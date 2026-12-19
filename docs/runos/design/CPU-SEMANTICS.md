@@ -4,10 +4,14 @@ RunOS M1 T20 S3 design for review at 6aef38d9d.
 [Decision record](../history/M1-T20-vga-execution.md#s3-reuse-review).
 Owner approved S4 after S3. All locations below are repository relative.
 
+## Owner boundary
+
+Only integer ALU mathematics is approved. No condition evaluation, MOV, string instruction, decimal adjustment, control flow, address calculation, decoding, floating point or device implementation migration. Existing consumers may call shared arithmetic for their existing flag or subtraction calculation only. Separate owner decision before any other instruction family.
+
 ## Decision
 
 Extract the common integer value operations into the existing Base
-package under src/x86-core-base/cpu. Cover all supported widths, arithmetic, logic, conditions, shifts, rotations, bit operations, products and quotients together. One C11 source of truth, two real users.
+package under src/x86-core-base/cpu. Cover all supported widths, arithmetic, logic, shifts, rotations, bit operations, products and quotients together. One C11 source of truth, two real users.
 Keep the authoritative CPU state and all effects in each executor.
 A function may take operands and produce bits. It may not fetch data,
 interpret a guest pointer, retire an instruction, raise an exception,

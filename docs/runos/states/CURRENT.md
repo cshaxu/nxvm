@@ -32,8 +32,8 @@ receipt separation. Four product checks, RunOS governance and diff passed.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation M1 T20 S4 after S3. |
-| Admission And Approval | Owner at 71f46ebce approves full integer ALU migration through T20 closure. |
-| Objective | Migrate complete integer families together, retain historical models and timing. |
+| Admission And Approval | Owner at 71f46ebce approves integer ALU math only, excluding all other instruction migration, through T20 closure. |
+| Objective | Migrate complete ALU math families together, retain historical models and timing. |
 | Non-goals | No unrelated guest integrations, persistent CPU, device timing change, XP, LFB policy or public ABI change. |
 | Reference Baseline | 71f46ebce and T13 production measurements. |
 | Candidate Proposal | [VGA execution](../design/CPU-SEMANTICS.md) |
