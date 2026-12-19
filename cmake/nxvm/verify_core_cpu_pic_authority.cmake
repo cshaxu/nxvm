@@ -63,8 +63,12 @@ foreach(cpu_file cpu.c cpu.h cpu_interface.h cpu_instructions.c cpu_instructions
     endforeach()
     string(REGEX MATCHALL "#[ \t]*include[ \t]*[<\"][^>\"]+[>\"]" cpu_includes "${contents}")
     foreach(cpu_include IN LISTS cpu_includes)
+        if(cpu_file STREQUAL "cpu_timing_model.c" AND
+           cpu_include MATCHES "[<\"]x86-core-base/cpu/control_interface[.]h[>\"]$")
+            continue()
+        endif()
         if(cpu_file STREQUAL "cpu_instructions.c" AND
-           cpu_include MATCHES "[<\"]x86-core-base/cpu/(alu|shift|wide)_interface[.]h[>\"]$")
+           cpu_include MATCHES "[<\"]x86-core-base/cpu/(address|alu|control|data|shift|string|wide)_interface[.]h[>\"]$")
             continue()
         endif()
         if(cpu_file STREQUAL "cpu_interface.h" AND

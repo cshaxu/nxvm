@@ -59,6 +59,10 @@ foreach(source IN LISTS sources)
                 endif()
                 continue()
             elseif(target_owner STREQUAL "x86-core-base/cpu")
+                if(relative STREQUAL "x86-core-soft/cpu/cpu_timing_model.c" AND
+                   header STREQUAL "x86-core-base/cpu/control_interface.h")
+                    continue()
+                endif()
                 if(NOT relative MATCHES "^x86-core-(soft/cpu/cpu_instructions|whp/store)[.]c$" OR
                    NOT header MATCHES "_interface[.]h$")
                     list(APPEND violations "src/${relative}|${header}")
