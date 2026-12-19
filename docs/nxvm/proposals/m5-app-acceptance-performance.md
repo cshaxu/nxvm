@@ -5,7 +5,7 @@
 Follow [owner-local registration](m5-owner-local-registration.md) and
 [compilation and test deduplication](m5-build-test-deduplication.md).
 Reconcile their delivered results against the evidence below. Reuse
-their inventories and proofs. Address remaining Board link propagation,
+their inventories and proofs. T604 corrective work owns Board propagation and shared tests. Address
 actual guest workload and missing per-App measurements. Preserve the
 [T601 record](../history/M5-T601-verification-throughput.md#s18-acceptance)
 and [T602 delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure).

@@ -46,3 +46,11 @@ warmups, control builds or archival reruns.
 - Reconcile coverage and releases against the prior inventory. Preserve
   frozen trees, Windows ABI and Soft/WHP distinctions, required standalone
   contracts, the 19 releases and RunOS preview. No new product scope.
+
+## Corrective delivery after S1
+
+S2 owns shared producers and Board linkage including the historical PIC cascade.
+S3 owns shared test fixtures, CPU tests and verifier work. S4 reconciles
+all S1 ledger rows, incremental invalidation and the 20 outputs. Owner
+requires one combined acceptance after implementation. Preserve S1 and
+all independent build requirements. App budgets remain separate.

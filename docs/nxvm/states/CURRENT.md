@@ -23,9 +23,30 @@ P2 delivers planning only. Four documentation gates, RunOS check,
 links, whitespace and remote verification required. No ABI, product,
 release or numeric admission change.
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M5 T604 S2 after T604 S1 P7 c78650a24. |
+| Admission And Approval | Owner rejected premature closure and approved S2-S4 continuous delivery and one combined Windows acceptance after code completion. No control runs. |
+| Objective | Share eligible objects across graphs and narrow Board linkage, reconcile the [ledger](../history/M5-T604-deduplication.md#ledger). |
+| Non-goals | No guest changes, frozen changes, weakened package or ABI checks, App budget tuning or RunOS admission. |
+| Reference Baseline | T604 S1 Windows receipt 95b0620d at c78650a24. |
+| Candidate Proposal | [Build and test deduplication](../proposals/m5-build-test-deduplication.md). |
+| Files And ABI Surface | Outer CMake, Shared tools and tests, affected PC and App test support, releases and NXVM records. No ABI change. |
+| Applicable Rules | Guides, Execution, Contributing, Documentation, architecture, layout and seven quality gates. |
+| Verification | Inspect producers, dependency and failure cases, one combined Windows Large, coverage and release reconciliation, governance and remote checks. |
+| Expected Markers | One producer per proven input class, one invocation per proven obligation, explicit exceptions, 19 releases and preview. |
+| Asset Needs | Existing Windows graphs and media, coordinator scratch build/t604 under 100 MiB removed after delivery. Two hours, ten minutes idle. |
+| Reporting Requirements | Brief, measured progress, failures, audit and Git IDs. |
+| Stop Conditions | Unproven coverage, broken package boundaries, lost independent checks or unrelated changes. |
+| Exit Criteria | Ledger reconciled with measured actions, seven gates and remote verified. |
+| Original Owner Request | Eliminate duplicate compilation and tests, finish T604 continuously, no separate benchmark. |
+| Similar-Issue Sweep | Eight packages, nine Apps, repository, PC profiles, both widths and nested verification. |
+
 ## Status
 
-T604 closed. No successor admitted.
+T604 S2 active. S1 remains delivered.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
