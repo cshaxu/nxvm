@@ -83,3 +83,16 @@ not the explanation for that interval. No Machine error reproduced
 during these bounded samples. Retain the report. If it recurs preserve
 the first driver operation and status, VP reason, CS:EIP, GPA or port,
 time and last frame before retry. Do not infer that shutdown is fixed.
+
+## S1 acceptance
+
+P2 89f41e6d3 recorded R1 observations. Accept the SDK diagnostic
+boundary only. Long graphical boot is unresolved. Keep the missing
+graphical login, reset, shutdown dialog and final paint on R11 in S6.
+Use S2 to pin the identical workload denominator before any fast path.
+No changes to production or test registrations. Original PE32+ WHP
+preview and dependencies checked, existing verified release above
+available for hand testing. Documentation checks only for Git delta.
+Removed 25 scratch targets (16152113 bytes). Keep the five PNGs,
+trace logs and diagnostic sources in build/t13s1 under RunOS ownership
+through T13 for the final comparison. No private disk copies.
