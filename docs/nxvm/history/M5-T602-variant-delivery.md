@@ -39,3 +39,16 @@ the publication transaction. Splitting those changes would commission
 the obsolete graph identity and publish twice. Complete all three
 proposal gates in this S before a single production acceptance.
 Include fault injection, retries and changed-input rejection.
+
+## Readiness failure
+
+Build fd3eefa5-bd3c-416c-8782-3d079bb11368 202.019 s, publication
+b0997612-ad11-48f2-890f-e9e31232ea0d 11.103 s. Verified 20 identities,
+subset reuse for NXVM and cold keys on a simulated tool change.
+Test ed538102-2c1d-4095-9163-99f16872fc3c stopped in x64 specialized
+checks at 53.329 s before scheduled batches. T18 firmware registers
+process-lifetime ACPI data at install. fwcfg reset retains its bytes.
+Classify the missing entry. The inventory has one runtime consumer,
+verify_session_readiness.cmake. Prove that edits invalidate checks,
+not compiled objects. Old fixed input proof cannot be retrofitted.
+Rebuild with commissioned stamps and retain original receipts.
