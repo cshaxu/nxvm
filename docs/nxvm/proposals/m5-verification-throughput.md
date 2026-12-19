@@ -2,7 +2,7 @@
 
 ## Disposition
 
-The owner continued after S7 through [S11](../history/M5-T601-verification-throughput.md#s11-acceptance). Private CTest outputs replace graph-wide exclusion. Independent guest partitions and private desktops can overlap. Explicit device, fixture and input conflicts remain exclusive. S11 closed the original plan. The owner approved further in-scope correction before any successor. The admission plans below are historical.
+The owner continued after S7 through [S11](../history/M5-T601-verification-throughput.md#s11-acceptance). Private CTest outputs replace graph-wide exclusion. Independent guest partitions and private desktops can overlap. Explicit device, fixture and input conflicts remain exclusive. S11 closed the original plan. The owner approved further in-scope correction before any successor. Plans through [S16](../history/M5-T601-verification-throughput.md#s16-acceptance) are historical. S17 and S18 are queued in order, without active admission.
 
 The corrective extension closed with [S13](../history/M5-T601-verification-throughput.md#s13-acceptance). The scope records below document admission and the retained measurement limits.
 

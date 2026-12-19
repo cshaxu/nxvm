@@ -2048,3 +2048,125 @@ an isolated Turbo measurement. Build through test took 147.289 s, over
 the two minute goal. No extra control run. Removed four CTest slot trees
 and twelve cartridge scratch directories after review. Kept logs, receipts,
 Ninja and compiler caches.
+
+## S16 acceptance
+
+Corrective review after S15, at owner request. P1 41ef94033 follows the
+authorized fast-forward through f6e6c3e8e. T12 run-cf48d3d9-df4d-41d8-b921-d9b2f31ab8b5
+spent 1158.223 s in the build, 1171.319 s including checks, with 1501 C
+compile actions and 941 EXE links for 16 published artifacts. Default
+here denotes a mixed build graph, not app-nxvm. Of 294 and 284 links
+there, 291 and 281 respectively depended on the HDC archive. Another
+167 per width came from standalone x86-nxvm, 164 per width with HDC.
+Graph membership is not exclusive application cost.
+
+### S16 change and limits
+
+- Split FDC, HDC and concrete topology declarations. Board pointers need
+  no device layouts. Actual by-value consumers include their own definitions.
+  Keep construction, reset and teardown of the actual HDC in full Board.
+  Support-only users now link the narrower archive. Nine targets per default
+  graph no longer have HDC in the link line. No shadow device or ABI change.
+- In each of four x86-nxvm graphs, 114 eligible cases share 14 links.
+  215 test executables become 115, including 81 with HDC. Across four
+  graphs this removes 400 link targets. Each of 221 names per graph
+  matches run-cea3b5b8-6bb3-46a1-99aa-2d82a692cb71. Each invocation
+  gets a new process, original working directory, labels and deadline.
+  Direct inclusion and allocation injection cases keep independent links.
+  The registration audit checks dispatch arguments and generated entries.
+- Do not merge aggregate and standalone links by name. GCC section
+  collection and LTO options differ and 118 of 167 historical pairs per
+  width had different archive lists or order. The shared cache can still
+  serve identical compiler inputs. Default graph unit closures are 538
+  and 536 executables on x64 and x86. Only 35 per width are in
+  build-nxvm-units. Per-target LTO directories are distinct.
+- Select PC unit support only when explicitly appropriate. Sixteen
+  combinations of width, profile and required support passed. Full still
+  requires integration support. The generated firmware data now compiles
+  once per ABI and is absent from both default configure-input lists.
+  Use ccache directly with the repository directory and cap. Concurrent
+  width builds share the job budget. These are build changes only.
+
+### S16 evidence
+
+- First build run-92edb813-ac0f-4d37-913a-38eeb18ad55a failed after
+  1142.764 s. Changing the compiler launcher invalidated compile commands
+  across graphs. 4307 compiler actions, 1636 EXE links, two extra CMake
+  invocations due to generated firmware. RunOS ata.c needed complete
+  topology for RTC access. Fixed that include and consolidated firmware.
+  Six old x86 diagnostic dependency records were outside the selected
+  build. All six original translation units passed syntax checks after
+  preserving the compiler's quoted definitions.
+- run-847b352c-17cd-4005-b488-7d560fc046de built in 397.222 s, 749 compiler
+  actions, 348 links, all seven completed x86 packages reported no work.
+  run-f7c857e0-ffe2-488c-ae9c-2e0e552af992 published in 7.804 s.
+  run-eee5d2c7-df1a-4273-a117-ffbcd17cc446 stopped at x64 registration
+  after 225.742 s including 207.03 s enumerating x64-default. Updated
+  the checker for shared runners, retaining route counts, uniqueness and
+  missing-case detection. Targeted registration passed 344 and 339.
+- The gate is a fixed qualification input. Final build
+  run-7cab66b0-b6e9-432c-bf32-050e52fb74dd took 57.020 s including checks.
+  All 24 configuration records reused, 17 application entry compilations,
+  22 links including RunOS Soft and Monitor test receivers. Publication
+  run-a1a5f4f3-10ed-4f27-bd14-342a1a8075b5 took 8.671 s.
+- run-df53f6a7-f191-40ae-a117-bf5c0638e9a7 took 727.551 s. 2603
+  passed and one failed. MyPC110 reached desktop first, then stopped
+  at POST 102 after reset (cycle/frame-0091.png, d92cec49 or 481bc974).
+  run-4ab86633-1b7c-4c54-bb0d-2f1187a03f21 isolated that one test and
+  passed the unchanged fresh and lifecycle checks at frames 29, 49, 76
+  of the cycle. The batch took 160.532 s. End-of-run input binding
+  rejected the run after 240.774 s due to new Queue and proposal drafts.
+  The earlier 327.337 s failed case remains evidence, not a passed case.
+- Isolated both drafts to restore the exact published input set.
+  run-fb45f6e2-4614-40cc-979a-af5600bcbbdd completed in 50.885 s,
+  including 13.030 and 13.358 s for width checks. All 250 batches
+  trace to the preceding recovery. Selection
+  641d46fc40d9e84d02f09a7bbc70c4dd97b03dbad3605dde55c51a4e597fc204.
+  2738 selected, 2604 concrete cases, 134 equivalent, no final skips
+  or failures. 2605 actual case starts including the failed attempt.
+  Accepted JUnit time 2142.660 s, slowest MyPC110 159.976, MyOB300
+  115.432, DeskPro setup 67.990. The 50.885 s recovery is not full
+  execution time. Do not infer a fix for POST 102.
+- P2 Shared 201bccc2b, P3 NXVM bfb873425, P4 MyNES 04512fe17,
+  P5 MyRaidenII f128ffd77 and P6 RunOS 4848c84ca delivered 19
+  Windows products plus preview. Verified each actual master tip.
+  Accepted push run-8324e2f7-864b-45db-93b9-e56baebc7839.
+  P7 5cda1caf6 reconciled both planning drafts. The packet, history,
+  pin, owner ledger and queue agree. S17 and S18 remain queued only.
+- Cleanup owner removed 87 private fixture copies (408292162 bytes)
+  and spent scripts and staging drafts. No selected fixture remains.
+  NXVM retains build/t601s16 logs (220283 bytes), run receipts,
+  screenshots, journals and diagnostic evidence until evidence retirement.
+  The nine build, publish and test run directories above total
+  211199499 logical bytes including hard-linked publication files.
+  Preserve Ninja and ccache for incremental delivery.
+
+### S16 task audit addendum
+
+This extends the earlier T601 closeout and S14/S15 corrections. Review
+covers the S16 delta from f6e6c3e8e. Keep the intermittent PC110 POST
+102 issue in [TODO](../states/TODO.md). No change to guest timing.
+
+1. Necessary checks retained. Registration verifies the actual driver
+   entry. Unit support selection may omit only unselected integration
+   executables. Missing selected commands and disabled cases still fail.
+2. Dependencies narrowed. Board support has no reverse machine dependency.
+   Device layouts are explicit only at concrete consumers. Frozen tree
+   IDs match tools/nxvm/shared_baseline.json with clean tracked paths.
+3. Repetition reduced. One generated driver template and one test firmware
+   object per graph replace per-case link work and duplicate data compiles.
+4. Complexity reviewed. The generated C driver has one loop and two
+   decisions (cyclomatic 4). Product C edits change includes and type
+   placement only. The registration checker adds one suite branch with
+   name, argument, entry and membership checks at build time.
+5. Readability reviewed. Names identify topology, device configuration and
+   test family. Scope hints and conservative staging defaults documented
+   in tools/README.md.
+6. Performance qualified with limits. Structural link savings are shown
+   above. No equal-input timing claim, no old-version run and no inferred
+   application speedup. Compiler actions include cache hits. No per-run
+   compiler miss counter. Full acceptance exceeds the four-minute target.
+7. Source and test boundaries preserved. Suite objects still compile
+   the original cases. CTest retains separate results and processes.
+   Standalone contracts, both supported ABIs, real media and lifecycle
+   assertions remain required.

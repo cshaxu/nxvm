@@ -136,6 +136,11 @@ verification and acceptance; the task history retains the cutover sequence.
   verification and acceptance status.
   `x86-nxvm/board-base` also owns the complete board construction, reset,
   clock/deadline reduction and teardown, plus opaque FDC/HDC/video adapters.
+  Board API pointers use forward declarations. Concrete configuration
+  belongs to the FDC and HDC headers, with by-value assembly in
+  plan_topology_interface.h. Support-only tests link x86-nxvm-board-support
+  without constructing a full Board. Machine lifecycle paths retain the
+  real controllers.
   Its timing contract owns the complete 30-item PC qualification table,
   copied once at construction and retained over reset; the neutral executor
   neither stores it nor supplies a qualification flag to board deadlines.

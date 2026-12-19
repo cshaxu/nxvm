@@ -1,29 +1,8 @@
 # NXVM M5 status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Corrective M5 T601 S16 after S15 dcfde1fd6. No numeric successor. |
-| Admission And Approval | Owner explicitly assigned S16 to correct incremental dependency and grouping costs, approved fast-forward of five local commits through f6e6c3e8e. Remote verified. |
-| Objective | Bound rebuilds to actual device and test dependencies. Consolidate compatible test links and control build input selection. |
-| Non-goals | No change to device semantics, guest timing, required test identities, Windows matrix, frozen eight, Linux or RunOS T13. |
-| Reference Baseline | f6e6c3e8e and T12 receipt run-cf48d3d9-df4d-41d8-b921-d9b2f31ab8b5. |
-| Candidate Proposal | [S16](../proposals/m5-verification-throughput.md#s16-incremental-builds) |
-| Files And ABI Surface | Shared build, tools, x86-nxvm board and tests. NXVM, My5160, My5170, MyDeskPro386, MyOB300, MyPC110, MyNES, MyRaidenII and RunOS receivers. Preserve Machine contract. |
-| Applicable Rules | Execution lifecycle and verification tiers, shared architecture, coding, documentation, NXVM design, manifests and synchronized trees. |
-| Verification | Inspect actual targets and dependencies. One Windows full acceptance, both ABIs where supported, x64 WHP and all integrations, independent components, checks and 19 releases plus preview. |
-| Expected Markers | Stable case names and process isolation. Fewer links. No missing registrations. Measure timings, cache scope and remaining fanout. |
-| Asset Needs | Existing approved local media only. Coordinator owns build/t601s16 and new scratch until cleanup, allow 6 GiB of 289 GB free. Preserve evidence and caches. |
-| Reporting Requirements | Report actions versus tests and artifacts, elapsed and cumulative costs, exclusions, failure and remote IDs. |
-| Stop Conditions | Concurrent writer, altered guest behavior, missing coverage, unintended publication or unresolved delivery failure. |
-| Exit Criteria | P1 packet, scoped Shared and consumer Ps, then NXVM closure and evidence. |
-| Original Owner Request | Execute audit, separation, consolidation and optimization as T601 S16. |
-| Similar-Issue Sweep | Both widths, aggregate and standalone, ordinary and observable board, class selection, controller includes, archive inputs, driver startup, discovery and resume. |
-
 ## Status
 
-[S15](../history/M5-T601-verification-throughput.md#s15-acceptance) delivered through f6e6c3e8e. S16 active.
+[S16](../history/M5-T601-verification-throughput.md#s16-acceptance) delivered. No active implementation. S17 and S18 are queued.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -47,7 +26,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
 | T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. That acceptance used SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
-| T601 | [S15](../history/M5-T601-verification-throughput.md#s15-acceptance) delivered. S16 corrective review active. |
+| T601 | [S16](../history/M5-T601-verification-throughput.md#s16-acceptance) passed with PC110 recovery. [S17](../proposals/m5-verification-throughput.md#s17-softpc-verifier-synchronization) precedes [S18](../proposals/m5-verification-throughput.md#s18-app-integration-time). |
 | T601 S13 | [S13](../history/M5-T601-verification-throughput.md#s13-acceptance) accepted. |
 | T601 S12 | [S12](../history/M5-T601-verification-throughput.md#s12-acceptance) accepted. |
 | T601 S11 | [S11](../history/M5-T601-verification-throughput.md#s11-acceptance) accepted. Initial closure before owner follow-up. |
