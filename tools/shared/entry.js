@@ -50,36 +50,37 @@ function graphFiles(root, rows) {
     return Object.fromEntries(files.map(file => [file, hash(file)]));
 }
 
-function assemble(cmake, supervisor, product, output = dir) {
+function assemble(cmake, supervisor, product, output = dir, component, layers = []) {
     execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', cmake,
-        '-DPRODUCT=' + product, '-DQUALIFY=ON', '-DDELIVERY=' + (delivery ? 'ON' : 'OFF'),
+        '-DPRODUCT=' + product, '-DLAYERS=' + layers.join(';'), '-DCOMPONENT=' + (component || ''), '-DQUALIFY=ON', '-DDELIVERY=' + (delivery ? 'ON' : 'OFF'),
         '-DRECEIPT=' + output.replaceAll('\\', '/'), '-P', 'cmake/BuildProducts.cmake']);
 }
 
-async function common(dir, cmake, supervisor, scope) {
-    assemble(cmake, supervisor, 'common', dir);
+async function common(dir, cmake, supervisor, scope, component) {
+    assemble(cmake, supervisor, component ? 'component' : 'common', dir, component);
     const q = require('./qualification.js');
     const rows = fs.readFileSync(path.join(dir, 'common.txt'), 'utf8').trim().split(/\r?\n/).map(line => {
         const [id, tree] = line.split('|');
         return { id, tree };
     });
-    const plan = await q.validate(dir, { rows, build: dir }, scope);
+    const plan = await q.validate(dir, { rows, build: dir, component }, scope);
     return q.prove(dir, supervisor, plan, receipt.jobs);
 }
 
-function build(cmake, supervisor, app) {
-    const scope = impact(process.env.NXVM_ACCEPTED_BASE, delivery);
+function build(cmake, supervisor, app, from) {
+    const scope = impact(process.env.NXVM_ACCEPTED_BASE, delivery, from);
     if (app) {
         scope.product = app;
         scope.outputs = scope.outputs.filter(f => f.startsWith('assets/' + app + '/'));
     }
-    const { outputs, product } = scope;
+    const { outputs, product, layers } = scope;
+    if (layers.length === 1) app = product;
     const state = { phase: 'build', build: dir, app, ...scope, head: head(), ref: branch(), inputs: inputs(outputs) };
-    console.log('Affected products', product, 'base', scope.baseline);
+    console.log('Affected owners', layers.length ? layers.join(',') : product, 'base', scope.baseline);
     receipt.impact = scope;
     if (!outputs.length) throw new Error('Missing receiver inventory');
     receipt.baseline = state.head;
-    assemble(cmake, supervisor, product);
+    assemble(cmake, supervisor, product, dir, undefined, layers);
     state.rows = matrix(dir, delivery, outputs);
     state.graph = graphFiles(dir, state.rows);
     for (const row of state.rows.filter(row => row.whp)) {
@@ -150,10 +151,14 @@ async function main() {
     }
     const supervisor = execute(dir, 'supervisor', [cmake, '-DHEADLESS_RUN_PRINT_PATH=ON',
         '-P', 'tools/shared/headless_run.cmake'], undefined, 30000).trim();
+    if (!delivery && action === 'component') {
+        if (!id || !/^[a-z0-9-]+$/.test(id)) throw Error('Expected component NAME [unit|integration|full]');
+        return common(dir, cmake, supervisor, scopeOf(args), id);
+    }
     if (!delivery && action === 'common')
         return common(dir, cmake, supervisor, scopeOf(rest.length ? rest : ['unit']));
     const app = !delivery && ['app', 'stack'].includes(action) ? id : undefined;
-    if (['app', 'stack'].includes(action) && (!app || args.length))
+    if (['app', 'stack'].includes(action) && (!app || args.length > 1))
         throw Error('Expected test.cmd app NAME or test.cmd stack NAME');
     if (action === 'stack') {
         if (!git('ls-files', '--', 'assets/' + app).split('\n').some(file => file.endsWith('.exe')))
@@ -162,13 +167,15 @@ async function main() {
         fs.mkdirSync(layer);
         receipt.common = await common(layer, cmake, supervisor, scopeOf(['unit']));
     }
+    const from = !delivery && action === '--from';
+    if (from && !id) throw Error('Expected --from OWNER');
     const staged = delivery && ['build', 'publish', 'test'].includes(action);
     if (staged && (action === 'build' && rest.length || action === 'publish' && args.length))
         throw new Error('Unexpected arguments');
-    const scope = staged && action !== 'test' ? null : scopeOf(app ? [] : staged ? args : [action, ...rest]);
+    const scope = staged && action !== 'test' ? null : scopeOf(app || from || staged ? args : [action, ...rest]);
     receipt.scope = scope;
     const state = staged && action !== 'build' ? prior(id, [action === 'test' ? 'publish' : 'build']) :
-        build(cmake, supervisor, app);
+        build(cmake, supervisor, app, from ? id : undefined);
     if (action === 'build') return state;
     if (staged) check(state);
     const qualification = require('./qualification.js');
@@ -181,7 +188,7 @@ async function main() {
         check(state);
         if (action === 'publish') return state;
     }
-    state.results = await qualification.prove(dir, supervisor, plan, receipt.jobs, app);
+    state.results = await qualification.prove(dir, supervisor, plan, receipt.jobs, state.app, state.layers);
     state.phase = 'tested';
     check(state);
     return state;

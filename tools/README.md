@@ -24,10 +24,15 @@ Get the names from the qualification selection or CTest JSON receipts.
 
 Delivery compares the index, working tree and new files with the accepted
 base. Set `NXVM_ACCEPTED_BASE` to its full commit ID for cumulative work.
-Use the default HEAD only for a new round on an accepted tip. Private
-RunOS changes under src/app-runos, test/app-runos, tools/runos or cmake/runos, optionally with RunOS docs or assets, select the x64
-RunOS graph and receiver alone. Other receivers are checked for changes.
-Shared, mixed, unknown or empty differences use the complete matrix.
+Set the full accepted base for scoped delivery. Missing base, unknown
+inputs, global tool changes or an empty selection require the whole matrix.
+Private App sources select their own deployment. The four profile PCs
+share firmware and fixture wiring. A shared desktop probe also selects
+PC110. Known component changes use the union of consumers. Read the
+impact record before publishing. Delivery owns all affected variants
+of a selected App, including tests linked to a different backend.
+Preserve unrelated receivers byte for byte. An owner-level dependency
+can select several profiles even when only one actually changes behavior.
 Independent test and ordinary build defaults remain repository-wide.
 
 Set NXVM_CMAKE_BIN to the directory containing Kitware CMake and CTest 4.4.1
@@ -124,6 +129,37 @@ for graph, name and class, and each stage JSON, log and JUnit for elapsed
 time and exact coverage. A stack has a separate common subdirectory.
 A partial or failed run earns no combined pass. These test commands do not
 publish or grant release credit. Use delivery for formal gates and Git.
+
+### Focused and outward commands
+
+Choose one entry per diagnostic. Build compiles production targets only.
+Test includes the candidate or test build. Never prepend an identical
+build. A diagnostic command does not publish, authorize a narrower
+delivery or prove that unrelated changes are safe to omit.
+
+| Task | CMD example |
+| --- | --- |
+| Compile one public component | `tools\build.cmd component x86-core-base --no-pause` |
+| Check that component's aggregate and standalone units | `tools\test.cmd component x86-core-base unit` |
+| Include its integrations | `tools\test.cmd component lib full` |
+| Compile a component and outward consumers | `tools\build.cmd --from x86-nxvm --no-pause` |
+| Run outward tests | `tools\test.cmd --from x86-core-soft full` |
+| Build one App | `tools\build.cmd --from runos --no-pause` |
+| Test only one App | `tools\test.cmd app mynes unit` |
+
+Use lib, emulator, x86-debug, x86-ibmpc, x86-core-base, x86-core-soft,
+x86-core-whp (x64 only) or x86-nxvm. The last four live outside the
+SoftPC sync. Test defaults to full for component, app and --from.
+An integration-only selection requires runnable cases. --from follows
+[consumer edges](shared/layers.js) including test links, never a list
+suffix. Standalone packages and aggregate test contracts are distinct.
+For private changes do not select stack or common. For mixed changes
+use delivery with NXVM_ACCEPTED_BASE. Compare the requested owners
+against the affected products, selection and build log before handoff.
+
+On a warm repeat the App entry supplies the fresh timestamp. Check the
+Ninja log for unexpected inner compilations. Preserve matching caches
+and record missing objects or changed flags before interpreting timing.
 
 ## Test residue
 

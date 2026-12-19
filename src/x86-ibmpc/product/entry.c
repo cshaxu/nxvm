@@ -70,6 +70,7 @@ lib_i32 x86_ibmpc_product_run(const x86_ibmpc_product_definition *definition)
     context.machine = definition->machine;
     result = emulator_product_run(&(emulator_product_definition){
         .banner = definition->banner,
+        .build_timestamp = definition->build_timestamp,
         .machine = definition->machine,
         .context = &context,
         .configure_control = x86_ibmpc_product_configure_control,

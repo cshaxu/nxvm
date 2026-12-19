@@ -13,9 +13,19 @@ static lib_status counted_read(const lib_storage_file *file, void *bytes, lib_si
 
 static lib_status changed(void *context, lib_size offset, const lib_u8 *bytes, lib_size count)
 {
+    if (!context) { lib_test_assert(offset == 2 * LIB_STORAGE_MEDIUM_PAGE_BYTES); return LIB_STATUS_NO_MEMORY; }
     lib_size *pages = context;
     lib_test_assert(offset == (2 + *pages) * 4096 && count == 4096);
     lib_test_assert(bytes[*pages ? 0 : 4095] == 0xac);
+    ++*pages;
+    return LIB_STATUS_OK;
+}
+
+static lib_status tail(void *context, lib_size offset, const lib_u8 *bytes, lib_size count)
+{
+    lib_size *pages = context;
+    lib_test_assert(offset == 16 * LIB_STORAGE_MEDIUM_PAGE_BYTES && count == 7);
+    lib_test_assert(!lib_memory_compare(bytes, (lib_u8[]){0x31, 0x31, 0x31, 0x31, 0x31, 0x31, 0x31}, count));
     ++*pages;
     return LIB_STATUS_OK;
 }
@@ -45,6 +55,9 @@ int main(void)
     lib_u8 digest[BASE_SHA256_BYTES], reference[BASE_SHA256_BYTES];
     base_sha256 *hash;
     reads = 0;
+    lib_test_assert(lib_storage_medium_base_sha256(medium, digest, changed, LIB_NULL) == LIB_STATUS_NO_MEMORY);
+    lib_test_assert(reads == 1);
+    reads = 0;
     lib_size pages = 0;
     lib_test_assert(lib_storage_medium_base_sha256(medium, digest, changed, &pages) == LIB_STATUS_OK);
     lib_test_assert(reads == 2 && pages == 2);
@@ -70,6 +83,12 @@ int main(void)
     lib_memory_set(expected + 3 * page - 5, 0xac, 10);
     lib_test_assert(lib_storage_medium_read_at(medium, 0, actual, length) == LIB_STATUS_OK);
     lib_test_assert(!lib_memory_compare(actual, expected, length));
+    /* Restore all complete pages. Only the seven-byte tail still differs. */
+    for (lib_size i = 0; i < 16 * page; ++i) expected[i] = (lib_u8)(i / page + i);
+    lib_test_assert(lib_storage_medium_write_at(medium, 0, expected, 16 * page) == LIB_STATUS_OK);
+    pages = 0;
+    lib_test_assert(lib_storage_medium_base_sha256(medium, digest, tail, &pages) == LIB_STATUS_OK);
+    lib_test_assert(pages == 1 && !lib_memory_compare(digest, reference, sizeof(digest)));
     lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
     return 0;
 }

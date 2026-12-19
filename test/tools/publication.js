@@ -52,7 +52,7 @@ try {
     pe.write('PE', 64);
     pe.writeUInt16LE(332, 68);
     pe.writeUInt16LE(267, 88);
-    pe.write('10:15:30\0Jan  2 2026\0%s\n\nBuilt on %s %s', 100);
+    pe.write('Jan  2 2026 10:15:30\0%s\n\nBuilt on %s\n\n\0', 100);
     put('stub', pe);
     inspect(file('stub'), 'x86', false, 0, 2e12);
     assert.throws(() => inspect(file('stub'), 'x64', false, 0, 2e12), /Wrong PE/);

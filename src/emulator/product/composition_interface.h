@@ -20,6 +20,7 @@ typedef lib_status (*emulator_product_configure_ui)(void *context,
 
 typedef struct emulator_product_definition {
     const char *banner;
+    const char *build_timestamp;
     emulator_product_machine machine;
     void *context;
     emulator_product_configure_control configure_control;

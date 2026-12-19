@@ -64,20 +64,25 @@ int main(void)
 
     static const struct {
         const char *statement;
+        lib_bool default32;
         lib_u8 length;
-        lib_u8 expected[5];
+        lib_u8 expected[6];
     } moves[] = {
-        { "mov al,12", 2, { 0xb0, 0x12 } },
-        { "mov ax,1234", 4, { 0x66, 0xb8, 0x34, 0x12 } },
-        { "mov eax,12345678", 5, { 0xb8, 0x78, 0x56, 0x34, 0x12 } },
-        { "mov dr0,eax", 4, { 0x67, 0x0f, 0x23, 0xc0 } },
-        { "mov eax,dr0", 4, { 0x67, 0x0f, 0x21, 0xc0 } },
-        { "mov tr6,eax", 4, { 0x67, 0x0f, 0x26, 0xf0 } },
-        { "mov eax,tr6", 4, { 0x67, 0x0f, 0x24, 0xf0 } }
+        { "mov ax,1234", LIB_FALSE, 3, { 0xb8, 0x34, 0x12 } },
+        { "mov eax,12345678", LIB_FALSE, 6, { 0x66, 0xb8, 0x78, 0x56, 0x34, 0x12 } },
+        { "mov ax,ds:[bx+si]", LIB_FALSE, 2, { 0x8b, 0x00 } },
+        { "mov ax,ds:[bx+si]", LIB_TRUE, 4, { 0x67, 0x66, 0x8b, 0x00 } },
+        { "mov al,12", LIB_TRUE, 2, { 0xb0, 0x12 } },
+        { "mov ax,1234", LIB_TRUE, 4, { 0x66, 0xb8, 0x34, 0x12 } },
+        { "mov eax,12345678", LIB_TRUE, 5, { 0xb8, 0x78, 0x56, 0x34, 0x12 } },
+        { "mov dr0,eax", LIB_TRUE, 4, { 0x67, 0x0f, 0x23, 0xc0 } },
+        { "mov eax,dr0", LIB_TRUE, 4, { 0x67, 0x0f, 0x21, 0xc0 } },
+        { "mov tr6,eax", LIB_TRUE, 4, { 0x67, 0x0f, 0x26, 0xf0 } },
+        { "mov eax,tr6", LIB_TRUE, 4, { 0x67, 0x0f, 0x24, 0xf0 } }
     };
     for (lib_size i = 0; i < sizeof(moves) / sizeof(moves[0]); ++i) {
         if (x86_debug_xasm32_assemble(moves[i].statement, lib_text_length(moves[i].statement),
-                code, sizeof(code), &length, LIB_TRUE) != LIB_STATUS_OK ||
+                code, sizeof(code), &length, moves[i].default32) != LIB_STATUS_OK ||
             length != moves[i].length ||
             lib_memory_compare(code, moves[i].expected, length) != 0) return 14;
     }

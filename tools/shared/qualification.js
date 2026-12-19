@@ -7,16 +7,30 @@ const { Worker, workerData, isMainThread } = require('node:worker_threads');
 const { execute, inventory, select } = require('./coverage.js');
 const { hash } = require('./publication.js');
 
-function graphs(dir, rows) {
+function graphs(dir, rows, component, layers) {
     const result = new Map();
     for (const { id, tree } of rows) {
-        if (id.endsWith('-common')) result.set(id, { tree, required: ['unit'] });
+        if (id.endsWith('-common')) result.set(id, { tree, required: ['unit'],
+            applies: component ? (_, props) => props.find(p => p.name === 'LABELS').value.includes(component) : undefined });
         else if (id.endsWith('-default')) result.set(id, { tree, required: ['unit', 'integration', 'checks'] });
         else if (id.endsWith('-runos')) result.set(id, { tree, required: ['unit', 'integration', 'checks'],
             applies: name => name.startsWith('runos.') || name.includes('.links/runos') });
         else if (id.startsWith('x64-')) result.set(id, { tree, required: ['integration'],
             applies: name => name.startsWith('integration.') || name.endsWith('.integration/setup') });
     }
+    if (layers.length) {
+        const { owns } = require('./application.js');
+        for (const [id, graph] of result) {
+            if (!id.endsWith('-default')) continue;
+            graph.required = ['unit', 'integration'];
+            graph.applies = (name, properties) => {
+                const labels = properties.find(p => p.name === 'LABELS').value;
+                return layers.some(layer => labels.includes(layer) ||
+                    owns(layer, id.slice(0, 3), name, labels));
+            };
+        }
+    }
+    if (!fs.existsSync(path.join(dir, 'packages.txt')) && layers.length) return result;
     if (result.size === 1 && result.has('x64-runos')) return result;
     for (const line of fs.readFileSync(path.join(dir, 'packages.txt'), 'utf8').trim().split(/\r?\n/)) {
         const [id, tree] = line.split('|');
@@ -48,10 +62,10 @@ if (!isMainThread && require.main === module) {
     else execute(dir, id + '-list', [ctest, '--test-dir', tree, '--show-only=json-v1'], undefined, 600000);
 }
 
-async function discover(dir, rows, build, app) {
+async function discover(dir, rows, build, app, component, layers = []) {
     const { ctest } = require('./cmake.js');
     const plans = new Map();
-    const trees = app ? require('./application.js').graphsForApp(rows, app) : graphs(build, rows);
+    const trees = app ? require('./application.js').graphsForApp(rows, app) : graphs(build, rows, component, layers);
     await pool([...trees].map(([id, { tree }]) => ({ dir, id, tree, ctest })),
         Math.min(4, Number(process.env.NXVM_JOBS || 4)));
     for (const [id, { applies, required }] of trees) {
@@ -66,8 +80,31 @@ async function discover(dir, rows, build, app) {
     const runos = plans.get('x64-runos');
     for (const name of ['runos.guest-sp2', 'runos.guest-native', 'runos.guest-graphics',
         'runos.guest-qualify', 'runos.guest-dos'])
-        if (!common && runos?.get(name) !== 'integration') throw new Error('Missing guest: ' + name);
+        if (!common && (!layers.length || layers.includes('runos')) && runos?.get(name) !== 'integration') throw new Error('Missing guest: ' + name);
     if (plans.size === 1) return { plans, trees };
+    if (component) {
+        for (const arch of component === 'x86-core-whp' ? ['x64'] : ['x64', 'x86']) {
+            const aggregate = plans.get(arch + '-common');
+            for (const [name, group] of plans.get(arch + '-' + component))
+                if (aggregate.get(name) !== group) throw Error('Missing component registration: ' + name);
+        }
+        return { plans, trees };
+    }
+    if (layers.length) {
+        const { apps } = require('./layers.js');
+        for (const layer of layers) {
+            if (apps.has(layer)) {
+                if (!rows.some(row => row.app === layer)) throw Error('Missing App: ' + layer);
+                continue;
+            }
+            for (const arch of layer === 'x86-core-whp' ? ['x64'] : ['x64', 'x86']) {
+                const root = plans.get(arch + '-default');
+                for (const [name, group] of plans.get(arch + '-' + layer))
+                    if (root.get(name) !== group) throw Error('Missing layer registration: ' + name);
+            }
+        }
+        return { plans, trees };
+    }
     const roots = common ? ['x86-common', 'x64-common'] :
         ['x86-default', 'x64-default', 'x64-model', 'x64-at', 'x64-xt'];
     for (const id of roots)
@@ -95,7 +132,7 @@ async function discover(dir, rows, build, app) {
 }
 
 async function validate(dir, state, scope) {
-    const { plans, trees } = await discover(dir, state.rows, state.build, state.app);
+    const { plans, trees } = await discover(dir, state.rows, state.build, state.app, state.component, state.layers);
     const chosen = select(plans, scope.name, scope.names);
 
     if (scope.name === 'medium' && scope.names.some(name => name.startsWith('runos.'))) {
@@ -118,13 +155,13 @@ function batch({ dir, supervisor, id, tree, group, jobs, ctest, expected }) {
         '--output-junit', path.join(dir, task + '.xml')], expected);
 }
 
-async function prove(dir, supervisor, { chosen, trees }, jobs = 8, app) {
+async function prove(dir, supervisor, { chosen, trees }, jobs = 8, app, layers = []) {
     const { cmake, ctest } = require('./cmake.js');
     fs.writeFileSync(path.join(dir, 'selection.json'), JSON.stringify(chosen));
     const run = (name, seconds, args, expected) => execute(dir, name,
         [supervisor, '--tray=false', '--timeout', seconds + 's', '--', ...args], expected);
     for (const width of ['x64', 'x86']) {
-        if (app || !trees.has(width + '-default')) continue;
+        if (app || layers.length || !trees.has(width + '-default')) continue;
         const { tree } = trees.get(width + '-default');
         const log = run(width + '-checks', 7200, [cmake, '--build', tree, '--parallel', String(jobs),
             '--target', 'verify-current-specialized-gates']);

@@ -55,3 +55,18 @@ if(REPOSITORY_COMMON_ONLY)
     set_tests_properties(unit.core-machine-cpu-fault-diagnostic-smoke PROPERTIES
         LABELS "unit;x86-nxvm" TIMEOUT 30)
 endif()
+
+# Component diagnostics use the same targets and flags as the aggregate.
+foreach(owner IN ITEMS lib emulator x86-debug x86-ibmpc)
+    add_custom_target(check-package-${owner} DEPENDS shared-${owner}-tests)
+endforeach()
+add_custom_target(check-package-x86-core-base DEPENDS ${base_tests})
+add_custom_target(check-package-x86-core-soft DEPENDS x86-core-soft-tests)
+add_custom_target(check-package-x86-nxvm DEPENDS shared-x86-nxvm-tests
+    x86-nxvm-timing-tests core-machine-cpu-fault-diagnostic-smoke)
+if(REPOSITORY_BUILD_WHP)
+    add_dependencies(check-package-x86-nxvm x86-nxvm-board-contract-whp)
+    add_dependencies(check-package-x86-core-soft x86-nxvm-board-contract)
+    add_custom_target(check-package-x86-core-whp DEPENDS x86-core-whp-machine-contract
+        ${whp_smoke_targets} x86-nxvm-board-contract-whp)
+endif()

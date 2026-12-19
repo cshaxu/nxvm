@@ -97,7 +97,7 @@ lib_status x86_nxvm_product_ini_load_request(const char *name,
 }
 
 lib_i32 x86_nxvm_product_run(const char *name, const char *ini_name,
-    const x86_nxvm_product_machine_binding *binding)
+    const char *build_timestamp, const x86_nxvm_product_machine_binding *binding)
 {
     x86_nxvm_product_request request = {0};
     x86_ibmpc_product_definition definition = {0};
@@ -123,6 +123,7 @@ lib_i32 x86_nxvm_product_run(const char *name, const char *ini_name,
     definition.machine.destroy = x86_nxvm_product_destroy_composed;
     definition.name = name;
     definition.banner = banner;
+    definition.build_timestamp = build_timestamp;
     definition.configure_extensions = x86_nxvm_product_configure_extensions;
     result = x86_ibmpc_product_run(&definition);
     return lifetime.destroy_failed ? 1 : result;

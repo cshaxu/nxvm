@@ -103,6 +103,7 @@ lib_i32 x86_ibmpc_product_run(const x86_ibmpc_product_definition *definition)
     ++runs;
     valid = valid && lib_text_compare(definition->name, "fixture") == 0 &&
         definition->banner != LIB_NULL &&
+        lib_text_compare(definition->build_timestamp, "stamp") == 0 &&
         machine.driver.context == &candidate && machine.machine != &candidate;
     valid = valid && definition->configure_extensions(
         &composed, &extensions) == LIB_STATUS_OK &&
@@ -121,43 +122,43 @@ lib_i32 main(void)
 
     valid = LIB_TRUE;
     expected_binding = &binding;
-    if (x86_nxvm_product_run("fixture", "nxvm.ini", &binding) != 0 ||
+    if (x86_nxvm_product_run("fixture", "nxvm.ini", "stamp", &binding) != 0 ||
         !valid || runs != 1u || binds != 1u || unbinds != 1u || destroys != 1u)
         return 1;
     reject_bind = LIB_TRUE;
-    if (x86_nxvm_product_run("fixture", "nxvm.ini", &binding) != 1 ||
+    if (x86_nxvm_product_run("fixture", "nxvm.ini", "stamp", &binding) != 1 ||
         !valid || runs != 2u || binds != 2u || unbinds != 1u || destroys != 2u)
         return 2;
     reject_configuration = LIB_TRUE;
-    if (x86_nxvm_product_run("fixture", "nxvm.ini", &binding) != 1 || runs != 2u || destroys != 2u)
+    if (x86_nxvm_product_run("fixture", "nxvm.ini", "stamp", &binding) != 1 || runs != 2u || destroys != 2u)
         return 3;
     reject_configuration = LIB_FALSE;
     lib_memory_set(long_name, 'x', sizeof(long_name) - 1u);
     long_name[sizeof(long_name) - 1u] = '\0';
-    if (x86_nxvm_product_run(long_name, "nxvm.ini", &binding) != 1 ||
+    if (x86_nxvm_product_run(long_name, "nxvm.ini", "stamp", &binding) != 1 ||
         !valid || runs != 2u || destroys != 3u)
         return 4;
     reject_bind = LIB_FALSE;
     reject_save = LIB_TRUE;
-    if (x86_nxvm_product_run("fixture", "nxvm.ini", &binding) != 1 ||
+    if (x86_nxvm_product_run("fixture", "nxvm.ini", "stamp", &binding) != 1 ||
         !valid || runs != 3u || saves != 2u || destroys != 3u)
         return 5;
     reject_save = LIB_FALSE;
     expected_binding = &custom_binding;
-    if (x86_nxvm_product_run("fixture", "nxvm.ini", &custom_binding) != 0 ||
+    if (x86_nxvm_product_run("fixture", "nxvm.ini", "stamp", &custom_binding) != 0 ||
         !valid || custom_extensions != 1u || runs != 4u || destroys != 4u)
         return 6;
     expected_binding = &binding;
     destroy_failures = 1u;
-    if (x86_nxvm_product_run("fixture", "nxvm.ini", &binding) != 1 ||
+    if (x86_nxvm_product_run("fixture", "nxvm.ini", "stamp", &binding) != 1 ||
         !valid || saves != 4u || destroys != 6u || destroy_failures != 0u)
         return 7;
     destroy_failures = 3u;
-    if (x86_nxvm_product_run("fixture", "nxvm.ini", &binding) != 1 ||
+    if (x86_nxvm_product_run("fixture", "nxvm.ini", "stamp", &binding) != 1 ||
         !valid || saves != 5u || destroys != 8u || destroy_failures != 1u)
         return 8;
     destroy_failures = 0u;
-    if (x86_nxvm_product_run("fixture", "nxvm.ini", &binding) != 0 ||
+    if (x86_nxvm_product_run("fixture", "nxvm.ini", "stamp", &binding) != 0 ||
         !valid || saves != 6u || destroys != 9u || runs != 7u)
         return 9;
     return 0;

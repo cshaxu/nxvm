@@ -18,10 +18,10 @@ function inspect(file, arch, whp, start, end) {
         data.readUInt16LE(pe + 24) !== (wide ? 523 : 267) ||
         data.includes('WHvRunVirtualProcessor') !== whp)
         throw new Error('Wrong PE or backend: ' + file);
-    const match = data.toString('latin1').match(/(\d\d:\d\d:\d\d)\0([A-Z][a-z]{2} [ \d]\d 20\d\d)\0%s\n\nBuilt on %s %s/);
-    const stamp = match && Date.parse(match[2] + ' ' + match[1]);
-    if (!(stamp > 0 && stamp >= Math.floor(start / 1000) * 1000 && stamp <= end))
-        throw new Error('Missing or stale composition stamp: ' + file);
+    const match = data.toString('latin1').match(/([A-Z][a-z]{2} [ \d]\d 20\d\d \d\d:\d\d:\d\d)\0/);
+    const stamp = match && Date.parse(match[1]);
+    if (!data.includes('%s\n\nBuilt on %s\n\n\0') || !(stamp > 0 && stamp >= Math.floor(start / 1000) * 1000 && stamp <= end))
+        throw new Error('Missing or stale App stamp: ' + file);
     return { stamp, digest: sha(data) };
 }
 

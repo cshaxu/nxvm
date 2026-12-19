@@ -7,7 +7,7 @@ const { hash } = require('./publication.js');
 const fs = require('node:fs');
 const split = value => value.split('\0').filter(Boolean);
 
-function impact(base, delivery) {
+function impact(base, delivery, from) {
     const all = split(git('ls-files', '-z')).filter(f => /^assets\/[^/]+\/[^/]+\.exe$/.test(f));
     const baseline = base || head();
     if (!/^[a-f0-9]{40}$/.test(baseline)) throw new Error('Expected full accepted base ID');
@@ -17,20 +17,19 @@ function impact(base, delivery) {
         ...split(git('diff', '--no-renames', '--name-only', '--cached', '-z', baseline)),
         ...split(git('ls-files', '--others', '--exclude-standard', '-z'))
     ])].sort();
-    const privateInput = /^(?:(?:src|test)\/app-runos|(?:cmake|tools)\/runos)\//;
-    const local = changed.some(f => privateInput.test(f)) &&
-        changed.every(f => privateInput.test(f) || /^(docs|assets)\/runos\//.test(f));
-    const product = delivery && local ? 'runos' : 'all';
-    if (product === 'runos') {
+    const { affected, outward } = require('./layers.js');
+    const layers = from ? outward([from]) : delivery && base ? affected(changed) : [];
+    const product = layers.length === 1 ? layers[0] : 'all';
+    if (delivery && layers.length) {
         const frozen = JSON.parse(fs.readFileSync('tools/nxvm/shared_baseline.json'));
         if (!Object.keys(frozen.trees).length) throw new Error('Empty freeze');
         for (const [dir, tree] of Object.entries(frozen.trees))
             if (git('rev-parse', 'HEAD:' + dir) !== tree) throw new Error('Changed frozen tree: ' + dir);
     }
-    const outputs = all.filter(f => product === 'all' || f === 'assets/runos/runos.exe');
+    const outputs = all.filter(f => !layers.length || layers.includes(f.split('/')[1]));
     const excluded = all.filter(f => !outputs.includes(f));
     const preserved = Object.fromEntries(excluded.map(f => [f, fs.existsSync(f) ? hash(f) : null]));
-    return { baseline, changed, product, outputs, preserved };
+    return { baseline, changed, product, layers, outputs, preserved };
 }
 
 function protect(state) {

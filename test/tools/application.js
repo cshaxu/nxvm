@@ -18,3 +18,19 @@ const row = { id: 'x64-default', arch: 'x64', tree: 'shared' };
 const graphs = graphsForApp([row, row], 'mypc110');
 assert.equal(graphs.size, 1);
 assert.deepEqual(graphs.get(row.id).required, ['unit', 'integration']);
+
+const { outward, affected } = require('../../tools/shared/layers.js');
+for (const app of apps) {
+    assert.deepEqual(outward([app]), [app]);
+    assert.deepEqual(affected(['src/app-' + app + '/main.c']), [app]);
+}
+const soft = outward(['x86-core-soft']);
+const whp = outward(['x86-core-whp']);
+assert(!soft.includes('x86-core-whp') && !whp.includes('x86-core-soft'));
+assert(soft.includes('myraidenii') && !whp.includes('myraidenii'));
+assert(!soft.includes('lib') && !whp.includes('emulator'));
+assert(!outward(['x86-nxvm']).includes('x86-core-base'));
+assert.deepEqual(new Set(outward(['lib']).filter(a => apps.includes(a))), new Set(apps));
+assert.deepEqual(affected(['src/app-mynes/a.c', 'tools/shared/entry.js']), []);
+assert.deepEqual(new Set(affected(['test/app-myob300/integration/desktop_native.c'])),
+    new Set(['myob300', 'mypc110']));

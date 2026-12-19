@@ -67,6 +67,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
 
     if (definition == LIB_NULL || definition->configure_control == LIB_NULL ||
         definition->configure_ui == LIB_NULL) return 1;
+    if (lib_text_compare(definition->build_timestamp, "fixture") != 0) return 1;
     received_banner = definition->banner;
     ++created;
     if (failure == 1u) {
@@ -94,6 +95,7 @@ lib_i32 main(void)
     const x86_ibmpc_product_definition definition = {
         .name = "PC",
         .banner = "PC",
+        .build_timestamp = "fixture",
         .machine = {.machine = &fixture, .bind = fixture_bind,
             .destroy = fixture_destroy},
         .ui = {.display = EMULATOR_SESSION_DISPLAY_CONSOLE}

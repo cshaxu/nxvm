@@ -418,20 +418,19 @@ static lib_i32 composition_run_formats_app_opening(void)
 {
     const emulator_product_definition definition = {
         .banner = "Fixture Emulator\nCopyright (C) 2026 Fixture.",
+        .build_timestamp = "Jan  1 2026 12:34:56",
         .machine = composition_machine,
         .configure_control = composition_configure_control,
         .configure_ui = composition_configure_ui
     };
-    lib_size length;
+
 
     composition_fixture_reset(COMPOSITION_FAILURE_NONE);
     opening[0] = '\0';
     if (emulator_product_run(&definition) != 0 || !composition_fixture_clean())
         return 0;
-    length = lib_text_length(opening);
-    return lib_text_find_substring(opening,
-        "Fixture Emulator\nCopyright (C) 2026 Fixture.\n\nBuilt on ") == opening &&
-        length >= 2u && opening[length - 2u] == '\n' && opening[length - 1u] == '\n';
+    return lib_text_compare(opening,
+        "Fixture Emulator\nCopyright (C) 2026 Fixture.\n\nBuilt on Jan  1 2026 12:34:56\n\n") == 0;
 }
 
 lib_i32 main(void)

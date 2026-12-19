@@ -28,6 +28,19 @@ static void check_decode(lib_u8 *code, lib_bool flag32, lib_bool valid)
     }
 }
 
+static void scan_map(lib_u8 *code, lib_bool mode, lib_size at)
+{
+    for (lib_u32 opcode = 0; opcode < 256u; ++opcode) {
+        char text[256];
+        lib_size text_bytes, code_bytes;
+        code[at] = (lib_u8)opcode;
+        lib_status status = x86_debug_xasm32_disassemble(code, 15u, text, sizeof(text),
+            &text_bytes, &code_bytes, mode);
+        lib_test_assert(status == LIB_STATUS_UNSUPPORTED || (status == LIB_STATUS_OK &&
+            code_bytes > 0u && code_bytes <= 15u && text_bytes == lib_text_length(text)));
+    }
+}
+
 int main(void)
 {
     /* The first illegal instruction byte is an inaccessible page, not padding. */
@@ -81,25 +94,13 @@ int main(void)
                 check_decode(code, mode, LIB_FALSE);
             }
         }
-        /* Exhaust both opcode maps at every possible remaining-byte count. */
-        for (lib_size remaining = 1; remaining <= 15u; ++remaining) {
-            for (lib_u32 opcode = 0; opcode < 256u; ++opcode) {
-                char text[256];
-                lib_size text_bytes, code_bytes;
-                lib_memory_set(code, 0x2e, 15u - remaining);
-                lib_memory_set(code + 15u - remaining, 0, remaining);
-                code[15u - remaining] = (lib_u8)opcode;
-                lib_status status = x86_debug_xasm32_disassemble(code, 15u, text, sizeof(text),
-                    &text_bytes, &code_bytes, mode);
-                lib_test_assert(status == LIB_STATUS_UNSUPPORTED || (status == LIB_STATUS_OK &&
-                    code_bytes > 0u && code_bytes <= 15u && text_bytes == lib_text_length(text)));
-                code[15u - remaining] = 0x0f;
-                if (remaining > 1u) code[16u - remaining] = (lib_u8)opcode;
-                status = x86_debug_xasm32_disassemble(code, 15u, text, sizeof(text),
-                    &text_bytes, &code_bytes, mode);
-                lib_test_assert(status == LIB_STATUS_UNSUPPORTED || (status == LIB_STATUS_OK &&
-                    code_bytes > 0u && code_bytes <= 15u && text_bytes == lib_text_length(text)));
-            }
+        for (lib_size start = 0; start < 15u; ++start) {
+            lib_memory_set(code, 0x2e, start);
+            lib_memory_set(code + start, 0, 15u - start);
+            scan_map(code, mode, start);
+            code[start] = 0x0f;
+            if (start == 14u) check_decode(code, mode, LIB_FALSE);
+            else scan_map(code, mode, start + 1u);
         }
     }
 #ifdef _WIN32

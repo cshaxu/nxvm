@@ -16,6 +16,6 @@ lib_status x86_nxvm_product_ini_load_request(const char *name,
  * machine adapter; shared Product receives completed machine, presentation and
  * banner values. */
 lib_i32 x86_nxvm_product_run(const char *name, const char *ini_name,
-    const x86_nxvm_product_machine_binding *binding);
+    const char *build_timestamp, const x86_nxvm_product_machine_binding *binding);
 
 #endif

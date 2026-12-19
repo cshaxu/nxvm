@@ -21,6 +21,7 @@ typedef lib_status (*x86_ibmpc_product_extensions_configure)(
 typedef struct x86_ibmpc_product_definition {
     const char *name;
     const char *banner;
+    const char *build_timestamp;
     emulator_product_machine machine;
     x86_ibmpc_product_ui_options ui;
     x86_ibmpc_product_extensions_configure configure_extensions;
