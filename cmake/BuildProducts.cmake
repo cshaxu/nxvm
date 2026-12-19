@@ -52,6 +52,8 @@ if(NOT QUALIFY AND EXISTS "${root}/build/.qualification-lock")
     message(FATAL_ERROR "Another test or delivery owns the Windows graphs")
 endif()
 
+include("${root}/cmake/GraphCache.cmake")
+
 function(build_graph arch key)
     set(common OFF)
     if(PRODUCT STREQUAL "common")
@@ -128,7 +130,7 @@ function(build_graph arch key)
         set(profile_options "-DNXVM_PRODUCT_PROFILE=${${key}_profile}" "-DPROJECT_VERIFY_DEPENDENCY_DAG=${QUALIFY}")
     endif()
     if(QUALIFY)
-        set(qualification "${RECEIPT}")
+        set(qualification "${root}/build")
         set(only OFF)
         if(COMPONENT)
             list(APPEND tests check-package-${COMPONENT})
@@ -155,24 +157,37 @@ function(build_graph arch key)
         endforeach()
     endif()
     message(STATUS "Configuring ${id}: ${apps}")
-    execute_process(COMMAND "${CMAKE_COMMAND}" -S "${root}" -B "${tree}" -G Ninja
-        "-DCMAKE_MAKE_PROGRAM=${ninja}" "-DCMAKE_C_COMPILER=${compiler_${arch}}"
-        -DCMAKE_BUILD_TYPE=Release "-DPROJECT_ARTIFACT_ARCHITECTURE=${arch}"
-        -DREPOSITORY_USE_CCACHE=ON "-DREPOSITORY_BUILD_NXVM=${pc}" "-DREPOSITORY_COMMON_ONLY=${common}"
-        "-DREPOSITORY_OUTWARD:STRING=${LAYERS}"
+    string(REPLACE ";" "," layer_csv "${LAYERS}")
+    configure_graph("${arch}" "${tree}" "${root}"
+        "-DPROJECT_ARTIFACT_ARCHITECTURE=${arch}"
+        "-DREPOSITORY_BUILD_NXVM=${pc}" "-DREPOSITORY_COMMON_ONLY=${common}"
+        "-DREPOSITORY_OUTWARD:STRING=${layer_csv}"
         "-DREPOSITORY_BUILD_MYOB300=${myob300}" "-DREPOSITORY_BUILD_MYPC110=${mypc110}"
         "-DREPOSITORY_BUILD_MYNES=${mynes}" "-DREPOSITORY_BUILD_MYRAIDENII=${myraidenii}"
         "-DREPOSITORY_BUILD_RUNOS=${preview}" "-DREPOSITORY_BUILD_WHP=${hardware}"
         "-DREPOSITORY_ENABLE_HEADLESS_RUN_TESTS=${QUALIFY}"
         "-DREPOSITORY_QUALIFICATION_DIR=${qualification}"
         "-DREPOSITORY_TEST_CANDIDATES=${staging}" "-DREPOSITORY_PRODUCTS_ONLY=${only}"
-        ${profile_options} COMMAND_ERROR_IS_FATAL ANY)
+        ${profile_options})
     if(common)
         file(APPEND "${RECEIPT}/common.txt" "${id}|${tree}\n")
     endif()
     set(passes final)
     if(DELIVERY)
-        list(PREPEND passes initial)
+        file(READ "${tree}/.configured.sha256" stamp_key)
+        foreach(app IN LISTS apps)
+            set(entry "${root}/src/app-${app}")
+            if(app MATCHES "^(mynes|myraidenii|runos)$")
+                string(APPEND entry "/product")
+            endif()
+            file(SHA256 "${entry}/main.c" digest)
+            string(APPEND stamp_key "|${app}:${digest}")
+        endforeach()
+        string(SHA256 stamp_key "${stamp_key}")
+        file(APPEND "${RECEIPT}/stamps.txt" "${id}|${tree}|${stamp_key}\n")
+        if(NOT EXISTS "${tree}/stamp-${stamp_key}.json")
+            list(PREPEND passes initial)
+        endif()
     endif()
     foreach(pass IN LISTS passes)
         string(TIMESTAMP start "%s")
@@ -212,11 +227,8 @@ if(QUALIFY AND PRODUCT MATCHES "^(all|common)$")
                 continue()
             endif()
             set(tree "${root}/build/.ninja/standalone-${arch}-test-${pkg}")
-            execute_process(COMMAND "${CMAKE_COMMAND}" -S "${root}/test/${pkg}" -B "${tree}" -G Ninja
-                -DCMAKE_BUILD_TYPE=Release "-DCMAKE_MAKE_PROGRAM=${ninja}"
-                "-DCMAKE_C_COMPILER=${compiler_${arch}}" -DREPOSITORY_USE_CCACHE=ON
-                "-DCMAKE_PROJECT_INCLUDE_BEFORE=${root}/cmake/BuildEnvironment.cmake"
-                COMMAND_ERROR_IS_FATAL ANY)
+            configure_graph("${arch}" "${tree}" "${root}/test/${pkg}"
+                "-DCMAKE_PROJECT_INCLUDE_BEFORE=${root}/cmake/BuildEnvironment.cmake")
             execute_process(COMMAND "${CMAKE_COMMAND}" --build "${tree}" --parallel ${jobs}
                 COMMAND_ERROR_IS_FATAL ANY)
             file(APPEND "${RECEIPT}/packages.txt" "${arch}-${pkg}|${tree}\n")

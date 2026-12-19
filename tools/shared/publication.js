@@ -64,6 +64,7 @@ function publish(dir, rows) {
     if (!rows.length || new Set(targets.map(s => s.toLowerCase())).size !== rows.length)
         throw new Error('Empty or duplicate release');
     const journal = rows.map(({ source, target, digest }, i) => {
+        const start = performance.now();
         if (!/\.exe$/i.test(target) || fs.realpathSync(path.dirname(target)).toLowerCase() !==
             path.resolve(path.dirname(target)).toLowerCase() ||
             (fs.existsSync(target) && !fs.lstatSync(target).isFile()))
@@ -71,21 +72,25 @@ function publish(dir, rows) {
         const staged = path.join(dir, i + '.new');
         fs.copyFileSync(source, staged, fs.constants.COPYFILE_EXCL);
         if (hash(staged) !== digest) throw new Error('Changed candidate: ' + source);
-        return { target, digest, original: fs.existsSync(target) ? hash(target) : null };
+        return { target, digest, original: fs.existsSync(target) ? hash(target) : null,
+            stagingMs: performance.now() - start };
     });
     fs.writeFileSync(path.join(dir, 'journal.json'), JSON.stringify(journal), { flag: 'wx', flush: true });
     try {
         for (const [i, { target, original, digest }] of journal.entries()) {
             if (original === digest) continue;
+            const start = performance.now();
             if (original !== null) {
                 const old = path.join(dir, i + '.old');
                 fs.renameSync(target, old);
                 if (hash(old) !== original) throw new Error('Receiver changed: ' + target);
             }
             fs.linkSync(path.join(dir, i + '.new'), target);
+            journal[i].installMs = performance.now() - start;
             console.log('Installed', target, digest);
         }
         verify(rows, true);
+        fs.writeFileSync(path.join(dir, 'timings.json'), JSON.stringify(journal));
         fs.writeFileSync(path.join(dir, 'complete'), '', { flag: 'wx' });
     } catch (error) {
         rollback(dir, targets);

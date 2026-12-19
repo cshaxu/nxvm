@@ -121,7 +121,7 @@ A matching CTest name in two different builds does not prove equivalence.
 `NXVM_JOBS` accepts 1 through 8. Tests default to four slots, build and
 delivery to eight. Use 1 for a serial timing. Discovery and independent
 component work use up to four disjoint trees. The aggregate uses the
-requested unit slots. Guest and desktop integrations remain serial.
+requested budget. Shared desktops, WHP, PC media and tree writers use exclusive leases.
 This limits scheduled jobs, not children inside one compiler invocation.
 
 Keep the run ID. Read receipt.json for total time and status, selection.json
@@ -160,6 +160,33 @@ against the affected products, selection and build log before handoff.
 On a warm repeat the App entry supplies the fresh timestamp. Check the
 Ninja log for unexpected inner compilations. Preserve matching caches
 and record missing objects or changed flags before interpreting timing.
+
+### Qualification owners and continuation
+
+Each CTest batch has one owner, graph, ABI and group. See owners.json
+for the exact partition and verifier purposes. The graph ID identifies
+the binary tree only. To continue a failed staged test, use the same
+published run and the failed test run, for example
+
+```cmd
+tools\delivery.cmd test PUBLISHED_RUN_ID full --resume FAILED_TEST_ID
+```
+
+The command rechecks the predecessor and specialized gates. progress.json
+records the input and result digest per task. Reuse requires matching
+environment, graph, tools, arguments, binary and integration media plus
+an intact zero-exit JUnit and matching log. Failed or unproven batches
+run again. No automatic retry. A changed publication starts new evidence.
+Keep the original failed run. Use staged delivery for recoverability.
+
+Discovery binds cached CTest metadata to the tool and generated tree.
+Each App passes a timestamp. stamps.json records proof of refresh for
+each configured graph. A first or invalidated mechanism requires two
+builds. Subsequent delivery validates a fresh stamped executable with
+one build. Ninja still checks dependency changes on every build.
+Only the three audited lib self-tests normalize disposable probe paths
+across registrations. See covers on the executing request. Independent
+binaries, ABI and package checks remain separate.
 
 ## Test residue
 

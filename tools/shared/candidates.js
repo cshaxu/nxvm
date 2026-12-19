@@ -41,19 +41,39 @@ function candidates(dir, phase) {
     });
 }
 
+function refresh(dir, rows) {
+    const initial = fs.existsSync(path.join(dir, 'initial.txt')) ? candidates(dir, 'initial') : [];
+    const proofs = [];
+    for (const line of read(path.join(dir, 'stamps.txt')).trim().split(/\r?\n/)) {
+        const [id, tree, key] = line.split('|');
+        const group = rows.filter(row => row.id === id && row.tree === tree);
+        if (!group.length || !/^[a-f0-9]{64}$/.test(key)) throw Error('Unexpected stamp graph');
+        const file = path.join(tree, 'stamp-' + key + '.json');
+        const first = initial.filter(row => row.id === id);
+        const proof = first.length ? { key, source: path.basename(dir), pairs: group.map(row => ({
+            target: row.target, before: first.find(i => i.target === row.target), after: row
+        })) } : JSON.parse(read(file));
+        if (proof.key !== key || proof.pairs.length !== group.length) throw Error('Missing stamp evidence');
+        for (const [i, row] of group.entries()) {
+            const { before, after } = proof.pairs[i];
+            if (before.target !== row.target || after.target !== row.target ||
+                !(before.stamp < after.stamp) || before.digest === after.digest ||
+                (!first.length && !(after.stamp < row.stamp)))
+                throw Error('Cached build failed to refresh ' + row.target);
+        }
+        if (first.length) fs.writeFileSync(file, JSON.stringify(proof));
+        proofs.push(proof);
+    }
+    if (proofs.flatMap(p => p.pairs).length !== rows.length) throw Error('Incomplete refresh proof');
+    fs.writeFileSync(path.join(dir, 'stamps.json'), JSON.stringify(proofs));
+}
+
 function matrix(dir, delivery, outputs) {
     const rows = candidates(dir, 'final');
     const names = rows.map(row => row.target).sort();
     if (JSON.stringify(names) !== JSON.stringify([...outputs].sort()))
         throw new Error('Receiver set differs from reviewed Git inventory: ' + names);
-    if (delivery) {
-        const initial = candidates(dir, 'initial');
-        for (const [i, row] of rows.entries()) {
-            const prior = initial[i];
-            if (prior.target !== row.target || prior.stamp >= row.stamp || prior.digest === row.digest)
-                throw new Error('Cached build failed to refresh ' + row.target);
-        }
-    }
+    if (delivery) refresh(dir, rows);
     return rows;
 }
 

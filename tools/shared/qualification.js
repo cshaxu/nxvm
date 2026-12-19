@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { Worker, workerData, isMainThread } = require('node:worker_threads');
 const { execute, inventory, select } = require('./coverage.js');
+const { partition } = require('./owners.js');
 const { hash } = require('./publication.js');
 
 function graphs(dir, rows, component, layers) {
@@ -59,36 +60,68 @@ async function pool(queue, slots) {
 if (!isMainThread && require.main === module) {
     const { dir, id, tree, ctest, expected } = workerData;
     if (expected) batch(workerData);
-    else execute(dir, id + '-list', [ctest, '--test-dir', tree, '--show-only=json-v1'], undefined, 600000);
+    else discoverTree(dir, id, tree, ctest);
+}
+
+
+// CTest includes child registrations. Bind discovery to every generated
+// test file, the graph identity and the actual CTest executable.
+function discoverTree(dir, id, tree, ctest) {
+    const name = id + '-list';
+    const start = performance.now();
+    const registration = fs.readdirSync(tree, { recursive: true })
+        .filter(f => f.endsWith('CTestTestfile.cmake')).sort()
+        .map(f => [f, hash(path.join(tree, f))]);
+    const key = JSON.stringify([hash(ctest), tree, hash(path.join(tree, 'build.ninja')), registration]);
+    const output = path.join(dir, name + '.log');
+    const cache = path.join(tree, '.test-list');
+    const manifest = cache + '.json';
+    if (fs.existsSync(cache) && fs.existsSync(manifest)) {
+        const saved = JSON.parse(fs.readFileSync(manifest));
+        if (saved.key === key && saved.sha256 === hash(cache)) {
+            fs.copyFileSync(cache, output, fs.constants.COPYFILE_EXCL);
+            const elapsed = (performance.now() - start) / 1000;
+            fs.writeFileSync(path.join(dir, name + '.json'),
+                JSON.stringify({ name, elapsed, sha256: saved.sha256, reused: true, rc: 0 }));
+            console.log(name, elapsed, 's reused inventory');
+            return;
+        }
+    }
+    execute(dir, name, [ctest, '--test-dir', tree, '--show-only=json-v1'], undefined, 600000);
+    fs.copyFileSync(output, cache);
+    fs.writeFileSync(manifest, JSON.stringify({ key, sha256: hash(output) }));
 }
 
 async function discover(dir, rows, build, app, component, layers = []) {
     const { ctest } = require('./cmake.js');
     const plans = new Map();
+    const registrations = new Map();
     const trees = app ? require('./application.js').graphsForApp(rows, app) : graphs(build, rows, component, layers);
     await pool([...trees].map(([id, { tree }]) => ({ dir, id, tree, ctest })),
         Math.min(4, Number(process.env.NXVM_JOBS || 4)));
     for (const [id, { applies, required }] of trees) {
-        const plan = inventory(fs.readFileSync(path.join(dir, id + '-list.log')), applies);
+        const source = fs.readFileSync(path.join(dir, id + '-list.log'));
+        const plan = inventory(source, applies);
+        registrations.set(id, new Map(JSON.parse(source).tests.map(t => [t.name, t])));
         const groups = new Set(plan.values());
         for (const group of required)
             if (!groups.has(group)) throw new Error(id + ' missing ' + group);
         plans.set(id, plan);
     }
-    if (app && app !== 'runos') return { plans, trees };
+    if (app && app !== 'runos') return { plans, trees, registrations };
     const common = rows.every(row => row.id.endsWith('-common'));
     const runos = plans.get('x64-runos');
     for (const name of ['runos.guest-sp2', 'runos.guest-native', 'runos.guest-graphics',
         'runos.guest-qualify', 'runos.guest-dos'])
         if (!common && (!layers.length || layers.includes('runos')) && runos?.get(name) !== 'integration') throw new Error('Missing guest: ' + name);
-    if (plans.size === 1) return { plans, trees };
+    if (plans.size === 1) return { plans, trees, registrations };
     if (component) {
         for (const arch of component === 'x86-core-whp' ? ['x64'] : ['x64', 'x86']) {
             const aggregate = plans.get(arch + '-common');
             for (const [name, group] of plans.get(arch + '-' + component))
                 if (aggregate.get(name) !== group) throw Error('Missing component registration: ' + name);
         }
-        return { plans, trees };
+        return { plans, trees, registrations };
     }
     if (layers.length) {
         const { apps } = require('./layers.js');
@@ -103,7 +136,7 @@ async function discover(dir, rows, build, app, component, layers = []) {
                     if (root.get(name) !== group) throw Error('Missing layer registration: ' + name);
             }
         }
-        return { plans, trees };
+        return { plans, trees, registrations };
     }
     const roots = common ? ['x86-common', 'x64-common'] :
         ['x86-default', 'x64-default', 'x64-model', 'x64-at', 'x64-xt'];
@@ -128,11 +161,11 @@ async function discover(dir, rows, build, app, component, layers = []) {
             'x86-core-base', 'x86-core-soft', ...(width === 'x64' ? ['x86-core-whp'] : [])])
             if (!plans.has(width + '-' + pkg)) throw new Error('Missing standalone ' + width + '-' + pkg);
     }
-    return { plans, trees };
+    return { plans, trees, registrations };
 }
 
 async function validate(dir, state, scope) {
-    const { plans, trees } = await discover(dir, state.rows, state.build, state.app, state.component, state.layers);
+    const { plans, trees, registrations } = await discover(dir, state.rows, state.build, state.app, state.component, state.layers);
     const chosen = select(plans, scope.name, scope.names);
 
     if (scope.name === 'medium' && scope.names.some(name => name.startsWith('runos.'))) {
@@ -140,24 +173,25 @@ async function validate(dir, state, scope) {
             if (group === 'integration' && !scope.names.includes(name))
                 throw new Error('RunOS medium also requires ' + name);
     }
-    return { chosen, trees };
+    return { chosen, trees, registrations, requests: partition(chosen, registrations) };
 }
 
-function batch({ dir, supervisor, id, tree, group, jobs, ctest, expected }) {
-    const task = id + '-' + group;
+function batch({ dir, supervisor, id, tree, group, jobs, ctest, expected, task }) {
+    process.env.NXVM_TEST_OUTPUT = dir;
     const file = path.join(dir, task + '.txt');
     fs.writeFileSync(file, expected.join('\n') + '\n');
     const desktop = expected.filter(name => name.endsWith('/desktop')).length;
     const deadline = (id.endsWith('runos') ? 1200 : id.endsWith('model') ? 330 : 300)
         + desktop * 1620 + expected.filter(name => name.startsWith('mynes.integration/')).length * 600;
     execute(dir, task, [supervisor, '--tray=false', '--timeout', deadline + 's', '--', ctest, '--test-dir', tree, '--tests-from-file', file,
-        '--parallel', group === 'unit' ? String(jobs) : '1', '--no-tests=error', '--output-on-failure',
+        '--parallel', String(jobs), '--no-tests=error', '--output-on-failure',
         '--output-junit', path.join(dir, task + '.xml')], expected);
 }
 
-async function prove(dir, supervisor, { chosen, trees }, jobs = 8, app, layers = []) {
+async function prove(dir, supervisor, { chosen, trees, requests, registrations }, jobs = 8, app, layers = [], recovery) {
     const { cmake, ctest } = require('./cmake.js');
     fs.writeFileSync(path.join(dir, 'selection.json'), JSON.stringify(chosen));
+    fs.writeFileSync(path.join(dir, 'owners.json'), JSON.stringify(requests));
     const run = (name, seconds, args, expected) => execute(dir, name,
         [supervisor, '--tray=false', '--timeout', seconds + 's', '--', ...args], expected);
     for (const width of ['x64', 'x86']) {
@@ -174,21 +208,20 @@ async function prove(dir, supervisor, { chosen, trees }, jobs = 8, app, layers =
         for (const probe of ['vm-model40-byob-retirement-capture', 'vm-model40-byob-dos-boot-probe'])
             run(probe, 300, [path.join(trees.get('x64-model').tree, probe + '.exe'), '--self-test']);
     }
-    for (const group of ['checks', 'unit', 'integration']) {
-        const independent = [];
-        for (const [id, { tree }] of trees) {
-            const expected = chosen.filter(row => row.group === group && row.id === id).map(row => row.name);
-            if (!expected.length) continue;
-            const data = { dir, supervisor, id, tree, group, jobs, ctest, expected };
-            if (group === 'unit' && trees.get(id).standalone)
-                independent.push({ ...data, jobs: 1 });
-            else batch(data);
+    const session = recovery && require('./recovery.js').session(dir, recovery.source,
+        recovery.publication, requests, registrations, jobs, [supervisor, ctest, cmake, process.execPath]);
+    try {
+        for (const group of ['checks', 'unit', 'integration']) {
+            const work = requests.filter(r => r.group === group && (!session || session.needs(r)));
+            const { schedule } = require('./schedule.js');
+            await schedule(work, group === 'checks' ? 1 : jobs, async request => {
+                const { tree } = trees.get(request.id);
+                await pool([{ ...request, dir, supervisor, tree, ctest }], 1);
+                session?.done(request);
+            });
         }
-        // Front-load the two long CPU suites so smaller packages fill
-        // remaining slots while V30 instruction sweeps are running.
-        independent.sort((a, b) => Number(b.id.endsWith('-x86-core-soft')) -
-            Number(a.id.endsWith('-x86-core-soft')));
-        await pool(independent, Math.min(4, jobs));
+    } finally {
+        session?.save();
     }
     return { selection: hash(path.join(dir, 'selection.json')), total: chosen.length };
 }

@@ -172,6 +172,19 @@ async function main() {
     const staged = delivery && ['build', 'publish', 'test'].includes(action);
     if (staged && (action === 'build' && rest.length || action === 'publish' && args.length))
         throw new Error('Unexpected arguments');
+    let recovery;
+    if (staged && action === 'test') {
+        recovery = { publication: id };
+        if (args.at(-2) === '--resume') {
+            const failed = args.pop();
+            args.pop();
+            if (!/^run-[a-f0-9-]{36}$/.test(failed)) throw Error('Expected failed test ID');
+            recovery.source = path.resolve('build', failed);
+            const old = read(path.join(recovery.source, 'receipt.json'));
+            if (old.entry !== 'delivery' || old.action !== 'test' || old.rc !== 1 || old.rest[0] !== id)
+                throw Error('Expected failed tests of the same publication');
+        }
+    }
     const scope = staged && action !== 'test' ? null : scopeOf(app || from || staged ? args : [action, ...rest]);
     receipt.scope = scope;
     const state = staged && action !== 'build' ? prior(id, [action === 'test' ? 'publish' : 'build']) :
@@ -188,7 +201,7 @@ async function main() {
         check(state);
         if (action === 'publish') return state;
     }
-    state.results = await qualification.prove(dir, supervisor, plan, receipt.jobs, state.app, state.layers);
+    state.results = await qualification.prove(dir, supervisor, plan, receipt.jobs, state.app, state.layers, recovery);
     state.phase = 'tested';
     check(state);
     return state;
