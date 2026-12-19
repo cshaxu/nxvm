@@ -1,0 +1,56 @@
+# M1 T14 Board timing and host waits
+
+## S1 acceptance
+
+P1 345724ed0 after [T13](M1-T13-vga.md#s6-acceptance). Windows, no
+production changes. Recomputed from [archived rows](../etc/m1-vga-access.md#host-waits-and-interactive-checks).
+No original ABCD zip found in build or O:/tmp. No raw replay claim.
+Difference C minus A, ms. Excess is actual minus requested duration.
+
+| Phase | Wall | Requested | Excess | Actual wait | Wall less actual wait | CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| off | 1282 | 753 | 594.9 | 1347.9 | -65.9 | -235 |
+| desk | 1273 | 781 | 799.7 | 1580.7 | -307.7 | -578 |
+
+All four historical samples timed out at the wake event. Both more
+requested time and excess delay explain the additional wall. Do not
+add process CPU to the blocking duration. Other threads run during it.
+No proof of a specific kernel timer cause.
+
+Diagnostic A, installed Overlay with the T13 S6 inputs and QPC around
+the existing event wait. Initial scratch compile lacked Windows
+declarations. With those included, exact SP2 login at 16.453 s and
+clean pause/exit. 1028 one-ms waits, one signal, 11.632881 s observed.
+Seconds 17 through 23 from first driver entry, grouped by wait start,
+472 timeouts requested 472 ms, actual 5403.792 ms, maximum 17.4404 ms.
+Process CPU over the post-match 10.016 s was 2.203125 s (22.00% of
+one logical processor, includes settling). Driver and launch epochs
+differ. S4 must measure wake overshoot independently from deadline
+rounding. No latency comparison with a different workload.
+
+### Observer inventory
+
+RunOS board/pc.c, board-at/parity.c, board-base/machine_board.c
+and board_deadline.c. Counts refer to the [10.004 s diagnostic](../etc/m1-vga-access.md#deadline-owners),
+not the launch above. 1990 + 1299803 + 649886 - 166 ties = 1951513
+advances. No exclusive CPU attribution from event counts.
+
+| Source | Consumer and obligation |
+| --- | --- |
+| PIT0, 1193182 Hz input | 1990 edges. Preserve IRQ0 assertion and PIC ordering. |
+| PIT1, same clock | 1299803 transitions. Port 61h bit 4 samples OUT1. AT rising edge sets refresh pending and invalidates external cycles. Non-AT DMA binds channel zero. Keep profile-owned wiring. |
+| PIT2 | Port 61h gate, bit 5 and speaker must observe programmed phase. |
+| Core refresh | 649886 next-tick grants. scheduler.c commits even zero-length holds. Preserve pending and busy ordering where wired. |
+| DMA, 4772728 Hz | Requests can project a clock tick. Keep normal DRQ, service and hold transactions. |
+| RTC, 32768 Hz and PIC | Next programmed IRQ and PIC event participate independently. Keep cascade and acknowledgement. |
+| VGA | Dot clock and three phases drive status. No substitute for retrace reads. |
+| Host | driver.c waits only after zero-tick interrupt wait. heartbeat.c samples unpaused QPC and advances one overdue event or rounds up to 1–10 ms. Control can signal the event. Keep IDE service, input and bounded stop. |
+
+Core transaction.c invalidates external_cycle on pulse. Soft
+machine/cpu_bus.c consults this state for page hits. MyDeskPro386 uses
+2048-byte pages. WHP machine.c requires page_bytes zero. RunOS has no
+page cost. B can omit the physical refresh wire on RunOS while keeping
+Port B, normal DMA, the default, and every historical profile intact.
+Do not key policy on backend. Evaluate B before C and defer backlog
+aggregation. Keep the T13 S6 preview a5a42728, checks and local
+wait.csv through S5. Remove S1 binaries after exit.
