@@ -1,5 +1,26 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M5 T601 S9 following latest T601 S8 row and d531d55fd. |
+| Admission And Approval | Owner approved fresh S9 on three residual P0 costs, parallel contributors and one acceptance. |
+| Objective | Reduce PC110 desktop/firmware, Soft CPU and DeskPro qualification cost. |
+| Non-goals | No cancelled pilot, extra controls, changed guest timing, frozen edits, Linux or reduced coverage. |
+| Reference Baseline | S8 receipts, historical observations only. |
+| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md) residual work, distinct from the consolidated former pilot. |
+| Files And ABI Surface | Affected test fixtures, Shared orchestration, matching Windows receivers. No ABI change. |
+| Applicable Rules | Four guides, execution and coding rules, architecture, original synchronization and quality gates. |
+| Verification | One coordinated Windows Large for the impact closure, original assertions and deadlines, verify remote. |
+| Expected Markers | Account for original cases, observed elapsed times, remaining costs. |
+| Asset Needs | Existing owner inputs only. |
+| Reporting Requirements | Disclose incomplete or slower results. |
+| Stop Conditions | Failed gate, lost scope or unsafe concurrency. |
+| Exit Criteria | Receipts, reviewed release changes, verified pushes and cleanup. |
+| Original Owner Request | Use only existing history. Do not rerun a benchmark suite. |
+| Similar-Issue Sweep | Inspect both widths, standalone and aggregate graphs, desktop and private media. |
+
 ## Status
 
 T601 remains open after [S8](../history/M5-T601-verification-throughput.md#s8-acceptance).
