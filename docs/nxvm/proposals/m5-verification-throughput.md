@@ -1,10 +1,13 @@
 # Windows verification throughput
 
+## S8 continuation
+
+Owner directed continuation after S7. Reduce fixed costs and schedule independent work within and across Apps. Use S7 history only, a single required acceptance and no benchmark controls. The former pilot remains cancelled.
+
 ## Final S7 scope
 
 The [active packet](../states/CURRENT.md) and [S6 handoff](../history/M5-T601-verification-throughput.md#s6-acceptance)
-consolidate the remaining T601 work in S7. This is the final planned
-implementation stage. Do not admit S8 or S9 separately.
+consolidate the remaining T601 work in S7. The original S8 and S9 scopes were consolidated.
 
 | Original scope | S7 obligation | Evidence for closure |
 | --- | --- | --- |

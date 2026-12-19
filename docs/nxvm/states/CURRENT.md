@@ -1,8 +1,29 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M5 T601 S8 after S7. Latest row is T601 S7. Owner declined T closure at 36c4e525e. |
+| Admission And Approval | Owner requests a new stage with three concurrent contributors and historical timings only. |
+| Objective | Reduce fixed qualification costs and improve safe within-App and cross-App concurrency. |
+| Non-goals | No control runs, weaker assertions, Linux, imported changes or product ABI change. |
+| Reference Baseline | S7 Windows receipts and SoftPC 48618762 selection practices. |
+| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md). New work on S7 residual costs, not replay of former scheduling pilot. |
+| Files And ABI Surface | Shared delivery tools, CMake and corresponding tests. Publish all affected receivers. |
+| Applicable Rules | Four guides, shared rules, S201/S202 and owner gates. |
+| Verification | Single coordinated Windows Large, original timeouts, frozen check and actual remote verification. |
+| Expected Markers | Reconcile every registration. Compare elapsed time and repeated work to S7. |
+| Asset Needs | Existing read-only test media. |
+| Reporting Requirements | Show measured changes and remaining limits. |
+| Stop Conditions | Failed gates, invalid reuse, lost scope, uncontrolled resource overlap. |
+| Exit Criteria | Verified improvement, publication, release and per-owner handoff. |
+| Original Owner Request | Use existing history only. No new comparison groups. |
+| Similar-Issue Sweep | Inspect both levels of scheduling, component checks, fixed scanning and proof reuse. |
+
 ## Status
 
-T601 closed with [S7](../history/M5-T601-verification-throughput.md#s7-acceptance).
+T601 continues after [S7](../history/M5-T601-verification-throughput.md#s7-acceptance).
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
