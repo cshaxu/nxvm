@@ -13,6 +13,13 @@ file(WRITE "${WORK}/src/x86-nxvm/chips/probe/reverse.c"
     "#include \"x86-nxvm/machine/machine_interface.h\"\n")
 file(WRITE "${WORK}/src/app-probe/product/binding_interface.h" "\n")
 
+set(cpu_probes app-probe/product x86-core-soft/fpu x86-core-base/machine
+    x86-core-base/cpu x86-core-whp)
+foreach(owner IN LISTS cpu_probes)
+    file(MAKE_DIRECTORY "${WORK}/src/${owner}")
+    file(WRITE "${WORK}/src/${owner}/bad.c" "#include \"x86-core-base/cpu/alu_interface.h\"\n")
+endforeach()
+file(WRITE "${WORK}/src/x86-core-base/cpu/bad.c" "#include \"x86-core-whp/store.h\"\n")
 execute_process(
     COMMAND "${CMAKE_COMMAND}" "-DREPOSITORY_ROOT=${WORK}"
         -P "${PROJECT_SOURCE_DIR}/cmake/nxvm/verify_dependency_dag.cmake"
@@ -26,3 +33,8 @@ if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "Forbidden source" OR
     message(FATAL_ERROR
         "Dependency DAG probe did not reject outer and reverse edges: ${result}: ${output}${error}")
 endif()
+foreach(owner IN LISTS cpu_probes)
+    if(NOT "${output}${error}" MATCHES "src/${owner}/bad.c")
+        message(FATAL_ERROR "CPU edge escaped: ${owner}")
+    endif()
+endforeach()
