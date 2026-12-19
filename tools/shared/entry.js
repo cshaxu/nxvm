@@ -63,6 +63,10 @@ function checkGraph(state) {
 function graphFiles(root, rows) {
     const files = [path.join(root, 'final.txt')];
     const trees = new Set(rows.map(row => row.tree));
+    if (fs.existsSync(path.join(root, 'soft-check.txt'))) {
+        files.push(path.join(root, 'soft-check.txt'));
+        trees.add(fs.readFileSync(files.at(-1), 'utf8').trim());
+    }
     if (fs.existsSync(path.join(root, 'packages.txt'))) {
         const packages = path.join(root, 'packages.txt');
         files.push(packages);
@@ -75,11 +79,13 @@ function graphFiles(root, rows) {
     return Object.fromEntries(files.map(file => [file, hash(file)]));
 }
 
-function assemble(cmake, supervisor, product, output = dir, component, layers = [], pcUnitsOnly = false) {
-    const parallel = product === 'all' && (!layers.length || layers.includes('nxvm')) && Number(process.env.NXVM_JOBS || 8) > 1;
+function assemble(cmake, supervisor, product, output = dir, component, layers = [], pcUnitsOnly = false, variants = {}) {
+    const { whpOnly = [], softOnly = [] } = variants;
+    const parallel = !whpOnly.length && product === 'all' && (!layers.length || layers.includes('nxvm')) && Number(process.env.NXVM_JOBS || 8) > 1;
     const driver = parallel ? [process.execPath, 'tools/shared/build_widths.js', cmake, output] :
         [cmake, '-DRECEIPT=' + output.replaceAll('\\', '/')];
     execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', ...driver,
+        '-DWHP_ONLY=' + whpOnly.join(';'), '-DSOFT_ONLY=' + softOnly.join(';'),
         '-DPC_UNITS_ONLY=' + (pcUnitsOnly ? 'ON' : 'OFF'), '-DPRODUCT=' + product, '-DLAYERS=' + layers.join(';'), '-DCOMPONENT=' + (component || ''), '-DQUALIFY=ON', '-DDELIVERY=' + (delivery ? 'ON' : 'OFF'),
         '-P', 'cmake/BuildProducts.cmake']);
 }
@@ -113,7 +119,7 @@ async function build(cmake, supervisor, app, from, selection) {
     state.pcUnitsOnly = product === 'all' && layers.includes('nxvm') &&
         (selection?.name === 'small' || (selection?.name === 'medium' &&
             selection.names.every(n => n.startsWith('runos.'))));
-    assemble(cmake, supervisor, product, dir, undefined, layers, state.pcUnitsOnly);
+    assemble(cmake, supervisor, product, dir, undefined, layers, state.pcUnitsOnly, scope);
     state.rows = matrix(dir, delivery, outputs);
     state.graph = graphFiles(dir, state.rows);
     for (const row of state.rows.filter(row => row.whp)) {
@@ -268,6 +274,9 @@ async function start() {
         receipt.seconds = (Date.now() - started) / 1000;
         const file = path.join(dir, 'receipt.json');
         save(file, receipt);
+        if (receipt.rc === 0 && delivery && action === 'publish')
+            try { require('./baseline.js').recordPublication(file, receipt); }
+            catch (error) { console.warn('Pending receipt unavailable:', error.message); }
         if (receipt.rc === 0 && delivery && action === 'push')
             try { require('./baseline.js').recordPush(file, receipt); }
             catch (error) { console.warn('Baseline unavailable:', error.message); }

@@ -8,11 +8,16 @@ const fs = require('node:fs');
 const split = value => value.split('\0').filter(Boolean);
 
 function receivers(changed, all, delivery, reliable, from) {
-    const { affected, outward } = require('./layers.js');
-    const layers = from ? outward([from]) : delivery && reliable ? affected(changed) : [];
+    const { roots, selection } = require('./layers.js');
+    const scope = selection(from ? [from] : delivery && reliable ? roots(changed) : []);
+    const { layers, whpOnly = [], softOnly = [] } = scope;
     const product = layers.length === 1 ? layers[0] : 'all';
-    const outputs = all.filter(f => !layers.length || layers.includes(f.split('/')[1]));
-    return { product, layers, outputs };
+    const outputs = all.filter(file => {
+        const app = file.split('/')[1];
+        const native = app === 'runos' || file.endsWith('_whp.exe');
+        return (!layers.length || layers.includes(app)) && !(native ? softOnly : whpOnly).includes(app);
+    });
+    return { product, ...scope, outputs };
 }
 
 function impact(base, delivery, from) {
@@ -30,7 +35,20 @@ function impact(base, delivery, from) {
         ...split(git('diff', '--no-renames', '--name-only', '--cached', '-z', baseline)),
         ...inventory.filter(f => f[0] === '?').map(f => f.slice(2))
     ])].sort();
-    const { product, layers, outputs } = receivers(changed, all, delivery, baseProof.reliable, from);
+    let scope = receivers(changed, all, delivery, baseProof.reliable, from);
+    const assets = changed.filter(f => all.includes(f));
+    if (delivery && baseProof.reliable && assets.length) {
+        const candidate = receivers(changed.filter(f => !assets.includes(f)), all, true, true);
+        const pending = require('./baseline.js').pendingOutputs(baseline, candidate.outputs);
+        if (candidate.layers.length && assets.every(f => pending.includes(f))) {
+            scope = { ...candidate, pending };
+            console.log('Rebuilding matching pending outputs', pending);
+        } else {
+            console.log('Pending output proof missing or changed. Checking full repository.');
+            scope = receivers([], all, true, false);
+        }
+    }
+    const { layers, outputs } = scope;
     if (delivery && layers.length) {
         const { trees } = JSON.parse(fs.readFileSync('tools/nxvm/shared_baseline.json'));
         const dirs = Object.keys(trees);
@@ -41,7 +59,7 @@ function impact(base, delivery, from) {
     }
     const excluded = all.filter(f => !outputs.includes(f));
     const preserved = Object.fromEntries(excluded.map(f => [f, fs.existsSync(f) ? hash(f) : null]));
-    return { baseline: baseProof.baseline, baseProof, changed, product, layers, outputs, preserved };
+    return { baseline: baseProof.baseline, baseProof, changed, ...scope, preserved };
 }
 
 // Reject stale changed entries before assembling receivers. The full

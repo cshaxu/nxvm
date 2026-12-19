@@ -48,59 +48,63 @@ function stampMechanism(tree, id, profile, ninja, tools, ...apps) {
     const cache = read(path.join(tree, 'CMakeCache.txt'));
     const linker = cache.match(/^CMAKE_LINKER:FILEPATH=(.+)$/m)[1];
     const edges = read(path.join(tree, 'build.ninja')).match(/^build .+$/gm);
-    const targets = [];
-    const products = apps.map(app => {
-        const variants = read(path.join(tree, 'candidate-' + app + '.txt')).trim().split(/\r?\n/);
-        const outputs = variants.map(line => path.relative(tree, line.split('|')[0]).replaceAll('\\', '/'));
+    const common = { format: 2, tree, id, profile, ninja, tools, linker, linkerHash: hash(linker),
+        declaration: hash('cmake/PublishProducts.cmake'), verifier: hash(__filename),
+        inspector: hash(require.resolve('./publication.js')), epoch: process.env.SOURCE_DATE_EPOCH };
+    return apps.flatMap(app => {
         const source = 'src/app-' + app + (['runos', 'myraidenii', 'mynes'].includes(app) ? '/product' : '') + '/main.c';
         const entry = edges.find(line => line.includes('/' + source + ' | ') && line.includes(app + '.stamp '));
         const match = entry?.match(/^build (.+?): C_COMPILER__\S+_Release .+? \| (\S+\.stamp) /);
         if (!match) throw Error('Missing Release stamp dependency: ' + id + '/' + app);
         const [, object, stamp] = match;
-        targets.push(stamp, object, ...outputs);
-        const wiring = edges.filter(line => {
-            const target = line.slice(6, line.indexOf(': ')).split(' | ')[0];
-            return target === object || outputs.includes(target) ||
-                target.endsWith('candidate-' + app) || target.endsWith(app + '-build-stamp') ||
-                target.endsWith(' ' + stamp);
+        return read(path.join(tree, 'candidate-' + app + '.txt')).trim().split(/\r?\n/).map(variant => {
+            const [binary, filename] = variant.split('|');
+            const target = path.relative(tree, binary).replaceAll('\\', '/');
+            const wiring = edges.filter(line => {
+                const lhs = line.slice(6, line.indexOf(': ')).split(' | ')[0];
+                return lhs === object || lhs === target || lhs.endsWith(app + '-build-stamp') ||
+                    lhs.endsWith(' ' + stamp);
+            });
+            const commands = require('node:child_process').execFileSync(ninja,
+                ['-C', tree, '-t', 'commands', '-s', stamp, object, target], { encoding: 'utf8', windowsHide: true });
+            return { ...common, app, source, digest: hash(source), filename, target, wiring, commands };
         });
-        return { app, source, digest: hash(source), variants, wiring };
     });
-    const commands = require('node:child_process').execFileSync(ninja,
-        ['-C', tree, '-t', 'commands', '-s', ...targets], { encoding: 'utf8', windowsHide: true });
-    return JSON.stringify({ format: 1, tree, id, profile, ninja, tools, linker, linkerHash: hash(linker),
-        declaration: hash('cmake/PublishProducts.cmake'), epoch: process.env.SOURCE_DATE_EPOCH,
-        products, commands });
 }
-
-if (require.main === module) process.stdout.write(stampMechanism(...process.argv.slice(2)));
+function proofKey(record) {
+    return require('node:crypto').createHash('sha256').update(JSON.stringify(record)).digest('hex');
+}
 
 function refresh(dir, rows) {
     const initial = fs.existsSync(path.join(dir, 'initial.txt')) ? candidates(dir, 'initial') : [];
-    const proofs = [];
-    for (const line of read(path.join(dir, 'stamps.txt')).trim().split(/\r?\n/)) {
-        const [id, tree, key] = line.split('|');
-        const group = rows.filter(row => row.id === id && row.tree === tree);
-        if (!group.length || hash(path.join(dir, id + '-stamp.txt')) !== key)
-            throw Error('Unexpected stamp graph: ' + id);
-        const file = path.join(tree, 'stamp-' + key + '.json');
-        const first = initial.filter(row => row.id === id);
-        const proof = first.length ? { key, source: path.basename(dir), pairs: group.map(row => ({
-            target: row.target, before: first.find(i => i.target === row.target), after: row
-        })) } : JSON.parse(read(file));
-        if (proof.key !== key || proof.pairs.length !== group.length) throw Error('Missing stamp evidence');
-        for (const [i, row] of group.entries()) {
-            const { before, after } = proof.pairs[i];
-            if (before.target !== row.target || after.target !== row.target ||
-                !(before.stamp < after.stamp) || before.digest === after.digest ||
-                (!first.length && !(after.stamp < row.stamp)))
-                throw Error('Cached build failed to refresh ' + row.target);
-        }
-        if (first.length) fs.writeFileSync(file, JSON.stringify(proof));
-        proofs.push(proof);
-    }
-    if (proofs.flatMap(p => p.pairs).length !== rows.length) throw Error('Incomplete refresh proof');
+    const proofs = rows.map(row => {
+        const records = JSON.parse(read(path.join(dir, row.id + '-stamp.txt')));
+        const record = records.find(r => r.id === row.id && r.tree === row.tree &&
+            r.app === row.app && r.filename === path.basename(row.target));
+        if (!record) throw Error('Missing mechanism: ' + row.target);
+        const key = proofKey(record);
+        const file = path.join(row.tree, 'stamp-' + key + '.json');
+        const prior = initial.find(i => i.target === row.target);
+        const proof = prior ? { key, source: path.basename(dir), pairs: [{ target: row.target, before: prior, after: row }] }
+            : JSON.parse(read(file));
+        const [{ before, after }] = proof.pairs;
+        if (proof.key !== key || proof.pairs.length !== 1 || before.target !== row.target ||
+            after.target !== row.target || !(before.stamp < after.stamp) || before.digest === after.digest ||
+            (!prior && !(after.stamp < row.stamp))) throw Error('Cached build failed to refresh ' + row.target);
+        if (prior) fs.writeFileSync(file, JSON.stringify(proof));
+        return proof;
+    });
     fs.writeFileSync(path.join(dir, 'stamps.json'), JSON.stringify(proofs));
+}
+
+if (require.main === module) {
+    const [file, ...args] = process.argv.slice(2);
+    const records = stampMechanism(...args);
+    fs.writeFileSync(file, JSON.stringify(records));
+    for (const record of records) {
+        if (!fs.existsSync(path.join(record.tree, 'stamp-' + proofKey(record) + '.json')))
+            console.log(record.target);
+    }
 }
 
 function matrix(dir, delivery, outputs) {
@@ -112,4 +116,4 @@ function matrix(dir, delivery, outputs) {
     return rows;
 }
 
-module.exports = { matrix, identity };
+module.exports = { matrix, identity, proofKey };

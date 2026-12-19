@@ -28,9 +28,4 @@ struct x86_nxvm_board_pic_irq_source {
     x86_nxvm_board_pic_irq_source *next;
 };
 
-lib_status x86_nxvm_io_apic_install(x86_nxvm_board_pic_bus *master, x86_core_machine *machine);
-void x86_nxvm_io_apic_reset(struct io_apic *io);
-void x86_nxvm_io_apic_line(struct io_apic *io, lib_u8 irq, lib_bool high);
-lib_bool x86_nxvm_io_apic_isolated(const struct io_apic *io);
-
 #endif

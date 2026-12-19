@@ -64,7 +64,8 @@ async function inputs(outputs, binding) {
                 // sources, registration rules and the qualification harness.
                 if (/^((src|test)\/(lib|emulator|x86-debug|x86-ibmpc)\/|test\/[^/]+\.cmake$|tools\/shared\/(owners|coverage|recovery|qualification|handoff|schedule|baseline)\.js$|docs\/rules\/)/.test(name))
                     probes.update(prefix).update(content);
-                if (leaf.test(name)) binding.leaves[name] = createHash('sha256').update(content).digest('hex');
+                if (leaf.test(name) || name === 'tools/nxvm/session-readiness-state.tsv')
+                    binding.leaves[name] = createHash('sha256').update(content).digest('hex');
                 else fixed.update(prefix).update(content);
             }
         }

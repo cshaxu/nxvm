@@ -4,6 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { hash, inspect, verify, publish, rollback } = require('../../tools/shared/publication.js');
+const { proofKey } = require('../../tools/shared/candidates.js');
+const recipe = { id: 'x64-default', filename: 'mypc110_whp.exe', digest: 'entry',
+    commands: 'compile and link', wiring: ['stamp'], tools: 'compiler', verifier: 'verifier' };
+const key = proofKey(recipe);
+for (const field of Object.keys(recipe))
+    assert.notEqual(proofKey({ ...recipe, [field]: 'changed' }), key);
+assert.equal(proofKey(JSON.parse(JSON.stringify(recipe))), key);
 const root = fs.mkdtempSync(path.resolve(__dirname, '../../build/publication-'));
 const file = name => path.join(root, name);
 const put = (name, content) => fs.writeFileSync(file(name), content);
@@ -23,9 +30,24 @@ try {
             link(source, target);
         };
         assert.throws(() => publish(file('failure'), rows), /injected/);
+        assert.throws(() => publish(file('second-failure'), rows), /injected/);
     } finally {
         fs.linkSync = link;
     }
+    assert.equal(read('a.exe'), 'old');
+    assert(!fs.existsSync(file('b.exe')));
+    // Interruption after one receiver was installed, before the next move.
+    const interrupted = file('interrupted');
+    fs.mkdirSync(interrupted);
+    const journal = rows.map((row, i) => {
+        const original = i === 0 ? hash(row.target) : null;
+        fs.copyFileSync(row.source, path.join(interrupted, i + '.new'));
+        return { ...row, original };
+    });
+    fs.writeFileSync(path.join(interrupted, 'journal.json'), JSON.stringify(journal));
+    fs.renameSync(file('a.exe'), path.join(interrupted, '0.old'));
+    fs.linkSync(path.join(interrupted, '0.new'), file('a.exe'));
+    rollback(interrupted, rows.map(row => row.target));
     assert.equal(read('a.exe'), 'old');
     assert(!fs.existsSync(file('b.exe')));
     publish(file('success'), rows);

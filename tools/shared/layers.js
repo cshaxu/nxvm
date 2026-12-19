@@ -10,7 +10,7 @@ const consumers = {
     'x86-ibmpc': ['x86-nxvm'],
     'x86-core-base': ['x86-core-soft', 'x86-core-whp'],
     'x86-core-soft': ['x86-nxvm', 'myraidenii'],
-    'x86-core-whp': ['x86-nxvm'],
+    'x86-core-whp': ['nxvm', 'myob300', 'mypc110', 'runos'],
     'x86-nxvm': ['nxvm', 'my5160', 'my5170', 'mydeskpro386', 'myob300', 'mypc110', 'runos']
 };
 const apps = new Set(Object.values(consumers).flat().filter(k => !Object.hasOwn(consumers, k)));
@@ -25,7 +25,7 @@ function outward(roots) {
     return [...selected];
 }
 
-function affected(files) {
+function roots(files) {
     const owners = new Set();
     for (const file of files) {
         const path = file.split('/');
@@ -42,17 +42,31 @@ function affected(files) {
         else if (path[0] === 'assets' && apps.has(path[1])) owners.add(path[1]);
         else return [];
     }
-    return outward(owners);
+    return [...owners];
 }
 
-module.exports = { outward, affected, apps };
+// Preserve the reason for reaching each dual-backend receiver. An App
+// or board root contributes both variants even in a mixed change.
+function selection(owners) {
+    const layers = outward(owners);
+    const unrestricted = outward(owners.filter(k => !['x86-core-soft', 'x86-core-whp'].includes(k)));
+    const dual = consumers['x86-core-whp'].filter(app => !unrestricted.includes(app));
+    const soft = layers.includes('x86-core-soft');
+    const whp = layers.includes('x86-core-whp');
+    if (soft === whp || !dual.length) return { layers };
+    return { layers, [whp ? 'whpOnly' : 'softOnly']: dual };
+}
+
+const affected = files => outward(roots(files));
+module.exports = { outward, affected, apps, roots, selection };
 
 if (require.main === module) {
     const { cmake } = require('./cmake.js');
-    const layers = outward([process.argv[2]]);
+    const { layers, whpOnly = [], softOnly = [] } = selection([process.argv[2]]);
     const product = layers.length === 1 ? layers[0] : 'all';
     const result = require('node:child_process').spawnSync(cmake,
-        ['-DPRODUCT=' + product, '-DLAYERS=' + layers.join(';'), '-P', 'cmake/BuildProducts.cmake'],
+        ['-DPRODUCT=' + product, '-DLAYERS=' + layers.join(';'),
+            '-DWHP_ONLY=' + whpOnly.join(';'), '-DSOFT_ONLY=' + softOnly.join(';'), '-P', 'cmake/BuildProducts.cmake'],
         { stdio: 'inherit', windowsHide: true });
     process.exitCode = result.status ?? 1;
 }

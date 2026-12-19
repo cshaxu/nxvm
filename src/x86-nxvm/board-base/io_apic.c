@@ -1,4 +1,4 @@
-#include "x86-nxvm/board-base/pic_bus.h"
+#include "x86-nxvm/board-base/io_apic.h"
 #include "x86-core-base/machine/interrupt_interface.h"
 
 #define IOAPIC_PINS 24u
@@ -171,11 +171,11 @@ lib_bool x86_nxvm_io_apic_isolated(const struct io_apic *io)
     return io->isolated;
 }
 
-lib_status x86_nxvm_io_apic_install(x86_nxvm_board_pic_bus *master, x86_core_machine *machine)
+lib_status x86_nxvm_io_apic_create(struct io_apic **out, x86_core_machine *machine)
 {
     struct io_apic *io = lib_allocate_zero(1u, sizeof(*io));
     if (!io) return LIB_STATUS_NO_MEMORY;
-    master->io = io;
+    *out = io;
     x86_nxvm_io_apic_reset(io);
     const x86_core_machine_interrupt_source source = {io, take, eoi};
     const x86_core_machine_port_route ports[] = {

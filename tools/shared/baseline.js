@@ -66,4 +66,31 @@ function recordPush(file, receipt) {
     fs.renameSync(key + '.tmp', key);
     console.log('Accepted baseline', current.head);
 }
-module.exports = { selectBase, recordPush };
+// A publication proves only who wrote these bytes. It never advances
+// acceptance or removes any source path from impact analysis.
+function recordPublication(file, receipt) {
+    if (receipt.action !== 'publish' || receipt.rc || receipt.state.phase !== 'publish') return;
+    fs.mkdirSync(ledger, { recursive: true });
+    fs.writeFileSync(recordPath() + '.pending', JSON.stringify({ file, digest: hash(file) }));
+}
+
+function pendingOutputs(baseline, outputs) {
+    try {
+        const index = recordPath() + '.pending';
+        if (!fs.existsSync(index)) return [];
+        const { file, digest } = read(index);
+        if (hash(file) !== digest) return [];
+        const { action, rc, entry, state } = read(file);
+        if (entry !== 'delivery' || rc !== 0 || action !== 'publish' || state.phase !== 'publish' ||
+            state.head !== head() || state.ref !== branch() || state.baseline !== baseline ||
+            !state.baseProof.reliable || !state.rows.length) return [];
+        for (const row of state.rows)
+            if (!outputs.includes(row.target) || hash(row.target) !== row.digest) return [];
+        return state.rows.map(row => row.target);
+    } catch (error) {
+        console.warn('Pending publication unavailable:', error.message);
+        return [];
+    }
+}
+
+module.exports = { selectBase, recordPush, recordPublication, pendingOutputs };

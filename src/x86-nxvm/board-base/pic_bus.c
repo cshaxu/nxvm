@@ -1,5 +1,12 @@
 /* Copyright 2012-2026 Neko. */
 #include "x86-nxvm/board-base/pic_bus.h"
+#include "x86-nxvm/board-base/io_apic.h"
+
+lib_status x86_nxvm_io_apic_install(x86_nxvm_board_pic_bus *master, x86_core_machine *machine)
+{
+    /* The bus owns cleanup even if route registration fails. */
+    return x86_nxvm_io_apic_create(&master->io, machine);
+}
 
 void x86_nxvm_board_pic_refresh(x86_nxvm_board_pic_bus *master,
     x86_nxvm_board_pic_bus *slave)

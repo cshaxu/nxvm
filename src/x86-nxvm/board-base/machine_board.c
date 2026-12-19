@@ -3,7 +3,7 @@
 
 #include "x86-nxvm/board-base/machine_board_state.h"
 
-#include "x86-nxvm/board-base/pic_bus.h"
+#include "x86-nxvm/board-base/io_apic.h"
 
 #define X86_NXVM_BOARD_A20_BIT 0x02u
 #define X86_NXVM_BOARD_A20_ADDRESS_BIT 0x00100000u

@@ -211,14 +211,26 @@ Configuration binds the actual Ninja RERUN_CMAKE inputs of each tree in
 .configure-inputs.txt, its toolchain, arguments and generated graph. New
 glob members invalidate through CMake's generated check. Runtime probes
 stay in test identity. Each App passes a timestamp. stamps.json records proof of refresh for
-each configured graph. The per-graph stamp text binds the selected
+each selected binary. The graph stamp file contains independent records for each
 Release entry, touch and link commands, wiring and tool hashes separately
 from test registration. A first or invalidated mechanism requires two
-builds. Subsequent delivery validates a fresh stamped executable with
+builds only for outputs missing that proof. Subsequent delivery validates a fresh stamped executable with
 one build. Ninja still checks dependency changes on every build.
 Only audited script checks in owners.js normalize disposable probe paths
 across registrations. See covers on the executing request. Independent
 binaries, ABI and package checks remain separate.
+
+A WHP-private change targets x64 NXVM, MyOB300, MyPC110 and RunOS.
+A Soft-private change retains the RunOS test link and capability check
+without producing a RunOS preview. App edits restore that App's variants.
+Unknown inputs widen scope. Other profiles do not inherit the default
+graph's outward test list.
+
+After a failed staged test use the normal resume command first. If inputs
+require a rebuild, the last successful publication can explain pending
+EXEs only for the same checkout, branch, HEAD and base with matching bytes
+and all those receivers already selected by source changes. No pass is
+inferred. Modified or unproven outputs require full verification.
 
 ## Test residue
 

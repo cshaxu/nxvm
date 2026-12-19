@@ -9,6 +9,23 @@ const { schedule, split } = require('./schedule.js');
 const { partition, mutations } = require('./owners.js');
 const { hash } = require('./publication.js');
 
+// These integrations consume native binaries under the App or Board label.
+// The remaining product tests use the software variant.
+const nativeTests = new Map([
+    ['integration.x86-nxvm-board-contract-whp', 'x86-core-whp'],
+    ['integration.vm-service-lifecycle-smoke', 'nxvm'],
+    ['integration.vm-service-int13-pio-smoke', 'nxvm'],
+    ['integration.nxvm-linear-hardware', 'nxvm'],
+    ['nxvm-whp.integration/window', 'nxvm'],
+    ['nxvm-whp.integration/dos', 'nxvm'],
+    ['myob300.integration/desktop', 'myob300'],
+    ['mypc110.integration/desktop', 'mypc110'],
+    ['mypc110.integration/service-admission', 'mypc110'],
+    ['mypc110.integration/service-resume', 'mypc110'],
+    ['mypc110.integration/dstn-cmos-host', 'mypc110'],
+    ['mypc110.integration/artifact-firmware-host', 'mypc110']
+]);
+
 function graphs(dir, rows, component, layers) {
     const result = new Map();
     for (const { id, tree } of rows) {
@@ -20,14 +37,27 @@ function graphs(dir, rows, component, layers) {
         else if (id.startsWith('x64-')) result.set(id, { tree, required: ['integration'],
             applies: name => name.startsWith('integration.') || name.endsWith('.integration/setup') });
     }
+    const softCheck = path.join(dir, 'soft-check.txt');
+    if (fs.existsSync(softCheck)) result.set('x64-runos', {
+        tree: fs.readFileSync(softCheck, 'utf8').trim(), required: ['unit', 'integration'],
+        applies: name => name === 'runos.soft' || name === 'x86-core-soft.links/runos-soft-check'
+    });
     if (layers.length) {
         const { owns } = require('./application.js');
         for (const [id, graph] of result) {
             if (!id.endsWith('-default')) continue;
-            graph.required = ['unit', 'integration'];
+            const variants = rows.filter(row => row.id === id);
+            const available = new Set(variants.filter(row => !row.whp).map(row => row.app));
+            const selected = layers.filter(k => !require('./layers.js').apps.has(k) || available.has(k));
+            graph.required = id === 'x86-default' && variants.every(v => v.app === 'myob300') ?
+                ['unit'] : ['unit', 'integration'];
             graph.applies = (name, properties) => {
                 const labels = properties.find(p => p.name === 'LABELS').value;
-                return layers.some(layer => labels.includes(layer) ||
+                const native = nativeTests.get(name);
+                if (native === 'x86-core-whp') return layers.includes(native) || layers.includes('x86-nxvm');
+                if (native) return variants.some(row => row.whp && row.app === native);
+                if (name === 'x86-core-soft.links/x86-nxvm-board-contract' && layers.includes('x86-core-whp')) return true;
+                return selected.some(layer => labels.includes(layer) ||
                     owns(layer, id.slice(0, 3), name, labels));
             };
         }
@@ -113,7 +143,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
     const runos = plans.get('x64-runos');
     for (const name of ['runos.guest-sp2', 'runos.guest-native', 'runos.guest-graphics',
         'runos.guest-qualify', 'runos.guest-dos'])
-        if (!common && (!layers.length || layers.includes('runos')) && runos?.get(name) !== 'integration') throw new Error('Missing guest: ' + name);
+        if (!common && (!layers.length || rows.some(row => row.app === 'runos')) && runos?.get(name) !== 'integration') throw new Error('Missing guest: ' + name);
     if (plans.size === 1) return { plans, trees, registrations };
     if (component) {
         for (const arch of component === 'x86-core-whp' ? ['x64'] : ['x64', 'x86']) {
@@ -127,7 +157,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
         const { apps } = require('./layers.js');
         for (const layer of layers) {
             if (apps.has(layer)) {
-                if (!rows.some(row => row.app === layer)) throw Error('Missing App: ' + layer);
+                if (!rows.some(row => row.app === layer) && !(layer === 'runos' && plans.has('x64-runos'))) throw Error('Missing App: ' + layer);
                 continue;
             }
             for (const arch of layer === 'x86-core-whp' ? ['x64'] : ['x64', 'x86']) {

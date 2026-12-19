@@ -43,6 +43,9 @@ async function exercise() {
     assert.equal(state.pushed, head());
     const { testInputs } = require('../../tools/shared/handoff.js');
     fs.mkdirSync('test/tools', { recursive: true });
+    const inventory = 'tools/nxvm/session-readiness-state.tsv';
+    fs.mkdirSync('tools/nxvm', { recursive: true });
+    fs.writeFileSync(inventory, 'original');
     const leaf = 'test/tools/owners.js';
     fs.writeFileSync(leaf, 'first');
     const before = {}, after = {}, product = {};
@@ -53,6 +56,11 @@ async function exercise() {
     assert.notDeepEqual(testInputs({ group: 'checks', expected: ['repository.owners'] }, before.leaves),
         testInputs({ group: 'checks', expected: ['repository.owners'] }, after.leaves));
     assert.deepEqual(testInputs({ group: 'integration' }, after.leaves), {});
+    const classified = {};
+    fs.writeFileSync(inventory, 'classified');
+    await inputs([], classified);
+    assert.equal(after.fixed, classified.fixed);
+    assert.notEqual(after.leaves[inventory], classified.leaves[inventory]);
     const unit = { owner: 'x86-core-soft', group: 'unit' };
     const manifest = { 'test/x86-core-soft/MANIFEST.sha256': 'changed' };
     assert.deepEqual(testInputs(unit, manifest), manifest);

@@ -17,6 +17,21 @@ for (const dir of ['src/app-runos', 'test/app-runos', 'cmake/runos', 'tools/runo
     assert.deepEqual(receivers(paths, products, false, true).outputs, products);
     assert.deepEqual(receivers(paths, products, true, false).outputs, products);
 }
+// Private backend edits, mixed roots, common ABI and missing baseline.
+const pc = ['nxvm', 'myob300', 'mypc110'];
+const native = [...pc.map(k => 'assets/' + k + '/' + k + '_whp.exe'), products[0]];
+const soft = [...pc, 'my5160', 'my5170', 'mydeskpro386', 'myraidenii'].flatMap(k =>
+    ['x86', 'x64'].map(a => 'assets/' + k + '/' + k + '_' + a + '.exe'));
+const roster = [...native, ...soft, 'assets/mynes/mynes_x64.exe', 'assets/mynes/mynes_x86.exe'];
+const whp = ['src/x86-core-whp/executor.c', 'test/x86-core-whp/integration/machine_smoke.c'];
+const selected = paths => receivers(paths, roster, true, true).outputs;
+assert.deepEqual(selected(whp), native);
+assert.deepEqual(receivers([], roster, false, false, 'x86-core-whp').outputs, native);
+assert.deepEqual(selected(['src/x86-core-soft/core.c']), soft);
+assert.deepEqual(selected([...whp, 'src/app-mypc110/main.c']), [...native, ...soft.filter(f => f.includes('mypc110'))]);
+assert.deepEqual(selected(['src/x86-core-base/machine.h']), [...native, ...soft]);
+assert.deepEqual(receivers(whp, roster, true, false).outputs, roster);
+
 const root = fs.mkdtempSync(path.resolve(__dirname, '../../build/impact-'));
 const previous = process.cwd();
 try {
@@ -68,6 +83,23 @@ try {
     assert.deepEqual(scoped.outputs, ['assets/runos/runos.exe']);
     assert.deepEqual(scoped.changed, ['src/app-runos/probe.c']);
     protect(scoped);
+    const { pendingOutputs, recordPublication } = require('../../tools/shared/baseline.js');
+    const journal = path.resolve('build/publication.json');
+    const target = products[0];
+    write(target, 'staged');
+    const rows = [{ target, digest: require('../../tools/shared/publication.js').hash(target) }];
+    const publication = { ...receipt, action: 'publish', state: { ...state, phase: 'publish',
+        rows, baseline: base, baseProof: { reliable: true } } };
+    write(journal, JSON.stringify(publication));
+    recordPublication(journal, publication);
+    assert.deepEqual(impact(undefined, true).pending, [target]);
+    assert.deepEqual(pendingOutputs(base, []), []);
+    write(target, 'external');
+    assert.equal(impact(undefined, true).product, 'all');
+    write(target, 'staged');
+    fs.appendFileSync(journal, ' ');
+    assert.deepEqual(pendingOutputs(base, [target]), []);
+    write(target, 'runos');
     write('assets/other/app.exe', 'changed');
     assert.throws(() => protect(scoped), /Unrelated/);
     write('assets/other/app.exe', 'other');
