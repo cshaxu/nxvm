@@ -63,6 +63,12 @@ lib_i32 main(void)
     x86_pit_set_gate(first, 0u, LIB_FALSE);
     lib_test_assert(probe.projected_deadline == 0u);
     lib_test_assert(x86_pit_ticks_until_next_output(first, &deadline) == LIB_STATUS_OK && deadline == 8u);
+    lib_test_assert(x86_pit_ticks_until_wake(first, 1u, &deadline) == LIB_STATUS_INVALID_STATE);
+    probe.projected_deadline = 765u;
+    x86_pit_set_output(first, 1u, output, &probe);
+    lib_test_assert(probe.projected_deadline == 0u);
+    lib_test_assert(x86_pit_ticks_until_wake(first, 1u, &deadline) == LIB_STATUS_OK && deadline == 8u);
+    x86_pit_set_output(first, 1u, LIB_NULL, LIB_NULL);
     x86_pit_set_gate(first, 0u, LIB_TRUE);
     lib_test_assert(x86_pit_ticks_until_next_output(first, &deadline) == LIB_STATUS_OK && deadline == 2u);
     probe.timer = first;

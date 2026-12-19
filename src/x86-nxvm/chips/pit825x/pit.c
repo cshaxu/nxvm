@@ -478,6 +478,7 @@ void x86_pit_set_output(x86_pit *pit, lib_u8 id,
     x86_pit_output_provider provider, void *owner)
 {
     if (pit == LIB_NULL || id >= 3u) return;
+    x86_pit_invalidate_deadline(pit);
     pit->connect.output[id] = provider;
     pit->connect.output_owner[id] = owner;
 }
@@ -557,17 +558,34 @@ lib_status x86_pit_ticks_until_output(const x86_pit *pit,
     return *out_ticks == 0u ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK;
 }
 
+static lib_u32 nearest_output(const x86_pit *pit, lib_u8 skip)
+{
+    lib_u32 nearest = 0u;
+    for (lib_u8 id = 0u; id < 3u && nearest != 1u; ++id) {
+        lib_u64 ticks;
+        if (id != skip && x86_pit_ticks_until_output(pit, id, &ticks) == LIB_STATUS_OK &&
+            (nearest == 0u || ticks < nearest)) nearest = (lib_u32)ticks;
+    }
+    return nearest;
+}
+
+lib_status x86_pit_ticks_until_wake(const x86_pit *pit, lib_u8 polled_counter,
+    lib_u64 *out_cycles)
+{
+    if (pit == LIB_NULL || polled_counter >= 3u || out_cycles == LIB_NULL)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    const lib_u32 ticks = nearest_output(pit,
+        pit->connect.output[polled_counter] == LIB_NULL ? polled_counter : 3u);
+    if (!ticks) return LIB_STATUS_INVALID_STATE;
+    *out_cycles = ticks;
+    return LIB_STATUS_OK;
+}
+
 lib_status x86_pit_ticks_until_next_output(x86_pit *pit, lib_u64 *out_ticks)
 {
     if (pit == LIB_NULL || out_ticks == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (pit->output_deadline == X86_PIT_DEADLINE_UNKNOWN) {
-        lib_u32 nearest = 0u;
-        for (lib_u8 id = 0u; id < 3u && nearest != 1u; ++id) {
-            lib_u64 ticks;
-            if (x86_pit_ticks_until_output(pit, id, &ticks) == LIB_STATUS_OK &&
-                (nearest == 0u || ticks < nearest)) nearest = (lib_u32)ticks;
-        }
-        pit->output_deadline = nearest;
+        pit->output_deadline = nearest_output(pit, 3u);
     }
     if (pit->output_deadline == 0u) return LIB_STATUS_INVALID_STATE;
     *out_ticks = pit->output_deadline;

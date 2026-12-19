@@ -29,7 +29,7 @@ static lib_bool board_consider_absolute(lib_u64 now, lib_u64 due_tick,
     return board_consider_relative(due_tick - now, io_source_ticks);
 }
 
-static void board_consider_pit(x86_pit *pit,
+static void board_consider_pit(x86_pit *pit, lib_bool poll_refresh,
     const x86_core_machine_clock_domain *clock, lib_u64 now,
     lib_bool coherent, lib_u64 *projection, lib_u64 *io_source_ticks)
 {
@@ -38,7 +38,10 @@ static void board_consider_pit(x86_pit *pit,
         return;
     }
     lib_u64 device_ticks, source_ticks;
-    if (x86_pit_ticks_until_next_output(pit, &device_ticks) != LIB_STATUS_OK ||
+    const lib_status next = poll_refresh ?
+        x86_pit_ticks_until_wake(pit, 1u, &device_ticks) :
+        x86_pit_ticks_until_next_output(pit, &device_ticks);
+    if (next != LIB_STATUS_OK ||
         x86_core_machine_clock_domain_source_ticks_until(clock, device_ticks,
             &source_ticks) != LIB_STATUS_OK) return;
     if (coherent && source_ticks <= LIB_UINT64_MAX - now) *projection = now + source_ticks;
@@ -75,10 +78,12 @@ void x86_nxvm_board_deadline_observe(void *owner, lib_u64 now,
         /* A frozen fallback ratio remains an L2 timing claim, but is still a
          * Core-local conversion for a programmed PIT wake edge. */
         const lib_bool coherent = board->pit_advanced_through_tick == now && now != LIB_UINT64_MAX;
-        board_consider_pit(board->shared_pit, &board->pit_clock, now,
+        const lib_bool poll_refresh = board->dma_configured &&
+            board->dma_wiring.refresh_disconnected && !board->profile_binding.owns_refresh_output;
+        board_consider_pit(board->shared_pit, poll_refresh, &board->pit_clock, now,
             coherent, &board->pit_projected_due[0], &out_observation->source_ticks);
         if (board->auxiliary_pit != LIB_NULL)
-            board_consider_pit(board->auxiliary_pit, &board->auxiliary_pit_clock, now,
+            board_consider_pit(board->auxiliary_pit, LIB_FALSE, &board->auxiliary_pit_clock, now,
                 coherent, &board->pit_projected_due[1], &out_observation->source_ticks);
 
         if (board->rtc_cmos_configured &&
