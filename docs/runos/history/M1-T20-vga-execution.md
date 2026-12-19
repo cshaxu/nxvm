@@ -598,3 +598,110 @@ this verification. Do not interrupt. Coordinator to retry that single
 journal-verified file after manual session exits at next maintenance.
 Keep compact logs, trace, CSV, XML, login PNG and receipts through
 M1 review. Preserve Ninja and ccache.
+
+## S8 acceptance
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M1 T20 S8 after S7 at 350393e0d. No successor. |
+| Admission And Approval | Owner reopens the missing general execution path. One combined implementation and RunOS Large after code complete. |
+| Objective | Common opcode and operand descriptors, all Base computations in WHP, real SP2 VGA continuation including mutable RAM and segment addressing. |
+| Non-goals | No full software CPU, new Machine ABI, speculative device access, historical timing or frozen edits. |
+| Reference Baseline | [S7](../history/M1-T20-vga-execution.md#s7-acceptance), S2/S4 traces and S7 preview. |
+| Candidate Proposal | [CPU reuse](../design/CPU-SEMANTICS.md). |
+| Files And ABI Surface | Base CPU, Soft decode, WHP executor, matching tests, manifests, dependency gates and RunOS preview. |
+| Applicable Rules | RunOS guide, plans, source policy, Execution, Contributing, Document, Architecture, Coding and performance. |
+| Verification | Direct tests, one RunOS Windows Large, live WHP trace, SP2 overlay, pins, digest, remote. |
+| Expected Markers | Bounded execution, ordered effects, hardware handback, unchanged checkpoints and honest measurements. |
+| Asset Needs | Coordinator clears build/t20s8 probes and frames after exit. Keep logs and compact data. No disk copies. |
+| Reporting Requirements | Coverage, limits, exits, boot, costs, failures and commits. |
+| Stop Conditions | Replay, late interrupt, lost state, missing proof, unrelated publication. |
+| Exit Criteria | Combined scoped release, seven gates, demonstrated real Win2K work reduction and measured cost and reviewed handoff. |
+| Original Owner Request | All three S7 gaps. Do not close without a real Win2K benefit. |
+| Similar-Issue Sweep | Faults, cancellation, code and translation invalidation, control, page and register edges. |
+
+P1 admission, Shared group, dependency gates as needed, preview, evidence.
+
+S8 carries fresh approval for shared opcode layout, integration of all
+Base computation groups and real VGA workloads. See [design](../design/CPU-SEMANTICS.md#s8-common-instruction-layout-and-execution).
+
+### Real Win2K delivery gate
+
+Windows 2000 Professional SP2 OEM on installed.vhd via Overlay. The
+diagnostic interval includes boot, login, idle sampling and shutdown.
+The matched comparison uses the S7 final trace and S8 counts/trace.txt.
+No synthetic guest or historical performance rerun substitutes for this.
+
+| Count | S7 final | S8 final |
+| --- | ---: | ---: |
+| Native VGA exits | 8739 | 4143 |
+| Mask / spill commits | 1957 / 2333 | 1956 / 2336 |
+| General commits | 0 | 4594 |
+| Total VGA operations | 13029 | 13029 |
+| First / second text store exits | 2710 / 2710 | 2710 / 84 |
+| Real mode text loop exits | 2000 | 32 |
+| BIOS REP site exits | 512 | 512 |
+| All memory exits | 8748 | 4152 |
+| All VP returns | 317487 | 309972 |
+
+52.6% fewer VGA exits on equal work. 2626 protected and 1968
+real-mode transfers on the general path. No general port commits in
+this guest. VP totals include variable scheduler events. The first
+diagnostic found 2363 general transfers, all protected. Instruction
+diagnosis found a second mutable RAM word and immediate arithmetic
+in the real-mode loop. Two disjoint updates alone still gave zero
+real-mode hits. Handling the ALU memory operand closed that gap.
+The BIOS site reaches a segment load after native emulation and
+stays on the VP. No product, IP or guest detection in production.
+
+Uninstrumented preview at 800x600 login 14.407 s versus S7 14.687 s,
+idle 0.84375 CPU s / 10.015 s (8.42% of one core versus 9.69%).
+Full client wall 24.532 s and CPU 9.1875 s. A single sample cannot
+establish repeatable wall or idle savings. The delivery gain is fewer
+VGA exits on the real OS, not a fivefold speedup. The 8 s login and
+2% idle challenges remain unmet. The separate diagnostic at 16.000 s
+includes counters. No storage copies or raw disk publication.
+
+### Verification and seven gates
+
+- Base has no Machine effects or backend references. All 50 inline
+  CPU functions reachable by static call inspection in each production
+  backend. Soft 46 direct, WHP 42 direct, remainder indirect. This
+  measures reuse, not every instruction encoding or live site.
+- Shared prefix and structural rules replace Soft-only tables and
+  independent WHP byte consumption. No duplicate CPU image. Pending
+  RAM, translation, alias and arithmetic checks protect actual effects.
+- Separate register, address, RAM and commit duties. Corrected a stale
+  target reference in general device reads. The operand supplies its
+  own resolved GPA. Base decode and WHP tests cover truncated input,
+  length ceiling, wide math, shifts, bit operations, comparisons,
+  overlapping updates, segment base and rollback.
+- Lexical method from S4 across 62 changed regions including tests and
+  gates. Decisions 528 to 682, peak 79 to 66. New functionality adds
+  complexity, particularly scalar transfer (37). Keep extension bounded.
+- Windows x64 direct 31/31 in 10.90 s plus seven Soft decode cases
+  including 80186/286/386 inventories in 1.96 s. WHP store alone rerun
+  on each of two RAM changes. CPU/PIC and DAG passed.
+- All 160 matrix and 12 mixed cases passed. 39 fault comparisons
+  match, IRQ and NMI at transfer 19. Paged matrix 8240 operations
+  and 2376 memory exits. Mixed 720 and 120. Timings 114.193 and
+  11.028 ms versus S7 96.447 and 4.616 ms, both slower in these
+  samples. Preserve this cost alongside the actual Win2K reduction.
+  No fivefold wall-time claim or statistical inference.
+- One scoped Windows RunOS Large after code complete. Reused inventory,
+  all 28 executed, including all 21 RunOS integrations. No other App
+  release or integration, Linux build, or claim for all host ABIs.
+  Rebuild profiles before future profiled product releases.
+
+build/t20s8/app.log and runos/app-result.json record 61.436 s including
+9.94 s build and publication at 27.113 s. guest-sp2 CTest 25.36 s
+includes fixture lifecycle. Verified all eight baseline trees unchanged
+and preview SHA256 834adeb875fca0ca3ca4263ee46581b043733062a73df3153fa22af283bee54f.
+P1 a5b00cf32 admission, P2 1e86fc5d0 Shared, P3 4bd3afbec NXVM
+gates and P4 cd05b8ac1 RunOS preview verified on origin/master.
+
+Coordinator cleared 111 temporary files (357749045 bytes) after
+process exit including guest scratch disks, raw frames, EXEs and
+publication staging. Keep receipts, CSV, XML, traces, diagnostic logs
+and one login PNG through M1 review, plus Ninja and ccache. The S7
+journal file is still deferred while RunOS PID 28600 remains active.

@@ -27,32 +27,9 @@ belongs to the first technical delivery.
 Closed after 9c7c8d697. Reviewed affected builds, integration selection and
 receipt separation. Four product checks, RunOS governance and diff passed.
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Corrective M1 T20 S8 after S7 at 350393e0d. No successor. |
-| Admission And Approval | Owner reopens the missing general execution path. One combined implementation and RunOS Large after code complete. |
-| Objective | Common opcode and operand descriptors, all Base computations in WHP, real SP2 VGA continuation including mutable RAM and segment addressing. |
-| Non-goals | No full software CPU, new Machine ABI, speculative device access, historical timing or frozen edits. |
-| Reference Baseline | [S7](../history/M1-T20-vga-execution.md#s7-acceptance), S2/S4 traces and S7 preview. |
-| Candidate Proposal | [CPU reuse](../design/CPU-SEMANTICS.md). |
-| Files And ABI Surface | Base CPU, Soft decode, WHP executor, matching tests, manifests, dependency gates and RunOS preview. |
-| Applicable Rules | RunOS guide, plans, source policy, Execution, Contributing, Document, Architecture, Coding and performance. |
-| Verification | Direct tests, one RunOS Windows Large, live WHP trace, SP2 overlay, pins, digest, remote. |
-| Expected Markers | Bounded execution, ordered effects, hardware handback, unchanged checkpoints and honest measurements. |
-| Asset Needs | Coordinator clears build/t20s8 probes and frames after exit. Keep logs and compact data. No disk copies. |
-| Reporting Requirements | Coverage, limits, exits, boot, costs, failures and commits. |
-| Stop Conditions | Replay, late interrupt, lost state, missing proof, unrelated publication. |
-| Exit Criteria | Combined scoped release, seven gates, demonstrated real Win2K work reduction and measured cost and reviewed handoff. |
-| Original Owner Request | All three S7 gaps. Do not close without a real Win2K benefit. |
-| Similar-Issue Sweep | Faults, cancellation, code and translation invalidation, control, page and register edges. |
-
-P1 admission, Shared group, dependency gates as needed, preview, evidence.
-
 ## Status
 
-T20 S8 active. Direct framebuffer performance remains queued.
+T20 closed after S8. Direct framebuffer performance remains queued.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
@@ -94,6 +71,7 @@ T12 S4 accepted at 82ac2bf69. S5 completed installed Overlay. S6 closed. S7 deli
 
 | Task | Accepted result |
 | --- | --- |
+| T20 | [S8 shared execution](../history/M1-T20-vga-execution.md#s8-acceptance) closed. |
 | T20 S7 | [S7 bounded execution](../history/M1-T20-vga-execution.md#s7-acceptance) closed. |
 | T20 S6 | [S6 four groups](../history/M1-T20-vga-execution.md#s6-acceptance) closed. |
 | T20 S5 | [Post-ALU inventory](../design/CPU-SEMANTICS.md#s5-post-alu-inventory) four groups approved. |

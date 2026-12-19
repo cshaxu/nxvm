@@ -349,3 +349,37 @@ instructions. The CPU image, fetch, exception and timing paths stay local.
   Machine regains control between transfers for arbitration.
 
 See [S7 delivery](../history/M1-T20-vga-execution.md#s7-acceptance).
+
+## S8 common instruction layout and execution
+
+S8 supersedes S7's decode and RAM limits. The common CPU header now
+owns the primary and 0F structural map for the supported legacy x86
+instruction set. Both Soft instruction preview and WHP consume the
+same instruction head and operand body. The head accounts for prefix
+order, register sizes, escape, repetition, segment and locking. The
+body accounts for ModR/M, SIB, displacement, immediate offsets and
+component count within 15 bytes. Live Soft fetch uses the same prefix
+and effective address rules. It retains model validity, NEC extension
+formats, the 386 CR exception, fault order, data references and timing.
+No speculative buffer fetch added to Soft.
+
+WHP uses the shared descriptor with a bounded execution policy. It
+consumes the complete Base computation library. Division overflow and
+zero divide return to hardware. The VP keeps responsibility for mode
+changes, exceptions, stack control, unsupported forms and undefined
+encodings. Private register work may precede at most one device operand.
+An accepted device operation is never replayed. Read and write paths
+deliver the address of the actual operand. Comparison strings apply
+their flags and repetition condition after reading the value.
+
+In protected flat paging only one plain RAM update may precede the
+device operand. Require established paging A/D, a verified translation,
+writable original backing, no parity, code alias or conflicting page
+walk. Real mode uses conventional segments within the low MiB and
+bounded offsets, with up to two disjoint RAM updates. A read of the
+same word observes the pending value. Partial overlaps, unsupported
+instructions and failed translations discard all tentative work.
+Commit pending RAM in order immediately before the device transfer.
+The previous 16 instruction and 63 transfer ceilings remain.
+
+See [evidence](../history/M1-T20-vga-execution.md#s8-acceptance).
