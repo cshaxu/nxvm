@@ -9,6 +9,19 @@
 /* One immutable pair per process, retained across every cold reset. */
 static lib_u8 bios[RUNOS_BIOS_BYTES];
 static lib_u8 vga[38912];
+
+/* Port 402h and VGA share stdout. Publish a diagnostic line with one
+ * stdio call, keeping long guest streams bounded even without a newline. */
+static lib_u8 trace_line[1024];
+static lib_size trace_used;
+
+static void flush_trace(void)
+{
+    if (!trace_used) return;
+    lib_c_fwrite(trace_line, 1u, trace_used, lib_c_stdout);
+    lib_c_fflush(lib_c_stdout);
+    trace_used = 0;
+}
 static const lib_u8 bios_hash[] = {
     0x4e, 0xe6, 0x5f, 0x3d, 0x02, 0xc5, 0xe3, 0x7c,
     0x3c, 0x35, 0x86, 0x18, 0x33, 0x4d, 0xe6, 0x5c,
@@ -59,6 +72,7 @@ static lib_status configure(void *context, x86_core_machine_firmware_context *fi
 
 static lib_status reset(void *context, x86_core_machine_firmware_context *firmware)
 {
+    flush_trace();
     runos_fwcfg_reset();
     return x86_core_machine_firmware_memory_write(firmware, RUNOS_BIOS_BASE, context, sizeof(bios));
 }
@@ -77,8 +91,9 @@ static lib_status debug_write(void *context, lib_u16 port, lib_u8 width, lib_u32
     (void)context;
     (void)port;
     (void)width;
-    lib_c_printf("%c", (int)(value & 255u));
-    if (value == '\n') lib_c_fflush(lib_c_stdout);
+    const lib_u8 byte = (lib_u8)value;
+    trace_line[trace_used++] = byte;
+    if (byte == '\n' || trace_used == sizeof(trace_line)) flush_trace();
     return LIB_STATUS_OK;
 }
 
@@ -107,6 +122,7 @@ lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace)
 lib_status runos_firmware_report(x86_core_machine *core, lib_u64 ticks)
 {
     (void)ticks;
+    flush_trace();
     /* Observe the BIOS Data Area after the worker has parked. */
     lib_u16 keyboard[18];
     lib_status status = x86_core_machine_memory_read(core, 0x41au, keyboard, sizeof(keyboard));

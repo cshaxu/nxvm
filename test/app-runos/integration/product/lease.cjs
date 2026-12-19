@@ -7,7 +7,7 @@ const { createInterface } = require('node:readline')
 const { footer, checksum } = require('../../storage/fixed.cjs')
 
 const source = path.resolve(process.argv[2])
-const dir = fs.mkdtempSync(path.resolve('lease-'))
+const dir = fs.mkdtempSync(path.resolve(process.env.NXVM_TEST_OUTPUT || '.', 'lease-'))
 const exe = path.join(dir, 'runos.exe')
 const ini = path.join(dir, 'runos.ini')
 const disk = path.join(dir, 'test disk.vhd')
@@ -47,6 +47,9 @@ async function exercise() {
     fs.writeFileSync(disk, image)
     await launch(100800, ['EDD', 'CHS', 'CMOS', 'ID', 'ABRT', 'IRQ', 'NEXT', 'RESET'])
     assert.ok(fs.readFileSync(disk).equals(image))
+    assemble('trace').copy(payload)
+    fs.writeFileSync(disk, Buffer.concat([payload, end]))
+    await launch(100800, [], true)
     await translated()
     for (const file of [disk, ini, exe, path.join(dir, 'bios.bin'), path.join(dir, 'vgabios-isavga.bin')])
         fs.unlinkSync(file)
@@ -64,14 +67,19 @@ function assemble(name) {
     return code
 }
 
-async function launch(sectors, checkpoints) {
+async function launch(sectors, checkpoints, interleave = false) {
     const vm = spawn(exe, [], options)
     const exit = once(vm, 'exit')
     vm.stderr.pipe(process.stderr)
     try {
         const observed = []
+        let released = false
         for await (const line of createInterface({ input: vm.stdout })) {
             if (line.includes('Exclusive VHD: ' + sectors + ' sectors')) observed.push('LEASE')
+            if (interleave && !released && line.startsWith('[VGA] TRACE-WAIT')) {
+                released = true
+                vm.stdin.write('a\n')
+            }
             if (line.startsWith('ATA ')) observed.push(line.slice(4))
             if (checkpoints.length && line === 'Running') {
                 reject(/valid fixed VHD/)
@@ -81,6 +89,7 @@ async function launch(sectors, checkpoints) {
                 break
             }
         }
+        assert.equal(released, interleave)
         assert.deepEqual(observed, ['LEASE', ...checkpoints, 'PASS'])
         assert.equal((await exit)[0], 0)
     } finally {
