@@ -840,6 +840,33 @@ If a frozen dependency forces a rebuild, record the blocker and obtain
 a coordinated upstream update. Never mask it with object edits, stale
 timestamps, local forks or changes to frozen files.
 
+### Canonical qualification
+
+Use one canonical production and test graph per supported Windows ABI.
+Component and App selections request targets and owner inventories in that
+graph. Give each source one producer per effective compilation contract,
+each link one output owner and each test one registration and execution per
+distinct obligation. Share discovery across consumers. Never count a cache
+hit as eliminating a scheduled action. Report per-source actions, links,
+owner inventories, case origins, execution and recovery counts. Identify
+real ABI, PGO, instrumentation, backend, fixture, lifecycle and release
+proof distinctions. Neither a second directory nor a second inventory
+alone creates a second obligation.
+
+Independent package checks mean component-owned tests in the canonical
+graph and a separate packaging contract check on changes to standalone
+entry points, dependency declarations, packaging or toolchain contracts.
+Keep isolated configuration and build capability. Check isolation by
+configuring and inspecting the affected package graph without a parent
+or sibling build. Exercise a distinct compile, link or runtime contract
+when one actually differs. Do not routinely rebuild or execute a copy
+of the same corpus. Preserve the frozen inputs and negative checks.
+An explicit package qualification must remain available.
+
+Use the same standard entry and environment on failure recovery.
+Before repeating unrelated work report any mismatch invalidating the
+whole run. Never silently turn a targeted recovery into a full run.
+
 ### RunOS integration boundary
 
 Owner exception after NXVM T602. During an active numeric RunOS packet
