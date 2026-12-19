@@ -14,7 +14,31 @@ Four guides, RunOS governance and diff checked. No numeric admission.
 
 ## Status
 
-T601 closed. No successor admitted.
+T601 closed. T602 S1 active.
+
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New M5 T602 S1 after T601 S19. |
+| Admission And Approval | Owner request at ddeff5358 after RunOS T19 closure delivered d65a0693f. NXVM and Shared Windows delivery tooling. No exceptions. |
+| Objective | Select the actual backend and ABI consumers for build, qualification and publication together. |
+| Non-goals | No emulator or ABI changes, frozen edits, Linux, x87 work or matrix changes. |
+| Reference Baseline | d65a0693f and T17 S4 427d72fc0 impact case. |
+| Candidate Proposal | [Variant delivery](../proposals/m5-variant-delivery.md) |
+| Files And ABI Surface | Shared tools, CMake, tool tests and instructions. NXVM ledger. No public ABI. |
+| Applicable Rules | Guide, Contributing, Execution scope and Large exit, Documentation, Architecture and Coding. Keep controls in tools and release truth in binaries. |
+| Verification | [Ledger](../history/M5-T602-variant-delivery.md). Replay selection without a control build. Check actual Windows delivery once for cumulative scope. |
+| Expected Markers | Four WHP outputs on private replay. Preserve other hashes. Match selected tests and independent parity obligations. |
+| Asset Needs | Coordinator owns build/t602s1. 256 MiB scratch, 45 min, 5 min without progress. Review space and remove own scratch after processes exit. Keep durable caches and receipts. |
+| Reporting Requirements | Record selection, misses, cost, failures, cleanup, commits and remote. |
+| Stop Conditions | Unproven narrowing, lost variant, stale proof, conflicting work or corrupted output. |
+| Exit Criteria | Affected checks and artifacts pass, exclusions verified, governance and clean remote delivery. |
+| Original Owner Request | Close RunOS T19 first, admit NXVM T602 for final build and test governance. |
+| Similar-Issue Sweep | Both backends, shared and mixed roots, nondefault Apps, explicit layer selection and unreliable base. |
+
+P1 admission, Shared selection and regression coverage, affected publication
+by owner, NXVM evidence and review. Allocate actual P numbers at delivery.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -38,6 +62,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
 | T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. That acceptance used SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
+| T602 S1 | [Variant delivery](../history/M5-T602-variant-delivery.md) admitted. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |
 | T601 S18 | [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered. S19 followed. |
 | T601 S17 | [S17](../history/M5-T601-verification-throughput.md#s17-acceptance) delivered. S18 followed. |
