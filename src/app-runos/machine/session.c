@@ -197,7 +197,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);
     if (status != LIB_STATUS_OK) return status;
 
-    status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine.wake);
+    status = runos_wake_create(&engine);
     if (status != LIB_STATUS_OK) return status;
     emulator_machine_driver driver = runos_driver(&engine);
     driver.deliver_input = deliver;
@@ -205,7 +205,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     if (present) {
         status = present(&engine, driver);
         if (engine.host) *core = LIB_NULL;
-        else base_sync_event_destroy(engine.wake);
+        else runos_wake_destroy(&engine);
         return status;
     }
     driver.frame_published = runos_print_frame;
@@ -223,6 +223,6 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
         }
     }
     base_sync_event_destroy(engine.transition);
-    base_sync_event_destroy(engine.wake);
+    runos_wake_destroy(&engine);
     return status;
 }

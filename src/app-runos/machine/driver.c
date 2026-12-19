@@ -1,6 +1,70 @@
 #include "lib/types/file_interface.h"
 #include "driver_interface.h"
 
+/* This one-shot timer only wakes the executor. The heartbeat still
+ * decides when the next guest edge is due. */
+static void CALLBACK on_deadline(PTP_CALLBACK_INSTANCE instance, void *context,
+    PTP_WAIT listener, TP_WAIT_RESULT result)
+{
+    (void)instance;
+    (void)listener;
+    (void)result;
+    (void)base_sync_event_signal(context);
+}
+
+void runos_wake_destroy(runos_engine *engine)
+{
+    if (engine->listener) CloseThreadpoolWait(engine->listener);
+    if (engine->timer) lib_win32_close_handle(engine->timer);
+    base_sync_event_destroy(engine->elapsed);
+    base_sync_event_destroy(engine->wake);
+}
+
+lib_status runos_wake_create(runos_engine *engine)
+{
+    lib_status status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine->wake);
+    if (status != LIB_STATUS_OK) return status;
+    /* Older hosts lack CREATE_WAITABLE_TIMER_HIGH_RESOLUTION (0x02).
+     * They retain the interruptible millisecond wait. */
+    engine->timer = CreateWaitableTimerExW(LIB_NULL, LIB_NULL, 0x02u,
+        TIMER_MODIFY_STATE | SYNCHRONIZE);
+    if (!engine->timer) {
+        if (GetLastError() == ERROR_INVALID_PARAMETER) return LIB_STATUS_OK;
+        status = LIB_STATUS_IO_ERROR;
+    } else {
+        status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine->elapsed);
+        if (status == LIB_STATUS_OK) {
+            engine->listener = CreateThreadpoolWait(on_deadline, engine->elapsed, LIB_NULL);
+            if (engine->listener) return LIB_STATUS_OK;
+            status = LIB_STATUS_IO_ERROR;
+        }
+    }
+    runos_wake_destroy(engine);
+    return status;
+}
+
+static base_sync_wait_result wait_halted(runos_engine *engine)
+{
+    if (!engine->timer) return base_sync_event_wait(engine->wake, engine->clock.wait_ms);
+    LARGE_INTEGER due;
+    due.QuadPart = -(lib_i64)engine->clock.wait_ms * 10000;
+    if (!SetWaitableTimer(engine->timer, &due, 0, LIB_NULL, LIB_NULL, FALSE))
+        return BASE_SYNC_WAIT_FAULT;
+    SetThreadpoolWait(engine->listener, engine->timer, LIB_NULL);
+    base_sync_event *events[] = {engine->wake, engine->elapsed};
+    lib_u32 index;
+    const base_sync_wait_result wait = base_sync_wait_any(events, 2u, LIB_NULL,
+        RUNOS_MAX_WAIT_MS, &index);
+    /* Quiesce before reuse, reset or teardown. Never consume a concurrent
+     * control notification while clearing the old timer generation. */
+    SetThreadpoolWait(engine->listener, LIB_NULL, LIB_NULL);
+    WaitForThreadpoolWaitCallbacks(engine->listener, TRUE);
+    if (wait == BASE_SYNC_WAIT_SIGNALED && index == 1u) return BASE_SYNC_WAIT_TIMED_OUT;
+    CancelWaitableTimer(engine->timer);
+    if (base_sync_event_reset(engine->elapsed) != LIB_STATUS_OK) return BASE_SYNC_WAIT_FAULT;
+    return wait;
+}
+
 static lib_bool reset(void *context)
 {
     runos_engine *engine = context;
@@ -52,8 +116,7 @@ static lib_bool run(void *context)
         return LIB_TRUE;
 
     if (engine->halted) {
-        const base_sync_wait_result wait = base_sync_event_wait(engine->wake,
-            engine->clock.wait_ms);
+        const base_sync_wait_result wait = wait_halted(engine);
         if (wait != BASE_SYNC_WAIT_SIGNALED && wait != BASE_SYNC_WAIT_TIMED_OUT)
             return LIB_FALSE;
         engine->halted = LIB_FALSE;

@@ -3,7 +3,6 @@
 
 #define TICKS_PER_SECOND 1000000000u
 #define TICKS_PER_MS 1000000u
-#define MAX_WAIT_MS 10u
 
 /* Measure total unpaused time from one epoch, including fractions across
  * pauses. Service already published by the Machine consumes this same time. */
@@ -68,11 +67,11 @@ lib_status runos_settle(runos_engine *engine)
     x86_core_machine_time_observation time;
     lib_status status = x86_core_machine_capture_time_observation(engine->core, &time);
     if (status != LIB_STATUS_OK) return status;
-    clock->wait_ms = MAX_WAIT_MS;
+    clock->wait_ms = RUNOS_MAX_WAIT_MS;
     if (!time.next_deadline_valid) return LIB_STATUS_OK;
     if (time.next_deadline_tick > clock->target_ticks) {
         const lib_u64 delay = time.next_deadline_tick - clock->target_ticks;
-        if (delay < MAX_WAIT_MS * TICKS_PER_MS)
+        if (delay < RUNOS_MAX_WAIT_MS * TICKS_PER_MS)
             clock->wait_ms = (lib_u32)((delay + TICKS_PER_MS - 1u) / TICKS_PER_MS);
         return LIB_STATUS_OK;
     }

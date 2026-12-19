@@ -126,7 +126,7 @@ static void exercise(lib_bool halt, lib_bool audit)
 {
     runos_engine engine = {0};
     lib_atomic_i32_initialize(&engine.stop, 0);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine.wake) == LIB_STATUS_OK);
+    lib_test_assert(runos_wake_create(&engine) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_neutral_create(&runos_profile, &engine.core) == LIB_STATUS_OK);
     const x86_core_machine_attachment attachment = {
         .context = &engine.clock, .reset_clocks = reset_clock, .finalize_devices = finish,
@@ -143,7 +143,7 @@ static void exercise(lib_bool halt, lib_bool audit)
     controls(host, &engine, halt, audit);
     lib_test_assert(emulator_machine_destroy(host) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_destroy(engine.core) == LIB_STATUS_OK);
-    base_sync_event_destroy(engine.wake);
+    runos_wake_destroy(&engine);
 }
 
 int main(int argc, char **argv)

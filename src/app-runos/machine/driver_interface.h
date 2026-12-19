@@ -5,8 +5,12 @@
 #include "../board/ide_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "lib/base/sync_interface.h"
+#include "lib/types/win32/sync_interface.h"
+#include "lib/types/win32/scalar_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
+
+#define RUNOS_MAX_WAIT_MS 10u
 
 typedef struct runos_heartbeat {
     lib_u64 frequency;
@@ -28,6 +32,9 @@ typedef struct runos_engine {
     emulator_machine *host;
     struct x86_nxvm_board_state *board;
     base_sync_event *wake;
+    base_sync_event *elapsed;
+    lib_win32_handle timer;
+    PTP_WAIT listener;
     base_sync_event *transition;
     lib_atomic_i32 stop;
     lib_atomic_i32 started;
@@ -43,6 +50,9 @@ typedef struct runos_engine {
     runos_heartbeat clock;
 } runos_engine;
 
+/* Once per zero-initialized engine. Release only after the executor joins. */
+lib_status runos_wake_create(runos_engine *engine);
+void runos_wake_destroy(runos_engine *engine);
 lib_status runos_speed(const runos_engine *engine, char *text, lib_size capacity);
 lib_u64 runos_process_time_100ns(void);
 void runos_heartbeat_set(runos_heartbeat *clock, lib_bool enabled);
