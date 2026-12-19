@@ -148,10 +148,10 @@ async function observe(args, executable, native, supervisor) {
     const framePath = path.join(args.work, 'native-frame.bin');
     const client = new NativeProbe(supervisor, native, executable, framePath,
         args.seconds * (args.lifecycle ? 3 : 1));
-    // Only reuse PNG encoding. Every observation still reads all native pixels
+    // The native probe compares full DIBs before reusing a transfer. JS still reads all pixels
     // and evaluates the guest checkpoint, counters and window identity.
     const encoded = new Map();
-    const rows = [], result = {endpoint:'observation_limit'};
+    const rows = [], result = {endpoint:'observation_limit', captures:0, unchanged_bytes:0};
     const wait = async (predicate, label) => {
         const deadline = performance.now() + 10000;
         while (!await predicate()) {
@@ -184,6 +184,7 @@ async function observe(args, executable, native, supervisor) {
         let original = (await client.request('status')).window;
         let bootStart = start, fresh = true;
         if (args.lifecycle) result.desktop_frames = [];
+        let bytes;
         let previousCrc = null, nextFrame = 0, launchTime = null, hostSamples = null;
         while ((performance.now() - bootStart) / 1000 < args.seconds) {
             const window = await client.request('status');
@@ -202,7 +203,10 @@ async function observe(args, executable, native, supervisor) {
             const frame = await client.request('capture');
             if (frame.frame) {
                 check(frame.window === original, 'Guest Window unexpectedly replaced during capture');
-                const bytes = fs.readFileSync(framePath), {width, height} = frame;
+                if (!frame.unchanged) bytes = fs.readFileSync(framePath);
+                else result.unchanged_bytes += bytes.length;
+                ++result.captures;
+                const {width, height} = frame;
                 check(bytes.length === 8 + width * height * 4 && bytes.readUInt32LE() === width && bytes.readUInt32LE(4) === height, 'Invalid native capture data');
                 const pixels = bytes.subarray(8), region = args.pc110 ? pixels : pixels.subarray(80 * width * 4, Math.min(height, 440) * width * 4);
                 const crc = crc32(region).toString(16).padStart(8, '0');

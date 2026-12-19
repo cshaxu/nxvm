@@ -16,6 +16,9 @@ typedef struct desktop_probe {
     HWND window;
     wchar_t title[256];
     const wchar_t *frame_path;
+    HBITMAP last_frame;
+    const void *last_pixels;
+    DWORD last_width, last_height;
     DWORD sampled_tid, sample_failures;
     lib_uptr image_base;
     double suspended_seconds;
@@ -160,6 +163,7 @@ static BOOL capture(desktop_probe *probe)
     void *pixels = LIB_NULL;
     HANDLE file = INVALID_HANDLE_VALUE;
     DWORD written = 0u, dimensions[2], count;
+    BOOL unchanged = FALSE;
     BOOL success = FALSE;
 
     if (!find_window(probe) || !probe->window || !GetClientRect(probe->window, &rectangle)) return FALSE;
@@ -184,6 +188,14 @@ static BOOL capture(desktop_probe *probe)
     if (!bitmap) goto done;
     previous = SelectObject(dc, bitmap);
     if (!previous || previous == HGDI_ERROR || !PrintWindow(probe->window, dc, 3u) || !GdiFlush()) goto done;
+    /* Always sample the live Window. Only avoid the transfer when every
+     * byte of the new DIB, including the margins, matches the last one. */
+    unchanged = dimensions[0] == probe->last_width && dimensions[1] == probe->last_height &&
+        lib_memory_compare(probe->last_pixels, pixels, count) == 0;
+    if (unchanged) {
+        success = TRUE;
+        goto done;
+    }
     file = CreateFileW(probe->frame_path, GENERIC_WRITE, 0u, LIB_NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, LIB_NULL);
     if (file == INVALID_HANDLE_VALUE ||
             !WriteFile(file, dimensions, sizeof(dimensions), &written, LIB_NULL) || written != sizeof(dimensions) ||
@@ -192,12 +204,19 @@ static BOOL capture(desktop_probe *probe)
 done:
     if (file != INVALID_HANDLE_VALUE && !CloseHandle(file)) success = FALSE;
     if (previous && previous != HGDI_ERROR) SelectObject(dc, previous);
-    if (bitmap) DeleteObject(bitmap);
+    if (success && !unchanged) {
+        if (probe->last_frame) DeleteObject(probe->last_frame);
+        probe->last_frame = bitmap;
+        probe->last_pixels = pixels;
+        probe->last_width = dimensions[0];
+        probe->last_height = dimensions[1];
+    } else if (bitmap) DeleteObject(bitmap);
     if (dc) DeleteDC(dc);
     if (screen) ReleaseDC(probe->window, screen);
     if (success)
-        lib_c_printf("{\"frame\":true,\"width\":%lu,\"height\":%lu,\"window\":\"%llu\"}\n",
-            (unsigned long)dimensions[0], (unsigned long)dimensions[1], (unsigned long long)(lib_uptr)probe->window);
+        lib_c_printf("{\"frame\":true,\"unchanged\":%s,\"width\":%lu,\"height\":%lu,\"window\":\"%llu\"}\n",
+            unchanged ? "true" : "false", (unsigned long)dimensions[0], (unsigned long)dimensions[1],
+            (unsigned long long)(lib_uptr)probe->window);
     return success;
 }
 
@@ -295,6 +314,7 @@ static BOOL start(desktop_probe *probe, const wchar_t *executable)
 static BOOL close_probe(desktop_probe *probe)
 {
     BOOL success = TRUE;
+    if (probe->last_frame) DeleteObject(probe->last_frame);
     if (probe->sampled_thread) CloseHandle(probe->sampled_thread);
     if (probe->child.hProcess && WaitForSingleObject(probe->child.hProcess, 0u) != WAIT_OBJECT_0) {
         success = TerminateProcess(probe->child.hProcess, 1u) && WaitForSingleObject(probe->child.hProcess, 10000u) == WAIT_OBJECT_0;
