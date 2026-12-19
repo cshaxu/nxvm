@@ -840,6 +840,24 @@ If a frozen dependency forces a rebuild, record the blocker and obtain
 a coordinated upstream update. Never mask it with object edits, stale
 timestamps, local forks or changes to frozen files.
 
+### RunOS integration boundary
+
+Owner exception after NXVM T602. During an active numeric RunOS packet
+this overrides all integration expansion rules, including Shared or mixed
+edits, broad fallback, final S and T gates and retries. Run no other App
+integration. Small runs no integrations. For acceptance discover every
+RunOS integration from the x64 RunOS graph and execute that complete set
+only. Keep required RunOS guest, performance and manual release checks.
+Development may select fewer checks but cannot run foreign integrations.
+Never relabel an integration as a unit to bypass this limit.
+
+Select builds, release variants, all units, independent package checks,
+static gates and frozen-tree verification by actual impact as before.
+Log exclusions and identify RunOS acceptance separately from unrestricted
+full receipts. Never advance another product's full baseline with it.
+Use the canonical Windows entries and the active packet in RunOS Current.
+Do not supply manual test lists or invoke raw CTest to widen selection.
+
 ### Verification depth
 
 Fix the affected set before choosing a tier. For this same set only the
