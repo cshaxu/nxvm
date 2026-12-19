@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue M1 T13 S6 after S5 acceptance. |
+| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
+| Objective | Verify the bounded WHP release across VGA, linear boot and guest lifecycle. Complete the T13 review if all gates pass. |
+| Non-goals | No guest or ROM edits, product-specific Core decisions, frozen changes or timing shortcuts. |
+| Reference Baseline | T12 combined review and current S17 Windows preview. |
+| Candidate Proposal | [VGA access](../proposals/m1-vga-access.md#t13-bounded-mmio-and-graphical-boot) |
+| Files And ABI Surface | RunOS release evidence, history and queue. No planned ABI change. |
+| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
+| Verification | Pair the two Overlay profiles. Check animation, login, authenticated desktop, power-off, reset, independent workloads, delivery and regression evidence. |
+| Expected Markers | R11 review, seven gates, release pin and T14 timing handoff. |
+| Asset Needs | Use build/t13s6 until stage delivery. Preserve original media and receipts. |
+| Reporting Requirements | Record findings, edits, scope and remote. |
+| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
+| Exit Criteria | Admit, deliver by ownership, record verification and hand off remaining T checks. |
+| Original Owner Request | Use existing evidence and complete VGA performance including continuous MMIO. |
+| Similar-Issue Sweep | Compare graphical, non-graphical and independent planar work. Inspect event boundaries. |
+
 ## Status
 
 M1 T13 active. [S5 observations](../history/M1-T13-vga.md#s5-acceptance) delivered. S6 next.
