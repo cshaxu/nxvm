@@ -123,3 +123,25 @@ Proceed to S4 then combined S5 gates before promotion. No historical
 or guest changes. Local build/t14s3 retains source, response and text
 evidence for S4–5 under RunOS ownership. Removed temporary executables,
 firmware copies and Overlay configuration after exit.
+
+## S4 acceptance
+
+P1 c343dd39b. A private C build used a high-resolution one-shot timer,
+a threadpool wait signalling its own Base event and wait-any with the
+original control event first. No change to millisecond rounding, the
+10 ms fallback, global timer policy, device settlement or Core. Cancel
+and drain before reuse, reset only the alarm event. A separate fixture
+exercised 32 pre-signals and 32 control races with a deliberately delayed
+callback, checked both queues and destroyed each generation cleanly.
+
+Installed SP2 Overlay reached verified login at 15.562 s, 0.906250 CPU s
+over 10.016 s idle (9.05%). In bins 17–23, 642 waits requested 6008 ms
+and consumed 6237.707 ms, longest 11.131 ms. C excess fell from 3737.251
+to 229.707 ms while actual total wait hardly changed. Different numbers
+of deadlines and requests preclude attributing a 79 ms login difference
+to the timer. Retain this candidate for S5 control and release review.
+Do not infer queue-to-service latency from total waits.
+
+B remains the preview. RunOS retains build/t14s4 source, logs and the
+login PNG for joint review. Removed diagnostic binaries, local config,
+firmware copies and raw captures after exit. No production or frozen diff.
