@@ -136,7 +136,7 @@ function record(file, name, args, start, child, testNames) {
 }
 
 function inventory(json, applies = () => true, unitsOnly = false) {
-    const { kind, version, tests } = JSON.parse(json);
+    const { kind, version, tests } = json;
     check(kind === 'ctestInfo' && version.major === 1, 'Expected CTest JSON v1');
     const plan = new Map();
     for (const { name, properties, command } of tests) {

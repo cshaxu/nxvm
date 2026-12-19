@@ -16,6 +16,7 @@ typedef struct v30_memory_record {
 
 typedef struct v30_memory_fixture {
     cpu_bus_fixture bus;
+    cpu_bus_fixture initial_bus;
     lib_u8 memory[0x100000u];
     v30_memory_record records[CPU_V30_MEMORY_RECORD_CAPACITY];
     x86_core_cpu_external_cycle_phase phases[2u * CPU_V30_MEMORY_RECORD_CAPACITY];
@@ -89,20 +90,24 @@ static void v30_memory_restart(v30_memory_fixture *fixture)
     };
     lib_memory_set(&fixture->record_count, 0,
         sizeof(*fixture) - lib_offsetof(v30_memory_fixture, record_count));
-    /* A static or cleared fixture starts cold. The core derives this table
-     * solely from the profile. Preserve its own result, never the dynamic
-     * instruction, timing or bus state of the preceding vector. */
+    /* The initial image is local to this fixture: its CPU, instruction and
+     * provider pointers point back into the live bus. Keep only the immutable
+     * V30 opcode traits from a completed vector. Restore all dynamic state,
+     * including TLB, cache, observation counters and injected failures. */
     x86_core_cpu_execution_context *execution = &fixture->bus.execution;
-    const lib_bool warm = execution->primary_opcode_traits_valid &&
-        execution->primary_opcode_profile == X86_CORE_CPU_PROFILE_V30;
-    lib_u8 traits[sizeof(execution->primary_opcode_traits)];
-    if (warm) lib_memory_copy(traits, execution->primary_opcode_traits, sizeof(traits));
-    cpu_bus_prepare(&fixture->bus, X86_CORE_CPU_PROFILE_V30);
-    if (warm) {
-        lib_memory_copy(execution->primary_opcode_traits, traits, sizeof(traits));
-        execution->primary_opcode_profile = X86_CORE_CPU_PROFILE_V30;
-        execution->primary_opcode_traits_valid = LIB_TRUE;
+    if (fixture->initial_bus.execution.bus_context == fixture &&
+        execution->primary_opcode_traits_valid &&
+        execution->primary_opcode_profile == X86_CORE_CPU_PROFILE_V30) {
+        const lib_size start = lib_offsetof(cpu_bus_fixture, execution) +
+            lib_offsetof(x86_core_cpu_execution_context, primary_opcode_profile);
+        const lib_size end = lib_offsetof(cpu_bus_fixture, execution) +
+            lib_offsetof(x86_core_cpu_execution_context, tlb);
+        lib_memory_copy(&fixture->bus, &fixture->initial_bus, start);
+        lib_memory_copy((lib_u8 *)&fixture->bus + end,
+            (const lib_u8 *)&fixture->initial_bus + end, sizeof(fixture->bus) - end);
+        return;
     }
+    cpu_bus_prepare(&fixture->bus, X86_CORE_CPU_PROFILE_V30);
     fixture->bus.execution.bus = &provider;
     fixture->bus.execution.bus_context = fixture;
     fixture->bus.cpu.data.cs.base = 0x80000u;
@@ -116,6 +121,7 @@ static void v30_memory_restart(v30_memory_fixture *fixture)
     fixture->bus.cpu.data.ax = 0x9a78u;
     x86_core_cpu_execution_context_bind_external_cycle_provider(&fixture->bus.execution,
         v30_memory_cycle, fixture);
+    fixture->initial_bus = fixture->bus;
 }
 
 static inline void v30_memory_prepare(v30_memory_fixture *fixture)

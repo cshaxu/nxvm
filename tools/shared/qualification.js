@@ -89,20 +89,20 @@ async function pool(queue, slots) {
 }
 
 if (!isMainThread && require.main === module) {
-    const { dir, id, tree, ctest, pcUnitsOnly, files } = workerData;
-    discoverTree(dir, id, tree, ctest, pcUnitsOnly, files);
+    const { dir, id, tree, ctest, pcUnitsOnly, files, ctestHash } = workerData;
+    discoverTree(dir, id, tree, ctest, pcUnitsOnly, files, ctestHash);
 }
 
 
 // CTest includes child registrations. Bind discovery to every generated
 // test file, the graph identity and the actual CTest executable.
-function discoverTree(dir, id, tree, ctest, pcUnitsOnly, files) {
+function discoverTree(dir, id, tree, ctest, pcUnitsOnly, files, ctestHash) {
     const name = id + '-list';
     const start = performance.now();
     const registration = [...new Set([tree, ...(files || [])].map(f => path.resolve(f)))].flatMap(root =>
         fs.readdirSync(root, { recursive: true }).filter(f => f.endsWith('CTestTestfile.cmake')).sort()
             .map(f => [path.join(root, f), hash(path.join(root, f))]));
-    const key = JSON.stringify([pcUnitsOnly, hash(ctest), tree, registration]);
+    const key = JSON.stringify([pcUnitsOnly, ctestHash, tree, registration]);
     const output = path.join(dir, name + '.log');
     const cache = path.join(tree, '.test-list');
     const manifest = cache + '.json';
@@ -178,13 +178,14 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
         const targets = receivers(id, app, component, layers, rows);
         for (const [key, tree] of ownerTrees(id, graph, targets, layers)) trees.set(key, tree);
     }
-    const queue = [...trees].map(([id, { tree, files }]) => ({ dir, id, tree, files, ctest, pcUnitsOnly }));
+    const ctestHash = hash(ctest);
+    const queue = [...trees].map(([id, { tree, files }]) => ({ dir, id, tree, files, ctest, pcUnitsOnly, ctestHash }));
     await pool(queue, Math.min(4, Number(process.env.NXVM_JOBS || 4)));
     const groups = new Map();
     for (const [key, { id, count, receiver }] of trees) {
         const { applies } = graphsById.get(id);
-        const source = fs.readFileSync(path.join(dir, key + '-list.log'));
-        const tests = JSON.parse(source).tests;
+        const source = JSON.parse(fs.readFileSync(path.join(dir, key + '-list.log')));
+        const { tests } = source;
         if (count !== undefined && tests.length !== count) throw Error('Registration count changed: ' + key);
         const selected = new Map();
         for (const test of tests) {

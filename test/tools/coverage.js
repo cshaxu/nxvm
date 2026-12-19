@@ -4,13 +4,13 @@ const assert = require('node:assert/strict');
 const { inventory, select } = require('../../tools/shared/coverage.js');
 const entry = (name, ...value) => ({ name, command: [process.execPath],
     properties: [{ name: 'LABELS', value }] });
-const parse = (...tests) => inventory(JSON.stringify({ kind: 'ctestInfo', version: { major: 1 }, tests }));
+const parse = (...tests) => inventory({ kind: 'ctestInfo', version: { major: 1 }, tests });
 const unit = entry('unit.cpu', 'unit');
 const real = entry('integration.boot', 'integration', 'desktop');
 const gate = entry('repository.source', 'checks');
 // A PC unit build preserves registration identity without producing the omitted EXE.
-const partial = JSON.stringify({ kind: 'ctestInfo', version: { major: 1 },
-    tests: [unit, { ...real, command: undefined }] });
+const partial = { kind: 'ctestInfo', version: { major: 1 },
+    tests: [unit, { ...real, command: undefined }] };
 assert.throws(() => inventory(partial), /Unavailable test/);
 assert.equal(inventory(partial, undefined, true).get(real.name), 'integration');
 const plan = parse(unit, real, gate);
