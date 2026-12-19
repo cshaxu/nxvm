@@ -117,3 +117,60 @@ c2a6ed2b7f7d11e69fd4d9a3b6addb7b654809cd7cbd86f2922265d49dfeb0cf.
 Pushed and verified Shared e4d69d98a, NXVM 669efd6d5, MyRaidenII
 74e07d7f2 and RunOS 6c17353e8. Removed the temporary guest binary.
 Keep small build/t17s3 sources and logs for RunOS through M1 review.
+
+## S4 acceptance
+
+Admitted c6c81d71b. The combined guest armed PIT INTIN2 with IF
+clear and entered HLT. Both a fixed injection round and a verified
+post-marker injection left counts 0/0. Expanded scope at 70a4c2d4a.
+Register injection did not wake this native HLT. Requesting NMI
+with Vector 2 failed. A zero-initialized native NMI request delivered
+vector 2 correctly. No programmable vector or software wake. No
+change to Soft, PIC injection, timer rate or the public interface.
+
+The WHP Machine regression now requires exactly one NMI and a
+post-IRET marker after masked timer expiry on both boots. The local
+combined program against release archives recorded NMI before IRQ,
+then one edge and two held-level services across EOI. It observed
+SVR FF, cleared Remote IRR on final mask, IMCR 1 then 0 and clean
+reset. Sources and logs in build/t17s4 through RunOS M1 review.
+
+| State | Calls | Wall s | Guest s | Process CPU % of core | Stop to return ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| HLT | 92 | 1.015021 | 1.001431 | 1.539 | 2.649 |
+| Busy | 96 | 1.014336 | 1.000218 | 98.587 | 2.894 |
+
+One short process sample per state, stop requested between calls.
+A 1 ms requested slice is not a wall-time guarantee. Host scheduling
+and cancellation overshoot remain visible. Guest accounting behind
+wall by 13.590 and 14.118 ms respectively. Neither long-term drift,
+control p95 nor desktop idle is established here. Retain OS measurements
+for Windows performance. Firmware discovery belongs to ACPI, actual
+OS controller selection to XP.
+
+Verification from 6c17353e8. tools/shared/layers.js fans WHP out
+through x86-nxvm to all seven PC products, including Soft-only apps.
+Keep this known excess for graph work outside this packet. No MyNES
+or MyRaidenII rebuild. Checked the eight frozen trees and 16 receiver
+hashes, including preview
+c6aab289728074e2e04436f006f8804f7a69b6dd4c37126cffdc49a6c132345a.
+
+- Build de30db6a-d6f3-4448-bde3-1c4fcdc22cd1 121.263 s.
+- Publish c546026c-471d-4893-ac9a-56e5a22b01f6 8.455 s.
+- Failed acf0ec9c-1b8d-4ff7-b183-382d6951ddeb 260.750 s.
+  MyPC110 service-resume at F699A after 27516425 ticks instead
+  of 39333. Same intermittent failure documented in NXVM T601.
+  Concurrent WHP workloads overlapped, but history includes isolated
+  failures. PC110 does not enable local APIC. Keep cause open.
+- Resume a101ff4b-1f5d-4470-8d4a-ee2d9ca5dce9 62.392 s.
+  Unchanged assertion passed in 7.874 s. Across attempts 135 batches
+  passed, 1208 direct and 18 equivalent. WHP aggregate and independent
+  integrations passed, SP2 24.061 s. No fresh build or publication.
+
+Seven-point review retained the existing machine ownership and shared
+ABI. One opt-in branch uses the hardware request. No new service layer,
+duplicate validation or guest workaround. Matching integration extends
+the two existing reset passes. Measured actual counts and costs above.
+No SMP, ACPI OS or long-term precision claim. Temporary binaries
+removed after process exit. Confirmed remote Shared 427d72fc0,
+NXVM 609c2ba06 and RunOS 44007f1b6. T17 closes with PIC still default.

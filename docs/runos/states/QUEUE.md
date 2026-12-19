@@ -101,11 +101,12 @@ and [migration of earlier checks](../history/M1-T16-display-proposal.md#migratio
 
 [T16 closed](../history/M1-T16-display.md#s4-acceptance). Carry the measured display costs into Windows performance.
 
-1. [T17 interrupts and timers](../proposals/m1-interrupts.md) — local APIC, I/O APIC, PIC handoff and timer paths.
-2. ACPI and power — firmware tables, AML, PM timer, SCI, S5 and reset.
-3. Windows XP — complete in-guest installation, driver takeover and desktop.
-4. Windows 2000 and XP — paired performance trials and measured fixes.
-5. M1 acceptance — cross-guest stability, regressions, audit and delivery.
+[T17 closed](../history/M1-T17-interrupts.md#s4-acceptance). Firmware discovery and power next.
+
+1. ACPI and power — firmware tables, AML, PM timer, SCI, S5 and reset.
+2. Windows XP — complete in-guest installation, driver takeover and desktop.
+3. Windows 2000 and XP — paired performance trials and measured fixes.
+4. M1 acceptance — cross-guest stability, regressions, audit and delivery.
 
 Keep Vista and Windows 7 in M2, early NT in M3 and host integration in M4.
 These milestones remain roadmap work.
