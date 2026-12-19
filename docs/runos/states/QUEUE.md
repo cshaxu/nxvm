@@ -105,10 +105,10 @@ and [migration of earlier checks](../history/M1-T16-display-proposal.md#migratio
 [T18 closed](../history/M1-T18-acpi.md#s4-acceptance).
 
 The [NXVM tooling prerequisite](../../nxvm/history/M5-T602-variant-delivery.md)
-comes first. [T19 inventory](../history/M1-T19-inventory.md) closed.
+closed. [T19 inventory](../history/M1-T19-inventory.md) closed.
 Item 4 owns all outstanding XP requirements.
 
-1. [Bounded VGA execution](../proposals/m1-pre-xp.md#bounded-vga-execution).
+1. [T20 bounded VGA execution](../history/M1-T20-vga-execution.md).
 2. [Direct framebuffer performance](../proposals/m1-pre-xp.md#direct-framebuffer-performance).
 3. [Windows 2000 ACPI takeover](../proposals/m1-pre-xp.md#windows-2000-acpi-takeover).
 4. [Windows XP](../proposals/m1-xp.md) — complete in-guest installation, driver takeover and desktop.
