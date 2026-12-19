@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Governance M1 Td S4 after Td S3 P2 32455a03e and T12 S8 P2 4ed8afb62. |
+| Admission And Approval | Owner requested audit and delivery of the seven side-session drafts. |
+| Objective | Reconcile M1 order, acceptance, diagnostic evidence and T12 closure row. |
+| Non-goals | No T13 admission, runtime edits, media, releases or new trials. |
+| Reference Baseline | T12 combined acceptance and existing five M1 candidates. |
+| Candidate Proposal | [Queue](QUEUE.md#m1-candidates-after-t12) and staged planning review. |
+| Files And ABI Surface | RunOS Current, Queue, Roadmap, Performance, proposal, evidence and indexes. No ABI delta. |
+| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
+| Verification | Four product documentation checks, RunOS check, links, table arithmetic, diff and staged scope. |
+| Expected Markers | Nine candidates, R1 through R11, manual admission, explicit controls and unchanged scorecard. |
+| Asset Needs | Coordinator build/rtd4 for temporary review scripts only. Remove after push. |
+| Reporting Requirements | Record findings, edits, scope and remote. |
+| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
+| Exit Criteria | P1 packet, P2 reviewed documents and closure. Preserve unrelated work. |
+| Original Owner Request | Audit and commit the side-session roadmap drafts first. |
+| Similar-Issue Sweep | Check diagnostic versus release claims, stale references and manual gates. |
+
 ## Status
 
 M1 T12 closed. Paused for manual admission. M1 remains open.
@@ -28,6 +49,7 @@ T12 S4 accepted at 82ac2bf69. S5 completed installed Overlay. S6 closed. S7 deli
 | T9 | [Execution and scheduling](../history/M1-T9-execution.md) through S5 P7 4cf9261f8. Preview 0.1.0014. |
 | T10 | [PCI resources](../history/M1-T10-pci.md) through S3 P3 ec94926e2. Preview 0.1.0015. |
 | T11 | [Linear display](../history/M1-T11-display.md) through S5 P2 c5c948f10. Preview 0.1.0016. |
+| T12 | [Combined IDE acceptance](../history/M1-T12-ide.md#s8-acceptance) closed at 4ed8afb62. Preview 0.1.0018. |
 | T12 S7 | [Extended addressing](../history/M1-T12-ide.md#s7-acceptance) through 579ce6dcc. Preview 0.1.0018. |
 | T12 S6 | [Layout and title correction](../history/M1-T12-ide.md#s6-acceptance) through 9deeaefcc. |
 | T12 S5 | [Installed Overlay](../history/M1-T12-ide.md#s5-p3-acceptance) at bf8d87b8d, same 0.1.0017 preview. |
