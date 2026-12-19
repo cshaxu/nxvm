@@ -11,7 +11,11 @@
 
 lib_u32 x86_core_machine_execution_capabilities(void)
 {
-    return X86_CORE_MACHINE_CAP_HOST_SERVICE | X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI |
+    WHV_CAPABILITY_FEATURES features = {0};
+    const lib_bool apic = SUCCEEDED(WHvGetCapability(WHvCapabilityCodeFeatures,
+        &features, sizeof(features), LIB_NULL)) && features.LocalApicEmulation;
+    return (apic ? X86_CORE_MACHINE_CAP_LOCAL_APIC : 0u) |
+        X86_CORE_MACHINE_CAP_HOST_SERVICE | X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI |
         X86_CORE_MACHINE_CAP_STOP_CLOCK | X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI |
         X86_CORE_MACHINE_CAP_POLL_INTERVAL;
 }
@@ -495,6 +499,13 @@ static void CALLBACK whp_deadline(PTP_CALLBACK_INSTANCE instance, void *owner,
     lib_win32_release_srwlock_exclusive(&executor->timer_lock);
 }
 
+lib_status whp_partition_time(x86_core_executor *executor, lib_bool running)
+{
+    const HRESULT result = running ? WHvResumePartitionTime(executor->partition) :
+        WHvSuspendPartitionTime(executor->partition);
+    return FAILED(result) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+}
+
 static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *plan)
 {
     const lib_u32 count = 1u;
@@ -510,6 +521,12 @@ static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *pl
 
     status = whp_management_setup(&executor->management, executor->partition, plan->smi);
     if (status != LIB_STATUS_OK) return status;
+    if (plan->local_apic) {
+        const WHV_X64_LOCAL_APIC_EMULATION_MODE mode = WHvX64LocalApicEmulationModeXApic;
+        if (FAILED(WHvSetPartitionProperty(executor->partition,
+                WHvPartitionPropertyCodeLocalApicEmulationMode, &mode, sizeof(mode))))
+            return LIB_STATUS_UNSUPPORTED;
+    }
     if (FAILED(WHvSetPartitionProperty(executor->partition,
             WHvPartitionPropertyCodeProcessorCount, &count, sizeof(count))) ||
         FAILED(WHvSetupPartition(executor->partition))) return LIB_STATUS_IO_ERROR;

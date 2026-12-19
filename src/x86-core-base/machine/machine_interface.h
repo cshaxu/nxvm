@@ -187,7 +187,10 @@ enum {
      * of STOP_CLOCK and of the AMD management window contract. */
     X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI = 1u << 5,
     /* Permit bounded service publication during repeated scalar input. */
-    X86_CORE_MACHINE_CAP_POLL_INTERVAL = 1u << 6
+    X86_CORE_MACHINE_CAP_POLL_INTERVAL = 1u << 6,
+    /* Single local xAPIC, host service time. Reserve FEE00000 in the board.
+     * HLT may wait inside the VP until an interrupt or the service budget. */
+    X86_CORE_MACHINE_CAP_LOCAL_APIC = 1u << 7
 };
 
 #define X86_CORE_MACHINE_POLL_MAX_DEFERRED_MS 3u

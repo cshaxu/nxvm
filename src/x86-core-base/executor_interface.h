@@ -42,6 +42,7 @@ typedef struct x86_core_plan {
     lib_u32 ticks_per_second;
     x86_core_smi_input *smi;
     lib_bool observe_input_repeats;
+    lib_bool local_apic;
 } x86_core_plan;
 
 typedef enum x86_core_exit {

@@ -481,7 +481,7 @@ int main(void)
     lib_test_assert(x86_core_machine_execution_capabilities() ==
         (X86_CORE_MACHINE_CAP_HOST_SERVICE | X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI |
             X86_CORE_MACHINE_CAP_STOP_CLOCK | X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI |
-            X86_CORE_MACHINE_CAP_POLL_INTERVAL));
+            X86_CORE_MACHINE_CAP_POLL_INTERVAL | X86_CORE_MACHINE_CAP_LOCAL_APIC));
     /* Set AX=42, store x87 1+1, OUT AX, LGDT, enable PE and jump to 8:40. */
     static const lib_u8 real[] = {
         0xb8,0x29,0,0x40,0xdb,0xe3,0xd9,0xe8,0xd9,0xe8,0xde,0xc1,0xdb,0x1e,0,2,

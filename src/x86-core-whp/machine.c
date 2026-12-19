@@ -13,6 +13,7 @@ struct x86_core_cpu_execution_context {
     lib_bool nmi_pending;
     lib_bool nmi_level;
     lib_bool reset_pending;
+    lib_bool local_apic;
     lib_bool stop_enabled;
     lib_u32 service_poll_ticks;
     lib_u32 deferred_ticks;
@@ -87,6 +88,10 @@ lib_bool x86_core_machine_supports_execution(const x86_core_machine_executor_con
     const x86_core_machine_transaction_contract *bus = &config->transaction_contract;
     for (lib_size i = 0; i < X86_CORE_MACHINE_EXTERNAL_ACCESS_WAIT_WINDOW_CAPACITY; ++i)
         if (bus->external_access_wait_windows[i].wait_ticks != 0u) return LIB_FALSE;
+    if ((config->required_capabilities & X86_CORE_MACHINE_CAP_LOCAL_APIC) &&
+        (config->service_reset != X86_CORE_MACHINE_SERVICE_RESET_32 ||
+            config->required_capabilities != (X86_CORE_MACHINE_CAP_HOST_SERVICE |
+                X86_CORE_MACHINE_CAP_LOCAL_APIC))) return LIB_FALSE;
     return (config->required_capabilities & X86_CORE_MACHINE_CAP_HOST_SERVICE) != 0u &&
         (!(config->required_capabilities & X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI) ||
             config->service_reset == X86_CORE_MACHINE_SERVICE_RESET_32) &&
@@ -115,6 +120,8 @@ lib_status x86_core_machine_initialize_processor(x86_core_machine *machine,
     if (machine->executor_memory == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     machine->executor_cpu_execution->service_reset = config->service_reset;
     machine->executor_cpu_execution->service_poll_ticks = config->service_poll_ticks;
+    machine->executor_cpu_execution->local_apic =
+        (config->required_capabilities & X86_CORE_MACHINE_CAP_LOCAL_APIC) != 0u;
     machine->executor_cpu_execution->stop_enabled =
         (config->required_capabilities & X86_CORE_MACHINE_CAP_STOP_CLOCK) != 0u;
     const lib_bool sx = (config->required_capabilities & X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI) != 0u;
@@ -155,7 +162,7 @@ lib_status x86_core_machine_reset_processor(x86_core_machine *machine)
     const x86_core_machine_service_reset reset = cpu->service_reset;
     const lib_u32 base = reset == X86_CORE_MACHINE_SERVICE_RESET_24 ? 0xff0000u : 0xffff0000u;
     *cpu = (x86_core_cpu_execution_context){
-        .service_reset = reset, .stop_enabled = cpu->stop_enabled,
+        .service_reset = reset, .local_apic = cpu->local_apic, .stop_enabled = cpu->stop_enabled,
         .service_poll_ticks = cpu->service_poll_ticks,
         .smi = {.attachment = cpu->smi.attachment, .transaction = cpu->smi.transaction,
             .owner = cpu->smi.owner, .physical = cpu->smi.physical},
@@ -257,6 +264,7 @@ static lib_status start_processor(x86_core_machine *machine)
     x86_core_cpu_execution_context *cpu = machine->executor_cpu_execution;
     const x86_core_plan plan = {
         .memory = machine->executor_memory, .owner = machine,
+        .local_apic = cpu->local_apic,
         .observe_input_repeats = cpu->service_poll_ticks != 0u,
         .smi = cpu->smi.attachment != LIB_NULL ? &cpu->smi : LIB_NULL,
         .cs = cpu->state.cs, .ip = (lib_u16)cpu->state.eip, .cs_base = cpu->state.cs_base,
@@ -444,7 +452,9 @@ lib_status x86_core_machine_execute_budget(x86_core_machine *machine,
     x86_core_machine_stop_reason reason = X86_CORE_MACHINE_STOP_BUDGET;
     lib_status status = LIB_STATUS_OK;
     machine->lifecycle = X86_CORE_MACHINE_RUNNING;
-    while (result->ticks < budget.ticks && !stopped(machine)) {
+    if (cpu->local_apic && cpu->vp != LIB_NULL)
+        status = whp_partition_time(cpu->vp, LIB_TRUE);
+    while (status == LIB_STATUS_OK && result->ticks < budget.ticks && !stopped(machine)) {
         lib_bool waiting = LIB_FALSE;
         status = service_slice(machine, budget.ticks - result->ticks, &waiting);
         result->ticks = machine->elapsed_ticks - start;
@@ -454,6 +464,8 @@ lib_status x86_core_machine_execute_budget(x86_core_machine *machine,
             break;
         }
     }
+    if (status == LIB_STATUS_OK && cpu->local_apic && cpu->vp != LIB_NULL)
+        status = whp_partition_time(cpu->vp, LIB_FALSE);
     if (status == LIB_STATUS_OK && machine->lifecycle != X86_CORE_MACHINE_FAULTED &&
         stopped(machine)) {
         if (cpu->deferred_ticks) {
