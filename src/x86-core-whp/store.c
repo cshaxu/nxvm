@@ -87,6 +87,12 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
         !memory->AccessInfo.GpaUnmapped || memory->Gpa > LIB_UINT32_MAX ||
         memory->InstructionByteCount < 2u || memory->InstructionBytes[0] != 0x88u ||
         (memory->InstructionBytes[1] & 0xe0u) != 0u) return;
+    /* A partial exit window can rule out the two register increments.
+     * It cannot authorize an access. Re-read the translated code later. */
+    const lib_u8 *bytes = memory->InstructionBytes;
+    if (memory->InstructionByteCount >= 4u &&
+        (bytes[2] != 0x40u + (bytes[1] & 7u) || (bytes[3] & 0xf8u) != 0x40u))
+        return;
     /* WHP exposes the effective byte limit independently of granularity. */
     if (vp->ExecutionState.Cpl || vp->ExecutionState.InterruptShadow ||
         vp->ExecutionState.InterruptionPending || (vp->Cs.Attributes & 0x7fffu) != 0x409bu ||
