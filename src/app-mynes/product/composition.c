@@ -212,7 +212,7 @@ static lib_status app_composition_configure_ui(void *opaque,
     return LIB_STATUS_OK;
 }
 
-lib_i32 app_composition_run(const app_startup_config *config)
+lib_i32 app_composition_run(const app_startup_config *config, const char *build_timestamp)
 {
     app_composition *composition;
     emulator_machine_driver emulator_driver;
@@ -244,6 +244,7 @@ lib_i32 app_composition_run(const app_startup_config *config)
     /* From here only the ordered destroy callback may release the context.
      * Failed executor shutdown can leave it borrowed after run returns. */
     return emulator_product_run(&(emulator_product_definition){
+        .build_timestamp = build_timestamp,
         .banner = APP_PRODUCT_BANNER,
         .machine = {
             .machine = composition,
