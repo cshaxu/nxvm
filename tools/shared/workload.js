@@ -8,8 +8,14 @@ const read = f => JSON.parse(fs.readFileSync(f));
 const relative = f => path.relative('.', f).replaceAll('\\', '/');
 
 function compilations(build) {
+    const links = {}, producers = {}, contracts = new Map();
     const graphs = new Map(), sources = new Map();
     for (const line of fs.readFileSync(path.join(build, 'build.log'), 'utf8').split(/\r?\n/)) {
+        const link = line.match(/@([\w.-]+) Linking C (?:executable|static library|shared library) (.+)$/);
+        if (link) {
+            const key = link[1] + '/' + link[2];
+            links[key] = (links[key] || 0) + 1;
+        }
         if (!line.includes('Building C object ')) continue;
         const [, tree, object] = line.match(/@([\w.-]+) Building C object (.+)$/) || [];
         if (!tree) throw Error('Missing compile context: ' + line);
@@ -25,7 +31,17 @@ function compilations(build) {
         if (!sources.has(source)) sources.set(source, []);
         sources.get(source).push({ tree, object, command: input.command });
     }
-    return Object.fromEntries(sources);
+    for (const [tree, commands] of graphs) {
+        for (const [object, input] of commands) {
+            const source = relative(input.file);
+            const flags = input.command.replace(/ -o \S+ -c /, ' -c ');
+            const key = JSON.stringify([tree, source, flags]);
+            if (contracts.has(key)) throw Error('Duplicate producers: ' + contracts.get(key) + ', ' + object);
+            contracts.set(key, object);
+            (producers[source] ??= []).push({ tree, object: relative(object), flags });
+        }
+    }
+    return { sources: Object.fromEntries(sources), links, producers };
 }
 
 function obligations(dir) {
@@ -61,6 +77,6 @@ function obligations(dir) {
 const dir = path.join('build', process.argv[2]);
 const state = read(path.join(dir, 'receipt.json')).state;
 if (state.phase !== 'tested') throw Error('Expected completed test receipt');
-const sources = compilations(state.build);
+const work = compilations(state.build);
 const tests = obligations(dir);
-console.log(JSON.stringify({ sources, tests }, null, 2));
+console.log(JSON.stringify({ ...work, tests }, null, 2));

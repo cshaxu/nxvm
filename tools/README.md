@@ -106,8 +106,8 @@ tools\test.cmd app runos
 These are independent commands. The build command compiles public
 libraries without a product, test execution or publication. The common
 test command builds the public graph, runs public units and repository
-checks, and includes the standalone package matrix. It never configures
-an App target. Use `tools\test.cmd common full` to add public integrations.
+checks, and verifies changed isolated packaging contracts. It selects no
+App targets in the shared graph. Use `tools\test.cmd common full` to add public integrations.
 The App command builds its candidate and test support and runs that App's
 whole unit and integration inventory. It does not claim a public pass.
 
@@ -134,15 +134,12 @@ tools\test.cmd full
 
 The PC family shares CMake fixture declarations. Only selected targets and
 their dependencies are requested. App units run on both supported widths.
-XT, AT and Model 40 add profile integrations on x64. In the union, their
-units use their own directories in the default build, while each profile adds its own
-boot tests. A standalone graph and an aggregate link are distinct builds.
-A matching CTest name in two different builds does not prove equivalence.
-Within a graph, declared fixture families share an object only under matching
-compile requirements. Keep the independent package build and link. GNU unit
-links omit the PE clock field so the planner can compare unmodified SHA256
-digests. Only identical native cases within an ABI with matching arguments,
-properties and private test directory layout can share a run. Integration,
+XT, AT and Model 40 add profile integrations on x64. One Ninja tree per ABI owns all products and
+component tests. Every owner contributes one inventory. An isolated
+package check validates its independent Ninja dependencies on contract
+changes without repeating the same native corpus. For explicit isolation
+use `cmake -DPACKAGE_ONLY=ON -DPRODUCT=component -DCOMPONENT=lib -P cmake/BuildProducts.cmake`
+with the required package name. Integration,
 link contracts and storage probes remain separate. Absolute source manifest
 checks share only identical command and property inputs. See owners.json for
 the executing case and each covered registration.
@@ -176,7 +173,7 @@ delivery or prove that unrelated changes are safe to omit.
 | Task | CMD example |
 | --- | --- |
 | Compile one public component | `tools\build.cmd component x86-core-base --no-pause` |
-| Check that component's aggregate and standalone units | `tools\test.cmd component x86-core-base unit` |
+| Check that component's canonical units | `tools\test.cmd component x86-core-base unit` |
 | Include its integrations | `tools\test.cmd component lib full` |
 | Compile a component and outward consumers | `tools\build.cmd --from x86-nxvm --no-pause` |
 | Run outward tests | `tools\test.cmd --from x86-core-soft full` |
@@ -279,4 +276,4 @@ attempt continuation and focused developer tests.
 
 ### Qualification workload
 
-Run `node tools/shared/workload.js run-TEST-ID` after a fresh Windows acceptance and before changing the Ninja trees. It reads existing receipts and compiler databases only. Each source maps to its actual Ninja compile actions (including potential ccache hits). Each case lists its graph, discovery origin and executing batch. A different execution ID identifies equivalent coverage. Unselected registrations have no batch. Use fresh qualification for execution counts, never infer fresh runs from recovery or verifier history. Joint full builds reuse the default ABI producer objects. Private builds and standalone packages keep independent inputs.
+Run `node tools/shared/workload.js run-TEST-ID` after a fresh Windows acceptance and before changing the Ninja trees. It reads existing receipts and compiler databases only. The producers and links fields report graph rules and actual link counts. Each source maps to its actual Ninja compile actions (including potential ccache hits). Each case lists its graph, discovery origin and executing batch. A different execution ID identifies equivalent coverage. Unselected registrations have no batch. Use fresh qualification for execution counts, never infer fresh runs from recovery or verifier history. Joint full builds reuse the default ABI producer objects. Private builds and standalone packages keep independent inputs.
