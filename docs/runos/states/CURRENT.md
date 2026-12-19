@@ -13,63 +13,9 @@ Closed after 3bd3fbdb1. Reviewed T13, T16, T18, retained media scope,
 [queue](QUEUE.md) and roadmap. Four documentation gates, RunOS check and
 diff required for delivery. No numeric admission or preview change.
 
-## Suspended packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New M1 T19 S1 after T18 S4 798c3db3e. |
-| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
-| Objective | Qualify local Windows XP x86 media and plan single disk in-guest Setup. |
-| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
-| Reference Baseline | T18 798c3db3e with ACPI and power qualification. |
-| Candidate Proposal | [Windows XP](../proposals/m1-xp.md) |
-| Files And ABI Surface | RunOS proposal, inventory and private media diagnostics. No ABI change. |
-| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
-| Verification | Verify local media identity and source retention, disk layout and available capacity. Do not execute host Setup. |
-| Expected Markers | Owner XP source and digest, launch method, persistent test disk plan and checkpoints. |
-| Asset Needs | Authorized XP x86 source required before staging. Remove own t19s1 binaries after exit. |
-| Reporting Requirements | Record findings, edits, scope and remote. |
-| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
-| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
-| Original Owner Request | Continue after board timing through device access and remaining M1 work. |
-| Similar-Issue Sweep | Check capability masks, interrupt priority, resets, pause, wake, cancellation and cleanup across consumers. |
-
 ## Status
 
-M1 T19 S1 suspended after [T18](../history/M1-T18-acpi.md#s4-acceptance). Waiting for owner media.
-
-### S1 media prerequisite
-
-6530bbd76 admitted this packet. Source qualification is **blocked**.
-The local owner media inventory under O:/assets found only SP2POEM_EN
-as Windows NT installation ISO. No XP setup tree, WIN51 tag or XP
-image identified. Require owner Windows XP x86 ISO or complete original
-installation directory. Record digest, edition, SP, boot prerequisites,
-driver scope and license decisions on receipt. No host installer.
-
-Read only: all three local samples are fixed VHD. The setup FAT16
-partition starts at LBA 63 and spans 4124673 sectors with 32 KiB
-clusters. Both FAT copies agree. 48019 free clusters provide
-1573486592 bytes. IO.SYS, MSDOS.SYS, COMMAND.COM, HIMEM.SYS and
-SMARTDRV.EXE are present. AUTOEXEC starts SmartDrive and points to
-EWIN2K. The installed sample contains WINNT, NTLDR and RUNVID.
-Neither substitutes for the XP source.
-
-Plan one private fixed VHD outside assets with an active bootable
-FAT16 source volume and separate free space for the XP partition.
-Size the source, temporary files and destination from the actual media.
-Test DOS source access, staging space, NT boot files, drive letters and
-source survival after each reboot. Never format the source partition.
-Use durable writes only on that disposable disk for independent cold
-boots. Preserve all three accepted samples. No test copy created yet.
-
-No implementation or release input changed. T18 S4 798c3db3e remains
-the verified manual preview. No additional build, test or release.
-RunOS retains the small admission message and coordinator script until
-S1 delivery. At the next RunOS boundary audit and transfer the unfinished XP scope
-per [queue](QUEUE.md) before any new numeric admission. M1 performance and final acceptance
-remain dependent on actual XP results.
-
+No active task. NXVM delivery tooling precedes [RunOS work](QUEUE.md).
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
@@ -111,6 +57,7 @@ T12 S4 accepted at 82ac2bf69. S5 completed installed Overlay. S6 closed. S7 deli
 
 | Task | Accepted result |
 | --- | --- |
+| T19 | [Inventory closed](../history/M1-T19-inventory.md). All XP qualification transferred. |
 | T6 | [Writable DOS boot](../history/M1-T6-dos-boot.md), closed ebcf79ba2. |
 | T7 | [Interactive DOS](../history/M1-T7-interactive-dos.md) through S4 P1 735784835. |
 | T8 | [Preinstalled Windows 2000 SP2 OEM desktop](../history/M1-T8-sp2.md) through S21 P2 ed41b24b0. |

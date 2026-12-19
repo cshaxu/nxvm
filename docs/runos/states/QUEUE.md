@@ -106,9 +106,8 @@ and [migration of earlier checks](../history/M1-T16-display-proposal.md#migratio
 [T18 closed](../history/M1-T18-acpi.md#s4-acceptance).
 
 The [NXVM tooling prerequisite](../../nxvm/proposals/m5-variant-delivery.md)
-comes first. T19 S1 P2 preserves the media inventory. Before a new
-numeric admission, audit the inventory boundary and explicitly transfer
-all unfinished XP work to item 4. Do not count inventory as XP success.
+comes first. [T19 inventory](../history/M1-T19-inventory.md) closed.
+Item 4 owns all outstanding XP requirements.
 
 1. [Bounded VGA execution](../proposals/m1-pre-xp.md#bounded-vga-execution).
 2. [Direct framebuffer performance](../proposals/m1-pre-xp.md#direct-framebuffer-performance).
