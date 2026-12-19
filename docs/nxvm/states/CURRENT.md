@@ -27,7 +27,7 @@ release or numeric admission change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Corrective M5 T604 S2 after T604 S1 P7 c78650a24. |
+| Identifier Mode | Continue M5 T604 S4 after S2 0b23d3136 and S3 57a03ef30. |
 | Admission And Approval | Owner rejected premature closure and approved S2-S4 continuous delivery and one combined Windows acceptance after code completion. No control runs. |
 | Objective | Share eligible objects across graphs and narrow Board linkage, reconcile the [ledger](../history/M5-T604-deduplication.md#ledger). |
 | Non-goals | No guest changes, frozen changes, weakened package or ABI checks, App budget tuning or RunOS admission. |
@@ -46,7 +46,7 @@ release or numeric admission change.
 
 ## Status
 
-T604 S2 active. S1 remains delivered.
+T604 S4 open after P5 8c5c483da. See the [owner ledger](../history/M5-T604-deduplication.md#source-and-test-ledger) and [exceptions](../history/M5-T604-deduplication.md#review-and-open-exceptions). No successor admitted.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 

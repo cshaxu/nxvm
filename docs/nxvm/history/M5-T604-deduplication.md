@@ -188,3 +188,122 @@ maintenance cost of requiring positive proof.
 | tools/shared/owners.js | file | 1 | 1 |
 | tools/shared/owners.js | partition | 6 | 7 |
 | tools/shared/owners.js | nativeKey | - | 15 |
+
+## S2 to S4 corrective delivery
+
+After c78650a24 the owner rejected the scope of closure. S2 P1 a36c49587
+admitted the correction. S2 P2 0b23d3136 owns shared producers and Board
+composition. S3 owns CPU fixtures and discovery. S4 owns workload
+reporting, combined qualification, publication and reconciliation.
+One consolidated code boundary, no benchmark, warmup or historical build.
+
+### Build evidence
+
+Receipt run-9b695520-08e4-4f02-9985-07faac751281, 554.671 s including
+544.436 s child, followed by run-8471e227-f24f-4b50-81b5-765f9e9e540e,
+6.724 s. Changed target wiring required the two-link release clock proof
+for 13 entries across both widths. MyNES and MyRaidenII kept prior proofs.
+Actual actions: 114 C compilations on 30 input paths including potential
+ccache hits and 714 executable links, including test programs. The
+previous 128.252 s build had 15 configuration hits and 29 executable
+links. There is no hot-build speedup claim.
+
+Joint full qualification builds 41 library targets in the first graph
+per ABI. File generation exports the actual object lists. Subsequent
+profiles use external objects and compare target contracts before archiving.
+No generated rules or frozen sources patched. No sharing of source-local
+PGO counters, trained memory and instruction paths, or standalone package
+obligations. Private product configuration clears the pool. Use the
+repository entry point, which builds the producer before consumers under
+the ABI lock. A direct Ninja invocation in a consumer alone cannot
+refresh an external producer.
+
+Both widths of XT, AT, Model 40 and the x64 preview compiled only their
+entry twice. Their independent archives and LTRANS work remain. Observed
+x64 default Board symbol audit: 17 of 193 linked binaries lacked the
+PIC initialization symbol. This does not prove that all Board dependencies
+can be dropped. Separated PIC and IO APIC from support and narrowed
+two DMA probes. Eleven x64 default support-only links now avoid PIC
+changes. Full composition continues to follow the Board archive.
+
+### Source and test ledger
+
+Each row shows distinct compiled C paths, actual compiler actions,
+unique test names, selected registrations, direct starts per attempt,
+batch count per attempt and cumulative batch seconds. S1, first attempt
+and resume denote separate receipts. Hot unchanged packages show zero
+compilations. Component inventories overlap by ABI and standalone contract.
+The actual case list and alias mapping are selection.json and owners.json.
+The exact commands and C sources are in the tagged build log and compilation
+databases, joined by tools/shared/workload.js. All 52 discovery inventories
+were cached in both attempts. Zero new CTest show-only invocations.
+CTest still loads registrations for batch execution.
+
+| Owner | C paths | Compiles | Names | Selected | Starts | Batches | S1 s | First s | Resume s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| emulator | 0 | 0 | 23 | 92 | 44 | 5 | 14.622 | 8.997 | 9.004 |
+| lib | 0 | 0 | 80 | 320 | 188 | 31 | 106.295 | 90.569 | 87.467 |
+| my5160 | 1 | 4 | 6 | 8 | 8 | 6 | 58.183 | 58.225 | 57.394 |
+| my5170 | 1 | 4 | 12 | 18 | 18 | 8 | 59.307 | 57.105 | 53.437 |
+| mydeskpro386 | 1 | 4 | 35 | 63 | 63 | 9 | 184.988 | 194.928 | 156.041 |
+| mynes | 1 | 2 | 62 | 124 | 124 | 20 | 99.608 | 70.900 | 72.765 |
+| myob300 | 1 | 4 | 3 | 5 | 4 | 4 | 121.961 | 119.824 | 119.171 |
+| mypc110 | 1 | 4 | 23 | 41 | 41 | 23 | 361.143 | 529.829 | 344.419 |
+| myraidenii | 1 | 2 | 15 | 30 | 30 | 4 | 30.094 | 22.739 | 20.798 |
+| nxvm | 1 | 4 | 67 | 128 | 128 | 35 | 202.366 | 188.334 | 124.115 |
+| repository | 0 | 0 | 19 | 37 | 26 | 24 | 143.955 | 126.046 | 129.217 |
+| runos | 1 | 2 | 28 | 28 | 28 | 23 | 90.496 | 89.269 | 85.005 |
+| x86-core-base | 0 | 0 | 17 | 68 | 42 | 4 | 8.652 | 4.466 | 3.817 |
+| x86-core-soft | 19 | 76 | 195 | 777 | 738 | 17 | 565.298 | 302.761 | 306.302 |
+| x86-core-whp | 0 | 0 | 12 | 23 | 22 | 4 | 22.391 | 16.909 | 16.968 |
+| x86-debug | 0 | 0 | 12 | 48 | 18 | 3 | 10.499 | 7.651 | 8.434 |
+| x86-ibmpc | 0 | 0 | 10 | 40 | 18 | 5 | 8.463 | 4.759 | 5.008 |
+| x86-nxvm | 2 | 8 | 237 | 915 | 782 | 22 | 366.724 | 255.716 | 152.309 |
+
+All 2765 registration keys, groups, properties and commands match S1.
+The 443 equivalence mappings are within each plan. No prior run pass
+was credited. The first test receipt run-a06c6dea-c012-42ee-b6a4-ace117dd749c
+took 500.880 s. MyPC110 desktop reached POST 102 during cycle,
+325.764 s, preserved as mypc110-post-102.png with the original log.
+The same failure is documented under T601. No claim of firmware repair.
+
+Resume run-0eacdb0a-9405-4508-ab94-e00e31c96467 passed in 329.309 s,
+including MyPC110 desktop in 146.981 s. The 247 task input hashes
+matched but system digests differed. The first launch included an
+incorrectly quoted jobs assignment, reproduced as an extra variable
+under the elevated CMD launcher. Both ran eight slots. The recovery
+gate correctly refused the different environment. 2322 starts in each
+attempt, 4644 total, including 2321 previously passing cases started
+again. No rebuild or republish. Cumulative batch seconds 2149.027
+and 1751.671. Use the same bare delivery entry and unchanged environment
+for both stages. No bypass of environment checks.
+
+### Review and open exceptions
+
+S3 P1 57a03ef30. S4 P1 709971106, P2 fc79fcc0c, P3 f0d60a1cf,
+P4 d4da7d70c, P5 8c5c483da. Explicit tree review and verified master
+push per owner. All 20 release digests matched. Frozen trees match
+ac7526e3. Removed 1003 temporary files, 848957104 bytes. Retained
+receipts, workload.json in the final receipt, one POST frame and persistent
+build caches. Coordinator removes t604 scratch after this record.
+
+Seven-gate review. No guest engine guards, no new reverse component
+dependency or duplicate runner. Restore CPU-owned initial state in the
+fixture only, preserve V30 traits, transfers, exceptions and dynamic
+state isolation. No vectors or assertions removed. Across 108 V30
+cases S1 recorded 221.596 s, first attempt 182.502 s, resume 173.420 s.
+Host load is uncontrolled. The changed JS/CMake decision proxy moved
+from 252 to 288 decisions, peak file 69 unchanged. New producer helper
+10, report functions 9 and 11. Added V30 warm path tests identity and
+profile instead of reinitializing a prepared CPU. The discovery route
+hashes CTest once per invocation and parses each registration JSON
+once in the coordinator.
+
+Functional delivery passed. Keep T604 open for the owner standard.
+The 19 V30 cases and two Board sources have 42 additional compiler
+calls under the independent package requirement. Retaining both ABI
+and real standalone compile proofs cannot mean literally one action per
+source. A shared producer for those calls needs agreement on the
+independent compilation contract. Timestamp proof is separately
+required on mechanism change. Resume must preserve its environment
+or report invalidation before relaunching all tests. No App task admitted.
