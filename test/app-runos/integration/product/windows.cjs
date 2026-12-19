@@ -7,7 +7,8 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const [kind, binary, native, prefix] = process.argv.slice(2);
-const work = fs.mkdtempSync(prefix + '-');
+const output = process.env.NXVM_TEST_OUTPUT || path.dirname(prefix);
+const work = fs.mkdtempSync(path.join(output, path.basename(prefix)) + '-');
 const disk = path.resolve('../nxvm-assets/media-nxvm/hdd_50m_win31.img');
 const guest = path.join(work, 'runos.exe');
 const run = (cmd, ...args) => execFileSync(cmd, args, { cwd: work, stdio: 'inherit',
