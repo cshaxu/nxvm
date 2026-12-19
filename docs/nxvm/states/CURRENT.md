@@ -1,5 +1,14 @@
 # NXVM M5 status
 
+## M5 Td S203 governance
+
+Identifier Mode: Governance after S202 at owner direction.
+Queue precise consumer selection, timestamp proofs and publication recovery after T601. Keep x87.
+Review the queue, proposal boundaries and execution rules against f6fb5f4e6.
+Documentation only. No code, ABI, media or artifact change. P1 admission,
+P2 plan and review. Require four documentation gates, RunOS check,
+diff and remote verification. Stop on lost scope or conflicting ownership.
+
 ## Status
 
 T601 closed. No successor admitted.
