@@ -1,4 +1,5 @@
 #include "ata.h"
+#include "x86-nxvm/board-base/plan_topology_interface.h"
 #include "resources_interface.h"
 
 x86_nxvm_board_media_geometry runos_ata_geometry(lib_u32 sectors)

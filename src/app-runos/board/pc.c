@@ -1,4 +1,5 @@
 #include "pc_interface.h"
+#include "x86-nxvm/board-base/plan_topology_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 #include "x86-nxvm/chips/rtc146818/rtc146818_interface.h"
 #include "ata.h"
