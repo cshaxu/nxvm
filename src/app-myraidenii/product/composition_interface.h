@@ -6,6 +6,6 @@
 
 /* Product constructs the one Board/Machine aggregate, then transfers its
  * public driver to Emulator Product for the sole Session/UI/execution route. */
-lib_i32 myraidenii_product_run(const myraidenii_product_config *config);
+lib_i32 myraidenii_product_run(const myraidenii_product_config *config, const char *build_timestamp);
 
 #endif

@@ -201,7 +201,7 @@ static lib_status myraidenii_product_construct(myraidenii_product_composition *c
     return LIB_STATUS_OK;
 }
 
-lib_i32 myraidenii_product_run(const myraidenii_product_config *config)
+lib_i32 myraidenii_product_run(const myraidenii_product_config *config, const char *build_timestamp)
 {
     myraidenii_product_composition *composition;
     lib_i32 result = 1;
@@ -221,6 +221,7 @@ lib_i32 myraidenii_product_run(const myraidenii_product_config *config)
     status = myraidenii_product_construct(composition);
     if (status == LIB_STATUS_OK) {
         result = emulator_product_run(&(emulator_product_definition){
+            .build_timestamp = build_timestamp,
             .banner = MYRAIDENII_PRODUCT_BANNER,
             .machine = {
                 .machine = composition,

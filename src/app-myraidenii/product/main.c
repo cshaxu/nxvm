@@ -14,5 +14,5 @@ int main(int argc, char **argv)
             lib_c_fprintf(lib_c_stderr, "Cannot read myraidenii.ini (status %d).\n", (int)status);
         return 2;
     }
-    return (int)myraidenii_product_run(&config);
+    return (int)myraidenii_product_run(&config, __DATE__ " " __TIME__);
 }
