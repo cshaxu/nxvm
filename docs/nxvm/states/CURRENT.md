@@ -23,6 +23,16 @@ P2 delivers planning only. Four documentation gates, RunOS check,
 links, whitespace and remote verification required. No ABI, product,
 release or numeric admission change.
 
+## M5 Td S205 governance
+
+Governance after S204. Owner approved replacing mandatory duplicate
+package qualification with one producer per ABI and actual compile
+contract. T604 S4 pauses after 92eb1da1c. P1 admission, Shared P2
+execution rules, NXVM P3 record and S5 admission. Review actual diff,
+four documentation guides, RunOS governance, whitespace and remote.
+Keep independent package verification on contract changes, all product
+and test obligations and the frozen boundary. No code in Td.
+
 ## Active packet
 
 | Field | Required record |
