@@ -27,9 +27,32 @@ belongs to the first technical delivery.
 Closed after 9c7c8d697. Reviewed affected builds, integration selection and
 receipt separation. Four product checks, RunOS governance and diff passed.
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M1 T20 S3 after 6aef38d9d. No successor or intervening admission. |
+| Admission And Approval | Owner requests T20 reopened to correct the incomplete Soft reuse analysis in S2. |
+| Objective | Audit pure CPU semantics for Base with Soft and WHP consumers and give a reviewable migration design. |
+| Non-goals | No implementation, new backend, binary change, performance claim or next T. |
+| Reference Baseline | 6aef38d9d and [S2](../history/M1-T20-vga-execution.md). |
+| Candidate Proposal | [Bounded execution](../history/M1-T20-vga-execution-proposal.md) item 2. |
+| Files And ABI Surface | RunOS states, design and history only. Model Base, Soft, WHP and all consumers without changing ABI. |
+| Applicable Rules | RunOS guide and plans, shared Architecture, Coding, Execution, Document, Contributing and source policy. |
+| Verification | Check actual call sites, dependency graph, compiler and test ownership, four documentation checks, RunOS check, preview SHA-256, frozen trees, diff and remote. |
+| Expected Markers | Explicit extraction and exclusion decisions, flag and timing fidelity, design review handoff. |
+| Asset Needs | Existing preview read only. Coordinator clears build/t20s3 scripts under 1 MiB after exit. |
+| Reporting Requirements | Report alternatives, design, risks, evidence and proposed steps before implementation. |
+| Stop Conditions | New dependency, changed runtime input, missing evidence or drift outside T20. |
+| Exit Criteria | Audited plan submitted to owner. Reconfirm unchanged artifact. |
+| Original Owner Request | Investigate a context-free instruction library in x86-core-base/cpu serving both backends. |
+| Similar-Issue Sweep | Decode, flag readers, model differences, bus and retirement, existing helper ownership. |
+
+P1 admission, P2 design and evidence. Implementation awaits review.
+
 ## Status
 
-T20 closed. Direct framebuffer performance remains queued.
+T20 S3 active. Direct framebuffer performance remains queued.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
@@ -71,7 +94,7 @@ T12 S4 accepted at 82ac2bf69. S5 completed installed Overlay. S6 closed. S7 deli
 
 | Task | Accepted result |
 | --- | --- |
-| T20 | [Ordered MMIO](../history/M1-T20-vga-execution.md) closed after S2. |
+| T20 S2 | [Ordered MMIO](../history/M1-T20-vga-execution.md) closed after S2. |
 | T20 S1 | [Delivery selection and VGA ledger](../history/M1-T20-vga-execution.md) closed. |
 | T19 | [Inventory closed](../history/M1-T19-inventory.md). All XP qualification transferred. |
 | T6 | [Writable DOS boot](../history/M1-T6-dos-boot.md), closed ebcf79ba2. |
