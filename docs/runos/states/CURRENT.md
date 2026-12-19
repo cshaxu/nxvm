@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Governance M1 Td S5 after Td S4 and NXVM T601 S19 6ddc09b4d. |
+| Admission And Approval | Owner approved continuous M1 delivery after T601. |
+| Objective | Reconcile the prior manual stop with sequential admission. |
+| Non-goals | No T13 admission, runtime edits, media, releases or new trials. |
+| Reference Baseline | T12 combined acceptance and existing five M1 candidates. |
+| Candidate Proposal | [Queue](QUEUE.md#m1-candidates-after-t12) and staged planning review. |
+| Files And ABI Surface | Current, Queue, Roadmap and VGA proposal only. |
+| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
+| Verification | Four documentation gates, RunOS check, references and Git diff. |
+| Expected Markers | Sequential admission, retained exits and unchanged scope. |
+| Asset Needs | Retire build/rtd5 after push. |
+| Reporting Requirements | Record findings, edits, scope and remote. |
+| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
+| Exit Criteria | P1 packet, P2 reviewed documents and closure. Preserve unrelated work. |
+| Original Owner Request | Switch to T13 then admit T14 and successors autonomously. |
+| Similar-Issue Sweep | Check diagnostic versus release claims, stale references and manual gates. |
+
 ## Status
 
 M1 Td S4 closed after P1 2df270fc2. Audited the seven side-session
