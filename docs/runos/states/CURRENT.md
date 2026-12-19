@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M1 T12 S7 after S6 P7 691e4ff58 and T601 delivery 3540884c3. |
+| Admission And Approval | Owner renewed T12 first after repository work. Shared non-frozen components approved. |
+| Objective | Opt-in extended ATA task file. Qualify high addressing without changing historical profiles. |
+| Non-goals | No SP2 large-disk promise, frozen edits, Linux, T13 or graphics changes. |
+| Reference Baseline | 3540884c3, S4 DMA and S6 installed Overlay. |
+| Candidate Proposal | [Storage](../history/M1-T12-ide.md#s7-extended-addressing). |
+| Files And ABI Surface | Shared x86-nxvm HDC configuration and diagnostics with corresponding tests. RunOS board, disk and tests. Rebuild affected receivers together. Machine ABI unchanged. |
+| Applicable Rules | RunOS task reading set, shared ownership, execution, source, coding and documentation rules. |
+| Verification | Windows Large over actual affected owners. Retain legacy profiles, SP2 Overlay and P57. |
+| Expected Markers | IDENTIFY, HOB, zero count, EXT PIO and DMA, flush, address carry and range failure. |
+| Asset Needs | Coordinator build/t12ext and transient sparse fixed media only, up to 3 GiB allocated, 290 GB free. No asset replacement except preview. Preserve receipts. |
+| Reporting Requirements | Report scope, tests, manual preview, disposition and remote. |
+| Stop Conditions | Missing tests, stale active paths, wrong scope, media drift, unexplained output. |
+| Exit Criteria | Complete delivered graph, checked artifacts, docs and cleanup. |
+| Original Owner Request | Complete T12 before T13. |
+| Similar-Issue Sweep | Check task file, mode, geometry, sector arithmetic, PRDs, reset and backends. |
+
 ## Status
 
 M1 Td S3 closed. After P1 a7c5232a6 reviewed the five files in
@@ -15,7 +36,7 @@ guide, queue, [three roles](../etc/operations/policy/source-policy.md#local-test
 and actual ignored files. Read-only inventory confirmed three VHDs,
 local installed Overlay and no tracked disks. All four documentation
 gates, RunOS links and diff passed. No runtime, media or release edits.
-T12 S4 accepted at 82ac2bf69. S5 completed installed Overlay. S6 closed. T12 pauses for repository validation efficiency before S7.
+T12 S4 accepted at 82ac2bf69. S5 completed installed Overlay. S6 closed. S7 resumes after T601.
 
 | Task | Accepted result |
 | --- | --- |

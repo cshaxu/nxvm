@@ -290,3 +290,7 @@ automatic first paint. Track that separately in [TODO](../states/TODO.md).
 Keep receipts and persistent caches. Coordinator removes spent guest
 fixtures and retires build/t12s6 after delivery. S7 EXT and S8 combined
 review wait for the repository validation efficiency work.
+
+## S7 extended addressing
+
+S6 migration titles did not deliver EXT. After T601, qualify the opted-in Shared controller and RunOS receiver with real task-file sequencing, capacity, overflow, reset and persistence evidence. Deliver P1 packet, Shared and each affected product separately, then S7 evidence. Retain S8 final audit. Preserve the roadmap drafts and leave T13 inactive.
