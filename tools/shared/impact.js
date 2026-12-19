@@ -7,28 +7,38 @@ const { hash } = require('./publication.js');
 const fs = require('node:fs');
 const split = value => value.split('\0').filter(Boolean);
 
+function receivers(changed, all, delivery, reliable, from) {
+    const { affected, outward } = require('./layers.js');
+    const layers = from ? outward([from]) : delivery && reliable ? affected(changed) : [];
+    const product = layers.length === 1 ? layers[0] : 'all';
+    const outputs = all.filter(f => !layers.length || layers.includes(f.split('/')[1]));
+    return { product, layers, outputs };
+}
+
 function impact(base, delivery, from) {
-    const all = split(git('ls-files', '-z')).filter(f => /^assets\/[^/]+\/[^/]+\.exe$/.test(f));
     const baseProof = require('./baseline.js').selectBase(base);
     const baseline = baseProof.baseline || head();
     console.log('Scope baseline:', baseProof.reason);
     if (!/^[a-f0-9]{40}$/.test(baseline)) throw new Error('Expected full accepted base ID');
-    git('merge-base', '--is-ancestor', baseline, 'HEAD');
+    // Automatic receipts already prove ancestry, fallback is HEAD itself.
+    if (baseProof.explicit) git('merge-base', '--is-ancestor', baseline, 'HEAD');
+    const inventory = split(git('ls-files', '--cached', '--others', '--exclude-standard', '-t', '-z'));
+    const all = inventory.filter(f => f[0] !== '?').map(f => f.slice(2))
+        .filter(f => /^assets\/[^/]+\/[^/]+\.exe$/.test(f));
     const changed = [...new Set([
         ...split(git('diff', '--no-renames', '--name-only', '-z', baseline)),
         ...split(git('diff', '--no-renames', '--name-only', '--cached', '-z', baseline)),
-        ...split(git('ls-files', '--others', '--exclude-standard', '-z'))
+        ...inventory.filter(f => f[0] === '?').map(f => f.slice(2))
     ])].sort();
-    const { affected, outward } = require('./layers.js');
-    const layers = from ? outward([from]) : delivery && baseProof.reliable ? affected(changed) : [];
-    const product = layers.length === 1 ? layers[0] : 'all';
+    const { product, layers, outputs } = receivers(changed, all, delivery, baseProof.reliable, from);
     if (delivery && layers.length) {
-        const frozen = JSON.parse(fs.readFileSync('tools/nxvm/shared_baseline.json'));
-        if (!Object.keys(frozen.trees).length) throw new Error('Empty freeze');
-        for (const [dir, tree] of Object.entries(frozen.trees))
-            if (git('rev-parse', 'HEAD:' + dir) !== tree) throw new Error('Changed frozen tree: ' + dir);
+        const { trees } = JSON.parse(fs.readFileSync('tools/nxvm/shared_baseline.json'));
+        const dirs = Object.keys(trees);
+        if (!dirs.length) throw new Error('Empty freeze');
+        const hashes = git('rev-parse', ...dirs.map(dir => 'HEAD:' + dir)).split(/\r?\n/);
+        for (const [index, dir] of dirs.entries())
+            if (hashes[index] !== trees[dir]) throw new Error('Changed frozen tree: ' + dir);
     }
-    const outputs = all.filter(f => !layers.length || layers.includes(f.split('/')[1]));
     const excluded = all.filter(f => !outputs.includes(f));
     const preserved = Object.fromEntries(excluded.map(f => [f, fs.existsSync(f) ? hash(f) : null]));
     return { baseline: baseProof.baseline, baseProof, changed, product, layers, outputs, preserved };
@@ -59,4 +69,4 @@ function protect(state) {
             throw new Error('Unrelated release changed: ' + file);
 }
 
-module.exports = { impact, protect, preflight };
+module.exports = { impact, protect, preflight, receivers };

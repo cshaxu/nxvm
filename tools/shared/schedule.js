@@ -1,5 +1,6 @@
 'use strict';
 
+const { mutations } = require('./owners.js');
 const { outward } = require('./layers.js');
 
 // CTest owns ordering within a suite. Keep consumers and producers of
@@ -7,6 +8,10 @@ const { outward } = require('./layers.js');
 function resources(row, test) {
     const name = test.name;
     const locks = new Set();
+    // These two child-process loops overlapped almost to the Emulator
+    // deadline in S12. Start them early and avoid stacking them.
+    if (name === 'lib.types-layout-selftest' || name === 'emulator.verifier-negative')
+        locks.add('cmake-mutations');
     for (const key of test.properties.find(p => p.name === 'RESOURCE_LOCK')?.value || [])
         locks.add(key === 'native_desktop' ? 'desktop' : key);
     // The portable probes, NXVM private desktop helper and RunOS
@@ -35,7 +40,7 @@ function resources(row, test) {
 // group a native interaction, a ROM session or a linked fixture here.
 function laneKey(row, name, locks) {
     if (row.group === 'unit') {
-        if (row.owner === 'lib' && name.endsWith('-selftest')) return name;
+        if (mutations.has(name)) return name;
         return 'unit:' + locks.join(',');
     }
     if (row.group === 'integration' && !locks.includes('desktop') &&
@@ -81,6 +86,7 @@ function split(requests, registrations) {
 // Prioritize long native probes as soon as their supplying units finish.
 // A slot returns after each case or bounded suite, including on failure.
 function priority(row) {
+    if (row.locks.includes('cmake-mutations')) return 6;
     if (row.owner === 'repository' && row.group === 'unit') return 5;
     if (row.group === 'checks') return 4;
     if (row.group === 'unit') return row.owner === 'x86-core-soft' || row.owner === 'x86-nxvm' ? 2 : 1;
@@ -98,18 +104,21 @@ async function schedule(requests, slots, execute) {
         [...units.values()].every(owners => owners && !owners.includes(r.owner));
     const running = new Map();
     const locks = new Set();
+    // The slot isolation regression deliberately launches two children.
+    const weight = r => r.expected.includes('repository.coverage') ? Math.min(2, slots) : 1;
     const free = Array.from({ length: slots }, (_, slot) => slot);
     let failure;
     while (queue.length || running.size) {
-        const index = queue.findIndex(r => r.locks.every(k => !locks.has(k)) && ready(r));
+        const index = queue.findIndex(r => weight(r) <= free.length && r.locks.every(k => !locks.has(k)) && ready(r));
         if (!failure && running.size < slots && index >= 0) {
             const [row] = queue.splice(index, 1);
             for (const key of row.locks) locks.add(key);
-            const slot = free.pop();
+            const reserved = free.splice(-weight(row));
+            const slot = reserved[0];
             const done = Promise.resolve().then(() => execute({ ...row, jobs: 1, slot })).catch(error => {
                 failure ??= error;
             }).then(() => {
-                free.push(slot);
+                free.push(...reserved);
                 units.delete(row.task);
                 for (const key of row.locks) locks.delete(key);
                 running.delete(row.task);

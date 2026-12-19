@@ -3,7 +3,7 @@
 // Bind generated product declarations to the actual checked-out release.
 const fs = require('node:fs');
 const path = require('node:path');
-const { inspect } = require('./publication.js');
+const { hash, inspect } = require('./publication.js');
 const read = file => fs.readFileSync(file, 'utf8');
 const banners = { nxvm: "Neko's x86 Virtual Machine", mydeskpro386: 'MyDeskPro386',
     mypc110: 'MyPC110', myob300: 'MyOB300', mynes: 'MyNES', myraidenii: 'MyRaidenII', runos: 'RunOS' };
@@ -41,13 +41,48 @@ function candidates(dir, phase) {
     });
 }
 
+// Keep Release stamp commissioning separate from test/configure discovery.
+// The generated edges bind actual target dependencies, while Ninja expands
+// only the touch, entry compile and selected link recipes for this release.
+function stampMechanism(tree, id, profile, ninja, tools, ...apps) {
+    const cache = read(path.join(tree, 'CMakeCache.txt'));
+    const linker = cache.match(/^CMAKE_LINKER:FILEPATH=(.+)$/m)[1];
+    const edges = read(path.join(tree, 'build.ninja')).match(/^build .+$/gm);
+    const targets = [];
+    const products = apps.map(app => {
+        const variants = read(path.join(tree, 'candidate-' + app + '.txt')).trim().split(/\r?\n/);
+        const outputs = variants.map(line => path.relative(tree, line.split('|')[0]).replaceAll('\\', '/'));
+        const source = 'src/app-' + app + (['runos', 'myraidenii', 'mynes'].includes(app) ? '/product' : '') + '/main.c';
+        const entry = edges.find(line => line.includes('/' + source + ' | ') && line.includes(app + '.stamp '));
+        const match = entry?.match(/^build (.+?): C_COMPILER__\S+_Release .+? \| (\S+\.stamp) /);
+        if (!match) throw Error('Missing Release stamp dependency: ' + id + '/' + app);
+        const [, object, stamp] = match;
+        targets.push(stamp, object, ...outputs);
+        const wiring = edges.filter(line => {
+            const target = line.slice(6, line.indexOf(': ')).split(' | ')[0];
+            return target === object || outputs.includes(target) ||
+                target.endsWith('candidate-' + app) || target.endsWith(app + '-build-stamp') ||
+                target.endsWith(' ' + stamp);
+        });
+        return { app, source, digest: hash(source), variants, wiring };
+    });
+    const commands = require('node:child_process').execFileSync(ninja,
+        ['-C', tree, '-t', 'commands', '-s', ...targets], { encoding: 'utf8', windowsHide: true });
+    return JSON.stringify({ format: 1, tree, id, profile, ninja, tools, linker, linkerHash: hash(linker),
+        declaration: hash('cmake/PublishProducts.cmake'), epoch: process.env.SOURCE_DATE_EPOCH,
+        products, commands });
+}
+
+if (require.main === module) process.stdout.write(stampMechanism(...process.argv.slice(2)));
+
 function refresh(dir, rows) {
     const initial = fs.existsSync(path.join(dir, 'initial.txt')) ? candidates(dir, 'initial') : [];
     const proofs = [];
     for (const line of read(path.join(dir, 'stamps.txt')).trim().split(/\r?\n/)) {
         const [id, tree, key] = line.split('|');
         const group = rows.filter(row => row.id === id && row.tree === tree);
-        if (!group.length || !/^[a-f0-9]{64}$/.test(key)) throw Error('Unexpected stamp graph');
+        if (!group.length || hash(path.join(dir, id + '-stamp.txt')) !== key)
+            throw Error('Unexpected stamp graph: ' + id);
         const file = path.join(tree, 'stamp-' + key + '.json');
         const first = initial.filter(row => row.id === id);
         const proof = first.length ? { key, source: path.basename(dir), pairs: group.map(row => ({

@@ -1224,6 +1224,7 @@ foreach(undefined_opcode_target IN LISTS PROJECT_UNDEFINED_OPCODE_UNIT_TEST_TARG
                 "${undefined_opcode_source_dir}/${undefined_opcode_source}")
         endif()
         if(EXISTS "${undefined_opcode_source_path}")
+            set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${undefined_opcode_source_path}")
             file(READ "${undefined_opcode_source_path}" undefined_opcode_source_text)
             if(undefined_opcode_source_text MATCHES
                 "VCPUINS_EXCEPT_UD|_SetExcept_UD|UndefinedOpcode")
@@ -1280,6 +1281,7 @@ foreach(undefined_opcode_candidate_target IN LISTS PROJECT_UNIT_TEST_TARGETS)
             set(undefined_opcode_candidate_source_path "${undefined_opcode_candidate_source_dir}/${undefined_opcode_candidate_source}")
         endif()
         if(EXISTS "${undefined_opcode_candidate_source_path}")
+            set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${undefined_opcode_candidate_source_path}")
             file(READ "${undefined_opcode_candidate_source_path}" undefined_opcode_candidate_source_text)
             if(undefined_opcode_candidate_source_text MATCHES
                 "VCPUINS_EXCEPT_UD|_SetExcept_UD|UndefinedOpcode")

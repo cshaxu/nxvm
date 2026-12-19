@@ -8,8 +8,8 @@ const { git, head, branch } = require('./handoff.js');
 const { hash } = require('./publication.js');
 const { createHash } = require('node:crypto');
 const ledger = 'build/.tools/accepted';
-const recordPath = () => path.join(ledger, createHash('sha256')
-    .update(JSON.stringify([fs.realpathSync('.'), branch(), git('remote', 'get-url', 'origin')]))
+const recordPath = (ref = branch()) => path.join(ledger, createHash('sha256')
+    .update(JSON.stringify([fs.realpathSync('.'), ref, git('remote', 'get-url', 'origin')]))
     .digest('hex') + '.json');
 const read = file => JSON.parse(fs.readFileSync(file));
 const empty = reason => ({ reason, baseline: null, reliable: false });
@@ -17,25 +17,24 @@ const empty = reason => ({ reason, baseline: null, reliable: false });
 function selectBase(explicit, verifierKey) {
     if (explicit) return { baseline: explicit, reliable: true, explicit: true, reason: 'explicit task baseline' };
     try {
-        const file = recordPath();
+        const ref = branch();
+        const file = recordPath(ref);
         if (!fs.existsSync(file)) return empty('no verified delivery for this checkout and branch');
         const index = read(file);
         if (index.version !== 1) return empty('unknown receipt version');
         for (const record of index.records) {
             if (!/^[a-f0-9]{40}$/.test(record.head) || !fs.existsSync(record.file)) continue;
-            if (git('merge-base', record.head, head()) !== record.head) continue;
             const proof = read(record.file);
             if (hash(record.file) !== record.digest || proof.rc !== 0 || proof.action !== 'push' ||
                 proof.entry !== 'delivery' || proof.state.phase !== 'tested' ||
                 proof.state.acceptance?.depth !== 'full' || proof.state.head !== record.head ||
-                proof.state.pushed !== record.head || proof.state.ref !== branch()) continue;
+                proof.state.pushed !== record.head || proof.state.ref !== ref) continue;
+            if (verifierKey && proof.state.acceptance.results?.verifiers?.key !== verifierKey) continue;
+            if (git('merge-base', record.head, 'HEAD') !== record.head) continue;
             const { test, results } = proof.state.acceptance;
             const selection = path.resolve('build', test, 'selection.json');
             if (!results?.total || !fs.existsSync(selection) || hash(selection) !== results.selection) continue;
-            if (verifierKey) {
-                if (results.verifiers?.key !== verifierKey) continue;
-                return results.verifiers;
-            }
+            if (verifierKey) return results.verifiers;
             return { baseline: record.head, reliable: true, reason: 'verified ' + record.file };
         }
         return empty('no accepted ancestor after history or receipt change');
@@ -47,7 +46,7 @@ function selectBase(explicit, verifierKey) {
 function recordPush(file, receipt) {
     const state = receipt.state;
     if (receipt.rc !== 0 || receipt.action !== 'push' || state?.phase !== 'tested' ||
-        state.pushed !== head() || !state.acceptance || state.acceptance.depth !== 'full') return;
+        state.acceptance?.depth !== 'full' || state.pushed !== head()) return;
     // Several Ps can share this qualification. Do not move past uncommitted
     // product changes, including deleted, staged and untracked inputs.
     const outstanding = git('status', '--porcelain=v1', '--no-renames', '--untracked-files=all', '-z')

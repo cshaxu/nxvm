@@ -55,6 +55,11 @@ async function check() {
     assert.deepEqual(slices().map(t => t.expected), [probes]);
     cases.get(probes[1]).properties.push({ name: 'RESOURCE_LOCK', value: ['native_desktop'] });
     assert.equal(slices().length, 2);
+    const mutations = ['lib.types-layout-selftest', 'emulator.verifier-negative'];
+    const probesByOwner = mutations.map(n => ({ ...rows[0], expected: [n], group: 'unit', owner: n.split('.')[0], task: n }));
+    for (const name of mutations) cases.set(name, { name, properties: [] });
+    const heavy = split(probesByOwner, new Map([[id, cases]]));
+    assert(heavy.every(row => row.locks.includes('cmake-mutations')));
     const occupied = new Set();
     let active = 0, peak = 0;
     await schedule(work, 4, async row => {
@@ -82,6 +87,14 @@ async function check() {
         --active;
     });
     assert.equal(peak, 4);
+    const nested = { ...gated, expected: ['repository.coverage'] };
+    await schedule([nested, ...sameTree], 2, async row => {
+        const cost = row.task === nested.task ? 2 : 1;
+        active += cost;
+        assert(active <= 2);
+        await new Promise(resolve => setImmediate(resolve));
+        active -= cost;
+    });
     const [pass, fail] = requests;
     const start = (dir, source) => session(dir, source, 'published', requests, registrations, 4, []);
     const base = path.join(root, pass.task);

@@ -60,9 +60,9 @@ async function inputs(outputs, binding) {
             const prefix = name + '\0' + content.length + '\0';
             digest.update(prefix).update(content);
             if (fixed) {
-                // The three lib CMake mutation suites depend only on these
+                // The frozen CMake mutation suites depend only on these
                 // sources, registration rules and the qualification harness.
-                if (/^(src\/lib\/|test\/(lib\/|[^/]+\.cmake$)|tools\/shared\/|docs\/rules\/|cmake\/|CMake)/.test(name))
+                if (/^((src|test)\/(lib|emulator|x86-debug|x86-ibmpc)\/|test\/[^/]+\.cmake$|tools\/shared\/(owners|coverage|recovery|qualification|handoff|schedule|baseline)\.js$|docs\/rules\/)/.test(name))
                     probes.update(prefix).update(content);
                 if (leaf.test(name)) binding.leaves[name] = createHash('sha256').update(content).digest('hex');
                 else fixed.update(prefix).update(content);

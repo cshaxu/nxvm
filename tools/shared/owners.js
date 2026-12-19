@@ -19,6 +19,12 @@ function owner(id, name, labels) {
     return owners[0];
 }
 
+// Frozen suites generate disposable mutations using only CMake and
+// the pinned component inputs. Source checks always remain separate.
+const mutations = new Set(['lib.types-layout-selftest', 'lib.test-boundaries-selftest',
+    'lib.test-types-boundary-selftest', 'emulator.verifier-negative',
+    'x86-debug.corpus-negative', 'x86-ibmpc.corpus-negative']);
+
 function purpose(group, name) {
     if (group === 'checks') return 'check';
     if (name === 'lib.test-registration' || /-(selftest|negative)$/.test(name)) return 'verifier';
@@ -111,4 +117,4 @@ function partition(chosen, registrations) {
     return [...requests.values()];
 }
 
-module.exports = { partition, owner, purpose };
+module.exports = { partition, owner, purpose, mutations };

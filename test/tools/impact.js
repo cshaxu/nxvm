@@ -4,16 +4,29 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { git, head } = require('../../tools/shared/handoff.js');
-const { impact, protect, preflight } = require('../../tools/shared/impact.js');
+const { impact, protect, preflight, receivers } = require('../../tools/shared/impact.js');
+// Path policy has no Git dependency. Exercise it independently of
+// the real index, ancestry and worktree transitions below.
+const products = ['assets/runos/runos.exe', 'assets/other/app.exe'];
+assert.deepEqual(receivers([], products, true, true).outputs, products);
+for (const dir of ['src/app-runos', 'test/app-runos', 'cmake/runos', 'tools/runos']) {
+    const paths = [dir + '/probe'];
+    assert.deepEqual(receivers(paths, products, true, true), {
+        product: 'runos', layers: ['runos'], outputs: [products[0]]
+    });
+    assert.deepEqual(receivers(paths, products, false, true).outputs, products);
+    assert.deepEqual(receivers(paths, products, true, false).outputs, products);
+}
 const root = fs.mkdtempSync(path.resolve(__dirname, '../../build/impact-'));
 const previous = process.cwd();
 try {
     process.chdir(root);
     git('init', '-b', 'fixture');
-    git('config', 'user.name', 'Local fixture');
-    git('config', 'user.email', 'fixture@example.invalid');
-    git('config', 'commit.gpgsign', 'false');
-    git('config', 'core.hooksPath', 'no-hooks');
+    fs.appendFileSync('.git/config', [
+        '', '[user]', 'name = Local fixture', 'email = fixture@example.invalid',
+        '[commit]', 'gpgsign = false', '[core]', 'hooksPath = no-hooks',
+        '[remote "origin"]', 'url = .', ''
+    ].join('\n'));
     for (const dir of ['src/app-runos', 'src/lib', 'tools/nxvm', 'assets/runos', 'assets/other'])
         fs.mkdirSync(dir, { recursive: true });
     const write = (f, data) => fs.writeFileSync(f, data);
@@ -27,7 +40,6 @@ try {
     git('add', '--', 'tools/nxvm/shared_baseline.json');
     git('commit', '-m', 'fixture');
     const base = head();
-    git('remote', 'add', 'origin', '.');
     fs.appendFileSync('.git/info/exclude', '\n/build/\n');
     const { selectBase, recordPush } = require('../../tools/shared/baseline.js');
     const proof = path.resolve('build/run-verified/receipt.json');
@@ -38,7 +50,7 @@ try {
     const state = { phase: 'tested', head: base, pushed: base, ref: 'refs/heads/fixture',
         layers: [], acceptance: { depth: 'full', results, test: 'run-verified' } };
     const receipt = { entry: 'delivery', action: 'push', rc: 0, state };
-    assert.equal(impact(undefined, true).baseline, null);
+    assert.equal(selectBase().baseline, null);
     write(proof, JSON.stringify(receipt));
     recordPush(proof, { ...receipt, rc: 1 });
     recordPush(proof, { ...receipt, state: { ...state, acceptance: { depth: 'small' } } });
@@ -51,33 +63,25 @@ try {
     recordPush(proof, receipt);
     assert.deepEqual(selectBase(undefined, 'exact'), results.verifiers);
     assert.equal(selectBase(undefined, 'changed').reliable, false);
-    assert.equal(impact(base, true).product, 'all');
-    for (const dir of ['test/app-runos', 'cmake/runos', 'tools/runos']) {
-        fs.mkdirSync(dir, { recursive: true });
-        const file = dir + '/probe';
-        write(file, 'private');
-        assert.equal(impact(base, true).product, 'runos');
-        fs.unlinkSync(file);
-    }
     write('src/app-runos/probe.c', 'new');
     const scoped = impact(undefined, true);
     assert.deepEqual(scoped.outputs, ['assets/runos/runos.exe']);
-    assert.equal(impact(base, false).product, 'all');
+    assert.deepEqual(scoped.changed, ['src/app-runos/probe.c']);
     protect(scoped);
     write('assets/other/app.exe', 'changed');
     assert.throws(() => protect(scoped), /Unrelated/);
     write('assets/other/app.exe', 'other');
     git('add', '--', 'src/app-runos/probe.c');
     git('commit', '-m', 'private');
-    assert.equal(impact(base, true).product, 'runos');
-    assert.equal(impact(undefined, true).product, 'runos');
     write('src/app-runos/main.c', 'second edit');
     const pending = impact(undefined, true);
     assert.deepEqual(pending.changed, ['src/app-runos/main.c', 'src/app-runos/probe.c']);
     assert.equal(pending.baseline, base);
+    assert.equal(pending.product, 'runos');
     git('mv', 'src/lib/common.c', 'src/app-runos/common.c');
-    assert.equal(impact(base, true).product, 'all');
-    assert.equal(impact(undefined, true).product, 'all');
+    const moved = impact(base, true);
+    assert(moved.changed.includes('src/lib/common.c') && moved.changed.includes('src/app-runos/common.c'));
+    assert.equal(moved.product, 'all');
     fs.appendFileSync(proof, ' ');
     assert.equal(selectBase().reliable, false);
     assert.equal(selectBase(base).baseline, base);

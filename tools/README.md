@@ -189,9 +189,9 @@ The command rechecks the predecessor and specialized gates. progress.json
 records the input and result digest per task. Reuse requires matching
 environment, graph, tools, arguments, binary and integration media plus
 an intact zero-exit JUnit and matching log. Failed or unproven batches
-run again. A complete failed unit suite with independent cases can supply
-one generation of individual passes if original selection, log and JUnit agree.
-The retry records a separate JUnit and progress.json maps both sources.
+run again. A complete failed independent unit or integration suite can supply
+individual passes through successive retries if original selection, log and JUnit agree.
+The retry records a separate JUnit and progress.json maps each contributing source.
 Timeouts, dependencies and incomplete evidence invalidate the suite.
 
 For an explicit full continuation of the same repository publication, only
@@ -202,11 +202,16 @@ No automatic retry. A changed publication starts new evidence.
 Keep the original failed run. Use staged delivery for recoverability.
 
 Discovery binds cached CTest metadata to the tool and generated tree.
-Each App passes a timestamp. stamps.json records proof of refresh for
-each configured graph. A first or invalidated mechanism requires two
+Configuration binds the actual Ninja RERUN_CMAKE inputs of each tree in
+.configure-inputs.txt, its toolchain, arguments and generated graph. New
+glob members invalidate through CMake's generated check. Runtime probes
+stay in test identity. Each App passes a timestamp. stamps.json records proof of refresh for
+each configured graph. The per-graph stamp text binds the selected
+Release entry, touch and link commands, wiring and tool hashes separately
+from test registration. A first or invalidated mechanism requires two
 builds. Subsequent delivery validates a fresh stamped executable with
 one build. Ninja still checks dependency changes on every build.
-Only the three audited lib self-tests normalize disposable probe paths
+Only audited script checks in owners.js normalize disposable probe paths
 across registrations. See covers on the executing request. Independent
 binaries, ABI and package checks remain separate.
 
@@ -224,7 +229,7 @@ data, Git, receipts, compiler cache and all other persistent content.
 
 Use `tools\delivery.cmd test PUBLICATION full` for fresh execution. For incremental
 delivery use `tools\delivery.cmd test PUBLICATION full --reuse-verifiers`
-before optional `--resume RUN`. Only the three lib CMake mutation suites can
+before optional `--resume RUN`. Only the six frozen CMake mutation suites listed in tools/shared/owners.js can
 reuse a matching verified ancestor. The original JUnit, log and task receipt
 must still reconcile. The result records tasks, original runs and reused keys
 under `acceptance.results.verifiers`. Missing proof runs the check. Source

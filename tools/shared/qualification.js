@@ -6,7 +6,7 @@ const path = require('node:path');
 const { Worker, workerData, isMainThread } = require('node:worker_threads');
 const { execute, executeBatch, inventory, select } = require('./coverage.js');
 const { schedule, split } = require('./schedule.js');
-const { partition } = require('./owners.js');
+const { partition, mutations } = require('./owners.js');
 const { hash } = require('./publication.js');
 
 function graphs(dir, rows, component, layers) {
@@ -211,8 +211,7 @@ function batch({ dir, supervisor, id, tree, jobs, ctest, expected, task, slot },
 function verifierProofs(dir, requests, session, recovery) {
     const { completed } = require('./recovery.js');
     const { ledger } = session;
-    const rows = requests.filter(r => r.owner === 'lib' && r.expected.length === 1 &&
-        /^lib\.(types-layout|test-boundaries|test-types-boundary)-selftest$/.test(r.expected[0]));
+    const rows = requests.filter(r => r.expected.length === 1 && mutations.has(r.expected[0]));
     if (!rows.length) return;
     const key = recovery.probes + ':' + ledger.system;
     const prior = recovery.reuse && require('./baseline.js').selectBase(undefined, key);
