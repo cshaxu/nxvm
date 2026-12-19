@@ -1,5 +1,26 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M5 T601 S7 after S6. |
+| Admission And Approval | Owner authorized automatic accepted baseline and complete per-owner qualification. No benchmark reruns. |
+| Objective | Keep accepted ancestry, continuation inputs, workload ownership and resource limits explicit. |
+| Non-goals | No changing receiver behavior, test deadlines, guest workloads, ABI, Linux or imported trees. |
+| Reference Baseline | S6 Windows receipt chain, its observed invalidation and historical S5 timings. |
+| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md) with remaining S7–S9 work consolidated in one coordinated acceptance. |
+| Files And ABI Surface | Shared tools and tests, RunOS lease integration, Windows receivers. No public interfaces. |
+| Applicable Rules | S201/S202, four guides, one writer, Windows Large and cleanup. |
+| Verification | Fixture checks for missing, stale and uncommitted bases, cross-P selection, environment and evidence changes. Full Windows release and checks. |
+| Expected Markers | No mixed batches. Automatic reason and coverage on receipts. No duplicate execution of proven identical checks. |
+| Asset Needs | Existing owner media read-only, no new assets. |
+| Reporting Requirements | Break down phases by owner and disclose timing targets and failure costs. |
+| Stop Conditions | Any lost scope, invalid substitution, unexplained release change or failed gate. |
+| Exit Criteria | Published receiver hashes, real remote checks and verified final automatic base. |
+| Original Owner Request | Eliminate mixed groups, avoid redundant work and manual baseline selection. |
+| Similar-Issue Sweep | Audit all eight component owners and nine Apps, width, graph, tool, media and task boundaries. |
+
 ## Status
 
 T601 remains open after [S6](../history/M5-T601-verification-throughput.md#s6-acceptance).
