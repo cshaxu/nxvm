@@ -1689,3 +1689,130 @@ Fixed source method (all branches, no preprocessing or execution). C counts one 
 | `tools/shared/train_core_pgo.cmake` | `(file)` | 19 | 19 |
 | `tools/shared/verify_documentation_governance.cmake` | `(file)` | 10 | 10 |
 | `tools/test.cmd` | `(file)` | — | 2 |
+
+## S12 acceptance
+
+Build, publication and final test seconds by receipt
+
+- run-dae196c9-b254-453f-87c4-199db1ead22f 187.157 s
+- run-fcc5b13f-6c51-4f3b-bc02-195ed0104bdc 9.756 s
+- run-a461120e-8759-47ca-8ccc-64e868c2588e 684.729 s
+
+Build start to test finish 891.34 s. 248 scheduling units, 2604 executions and 134 equivalences. Selection 99989aba81d1fad8f6ab01384db9075a49599317365b877358bc766550120a97. Selected work accumulated 2410.78 s over 608.51 s of occupied intervals. Per-owner columns sum elapsed seconds by phase and merge overlapping intervals for occupied time. Other gates and publication are outside these intervals.
+
+
+Occupancy seconds at zero through four slots 0, 6.23, 0.78, 3, 598.5. CTest sum 2338.85 s. Compile and link are summed Ninja log task seconds for this build. Shared graph preparation, configuration, release and post-build gates lack per-owner clocks. Occupied is the union of owner test intervals only.
+
+|Owner|Executed|Equivalent|Compile|Link|Checks|Unit|Integration|Occupied|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| emulator | 80 | 12 | 0 | 0 | 0 | 69.82 | 0 | 65.61 |
+| lib | 290 | 30 | 0 | 0 | 0 | 235.52 | 36.79 | 156.94 |
+| my5160 | 8 | 0 | 7.64 | 11.76 | 0 | 1 | 56.14 | 57.14 |
+| my5170 | 18 | 0 | 6.16 | 10.41 | 0 | 1.68 | 53.12 | 54.8 |
+| mydeskpro386 | 63 | 0 | 6.32 | 10.45 | 0 | 5.15 | 153.29 | 96.96 |
+| mynes | 124 | 0 | 10.51 | 4.71 | 0 | 22.3 | 235.14 | 160.17 |
+| myob300 | 4 | 1 | 13.65 | 10.63 | 0.58 | 1.22 | 122.2 | 124 |
+| mypc110 | 41 | 0 | 9.16 | 12.47 | 0 | 3.49 | 359.32 | 219.19 |
+| myraidenii | 30 | 0 | 6.74 | 7.17 | 0 | 14.2 | 9.28 | 23.48 |
+| nxvm | 128 | 0 | 9.63 | 13.6 | 0 | 22.16 | 178.27 | 99.47 |
+| repository | 26 | 11 | 0 | 0 | 156.59 | 7.95 | 0 | 59.44 |
+| runos | 27 | 0 | 9.55 | 6.19 | 1.36 | 7.78 | 85.56 | 53.61 |
+| x86-core-base | 38 | 6 | 0 | 0 | 0 | 9.4 | 0 | 9.41 |
+| x86-core-soft | 744 | 33 | 14.78 | 6.21 | 0 | 319.85 | 0 | 134.9 |
+| x86-core-whp | 21 | 0 | 0 | 0 | 0 | 2.71 | 18.61 | 21.32 |
+| x86-debug | 36 | 12 | 0 | 0 | 0 | 32.08 | 0 | 32.08 |
+| x86-ibmpc | 28 | 12 | 0 | 0 | 0 | 21.84 | 0 | 21.84 |
+| x86-nxvm | 898 | 17 | 0 | 0 | 0 | 165.94 | 0.44 | 79.5 |
+
+Technical sequence e77bbc052, ac2443e45, 6180ef170, 9fd0ce053, 9364bfb95 pushed and verified. Accepted base points to P6. Removed 92 transient entries (387131899 bytes), zero on rescan. Coordinator scratch retained through S13 delivery.
+
+### S12 review
+
+1. Correctness and recovery. No guest or release fallback. Real cases from independent failed batches count only with intact selection, XML, console, receipt, identity, publication and ordered residual history. Linked or contended suites remain indivisible. Synthetic follow-up includes a second failure, singleton retry, interrupted dispatch, tampering and broken ancestry. No invented successful batch. Focused owners, impact and board mutation probes passed before delivery. Original failures remain above.
+2. Layering. Component fixtures and native test helpers only, no production ABI or timing changes. Frozen eight paths remain at 48618762. S12 adds opt-in verifier history for staged full delivery with --reuse-verifiers. Only intact lib mutation receipts from a verified pushed acceptance sharing input, commands, properties, environment and tool identity qualify. The default runs fresh. Source gates remain separate.
+3. Redundancy. Cost retained complete oracle memory and replaced repeated seeding by restoring modeled word destinations and instruction bytes after full comparisons. All fault cases remain. Negative probes now mutate the extracted chip factory and run the real package verifier. Full source verification remains separate. Listing retained every ALU power reset and ran all four instructions from CPU RAM with immutable NROM entry. No mapper or ROM integration test removed. Verifier implemented residual replay. Main reviewed changes and integrated the short suites, selftest identity and acceptance.
+4. Complexity. See changed-function appendix. JS entry main 59 to 61, recovery costs include 19 decisions for reconstructing evidence. Native capture 28 to 35 for image ownership. These are maintenance costs. No second test runner.
+5. Traceability. Short WHP and media cases keep per-case CTest output. No native desktop or long ROM probes folded into these groups. All 830 captures read live DIBs. Matched dimensions and bytes avoided 459454880 bytes of writes and the same in rereads. Every observed frame still goes through guest checks. The release and history use actual receipt IDs.
+6. Against S11, V30 stack plus transfer across four graphs fell from 78.53 to about 41.80 seconds, board negative 20.32 to 6.52, MyNES exhaustive 55.70 to 4.18. MyPC110 desktop batch 155.208 to 147.378, MyOB300 128.313 to 122.199. Desktop timing is observational. The full 20000-slice MyNES heartbeat, original firmware POST, distinct DeskPro setup and boot matrix, private SP2 overlay and cold and resume lifetimes remain. 5160 and 5170 need their separate boot geometry, RaidenII retains original graphics and machine checks. No throughput assertion from name equality, especially across ABI or independently compiled packages.
+7. Release. 19 formal receivers and separate RunOS preview. Strict 550 and 525 rows, x64 integrations, both unit widths and independent packages. 24 fresh configurations caused by a runtime-only CMake verifier. 87.6 s configure and 49.1 s generate summed, 45 object and 53 EXE edges. New proof for all nine product graphs. The 114.687 s build delta includes fixture changes and load. This unintentional invalidation and near-timeout verifier costs require S13, authorized during the run.
+
+### S12 changed functions
+
+Same lexical and AST approach as S11. JS file and enclosing rows include changes in their callbacks but count their own decisions only.
+
+| Path | Function | Before | After |
+| --- | --- | ---: | ---: |
+| test/app-mynes/unit/core/alu_exhaustive_smoke.c | run_case | 7 | 7 |
+| test/app-mynes/unit/core/alu_exhaustive_smoke.c | main | 6 | 6 |
+| test/app-mynes/unit/core/alu_exhaustive_smoke.c | file | 1 | 1 |
+| test/app-myob300/integration/desktop_native.c | capture | 28 | 35 |
+| test/app-myob300/integration/desktop_native.c | close_probe | 13 | 14 |
+| test/app-myob300/integration/desktop_native.c | file | 17 | 17 |
+| test/app-myob300/integration/desktop_probe.js | file 1 | 2 | 2 |
+| test/app-myob300/integration/desktop_probe.js | observe 1 | 46 | 47 |
+| test/tools/impact.js | file 1 | 3 | 3 |
+| test/tools/owners.js | file 1 | 1 | 1 |
+| test/tools/owners.js | check 1 | 2 | 2 |
+| test/tools/owners.js | check 1 callback 4 | 1 | 1 |
+| test/tools/owners.js | check 1 callback 4 callback 1 | 1 | - |
+| test/tools/owners.js | check 1 callback 5 | 1 | 1 |
+| test/tools/owners.js | check 1 callback 6 | 1 | 1 |
+| test/tools/owners.js | check 1 callback 7 | 1 | 1 |
+| test/tools/owners.js | check 1 callback 7 callback 1 | 1 | - |
+| test/tools/owners.js | slices 1 | - | 1 |
+| test/tools/owners.js | check 1 callback 8 | - | 1 |
+| test/tools/owners.js | check 1 callback 8 callback 1 | - | 1 |
+| test/tools/owners.js | check 1 callback 9 | - | 1 |
+| test/tools/owners.js | check 1 callback 9 callback 1 | - | 1 |
+| test/tools/partial.js | file 1 | 2 | 1 |
+| test/tools/partial.js | fixture 1 | 5 | 2 |
+| test/tools/partial.js | fixture 1 callback 1 | - | 2 |
+| test/tools/partial.js | fixture 1 callback 2 | - | 2 |
+| test/tools/partial.js | fail 1 | - | 1 |
+| test/tools/partial.js | file 1 callback 2 | - | 1 |
+| test/tools/partial.js | file 1 callback 3 | - | 1 |
+| test/x86-core-soft/cpu/cpu_v30_block_transfer_smoke.c | v30_block_cases | 44 | 44 |
+| test/x86-core-soft/cpu/cpu_v30_block_transfer_smoke.c | v30_block_overlap | 13 | 13 |
+| test/x86-core-soft/cpu/cpu_v30_block_transfer_smoke.c | v30_block_failures | 29 | 29 |
+| test/x86-core-soft/cpu/cpu_v30_block_transfer_smoke.c | v30_block_restart | 18 | 18 |
+| test/x86-core-soft/cpu/cpu_v30_block_transfer_smoke.c | v30_block_bus_tail_and_counter | 7 | 7 |
+| test/x86-core-soft/cpu/cpu_v30_block_transfer_smoke.c | file | 1 | 1 |
+| test/x86-core-soft/cpu/cpu_v30_stack_smoke.c | v30_stack_prepare | 4 | 2 |
+| test/x86-core-soft/cpu/cpu_v30_stack_smoke.c | v30_stack_records | 29 | 29 |
+| test/x86-core-soft/cpu/cpu_v30_stack_smoke.c | v30_stack_check | 37 | 41 |
+| test/x86-core-soft/cpu/cpu_v30_stack_smoke.c | file | 1 | 1 |
+| test/x86-core-soft/cpu/cpu_v30_stack_smoke.c | stack_pattern | - | 1 |
+| test/x86-core-soft/cpu/cpu_v30_stack_smoke.c | stack_restore | - | 4 |
+| test/x86-nxvm/verify_negative.cmake | expect_rejected | 2 | 2 |
+| test/x86-nxvm/verify_negative.cmake | expect_source_rejected | 3 | 3 |
+| test/x86-nxvm/verify_negative.cmake | file | 10 | 10 |
+| tools/shared/baseline.js | file 1 | 1 | 1 |
+| tools/shared/baseline.js | selectBase 1 | 23 | 26 |
+| tools/shared/coverage.js | file 1 | 1 | 1 |
+| tools/shared/coverage.js | readCases 1 | 33 | 33 |
+| tools/shared/entry.js | file 1 | 1 | 1 |
+| tools/shared/entry.js | bindTests 1 | 7 | 7 |
+| tools/shared/entry.js | main 1 | 59 | 61 |
+| tools/shared/handoff.js | file 1 | 1 | 1 |
+| tools/shared/handoff.js | inputs 1 | 10 | 13 |
+| tools/shared/qualification.js | file 1 | 3 | 3 |
+| tools/shared/qualification.js | prove 1 | 12 | 15 |
+| tools/shared/qualification.js | verifierProofs 1 | - | 11 |
+| tools/shared/qualification.js | verifierProofs 1 callback 1 | - | 3 |
+| tools/shared/qualification.js | verifierProofs 1 callback 2 | - | 3 |
+| tools/shared/recovery.js | file 1 | 1 | 1 |
+| tools/shared/recovery.js | recoverCases 1 | 2 | 19 |
+| tools/shared/recovery.js | recoverCases 1 callback 1 | 1 | 1 |
+| tools/shared/recovery.js | recoverCases 1 callback 2 | 1 | 1 |
+| tools/shared/recovery.js | independent 1 | 5 | 6 |
+| tools/shared/recovery.js | session 1 | 14 | 12 |
+| tools/shared/recovery.js | needs 1 | 1 | 3 |
+| tools/shared/recovery.js | failed 1 | 4 | 3 |
+| tools/shared/recovery.js | matched 1 | - | 10 |
+| tools/shared/recovery.js | session 1 callback 2 | - | 1 |
+| tools/shared/schedule.js | file 1 | 1 | 1 |
+| tools/shared/schedule.js | split 1 | 1 | 1 |
+| tools/shared/schedule.js | split 1 callback 1 | 11 | 10 |
+| tools/shared/schedule.js | laneKey 1 | - | 9 |
+| test/x86-core-soft/cpu/support/cpu_v30_ram.h | file | 1 | 1 |
+| test/x86-core-soft/cpu/support/cpu_v30_ram.h | v30_ram_differs | - | 2 |
