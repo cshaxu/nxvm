@@ -1,7 +1,7 @@
 'use strict';
 
-// The supervisor owns this process and both compiler process trees. Only
-// complete, unfiltered qualification uses two independent architecture lanes.
+// The supervisor owns this process and both compiler process trees. Each
+// selected width has a separate graph and shares the global slot budget.
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');

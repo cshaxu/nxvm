@@ -8,6 +8,11 @@ const parse = (...tests) => inventory(JSON.stringify({ kind: 'ctestInfo', versio
 const unit = entry('unit.cpu', 'unit');
 const real = entry('integration.boot', 'integration', 'desktop');
 const gate = entry('repository.source', 'checks');
+// A PC unit build preserves registration identity without producing the omitted EXE.
+const partial = JSON.stringify({ kind: 'ctestInfo', version: { major: 1 },
+    tests: [unit, { ...real, command: undefined }] });
+assert.throws(() => inventory(partial), /Unavailable test/);
+assert.equal(inventory(partial, undefined, true).get(real.name), 'integration');
 const plan = parse(unit, real, gate);
 const graphs = new Map(['x86', 'x64', 'x64-at'].map(id => [id, plan]));
 for (const [scope, groups] of Object.entries({

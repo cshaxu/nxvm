@@ -1,6 +1,7 @@
 #ifndef TEST_PORT_ASSEMBLY_BOARD_FIXTURE_H
 #define TEST_PORT_ASSEMBLY_BOARD_FIXTURE_H
 #include "x86-nxvm/board-base/machine_board_interface.h"
+#include "x86-nxvm/board-base/hdc_config_interface.h"
 #include "x86-nxvm/board-base/dma_bus_interface.h"
 #include "x86-nxvm/board-base/media_interface.h"
 

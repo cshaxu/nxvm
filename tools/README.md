@@ -20,6 +20,11 @@ Build defaults to all. Select a name from [the graph](../cmake/BuildProducts.cma
 Omit --no-pause for interactive use. Test defaults to full and accepts unit as
 an alias for small. Delivery defaults to full technical verification. Medium
 takes exact registered names. Select all RunOS integration names together.
+For staged PC changes with an affected layer selection, pass the same
+small or medium selection to the build stage (delivery.cmd build small,
+or delivery.cmd build medium followed by all RunOS integration names).
+This omits unrelated PC integration support. The publication cannot
+subsequently qualify full coverage. An unqualified build keeps all support.
 Get the names from the qualification selection or CTest JSON receipts.
 
 Delivery compares the index, working tree and new files with the accepted

@@ -1,4 +1,5 @@
 #include "x86-nxvm/board-base/at_assembly_interface.h"
+#include "x86-nxvm/board-base/plan_topology_interface.h"
 
 lib_status x86_nxvm_board_at_topology_materialize(const x86_nxvm_board_at_port_leaf *leaves,
     lib_size leaf_count, const x86_nxvm_board_at_route *routes, lib_size route_count,

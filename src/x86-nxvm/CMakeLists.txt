@@ -63,26 +63,39 @@ add_library(x86-nxvm-board-xt STATIC board-xt/xt_ppi_keyboard.c)
 target_include_directories(x86-nxvm-board-xt PUBLIC ${X86_NXVM_SOURCE_ROOT})
 target_link_libraries(x86-nxvm-board-xt PUBLIC types x86-nxvm-chip-ppi8255)
 
-set(x86_nxvm_board_base_sources
+set(x86_nxvm_board_support_sources
     board-base/floppy.c board-base/rom_validation.c board-base/rom_mapping.c
     board-base/pc_at_rom.c board-base/pc_at_profile.c
     board-base/profile_contract.c board-base/at_assembly.c
     board-base/media_interface.c board-base/display.c
     board-base/pit_bus.c board-base/pic_bus.c board-base/dma_bus.c
+)
+
+# The ordinary machine and tests share the same support objects. Device
+# lifetimes and trace-enabled objects stay with their owning Board variant.
+add_library(x86-nxvm-board-support STATIC ${x86_nxvm_board_support_sources})
+target_include_directories(x86-nxvm-board-support PUBLIC ${X86_NXVM_SOURCE_ROOT})
+target_link_libraries(x86-nxvm-board-support PUBLIC types x86-core-machine-api
+    x86-nxvm-chip-pit825x x86-nxvm-chip-pic8259 x86-nxvm-chip-dma8237 x86-nxvm-board-at)
+target_compile_definitions(x86-nxvm-board-support PUBLIC
+    X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
+
+set(x86_nxvm_board_base_sources
     board-base/fdc.c board-base/hdc.c board-base/vadp.c
     board-base/board_advance.c board-base/board_deadline.c
     board-base/machine_board.c board-base/machine_plan.c
     board-base/machine_display.c)
 add_library(x86-nxvm-board-base STATIC ${x86_nxvm_board_base_sources})
 target_include_directories(x86-nxvm-board-base PUBLIC ${X86_NXVM_SOURCE_ROOT})
-target_link_libraries(x86-nxvm-board-base PUBLIC types x86-nxvm-chip-pit825x x86-nxvm-chip-pic8259
-    x86-nxvm-chip-dma8237 x86-nxvm-chip-fdc8272 x86-nxvm-chip-hdc x86-nxvm-chip-video
+target_link_libraries(x86-nxvm-board-base PUBLIC x86-nxvm-board-support
+    x86-nxvm-chip-fdc8272 x86-nxvm-chip-hdc x86-nxvm-chip-video
     x86-nxvm-chip-rtc146818 x86-nxvm-chip-xtkeyboard x86-nxvm-board-at x86-nxvm-board-xt)
 target_link_libraries(x86-nxvm-board-base PUBLIC x86-core-machine-api)
 target_compile_definitions(x86-nxvm-board-base PUBLIC
     X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
 
-add_library(x86-nxvm-board-base-observable STATIC EXCLUDE_FROM_ALL ${x86_nxvm_board_base_sources})
+add_library(x86-nxvm-board-base-observable STATIC EXCLUDE_FROM_ALL
+    ${x86_nxvm_board_support_sources} ${x86_nxvm_board_base_sources})
 target_include_directories(x86-nxvm-board-base-observable PUBLIC ${X86_NXVM_SOURCE_ROOT})
 target_link_libraries(x86-nxvm-board-base-observable PUBLIC types x86-nxvm-chip-pit825x x86-nxvm-chip-pic8259
     x86-nxvm-chip-dma8237 x86-nxvm-chip-fdc8272 x86-nxvm-chip-hdc x86-nxvm-chip-video

@@ -135,7 +135,7 @@ function record(file, name, args, start, child, testNames) {
     }
 }
 
-function inventory(json, applies = () => true) {
+function inventory(json, applies = () => true, unitsOnly = false) {
     const { kind, version, tests } = JSON.parse(json);
     check(kind === 'ctestInfo' && version.major === 1, 'Expected CTest JSON v1');
     const plan = new Map();
@@ -145,7 +145,8 @@ function inventory(json, applies = () => true) {
         const { DISABLED, LABELS = [] } = Object.fromEntries(properties.map(p => [p.name, p.value]));
         const classes = LABELS.filter(label => ['unit', 'integration', 'checks', 'governance'].includes(label));
         check(classes.length === 1, 'Invalid execution class ' + name);
-        check(!DISABLED && command?.length && fs.statSync(command[0]).isFile(), 'Unavailable test ' + name);
+        const omitted = unitsOnly && classes[0] === 'integration';
+        check(!DISABLED && (omitted || (command?.length && fs.statSync(command[0]).isFile())), 'Unavailable test ' + name);
         const group = classes[0] === 'governance' ? 'checks' : classes[0];
         check(!/^(unit|integration)\./.test(name) || name.startsWith(group + '.'), 'Incorrect class ' + name);
         plan.set(name, group);

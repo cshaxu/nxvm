@@ -27,7 +27,7 @@ if(REPOSITORY_USE_CCACHE)
     endif()
     file(MAKE_DIRECTORY "${cache_root}/tmp")
     set(CMAKE_C_COMPILER_LAUNCHER
-        "${CMAKE_COMMAND};-E;env;CCACHE_DIR=${cache_root};CCACHE_TEMPDIR=${cache_root}/tmp;CCACHE_MAXSIZE=5G;${repository_ccache}"
+        "${repository_ccache};cache_dir=${cache_root};temporary_dir=${cache_root}/tmp;max_size=5G"
         CACHE STRING "Repository compiler cache route" FORCE)
 else()
     set(CMAKE_C_COMPILER_LAUNCHER "" CACHE STRING "Compiler cache disabled" FORCE)

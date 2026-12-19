@@ -16,45 +16,52 @@ if(NOT TARGET x86-nxvm-product)
 endif()
 set(SHARED_X86_NXVM_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/../register.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/suite.cmake")
 shared_register_test(x86-nxvm product/machine x86-nxvm-product)
 shared_register_test(x86-nxvm machine/frame x86-nxvm-machine-conversion)
-shared_register_test(x86-nxvm chips/pit825x/pit_8253 x86-nxvm-chip-pit825x)
-shared_register_test(x86-nxvm chips/pit825x/pit_readback x86-nxvm-chip-pit825x)
-shared_register_test(x86-nxvm chips/pit825x/pit_waveform x86-nxvm-chip-pit825x)
-shared_register_test(x86-nxvm chips/pit825x/pit_contract x86-nxvm-chip-pit825x)
-shared_register_test(x86-nxvm chips/rtc146818/rtc_calendar x86-nxvm-chip-rtc146818)
-shared_register_test(x86-nxvm chips/rtc146818/rtc_contract x86-nxvm-chip-rtc146818)
+nxvm_suite(pit825x LINK x86-nxvm-chip-pit825x CASES
+    chips/pit825x/pit_8253
+    chips/pit825x/pit_readback
+    chips/pit825x/pit_waveform
+    chips/pit825x/pit_contract)
+nxvm_suite(rtc146818 LINK x86-nxvm-chip-rtc146818 CASES
+    chips/rtc146818/rtc_calendar
+    chips/rtc146818/rtc_contract)
 shared_register_test(x86-nxvm chips/vl82c420/vl82c420_config x86-nxvm-chip-vl82c420)
-shared_register_test(x86-nxvm chips/pic8259/pic_contract x86-nxvm-chip-pic8259)
-shared_register_test(x86-nxvm chips/pic8259/pic_commands x86-nxvm-chip-pic8259)
+nxvm_suite(pic8259 LINK x86-nxvm-chip-pic8259 CASES
+    chips/pic8259/pic_contract
+    chips/pic8259/pic_commands)
 shared_register_test(x86-nxvm chips/dma8237/dma_contract x86-nxvm-chip-dma8237)
-shared_register_test(x86-nxvm chips/fdc8272/fdc_contract x86-nxvm-chip-fdc8272)
-shared_register_test(x86-nxvm chips/fdc8272/fdc_records x86-nxvm-chip-fdc8272)
-shared_register_test(x86-nxvm chips/fdc8272/fdc_causes x86-nxvm-chip-fdc8272)
+nxvm_suite(fdc8272 LINK x86-nxvm-chip-fdc8272 CASES
+    chips/fdc8272/fdc_contract
+    chips/fdc8272/fdc_records
+    chips/fdc8272/fdc_causes)
 shared_register_test(x86-nxvm chips/fdc8272/fdc_allocation x86-nxvm-chip-fdc8272)
-shared_register_test(x86-nxvm chips/hdc/hdc_contract x86-nxvm-chip-hdc)
-shared_register_test(x86-nxvm chips/hdc/hdc_taskfile x86-nxvm-chip-hdc)
+nxvm_suite(hdc LINK x86-nxvm-chip-hdc CASES
+    chips/hdc/hdc_contract
+    chips/hdc/hdc_taskfile)
 shared_register_test(x86-nxvm chips/hdc/hdc_allocation x86-nxvm-chip-hdc)
-shared_register_test(x86-nxvm chips/video/video_contract x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/video_inspection x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/video_allocation x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/video_text x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/video_text_status x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/compaq_cecg_contract x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/compaq_cecg_feature_environment x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/compaq_cecg_io_base x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/compaq_cecg_input_status x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/ega_crtc_boundary_port x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/ega_sequencer x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/ega_controller x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/ega_external x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/cga_graphics x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/cga_640 x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/ega_mode10 x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/vga_mode12 x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/compaq_ega_personality x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/compaq_cecg_odd_even_page x86-nxvm-chip-video)
-shared_register_test(x86-nxvm chips/video/ega_planar x86-nxvm-chip-video)
+nxvm_suite(video LINK x86-nxvm-chip-video CASES
+    chips/video/video_contract
+    chips/video/video_inspection
+    chips/video/video_allocation
+    chips/video/video_text
+    chips/video/video_text_status
+    chips/video/compaq_cecg_contract
+    chips/video/compaq_cecg_feature_environment
+    chips/video/compaq_cecg_io_base
+    chips/video/compaq_cecg_input_status
+    chips/video/ega_crtc_boundary_port
+    chips/video/ega_sequencer
+    chips/video/ega_controller
+    chips/video/ega_external
+    chips/video/cga_graphics
+    chips/video/cga_640
+    chips/video/ega_mode10
+    chips/video/vga_mode12
+    chips/video/compaq_ega_personality
+    chips/video/compaq_cecg_odd_even_page
+    chips/video/ega_planar)
 shared_register_test(x86-nxvm chips/ct-vga/ct_vga_contract x86-nxvm-chip-ct-vga)
 shared_register_test(x86-nxvm chips/rb5c396/rb5c396_contract x86-nxvm-chip-rb5c396)
 shared_register_test(x86-nxvm chips/uart16550/uart16550_contract x86-nxvm-chip-uart16550)

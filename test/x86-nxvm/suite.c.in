@@ -1,0 +1,18 @@
+#include "lib/types/types_interface.h"
+
+@declarations@
+static const struct {
+    const char *name;
+    lib_i32 (*run)(void);
+} cases[] = {
+@entries@};
+
+lib_i32 main(lib_i32 argc, char **argv)
+{
+    if (argc != 2) return 2;
+    for (lib_size i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        if (lib_text_compare(cases[i].name, argv[1]) == 0)
+            return cases[i].run();
+    }
+    return 2;
+}

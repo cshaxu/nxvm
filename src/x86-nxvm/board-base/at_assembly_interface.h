@@ -2,6 +2,7 @@
 #define X86_NXVM_BOARD_AT_ASSEMBLY_INTERFACE_H
 
 #include "x86-nxvm/board-at/wiring_interface.h"
+#include "x86-nxvm/board-base/fdc_config_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 
 /* Project explicit endpoints into existing copied configs. No machine defaults

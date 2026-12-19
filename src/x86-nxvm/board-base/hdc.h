@@ -2,7 +2,7 @@
 #define X86_NXVM_BOARD_HDC_H
 #include "x86-nxvm/board-base/hdc_interface.h"
 #include "x86-nxvm/chips/hdc/hdc_interface.h"
-#include "x86-nxvm/board-base/controller_interface.h"
+#include "x86-nxvm/board-base/hdc_config_interface.h"
 #include "x86-nxvm/board-base/dma_bus_interface.h"
 #include "x86-nxvm/board-base/media_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"

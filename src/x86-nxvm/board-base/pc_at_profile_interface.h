@@ -3,7 +3,7 @@
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/board-at/wiring_interface.h"
 #include "x86-nxvm/board-base/at_contract_interface.h"
-#include "x86-nxvm/board-base/machine_board_interface.h"
+#include "x86-nxvm/board-base/plan_topology_interface.h"
 #include "x86-nxvm/board-base/vadp_interface.h"
 #include "x86-nxvm/board-base/profile_contract_interface.h"
 

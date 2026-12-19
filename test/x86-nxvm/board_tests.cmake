@@ -15,14 +15,14 @@ list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-contract)
 set(X86_NXVM_TEST_ROOT "${CMAKE_CURRENT_LIST_DIR}")
 
 add_executable(vm-profile-contract-smoke ${X86_NXVM_TEST_ROOT}/board-base/profile_contract_smoke.c)
-target_link_libraries(vm-profile-contract-smoke PRIVATE x86-nxvm-board-base)
+target_link_libraries(vm-profile-contract-smoke PRIVATE x86-nxvm-board-support)
 add_test(NAME unit.vm-profile-contract-smoke COMMAND vm-profile-contract-smoke)
 set_tests_properties(unit.vm-profile-contract-smoke PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS vm-profile-contract-smoke)
-shared_register_test(x86-nxvm board-base/construction_helpers x86-nxvm-board-base)
+shared_register_test(x86-nxvm board-base/construction_helpers x86-nxvm-board-support)
 shared_register_test(x86-nxvm board-base/board_neutral_controller x86-nxvm-board-base)
-shared_register_test(x86-nxvm board-base/at_contract x86-nxvm-board-base)
-shared_register_test(x86-nxvm board-base/at_assembly x86-nxvm-board-base)
+shared_register_test(x86-nxvm board-base/at_contract x86-nxvm-board-support)
+shared_register_test(x86-nxvm board-base/at_assembly x86-nxvm-board-support)
 add_executable(x86-nxvm-board-rom-mapping-test ${X86_NXVM_TEST_ROOT}/board-base/rom_mapping_smoke.c
     "${X86_NXVM_ROOT}/board-base/rom_mapping.c")
 target_link_libraries(x86-nxvm-board-rom-mapping-test PRIVATE types)
@@ -45,7 +45,7 @@ foreach(media_case IN ITEMS provider direct_readonly)
     target_link_libraries(${media_target} PRIVATE x86-nxvm-machine-media)
     if(media_case STREQUAL "provider")
         # This fixture also exercises the Board registry and dispatch.
-        target_link_libraries(${media_target} PRIVATE x86-nxvm-board-base)
+        target_link_libraries(${media_target} PRIVATE x86-nxvm-board-support)
     endif()
     add_test(NAME unit.${media_target} COMMAND ${media_target})
     file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/test/${media_target}")
@@ -102,7 +102,7 @@ list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-reset-rom-alias-smoke)
 # Observe the real Core scheduler's outgoing CPU grant at its owning test.
 add_executable(x86-nxvm-machine-media-provider-smoke
     ${X86_NXVM_TEST_ROOT}/board-base/board_media_provider_smoke.c)
-target_link_libraries(x86-nxvm-machine-media-provider-smoke PRIVATE x86-nxvm-board-base)
+target_link_libraries(x86-nxvm-machine-media-provider-smoke PRIVATE x86-nxvm-board-support)
 add_test(NAME unit.x86-nxvm-machine-media-provider-smoke COMMAND x86-nxvm-machine-media-provider-smoke)
 set_tests_properties(unit.x86-nxvm-machine-media-provider-smoke PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-machine-media-provider-smoke)
@@ -166,10 +166,10 @@ target_link_libraries(x86-nxvm-board-interrupt-return-composition-smoke PRIVATE 
 add_test(NAME unit.x86-nxvm-board-interrupt-return-composition-smoke COMMAND x86-nxvm-board-interrupt-return-composition-smoke)
 set_tests_properties(unit.x86-nxvm-board-interrupt-return-composition-smoke PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-interrupt-return-composition-smoke)
-shared_register_test(x86-nxvm board-base/display_provider x86-nxvm-board-base)
+shared_register_test(x86-nxvm board-base/display_provider x86-nxvm-board-support)
 shared_register_test(x86-nxvm board-base/board x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/pit_ports x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/dma_ports x86-nxvm-board-base x86-core-machine)
+shared_register_test(x86-nxvm board-base/pit_ports x86-nxvm-board-support x86-core-machine)
+shared_register_test(x86-nxvm board-base/dma_ports x86-nxvm-board-support x86-core-machine)
 shared_register_test(x86-nxvm board-at/parity x86-nxvm-board-at x86-core-machine)
 shared_register_test(x86-nxvm board-base/board_kbc_aux_port x86-nxvm-board-base x86-core-machine)
 target_sources(x86-nxvm-test-board-base-board_kbc_aux_port PRIVATE
@@ -205,82 +205,89 @@ add_test(NAME unit.x86-nxvm-board-competition-smoke COMMAND x86-nxvm-board-compe
 set_tests_properties(unit.x86-nxvm-board-competition-smoke PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-competition-smoke)
 
-foreach(board_case IN ITEMS dma-binding-token compaq-hdc-machine auxiliary-pit
-        fdc-topology-port fdc-media-change-port fdc hdc compaq-hdc-dual-drive xebec-wiring pit-divider
-        rtc rtc-cmos dma-rtc-authority)
-    string(REPLACE "-" "_" board_file "${board_case}")
-    set(board_target "x86-nxvm-board-${board_case}-smoke")
-    add_executable(${board_target} "${X86_NXVM_TEST_ROOT}/board-base/board_${board_file}_smoke.c")
-    target_link_libraries(${board_target} PRIVATE x86-nxvm-board-base x86-core-machine)
-    add_test(NAME "unit.${board_target}" COMMAND ${board_target})
-    set_tests_properties("unit.${board_target}" PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
-    list(APPEND X86_NXVM_BOARD_TEST_TARGETS ${board_target})
-endforeach()
+# This fault injector includes a private adapter variant. Keep it out of
+# the ordinary disk link so it cannot satisfy production adapter symbols.
+set(dual x86-nxvm-board-compaq-hdc-dual-drive-smoke)
+add_executable(${dual} board-base/board_compaq_hdc_dual_drive_smoke.c)
+target_link_libraries(${dual} PRIVATE x86-nxvm-board-base x86-core-machine)
+add_test(NAME unit.${dual} COMMAND ${dual})
+set_tests_properties(unit.${dual} PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
+list(APPEND X86_NXVM_BOARD_TEST_TARGETS ${dual})
 
-foreach(board_instruction IN ITEMS
-        gpr-mov gpr-push-pop lea moffs sign-extend xchg push-immediate
-        pusha-popa enter-leave legacy-sreg-stack les-lds-board les-lds
-        lss-lfs-lgs sreg-mov prefix-attributes)
-    string(REPLACE "-" "_" board_file "${board_instruction}")
-    set(board_target "x86-nxvm-board-${board_instruction}-smoke")
-    add_executable(${board_target} "${X86_NXVM_TEST_ROOT}/board-base/board_${board_file}_smoke.c")
-    target_link_libraries(${board_target} PRIVATE x86-nxvm-board-base x86-core-machine)
-    add_test(NAME "unit.${board_target}" COMMAND ${board_target})
-    set_tests_properties("unit.${board_target}" PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
-    list(APPEND X86_NXVM_BOARD_TEST_TARGETS ${board_target})
-endforeach()
-
-foreach(board_case IN ITEMS
-    "x86-nxvm-board-bit-scan-smoke|board_bit_scan_smoke.c"
-    "x86-nxvm-board-bit-test-smoke|board_bit_test_smoke.c"
-    "x86-nxvm-board-double-shift-smoke|board_double_shift_smoke.c"
-    "x86-nxvm-board-imul2-smoke|board_imul2_smoke.c"
-    "x86-nxvm-board-imul-immediate-smoke|board_imul_immediate_profiles_smoke.c"
-    "x86-nxvm-board-rotate-smoke|board_rotate_smoke.c"
-    "x86-nxvm-board-setcc-smoke|board_setcc_smoke.c"
-    "x86-nxvm-board-direct-flags-board-smoke|board_direct_flags_board_smoke.c"
-    "x86-nxvm-board-lahf-sahf-board-smoke|board_lahf_sahf_board_smoke.c"
-    "x86-nxvm-board-pushf-popf-board-smoke|board_pushf_popf_board_smoke.c"
-    "x86-nxvm-board-inc-dec-first-group-board-smoke|board_inc_dec_first_group_board_smoke.c"
-    "x86-nxvm-board-inc-dec-second-group-board-smoke|board_inc_dec_second_group_board_smoke.c"
-    "x86-nxvm-board-inc-dec-final-group-board-smoke|board_inc_dec_final_group_board_smoke.c"
-    "machine-lods-board-smoke|machine_lods_board_smoke.c"
-    "machine-movs-board-smoke|machine_movs_board_smoke.c"
-    "machine-scas-board-smoke|machine_scas_board_smoke.c"
-    "machine-stos-board-smoke|machine_stos_board_smoke.c"
-    "machine-cmps-board-smoke|machine_cmps_board_smoke.c"
-    "machine-arpl-board-smoke|machine_arpl_board_smoke.c"
-    "machine-bound-board-smoke|machine_bound_board_smoke.c"
-    "machine-port-io-board-smoke|machine_port_io_board_smoke.c"
-    "machine-port-strings-board-smoke|machine_port_strings_board_smoke.c"
-    "machine-table-register-board-smoke|machine_table_register_board_smoke.c"
-    "x86-nxvm-board-cga-graphics-port-smoke|board_cga_graphics_port_smoke.c"
-    "x86-nxvm-board-cga-640-port-smoke|board_cga_640_port_smoke.c"
-    "x86-nxvm-board-compaq-cecg-contract-smoke|board_compaq_cecg_contract_smoke.c"
-    "x86-nxvm-board-compaq-cecg-cpu-video-gate-smoke|board_compaq_cecg_cpu_video_gate_smoke.c"
-    "x86-nxvm-board-compaq-cecg-odd-even-page-smoke|board_compaq_cecg_odd_even_page_smoke.c"
-    "x86-nxvm-board-ega-controller-port-smoke|board_ega_controller_port_smoke.c"
-    "x86-nxvm-board-ega-sequencer-port-smoke|board_ega_sequencer_port_smoke.c"
-    "x86-nxvm-board-ega-planar-port-smoke|board_ega_planar_port_smoke.c"
-    "x86-nxvm-board-display-authority-smoke|board_display_authority_smoke.c"
-    "x86-nxvm-board-ega-external-port-smoke|board_ega_external_port_smoke.c"
-)
-    string(REPLACE "|" ";" board_fields "${board_case}")
-    list(GET board_fields 0 board_target)
-    list(GET board_fields 1 board_source)
-    add_executable(${board_target} "${X86_NXVM_TEST_ROOT}/board-base/${board_source}")
-    target_link_libraries(${board_target} PRIVATE x86-nxvm-board-base x86-core-machine)
-    add_test(NAME "unit.${board_target}" COMMAND ${board_target})
-    set_tests_properties("unit.${board_target}" PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
-    list(APPEND X86_NXVM_BOARD_TEST_TARGETS ${board_target})
-endforeach()
+nxvm_suite(board-disk LINK x86-nxvm-board-base x86-core-machine CASES
+    "x86-nxvm-board-compaq-hdc-machine-smoke|board-base/board_compaq_hdc_machine_smoke.c"
+    "x86-nxvm-board-hdc-smoke|board-base/board_hdc_smoke.c"
+    "x86-nxvm-board-xebec-wiring-smoke|board-base/board_xebec_wiring_smoke.c")
+nxvm_suite(board-floppy LINK x86-nxvm-board-base x86-core-machine CASES
+    "x86-nxvm-board-fdc-topology-port-smoke|board-base/board_fdc_topology_port_smoke.c"
+    "x86-nxvm-board-fdc-media-change-port-smoke|board-base/board_fdc_media_change_port_smoke.c"
+    "x86-nxvm-board-fdc-smoke|board-base/board_fdc_smoke.c")
+nxvm_suite(board-clock LINK x86-nxvm-board-base x86-core-machine CASES
+    "x86-nxvm-board-dma-binding-token-smoke|board-base/board_dma_binding_token_smoke.c"
+    "x86-nxvm-board-auxiliary-pit-smoke|board-base/board_auxiliary_pit_smoke.c"
+    "x86-nxvm-board-pit-divider-smoke|board-base/board_pit_divider_smoke.c"
+    "x86-nxvm-board-rtc-smoke|board-base/board_rtc_smoke.c"
+    "x86-nxvm-board-rtc-cmos-smoke|board-base/board_rtc_cmos_smoke.c"
+    "x86-nxvm-board-dma-rtc-authority-smoke|board-base/board_dma_rtc_authority_smoke.c")
+nxvm_suite(board-data LINK x86-nxvm-board-base x86-core-machine CASES
+    "x86-nxvm-board-gpr-mov-smoke|board-base/board_gpr_mov_smoke.c"
+    "x86-nxvm-board-gpr-push-pop-smoke|board-base/board_gpr_push_pop_smoke.c"
+    "x86-nxvm-board-lea-smoke|board-base/board_lea_smoke.c"
+    "x86-nxvm-board-moffs-smoke|board-base/board_moffs_smoke.c"
+    "x86-nxvm-board-sign-extend-smoke|board-base/board_sign_extend_smoke.c"
+    "x86-nxvm-board-xchg-smoke|board-base/board_xchg_smoke.c"
+    "x86-nxvm-board-push-immediate-smoke|board-base/board_push_immediate_smoke.c"
+    "x86-nxvm-board-pusha-popa-smoke|board-base/board_pusha_popa_smoke.c"
+    "x86-nxvm-board-enter-leave-smoke|board-base/board_enter_leave_smoke.c"
+    "x86-nxvm-board-legacy-sreg-stack-smoke|board-base/board_legacy_sreg_stack_smoke.c"
+    "x86-nxvm-board-les-lds-board-smoke|board-base/board_les_lds_board_smoke.c"
+    "x86-nxvm-board-les-lds-smoke|board-base/board_les_lds_smoke.c"
+    "x86-nxvm-board-lss-lfs-lgs-smoke|board-base/board_lss_lfs_lgs_smoke.c"
+    "x86-nxvm-board-sreg-mov-smoke|board-base/board_sreg_mov_smoke.c"
+    "x86-nxvm-board-prefix-attributes-smoke|board-base/board_prefix_attributes_smoke.c")
+nxvm_suite(board-alu LINK x86-nxvm-board-base x86-core-machine CASES
+    "x86-nxvm-board-bit-scan-smoke|board-base/board_bit_scan_smoke.c"
+    "x86-nxvm-board-bit-test-smoke|board-base/board_bit_test_smoke.c"
+    "x86-nxvm-board-double-shift-smoke|board-base/board_double_shift_smoke.c"
+    "x86-nxvm-board-imul2-smoke|board-base/board_imul2_smoke.c"
+    "x86-nxvm-board-imul-immediate-smoke|board-base/board_imul_immediate_profiles_smoke.c"
+    "x86-nxvm-board-rotate-smoke|board-base/board_rotate_smoke.c"
+    "x86-nxvm-board-setcc-smoke|board-base/board_setcc_smoke.c"
+    "x86-nxvm-board-direct-flags-board-smoke|board-base/board_direct_flags_board_smoke.c"
+    "x86-nxvm-board-lahf-sahf-board-smoke|board-base/board_lahf_sahf_board_smoke.c"
+    "x86-nxvm-board-pushf-popf-board-smoke|board-base/board_pushf_popf_board_smoke.c"
+    "x86-nxvm-board-inc-dec-first-group-board-smoke|board-base/board_inc_dec_first_group_board_smoke.c"
+    "x86-nxvm-board-inc-dec-second-group-board-smoke|board-base/board_inc_dec_second_group_board_smoke.c"
+    "x86-nxvm-board-inc-dec-final-group-board-smoke|board-base/board_inc_dec_final_group_board_smoke.c")
+nxvm_suite(board-strings LINK x86-nxvm-board-base x86-core-machine CASES
+    "machine-lods-board-smoke|board-base/machine_lods_board_smoke.c"
+    "machine-movs-board-smoke|board-base/machine_movs_board_smoke.c"
+    "machine-scas-board-smoke|board-base/machine_scas_board_smoke.c"
+    "machine-stos-board-smoke|board-base/machine_stos_board_smoke.c"
+    "machine-cmps-board-smoke|board-base/machine_cmps_board_smoke.c"
+    "machine-arpl-board-smoke|board-base/machine_arpl_board_smoke.c"
+    "machine-bound-board-smoke|board-base/machine_bound_board_smoke.c"
+    "machine-port-io-board-smoke|board-base/machine_port_io_board_smoke.c"
+    "machine-port-strings-board-smoke|board-base/machine_port_strings_board_smoke.c"
+    "machine-table-register-board-smoke|board-base/machine_table_register_board_smoke.c")
+nxvm_suite(board-video LINK x86-nxvm-board-base x86-core-machine CASES
+    "x86-nxvm-board-cga-graphics-port-smoke|board-base/board_cga_graphics_port_smoke.c"
+    "x86-nxvm-board-cga-640-port-smoke|board-base/board_cga_640_port_smoke.c"
+    "x86-nxvm-board-compaq-cecg-contract-smoke|board-base/board_compaq_cecg_contract_smoke.c"
+    "x86-nxvm-board-compaq-cecg-cpu-video-gate-smoke|board-base/board_compaq_cecg_cpu_video_gate_smoke.c"
+    "x86-nxvm-board-compaq-cecg-odd-even-page-smoke|board-base/board_compaq_cecg_odd_even_page_smoke.c"
+    "x86-nxvm-board-ega-controller-port-smoke|board-base/board_ega_controller_port_smoke.c"
+    "x86-nxvm-board-ega-sequencer-port-smoke|board-base/board_ega_sequencer_port_smoke.c"
+    "x86-nxvm-board-ega-planar-port-smoke|board-base/board_ega_planar_port_smoke.c"
+    "x86-nxvm-board-display-authority-smoke|board-base/board_display_authority_smoke.c"
+    "x86-nxvm-board-ega-external-port-smoke|board-base/board_ega_external_port_smoke.c")
 
 add_library(x86-nxvm-board-instruction-fixture OBJECT board-base/support/instruction_fixture.c)
 target_link_libraries(x86-nxvm-board-instruction-fixture PRIVATE x86-nxvm-board-base x86-core-machine)
-foreach(instruction IN ITEMS cli-sti enter-leave gpr-mov gpr-push-pop hlt imul-immediate
-        iret legacy-sreg-stack les-lds-board les-lds lss-lfs-lgs moffs prefix-attributes
-        push-immediate pusha-popa pushf-popf-board software-int sreg-mov xchg)
-    target_link_libraries(x86-nxvm-board-${instruction}-smoke PRIVATE x86-nxvm-board-instruction-fixture)
+foreach(target IN ITEMS x86-nxvm-board-cli-sti-smoke x86-nxvm-board-hlt-smoke
+        x86-nxvm-board-iret-smoke x86-nxvm-board-software-int-smoke
+        x86-nxvm-suite-board-data x86-nxvm-suite-board-alu)
+    target_link_libraries(${target} PRIVATE x86-nxvm-board-instruction-fixture)
 endforeach()
 
 foreach(pic_case IN ITEMS irq-lifecycle command-priority ocw3 lifecycle)
@@ -438,27 +445,28 @@ foreach(cpu_pic_case IN ITEMS idt-privilege outer-iret protected-far protected-d
     set_tests_properties("unit.${cpu_pic_target}" PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
     list(APPEND X86_NXVM_BOARD_TEST_TARGETS ${cpu_pic_target})
 endforeach()
-shared_register_test(x86-nxvm board-base/composition/board_80286_protected_mode x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_call_gate_privilege_entry_board x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_fs_gs_stack x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_legacy_alu x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_legacy_lock x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_movx x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_operand_address x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_protected_16_call_gate_board x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_protected_16_external_board x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_protected_16_gate_board x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_protected_16_outer_board x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_protected_16_outer_iret_board x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_protected_ud_delivery x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_real_exception_final x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_real_ud_delivery x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/board_segment_selector x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/cpu_fault_diagnostic x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/cpu_fpu_profile x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/machine_fpu_escape x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/machine_protected_privilege_board x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/machine_task_switch32_paging x86-nxvm-board-base x86-core-machine)
+nxvm_suite(composition LINK x86-nxvm-board-base x86-core-machine CASES
+    board-base/composition/board_80286_protected_mode
+    board-base/composition/board_call_gate_privilege_entry_board
+    board-base/composition/board_fs_gs_stack
+    board-base/composition/board_legacy_alu
+    board-base/composition/board_legacy_lock
+    board-base/composition/board_movx
+    board-base/composition/board_operand_address
+    board-base/composition/board_protected_16_call_gate_board
+    board-base/composition/board_protected_16_external_board
+    board-base/composition/board_protected_16_gate_board
+    board-base/composition/board_protected_16_outer_board
+    board-base/composition/board_protected_16_outer_iret_board
+    board-base/composition/board_protected_ud_delivery
+    board-base/composition/board_real_exception_final
+    board-base/composition/board_real_ud_delivery
+    board-base/composition/board_segment_selector
+    board-base/composition/cpu_fault_diagnostic
+    board-base/composition/cpu_fpu_profile
+    board-base/composition/machine_fpu_escape
+    board-base/composition/machine_protected_privilege_board
+    board-base/composition/machine_task_switch32_paging)
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS ${SHARED_X86_NXVM_TEST_TARGETS})
 foreach(target IN LISTS X86_NXVM_BOARD_TEST_TARGETS ITEMS x86-nxvm-board-instruction-fixture)
     if(MSVC)

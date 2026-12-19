@@ -59,20 +59,20 @@ async function pool(queue, slots) {
 }
 
 if (!isMainThread && require.main === module) {
-    const { dir, id, tree, ctest } = workerData;
-    discoverTree(dir, id, tree, ctest);
+    const { dir, id, tree, ctest, pcUnitsOnly } = workerData;
+    discoverTree(dir, id, tree, ctest, pcUnitsOnly);
 }
 
 
 // CTest includes child registrations. Bind discovery to every generated
 // test file, the graph identity and the actual CTest executable.
-function discoverTree(dir, id, tree, ctest) {
+function discoverTree(dir, id, tree, ctest, pcUnitsOnly) {
     const name = id + '-list';
     const start = performance.now();
     const registration = fs.readdirSync(tree, { recursive: true })
         .filter(f => f.endsWith('CTestTestfile.cmake')).sort()
         .map(f => [f, hash(path.join(tree, f))]);
-    const key = JSON.stringify([hash(ctest), tree, hash(path.join(tree, 'build.ninja')), registration]);
+    const key = JSON.stringify([pcUnitsOnly, hash(ctest), tree, hash(path.join(tree, 'build.ninja')), registration]);
     const output = path.join(dir, name + '.log');
     const cache = path.join(tree, '.test-list');
     const manifest = cache + '.json';
@@ -92,16 +92,16 @@ function discoverTree(dir, id, tree, ctest) {
     fs.writeFileSync(manifest, JSON.stringify({ key, sha256: hash(output) }));
 }
 
-async function discover(dir, rows, build, app, component, layers = []) {
+async function discover(dir, rows, build, app, component, layers = [], pcUnitsOnly = false) {
     const { ctest } = require('./cmake.js');
     const plans = new Map();
     const registrations = new Map();
     const trees = app ? require('./application.js').graphsForApp(rows, app) : graphs(build, rows, component, layers);
-    await pool([...trees].map(([id, { tree }]) => ({ dir, id, tree, ctest })),
+    await pool([...trees].map(([id, { tree }]) => ({ dir, id, tree, ctest, pcUnitsOnly })),
         Math.min(4, Number(process.env.NXVM_JOBS || 4)));
     for (const [id, { applies, required }] of trees) {
         const source = fs.readFileSync(path.join(dir, id + '-list.log'));
-        const plan = inventory(source, applies);
+        const plan = inventory(source, applies, pcUnitsOnly && !id.endsWith('-runos') && !id.endsWith('-common'));
         registrations.set(id, new Map(JSON.parse(source).tests.map(t => [t.name, t])));
         const groups = new Set(plan.values());
         for (const group of required)
@@ -165,7 +165,7 @@ async function discover(dir, rows, build, app, component, layers = []) {
 }
 
 async function validate(dir, state, scope) {
-    const { plans, trees, registrations } = await discover(dir, state.rows, state.build, state.app, state.component, state.layers);
+    const { plans, trees, registrations } = await discover(dir, state.rows, state.build, state.app, state.component, state.layers, state.pcUnitsOnly);
     const chosen = select(plans, scope.name, scope.names);
 
     if (scope.name === 'medium' && scope.names.some(name => name.startsWith('runos.'))) {

@@ -75,12 +75,12 @@ function graphFiles(root, rows) {
     return Object.fromEntries(files.map(file => [file, hash(file)]));
 }
 
-function assemble(cmake, supervisor, product, output = dir, component, layers = []) {
-    const parallel = product === 'all' && !layers.length && Number(process.env.NXVM_JOBS || 8) > 1;
+function assemble(cmake, supervisor, product, output = dir, component, layers = [], pcUnitsOnly = false) {
+    const parallel = product === 'all' && (!layers.length || layers.includes('nxvm')) && Number(process.env.NXVM_JOBS || 8) > 1;
     const driver = parallel ? [process.execPath, 'tools/shared/build_widths.js', cmake, output] :
         [cmake, '-DRECEIPT=' + output.replaceAll('\\', '/')];
     execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', ...driver,
-        '-DPRODUCT=' + product, '-DLAYERS=' + layers.join(';'), '-DCOMPONENT=' + (component || ''), '-DQUALIFY=ON', '-DDELIVERY=' + (delivery ? 'ON' : 'OFF'),
+        '-DPC_UNITS_ONLY=' + (pcUnitsOnly ? 'ON' : 'OFF'), '-DPRODUCT=' + product, '-DLAYERS=' + layers.join(';'), '-DCOMPONENT=' + (component || ''), '-DQUALIFY=ON', '-DDELIVERY=' + (delivery ? 'ON' : 'OFF'),
         '-P', 'cmake/BuildProducts.cmake']);
 }
 
@@ -95,7 +95,7 @@ async function common(dir, cmake, supervisor, scope, component) {
     return q.prove(dir, supervisor, plan, receipt.jobs);
 }
 
-async function build(cmake, supervisor, app, from) {
+async function build(cmake, supervisor, app, from, selection) {
     const scope = impact(process.env.NXVM_ACCEPTED_BASE, delivery, from);
     if (app) {
         scope.product = app;
@@ -110,7 +110,10 @@ async function build(cmake, supervisor, app, from) {
     preflight(scope.changed);
     if (!outputs.length) throw new Error('Missing receiver inventory');
     receipt.baseline = state.head;
-    assemble(cmake, supervisor, product, dir, undefined, layers);
+    state.pcUnitsOnly = product === 'all' && layers.includes('nxvm') &&
+        (selection?.name === 'small' || (selection?.name === 'medium' &&
+            selection.names.every(n => n.startsWith('runos.'))));
+    assemble(cmake, supervisor, product, dir, undefined, layers, state.pcUnitsOnly);
     state.rows = matrix(dir, delivery, outputs);
     state.graph = graphFiles(dir, state.rows);
     for (const row of state.rows.filter(row => row.whp)) {
@@ -201,7 +204,7 @@ async function main() {
     const from = !delivery && action === '--from';
     if (from && !id) throw Error('Expected --from OWNER');
     const staged = delivery && ['build', 'publish', 'test'].includes(action);
-    if (staged && (action === 'build' && rest.length || action === 'publish' && args.length))
+    if (staged && (action === 'publish' && args.length))
         throw new Error('Unexpected arguments');
     let recovery;
     if (staged && action === 'test') {
@@ -223,8 +226,12 @@ async function main() {
     const scope = staged && action !== 'test' ? null : scopeOf(app || from || staged ? args : [action, ...rest]);
     receipt.scope = scope;
     const state = staged && action !== 'build' ? prior(id, [action === 'test' ? 'publish' : 'build']) :
-        await build(cmake, supervisor, app, from ? id : undefined);
+        await build(cmake, supervisor, app, from ? id : undefined,
+            staged && rest.length ? scopeOf(rest) : scope);
     if (action === 'build') return state;
+    if (state.pcUnitsOnly && scope && (scope.name === 'full' ||
+        scope.names.some(n => !n.startsWith('runos.'))))
+        throw Error('Build omitted PC integrations. Build the requested support before testing.');
     if (staged) await check(state, scope?.name === 'full' ? recovery : undefined);
     const qualification = require('./qualification.js');
     const plan = scope && await qualification.validate(dir, state, scope);

@@ -3,7 +3,7 @@
 #include "lib/types/types_interface.h"
 
 #include "x86-nxvm/board-base/media_interface.h"
-#include "x86-nxvm/board-base/controller_interface.h"
+#include "x86-nxvm/board-base/fdc_config_interface.h"
 
 typedef enum x86_nxvm_board_floppy_kind {
     X86_NXVM_BOARD_FLOPPY_35_1440K = 0,

@@ -2,7 +2,7 @@
 #ifndef X86_NXVM_BOARD_FDC_INTERFACE_H
 #define X86_NXVM_BOARD_FDC_INTERFACE_H
 
-#include "x86-nxvm/board-base/controller_interface.h"
+#include "x86-nxvm/board-base/fdc_config_interface.h"
 #include "x86-nxvm/board-base/fdc_observation_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
 #include "x86-core-base/machine/port_interface.h"
