@@ -109,7 +109,9 @@ function session(dir, source, publication, requests, registrations, jobs, tools,
                     binaries.add(f);
         }
         const extra = row.group === 'integration' ? once(row.owner, () => media(row.owner, once)) : '';
-        const audit = row.expected.includes('repository.automation') ? [...registrations.get(row.id)] : null;
+        const audit = row.expected.includes('repository.automation') ?
+            [...registrations].filter(([key]) => key.startsWith(row.id.split('.')[0] + '.'))
+                .map(([key, cases]) => [key, [...cases]]) : null;
         const scripts = require('./handoff.js').testInputs(row, leaves);
         const files = [...binaries].map(f => [f, once(f, () => stream(f))]);
         return digest([row, tests, extra, scripts, files, audit]);

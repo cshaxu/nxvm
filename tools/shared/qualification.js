@@ -1,12 +1,12 @@
 'use strict';
 
-// Enumerate each graph once. An exact names file avoids CTest regex expansion.
+// Enumerate only selected owner directories. An exact names file avoids CTest regex expansion.
 const fs = require('node:fs');
 const path = require('node:path');
 const { Worker, workerData, isMainThread } = require('node:worker_threads');
 const { execute, executeBatch, inventory, select } = require('./coverage.js');
 const { schedule, split } = require('./schedule.js');
-const { partition, mutations } = require('./owners.js');
+const { partition, mutations, owner, packages, profiles } = require('./owners.js');
 const { hash } = require('./publication.js');
 
 // These integrations consume native binaries under the App or Board label.
@@ -89,20 +89,20 @@ async function pool(queue, slots) {
 }
 
 if (!isMainThread && require.main === module) {
-    const { dir, id, tree, ctest, pcUnitsOnly } = workerData;
-    discoverTree(dir, id, tree, ctest, pcUnitsOnly);
+    const { dir, id, tree, ctest, pcUnitsOnly, files } = workerData;
+    discoverTree(dir, id, tree, ctest, pcUnitsOnly, files);
 }
 
 
 // CTest includes child registrations. Bind discovery to every generated
 // test file, the graph identity and the actual CTest executable.
-function discoverTree(dir, id, tree, ctest, pcUnitsOnly) {
+function discoverTree(dir, id, tree, ctest, pcUnitsOnly, files) {
     const name = id + '-list';
     const start = performance.now();
-    const registration = fs.readdirSync(tree, { recursive: true })
-        .filter(f => f.endsWith('CTestTestfile.cmake')).sort()
-        .map(f => [f, hash(path.join(tree, f))]);
-    const key = JSON.stringify([pcUnitsOnly, hash(ctest), tree, hash(path.join(tree, 'build.ninja')), registration]);
+    const registration = [...new Set([tree, ...(files || [])].map(f => path.resolve(f)))].flatMap(root =>
+        fs.readdirSync(root, { recursive: true }).filter(f => f.endsWith('CTestTestfile.cmake')).sort()
+            .map(f => [path.join(root, f), hash(path.join(root, f))]));
+    const key = JSON.stringify([pcUnitsOnly, hash(ctest), tree, registration]);
     const output = path.join(dir, name + '.log');
     const cache = path.join(tree, '.test-list');
     const manifest = cache + '.json';
@@ -118,78 +118,121 @@ function discoverTree(dir, id, tree, ctest, pcUnitsOnly) {
         }
     }
     execute(dir, name, [ctest, '--test-dir', tree, '--show-only=json-v1'], undefined, 600000);
+    if (JSON.parse(fs.readFileSync(output)).tests.some(test => !test.command)) return;
     fs.copyFileSync(output, cache);
     fs.writeFileSync(manifest, JSON.stringify({ key, sha256: hash(output) }));
+}
+
+// Choose native CTest directories before launching CTest. The graph ID
+// identifies the build, while the inventory ID also identifies the owner.
+const { apps } = require('./layers.js');
+
+
+function receivers(id, app, component, layers, rows) {
+    const arch = id.slice(0, 3);
+    const profile = id.slice(4);
+    if (app) return [app];
+    if (component) return [component];
+    if (profiles[profile]) return [profiles[profile]];
+    const available = packages.filter(p => arch === 'x64' || p !== 'x86-core-whp');
+    if (profile === 'common') return [...available, 'repository'];
+    if (!layers.length) return [...available, 'repository', ...[...apps].filter(a => a !== 'runos')];
+    const variants = rows.filter(row => row.id === id);
+    const selected = layers.filter(layer => available.includes(layer) ||
+        variants.some(v => v.app === layer) ||
+        (['my5160', 'my5170', 'mydeskpro386'].includes(layer) && variants.some(v => v.app === 'nxvm')));
+    if (arch === 'x64' && layers.includes('x86-core-whp'))
+        selected.push('x86-nxvm', 'x86-core-soft');
+    return [...new Set(selected)];
+}
+
+function ownerTrees(id, graph, targets, layers = []) {
+    if (graph.standalone) return [[id, { ...graph, root: graph.tree, id, receiver: id.slice(4) }]];
+    const entries = fs.readFileSync(path.join(graph.tree, 'registrations.txt'), 'utf8')
+        .trim().split(/\r?\n/).map(line => line.split('|'));
+    const result = [];
+    for (const receiver of targets) {
+        // WHP reaches the Board contract and its peer link check, not
+        // the software CPU corpus or the whole Board package.
+        const contract = layers.includes('x86-core-whp') && !layers.includes(receiver) &&
+            (receiver === 'x86-core-soft' || receiver === 'x86-nxvm');
+        const leaves = entries.filter(([key, leaf]) => key === receiver &&
+            (!contract || leaf === 'owners/' + receiver));
+        if (!leaves.length) throw Error('Missing registration directory: ' + id + '/' + receiver);
+        const key = profiles[id.slice(4)] ? id : id + '.' + receiver;
+        const tree = contract ? path.join(graph.tree, 'owners', receiver) : path.join(graph.tree, '.inventory', receiver);
+        const files = leaves.map(([, leaf]) => path.resolve(graph.tree, leaf).replaceAll('\\', '/'));
+        result.push([key, { id, tree, root: graph.tree, receiver, files,
+            count: leaves.reduce((n, row) => n + Number(row[2]), 0) }]);
+    }
+    return result;
 }
 
 async function discover(dir, rows, build, app, component, layers = [], pcUnitsOnly = false) {
     const { ctest } = require('./cmake.js');
     const plans = new Map();
     const registrations = new Map();
-    const trees = app ? require('./application.js').graphsForApp(rows, app) : graphs(build, rows, component, layers);
-    await pool([...trees].map(([id, { tree }]) => ({ dir, id, tree, ctest, pcUnitsOnly })),
-        Math.min(4, Number(process.env.NXVM_JOBS || 4)));
-    for (const [id, { applies, required }] of trees) {
-        const source = fs.readFileSync(path.join(dir, id + '-list.log'));
-        const plan = inventory(source, applies, pcUnitsOnly && !id.endsWith('-runos') && !id.endsWith('-common'));
-        registrations.set(id, new Map(JSON.parse(source).tests.map(t => [t.name, t])));
-        const groups = new Set(plan.values());
-        for (const group of required)
-            if (!groups.has(group)) throw new Error(id + ' missing ' + group);
-        plans.set(id, plan);
+    const graphsById = app ? require('./application.js').graphsForApp(rows, app) : graphs(build, rows, component, layers);
+    const trees = new Map();
+    for (const [id, graph] of graphsById) {
+        const targets = receivers(id, app, component, layers, rows);
+        for (const [key, tree] of ownerTrees(id, graph, targets, layers)) trees.set(key, tree);
     }
+    const queue = [...trees].map(([id, { tree, files }]) => ({ dir, id, tree, files, ctest, pcUnitsOnly }));
+    await pool(queue, Math.min(4, Number(process.env.NXVM_JOBS || 4)));
+    const groups = new Map();
+    for (const [key, { id, count, receiver }] of trees) {
+        const { applies } = graphsById.get(id);
+        const source = fs.readFileSync(path.join(dir, key + '-list.log'));
+        const tests = JSON.parse(source).tests;
+        if (count !== undefined && tests.length !== count) throw Error('Registration count changed: ' + key);
+        const selected = new Map();
+        for (const test of tests) {
+            const labels = test.properties.find(p => p.name === 'LABELS').value;
+            if (owner(id, test.name, labels) !== receiver || selected.has(test.name))
+                throw Error('Wrong owner or duplicate: ' + key + '/' + test.name);
+            selected.set(test.name, test);
+        }
+        registrations.set(key, selected);
+        if (applies && !tests.some(t => applies(t.name, t.properties))) continue;
+        const plan = inventory(source, applies, pcUnitsOnly && !id.endsWith('-runos') && !id.endsWith('-common'));
+        if (!groups.has(id)) groups.set(id, new Set());
+        for (const group of plan.values()) groups.get(id).add(group);
+        plans.set(key, plan);
+    }
+    for (const [id, graph] of graphsById)
+        for (const group of graph.required)
+            if (!groups.get(id)?.has(group)) throw Error(id + ' missing ' + group);
     if (app && app !== 'runos') return { plans, trees, registrations };
     const common = rows.every(row => row.id.endsWith('-common'));
     const runos = plans.get('x64-runos');
     for (const name of ['runos.guest-sp2', 'runos.guest-native', 'runos.guest-graphics',
         'runos.guest-qualify', 'runos.guest-dos'])
         if (!common && (!layers.length || rows.some(row => row.app === 'runos')) && runos?.get(name) !== 'integration') throw new Error('Missing guest: ' + name);
-    if (plans.size === 1) return { plans, trees, registrations };
-    if (component) {
-        for (const arch of component === 'x86-core-whp' ? ['x64'] : ['x64', 'x86']) {
-            const aggregate = plans.get(arch + '-common');
-            for (const [name, group] of plans.get(arch + '-' + component))
-                if (aggregate.get(name) !== group) throw Error('Missing component registration: ' + name);
+    if (app || graphsById.size === 1) return { plans, trees, registrations };
+    for (const layer of component ? [component] : layers.length ? layers : packages) {
+        if (apps.has(layer)) {
+            if (!rows.some(row => row.app === layer) && !(layer === 'runos' && plans.has('x64-runos')))
+                throw Error('Missing App: ' + layer);
+            continue;
         }
-        return { plans, trees, registrations };
+        for (const width of layer === 'x86-core-whp' ? ['x64'] : ['x64', 'x86']) {
+            if (!plans.has(width + '-' + layer)) throw Error('Missing standalone ' + width + '-' + layer);
+            if (!plans.has(width + (common ? '-common.' : '-default.') + layer))
+                throw Error('Missing embedded ' + width + '-' + layer);
+        }
     }
-    if (layers.length) {
-        const { apps } = require('./layers.js');
-        for (const layer of layers) {
-            if (apps.has(layer)) {
-                if (!rows.some(row => row.app === layer) && !(layer === 'runos' && plans.has('x64-runos'))) throw Error('Missing App: ' + layer);
-                continue;
-            }
-            for (const arch of layer === 'x86-core-whp' ? ['x64'] : ['x64', 'x86']) {
-                const root = plans.get(arch + '-default');
-                for (const [name, group] of plans.get(arch + '-' + layer))
-                    if (root.get(name) !== group) throw Error('Missing layer registration: ' + name);
+    if (!common && !layers.length) {
+        for (const key of ['x64-model', 'x64-at', 'x64-xt'])
+            if (!plans.has(key)) throw Error('Missing profile: ' + key);
+        for (const width of ['x64', 'x86']) {
+            for (const name of ['repository.coverage', 'repository.handoff', 'repository.publication', 'repository.impact',
+                'lib.integration/native_midi_output', 'lib.integration/kvm_window_modal',
+                'mynes.integration/NROM', 'myraidenii.integration/window', 'nxvm.integration/window']) {
+                const key = width + '-default.' + name.split('.')[0];
+                if (!plans.get(key)?.has(name)) throw Error('Missing registration: ' + key + '/' + name);
             }
         }
-        return { plans, trees, registrations };
-    }
-    const roots = common ? ['x86-common', 'x64-common'] :
-        ['x86-default', 'x64-default', 'x64-model', 'x64-at', 'x64-xt'];
-    for (const id of roots)
-        if (!plans.has(id)) throw new Error('Missing profile: ' + id);
-    for (const id of roots.filter(id => id.endsWith('-default'))) {
-        const plan = plans.get(id);
-        for (const name of ['repository.coverage', 'repository.handoff', 'repository.publication', 'repository.impact',
-            'lib.integration/native_midi_output', 'lib.integration/kvm_window_modal',
-            'mynes.integration/NROM', 'myraidenii.integration/window', 'nxvm.integration/window'])
-            if (!plan.has(name)) throw new Error('Missing registration: ' + id + '/' + name);
-    }
-
-    for (const [id, { standalone }] of trees) {
-        if (!standalone) continue;
-        const root = plans.get(id.slice(0, 3) + (common ? '-common' : '-default'));
-        for (const [name, group] of plans.get(id))
-            if (root.get(name) !== group) throw new Error('Missing aggregate registration: ' + id + '/' + name);
-    }
-    for (const width of ['x64', 'x86']) {
-        for (const pkg of ['lib', 'emulator', 'x86-debug', 'x86-ibmpc', 'x86-nxvm',
-            'x86-core-base', 'x86-core-soft', ...(width === 'x64' ? ['x86-core-whp'] : [])])
-            if (!plans.has(width + '-' + pkg)) throw new Error('Missing standalone ' + width + '-' + pkg);
     }
     return { plans, trees, registrations };
 }
@@ -225,13 +268,14 @@ function privateRoot(dir, slot, tree) {
     return root;
 }
 
-function batch({ dir, supervisor, id, tree, jobs, ctest, expected, task, slot }, registrations) {
+function batch({ dir, supervisor, id, tree, jobs, ctest, expected, task, slot }, registrations, graph) {
     const root = privateRoot(dir, slot, tree);
     const env = { ...process.env, NXVM_TEST_OUTPUT: dir };
     if (expected.includes('repository.automation')) {
         env.NXVM_AUTOMATION_COMMANDS = path.join(dir, id + '-automation.txt');
-        const commands = [...registrations.values()].flatMap(test => test.command);
-        fs.writeFileSync(env.NXVM_AUTOMATION_COMMANDS, [path.resolve(tree).replaceAll('\\', '/'), ...commands].join('\n'), { flag: 'wx' });
+        const commands = [...registrations].filter(([key]) => key.startsWith(graph.id + '.'))
+            .flatMap(([, tests]) => [...tests.values()].flatMap(test => test.command));
+        fs.writeFileSync(env.NXVM_AUTOMATION_COMMANDS, [path.resolve(graph.root).replaceAll('\\', '/'), ...commands].join('\n'), { flag: 'wx' });
     }
     const file = path.join(dir, task + '.txt');
     fs.writeFileSync(file, expected.join('\n') + '\n');
@@ -282,8 +326,8 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     const run = (name, seconds, args, expected) => execute(dir, name,
         [supervisor, '--tray=false', '--timeout', seconds + 's', '--', ...args], expected);
     for (const width of ['x64', 'x86']) {
-        if (app || layers.length || !trees.has(width + '-default')) continue;
-        const { tree } = trees.get(width + '-default');
+        if (app || layers.length || !trees.has(width + '-default.repository')) continue;
+        const { root: tree } = trees.get(width + '-default.repository');
         const log = run(width + '-checks', 7200, [cmake, '--build', tree, '--parallel', String(jobs),
             '--target', 'verify-current-specialized-gates']);
         for (const marker of [/Strict CPU smoke command audit passed: 44 target-local compile commands/,
@@ -293,7 +337,7 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     }
     if (trees.has('x64-model')) {
         for (const probe of ['vm-model40-byob-retirement-capture', 'vm-model40-byob-dos-boot-probe'])
-            run(probe, 300, [path.join(trees.get('x64-model').tree, probe + '.exe'), '--self-test']);
+            run(probe, 300, [path.join(trees.get('x64-model').root, probe + '.exe'), '--self-test']);
     }
     const session = recovery && require('./recovery.js').session(dir, recovery.source,
         recovery.publication, requests, registrations, jobs, [supervisor, ctest, cmake, process.execPath], recovery.leaves);
@@ -304,7 +348,7 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
             const { tree } = trees.get(request.id);
             const row = session ? session.retry(request) : request;
             try {
-                await batch({ ...row, dir, supervisor, tree, ctest }, registrations.get(request.id));
+                await batch({ ...row, dir, supervisor, tree, ctest }, registrations, trees.get(request.id));
             } catch (error) {
                 session?.failed(request);
                 throw error;
@@ -317,4 +361,4 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     return { selection: hash(path.join(dir, 'selection.json')), total: chosen.length, verifiers: proofs?.() };
 }
 
-module.exports = { prove, validate, privateRoot, verifierProofs };
+module.exports = { prove, validate, privateRoot, verifierProofs, receivers, ownerTrees };

@@ -6,7 +6,7 @@ const packages = ['lib', 'emulator', 'x86-debug', 'x86-ibmpc',
 const profiles = { xt: 'my5160', at: 'my5170', model: 'mydeskpro386', runos: 'runos' };
 
 function owner(id, name, labels) {
-    const key = id.slice(4);
+    const key = id.split('.')[0].slice(4);
     if (Object.hasOwn(profiles, key)) return profiles[key];
     if (packages.includes(key)) return key;
     if (name === 'repository.myob300-desktop-data') return 'myob300';
@@ -117,4 +117,4 @@ function partition(chosen, registrations) {
     return [...requests.values()];
 }
 
-module.exports = { partition, owner, purpose, mutations };
+module.exports = { partition, owner, purpose, mutations, packages, profiles };

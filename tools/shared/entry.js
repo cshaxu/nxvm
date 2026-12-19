@@ -74,9 +74,12 @@ function graphFiles(root, rows) {
         for (const line of fs.readFileSync(packages, 'utf8').trim().split(/\r?\n/))
             trees.add(line.split('|')[1]);
     }
-    for (const tree of trees)
+    for (const tree of trees) {
+        const index = path.join(tree, 'registrations.txt');
+        if (fs.existsSync(index)) files.push(index);
         for (const file of ['build.ninja', 'CMakeCache.txt', 'CTestTestfile.cmake'])
             files.push(path.join(tree, file));
+    }
     return Object.fromEntries(files.map(file => [file, hash(file)]));
 }
 

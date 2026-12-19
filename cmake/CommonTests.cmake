@@ -40,8 +40,8 @@ if(REPOSITORY_BUILD_WHP)
     add_executable(x86-nxvm-board-contract-whp $<TARGET_OBJECTS:x86-nxvm-board-contract-object>)
     x86_core_select_machine(x86-nxvm-board-contract-whp x86-core-whp)
     target_link_libraries(x86-nxvm-board-contract-whp PRIVATE x86-nxvm-machine)
-    add_test(NAME integration.x86-nxvm-board-contract-whp COMMAND x86-nxvm-board-contract-whp)
-    set_tests_properties(integration.x86-nxvm-board-contract-whp PROPERTIES
+    owner_test(x86-nxvm integration.x86-nxvm-board-contract-whp x86-nxvm-board-contract-whp)
+    owner_properties(integration.x86-nxvm-board-contract-whp PROPERTIES
         LABELS "integration;x86-nxvm" TIMEOUT 30)
     add_dependencies(build-common-integrations x86-nxvm-board-contract-whp)
     add_dependencies(build-common-units x86-nxvm-board-contract x86-nxvm-board-contract-whp)
@@ -50,9 +50,8 @@ if(REPOSITORY_BUILD_WHP)
 endif()
 
 if(REPOSITORY_COMMON_ONLY)
-    add_test(NAME unit.core-machine-cpu-fault-diagnostic-smoke
-        COMMAND core-machine-cpu-fault-diagnostic-smoke)
-    set_tests_properties(unit.core-machine-cpu-fault-diagnostic-smoke PROPERTIES
+    owner_test(x86-nxvm unit.core-machine-cpu-fault-diagnostic-smoke core-machine-cpu-fault-diagnostic-smoke)
+    owner_properties(unit.core-machine-cpu-fault-diagnostic-smoke PROPERTIES
         LABELS "unit;x86-nxvm" TIMEOUT 30)
 endif()
 

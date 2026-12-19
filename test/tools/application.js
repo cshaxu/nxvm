@@ -34,3 +34,32 @@ assert.deepEqual(new Set(outward(['lib']).filter(a => apps.includes(a))), new Se
 assert.deepEqual(affected(['src/app-mynes/a.c', 'tools/shared/entry.js']), []);
 assert.deepEqual(new Set(affected(['test/app-myob300/integration/desktop_native.c'])),
     new Set(['myob300', 'mypc110']));
+
+const { receivers, ownerTrees } = require('../../tools/shared/qualification.js');
+assert.deepEqual(receivers(row.id, 'mypc110'), ['mypc110']);
+assert.deepEqual(receivers('x64-common', undefined, 'lib'), ['lib']);
+assert.deepEqual(receivers('x64-xt', undefined, undefined, [], []), ['my5160']);
+assert(!receivers('x86-default', undefined, undefined, [], []).includes('x86-core-whp'));
+assert.equal(new Set(receivers(row.id, undefined, undefined, [], [])).size, 17);
+const native = receivers(row.id, undefined, undefined, whp, [{ ...row, app: 'nxvm', whp: true }]);
+assert(native.includes('x86-nxvm') && native.includes('x86-core-whp'));
+assert(!native.includes('myraidenii') && !native.includes('lib'));
+
+const fs = require('node:fs');
+const path = require('node:path');
+const tree = fs.mkdtempSync(path.resolve(__dirname, '../../build/registration-'));
+try {
+    fs.writeFileSync(path.join(tree, 'registrations.txt'),
+        'lib|test/lib|80\nx86-core-soft|test/x86-core-soft|194\nx86-core-soft|owners/x86-core-soft|1\n');
+    const [[id, link]] = ownerTrees(row.id, { tree }, ['x86-core-soft'], whp);
+    assert.equal(id, 'x64-default.x86-core-soft');
+    assert.equal(link.count, 1);
+    assert.equal(link.files.length, 1);
+    assert(link.files[0].endsWith('/owners/x86-core-soft'));
+    const [[, full]] = ownerTrees(row.id, { tree }, ['x86-core-soft']);
+    assert.equal(full.count, 195);
+    assert.equal(full.files.length, 2);
+    assert.throws(() => ownerTrees(row.id, { tree }, ['missing']), /Missing registration/);
+} finally {
+    fs.rmSync(tree, { recursive: true });
+}

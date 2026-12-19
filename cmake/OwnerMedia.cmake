@@ -3,15 +3,16 @@
 function(owner_media app mode target probe helper deadline)
     set(name "${app}.integration/${mode}")
     string(REPLACE "/" "-" work "${name}")
-    add_test(NAME "${name}" COMMAND "${REPOSITORY_TEST_NODE}"
+    string(REGEX REPLACE "-whp$" "" receiver "${app}")
+    owner_test(${receiver} "${name}" "${REPOSITORY_TEST_NODE}"
         "${CMAKE_SOURCE_DIR}/test/tools/owner_media.js" "${app}" "${mode}"
         "${REPOSITORY_QUALIFICATION_DIR}/${PROJECT_ARTIFACT_ARCHITECTURE}-${work}"
         "$<TARGET_FILE:${target}>" "$<TARGET_FILE:${probe}>" "$<TARGET_FILE:${helper}>")
-    set_tests_properties("${name}" PROPERTIES LABELS "${app};integration"
+    owner_properties("${name}" PROPERTIES LABELS "${app};integration"
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT "${deadline}")
     # Each cartridge reads its own ROM and uses an isolated workspace.
     if(NOT app STREQUAL "mynes")
-        set_tests_properties("${name}" PROPERTIES RUN_SERIAL TRUE)
+        owner_properties("${name}" PROPERTIES RUN_SERIAL TRUE)
     endif()
 endfunction()
 
@@ -47,9 +48,9 @@ elseif(REPOSITORY_BUILD_NXVM AND PROJECT_ARTIFACT_ARCHITECTURE STREQUAL "x64")
     if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "model40")
         # Within the scheduler's PC media lease, overlap the one turbo boot
         # with Standard Setup on its private desktop. Both disks use overlays.
-        set_tests_properties("integration.vm-profile-floppy-boot-matrix.${NXVM_PRODUCT_PROFILE}.ini"
+        owner_properties("integration.vm-profile-floppy-boot-matrix.${NXVM_PRODUCT_PROFILE}.ini"
             mydeskpro386.integration/setup PROPERTIES RUN_SERIAL FALSE)
-        set_tests_properties(integration.vm-model40-console-ini-smoke
+        owner_properties(integration.vm-model40-console-ini-smoke
             integration.vm-model40-frame-start-smoke integration.vm-ini-cmos-seed-smoke
             integration.session-ini-status-smoke PROPERTIES RUN_SERIAL TRUE)
     endif()

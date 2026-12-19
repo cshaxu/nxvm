@@ -26,9 +26,8 @@ add_test(NAME repository.cpu-timing-manifest
         "${CMAKE_CURRENT_BINARY_DIR}")
 set_tests_properties(repository.cpu-timing-manifest PROPERTIES LABELS "checks;repository" TIMEOUT 30)
 if(REPOSITORY_BUILD_MYOB300)
-    add_test(NAME repository.myob300-desktop-data
-        COMMAND "${REPOSITORY_TEST_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/myob300_desktop_data.js")
-    set_tests_properties(repository.myob300-desktop-data PROPERTIES LABELS "checks;repository" TIMEOUT 30)
+    owner_test(myob300 repository.myob300-desktop-data "${REPOSITORY_TEST_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/myob300_desktop_data.js")
+    owner_properties(repository.myob300-desktop-data PROPERTIES LABELS "checks;repository" TIMEOUT 30)
 endif()
 
 if(WIN32)

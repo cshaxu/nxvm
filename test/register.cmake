@@ -101,11 +101,18 @@ function(shared_register_machine_link_check corpus target)
     if(ARGC GREATER 2)
         set(contract "-DCONTRACT=${ARGV2}")
     endif()
-    add_test(NAME ${corpus}.links/${target} COMMAND "${CMAKE_COMMAND}"
+    set(check_command "${CMAKE_COMMAND}"
         "-DNM=${CMAKE_NM}" "-DOBJDUMP=${CMAKE_OBJDUMP}" "-DOWNER=${corpus}"
         "-DBINARY=$<TARGET_FILE:${target}>" ${contract}
         -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/verify_machine_links.cmake")
-    set_tests_properties(${corpus}.links/${target} PROPERTIES LABELS "unit;${corpus}" TIMEOUT 30)
+    set(name "${corpus}.links/${target}")
+    if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR AND COMMAND owner_test)
+        owner_test(${corpus} "${name}" ${check_command})
+        owner_properties("${name}" PROPERTIES LABELS "unit;${corpus}" TIMEOUT 30)
+    else()
+        add_test(NAME "${name}" COMMAND ${check_command})
+        set_tests_properties("${name}" PROPERTIES LABELS "unit;${corpus}" TIMEOUT 30)
+    endif()
 endfunction()
 
 function(shared_register_machine_contract corpus implementation)

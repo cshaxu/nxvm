@@ -10,6 +10,7 @@ project(nxvm LANGUAGES C)
 
 enable_testing()
 include(test/register.cmake)
+include(cmake/OwnerRegistration.cmake)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -278,3 +279,6 @@ if(TARGET myob300)
     repository_publish_product(myob300 myob300
         "myob300_${ob300_artifact_version}_${PROJECT_ARTIFACT_ARCHITECTURE}.exe")
 endif()
+
+register_owners()
+index_registrations()

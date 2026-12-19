@@ -135,7 +135,7 @@ tools\test.cmd full
 The PC family shares CMake fixture declarations. Only selected targets and
 their dependencies are requested. App units run on both supported widths.
 XT, AT and Model 40 add profile integrations on x64. In the union, their
-units belong to the default aggregate, while each profile adds its own
+units use their own directories in the default build, while each profile adds its own
 boot tests. A standalone graph and an aggregate link are distinct builds.
 A matching CTest name in two different builds does not prove equivalence.
 
@@ -216,7 +216,13 @@ graph, binary and input identities. Other changes require a new build.
 No automatic retry. A changed publication starts new evidence.
 Keep the original failed run. Use staged delivery for recoverability.
 
-Discovery binds cached CTest metadata to the tool and generated tree.
+CMake writes registrations.txt with owner, relative directory and count.
+Qualification selects these entries before CTest discovery. Owner roots
+reference native CTest directories without copying commands. For example,
+x64-default.mynes-list.log contains only MyNES registrations. Standalone
+package and profile IDs retain the build identifier. Each owner cache
+binds CTest and its generated registration files. The repository automation
+check consumes effective commands from the selected owner inventories.
 Configuration binds the actual Ninja RERUN_CMAKE inputs of each tree in
 .configure-inputs.txt, its toolchain, arguments and generated graph. New
 glob members invalidate through CMake's generated check. Runtime probes
