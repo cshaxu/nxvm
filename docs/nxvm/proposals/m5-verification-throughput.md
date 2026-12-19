@@ -1,5 +1,22 @@
 # Windows verification throughput
 
+## Final S7 scope
+
+The [active packet](../states/CURRENT.md) and [S6 handoff](../history/M5-T601-verification-throughput.md#s6-acceptance)
+consolidate the remaining T601 work in S7. This is the final planned
+implementation stage. Do not admit S8 or S9 separately.
+
+| Original scope | S7 obligation | Evidence for closure |
+| --- | --- | --- |
+| S7 recovery | Derive the accepted base automatically from verified receipts and pushed ancestry. Include intervening changes across owners. | Record the selected base, reason and coverage. Exercise missing, stale and uncommitted bases, changed environment and altered evidence. Expand coverage when proof is incomplete. |
+| S8 scheduling | Keep the eight component owners and nine Apps separate. Share a four-slot budget across eligible work. Serialize writers to each tree and conflicting GUI, media and WHP users. Keep performance measurements exclusive. | Reconcile each owner's planned and executed tests, resource conflicts, waits, failures and retries. Isolate the RunOS lease trace deterministically without changing guest checkpoints or deadlines. |
+| S9 equivalence | Consolidate only checks with proven identical execution. Preserve independent dependency closure, ABI and width-specific checks, required links and release identity. | Map each registration to its execution. Check commands, working directories, source and generated inputs, dependencies, toolchain, configuration, profiles, binaries, fixtures, media, environment and prerequisite state. Execute separately on uncertainty. |
+
+Keep commits separate by owner. Recovery follows the
+[execution rules](../../rules/EXECUTION.md#verification-tiers).
+Retain failed observations, investigate the cause and repeat affected
+work where evidence is invalid or missing. Never credit an unrun check.
+
 ## Outcome and clocks
 
 Aim for a repeatable **under 600 seconds** for repository Large on the
@@ -14,19 +31,16 @@ deployed checks, restoration and final receipts, including any overlap.
 Report push latency separately. A five-lane subtotal cannot stand in for
 the full scope.
 
-Report unchanged warm, representative incremental and shared rebuild costs
-separately. Compare identical starting cache states and replay the same
-change on both sides. Use isolated inputs for invalidation trials and keep
-the eight imported trees untouched. Label toolchain transition costs.
-The target applies to warm runs. Always report incremental and delivery
-times alongside it. Never infer the result from summed test durations.
+Report warm, incremental and rebuild observations separately where
+available. Use S5 timings, the S6 receipt chain and the S7 acceptance
+record. Break down preparation, configuration, compilation, linking,
+units, integration, publication and recovery by owner. Identify overlap,
+cache state, concurrency, toolchain changes and missing measurements.
+Report the four-slot challenge of 180–240 seconds separately from the
+warm target. Disclose misses and uncertainty. Unequal inputs cannot
+establish a causal speedup. One observation cannot prove repeatability.
 
 ## Cached Windows linking
-
-Next T601 continuation after RunOS T12 S4 hands off the clean tree.
-Prioritize the linking part of item 4 below. Shared owns build graph
-and delivery tools. Keep product code, ABI, frozen trees and guest
-behavior unchanged. Return the tree to RunOS before T12 LBA48.
 
 At 26ca149a7 the cached Windows run
 `run-3c668775-6f90-4e10-9464-1fdcb0ecd62c` reported 1138.221 s in
@@ -34,53 +48,30 @@ the build stage, 42 C object actions and 972 executable link actions.
 The stage includes configuration and checks. Count actions separately
 from unique targets. Serial LTRANS warnings alone do not establish cost.
 
-Candidate commits, subject to evidence and target ownership:
-
-1. Attribute relinks with Ninja explanations, graph edges and timings
-   by width, profile, root and standalone tree. Separate configuration,
-   archive changes, LTO and critical path from summed parallel work.
-2. Isolate one cause at a time. Trial narrower proven dependencies and
-   measure test link costs separately. Preserve Release LTO, PGO, strict
-   flags, standalone closure, freshness checks and required links.
-3. Compare warm no-op, test-only and matched HDC implementation edits
-   on baseline and candidate. Alternate repeated runs on one idle host
-   with identical caches at entry and the same concurrency budget.
-   Report elapsed and CPU time, action counts, tails and failures.
-4. Retain only repeatable end-to-end gains with matching test inventories,
-   complete Windows verification and publication under the clocks above.
-   Block adoption on missing coverage, stale output or regressions.
-   Otherwise close an inconclusive experiment with the candidate reverted,
-   measurements and remaining costs recorded. Do not waive the T goal.
+The [S2 record](../history/M5-T601-verification-throughput.md#s2-p8-acceptance)
+owns the completed linking investigation. These figures are historical.
 
 ## Investment order
 
-Use the following order within one S. After each experiment rank remaining
-work by measured seconds removed from the longest dependent chain per
-engineering hour, discounting failure and maintenance risk. Stop expanding
-scope when the target is demonstrated. Preserve the smaller implementation
-when savings cannot be separated from noise.
-
-| Order | Change to evaluate | Decision and evidence |
-| --- | --- | --- |
-| 1 | Establish the live inventory and time the existing path. Compare WinLibs CMake/CTest 4.3.3 with Kitware 4.4.1 in job-local environments first. | Use identical GCC, Ninja, ccache, flags, CPU budget and fixture inputs. Check the common 125 names, launch cost, Types and boundary probes. Include cache transition cost separately. Keep the faster compatible pair only after full equivalence. |
-| 2 | Chain existing commands without operator gaps. Trace nested checks and collapse proven duplicate source checks. | Compare resolved commands, directory semantics, files, generated inputs, toolchain, flags, profile, binaries, environment, fixtures, media and checkpoints. Record each registration and its execution. Unknown identity runs separately. Keep width-dependent checks and every required link. |
-| 3 | Pilot four versus eight background workers, then interleave width pipelines under one measured CPU and memory ceiling. | Partition by writer, temporary files, disks, ports, process handles, clipboard, audio, native input, private desktop and WHP ownership. One writer per tree. Retain serial constraints, isolate negative compilation and run benchmarks exclusively. Reject extra contention, paging or timeouts. |
-| 4 | Inspect Ninja links, strict direct compilation, repeated configuration and default/legacy profile builds. | Bundle compatible targets and measure persistent isolated profile caches against the cost of extra links and storage. Keep Release LTO, strict flags, independent package builds, required links and restored defaults. No product graph rewrite without demonstrated benefit. |
-| 5 | Reduce the longest remaining media and release waits. | Overlap only proven independent software probes. Preserve CMOS dependencies and actual guest input. Diagnose stalls with timestamps. A changed screenshot, early stop or timeout cannot count as success. Keep all original desktop, CRC, exit and deployed identity requirements. |
-| 6 | Reconcile the final schedule against the original and perform repository Large. | Publish raw paired timings, median, range, tail, host CPU and peak memory, failed attempts, exact planned and executed identities, output hashes and the remaining bottleneck. Document one reproducible invocation and the serial fallback. |
+Use the [T601 history](../history/M5-T601-verification-throughput.md)
+for earlier experiments. Resolve coverage and recovery failures first,
+then account for remaining waits and duplicate work in the same S7 run.
+Record further independent opportunities for owner review.
 
 ## Pilot and acceptance
 
-Keep the [original scheduling controls](../states/QUEUE.md#verification-throughput-study).
-Run one warmup and three alternating pairs for the scheduling pilot.
-Use narrow matched trials to discard poor ideas before the full comparison.
-Only a complete matched Large series can establish the time goal. Require
-median below 600 s with all retained candidate runs below the limit for a
-repeatable pass. Report every miss and unrun lane. Keep failures in the
-ledger and investigate before any repeat. If the target remains out of
-reach, report the measured floor and outstanding work for owner disposition.
+The owner cancelled the separate scheduling pilot, its warmup, three
+alternating pairs, extensions and matched Large benchmark series.
+Do not launch comparison runs to fill timing gaps or repeat completed
+experiments under the former S8 or S9 labels.
 
-Follow [execution](../../rules/EXECUTION.md#verification-tiers) throughout.
-No relaxed deadlines, dropped tests, prior-run substitutions, global PATH
-changes or dependency on another checkout. No changes to frozen components,
-guest behavior or release policy. A rule change needs separate approval.
+Use one coordinated Windows Large acceptance for S7 and T601 closure.
+Retain both Release widths and full unit inventories, x64 integration,
+specialized gates, independent builds, strict flags, LTO, PGO, existing
+media and guest checks, three WHP product checks, 19 release files and
+the RunOS preview. Preserve the imported trees, product behavior and ABI.
+
+Block closure on any failed gate, lost scope, invalid substitution or
+unexplained output change. Verify published hashes, actual remote tips,
+the final automatic base and cleanup. Once these checks pass, close T601
+against the same evidence without a second repository run for archival.

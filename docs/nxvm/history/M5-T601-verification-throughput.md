@@ -829,3 +829,119 @@ review. S7 takes the remaining recovery, scheduling and equivalence work
 originally spread across S7 to S9 in one delivery, with automatic baseline
 selection and deterministic RunOS trace isolation. Preserve separate
 owner commits and existing test limits.
+
+## S7 acceptance
+
+P1 admission and owner approval for automatic selection. P2 Shared
+automates acceptance lookup and recovery and schedules work by owner,
+dependency and resource. P3 NXVM, P4 MyNES, P5 MyRaidenII and P6 RunOS
+deliver 19 release files plus the preview. P6 also isolates firmware
+diagnostics and adds a deterministic integration regression. P7 records
+the coordinated qualification and updates the task plan.
+
+### Windows receipts
+
+- Build run-1e420650-8247-4d60-a6eb-8d6400d06441 132.955 s with 24/24
+  configuration hits. S6 configured 24 times. C objects 34 to 18,
+  including 17 outer timestamp objects and one changed firmware object,
+  zero inner compiles. EXE links 42 to 23 including 20 receivers and
+  three RunOS tests. Reused commissioned stamp evidence for all profiles.
+- Publication run-d4a646e2-0e46-4309-8476-1c19d420d513 15.490 s.
+- Tests run-3d08b0e5-ded0-47d9-88b7-996734fe5a21 1109.361 s versus
+  S6 1559.395 s. All 21 inventories reused. Same selection SHA-256
+  99989aba81d1fad8f6ab01384db9075a49599317365b877358bc766550120a97.
+  2687 executed plus 51 equivalent registrations = 2738. Units 2516,
+  integrations 186, checks 36. Both specialized gates, Model 40 probes,
+  WHP and original physical desktop requirements passed.
+- Successful stage sum 1257.806 s. First receipt start through final
+  test completion 1270.987 s including inter-command gaps, excluding Git.
+  Integration span about 661 s versus 893 s, task sums 1147.48 versus
+  1148.27 s. Span estimates use batch file completion and elapsed times.
+  No separate preparation or configure stopwatch per owner. The overall interval uses receipt wall clocks, not an external monotonic timer. No serial comparison run. No inference of repeatability, peak memory
+  or host CPU savings.
+
+### Scope and evidence
+
+With NXVM_ACCEPTED_BASE unset the first run had no verified record and
+reported the reason for full scope. On subsequent delivery the local
+build/.tools/accepted index requires this checkout, branch, origin,
+ancestor, successful full-depth pushed receipt and matching selection.
+The last technical push advances the base only after pending technical
+files are gone. Docs and push alone never establish a qualification.
+Explicit bases remain available for cumulative S/T review. The impact
+fixture covers missing evidence, private and shared edits, cumulative
+commits, failed and partial records and changed proof bytes.
+
+The launcher invocation ID no longer affects worker identity. Two
+independent command processes replayed a fixture with one successful
+repository unit receipt and one pending receipt. Only the former was
+reusable. The owner test also invalidated changed environment, command
+and log. No synthetic evidence counted in acceptance. The resume unit
+is a successful homogeneous batch. Failed batches repeat their members,
+not just one case. Specialized gates are rechecked. Preserve serial
+fallback via NXVM_JOBS=1. Run tools/delivery.cmd build, publish with
+its ID, then test with the published ID and full. Use the staged
+[workflow](../../../tools/README.md) for recovery.
+
+### Measurement by owner
+
+Seconds. Occupied estimates the union of test intervals per owner.
+Verifier cases are included in units. Other columns are sums of
+individual actions, including receiver entry compilation, changed
+firmware, receiver links and file staging and installation. Shared
+preparation, graph lookup, specialized checks and cross-owner waits
+remain in stage times. Dashes denote no attributed work. These are not
+standalone App acceptance timings.
+
+| Owner | Executed | Covered by probe | Compile | Link | Publish | Unit | Of which verifier cases | Integration | Checks | Occupied |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| emulator | 86 | 6 | — | — | — | 17.277 | 10.602 | — | — | 17.277 |
+| lib | 308 | 12 | — | — | — | 79.973 | 53.210 | 31.664 | — | 111.637 |
+| my5160 | 8 | 0 | 6.446 | 8.356 | 0.036 | 0.648 | — | 54.210 | — | 54.858 |
+| my5170 | 18 | 0 | 10.951 | 7.597 | 0.030 | 0.933 | — | 48.983 | — | 49.916 |
+| mydeskpro386 | 63 | 0 | 5.847 | 6.825 | 0.035 | 2.221 | — | 144.573 | — | 146.794 |
+| mynes | 124 | 0 | 9.420 | 2.417 | 0.019 | 54.046 | — | 226.368 | — | 262.685 |
+| myob300 | 4 | 1 | 10.457 | 9.094 | 0.051 | 0.799 | — | 113.380 | 0.492 | 114.671 |
+| mypc110 | 41 | 0 | 10.433 | 12.726 | 0.069 | 1.473 | — | 323.415 | — | 324.888 |
+| myraidenii | 30 | 0 | 9.310 | 5.646 | 0.027 | 6.920 | — | 8.399 | — | 15.319 |
+| nxvm | 128 | 0 | 10.431 | 11.738 | 0.047 | 8.126 | — | 105.234 | — | 113.360 |
+| repository | 26 | 11 | — | — | — | 2.594 | — | — | 73.514 | 76.108 |
+| runos | 27 | 0 | 21.846 | 2.213 | 0.012 | 2.320 | — | 70.796 | 0.884 | 74.000 |
+| x86-core-base | 44 | 0 | — | — | — | 3.931 | — | — | — | 3.931 |
+| x86-core-soft | 771 | 6 | — | — | — | 600.105 | 8.365 | — | — | 205.446 |
+| x86-core-whp | 21 | 0 | — | — | — | 1.227 | — | 20.068 | — | 21.295 |
+| x86-debug | 42 | 6 | — | — | — | 16.258 | 9.293 | — | — | 16.258 |
+| x86-ibmpc | 37 | 3 | — | — | — | 13.743 | 11.283 | — | — | 13.743 |
+| x86-nxvm | 909 | 6 | — | — | — | 107.967 | 31.332 | 0.390 | — | 106.482 |
+
+### Review and remaining costs
+
+1. Preserve strict ATA checkpoints, guest deadlines and nonzero exits.
+   Port 402h now emits complete short lines under one stdio call.
+   The 1024-byte bound, parked reporting and reset may flush fragments.
+   The test puts a VGA marker between ATA and PASS and requires actual
+   keyboard release. Lease 4.02 s including translated disk verification.
+   POST 2.18 s with no banner repair. An older missing ID remains
+   unclassified, without evidence of a disk protocol defect.
+2. Shared scheduling consumes the owner graph. No new App dependency,
+   backend interface or frozen tree change. Verified against ec9b0b7fd.
+3. Removed duplicate hash scans within handoff and folded only audited
+   source probes. Keep different executables, ABI and standalone proofs.
+4. Selection, equivalence and availability are separate decisions.
+   No new execution backend or mutable shared product state.
+5. Every batch names a single owner and records ordered members, claims
+   and logs. Retain failure evidence and the old S6 system mismatch.
+6. Four Soft batches occupied 205.45 s, cumulative 600.11 s versus
+   445.77 s. Parallel contention is material. The desktop sequence,
+   same-tree writer constraint and timed firmware still dominate.
+   The under-600 s and four-worker 180–240 s targets are missed.
+   Common 60 s and single-App 120 s are unproven. Do not relax gates.
+7. The new sector fixture belongs to the existing firmware integration
+   family. No duplicated product suite. Kept independent package tests.
+   Cleanup after exit removed 88 items (387017219 bytes), second scan
+   zero. NXVM retains linked receipts and diagnostic evidence through
+   T601 disposition. Keep the unrelated RunOS roadmap drafts separate.
+
+Verified automatic base after P6: b3d1a52e0621dec95edf3fd90e846f5469e9a5a7. Push steps P2 to P6 in seconds (including input and remote checks): 14.24, 16.039, 11.674, 11.453, 12.091. P3 initially stopped before push on changed planning documents. Saved those bytes, restored the tested input, verified and pushed the same commit, then restored the approved drafts for governance. No repeated technical suite.
+
+T601 closes on this coordinated acceptance under the revised proposal. No separate S8 or S9. Further opportunities include shortening the desktop critical path without changing guest work and reducing graph writer contention. No new task admitted.

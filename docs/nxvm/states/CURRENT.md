@@ -1,29 +1,8 @@
 # NXVM M5 status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation M5 T601 S7 after S6. |
-| Admission And Approval | Owner authorized automatic accepted baseline and complete per-owner qualification. No benchmark reruns. |
-| Objective | Keep accepted ancestry, continuation inputs, workload ownership and resource limits explicit. |
-| Non-goals | No changing receiver behavior, test deadlines, guest workloads, ABI, Linux or imported trees. |
-| Reference Baseline | S6 Windows receipt chain, its observed invalidation and historical S5 timings. |
-| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md) with remaining S7–S9 work consolidated in one coordinated acceptance. |
-| Files And ABI Surface | Shared tools and tests, RunOS lease integration, Windows receivers. No public interfaces. |
-| Applicable Rules | S201/S202, four guides, one writer, Windows Large and cleanup. |
-| Verification | Fixture checks for missing, stale and uncommitted bases, cross-P selection, environment and evidence changes. Full Windows release and checks. |
-| Expected Markers | No mixed batches. Automatic reason and coverage on receipts. No duplicate execution of proven identical checks. |
-| Asset Needs | Existing owner media read-only, no new assets. |
-| Reporting Requirements | Break down phases by owner and disclose timing targets and failure costs. |
-| Stop Conditions | Any lost scope, invalid substitution, unexplained release change or failed gate. |
-| Exit Criteria | Published receiver hashes, real remote checks and verified final automatic base. |
-| Original Owner Request | Eliminate mixed groups, avoid redundant work and manual baseline selection. |
-| Similar-Issue Sweep | Audit all eight component owners and nine Apps, width, graph, tool, media and task boundaries. |
-
 ## Status
 
-T601 remains open after [S6](../history/M5-T601-verification-throughput.md#s6-acceptance).
+T601 closed with [S7](../history/M5-T601-verification-throughput.md#s7-acceptance).
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -48,6 +27,7 @@ observation and broader impact analysis for follow-up. RunOS T12 retains its own
 | T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
 | T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. That acceptance used SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
+| T601 S7 | [Automatic acceptance and recovery](../history/M5-T601-verification-throughput.md#s7-acceptance). 2738 accounted for. |
 | T601 S6 | [Windows owner qualification](../history/M5-T601-verification-throughput.md#s6-acceptance). |
 | T601 S5 | [SoftPC 48618762 and Windows layer selection](../history/M5-T601-verification-throughput.md#s5-acceptance). 2736 passed. |
 | T601 S4 | [Public and nine App layers](../history/M5-T601-verification-throughput.md#s4-acceptance), Windows 2736 passed. |
