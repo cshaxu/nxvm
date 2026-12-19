@@ -50,3 +50,45 @@ repaint to S2. R8 Chain-4 and planar eligibility to S3. R11 joint
 review and final deployment to S4. T14 preview remains unchanged.
 Removed 62 temporary files after exit. RunOS retains build/t16s1
 sources, CSV and selected screenshots through M1 review.
+
+## S2 acceptance
+
+P1 316b6a4ab, RunOS P2 16ff9e99e. R7. Only mode 13 and VGA planar
+frames with reliable Board generations are candidates. Confirm the
+writer actually became the latest published slot under the exchange
+lock. A lost slot or changed view forces conversion. Clear on both
+reset paths and linear takeover. Source updates use normal routed
+dirty tracking. No generation assumption for borrowed text, direct
+linear RAM or host memory writes. No new rendering path or ABI.
+Keep complete frames for reused slots and let Window derive damage.
+T11 row repair lost at high density. S1 comparison costs did not
+justify new tracking of the linear aperture.
+
+Before editing, observed installed SP2 Overlay on a private desktop.
+At 720x400 to 800x600 the first StretchBlt covered the whole client.
+Pixel (740,90) was RGB 3a6ea5 in guest, latest, source and painted DC
+(after COLORREF conversion). Later clipped paints exclude that point.
+Shots 90 and 91 were identical before and after one delayed redraw.
+Exact login passed. This did not reproduce or resolve the earlier
+intermittent stale strip. Retain the TODO and strict native check.
+Moved Welcome right 72 pixels then closed it, exposing the underlying
+desktop correctly. S1 supplies the sustained scroll and idle evidence.
+
+Windows delivery IDs under build/run- (full UUIDs below).
+
+- Build d85ad4bc-a9a5-43fa-a188-d80a37d346d2, 40.187 s.
+- Publish 8271acbd-fbe4-4f04-ac9a-1ee39b7361c8, 8.923 s.
+- Test 0203b95d-fbeb-445d-909f-a78b9aa9597e, 47.184 s.
+- 22 batches, 27 executions including 20 integrations. Checked slot
+  publication, consumption and invalidation, guest graphics, controls,
+  SP2, DOS and linear takeover. All passed. Verified eight pins and
+  sole installed preview SHA256
+  c9d6760afca7ec047a3f46b8b92f6236e8724bd3088824d3cf8b3553e74be8f2.
+
+Separate GUI Overlay diagnostic on new code, 10 MHz QPC. 25 skips
+took 515 counts total, 837 follow-up captures took 4371106 counts.
+2.06 versus 522.23 microseconds per respective event, different
+workloads. First capture excluded. All 16 sampled 640x480 frames
+differed. Login verified after delayed redraw. No boot speed claim.
+Removed 44 binary and raw files after exit. RunOS retains compact
+probe sources, logs and PNGs in build/t16s2 through T16 audit.
