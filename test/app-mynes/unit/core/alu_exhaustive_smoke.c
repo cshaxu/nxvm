@@ -26,33 +26,28 @@ static lib_u8 expected_flags(lib_u8 a, lib_u8 value, lib_bool carry,
     return flags;
 }
 
-static void run_case(lib_u8 opcode, lib_u8 a, lib_u8 value, lib_bool carry,
-    lib_bool decimal)
+#define PROGRAM_ADDRESS 0x0200u
+
+static void run_case(core_machine *machine, lib_u8 opcode, lib_u8 a, lib_u8 value,
+    lib_bool carry, lib_bool decimal)
 {
-    lib_u8 bytes[16u + 16384u];
-    core_machine_options options = { 0 };
-    core_machine *machine = LIB_NULL;
+    const lib_u8 program[] = {
+        0xa9u, a, carry ? 0x38u : 0x18u, decimal ? 0xf8u : 0xd8u, opcode, value
+    };
     core_run_result run;
     core_observation observation;
     lib_bool subtract = opcode == 0xe9u;
     lib_u16 total = (lib_u16)a + (subtract ? (lib_u8)~value : value) +
         (carry ? 1u : 0u);
 
-    lib_memory_set(bytes, 0, sizeof(bytes));
-    bytes[0] = 'N'; bytes[1] = 'E'; bytes[2] = 'S'; bytes[3] = 0x1au;
-    bytes[4] = 1u;
-    bytes[16u] = 0xa9u; bytes[17u] = a;
-    bytes[18u] = carry ? 0x38u : 0x18u;
-    bytes[19u] = decimal ? 0xf8u : 0xd8u;
-    bytes[20u] = opcode; bytes[21u] = value;
-    bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_reset(machine, CORE_RESET_POWER) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_poke(machine, PROGRAM_ADDRESS, program, sizeof(program)) == LIB_STATUS_OK);
     lib_test_assert(core_machine_run(machine, 4u, 10u, &run) == LIB_STATUS_OK);
     lib_test_assert(!run.trap_valid && run.instructions == 4u && run.cycles == 8u);
     lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert(observation.pc == PROGRAM_ADDRESS + sizeof(program));
     lib_test_assert(observation.a == (lib_u8)total);
     lib_test_assert(observation.p == expected_flags(a, value, carry, subtract, decimal));
-    core_machine_destroy(machine);
 }
 
 int main(void)
@@ -64,12 +59,24 @@ int main(void)
     lib_u32 value;
     static const lib_u8 opcodes[] = { 0x69u, 0xe9u };
 
+    /* Reuse the cartridge, never CPU state. Reset fetches the entry
+     * address from NROM and each independent case runs in CPU RAM. */
+    static const lib_u8 rom[16u + 16384u] = {
+        'N', 'E', 'S', 0x1au, 1u,
+        [16u + 0x3ffcu] = (lib_u8)PROGRAM_ADDRESS,
+        [16u + 0x3ffdu] = PROGRAM_ADDRESS >> 8u
+    };
+    core_machine_options options = { 0 };
+    core_machine *machine = LIB_NULL;
+
+    lib_test_assert(core_machine_create(&machine, rom, sizeof(rom), &options) == LIB_STATUS_OK);
     for (opcode_index = 0u; opcode_index < sizeof(opcodes); ++opcode_index)
         for (decimal = 0u; decimal < 2u; ++decimal)
             for (carry = 0u; carry < 2u; ++carry)
                 for (a = 0u; a < 256u; ++a)
                     for (value = 0u; value < 256u; ++value)
-                        run_case(opcodes[opcode_index], (lib_u8)a, (lib_u8)value,
+                        run_case(machine, opcodes[opcode_index], (lib_u8)a, (lib_u8)value,
                             carry != 0u, decimal != 0u);
+    core_machine_destroy(machine);
     return 0;
 }
