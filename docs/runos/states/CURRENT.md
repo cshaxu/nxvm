@@ -1,5 +1,14 @@
 # RunOS status
 
+## M1 Td S6 governance
+
+Identifier Mode: Governance after S5 at owner direction.
+Insert bounded MMIO, linear display and Windows 2000 power qualification before XP. Suspend XP staging at T19 S1 P2.
+Review the queue, proposal boundaries and execution rules against f6fb5f4e6.
+Documentation only. No code, ABI, media or artifact change. P1 admission,
+P2 plan and review. Require four documentation gates, RunOS check,
+diff and remote verification. Stop on lost scope or conflicting ownership.
+
 ## Active packet
 
 | Field | Required record |
@@ -23,7 +32,7 @@
 
 ## Status
 
-M1 T19 S1 active after [T18](../history/M1-T18-acpi.md#s4-acceptance). Waiting for owner media.
+M1 T19 S1 suspended after [T18](../history/M1-T18-acpi.md#s4-acceptance). Waiting for owner media.
 
 ### S1 media prerequisite
 
