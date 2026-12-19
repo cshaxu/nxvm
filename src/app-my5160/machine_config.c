@@ -102,7 +102,9 @@ lib_status vm_profile_xt_5160_268_plan_create(
         .ports = {0u, 0u, 0u, 0u, 0u, 0u, 0x03d4u, 0x03dau}
     };
     out_profile->topology.dma_present = LIB_TRUE;
-    out_profile->topology.dma = (x86_nxvm_board_dma_wiring) {2u, 1u, 0u};
+    out_profile->topology.dma = (x86_nxvm_board_dma_wiring) {
+        .fdc_channel = 2u, .controller_count = 1u,
+        .cascade_channel = 0u};
     out_profile->topology.fdc_present = LIB_TRUE;
     out_profile->topology.fdc_drives = (x86_nxvm_board_fdc_drive_bindings) {{
         VM_PROFILE_XT_5160_268_FDD_MEDIA_ID, X86_NXVM_BOARD_MEDIA_ID_INVALID,
