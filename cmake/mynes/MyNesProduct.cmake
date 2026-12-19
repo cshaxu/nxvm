@@ -61,21 +61,21 @@ add_dependencies(mynes-test-binaries
     mynes-integration-test-binaries)
 
 add_custom_target(run-mynes-unit-tests
-    COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${CMAKE_BINARY_DIR}"
+    COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${CMAKE_BINARY_DIR}/.inventory/mynes"
         --output-on-failure --no-tests=error -L "^unit$" -R "^mynes\\.(core|machine|app)\\."
     DEPENDS mynes-unit-test-binaries
     COMMENT "Executing MyNES unit tests"
     VERBATIM)
 
 add_custom_target(run-mynes-integration-tests
-    COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${CMAKE_BINARY_DIR}"
+    COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${CMAKE_BINARY_DIR}/.inventory/mynes"
         --output-on-failure --no-tests=error -L "^integration$" -R "^mynes\\.integration\\."
     DEPENDS mynes-integration-test-binaries
     COMMENT "Executing MyNES integration tests"
     VERBATIM)
 
 add_custom_target(run-mynes-tests
-    COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${CMAKE_BINARY_DIR}"
+    COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${CMAKE_BINARY_DIR}/.inventory/mynes"
         --output-on-failure --no-tests=error -R "^mynes\\."
     DEPENDS mynes-test-binaries
     COMMENT "Executing MyNES product tests"
