@@ -72,3 +72,30 @@ within the single observed transfer. Raw staging is not equivalent for
 observable VGA state. Preserve existing port completion tests for S3.
 No production or ABI changes, same T14 deployed preview. Removed local
 executables, keep build/t15s2 fixture sources and logs through S4.
+
+## S3 acceptance
+
+P1 2480f7b8e. R9. Ran a private protected-mode paged WHP fixture.
+Indexed 0F02h word OUT to 3C4h, routed byte store, IN/OUT at 3C5h,
+word IN at 3C4h, another routed store, dword IN/OUT at 1F0h. Each
+accepted port operation completed exactly once before the next effect,
+with its own width, direction and port. Verified stored values
+12340FAAh, 1234BBCCh and 56789ABCh, carry, and HLT. Second execution
+refused final OUT. Six submissions, five completions, terminal error
+and no replay. Retain mix.c under build/t15s3 through S4. Existing
+REP INS/OUTS contract checks remain separate.
+
+[Joint probe](../etc/m1-vga-access.md#joint-port-and-memory-opportunities).
+In the installed phase, 53256 of 57512 inspected successors reached
+a return. Zero eligible immediate byte memory or recognized DX
+transfers. Other 4256 unresolved. In the synthetic barrier case both
+separate and joint grants saw 32+16 exits. c15 handled 27412 scalar
+writes but saved only 8 ms in its port interval vs c1, s15 saved
+22 ms vs s1. Overall windows changed from 3.779 to 3.731
+and 2.671 to 3.128 s respectively. No consistent benefit.
+
+whp_port needs a current I/O descriptor. whp_complete uses its exact
+port, size and direction. A preceding MMIO exit supplies none of these.
+Do not borrow stale completion state or execute through RET. Retain
+SDK and T14 preview without a new runtime branch, ABI or release input.
+Removed diagnostic executable.
