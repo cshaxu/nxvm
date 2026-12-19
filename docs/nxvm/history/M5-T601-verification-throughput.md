@@ -1117,3 +1117,575 @@ Build start to test finish 707.94 s. 303 scheduling units, 2604 executions and 1
 | x86-debug | 36 | 12 | 0 | 20.52 | 0 | 20.52 |
 | x86-ibmpc | 28 | 12 | 0 | 10.72 | 0 | 10.72 |
 | x86-nxvm | 898 | 17 | 0 | 157.62 | 0.38 | 73.03 |
+
+## S11 acceptance
+
+The owner approved continuing S10 through S11 and closing T601 with this coordinated Windows acceptance. Main integrated resource scheduling and test-only inputs. Cost handled failed unit evidence. Listing isolated slot roots. Verifier independently reviewed dependencies and produced the complexity inventory. No new controls or pilot.
+
+- Scheduler dispatches one case per integration or governance task, preserves CTest dependencies and independent bounded unit suites. Four private CTest roots replaced 303. A slot is reassigned only after supervisor closure. Each task owns its log, JUnit, name file and receipt. Independently named Win32 desktops can overlap. Portable probes took 155.208 and 128.313 s, with 155.21 s combined occupation vs 261.13 s in S10. Shared native input, firmware, mutable profile and MIDI leases remain. RunOS completed 20 integration cases in 42.83 occupied seconds, including SP2 in 28.212 s.
+- Explicit full continuation of an unchanged all-product publication can distinguish edits to named test scripts and non-frozen test manifests. Same checkout, stable names and fixed inputs, intact graphs and output identities remain required. Source-scanning gates and affected checks rerun. Manifest changes invalidate the owning unit set. Unrecognized changes require a build. One failed unit shard can supply individual passes only with matching complete selection, JUnit, command and log evidence. Dependencies, untrusted data, timeouts or chained partial retries require a fresh affected suite. No fabricated aggregate pass. Shared media digests are computed once per path within the session.
+- Initial build run-1dd91b25-7593-4097-84a2-9a99a973384f refreshed configuration after changing GraphCache and cost 245.217 s. Publish run-fcd9ff3a-1992-40c1-a3f7-2b00bc365c95 took 9.183 s. Test run-7447de9e-5ba4-4396-a9c6-9d6189c35368 stopped at 267.643 s. A negative fixture rejected the changed diagnostic for nonzero failures. Restored the existing error and moved repository unit checks ahead of long suites. The verifier itself changed, so the original receipt was ineligible. The parser identified the one actual failure separately from the other passing case in that log. First build through corrected acceptance took 1292.063 s.
+- Technical delivery 97ded8c1b, 33f8ebd7c, 2ed7a1c9f, 44409a1c0 and d7ede534f verified against origin/master. Automatic accepted base d7ede534fd14dca29566598463403037cc4107ee via run-113c26c3-aee3-4713-a3b7-dfcfb05a8027. No source or frozen changes in S10/S11 outside test and build tooling. After process exit removed 96 disposable targets (387302463 bytes), rescan zero. Retain failure and handoff receipts for audit and persistent build caches. Main retires build/t601fin after archive push. Seven unrelated RunOS planning files remain with their original owner.
+
+Build, publication and final test seconds by receipt
+
+- run-e269ee86-f6c3-42af-843f-a48f763e9f64 72.47 s
+- run-5a2a7884-bd33-4166-adf4-f7d8936f18bd 8.008 s
+- run-98a0cdb4-b706-4b29-a21f-dd59caa6ad5b 651.046 s
+
+Build start to test finish 740.41 s. 303 scheduling units, 2604 executions and 134 equivalences. Selection 99989aba81d1fad8f6ab01384db9075a49599317365b877358bc766550120a97. Selected work accumulated 2377.25 s over 597.69 s of occupied intervals. Per-owner columns sum elapsed seconds by phase and merge overlapping intervals for occupied time. Other gates and publication are outside these intervals.
+
+|Owner|Executed|Equivalent|Checks|Unit|Integration|Occupied|
+|---|---:|---:|---:|---:|---:|---:|
+| emulator | 80 | 12 | 0 | 44.68 | 0 | 44.68 |
+| lib | 290 | 30 | 0 | 189.69 | 37.23 | 144.31 |
+| my5160 | 8 | 0 | 0 | 0.91 | 57.07 | 57.98 |
+| my5170 | 18 | 0 | 0 | 1.39 | 52.36 | 53.75 |
+| mydeskpro386 | 63 | 0 | 0 | 4.63 | 151.98 | 110.25 |
+| mynes | 124 | 0 | 0 | 72.33 | 241.32 | 251.35 |
+| myob300 | 4 | 1 | 0.41 | 1.22 | 128.31 | 129.95 |
+| mypc110 | 41 | 0 | 0 | 3.13 | 363.59 | 204.1 |
+| myraidenii | 30 | 0 | 0 | 13.71 | 9.79 | 23.49 |
+| nxvm | 128 | 0 | 0 | 20.76 | 182.16 | 92.79 |
+| repository | 26 | 11 | 103.47 | 5.65 | 0 | 34.98 |
+| runos | 27 | 0 | 1.17 | 4.72 | 75.45 | 48.72 |
+| x86-core-base | 38 | 6 | 0 | 8.44 | 0 | 8.44 |
+| x86-core-soft | 744 | 33 | 0 | 366.94 | 0 | 159.81 |
+| x86-core-whp | 21 | 0 | 0 | 2.59 | 21.27 | 16.47 |
+| x86-debug | 36 | 12 | 0 | 25.18 | 0 | 25.18 |
+| x86-ibmpc | 28 | 12 | 0 | 14.94 | 0 | 14.94 |
+| x86-nxvm | 898 | 17 | 0 | 170.06 | 0.72 | 80.33 |
+
+### T601 cumulative review
+
+Scope begins at the parent of dc316df97. Account for M5 T601 commits through the S11 technical snapshot, separating other products' interleaved tasks and Td. The changed-function inventory below includes the final pending source bytes used in qualification. The same Windows Release evidence serves S11 and task closure.
+
+1. Boundary checks pass. Git ancestry and impact own scope. Changed manifest entries fail before assembly. Full package checks still own directory completeness. Publication verifies identity before install and journal rollback. See test/tools/impact.js, publication.js and handoff.js. No retry loop, timeout increase or guest fallback.
+2. Layering passes. App entries provide timestamps to the imported composition contract. Guest firmware owns complete debug lines. Tool entry owns handoff, graph and qualification. Qualification consumes owner selection, scheduling, coverage and recovery. No application depends on the delivery tool, no Soft-to-WHP dependency. The reviewed 48618762 sync remains intact.
+3. Redundancy review passes with tool growth disclosed. From T-only numstat including pending files the churn is +2012/-340 in tools/shared, +791/-144 in test/tools and +784/-229 in cmake. These are cumulative edits, not net product size. Shared result recording serves sync and async child lifetimes. Inventory and source checks reuse exact proven inputs. Independent ABI, executable, package and fixture behavior retains separate proof.
+4. Complexity review retains explicit costs. The deployed boot probe adds real receiver scenarios (C peak 68 to 72). JS now covers staged delivery, journal recovery, scope and handoff, with entry main at 59. CMake build_graph at 39 handles graph combinations, proof and cache state. Removed the former checks loop and duplicated command enumeration. Scheduling decisions remain centralized. High entry complexity is a maintenance cost. Avoid extending this dispatcher for new App features.
+5. Traceability passes. See S1 through S10 above, including S7 firmware trace handling and S9 failures. S11 worker closure precedes slot release. Failure drains running children and persists the ledger. Untouched source receipts distinguish actual execution, inherited cases and rejected evidence. Final checks preserve strict compiler, static, manifest, negative, dual ABI and native product requirements.
+6. Performance evidence passes with unmet targets. Single coordinated Windows Release per stage with four slots, history only per owner. Build to success 1312.956 s S8, 1353.369 s S9 including SP2 recovery, 707.94 s S10 and 740.41 s S11 for final inputs. S11 vs S10 build +24.532 s, unit occupation +24.72 s, integration occupation -21.87 s. Four slots busy 2377.25 / (4 x 597.69) = 99.44% during occupied intervals. This measures concurrent waits as well as execution, not CPU utilization. S11 case work alone would require 594.31 s at the same observed task durations and perfect packing. Ten-minute full and three-to-four-minute four-slot goals remain unmet. No inference about standalone App, common-only times or actual guest speed. Host CPU, spread and repeated-run statistics unavailable under the no-benchmark directive. Prior failures and recovery costs remain in the record.
+7. Coverage passes. test/tools/owners.js includes partial.js, coverage.js checks concurrent writers and slot reuse, handoff.js exercises leaf invalidation and impact.js checks changed manifest entries. Every required graph/group/name matched the historical selection exactly once by actual execution or approved mapping. Full release inventory, both ABI units, standalone graphs, integrations, existing PGO configuration on both default Release graphs and negative gates, 550 direct strict rows and original guest assertions retained. No skips. Formal publisher and preview came from the checked inputs, verification scoped to Windows. Further optimization should target actual per-case costs and configure invalidation, not more slots alone.
+
+### T601 changed functions
+
+From dc316df97 parent through ca8c0e098, 107 M5 T601 commits. Other commits excluded (93). Discontinuous file versions form separate intervals. WT denotes pending technical inputs. Changes cancelled within an interval are omitted. No build or benchmark.
+
+WT inputs `cmake/GraphCache.cmake`, `test/tools/coverage.js`, `test/tools/handoff.js`, `test/tools/owners.js`, `tools/shared/coverage.js`, `tools/shared/entry.js`, `tools/shared/handoff.js`, `tools/shared/qualification.js`, `tools/shared/recovery.js`, `tools/shared/schedule.js`, `test/tools/partial.js`.
+
+Fixed source method (all branches, no preprocessing or execution). C counts one plus if, for, while including do conditions, nondefault case, ternary and short-circuit operators. JS Acorn AST adds catches, optional chains and logical assignments, counting nested functions separately. CMake counts one plus if, elseif and loops. CMD counts one plus line-leading if and for and logical operators. Top-level script rows exclude named function decisions. Anonymous callbacks pair by enclosing function, inferred name and occurrence. C and CMake are lexical estimates. A dash marks absence.
+
+| Changed paths | Decisions | Peak | Highest |
+| --- | ---: | ---: | --- |
+| Before All | 1169 | 124 | cmake/nxvm/NxvmProduct.cmake (file) |
+| Before C | 474 | 68 | test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c main |
+| Before JS | 234 | 39 | test/app-myob300/integration/desktop_probe.js observe |
+| Before CMake | 11 | 6 | cmake/PublishProducts.cmake repository_publish_product |
+| After All | 2142 | 128 | cmake/nxvm/NxvmProduct.cmake (file) |
+| After C | 555 | 72 | test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c main |
+| After JS | 943 | 59 | tools/shared/entry.js main |
+| After CMake | 69 | 39 | cmake/BuildProducts.cmake build_graph |
+
+| Path | Function | Before | After |
+| --- | --- | ---: | ---: |
+| `CMakeLists.txt (S1 P21 to S2 P3)` | `(file)` | 28 | 34 |
+| `CMakeLists.txt (S4 P4 to S6 P2)` | `(file)` | 35 | 53 |
+| `CMakeLists.txt (S4 P4 to S6 P2)` | `repository_common_directory` | — | 4 |
+| `app-runos/CMakeLists.txt` | `(file)` | 3 | 4 |
+| `app-runos/test/CMakeLists.txt (S1 P23 to S1 P23)` | `(file)` | 13 | 15 |
+| `app-runos/test/CMakeLists.txt (S3 P6 to S3 P6)` | `(file)` | 17 | 18 |
+| `app-runos/test/integration/product/native.c` | `interact` | 16 | 21 |
+| `app-runos/test/integration/product/native.c` | `wmain` | 16 | 19 |
+| `app-runos/test/integration/product/native.c` | `prepared` | — | 15 |
+| `app-runos/test/integration/product/native.c` | `boot_sp2` | — | 11 |
+| `app-runos/test/integration/product/windows.cjs` | `(module)` | — | 1 |
+| `app-runos/test/integration/product/windows.cjs` | `run` | — | 1 |
+| `app-runos/test/integration/product/windows.cjs` | `main` | — | 10 |
+| `app-runos/test/integration/product/windows.cjs` | `catch` | — | 1 |
+| `app-runos/tools/firmware.cmake` | `(file)` | 9 | 9 |
+| `cmake/BuildEnvironment.cmake` | `(file)` | 6 | 6 |
+| `cmake/BuildEnvironment.cmake` | `repository_cache_lto` | — | 5 |
+| `cmake/BuildProducts.cmake` | `(file)` | 13 | 20 |
+| `cmake/BuildProducts.cmake` | `build_graph` | — | 39 |
+| `cmake/CommonTests.cmake` | `(file)` | — | 8 |
+| `cmake/GraphCache.cmake` | `graph_key` | — | 3 |
+| `cmake/GraphCache.cmake` | `configure_graph` | — | 3 |
+| `cmake/GraphCache.cmake` | `(file)` | — | 4 |
+| `cmake/OwnerMedia.cmake` | `owner_media` | — | 2 |
+| `cmake/OwnerMedia.cmake` | `(file)` | — | 12 |
+| `cmake/PublishProduct.cmake` | `(file)` | 2 | 2 |
+| `cmake/PublishProducts.cmake` | `repository_publish_product` | 6 | 9 |
+| `cmake/PublishProducts.cmake` | `(file)` | 1 | 1 |
+| `cmake/QualificationTargets.cmake (S1 P21 to S1 P24)` | `(file)` | — | 9 |
+| `cmake/QualificationTargets.cmake (S4 P4 to S5 P2)` | `(file)` | 9 | 14 |
+| `cmake/WindowsToolchainVersion.cmake` | `(file)` | — | 4 |
+| `cmake/nxvm/NxvmProduct.cmake` | `nxvm_product_request` | 1 | — |
+| `cmake/nxvm/NxvmProduct.cmake` | `nxvm_select_service` | 2 | — |
+| `cmake/nxvm/NxvmProduct.cmake` | `nxvm_add_service_integration` | 2 | 2 |
+| `cmake/nxvm/NxvmProduct.cmake` | `project_add_console_integration_test` | 1 | 3 |
+| `cmake/nxvm/NxvmProduct.cmake` | `(file)` | 124 | 128 |
+| `cmake/nxvm/NxvmProductProfile.cmake` | `nxvm_require_profile_asset` | 3 | — |
+| `cmake/nxvm/NxvmProductProfile.cmake` | `nxvm_require_manifest` | 3 | — |
+| `cmake/nxvm/NxvmProductProfile.cmake` | `(file)` | 5 | 4 |
+| `cmake/nxvm/NxvmRepositoryTests.cmake` | `(file)` | 1 | 2 |
+| `cmake/nxvm/NxvmTimingTests.cmake` | `(file)` | 7 | 8 |
+| `cmake/nxvm/PcPolicy.cmake` | `nxvm_product_request` | — | 1 |
+| `cmake/nxvm/PcPolicy.cmake` | `nxvm_select_service` | — | 2 |
+| `cmake/nxvm/PcPolicy.cmake` | `(file)` | — | 1 |
+| `cmake/nxvm/PcTestSession.cmake` | `(file)` | — | 2 |
+| `cmake/nxvm/PortableProbe.cmake` | `(file)` | — | 5 |
+| `cmake/nxvm/ProfileAssets.cmake` | `nxvm_require_profile_asset` | — | 3 |
+| `cmake/nxvm/ProfileAssets.cmake` | `nxvm_require_manifest` | — | 3 |
+| `cmake/nxvm/ProfileAssets.cmake` | `(file)` | — | 2 |
+| `cmake/nxvm/tests/verify_registration_formats.cmake` | `check` | — | 4 |
+| `cmake/nxvm/tests/verify_registration_formats.cmake` | `(file)` | — | 3 |
+| `cmake/nxvm/verify_unit_test_registration.cmake` | `(file)` | 19 | 19 |
+| `src/app-my5160/main.c` | `main` | 1 | 1 |
+| `src/app-my5170/main.c` | `main` | 1 | 1 |
+| `src/app-mydeskpro386/main.c` | `main` | 1 | 1 |
+| `src/app-mynes/product/composition.c` | `app_composition_run` | 6 | 6 |
+| `src/app-mynes/product/main.c` | `main` | 2 | 2 |
+| `src/app-myob300/main.c` | `main` | 1 | 1 |
+| `src/app-mypc110/main.c` | `main` | 1 | 1 |
+| `src/app-myraidenii/product/composition.c` | `myraidenii_product_run` | 9 | 9 |
+| `src/app-myraidenii/product/main.c` | `main` | 3 | 3 |
+| `src/app-nxvm/main.c` | `main` | 1 | 1 |
+| `src/app-runos/firmware/firmware.c` | `reset` | 1 | 1 |
+| `src/app-runos/firmware/firmware.c` | `debug_write` | 2 | 3 |
+| `src/app-runos/firmware/firmware.c` | `runos_firmware_report` | 5 | 5 |
+| `src/app-runos/firmware/firmware.c` | `flush_trace` | — | 2 |
+| `src/app-runos/product/main.c` | `interactive` | 2 | 2 |
+| `src/emulator/product/CMakeLists.txt` | `(file)` | 1 | 1 |
+| `src/emulator/product/composition.c` | `emulator_product_run` | 18 | 19 |
+| `src/x86-ibmpc/product/entry.c` | `x86_ibmpc_product_run` | 6 | 6 |
+| `src/x86-nxvm/product/startup.c` | `x86_nxvm_product_run` | 9 | 9 |
+| `test/app-mynes/unit/product/composition_smoke.c` | `main` | 1 | 1 |
+| `test/app-myob300/CMakeLists.txt` | `(file)` | 7 | 3 |
+| `test/app-myob300/integration/desktop_native.c` | `visit_window` | 5 | 6 |
+| `test/app-myob300/integration/desktop_native.c` | `wmain` | 36 | 37 |
+| `test/app-myob300/integration/desktop_probe.js` | `(module)` | 2 | 2 |
+| `test/app-myob300/integration/desktop_probe.js` | `options` | 15 | 15 |
+| `test/app-myob300/integration/desktop_probe.js` | `observe` | 39 | 46 |
+| `test/app-myob300/integration/desktop_probe.js` | `observe.wait#4` | 1 | 3 |
+| `test/app-myob300/integration/desktop_probe.js` | `observe.wait#5` | 1 | 1 |
+| `test/app-myob300/integration/desktop_probe.js` | `observe.wait#6` | 2 | 1 |
+| `test/app-myob300/integration/desktop_probe.js` | `observe.wait#7` | 1 | 2 |
+| `test/app-myob300/integration/desktop_probe.js` | `observe.wait#8` | 2 | 1 |
+| `test/app-myob300/integration/desktop_probe.js` | `run` | 11 | 23 |
+| `test/app-myob300/integration/desktop_probe.js` | `observe.wait#9` | — | 2 |
+| `test/app-myob300/integration/desktop_probe.js` | `run.some` | — | 1 |
+| `test/app-myraidenii/unit/product/composition_smoke.c` | `main` | 29 | 29 |
+| `test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c` | `boot_monitor_prompt` | 7 | 7 |
+| `test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c` | `main` | 68 | 72 |
+| `test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c` | `expect_console` | — | 6 |
+| `test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c` | `qualify_guest` | — | 27 |
+| `test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c` | `qualification` | — | 7 |
+| `test/app-nxvm/diagnostic/product/private_desktop.c` | `wmain` | — | 9 |
+| `test/app-runos/integration/product/lease.cjs` | `(module)` | 1 | 2 |
+| `test/app-runos/integration/product/lease.cjs` | `exercise` | 4 | 4 |
+| `test/app-runos/integration/product/lease.cjs` | `launch` | 9 | 12 |
+| `test/app-runos/integration/product/post.cjs` | `(module)` | 2 | 2 |
+| `test/app-runos/integration/product/post.cjs` | `exercise` | 10 | 9 |
+| `test/app-runos/integration/product/windows.cjs` | `(module)` | 1 | 2 |
+| `test/emulator/product/composition_smoke.c` | `composition_run_formats_app_opening` | 6 | 3 |
+| `test/lib/base/linux/sync_smoke.c` | `main` | 24 | 25 |
+| `test/lib/base/win32/sync_smoke.c` | `main` | 18 | 19 |
+| `test/lib/console-broker/win32/broker_blocking_gate_smoke.c` | `tracked_create` | 3 | — |
+| `test/lib/console-broker/win32/broker_blocking_gate_smoke.c` | `tracked_destroy` | 2 | — |
+| `test/lib/console-broker/win32/broker_blocking_gate_smoke.c` | `tracked_enter` | 2 | — |
+| `test/lib/console/console_blocking_gate_smoke.c` | `tracked_create` | 3 | — |
+| `test/lib/console/console_blocking_gate_smoke.c` | `tracked_destroy` | 2 | — |
+| `test/lib/console/console_blocking_gate_smoke.c` | `tracked_enter` | 2 | — |
+| `test/lib/fixtures/blocking_gate_interface.h` | `tracked_create` | — | 3 |
+| `test/lib/fixtures/blocking_gate_interface.h` | `tracked_destroy` | — | 2 |
+| `test/lib/fixtures/blocking_gate_interface.h` | `tracked_enter` | — | 2 |
+| `test/lib/fixtures/keyboard_capture_interface.h` | `capture_event` | — | 8 |
+| `test/lib/fixtures/keyboard_capture_interface.h` | `key_sequence` | — | 2 |
+| `test/lib/fixtures/keyboard_capture_interface.h` | `no_failure` | — | 1 |
+| `test/lib/fixtures/keyboard_capture_interface.h` | `no_join` | — | 1 |
+| `test/lib/fixtures/keyboard_capture_interface.h` | `no_dispose` | — | 1 |
+| `test/lib/kvm-console/win32/console_keyboard_lifetime_smoke.c` | `capture_event` | 8 | — |
+| `test/lib/kvm-console/win32/console_keyboard_lifetime_smoke.c` | `key_sequence` | 2 | — |
+| `test/lib/kvm-console/win32/console_keyboard_lifetime_smoke.c` | `no_failure` | 1 | — |
+| `test/lib/kvm-console/win32/console_keyboard_lifetime_smoke.c` | `no_join` | 1 | — |
+| `test/lib/kvm-console/win32/console_keyboard_lifetime_smoke.c` | `no_dispose` | 1 | — |
+| `test/lib/kvm-window/win32/window_keyboard_lifetime_smoke.c` | `capture_event` | 8 | — |
+| `test/lib/kvm-window/win32/window_keyboard_lifetime_smoke.c` | `key_sequence` | 2 | — |
+| `test/lib/kvm-window/win32/window_keyboard_lifetime_smoke.c` | `no_failure` | 1 | — |
+| `test/lib/kvm-window/win32/window_keyboard_lifetime_smoke.c` | `no_join` | 1 | — |
+| `test/lib/kvm-window/win32/window_keyboard_lifetime_smoke.c` | `no_dispose` | 1 | — |
+| `test/lib/storage/storage_read_smoke.c` | `changed` | 3 | 4 |
+| `test/lib/storage/storage_read_smoke.c` | `main` | 6 | 8 |
+| `test/lib/storage/storage_read_smoke.c` | `tail` | — | 2 |
+| `test/tools/CMakeLists.txt` | `(file)` | 5 | 8 |
+| `test/tools/application.js` | `(module)` | — | 6 |
+| `test/tools/application.js` | `filter` | — | 1 |
+| `test/tools/application.js` | `filter#2` | — | 1 |
+| `test/tools/build_cleanup.js` | `(module)` | 9 | 9 |
+| `test/tools/coverage.js` | `(module)` | — | 5 |
+| `test/tools/coverage.js` | `entry` | — | 1 |
+| `test/tools/coverage.js` | `parse` | — | 1 |
+| `test/tools/coverage.js` | `map` | — | 1 |
+| `test/tools/coverage.js` | `map#2` | — | 1 |
+| `test/tools/coverage.js` | `map#3` | — | 1 |
+| `test/tools/coverage.js` | `throws` | — | 1 |
+| `test/tools/coverage.js` | `throws#2` | — | 1 |
+| `test/tools/coverage.js` | `isolatedWriters` | — | 6 |
+| `test/tools/coverage.js` | `isolatedWriters.run` | — | 1 |
+| `test/tools/coverage.js` | `catch` | — | 1 |
+| `test/tools/handoff.js` | `(module)` | — | 1 |
+| `test/tools/handoff.js` | `exercise` | — | 1 |
+| `test/tools/handoff.js` | `exercise.act` | — | 1 |
+| `test/tools/handoff.js` | `exercise.rejects` | — | 1 |
+| `test/tools/handoff.js` | `exercise.rejects#2` | — | 1 |
+| `test/tools/handoff.js` | `exercise.rejects#3` | — | 1 |
+| `test/tools/handoff.js` | `exercise.rejects#4` | — | 1 |
+| `test/tools/handoff.js` | `exercise.rejects#5` | — | 1 |
+| `test/tools/handoff.js` | `finally` | — | 1 |
+| `test/tools/impact.js (S1 P32 to S1 P32)` | `(module)` | — | 2 |
+| `test/tools/impact.js (S1 P32 to S1 P32)` | `write` | — | 1 |
+| `test/tools/impact.js (S1 P32 to S1 P32)` | `throws` | — | 1 |
+| `test/tools/impact.js (S7 P2 to S10 P3)` | `(module)` | 3 | 3 |
+| `test/tools/impact.js (S7 P2 to S10 P3)` | `throws#2` | — | 1 |
+| `test/tools/owner_media.js` | `(module)` | — | 4 |
+| `test/tools/owner_media.js` | `run` | — | 1 |
+| `test/tools/owner_media.js` | `nes` | — | 6 |
+| `test/tools/owner_media.js` | `desktop` | — | 15 |
+| `test/tools/owner_media.js` | `desktop.some` | — | 1 |
+| `test/tools/owner_media.js` | `guest` | — | 5 |
+| `test/tools/owner_media.js` | `guest.filter` | — | 1 |
+| `test/tools/owner_media.js` | `guest.map` | — | 1 |
+| `test/tools/owners.js` | `(module)` | — | 1 |
+| `test/tools/owners.js` | `map` | — | 1 |
+| `test/tools/owners.js` | `map#2` | — | 1 |
+| `test/tools/owners.js` | `checkEquivalence` | — | 1 |
+| `test/tools/owners.js` | `checkEquivalence.map` | — | 2 |
+| `test/tools/owners.js` | `checkEquivalence.map#2` | — | 1 |
+| `test/tools/owners.js` | `check` | — | 2 |
+| `test/tools/owners.js` | `check.map` | — | 1 |
+| `test/tools/owners.js` | `check.map#2` | — | 1 |
+| `test/tools/owners.js` | `check.map#3` | — | 1 |
+| `test/tools/owners.js` | `check.schedule` | — | 1 |
+| `test/tools/owners.js` | `check.schedule.Promise` | — | 1 |
+| `test/tools/owners.js` | `check.map#4` | — | 1 |
+| `test/tools/owners.js` | `check.schedule#2` | — | 1 |
+| `test/tools/owners.js` | `check.schedule#2.Promise` | — | 1 |
+| `test/tools/owners.js` | `check.schedule#3` | — | 1 |
+| `test/tools/owners.js` | `check.schedule#3.Promise` | — | 1 |
+| `test/tools/owners.js` | `check.start` | — | 1 |
+| `test/tools/owners.js` | `check.resume` | — | 1 |
+| `test/tools/owners.js` | `finally` | — | 1 |
+| `test/tools/partial.js` | `(module)` | — | 2 |
+| `test/tools/partial.js` | `map` | — | 1 |
+| `test/tools/partial.js` | `start` | — | 1 |
+| `test/tools/partial.js` | `fresh` | — | 1 |
+| `test/tools/partial.js` | `fixture` | — | 5 |
+| `test/tools/publication.js` | `(module)` | — | 1 |
+| `test/tools/publication.js` | `file` | — | 1 |
+| `test/tools/publication.js` | `put` | — | 1 |
+| `test/tools/publication.js` | `read` | — | 1 |
+| `test/tools/publication.js` | `map` | — | 1 |
+| `test/tools/publication.js` | `linkSync` | — | 2 |
+| `test/tools/publication.js` | `throws` | — | 1 |
+| `test/tools/publication.js` | `throws#2` | — | 1 |
+| `test/tools/publication.js` | `throws#3` | — | 1 |
+| `test/tools/publication.js` | `throws#3.map` | — | 1 |
+| `test/tools/publication.js` | `throws#4` | — | 1 |
+| `test/tools/publication.js` | `throws#5` | — | 1 |
+| `test/tools/publication.js` | `throws#6` | — | 1 |
+| `test/tools/publication.js` | `throws#7` | — | 1 |
+| `test/tools/publication.js` | `throws#8` | — | 1 |
+| `test/tools/verify_automation.cmake` | `(file)` | 5 | 8 |
+| `test/tools/verify_line_endings.cmake` | `(file)` | 6 | 6 |
+| `test/tools/verify_windows.js` | `(module)` | — | 2 |
+| `test/tools/verify_windows.js` | `map` | — | 1 |
+| `test/tools/verify_windows.js` | `throws` | — | 1 |
+| `test/tools/verify_windows.js` | `throws#2` | — | 1 |
+| `test/tools/verify_windows.js` | `throws#3` | — | 1 |
+| `test/tools/verify_windows.js` | `throws#4` | — | 1 |
+| `test/verify_test_boundaries.cmake` | `(file)` | 43 | 43 |
+| `test/x86-core-soft/cpu/cpu_v30_block_transfer_smoke.c` | `v30_block_prepare` | 2 | 2 |
+| `test/x86-core-soft/cpu/cpu_v30_block_transfer_smoke.c` | `v30_block_cases` | 44 | 44 |
+| `test/x86-core-soft/cpu/cpu_v30_block_transfer_smoke.c` | `v30_block_pattern` | — | 1 |
+| `test/x86-core-soft/cpu/cpu_v30_block_transfer_smoke.c` | `v30_block_restart_cpu` | — | 1 |
+| `test/x86-core-soft/cpu/cpu_v30_block_transfer_smoke.c` | `v30_block_restore` | — | 2 |
+| `test/x86-core-soft/cpu/cpu_v30_block_transfer_smoke.c` | `v30_block_restore_case` | — | 3 |
+| `test/x86-core-soft/cpu/support/cpu_v30_memory_fixture.h` | `v30_memory_restart` | 1 | 4 |
+| `test/x86-debug/xasm32/xasm32_bounds_smoke.c` | `main` | 18 | 9 |
+| `test/x86-debug/xasm32/xasm32_bounds_smoke.c` | `scan_map` | — | 6 |
+| `test/x86-debug/xasm32/xasm32_smoke.c` | `main` | 32 | 32 |
+| `test/x86-ibmpc/product/entry_smoke.c` | `emulator_product_run` | 12 | 13 |
+| `test/x86-ibmpc/product/entry_smoke.c` | `main` | 17 | 17 |
+| `test/x86-nxvm/product/startup_smoke.c` | `x86_ibmpc_product_run` | 14 | 15 |
+| `test/x86-nxvm/product/startup_smoke.c` | `main` | 45 | 45 |
+| `tools/build.cmd` | `(file)` | 12 | 12 |
+| `tools/delivery.cmd` | `(file)` | — | 2 |
+| `tools/mynes/measure_performance.js` | `(module)` | 3 | 3 |
+| `tools/mynes/measure_performance.js` | `measure` | 19 | 19 |
+| `tools/mynes/verify_shared_standalone.cmake` | `(file)` | 19 | 19 |
+| `tools/myraidenii/selected_set_startup_probe.js` | `(module)` | 1 | 1 |
+| `tools/myraidenii/selected_set_startup_probe.js` | `supervisor` | 3 | 3 |
+| `tools/nxvm/research/bochx/bochx_manifest_check.cmake` | `(file)` | 16 | 16 |
+| `tools/nxvm/verification_audit.js` | `(module)` | 3 | 3 |
+| `tools/nxvm/verification_audit.js` | `readCases` | 17 | — |
+| `tools/nxvm/verification_audit.js` | `readCases.map` | 1 | — |
+| `tools/nxvm/verification_audit.js` | `readCases.every` | 1 | — |
+| `tools/nxvm/verification_pair.js` | `(module)` | 4 | 4 |
+| `tools/nxvm/verification_pair.js` | `plan` | 7 | 7 |
+| `tools/nxvm/verification_pair.js` | `run` | 8 | 8 |
+| `tools/nxvm/verification_pair_test.js` | `(module)` | 3 | 3 |
+| `tools/nxvm/verification_parallel.js` | `(module)` | 3 | 3 |
+| `tools/nxvm/verification_parallel.js` | `trial` | 15 | 15 |
+| `tools/nxvm/verification_preflight.cmake` | `(file)` | 7 | 7 |
+| `tools/nxvm/verification_preflight.js` | `(module)` | 3 | 3 |
+| `tools/nxvm/verification_preflight.js` | `run` | 17 | 17 |
+| `tools/nxvm/verification_review.js` | `(module)` | 1 | 1 |
+| `tools/nxvm/verification_review.js` | `review` | 12 | 12 |
+| `tools/nxvm/verification_static.cmake` | `(file)` | 2 | 2 |
+| `tools/shared/application.js` | `(module)` | — | 1 |
+| `tools/shared/application.js` | `owns` | — | 15 |
+| `tools/shared/application.js` | `graphsForApp` | — | 4 |
+| `tools/shared/application.js` | `graphsForApp.applies` | — | 1 |
+| `tools/shared/application.js` | `graphsForApp.applies.find` | — | 1 |
+| `tools/shared/baseline.js` | `(module)` | — | 1 |
+| `tools/shared/baseline.js` | `recordPath` | — | 1 |
+| `tools/shared/baseline.js` | `read` | — | 1 |
+| `tools/shared/baseline.js` | `empty` | — | 1 |
+| `tools/shared/baseline.js` | `selectBase` | — | 23 |
+| `tools/shared/baseline.js` | `recordPush` | — | 17 |
+| `tools/shared/baseline.js` | `recordPush.map` | — | 1 |
+| `tools/shared/baseline.js` | `recordPush.some` | — | 1 |
+| `tools/shared/build_widths.js` | `(module)` | — | 2 |
+| `tools/shared/build_widths.js` | `build` | — | 1 |
+| `tools/shared/build_widths.js` | `build.Promise` | — | 1 |
+| `tools/shared/build_widths.js` | `build.Promise.once` | — | 2 |
+| `tools/shared/build_widths.js` | `assemble` | — | 7 |
+| `tools/shared/build_widths.js` | `catch` | — | 1 |
+| `tools/shared/candidates.js (S1 P21 to S1 P21)` | `(module)` | — | 1 |
+| `tools/shared/candidates.js (S1 P21 to S1 P21)` | `read` | — | 1 |
+| `tools/shared/candidates.js (S1 P21 to S1 P21)` | `identity` | — | 4 |
+| `tools/shared/candidates.js (S1 P21 to S1 P21)` | `candidates` | — | 1 |
+| `tools/shared/candidates.js (S1 P21 to S1 P21)` | `candidates.map` | — | 13 |
+| `tools/shared/candidates.js (S1 P21 to S1 P21)` | `candidates.map.every` | — | 2 |
+| `tools/shared/candidates.js (S1 P21 to S1 P21)` | `matrix` | — | 7 |
+| `tools/shared/candidates.js (S1 P21 to S1 P21)` | `matrix.map` | — | 1 |
+| `tools/shared/candidates.js (S6 P2 to S6 P2)` | `(module)` | 1 | 1 |
+| `tools/shared/candidates.js (S6 P2 to S6 P2)` | `matrix` | 7 | 3 |
+| `tools/shared/candidates.js (S6 P2 to S6 P2)` | `refresh` | — | 17 |
+| `tools/shared/candidates.js (S6 P2 to S6 P2)` | `refresh.filter` | — | 2 |
+| `tools/shared/candidates.js (S6 P2 to S6 P2)` | `refresh.filter#2` | — | 1 |
+| `tools/shared/candidates.js (S6 P2 to S6 P2)` | `refresh.map` | — | 1 |
+| `tools/shared/candidates.js (S6 P2 to S6 P2)` | `refresh.map.find` | — | 1 |
+| `tools/shared/candidates.js (S6 P2 to S6 P2)` | `refresh.flatMap` | — | 1 |
+| `tools/shared/clear_build.js` | `(module)` | 3 | 3 |
+| `tools/shared/clear_build.js` | `argumentsFrom` | 13 | 14 |
+| `tools/shared/clear_build.js` | `inspect` | 10 | 14 |
+| `tools/shared/clear_build.js` | `clearBuild` | 23 | 26 |
+| `tools/shared/clear_build.js` | `runtimeFile` | — | 4 |
+| `tools/shared/cmake.cmd` | `(file)` | — | 11 |
+| `tools/shared/cmake.js` | `(module)` | — | 4 |
+| `tools/shared/cmake.js` | `find` | — | 1 |
+| `tools/shared/coverage.js` | `(module)` | — | 1 |
+| `tools/shared/coverage.js` | `sha` | — | 1 |
+| `tools/shared/coverage.js` | `read` | — | 1 |
+| `tools/shared/coverage.js` | `seconds` | — | 1 |
+| `tools/shared/coverage.js` | `check` | — | 2 |
+| `tools/shared/coverage.js` | `readCases` | — | 33 |
+| `tools/shared/coverage.js` | `readCases.map` | — | 1 |
+| `tools/shared/coverage.js` | `readCases.every` | — | 3 |
+| `tools/shared/coverage.js` | `readCases.map#2` | — | 1 |
+| `tools/shared/coverage.js` | `readCases.every#2` | — | 1 |
+| `tools/shared/coverage.js` | `reconcile` | — | 3 |
+| `tools/shared/coverage.js` | `reconcile.some` | — | 1 |
+| `tools/shared/coverage.js` | `reconcile.sort` | — | 1 |
+| `tools/shared/coverage.js` | `execute` | — | 5 |
+| `tools/shared/coverage.js` | `executeBatch` | — | 1 |
+| `tools/shared/coverage.js` | `executeBatch.Promise` | — | 1 |
+| `tools/shared/coverage.js` | `executeBatch.Promise.once` | — | 1 |
+| `tools/shared/coverage.js` | `executeBatch.Promise.once#2` | — | 1 |
+| `tools/shared/coverage.js` | `record` | — | 9 |
+| `tools/shared/coverage.js` | `inventory` | — | 10 |
+| `tools/shared/coverage.js` | `inventory.applies` | — | 1 |
+| `tools/shared/coverage.js` | `inventory.map` | — | 1 |
+| `tools/shared/coverage.js` | `inventory.filter` | — | 1 |
+| `tools/shared/coverage.js` | `select` | — | 10 |
+| `tools/shared/entry.js` | `(module)` | — | 1 |
+| `tools/shared/entry.js` | `read` | — | 1 |
+| `tools/shared/entry.js` | `save` | — | 1 |
+| `tools/shared/entry.js` | `prior` | — | 6 |
+| `tools/shared/entry.js` | `bindTests` | — | 7 |
+| `tools/shared/entry.js` | `bindTests.filter` | — | 1 |
+| `tools/shared/entry.js` | `check` | — | 7 |
+| `tools/shared/entry.js` | `checkGraph` | — | 3 |
+| `tools/shared/entry.js` | `graphFiles` | — | 5 |
+| `tools/shared/entry.js` | `graphFiles.map` | — | 1 |
+| `tools/shared/entry.js` | `graphFiles.map#2` | — | 1 |
+| `tools/shared/entry.js` | `assemble` | — | 7 |
+| `tools/shared/entry.js` | `common` | — | 2 |
+| `tools/shared/entry.js` | `common.map` | — | 1 |
+| `tools/shared/entry.js` | `build` | — | 7 |
+| `tools/shared/entry.js` | `build.filter` | — | 1 |
+| `tools/shared/entry.js` | `build.filter#2` | — | 1 |
+| `tools/shared/entry.js` | `build.tool` | — | 1 |
+| `tools/shared/entry.js` | `scopeOf` | — | 14 |
+| `tools/shared/entry.js` | `scopeOf.some` | — | 1 |
+| `tools/shared/entry.js` | `scopeOf.every` | — | 1 |
+| `tools/shared/entry.js` | `recover` | — | 3 |
+| `tools/shared/entry.js` | `recover.some` | — | 1 |
+| `tools/shared/entry.js` | `recover.filter` | — | 1 |
+| `tools/shared/entry.js` | `acquire` | — | 9 |
+| `tools/shared/entry.js` | `acquire.some` | — | 1 |
+| `tools/shared/entry.js` | `main` | — | 59 |
+| `tools/shared/entry.js` | `main.some` | — | 1 |
+| `tools/shared/entry.js` | `start` | — | 9 |
+| `tools/shared/entry.js` | `start.some` | — | 1 |
+| `tools/shared/entry.js` | `catch` | — | 1 |
+| `tools/shared/handoff.js` | `(module)` | — | 1 |
+| `tools/shared/handoff.js` | `git` | — | 1 |
+| `tools/shared/handoff.js` | `head` | — | 1 |
+| `tools/shared/handoff.js` | `branch` | — | 1 |
+| `tools/shared/handoff.js` | `remote` | — | 1 |
+| `tools/shared/handoff.js` | `readInput` | — | 4 |
+| `tools/shared/handoff.js` | `testInputs` | — | 7 |
+| `tools/shared/handoff.js` | `testInputs.map` | — | 1 |
+| `tools/shared/handoff.js` | `inputs` | — | 10 |
+| `tools/shared/handoff.js` | `inputs.map` | — | 1 |
+| `tools/shared/handoff.js` | `inputs.filter` | — | 2 |
+| `tools/shared/handoff.js` | `reviewed` | — | 5 |
+| `tools/shared/handoff.js` | `reviewed.some` | — | 1 |
+| `tools/shared/handoff.js` | `handoff` | — | 21 |
+| `tools/shared/headless_run.cmake` | `(file)` | 9 | 9 |
+| `tools/shared/impact.js (S1 P32 to S1 P32)` | `(module)` | — | 1 |
+| `tools/shared/impact.js (S1 P32 to S1 P32)` | `split` | — | 1 |
+| `tools/shared/impact.js (S1 P32 to S1 P32)` | `impact` | — | 10 |
+| `tools/shared/impact.js (S1 P32 to S1 P32)` | `impact.filter` | — | 1 |
+| `tools/shared/impact.js (S1 P32 to S1 P32)` | `impact.some` | — | 1 |
+| `tools/shared/impact.js (S1 P32 to S1 P32)` | `impact.every` | — | 1 |
+| `tools/shared/impact.js (S1 P32 to S1 P32)` | `impact.filter#2` | — | 2 |
+| `tools/shared/impact.js (S1 P32 to S1 P32)` | `impact.filter#3` | — | 1 |
+| `tools/shared/impact.js (S1 P32 to S1 P32)` | `impact.map` | — | 2 |
+| `tools/shared/impact.js (S1 P32 to S1 P32)` | `protect` | — | 4 |
+| `tools/shared/impact.js (S5 P2 to S10 P3)` | `(module)` | 1 | 1 |
+| `tools/shared/impact.js (S5 P2 to S10 P3)` | `impact` | 10 | 12 |
+| `tools/shared/impact.js (S5 P2 to S10 P3)` | `impact.some` | 1 | — |
+| `tools/shared/impact.js (S5 P2 to S10 P3)` | `impact.every` | 2 | — |
+| `tools/shared/impact.js (S5 P2 to S10 P3)` | `impact.filter#2` | 2 | 2 |
+| `tools/shared/impact.js (S5 P2 to S10 P3)` | `preflight` | — | 8 |
+| `tools/shared/impact.js (S5 P2 to S10 P3)` | `preflight.map` | — | 1 |
+| `tools/shared/layers.js` | `(module)` | — | 4 |
+| `tools/shared/layers.js` | `filter` | — | 1 |
+| `tools/shared/layers.js` | `outward` | — | 5 |
+| `tools/shared/layers.js` | `affected` | — | 16 |
+| `tools/shared/owners.js` | `(module)` | — | 1 |
+| `tools/shared/owners.js` | `owner` | — | 9 |
+| `tools/shared/owners.js` | `owner.map` | — | 1 |
+| `tools/shared/owners.js` | `owner.filter` | — | 2 |
+| `tools/shared/owners.js` | `purpose` | — | 4 |
+| `tools/shared/owners.js` | `map` | — | 1 |
+| `tools/shared/owners.js` | `equivalence` | — | 12 |
+| `tools/shared/owners.js` | `equivalence.find` | — | 1 |
+| `tools/shared/owners.js` | `equivalence.filter` | — | 1 |
+| `tools/shared/owners.js` | `equivalence.filter#2` | — | 1 |
+| `tools/shared/owners.js` | `lane` | — | 7 |
+| `tools/shared/owners.js` | `partition` | — | 6 |
+| `tools/shared/owners.js` | `partition.find` | — | 1 |
+| `tools/shared/publication.js` | `(module)` | — | 1 |
+| `tools/shared/publication.js` | `sha` | — | 1 |
+| `tools/shared/publication.js` | `hash` | — | 1 |
+| `tools/shared/publication.js` | `inspect` | — | 15 |
+| `tools/shared/publication.js` | `verify` | — | 5 |
+| `tools/shared/publication.js` | `sameFile` | — | 2 |
+| `tools/shared/publication.js` | `rollback` | — | 11 |
+| `tools/shared/publication.js` | `publish` | — | 8 |
+| `tools/shared/publication.js` | `publish.map` | — | 1 |
+| `tools/shared/publication.js` | `publish.map#2` | — | 1 |
+| `tools/shared/publication.js` | `publish.map#3` | — | 7 |
+| `tools/shared/qualification.js` | `(module)` | — | 3 |
+| `tools/shared/qualification.js` | `graphs` | — | 15 |
+| `tools/shared/qualification.js` | `graphs.anonymous` | — | 1 |
+| `tools/shared/qualification.js` | `graphs.anonymous.find` | — | 1 |
+| `tools/shared/qualification.js` | `graphs.applies` | — | 2 |
+| `tools/shared/qualification.js` | `graphs.applies#2` | — | 2 |
+| `tools/shared/qualification.js` | `graphs.applies#3` | — | 1 |
+| `tools/shared/qualification.js` | `graphs.applies#3.find` | — | 1 |
+| `tools/shared/qualification.js` | `graphs.applies#3.some` | — | 2 |
+| `tools/shared/qualification.js` | `pool` | — | 3 |
+| `tools/shared/qualification.js` | `pool.lane` | — | 2 |
+| `tools/shared/qualification.js` | `pool.lane.Promise` | — | 1 |
+| `tools/shared/qualification.js` | `pool.lane.Promise.once` | — | 2 |
+| `tools/shared/qualification.js` | `discoverTree` | — | 5 |
+| `tools/shared/qualification.js` | `discoverTree.filter` | — | 1 |
+| `tools/shared/qualification.js` | `discoverTree.map` | — | 1 |
+| `tools/shared/qualification.js` | `discover` | — | 43 |
+| `tools/shared/qualification.js` | `discover.map` | — | 1 |
+| `tools/shared/qualification.js` | `discover.map#2` | — | 1 |
+| `tools/shared/qualification.js` | `discover.every` | — | 1 |
+| `tools/shared/qualification.js` | `discover.some` | — | 1 |
+| `tools/shared/qualification.js` | `discover.filter` | — | 1 |
+| `tools/shared/qualification.js` | `validate` | — | 6 |
+| `tools/shared/qualification.js` | `validate.some` | — | 1 |
+| `tools/shared/qualification.js` | `privateRoot` | — | 1 |
+| `tools/shared/qualification.js` | `batch` | — | 4 |
+| `tools/shared/qualification.js` | `batch.flatMap` | — | 1 |
+| `tools/shared/qualification.js` | `batch.filter` | — | 1 |
+| `tools/shared/qualification.js` | `batch.filter#2` | — | 1 |
+| `tools/shared/qualification.js` | `prove` | — | 12 |
+| `tools/shared/qualification.js` | `prove.run` | — | 1 |
+| `tools/shared/qualification.js` | `prove.filter` | — | 1 |
+| `tools/shared/qualification.js` | `prove.schedule` | — | 5 |
+| `tools/shared/recovery.js` | `(module)` | — | 1 |
+| `tools/shared/recovery.js` | `digest` | — | 1 |
+| `tools/shared/recovery.js` | `stream` | — | 2 |
+| `tools/shared/recovery.js` | `media` | — | 5 |
+| `tools/shared/recovery.js` | `media.map` | — | 1 |
+| `tools/shared/recovery.js` | `media.filter` | — | 1 |
+| `tools/shared/recovery.js` | `media.map#2` | — | 2 |
+| `tools/shared/recovery.js` | `media.map#2.once` | — | 1 |
+| `tools/shared/recovery.js` | `proof` | — | 12 |
+| `tools/shared/recovery.js` | `completed` | — | 1 |
+| `tools/shared/recovery.js` | `recoverCases` | — | 2 |
+| `tools/shared/recovery.js` | `recoverCases.filter` | — | 1 |
+| `tools/shared/recovery.js` | `recoverCases.filter#2` | — | 1 |
+| `tools/shared/recovery.js` | `independent` | — | 5 |
+| `tools/shared/recovery.js` | `independent.every` | — | 1 |
+| `tools/shared/recovery.js` | `independent.every.some` | — | 1 |
+| `tools/shared/recovery.js` | `session` | — | 14 |
+| `tools/shared/recovery.js` | `session.map` | — | 1 |
+| `tools/shared/recovery.js` | `session.once` | — | 2 |
+| `tools/shared/recovery.js` | `session.identity` | — | 8 |
+| `tools/shared/recovery.js` | `session.identity.map` | — | 1 |
+| `tools/shared/recovery.js` | `session.identity.once` | — | 1 |
+| `tools/shared/recovery.js` | `session.identity.map#2` | — | 1 |
+| `tools/shared/recovery.js` | `session.identity.map#2.once` | — | 1 |
+| `tools/shared/recovery.js` | `session.needs` | — | 1 |
+| `tools/shared/recovery.js` | `session.retry` | — | 2 |
+| `tools/shared/recovery.js` | `session.failed` | — | 4 |
+| `tools/shared/recovery.js` | `session.done` | — | 3 |
+| `tools/shared/recovery.js` | `session.save` | — | 1 |
+| `tools/shared/schedule.js` | `(module)` | — | 1 |
+| `tools/shared/schedule.js` | `resources` | — | 25 |
+| `tools/shared/schedule.js` | `resources.find` | — | 1 |
+| `tools/shared/schedule.js` | `resources.some` | — | 2 |
+| `tools/shared/schedule.js` | `split` | — | 1 |
+| `tools/shared/schedule.js` | `split.flatMap` | — | 11 |
+| `tools/shared/schedule.js` | `split.flatMap.find` | — | 1 |
+| `tools/shared/schedule.js` | `split.flatMap.flatMap` | — | 1 |
+| `tools/shared/schedule.js` | `split.flatMap.filter` | — | 1 |
+| `tools/shared/schedule.js` | `split.flatMap.map` | — | 1 |
+| `tools/shared/schedule.js` | `priority` | — | 11 |
+| `tools/shared/schedule.js` | `schedule` | — | 9 |
+| `tools/shared/schedule.js` | `schedule.sort` | — | 1 |
+| `tools/shared/schedule.js` | `schedule.filter` | — | 1 |
+| `tools/shared/schedule.js` | `schedule.map` | — | 2 |
+| `tools/shared/schedule.js` | `schedule.ready` | — | 2 |
+| `tools/shared/schedule.js` | `schedule.ready.every` | — | 2 |
+| `tools/shared/schedule.js` | `schedule.from` | — | 1 |
+| `tools/shared/schedule.js` | `schedule.findIndex` | — | 2 |
+| `tools/shared/schedule.js` | `schedule.findIndex.every` | — | 1 |
+| `tools/shared/schedule.js` | `schedule.then` | — | 1 |
+| `tools/shared/schedule.js` | `schedule.catch` | — | 2 |
+| `tools/shared/schedule.js` | `schedule.then#2` | — | 2 |
+| `tools/shared/train_core_pgo.cmake` | `(file)` | 19 | 19 |
+| `tools/shared/verify_documentation_governance.cmake` | `(file)` | 10 | 10 |
+| `tools/test.cmd` | `(file)` | — | 2 |

@@ -1,5 +1,9 @@
 # Windows verification throughput
 
+## Disposition
+
+The owner continued after S7 through [S11](../history/M5-T601-verification-throughput.md#s11-acceptance). Private CTest outputs replace graph-wide exclusion. Independent guest partitions and private desktops can overlap. Explicit device, fixture and input conflicts remain exclusive. Final S11 evidence closes T601. The admission plans below are historical.
+
 ## S8 continuation
 
 Owner directed continuation after S7. Reduce fixed costs and schedule independent work within and across Apps. Use S7 history only, a single required acceptance and no benchmark controls. The former pilot remains cancelled.

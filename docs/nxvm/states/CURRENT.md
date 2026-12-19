@@ -1,38 +1,14 @@
 # NXVM M5 status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation M5 T601 S11 following S10 at 41fc3edf6. |
-| Admission And Approval | Owner approved S10 through S11 by direct instruction 2026-12-19, scheduler first, parallel contributors and one acceptance. |
-| Objective | Prioritize independent private desktops and isolate only actual shared state. Bound CTest scratch. Resume proven cases after local failures and verified test-only edits. Complete the T audit. |
-| Non-goals | No cancelled pilot, extra controls, changed guest timing, frozen edits, Linux or reduced coverage. |
-| Reference Baseline | S10 receipts, historical observations only. |
-| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md) residual work, distinct from the consolidated former pilot. |
-| Files And ABI Surface | Shared tooling and tests, Shared orchestration, matching Windows receivers. No ABI change. |
-| Applicable Rules | Four guides, execution and coding rules, architecture, original synchronization and quality gates. |
-| Verification | One coordinated Windows Large for the impact closure, original assertions and deadlines, verify remote. |
-| Expected Markers | Account for original cases, observed elapsed times, remaining costs. |
-| Asset Needs | Existing owner inputs only. |
-| Reporting Requirements | Disclose incomplete or slower results. |
-| Stop Conditions | Failed gate, lost scope or unsafe concurrency. |
-| Exit Criteria | Receipts, reviewed release changes, verified pushes and cleanup. |
-| Original Owner Request | Use only existing history. Do not rerun a benchmark suite. |
-| Similar-Issue Sweep | Inspect both widths, standalone and aggregate graphs, desktop and private media. |
-
-Main owns schedule, leaf identity, task records, release and Git. Cost owns independent unit proof in coverage and recovery with its tests. Listing owns qualification and test/tools/coverage.js for slot roots after coordinating the proof interface. Verifier reviews outside both paths and supplies the T audit. Read-only historical receipts. Private scratch build/t601fin owned by main until closure. No helper product runs. Join before the single coordinated acceptance, enforce original limits and clean after child exit.
-
 ## Status
 
-T601 remains open after [S10](../history/M5-T601-verification-throughput.md#s10-acceptance).
+T601 closed at [S11](../history/M5-T601-verification-throughput.md#s11-acceptance). Windows Large and delivery verified. No active S.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
 [T601 S1 acceptance](../history/M5-T601-verification-throughput.md#p14-through-p38-windows-delivery)
 covers the unified Windows entries, RunOS isolation and complete published
-matrix. The ten-minute goal remains unmet. Retain the intermittent ATA
-observation and broader impact analysis for follow-up. RunOS T12 retains its own
+matrix. See the final T review for performance limits and inherited failures. RunOS T12 retains its own
 [acceptance](../../runos/history/M1-T12-ide.md#p3-through-p8-acceptance).
 
 | Task | Disposition |
@@ -50,6 +26,7 @@ observation and broader impact analysis for follow-up. RunOS T12 retains its own
 | T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
 | T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. That acceptance used SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
+| T601 S11 | [S11](../history/M5-T601-verification-throughput.md#s11-acceptance) accepted. T601 closed. |
 | T601 S10 | [Resource scheduling](../history/M5-T601-verification-throughput.md#s10-acceptance). Windows Large passed. |
 | T601 S9 | [Three fixture costs](../history/M5-T601-verification-throughput.md#s9-acceptance). Windows Large passed. |
 | T601 S8 | [Bounded scans and concurrency](../history/M5-T601-verification-throughput.md#s8-acceptance). Windows Large passed. |

@@ -219,12 +219,7 @@ closed after RunOS T12 S4. Retain the full study target. The [cleanup phase](../
 
 The [S6 handoff](../history/M5-T601-verification-throughput.md#s6-acceptance)
 assigns recovery, scheduling and equivalence to [S7](../proposals/m5-verification-throughput.md#final-s7-scope).
-The owner declined T closure after S7. [S8](../history/M5-T601-verification-throughput.md#s8-acceptance) delivered the follow-up. [S9](../history/M5-T601-verification-throughput.md#s9-acceptance) delivered PC110, Soft CPU and DeskPro fixture changes. T601 remains open. S11 active. Prioritize independent private desktops and isolate only actual shared state. Bound CTest scratch. Resume proven cases after local failures and verified test-only edits. Complete the T audit. [S10](../history/M5-T601-verification-throughput.md#s10-acceptance) completed resource scheduling.
-The owner cancelled the scheduling pilot and benchmark reruns.
-Use historical observations and the single coordinated Windows Large per admitted stage
-acceptance for [T601 closure](../proposals/m5-verification-throughput.md#pilot-and-acceptance).
-Retain all required checks and failure investigation. Do not repeat
-repository acceptance solely to close T601.
+After S7 the owner requested further work. S8 through S11 completed the scheduler, fixture and recovery follow-up. T601 closed with [S11](../history/M5-T601-verification-throughput.md#s11-acceptance) using the final coordinated acceptance. The separate scheduling pilot and benchmark reruns remain cancelled.
 
 The five serial cached gates took 1850.01 s in S8 and 1547.57 s in S10
 of the earlier study. Both passed all five. Inputs and cache state differ.
