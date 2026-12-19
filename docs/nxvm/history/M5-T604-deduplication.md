@@ -307,3 +307,155 @@ source. A shared producer for those calls needs agreement on the
 independent compilation contract. Timestamp proof is separately
 required on mechanism change. Resume must preserve its environment
 or report invalidation before relaunching all tests. No App task admitted.
+
+## S5 to S8 canonical delivery
+
+S5 P1 1aefae774 after [Td S205](../../rules/EXECUTION.md#canonical-qualification).
+One Windows Ninja producer graph per ABI. Keep the independent package
+configuration and inspect the isolated all-target command graph when its
+contract changes or on explicit request. All 1125 previous package rows
+had a canonical registration at the same ABI, component and case name.
+No standalone corpus rebuild or CTest execution.
+
+S6 registers the four immutable PC bindings in function scope. Validate
+each selected composition and link only its own firmware. Share neutral
+console, INI status, floppy and linear probes. Retain per-binding INI
+translation and separate probe links to the selected provider. RunOS
+links test-specific object subsets from the production graph. Storage
+faults keep a separate object. No guest changes, no modified manifests
+in the eight trees and no change to execution timing or ABI.
+
+S7 indexes each receiver once. One command owner for native tests and
+explicit equivalent proofs only for reviewed script obligations. Keep
+the receiver in the identity of integration routes. A different host,
+tool or environment digest now stops continuation before the scheduler
+can silently repeat all batches. S8 reconciles every producer and
+executed action with the owner inventory. No control run.
+
+### S8 recovery costs
+
+- First build 4a8517af 414.500 s including fresh stamp qualification.
+  117 compiler actions on 100 outputs, 15 archive links and 83 executable
+  links. Repeated only 17 entries and 20 products for commissioning.
+  Publish eb9325ec 7.741 s. Test be5f9b63 33.054 s stopped before
+  scheduling at a registration gate that flattened profile identities.
+- Build 74b7d497 213.696 s, 17 compiler actions, 43 distinct executable
+  links including remaining fixture consolidation and isolated observer
+  LTO caches. Publish a9bd06d8 7.114 s. Test d0af2b2c 52.231 s reached
+  nine batches, six passed. Three failed on a removed object-pool script
+  and a synthetic registration tree without a CMake cache. Check Git
+  deletions explicitly and read configuration only for indexed trees.
+  Both fixes changed fixed inputs. No recovery credit for earlier passes.
+- Build e11b9a79 50.183 s, publish b2b3a231 7.337 s. 17 entries and
+  22 distinct executable links. Test ffa1b8df 145.677 s reached 67
+  batches including 1045 cases in 65 passing batches. Two Board route
+  partitions found missing owner labels on object-only observers.
+  Resolve the main object's source and qualify route identities by
+  their CTest directory. Preserve the route and label checks. The
+  graph change invalidated the prior publication. Keep these costs
+  separate from successful execution and retain all failed receipts.
+- Build 17167064 78.050 s, publish 1ebd6749 7.429 s, 17 entry actions
+  and 22 links. Test e9ea3ae2 215.930 s. MyOB300 and MyPC110 desktop
+  probes exited 3221225786 and x86 console broker reported INTERRUPT
+  within 323 ms. Source of interruption unknown. Resume c96299c4
+  198.021 s reused 127 batches and 1467 direct cases, no rebuild or
+  publication. Both desktops and console passed. Memory and ACPI failed
+  because the old firmware helper populated only the separate RunOS
+  directory. Keep provisioning in assets. Stage the same pair as explicit
+  dependencies of RunOS and the memory fixture in the selected tree.
+  Both SHA256 values match the provisioner. This changes fixed inputs
+  and requires a new delivery. No historical comparison builds.
+
+### S8 Windows acceptance
+
+Build e4171df1, publish 3503382f, test ec8cd436-ec30-41cb-b862-a89e39216d8c.
+Final chain 68.117 + 6.629 + 285.188 = 359.934 s. Summing the stages
+across the failed and resumed attempts gives 1790.897 s, excluding
+editing, diagnosis and Git time. No standalone timing experiment.
+The 3 to 4 minute full acceptance challenge remains unmet.
+
+2 producer trees vs 9 product trees and 15 additional package builds.
+15 cached isolation checks remain, with no build or test in those trees.
+34 inventories vs 52, 33 reused, one fresh RunOS inventory. Exactly
+1640 obligations after normalizing the S4 selection by ABI, owner and
+case name. Zero lost or added. 1570 direct, 70 equivalent, zero prior
+passes credited in the final chain. 209 batches, 1540.327 cumulative
+batch seconds. S4 had 2322 direct actions, 443 equivalent and 2765
+selected before removing aliases. Final logs record 18 compiler calls,
+23 executable links, no static archive links. 17 unique objects and
+22 unique EXEs. One additional RunOS entry and link for newly wired
+firmware timestamp proof. No other repeated object or link output.
+The two non-release links are monitor and Soft provider checks.
+
+Per-file evidence in workload.json under the final test receipt includes
+all 1081 source paths, producer flags, actions, links and case origins.
+Normalize only the object output argument. Zero identical producer
+contracts per tree. 61 x64 and 49 x86 paths have multiple compile
+variants. Keep different ABI, model, test entry, observation, fault,
+assertion, firmware binding, trained and untrained code or LTO inputs.
+This is not a claim that differing commands always emit different bytes.
+
+File counts use source ownership, inventory counts use test ownership.
+Generated suite files under .ninja and common setup are separate.
+Times sum batch wall intervals and overlap across eight slots.
+
+| Owner | Paths | x64 rules | x86 rules | Compiles | Inventories | Direct | Equivalent | Batch s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| .ninja | 33 | 17 | 16 | 0 | 0 | 0 | 0 | 0.00 |
+| emulator | 27 | 27 | 27 | 0 | 2 | 40 | 6 | 9.52 |
+| lib | 103 | 106 | 106 | 0 | 2 | 148 | 12 | 66.52 |
+| my5160 | 9 | 8 | 8 | 2 | 2 | 8 | 0 | 55.89 |
+| my5170 | 14 | 13 | 12 | 2 | 2 | 18 | 0 | 48.87 |
+| mydeskpro386 | 44 | 46 | 42 | 2 | 2 | 63 | 0 | 143.31 |
+| mynes | 77 | 77 | 77 | 2 | 2 | 124 | 0 | 73.13 |
+| myob300 | 11 | 11 | 10 | 2 | 2 | 4 | 1 | 116.63 |
+| mypc110 | 39 | 39 | 36 | 2 | 2 | 41 | 0 | 330.97 |
+| myraidenii | 29 | 29 | 29 | 2 | 2 | 30 | 0 | 21.39 |
+| nxvm | 74 | 74 | 67 | 2 | 2 | 128 | 0 | 123.28 |
+| repository | 0 | 0 | 0 | 0 | 2 | 26 | 11 | 131.95 |
+| runos | 41 | 42 | 0 | 2 | 1 | 28 | 0 | 81.84 |
+| setup | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0.00 |
+| x86-core-base | 29 | 52 | 36 | 0 | 2 | 30 | 4 | 4.01 |
+| x86-core-soft | 190 | 197 | 197 | 0 | 2 | 376 | 13 | 166.26 |
+| x86-core-whp | 15 | 15 | 0 | 0 | 1 | 12 | 0 | 9.81 |
+| x86-debug | 10 | 10 | 10 | 0 | 2 | 18 | 6 | 8.74 |
+| x86-ibmpc | 8 | 9 | 9 | 0 | 2 | 14 | 6 | 5.29 |
+| x86-nxvm | 327 | 363 | 356 | 0 | 2 | 462 | 11 | 142.92 |
+
+### S8 audit and closure
+
+Reviewed all 20 release hashes, including RunOS preview. All eight frozen
+tree IDs equal ac7526e3. Each commit has its own reviewed tree, explicit
+paths and remote readback. Removed 1382 temporary files (891462117 bytes)
+after processes exited. Keep qualified Ninja, ccache and LTO state, logs,
+failure receipts and the machine-readable workload under the final test
+ID. Remove the coordinator's t604 scratch after this record.
+
+Seven gates. No guest guards, production fallback or inverted dependencies.
+The canonical graph removes the object pool and native rerun matcher.
+No parallel test executor. Changed JS and CMake decision proxy 708 to
+700, peak file scope 156 to 154, build_graph 59 to 53. The per-file
+audit grew from 9 to 15 to check commands and record links. Separate
+App fixtures still consume the matching production objects. Source checks,
+negative paths, private desktop execution and integration deadlines stand.
+Build and test counts above measure actual work, including exceptions.
+
+Close T604 under Td S205. Fixed graph or verifier changes still prevent
+cross-publication reuse, and resumed runs repeat static gates. The
+interruption source remains unproven. Carry these limits and the two
+RunOS relinks caused by consuming the stamped entry into the
+[App cost review](../proposals/m5-app-acceptance-performance.md).
+No next task admitted.
+
+```text
+b6d8998d8 Shared M5 T604 S5 P2: Select canonical Windows targets and inspect isolated package dependencies
+dccd2de58 NXVM M5 T604 S6 P1: Bind all four fixed PC compositions and share observer objects
+c3d7030f4 MyRaidenII M5 T604 S6 P2: Consume the shared console fixture
+75659f2a4 runos M5 T604 S6 P3: Link guest checks against the production object groups
+9c9ac496a Shared M5 T604 S7 P1: Discover each owner once and reject inconsistent resume environments
+5f66b611a Shared M5 T604 S8 P1: Account for producer contracts and link actions
+7c2528b14 NXVM M5 T604 S8 P2: Publish PC variants after canonical graph qualification
+4c2f75ece MyNES M5 T604 S8 P3: Publish both variants after shared qualification
+262cb652e MyRaidenII M5 T604 S8 P4: Publish both variants after shared qualification
+a4aae57b9 runos M5 T604 S8 P5: Publish preview after shared qualification
+```

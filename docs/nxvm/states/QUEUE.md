@@ -134,7 +134,7 @@ Completed [component quality](../history/M5-T600-component-quality.md) through S
 
 Completed [T603](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) for [Owner-local build and test registration](../proposals/m5-owner-local-registration.md).
 
-Reopened [T604](../history/M5-T604-deduplication.md) for [build and test deduplication](../proposals/m5-build-test-deduplication.md).
+Completed [T604 through S8](../history/M5-T604-deduplication.md#s8-audit-and-closure) for [build and test deduplication](../proposals/m5-build-test-deduplication.md).
 
 1. [App build and acceptance performance](../proposals/m5-app-acceptance-performance.md)
 2. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
