@@ -23,9 +23,30 @@ P2 delivers planning only. Four documentation gates, RunOS check,
 links, whitespace and remote verification required. No ABI, product,
 release or numeric admission change.
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue M5 T603 S2 after edd364cd0. |
+| Admission And Approval | Owner approves continuous delivery through closure and one combined Windows acceptance after code completion. |
+| Objective | Complete all open [registration rows](../history/M5-T603-owner-local-registration.md#convergence-ledger) including discovery, composition, coverage and recovery. |
+| Non-goals | No separate control, compiler deduplication, guest changes or frozen edits. |
+| Reference Baseline | S1 Windows inventory, current sources, pinned trees and T602 contracts. |
+| Candidate Proposal | [Registration](../proposals/m5-owner-local-registration.md). |
+| Files And ABI Surface | Shared root, CMake, tools, tests, NXVM PC registration and checks, product releases and NXVM records. No public ABI change. |
+| Applicable Rules | Guides, Execution, Documentation, Contributing, architecture, layout and seven quality gates. |
+| Verification | Owner mapping, partial plans, proof integrity, recovery and one full Windows delivery, four documentation gates and remote. |
+| Expected Markers | Complete owner lists without mixed discovery, 19 products and preview, all required cases accounted. |
+| Asset Needs | Existing Windows graphs, assets and caches. Coordinator removes build/t603 scratch after delivery. Two hours, ten minutes idle, preserve receipts. |
+| Reporting Requirements | Brief, progress, evidence, failures and final delivery. |
+| Stop Conditions | Missing coverage, unexplained failures, scope, frozen or ownership conflict. |
+| Exit Criteria | S1 rows reconciled, failure and invalidation proof, release and seven gates reviewed, master confirmed. |
+| Original Owner Request | Finish T603 continuously without control runs after one implementation pass. |
+| Similar-Issue Sweep | All Windows contexts, provider variants, App-only, common, full and recovery paths. |
+
 ## Status
 
-T602 closed. [T603 S1](../history/M5-T603-owner-local-registration.md#source-review) closed. S2 next.
+T602 closed. [T603 S1](../history/M5-T603-owner-local-registration.md#source-review) closed. S2 active.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
