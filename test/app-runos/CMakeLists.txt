@@ -176,11 +176,13 @@ if(TARGET runos)
         "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:runos-monitor-check>" monitor)
     set_tests_properties(runos.console PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
 
-    add_executable(runos-probe-check integration/product/probe.c ../../src/app-runos/machine/probe.c)
+    add_executable(runos-probe-check $<TARGET_OBJECTS:runos-probe-objects>)
     target_include_directories(runos-probe-check PRIVATE ../../src/app-runos)
     target_compile_options(runos-probe-check PRIVATE "$<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>")
     x86_core_select_machine(runos-probe-check x86-core-whp)
     target_link_libraries(runos-probe-check PRIVATE x86-core-machine-api)
+    test_fixture_object(runos-probe-objects
+        "integration/product/probe.c;../../src/app-runos/machine/probe.c" runos-probe-check)
     add_test(NAME runos.post COMMAND "${runos_node}"
         "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:runos>")
     set_tests_properties(runos.post PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
@@ -194,7 +196,7 @@ if(TARGET runos)
         target_link_options(runos-vhd-check PRIVATE
             LINKER:--wrap=fwrite LINKER:--wrap=fflush LINKER:--wrap=fclose)
         add_executable(runos-cleanup-check integration/machine/cleanup.c
-            integration/product/probe.c ../../src/app-runos/machine/probe.c)
+            $<TARGET_OBJECTS:runos-probe-objects>)
         target_include_directories(runos-cleanup-check PRIVATE ../../src/app-runos)
         x86_core_select_machine(runos-cleanup-check x86-core-whp)
         target_link_libraries(runos-cleanup-check PRIVATE x86-core-machine-api)
