@@ -13,6 +13,17 @@ Closed after 3bd3fbdb1. Reviewed T13, T16, T18, retained media scope,
 [queue](QUEUE.md) and roadmap. Four documentation gates, RunOS check and
 diff required for delivery. No numeric admission or preview change.
 
+## M1 Td S7 governance
+
+Identifier Mode: Governance after S6. At d0580feaf the owner required
+RunOS-only integration during every RunOS task including Shared changes.
+P1 admit, Shared P2 execution rule, runos P3 queue and review. Scope:
+documentation only. Keep all affected builds, units, checks and releases,
+frozen trees and RunOS guest coverage. No ABI or release change. Review
+execution tiers, delivery receipts and queue. Require four documentation
+gates, RunOS check, diff and remote. Stop on lost scope. Implementation
+belongs to the first technical delivery.
+
 ## Status
 
 No active task. NXVM delivery tooling precedes [RunOS work](QUEUE.md).
