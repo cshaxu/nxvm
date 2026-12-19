@@ -91,7 +91,7 @@ if(TARGET runos)
         COMMAND "${CMAKE_COMMAND}" "-DROM=memory.rom" "-DHEADER=${header}" -P "${probe_dir}/pack.cmake"
         DEPENDS "${probe_dir}/memory.asm" "${probe_dir}/pack.cmake" VERBATIM)
     add_executable(runos-memory-check integration/firmware/check.c integration/firmware/serial.c
-        ../../src/app-runos/board/pc.c ../../src/app-runos/board/ata.c ../../src/app-runos/board/video.c "${header}" $<TARGET_OBJECTS:runos-firmware>)
+        ../../src/app-runos/board/pc.c ../../src/app-runos/board/power.c ../../src/app-runos/board/ata.c ../../src/app-runos/board/video.c "${header}" $<TARGET_OBJECTS:runos-firmware>)
     set_target_properties(runos-memory-check PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/src/app-runos")
     target_include_directories(runos-memory-check PRIVATE ../../src/app-runos "${CMAKE_CURRENT_BINARY_DIR}")
     target_compile_options(runos-memory-check PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>
@@ -100,7 +100,8 @@ if(TARGET runos)
     target_link_libraries(runos-memory-check PRIVATE x86-core-machine-api x86-nxvm-board-base
         x86-nxvm-chip-uart16550 bcrypt)
     add_test(NAME runos.memory COMMAND runos-memory-check)
-    set_tests_properties(runos.memory PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
+    add_test(NAME runos.acpi COMMAND runos-memory-check acpi)
+    set_tests_properties(runos.memory runos.acpi PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
 
     add_executable(runos-monitor-check integration/product/monitor.c ../../src/app-runos/board/boot.c
         $<TARGET_OBJECTS:runos-object>)

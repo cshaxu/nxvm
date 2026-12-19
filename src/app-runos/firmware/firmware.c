@@ -97,7 +97,7 @@ static lib_status debug_write(void *context, lib_u16 port, lib_u8 width, lib_u32
     return LIB_STATUS_OK;
 }
 
-lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace)
+lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bool acpi)
 {
     if (!load(L"bios.bin", bios, sizeof(bios), bios_hash) ||
         !load(L"vgabios-isavga.bin", vga, sizeof(vga), vga_hash)) {
@@ -115,6 +115,7 @@ lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace)
         status = x86_core_machine_install_port_provider(core, 0x402u, 0x402u, &debug, bios);
     if (status == LIB_STATUS_OK)
         status = runos_fwcfg_add_file("vgaroms/isavga.bin", vga, sizeof(vga));
+    if (status == LIB_STATUS_OK && acpi) status = runos_acpi_install();
     if (status == LIB_STATUS_OK) status = runos_fwcfg_install(core);
     return status;
 }

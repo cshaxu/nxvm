@@ -49,10 +49,12 @@ static lib_status disk_failure(const char *path, lib_status status)
     return status;
 }
 
-static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool native)
+static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool native, lib_bool acpi)
 {
     /* Keep all borrowed state alive through process exit on a failed join. */
     static runos_vhd disk;
+    static runos_power fixed;
+    runos_power *power = acpi ? &fixed : LIB_NULL;
     x86_nxvm_board_media_registry *media = LIB_NULL;
     lib_status status;
     if (*path) {
@@ -70,7 +72,7 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool
         now.wYear, now.wMonth, now.wDay, (lib_u16)(now.wDayOfWeek + 1u),
         now.wHour, now.wMinute, now.wSecond
     };
-    status = runos_pc_create(&machine, &board, media, planned, &local);
+    status = runos_pc_create(&machine, &board, media, planned, &local, power);
     if (machine) {
         if (status == LIB_STATUS_OK && media) {
             /* Revalidate the actual lease before any guest instruction. */
@@ -84,7 +86,7 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool
                 lib_c_printf("%s VHD: %u sectors x 512 bytes | Primary IDE PIO + bus master\n",
                     mode == LIB_STORAGE_MEDIUM_DIRECT ? "Direct - Exclusive" : "Overlay (discard on exit)",
                     disk.sectors);
-            status = runos_session(&machine, board, media != LIB_NULL, native ? interactive : LIB_NULL);
+            status = runos_session(&machine, board, media != LIB_NULL, power, native ? interactive : LIB_NULL);
         }
         if (!machine) return status;
         const lib_status cleanup = runos_finish_machine(&machine);
@@ -107,11 +109,12 @@ static lib_i32 launch(lib_bool native)
     }
     char path[4096];
     lib_storage_medium_mode mode;
-    lib_status status = runos_config_disk(path, sizeof(path), &mode);
+    lib_bool acpi;
+    lib_status status = runos_config_disk(path, sizeof(path), &mode, &acpi);
     if (status != LIB_STATUS_OK)
         lib_c_fprintf(lib_c_stderr, "runos: invalid or unreadable runos.ini\n");
     else
-        status = start(path, mode, native);
+        status = start(path, mode, native, acpi);
     if (status == LIB_STATUS_OK) return 0;
     lib_c_fprintf(lib_c_stderr, "runos: machine failed (%d)\n", (lib_i32)status);
     return 1;

@@ -5,7 +5,7 @@
 
 /* Single polled COM1 trace. Reset with the guest, destroy after the Machine. */
 lib_status runos_serial_install(x86_core_machine *core);
-void runos_serial_reset(void);
+void runos_serial_reset(lib_bool acpi);
 lib_bool runos_serial_complete(void);
 void runos_serial_destroy(void);
 

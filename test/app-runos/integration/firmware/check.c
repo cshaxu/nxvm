@@ -5,14 +5,19 @@
 #include "serial.h"
 #include "memory_rom.h"
 
-static void boot(x86_core_machine *core)
+static void boot(x86_core_machine *core, lib_bool acpi)
 {
-    runos_serial_reset();
+    runos_serial_reset(acpi);
     lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
     const x86_core_machine_run_budget budget = {.ticks = 1000000u};
     for (lib_u32 i = 0; i < 200000u; ++i) {
         x86_core_machine_run_result result;
         lib_test_assert(x86_core_machine_run(core, budget, &result) == LIB_STATUS_OK);
+        /* Native APIC holds HLT inside the VP. The UART has already drained. */
+        if (acpi && runos_serial_complete()) {
+            lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_BUDGET);
+            return;
+        }
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             if (runos_serial_complete()) return;
             lib_u8 advanced;
@@ -24,12 +29,66 @@ static void boot(x86_core_machine *core)
     lib_test_assert(0 && "firmware did not reach idle");
 }
 
-int main(void)
+static lib_u32 word32(const lib_u8 *source)
 {
+    lib_u32 value;
+    lib_memory_copy(&value, source, sizeof(value));
+    return value;
+}
+
+static void verify_sum(const lib_u8 *data, lib_u32 bytes)
+{
+    lib_u8 sum = 0;
+    for (lib_u32 i = 0; i < bytes; ++i) sum += data[i];
+    lib_test_assert(sum == 0u);
+}
+
+static void table(x86_core_machine *core, lib_u32 address, const char *name, lib_u8 *data)
+{
+    lib_test_assert(x86_core_machine_memory_read(core, address, data, 36u) == LIB_STATUS_OK);
+    lib_test_assert(!lib_memory_compare(name, data, 4u));
+    const lib_u32 length = word32(data + 4);
+    lib_test_assert(length >= 36u && length <= 1024u);
+    lib_test_assert(x86_core_machine_memory_read(core, address, data, length) == LIB_STATUS_OK);
+    verify_sum(data, length);
+}
+
+static void verify_acpi(x86_core_machine *core)
+{
+    static lib_u8 area[131072];
+    lib_test_assert(x86_core_machine_memory_read(core, 0xe0000u, area, sizeof(area)) == LIB_STATUS_OK);
+    lib_u32 i = 0;
+    while (i + 20u <= sizeof(area) && lib_memory_compare(area + i, "RSD PTR ", 8u)) i += 16u;
+    lib_test_assert(i + 20u <= sizeof(area));
+    verify_sum(area + i, 20);
+    lib_u8 data[1024];
+    const lib_u32 root = word32(area + i + 16);
+    table(core, root, "RSDT", data);
+    const lib_u32 fixed = word32(data + 36), apic = word32(data + 40);
+    table(core, fixed, "FACP", data);
+    lib_test_assert(word32(data + 56) == RUNOS_PM_BASE && data[46] == RUNOS_SCI_IRQ);
+    lib_test_assert(word32(data + 120) == 0xcf9u && data[128] == 6u);
+    const lib_u32 facs = word32(data + 36), dsdt = word32(data + 40);
+    lib_test_assert(facs >= 0x07fff000u && !(facs & 63u));
+    lib_test_assert(x86_core_machine_memory_read(core, facs, data, 64u) == LIB_STATUS_OK);
+    lib_test_assert(!lib_memory_compare(data, "FACS", 4u) && word32(data + 4) == 64u);
+    table(core, dsdt, "DSDT", data);
+    lib_test_assert(!lib_memory_compare(data + 37, "_S5_", 4u) && data[45] == RUNOS_S5_TYPE);
+    table(core, apic, "APIC", data);
+    lib_test_assert(word32(data + 36) == 0xfee00000u && word32(data + 56) == 0xfec00000u);
+    lib_test_assert(word32(data + 68) == 2u && word32(data + 78) == RUNOS_SCI_IRQ &&
+        data[82] == 15u);
+}
+
+int main(int argc, char **argv)
+{
+    (void)argv;
+    runos_power power = {0};
+    const lib_bool acpi = argc == 2;
     x86_core_machine *core;
     x86_nxvm_board_state *board;
     const runos_calendar leap_day = {2024u, 2u, 29u, 5u, 17u, 36u, 48u};
-    lib_test_assert(runos_pc_create(&core, &board, LIB_NULL, 0u, &leap_day) == LIB_STATUS_OK);
+    lib_test_assert(runos_pc_create(&core, &board, LIB_NULL, 0u, &leap_day, acpi ? &power : LIB_NULL) == LIB_STATUS_OK);
     lib_u8 rtc[14], cmos[114];
     lib_test_assert(x86_nxvm_board_capture_rtc(board, rtc, sizeof(rtc)) == LIB_STATUS_OK);
     lib_test_assert(rtc[0] == 0x48u && rtc[2] == 0x36u && rtc[4] == 0x17u);
@@ -37,12 +96,14 @@ int main(void)
     lib_test_assert(x86_nxvm_board_capture_cmos(board, cmos, sizeof(cmos)) == LIB_STATUS_OK);
     lib_test_assert(cmos[0x32u - 0x0eu] == 0x20u);
     lib_test_assert(runos_serial_install(core) == LIB_STATUS_OK);
-    lib_test_assert(runos_firmware_install(core, LIB_TRUE) == LIB_STATUS_OK);
+    lib_test_assert(runos_firmware_install(core, LIB_TRUE, acpi) == LIB_STATUS_OK);
     lib_test_assert(runos_fwcfg_add_file("genroms/memory.bin", memory_rom, sizeof(memory_rom))
         == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
-    boot(core);
-    boot(core);
+    for (lib_u32 i = 0; i < 2u; ++i) {
+        boot(core, acpi);
+        if (acpi) verify_acpi(core);
+    }
     lib_test_assert(x86_core_machine_destroy(core) == LIB_STATUS_OK);
     runos_serial_destroy();
     return 0;

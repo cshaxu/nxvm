@@ -178,13 +178,14 @@ static lib_status interact(emulator_machine *host, runos_engine *engine)
 }
 
 lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
-    lib_bool has_ide, runos_presenter present)
+    lib_bool has_ide, runos_power *power, runos_presenter present)
 {
     /* The one process-owned engine must outlive even a failed join. */
     static runos_engine engine;
     static _Alignas(4096) lib_u32 pixels[RUNOS_DISPLAY_BYTES / sizeof(lib_u32)];
     engine.core = *core;
     engine.board = board;
+    engine.power = power;
     lib_atomic_i32_initialize(&engine.stop, 0);
     lib_status status = runos_pc_install_reset_control(*core);
     if (status == LIB_STATUS_OK && has_ide)
@@ -193,7 +194,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
         runos_ide_attach(&engine.pci, &engine.ide);
         status = runos_pci_install(*core, &engine.pci);
     }
-    if (status == LIB_STATUS_OK) status = runos_firmware_install(*core, !present);
+    if (status == LIB_STATUS_OK) status = runos_firmware_install(*core, !present, power != LIB_NULL);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);
     if (status != LIB_STATUS_OK) return status;
 
@@ -215,6 +216,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     if (status == LIB_STATUS_OK) {
         emulator_machine_set_state_sink(host, notify_transition, engine.transition);
         lib_c_printf("Commands (press Enter): prefix : for guest line (24 chars), blank sends Enter, a send A, m move mouse, p pause + stats, r resume, b reboot, q quit.\n");
+        engine.host = host;
         status = interact(host, &engine);
         const lib_status joined = emulator_machine_destroy(host);
         if (joined != LIB_STATUS_OK) {

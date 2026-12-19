@@ -9,7 +9,9 @@ static x86_uart16550 *uart;
 static lib_u64 last_tick;
 static lib_bool pending;
 static lib_u8 byte_sent;
-static const char expected[] = "MEM START\nE801=3C00/0700\nE820=08000000\n";
+static const char acpi_map[] = "MEM START\nE801=3C00/06FF\nE820=07FFF000\n";
+static const char *expected;
+static const char legacy_map[] = "MEM START\nE801=3C00/0700\nE820=08000000\n";
 static lib_size received;
 
 static void advance_serial(lib_u64 tick)
@@ -27,7 +29,7 @@ static lib_status serial_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *
      * without an extra, potentially destructive status read. */
     if (pending && port == COM1 + 5u && (*value & 0x40u)) {
         pending = LIB_FALSE;
-        if (received == sizeof(expected) - 1u || byte_sent != (lib_u8)expected[received])
+        if (received == sizeof(legacy_map) - 1u || byte_sent != (lib_u8)expected[received])
             return LIB_STATUS_IO_ERROR;
         ++received;
         lib_c_printf("%c", (int)byte_sent);
@@ -65,8 +67,9 @@ lib_status runos_serial_install(x86_core_machine *core)
     return status;
 }
 
-void runos_serial_reset(void)
+void runos_serial_reset(lib_bool acpi)
 {
+    expected = acpi ? acpi_map : legacy_map;
     x86_uart16550_reset(uart);
     last_tick = 0u;
     received = 0u;
@@ -75,7 +78,7 @@ void runos_serial_reset(void)
 
 lib_bool runos_serial_complete(void)
 {
-    return !pending && received == sizeof(expected) - 1u;
+    return !pending && received == sizeof(legacy_map) - 1u;
 }
 
 void runos_serial_destroy(void)

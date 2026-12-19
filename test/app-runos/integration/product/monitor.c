@@ -3,9 +3,10 @@
 #include "board/boot_interface.h"
 #include "firmware/firmware_interface.h"
 
-lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace)
+lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bool acpi)
 {
     (void)trace;
+    if (acpi) return LIB_STATUS_UNSUPPORTED;
     return runos_map_probe(core, runos_boot);
 }
 

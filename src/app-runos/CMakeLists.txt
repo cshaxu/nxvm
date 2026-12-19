@@ -9,7 +9,7 @@ if(REPOSITORY_BUILD_WHP)
         target_compile_options(runos-object PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
 
-    add_library(runos-firmware OBJECT firmware/firmware.c firmware/fwcfg.c)
+    add_library(runos-firmware OBJECT firmware/firmware.c firmware/fwcfg.c firmware/acpi.c)
     target_link_libraries(runos-firmware PRIVATE x86-core-base)
     target_compile_options(runos-firmware PRIVATE "$<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>")
     add_executable(runos $<TARGET_OBJECTS:runos-object> $<TARGET_OBJECTS:runos-firmware>)

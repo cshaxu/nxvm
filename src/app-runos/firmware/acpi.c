@@ -1,0 +1,150 @@
+#include "firmware_interface.h"
+#include "fwcfg_interface.h"
+#include "../board/power_interface.h"
+
+/* ACPI 1.0 root, with a longer FADT for the CF9 reset register.
+ * SeaBIOS owns allocation and pointer relocation. FACS is 64-byte aligned. */
+enum { FACS = 0, RSDT = 64, FADT = RSDT + 44, MADT = FADT + 244, DSDT = MADT + 84 };
+static const char root_name[] = "etc/acpi/rsdp";
+#define TABLES "etc/acpi/tables"
+
+static lib_u8 root[20] = "RSD PTR ";
+static lib_u8 commands[12][128];
+static lib_size count;
+
+static void put(lib_u8 *at, lib_u32 value)
+{
+    lib_memory_copy(at, &value, 4u);
+}
+
+static void header(lib_u8 *at, const char *name, lib_u32 length, lib_u8 revision)
+{
+    lib_memory_copy(at, name, 4u);
+    put(at + 4, length);
+    at[8] = revision;
+    lib_memory_copy(at + 10, "RUNOS RUNOSPC ", 14u);
+    put(at + 24, 1u);
+    lib_memory_copy(at + 28, "RNOS", 4u);
+    put(at + 32, 1u);
+}
+
+/* AML: S5, IMCR handoff, one processor and the PCI root. IDE uses
+ * compatibility IRQ14. No PCI INTx links or sleep states to advertise. */
+static const lib_u8 aml[] = {
+    /* Name (_S5, Package (4) { 5, 0, 0, 0 }) */
+    0x08,'_','S','5','_', 0x12,7,4, 0x0a,RUNOS_S5_TYPE,0,0,0,
+    /* OperationRegion (IMCR, SystemIO, 0x22, 2) */
+    0x5b,0x80,'I','M','C','R', 1,0x0a,0x22,0x0a,2,
+    /* Field (IMCR, ByteAcc, NoLock, Preserve) { INDX, 8, DATA, 8 } */
+    0x5b,0x81,16,'I','M','C','R',1,'I','N','D','X',8,'D','A','T','A',8,
+    /* Method (_PIC, 1) { Store (0x70, INDX) Store (Arg0, DATA) } */
+    0x14,19,'_','P','I','C',1, 0x70,0x0a,0x70,'I','N','D','X',
+    0x70,0x68,'D','A','T','A',
+    /* Scope (_PR) { Processor (CPU0, 0, 0, 0) {} } */
+    0x10,18,'_','P','R','_',0x5b,0x83,11,'C','P','U','0',0,0,0,0,0,0,
+    /* Scope (_SB) { Device (PCI0) { Name (_HID, EisaId ("PNP0A03"))
+     * Name (_ADR, Zero) Name (_BBN, Zero) } } */
+    0x10,34,'_','S','B','_',0x5b,0x82,27,'P','C','I','0',
+    0x08,'_','H','I','D',0x0c,0x41,0xd0,0x0a,0x03,
+    0x08,'_','A','D','R',0,0x08,'_','B','B','N',0
+};
+static lib_u8 tables[DSDT + 36 + sizeof(aml)];
+
+static lib_u8 *command(lib_u8 op, const char *file)
+{
+    lib_u8 *entry = commands[count++];
+    entry[0] = op;
+    lib_memory_copy(entry + 4, file, lib_text_length(file));
+    return entry;
+}
+
+static void allocate(const char *file, lib_u8 alignment, lib_u8 zone)
+{
+    lib_u8 *entry = command(1, file);
+    entry[60] = alignment;
+    entry[64] = zone;
+}
+
+static void relocate(lib_u8 *data, const char *file, lib_u32 offset, lib_u32 target)
+{
+    put(data + offset, target);
+    lib_u8 *entry = command(2, file);
+    lib_memory_copy(entry + 60, TABLES, sizeof(TABLES));
+    put(entry + 116, offset);
+    entry[120] = 4u;
+}
+
+static void checksum(const char *file, lib_u32 offset, lib_u32 start, lib_u32 size)
+{
+    lib_u8 *entry = command(3, file);
+    put(entry + 60, offset);
+    put(entry + 64, start);
+    put(entry + 68, size);
+}
+
+static void fixed_description(void)
+{
+    lib_u8 *f = tables + FADT;
+    header(f, "FACP", 244, 3);
+    relocate(tables, TABLES, FADT + 36, FACS);
+    relocate(tables, TABLES, FADT + 40, DSDT);
+    f[46] = RUNOS_SCI_IRQ;
+    put(f + 56, RUNOS_PM_BASE);
+    put(f + 64, RUNOS_PM_BASE + 4u);
+    put(f + 76, RUNOS_PM_BASE + 8u);
+    f[88] = 4u;
+    f[89] = 2u;
+    f[91] = 4u;
+    /* No C2/C3. RTC century, legacy devices, 8042, WBINVD and RESET_REG. */
+    put(f + 96, 0xffffffffu);
+    f[108] = 0x32u;
+    f[109] = 3u;
+    put(f + 112, 0x401u);
+    f[116] = 1u;
+    f[117] = 8u;
+    f[119] = 1u;
+    put(f + 120, 0xcf9u);
+    f[128] = 6u;
+}
+
+static void interrupts(void)
+{
+    static const lib_u8 entries[] = {
+        0,8,0,0,1,0,0,0,                 /* enabled local APIC */
+        1,12,1,0,0,0,0xc0,0xfe,0,0,0,0,  /* I/O APIC, GSI base zero */
+        2,10,0,0,2,0,0,0,0,0,             /* timer on INTIN2 */
+        2,10,0,RUNOS_SCI_IRQ,RUNOS_SCI_IRQ,0,0,0,15,0 /* active low, level */
+    };
+    header(tables + MADT, "APIC", 44u + sizeof(entries), 1);
+    put(tables + MADT + 36, 0xfee00000u);
+    put(tables + MADT + 40, 1u);
+    lib_memory_copy(tables + MADT + 44, entries, sizeof(entries));
+}
+
+lib_status runos_acpi_install(void)
+{
+    count = 0u;
+    allocate(root_name, 16, 2);
+    allocate(TABLES, 64, 1);
+    lib_memory_copy(root + 9, "RUNOS ", 6u);
+    relocate(root, root_name, 16, RSDT);
+    lib_memory_copy(tables + FACS, "FACS", 4u);
+    put(tables + FACS + 4, 64u);
+    tables[FACS + 32] = 1u;
+    header(tables + RSDT, "RSDT", 44, 1);
+    relocate(tables, TABLES, RSDT + 36, FADT);
+    relocate(tables, TABLES, RSDT + 40, MADT);
+    fixed_description();
+    interrupts();
+    header(tables + DSDT, "DSDT", 36u + sizeof(aml), 1);
+    lib_memory_copy(tables + DSDT + 36, aml, sizeof(aml));
+    checksum(root_name, 8, 0, 20);
+    checksum(TABLES, RSDT + 9, RSDT, 44);
+    checksum(TABLES, FADT + 9, FADT, 244);
+    checksum(TABLES, MADT + 9, MADT, 84);
+    checksum(TABLES, DSDT + 9, DSDT, 36u + sizeof(aml));
+    lib_status status = runos_fwcfg_add_file(root_name, root, sizeof(root));
+    if (status == LIB_STATUS_OK) status = runos_fwcfg_add_file(TABLES, tables, sizeof(tables));
+    if (status != LIB_STATUS_OK) return status;
+    return runos_fwcfg_add_file("etc/table-loader", commands[0], sizeof(commands));
+}

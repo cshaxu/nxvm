@@ -30,15 +30,16 @@ static lib_status seed_clock(x86_nxvm_board_state *board, const runos_calendar *
 }
 
 lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
-    x86_nxvm_board_media_registry *media, lib_u32 sectors, const runos_calendar *local)
+    x86_nxvm_board_media_registry *media, lib_u32 sectors, const runos_calendar *local,
+    runos_power *power)
 {
     /* CMOS advertises 640 KiB conventional RAM, the
      * saturated legacy KiB counts and 64 KiB blocks beyond 16 MiB. */
     x86_nxvm_board_plan_topology topology = {
         .display_present = LIB_TRUE,
         .display = runos_video,
-        /* One legacy PIC CPU. No local APIC device backs the reserved page. */
-        .absent_memory_count = 1u,
+        /* Only the legacy profile leaves the local controller page absent. */
+        .absent_memory_count = power ? 0u : 1u,
         .absent_memory = {{0xfee00000u, 4096u, 0xffu}},
         /* Port B and PIT/speaker wiring only, without RAM parity monitoring. */
         .planar_parity_present = LIB_TRUE,
@@ -74,7 +75,8 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
     const x86_nxvm_board_config config = {
         .memory_bytes = runos_profile.memory_bytes,
         .retirement_time_contract = runos_profile.retirement_time_contract,
-        .required_capabilities = runos_profile.required_capabilities,
+        .required_capabilities = runos_profile.required_capabilities |
+            (power ? X86_CORE_MACHINE_CAP_LOCAL_APIC : 0u),
         .service_reset = runos_profile.service_reset,
         .protected_data_reload_policy = runos_profile.protected_data_reload_policy,
         .time_axis = runos_profile.time_axis,
@@ -100,6 +102,8 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
     lib_status status = x86_nxvm_board_plan_create(&config, &plan);
     if (status != LIB_STATUS_OK) return status;
     status = x86_nxvm_board_plan_set_topology(plan, &topology);
+    if (status == LIB_STATUS_OK && power)
+        status = x86_nxvm_board_plan_bind_profile_factory(plan, runos_power_bind, power);
     if (status == LIB_STATUS_OK && media) status = runos_ata_attach(plan, media);
     if (status == LIB_STATUS_OK) status = x86_nxvm_board_create_from_plan(plan, out, board);
     x86_nxvm_board_plan_destroy(plan);

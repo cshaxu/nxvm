@@ -16,16 +16,20 @@ static char *trim(char *text)
     return text;
 }
 
-static const char *disk_value(char *document, lib_storage_medium_mode *mode)
+static const char *disk_value(char *document, lib_storage_medium_mode *mode, lib_bool *acpi)
 {
     if (lib_text_compare_n(document, "\xef\xbb\xbf", 3u) == 0) document += 3;
-    lib_bool media = LIB_FALSE;
+    lib_bool in_machine = LIB_FALSE, media = LIB_FALSE, machine = LIB_FALSE, selected = LIB_FALSE;
     const char *disk = LIB_NULL, *access = LIB_NULL;
     for (char *row = lib_text_token(document, "\r\n"); row; row = lib_text_token(LIB_NULL, "\r\n")) {
         char *line = trim(row);
         if (!*line || *line == ';' || *line == '#') continue;
-        if (!media) {
-            if (lib_text_compare(line, "[media]")) return LIB_NULL;
+        if (!machine && !lib_text_compare(line, "[machine]")) {
+            in_machine = machine = LIB_TRUE;
+            continue;
+        }
+        if (!media && !lib_text_compare(line, "[media]")) {
+            in_machine = LIB_FALSE;
             media = LIB_TRUE;
             continue;
         }
@@ -34,7 +38,12 @@ static const char *disk_value(char *document, lib_storage_medium_mode *mode)
         *equal = '\0';
         const char *key = trim(line);
         const char *value = trim(equal + 1);
-        if (!disk && !lib_text_compare(key, "fixed_disk0")) disk = value;
+        if (in_machine && !selected && !lib_text_compare(key, "acpi")) {
+            if (lib_text_compare(value, "on") && lib_text_compare(value, "off")) return LIB_NULL;
+            *acpi = !lib_text_compare(value, "on");
+            selected = LIB_TRUE;
+        } else if (!media || in_machine) return LIB_NULL;
+        else if (!disk && !lib_text_compare(key, "fixed_disk0")) disk = value;
         else if (!access && !lib_text_compare(key, "fixed_disk0_mode")) access = value;
         else return LIB_NULL;
     }
@@ -63,7 +72,7 @@ static lib_status resolve_disk(char *path, lib_size capacity,
     return LIB_STATUS_OK;
 }
 
-lib_status runos_config_disk(char *path, lib_size capacity, lib_storage_medium_mode *mode)
+lib_status runos_config_disk(char *path, lib_size capacity, lib_storage_medium_mode *mode, lib_bool *acpi)
 {
     lib_win32_wchar name[32768];
     const lib_win32_dword count = lib_win32_get_module_file_name_w(LIB_NULL, name, 32768);
@@ -76,6 +85,7 @@ lib_status runos_config_disk(char *path, lib_size capacity, lib_storage_medium_m
     lib_memory_copy(leaf, L"runos.ini", sizeof(L"runos.ini"));
 
     /* Storage collapses missing files and I/O failure. Only a missing INI is optional. */
+    *acpi = LIB_FALSE;
     *mode = LIB_STORAGE_MEDIUM_DIRECT;
     path[0] = '\0';
     lib_win32_handle file = lib_win32_create_file_w(name, LIB_WIN32_GENERIC_READ, LIB_WIN32_FILE_SHARE_READ,
@@ -91,7 +101,7 @@ lib_status runos_config_disk(char *path, lib_size capacity, lib_storage_medium_m
     if (lib_memory_find(document, 0, size) || !base_text_utf8_valid_bytes(document, size))
         return LIB_STATUS_INVALID_ARGUMENT;
     document[size] = '\0';
-    const char *disk = disk_value(document, mode);
+    const char *disk = disk_value(document, mode, acpi);
     if (!disk) return LIB_STATUS_INVALID_ARGUMENT;
     if (!*disk) return LIB_STATUS_OK;
     *leaf = L'\0';

@@ -1,3 +1,4 @@
+#include "../board/power_interface.h"
 #include "lib/types/file_interface.h"
 #include "driver_interface.h"
 
@@ -125,6 +126,8 @@ static lib_bool run(void *context)
         const x86_core_machine_run_budget slice = {.ticks = 1000000u}; /* 1 ms */
         x86_core_machine_run_result result = {0};
         const lib_status status = x86_core_machine_run(engine->core, slice, &result);
+        if (status == LIB_STATUS_OK && engine->power && engine->power->shutdown)
+            return emulator_machine_stop(engine->host);
         /* CF9 is the only Machine stop producer here. Core has already
          * cold-reset the board. Start the new clock without resetting twice. */
         if (status == LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_REQUESTED) {
