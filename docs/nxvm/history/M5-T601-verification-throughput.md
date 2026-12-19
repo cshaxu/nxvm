@@ -656,3 +656,105 @@ links. Next address outward-only qualification and composition stamp
 ownership with the upstream maintainer. Removed spent generated test
 media and copies after exit. Retained logs, screenshots and receipts
 for T601 review with the NXVM owner. Unrelated RunOS drafts excluded.
+
+## S5 acceptance
+
+Admitted c3c8114d9 after [S201](../states/CURRENT.md#m5-td-s201-governance).
+SoftPC 4861876239bf0b67414d08430801ae4f95270afd supplied all eight trees
+verbatim. Verified the former 05ced949 IDs before import and all new IDs
+against [the pin](../../../tools/nxvm/shared_baseline.json) after it.
+Two trees unchanged, six updated. The App passes build_timestamp through
+product composition. Both definition layouts and the PC entry changed,
+so rebuild callers together. No fork, external runtime dependency or Linux build.
+The new lib headers have four explicit allowed users in the outer verifier.
+
+Use the [layer commands](../../../tools/README.md#focused-and-outward-commands).
+SoftPC's ordered suffix becomes a consumer graph. Keep App and backend
+test dependencies and standalone versus aggregate contracts distinct.
+A component command isolates the owner. An outward selection includes
+consumer products as units of release, including their backend variants.
+This is still broader than individual executable or symbol reach.
+Global selection changes require the Windows union.
+
+- Base component run-17f31170-bbdd-4768-abbe-c2863af67475 passed in
+  17.765 s. Both production Ninja plans were empty. Corrected CMD shift
+  to retain script location. RunOS warm App unit round took 29.121 s,
+  compiling main only and linking the product and two App checks.
+- First WHP diagnostic compared a pending pin to HEAD. Reserve that
+  check for scoped publication. Independently compared imported tree IDs.
+  WHP unit selection passed in 328.143 s but inherited lib test targets.
+  Removed inherited dependencies from the outward request. Rechecked
+  Ninja commands and 1094 selected tests in 219.148 s. All 13 C commands
+  built App main. Different cache states preclude a speed ratio.
+- Run run-451983d3-6b1f-47e5-bb9f-845da773acd3 failed lib.test-boundaries.
+  Explicit fixture ownership and negative tests passed after the fix.
+  Combined run-03e2d346-e027-4956-90a2-7126d35c239d passed units but the
+  MyOB300 desktop probe exited 0xC000013A after 25.65 s. A quoted filter
+  selected nothing and earned no credit. Exact isolated CTest replay
+  took 108.92 s and passed unchanged. Cause of interruption unknown.
+  Combined failure left no successful stage receipt. Preserve this
+  recovery cost for follow-up. No timeout or assertion changed.
+
+### Build measurements
+
+From the interrupted run's successful 343.706 s warm build stage,
+CMake configure and generate consumed 52.0 and 44.2 s across 24 trees.
+Nine profile graphs consumed 79.2 s of that total and independent
+packages 17.0 s. Initial and second build windows from receipt seconds
+were approximately 227 s total. The remaining 20.5 s includes stamp
+waits, hashing, command and standalone no-op overhead. EXE links fell
+from 110 in S4 to 42. C compilations rose from 28 (26 composition and
+two diagnostic) to 34, all App entries. Different inputs and cache
+states. No throughput claim. MyRaidenII's four links lack the PC
+incremental LTO flag. Test isolated reuse before changing release flags.
+
+Seconds by owner. Ninja entry compile and product EXE link totals from
+that build combine architectures and overlap. Test columns sum JUnit
+case durations of the final staged rerun, including standalone and
+aggregate. Dashes indicate no separate figure. Shared configuration of
+Apps is charged to graphs above. Do not add across columns for wall time.
+
+| Owner | Independent configure and generate | Entry compile | EXE link 1 | EXE link 2 | Unit | Integration | Checks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| lib | 2.40 | — | — | — | 230.37 | 31.69 | — |
+| emulator | 1.50 | — | — | — | 50.99 | — | — |
+| x86-debug | 1.10 | — | — | — | 46.43 | — | — |
+| x86-ibmpc | 1.20 | — | — | — | 15.97 | — | — |
+| x86-core-base | 1.40 | — | — | — | 3.58 | — | — |
+| x86-core-soft | 3.80 | — | — | — | 548.58 | — | — |
+| x86-core-whp | 0.80 | — | — | — | 0.88 | 16.57 | — |
+| x86-nxvm | 4.80 | — | — | — | 204.67 | 0.10 | — |
+| repo | — | — | — | — | 1.96 | — | 68.75 |
+| nxvm | — | 8.54 | 6.71 | 5.46 | 13.70 | 141.22 | — |
+| my5170 | — | 4.99 | 5.50 | 3.30 | 0.78 | 38.80 | — |
+| my5160 | — | 4.57 | 5.10 | 3.19 | 0.43 | 51.69 | — |
+| mydeskpro386 | — | 5.05 | 5.44 | 3.48 | 3.32 | 105.95 | — |
+| mypc110 | — | 8.38 | 6.89 | 5.28 | 1.47 | 317.42 | — |
+| myob300 | — | 8.26 | 6.67 | 4.30 | 0.30 | 115.87 | 0.23 |
+| mynes | — | 7.80 | 1.89 | 1.47 | 64.00 | 226.27 | — |
+| myraidenii | — | 5.02 | 73.26 | 71.94 | 10.28 | 7.28 | — |
+| runos | 5.80 | 8.11 | 1.84 | 1.12 | 1.95 | 59.33 | 0.16 |
+
+### Staged qualification
+
+Four-slot build run-cffe87ca-5900-4519-98d6-224a86f65c23 303.126 s,
+publication run-615c798f-e4a4-4eee-bf6f-10c9d0ffbc33 18.800 s and
+test run-2b9d1dd5-6591-4961-816c-96cca30c79a9 1640.159 s.
+Total 1962.085 s before Git. All 2736 original registrations in the final
+selection, 2516 units, 34 checks, 186 integrations. Both specialized
+gates, Model 40 probes, link checks and stamp pairs passed. Deployed
+19 releases and RunOS. No speed target claimed. Keep linked receipts
+and diagnostic logs with NXVM through T601 review. Removed generated
+guest copies and staging directories after exit. Separate RunOS drafts
+remain with their author.
+
+### Follow-up sequence
+
+Owner requests independent recovery and four-slot operation.
+Separate Td for unchanged stamp proof reuse. S6 assigns per-owner
+work, component self-tests, measurement and build costs including
+isolated MyRaidenII LTO and CMake configuration reuse. S7 scopes
+continuation to verified results with input invalidation. S8 schedules
+across owners under resource locks. S9 checks equivalent work against
+distinct ABI and standalone contracts and records actual costs. The owner cancelled separate benchmark controls. Use existing measurements only.
+Each step preserves all coverage, original failure evidence and limits.

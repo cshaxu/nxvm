@@ -1,29 +1,8 @@
 # NXVM M5 status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation M5 T601 S5 after S4 and Td S201. |
-| Admission And Approval | Owner requests exact SoftPC refresh, outward layering, component controls and App stamps. |
-| Objective | Import 48618762 unchanged, connect all consumers and make layer selection explicit. |
-| Non-goals | No Linux, firmware, guest changes, local frozen edits or lost coverage. |
-| Reference Baseline | fca49e9c9 and SoftPC main 48618762. |
-| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md). One coordinated Shared import plus selection tools, each product receiver, Windows evidence and closure. Retain scheduling and failure recovery follow-up. |
-| Files And ABI Surface | Shared eight trees, pin, x86-nxvm, CMake, tools and tests. NXVM six PCs, MyNES, MyRaidenII and runos callers and releases. Rebuild timestamp ABI together. |
-| Applicable Rules | Four guides, outward deployment, Large, seven gates, original tree verification. |
-| Verification | Component and App checks, warm rebuild traces, Windows full matrix, stamp refresh, exact upstream tree IDs. |
-| Expected Markers | No inner work on valid cache. Preserve all coverage and release checks. |
-| Asset Needs | Coordinator build/t601s5 plus S4 helpers until migrated. Reserve 12 GiB. Two hours per suite, 30 min stall, existing limits. |
-| Reporting Requirements | Report layer costs, identifiers, exceptions and performance misses. |
-| Stop Conditions | Drift, missing consumer, stale build or release, ownership conflict. |
-| Exit Criteria | All selected graphs, original imported bytes, fresh receivers and verified master. |
-| Original Owner Request | Separate compilation and tests, adopt SoftPC selection and pass time from Apps. |
-| Similar-Issue Sweep | Inspect both backends, profiles, whp links, package-only cases, and all build routes. |
-
 ## Status
 
-T601 remains open after [S4](../history/M5-T601-verification-throughput.md#s4-acceptance).
+T601 remains open after [S5](../history/M5-T601-verification-throughput.md#s5-acceptance).
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -46,8 +25,9 @@ observation and broader impact analysis for follow-up. RunOS T12 retains its own
 | T597 | Closed through [S2](../history/M5-T597-memory-routing.md#s2-common-transaction-qualification). PC 0597 and [19 releases](../etc/evidence/t597-s2.md) verified. Shared routing and DMA preflight accepted. Preserve Soft timing, P57 and the [queued performance controls](QUEUE.md#pending-m5-product-work). |
 | T598 | [WHP exits and scheduling](../history/M5-T598-whp-io.md) closed through S2. PC 0598 [qualification](../etc/evidence/t598-s2.md) complete. Preserve scalar and idle limitations. |
 | T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
-| T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. Eight trees pinned to SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
+| T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. That acceptance used SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
+| T601 S5 | [SoftPC 48618762 and Windows layer selection](../history/M5-T601-verification-throughput.md#s5-acceptance). 2736 passed. |
 | T601 S4 | [Public and nine App layers](../history/M5-T601-verification-throughput.md#s4-acceptance), Windows 2736 passed. |
 | T601 S3 | [Test output hygiene](../history/M5-T601-verification-throughput.md#s3-p7-acceptance), Windows 2734 passed. |
 | T601 S2 | [Cached PC linking](../history/M5-T601-verification-throughput.md#s2-p8-acceptance) through 44275b82b. Ten-minute target open. |
