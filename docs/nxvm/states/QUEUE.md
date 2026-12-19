@@ -130,7 +130,8 @@ Completed [linear display](../history/M5-T599-linear-display.md).
 
 Completed [component quality](../history/M5-T600-component-quality.md) through S22.
 
-1. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
+1. [Variant-aware delivery](../proposals/m5-variant-delivery.md) before the RunOS pre-XP work.
+2. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
 Plan S
 batches from evidence at admission. Keep a coverage ledger per proposal

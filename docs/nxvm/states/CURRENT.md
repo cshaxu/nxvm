@@ -9,6 +9,9 @@ Documentation only. No code, ABI, media or artifact change. P1 admission,
 P2 plan and review. Require four documentation gates, RunOS check,
 diff and remote verification. Stop on lost scope or conflicting ownership.
 
+Closed after bd998f319 with [queue](QUEUE.md) and delivery proposal reviewed.
+Four guides, RunOS governance and diff checked. No numeric admission.
+
 ## Status
 
 T601 closed. No successor admitted.
