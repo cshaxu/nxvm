@@ -37,7 +37,34 @@ function checkEquivalence() {
     assert.deepEqual(plan[1].expected, [source, probe]);
 }
 
+function checkNative() {
+    const name = 'lib.types/example';
+    const ids = ['x64-default.lib', 'x64-lib', 'x86-lib'];
+    const selected = ids.map(id => ({ id, group: 'unit', name }));
+    const graphs = new Map(ids.map(id => {
+        const dir = path.join(root, id);
+        fs.mkdirSync(dir);
+        const exe = path.join(dir, 'lib-test-example.exe');
+        fs.writeFileSync(exe, 'same');
+        const properties = [{ name: 'LABELS', value: ['lib', 'unit'] },
+            { name: 'WORKING_DIRECTORY', value: path.join(dir, 'test', 'lib-test-example') }];
+        return [id, new Map([[name, { name, command: [exe], properties }]])];
+    }));
+    const plan = () => partition(selected, graphs);
+    assert.deepEqual(plan().map(row => row.covers), [[selected[1]], []]);
+    const other = graphs.get(ids[1]).get(name);
+    other.command.push('different');
+    assert.equal(plan().length, 3);
+    other.command.pop();
+    other.properties.push({ name: 'ENVIRONMENT', value: ['MODE=other'] });
+    assert.equal(plan().length, 3);
+    other.properties.pop();
+    fs.appendFileSync(other.command[0], 'changed');
+    assert.equal(plan().length, 3);
+}
+
 async function check() {
+    checkNative();
     checkEquivalence();
     assert.deepEqual(requests.map(r => r.owner), names);
     const { split } = require('../../tools/shared/schedule.js');

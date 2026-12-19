@@ -173,7 +173,7 @@ shared_register_test(x86-nxvm board-base/dma_ports x86-nxvm-board-support x86-co
 shared_register_test(x86-nxvm board-at/parity x86-nxvm-board-at x86-core-machine)
 shared_register_test(x86-nxvm board-base/board_kbc_aux_port x86-nxvm-board-base x86-core-machine)
 target_sources(x86-nxvm-test-board-base-board_kbc_aux_port PRIVATE
-    "${X86_NXVM_TEST_ROOT}/board-at/controller_fixture.c")
+    "$<TARGET_OBJECTS:board-fixture-at-kbc>")
 add_executable(x86-nxvm-board-kbc-serial-cadence-smoke
     "${X86_NXVM_TEST_ROOT}/board-at/board_kbc_serial_cadence_smoke.c")
 target_link_libraries(x86-nxvm-board-kbc-serial-cadence-smoke PRIVATE x86-nxvm-board-at x86-core-machine)
@@ -319,7 +319,7 @@ set_tests_properties(unit.machine-fpu-irq-smoke PROPERTIES LABELS "unit;x86-nxvm
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS machine-fpu-irq-smoke)
 add_executable(x86-nxvm-board-kbc-controller-smoke
     ${X86_NXVM_TEST_ROOT}/board-base/board_kbc_controller_smoke.c
-    ${X86_NXVM_TEST_ROOT}/board-at/controller_fixture.c
+    $<TARGET_OBJECTS:board-fixture-at-kbc>
     ${X86_NXVM_TEST_ROOT}/board-base/kbc_cpu_irq_fixture.c)
 target_link_libraries(x86-nxvm-board-kbc-controller-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 add_test(NAME unit.x86-nxvm-board-kbc-controller-smoke COMMAND x86-nxvm-board-kbc-controller-smoke)
@@ -328,14 +328,14 @@ list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-kbc-controller-smoke)
 
 add_executable(x86-nxvm-board-xt-ppi-keyboard-smoke
     ${X86_NXVM_TEST_ROOT}/board-base/board_xt_ppi_keyboard_smoke.c
-    ${X86_NXVM_TEST_ROOT}/board-xt/controller_fixture.c)
+    $<TARGET_OBJECTS:board-fixture-xt-kbc>)
 target_link_libraries(x86-nxvm-board-xt-ppi-keyboard-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 add_test(NAME unit.x86-nxvm-board-xt-ppi-keyboard-smoke COMMAND x86-nxvm-board-xt-ppi-keyboard-smoke)
 set_tests_properties(unit.x86-nxvm-board-xt-ppi-keyboard-smoke PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-xt-ppi-keyboard-smoke)
 shared_register_test(x86-nxvm board-xt/controller_registration x86-nxvm-board-xt x86-core-machine)
 target_sources(x86-nxvm-test-board-xt-controller_registration PRIVATE
-    ${X86_NXVM_TEST_ROOT}/board-xt/controller_fixture.c)
+    $<TARGET_OBJECTS:board-fixture-xt-kbc>)
 
 add_executable(x86-nxvm-board-cpu-pic-lifecycle-smoke
     ${X86_NXVM_TEST_ROOT}/board-base/machine_cpu_pic_lifecycle_smoke.c)
@@ -394,16 +394,16 @@ foreach(core_case IN ITEMS
 endforeach()
 target_link_libraries(x86-nxvm-board-transaction-smoke PRIVATE x86-core-machine-observable)
 target_sources(x86-nxvm-board-transaction-smoke PRIVATE
-    ${X86_NXVM_TEST_ROOT}/board-base/dma_competition_fixture.c)
+    $<TARGET_OBJECTS:board-fixture-dma>)
 target_link_libraries(x86-nxvm-board-input-display-smoke PRIVATE x86-core-machine-observable)
 target_link_libraries(x86-nxvm-board-firmware-capability-smoke PRIVATE x86-core-machine)
 target_link_libraries(x86-nxvm-board-controller-authority-smoke PRIVATE x86-core-machine)
 target_link_libraries(x86-nxvm-board-board-binding-identity-smoke PRIVATE x86-core-machine)
 target_sources(x86-nxvm-board-board-binding-identity-smoke PRIVATE
-    ${X86_NXVM_TEST_ROOT}/board-base/board_binding_fixture.c)
+    $<TARGET_OBJECTS:board-fixture-binding>)
 target_link_libraries(x86-nxvm-board-ram-create-smoke PRIVATE x86-core-machine)
 target_sources(x86-nxvm-board-ram-create-smoke PRIVATE
-    ${X86_NXVM_TEST_ROOT}/board-base/board_binding_fixture.c)
+    $<TARGET_OBJECTS:board-fixture-binding>)
 target_link_libraries(x86-nxvm-board-port-rollback-smoke PRIVATE x86-core-machine)
 target_link_libraries(x86-nxvm-board-plan-smoke PRIVATE x86-core-machine)
 target_link_libraries(x86-nxvm-board-instance-smoke PRIVATE x86-core-machine)
@@ -417,15 +417,15 @@ target_sources(x86-nxvm-board-ega-registration-transaction-smoke PRIVATE
     ${X86_NXVM_TEST_ROOT}/board-base/video_registration_fixture.c)
 target_sources(x86-nxvm-board-plan-smoke PRIVATE
     ${X86_NXVM_TEST_ROOT}/board-base/composition/plan_core_fixture.c
-    ${X86_NXVM_TEST_ROOT}/board-base/board_binding_fixture.c)
+    $<TARGET_OBJECTS:board-fixture-binding>)
 target_sources(x86-nxvm-board-port-rollback-smoke PRIVATE
     ${X86_NXVM_TEST_ROOT}/board-base/composition/port_assembly_fixture.c
     ${X86_NXVM_TEST_ROOT}/board-base/port_assembly_board_fixture.c
-    ${X86_NXVM_TEST_ROOT}/board-base/board_binding_fixture.c
+    $<TARGET_OBJECTS:board-fixture-binding>
     ${X86_NXVM_TEST_ROOT}/board-at/support/parity_registration_fixture.c)
 target_link_libraries(x86-nxvm-board-competition-80386-smoke PRIVATE x86-core-machine-observable)
 target_sources(x86-nxvm-board-competition-80386-smoke PRIVATE
-    ${X86_NXVM_TEST_ROOT}/board-base/dma_competition_fixture.c)
+    $<TARGET_OBJECTS:board-fixture-dma>)
 target_link_libraries(x86-nxvm-board-pic-phase-smoke PRIVATE x86-core-machine-observable)
 target_link_libraries(x86-nxvm-board-cpu-reset-identity-smoke PRIVATE x86-core-machine)
 
@@ -476,3 +476,16 @@ foreach(target IN LISTS X86_NXVM_BOARD_TEST_TARGETS ITEMS x86-nxvm-board-instruc
     endif()
 endforeach()
 add_custom_target(x86-nxvm-board-tests DEPENDS ${X86_NXVM_BOARD_TEST_TARGETS})
+
+test_fixture_object(board-fixture-at-kbc
+    board-at/controller_fixture.c
+    x86-nxvm-test-board-base-board_kbc_aux_port)
+test_fixture_object(board-fixture-xt-kbc
+    board-xt/controller_fixture.c
+    x86-nxvm-board-xt-ppi-keyboard-smoke)
+test_fixture_object(board-fixture-binding
+    board-base/board_binding_fixture.c
+    x86-nxvm-board-board-binding-identity-smoke)
+test_fixture_object(board-fixture-dma
+    board-base/dma_competition_fixture.c
+    x86-nxvm-board-competition-80386-smoke)

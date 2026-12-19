@@ -138,6 +138,14 @@ XT, AT and Model 40 add profile integrations on x64. In the union, their
 units use their own directories in the default build, while each profile adds its own
 boot tests. A standalone graph and an aggregate link are distinct builds.
 A matching CTest name in two different builds does not prove equivalence.
+Within a graph, declared fixture families share an object only under matching
+compile requirements. Keep the independent package build and link. GNU unit
+links omit the PE clock field so the planner can compare unmodified SHA256
+digests. Only identical native cases within an ABI with matching arguments,
+properties and private test directory layout can share a run. Integration,
+link contracts and storage probes remain separate. Absolute source manifest
+checks share only identical command and property inputs. See owners.json for
+the executing case and each covered registration.
 
 `NXVM_JOBS` accepts 1 through 8. Tests default to four slots, build and
 delivery to eight. Use 1 for a serial timing. Discovery and independent

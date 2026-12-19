@@ -135,3 +135,15 @@ function(shared_register_machine_contract corpus implementation)
     add_test(NAME ${corpus}.machine/contract COMMAND ${target})
     set_tests_properties(${corpus}.machine/contract PROPERTIES LABELS "unit;${corpus}" TIMEOUT 30)
 endfunction()
+
+# These fixture families have a common C compile contract. Reference one
+# consumer's effective requirements, including its transitive usage, without
+# adding the consumer executable or its link dependencies to the fixture.
+function(test_fixture_object name source consumer)
+    if(TARGET ${consumer})
+        add_library(${name} OBJECT EXCLUDE_FROM_ALL "${source}")
+        foreach(prop IN ITEMS INCLUDE_DIRECTORIES COMPILE_DEFINITIONS COMPILE_OPTIONS)
+            set_property(TARGET ${name} PROPERTY ${prop} "$<TARGET_PROPERTY:${consumer},${prop}>")
+        endforeach()
+    endif()
+endfunction()
