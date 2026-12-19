@@ -33,22 +33,22 @@ receipt separation. Four product checks, RunOS governance and diff passed.
 | --- | --- |
 | Identifier Mode | Continuation M1 T20 S6 after S5. |
 | Admission And Approval | Owner approves Data, Address, Control and String only, as whole groups through T20 closure. |
-| Objective | Deliver Data value conversion, register fields, byte swap and status packing. Follow with Address, Control, String and final audit. |
+| Objective | Owner consolidates Data, Address, Control, String and final review in S6. Complete code before one RunOS Large pass. |
 | Non-goals | No decimal, NEC, 8080, x87, SX, descriptors, new VP forms, decoder or timing changes. |
 | Reference Baseline | 80ecc1618 and [S5](../history/M1-T20-vga-execution.md#s5-computation-review). |
 | Candidate Proposal | [CPU reuse](../design/CPU-SEMANTICS.md). |
 | Files And ABI Surface | Base CPU, Soft, applicable WHP sites, tests, boundaries, manifests and affected releases. Stable Machine ABI. |
 | Applicable Rules | RunOS guide, queue, roadmap, source policy, Execution, Contributing, Document, Architecture, Coding and performance plan. |
-| Verification | Windows affected checks, both ABIs, RunOS integration only, preview hash, eight pins and remote. |
+| Verification | Owner narrows delivery to RunOS only. Direct value tests and Soft consumer checks, full RunOS build, publication, units and integration, preview hash, eight pins and remote. No other App release or acceptance claim. |
 | Expected Markers | Independent vectors, retained instruction and timing tests, single formula owner. |
 | Asset Needs | Coordinator clears temporary scripts under build/t20s6 after exit. Keep receipts and build caches. Overlay only. |
 | Reporting Requirements | Report coverage, performance, limitations and commits. |
 | Stop Conditions | Semantic drift, unapproved domain, frozen changes, missing checks or foreign integration. |
-| Exit Criteria | Whole group with Windows delivery and evidence. |
+| Exit Criteria | All four groups together with RunOS evidence. |
 | Original Owner Request | Complete four approved groups and close T20. |
 | Similar-Issue Sweep | Immediate, operand and register sizes, partial writes, flag preservation and faults. |
 
-P1 admission, Shared migration and tests, receiver deliveries, evidence.
+P1 admission, P2 updated scope, Shared migration and tests, receiver deliveries, evidence.
 
 ## Status
 
