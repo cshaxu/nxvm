@@ -45,6 +45,12 @@ try {
     assert(!selectBase().reliable);
     recordPush(proof, receipt);
     assert.equal(selectBase().baseline, base);
+    assert.equal(selectBase(undefined, 'new').reliable, false);
+    results.verifiers = { key: 'exact', tasks: {} };
+    write(proof, JSON.stringify(receipt));
+    recordPush(proof, receipt);
+    assert.deepEqual(selectBase(undefined, 'exact'), results.verifiers);
+    assert.equal(selectBase(undefined, 'changed').reliable, false);
     assert.equal(impact(base, true).product, 'all');
     for (const dir of ['test/app-runos', 'cmake/runos', 'tools/runos']) {
         fs.mkdirSync(dir, { recursive: true });

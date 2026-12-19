@@ -205,6 +205,39 @@ function batch({ dir, supervisor, id, tree, jobs, ctest, expected, task, slot },
         '--output-junit', path.join(dir, task + '.xml')], expected, env);
 }
 
+// Carry only self-contained mutation checks. Production source checks
+// and every native binary still execute. The verified push binds the
+// original receipt, even when intervening deliveries were App-only.
+function verifierProofs(dir, requests, session, recovery) {
+    const { completed } = require('./recovery.js');
+    const { ledger } = session;
+    const rows = requests.filter(r => r.owner === 'lib' && r.expected.length === 1 &&
+        /^lib\.(types-layout|test-boundaries|test-types-boundary)-selftest$/.test(r.expected[0]));
+    if (!rows.length) return;
+    const key = recovery.probes + ':' + ledger.system;
+    const prior = recovery.reuse && require('./baseline.js').selectBase(undefined, key);
+    const tasks = {};
+    for (const row of rows) {
+        const old = prior?.tasks?.[row.task];
+        const current = ledger.tasks[row.task];
+        if (!current.from && old?.input === current.input &&
+            completed(path.join('build', old.run), row, old)) {
+            current.from = old.run;
+            tasks[row.task] = old;
+        }
+    }
+    const reused = Object.keys(tasks);
+    console.log('Verifier history', reused.length, '/', rows.length,
+        recovery.reuse ? 'matched intact proofs' : 'fresh requested');
+    return () => {
+        for (const { task } of rows) {
+            const { input, receipt } = ledger.tasks[task];
+            if (receipt) tasks[task] = { run: path.basename(dir), input, receipt };
+        }
+        return { key, tasks, reused };
+    };
+}
+
 async function prove(dir, supervisor, { chosen, trees, requests, registrations }, jobs = 8, app, layers = [], recovery) {
     const { cmake, ctest } = require('./cmake.js');
     fs.writeFileSync(path.join(dir, 'selection.json'), JSON.stringify(chosen));
@@ -227,6 +260,7 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     }
     const session = recovery && require('./recovery.js').session(dir, recovery.source,
         recovery.publication, requests, registrations, jobs, [supervisor, ctest, cmake, process.execPath], recovery.leaves);
+    const proofs = recovery?.probes && verifierProofs(dir, requests, session, recovery);
     try {
         const work = session ? requests.filter(r => session.needs(r)) : requests;
         await schedule(work, jobs, async request => {
@@ -243,7 +277,7 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     } finally {
         session?.save();
     }
-    return { selection: hash(path.join(dir, 'selection.json')), total: chosen.length };
+    return { selection: hash(path.join(dir, 'selection.json')), total: chosen.length, verifiers: proofs?.() };
 }
 
-module.exports = { prove, validate, privateRoot };
+module.exports = { prove, validate, privateRoot, verifierProofs };

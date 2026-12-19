@@ -1,3 +1,4 @@
+#include "support/cpu_v30_ram.h"
 #include "support/cpu_bus_fixture.h"
 #include "lib/types/file_interface.h"
 #include "support/cpu_v30_string_timing.h"
@@ -229,7 +230,7 @@ static lib_i32 v30_block_cases(void)
                                 return 1;
                             if (fixture.bus.execution.stop_requested || fixture.bus.delivered_exceptions ||
                                 lib_memory_compare(&fixture.bus.cpu, &expected, sizeof(expected)) != 0 ||
-                                lib_memory_compare(fixture.memory, fixture.expected, sizeof(fixture.memory)) != 0 ||
+                                v30_ram_differs(fixture.memory, fixture.expected) ||
                                 (iterations ? v30_block_addresses(&fixture, first, source, destination, opcodes[form]) :
                                     fixture.count != 0u)) {
                                 lib_c_printf("block op=%02x pattern=%u mode=%u count=%u position=%u step=%u\n",
@@ -266,7 +267,7 @@ static lib_i32 v30_block_overlap(void)
                     x86_core_cpu_execution_refresh(&fixture.bus.execution);
                     if (fixture.bus.execution.stop_requested || fixture.invalid ||
                         lib_memory_compare(&fixture.bus.cpu, &expected, sizeof(expected)) != 0 ||
-                        lib_memory_compare(fixture.memory, fixture.expected, sizeof(fixture.memory)) != 0) return 1;
+                        v30_ram_differs(fixture.memory, fixture.expected)) return 1;
                 }
             }
     return 0;
@@ -306,7 +307,7 @@ static lib_i32 v30_block_failures(void)
                             lib_memory_copy(fixture.expected + record->address, &record->value, record->bytes);
                         if (record->accepted != (item + 1u != fixture.count)) return 1;
                     }
-                    if (lib_memory_compare(fixture.memory, fixture.expected, sizeof(fixture.memory)) != 0) return 1;
+                    if (v30_ram_differs(fixture.memory, fixture.expected)) return 1;
                 }
     return 0;
 }
@@ -409,7 +410,7 @@ static lib_i32 v30_block_restart(void)
             fixture.bus.instructions.data.timing_fetch_bus_ticks,0u) ||
             fixture.bus.execution.stop_requested || fixture.invalid ||
             lib_memory_compare(&fixture.bus.cpu,&expected,sizeof(expected)) ||
-            lib_memory_compare(fixture.memory,fixture.expected,sizeof(fixture.memory))) return 1;
+            v30_ram_differs(fixture.memory, fixture.expected)) return 1;
     }
     lib_c_printf("V30:PREFIX-STRING:RESTART:OK cases=7\n");
     return 0;
@@ -433,7 +434,7 @@ static lib_i32 v30_block_bus_tail_and_counter(void)
         x86_core_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || fixture.bus.delivered_exceptions ||
             lib_memory_compare(&fixture.bus.cpu, &expected, sizeof(expected)) != 0 ||
-            lib_memory_compare(fixture.memory, fixture.expected, sizeof(fixture.memory)) != 0 ||
+            v30_ram_differs(fixture.memory, fixture.expected) ||
             v30_block_addresses(&fixture, 0u, 0xfffffu, 0xfffffu, opcodes[form])) return 1;
     }
     return 0;

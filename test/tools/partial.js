@@ -9,52 +9,63 @@ const { hash } = require('../../tools/shared/publication.js');
 
 const root = fs.mkdtempSync(path.resolve(__dirname, '../../build/partial-'));
 const row = { id: 'x64-default', task: 'unit-sample', group: 'unit',
-    owner: 'x86-core-soft', expected: ['a', 'b'], locks: [] };
+    owner: 'x86-core-soft', expected: ['a', 'b', 'c'], locks: [] };
 const tests = new Map(row.expected.map(name => [name, { name, command: ['probe'], properties: [] }]));
 const start = (dir, source) => session(dir, source, 'publication', [row], new Map([[row.id, tests]]), 4, []);
 const fresh = () => fs.mkdtempSync(path.join(root, 'run-'));
 
-function fixture(dir, fail) {
+function fixture(dir, names, failures = []) {
     const base = path.join(dir, row.task);
-    fs.writeFileSync(base + '.txt', fail ? 'a\nb\n' : 'b\n');
-    fs.writeFileSync(base + '.log', fail ?
-        '1/2 Test #1: a .... Passed 0.1 sec\n2/2 Test #2: b ....***Failed 0.1 sec\n' +
-        '50% tests passed, 1 tests failed out of 2\n' :
-        '1/1 Test #2: b .... Passed 0.1 sec\n100% tests passed out of 1\n');
-    fs.writeFileSync(base + '.xml', '<testsuite disabled="0" skipped="0" ' + (fail ?
-        'tests="2" failures="1"><testcase name="a" time="0.1" status="run"></testcase>' +
-        '<testcase name="b" time="0.1" status="fail"><failure message="Failed"/>' :
-        'tests="1" failures="0"><testcase name="b" time="0.1" status="run">') +
-        '</testcase></testsuite>');
-    fs.writeFileSync(base + '.json', JSON.stringify({ name: row.task, rc: fail ? 8 : 0,
+    const n = names.length, count = failures.length;
+    fs.writeFileSync(base + '.txt', names.join('\n') + '\n');
+    const log = names.map((name, i) => (i + 1) + '/' + n + ' Test #' + (i + 1) +
+        ': ' + name + ' ....' + (failures.includes(name) ? '***Failed' : ' Passed') + ' 0.1 sec\n');
+    fs.writeFileSync(base + '.log', log.join('') + Math.round(100 * (n - count) / n) +
+        '% tests passed, ' + count + ' tests failed out of ' + n + '\n');
+    const cases = names.map(name => '<testcase name="' + name + '" time="0.1" status="' +
+        (failures.includes(name) ? 'fail"><failure message="Failed"/>' : 'run">') + '</testcase>');
+    fs.writeFileSync(base + '.xml', '<testsuite disabled="0" skipped="0" tests="' + n +
+        '" failures="' + count + '">' + cases.join('') + '</testsuite>');
+    fs.writeFileSync(base + '.json', JSON.stringify({ name: row.task, rc: count ? 8 : 0,
         sha256: hash(base + '.log'), junit: hash(base + '.xml'), selection: hash(base + '.txt') }));
 }
 
+function fail(source, expected, failures) {
+    const dir = fresh(), run = start(dir, source);
+    assert.deepEqual(run.retry(row).expected, expected);
+    fixture(dir, expected, failures);
+    run.failed(row);
+    run.save();
+    return dir;
+}
+
 try {
-    const first = fresh(), second = fresh();
-    const original = start(first);
-    fixture(first, true);
-    original.failed(row);
-    original.save();
-    const next = start(second, first);
-    assert.deepEqual(next.retry(row).expected, ['b']);
-    fixture(second, false);
-    next.done(row);
+    const first = fail(undefined, row.expected, ['b', 'c']);
+    // Another worker stopped the round before the retry was dispatched.
+    const interrupted = fresh();
+    start(interrupted, first).save();
+    const second = fail(interrupted, ['b', 'c'], ['c']);
+    const third = fail(second, ['c'], ['c']);
+    const last = fresh(), retry = start(last, third);
+    assert.deepEqual(retry.retry(row).expected, ['c']);
+    fixture(last, ['c']);
+    retry.done(row);
+    retry.save();
+
+    // Another shard failed. Keep all three independently proven results.
+    const resumed = fresh(), next = start(resumed, last);
+    assert(!next.needs(row));
     next.save();
-    const proof = JSON.parse(fs.readFileSync(path.join(second, 'progress.json'))).tasks[row.task];
-    assert.deepEqual(proof.partial.passed, ['a']);
-    assert.equal(proof.partial.source, path.basename(first));
-    assert(!proof.receipt && proof.partial.retryReceipt);
-    assert.equal(start(fresh(), second).retry(row), row);
-    fs.appendFileSync(path.join(first, row.task + '.xml'), 'tampered');
-    assert.equal(start(fresh(), first).retry(row), row);
+    const proof = JSON.parse(fs.readFileSync(path.join(resumed, 'progress.json'))).tasks[row.task];
+    assert.deepEqual(proof.partial.passed, row.expected);
+    assert.deepEqual(proof.partial.sources.map(s => s.run), [first, second, last].map(p => path.basename(p)));
+    assert(!proof.receipt);
+    assert(!start(fresh(), resumed).needs(row));
+    fs.appendFileSync(path.join(second, row.task + '.xml'), 'tampered');
+    assert.equal(start(fresh(), resumed).retry(row), row);
 
     tests.get('b').properties.push({ name: 'DEPENDS', value: ['a'] });
-    const linked = fresh();
-    fixture(linked, true);
-    const dependent = start(linked);
-    dependent.failed(row);
-    dependent.save();
+    const linked = fail(undefined, row.expected, ['b']);
     assert.equal(start(fresh(), linked).retry(row), row);
 } finally {
     fs.rmSync(root, { recursive: true });

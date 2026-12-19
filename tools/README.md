@@ -219,3 +219,14 @@ for each build-relative path to node tools/shared/clear_build.js. Preview
 first. Add --tasks-exited --apply only after verifying every producer and
 consumer has exited. Preserve configuration, build outputs, CTest cost
 data, Git, receipts, compiler cache and all other persistent content.
+
+### Mutation suite history
+
+Use `tools\delivery.cmd test PUBLICATION full` for fresh execution. For incremental
+delivery use `tools\delivery.cmd test PUBLICATION full --reuse-verifiers`
+before optional `--resume RUN`. Only the three lib CMake mutation suites can
+reuse a matching verified ancestor. The original JUnit, log and task receipt
+must still reconcile. The result records tasks, original runs and reused keys
+under `acceptance.results.verifiers`. Missing proof runs the check. Source
+gates still run. Report these separately from same-run equivalence, failed
+attempt continuation and focused developer tests.

@@ -3,8 +3,12 @@ if(NOT DEFINED CORPUS_ROOT OR NOT DEFINED PROBE_ROOT)
 endif()
 set(corpus_probe "${PROBE_ROOT}/corpus")
 file(REMOVE_RECURSE "${corpus_probe}")
-file(COPY "${CORPUS_ROOT}/" DESTINATION "${corpus_probe}")
-file(READ "${corpus_probe}/CMakeLists.txt" corpus_probe_cmake)
+# The positive x86-nxvm.corpus gate checks every source and build file.
+# Each mutation needs only the actual chip factory required at the root,
+# its own injected edge and the real verifier. Never edit the real graph.
+file(READ "${CORPUS_ROOT}/CMakeLists.txt" project)
+string(REGEX MATCH "function\\(x86_nxvm_add_chip[^)]*\\)[^#]*endfunction\\(\\)" corpus_probe_cmake "${project}")
+file(MAKE_DIRECTORY "${corpus_probe}/chips/pit825x" "${corpus_probe}/machine")
 
 function(restore_corpus_probe)
     file(WRITE "${corpus_probe}/CMakeLists.txt" "${corpus_probe_cmake}")
@@ -15,7 +19,7 @@ function(expect_rejected suffix appended)
     restore_corpus_probe()
     file(APPEND "${corpus_probe}/CMakeLists.txt" "\n${appended}\n")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${corpus_probe}"
-        -P "${corpus_probe}/verify_corpus.cmake" RESULT_VARIABLE result
+        -P "${CORPUS_ROOT}/verify_corpus.cmake" RESULT_VARIABLE result
         OUTPUT_QUIET ERROR_VARIABLE error)
     if(result EQUAL 0 OR NOT error MATCHES "Forbidden x86-nxvm edge")
         message(FATAL_ERROR "x86-nxvm dependency gate accepted ${suffix}: ${error}")
@@ -34,7 +38,7 @@ function(expect_source_rejected suffix source expected)
     endif()
     file(WRITE "${corpus_probe}/${relative}" "${source}")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${corpus_probe}"
-        -P "${corpus_probe}/verify_corpus.cmake" RESULT_VARIABLE result
+        -P "${CORPUS_ROOT}/verify_corpus.cmake" RESULT_VARIABLE result
         OUTPUT_VARIABLE output ERROR_VARIABLE error)
     if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "${expected}")
         message(FATAL_ERROR "Expected rejection ${expected}, got ${result}: ${output}${error}")
@@ -87,8 +91,6 @@ message(STATUS "x86-nxvm dependency negative coverage: OK")
 # Included and nested build descriptions obey the same package boundaries.
 set(build_probe "${PROBE_ROOT}/build-bypass")
 file(REMOVE_RECURSE "${build_probe}")
-file(COPY "${CORPUS_ROOT}/" DESTINATION "${build_probe}")
-file(READ "${build_probe}/CMakeLists.txt" build_probe_cmake)
 file(MAKE_DIRECTORY "${build_probe}/nested")
 foreach(build_file IN ITEMS nested/CMakeLists.txt nested/links.cmake)
     foreach(statement IN ITEMS
@@ -96,10 +98,10 @@ foreach(build_file IN ITEMS nested/CMakeLists.txt nested/links.cmake)
             "LINK_LIBRARIES(x86-nxvm-product)"
             "set_property(TARGET x86-nxvm-chip-video APPEND PROPERTY LINK_LIBRARIES\n x86-nxvm-product)"
             "set_target_properties(x86-nxvm-chip-video PROPERTIES INTERFACE_LINK_LIBRARIES\n x86-nxvm-product)")
-        file(WRITE "${build_probe}/CMakeLists.txt" "${build_probe_cmake}\ninclude(${build_file})\n")
+        file(WRITE "${build_probe}/CMakeLists.txt" "${corpus_probe_cmake}\ninclude(${build_file})\n")
         file(WRITE "${build_probe}/${build_file}" "${statement}\n")
         execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${build_probe}"
-            -P "${build_probe}/verify_corpus.cmake" RESULT_VARIABLE result
+            -P "${CORPUS_ROOT}/verify_corpus.cmake" RESULT_VARIABLE result
             OUTPUT_VARIABLE output ERROR_VARIABLE error)
         if(result EQUAL 0 OR NOT "${output}${error}" MATCHES
                 "Forbidden x86-nxvm edge|Use explicit x86-nxvm target_link_libraries")

@@ -14,7 +14,7 @@ const recordPath = () => path.join(ledger, createHash('sha256')
 const read = file => JSON.parse(fs.readFileSync(file));
 const empty = reason => ({ reason, baseline: null, reliable: false });
 
-function selectBase(explicit) {
+function selectBase(explicit, verifierKey) {
     if (explicit) return { baseline: explicit, reliable: true, explicit: true, reason: 'explicit task baseline' };
     try {
         const file = recordPath();
@@ -32,6 +32,10 @@ function selectBase(explicit) {
             const { test, results } = proof.state.acceptance;
             const selection = path.resolve('build', test, 'selection.json');
             if (!results?.total || !fs.existsSync(selection) || hash(selection) !== results.selection) continue;
+            if (verifierKey) {
+                if (results.verifiers?.key !== verifierKey) continue;
+                return results.verifiers;
+            }
             return { baseline: record.head, reliable: true, reason: 'verified ' + record.file };
         }
         return empty('no accepted ancestor after history or receipt change');

@@ -23,7 +23,7 @@ function readCases(xml, log, failed) {
     const total = Number(header.match(/\btests="(\d+)"/)?.[1]);
     const count = Number(header.match(/\bfailures="(\d+)"/)?.[1]);
     if (!failed) check(count === 0, 'nonzero or missing failures');
-    check(total > 0 && (!failed || count > 0 && count < total) &&
+    check(total > 0 && (!failed || count > 0 && count <= total) &&
         !/<(?:skipped|error)\b/.test(text) && [...text.matchAll(/<failure\b/g)].length === count,
         'empty or failed suite');
     // CTest 4.4 omits the zero-failure clause on success.

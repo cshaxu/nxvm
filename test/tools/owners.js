@@ -48,6 +48,13 @@ async function check() {
     }]))]]);
     const work = split(partition(tests.map(name => ({ id: graph, name, group: 'integration' })), plan), plan);
     assert.equal(work.length, 4);
+    const probes = ['x86-core-whp.integration/executor', 'x86-core-whp.integration/machine'];
+    const rows = [{ id, expected: probes, group: 'integration', covers: [], purposes: {}, task: 'whp' }];
+    const cases = new Map(probes.map(name => [name, { name, properties: [] }]));
+    const slices = () => split(rows, new Map([[id, cases]]));
+    assert.deepEqual(slices().map(t => t.expected), [probes]);
+    cases.get(probes[1]).properties.push({ name: 'RESOURCE_LOCK', value: ['native_desktop'] });
+    assert.equal(slices().length, 2);
     const occupied = new Set();
     let active = 0, peak = 0;
     await schedule(work, 4, async row => {

@@ -31,6 +31,20 @@ function resources(row, test) {
     return [...locks].sort();
 }
 
+// Coalesce short independent probes in one CTest invocation. Never
+// group a native interaction, a ROM session or a linked fixture here.
+function laneKey(row, name, locks) {
+    if (row.group === 'unit') {
+        if (row.owner === 'lib' && name.endsWith('-selftest')) return name;
+        return 'unit:' + locks.join(',');
+    }
+    if (row.group === 'integration' && !locks.includes('desktop') &&
+        (/^mynes\.integration\./.test(name) || /^x86-core-whp\.integration\//.test(name) ||
+        /^integration\.vm-(debug-pause|unified-debug|cga-|no-media-video|ega-|rom-ega|mouse-driver|hdc-hdd|app-default|full-pc|int13-|service-int13-|ata-pio)/.test(name)))
+        return 'short:' + locks.join(',');
+    return name;
+}
+
 function split(requests, registrations) {
     return requests.flatMap(row => {
         const tests = registrations.get(row.id);
@@ -44,7 +58,7 @@ function split(requests, registrations) {
             const test = tests.get(name);
             const locks = resources(row, test);
             const key = linked.has(name) ? 'dependent' :
-                row.group === 'unit' ? 'unit:' + locks.join(',') : name;
+                laneKey(row, name, locks);
             if (!lanes.has(key)) lanes.set(key, []);
             lanes.get(key).push(name);
         }

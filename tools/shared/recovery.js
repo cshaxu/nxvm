@@ -54,18 +54,34 @@ function completed(source, row, key) {
     return proof(source, row, key.receipt);
 }
 
-// Only a complete, independent failed unit shard may supply partial proof.
-// The retry emits its own real JUnit. Never promote either to a full receipt.
-function recoverCases(source, row, receipt) {
-    const failed = new Set();
-    if (!proof(source, row, receipt, failed)) return;
-    return { source: path.basename(source), receipt,
-        passed: row.expected.filter(name => !failed.has(name)),
-        retry: row.expected.filter(name => failed.has(name)) };
+// Rebuild the remaining selection from the original evidence on every
+// continuation. The ledger names proof files but never supplies pass names.
+function recoverCases(source, row, old, readTask) {
+    const history = old.partial?.sources || [];
+    const attempts = history.slice();
+    const receipt = old.failed || old.partial?.retryReceipt;
+    if (receipt) attempts.push({ run: path.basename(source), receipt });
+    const sources = [];
+    let retry = row.expected;
+    for (const attempt of attempts) {
+        const { run, receipt } = attempt;
+        if (!/^run-[\w-]+$/.test(run) || !retry.length) return;
+        const dir = path.join(path.dirname(source), run);
+        const task = readTask(dir);
+        const failed = task?.failed === receipt ? new Set() : undefined;
+        if (!failed && task?.partial?.retryReceipt !== receipt) return;
+        if (!proof(dir, { ...row, expected: retry }, receipt, failed)) return;
+        const next = failed ? retry.filter(n => failed.has(n)) : [];
+        if (next.length < retry.length) sources.push(attempt);
+        retry = next;
+    }
+    if (sources.length) return { sources, passed: row.expected.filter(n => !retry.includes(n)), retry };
 }
 
 function independent(row, tests) {
-    return row.group === 'unit' && row.expected.length > 1 && !row.locks?.length &&
+    // Multi-case integrations are short probes or linked fixtures. The
+    // property and lease checks below exclude linked and shared work.
+    return (row.group === 'unit' || row.group === 'integration') && row.expected.length > 1 && !row.locks?.length &&
         row.expected.every(name => !tests.get(name).properties.some(p =>
             /^(DEPENDS|FIXTURES_|RESOURCE_|RUN_SERIAL)/.test(p.name)));
 }
@@ -98,13 +114,27 @@ function session(dir, source, publication, requests, registrations, jobs, tools,
         const files = [...binaries].map(f => [f, once(f, () => stream(f))]);
         return digest([row, tests, extra, scripts, files, audit]);
     }
+    const histories = new Map([[source, prior]]);
+    function matched(run, row, input) {
+        if (!histories.has(run)) {
+            try {
+                histories.set(run, JSON.parse(fs.readFileSync(path.join(run, 'progress.json'))));
+            } catch {
+                histories.set(run, null);
+            }
+        }
+        const ledger = histories.get(run);
+        const task = ledger?.tasks?.[row.task];
+        if (ledger?.publication === publication && ledger.system === system && task?.input === input)
+            return task;
+    }
     for (const row of requests) {
         const input = identity(row);
-        const old = prior?.tasks[row.task];
+        const old = matched(source, row, input);
         const current = ledger.tasks[row.task] = { input };
-        if (!old || prior.system !== system || old.input !== input) continue;
-        if (old.failed && independent(row, registrations.get(row.id)))
-            current.partial = recoverCases(source, row, old.failed);
+        if (!old) continue;
+        if ((old.failed || old.partial) && independent(row, registrations.get(row.id)))
+            current.partial = recoverCases(source, row, old, run => matched(run, row, input));
         if (old.receipt && completed(source, row, old)) {
             current.from = path.basename(source);
             for (const suffix of ['.json', '.xml', '.txt', '.log'])
@@ -114,7 +144,11 @@ function session(dir, source, publication, requests, registrations, jobs, tools,
         }
     }
     return {
-        needs: row => !ledger.tasks[row.task].from,
+        ledger,
+        needs(row) {
+            const key = ledger.tasks[row.task];
+            return !key.from && key.partial?.retry.length !== 0;
+        },
         retry(row) {
             const partial = ledger.tasks[row.task].partial;
             return partial ? { ...row, expected: partial.retry } : row;
@@ -122,7 +156,7 @@ function session(dir, source, publication, requests, registrations, jobs, tools,
         failed(row) {
             const key = ledger.tasks[row.task];
             const file = path.join(dir, row.task + '.json');
-            if (!key.partial && independent(row, registrations.get(row.id)) && fs.existsSync(file))
+            if (independent(row, registrations.get(row.id)) && fs.existsSync(file))
                 key.failed = hash(file);
         },
         done(row) {

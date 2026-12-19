@@ -43,6 +43,7 @@ async function bindTests(state, recovery) {
         state.binding = current;
     }
     recovery.leaves = current.leaves;
+    recovery.probes = current.probes;
 }
 
 async function check(state, recovery) {
@@ -205,6 +206,10 @@ async function main() {
     let recovery;
     if (staged && action === 'test') {
         recovery = { publication: id };
+        if (args[0] === 'full' && args[1] === '--reuse-verifiers') {
+            args.splice(1, 1);
+            recovery.reuse = true;
+        }
         if (args.at(-2) === '--resume') {
             const failed = args.pop();
             args.pop();

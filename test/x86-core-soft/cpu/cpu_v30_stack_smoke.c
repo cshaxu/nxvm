@@ -1,3 +1,4 @@
+#include "support/cpu_v30_ram.h"
 #include "support/cpu_v30_memory_fixture.h"
 #include "lib/types/file_interface.h"
 
@@ -123,20 +124,31 @@ static lib_status v30_stack_popr_read(void *opaque, lib_u32 address, void *data,
     return v30_memory_read(opaque,address,data,bytes,provenance,observe,reset_fetch,cache_control);
 }
 
+/* The instruction bytes and the model's word destinations are the only
+ * mutable locations once the complete RAM image and transfer trace agree.
+ * Restore both bytes even on a split or rejected transfer. */
+static lib_u8 stack_pattern(lib_u32 address)
+{
+    return (lib_u8)(address ^ (address>>8u) ^ (address>>16u) ^ 0x5au);
+}
+
+static void stack_restore(v30_memory_fixture *fixture, v30_stack_model *model, lib_u8 *memory)
+{
+    for (lib_u32 i=0u; i<model->count; ++i) {
+        if (!model->words[i].write) continue;
+        for (lib_u32 byte=0u; byte<2u; ++byte) {
+            const lib_u32 address=(model->words[i].address+byte) & 0xfffffu;
+            fixture->memory[address]=model->memory[address]=memory[address]=stack_pattern(address);
+        }
+    }
+}
+
 static void v30_stack_prepare(v30_memory_fixture *fixture, const v30_stack_case *item)
 {
     static const x86_core_cpu_bus_provider popr_bus={
         .read_memory=v30_stack_popr_read, .write_memory=v30_memory_write,
         .interrupt_pending=cpu_bus_pending};
-    static lib_u8 initial[0x100000u];
-    static lib_bool initialized=LIB_FALSE;
-    if (!initialized) {
-        for (lib_u32 address=0u; address<sizeof(initial); ++address)
-            initial[address]=(lib_u8)(address ^ (address>>8u) ^ (address>>16u) ^ 0x5au);
-        initialized=LIB_TRUE;
-    }
-    v30_memory_prepare(fixture);
-    lib_memory_copy(fixture->memory,initial,sizeof(initial));
+    v30_memory_restart(fixture);
     fixture->bus.cpu.data.eax=0x11111234u;
     fixture->bus.cpu.data.ecx=0x22222345u;
     fixture->bus.cpu.data.edx=0x33333456u;
@@ -147,7 +159,6 @@ static void v30_stack_prepare(v30_memory_fixture *fixture, const v30_stack_case 
     fixture->bus.cpu.data.edi=0x8888789au;
     fixture->bus.cpu.data.eflags |= VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF |
         VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_DF | VCPU_EFLAGS_OF;
-    lib_memory_copy(fixture->memory+0x80100u,item->code,item->bytes);
     if (item->operation==V30_STACK_POP_ALL) fixture->bus.execution.bus=&popr_bus;
 }
 
@@ -180,7 +191,7 @@ static lib_i32 v30_stack_records(const v30_memory_fixture *fixture,
     return fixture->invalid || fixture->phase_count!=part*2u ||
         fixture->reads!=reads || fixture->writes!=writes || refused!=failed ||
         (!failed && (word!=model->count || offset)) ||
-        lib_memory_compare(memory,fixture->memory,sizeof(fixture->memory))!=0;
+        v30_ram_differs(fixture->memory,memory);
 }
 
 /* Original NEC 12-146..153 rows, keyed by independent semantic input. */
@@ -241,36 +252,45 @@ static lib_i32 v30_stack_check(const v30_stack_case *item, lib_bool failures, li
     static v30_memory_fixture fixture;
     static v30_stack_model model;
     static lib_u8 memory[0x100000u];
+    static lib_bool initialized;
+    if (!initialized) {
+        for (lib_u32 address=0u; address<sizeof(memory); ++address)
+            fixture.memory[address]=model.memory[address]=memory[address]=stack_pattern(address);
+        initialized=LIB_TRUE;
+    }
+    for (lib_u32 byte=0u; byte<sizeof(item->code); ++byte) {
+        const lib_u32 address=0x80100u+byte;
+        fixture.memory[address]=model.memory[address]=memory[address]=
+            byte<item->bytes ? item->code[byte] : stack_pattern(address);
+    }
     x86_core_cpu_instruction_lexeme lexeme;
     v30_stack_prepare(&fixture,item);
     const t_cpu before=fixture.bus.cpu;
     model.cpu=before;
     model.count=0u;
-    lib_memory_copy(model.memory,fixture.memory,sizeof(model.memory));
     v30_stack_expect(&model,item);
     if (model.count>=V30_STACK_WORD_CAPACITY) return 1;
     if (!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
         lexeme.byte_count!=item->bytes || fixture.reads || fixture.writes || fixture.phase_count ||
         lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))!=0) return 1;
     fixture.record_count=fixture.observations=0u;
-    lib_memory_copy(memory,fixture.memory,sizeof(memory));
     x86_core_cpu_execution_refresh(&fixture.bus.execution);
     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.bus.delivered_exceptions ||
         v30_stack_timing(&fixture,item) ||
         lib_memory_compare(&fixture.bus.cpu,&model.cpu,sizeof(model.cpu))!=0 ||
         v30_stack_records(&fixture,&model,memory,LIB_FALSE) ||
-        lib_memory_compare(model.memory,fixture.memory,sizeof(model.memory))!=0) {
+        v30_ram_differs(fixture.memory,model.memory)) {
         lib_c_printf("V30:STACK-RESULT:%u:%04x:%u:reads=%u:writes=%u:stop=%u\n",
             item->operation,item->sp,item->level,fixture.reads,fixture.writes,fixture.bus.execution.stop_requested);
         return 1;
     }
     const lib_u32 read_parts=fixture.reads, write_parts=fixture.writes, fetch_parts=fixture.fetches;
     ++*cases;
+    stack_restore(&fixture,&model,memory);
     if (!failures) return 0;
     for (lib_u8 write=0u; write<2u; ++write)
         for (lib_u32 part=1u; part<=(write ? write_parts : read_parts); ++part) {
             v30_stack_prepare(&fixture,item);
-            lib_memory_copy(memory,fixture.memory,sizeof(memory));
             if (write) fixture.fail_write=part;
             else fixture.fail_read=part;
             x86_core_cpu_execution_refresh(&fixture.bus.execution);
@@ -283,6 +303,7 @@ static lib_i32 v30_stack_check(const v30_stack_case *item, lib_bool failures, li
                     item->operation,item->sp,item->level,write,part);
                 return 1;
             }
+            stack_restore(&fixture,&model,memory);
         }
     for (lib_u32 fetch=1u; fetch<=fetch_parts; ++fetch) {
         v30_stack_prepare(&fixture,item);
