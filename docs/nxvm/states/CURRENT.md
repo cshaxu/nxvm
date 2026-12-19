@@ -1,8 +1,29 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M5 T601 S17 after S16 P8 1380a628b. |
+| Admission And Approval | Owner approved the queued SoftPC import and continuous S18 and S19 delivery before returning to RunOS. |
+| Objective | Import ac7526e3 verbatim and qualify verifier behavior and costs. |
+| Non-goals | No local eight-tree edits, ABI or runtime changes, Linux or T602. |
+| Reference Baseline | S16 at 1380a628b, SoftPC 48618762. |
+| Candidate Proposal | [S17](../proposals/m5-verification-throughput.md#s17-softpc-verifier-synchronization) |
+| Files And ABI Surface | Eight pinned trees, external test helper, pin and outer tooling. All Windows receivers, unchanged ABI. |
+| Applicable Rules | Execution lifecycle and verification tiers, shared architecture, coding, documentation, NXVM design, manifests and synchronized trees. |
+| Verification | Inspect actual targets and dependencies. One Windows full acceptance, both ABIs where supported, x64 WHP and all integrations, independent components, checks and 19 releases plus preview. |
+| Expected Markers | Tree IDs, fresh negative diagnostics and proof invalidation, all cases accounted for. |
+| Asset Needs | Coordinator build/t601end through S19. Preserve local media, logs and caches. Allow 6 GiB. |
+| Reporting Requirements | Report actions versus tests and artifacts, elapsed and cumulative costs, exclusions, failure and remote IDs. |
+| Stop Conditions | Concurrent writer, altered guest behavior, missing coverage, unintended publication or unresolved delivery failure. |
+| Exit Criteria | P1 packet, scoped Shared and consumer Ps, then NXVM closure and evidence. |
+| Original Owner Request | Finish T601 through S19 then switch products. |
+| Similar-Issue Sweep | Mutation proofs, standalone imports, ABI equivalence, diagnostics and CLI. |
+
 ## Status
 
-[S16](../history/M5-T601-verification-throughput.md#s16-acceptance) delivered. No active implementation. S17 and S18 are queued.
+S17 active. S18 and S19 queued.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 

@@ -186,3 +186,7 @@ evidence. Keep frozen trees unchanged. Record coverage, failures, elapsed
 sums, occupied time and remaining hotspots per App. Report any miss against
 its own target and carry the outstanding work forward without averaging
 across Apps or weakening the checks.
+
+## S19 evidence and closure
+
+Use existing receipts through S18 to separate configuration, compile, link, discovery, publication and recovery costs. Distinguish cold, incremental and resumed runs. Retain only proven build savings with a concrete consumer and full affected verification. Otherwise close by evidence. No control runs, repeat for archival purposes or automatic x87 admission. Return to RunOS after T601.

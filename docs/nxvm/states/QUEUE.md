@@ -230,6 +230,8 @@ The owner queued [T601 S18](../proposals/m5-verification-throughput.md#s18-app-i
 after S17 delivery to reduce cumulative integration time below 100 seconds **per App** for
 MyPC110, NXVM, MyDeskPro386 and MyOB300. Keep MyNES S14 and S15 closed.
 
+[S19](../proposals/m5-verification-throughput.md#s19-evidence-and-closure) follows S18 by owner request. Decide further build work from existing receipts. Return to RunOS after closure, leaving x87 queued.
+
 The five serial cached gates took 1850.01 s in S8 and 1547.57 s in S10
 of the earlier study. Both passed all five. Inputs and cache state differ.
 Do not credit the difference to scheduling.
