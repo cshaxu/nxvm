@@ -134,9 +134,10 @@ Completed [component quality](../history/M5-T600-component-quality.md) through S
 
 Completed [T603](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) for [Owner-local build and test registration](../proposals/m5-owner-local-registration.md).
 
-1. [Build and test architecture issues: eliminate duplicate compilation and test execution](../proposals/m5-build-test-deduplication.md)
-2. [App build and acceptance performance](../proposals/m5-app-acceptance-performance.md)
-3. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
+Admitted [T604](../history/M5-T604-deduplication.md) for [build and test deduplication](../proposals/m5-build-test-deduplication.md).
+
+1. [App build and acceptance performance](../proposals/m5-app-acceptance-performance.md)
+2. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
 Plan stages from evidence at admission. Track context, owner, evidence
 and disposition for each obligation. Resolve blockers before claiming
