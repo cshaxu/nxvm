@@ -31,6 +31,7 @@ struct x86_core_executor {
     lib_u16 cs;
     lib_u16 ip;
     lib_u32 cs_base;
+    const x86_core_machine_interrupt_source *interrupts;
     PTP_TIMER timer;
     lib_win32_srwlock timer_lock;
     lib_u64 active_until;
@@ -630,6 +631,30 @@ static lib_status whp_inject(x86_core_executor *executor, lib_u8 vector, lib_boo
     return LIB_STATUS_OK;
 }
 
+void whp_connect_interrupts(x86_core_executor *executor,
+    const x86_core_machine_interrupt_source *source)
+{
+    executor->interrupts = source;
+}
+
+static lib_status whp_request(x86_core_executor *executor)
+{
+    const x86_core_machine_interrupt_source *source = executor->interrupts;
+    x86_core_machine_interrupt_message pending;
+    if (!source->take(source->owner, &pending)) return LIB_STATUS_OK;
+    const WHV_INTERRUPT_CONTROL message = {
+        .Type = pending.lowest_priority ? WHvX64InterruptTypeLowestPriority : WHvX64InterruptTypeFixed,
+        .DestinationMode = pending.logical ? WHvX64InterruptDestinationModeLogical :
+            WHvX64InterruptDestinationModePhysical,
+        .TriggerMode = pending.level ? WHvX64InterruptTriggerModeLevel : WHvX64InterruptTriggerModeEdge,
+        .Destination = pending.destination,
+        .Vector = pending.vector
+    };
+    executor->store.remaining = 0u;
+    return FAILED(WHvRequestInterrupt(executor->partition, &message, sizeof(message))) ?
+        LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+}
+
 static lib_status whp_interrupt(x86_core_executor *executor)
 {
     const WHV_REGISTER_NAME names[] = {WHvX64RegisterRflags,
@@ -721,6 +746,11 @@ static lib_status whp_complete_exit(x86_core_executor *executor,
     case WHvRunVpExitReasonException:
         executor->revision = 0u;
         return whp_management_return(&executor->management, executor->partition, event, reason);
+    case WHvRunVpExitReasonX64ApicEoi:
+        if (!executor->interrupts) return LIB_STATUS_UNSUPPORTED;
+        executor->interrupts->eoi(executor->interrupts->owner, (lib_u8)event->ApicEoi.InterruptVector);
+        *reason = X86_CORE_EXIT_TRANSFER;
+        break;
     case WHvRunVpExitReasonX64InterruptWindow:
         *reason = X86_CORE_EXIT_INTERRUPT_WINDOW;
         break;
@@ -785,6 +815,7 @@ lib_status x86_core_executor_run(x86_core_executor *executor,
         if (status == LIB_STATUS_OK && management->active) executor->readiness = WHP_READY;
     }
     if (status == LIB_STATUS_OK) status = whp_refresh(executor);
+    if (status == LIB_STATUS_OK && executor->interrupts) status = whp_request(executor);
     if (status == LIB_STATUS_OK) status = whp_interrupt(executor);
     if (status == LIB_STATUS_OK && executor->readiness != WHP_READY) {
         *out = (x86_core_run_result){executor->readiness == WHP_HALTED ?

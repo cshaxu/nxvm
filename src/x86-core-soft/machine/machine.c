@@ -1,3 +1,4 @@
+#include "x86-core-base/machine/interrupt_interface.h"
 #include "lib/types/types_interface.h"
 
 #include "x86-core-soft/machine/machine.h"
@@ -579,4 +580,13 @@ void x86_core_machine_release_processor(x86_core_machine *machine)
 {
     x86_core_cpu_destroy(machine->executor_cpu_execution);
     x86_fpu_destroy(machine->fpu);
+}
+
+lib_status x86_core_machine_bind_interrupt_source(x86_core_machine *machine,
+    const x86_core_machine_interrupt_source *source)
+{
+    if (!machine || !source || !source->owner || !source->take || !source->eoi)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    if (!x86_core_machine_configuration_is_open(machine)) return LIB_STATUS_INVALID_STATE;
+    return LIB_STATUS_UNSUPPORTED;
 }

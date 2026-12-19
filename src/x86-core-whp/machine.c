@@ -14,6 +14,7 @@ struct x86_core_cpu_execution_context {
     lib_bool nmi_level;
     lib_bool reset_pending;
     lib_bool local_apic;
+    x86_core_machine_interrupt_source interrupts;
     lib_bool stop_enabled;
     lib_u32 service_poll_ticks;
     lib_u32 deferred_ticks;
@@ -163,6 +164,7 @@ lib_status x86_core_machine_reset_processor(x86_core_machine *machine)
     const lib_u32 base = reset == X86_CORE_MACHINE_SERVICE_RESET_24 ? 0xff0000u : 0xffff0000u;
     *cpu = (x86_core_cpu_execution_context){
         .service_reset = reset, .local_apic = cpu->local_apic, .stop_enabled = cpu->stop_enabled,
+        .interrupts = cpu->interrupts,
         .service_poll_ticks = cpu->service_poll_ticks,
         .smi = {.attachment = cpu->smi.attachment, .transaction = cpu->smi.transaction,
             .owner = cpu->smi.owner, .physical = cpu->smi.physical},
@@ -259,6 +261,19 @@ static lib_status interrupt_acknowledge(void *owner, lib_u8 *vector)
     return LIB_STATUS_OK;
 }
 
+lib_status x86_core_machine_bind_interrupt_source(x86_core_machine *machine,
+    const x86_core_machine_interrupt_source *source)
+{
+    if (!machine || !source || !source->owner || !source->take || !source->eoi)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    if (!x86_core_machine_configuration_is_open(machine)) return LIB_STATUS_INVALID_STATE;
+    x86_core_cpu_execution_context *cpu = machine->executor_cpu_execution;
+    if (!cpu->local_apic) return LIB_STATUS_UNSUPPORTED;
+    if (cpu->interrupts.take) return LIB_STATUS_INVALID_STATE;
+    cpu->interrupts = *source;
+    return LIB_STATUS_OK;
+}
+
 static lib_status start_processor(x86_core_machine *machine)
 {
     x86_core_cpu_execution_context *cpu = machine->executor_cpu_execution;
@@ -273,6 +288,8 @@ static lib_status start_processor(x86_core_machine *machine)
         .devices = {memory_transfer, x86_core_machine_cpu_bus_interrupt_pending, interrupt_acknowledge}
     };
     lib_status status = x86_core_executor_create(&plan, &cpu->vp);
+    if (status == LIB_STATUS_OK && cpu->interrupts.take)
+        whp_connect_interrupts(cpu->vp, &cpu->interrupts);
     if (status != LIB_STATUS_OK && cpu->vp != LIB_NULL)
         lib_atomic_i32_store_explicit(&machine->destroy_pending, 1, LIB_MEMORY_ORDER_RELEASE);
     return status;

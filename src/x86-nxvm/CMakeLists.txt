@@ -68,7 +68,7 @@ set(x86_nxvm_board_support_sources
     board-base/pc_at_rom.c board-base/pc_at_profile.c
     board-base/profile_contract.c board-base/at_assembly.c
     board-base/media_interface.c board-base/display.c
-    board-base/pit_bus.c board-base/pic_bus.c board-base/dma_bus.c
+    board-base/pit_bus.c board-base/pic_bus.c board-base/io_apic.c board-base/dma_bus.c
 )
 
 # The ordinary machine and tests share the same support objects. Device

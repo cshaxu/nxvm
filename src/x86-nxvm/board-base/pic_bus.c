@@ -123,6 +123,7 @@ lib_status x86_nxvm_board_pic_initialize(x86_nxvm_board_pic_bus **out_master,
 void x86_nxvm_board_pic_reset(x86_nxvm_board_pic_bus *master, x86_nxvm_board_pic_bus *slave)
 {
     if (master == LIB_NULL || slave == LIB_NULL) return;
+    if (master->io) x86_nxvm_io_apic_reset(master->io);
     x86_pic_reset(master->device);
     x86_pic_reset(slave->device);
     x86_nxvm_board_pic_refresh(master, slave);
@@ -136,6 +137,7 @@ void x86_nxvm_board_pic_finalize(x86_nxvm_board_pic_bus *master, x86_nxvm_board_
             master->sources = source->next;
             lib_release(source);
         }
+        lib_release(master->io);
         x86_pic_destroy(master->device);
         master->device = LIB_NULL;
     }
@@ -226,6 +228,8 @@ void x86_nxvm_board_pic_irq_source_assert(x86_nxvm_board_pic_irq_source *source)
     source->asserted = LIB_TRUE;
     if (edge != 0u) bus->levels |= edge;
     else if (bus->additional_sources[line] < 254u) ++bus->additional_sources[line];
+    if (edge && source->master->io)
+        x86_nxvm_io_apic_line(source->master->io, source->irq, LIB_TRUE);
     x86_pic_set_inputs(bus->device, bus->levels, edge, 0u);
     x86_nxvm_board_pic_refresh(source->master, source->slave);
 }
@@ -242,6 +246,8 @@ void x86_nxvm_board_pic_irq_source_deassert(x86_nxvm_board_pic_irq_source *sourc
     if (bus->additional_sources[line] != 0u) --bus->additional_sources[line];
     else if ((bus->levels & (1u << line)) != 0u) bus->levels &= (lib_u8)~(1u << line);
     else return;
+    if (source->master->io && !(bus->levels & (1u << line)))
+        x86_nxvm_io_apic_line(source->master->io, source->irq, LIB_FALSE);
     x86_nxvm_board_pic_refresh(source->master, source->slave);
 }
 
@@ -256,6 +262,7 @@ lib_u8 x86_nxvm_board_pic_scan_interrupt(x86_nxvm_board_pic_bus *master,
 {
     x86_pic_request request;
     if (master == LIB_NULL || slave == LIB_NULL) return LIB_FALSE;
+    if (master->io && x86_nxvm_io_apic_isolated(master->io)) return LIB_FALSE;
     if (x86_pic_select(master->device, &request) != LIB_STATUS_OK) return LIB_FALSE;
     return !request.cascade ||
         x86_pic_select(slave->device, &request) == LIB_STATUS_OK;

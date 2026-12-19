@@ -3,6 +3,8 @@
 
 #include "x86-nxvm/board-base/machine_board_state.h"
 
+#include "x86-nxvm/board-base/pic_bus.h"
+
 #define X86_NXVM_BOARD_A20_BIT 0x02u
 #define X86_NXVM_BOARD_A20_ADDRESS_BIT 0x00100000u
 #define X86_NXVM_BOARD_SYSTEM_RESET_BIT 0x01u
@@ -347,6 +349,10 @@ static lib_status x86_nxvm_board_connect_controllers(x86_nxvm_board_state *board
     status = x86_nxvm_board_pic_initialize(&board->shared_pic_master,
         &board->shared_pic_slave, machine, config->pic_topology);
     if (status != LIB_STATUS_OK) return status;
+    if (config->required_capabilities & X86_CORE_MACHINE_CAP_LOCAL_APIC) {
+        status = x86_nxvm_io_apic_install(board->shared_pic_master, machine);
+        if (status != LIB_STATUS_OK) return status;
+    }
     x86_nxvm_board_pic_set_irq_timing(board->shared_pic_master,
         board->shared_pic_slave, &config->pic_irq_timing);
     status = x86_nxvm_board_pic_irq_source_bind(&board->shared_pit_irq0_source,
