@@ -276,3 +276,7 @@ must still reconcile. The result records tasks, original runs and reused keys
 under `acceptance.results.verifiers`. Missing proof runs the check. Source
 gates still run. Report these separately from same-run equivalence, failed
 attempt continuation and focused developer tests.
+
+### Qualification workload
+
+Run `node tools/shared/workload.js run-TEST-ID` after a fresh Windows acceptance and before changing the Ninja trees. It reads existing receipts and compiler databases only. Each source maps to its actual Ninja compile actions (including potential ccache hits). Each case lists its graph, discovery origin and executing batch. A different execution ID identifies equivalent coverage. Unselected registrations have no batch. Use fresh qualification for execution counts, never infer fresh runs from recovery or verifier history. Joint full builds reuse the default ABI producer objects. Private builds and standalone packages keep independent inputs.
