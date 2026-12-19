@@ -125,5 +125,6 @@ int main(void)
         .configure_extensions = myob300_product_configure_extensions
     };
 
-    return x86_nxvm_product_run("MyOB300", "myob300.ini", &binding);
+    return x86_nxvm_product_run("MyOB300", "myob300.ini",
+        __DATE__ " " __TIME__, &binding);
 }

@@ -15,5 +15,5 @@ lib_i32 main(void)
     mypc110_product_cards_initialize(&context.cards);
     binding.context = &context;
     return x86_nxvm_product_run(MYPC110_PRODUCT_NAME, APP_PRODUCT_INI_NAME,
-        &binding);
+        __DATE__ " " __TIME__, &binding);
 }
