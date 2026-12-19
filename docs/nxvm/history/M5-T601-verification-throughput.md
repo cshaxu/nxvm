@@ -758,3 +758,74 @@ continuation to verified results with input invalidation. S8 schedules
 across owners under resource locks. S9 checks equivalent work against
 distinct ABI and standalone contracts and records actual costs. The owner cancelled separate benchmark controls. Use existing measurements only.
 Each step preserves all coverage, original failure evidence and limits.
+
+## S6 acceptance
+
+P1 admitted one coordinated Windows delivery. P2 Shared introduced an
+owner plan, resource leases, discovery and configuration keys, stamp proof
+reuse and incremental MyRaidenII LTO. P3 NXVM, P4 MyNES, P5 MyRaidenII
+and P6 RunOS delivered the 19 receivers and preview, including RunOS
+integration output placement. P7 records acceptance. No ABI or synchronized
+tree changes. No separate control runs.
+
+Build run-ed687eb7-ed5e-4fef-a8f6-19d3fbac08d4 took 317.676 s (284.991 s command),
+publication run-fbf94201-ed5c-4eb2-b3aa-e4dc15223004 34.616 s and successful test
+run-8498492b-628f-4a52-b528-6209ed8d8c25 1559.395 s. Successful stages total
+1911.687 s before Git. Checks 36, units 2516, integrations 186.
+74 independent owner batches, 2729 executions and nine equivalent lib
+self-test registrations. All 2738 accounted for, both specialized gates
+and Model 40 probes passed. The default x64 graph's 77 integrations
+are now eight owners, no mixed execution. Four worker slots remain
+underused by broad desktop locks, phase barriers and one writer per tree.
+
+Failed run-f4827c85-4df3-46ca-8e75-e14a92df33af cost another 1323.203 s. RunOS
+lease saw VGA on the ATA PASS line. Both generators wrote stdout.
+An unchanged retry passed but cannot close that defect. All 74 task
+input identities matched and 67 completed receipts reconciled. System
+hash changed. Two independent launcher environments differed only by
+CODEX_TOOL_CALL_ID. This correctly refused replay under the original
+strict fingerprint but wasted every prior successful batch. S7 must
+isolate the invocation ID and prove cross-command recovery.
+
+Seconds below are accumulated, including both architectures. Compile and
+link cover entry and receiver edges in both commissioning passes. Publish
+is receiver staging and installation only. Verifier time is a subset of
+unit time. A dash indicates no attributed edge. Shared preparation,
+configuration and proof validation remain in stage clocks. Never sum
+concurrent edges as wall time.
+
+| Owner | Executed | Covered by probe | Compile | Link | Publish | Unit | Of which verifier cases | Integration | Checks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| emulator | 92 | 0 | — | — | — | 56.844 | 48.385 | — | — |
+| lib | 311 | 9 | — | — | — | 89.187 | 62.109 | 30.657 | — |
+| my5160 | 8 | 0 | 4.060 | 7.902 | 0.035 | 0.663 | — | 55.004 | — |
+| my5170 | 18 | 0 | 4.611 | 7.762 | 0.034 | 1.069 | — | 46.881 | — |
+| mydeskpro386 | 63 | 0 | 4.989 | 8.728 | 0.037 | 2.280 | — | 135.671 | — |
+| mynes | 124 | 0 | 9.254 | 3.410 | 0.021 | 54.389 | — | 225.098 | — |
+| myob300 | 5 | 0 | 10.205 | 11.553 | 0.052 | 1.430 | — | 114.762 | 0.733 |
+| mypc110 | 41 | 0 | 9.883 | 14.019 | 0.077 | 1.631 | — | 341.238 | — |
+| myraidenii | 30 | 0 | 6.735 | 67.967 | 0.028 | 6.694 | — | 9.125 | — |
+| nxvm | 128 | 0 | 10.350 | 13.207 | 0.051 | 10.207 | — | 107.872 | — |
+| repository | 37 | 0 | — | — | — | 2.871 | — | — | 93.589 |
+| runos | 27 | 0 | 7.112 | 2.847 | 0.013 | 2.941 | — | 63.046 | 0.417 |
+| x86-core-base | 44 | 0 | — | — | — | 5.282 | — | — | — |
+| x86-core-soft | 777 | 0 | — | — | — | 445.769 | 19.777 | — | — |
+| x86-core-whp | 21 | 0 | — | — | — | 1.272 | — | 18.514 | — |
+| x86-debug | 48 | 0 | — | — | — | 47.982 | 41.544 | — | — |
+| x86-ibmpc | 40 | 0 | — | — | — | 18.607 | 14.733 | — | — |
+| x86-nxvm | 915 | 0 | — | — | — | 179.176 | 86.758 | 0.399 | — |
+
+MyRaidenII cold to warm links were 33.728 to 1.250 s (x64) and
+31.598 to 1.391 s (x86). The changed mechanism populated graph and
+stamp proofs. No performance target claimed. Of 1096 same-name
+registrations, 963 invoked different binaries and 133 were script
+invocations. Names alone cannot establish equivalence. No matching
+PE normalization is used for acceptance.
+
+Removed 173 generated files or directories (823901882 bytes), including
+the failed lease fixture. Second inspection found zero matching outputs.
+NXVM retains logs, receipts and selected test evidence through T601
+review. S7 takes the remaining recovery, scheduling and equivalence work
+originally spread across S7 to S9 in one delivery, with automatic baseline
+selection and deterministic RunOS trace isolation. Preserve separate
+owner commits and existing test limits.
