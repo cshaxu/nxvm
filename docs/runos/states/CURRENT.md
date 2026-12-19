@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue M1 T18 S2 after S1 acceptance. |
+| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
+| Objective | Model fixed PM control, events and SCI in guest time before profile exposure. |
+| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
+| Reference Baseline | T17 b7f52c23d with native NMI wake qualification. |
+| Candidate Proposal | [ACPI](../proposals/m1-acpi.md) |
+| Files And ABI Surface | Private RunOS Board, matching tests and build registration. No shared ABI. |
+| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
+| Verification | Exercise timer rollover, SCI assertion and clearing, S5 request and reset. Scope by tracked inputs. |
+| Expected Markers | Clock and register boundaries, reset and level behavior, deployed preview and RunOS test receipts. |
+| Asset Needs | Local Overlay profiles. Remove own t18s2 binaries after exit. |
+| Reporting Requirements | Record findings, edits, scope and remote. |
+| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
+| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
+| Original Owner Request | Continue after board timing through device access and remaining M1 work. |
+| Similar-Issue Sweep | Check capability masks, interrupt priority, resets, pause, wake, cancellation and cleanup across consumers. |
+
 ## Status
 
 M1 T18 active. [S1 acceptance](../history/M1-T18-acpi.md#s1-acceptance) delivered. S2 next.
