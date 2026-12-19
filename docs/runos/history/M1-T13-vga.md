@@ -128,3 +128,40 @@ Current PE32+ manual preview unchanged at the S1 hash.
   Retain full drawing and independent throughput trials in S6. Removed
   extracted sources and three binaries. Retain local diagnostic sources
   and CSV in build/t13s2 through T13 under RunOS ownership.
+
+## S3 acceptance
+
+R3 after 1f99e15f0. Diagnostic only. Before considering any production
+decoder, restrict the experiment to private code, one VP, flat protected
+mode, known translations and initial state. Existing page19.c studies
+unrolled MOV, INC/DEC and backward conditional control flow under these
+assumptions. No general interpreter in Core. The historical instruction
+window is not a guarantee of future stream bytes. No production eligibility
+for branches, stack sources, debug, code changes, aliasing or unsupported
+forms from this result. Defer their precise cuts to S4 and proofs to S5.
+
+Expanded S2 paged checks using held-out seed 91h added to the data
+and color, lengths 7 and 33, split origin 4093. Four methods per case.
+240 invocations agreed on independent access order and direction,
+planes, latches, pixels, seven registers including flags and 16 VGA
+PTEs. Per method 6496 VGA operands and 1560 port exits.
+
+| Method | MMIO exits | QPC ms |
+| --- | ---: | ---: |
+| SDK | 6496 | 191.256 |
+| Single guarded access | 6496 | 228.096 |
+| Up to 16 including loop | 1672 | 83.023 |
+| Adjacent MOV only, cap 64 | 3816 | 159.694 |
+
+Held-out subset 3136 operands. SDK 3136 returns in 89.126 ms, cap 16
+728 in 35.775 ms. One-access replacement loses here. Loop diagnostic
+2.30x across cases misses 5x. These include independent checks. No
+boot claim. Keep SDK outside any separately qualified subset.
+
+Reproduced both displaced events from the prior fault fixture in WHP.
+IRQ and NMI due at 19 surfaced at 19 with SDK but 48 without the fence
+(cap 32). The negative explicitly checks that mismatch. Block promotion.
+S4 must match first exposed position and exception frames. Coordinator
+removed both binaries. Retain CSV and local harness through T13 comparison.
+No release input changes. Manual preview at the S1 digest. Windows and
+RunOS document gates for the evidence-only change.
