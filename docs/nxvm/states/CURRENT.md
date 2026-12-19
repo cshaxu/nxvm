@@ -1,8 +1,29 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M5 T601 S15 after S14 at dfebba33b. |
+| Admission And Approval | Owner approved MyNES Monitor speed on master, no INI change. |
+| Objective | Default Standard and optional Turbo via Monitor. Use Turbo for all dual-output owner probes. |
+| Non-goals | No INI, guest timing, ROM, frozen component or RunOS change. |
+| Reference Baseline | S14 Windows acceptance, 12 probes and 24 outputs. |
+| Candidate Proposal | [S15](../proposals/m5-verification-throughput.md#s15-monitor-speed) |
+| Files And ABI Surface | NXVM planning and evidence, MyNES driver, command, composition, tests, UI and scoped receivers. No ABI change. |
+| Applicable Rules | Execution, coding, architecture, documentation, frozen synchronization and MyNES media policy. |
+| Verification | One MyNES Windows acceptance with both ABIs, original integration gates and scoped release review. |
+| Expected Markers | 12 runs of 20000 slices, 24 frame checks, original mapper, no trap, audio shutdown. |
+| Asset Needs | Existing six owner ROMs read only. |
+| Reporting Requirements | Compare case costs and machine counts with S14, disclose gaps. |
+| Stop Conditions | Inconsistent observations, expanded impact, failed gate or conflict with active delivery. |
+| Exit Criteria | P1 admission, P2 MyNES verified change, P3 NXVM evidence and local commits. |
+| Original Owner Request | Match NXVM speed commands, no INI. |
+| Similar-Issue Sweep | Check heartbeat, reset, pause/resume, audio and monitor grammar. |
+
 ## Status
 
-[S14](../history/M5-T601-verification-throughput.md#s14-acceptance) passed locally after S13. Remote delivery pending. No active implementation.
+[S14](../history/M5-T601-verification-throughput.md#s14-acceptance) delivered. S15 active for MyNES Monitor speed.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -26,7 +47,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
 | T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. That acceptance used SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
-| T601 | [S14](../history/M5-T601-verification-throughput.md#s14-acceptance) local verification complete. Push pending. |
+| T601 | [S14](../history/M5-T601-verification-throughput.md#s14-acceptance) delivered. Corrective S15 active. |
 | T601 S13 | [S13](../history/M5-T601-verification-throughput.md#s13-acceptance) accepted. |
 | T601 S12 | [S12](../history/M5-T601-verification-throughput.md#s12-acceptance) accepted. |
 | T601 S11 | [S11](../history/M5-T601-verification-throughput.md#s11-acceptance) accepted. Initial closure before owner follow-up. |

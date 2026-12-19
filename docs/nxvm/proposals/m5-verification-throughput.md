@@ -102,3 +102,11 @@ Windows ABIs. Each probe runs 20000 slices once and checks graphics and text
 from the same stopped execution point through the production frame converter.
 Keep separate native and lifecycle tests. Compare real counts and elapsed
 times to S13 without another control run. Only MyNES receives binaries.
+
+## S15 Monitor speed
+
+Keep Standard at startup. Match NXVM speed query and paused or stopped
+selection without startup configuration. Machine owns host pacing and
+silences host output in Turbo. Preserve APU, PPU, guest cycles, bounded
+slices and control checks. Compare both widths and six cartridges against
+S14 observations. Keep Standard pacing and native integration coverage.
