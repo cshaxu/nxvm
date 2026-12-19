@@ -6,7 +6,7 @@ if(NOT TARGET x86-core-base)
     add_subdirectory(../x86-core-base x86-core-base)
 endif()
 get_target_property(x86_core_runtime_sources x86-core-base X86_CORE_RUNTIME_SOURCES)
-add_library(x86-core-whp STATIC executor.c machine.c management.c sx.c ${x86_core_runtime_sources})
+add_library(x86-core-whp STATIC executor.c machine.c management.c store.c sx.c ${x86_core_runtime_sources})
 target_compile_definitions(x86-core-whp PUBLIC
     X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
 if(TARGET x86-core-base-untrained)

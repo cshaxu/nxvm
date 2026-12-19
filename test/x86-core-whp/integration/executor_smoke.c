@@ -17,6 +17,8 @@ typedef struct fixture {
     lib_u32 inputs;
     lib_u32 string_bytes;
     lib_u32 reject_at;
+    lib_u32 copied;
+    lib_bool copying;
     lib_u32 accesses;
     lib_u32 observed_writes;
     lib_u32 acknowledgements;
@@ -94,6 +96,12 @@ static lib_status memory(void *owner, lib_u32 address, lib_u8 bytes,
     lib_bool write, lib_u8 *data)
 {
     fixture *test = owner;
+    if (test->copying) {
+        lib_u32 i = test->copied++;
+        lib_test_assert(write && bytes == 1u && address == 0x2000u + i);
+        lib_test_assert(*data == (i == 2u ? 0xa5u : i + (i >= 7u)));
+        return LIB_STATUS_OK;
+    }
     if (write && address == 0x701u && test->inputs == 2u && test->reject_at == 2u)
         return LIB_STATUS_LIMIT_EXCEEDED;
     return write ? x86_core_machine_memory_write_physical(test->map, address,
@@ -425,6 +433,49 @@ static void check_high_memory(void)
     x86_core_memory_map_destroy(test.map);
 }
 
+/* A non-identity destination, flat protected segments and 4 KiB pages.
+ * The host changes data between two stores, then changes
+ * the displacement in the code page. */
+static void check_copy(fixture *test)
+{
+    static const lib_u8 setup[] = {
+        0x0f,1,0x16,0,3,0x0f,0x20,0xc0,0x0c,1,0x0f,0x22,0xc0,0xea,0x40,0,8,0
+    };
+    static const lib_u8 table[] = {
+        23,0,0x10,3,0,0,
+    };
+    static const lib_u8 segments[] = {
+        0xff,0xff,0,0,0,0x9b,0xcf,0, 0xff,0xff,0,0,0,0x93,0xcf,0
+    };
+    static const lib_u8 program[] = {
+        0xb8,16,0,0,0,0x8e,0xd8,0x8e,0xd0, /* DS, SS */
+        0xb8,0,0x90,0,0,0x0f,0x22,0xd8, /* CR3 */
+        0x0f,0x20,0xc0,0x0d,0,0,0,0x80,0x0f,0x22,0xc0,
+        0xbd,0,0x50,0,0,0x31,0xf6,0xbb,0,0x70,0,0,0xb9,32,0,0,0,
+        0x8a,0x54,0x35,0,0x88,0x13,0x43,0x46,0x49,0x75,0xf5,
+        0x89,0x1d,0,6,0,0,0xf4
+    };
+    lib_u8 *ram = test->ram;
+    const lib_u32 directory = 0xa023u;
+    const lib_u32 pages[] = {0x23,0,0,0,0,0x5023,0,0x2063};
+    lib_memory_copy(ram, setup, sizeof(setup));
+    lib_memory_copy(ram + 0x300u, table, sizeof(table));
+    lib_memory_copy(ram + 0x318u, segments, sizeof(segments));
+    lib_memory_copy(ram + 0x40u, program, sizeof(program));
+    lib_memory_copy(ram + 0x9000u, &directory, sizeof(directory));
+    lib_memory_copy(ram + 0xa000u, pages, sizeof(pages));
+    for (lib_u32 i = 0u; i < 33u; ++i) ram[0x5000u + i] = (lib_u8)i;
+    lib_test_assert(x86_core_executor_reset(test->executor) == LIB_STATUS_OK);
+    for (lib_u32 i = 0u; i < 32u; ++i) {
+        if (i == 2u) ram[0x5002u] = 0xa5u;
+        if (i == 7u) ram[0x40u + sizeof(program) - 15u] = 1u;
+        lib_test_assert(run_once(test->executor) == X86_CORE_EXIT_TRANSFER);
+        lib_test_assert(test->copied == i + 1u);
+    }
+    lib_test_assert(run_once(test->executor) == X86_CORE_EXIT_HALT_MASKED);
+    lib_test_assert(ram[0x600u] == 32u && ram[0x601u] == 0x70u);
+}
+
 int main(void)
 {
     lib_test_assert(x86_core_machine_execution_capabilities() ==
@@ -699,6 +750,9 @@ int main(void)
         }
     }
 
+    test.copying = LIB_TRUE;
+    test.pending = LIB_FALSE;
+    check_copy(&test);
     lib_test_assert(x86_core_executor_destroy(test.executor) == LIB_STATUS_OK);
     check_reset_and_wake();
     check_high_memory();
