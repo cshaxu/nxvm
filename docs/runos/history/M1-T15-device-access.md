@@ -41,3 +41,34 @@ many writes, s7 13838 each. No reliable end-to-end benefit justifies
 adding the missing guards and dispatch. Keep the original exclusion.
 No production input changed. Use [T14 release](M1-T14-timing.md#s5-acceptance)
 c3fac1388. Diagnostic executable retired, keep source for S2.
+
+## S2 acceptance
+
+P1 6711537a4. R6. [Inventory](../etc/m1-vga-access.md) distinguishes
+4641747 earlier unprefixed STOSB from the installed logo's 1164941
+memory returns with no leading AA/F3. DOS exercised REP 64000 and
+mode-1 latches. The Setup sample includes 17981 memory returns but no
+corresponding opcode breakdown. No extrapolation between workloads.
+
+Real WHP paged executor. The initial diagnostic incorrectly required
+one return per operand. REP 3 completed all three in one transfer.
+Retain rep.log. Count and check every callback, independently of exits.
+replay.log covers STOS widths 1/2/4, both directions and counts
+0/1/3/768 plus 9 with the third operation refused, across two aliases
+of the same device. All 30 cases checked addresses, width and byte
+order. Successful completion checked count, DI and carry. A refused
+callback after two effects returned the device error and poisoned
+re-entry. No replay. Each successful nonempty REP took one transfer.
+
+A separate five-byte STOSB crossed from 7FFEh into an absent page.
+The first transfer issued two writes. The guest page-fault handler
+recorded count 3 and index high byte 80h, installed the next mapping
+and returned via IRET. Exactly three more writes then HLT. Overlapping
+REP MOVSB from 7000h to 7001h propagated the initial byte through 768
+positions with 1536 ordered callbacks, correct SI/DI and dirty PTE.
+
+Keep SDK restart and device routing. No exit count saving available
+within the single observed transfer. Raw staging is not equivalent for
+observable VGA state. Preserve existing port completion tests for S3.
+No production or ABI changes, same T14 deployed preview. Removed local
+executables, keep build/t15s2 fixture sources and logs through S4.
