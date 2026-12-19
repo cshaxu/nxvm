@@ -58,3 +58,25 @@ generated dependencies and host resource conflicts independently.
   or justified exclusion. Block on unresolved differences, missing
   proof or unassigned cases. Record costs and recovery using normal
   Windows gates, 19 releases and RunOS preview. No control runs.
+
+## Source review
+
+P1 3f7ce69b2 reconciled the historical keys. P2 checked CMake source
+boundaries against receipt backtraces. Native test subdirectories
+already separate the eight packages, portable and console Apps and
+RunOS. Keep those registrations. MyNES spans four populated leaves.
+Move the MyOB300 data check out of the repository list. Root PC units
+derive ownership from project_test_app_label, PC integrations from
+the configured machine, media from the consuming product, timing from
+Board and link probes from the provider. Preserve explicit RunOS link
+ownership. Keep the fifteen standalone ABI contexts separate.
+
+S1 accepts the source inventory only. All migration rows remain open.
+The root registration and separation gates read generated root lines.
+Qualification checks embedded versus standalone parity after global
+discovery. Replace both assumptions together. Retain independent
+target, command, route and automation checks. Follow the owner's
+single acceptance direction by consolidating S2 through S4 into one
+implementation S2 with normal Windows delivery after code completion.
+No frozen or executable edits. Documentation, links, diff and receipt
+ownership reviewed without new workloads.

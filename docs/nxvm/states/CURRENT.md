@@ -23,30 +23,9 @@ P2 delivers planning only. Four documentation gates, RunOS check,
 links, whitespace and remote verification required. No ABI, product,
 release or numeric admission change.
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New M5 T603 S1 after T602 S1 P11 d0580feaf. |
-| Admission And Approval | Owner requested queue item one as T603 after Td S204 at a106b59ee. No exception. |
-| Objective | Reconcile registration ownership and dependencies for the [S1 inventory](../history/M5-T603-owner-local-registration.md#s1-inventory). |
-| Non-goals | No build implementation, object deduplication, performance runs or release changes. |
-| Reference Baseline | T602 Windows 3c536556 and partial c6e2a099, current CMake and qualification sources. |
-| Candidate Proposal | [Owner-local registration](../proposals/m5-owner-local-registration.md). |
-| Files And ABI Surface | NXVM Current, Queue and T603 history only. No ABI. |
-| Applicable Rules | Guide, Execution, Documentation, Contributing, architecture and seven quality gates. |
-| Verification | Reconcile receipt keys and properties with current graph sources, four documentation gates, RunOS check, diff and remote. |
-| Expected Markers | Eight packages, nine Apps, repository, standalone and backend distinctions. |
-| Asset Needs | Coordinator build/nxm5td204 under 1 MiB removed after delivery. Ten minutes, two idle. |
-| Reporting Requirements | Brief, historical mapping, gaps and delivery IDs. |
-| Stop Conditions | Ownership conflicts, missing evidence or frozen dependency requiring change. |
-| Exit Criteria | Inventory and migration boundaries established with explicit unresolved rows in the [ledger](../history/M5-T603-owner-local-registration.md#convergence-ledger). |
-| Original Owner Request | Process NXVM queue item one as T603 following queue delivery. |
-| Similar-Issue Sweep | Default, profile, package and RunOS lists, ABI variants and repository checks. |
-
 ## Status
 
-T602 closed. T603 S1 active.
+T602 closed. [T603 S1](../history/M5-T603-owner-local-registration.md#source-review) closed. S2 next.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
