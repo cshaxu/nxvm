@@ -54,3 +54,45 @@ Port B, normal DMA, the default, and every historical profile intact.
 Do not key policy on backend. Evaluate B before C and defer backlog
 aggregation. Keep the T13 S6 preview a5a42728, checks and local
 wait.csv through S5. Remove S1 binaries after exit.
+
+## S2 acceptance
+
+B, after P1 4125a9c69. Added refresh_disconnected at the end of the
+Board DMA wiring declaration. Rebuild owners for the struct layout.
+No change to Core ABI. Explicit in RunOS only. Check the same selection
+both at DMA setup and PIT rebind. Leave PIT counter programming, its
+ordinary deadline, Port B and speaker, external DMA and management
+inputs unchanged. Zero retains the original profile, AT and DMA cases.
+No backend selectors. No PIT projection claim.
+
+Existing AT assembly, 5160 and board plan positional initializers
+now name fields. The strict local build detected the omitted new
+member. The old executable target was absent. Resolved the current
+board clock suite through Ninja and selected the single authority test
+through CTest. The direct edge after configuration and 40 ticks on
+each of two resets showed no latched request. Both OUT1 levels were
+read at Port 61h. Historical HOLD, DMA0 and profile tests retained.
+
+Windows receipt baseline e89a6e984. Shared Board and RunOS,
+six historical PCs with all variants, independent Board and
+unchanged other products. Build run-1d2e7e07-1c9d-494d-8848-ca44a417606a
+729.111 s including 711.403 s build, 1400 C compilations, 625 EXE
+links including tests, 126 static libraries. Nine configurations
+regenerated and two reused. This is not a private App delta.
+Publication run-bc51306a-fcd1-49f3-bd1d-271509af4aef took 8.841 s.
+16 installed hashes and eight frozen trees verified. Preview
+6043e8adbf1d93ddaa04648970e3e19d638039613fefbc7b7baa8b0197b984f7.
+Test run-21a9643f-b5ba-4649-9e5c-5ff9dcff5e5a took 385.155 s.
+1187 executions plus 18 equivalent, all 131 batches passed. RunOS
+20 integrations spanned about 29.29 s, cumulative 76.662 s.
+
+Installed diagnostic B at exact login in 16.047 s. Pause/exit OK.
+CPU 1.984375 s over 10.000 s, 19.84% vs S1 22.00%. Last seven full
+driver seconds 18–24 had 474 one-ms timeouts taking 5735.698 ms
+(maximum 16.779 ms). Whole run 1055 waits, one signal. Removing
+refresh grants alone did not remove the OUT1 deadline. No statistical
+speed claim. Use B for the next diagnostic and retest these observations
+before final timing acceptance. Retain the small S2 diagnostic source
+and receipts until S5. Coordinator removed own binary scratch.
+
+P2 27bab7270, P3 95c435f90 and P4 13dca4010 pushed and verified on master.
