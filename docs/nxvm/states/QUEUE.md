@@ -132,10 +132,11 @@ Completed [component quality](../history/M5-T600-component-quality.md) through S
 
 [T602](../history/M5-T602-variant-delivery.md) delivered variant selection, stamp commissioning and recovery.
 
-1. [Owner-local build and test registration](../proposals/m5-owner-local-registration.md)
-2. [Build and test architecture issues: eliminate duplicate compilation and test execution](../proposals/m5-build-test-deduplication.md)
-3. [App build and acceptance performance](../proposals/m5-app-acceptance-performance.md)
-4. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
+Admitted [T603](../history/M5-T603-owner-local-registration.md) for [Owner-local build and test registration](../proposals/m5-owner-local-registration.md).
+
+1. [Build and test architecture issues: eliminate duplicate compilation and test execution](../proposals/m5-build-test-deduplication.md)
+2. [App build and acceptance performance](../proposals/m5-app-acceptance-performance.md)
+3. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
 Plan stages from evidence at admission. Track context, owner, evidence
 and disposition for each obligation. Resolve blockers before claiming
