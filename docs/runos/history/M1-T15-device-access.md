@@ -99,3 +99,38 @@ port, size and direction. A preceding MMIO exit supplies none of these.
 Do not borrow stale completion state or execute through RET. Retain
 SDK and T14 preview without a new runtime branch, ABI or release input.
 Removed diagnostic executable.
+
+## S4 acceptance
+
+P1 748dbeeea. R10 and R11. In the non-frozen VGA planar path,
+check the write mask before deriving a source and logical operation
+in a private trial. Same T13 vectors and independent merge oracle.
+Both paths passed 131072 cases and eight latch copies. Verified all
+four planes and unchanged read latches, dirty generation and 38400
+positions per case. QPC µs for one pass per form, not release timing.
+
+| Mode / mask | Routed byte | Early mask | Bulk | Early mask bulk |
+| --- | ---: | ---: | ---: | ---: |
+| 0 one plane / FF | 1194.3 | 1186.9 | 761.8 | 621.0 |
+| 0 one plane / 55 | 1168.8 | 1163.3 | 780.2 | 658.2 |
+| 2 all planes / FF | 1299.7 | 1533.5 | 874.8 | 1057.1 |
+| 2 all planes / 55 | 1333.5 | 1546.3 | 906.0 | 1100.2 |
+
+Reject. The byte difference scales to about 0.21 ms for the historical
+1096419 candidate writes even if all saw the same difference. This is
+a scale estimate, not measured boot savings. Four-plane work worsened.
+A bulk call is not a replacement for the observed individual callbacks.
+No plane layout change, duplicate dispatch or plug-in branch.
+
+S1–4 changed evidence only. Seven gates reviewed. No production guards
+or layers added. WHP owns transfer and completion, VGA owns latches
+and dirty state. Keep the T13 proof boundary and match src/test scope.
+No implementation to ablate in T15. Verified zero diff since c3fac1388
+in src/test/assets/cmake/tools and the exact deployed preview hash
+from [T14](M1-T14-timing.md#s5-acceptance). Reuse that release, historical
+and guest checks and [T13](M1-T13-vga.md#s6-acceptance) Setup evidence
+at its original pin. T16 owns joint checks at final pin, including
+retained-frame transition, scrolling, Setup and desktop. Original c7
+failure remains an exclusion. No new throughput or compatibility claim.
+Retain local sources and text evidence in build/t15s1 through t15s4
+through M1 review, temporary executables removed.

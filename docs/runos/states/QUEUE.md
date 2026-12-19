@@ -97,13 +97,14 @@ and [migration of earlier checks](../proposals/m1-vga-access.md#migration-of-ear
 
 [T14 closed](../history/M1-T14-timing.md#s5-acceptance). Track residual idle and screen transitions in T16.
 
-1. [T15 short accesses and device I/O](../proposals/m1-vga-access.md#t15-short-accesses-and-device-io) — short MMIO, routed strings, scalar and mixed ports, plane costs.
-2. [T16 display and interactive workloads](../proposals/m1-vga-access.md#t16-display-and-interactive-workloads) — scrolling, capture, mapping decisions, frame publication and combined checks.
-3. Interrupts and timers — local APIC, I/O APIC, PIC handoff and timer paths.
-4. ACPI and power — firmware tables, AML, PM timer, SCI, S5 and reset.
-5. Windows XP — complete in-guest installation, driver takeover and desktop.
-6. Windows 2000 and XP — paired performance trials and measured fixes.
-7. M1 acceptance — cross-guest stability, regressions, audit and delivery.
+[T15 closed](../history/M1-T15-device-access.md#s4-acceptance). Retain the SDK outside T13. Reconcile paint and scrolling in T16.
+
+1. [T16 display and interactive workloads](../proposals/m1-vga-access.md#t16-display-and-interactive-workloads) — scrolling, capture, mapping decisions, frame publication and combined checks.
+2. Interrupts and timers — local APIC, I/O APIC, PIC handoff and timer paths.
+3. ACPI and power — firmware tables, AML, PM timer, SCI, S5 and reset.
+4. Windows XP — complete in-guest installation, driver takeover and desktop.
+5. Windows 2000 and XP — paired performance trials and measured fixes.
+6. M1 acceptance — cross-guest stability, regressions, audit and delivery.
 
 Keep Vista and Windows 7 in M2, early NT in M3 and host integration in M4.
 These milestones remain roadmap work.
