@@ -495,3 +495,16 @@ other forms to the SDK. Preserve ATA IRQ and write timing. Only RunOS
 opts in for polled PIO reads. Preserve Soft, frozen trees and other
 products. No other App integration. Use a process scheduling preference,
 never hard-coded CPU placement. Keep separate delivery by owner.
+
+### S6 owner media amendment
+
+Owner requires exactly five persistent samples under assets/runos and
+retirement of all other RunOS VHDs. Interrupt host tuning at the probe
+boundary. Keep unfinished WHP changes separate. RunOS owns local sample
+migration, matching integration paths, guide and local test disk policy.
+Shared owns the recovery media identity and its tool guidance. Keep the
+installation source separate from the installed OS. Reference only the
+canonical local inputs. No backups, no tracked images, no change to other
+App fixtures or frozen trees. Verify content and provenance before removal,
+guest boot, Direct isolation, Overlay and cleanup. Include changed tests
+and recovery proof in S6 qualification. Keep the 275 GiB floor.
