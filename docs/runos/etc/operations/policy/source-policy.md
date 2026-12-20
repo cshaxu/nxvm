@@ -24,8 +24,8 @@ verified, authorized changes in place on the intended installed disk.
 Never back up, stage, commit or publish VHDs. Keep runos.ini ignored.
 No path overrides, external raw images, build-tree disks or fallback
 copies. Select by filename beside runos.exe. Never attach a running
-guest disk on the host. Verify the [installed digest](../../../history/M1-T12-ide.md#s5-p3-acceptance)
-before and after the SP2 login check.
+guest disk on the host. Verify the installed digest pinned in test/app-runos/integration/product/windows.cjs
+before and after the SP2 startup and desktop check.
 
 Check inventory and peak space before and after every round. Maintain
 at least 275 GiB free on O: throughout, including builds and long runs.

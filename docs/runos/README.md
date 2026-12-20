@@ -162,7 +162,8 @@ fixed_disk0_mode=overlay
 
 Launch without arguments. Use Ctrl+Alt+F for Window, then watch the
 Windows 2000 startup logo and progress bar. The installed default uses
-/fastdetect with zero menu timeout. Sign in with the local account set during Setup.
+/fastdetect with zero menu timeout. The isolated local sample signs in
+automatically as Administrator with a blank password. Keep it offline.
 Ctrl+Alt+P pauses. Resume from the monitor with r and Enter.
 Use Shut down and wait for the safe power-off page before quitting
 through the monitor with q and Enter. See the

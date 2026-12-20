@@ -564,3 +564,23 @@ and the original login digest instead of waiting for an absent menu.
 Existing product passed runos.guest-sp2 in 22.48 s including both disk
 hashes and process teardown. Keep this targeted result separate from
 the pending combined S6 release and the performance objective.
+
+### S6 Windows 2000 automatic logon
+
+Owner authorized password removal and automatic logon for the local
+Windows 2000 test guest. Supersedes the preceding interactive login
+requirement. Changed the local account through Windows Security and
+enabled automatic sign-in in Users and Passwords. Clean guest shutdown
+to safe power-off before detach. Only win2k_installed.vhd changed.
+Keep this isolated test machine offline. New SHA-256:
+bb582799308fe6fbe14364bcb612d62017d4e3c8d968e60909138ff954dcceeb.
+
+A fresh published RunOS process with Overlay and no login input reached
+640x480 at 6.683 s, 800x600 at 15.014 s and the Start button at 19.562 s
+(sample 51148). Desktop visible at 51174. Confirmed Ctrl+Esc opened the
+Start menu at 51273 after manual observation. No ten-second claim.
+
+The targeted runos.guest-sp2 passed in 25.80 s including pre/post disk
+identity, VGA progress, desktop icons and Start at 800x600, pause and
+exit. Pin the stable left 96 columns excluding the animated panel and
+clock. Include changed test files in the combined S6 technical gate.
