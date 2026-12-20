@@ -181,9 +181,9 @@ Current records guest, display and release qualification.
 Each App has its own source, profile assertions, integration registration and
 flat artifact root. PC-family docs/nxvm, tools/nxvm, version and MTSP stay
 unified. The external integration suite retains one family observer and INI
-fixture under test/x86-nxvm/setup. These are test harnesses compiled
-against the selected App binding, never production dependencies or
-repository-only unit inputs. Concrete XT/AT/DeskPro cases are registered in
+fixture under test/x86-nxvm/setup. Compile the common INI fixture once per ABI and
+resolve the selected App binding at link time. Both harnesses stay outside
+production dependencies and repository-only unit inputs. Concrete XT/AT/DeskPro cases are registered in
 their own test/app-*/integration trees; default scenarios stay in NXVM's.
 This preserves the original predicates without copying a boot observer or
 moving external-asset scenarios into a shared unit corpus.

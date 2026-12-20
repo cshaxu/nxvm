@@ -616,3 +616,91 @@ Removed 540 files (482802348 bytes), all 100 targets absent.
 Keep logs, command proofs, receipts and audit for baseline and review,
 Ninja, ccache and LTO state for reuse. Remove coordinator scratch after P7.
 Close T604. T605 remains pending for App workloads only.
+
+## S11 producer audit
+
+Reopened by owner at c67c56d7c. Admission 57ded7b17 combined S11 and
+S12 before one coordinated Windows qualification. No control runs.
+S10 1ac8d866 and current compile_commands plus object SHA-256 give the
+following same-ABI inventory. Rules are possible producers, not cache misses.
+
+| ABI | S10 rules | Current | Extra before | Extra now | Equal before | Equal now |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| x64 | 1136 | 1097 | 76 | 37 | 42 | 3 |
+| x86 | 1039 | 1007 | 55 | 23 | 35 | 3 |
+
+Removed 71 equal producers. By x64/x86 the reductions are x86-nxvm
+source 21/21 and fixtures 11/8, core-base 2/0, DeskPro source and
+fixture 3/3, PC110 1/0 and RunOS 1/0. The object libraries feed the
+existing archives. Trace-neutral code stays shared. Each PC links its
+actual binding and keeps its own profile assertions. No new runtime
+dispatch, ISA, ABI or guest behavior. Unknown board link targets still fail.
+
+The remaining 60 extra producers comprise core-base 28 and Soft 14
+for LTO/profile, observable and substituted scheduler paths, board advance
+2 for trace, board tests 6 for timing inventory, diagnostic and assertion
+variants, EGA 2 for distinct INT10 mode and frozen inputs 8. Six equal
+objects remain inside the pin, lib base/input.c and kvm-console/console.c
+and x86-ibmpc product/entry.c per ABI. Refer these to SoftPC. The
+lib kvm-base input test substitutes the keyboard mapper. No missing
+objects. Kept all 54 differing variants.
+
+## S12 test audit and closure
+
+S10 and S12 have the same 1640 registration keys and groups across
+34 inventories. Direct/equivalent went from 1570/70 to 1558/82.
+Three absolute-input checks, four scratch-only differences and five
+generated negative inputs account for the twelve savings. Match command,
+owner, properties and relative fixture paths with file hashes. The mutation
+regression changes one generated input and requires separate execution.
+One selection path and no new fallback. All 171 integrations remain.
+Different MMC3 ROMs, cold/reset/recovery and distinct disk, firmware
+and display assertions retain their own runs. Registration equality
+cannot prove equal instruction streams. App-internal work stays in T605.
+
+Failure ledger and recovery under the original assertions and deadlines
+
+- run-d63a066f-4995-4974-b8ac-98cee726b266 took 739.349 s, including
+  529.684 s build, 83 C steps and 602 executable links to 601 outputs.
+  RunOS alone needed an initial timestamp proof after its wiring changed.
+  Shared archive migration relinked hundreds of tests. Cleanup enumerated
+  build while handoff created a sibling. Move seven scratch producers
+  under NXVM_TEST_OUTPUT. Keep link refusal and all checks.
+- run-1c1fe5b6-9f79-4d69-bfe4-c69825ed050b took 117.199 s. Carried
+  8 batches with 26 starts worth 319.014 cumulative seconds. Cleanup passed.
+  The board graph verifier rejected the new support target. Classify both
+  new targets as board-base. The fixed verifier and source manifest
+  invalidate the publication binding, requiring fresh qualification.
+- run-c919085e-5d33-4631-ae9f-9677ac614203 took 400.000 s. All 34 inventories
+  reused, 17 C steps, 22 distinct executable links including two RunOS
+  checks, 19.869 s build. MyPC110 desktop alone failed at cycle POST 102
+  after 332.220 s, CRC d92cec49. See mypc110-post-102.png with that receipt.
+  Same signature as T601. No timing or firmware change and no repair claim.
+- run-fb25b7dc-9a12-40e8-9201-f12e12d4c4eb took 277.375 s. Only desktop
+  ran again and hit the same POST during fresh. Launch f0e54c79 aborted
+  at tool discovery in 1.304 s near a Windows resource error. Rechecked
+  CMake 4.4.1. The two publications agreed on PC110 code and data sections,
+  INI, media and CMOS. Eight bytes differed in PE headers and build time.
+- run-d24687fd-20cc-4c15-9c91-718f84bce688 passed in 195.640 s, carrying all
+  178 valid batches from the same publication and running desktop in
+  147.283 s. Original cold, input, lifecycle, isolation and CRC checks
+  passed. Both failed screens retained. Intermittent POST remains open.
+  The fixed-input recovery limit and 26.728 s checks on this retry remain
+  costs. These attempts measure failure handling, not a clean speedup.
+
+Final workload.json covers 1081 source paths, 2104 producer rules,
+22 unique links and 1640 obligations with no duplicate contract.
+179 passing batches total 1617.388 JUnit seconds. No earlier qualification
+credited. Windows dual ABI checks, full integrations, frozen ac7526e3
+and all 19 releases plus the preview verified by digest.
+Seven-point review retained the original dependency direction and
+per-App tests, removed duplicate compilation and test execution, used
+explicit targets and named input groups, kept existing negative checks,
+avoided extra runtime branches and recorded costs above. No control,
+guest change, Linux build or T605 admission.
+
+S11 delivery 2acb03078, 9fdf1023c, 6f79ffd69. S12 b4685a435,
+9954186b9, 63a5df481, 7874767c9 and 58efb8ebd pushed and checked.
+Baseline verified by run-24fd674f-1769-4a9f-87f6-74d998fc78bb.
+Removed 1233 temporary files (605055063 bytes), zero of 145 targets
+left. Keep receipts, failure frames and persistent caches. Close T604.

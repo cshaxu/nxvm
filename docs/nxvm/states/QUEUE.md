@@ -136,7 +136,7 @@ Completed [T603](../history/M5-T603-owner-local-registration.md#s2-acceptance-an
 
 Delivered [T604 through S8](../history/M5-T604-deduplication.md#s8-audit-and-closure) for [build and test deduplication](../proposals/m5-build-test-deduplication.md).
 
-T604 reopened for S11-S12 after [S10](../history/M5-T604-deduplication.md#s10-final-shared-overhead-and-closure). Admission 04415055f withdrawn. T605 reserved for App workloads, pending.
+T604 closed after [S12](../history/M5-T604-deduplication.md#s12-test-audit-and-closure). Admission 04415055f withdrawn. T605 reserved for App workloads, pending.
 
 1. [App unit and integration workloads](../proposals/m5-app-acceptance-performance.md)
 2. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)

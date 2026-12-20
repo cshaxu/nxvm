@@ -35,28 +35,11 @@ and test obligations and the frozen boundary. No code in Td. Closed after Shared
 
 ## Active packet
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation M5 T604 S11 and S12 after S10 P8. |
-| Admission And Approval | Owner explicitly reopened T604 for all common orchestration. Reserve T605 for App workloads. |
-| Objective | S11 reconcile all 131 extra same-ABI producer rules in S10 workload.json, including 77 equal outputs. S12 reconcile 1570 direct tests and nine App inventories, merge proven equivalent work. |
-| Non-goals | App fixtures and guest speed belong to next T. No frozen or ABI changes. |
-| Reference Baseline | c67c56d7c, T604 1ac8d866, SoftPC ee9f5c6f. |
-| Candidate Proposal | [Shared orchestration](../history/M5-T604-deduplication.md#s9-orchestration). |
-| Files And ABI Surface | Nonfrozen build descriptions and manifests, outer CMake, Shared tools, orchestration tests, affected Windows releases and NXVM records. |
-| Applicable Rules | Guides, Execution, Contributing, Documentation, architecture, layout and seven quality gates. |
-| Verification | One Windows Large after implementation, scope and slot regressions, governance and Git. |
-| Expected Markers | Dual ABI, coverage retained, 19 releases and preview. |
-| Asset Needs | Existing media, persistent caches, build/t604s11 under 100 MiB through delivery. Two hours, ten minutes idle. |
-| Reporting Requirements | Brief, timings, scope, failures and IDs. |
-| Stop Conditions | Lost coverage, unsafe publication or ownership conflict. |
-| Exit Criteria | Measured disposition for all S10 variants and test routes, retained workload queue and verified push. |
-| Original Owner Request | Reopen for S11-S12 with one Windows acceptance after both implementations, no controls. |
-| Similar-Issue Sweep | All nine Apps, eight packages, both widths and staged handoffs. |
+None.
 
 ## Status
 
-T604 reopened after [S10](../history/M5-T604-deduplication.md#s10-final-shared-overhead-and-closure). S11 active then S12. Candidate Shared producers, App receivers, Shared test rules, product publications and final audit. T605 pending.
+T604 closed after [S12](../history/M5-T604-deduplication.md#s12-test-audit-and-closure). T605 pending.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -82,7 +65,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
-| T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 and S10 delivered. Closed. |
+| T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S12 delivered. Closed. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |
 | T601 S18 | [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered. S19 followed. |
 | T601 S17 | [S17](../history/M5-T601-verification-throughput.md#s17-acceptance) delivered. S18 followed. |
