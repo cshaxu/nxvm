@@ -123,7 +123,7 @@ S4 reports each disposition and proof from the combined receipt.
 
 ## Guest execution and isolated App budgets
 
-Admitted as S6. Use existing evidence and one S7 Windows delivery. Retain the T605 ledger and successful
+S6 delivered through [S7 qualification](../history/M5-T605-app-workloads.md#s7-qualification). Keep the remaining obligations within T605. Retain the T605 ledger and successful
 functional floor. Separate guest CPU and device service from observation
 in the real portable boots, PC Setup, floppy and DOS workloads. Attribute first-use costs of relinked test programs separately from ROM and firmware work. Profile
 presentation and timing costs before production changes. Keep dual ABI,

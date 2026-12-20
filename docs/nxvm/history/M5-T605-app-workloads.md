@@ -157,3 +157,150 @@ S3 P1-P5 d0f1ecd5a through f9873e4b6 and S4 P1-P4 b93c06c13
 through 88a0abdb8 delivered by owner. Both run cleanup previews and
 application agreed on 1017 files, 577006765 bytes and zero remaining
 selected targets. Retain receipts, logs and persistent build caches.
+
+## S5 allocation correction
+
+[Portable test import](M5-T605-portable-tests.md) retains S1 P1-P9
+originally labelled T606 in Git. The owner reclassified the completed
+import as T605 S5 before S6. Retire T606 as a historical alias and
+preserve bcb77d32f and all predecessor IDs. This one-off exception
+does not change shared allocation rules. No replay or history rewrite.
+
+## S6 workload repairs
+
+Owner admission f5e292ad3. Base bcb77d32f, all nine Apps, Windows only.
+Shared owns root unit links, NXVM owns PC fixture composition, Setup
+and desktop tests, MyNES owns its ROM driver. S7 includes MyRaidenII
+and RunOS publication. No guest, production source, ABI or Soft timing
+change. One combined acceptance after code complete, no control runs.
+
+- S4 relinked 28 of the x64 NXVM unit executables in its first attempt.
+  S5 only linked release outputs and two RunOS helpers, yet 29 of the
+  33 x64 unit EXEs excluding the timed floppy and script entries still
+  exceeded one second. Median CTest time was 1.283 s, against 0.197 s
+  for x86. Relinking alone cannot account for the delay. JUnit includes
+  startup and teardown. It cannot attribute host internals.
+- Give native App units deterministic PE link timestamps. Preserve
+  release timestamps. Split presentation capture out of the PC session
+  archive. Ninja capture dependency count x64 93 to 15, x86 80 to 10.
+  This removes 148 unrelated link edges for capture edits. The first
+  migration still relinks consumers. No simulated rebuild or claimed
+  cache saving. All 442 x64 and 438 x86 flagged EXEs had zero PE time.
+- Use Setup's existing Enter prompt and the actual window arrival.
+  Keep Standard speed, screen, follow-up Setup and pause assertions.
+  For all six MyNES ROMs observe the driver's trap/breakpoint signal
+  after every slice instead of copying full CPU state. Keep both frame
+  types, 20000 slices and final trap proof.
+- S5 cffd349c captured POST 102 after stop/start, following successful
+  fresh and first two cycle arrivals. The documented 640x400 error
+  images 481bc974 and d92cec49 alternated 127 times. Second phase
+  at 71.791 s, last at 303.554 s. The new predicate recognizes that
+  pair in either order and rejects the run after normal cleanup. This
+  would identify that failure 231.763 s before the last error frame.
+  Never accept either image or auto-retry. Retain the original deadline.
+  See [historical timing evidence](../etc/evidence/t594-s171-receivers.md#pc110-overrun-replay).
+  Only the PC110 probe child runs at above-normal Windows priority to
+  limit host scheduling interference. This is not a guarantee against
+  preemption. Keep the 498-tick policy, 3 ms limit, fresh CMOS, inputs,
+  real reset, stop/start, screenshot, hashes and orderly exit.
+- Seven gates reviewed. Existing registration and driver boundaries,
+  no duplicate emulator or success path, single comparison for the
+  two blink phases, named helpers and bounded waits. Test-only inputs
+  retain previous ownership. Measure joint phases and per-owner work.
+  One observation per required path. No isolated or four-slot inference.
+
+## S7 qualification
+
+Run cd982281-9e96-4eb1-909c-a3440479aeab, publication
+ab30d3a2-10c2-421c-848e-9a7876865855. One attempt 415.987 s.
+Preparation 5.956, build 133.777, candidates 1.894, preflight 0.014,
+discovery 1.974, verification 3.420, publication 0.509, checkpoint
+0.391, tests 264.793, finish 3.255 s. Build included 28 compiler,
+six archive and 425 EXE actions. Two main configurations took 14.1 s
+each in parallel. Checks took 37.730/37.696 s overlapping. All 20
+hashes matched. Pin ed6c36a5 matched all eight trees. Same selection
+as S5 by graph, group and name. All 1433 units, 171 integrations and
+38 checks passed, 1560 direct, 82 equivalent, no history or retry.
+181 batches, 1627.432 cumulative seconds over 220.194 s span,
+7.39/8 slots, JUnit 1565.740 s. End tail DeskPro and NXVM media.
+Span includes gaps. Batch work includes supervisor overhead.
+
+| Owner | Direct | Equivalent | Checks | Unit | Integration | JUnit | Batch work | Span |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| lib | 143 | 17 | 0 | 48.18 | 18.32 | 60.55 | 66.5 | 142.03 |
+| emulator | 40 | 6 | 0 | 9.46 | 0 | 8.42 | 9.46 | 123.89 |
+| x86-debug | 18 | 6 | 0 | 7.95 | 0 | 6.97 | 7.95 | 46.99 |
+| x86-ibmpc | 14 | 6 | 0 | 4.86 | 0 | 3.89 | 4.86 | 43.8 |
+| x86-core-base | 30 | 4 | 0 | 3.22 | 0 | 2.4 | 3.22 | 42.56 |
+| x86-core-soft | 376 | 13 | 0 | 155.6 | 0 | 152.21 | 155.6 | 81.04 |
+| x86-core-whp | 12 | 0 | 0 | 1.65 | 9.16 | 10.05 | 10.81 | 10.81 |
+| x86-nxvm | 462 | 11 | 0 | 141 | 0.9 | 136.47 | 141.9 | 56.9 |
+| repository | 24 | 15 | 143.84 | 6.08 | 0 | 140.07 | 149.93 | 199.73 |
+| mynes | 123 | 1 | 0 | 24.65 | 55.22 | 74.22 | 79.86 | 91.33 |
+| myraidenii | 29 | 1 | 0 | 14.28 | 8.2 | 21.35 | 22.48 | 77.41 |
+| nxvm | 127 | 1 | 0 | 55.99 | 103.56 | 151.75 | 159.54 | 104.13 |
+| myob300 | 4 | 1 | 0.49 | 1.81 | 122.83 | 123.85 | 125.13 | 128.89 |
+| mypc110 | 41 | 0 | 0 | 6.81 | 347.69 | 349.16 | 354.5 | 170.41 |
+| my5160 | 8 | 0 | 0 | 1.23 | 53.46 | 53.13 | 54.69 | 86.59 |
+| my5170 | 18 | 0 | 0 | 3.02 | 45.71 | 46.42 | 48.73 | 80.1 |
+| mydeskpro386 | 63 | 0 | 0 | 22.97 | 125.68 | 145.76 | 148.65 | 107.99 |
+| runos | 28 | 0 | 0.67 | 4.7 | 78.24 | 79.07 | 83.61 | 125.91 |
+
+Ninja cumulative seconds by unambiguous owner. Publication stage plus
+install from release/timings.json. Do not distribute mixed graph phases.
+
+| Owner | C | Archive | EXE | Publish ms |
+| --- | ---: | ---: | ---: | ---: |
+| Mixed | 0.60 | 3.69 | 10.25 | - |
+| x86-nxvm | 2.34 | 0 | 73.25 | - |
+| NXVM | 15.78 | 0 | 272.63 | 55.1 |
+| MyPC110 | 4.23 | 0 | 47.74 | 77.7 |
+| MyOB300 | 10.85 | 0 | 10.49 | 54.6 |
+| My5160 | 5.31 | 0 | 19.56 | 38.9 |
+| My5170 | 5.66 | 0 | 32.61 | 40.2 |
+| MyDeskPro386 | 5.64 | 0 | 98.54 | 39.3 |
+| MyNES | 8.42 | 0 | 103.80 | 25.8 |
+| MyRaidenII | 3.95 | 0 | 31.91 | 27.7 |
+| RunOS | 5.39 | 0 | 6.41 | 12.6 |
+
+### Performance disposition
+
+| App work, seconds | Checks | Unit | Integration | Sum |
+| --- | ---: | ---: | ---: | ---: |
+| S4 | 1.406 | 109.091 | 975.068 | 1085.488 |
+| S5 initial including failure | 1.616 | 234.236 | 1215.162 | 1451.014 |
+| S5 successful batches only | 1.616 | 234.236 | 996.043 | 1231.895 |
+| S7 | 1.153 | 135.451 | 940.598 | 1077.202 |
+
+S5 successful work replaces only the 368.767 s failed batch with the
+149.648 s success from f733b5f0. It is not a separate full wall time.
+S7 used 12.56% less App work than those successes and 0.76% less
+than S4. S4 took 288.232 s with different build and repository work.
+Do not attribute those differences solely to these edits.
+
+PC110 passed fresh plus cycle checkpoints at rows 23, 50 and 74.
+Desktop 157.739 s, dual-width resume 69.713 and cold 59.307 s.
+One pass cannot exclude future POST 102. OB300 desktop 122.522 s
+including 384 captures with 16 allocations. DeskPro Setup 59.242
+and floppy 56.090 s remain distinct mandatory runs. My5160/My5170
+Setup 36.136/22.797 s. MyNES integrations 55.22 s against 62.20
+in S5. MyRaidenII graphics 3.092 and RunOS SP2 23.078 s.
+
+### Outstanding performance evidence
+
+The 33 NXVM x64 EXEs now have a 1.252 s median with 29 over one
+second. x86 median 0.151 s with none over one second. Same x64 slow
+count as S5. Deterministic output and narrower dependencies did not
+eliminate that cost. The four named PCs still exceed 100 cumulative
+integration seconds. The combined run cannot establish the standalone
+60/120 s budgets or four-slot target. Preserve these as open T605 work.
+Separate host process creation and initialization from measured test
+body and guest service using normal future receipts. Preserve the
+historical failure, require actual timer observations before claiming
+a product timing fix, and never infer independent App passes.
+
+S6 P2-P5 1e7b5202e through ea3de76a5. S7 P1-P4 601c7ad64
+through 141b0ffd9. Each push verified. Cleanup removed all 80
+reviewed targets, 547 files and 454157608 bytes. Retain receipts,
+JUnit, failure history and durable caches. S7 functional delivery
+complete. T605 performance acceptance remains open.

@@ -35,28 +35,11 @@ and test obligations and the frozen boundary. No code in Td. Closed after Shared
 
 ## Active packet
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Owner-Reopen by explicit owner correction. Map implemented T606 S1 to T605 S5 as a one-time allocation exception. Keep original commits and retire T606. Continue with S6. |
-| Admission And Approval | Owner requested nine App test workloads and one coordinated Windows qualification after code complete. |
-| Objective | S6 investigate test launch, desktop reliability and nine App work. S7 qualify and reconcile outstanding budgets. |
-| Non-goals | No guest or production behavior changes, frozen edits, extra controls or lowered checks. |
-| Reference Baseline | bcb77d32f, d8c9b814 and cffd349c. |
-| Candidate Proposal | [Workload ledger](../proposals/m5-app-acceptance-performance.md). |
-| Files And ABI Surface | App tests, shared receiver fixtures, workload evidence and affected Windows releases. No ABI change. |
-| Applicable Rules | Task reading sets, execution, contribution, architecture, coding and documentation. |
-| Verification | Affected Windows Large including both widths, original deadlines, real integrations and frozen IDs. |
-| Expected Markers | Preserve registered checks and observations, original media, release digests and recovery evidence. |
-| Asset Needs | Existing owner inputs and caches. Temporary build/t605 under 100 MiB excluding qualification. Two hours, ten minutes idle. |
-| Reporting Requirements | Per-App JUnit, batch, intervals and phase ledger. Report misses and limits. |
-| Stop Conditions | Lost isolation or coverage, changed media, unsupported speed claim or unverified delivery. |
-| Exit Criteria | Explain each hotspot, preserve evidence for outstanding budgets, verify remote and cleanup. |
-| Original Owner Request | Correct S5 and continue S6 through S7. One combined acceptance, no controls. |
-| Similar-Issue Sweep | Nine Apps and all eight shared package boundaries. S6 admission and technical commits by owner after testing, S7 publication and closure. |
+None.
 
 ## Status
 
-T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). T605 reopened by owner. S5 accepted. S6 active.
+T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). T605 remains open after S7. No active S.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -85,6 +68,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T605 S4 | [App workloads](../history/M5-T605-app-workloads.md#s4-qualification) closed through S4. Residual budgets queued. |
 | T605 S5 | [SoftPC test portability](../history/M5-T605-portable-tests.md) accepted on Windows. Original T606 S1 retired by owner correction. |
+| T605 S7 | [S7 qualification](../history/M5-T605-app-workloads.md#s7-qualification) delivered. Host startup, POST stability and isolated budgets remain open. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |
 | T601 S18 | [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered. S19 followed. |
 | T601 S17 | [S17](../history/M5-T601-verification-throughput.md#s17-acceptance) delivered. S18 followed. |
