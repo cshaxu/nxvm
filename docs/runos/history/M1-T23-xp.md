@@ -639,3 +639,33 @@ Its 5.082 s linear-to-menu phase alone exceeds the remaining 1.400 s
 allowance. Attribute loader and shell delays separately before further
 changes. No guest time acceleration, service removal or invisible boot.
 Do not claim S6 closure or a ten-second result.
+
+### S6 handoff
+
+The owner extended T23 after P17. Close the S6 delivery boundary with
+the performance gap explicitly carried forward, not accepted as met.
+
+## S7 PAE continuation
+
+| Field | Contract |
+| --- | --- |
+| Identifier Mode | Continuation after S6 P17 4eea1e0d9. |
+| Admission And Approval | Owner requests PAE continuation and hardware waits before a single combined release. |
+| Objective | Identify the active PAE instruction forms and safely reduce actual VP exits. |
+| Non-goals | No firmware edits, DEP changes, snapshots, guest clock scaling, service suppression or skipped I/O. |
+| Reference Baseline | S6 13.196 s XP, 13.682 s SP2. No control runs. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md), [performance](../design/PERFORMANCE.md). |
+| Files And ABI Surface | Non-frozen Shared WHP, matching tests and manifests. No public ABI change planned. |
+| Applicable Rules | S6 reading set, governance, architecture, coding, execution and five-disk policy. |
+| Verification | Focused checks then one combined Windows gate at code complete, RunOS integrations only. |
+| Expected Markers | Translation permissions and invalidation, exact transfers, interrupt boundaries, real graphical boot and input. |
+| Asset Needs | Canonical installed disks in Overlay. RunOS owns build/t23 under 64 MiB until probes exit. |
+| Reporting Requirements | Actual guest checkpoints and remaining delays. |
+| Stop Conditions | Wrong media, O: projected below 275 GiB, ten minute guest stall or semantic regression. |
+| Exit Criteria | Account for PAE path and verify retained changes. T23 stays open until both menus respond within 10 s from process creation. |
+| Original Owner Request | Preserve animation, optimize both guests, combine acceptance after implementation. |
+| Similar-Issue Sweep | Non-PAE, page boundaries, address width, DMA, flags and unsupported forms. |
+
+P1 admission, targeted probes then code and tests by owner. S8 isolates
+hardware waits. Carry all implementations into one final qualification
+and publish by owner. Do not claim timing from uninstrumented estimates.
