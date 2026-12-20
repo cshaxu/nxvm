@@ -599,7 +599,7 @@ Seven gates. Reject invalid cleanup targets before enumeration without
 dropping path or reparse checks. Keep per-ABI planning above Ninja.
 Share direct recipes by output without aliasing distinct targets.
 Split profile selection from execution. Textual branch token count
-in changed JS and CMake 532 to 536, including the new push path.
+in changed JS and CMake 582 to 586, including the new push path.
 Keep explicit phase and commit receipts. Separate measured application
 cost from tool costs. Tool tests remain under test/tools. Cleanup test
 20.238 to 9.303 s. Handoff 17.513 to 24.308 including the added real
