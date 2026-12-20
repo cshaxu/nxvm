@@ -33,6 +33,14 @@ four documentation guides, RunOS governance, whitespace and remote.
 Keep independent package verification on contract changes, all product
 and test obligations and the frozen boundary. No code in Td. Closed after Shared e5ee5b5d5, four guides and RunOS gates passed. S5 follows by separate admission.
 
+## M5 Td S206 governance
+
+Governance after S205. Owner approved retiring one Soft pair and
+keeping 17 releases plus RunOS preview. S7 delivered at 3257ddf77.
+P1 admission, Shared P2 rule correction, NXVM P3 record and S8
+admission. Check the four guides, RunOS governance, whitespace and
+remote. No code in Td. Preserve historical receipts and open budgets.
+
 ## Active packet
 
 None.
