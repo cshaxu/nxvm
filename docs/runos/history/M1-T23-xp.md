@@ -867,3 +867,49 @@ Uninstrumented development measurements, same S6 criteria:
 deadline. A Winlogon timeout at 9947 ms also exceeded the idle gap.
 No causal service attribution or guest modification. SP2 remains
 2.419 seconds over target. No final acceptance or preview refresh.
+
+### S9 P3 input and frame evidence
+
+Td S8 a64e3b0fd and 3f3a9b419 reviewed the pacing amendment and
+queued the four WHP workstreams before native device support.
+Technical scope includes concurrent Machine budget yield on Soft and
+WHP, using the same existing function signature, plus matched tests
+and private RunOS input, display and wake handling. Soft still waits
+for retirement. WHP protects VP publication and cancellation. Drain
+the RunOS deadline before a halt, reset, pause or later slice.
+
+Independent desktop, same installed Overlays. Inject relative motion
+at the Emulator input queue. No host cursor substitution. Observe
+IRQ12 assertions, changed scanouts and actual window pixels within
+the central 480 by 260 region. Ignore first capture for latency.
+39 isolated inputs spaced about 100 ms then 180 alternating-direction
+inputs in three seconds. Time to first changed pixels is a proxy
+for visible response. It excludes hardware and host raw input and
+cannot by itself distinguish unrelated guest paint or establish
+final cursor coordinates. No runs credited as release measurements.
+
+| Sample | Queue p95 ms | Last IRQ12 p95 ms | Changed frame p95 ms | Window p50 / p95 / p99 ms | Changed frames / s |
+| --- | ---: | ---: | ---: | --- | ---: |
+| XP 147 | 15.636 | 17.032 | 37.894 | 28.879 / 41.538 / 42.772 | 50.33 |
+| XP 157 | 0.422 | 1.736 | 13.236 | 6.834 / 15.528 / 22.233 | 59.33 |
+| SP2 158 | 0.125 | 0.619 | 7.499 | 8.676 / 10.134 / 11.562 | 60 |
+
+157 and 158 each delivered 220 inputs and 660 IRQ12 assertions.
+No changed scanout after 7.2 s through 8.2 s. Changing window
+intervals p50/p95/p99 were 16.731/19.389/33.043 ms (XP) and
+16.722/18.369/19.245 (SP2). No 120 Hz or hardware cursor claim.
+Do not count frame coalescing as proof of either lost or lossless input.
+
+The first observer link needed the Unicode entry point. Discard
+single cancellation 149 and process timer resolution 151. Local
+diagnostic 153 motivated an input-only short service interval.
+155 still contained diagnostic kicks, excluded. Verified removal
+before 157 and 158. The input changes use the existing
+Machine budget and the RunOS wake timer. The schedule follows a
+fixed phase and skips missed slots. No catch-up publications.
+
+Windows x64 focused checks passed for scanout, WHP store, actual
+Machine overlapping yield with resume and no repeated OUT, and the
+same Machine contract linked to Soft and WHP. Pending drag, scroll,
+load, pause and wake audit, the remaining SP2 boot gap, graphics
+checks and the single joint acceptance. No release credit.
