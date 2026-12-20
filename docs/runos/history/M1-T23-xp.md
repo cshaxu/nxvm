@@ -441,3 +441,27 @@ test, tools, cmake or tracked assets. Eight frozen trees verified against
 test or build. Four documentation checks, RunOS check and diff required.
 Retire controller scratch after exit. Keep the measurements and selected
 screenshots outside build. T23 closed, no successor admitted.
+
+## S6 ten second XP desktop
+
+| Field | Contract |
+| --- | --- |
+| Identifier Mode | Corrective after 848ebe606, no successor admitted. |
+| Admission And Approval | Owner requests a ten second interactive XP desktop. |
+| Objective | At most 10 s from XP menu selection through visible Start menu on a cold VM. Also report process age. |
+| Non-goals | No snapshots, boot menu edits, disabled services, hidden graphics, Setup shortcuts or automatic selection in the product. |
+| Reference Baseline | S5 taskbar 16.021 s, Start 16.226 s, process 22.248 s. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md), [performance](../design/PERFORMANCE.md). |
+| Files And ABI Surface | Measured App or non-frozen Shared paths with matching tests. No planned ABI change. |
+| Applicable Rules | S5 reading set, execution, governance, architecture, coding and source policy. |
+| Verification | Targeted diagnosis then affected Windows acceptance, RunOS-only integration, release cold boot, frozen identities. |
+| Expected Markers | Menu, VGA, RunVid, taskbar, input, DMA, clock and S5. |
+| Asset Needs | Existing PIC XP disk in Overlay. RunOS owns build/t23 under 64 MiB through process exit. No backup. |
+| Reporting Requirements | Separate phases, sampled costs, result and residual limits. |
+| Stop Conditions | O: projected below 275 GiB, wrong disk or stalled guest for ten minutes. |
+| Exit Criteria | Cold release meets target and checks pass. |
+| Original Owner Request | Continue to ten seconds. |
+| Similar-Issue Sweep | PIO, VGA, PCI, interrupt delivery, storage and host execution. |
+
+P1 admission, P2 profile, measured fixes and tests by owner, publication
+and evidence. Preserve existing timing and device contracts.
