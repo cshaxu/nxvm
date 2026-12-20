@@ -110,17 +110,20 @@ static void request(lib_u8 *bytes, lib_size *offset, lib_u16 ax, lib_u16 cx,
     bytes[(*offset)++] = 0x06u; word(bytes, offset, output + 18u);
 }
 
-static lib_bool run_to(x86_core_machine *machine, lib_u32 pc, lib_u32 limit)
+static lib_bool run_to(x86_core_machine *machine, lib_u32 pc, lib_u32 limit, lib_u32 quantum)
 {
-    for (lib_u32 used = 0u; used < limit; ++used) {
+    for (lib_u64 used = 0u; used < limit;) {
+        const lib_u64 remaining = limit - used;
+        const x86_core_machine_run_budget budget = {remaining < quantum ? remaining : quantum, 0u};
         x86_core_machine_run_result result = {0};
-        if (x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u}, &result) !=
+        if (x86_core_machine_run(machine, budget, &result) !=
                 LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) {
             lib_c_fprintf(lib_c_stderr, "Guest run failed: reason=%u PC=%x\n",
                 result.reason, result.linear_pc);
             return LIB_FALSE;
         }
         if (result.linear_pc == pc) return LIB_TRUE;
+        used += result.executed ? result.executed : 1u;
     }
     x86_core_cpu_state state;
     if (x86_core_machine_get_cpu_state(machine, &state) == LIB_STATUS_OK)
@@ -199,11 +202,12 @@ static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
             profile.firmware_context) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        !run_to(machine, 0x7c00u, 1000000u)) goto done;
+        !run_to(machine, 0x7c00u, 1000000u, 1u)) goto done;
     media->readonly = readonly;
     media->present = !absent;
     if (x86_core_machine_memory_write(machine, 0x1fff0u, payload, sizeof(payload)) != LIB_STATUS_OK ||
-        !run_to(machine, 0x7c00u + (lib_u32)offset, 6000000u) ||
+        /* CLI; HLT holds the final PC across a batched run. */
+        !run_to(machine, 0x7c00u + (lib_u32)offset, 6000000u, 4096u) ||
         x86_core_machine_memory_read(machine, 0x600u, result, sizeof(result)) != LIB_STATUS_OK) goto done;
     ok = (result[0] >> 8u) == expected && (result[7] & 1u) == (expected != 0u) &&
         result[1] == 0xfff0u && result[2] == cx && result[3] == dx &&

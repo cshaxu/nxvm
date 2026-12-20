@@ -33,10 +33,10 @@ static lib_i32 vm_dos_mem_fault_submit_key(x86_nxvm_machine *session,
 
 static lib_i32 vm_dos_mem_fault_has_prompt(const x86_nxvm_machine *session)
 {
-    x86_nxvm_test_guest_display_frame frame;
+    x86_nxvm_test_dos_text frame;
     lib_size cell;
 
-    if (test_nxvm_machine_capture_presentation(session, &frame) != LIB_STATUS_OK) return 0;
+    if (test_nxvm_machine_capture_dos_text(session, &frame) != LIB_STATUS_OK) return 0;
     for (cell = 0u; cell + 3u < TEXT_VIDEO_CELLS; ++cell) {
         if (isalpha(frame.characters[cell]) &&
             frame.characters[cell + 1u] == ':' &&

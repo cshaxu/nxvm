@@ -10,9 +10,9 @@
 
 static lib_bool wait_for_prompt(integration_ini_session *session, lib_bool echo)
 {
-    x86_nxvm_test_guest_display_frame frame;
+    x86_nxvm_test_dos_text frame;
     for (lib_u32 elapsed = 0u; elapsed < 10000u; elapsed += 10u) {
-        if (test_nxvm_machine_capture_presentation(session->session, &frame) == LIB_STATUS_OK) {
+        if (test_nxvm_machine_capture_dos_text(session->session, &frame) == LIB_STATUS_OK) {
             for (lib_size index = 0u; index + 4u < 80u * 25u; ++index) {
                 if (frame.characters[index] == 'A' && frame.characters[index + 1u] == ':' &&
                     frame.characters[index + 2u] == '\\' && frame.characters[index + 3u] == '>' &&

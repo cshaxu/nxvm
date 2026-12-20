@@ -45,12 +45,12 @@ static lib_i32 vm_dos_keyboard_submit_return(x86_nxvm_machine *session)
 static lib_i32 vm_dos_keyboard_has_text(const x86_nxvm_machine *session,
     const char *text)
 {
-    x86_nxvm_test_guest_display_frame frame;
+    x86_nxvm_test_dos_text frame;
     lib_size cell;
     lib_size character;
     lib_size length = lib_text_length(text);
 
-    if (test_nxvm_machine_capture_presentation(session, &frame) != LIB_STATUS_OK) return 0;
+    if (test_nxvm_machine_capture_dos_text(session, &frame) != LIB_STATUS_OK) return 0;
     for (cell = 0u; cell + length <= TEXT_VIDEO_CELLS; ++cell) {
         for (character = 0u; character < length; ++character) {
             if (frame.characters[cell + character] != (lib_u8)text[character]) break;
@@ -62,10 +62,10 @@ static lib_i32 vm_dos_keyboard_has_text(const x86_nxvm_machine *session,
 
 static lib_i32 vm_dos_keyboard_has_prompt(const x86_nxvm_machine *session)
 {
-    x86_nxvm_test_guest_display_frame frame;
+    x86_nxvm_test_dos_text frame;
     lib_size cell;
 
-    if (test_nxvm_machine_capture_presentation(session, &frame) != LIB_STATUS_OK) return 0;
+    if (test_nxvm_machine_capture_dos_text(session, &frame) != LIB_STATUS_OK) return 0;
     for (cell = 0u; cell + 3u < TEXT_VIDEO_CELLS; ++cell) {
         if (isalpha(frame.characters[cell]) &&
             frame.characters[cell + 1u] == ':' &&
@@ -141,7 +141,7 @@ static lib_i32 vm_dos_keyboard_verify_text_frame(x86_nxvm_machine *session)
 static void vm_dos_keyboard_report_failure(const x86_nxvm_machine *session,
     const x86_core_cpu_state *state)
 {
-    x86_nxvm_test_guest_display_frame frame;
+    x86_nxvm_test_dos_text frame;
     lib_u16 head = 0u;
     lib_u16 tail = 0u;
     lib_u8 video_mode = 0u;
@@ -163,7 +163,7 @@ static void vm_dos_keyboard_report_failure(const x86_nxvm_machine *session,
     (void)x86_nxvm_board_keyboard_get_native_scan_set(view.board,
         &scan_set);
     printf("keyboard smoke timed out: BDA head=%04x tail=%04x\n", head, tail);
-    if (test_nxvm_machine_capture_presentation(session, &frame) == LIB_STATUS_OK) {
+    if (test_nxvm_machine_capture_dos_text(session, &frame) == LIB_STATUS_OK) {
         for (cell = 0u; cell < 25u; ++cell) {
             for (index = 0u; index < 80u; ++index) {
                 lib_u8 character = frame.characters[cell * 80u + index];

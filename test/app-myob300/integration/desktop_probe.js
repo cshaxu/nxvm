@@ -9,7 +9,18 @@ const {spawn, spawnSync} = require('node:child_process');
 const {deflateSync, crc32} = require('node:zlib');
 const root = path.resolve(__dirname, '../../..');
 const check = (condition, message) => { if (!condition) throw new Error(message); };
-const sha = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+function sha(file) {
+    const hash = createHash('sha256');
+    const buffer = Buffer.allocUnsafe(Math.min(fs.statSync(file).size || 1, 1024 * 1024));
+    const fd = fs.openSync(file, 'r');
+    try {
+        let count;
+        while ((count = fs.readSync(fd, buffer))) hash.update(buffer.subarray(0, count));
+        return hash.digest('hex');
+    } finally {
+        fs.closeSync(fd);
+    }
+}
 const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
 function png(width, height, pixels) {
@@ -151,7 +162,7 @@ async function observe(args, executable, native, supervisor) {
     // The native probe compares full DIBs before reusing a transfer. JS still reads all pixels
     // and evaluates the guest checkpoint, counters and window identity.
     const encoded = new Map();
-    const rows = [], result = {endpoint:'observation_limit', captures:0, unchanged_bytes:0};
+    const rows = [], result = {endpoint:'observation_limit', captures:0, unchanged_bytes:0, capture_ms:0, png_ms:0, hash_ms:0, encoded:0};
     const wait = async (predicate, label) => {
         const deadline = performance.now() + 10000;
         while (!await predicate()) {
@@ -198,13 +209,16 @@ async function observe(args, executable, native, supervisor) {
             }
             if (elapsed < nextFrame) { await sleep(10); continue; }
             nextFrame = elapsed + 0.3;
+            const captureStart = performance.now();
             const frame = await client.request('capture');
+            result.capture_ms += performance.now() - captureStart;
             check(frame.alive, 'Product exited during observation');
             check(frame.window === original, 'Guest Window unexpectedly replaced during capture');
             if (frame.frame) {
                 if (!frame.unchanged) bytes = fs.readFileSync(framePath);
                 else result.unchanged_bytes += bytes.length;
                 ++result.captures;
+                result.dib_allocations = frame.allocations;
                 const {width, height} = frame;
                 check(bytes.length === 8 + width * height * 4 && bytes.readUInt32LE() === width && bytes.readUInt32LE(4) === height, 'Invalid native capture data');
                 const pixels = bytes.subarray(8), region = args.pc110 ? pixels : pixels.subarray(80 * width * 4, Math.min(height, 440) * width * 4);
@@ -222,10 +236,15 @@ async function observe(args, executable, native, supervisor) {
                     const file = path.join(args.work, `frame-${String(rows.length).padStart(4, '0')}.png`);
                     // OB300's checkpoint CRC excludes the margins. Compare the
                     // entire capture (including dimensions) before reuse.
+                    const hashStart = performance.now();
                     const key = createHash('sha256').update(bytes).digest('hex');
+                    result.hash_ms += performance.now() - hashStart;
                     if (encoded.has(key)) fs.copyFileSync(encoded.get(key), file);
                     else {
+                        const encodeStart = performance.now();
                         fs.writeFileSync(file, png(width, height, pixels));
+                        result.png_ms += performance.now() - encodeStart;
+                        ++result.encoded;
                         encoded.set(key, file);
                     }
                     console.log(JSON.stringify(row)); previousCrc = identity;
@@ -307,7 +326,9 @@ async function run(args) {
     const lookup = spawnSync('cmake', ['-DHEADLESS_RUN_PRINT_PATH=ON', '-P', path.join(root, 'tools/shared/headless_run.cmake')],
         {encoding:'utf8', windowsHide:true, timeout:30000});
     check(lookup.status === 0, lookup.error?.message || lookup.stderr || 'Verified headless-run lookup failed');
+    const stageStart = performance.now();
     const before = Object.fromEntries(names.map(name => [name, sha(sources[name])]));
+    const hashed = performance.now();
     const ini = fs.readFileSync(sources.ini, 'utf8');
     const config = args.pc110 ? ini : stagedIni(ini);
     const product = args.pc110 ? 'mypc110' : 'myob300';
@@ -325,11 +346,15 @@ async function run(args) {
         fs.copyFileSync(sources.cmos, path.join(app, 'mypc110-host-dstn.cmos'), fs.constants.COPYFILE_EXCL);
     fs.writeFileSync(path.join(app, product + '.ini'), config, {flag:'wx'});
     const result = {input_sha256:before, probe_sha256:sha(__filename), native_probe_sha256:sha(native), region:args.pc110 ? [0,0,640,475] : [0,80,640,440], poll_seconds:0.3};
+    result.inputs_ms = hashed - stageStart;
+    result.stage_ms = performance.now() - hashed;
     try { Object.assign(result, await observe(args, executable, native, lookup.stdout.trim())); }
     finally {
+        const verifyStart = performance.now();
         if (args.pc110) result.isolated = sha(path.join(app, 'mypc110-dstn.cmos')) === before.cmos &&
             !fs.readdirSync(app).some(file => file.includes('tft'));
         result.inputs_unchanged = names.every(name => sha(sources[name]) === before[name]);
+        result.inputs_ms += performance.now() - verifyStart;
         fs.writeFileSync(path.join(args.work, 'result.json'), JSON.stringify(result, null, 2) + '\n');
     }
     check(result.inputs_unchanged, 'An original input changed during observation');

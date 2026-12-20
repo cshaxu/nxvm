@@ -80,11 +80,11 @@ fail:
 }
 static lib_i32 has_dos_prompt(const x86_nxvm_machine *session)
 {
-    x86_nxvm_test_guest_display_frame frame;
+    x86_nxvm_test_dos_text frame;
     lib_size cell;
 
     if (session == LIB_NULL) return 0;
-    if (test_nxvm_machine_capture_presentation(session, &frame) != LIB_STATUS_OK) return 0;
+    if (test_nxvm_machine_capture_dos_text(session, &frame) != LIB_STATUS_OK) return 0;
     for (cell = 0u; cell + 3u < TEXT_VIDEO_CELLS; ++cell) {
         const lib_u8 drive = frame.characters[cell];
         if (isalpha((lib_u8)drive) && frame.characters[cell + 1u] == ':' &&

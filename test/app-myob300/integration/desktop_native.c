@@ -9,6 +9,12 @@
 /* Native observation fixture for one owned child. JS owns media preparation,
  * polling, PNG encoding and evidence. No desktop is ever switched to. The
  * enclosing headless-run job owns forced process-tree termination. */
+typedef struct capture_image {
+    HBITMAP bitmap;
+    void *pixels;
+    DWORD width, height;
+} capture_image;
+
 typedef struct desktop_probe {
     HDESK desktop;
     PROCESS_INFORMATION child;
@@ -16,9 +22,8 @@ typedef struct desktop_probe {
     HWND window;
     wchar_t title[256];
     const wchar_t *frame_path;
-    HBITMAP last_frame;
-    const void *last_pixels;
-    DWORD last_width, last_height;
+    capture_image last, scratch;
+    DWORD allocations;
     DWORD sampled_tid, sample_failures;
     lib_uptr image_base;
     double suspended_seconds;
@@ -166,10 +171,9 @@ static BOOL capture(desktop_probe *probe)
 {
     RECT rectangle;
     HDC screen = LIB_NULL, dc = LIB_NULL;
-    HBITMAP bitmap = LIB_NULL;
+    capture_image *image = &probe->scratch;
     HGDIOBJ previous = LIB_NULL;
     BITMAPINFO info = {0};
-    void *pixels = LIB_NULL;
     HANDLE file = INVALID_HANDLE_VALUE;
     DWORD written = 0u, dimensions[2], count;
     BOOL unchanged = FALSE;
@@ -194,14 +198,22 @@ static BOOL capture(desktop_probe *probe)
     info.bmiHeader.biPlanes = 1u;
     info.bmiHeader.biBitCount = 32u;
     info.bmiHeader.biSizeImage = count;
-    bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &pixels, LIB_NULL, 0u);
-    if (!bitmap) goto done;
-    previous = SelectObject(dc, bitmap);
+    if (image->width != dimensions[0] || image->height != dimensions[1]) {
+        if (image->bitmap) DeleteObject(image->bitmap);
+        image->bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &image->pixels, LIB_NULL, 0u);
+        if (!image->bitmap) goto done;
+        image->width = dimensions[0];
+        image->height = dimensions[1];
+        ++probe->allocations;
+    }
+    /* A partial paint must never inherit a previous guest image. */
+    lib_memory_set(image->pixels, 0, count);
+    previous = SelectObject(dc, image->bitmap);
     if (!previous || previous == HGDI_ERROR || !PrintWindow(probe->window, dc, 3u) || !GdiFlush()) goto done;
     /* Always sample the live Window. Only avoid the transfer when every
      * byte of the new DIB, including the margins, matches the last one. */
-    unchanged = dimensions[0] == probe->last_width && dimensions[1] == probe->last_height &&
-        lib_memory_compare(probe->last_pixels, pixels, count) == 0;
+    unchanged = dimensions[0] == probe->last.width && dimensions[1] == probe->last.height &&
+        lib_memory_compare(probe->last.pixels, image->pixels, count) == 0;
     if (unchanged) {
         success = TRUE;
         goto done;
@@ -209,24 +221,22 @@ static BOOL capture(desktop_probe *probe)
     file = CreateFileW(probe->frame_path, GENERIC_WRITE, 0u, LIB_NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, LIB_NULL);
     if (file == INVALID_HANDLE_VALUE ||
             !WriteFile(file, dimensions, sizeof(dimensions), &written, LIB_NULL) || written != sizeof(dimensions) ||
-            !WriteFile(file, pixels, count, &written, LIB_NULL) || written != count) goto done;
+            !WriteFile(file, image->pixels, count, &written, LIB_NULL) || written != count) goto done;
     success = TRUE;
 done:
     if (file != INVALID_HANDLE_VALUE && !CloseHandle(file)) success = FALSE;
     if (previous && previous != HGDI_ERROR) SelectObject(dc, previous);
     if (success && !unchanged) {
-        if (probe->last_frame) DeleteObject(probe->last_frame);
-        probe->last_frame = bitmap;
-        probe->last_pixels = pixels;
-        probe->last_width = dimensions[0];
-        probe->last_height = dimensions[1];
-    } else if (bitmap) DeleteObject(bitmap);
+        const capture_image previous_image = probe->last;
+        probe->last = *image;
+        *image = previous_image;
+    }
     if (dc) DeleteDC(dc);
     if (screen) ReleaseDC(probe->window, screen);
     if (success) {
         window_status(probe);
-        lib_c_printf(",\"frame\":true,\"unchanged\":%s,\"width\":%lu,\"height\":%lu}\n",
-            unchanged ? "true" : "false", (unsigned long)dimensions[0], (unsigned long)dimensions[1]);
+        lib_c_printf(",\"frame\":true,\"unchanged\":%s,\"width\":%lu,\"height\":%lu,\"allocations\":%lu}\n",
+            unchanged ? "true" : "false", (unsigned long)dimensions[0], (unsigned long)dimensions[1], (unsigned long)probe->allocations);
     }
     return success;
 }
@@ -325,7 +335,8 @@ static BOOL start(desktop_probe *probe, const wchar_t *executable)
 static BOOL close_probe(desktop_probe *probe)
 {
     BOOL success = TRUE;
-    if (probe->last_frame) DeleteObject(probe->last_frame);
+    if (probe->last.bitmap) DeleteObject(probe->last.bitmap);
+    if (probe->scratch.bitmap) DeleteObject(probe->scratch.bitmap);
     if (probe->sampled_thread) CloseHandle(probe->sampled_thread);
     if (probe->child.hProcess && WaitForSingleObject(probe->child.hProcess, 0u) != WAIT_OBJECT_0) {
         success = TerminateProcess(probe->child.hProcess, 1u) && WaitForSingleObject(probe->child.hProcess, 10000u) == WAIT_OBJECT_0;
