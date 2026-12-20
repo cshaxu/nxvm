@@ -262,3 +262,53 @@ at shutdown. Only xp.vhd added, no host install, disk or key in Git.
 | Similar-Issue Sweep | Active and halted paths, display handoff, reset, input and interrupt ordering. |
 
 P1 admission, measured fix and matched coverage by owner, release and audit.
+
+### S4 measurements and disposition
+
+The native LAPIC guest produced no HLT exits in the sampled DMA burst.
+In one-second buckets at the logo the VP returned 55-62 cancellations
+and 64-70 IDE PRD register accesses. The 1 ms service ceiling did not
+bound host dispatch latency. BM START could leave the guest waiting
+for an IRQ whose transfer was pending outside the current Machine run.
+PIO inter-sector service (100 us) does not govern that DMA path.
+
+A temporary high-resolution VP timer produced about 615 cancellations
+per second and late desktop samples above 15% of a core. Rejected.
+A separate early-return probe reached a sampled desktop at 78.26 s
+from first frame, with zero DMA faults. Neither probe is release timing.
+
+Shared 324dcd679 adds an executor-thread budget yield to Base. Both
+backends finish the service operation and honor existing stop precedence.
+Soft retains pending retirement waits. Reset the per-Machine flag at run
+entry. No extra cancellation, reset, port read or change in guest time.
+RunOS a5fd0eb70 requests it on the START rising edge only. The existing
+paused PRD, memory authorization, staging, IRQ and error owners stay
+intact. An early START with no command keeps the old pending path.
+No new polling, execution branch in consumers or controller-specific
+logic in Core. One linked consumer checks two OUT boundaries and HLT
+on Soft x86 and x64 and WHP x64. Existing RunOS DMA coverage retained.
+
+Release 219dfc7cd, SHA-256
+4736f1016dd1b874b54921cc9ca5a777b314b9d41278f2489b8e5cb1c53bb5fa.
+Private desktop, ACPI, existing 4 GiB XP Overlay, no arguments. No
+parallel build or tests. Time from process creation, first observed
+text 1.505 s, VGA 38.020 s, linear 55.937 s, green Start button
+92.402 s (30059, visually checked). Original menu included. First
+text to desktop 90.897 s versus S3 128.813 s. S3 was Direct with
+concurrent tools and manual observation. One sample, no causal ratio
+or median. No claim of improved idle. First 24.36 s at desktop 30.92%
+versus S3 early 12.67%. From 30-60 s 12.50%, 60-90 s 7.41% of one
+logical CPU. Transfer launch background activity, native idle wake
+cost and the unmet 2% target to paired performance. Pause/quit OK,
+guest 207.798 s, host active 207.805 s, IDE DMA 82408960 bytes in,
+11284480 out, no faults.
+
+Build run-e9f754af-cdff-43bd-b5ca-ed7e3c6bb346 709.658 s,
+publish run-7eb3ff99-fa18-43a6-bd4a-d1662ce0152a 7.753 s,
+test run-816cc5ab-9920-4271-ac21-9f4fab61f19c 181.248 s.
+Windows both widths, 17 releases plus preview, all selected checks
+and 21 RunOS integrations passed first time. Excluded 143 unrelated
+integrations. Frozen trees match 312e4595. All processes exited.
+Retired 69094070 bytes of S4 scratch including build/t23. Keep local
+metrics for performance handoff. No new disk, O: remained above the
+275 GiB floor at all checks. T23 correction closed. M1 remains open.
