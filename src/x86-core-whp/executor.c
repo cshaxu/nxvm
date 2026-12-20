@@ -532,8 +532,18 @@ static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *pl
             return LIB_STATUS_UNSUPPORTED;
     }
     if (FAILED(WHvSetPartitionProperty(executor->partition,
-            WHvPartitionPropertyCodeProcessorCount, &count, sizeof(count))) ||
-        FAILED(WHvSetupPartition(executor->partition))) return LIB_STATUS_IO_ERROR;
+            WHvPartitionPropertyCodeProcessorCount, &count, sizeof(count)))) return LIB_STATUS_IO_ERROR;
+    if (plan->local_apic) {
+        /* The VP cannot service all machine-check banks. Do not advertise
+         * MCE or MCA to the guest when providing the native APIC profile. */
+        const WHV_X64_CPUID_RESULT2 features = {
+            .Function = 1u, .Mask.Edx = (1u << 7) | (1u << 14)
+        };
+        if (FAILED(WHvSetPartitionProperty(executor->partition,
+                WHvPartitionPropertyCodeCpuidResultList2, &features, sizeof(features))))
+            return LIB_STATUS_UNSUPPORTED;
+    }
+    if (FAILED(WHvSetupPartition(executor->partition))) return LIB_STATUS_IO_ERROR;
     executor->memory = plan->memory;
     status = whp_refresh(executor);
     if (status != LIB_STATUS_OK) return status;
@@ -624,16 +634,23 @@ lib_status x86_core_executor_signal_nmi(x86_core_executor *executor)
     return LIB_STATUS_OK;
 }
 
-static lib_status whp_inject(x86_core_executor *executor, lib_u8 vector, lib_bool nmi)
+static lib_status whp_inject(x86_core_executor *executor, lib_u8 vector, lib_bool nmi,
+    WHV_REGISTER_VALUE activity)
 {
-    const WHV_REGISTER_NAME name = WHvRegisterPendingInterruption;
-    WHV_REGISTER_VALUE pending = {0};
+    const WHV_REGISTER_NAME names[] = {WHvRegisterPendingInterruption, WHvRegisterInternalActivityState};
+    WHV_REGISTER_VALUE values[2] = {0};
     executor->previous_input = LIB_FALSE;
     executor->window_requested = LIB_FALSE;
-    pending.PendingInterruption.InterruptionPending = 1u;
-    pending.PendingInterruption.InterruptionVector = vector;
-    if (nmi) pending.PendingInterruption.InterruptionType = WHvX64PendingNmi;
-    if (FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u, &name, 1u, &pending)))
+    values[0].PendingInterruption.InterruptionPending = 1u;
+    values[0].PendingInterruption.InterruptionVector = vector;
+    if (nmi) values[0].PendingInterruption.InterruptionType = WHvX64PendingNmi;
+    /* With a native LAPIC, HLT can suspend inside WHP. A legacy PIC
+     * injection must release that halt in the same register update.
+     * Preserve startup and idle suspension and the post-HLT RIP. */
+    const UINT32 count = activity.InternalActivity.HaltSuspend ? 2u : 1u;
+    activity.InternalActivity.HaltSuspend = 0u;
+    values[1] = activity;
+    if (FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u, names, count, values)))
         return LIB_STATUS_IO_ERROR;
     executor->readiness = WHP_READY;
     return LIB_STATUS_OK;
@@ -667,8 +684,8 @@ static lib_status whp_request(x86_core_executor *executor)
 static lib_status whp_interrupt(x86_core_executor *executor)
 {
     const WHV_REGISTER_NAME names[] = {WHvX64RegisterRflags,
-        WHvRegisterPendingInterruption, WHvRegisterInterruptState};
-    WHV_REGISTER_VALUE values[3] = {0};
+        WHvRegisterPendingInterruption, WHvRegisterInterruptState, WHvRegisterInternalActivityState};
+    WHV_REGISTER_VALUE values[4] = {0};
     lib_u8 vector;
     const lib_bool irq = executor->readiness != WHP_HALTED_MASKED &&
         executor->devices.interrupt_pending != LIB_NULL &&
@@ -681,7 +698,8 @@ static lib_status whp_interrupt(x86_core_executor *executor)
     if (!executor->nmi && executor->window_requested && executor->store.dirty &&
         !(executor->store.committed[STORE_FLAGS].Reg32 & 0x200u)) return LIB_STATUS_OK;
     if (whp_store_flush(&executor->store, executor->partition) != LIB_STATUS_OK) return LIB_STATUS_IO_ERROR;
-    if (FAILED(WHvGetVirtualProcessorRegisters(executor->partition, 0u, names, 3u, values)))
+    if (FAILED(WHvGetVirtualProcessorRegisters(executor->partition, 0u, names,
+            executor->local_apic ? 4u : 3u, values)))
         return LIB_STATUS_IO_ERROR;
     if (!executor->nmi && executor->window_requested && !(values[0].Reg64 & 0x200u) &&
         !values[1].PendingInterruption.InterruptionPending) return LIB_STATUS_OK;
@@ -696,7 +714,7 @@ static lib_status whp_interrupt(x86_core_executor *executor)
             return FAILED(WHvRequestInterrupt(executor->partition, &nmi, sizeof(nmi))) ?
                 LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
         }
-        return whp_inject(executor, 2u, LIB_TRUE);
+        return whp_inject(executor, 2u, LIB_TRUE, values[3]);
     }
     if (!irq) return LIB_STATUS_OK;
     if (!(values[0].Reg64 & 0x200u) || values[2].InterruptState.InterruptShadow) {
@@ -712,7 +730,7 @@ static lib_status whp_interrupt(x86_core_executor *executor)
         return LIB_STATUS_OK;
     }
     lib_status status = executor->devices.acknowledge_interrupt(executor->owner, &vector);
-    return status == LIB_STATUS_OK ? whp_inject(executor, vector, LIB_FALSE) : status;
+    return status == LIB_STATUS_OK ? whp_inject(executor, vector, LIB_FALSE, values[3]) : status;
 }
 
 static lib_status whp_enter(x86_core_executor *executor, lib_u32 budget_us,

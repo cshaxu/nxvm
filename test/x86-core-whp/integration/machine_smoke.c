@@ -556,7 +556,8 @@ static void check_local_apic(void)
         .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE | X86_CORE_MACHINE_CAP_LOCAL_APIC
     };
     const x86_core_machine_attachment attachment = {
-        .context = &test, .finalize_devices = release, .reset_clocks = reset
+        .context = &test, .finalize_devices = release, .reset_clocks = reset,
+        .interrupt_pending = pending, .interrupt_acknowledge = acknowledge
     };
     lib_test_assert(x86_core_machine_neutral_create(&config, &test.machine) == LIB_STATUS_OK);
     x86_core_machine *machine = test.machine;
@@ -569,6 +570,33 @@ static void check_local_apic(void)
     lib_test_assert(x86_core_machine_register_immutable_rom_mapping_reset_window(
         machine, 0xf0000u, 0xfffff000u, 4096u) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
+    /* Before the guest enables the LAPIC, the legacy PIC must wake
+     * a native STI/HLT once and resume at the following CLI. */
+    const lib_u8 wait_irq[] = {
+        0xfa,0x31,0xc0,0x8e,0xd0,0xbc,0x00,0x08,0x8e,0xd8,
+        0xfb,0xf4,0xfa,
+        /* CPUID.1: save EDX for APIC and machine-check feature checks. */
+        0x66,0xb8,1,0,0,0,0x0f,0xa2,0x66,0x89,0x16,0x22,0x00,
+        0xfe,0x06,0x20,0x00,0xf4, /* Publish completion last. */
+        0xfe,0x06,0x21,0x00,0xcf
+    };
+    const lib_u8 vector[] = {0x1f,0x01,0,0};
+    lib_u8 observed[2] = {0};
+    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_memory_write(machine, 0x80u, vector, sizeof(vector)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, wait_irq, sizeof(wait_irq)) == LIB_STATUS_OK);
+    for (lib_u32 i = 0; i < 20u && !observed[0]; ++i) {
+        x86_core_machine_run_result result;
+        if (i == 5u) test.pending = LIB_TRUE;
+        lib_test_assert(x86_core_machine_run(machine,
+            (x86_core_machine_run_budget){.ticks = 1000u}, &result) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_machine_memory_read(machine, 0x20u, observed, sizeof(observed)) == LIB_STATUS_OK);
+    }
+    lib_test_assert(observed[0] == 1u && observed[1] == 1u && test.acknowledged == 1u);
+    lib_u32 features;
+    lib_test_assert(x86_core_machine_memory_read(machine, 0x22u, &features, sizeof(features)) == LIB_STATUS_OK);
+    lib_test_assert((features & ((1u << 7) | (1u << 9) | (1u << 14))) == (1u << 9));
+
     /* 0100: enter flat protected mode. SVR=1FF, TPR=40. Wait for timer
      * IRR2[0], drop TPR and record ISR2 before and after EOI. Re-arm
      * masked, wait for expiry and record IRR2 again before CLI/HLT. Wake via NMI with IF clear. */
