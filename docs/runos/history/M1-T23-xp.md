@@ -933,3 +933,35 @@ preceded observed service and Winlogon deadlines of 8921 and 11399 ms.
 Neither deadline explains the return to activity. Sampling omits some
 threads and dispatcher objects. Keep the gap unresolved. No change
 to guest timers, configuration or disk, no ten-second claim.
+
+### S9 P5 stopped-motion and boot probes
+
+165000 XP and 166000 SP2 used two equal and opposite input events.
+After each event allow 400 ms, then sleep the observer for 3.5 s.
+Process CPU includes background guest work. Count returns through
+the two-event wait with no cancellation task and linear scanout
+attempts/publications. No polling the window during these intervals.
+
+| Guest | Wall ms | CPU ms | Wait returns | Scans | Published |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| XP | 3503.535 | 140.625 | 0 | 208 | 2 |
+| XP | 3502.308 | 296.875 | 0 | 208 | 1 |
+| SP2 | 3514.701 | 109.375 | 351 | 211 | 1 |
+| SP2 | 3501.886 | 140.625 | 350 | 210 | 0 |
+
+Together 6.24% and 3.56% of one logical CPU respectively. Not steady
+idle or a count of every wake. No conclusion about redundant updates
+from counters alone. The two-percent challenge is not demonstrated.
+
+167000 and 169000 armed the one-shot even without input. Graphical
+Ctrl+Esc at 13.000 s and 8.710 s respectively. SP2 still returned
+75 waiting results per quarter second in most of the login gap.
+XP still showed a dim original logo. No production extension.
+A separate console invocation with a version argument entered
+console mode and exited before graphics. Exclude from measurements.
+
+168000 widened DWORD write speculation in a diagnostic only. At
+9000 native CF8 seeds the counter recorded 21976 completed follow-on
+operands including other ports. The menu took 13.332 s with zero
+DMA faults. No boot gain established. Keep production probing bounded.
+No candidate from these probes selected for the joint gate.
