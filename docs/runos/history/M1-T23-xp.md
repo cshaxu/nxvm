@@ -401,3 +401,43 @@ These are resets within the same VM, not a persisted cold start or
 proof of sub-20 s input response. No new board, firmware, APIC switch,
 VHD or host production change required for this observation. Original
 XP media unchanged. No assumption about other Windows versions.
+
+### S5 persisted configuration and acceptance
+
+After the Overlay proof the owner authorized in-place changes to verified
+installations without backups, superseding retention of the original XP
+HAL. Only the existing XP disk changed. No copied media, no user INI
+edit, no new machine type. In Direct mode XP installed the same compatible
+HAL (34079, 34094). Its first restart took about 21.4 s to the taskbar.
+Device discovery required another restart (34163), about 19.2 s to the
+taskbar. Normal Turn Off, S5, monitor quit, process exit 0.
+
+Start a fresh release process on that persisted disk in Overlay with
+[machine] acpi=on. No resume, menu timeout edit or Setup parameter.
+Sample client pixels and process age. Send Enter at sample 35003 and
+Ctrl+Esc on the first green taskbar. Detect the open menu by its white
+application pane and confirm the rendered menu visually at 35190.
+
+| Event | Sample | Process seconds | Seconds from selection |
+| --- | ---: | ---: | ---: |
+| XP menu Enter | 35003 | 6.022 | 0 |
+| VGA 640x480 | 35047 | 10.881 | 4.859 |
+| RunVid 800x600 | 35125 | 19.542 | 13.520 |
+| Taskbar | 35147 | 22.043 | 16.021 |
+| Start menu visible | 35148 | 22.248 | 16.226 |
+
+One cold VM launch with host caches intact. Approximate 0.1 s sampling,
+0.205 s between the last two samples including key delivery. No latency
+percentile or 20 s end-to-end claim. Device Manager confirmed ACPI PC
+and primary IDE Multi-Word DMA Mode 2 (35251, 35276). Clock advanced
+from 12:05 to 12:06. Closed the open property dialog on shutdown warning.
+ACPI S5 confirmed, monitor quit, exit 0. No claim for other installations.
+
+The selection goal passed on the published S4 executable, SHA-256
+4736f1016dd1b874b54921cc9ca5a777b314b9d41278f2489b8e5cb1c53bb5fa.
+Reuse S4 Windows acceptance unchanged. No diff from 219dfc7cd in src,
+test, tools, cmake or tracked assets. Eight frozen trees verified against
+312e4595. No new production logic, ABI, layering, complexity, duplicate
+test or build. Four documentation checks, RunOS check and diff required.
+Retire controller scratch after exit. Keep the measurements and selected
+screenshots outside build. T23 closed, no successor admitted.
