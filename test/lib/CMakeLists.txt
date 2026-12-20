@@ -78,9 +78,7 @@ shared_register_test(lib storage/linux/file types base)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     shared_register_test(lib storage/linux/file_lock storage)
 endif()
-shared_register_test(lib base/linux/keyboard_decode types)
-target_sources(lib-test-base-linux-keyboard_decode PRIVATE
-    "${LIB_ROOT}/base/linux/input.c" "${LIB_ROOT}/base/input.c")
+shared_register_test(lib base/linux/keyboard_decode base)
 shared_register_test(lib base/linux/clock_failure types)
 shared_register_test(lib audio/pcm/linux/stream types base)
 shared_register_test(lib kvm-console/linux/component kvm-base console)
@@ -96,11 +94,11 @@ if(WIN32)
     shared_register_test(lib base/win32/clock_failure types)
     shared_register_test(lib kvm-window/win32/modifier_state types user32)
     shared_register_test(lib base/win32/keyboard_layout types user32)
+    # Supply the Linux adapter before the Windows base archive resolves its platform hooks.
+    target_sources(lib-test-base-linux-keyboard_decode PRIVATE "${LIB_ROOT}/base/linux/input.c")
     shared_register_test(lib base/win32/keyboard_decode base)
     shared_register_test(lib kvm-window/kvm_leaf_control_capacity kvm-window)
-    shared_register_test(lib kvm-console/win32/kvm_console_retirement_barrier kvm-base console)
-    target_sources(lib-test-kvm-console-win32-kvm_console_retirement_barrier PRIVATE
-        "${LIB_ROOT}/kvm-console/console.c")
+    shared_register_test(lib kvm-console/win32/kvm_console_retirement_barrier kvm-console)
     foreach(probe IN ITEMS kvm-window/kvm_frame_damage_mouse integration/kvm_window_retirement
             integration/kvm_window_modal kvm-window/win32/kvm_input_admission
             kvm-window/win32/window_keyboard_lifetime)
