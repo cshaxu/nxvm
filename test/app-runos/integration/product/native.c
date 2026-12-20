@@ -388,17 +388,17 @@ static DWORD text_test(HANDLE input, HANDLE process)
 
 static BOOL sp2;
 
-static BOOL login_visible(HDC dc)
+static BOOL desktop_visible(HDC dc)
 {
     static const BYTE reference[] = {
-        0x5d,0x97,0xb9,0x3d,0xbc,0xfb,0xa5,0xec,0x6b,0xec,0x38,0xc5,0xcd,0x71,0xcd,0x6b,
-        0xcd,0x9a,0xc4,0x5c,0x98,0x82,0xd1,0x2a,0xde,0x7f,0x4f,0x76,0x04,0x5c,0x9b,0x2a
+        0x13,0x00,0xe9,0x9d,0xca,0xfc,0x9b,0x57,0x2d,0xb5,0x67,0xec,0x9b,0x9b,0xd9,0x42,
+        0xb7,0x24,0xd4,0xaf,0xa2,0xda,0x78,0x75,0xd3,0xa7,0x19,0x3f,0x00,0x9c,0xf3,0x52
     };
-    /* Match T11 S5 outside the changing login band, rows 250 through 339. */
+    /* Pin desktop icons and Start, excluding the animated welcome panel and clock. */
     RECT client;
     if (!GetClientRect(guest_window, &client) || client.right != 800 || client.bottom != 600) return FALSE;
     DWORD size[] = {800, 600};
-    BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER), .biWidth = 800,
+    BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER), .biWidth = 96,
         .biHeight = -600, .biPlanes = 1, .biBitCount = 32}};
     void *pixels = NULL;
     HBITMAP image = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &pixels, NULL, 0);
@@ -409,12 +409,11 @@ static BOOL login_visible(HDC dc)
         BCRYPT_ALG_HANDLE algorithm = NULL;
         BCRYPT_HASH_HANDLE hash = NULL;
         BYTE digest[32];
-        if (BitBlt(copy, 0, 0, 800, 600, dc, 0, 0, SRCCOPY) && GdiFlush() &&
+        if (BitBlt(copy, 0, 0, 96, 600, dc, 0, 0, SRCCOPY) && GdiFlush() &&
             !BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM, NULL, 0) &&
             !BCryptCreateHash(algorithm, &hash, NULL, 0, NULL, 0, 0) &&
             !BCryptHashData(hash, (BYTE *)size, sizeof(size), 0) &&
-            !BCryptHashData(hash, pixels, 250 * 800 * 4, 0) &&
-            !BCryptHashData(hash, (BYTE *)pixels + 340 * 800 * 4, (600 - 340) * 800 * 4, 0) &&
+            !BCryptHashData(hash, pixels, 96 * 600 * 4, 0) &&
             !BCryptFinishHash(hash, digest, sizeof(digest), 0))
             matched = !memcmp(digest, reference, sizeof(reference));
         if (hash) BCryptDestroyHash(hash);
@@ -428,22 +427,30 @@ static BOOL login_visible(HDC dc)
 
 static DWORD boot_sp2(HANDLE input, HANDLE process)
 {
-    const char *menu[] = {"Microsoft Windows 2000 Professional", NULL};
-    DWORD error = expect(process, menu);
+    const char *boot[] = {"Booting from Hard Disk", NULL};
+    DWORD error = expect(process, boot);
     if (error) return error;
     error = tap(input, 'F', 0x21, 0, LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED);
     if (error) return error;
+    int progress = 0;
     ULONGLONG deadline = GetTickCount64() + 120000;
     while (GetTickCount64() < deadline && WaitForSingleObject(process, 200) == WAIT_TIMEOUT) {
         if (!guest_window) {
             EnumWindows(find_guest, GetProcessId(process));
-            if (guest_window && (!PostMessageW(guest_window, WM_KEYDOWN, VK_RETURN, 0x1c0001) ||
-                !PostMessageW(guest_window, WM_KEYUP, VK_RETURN, 0xc01c0001u))) return ERROR_WRITE_FAULT;
             continue;
         }
         HDC dc = GetDC(guest_window);
         if (!dc) return ERROR_INVALID_HANDLE;
-        BOOL matched = login_visible(dc);
+        /* Standard SP2 VGA boot. Observe a growing blue bar before RunVid. */
+        RECT area;
+        if (GetClientRect(guest_window, &area) && area.right == 640 && area.bottom == 480) {
+            int count = 0;
+            for (int x = 277; x < 437; x += 9)
+                if (GetPixel(dc, x, 441) == RGB(0, 40, 158)) ++count;
+            if (progress == 0 || (count > 0 && count < progress)) progress = count;
+            else if (count > progress) progress = -1;
+        }
+        BOOL matched = progress < 0 && desktop_visible(dc);
         ReleaseDC(guest_window, dc);
         if (matched) return ERROR_SUCCESS;
     }
@@ -543,7 +550,7 @@ int wmain(int argc, WCHAR **argv)
         lib_c_fprintf(lib_c_stderr, "Native console failed: Win32 %lu exit %lu\n%s", error, code, screen);
         return 1;
     }
-    if (sp2) lib_c_printf("SP2 800x600 login verified\n");
+    if (sp2) lib_c_printf("SP2 800x600 desktop verified\n");
     else if (linear) lib_c_printf("Linear RGB and CF9 verified\n");
     else if (graphics) lib_c_printf("Native graphics verified\n");
     else lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAF, CAD, CAP and quit\n%s", screen);

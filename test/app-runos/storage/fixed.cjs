@@ -29,15 +29,29 @@ function footer(bytes) {
     return f
 }
 
-// Reserve one private fixture beside the local samples, even on failure.
+const media = path.resolve(__dirname, '../../../assets/runos')
+const dos = path.join(media, 'dos.vhd')
+const dosHash = '4d3560511f9a3b9bf53867d675364dcc620715f962e50f845f32a664d953767b'
+
+function dosPayload() {
+    const disk = fs.readFileSync(dos)
+    assert.equal(require('node:crypto').createHash('sha256').update(disk).digest('hex'), dosHash)
+    return disk.subarray(0, -512)
+}
+
+// Only destructive storage and injected COM workloads need private fixtures.
 function fixture(name) {
-    const file = path.resolve(__dirname, '../../../assets/runos', require('node:crypto').randomUUID() + '-' + name)
+    const dir = fs.mkdtempSync(path.join(media, '.test-'))
+    const file = path.join(dir, name)
+    process.once('exit', () => {
+        fs.rmSync(file, { force: true })
+        fs.rmdirSync(dir)
+    })
     fs.closeSync(fs.openSync(file, 'wx'))
-    process.once('exit', () => fs.rmSync(file, { force: true }))
     return file
 }
 
-module.exports = { footer, checksum, fixture }
+module.exports = { footer, checksum, fixture, media, dos, dosHash, dosPayload }
 
 if (require.main === module) {
     const cwd = fs.mkdtempSync(path.resolve('extent-'))

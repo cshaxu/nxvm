@@ -4,7 +4,7 @@ const path = require('node:path')
 const exercise = require('./post.cjs')
 const prepare = require('./dos-com.cjs')
 
-const { target, disk } = prepare(process.argv[2], process.argv[3], 'pci')
+const { target, disk } = prepare(process.argv[2], 'pci')
 async function scenario({ send, expect, exit }) {
     // Leave a nonzero cache line in the IDE function before each reset.
     for (const action of ['cf9', 'host', 'quit']) {

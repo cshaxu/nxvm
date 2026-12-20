@@ -2,14 +2,11 @@ const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
-const { createHash } = require('node:crypto')
-const { footer, fixture } = require('../../storage/fixed.cjs')
+const { footer, fixture, dosPayload } = require('../../storage/fixed.cjs')
 
-module.exports = function prepare(exe, source, workload) {
+module.exports = function prepare(exe, workload) {
     // Only the pinned DOS 5 fixture, with a single FAT16 partition.
-    const raw = fs.readFileSync(source)
-    assert.equal(createHash('sha256').update(raw).digest('hex'),
-        '61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1')
+    const raw = dosPayload()
     const dir = fs.mkdtempSync(path.resolve(workload + '-'))
     const com = path.join(dir, 'g.com')
     execFileSync('nasm', ['-f', 'bin', path.join(__dirname, workload + '.asm'), '-o', com])

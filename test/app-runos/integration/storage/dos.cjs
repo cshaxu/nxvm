@@ -1,15 +1,13 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
-const { createHash, randomInt } = require('node:crypto')
+const { randomInt } = require('node:crypto')
 const exercise = require('../product/post.cjs')
-const { footer, fixture } = require('../../storage/fixed.cjs')
+const { footer, fixture, dosPayload } = require('../../storage/fixed.cjs')
 
 // Only a disposable clone of the qualified owner-supplied DOS image is booted.
 const source = path.resolve(process.argv[2])
-const raw = fs.readFileSync(process.argv[3])
-assert.equal(createHash('sha256').update(raw).digest('hex'),
-    '61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1')
+const raw = dosPayload()
 const dir = fs.mkdtempSync(path.resolve('dos-'))
 const exe = path.join(dir, 'runos.exe')
 const disk = fixture('dos.vhd')

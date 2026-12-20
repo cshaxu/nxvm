@@ -3,7 +3,7 @@ const { setTimeout: delay } = require('node:timers/promises')
 const exercise = require('./post.cjs')
 const prepare = require('./dos-com.cjs')
 
-const { target } = prepare(process.argv[2], process.argv[3], 'qualify')
+const { target } = prepare(process.argv[2], 'qualify')
 exercise(target, async ({ start, send, expect, exit }) => {
     const result = {}
     async function command(key, pattern) {
