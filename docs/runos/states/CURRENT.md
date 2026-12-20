@@ -27,7 +27,7 @@ belongs to the first technical delivery.
 Closed after 9c7c8d697. Reviewed affected builds, integration selection and
 receipt separation. Four product checks, RunOS governance and diff passed.
 
-## Status
+## Active packet
 
 T20 closed after S8. [T21 S1 combined delivery](../history/M1-T21-display.md#s1-combined-delivery) active.
 

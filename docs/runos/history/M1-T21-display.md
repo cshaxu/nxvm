@@ -22,5 +22,5 @@
 | Similar-Issue Sweep | Cache attributes, overlap, clipping, pitch, mode and palette changes, frame ownership, reset. |
 
 P1 admission. Combine the five proposal work packages in one S for
-one coordinated delivery. P2 implementation and tests, P3 preview,
-P4 evidence and closure. Split only for a material new dependency.
+one coordinated delivery. P2 correct the Current heading before automated selection.
+P3 implementation and tests, P4 preview, P5 evidence and closure. Split only for a material new dependency.
