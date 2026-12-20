@@ -239,3 +239,26 @@ Frozen trees match 312e4595. All T23 processes exited. Retired build/t23
 and spent fixture and release scratch, retaining receipts, local screens,
 metrics and diagnostic logs for performance handoff. Over 279 GiB free
 at shutdown. Only xp.vhd added, no host install, disk or key in Git.
+
+## S4 XP performance correction
+
+| Field | Contract |
+| --- | --- |
+| Identifier Mode | Corrective after 0bd4770e0, latest closed numeric T, no successor admitted. |
+| Admission And Approval | Owner reopens T23 to address slow XP startup and high initial desktop CPU. |
+| Objective | Attribute XP exits and waits, correct measured overhead and verify the release. |
+| Non-goals | No paired SP2 campaign, new hardware, guest edits or timer shortcuts. |
+| Reference Baseline | S3 cold 128.81 s including menu and early desktop 12.67% of a core. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md) and [performance](../design/PERFORMANCE.md). |
+| Files And ABI Surface | RunOS, implicated unfrozen Shared paths and matched tests only. No planned ABI changes. |
+| Applicable Rules | Product reading set, execution, coding, architecture, documentation and source policy. |
+| Verification | Affected Windows builds and units, only RunOS integration, frozen trees, real release. |
+| Expected Markers | Unaltered menu, logo, 800x600 desktop, measured idle, controls and exit. |
+| Asset Needs | Existing xp.vhd Overlay, ACPI. Coordinator build/t23 scratch under 64 MiB, retire after exit. |
+| Reporting Requirements | Phase times, exit mix, CPU, failures, preview hash and remote. |
+| Stop Conditions | Projected free below 275 GiB, wrong disk, ten minutes stalled, unverified behavior. |
+| Exit Criteria | Measured benefit, preserved behavior, honest remaining gaps and reviewed delivery. |
+| Original Owner Request | Reopen this task for performance. |
+| Similar-Issue Sweep | Active and halted paths, display handoff, reset, input and interrupt ordering. |
+
+P1 admission, measured fix and matched coverage by owner, release and audit.
