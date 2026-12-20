@@ -111,7 +111,7 @@ Item 2 owns all outstanding XP requirements.
 
 [T21 display lifecycle](../history/M1-T21-display.md#s2-evidence) closed with the boot painting challenge outstanding.
 
-1. [Windows 2000 ACPI takeover](../proposals/m1-pre-xp.md#windows-2000-acpi-takeover).
+1. T22 active. [Windows 2000 ACPI takeover](../proposals/m1-pre-xp.md#windows-2000-acpi-takeover).
 2. [Windows XP](../proposals/m1-xp.md) — complete in-guest installation, driver takeover and desktop.
 3. Windows 2000 and XP — paired performance trials and measured fixes.
 4. M1 acceptance — cross-guest stability, regressions, audit and delivery.

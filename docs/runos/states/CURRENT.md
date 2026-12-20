@@ -27,10 +27,10 @@ belongs to the first technical delivery.
 Closed after 9c7c8d697. Reviewed affected builds, integration selection and
 receipt separation. Four product checks, RunOS governance and diff passed.
 
-## Status
+## Active packet
 
 [T21 S2](../history/M1-T21-display.md#s2-evidence) closed after 6da33a313.
-No active numeric packet. Next candidate is Windows 2000 ACPI takeover.
+[T22 S1 platform and lifecycle](../history/M1-T22-acpi.md#s1-platform-and-lifecycle) active.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
