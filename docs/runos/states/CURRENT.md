@@ -30,7 +30,7 @@ receipt separation. Four product checks, RunOS governance and diff passed.
 ## Active packet
 
 [T21 S2](../history/M1-T21-display.md#s2-evidence) closed after 6da33a313.
-[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) active. M1 remains open.
+[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) development handed off. [T23 S8](../history/M1-T23-xp.md#s8-hardware-waits) active. M1 remains open.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)

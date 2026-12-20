@@ -669,3 +669,44 @@ the performance gap explicitly carried forward, not accepted as met.
 P1 admission, targeted probes then code and tests by owner. S8 isolates
 hardware waits. Carry all implementations into one final qualification
 and publish by owner. Do not claim timing from uninstrumented estimates.
+
+### S7 development handoff
+
+The XP VGA helper issued 86619 native writes from one site (65000).
+The initial PAE snapshot alone had zero successes in 8059 attempts.
+The temporary miss probe first failed compilation due to newline escaping,
+then identified a locked stack OR and an indirect near call after return.
+Model the aligned supervisor-stack operation only at the first instruction
+with a conditional atomic commit after page proofs. Use existing ALU and
+stack semantics. Snapshot full 64-bit entries, retain WHP permissions and
+stop at a changed entry. The 71000 diagnostic recorded 31580 residual
+native writes at that site but a slower 14.421 s menu. Short continuations
+did not amortize translation. Back off unsuccessful and short PAE chains.
+75000 recorded 43765 completions in 45799 sampled PAE attempts. VGA
+3.820, linear 10.639, button 12.504 and menu 12.706 s. Targeted store
+test passed including failed indirect call rollback and 2 MiB pages.
+Carry the uncommitted implementation to the combined acceptance per
+owner instruction. No release or ten-second claim.
+
+## S8 hardware waits
+
+| Field | Contract |
+| --- | --- |
+| Identifier Mode | Continuation of T23 after S7 development. |
+| Admission And Approval | Owner approved combined delivery and hardware wait investigation. |
+| Objective | Attribute quiet intervals and device costs on both graphical cold boots. |
+| Non-goals | Do not alter guest time, firmware, services, installed boot configuration or animation. |
+| Reference Baseline | S6 P17 and S7 observations only. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md) and S7 scope. |
+| Files And ABI Surface | RunOS, non-frozen Shared and corresponding tests. No planned ABI change. |
+| Applicable Rules | S7 reading set and S6 five-disk amendment. |
+| Verification | Focused probes before combined Windows gate, RunOS integrations only. |
+| Expected Markers | VGA, RunVid, interactive Start menu, DMA, input and timing. |
+| Asset Needs | Same two installed Overlays, same temporary allocation as S7. |
+| Reporting Requirements | Distinguish real device waits from guest idle and host cost. |
+| Stop Conditions | S7 media and space limits, ten minute stall, or correctness regression. |
+| Exit Criteria | Account for material waits and verify fixes. Retain both ten second targets. |
+| Original Owner Request | Continue to both desktops with normal graphics and one final gate. |
+| Similar-Issue Sweep | ATA, PCI, PIC, RTC, 8042, FDC and HLT. |
+
+P1 admission then targeted work, combined qualification and owner delivery.
