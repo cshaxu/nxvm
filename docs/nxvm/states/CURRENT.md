@@ -43,28 +43,11 @@ remote. Closed after Shared 42a0b6bdf. Four guides, RunOS check and remote verif
 
 ## Active packet
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation M5 T605 S8 after S7. |
-| Admission And Approval | Owner approved retirement of Model 40 and 17 formal releases. |
-| Objective | Remove the product, exclusive device paths, registration, tests and release pair. |
-| Non-goals | No guest inputs, frozen edits, lost independent 386 behavior or closure of retained performance work. |
-| Reference Baseline | 3257ddf77, Td S206 and cd982281. |
-| Candidate Proposal | [App scope](../proposals/m5-app-acceptance-performance.md). |
-| Files And ABI Surface | Shared configuration, nonfrozen Board and fixtures, NXVM product, tests and docs. Other App publications only. |
-| Applicable Rules | Execution, architecture, coding, documentation, contribution and task reading sets. |
-| Verification | One Windows Large after code complete, both ABIs, remaining integration tests and frozen hashes. |
-| Expected Markers | Five PC Apps and two other formal products, three WHP variants plus RunOS preview. |
-| Asset Needs | Existing inputs and caches. build/t605 temporary scripts. Two hours, ten minutes idle. |
-| Reporting Requirements | Preserve prior records, explain selection delta and audit remaining owners. |
-| Stop Conditions | Missing surviving coverage, unrelated loss, failed checks or remote mismatch. |
-| Exit Criteria | Active sources and tools clear, verified publication and clean workspace. |
-| Original Owner Request | Retire the specified PC under T605 S8, keep performance obligations. |
-| Similar-Issue Sweep | All consumers, graphs, asset gates, explicit targets Shared, NXVM, MyNES, MyRaidenII, runos. |
+None.
 
 ## Status
 
-T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). T605 S8 active. S7 performance obligations retained.
+T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). T605 remains open after [S8 retirement](../history/M5-T605-app-workloads.md#s8-retirement). Keep S7 performance obligations.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -93,6 +76,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T605 S4 | [App workloads](../history/M5-T605-app-workloads.md#s4-qualification) closed through S4. Residual budgets queued. |
 | T605 S5 | [SoftPC test portability](../history/M5-T605-portable-tests.md) accepted on Windows. Original T606 S1 retired by owner correction. |
+| T605 S8 | [S8 retirement](../history/M5-T605-app-workloads.md#s8-retirement) delivered. 17 releases plus preview. Performance still open. |
 | T605 S7 | [S7 qualification](../history/M5-T605-app-workloads.md#s7-qualification) delivered. Host startup, POST stability and isolated budgets remain open. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |
 | T601 S18 | [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered. S19 followed. |

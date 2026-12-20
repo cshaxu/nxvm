@@ -304,3 +304,42 @@ through 141b0ffd9. Each push verified. Cleanup removed all 80
 reviewed targets, 547 files and 454157608 bytes. Retain receipts,
 JUnit, failure history and durable caches. S7 functional delivery
 complete. T605 performance acceptance remains open.
+
+## S8 retirement
+
+Owner approved the product withdrawal, 17 releases, and removal of
+the two exclusive controllers, their fixtures and the single-chip HDC
+lifetime change. Td S206 changed the matrix. Review from 7b4053cf6
+through 84c21d073. P1 4e3fdd721 removed the fixed App and assets.
+Shared P2 6fe6f6b92 removed the exclusive video and disk implementations.
+P3 bde1045bf updated orchestration. P4-P7 published per owner, each
+push checked. Historical performance figures remain as measured.
+
+Caller audit found only CGA, generic EGA/VGA or separate C&T on
+the remaining PCs. Retain CGA lightpen, VGA DAC mask and EGA route
+rollback at the last generic read port. Preserve IBM WD1003, Xebec,
+ATA master/slave media, DMA, generic wired reads and the 386 timing
+contracts. Rebuild consumers together after the configuration layout
+and protocol enum change. No mixed binary compatibility claim.
+The frozen eight tree IDs match ed6c36a5.
+
+Windows Large. ffe7125c failed the release inventory check before
+publication because the removed pair was still indexed. Stage removal.
+c7c417f1 rebuilt the shared surface in 435.918 s and exposed a static
+rule requiring a retired wired port. Verify the actual route creation,
+DMA binding and rollback. a0e9d61e built in 16.471 s and published
+a5481298. The old receiver-count assertion failed. Compare the exact
+owner set and uniqueness. Resume 2b639e88 with only test/tools/application.js
+changed in 239.982 s. No repeat publication. Both strict matrices
+passed (373 x86 and 394 x64), 172 batches passed with 1445 fresh
+tests, 30 accepted from the same publication and 82 equivalent rows.
+The 1642 to 1557 selection delta contains exactly 63 withdrawn App
+rows and 22 dedicated device rows. All 17 release hashes and the
+RunOS preview matched. No standalone timing conclusion. Keep the
+[S7 gaps](#outstanding-performance-evidence) open.
+
+After process exit removed 632 files (549780530 bytes) across the
+failed and final runs. No selected residue. Preserve recovery evidence
+and Ninja, compiler and tool caches under Shared ownership. Retired
+Ninja outputs are cache history only, not deployable inventory.
+Remove the S8 task scripts after the record push.
