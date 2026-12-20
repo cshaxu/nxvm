@@ -215,7 +215,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
         }
     }
     if (!common && !layers.length) {
-        for (const key of ['x64-model', 'x64-at', 'x64-xt'])
+        for (const key of ['x64-at', 'x64-xt'])
             if (!plans.has(key)) throw Error('Missing profile: ' + key);
         for (const width of ['x64', 'x86']) {
             for (const name of ['repository.coverage', 'repository.handoff', 'repository.publication', 'repository.impact',
@@ -272,7 +272,7 @@ function batch({ dir, supervisor, id, tree, jobs, ctest, expected, task, slot },
     const file = path.join(dir, task + '.txt');
     fs.writeFileSync(file, expected.join('\n') + '\n');
     const desktop = expected.filter(name => name.endsWith('/desktop')).length;
-    const deadline = (id.endsWith('runos') ? 1200 : id.endsWith('model') ? 330 : 300)
+    const deadline = (id.endsWith('runos') ? 1200 : 300)
         + desktop * 1620 + expected.filter(name => name.startsWith('mynes.integration/')).length * 600;
     return executeBatch(dir, task, [supervisor, '--tray=false', '--timeout', deadline + 's', '--', ctest, '--test-dir', root, '--tests-from-file', file,
         '--parallel', String(jobs), '--no-tests=error', '--output-on-failure',
@@ -332,10 +332,6 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
             /Verified [1-9]\d* code and script files, 29 scalar probes/])
             if (!marker.test(log)) throw new Error('Missing audit marker: ' + marker);
     });
-    if (trees.has('x64-model')) {
-        for (const probe of ['vm-model40-byob-retirement-capture', 'vm-model40-byob-dos-boot-probe'])
-            run(probe, 300, [path.join(trees.get('x64-model').root, probe + '.exe'), '--self-test']);
-    }
     const session = recovery && require('./recovery.js').session(dir, recovery.source,
         recovery.publication, requests, registrations, jobs, [supervisor, ctest, cmake, process.execPath], recovery.leaves);
     const proofs = recovery?.probes && verifierProofs(dir, requests, session, recovery);

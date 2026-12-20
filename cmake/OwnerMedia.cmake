@@ -39,15 +39,6 @@ function(pc_profile_media)
     endif()
     owner_media(${NXVM_PRODUCT_ARTIFACT_NAME} setup ${PROJECT_CURRENT_VM_ARTIFACT_TARGET}
         nxvm-deployed-boot-probe nxvm-private-desktop 202)
-    if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "model40")
-        # Within the scheduler's PC media lease, overlap the one turbo boot
-        # with Standard Setup on its private desktop. Both disks use overlays.
-        owner_properties("integration.vm-profile-floppy-boot-matrix.${NXVM_PRODUCT_PROFILE}.ini"
-            mydeskpro386.integration/setup PROPERTIES RUN_SERIAL FALSE)
-        owner_properties(integration.vm-model40-console-ini-smoke
-            integration.vm-model40-frame-start-smoke integration.vm-ini-cmos-seed-smoke
-            integration.session-ini-status-smoke PROPERTIES RUN_SERIAL TRUE)
-    endif()
 endfunction()
 
 if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")

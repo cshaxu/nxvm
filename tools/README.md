@@ -133,8 +133,8 @@ The App command builds its candidate and test support and runs that App's
 whole unit and integration inventory. It does not claim a public pass.
 
 For **one App including the baseline**, run just one stack command.
-For **all nine**, use the union once. Do not chain the examples together
-or run nine stack commands to time a combined acceptance.
+For **all eight**, use the union once. Do not chain the examples together
+or run eight stack commands to time a combined acceptance.
 
 ```cmd
 tools\test.cmd stack my5160
@@ -146,7 +146,6 @@ tools\test.cmd full
 | nxvm | Default PC, x86 and x64, including x64 WHP |
 | my5160 | XT and its profile boot |
 | my5170 | AT and its profile boot |
-| mydeskpro386 | Model 40 and both self-test probes |
 | mypc110 | DSTN, Soft and x64 WHP |
 | myob300 | Soft and x64 WHP |
 | mynes | Console, window and owner cartridges |
@@ -155,7 +154,7 @@ tools\test.cmd full
 
 The PC family shares CMake fixture declarations. Only selected targets and
 their dependencies are requested. App units run on both supported widths.
-XT, AT and Model 40 add profile integrations on x64. One Ninja tree per ABI owns all products and
+XT and AT add profile integrations on x64. One Ninja tree per ABI owns all products and
 component tests. Every owner contributes one inventory. An isolated
 package check validates its independent Ninja dependencies on contract
 changes without repeating the same native corpus. For explicit isolation

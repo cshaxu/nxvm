@@ -22,7 +22,7 @@ function resources(row, test) {
     if (name.includes('/real-firmware-')) locks.add('pc110-firmware');
     if (name.includes('dstn-cmos') || name.endsWith('/service-resume')) locks.add('pc110-cmos');
     if (name.startsWith('mynes.integration.')) locks.add(row.id + ':nes-work');
-    if (name.includes('vm-ini-cmos-seed') || /session-ini-status|pc-product-ini-identity|model40-console-ini/.test(name))
+    if (name.includes('vm-ini-cmos-seed') || /session-ini-status|pc-product-ini-identity/.test(name))
         locks.add(row.id + ':ini');
     // Private owner sessions use their own desktop and overlay. Only
     // registrations sharing a writable profile need a profile lease.

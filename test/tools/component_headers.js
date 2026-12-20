@@ -88,9 +88,8 @@ function check(files, file, source) {
     for (const [, raw] of includes(source)) {
         const match = /^(?:"([^"]+)"|<([^>]+)>)\s*$/.exec(raw);
         if (raw === 'VM_PRODUCT_BINDING_HEADER' &&
-            ['test/app-my5170/integration/ini_cmos_seed_smoke.c',
-                'test/app-mydeskpro386/integration/ini_cmos_seed_smoke.c'].includes(file)) {
-            for (const app of ['nxvm', 'my5160', 'my5170', 'mydeskpro386']) {
+            file === 'test/app-my5170/integration/ini_cmos_seed_smoke.c') {
+            for (const app of ['nxvm', 'my5160', 'my5170']) {
                 const dir = 'src/app-' + app;
                 const binding = 'app-' + app + '/product_binding_interface.h';
                 assert(fs.readFileSync(dir + '/CMakeLists.txt', 'utf8').includes('set(NXVM_PRODUCT_BINDING_HEADER ' + binding + ')'));

@@ -8,7 +8,7 @@ function owns(app, arch, name, labels) {
     if (labels.includes('unit')) return labels.includes(app) || labels.includes('app-' + app);
     if (name === 'repository.myob300-desktop-data') return app === 'myob300';
     if (!labels.includes('integration')) return false;
-    if (['my5160', 'my5170', 'mydeskpro386'].includes(app))
+    if (['my5160', 'my5170'].includes(app))
         return arch === 'x64' && (name.startsWith('integration.') || name === app + '.integration/setup');
     if (app === 'nxvm' && name.startsWith('integration.'))
         return name !== 'integration.x86-nxvm-board-contract-whp';

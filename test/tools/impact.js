@@ -20,7 +20,7 @@ for (const dir of ['src/app-runos', 'test/app-runos', 'cmake/runos', 'tools/runo
 // Private backend edits, mixed roots, common ABI and missing baseline.
 const pc = ['nxvm', 'myob300', 'mypc110'];
 const native = [...pc.map(k => 'assets/' + k + '/' + k + '_whp.exe'), products[0]];
-const soft = [...pc, 'my5160', 'my5170', 'mydeskpro386', 'myraidenii'].flatMap(k =>
+const soft = [...pc, 'my5160', 'my5170', 'myraidenii'].flatMap(k =>
     ['x86', 'x64'].map(a => 'assets/' + k + '/' + k + '_' + a + '.exe'));
 const roster = [...native, ...soft, 'assets/mynes/mynes_x64.exe', 'assets/mynes/mynes_x86.exe'];
 const whp = ['src/x86-core-whp/executor.c', 'test/x86-core-whp/integration/machine_smoke.c'];

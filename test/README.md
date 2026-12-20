@@ -13,7 +13,7 @@ Independent package instances retain their own graph identity.
 | [x86-ibmpc](x86-ibmpc/) | Shared PC command, keyboard and process-entry tests. |
 | [x86-nxvm](x86-nxvm/) | NXVM information/speed contract tests. |
 | [core](core/) | NXVM-family chips, execution, boards, machine/Product adapters and their common setup/integration support. |
-| app-my5160, app-my5170, app-mydeskpro386, app-nxvm | Fixed-App assertions and App-owned integration/diagnostic cases. |
+| app-my5160, app-my5170, app-nxvm | Fixed-App assertions and App-owned integration/diagnostic cases. |
 | [app-mynes](app-mynes/) | MyNES unit, integration and diagnostic cases; no PC-package dependency. |
 
 Each shared package owns an independent CMake registration and its own

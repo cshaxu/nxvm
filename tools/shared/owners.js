@@ -6,7 +6,7 @@ const { hash } = require('./publication.js');
 const { apps } = require('./layers.js');
 const packages = ['lib', 'emulator', 'x86-debug', 'x86-ibmpc',
     'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'x86-nxvm'];
-const profiles = { xt: 'my5160', at: 'my5170', model: 'mydeskpro386', runos: 'runos' };
+const profiles = { xt: 'my5160', at: 'my5170', runos: 'runos' };
 
 function owner(id, name, labels) {
     const key = id.split('.')[0].slice(4);

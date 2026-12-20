@@ -11,7 +11,7 @@ const consumers = {
     'x86-core-base': ['x86-core-soft', 'x86-core-whp'],
     'x86-core-soft': ['x86-nxvm', 'myraidenii'],
     'x86-core-whp': ['nxvm', 'myob300', 'mypc110', 'runos'],
-    'x86-nxvm': ['nxvm', 'my5160', 'my5170', 'mydeskpro386', 'myob300', 'mypc110', 'runos']
+    'x86-nxvm': ['nxvm', 'my5160', 'my5170', 'myob300', 'mypc110', 'runos']
 };
 const apps = new Set(Object.values(consumers).flat().filter(k => !Object.hasOwn(consumers, k)));
 
@@ -31,8 +31,8 @@ function roots(files) {
         const path = file.split('/');
         if (path[0] === 'docs') continue;
         if (path[0] === 'assets' && path[1] !== 'runos') return [];
-        if (/^(src|test)\/app-(nxvm|my5160|my5170|mydeskpro386)\/(CMakeLists\.txt|firmware\/|integration\/)/.test(file))
-            for (const pc of ['nxvm', 'my5160', 'my5170', 'mydeskpro386']) owners.add(pc);
+        if (/^(src|test)\/app-(nxvm|my5160|my5170)\/(CMakeLists\.txt|firmware\/|integration\/)/.test(file))
+            for (const pc of ['nxvm', 'my5160', 'my5170']) owners.add(pc);
         if (file === 'test/app-myob300/integration/desktop_native.c') owners.add('mypc110');
         if (['src', 'test'].includes(path[0])) {
             if (Object.hasOwn(consumers, path[1])) owners.add(path[1]);

@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { owns, graphsForApp } = require('../../tools/shared/application.js');
-const apps = ['nxvm', 'my5160', 'my5170', 'mydeskpro386', 'mypc110', 'myob300', 'mynes', 'myraidenii', 'runos'];
+const apps = ['nxvm', 'my5160', 'my5170', 'mypc110', 'myob300', 'mynes', 'myraidenii', 'runos'];
 for (const app of apps) {
     const labels = ['unit', 'app-' + app];
     const name = app + '.unit';
@@ -40,9 +40,10 @@ assert.deepEqual(receivers(row.id, 'mypc110'), ['mypc110']);
 assert.deepEqual(receivers('x64-common', undefined, 'lib'), ['lib']);
 assert.deepEqual(receivers('x64-xt', undefined, undefined, [], []), ['my5160']);
 assert(!receivers('x86-default', undefined, undefined, [], []).includes('x86-core-whp'));
-const canonical = ['default', 'xt', 'at', 'model', 'runos'].flatMap(key =>
+const canonical = ['default', 'xt', 'at', 'runos'].flatMap(key =>
     receivers('x64-' + key, undefined, undefined, [], []));
-assert.equal(canonical.length, 18);
+assert.deepEqual(new Set(canonical), new Set([...apps, 'repository', 'lib', 'emulator',
+    'x86-debug', 'x86-ibmpc', 'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'x86-nxvm']));
 assert.equal(new Set(canonical).size, canonical.length);
 const native = receivers(row.id, undefined, undefined, whp, [{ ...row, app: 'nxvm', whp: true }]);
 assert(native.includes('x86-nxvm') && native.includes('x86-core-whp'));

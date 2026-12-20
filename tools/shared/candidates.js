@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { hash, inspect } = require('./publication.js');
 const read = file => fs.readFileSync(file, 'utf8');
-const banners = { nxvm: "Neko's x86 Virtual Machine", mydeskpro386: 'MyDeskPro386',
+const banners = { nxvm: "Neko's x86 Virtual Machine",
     mypc110: 'MyPC110', myob300: 'MyOB300', mynes: 'MyNES', myraidenii: 'MyRaidenII', runos: 'RunOS' };
 
 function identity(app) {
