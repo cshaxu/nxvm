@@ -249,6 +249,7 @@ lib_status x86_core_executor_reset(x86_core_executor *executor)
                 WHvPartitionPropertyCodeExceptionExitBitmap, &disabled, sizeof(disabled))))
             return LIB_STATUS_UNSUPPORTED;
     }
+    executor->store.dirty = LIB_FALSE;
     if (FAILED(WHvCreateVirtualProcessor(executor->partition, 0u, 0u)))
         return LIB_STATUS_IO_ERROR;
     executor->created = LIB_TRUE;
@@ -606,6 +607,10 @@ lib_status x86_core_executor_capture_state(const x86_core_executor *executor,
     }
     if (FAILED(WHvGetVirtualProcessorRegisters(executor->partition, 0u, names, 3u, values)))
         return LIB_STATUS_IO_ERROR;
+    if (executor->store.dirty) {
+        values[1] = executor->store.committed[STORE_IP];
+        values[2] = executor->store.committed[STORE_FLAGS];
+    }
     *out = (x86_core_cpu_state){values[0].Segment.Selector, (lib_u32)values[0].Segment.Base,
         values[1].Reg32, values[2].Reg32, executor->readiness != WHP_READY};
     return LIB_STATUS_OK;
@@ -654,6 +659,7 @@ static lib_status whp_request(x86_core_executor *executor)
         .Vector = pending.vector
     };
     executor->store.remaining = 0u;
+    if (whp_store_flush(&executor->store, executor->partition) != LIB_STATUS_OK) return LIB_STATUS_IO_ERROR;
     return FAILED(WHvRequestInterrupt(executor->partition, &message, sizeof(message))) ?
         LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
@@ -669,9 +675,17 @@ static lib_status whp_interrupt(x86_core_executor *executor)
         executor->devices.interrupt_pending(executor->owner);
 
     if (!executor->nmi && !irq) return LIB_STATUS_OK;
-    executor->store.remaining = 0u;
+    /* After a live IF=0 observation, scalar execution cannot enable
+     * interrupts. Keep the hardware window armed through that grant.
+     * NMI and the first return to hardware still take the live path. */
+    if (!executor->nmi && executor->window_requested && executor->store.dirty &&
+        !(executor->store.committed[STORE_FLAGS].Reg32 & 0x200u)) return LIB_STATUS_OK;
+    if (whp_store_flush(&executor->store, executor->partition) != LIB_STATUS_OK) return LIB_STATUS_IO_ERROR;
     if (FAILED(WHvGetVirtualProcessorRegisters(executor->partition, 0u, names, 3u, values)))
         return LIB_STATUS_IO_ERROR;
+    if (!executor->nmi && executor->window_requested && !(values[0].Reg64 & 0x200u) &&
+        !values[1].PendingInterruption.InterruptionPending) return LIB_STATUS_OK;
+    executor->store.remaining = 0u;
     if (values[1].PendingInterruption.InterruptionPending) return LIB_STATUS_OK;
     if (executor->nmi && !values[2].InterruptState.NmiMasked) {
         executor->nmi = LIB_FALSE;
@@ -844,9 +858,12 @@ lib_status x86_core_executor_run(x86_core_executor *executor,
         reason = X86_CORE_EXIT_TRANSFER;
         executor->previous_input = LIB_FALSE;
     } else {
-        status = whp_enter(executor, budget_us, &event);
+        status = whp_store_flush(&executor->store, executor->partition);
+        if (status == LIB_STATUS_OK) status = whp_enter(executor, budget_us, &event);
         if (status == LIB_STATUS_OK) status = whp_complete_exit(executor, &event, &reason);
-        if (status == LIB_STATUS_OK && !executor->window_requested && !management->input)
+        if (status == LIB_STATUS_OK && !management->input &&
+            (!executor->window_requested || (event.VpContext.ExecutionState.Cr0Pe &&
+            event.ExitReason == WHvRunVpExitReasonMemoryAccess && !(event.VpContext.Rflags & 0x200u))))
             whp_store_observe(&executor->store, &event);
     }
     if (status != LIB_STATUS_OK) return status;

@@ -5,10 +5,10 @@
 #include "x86-core-base/machine/memory_map_interface.h"
 
 /* One VP, flat 32-bit paging or conventional real-mode segments below 1 MiB.
- * A native transfer seeds at most 63 owner-controlled continuations.
+ * A native transfer seeds at most 1023 owner-controlled continuations.
  * Each additional transfer returns to Machine before the next iteration. */
 enum {
-    STORE_LIMIT = 63, PAGE_MASK = 4095,
+    STORE_LIMIT = 1023, PAGE_MASK = 4095,
     PAGE_ACCESSED_PRESENT = 0x21, PAGE_LARGE = 0x80, PAGE_DIRTY = 0x40,
     FLAG_TRACE_RESUME_VM = 0x30100
 };
@@ -92,24 +92,27 @@ static lib_u8 fast_width(const lib_u8 *bytes, lib_u8 count)
 /* Exit bytes guide admission only. The proven live page supplies the
  * instructions. Leave paired reads to their following store so the
  * specialized latch and stack-spill paths get first refusal. */
-static lib_bool memory_candidate(const WHV_MEMORY_ACCESS_CONTEXT *memory)
+static lib_bool memory_candidate(const WHV_MEMORY_ACCESS_CONTEXT *memory, lib_bool real)
 {
     const lib_u8 *op = memory->InstructionBytes;
     const lib_u8 count = memory->InstructionByteCount;
     if (!count || memory->AccessInfo.AccessType == WHvMemoryAccessExecute) return LIB_FALSE;
     if (op[0] == 0xf3u) return LIB_TRUE;
     if (memory->AccessInfo.AccessType == WHvMemoryAccessRead)
-        return (op[0] & 0xfeu) == 0xacu || (count >= 3u && (op[0] & 0xfeu) == 0x8au &&
-            (op[1] & 0xc0u) == 0u && (op[2] & 0xf0u) == 0x40u);
+        return (op[0] & 0xfeu) == 0xacu || (count >= 2u && (op[0] & 0xfeu) == 0x8au &&
+            (op[1] & 0xc0u) == 0u && (!real || (count >= 3u && (op[2] & 0xf0u) == 0x40u)));
     return LIB_TRUE;
 }
 
 static lib_bool port_candidate(const WHV_X64_IO_PORT_ACCESS_CONTEXT *io)
 {
-    if (io->AccessInfo.StringOp && io->AccessInfo.RepPrefix) return LIB_TRUE;
+    if (io->AccessInfo.StringOp) return io->AccessInfo.RepPrefix;
+    if (io->AccessInfo.IsWrite && io->AccessInfo.AccessSize <= 2u) return LIB_TRUE;
     const lib_u8 *code = io->InstructionBytes;
     const lib_u8 count = io->InstructionByteCount;
     const lib_u8 first = count && code[0] == 0x66u ? 1u : 0u;
+    if (count > first && (code[first] & 0xfcu) == 0xecu && count > first + 1u &&
+        (code[first + 1u] == 0xc2u || code[first + 1u] == 0xc3u)) return LIB_TRUE;
     if (count <= first || (code[first] & 0xfcu) != 0xecu) return LIB_FALSE;
     lib_u8 next = first + 1u;
     if (count > next && code[next] == 0x66u) ++next;
@@ -139,7 +142,7 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
         const WHV_MEMORY_ACCESS_CONTEXT *memory = &event->MemoryAccess;
         if (event->ExitReason != WHvRunVpExitReasonMemoryAccess ||
             !memory->AccessInfo.GpaUnmapped || memory->Gpa > LIB_UINT32_MAX ||
-            !memory_candidate(memory)) return;
+            !memory_candidate(memory, store->real)) return;
         store->destination = (lib_u32)memory->Gpa;
         if (!store->real && memory->AccessInfo.AccessType == WHvMemoryAccessWrite && x86_address_offset(vp->Rip) <= 4090u)
             store->width = fast_width(memory->InstructionBytes, memory->InstructionByteCount);
@@ -310,6 +313,7 @@ static lib_bool begin_store(whp_store *store, WHV_PARTITION_HANDLE partition,
             !conventional(&v[DS].Segment) || !conventional(&v[SS].Segment) ||
             !conventional(&v[ES].Segment)) return LIB_FALSE;
         store->code.physical = store->instruction;
+        store->first_code = plain(map, store->instruction & ~4095u);
         store->kind = STORE_SCALAR;
         return LIB_TRUE;
     }
@@ -326,6 +330,10 @@ static lib_bool begin_store(whp_store *store, WHV_PARTITION_HANDLE partition,
         store->source.directory = LIB_NULL;
         store->target.directory = LIB_NULL;
         store->scratch.directory = LIB_NULL;
+        store->first_code = code - x86_address_offset(store->instruction);
+        store->used = 0u;
+        store->writable_page = 0u;
+        store->adjacent.directory = LIB_NULL;
         return data_segment(&v[ES].Segment, LIB_FALSE);
     }
     lib_u32 address = v[store->dest].Reg32;
@@ -464,8 +472,10 @@ static lib_bool resolve(whp_store *s, whp_translation *page, WHV_PARTITION_HANDL
     }
     page->linear = address & ~4095u;
     page->write = write;
-    return prove(page, partition, map, root, address,
-        write ? WHvTranslateGvaFlagValidateWrite : WHvTranslateGvaFlagValidateRead);
+    if (!prove(page, partition, map, root, address,
+        write ? WHvTranslateGvaFlagValidateWrite : WHvTranslateGvaFlagValidateRead)) return LIB_FALSE;
+    page->region = x86_core_memory_map_page(map, page->physical & ~4095u);
+    return LIB_TRUE;
 }
 
 static lib_bool ram_operand(whp_store *s, WHV_PARTITION_HANDLE partition,
@@ -491,11 +501,20 @@ static lib_bool ram_operand(whp_store *s, WHV_PARTITION_HANDLE partition,
     return LIB_TRUE;
 }
 
+lib_status whp_store_flush(whp_store *s, WHV_PARTITION_HANDLE partition)
+{
+    if (!s->dirty) return LIB_STATUS_OK;
+    if (FAILED(WHvSetVirtualProcessorRegisters(partition, 0u, names, FLAGS + 1u, s->committed)))
+        return LIB_STATUS_IO_ERROR;
+    s->dirty = LIB_FALSE;
+    return LIB_STATUS_OK;
+}
+
 static lib_status commit_operand(whp_store *s, WHV_PARTITION_HANDLE partition,
     const x86_core_devices *devices, void *owner, whp_operand *op,
     lib_u8 *destination, lib_bool *completed)
 {
-    const lib_u16 port = (lib_u16)s->destination;
+    const lib_u16 port = s->registers[2].Reg16;
     if (op->action == OPERAND_COMPARE) {
         op->mask = op->value;
         op->value = 0u;
@@ -506,28 +525,21 @@ static lib_status commit_operand(whp_store *s, WHV_PARTITION_HANDLE partition,
     if (status != LIB_STATUS_OK) return status;
     if (destination) lib_memory_copy(destination, &op->value, op->bytes);
     else if (!op->write) whp_scalar_result(s->registers, op, op->value);
-    const HRESULT hr = WHvSetVirtualProcessorRegisters(partition, 0u, names, FLAGS + 1u, s->registers);
+    lib_memory_copy(s->committed, s->registers, sizeof(s->committed));
+    s->dirty = LIB_TRUE;
+    if (s->real) status = whp_store_flush(s, partition);
     if (op->port) s->bus->complete(owner, port, op->bytes, op->write);
-    if (FAILED(hr)) return LIB_STATUS_IO_ERROR;
+    if (status != LIB_STATUS_OK) return status;
     *completed = LIB_TRUE;
     return LIB_STATUS_OK;
 }
 
-/* Stage one ordinary RAM update, or two disjoint updates in real mode.
- * Until all translations are proven, only exact reads see the staged
- * value. A partial alias, excess write or table alias ends the attempt. */
+/* Tentative plain RAM changes are published only at a device boundary. */
 typedef struct pending_update {
     lib_u8 *data;
     lib_u32 value;
     lib_u8 bytes;
 } pending_update;
-
-static lib_bool overlaps(const pending_update *updates)
-{
-    const lib_uptr a = lib_pointer_to_uptr(updates[0].data);
-    const lib_uptr b = lib_pointer_to_uptr(updates[1].data);
-    return a - b < updates[1].bytes || b - a < updates[0].bytes;
-}
 
 static lib_bool distinct(const pending_update *update, const whp_translation *walk)
 {
@@ -535,44 +547,172 @@ static lib_bool distinct(const pending_update *update, const whp_translation *wa
 }
 
 static lib_bool stage(whp_store *s, x86_core_memory_map *map, const whp_operand *op,
-    pending_update *update)
+    x86_core_region page)
 {
-    const x86_core_region page = x86_core_memory_map_page(map, op->address & ~4095u);
     if (!page.backing || !page.writable || page.parity_map ||
         page.backing != x86_core_memory_map_storage(map).backing + (op->address & ~4095u) ||
-        lib_pointer_to_uptr(plain(map, s->code.physical)) - page.backing < 4096u)
+        lib_pointer_to_uptr(s->first_code) - page.backing < 4096u)
         return LIB_FALSE;
-    if (!s->real && (!separate(&s->code, page.backing) || !separate(&s->scratch, page.backing)))
+    if (!s->real && (!separate(&s->code, page.backing) ||
+        (s->adjacent.directory && (!separate(&s->adjacent, page.backing) ||
+        lib_pointer_to_uptr(s->second_code) - page.backing < 4096u))))
         return LIB_FALSE;
-    update->data = lib_uptr_to_pointer(page.backing + x86_address_offset(op->address));
-    update->bytes = op->bytes;
-    if (op->action == OPERAND_MOV) update->value = op->value;
-    else {
-        lib_u32 prior = 0u;
-        lib_memory_copy(&prior, update->data, op->bytes);
-        update->value = whp_scalar_modify(s->registers, op, prior);
+    if (!s->real) {
+        for (lib_u8 i = 0u; i < s->used; ++i)
+            if (!separate(&s->pages[i], page.backing)) return LIB_FALSE;
+        s->writable_page = page.backing;
     }
     return LIB_TRUE;
 }
 
-static lib_bool read_ram(whp_store *s, x86_core_memory_map *map, const whp_operand *op,
+static lib_bool read_ram(whp_store *s, x86_core_region page, whp_operand *op,
     const pending_update *updates, lib_u8 count)
 {
-    const lib_u8 *data = plain(map, op->address);
-    if (!data) return LIB_FALSE;
+    if (!page.backing || page.parity_map) return LIB_FALSE;
+    const lib_u8 *data = lib_uptr_to_pointer(page.backing + x86_address_offset(op->address));
     lib_u32 value = 0u;
     const lib_uptr start = lib_pointer_to_uptr(data);
     for (lib_u8 i = 0u; i < count; ++i) {
         const pending_update *update = &updates[i];
         const lib_uptr prior = lib_pointer_to_uptr(update->data);
         if (start - prior >= update->bytes && prior - start >= op->bytes) continue;
-        if (data != update->data || op->bytes != update->bytes) return LIB_FALSE;
-        whp_scalar_result(s->registers, op, update->value);
-        return LIB_TRUE;
+        if (op->bytes > update->bytes || start - prior > (lib_uptr)(update->bytes - op->bytes))
+            return LIB_FALSE;
+        data = (const lib_u8 *)&update->value + (start - prior);
+        break;
     }
-    lib_memory_copy(&value, data, op->bytes);
-    whp_scalar_result(s->registers, op, value);
+    if (op->bytes == 4u) value = word(data);
+    else if (op->bytes == 1u) value = *data;
+    else lib_memory_copy(&value, data, 2u);
+    if (op->action == OPERAND_PUSH) {
+        s->registers[4].Reg64 = s->registers[4].Reg32 - 4u;
+        *op = (whp_operand){.stack = LIB_TRUE, .write = LIB_TRUE, .bytes = 4u,
+            .value = value, .address = s->registers[4].Reg32};
+    } else whp_scalar_result(s->registers, op, value);
     return LIB_TRUE;
+}
+
+/* Near helpers can straddle a code-page boundary. Validate the new
+ * instruction page independently, including against uncommitted stores. */
+static const lib_u8 *instruction_page(whp_store *s, WHV_PARTITION_HANDLE partition,
+    x86_core_memory_map *map, lib_u32 linear, const pending_update *updates, lib_u8 count)
+{
+    if (!((linear ^ s->instruction) & ~4095u)) return s->first_code;
+    if (s->real) return LIB_NULL;
+    whp_translation *next = &s->adjacent;
+    if (!next->directory) {
+        if (!prove(next, partition, map, s->registers[CR3].Reg32, linear,
+                WHvTranslateGvaFlagValidateExecute)) return LIB_NULL;
+        s->writable_page = 0u;
+        next->linear = linear & ~4095u;
+        s->second_code = plain(map, next->physical & ~4095u);
+    } else if (next->linear != (linear & ~4095u) || !unchanged(next)) return LIB_NULL;
+    const lib_u8 *page = s->second_code;
+    for (lib_u8 i = 0; i < count; ++i)
+        if (!distinct(&updates[i], next) ||
+            lib_pointer_to_uptr(updates[i].data) - lib_pointer_to_uptr(page) < 4096u)
+            return LIB_NULL;
+    return page;
+}
+
+static whp_translation *operand_page(whp_store *s, const whp_operand *op)
+{
+    if (s->real) return &s->target;
+    for (lib_u8 i = 0u; i < s->used; ++i) {
+        whp_translation *page = &s->pages[i];
+        if (page->linear == (op->address & ~4095u) && page->write == op->write)
+            return page;
+    }
+    if (s->used == sizeof(s->pages) / sizeof(s->pages[0])) return LIB_NULL;
+    whp_translation *page = &s->pages[s->used++];
+    page->directory = LIB_NULL;
+    return page;
+}
+
+enum { MAX_UPDATES = 24 };
+
+static lib_bool save_update(whp_store *s, x86_core_memory_map *map,
+    const whp_operand *op, pending_update *updates, lib_u8 *count, const whp_translation *walk)
+{
+    const lib_uptr base = walk->region.backing;
+    if ((s->real || !base || s->writable_page != base) && !stage(s, map, op, walk->region))
+        return LIB_FALSE;
+    pending_update entry = {
+        .data = lib_uptr_to_pointer(base + x86_address_offset(op->address)), .bytes = op->bytes
+    };
+    const lib_uptr a = lib_pointer_to_uptr(entry.data);
+    lib_u32 prior = 0u;
+    lib_u8 index = 0u;
+    for (; index < *count; ++index) {
+        const lib_uptr b = lib_pointer_to_uptr(updates[index].data);
+        if (a - b >= updates[index].bytes && b - a >= entry.bytes) continue;
+        if (s->real || a != b || entry.bytes != updates[index].bytes) return LIB_FALSE;
+        prior = updates[index].value;
+        break;
+    }
+    if (index == *count) {
+        if (*count == (s->real ? 2u : MAX_UPDATES)) return LIB_FALSE;
+        if (op->action != OPERAND_MOV) lib_memory_copy(&prior, entry.data, entry.bytes);
+        ++*count;
+    }
+    entry.value = op->action == OPERAND_MOV ? op->value :
+        whp_scalar_modify(s->registers, op, prior);
+    updates[index] = entry;
+    return LIB_TRUE;
+}
+
+enum operand_route { STOP_GRANT, LOCAL_OPERAND, DEVICE_OPERAND };
+
+static enum operand_route route_memory(whp_store *s, WHV_PARTITION_HANDLE partition,
+    x86_core_memory_map *map, whp_operand *op, pending_update *updates,
+    lib_u8 *count, lib_bool mixed)
+{
+    const lib_u8 prior = s->used;
+    whp_translation *walk = operand_page(s, op);
+    if (!walk || !resolve(s, walk, partition, map, s->registers[CR3].Reg32,
+            op->address, op->bytes, op->write)) return STOP_GRANT;
+    /* A new walk invalidates the stack proof. Existing walks were
+     * already checked when each plain write was staged. */
+    if (s->used != prior) {
+        s->writable_page = 0u;
+        for (lib_u8 i = 0; i < *count; ++i)
+            if (!distinct(&updates[i], walk)) return STOP_GRANT;
+    }
+    op->address = walk->physical;
+    if (s->real) walk->region = x86_core_memory_map_page(map, op->address & ~4095u);
+    const lib_bool original = !s->port && !((op->address ^ s->destination) & ~4095u);
+    if (original || (mixed && !walk->region.backing)) {
+        if (op->stack) return STOP_GRANT;
+        return op->action == OPERAND_MOV || (!op->write && op->action == OPERAND_COMPARE) ?
+            DEVICE_OPERAND : STOP_GRANT;
+    }
+    if (op->from_ram || op->action == OPERAND_COMPARE) return STOP_GRANT;
+    const lib_bool ok = op->write ? save_update(s, map, op, updates, count, walk) :
+        read_ram(s, walk->region, op, updates, *count);
+    return ok ? LOCAL_OPERAND : STOP_GRANT;
+}
+
+static lib_bool decode_next(whp_store *s, WHV_PARTITION_HANDLE partition,
+    x86_core_memory_map *map, whp_operand *op, const pending_update *updates, lib_u8 count)
+{
+    const lib_u32 ip = s->registers[IP].Reg32;
+    if (s->real && ip > 65520u) return LIB_FALSE;
+    const lib_u32 linear = s->code_base + ip;
+    const lib_u8 *page = instruction_page(s, partition, map, linear, updates, count);
+    if (!page) return LIB_FALSE;
+    const lib_u32 offset = x86_address_offset(linear);
+    const lib_u8 *code = page + offset;
+    lib_u8 joined[15];
+    lib_u32 available = 4096u - offset;
+    if (!s->real && available < sizeof(joined) && linear <= LIB_UINT32_MAX - 14u) {
+        const lib_u8 *tail = instruction_page(s, partition, map, linear + available, updates, count);
+        if (!tail) return LIB_FALSE;
+        lib_memory_copy(joined, code, available);
+        lib_memory_copy(joined + available, tail, sizeof(joined) - available);
+        code = joined;
+        available = sizeof(joined);
+    }
+    return whp_scalar_step(s->registers, code, available, op);
 }
 
 /* At most one bus operation. Keep all intermediate state local until
@@ -581,45 +721,32 @@ static lib_status scalar_transfer(whp_store *s, WHV_PARTITION_HANDLE partition,
     x86_core_memory_map *map, const x86_core_devices *devices, void *owner, lib_bool *completed)
 {
     WHV_REGISTER_VALUE *v = s->registers;
-    const lib_u8 *page = plain(map, s->code.physical & ~4095u);
-    pending_update updates[2];
+    pending_update updates[MAX_UPDATES];
     lib_u8 count = 0u;
-    if (!page) return LIB_STATUS_OK;
-    for (lib_u8 i = 0u; i < 16u; ++i) {
-        if (s->real && v[IP].Reg32 > 65520u) break;
-        const lib_u32 linear = s->code_base + v[IP].Reg32;
-        if ((linear ^ s->instruction) & ~4095u) break;
-        const lib_u32 offset = x86_address_offset(linear);
+    const lib_bool mixed = !s->real && s->bus && devices->memory;
+    for (lib_u8 i = 0u; i < (s->real ? 16u : 96u); ++i) {
         whp_operand op = {0};
-        if (!whp_scalar_step(v, page + offset, 4096u - offset, &op)) break;
+        if (!decode_next(s, partition, map, &op, updates, count)) break;
         if (!op.bytes) continue;
         lib_u8 *destination = LIB_NULL;
         if (op.port) {
-            if (!s->port || v[2].Reg16 != s->destination ||
-                s->destination + op.bytes > 65536u) break;
+            if (s->real || !s->bus || (lib_u32)v[2].Reg16 + op.bytes > 65536u) break;
         } else {
-            whp_translation *walk = op.write ? &s->target : &s->source;
-            if (op.write && !count) walk = &s->scratch;
-            if (!resolve(s, walk, partition, map, v[CR3].Reg32, op.address, op.bytes, op.write))
-                break;
-            if (!s->real && count && !distinct(updates, walk)) break;
-            op.address = walk->physical;
-            if (s->port || ((op.address ^ s->destination) & ~4095u)) {
-                if (op.from_ram || op.action == OPERAND_COMPARE) break;
-                if (op.write) {
-                    if (count >= (s->real ? 2u : 1u) || !stage(s, map, &op, &updates[count])) break;
-                    if (count && overlaps(updates)) break;
-                    ++count;
-                } else if (!read_ram(s, map, &op, updates, count)) break;
-                continue;
-            }
-            if (op.write && op.action != OPERAND_MOV) break;
+            const lib_bool push = op.action == OPERAND_PUSH;
+            enum operand_route route = route_memory(s, partition, map, &op, updates, &count, mixed);
+            /* PUSH r/m reads the source before decrementing ESP. Both
+             * addresses must be plain RAM before the stack can change. */
+            if (push && route == LOCAL_OPERAND)
+                route = route_memory(s, partition, map, &op, updates, &count, mixed);
+            if (route == STOP_GRANT) break;
+            if (route == LOCAL_OPERAND) continue;
         }
         if (op.from_ram || op.to_ram) {
             if (count || !ram_operand(s, partition, map, &op, &destination)) break;
         }
         for (lib_u8 j = 0u; j < count; ++j)
-            lib_memory_copy(updates[j].data, &updates[j].value, updates[j].bytes);
+            if (updates[j].bytes == 4u) lib_memory_copy(updates[j].data, &updates[j].value, 4u);
+            else lib_memory_copy(updates[j].data, &updates[j].value, updates[j].bytes);
         return commit_operand(s, partition, devices, owner, &op, destination, completed);
     }
     return LIB_STATUS_OK;
@@ -635,6 +762,9 @@ lib_status whp_store_next(whp_store *store, WHV_PARTITION_HANDLE partition,
     lib_status status = store->kind == STORE_SCALAR ?
         scalar_transfer(store, partition, map, devices, owner, completed) :
         transfer(store, partition, map, devices, owner, completed);
-    if (*completed) store->remaining = available - 1u;
+    if (*completed) {
+        const lib_bool extended = !store->real && store->kind == STORE_SCALAR;
+        store->remaining = !extended && available == STORE_LIMIT ? 62u : available - 1u;
+    }
     return status;
 }

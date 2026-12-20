@@ -3,14 +3,15 @@
 
 #include "x86-core-whp/store.h"
 
-enum { IP = 8, FLAGS, DS, SS, DEBUG, PENDING, INTERRUPT, CR0, CR3, CR4, ES };
+enum { IP = STORE_IP, FLAGS = STORE_FLAGS, DS, SS, DEBUG, PENDING, INTERRUPT, CR0, CR3, CR4, ES };
 
 typedef struct whp_operand {
     lib_u32 address, value, mask, start;
     lib_u8 repeat;
-    enum { OPERAND_MOV, OPERAND_STEP, OPERAND_ALU, OPERAND_BIT, OPERAND_COMPARE } action;
+    enum { OPERAND_MOV, OPERAND_STEP, OPERAND_ALU, OPERAND_BIT, OPERAND_COMPARE,
+        OPERAND_RETURN, OPERAND_REG_ALU, OPERAND_CMP_IMM, OPERAND_ZERO_EXTEND, OPERAND_PUSH } action;
     lib_u8 bytes, reg;
-    lib_bool write, port, from_ram, to_ram;
+    lib_bool write, stack, port, from_ram, to_ram;
 } whp_operand;
 
 /* Decode one instruction against uncommitted VP register values.

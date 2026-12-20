@@ -61,6 +61,7 @@ static lib_bool next(whp_store *store, x86_core_memory_map *map)
     const x86_core_devices bus = {.memory = memory};
     lib_bool hit = LIB_FALSE;
     lib_test_assert(whp_store_next(store, LIB_NULL, map, &bus, LIB_NULL, &hit) == LIB_STATUS_OK);
+    lib_test_assert(whp_store_flush(store, LIB_NULL) == LIB_STATUS_OK);
     return hit;
 }
 
@@ -181,6 +182,8 @@ static void calculations(void)
         {{0x9e},1, 0x9100,0,0,2, 0x9100,0,0xd5,0x91},
         {{0x9f},1, 0,0,0,0x93, 0x9300,0,0,0},
         {{0xd6},1, 0,0,0,3, 255,0,0,0},
+        {{0xd2,0xe8},2, 0x81,8,0,2, 0,0,0xc4,0x44},
+        {{0xd2,0xf8},2, 0x81,31,0,2, 255,0,0xc4,0x84},
         {{0xd1,0xc0},2, 0x80000000u,0,0,2, 1,0,0x801,0x801},
         {{0x0f,0xa4,0xc8,4},4, 1,0xf0000000u,0,2, 31,0,1,0},
         {{0x0f,0xbc,0xc1},3, 5,32,0,2, 5,0,64,0},
@@ -219,7 +222,73 @@ static lib_bool resume(whp_store *s, x86_core_memory_map *map)
     const x86_core_devices bus = {.memory = record};
     lib_bool hit = LIB_FALSE;
     lib_test_assert(whp_store_next(s, LIB_NULL, map, &bus, LIB_NULL, &hit) == LIB_STATUS_OK);
+    lib_test_assert(whp_store_flush(s, LIB_NULL) == LIB_STATUS_OK);
     return hit;
+}
+
+static void helper(x86_core_memory_map *map, lib_u32 *ram)
+{
+    /* PUSH [arg], CALL across page, MOV [EDI],AL. The helper reads
+     * the low half of a staged DWORD and returns after an IN. */
+    static const lib_u8 call[] = {
+        0xff,0x35,0,0x40,0,0, 0xe8,0xec,0x0e,0,0, 0x88,0x07
+    };
+    static const lib_u8 body[] = {0x66,0x8b,0x54,0x24,4,0xec,0xc2,4,0};
+    const x86_core_port_bus ports = {input, complete};
+    whp_store s = {.bus = &ports};
+    lib_memory_copy((lib_u8 *)ram + 0x109u, call, sizeof(call));
+    lib_memory_copy((lib_u8 *)ram + 0x1000u, body, sizeof(body));
+    ram[0x4000u / 4u] = 0xbeef0310u;
+    lib_u32 *stack = ram + 0x4100u / 4u;
+    stack[-1] = stack[-2] = 0x55u;
+    completions = 0u;
+    seed(&s);
+    registers[4].Reg32 = 0x4100u;
+    registers[7].Reg32 = address;
+    /* Absent target page must not commit either push. */
+    lib_test_assert(!resume(&s, map) && !transfers && !completions);
+    lib_test_assert(stack[-1] == 0x55u && stack[-2] == 0x55u);
+    lib_test_assert(registers[4].Reg32 == 0x4100u && registers[IP].Reg32 == 0x109u);
+    ram[0x3004u / 4u] = 0x1023u;
+    seed(&s);
+    lib_test_assert(resume(&s, map) && transfers == 1u && completions == 1u);
+    lib_test_assert(stack[-1] == 0xbeef0310u && stack[-2] == 0x114u);
+    lib_test_assert(registers[IP].Reg32 == 0x1006u && registers[4].Reg32 == 0x40f8u);
+    lib_test_assert(resume(&s, map) && transfers == 2u && sample == 0x69u);
+    lib_test_assert(registers[IP].Reg32 == 0x116u && registers[4].Reg32 == 0x4100u);
+}
+
+static void boundary(x86_core_memory_map *map, lib_u32 *ram)
+{
+    /* JMP to a short conditional branch split across two pages.
+     * Two changes of the same local must forward into MOVZX. */
+    static const lib_u8 tail[] = {
+        0x74,0, 0xff,0x45,0, 0xff,0x45,0, 0x0f,0xb6,0x45,0, 0x88,0x07
+    };
+    lib_u8 *code = (lib_u8 *)ram + 0x109u;
+    code[0] = 0xe9u;
+    code[1] = 0xf1u;
+    code[2] = 0x0eu;
+    code[3] = code[4] = 0u;
+    lib_memory_copy((lib_u8 *)ram + 0xfffu, tail, sizeof(tail));
+    whp_store s = {0};
+    seed(&s);
+    registers[7].Reg32 = address;
+    ram[0x4000u / 4u] = 0x1122u;
+    ram[0x3004u / 4u] = 0u;
+    lib_test_assert(!resume(&s, map) && !transfers && registers[IP].Reg32 == 0x109u);
+    ram[0x3004u / 4u] = 0x1023u;
+    seed(&s);
+    const x86_core_devices bus = {.memory = record};
+    lib_bool hit = LIB_FALSE;
+    lib_test_assert(whp_store_next(&s, LIB_NULL, map, &bus, LIB_NULL, &hit) == LIB_STATUS_OK);
+    lib_test_assert(hit && transfers == 1u && sample == 0x24u && s.dirty);
+    lib_test_assert(registers[IP].Reg32 == 0x109u);
+    ram[0x3004u / 4u] = 0u;
+    lib_test_assert(!resume(&s, map) && !s.dirty && transfers == 1u);
+    lib_test_assert(registers[IP].Reg32 == 0xfffu + sizeof(tail));
+    ram[0x3004u / 4u] = 0x1023u;
+    lib_test_assert(registers[0].Reg32 == 0x24u && ram[0x4000u / 4u] == 0x1124u);
 }
 
 static void cursor(whp_store *s, x86_core_memory_map *map, lib_u32 *ram)
@@ -366,6 +435,8 @@ int main(void)
     scalar(&store, map, (lib_u8 *)ram);
     calculations();
     cursor(&store, map, ram);
+    helper(map, ram);
+    boundary(map, ram);
     segmented(map, (lib_u8 *)ram);
     x86_core_memory_map_destroy(map);
     return 0;

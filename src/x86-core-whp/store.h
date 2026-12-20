@@ -13,7 +13,10 @@ typedef struct whp_translation {
     lib_u32 table_value;
     lib_u32 physical, linear;
     lib_bool write;
+    x86_core_region region;
 } whp_translation;
+
+enum { STORE_IP = 8, STORE_FLAGS };
 
 typedef struct whp_store {
     lib_u32 remaining;
@@ -29,9 +32,17 @@ typedef struct whp_store {
     lib_u8 *spill;
     lib_u8 loop[18];
     whp_translation code, source, target, scratch;
+    whp_translation adjacent, pages[12];
+    lib_u8 used;
+    lib_uptr writable_page;
+    const lib_u8 *first_code, *second_code;
     WHV_REGISTER_VALUE registers[19];
+    /* Last completed scalar transfer, distinct from the speculative cursor. */
+    WHV_REGISTER_VALUE committed[STORE_FLAGS + 1];
+    lib_bool dirty;
 } whp_store;
 
+lib_status whp_store_flush(whp_store *store, WHV_PARTITION_HANDLE partition);
 void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event);
 lib_status whp_store_next(whp_store *store, WHV_PARTITION_HANDLE partition,
     struct x86_core_memory_map *map, const x86_core_devices *devices,
