@@ -6,10 +6,12 @@
 
 #include "test/x86-nxvm/setup/session_ini_interface.h"
 #include "x86-nxvm/product/factory_interface.h"
-#include VM_PRODUCT_BINDING_HEADER
 #include "../machine/support/emulator_machine_fixture_interface.h"
 #include "../machine/support/session_checks_interface.h"
 #include "lib/base/sync_interface.h"
+
+/* Each integration executable links its own fixed App binding. */
+extern const x86_nxvm_product_machine_binding vm_app_machine;
 
 static lib_i32 integration_ini_session_find(const char *directory,
     const char *file_name, x86_nxvm_product_request *out_request)

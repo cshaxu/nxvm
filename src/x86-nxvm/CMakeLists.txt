@@ -71,9 +71,12 @@ set(x86_nxvm_board_support_sources
     board-base/pit_bus.c board-base/dma_bus.c
 )
 
-# The ordinary machine and tests share the same support objects. Device
-# lifetimes and trace-enabled objects stay with their owning Board variant.
-add_library(x86-nxvm-board-support STATIC ${x86_nxvm_board_support_sources})
+# Support and board state use the same ABI for both trace policies.
+add_library(x86-nxvm-support-objects OBJECT ${x86_nxvm_board_support_sources})
+target_include_directories(x86-nxvm-support-objects PRIVATE ${X86_NXVM_SOURCE_ROOT})
+target_link_libraries(x86-nxvm-support-objects PRIVATE types x86-core-machine-api
+    x86-nxvm-chip-pit825x x86-nxvm-chip-dma8237 x86-nxvm-board-at)
+add_library(x86-nxvm-board-support STATIC $<TARGET_OBJECTS:x86-nxvm-support-objects>)
 target_include_directories(x86-nxvm-board-support PUBLIC ${X86_NXVM_SOURCE_ROOT})
 target_link_libraries(x86-nxvm-board-support PUBLIC types x86-core-machine-api
     x86-nxvm-chip-pit825x x86-nxvm-chip-dma8237 x86-nxvm-board-at)
@@ -83,10 +86,18 @@ target_compile_definitions(x86-nxvm-board-support PUBLIC
 set(x86_nxvm_board_base_sources
     board-base/pic_bus.c board-base/io_apic.c
     board-base/fdc.c board-base/hdc.c board-base/vadp.c
-    board-base/board_advance.c board-base/board_deadline.c
+    board-base/board_deadline.c
     board-base/machine_board.c board-base/machine_plan.c
     board-base/machine_display.c)
-add_library(x86-nxvm-board-base STATIC ${x86_nxvm_board_base_sources})
+# Only board_advance records Machine trace events. Keep the common
+# objects inside both archives without exporting a second trace policy.
+add_library(x86-nxvm-board-objects OBJECT ${x86_nxvm_board_base_sources})
+target_include_directories(x86-nxvm-board-objects PRIVATE ${X86_NXVM_SOURCE_ROOT})
+target_link_libraries(x86-nxvm-board-objects PRIVATE x86-nxvm-board-support
+    x86-nxvm-chip-pic8259 x86-nxvm-chip-fdc8272 x86-nxvm-chip-hdc x86-nxvm-chip-video
+    x86-nxvm-chip-rtc146818 x86-nxvm-chip-xtkeyboard x86-nxvm-board-xt)
+add_library(x86-nxvm-board-base STATIC board-base/board_advance.c
+    $<TARGET_OBJECTS:x86-nxvm-board-objects>)
 target_include_directories(x86-nxvm-board-base PUBLIC ${X86_NXVM_SOURCE_ROOT})
 target_link_libraries(x86-nxvm-board-base PUBLIC x86-nxvm-board-support x86-nxvm-chip-pic8259
     x86-nxvm-chip-fdc8272 x86-nxvm-chip-hdc x86-nxvm-chip-video
@@ -96,7 +107,8 @@ target_compile_definitions(x86-nxvm-board-base PUBLIC
     X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
 
 add_library(x86-nxvm-board-base-observable STATIC EXCLUDE_FROM_ALL
-    ${x86_nxvm_board_support_sources} ${x86_nxvm_board_base_sources})
+    board-base/board_advance.c $<TARGET_OBJECTS:x86-nxvm-board-objects>
+    $<TARGET_OBJECTS:x86-nxvm-support-objects>)
 target_include_directories(x86-nxvm-board-base-observable PUBLIC ${X86_NXVM_SOURCE_ROOT})
 target_link_libraries(x86-nxvm-board-base-observable PUBLIC types x86-nxvm-chip-pit825x x86-nxvm-chip-pic8259
     x86-nxvm-chip-dma8237 x86-nxvm-chip-fdc8272 x86-nxvm-chip-hdc x86-nxvm-chip-video

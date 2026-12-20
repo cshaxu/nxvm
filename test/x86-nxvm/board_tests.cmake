@@ -23,9 +23,8 @@ shared_register_test(x86-nxvm board-base/construction_helpers x86-nxvm-board-sup
 shared_register_test(x86-nxvm board-base/board_neutral_controller x86-nxvm-board-base)
 shared_register_test(x86-nxvm board-base/at_contract x86-nxvm-board-support)
 shared_register_test(x86-nxvm board-base/at_assembly x86-nxvm-board-support)
-add_executable(x86-nxvm-board-rom-mapping-test ${X86_NXVM_TEST_ROOT}/board-base/rom_mapping_smoke.c
-    "${X86_NXVM_ROOT}/board-base/rom_mapping.c")
-target_link_libraries(x86-nxvm-board-rom-mapping-test PRIVATE types)
+add_executable(x86-nxvm-board-rom-mapping-test ${X86_NXVM_TEST_ROOT}/board-base/rom_mapping_smoke.c)
+target_link_libraries(x86-nxvm-board-rom-mapping-test PRIVATE x86-nxvm-board-support)
 if(MSVC)
     target_compile_options(x86-nxvm-board-rom-mapping-test PRIVATE /UNDEBUG)
 else()
@@ -189,7 +188,7 @@ list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-rtc-storage-smoke)
 
 add_executable(x86-nxvm-board-time-smoke
     ${X86_NXVM_TEST_ROOT}/board-base/machine_time_smoke.c
-    ${X86_NXVM_TEST_ROOT}/board-base/composition/composition_fixture.c)
+    $<TARGET_OBJECTS:board-fixture-composition>)
 target_link_libraries(x86-nxvm-board-time-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 add_test(NAME unit.x86-nxvm-board-time-smoke COMMAND x86-nxvm-board-time-smoke)
 set_tests_properties(unit.x86-nxvm-board-time-smoke PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
@@ -197,7 +196,7 @@ list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-time-smoke)
 
 add_executable(x86-nxvm-board-competition-smoke
     ${X86_NXVM_TEST_ROOT}/board-base/machine_competition_smoke.c
-    ${X86_NXVM_TEST_ROOT}/board-base/composition/composition_fixture.c
+    $<TARGET_OBJECTS:board-fixture-composition>
     ${X86_NXVM_TEST_ROOT}/board-base/support/composition_fixture.c)
 target_link_libraries(x86-nxvm-board-competition-smoke PRIVATE
     x86-nxvm-board-base-observable x86-core-machine-observable)
@@ -419,10 +418,8 @@ target_sources(x86-nxvm-board-plan-smoke PRIVATE
     ${X86_NXVM_TEST_ROOT}/board-base/composition/plan_core_fixture.c
     $<TARGET_OBJECTS:board-fixture-binding>)
 target_sources(x86-nxvm-board-port-rollback-smoke PRIVATE
-    ${X86_NXVM_TEST_ROOT}/board-base/composition/port_assembly_fixture.c
-    ${X86_NXVM_TEST_ROOT}/board-base/port_assembly_board_fixture.c
     $<TARGET_OBJECTS:board-fixture-binding>
-    ${X86_NXVM_TEST_ROOT}/board-at/support/parity_registration_fixture.c)
+    $<TARGET_OBJECTS:board-fixture-ports>)
 target_link_libraries(x86-nxvm-board-competition-80386-smoke PRIVATE x86-core-machine-observable)
 target_sources(x86-nxvm-board-competition-80386-smoke PRIVATE
     $<TARGET_OBJECTS:board-fixture-dma>)
@@ -483,6 +480,14 @@ test_fixture_object(board-fixture-at-kbc
 test_fixture_object(board-fixture-xt-kbc
     board-xt/controller_fixture.c
     x86-nxvm-board-xt-ppi-keyboard-smoke)
+test_fixture_object(board-fixture-composition
+    board-base/composition/composition_fixture.c
+    x86-nxvm-board-time-smoke)
+test_fixture_object(board-fixture-ports
+    board-base/composition/port_assembly_fixture.c
+    x86-nxvm-board-port-rollback-smoke)
+target_sources(board-fixture-ports PRIVATE board-base/port_assembly_board_fixture.c
+    board-at/support/parity_registration_fixture.c)
 test_fixture_object(board-fixture-binding
     board-base/board_binding_fixture.c
     x86-nxvm-board-board-binding-identity-smoke)

@@ -88,7 +88,7 @@ function check(files, file, source) {
     for (const [, raw] of includes(source)) {
         const match = /^(?:"([^"]+)"|<([^>]+)>)\s*$/.exec(raw);
         if (raw === 'VM_PRODUCT_BINDING_HEADER' &&
-            ['test/x86-nxvm/setup/session_ini.c', 'test/app-my5170/integration/ini_cmos_seed_smoke.c',
+            ['test/app-my5170/integration/ini_cmos_seed_smoke.c',
                 'test/app-mydeskpro386/integration/ini_cmos_seed_smoke.c'].includes(file)) {
             for (const app of ['nxvm', 'my5160', 'my5170', 'mydeskpro386']) {
                 const dir = 'src/app-' + app;

@@ -29,13 +29,15 @@ set(x86_core_machine_sources
     machine/cpu_bus.c machine/debug.c
     machine/machine.c machine/machine_scheduler.c
     machine/retirement_observation_interface.c)
-add_library(x86-core-machine STATIC ${x86_core_machine_sources})
+get_target_property(runtime_common x86-core-base X86_CORE_RUNTIME_COMMON)
+add_library(x86-core-machine STATIC ${x86_core_machine_sources} ${runtime_common})
 target_include_directories(x86-core-machine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_link_libraries(x86-core-machine PUBLIC types x86-core-base x86-core-soft-cpu x86-core-soft-fpu)
 target_compile_definitions(x86-core-machine PUBLIC
     X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
 
-add_library(x86-core-machine-observable STATIC EXCLUDE_FROM_ALL ${x86_core_machine_sources})
+add_library(x86-core-machine-observable STATIC EXCLUDE_FROM_ALL ${x86_core_machine_sources}
+    $<TARGET_OBJECTS:x86-core-runtime-common>)
 target_include_directories(x86-core-machine-observable PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_link_libraries(x86-core-machine-observable PUBLIC types x86-core-base x86-core-soft-cpu x86-core-soft-fpu)
 target_compile_definitions(x86-core-machine-observable PUBLIC
