@@ -228,6 +228,22 @@ if(REPOSITORY_BUILD_MYRAIDENII)
 endif()
 record_app_tests(myraidenii)
 
+# Preserve the bytes of unchanged App unit images across archive relinks.
+# Product and integration targets keep their normal timestamp policy.
+if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    foreach(group IN ITEMS build-unit-tests mynes-unit-test-binaries)
+        if(TARGET ${group})
+            get_property(units TARGET ${group} PROPERTY MANUALLY_ADDED_DEPENDENCIES)
+            foreach(unit IN LISTS units)
+                get_target_property(kind ${unit} TYPE)
+                if(kind STREQUAL "EXECUTABLE" AND NOT unit MATCHES "^x86-")
+                    target_link_options(${unit} PRIVATE -Wl,--no-insert-timestamp)
+                endif()
+            endforeach()
+        endif()
+    endforeach()
+endif()
+
 # The unit graph can link the native code already present in the Core
 # archive. Product targets still let GCC link the same archive's LTO IR.
 if(repository_core_ipo)
