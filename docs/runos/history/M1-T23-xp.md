@@ -312,3 +312,26 @@ integrations. Frozen trees match 312e4595. All processes exited.
 Retired 69094070 bytes of S4 scratch including build/t23. Keep local
 metrics for performance handoff. No new disk, O: remained above the
 275 GiB floor at all checks. T23 correction closed. M1 remains open.
+
+## S5 XP startup
+
+| Field | Contract |
+| --- | --- |
+| Identifier Mode | Corrective after edb938b61, last numeric task with no successor admitted. |
+| Admission And Approval | Owner requests 20 s XP boot. |
+| Objective | Measure from XP selection to visible taskbar and confirm usable desktop within 20 s. |
+| Non-goals | No boot menu edits, guest service suppression, snapshots or modified Setup. |
+| Reference Baseline | S4 published 92.402 s including 30 s menu. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md) and [performance](../design/PERFORMANCE.md). |
+| Files And ABI Surface | RunOS and measured non-frozen shared execution paths, matching checks. No planned ABI change. |
+| Applicable Rules | S4 reading set, product governance, coding, architecture, execution and source policy. |
+| Verification | Real XP, affected Windows coverage, RunOS-only integration and frozen pin. |
+| Expected Markers | Menu, logo, login, desktop and keyboard response, clock and DMA integrity. |
+| Asset Needs | Existing XP Overlay ACPI. Coordinator retires build/t23 scratch under 64 MiB after exit. |
+| Reporting Requirements | Report time boundaries, space, coverage and measured limits. |
+| Stop Conditions | Projected O: below 275 GiB, wrong media, no progress for ten minutes. |
+| Exit Criteria | 20 s measured release, preserved checks, delivery and audit. |
+| Original Owner Request | Continue to 20 seconds. |
+| Similar-Issue Sweep | Native execution, port and memory, time and storage. |
+
+P1 admission, measured correction with tests by owner, delivery, evidence.
