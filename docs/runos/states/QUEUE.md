@@ -107,14 +107,15 @@ and [migration of earlier checks](../history/M1-T16-display-proposal.md#migratio
 The [NXVM tooling prerequisite](../../nxvm/history/M5-T602-variant-delivery.md)
 closed. [T19 inventory](../history/M1-T19-inventory.md) closed.
 [T20 bounded VGA execution](../history/M1-T20-vga-execution.md) closed after [S8](../history/M1-T20-vga-execution.md#s8-acceptance).
-Item 2 owns all outstanding XP requirements.
+Item 1 owns all outstanding XP requirements.
 
 [T21 display lifecycle](../history/M1-T21-display.md#s2-evidence) closed with the boot painting challenge outstanding.
 
-1. T22 active. [Windows 2000 ACPI takeover](../proposals/m1-pre-xp.md#windows-2000-acpi-takeover).
-2. [Windows XP](../proposals/m1-xp.md) — complete in-guest installation, driver takeover and desktop.
-3. Windows 2000 and XP — paired performance trials and measured fixes.
-4. M1 acceptance — cross-guest stability, regressions, audit and delivery.
+[T22 ACPI takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed.
+
+1. [Windows XP](../proposals/m1-xp.md) — complete in-guest installation, driver takeover and desktop.
+2. Windows 2000 and XP — paired performance trials and measured fixes.
+3. M1 acceptance — cross-guest stability, regressions, audit and delivery.
 
 Keep Vista and Windows 7 in M2, early NT in M3 and host integration in M4.
 These milestones remain roadmap work.

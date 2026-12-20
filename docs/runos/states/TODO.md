@@ -21,3 +21,5 @@
 - **SP2 intermittent black screen.** [T9 S4](../history/M1-T9-execution.md#s4-observations) retained a black 640x480 boot with a responsive monitor. On recurrence correlate VP progress, disk, interrupts and video publication before assigning a cause.
 
 - **Lease before EDD.** [T21](../history/M1-T21-display.md#s1-acceptance) reported Machine fault 7 with IO error 5. Same release passed on precise resume. If repeated, capture the first failing operation before changing firmware expectations.
+
+- **SP2 ACPI follow-up.** [T22](../history/M1-T22-acpi.md#s1-takeover-evidence) observed a stale VGA logo during shutdown. Trace scanout at RunVid release. Recheck idle, input and resume latency in paired performance work. Capture first VP failure if the PCI reset or guest-linear timeout recurs.

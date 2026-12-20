@@ -30,7 +30,7 @@ receipt separation. Four product checks, RunOS governance and diff passed.
 ## Active packet
 
 [T21 S2](../history/M1-T21-display.md#s2-evidence) closed after 6da33a313.
-[T22 S1 platform and lifecycle](../history/M1-T22-acpi.md#s1-platform-and-lifecycle) active.
+[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. No active packet.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
@@ -72,6 +72,7 @@ T12 S4 accepted at 82ac2bf69. S5 completed installed Overlay. S6 closed. S7 deli
 
 | Task | Accepted result |
 | --- | --- |
+| T22 | [SP2 ACPI and S5](../history/M1-T22-acpi.md#s1-takeover-evidence) closed. |
 | T21 | [RunVid and planar painting](../history/M1-T21-display.md#s2-evidence) closed. |
 | T20 | [S8 shared execution](../history/M1-T20-vga-execution.md#s8-acceptance) closed. |
 | T20 S7 | [S7 bounded execution](../history/M1-T20-vga-execution.md#s7-acceptance) closed. |
