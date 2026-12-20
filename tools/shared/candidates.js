@@ -44,14 +44,15 @@ function candidates(dir, phase) {
 // Keep Release stamp commissioning separate from test/configure discovery.
 // The generated edges bind actual target dependencies, while Ninja expands
 // only the touch, entry compile and selected link recipes for this release.
-function stampMechanism(tree, id, profile, ninja, tools, ...apps) {
+function stampMechanism(tree, ninja, tools, ...products) {
     const cache = read(path.join(tree, 'CMakeCache.txt'));
     const linker = cache.match(/^CMAKE_LINKER:FILEPATH=(.+)$/m)[1];
     const edges = read(path.join(tree, 'build.ninja')).match(/^build .+$/gm);
-    const common = { format: 2, tree, id, profile, ninja, tools, linker, linkerHash: hash(linker),
+    const common = { format: 3, tree, ninja, tools, linker, linkerHash: hash(linker),
         declaration: hash('cmake/PublishProducts.cmake'), verifier: hash(__filename),
         inspector: hash(require.resolve('./publication.js')), epoch: process.env.SOURCE_DATE_EPOCH };
-    return apps.flatMap(app => {
+    const variants = products.flatMap(product => {
+        const [id, profile, app] = product.split('|');
         const source = 'src/app-' + app + (['runos', 'myraidenii', 'mynes'].includes(app) ? '/product' : '') + '/main.c';
         const entry = edges.find(line => line.includes('/' + source + ' | ') && line.includes(app + '.stamp '));
         const match = entry?.match(/^build (.+?): C_COMPILER__\S+_Release .+? \| (\S+\.stamp) /);
@@ -65,11 +66,20 @@ function stampMechanism(tree, id, profile, ninja, tools, ...apps) {
                 return lhs === object || lhs === target || lhs.endsWith(app + '-build-stamp') ||
                     lhs.endsWith(' ' + stamp);
             });
-            const commands = require('node:child_process').execFileSync(ninja,
-                ['-C', tree, '-t', 'commands', '-s', stamp, object, target], { encoding: 'utf8', windowsHide: true });
-            return { ...common, app, source, digest: hash(source), filename, target, wiring, commands };
+            return { ...common, id, profile, app, source, digest: hash(source), filename, target,
+                wiring, steps: [stamp, object, target] };
         });
     });
+    // Ninja expands one direct recipe per distinct output, in argument order.
+    const targets = [...new Set(variants.flatMap(v => v.steps))];
+    const lines = require('node:child_process').execFileSync(ninja,
+        ['-C', tree, '-t', 'commands', '-s', ...targets],
+        { encoding: 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024 }).trimEnd().split(/\r?\n/);
+    if (lines.length !== targets.length) throw Error('Unexpected stamp recipe count for ' + tree);
+    const recipes = new Map(targets.map((target, i) => [target, lines[i]]));
+    return variants.map(({ steps, ...variant }) => ({
+        ...variant, commands: steps.map(output => recipes.get(output))
+    }));
 }
 function proofKey(record) {
     return require('node:crypto').createHash('sha256').update(JSON.stringify(record)).digest('hex');
@@ -77,8 +87,11 @@ function proofKey(record) {
 
 function refresh(dir, rows) {
     const initial = fs.existsSync(path.join(dir, 'initial.txt')) ? candidates(dir, 'initial') : [];
+    const manifests = new Map();
     const proofs = rows.map(row => {
-        const records = JSON.parse(read(path.join(dir, row.id + '-stamp.txt')));
+        if (!manifests.has(row.arch))
+            manifests.set(row.arch, JSON.parse(read(path.join(dir, row.arch + '-stamp.txt'))));
+        const records = manifests.get(row.arch);
         const record = records.find(r => r.id === row.id && r.tree === row.tree &&
             r.app === row.app && r.filename === path.basename(row.target));
         if (!record) throw Error('Missing mechanism: ' + row.target);

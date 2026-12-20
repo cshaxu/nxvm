@@ -217,11 +217,19 @@ async function main() {
     receipt.tools = { cmake, ctest, version: '4.4.1', node: process.version };
     const [id, ...args] = rest;
     if (delivery && action === 'recover' && !args.length) return recover(id);
-    if (delivery && ['review', 'commit', 'push'].includes(action)) {
+    if (delivery && ['review', 'commit', 'commit-push', 'push'].includes(action)) {
         const state = prior(id, ['tested']);
         // handoff verifies checkout, inputs and published hashes once.
         checkGraph(state);
-        return handoff(state, action, args);
+        return handoff(state, action, args, committed => {
+            const id = 'run-' + randomUUID();
+            const root = path.resolve('build', id);
+            fs.mkdirSync(root);
+            save(path.join(root, 'receipt.json'), { ...receipt, action: 'commit', rc: 0,
+                seconds: (Date.now() - started) / 1000, state: committed });
+            receipt.commit = id;
+            console.log('Commit receipt', id);
+        });
     }
     const supervisor = execute(dir, 'supervisor', [cmake, '-DHEADLESS_RUN_PRINT_PATH=ON',
         '-P', 'tools/shared/headless_run.cmake'], undefined, 30000).trim();
@@ -325,7 +333,7 @@ async function start() {
         if (receipt.rc === 0 && delivery && action === 'publish')
             try { require('./baseline.js').recordPublication(file, receipt); }
             catch (error) { console.warn('Pending receipt unavailable:', error.message); }
-        if (receipt.rc === 0 && delivery && action === 'push')
+        if (receipt.rc === 0 && delivery && ['push', 'commit-push'].includes(action))
             try { require('./baseline.js').recordPush(file, receipt); }
             catch (error) { console.warn('Baseline unavailable:', error.message); }
         const release = path.join(dir, 'release');

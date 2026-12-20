@@ -66,30 +66,34 @@ function graphs(dir, rows, component, layers) {
 
 // Limit concurrency across disjoint graph roots. A failed lane never
 // leaves children writing evidence after the qualification lock is released.
-async function pool(queue, slots) {
+async function pool(queue, slots, executeItem) {
     async function lane() {
-        while (queue.length) {
-            const data = queue.shift();
-            await new Promise((resolve, reject) => {
-                const child = new Worker(__filename, { workerData: data });
-                child.once('error', reject);
-                child.once('exit', code => code ? reject(new Error('Failed graph: ' + data.id)) : resolve());
-            });
-        }
+        while (queue.length) await executeItem(queue.shift());
     }
     const results = await Promise.allSettled(Array.from({ length: Math.min(slots, queue.length) }, lane));
     for (const result of results) if (result.status === 'rejected') throw result.reason;
 }
 
-if (!isMainThread && require.main === module) {
-    const { dir, id, tree, ctest, pcUnitsOnly, files, ctestHash } = workerData;
-    discoverTree(dir, id, tree, ctest, pcUnitsOnly, files, ctestHash);
+function enumerate(data) {
+    return new Promise((resolve, reject) => {
+        const child = new Worker(__filename, { workerData: data });
+        child.once('error', reject);
+        child.once('exit', code => code ? reject(new Error('Failed graph: ' + data.name)) : resolve());
+    });
 }
 
+if (!isMainThread && require.main === module) {
+    const { dir, name, tree, ctest, key, output, cache, manifest } = workerData;
+    execute(dir, name, [ctest, '--test-dir', tree, '--show-only=json-v1'], undefined, 600000);
+    if (!JSON.parse(fs.readFileSync(output)).tests.some(test => !test.command)) {
+        fs.copyFileSync(output, cache);
+        fs.writeFileSync(manifest, JSON.stringify({ key, sha256: hash(output) }));
+    }
+}
 
 // CTest includes child registrations. Bind discovery to every generated
 // test file, the graph identity and the actual CTest executable.
-function discoverTree(dir, id, tree, ctest, pcUnitsOnly, files, ctestHash) {
+function discoverTree({ dir, id, tree, ctest, pcUnitsOnly, files, ctestHash }) {
     const name = id + '-list';
     const start = performance.now();
     const registration = [...new Set([tree, ...(files || [])].map(f => path.resolve(f)))].flatMap(root =>
@@ -110,10 +114,7 @@ function discoverTree(dir, id, tree, ctest, pcUnitsOnly, files, ctestHash) {
             return;
         }
     }
-    execute(dir, name, [ctest, '--test-dir', tree, '--show-only=json-v1'], undefined, 600000);
-    if (JSON.parse(fs.readFileSync(output)).tests.some(test => !test.command)) return;
-    fs.copyFileSync(output, cache);
-    fs.writeFileSync(manifest, JSON.stringify({ key, sha256: hash(output) }));
+    return enumerate({ dir, name, tree, ctest, key, output, cache, manifest });
 }
 
 // Choose native CTest directories before launching CTest. The graph ID
@@ -171,7 +172,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
     }
     const ctestHash = hash(ctest);
     const queue = [...trees].map(([id, { tree, files }]) => ({ dir, id, tree, files, ctest, pcUnitsOnly, ctestHash }));
-    await pool(queue, Math.min(4, Number(process.env.NXVM_JOBS || 4)));
+    await pool(queue, Math.min(4, Number(process.env.NXVM_JOBS || 4)), discoverTree);
     const groups = new Map();
     for (const [key, { id, count, receiver }] of trees) {
         const { applies } = graphsById.get(id);
@@ -316,16 +317,21 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     fs.writeFileSync(path.join(dir, 'owners.json'), JSON.stringify(requests));
     const run = (name, seconds, args, expected) => execute(dir, name,
         [supervisor, '--tray=false', '--timeout', seconds + 's', '--', ...args], expected);
-    for (const width of ['x64', 'x86']) {
-        if (app || layers.length || !trees.has(width + '-default.repository')) continue;
+    const widths = ['x64', 'x86'].filter(width =>
+        !app && !layers.length && trees.has(width + '-default.repository'));
+    const lanes = Math.min(jobs, widths.length);
+    await pool(widths.map((width, i) => ({ width, i })), lanes, async ({ width, i }) => {
         const { root: tree } = trees.get(width + '-default.repository');
-        const log = run(width + '-checks', 7200, [cmake, '--build', tree, '--parallel', String(jobs),
-            '--target', 'verify-current-specialized-gates']);
+        const budget = String(Math.floor((jobs + lanes - 1 - i) / lanes));
+        const log = await executeBatch(dir, width + '-checks',
+            [supervisor, '--tray=false', '--timeout', '7200s', '--', cmake, '--build', tree,
+                '--parallel', budget, '--target', 'verify-current-specialized-gates'],
+            undefined, { ...process.env, NXVM_JOBS: budget });
         for (const marker of [/Strict CPU smoke command audit passed: 44 target-local compile commands/,
             /Direct-compilation matrix passed: [1-9]\d* rows, \d+ retained strict, \d+ deferred/,
             /Verified [1-9]\d* code and script files, 29 scalar probes/])
             if (!marker.test(log)) throw new Error('Missing audit marker: ' + marker);
-    }
+    });
     if (trees.has('x64-model')) {
         for (const probe of ['vm-model40-byob-retirement-capture', 'vm-model40-byob-dos-boot-probe'])
             run(probe, 300, [path.join(trees.get('x64-model').root, probe + '.exe'), '--self-test']);

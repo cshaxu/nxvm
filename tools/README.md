@@ -77,6 +77,16 @@ that publication ID and the failed Evidence ID. Receipt phases are
 disjoint wall seconds. The tests phase includes gates and scheduling.
 Do not sum concurrent case times as elapsed time.
 
+For an authorized immediate push after review use
+`tools\delivery.cmd commit-push REVIEW_ID TREE "MESSAGE"`.
+This replaces the separate commit and push commands for one owner.
+The command validates the reviewed index, inputs, products and remote
+parent once, checks the resulting tree and parent, writes a separate
+commit receipt, pushes the exact ID without force and verifies the
+remote. If push fails, inspect the remote and use the printed commit
+receipt for the ordinary push continuation when still at the parent.
+A commit receipt alone does not advance the accepted baseline.
+
 For staged delivery run the following commands with the ID printed by the
 previous step. Keep all graphs and receipts intact. Review the actual staged
 diff, use exact paths including both ends of renames, and repeat per owner.
@@ -159,6 +169,13 @@ the executing case and each covered registration.
 delivery to eight. Use 1 for a serial timing. Discovery and independent
 component work use up to four disjoint trees. The aggregate uses the
 requested budget. The scheduler leases shared writable profiles and native devices per case. Each occupied slot owns one private CTest root until its child exits. Per-task outputs remain distinct.
+Each ABI shares a single final Ninja invocation across selected profiles.
+Only unproven timestamp targets require a preliminary pass. One direct
+recipe query per ABI binds each target to its own stamp, compile and link.
+Specialized gates share the job budget between disjoint ABI trees.
+Cache hits for discovery are checked in process. Workers only enumerate
+misses. Cleanup validates target syntax and persistent paths before
+issuing Windows directory scans.
 For dual-width delivery the two architectures share
 NXVM_JOBS and write independent trees and manifests. Both must finish
 before publication. Set NXVM_JOBS=1 to use one lane. Isolated cartridge

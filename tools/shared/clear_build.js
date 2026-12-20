@@ -118,6 +118,14 @@ function inspect(file, reviewed, checked, runtime = false) {
 function clearBuild(args, report = row => console.log(JSON.stringify(row))) {
     const checked = new Set();
     const { targets, reviewed, apply, requireClean, testOutput } = argumentsFrom(args);
+    const selections = targets.map(target => {
+        const parts = target.split(/[\\/]/);
+        if (!target.trim() || path.isAbsolute(target) || /[:*?~]/.test(target) ||
+            parts.some(part => !part || /[. ]$/.test(part) || reservedDevice.test(part))) reject(`Refusing nonliteral build-relative target: ${target}`);
+        const runtime = testOutput && parts[0] === '.ninja' && runtimeFile(parts.join('/'));
+        if (persistent.has(lower(parts[0])) && !runtime) reject(`Refusing persistent cache: ${target}`);
+        return { target, parts, runtime };
+    });
     checkLink(repository, fs.lstatSync(repository), checked);
     const buildItem = fs.lstatSync(build);
     checkLink(build, buildItem, checked);
@@ -127,12 +135,7 @@ function clearBuild(args, report = row => console.log(JSON.stringify(row))) {
         if (exists(file)) checkLink(file, fs.lstatSync(file), checked);
     }
     const plans = new Map();
-    for (const target of targets) {
-        const parts = target.split(/[\\/]/);
-        if (!target.trim() || path.isAbsolute(target) || /[:*?~]/.test(target) ||
-            parts.some(part => !part || /[. ]$/.test(part) || reservedDevice.test(part))) reject(`Refusing nonliteral build-relative target: ${target}`);
-        const runtime = testOutput && parts[0] === '.ninja' && runtimeFile(parts.join('/'));
-        if (persistent.has(lower(parts[0])) && !runtime) reject(`Refusing persistent cache: ${target}`);
+    for (const { target, parts, runtime } of selections) {
         const file = path.join(build, ...parts);
         let ancestor = build;
         for (const part of parts.slice(0, -1)) {

@@ -41,6 +41,16 @@ async function exercise() {
     await assert.rejects(() => act('push', state.head.slice(0, 7)), /baseline/);
     state = await act('push', state.head);
     assert.equal(state.pushed, head());
+    fs.writeFileSync('new', 'second');
+    git('add', '--', 'new');
+    state.inputs = await inputs([]);
+    state = await act('review', 'new');
+    let checkpoint;
+    state = await handoff(state, 'commit-push', [state.review.tree, 'second fixture'],
+        record => { checkpoint = record; });
+    assert.equal(checkpoint.head, state.pushed);
+    assert.equal(checkpoint.pending, git('rev-parse', 'HEAD^'));
+    assert.equal(state.pushed, head());
     const { testInputs } = require('../../tools/shared/handoff.js');
     fs.mkdirSync('test/tools', { recursive: true });
     const inventory = 'tools/nxvm/session-readiness-state.tsv';

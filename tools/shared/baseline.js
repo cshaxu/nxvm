@@ -32,7 +32,7 @@ function selectBase(explicit, verifierKey) {
         for (const record of index.records) {
             if (!/^[a-f0-9]{40}$/.test(record.head) || !fs.existsSync(record.file)) continue;
             const proof = read(record.file);
-            if (hash(record.file) !== record.digest || proof.rc !== 0 || proof.action !== 'push' ||
+            if (hash(record.file) !== record.digest || proof.rc !== 0 || !['push', 'commit-push'].includes(proof.action) ||
                 proof.entry !== 'delivery' || proof.state.phase !== 'tested' ||
                 !(proof.state.acceptance?.depth === 'full' || (runos && proof.state.acceptance?.depth === 'runos')) ||
                 proof.state.head !== record.head ||
@@ -53,7 +53,7 @@ function selectBase(explicit, verifierKey) {
 
 function recordPush(file, receipt) {
     const state = receipt.state;
-    if (receipt.rc !== 0 || receipt.action !== 'push' || state?.phase !== 'tested' ||
+    if (receipt.rc !== 0 || !['push', 'commit-push'].includes(receipt.action) || state?.phase !== 'tested' ||
         !['full', 'runos'].includes(state.acceptance?.depth) || state.pushed !== head()) return;
     // Several Ps can share this qualification. Do not move past uncommitted
     // product changes, including deleted, staged and untracked inputs.

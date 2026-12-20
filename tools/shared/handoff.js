@@ -86,7 +86,14 @@ function reviewed(files) {
     return git('write-tree');
 }
 
-async function handoff(state, action, args) {
+function push(state) {
+    const { head: commit, ref } = state;
+    git('push', 'origin', commit + ':' + ref);
+    if (remote(ref) !== commit) throw new Error('Remote verification failed');
+    return { ...state, pending: null, pushed: commit };
+}
+
+async function handoff(state, action, args, saveCommit) {
     const { head: parent, ref, rows, outputs, review, pending } = state;
     if (head() !== parent || branch() !== ref || await inputs(outputs) !== state.inputs)
         throw new Error('Checkout or inputs changed');
@@ -94,9 +101,7 @@ async function handoff(state, action, args) {
     if (action === 'push') {
         if (args.length !== 1 || args[0] !== parent || !pending || remote(ref) !== pending)
             throw new Error('Unexpected commit or remote baseline');
-        git('push', 'origin', parent + ':' + ref);
-        if (remote(ref) !== parent) throw new Error('Remote verification failed');
-        return { ...state, pending: null, pushed: parent };
+        return push(state);
     }
     if (pending) throw new Error('Push the preceding owner first');
     if (action === 'review') {
@@ -106,7 +111,7 @@ async function handoff(state, action, args) {
         return { ...state, review: { tree, files: args } };
     }
     const [tree, message] = args;
-    if (action !== 'commit' || args.length !== 2 || !message.trim() || !review ||
+    if (!['commit', 'commit-push'].includes(action) || args.length !== 2 || !message.trim() || !review ||
         tree !== review.tree || reviewed(review.files) !== tree || remote(ref) !== parent)
         throw new Error('Review, commit message or baseline mismatch');
     git('commit', '-m', message);
@@ -114,7 +119,12 @@ async function handoff(state, action, args) {
     if (git('rev-parse', 'HEAD^{tree}') !== tree || git('rev-list', '--parents', '-1', 'HEAD') !== commit + ' ' + parent)
         throw new Error('Unexpected committed tree or parent');
     console.log('Verified commit', commit);
-    return { ...state, review: null, pending: parent, head: commit };
+    const committed = { ...state, review: null, pending: parent, head: commit };
+    if (action === 'commit') return committed;
+    // Same reviewed tree, same process and same qualification lock. The
+    // baseline was checked immediately before commit. No force push.
+    saveCommit(committed);
+    return push(committed);
 }
 
 module.exports = { git, head, branch, inputs, handoff, testInputs };
