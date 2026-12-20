@@ -94,3 +94,28 @@ RunOS product fixtures. 113.454 s total phased acceptance. Coordinator
 retains active build/t23 control and observations through guest exit.
 Only assets/runos holds VHDs. Initial free space 249.33 GiB, recovered
 to 254.73 before allocation and 251.68 during GUI Setup.
+
+## S2 graphical installation
+
+| Field | Contract |
+| --- | --- |
+| Identifier Mode | Continue M1 T23 S2 after 54b7a7090. |
+| Admission And Approval | Same owner XP approval and no switches. |
+| Objective | Observe graphical Setup, first desktop and native device identity. |
+| Non-goals | No unattended answers, guest patches or separate installation. |
+| Reference Baseline | S1 P6 release and live S1 installation. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md). |
+| Files And ABI Surface | Local guest only, evidence and status. No ABI change. |
+| Applicable Rules | S1 reading set and current owner storage limits. |
+| Verification | Interactive screenshots and guest device inspection. Reuse unchanged S1 delivery. |
+| Expected Markers | Setup completion, shell and ACPI identity. |
+| Asset Needs | Same single 4 GiB XP disk. No additional disk. |
+| Reporting Requirements | Omit credentials. Record GUI transitions, failures and timings. |
+| Stop Conditions | S1 space and progress constraints, changed media or missing desktop. |
+| Exit Criteria | Real desktop and hardware inventory, working preview for S3. |
+| Original Owner Request | Normal installation without skipping steps. |
+| Similar-Issue Sweep | Inspect guest drivers, disk and processor at handoff. |
+
+P1 admission, P2 findings. Carry forward S1 controls until normal
+shutdown. S3 owns release cold boot, driver, applications, persistence,
+DMA and addressing evidence. No unrelated integrations.
