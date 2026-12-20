@@ -106,9 +106,10 @@ function options(argv) {
 }
 
 class NativeProbe {
-    constructor(supervisor, native, executable, framePath, seconds) {
+    constructor(supervisor, native, executable, framePath, seconds, sensitive) {
         this.lines = []; this.pending = []; this.buffer = ''; this.stderr = ''; this.error = null;
-        this.process = spawn(supervisor, ['--tray=false', '--timeout', `${seconds + 90}s`, '--', native, executable, framePath],
+        this.process = spawn(supervisor, ['--tray=false', '--timeout', `${seconds + 90}s`, '--', native, executable, framePath,
+            ...(sensitive ? ['--refresh-sensitive'] : [])],
             {windowsHide:true, stdio:['pipe','pipe','pipe']});
         this.process.stdout.setEncoding('utf8');
         this.process.stderr.setEncoding('utf8');
@@ -158,7 +159,7 @@ class NativeProbe {
 async function observe(args, executable, native, supervisor) {
     const framePath = path.join(args.work, 'native-frame.bin');
     const client = new NativeProbe(supervisor, native, executable, framePath,
-        args.seconds * (args.lifecycle ? 3 : 1));
+        args.seconds * (args.lifecycle ? 3 : 1), args.pc110);
     // The native probe compares full DIBs before reusing a transfer. JS still reads all pixels
     // and evaluates the guest checkpoint, counters and window identity.
     const encoded = new Map();
@@ -247,7 +248,12 @@ async function observe(args, executable, native, supervisor) {
                         ++result.encoded;
                         encoded.set(key, file);
                     }
-                    console.log(JSON.stringify(row)); previousCrc = identity;
+                    console.log(JSON.stringify(row));
+                    if (args.pc110 && post102(previousCrc, identity)) {
+                        result.endpoint = 'post_102';
+                        break;
+                    }
+                    previousCrc = identity;
                 }
                 if (args.pc110 && args.fresh && crc === ['76f61bdb', 'fe711aac'][result.enterFrames.length]) {
                     result.enterFrames.push(crc);
@@ -308,6 +314,12 @@ async function observe(args, executable, native, supervisor) {
     }
 }
 
+// Both blink phases of the firmware error screen are required.
+function post102(previous, current) {
+    const a = '640/400/481bc974', b = '640/400/d92cec49';
+    return (previous === a && current === b) || (previous === b && current === a);
+}
+
 async function run(args) {
     check(process.platform === 'win32', 'Private desktop observation requires Windows');
     args.work = path.resolve(args.work);
@@ -359,10 +371,10 @@ async function run(args) {
     }
     check(result.inputs_unchanged, 'An original input changed during observation');
     const expected = args['launch-selected'] ? 'post_launch_observation_limit' : 'requested_pixel_checkpoint';
-    check(!args['complete-crc'] || result.endpoint === expected, 'Requested pixel checkpoint was not reached');
+    check(!args['complete-crc'] || result.endpoint === expected, 'Requested pixel checkpoint was not reached: ' + result.endpoint);
     return result;
 }
 
-module.exports = {png, stagedIni, options, run};
+module.exports = {post102, png, stagedIni, options, run};
 if (require.main === module) Promise.resolve().then(() => run(options(process.argv.slice(2))))
     .catch(error => { console.error(error.message); process.exitCode = 1; });

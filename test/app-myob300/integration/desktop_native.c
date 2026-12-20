@@ -305,7 +305,7 @@ static BOOL sample_thread(desktop_probe *probe)
 #endif
 }
 
-static BOOL start(desktop_probe *probe, const wchar_t *executable)
+static BOOL start(desktop_probe *probe, const wchar_t *executable, DWORD priority)
 {
     wchar_t name[96], directory[32768], *separator;
     STARTUPINFOW startup = {0};
@@ -320,7 +320,7 @@ static BOOL start(desktop_probe *probe, const wchar_t *executable)
     if (!probe->desktop) return FALSE;
     startup.cb = sizeof(startup);
     startup.lpDesktop = name;
-    if (!CreateProcessW(executable, LIB_NULL, LIB_NULL, LIB_NULL, FALSE, CREATE_NEW_CONSOLE, LIB_NULL, directory, &startup, &probe->child)) return FALSE;
+    if (!CreateProcessW(executable, LIB_NULL, LIB_NULL, LIB_NULL, FALSE, CREATE_NEW_CONSOLE | priority, LIB_NULL, directory, &startup, &probe->child)) return FALSE;
     FreeConsole();
     deadline = clock_seconds() + 10.0;
     while (!AttachConsole(probe->child.dwProcessId)) {
@@ -356,10 +356,12 @@ int wmain(int argc, wchar_t **argv)
     char request[128];
     const char *operation = "startup";
     BOOL success = FALSE;
-    if (argc != 3) return 2;
+    /* Limit scheduling interference in refresh-sensitive POST on a busy host. */
+    const BOOL sensitive = argc == 4 && wcscmp(argv[3], L"--refresh-sensitive") == 0;
+    if (argc != 3 && !sensitive) return 2;
     setvbuf(lib_c_stdout, LIB_NULL, _IONBF, 0u);
     probe.frame_path = argv[2];
-    if (!start(&probe, argv[1])) goto done;
+    if (!start(&probe, argv[1], sensitive ? ABOVE_NORMAL_PRIORITY_CLASS : 0u)) goto done;
     lib_c_printf("{\"pid\":%lu,\"pointer_bits\":%u}\n", (unsigned long)probe.child.dwProcessId, (unsigned)(sizeof(void *) * 8u));
     success = TRUE;
     while (fgets(request, sizeof(request), stdin)) {
