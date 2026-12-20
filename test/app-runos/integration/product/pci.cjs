@@ -4,7 +4,7 @@ const path = require('node:path')
 const exercise = require('./post.cjs')
 const prepare = require('./dos-com.cjs')
 
-const target = prepare(process.argv[2], process.argv[3], 'pci')
+const { target, disk } = prepare(process.argv[2], process.argv[3], 'pci')
 async function scenario({ send, expect, exit }) {
     // Leave a nonzero cache line in the IDE function before each reset.
     for (const action of ['cf9', 'host', 'quit']) {
@@ -30,14 +30,13 @@ async function scenario({ send, expect, exit }) {
 
 async function verify() {
     const dir = path.dirname(target)
-    const disk = path.join(dir, 'dos.vhd')
     const ini = path.join(dir, 'runos.ini')
     const original = fs.readFileSync(disk)
     const pattern = Buffer.alloc(512)
     for (let i = 0; i < 256; ++i) pattern.writeUInt16LE(256 - i, i * 2)
     assert.notDeepEqual(original.subarray(512, 1024), pattern)
     for (const mode of ['overlay', 'direct']) {
-        fs.writeFileSync(ini, '[media]\nfixed_disk0=dos.vhd\nfixed_disk0_mode=' + mode + '\n')
+        fs.writeFileSync(ini, '[media]\nfixed_disk0=' + disk + '\nfixed_disk0_mode=' + mode + '\n')
         await exercise(target, scenario)
         const cold = fs.readFileSync(disk)
         if (mode === 'overlay') {

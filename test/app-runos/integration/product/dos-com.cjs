@@ -3,7 +3,7 @@ const path = require('node:path')
 const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
 const { createHash } = require('node:crypto')
-const { footer } = require('../../storage/fixed.cjs')
+const { footer, fixture } = require('../../storage/fixed.cjs')
 
 module.exports = function prepare(exe, source, workload) {
     // Only the pinned DOS 5 fixture, with a single FAT16 partition.
@@ -40,8 +40,9 @@ module.exports = function prepare(exe, source, workload) {
         fs.copyFileSync(path.join(path.dirname(exe), name), path.join(dir, name))
     const target = path.join(dir, 'runos.exe')
     fs.copyFileSync(exe, target)
-    fs.writeFileSync(path.join(dir, 'dos.vhd'), Buffer.concat([raw, footer(raw.length)]))
-    fs.writeFileSync(path.join(dir, 'runos.ini'), '[media]\nfixed_disk0=dos.vhd\n')
+    const disk = fixture('dos.vhd')
+    fs.writeFileSync(disk, Buffer.concat([raw, footer(raw.length)]))
+    fs.writeFileSync(path.join(dir, 'runos.ini'), '[media]\nfixed_disk0=' + disk + '\n')
     console.log(dir)
-    return target
+    return { target, disk }
 }

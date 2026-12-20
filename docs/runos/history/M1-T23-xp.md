@@ -43,3 +43,30 @@ delivery, reset and single acknowledgement. Run the affected shared
 checks and builds, only RunOS App integration and real XP. Keep separate
 RunOS governance, Shared fix, RunOS storage fixtures, affected publication
 by owner and evidence commits. Preserve T22 PIC and ACPI behavior.
+
+### S1 media and hardware observations
+
+The approved SP3 English VL CD matched the proposal SHA-256, GRTMPVOL_EN
+and WIN51IP.SP3. One 4294967296-byte fixed payload plus footer.
+MS-DOS 6.22 and SMARTDRV, FAT16 at sector 63, 204 translated cylinders
+of 255 heads and 63 sectors. Both FATs identical before boot. All 7057
+files (612240757 bytes) staged below C:\XP. Guest entered I386 and ran
+WINNT with no switches. No host Setup or boot menu override.
+
+The processor repeatedly returned cancellation at F000:BDE8 with
+IF set after STI/HLT. Enter did not cause another port 60 read.
+Releasing only HaltSuspend together with the accepted interrupt gave
+vector 9 and two port reads, then normal copying. One Enter again at
+DOS completion initiated Setup restart. Cold boot retained both options.
+Keep the local APIC disabled profile's register set unchanged.
+
+Text Setup then stopped twice at 7E/C0000005, EIP 8019F998. The guest
+exception context contained ECX 400h at RDMSR (machine-check bank 0).
+Extend Shared delivery to native APIC CPUID consistency. A local WHP
+probe rejected the mask before ProcessorCount with 80070057. After count
+the leaf 1 EDX changed from 078BFBFF to 078BBB7F. Only MCE and MCA
+were cleared. No invented MSR results. Guest code checks APIC retained
+and both bits absent. On the same media automatic hardware detection
+then reached Welcome. Enter, owner-authorized F8, keep C: (1600 MB FAT,
+341 MB free), choose the 2494 MB unpartitioned space. Setup created
+D: (2487 MB) and started its default full NTFS format.

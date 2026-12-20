@@ -26,7 +26,7 @@ async function main() {
         fs.copyFileSync(path.join('assets/runos', file), path.join(work, file));
     if (kind === 'linear') {
         process.chdir(work);
-        const target = require('./dos-com.cjs')(guest, disk, kind);
+        const { target } = require('./dos-com.cjs')(guest, disk, kind);
         return run(native, target, kind);
     }
     if (['dos', 'graphics', 'qualify', 'pci'].includes(kind)) {
@@ -47,10 +47,10 @@ async function main() {
         }
         return;
     }
-    const copy = path.join(work, 'disk.vhd');
-    fs.copyFileSync('assets/runos/dos.vhd', copy, fs.constants.COPYFILE_EXCL);
+    const copy = require('../../storage/fixed.cjs').fixture('disk.vhd');
+    fs.copyFileSync('assets/runos/dos.vhd', copy);
     await verifyDisk(copy, '4d3560511f9a3b9bf53867d675364dcc620715f962e50f845f32a664d953767b');
-    fs.writeFileSync(path.join(work, 'runos.ini'), '[media]\nfixed_disk0=disk.vhd\n');
+    fs.writeFileSync(path.join(work, 'runos.ini'), '[media]\nfixed_disk0=' + copy + '\n');
     run(native, guest);
 }
 

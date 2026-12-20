@@ -33,11 +33,11 @@ int __wrap_fclose(lib_c_file *stream)
     return LIB_C_EOF;
 }
 
-static void check_storage_faults(void)
+static void check_storage_faults(const char *file)
 {
     runos_vhd disk = {0};
     lib_u8 sector[RUNOS_VHD_SECTOR_BYTES] = {0};
-    lib_test_assert(runos_vhd_open("fixed.vhd", LIB_STORAGE_MEDIUM_DIRECT, &disk) == LIB_STATUS_OK);
+    lib_test_assert(runos_vhd_open(file, LIB_STORAGE_MEDIUM_DIRECT, &disk) == LIB_STATUS_OK);
     fault = WRITE_FAILURE;
     lib_test_assert(runos_vhd_write(&disk, 0u, sector) == LIB_STATUS_IO_ERROR);
     lib_test_assert(fault == NONE);
@@ -48,18 +48,20 @@ static void check_storage_faults(void)
     fault = CLOSE_FAILURE;
     lib_test_assert(runos_vhd_close(&disk) == LIB_STATUS_IO_ERROR);
     lib_test_assert(fault == NONE && !disk.medium && disk.sectors == 0u);
-    lib_test_assert(runos_vhd_open("fixed.vhd", LIB_STORAGE_MEDIUM_DIRECT, &disk) == LIB_STATUS_OK);
+    lib_test_assert(runos_vhd_open(file, LIB_STORAGE_MEDIUM_DIRECT, &disk) == LIB_STATUS_OK);
     lib_test_assert(runos_vhd_close(&disk) == LIB_STATUS_OK);
 }
 #endif
 
-int main(void)
+int main(int argc, char **argv)
 {
+    lib_test_assert(argc == 2);
+    const char *file = argv[1];
     runos_vhd disk = {0}, peer = {0};
     lib_u8 data[512] = {0};
-    lib_test_assert(runos_vhd_open("fixed.vhd", LIB_STORAGE_MEDIUM_DIRECT, &disk) == LIB_STATUS_OK);
+    lib_test_assert(runos_vhd_open(file, LIB_STORAGE_MEDIUM_DIRECT, &disk) == LIB_STATUS_OK);
     lib_test_assert(disk.sectors == 10080u);
-    lib_test_assert(runos_vhd_open("fixed.vhd", LIB_STORAGE_MEDIUM_DIRECT, &peer) != LIB_STATUS_OK && !peer.medium);
+    lib_test_assert(runos_vhd_open(file, LIB_STORAGE_MEDIUM_DIRECT, &peer) != LIB_STATUS_OK && !peer.medium);
     data[0] = 0x55u;
     lib_test_assert(runos_vhd_write(&disk, 0, data) == LIB_STATUS_OK);
     data[511] = 0xaau;
@@ -67,23 +69,23 @@ int main(void)
     lib_test_assert(runos_vhd_write(&disk, disk.sectors, data) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(runos_vhd_read(&disk, 0xffffffffu, data) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(runos_vhd_close(&disk) == LIB_STATUS_OK && !disk.medium);
-    lib_test_assert(runos_vhd_open("fixed.vhd", LIB_STORAGE_MEDIUM_OVERLAY, &disk) == LIB_STATUS_OK);
+    lib_test_assert(runos_vhd_open(file, LIB_STORAGE_MEDIUM_OVERLAY, &disk) == LIB_STATUS_OK);
     data[0] = 0x42u;
     lib_test_assert(runos_vhd_write(&disk, 0u, data) == LIB_STATUS_OK);
-    lib_test_assert(runos_vhd_open("fixed.vhd", LIB_STORAGE_MEDIUM_OVERLAY, &peer) == LIB_STATUS_OK);
+    lib_test_assert(runos_vhd_open(file, LIB_STORAGE_MEDIUM_OVERLAY, &peer) == LIB_STATUS_OK);
     lib_test_assert(runos_vhd_read(&peer, 0u, data) == LIB_STATUS_OK && data[0] == 0x55u);
     lib_test_assert(runos_vhd_read(&disk, 0u, data) == LIB_STATUS_OK && data[0] == 0x42u);
     lib_test_assert(runos_vhd_close(&peer) == LIB_STATUS_OK);
     lib_test_assert(runos_vhd_close(&disk) == LIB_STATUS_OK);
 
-    lib_test_assert(runos_vhd_open("fixed.vhd", LIB_STORAGE_MEDIUM_DIRECT, &peer) == LIB_STATUS_OK);
+    lib_test_assert(runos_vhd_open(file, LIB_STORAGE_MEDIUM_DIRECT, &peer) == LIB_STATUS_OK);
     lib_test_assert(runos_vhd_read(&peer, 0, data) == LIB_STATUS_OK);
     lib_test_assert(data[0] == 0x55u && data[511] == 0);
     lib_test_assert(runos_vhd_read(&peer, peer.sectors - 1, data) == LIB_STATUS_OK);
     lib_test_assert(data[511] == 0xaau);
     lib_test_assert(runos_vhd_close(&peer) == LIB_STATUS_OK);
 #ifdef RUNOS_STORAGE_FAULTS
-    check_storage_faults();
+    check_storage_faults(file);
 #endif
     return 0;
 }

@@ -4,13 +4,13 @@ const assert = require('node:assert/strict')
 const { spawn, spawnSync } = require('node:child_process')
 const { once } = require('node:events')
 const { createInterface } = require('node:readline')
-const { footer, checksum } = require('../../storage/fixed.cjs')
+const { footer, checksum, fixture } = require('../../storage/fixed.cjs')
 
 const source = path.resolve(process.argv[2])
 const dir = fs.mkdtempSync(path.resolve(process.env.NXVM_TEST_OUTPUT || '.', 'lease-'))
 const exe = path.join(dir, 'runos.exe')
 const ini = path.join(dir, 'runos.ini')
-const disk = path.join(dir, 'test disk.vhd')
+const disk = fixture('test disk.vhd')
 const payload = Buffer.alloc(100800 * 512)
 const options = { windowsHide: true, timeout: 10000 }
 function reject(pattern) {
@@ -25,7 +25,7 @@ async function exercise() {
         fs.copyFileSync(path.join(path.dirname(source), file), path.join(dir, file))
     fs.writeFileSync(ini, '[media]\nfixed_disk0=\nfixed_disk0=duplicate\n')
     reject(/runos.ini/)
-    fs.writeFileSync(ini, '\ufeff[media]\r\nfixed_disk0 = test disk.vhd\r\n')
+    fs.writeFileSync(ini, '\ufeff[media]\r\nfixed_disk0 = ' + path.relative(dir, disk) + '\r\n')
     const legacyIni = fs.readFileSync(ini)
     fs.appendFileSync(ini, 'fixed_disk0_mode=overaly\n')
     reject(/runos.ini/)
@@ -53,7 +53,7 @@ async function exercise() {
     await translated()
     await extended()
     await powerCycle()
-    for (const file of [disk, ini, exe, path.join(dir, 'bios.bin'), path.join(dir, 'vgabios-isavga.bin')])
+    for (const file of [ini, exe, path.join(dir, 'bios.bin'), path.join(dir, 'vgabios-isavga.bin')])
         fs.unlinkSync(file)
     fs.rmdirSync(dir)
 }
@@ -63,7 +63,7 @@ async function powerCycle() {
     const bytes = 2 * 16 * 63 * 512
     const image = Buffer.concat([assemble('power'), Buffer.alloc(bytes - 512), footer(bytes)])
     fs.writeFileSync(disk, image)
-    fs.writeFileSync(ini, '[media]\nfixed_disk0=test disk.vhd\nfixed_disk0_mode=overlay\n[machine]\nacpi=on\n')
+    fs.writeFileSync(ini, '[media]\nfixed_disk0=' + disk + '\nfixed_disk0_mode=overlay\n[machine]\nacpi=on\n')
     const vm = spawn(exe, [], { windowsHide: true, timeout: 20000 })
     const closed = once(vm, 'close')
     vm.stderr.pipe(process.stderr)

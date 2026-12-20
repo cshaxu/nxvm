@@ -53,7 +53,7 @@ files beside the preview. The RunOS build stages the pair in its own output dire
 See [firmware provenance](history/M0-T5-firmware-and-vga.md).
 
 Edit or create runos.ini beside the executable. An empty
-fixed_disk0 or missing INI boots without a disk. For the [local samples](etc/operations/policy/source-policy.md#local-test-disks), select dos.vhd, setup.vhd or installed.vhd. Choose a detached fixed
+fixed_disk0 or missing INI boots without a disk. For the [local samples](etc/operations/policy/source-policy.md#local-test-disks), select dos.vhd, setup.vhd, installed.vhd or the local XP work disk xp.vhd. Choose a detached fixed
 VHD using an unquoted UTF-8 path, absolute or relative to runos.exe.
 
 ```ini
@@ -132,13 +132,28 @@ runos-mount-check.exe with that absolute VHD path from an elevated CMD.
 It attaches read-only without a drive letter, checks RUNOS.TXT and detaches.
 The product itself uses no arguments and never mounts a disk in Windows.
 
-For the local MS-DOS 6.22 installation clone select direct and wait for the prompt, then enter
-**cd ewin2k**, **cd i386**, **winnt** on separate lines. Press Enter to
-confirm the displayed source directory only on a disposable disk. Setup
-changes guest files. Keep the original source and a clean clone offline.
-The local setup.vhd starts DOS 6.22. The ntsetup.vhd checkpoint starts
-Windows text setup from disk. Copy it before use and set fixed_disk0 to
-the copy. It currently stalls while starting Windows 2000.
+Keep all VHDs in assets/runos. The two Windows 2000 slots are
+setup.vhd (DOS 6.22 with installation files) and installed.vhd.
+Use Overlay on both samples. A DOS trial uses cd ewin2k, cd i386,
+then winnt. A persistent installation requires an available slot
+and private Direct media. Do not overwrite a sample.
+
+### Windows XP Professional SP3 VL installation
+
+Use only the [approved source](proposals/m1-xp.md). Select the private
+4 GiB xp.vhd with Direct and acpi=on. Keep it detached from the host.
+At the DOS prompt enter the following commands separately.
+
+```cmd
+cd \XP\I386
+winnt
+```
+
+Use no installation switches, even if a DOS banner suggests one.
+Confirm the source interactively. Preserve the source partition on
+every boot. Leave existing installed samples and the other guest's
+firmware profile unchanged. Count working media towards the two XP
+slots. Check free space before staging, including all scratch output.
 
 For VGA graphics, run Node on test/app-runos/integration/product/graphics.cjs from a scratch directory with the preview EXE, qualified DOS 5 raw image and runos-native-check.exe paths. NASM creates a COM fixture on a disposable clone. The guest checks AUX motion and left press and release. The native test checks red, green and blue bands in the Window and returns to DOS with Space. No host pointer injection or installed mouse driver is required.
 

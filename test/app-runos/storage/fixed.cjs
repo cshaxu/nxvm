@@ -29,19 +29,26 @@ function footer(bytes) {
     return f
 }
 
-module.exports = { footer, checksum }
+// Reserve one private fixture beside the local samples, even on failure.
+function fixture(name) {
+    const file = path.resolve(__dirname, '../../../assets/runos', require('node:crypto').randomUUID() + '-' + name)
+    fs.closeSync(fs.openSync(file, 'wx'))
+    process.once('exit', () => fs.rmSync(file, { force: true }))
+    return file
+}
+
+module.exports = { footer, checksum, fixture }
 
 if (require.main === module) {
     const cwd = fs.mkdtempSync(path.resolve('extent-'))
-    const file = path.join(cwd, 'fixed.vhd')
+    const file = fixture('fixed.vhd')
     const payload = Buffer.alloc(10080 * 512)
     const end = footer(payload.length)
     fs.writeFileSync(file, Buffer.concat([payload, end]))
-    const result = spawnSync(process.argv[2], [], { cwd, timeout: 5000, stdio: 'inherit' })
+    const result = spawnSync(process.argv[2], [file], { cwd, timeout: 5000, stdio: 'inherit' })
     assert.equal(result.status, 0)
     payload[0] = payload[payload.length - 512] = 0x55
     payload[payload.length - 1] = 0xaa
     assert.deepEqual(fs.readFileSync(file), Buffer.concat([payload, end]))
-    fs.unlinkSync(file)
     fs.rmdirSync(cwd)
 }

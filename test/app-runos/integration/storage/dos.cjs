@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { createHash, randomInt } = require('node:crypto')
 const exercise = require('../product/post.cjs')
-const { footer } = require('../../storage/fixed.cjs')
+const { footer, fixture } = require('../../storage/fixed.cjs')
 
 // Only a disposable clone of the qualified owner-supplied DOS image is booted.
 const source = path.resolve(process.argv[2])
@@ -12,7 +12,7 @@ assert.equal(createHash('sha256').update(raw).digest('hex'),
     '61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1')
 const dir = fs.mkdtempSync(path.resolve('dos-'))
 const exe = path.join(dir, 'runos.exe')
-const disk = path.join(dir, 'dos.vhd')
+const disk = fixture('dos.vhd')
 for (const file of ['bios.bin', 'vgabios-isavga.bin'])
     fs.copyFileSync(path.join(path.dirname(source), file), path.join(dir, file))
 fs.copyFileSync(source, exe)
@@ -27,7 +27,7 @@ fs.writeFileSync(disk, Buffer.concat([raw, end]))
 console.log(disk)
 
 async function run(mode, write) {
-    fs.writeFileSync(ini, '[media]\nfixed_disk0=dos.vhd\nfixed_disk0_mode=' + mode + '\n')
+    fs.writeFileSync(ini, '[media]\nfixed_disk0=' + disk + '\nfixed_disk0_mode=' + mode + '\n')
     await exercise(exe, async ({ start, send, expect, exit }) => {
         await expect(mode === 'overlay' ? /^Overlay .* VHD:/ : /^Direct - Exclusive VHD:/)
         const times = []
