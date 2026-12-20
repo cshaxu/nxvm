@@ -294,7 +294,7 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
     return LIB_STATUS_OK;
 }
 
-lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform)
+lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *consumed)
 {
     lib_status status;
 
@@ -303,6 +303,9 @@ lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform)
     if (lib_win32_reset_event(platform->interruption) == LIB_WIN32_FALSE)
         return LIB_STATUS_IO_ERROR;
     status = audio_pcm_stream_win32_status(lib_win32_audio_client_stop(platform->client));
+    if (status != LIB_STATUS_OK) return status;
+    lib_u64 submitted;
+    status = audio_pcm_stream_platform_progress(platform, &submitted, consumed);
     if (status != LIB_STATUS_OK) return status;
     status = audio_pcm_stream_win32_status(lib_win32_audio_client_reset(platform->client));
     if (status != LIB_STATUS_OK) return status;

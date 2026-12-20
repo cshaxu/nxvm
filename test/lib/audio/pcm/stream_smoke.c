@@ -44,6 +44,7 @@ static base_sync_event *worker_wake;
 static unsigned idle_wait_calls;
 static lib_bool hold_consumption;
 static lib_bool finish_consumption;
+static lib_u32 consume_on_wake, consume_on_stop;
 static base_sync_event *progress_entered;
 static base_sync_event *progress_release;
 static lib_status notify_status = LIB_STATUS_OK;
@@ -154,8 +155,9 @@ lib_status audio_pcm_stream_platform_cancel_wait(audio_pcm_stream_platform *plat
     return cancel_status;
 }
 
-lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform)
+lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *consumed)
 {
+    *consumed = hold_consumption ? platform->consumed + consume_on_stop : platform->submitted;
     ++clear_calls;
     lib_test_assert(platform == &fake_platform);
     platform->queued = 0u;
@@ -177,6 +179,10 @@ lib_status audio_pcm_stream_platform_wait_progress(audio_pcm_stream_platform *pl
     lib_test_assert(platform == &fake_platform && progress_entered != LIB_NULL);
     lib_test_assert(base_sync_event_signal(progress_entered) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_wait(progress_release, 1000u) == BASE_SYNC_WAIT_SIGNALED);
+    if (consume_on_wake) {
+        platform->consumed += consume_on_wake;
+        return LIB_STATUS_OK;
+    }
     if (finish_consumption) {
         platform->consumed = platform->submitted;
         return LIB_STATUS_OK;
@@ -611,6 +617,23 @@ int main(int argc, char **argv)
         lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_OK);
         lib_test_assert(progress.epoch == 2u && progress.accepted_frames == 0u &&
             progress.submitted_frames == 0u && progress.consumed_frames == 0u);
+        /* Six outstanding, at most four recoverable. Two leave on the next
+         * wake and one more between that observation and native Stop. */
+        for (lib_u32 limit = 0; limit <= 4; limit += 4) {
+            lib_u32 pending = limit;
+            lib_test_assert(base_sync_event_reset(progress_release) == LIB_STATUS_OK);
+            lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
+            lib_test_assert(base_sync_event_wait(progress_entered, 1000u) == BASE_SYNC_WAIT_SIGNALED);
+            lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
+            lib_test_assert(base_sync_event_wait(progress_entered, 1000u) == BASE_SYNC_WAIT_SIGNALED);
+            consume_on_wake = 6u - limit;
+            consume_on_stop = limit ? 1u : 0u;
+            lib_test_assert(lib_audio_pcm_stream_pause(stream, &pending) == LIB_STATUS_OK);
+            lib_test_assert(pending == limit - consume_on_stop);
+            consume_on_wake = consume_on_stop = 0;
+            lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_INVALID_STATE);
+            lib_test_assert(lib_audio_pcm_stream_set_active(stream, LIB_TRUE) == LIB_STATUS_OK);
+        }
         /* Seed only the boundary counters, not an alternate processing path. */
         base_sync_mutex_lock(stream->lock);
         stream->progress.accepted_frames = LIB_UINT64_MAX;

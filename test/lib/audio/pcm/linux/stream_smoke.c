@@ -24,7 +24,7 @@ int main(void)
     lib_test_assert(audio_pcm_stream_platform_wait_writable(platform) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(audio_pcm_stream_platform_wait_progress(platform) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(audio_pcm_stream_platform_cancel_wait(platform) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(audio_pcm_stream_platform_clear(platform) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(audio_pcm_stream_platform_clear(platform, &consumed) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(audio_pcm_stream_platform_set_gain(platform, LIB_NULL, 0u) == LIB_STATUS_INVALID_ARGUMENT);
     audio_pcm_stream_platform_worker_detach(platform);
     lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK);

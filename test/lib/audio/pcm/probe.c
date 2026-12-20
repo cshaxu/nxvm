@@ -50,9 +50,10 @@ lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *pl
 lib_status audio_pcm_stream_platform_cancel_wait(audio_pcm_stream_platform *platform)
 { lib_test_assert(platform == &audio_probe_platform); return LIB_STATUS_OK; }
 
-lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform)
+lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *consumed)
 {
     lib_test_assert(platform == &audio_probe_platform);
+    *consumed = platform->submitted;
     platform->submitted = 0u;
     return LIB_STATUS_OK;
 }

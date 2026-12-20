@@ -198,7 +198,8 @@ static void check_playback(const lib_i16 *samples)
             lib_test_assert(audio_pcm_stream_platform_wait_progress(platform) == LIB_STATUS_OK);
             lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
             lib_test_assert(submitted == 9 && consumed == 9);
-            lib_test_assert(audio_pcm_stream_platform_clear(platform) == LIB_STATUS_OK);
+            lib_test_assert(audio_pcm_stream_platform_clear(platform, &consumed) == LIB_STATUS_OK);
+            lib_test_assert(consumed == 9u);
             padding = 0;
             lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
             lib_test_assert(submitted == 0 && consumed == 0);
@@ -244,7 +245,7 @@ static void check_playback(const lib_i16 *samples)
         lib_test_assert(lib_memory_compare(samples, delivered, delivered_samples * sizeof(*samples)) == 0);
         /* Clear also consumes cancellation when no native wait observed it. */
         lib_test_assert(audio_pcm_stream_platform_cancel_wait(platform) == LIB_STATUS_OK);
-        lib_test_assert(audio_pcm_stream_platform_clear(platform) == LIB_STATUS_OK && !interrupted);
+        lib_test_assert(audio_pcm_stream_platform_clear(platform, &consumed) == LIB_STATUS_OK && !interrupted);
         audio_pcm_stream_platform_worker_detach(platform);
         check_endpoint_balance();
         lib_test_assert(started == 4 && stopped == 4 && reset == 4);
@@ -347,7 +348,9 @@ static void check_gain_and_close(void)
                     (settings[mode][i % channels] == 0 ? 0 : input[i]);
                 lib_test_assert(delivered[i] == expected);
             }
-            lib_test_assert(audio_pcm_stream_platform_clear(platform) == LIB_STATUS_OK);
+            lib_u64 consumed;
+            lib_test_assert(audio_pcm_stream_platform_clear(platform, &consumed) == LIB_STATUS_OK);
+            lib_test_assert(consumed == accepted - padding);
         }
         audio_pcm_stream_platform_worker_detach(platform);
         lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK);

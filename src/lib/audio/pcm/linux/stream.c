@@ -55,8 +55,8 @@ lib_status audio_pcm_stream_platform_set_gain(audio_pcm_stream_platform *platfor
     return LIB_STATUS_UNSUPPORTED;
 }
 
-lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform)
-{ return platform == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_UNSUPPORTED; }
+lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *consumed)
+{ (void)consumed; return platform == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_UNSUPPORTED; }
 
 lib_status audio_pcm_stream_platform_destroy(audio_pcm_stream_platform **platform)
 {

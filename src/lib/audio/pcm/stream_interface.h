@@ -69,6 +69,9 @@ lib_status lib_audio_pcm_stream_flush(lib_audio_pcm_stream *stream);
 /* Inactive streams reject nonempty enqueue. Disabling flushes then clears
  * pending playback; clear preserves active state. Neither retracts heard audio. */
 lib_status lib_audio_pcm_stream_set_active(lib_audio_pcm_stream *stream, lib_bool active);
+/* Pause after consuming all but at most *pending frames. Returns the exact
+ * discarded suffix, including frames still in the FIFO. Resume with set_active. */
+lib_status lib_audio_pcm_stream_pause(lib_audio_pcm_stream *stream, lib_u32 *pending);
 lib_status lib_audio_pcm_stream_clear(lib_audio_pcm_stream *stream);
 /* Applies one gain per input channel on the native worker, including while inactive.
  * Count must match creation; 0 is silent and 65535 is unity. Values are copied
