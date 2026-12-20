@@ -753,3 +753,45 @@ first continuation histogram generator failed to parse, corrected
 for 96000. No release, new baseline or ten-second pass. Carry all
 source changes forward for combined acceptance. Keep side proposals
 separate.
+
+### S8 P3 XP continuation and boot thread observations
+
+Development only. Merged indirect register CALL and PUSH with the
+existing memory operand completion. The stack change remains tentative
+until a supported transfer. Preserve the completed REP INSW cursor on
+a failed next instruction and use it directly on success. No new guest
+code or timer policy. Store and WHP Machine development tests passed
+after fixing a const mismatch and fixture setup. A diagnostic variable
+collision was corrected before sampling. Interrupted probe 105000 has
+no result. Discard the 107000 probe policy (11.264 s).
+
+| Overlay | VGA | Linear | Button | Open menu | DMA faults |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| XP 115000 | 2.413 | 7.065 | 9.072 | 9.278 | 0 |
+| XP 127000 | 2.240 | 6.023 | 7.963 | 8.172 | 0 |
+| SP2 132000 | 4.222 | 8.340 | 12.705 | 13.255 | 0 |
+
+Seconds from process creation, same Ctrl+Esc criteria as S6. Separate
+observations, no isolated attribution. 117000 counted 10584 memory
+exits and 271447 port exits. 119000 observed real indexed VGA pixels
+but the fade only reached RGB 242424 hex. In 123000 vector 30h arrived
+48 to 50 times per half second through most of the fade. In 125000
+the palette writer waited about 80 ms, then was ready from guest
+630 to 1311 ms and again 1402 to 2313 ms while other threads ran.
+Do not brighten the palette or advance guest time to fake animation.
+XP logo visible but dim. Full progress movement remains unconfirmed.
+
+128000 and instrumented 130000 inherited XP acpi=on by mistake.
+Menu 22.443 and 22.609 s. These are wrong-profile observations.
+The legacy SP2 installation relies on the S6 drive-less controller.
+132000 used the actual hand-test INI with only the path resolved.
+Never carry the other guest's machine section between probes.
+
+SP2 loader observations at 31B61E, 31B63C, 31B656 and 31B7D9 show
+a BIOS tick based three-second deadline overlapping loading, with a
+one-second correction when expired. F8 visibility is not an additive
+fixed sleep. Three login gaps measured 1.833, 1.832 and 1.822 s with
+183, 183 and 182 halts. This shows idle time, not which service or
+timer is responsible. No guest logon, boot option or disk edits.
+Keep S8 open. Both the ten-second SP2 requirement and combined
+qualification remain outstanding.
