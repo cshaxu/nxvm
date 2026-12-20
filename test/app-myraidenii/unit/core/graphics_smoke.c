@@ -190,44 +190,26 @@ static lib_i32 graphics_tile_layers(void)
         pixels[0u] != 0x848484u || pixels[1u] != 0u) {
         goto done;
     }
-    images[MYRAIDENII_CORE_VIDEO_CHARACTERS_OFFSET] = 0xffu;
-    images[MYRAIDENII_CORE_VIDEO_CHARACTERS_OFFSET + 1u] = 0xffu;
-    myraidenii_core_video_graphics_images_release(&video);
-    if (graphics_images_load(&video, images) != LIB_STATUS_OK ||
-        myraidenii_core_video_frame_copy(&video, 0u, 0u, LIB_NULL, pixels,
-            MYRAIDENII_CORE_GRAPHICS_FRAME_PIXELS) != LIB_STATUS_OK ||
-        pixels[0u] != 0x0000ffu) {
-        goto done;
+    /* Tile one is transparent in every bank. Reveal the next layer
+     * through the tilemap without reloading the same graphics ROMs. */
+    static const struct {
+        lib_u16 offset;
+        lib_u32 expected;
+    } reveal[] = {
+        {0xc00u, 0x0000ffu},
+        {0x400u, 0x00ff00u},
+        {0x800u, 0xff0000u},
+        {0u, 0u}
+    };
+    for (lib_size i = 0u; i < sizeof(reveal) / sizeof(reveal[0]); ++i) {
+        tilemap[reveal[i].offset] |= 1u;
+        if (myraidenii_core_video_tilemap_load(&video, tilemap,
+                MYRAIDENII_CORE_VIDEO_TILEMAP_WORDS) != LIB_STATUS_OK ||
+            myraidenii_core_video_frame_copy(&video, 0u, 0u, LIB_NULL, pixels,
+                MYRAIDENII_CORE_GRAPHICS_FRAME_PIXELS) != LIB_STATUS_OK ||
+            pixels[0u] != reveal[i].expected) goto done;
     }
-    images[MYRAIDENII_CORE_VIDEO_BACKGROUND_2_OFFSET] = 0xffu;
-    images[MYRAIDENII_CORE_VIDEO_BACKGROUND_2_OFFSET + 1u] = 0xffu;
-    myraidenii_core_video_graphics_images_release(&video);
-    if (graphics_images_load(&video, images) != LIB_STATUS_OK ||
-        myraidenii_core_video_frame_copy(&video, 0u, 0u, LIB_NULL, pixels,
-            MYRAIDENII_CORE_GRAPHICS_FRAME_PIXELS) != LIB_STATUS_OK ||
-        pixels[0u] != 0x00ff00u) {
-        goto done;
-    }
-    images[MYRAIDENII_CORE_VIDEO_BACKGROUND_1_OFFSET +
-        4096u * MYRAIDENII_CORE_BACKGROUND_BYTES] = 0xffu;
-    images[MYRAIDENII_CORE_VIDEO_BACKGROUND_1_OFFSET +
-        4096u * MYRAIDENII_CORE_BACKGROUND_BYTES + 1u] = 0xffu;
-    myraidenii_core_video_graphics_images_release(&video);
-    if (graphics_images_load(&video, images) != LIB_STATUS_OK ||
-        myraidenii_core_video_frame_copy(&video, 0u, 0u, LIB_NULL, pixels,
-            MYRAIDENII_CORE_GRAPHICS_FRAME_PIXELS) != LIB_STATUS_OK ||
-        pixels[0u] != 0xff0000u) {
-        goto done;
-    }
-    images[MYRAIDENII_CORE_VIDEO_BACKGROUND_1_OFFSET] = 0xffu;
-    images[MYRAIDENII_CORE_VIDEO_BACKGROUND_1_OFFSET + 1u] = 0xffu;
-    myraidenii_core_video_graphics_images_release(&video);
-    if (graphics_images_load(&video, images) == LIB_STATUS_OK &&
-        myraidenii_core_video_frame_copy(&video, 0u, 0u, LIB_NULL, pixels,
-            MYRAIDENII_CORE_GRAPHICS_FRAME_PIXELS) == LIB_STATUS_OK &&
-        pixels[0u] == 0u) {
-        result = 0;
-    }
+    result = 0;
 done:
     myraidenii_core_video_graphics_images_release(&video);
     lib_release(images);
