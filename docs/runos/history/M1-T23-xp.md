@@ -379,3 +379,25 @@ from changing the board. No guest binary patches, forced HAL, unattended
 installation or substitution of a reset for cold boot. A separate normal
 installation requires room for 4 GiB above the 275 GiB reserve. Use only
 assets/runos for disks, at most two XP images and two Windows 2000 images.
+
+### S5 single-board HAL observation
+
+No host rebuild. In the S4 release on the existing ACPI board, use
+Device Manager, Computer, ACPI Uniprocessor PC, Update Driver, local
+choice, Show compatible hardware, Advanced Configuration and Power
+Interface (ACPI) PC. XP itself offered the signed PIC HAL. See the
+[KB 309283 archive](https://ftp.zx.net.nz/pub/mirror/ftp.microsoft.com/MISC/KB/en-us/309/283.HTM).
+Use neither Standard PC nor a forced driver.
+
+XP Overlay, 33071 original, 33130 compatible selection, 33145 install,
+33172 restart. From queued Enter to first green taskbar sample about
+18.2 s (33205). XP enumerated devices and requested another restart.
+After that restart, 640x480 at 4.8 s, 800x600 at 14.0 s, taskbar at
+17.2 s (33260). Ctrl+Esc sent at 16.8 s, Start visible in 33262
+at 20.2 s. Device Manager confirmed ACPI PC at 33279. Guest Turn Off,
+ACPI S5 power off, Machine stopped, monitor quit and process exit 0.
+About 1.5 s sampling, times estimated from command and sample clocks.
+These are resets within the same VM, not a persisted cold start or
+proof of sub-20 s input response. No new board, firmware, APIC switch,
+VHD or host production change required for this observation. Original
+XP media unchanged. No assumption about other Windows versions.
