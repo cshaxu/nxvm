@@ -829,3 +829,41 @@ commits await joint acceptance with S9. Neither has a release pass.
 
 P1 admission, then targeted fixes and joint owner deliveries, final
 receipt mapping and status reconciliation. No archival rerun.
+
+### S9 P2 scope correction and development measurements
+
+P1 6f1a73eb0 omitted the existing S9 mouse and pacing work from its
+brief. Include host input queue, PS/2, IRQ12, guest cursor, frame
+capture and presentation. Audit fixed-phase deadlines without bursts,
+halted wake policy, slow movement, reversals, dragging and scrolling
+after idle and under load. Keep deltas, button order, capture/release,
+pause, resume, mode changes and device timing. Measure changing frames,
+spacing, p50/p95/p99 visible latency, drops, static publications, idle
+CPU and wakes on both guests. Target 60 FPS and p95 at most 20 ms.
+No substituted host cursor. Evaluate 120 Hz only with evidence.
+Include RunOS machine and matched tests in the joint gate.
+
+134000 observed secondary control writes at 5219 and 6204 ms on
+the legacy SP2 profile. During login, 9250 through 11000 ms had
+about 25 halts per 250 ms. Two disk writes at 10063 and 11063 ms.
+All times in this paragraph relative to first VP service. 136000
+measured 665 ms of continuation work in six quarter-second buckets
+near 6.3 to 7.8 s. The outer interval counter includes double
+counting across halted returns. Do not use it for wall attribution.
+
+After short port speculation misses, defer probes for protected
+guests independently of memory speculation. Keep real mode and
+actual device operations. Store and WHP Machine probes passed.
+Uninstrumented development measurements, same S6 criteria:
+
+| Guest | VGA | Linear | Button | Menu | DMA read bytes | Faults |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SP2 138000 | 4.136 | 7.871 | 11.986 | 12.419 | 40038912 | 0 |
+| XP 139000 | 1.905 | 6.118 | 8.113 | 8.321 | 84164608 | 0 |
+
+140000 missed the timer layout. 142000 identified a recurring timer.
+144000 found one svchost thread with successive guest deadlines 5796,
+6798 and 7799 ms. Last idle sample at 7420 ms preceded the third
+deadline. A Winlogon timeout at 9947 ms also exceeded the idle gap.
+No causal service attribution or guest modification. SP2 remains
+2.419 seconds over target. No final acceptance or preview refresh.
