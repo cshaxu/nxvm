@@ -47,3 +47,27 @@ screens without secrets. Use a disposable writable session or one
 continuous Overlay where persistence permits. No live host disk or
 host Setup. Retain original failure evidence and the legacy checks.
 No success inferred from firmware probes, simulated drivers or SP2.
+
+## T23 S9 mouse response and frame pacing
+
+Owner-approved continuation after [S7](../history/M1-T23-xp.md#s7-pae-continuation)
+and S8 hardware waits. Part of [active S9](../history/M1-T23-xp.md#s9-interactive-boot-qualification), with one S7 through S9 gate. Keep the ten-second graphical
+cold boot target for both guests. [T21](../history/M1-T21-display.md)
+observed 47 paints in one second. Sustained rate and latency remain open.
+
+1. Trace relative motion through host queue, PS/2, IRQ12, guest cursor
+   change, capture and presentation on XP SP3 and Windows 2000 SP2.
+2. Evaluate fixed-phase deadlines without catch-up bursts and coordinate
+   display with halted waits when needed. Start with RunOS machine and
+   matching tests. Preserve device clocks, motion totals, button order,
+   capture/release, pause/resume, VGA/linear switches and frozen trees.
+3. Check slow motion, rapid reversals, dragging and scrolling after idle
+   and under load. Report sample counts, changing frames/s, frame spacing,
+   input-to-visible-cursor p50/p95/p99, drops, idle CPU and wakes. Separate
+   paint time from visible response. Target sustained 60 FPS during motion
+   and p95 at most 20 ms. Require zero redundant static publications and
+   no unexplained idle regression. Assess 120 Hz and hardware cursor only
+   if warranted. Do not substitute a host pointer for guest response.
+4. Use canonical installed disks in Overlay, focused development checks
+   and one combined RunOS qualification after code completion. No control
+   runs. Record guest evidence and residual gaps before T23 closure.

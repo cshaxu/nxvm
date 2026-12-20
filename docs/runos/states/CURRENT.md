@@ -41,6 +41,11 @@ cross-links and scope with four document gates, RunOS check, diff
 and remote. Stop on lost scope or mixed ownership. Resume T23 S9
 after delivery with all implementation and validation work preserved.
 
+Closed with P2 after P1 a64e3b0fd. Reviewed all eight documents.
+One XP S9 includes mouse response and pacing. After T23, keep WHP
+execution before native devices, then paired performance and M1 exit.
+No numbers reserved or delivery credit transferred. Resume T23 S9.
+
 ## Active packet
 
 [T21 S2](../history/M1-T21-display.md#s2-evidence) closed after 6da33a313.

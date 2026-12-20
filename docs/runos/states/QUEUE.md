@@ -84,7 +84,7 @@ After T601 the owner authorized continuous M1 execution starting with T13.
 Admit one T at a time after the preceding exit. Allocate numbers at entry.
 Keep independent briefs, checks and closure for each T and S.
 
-Follow the [nine candidates and exit checks](../design/ROADMAP.md#m1-after-t12)
+Follow the [eleven candidates and exit checks](../design/ROADMAP.md#m1-after-t12)
 in dependency order.
 Each candidate includes its [performance acceptance and challenge targets](../design/PERFORMANCE.md#m1-performance-acceptance-after-t12).
 Capture the relevant baseline and deltas in its own T before handoff.
@@ -113,11 +113,13 @@ closed. [T19 inventory](../history/M1-T19-inventory.md) closed.
 [T22 ACPI takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed.
 
 [T23 XP](../history/M1-T23-xp.md#s3-acceptance) reopened after S3.
-[S9](../history/M1-T23-xp.md#s9-interactive-boot-qualification) active.
+[S9](../history/M1-T23-xp.md#s9-interactive-boot-qualification) active, including [mouse response and frame pacing](../proposals/m1-xp.md#t23-s9-mouse-response-and-frame-pacing).
 S7 through S9 await joint qualification. Both ten-second targets remain required.
 
-1. Windows 2000 and XP — paired performance trials and measured fixes.
-2. M1 acceptance — cross-guest stability, regressions, audit and delivery.
+1. [WHP I/O and VGA execution](../proposals/m1-whp-io-vga.md)  optimize scalar ports, bounded continuations, VGA device processing and Machine scheduling on both installed guests.
+2. [Native Windows 2000 and XP device performance](../proposals/m1-native-devices.md) — prove and optimize host device paths with stock drivers, display first.
+3. Windows 2000 and XP — paired performance trials and measured fixes.
+4. M1 acceptance — cross-guest stability, regressions, audit and delivery.
 
 Keep Vista and Windows 7 in M2, early NT in M3 and host integration in M4.
 These milestones remain roadmap work.

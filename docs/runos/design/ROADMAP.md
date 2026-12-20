@@ -81,10 +81,19 @@ separate graphical progress from idle cost. Recheck the legacy profile at each e
    IDE DMA, LBA48, linear display, keyboard, mouse, desktop applications,
    persistence, shutdown, restart and an independent cold boot. Record
    actual driver activity and limits separately from controller tests.
-8. **Windows 2000 and XP performance.** Use [matched trials](PERFORMANCE.md#qualification-gates)
+8. **[WHP I/O and VGA execution](../proposals/m1-whp-io-vga.md).** After T23, reduce scalar port costs, extend safe MMIO and port continuations,
+   optimize VGA device operations and reduce per-transfer Machine scheduling cost.
+   Preserve device order, timing and the shared Machine contract.
+9. **[Native device performance](../proposals/m1-native-devices.md).**
+   After the WHP execution study, prove stock driver binding and actual use of host-emulated
+   devices on both systems. Prioritize display throughput and latency,
+   then storage, input and interrupt behavior under concurrent load.
+   Keep RunVid and fallback results separate. Deliver verified profiles
+   and performance evidence before the paired study.
+10. **Windows 2000 and XP performance.** Use [matched trials](PERFORMANCE.md#qualification-gates)
    per guest for CPU, RAM, storage, display, idle and interaction.
    Isolate bottlenecks, remeasure fixes and publish remaining limits.
-9. **M1 acceptance.** Recheck DOS and both Windows profiles, stability,
+11. **M1 acceptance.** Recheck DOS and both Windows profiles, stability,
    timekeeping, controls, disk integrity and recovery. Reconcile evidence
    and all seven review gates, verify the manual preview and document gaps.
    Block closure on missing required guest checks or unexplained regressions.

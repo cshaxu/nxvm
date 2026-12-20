@@ -4,3 +4,6 @@
 [Queue](../states/QUEUE.md) owns admission order. No Shared change is admitted.
 
 [MMIO, board timing, I/O and display](../history/M1-T16-display-proposal.md#candidate-sequence) records the closed T13 through T16 package.
+
+[WHP I/O and VGA execution](m1-whp-io-vga.md) follows [XP qualification](m1-xp.md).
+[Native device performance](m1-native-devices.md) follows the four execution workstreams and precedes paired Windows optimization.

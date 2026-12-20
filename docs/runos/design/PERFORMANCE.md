@@ -110,7 +110,7 @@ inconclusive comparison cannot establish acceptance.
 
 ## M1 performance acceptance after T12
 
-Apply the following checks to the nine [M1 candidates](ROADMAP.md#m1-after-t12)
+Apply the following checks to the eleven [M1 candidates](ROADMAP.md#m1-after-t12)
 in queue order. Reuse valid functional measurements at each T exit. Establish
 a baseline on the first working path and compare each subsequent hardware
 change before moving on. Keep the cumulative audit at T closure. The owner
@@ -159,13 +159,26 @@ admits each T separately.
    baselines. Rerun the existing Windows 2000 controls. Separate elapsed
    time in guest services from VP, device and host waits. Keep unlike
    HALs, driver sets and guest workloads in separate series.
-8. **Windows 2000 and XP optimization.** Rank measured costs per guest.
+8. **[WHP I/O and VGA execution](../proposals/m1-whp-io-vga.md).** Measure exits and scalar cost per operand, continuation length and stop reasons,
+   VGA callback time and Machine scheduling cost separately. Check identical work,
+   register results, side effects, IRQ timing, fallback and full frame output.
+   Time boot and shutdown painting separately from desktop readiness on each guest.
+   Require a measured gain on real guest work without regressions.
+9. **[Native device performance](../proposals/m1-native-devices.md).**
+   Prove the loaded driver and effective device path on each guest.
+   Compare equal pixel work, GDI fills and copies, text scrolling,
+   window motion and mode changes. Report distinct paints/s, frame
+   p95/p99, input-to-paint p95, CPU, exits and bytes copied. Separate
+   fallback and RunVid controls. Recheck IDE throughput, IRQ service,
+   input tails and idle during and after mixed work. Keep the display,
+   input and idle [challenges](#challenge-scorecard) for each guest.
+10. **Windows 2000 and XP optimization.** Rank measured costs per guest.
    Include register synchronization and GPA checks, port/MMIO exits,
    VHD transfers, copies and flushes, dirty detection, frame exchange
    and paint. Change one cause at a time. Retain a change only after
    matched release trials show useful gains and pass correctness and
    regression gates. Record failed candidates and unresolved costs.
-9. **M1 acceptance.** Reconcile the complete scorecard on the delivered
+11. **M1 acceptance.** Reconcile the complete scorecard on the delivered
    profiles with DOS, Windows 2000 and XP controls. Recheck stability,
    clock drift, suspend or scheduling gaps, resets, shutdown and disk
    persistence. Report before/after results, known limits and remaining
