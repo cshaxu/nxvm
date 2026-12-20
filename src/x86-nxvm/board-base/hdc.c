@@ -272,6 +272,7 @@ static lib_status x86_nxvm_board_hdc_initialize(x86_nxvm_board_hdc *hdc)
     }
     config.command_ticks = board->service.command_ticks;
     config.next_sector_ticks = board->service.next_sector_ticks;
+    config.immediate_polled_read = board->service.immediate_polled_read;
     if (board->protocol == X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT) {
         config.xebec_geometry = hdc_geometry(board->bus.xebec.expected_media_geometry);
     } else {

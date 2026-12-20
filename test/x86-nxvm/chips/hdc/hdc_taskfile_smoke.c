@@ -128,7 +128,7 @@ static lib_bool fixture_program_chs(x86_hdc *hdc)
         fixture_write(hdc, X86_HDC_REGISTER_DRIVE_HEAD, 0u);
 }
 
-static lib_bool fixture_drain(x86_hdc *hdc, lib_u16 *first_word)
+static lib_bool read_data(x86_hdc *hdc, lib_u16 *first_word)
 {
     lib_u32 word;
 
@@ -136,8 +136,34 @@ static lib_bool fixture_drain(x86_hdc *hdc, lib_u16 *first_word)
         if (!fixture_read(hdc, X86_HDC_REGISTER_DATA, &word)) return LIB_FALSE;
         if (index == 0u && first_word != LIB_NULL) *first_word = (lib_u16)word;
     }
+    return LIB_TRUE;
+}
+
+static lib_bool fixture_drain(x86_hdc *hdc, lib_u16 *first_word)
+{
+    if (!read_data(hdc, first_word)) return LIB_FALSE;
     hdc_service(hdc);
     return LIB_TRUE;
+}
+
+static lib_i32 polled_read(lib_bool immediate, lib_bool masked)
+{
+    const x86_hdc_config config = {.protocol = X86_HDC_PROTOCOL_ATA_PIO,
+        .immediate_polled_read = immediate, .next_sector_ticks = 3u};
+    fixture_media media = {.present = LIB_TRUE};
+    const x86_hdc_connection link = {.context = &media, .query = fixture_query,
+        .read = fixture_read_record, .write = fixture_write_record};
+    x86_hdc *hdc = LIB_NULL;
+    if (x86_hdc_create(&config, &link, &hdc) != LIB_STATUS_OK) return 1;
+    lib_u64 due;
+    const lib_i32 failed = !fixture_program_chs(hdc) ||
+        !fixture_write(hdc, X86_HDC_REGISTER_CONTROL, masked ? X86_HDC_DEVICE_CONTROL_NIEN : 0u) ||
+        !fixture_write(hdc, X86_HDC_REGISTER_SECTOR_COUNT, 2u) ||
+        !fixture_command(hdc, 0x20u) || !read_data(hdc, LIB_NULL) ||
+        x86_hdc_next_due_tick(hdc, &due) != LIB_STATUS_OK ||
+        due != hdc_observe(hdc).elapsed_ticks + (immediate && masked ? 0u : 3u);
+    x86_hdc_destroy(hdc);
+    return failed;
 }
 
 static lib_bool fixture_fill(x86_hdc *hdc, lib_u16 first_word)
@@ -402,6 +428,8 @@ lib_i32 main(void)
     lib_u32 status = 0u, error = 0u, queries_before, reads_before;
     lib_u16 word = 0u;
     lib_i32 failed = 0;
+    failed |= polled_read(LIB_TRUE, LIB_TRUE) | polled_read(LIB_TRUE, LIB_FALSE) |
+        polled_read(LIB_FALSE, LIB_TRUE);
     media.sector[0][0] = 0x34u;
     media.sector[0][1] = 0x12u;
     if (x86_hdc_create(&config, &connection, &hdc) != LIB_STATUS_OK) return 1;

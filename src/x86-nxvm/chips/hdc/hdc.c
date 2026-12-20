@@ -1524,8 +1524,10 @@ lib_status x86_hdc_read(x86_hdc *hdc, x86_hdc_register reg,
         if (hdc->data.data_index == x86_hdc_transfer_size(hdc)) {
             hdc->data.phase = X86_HDC_PHASE_PENDING_READ_SECTOR;
             hdc->data.status = X86_HDC_STATUS_BSY;
-            x86_hdc_schedule_service(hdc,
-                hdc->config.next_sector_ticks);
+            const lib_bool polled = hdc->config.immediate_polled_read &&
+                (hdc->data.device_control & X86_HDC_DEVICE_CONTROL_NIEN) &&
+                x86_hdc_is_ata_pio(hdc) && x86_hdc_command_is_read(hdc, hdc->data.last_command);
+            x86_hdc_schedule_service(hdc, polled ? 0u : hdc->config.next_sector_ticks);
         }
         return LIB_STATUS_OK;
     }

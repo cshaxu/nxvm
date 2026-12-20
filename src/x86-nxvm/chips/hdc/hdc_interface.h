@@ -105,6 +105,8 @@ typedef struct x86_hdc_config {
     lib_bool ata_dma;
     /* Opt in only for synchronous media with no volatile device write cache. */
     lib_bool lba48_supported;
+    /* Due-now ATA sector reads while interrupt delivery is disabled. */
+    lib_bool immediate_polled_read;
 } x86_hdc_config;
 
 /* Unit is the controller's drive selection, not a registry or file identity.

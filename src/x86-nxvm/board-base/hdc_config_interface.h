@@ -87,6 +87,7 @@ typedef struct x86_nxvm_board_hdc_xebec_config {
 typedef struct x86_nxvm_board_hdc_service_config {
     lib_u32 command_ticks;
     lib_u32 next_sector_ticks;
+    lib_bool immediate_polled_read;
 } x86_nxvm_board_hdc_service_config;
 
 typedef struct x86_nxvm_board_hdc_config {
