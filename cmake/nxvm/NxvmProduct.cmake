@@ -720,7 +720,7 @@ pc_model_observers()
 function(pc_boot_matrix)
     add_executable(${pc_prefix}vm-profile-floppy-boot-matrix
         $<TARGET_OBJECTS:pc-floppy-matrix> $<TARGET_OBJECTS:pc-fixture-controller>)
-    target_link_libraries(${pc_prefix}vm-profile-floppy-boot-matrix PRIVATE nxvm-test-session
+    target_link_libraries(${pc_prefix}vm-profile-floppy-boot-matrix PRIVATE nxvm-test-capture
         ${pc_prefix}integration-session-ini-support)
 endfunction()
 pc_boot_matrix()
@@ -733,7 +733,7 @@ add_executable(vm-display-composition-smoke
     test/app-nxvm/unit/nxvm_display_composition_smoke.c
     test/x86-nxvm/machine/support/display_composition_checks.c
 )
-target_link_libraries(vm-display-composition-smoke PRIVATE nxvm-test-session nxvm-machine)
+target_link_libraries(vm-display-composition-smoke PRIVATE nxvm-test-capture nxvm-test-session nxvm-machine)
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(vm-display-composition-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
@@ -1487,6 +1487,16 @@ endif()
 
 test_fixture_object(pc-control test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c vm-control-lifecycle-smoke)
 test_fixture_object(pc-int13 test/app-nxvm/integration/hdd/nxvm_int13_pio_smoke.c vm-int13-pio-smoke)
+
+# Keep the capture archive out of non-observing unit and session links.
+foreach(observer IN ITEMS vm-control-lifecycle-smoke vm-int13-pio-smoke
+        vm-service-lifecycle-smoke vm-service-int13-pio-smoke vm-windows31-checkpoint
+        vm-windows31-setup-probe vm-dos-fdisk-probe vm-dos-prompt-smoke
+        vm-dos-keyboard-smoke vm-dos-mem-fault-smoke)
+    if(TARGET ${observer})
+        target_link_libraries(${observer} PRIVATE nxvm-test-capture)
+    endif()
+endforeach()
 
 function(project_test_app_label target out_label)
     get_target_property(project_test_sources ${target} SOURCES)

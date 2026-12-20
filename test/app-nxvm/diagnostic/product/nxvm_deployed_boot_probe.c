@@ -243,13 +243,12 @@ static lib_bool qualify_guest(test_console_child *child, const char *mode, const
     if (!lib_text_compare(mode, "window")) {
         for (int i = 0; i < 200 && !window.window; ++i) {
             EnumWindows(boot_find_window, (LPARAM)&window);
-            Sleep(30);
+            if (!window.window) Sleep(30);
         }
         if (!window.window) return LIB_FALSE;
         if (!boot_capture_window(window.window, image, LIB_TRUE, LIB_TRUE)) return LIB_FALSE;
     } else if (!lib_text_compare(mode, "setup")) {
         if (!expect_console(child, "To continue Setup, press ENTER.", 155000u, log)) return LIB_FALSE;
-        Sleep(750);
         if (!boot_send_text(child->input, "\r", 0u) ||
             !expect_console(child, "Setup has determined", 15000u, log)) return LIB_FALSE;
     } else {
