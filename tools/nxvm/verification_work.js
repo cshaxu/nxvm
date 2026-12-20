@@ -47,7 +47,8 @@ function workload(args, files) {
     const add = (name, op) => passes.push([directory + '/' + name, op]);
     const code = names.filter(name => /\.[ch]$/.test(name));
     let walks = 1;
-    if (script === 'test/verify_manifest.cmake' ||
+    const checker = script.replace(/^test\/lib\/support\//, 'test/');
+    if (checker === 'test/verify_manifest.cmake' ||
         (directory.endsWith('/x86-core-soft') && script === 'src/x86-core-soft/verify_manifest.cmake') ||
         (directory === 'src/x86-nxvm' && script === 'src/x86-nxvm/verify_manifest.cmake')) {
         if (!names.includes('MANIFEST.sha256')) throw new Error('Missing manifest in ' + directory);
@@ -57,10 +58,10 @@ function workload(args, files) {
             add(name, 'read');
             add(name, 'hash');
         }
-    } else if (script === 'test/verify_types_boundary.cmake' ||
-               script === 'test/verify_test_boundaries.cmake') {
+    } else if (checker === 'test/verify_types_boundary.cmake' ||
+               checker === 'test/verify_test_boundaries.cmake') {
         for (const name of code) {
-            if (!host.has(name) || script === 'test/verify_types_boundary.cmake') add(name, 'read');
+            if (!host.has(name) || checker === 'test/verify_types_boundary.cmake') add(name, 'read');
             if (!host.has(name)) add(name, 'strings');
         }
     } else if (script === directory + '/verify_corpus.cmake' &&
