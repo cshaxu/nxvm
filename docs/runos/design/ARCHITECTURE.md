@@ -105,6 +105,12 @@ display contract. Use the same Emulator exchange for both. M1 qualifies one opti
 SP2 driver. Starting with XP in M1, verify each new mode, mapping and guest driver
 including coherence before enabling DMA access to display memory.
 
+[RunVid 1.1](../history/M1-T21-display.md#s1-evidence) uses BAR1
+offset 8 value 1 for coherent, dedicated BAR0 RAM on the identity
+PCI bus. Only the pixel surface receives a cached system mapping.
+Keep registers separate and all views at the same cache type.
+The original driver remains compatible with the updated preview.
+
 ## Disk-equipped PCI profile
 
 With a fixed disk attached, the App installs a fixed bus-zero host

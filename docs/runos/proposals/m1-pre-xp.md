@@ -17,6 +17,8 @@ Transferred to [T20](../history/M1-T20-vga-execution.md).
 
 ## Direct framebuffer performance
 
+Delivered in [T21](../history/M1-T21-display.md#s1-acceptance).
+
 1. Trace [T16](../history/M1-T16-display.md) BAR copies through RunVid,
    page attributes, WHP mappings and physical backing. Separate VGA boot.
 2. Implement safe cache policy or RAM-backed transfer improvements.

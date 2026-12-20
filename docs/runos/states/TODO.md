@@ -19,3 +19,5 @@
 - **AT refresh.** [T4](../history/M0-T4-pc-board.md) measured 14.8% median process CPU per logical processor at the interrupt monitor. See [T14](../history/M1-T14-timing.md#s5-acceptance) for the disconnected RunOS profile. Keep historical profiles unchanged.
 
 - **SP2 intermittent black screen.** [T9 S4](../history/M1-T9-execution.md#s4-observations) retained a black 640x480 boot with a responsive monitor. On recurrence correlate VP progress, disk, interrupts and video publication before assigning a cause.
+
+- **Lease before EDD.** [T21](../history/M1-T21-display.md#s1-acceptance) reported Machine fault 7 with IO error 5. Same release passed on precise resume. If repeated, capture the first failing operation before changing firmware expectations.

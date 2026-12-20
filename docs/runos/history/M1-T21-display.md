@@ -24,3 +24,79 @@
 P1 admission. Combine the five proposal work packages in one S for
 one coordinated delivery. P2 correct the Current heading before automated selection.
 P3 implementation and tests, P4 preview, P5 evidence and closure. Split only for a material new dependency.
+
+## S1 evidence
+
+- Only RunOS changed. BAR1 +8 reads 1 for identity PCI with dedicated
+  coherent pixel RAM. Read-only, no register or system RAM alias.
+  BAR0 still has one direct backing. No firmware, PTE, page walk,
+  global WHP or cache override. Control remains ordered device I/O.
+  RunVid 1.1 retains VideoPort mapping on the original zero capability.
+  On this board it maps 1,920,000 bytes via MmMapIoSpace with MmCached.
+  Serialized miniport requests share one system mapping, release only
+  the matching address at last unmap, and reject process mappings on
+  this path. Reset selects VGA independently of outstanding views.
+  [Mapping contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/video/nf-video-videoportmapmemory).
+- Build from a separate output directory with
+  `cmake -P O:/repos.hobby/nxvm/tools/runos/runvid.cmake`.
+  Use the resulting runvid INF and SYS together in a disposable Win2K
+  SP2 x86 guest via Display Adapter, Update Driver, Have Disk. Only
+  persist on a writable test copy, then use Overlay after shutdown.
+  Never install on the host. Existing installed.vhd remains unchanged
+  with its old mapping. The EXE alone cannot update the miniport.
+- Diagnostics used the GUI boot SP2 fixture in Overlay after substituting
+  just the SYS file on a private FAT copy. The formal cross-build matched
+  SHA256 9351b45965a555c9dcedab0b6f2693e93fb5a3150ff2ea5930192acb665f86e5.
+  No claim of testing the INF upgrade wizard. T16 counters and captures
+  on an isolated desktop, no feature-off runs. 179.625 s including
+  operator idle, 32.078 CPU s. Frames at 2.828 s text, 8.375 s VGA
+  640x480, advancing logo and progress through 21.563 s, 21.797 s
+  linear 800x600, 22.875 s reference login match. Boot challenge missed.
+- System32 dir reached the final prompt with 1438 files and 23
+  directories by the 599 ms observation after sending Enter. Sampling
+  the window at 500 ms gives a coarse upper observation only. T16
+  recorded sustained scrolling over seconds 90 through 134. No precise
+  speed ratio. Bin 79 had 139.736 ms VP time and 8 complete copies,
+  15.36 MB in 1.517 ms. No memory exits. Alt+Enter entered full-screen
+  VGA text and returned to the same window and listing. A second work
+  item, recursive C drive listing, finished with 12337 files and 1340
+  directories. Windows shutdown confirmed, safe power-off VGA 640x480
+  followed by pause and clean exit. PIC guest, no automatic S5 claim.
+- 18/18 dual pixel address samples (305 cancelled VP samples total)
+  had zero PCD/PWT and PAT bits on both pages, including System32
+  and recursive copies. T16 saw 18h on the hot copy. Sampling cannot
+  prove every mapping or the effective hardware memory type. Aliasing
+  is constrained at allocation and by the single mapping above.
+- Recursive seconds 134 and 135 had zero memory exits, 74 paints,
+  142.08 MB copied in 11.058 ms, 52.649 ms render and 12.974 ms paint.
+  Second 134 reached 47 paints, mean copy plus render plus paint
+  1.051 ms per update. Static second 155 scanned 50 times in 6.970 ms
+  with no copies or publication. No claim of 60 sustained FPS or
+  end-to-end latency. Existing scheduling and complete frame exchange
+  remain, including X masking and recycled writer handling. No extra
+  dirty tracker. T16 boot VGA still has planar traffic, and measured
+  benefit is confined to linear operation.
+
+## S1 acceptance
+
+Windows App Large, verified 84c21d073 baseline. P3 1401846bf, P4
+b1358f9ab. Only RunOS preview fd073fac570eb15b80cb01f29b05f3906fb574c3acb2bdbb5eb92021c866c81b.
+One governance, six unit/link and all 21 integrations passed.
+No other App integration. First run-8eae58f2-0f62-4cad-accc-332b66e05729
+58.875 s including 14.785 s build. Publication
+run-8aa9a672-25e0-4463-89fe-e0191827b0ea. Lease stopped before EDD,
+IO error 5, Machine fault 7, before miniport loading. Cause unknown.
+Keep the failure and investigate the first failing WHP or device call
+on recurrence. Resume run-29d9052b-2d8d-4b8b-90ff-0b1d4efea3b9
+20.171 s completed lease and pending batches on identical inputs.
+No assertion changes, rebuild or second publication.
+
+Seven gates reviewed. Only capability and mapping ownership checks.
+Guest DDK boundary separated from Board, no duplicate execution or
+renderer. Fixed mode and serialized map lifetime limit branching.
+Read-only capability, row-crossing overlapping copies in both directions
+and rectangle guards under runos.bar complement scanout and end-to-end
+checks. Performance limits above. Eight frozen trees match ed6c36a5,
+shared ABI and Soft unchanged. Cleaned 132 files, 2522690823 bytes.
+RunOS owns compact PNG, logs, scripts and local guest kit under
+build/t21 through M1 review. No scratch disk retained. T21 closed.
