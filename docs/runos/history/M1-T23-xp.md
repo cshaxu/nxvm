@@ -913,3 +913,23 @@ Machine overlapping yield with resume and no repeated OUT, and the
 same Machine contract linked to Soft and WHP. Pending drag, scroll,
 load, pause and wake audit, the remaining SP2 boot gap, graphics
 checks and the single joint acceptance. No release credit.
+
+### S9 P4 interaction and timer attribution
+
+Development overlays with the S9 input path. XP 159000 issued the
+final Ctrl+Esc during selection. Replace the probe's fixed delay with
+a release-frame barrier. SP2 162000 clicked the overlapping Getting
+Started page. Leave that guest setting intact and move to the visible
+left margin. In XP 161000 and SP2 163000, open Notepad via Run, maximize,
+enter 64 lines, Page Up, hold the left button across 30 relative moves,
+release and inspect selection. Both retained the highlighted range,
+then opened Start and exited. No file save, no wheel claim. These
+deliberately delayed menu checks cannot qualify cold boot.
+
+SP2 164000 supplemented port-exit sampling with read-only process
+thread-list traversal. The probe tracked 160 thread addresses across
+11 observed processes during the gap. Last idle sample at guest 8452 ms
+preceded observed service and Winlogon deadlines of 8921 and 11399 ms.
+Neither deadline explains the return to activity. Sampling omits some
+threads and dispatcher objects. Keep the gap unresolved. No change
+to guest timers, configuration or disk, no ten-second claim.
