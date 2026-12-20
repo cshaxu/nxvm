@@ -119,3 +119,29 @@ to 254.73 before allocation and 251.68 during GUI Setup.
 P1 admission, P2 findings. Carry forward S1 controls until normal
 shutdown. S3 owns release cold boot, driver, applications, persistence,
 DMA and addressing evidence. No unrelated integrations.
+
+### S2 observations
+
+Graphical Setup ran uninterrupted from text takeover. Locale, owner,
+accepted local key (not captured), computer name, blank password and
+Pacific time. No switches or answer file. Frames under O:/tmp/runos-xp-
+with suffix .png. Host elapsed between observed frames, including guest
+UI and interaction. Not release speed. Start menu items 3525, register
+components 3735, saving settings 4116, removing temporary files 4761.
+Registration to settings 544 s, settings to cleanup 921 s. Automatic
+restart, XP Professional and MS-DOS on the original 30 s boot menu.
+XP logo 4835. Inactive Display Settings required Alt+Tab then Enter.
+Welcome 4975, themes, Messenger, desktop update and Outlook Express,
+Explorer 5088, responsive Start and Run 5098/5107. About 364 s from
+logo to first desktop with first-use setup and manual focus delay.
+
+Device Manager 5166/5191/5217/5249: ACPI Uniprocessor PC, AMD Ryzen
+AI 9 HX 370, Microsoft ACPI-Compliant System and fixed feature button,
+PCI bus, standard dual channel PCI IDE, primary device 0 Multi-Word
+DMA Mode 2. IRQ 1 keyboard, 8 clock, 9 ACPI, 12 mouse, 14 IDE.
+These identify APIC HAL and SCI assignment, not an injected SCI test.
+PM timer reads B008. Only Video Controller lacked a driver. VGA 640x480.
+Turn Off 5266, shutdown 5293, monitor ACPI S5 power off, Machine stopped,
+process returned zero. One Direct disk, no forced termination. Release
+hash rechecked against S1. No production changes. Reuse S1 receipts.
+S3 retains coordinator controls through final release checks.
