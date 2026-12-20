@@ -25,3 +25,21 @@ RunOS owns build/t23 for scripts and logs only, 64 MiB. Retire scratch
 after evidence. Stop on no progress for ten minutes, inspect before retry.
 Keep one working disk across restarts. S2 GUI and drivers, S3 applications,
 DMA, LBA48, restart, cold persistence, S5 and performance handoff.
+
+### S1 interrupt delivery extension
+
+The owner's standing authorization for non-frozen shared fixes applies.
+The owner requires interactive WINNT without switches. The release stopped
+at the source prompt on two attempts. During the first investigation an
+explicit source command was typed and cleared with Escape before execution.
+Repeat with the normal interactive command. No Setup step may be bypassed.
+
+Add Shared x86-core-whp executor interrupt delivery, matching Machine test
+and manifests to this packet. No change to the public ABI, Soft, firmware,
+guest code, other App code or frozen components. RunOS uses native LAPIC
+with legacy PIC before OS takeover. NXVM, MyOB300 and MyPC110 WHP keep
+the non-LAPIC register set. Check IF, interrupt shadow, NMI, pending
+delivery, reset and single acknowledgement. Run the affected shared
+checks and builds, only RunOS App integration and real XP. Keep separate
+RunOS governance, Shared fix, RunOS storage fixtures, affected publication
+by owner and evidence commits. Preserve T22 PIC and ACPI behavior.
