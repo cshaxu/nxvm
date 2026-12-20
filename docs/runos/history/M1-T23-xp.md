@@ -465,3 +465,33 @@ screenshots outside build. T23 closed, no successor admitted.
 
 P1 admission, P2 profile, measured fixes and tests by owner, publication
 and evidence. Preserve existing timing and device contracts.
+
+### S6 diagnosis and implementation scope
+
+VP counter probe, original XP in Overlay. Initial half-second bins
+12-20 contained 25850 data reads, 54138 status and 27608 alternate
+status exits. Bins 21-26 included 59815 low memory exits and 37734
+graphics-index exits. Bins 27-30 included 19685 PCI address exits,
+19720 master and 19374 slave mask accesses. These are phase samples,
+not independent wall costs. XP SP3 used PAE (CR4 20h then 6B8h).
+A private PAE walk prototype increased logo cost. Reject it. A scalar
+port candidate reached taskbar at 12.875 s vs 11.849 s with the prior
+combination. Reject it and fixed host processor placement. Probe 43000
+exited 1 before VP logging, cause unresolved. A missed instrumentation
+edit was corrected separately. No coverage credited for that run.
+
+BIOS uses 67 F3 6D, ES:EDI and 256 words. Polled timing alone reduced
+status reads with little elapsed gain. With direct real-mode REP input
+dispatch, full operand callbacks and immediate scheduling of polled
+read service, the combined probe 44000 reached VGA at 2.100 s, linear
+at 9.965 s and taskbar at 11.849 s. This includes process QoS and a
+PAE speculation backoff experiment. No individual speedup inferred.
+No 10 s or production claim.
+
+Under standing approval extend to Shared WHP executor and tests, HDC
+and board service configuration and matching tests, manifests and
+affected Windows releases. Retain supported instructions and delegate
+other forms to the SDK. Preserve ATA IRQ and write timing. Only RunOS
+opts in for polled PIO reads. Preserve Soft, frozen trees and other
+products. No other App integration. Use a process scheduling preference,
+never hard-coded CPU placement. Keep separate delivery by owner.
