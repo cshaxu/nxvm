@@ -188,3 +188,54 @@ The owner raised the O: free-space floor during S3. From this point
 use 275 GiB instead of the earlier S1 limit. Observed 299671683072
 bytes available (279.09 GiB), one fixed XP disk and both SP2 disks.
 No second XP allocation. Use Overlay for isolated hardware diagnostics.
+
+### S3 acceptance
+
+Release 55436a24a followed the earlier RunVid 1.1 Device Manager
+installation (9271), restart and 800x600x32 desktop (9420, 9451).
+Win+R no longer stops the machine. Unsupported Windows keys remain
+unmapped. Ctrl+Esc, R and Notepad worked. After the input failure
+XP started in 640x480x4 despite RunVid running at PCI 0:3.0. Saved
+"runos xp t23 526" in D:\T23.TXT, shut down via S5 and read it back
+in a new process (13113). D: free 1211969536 bytes. The 4 GiB guest
+cannot address the LBA28 boundary. Separately runos.lease exercised
+0x0fffffff and 0x10000000 and verified the next sector write. Do not
+infer XP large-disk support from the fixture or DMA mode.
+
+RunVid 1.2 reports one fixed monitor without DDC. Device Manager
+15424/15443 verified detection and version. This alone did not switch
+modes. The temporary Overlay inventory showed RunOS primary and
+800x600x32 at 60 Hz plus two VGA modes (21099). No change from the
+discarded class/compatibility experiments. In XP Display Properties,
+Settings, Advanced, Adapter, List All Modes, selecting true color led
+to a real BAR control write (21309). Removed the inventory tool after
+detachment and verified the FAT changes. No forced registry setting.
+Direct selection 23174/23181, S5 23212 and fresh process using
+3f1aad073 retained the setting (25063, 25089). These are local frame
+references, no guest content in Git. First sample to observed desktop
+128.81 s including boot menu and concurrent tool activity. Not a
+controlled performance comparison.
+Desktop sample 25091-25107, 2.939 CPU s over 23.195 s (12.67%
+of one core just after login). Above 2% challenge. Transfer settled
+idle, startup and input latency to paired performance. Shutdown 25126,
+ACPI S5, Machine stopped, zero exit.
+
+Input build and publish 57.941/7.112 s. Test 40.611 s failed guest-pci
+before input. Resume 18.105 s. Monitor package build and publish
+27.873/7.310 s. Test 37.175 s failed guest-qualify before DOS date.
+Both VP status 5 reason 7 like T22, cause remains open. Retain failures
+run-1a5acbd4-bb2d-4735-9850-85b2ec40f963 and
+run-d058e5a8-0a76-42a6-8659-c69256a90a71. Each unchanged resume
+ran only one failed and three pending batches. Final 18.201 s receipt
+run-7ab9bb24-c926-4cce-b9a9-777b1527ff65, 21 RunOS integrations, none
+excluded, no other App integrations. Native driver and INF byte-identical
+to installed package. No new SP2 driver installation claimed.
+
+Review: keep unsupported keys at the input boundary, monitor enumeration
+in the guest miniport and execution fixes in WHP. No duplicate CPU or
+guest path, new dependency or public ABI. Single monitor branch, existing
+mapper and matched package and input checks. Preserve old assertions.
+Frozen trees match 312e4595. All T23 processes exited. Retired build/t23
+and spent fixture and release scratch, retaining receipts, local screens,
+metrics and diagnostic logs for performance handoff. Over 279 GiB free
+at shutdown. Only xp.vhd added, no host install, disk or key in Git.
