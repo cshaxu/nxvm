@@ -335,3 +335,32 @@ metrics for performance handoff. No new disk, O: remained above the
 | Similar-Issue Sweep | Native execution, port and memory, time and storage. |
 
 P1 admission, measured correction with tests by owner, delivery, evidence.
+
+### S5 native APIC cost
+
+Diagnostic only at 5649fc795. Private desktop, original xp.vhd Overlay,
+RunVid, ACPI Uniprocessor PC, normal boot. Count WHP runtime, intercept
+and APIC sets on VP 0 once per second at a returned exit. No menu edits.
+The first probe saw elevated nested intercepts. The second separated
+their time from total hypervisor time and correlated APIC counters.
+
+| Observation | From launch | From Enter |
+| --- | ---: | ---: |
+| Enter at sample 32003 | 5.995 s | 0 |
+| First 640x480 sample 32007 | 12.140 s | 6.145 s |
+| First 800x600 sample 32017 | 28.013 s | 22.018 s |
+| First visible taskbar 32040 | 63.239 s | 57.244 s |
+
+Samples spaced about 1.5 s. The counter window (VP log
+rows 6 through 63, delta 57.031 s) near selection through desktop
+recorded 32.227 s hypervisor time including 30.439 s nested intercepts
+and 1.261 s I/O instructions. 9,324,389 nested intercepts, 9,188,329 APIC
+MMIO accesses and 9,156,451 TPR accesses. These counters overlap.
+They are not additional RunOS exits. From row 28 to 63 alone, 22.629 s
+of nested intercepts and 7,028,491 TPR accesses. No per-register time
+is available. Even subtracting all nested time leaves roughly 27 s
+at this workload. Early VP exits include BIOS PIO, planar graphics
+and PCI enumeration. Retain the documented SP2 100 us PIO constraint.
+
+Both probes exited with status zero by monitor. Target missed before
+input qualification. No production change, release claim or acceptance.
