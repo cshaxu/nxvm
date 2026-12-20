@@ -704,3 +704,47 @@ S11 delivery 2acb03078, 9fdf1023c, 6f79ffd69. S12 b4685a435,
 Baseline verified by run-24fd674f-1769-4a9f-87f6-74d998fc78bb.
 Removed 1233 temporary files (605055063 bytes), zero of 145 targets
 left. Keep receipts, failure frames and persistent caches. Close T604.
+
+## S13 shared test producer repair
+
+Owner-approved corrective after S12, admitted 3476d5eed. The narrow
+freeze exception covered two test build files and their manifests.
+[Eight-tree pin](../../../tools/nxvm/shared_baseline.json) records both the
+SoftPC source ac7526e368b64cca326df4df96b13a76a6d57551 and the standalone
+NXVM export 8413f55437732e579f4fb6d486d9ad59837582da. All eight paths
+are frozen again. The other six trees retain their original IDs.
+
+SoftPC can import the four changed files verbatim from that export.
+The parent matched SoftPC 80e7e8c9 on all eight paths. Git apply --check
+--index passed against the sibling without applying changes. After import,
+compare each path's Git tree ID to the pin. Only test/lib
+8df6ffd03ca6bbaf2b61819a84b99a79cb8a85b9 and test/x86-ibmpc
+0e79b6c025c91b47fd0fd5a6d5ec52f44ac936c5 change. SoftPC build and
+acceptance remain with the receiver. No Linux artifacts or license change.
+
+The keyboard test links base with an explicit Linux adapter on Windows.
+The retirement barrier keeps its worker and component substitutes and
+links kvm-console. The entry fixture keeps its session stubs and links
+x86-ibmpc-product-entry. Existing archives supply the production functions.
+Both widths passed all three probes and native keyboard decoding.
+Reviewed symbols, source ownership and assertion flags. No new target,
+runtime check, production branch, API or ABI. The only new conditional
+placement uses the existing WIN32 block. No duplicate fixture logic.
+
+Windows Large run-22664a3a-a113-4034-b0be-16e591be8b59 passed once in
+286.001 s with 41.564 s build, 1.905 s discovery, 0.499 s publication
+and 227.235 s tests. No controls, retries or historical passes.
+158 batches, 1536 direct, 67 equivalent and 1603 total obligations.
+All 171 integrations retained. Only the two unchanged repository tool
+inventories (37 obligations) were outside the selected layers.
+JUnit work 1362.272 s. No claim of a wall time gain from six rules.
+
+The receipt's workload.json covers 1081 paths. Rules fell from
+1097 to 1094 on x64 and 1007 to 1004 on x86. SHA-256 of same-source
+objects within each ABI found zero equal extras and zero missing.
+The 34 and 20 differing variants retain the S11 reasons. All 28 EXE
+links distinct. Verified all 19 releases and preview against receipt
+digests. P3-P6 c08d9cd63, a4845ad1a, 799857aa8 and 6ee1253be pushed
+and checked. Post-delivery pin d4a06e1b7 verified against all eight trees.
+Removed 532 files (453453497 bytes) across 80 targets with zero left.
+Keep receipts, audit and persistent caches. T604 closed. T605 pending.
