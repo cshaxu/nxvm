@@ -8,13 +8,12 @@ state from Git. Identify test media by edition and digest where available.
 
 ## Local test disks
 
-Across the entire assets tree keep at most three VHD samples, one per
-role in assets/runos. Use dos.vhd for pure DOS, setup.vhd for the clean
-DOS installation source and installed.vhd for the installed system.
-Keep them and the single adjacent runos.ini local and ignored by Git.
-Use Overlay for ordinary startup. Keep Direct tests on private disposable
-copies under build. Keep scratch copies, backups and capacity fixtures
-out of assets and follow [round cleanup](../../../../rules/EXECUTION.md#build-tree-hygiene).
+Keep all project VHDs in assets/runos, including transient fixtures.
+Keep dos.vhd, at most two Windows 2000 disks (setup.vhd and installed.vhd)
+and at most two XP disks. Prefer one 4 GiB XP disk. Do not take backups.
+Keep the disks and runos.ini ignored. Use Overlay normally, Direct only on
+private working media. Reserve peak space before writing and keep the host
+volume above 250 GiB free. Remove spent fixtures and follow [round cleanup](../../../../rules/EXECUTION.md#build-tree-hygiene).
 
 RunOS T12 S5 uses the installed disk directly in Overlay for the SP2
 login check. Keep fixed_disk0_mode=overlay when switching fixed_disk0

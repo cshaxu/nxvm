@@ -113,7 +113,7 @@ Item 1 owns all outstanding XP requirements.
 
 [T22 ACPI takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed.
 
-1. [Windows XP](../proposals/m1-xp.md) — complete in-guest installation, driver takeover and desktop.
+1. T23 active. [Windows XP](../proposals/m1-xp.md) — complete in-guest installation, driver takeover and desktop.
 2. Windows 2000 and XP — paired performance trials and measured fixes.
 3. M1 acceptance — cross-guest stability, regressions, audit and delivery.
 
