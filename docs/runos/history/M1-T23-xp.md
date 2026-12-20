@@ -145,3 +145,27 @@ Turn Off 5266, shutdown 5293, monitor ACPI S5 power off, Machine stopped,
 process returned zero. One Direct disk, no forced termination. Release
 hash rechecked against S1. No production changes. Reuse S1 receipts.
 S3 retains coordinator controls through final release checks.
+
+## S3 release and persistence
+
+| Field | Contract |
+| --- | --- |
+| Identifier Mode | Continue T23 S3 after f0cc5cab7. |
+| Admission And Approval | Owner XP draft and same disk budget. |
+| Objective | Release boot, install RunVid through XP, exercise apps, storage, restart and shutdown. |
+| Non-goals | No guest modifications to automate Setup. No large XP disk. |
+| Reference Baseline | S1 preview and receipts, S2 installed disk. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md). |
+| Files And ABI Surface | Evidence, status, queue, offline guest C driver files. No ABI edit. |
+| Applicable Rules | S1 rules, storage and guest constraints. |
+| Verification | Release EXE, original guest, actual DMA and separate extended sector fixture. |
+| Expected Markers | Working display, saved data after cold boot, normal shutdown. |
+| Asset Needs | One fixed XP VHD. No host access while attached. |
+| Reporting Requirements | Screens, mode, resource evidence, timings, limitations and cleanup. |
+| Stop Conditions | S1 conditions, wrong disk, missing driver or lost writes. |
+| Exit Criteria | Complete XP qualification and review, preview and remote verified. |
+| Original Owner Request | Run the normal installation and provide screenshots. |
+| Similar-Issue Sweep | Driver, power and disk across boot boundaries. |
+
+P1 admission, P2 evidence and review. Keep RunOS-only integration
+and reuse unchanged S1 delivery if hashes agree.
