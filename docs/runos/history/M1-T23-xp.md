@@ -584,3 +584,28 @@ The targeted runos.guest-sp2 passed in 25.80 s including pre/post disk
 identity, VGA progress, desktop icons and Start at 800x600, pause and
 exit. Pin the stable left 96 columns excluding the animated panel and
 clock. Include changed test files in the combined S6 technical gate.
+
+### S6 second candidate scope and targeted evidence
+
+Retain the five canonical media and graphical startup. Extend the WHP
+work to the real-mode interrupt-masked immediate input loop. Each read
+still completes through Machine. Bound continuations, return to the VP
+at unsupported instructions and defer failed PAE probes only. The SP2
+8042 loop made 131072 genuine reads. Its observed interval fell from
+about 1515 to 94 ms. Preserve existing PIC and historical board timing.
+The legacy RunOS board without ACPI exposes the shared drive-less SMC
+controller so reset produces IRQ6 and four sense replies. Tracing 3F2
+to the next driver access showed a 4000 ms timeout without the response
+and 15 ms with it. No floppy image or additional drive.
+Include the 32 KiB disk read window with write invalidation and the
+host execution-speed preference. No fixed processor selection.
+
+Candidate 61000/62000, process creation through Windows taskbar and
+Ctrl+Esc on isolated desktops in Overlay, seconds. XP VGA 3.260, linear
+10.358, button 12.233, menu 12.438. SP2 VGA 4.944, linear 9.154, button
+13.708, pressed 13.913, menu signature 14.135. Earlier SP2 automatic
+logon button 19.562. These are individual development observations,
+not release timings. Both exceed ten seconds. Targeted executor,
+Machine (including a full 256-word real-mode sector and polling across
+budgets), HDC task file, RunOS resources and VHD passed. Combined
+technical delivery follows by owner. Do not close on a taskbar alone.
