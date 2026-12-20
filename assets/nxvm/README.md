@@ -1,7 +1,7 @@
 # NXVM Product Binaries
 
 Each PC App deploys its versioned x64 and x86 EXE directly beside `<app>.ini`
-in `assets/my5160`, `assets/my5170`, `assets/mydeskpro386` or `assets/nxvm`.
+in `assets/my5160`, `assets/my5170` or `assets/nxvm`.
 Do not add a profile subdirectory. The executable and INI are checked in
 together. Retain the latest verified release for each required suffix.
 The [variant rules](../../docs/rules/EXECUTION.md#required-release-variants)

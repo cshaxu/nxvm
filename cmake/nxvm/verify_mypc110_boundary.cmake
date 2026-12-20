@@ -2,7 +2,7 @@ file(GLOB_RECURSE mypc110_sources "${CMAKE_SOURCE_DIR}/src/app-mypc110/*.c"
     "${CMAKE_SOURCE_DIR}/src/app-mypc110/*.h")
 foreach(source IN LISTS mypc110_sources)
     file(READ "${source}" text)
-    if(text MATCHES "#[ \t]*include[^\n]*app-(nxvm|my5160|my5170|mydeskpro386)/")
+    if(text MATCHES "#[ \t]*include[^\n]*app-(nxvm|my5160|my5170)/")
         message(FATAL_ERROR "MyPC110 includes a peer App: ${source}")
     endif()
     if(text MATCHES "x86-nxvm/machine/pc_at_preparation")

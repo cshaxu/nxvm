@@ -30,9 +30,6 @@ set(project_fixture_shapes_retained_sources
     "test/x86-nxvm/board-base/machine_bound_board_smoke.c"
     "test/x86-nxvm/board-base/board_binding_fixture.c"
     "test/x86-nxvm/board-base/board_auxiliary_pit_smoke.c"
-    "test/x86-nxvm/board-base/board_compaq_hdc_machine_smoke.c"
-    "test/x86-nxvm/board-base/board_compaq_cecg_contract_smoke.c"
-    "test/app-mydeskpro386/unit/mydeskpro386_d4_platform_smoke.c"
     "test/x86-core-soft/machine/machine_cpu_timing_preview_smoke.c"
     "test/x86-core-soft/machine/memory_inspection_smoke.c"
     "test/x86-nxvm/board-base/board_display_authority_smoke.c"
@@ -78,7 +75,6 @@ set(project_fixture_shapes_retained_sources
     "test/x86-nxvm/board-base/machine_competition_smoke.c"
     "test/x86-core-soft/machine/machine_configuration_smoke.c"
     "test/x86-nxvm/board-base/machine_cpu_pic_lifecycle_smoke.c"
-    "test/app-mydeskpro386/unit/machine_d4_refresh_hold_smoke.c"
     "test/x86-core-soft/machine/machine_entry_plan_smoke.c"
     "test/x86-nxvm/board-base/composition/machine_explicit_time_smoke.c"
     "test/x86-core-soft/machine/machine_immutable_rom_mapping_smoke.c"
@@ -111,12 +107,12 @@ set(project_fixture_shapes_inventory ${project_fixture_shapes_migrated_sources}
     ${project_fixture_shapes_core_owner_sources}
     ${project_fixture_shapes_retained_sources})
 list(LENGTH project_fixture_shapes_inventory project_fixture_shapes_inventory_count)
-if(NOT project_fixture_shapes_inventory_count EQUAL 101)
-    message(FATAL_ERROR "Fixture-shape inventory must contain 101 historical identities.")
+if(NOT project_fixture_shapes_inventory_count EQUAL 97)
+    message(FATAL_ERROR "Fixture-shape inventory must contain 97 historical identities.")
 endif()
 list(REMOVE_DUPLICATES project_fixture_shapes_inventory)
 list(LENGTH project_fixture_shapes_inventory project_fixture_shapes_unique_count)
-if(NOT project_fixture_shapes_unique_count EQUAL 101)
+if(NOT project_fixture_shapes_unique_count EQUAL 97)
     message(FATAL_ERROR "Fixture-shape fixture-shape inventory contains a duplicate source.")
 endif()
 
@@ -155,8 +151,6 @@ set(project_fixture_shapes_constructor_sources ${project_fixture_shapes_inventor
     "test/x86-nxvm/board-base/board_rtc_smoke.c"
     "test/x86-core-soft/machine/machine_fpu_interface_smoke.c"
     ${project_fixture_shapes_timing_manifest_sources}
-    # Model40 owns the real refresh/preload latch; neutral Core keeps bus internals.
-    "test/app-mydeskpro386/unit/d4_prefetch_locality_smoke.c"
     # S32 retains the ALU divide-vector frame at the public machine boundary.
     "test/x86-nxvm/board-base/composition/board_legacy_alu_smoke.c"
     # These public CPU tests now execute guest table loads with the built-in
@@ -208,12 +202,12 @@ endforeach()
 list(APPEND project_fixture_shapes_constructor_sources
     "test/x86-nxvm/board-base/support/instruction_fixture.c")
 list(LENGTH project_fixture_shapes_constructor_sources project_fixture_shapes_constructor_count)
-if(NOT project_fixture_shapes_constructor_count EQUAL 129)
-    message(FATAL_ERROR "Fixture-shape constructor-source classification must contain 129 entries.")
+if(NOT project_fixture_shapes_constructor_count EQUAL 124)
+    message(FATAL_ERROR "Fixture-shape constructor-source classification must contain 124 entries.")
 endif()
 list(REMOVE_DUPLICATES project_fixture_shapes_constructor_sources)
 list(LENGTH project_fixture_shapes_constructor_sources project_fixture_shapes_constructor_unique_count)
-if(NOT project_fixture_shapes_constructor_unique_count EQUAL 129)
+if(NOT project_fixture_shapes_constructor_unique_count EQUAL 124)
     message(FATAL_ERROR "Fixture-shape constructor-source classification contains a duplicate source.")
 endif()
 
@@ -228,9 +222,6 @@ list(APPEND project_fixture_shapes_machine_sources
     "test/x86-nxvm/board-base/qualification/machine_80286_timing_manifest_runner.c"
     "test/x86-nxvm/board-base/qualification/machine_80386_timing_manifest_runner.c")
 list(APPEND project_fixture_shapes_machine_sources
-    "test/app-mydeskpro386/unit/mydeskpro386_d4_platform_smoke.c"
-    "test/app-mydeskpro386/unit/machine_d4_refresh_hold_smoke.c")
-list(APPEND project_fixture_shapes_machine_sources
     "test/x86-nxvm/board-base/composition/machine_reset_rom_alias_smoke.c"
     "test/x86-nxvm/board-base/composition/port_assembly_fixture.c"
     "test/x86-nxvm/board-base/composition/planar_parity_fixture.c"
@@ -239,7 +230,6 @@ list(APPEND project_fixture_shapes_machine_sources
     "test/x86-core-soft/machine/machine_fpu_interface_smoke.c"
     "test/x86-core-soft/machine/machine_instruction_timing_ledger_smoke.c"
     "test/x86-core-soft/machine/machine_prefetch_locality_smoke.c"
-    "test/app-mydeskpro386/unit/d4_prefetch_locality_smoke.c"
     "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c"
     "test/x86-core-soft/machine/machine_task_switch_cross_width_smoke.c"
     "test/x86-core-soft/machine/machine_call_gate_smoke.c"
@@ -273,7 +263,6 @@ list(APPEND project_fixture_shapes_machine_sources
     "test/x86-nxvm/board-base/board_fdc_media_change_port_smoke.c"
     "test/x86-nxvm/board-base/board_fdc_topology_port_smoke.c"
     "test/x86-nxvm/board-base/board_auxiliary_pit_smoke.c"
-    "test/x86-nxvm/board-base/board_compaq_hdc_machine_smoke.c"
     "test/x86-nxvm/board-base/board_dma_binding_token_smoke.c"
     "test/x86-nxvm/board-base/machine_provider_composition_smoke.c"
     "test/x86-nxvm/board-base/machine_arbitration_smoke.c"
@@ -368,9 +357,6 @@ list(APPEND project_fixture_shapes_machine_sources
     "test/x86-nxvm/board-base/machine_rtc_storage_smoke.c"
     "test/x86-nxvm/board-base/board_cga_graphics_port_smoke.c"
     "test/x86-nxvm/board-base/board_cga_640_port_smoke.c"
-    "test/x86-nxvm/board-base/board_compaq_cecg_contract_smoke.c"
-    "test/x86-nxvm/board-base/board_compaq_cecg_cpu_video_gate_smoke.c"
-    "test/x86-nxvm/board-base/board_compaq_cecg_odd_even_page_smoke.c"
     "test/x86-nxvm/board-base/board_ega_controller_port_smoke.c"
     "test/x86-nxvm/board-base/board_ega_sequencer_port_smoke.c"
     "test/x86-nxvm/board-base/board_ega_planar_port_smoke.c"
@@ -397,8 +383,8 @@ foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_direct_sou
         message(FATAL_ERROR "Fixture-shape direct constructor is unclassified: ${project_fixture_shapes_source}")
     endif()
 endforeach()
-if(NOT project_fixture_shapes_direct_count EQUAL 129)
-    message(FATAL_ERROR "Fixture-shape expected 129 classified direct machine constructors, found ${project_fixture_shapes_direct_count}.")
+if(NOT project_fixture_shapes_direct_count EQUAL 124)
+    message(FATAL_ERROR "Fixture-shape expected 124 classified direct machine constructors, found ${project_fixture_shapes_direct_count}.")
 endif()
 
 # These six tests share one public board setup rather than copying a
@@ -468,4 +454,4 @@ foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_core_owner
     endif()
 endforeach()
 
-message(STATUS "Fixture-shape contracts passed: 129 classified direct constructors, retaining 101 historical identities (13 share one board instruction fixture) and the separate Model40 prefetch/refresh, neutral FPU, shared video, KBC, RTC, board timing, attachment phases, controller authority, DMA competition, Core port rollback, parity, CPU identity, public port-owner, neutral port-registration, public video-rollback, public PIC Machine and independent qualification recipe receivers.")
+message(STATUS "Fixture-shape contracts passed: 124 classified direct constructors, retaining 97 historical identities (13 share one board instruction fixture) and the separate neutral FPU, shared video, KBC, RTC, board timing, attachment phases, controller authority, DMA competition, Core port rollback, parity, CPU identity, public port-owner, neutral port-registration, public video-rollback, public PIC Machine and independent qualification recipe receivers.")

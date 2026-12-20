@@ -5,7 +5,7 @@ file(GLOB_RECURSE my5160_sources "${CMAKE_SOURCE_DIR}/src/app-my5160/*.c"
     "${CMAKE_SOURCE_DIR}/src/app-my5160/*.h")
 foreach(source IN LISTS my5160_sources)
     file(READ "${source}" text)
-    if(text MATCHES "#[ \t]*include[^\n]*app-(nxvm|my5170|mydeskpro386)/")
+    if(text MATCHES "#[ \t]*include[^\n]*app-(nxvm|my5170)/")
         message(FATAL_ERROR "My5160 includes a peer App: ${source}")
     endif()
 endforeach()

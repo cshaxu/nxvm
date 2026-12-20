@@ -4,8 +4,7 @@ set(NXVM_PRODUCT_PROFILE "default-pc-at-80386-1440k-hdd" CACHE STRING
     "One fixed NXVM product profile")
 set_property(CACHE NXVM_PRODUCT_PROFILE PROPERTY STRINGS
     default-pc-at-80386-1440k-hdd ibm-5160-model-268-360k
-    ibm-5170-model-339-1200k
-    compaq-deskpro-386-model-40-1200k)
+    ibm-5170-model-339-1200k)
 get_property(nxvm_supported_profiles CACHE NXVM_PRODUCT_PROFILE PROPERTY STRINGS)
 if(NOT NXVM_PRODUCT_PROFILE IN_LIST nxvm_supported_profiles)
     message(FATAL_ERROR "Unsupported NXVM_PRODUCT_PROFILE: ${NXVM_PRODUCT_PROFILE}")
@@ -19,7 +18,6 @@ nxvm_require_profile_asset("ibm-mda/firmware/ibm-mda-cp437-character-generator.r
 include("${CMAKE_SOURCE_DIR}/src/app-nxvm/CMakeLists.txt")
 include("${CMAKE_SOURCE_DIR}/src/app-my5160/CMakeLists.txt")
 include("${CMAKE_SOURCE_DIR}/src/app-my5170/CMakeLists.txt")
-include("${CMAKE_SOURCE_DIR}/src/app-mydeskpro386/CMakeLists.txt")
 
 if(NOT NXVM_PRODUCT_MACHINE_KEY)
     message(FATAL_ERROR "Unsupported NXVM_PRODUCT_PROFILE: ${NXVM_PRODUCT_PROFILE}")
@@ -27,7 +25,6 @@ endif()
 
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_my5160_boundary.cmake")
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_my5170_boundary.cmake")
-include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_mydeskpro386_boundary.cmake")
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_nxvm_app_boundary.cmake")
 
 function(pc_product_firmware)

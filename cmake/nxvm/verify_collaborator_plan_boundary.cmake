@@ -27,8 +27,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board_interface
 foreach(project_collaborator_plan_retired
         "core_machine_plan_memory_device"
         "x86_nxvm_board_fdc_topology"
-        "x86_nxvm_board_hdc_topology"
-        "d4_memory_parity_mask")
+        "x86_nxvm_board_hdc_topology")
     if(project_collaborator_plan_machine_contract MATCHES "${project_collaborator_plan_retired}")
         message(FATAL_ERROR "public plan retains ${project_collaborator_plan_retired}")
     endif()

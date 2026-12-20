@@ -82,7 +82,7 @@ Award, Phoenix, IBM, Compaq and other third-party firmware originals remain
 owner-supplied BYOB inputs. The owner has approved embedding those inputs into
 machine EXEs at build time and explicitly requires the resulting EXEs under
 `assets/<app>/` to be committed and pushed. My5160 uses assets/my5160;
-My5170 uses assets/my5170; MyDeskPro386 uses assets/mydeskpro386;
+My5170 uses assets/my5170.
 NXVM uses assets/nxvm directly. No profile child directory is used. This is the owner's
 specific artifact-publication authorization, superseding the earlier blanket
 exclusion of embedded firmware. It does not establish a third-party license
@@ -104,8 +104,7 @@ single Core ROM mapping path.
 
 For XT, `src/app-my5160` owns board C and ROM slot/mapping declarations.
 The IBM AT owner is `src/app-my5170`; common PC/AT ROM
-mapping lives once in x86-nxvm/board-base/pc_at_rom. DeskPro declarations
-belong to `src/app-mydeskpro386`; default belongs to
+mapping lives once in x86-nxvm/board-base/pc_at_rom. Default belongs to
 `src/app-nxvm`. Current alone records delivery
 acceptance; a working source relocation does not certify runnable artifacts.
 MyPC110 uses owner-authorized embedded TFT and derived-DSTN firmware inputs

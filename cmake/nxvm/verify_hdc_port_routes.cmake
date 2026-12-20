@@ -20,7 +20,9 @@ if(first LESS 0)
 endif()
 string(SUBSTRING "${board_source}" ${first} -1 construction)
 foreach(required "x86_nxvm_board_hdc_port_addresses(" "x86_core_machine_install_port_routes("
-    ".wired_or_read = LIB_TRUE" "x86_core_machine_remove_port_routes(")
+    "provider->write, board->hdc, LIB_FALSE, 0u" "x86_nxvm_board_dma_bind_channel("
+    "x86_core_machine_remove_port_routes(board->core, board->hdc)"
+    "x86_nxvm_board_hdc_clear_configuration(board->hdc)")
     string(FIND "${construction}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "HDC atomic route boundary is missing ${required}")

@@ -7,12 +7,12 @@ from this approved target.
 
 ## Product Shape
 
-NXVM retains an extensible multi-machine architecture. XT, AT, DeskPro 386,
-default PC/AT and later PC110 each link one fixed machine composition, using the same
+NXVM retains an extensible multi-machine architecture. XT, AT,
+default PC/AT, MyOB300 and PC110 each link one fixed machine composition, using the same
 App, Emulator, Lib and x86 tooling. Build configuration selects that executable's
 external BYOB build-input root; the selected Profile determines its fixed firmware
 roles and relative asset names. The approved ROM-packaging target embeds the
-selected ROM bytes at build time for all four machines; Current distinguishes
+selected ROM bytes at build time for the selected machines; Current distinguishes
 its implementation and acceptance status. A common INI grammar configures supported memory,
 media paths/access and presentation, not machine identity, firmware paths, CPU
 population, controller topology, startup actions or firmware boot order. It
@@ -76,9 +76,7 @@ verification and acceptance; the task history retains the cutover sequence.
   after Core routes, providers and media cease borrowing it.
 - Each fixed App owns its board's actual composition: device construction,
   wiring, clocks, memory constraints, firmware slots, fixed relative asset names
-  and board-specific behavior. All four PC Apps are flat. MyDeskPro386 keeps
-  register/memory state in `d4_memory.*`, electrical wiring in `d4_platform.*`
-  and fixed construction in adjacent responsibility-named files.
+  and board-specific behavior.
   It constructs and destroys the selected machine through neutral device
   contracts; it does not depend on Common or Machine-adapter internals.
 - `x86-core-base` owns the portable executor plan, validation and opaque
@@ -166,8 +164,7 @@ verification and acceptance; the task history retains the cutover sequence.
   signals; PIC state and cascade behavior remain Board-owned.
   `x86-nxvm/board-at` owns KBC and planar parity; `x86-nxvm/board-xt` owns PPI keyboard
   wiring. Emulator Product composition integrates their public contracts; neither
-  family reads the common board layout. Model40 alone owns D4 memory,
-  Port B and refresh state through one frozen board-profile binding.
+  family reads the common board layout.
   The former `app-nxvm/devices` implementation is removed. PC chip state stays
   in `x86-nxvm/chips`, CPU/FPU state and guest time in X86 Core, and profile/firmware/media choices in
   App composition. Current records T540 acceptance and the next App cutover.
@@ -232,8 +229,8 @@ Provenance belongs in evidence rather than repeated runtime strings.
 
 Construction prepares assets and a plan, validates, publishes one live machine,
 and rolls back through one resource owner on failure. Reset reuses the frozen
-plan and Core reset path. The driver retains only the selected board's resources,
-not simultaneous XT, PC/AT and Compaq ROM/state records. Profile owns board
+plan and Core reset path. The driver retains only the selected board resources.
+Profile owns board
 construction; Machine retains execution, host-resource lifetime and Emulator
 adaptation only.
 Injected asset/media services use neutral contracts, avoiding a Profile-to-
@@ -260,8 +257,8 @@ coverage needs sources and implementation; an enum alias cannot turn 386 into
 486. Fixed products choose their documented CPU once. Do not scatter build
 macros through handlers or remove later CPUs' 16-bit, real-mode or VM86 semantics.
 
-Retain every implemented machine's device personalities, including default
-and Compaq-specific behavior. Structural cleanup may remove duplicate or dead
+Retain the hardware personalities used by active products.
+Structural cleanup may remove duplicate or dead
 mechanisms with caller proof, but not live machine capabilities. One VADP owner
 retains needed VGA/EGA mechanisms;
 PC110 extensions must not create second VRAM/frame truth. One HDC owner retains
@@ -413,7 +410,7 @@ after every operation requiring device service. See the
 ### PC product composition
 
 Only default NXVM, MyOB300 and DSTN MyPC110 have a WHP product path.
-My5160, My5170 and MyDeskPro386 keep their modeled CPU and original
+My5160 and My5170 keep their modeled CPU and original
 device timing. MyRaidenII retains software V30. Shared API parity and
 provider contract tests do not authorize additional hardware products.
 Apply the [variant matrix](../../rules/EXECUTION.md#required-release-variants)
@@ -467,7 +464,6 @@ See [PC110 controls](../etc/evidence/t594-s171-receivers.md#pc110-bounded-pollin
 The service reset selection describes only the initial fetch. Preserve
 the board's ROM decode and device rate. The 24-bit MyOB300 reset does
 not guarantee later address wrap, bus cycles or an exact processor.
-Keep DeskPro page waits, prefetch and CPU ready gating mandatory.
 
 A raw reset overlay or a decoded replacement may lend aligned,
 read-only pages when the highest-priority route proves the entire
@@ -601,7 +597,7 @@ Omitted values use selected-profile defaults; explicit unsupported values fail
 clearly rather than selecting another board or silently changing hardware.
 
 App build declarations own lowercase publication and INI identities:
-`my5160`, `my5170`, `mydeskpro386` and `nxvm`. Generic build/deploy code
+`my5160`, `my5170` and `nxvm`. Generic build/deploy code
 uses `<app>_<underscored-version>_<architecture>.exe`; the App entry explicitly
 passes the declared `<app>.ini` to Core startup. Neither executable basenames
 nor display names are parsed to guess configuration, and no legacy fallback
@@ -609,8 +605,8 @@ exists. Display names and internal machine keys are separate unchanged values.
 
 Each selected product deploys once to its App's
 `assets/<app>/` directory, alongside its owner-maintained `<app>.ini`.
-My5160, My5170, MyDeskPro386 and NXVM use `assets/my5160`,
-`assets/my5170`, `assets/mydeskpro386` and `assets/nxvm` directly;
+My5160, My5170 and NXVM use `assets/my5160`,
+`assets/my5170` and `assets/nxvm` directly;
 there is no profile child directory.
 MyPC110 uses `assets/mypc110` for its x86/x64 executable pair and
 `mypc110.ini`. Each new build embeds only the derived DSTN BIOS and
@@ -628,7 +624,7 @@ project-owned BIOS source belongs to firmware. Raw vendor ROM files are not
 committed; the owner-approved embedded EXEs are product artifacts. Boot order and POST remain guest
 firmware behavior; no synthetic F1, host service or silent fallback substitutes
 for missing hardware. The self-built default BIOS is an explicit firmware
-choice, never a fallback for a missing IBM or Compaq ROM.
+choice, never a fallback for missing external firmware.
 
 [Roadmap](ROADMAP.md) and [Current](../states/CURRENT.md) own sequencing and
 implemented status. The [T533 consolidation record](../history/M5-T533-fixed-machine-products.md)
@@ -651,7 +647,7 @@ The accepted prerequisites are [T539 chips](../history/M5-T539-independent-share
 [T541 Product](../history/m5-shared-pc-product.md) and
 [T542 Machine/composition](../history/M5-T542-shared-pc-machine-adapter.md).
 [T543](../history/M5-T543-four-pc-apps.md) records the four fixed App cutover:
-app-my5160, app-my5170, app-mydeskpro386 and app-nxvm. Current owns acceptance.
+app-my5160, app-my5170 and app-nxvm. Current owns acceptance.
 Their source/test/assets owners are parallel; the PC-family documentation,
 tools, version and task sequence remain unified. The separately admitted
 `app-mypc110` reuses the same Product/Machine route for the derived

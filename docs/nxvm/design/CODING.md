@@ -7,8 +7,8 @@ dependencies belong to [System Architecture](ARCHITECTURE.md).
 
 The product/shared-corpus layout is current. My5160, My5170 and default NXVM
 are flat Apps; only default's `firmware` owns project-authored guest firmware
-source and its build tools. MyDeskPro386 is also flat, with cohesive D4,
-construction, firmware and product files. MyPC110 owns its 486SX construction and fixed DSTN firmware
+source and its build tools.
+MyPC110 owns its 486SX construction and fixed DSTN firmware
 binding. Its two host-architecture products share one Machine lifetime;
 Current records the retained qualification limits.
 
@@ -31,8 +31,6 @@ src/
                          machine plan/configuration/construction and firmware map
   app-my5170/           fixed IBM 5170 App: main, product binding,
                          machine plan/configuration/construction and firmware map
-  app-mydeskpro386/     fixed DeskPro 386 App: D4 hardware/wiring, machine
-                         plan/configuration/construction, firmware map and entry
   app-nxvm/             fixed default AT App: main, product binding,
                          machine plan/configuration/construction and firmware map
     firmware/           project-owned BIOS source and offline ROM construction
@@ -62,9 +60,7 @@ NXVM Apps; it is not an IBM PC Product dependency. Shared process entry consumes
 App-provided identity/banner and already composed machine/UI values; X86 NXVM Product owns
 the INI loader and factory. The
 former `app-nxvm/devices` implementation is removed. Shared board mechanisms
-live in the flat `x86-nxvm/board-*` receivers. MyDeskPro386 keeps D4 memory decoding
-in `d4_memory.*`, board signals in `d4_platform.*`, and fixed construction in
-the adjacent `machine_*` files. Current records delivery
+live in the flat `x86-nxvm/board-*` receivers. Current records delivery
 acceptance, not this layout.
 The
 former singular `core/profile` root is retired; do not restore a compatibility
@@ -106,8 +102,8 @@ contract carries immutable bytes, not external file paths. This is the approved
 target; Current records cutover verification and acceptance status.
 Documentation changes do not move assets. Each versioned local product EXE and its
 adjacent `<app>.ini` live only in `assets/<app>/`, without a profile subdirectory; My5160 uses
-`assets/my5160`; My5170 uses `assets/my5170`; MyDeskPro386 uses
-`assets/mydeskpro386`. The final NXVM cutover uses `assets/nxvm` directly. Relative
+`assets/my5160` and My5170 uses `assets/my5170`.
+The final NXVM cutover uses `assets/nxvm` directly. Relative
 runtime-media paths resolve from that file. It has no firmware/CMOS/font asset
 path keys. The App-selected INI is the sole
 product runtime configuration route; repository-only tests do not load it.
@@ -142,7 +138,7 @@ App-only tests live below their matching `test/app-*/` root.
 Shared board and family tests live in `test/x86-nxvm/board-base`,
 `test/x86-nxvm/board-at` and `test/x86-nxvm/board-xt`, with their actual source owners.
 Profile tests follow their real source owner. The independent
-My5160, My5170 and MyDeskPro386 test roots preserve their original assertions;
+My5160 and My5170 test roots preserve their original assertions;
 default remains in `test/app-nxvm`. PC-family composition tests and their
 single mixed-family fixture live in `test/x86-nxvm/machine/composition` and
 `test/x86-nxvm/machine/support`; board-wiring tests live in
@@ -150,8 +146,7 @@ single mixed-family fixture live in `test/x86-nxvm/machine/composition` and
 The former helper-only `device` and `byob` roots are retired. Do not create
 empty future-profile directories. Retained
 NXVM composition/configuration tests live directly in `test/app-nxvm/unit/`;
-firmware tests remain in `test/app-nxvm/unit/firmware/`. All other NXVM unit tests are direct children of `test/app-nxvm/unit/`. DeskPro unit tests
-are flat under `test/app-mydeskpro386/unit`. CPU, chip, execution-Core and board-timing tests
+firmware tests remain in `test/app-nxvm/unit/firmware/`. All other NXVM unit tests are direct children of `test/app-nxvm/unit/`. CPU, chip, execution-Core and board-timing tests
 live under their owners: peripheral chip tests in `test/x86-nxvm/chips`, CPU/FPU
 and neutral execution tests in `test/x86-core-soft`, and remaining board tests in
 `test/x86-nxvm`, preserving all CPU models. `test/x86-debug` covers
@@ -183,7 +178,7 @@ flat artifact root. PC-family docs/nxvm, tools/nxvm, version and MTSP stay
 unified. The external integration suite retains one family observer and INI
 fixture under test/x86-nxvm/setup. Compile the common INI fixture once per ABI and
 resolve the selected App binding at link time. Both harnesses stay outside
-production dependencies and repository-only unit inputs. Concrete XT/AT/DeskPro cases are registered in
+production dependencies and repository-only unit inputs. Concrete XT/AT cases are registered in
 their own test/app-*/integration trees; default scenarios stay in NXVM's.
 This preserves the original predicates without copying a boot observer or
 moving external-asset scenarios into a shared unit corpus.

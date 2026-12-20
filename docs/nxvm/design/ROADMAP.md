@@ -31,7 +31,7 @@ closed T540 neutral `x86/core` and flat `ibmpc/board-*` board extraction, then
 the implemented T541 shared `ibmpc/product` extraction, then
 [T542 shared Machine/helper extraction](../history/M5-T542-shared-pc-machine-adapter.md)
 and its [composition completion](../history/M5-T542-pc-composition-completion-proposal.md), then the completed
-`app-my5160`, `app-my5170`, `app-mydeskpro386` and original default-386
+`app-my5160`, `app-my5170` and original default-386
 `app-nxvm` split, closed as T543 after one App per sequential S. Source,
 tests and assets are parallel; PC-family docs, tools, version and MTSP remain
 unified. [Current](../states/CURRENT.md) records the accepted baseline;
@@ -43,7 +43,7 @@ Its complete gaps transfer by owner direction to the first queued
 distinguishes direct proof, source conflicts and unresolved implementation.
 CPU repair/qualification precedes controller and guest qualification.
 
-Retain all implemented XT, AT, DeskPro 386 and default PC/AT variants; inventory
+Retain all implemented XT, AT, and default PC/AT variants; inventory
 PC110 prerequisites without making a new Standard-board choice a dependency.
 Converge build selection, the common INI grammar, Devices, Profiles-owned construction and
 Common adaptation to one profile per EXE. Preserve every CPU family and live

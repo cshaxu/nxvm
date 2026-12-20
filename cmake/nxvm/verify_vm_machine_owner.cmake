@@ -88,9 +88,7 @@ file(GLOB_RECURSE app_sources
     "${PROJECT_SOURCE_DIR}/src/app-my5160/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-my5160/*.h"
     "${PROJECT_SOURCE_DIR}/src/app-my5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.h"
-    "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.h")
+    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.h")
 foreach(source IN LISTS app_sources)
     file(RELATIVE_PATH relative "${PROJECT_SOURCE_DIR}/src/app-nxvm" "${source}")
     file(READ "${source}" source_text)
@@ -105,19 +103,17 @@ file(GLOB_RECURSE profile_plans
     "${PROJECT_SOURCE_DIR}/src/app-nxvm/machine_plan.[ch]"
     "${PROJECT_SOURCE_DIR}/src/app-nxvm/machine_plan.c"
     "${PROJECT_SOURCE_DIR}/src/app-my5160/machine_plan.c"
-    "${PROJECT_SOURCE_DIR}/src/app-my5170/machine_plan.c"
-    "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/machine_plan.c")
+    "${PROJECT_SOURCE_DIR}/src/app-my5170/machine_plan.c")
 foreach(source IN LISTS profile_plans)
     file(READ "${source}" plan_text)
-    if(plan_text MATCHES "union[ \t\r\n]*\\{|VM_PROFILE_MACHINE_PLAN_(DEFAULT|IBM|XT|MODEL40)|config->profile_kind")
+    if(plan_text MATCHES "union[ \t\r\n]*\\{|VM_PROFILE_MACHINE_PLAN_(DEFAULT|IBM|XT)|config->profile_kind")
         message(FATAL_ERROR "Fixed composition retains model dispatch/storage: ${source}")
     endif()
 endforeach()
 file(READ "${PROJECT_SOURCE_DIR}/src/app-nxvm/product_binding.c" factory_text)
-set(binding_apps app-nxvm app-my5160 app-my5170 app-mydeskpro386)
+set(binding_apps app-nxvm app-my5160 app-my5170)
 set(binding_constructors vm_profile_machine_plan_create_default
-    vm_profile_machine_plan_create_xt vm_profile_machine_plan_create_5170
-    mydeskpro386_machine_plan_create)
+    vm_profile_machine_plan_create_xt vm_profile_machine_plan_create_5170)
 foreach(app constructor IN ZIP_LISTS binding_apps binding_constructors)
     file(READ "${PROJECT_SOURCE_DIR}/src/${app}/product_binding.c" binding)
     if(NOT binding MATCHES "\\.prepare = ${constructor}([ \t\r\n]|$)" OR
@@ -129,18 +125,9 @@ foreach(app constructor IN ZIP_LISTS binding_apps binding_constructors)
         message(FATAL_ERROR "XT fixed Product identity is not preserved")
     endif()
 endforeach()
-file(GLOB_RECURSE model40_sources
-    "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.h")
-foreach(source IN LISTS model40_sources)
-    file(READ "${source}" model40_text)
-    if(model40_text MATCHES "app-nxvm/profiles/|vm_profile_ibm_5170_(values|plan)_create")
-        message(FATAL_ERROR "Model40 depends on another AT model's construction: ${source}")
-    endif()
-endforeach()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/input_interface.h" input_contract)
-if(input_contract MATCHES "profile_kind|VM_MACHINE_PROFILE_(DEFAULT|IBM|COMPAQ)|app-nxvm/")
+if(input_contract MATCHES "profile_kind|VM_MACHINE_PROFILE_(DEFAULT|IBM)|app-nxvm/")
     message(FATAL_ERROR "Machine value contract retains identity or model-specific observations")
 endif()
 
@@ -155,12 +142,10 @@ file(GLOB_RECURSE app_profile_sources
     "${PROJECT_SOURCE_DIR}/src/app-my5160/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-my5160/*.h"
     "${PROJECT_SOURCE_DIR}/src/app-my5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.h"
-    "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.h")
+    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.h")
 foreach(source IN LISTS app_profile_sources)
     file(READ "${source}" source_text)
-    if(source_text MATCHES "mydeskpro386_rom_materialize|image\\[index \\* 2u\\]|even_bytes\\[logical >> 1u\\]")
+    if(source_text MATCHES "image\\[index \\* 2u\\]|even_bytes\\[logical >> 1u\\]")
         message(FATAL_ERROR "App retains duplicate ROM byte interleave: ${source}")
     endif()
     if(source_text MATCHES "vm_profile_machine_plan_(validate|publish|destroy|describe|core_config_get|timing_rules_get|topology_get|firmware_provider_get|firmware_context_get|materialize\\(|hdc_present|external_firmware)|vm_profile_name\\(")

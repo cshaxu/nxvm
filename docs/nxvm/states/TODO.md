@@ -64,7 +64,7 @@ dirty handoff with a real App. Diagnostic link observation stays test-only.
   needed minutes to reach the sampled interface. Establish a repeatable
   representative improvement and desktop/RDP usability before considering
   this goal met; see [S39 evidence](../etc/evidence/t582-s39-execution-convergence.md).
-- [ ] **Model40 x86 external-throughput qualification (`TODO(Medium)`).** The
+- [ ] **Historical T546 x86 external-throughput qualification (`TODO(Medium)`).** The
   fixed 180-second Turbo DOS-installation terminal is not presently a
   differentiating CPU-semantic result: the isolated accepted S20 executable
   exceeds the same budget on the current host while current source reaches at

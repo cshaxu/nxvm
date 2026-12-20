@@ -8,7 +8,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/CMakeLists.txt" targets)
 file(READ "${PROJECT_SOURCE_DIR}/cmake/nxvm/NxvmProduct.cmake" app_targets)
 
 foreach(required "append_ports(routes, 0u, cga_ports"
-    "compaq ? compaq_ports : generic_ports"
+    "append_ports(routes, route_count, generic_ports"
     "route_count = append_ports(routes, route_count, vga_ports"
     "x86_core_machine_install_port_routes(machine, routes"
     "x86_core_machine_install_port_routes(adapter->machine, routes, route_count)"

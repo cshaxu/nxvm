@@ -142,7 +142,6 @@ endforeach()
 file(GLOB_RECURSE nxvm_signal_sources "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-my5170/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-my5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/*.c"
@@ -150,7 +149,7 @@ file(GLOB_RECURSE nxvm_signal_sources "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-xt/*.c")
 foreach(source IN LISTS nxvm_signal_sources)
     file(READ "${source}" source_text)
-    if(source MATCHES "/src/(app-(nxvm|my5160|my5170|mydeskpro386)|x86-nxvm/board-(base|at|xt))/" AND
+    if(source MATCHES "/src/(app-(nxvm|my5160|my5170)|x86-nxvm/board-(base|at|xt))/" AND
        source_text MATCHES "#[ \t]*include[ \t]*[<\"]x86-core-soft/machine/(machine|memory|port|transaction|timeline)\\.h[>\"]")
         message(FATAL_ERROR "Board source imports private Core layout: ${source}")
     endif()

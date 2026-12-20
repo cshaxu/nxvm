@@ -46,7 +46,7 @@ is closed; its final product/qualification closure is retained in that history.
 
 The separately admitted [T545 eight-corpus refresh](../history/M5-T545-softpc-eight-corpus-refresh.md)
 is closed after full receiving verification. [T546 CPU repair](../history/M5-T546-cpu-audit-gap-repair.md)
-is closed by owner direction with its separately recorded Model40 x86
+is closed by owner direction with its separately recorded historical x86
 host-throughput TODO; all T544 findings remain retained. [T552 Core code
 quality audit and repair](../history/M5-T552-core-code-quality-audit-repair.md)
 is closed; its CPU timing boundary and Core/App qualification are recorded in
@@ -148,7 +148,7 @@ parity and build-time backend selection.
 For tooling, use existing receipts and normal Windows acceptance without
 warmups, control runs or archival reruns. Separate registration counts
 from execution counts, cumulative work from elapsed time and functional
-passes from budget compliance. Account for 19 releases and the RunOS
+passes from budget compliance. Account for 17 releases and the RunOS
 preview according to [actual impact](../../rules/EXECUTION.md#outward-deployment).
 RunOS-hosted work runs only RunOS integrations.
 
@@ -198,7 +198,7 @@ four-App split into its own successor; it is now closed as
 [T543](../history/M5-T543-four-pc-apps.md), not another Queue candidate.
 [T542](../history/M5-T542-shared-pc-machine-adapter.md), closed after corrective S20, completes the
 [residual composition extraction](../history/M5-T542-pc-composition-completion-proposal.md)
-before that split. The shared AT mechanism covers 5170, default and DeskPro;
+before that split. The shared AT mechanism covers 5170 and default;
 model-specific definitions stay local. Current owns task acceptance; the split
 completed with one App per S; its prerequisite includes the accepted
 [AT composition correction](../history/M5-T542-at-composition-residual-proposal.md).
@@ -211,7 +211,7 @@ resulting owners; extraction alone does not qualify new hardware or timing.
 The [retired-plan disposition](../etc/history/retired-machine-plans/README.md)
 maps prior candidates to these receivers or withdrawn product scope. It is
 historical context, not another queue. Its latest scope override retains all
-implemented XT, AT, DeskPro and default machines.
+implemented XT, AT and default machines.
 
 The former Multi-App repository consolidation candidate was delivered by
 T536/T537 and removed in Td S172; it is not a remaining NXVM implementation

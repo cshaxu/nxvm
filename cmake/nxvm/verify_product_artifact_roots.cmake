@@ -44,7 +44,7 @@ function(verify_product app stem)
 endfunction()
 
 product_version(src/x86-nxvm/product/version.h pc_version)
-foreach(app IN ITEMS my5160 my5170 mydeskpro386 nxvm myob300)
+foreach(app IN ITEMS my5160 my5170 nxvm myob300)
     verify_product(${app} "${app}_${pc_version}")
 endforeach()
 verify_product(mypc110 mypc110)

@@ -42,8 +42,8 @@ cmake "-DHEADLESS_RUN_OFFLINE=<path-to-headless-run.exe>" -P tools/shared/headle
 Set `NXVM_HEADLESS_RUN` to use a checked local executable directly. Product
 publication uses [the delivery entry](../README.md#windows-root-verification).
 
-The four PC Apps deploy directly in `assets/my5160/`, `assets/my5170/`,
-`assets/mydeskpro386/` and `assets/nxvm/`, without profile subdirectories.
+The fixed XT, AT and default Apps deploy directly in `assets/my5160/`, `assets/my5170/`,
+and `assets/nxvm/`, without profile subdirectories.
 Each pair remains beside its existing
 owner-maintained `<app>.ini`. These PC Apps share this tool tree and task/version
 sequence; they do not share private App composition sources.

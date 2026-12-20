@@ -551,7 +551,7 @@ provider-owned pointer.
 ### Core Platform File Route (T447 S4)
 
 `core/platform/file` is the one synchronous owner of host file handles for
-the current FDD/HDD load, atomic media-save staging, Model-40 BYOB, session
+the current FDD/HDD load, atomic media-save staging, session
 catalog paths. Its calls return copied bytes or an
 opaque reader/writer that it alone opens and closes. A VM caller supplies a
 selected path and retains its own media, profile or catalog state;

@@ -60,19 +60,6 @@ add_custom_command(OUTPUT "${nxvm_default_firmware_rom}"
     COMMENT "Assembling project-owned default BIOS with selected BYOB font" VERBATIM)
 
 set(PROJECT_PROBE_DIR "${CMAKE_BINARY_DIR}/probes")
-# Release artifacts omit development trace observation. A small set of unit
-# tests verifies that trace contract itself, so those tests link the same
-# Core sources in an observable test-only library rather than changing the
-# production library's build definition.
-add_library(mydeskpro386-d4-observable STATIC $<TARGET_OBJECTS:mydeskpro386-d4-objects>)
-target_include_directories(mydeskpro386-d4-observable PUBLIC
-    "${CMAKE_SOURCE_DIR}/src"
-)
-target_link_libraries(mydeskpro386-d4-observable PUBLIC x86-nxvm-board-base-observable x86-nxvm-board-at x86-nxvm-board-xt
-    x86-core-machine-observable)
-target_compile_definitions(mydeskpro386-d4-observable PUBLIC
-    X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=1)
-
 add_executable(vm-default-pc-at-profile-smoke
     test/app-nxvm/unit/machine_config_smoke.c)
 target_link_libraries(vm-default-pc-at-profile-smoke PRIVATE nxvm-machine)
@@ -85,79 +72,6 @@ target_link_libraries(vm-pcat-composition-smoke PRIVATE nxvm-test-session nxvm-m
 add_executable(vm-ibm-5170-model-339-composition-smoke
     test/app-my5170/unit/machine_composition_smoke.c)
 target_link_libraries(vm-ibm-5170-model-339-composition-smoke PRIVATE nxvm-test-session my5170-machine)
-add_executable(vm-model40-composition-smoke
-    test/app-mydeskpro386/unit/vm_model40_composition_smoke.c)
-target_link_libraries(vm-model40-composition-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-cmos-seed-smoke
-    test/app-mydeskpro386/unit/vm_model40_cmos_seed_smoke.c
-    $<TARGET_OBJECTS:board-fixture-composition>)
-target_link_libraries(vm-model40-cmos-seed-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-machine-contract-smoke
-    test/app-mydeskpro386/unit/vm_model40_machine_contract_smoke.c)
-target_link_libraries(vm-model40-machine-contract-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-cecg-smoke
-    test/app-mydeskpro386/unit/vm_model40_cecg_smoke.c)
-target_link_libraries(vm-model40-cecg-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-target_sources(vm-model40-cecg-smoke PRIVATE $<TARGET_OBJECTS:pc-fixture-video>
-    $<TARGET_OBJECTS:board-fixture-composition>)
-add_executable(vm-model40-cecg-feature-environment-smoke
-    test/app-mydeskpro386/unit/vm_model40_cecg_feature_environment_smoke.c)
-target_link_libraries(vm-model40-cecg-feature-environment-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-cecg-cpu-video-gate-smoke
-    test/app-mydeskpro386/unit/vm_model40_cecg_cpu_video_gate_smoke.c)
-target_link_libraries(vm-model40-cecg-cpu-video-gate-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-target_sources(vm-model40-cecg-cpu-video-gate-smoke PRIVATE $<TARGET_OBJECTS:pc-fixture-video>
-    $<TARGET_OBJECTS:board-fixture-composition>)
-add_executable(vm-model40-cecg-io-base-smoke
-    test/app-mydeskpro386/unit/vm_model40_cecg_io_base_smoke.c)
-target_link_libraries(vm-model40-cecg-io-base-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-cecg-input-status-smoke
-    test/app-mydeskpro386/unit/vm_model40_cecg_input_status_smoke.c)
-target_link_libraries(vm-model40-cecg-input-status-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-cecg-odd-even-smoke
-    test/app-mydeskpro386/unit/vm_model40_cecg_odd_even_smoke.c)
-target_link_libraries(vm-model40-cecg-odd-even-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-rom-layout-smoke
-    test/app-mydeskpro386/unit/model40_rom_layout_smoke.c)
-target_link_libraries(vm-model40-rom-layout-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-d4-compatibility-smoke
-    test/app-mydeskpro386/unit/vm_model40_d4_compatibility_smoke.c)
-target_link_libraries(vm-model40-d4-compatibility-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-d4-map-smoke
-    test/app-mydeskpro386/unit/vm_model40_d4_map_smoke.c)
-target_link_libraries(vm-model40-d4-map-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-d4-parity-smoke
-    test/app-mydeskpro386/unit/vm_model40_d4_parity_smoke.c
-    $<TARGET_OBJECTS:board-fixture-composition>)
-target_link_libraries(vm-model40-d4-parity-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-fdc-smoke
-    test/app-mydeskpro386/unit/vm_model40_fdc_smoke.c
-    $<TARGET_OBJECTS:pc-fixture-controller>
-    $<TARGET_OBJECTS:pc-fixture-support>)
-target_link_libraries(vm-model40-fdc-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-d4-a20-reset-smoke
-    test/app-mydeskpro386/unit/vm_model40_d4_a20_reset_smoke.c
-    $<TARGET_OBJECTS:board-fixture-composition>)
-target_link_libraries(vm-model40-d4-a20-reset-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-dma-smoke
-    test/app-mydeskpro386/unit/vm_model40_dma_smoke.c)
-target_link_libraries(vm-model40-dma-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-fdd-smoke
-    test/app-mydeskpro386/unit/model40_floppy_geometry_smoke.c)
-target_link_libraries(vm-model40-fdd-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-byob-smoke
-    test/app-mydeskpro386/unit/vm_model40_byob_smoke.c)
-target_link_libraries(vm-model40-byob-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-byob-boot-media-smoke
-    test/app-mydeskpro386/unit/vm_model40_byob_boot_media_smoke.c)
-target_link_libraries(vm-model40-byob-boot-media-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-hdc-smoke
-    test/app-mydeskpro386/unit/vm_model40_hdc_smoke.c)
-target_link_libraries(vm-model40-hdc-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-console-ini-smoke
-    test/app-mydeskpro386/integration/product/vm_model40_console_ini_smoke.c
-    $<TARGET_OBJECTS:pc-fixture-console>)
-
 add_executable(pc-product-ini-identity-smoke
     test/x86-nxvm/integration/product_ini_identity_smoke.c
     $<TARGET_OBJECTS:pc-fixture-console>)
@@ -172,15 +86,11 @@ target_link_libraries(pc-product-ini-identity-smoke PRIVATE nxvm-test-ini)
 target_compile_definitions(pc-product-ini-identity-smoke PRIVATE
     PC_TEST_INI_5160="my5160.ini"
     PC_TEST_INI_5170="my5170.ini"
-    PC_TEST_INI_DESKPRO386="mydeskpro386.ini"
     PC_TEST_INI_NXVM="nxvm.ini")
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(pc-product-ini-identity-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
-target_include_directories(vm-model40-console-ini-smoke PRIVATE
-    "${CMAKE_SOURCE_DIR}")
-target_link_libraries(vm-model40-console-ini-smoke PRIVATE types)
 add_executable(my5170-clock-contract-smoke
     test/app-my5170/unit/machine_clock_contract_smoke.c)
 target_sources(my5170-clock-contract-smoke PRIVATE
@@ -259,17 +169,13 @@ target_link_libraries(nxvm-default-dma-deadline-smoke PRIVATE nxvm-machine)
 add_executable(my5170-dma-deadline-smoke
     test/app-my5170/unit/machine_dma_deadline_smoke.c)
 target_link_libraries(my5170-dma-deadline-smoke PRIVATE my5170-machine)
-add_executable(mydeskpro386-dma-deadline-smoke
-    test/app-mydeskpro386/unit/model40_dma_deadline_smoke.c)
-target_link_libraries(mydeskpro386-dma-deadline-smoke PRIVATE mydeskpro386-machine)
 add_executable(my5160-dma-deadline-smoke
     test/app-my5160/unit/machine_dma_deadline_smoke.c)
 target_link_libraries(my5160-dma-deadline-smoke PRIVATE my5160-machine)
 foreach(target IN ITEMS
     nxvm-default-dma-deadline-smoke
     my5170-dma-deadline-smoke
-    my5160-dma-deadline-smoke
-    mydeskpro386-dma-deadline-smoke)
+    my5160-dma-deadline-smoke)
     target_sources(${target} PRIVATE $<TARGET_OBJECTS:pc-fixture-support>)
 endforeach()
 add_executable(nxvm-default-pc-at-plan-smoke
@@ -279,49 +185,12 @@ add_executable(my5170-plan-smoke
     test/app-my5170/unit/machine_plan_smoke.c)
 target_link_libraries(my5170-plan-smoke PRIVATE
     my5170-machine)
-add_executable(mydeskpro386-plan-smoke
-    test/app-mydeskpro386/unit/model40_plan_smoke.c)
-target_link_libraries(mydeskpro386-plan-smoke PRIVATE mydeskpro386-machine)
 add_executable(vm-xt-5160-268-profile-smoke
     test/app-my5160/unit/machine_smoke.c)
 target_sources(vm-xt-5160-268-profile-smoke PRIVATE
     $<TARGET_OBJECTS:pc-fixture-support>
     $<TARGET_OBJECTS:pc-fixture-controller>)
 target_link_libraries(vm-xt-5160-268-profile-smoke PRIVATE my5160-machine)
-
-add_library(model40-d4-prefetch-scheduler-test OBJECT src/x86-core-soft/machine/machine_scheduler.c)
-target_link_libraries(model40-d4-prefetch-scheduler-test PRIVATE x86-core-machine-observable)
-target_compile_definitions(model40-d4-prefetch-scheduler-test PRIVATE
-    x86_core_cpu_execution_advance_prefetch_reservation=test_cpu_prefetch_grant)
-if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(model40-d4-prefetch-scheduler-test PRIVATE
-        -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_executable(model40-d4-prefetch-locality-smoke
-    test/app-mydeskpro386/unit/d4_prefetch_locality_smoke.c)
-target_link_libraries(model40-d4-prefetch-locality-smoke PRIVATE
-    model40-d4-prefetch-scheduler-test mydeskpro386-d4-observable)
-
-add_executable(core-machine-d4-refresh-hold-smoke
-    test/app-mydeskpro386/unit/machine_d4_refresh_hold_smoke.c
-    $<TARGET_OBJECTS:pc-d4-refresh>
-    $<TARGET_OBJECTS:board-fixture-composition>
-    $<TARGET_OBJECTS:pc-fixture-support>)
-target_link_libraries(core-machine-d4-refresh-hold-smoke PRIVATE mydeskpro386-d4-observable)
-
-add_executable(model40-d4-refresh-deadline-smoke
-    test/app-mydeskpro386/unit/d4_refresh_deadline_smoke.c
-    $<TARGET_OBJECTS:pc-d4-refresh>
-    $<TARGET_OBJECTS:board-fixture-composition>)
-test_fixture_object(pc-d4-refresh test/app-mydeskpro386/unit/d4_refresh_fixture.c
-    model40-d4-refresh-deadline-smoke)
-target_link_libraries(model40-d4-refresh-deadline-smoke PRIVATE mydeskpro386-d4)
-
-add_executable(model40-d4-port-assembly-smoke
-    test/app-mydeskpro386/unit/d4_port_b_assembly_smoke.c
-    $<TARGET_OBJECTS:board-fixture-ports>
-    $<TARGET_OBJECTS:board-fixture-binding>)
-target_link_libraries(model40-d4-port-assembly-smoke PRIVATE mydeskpro386-d4)
 
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
     target_compile_options(x86-core-soft-machine-string-io-timing-smoke PRIVATE
@@ -543,8 +412,6 @@ if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "xt")
     add_library(vm-profile-selected ALIAS my5160-machine)
 elseif(NXVM_PRODUCT_MACHINE_KEY STREQUAL "at")
     add_library(vm-profile-selected ALIAS my5170-machine)
-elseif(NXVM_PRODUCT_MACHINE_KEY STREQUAL "model40")
-    add_library(vm-profile-selected ALIAS mydeskpro386-machine)
 else()
     add_library(vm-profile-selected ALIAS nxvm-machine)
 endif()
@@ -586,14 +453,6 @@ function(pc_product_binding)
 endfunction()
 pc_product_binding()
 
-add_executable(core-machine-d4-platform-smoke
-    test/app-mydeskpro386/unit/mydeskpro386_d4_platform_smoke.c
-    $<TARGET_OBJECTS:board-fixture-composition>
-)
-target_link_libraries(core-machine-d4-platform-smoke PRIVATE mydeskpro386-d4)
-add_executable(core-machine-d4-memory-transaction-smoke
-    test/app-mydeskpro386/unit/d4_memory_transaction_smoke.c)
-target_link_libraries(core-machine-d4-memory-transaction-smoke PRIVATE mydeskpro386-d4)
 add_executable(vm-kbc-aux-guest-smoke
     test/app-nxvm/unit/nxvm_kbc_aux_guest_smoke.c
 )
@@ -690,26 +549,7 @@ if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
         $<TARGET_OBJECTS:pc-int13>)
 endif()
 function(pc_model_observers)
-    if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "model40")
-        nxvm_add_ini_observer(vm-model40-byob-retirement-capture
-            test/app-mydeskpro386/diagnostic/model40/vm_model40_retirement_capture.c
-            $<TARGET_OBJECTS:board-fixture-composition>
-            $<TARGET_OBJECTS:pc-fixture-cmos>)
-        target_link_libraries(vm-model40-byob-retirement-capture PRIVATE mydeskpro386-machine)
-        nxvm_add_ini_observer(vm-model40-frame-start-smoke
-            test/app-mydeskpro386/integration/model40_frame_start_smoke.c)
-        nxvm_add_ini_observer(vm-model40-byob-dos-boot-probe
-            test/app-mydeskpro386/diagnostic/model40/model40_byob_dos_boot_probe.c
-            $<TARGET_OBJECTS:board-fixture-composition>
-            test/x86-nxvm/board-base/support/boot_fixture.c
-            test/x86-nxvm/chips/video/support/register_fixture.c
-            $<TARGET_OBJECTS:pc-fixture-controller>
-            $<TARGET_OBJECTS:pc-fixture-support>
-            test/x86-nxvm/board-at/support/boot_fixture.c
-            test/x86-nxvm/board-xt/support/boot_fixture.c)
-        target_link_libraries(vm-model40-byob-dos-boot-probe PRIVATE mydeskpro386-machine)
-    endif()
-    if(NXVM_PRODUCT_MACHINE_KEY MATCHES "^(at|model40)$")
+    if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "at")
         nxvm_add_ini_observer(${pc_prefix}vm-ini-cmos-seed-smoke
             test/app-${NXVM_PRODUCT_ARTIFACT_NAME}/integration/ini_cmos_seed_smoke.c
             $<TARGET_OBJECTS:board-fixture-composition>)
@@ -760,33 +600,8 @@ foreach(_pcat_composition_target IN ITEMS vm-pcat-topology-smoke
         $<TARGET_OBJECTS:pc-fixture-at-state>)
 endforeach()
 target_link_libraries(vm-cmos-rtc-port-smoke PRIVATE nxvm-test-session nxvm-machine)
-target_sources(vm-model40-fdd-smoke PRIVATE
-    $<TARGET_OBJECTS:pc-fixture-controller>)
-target_sources(vm-model40-hdc-smoke PRIVATE
-    $<TARGET_OBJECTS:pc-fixture-controller>)
-target_sources(vm-model40-dma-smoke PRIVATE
-    $<TARGET_OBJECTS:board-fixture-binding>
-    $<TARGET_OBJECTS:pc-fixture-support>)
-target_sources(vm-model40-d4-compatibility-smoke PRIVATE
-    $<TARGET_OBJECTS:pc-fixture-support>)
-target_sources(vm-model40-byob-smoke PRIVATE
-    $<TARGET_OBJECTS:pc-fixture-support>)
-foreach(_model40_composition_target IN ITEMS vm-model40-composition-smoke
-        vm-model40-machine-contract-smoke)
-    target_sources(${_model40_composition_target} PRIVATE
-        $<TARGET_OBJECTS:pc-fixture-support>
-        $<TARGET_OBJECTS:pc-fixture-cmos>
-        $<TARGET_OBJECTS:pc-fixture-kbc>
-        $<TARGET_OBJECTS:pc-fixture-at-state>)
-endforeach()
-target_sources(vm-model40-machine-contract-smoke PRIVATE
-    $<TARGET_OBJECTS:board-fixture-composition>)
-target_sources(vm-model40-composition-smoke PRIVATE
-    $<TARGET_OBJECTS:board-fixture-binding>)
 target_sources(vm-ibm-5170-model-339-composition-smoke PRIVATE
     $<TARGET_OBJECTS:board-fixture-binding>)
-target_sources(vm-model40-machine-contract-smoke PRIVATE
-    $<TARGET_OBJECTS:pc-fixture-controller>)
 target_sources(vm-ibm-5170-model-339-firmware-fdc-topology-smoke PRIVATE
     $<TARGET_OBJECTS:board-fixture-composition>
     $<TARGET_OBJECTS:pc-fixture-support>)
@@ -854,25 +669,6 @@ set(PROJECT_UNIT_TEST_TARGETS
     vm-pcat-topology-smoke
     vm-pcat-composition-smoke
     vm-ibm-5170-model-339-composition-smoke
-    vm-model40-composition-smoke
-    vm-model40-cmos-seed-smoke
-    vm-model40-machine-contract-smoke
-    vm-model40-cecg-smoke
-    vm-model40-cecg-feature-environment-smoke
-    vm-model40-cecg-cpu-video-gate-smoke
-    vm-model40-cecg-io-base-smoke
-    vm-model40-cecg-input-status-smoke
-    vm-model40-cecg-odd-even-smoke
-    vm-model40-d4-compatibility-smoke
-    vm-model40-d4-map-smoke
-    vm-model40-d4-parity-smoke
-    vm-model40-fdc-smoke
-    vm-model40-d4-a20-reset-smoke
-    vm-model40-dma-smoke
-    vm-model40-fdd-smoke
-    vm-model40-byob-smoke
-    vm-model40-byob-boot-media-smoke
-    vm-model40-hdc-smoke
     vm-ibm-5170-model-339-cga-topology-smoke
     vm-default-ega-topology-smoke
     vm-ibm-5170-model-339-firmware-fdc-topology-smoke
@@ -895,10 +691,6 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-nxvm-board-timing-checkpoint-smoke
     x86-nxvm-board-transaction-smoke
     x86-core-soft-machine-prefetch-locality-smoke
-    model40-d4-prefetch-locality-smoke
-    model40-d4-refresh-deadline-smoke
-    model40-d4-port-assembly-smoke
-    core-machine-d4-refresh-hold-smoke
     x86-nxvm-board-competition-80386-smoke
     x86-core-soft-machine-transaction-lifecycle-smoke
     x86-core-soft-machine-rational-clock-smoke
@@ -1053,8 +845,6 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-nxvm-board-pit-divider-smoke
     x86-nxvm-board-pit-irq0-smoke
     x86-nxvm-board-auxiliary-pit-smoke
-    core-machine-d4-platform-smoke
-    core-machine-d4-memory-transaction-smoke
     x86-core-soft-machine-rom-route-transaction-smoke
     x86-nxvm-board-rtc-cmos-smoke
     x86-nxvm-board-pic-irq-lifecycle-smoke
@@ -1075,8 +865,6 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-nxvm-board-fdc-media-change-port-smoke
     x86-nxvm-board-hdc-smoke
     x86-nxvm-board-xebec-wiring-smoke
-    x86-nxvm-board-compaq-hdc-dual-drive-smoke
-    x86-nxvm-board-compaq-hdc-machine-smoke
     x86-nxvm-board-controller-authority-smoke
     x86-nxvm-board-board-binding-identity-smoke
     x86-core-soft-machine-attachment-phases-smoke
@@ -1092,9 +880,6 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-core-soft-machine-memory-inspection-smoke
     x86-nxvm-board-ega-controller-port-smoke
     x86-nxvm-board-ega-planar-port-smoke
-    x86-nxvm-board-compaq-cecg-contract-smoke
-    x86-nxvm-board-compaq-cecg-cpu-video-gate-smoke
-    x86-nxvm-board-compaq-cecg-odd-even-page-smoke
     vm-ega-sequencer-system-smoke
     vm-cga-graphics-system-smoke
     vm-ega-controller-system-smoke
@@ -1132,11 +917,9 @@ set(PROJECT_UNIT_TEST_TARGETS
     vm-machine-speed-policy-smoke
     nxvm-default-dma-deadline-smoke
     my5170-dma-deadline-smoke
-    mydeskpro386-dma-deadline-smoke
     my5160-dma-deadline-smoke
     nxvm-default-pc-at-plan-smoke
     my5170-plan-smoke
-    mydeskpro386-plan-smoke
     vm-xt-5160-268-profile-smoke)
 list(REMOVE_ITEM PROJECT_UNIT_TEST_TARGETS
     emulator-machine-smoke
@@ -1174,7 +957,6 @@ list(APPEND PROJECT_UNIT_TEST_TARGETS
     x86-core-soft-machine-external-time-trace-smoke
     my5170-clock-contract-smoke
     x86-nxvm-board-plan-smoke
-    vm-model40-rom-layout-smoke
     x86-nxvm-board-instance-smoke
     x86-nxvm-board-explicit-time-smoke
     x86-core-soft-machine-debug-smoke
@@ -1358,8 +1140,6 @@ set(PROJECT_INTEGRATION_PROFILE_FLOPPY_MATRIX_TARGETS
     vm-profile-floppy-boot-matrix)
 set(PROJECT_INTEGRATION_PRODUCT_TARGETS
     pc-product-ini-identity-smoke
-    vm-model40-console-ini-smoke
-    vm-model40-frame-start-smoke
     my5170-console-lifecycle-smoke
     vm-ini-cmos-seed-smoke
     session-ini-status-smoke
@@ -1391,12 +1171,6 @@ elseif(NXVM_PRODUCT_PROFILE STREQUAL "ibm-5160-model-268-360k")
 elseif(NXVM_PRODUCT_PROFILE STREQUAL "ibm-5170-model-339-1200k")
     list(APPEND PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS
         my5170-console-lifecycle-smoke
-        vm-ini-cmos-seed-smoke
-        session-ini-status-smoke)
-elseif(NXVM_PRODUCT_PROFILE STREQUAL "compaq-deskpro-386-model-40-1200k")
-    list(APPEND PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS
-        vm-model40-console-ini-smoke
-        vm-model40-frame-start-smoke
         vm-ini-cmos-seed-smoke
         session-ini-status-smoke)
 endif()
@@ -1522,8 +1296,6 @@ function(project_test_app_label target out_label)
             list(APPEND project_test_labels app-my5160)
         elseif(project_test_relative_path MATCHES "^test/app-my5170/")
             list(APPEND project_test_labels app-my5170)
-        elseif(project_test_relative_path MATCHES "^test/app-mydeskpro386/")
-            list(APPEND project_test_labels app-mydeskpro386)
         elseif(project_test_relative_path MATCHES "^test/x86-nxvm/(integration|diagnostic)/" OR
                project_test_relative_path MATCHES "^test/x86-nxvm/board-base/composition/[^/]+_smoke[.]c$")
             list(APPEND project_test_labels x86-nxvm)
@@ -1582,16 +1354,8 @@ function(project_add_ini_boot_case session_file)
     set(project_ini_boot_test_suffix "vm-profile-floppy-boot-matrix.${session_file}")
     set(project_ini_boot_test "integration.${project_ini_boot_test_suffix}")
     # These are real turbo guest boots with a bounded wall-clock terminal.
-    # A Model 40 boot alone consumes most of a host core; overlapping it
-    # with other turbo boots turns that host capacity
-    # into an accidental test input.  Keep this finite host resource exclusive
-    # without serializing ordinary integration rows.
     set(project_ini_boot_timeout 190)
     set(project_ini_boot_arguments)
-    if(NXVM_PRODUCT_PROFILE STREQUAL "compaq-deskpro-386-model-40-1200k")
-        set(project_ini_boot_arguments 300000)
-        set(project_ini_boot_timeout 310)
-    endif()
     get_property(project_ini_boot_registered_cases GLOBAL
         PROPERTY PROJECT_INI_BOOT_REGISTERED_CASES)
     list(FIND project_ini_boot_registered_cases "${project_ini_boot_test_suffix}"
@@ -1644,7 +1408,7 @@ get_directory_property(shared_core_board_test_targets
     DEFINITION X86_NXVM_BOARD_TEST_TARGETS)
 list(APPEND shared_core_test_targets
     ${shared_core_x86_test_targets} ${shared_core_board_test_targets} ${shared_cpu_test_targets})
-foreach(app IN ITEMS nxvm my5160 my5170 mydeskpro386)
+foreach(app IN ITEMS nxvm my5160 my5170)
     add_custom_target(build-${app}-units)
 endforeach()
 foreach(target IN LISTS PROJECT_UNIT_TEST_TARGETS)
@@ -1812,8 +1576,6 @@ if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "xt")
     include("${CMAKE_SOURCE_DIR}/test/app-my5160/integration/register.cmake")
 elseif(NXVM_PRODUCT_MACHINE_KEY STREQUAL "at")
     include("${CMAKE_SOURCE_DIR}/test/app-my5170/integration/register.cmake")
-elseif(NXVM_PRODUCT_MACHINE_KEY STREQUAL "model40")
-    include("${CMAKE_SOURCE_DIR}/test/app-mydeskpro386/integration/register.cmake")
 else()
 foreach(project_ini_boot_session IN ITEMS ${NXVM_PRODUCT_PROFILE}.ini)
     project_add_ini_boot_case(${project_ini_boot_session})
@@ -1937,9 +1699,6 @@ if(WIN32)
         COMMENT "Building and executing repository-only unit tests" VERBATIM)
     add_dependencies(run-unit-tests build-unit-tests)
     set(project_integration_deadline "${PROJECT_UNIT_TEST_DEADLINE_SECONDS}")
-    if(NXVM_PRODUCT_PROFILE STREQUAL "compaq-deskpro-386-model-40-1200k")
-        set(project_integration_deadline 330)
-    endif()
     add_custom_target(run-integration-tests
         COMMAND "${CMAKE_COMMAND}" "-DCTEST_PATH=${CMAKE_CTEST_COMMAND}"
             "-DTEST_DIRECTORY=${CMAKE_BINARY_DIR}" "-DPARALLEL_JOBS=${PROJECT_INTEGRATION_TEST_JOBS}"
@@ -2161,12 +1920,6 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
         COMMENT "Verifying VM CMOS/RTC deterministic-time boundary"
         VERBATIM)
 
-    add_custom_target(verify-d4-memory-routes
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_d4_memory_routes.cmake"
-        COMMENT "Verifying D4 Core-owned atomic memory routes and parity"
-        VERBATIM)
-
     add_custom_target(verify-dma-core-cycle-boundary
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
             -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_dma_core_cycle_boundary.cmake"
@@ -2336,7 +2089,6 @@ set(PROJECT_CURRENT_SPECIALIZED_VERIFIER_CANDIDATES
     verify-core-vm-pcat-ownership
     verify-boot-failure-portal-closure
     verify-cmos-rtc-boundary
-    verify-d4-memory-routes
     verify-firmware-capability
     verify-dma-core-cycle-boundary
     verify-media-sole-route
@@ -2523,7 +2275,6 @@ file(GENERATE
 # artifact and every unit executable.  A linked strict library never
 # substitutes for the direct compile command of a smoke source.
 set(PROJECT_DIRECT_COMPILATION_PRODUCTION_TARGETS
-    mydeskpro386-d4
     x86-nxvm-product
     x86-ibmpc-product
     x86-nxvm-board-base
@@ -2779,13 +2530,13 @@ test_fixture_object(pc-fixture-at-state
 
 test_fixture_object(pc-fixture-cmos
     test/x86-nxvm/board-base/support/cmos_fixture.c
-    vm-model40-composition-smoke)
+    vm-cmos-rtc-port-smoke)
 test_fixture_object(pc-fixture-controller
     test/x86-nxvm/board-base/support/controller_fixture.c
-    vm-model40-machine-contract-smoke)
+    vm-hdc-hdd-boot-smoke)
 test_fixture_object(pc-fixture-video
     test/x86-nxvm/support/video_topology_fixture.c
-    vm-model40-cecg-smoke)
+    vm-ibm-5170-model-339-cga-topology-smoke)
 test_fixture_object(pc-fixture-board-video
     test/x86-nxvm/board-base/support/video_topology_fixture.c
     vm-ibm-5170-model-339-cga-topology-smoke)

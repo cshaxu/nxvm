@@ -41,9 +41,7 @@ file(GLOB profile_sources
     "${PROJECT_SOURCE_DIR}/src/app-my5160/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-my5160/*.h"
     "${PROJECT_SOURCE_DIR}/src/app-my5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.h"
-    "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.h")
+    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.h")
 list(APPEND profile_sources "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/rom_mapping.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/pc_at_rom.c")
 foreach(path IN LISTS profile_sources)

@@ -9,7 +9,7 @@ or access a sibling module directly.
 A VM profile declares topology, enabled devices, boot policy, ROM assets,
 default CMOS data, firmware-provider identity, and acceptance expectations.
 Its identifier uses `nxvm.machine.<name>`. New profiles, including Compaq
-Deskpro 386 or IBM PC110, require their own design gate, legal review, fixture
+IBM PC110, require their own design gate, legal review, fixture
 policy, and regression plan.
 
 ## VDM Profiles

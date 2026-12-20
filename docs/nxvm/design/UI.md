@@ -1,6 +1,6 @@
 # Product UX
 
-XT, AT, DeskPro 386, default PC/AT, PC110 and OmniBook 300 share one NXVM
+XT, AT, default PC/AT, PC110 and OmniBook 300 share one NXVM
 interaction model. Each product uses its own executable and adjacent INI.
 
 ## NXVM
@@ -19,7 +19,7 @@ responsible for boot. CPU tables remain a Core capability, not an unrestricted
 replacement menu. Preserve physical media-slot order, not DOS drive letters.
 
 Only default NXVM, MyOB300 and MyPC110 have a planned hardware
-variant. My5160, My5170 and MyDeskPro386 use their software builds.
+variant. My5160 and My5170 use their software builds.
 
 The default AT hardware build uses the same nxvm.ini and controls.
 Its versioned filename ends in `_whp.exe`. The info command reports
@@ -30,7 +30,7 @@ equipment word is unchanged. Exact instruction stepping and execution
 breakpoints are unavailable. A failed start never selects software.
 
 All machine executables use the same schema, with distinct adjacent filenames:
-`my5160.ini`, `my5170.ini`, `mydeskpro386.ini` and `nxvm.ini`.
+`my5160.ini`, `my5170.ini` and `nxvm.ini`.
 Names are declared by each App, never inferred from display names or versioned
 EXE filenames. No other product's INI replaces a missing file. Omitted memory uses the
 selected board default; explicit unsupported memory/media produces a clear

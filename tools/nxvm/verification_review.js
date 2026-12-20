@@ -20,7 +20,7 @@ function releases(git, evidence, head, units) {
         if (gates?.[name]?.total !== step.count) throw new Error('Unit inventory count changed ' + name);
     }
     const expected = new Set();
-    for (const product of ['nxvm', 'my5160', 'my5170', 'mydeskpro386', 'myob300',
+    for (const product of ['nxvm', 'my5160', 'my5170', 'myob300',
         'mypc110', 'myraidenii', 'mynes']) {
         for (const arch of ['x86', 'x64']) expected.add(product + '/' + arch);
     }

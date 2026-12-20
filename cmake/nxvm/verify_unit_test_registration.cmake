@@ -21,21 +21,18 @@ if(EXISTS "${test_build_root}/registrations.txt")
     file(STRINGS "${test_build_root}/CMakeCache.txt" qualification REGEX "^REPOSITORY_QUALIFICATION_DIR:.*=.+$")
 endif()
 if(canonical AND width AND qualification)
-    foreach(app IN ITEMS my5160 my5170 mydeskpro386)
+    foreach(app IN ITEMS my5160 my5170)
         list(APPEND auxiliary "${app}/pc-product-ini-identity-smoke" "${app}/session-ini-status-smoke")
     endforeach()
     list(APPEND auxiliary
         my5160/vm-profile-floppy-boot-matrix.ibm-5160-model-268-360k.ini
         my5170/vm-profile-floppy-boot-matrix.ibm-5170-model-339-1200k.ini
-        my5170/my5170-console-lifecycle-smoke my5170/vm-ini-cmos-seed-smoke
-        mydeskpro386/vm-profile-floppy-boot-matrix.compaq-deskpro-386-model-40-1200k.ini
-        mydeskpro386/vm-model40-console-ini-smoke mydeskpro386/vm-model40-frame-start-smoke
-        mydeskpro386/vm-ini-cmos-seed-smoke)
+        my5170/my5170-console-lifecycle-smoke my5170/vm-ini-cmos-seed-smoke)
 endif()
 foreach(line IN LISTS ctest_lines)
     if(line MATCHES "^owner:")
         set(prefix "")
-        if(canonical AND line MATCHES "^owner:owners/(my5160|my5170|mydeskpro386)$")
+        if(canonical AND line MATCHES "^owner:owners/(my5160|my5170)$")
             set(prefix "${CMAKE_MATCH_1}/")
         endif()
         continue()

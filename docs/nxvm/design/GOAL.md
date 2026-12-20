@@ -5,7 +5,7 @@ The direction is extensible, build-fixed machine executables over one
 multi-machine architecture, not independently maintained emulators.
 
 1. **Retain every implemented machine.** Preserve IBM 5160 XT, IBM 5170 AT,
-   DeskPro 386 and default PC/AT, including their implemented variants and
+   and default PC/AT, including their implemented variants and
    required hardware. Structural simplification does not select a replacement
    Standard board or retire any of these machines.
 2. **IBM Palm Top PC 110.** Deliver a later executable for documented PC110

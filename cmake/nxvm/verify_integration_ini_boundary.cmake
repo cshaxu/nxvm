@@ -8,9 +8,7 @@ file(GLOB_RECURSE integration_sources
     "${PROJECT_SOURCE_DIR}/test/app-my5160/integration/*.c"
     "${PROJECT_SOURCE_DIR}/test/app-my5160/integration/*.h"
     "${PROJECT_SOURCE_DIR}/test/app-my5170/integration/*.c"
-    "${PROJECT_SOURCE_DIR}/test/app-my5170/integration/*.h"
-    "${PROJECT_SOURCE_DIR}/test/app-mydeskpro386/integration/*.c"
-    "${PROJECT_SOURCE_DIR}/test/app-mydeskpro386/integration/*.h")
+    "${PROJECT_SOURCE_DIR}/test/app-my5170/integration/*.h")
 foreach(source IN LISTS integration_sources)
     file(READ "${source}" text)
     if(text MATCHES "CopyFileA|session-floppy-[^\"]*\\.img|session-fixed-disk-[^\"]*\\.img|open_with_media_transform")
@@ -44,9 +42,7 @@ file(GLOB_RECURSE unit_sources
     "${PROJECT_SOURCE_DIR}/test/app-my5160/unit/*.c"
     "${PROJECT_SOURCE_DIR}/test/app-my5160/unit/*.h"
     "${PROJECT_SOURCE_DIR}/test/app-my5170/unit/*.c"
-    "${PROJECT_SOURCE_DIR}/test/app-my5170/unit/*.h"
-    "${PROJECT_SOURCE_DIR}/test/app-mydeskpro386/unit/*.c"
-    "${PROJECT_SOURCE_DIR}/test/app-mydeskpro386/unit/*.h")
+    "${PROJECT_SOURCE_DIR}/test/app-my5170/unit/*.h")
 foreach(source IN LISTS unit_sources)
     file(READ "${source}" text)
     if(text MATCHES "GetFileAttributesA|CopyFileA|CreateFile")
@@ -68,7 +64,7 @@ if(cmake_text MATCHES "project_add_test\\([^\\n]*integration[^\\n]*(PROJECT_FDD_
         "integration must be registered through the INI helper, not a media path.")
 endif()
 set(session_documents)
-foreach(app IN ITEMS my5160 my5170 mydeskpro386 nxvm)
+foreach(app IN ITEMS my5160 my5170 nxvm)
     file(READ "${PROJECT_SOURCE_DIR}/src/app-${app}/CMakeLists.txt" app_build)
     file(READ "${PROJECT_SOURCE_DIR}/src/app-${app}/main.c" app_entry)
     if(NOT app_build MATCHES "set\\(NXVM_PRODUCT_ARTIFACT_NAME ${app}\\)" OR

@@ -68,13 +68,13 @@ satisfy this metric. Investigate and implement proven savings.
 
 ## Evidence and completion
 
-At admission bind one ledger to the eight shared packages, nine Apps,
+At admission bind one ledger to the eight shared packages, eight active Apps,
 affected graphs and required ABI/backend variants. Each row records its
 owner, baseline, work remaining, action, proof, disposition and receiver.
 Use normal Windows acceptance and existing receipts without warmups,
 control builds or archival reruns. Respect [execution scope](../../rules/EXECUTION.md#outward-deployment)
 and product integration boundaries. Preserve frozen trees, timing, guest
-lifecycles, timeouts, assertions, 19 releases and RunOS preview.
+lifecycles, timeouts, assertions, 17 releases and RunOS preview.
 
 Capture preparation, configuration, compilation, archive, link, publish,
 discovery, checks, unit, integration and recovery automatically. Retain
@@ -129,7 +129,11 @@ in the real portable boots, PC Setup, floppy and DOS workloads. Attribute first-
 presentation and timing costs before production changes. Keep dual ABI,
 real post/reset/resume and input checkpoints. Target less than 100 s of
 cumulative integrations for each named PC. Collect the next valid private
-publication for each of the nine Apps on a proven shared baseline and
+publication for each of the eight active Apps on a proven shared baseline and
 record full build-to-test wall against 120 s. Track shared 60 s and
 four-slot 180-240 s separately. Require complete coverage and evidence
 for any miss. Keep unobserved configurations open.
+
+## S8 scope change
+
+Keep the historical tables intact. Retire the fixed 386 product and both release variants. Remove the two board-exclusive controller personalities and their dedicated tests. Preserve independent standard chip qualification, all remaining workloads and outstanding performance evidence. The current delivery covers seven formal products with three additional WHP variants and one separate preview.
