@@ -27,9 +27,9 @@ belongs to the first technical delivery.
 Closed after 9c7c8d697. Reviewed affected builds, integration selection and
 receipt separation. Four product checks, RunOS governance and diff passed.
 
-## Status
+## Active packet
 
-[T21 display lifecycle](../history/M1-T21-display.md#s1-acceptance) closed. No active packet.
+[T21 S2 corrective](../history/M1-T21-display.md#s2-corrective) active.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)

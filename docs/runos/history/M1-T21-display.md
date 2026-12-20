@@ -100,3 +100,27 @@ checks. Performance limits above. Eight frozen trees match ed6c36a5,
 shared ABI and Soft unchanged. Cleaned 132 files, 2522690823 bytes.
 RunOS owns compact PNG, logs, scripts and local guest kit under
 build/t21 through M1 review. No scratch disk retained. T21 closed.
+
+## S2 corrective
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M1 T21 S2 after 5a44f15e3. No successor. |
+| Admission And Approval | Owner rejected slow progressive VGA logo and requested boot and shutdown optimization, one combined RunOS delivery. |
+| Objective | Reduce actual planar painting time. Aim at 200 ms, stretch 100 ms. |
+| Non-goals | No hidden frames, firmware or guest changes, no ACPI, no unrelated integration. |
+| Reference Baseline | S1 profile and T20 S2 GUI trace, not the text-only S8. |
+| Candidate Proposal | S1 lifecycle and VGA follow-up, owner approved. |
+| Files And ABI Surface | RunOS and affected WHP internals and tests. No public ABI or frozen edits. |
+| Applicable Rules | RunOS reading set and shared rules as S1. |
+| Verification | Historical reference, focused diagnostics, then one combined Large with RunOS integrations only. |
+| Expected Markers | Logo, bar progress, linear login, return to VGA and safe power-off. |
+| Asset Needs | Unmodified SP2 GUI Overlay. Coordinator clears T21 S2 scratch after exit. |
+| Reporting Requirements | Painting duration, exits, stalls, regressions, limitations and delivery. |
+| Stop Conditions | Incorrect pixels, lost interrupts or timing, unproven speed or unintended scope. |
+| Exit Criteria | Measured VGA improvement, review challenges, seven gates, preview and remote. |
+| Original Owner Request | Correct both transitions before ACPI, no comparison builds. |
+| Similar-Issue Sweep | Planar latch and register traffic, interrupt and mapping boundaries, stale pixels. |
+
+Combine investigation, implementation and both lifecycle checks in S2.
+P1 admission. Separate implementation, releases and evidence by owner.
