@@ -364,3 +364,18 @@ and PCI enumeration. Retain the documented SP2 100 us PIO constraint.
 
 Both probes exited with status zero by monitor. Target missed before
 input qualification. No production change, release claim or acceptance.
+
+### S5 hardware selection
+
+The owner authorizes hardware variations to improve measured performance
+and compatibility. Prefer the existing x86-core and x86-nxvm components,
+including 8259 routing. Keep the APIC installation, existing defaults and
+other machines usable. Select by supported hardware capabilities, never
+by detecting a guest name in the Core. Keep ACPI power, clock, PCI and
+DMA functional and check native input, restart, desktop and shutdown.
+First test the alternative Microsoft ACPI PIC HAL offered by XP Device
+Manager in a disposable Overlay. This identifies the HAL cost separately
+from changing the board. No guest binary patches, forced HAL, unattended
+installation or substitution of a reset for cold boot. A separate normal
+installation requires room for 4 GiB above the 275 GiB reserve. Use only
+assets/runos for disks, at most two XP images and two Windows 2000 images.
