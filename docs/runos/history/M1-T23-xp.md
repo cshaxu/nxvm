@@ -609,3 +609,33 @@ not release timings. Both exceed ten seconds. Targeted executor,
 Machine (including a full 256-word real-mode sector and polling across
 budgets), HDC task file, RunOS resources and VHD passed. Combined
 technical delivery follows by owner. Do not close on a taskbar alone.
+
+### S6 published checkpoint, still above target
+
+P8 bb21668ea recovery, P9 eac750413 media tests, P10 dfa90828e WHP,
+P11 347c56f8d ATA, P12 ba4ed4232 RunOS. P13-P16 f21287738, 703dc18a4,
+1b4827847 and 6790e96d8 published 17 formal files and the preview.
+Windows build run-92cb3828-b097-4cd9-b4b3-5df6555328d2 324.885 s,
+publish run-9b68204e-0fe9-4e82-97ce-9629c429f1bf 8.713 s,
+test run-5573fcad-9bf0-4eab-a0b8-a9b94bd4b8be 183.658 s. RunOS
+depth, 1414 coverage entries, 1332 JUnit cases in 97 reports, all
+21 selected integrations RunOS. Eight frozen trees unchanged.
+Preview SHA256 dd585924a88dd58c267890e6f7a25e6b9171bbb6611066f11b461222a1ac3192.
+
+One serial cold process per installed Overlay after tests exited.
+Time from process creation via GetProcessTimes to the first sampled
+window state in seconds, about 0.1 s sample spacing, not a median.
+Detect the bottom-left button, send Ctrl+Esc, confirm menu by pixels.
+Capture numbers are observation identifiers, not retained disk copies.
+
+| Guest | VGA | Linear | Button | Menu | DMA read bytes | Faults |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP 63000 | 3.556 | 11.103 | 12.989 | 13.196 | 84168704 | 0 |
+| SP2 64000 | 4.388 | 8.600 | 13.141 | 13.682 | 40038912 | 0 |
+
+XP needs 3.196 s less total. The 7.547 s VGA-to-linear interval
+includes storage and PCI as well as graphics. SP2 needs 3.682 s less.
+Its 5.082 s linear-to-menu phase alone exceeds the remaining 1.400 s
+allowance. Attribute loader and shell delays separately before further
+changes. No guest time acceleration, service removal or invisible boot.
+Do not claim S6 closure or a ten-second result.
