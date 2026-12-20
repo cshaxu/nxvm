@@ -1,13 +1,14 @@
 {
   "upstream": "ac7526e368b64cca326df4df96b13a76a6d57551",
+  "nxvm_export": "8413f55437732e579f4fb6d486d9ad59837582da",
   "trees": {
     "src/lib": "e0b6814249f61f26a64aa51b31194c059172d4bf",
     "src/emulator": "5dde9136bf4dac2c623e71e51c473557ecd0a818",
     "src/x86-debug": "cdaa277835f37c593211a91189d1299138c536a2",
     "src/x86-ibmpc": "eae2d7e6e684939a1a2836b39e2fdb1cb0f1142d",
-    "test/lib": "edc3a88329b2232b56b202f9bea0c38408db50e7",
+    "test/lib": "8df6ffd03ca6bbaf2b61819a84b99a79cb8a85b9",
     "test/emulator": "796befa7abdd5ac084e8ca3d319fc859acb79549",
     "test/x86-debug": "a2b39c8970ce4360b49d2d99d777619baa7d8b30",
-    "test/x86-ibmpc": "09aea364bbfea39dff39a44f2c209c901dac5d5b"
+    "test/x86-ibmpc": "0e79b6c025c91b47fd0fd5a6d5ec52f44ac936c5"
   }
 }
