@@ -35,11 +35,28 @@ and test obligations and the frozen boundary. No code in Td. Closed after Shared
 
 ## Active packet
 
-None.
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M5 T604 S11 and S12 after S10 P8. |
+| Admission And Approval | Owner explicitly reopened T604 for all common orchestration. Reserve T605 for App workloads. |
+| Objective | S11 reconcile all 131 extra same-ABI producer rules in S10 workload.json, including 77 equal outputs. S12 reconcile 1570 direct tests and nine App inventories, merge proven equivalent work. |
+| Non-goals | App fixtures and guest speed belong to next T. No frozen or ABI changes. |
+| Reference Baseline | c67c56d7c, T604 1ac8d866, SoftPC ee9f5c6f. |
+| Candidate Proposal | [Shared orchestration](../history/M5-T604-deduplication.md#s9-orchestration). |
+| Files And ABI Surface | Nonfrozen build descriptions and manifests, outer CMake, Shared tools, orchestration tests, affected Windows releases and NXVM records. |
+| Applicable Rules | Guides, Execution, Contributing, Documentation, architecture, layout and seven quality gates. |
+| Verification | One Windows Large after implementation, scope and slot regressions, governance and Git. |
+| Expected Markers | Dual ABI, coverage retained, 19 releases and preview. |
+| Asset Needs | Existing media, persistent caches, build/t604s11 under 100 MiB through delivery. Two hours, ten minutes idle. |
+| Reporting Requirements | Brief, timings, scope, failures and IDs. |
+| Stop Conditions | Lost coverage, unsafe publication or ownership conflict. |
+| Exit Criteria | Measured disposition for all S10 variants and test routes, retained workload queue and verified push. |
+| Original Owner Request | Reopen for S11-S12 with one Windows acceptance after both implementations, no controls. |
+| Similar-Issue Sweep | All nine Apps, eight packages, both widths and staged handoffs. |
 
 ## Status
 
-T604 closed after [S10](../history/M5-T604-deduplication.md#s10-final-shared-overhead-and-closure). T605 pending.
+T604 reopened after [S10](../history/M5-T604-deduplication.md#s10-final-shared-overhead-and-closure). S11 active then S12. Candidate Shared producers, App receivers, Shared test rules, product publications and final audit. T605 pending.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
