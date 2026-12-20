@@ -42,20 +42,27 @@ static void fixture(lib_u8 *rom)
     rom[16396] = 0u; rom[16397] = 0x80u;
 }
 
-static void reject_unchanged(core_machine *machine, snapshot_bytes *bad)
+static void reject_against(core_machine *machine, snapshot_bytes *bad,
+    const snapshot_bytes *before)
 {
-    static snapshot_bytes before, after;
-    capture(machine, &before);
+    static snapshot_bytes after;
     bad->cursor = 0u;
     lib_test_assert(core_snapshot_read(machine, get, bad) != LIB_STATUS_OK);
     capture(machine, &after);
-    lib_test_assert(before.size == after.size);
-    lib_test_assert(lib_memory_compare(before.bytes, after.bytes, before.size) == 0);
+    lib_test_assert(before->size == after.size);
+    lib_test_assert(lib_memory_compare(before->bytes, after.bytes, before->size) == 0);
+}
+
+static void reject_unchanged(core_machine *machine, snapshot_bytes *bad)
+{
+    static snapshot_bytes before;
+    capture(machine, &before);
+    reject_against(machine, bad, &before);
 }
 
 static void invalid_fields(core_machine *source, core_machine *target)
 {
-    static snapshot_bytes bad;
+    static snapshot_bytes bad, baseline;
     static const struct { lib_size offset; lib_u8 value; } cases[] = {
         {lib_offsetof(core_machine, ppu.next_secondary_oam_count), 32u},
         {lib_offsetof(core_machine, ppu.secondary_oam_count), 9u},
@@ -75,22 +82,23 @@ static void invalid_fields(core_machine *source, core_machine *target)
         {lib_offsetof(core_machine, interrupt_phase), 3u}
     };
     lib_size index;
+    capture(target, &baseline);
     for (index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
         lib_u8 *field = (lib_u8 *)source + cases[index].offset;
         lib_u8 saved = *field;
         *field = cases[index].value;
         capture(source, &bad);
         *field = saved;
-        reject_unchanged(target, &bad);
+        reject_against(target, &bad, &baseline);
     }
     source->cartridge->mmc1_shift_count = 32u;
     capture(source, &bad);
     source->cartridge->mmc1_shift_count = 0u;
-    reject_unchanged(target, &bad);
+    reject_against(target, &bad, &baseline);
     source->cartridge->chr_ram = LIB_FALSE;
     capture(source, &bad);
     source->cartridge->chr_ram = LIB_TRUE;
-    reject_unchanged(target, &bad);
+    reject_against(target, &bad, &baseline);
 }
 
 static void mapper_restore(void)
@@ -150,10 +158,8 @@ static void mapper_restore(void)
         for (lib_u32 value = banks; value <= 255u; ++value) {
             source->cartridge->cnrom_chr_bank = (lib_u8)value;
             capture(source, &saved);
-            reject_unchanged(target, &saved);
+            reject_against(target, &saved, &before);
         }
-        capture(target, &after);
-        lib_test_assert(before.size == after.size && lib_memory_compare(before.bytes, after.bytes, before.size) == 0);
         core_machine_destroy(target); core_machine_destroy(source);
     }
 }
