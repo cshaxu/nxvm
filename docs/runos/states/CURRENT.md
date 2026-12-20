@@ -29,7 +29,7 @@ receipt separation. Four product checks, RunOS governance and diff passed.
 
 ## Status
 
-T20 closed after S8. Direct framebuffer performance remains queued.
+T20 closed after S8. [T21 S1 combined delivery](../history/M1-T21-display.md#s1-combined-delivery) active.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
