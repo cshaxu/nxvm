@@ -204,17 +204,7 @@ add_test(NAME unit.x86-nxvm-board-competition-smoke COMMAND x86-nxvm-board-compe
 set_tests_properties(unit.x86-nxvm-board-competition-smoke PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-competition-smoke)
 
-# This fault injector includes a private adapter variant. Keep it out of
-# the ordinary disk link so it cannot satisfy production adapter symbols.
-set(dual x86-nxvm-board-compaq-hdc-dual-drive-smoke)
-add_executable(${dual} board-base/board_compaq_hdc_dual_drive_smoke.c)
-target_link_libraries(${dual} PRIVATE x86-nxvm-board-base x86-core-machine)
-add_test(NAME unit.${dual} COMMAND ${dual})
-set_tests_properties(unit.${dual} PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
-list(APPEND X86_NXVM_BOARD_TEST_TARGETS ${dual})
-
 nxvm_suite(board-disk LINK x86-nxvm-board-base x86-core-machine CASES
-    "x86-nxvm-board-compaq-hdc-machine-smoke|board-base/board_compaq_hdc_machine_smoke.c"
     "x86-nxvm-board-hdc-smoke|board-base/board_hdc_smoke.c"
     "x86-nxvm-board-xebec-wiring-smoke|board-base/board_xebec_wiring_smoke.c")
 nxvm_suite(board-floppy LINK x86-nxvm-board-base x86-core-machine CASES
@@ -272,9 +262,6 @@ nxvm_suite(board-strings LINK x86-nxvm-board-base x86-core-machine CASES
 nxvm_suite(board-video LINK x86-nxvm-board-base x86-core-machine CASES
     "x86-nxvm-board-cga-graphics-port-smoke|board-base/board_cga_graphics_port_smoke.c"
     "x86-nxvm-board-cga-640-port-smoke|board-base/board_cga_640_port_smoke.c"
-    "x86-nxvm-board-compaq-cecg-contract-smoke|board-base/board_compaq_cecg_contract_smoke.c"
-    "x86-nxvm-board-compaq-cecg-cpu-video-gate-smoke|board-base/board_compaq_cecg_cpu_video_gate_smoke.c"
-    "x86-nxvm-board-compaq-cecg-odd-even-page-smoke|board-base/board_compaq_cecg_odd_even_page_smoke.c"
     "x86-nxvm-board-ega-controller-port-smoke|board-base/board_ega_controller_port_smoke.c"
     "x86-nxvm-board-ega-sequencer-port-smoke|board-base/board_ega_sequencer_port_smoke.c"
     "x86-nxvm-board-ega-planar-port-smoke|board-base/board_ega_planar_port_smoke.c"

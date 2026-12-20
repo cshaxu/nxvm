@@ -1526,16 +1526,9 @@ static lib_bool x86_nxvm_board_hdc_topology_is_valid(
         if (config->bus.task_file.lba28_supported != LIB_FALSE &&
             config->bus.task_file.lba28_supported != LIB_TRUE) return LIB_FALSE;
         if (config->protocol != X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO &&
-            config->protocol != X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB &&
             config->protocol != X86_NXVM_BOARD_HDC_PROTOCOL_IBM_WD1003_ST506) return LIB_FALSE;
-        if ((config->protocol == X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO &&
-                config->bus.task_file.drive_address_port != 0u) ||
-            (config->protocol == X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB &&
-                (config->bus.task_file.lba28_supported ||
-                    config->bus.task_file.drive_address_port == 0u))) return LIB_FALSE;
         if (config->protocol == X86_NXVM_BOARD_HDC_PROTOCOL_IBM_WD1003_ST506 &&
             (config->bus.task_file.lba28_supported ||
-                config->bus.task_file.drive_address_port != 0u ||
                 config->bus.task_file.clock_ticks_per_second == 0u ||
                 config->bus.task_file.clock_ticks_per_second % 1000000u != 0u)) return LIB_FALSE;
     }
@@ -1597,10 +1590,6 @@ lib_status x86_nxvm_board_configure_hdc(x86_nxvm_board_state *board,
     if (!x86_nxvm_board_hdc_topology_is_valid(topology)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (topology->config.protocol == X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB &&
-        (!board->fdc_configured ||
-            topology->config.bus.task_file.drive_address_port !=
-                board->fdc_topology.config.direction_port)) return LIB_STATUS_INVALID_STATE;
     xebec = topology->config.protocol == X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT;
     if (xebec && !board->dma_configured) return LIB_STATUS_INVALID_STATE;
     provider = x86_nxvm_board_hdc_port_provider();
@@ -1610,12 +1599,6 @@ lib_status x86_nxvm_board_configure_hdc(x86_nxvm_board_state *board,
         routes[index] = (x86_core_machine_port_route) {ports[index],
             xebec && index == 3u ? LIB_NULL : provider->read,
             provider->write, board->hdc, LIB_FALSE, 0u};
-    }
-    if (topology->config.protocol == X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB) {
-        routes[port_count++] = (x86_core_machine_port_route) {
-            .address = topology->config.bus.task_file.drive_address_port,
-            .read = provider->read, .owner = board->hdc,
-            .wired_or_read = LIB_TRUE};
     }
     board->hdc_topology = *topology;
     status = x86_nxvm_board_hdc_configure(board->hdc, board->hdc_topology.media_registry,

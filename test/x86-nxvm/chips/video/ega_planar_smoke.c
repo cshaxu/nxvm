@@ -43,7 +43,7 @@ static lib_bool ega_planar_ram_gate_matches(void)
         .graphics = { [6] = 5u, [8] = 0xffu } };
     lib_bool valid = LIB_TRUE;
 
-    for (lib_u8 kind = 0u; kind < 2u; ++kind) {
+    {
         x86_video *video = LIB_NULL;
         x86_video_bus_observation observation;
         const lib_u8 enabled = 3u;
@@ -55,9 +55,7 @@ static lib_bool ega_planar_ram_gate_matches(void)
         if (x86_video_create(&video) != LIB_STATUS_OK) return LIB_FALSE;
         valid &= x86_video_configure_ega_sequencer(video, &sequencer) == LIB_STATUS_OK &&
             x86_video_configure_ega_controllers(video, &controllers) == LIB_STATUS_OK &&
-            x86_video_configure_ega_personality(video, kind == 0u ?
-                X86_VIDEO_EGA_PERSONALITY_GENERIC :
-                X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) == LIB_STATUS_OK;
+            x86_video_configure_ega_personality(video, X86_VIDEO_EGA_PERSONALITY_GENERIC) == LIB_STATUS_OK;
         video_test_write(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL, enabled);
         valid &= x86_video_memory_write(video, X86_VIDEO_MEMORY_PLANAR,
             0xa0000u, &value, 1u) == LIB_STATUS_OK;

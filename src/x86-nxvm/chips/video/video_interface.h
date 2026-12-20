@@ -41,10 +41,7 @@ typedef enum x86_video_register {
     X86_VIDEO_REGISTER_COLOR_STATUS,
     X86_VIDEO_REGISTER_COLOR_LIGHTPEN_RESET,
     X86_VIDEO_REGISTER_COLOR_LIGHTPEN_SET,
-    X86_VIDEO_REGISTER_ENVIRONMENT,
-    X86_VIDEO_REGISTER_DISPLAY_TYPE,
-    X86_VIDEO_REGISTER_INITIAL_MODE,
-    X86_VIDEO_REGISTER_VGA_MISC_READ,
+    X86_VIDEO_REGISTER_VGA_MISC_READ = 26,
 } x86_video_register;
 
 typedef enum x86_video_memory_region {
@@ -57,7 +54,7 @@ typedef enum x86_video_memory_region {
  * Values and snapshots are copied; no mutable layout or host service is exposed.
  * Reset retains configuration, clears VRAM and retains the established CRTC rules.
  * Register reads preserve the supplied byte when the selected operation is inactive.
- * Configured EGA/CECG indexed controls are write-only; direct reads return
+ * Configured EGA indexed controls are write-only; direct reads return
  * UNSUPPORTED without modifying the supplied byte. Board read routes are absent.
  * Mixed CRTC data ports remain readable for their readable indices. Other
  * indices supply no data and preserve the caller's bus value, as inactive
@@ -70,10 +67,6 @@ lib_status x86_video_register_write(x86_video *adapter,
 lib_status x86_video_configure_ega_personality(x86_video *adapter,
     x86_video_ega_personality personality);
 lib_status x86_video_configure_vga(x86_video *adapter);
-lib_i32 x86_video_cecg_config_is_valid(
-    const x86_video_cecg_config *config);
-lib_status x86_video_configure_cecg(x86_video *adapter,
-    const x86_video_cecg_config *config);
 void x86_video_reset(x86_video *adapter);
 lib_status x86_video_configure_text_glyphs(x86_video *adapter,
     const x86_video_text_glyph_config *config);

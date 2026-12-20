@@ -24,8 +24,7 @@ typedef struct x86_nxvm_board_hdc_connection {
 
 
 struct x86_nxvm_board_hdc {
-    x86_hdc *chips[2];
-    lib_u8 selected_controller;
+    x86_hdc *chip;
     x86_nxvm_board_hdc_connection connect;
 };
 

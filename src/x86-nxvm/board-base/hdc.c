@@ -28,7 +28,7 @@ lib_status x86_nxvm_board_hdc_configure(x86_nxvm_board_hdc *hdc,
 {
     lib_status status;
     if (hdc == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (hdc->chips[0] != LIB_NULL) return LIB_STATUS_INVALID_STATE;
+    if (hdc->chip != LIB_NULL) return LIB_STATUS_INVALID_STATE;
     status = x86_nxvm_board_hdc_connect(hdc, media_registry, media_id,
         slave_media_id, pic_master, pic_slave, config);
     if (status == LIB_STATUS_OK) status = x86_nxvm_board_hdc_initialize(hdc);
@@ -124,9 +124,7 @@ static x86_hdc_record_result hdc_format_track(void *context, lib_u8 unit,
 static void hdc_irq(void *context, lib_bool asserted)
 {
     x86_nxvm_board_hdc *hdc = context;
-    (void)asserted;
-    /* Both physical Compaq controllers share the board's IRQ14 input. */
-    if (x86_nxvm_board_hdc_irq_pending(hdc)) x86_nxvm_board_pic_irq_source_assert(hdc->connect.irq_source);
+    if (asserted) x86_nxvm_board_pic_irq_source_assert(hdc->connect.irq_source);
     else x86_nxvm_board_pic_irq_source_deassert(hdc->connect.irq_source);
 }
 
@@ -156,13 +154,12 @@ static lib_status hdc_register(const x86_nxvm_board_hdc *hdc, lib_u16 port,
         const lib_u16 ports[] = {bus->data_port, bus->error_features_port,
             bus->sector_count_port, bus->sector_number_port, bus->cylinder_low_port,
             bus->cylinder_high_port, bus->drive_head_port, bus->status_command_port,
-            bus->alternate_status_device_control_port, bus->drive_address_port};
+            bus->alternate_status_device_control_port};
         const x86_hdc_register registers[] = {X86_HDC_REGISTER_DATA,
             X86_HDC_REGISTER_ERROR_FEATURES, X86_HDC_REGISTER_SECTOR_COUNT,
             X86_HDC_REGISTER_SECTOR_NUMBER, X86_HDC_REGISTER_CYLINDER_LOW,
             X86_HDC_REGISTER_CYLINDER_HIGH, X86_HDC_REGISTER_DRIVE_HEAD,
-            X86_HDC_REGISTER_STATUS_COMMAND, X86_HDC_REGISTER_CONTROL,
-            X86_HDC_REGISTER_DRIVE_ADDRESS};
+            X86_HDC_REGISTER_STATUS_COMMAND, X86_HDC_REGISTER_CONTROL};
         for (lib_size i = 0u; i < sizeof(ports) / sizeof(ports[0]); ++i) {
             if (port == ports[i]) {
                 *out = registers[i];
@@ -185,8 +182,8 @@ static lib_status hdc_port_read(void *context, lib_u16 port, lib_u64 tick,
     *out = 0u;
     status = hdc_register(hdc, port, &reg);
     if (status != LIB_STATUS_OK) return status;
-    if (hdc->chips[0] == LIB_NULL) return LIB_STATUS_INVALID_STATE;
-    return x86_hdc_read(hdc->chips[hdc->selected_controller], reg, out);
+    if (hdc->chip == LIB_NULL) return LIB_STATUS_INVALID_STATE;
+    return x86_hdc_read(hdc->chip, reg, out);
 }
 
 static lib_status hdc_port_write(void *context, lib_u16 port,
@@ -199,43 +196,29 @@ static lib_status hdc_port_write(void *context, lib_u16 port,
     if (hdc == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = hdc_register(hdc, port, &reg);
     if (status != LIB_STATUS_OK) return status;
-    if (hdc->chips[0] == LIB_NULL) return LIB_STATUS_INVALID_STATE;
-    if (reg == X86_HDC_REGISTER_CONTROL) {
-        /* The multipurpose controller's reset/control lines reach both drives. */
-        for (lib_u32 unit = 0u; unit < 2u; ++unit) {
-            if (hdc->chips[unit] == LIB_NULL) continue;
-            status = x86_hdc_write(hdc->chips[unit], reg, value);
-            if (status != LIB_STATUS_OK) return status;
-        }
-        if ((value & X86_HDC_DEVICE_CONTROL_SRST) != 0u)
-            hdc->selected_controller = 0u;
-        return LIB_STATUS_OK;
-    }
-    if (reg == X86_HDC_REGISTER_DRIVE_HEAD &&
-        hdc->connect.config.protocol == X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB)
-        hdc->selected_controller = (lib_u8)((value >> 4u) & 1u);
-    return x86_hdc_write(hdc->chips[hdc->selected_controller], reg, value);
+    if (hdc->chip == LIB_NULL) return LIB_STATUS_INVALID_STATE;
+    return x86_hdc_write(hdc->chip, reg, value);
 }
 
 static void hdc_dma_read(void *context, t_latch *latch)
 {
     x86_nxvm_board_hdc *hdc = context;
     if (hdc != LIB_NULL && latch != LIB_NULL)
-        x86_hdc_dma_read(hdc->chips[0], &latch->data.byte);
+        x86_hdc_dma_read(hdc->chip, &latch->data.byte);
 }
 
 static void hdc_dma_write(void *context, t_latch *latch)
 {
     x86_nxvm_board_hdc *hdc = context;
     if (hdc != LIB_NULL && latch != LIB_NULL)
-        x86_hdc_dma_write(hdc->chips[0], latch->data.byte);
+        x86_hdc_dma_write(hdc->chip, latch->data.byte);
 }
 
 static void hdc_dma_terminal(void *context, t_latch *latch)
 {
     x86_nxvm_board_hdc *hdc = context;
     (void)latch;
-    if (hdc != LIB_NULL) x86_hdc_terminal_count(hdc->chips[0]);
+    if (hdc != LIB_NULL) x86_hdc_terminal_count(hdc->chip);
 }
 
 static lib_status x86_nxvm_board_hdc_connect(x86_nxvm_board_hdc *hdc,
@@ -279,11 +262,10 @@ static lib_status x86_nxvm_board_hdc_initialize(x86_nxvm_board_hdc *hdc)
     lib_u32 rate;
 
     if (hdc == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (hdc->chips[0] != LIB_NULL) return LIB_STATUS_INVALID_STATE;
+    if (hdc->chip != LIB_NULL) return LIB_STATUS_INVALID_STATE;
     board = &hdc->connect.config;
     switch (board->protocol) {
     case X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO: config.protocol = X86_HDC_PROTOCOL_ATA_PIO; break;
-    case X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB: config.protocol = X86_HDC_PROTOCOL_COMPAQ_WD_40MB; break;
     case X86_NXVM_BOARD_HDC_PROTOCOL_IBM_WD1003_ST506: config.protocol = X86_HDC_PROTOCOL_IBM_WD1003_ST506; break;
     case X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT: config.protocol = X86_HDC_PROTOCOL_XEBEC_XT; break;
     default: return LIB_STATUS_INVALID_ARGUMENT;
@@ -301,21 +283,13 @@ static lib_status x86_nxvm_board_hdc_initialize(x86_nxvm_board_hdc *hdc)
         rate = board->bus.task_file.clock_ticks_per_second;
         for (lib_u32 i = 0u; i < 16u; ++i) {
             lib_u32 tenths_microsecond = i == 0u ? 350u : 5000u * i;
-            if (board->protocol == X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB) {
-                if (i == 14u) tenths_microsecond = 32u;
-                else if (i == 15u) tenths_microsecond = 160u;
-            }
             config.step_ticks[i] = (lib_u32)(((lib_u64)rate * tenths_microsecond +
                 9999999u) / 10000000u);
         }
     }
     connection = (x86_hdc_connection){.query = hdc_query, .read = hdc_read, .write = hdc_write,
         .irq = hdc_irq, .drq = hdc_drq, .context = hdc, .format_track = hdc_format_track};
-    lib_status status = x86_hdc_create(&config, &connection, &hdc->chips[0]);
-    if (status == LIB_STATUS_OK &&
-        board->protocol == X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB)
-        status = x86_hdc_create(&config, &connection, &hdc->chips[1]);
-    return status;
+    return x86_hdc_create(&config, &connection, &hdc->chip);
 }
 
 lib_status x86_nxvm_board_hdc_service_ata_dma(x86_nxvm_board_hdc *hdc, lib_u8 *staging, lib_size capacity,
@@ -324,49 +298,34 @@ lib_status x86_nxvm_board_hdc_service_ata_dma(x86_nxvm_board_hdc *hdc, lib_u8 *s
 {
     if (!hdc || hdc->connect.config.protocol != X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO ||
         !hdc->connect.config.bus.task_file.ata_dma) return LIB_STATUS_INVALID_STATE;
-    return x86_hdc_service_ata_dma(hdc->chips[0], staging, capacity, transfer, context, serviced);
+    return x86_hdc_service_ata_dma(hdc->chip, staging, capacity, transfer, context, serviced);
 }
 
 void x86_nxvm_board_hdc_reset(x86_nxvm_board_hdc *hdc)
 {
     if (hdc == LIB_NULL) return;
-    hdc->selected_controller = 0u;
-    for (lib_u32 unit = 0u; unit < 2u; ++unit) x86_hdc_reset(hdc->chips[unit]);
+    x86_hdc_reset(hdc->chip);
 }
 
 void x86_nxvm_board_hdc_advance_at(x86_nxvm_board_hdc *hdc, lib_u64 now)
 {
     if (hdc == LIB_NULL) return;
-    x86_hdc_advance_at(hdc->chips[0], now);
-    if (hdc->chips[1] != LIB_NULL) x86_hdc_advance_at(hdc->chips[1], now);
+    x86_hdc_advance_at(hdc->chip, now);
 }
 
 lib_status x86_nxvm_board_hdc_next_due_tick(const x86_nxvm_board_hdc *hdc, lib_u64 *out)
 {
-    lib_bool found = LIB_FALSE;
     if (hdc == LIB_NULL || out == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    for (lib_u32 unit = 0u; unit < 2u; ++unit) {
-        lib_u64 due;
-        lib_status status;
-        if (hdc->chips[unit] == LIB_NULL) continue;
-        status = x86_hdc_next_due_tick(hdc->chips[unit], &due);
-        if (status == LIB_STATUS_INVALID_STATE) continue;
-        if (status != LIB_STATUS_OK) return status;
-        if (!found || due < *out) *out = due;
-        found = LIB_TRUE;
-    }
-    return found ? LIB_STATUS_OK : LIB_STATUS_INVALID_STATE;
+    if (hdc->chip == LIB_NULL) return LIB_STATUS_INVALID_STATE;
+    return x86_hdc_next_due_tick(hdc->chip, out);
 }
 
 void x86_nxvm_board_hdc_clear_configuration(x86_nxvm_board_hdc *hdc)
 {
     if (hdc == LIB_NULL) return;
-    for (lib_u32 unit = 0u; unit < 2u; ++unit) {
-        x86_hdc *chip = hdc->chips[unit];
-        hdc->chips[unit] = LIB_NULL;
-        x86_hdc_destroy(chip);
-    }
-    hdc->selected_controller = 0u;
+    x86_hdc *chip = hdc->chip;
+    hdc->chip = LIB_NULL;
+    x86_hdc_destroy(chip);
     lib_memory_set(&hdc->connect, 0, sizeof(hdc->connect));
 }
 
@@ -384,6 +343,5 @@ const x86_nxvm_board_dma_channel_provider *x86_nxvm_board_hdc_dma_provider(void)
 
 lib_u8 x86_nxvm_board_hdc_irq_pending(const x86_nxvm_board_hdc *hdc)
 {
-    return hdc != LIB_NULL && (x86_hdc_irq_pending(hdc->chips[0]) ||
-        x86_hdc_irq_pending(hdc->chips[1]));
+    return hdc != LIB_NULL && x86_hdc_irq_pending(hdc->chip);
 }

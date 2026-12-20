@@ -34,7 +34,7 @@ static lib_i32 ready_edges(fixture *state)
     failed |= state->irq;
 
     /* Inject electrical transitions independently from media in this fixture.
-     * Production's selected IBM/Compaq boards keep READY tied high. */
+     * Production's selected IBM boards keep READY tied high. */
     state->ready_mask = 0x0eu;
     x86_fdc_refresh(fdc);
     failed |= state->irq;

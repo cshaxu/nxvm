@@ -30,7 +30,7 @@ static lib_bool sequencer_character_clock_deadline_matches(void)
     const x86_video_ega_controller_config controllers = {0};
     lib_bool valid = LIB_TRUE;
 
-    for (lib_u8 kind = 0u; kind < 2u; ++kind) {
+    {
         x86_video *video = LIB_NULL;
         x86_video_bus_observation bus;
         lib_u64 eight_dot_deadline = 0u;
@@ -38,9 +38,7 @@ static lib_bool sequencer_character_clock_deadline_matches(void)
         if (x86_video_create(&video) != LIB_STATUS_OK) return LIB_FALSE;
         valid &= x86_video_configure_ega_sequencer(video, &sequencer) == LIB_STATUS_OK &&
             x86_video_configure_ega_controllers(video, &controllers) == LIB_STATUS_OK &&
-            x86_video_configure_ega_personality(video, kind == 0u ?
-                X86_VIDEO_EGA_PERSONALITY_GENERIC :
-                X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) == LIB_STATUS_OK &&
+            x86_video_configure_ega_personality(video, X86_VIDEO_EGA_PERSONALITY_GENERIC) == LIB_STATUS_OK &&
             x86_video_register_write(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL,
                 3u) == LIB_STATUS_OK &&
             write_crtc(video, 0u, 6u) && write_crtc(video, 1u, 1u) &&
@@ -50,7 +48,7 @@ static lib_bool sequencer_character_clock_deadline_matches(void)
             lib_u64 due = 0u;
 
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
-            video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, kind == 0u ? 1u : 2u);
+            video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, cases[index].clocking);
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
@@ -66,8 +64,8 @@ static lib_bool sequencer_character_clock_deadline_matches(void)
             if (index == 0u) eight_dot_deadline = due;
             if (due * 8u != eight_dot_deadline * cases[index].dot_clocks) {
                 lib_c_fprintf(lib_c_stderr,
-                    "VIDEO:CHARACTER-CLOCK-RATIO:kind=%u mode=%u due=%u baseline=%u\n",
-                    (lib_u32)kind, (lib_u32)cases[index].clocking,
+                    "VIDEO:CHARACTER-CLOCK-RATIO mode=%u due=%u baseline=%u\n",
+                    (lib_u32)cases[index].clocking,
                     (lib_u32)due, (lib_u32)eight_dot_deadline);
                 valid = LIB_FALSE;
             }
@@ -82,7 +80,7 @@ static lib_bool sequencer_character_clock_deadline_matches(void)
             lib_u64 phase;
 
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
-            video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, kind == 0u ? 1u : 2u);
+            video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0u);
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
@@ -107,7 +105,7 @@ static lib_bool sequencer_character_clock_deadline_matches(void)
                 (void)video_test_read(video, X86_VIDEO_REGISTER_COLOR_STATUS);
             valid &= video->data.raster_phase == phase;
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
-            video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, kind == 0u ? 1u : 2u);
+            video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
             x86_video_advance(video, LIB_UINT64_MAX);
             valid &= video->data.raster_phase == phase;
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 3u);
@@ -160,14 +158,13 @@ static lib_bool programmed_blank_endpoints_match(x86_video_snapshot *snapshot)
     };
     lib_bool valid = LIB_TRUE;
 
-    for (lib_u8 kind = 0u; kind < 2u; ++kind) {
+    {
         x86_video *video = LIB_NULL;
 
         if (x86_video_create(&video) != LIB_STATUS_OK) return LIB_FALSE;
         valid &= x86_video_configure_ega_sequencer(video, &sequencer) == LIB_STATUS_OK &&
             x86_video_configure_ega_controllers(video, &controllers) == LIB_STATUS_OK &&
-            x86_video_configure_ega_personality(video, kind == 0u ?
-                X86_VIDEO_EGA_PERSONALITY_GENERIC : X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) ==
+            x86_video_configure_ega_personality(video, X86_VIDEO_EGA_PERSONALITY_GENERIC) ==
                 LIB_STATUS_OK;
         video_test_write(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
         for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
@@ -192,8 +189,8 @@ static lib_bool programmed_blank_endpoints_match(x86_video_snapshot *snapshot)
             generation = video->data.dirty_generation;
             first = video_test_read(video, X86_VIDEO_REGISTER_COLOR_STATUS);
             if (((first & 1u) != 0u) != cases[index].active) {
-                lib_c_fprintf(lib_c_stderr, "VIDEO:BLANK-ENDPOINT:kind=%u case=%u status=%u\n",
-                    kind, (lib_u32)index, first);
+                lib_c_fprintf(lib_c_stderr, "VIDEO:BLANK-ENDPOINT case=%u status=%u\n",
+                    (lib_u32)index, first);
                 valid = LIB_FALSE;
             }
             valid &= video_test_read(video, X86_VIDEO_REGISTER_COLOR_STATUS) == first &&
@@ -285,15 +282,13 @@ static lib_bool planar_text_pixels_match(x86_video_snapshot *snapshot)
     };
     lib_bool valid = LIB_TRUE;
 
-    for (lib_u8 kind = 0u; kind < 2u; ++kind) {
+    {
         x86_video *video = LIB_NULL;
 
         if (x86_video_create(&video) != LIB_STATUS_OK) return LIB_FALSE;
         valid &= x86_video_configure_ega_sequencer(video, &sequencer) == LIB_STATUS_OK &&
             x86_video_configure_ega_controllers(video, &controllers) == LIB_STATUS_OK &&
-            x86_video_configure_ega_personality(video, kind == 0u ?
-                X86_VIDEO_EGA_PERSONALITY_GENERIC :
-                X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) == LIB_STATUS_OK &&
+            x86_video_configure_ega_personality(video, X86_VIDEO_EGA_PERSONALITY_GENERIC) == LIB_STATUS_OK &&
             x86_video_register_write(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL,
                 3u) == LIB_STATUS_OK;
         for (lib_size index = 0u; index < sizeof(registers) / sizeof(registers[0]); ++index)
@@ -326,8 +321,7 @@ static lib_bool planar_text_pixels_match(x86_video_snapshot *snapshot)
             snapshot->pixels[8] == 1u && snapshot->pixels[9] == 1u &&
             snapshot->pixels[17] == 0u && snapshot->pixels[18] == 1u;
         {
-            static const lib_u8 mux[2][4] = {{0x10u, 0u, 0x20u, 0u},
-                {0x10u, 0x20u, 0u, 0x20u}};
+            static const lib_u8 mux[4] = {0x10u, 0u, 0x20u, 0u};
 
             write_attribute(video, 1u, 0x21u);
             for (lib_u8 select = 0u; select < 4u; ++select) {
@@ -337,9 +331,9 @@ static lib_bool planar_text_pixels_match(x86_video_snapshot *snapshot)
                 video->data.raster_phase = 7u;
                 generation = video->data.dirty_generation;
                 valid &= (video_test_read(video, X86_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) ==
-                        mux[kind][select] &&
+                        mux[select] &&
                     (video_test_read(video, X86_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) ==
-                        mux[kind][select] && video->data.raster_phase == 7u &&
+                        mux[select] && video->data.raster_phase == 7u &&
                     video->data.dirty_generation == generation;
             }
             write_attribute(video, 18u, 15u);
@@ -361,7 +355,7 @@ static lib_bool planar_text_pixels_match(x86_video_snapshot *snapshot)
             x86_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
             snapshot->pixels[18u + 7u] == 1u;
         {
-            const lib_u32 bank = kind == 0u ? 0x2000u : 0x4000u;
+            const lib_u32 bank = 0x2000u;
 
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 4u);
@@ -373,7 +367,7 @@ static lib_bool planar_text_pixels_match(x86_video_snapshot *snapshot)
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 3u);
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 4u);
             valid &= x86_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
-                snapshot->pixels[0] == (kind == 0u ? 1u : 9u);
+                snapshot->pixels[0] == (1u);
         }
         valid &= write_crtc(video, 7u, 0x10u) && write_crtc(video, 0x18u, 0xffu) &&
             write_crtc(video, 0x12u, 0u) &&
@@ -387,12 +381,12 @@ static lib_bool planar_text_pixels_match(x86_video_snapshot *snapshot)
         valid &= x86_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
             snapshot->kind == X86_VIDEO_KIND_TEXT && snapshot->characters[0] == 0xc0u &&
             snapshot->characters[1] == 'A' && snapshot->text_font_selection &&
-            snapshot->text_foreground_mask == (kind == 0u ? 7u : 15u) &&
+            snapshot->text_foreground_mask == (7u) &&
             snapshot->pixels[X86_VIDEO_PIXEL_CAPACITY - 1u] == 0xa5u;
         {
             lib_u64 due = 0u;
             lib_u64 generation;
-            const lib_u8 foreground = kind == 0u ? 1u : 9u;
+            const lib_u8 foreground = 1u;
 
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
@@ -458,7 +452,7 @@ static lib_bool planar_text_pixels_match(x86_video_snapshot *snapshot)
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, dots == 8u ? 1u : 0u);
             for (lib_u8 skew = 0u; skew < 4u; ++skew) {
                 valid &= write_crtc(video, 0x0fu, 0u) && write_crtc(video, 0x0bu,
-                    (lib_u8)((skew << 5u) | (kind == 0u ? 1u : 2u))) &&
+                    (lib_u8)((skew << 5u) | (1u))) &&
                     x86_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK;
                 if (dots == 8u) {
                     valid &= snapshot->kind == X86_VIDEO_KIND_TEXT && snapshot->cursor_visible &&
@@ -471,7 +465,7 @@ static lib_bool planar_text_pixels_match(x86_video_snapshot *snapshot)
                 }
             }
             valid &= write_crtc(video, 0x0fu, 3u) && write_crtc(video, 0x0bu,
-                (lib_u8)(0x20u | (kind == 0u ? 1u : 2u))) &&
+                (lib_u8)(0x20u | (1u))) &&
                 x86_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK;
             if (dots == 8u) valid &= !snapshot->cursor_visible;
             else for (lib_u16 x = 0u; x < 36u; ++x) valid &= snapshot->pixels[36u + x] == 0u;
@@ -494,7 +488,7 @@ static lib_bool planar_text_pixels_match(x86_video_snapshot *snapshot)
                 valid &= x86_video_memory_write(video, X86_VIDEO_MEMORY_PLANAR,
                     0xa0000u, &attribute, 1u) == LIB_STATUS_OK;
                 for (lib_u8 scan = 0u; scan < 3u; ++scan) {
-                    const lib_u8 line = scan + (kind == 0u ? 1u : 0u);
+                    const lib_u8 line = scan + (1u);
                     const lib_bool underline = (attribute & 0x77u) == 1u && line < 2u;
 
                     valid &= write_crtc(video, 0x14u, scan) &&
@@ -507,7 +501,7 @@ static lib_bool planar_text_pixels_match(x86_video_snapshot *snapshot)
                         for (lib_u16 y = 0u; y < 2u; ++y)
                             for (lib_u16 x = 0u; x < 8u; ++x)
                                 valid &= snapshot->pixels[y * 32u + x] == (y == line ?
-                                    attribute & (kind == 0u ? 7u : 15u) : attribute >> 4u);
+                                    attribute & (7u) : attribute >> 4u);
                     }
                 }
             }
@@ -526,10 +520,10 @@ static lib_bool planar_text_pixels_match(x86_video_snapshot *snapshot)
         for (lib_u32 address = 0xa0000u; address <= 0xa0003u; ++address)
             valid &= x86_video_memory_write(video, X86_VIDEO_MEMORY_PLANAR,
                 address, &(lib_u8){2u}, 1u) == LIB_STATUS_OK;
-        valid &= write_crtc(video, 0x0au, 0u) && write_crtc(video, 0x0bu, kind == 0u ? 1u : 2u) &&
+        valid &= write_crtc(video, 0x0au, 0u) && write_crtc(video, 0x0bu, 1u) &&
             write_crtc(video, 0x0fu, 0u);
         for (lib_u8 dots = 8u; dots <= 9u; ++dots) {
-            const lib_u64 half_cycle = kind == 0u ? 1024u : 512u;
+            const lib_u64 half_cycle = 1024u;
             lib_u64 due = 0u;
             lib_u64 generation;
 
@@ -596,7 +590,7 @@ static lib_bool planar_text_pixels_match(x86_video_snapshot *snapshot)
                 snapshot->buffer_changed && snapshot->pixels[0] == 2u;
 
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
-            video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, kind == 0u ? 1u : 2u);
+            video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
             x86_video_advance(video, LIB_UINT64_MAX);
             valid &= video->data.raster_phase == phase && video->data.field_phase == fields;
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 3u);
@@ -631,15 +625,13 @@ static lib_bool planar_text_geometry_matches(x86_video_snapshot *snapshot)
         .attribute = {[18] = 15u} };
     lib_bool valid = LIB_TRUE;
 
-    for (lib_u8 kind = 0u; kind < 2u; ++kind) {
+    {
         x86_video *video = LIB_NULL;
 
         if (x86_video_create(&video) != LIB_STATUS_OK) return LIB_FALSE;
         valid &= x86_video_configure_ega_sequencer(video, &sequencer) == LIB_STATUS_OK &&
             x86_video_configure_ega_controllers(video, &controllers) == LIB_STATUS_OK &&
-            x86_video_configure_ega_personality(video, kind == 0u ?
-                X86_VIDEO_EGA_PERSONALITY_GENERIC :
-                X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) == LIB_STATUS_OK;
+            x86_video_configure_ega_personality(video, X86_VIDEO_EGA_PERSONALITY_GENERIC) == LIB_STATUS_OK;
         video_test_write(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
         for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
             const lib_u16 end = cases[index].rows * cases[index].height - 1u;
@@ -727,19 +719,17 @@ static lib_bool live_font_snapshot_matches(x86_video_snapshot *snapshot)
     static const lib_u8 memory_modes[] = {7u, 5u, 6u};
     lib_bool valid = LIB_TRUE;
 
-    for (lib_u8 kind = 0u; kind < 2u; ++kind) {
+    {
         x86_video *video = LIB_NULL;
         x86_video_snapshot_observation observation;
-        const lib_u32 bank_bytes = kind == 0u ? 8192u : 16384u;
+        const lib_u32 bank_bytes = 8192u;
         lib_u8 rows[X86_VIDEO_TEXT_GLYPH_ROWS];
         lib_u8 latches[4];
 
         if (x86_video_create(&video) != LIB_STATUS_OK) return LIB_FALSE;
         valid &= x86_video_configure_ega_sequencer(video, &sequencer) == LIB_STATUS_OK &&
             x86_video_configure_ega_controllers(video, &controllers) == LIB_STATUS_OK &&
-            x86_video_configure_ega_personality(video, kind == 0u ?
-                X86_VIDEO_EGA_PERSONALITY_GENERIC :
-                X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) == LIB_STATUS_OK;
+            x86_video_configure_ega_personality(video, X86_VIDEO_EGA_PERSONALITY_GENERIC) == LIB_STATUS_OK;
         video_test_write(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
         for (lib_u8 bank = 0u; bank < 4u; ++bank) {
             for (lib_size row = 0u; row < sizeof(rows); ++row)
@@ -1011,18 +1001,6 @@ lib_i32 main(void)
                     LIB_STATUS_UNSUPPORTED;
         }
         failed |= sentinel != 0x5au;
-        failed |= x86_video_configure_ega_personality(video,
-            X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) != LIB_STATUS_OK;
-        failed |= x86_video_register_write(video, X86_VIDEO_REGISTER_GRAPHICS_INDEX,
-            6u) != LIB_STATUS_OK;
-        failed |= x86_video_register_write(video, X86_VIDEO_REGISTER_GRAPHICS_DATA,
-            0x0du) != LIB_STATUS_OK;
-        failed |= x86_video_memory_query(video, X86_VIDEO_MEMORY_PLANAR,
-            0xb0000u, LIB_SIZE_MAX, LIB_FALSE) != LIB_STATUS_UNSUPPORTED;
-        failed |= x86_video_memory_query(video, X86_VIDEO_MEMORY_PLANAR,
-            0xb7fffu, 1u, LIB_FALSE) != LIB_STATUS_OK;
-        failed |= x86_video_memory_query(video, X86_VIDEO_MEMORY_PLANAR,
-            0xb7fffu, 2u, LIB_FALSE) != LIB_STATUS_UNSUPPORTED;
         x86_video_destroy(video);
     }
     {
@@ -1041,15 +1019,13 @@ lib_i32 main(void)
         const x86_video_ega_controller_config controllers = {0};
         static x86_video_data before;
 
-        for (lib_u8 kind = 0u; kind < 3u; ++kind) {
+        for (lib_u8 kind = 0u; kind < 2u; ++kind) {
             video = LIB_NULL;
             if (x86_video_create(&video) != LIB_STATUS_OK) return 1;
             failed |= x86_video_configure_ega_sequencer(video, &sequencer) != LIB_STATUS_OK ||
                 x86_video_configure_ega_controllers(video, &controllers) != LIB_STATUS_OK ||
-                x86_video_configure_ega_personality(video, kind == 1u ?
-                    X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR :
-                    X86_VIDEO_EGA_PERSONALITY_GENERIC) != LIB_STATUS_OK ||
-                (kind == 2u && x86_video_configure_vga(video) != LIB_STATUS_OK);
+                x86_video_configure_ega_personality(video, X86_VIDEO_EGA_PERSONALITY_GENERIC) != LIB_STATUS_OK ||
+                (kind == 1u && x86_video_configure_vga(video) != LIB_STATUS_OK);
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 5u);
             video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
@@ -1063,8 +1039,8 @@ lib_i32 main(void)
                     lib_u8 value = 0xa5u;
                     lib_status status = x86_video_register_read(video, registers[index], &value);
 
-                    failed |= status != (kind != 2u ? LIB_STATUS_UNSUPPORTED : LIB_STATUS_OK) ||
-                        value != (kind == 2u ? vga_values[pass][index] : 0xa5u) ||
+                    failed |= status != (kind != 1u ? LIB_STATUS_UNSUPPORTED : LIB_STATUS_OK) ||
+                        value != (kind == 1u ? vga_values[pass][index] : 0xa5u) ||
                         lib_memory_compare(&before, &video->data, sizeof(before)) != 0;
                 }
                 x86_video_reset(video);
@@ -1078,16 +1054,14 @@ lib_i32 main(void)
             3u, 1u, 15u, 2u, LIB_FALSE };
         const x86_video_ega_controller_config controllers = {0};
 
-        for (lib_u8 kind = 0u; kind < 2u; ++kind) {
+        {
             x86_video_bus_observation observation;
             lib_u64 due = 0xa5u;
 
             if (x86_video_create(&video) != LIB_STATUS_OK) return 1;
             failed |= x86_video_configure_ega_sequencer(video, &sequencer) != LIB_STATUS_OK ||
                 x86_video_configure_ega_controllers(video, &controllers) != LIB_STATUS_OK ||
-                x86_video_configure_ega_personality(video, kind == 0u ?
-                    X86_VIDEO_EGA_PERSONALITY_GENERIC :
-                    X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) != LIB_STATUS_OK;
+                x86_video_configure_ega_personality(video, X86_VIDEO_EGA_PERSONALITY_GENERIC) != LIB_STATUS_OK;
             x86_video_reset(video);
             failed |= x86_video_ticks_until_event(video, &due) != LIB_STATUS_UNSUPPORTED ||
                 due != 0xa5u;
@@ -1141,8 +1115,7 @@ lib_i32 main(void)
             x86_video_advance(video, 80u);
             failed |= x86_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
                 observation.vertical_interrupt ||
-                ((video_test_read(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL) & 0x80u) != 0u) !=
-                    (kind == 1u);
+                (video_test_read(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL) & 0x80u) != 0u;
             failed |= !write_crtc(video, 0x11u, 0x19u);
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
             video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
@@ -1231,7 +1204,7 @@ lib_i32 main(void)
             .graphics = { [6] = 0x04u, [8] = 0xffu },
             .attribute = { [18] = 0x0fu } };
 
-        for (lib_u8 kind = 0u; kind < 2u; ++kind) {
+        {
             if (x86_video_create(&video) != LIB_STATUS_OK) return 1;
             snapshot = lib_allocate_zero(1u, sizeof(*snapshot));
             if (snapshot == LIB_NULL) {
@@ -1240,9 +1213,7 @@ lib_i32 main(void)
             }
             failed |= x86_video_configure_ega_sequencer(video, &sequencer) != LIB_STATUS_OK ||
                 x86_video_configure_ega_controllers(video, &controllers) != LIB_STATUS_OK ||
-                x86_video_configure_ega_personality(video, kind == 0u ?
-                    X86_VIDEO_EGA_PERSONALITY_GENERIC :
-                    X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) != LIB_STATUS_OK;
+                x86_video_configure_ega_personality(video, X86_VIDEO_EGA_PERSONALITY_GENERIC) != LIB_STATUS_OK;
             video_test_write(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL, 1u);
             /* Attribute interpretation cannot override GC text scanout. */
             video_test_text_geometry(video, 80u, 25u, 8u);
@@ -1459,13 +1430,11 @@ lib_i32 main(void)
             .graphics = { [6] = 5u, [8] = 0xffu },
             .attribute = { [16] = 1u, [18] = 15u } };
 
-        for (lib_u8 personality = 0u; personality < 2u; ++personality) {
+        {
             if (x86_video_create(&video) != LIB_STATUS_OK) return 1;
             failed |= x86_video_configure_ega_sequencer(video, &sequencer) != LIB_STATUS_OK ||
                 x86_video_configure_ega_controllers(video, &controllers) != LIB_STATUS_OK ||
-                x86_video_configure_ega_personality(video, personality == 0u ?
-                    X86_VIDEO_EGA_PERSONALITY_GENERIC :
-                    X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) != LIB_STATUS_OK;
+                x86_video_configure_ega_personality(video, X86_VIDEO_EGA_PERSONALITY_GENERIC) != LIB_STATUS_OK;
             video_test_write(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
             failed |= !write_crtc(video, 0u, 40u) || !write_crtc(video, 1u, 39u) ||
                 !write_crtc(video, 6u, 208u) || !write_crtc(video, 7u, 0x10u) ||
@@ -1482,7 +1451,6 @@ lib_i32 main(void)
                     lib_u8 pair = select;
                     lib_u64 generation;
 
-                    if (personality != 0u && select != 0u) pair = select == 2u ? 1u : 2u;
                     switch (pair) {
                     case 0u: expected = (lib_u8)(((color & 1u) << 4u) | ((color & 4u) << 3u)); break;
                     case 1u: expected = (lib_u8)(((color & 2u) << 3u) | ((color & 8u) << 2u)); break;
@@ -1499,13 +1467,6 @@ lib_i32 main(void)
             }
             write_attribute(video, 18u, 15u);
             failed |= (video_test_read(video, X86_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) != 0x30u;
-            if (personality != 0u) {
-                video_test_write(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL, 1u);
-                failed |= x86_video_memory_query(video, X86_VIDEO_MEMORY_PLANAR,
-                    0xa0008u, 1u, LIB_FALSE) != LIB_STATUS_UNSUPPORTED ||
-                    (video_test_read(video, X86_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) != 0x30u;
-                video_test_write(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
-            }
             x86_video_advance(video, 1u);
             failed |= (video_test_read(video, X86_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) != 0u;
             for (lib_u8 plane = 0u; plane < X86_VIDEO_EGA_PLANES; ++plane)
@@ -1533,19 +1494,17 @@ lib_i32 main(void)
             3u, 1u, 15u, 6u, LIB_TRUE };
         const x86_video_ega_controller_config controllers = {0};
 
-        for (lib_u8 personality = 0u; personality < 2u; ++personality) {
+        {
             if (x86_video_create(&video) != LIB_STATUS_OK) return 1;
             failed |= x86_video_configure_ega_sequencer(video, &sequencer) != LIB_STATUS_OK ||
                 x86_video_configure_ega_controllers(video, &controllers) != LIB_STATUS_OK ||
-                x86_video_configure_ega_personality(video, personality == 0u ?
-                    X86_VIDEO_EGA_PERSONALITY_GENERIC :
-                    X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) != LIB_STATUS_OK;
+                x86_video_configure_ega_personality(video, X86_VIDEO_EGA_PERSONALITY_GENERIC) != LIB_STATUS_OK;
             for (lib_u8 color = 0u; color < 2u; ++color) {
                 x86_video_data before;
                 lib_u8 value = 0xa5u;
 
                 video_test_write(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL,
-                    (lib_u8)(color | (personality == 0u ? 2u : 0u)));
+                    (lib_u8)(color | 2u));
                 video_test_write(video, indices[color], 0x0eu);
                 video_test_write(video, data[color], 0x12u);
                 video_test_write(video, X86_VIDEO_REGISTER_ATTRIBUTE, 0x20u);
@@ -1569,14 +1528,12 @@ lib_i32 main(void)
             3u, 1u, 15u, 6u, LIB_TRUE };
         const x86_video_ega_controller_config controllers = {0};
 
-        for (lib_u8 kind = 0u; kind < 3u; ++kind) {
+        for (lib_u8 kind = 0u; kind < 2u; ++kind) {
             if (x86_video_create(&video) != LIB_STATUS_OK) return 1;
             if (kind != 0u) {
                 failed |= x86_video_configure_ega_sequencer(video, &sequencer) != LIB_STATUS_OK ||
                     x86_video_configure_ega_controllers(video, &controllers) != LIB_STATUS_OK ||
-                    x86_video_configure_ega_personality(video, kind == 1u ?
-                        X86_VIDEO_EGA_PERSONALITY_GENERIC :
-                        X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) != LIB_STATUS_OK;
+                    x86_video_configure_ega_personality(video, X86_VIDEO_EGA_PERSONALITY_GENERIC) != LIB_STATUS_OK;
                 video_test_write(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
             }
             for (lib_u8 index = 0u; index < 32u; ++index) {
@@ -1603,13 +1560,11 @@ lib_i32 main(void)
         const x86_video_ega_controller_config controllers = {0};
         x86_video_snapshot snapshot;
 
-        for (lib_u8 kind = 0u; kind < 2u; ++kind) {
+        {
             if (x86_video_create(&video) != LIB_STATUS_OK) return 1;
             failed |= x86_video_configure_ega_sequencer(video, &sequencer) != LIB_STATUS_OK ||
                 x86_video_configure_ega_controllers(video, &controllers) != LIB_STATUS_OK ||
-                x86_video_configure_ega_personality(video, kind == 0u ?
-                    X86_VIDEO_EGA_PERSONALITY_GENERIC :
-                    X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) != LIB_STATUS_OK;
+                x86_video_configure_ega_personality(video, X86_VIDEO_EGA_PERSONALITY_GENERIC) != LIB_STATUS_OK;
             x86_video_reset(video);
             failed |= x86_video_capture_snapshot_from(video, LIB_NULL, &snapshot) !=
                 LIB_STATUS_UNSUPPORTED;

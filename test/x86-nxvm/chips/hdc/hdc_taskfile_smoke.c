@@ -161,7 +161,7 @@ static lib_i32 fixture_pio_interrupts(x86_hdc_protocol protocol, lib_bool write)
     lib_i32 failed = 0;
 
     if (x86_hdc_create(&config, &connection, &hdc) != LIB_STATUS_OK) return 1;
-    /* IBM AT / ATA PIO notification, adopted as Compaq's explicit L2 model. */
+    /* IBM AT / ATA PIO notification. */
     if (!fixture_program_chs(hdc) ||
         !fixture_write(hdc, X86_HDC_REGISTER_SECTOR_COUNT, 2u) ||
         !fixture_write(hdc, X86_HDC_REGISTER_STATUS_COMMAND,
@@ -666,7 +666,6 @@ lib_i32 main(void)
     for (lib_u32 write = 0u; write < 2u; ++write) {
         failed |= fixture_pio_interrupts(X86_HDC_PROTOCOL_ATA_PIO, (lib_bool)write);
         failed |= fixture_pio_interrupts(X86_HDC_PROTOCOL_IBM_WD1003_ST506, (lib_bool)write);
-        failed |= fixture_pio_interrupts(X86_HDC_PROTOCOL_COMPAQ_WD_40MB, (lib_bool)write);
     }
     failed |= fixture_dma();
     failed |= fixture_ext();

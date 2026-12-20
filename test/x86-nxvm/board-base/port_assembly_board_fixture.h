@@ -24,14 +24,10 @@ lib_status test_port_assembly_fdc_try(x86_nxvm_board_state *board,
     const x86_nxvm_board_media_registry *media,
     const x86_nxvm_board_dma_request_binding *request, lib_bool fail_chip);
 lib_status test_port_assembly_hdc_setup(x86_nxvm_board_state *board,
-    const x86_nxvm_board_media_registry *media, x86_nxvm_board_hdc_protocol protocol,
+    x86_nxvm_board_hdc_protocol protocol,
     x86_nxvm_board_dma_bus **out_dma);
 lib_status test_port_assembly_hdc_try(x86_nxvm_board_state *board,
     const x86_nxvm_board_media_registry *media, x86_nxvm_board_hdc_protocol protocol,
     lib_bool fail_chip);
-lib_status test_port_assembly_hdc_address_read(x86_nxvm_board_state *board,
-    lib_u32 *out_value);
-lib_status test_port_assembly_fdc_address_read(x86_nxvm_board_state *board,
-    lib_u32 *out_value);
 lib_i32 test_port_assembly_refresh_count(x86_nxvm_board_state *board);
 #endif

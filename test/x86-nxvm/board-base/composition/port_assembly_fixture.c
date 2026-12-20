@@ -420,13 +420,12 @@ lib_i32 port_assembly_hdc_transaction(x86_nxvm_board_hdc_protocol protocol,
     x86_core_machine *machine = LIB_NULL;
     x86_nxvm_board_state *board = LIB_NULL;
     const lib_bool xebec = protocol == X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT;
-    const lib_bool compaq = protocol == X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB;
     const lib_u16 first_port = xebec ? 0x320u : 0x1f0u;
     const lib_u16 last_port = xebec ? 0x323u : 0x1f7u;
     lib_i32 failed = x86_nxvm_board_media_registry_create(&media) != LIB_STATUS_OK ||
         x86_nxvm_board_create(&machine_config, &machine, &board) != LIB_STATUS_OK;
 
-    if (!failed) failed |= test_port_assembly_hdc_setup(board, media, protocol,
+    if (!failed) failed |= test_port_assembly_hdc_setup(board, protocol,
         &dma) != LIB_STATUS_OK;
     if (!failed && xebec && busy_dma) failed |= x86_nxvm_board_dma_bind_channel(
         dma, 3u, &blocker, &blocker_binding, &blocker_binding) != LIB_STATUS_OK;
@@ -439,7 +438,7 @@ lib_i32 port_assembly_hdc_transaction(x86_nxvm_board_hdc_protocol protocol,
         failed |= test_port_assembly_hdc_try(board, media, protocol, fail_chip) !=
             (busy_dma || busy_port ? LIB_STATUS_INVALID_STATE : LIB_STATUS_NO_MEMORY);
         if (reject_publication)
-            failed |= !test_port_assembly_ports_rejected(xebec ? 4u : compaq ? 10u : 9u);
+            failed |= !test_port_assembly_ports_rejected(xebec ? 4u : 9u);
         if (fail_chip) failed |= test_port_assembly_submitted_port_count() != 0u;
         test_port_assembly_reject_ports(LIB_FALSE);
         observed = test_port_assembly_board_capture(board);
@@ -453,8 +452,6 @@ lib_i32 port_assembly_hdc_transaction(x86_nxvm_board_hdc_protocol protocol,
             failed |= test_x86_nxvm_machine_fixture_expect_port(machine, port, LIB_FALSE,
                 busy_port && port == conflict_route.address) ||
                 test_x86_nxvm_machine_fixture_expect_port(machine, port, LIB_TRUE, LIB_FALSE);
-        if (compaq) failed |= !observed.fdc_configured ||
-            test_x86_nxvm_machine_fixture_expect_port(machine, 0x3f7u, LIB_FALSE, LIB_TRUE);
         if (xebec) failed |= !observed.hdc_dma_unbound ||
             x86_nxvm_board_dma_has_pending_request(dma);
         if (busy_dma) {
@@ -473,16 +470,6 @@ lib_i32 port_assembly_hdc_transaction(x86_nxvm_board_hdc_protocol protocol,
             if (xebec) failed |= test_x86_nxvm_machine_fixture_expect_port(machine, 0x323u,
                 LIB_FALSE, LIB_FALSE) ||
                 test_x86_nxvm_machine_fixture_expect_port(machine, 0x323u, LIB_TRUE, LIB_TRUE);
-            if (compaq && !failed) {
-                lib_u32 fdc_value = 0u, hdc_value = 0u, combined = 0u;
-
-                failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-                    x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-                    test_port_assembly_fdc_address_read(board, &fdc_value) != LIB_STATUS_OK ||
-                    test_port_assembly_hdc_address_read(board, &hdc_value) != LIB_STATUS_OK ||
-                    x86_core_machine_bus_read(machine, 0x3f7u, &combined) != LIB_STATUS_OK ||
-                    combined != (fdc_value | hdc_value);
-            }
         }
     }
     x86_core_machine_destroy(machine);

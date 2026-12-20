@@ -142,26 +142,20 @@ lib_status test_port_assembly_fdc_try(x86_nxvm_board_state *board,
 }
 
 lib_status test_port_assembly_hdc_setup(x86_nxvm_board_state *board,
-    const x86_nxvm_board_media_registry *media, x86_nxvm_board_hdc_protocol protocol,
+    x86_nxvm_board_hdc_protocol protocol,
     x86_nxvm_board_dma_bus **out_dma)
 {
     const lib_bool xebec = protocol == X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT;
-    const lib_bool compaq = protocol == X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB;
     *out_dma = LIB_NULL;
-    if (xebec || compaq) {
+    if (xebec) {
         const x86_nxvm_board_dma_wiring wiring = {.fdc_channel = 2u,
             .controller_count = X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,
             .cascade_channel = X86_NXVM_BOARD_DMA_CASCADE_CHANNEL};
-        x86_nxvm_board_fdc_topology fdc = {.media_registry = media,
-            .drives = {{1u, 0u, 0u, 0u}},
-            .config = {.dor_port = 0x03f2u, .status_port = 0x03f4u,
-                .data_port = 0x03f5u, .direction_port = 0x03f7u,
-                .control_port = 0x03f7u, .irq = 6u, .dma_channel = 2u}};
+        x86_nxvm_board_dma_request_binding request = {0};
         const lib_status status = x86_nxvm_board_configure_dma(board, &wiring,
-            &fdc.dma_request);
+            &request);
         *out_dma = board->shared_dma;
         if (status != LIB_STATUS_OK) return status;
-        if (compaq) return x86_nxvm_board_configure_fdc(board, &fdc);
     }
     return LIB_STATUS_OK;
 }
@@ -182,8 +176,6 @@ lib_status test_port_assembly_hdc_try(x86_nxvm_board_state *board,
                 .lba28_supported = protocol == X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO,
                 .clock_ticks_per_second = 8000000u}}
     };
-    if (protocol == X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB)
-        topology.config.bus.task_file.drive_address_port = 0x03f7u;
     if (protocol == X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT) {
         topology.config.irq = 5u;
         topology.config.bus.xebec = (x86_nxvm_board_hdc_xebec_config){
@@ -198,18 +190,6 @@ lib_status test_port_assembly_hdc_try(x86_nxvm_board_state *board,
     const lib_status status = x86_nxvm_board_configure_hdc(board, &topology);
     fail_hdc_create = LIB_FALSE;
     return status;
-}
-
-lib_status test_port_assembly_hdc_address_read(x86_nxvm_board_state *board,
-    lib_u32 *out_value)
-{
-    return x86_nxvm_board_hdc_port_provider()->read(board->hdc, 0x03f7u, 0u, out_value);
-}
-
-lib_status test_port_assembly_fdc_address_read(x86_nxvm_board_state *board,
-    lib_u32 *out_value)
-{
-    return x86_nxvm_board_fdc_port_read(board->fdc, 0x03f7u, 0u, out_value);
 }
 
 lib_i32 test_port_assembly_refresh_count(x86_nxvm_board_state *board)

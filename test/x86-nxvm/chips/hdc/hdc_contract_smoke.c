@@ -1172,37 +1172,6 @@ static lib_i32 run_wd_head_gate(x86_hdc_protocol protocol)
     return failed;
 }
 
-static lib_i32 run_compaq_drive_address(void)
-{
-    const struct {
-        lib_u8 drive_head, control, address;
-    } cases[] = {
-        {0x20u, 0u, 0x7eu},
-        {0x30u, 0u, 0x7du},
-        {0x2au, 0u, 0x76u},
-        {0x3au, 0u, 0x75u},
-        {0x2au, 8u, 0x56u},
-        {0x3au, 8u, 0x55u},
-        {0x2fu, 8u, 0x42u},
-        {0x3fu, 8u, 0x41u}
-    };
-    fixture f = {0};
-    x86_hdc *hdc = LIB_NULL;
-    lib_i32 failed = 0;
-    lib_u32 address = 0u;
-    if (create(X86_HDC_PROTOCOL_COMPAQ_WD_40MB, &f, &hdc) != LIB_STATUS_OK) return 1;
-    for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i) {
-        if (x86_hdc_write(hdc, X86_HDC_REGISTER_CONTROL, cases[i].control) != LIB_STATUS_OK ||
-            x86_hdc_write(hdc, X86_HDC_REGISTER_DRIVE_HEAD, cases[i].drive_head) !=
-                LIB_STATUS_OK ||
-            x86_hdc_read(hdc, X86_HDC_REGISTER_DRIVE_ADDRESS, &address) != LIB_STATUS_OK ||
-            address != cases[i].address) failed = 1;
-    }
-    if (f.reads != 0u || f.writes != 0u || f.irq || f.drq) failed = 1;
-    x86_hdc_destroy(hdc);
-    return failed;
-}
-
 static lib_i32 run_verify(x86_hdc_protocol protocol, lib_u8 command)
 {
     const struct {
@@ -1319,10 +1288,9 @@ static lib_i32 run_wd_parameters(x86_hdc_protocol protocol)
             failed = 1;
     }
     x86_hdc_reset(hdc);
-    f.first_sector = protocol == X86_HDC_PROTOCOL_COMPAQ_WD_40MB ? 67u : 15u;
+    f.first_sector = 15u;
     if (x86_hdc_write(hdc, X86_HDC_REGISTER_DRIVE_HEAD, 0x23u) != LIB_STATUS_OK ||
-        x86_hdc_write(hdc, X86_HDC_REGISTER_SECTOR_NUMBER,
-            protocol == X86_HDC_PROTOCOL_COMPAQ_WD_40MB ? 17u : 4u) != LIB_STATUS_OK ||
+        x86_hdc_write(hdc, X86_HDC_REGISTER_SECTOR_NUMBER, 4u) != LIB_STATUS_OK ||
         x86_hdc_write(hdc, X86_HDC_REGISTER_STATUS_COMMAND, 0x40u) != LIB_STATUS_OK)
         failed = 1;
     x86_hdc_advance_at(hdc, 0u);
@@ -1492,8 +1460,7 @@ static lib_i32 run_mfm_ecc(x86_hdc_protocol protocol)
         f.saved[sector].ecc_present = LIB_TRUE;
     }
     f.saved[0].data[0] ^= 1u;
-    f.saved[1].data[0] ^= protocol == X86_HDC_PROTOCOL_IBM_WD1003_ST506 ? 0x3fu : 0x0fu;
-    if (protocol == X86_HDC_PROTOCOL_COMPAQ_WD_40MB) f.saved[1].data[1] ^= 0xffu;
+    f.saved[1].data[0] ^= 0x3fu;
     if (create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
     x86_hdc_write(hdc, X86_HDC_REGISTER_DRIVE_HEAD, 0x80u);
     x86_hdc_write(hdc, X86_HDC_REGISTER_SECTOR_COUNT, 2u);
@@ -1510,18 +1477,6 @@ static lib_i32 run_mfm_ecc(x86_hdc_protocol protocol)
     failed |= f.saved[0].data[0] != 0xfeu || f.reads != 2u ||
         hdc->data.error != 0x40u || hdc->data.sector_count != 1u ||
         hdc->data.sector_number != 2u || !f.irq;
-    if (protocol == X86_HDC_PROTOCOL_COMPAQ_WD_40MB) {
-        failed |= hdc->data.phase != X86_HDC_PHASE_DATA_READ;
-        x86_hdc_read(hdc, X86_HDC_REGISTER_STATUS_COMMAND, &value);
-        for (lib_u32 word = 0u; word < 256u; ++word) {
-            x86_hdc_read(hdc, X86_HDC_REGISTER_DATA, &value);
-            failed |= value != ((lib_u32)f.saved[1].data[word * 2u] |
-                ((lib_u32)f.saved[1].data[word * 2u + 1u] << 8u));
-        }
-        x86_hdc_advance_at(hdc, 0u);
-        failed |= f.irq || hdc->data.sector_count != 1u ||
-            hdc->data.sector_number != 2u;
-    }
     failed |= hdc->data.phase != X86_HDC_PHASE_IDLE ||
         (hdc->data.status & X86_HDC_STATUS_ERR) == 0u || f.writes != 0u;
     x86_hdc_reset(hdc);
@@ -1624,7 +1579,6 @@ lib_i32 main(void)
         failed |= run_xebec_record_bounds((lib_bool)write, 512u, 2u, 1u, 33u, 2u);
         failed |= run_xebec_record_bounds((lib_bool)write, 512u, 2u, 1u, 1u, 65u);
     }
-    failed |= run_wd_commands(X86_HDC_PROTOCOL_COMPAQ_WD_40MB);
     failed |= run_xebec_commands();
     failed |= run_xebec_initialize();
     failed |= run_xebec_buffer(LIB_FALSE);
@@ -1634,9 +1588,7 @@ lib_i32 main(void)
     failed |= run_xebec_track_format();
     failed |= run_xebec_drive_format();
     failed |= run_mfm_track_format(X86_HDC_PROTOCOL_IBM_WD1003_ST506);
-    failed |= run_mfm_track_format(X86_HDC_PROTOCOL_COMPAQ_WD_40MB);
     failed |= run_mfm_long(X86_HDC_PROTOCOL_IBM_WD1003_ST506);
-    failed |= run_mfm_long(X86_HDC_PROTOCOL_COMPAQ_WD_40MB);
     failed |= run_xebec_long(LIB_FALSE);
     failed |= run_xebec_long(LIB_TRUE);
     for (lib_u32 i = X86_HDC_RECORD_ABSENT; i <= X86_HDC_RECORD_FAILURE; ++i) {
@@ -1654,21 +1606,15 @@ lib_i32 main(void)
     failed |= run_xebec_failure(0xe3u, X86_HDC_RECORD_RANGE, 0x21u, LIB_TRUE);
     failed |= run_xebec_failure(0x0au, X86_HDC_RECORD_RANGE, 0x21u, LIB_TRUE);
     failed |= run_wd_commands(X86_HDC_PROTOCOL_IBM_WD1003_ST506);
-    failed |= run_wd_head_gate(X86_HDC_PROTOCOL_COMPAQ_WD_40MB);
     failed |= run_wd_head_gate(X86_HDC_PROTOCOL_IBM_WD1003_ST506);
     failed |= run_verify(X86_HDC_PROTOCOL_ATA_PIO, 0x40u);
     failed |= run_verify(X86_HDC_PROTOCOL_ATA_PIO, 0x41u);
     failed |= run_verify(X86_HDC_PROTOCOL_IBM_WD1003_ST506, 0x40u);
     failed |= run_verify(X86_HDC_PROTOCOL_IBM_WD1003_ST506, 0x41u);
-    failed |= run_verify(X86_HDC_PROTOCOL_COMPAQ_WD_40MB, 0x40u);
-    failed |= run_verify(X86_HDC_PROTOCOL_COMPAQ_WD_40MB, 0x41u);
-    failed |= run_compaq_drive_address();
     failed |= run_mfm_ecc(X86_HDC_PROTOCOL_IBM_WD1003_ST506);
-    failed |= run_mfm_ecc(X86_HDC_PROTOCOL_COMPAQ_WD_40MB);
     failed |= run_xebec_ecc(LIB_FALSE);
     failed |= run_xebec_ecc(LIB_TRUE);
     failed |= run_wd_parameters(X86_HDC_PROTOCOL_IBM_WD1003_ST506);
-    failed |= run_wd_parameters(X86_HDC_PROTOCOL_COMPAQ_WD_40MB);
     failed |= run_ata_recalibrate();
     failed |= run_ata_parameters();
     for (lib_u32 write = 0u; write < 2u; ++write) {

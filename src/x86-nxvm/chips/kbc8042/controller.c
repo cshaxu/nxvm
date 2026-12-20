@@ -471,8 +471,7 @@ void x86_kbc8042_write_command(x86_kbc8042 *controller, lib_u8 command)
         controller->data.pending_write = KBC_PENDING_COMMAND_BYTE;
         break;
     case 0xaau:
-        /* Compaq's initialization table explicitly disables the interface.
-         * IBM's completed-command inhibit state remains a declared model. */
+        /* The controller self-test leaves the keyboard interface inhibited. */
         x86_kbc8042_flush_output(controller);
         controller->data.pending_write = KBC_PENDING_NONE;
         x86_kbc8042_set_command_byte(controller,

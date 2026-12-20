@@ -78,8 +78,8 @@ static const video_port_route cga_ports[] = {
     { X86_NXVM_BOARD_VADP_PORT_MODE, LIB_TRUE },
     { X86_NXVM_BOARD_VADP_PORT_COLOR, LIB_TRUE },
     { X86_NXVM_BOARD_VADP_PORT_STATUS, LIB_FALSE },
-    { X86_NXVM_BOARD_VADP_PORT_COMPAQ_LIGHTPEN_LATCH_RESET, LIB_TRUE },
-    { X86_NXVM_BOARD_VADP_PORT_COMPAQ_LIGHTPEN_LATCH_SET, LIB_TRUE },
+    { X86_NXVM_BOARD_VADP_PORT_CGA_LIGHTPEN_LATCH_RESET, LIB_TRUE },
+    { X86_NXVM_BOARD_VADP_PORT_CGA_LIGHTPEN_LATCH_SET, LIB_TRUE },
 };
 
 static const video_port_route ega_ports[] = {
@@ -120,24 +120,6 @@ static const video_port_route vga_ports[] = {
     { X86_NXVM_BOARD_VADP_PORT_VGA_DAC_DATA, LIB_TRUE },
 };
 
-static const video_port_route compaq_ports[] = {
-    { X86_NXVM_BOARD_VADP_PORT_COMPAQ_MISCELLANEOUS_OUTPUT, LIB_FALSE },
-    { X86_NXVM_BOARD_VADP_PORT_COMPAQ_CONTROL_MODE, LIB_FALSE },
-    { X86_NXVM_BOARD_VADP_PORT_COMPAQ_CONTROL_MODE, LIB_TRUE },
-    { X86_NXVM_BOARD_VADP_PORT_COMPAQ_MISCELLANEOUS_OUTPUT, LIB_TRUE },
-    { X86_NXVM_BOARD_VADP_PORT_COMPAQ_FEATURE_CONTROL, LIB_TRUE },
-    { X86_NXVM_BOARD_VADP_PORT_MONO_CRTC_INDEX, LIB_TRUE },
-    { X86_NXVM_BOARD_VADP_PORT_MONO_CRTC_DATA, LIB_FALSE },
-    { X86_NXVM_BOARD_VADP_PORT_MONO_CRTC_DATA, LIB_TRUE },
-    { X86_NXVM_BOARD_VADP_PORT_MONO_STATUS, LIB_FALSE },
-    { X86_NXVM_BOARD_VADP_PORT_MONO_STATUS, LIB_TRUE },
-    { X86_NXVM_BOARD_VADP_PORT_MONO_LIGHTPEN_LATCH_RESET, LIB_TRUE },
-    { X86_NXVM_BOARD_VADP_PORT_MONO_LIGHTPEN_LATCH_SET, LIB_TRUE },
-    { X86_NXVM_BOARD_VADP_PORT_COMPAQ_ENVIRONMENT, LIB_FALSE },
-    { X86_NXVM_BOARD_VADP_PORT_COMPAQ_DISPLAY_TYPE, LIB_FALSE },
-    { X86_NXVM_BOARD_VADP_PORT_COMPAQ_INITIAL_MODE, LIB_FALSE },
-};
-
 static x86_video_register video_register(lib_u16 address)
 {
     switch (address) {
@@ -165,9 +147,6 @@ static x86_video_register video_register(lib_u16 address)
     case 0x03dau: return X86_VIDEO_REGISTER_COLOR_STATUS;
     case 0x03dbu: return X86_VIDEO_REGISTER_COLOR_LIGHTPEN_RESET;
     case 0x03dcu: return X86_VIDEO_REGISTER_COLOR_LIGHTPEN_SET;
-    case 0x07c6u: return X86_VIDEO_REGISTER_ENVIRONMENT;
-    case 0x0bc6u: return X86_VIDEO_REGISTER_DISPLAY_TYPE;
-    case 0x0fc6u: return X86_VIDEO_REGISTER_INITIAL_MODE;
     default: return (x86_video_register)-1;
     }
 }
@@ -315,10 +294,7 @@ lib_bool x86_nxvm_board_vadp_config_is_valid(const x86_nxvm_board_display_config
 {
     return x86_nxvm_board_display_ports_are_vadp(config) &&
         config->vertical_irq < 16u && config->vertical_irq != 2u &&
-        (config->vertical_irq == 0u || config->ega_present) &&
-        (!config->ega_present || config->ega_personality !=
-        X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR ||
-        x86_video_cecg_config_is_valid(&config->cecg));
+        (config->vertical_irq == 0u || config->ega_present);
 }
 
 lib_status x86_nxvm_board_vadp_configure(t_vadp *adapter,
@@ -329,7 +305,7 @@ lib_status x86_nxvm_board_vadp_configure(t_vadp *adapter,
     lib_size memory_route_count = 0u;
     x86_core_machine_port_route routes[
         sizeof(ega_ports) / sizeof(ega_ports[0]) +
-        sizeof(compaq_ports) / sizeof(compaq_ports[0]) +
+        sizeof(generic_ports) / sizeof(generic_ports[0]) +
         sizeof(vga_ports) / sizeof(vga_ports[0])];
     lib_size route_count = 0u;
     lib_status status;
@@ -355,9 +331,6 @@ lib_status x86_nxvm_board_vadp_configure(t_vadp *adapter,
             status = x86_video_configure_ega_controllers(candidate, &config->ega_controllers);
         if (status == LIB_STATUS_OK)
             status = x86_video_configure_ega_personality(candidate, config->ega_personality);
-        if (status == LIB_STATUS_OK && config->ega_personality ==
-                X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR)
-            status = x86_video_configure_cecg(candidate, &config->cecg);
     }
     if (status == LIB_STATUS_OK && config->vga_present)
         status = x86_video_configure_vga(candidate);
@@ -377,16 +350,10 @@ lib_status x86_nxvm_board_vadp_configure(t_vadp *adapter,
                 .callbacks = {planar_read, planar_write, planar_query},
                 .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD,
                 .failure = LIB_NULL};
-        {
-            const lib_bool compaq = config->ega_personality ==
-                X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR;
-            route_count = append_ports(routes, route_count, ega_ports,
-                sizeof(ega_ports) / sizeof(ega_ports[0]), adapter);
-            route_count = append_ports(routes, route_count,
-                compaq ? compaq_ports : generic_ports,
-                compaq ? sizeof(compaq_ports) / sizeof(compaq_ports[0]) :
-                sizeof(generic_ports) / sizeof(generic_ports[0]), adapter);
-        }
+        route_count = append_ports(routes, route_count, ega_ports,
+            sizeof(ega_ports) / sizeof(ega_ports[0]), adapter);
+        route_count = append_ports(routes, route_count, generic_ports,
+            sizeof(generic_ports) / sizeof(generic_ports[0]), adapter);
     }
     if (status == LIB_STATUS_OK && config->vga_present) {
         route_count = append_ports(routes, route_count, vga_ports,

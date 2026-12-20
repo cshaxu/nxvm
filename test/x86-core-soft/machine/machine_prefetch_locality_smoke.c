@@ -446,7 +446,7 @@ static lib_i32 faulted_external_wait_contract(x86_core_cpu_profile profile)
     x86_core_machine_destroy(machine);
     return !failed;
 }
-static lib_i32 cecg_aperture_wait_contract(void)
+static lib_i32 video_aperture_wait_contract(void)
 {
     x86_core_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = X86_CORE_CPU_PROFILE_80386 };
     x86_core_machine *machine = LIB_NULL;
@@ -480,7 +480,7 @@ static lib_i32 cecg_aperture_wait_contract(void)
     x86_core_machine_destroy(machine);
     return !failed;
 }
-static lib_i32 d4_cecg_memory_class_contract(void)
+static lib_i32 video_memory_class_contract(void)
 {
     x86_core_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = X86_CORE_CPU_PROFILE_80386 };
     x86_core_machine *machine = LIB_NULL;
@@ -508,7 +508,7 @@ static lib_i32 d4_cecg_memory_class_contract(void)
     x86_core_machine_destroy(machine);
     return !failed;
 }
-static lib_i32 cecg_port_wait_contract(void)
+static lib_i32 video_port_wait_contract(void)
 {
     x86_core_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = X86_CORE_CPU_PROFILE_80386 };
     x86_core_machine *machine = LIB_NULL;
@@ -775,9 +775,9 @@ lib_i32 main(void)
     failed |= !prefetch_grant_contract(X86_CORE_CPU_PROFILE_80386);
     failed |= !prefetch_grant_contract(X86_CORE_CPU_PROFILE_80486SX);
     failed |= !invalidation_cycle_contract();
-    failed |= !cecg_port_wait_contract();
-    failed |= !d4_cecg_memory_class_contract();
-    failed |= !cecg_aperture_wait_contract();
+    failed |= !video_port_wait_contract();
+    failed |= !video_memory_class_contract();
+    failed |= !video_aperture_wait_contract();
     if (failed != 0) return 1;
     lib_c_printf("EXTERNAL-READ-LOCALITY:OK\n");
     lib_c_printf("EXTERNAL-WRITE-BRIDGE:OK\n");
@@ -789,8 +789,8 @@ lib_i32 main(void)
     lib_c_printf("EXTERNAL-CYCLE-OVERLAP:OK\n");
     lib_c_printf("CPU-BOARD-TRANSACTION:OK\n");
     lib_c_printf("GENERIC-PREFETCH-PRODUCER:OK\n");
-    lib_c_printf("CECG-8BIT-BUS-WAIT:OK\n");
-    lib_c_printf("D4-CECG-MEMORY-CLASS:OK\n");
-    lib_c_printf("CECG-APERTURE-WAIT:OK\n");
+    lib_c_printf("VIDEO-8BIT-BUS-WAIT:OK\n");
+    lib_c_printf("VIDEO-MEMORY-CLASS:OK\n");
+    lib_c_printf("VIDEO-APERTURE-WAIT:OK\n");
     return 0;
 }

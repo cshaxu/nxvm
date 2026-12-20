@@ -40,7 +40,7 @@ typedef struct x86_video_text_timing {
 } x86_video_text_timing;
 
 /* Construction-time character generator for non-planar display sources.
- * Planar EGA/CECG character generation consumes its live plane-2 VRAM. */
+ * Planar EGA character generation consumes its live plane-2 VRAM. */
 typedef struct x86_video_text_glyph_config {
     lib_u8 present;
     lib_u8 bytes[X86_VIDEO_TEXT_GLYPH_DEFAULT_BYTES];
@@ -58,25 +58,7 @@ typedef struct x86_video_ega_sequencer_config {
 
 typedef enum x86_video_ega_personality {
     X86_VIDEO_EGA_PERSONALITY_GENERIC = 0,
-    X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR
 } x86_video_ega_personality;
-
-/* Composition declares board-fixed CECG switch state; VADP owns the
- * resulting register state and reset behavior. */
-typedef struct x86_video_cecg_config {
-    lib_u8 control_mode;
-    lib_u8 environment;
-    lib_u8 display_type;
-    lib_u8 initial_mode;
-    lib_u8 lightpen_switch_open;
-    lib_u8 cpu_video_memory_disabled;
-    lib_u8 color_io_base;
-    lib_u8 sw1_closed_mask;
-    lib_u8 clock_switch_select;
-    lib_u8 special_features_present;
-    lib_u8 vertical_retrace_irq_enabled; /* Construction/reset preset, not live CRTC state. */
-    lib_u8 odd_even_high_page;
-} x86_video_cecg_config;
 
 typedef struct x86_video_ega_controller_config {
     lib_u8 graphics[X86_VIDEO_EGA_GRAPHICS_REGISTER_COUNT];

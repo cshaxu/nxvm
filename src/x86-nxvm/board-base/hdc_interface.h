@@ -9,8 +9,7 @@
 typedef struct x86_nxvm_board_hdc x86_nxvm_board_hdc;
 
 /* The board owns this opaque candidate through serialized Core teardown.
- * Configuration creates one controller, or independent Compaq C/D controllers
- * for its C/D endpoints. An unbound image is absent media, not controller
+ * Configuration creates one controller. An unbound image is absent media, not controller
  * hotplug. The board publishes one set of port routes
  * through Core's sole route transaction. Provider callbacks borrow the handle
  * and cannot retain transfer scratch or survive destruction. */

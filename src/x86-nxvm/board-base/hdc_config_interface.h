@@ -11,7 +11,6 @@
 typedef enum x86_nxvm_board_hdc_protocol {
     X86_NXVM_BOARD_HDC_PROTOCOL_INVALID = 0,
     X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO,
-    X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB,
     X86_NXVM_BOARD_HDC_PROTOCOL_IBM_WD1003_ST506,
     X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT
 } x86_nxvm_board_hdc_protocol;
@@ -28,7 +27,6 @@ typedef struct x86_nxvm_board_hdc_task_file_config {
     lib_u16 drive_head_port;
     lib_u16 status_command_port;
     lib_u16 alternate_status_device_control_port;
-    lib_u16 drive_address_port;
     lib_u8 lba28_supported;
     /* Required only by IBM WD1003: selected Core axis rate for its manual
      * step-rate selector, never a host clock or HDC-owned time axis. */
@@ -40,7 +38,7 @@ typedef struct x86_nxvm_board_hdc_task_file_config {
 } x86_nxvm_board_hdc_task_file_config;
 
 /* Primary task-file addresses only. Each board selects its own protocol,
- * optional drive address, timing and power-on register values. */
+ * timing and power-on register values. */
 #define X86_NXVM_BOARD_HDC_PRIMARY_PORTS \
     .data_port = 0x01f0u, .error_features_port = 0x01f1u, \
     .sector_count_port = 0x01f2u, .sector_number_port = 0x01f3u, \

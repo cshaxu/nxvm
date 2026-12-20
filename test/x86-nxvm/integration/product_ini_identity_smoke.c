@@ -42,7 +42,7 @@ static lib_bool rejects_missing_ini(const char *executable, const char *director
 int main(int argc, char **argv)
 {
     static const char *const names[] = {
-        PC_TEST_INI_5160, PC_TEST_INI_5170, PC_TEST_INI_DESKPRO386, PC_TEST_INI_NXVM};
+        PC_TEST_INI_5160, PC_TEST_INI_5170, PC_TEST_INI_NXVM};
     static const char valid[] =
         "[presentation]\ndisplay=window\nconsole_control=1\n[media]\n";
     static const char *const commands[] = {
@@ -53,7 +53,7 @@ int main(int argc, char **argv)
     char directory[MAX_PATH] = {0}, executable[MAX_PATH] = {0};
     char cwd[MAX_PATH] = {0}, cwd_ini[MAX_PATH] = {0};
     char media[MAX_PATH] = {0};
-    char paths[4][MAX_PATH] = {{0}};
+    char paths[sizeof(names) / sizeof(names[0])][MAX_PATH] = {{0}};
     x86_nxvm_product_request request;
     lib_size selected = sizeof(names) / sizeof(names[0]);
     lib_i32 result = 1;

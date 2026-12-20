@@ -77,8 +77,7 @@ static void topology_values(void)
     for (lib_u32 ega = 0u; ega < 2u; ++ega) {
         x86_nxvm_board_plan_topology topology = {0};
         topology.display.ega_present = (lib_bool)ega;
-        topology.display.ega_personality = X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR;
-        topology.display.cecg.lightpen_switch_open = LIB_TRUE;
+        topology.display.ega_personality = X86_VIDEO_EGA_PERSONALITY_GENERIC;
         topology.rtc_cmos.ticks_per_second = 32768u;
         topology.rtc_cmos.nmi_mask_bit = 0x80u;
         topology.rtc_cmos.default_count = 1u;
@@ -92,8 +91,7 @@ static void topology_values(void)
         lib_test_assert(topology.display.ports.crtc_first == 0x03d4u &&
             topology.display.ports.crtc_last == 0x03dau);
         lib_test_assert(topology.display.ports.attribute_first == (ega ? 0x03c0u : 0u));
-        lib_test_assert(topology.display.cecg.lightpen_switch_open && topology.display.ega_personality ==
-            X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR);
+        lib_test_assert(topology.display.ega_personality == X86_VIDEO_EGA_PERSONALITY_GENERIC);
         lib_test_assert(topology.rtc_cmos.index_port == 0x70u &&
             topology.rtc_cmos.data_port == 0x71u && topology.rtc_cmos.irq == 8u);
         lib_test_assert(topology.rtc_cmos.ticks_per_second == 32768u &&

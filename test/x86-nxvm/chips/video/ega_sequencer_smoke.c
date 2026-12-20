@@ -57,7 +57,6 @@ lib_i32 main(void)
     x86_video *video = LIB_NULL;
     lib_u64 dirty_generation;
     lib_i32 failed = !sequencer_masks_match(X86_VIDEO_EGA_PERSONALITY_GENERIC, LIB_FALSE) |
-        !sequencer_masks_match(X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR, LIB_FALSE) |
         !sequencer_masks_match(X86_VIDEO_EGA_PERSONALITY_GENERIC, LIB_TRUE);
 
     if (x86_video_create(&video) != LIB_STATUS_OK) return 1;

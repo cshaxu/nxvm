@@ -47,10 +47,6 @@ nxvm_suite(video LINK x86-nxvm-chip-video CASES
     chips/video/video_allocation
     chips/video/video_text
     chips/video/video_text_status
-    chips/video/compaq_cecg_contract
-    chips/video/compaq_cecg_feature_environment
-    chips/video/compaq_cecg_io_base
-    chips/video/compaq_cecg_input_status
     chips/video/ega_crtc_boundary_port
     chips/video/ega_sequencer
     chips/video/ega_controller
@@ -59,8 +55,6 @@ nxvm_suite(video LINK x86-nxvm-chip-video CASES
     chips/video/cga_640
     chips/video/ega_mode10
     chips/video/vga_mode12
-    chips/video/compaq_ega_personality
-    chips/video/compaq_cecg_odd_even_page
     chips/video/ega_planar)
 shared_register_test(x86-nxvm chips/ct-vga/ct_vga_contract x86-nxvm-chip-ct-vga)
 shared_register_test(x86-nxvm chips/rb5c396/rb5c396_contract x86-nxvm-chip-rb5c396)

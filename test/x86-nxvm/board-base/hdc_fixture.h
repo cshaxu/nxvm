@@ -22,7 +22,7 @@ static inline x86_hdc_observation hdc_observe(const x86_nxvm_board_hdc *hdc)
 {
     x86_hdc_observation result = {0};
     if (hdc != LIB_NULL)
-        (void)x86_hdc_capture(hdc->chips[hdc->selected_controller], &result);
+        (void)x86_hdc_capture(hdc->chip, &result);
     return result;
 }
 

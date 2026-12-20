@@ -239,9 +239,6 @@ lib_status x86_nxvm_board_plan_validate(const x86_nxvm_board_plan *plan)
          plan->topology.hdc_present != LIB_TRUE) ||
         (plan->topology.fdc_present && (!plan->topology.dma_present ||
          plan->topology.dma.fdc_channel == X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND)) ||
-        (plan->topology.hdc_present && !plan->topology.fdc_present &&
-         plan->topology.hdc.protocol ==
-             X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB) ||
         (plan->topology.dma_present && plan->topology.dma.controller_count !=
             (plan->configuration.dma_controller_count == 0u ?
                 X86_NXVM_BOARD_DMA_CONTROLLER_COUNT :

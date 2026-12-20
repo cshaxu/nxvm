@@ -24,7 +24,6 @@ typedef struct x86_nxvm_board_display_config {
     lib_u8 cga_vram_present;
     lib_u8 ega_present;
     x86_video_ega_personality ega_personality;
-    x86_video_cecg_config cecg;
     x86_video_ega_sequencer_config ega_sequencer;
     x86_video_ega_controller_config ega_controllers;
     x86_nxvm_board_display_port_topology ports;

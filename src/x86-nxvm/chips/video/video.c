@@ -64,8 +64,6 @@ static lib_i32 x86_video_ega_display_kind(const x86_video *adapter,
     x86_video_kind *out_kind);
 static lib_u32 x86_video_ega_display_address(const x86_video *adapter,
     lib_u16 address, lib_u8 row_scan);
-static lib_u32 x86_video_ega_text_display_address(const x86_video *adapter,
-    lib_u16 address, lib_u8 row_scan);
 static lib_u16 x86_video_ega_vertical_displayed(const x86_video *adapter);
 static lib_u16 x86_video_ega_scanout_address(const x86_video *adapter,
     lib_u32 column, lib_u16 y, lib_u8 *out_row_scan);
@@ -147,7 +145,7 @@ static lib_u32 x86_video_rgbi_color(lib_u8 index)
     return colors[index & 0x0fu];
 }
 
-/* EGA/CECG's six digital palette bits are r g b R G B,
+/* EGA's six digital palette bits are r g b R G B,
  * from bit 5 through bit 0. Snapshot RGB expands each primary/secondary
  * pair to the project 0x00..0xff capture range; it is not a monitor model. */
 static lib_u32 x86_video_ega_digital_color(lib_u8 value)
@@ -223,13 +221,7 @@ static lib_i32 x86_video_ega_output_active(const x86_video *adapter)
         adapter->data.ega_controller_configured &&
         (adapter->data.crtc[X86_VIDEO_CRTC_MODE_CONTROL] & 0x10u) == 0u &&
         (adapter->data.graphics[5] & 0x04u) == 0u &&
-        adapter->data.attribute_display_enabled &&
-        (adapter->data.ega_personality != X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR ||
-         /* CECG Control Mode bit 7 disables the board's normal monitor
-          * blanking logic.  It does not override the common scanout gates. */
-         (adapter->data.compaq_control_mode & 0x80u) != 0u ||
-         (adapter->data.compaq_control_mode &
-            ((adapter->data.compaq_control_mode & 8u) != 0u ? 0x20u : 0x10u)) == 0u);
+        adapter->data.attribute_display_enabled;
 }
 
 /* CPU access to the EGA aperture is a mapping decision, not a presentation
@@ -247,8 +239,6 @@ static lib_i32 x86_video_ega_aperture_mapped(const x86_video *adapter)
 
 static lib_bool x86_video_ega_cpu_memory_disabled(const x86_video *adapter)
 {
-    if (adapter->data.ega_personality == X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR)
-        return adapter->data.compaq_cpu_video_memory_disabled != 0u;
     return adapter->data.ega_controller_configured && !adapter->data.vga_configured &&
         (adapter->data.ega_miscellaneous_output & 0x02u) == 0u;
 }
@@ -341,20 +331,6 @@ static lib_u8 x86_video_ega_write_source(const x86_video *adapter,
         x86_video_rotate_right(input, adapter->data.graphics[3]);
 }
 
-/* The selected CECG model retains its established L2 B0000h compatibility
- * alias when map 3 selects B8000h. Both use one planar store; this is not
- * primary-source proof of the physical board's alias decode. */
-static lib_i32 x86_video_compaq_b000_compatibility_contains(
-    const x86_video *adapter, lib_u32 physical, lib_size bytes)
-{
-    return adapter != LIB_NULL && bytes != 0u && adapter->data.ega_personality ==
-        X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR &&
-        x86_video_ega_cpu_aperture_active(adapter) &&
-        ((adapter->data.graphics[6] >> 2u) & 0x03u) == 3u &&
-        x86_video_memory_range_contains(0x000b0000u, 0x00008000u,
-            physical, bytes);
-}
-
 static lib_u32 x86_video_ega_planar_offset(const x86_video *adapter,
     lib_u32 physical)
 {
@@ -362,18 +338,13 @@ static lib_u32 x86_video_ega_planar_offset(const x86_video *adapter,
     lib_u32 aperture_bytes;
     lib_u32 offset;
 
-    if (x86_video_compaq_b000_compatibility_contains(adapter, physical, 1u)) {
-        physical += 0x00008000u;
-    }
     if (!x86_video_active_ega_aperture(adapter, &aperture_base,
         &aperture_bytes)) return 0u;
     offset = physical - aperture_base;
     if (aperture_bytes == 0x00020000u) offset &= 0x0000ffffu;
     else if (aperture_bytes == 0x00008000u) offset &= 0x00007fffu;
     if (!adapter->data.vga_configured && (adapter->data.graphics[6] & 0x02u) != 0u) {
-        const lib_bool high_page = adapter->data.ega_personality ==
-            X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR ?
-            adapter->data.compaq_odd_even_high_page :
+        const lib_bool high_page =
             (adapter->data.ega_miscellaneous_output & 0x20u) != 0u;
         /* Retained 256-KiB store: 128-KiB mapping selects A16, other
          * mappings use the programmed CPU page. Replace A0, not all bits. */
@@ -388,8 +359,7 @@ static lib_i32 x86_video_ega_cpu_aperture_contains(const x86_video *adapter,
     lib_u32 physical, lib_size bytes)
 {
     return x86_video_ega_cpu_aperture_active(adapter) &&
-        (x86_video_ega_aperture_contains(adapter, physical, bytes) ||
-        x86_video_compaq_b000_compatibility_contains(adapter, physical, bytes));
+        x86_video_ega_aperture_contains(adapter, physical, bytes);
 }
 
 static lib_status x86_video_ega_planar_read(x86_video *adapter,
@@ -666,8 +636,7 @@ static lib_u32 x86_video_ega_vertical_scale(const x86_video *adapter)
 
 static lib_u8 x86_video_ega_underline_scan(const x86_video *adapter)
 {
-    return adapter->data.crtc[X86_VIDEO_CRTC_UNDERLINE_LOCATION] +
-        (adapter->data.ega_personality == X86_VIDEO_EGA_PERSONALITY_GENERIC ? 1u : 0u);
+    return adapter->data.crtc[X86_VIDEO_CRTC_UNDERLINE_LOCATION] + 1u;
 }
 
 static lib_bool x86_video_ega_text_requires_pixels(const x86_video *adapter)
@@ -887,10 +856,6 @@ static void x86_video_ega_write_observer(x86_video *adapter,
     if (adapter == LIB_NULL || !adapter->data.ega_sequencer_configured ||
         bytes == 0u || !x86_video_ega_aperture_contains(adapter,
             physical, bytes)) return;
-    if (x86_video_compaq_b000_compatibility_contains(adapter, physical, bytes)) {
-        x86_video_mark_dirty(adapter);
-        return;
-    }
     write_end = (lib_u64)physical + bytes;
     {
         lib_u32 aperture_base;
@@ -969,12 +934,6 @@ static lib_u32 x86_video_ega_irq_dots(const x86_video *video,
     return blank > phase ? blank - phase : period - phase + blank;
 }
 
-static lib_u8 x86_video_ega_cursor_phase_mask(const x86_video *video)
-{
-    return video->data.ega_personality == X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR ?
-        8u : 16u;
-}
-
 static lib_u8 x86_video_ega_text_phase_mask(const x86_video *video)
 {
     lib_u8 top;
@@ -986,7 +945,7 @@ static lib_u8 x86_video_ega_text_phase_mask(const x86_video *video)
             video->data.captured_kind != X86_VIDEO_KIND_TEXT_PIXELS)) return 0u;
     if (x86_video_ega_cursor_bounds(video,
             video->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u, &top, &bottom))
-        mask = x86_video_ega_cursor_phase_mask(video);
+        mask = 16u;
     if (video->data.captured_kind == X86_VIDEO_KIND_TEXT_PIXELS &&
         (video->data.attribute[16] & 8u) != 0u) mask |= 16u;
     return mask;
@@ -1053,9 +1012,6 @@ static lib_u8 x86_video_status(const x86_video *adapter)
     lib_u8 status = 0u;
 
     if (adapter == LIB_NULL) return 0u;
-    if (adapter->data.ega_personality == X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR &&
-        (adapter->data.compaq_control_mode & 0x80u) != 0u)
-        status |= X86_VIDEO_STATUS_DISPLAY_ENABLE;
     {
         const lib_u32 period = adapter->data.ega_field_dots;
 
@@ -1132,16 +1088,11 @@ static lib_u8 x86_video_status(const x86_video *adapter)
     return status;
 }
 
-static lib_i32 x86_video_compaq_io_route_active(const x86_video *adapter,
+static lib_i32 x86_video_io_route_active(const x86_video *adapter,
     lib_u16 port_id, lib_u16 monochrome_port,
     lib_u16 color_port)
 {
     if (adapter == LIB_NULL) return LIB_FALSE;
-    if (adapter->data.ega_personality ==
-        X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) {
-        return port_id == (adapter->data.compaq_color_io_base ? color_port :
-            monochrome_port);
-    }
     if (!adapter->data.ega_external_configured) {
         return port_id == color_port;
     }
@@ -1156,7 +1107,7 @@ static void x86_video_write_crtc_index(lib_u8 *io_byte,
     x86_video *adapter = (x86_video *)owner;
 
     if (io_byte != LIB_NULL && adapter != LIB_NULL &&
-        x86_video_compaq_io_route_active(adapter, port_id,
+        x86_video_io_route_active(adapter, port_id,
         X86_VIDEO_REGISTER_MONO_CRTC_INDEX,
         X86_VIDEO_REGISTER_COLOR_CRTC_INDEX)) {
         adapter->data.crtc_index = *io_byte & 0x1fu;
@@ -1169,7 +1120,7 @@ static void x86_video_read_crtc_data(lib_u8 *io_byte,
     x86_video *adapter = (x86_video *)owner;
 
     if (io_byte == LIB_NULL || adapter == LIB_NULL) return;
-    if (!x86_video_compaq_io_route_active(adapter, port_id,
+    if (!x86_video_io_route_active(adapter, port_id,
         X86_VIDEO_REGISTER_MONO_CRTC_DATA,
         X86_VIDEO_REGISTER_COLOR_CRTC_DATA) ||
         !x86_video_crtc_index_readable(adapter, adapter->data.crtc_index)) {
@@ -1184,7 +1135,7 @@ static void x86_video_write_crtc_data(lib_u8 *io_byte,
     x86_video *adapter = (x86_video *)owner;
 
     if (io_byte == LIB_NULL || adapter == LIB_NULL ||
-        !x86_video_compaq_io_route_active(adapter, port_id,
+        !x86_video_io_route_active(adapter, port_id,
         X86_VIDEO_REGISTER_MONO_CRTC_DATA,
         X86_VIDEO_REGISTER_COLOR_CRTC_DATA) ||
         !x86_video_crtc_index_writable(adapter, adapter->data.crtc_index)) {
@@ -1262,18 +1213,7 @@ static void x86_video_write_cga_lightpen(lib_u8 *io_byte,
 
     (void)io_byte;
     if (adapter == LIB_NULL) return;
-    if (adapter->data.ega_personality ==
-        X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) {
-        if (port_id == (adapter->data.compaq_color_io_base ?
-            X86_VIDEO_REGISTER_COLOR_LIGHTPEN_RESET :
-            X86_VIDEO_REGISTER_MONO_LIGHTPEN_RESET)) {
-            adapter->data.compaq_lightpen_latched = LIB_FALSE;
-        } else if (port_id == (adapter->data.compaq_color_io_base ?
-            X86_VIDEO_REGISTER_COLOR_LIGHTPEN_SET :
-            X86_VIDEO_REGISTER_MONO_LIGHTPEN_SET)) {
-            adapter->data.compaq_lightpen_latched = LIB_TRUE;
-        }
-    } else if (!adapter->data.ega_controller_configured) {
+    if (!adapter->data.ega_controller_configured) {
         adapter->data.cga_lightpen_latched =
             port_id == X86_VIDEO_REGISTER_COLOR_LIGHTPEN_SET;
     }
@@ -1285,7 +1225,7 @@ static void x86_video_read_status(lib_u8 *io_byte,
     x86_video *adapter = (x86_video *)owner;
 
     if (io_byte == LIB_NULL || adapter == LIB_NULL) return;
-    if (!x86_video_compaq_io_route_active(adapter, port_id,
+    if (!x86_video_io_route_active(adapter, port_id,
         X86_VIDEO_REGISTER_MONO_STATUS, X86_VIDEO_REGISTER_COLOR_STATUS)) {
         return;
     }
@@ -1299,95 +1239,9 @@ static void x86_video_read_status(lib_u8 *io_byte,
     if (!adapter->data.vga_configured && adapter->data.ega_controller_configured) {
         *io_byte |= x86_video_ega_diagnostic(adapter);
     }
-    if (adapter->data.ega_personality ==
-        X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) {
-        if (adapter->data.compaq_lightpen_latched) {
-            *io_byte |= X86_VIDEO_STATUS_LIGHTPEN_TRIGGER;
-        }
-        if (adapter->data.cecg.lightpen_switch_open) {
-            *io_byte |= X86_VIDEO_STATUS_LIGHTPEN_SWITCH_OPEN;
-        }
-    }
     if (adapter->data.ega_controller_configured) {
         adapter->data.attribute_data_phase = LIB_FALSE;
     }
-}
-
-static void x86_video_read_compaq_control_mode(lib_u8 *io_byte,
-    lib_u16 port_id, void *owner)
-{
-    (void)port_id;
-    if (io_byte != LIB_NULL && owner != LIB_NULL) {
-        *io_byte = ((const x86_video *)owner)->data.compaq_control_mode;
-    }
-}
-
-static void x86_video_write_compaq_control_mode(lib_u8 *io_byte,
-    lib_u16 port_id, void *owner)
-{
-    x86_video *adapter = (x86_video *)owner;
-    lib_u8 value;
-
-    (void)port_id;
-    if (io_byte == LIB_NULL || adapter == LIB_NULL) return;
-    /* The CECG option ROM probes this register with complementary 5Ah/A5h
-     * values and requires exact readback; no bit is normalized here. */
-    value = *io_byte;
-    if (adapter->data.compaq_control_mode != value) {
-        adapter->data.compaq_control_mode = value;
-        x86_video_mark_dirty(adapter);
-    }
-}
-
-static void x86_video_write_compaq_miscellaneous_output(lib_u8 *io_byte,
-    lib_u16 port_id, void *owner)
-{
-    x86_video *adapter = (x86_video *)owner;
-
-    (void)port_id;
-    if (io_byte == LIB_NULL || adapter == LIB_NULL) return;
-    /* Compaq EGA miscellaneous-output bit 1 enables the CPU aperture. */
-    adapter->data.compaq_cpu_video_memory_disabled =
-        (*io_byte & 0x02u) == 0u;
-    adapter->data.compaq_color_io_base = (*io_byte & 0x01u) != 0u;
-    adapter->data.compaq_clock_switch_select = (*io_byte >> 2u) & 0x03u;
-    if (adapter->data.compaq_odd_even_high_page !=
-        ((*io_byte & 0x20u) != 0u)) {
-        adapter->data.compaq_odd_even_high_page = (*io_byte & 0x20u) != 0u;
-        x86_video_mark_dirty(adapter);
-    }
-}
-
-static void x86_video_read_compaq_input_status_0(lib_u8 *io_byte,
-    lib_u16 port_id, void *owner)
-{
-    const x86_video *adapter = (const x86_video *)owner;
-    lib_u8 selected_switch;
-
-    (void)port_id;
-    if (io_byte == LIB_NULL || adapter == LIB_NULL) return;
-    selected_switch = 4u - adapter->data.compaq_clock_switch_select;
-    *io_byte = (adapter->data.cecg.sw1_closed_mask &
-        (1u << (selected_switch - 1u))) != 0u ? 0u : 0x10u;
-    if (!adapter->data.cecg.special_features_present) {
-        *io_byte |= 0x60u;
-    }
-    if ((adapter->data.crtc[X86_VIDEO_CRTC_VERTICAL_RETRACE_END] & 0x20u) != 0u ||
-        adapter->data.vertical_interrupt_pending) {
-        *io_byte |= 0x80u;
-    }
-}
-
-static void x86_video_write_compaq_feature_control(lib_u8 *io_byte,
-    lib_u16 port_id, void *owner)
-{
-    x86_video *adapter = (x86_video *)owner;
-
-    if (io_byte == LIB_NULL || adapter == LIB_NULL ||
-        !x86_video_compaq_io_route_active(adapter, port_id,
-        X86_VIDEO_REGISTER_MONO_STATUS,
-        X86_VIDEO_REGISTER_COLOR_STATUS)) return;
-    adapter->data.compaq_feature_control = *io_byte & 0x03u;
 }
 
 static void x86_video_read_ega_input_status_0(lib_u8 *io_byte,
@@ -1429,35 +1283,6 @@ static void x86_video_write_ega_feature_control(lib_u8 *io_byte,
     (void)port_id;
     if (io_byte != LIB_NULL && adapter != LIB_NULL) {
         adapter->data.ega_feature_control = *io_byte & 0x03u;
-    }
-}
-
-static void x86_video_read_compaq_environment(lib_u8 *io_byte,
-    lib_u16 port_id, void *owner)
-{
-    (void)port_id;
-    if (io_byte != LIB_NULL && owner != LIB_NULL) {
-        const x86_video *adapter = (const x86_video *)owner;
-
-        *io_byte = (adapter->data.cecg.environment & 0x02u) | 0x0du;
-    }
-}
-
-static void x86_video_read_compaq_display_type(lib_u8 *io_byte,
-    lib_u16 port_id, void *owner)
-{
-    (void)port_id;
-    if (io_byte != LIB_NULL && owner != LIB_NULL) {
-        *io_byte = ((const x86_video *)owner)->data.cecg.display_type;
-    }
-}
-
-static void x86_video_read_compaq_initial_mode(lib_u8 *io_byte,
-    lib_u16 port_id, void *owner)
-{
-    (void)port_id;
-    if (io_byte != LIB_NULL && owner != LIB_NULL) {
-        *io_byte = ((const x86_video *)owner)->data.cecg.initial_mode;
     }
 }
 
@@ -1724,7 +1549,7 @@ lib_status x86_video_register_read(x86_video *adapter,
 
     if (adapter == LIB_NULL || out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (adapter->data.ega_sequencer_configured && !adapter->data.vga_configured) {
-        /* EGA/CECG indexed controls are write-only; the board leaves those
+        /* EGA indexed controls are write-only; the board leaves those
          * read directions unregistered instead of driving an idle byte. */
         switch (port_id) {
         case X86_VIDEO_REGISTER_ATTRIBUTE:
@@ -1759,12 +1584,7 @@ lib_status x86_video_register_read(x86_video *adapter,
         x86_video_read_attribute_data(&value, port_id, adapter);
         break;
     case X86_VIDEO_REGISTER_EXTERNAL_CONTROL:
-        if (adapter->data.ega_personality ==
-            X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) {
-            x86_video_read_compaq_input_status_0(&value, port_id, adapter);
-        } else {
-            x86_video_read_ega_input_status_0(&value, port_id, adapter);
-        }
+        x86_video_read_ega_input_status_0(&value, port_id, adapter);
         break;
     case X86_VIDEO_REGISTER_SEQUENCER_INDEX:
         x86_video_read_sequencer_index(&value, port_id, adapter);
@@ -1775,8 +1595,6 @@ lib_status x86_video_register_read(x86_video *adapter,
     case X86_VIDEO_REGISTER_AUXILIARY_CONTROL:
         if (adapter->data.vga_configured) {
             x86_video_read_vga_dac_mask(&value, port_id, adapter);
-        } else {
-            x86_video_read_compaq_control_mode(&value, port_id, adapter);
         }
         break;
     case X86_VIDEO_REGISTER_DAC_READ_INDEX:
@@ -1803,15 +1621,6 @@ lib_status x86_video_register_read(x86_video *adapter,
     case X86_VIDEO_REGISTER_COLOR_STATUS:
         x86_video_read_status(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_ENVIRONMENT:
-        x86_video_read_compaq_environment(&value, port_id, adapter);
-        break;
-    case X86_VIDEO_REGISTER_DISPLAY_TYPE:
-        x86_video_read_compaq_display_type(&value, port_id, adapter);
-        break;
-    case X86_VIDEO_REGISTER_INITIAL_MODE:
-        x86_video_read_compaq_initial_mode(&value, port_id, adapter);
-        break;
     default: return LIB_STATUS_INVALID_ARGUMENT;
     }
     *out_value = value;
@@ -1830,12 +1639,7 @@ lib_status x86_video_register_write(x86_video *adapter,
         x86_video_write_crtc_data(&value, port_id, adapter);
         break;
     case X86_VIDEO_REGISTER_MONO_STATUS:
-        if (adapter->data.ega_personality ==
-            X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) {
-            x86_video_write_compaq_feature_control(&value, port_id, adapter);
-        } else {
-            x86_video_write_ega_feature_control(&value, port_id, adapter);
-        }
+        x86_video_write_ega_feature_control(&value, port_id, adapter);
         break;
     case X86_VIDEO_REGISTER_MONO_LIGHTPEN_RESET:
         x86_video_write_cga_lightpen(&value, port_id, adapter);
@@ -1847,12 +1651,7 @@ lib_status x86_video_register_write(x86_video *adapter,
         x86_video_write_attribute(&value, port_id, adapter);
         break;
     case X86_VIDEO_REGISTER_EXTERNAL_CONTROL:
-        if (adapter->data.ega_personality ==
-            X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) {
-            x86_video_write_compaq_miscellaneous_output(&value, port_id, adapter);
-        } else {
-            x86_video_write_ega_miscellaneous_output(&value, port_id, adapter);
-        }
+        x86_video_write_ega_miscellaneous_output(&value, port_id, adapter);
         break;
     case X86_VIDEO_REGISTER_SEQUENCER_INDEX:
         x86_video_write_sequencer_index(&value, port_id, adapter);
@@ -1863,8 +1662,6 @@ lib_status x86_video_register_write(x86_video *adapter,
     case X86_VIDEO_REGISTER_AUXILIARY_CONTROL:
         if (adapter->data.vga_configured) {
             x86_video_write_vga_dac_mask(&value, port_id, adapter);
-        } else {
-            x86_video_write_compaq_control_mode(&value, port_id, adapter);
         }
         break;
     case X86_VIDEO_REGISTER_DAC_READ_INDEX:
@@ -1895,12 +1692,7 @@ lib_status x86_video_register_write(x86_video *adapter,
         x86_video_write_color(&value, port_id, adapter);
         break;
     case X86_VIDEO_REGISTER_COLOR_STATUS:
-        if (adapter->data.ega_personality ==
-            X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) {
-            x86_video_write_compaq_feature_control(&value, port_id, adapter);
-        } else {
-            x86_video_write_ega_feature_control(&value, port_id, adapter);
-        }
+        x86_video_write_ega_feature_control(&value, port_id, adapter);
         break;
     case X86_VIDEO_REGISTER_COLOR_LIGHTPEN_RESET:
         x86_video_write_cga_lightpen(&value, port_id, adapter);
@@ -1932,23 +1724,11 @@ lib_status x86_video_configure_ega_personality(x86_video *adapter,
 {
     if (adapter == LIB_NULL ||
         adapter->data.ega_personality != X86_VIDEO_EGA_PERSONALITY_GENERIC ||
-        (personality != X86_VIDEO_EGA_PERSONALITY_GENERIC &&
-        personality != X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR)) {
+        personality != X86_VIDEO_EGA_PERSONALITY_GENERIC) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    adapter->data.ega_external_configured = personality == X86_VIDEO_EGA_PERSONALITY_GENERIC;
+    adapter->data.ega_external_configured = LIB_TRUE;
     adapter->data.ega_personality = personality;
-    if (personality == X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) {
-        adapter->data.cecg = (x86_video_cecg_config) {
-            0x41u, 0x0du, 0x30u, 0x01u, LIB_TRUE, LIB_FALSE, LIB_TRUE,
-            0x06u, 0x01u, LIB_FALSE, LIB_FALSE, LIB_FALSE };
-        adapter->data.compaq_control_mode = adapter->data.cecg.control_mode;
-        adapter->data.compaq_cpu_video_memory_disabled =
-            adapter->data.cecg.cpu_video_memory_disabled;
-        adapter->data.compaq_color_io_base = adapter->data.cecg.color_io_base;
-        adapter->data.compaq_clock_switch_select =
-            adapter->data.cecg.clock_switch_select;
-    }
     return LIB_STATUS_OK;
 }
 
@@ -1970,40 +1750,10 @@ lib_status x86_video_configure_vga(x86_video *adapter)
     return LIB_STATUS_OK;
 }
 
-lib_i32 x86_video_cecg_config_is_valid(
-    const x86_video_cecg_config *config)
-{
-    return config != LIB_NULL && (config->control_mode & 0x07u) == 0x01u &&
-        (config->display_type & 0x44u) == 0u && config->initial_mode == 0x01u &&
-        (config->sw1_closed_mask & 0xf0u) == 0u && config->clock_switch_select <= 3u;
-}
-
-lib_status x86_video_configure_cecg(x86_video *adapter,
-    const x86_video_cecg_config *config)
-{
-    if (adapter == LIB_NULL ||
-        adapter->data.ega_personality !=
-        X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR ||
-        !x86_video_cecg_config_is_valid(config)) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    adapter->data.cecg = *config;
-    adapter->data.crtc[X86_VIDEO_CRTC_VERTICAL_RETRACE_END] =
-        config->vertical_retrace_irq_enabled ? 0x10u : 0x20u;
-    adapter->data.compaq_control_mode = config->control_mode;
-    adapter->data.compaq_cpu_video_memory_disabled =
-        config->cpu_video_memory_disabled;
-    adapter->data.compaq_color_io_base = config->color_io_base;
-    adapter->data.compaq_clock_switch_select = config->clock_switch_select;
-    adapter->data.compaq_odd_even_high_page = config->odd_even_high_page;
-    return LIB_STATUS_OK;
-}
-
 void x86_video_reset(x86_video *adapter)
 {
     x86_video_text_timing timing;
     x86_video_ega_personality ega_personality;
-    x86_video_cecg_config cecg;
     x86_video_ega_sequencer_config ega_sequencer;
     x86_video_ega_controller_config ega_controller;
     lib_u8 crtc[X86_VIDEO_CRTC_REGISTER_COUNT];
@@ -2025,7 +1775,6 @@ void x86_video_reset(x86_video *adapter)
         timing.vertical_retrace_ticks = X86_VIDEO_DEFAULT_VERTICAL_RETRACE_TICKS;
     }
     ega_personality = adapter->data.ega_personality;
-    cecg = adapter->data.cecg;
     ega_sequencer = adapter->data.ega_sequencer;
     ega_sequencer_configured = adapter->data.ega_sequencer_configured;
     ega_external_configured = adapter->data.ega_external_configured;
@@ -2059,13 +1808,6 @@ void x86_video_reset(x86_video *adapter)
         adapter->data.crtc[X86_VIDEO_CRTC_CURSOR_BOTTOM] = 7u;
     }
     adapter->data.ega_personality = ega_personality;
-    adapter->data.cecg = cecg;
-    adapter->data.compaq_control_mode = cecg.control_mode;
-    adapter->data.compaq_cpu_video_memory_disabled =
-        cecg.cpu_video_memory_disabled;
-    adapter->data.compaq_color_io_base = cecg.color_io_base;
-    adapter->data.compaq_clock_switch_select = cecg.clock_switch_select;
-    adapter->data.compaq_odd_even_high_page = cecg.odd_even_high_page;
     adapter->data.ega_sequencer = ega_sequencer;
     adapter->data.ega_sequencer_configured = ega_sequencer_configured;
     adapter->data.ega_external_configured = ega_external_configured;
@@ -2073,11 +1815,8 @@ void x86_video_reset(x86_video *adapter)
     x86_video_reset_sequencer(adapter);
     adapter->data.ega_controller = ega_controller;
     adapter->data.ega_controller_configured = ega_controller_configured;
-    if (ega_controller_configured || ega_personality ==
-        X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR)
-        adapter->data.crtc[X86_VIDEO_CRTC_VERTICAL_RETRACE_END] =
-            ega_personality == X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR &&
-            cecg.vertical_retrace_irq_enabled ? 0x10u : 0x20u;
+    if (ega_controller_configured)
+        adapter->data.crtc[X86_VIDEO_CRTC_VERTICAL_RETRACE_END] = 0x20u;
     x86_video_reset_ega_controllers(adapter);
     x86_video_update_ega_geometry(adapter);
     adapter->data.ega_planar_enabled = ega_planar_enabled;
@@ -2303,14 +2042,6 @@ static lib_bool x86_video_ega_cursor_bounds(const x86_video *adapter, lib_u8 hei
 {
     *top = adapter->data.crtc[X86_VIDEO_CRTC_CURSOR_TOP] & 31u;
     *bottom = adapter->data.crtc[X86_VIDEO_CRTC_CURSOR_BOTTOM] & 31u;
-    if (adapter->data.ega_personality == X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR) {
-        lib_u8 end = *bottom;
-
-        if (end == 0u && *top != 0u) end = height;
-        if (end > height) end = height;
-        *bottom = end != 0u ? end - 1u : 0u;
-        return *top < end;
-    }
     ++*top;
     return *top < height && *top <= *bottom;
 }
@@ -2318,8 +2049,7 @@ static lib_bool x86_video_ega_cursor_bounds(const x86_video *adapter, lib_u8 hei
 static void x86_video_capture_planar_text_glyphs(const x86_video *adapter,
     x86_video_snapshot *snapshot)
 {
-    const lib_u32 bank_bytes = adapter->data.ega_personality ==
-        X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR ? 0x4000u : 0x2000u;
+    const lib_u32 bank_bytes = 0x2000u;
     const lib_u8 primary = x86_video_ega_font_map(adapter, LIB_FALSE);
     const lib_u8 secondary = x86_video_ega_font_map(adapter, LIB_TRUE);
     const lib_u8 *plane = adapter->data.ega_planar_vram + 2u * X86_VIDEO_EGA_PLANE_BYTES;
@@ -2327,8 +2057,6 @@ static void x86_video_capture_planar_text_glyphs(const x86_video *adapter,
     snapshot->text_glyphs_present = LIB_TRUE;
     snapshot->text_glyph_height = snapshot->text_cell_height;
     snapshot->text_font_selection = primary != secondary;
-    /* CECG bank spacing is 16 KiB, but bit 13 is zero in glyph addresses.
-     * Both personalities therefore copy the same 256 fixed 32-byte slots. */
     lib_memory_copy(snapshot->text_glyphs, plane + primary * bank_bytes,
         sizeof(snapshot->text_glyphs));
     lib_memory_copy(snapshot->secondary_text_glyphs, plane + secondary * bank_bytes,
@@ -2378,7 +2106,7 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
             for (column = 0u; column < columns; ++column) {
                 const lib_u16 address = (lib_u16)(start +
                     row * adapter->data.crtc[X86_VIDEO_CRTC_OFFSET] * 2u + column);
-                const lib_u32 offset = x86_video_ega_text_display_address(adapter, address, 0u);
+                const lib_u32 offset = x86_video_ega_display_address(adapter, address, 0u);
                 const lib_size cell = ((lib_size)row * columns + column) * 2u;
 
                 cells[cell] = adapter->data.ega_planar_vram[offset];
@@ -2445,11 +2173,10 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
     }
     out_snapshot->cursor_enabled = output_active && relative_cursor < columns * rows;
     cursor_visible = LIB_TRUE;
-    if (adapter->data.ega_personality == X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR ||
-        (adapter->data.ega_controller_configured && !adapter->data.vga_configured)) {
+        if (adapter->data.ega_controller_configured && !adapter->data.vga_configured) {
         out_snapshot->cursor_enabled &= x86_video_ega_cursor_bounds(adapter, out_snapshot->text_cell_height,
             &out_snapshot->cursor_top, &out_snapshot->cursor_bottom);
-        cursor_visible = (adapter->data.field_phase & x86_video_ega_cursor_phase_mask(adapter)) == 0u;
+        cursor_visible = (adapter->data.field_phase & 16u) == 0u;
     } else if (!adapter->data.ega_controller_configured) {
         const lib_u8 mode = (lib_u8)((adapter->data.crtc[
             X86_VIDEO_CRTC_CURSOR_TOP] >> 5u) & 3u);
@@ -2684,19 +2411,6 @@ static lib_u32 x86_video_ega_display_address(const x86_video *adapter,
     return offset;
 }
 
-static lib_u32 x86_video_ega_text_display_address(const x86_video *adapter,
-    lib_u16 address, lib_u8 row_scan)
-{
-    lib_u32 offset = x86_video_ega_display_address(adapter, address, row_scan);
-
-    /* CECG Odd/Even page substitution replaces the text-cell A0 used by
-     * CPU writes, so text scanout selects the same retained cell page. */
-    if (adapter->data.ega_personality == X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR &&
-        !adapter->data.vga_configured && (adapter->data.graphics[6] & 0x02u) != 0u)
-        offset = (offset & ~1u) | adapter->data.compaq_odd_even_high_page;
-    return offset;
-}
-
 static lib_u16 x86_video_ega_scanout_address(const x86_video *adapter,
     lib_u32 column, lib_u16 y, lib_u8 *out_row_scan)
 {
@@ -2736,12 +2450,11 @@ static lib_u8 x86_video_ega_text_pixel(const x86_video *adapter, lib_u16 x, lib_
     lib_u8 row_scan;
     const lib_u16 address = x86_video_ega_scanout_address(adapter,
         position / width, y, &row_scan);
-    const lib_u32 offset = x86_video_ega_text_display_address(adapter, address, row_scan);
+    const lib_u32 offset = x86_video_ega_display_address(adapter, address, row_scan);
     const lib_u8 character = adapter->data.ega_planar_vram[offset];
     const lib_u8 attribute = adapter->data.ega_planar_vram[X86_VIDEO_EGA_PLANE_BYTES + offset];
     const lib_u8 bank = x86_video_ega_font_map(adapter, (attribute & 8u) != 0u);
-    const lib_u32 bank_bytes = adapter->data.ega_personality ==
-        X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR ? 0x4000u : 0x2000u;
+    const lib_u32 bank_bytes = 0x2000u;
     const lib_u8 bits = adapter->data.ega_planar_vram[2u * X86_VIDEO_EGA_PLANE_BYTES +
         bank * bank_bytes + (lib_u32)character * X86_VIDEO_TEXT_GLYPH_ROWS + row_scan];
     const lib_u8 dot = (lib_u8)(position % width);
@@ -2763,7 +2476,7 @@ static lib_u8 x86_video_ega_text_pixel(const x86_video *adapter, lib_u16 x, lib_
     if (x86_video_ega_cursor_bounds(adapter,
             adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u,
             &cursor_top, &cursor_end) &&
-        (adapter->data.field_phase & x86_video_ega_cursor_phase_mask(adapter)) == 0u &&
+        (adapter->data.field_phase & 16u) == 0u &&
         position / width >= skew &&
         x86_video_ega_scanout_address(adapter, position / width - skew, y, &cursor_scan) ==
             x86_video_crtc_word(adapter, X86_VIDEO_CRTC_CURSOR_HIGH) &&
@@ -2826,12 +2539,9 @@ static lib_u64 x86_video_ega_plane_pixels(const x86_video *adapter, lib_u32 offs
 
 static lib_u8 x86_video_ega_diagnostic(const x86_video *adapter)
 {
-    static const lib_u8 mux_bits[2][4][2] = {
-        {{0u, 2u}, {1u, 3u}, {4u, 5u}, {0u, 0u}},
-        {{0u, 2u}, {4u, 5u}, {1u, 3u}, {4u, 5u}}
+    static const lib_u8 mux_bits[4][2] = {
+        {0u, 2u}, {1u, 3u}, {4u, 5u}, {0u, 0u}
     };
-    const lib_u8 personality = adapter->data.ega_personality ==
-        X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR ? 1u : 0u;
     const lib_u8 select = (adapter->data.attribute[18] >> 4u) & 3u;
     const lib_u32 horizontal = adapter->data.ega_line_dots;
     const lib_u32 period = adapter->data.ega_field_dots;
@@ -2847,7 +2557,7 @@ static lib_u8 x86_video_ega_diagnostic(const x86_video *adapter)
         adapter->data.crtc[X86_VIDEO_CRT_INTERLACE_SKEW] >
             adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] ||
         adapter->data.attribute[19] > ((adapter->data.sequencer[1] & 1u) != 0u ? 7u : 8u) ||
-        (personality == 0u && select == 3u)) return 0u;
+        select == 3u) return 0u;
     if (graphics && ((adapter->data.sequencer[1] & 1u) == 0u ||
         !x86_video_ega_display_kind(adapter, &kind))) return 0u;
     if (!graphics && !x86_video_ega_text_storage_owned(adapter)) return 0u;
@@ -2865,8 +2575,8 @@ static lib_u8 x86_video_ega_diagnostic(const x86_video *adapter)
     }
     if (color == X86_VIDEO_EGA_BLANK_PIXEL) return 0u;
     color = adapter->data.attribute[color & adapter->data.attribute[18] & 15u];
-    return (lib_u8)(((color >> mux_bits[personality][select][0]) & 1u) << 4u) |
-        (lib_u8)(((color >> mux_bits[personality][select][1]) & 1u) << 5u);
+    return (lib_u8)(((color >> mux_bits[select][0]) & 1u) << 4u) |
+        (lib_u8)(((color >> mux_bits[select][1]) & 1u) << 5u);
 }
 
 static lib_u32 x86_video_dac_color(const x86_video *adapter, lib_u32 index)
@@ -3014,7 +2724,7 @@ lib_status x86_video_capture_snapshot_from(x86_video *adapter, const x86_video_m
             adapter->data.crtc[X86_VIDEO_CRTC_OVERFLOW] == 0u &&
             adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] == 0u)
             return LIB_STATUS_UNSUPPORTED;
-        /* Graphics Miscellaneous selects text/graphics scanout (CECG 4-19).
+        /* Graphics Miscellaneous selects text/graphics scanout.
          * Attribute Mode controls interpretation of the serialized output. */
         if ((adapter->data.graphics[6] & 1u) != 0u)
             return x86_video_ega_output_active(adapter) ?

@@ -81,7 +81,6 @@ static lib_i32 expect_routes(x86_core_machine *machine, lib_bool cga,
         {0x3d4u, LIB_TRUE, cga},
         {0x3c4u, LIB_TRUE, configured},
         {0x3c9u, LIB_TRUE, configured && variant == 1u},
-        {0x7c6u, LIB_FALSE, configured && variant == 2u}
     };
     lib_i32 failed = 0;
 
@@ -120,11 +119,7 @@ lib_i32 test_video_registration_routes(t_vadp *adapter)
             X86_NXVM_BOARD_VADP_EGA_APERTURE_BYTES,
             0x03u, 0x00u, 0x0fu, 0x02u, LIB_TRUE}
     };
-    const x86_video_cecg_config compaq = {
-        0x41u, 0x00u, 0x30u, 0x01u, LIB_TRUE, LIB_FALSE, LIB_TRUE,
-        0x06u, 0x01u, LIB_FALSE, LIB_FALSE, LIB_FALSE
-    };
-    static const lib_size port_counts[] = {15u, 29u, 22u};
+    static const lib_size port_counts[] = {15u, 29u};
     x86_core_machine *machine = LIB_NULL;
     lib_u32 writes = 0u;
     lib_i32 failed = create_machine(&machine, &writes);
@@ -141,14 +136,10 @@ lib_i32 test_video_registration_routes(t_vadp *adapter)
     if (failed) lib_c_printf("Video initial registration failed.\n");
     x86_core_machine_destroy(machine);
 
-    for (lib_u32 variant = 0u; variant < 3u; ++variant) {
+    for (lib_u32 variant = 0u; variant < 2u; ++variant) {
         x86_nxvm_board_display_config selected = config;
 
         selected.vga_present = variant == 1u;
-        if (variant == 2u) {
-            selected.ega_personality = X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR;
-            selected.cecg = compaq;
-        }
         for (lib_u32 dependency = 0u; dependency < 2u; ++dependency) {
             lib_i32 case_failed = 0;
             machine = LIB_NULL;
@@ -175,17 +166,15 @@ lib_i32 test_video_registration_routes(t_vadp *adapter)
         }
     }
 
-    /* The actual last Compaq endpoint collides; its preceding endpoints and
-     * memory publication must roll back without replacing the CGA chip. */
+    /* Collision at the last generic EGA port must roll back earlier routes.
+     * Keep the CGA chip and its memory publication intact. */
     {
         x86_nxvm_board_display_config selected = config;
         lib_u8 collision_owner = 0u;
         const x86_core_machine_port_route collision = {
-            .address = 0xfc6u, .read = sentinel_read, .owner = &collision_owner
+            .address = 0x3bau, .read = sentinel_read, .owner = &collision_owner
         };
 
-        selected.ega_personality = X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR;
-        selected.cecg = compaq;
         machine = LIB_NULL;
         writes = 0u;
         if (create_machine(&machine, &writes)) {
@@ -196,12 +185,12 @@ lib_i32 test_video_registration_routes(t_vadp *adapter)
             x86_core_machine_install_port_routes(machine, &collision, 1u) != LIB_STATUS_OK;
         failed |= test_video_registration_configure_rollback(adapter, &selected,
             LIB_STATUS_INVALID_STATE) || !test_video_registration_unconfigured(adapter) ||
-            expect_routes(machine, LIB_TRUE, LIB_FALSE, 2u);
+            expect_routes(machine, LIB_TRUE, LIB_FALSE, 0u);
         failed |= x86_core_machine_remove_port_routes(machine, &collision_owner) != LIB_STATUS_OK ||
             x86_nxvm_board_vadp_configure(adapter, &selected) != LIB_STATUS_OK ||
-            expect_routes(machine, LIB_TRUE, LIB_TRUE, 2u);
+            expect_routes(machine, LIB_TRUE, LIB_TRUE, 0u);
         test_video_registration_finalize(adapter);
-        failed |= expect_routes(machine, LIB_FALSE, LIB_FALSE, 2u) ||
+        failed |= expect_routes(machine, LIB_FALSE, LIB_FALSE, 0u) ||
             retained_sentinel(machine, &writes);
         x86_core_machine_destroy(machine);
     }

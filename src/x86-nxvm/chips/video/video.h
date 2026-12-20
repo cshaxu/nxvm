@@ -73,14 +73,6 @@ typedef struct x86_video_data {
     lib_u16 columns;
     lib_u16 rows;
     lib_i32 color_enabled;
-    x86_video_cecg_config cecg;
-    lib_u8 compaq_control_mode;
-    lib_u8 compaq_feature_control;
-    lib_u8 compaq_cpu_video_memory_disabled;
-    lib_u8 compaq_color_io_base;
-    lib_u8 compaq_clock_switch_select;
-    lib_u8 compaq_odd_even_high_page;
-    lib_u8 compaq_lightpen_latched;
     lib_u8 cga_lightpen_latched;
     lib_u64 dirty_generation;
     lib_i32 captured;

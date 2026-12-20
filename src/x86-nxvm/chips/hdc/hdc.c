@@ -100,12 +100,6 @@ static lib_bool x86_hdc_ecc_check(x86_hdc_record *record, lib_u32 polynomial,
     *out_burst = candidate_span;
     return LIB_TRUE;
 }
-static lib_i32 x86_hdc_is_compaq_wd_40mb(const x86_hdc *hdc)
-{
-    return hdc != LIB_NULL && hdc->config.protocol ==
-        X86_HDC_PROTOCOL_COMPAQ_WD_40MB;
-}
-
 static lib_i32 x86_hdc_is_ibm_wd1003(const x86_hdc *hdc)
 {
     return hdc != LIB_NULL && hdc->config.protocol ==
@@ -138,7 +132,7 @@ static lib_i32 x86_hdc_selected_master(const x86_hdc *hdc)
 static lib_u8 x86_hdc_current_head(const x86_hdc *hdc)
 {
     if (hdc == LIB_NULL) return 0u;
-    if (x86_hdc_is_ibm_wd1003(hdc) || x86_hdc_is_compaq_wd_40mb(hdc)) {
+    if (x86_hdc_is_ibm_wd1003(hdc)) {
         return hdc->data.drive_head &
             ((hdc->data.device_control & 0x08u) != 0u ? 0x0fu : 0x07u);
     }
@@ -154,7 +148,7 @@ static void x86_hdc_set_current_head(x86_hdc *hdc,
 
 static lib_i32 x86_hdc_lba_mode(const x86_hdc *hdc)
 {
-    return hdc != LIB_NULL && !x86_hdc_is_compaq_wd_40mb(hdc) &&
+    return hdc != LIB_NULL &&
         !x86_hdc_is_ibm_wd1003(hdc) &&
         hdc->config.lba28_supported &&
         (hdc->data.drive_head & 0x40u) != 0u;
@@ -163,9 +157,6 @@ static lib_i32 x86_hdc_lba_mode(const x86_hdc *hdc)
 static lib_i32 x86_hdc_command_is_read(const x86_hdc *hdc,
     lib_u8 command)
 {
-    if (x86_hdc_is_compaq_wd_40mb(hdc)) {
-        return (command & 0xfcu) == X86_HDC_COMMAND_READ_SECTORS;
-    }
     if (x86_hdc_is_ibm_wd1003(hdc)) {
         return (command & 0xfcu) == X86_HDC_COMMAND_READ_SECTORS;
     }
@@ -175,9 +166,6 @@ static lib_i32 x86_hdc_command_is_read(const x86_hdc *hdc,
 static lib_i32 x86_hdc_command_is_write(const x86_hdc *hdc,
     lib_u8 command)
 {
-    if (x86_hdc_is_compaq_wd_40mb(hdc)) {
-        return (command & 0xfcu) == X86_HDC_COMMAND_WRITE_SECTORS;
-    }
     if (x86_hdc_is_ibm_wd1003(hdc)) {
         return (command & 0xfcu) == X86_HDC_COMMAND_WRITE_SECTORS;
     }
@@ -186,7 +174,7 @@ static lib_i32 x86_hdc_command_is_write(const x86_hdc *hdc,
 
 static lib_bool x86_hdc_command_is_long(const x86_hdc *hdc, lib_u8 command)
 {
-    return (x86_hdc_is_compaq_wd_40mb(hdc) || x86_hdc_is_ibm_wd1003(hdc)) &&
+    return x86_hdc_is_ibm_wd1003(hdc) &&
         ((command & 0xfeu) == 0x22u || (command & 0xfeu) == 0x32u);
 }
 
@@ -202,7 +190,7 @@ static lib_u16 x86_hdc_transfer_size(const x86_hdc *hdc)
 static void x86_hdc_select_wd_step_rate(x86_hdc *hdc,
     lib_u8 selector, lib_u16 pulse_limit)
 {
-    if (!x86_hdc_is_ibm_wd1003(hdc) && !x86_hdc_is_compaq_wd_40mb(hdc)) return;
+    if (!x86_hdc_is_ibm_wd1003(hdc)) return;
     hdc->data.step_rate_selector = selector;
     hdc->data.step_pulse_limit = pulse_limit;
     hdc->data.step_rate_ticks = hdc->config.step_ticks[selector];
@@ -253,18 +241,6 @@ static lib_i32 x86_hdc_media_info(const x86_hdc *hdc,
     *out_result = hdc->connect.query(hdc->connect.context,
         x86_hdc_selected_unit(hdc), out_info);
     return *out_result == X86_HDC_RECORD_OK;
-}
-
-static void x86_hdc_refresh_compaq_selection_status(x86_hdc *hdc)
-{
-    if (!x86_hdc_is_compaq_wd_40mb(hdc) ||
-        hdc->data.phase != X86_HDC_PHASE_IDLE) return;
-    /* Selecting a task-file drive is a controller operation, not media
-     * insertion.  The Compaq firmware probes a fitted controller before it
-     * knows whether a fixed disk is attached; keep its reset-ready state
-     * visible here and let a command needing sectors fail through the sole
-     * media route. */
-    hdc->data.status = X86_HDC_STATUS_DRDY | X86_HDC_STATUS_DSC;
 }
 
 static lib_u64 x86_hdc_sector_capacity(
@@ -351,7 +327,7 @@ static lib_i32 x86_hdc_resolve_sector(x86_hdc *hdc,
     head = x86_hdc_current_head(hdc);
     sector = hdc->data.sector_number;
     geometry = x86_hdc_address_geometry(hdc, &info, x86_hdc_selected_unit(hdc));
-    if ((!x86_hdc_is_ata_pio(hdc) && !x86_hdc_is_compaq_wd_40mb(hdc) && !x86_hdc_is_ibm_wd1003(hdc) &&
+    if ((!x86_hdc_is_ata_pio(hdc) && !x86_hdc_is_ibm_wd1003(hdc) &&
             !x86_hdc_selected_master(hdc)) ||
         sector == 0u || cylinder >= geometry.cylinders ||
         head >= geometry.heads || sector > geometry.sectors_per_track ||
@@ -392,14 +368,8 @@ static lib_i32 x86_hdc_load_sector(x86_hdc *hdc)
         } else if (!x86_hdc_ecc_check(&record, polynomial,
                 (hdc->data.drive_head & 0x80u) == 0u ? 0u :
                 x86_hdc_is_ibm_wd1003(hdc) ? 5u : 11u, &burst)) {
-            if (!x86_hdc_is_compaq_wd_40mb(hdc) ||
-                (hdc->data.last_command != 0x20u && hdc->data.last_command != 0x21u)) {
-                x86_hdc_fail(hdc, X86_HDC_ECC_UNCORRECTABLE);
-                return 0;
-            }
-            /* This selected Compaq read delivers flawed payload before stopping. */
-            hdc->data.error = X86_HDC_ECC_UNCORRECTABLE;
-            hdc->data.status |= X86_HDC_STATUS_ERR;
+            x86_hdc_fail(hdc, X86_HDC_ECC_UNCORRECTABLE);
+            return 0;
         } else if (burst != 0u) {
             hdc->data.status |= X86_HDC_ECC_CORRECTED;
         }
@@ -887,9 +857,9 @@ static void x86_hdc_execute_command(x86_hdc *hdc, lib_u8 command)
         x86_hdc_complete(hdc, LIB_TRUE);
         return;
     }
-    if ((!x86_hdc_is_ata_pio(hdc) && !x86_hdc_is_compaq_wd_40mb(hdc) && !x86_hdc_is_ibm_wd1003(hdc) &&
+    if ((!x86_hdc_is_ata_pio(hdc) && !x86_hdc_is_ibm_wd1003(hdc) &&
             !x86_hdc_selected_master(hdc)) ||
-        (!x86_hdc_is_compaq_wd_40mb(hdc) && !x86_hdc_is_ibm_wd1003(hdc) &&
+        (!x86_hdc_is_ibm_wd1003(hdc) &&
             (hdc->data.drive_head & 0x40u) != 0u &&
             !hdc->config.lba28_supported)) {
         x86_hdc_fail(hdc, X86_HDC_ERROR_ABORT);
@@ -955,15 +925,14 @@ static void x86_hdc_execute_command(x86_hdc *hdc, lib_u8 command)
         x86_hdc_complete(hdc, LIB_TRUE);
         return;
     }
-    if (x86_hdc_is_compaq_wd_40mb(hdc) || x86_hdc_is_ibm_wd1003(hdc)) {
+    if (x86_hdc_is_ibm_wd1003(hdc)) {
         if (command == X86_HDC_COMMAND_FORMAT_TRACK) {
             x86_hdc_begin_format(hdc);
             return;
         }
         if (command == X86_HDC_COMMAND_EXECUTE_DIAGNOSTICS) {
-            if (x86_hdc_is_ibm_wd1003(hdc))
-                x86_hdc_select_wd_step_rate(hdc, 15u,
-                    X86_HDC_IBM_RESTORE_STEP_LIMIT);
+            x86_hdc_select_wd_step_rate(hdc, 15u,
+                X86_HDC_IBM_RESTORE_STEP_LIMIT);
             hdc->data.error = X86_HDC_ERROR_DIAGNOSTIC_OK;
             x86_hdc_complete(hdc, LIB_TRUE);
             return;
@@ -1579,12 +1548,6 @@ lib_status x86_hdc_read(x86_hdc *hdc, x86_hdc_register reg,
     } else if (reg == X86_HDC_REGISTER_CONTROL) {
         if (x86_hdc_is_ibm_wd1003(hdc)) return LIB_STATUS_UNSUPPORTED;
         *out_value = hdc->data.status;
-    } else if (reg == X86_HDC_REGISTER_DRIVE_ADDRESS &&
-        x86_hdc_is_compaq_wd_40mb(hdc)) {
-        /* Flat records do not model the physical WRITE GATE pulse. Bit 7
-         * belongs to the board's wired-OR multipurpose-controller input. */
-        *out_value = 0x40u | ((~x86_hdc_current_head(hdc) & 0x0fu) << 2u) |
-            (x86_hdc_selected_unit(hdc) == 0u ? 0x02u : 0x01u);
     } else {
         return LIB_STATUS_UNSUPPORTED;
     }
@@ -1645,7 +1608,6 @@ lib_status x86_hdc_write(x86_hdc *hdc, x86_hdc_register reg,
         hdc->data.cylinder_high = (lib_u8)value;
     } else if (reg == X86_HDC_REGISTER_DRIVE_HEAD) {
         hdc->data.drive_head = (lib_u8)value;
-        x86_hdc_refresh_compaq_selection_status(hdc);
     } else if (reg == X86_HDC_REGISTER_STATUS_COMMAND) {
         x86_hdc_capture_command(hdc, (lib_u8)value);
     } else if (reg == X86_HDC_REGISTER_CONTROL) {
@@ -1788,10 +1750,6 @@ static void x86_hdc_reset_controller(x86_hdc *hdc)
     hdc->data.sector_count = 1u;
     hdc->data.sector_number = 1u;
     hdc->data.status = X86_HDC_STATUS_DRDY | X86_HDC_STATUS_DSC;
-    if (x86_hdc_is_compaq_wd_40mb(hdc)) {
-        hdc->data.drive_heads[0] = hdc->data.drive_heads[1] = 4u;
-        hdc->data.drive_sectors_per_track[0] = hdc->data.drive_sectors_per_track[1] = 17u;
-    }
 }
 
 void x86_hdc_reset(x86_hdc *hdc)
