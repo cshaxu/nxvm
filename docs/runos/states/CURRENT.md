@@ -27,6 +27,20 @@ belongs to the first technical delivery.
 Closed after 9c7c8d697. Reviewed affected builds, integration selection and
 receipt separation. Four product checks, RunOS governance and diff passed.
 
+## M1 Td S8 governance
+
+Identifier Mode: Governance after Td S7. Suspend T23 S9 at 10363a488
+after development diagnostics. Owner approved the mouse and frame
+pacing amendment and two queued device studies. P1 admit. P2 review
+and deliver RunOS CURRENT, QUEUE, ROADMAP, PERFORMANCE and proposal
+index, XP, WHP I/O and VGA, and native device proposals. No technical
+inputs, ABI, media, release or baseline changes. No new technical T.
+Keep the existing S9, both ten-second requirements, all four WHP
+workstreams and stock-driver evidence. Check numbering, order,
+cross-links and scope with four document gates, RunOS check, diff
+and remote. Stop on lost scope or mixed ownership. Resume T23 S9
+after delivery with all implementation and validation work preserved.
+
 ## Active packet
 
 [T21 S2](../history/M1-T21-display.md#s2-evidence) closed after 6da33a313.
