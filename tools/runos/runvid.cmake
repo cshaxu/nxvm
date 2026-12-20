@@ -12,6 +12,6 @@ execute_process(COMMAND "${CC32}" -isystem "${lib}/../include/ddk"
     -Wl,--subsystem,native:5.00,--entry,_DriverEntry@8
     -Wl,--disable-dynamicbase,--disable-nxcompat,--strip-all,--enable-reloc-section
     -Wl,--no-insert-timestamp
-    -o "${out}/runvid.sys" "${src}/runvid.c" -lvideoprt
+    -o "${out}/runvid.sys" "${src}/runvid.c" "${src}/surface.c" -lvideoprt -lntoskrnl
     COMMAND_ERROR_IS_FATAL ANY)
 configure_file("${src}/runvid.inf" "${out}/runvid.inf" @ONLY NEWLINE_STYLE CRLF)

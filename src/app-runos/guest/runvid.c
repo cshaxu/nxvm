@@ -1,5 +1,6 @@
 #include <ntdef.h>
 #include <ddk/miniport.h>
+#include "surface.h"
 #include <devioctl.h>
 #include <ntddvdeo.h>
 #include <ddk/video.h>
@@ -8,6 +9,9 @@
 typedef struct adapter {
     PHYSICAL_ADDRESS pixels;
     PULONG control;
+    BOOLEAN coherent;
+    PVOID surface;
+    ULONG views;
 } adapter;
 
 static const VIDEO_MODE_INFORMATION mode = {
@@ -43,6 +47,7 @@ static VP_STATUS NTAPI find_adapter(PVOID context, PVOID unused, PWSTR args,
         VideoPortFreeDeviceBase(context, card->control);
         return ERROR_DEV_NOT_EXIST;
     }
+    card->coherent = VideoPortReadRegisterUlong(card->control + 2) == 1;
     card->pixels = ram->RangeStart;
     return NO_ERROR;
 }
@@ -68,9 +73,21 @@ static VP_STATUS map_pixels(adapter *card, PVIDEO_REQUEST_PACKET request)
 
     info.VideoRamBase = ((PVIDEO_MEMORY)request->InputBuffer)->RequestedVirtualAddress;
     info.VideoRamLength = mode.ScreenStride * mode.VisScreenHeight;
-    VP_STATUS status = VideoPortMapMemory(card, card->pixels, &info.VideoRamLength,
-        &space, &info.VideoRamBase);
-    if (status != NO_ERROR) return status;
+    /* Only the RunOS identity bus advertises coherent BAR0. Keep every
+     * alias of this range at one cache type, even across a mode reset. */
+    if (card->coherent) {
+        if (info.VideoRamBase) return ERROR_INVALID_PARAMETER;
+        if (!card->views) {
+            card->surface = runvid_map_ram(card->pixels, info.VideoRamLength);
+            if (!card->surface) return ERROR_NOT_ENOUGH_MEMORY;
+        }
+        ++card->views;
+        info.VideoRamBase = card->surface;
+    } else {
+        VP_STATUS status = VideoPortMapMemory(card, card->pixels, &info.VideoRamLength,
+            &space, &info.VideoRamBase);
+        if (status != NO_ERROR) return status;
+    }
     info.FrameBufferBase = info.VideoRamBase;
     info.FrameBufferLength = mode.ScreenStride * mode.VisScreenHeight;
     *(PVIDEO_MEMORY_INFORMATION)request->OutputBuffer = info;
@@ -103,8 +120,14 @@ static VP_STATUS dispatch(adapter *card, PVIDEO_REQUEST_PACKET request)
         return map_pixels(card, request);
     case IOCTL_VIDEO_UNMAP_VIDEO_MEMORY:
         if (request->InputBufferLength < sizeof(VIDEO_MEMORY)) return ERROR_INSUFFICIENT_BUFFER;
-        return VideoPortUnmapMemory(card,
-            ((PVIDEO_MEMORY)request->InputBuffer)->RequestedVirtualAddress, NULL);
+        PVOID base = ((PVIDEO_MEMORY)request->InputBuffer)->RequestedVirtualAddress;
+        if (!card->coherent) return VideoPortUnmapMemory(card, base, NULL);
+        if (!card->views || base != card->surface) return ERROR_INVALID_PARAMETER;
+        if (!--card->views) {
+            runvid_unmap_ram(base, mode.ScreenStride * mode.VisScreenHeight);
+            card->surface = NULL;
+        }
+        return NO_ERROR;
     case IOCTL_VIDEO_RESET_DEVICE:
         reset(card, 0, 0);
         return NO_ERROR;

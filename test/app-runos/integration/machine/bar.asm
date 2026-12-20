@@ -38,6 +38,9 @@ flat:
     config 4, 2
     cmp dword [0xe5000000], 0x31534f52
     jne failed
+    mov dword [0xe5000008], 0
+    cmp dword [0xe5000008], 1
+    jne failed
     mov dword [0xe4000000], 0xff123456
     config 0x10, 0xe8000000
     cmp dword [0xe8000000], 0xff123456
@@ -45,6 +48,35 @@ flat:
     config 4, 0
     config 4, 2
     mov dword [0xe8000000 + 800*600*4 - 4], 0xabcdef
+    ; Scroll across the last two rows, keeping both rectangle guards.
+    mov ax, 16
+    mov es, ax
+    mov ebx, 0xe8000000 + 800*600*4 - 3212
+    mov dword [ebx], 0x111111
+    mov dword [ebx+4], 0x222222
+    mov dword [ebx+8], 0x333333
+    mov dword [ebx+12], 0x444444
+    mov dword [ebx+16], 0x555555
+    lea esi, [ebx+8]
+    lea edi, [ebx+12]
+    mov ecx, 2
+    std
+    rep movsd
+    cld
+    cmp dword [ebx+12], 0x333333
+    jne failed
+    lea esi, [ebx+8]
+    lea edi, [ebx+4]
+    mov ecx, 2
+    rep movsd
+    cmp dword [ebx+4], 0x222222
+    jne failed
+    cmp dword [ebx+8], 0x333333
+    jne failed
+    cmp dword [ebx], 0x111111
+    jne failed
+    cmp dword [ebx+16], 0x555555
+    jne failed
     mov dword [0xe5000004], 1
     cmp dword [0xe5000004], 1
     jne failed

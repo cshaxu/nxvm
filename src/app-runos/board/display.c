@@ -2,7 +2,8 @@
 #include "resources_interface.h"
 
 /* BAR0 is always pixel storage. BAR1 holds a read-only signature and
- * the mode selector. Control accesses never alias a pixel page. */
+ * the mode selector and a coherent RAM capability. Control accesses
+ * never alias a pixel page. */
 static lib_status pixels_query(void *owner, lib_u32 address, lib_uptr bytes,
     x86_core_machine_memory_access access)
 {
@@ -51,7 +52,12 @@ static lib_status control_read(void *owner, lib_u32 address, lib_uptr dest,
 {
     (void)observe;
     const lib_u32 offset = address & 4095u;
-    const lib_u32 value = offset == 0u ? 0x31534f52u : offset == 4u ? *(lib_u32 *)owner : 0u;
+    lib_u32 value = 0;
+    switch (offset) {
+    case 0u: value = 0x31534f52u; break;
+    case 4u: value = *(lib_u32 *)owner; break;
+    case 8u: value = 1u; break; /* BAR0 is coherent RAM on an identity PCI bus. */
+    }
     lib_memory_copy(lib_uptr_to_pointer(dest), &value, bytes);
     return LIB_STATUS_OK;
 }
