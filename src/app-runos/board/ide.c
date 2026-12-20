@@ -21,7 +21,11 @@ static lib_status read_register(void *owner, lib_u16 port, lib_u64 tick, lib_u32
 static void set_command(runos_ide *ide, lib_u8 value)
 {
     const lib_bool start = (value & IDE_START) != 0u;
-    if (start && !(ide->command & IDE_START)) ide->status |= IDE_ACTIVE;
+    if (start && !(ide->command & IDE_START)) {
+        ide->status |= IDE_ACTIVE;
+        /* Service DMA outside the VP before the guest can sleep awaiting IRQ14. */
+        x86_core_machine_yield_budget(ide->bus->core);
+    }
     if (!start && (ide->status & IDE_ACTIVE)) {
         ide->status &= ~IDE_ACTIVE;
         ide->cancel = LIB_TRUE;
