@@ -181,3 +181,10 @@ to RunOS board input and the existing window VER integration. An absent
 key produces no bytes. Preserve scan-set lookup and hardware errors.
 No new key layout, Shared edit or ABI change. P2 correction, P3 refreshed
 preview, P4 evidence after full RunOS and actual desktop checks.
+
+### S3 storage amendment
+
+The owner raised the O: free-space floor during S3. From this point
+use 275 GiB instead of the earlier S1 limit. Observed 299671683072
+bytes available (279.09 GiB), one fixed XP disk and both SP2 disks.
+No second XP allocation. Use Overlay for isolated hardware diagnostics.
