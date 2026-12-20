@@ -2,7 +2,10 @@
 set(MYDESKPRO386_D4_SOURCES
     src/app-mydeskpro386/d4_memory.c
     src/app-mydeskpro386/d4_platform.c)
-add_library(mydeskpro386-d4 STATIC ${MYDESKPRO386_D4_SOURCES})
+add_library(mydeskpro386-d4-objects OBJECT ${MYDESKPRO386_D4_SOURCES})
+target_link_libraries(mydeskpro386-d4-objects PRIVATE x86-nxvm-board-base x86-core-machine)
+target_include_directories(mydeskpro386-d4-objects PRIVATE "${CMAKE_SOURCE_DIR}/src")
+add_library(mydeskpro386-d4 STATIC $<TARGET_OBJECTS:mydeskpro386-d4-objects>)
 target_include_directories(mydeskpro386-d4 PUBLIC "${CMAKE_SOURCE_DIR}/src")
 target_link_libraries(mydeskpro386-d4 PUBLIC x86-nxvm-board-base x86-core-machine)
 
@@ -15,7 +18,7 @@ add_library(mydeskpro386-machine STATIC ${MYDESKPRO386_MACHINE_SOURCES})
 target_include_directories(mydeskpro386-machine PUBLIC "${CMAKE_SOURCE_DIR}/src")
 target_link_libraries(mydeskpro386-machine PUBLIC mydeskpro386-d4 x86-nxvm-machine x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(mydeskpro386-d4 PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(mydeskpro386-d4-objects PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(mydeskpro386-machine PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 

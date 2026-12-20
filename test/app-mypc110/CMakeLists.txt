@@ -133,7 +133,7 @@ add_test(NAME mypc110.unit/ec-block COMMAND mypc110-ec-block-smoke)
 set_tests_properties(mypc110.unit/ec-block PROPERTIES LABELS "unit;mypc110" TIMEOUT 30)
 
 if(TARGET mypc110-whp)
-    add_executable(mypc110-service-admission integration/service_admission_smoke.c unit/product_fixture.c)
+    add_executable(mypc110-service-admission integration/service_admission_smoke.c $<TARGET_OBJECTS:mypc110-test-product>)
     target_link_libraries(mypc110-service-admission PRIVATE mypc110-product)
     x86_core_select_machine(mypc110-service-admission x86-core-whp)
     set_property(TARGET mypc110-service-admission PROPERTY
@@ -155,7 +155,8 @@ if(TARGET mypc110-whp)
 endif()
 
 if(TARGET mypc110-product)
-    add_executable(mypc110-product-composition-smoke integration/product_composition_smoke.c unit/product_fixture.c)
+    add_executable(mypc110-product-composition-smoke integration/product_composition_smoke.c $<TARGET_OBJECTS:mypc110-test-product>)
+    test_fixture_object(mypc110-test-product unit/product_fixture.c mypc110-product-composition-smoke)
     target_link_libraries(mypc110-product-composition-smoke PRIVATE mypc110-product)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(mypc110-product-composition-smoke PRIVATE
