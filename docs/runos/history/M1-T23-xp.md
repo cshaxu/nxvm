@@ -70,3 +70,27 @@ and both bits absent. On the same media automatic hardware detection
 then reached Welcome. Enter, owner-authorized F8, keep C: (1600 MB FAT,
 341 MB free), choose the 2494 MB unpartitioned space. Setup created
 D: (2487 MB) and started its default full NTFS format.
+
+### S1 acceptance
+
+D: full NTFS format reached 100%, disk check and file copy completed.
+Setup restarted itself, displayed the XP logo and entered graphical
+Setup on the same disk. Frames 1660/1763, 2226, 2294, 2314 and 2356
+from the instrumented WHP build. This proves takeover, not release
+desktop qualification. Retain the live installation for S2.
+
+Windows build run-7da2f0d0-c3f3-4a27-bfe4-8b9733db0af5 53.623 s,
+publish run-98d455bc-93db-442a-a1a1-8d40f7459efc 8.861 s,
+test run-f4a7c068-38a6-484b-b8db-dcd6713033db 50.970 s.
+Passed affected checks and 21 RunOS integrations, no other App
+integration. P3 Shared and P4 RunOS delivered separately. P5 refreshed
+three WHP consumers. P6 preview SHA-256
+3bca3992d9b90e9a47b242bbc6d160eb388a44353c2d5a2f49513000a9bdf51f.
+
+Review: no duplicate interrupt retries or synthetic completion, no
+product logic in Core, one accepted interrupt update and an explicit
+feature mask. No added model dispatch. Matched Machine regression and
+RunOS product fixtures. 113.454 s total phased acceptance. Coordinator
+retains active build/t23 control and observations through guest exit.
+Only assets/runos holds VHDs. Initial free space 249.33 GiB, recovered
+to 254.73 before allocation and 251.68 during GUI Setup.
