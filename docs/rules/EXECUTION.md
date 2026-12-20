@@ -320,7 +320,7 @@ Git commit have exactly one declared target.
 - `Shared` owns shared component source and tests, including `x86-core-*`,
   shared configuration and shared governance documents.
 
-The six PC-family Apps `app-my5160`, `app-my5170`, `app-mydeskpro386`,
+The five PC-family Apps `app-my5160`, `app-my5170`,
 `app-mypc110`, `app-myob300` and `app-nxvm` share one `NXVM` change target
 and MTSP sequence. They have independent source, test and artifact roots
 and share `docs/nxvm`, `tools/nxvm` and the PC Product version declaration.
@@ -590,7 +590,7 @@ into WHP. Review new products and changes to this list with the owner.
 | Product | Required executable suffixes | Host PE |
 | --- | --- | --- |
 | NXVM default AT, MyOB300, MyPC110 | `_x86.exe`, `_x64.exe`, `_whp.exe` | x86 software, x64 software, x64 WHP |
-| My5160, My5170, MyDeskPro386, MyRaidenII, MyNES | `_x86.exe`, `_x64.exe` | x86 software, x64 software |
+| My5160, My5170, MyRaidenII, MyNES | `_x86.exe`, `_x64.exe` | x86 software, x64 software |
 
 WHP is a distinct backend on x64. For a selected product and for a full
 publication, verify every required suffix independently. A second x64
@@ -602,8 +602,8 @@ An engineering preview must be identified as such and does not satisfy
 release acceptance.
 
 For Shared imports and changes, follow [verification scope](#verification-scope)
-through every direct and indirect consumer. The full matrix contains 19 EXEs
-for eight products plus the independently versioned x64 RunOS preview.
+through every direct and indirect consumer. The full matrix contains 17 EXEs
+for seven products plus the independently versioned x64 RunOS preview.
 Reject unexpected hardware variants. Software alone cannot certify a WHP
 receiver.
 
@@ -628,7 +628,7 @@ media, snapshots and all other unrelated files. Retain historical binaries
 only in Git history.
 
 Each PC App uses its lowercase key and owner-maintained `<app>.ini`.
-`my5160`, `my5170`, `mydeskpro386`, `myob300` and `nxvm` publish
+`my5160`, `my5170`, `myob300` and `nxvm` publish
 `<app>_0_5_NNNN_<variant>.exe`. MyPC110 retains
 `mypc110_<variant>.exe`. For other products replace the final architecture
 token of their established filename only. Each executable links exactly
@@ -784,7 +784,7 @@ boundary becomes necessary.
 Trace source, ABI, generated inputs, fixtures, configuration and execution
 through all direct and indirect consumers. Record impact by product, host,
 backend and machine profile, expected lanes, deadlines and exclusions.
-The six PC Apps remain separate verification targets. Record expected
+The five PC Apps remain separate verification targets. Record expected
 coverage and escalation triggers, then reconcile against the actual diff.
 Use this analysis for implementation checks, Medium selection and extra
 acceptance. Uncertain impact requires full integration. Preserve independent
