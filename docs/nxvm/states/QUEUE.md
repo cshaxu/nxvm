@@ -136,10 +136,9 @@ Completed [T603](../history/M5-T603-owner-local-registration.md#s2-acceptance-an
 
 Delivered [T604 through S8](../history/M5-T604-deduplication.md#s8-audit-and-closure) for [build and test deduplication](../proposals/m5-build-test-deduplication.md).
 
-T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). Admission 04415055f withdrawn. T605 closed through S4. See [App workloads](../history/M5-T605-app-workloads.md#s4-qualification).
+T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). Admission 04415055f withdrawn. T605 active through S6 following S5 portability. See [App workloads](../history/M5-T605-app-workloads.md#s4-qualification).
 
 1. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
-2. [Guest execution and isolated App budgets](../proposals/m5-app-acceptance-performance.md#guest-execution-and-isolated-app-budgets)
 
 Plan stages from evidence at admission. Track context, owner, evidence
 and disposition for each obligation. Resolve blockers before claiming

@@ -1,6 +1,8 @@
-# M5 T606 portable tests
+# M5 T605 S5 portable tests
 
-## S1 acceptance
+## S5 acceptance
+
+Owner correction at S6. Original Git subjects T606 S1 P1-P9 map to T605 S5 P1-P9. No rewrite, replay or identifier reuse.
 
 Owner approved direct refresh at 1039d2917. P1 5156fa379 admitted S1.
 SoftPC main ed6c36a5bd6b60a201bdfa6d11e433f225783957 includes S42 P4
@@ -51,7 +53,7 @@ P5 NXVM 19bf9a320, P6 MyNES a74ba8e78, P7 MyRaidenII 7c345700f and
 P8 runos 3aae4eb13 used separate reviewed trees and verified pushes.
 All 20 candidate and installed hashes agree. No other tracked assets
 changed. Cleanup preview and application matched 816 files, 476066894
-bytes. Preserve receipts and caches. S1 closes with T606 open.
+bytes. Preserve receipts and caches. S5 accepted under the corrected allocation.
 
 ### Candidate and installed SHA-256
 

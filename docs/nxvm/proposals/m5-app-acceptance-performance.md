@@ -1,6 +1,6 @@
 # App build and acceptance performance
 
-T605 [closed](../history/M5-T605-app-workloads.md#s4-qualification). T604 S9 owns all shared build, integration orchestration and tool overhead. Use its receipts to isolate App workload costs.
+T605 reopened after [S4](../history/M5-T605-app-workloads.md#s4-qualification). T604 S9 owns all shared build, integration orchestration and tool overhead. Use its receipts to isolate App workload costs.
 
 ## Scope and dependencies
 
@@ -123,7 +123,7 @@ S4 reports each disposition and proof from the combined receipt.
 
 ## Guest execution and isolated App budgets
 
-Queued follow-up, no admission. Retain the T605 ledger and successful
+Admitted as S6. Use existing evidence and one S7 Windows delivery. Retain the T605 ledger and successful
 functional floor. Separate guest CPU and device service from observation
 in the real portable boots, PC Setup, floppy and DOS workloads. Attribute first-use costs of relinked test programs separately from ROM and firmware work. Profile
 presentation and timing costs before production changes. Keep dual ABI,
