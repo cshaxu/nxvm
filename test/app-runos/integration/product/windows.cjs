@@ -16,7 +16,7 @@ const run = (cmd, ...args) => execFileSync(cmd, args, { cwd: work, stdio: 'inher
 
 async function verifyDisk(file, expected) {
     const digest = createHash('sha256');
-    for await (const chunk of fs.createReadStream(file)) digest.update(chunk);
+    for await (const chunk of fs.createReadStream(file, { highWaterMark: 1024 * 1024 })) digest.update(chunk);
     assert.equal(digest.digest('hex'), expected);
 }
 

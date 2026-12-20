@@ -442,7 +442,6 @@ static DWORD boot_sp2(HANDLE input, HANDLE process)
         BOOL matched = login_visible(dc);
         ReleaseDC(guest_window, dc);
         if (matched) return ERROR_SUCCESS;
-        Sleep(800);
     }
     return ERROR_TIMEOUT;
 }
