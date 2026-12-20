@@ -190,7 +190,7 @@ also preserves fifteen independent package contexts.
    targets reviewed statically, not separately timed.
 6. Pass for scope. Fewer irrelevant registrations, no speed claim for
    all tests. Initial x64 Soft list alone took 64.151 s. First discovery
-   and guest costs remain with [App performance](../proposals/m5-app-acceptance-performance.md).
+   and guest costs remain with [App performance](M5-T605-app-workloads-proposal.md).
 7. Pass. Existing test/tools/application.js covers shared selection.
    Closure relies on the single executed suite and original failure
    records. No changes to guest timing, assertions or timeouts.

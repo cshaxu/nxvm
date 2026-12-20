@@ -47,7 +47,7 @@ None.
 
 ## Status
 
-T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). T605 remains open after [S8 retirement](../history/M5-T605-app-workloads.md#s8-retirement). Keep S7 performance obligations.
+T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). [T605 closure](../history/M5-T605-app-workloads.md#owner-closure) accepted by owner after S8. No performance follow-up queued.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -74,10 +74,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
-| T605 S4 | [App workloads](../history/M5-T605-app-workloads.md#s4-qualification) closed through S4. Residual budgets queued. |
-| T605 S5 | [SoftPC test portability](../history/M5-T605-portable-tests.md) accepted on Windows. Original T606 S1 retired by owner correction. |
-| T605 S8 | [S8 retirement](../history/M5-T605-app-workloads.md#s8-retirement) delivered. 17 releases plus preview. Performance still open. |
-| T605 S7 | [S7 qualification](../history/M5-T605-app-workloads.md#s7-qualification) delivered. Host startup, POST stability and isolated budgets remain open. |
+| T605 | [T605 closure](../history/M5-T605-app-workloads.md#owner-closure) after S8 P8 ab35b113e. Includes the [S5 allocation correction](../history/M5-T605-portable-tests.md). 17 releases plus preview. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |
 | T601 S18 | [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered. S19 followed. |
 | T601 S17 | [S17](../history/M5-T601-verification-throughput.md#s17-acceptance) delivered. S18 followed. |

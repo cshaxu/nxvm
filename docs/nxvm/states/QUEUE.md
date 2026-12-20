@@ -136,7 +136,7 @@ Completed [T603](../history/M5-T603-owner-local-registration.md#s2-acceptance-an
 
 Delivered [T604 through S8](../history/M5-T604-deduplication.md#s8-audit-and-closure) for [build and test deduplication](../proposals/m5-build-test-deduplication.md).
 
-T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). Admission 04415055f withdrawn. T605 remains open after [S8 retirement](../history/M5-T605-app-workloads.md#s8-retirement). Retain the [performance evidence gaps](../history/M5-T605-app-workloads.md#outstanding-performance-evidence) before closure. See [App workloads](../history/M5-T605-app-workloads.md#s4-qualification).
+T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). Admission 04415055f withdrawn.
 
 1. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 

@@ -444,7 +444,7 @@ Close T604 under Td S205. Fixed graph or verifier changes still prevent
 cross-publication reuse, and resumed runs repeat static gates. The
 interruption source remains unproven. Carry these limits and the two
 RunOS relinks caused by consuming the stamped entry into the
-[App cost review](../proposals/m5-app-acceptance-performance.md).
+[App cost review](M5-T605-app-workloads-proposal.md).
 No next task admitted.
 
 ```text
@@ -580,7 +580,7 @@ Scheduling occupied 212.749 s, up from 205.727. Cumulative batch
 1542.693 s, JUnit 1488.590 s, outer less CTest 46.483 s (S9 44.017).
 Average active batches 7.25. PC110 desktop 150.526 s and OB300
 119.777 s. Preserve guest routes and timeouts. App workloads remain
-in the [next proposal](../proposals/m5-app-acceptance-performance.md).
+in the [next proposal](M5-T605-app-workloads-proposal.md).
 
 The entire S9 owner table carries forward by exact equality of
 1640 graph/name/group keys across all eight packages and nine Apps.

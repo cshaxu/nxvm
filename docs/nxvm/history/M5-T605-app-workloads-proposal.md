@@ -1,16 +1,18 @@
 # App build and acceptance performance
 
-T605 reopened after [S4](../history/M5-T605-app-workloads.md#s4-qualification). T604 S9 owns all shared build, integration orchestration and tool overhead. Use its receipts to isolate App workload costs.
+Archived at owner closure. Historical plan follows.
+
+T605 reopened after [S4](M5-T605-app-workloads.md#s4-qualification). T604 S9 owns all shared build, integration orchestration and tool overhead. Use its receipts to isolate App workload costs.
 
 ## Scope and dependencies
 
-Follow [owner-local registration](m5-owner-local-registration.md) and
-[compilation and test deduplication](m5-build-test-deduplication.md).
+Follow [owner-local registration](../proposals/m5-owner-local-registration.md) and
+[compilation and test deduplication](../proposals/m5-build-test-deduplication.md).
 Reconcile their delivered results against the evidence below. Reuse
 their inventories and proofs. T604 corrective work owns Board propagation and shared tests. Address
 actual guest workload and missing per-App measurements. Preserve the
-[T601 record](../history/M5-T601-verification-throughput.md#s18-acceptance)
-and [T602 delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure).
+[T601 record](M5-T601-verification-throughput.md#s18-acceptance)
+and [T602 delivery](M5-T602-variant-delivery.md#s1-acceptance-and-t-closure).
 Neither closure demonstrated the nine individual App budgets.
 
 ## Build evidence and remaining work
@@ -48,7 +50,7 @@ both Windows ABIs where applicable. T602 test receipt
 | MyDeskPro386 | 127.158 | 135.061 | 144.79 |
 | NXVM | 156.381 | 102.097 | 107.08 |
 
-Retain the [individual integration target](m5-verification-throughput.md)
+Retain the [individual integration target](../proposals/m5-verification-throughput.md)
 of less than 100 cumulative seconds for each row. Concurrency cannot
 satisfy this metric. Investigate and implement proven savings.
 
@@ -123,7 +125,7 @@ S4 reports each disposition and proof from the combined receipt.
 
 ## Guest execution and isolated App budgets
 
-S6 delivered through [S7 qualification](../history/M5-T605-app-workloads.md#s7-qualification). Keep the remaining obligations within T605. Retain the T605 ledger and successful
+S6 delivered through [S7 qualification](M5-T605-app-workloads.md#s7-qualification). The owner accepted the remaining limits at closure. This section records historical targets only. Retain the T605 ledger and successful
 functional floor. Separate guest CPU and device service from observation
 in the real portable boots, PC Setup, floppy and DOS workloads. Attribute first-use costs of relinked test programs separately from ROM and firmware work. Profile
 presentation and timing costs before production changes. Keep dual ABI,

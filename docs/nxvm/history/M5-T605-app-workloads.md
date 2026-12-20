@@ -3,7 +3,7 @@
 ## S2 admission and S3 changes
 
 Admission c87c61872 follows withdrawn S1. See the
-[historical ledger](../proposals/m5-app-acceptance-performance.md#s2-workload-ledger)
+[historical ledger](M5-T605-app-workloads-proposal.md#s2-workload-ledger)
 for the same owner boundaries in T604 S13. Only Windows. No warmup,
 baseline rerun, guest modifications, clock changes or deadline changes.
 
@@ -148,8 +148,8 @@ accepted receipt before deleting temporary media.
 All four named PCs still exceed 100 cumulative integration seconds.
 No new isolated proof for the shared minute or private 120 s targets.
 Prior RunOS and MyNES private evidence remains historical. The
-[queued follow-up](../proposals/m5-app-acceptance-performance.md#guest-execution-and-isolated-app-budgets)
-owns those missed budgets, the relinked executable timing investigation
+[former follow-up](M5-T605-app-workloads-proposal.md#guest-execution-and-isolated-app-budgets)
+originally covered those missed budgets, the relinked executable timing investigation
 and fresh isolated evidence. Functional delivery closes T605 with these
 performance limits explicit.
 
@@ -343,3 +343,142 @@ failed and final runs. No selected residue. Preserve recovery evidence
 and Ninja, compiler and tool caches under Shared ownership. Retired
 Ninja outputs are cache history only, not deployable inventory.
 Remove the S8 task scripts after the record push.
+
+## Owner closure
+
+The owner accepted the delivered performance and removed guest execution
+and isolated App budgets from the queue. This closes T605 through S8.
+The former T606 S1 is [S5](M5-T605-portable-tests.md), with no second
+task or duplicate delivery. This disposition supersedes earlier open
+status in this record. The [proposal](M5-T605-app-workloads-proposal.md)
+and [unmeasured targets](#outstanding-performance-evidence) remain
+historical. Retain the independent PC110 POST 102 risk in the
+[review ledger](../states/TODO.md). No new code, product or source input.
+
+### Cumulative review
+
+From 59c091776 before S2 through ab35b113e, including S5 and retirement.
+Git diff shortstat for src and test excluding Markdown gives +905,
+-13132, net -12227. Including cmake, tools and root CMakeLists.txt
+gives +1043, -13790, net -12747. No product binaries counted.
+
+1. Boundary validation passed. S3 and S6 retain actual guest checkpoints,
+   error and timeout results. S8 checks receiver identities and uniqueness.
+2. Layering passed. App probes consume Shared presentation. S8 removes
+   board dependencies on exclusive controllers. HDC owns one chip and
+   the media registry still owns both drive inputs.
+3. Redundancy passed. S3 reuses capture buffers and rejection baselines.
+   S8 deletes the duplicate controller lifecycle and video personality.
+4. Complexity reviewed below. Removed product paths dominate the decrease.
+   Added decisions preserve final floppy instruction limits, text capture
+   failures, buffer lifetimes, real Setup readiness and POST detection.
+   Named video wait checks replace old names. The high video test score
+   reflects retained register cases in one test entry.
+5. Analyzability passed. S6 documents probe lifecycle and cleanup. S8
+   covers DMA rollback, port collision and both strict compiler matrices.
+6. Performance accepted with limits. S7 App work was 1077.202 s.
+   S8 cached build was 16.471 s and continuation 239.982 s. The roughly
+   five-minute combined estimate is not a measured fresh run. No isolated
+   App, shared minute or four-slot budget certification.
+7. Test correspondence passed. See S4, S5, S7 and S8 failure records.
+   Final S8 selection reconciles 1445 executed, 30 resumed and 82
+   equivalent rows. All 85 removals align with the owner retirement.
+   No extra archival rerun.
+
+### C function review
+
+Source-level C and header definitions across both snapshots, without
+macro expansion. Count one plus if, loop conditions, case, ternary,
+and short-circuit operators excluding comments and literals. Changed
+function scores total 5362/1997 with maximum 261/243. A dash means
+absent. The table includes removed source files for historical audit.
+
+| File | Before/after |
+| --- | --- |
+| src/app-mydeskpro386/d4_memory.c | mydeskpro386\_d4\_apply\_control 6/-, mydeskpro386\_d4\_setup\_blocks\_extension 2/-, mydeskpro386\_d4\_setup\_read 3/-, mydeskpro386\_d4\_setup\_write 2/-, mydeskpro386\_d4\_setup\_query 2/-, mydeskpro386\_d4\_control\_read 14/-, mydeskpro386\_d4\_control\_write 11/-, mydeskpro386\_d4\_control\_query 7/-, mydeskpro386\_d4\_parity\_fault 3/-, mydeskpro386\_d4\_memory\_write\_observer 4/-, mydeskpro386\_d4\_memory\_config\_is\_valid 2/-, mydeskpro386\_d4\_memory\_configure 8/-, mydeskpro386\_d4\_memory\_reset 3/- |
+| src/app-mydeskpro386/d4_platform.c | mydeskpro386\_d4\_platform\_create 17/-, mydeskpro386\_d4\_platform\_destroy 4/-, mydeskpro386\_d4\_platform\_configure\_memory 2/-, d4\_board\_reset 5/-, d4\_board\_refresh\_nmi 1/-, d4\_board\_finalize 1/-, mydeskpro386\_d4\_platform\_binding 1/-, mydeskpro386\_d4\_platform\_reset\_latches 2/-, mydeskpro386\_d4\_platform\_after\_pit\_reset 2/-, mydeskpro386\_d4\_platform\_reset\_refresh 2/-, d4\_timer\_status 4/-, d4\_refresh\_output 6/-, mydeskpro386\_d4\_platform\_cpu\_hold\_asserted 4/-, mydeskpro386\_d4\_platform\_kbc\_command 9/-, mydeskpro386\_d4\_platform\_refresh\_request 4/-, mydeskpro386\_d4\_platform\_refresh\_complete 3/-, mydeskpro386\_d4\_platform\_refresh\_nmi 8/-, d4\_failsafe\_output 3/-, d4\_port\_read 6/-, d4\_port\_write 7/-, mydeskpro386\_d4\_platform\_clear\_iochk 4/-, mydeskpro386\_d4\_platform\_iochk\_output 2/-, mydeskpro386\_d4\_platform\_report\_iochk 3/-, mydeskpro386\_d4\_platform\_observe 3/- |
+| src/app-mydeskpro386/firmware_map.c | mydeskpro386\_external\_rom\_is\_valid 4/-, mydeskpro386\_external\_rom\_create 11/-, mydeskpro386\_firmware\_configure 5/-, mydeskpro386\_firmware\_reset 2/-, mydeskpro386\_firmware\_provider 1/- |
+| src/app-mydeskpro386/machine_config.c | mydeskpro386\_core\_config\_initialize 2/-, mydeskpro386\_values\_create 4/- |
+| src/app-mydeskpro386/machine_construction.c | mydeskpro386\_materialize\_controllers 5/-, mydeskpro386\_topology\_materialize 3/-, model40\_selected\_board\_factory 5/-, mydeskpro386\_materialize\_plan 3/- |
+| src/app-mydeskpro386/machine_plan.c | mydeskpro386\_materialize\_profile 13/-, mydeskpro386\_capture\_fdc\_terminal 3/-, mydeskpro386\_configure 1/-, mydeskpro386\_notify 2/-, mydeskpro386\_machine\_plan\_create 3/-, mydeskpro386\_observe 5/- |
+| src/app-mydeskpro386/main.c | main 1/- |
+| src/x86-nxvm/board-base/hdc.c | x86\_nxvm\_board\_hdc\_configure 5/5, hdc\_irq 2/2, hdc\_register 8/8, hdc\_port\_read 5/5, hdc\_port\_write 11/4, hdc\_dma\_read 3/3, hdc\_dma\_write 3/3, hdc\_dma\_terminal 2/2, x86\_nxvm\_board\_hdc\_initialize 15/9, x86\_nxvm\_board\_hdc\_service\_ata\_dma 4/4, x86\_nxvm\_board\_hdc\_reset 3/2, x86\_nxvm\_board\_hdc\_advance\_at 3/2, x86\_nxvm\_board\_hdc\_next\_due\_tick 10/4, x86\_nxvm\_board\_hdc\_clear\_configuration 3/2, x86\_nxvm\_board\_hdc\_irq\_pending 3/2 |
+| src/x86-nxvm/board-base/machine_board.c | x86\_nxvm\_board\_hdc\_topology\_is\_valid 33/26, x86\_nxvm\_board\_configure\_hdc 22/18 |
+| src/x86-nxvm/board-base/machine_plan.c | x86\_nxvm\_board\_plan\_validate 41/38 |
+| src/x86-nxvm/board-base/vadp.c | video\_register 28/25, x86\_nxvm\_board\_vadp\_config\_is\_valid 8/5, x86\_nxvm\_board\_vadp\_configure 40/36 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86\_hdc\_is\_compaq\_wd\_40mb 2/-, x86\_hdc\_current\_head 5/4, x86\_hdc\_lba\_mode 5/4, x86\_hdc\_command\_is\_read 3/2, x86\_hdc\_command\_is\_write 3/2, x86\_hdc\_command\_is\_long 4/3, x86\_hdc\_select\_wd\_step\_rate 3/2, x86\_hdc\_refresh\_compaq\_selection\_status 3/-, x86\_hdc\_resolve\_sector 24/23, x86\_hdc\_load\_sector 16/13, x86\_hdc\_execute\_command 51/47, x86\_hdc\_read 27/24, x86\_hdc\_write 34/34, x86\_hdc\_reset\_controller 5/4 |
+| src/x86-nxvm/chips/video/video.c | x86\_video\_ega\_output\_active 13/9, x86\_video\_ega\_cpu\_memory\_disabled 4/3, x86\_video\_compaq\_b000\_compatibility\_contains 6/-, x86\_video\_ega\_planar\_offset 10/8, x86\_video\_ega\_cpu\_aperture\_contains 3/2, x86\_video\_ega\_underline\_scan 2/1, x86\_video\_ega\_write\_observer 9/8, x86\_video\_ega\_cursor\_phase\_mask 2/-, x86\_video\_ega\_text\_phase\_mask 8/8, x86\_video\_status 27/25, x86\_video\_compaq\_io\_route\_active 6/-, x86\_video\_write\_crtc\_index 4/4, x86\_video\_read\_crtc\_data 5/5, x86\_video\_write\_crtc\_data 9/9, x86\_video\_write\_cga\_lightpen 8/3, x86\_video\_read\_status 14/11, x86\_video\_read\_compaq\_control\_mode 3/-, x86\_video\_write\_compaq\_control\_mode 4/-, x86\_video\_write\_compaq\_miscellaneous\_output 4/-, x86\_video\_read\_compaq\_input\_status\_0 7/-, x86\_video\_write\_compaq\_feature\_control 4/-, x86\_video\_read\_compaq\_environment 3/-, x86\_video\_read\_compaq\_display\_type 3/-, x86\_video\_read\_compaq\_initial\_mode 3/-, x86\_video\_register\_read 36/32, x86\_video\_register\_write 28/25, x86\_video\_configure\_ega\_personality 6/4, x86\_video\_cecg\_config\_is\_valid 6/-, x86\_video\_configure\_cecg 5/-, x86\_video\_reset 14/11, x86\_video\_ega\_cursor\_bounds 7/2, x86\_video\_capture\_planar\_text\_glyphs 2/1, x86\_video\_capture\_text\_snapshot\_from 66/65, x86\_video\_ega\_text\_display\_address 4/-, x86\_video\_ega\_text\_pixel 24/23, x86\_video\_ega\_diagnostic 18/16, x86\_video\_io\_route\_active -/4 |
+| test/app-mydeskpro386/diagnostic/model40/model40_byob_dos_boot_probe.c | vm\_byob\_fdc\_port\_record 3/-, vm\_byob\_hdc\_port\_record 3/-, vm\_byob\_fdc\_terminal\_observe 4/-, vm\_byob\_fdc\_retirement\_record 7/-, vm\_byob\_model40\_video\_retirement\_record 12/-, vm\_byob\_cmos\_retirement\_record 9/-, vm\_byob\_retirement\_sample 204/-, vm\_byob\_retirement\_observe 1/-, vm\_byob\_trace 79/-, vm\_byob\_model40\_memory\_write\_sample 30/-, vm\_byob\_paused\_write\_sample 8/-, vm\_byob\_paused\_sample\_smoke 20/-, vm\_byob\_snapshot\_has 6/-, vm\_byob\_snapshot\_has\_prompt 8/-, vm\_byob\_send\_f1 5/-, vm\_byob\_text\_memory\_has 8/-, vm\_byob\_print\_text\_rows 9/-, vm\_byob\_memory\_has 7/-, vm\_byob\_memory\_equal 5/-, vm\_byob\_snapshot\_checksum 3/-, main 251/- |
+| test/app-mydeskpro386/diagnostic/model40/vm_model40_retirement_capture.c | model40\_capture\_record\_post\_c0\_point 8/-, model40\_capture\_key\_matches 19/-, model40\_capture\_record\_key 6/-, model40\_capture\_form\_name 76/-, model40\_capture\_operand\_name 4/-, model40\_capture\_is\_prefix 12/-, model40\_capture\_opcode\_index 4/-, model40\_capture\_is\_coprocessor\_escape 4/-, model40\_capture\_group\_extension 17/-, model40\_capture\_form\_matches 23/-, model40\_capture\_record\_post\_c0\_io 10/-, model40\_capture\_record\_d4\_timer\_io 10/-, model40\_capture\_c0a\_reached 6/-, model40\_capture\_has\_fdc\_read\_data 9/-, model40\_capture\_observe 100/-, model40\_capture\_emit\_terminal\_bytes 5/-, model40\_capture\_emit 3/-, model40\_capture\_emit\_post\_c0\_history 9/-, model40\_capture\_emit\_d4\_timer\_history 5/-, model40\_capture\_create\_session 15/-, model40\_capture\_synthetic\_c0\_smoke 12/-, model40\_capture\_synthetic\_key\_mapping\_smoke 5/-, model40\_capture\_synthetic\_c0a\_smoke 13/-, model40\_capture\_synthetic\_fdc\_read\_data\_smoke 6/-, model40\_capture\_synthetic\_c1\_transfer\_smoke 9/-, main 182/- |
+| test/app-mydeskpro386/integration/ini_cmos_seed_smoke.c | main 7/- |
+| test/app-mydeskpro386/integration/model40_frame_start_smoke.c | observe\_frame 6/-, wait\_for\_frame 4/-, main 18/- |
+| test/app-mydeskpro386/integration/product/vm_model40_console_ini_smoke.c | main 3/- |
+| test/app-mydeskpro386/support/d4_platform_interface.h | model40\_d4\_factory 2/-, mydeskpro386\_d4\_platform\_attach 3/- |
+| test/app-mydeskpro386/support/model40_interface.h | vm\_test\_model40\_d4\_observe 4/- |
+| test/app-mydeskpro386/support/model40_session_assets_interface.h | vm\_model40\_fixture\_machine\_create\_from\_assets 5/-, vm\_model40\_fixture\_cmos\_seed 2/-, vm\_model40\_fixture\_create\_bytes\_with\_floppy\_format 1/-, vm\_model40\_fixture\_create\_bytes 1/-, vm\_model40\_fixture\_create 1/- |
+| test/app-mydeskpro386/support/profile_interface.h | vm\_test\_profile\_construction 2/-, vm\_test\_profile\_is\_model40 2/-, vm\_test\_profile\_model40\_rom 2/- |
+| test/app-mydeskpro386/unit/d4_memory_transaction_smoke.c | observe\_iochk 2/-, configure\_d4\_memory 10/-, exercise\_d4\_memory 7/-, filler\_read 1/-, filler\_write 1/-, filler\_query 1/-, filler\_observer 1/-, filler\_fault 1/-, run\_case 31/-, main 4/- |
+| test/app-mydeskpro386/unit/d4_port_b_assembly_smoke.c | d4\_test\_ports 3/-, port\_assembly\_attach\_d4 3/-, main 2/- |
+| test/app-mydeskpro386/unit/d4_prefetch_locality_smoke.c | d4\_advance 8/-, test\_cpu\_prefetch\_grant 1/-, d4\_trace 7/-, main 19/- |
+| test/app-mydeskpro386/unit/d4_refresh_deadline_smoke.c | main 31/- |
+| test/app-mydeskpro386/unit/d4_refresh_fixture.c | test\_model40\_refresh\_set\_pending 1/-, test\_model40\_refresh\_is\_pending 1/-, test\_model40\_refresh\_hold\_matches 2/-, test\_model40\_refresh\_reset\_is\_clear 3/- |
+| test/app-mydeskpro386/unit/machine_d4_refresh_hold_smoke.c | refresh\_trace 4/-, refresh\_dma\_read 3/-, refresh\_program\_dma\_channel2 1/-, refresh\_find\_transaction\_after 7/-, refresh\_find\_hold\_after 6/-, refresh\_has\_cpu\_transaction\_between 7/-, refresh\_non\_d4\_contract 12/-, main 54/- |
+| test/app-mydeskpro386/unit/model40_dma_deadline_smoke.c | configure 2/-, main 2/- |
+| test/app-mydeskpro386/unit/model40_floppy_geometry_smoke.c | main 28/- |
+| test/app-mydeskpro386/unit/model40_plan_smoke.c | main 7/- |
+| test/app-mydeskpro386/unit/model40_rom_layout_smoke.c | vm\_model40\_rom\_read 2/-, main 21/- |
+| test/app-mydeskpro386/unit/mydeskpro386_d4_platform_smoke.c | core\_machine\_port\_b\_exclusivity 14/-, read\_refresh\_count 1/-, mydeskpro386\_d4\_speed\_command\_contract 14/-, main 133/- |
+| test/app-mydeskpro386/unit/vm_model40_byob_boot_media_smoke.c | main 11/- |
+| test/app-mydeskpro386/unit/vm_model40_byob_smoke.c | refresh\_count\_matches 4/-, advance\_to\_first\_pit\_edge 12/-, short\_video\_copy\_is\_bounded 6/-, observation\_argument\_contract 5/-, main 55/- |
+| test/app-mydeskpro386/unit/vm_model40_cecg_cpu_video_gate_smoke.c | main 6/- |
+| test/app-mydeskpro386/unit/vm_model40_cecg_feature_environment_smoke.c | main 14/- |
+| test/app-mydeskpro386/unit/vm_model40_cecg_input_status_smoke.c | main 6/- |
+| test/app-mydeskpro386/unit/vm_model40_cecg_io_base_smoke.c | main 10/- |
+| test/app-mydeskpro386/unit/vm_model40_cecg_odd_even_smoke.c | vm\_model40\_cecg\_session\_write 1/-, vm\_model40\_cecg\_select\_ega\_320 1/-, main 18/- |
+| test/app-mydeskpro386/unit/vm_model40_cecg_smoke.c | main 15/- |
+| test/app-mydeskpro386/unit/vm_model40_cmos_seed_smoke.c | vm\_model40\_cmos\_read 1/-, vm\_model40\_cmos\_write 1/-, vm\_model40\_cmos\_checksum\_is\_valid 3/-, vm\_model40\_cmos\_seed\_matches 9/-, vm\_model40\_cmos\_seed\_bytes 2/-, vm\_model40\_cmos\_seed\_session\_create 2/-, main 17/- |
+| test/app-mydeskpro386/unit/vm_model40_composition_smoke.c | model40\_clock\_inputs\_match 17/-, main 93/- |
+| test/app-mydeskpro386/unit/vm_model40_d4_a20_reset_smoke.c | main 17/- |
+| test/app-mydeskpro386/unit/vm_model40_d4_compatibility_smoke.c | vm\_model40\_d4\_read 2/-, main 24/- |
+| test/app-mydeskpro386/unit/vm_model40_d4_map_smoke.c | read\_byte 2/-, write\_byte 1/-, write\_word 1/-, read\_word 2/-, main 2/- |
+| test/app-mydeskpro386/unit/vm_model40_d4_parity_smoke.c | d4\_parity\_capture\_registration 3/-, read\_byte 1/-, write\_byte 1/-, main 24/- |
+| test/app-mydeskpro386/unit/vm_model40_dma_smoke.c | main 15/- |
+| test/app-mydeskpro386/unit/vm_model40_fdc_smoke.c | floppy\_channel\_matrix 16/-, model40\_fdc\_command 4/-, model40\_fdc\_result 7/-, model40\_fdc\_write\_dma2 9/-, main 140/- |
+| test/app-mydeskpro386/unit/vm_model40_hdc_smoke.c | read\_first\_sector 29/-, main 10/- |
+| test/app-mydeskpro386/unit/vm_model40_machine_contract_smoke.c | model40\_kbc\_extension\_contract 19/-, main 109/- |
+| test/app-mynes/diagnostic/owner_rom_probe.c | probe 8/7 |
+| test/app-mynes/unit/core/snapshot_smoke.c | reject\_unchanged 1/1, invalid\_fields 2/2, mapper\_restore 15/14, reject\_against -/1 |
+| test/app-myob300/integration/desktop_native.c | capture 35/36, start 9/9, close\_probe 14/15, wmain 36/39 |
+| test/app-myraidenii/unit/core/graphics_smoke.c | graphics\_tile\_layers 20/12 |
+| test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c | qualify\_guest 27/28 |
+| test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c | wait\_for\_prompt 12/12 |
+| test/app-nxvm/integration/dos/nxvm_dos_keyboard_smoke.c | vm\_dos\_keyboard\_has\_text 6/6, vm\_dos\_keyboard\_has\_prompt 7/7, vm\_dos\_keyboard\_report\_failure 7/7 |
+| test/app-nxvm/integration/dos/nxvm_dos_mem_fault_smoke.c | vm\_dos\_mem\_fault\_has\_prompt 7/7 |
+| test/app-nxvm/integration/dos/nxvm_dos_prompt_smoke.c | has\_dos\_prompt 8/8 |
+| test/app-nxvm/unit/firmware/floppy_smoke.c | run\_to 6/8, check 73/73 |
+| test/app-runos/integration/product/native.c | boot\_sp2 11/11 |
+| test/x86-core-soft/machine/machine_prefetch_locality_smoke.c | cecg\_aperture\_wait\_contract 3/-, d4\_cecg\_memory\_class\_contract 2/-, cecg\_port\_wait\_contract 6/-, main 2/2, video\_aperture\_wait\_contract -/3, video\_memory\_class\_contract -/2, video\_port\_wait\_contract -/6 |
+| test/x86-nxvm/board-base/at_assembly_smoke.c | topology\_values 11/10 |
+| test/x86-nxvm/board-base/board_compaq_cecg_contract_smoke.c | invalid\_cecg\_is\_failure\_atomic 3/-, main 14/- |
+| test/x86-nxvm/board-base/board_compaq_cecg_cpu_video_gate_smoke.c | query\_route 2/-, main 6/- |
+| test/x86-nxvm/board-base/board_compaq_cecg_odd_even_page_smoke.c | write 1/-, read 1/-, write\_at 1/-, read\_at 1/-, select\_ega\_320 1/-, select\_ega\_text 1/-, main 42/- |
+| test/x86-nxvm/board-base/board_compaq_hdc_dual_drive_smoke.c | test\_native\_create 3/-, test\_native\_destroy 2/-, x86\_nxvm\_test\_compaq\_hdc\_query 3/-, x86\_nxvm\_test\_compaq\_hdc\_read 6/-, x86\_nxvm\_test\_compaq\_hdc\_write 6/-, x86\_nxvm\_test\_compaq\_hdc\_read\_record 2/-, x86\_nxvm\_test\_compaq\_hdc\_write\_record 2/-, x86\_nxvm\_test\_compaq\_hdc\_format 1/-, x86\_nxvm\_test\_compaq\_hdc\_fdc\_direction 3/-, x86\_nxvm\_test\_compaq\_hdc\_install 5/-, main 75/- |
+| test/x86-nxvm/board-base/board_compaq_hdc_machine_smoke.c | x86\_nxvm\_test\_compaq\_hdc\_machine\_fdc\_query 3/-, x86\_nxvm\_test\_compaq\_hdc\_machine\_fdc\_read 5/-, x86\_nxvm\_test\_compaq\_hdc\_machine\_hdc\_query 3/-, x86\_nxvm\_test\_compaq\_hdc\_machine\_hdc\_read 5/-, main 15/- |
+| test/x86-nxvm/board-base/composition/board_ega_registration_transaction_smoke.c | expect\_routes 4/3, test\_video\_registration\_routes 24/23 |
+| test/x86-nxvm/board-base/composition/port_assembly_fixture.c | port\_assembly\_hdc\_transaction 47/37 |
+| test/x86-nxvm/board-base/hdc_fixture.h | hdc\_observe 2/2 |
+| test/x86-nxvm/board-base/port_assembly_board_fixture.c | test\_port\_assembly\_hdc\_setup 5/3, test\_port\_assembly\_hdc\_try 3/2, test\_port\_assembly\_hdc\_address\_read 1/-, test\_port\_assembly\_fdc\_address\_read 1/- |
+| test/x86-nxvm/chips/hdc/hdc_contract_smoke.c | run\_compaq\_drive\_address 11/-, run\_wd\_parameters 38/36, run\_mfm\_ecc 24/18, main 14/14 |
+| test/x86-nxvm/chips/hdc/hdc_taskfile_smoke.c | main 190/190 |
+| test/x86-nxvm/chips/video/compaq_cecg_contract_smoke.c | main 47/- |
+| test/x86-nxvm/chips/video/compaq_cecg_feature_environment_smoke.c | main 18/- |
+| test/x86-nxvm/chips/video/compaq_cecg_input_status_smoke.c | main 23/- |
+| test/x86-nxvm/chips/video/compaq_cecg_io_base_smoke.c | main 11/- |
+| test/x86-nxvm/chips/video/compaq_cecg_odd_even_page_smoke.c | write 1/-, read 1/-, select\_ega\_320 1/-, main 30/- |
+| test/x86-nxvm/chips/video/compaq_ega_personality_smoke.c | configure\_ega 2/-, main 10/- |
+| test/x86-nxvm/chips/video/ega_planar_smoke.c | ega\_planar\_ram\_gate\_matches 17/15 |
+| test/x86-nxvm/chips/video/ega_sequencer_smoke.c | main 9/9 |
+| test/x86-nxvm/chips/video/video_contract_smoke.c | sequencer\_character\_clock\_deadline\_matches 33/28, programmed\_blank\_endpoints\_match 67/65, planar\_text\_pixels\_match 171/158, planar\_text\_geometry\_matches 41/39, live\_font\_snapshot\_matches 29/26, main 261/243 |
+| test/x86-nxvm/integration/dos/pc_profile_floppy_boot_matrix.c | boot\_text\_has 7/8, boot\_terminal 12/11, boot\_post\_reports\_keyboard\_failure 4/3, main 35/35 |
+| test/x86-nxvm/integration/product_ini_identity_smoke.c | main 36/36 |
+| test/x86-nxvm/machine/support/nxvm_presentation_capture.c | test\_nxvm\_machine\_capture\_presentation 13/9, capture -/6, test\_nxvm\_machine\_capture\_dos\_text -/6 |
