@@ -39,15 +39,32 @@ Governance after S205. Owner approved retiring one Soft pair and
 keeping 17 releases plus RunOS preview. S7 delivered at 3257ddf77.
 P1 admission, Shared P2 rule correction, NXVM P3 record and S8
 admission. Check the four guides, RunOS governance, whitespace and
-remote. No code in Td. Preserve historical receipts and open budgets.
+remote. Closed after Shared 42a0b6bdf. Four guides, RunOS check and remote verified.
 
 ## Active packet
 
-None.
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M5 T605 S8 after S7. |
+| Admission And Approval | Owner approved retirement of Model 40 and 17 formal releases. |
+| Objective | Remove the product, exclusive device paths, registration, tests and release pair. |
+| Non-goals | No guest inputs, frozen edits, lost independent 386 behavior or closure of retained performance work. |
+| Reference Baseline | 3257ddf77, Td S206 and cd982281. |
+| Candidate Proposal | [App scope](../proposals/m5-app-acceptance-performance.md). |
+| Files And ABI Surface | Shared configuration, nonfrozen Board and fixtures, NXVM product, tests and docs. Other App publications only. |
+| Applicable Rules | Execution, architecture, coding, documentation, contribution and task reading sets. |
+| Verification | One Windows Large after code complete, both ABIs, remaining integration tests and frozen hashes. |
+| Expected Markers | Five PC Apps and two other formal products, three WHP variants plus RunOS preview. |
+| Asset Needs | Existing inputs and caches. build/t605 temporary scripts. Two hours, ten minutes idle. |
+| Reporting Requirements | Preserve prior records, explain selection delta and audit remaining owners. |
+| Stop Conditions | Missing surviving coverage, unrelated loss, failed checks or remote mismatch. |
+| Exit Criteria | Active sources and tools clear, verified publication and clean workspace. |
+| Original Owner Request | Retire the specified PC under T605 S8, keep performance obligations. |
+| Similar-Issue Sweep | All consumers, graphs, asset gates, explicit targets Shared, NXVM, MyNES, MyRaidenII, runos. |
 
 ## Status
 
-T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). T605 remains open after S7. No active S.
+T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). T605 S8 active. S7 performance obligations retained.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
