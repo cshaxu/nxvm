@@ -15,7 +15,7 @@ and [TODO](states/TODO.md) for unplanned debt.
 For product work read [Goal](design/GOAL.md), [Architecture](design/ARCHITECTURE.md),
 [Code quality and layout](design/CODING.md), [UI](design/UI.md), [shared architecture](../rules/ARCHITECTURE.md)
 and [coding rules](../rules/CODING.md). Read the [source policy](etc/operations/policy/source-policy.md)
-before research, media or imports.
+before research, media or imports. Follow the [five-disk execution rule](etc/operations/policy/source-policy.md#local-test-disks) for every test round.
 
 Read the [seven review gates](../rules/CODING.md#seven-review-gates),
 [verification tiers](../rules/EXECUTION.md#verification-tiers) and
@@ -53,12 +53,12 @@ files beside the preview. The RunOS build stages the pair in its own output dire
 See [firmware provenance](history/M0-T5-firmware-and-vga.md).
 
 Edit or create runos.ini beside the executable. An empty
-fixed_disk0 or missing INI boots without a disk. For the [local samples](etc/operations/policy/source-policy.md#local-test-disks), select dos.vhd, setup.vhd, installed.vhd or the local XP work disk xp.vhd. Choose a detached fixed
+fixed_disk0 or missing INI boots without a disk. For the [local samples](etc/operations/policy/source-policy.md#local-test-disks), select one of the five required filenames. Choose a detached fixed
 VHD using an unquoted UTF-8 path, absolute or relative to runos.exe.
 
 ```ini
 [media]
-fixed_disk0=installed.vhd
+fixed_disk0=win2k_installed.vhd
 fixed_disk0_mode=overlay
 ```
 
@@ -77,7 +77,7 @@ The ACPI profile requires native local APIC support. No automatic fallback.
 - **overlay** opens the base read-only. Writes use private memory, survive
   guest resets and disappear on exit. There is no merge or sidecar file.
 - **direct** opens the file exclusively and writes guest sectors to the VHD.
-  Use a disposable copy in this mode to keep an installation across launches.
+  Use only for authorized persistent changes on an installed disk.
   This is the default when the mode key is omitted in an existing INI.
 
 Primary IDE exposes the same payload in both modes. PIO remains available.
@@ -88,7 +88,7 @@ mounting the disk in Windows.
 
 In a Windows console, type directly into the guest. On DOS 5.00 press Enter
 at the date and time prompts. At C> try **ver**, **cls** and **dir**.
-On a disposable disk try **echo runos64>runos.txt** and **type runos.txt**.
+In Overlay try **echo runos64>runos.txt** and **type runos.txt**.
 Without a disk expect No bootable device.
 
 Use **Ctrl+Alt+F** to switch between Console and Window in 80x25 text mode and **Ctrl+Alt+D** to send
@@ -117,31 +117,21 @@ For T2 qualification only, run build/.ninja/gcc-x64-release/test/app-runos/runos
 
 ### Owner-media checks
 
-Stage a preview beside firmware and a disposable DOS 5.00 VHD selected in
+Stage a preview beside firmware and dos.vhd selected in Overlay in
 its private INI. Run runos-native-check.exe with the absolute preview path.
 It reads the Windows console after ver, scrolling and cls, checks Window
 pixels, checks capture release by CAM and focus loss, types Ver across a Shift focus reset in Window, verifies each painted letter and the restored Console line, executes the command, requests a DOS reboot via Ctrl+Alt+D,
 pauses and exits.
- From a scratch build
-directory run Node on test/app-runos/integration/storage/dos.cjs with the absolute
-preview EXE and the qualified MS-DOS 5.00 raw image as arguments. This test
-creates its own clone and prints the path. It sets a nonzero MBR disk
-signature on that clone before boot so Windows can identify the volume
-without modifying a read-only disk. The source image stays unchanged. After it exits run the helper
-runos-mount-check.exe with that absolute VHD path from an elevated CMD.
-It attaches read-only without a drive letter, checks RUNOS.TXT and detaches.
-The product itself uses no arguments and never mounts a disk in Windows.
 
-Keep all VHDs in assets/runos. The two Windows 2000 slots are
-setup.vhd (DOS 6.22 with installation files) and installed.vhd.
-Use Overlay on both samples. A DOS trial uses cd ewin2k, cd i386,
-then winnt. A persistent installation requires an available slot
-and private Direct media. Do not overwrite a sample.
+The DOS storage and COM tests use the verified payload of dos.vhd.
+Their working fixtures are removed at exit. Never pass an external
+image. For Windows 2000 setup select win2k_setup.vhd in Overlay and
+enter cd \\EWIN2K\\I386 then winnt without switches.
 
 ### Windows XP Professional SP3 VL installation
 
-Use only the [approved source](proposals/m1-xp.md). Select the private
-4 GiB xp.vhd with Direct and acpi=on. Keep it detached from the host.
+Use only the [approved source](proposals/m1-xp.md). Select winxp_setup.vhd
+with Overlay and acpi=on. Keep it detached from the host.
 At the DOS prompt enter the following commands separately.
 
 ```cmd
@@ -152,12 +142,11 @@ winnt
 Use no installation switches, even if a DOS banner suggests one.
 Confirm the source interactively. Preserve the source partition on
 every boot. Leave existing installed samples and the other guest's
-firmware profile unchanged. Count working media towards the two XP
-slots. Check free space before staging, including all scratch output.
+firmware profile unchanged. Use winxp_installed.vhd for desktop trials.
 
-For VGA graphics, run Node on test/app-runos/integration/product/graphics.cjs from a scratch directory with the preview EXE, qualified DOS 5 raw image and runos-native-check.exe paths. NASM creates a COM fixture on a disposable clone. The guest checks AUX motion and left press and release. The native test checks red, green and blue bands in the Window and returns to DOS with Space. No host pointer injection or installed mouse driver is required.
+For VGA graphics, run Node on test/app-runos/integration/product/graphics.cjs from a scratch directory with the preview EXE and runos-native-check.exe paths. NASM creates a COM fixture on a disposable clone. The guest checks AUX motion and left press and release. The native test checks red, green and blue bands in the Window and returns to DOS with Space. No host pointer injection or installed mouse driver is required.
 
-For pre-NT qualification run Node on test/app-runos/integration/product/qualify.cjs from a scratch directory with the preview EXE and the same DOS 5 raw image. Use a new clone per sample. The COM checks arithmetic, memory, I/O progress and disk data before entering a keyboard loop and masked halt. The controller pauses, resets and verifies the file size. Keep the printed clone directory for investigation.
+For pre-NT qualification run Node on test/app-runos/integration/product/qualify.cjs from a scratch directory with the preview EXE only. The COM checks arithmetic, memory, I/O progress and disk data before entering a keyboard loop and masked halt. The controller pauses, resets and verifies the file size.
 
 ### Windows 2000 Professional SP2 OEM preview
 
@@ -167,7 +156,7 @@ firmware files. In the adjacent runos.ini use
 
 ```ini
 [media]
-fixed_disk0=installed.vhd
+fixed_disk0=win2k_installed.vhd
 fixed_disk0_mode=overlay
 ```
 
@@ -178,12 +167,6 @@ Preparing network connections took about three minutes even without
 a configured NIC. Sign in with the local account set during Setup.
 Ctrl+Alt+P pauses. Resume from the monitor with r and Enter.
 Use Shut down and wait for the safe power-off page before quitting
-through the monitor with q and Enter. Only use direct on a disposable
-writable copy when changes must survive process exit.
-
-For the earlier text-mode checkpoint, point the INI at a separate copy
-of the completed DOS file-copy disk. Select Windows 2000
-Installation/Upgrade. At the F6 storage prompt press **F5** and choose
-**Standard PC**. Automatic HAL selection remains unresolved. See the
-[desktop evidence](history/M1-T8-sp2.md) for limitations.
+through the monitor with q and Enter. See the
+[desktop evidence](history/M1-T8-sp2.md) for the original installation.
 No Windows disk, installation source or credentials ship with the preview.

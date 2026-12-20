@@ -8,19 +8,30 @@ state from Git. Identify test media by edition and digest where available.
 
 ## Local test disks
 
-Keep all project VHDs in assets/runos, including transient fixtures.
-Keep dos.vhd, at most two Windows 2000 disks (setup.vhd and installed.vhd)
-and at most two XP disks. Prefer one 4 GiB XP disk. Do not take backups.
-Keep the disks and runos.ini ignored. Use Overlay normally, Direct only on
-private working media. Reserve peak space before writing and keep the host
-volume at or above 275 GiB free. For work on O: check the available bytes
-before staging, building and starting a guest and during long runs. Stop
-new allocations if projected peak use would breach the floor. A disk
-count limit does not reserve space for another disk. Remove spent fixtures and follow [round cleanup](../../../../rules/EXECUTION.md#build-tree-hygiene).
+RunOS execution rule for manual trials, automated checks and recovery:
+keep exactly these five persistent VHDs directly under assets/runos.
 
-RunOS T12 S5 uses the installed disk directly in Overlay for the SP2
-login check. Keep fixed_disk0_mode=overlay when switching fixed_disk0
-between dos.vhd, setup.vhd and installed.vhd for manual trials. Changes
-vanish on exit. RUNOS_SP2_VHD may point to identical bytes elsewhere.
-The [installed digest](../../../history/M1-T12-ide.md#s5-p3-acceptance)
-is checked before and after execution. Do not use the retired T8 path.
+| File | State |
+| --- | --- |
+| dos.vhd | MS-DOS 5.00 reference |
+| win2k_setup.vhd | DOS 6.22 and EWIN2K setup source only |
+| win2k_installed.vhd | Installed Windows 2000 SP2 OEM |
+| winxp_setup.vhd | DOS 6.22 and XP setup source only, 4 GiB |
+| winxp_installed.vhd | Installed Windows XP SP3, 4 GiB |
+
+Keep both setup disks uninstalled. Use Overlay for trials. Only persist
+verified, authorized changes in place on the intended installed disk.
+Never back up, stage, commit or publish VHDs. Keep runos.ini ignored.
+No path overrides, external raw images, build-tree disks or fallback
+copies. Select by filename beside runos.exe. Never attach a running
+guest disk on the host. Verify the [installed digest](../../../history/M1-T12-ide.md#s5-p3-acceptance)
+before and after the SP2 login check.
+
+Check inventory and peak space before and after every round. Maintain
+at least 275 GiB free on O: throughout, including builds and long runs.
+Stop allocations before projected use breaches the floor. Tests needing
+modified DOS payloads, destructive writes or synthetic disk layouts use
+only private, short-lived .test-* directories inside assets/runos.
+After process exit, including failure, timeout or cancellation, remove
+owned fixtures and verify only the five named disks remain. Follow
+[round cleanup](../../../../rules/EXECUTION.md#build-tree-hygiene).

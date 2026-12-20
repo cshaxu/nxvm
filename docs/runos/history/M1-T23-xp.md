@@ -508,3 +508,29 @@ canonical local inputs. No backups, no tracked images, no change to other
 App fixtures or frozen trees. Verify content and provenance before removal,
 guest boot, Direct isolation, Overlay and cleanup. Include changed tests
 and recovery proof in S6 qualification. Keep the 275 GiB floor.
+
+### S6 five-disk execution record
+
+See the [mandatory local inventory](../etc/operations/policy/source-policy.md#local-test-disks).
+Renamed both Windows 2000 samples and the installed XP sample in place.
+Preserved the installed Windows 2000 selection and Overlay. Retired
+the detached T13 external GUI boot disk after its digest matched.
+Excluded VHDL source files. No disk backups or tracked guest content.
+
+The new 4 GiB fixed XP setup disk contains DOS 6.22, HIMEM, SMARTDRV
+and the approved installation source (7057 files, 612240757 bytes).
+Readback matched. SHA-256 after Overlay:
+400b724e607dec3a23c51aac34bc8a05192a6c4c548f17b6796eefe45aed63a2.
+Both setup guests reached DOS and listed I386/WINNT.EXE under their
+respective source directories. Neither started installation.
+
+Targeted Windows checks with the existing release graph: two empty
+CTest selections earned no credit. Enumerated the RunOS directory and
+ran tests 12 through 20. All nine passed in 60.61 s including native
+DOS, Direct persistence, graphics, PCI, linear, qualification, SP2
+login, VHD and lease. Owner and partial recovery checks passed. An
+inventory overlapped lease cleanup and saw an expired fixture. After
+exit only the five named VHDs remained across repos.hobby, assets
+and tmp on O:. Removed 10662277 bytes of test scratch. Free space
+279.6 GiB. No production or ten-second claim. Keep the test and
+recovery changes for combined S6 technical delivery by owner.
