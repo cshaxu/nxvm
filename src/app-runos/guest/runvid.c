@@ -151,7 +151,11 @@ static VP_STATUS NTAPI power(PVOID context, ULONG id, PVIDEO_POWER_MANAGEMENT st
 static VP_STATUS NTAPI child(PVOID context, PVIDEO_CHILD_ENUM_INFO info,
     PVIDEO_CHILD_TYPE type, PUCHAR data, PULONG id, PULONG unused)
 {
-    return VIDEO_ENUM_NO_MORE_DEVICES;
+    /* One fixed monitor without DDC. No EDID bytes to return. */
+    if (info->ChildIndex != 1u) return VIDEO_ENUM_NO_MORE_DEVICES;
+    *type = Monitor;
+    *id = 1u;
+    return VIDEO_ENUM_MORE_DEVICES;
 }
 
 ULONG NTAPI DriverEntry(PVOID first, PVOID second)
