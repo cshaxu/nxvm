@@ -41,13 +41,22 @@ P1 admission, Shared P2 rule correction, NXVM P3 record and S8
 admission. Check the four guides, RunOS governance, whitespace and
 remote. Closed after Shared 42a0b6bdf. Four guides, RunOS check and remote verified.
 
+## M5 Td S207 governance
+
+Governance after S206 and 401d26224. Owner requested the T606 follow-up
+first in [Queue](QUEUE.md#pending-m5-product-work). P1 restores the
+proposal and aligns the matrix reference. T605 remains closed. Preserve
+the corrected S5 history and allocate numeric work only at admission.
+Documentation only. Reviewed ordering, links, four guides, RunOS checks
+and whitespace. Close on verified master push.
+
 ## Active packet
 
 None.
 
 ## Status
 
-T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). [T605 closure](../history/M5-T605-app-workloads.md#owner-closure) accepted by owner after S8. No performance follow-up queued.
+T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). [T605 closure](../history/M5-T605-app-workloads.md#owner-closure) accepted by owner after S8. The owner subsequently restored the [performance candidate](../proposals/m5-guest-execution-and-isolated-app-budgets.md) ahead of x87.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 

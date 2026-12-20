@@ -138,7 +138,8 @@ Delivered [T604 through S8](../history/M5-T604-deduplication.md#s8-audit-and-clo
 
 T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). Admission 04415055f withdrawn.
 
-1. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
+1. [Guest execution and isolated App budgets](../proposals/m5-guest-execution-and-isolated-app-budgets.md)
+2. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
 Plan stages from evidence at admission. Track context, owner, evidence
 and disposition for each obligation. Resolve blockers before claiming
@@ -153,7 +154,7 @@ preview according to [actual impact](../../rules/EXECUTION.md#outward-deployment
 RunOS-hosted work runs only RunOS integrations.
 
 For production CPU work retain the [execution gates](../../rules/EXECUTION.md),
-including three Standard WHP comparisons and the 19-file matrix.
+including three Standard WHP comparisons and the 17-file matrix plus RunOS preview.
 Compare matched work on one host serially with warmup, alternating
 repeats and all failures. Separate diagnostic and release results.
 The independent x87 candidate remains eligible regardless of default
