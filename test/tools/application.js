@@ -50,7 +50,7 @@ assert(!native.includes('myraidenii') && !native.includes('lib'));
 
 const fs = require('node:fs');
 const path = require('node:path');
-const tree = fs.mkdtempSync(path.resolve(__dirname, '../../build/registration-'));
+const tree = fs.mkdtempSync(path.resolve(process.env.NXVM_TEST_OUTPUT || path.join(__dirname, '../../build'), 'registration-'));
 try {
     fs.writeFileSync(path.join(tree, 'registrations.txt'),
         'lib|test/lib|80\nx86-core-soft|test/x86-core-soft|194\nx86-core-soft|owners/x86-core-soft|1\n');

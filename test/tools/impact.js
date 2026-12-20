@@ -32,7 +32,7 @@ assert.deepEqual(selected([...whp, 'src/app-mypc110/main.c']), [...native, ...so
 assert.deepEqual(selected(['src/x86-core-base/machine.h']), [...native, ...soft]);
 assert.deepEqual(receivers(whp, roster, true, false).outputs, roster);
 
-const root = fs.mkdtempSync(path.resolve(__dirname, '../../build/impact-'));
+const root = fs.mkdtempSync(path.resolve(process.env.NXVM_TEST_OUTPUT || path.join(__dirname, '../../build'), 'impact-'));
 const previous = process.cwd();
 try {
     process.chdir(root);

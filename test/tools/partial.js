@@ -7,7 +7,7 @@ const path = require('node:path');
 const { session } = require('../../tools/shared/recovery.js');
 const { hash } = require('../../tools/shared/publication.js');
 
-const root = fs.mkdtempSync(path.resolve(__dirname, '../../build/partial-'));
+const root = fs.mkdtempSync(path.resolve(process.env.NXVM_TEST_OUTPUT || path.join(__dirname, '../../build'), 'partial-'));
 const row = { id: 'x64-default', task: 'unit-sample', group: 'unit',
     owner: 'x86-core-soft', expected: ['a', 'b', 'c'], locks: [] };
 const tests = new Map(row.expected.map(name => [name, { name, command: ['probe'], properties: [] }]));

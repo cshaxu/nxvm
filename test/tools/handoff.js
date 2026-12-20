@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { git, head, branch, inputs, handoff } = require('../../tools/shared/handoff.js');
 const cwd = process.cwd();
-const root = fs.mkdtempSync(path.resolve(__dirname, '../../build/handoff-'));
+const root = fs.mkdtempSync(path.resolve(process.env.NXVM_TEST_OUTPUT || path.join(__dirname, '../../build'), 'handoff-'));
 async function exercise() {
     process.chdir(root);
     git('init', '--bare', 'remote');

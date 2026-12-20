@@ -50,7 +50,7 @@ const { cmake, ctest } = require('../../tools/shared/cmake.js');
 // A root and a nested registration from one graph run concurrently.
 // Relative file arguments fail if either test's working directory moves.
 async function isolatedWriters() {
-    const dir = fs.mkdtempSync(path.resolve(__dirname, '../../build/ctest-'));
+    const dir = fs.mkdtempSync(path.resolve(process.env.NXVM_TEST_OUTPUT || path.join(__dirname, '../../build'), 'ctest-'));
     const graph = path.join(dir, 'graph');
     const other = path.join(dir, 'other');
     const leaf = path.join(graph, 'nested');

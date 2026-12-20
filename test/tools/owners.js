@@ -8,7 +8,7 @@ const { hash } = require('../../tools/shared/publication.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const id = 'x64-default';
-const root = fs.mkdtempSync(path.resolve(__dirname, '../../build', 'owner-check-'));
+const root = fs.mkdtempSync(path.resolve(process.env.NXVM_TEST_OUTPUT || path.join(__dirname, '../../build'), 'owner-check-'));
 const names = ['nxvm', 'mynes', 'myob300'];
 const inputs = names.map(name => [name, { name, command: [process.execPath],
     properties: [{ name: 'LABELS', value: [name, 'unit'] }] }]);
@@ -37,6 +37,25 @@ function checkEquivalence() {
     assert.deepEqual(plan[1].expected, [source, probe]);
 }
 
+function checkGenerated() {
+    const name = 'lib.component-dag-relative-include';
+    const selected = ['x64-default.lib', 'x86-default.lib'].map(id => ({ id, name, group: 'unit' }));
+    const files = [];
+    const graphs = new Map(selected.map(({ id }) => {
+        const cwd = root + '/negative/' + id;
+        const work = cwd + '/fixtures/relative';
+        fs.mkdirSync(work, { recursive: true });
+        files.push(work + '/input.h');
+        fs.writeFileSync(files.at(-1), 'original');
+        const command = ['cmake', '-DLIBRARY_ROOT:PATH=' + work, '-P', 'verify.cmake'];
+        const properties = [{ name: 'LABELS', value: ['lib', 'unit'] }, { name: 'WORKING_DIRECTORY', value: cwd }];
+        return [id, new Map([[name, { name, properties, command }]])];
+    }));
+    assert.equal(partition(selected, graphs).length, 1);
+    fs.writeFileSync(files[1], 'changed');
+    assert.equal(partition(selected, graphs).length, 2);
+}
+
 function checkNative() {
     const name = 'lib.types/example';
     const ids = ['x64-default.lib', 'x86-default.lib'];
@@ -56,6 +75,7 @@ function checkNative() {
 
 async function check() {
     checkNative();
+    checkGenerated();
     checkEquivalence();
     assert.deepEqual(requests.map(r => r.owner), names);
     const { split } = require('../../tools/shared/schedule.js');

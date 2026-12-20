@@ -1,5 +1,8 @@
 'use strict';
 
+const fs = require('node:fs');
+const path = require('node:path');
+const { hash } = require('./publication.js');
 const { apps } = require('./layers.js');
 const packages = ['lib', 'emulator', 'x86-debug', 'x86-ibmpc',
     'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'x86-nxvm'];
@@ -39,7 +42,8 @@ const probes = new Set(['lib.test-registration', 'lib.types-layout-selftest', 'l
 
 // The following source checks read absolute inputs. Their only graph-local
 // state is a disposable verifier sandbox. Never fold executable tests.
-const checks = new Set(['lib.types-layout', 'lib.test-boundaries',
+const checks = new Set(['repository.windows-receipts', 'repository.registration-formats',
+    'mynes.core.snapshot-fields', 'lib.types-layout', 'lib.test-boundaries',
     ...['line-endings', 'component-headers', 'decoder-80186-ledger',
     'decoder-protected-ledger', 'myob300-desktop-data', 'build-cleanup', 'coverage',
     'publication', 'handoff', 'impact', 'application', 'owners'].map(n => 'repository.' + n)]);
@@ -57,7 +61,22 @@ const sources = new Set([
     'x86-core-soft.cpu/host-arithmetic-boundary', 'x86-core-soft.cpu/stack-frame-boundary',
     'x86-core-soft.machine/chip-boundary'
 ]);
+const scratch = new Map([
+    ['repository.cpu-timing-manifest', ''],
+    ['repository.headless-run-behavior', ''],
+    ['myraidenii.unit.tools.rom-inventory', '/rom-inventory']
+]);
+
+const fixtureDirs = new Map([
+    ['lib.component-dag-forbidden-include', 'dag'],
+    ['lib.component-dag-relative-include', 'relative'],
+    ['lib.component-dag-unknown-include', 'unknown'],
+    ['lib.component-control-ownership', 'control'],
+    ['lib.kvm-naming-forbidden', 'naming']
+]);
+
 const workDirs = new Map([
+    ['unit.nxvm-firmware-embedding', 'test/nxvm-firmware-embedding'],
     ['x86-nxvm.cpu-bus-boundary-negative', 'cpu-bus-boundary-negative'],
     ['unit.fdc-boundary-negative', 'fdc-boundary-negative'],
     ['x86-nxvm.test-route-partition-negative', 'route-partition-probe'],
@@ -76,7 +95,23 @@ const probeDirs = new Map([
 function equivalence({ name, command, properties }, target) {
     const cwd = properties.find(p => p.name === 'WORKING_DIRECTORY')?.value;
     let work;
-    if (!checks.has(name)) {
+    let fixture;
+    if (scratch.has(name)) {
+        work = cwd + scratch.get(name);
+        if (command.at(-1) !== work) return;
+    } else if (fixtureDirs.has(name)) {
+        // Generated negative inputs are only equivalent with the same
+        // complete relative file set and bytes. Never erase a runner path.
+        const root = cwd + '/fixtures/' + fixtureDirs.get(name);
+        const variable = name === 'lib.kvm-naming-forbidden' ? 'KVM_NAMING' : 'LIBRARY';
+        work = '-D' + variable + '_ROOT:PATH=' + root;
+        if (!command.includes(work)) return;
+        fixture = fs.readdirSync(root, { recursive: true, withFileTypes: true })
+            .map(entry => {
+                const file = path.join(entry.parentPath, entry.name);
+                return [path.relative(root, file), entry.isDirectory() ? null : hash(file)];
+            }).sort();
+    } else if (!checks.has(name)) {
         if (!command.includes('-P')) return;
         if (target === 'lib' && probes.has(name)) work = '-DTEST_WORK_DIR=' + cwd;
         else if (probeDirs.has(name)) work = '-DPROBE_ROOT=' + cwd + '/' + probeDirs.get(name);
@@ -84,7 +119,7 @@ function equivalence({ name, command, properties }, target) {
         else if (!sources.has(name) && name !== target + '.test-types-boundary') return;
         if (work && !command.includes(work)) return;
     }
-    return JSON.stringify([target, name, command.filter(arg => arg !== work),
+    return JSON.stringify([target, name, fixture, command.map(arg => arg === work ? null : arg),
         properties.filter(p => p.name !== 'WORKING_DIRECTORY')]);
 }
 
