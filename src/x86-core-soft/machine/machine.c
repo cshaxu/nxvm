@@ -286,6 +286,7 @@ lib_status x86_core_machine_execute_budget(
                 if (reset != X86_CORE_CPU_RESET_NONE)
                     return x86_core_machine_processor_reset(machine, reset, result);
             }
+            if (machine->yield_budget && !machine->cpu_retirement_wait_pending) break;
             const lib_u64 refresh = x86_core_machine_refresh_budget(machine,
                 budget.ticks == 0u ? 0u : budget.ticks - result->ticks);
             if (refresh != 0u) {

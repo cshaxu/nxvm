@@ -383,6 +383,7 @@ lib_status x86_core_machine_run(x86_core_machine *machine,
         if (budget.instructions != 0u &&
             machine->retirement_time_contract == X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE)
             return LIB_STATUS_UNSUPPORTED;
+        machine->yield_budget = LIB_FALSE;
         status = x86_core_machine_execute_budget(machine, budget, result);
         if (machine->lifecycle != X86_CORE_MACHINE_FAULTED) return status;
     }
@@ -430,6 +431,11 @@ lib_status x86_core_machine_stop_run(x86_core_machine *machine,
     x86_core_machine_trace_record(machine, X86_CORE_MACHINE_TRACE_STOP, 0u, 0u,
         (lib_u32)result->reason);
     return LIB_STATUS_OK;
+}
+
+void x86_core_machine_yield_budget(x86_core_machine *machine)
+{
+    machine->yield_budget = LIB_TRUE;
 }
 
 lib_status x86_core_machine_request_stop(x86_core_machine *machine)

@@ -99,6 +99,7 @@ struct x86_core_machine {
     x86_core_machine_lifecycle lifecycle;
     lib_atomic_i32 stop_requested;
     lib_atomic_i32 destroy_pending;
+    lib_bool yield_budget;
     lib_bool finalizing;
     lib_bool resetting;
     lib_u32 fault_detail;

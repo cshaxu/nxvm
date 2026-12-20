@@ -480,6 +480,7 @@ lib_status x86_core_machine_execute_budget(x86_core_machine *machine,
             reason = X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
             break;
         }
+        if (machine->yield_budget) break;
     }
     if (status == LIB_STATUS_OK && cpu->local_apic && cpu->vp != LIB_NULL)
         status = whp_partition_time(cpu->vp, LIB_FALSE);

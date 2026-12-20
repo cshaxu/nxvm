@@ -217,6 +217,31 @@ static void stop_clock_contract(x86_core_machine_executor_config config, lib_boo
     lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK);
 }
 
+static lib_status yield_output(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+{
+    probe *test = owner;
+    x86_core_machine_yield_budget(test->machine);
+    return output(owner, port, bytes, value);
+}
+
+/* Two START-like writes in one generous budget must return separately.
+ * The third run must reach HLT without replaying either write. */
+static void check_yield(probe *test)
+{
+    const lib_u8 code[] = {0xfa,0xb0,0x42,0xe6,0x80,0xe6,0x80,0xf4};
+    x86_core_machine_run_result result;
+    lib_test_assert(x86_core_machine_reset(test->machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_memory_write(test->machine, 0x100u, code, sizeof(code)) ==
+        LIB_STATUS_OK);
+    for (lib_u32 i = 0; i < 3u; ++i) {
+        lib_test_assert(x86_core_machine_run(test->machine,
+            (x86_core_machine_run_budget){.ticks = 25000000u}, &result) == LIB_STATUS_OK);
+        lib_test_assert(test->writes == (i == 0u ? 1u : 2u));
+        lib_test_assert(result.reason == (i < 2u ? X86_CORE_MACHINE_STOP_BUDGET :
+            X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT));
+    }
+}
+
 /* 16-bit protected mode. Load ES from selector 18h at 0008:012b.
  * Normal completion and the two fault gates leave distinct RAM markers. */
 static void reload_contract(x86_core_machine_executor_config config, lib_bool compatible)
@@ -246,11 +271,15 @@ static void reload_contract(x86_core_machine_executor_config config, lib_bool co
     lib_test_assert(x86_core_machine_neutral_create(&config, &test.machine) == LIB_STATUS_OK);
     x86_core_machine *machine = test.machine;
     lib_test_assert(x86_core_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
+    const x86_core_machine_port_provider ports = {.write = yield_output};
+    lib_test_assert(x86_core_machine_install_port_provider(machine, 0x80u, 0x80u,
+        &ports, &test) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_register_immutable_rom_mapping(machine,
         0xf0000u, rom, sizeof(rom)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_register_immutable_rom_mapping_reset_window(
         machine, 0xf0000u, 0xfffff000u, sizeof(rom)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
+    if (!compatible) check_yield(&test);
     for (lib_u8 valid = 0u; valid < 2u; ++valid) {
         lib_u8 marker[4] = {0};
         x86_core_machine_run_result result;

@@ -300,6 +300,11 @@ lib_status x86_core_machine_run(
  * before resetting or destroying the Machine. */
 lib_status x86_core_machine_request_stop(x86_core_machine *machine);
 
+/* Executor-thread device callback only. End this run at the next service
+ * boundary (STOP_BUDGET unless superseded by another stop reason). No
+ * reset, asynchronous cancellation or carry into a later run. */
+void x86_core_machine_yield_budget(x86_core_machine *machine);
+
 /* Selected bus adapters drive this level at deterministic guest-time boundaries. */
 lib_status x86_core_machine_set_dma_bus_ready(x86_core_machine *machine, lib_i32 ready);
 lib_status x86_core_machine_set_cpu_bus_ready(x86_core_machine *machine, lib_i32 ready);
