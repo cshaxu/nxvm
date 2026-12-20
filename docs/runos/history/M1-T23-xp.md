@@ -965,3 +965,51 @@ console mode and exited before graphics. Exclude from measurements.
 operands including other ports. The menu took 13.332 s with zero
 DMA faults. No boot gain established. Keep production probing bounded.
 No candidate from these probes selected for the joint gate.
+
+### S9 P6 secondary ATA detection and WinMM startup
+
+Owner decision: accept real guest wall-clock waits, fix emulated
+hardware causes. Keep raw end-to-end times including both. Development
+only, using the owner-supplied SP2 OEM installation above. Local
+read-only observation of operating system code and timer state for
+diagnosis. No guest code imported, patched or redistributed.
+
+- 171000: last secondary selects at guest 2093 ms. Kernel I/O timer due
+  3062 ms, renewed accesses at 3064 ms. 172000 identified the ATAPI
+  timer callback. 174000 observed its outstanding probe state (2 then 1)
+  on the unwired channel. The shared port map returns zero for no reader.
+  SP2 ATAPI.SYS at relative 5538h distinguishes FFh/FEh from a responding
+  status. Zero enters the retry path at 5583h (STATUS_RETRY). Timer
+  routine 619Ch resumes that state via 611Ah. No missing disk IRQ.
+- Model pull-ups only on RunOS secondary task file 170h through 177h
+  and alternate status 376h. No new drive, IRQ, guest-specific test in
+  production, shared default or primary DMA change. Prototype 175000
+  secondary accesses 2072 to 2093 ms. Integrated probe 176000 2173 to
+  2193 ms with no next-second retry. Keep the functional regression in
+  the existing PCI guest sequence across resets.
+- 174000 placed the waiting thread at Winlogon return 0100A7D0h.
+  175000 confirmed WINMM PlaySoundW return 77573E16h. Its 30000 ms
+  event limit did not expire. The separate notification thread waits
+  for messages after RegisterDeviceNotificationW returns no handle.
+  USER32 uses SETUPAPI CMP_RegisterNotification and maps a generic
+  failure to 1066, also observed on this thread. WINMM sets a 3000 ms
+  window timer at relative 32F3h and retries on WM_TIMER. Success
+  initializes multimedia and signals the event at 3358h.
+- 176000: no event at guest 4346 ms. At 4366 ms event present, both
+  registrations absent, worker in GetMessage, last error 1066. Main
+  thread waiting in PlaySoundW at 5317 ms. Still no registrations
+  at 7350 ms. Winlogon resumed disk access at 7370 ms, both registrations
+  present and worker error clear at 7380 ms. Thus the idle tail overlaps
+  a guest retry, not an independent fixed 1.83 s sleep. The underlying
+  first registration error is nonspecific. No evidence of a sound device
+  IRQ wait. No service, driver, sound, animation or clock modifications.
+
+Incremental x64 build and resources passed. CTest selection first found
+no tests, then reported a stale Node executable (Not Run). Invoked
+the registered windows.cjs pci entry with current Node and unchanged
+arguments. Six PCI CHECKED results across Overlay and Direct on a
+disposable DOS fixture including CF9 and host resets. Resolve the cached
+runtime at joint qualification. Uninstrumented 179000 reached VGA
+3.893 s, linear 6.910 s, button 11.167 s and interactive menu 11.595 s
+from process creation, zero DMA faults. SP2 Overlay digest matched
+before and after. No ten-second or released-preview claim.
