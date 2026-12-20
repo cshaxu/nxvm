@@ -198,6 +198,10 @@ static double paint_time_ms(void)
 static DWORD window_ver(HDC dc, RECT area, COORD start)
 {
     static const WORD scans[] = {0x2f, 0x12, 0x13};
+    /* Host-only Windows key must not stop the machine before VER. */
+    if (!PostMessageW(guest_window, WM_KEYDOWN, VK_LWIN, 0x015b0001) ||
+        !PostMessageW(guest_window, WM_KEYUP, VK_LWIN, 0xc15b0001u))
+        return GetLastError();
     if (!PostMessageW(guest_window, WM_KEYDOWN, VK_SHIFT, 0x002a0001)) return GetLastError();
     for (int i = 0; i < 3; ++i) {
         if (i == 1) {

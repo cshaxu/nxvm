@@ -169,3 +169,15 @@ S3 retains coordinator controls through final release checks.
 
 P1 admission, P2 evidence and review. Keep RunOS-only integration
 and reuse unchanged S1 delivery if hashes agree.
+
+### S3 input correction
+
+The release installed RunVid and restarted into 800x600x32. After
+Display Properties, sending left Windows plus R lost the window during
+the chord and the monitor reported Machine error. Preserve the failure.
+E0 5B exceeds the mapper's 58h limit. Unlike the NXVM input consumer,
+RunOS propagated unsupported mapping to the execution clock. Extend S3
+to RunOS board input and the existing window VER integration. An absent
+key produces no bytes. Preserve scan-set lookup and hardware errors.
+No new key layout, Shared edit or ABI change. P2 correction, P3 refreshed
+preview, P4 evidence after full RunOS and actual desktop checks.

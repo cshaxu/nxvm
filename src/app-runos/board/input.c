@@ -17,6 +17,8 @@ lib_status runos_input(x86_nxvm_board_state *board, const kvm_input_event *event
         if (status != LIB_STATUS_OK) return status;
         x86_nxvm_machine_keyboard_sequence sequence;
         status = x86_nxvm_machine_keyboard_map_kvm_event_for_scan_set(event, scan_set, &sequence);
+        /* A host key outside this keyboard layout produces no guest bytes. */
+        if (status == LIB_STATUS_UNSUPPORTED) return LIB_STATUS_OK;
         if (status != LIB_STATUS_OK || sequence.count == 0u) return status;
         return x86_nxvm_board_keyboard_receive_native_bytes(board, sequence.bytes, sequence.count);
     }
