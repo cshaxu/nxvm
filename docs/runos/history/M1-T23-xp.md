@@ -795,3 +795,37 @@ fixed sleep. Three login gaps measured 1.833, 1.832 and 1.822 s with
 timer is responsible. No guest logon, boot option or disk edits.
 Keep S8 open. Both the ten-second SP2 requirement and combined
 qualification remain outstanding.
+
+### Joint delivery register before S9
+
+S6 P17 4eea1e0d9 retained its independent published evidence above.
+Both guests missed ten seconds. Do not replace those results with
+newer timings. S7 P1 c4752f0a0 covers PAE admission. S8 P1 842f749dd
+records the S7 development handoff. S8 P2 fe985b46e and P3 6713d0cdd
+record sector, wait and XP observations. Development is handed to S9.
+S7 PAE and S8 port implementation, corresponding tests and owner
+commits await joint acceptance with S9. Neither has a release pass.
+
+## S9 interactive boot qualification
+
+| Field | Contract |
+| --- | --- |
+| Identifier Mode | T23 continuation after S8 development. |
+| Admission And Approval | Owner approved joint S7 through S9 delivery with separate conclusions. |
+| Objective | Resolve remaining SP2 delays and verify both released guests within ten seconds each. |
+| Non-goals | No ROM, driver, guest time, services, boot flags or animation changes. |
+| Reference Baseline | S6 release and S7 through S8 development evidence above. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md) with the ten-second amendment. |
+| Files And ABI Surface | Existing S7 and S8 surface, corresponding tests and RunOS records. |
+| Applicable Rules | S7 reading set, five-slot rule and S8 limits. |
+| Verification | Targeted development then one cumulative Windows Large gate. Only RunOS integrations. |
+| Expected Markers | Correct per-disk machine, original graphical boot, DMA fault count, menu response. |
+| Asset Needs | Use existing installed Overlays, no copies. Keep O: above 275 GiB and S7 limits. |
+| Reporting Requirements | Map component commits and accepted build, publish and test receipts to each S. |
+| Stop Conditions | S8 correctness, media, free-space and guest limits. |
+| Exit Criteria | Both released cold processes reach an interactive Start menu within ten seconds each. |
+| Original Owner Request | Continue XP execution optimization and investigate SP2 concurrently. |
+| Similar-Issue Sweep | Distinguish HAL profiles, timer deadlines, device probes and service waits. |
+
+P1 admission, then targeted fixes and joint owner deliveries, final
+receipt mapping and status reconciliation. No archival rerun.

@@ -112,7 +112,9 @@ closed. [T19 inventory](../history/M1-T19-inventory.md) closed.
 
 [T22 ACPI takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed.
 
-[T23 XP](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073.
+[T23 XP](../history/M1-T23-xp.md#s3-acceptance) reopened after S3.
+[S9](../history/M1-T23-xp.md#s9-interactive-boot-qualification) active.
+S7 through S9 await joint qualification. Both ten-second targets remain required.
 
 1. Windows 2000 and XP — paired performance trials and measured fixes.
 2. M1 acceptance — cross-guest stability, regressions, audit and delivery.
