@@ -80,9 +80,9 @@ async function exercise() {
     assert.notEqual(after.fixed, product.fixed);
 
     const original = {}, changed = {};
-    fs.writeFileSync('test/verify_diagnostic.cmake', 'original');
+    fs.writeFileSync('test/register.cmake', 'original');
     await inputs([], original);
-    fs.writeFileSync('test/verify_diagnostic.cmake', 'modified');
+    fs.writeFileSync('test/register.cmake', 'modified');
     await inputs([], changed);
     assert.notEqual(original.probes, changed.probes);
     assert.notEqual(original.fixed, changed.fixed);

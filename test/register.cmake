@@ -1,34 +1,6 @@
 include_guard(GLOBAL)
-include("${CMAKE_CURRENT_LIST_DIR}/../src/lib/verify_diagnostic.cmake")
-
-# Registration only: each corpus still selects its own tests and dependencies.
-function(shared_register_test corpus source)
-    string(REPLACE "/" "-" name "${source}")
-    set(target "${corpus}-test-${name}")
-    set(label "${corpus}")
-    add_executable(${target} ${source}_smoke.c)
-    target_link_libraries(${target} PRIVATE ${ARGN})
-    if(MSVC)
-        target_compile_options(${target} PRIVATE /UNDEBUG)
-    else()
-        target_compile_options(${target} PRIVATE -UNDEBUG)
-    endif()
-    set(work_directory "${CMAKE_CURRENT_BINARY_DIR}/test/${target}")
-    file(MAKE_DIRECTORY "${work_directory}")
-    add_test(NAME ${label}.${source} COMMAND ${target})
-    if(source MATCHES "^integration/")
-        set(kind integration)
-    else()
-        set(kind unit)
-    endif()
-    set_tests_properties(${label}.${source} PROPERTIES LABELS "${kind};${corpus}"
-        TIMEOUT 30 WORKING_DIRECTORY "${work_directory}")
-    string(TOUPPER "${corpus}" upper)
-    string(REPLACE "-" "_" upper "${upper}")
-    set(list_name "SHARED_${upper}_TEST_TARGETS")
-    list(APPEND ${list_name} ${target})
-    set(${list_name} "${${list_name}}" PARENT_SCOPE)
-endfunction()
+# Load portable registration once, then extend the link policy for this graph.
+include("${CMAKE_CURRENT_LIST_DIR}/lib/support/register.cmake")
 
 # Both the source check (inactive configurations) and the configured targets
 # (expanded variables and registration helpers) use this dependency policy.
@@ -66,30 +38,6 @@ function(shared_verify_test_links corpus)
             get_property(links TARGET "${target}" PROPERTY "${property}")
             shared_check_test_links("${corpus}" "${links}")
         endforeach()
-    endforeach()
-endfunction()
-
-# Explicit script/verifier registrations share the same public contract as
-# smoke registrations.  Check it during configure so a missing owner label
-# cannot silently weaken selection in either standalone or embedded builds.
-function(shared_verify_test_registration corpus)
-    shared_verify_test_links("${corpus}")
-    get_property(registered_tests DIRECTORY PROPERTY TESTS)
-    foreach(test_name IN LISTS registered_tests)
-        if(NOT test_name MATCHES "^${corpus}[.]")
-            shared_reject("Shared ${corpus} test has foreign identity: ${test_name}")
-        endif()
-        get_test_property(${test_name} LABELS labels)
-        list(FIND labels unit unit_index)
-        list(FIND labels integration integration_index)
-        list(FIND labels "${corpus}" owner_index)
-        if(owner_index EQUAL -1 OR (unit_index EQUAL -1 AND integration_index EQUAL -1)
-                OR (NOT unit_index EQUAL -1 AND NOT integration_index EQUAL -1))
-            shared_reject("Shared ${corpus} test needs exactly one execution class and owner: ${test_name}")
-        endif()
-        if(NOT unit_index EQUAL -1 AND labels MATCHES "(^|;)(desktop|native_audio)(;|$)")
-            shared_reject("Unit test requires native session: ${test_name}")
-        endif()
     endforeach()
 endfunction()
 

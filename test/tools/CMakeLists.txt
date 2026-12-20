@@ -74,6 +74,11 @@ if(WIN32 AND REPOSITORY_ENABLE_HEADLESS_RUN_TESTS)
         LABELS "checks;repository" TIMEOUT 45)
 endif()
 
+add_test(NAME repository.shared-boundaries COMMAND "${CMAKE_COMMAND}"
+    "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/shared-boundaries"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/shared_boundaries.cmake")
+set_tests_properties(repository.shared-boundaries PROPERTIES LABELS "checks;repository" TIMEOUT 90)
+
 if(WIN32)
     foreach(gate IN ITEMS coverage publication handoff impact application owners)
         add_test(NAME repository.${gate} COMMAND "${REPOSITORY_TEST_NODE}"

@@ -1,7 +1,7 @@
 if(NOT DEFINED TEST_WORK_DIR)
     message(FATAL_ERROR "TEST_WORK_DIR required")
 endif()
-include("${CMAKE_CURRENT_LIST_DIR}/verify_diagnostic.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/lib/support/verify_diagnostic.cmake")
 set(probe "${TEST_WORK_DIR}/test-boundary-probe")
 # A rejected negative probe can bypass individual cleanup; reset this test-owned tree.
 file(REMOVE_RECURSE "${probe}")
@@ -40,6 +40,7 @@ check(x86-core-soft "#include \"x86-nxvm/machine/machine_interface.h\"" "" "Outw
 check(x86-nxvm "#include \"app-nxvm/product_binding_interface.h\"" "" "Outward")
 check(x86-debug "#include \"../emulator/machine_fixture.h\"" "" "Foreign")
 check(x86-debug "" "target_sources(probe PRIVATE ../x86-ibmpc/fixture.c)" "Foreign")
+check(x86-debug "" [=[target_sources(probe PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")]=] "Foreign")
 check(x86-debug "" "target_sources(probe PRIVATE ../emulator/machine_fixture.c)" "Foreign")
 check(x86-debug "" "target_link_libraries(probe PRIVATE x86-nxvm-board-base)" "Outward")
 check(emulator "" "target_link_libraries(probe PRIVATE x86-core-machine)" "Outward")

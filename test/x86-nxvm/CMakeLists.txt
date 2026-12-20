@@ -96,7 +96,7 @@ add_test(NAME x86-nxvm.verifier-negative COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${X86_NXVM_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/verifier-probe"
     -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
 add_test(NAME x86-nxvm.test-manifest COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" -P "${CMAKE_CURRENT_LIST_DIR}/../verify_manifest.cmake")
+    "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
 set_tests_properties(
     x86-nxvm.test-types-boundary
     x86-nxvm.test-ownership

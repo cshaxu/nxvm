@@ -155,6 +155,15 @@ while(pending)
     list(APPEND visited "${path}")
     file(READ "${path}" source)
     string(REGEX REPLACE "#[^\n]*" "" source "${source}")
+    # Only the exact portable helper commands may cross a suite boundary.
+    if(path STREQUAL "${root}/CMakeLists.txt" AND TEST_LAYER MATCHES "^(lib|emulator|x86-debug|x86-ibmpc)$")
+        string(REGEX REPLACE
+            [[include\("\${CMAKE_CURRENT_LIST_DIR}/([.][.]/lib/)?support/register[.]cmake"\)]]
+            "" source "${source}")
+    endif()
+    string(REGEX REPLACE
+        [[-P "\${CMAKE_CURRENT_(LIST|SOURCE)_DIR}/[.][.]/lib/support/verify_(manifest|test_boundaries|types_boundary)[.]cmake"]]
+        "" source "${source}")
     string(APPEND build "\n${source}")
     get_filename_component(directory "${path}" DIRECTORY)
     string(REGEX MATCHALL "[Ii][Nn][Cc][Ll][Uu][Dd][Ee][ \t\r\n]*\\([^)]*\\)" includes "${source}")
@@ -165,7 +174,7 @@ while(pending)
         cmake_path(IS_PREFIX root "${target}" NORMALIZE local)
         if(local)
             list(APPEND pending "${target}")
-        elseif(NOT target STREQUAL "${root}/../register.cmake")
+        else()
             get_filename_component(register "${root}/../register.cmake" ABSOLUTE)
             if(NOT target STREQUAL register)
                 shared_reject("Foreign test build include: ${path}: ${include}")
