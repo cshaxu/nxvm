@@ -35,11 +35,28 @@ and test obligations and the frozen boundary. No code in Td. Closed after Shared
 
 ## Active packet
 
-None.
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New M5 T605 after T604 S13. S1 was already used by withdrawn 04415055f. Resume allocation at S2. |
+| Admission And Approval | Owner requested nine App test workloads and one coordinated Windows qualification after code complete. |
+| Objective | S2 attribute real work, S3 remove redundant setup, observation and polling, S4 qualify and close. |
+| Non-goals | No guest or production behavior changes, frozen edits, extra controls or lowered checks. |
+| Reference Baseline | 59c091776 and 22664a3a. |
+| Candidate Proposal | [Workload ledger](../proposals/m5-app-acceptance-performance.md). |
+| Files And ABI Surface | App tests, shared receiver fixtures, workload evidence and affected Windows releases. No ABI change. |
+| Applicable Rules | Task reading sets, execution, contribution, architecture, coding and documentation. |
+| Verification | Affected Windows Large including both widths, original deadlines, real integrations and frozen IDs. |
+| Expected Markers | Preserve registered checks and observations, original media, release digests and recovery evidence. |
+| Asset Needs | Existing owner inputs and caches. Temporary build/t605 under 100 MiB excluding qualification. Two hours, ten minutes idle. |
+| Reporting Requirements | Per-App JUnit, batch, intervals and phase ledger. Report misses and limits. |
+| Stop Conditions | Lost isolation or coverage, changed media, unsupported speed claim or unverified delivery. |
+| Exit Criteria | Explain each hotspot, preserve evidence for outstanding budgets, verify remote and cleanup. |
+| Original Owner Request | Continuously execute through closure. One combined acceptance, no controls. |
+| Similar-Issue Sweep | Nine Apps and all eight shared package boundaries. S2 admission, S3 technical commits by owner after testing, S4 publication and closure. |
 
 ## Status
 
-T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). T605 pending.
+T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). T605 S2 active.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 

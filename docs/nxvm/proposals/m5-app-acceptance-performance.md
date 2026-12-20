@@ -1,6 +1,6 @@
 # App build and acceptance performance
 
-T605 pending. T604 S9 owns all shared build, integration orchestration and tool overhead. Use its receipts to isolate App workload costs.
+T605 admitted. T604 S9 owns all shared build, integration orchestration and tool overhead. Use its receipts to isolate App workload costs.
 
 ## Scope and dependencies
 
@@ -94,3 +94,29 @@ regressions or missing required evidence. For any remaining miss give
 measured causes, work tried, constraints and an explicit owner-approved
 disposition or named queued successor with scope and acceptance criteria.
 A historical note alone does not discharge the work.
+
+## S2 workload ledger
+
+Baseline 22664a3a. Cumulative supervisor seconds across registered
+Windows variants. Keep unit and integration identities throughout S3.
+S4 reports each disposition and proof from the combined receipt.
+
+| Owner | Unit | Integration | Investigation |
+| --- | ---: | ---: | --- |
+| lib | 44.65 | 18.44 | Preserve pin |
+| emulator | 9.44 | 0 | Preserve pin |
+| x86-debug | 7.92 | 0 | Preserve pin |
+| x86-ibmpc | 6.48 | 0 | Preserve pin |
+| x86-core-base | 4.06 | 0 | Preserve contracts |
+| x86-core-soft | 159.23 | 0 | Preserve timing |
+| x86-core-whp | 1.41 | 8.40 | Preserve execution |
+| x86-nxvm | 146.87 | 0.52 | Review PC observation |
+| mypc110 | 2.88 | 350.53 | Firmware trace and portable desktop |
+| myob300 | 1.32 | 119.09 | Capture and staging |
+| mydeskpro386 | 4.12 | 125.03 | Setup and floppy |
+| nxvm | 18.06 | 100.79 | DOS and control |
+| my5160 | 0.82 | 54.18 | Setup and floppy |
+| my5170 | 1.44 | 46.83 | Setup and floppy |
+| mynes | 16.66 | 55.63 | Mapper ROM and frame checks |
+| myraidenii | 12.99 | 8.38 | Graphics, sound and window |
+| runos | 3.63 | 80.58 | Guest checkpoint and VHD |
