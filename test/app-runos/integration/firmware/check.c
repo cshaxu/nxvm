@@ -1,4 +1,5 @@
 #include "board/pc_interface.h"
+#include "board/resources_interface.h"
 #include "firmware/firmware_interface.h"
 #include "firmware/fwcfg_interface.h"
 #include "lib/types/test_interface.h"
@@ -53,6 +54,25 @@ static void table(x86_core_machine *core, lib_u32 address, const char *name, lib
     verify_sum(data, length);
 }
 
+static void verify_pci_resources(const lib_u8 *dsdt)
+{
+    const lib_u32 bytes = word32(dsdt + 4);
+    /* First _CRS is the PCI root. Check its six descriptors in AML order. */
+    lib_u32 i = 36u;
+    while (i + 4u <= bytes && lib_memory_compare(dsdt + i, "_CRS", 4u)) ++i;
+    lib_test_assert(i + 9u + 110u <= bytes && dsdt[i + 8] == 110u);
+    const lib_u8 *bus = dsdt + i + 9u;
+    const lib_u8 *legacy = bus + 16 + 8;
+    const lib_u8 *io = legacy + 16 + 26;
+    const lib_u8 *memory = io + 16;
+    lib_test_assert(bus[3] == 2u && bus[14] == 1u && bus[16] == 0x47u);
+    lib_test_assert(word32(legacy + 8) == 0x0cf70000u);
+    lib_test_assert(word32(legacy + 26) == 0xa0000u && word32(legacy + 30) == 0xbffffu);
+    lib_test_assert(word32(io + 8) == (RUNOS_PCI_IO_FIRST | (RUNOS_PCI_IO_LAST << 16)));
+    lib_test_assert(word32(memory + 10) == RUNOS_PCI_FIRST &&
+        word32(memory + 14) == RUNOS_PCI_LAST && memory[26] == 0x79u);
+}
+
 static void verify_acpi(x86_core_machine *core)
 {
     static lib_u8 area[131072];
@@ -67,13 +87,14 @@ static void verify_acpi(x86_core_machine *core)
     const lib_u32 fixed = word32(data + 36), apic = word32(data + 40);
     table(core, fixed, "FACP", data);
     lib_test_assert(word32(data + 56) == RUNOS_PM_BASE && data[46] == RUNOS_SCI_IRQ);
-    lib_test_assert(word32(data + 120) == 0xcf9u && data[128] == 6u);
+    lib_test_assert(word32(data + 4) == 116u && data[8] == 1u && word32(data + 112) == 1u);
     const lib_u32 facs = word32(data + 36), dsdt = word32(data + 40);
     lib_test_assert(facs >= 0x07fff000u && !(facs & 63u));
     lib_test_assert(x86_core_machine_memory_read(core, facs, data, 64u) == LIB_STATUS_OK);
     lib_test_assert(!lib_memory_compare(data, "FACS", 4u) && word32(data + 4) == 64u);
     table(core, dsdt, "DSDT", data);
     lib_test_assert(!lib_memory_compare(data + 37, "_S5_", 4u) && data[45] == RUNOS_S5_TYPE);
+    verify_pci_resources(data);
     table(core, apic, "APIC", data);
     lib_test_assert(word32(data + 36) == 0xfee00000u && word32(data + 56) == 0xfec00000u);
     lib_test_assert(word32(data + 68) == 2u && word32(data + 78) == RUNOS_SCI_IRQ &&

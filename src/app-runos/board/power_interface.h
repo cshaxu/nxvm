@@ -8,7 +8,7 @@
 #define RUNOS_S5_TYPE 5u
 
 /* The engine retains this state through board teardown. Only the
- * Machine thread delivers events and observes the shutdown latch. */
+ * Machine thread updates events. The monitor reads the S5 latch after stop. */
 typedef struct runos_power {
     x86_core_machine *core;
     x86_nxvm_board_pic_irq_source *sci;

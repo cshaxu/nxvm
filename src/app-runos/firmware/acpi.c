@@ -2,9 +2,10 @@
 #include "fwcfg_interface.h"
 #include "../board/power_interface.h"
 
-/* ACPI 1.0 root, with a longer FADT for the CF9 reset register.
+/* ACPI 1.0 throughout. The Windows 2000 HAL copies the entire FADT
+ * into its fixed legacy layout. CF9 remains a hardware reset port.
  * SeaBIOS owns allocation and pointer relocation. FACS is 64-byte aligned. */
-enum { FACS = 0, RSDT = 64, FADT = RSDT + 44, MADT = FADT + 244, DSDT = MADT + 84 };
+enum { FACS = 0, RSDT = 64, FADT = RSDT + 44, MADT = FADT + 116, DSDT = MADT + 84 };
 static const char root_name[] = "etc/acpi/rsdp";
 #define TABLES "etc/acpi/tables"
 
@@ -42,11 +43,29 @@ static const lib_u8 aml[] = {
     0x70,0x68,'D','A','T','A',
     /* Scope (_PR) { Processor (CPU0, 0, 0, 0) {} } */
     0x10,18,'_','P','R','_',0x5b,0x83,11,'C','P','U','0',0,0,0,0,0,0,
-    /* Scope (_SB) { Device (PCI0) { Name (_HID, EisaId ("PNP0A03"))
-     * Name (_ADR, Zero) Name (_BBN, Zero) } } */
-    0x10,34,'_','S','B','_',0x5b,0x82,27,'P','C','I','0',
-    0x08,'_','H','I','D',0x0c,0x41,0xd0,0x0a,0x03,
-    0x08,'_','A','D','R',0,0x08,'_','B','B','N',0
+    /* Scope (_SB) { Device (PCI0) { PNP0A03, UID 0, bus 0 } } */
+    0x10,0x43,0x12,'_','S','B','_', 0x5b,0x82,0x4b,0x11,'P','C','I','0',
+    8,'_','H','I','D',0x0c,0x41,0xd0,0x0a,3,
+    8,'_','U','I','D',0, 8,'_','B','B','N',0,
+    /* _CRS: bus zero, CF8 configuration, legacy I/O (including IDE)
+     * and VGA, PCI I/O C000-CFFF and memory 80000000-FEBFFFFF. */
+    8,'_','C','R','S',0x11,0x42,7,0x0a,110,
+    0x88,13,0,2,12,0, 0,0, 0,0, 0,0, 0,0, 1,0,
+    0x47,1,0xf8,12,0xf8,12,1,8,
+    0x88,13,0,1,12,3, 0,0, 0,0, 0xf7,12, 0,0, 0xf8,12,
+    0x87,23,0,0,12,1, 0,0,0,0, 0,0,10,0, 255,255,11,0, 0,0,0,0, 0,0,2,0,
+    0x88,13,0,1,12,3, 0,0, 0,0xc0, 255,0xcf, 0,0, 0,16,
+    0x87,23,0,0,12,1, 0,0,0,0, 0,0,0,0x80, 255,255,0xbf,0xfe, 0,0,0,0, 0,0,0xc0,0x7e,
+    0x79,0,
+    /* PCI0.ISA0 at 00:02.0. Child resources are fixed, edge triggered. */
+    0x5b,0x82,0x45,8,'I','S','A','0', 8,'_','A','D','R',0x0c,0,0,2,0,
+    0x5b,0x82,45,'K','B','D','0', 8,'_','H','I','D',0x0c,0x41,0xd0,3,3,
+    8,'_','C','R','S',0x11,24,10,21,
+    0x47,1,0x60,0,0x60,0,1,1, 0x47,1,0x64,0,0x64,0,1,1, 0x22,2,0, 0x79,0,
+    0x5b,0x82,29,'M','O','U','0', 8,'_','H','I','D',0x0c,0x41,0xd0,15,19,
+    8,'_','C','R','S',0x11,8,10,5, 0x22,0,16, 0x79,0,
+    0x5b,0x82,37,'R','T','C','0', 8,'_','H','I','D',0x0c,0x41,0xd0,11,0,
+    8,'_','C','R','S',0x11,16,10,13, 0x47,1,0x70,0,0x70,0,1,2, 0x22,0,1, 0x79,0
 };
 static lib_u8 tables[DSDT + 36 + sizeof(aml)];
 
@@ -85,7 +104,7 @@ static void checksum(const char *file, lib_u32 offset, lib_u32 start, lib_u32 si
 static void fixed_description(void)
 {
     lib_u8 *f = tables + FADT;
-    header(f, "FACP", 244, 3);
+    header(f, "FACP", 116, 1);
     relocate(tables, TABLES, FADT + 36, FACS);
     relocate(tables, TABLES, FADT + 40, DSDT);
     f[46] = RUNOS_SCI_IRQ;
@@ -95,16 +114,10 @@ static void fixed_description(void)
     f[88] = 4u;
     f[89] = 2u;
     f[91] = 4u;
-    /* No C2/C3. RTC century, legacy devices, 8042, WBINVD and RESET_REG. */
+    /* No C2/C3. RTC century and WBINVD. */
     put(f + 96, 0xffffffffu);
     f[108] = 0x32u;
-    f[109] = 3u;
-    put(f + 112, 0x401u);
-    f[116] = 1u;
-    f[117] = 8u;
-    f[119] = 1u;
-    put(f + 120, 0xcf9u);
-    f[128] = 6u;
+    put(f + 112, 1u);
 }
 
 static void interrupts(void)
@@ -140,7 +153,7 @@ lib_status runos_acpi_install(void)
     lib_memory_copy(tables + DSDT + 36, aml, sizeof(aml));
     checksum(root_name, 8, 0, 20);
     checksum(TABLES, RSDT + 9, RSDT, 44);
-    checksum(TABLES, FADT + 9, FADT, 244);
+    checksum(TABLES, FADT + 9, FADT, 116);
     checksum(TABLES, MADT + 9, MADT, 84);
     checksum(TABLES, DSDT + 9, DSDT, 36u + sizeof(aml));
     lib_status status = runos_fwcfg_add_file(root_name, root, sizeof(root));

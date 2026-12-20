@@ -1,4 +1,5 @@
 #include "controls.h"
+#include "../board/power_interface.h"
 #include "../machine/driver_interface.h"
 #include "emulator/product/monitor_interface.h"
 #include "lib/types/file_interface.h"
@@ -53,11 +54,14 @@ static void note_runtime(void *context, emulator_session_machine_state prior,
     emulator_session_machine_state completed, emulator_session_command_result *out)
 {
     emulator_product_monitor_provider_note_runtime(context, prior, completed, out);
-    if (prior != EMULATOR_SESSION_MACHINE_RUNNING ||
-        completed != EMULATOR_SESSION_MACHINE_PAUSED) return;
+    if (prior != EMULATOR_SESSION_MACHINE_RUNNING) return;
+    const emulator_product_monitor_provider *monitor = context;
+    const runos_engine *engine = monitor->context;
+    if (completed == EMULATOR_SESSION_MACHINE_STOPPED && engine->power && engine->power->shutdown)
+        (void)lib_c_snprintf(out->text, sizeof(out->text), "ACPI S5 power off. Machine stopped.\n");
+    if (completed != EMULATOR_SESSION_MACHINE_PAUSED) return;
 
     /* The executor has now published the last active interval. */
-    const emulator_product_monitor_provider *monitor = context;
     const lib_size used = lib_text_length(out->text);
     char *stats = out->text + used;
     const lib_size available = sizeof(out->text) - used;

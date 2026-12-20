@@ -4,9 +4,6 @@
 
 /* Only populated I/O endpoints claim this board aperture, at construction.
  * Live BAR writes change decoding without rebuilding Machine's port map. */
-#define IO_FIRST 0xc000u
-#define IO_LAST 0xcfffu
-
 static runos_pci_bar *lookup(runos_pci_bus *bus, lib_u16 port)
 {
     for (runos_pci_bar *entry = bus->resources; entry; entry = entry->next) {
@@ -37,7 +34,7 @@ lib_status runos_pci_ports(runos_pci_bus *bus)
     for (runos_pci_bar *entry = bus->resources; entry; entry = entry->next) {
         if (entry->io)
             return x86_core_machine_install_port_provider(bus->core,
-                IO_FIRST, IO_LAST, &provider, bus);
+                RUNOS_PCI_IO_FIRST, RUNOS_PCI_IO_LAST, &provider, bus);
     }
     return LIB_STATUS_OK;
 }
@@ -46,7 +43,7 @@ static lib_bool available(const runos_pci_bus *bus, const runos_pci_bar *bar, li
 {
     const lib_u32 last = base + (bar->bytes - 1u);
     if (bar->io) {
-        if (base < IO_FIRST || last > IO_LAST) return LIB_FALSE;
+        if (base < RUNOS_PCI_IO_FIRST || last > RUNOS_PCI_IO_LAST) return LIB_FALSE;
     } else if (base < RUNOS_PCI_FIRST || last > RUNOS_PCI_LAST) {
         return LIB_FALSE;
     }
