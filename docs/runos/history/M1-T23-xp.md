@@ -710,3 +710,46 @@ owner instruction. No release or ten-second claim.
 | Similar-Issue Sweep | ATA, PCI, PIC, RTC, 8042, FDC and HLT. |
 
 P1 admission then targeted work, combined qualification and owner delivery.
+
+### S8 P2 sector and wait evidence
+
+Owner approved a host-only PIO and adjacent port implementation.
+No Option ROM, guest driver or firmware change. Extend the S8 surface
+to one additive optional Machine port binding and an internal executor
+plan callback. Keep the Soft and WHP public contract identical. The
+ordinary read provider stays mandatory. Rebuild affected consumers.
+
+XP Overlay 89000 observed BAR4 at C000h, PCI command 0103h and 1416
+READ SECTORS commands before the first C8h command. Counted 26392
+string reads and 29412 regular plus 26392 alternate status reads.
+These are exits, not independent elapsed costs. In 91000 the first
+26000 real input requests included 25997 complete RAM sector copies.
+Scalar fallback retained three. Start menu appeared at 11.235 s.
+After resuming to the next IN DX, 93000 saw 2857 alternate status
+exits including writes. Start menu at 10.748 s. XP 97000 suppressed
+the paired PIC write exits but reached menu at 11.376 s. Discard
+eager short-chain probing and the immediate output extension.
+
+Preserve failed 99000. Machine error after the last early sample
+at 1.346 s, no window samples. The observer could quit with status
+zero. Require positive render evidence and reject monitor errors.
+The cause is unresolved. Narrowed candidate 101000 with diagnostic
+failure logging reached VGA 2.620, linear 8.983, Start 10.951 and
+menu 11.168 s. This does not clear the failed observation.
+
+SP2 Overlay 94000 reached VGA 4.236, linear 8.651 and menu 13.751 s.
+100000 reached VGA 4.150, linear 8.451 and menu 13.673 s. The loader
+spent about two seconds polling before graphics. Previous samples
+showed the F8 prompt. After display takeover there was a distinct
+idle interval with about 100 halts per second, next to no disk I/O
+and a disabled login dialog. The secondary channel probe gap was
+0.969 s and 0.985 s with changed absent-device reads. Discard that
+trial. No clock change, skipped input or service suppression.
+
+Store, port map and HDC task file development tests passed after
+correcting the HDC suite invocation. The standalone HDC target did
+not exist and invoking the suite without a case returned 2. The
+first continuation histogram generator failed to parse, corrected
+for 96000. No release, new baseline or ten-second pass. Carry all
+source changes forward for combined acceptance. Keep side proposals
+separate.
