@@ -52,8 +52,12 @@ static void probe(const char *path, lib_u8 mapper, lib_bool text_output)
     lib_test_assert(machine != LIB_NULL && test_core_mapper(machine) == mapper);
     machine_driver_set_turbo(driver, LIB_TRUE);
     machine_driver_set_heartbeat(driver, LIB_TRUE);
-    for (slice = 0u; slice < limit && !test_core_state(machine).trap_valid; ++slice)
+    emulator_machine_driver execution;
+    lib_test_assert(machine_driver_make_driver(driver, &execution) == LIB_STATUS_OK);
+    for (slice = 0u; slice < limit; ++slice) {
         lib_test_assert(machine_driver_run(driver));
+        lib_test_assert(!execution.take_debug_stop(execution.context));
+    }
     check_output(driver, mapper, LIB_FALSE, slice);
     if (text_output) {
         /* Borrow the same PPU revision. Only the running driver owns the machine. */
