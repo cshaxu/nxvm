@@ -8,6 +8,9 @@
 typedef struct runos_vhd {
     lib_storage_medium *medium;
     lib_u32 sectors;
+    /* Single read window owned by this lease, never a write buffer. */
+    lib_u32 first, count;
+    lib_u8 window[64][RUNOS_VHD_SECTOR_BYTES];
 } runos_vhd;
 
 /* Read-only geometry probe before creating the Machine. */

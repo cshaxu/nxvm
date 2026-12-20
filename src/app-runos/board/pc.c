@@ -35,6 +35,7 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
 {
     /* CMOS advertises 640 KiB conventional RAM, the
      * saturated legacy KiB counts and 64 KiB blocks beyond 16 MiB. */
+    const lib_bool legacy_fdc = media && !power;
     x86_nxvm_board_plan_topology topology = {
         .display_present = LIB_TRUE,
         .display = runos_video,
@@ -44,9 +45,20 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
         /* Port B and PIT/speaker wiring only, without RAM parity monitoring. */
         .planar_parity_present = LIB_TRUE,
         .planar_parity = {.port = X86_NXVM_BOARD_PC_AT_PORT_B},
+        /* Legacy ISA PnP probes DOR even without a floppy drive. The SMC
+         * controller has fixed READY inputs and reports reset on IRQ6. */
+        .fdc_present = legacy_fdc,
+        .fdc = {
+            .dor_port = 0x3f2u, .status_port = 0x3f4u, .data_port = 0x3f5u,
+            .direction_port = 0x3f7u, .control_port = 0x3f7u,
+            .irq = RUNOS_FDC_IRQ, .dma_channel = RUNOS_FDC_DMA,
+            .ready_mask = 0x0fu, .dor_readable = LIB_TRUE,
+            .model = X86_FDC_MODEL_SMC_FDC37C665IR,
+            .clock_ticks_per_second = RUNOS_TICKS_PER_SECOND
+        },
         .dma_present = LIB_TRUE,
         .dma = {
-            .fdc_channel = X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND,
+            .fdc_channel = legacy_fdc ? RUNOS_FDC_DMA : X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND,
             .controller_count = X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,
             .cascade_channel = RUNOS_DMA_CASCADE,
             .refresh_disconnected = LIB_TRUE

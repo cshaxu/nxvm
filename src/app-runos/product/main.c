@@ -1,3 +1,6 @@
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0a00
+#endif
 #include "lib/types/file_interface.h"
 #include "config.h"
 #include "controls.h"
@@ -122,6 +125,13 @@ static lib_i32 launch(lib_bool native)
 
 lib_i32 main(void)
 {
+    /* Keep the VP responsive even when the guest window is not foreground.
+     * A scheduling preference only. The host still selects all processors. */
+    PROCESS_POWER_THROTTLING_STATE qos = {
+        .Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION,
+        .ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED
+    };
+    (void)SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &qos, sizeof(qos));
     const lib_bool native = native_console();
     const lib_i32 code = launch(native);
     DWORD processes[2];

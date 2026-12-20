@@ -70,6 +70,8 @@ int main(int argc, char **argv)
     lib_test_assert(runos_vhd_read(&disk, 0xffffffffu, data) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(runos_vhd_close(&disk) == LIB_STATUS_OK && !disk.medium);
     lib_test_assert(runos_vhd_open(file, LIB_STORAGE_MEDIUM_OVERLAY, &disk) == LIB_STATUS_OK);
+    lib_test_assert(runos_vhd_read(&disk, 0u, data) == LIB_STATUS_OK && data[0] == 0x55u);
+    lib_test_assert(runos_vhd_read(&disk, 1u, data) == LIB_STATUS_OK && data[0] == 0u);
     data[0] = 0x42u;
     lib_test_assert(runos_vhd_write(&disk, 0u, data) == LIB_STATUS_OK);
     lib_test_assert(runos_vhd_open(file, LIB_STORAGE_MEDIUM_OVERLAY, &peer) == LIB_STATUS_OK);

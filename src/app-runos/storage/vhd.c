@@ -75,6 +75,7 @@ lib_status runos_vhd_open(const char *path, lib_storage_medium_mode mode, runos_
 
 lib_status runos_vhd_close(runos_vhd *disk)
 {
+    disk->count = 0u;
     disk->sectors = 0u;
     return lib_storage_medium_destroy(&disk->medium);
 }
@@ -82,13 +83,28 @@ lib_status runos_vhd_close(runos_vhd *disk)
 lib_status runos_vhd_read(runos_vhd *disk, lib_u32 lba, void *sector)
 {
     if (lba >= disk->sectors) return LIB_STATUS_INVALID_ARGUMENT;
-    return lib_storage_medium_read_at(disk->medium,
-        (lib_size)lba * RUNOS_VHD_SECTOR_BYTES, sector, RUNOS_VHD_SECTOR_BYTES);
+    if (lba - disk->first >= disk->count) {
+        const lib_u32 capacity = sizeof(disk->window) / RUNOS_VHD_SECTOR_BYTES;
+        const lib_u32 left = disk->sectors - lba;
+        const lib_u32 count = left < capacity ? left : capacity;
+        const lib_size offset = (lib_size)lba * RUNOS_VHD_SECTOR_BYTES;
+        disk->count = 0u;
+        lib_status status = lib_storage_medium_read_at(disk->medium, offset,
+            disk->window, count * RUNOS_VHD_SECTOR_BYTES);
+        /* An error on speculative sectors cannot fail the requested sector. */
+        if (status != LIB_STATUS_OK)
+            return lib_storage_medium_read_at(disk->medium, offset, sector, RUNOS_VHD_SECTOR_BYTES);
+        disk->first = lba;
+        disk->count = count;
+    }
+    lib_memory_copy(sector, disk->window[lba - disk->first], RUNOS_VHD_SECTOR_BYTES);
+    return LIB_STATUS_OK;
 }
 
 lib_status runos_vhd_write(runos_vhd *disk, lib_u32 lba, const void *sector)
 {
     if (lba >= disk->sectors) return LIB_STATUS_INVALID_ARGUMENT;
+    if (lba - disk->first < disk->count) disk->count = 0u;
     return lib_storage_medium_write_at(disk->medium,
         (lib_size)lba * RUNOS_VHD_SECTOR_BYTES, sector, RUNOS_VHD_SECTOR_BYTES);
 }

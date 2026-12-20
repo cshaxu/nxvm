@@ -43,6 +43,9 @@ static const runos_range runos_memory_map[] = {
 static const runos_range runos_reserved_ports[] = {
     {0x80u, 0x80u},       /* POST */
     {0x1f0u, 0x1f7u},     /* M1 primary ATA */
+    {0x3f2u, 0x3f2u},     /* legacy controller, no floppy units */
+    {0x3f4u, 0x3f5u},
+    {0x3f7u, 0x3f7u},
     {0x3f6u, 0x3f6u}, /* primary control */
     {0x3b0u, 0x3dfu},     /* VGA */
     {0x3f8u, 0x3ffu},     /* serial trace */
@@ -54,6 +57,8 @@ static const runos_range runos_reserved_ports[] = {
 
 #define RUNOS_PIC_CASCADE 2u
 #define RUNOS_DMA_CASCADE 4u
+#define RUNOS_FDC_DMA 2u
+#define RUNOS_FDC_IRQ 6u
 #define RUNOS_TICKS_PER_SECOND 1000000000u
 #define RUNOS_ATA_IRQ 14u
 

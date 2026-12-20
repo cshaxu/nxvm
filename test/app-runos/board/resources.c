@@ -60,7 +60,8 @@ static void check_routes(void)
         lib_test_assert(!(used & (1u << route->irq)));
         used |= 1u << route->irq;
     }
-    lib_test_assert(!(used & (1u << 6)) && RUNOS_DMA_CASCADE == 4u);
+    lib_test_assert(RUNOS_FDC_IRQ == 6u && !(used & (1u << RUNOS_FDC_IRQ)));
+    lib_test_assert(RUNOS_FDC_DMA == 2u && RUNOS_DMA_CASCADE == 4u);
 }
 
 int main(void)
