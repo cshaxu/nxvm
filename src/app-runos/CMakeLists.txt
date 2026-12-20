@@ -11,8 +11,9 @@ if(REPOSITORY_BUILD_WHP)
             target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
         endif()
     endfunction()
-    runos_objects(product product/main.c product/config.c product/controls.c storage/vhd.c
+    runos_objects(product product/main.c product/config.c product/controls.c
         board/media.c board/input.c machine/session.c machine/console.c)
+    runos_objects(vhd storage/vhd.c)
     runos_objects(scanout machine/scanout.c)
     runos_objects(probe machine/probe.c)
     runos_objects(power board/power.c)
@@ -21,6 +22,7 @@ if(REPOSITORY_BUILD_WHP)
     runos_objects(control board/ide.c machine/driver.c machine/heartbeat.c)
     runos_objects(memory board/pc.c board/ata.c board/video.c)
     set(runos_all_objects $<TARGET_OBJECTS:runos-product-objects>
+        $<TARGET_OBJECTS:runos-vhd-objects>
         $<TARGET_OBJECTS:runos-scanout-objects>
         $<TARGET_OBJECTS:runos-probe-objects>
         $<TARGET_OBJECTS:runos-power-objects>

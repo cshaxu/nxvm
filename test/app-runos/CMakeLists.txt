@@ -150,7 +150,7 @@ if(TARGET runos)
         target_link_options(runos-mount-check PRIVATE -municode)
     endif()
 
-    add_executable(runos-vhd-check storage/vhd.c ../../src/app-runos/storage/vhd.c)
+    add_executable(runos-vhd-check storage/vhd.c $<TARGET_OBJECTS:runos-vhd-objects>)
     target_include_directories(runos-vhd-check PRIVATE ../../src/app-runos)
     target_link_libraries(runos-vhd-check PRIVATE storage)
     target_compile_options(runos-vhd-check PRIVATE $<TARGET_PROPERTY:runos-product-objects,COMPILE_OPTIONS>
