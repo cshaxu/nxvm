@@ -534,3 +534,33 @@ exit only the five named VHDs remained across repos.hobby, assets
 and tmp on O:. Removed 10662277 bytes of test scratch. Free space
 279.6 GiB. No production or ten-second claim. Keep the test and
 recovery changes for combined S6 technical delivery by owner.
+
+### S6 graphical boot amendment
+
+Owner now requires both installed guests to show their original graphical
+startup and reach an interactive desktop within ten seconds of RunOS
+process creation. Supersedes selection-relative timing and the preceding
+menu edit exclusion. No resume or suppression of guest services. Include
+logon and report any manual delay separately. Preserve the existing
+Windows 2000 credentials and login check.
+
+Verified BOOT.INI changes in Overlay, then wrote and read back only the
+corresponding sector of each detached installed disk under exclusive
+access. Both default Windows entries now have timeout 00. DOS entries
+remain. Removed /NOGUIBOOT from Windows 2000. XP retains /noexecute=optin.
+Setup media unchanged. Current installed SHA-256:
+
+- Windows 2000 20d59a0b5983364adb160e20b5c4ff9af12cd57c31d1441ca8046e1707582ee8
+- XP 9095f5b96d29b3b0b3316968f9b2817330b8592f7b6aea97fa0b24408d49ca71
+
+Diagnostic Overlay process ages, no selection keystroke: XP 48021 VGA
+4.542 s, 48097 linear 13.048 s, 48115 taskbar 15.110 s and 48116 Start
+15.293 s. Windows 2000 49038 VGA 5.813 s, 49085 progress visible,
+49117 linear 14.538 s, 49185 login and 49320 desktop after manual entry.
+No unattended desktop timing inferred. Neither meets ten seconds.
+
+Updated the local SP2 check to observe hard disk boot, growing VGA bar
+and the original login digest instead of waiting for an absent menu.
+Existing product passed runos.guest-sp2 in 22.48 s including both disk
+hashes and process teardown. Keep this targeted result separate from
+the pending combined S6 release and the performance objective.
