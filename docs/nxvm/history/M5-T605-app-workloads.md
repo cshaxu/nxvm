@@ -1,0 +1,159 @@
+# M5 T605 App test workloads
+
+## S2 admission and S3 changes
+
+Admission c87c61872 follows withdrawn S1. See the
+[historical ledger](../proposals/m5-app-acceptance-performance.md#s2-workload-ledger)
+for the same owner boundaries in T604 S13. Only Windows. No warmup,
+baseline rerun, guest modifications, clock changes or deadline changes.
+
+- My5160, My5170, MyDeskPro386 and NXVM use the shared test reader
+  for DOS glyph polls. Read the published frame once, copy at most 2000
+  glyph bytes and avoid clearing a full pixel buffer. Graphics cannot
+  satisfy a text checkpoint. Preserve full frame diagnostics. Standard
+  Setup and Turbo floppy boots are separate contracts.
+- NXVM retains single steps until boot entry for media changes. Only
+  batch the payload ending in CLI and HLT, charging the same budget.
+- MyPC110 and MyOB300 reuse two size-sensitive DIBs. Clear before each
+  PrintWindow, flush and compare all bytes. Keep fresh CMOS, real guest
+  arrivals, control actions, exact pixels and media hashes. Soft firmware
+  probes still observe POST, DMA, FDC, timer and interrupt boundaries.
+- MyNES serializes a stable rejection baseline once per state. Check the
+  entire state after every rejected input, including all CNROM banks.
+  Keep the different ROMs and frame, text and trap checks.
+- MyRaidenII selects transparent tiles in the same loaded bank instead
+  of reloading all images four times. Keep all five draws and colors.
+- RunOS reads the entire disk in larger blocks for both hashes. Use
+  the existing process wait to poll login without the extra 800 ms sleep.
+
+## S4 qualification
+
+Initial run cd5a0af3-58e1-4452-b505-6699a5a9a613 stopped dispatch after
+repository.myob300-desktop-data caught a changed PNG digest. Both real
+desktops completed. Restore default deflate and retain the existing
+byte digest, CRC and full pixel readback. Desktop script changes are
+outside handoff.js runtime leaves. A new publication was required.
+The failed attempt cost 356.522 s including 126.883 s build and
+472.089 cumulative batch seconds across 27 batches. Keep both receipts.
+
+Cumulative Ninja edge seconds by source or unique test/product output
+owner. Entries show compile count/seconds and EXE count/seconds.
+First build includes shared receiver relinks, two mixed archive actions
+(4.20 s), two configuration passes (28.4 s) and generation (16.7 s).
+Recovery reused all configurations, no archive work. Publication is
+stage plus install in ms for the accepted run. Mixed timings stay joint.
+
+| Owner | First C | First link | Recovery C | Recovery link | Publish ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| x86-nxvm | 8/34.74 | 2/2.37 | 0 | 0 | - |
+| Mixed | 0 | 3/8.16 | 0 | 0 | - |
+| NXVM | 16/74.17 | 109/339.43 | 2/5.61 | 3/10.13 | 44.2 |
+| My5160 | 2/4.47 | 4/14.57 | 2/6.22 | 2/7.59 | 31 |
+| My5170 | 2/4.66 | 13/36.62 | 2/5.68 | 2/6.93 | 31 |
+| MyDeskPro386 | 2/4.62 | 46/97.53 | 2/5.72 | 2/5.94 | 29.7 |
+| MyPC110 | 2/5.70 | 5/24.49 | 2/5.70 | 3/9.93 | 68.6 |
+| MyOB300 | 3/12.15 | 3/8.71 | 2/5.68 | 3/6.62 | 43.1 |
+| MyNES | 4/9.48 | 4/6.06 | 2/4.70 | 2/2.70 | 15.2 |
+| MyRaidenII | 4/10.54 | 4/7.45 | 2/4.61 | 2/4.30 | 23.8 |
+| RunOS | 2/17.01 | 4/5.10 | 1/5.04 | 3/2.87 | 16.1 |
+
+No duplicate output within either build. Other shared owners had no
+reported compile, archive or EXE actions. Repeated release work across
+attempts is charged to recovery.
+
+Accepted run d8c9b814-18b7-492b-9e6d-7cf7ef79d477 took 288.232 s.
+Prepare 6.168, build 20.490, candidates 1.874, preflight 0.009,
+discovery 1.331, verification 3.275, publication 0.447, checkpoint
+0.316, tests 251.404 and finish 2.916 s. This recovery and the failed
+attempt cost 644.754 s together excluding diagnosis and Git. The
+first attempt did not finish the test suite. No second baseline run.
+
+Both widths passed source gates (24.609 and 24.309 s overlapping).
+All 1603 prior registrations plus 37 repository rows, including 171
+integrations overall. 1558 direct, 82 equivalent, zero historical test
+reuse. Workload inventory 1081 source paths. All 20 published hashes
+matched, including RunOS preview. Frozen identities matched ac7526e3.
+No identical duplicate object digest per source within one ABI.
+
+Seconds from owners.json, supervisor logs and JUnit. Span covers first
+through last batch including gaps. Joint phases are not assigned to
+Apps. Batch work 1632.156 s, JUnit 1571.330 s. Batch span 220.37 s
+across 179 batches, about 7.41 of 8 slots occupied on average. The
+final tail waited on DeskPro Setup. No four-slot or isolated speed claim.
+
+| Owner | Direct | Equivalent | Checks | Unit | Integration | JUnit | Batch work | Span |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| lib | 143 | 17 | 0 | 42.55 | 18.24 | 55.04 | 60.79 | 138.48 |
+| emulator | 40 | 6 | 0 | 8.95 | 0 | 7.71 | 8.95 | 126.78 |
+| x86-debug | 18 | 6 | 0 | 7.21 | 0 | 6.01 | 7.21 | 42.04 |
+| x86-ibmpc | 14 | 6 | 0 | 4.23 | 0 | 3.18 | 4.23 | 39.55 |
+| x86-core-base | 30 | 4 | 0 | 3.44 | 0 | 2.77 | 3.44 | 38.31 |
+| x86-core-soft | 376 | 13 | 0 | 169 | 0 | 165.46 | 169 | 81.02 |
+| x86-core-whp | 12 | 0 | 0 | 1.47 | 7.49 | 8.24 | 8.96 | 8.97 |
+| x86-nxvm | 462 | 11 | 0 | 149.39 | 0.46 | 144.55 | 149.86 | 64.14 |
+| repository | 22 | 15 | 130.74 | 3.48 | 0 | 127.66 | 134.22 | 199.28 |
+| mynes | 123 | 1 | 0 | 15.97 | 68.02 | 76.36 | 84 | 89.55 |
+| myraidenii | 29 | 1 | 0 | 11.05 | 8.63 | 18.29 | 19.68 | 74.45 |
+| nxvm | 127 | 1 | 0 | 53.44 | 101.14 | 146.74 | 154.57 | 101.28 |
+| myob300 | 4 | 1 | 0.55 | 1.09 | 121.3 | 121.6 | 122.94 | 124.77 |
+| mypc110 | 41 | 0 | 0 | 2.16 | 362.86 | 360.35 | 365.02 | 180.64 |
+| my5160 | 8 | 0 | 0 | 0.81 | 56.59 | 55.62 | 57.4 | 86.35 |
+| my5170 | 18 | 0 | 0 | 3.15 | 50.43 | 51.47 | 53.58 | 82.02 |
+| mydeskpro386 | 63 | 0 | 0 | 17.54 | 128.51 | 143.3 | 146.05 | 109.27 |
+| runos | 28 | 0 | 0.78 | 3.88 | 77.59 | 76.96 | 82.25 | 129.06 |
+
+## Findings and disposition
+
+Excluding repository rows, cumulative work grew from 1411.799 to
+1497.936 s. Nine Apps alone grew from 1004.375 to 1085.488 s.
+Unit 61.926 to 109.091, integration 941.043 to 975.068, checks 1.406
+to 1.329 s. These are single observations under concurrency.
+
+- Snapshot 6.164 to 5.436 and graphics 4.919 to 3.128 s combined.
+  Unmodified MyNES NROM 11.25 to 13.40 and MMC3 TMNT3 7.79 to 9.45.
+  RunOS SP2 26.025 to 22.731. NXVM keyboard 10.629 to 9.884 and
+  lifecycle 11.424 to 10.672. Floppy unit 8.017 to 8.868 despite fewer
+  machine calls. No proof of a net App-wide gain.
+- Matching first-build link outputs to CTest commands isolates 28
+  NXVM x64 unit executables at 36.463 versus 6.055 s. 26 exceeded
+  one second versus one before. The other seven took 2.536 versus
+  2.108 s. Even topology and ownership cases without DOS polling
+  increased. JUnit includes process startup. It cannot identify the
+  cause of the common launch delay. DeskPro D4 and Machine contract
+  tests also rose from 0.11 and 0.13 to 1.00 and 1.01 s.
+- My5160 and My5170 floppy 15.761 to 17.608 and 19.876 to 23.322.
+  DeskPro floppy 53.659 to 56.146 and Setup 61.856 to 62.849.
+  Firmware work remains compulsory. MyPC110 cold 62.611 to 67.451,
+  resume 70.817 to 75.055 and desktop 153.514 to 157.310.
+  MyOB300 desktop 118.771 to 121.031 s. Capture counters below.
+  Poll cadence 0.3 s. These host intervals can overlap guest execution.
+  The remainder includes waiting and lifecycle work and cannot be
+  charged entirely to guest CPU.
+
+| Probe | Frames | Allocations | Input ms | Stage ms | Capture ms | Hash ms | PNG ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PC110 fresh | 171 | 11 | 61 | 18 | 5944 | 64 | 339 |
+| PC110 cycle | 311 | 17 | 54 | 19 | 15224 | 100 | 272 |
+| OB300 cycle | 385 | 16 | 115 | 26 | 15320 | 306 | 1979 |
+
+## Quality and follow-up
+
+Seven-point review covered validation at existing boundaries, one-way
+test dependencies, shared observation and immutable reference reuse,
+bounded loops, named capture ownership and counters, measured workload
+and source-matched checks. No production or public Machine API change.
+No skipped cold starts or reduced vectors. Match all checks to the same
+accepted receipt before deleting temporary media.
+
+All four named PCs still exceed 100 cumulative integration seconds.
+No new isolated proof for the shared minute or private 120 s targets.
+Prior RunOS and MyNES private evidence remains historical. The
+[queued follow-up](../proposals/m5-app-acceptance-performance.md#guest-execution-and-isolated-app-budgets)
+owns those missed budgets, the relinked executable timing investigation
+and fresh isolated evidence. Functional delivery closes T605 with these
+performance limits explicit.
+
+S3 P1-P5 d0f1ecd5a through f9873e4b6 and S4 P1-P4 b93c06c13
+through 88a0abdb8 delivered by owner. Both run cleanup previews and
+application agreed on 1017 files, 577006765 bytes and zero remaining
+selected targets. Retain receipts, logs and persistent build caches.

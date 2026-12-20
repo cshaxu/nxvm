@@ -1,6 +1,6 @@
 # App build and acceptance performance
 
-T605 admitted. T604 S9 owns all shared build, integration orchestration and tool overhead. Use its receipts to isolate App workload costs.
+T605 [closed](../history/M5-T605-app-workloads.md#s4-qualification). T604 S9 owns all shared build, integration orchestration and tool overhead. Use its receipts to isolate App workload costs.
 
 ## Scope and dependencies
 
@@ -120,3 +120,16 @@ S4 reports each disposition and proof from the combined receipt.
 | mynes | 16.66 | 55.63 | Mapper ROM and frame checks |
 | myraidenii | 12.99 | 8.38 | Graphics, sound and window |
 | runos | 3.63 | 80.58 | Guest checkpoint and VHD |
+
+## Guest execution and isolated App budgets
+
+Queued follow-up, no admission. Retain the T605 ledger and successful
+functional floor. Separate guest CPU and device service from observation
+in the real portable boots, PC Setup, floppy and DOS workloads. Attribute first-use costs of relinked test programs separately from ROM and firmware work. Profile
+presentation and timing costs before production changes. Keep dual ABI,
+real post/reset/resume and input checkpoints. Target less than 100 s of
+cumulative integrations for each named PC. Collect the next valid private
+publication for each of the nine Apps on a proven shared baseline and
+record full build-to-test wall against 120 s. Track shared 60 s and
+four-slot 180-240 s separately. Require complete coverage and evidence
+for any miss. Keep unobserved configurations open.
