@@ -35,28 +35,11 @@ and test obligations and the frozen boundary. No code in Td. Closed after Shared
 
 ## Active packet
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New M5 T606 S1 P1 after closed T605 S4. Single coordinator and executor. |
-| Admission And Approval | Owner approves verbatim SoftPC refresh, outer adaptation, deduplication and complete Windows delivery on master. |
-| Objective | Freeze all eight trees at ed6c36a5bd6b60a201bdfa6d11e433f225783957. Retain NXVM boundary and machine checks. |
-| Non-goals | No Linux artifacts, sibling edits, production changes, guest changes or version bump. |
-| Reference Baseline | NXVM 1039d2917, [T604 export](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair), SoftPC S42 P4 c12b03a7. |
-| Candidate Proposal | Owner priority. P1 admit, P2 import, P3 adapt test support, then review Windows delivery by owner and archive. |
-| Files And ABI Surface | Shared src and test pairs, root registration, outer gates, tooling and nine App receivers. ABI unchanged. |
-| Applicable Rules | [Execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md), [documentation](../../rules/DOCUMENT.md), NXVM design and [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Compare Git trees and SHA-256 manifests. Exercise boundary negatives and isolated composition. Run delivery.cmd full across both Windows ABIs and all Apps. |
-| Expected Markers | Eight exact trees, rejected outward links, registered native locks, reconciled JUnit, all receiver hashes, four documentation gates and LF. |
-| Asset Needs | Existing approved assets, cached Ninja and ccache. Own build/t606s1 and unique run evidence. Two hours per command, inspect after 300 s idle. |
-| Reporting Requirements | Record upstream and receiver commits, counts, failures, costs, cleanup and remote verification. |
-| Stop Conditions | Conflicting work, source mismatch, coverage loss, failed gates or remote divergence. |
-| Exit Criteria | All Windows checks, verified receivers, reviewed pushes and clean checkout. |
-| Original Owner Request | Import latest eight trees unchanged, deduplicate outer support without weakening gates, full delivery and clean push. |
-| Similar-Issue Sweep | Trace registration, standalone consumers, manifests, negative fixtures, diagnostics, scheduling and work accounting. |
+None.
 
 ## Status
 
-T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). T605 closed after S4. T606 S1 active.
+T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). T605 closed after S4. T606 remains open after S1.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -84,6 +67,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T605 | [App workloads](../history/M5-T605-app-workloads.md#s4-qualification) closed through S4. Residual budgets queued. |
+| T606 S1 | [SoftPC test portability](../history/M5-T606-portable-tests.md) accepted on Windows. No active S. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |
 | T601 S18 | [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered. S19 followed. |
 | T601 S17 | [S17](../history/M5-T601-verification-throughput.md#s17-acceptance) delivered. S18 followed. |
