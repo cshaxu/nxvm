@@ -36,6 +36,14 @@ static inline lib_status test_nxvm_machine_capture_graphics(
     return LIB_STATUS_OK;
 }
 
+/* DOS observers consume the first 80 x 25 cells of a live text frame. */
+typedef struct x86_nxvm_test_dos_text {
+    lib_u8 characters[80u * 25u];
+} x86_nxvm_test_dos_text;
+
+lib_status test_nxvm_machine_capture_dos_text(const x86_nxvm_machine *machine,
+    x86_nxvm_test_dos_text *text);
+
 /* Unbound owner tests refresh/inspect the guest snapshot without consuming driver
  * delivery. Bound observers read only the executor's published frame. */
 lib_status test_nxvm_machine_capture_presentation(const x86_nxvm_machine *machine,

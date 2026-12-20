@@ -2,14 +2,14 @@
 #include "x86-nxvm/machine/machine_private.h"
 #include "x86-nxvm/machine/display.h"
 
-lib_status test_nxvm_machine_capture_presentation(const x86_nxvm_machine *machine,
-    x86_nxvm_test_guest_display_frame *out_frame)
-{
-    static kvm_window_frame_storage frame;
-    static kvm_console_text_frame console;
-    lib_size cell;
+static kvm_window_frame_storage frame;
 
-    if (machine == LIB_NULL || out_frame == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+static lib_status capture(const x86_nxvm_machine *machine)
+{
+    static kvm_console_text_frame console;
+
+
+    if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (machine->executor != LIB_NULL) {
         /* The test reader cannot enter the bound executor's display driver. */
         if (!emulator_machine_copy_published_frame(machine->executor, &frame,
@@ -20,6 +20,31 @@ lib_status test_nxvm_machine_capture_presentation(const x86_nxvm_machine *machin
         x86_nxvm_machine_frame_from_display(&machine->latest_snapshot,
             machine->display_generation, &frame, &console) != LIB_STATUS_OK)
         return LIB_STATUS_INVALID_STATE;
+    return LIB_STATUS_OK;
+}
+
+lib_status test_nxvm_machine_capture_dos_text(const x86_nxvm_machine *machine,
+    x86_nxvm_test_dos_text *text)
+{
+    const lib_status status = capture(machine);
+    if (status != LIB_STATUS_OK) return status;
+    if (frame.frame.graphics) return LIB_STATUS_INVALID_STATE;
+    lib_size count = frame.data.text->base.capacity;
+    if (count > sizeof(text->characters)) count = sizeof(text->characters);
+    for (lib_size i = 0u; i < count; ++i)
+        text->characters[i] = (lib_u8)frame.data.text->base.cells[i].glyph_index;
+    if (count < sizeof(text->characters))
+        lib_memory_set(text->characters + count, 0, sizeof(text->characters) - count);
+    return LIB_STATUS_OK;
+}
+
+lib_status test_nxvm_machine_capture_presentation(const x86_nxvm_machine *machine,
+    x86_nxvm_test_guest_display_frame *out_frame)
+{
+    lib_size cell;
+    if (out_frame == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    const lib_status status = capture(machine);
+    if (status != LIB_STATUS_OK) return status;
     lib_memory_set(out_frame, 0, sizeof(*out_frame));
     out_frame->generation = frame.frame.sequence;
     if (frame.frame.graphics)

@@ -152,25 +152,25 @@ static void boot_trace_observe(void *opaque, const x86_core_machine_trace_event 
     }
 }
 
-static lib_i32 boot_text_has(const x86_nxvm_test_guest_display_frame *frame, const char *text)
+static lib_i32 boot_text_has(const x86_nxvm_test_dos_text *frame, const char *text)
 {
     lib_size cell;
     const lib_size length = text == LIB_NULL ? 0u : lib_text_length(text);
 
     if (frame == LIB_NULL || length == 0u || length > TEXT_CELLS) return 0;
     for (cell = 0u; cell + length <= TEXT_CELLS; ++cell) {
-        if (lib_memory_compare(&frame->characters[cell], text, length) == 0) return 1;
+        if (frame->characters[cell] == (lib_u8)text[0] &&
+            lib_memory_compare(&frame->characters[cell], text, length) == 0) return 1;
     }
     return 0;
 }
 
-static lib_i32 boot_terminal(const x86_nxvm_test_guest_display_frame *frame,
+static lib_i32 boot_terminal(const x86_nxvm_test_dos_text *frame,
     const char **out_name)
 {
     lib_size cell;
 
-    if (frame == LIB_NULL || out_name == LIB_NULL ||
-        frame->kind != X86_NXVM_TEST_GUEST_DISPLAY_KIND_TEXT) return 0;
+    if (frame == LIB_NULL || out_name == LIB_NULL) return 0;
     for (cell = 0u; cell + 3u < TEXT_CELLS; ++cell) {
         if (isalpha((lib_u8)frame->characters[cell]) && frame->characters[cell + 1u] == ':' &&
             frame->characters[cell + 2u] == '\\' && frame->characters[cell + 3u] == '>') {
@@ -188,10 +188,9 @@ static lib_i32 boot_terminal(const x86_nxvm_test_guest_display_frame *frame,
 }
 
 static lib_i32 boot_post_reports_keyboard_failure(
-    const x86_nxvm_test_guest_display_frame *frame)
+    const x86_nxvm_test_dos_text *frame)
 {
-    return frame != LIB_NULL && frame->kind == X86_NXVM_TEST_GUEST_DISPLAY_KIND_TEXT &&
-        (boot_text_has(frame, "301-Keyboard") || boot_text_has(frame, "303-Keyboard"));
+    return frame != LIB_NULL && (boot_text_has(frame, "301-Keyboard") || boot_text_has(frame, "303-Keyboard"));
 }
 
 static void boot_timeout_report(const x86_nxvm_machine *session, const char *name,
@@ -525,8 +524,8 @@ int main(int argc, char **argv)
         integration_ini_session_start(&ini_session) != LIB_STATUS_OK) goto done;
     started = GetTickCount64();
     while (GetTickCount64() - started < timeout) {
-        x86_nxvm_test_guest_display_frame frame;
-        if (test_nxvm_machine_capture_presentation(session, &frame) == LIB_STATUS_OK) {
+        x86_nxvm_test_dos_text frame;
+        if (test_nxvm_machine_capture_dos_text(session, &frame) == LIB_STATUS_OK) {
             if (boot_post_reports_keyboard_failure(&frame)) keyboard_post_failure_seen = 1;
             if (boot_terminal(&frame, &terminal)) break;
         }
