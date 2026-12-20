@@ -28,10 +28,16 @@ function stream(file) {
 function media(owner, once) {
     const folders = { mynes: 'roms-mynes', myraidenii: 'media-myraidenii' };
     const root = path.resolve('../nxvm-assets', folders[owner] || 'media-nxvm');
-    const files = fs.existsSync(root) ? fs.readdirSync(root, { recursive: true })
-        .map(name => path.join(root, name)).filter(file => fs.statSync(file).isFile()) : [];
-    if (owner === 'runos') files.push('assets/runos/dos.vhd',
-        process.env.RUNOS_SP2_VHD || 'assets/runos/installed.vhd');
+    const files = [];
+    if (owner === 'runos') {
+        files.push('assets/runos/dos.vhd', 'assets/runos/win2k_installed.vhd',
+            'assets/runos/bios.bin', 'assets/runos/vgabios-isavga.bin');
+    } else if (fs.existsSync(root)) {
+        for (const name of fs.readdirSync(root, { recursive: true })) {
+            const file = path.join(root, name);
+            if (fs.statSync(file).isFile()) files.push(file);
+        }
+    }
     return digest(files.sort().map(f => [f, fs.existsSync(f) ? once(f, () => stream(f)) : null]));
 }
 

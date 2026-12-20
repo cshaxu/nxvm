@@ -63,8 +63,7 @@ Use Ninja, ccache, x64 GCC and i686-w64-mingw32-gcc or set NXVM_I686_GCC.
 Retain the approved profile archive and local assets. The standalone hook
 is `-DCMAKE_PROJECT_INCLUDE_BEFORE=%CD%/cmake/BuildEnvironment.cmake`.
 Testing needs Node, Git, NASM, WHP, native audio, desktop, owner ROMs and
-[verified headless-run](nxvm/README.md). Use RUNOS_SP2_VHD for the approved
-[installed disk](../docs/runos/history/M1-T12-ide.md#s5-p3-acceptance) if outside assets/runos/installed.vhd.
+[verified headless-run](nxvm/README.md). Use the [RunOS media inventory](../docs/runos/etc/operations/policy/source-policy.md#local-test-disks) under assets/runos.
 No guest assets are downloaded.
 
 For a complete single App use delivery.cmd app NAME. A trusted baseline
