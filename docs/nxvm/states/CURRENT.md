@@ -35,11 +35,28 @@ and test obligations and the frozen boundary. No code in Td. Closed after Shared
 
 ## Active packet
 
-None.
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M5 T604 S13 after S12 P6. No current T. |
+| Admission And Approval | Owner directed NXVM to repair the shared eight trees for unchanged SoftPC import. Exception limited to test/lib and test/x86-ibmpc build rules and manifests. |
+| Objective | Resolve six same-byte producers left by S12. Link existing archives while retaining test substitutes and assertions. |
+| Non-goals | No sibling writes, production changes, weakened checks, Linux builds or T605. Freeze the resulting eight trees. |
+| Reference Baseline | 7d6d4828a and SoftPC ac7526e3. SoftPC 80e7e8c9 has the same eight trees. |
+| Candidate Proposal | [S11 producer audit](../history/M5-T604-deduplication.md#s11-producer-audit). |
+| Files And ABI Surface | Shared test CMake and manifests, NXVM baseline pin, Windows receivers and records. No ABI changes. |
+| Applicable Rules | Task reading set, execution, contributing, source policy, architecture, coding and documentation. |
+| Verification | Windows Large once after code complete, graph and object audit, manifest, standalone and receiver checks. |
+| Expected Markers | Zero equal producers within ABI, retained tests and 19 releases plus preview. Verify export and pin by Git tree. |
+| Asset Needs | Existing assets and caches. Temporary build/t604s13 under 100 MiB. Two hours and ten minutes idle limit. |
+| Reporting Requirements | P1 admission, Shared P2 export, receiver publications by owner, pin and close. Report hash and import checks. |
+| Stop Conditions | Drift, unexpected scope, lost substitutions or coverage, failed release. |
+| Exit Criteria | Per-file and coverage audit, Windows evidence, cleanup, verified remote and eight-tree handoff. |
+| Original Owner Request | Admit a new S to correct shared components for verbatim SoftPC import. |
+| Similar-Issue Sweep | All eight trees and all same-ABI producers, both Windows widths. |
 
 ## Status
 
-T604 closed after [S12](../history/M5-T604-deduplication.md#s12-test-audit-and-closure). T605 pending.
+T604 S13 corrective active after [S12](../history/M5-T604-deduplication.md#s12-test-audit-and-closure). T605 pending.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -65,7 +82,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
-| T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S12 delivered. Closed. |
+| T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S12 delivered. S13 corrective active. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |
 | T601 S18 | [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered. S19 followed. |
 | T601 S17 | [S17](../history/M5-T601-verification-throughput.md#s17-acceptance) delivered. S18 followed. |
