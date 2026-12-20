@@ -553,3 +553,66 @@ S9 delivered. Keep T604 open for remaining shared costs including
 nine Ninja launches on two trees, serial specialized gates and repeated
 handoff scans. Retain separate ownership and verified push boundaries.
 T605 remains pending for App workloads only.
+
+## S10 final shared overhead and closure
+
+One fresh Windows delivery 1ac8d866-50fa-4e2e-88a3-0f86efb4f3a9,
+publication 31924bfa-56be-4775-bfb6-58574a8cd0c7 on 5622062a4 with
+Shared edits. No control, warmup, retry or archival rerun.
+
+| Wall seconds | S9 | S10 |
+| --- | ---: | ---: |
+| Preparation | 5.545 | 5.051 |
+| Build | 50.716 | 33.106 |
+| Candidates and preflight | 1.822 | 2.070 |
+| Discovery | 1.412 | 1.219 |
+| Verification before publication | 2.796 | 2.462 |
+| Publication and checkpoint | 0.749 | 0.757 |
+| Tests including specialized gates | 248.544 | 242.004 |
+| Final binding | 2.745 | 3.072 |
+| Command total | 314.332 | 289.744 |
+
+Both used eight slots. The S8 staged chain took 359.934 s. S10
+still exceeds 240 s. No four-slot timing, isolated App timing or
+unchanged warm-build estimate inferred. S10 specialized gates took
+22.846 and 22.841 s concurrently, versus 36.200 s serial.
+Scheduling occupied 212.749 s, up from 205.727. Cumulative batch
+1542.693 s, JUnit 1488.590 s, outer less CTest 46.483 s (S9 44.017).
+Average active batches 7.25. PC110 desktop 150.526 s and OB300
+119.777 s. Preserve guest routes and timeouts. App workloads remain
+in the [next proposal](../proposals/m5-app-acceptance-performance.md).
+
+The entire S9 owner table carries forward by exact equality of
+1640 graph/name/group keys across all eight packages and nine Apps.
+182 batches, 1570 direct executions, 70 equivalent obligations, no
+historical passes. Both producer graphs and 15 isolated package
+configuration keys reused. No new enumeration among 34 inventories.
+workload.json covers 1081 sources and no duplicate compile contract.
+Two final Ninja invocations replace nine. Two additional commissioning
+passes were necessary for changed verifier identity. 34 entry compiles,
+42 links, including 17 compiles and 20 links for first timestamp samples.
+The remaining two non-release links consume the stamped RunOS entry.
+Two recipe queries replace 20. Verified each stamp, compile and link
+command against the S9 records. All 19 releases and preview verified.
+
+Seven gates. Reject invalid cleanup targets before enumeration without
+dropping path or reparse checks. Keep per-ABI planning above Ninja.
+Share direct recipes by output without aliasing distinct targets.
+Split profile selection from execution. Textual branch token count
+in changed JS and CMake 532 to 536, including the new push path.
+Keep explicit phase and commit receipts. Separate measured application
+cost from tool costs. Tool tests remain under test/tools. Cleanup test
+20.238 to 9.303 s. Handoff 17.513 to 24.308 including the added real
+commit-push fixture. Impact 25.959 to 26.358 with unchanged test.
+No separate experiment attributing variation to a specific cause.
+
+Shared afbedea2c, NXVM 7ea11a476, MyNES 1a0a91dd1, MyRaidenII
+a0c32f772 and RunOS 9964e2d3c. Verified each exact remote ID.
+Five reviews 23.901 s plus five commit-push calls 60.088 s vs
+96.498 s staged total in S9. Exclude coordinator staging, documentation
+and cleanup. Keep owner review, fresh binding and remote readback.
+Verified automatic baseline 9964e2d3c. Eight tree IDs match ac7526e3.
+Removed 540 files (482802348 bytes), all 100 targets absent.
+Keep logs, command proofs, receipts and audit for baseline and review,
+Ninja, ccache and LTO state for reuse. Remove coordinator scratch after P7.
+Close T604. T605 remains pending for App workloads only.
