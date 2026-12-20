@@ -268,6 +268,40 @@ static void check_reset(x86_core_machine_service_reset reset_kind, lib_u32 page)
         lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
             result.ticks == 0u && result.elapsed_ticks == test.elapsed && test.writes == pass);
     }
+    /* The 130th read matches the comparison. Cross two continuation
+     * boundaries and verify that the terminating input retired once. */
+    const lib_u8 poll[] = {0xfa, 0xb9,0,1, 0xe4,0x80, 0x3c,0xb2, 0xe0,0xfa,
+        0xa2,0,5, 0x89,0x0e,1,5, 0xf4};
+    lib_u8 after[3];
+    test.reads = 0u;
+    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, poll, sizeof(poll)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK);
+    lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT && test.reads == 130u);
+    lib_test_assert(x86_core_machine_memory_read(machine, 0x500u, after, sizeof(after)) == LIB_STATUS_OK);
+    lib_test_assert(after[0] == 0xb2u && after[1] == 126u && after[2] == 0u);
+
+    /* A full sector with a 32-bit count and destination in real mode. */
+    const lib_u8 sector_code[] = {
+        0xfa,0xfc, 0xba,0x80,0, 0x66,0xbf,0,6,0,0, 0x66,0xb9,0,1,0,0,
+        0x67,0xf3,0x6d, 0x66,0x89,0x3e,0,5, 0x66,0x89,0x0e,4,5, 0xf4
+    };
+    lib_u16 sector[256];
+    lib_u32 registers[2];
+    test.reads = 0u;
+    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, sector_code,
+        sizeof(sector_code)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK);
+    lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        test.reads == 256u);
+    lib_test_assert(x86_core_machine_memory_read(machine, 0x500u, registers,
+        sizeof(registers)) == LIB_STATUS_OK);
+    lib_test_assert(registers[0] == 0x800u && registers[1] == 0u);
+    lib_test_assert(x86_core_machine_memory_read(machine, 0x600u, sector,
+        sizeof(sector)) == LIB_STATUS_OK);
+    for (lib_u32 i = 0u; i < 256u; ++i) lib_test_assert(sector[i] == 0xa531u + i);
+
     /* REP INSB and INSW store three values and save DI and CX after writeback. */
     for (lib_u8 width = 1u; width <= 2u; ++width) {
         const lib_u8 ins[] = {

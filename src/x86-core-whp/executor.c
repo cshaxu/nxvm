@@ -249,6 +249,7 @@ lib_status x86_core_executor_reset(x86_core_executor *executor)
                 WHvPartitionPropertyCodeExceptionExitBitmap, &disabled, sizeof(disabled))))
             return LIB_STATUS_UNSUPPORTED;
     }
+    executor->store.defer_probe = 0u;
     executor->store.dirty = LIB_FALSE;
     if (FAILED(WHvCreateVirtualProcessor(executor->partition, 0u, 0u)))
         return LIB_STATUS_IO_ERROR;
@@ -413,6 +414,52 @@ static HRESULT CALLBACK whp_translate(void *opaque, WHV_GUEST_VIRTUAL_ADDRESS ad
     return hr;
 }
 
+/* With address-size override, real-mode REP INS uses ECX and EDI.
+ * Only accept forward, conventional ES ranges entirely below 1 MiB.
+ * The bus still owns each read through the corresponding memory write. */
+static lib_bool whp_real_input(const WHV_VP_EXIT_CONTEXT *vp,
+    const WHV_X64_IO_PORT_ACCESS_CONTEXT *io)
+{
+    if (vp->ExecutionState.Cr0Pe || vp->ExecutionState.InterruptShadow ||
+        vp->ExecutionState.InterruptionPending || (vp->Rflags & 0x30500u) ||
+        vp->Cs.Attributes != 0x9bu || vp->Rip > 0xfffcu) return LIB_FALSE;
+    if (!io->AccessInfo.StringOp || !io->AccessInfo.RepPrefix || io->AccessInfo.IsWrite ||
+        io->InstructionByteCount < 3u || io->InstructionBytes[0] != 0x67u ||
+        io->InstructionBytes[1] != 0xf3u ||
+        (io->InstructionBytes[2] & 0xfeu) != 0x6cu) return LIB_FALSE;
+    const lib_u32 width = io->AccessInfo.AccessSize;
+    return width == 1u + (io->InstructionBytes[2] & 1u) &&
+        io->Es.Attributes == 0x93u && io->Es.Limit == 0xffffu &&
+        io->Es.Base == (lib_u32)io->Es.Selector * 16u && io->Rcx && io->Rcx <= 256u &&
+        io->Rdi <= 0x10000u - width * io->Rcx &&
+        io->Es.Base + io->Rdi + width * io->Rcx <= 0x100000u;
+}
+
+static lib_status whp_input_string(whp_access *call)
+{
+    const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = call->io;
+    x86_core_executor *executor = call->executor;
+    const lib_u8 width = (lib_u8)io->AccessInfo.AccessSize;
+    lib_u32 index = (lib_u32)io->Rdi;
+    for (lib_u32 i = 0u; i < io->Rcx; ++i) {
+        lib_u32 value = 0u;
+        lib_status status = executor->ports.transfer(executor->owner, io->PortNumber,
+            width, LIB_FALSE, &value);
+        if (status != LIB_STATUS_OK) return status;
+        status = executor->devices.memory(executor->owner, (lib_u32)io->Es.Base + index,
+            width, LIB_TRUE, (lib_u8 *)&value);
+        executor->ports.complete(executor->owner, io->PortNumber, width, LIB_FALSE);
+        if (status != LIB_STATUS_OK) return status;
+        index += width;
+    }
+    const WHV_REGISTER_NAME names[] = {WHvX64RegisterRip, WHvX64RegisterRdi, WHvX64RegisterRcx};
+    const WHV_REGISTER_VALUE values[] = {
+        {.Reg64 = call->event->VpContext.Rip + 3u}, {.Reg64 = index}, {.Reg64 = 0u}
+    };
+    return FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u, names, 3u, values)) ?
+        LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+}
+
 static lib_status whp_transfer(x86_core_executor *executor, const WHV_RUN_VP_EXIT_CONTEXT *event)
 {
     whp_access call = {.event = event, .executor = executor, .status = LIB_STATUS_OK};
@@ -422,6 +469,8 @@ static lib_status whp_transfer(x86_core_executor *executor, const WHV_RUN_VP_EXI
     if (event->ExitReason == WHvRunVpExitReasonX64IoPortAccess) {
         if (executor->ports.transfer == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
         call.io = &event->IoPortAccess;
+        if (executor->devices.memory && whp_real_input(&event->VpContext, call.io))
+            return whp_input_string(&call);
         hr = WHvEmulatorTryIoEmulation(executor->emulator, &call,
             &event->VpContext, call.io, &result);
         whp_complete(&call);
@@ -880,8 +929,9 @@ lib_status x86_core_executor_run(x86_core_executor *executor,
         if (status == LIB_STATUS_OK) status = whp_enter(executor, budget_us, &event);
         if (status == LIB_STATUS_OK) status = whp_complete_exit(executor, &event, &reason);
         if (status == LIB_STATUS_OK && !management->input &&
-            (!executor->window_requested || (event.VpContext.ExecutionState.Cr0Pe &&
-            event.ExitReason == WHvRunVpExitReasonMemoryAccess && !(event.VpContext.Rflags & 0x200u))))
+            (!executor->window_requested || (!(event.VpContext.Rflags & 0x200u) &&
+            event.ExitReason == (event.VpContext.ExecutionState.Cr0Pe ?
+                WHvRunVpExitReasonMemoryAccess : WHvRunVpExitReasonX64IoPortAccess))))
             whp_store_observe(&executor->store, &event);
     }
     if (status != LIB_STATUS_OK) return status;

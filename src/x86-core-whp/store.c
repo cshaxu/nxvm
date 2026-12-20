@@ -136,7 +136,13 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
     store->width = 0u;
     store->port = event->ExitReason == WHvRunVpExitReasonX64IoPortAccess;
     if (store->port) {
-        if (store->real || !store->bus || !port_candidate(&event->IoPortAccess)) return;
+        const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = &event->IoPortAccess;
+        if (!store->bus) return;
+        if (store->real) {
+            if ((vp->Rflags & 0x200u) || io->AccessInfo.StringOp ||
+                io->AccessInfo.IsWrite || io->AccessInfo.AccessSize != 1u ||
+                io->PortNumber > 255u) return;
+        } else if (!port_candidate(io)) return;
         store->destination = event->IoPortAccess.PortNumber;
     } else {
         const WHV_MEMORY_ACCESS_CONTEXT *memory = &event->MemoryAccess;
@@ -147,6 +153,12 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
         if (!store->real && memory->AccessInfo.AccessType == WHvMemoryAccessWrite && x86_address_offset(vp->Rip) <= 4090u)
             store->width = fast_width(memory->InstructionBytes, memory->InstructionByteCount);
         if (store->width) lib_memory_copy(store->loop, memory->InstructionBytes, store->width);
+    }
+    /* PAE has no continuation walker. Back off expensive VP state reads,
+     * never device transfers. A mode change can only delay speculation. */
+    if (!store->real && store->defer_probe) {
+        --store->defer_probe;
+        return;
     }
     store->remaining = STORE_LIMIT;
 }
@@ -314,10 +326,21 @@ static lib_bool begin_store(whp_store *store, WHV_PARTITION_HANDLE partition,
             !conventional(&v[ES].Segment)) return LIB_FALSE;
         store->code.physical = store->instruction;
         store->first_code = plain(map, store->instruction & ~4095u);
+        if (store->port) {
+            const lib_u32 offset = x86_address_offset(store->instruction);
+            if (!store->first_code || offset > 4094u ||
+                store->first_code[offset] != 0xe4u ||
+                store->first_code[offset + 1u] != store->destination ||
+                store->code_base + v[IP].Reg32 != store->instruction + 2u) return LIB_FALSE;
+        }
         store->kind = STORE_SCALAR;
         return LIB_TRUE;
     }
-    if (!(v[CR0].Reg32 & 0x80000000u) || (v[CR4].Reg32 & 0x20u) ||
+    if (v[CR4].Reg32 & 0x20u) {
+        store->defer_probe = 255u;
+        return LIB_FALSE;
+    }
+    if (!(v[CR0].Reg32 & 0x80000000u) ||
         !data_segment(&v[DS].Segment, LIB_FALSE) || !data_segment(&v[SS].Segment, LIB_TRUE))
         return LIB_FALSE;
     const lib_u32 root = v[CR3].Reg32;
@@ -514,7 +537,7 @@ static lib_status commit_operand(whp_store *s, WHV_PARTITION_HANDLE partition,
     const x86_core_devices *devices, void *owner, whp_operand *op,
     lib_u8 *destination, lib_bool *completed)
 {
-    const lib_u16 port = s->registers[2].Reg16;
+    const lib_u16 port = s->real ? (lib_u16)s->destination : s->registers[2].Reg16;
     if (op->action == OPERAND_COMPARE) {
         op->mask = op->value;
         op->value = 0u;
@@ -527,7 +550,7 @@ static lib_status commit_operand(whp_store *s, WHV_PARTITION_HANDLE partition,
     else if (!op->write) whp_scalar_result(s->registers, op, op->value);
     lib_memory_copy(s->committed, s->registers, sizeof(s->committed));
     s->dirty = LIB_TRUE;
-    if (s->real) status = whp_store_flush(s, partition);
+    if (s->real && !s->port) status = whp_store_flush(s, partition);
     if (op->port) s->bus->complete(owner, port, op->bytes, op->write);
     if (status != LIB_STATUS_OK) return status;
     *completed = LIB_TRUE;
@@ -730,8 +753,12 @@ static lib_status scalar_transfer(whp_store *s, WHV_PARTITION_HANDLE partition,
         if (!op.bytes) continue;
         lib_u8 *destination = LIB_NULL;
         if (op.port) {
-            if (s->real || !s->bus || (lib_u32)v[2].Reg16 + op.bytes > 65536u) break;
+            if (s->real) {
+                if (!s->port || op.action != OPERAND_IN_IMMEDIATE || op.address != s->destination ||
+                    s->code_base + v[IP].Reg32 != s->instruction + 2u) break;
+            } else if (op.action == OPERAND_IN_IMMEDIATE || !s->bus || (lib_u32)v[2].Reg16 + op.bytes > 65536u) break;
         } else {
+            if (s->real && s->port) break;
             const lib_bool push = op.action == OPERAND_PUSH;
             enum operand_route route = route_memory(s, partition, map, &op, updates, &count, mixed);
             /* PUSH r/m reads the source before decrementing ESP. Both

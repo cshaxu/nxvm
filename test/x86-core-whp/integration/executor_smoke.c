@@ -734,12 +734,14 @@ int main(void)
 
     /* An accepted INS releases its port once even on failed writeback. */
     const lib_u8 inputs[] = {0xba,0x84,0,0xbf,0,7,0xb9,3,0,0xf3,0x6c,0xf4};
-    lib_memory_copy(ram, inputs, sizeof(inputs));
-    for (lib_u32 pass = 0u; pass < 2u; ++pass) {
+    const lib_u8 wide[] = {0xba,0x84,0,0x66,0xbf,0,7,0,0,0x66,0xb9,3,0,0,0,0x67,0xf3,0x6c,0xf4};
+    for (lib_u32 pass = 0u; pass < 4u; ++pass) {
+        if (pass < 2u) lib_memory_copy(ram, inputs, sizeof(inputs));
+        else lib_memory_copy(ram, wide, sizeof(wide));
         lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
         lib_memory_set(ram + 0x700u, 0, 3u);
         test.inputs = test.completions = 0u;
-        test.reject_at = pass == 0u ? 2u : 0u;
+        test.reject_at = (pass & 1u) ? 0u : 2u;
         if (test.reject_at) {
             expect_rejection(test.executor);
             lib_test_assert(test.inputs == 2u && test.completions == 2u && ram[0x702u] == 0u);
