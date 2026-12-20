@@ -5,7 +5,7 @@ Console Broker display and KVM Window retirement probes live with their
 owners. Their integration drivers link the probes through test interfaces
 and exercise public presentation, switching and retirement operations.
 
-This suite requires only `src/lib`, `test/lib`, those tools, a C11 compiler and system
+This suite requires only `src/lib`, `test/lib`, a C11 compiler and system
 libraries. No product target, firmware, INI or media is required.
 
 ```text
@@ -71,3 +71,18 @@ matcher/frozen admission, frame damage, geometry/motion, control FIFO,
 capture, component frame publication, terminal mailbox admission, modal wake,
 failures and retirement; Audio queue, cancellation, partial delivery and backend lifetime. Native GUI smoke does not prove
 every terminal host or interactive product scenario.
+
+## Complete shared suite
+
+Copy only `lib`, `emulator`, `x86-debug` and `x86-ibmpc` under both
+`src/` and `test/`. Run from the new repository root with a desktop and
+native audio available for the integration cases.
+
+```text
+cmake -G Ninja -S test/lib/support -B build/shared -DCMAKE_BUILD_TYPE=Release
+cmake --build build/shared --parallel 8
+ctest --test-dir build/shared --parallel 8 --no-tests=error --output-on-failure
+```
+
+The support directory owns registration and verification scripts. Its
+standalone project composes the four suites without an application target.

@@ -19,12 +19,12 @@ if(NOT TARGET emulator-session)
 endif()
 
 set(SHARED_EMULATOR_TEST_TARGETS)
-include("${CMAKE_CURRENT_LIST_DIR}/../register.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
 
 add_test(NAME emulator.test-boundaries COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=emulator"
     "-DTEST_SOURCE_ROOT=${EMULATOR_ROOT}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/../verify_test_boundaries.cmake")
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_test_boundaries.cmake")
 
 shared_register_test(emulator session/sync emulator-session)
 shared_register_test(emulator session/session_queue_failure emulator-session)
@@ -70,10 +70,10 @@ add_test(NAME emulator.verifier-negative COMMAND "${CMAKE_COMMAND}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_negative.cmake")
 add_test(NAME emulator.test-types-boundary COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOTS=${CMAKE_CURRENT_SOURCE_DIR}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/../verify_types_boundary.cmake")
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_types_boundary.cmake")
 add_test(NAME emulator.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
-    -P "${CMAKE_CURRENT_LIST_DIR}/../verify_manifest.cmake")
+    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
 set_tests_properties(
     emulator.test-boundaries
     emulator.manifest

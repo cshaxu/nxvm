@@ -3,12 +3,9 @@
 This package selects C11 without extensions in standalone and embedded builds.
 GNU/Clang builds enable -Wall -Wextra -Wpedantic -Werror in this package only.
 
-This neutral suite needs only sibling `src/emulator` and `src/lib` corpora.
-The four-directory set `src/lib`, `src/emulator`, `test/lib`, `test/emulator`
-plus the shared CMake tools directly in test/ builds and tests without any
-outer-layer or importing-application files. Emulator tests also run without
-test/lib. Shared tools
-register/check tests only; each package selects and owns its own suite.
+Copy `src/lib`, `src/emulator`, `test/lib` and `test/emulator` together.
+The suite uses only the registration and verification scripts under
+`test/lib/support` from the Lib test package. Each layer selects its own tests.
 
 Unit directories mirror machine, session, ui and product. Each unit tests its
 owner's responsibility using legal inward production dependencies; unrelated

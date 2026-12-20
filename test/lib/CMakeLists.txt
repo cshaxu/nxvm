@@ -16,7 +16,7 @@ endif()
 
 # Tests consume only shared sources; no importing product resources or targets.
 set(SHARED_LIB_TEST_TARGETS)
-include("${CMAKE_CURRENT_LIST_DIR}/../register.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/support/register.cmake")
 
 # Flat tracked inputs; only the disposable negative corpus needs owner paths.
 foreach(fixture IN ITEMS "dag/console-broker/forbidden_include.c"
@@ -29,14 +29,14 @@ endforeach()
 add_test(NAME lib.test-boundaries COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=lib"
     "-DTEST_SOURCE_ROOT=${LIB_ROOT}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/../verify_test_boundaries.cmake")
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/support/verify_test_boundaries.cmake")
 add_test(NAME lib.test-boundaries-selftest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
     "-DTEST_SOURCE_ROOT=${LIB_ROOT}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/../test_boundaries_selftest.cmake")
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/support/test_boundaries_selftest.cmake")
 add_test(NAME lib.test-registration COMMAND "${CMAKE_COMMAND}"
     "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/../registration_selftest.cmake")
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/support/registration_selftest.cmake")
 
 shared_register_test(lib console/lib_console console)
 shared_register_test(lib types/types_contract types)
@@ -161,7 +161,7 @@ add_test(NAME lib.types-layout
             -P "${LIB_ROOT}/verify_types_layout.cmake")
 add_test(NAME lib.test-manifest
     COMMAND "${CMAKE_COMMAND}" -DTEST_ROOT:PATH=${CMAKE_CURRENT_SOURCE_DIR}
-        -P "${CMAKE_CURRENT_LIST_DIR}/../verify_manifest.cmake")
+        -P "${CMAKE_CURRENT_LIST_DIR}/support/verify_manifest.cmake")
 add_test(NAME lib.manifest
         COMMAND "${CMAKE_COMMAND}" -DLIBRARY_ROOT:PATH=${LIB_ROOT}
             -P "${LIB_ROOT}/verify_manifest.cmake")
@@ -201,10 +201,10 @@ add_test(NAME lib.types-layout-selftest COMMAND "${CMAKE_COMMAND}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/types_layout_selftest.cmake")
 add_test(NAME lib.test-types-boundary COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOTS=${CMAKE_CURRENT_SOURCE_DIR}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/../verify_types_boundary.cmake")
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/support/verify_types_boundary.cmake")
 add_test(NAME lib.test-types-boundary-selftest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/../types_boundary_selftest.cmake")
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/support/types_boundary_selftest.cmake")
 set_tests_properties(
     lib.test-boundaries
     lib.test-boundaries-selftest
