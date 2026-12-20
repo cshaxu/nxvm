@@ -380,6 +380,31 @@ bounded offsets, with up to two disjoint RAM updates. A read of the
 same word observes the pending value. Partial overlaps, unsupported
 instructions and failed translations discard all tentative work.
 Commit pending RAM in order immediately before the device transfer.
-The previous 16 instruction and 63 transfer ceilings remain.
+At T20 S8 the previous 16 instruction and 63 transfer ceilings remained.
+See [T21 S2](#t21-s2-transfer-boundary) for current bounds.
 
 See [evidence](../history/M1-T20-vga-execution.md#s8-acceptance).
+
+## T21 S2 transfer boundary
+
+A protected flat supervisor scalar grant can now follow up to 1023
+transfers with at most 96 decoded steps per device operand. Real mode
+retains 16 steps and both real and specialized loops retain 63 transfers.
+Each successful transfer returns to Machine. No decoding across STI,
+IRET or a change of control state. An armed interrupt window with IF
+clear can seed from a protected memory exit only. IRQ delivery stays
+armed. NMI, APIC requests and hardware entry synchronize completed state.
+Management-mode input excludes admission. Repeated-input observation
+excludes port continuation.
+
+Only the last completed register image is observable, including capture
+between calls. Discard speculative instructions on refusal. Near calls,
+returns and flat stack operations require ordinary mapped stack RAM.
+A grant checks at most two executable and twelve access-specific data
+translations. WHP validates permissions and physical addresses. Recheck
+the walk on use. New walks invalidate the writable-page proof. A mapping
+revision ends the grant. Stage at most 24 disjoint writes per protected
+operand, forward contained reads and compose exact-width updates.
+Partial overlaps, code and translation aliases end speculative work.
+The existing Base shift helper determines undefined flag bits for wide
+counts. No model or timing change to Soft, ABI change or product lookup.

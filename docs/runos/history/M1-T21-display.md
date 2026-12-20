@@ -124,3 +124,93 @@ build/t21 through M1 review. No scratch disk retained. T21 closed.
 
 Combine investigation, implementation and both lifecycle checks in S2.
 P1 admission. Separate implementation, releases and evidence by owner.
+
+## S2 evidence
+
+Owner reopened T21 for visible bottom-up reconstruction. S1 measured
+linear display activity but did not isolate the logo. No baseline rebuild,
+feature-off comparison, artificial hold, image substitution or change to
+the guest. The private desktop probe used the existing GUI SP2 disk in
+Overlay and wrapped the render and VP entry calls. It used the WHP library
+under test, prior to the separate PCM import. RunOS has no PCM consumer.
+The shipping binary has no instrumentation.
+
+### Actual VGA painting
+
+Times below are frame samples in milliseconds on the probe clock. Hash
+each third pixel by row. Keep a signature above row 415 to distinguish
+the picture from the advancing bar. Precision about one frame at either
+end. Signatures establish sample agreement, not full pixel identity.
+
+| Event | Earlier diagnostic | Final candidate |
+| --- | --- | --- |
+| First 640 sample to full boot art | 5952 to 10699 (4747) | 5660 to 6192 (532) |
+| First bottom text through completion | 6132 to 10699 (4567) | 5844 to 6192 (348) |
+| Main art through top edge | 6746 to 10699 (3953) | 5879 to 6192 (313) |
+| Shutdown first 640 sample to final | 62771 to 66461 (3690) | 62526 to 62924 (398) |
+| Shutdown first colored background to final | 63925 to 66461 (2536) | 62694 to 62924 (230) |
+
+Earlier observations are the A and J development traces respectively,
+not S1 product timings. The final main boot art was about 12.6 times
+faster. Shutdown dialog content appeared by 62799 and finished at 62924
+(125 ms), including the final logo strokes from 62833 (91 ms).
+Boot and shutdown sample signatures ee9088c5 and 92e3cc86 match.
+264 changing frames followed the logo through 14969, including bar
+motion. Window observations on the independent launcher clock reached
+800x600 at 15984 and matched login at 18000. Actual login, desktop,
+shutdown dialog and safe-to-turn-off screen observed. 76.984 s including
+operator waits, CPU 20.125 s. No ACPI power-off claim.
+
+The 200 ms boot art and 100 ms stretch challenges remain missed. The
+remaining sweep is real. Do not call the entire transition instantaneous.
+Shutdown dialog painting meets 200 ms but background plus dialog does
+not. Device callbacks, stack and arithmetic work and per-transfer
+Machine scheduling still occur. Further acceleration needs a proven
+way to reduce those costs without late interrupts. No blanket batching.
+
+### Scope, quality and diagnosis
+
+- A and final bins [5,15) have 95667 and 1797 memory exits, 242292
+  and 87608 port exits. Equal clock windows contain different phases.
+  Across the longer J and final desktop runs the C87 site (low IP,
+  not unique) fell from 82843 to 2869. The 163B site went from 3160
+  to 3. The J shutdown bin range [62,67) had 104199 memory exits.
+  Final bin 62 including the switch had 1977. No whole-system speed
+  ratio inferred from these diagnostics.
+- Preserved diagnostic failures. A broader interrupt-window candidate
+  reached login without observable VGA startup (K). Restricted that
+  entrance to protected memory exits and observed both transitions.
+  A separate attempt M faulted before the loader menu. No root cause
+  established. Retained old real-mode read and large shift restrictions.
+  The issue predates this delivery in S1, not proven identical. No retry
+  counted as a passed failed observation.
+- Seven-point review. No duplicate fallback checks, trace hooks or App
+  branches in production. Dependencies stay WHP to Base. Reuse the
+  decoder, flags, shift and address helpers. Split routing, instruction
+  fetch and pending updates to limit branching and isolate side effects.
+  Removed a decode cache with negligible benefit. Timings above.
+  Mirrored store tests cover a split branch, rejected CALL, deferred
+  publication, page invalidation, narrow forwarding, repeated RMW,
+  port completion, return, and shifts. See [execution contract](../design/CPU-SEMANTICS.md#t21-s2-transfer-boundary).
+- Owner approved the simultaneous verbatim PCM import. P2 aa1d0131e and
+  P3 c2f54f1a5 establish SoftPC 312e4595 before qualification. Compared
+  every tree ID to upstream and HEAD. Only src/lib and test/lib changed.
+  The new pause API and native clear progress apply to the library.
+  MyNES, MyRaidenII and MyPC110 retain existing clear calls. No receiver
+  rewrite, Linux build or foreign integration.
+
+### Delivery
+
+One Windows Large, run-c4a3ad25-d6f0-43de-96c2-be179f6987a4, RunOS integration
+boundary. 1414 covered, 1355 unit, 38 checks and all 21 RunOS integration
+cases including guest-sp2 (24.41 s), lease and linear. No other App
+integration or Linux product. 252.366 s wall including 103.013 build
+and 131.215 tests. Publication run-3f4b4563-d78c-478c-a23a-22b1044a9c2a,
+17 formal plus RunOS preview SHA256
+caf11eef4ab0b05cb9e358f3225324941240a8c23b3c9b1fa644eaba433ceca8.
+P4 through P8 reviewed and pushed in order, e0ea2a50a, 39c817a4c, 0f3fb5a38, 3c3a4340d, 6da33a313.
+After exit the coordinator cleared temporary disks, raw frames, probe
+binaries, slot trees and release staging. Keep receipts, small diagnostic
+logs, probe sources and selected PNGs for the next display review.
+RunOS owns their retirement when superseded. Preserve Ninja and ccache.
+P9 closes this measured improvement with challenges disclosed. No next admission.

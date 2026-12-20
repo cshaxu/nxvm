@@ -27,9 +27,10 @@ belongs to the first technical delivery.
 Closed after 9c7c8d697. Reviewed affected builds, integration selection and
 receipt separation. Four product checks, RunOS governance and diff passed.
 
-## Active packet
+## Status
 
-[T21 S2 corrective](../history/M1-T21-display.md#s2-corrective) active.
+[T21 S2](../history/M1-T21-display.md#s2-evidence) closed after 6da33a313.
+No active numeric packet. Next candidate is Windows 2000 ACPI takeover.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
@@ -71,7 +72,7 @@ T12 S4 accepted at 82ac2bf69. S5 completed installed Overlay. S6 closed. S7 deli
 
 | Task | Accepted result |
 | --- | --- |
-| T21 | [RunVid 1.1 and transitions](../history/M1-T21-display.md#s1-evidence) closed. |
+| T21 | [RunVid and planar painting](../history/M1-T21-display.md#s2-evidence) closed. |
 | T20 | [S8 shared execution](../history/M1-T20-vga-execution.md#s8-acceptance) closed. |
 | T20 S7 | [S7 bounded execution](../history/M1-T20-vga-execution.md#s7-acceptance) closed. |
 | T20 S6 | [S6 four groups](../history/M1-T20-vga-execution.md#s6-acceptance) closed. |
