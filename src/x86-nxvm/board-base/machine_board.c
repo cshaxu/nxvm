@@ -1,3 +1,5 @@
+#include "x86-nxvm/board-base/hdc_words_interface.h"
+#include "x86-core-base/machine/port_words_interface.h"
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 

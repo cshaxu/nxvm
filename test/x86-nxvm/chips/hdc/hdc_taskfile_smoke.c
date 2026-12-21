@@ -1,3 +1,4 @@
+#include "x86-nxvm/chips/hdc/hdc_words_interface.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file_interface.h"
 #include "x86-nxvm/chips/hdc/hdc_interface.h"

@@ -300,12 +300,6 @@ lib_status x86_core_machine_run(
  * before resetting or destroying the Machine. */
 lib_status x86_core_machine_request_stop(x86_core_machine *machine);
 
-/* A device or concurrent host caller can shorten the active budget.
- * Yield at a safe boundary (STOP_BUDGET unless another stop wins).
- * Not a join. Does not reset the CPU or carry into the next run.
- * The owner must quiesce callers before destroying the Machine. */
-void x86_core_machine_yield_budget(x86_core_machine *machine);
-
 /* Selected bus adapters drive this level at deterministic guest-time boundaries. */
 lib_status x86_core_machine_set_dma_bus_ready(x86_core_machine *machine, lib_i32 ready);
 lib_status x86_core_machine_set_cpu_bus_ready(x86_core_machine *machine, lib_i32 ready);

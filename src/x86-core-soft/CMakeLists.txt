@@ -17,12 +17,12 @@ endif()
 
 add_library(x86-core-soft-fpu STATIC fpu/fpu.c)
 target_include_directories(x86-core-soft-fpu PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
-target_link_libraries(x86-core-soft-fpu PUBLIC types x86-core-base)
+target_link_libraries(x86-core-soft-fpu PUBLIC x86-core-base-headers)
 
 add_library(x86-core-soft-cpu STATIC cpu/cpu.c cpu/cpu_bus.c cpu/cpu_instructions.c
     cpu/cpu_timing.c cpu/cpu_timing_model.c)
 target_include_directories(x86-core-soft-cpu PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
-target_link_libraries(x86-core-soft-cpu PUBLIC types x86-core-base PRIVATE x86-core-soft-fpu)
+target_link_libraries(x86-core-soft-cpu PUBLIC x86-core-base-headers PRIVATE x86-core-soft-fpu)
 get_target_property(x86_core_runtime_sources x86-core-base X86_CORE_RUNTIME_SOURCES)
 set(x86_core_machine_sources
     ${x86_core_runtime_sources}

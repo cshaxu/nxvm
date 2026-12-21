@@ -1,3 +1,4 @@
+#include "x86-core-base/machine/port_map_words_interface.h"
 /* Copyright 2012-2014 Neko. */
 
 #include "x86-core-base/machine/port_map.h"

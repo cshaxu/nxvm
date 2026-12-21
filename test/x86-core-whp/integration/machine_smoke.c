@@ -1,3 +1,5 @@
+#include "x86-core-base/machine/yield_interface.h"
+#include "x86-core-base/machine/port_words_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/base/sync_interface.h"
 #include "x86-core-base/machine/machine_interface.h"

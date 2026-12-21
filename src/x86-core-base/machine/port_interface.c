@@ -1,3 +1,4 @@
+#include "x86-core-base/machine/port_map_words_interface.h"
 #include "x86-core-base/machine/runtime_interface.h"
 
 lib_status x86_core_machine_install_port_routes(x86_core_machine *machine,

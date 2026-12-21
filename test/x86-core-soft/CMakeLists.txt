@@ -18,9 +18,9 @@ set(SHARED_X86_CORE_SOFT_TEST_TARGETS)
 
 # CPU/FPU registrations move here without changing their assertions.
 shared_register_test(x86-core-soft fpu/fpu_contract x86-core-soft-fpu)
-shared_register_test(x86-core-soft cpu/cpu_contract x86-core-soft-cpu)
+shared_register_test(x86-core-soft cpu/cpu_contract x86-core-soft-cpu x86-core-base)
 shared_register_test(x86-core-soft cpu/cpu_completion x86-core-soft-cpu)
-shared_register_test(x86-core-soft cpu/cpu_v30_native x86-core-soft-cpu)
+shared_register_test(x86-core-soft cpu/cpu_v30_native x86-core-soft-cpu x86-core-base)
 shared_register_test(x86-core-soft cpu/cpu_v30_nominal_transfer x86-core-soft-cpu)
 shared_register_test(x86-core-soft cpu/cpu_v30_elapsed x86-core-soft-cpu)
 shared_register_test(x86-core-soft cpu/cpu_v30_interrupt x86-core-soft-cpu)

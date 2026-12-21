@@ -1,3 +1,4 @@
+#include "x86-core-base/machine/port_map_words_interface.h"
 #include "lib/types/file_interface.h"
 #include "x86-core-base/machine/port_map.h"
 #include "route_allocation.h"

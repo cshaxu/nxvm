@@ -45,15 +45,6 @@ typedef struct x86_core_machine_port_route {
     lib_u16 byte_lane_end;
 } x86_core_machine_port_route;
 
-/* Optional equivalent of count consecutive 16-bit reads into plain RAM.
- * The route owner must decline without side effects or complete all words
- * in order. No intermediate callbacks or changes to memory routing. */
-typedef lib_bool (*x86_core_machine_read_words)(void *owner, lib_u8 *destination,
-    lib_u32 count);
-
-lib_status x86_core_machine_bind_port_words(x86_core_machine *machine, lib_u16 port,
-    void *owner, x86_core_machine_read_words read);
-
 /* All routes are installed or none are. Route order is observable only for
  * explicit wired-OR contributors to an already installed read route. */
 lib_status x86_core_machine_install_port_routes(
