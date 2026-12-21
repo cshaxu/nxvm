@@ -1,0 +1,21 @@
+# Assemble a single PCI-independent ISA option ROM for SeaBIOS genroms.
+# The guest entry point checks for the actual PCI endpoint before hooking.
+cmake_minimum_required(VERSION 3.23)
+execute_process(COMMAND "${NASM}" -f bin "${INPUT}" -o "${OUTPUT}.bin"
+    COMMAND_ERROR_IS_FATAL ANY)
+file(READ "${OUTPUT}.bin" image HEX)
+file(REMOVE "${OUTPUT}.bin")
+string(LENGTH "${image}" length)
+if(NOT length EQUAL 4096 OR NOT image MATCHES "^55aa04.*00$")
+    message(FATAL_ERROR "Expected 2 KiB option ROM with reserved checksum byte")
+endif()
+string(SUBSTRING "${image}" 0 4094 body)
+string(REGEX REPLACE "(..)" "0x\\1;" bytes "${body}")
+set(checksum 0)
+foreach(byte IN LISTS bytes)
+    if(NOT byte STREQUAL "")
+        math(EXPR checksum "(${checksum} - ${byte}) & 255")
+    endif()
+endforeach()
+string(REGEX REPLACE "(..)" "0x\\1," initializer "${body}")
+file(WRITE "${OUTPUT}" "static const lib_u8 rage_rom[] = {\n${initializer}${checksum}\n};\n")

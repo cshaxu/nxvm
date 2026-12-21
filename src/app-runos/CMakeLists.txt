@@ -19,6 +19,7 @@ if(REPOSITORY_BUILD_WHP)
     runos_objects(power board/power.c)
     runos_objects(bus board/pci.c board/transfer.c board/bar.c)
     runos_objects(display board/display.c)
+    runos_objects(ddc board/ddc.c)
     runos_objects(control board/ide.c machine/driver.c machine/heartbeat.c)
     runos_objects(memory board/pc.c board/ata.c board/video.c)
     set(runos_all_objects $<TARGET_OBJECTS:runos-product-objects>
@@ -28,10 +29,20 @@ if(REPOSITORY_BUILD_WHP)
         $<TARGET_OBJECTS:runos-power-objects>
         $<TARGET_OBJECTS:runos-bus-objects>
         $<TARGET_OBJECTS:runos-display-objects>
+        $<TARGET_OBJECTS:runos-ddc-objects>
         $<TARGET_OBJECTS:runos-control-objects>
         $<TARGET_OBJECTS:runos-memory-objects>)
     set(runos_all_objects "${runos_all_objects}" PARENT_SCOPE)
-    add_library(runos-firmware OBJECT firmware/firmware.c firmware/fwcfg.c firmware/acpi.c)
+    find_program(runos_nasm nasm REQUIRED)
+    set(rage_source "${CMAKE_CURRENT_SOURCE_DIR}/firmware/rage.asm")
+    set(rage_tool "${PROJECT_SOURCE_DIR}/tools/runos/rage.cmake")
+    set(rage_image "${CMAKE_CURRENT_BINARY_DIR}/rage.inc")
+    add_custom_command(OUTPUT "${rage_image}"
+        COMMAND "${CMAKE_COMMAND}" "-DNASM=${runos_nasm}" "-DINPUT=${rage_source}"
+            "-DOUTPUT=${rage_image}" -P "${rage_tool}"
+        DEPENDS "${rage_source}" "${rage_tool}" "${runos_nasm}" VERBATIM)
+    add_library(runos-firmware OBJECT firmware/firmware.c firmware/fwcfg.c firmware/acpi.c "${rage_image}")
+    target_include_directories(runos-firmware PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
     target_link_libraries(runos-firmware PRIVATE x86-core-base)
     target_compile_options(runos-firmware PRIVATE "$<TARGET_PROPERTY:runos-product-objects,COMPILE_OPTIONS>")
     # Firmware provisioning owns the verified pair in assets. Every build
