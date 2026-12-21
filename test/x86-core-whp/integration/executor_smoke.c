@@ -17,7 +17,7 @@ typedef struct fixture {
     lib_u32 inputs;
     lib_u32 string_bytes;
     lib_u32 reject_at;
-    lib_u32 moved;
+    lib_u32 moved, filled;
     lib_u32 copied;
     lib_bool moving, copying;
     lib_u32 accesses;
@@ -117,6 +117,12 @@ static lib_status memory(void *owner, lib_u32 address, lib_u8 bytes,
     lib_bool write, lib_u8 *data)
 {
     fixture *test = owner;
+    if (test->moving && write && bytes == 2u) {
+        lib_test_assert(address == 0x2ffcu + test->filled * 2u);
+        lib_test_assert(data[0] == 0x34u && data[1] == 0x12u);
+        ++test->filled;
+        return LIB_STATUS_OK;
+    }
     if (test->moving && write) {
         lib_test_assert(bytes == 1u && address == 0x2000u + test->moved);
         lib_test_assert(*data == 0x60u + test->moved);
@@ -937,6 +943,29 @@ int main(void)
     lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
     static const lib_u8 cursors[] = {0,0,3,5,3,0x20};
     lib_test_assert(!lib_memory_compare(ram + 0x600u, cursors, sizeof(cursors)));
+    static const lib_u8 fill[] = {
+        0xb8,0x34,0x12,0xbf,0xfc,0x2f,0xb9,3,0,0xf3,0xab,
+        0x89,0x0e,0,6,0x89,0x3e,2,6,0xf4
+    };
+    lib_memory_copy(ram, fill, sizeof(fill));
+    lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER && test.filled == 2u);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
+    static const lib_u8 end[] = {0,0,2,0x30};
+    lib_test_assert(!lib_memory_compare(ram + 0x600u, end, sizeof(end)) &&
+        ram[0x3000u] == 0x34u && ram[0x3001u] == 0x12u);
+    /* VM86 crosses the same boundary with user ES. The following
+     * privileged HLT reports its IP via the real #GP handler. */
+    port_environment(ram, 0x23000u, 0u, LIB_FALSE);
+    lib_memory_copy(ram + 0x100u, fill, sizeof(fill));
+    test.filled = 0u;
+    ram[0x3000u] = 0u;
+    lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER && test.filled == 2u);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
+    lib_u32 saved_ip;
+    lib_memory_copy(&saved_ip, ram + 0x608u, sizeof(saved_ip));
+    lib_test_assert(saved_ip == 0x100u + sizeof(fill) - 1u && ram[0x3000u] == 0x34u);
     test.moving = LIB_FALSE;
     check_scalar_ports(&test);
     check_port_events(&test);

@@ -27,6 +27,10 @@ HRESULT WINAPI __wrap_WHvSetVirtualProcessorRegisters(WHV_PARTITION_HANDLE parti
     UINT32 vp, const WHV_REGISTER_NAME *names, UINT32 count, const WHV_REGISTER_VALUE *in)
 {
     (void)partition;
+    if (count == 1u && names[0] == WHvX64RegisterEs) {
+        registers[ES] = in[0];
+        return S_OK;
+    }
     if (count == 3u) {
         lib_test_assert(!vp && names[0] == WHvX64RegisterRax && names[1] == WHvX64RegisterRip &&
             names[2] == WHvX64RegisterRflags);
@@ -316,6 +320,21 @@ static void real_outputs(x86_core_memory_map *map, lib_u8 *ram)
     lib_test_assert(next(&store, map) && transfers == 2u && completions == 2u);
     ram[0x10au] = 2u;
     lib_test_assert(!next(&store, map) && registers[IP].Reg32 == 0x109u && transfers == 2u);
+    /* Near CALL across pages with 32-bit operands and a 16-bit stack.
+     * Only the next device operation may publish the stack and ES. */
+    static const lib_u8 call[] = {0x66,0xe8,0xf1,0x0f,0,0,0xec};
+    static const lib_u8 helper[] = {0x8e,0xc1,0x2e,0x8b,0x16,0,4,0x66,0xc3};
+    lib_memory_copy(ram + 0x109u, call, sizeof(call));
+    lib_memory_copy(ram + 0x1100u, helper, sizeof(helper));
+    ram[0x400u] = 0x10u;
+    ram[0x401u] = 3u;
+    registers[1].Reg32 = 0x80u;
+    registers[4].Reg32 = 0x12344ff0u;
+    registers[2].Reg32 = 0u;
+    whp_store_observe(&store, &event);
+    lib_test_assert(next(&store, map) && transfers == 3u && completions == 3u);
+    lib_test_assert(registers[ES].Segment.Base == 0x800u && registers[IP].Reg32 == 0x110u);
+    lib_test_assert(registers[4].Reg32 == 0x12344ff0u && ram[0x4fecu] == 0x0fu && ram[0x4fedu] == 1u);
     completions = 0u;
 }
 
@@ -415,6 +434,7 @@ static void calculations(void)
         lib_u8 code[5], length;
         lib_u32 eax, ecx, edx, flags, result, high, mask, expected;
     } cases[] = {
+        {{0x6b,0xc0,0xff},3, 3,0,0,2, 0xfffffffdu,0,0x801,0},
         {{0xf7,0xd0},2, 1,0,0,2, 0xfffffffeu,0,0,0},
         {{0xf7,0xe1},2, 0xffffffffu,2,0,2, 0xfffffffeu,1,0x801,0x801},
         {{0xf7,0xf1},2, 9,2,0,2, 4,1,0,0},

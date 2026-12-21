@@ -141,12 +141,22 @@ static lib_bool reg_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u8 field,
     }
 }
 
+static void signed_product(WHV_REGISTER_VALUE *v, lib_u8 reg, lib_u8 bytes,
+    lib_u32 left, lib_u32 right)
+{
+    const x86_alu_product product = x86_alu_multiply(left, right, bytes * 8u, LIB_TRUE);
+    flags(v, X86_ALU_CF | X86_ALU_OF, product.overflow ? X86_ALU_CF | X86_ALU_OF : 0u);
+    whp_scalar_write(v, reg, bytes, (lib_u32)product.value);
+}
+
 static lib_bool extended_reg(WHV_REGISTER_VALUE *v, const instruction *d, lib_u32 imm)
 {
     const lib_u8 op = d->opcode, bytes = d->wide, bits = bytes * 8u;
     const lib_u8 rm = x86_decode_rm(d->operand.modrm), reg = x86_decode_reg(d->operand.modrm);
     const lib_u32 value = read_reg(v, rm, bytes);
-    if (op >= 0xc8u && op <= 0xcfu && bytes == 4u) {
+    if ((op & 0xf0u) == 0x90u) {
+        whp_scalar_write(v, rm, 1u, x86_control_condition(v[FLAGS].Reg32, op));
+    } else if (op >= 0xc8u && op <= 0xcfu && bytes == 4u) {
         v[op & 7u].Reg64 = x86_data_swap32(v[op & 7u].Reg32);
     } else if (op == 0xbcu || op == 0xbdu) {
         flags(v, X86_ALU_ZF, value ? 0u : X86_ALU_ZF);
@@ -160,9 +170,7 @@ static lib_bool extended_reg(WHV_REGISTER_VALUE *v, const instruction *d, lib_u3
         flags(v, X86_ALU_ALL, out.flags);
         whp_scalar_write(v, rm, bytes, out.value);
     } else if (op == 0xafu) {
-        const x86_alu_product product = x86_alu_multiply(read_reg(v, reg, bytes), value, bits, LIB_TRUE);
-        flags(v, X86_ALU_CF | X86_ALU_OF, product.overflow ? X86_ALU_CF | X86_ALU_OF : 0u);
-        whp_scalar_write(v, reg, bytes, (lib_u32)product.value);
+        signed_product(v, reg, bytes, read_reg(v, reg, bytes), value);
     } else if ((op & 0xf6u) == 0xb6u) {
         const lib_u8 width = (op & 1u) + 1u;
         const lib_u32 source = read_reg(v, rm, width);
@@ -195,6 +203,10 @@ static lib_bool linear(const WHV_REGISTER_VALUE *v, lib_u8 prefix, lib_bool stac
     lib_u8 index;
     switch (prefix) {
     case 0u: index = stack ? SS : DS; break;
+    case 0x2eu:
+        if (v[CR0].Reg32 & 1u) return LIB_FALSE;
+        index = REAL_CS;
+        break;
     case 0x26u: index = ES; break;
     case 0x36u: index = SS; break;
     case 0x3eu: index = DS; break;
@@ -278,6 +290,14 @@ static lib_bool operand_op(WHV_REGISTER_VALUE *v, const instruction *d, const li
     const x86_decode_ea ea = d->operand.ea;
     lib_u32 offset = x86_decode_offset(ea, component(v, ea.base), component(v, ea.index),
         literal(code + d->displacement_at, ea.displacement), d->address);
+    if (!d->extended && op == 0x8eu) {
+        /* Only conventional real ES. SS would also inhibit interrupts. */
+        if (memory || field || (v[CR0].Reg32 & 1u) || v[ES].Segment.Limit != 65535u ||
+            v[ES].Segment.Attributes != 0x93u) return LIB_FALSE;
+        v[ES].Segment.Selector = v[rm].Reg16;
+        v[ES].Segment.Base = (lib_u32)v[rm].Reg16 * 16u;
+        return LIB_TRUE;
+    }
     if (memory && width == 4u && d->extended && (op & 0xfeu) == 0xb6u) {
         out->action = OPERAND_ZERO_EXTEND;
         out->reg = field;
@@ -319,6 +339,10 @@ static lib_bool operand_op(WHV_REGISTER_VALUE *v, const instruction *d, const li
         out->action = OPERAND_REG_ALU;
         out->reg = field;
         out->value = x86_decode_reg(op);
+    } else if (!memory && (op == 0x69u || op == 0x6bu)) {
+        signed_product(v, field, width, read_reg(v, rm, width),
+            op == 0x6bu ? (lib_u32)x86_data_signed(imm, 8u) : imm);
+        return LIB_TRUE;
     } else if (op == 0x8du && memory) {
         whp_scalar_write(v, field, width, offset);
         return LIB_TRUE;
@@ -409,11 +433,15 @@ static lib_bool stack_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u32 imm, whp_oper
     const lib_bool pop = (op & 0xf8u) == 0x58u;
     if (!returning && !pop && (op & 0xf8u) != 0x50u && op != 0x6au &&
         op != 0x68u && op != 0xe8u && op != 0xc9u) return LIB_FALSE;
+    const lib_bool real = !(v[CR0].Reg32 & 1u);
+    if (real && (op == 0xc9u || op == 0x5cu)) return LIB_FALSE;
     out->stack = LIB_TRUE;
     out->bytes = 4u;
     if (returning || pop || op == 0xc9u) {
         out->address = op == 0xc9u ? v[5].Reg32 : v[4].Reg32;
-        v[4].Reg64 = out->address + 4u + (op == 0xc2u ? imm : 0u);
+        const lib_u32 next = out->address + 4u + (op == 0xc2u ? imm : 0u);
+        if (real) v[4].Reg16 = (lib_u16)next;
+        else v[4].Reg64 = next;
         out->reg = op == 0xc9u ? 5u : op & 7u;
         if (returning) out->action = OPERAND_RETURN;
     } else {
@@ -423,7 +451,13 @@ static lib_bool stack_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u32 imm, whp_oper
             v[IP].Reg64 = x86_control_relative(out->value, imm, 32u, 32u);
         } else if (op == 0x6au) out->value = (lib_u32)x86_data_signed(imm, 8u);
         else out->value = op == 0x68u ? imm : v[op & 7u].Reg32;
-        v[4].Reg64 = out->address = v[4].Reg32 - 4u;
+        out->address = v[4].Reg32 - 4u;
+        if (real) v[4].Reg16 = (lib_u16)out->address;
+        else v[4].Reg64 = out->address;
+    }
+    if (real) {
+        if ((lib_u16)out->address > 65532u) return LIB_FALSE;
+        out->address = (lib_u32)v[SS].Segment.Base + (lib_u16)out->address;
     }
     return LIB_TRUE;
 }
@@ -456,7 +490,7 @@ static lib_bool primary(WHV_REGISTER_VALUE *v, const instruction *d, lib_u32 imm
         whp_scalar_write(v, op & 7u, op >= 0xb8u ? wide : 1u, imm);
     else if ((op & 0xc6u) == 4u || (op & 0xfeu) == 0xa8u)
         arithmetic(v, op >= 0xa8u ? 8u : x86_decode_reg(op), 0u, bytes, imm);
-    else if (wide == 4u && (v[CR0].Reg32 & 1u) && stack_op(v, op, imm, out))
+    else if (wide == 4u && stack_op(v, op, imm, out))
         return LIB_TRUE;
     else return implicit(v, op, wide);
     return LIB_TRUE;

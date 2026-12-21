@@ -62,7 +62,8 @@ struct x86_core_executor {
     lib_size first_parity;
     lib_bool created;
     whp_readiness readiness;
-    x86_core_cpu_state halt;
+    x86_core_cpu_state cursor;
+    lib_bool cursor_valid;
     whp_management management;
     whp_store store;
 };
@@ -267,7 +268,7 @@ lib_status x86_core_executor_reset(x86_core_executor *executor)
         return LIB_STATUS_IO_ERROR;
     executor->created = LIB_TRUE;
     executor->store.remaining = 0u;
-    executor->halt.halted = LIB_FALSE;
+    executor->cursor_valid = LIB_FALSE;
     executor->window_requested = LIB_FALSE;
     executor->previous_input = LIB_FALSE;
     x86_core_machine_clock_domain_reset(&executor->service_clock);
@@ -388,7 +389,7 @@ static HRESULT CALLBACK whp_set(void *opaque, const WHV_REGISTER_NAME *names,
                 return E_FAIL;
     }
     if (call->io && call->accepted && call->executor->store.remaining &&
-        call->executor->store.scalar_port) {
+        (call->executor->store.scalar_port || call->executor->store.real_dx)) {
         whp_store *store = &call->executor->store;
         if (!store->dirty && whp_store_retire(store, call->event, names, count, values))
             return S_OK;
@@ -632,6 +633,14 @@ static lib_status whp_scalar_port(whp_access *call)
     }
     call->accepted = LIB_TRUE;
     HRESULT hr = whp_set(call, ids, count, values);
+    /* Until the next entry, a completed scalar exit also supplies the
+     * Machine budget snapshot. Debug delivery still needs live flags. */
+    if (SUCCEEDED(hr) && !executor->store.dirty && !trap &&
+        !(vp->Rflags & (PORT_TF | PORT_RF)) && !vp->ExecutionState.DebugActive) {
+        executor->cursor = (x86_core_cpu_state){vp->Cs.Selector, (lib_u32)vp->Cs.Base,
+            values[0].Reg32, (lib_u32)vp->Rflags, LIB_FALSE};
+        executor->cursor_valid = LIB_TRUE;
+    }
     executor->debug_event = trap;
     whp_complete(call);
     return FAILED(hr) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
@@ -662,6 +671,17 @@ static lib_status transfer_move(x86_core_executor *executor,
 {
     whp_store *s = &executor->store;
     if (op->from_ram) return transfer_copy(executor, op);
+    if (op->action == OPERAND_FILL) {
+        for (lib_u32 i = 0u; i < op->mask; ++i) {
+            lib_u16 word = (lib_u16)op->value;
+            const lib_status status = executor->devices.memory(executor->owner,
+                op->address + i * 2u, 2u, LIB_TRUE, (lib_u8 *)&word);
+            if (status != LIB_STATUS_OK) return status;
+        }
+        s->remaining = 0u;
+        whp_store_commit(s);
+        return whp_store_flush(s, executor->partition);
+    }
     lib_status status = executor->devices.memory(executor->owner, (lib_u32)event->MemoryAccess.Gpa,
         op->bytes, op->write, (lib_u8 *)&op->value);
     if (status != LIB_STATUS_OK) return status;
@@ -898,8 +918,8 @@ lib_status x86_core_executor_capture_state(const x86_core_executor *executor,
 
     if (executor == LIB_NULL || out == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (executor->readiness == WHP_UNAVAILABLE) return LIB_STATUS_INVALID_STATE;
-    if (executor->halt.halted) {
-        *out = executor->halt;
+    if (executor->cursor_valid) {
+        *out = executor->cursor;
         return LIB_STATUS_OK;
     }
     /* A staged transfer came from an awake VP. No native entry,
@@ -1095,7 +1115,8 @@ static lib_status whp_complete_exit(x86_core_executor *executor,
     case WHvRunVpExitReasonX64Halt:
         /* No register changes between this exit and the next VP entry.
          * A management return to halt still needs a live register read. */
-        executor->halt = (x86_core_cpu_state){event->VpContext.Cs.Selector,
+        executor->cursor_valid = LIB_TRUE;
+        executor->cursor = (x86_core_cpu_state){event->VpContext.Cs.Selector,
             (lib_u32)event->VpContext.Cs.Base, (lib_u32)event->VpContext.Rip,
             (lib_u32)event->VpContext.Rflags, LIB_TRUE};
         *reason = (event->VpContext.Rflags & 0x200u) != 0u ?
@@ -1173,7 +1194,7 @@ static lib_status run_interval(x86_core_executor *executor, lib_u32 budget_us,
     }
     executor->readiness = WHP_UNAVAILABLE;
     if (status != LIB_STATUS_OK) return status;
-    executor->halt.halted = LIB_FALSE;
+    executor->cursor_valid = LIB_FALSE;
     lib_bool completed = LIB_FALSE;
     if (executor->store.remaining)
         status = whp_store_next(&executor->store, executor->partition, executor->memory,

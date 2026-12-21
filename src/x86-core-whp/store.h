@@ -41,7 +41,7 @@ typedef struct whp_store {
     lib_u8 used, code_count;
     lib_uptr writable_page;
     const lib_u8 *first_code;
-    WHV_REGISTER_VALUE registers[19];
+    WHV_REGISTER_VALUE registers[20];
     /* Last completed scalar transfer, distinct from the speculative cursor. */
     WHV_REGISTER_VALUE committed[STORE_FLAGS + 1];
     lib_bool dirty;

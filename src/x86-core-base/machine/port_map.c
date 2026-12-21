@@ -29,6 +29,17 @@ static x86_core_port_map_entry *x86_core_port_map_find_provider(
     return LIB_NULL;
 }
 
+/* Only cache a primary route, never its result. Installation cannot replace
+ * an existing primary. Contributions are still read from the live bucket. */
+static x86_core_port_map_entry *transfer_route(x86_core_port_map *map,
+    lib_u16 port, lib_bool write)
+{
+    x86_core_port_map_entry **slot = &map->last[write ? 1 : 0][port % X86_CORE_PORT_BUCKET_COUNT];
+    if (!*slot || (*slot)->port_id != port)
+        *slot = x86_core_port_map_find_provider(map, port, write);
+    return *slot;
+}
+
 static lib_status x86_core_port_map_add_provider(x86_core_port_map *port,
     lib_u16 port_id, lib_bool write,
     x86_core_machine_port_read_provider read_provider,
@@ -80,7 +91,7 @@ lib_bool x86_core_port_map_read_words(x86_core_port_map *map, lib_u16 port,
 {
     const x86_core_port_map_entry *head = map->buckets[port % X86_CORE_PORT_BUCKET_COUNT];
     if (!head || head->bucket_has_wired_or) return LIB_FALSE;
-    const x86_core_port_map_entry *entry = x86_core_port_map_find_provider(map, port, LIB_FALSE);
+    const x86_core_port_map_entry *entry = transfer_route(map, port, LIB_FALSE);
     return entry && entry->read_words && entry->read_words(entry->owner, destination, count);
 }
 
@@ -92,7 +103,7 @@ lib_status x86_core_port_map_read(x86_core_port_map *port,
 
     if (latch == LIB_NULL || !x86_core_port_map_access_valid(port, port_id, bytes))
         return LIB_STATUS_INVALID_ARGUMENT;
-    provider = x86_core_port_map_find_provider(port, port_id, LIB_FALSE);
+    provider = transfer_route(port, port_id, LIB_FALSE);
     if (provider != LIB_NULL) {
         if (bytes > 1u && (lib_u32)port_id + bytes <= provider->byte_lane_end) {
             for (lib_u8 lane = 0u; lane < bytes; ++lane) {
@@ -131,7 +142,7 @@ lib_status x86_core_port_map_write(x86_core_port_map *port,
 
     if (!x86_core_port_map_access_valid(port, port_id, bytes))
         return LIB_STATUS_INVALID_ARGUMENT;
-    provider = x86_core_port_map_find_provider(port, port_id, LIB_TRUE);
+    provider = transfer_route(port, port_id, LIB_TRUE);
     if (provider == LIB_NULL) return LIB_STATUS_OK;
     if (bytes == 1u || (lib_u32)port_id + bytes > provider->byte_lane_end)
         return provider->write_provider(provider->owner, port_id, bytes, value);
@@ -188,7 +199,9 @@ static void x86_core_port_map_release(x86_core_port_map *map,
 
 void x86_core_port_map_finalize(x86_core_port_map *map)
 {
-    if (map != LIB_NULL) x86_core_port_map_release(map, LIB_NULL);
+    if (map == LIB_NULL) return;
+    x86_core_port_map_release(map, LIB_NULL);
+    lib_memory_set(map->last, 0, sizeof(map->last));
 }
 
 void x86_core_port_map_remove(x86_core_port_map *port, const void *owner)
@@ -196,6 +209,7 @@ void x86_core_port_map_remove(x86_core_port_map *port, const void *owner)
     lib_u32 bucket;
 
     if (port == LIB_NULL || owner == LIB_NULL) return;
+    lib_memory_set(port->last, 0, sizeof(port->last));
     for (bucket = 0u; bucket < X86_CORE_PORT_BUCKET_COUNT; ++bucket) {
         x86_core_port_map_entry **link = &port->buckets[bucket];
         lib_bool has_wired_or = LIB_FALSE;

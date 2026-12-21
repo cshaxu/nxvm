@@ -323,11 +323,36 @@ static lib_i32 machine_port_range_failure(void)
     return failed;
 }
 
+static lib_i32 machine_port_rebind(void)
+{
+    x86_core_port_map map = {0};
+    machine_port_probe a = {0}, b = {.value = 4u};
+    const x86_core_machine_port_provider pair = {machine_port_read, machine_port_write};
+    const x86_core_machine_port_route extra = {
+        .address = 0x1f7u, .read = machine_port_read, .owner = &b, .wired_or_read = LIB_TRUE
+    };
+    lib_u32 v = 0u;
+    lib_i32 failed = x86_core_port_map_register_range(&map, 0x1f7u, 0x1f7u, &pair, &a) ||
+        x86_core_port_map_write(&map, 0x1f7u, 1u, 2u) ||
+        x86_core_port_map_read(&map, 0x1f7u, 1u, 0u, &v) || v != 2u ||
+        x86_core_port_map_install(&map, &extra, 1u) ||
+        x86_core_port_map_read(&map, 0x1f7u, 1u, 0u, &v) || v != 6u ||
+        x86_core_port_map_read(&map, 0xc0f7u, 1u, 0u, &v) || v != 0u ||
+        x86_core_port_map_read(&map, 0x1f7u, 1u, 0u, &v) || v != 6u;
+    x86_core_port_map_remove(&map, &a);
+    failed |= x86_core_port_map_register_range(&map, 0x1f7u, 0x1f7u, &pair, &b) ||
+        x86_core_port_map_write(&map, 0x1f7u, 1u, 8u) ||
+        x86_core_port_map_read(&map, 0x1f7u, 1u, 0u, &v) || v != 8u ||
+        a.reads != 3u || a.writes != 1u || b.writes != 1u || b.reads != 4u;
+    x86_core_port_map_finalize(&map);
+    return failed;
+}
+
 lib_i32 main(void)
 {
     if (machine_port_read_time() || machine_port_allocation_prefixes() ||
         machine_port_wired_bucket_rollback() || machine_port_independent() ||
-        machine_port_range_failure() || port_registration_atomicity()) return 1;
+        machine_port_rebind() || machine_port_range_failure() || port_registration_atomicity()) return 1;
     lib_c_printf("PORT-READ-TIMESTAMP:OK\n");
     lib_c_printf("PORT-WRITE-WIDTH:OK\n");
     return 0;

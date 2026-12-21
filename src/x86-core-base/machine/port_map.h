@@ -13,6 +13,7 @@ typedef struct x86_core_port_map_entry
 
 struct x86_core_port_map {
     x86_core_port_map_entry *buckets[X86_CORE_PORT_BUCKET_COUNT];
+    x86_core_port_map_entry *last[2][X86_CORE_PORT_BUCKET_COUNT];
 };
 
 void x86_core_port_map_finalize(x86_core_port_map *port);
