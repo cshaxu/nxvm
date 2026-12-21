@@ -63,12 +63,20 @@ static lib_u8 dac_read(runos_rage *chip, lib_bool observe)
 
 static lib_u32 read_register(runos_rage *chip, lib_u32 offset, lib_bool observe)
 {
-    const lib_u32 value = chip->words[offset / 4u];
-    switch (offset) {
-    case 0x418: {
-        const lib_u64 phase = *chip->ticks % 16666667u;
-        return (value & ~1u) | (phase >= 16000000u);
+    lib_u32 value = chip->words[offset / 4u];
+    /* CRTC_VLINE_CRNT_VLINE and CRTC_INT_CNTL share the scanout phase.
+     * The programmed compare line stays independent of the live counter. */
+    const lib_u32 reg = offset & ~3u;
+    if (reg == 0x410u || reg == 0x418u) {
+        const lib_u32 vertical = chip->words[0x408 / 4];
+        const lib_u32 total = (vertical & 0x7ffu) + 1u;
+        const lib_u32 visible = ((vertical >> 16) & 0x7ffu) + 1u;
+        const lib_u64 period = RUNOS_FRAME_NS;
+        const lib_u32 line = (lib_u32)((*chip->ticks % period) * total / period);
+        if (reg == 0x410u) value = (value & 0xffffu) | (line << 16);
+        else value = (value & ~1u) | (line >= visible);
     }
+    switch (offset) {
     case 0x478:
     case 0x479: return runos_ddc_gpio(&chip->monitor, value, offset & 3u);
     case 0x4c1: return dac_read(chip, observe);

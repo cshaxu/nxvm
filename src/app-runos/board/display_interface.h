@@ -4,6 +4,7 @@
 #include "pci_interface.h"
 #include "ddc_interface.h"
 
+#define RUNOS_FRAME_NS 16666667u
 #define RUNOS_DISPLAY_BYTES (8u * 1024u * 1024u)
 #define RUNOS_DISPLAY_WIDTH 1280u
 #define RUNOS_DISPLAY_HEIGHT 1024u

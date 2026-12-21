@@ -65,9 +65,30 @@ flat:
     mov ecx,160000
     rep stosd
     mov dword [ebx+0x400],99 << 16
-    mov dword [ebx+0x408],599 << 16
+    mov dword [ebx+0x408],(599 << 16) | 627
     mov dword [ebx+0x414],100 << 22
     mov dword [ebx+0x41c],0x03000600
+    ; A moving scanline must release the driver's wait for a safe range.
+    mov dword [ebx+0x410],0xffff0017
+.visible:
+    mov eax,[ebx+0x410]
+    cmp ax,0x17
+    jne idle
+    shr eax,16
+    cmp eax,627
+    ja idle
+    cmp eax,600
+    jae .visible
+.blank:
+    cmp word [ebx+0x412],600
+    jb .blank
+    test byte [ebx+0x418],1
+    jz .blank
+.wrap:
+    cmp byte [ebx+0x413],0
+    jne .wrap
+    test byte [ebx+0x418],1
+    jnz .wrap
     ; Wait for the native probe to confirm the painted window.
 poll:
     in al,0x64
