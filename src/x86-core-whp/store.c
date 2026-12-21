@@ -155,19 +155,30 @@ static lib_bool memory_candidate(const WHV_MEMORY_ACCESS_CONTEXT *memory, lib_bo
     return LIB_TRUE;
 }
 
-static lib_bool port_candidate(const WHV_X64_IO_PORT_ACCESS_CONTEXT *io)
+static lib_bool port_candidate(whp_store *store, const WHV_X64_IO_PORT_ACCESS_CONTEXT *io)
 {
+    store->adjacent = LIB_FALSE;
     if (io->AccessInfo.StringOp) return io->AccessInfo.RepPrefix;
-    if (io->AccessInfo.IsWrite && io->AccessInfo.AccessSize <= 2u) return LIB_TRUE;
+    const lib_bool narrow_write = io->AccessInfo.IsWrite && io->AccessInfo.AccessSize <= 2u;
     const lib_u8 *code = io->InstructionBytes;
     const lib_u8 count = io->InstructionByteCount;
     const lib_u8 first = count && code[0] == 0x66u ? 1u : 0u;
-    if (count > first && (code[first] & 0xfcu) == 0xecu && count > first + 1u &&
-        (code[first + 1u] == 0xc2u || code[first + 1u] == 0xc3u)) return LIB_TRUE;
-    if (count <= first || (code[first] & 0xfcu) != 0xecu) return LIB_FALSE;
-    lib_u8 next = first + 1u;
-    if (count > next && code[next] == 0x66u) ++next;
-    return count > next && (code[next] & 0xfcu) == 0xecu;
+    /* E4..E7 have an imm8 port. EC..EF use DX. These bytes are a
+     * prediction only; the continuation fetches and decodes guest RAM. */
+    if (count <= first || (code[first] & 0xf4u) != 0xe4u) return narrow_write;
+    lib_u8 next = first + ((code[first] & 8u) ? 1u : 2u);
+    if (count <= next) return narrow_write;
+    if (code[next] == 0xc2u || code[next] == 0xc3u) return LIB_TRUE;
+    if (code[next] == 0x66u) ++next;
+    store->adjacent = count > next && (code[next] & 0xf4u) == 0xe4u;
+    return narrow_write || store->adjacent;
+}
+
+/* A short speculative probe must not suppress a visible I/O sequence. */
+static lib_u8 *probe_delay(whp_store *store)
+{
+    if (!store->port) return &store->defer_probe;
+    return store->adjacent ? &store->defer_adjacent : &store->defer_port;
 }
 
 void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
@@ -197,7 +208,7 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
                     io->InstructionByteCount < 3u || io->InstructionBytes[0] != 0x67u ||
                     io->InstructionBytes[1] != 0xf3u || io->InstructionBytes[2] != 0x6du) return;
             } else if (io->AccessInfo.AccessSize != 1u || io->PortNumber > 255u) return;
-        } else if (!port_candidate(io)) return;
+        } else if (!port_candidate(store, io)) return;
         store->destination = event->IoPortAccess.PortNumber;
     } else {
         const WHV_MEMORY_ACCESS_CONTEXT *memory = &event->MemoryAccess;
@@ -211,7 +222,7 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
     }
     /* Back off expensive VP state reads after a failed continuation,
      * never device transfers. A mode change can only delay speculation. */
-    lib_u8 *delay = store->port ? &store->defer_port : &store->defer_probe;
+    lib_u8 *delay = probe_delay(store);
     if (!store->real && *delay) {
         --*delay;
         return;
@@ -608,7 +619,7 @@ static lib_status commit_operand(whp_store *s, WHV_PARTITION_HANDLE partition,
     const x86_core_devices *devices, void *owner, whp_operand *op,
     lib_u8 *destination, lib_bool *completed)
 {
-    const lib_u16 port = op->action == OPERAND_IN_IMMEDIATE ?
+    const lib_u16 port = op->action == OPERAND_IMMEDIATE_PORT ?
         (lib_u16)op->address : s->registers[2].Reg16;
     if (op->action == OPERAND_COMPARE) {
         op->mask = op->value;
@@ -840,9 +851,10 @@ static lib_status scalar_transfer(whp_store *s, WHV_PARTITION_HANDLE partition,
                 if (!s->port || op.write || op.bytes != 1u || op.to_ram) break;
                 if (s->after_ins) {
                     if (op.action != OPERAND_MOV) break;
-                } else if (op.action != OPERAND_IN_IMMEDIATE || op.address != s->destination ||
+                } else if (op.action != OPERAND_IMMEDIATE_PORT || op.address != s->destination ||
                     s->code_base + v[IP].Reg32 != s->instruction + 2u) break;
-            } else if (op.action == OPERAND_IN_IMMEDIATE || !s->bus || (lib_u32)v[2].Reg16 + op.bytes > 65536u) break;
+            } else if (!s->bus || (op.action != OPERAND_IMMEDIATE_PORT &&
+                (lib_u32)v[2].Reg16 + op.bytes > 65536u)) break;
         } else {
             if (s->real && s->port && !s->after_ins) break;
             const lib_bool push = op.action == OPERAND_PUSH || op.action == OPERAND_CALL;
@@ -892,8 +904,7 @@ lib_status whp_store_next(whp_store *store, WHV_PARTITION_HANDLE partition,
     if (!*completed && available > STORE_LIMIT - 8u && !store->real) {
         /* Short port handlers also dominate non-PAE guests. Keep their
          * misses independent of the next memory-mapped drawing loop. */
-        if (store->port) store->defer_port = 127u;
-        else if (store->registers[CR4].Reg32 & 0x20u) store->defer_probe = 127u;
+        if (store->port || (store->registers[CR4].Reg32 & 0x20u)) *probe_delay(store) = 127u;
     }
     if (*completed) {
         const lib_bool extended = !store->real && store->kind == STORE_SCALAR;

@@ -79,9 +79,17 @@ lib_i32 main(void)
             1u + byte, (lib_u8)byte));
     check_compare(video);
     check_stencil(video);
+    /* Mode 1 copies the earlier read latches, ignoring the rotated stencil,
+     * bit mask and CPU byte. Only planes 1 and 2 are enabled. */
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_DATA, 1u);
+    video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+    video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 6u);
+    lib_test_assert(video_test_planar_write(video, X86_VIDEO_EGA_APERTURE_BASE + 300u, 0u));
     lib_test_assert(x86_video_capture_snapshot_from(video, LIB_NULL, &snapshot) == LIB_STATUS_OK);
     lib_test_assert(snapshot.kind == X86_VIDEO_KIND_VGA_PLANAR16 && snapshot.buffer_changed);
     lib_test_assert(snapshot.pixel_width == 640u && snapshot.pixel_height == 480u);
+    lib_test_assert(snapshot.pixels[2400] == 6u && snapshot.pixels[2401] == 2u);
     lib_test_assert(snapshot.pixels[0] == 15u && snapshot.pixels[1] == 2u);
     lib_test_assert(snapshot.pixels[2] == 10u && snapshot.pixels[3] == 10u);
     lib_test_assert(snapshot.pixels[4] == 0u && snapshot.pixels[7] == 0u);

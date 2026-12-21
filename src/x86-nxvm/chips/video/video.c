@@ -320,15 +320,12 @@ static lib_u8 x86_video_ega_color_compare(
 }
 
 static lib_u8 x86_video_ega_write_source(const x86_video *adapter,
-    lib_u8 input, lib_u8 plane)
+    lib_u8 mode, lib_u8 input, lib_u8 plane)
 {
-    lib_u8 mode = adapter->data.graphics[5] & 0x03u;
-
-    if (mode == 1u) return adapter->data.ega_latches[plane];
     if (mode == 2u) return (input & (1u << plane)) != 0u ? 0xffu : 0u;
     return mode == 3u || (adapter->data.graphics[1] & (1u << plane)) != 0u ?
         (adapter->data.graphics[0] & (1u << plane)) != 0u ? 0xffu : 0u :
-        x86_video_rotate_right(input, adapter->data.graphics[3]);
+        input;
 }
 
 static lib_u32 x86_video_ega_planar_offset(const x86_video *adapter,
@@ -375,11 +372,10 @@ static lib_status x86_video_ega_planar_read(x86_video *adapter,
     if (!x86_video_ega_cpu_aperture_contains(adapter, physical, bytes)) {
         return LIB_STATUS_UNSUPPORTED;
     }
+    const lib_bool chained = x86_video_vga_chain4_active(adapter);
     for (index = 0u; index < bytes; ++index) {
         lib_u32 address = physical + (lib_u32)index;
-        lib_u32 offset = x86_video_vga_chain4_active(adapter) ?
-            x86_video_ega_planar_offset(adapter, address) >> 2u :
-            x86_video_ega_planar_offset(adapter, address);
+        lib_u32 offset = x86_video_ega_planar_offset(adapter, address) >> (chained ? 2u : 0u);
         lib_u8 plane;
         lib_u8 latches[X86_VIDEO_EGA_PLANES];
 
@@ -394,7 +390,7 @@ static lib_status x86_video_ega_planar_read(x86_video *adapter,
         } else {
             lib_u8 map = adapter->data.graphics[4];
 
-            if (x86_video_vga_chain4_active(adapter)) map = (lib_u8)(address & 3u);
+            if (chained) map = (lib_u8)(address & 3u);
             else if (!adapter->data.vga_configured && map < X86_VIDEO_EGA_PLANES &&
                 (adapter->data.graphics[5] & 0x10u) != 0u)
                 map = (lib_u8)((map & 2u) | (address & 1u));
@@ -419,41 +415,39 @@ static lib_status x86_video_ega_planar_write(x86_video *adapter,
     if (!x86_video_ega_cpu_aperture_contains(adapter, physical, bytes)) {
         return LIB_STATUS_UNSUPPORTED;
     }
-    if (!adapter->data.vga_configured && (adapter->data.graphics[5] & 0x03u) == 3u) {
+    const lib_u8 mode = adapter->data.graphics[5] & 3u;
+    if (!adapter->data.vga_configured && mode == 3u) {
         return LIB_STATUS_UNSUPPORTED;
     }
+    const lib_bool chained = x86_video_vga_chain4_active(adapter);
     for (index = 0u; index < bytes; ++index) {
         lib_u32 address = physical + (lib_u32)index;
-        lib_u32 offset = x86_video_vga_chain4_active(adapter) ?
-            x86_video_ega_planar_offset(adapter, address) >> 2u :
-            x86_video_ega_planar_offset(adapter, address);
+        lib_u32 offset = x86_video_ega_planar_offset(adapter, address) >> (chained ? 2u : 0u);
         lib_u8 write_mask = adapter->data.sequencer[2];
         lib_u8 bit_mask = adapter->data.graphics[8];
         lib_u8 plane;
 
         /* VGA mode 3 uses the rotated host byte as a stencil for Set/Reset. */
-        if ((adapter->data.graphics[5] & 0x03u) == 3u)
-            bit_mask &= x86_video_rotate_right(source[index], adapter->data.graphics[3]);
+        const lib_u8 input = mode == 0u || mode == 3u ?
+            x86_video_rotate_right(source[index], adapter->data.graphics[3]) : source[index];
+        if (mode == 3u) bit_mask &= input;
 
-        if (x86_video_vga_chain4_active(adapter)) write_mask &= (lib_u8)(1u << (address & 3u));
+        if (chained) write_mask &= (lib_u8)(1u << (address & 3u));
         else if (!adapter->data.vga_configured && (adapter->data.sequencer[4] & 4u) == 0u)
             write_mask &= (address & 1u) != 0u ? 0x0au : 0x05u;
         for (plane = 0u; plane < X86_VIDEO_EGA_PLANES; ++plane) {
+            if (!(write_mask & (1u << plane))) continue;
             lib_u8 *target = adapter->data.ega_planar_vram +
                 (lib_size)plane * X86_VIDEO_EGA_PLANE_BYTES + offset;
-            lib_u8 source_byte = x86_video_ega_write_source(adapter,
-                source[index], plane);
-            lib_u8 merged = x86_video_logical_operation(
-                adapter->data.graphics[3] >> 3, source_byte,
-                adapter->data.ega_latches[plane]);
-
-            if ((write_mask & (1u << plane)) != 0u) {
-                *target = (adapter->data.graphics[5] & 0x03u) == 1u ?
-                    adapter->data.ega_latches[plane] :
-                    (lib_u8)((merged & bit_mask) |
-                    (adapter->data.ega_latches[plane] &
-                    (lib_u8)~bit_mask));
+            const lib_u8 latch = adapter->data.ega_latches[plane];
+            if (mode == 1u) {
+                *target = latch;
+                continue;
             }
+            const lib_u8 value = x86_video_ega_write_source(adapter, mode, input, plane);
+            const lib_u8 merged = x86_video_logical_operation(
+                adapter->data.graphics[3] >> 3, value, latch);
+            *target = (lib_u8)((merged & bit_mask) | (latch & (lib_u8)~bit_mask));
         }
     }
     x86_video_mark_dirty(adapter);

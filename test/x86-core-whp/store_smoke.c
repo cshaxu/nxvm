@@ -118,6 +118,71 @@ static void complete(void *owner, lib_u16 port, lib_u8 bytes, lib_bool write)
     ++completions;
 }
 
+/* Starting just after IN AL,21h, DX must not select or limit imm8 ports. */
+static const struct {
+    lib_u8 port, bytes;
+    lib_bool write;
+    lib_u32 value, eax, ip;
+} immediate[] = {
+    {0xa1u, 1u, LIB_TRUE,  0x78u,       0x12345678u, 0x10bu},
+    {0x21u, 1u, LIB_FALSE, 0xabu,       0x123456abu, 0x10du},
+    {0x80u, 2u, LIB_TRUE,  0x56abu,     0x123456abu, 0x110u},
+    {0x81u, 2u, LIB_FALSE, 0xcdefu,     0x1234cdefu, 0x113u},
+    {0xcfu, 4u, LIB_TRUE,  0x1234cdefu, 0x1234cdefu, 0x115u},
+    {0xffu, 4u, LIB_FALSE, 0x87654321u, 0x87654321u, 0x117u}
+};
+
+static lib_status immediate_io(void *owner, lib_u16 port, lib_u8 bytes, lib_bool write, lib_u32 *value)
+{
+    (void)owner;
+    const lib_u32 i = transfers++;
+    lib_test_assert(i < sizeof(immediate) / sizeof(immediate[0]) && completions == i);
+    lib_test_assert(port == immediate[i].port && bytes == immediate[i].bytes && write == immediate[i].write);
+    if (write) lib_test_assert(*value == immediate[i].value);
+    else *value = immediate[i].value;
+    return LIB_STATUS_OK;
+}
+
+static void immediate_complete(void *owner, lib_u16 port, lib_u8 bytes, lib_bool write)
+{
+    (void)owner;
+    const lib_u32 i = completions++;
+    lib_test_assert(transfers == i + 1u);
+    lib_test_assert(port == immediate[i].port && bytes == immediate[i].bytes && write == immediate[i].write);
+}
+
+static void immediate_ports(x86_core_memory_map *map, lib_u8 *ram)
+{
+    static const lib_u8 code[] = {
+        0xe4,0x21,0xe6,0xa1,0xe4,0x21,0x66,0xe7,0x80,0x66,0xe5,0x81,0xe7,0xcf,0xe5,0xff,0xf4
+    };
+    const x86_core_port_bus ports = {immediate_io, immediate_complete};
+    whp_store store = {.bus = &ports, .defer_port = 127u};
+    seed(&store);
+    lib_memory_copy(ram + 0x107u, code, sizeof(code));
+    registers[0].Reg64 = 0x12345678u;
+    registers[2].Reg64 = 0xffffu;
+    WHV_RUN_VP_EXIT_CONTEXT event = {0};
+    event.ExitReason = WHvRunVpExitReasonX64IoPortAccess;
+    event.VpContext.Cs.Attributes = 0xc09bu;
+    event.VpContext.Cs.Limit = LIB_UINT32_MAX;
+    event.VpContext.Rip = 0x107u;
+    event.IoPortAccess.PortNumber = 0x21u;
+    event.IoPortAccess.AccessInfo.AccessSize = 1u;
+    event.IoPortAccess.InstructionByteCount = 4u;
+    lib_memory_copy(event.IoPortAccess.InstructionBytes, code, 4u);
+    whp_store_observe(&store, &event);
+    lib_test_assert(store.remaining);
+    for (lib_u32 i = 0u; i < sizeof(immediate) / sizeof(immediate[0]); ++i) {
+        lib_test_assert(next(&store, map) && completions == i + 1u);
+        lib_test_assert(registers[IP].Reg64 == immediate[i].ip && registers[0].Reg64 == immediate[i].eax);
+        lib_test_assert(registers[2].Reg64 == 0xffffu && registers[FLAGS].Reg64 == 0x203u);
+    }
+    lib_test_assert(!next(&store, map) && registers[IP].Reg64 == 0x117u && transfers == completions);
+    lib_test_assert(store.defer_adjacent && store.defer_port == 127u);
+    completions = 0u;
+}
+
 static void scalar(whp_store *store, x86_core_memory_map *map, lib_u8 *ram)
 {
     /* INC ESI/EDI, DEC ECX, JNZ load, MOV AL,[ESI], XOR AL,BL,
@@ -591,6 +656,7 @@ int main(void)
         lib_test_assert(next(&store, map) && transfers == i + 1u);
     }
     general = LIB_TRUE;
+    immediate_ports(map, (lib_u8 *)ram);
     scalar(&store, map, (lib_u8 *)ram);
     calculations();
     cursor(&store, map, ram);

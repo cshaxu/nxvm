@@ -430,15 +430,13 @@ static lib_bool primary(WHV_REGISTER_VALUE *v, const instruction *d, lib_u32 imm
     const lib_u8 bytes = op & 1u ? wide : 1u;
     if ((op >= 0xa4u && op <= 0xafu && (op & 0xfeu) != 0xa8u) ||
         (op >= 0x6cu && op <= 0x6fu)) return string_op(v, d, start, bytes, out);
-    if (op == 0xe4u && d->length == 2u) {
-        out->action = OPERAND_IN_IMMEDIATE;
-        out->port = LIB_TRUE;
-        out->address = imm;
-        out->bytes = 1u;
-        return LIB_TRUE;
-    }
-    if ((op & 0xfcu) == 0xecu || (op & 0xfcu) == 0xa0u) {
-        out->port = op >= 0xecu;
+    if ((op & 0xf4u) == 0xe4u || (op & 0xfcu) == 0xa0u) {
+        out->port = op >= 0xe4u;
+        if ((op & 0xfcu) == 0xe4u) {
+            if (!(v[CR0].Reg32 & 1u) && (op != 0xe4u || d->length != 2u)) return LIB_FALSE;
+            out->action = OPERAND_IMMEDIATE_PORT;
+            out->address = imm;
+        }
         out->bytes = bytes;
         out->write = (op & 2u) != 0u;
         if (out->write) out->value = read_reg(v, 0u, bytes);

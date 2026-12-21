@@ -1,5 +1,5 @@
 #include "lib/types/test_interface.h"
-#include "x86-core-base/executor_interface.h"
+#include "x86-core-whp/observation.h"
 #include "x86-core-base/machine/machine_interface.h"
 
 /* Use real VP exits and actual port dispatch. Replay a measured delay
@@ -10,15 +10,14 @@ static lib_u32 exits;
 static lib_u32 delay;
 static lib_bool polling;
 
-lib_status __real_x86_core_executor_run(x86_core_executor *, lib_u32, x86_core_run_result *);
-
-lib_status __wrap_x86_core_executor_run(x86_core_executor *executor,
-    lib_u32 budget, x86_core_run_result *result)
+lib_status __wrap_whp_run_scheduled(x86_core_executor *executor,
+    const x86_core_machine *machine, lib_u64 remaining, whp_interval service,
+    x86_core_run_result *result)
 {
     /* The 500-tick split allows just 16 us on the host. Give native
      * dispatch its own guard while replaying guest time below. */
-    lib_test_assert(budget > 0u);
-    lib_status status = __real_x86_core_executor_run(executor, 100000u, result);
+    lib_test_assert(service(machine, remaining) > 0u);
+    lib_status status = x86_core_executor_run(executor, 100000u, result);
     if (status != LIB_STATUS_OK) return status;
     lib_test_assert(result->reason != X86_CORE_EXIT_CANCELLED);
     const lib_u32 interval[] = {10u, delay, 100u, 100u, 10u, 20u};

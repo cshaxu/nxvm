@@ -4,6 +4,13 @@
 #include "x86-core-base/executor_interface.h"
 #include "x86-core-base/machine/interrupt_interface.h"
 
+/* Only native VP entry needs a host timer. Machine retains ownership of
+ * the device deadline and caller's remaining ticks. */
+struct x86_core_machine;
+typedef lib_u32 (*whp_interval)(const struct x86_core_machine *, lib_u64);
+lib_status whp_run_scheduled(x86_core_executor *executor, const struct x86_core_machine *machine,
+    lib_u64 remaining, whp_interval interval, x86_core_run_result *out);
+
 void whp_wake_active(x86_core_executor *executor);
 void whp_connect_interrupts(x86_core_executor *executor,
     const x86_core_machine_interrupt_source *source);

@@ -28,7 +28,7 @@ if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
         LINKER:--wrap=WHvMapGpaRange LINKER:--wrap=WHvUnmapGpaRange)
     shared_register_test(x86-core-whp integration/poll x86-core-whp base)
     target_link_options(x86-core-whp-test-integration-poll PRIVATE
-        LINKER:--wrap=x86_core_executor_run)
+        LINKER:--wrap=whp_run_scheduled)
     shared_register_test(x86-core-whp integration/cleanup x86-core-whp base)
     target_link_options(x86-core-whp-test-integration-cleanup PRIVATE
         LINKER:--wrap=x86_core_executor_create LINKER:--wrap=x86_core_executor_destroy

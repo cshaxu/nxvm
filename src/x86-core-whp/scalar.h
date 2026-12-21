@@ -8,7 +8,7 @@ enum { IP = STORE_IP, FLAGS = STORE_FLAGS, DS, SS, DEBUG, PENDING, INTERRUPT, CR
 typedef struct whp_operand {
     lib_u32 address, value, mask, start;
     lib_u8 repeat;
-    enum { OPERAND_MOV, OPERAND_IN_IMMEDIATE, OPERAND_STEP, OPERAND_ALU, OPERAND_BIT, OPERAND_COMPARE,
+    enum { OPERAND_MOV, OPERAND_IMMEDIATE_PORT, OPERAND_STEP, OPERAND_ALU, OPERAND_BIT, OPERAND_COMPARE,
         OPERAND_RETURN, OPERAND_CALL, OPERAND_LOCK_OR, OPERAND_REG_ALU, OPERAND_CMP_IMM, OPERAND_ZERO_EXTEND, OPERAND_PUSH } action;
     lib_u8 bytes, reg;
     lib_bool write, stack, port, from_ram, to_ram;

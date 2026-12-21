@@ -252,6 +252,7 @@ lib_status x86_core_executor_reset(x86_core_executor *executor)
     }
     executor->store.defer_probe = 0u;
     executor->store.defer_port = 0u;
+    executor->store.defer_adjacent = 0u;
     executor->store.dirty = LIB_FALSE;
     if (FAILED(WHvCreateVirtualProcessor(executor->partition, 0u, 0u)))
         return LIB_STATUS_IO_ERROR;
@@ -759,9 +760,6 @@ static lib_status whp_request(x86_core_executor *executor)
 
 static lib_status whp_interrupt(x86_core_executor *executor)
 {
-    const WHV_REGISTER_NAME names[] = {WHvX64RegisterRflags,
-        WHvRegisterPendingInterruption, WHvRegisterInterruptState, WHvRegisterInternalActivityState};
-    WHV_REGISTER_VALUE values[4] = {0};
     lib_u8 vector;
     const lib_bool irq = executor->readiness != WHP_HALTED_MASKED &&
         executor->devices.interrupt_pending != LIB_NULL &&
@@ -774,6 +772,9 @@ static lib_status whp_interrupt(x86_core_executor *executor)
     if (!executor->nmi && executor->window_requested && executor->store.dirty &&
         !(executor->store.committed[STORE_FLAGS].Reg32 & 0x200u)) return LIB_STATUS_OK;
     if (whp_store_flush(&executor->store, executor->partition) != LIB_STATUS_OK) return LIB_STATUS_IO_ERROR;
+    const WHV_REGISTER_NAME names[] = {WHvX64RegisterRflags,
+        WHvRegisterPendingInterruption, WHvRegisterInterruptState, WHvRegisterInternalActivityState};
+    WHV_REGISTER_VALUE values[4] = {0};
     if (FAILED(WHvGetVirtualProcessorRegisters(executor->partition, 0u, names,
             executor->local_apic ? 4u : 3u, values)))
         return LIB_STATUS_IO_ERROR;
@@ -912,15 +913,14 @@ static lib_bool whp_repeated_input(x86_core_executor *executor,
     return repeated;
 }
 
-lib_status x86_core_executor_run(x86_core_executor *executor,
-    lib_u32 budget_us, x86_core_run_result *out)
+static lib_status run_interval(x86_core_executor *executor, lib_u32 budget_us,
+    const struct x86_core_machine *machine, lib_u64 remaining, whp_interval interval,
+    x86_core_run_result *out)
 {
     lib_win32_counter start, end;
     WHV_RUN_VP_EXIT_CONTEXT event;
     x86_core_exit reason;
 
-    if (executor == LIB_NULL || out == LIB_NULL || budget_us == 0u)
-        return LIB_STATUS_INVALID_ARGUMENT;
     if (executor->readiness == WHP_UNAVAILABLE) return LIB_STATUS_INVALID_STATE;
     lib_win32_query_performance_counter(&start);
     lib_status status = LIB_STATUS_OK;
@@ -953,6 +953,15 @@ lib_status x86_core_executor_run(x86_core_executor *executor,
         executor->previous_input = LIB_FALSE;
     } else {
         status = whp_store_flush(&executor->store, executor->partition);
+        if (status == LIB_STATUS_OK && !budget_us) {
+            /* A candidate missed or was interrupted. Exclude the deadline
+             * query from service time, just as on ordinary native entry. */
+            lib_win32_counter before, after;
+            lib_win32_query_performance_counter(&before);
+            budget_us = interval(machine, remaining);
+            lib_win32_query_performance_counter(&after);
+            start.QuadPart += after.QuadPart - before.QuadPart;
+        }
         if (status == LIB_STATUS_OK) status = whp_enter(executor, budget_us, &event);
         if (status == LIB_STATUS_OK) status = whp_complete_exit(executor, &event, &reason);
         if (status == LIB_STATUS_OK && !management->input &&
@@ -971,6 +980,21 @@ lib_status x86_core_executor_run(x86_core_executor *executor,
     executor->readiness = reason == X86_CORE_EXIT_HALT ? WHP_HALTED :
         reason == X86_CORE_EXIT_HALT_MASKED ? WHP_HALTED_MASKED : WHP_READY;
     return LIB_STATUS_OK;
+}
+
+lib_status x86_core_executor_run(x86_core_executor *executor,
+    lib_u32 budget_us, x86_core_run_result *out)
+{
+    if (executor == LIB_NULL || out == LIB_NULL || budget_us == 0u)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    return run_interval(executor, budget_us, LIB_NULL, 0u, LIB_NULL, out);
+}
+
+lib_status whp_run_scheduled(x86_core_executor *executor, const struct x86_core_machine *machine,
+    lib_u64 remaining, whp_interval interval, x86_core_run_result *out)
+{
+    const lib_u32 budget = executor->store.remaining ? 0u : interval(machine, remaining);
+    return run_interval(executor, budget, machine, remaining, interval, out);
 }
 
 lib_status x86_core_executor_cancel(x86_core_executor *executor)

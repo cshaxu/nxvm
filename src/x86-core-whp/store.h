@@ -20,7 +20,8 @@ enum { STORE_IP = 8, STORE_FLAGS };
 
 typedef struct whp_store {
     lib_u32 remaining;
-    lib_u8 defer_probe, defer_port;
+    lib_u8 defer_probe, defer_port, defer_adjacent;
+    lib_bool adjacent;
     lib_u32 instruction, code_base;
     lib_bool real;
     lib_u32 destination;

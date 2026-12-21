@@ -428,7 +428,7 @@ static lib_status service_once(x86_core_machine *machine, lib_u64 remaining,
         if (status != LIB_STATUS_OK) return status;
         cpu->nmi_pending = LIB_FALSE;
     }
-    status = x86_core_executor_run(cpu->vp, service_interval(machine, remaining), result);
+    status = whp_run_scheduled(cpu->vp, machine, remaining, service_interval, result);
     if (status != LIB_STATUS_OK) return status;
     lib_u64 ticks = result->service_ticks + cpu->deferred_ticks;
     cpu->deferred_ticks = 0u;
