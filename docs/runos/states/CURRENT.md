@@ -56,14 +56,14 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | New. T24 closed at 02124a681. T25 S1 P1 admission and research review. |
-| Admission And Approval | Owner approved T25 with the GPU draft and display priority. |
+| Admission And Approval | Owner expanded S1 to cross-version inbox coverage, automatic adapter selection research and GPU virtualization architecture. |
 | Objective | Identify stock display paths shared by SP2 and XP SP3 x86. Trace the current desktop before choosing an adapter. |
 | Non-goals | No PCI impersonation, WDDM implementation, new ROM, driver import or persistent disk change in S1. |
 | Reference Baseline | [S14 delivery](../history/M1-T24-execution.md#s14-delivery), T21 display and T23 devices. |
 | Candidate Proposal | [Native devices](../proposals/m1-native-devices.md#display-decision-ledger), [GPU research](../etc/gpu-virtualization.md). |
-| Files And ABI Surface | P1 runos packet and research. P2 inventory and binding evidence. P3 path measurements and adapter decision. No public API change. |
+| Files And ABI Surface | P1 runos packet and research. P2 [media audit](../etc/gpu-virtualization.md#s1-media-audit). P3 architecture and selection report before implementation. Retain binding inventory and measurements as pending S1 work. No public API change. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, source policy, architecture, coding, hardware, performance and preview rules. |
-| Verification | P1 four documentation checks, RunOS structure, links and diff. For S1 check installed guests serially, inspect setup media read-only and verify matching identity, service, current mode and fallback. Only RunOS integrations. |
+| Verification | P1 through P3 four documentation checks, RunOS structure, links and diff. For S1 check installed guests serially, inspect setup media read-only and verify matching identity, service, current mode and fallback. Only RunOS integrations. |
 | Expected Markers | PCI resources, provider, service, active files, pixel path, IRQ, DMA, input and power. |
 | Asset Needs | Five approved assets only, installed disks on Overlay, no copies. Maintain 275 GiB free. |
 | Reporting Requirements | Per guest report evidence tier, gaps, timings, build cost, source and test size. |
