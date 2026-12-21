@@ -112,9 +112,9 @@ closed. [T19 inventory](../history/M1-T19-inventory.md) closed.
 
 [T22 ACPI takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed.
 
-[T23 XP](../history/M1-T23-xp.md#s3-acceptance) reopened after S3.
-[S9](../history/M1-T23-xp.md#s9-interactive-boot-qualification) active, including [mouse response and frame pacing](../proposals/m1-xp.md#t23-s9-mouse-response-and-frame-pacing).
-S7 through S9 await joint qualification. Both ten-second targets remain required.
+[T23 XP](../history/M1-T23-xp.md#s9-joint-acceptance) closed after joint S7 through S9 acceptance.
+[S9](../history/M1-T23-xp.md#s9-interactive-boot-qualification) included [mouse response and frame pacing](../proposals/m1-xp.md#t23-s9-mouse-response-and-frame-pacing).
+Released XP 9.030 s. SP2 12.115 s missed ten seconds with the native retry accepted by the owner.
 
 1. [WHP I/O and VGA execution](../proposals/m1-whp-io-vga.md)  optimize scalar ports, bounded continuations, VGA device processing and Machine scheduling on both installed guests.
 2. [Native Windows 2000 and XP device performance](../proposals/m1-native-devices.md) — prove and optimize host device paths with stock drivers, display first.

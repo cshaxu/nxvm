@@ -51,8 +51,8 @@ No success inferred from firmware probes, simulated drivers or SP2.
 ## T23 S9 mouse response and frame pacing
 
 Owner-approved continuation after [S7](../history/M1-T23-xp.md#s7-pae-continuation)
-and S8 hardware waits. Part of [active S9](../history/M1-T23-xp.md#s9-interactive-boot-qualification), with one S7 through S9 gate. Keep the ten-second graphical
-cold boot target for both guests. [T21](../history/M1-T21-display.md)
+and S8 hardware waits. Part of [S9](../history/M1-T23-xp.md#s9-interactive-boot-qualification), with one S7 through S9 gate. Keep the ten-second graphical
+cold boot target for both guests. See [joint acceptance](../history/M1-T23-xp.md#s9-joint-acceptance) for the accepted SP2 exception. [T21](../history/M1-T21-display.md)
 observed 47 paints in one second. Sustained rate and latency remain open.
 
 1. Trace relative motion through host queue, PS/2, IRQ12, guest cursor

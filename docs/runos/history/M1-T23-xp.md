@@ -1013,3 +1013,69 @@ runtime at joint qualification. Uninstrumented 179000 reached VGA
 3.893 s, linear 6.910 s, button 11.167 s and interactive menu 11.595 s
 from process creation, zero DMA faults. SP2 Overlay digest matched
 before and after. No ten-second or released-preview claim.
+
+### S9 joint acceptance
+
+The owner accepted the SP2 native notification retry documented in P6.
+This changes only the SP2 exit criterion above. Keep the complete wall
+time and disclose the miss. XP still requires ten seconds. No changes
+to Windows, firmware, animation, automatic login or guest clock for this gate.
+
+| Stage | Evidence and disposition |
+| --- | --- |
+| S6 | P8 through P16 as recorded above, P17 4eea1e0d9. Published above target on both systems. Superseded, no retroactive pass. |
+| S7 | P1 c4752f0a0 and handoff 842f749dd. PAE continuation and tests shipped in S9 P7 b945dc6e4. Accepted by the joint gate below. |
+| S8 | P1 842f749dd, P2 fe985b46e, P3 6713d0cdd. Sector I/O in S9 P7 and HDC P8 c7b150996, secondary detection in P9 6ad1ce943. Accepted by the same gate. |
+| S9 | P1 6f1a73eb0, P2 10363a488, P3 dcf381a71, P4 c20ca9220, P5 aaf859b43, P6 bf6cdb915. Core yield P7 and RunOS presentation, wake and IDE P9. Accepted with SP2 exception. |
+
+Release commits P10 NXVM 8848e19aa (13), P11 MyRaidenII 83c6bc236 (2),
+P12 RunOS f9212241d (1). MyNES pair unaffected. Matrix remains 17 plus
+preview. Owner-specific review and verified master push for P7 through P12.
+Released runos.exe SHA-256
+651e2959499399418b068712f20d4884dc8be257e3877d0036fbac316ca79c24.
+
+One Windows RunOS Large delivery shared by S7, S8 and S9. Refreshed
+stale Node paths. Build run-70054d9f-4812-4c39-b3fb-899003c07e4e failed
+after 627.998 s on a positional executor test plan. Use named fields.
+Build run-dacb0490-08ed-47c3-b5a6-2905853f3342 failed after 402.576 s
+on missing frame timing in the control check. Link the existing scanout
+objects. Both failures preceded publication and testing. Retained logs
+and reused successful Ninja outputs.
+
+- Build run-abd055b1-e832-4e56-b1bd-f9251cb4c76b 78.072 s.
+- Publish run-4d084aa3-d6dd-4f44-aa2d-881226018a77 7.955 s.
+- Test run-969a76f5-91be-4990-81fb-be1b98d1dc32 117.002 s.
+  1045 selections, 1014 actual cases across 54 JUnit reports, 31 mapped
+  equivalents. No failures or skips. All 21 integrations were RunOS,
+  including PCI, growing SP2 boot bar, control and lease. No other App
+  integrations. No archival rerun.
+
+One cold start per installed Overlay, serial after test exit, no arguments
+to RunOS. XP ACPI enabled. Restored the original SP2 INI. VHD digests
+as recorded above and executable digest verified before and after.
+Process creation to first observed frame in seconds, about 100 ms
+sampling. Send Ctrl+Esc on Start button detection and verify open menu
+pixels. The saved SP2 transition frame was solid green, so animation
+evidence comes from guest-sp2. XP capture shows the dim logo.
+
+| Guest and observation | VGA | Linear | Button | Menu | DMA read bytes | Faults |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP SP3 181000 | 2.579 | 6.810 | 8.838 | 9.030 | 84176896 | 0 |
+| Windows 2000 SP2 180000 | 4.667 | 7.659 | 11.677 | 12.115 | 40038912 | 0 |
+
+Relative to S6 these observations improved by 4.166 and 1.567 seconds.
+XP passed. SP2 missed by 2.115 s. Do not attribute that entire excess
+to the retry or subtract it. The initial registration error remains
+nonspecific. No median or steady-state guarantee.
+
+Seven-point review: retain necessary mapping and transaction checks.
+Keep processor execution in Core, disk transfer in HDC and timing policy
+in RunOS. Share the existing scanout implementation. Bound continuation
+and preserve scalar exits. Use named test fields for readable dependencies.
+Report wall times above and retain P3-P5 interaction limits (XP 59.33,
+SP2 60 changing frames/s, p95 15.528 and 10.134 ms, respective post-motion
+CPU 6.24% and 3.56%, not steady idle). Matching tests share one gate.
+Keep sustained pacing, idle and device costs in the queued performance
+work. Eight Git trees matched SoftPC 312e4595. Removed 59 scratch files
+(15624693 bytes). No build VHD. RunOS retains small timing logs and CSV
+for the paired review, then reassesses retention. T23 closed. M1 open.
