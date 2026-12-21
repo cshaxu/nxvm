@@ -12,7 +12,12 @@ static lib_bool bit(runos_ddc *bus, lib_bool data)
 {
     runos_ddc_drive(bus, 0, data);
     runos_ddc_drive(bus, 1, data);
-    return data && !bus->low;
+    const lib_u32 gpio = data ? 0u : 0x10000000u;
+    const lib_u32 word = runos_ddc_gpio(bus, gpio, 0);
+    const lib_u32 lane = runos_ddc_gpio(bus, gpio, 1);
+    lib_test_assert((word >> 8) == lane && (lane & 0x20u));
+    lib_test_assert(((lane & 0x10u) != 0) == (data && !bus->low));
+    return (lane & 0x10u) != 0;
 }
 
 static lib_bool send(runos_ddc *bus, lib_u8 value)

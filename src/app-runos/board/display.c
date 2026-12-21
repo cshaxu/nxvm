@@ -69,10 +69,8 @@ static lib_u32 read_register(runos_rage *chip, lib_u32 offset, lib_bool observe)
         const lib_u64 phase = *chip->ticks % 16666667u;
         return (value & ~1u) | (phase >= 16000000u);
     }
-    case 0x479: {
-        const lib_u8 pins = (lib_u8)((value >> 8) | (~(value >> 24) & 0x30u));
-        return chip->monitor.low ? pins & ~0x10u : pins;
-    }
+    case 0x478:
+    case 0x479: return runos_ddc_gpio(&chip->monitor, value, offset & 3u);
     case 0x4c1: return dac_read(chip, observe);
     case 0x4e0: return 0x4749u;
     case 0x738: return 16u << 16; /* Synchronous issue, all slots free. */

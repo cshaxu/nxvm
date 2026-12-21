@@ -12,6 +12,15 @@ static const lib_u8 monitor[128] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04
 };
 
+/* GPIO data occupies byte 1. Released DDC lines are pulled high unless
+ * the display is driving SDA low. Sample before selecting the read lane. */
+lib_u32 runos_ddc_gpio(const runos_ddc *bus, lib_u32 value, lib_u32 lane)
+{
+    value |= ~(value >> 16) & 0x3000u;
+    if (bus->low) value &= ~0x1000u;
+    return value >> (lane * 8u);
+}
+
 enum { IDLE, ADDRESS, OFFSET, TRANSMIT, ACK, WAIT_ACK };
 
 static void receive(runos_ddc *bus, lib_bool bit)
