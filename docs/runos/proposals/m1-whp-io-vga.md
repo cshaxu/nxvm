@@ -63,3 +63,36 @@ Verify matched unit and real VP cases, including side-effecting reads,
    no unexplained regression. Do not infer a QEMU ranking. Apply the
    [performance checks](../design/PERFORMANCE.md#m1-performance-acceptance-after-t12)
    and RunOS integration boundary.
+
+## T24 convergence ledger
+
+Owner target: no performance loss against QEMU on any comparable
+metric. Keep one row per guest, workload and metric, never an aggregate
+score. Start with QEMU WHPX on the same Windows host, one VP, 128 MiB,
+the same firmware where possible, matching disk state, guest settings,
+resolution, driver and completed work. Record version, acceleration,
+machine, device and caching differences. TCG and unmatched paths are
+separate. Never attach a writable reference image or add a VHD.
+Use existing evidence first. No independent warmup or historical rerun.
+
+For throughput and useful frames require RunOS/QEMU >= 1. For time,
+latency tails, CPU cost, exits per equal operation and resource use
+require <= 1 when comparable. Compare zero directly. Report spread,
+noise and absolute deltas. A theoretical cost bound is a design check,
+not an observed pass. No offsetting regressions. Report each unmeasured
+or unmatched row explicitly. Preserve the absolute RunOS challenges.
+
+| Batch | Required unit and evidence | Owner and initial disposition |
+| --- | --- | --- |
+| S1 inventory | Both installed graphical boots to interactive menu. Identify exit paths and external reference availability. | RunOS, active |
+| Scalar | IN and OUT by width, immediate and DX, repeated versus isolated, REP separate. CPU, exits and register calls per operand. | WHP, pending inventory |
+| Continuation | Per eligible scalar, MMIO and mixed site, stops, coverage, IRQ19, faults, remap and restart. | WHP, pending inventory |
+| VGA | Planar, register and latch effects, visible pixels, animation and shutdown painting versus linear transitions. | x86-nxvm, pending inventory |
+| Machine | Dispatch, deadline, maps, IRQ, DMA, reset and cancellation per transfer and control tails. | Machine owner, pending inventory |
+| Joint | Both releases, boot, shutdown, idle CPU, input, controls, drawing, disk, CPU, RAM and drift. Preserve the [scorecard](../design/PERFORMANCE.md#challenge-scorecard). | RunOS, pending four workstreams |
+
+Use direct evidence for accepted cells. Require a reason for inapplicable
+cells. Record a named receiver and admission condition for deferrals and
+a specific prerequisite for blocked cells. Resolve all mandatory cells
+before closure, including the joint exit above. Missing QEMU evidence
+blocks parity claims. Keep working on measurable RunOS improvements.
