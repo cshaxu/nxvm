@@ -5,10 +5,15 @@
 #include "x86-core-base/cpu/string_interface.h"
 #include "x86-core-base/cpu/wide_interface.h"
 
+lib_u32 whp_scalar_field(lib_u32 value, lib_bool high, lib_u8 bytes)
+{
+    return x86_data_field(value, high ? 8u : 0u, bytes * 8u);
+}
+
 static lib_u32 read_reg(const WHV_REGISTER_VALUE *v, lib_u8 reg, lib_u8 bytes)
 {
-    if (bytes == 1u && reg >= 4u) return x86_data_field(v[reg - 4u].Reg32, 8u, 8u);
-    return x86_data_field(v[reg].Reg32, 0u, bytes * 8u);
+    const lib_bool high = bytes == 1u && reg >= 4u;
+    return whp_scalar_field(v[high ? reg - 4u : reg].Reg32, high, bytes);
 }
 
 void whp_scalar_write(WHV_REGISTER_VALUE *v, lib_u8 reg, lib_u8 bytes, lib_u32 value)

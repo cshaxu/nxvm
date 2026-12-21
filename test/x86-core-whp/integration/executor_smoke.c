@@ -17,8 +17,9 @@ typedef struct fixture {
     lib_u32 inputs;
     lib_u32 string_bytes;
     lib_u32 reject_at;
+    lib_u32 moved;
     lib_u32 copied;
-    lib_bool copying;
+    lib_bool moving, copying;
     lib_u32 accesses;
     lib_u32 observed_writes;
     lib_u32 acknowledgements;
@@ -116,6 +117,12 @@ static lib_status memory(void *owner, lib_u32 address, lib_u8 bytes,
     lib_bool write, lib_u8 *data)
 {
     fixture *test = owner;
+    if (test->moving && write) {
+        lib_test_assert(bytes == 1u && address == 0x2000u + test->moved);
+        lib_test_assert(*data == 0x60u + test->moved);
+        ++test->moved;
+        return LIB_STATUS_OK;
+    }
     if (test->copying) {
         lib_u32 i = test->copied++;
         lib_test_assert(write && bytes == 1u && address == 0x2000u + i);
@@ -893,7 +900,8 @@ int main(void)
     lib_test_assert(test.string_bytes == 1u && test.completions == 1u);
 
     /* An accepted INS releases its port once even on failed writeback. */
-    const lib_u8 inputs[] = {0xba,0x84,0,0xbf,0,7,0xb9,3,0,0xf3,0x6c,0xf4};
+    const lib_u8 inputs[] = {0xba,0x84,0,0x66,0xbf,0,7,0xab,0x12,0x66,0xb9,3,0,0xef,0x34,
+        0xf3,0x6c,0x66,0x89,0x3e,0,8,0x66,0x89,0x0e,4,8,0xf4};
     const lib_u8 wide[] = {0xba,0x84,0,0x66,0xbf,0,7,0,0,0x66,0xb9,3,0,0,0,0x67,0xf3,0x6c,0xf4};
     for (lib_u32 pass = 0u; pass < 4u; ++pass) {
         if (pass < 2u) lib_memory_copy(ram, inputs, sizeof(inputs));
@@ -909,9 +917,27 @@ int main(void)
             lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER);
             lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
             lib_test_assert(test.inputs == 3u && test.completions == 3u);
+            if (pass < 2u) {
+                lib_memory_copy(result, ram + 0x800u, sizeof(result));
+                lib_test_assert(result[0] == 0x12ab0703u && result[1] == 0x34ef0000u);
+            }
         }
     }
 
+    /* Real REP MOVSB must preserve byte order and all three cursors. */
+    static const lib_u8 copy[] = {
+        0xbe,0,5,0xbf,0,0x20,0xb9,3,0,0xf3,0xa4,
+        0x89,0x0e,0,6,0x89,0x36,2,6,0x89,0x3e,4,6,0xf4
+    };
+    lib_memory_copy(ram, copy, sizeof(copy));
+    for (lib_u8 i = 0u; i < 3u; ++i) ram[0x500u + i] = 0x60u + i;
+    test.moving = LIB_TRUE;
+    lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER && test.moved == 3u);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
+    static const lib_u8 cursors[] = {0,0,3,5,3,0x20};
+    lib_test_assert(!lib_memory_compare(ram + 0x600u, cursors, sizeof(cursors)));
+    test.moving = LIB_FALSE;
     check_scalar_ports(&test);
     check_port_events(&test);
     test.copying = LIB_TRUE;

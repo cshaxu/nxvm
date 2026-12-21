@@ -1,6 +1,7 @@
 #include "x86-core-whp/scalar.h"
 #include "lib/types/win32/sync_interface.h"
 #include "x86-core-base/cpu/alu_interface.h"
+#include "x86-core-base/cpu/decode_interface.h"
 #include "x86-core-base/cpu/address_interface.h"
 #include "lib/types/win32/scalar_interface.h"
 #include "x86-core-base/machine/memory_map_interface.h"
@@ -160,7 +161,7 @@ static lib_bool memory_candidate(const WHV_MEMORY_ACCESS_CONTEXT *memory, lib_bo
 static lib_u8 *probe_delay(whp_store *s)
 {
     if (!s->port) return &s->defer_probe;
-    return s->scalar_port || s->real_out ? &s->delay[s->site] : &s->defer_port;
+    return s->scalar_port || s->real_dx ? &s->delay[s->site] : &s->defer_port;
 }
 
 void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
@@ -175,32 +176,33 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
             vp->Cs.Base != (lib_u32)vp->Cs.Selector * 16u) return;
     } else if ((vp->Cs.Attributes & 0x7fffu) != 0x409bu ||
         vp->Cs.Base || vp->Cs.Limit != LIB_UINT32_MAX) return;
+    store->code_selector = vp->Cs.Selector;
     store->code_base = (lib_u32)vp->Cs.Base;
     store->instruction = store->code_base + (lib_u32)vp->Rip;
     store->width = 0u;
     store->port = event->ExitReason == WHvRunVpExitReasonX64IoPortAccess;
-    store->scalar_port = store->real_out = LIB_FALSE;
+    store->scalar_port = store->real_dx = LIB_FALSE;
     if (store->port) {
         const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = &event->IoPortAccess;
         if (!store->bus) return;
         if (store->real) {
             if (vp->Rflags & 0x200u) return;
-            store->real_out = io->AccessInfo.IsWrite;
-            if (store->real_out && (io->AccessInfo.StringOp || io->AccessInfo.AccessSize != 1u))
+            store->real_dx = !io->AccessInfo.StringOp && (io->AccessInfo.IsWrite || io->PortNumber > 255u);
+            if (io->AccessInfo.StringOp ? io->AccessInfo.IsWrite : io->AccessInfo.AccessSize != 1u)
                 return;
             store->after_ins = io->AccessInfo.StringOp;
             if (store->after_ins) {
                 if (!io->AccessInfo.RepPrefix || io->AccessInfo.AccessSize != 2u ||
                     io->InstructionByteCount < 3u || io->InstructionBytes[0] != 0x67u ||
                     io->InstructionBytes[1] != 0xf3u || io->InstructionBytes[2] != 0x6du) return;
-            } else if (!store->real_out && (io->AccessInfo.AccessSize != 1u || io->PortNumber > 255u)) return;
+            }
         } else if (io->AccessInfo.StringOp) {
             if (!io->AccessInfo.RepPrefix) return;
         } else {
             if (vp->ExecutionState.EferLma) return;
             store->scalar_port = LIB_TRUE;
         }
-        if (store->scalar_port || store->real_out) {
+        if (store->scalar_port || store->real_dx) {
             store->site = (lib_u8)((store->instruction ^ (store->instruction >> 7u) ^
                 io->PortNumber) & 63u);
         }
@@ -218,7 +220,7 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
     /* Back off expensive VP state reads after a failed continuation,
      * never device transfers. A mode change can only delay speculation. */
     lib_u8 *delay = probe_delay(store);
-    if ((!store->real || store->real_out) && *delay && *delay != PAIR_HINT) {
+    if ((!store->real || store->real_dx) && *delay && *delay != PAIR_HINT) {
         --*delay;
         return;
     }
@@ -374,8 +376,14 @@ static lib_bool conventional(const WHV_X64_SEGMENT_REGISTER *segment)
         segment->Limit >= 65535u && (segment->Attributes & 0x7fffu) == 0x93u;
 }
 
-/* Accept only the scalar SDK write set. The exit supplies unchanged
- * RAX and FLAGS. A partial snapshot never owns any other GPR. */
+void whp_store_commit(whp_store *store)
+{
+    lib_memory_copy(store->committed, store->registers, sizeof(store->committed));
+    store->partial = LIB_FALSE;
+    store->dirty = LIB_TRUE;
+}
+
+/* A partial snapshot owns only the accumulator, RIP and flags. */
 lib_bool whp_store_retire(whp_store *s, const WHV_RUN_VP_EXIT_CONTEXT *event,
     const WHV_REGISTER_NAME *ids, UINT32 count, const WHV_REGISTER_VALUE *values)
 {
@@ -405,8 +413,7 @@ lib_bool whp_store_input(whp_store *store, WHV_PARTITION_HANDLE partition, lib_u
     v[IP].Reg64 += 3u;
     v[7].Reg64 = end;
     v[1].Reg64 = 0u;
-    lib_memory_copy(store->committed, v, sizeof(store->committed));
-    store->dirty = LIB_TRUE;
+    whp_store_commit(store);
     return LIB_TRUE;
 }
 
@@ -414,6 +421,69 @@ static lib_bool interrupted(const WHV_REGISTER_VALUE *v)
 {
     return (v[FLAGS].Reg32 & FLAG_TRACE_RESUME_VM) || (v[DEBUG].Reg32 & 255u) ||
         v[SCALAR_PENDING].PendingInterruption.InterruptionPending || v[INTERRUPT].InterruptState.InterruptShadow;
+}
+
+/* Match one forward real-mode REP MOVSB within two proven pages.
+ * Preserve the SDK instruction boundary and each ordered byte pair.
+ * No pending delivery, segment wrap, A20 crossing or backward copy. */
+static lib_bool copy_bytes(WHV_REGISTER_VALUE *v, const WHV_MEMORY_ACCESS_CONTEXT *m,
+    whp_operand *op)
+{
+    const lib_u32 count = v[1].Reg16;
+    if (!count || count > 256u || v[IP].Reg64 > 65533u || (v[FLAGS].Reg32 & 0x600u) ||
+        !conventional(&v[DS].Segment) || !conventional(&v[ES].Segment) ||
+        v[6].Reg16 + count > 65536u || v[7].Reg16 + count > 65536u) return LIB_FALSE;
+    const lib_u32 source = (lib_u32)v[DS].Segment.Base + v[6].Reg16;
+    const lib_u32 target = (lib_u32)v[ES].Segment.Base + v[7].Reg16;
+    if (source + count > 0x100000u || target + count > 0x100000u ||
+        x86_address_offset(source) + count > 4096u ||
+        x86_address_offset(target) + count > 4096u || target != m->Gpa) return LIB_FALSE;
+    op->from_ram = LIB_TRUE;
+    op->value = source;
+    op->address = target;
+    v[IP].Reg64 += 2u;
+    return LIB_TRUE;
+}
+
+/* WHP can omit the linear address. Reconstruct only ordinary MOV
+ * operands, cross-check the full translation before any device callback
+ * and retain the register snapshot for a possible continuation. */
+lib_bool whp_store_move(whp_store *s, WHV_PARTITION_HANDLE partition,
+    const WHV_RUN_VP_EXIT_CONTEXT *event, whp_operand *op)
+{
+    const WHV_VP_EXIT_CONTEXT *vp = &event->VpContext;
+    const WHV_MEMORY_ACCESS_CONTEXT *m = &event->MemoryAccess;
+    if (!m->AccessInfo.GpaUnmapped || m->Gpa > LIB_UINT32_MAX ||
+        vp->ExecutionState.Cpl || vp->ExecutionState.EferLma || vp->ExecutionState.DebugActive ||
+        vp->ExecutionState.InterruptShadow || vp->ExecutionState.InterruptionPending ||
+        (vp->Rflags & FLAG_TRACE_RESUME_VM)) return LIB_FALSE;
+    const lib_bool wide = vp->ExecutionState.Cr0Pe;
+    if (wide != !!(vp->Cs.Attributes & 0x4000u)) return LIB_FALSE;
+    const lib_bool copy = !wide && m->InstructionByteCount >= 2u &&
+        m->InstructionBytes[0] == 0xf3u && m->InstructionBytes[1] == 0xa4u &&
+        m->AccessInfo.AccessType == WHvMemoryAccessWrite && vp->Rip + 2u <= vp->Cs.Limit &&
+        (!vp->InstructionLength || vp->InstructionLength == 2u);
+    x86_decode_instruction d;
+    if (!copy && (!x86_decode_head(&d, m->InstructionBytes, m->InstructionByteCount, wide,
+            LIB_TRUE, LIB_FALSE, LIB_TRUE) || d.locked || d.repeat || d.extended ||
+        ((d.opcode & 0xfcu) != 0x88u && (d.opcode & 0xfcu) != 0xa0u))) return LIB_FALSE;
+
+    WHV_REGISTER_VALUE *v = s->registers;
+    if (FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, names, ES + 1u, v)) ||
+        interrupted(v) || v[IP].Reg64 != vp->Rip) return LIB_FALSE;
+    if (copy) return copy_bytes(v, m, op);
+    if (!whp_scalar_step(v, m->InstructionBytes, m->InstructionByteCount, op) ||
+        !op->bytes || v[IP].Reg64 <= vp->Rip || v[IP].Reg64 > vp->Cs.Limit ||
+        (!wide && v[IP].Reg64 > 65535u) ||
+        (vp->InstructionLength && v[IP].Reg64 != vp->Rip + vp->InstructionLength) ||
+        m->AccessInfo.AccessType != (op->write ? WHvMemoryAccessWrite : WHvMemoryAccessRead) ||
+        x86_address_offset(op->address) + op->bytes > 4096u) return LIB_FALSE;
+    if (!(v[CR0].Reg32 & 0x80000000u)) return op->address == m->Gpa;
+    WHV_TRANSLATE_GVA_RESULT result;
+    WHV_GUEST_PHYSICAL_ADDRESS physical;
+    return SUCCEEDED(WHvTranslateGva(partition, 0u, op->address,
+        op->write ? WHvTranslateGvaFlagValidateWrite : WHvTranslateGvaFlagValidateRead,
+        &result, &physical)) && result.ResultCode == WHvTranslateGvaResultSuccess && physical == m->Gpa;
 }
 
 static lib_bool begin_store(whp_store *store, WHV_PARTITION_HANDLE partition,
@@ -438,8 +508,8 @@ static lib_bool begin_store(whp_store *store, WHV_PARTITION_HANDLE partition,
         if (store->port) {
             const lib_u32 offset = x86_address_offset(store->instruction);
             if (!store->first_code) return LIB_FALSE;
-            if (store->real_out) {
-                if (store->first_code[offset] != 0xeeu ||
+            if (store->real_dx) {
+                if ((store->first_code[offset] & 0xfdu) != 0xecu ||
                     store->code_base + v[IP].Reg32 != store->instruction + 1u) return LIB_FALSE;
             } else if (store->after_ins) {
                 if (v[1].Reg32 || offset > 4093u ||
@@ -554,7 +624,7 @@ static void apply_mask(whp_store *store)
     v[FLAGS].Reg64 = (v[FLAGS].Reg32 & ~X86_ALU_ALL) | out.flags;
 }
 
-static lib_status transfer(whp_store *store, WHV_PARTITION_HANDLE partition,
+static lib_status transfer(whp_store *store,
     x86_core_memory_map *map, const x86_core_devices *devices, void *owner, lib_bool *completed)
 {
     WHV_REGISTER_VALUE *v = store->registers;
@@ -580,8 +650,7 @@ static lib_status transfer(whp_store *store, WHV_PARTITION_HANDLE partition,
         store->pending_write = read;
         v[IP].Reg64 = read ? store->instruction - (masked ? 2u : 0u) : store->instruction + 2u;
     }
-    if (FAILED(WHvSetVirtualProcessorRegisters(partition, 0u, names, FLAGS + 1u, v)))
-        return LIB_STATUS_IO_ERROR;
+    whp_store_commit(store);
     *completed = LIB_TRUE;
     return LIB_STATUS_OK;
 }
@@ -711,8 +780,8 @@ static lib_status commit_operand(whp_store *s, WHV_PARTITION_HANDLE partition,
         s->committed[0] = s->registers[0];
         s->committed[IP] = s->registers[IP];
         s->committed[FLAGS] = s->registers[FLAGS];
-    } else lib_memory_copy(s->committed, s->registers, sizeof(s->committed));
-    s->dirty = LIB_TRUE;
+        s->dirty = LIB_TRUE;
+    } else whp_store_commit(s);
     if (s->real && !s->port) status = whp_store_flush(s, partition);
     if (op->port) s->bus->complete(owner, port, op->bytes, op->write);
     if (status != LIB_STATUS_OK) return status;
@@ -927,8 +996,8 @@ static lib_status scalar_transfer(whp_store *s, WHV_PARTITION_HANDLE partition,
         if (!op.bytes) continue;
         lib_u8 *destination = LIB_NULL;
         if (op.port) {
-            if (s->real_out) {
-                if (!op.write || op.bytes != 1u || op.from_ram || op.action != OPERAND_MOV) break;
+            if (s->real_dx) {
+                if (op.bytes != 1u || op.from_ram || op.to_ram || op.action != OPERAND_MOV) break;
             } else if (s->real) {
                 if (!s->port || op.write || op.bytes != 1u || op.to_ram) break;
                 if (s->after_ins) {
@@ -938,7 +1007,7 @@ static lib_status scalar_transfer(whp_store *s, WHV_PARTITION_HANDLE partition,
             } else if (!s->bus || (op.action != OPERAND_IMMEDIATE_PORT &&
                 (lib_u32)v[2].Reg16 + op.bytes > 65536u)) break;
         } else {
-            if (s->real && s->port && !s->after_ins && (!s->real_out || op.write)) break;
+            if (s->real && s->port && !s->after_ins && (!s->real_dx || op.write)) break;
             const lib_bool push = op.action == OPERAND_PUSH || op.action == OPERAND_CALL;
             if (op.action == OPERAND_LOCK_OR && i) break;
             enum operand_route route = route_memory(s, partition, map, &op, updates, &count, mixed);
@@ -988,15 +1057,15 @@ lib_status whp_store_next(whp_store *store, WHV_PARTITION_HANDLE partition,
         return commit_operand(store, partition, devices, owner, &op, LIB_NULL, completed);
     }
     if (available == STORE_LIMIT ? !begin_store(store, partition, map) : !still_valid(store, map)) {
-        if (store->scalar_port || store->real_out) *probe_delay(store) = 127u;
+        if (store->scalar_port || store->real_dx) *probe_delay(store) = 127u;
         return LIB_STATUS_OK;
     }
     lib_status status = store->kind == STORE_SCALAR ?
         scalar_transfer(store, partition, map, devices, owner, completed) :
-        transfer(store, partition, map, devices, owner, completed);
+        transfer(store, map, devices, owner, completed);
     /* Keep a single successful immediate pair eligible. Back off at
      * unproductive sites without suppressing other routines. */
-    if (!*completed && store->real_out && available > STORE_LIMIT - 2u) *probe_delay(store) = 127u;
+    if (!*completed && store->real_dx && available > STORE_LIMIT - 2u) *probe_delay(store) = 127u;
     if (!*completed && available > STORE_LIMIT - 8u && !store->real) {
         /* Short port handlers also dominate non-PAE guests. Keep their
          * misses independent of the next memory-mapped drawing loop. */

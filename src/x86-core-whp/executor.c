@@ -1,6 +1,5 @@
 #include "x86-core-whp/management.h"
 #include "x86-core-whp/scalar.h"
-#include "x86-core-base/cpu/data_interface.h"
 #include "x86-core-whp/observation.h"
 #include "x86-core-base/machine/memory_map_interface.h"
 #include "x86-core-base/machine/clock_interface.h"
@@ -434,53 +433,95 @@ static HRESULT CALLBACK whp_translate(void *opaque, WHV_GUEST_VIRTUAL_ADDRESS ad
     return hr;
 }
 
-/* With address-size override, real-mode REP INS uses ECX and EDI.
- * Only accept forward, conventional ES ranges entirely below 1 MiB.
- * The bus still owns each read through the corresponding memory write. */
-static lib_bool whp_real_input(const WHV_VP_EXIT_CONTEXT *vp,
-    const WHV_X64_IO_PORT_ACCESS_CONTEXT *io)
+/* A forward REP is direct only if every linear operand is physical.
+ * Verify flat supervisor mode before using the protected-mode cursor.
+ * Keep paged or nonconventional segments on the restart-capable SDK. */
+static lib_bool whp_flat_string(whp_access *call, lib_bool *wide, lib_u8 *length)
 {
-    if (vp->ExecutionState.Cr0Pe || vp->ExecutionState.InterruptShadow ||
-        vp->ExecutionState.InterruptionPending || (vp->Rflags & 0x30500u) ||
-        vp->Cs.Attributes != 0x9bu || vp->Rip > 0xfffcu) return LIB_FALSE;
-    if (!io->AccessInfo.StringOp || !io->AccessInfo.RepPrefix || io->AccessInfo.IsWrite ||
-        io->InstructionByteCount < 3u || io->InstructionBytes[0] != 0x67u ||
-        io->InstructionBytes[1] != 0xf3u ||
-        (io->InstructionBytes[2] & 0xfeu) != 0x6cu) return LIB_FALSE;
+    const WHV_VP_EXIT_CONTEXT *vp = &call->event->VpContext;
+    const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = call->io;
+    if (!io->AccessInfo.StringOp || !io->AccessInfo.RepPrefix || vp->ExecutionState.Cpl ||
+        vp->ExecutionState.EferLma || vp->ExecutionState.DebugActive ||
+        vp->ExecutionState.InterruptShadow || vp->ExecutionState.InterruptionPending ||
+        (vp->Rflags & 0x30500u) || io->InstructionByteCount < 2u) return LIB_FALSE;
+    const lib_bool protected_mode = vp->ExecutionState.Cr0Pe;
+    const lib_bool write = io->AccessInfo.IsWrite;
+    const lib_u8 *code = io->InstructionBytes;
+    const lib_bool es = write && code[0] == 0x26u;
+    const lib_u8 prefix = es + (code[es] == 0x67u);
     const lib_u32 width = io->AccessInfo.AccessSize;
-    return width == 1u + (io->InstructionBytes[2] & 1u) &&
-        io->Es.Attributes == 0x93u && io->Es.Limit == 0xffffu &&
-        io->Es.Base == (lib_u32)io->Es.Selector * 16u && io->Rcx && io->Rcx <= 256u &&
-        io->Rdi <= 0x10000u - width * io->Rcx &&
-        io->Es.Base + io->Rdi + width * io->Rcx <= 0x100000u;
+    *length = prefix + 2u;
+    if (io->InstructionByteCount < *length || code[prefix] != 0xf3u ||
+        (code[prefix + 1u] & 0xfeu) != (write ? 0x6eu : 0x6cu) ||
+        width != 1u + (code[prefix + 1u] & 1u) ||
+        (vp->InstructionLength && vp->InstructionLength != *length)) return LIB_FALSE;
+    const WHV_X64_SEGMENT_REGISTER *segment = write && !es ? &io->Ds : &io->Es;
+    *wide = protected_mode != (prefix != es);
+    const lib_u32 mask = *wide ? LIB_UINT32_MAX : 0xffffu;
+    const lib_u32 count = (lib_u32)io->Rcx & mask;
+    const lib_u32 start = (lib_u32)(write ? io->Rsi : io->Rdi) & mask;
+    if (!count || count > 65536u || width * count - 1u > mask - start) return LIB_FALSE;
+    if (!protected_mode)
+        return vp->Cs.Attributes == 0x9bu && vp->Rip + *length <= 65535u &&
+            segment->Attributes == 0x93u && segment->Limit == 0xffffu &&
+            segment->Base == (lib_u32)segment->Selector * 16u &&
+            start <= 65535u && width * count <= 65536u - start &&
+            segment->Base + start + width * count <= 0x100000u;
+
+    if ((vp->Cs.Attributes & 0x7fffu) != 0x409bu || vp->Rip + *length > vp->Cs.Limit ||
+        (segment->Attributes & 0x7fffu) != 0x4093u || segment->Base ||
+        segment->Limit != LIB_UINT32_MAX || width != 1u) return LIB_FALSE;
+    const WHV_REGISTER_NAME id = WHvX64RegisterCr0;
+    WHV_REGISTER_VALUE value;
+    return SUCCEEDED(WHvGetVirtualProcessorRegisters(call->executor->partition, 0u,
+        &id, 1u, &value)) && !(value.Reg32 & 0x80000000u);
 }
 
-static lib_status whp_input_string(whp_access *call)
+static lib_status whp_string_word(whp_access *call, lib_u32 address)
+{
+    const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = call->io;
+    x86_core_executor *ex = call->executor;
+    const lib_u8 width = io->AccessInfo.AccessSize;
+    const lib_bool write = io->AccessInfo.IsWrite;
+    lib_u32 value = 0u;
+    lib_status status;
+    if (write) {
+        status = ex->devices.memory(ex->owner, address, width, LIB_FALSE, (lib_u8 *)&value);
+        if (status != LIB_STATUS_OK) return status;
+    }
+    status = ex->ports.transfer(ex->owner, io->PortNumber, width, write, &value);
+    if (status != LIB_STATUS_OK) return status;
+    if (!write) status = ex->devices.memory(ex->owner, address, width, LIB_TRUE, (lib_u8 *)&value);
+    ex->ports.complete(ex->owner, io->PortNumber, width, write);
+    return status;
+}
+
+static lib_status whp_string_port(whp_access *call, lib_bool wide, lib_u8 length)
 {
     const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = call->io;
     x86_core_executor *executor = call->executor;
-    const lib_u8 width = (lib_u8)io->AccessInfo.AccessSize;
-    lib_u32 index = (lib_u32)io->Rdi;
-    const lib_u32 count = (lib_u32)io->Rcx;
-    const lib_bool copied = width == 2u && executor->input_words &&
-        executor->input_words(executor->owner, io->PortNumber, (lib_u32)io->Es.Base + index, count);
+    const lib_bool write = io->AccessInfo.IsWrite;
+    const lib_u32 mask = wide ? LIB_UINT32_MAX : 0xffffu;
+    const lib_u32 cursor = (lib_u32)(write ? io->Rsi : io->Rdi);
+    const lib_u32 index = cursor & mask;
+    const lib_u32 address = (lib_u32)(write && io->InstructionBytes[0] != 0x26u ? io->Ds.Base : io->Es.Base) + index;
+    const lib_u32 count = (lib_u32)io->Rcx & mask;
+    const lib_u8 width = io->AccessInfo.AccessSize;
     const lib_u32 end = index + count * width;
-    while (!copied && index < end) {
-        lib_u32 value = 0u;
-        lib_status status = executor->ports.transfer(executor->owner, io->PortNumber,
-            width, LIB_FALSE, &value);
-        if (status != LIB_STATUS_OK) return status;
-        status = executor->devices.memory(executor->owner, (lib_u32)io->Es.Base + index,
-            width, LIB_TRUE, (lib_u8 *)&value);
-        executor->ports.complete(executor->owner, io->PortNumber, width, LIB_FALSE);
-        if (status != LIB_STATUS_OK) return status;
-        index += width;
-    }
-    if (copied && !executor->management.input && !(call->event->VpContext.Rflags & 0x200u) &&
+    const lib_bool copied = !write && width == 2u && executor->input_words &&
+        executor->input_words(executor->owner, io->PortNumber, address, count);
+    if (!copied) {
+        for (lib_u32 i = 0u; i < count; ++i) {
+            lib_status status = whp_string_word(call, address + i * width);
+            if (status != LIB_STATUS_OK) return status;
+        }
+    } else if (wide && executor->store.remaining && !executor->management.input &&
         whp_store_input(&executor->store, executor->partition, end)) return LIB_STATUS_OK;
-    const WHV_REGISTER_NAME names[] = {WHvX64RegisterRip, WHvX64RegisterRdi, WHvX64RegisterRcx};
+    const WHV_REGISTER_NAME names[] = {WHvX64RegisterRip,
+        write ? WHvX64RegisterRsi : WHvX64RegisterRdi, WHvX64RegisterRcx};
     const WHV_REGISTER_VALUE values[] = {
-        {.Reg64 = call->event->VpContext.Rip + 3u}, {.Reg64 = end}, {.Reg64 = 0u}
+        {.Reg64 = call->event->VpContext.Rip + length},
+        {.Reg64 = (cursor & ~mask) | (end & mask)}, {.Reg64 = (lib_u32)io->Rcx & ~mask}
     };
     return FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u, names, 3u, values)) ?
         LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
@@ -580,7 +621,7 @@ static lib_status whp_scalar_port(whp_access *call)
         lib_status prepared = port_events(call, ids, values, &count, &trap);
         if (prepared != LIB_STATUS_OK) return prepared;
     }
-    lib_u32 data = write ? x86_data_field((lib_u32)io->Rax, 0u, bytes * 8u) : 0u;
+    lib_u32 data = write ? whp_scalar_field((lib_u32)io->Rax, LIB_FALSE, bytes) : 0u;
     lib_status status = executor->ports.transfer(executor->owner, io->PortNumber, bytes, write, &data);
     if (status != LIB_STATUS_OK) return status;
 
@@ -596,6 +637,46 @@ static lib_status whp_scalar_port(whp_access *call)
     return FAILED(hr) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
+static lib_status transfer_copy(x86_core_executor *executor, const whp_operand *op)
+{
+    whp_store *s = &executor->store;
+    WHV_REGISTER_VALUE *v = s->registers;
+    const lib_u32 count = v[1].Reg16;
+    for (lib_u32 i = 0u; i < count; ++i) {
+        lib_u8 data;
+        lib_status status = executor->devices.memory(executor->owner,
+            op->value + i, 1u, LIB_FALSE, &data);
+        if (status != LIB_STATUS_OK) return status;
+        status = executor->devices.memory(executor->owner, op->address + i, 1u, LIB_TRUE, &data);
+        if (status != LIB_STATUS_OK) return status;
+    }
+    whp_scalar_write(v, 1u, 2u, 0u);
+    whp_scalar_write(v, 6u, 2u, v[6].Reg16 + count);
+    whp_scalar_write(v, 7u, 2u, v[7].Reg16 + count);
+    whp_store_commit(s);
+    return s->remaining ? LIB_STATUS_OK : whp_store_flush(s, executor->partition);
+}
+
+static lib_status transfer_move(x86_core_executor *executor,
+    const WHV_RUN_VP_EXIT_CONTEXT *event, whp_operand *op)
+{
+    whp_store *s = &executor->store;
+    if (op->from_ram) return transfer_copy(executor, op);
+    lib_status status = executor->devices.memory(executor->owner, (lib_u32)event->MemoryAccess.Gpa,
+        op->bytes, op->write, (lib_u8 *)&op->value);
+    if (status != LIB_STATUS_OK) return status;
+    if (!op->write) whp_scalar_result(s->registers, op, op->value);
+    if (s->remaining) {
+        whp_store_commit(s);
+        return LIB_STATUS_OK;
+    }
+    const lib_u8 reg = op->bytes == 1u ? op->reg & 3u : op->reg;
+    const WHV_REGISTER_NAME ids[] = {WHvX64RegisterRip, (WHV_REGISTER_NAME)(WHvX64RegisterRax + reg)};
+    const WHV_REGISTER_VALUE v[] = {s->registers[IP], s->registers[reg]};
+    return FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u, ids,
+        op->write ? 1u : 2u, v)) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+}
+
 static lib_status whp_transfer(x86_core_executor *executor, const WHV_RUN_VP_EXIT_CONTEXT *event)
 {
     whp_access call = {.event = event, .executor = executor, .status = LIB_STATUS_OK};
@@ -606,13 +687,18 @@ static lib_status whp_transfer(x86_core_executor *executor, const WHV_RUN_VP_EXI
         if (executor->ports.transfer == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
         call.io = &event->IoPortAccess;
         if (whp_direct_port(&event->VpContext, call.io)) return whp_scalar_port(&call);
-        if (executor->devices.memory && whp_real_input(&event->VpContext, call.io))
-            return whp_input_string(&call);
+        lib_bool wide;
+        lib_u8 length;
+        if (executor->devices.memory && whp_flat_string(&call, &wide, &length))
+            return whp_string_port(&call, wide, length);
         hr = WHvEmulatorTryIoEmulation(executor->emulator, &call,
             &event->VpContext, call.io, &result);
         whp_complete(&call);
     } else {
         if (executor->devices.memory == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
+        whp_operand move = {0};
+        if (whp_store_move(&executor->store, executor->partition, event, &move))
+            return transfer_move(executor, event, &move);
         lib_u32 pages[WHvX64RegisterGs - WHvX64RegisterEs + 1];
         if (!event->VpContext.ExecutionState.Cr0Pe && event->MemoryAccess.Gpa >= 0x100000u) {
             lib_memory_set(pages, 0xff, sizeof(pages));
@@ -816,15 +902,20 @@ lib_status x86_core_executor_capture_state(const x86_core_executor *executor,
         *out = executor->halt;
         return LIB_STATUS_OK;
     }
+    /* A staged transfer came from an awake VP. No native entry,
+     * segment change or HLT can occur before the staged state is
+     * flushed. Use the committed cursor, never speculative registers. */
+    if (executor->store.dirty) {
+        const whp_store *s = &executor->store;
+        *out = (x86_core_cpu_state){s->code_selector, s->code_base,
+            s->committed[STORE_IP].Reg32, s->committed[STORE_FLAGS].Reg32, LIB_FALSE};
+        return LIB_STATUS_OK;
+    }
     /* Native APIC handles HLT without an exit. Observe its suspend bit in
      * the same snapshot without changing the execution stop reason. */
     const UINT32 count = executor->local_apic ? 4u : 3u;
     if (FAILED(WHvGetVirtualProcessorRegisters(executor->partition, 0u, names, count, values)))
         return LIB_STATUS_IO_ERROR;
-    if (executor->store.dirty) {
-        values[1] = executor->store.committed[STORE_IP];
-        values[2] = executor->store.committed[STORE_FLAGS];
-    }
     *out = (x86_core_cpu_state){values[0].Segment.Selector, (lib_u32)values[0].Segment.Base,
         values[1].Reg32, values[2].Reg32, executor->readiness != WHP_READY ||
         (executor->local_apic && values[3].InternalActivity.HaltSuspend)};

@@ -299,6 +299,23 @@ static void real_outputs(x86_core_memory_map *map, lib_u8 *ram)
     lib_test_assert(store.remaining && next(&store, map) && completions == 1u);
     lib_test_assert(registers[IP].Reg64 == 0x10eu && registers[2].Reg64 == 0xa1u);
     lib_test_assert(!next(&store, map) && transfers == 1u);
+    /* DX may address a high status port. Read it again on each
+     * loop iteration, and commit the taken branch only with the read. */
+    const x86_core_port_bus reads = {input, complete};
+    store.bus = &reads;
+    event.IoPortAccess.AccessInfo.IsWrite = 0u;
+    event.IoPortAccess.PortNumber = 0x310u;
+    static const lib_u8 poll[] = {0xec,0xa8,0x01,0x75,0xfb,0xf4};
+    lib_memory_copy(ram + 0x108u, poll, sizeof(poll));
+    registers[IP].Reg64 = 0x109u;
+    registers[2].Reg64 = 0x310u;
+    registers[0].Reg64 = 0x12345601u;
+    transfers = completions = 0u;
+    whp_store_observe(&store, &event);
+    lib_test_assert(next(&store, map) && registers[0].Reg32 == 0x12345669u);
+    lib_test_assert(next(&store, map) && transfers == 2u && completions == 2u);
+    ram[0x10au] = 2u;
+    lib_test_assert(!next(&store, map) && registers[IP].Reg32 == 0x109u && transfers == 2u);
     completions = 0u;
 }
 

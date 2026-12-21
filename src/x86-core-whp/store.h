@@ -23,8 +23,9 @@ typedef struct whp_store {
     /* Lossy site hints select probes only. Never reuse bytes or mappings. */
     lib_u8 defer_probe, defer_port, delay[64];
     lib_u8 site;
-    lib_bool scalar_port, partial, real_out;
+    lib_bool scalar_port, partial, real_dx;
     lib_u32 instruction, code_base;
+    lib_u16 code_selector;
     lib_bool real;
     lib_u32 destination;
     enum { STORE_COPY, STORE_FILL, STORE_LATCH, STORE_SEQUENCE, STORE_MASK, STORE_SPILL, STORE_RELOAD, STORE_SCALAR, STORE_PAIR } kind;
@@ -46,6 +47,7 @@ typedef struct whp_store {
     lib_bool dirty;
 } whp_store;
 
+void whp_store_commit(whp_store *store);
 lib_bool whp_store_retire(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event,
     const WHV_REGISTER_NAME *names, UINT32 count, const WHV_REGISTER_VALUE *values);
 lib_bool whp_store_input(whp_store *store, WHV_PARTITION_HANDLE partition, lib_u32 end);
