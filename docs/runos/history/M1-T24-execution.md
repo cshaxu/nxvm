@@ -1589,3 +1589,92 @@ WHP +184/-61, tests +122/-3. T24 from 39f316abe App +5/-1, tests +13/-7.
 Frozen eight identities passed. Removed 70 temporary paths for l through q
 after process exit. Retain compact logs, traces and two menu PNGs. RunOS
 owns the shared menu harness until further diagnostic work ends.
+
+## S14 response and shutdown investigation
+
+P1 8a8b807a9. The S13 source and published f3614319 preview remain
+authoritative. Both S14 candidates passed functionally but missed the
+owner's performance gate. No control runs, disk changes, hidden animation,
+firmware changes, retries of unchanged candidates or other App integrations.
+
+| Serial release observation | S13 | Initial | App correction | Historical target |
+| --- | ---: | ---: | ---: | ---: |
+| XP process to menu s | 7.328 | 8.063 | 7.375 | 7.328 |
+| XP CPU s | 6.781 | 6.828 | 7.062 | 6.781 |
+| XP Ctrl+Esc ms | 63 | 63 | 32 | 16 |
+| XP confirm to S5 s | 4.781 | 4.766 | 4.797 | 4.156 |
+| SP2 process to menu s | 10.593 | 11.438 | 10.750 | 10.593 |
+| SP2 CPU s | 6.984 | 7.984 | 7.515 | 6.984 |
+| SP2 Ctrl+Esc ms | 250 | 235 | 328 | 203 |
+| SP2 confirm to APM s | 20.765 | 20.797 | 20.766 | 20.734 |
+
+First candidate c8fc9ecd cached decoded literals and skipped effective
+addresses for register operands and step accounting outside PAE. It
+followed frame and device deadlines, pulled input sampling forward and
+yielded on the S5/APM write. Windows run-bd6d551e-e051-4520-b7f4-bf982cbaffd7,
+33 results, 74.182 s (23.642 build, 32.621 tests), four publications.
+The initial XP disk marker was 1219 ms versus 672 ms in S13. Later
+host samples after guest exit showed 57 to 97 percent aggregate load and
+under 1 GiB available RAM at peak with external builds. These are not
+simultaneous load readings for those boots. Preserve the slow results.
+
+Withdraw the unproven WHP edits, restore S13 service budgets. App-only
+correction 63863b72 shortened three frame intervals after a key, keeping
+the power yield. Windows run-395fa5ab-531d-4d0f-94b2-dd00d3ccd27d, 28
+results, 86.652 s (40.949 build including restoring WHP objects, 29.161
+tests). 21 RunOS integrations selected each time. No further full runs.
+XP disk to menu 6.657 s versus 6.656 s. A 31 ms XP response improvement
+coincided with 78 ms additional SP2 response. Reject the combined change.
+
+### S14 attribution
+
+Diagnostic 903e9a31 in build/t24s14. On XP the four host key deliveries
+spanned 4.8 ms. Four native keyboard data reads ended at 8.5 ms. Scanout
+remained unchanged at 4.9 and 21.3 ms and changed at 38.7 ms. External
+menu marker 63 ms. SP2 changed frames from 4.7 through 238.2 ms, menu
+250 ms. No native port 60 read was logged in that burst. The native hook
+cannot time software-continued reads. Frame changes include unrelated
+desktop work. Do not infer an exact guest animation duration. The external
+observer waits 16 ms between captures plus capture and scheduling costs.
+
+XP confirm to power across 23 existing releases. S4 minimum 4156 ms
+on 9095f5b9, with VGA return at 4125 ms. Current b504bce0 minimum 4656 ms
+in S10z. The correction took 4797 ms to both VGA return and S5. Only 93
+of the 641 ms gap corresponds to additional process CPU time. Subtraction
+alone does not identify guest sleep. In S13 stopxp phases, 18322 to
+19324 ms saw 218 of 218 canceled entries report HaltSuspend and about
+79 ms of executor CPU. Between 19574 and 20324 ms another 750 ms used
+roughly 751 ms of thread CPU and 217 ms translating addresses. No basis
+to advance the guest clock, bypass service waits or substitute the
+same-disk minimum for the owner's absolute target.
+
+### S14 software service accounting
+
+SP2 o to q service 841.057 to 944.243 ms. Translation accounts for
+10.004 ms extra. Attempts fell 8448511 to 8037944. Holding o cost per
+attempt constant would save 34.80 ms. The observed residual per attempt
+rose from 84.75 to 100.67 ns, adding about 127.98 ms at q volume.
+These residuals include grant setup, device work and scheduling noise.
+p already took 937.975 ms before the q outer budget change.
+
+Across n/o/p/q and the initial S14 diagnostic, group PCI traces by all
+fields except elapsed ticks and take the common count per key in recorded
+order. 26173 calls in 273 groups cost 58.196/53.644/62.129/55.883/56.807
+ms respectively. Matched PCI explains just 2.240 ms of the o to q gap.
+Both earlier traces show zero successful PAE translations. Initial S14
+SP2 service 971.442 ms comprised 207.278 real port, 661.851 legacy port,
+7.170 real memory and 95.143 legacy memory ms. No PAE grant bucket. This
+locates the dominant work, not a unique cause for the historic increase.
+The old records lack per-group CPU time and host scheduling observations.
+The next attribution must cover continued port 60 reads, late IDE/PIC
+sites and CPU time by phase without adding timers to every instruction.
+
+Initial code delta App +25/-9, tests +16/-3, WHP +30/-22 and tests
++11/-0 excluding manifests. Correction App +22/-8, tests +19/-2.
+Verified withdrawal by candidate identity. Delivered source delta zero.
+App remains 3546 production and 4060 test lines. Both guest originals
+matched after exit. Frozen eight unchanged. Retain receipts, compact
+counters, event and phase traces and PNGs under build/t24s14, t24s14r
+and t24s14b. Reviewed cleanup removed 39,106,167 bytes of trial paths
+plus temporary probes. Keep the small menu source in t24s12 for RunOS
+until S14 finishes. Free space 277.88 GiB. No VHD copy. T24 remains open.
