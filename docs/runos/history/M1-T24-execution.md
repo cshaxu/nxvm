@@ -527,3 +527,149 @@ Eight frozen trees match. RunOS retains compact counters, owner logs
 and menus under build/t24s5f and earlier evidence under build/t24s5
 for acceptance review. Removed scratch copies, raw frames and probes
 after exit. P5 closes S5 and T24. No successor admitted.
+
+## S6 continuation and memory exits
+
+Corrective P1 fa24b81d9 after 736749db6. Continue WHPX work within
+T24. Same S5 historical guests, firmware, board, animation and Overlay.
+No other App integrations, separate warmup or historical build.
+
+- Real-mode DX now accepts high-port byte inputs as well as outputs.
+  Keep IF clear, conventional segments, checked code, bounded probes,
+  one fresh device transaction per grant and the same Machine boundary.
+  A changed loop test stops continuation without committing its tail.
+- Base decoding through WHP scalar recognizes a single unambiguous MOV
+  on an unmapped page with a valid linear address. Retire directly at
+  the native GPA. Preserve partial registers and avoid fetching old
+  dword data for a full register load. Never fall back after a callback.
+  Leave split pages, complex instructions and debug cases to the SDK.
+- Forward conventional REP INS and OUTS handle 16 and 32 bit indices,
+  bounded counts and byte or word widths. Keep each source read before
+  OUT, each accepted IN completion even on failed writeback and upper
+  halves on narrow indices. Only the existing proven RAM route batches
+  words. Preserve restart fallback outside this range.
+- Machine boundary capture can use committed CS, IP and flags while a
+  transfer is staged. No HLT, CS change or native entry before flush.
+  Preserve scheduler deadlines, interrupt checks, parity, HAL and reset.
+  No interface changes outside WHP, no Soft, guest or device changes.
+
+### S6 recovery
+
+First run-fbbb600d-d81f-4205-b752-b82f65637c5f took 69.827 s.
+The intended explicit baseline did not reach the entry. The automatic
+S4 baseline expanded publication to 18. Dependency DAG caught direct
+Base CPU imports in executor.c, including the S4 data header. Kept
+the failure, verified every candidate against publication
+run-d29aaab5-f342-4755-bb7b-0460cd7cd0a8 and restored the clean
+pre-run receivers. Moved both operations into scalar.c. Standalone
+DAG required an absolute root. Passed there and reran affected store,
+executor and deadline fixtures. No test rule change.
+
+Checked e92b6e4ce against the tested S5 receipt and original four
+receiver hashes. Passed that baseline explicitly in the process
+environment and checked scope before execution. RunOS Large
+run-3d453452-1453-466b-bdf7-e5c27d8ea5b4 took 53.056 s, build
+18.229 s. Publication run-4ab818f3-1939-4a19-8973-2edfa2aa6100
+selected only the WHP variants of NXVM, MyPC110, MyOB300 and RunOS.
+Preview SHA-256 b8d187ff4b9804d77b847fe16235c3e93345e77c4cbbf897633203bb00e09a6d.
+
+runos.rom returned 1 without stdout. The wrapper captured but omitted
+stderr. The probe resets, writes a normal RAM marker, halts and repeats.
+It has no port or MMIO operation. Failure cause unresolved. No changed
+assertion or timeout. Resume run-f67e4d5a-ad77-4509-9455-662ce6244345
+rejected an environment mismatch before tests. Under the original
+environment run-82cc9d19-1c15-424f-a7f4-8fbcd4a259ab passed in
+19.322 s with two integration batches executed and the other results
+verified by recovery. 33 covered including all 21 RunOS integrations.
+No rebuild or republication on resume.
+
+### S6 self audit
+
+First candidate XP/SP2 menus 9.125/11.875 s and automatic power
+4.734/20.797 s. Scalar direct 232023/151491 with zero SDK fallback.
+Ordinary MOV fast path had **zero** hits. Do not ship on this result.
+A targeted XP exit histogram found GpaUnmapped without GvaValid and
+zero instruction length. Two word store sites accounted for about
+6000 exits. REP MOVSB accounted for another 512. High port IN at a
+real-mode status site reaches a CALL. A dword timer IN reaches MOV ES.
+Do not elide calls, descriptor state or device reads.
+
+Reconstructed the operand through shared decoding, then matched the
+GPA directly or by WHP translation. Extended flat unpaged REP bytes
+and real ES-prefixed OUTS. A real protected copy fixture exposed stale
+retirement after switching from staged MOV to specialized VGA. Commit
+both through the same snapshot and flush before native reentry. Verified
+the changed source, changed code, write 19 IRQ and all 32 writes. XP
+now reached 6378 direct MOVs, SP2 2086. Added bounded conventional
+real REP MOVSB after the remaining 512 exits. Each byte pair uses the
+device path in order. New real VP test checks order and CX, SI, DI.
+Store, executor, deadline and dependency graph passed.
+
+### S6 final installed guests
+
+Corrected candidate RunOS Large run-c67010e6-28b9-487c-af8a-796062ca1794
+passed all 33 in 66.188 s including 20.662 s build and 28.107 s tests.
+Same selection, no other App integrations. The two-reset ROM check
+also passed here. Receiver set rechecked against publication
+run-020c9467-d9db-429a-a789-1b896dc91c1f and preserved outputs.
+Preview ff026d4f33f524b09547d58c01d0496391a5591e303ae28d825caf4298a284d3.
+Separate instrumented executor, same installed Overlay images. Timing
+from release process creation. Menus triggered with Ctrl+Esc, automatic
+power timed from confirmation. No averaging across different binaries.
+
+| Release | Linear s | Button s | Menu s | CPU to menu s | Input ms | Confirm to power s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | 6.765 | 8.781 | 8.828 | 8.171 | 47 | 5.625 ACPI S5 |
+| SP2 | 7.172 | 11.766 | 12.016 | 8.687 | 234 | 20.843 APM |
+
+Against S5 menus +203/+204 ms and CPU +140/-78 ms. Power +937/+77 ms.
+XP shows a larger wall interval after confirmation. No attribution from
+single samples, no speedup claim. SP2 native waiting accepted in T23.
+The left menu and button were visible but the SP2 upper right capture
+included host pixels. Discard that frame. No whole-frame timing claim.
+
+Instrumentation c263d1db4b3bd7a6e01847e4fb38163ee300e16cae0f11e80485f148bfdb3541.
+Native exits to menu and pause/quit. Per-class elapsed sums inside the
+transfer handler exclude VP transitions and continuation outside it.
+
+| S5 to final S6 | XP | SP2 |
+| --- | ---: | ---: |
+| Native exits | 268805 to 269486 | 167715 to 167553 |
+| Direct scalar / total S6 | 232528 / 232528 | 151711 / 151711 |
+| SDK strings / total | 39 to 11 / 26428 | 116 to 90 / 11429 |
+| Direct MOV and MOVSB S6 | 6374 and 512 | 2248 and 512 |
+| Staged capture hits S6 | 1606 | 1321 |
+| VGA exits | 6903 to 6886 | 3118 to 2765 |
+| VGA SDK memory callbacks | 88308 to 65536 | 88519 to 69536 |
+| VGA handler ms | 67.731 to 54.303 | 48.178 to 38.438 |
+| String port ms | 32.392 to 31.304 | 22.642 to 20.899 |
+| Scalar port ms | 169.959 to 230.977 | 105.109 to 145.518 |
+| All four handler classes ms | 270.148 to 316.632 | 175.979 to 204.885 |
+
+SDK callback counts exclude direct device calls. Early memory moves
+still perform every operand. Most remaining XP VGA SDK work is
+concentrated in three exits. Keep larger and complex repeated accesses
+on the SDK until bounded restart and device ordering are proved.
+
+### S6 disposition
+
+S6 delivered scoped MMIO, port and state work. Total native exits
+changed by +681/-162. Scalar service increased across both directions,
+outweighing memory savings. The earlier corrected XP sample before
+MOVSB had 171.371 ms of scalar work, final 230.977 ms. The new copy
+branch is memory-only. No single-cause attribution or overall win.
+Retain the gains in device handling and state queries. Paired performance
+must isolate scalar transfer versus VP time, PM timer and IDE loops,
+large REP fills and shutdown variability. Keep the existing board.
+Changing a timer, polling result or guest controller would change
+the comparison. No general-purpose control or segment emulation added.
+The S3 limits and missing matched QEMU measurements still apply.
+
+Shared P2 4023dd23b, NXVM P3 537421f32, RunOS P4 9369e7392.
+Gate review kept decode and data operations under existing WHP owners,
+one snapshot across special and ordinary grants, no public ABI extension,
+and distinct store and VP tests. Eight frozen trees match. VHD hashes
+unchanged. Removed local binaries, raw frames, temporary code, configs
+and firmware after exit. RunOS retains small logs, selection evidence
+and final XP menu under build/t24s6, t24s6b and t24s6c for the paired
+review. P5 closes the corrective work without a parity claim.
