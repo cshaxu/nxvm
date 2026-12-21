@@ -1678,3 +1678,117 @@ counters, event and phase traces and PNGs under build/t24s14, t24s14r
 and t24s14b. Reviewed cleanup removed 39,106,167 bytes of trial paths
 plus temporary probes. Keep the small menu source in t24s12 for RunOS
 until S14 finishes. Free space 277.88 GiB. No VHD copy. T24 remains open.
+
+### S14 paging and decode attribution
+
+P2 e845ad91c carried the earlier failures. No historical runs. In the
+SP2 live observation d, the scalar legacy permission trace had 10682
+eligible misses including 6774 conflicting frames and 2028 CR3 changes.
+Two slots per mixed page index projected 3438 misses on that trace.
+This projection counts successful eligible lookups, not all WHP calls.
+It is not a retrospective explanation of every S13 host cycle.
+
+Candidate e probes two recent shapes by full eight bytes and mode, and
+two legacy proofs by frame, control state, access and live descriptors.
+No host pointer, operand or device data cached. Only successful grants
+replace proofs. No PAE reuse across entries. Existing layout identity
+checks cover code changes and truncation. The added store check alternates
+WP contexts after a refused execute request. Targeted store passed.
+
+| Diagnostic through guest power | c XP | e XP | c SP2 | e SP2 |
+| --- | ---: | ---: | ---: | ---: |
+| Decode inquiries minus hits | 1816132 | 392225 | 1491207 | 333034 |
+| Successful translations | 156007 | 153160 | 16057 | 8048 |
+| Translation ms | 1349.815 | 1252.335 | 139.188 | 67.420 |
+| Store ms including translations | 2174.855 | 2078.592 | 871.852 | 716.051 |
+| Decode steps | 6411847 | 6389832 | 7876093 | 8049935 |
+
+SP2 service fell 17.9% on 2.2% more steps. About 72 of 156 ms came
+from fewer or cheaper WHP walks. The remainder includes decode, page
+checks, arbitration inside the probe and host variation. Scope includes
+shutdown. Do not compare to S13 menu-only counts. Diagnostic e used
+the new WHP sources and unchanged input scheduling. No control run.
+
+In c, four XP key reads finished by 18.4 ms. The first changed guest
+frame met the menu threshold at 28.1 ms. In e the reads finished at
+5.8 ms but the menu frame came at 34.8 ms. SP2 used software port reads
+by 8.5 ms in c. Changed frames at 35 to 203 ms still failed the menu
+threshold. It passed at 215.5 ms in c and 242.1 ms in e. On the same
+boot the later post-idle menu reached it at 199 and 184 ms. These are
+relative to first delivery, not external Ctrl+Esc. Guest drawing and
+desktop readiness account for a delay before host presentation. A
+specific animation timeout is not established. RunOS settles before
+Emulator drains one input. After a key the former wait can exceed the
+new serial edge. Cap only this next check at 1 ms, without advancing
+guest time, shifting the video phase or sustaining fast polling.
+
+XP e from 18624 to 19626 ms saw 205 of 205 canceled entries halted,
+78 ms thread CPU. The next 500 ms consumed 500 ms thread CPU, 143 ms
+translating, 155 ms inside VP and 114 ms between executor calls. The
+last interval included 13320 VP entries. After the last key, origins
+1F6, 1F1 and 21 accumulated 43723 translations in 359.5 ms, not every
+transfer was to those ports. DMA completes via board service, without
+the PIO inter-sector delay. Keep DMA arbitration, HLT and PAE checks.
+The observed CPU and wait phases do not establish what service changed
+between the earlier and current disk hashes.
+
+### S14 low-load Windows observation
+
+Run c78b1f18-1fa3-4a48-8b09-091e577110f5, publication
+fcc3669d-c8f7-43db-8980-6412623fa433, SHA-256
+40d859b99fca89b354e2a03deb983b880128f916789d84ab90a3a4e657b9c560.
+One Windows delivery 86.710 s, build 40.600 s (14 C objects, 26 EXE
+links), publication 0.095 s, tests 29.680 s, only RunOS integrations
+(21). RunOS production +4 lines, tests unchanged. Private WHP +52/-21,
+tests +7. No Soft, ABI or frozen edits. Frozen trees matched all eight
+pins. Original VHD hashes unchanged, Overlay, graphical starts.
+Paused the automatic launcher until neighboring tests completed.
+Three five-second CPU samples before XP 7.2/14.0/15.6%, SP2
+5.9/9.3/11.7%, minimum available RAM 2.27 and 2.71 GiB.
+These are launch gates, not guarantees throughout execution.
+
+| Preview metric | XP | SP2 |
+| --- | ---: | ---: |
+| Create return ms | 157 | 172 |
+| Attach ms | 1063 | 938 |
+| Disk marker ms | 1235 | 1094 |
+| Menu ms | 7469 | 11016 |
+| CPU to menu ms | 6046 | 7343 |
+| Ctrl+Esc ms | 62 | 219 |
+| Confirm to power ms | 4782 S5 | 20718 APM |
+
+XP from disk to menu 6234 ms vs 6656 in S13. SP2 9922 vs 9781.
+Keep absolute gates. The attach marker includes the observer retry loop,
+not just product initialization. XP diagnostic e reached its constructor
+1154 ms after OS process creation, and first VP 27 ms after partition
+creation. The release has no constructor hook. Do not deduct this time.
+SP2 power was 16 ms below its target, within a 31 ms sampling interval.
+Other than XP menu CPU, the remaining absolute targets were missed.
+
+XP shutdown-only probes after the final confirmation, no controls or
+changes to device outcomes. f counted 616 READ DMA, 957 WRITE DMA and
+202 FLUSH CACHE. 1006 commands fell in [3.50,4.25) s relative to the
+last key. All 477 sampled halted cancellations had RIP 806D6746. This
+does not identify a guest service or imply continuous sleep.
+
+In g, 615 DMA reads (13966 sectors) consumed 33.516 ms and 956 writes
+(12745 sectors) 76.954 ms including board and transfer service. This
+includes the driver call, not device setup and IRQ. In the same 750 ms
+window DMA used 54.244 ms and 18000 VP runs ending on I/O used 214.110
+ms including native guest execution. Of 36126 such exits after confirm,
+14393 were at 21h. 4461 overlapping four-exit windows had 21h throughout.
+Do not deduplicate them. h reached its 32768-record bound. Captured
+13366 continued A1h transfers from 21h origins. The next byte at the
+most common short-pair suffix was 9Dh 4925 times. POPF can change IF,
+requiring live stack, privilege and interrupt handling. Two other sites
+had 88h 4199 and 2079 times. A byte alone cannot establish eligibility.
+Do not extrapolate truncated counts. Earlier S12 APIC limits still hold.
+No proof that a fixed guest wait accounts for the 626 ms shortfall.
+S14 stays open. Keep S13 published until all required gates pass.
+
+The four installed candidate hashes matched the publication receipt
+before withdrawal. Retain candidate sources for continued work only.
+Removed c through h diagnostic builds, raw frames and disposable boots
+after exit. RunOS retains compact counters, logs, compressed timelines
+and release menu images in build/t24s14[c-h] for S14 review. Remove
+scratch after final evidence transfer. O volume 277.80 GiB free.
