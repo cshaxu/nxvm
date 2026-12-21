@@ -98,13 +98,28 @@ static lib_bool snapshot_legacy(whp_translation *page, x86_core_memory_map *map,
 /* A legacy supervisor walk has no hidden PDPTEs. Re-read both
  * descriptors on every admission. Remember permission only, never
  * a host pointer or content, and only under the same control state. */
-static whp_access_proof *legacy_proof(whp_store *s, const WHV_REGISTER_VALUE *v,
-    lib_u32 address)
+static lib_bool reuse_legacy(whp_store *s, const WHV_REGISTER_VALUE *v,
+    whp_translation *page, lib_u32 frame, WHV_TRANSLATE_GVA_FLAGS access,
+    whp_proof_pair **replacement)
 {
     if (!s->scalar_port || (v[CR4].Reg32 & ~0x7ffu) || (v[CR4].Reg32 & 0x20u))
-        return LIB_NULL;
-    const lib_u32 key = (address >> 12u) ^ (address >> 18u);
-    return &s->proofs[key & 63u];
+        return LIB_FALSE;
+    /* Mix high and low page bits before selecting six index bits. */
+    const lib_u32 key = ((frame >> 12u) * 2654435761u) >> 26u;
+    whp_access_proof *pair = s->proofs[key].slot;
+    lib_u8 *recent = &s->proofs[key].recent;
+    for (lib_u8 i = 0; i < 2u; ++i) {
+        const whp_access_proof *proof = &pair[*recent ^ i];
+        if ((proof->access & access) && proof->frame == frame &&
+            proof->cr0 == v[CR0].Reg32 && proof->cr3 == v[CR3].Reg32 && proof->cr4 == v[CR4].Reg32 &&
+            proof->directory == page->directory_value && proof->table == page->table_value) {
+            if (i) *recent ^= 1u;
+            page->access = proof->access;
+            return LIB_TRUE;
+        }
+    }
+    *replacement = &s->proofs[key];
+    return LIB_FALSE;
 }
 
 /* WHP decides permissions and addresses. Never set A/D bits speculatively. */
@@ -122,12 +137,9 @@ static lib_bool prove(whp_store *store, whp_translation *page, WHV_PARTITION_HAN
         return LIB_FALSE;
     if (access == WHvTranslateGvaFlagValidateWrite && !(page->table_value & PAGE_DIRTY))
         return LIB_FALSE;
-    whp_access_proof *proof = legacy_proof(store, root, address);
+    whp_proof_pair *replacement = LIB_NULL;
     const lib_u32 frame = address & ~4095u;
-    if (proof && (proof->access & access) && proof->frame == frame &&
-        proof->cr0 == root[CR0].Reg32 && proof->cr3 == base && proof->cr4 == root[CR4].Reg32 &&
-        proof->directory == page->directory_value && proof->table == page->table_value) {
-        page->access = proof->access;
+    if (reuse_legacy(store, root, page, frame, access, &replacement)) {
         page->physical = x86_address_physical((lib_u32)page->table_value, address, offset);
         return LIB_TRUE;
     }
@@ -144,10 +156,13 @@ static lib_bool prove(whp_store *store, whp_translation *page, WHV_PARTITION_HAN
         result.ResultCode != WHvTranslateGvaResultSuccess) return LIB_FALSE;
     if (physical != x86_address_physical((lib_u32)page->table_value, address, offset))
         return LIB_FALSE;
-    if (proof) *proof = (whp_access_proof){
-        frame, root[CR0].Reg32, base, root[CR4].Reg32, (lib_u32)page->directory_value,
-        (lib_u32)page->table_value, page->access
-    };
+    if (replacement) {
+        replacement->recent ^= 1u;
+        replacement->slot[replacement->recent] = (whp_access_proof){
+            frame, root[CR0].Reg32, base, root[CR4].Reg32, (lib_u32)page->directory_value,
+            (lib_u32)page->table_value, page->access
+        };
+    }
     page->physical = (lib_u32)physical;
     return LIB_TRUE;
 }

@@ -38,9 +38,17 @@ typedef struct whp_layout {
     lib_bool real;
 } whp_layout;
 
+typedef struct whp_proof_pair {
+    whp_access_proof slot[2];
+    lib_u8 recent;
+} whp_proof_pair;
+
 typedef struct whp_store {
-    whp_layout layouts[256];
-    whp_access_proof proofs[64];
+    struct {
+        whp_layout slot[2];
+        lib_u8 recent;
+    } layouts[256];
+    whp_proof_pair proofs[64];
     lib_u32 remaining;
     /* Lossy site hints select probes only. Never reuse bytes or mappings. */
     lib_u8 defer_probe, defer_port, delay[64], tail_delay[64];

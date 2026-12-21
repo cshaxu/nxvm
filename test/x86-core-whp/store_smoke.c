@@ -245,6 +245,13 @@ static void immediate_ports(x86_core_memory_map *map, lib_u8 *ram)
     event.IoPortAccess.InstructionBytes[1] = 0xa1u;
     whp_store_observe(&store, &event);
     lib_test_assert(store.site == site && store.remaining && !store.delay[site]);
+    /* Both WP states can retain independent proofs for this page. */
+    registers[CR0].Reg32 ^= 0x10000u;
+    lib_test_assert(!next(&store, map) && fetches == proven + 2u);
+    registers[CR0].Reg32 ^= 0x10000u;
+    event.IoPortAccess.PortNumber = event.IoPortAccess.InstructionBytes[1] = 0x21u;
+    whp_store_observe(&store, &event);
+    lib_test_assert(store.remaining && !next(&store, map) && fetches == proven + 2u);
     completions = 0u;
 }
 

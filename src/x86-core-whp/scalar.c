@@ -569,19 +569,27 @@ static const instruction *layout(whp_store *s, const lib_u8 *code, lib_u32 avail
     lib_bool real, instruction *d)
 {
     const lib_u32 ip = s->registers[IP].Reg32;
-    whp_layout *slot = &s->layouts[(ip ^ (ip >> 8u)) & 255u];
+    const lib_u32 key = (ip ^ (ip >> 8u)) & 255u;
+    whp_layout *pair = s->layouts[key].slot;
+    lib_u8 *recent = &s->layouts[key].recent;
     lib_u64 bytes = 0u;
     if (available >= sizeof(bytes)) {
         lib_memory_copy(&bytes, code, sizeof(bytes));
-        if (slot->bytes == bytes && slot->real == real && slot->shape.length) {
-            return &slot->shape;
+        for (lib_u8 i = 0; i < 2u; ++i) {
+            const whp_layout *slot = &pair[*recent ^ i];
+            if (slot->bytes == bytes && slot->real == real && slot->shape.length) {
+                if (i) *recent ^= 1u;
+                return &slot->shape;
+            }
         }
     }
     if (!x86_decode_head(d, code, available, !real, LIB_TRUE, LIB_FALSE, LIB_TRUE) ||
         !x86_decode_body(d, code, available, LIB_FALSE, LIB_FALSE, LIB_FALSE, 0u))
         return LIB_NULL;
-    if (available >= sizeof(bytes) && d->length <= sizeof(bytes))
-        *slot = (whp_layout){bytes, *d, real};
+    if (available >= sizeof(bytes) && d->length <= sizeof(bytes)) {
+        *recent ^= 1u;
+        pair[*recent] = (whp_layout){bytes, *d, real};
+    }
     return d;
 }
 
