@@ -12,7 +12,51 @@ static lib_u64 now;
 static lib_u64 due;
 static lib_u32 arms, kicks, drains, deletes;
 static lib_bool reject_delete;
-static enum { PASS, EARLY, EXPIRE, FAIL_KICK, HALT } action;
+static enum { PASS, EARLY, EXPIRE, FAIL_KICK, HALT, PORT_EXIT } action;
+
+static WHV_PARTITION_HANDLE partition;
+static lib_bool shadow;
+static lib_u32 writes, completions;
+
+static lib_status write_byte(void *context, lib_u16 port, lib_u8 width,
+    lib_bool write, lib_u32 *value)
+{
+    (void)context;
+    lib_test_assert(port == 0x80u && width == 1u && write && *value == 42u);
+    ++writes;
+    return LIB_STATUS_OK;
+}
+
+static void complete(void *context, lib_u16 port, lib_u8 width, lib_bool write)
+{
+    (void)context;
+    lib_test_assert(port == 0x80u && width == 1u && write && writes == 1u);
+    ++completions;
+}
+
+/* Synthetic exit, real VP registers. Cancellation must preserve the
+ * trap and pending IRQ. Only the instruction shadow is consumed. */
+static void check_interrupted_port(x86_core_executor *vp, lib_bool in_shadow)
+{
+    shadow = in_shadow;
+    writes = completions = 0u;
+    x86_core_run_result out;
+    action = PORT_EXIT;
+    lib_test_assert(x86_core_executor_run(vp, 500u, &out) == LIB_STATUS_OK);
+    lib_test_assert(out.reason == X86_CORE_EXIT_TRANSFER);
+    action = PASS;
+    lib_test_assert(x86_core_executor_run(vp, 500u, &out) == LIB_STATUS_OK);
+    lib_test_assert(out.reason == X86_CORE_EXIT_CANCELLED);
+    const WHV_REGISTER_NAME ids[] = {WHvRegisterInterruptState,
+        WHvRegisterPendingInterruption, WHvRegisterPendingEvent, WHvX64RegisterRip};
+    WHV_REGISTER_VALUE v[4];
+    lib_test_assert(SUCCEEDED(WHvGetVirtualProcessorRegisters(partition, 0u, ids, 4u, v)));
+    lib_test_assert(v[0].InterruptState.NmiMasked && !v[0].InterruptState.InterruptShadow);
+    lib_test_assert(v[1].PendingInterruption.InterruptionPending == !shadow);
+    if (!shadow) lib_test_assert(v[1].PendingInterruption.InterruptionVector == 32u);
+    lib_test_assert(v[2].ExceptionEvent.EventPending && v[2].ExceptionEvent.Vector == 1u);
+    lib_test_assert(v[3].Reg64 == 2u && writes == 1u && completions == 1u);
+}
 
 static BOOL WINAPI count(LARGE_INTEGER *out)
 {
@@ -96,6 +140,31 @@ HRESULT WINAPI __wrap_WHvRunVirtualProcessor(WHV_PARTITION_HANDLE vm, UINT32 id,
 {
     lib_test_assert(due > now);
     if (action == HALT) return __real_WHvRunVirtualProcessor(vm, id, context, bytes);
+    if (action == PORT_EXIT) {
+        partition = vm;
+        /* WHP accepts an external interrupt only with IF and no shadow. */
+        const WHV_REGISTER_NAME ids[] = {WHvX64RegisterRflags, WHvRegisterInterruptState,
+            WHvRegisterPendingInterruption};
+        WHV_REGISTER_VALUE v[3] = {0};
+        v[0].Reg64 = 0x302u;
+        v[1].InterruptState.NmiMasked = 1u;
+        v[1].InterruptState.InterruptShadow = shadow;
+        v[2].PendingInterruption.InterruptionPending = !shadow;
+        v[2].PendingInterruption.InterruptionVector = 32u;
+        lib_test_assert(SUCCEEDED(WHvSetVirtualProcessorRegisters(vm, id, ids, 3u, v)));
+        WHV_RUN_VP_EXIT_CONTEXT *io = context;
+        *io = (WHV_RUN_VP_EXIT_CONTEXT){.ExitReason = WHvRunVpExitReasonX64IoPortAccess};
+        io->VpContext.InstructionLength = 2u;
+        io->VpContext.Cs.Limit = 65535u;
+        io->VpContext.Rflags = v[0].Reg64;
+        io->VpContext.ExecutionState.InterruptionPending = !shadow;
+        io->VpContext.ExecutionState.InterruptShadow = shadow;
+        io->IoPortAccess.PortNumber = 0x80u;
+        io->IoPortAccess.Rax = 42u;
+        io->IoPortAccess.AccessInfo.AccessSize = 1u;
+        io->IoPortAccess.AccessInfo.IsWrite = 1u;
+        return S_OK;
+    }
     if (action != PASS) {
         now = due;
         fire();
@@ -113,7 +182,8 @@ int main(void)
     x86_core_machine_memory_freeze_mappings(map);
     lib_u8 *ram = lib_uptr_to_pointer(x86_core_memory_map_storage(map).backing);
     ram[0] = 0xf4u;
-    const x86_core_plan plan = {.memory = map, .ticks_per_second = 10000000u};
+    const x86_core_plan plan = {.memory = map, .ticks_per_second = 10000000u,
+        .ports = {write_byte, complete}};
     x86_core_executor *vp;
     x86_core_run_result out;
     lib_test_assert(x86_core_executor_create(&plan, &vp) == LIB_STATUS_OK);
@@ -135,6 +205,10 @@ int main(void)
     action = FAIL_KICK;
     lib_test_assert(x86_core_executor_run(vp, 1u, &out) == LIB_STATUS_IO_ERROR);
     lib_test_assert(kicks == 2u && x86_core_executor_reset(vp) == LIB_STATUS_OK);
+    check_interrupted_port(vp, LIB_TRUE);
+    lib_test_assert(x86_core_executor_reset(vp) == LIB_STATUS_OK);
+    check_interrupted_port(vp, LIB_FALSE);
+    lib_test_assert(x86_core_executor_reset(vp) == LIB_STATUS_OK);
     action = HALT;
     lib_test_assert(x86_core_executor_run(vp, 500u, &out) == LIB_STATUS_OK);
     lib_test_assert(out.reason == X86_CORE_EXIT_HALT_MASKED && due);
@@ -142,7 +216,7 @@ int main(void)
     lib_test_assert(x86_core_executor_destroy(vp) == LIB_STATUS_IO_ERROR);
     reject_delete = LIB_FALSE;
     lib_test_assert(x86_core_executor_destroy(vp) == LIB_STATUS_OK);
-    lib_test_assert(!owner && kicks == 2u && drains == 3u);
+    lib_test_assert(!owner && kicks == 2u && drains == 5u);
     x86_core_memory_map_destroy(map);
     return 0;
 }

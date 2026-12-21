@@ -47,6 +47,7 @@ struct x86_core_executor {
     lib_u8 input_width;
     lib_status timer_status;
     lib_bool window_requested;
+    lib_bool debug_event;
     lib_bool local_apic;
     lib_bool nmi;
     void *owner;
@@ -257,6 +258,7 @@ lib_status x86_core_executor_reset(x86_core_executor *executor)
                 WHvPartitionPropertyCodeExceptionExitBitmap, &disabled, sizeof(disabled))))
             return LIB_STATUS_UNSUPPORTED;
     }
+    executor->debug_event = LIB_FALSE;
     executor->store.defer_probe = 0u;
     executor->store.defer_port = 0u;
     lib_memory_set(executor->store.delay, 0, sizeof(executor->store.delay));
@@ -484,19 +486,78 @@ static lib_status whp_input_string(whp_access *call)
         LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
-/* The exit supplies the decoded port, direction, size and accumulator.
- * Keep instructions requiring debug, interrupt or mode transitions
- * with the SDK. Decide before touching a potentially destructive port. */
+enum { PORT_TF = 0x100u, PORT_RF = 0x10000u, DEBUG_STEP = 0x4000u };
+
+/* A native I/O exit is already past the instruction and I/O permission
+ * checks, including the VM86 TSS bitmap. Do not extend this grant to
+ * a second instruction. String operands retain their restart protocol. */
 static lib_bool whp_direct_port(const WHV_VP_EXIT_CONTEXT *vp,
     const WHV_X64_IO_PORT_ACCESS_CONTEXT *io)
 {
     const lib_u8 bytes = io->AccessInfo.AccessSize;
-    return !io->AccessInfo.StringOp && !io->AccessInfo.RepPrefix &&
+    return !io->AccessInfo.StringOp &&
         (bytes == 1u || bytes == 2u || bytes == 4u) &&
         vp->InstructionLength && vp->Rip + vp->InstructionLength <= vp->Cs.Limit &&
-        !vp->ExecutionState.InterruptShadow && !vp->ExecutionState.InterruptionPending &&
-        !vp->ExecutionState.DebugActive && !vp->ExecutionState.EferLma &&
-        !(vp->Rflags & 0x30100u);
+        !vp->ExecutionState.EferLma;
+}
+
+static lib_u32 port_breakpoints(const WHV_X64_IO_PORT_ACCESS_CONTEXT *io,
+    const WHV_REGISTER_VALUE *v)
+{
+    const lib_u32 dr7 = v[4].Reg32;
+    if (!(v[5].Reg32 & 8u)) return 0u; /* CR4.DE */
+    lib_u32 hits = 0u;
+    for (lib_u32 i = 0u; i < 4u; ++i) {
+        const lib_u32 control = dr7 >> (16u + i * 4u);
+        if (!(dr7 & (3u << (2u * i))) || (control & 3u) != 2u) continue;
+        const lib_u32 length[] = {1u, 2u, 8u, 4u};
+        const lib_u32 start = v[i].Reg16;
+        if (start < io->PortNumber + (lib_u32)io->AccessInfo.AccessSize &&
+            io->PortNumber < start + length[(control >> 2u) & 3u])
+            hits |= 1u << i;
+    }
+    return hits;
+}
+
+/* Prepare every fallible read before accepting the device operation.
+ * Only consume the instruction shadow, never NMI masking or a queued
+ * interruption. Queue a trap at the advanced IP, ahead of external IRQ. */
+static lib_status port_events(whp_access *call, WHV_REGISTER_NAME *ids,
+    WHV_REGISTER_VALUE *values, UINT32 *count, lib_bool *trap)
+{
+    const WHV_VP_EXIT_CONTEXT *vp = &call->event->VpContext;
+    WHV_PARTITION_HANDLE partition = call->executor->partition;
+    if (vp->Rflags & PORT_RF) {
+        ids[*count] = WHvX64RegisterRflags;
+        values[(*count)++] = (WHV_REGISTER_VALUE){.Reg64 = vp->Rflags & ~(lib_u64)PORT_RF};
+    }
+    if (vp->ExecutionState.InterruptShadow) {
+        ids[*count] = WHvRegisterInterruptState;
+        if (FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, ids + *count, 1u,
+                values + *count))) return LIB_STATUS_IO_ERROR;
+        values[(*count)++].InterruptState.InterruptShadow = 0u;
+    }
+    if (!(vp->Rflags & PORT_TF) && !vp->ExecutionState.DebugActive) return LIB_STATUS_OK;
+    const WHV_REGISTER_NAME debug[] = {WHvX64RegisterDr0, WHvX64RegisterDr1,
+        WHvX64RegisterDr2, WHvX64RegisterDr3, WHvX64RegisterDr7, WHvX64RegisterCr4,
+        WHvX64RegisterDr6, WHvRegisterPendingEvent};
+    WHV_REGISTER_VALUE v[8];
+    if (FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, debug, 8u, v)))
+        return LIB_STATUS_IO_ERROR;
+    lib_u32 cause = port_breakpoints(call->io, v);
+    if (vp->Rflags & PORT_TF) cause |= DEBUG_STEP;
+    if (!cause) return LIB_STATUS_OK;
+    if (v[7].ExceptionEvent.EventPending) return LIB_STATUS_INVALID_STATE;
+    ids[*count] = WHvX64RegisterDr6;
+    values[(*count)++] = (WHV_REGISTER_VALUE){.Reg64 = (v[6].Reg64 & ~(lib_u64)0x200fu) | cause};
+    ids[*count] = WHvRegisterPendingEvent;
+    WHV_REGISTER_VALUE *event = &values[(*count)++];
+    *event = (WHV_REGISTER_VALUE){0};
+    event->ExceptionEvent.EventPending = 1u;
+    event->ExceptionEvent.EventType = WHvX64PendingEventException;
+    event->ExceptionEvent.Vector = 1u;
+    *trap = LIB_TRUE;
+    return LIB_STATUS_OK;
 }
 
 static lib_status whp_scalar_port(whp_access *call)
@@ -506,19 +567,31 @@ static lib_status whp_scalar_port(whp_access *call)
     const lib_u8 bytes = io->AccessInfo.AccessSize;
     const lib_bool write = io->AccessInfo.IsWrite;
     x86_core_executor *executor = call->executor;
+    /* Only submitted slots need values. Keep event storage off the
+     * ordinary one- or two-register retirement path. */
+    WHV_REGISTER_NAME ids[6];
+    WHV_REGISTER_VALUE values[6];
+    ids[0] = WHvX64RegisterRip;
+    if (!write) ids[1] = WHvX64RegisterRax;
+    UINT32 count = write ? 1u : 2u;
+    lib_bool trap = LIB_FALSE;
+    if (vp->ExecutionState.DebugActive || vp->ExecutionState.InterruptShadow ||
+        (vp->Rflags & (PORT_TF | PORT_RF))) {
+        lib_status prepared = port_events(call, ids, values, &count, &trap);
+        if (prepared != LIB_STATUS_OK) return prepared;
+    }
     lib_u32 data = write ? x86_data_field((lib_u32)io->Rax, 0u, bytes * 8u) : 0u;
     lib_status status = executor->ports.transfer(executor->owner, io->PortNumber, bytes, write, &data);
     if (status != LIB_STATUS_OK) return status;
 
-    const WHV_REGISTER_NAME ids[] = {WHvX64RegisterRip, WHvX64RegisterRax};
-    WHV_REGISTER_VALUE values[2] = {0};
-    values[0].Reg64 = vp->Rip + vp->InstructionLength;
+    values[0] = (WHV_REGISTER_VALUE){.Reg64 = vp->Rip + vp->InstructionLength};
     if (!write) {
-        values[1].Reg64 = io->Rax;
+        values[1] = (WHV_REGISTER_VALUE){.Reg64 = io->Rax};
         whp_scalar_write(&values[1], 0u, bytes, data);
     }
     call->accepted = LIB_TRUE;
-    HRESULT hr = whp_set(call, ids, write ? 1u : 2u, values);
+    HRESULT hr = whp_set(call, ids, count, values);
+    executor->debug_event = trap;
     whp_complete(call);
     return FAILED(hr) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
@@ -938,6 +1011,15 @@ static lib_status whp_complete_exit(x86_core_executor *executor,
             X86_CORE_EXIT_HALT : X86_CORE_EXIT_HALT_MASKED;
         break;
     case WHvRunVpExitReasonCanceled:
+        /* A kick can race either side of trap delivery. Keep IRQs pending
+         * only while the VP still owns the queued debug event. */
+        if (executor->debug_event) {
+            const WHV_REGISTER_NAME id = WHvRegisterPendingEvent;
+            WHV_REGISTER_VALUE value;
+            if (FAILED(WHvGetVirtualProcessorRegisters(executor->partition, 0u, &id, 1u, &value)))
+                return LIB_STATUS_IO_ERROR;
+            executor->debug_event = value.ExceptionEvent.EventPending;
+        }
         *reason = X86_CORE_EXIT_CANCELLED;
         break;
     default:
@@ -980,7 +1062,8 @@ static lib_status run_interval(x86_core_executor *executor, lib_u32 budget_us,
     lib_win32_query_performance_counter(&start);
     lib_status status = LIB_STATUS_OK;
     whp_management *management = &executor->management;
-    if (management->input != LIB_NULL && management->input->pending && !management->active) {
+    if (!executor->debug_event && management->input != LIB_NULL &&
+        management->input->pending && !management->active) {
         executor->previous_input = LIB_FALSE;
         executor->window_requested = LIB_FALSE;
         status = whp_management_enter(management, executor->partition,
@@ -988,8 +1071,10 @@ static lib_status run_interval(x86_core_executor *executor, lib_u32 budget_us,
         if (status == LIB_STATUS_OK && management->active) executor->readiness = WHP_READY;
     }
     if (status == LIB_STATUS_OK) status = whp_refresh(executor);
-    if (status == LIB_STATUS_OK && executor->interrupts) status = whp_request(executor);
-    if (status == LIB_STATUS_OK) status = whp_interrupt(executor);
+    if (!executor->debug_event) {
+        if (status == LIB_STATUS_OK && executor->interrupts) status = whp_request(executor);
+        if (status == LIB_STATUS_OK) status = whp_interrupt(executor);
+    }
     if (status == LIB_STATUS_OK && executor->readiness != WHP_READY) {
         *out = (x86_core_run_result){executor->readiness == WHP_HALTED ?
             X86_CORE_EXIT_HALT : X86_CORE_EXIT_HALT_MASKED, 0u, LIB_FALSE};
@@ -1018,6 +1103,8 @@ static lib_status run_interval(x86_core_executor *executor, lib_u32 budget_us,
             start.QuadPart += after.QuadPart - before.QuadPart;
         }
         if (status == LIB_STATUS_OK) status = whp_enter(executor, budget_us, &event);
+        if (status == LIB_STATUS_OK && event.ExitReason != WHvRunVpExitReasonCanceled)
+            executor->debug_event = LIB_FALSE;
         if (status == LIB_STATUS_OK && !management->input &&
             (!executor->window_requested || (!(event.VpContext.Rflags & 0x200u) &&
             event.ExitReason == (event.VpContext.ExecutionState.Cr0Pe ?

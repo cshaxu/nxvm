@@ -478,10 +478,7 @@ static void check_scalar_ports(fixture *test)
     for (lib_u32 i = 0u; i < 3u; ++i) lib_test_assert(observed[i] == expected[i]);
 }
 
-/* A non-identity destination, flat protected segments and 4 KiB pages.
- * The host changes data between two stores, then changes
- * the displacement in the code page. */
-static void check_copy(fixture *test)
+static void protected_entry(lib_u8 *ram)
 {
     static const lib_u8 setup[] = {
         0x0f,1,0x16,0,3,0x0f,0x20,0xc0,0x0c,1,0x0f,0x22,0xc0,0xea,0x40,0,8,0
@@ -492,6 +489,113 @@ static void check_copy(fixture *test)
     static const lib_u8 segments[] = {
         0xff,0xff,0,0,0,0x9b,0xcf,0, 0xff,0xff,0,0,0,0x93,0xcf,0
     };
+    lib_memory_copy(ram, setup, sizeof(setup));
+    lib_memory_copy(ram + 0x300u, table, sizeof(table));
+    lib_memory_copy(ram + 0x318u, segments, sizeof(segments));
+}
+
+/* Enter the guest through IRETD. VM86 uses a real TSS bitmap for port
+ * 85h. The next HLT faults in VM86, so the saved IP distinguishes a
+ * rejected IN from an accepted IN followed by that HLT. */
+static void port_environment(lib_u8 *ram, lib_u32 flags, lib_u32 dr7, lib_bool deny)
+{
+    static const lib_u8 program[] = {
+        0xb8,16,0,0,0,0x8e,0xd8,0x8e,0xd0,0x8e,0xc0,
+        0x0f,1,0x1d,0x80,6,0,0, /* LIDT */
+        0xb0,24,0x0f,0,0xd8, /* LTR AX */
+        0xb8,8,0,0,0,0x0f,0x22,0xe0, /* CR4.DE */
+        0xa1,0,6,0,0,0x0f,0x23,0xc0, /* DR0 */
+        0xa1,4,6,0,0,0x0f,0x23,0xf8, /* DR7 */
+        0xbc,0,13,0,0,0xcf
+    };
+    static const lib_u8 tss[] = {0x80,0,0,5,0,0x89,0,0};
+    static const lib_u8 idtr[] = {7,1,0,7,0,0};
+    static const lib_u8 handler[] = {
+        0x8b,0x1c,0x24, /* saved EIP */
+        0x0f,0x21,0xf2, /* DR6 */
+        0xb8,16,0,0,0,0x8e,0xd8,
+        0x89,0x1d,8,6,0,0,0x89,0x15,12,6,0,0,0xf4
+    };
+    const lib_u32 frame[] = {0x100u, (flags & 0x20000u) ? 0u : 8u, flags | 2u,
+        0xe00u, 0u, 0u, 0u, 0u, 0u};
+    const lib_u32 debug[] = {dr7 == 0x401u ? 0x100u : 0x85u, dr7, 0u, 0u};
+    const lib_u8 gate[] = {0,9,8,0,0,0x8e,0,0};
+    protected_entry(ram);
+    ram[0x300u] = 31u;
+    lib_memory_copy(ram + 0x40u, program, sizeof(program));
+    lib_memory_copy(ram + 0x328u, tss, sizeof(tss));
+    lib_memory_set(ram + 0x500u, 0, 0x81u);
+    ram[0x505u] = 15u; /* ESP0 = F00h */
+    ram[0x508u] = 16u;
+    ram[0x566u] = 0x68u;
+    ram[0x578u] = deny ? 0x20u : 0u;
+    lib_memory_copy(ram + 0x600u, debug, sizeof(debug));
+    lib_memory_copy(ram + 0x680u, idtr, sizeof(idtr));
+    lib_memory_copy(ram + 0x708u, gate, sizeof(gate));
+    lib_memory_copy(ram + 0x768u, gate, sizeof(gate));
+    lib_memory_copy(ram + 0x800u, gate, sizeof(gate));
+    ram[0x768u] = 0xffu; /* #GP pops its error code at 8FFh */
+    ram[0x769u] = 8u;
+    ram[0x8ffu] = 0x58u;
+    lib_memory_copy(ram + 0x900u, handler, sizeof(handler));
+    lib_memory_copy(ram + 0xd00u, frame, sizeof(frame));
+}
+
+static void check_port_events(fixture *test)
+{
+    static const struct {
+        lib_u32 flags, dr7, cause;
+        lib_bool deny, sti;
+    } cases[] = {
+        {0x20000u, 0u, 0u, LIB_FALSE, LIB_FALSE}, /* VM86 IOPL 0 */
+        {0x23000u, 0u, 0u, LIB_FALSE, LIB_FALSE}, /* VM86 IOPL 3 */
+        {0x20000u, 0u, 0u, LIB_TRUE, LIB_FALSE},
+        {0x23000u, 0u, 0u, LIB_TRUE, LIB_FALSE},
+        {0x10000u, 0x401u, 0u, LIB_FALSE, LIB_FALSE}, /* RF, execution breakpoint */
+        {0x300u, 0u, 0x4000u, LIB_FALSE, LIB_FALSE}, /* TF beats IRQ */
+        {0u, 0x20401u, 1u, LIB_FALSE, LIB_FALSE}, /* I/O breakpoint */
+        {0x100u, 0x20401u, 0x4001u, LIB_FALSE, LIB_FALSE},
+        {0u, 0u, 0u, LIB_FALSE, LIB_TRUE} /* STI shadow ends at IN */
+    };
+    lib_u8 *ram = test->ram;
+    for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        port_environment(ram, cases[i].flags, cases[i].dr7, cases[i].deny);
+        const lib_u32 ip = 0x100u + cases[i].sti;
+        ram[0x100u] = 0xfbu;
+        ram[ip] = 0xe4u;
+        ram[ip + 1u] = 0x85u;
+        ram[ip + 2u] = 0xf4u;
+        test->inputs = test->completions = 0u;
+        test->pending = LIB_FALSE;
+        lib_test_assert(x86_core_executor_reset(test->executor) == LIB_STATUS_OK);
+        if (!cases[i].deny) {
+            lib_test_assert(run_once(test->executor) == X86_CORE_EXIT_TRANSFER);
+            x86_core_cpu_state state;
+            lib_test_assert(x86_core_executor_capture_state(test->executor, &state) == LIB_STATUS_OK);
+            lib_test_assert(state.eip == ip + 2u && !(state.eflags & 0x10000u));
+            test->pending = cases[i].sti || (cases[i].flags & 0x200u);
+        }
+        lib_test_assert(run_once(test->executor) == X86_CORE_EXIT_HALT_MASKED);
+        lib_test_assert(test->inputs == !cases[i].deny && test->completions == test->inputs);
+        lib_u32 saved[2];
+        lib_memory_copy(saved, ram + 0x608u, sizeof(saved));
+        if (cases[i].flags & 0x20000u)
+            lib_test_assert(saved[0] == ip + (cases[i].deny ? 0u : 2u));
+        else if (cases[i].cause) {
+            lib_test_assert(saved[0] == ip + 2u);
+            lib_test_assert((saved[1] & 0x400fu) == cases[i].cause);
+            if (cases[i].flags & 0x200u) lib_test_assert(test->pending);
+        } else if (cases[i].sti)
+            lib_test_assert(saved[0] == ip + 2u && !test->pending);
+        else lib_test_assert(!saved[0]);
+    }
+}
+
+/* A non-identity destination, flat protected segments and 4 KiB pages.
+ * The host changes data between two stores, then changes
+ * the displacement in the code page. */
+static void check_copy(fixture *test)
+{
     static const lib_u8 program[] = {
         0xb8,16,0,0,0,0x8e,0xd8,0x8e,0xd0,0x8e,0xc0, /* DS, SS, ES */
         0xb8,0,0x90,0,0,0x0f,0x22,0xd8, /* CR3 */
@@ -513,9 +617,7 @@ static void check_copy(fixture *test)
     ram[0x610u] = ram[0x611u] = 0u;
     const lib_u32 directory = 0xa023u;
     const lib_u32 pages[] = {0x23,0,0,0,0,0x5023,0,0x2063};
-    lib_memory_copy(ram, setup, sizeof(setup));
-    lib_memory_copy(ram + 0x300u, table, sizeof(table));
-    lib_memory_copy(ram + 0x318u, segments, sizeof(segments));
+    protected_entry(ram);
     lib_memory_copy(ram + 0x40u, program, sizeof(program));
     lib_memory_copy(ram + 0x9000u, &directory, sizeof(directory));
     lib_memory_copy(ram + 0xa000u, pages, sizeof(pages));
@@ -811,6 +913,7 @@ int main(void)
     }
 
     check_scalar_ports(&test);
+    check_port_events(&test);
     test.copying = LIB_TRUE;
     test.pending = LIB_FALSE;
     check_copy(&test);

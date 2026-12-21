@@ -167,7 +167,7 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
 {
     const WHV_VP_EXIT_CONTEXT *vp = &event->VpContext;
     store->remaining = 0u;
-    if (vp->ExecutionState.Cpl || vp->ExecutionState.InterruptShadow ||
+    if (vp->ExecutionState.Cpl || vp->ExecutionState.DebugActive || vp->ExecutionState.InterruptShadow ||
         vp->ExecutionState.InterruptionPending || (vp->Rflags & FLAG_TRACE_RESUME_VM)) return;
     store->real = (vp->Cs.Attributes & 0x7fffu) == 0x9bu && !vp->ExecutionState.Cr0Pe;
     if (store->real) {
@@ -197,7 +197,7 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
         } else if (io->AccessInfo.StringOp) {
             if (!io->AccessInfo.RepPrefix) return;
         } else {
-            if (vp->ExecutionState.DebugActive || vp->ExecutionState.EferLma) return;
+            if (vp->ExecutionState.EferLma) return;
             store->scalar_port = LIB_TRUE;
         }
         if (store->scalar_port || store->real_out) {
