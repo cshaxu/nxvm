@@ -194,6 +194,24 @@ lib_bool runos_display_active(const runos_display *display)
         (display->chip.words[0x41c / 4] & 0x03000000u) == 0x03000000u;
 }
 
+/* The driver has already moved the base past vertically clipped lines. */
+static void read_cursor(const runos_rage *chip, runos_cursor *cursor)
+{
+    const lib_u32 *r = chip->words;
+    if (!(r[0x4d0 / 4] & 0x80u)) return;
+    const lib_u32 start = (r[0x468 / 4] & 0xfffffu) * 8u;
+    const lib_u32 skip = r[0x470 / 4];
+    const lib_u32 rows = 64u - ((skip >> 16) & 63u);
+    if (start > RUNOS_DISPLAY_BYTES - rows * 16u) return;
+    const lib_u32 position = r[0x46c / 4];
+    *cursor = (runos_cursor){
+        .bits = (const lib_u8 *)chip->pixels + start,
+        .x = position & 0x7ffu, .y = (position >> 16) & 0x7ffu,
+        .skip = skip & 63u, .rows = rows,
+        .color = {r[0x460 / 4], r[0x464 / 4]}
+    };
+}
+
 lib_bool runos_display_raster(const runos_display *display, runos_raster *view)
 {
     const lib_u32 *r = display->chip.words;
@@ -202,11 +220,13 @@ lib_bool runos_display_raster(const runos_display *display, runos_raster *view)
     const lib_u32 height = ((r[0x408 / 4] >> 16) & 2047u) + 1u;
     const lib_u32 pitch = (r[0x414 / 4] >> 22) * 8u;
     const lib_u32 start = (r[0x414 / 4] & 0xfffffu) * 8u;
-    const lib_u32 end = start + ((height - 1u) * pitch + width) * (format == 6u ? 4u : format == 2u ? 1u : 2u);
-    if ((format < 2u || format == 5u || format > 6u) || width > RUNOS_DISPLAY_WIDTH ||
+    const lib_u32 bytes = format == 2u ? 1u : format > 4u ? format - 2u : 2u;
+    const lib_u32 end = start + ((height - 1u) * pitch + width) * bytes;
+    if ((format < 2u || format > 6u) || width > RUNOS_DISPLAY_WIDTH ||
         height > RUNOS_DISPLAY_HEIGHT || pitch < width || end > RUNOS_DISPLAY_BYTES)
         return LIB_FALSE;
     *view = (runos_raster){display->chip.pixels + start / 4u,
-        format == 2u ? display->chip.palette : LIB_NULL, width, height, pitch, format};
+        format == 2u ? display->chip.palette : LIB_NULL, width, height, pitch, format, {0}};
+    read_cursor(&display->chip, &view->cursor);
     return LIB_TRUE;
 }

@@ -24,10 +24,17 @@ typedef struct runos_display {
     runos_rage chip;
 } runos_display;
 
+typedef struct runos_cursor {
+    const lib_u8 *bits;
+    lib_u32 x, y, skip, rows;
+    lib_u32 color[2];
+} runos_cursor;
+
 typedef struct runos_raster {
     const lib_u32 *pixels;
     const lib_u32 *palette;
     lib_u32 width, height, stride, format;
+    runos_cursor cursor;
 } runos_raster;
 
 lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,

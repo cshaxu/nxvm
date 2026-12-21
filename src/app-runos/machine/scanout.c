@@ -47,6 +47,10 @@ static lib_u32 pixel(const runos_raster *view, lib_size index)
 {
     if (view->palette) return view->palette[((const lib_u8 *)view->pixels)[index]];
     if (view->format == 6u) return view->pixels[index] & 0xffffffu;
+    if (view->format == 5u) {
+        const lib_u8 *rgb = (const lib_u8 *)view->pixels + index * 3u;
+        return rgb[0] | (lib_u32)rgb[1] << 8 | (lib_u32)rgb[2] << 16;
+    }
     lib_u16 packed;
     lib_memory_copy(&packed, (const lib_u8 *)view->pixels + index * 2u, 2u);
     const lib_u32 green_mask = view->format == 4u ? 63u : 31u;
@@ -54,6 +58,28 @@ static lib_u32 pixel(const runos_raster *view, lib_size index)
     const lib_u32 green = (packed >> 5) & green_mask;
     return ((red * 255u / 31u) << 16) | ((green * 255u / green_mask) << 8) |
         ((packed & 31u) * 255u / 31u);
+}
+
+/* Compare and publish the same composited pixels. Never modify guest VRAM. */
+static lib_u32 sample(const runos_raster *view, lib_size x, lib_size y)
+{
+    const lib_u32 base = pixel(view, y * view->stride + x);
+    const runos_cursor *cursor = &view->cursor;
+    if (!cursor->bits || y - cursor->y >= cursor->rows || x < cursor->x)
+        return base;
+    const lib_size column = x - cursor->x + cursor->skip;
+    if (column >= 64u) return base;
+    const lib_u8 data = cursor->bits[16u * (y - cursor->y) + column / 4u];
+    const lib_u32 code = (data >> ((column & 3u) * 2u)) & 3u;
+    if (code >= 2u) return code == 2u ? base : base ^ 0xffffffu;
+    const lib_u32 color = cursor->color[code];
+    return view->palette ? view->palette[color & 255u] : color >> 8;
+}
+
+/* Keep the common XRGB rows vectorizable on both comparisons and copies. */
+static lib_bool direct_row(const runos_raster *view, lib_size y)
+{
+    return view->format == 6u && (!view->cursor.bits || y - view->cursor.y >= view->cursor.rows);
 }
 
 static void compare_latest(void *context, const void *published)
@@ -67,9 +93,9 @@ static void compare_latest(void *context, const void *published)
     for (lib_size y = 0; y < view->height; ++y) {
         const lib_u32 *row = image->pixels + y * image->stride;
         const lib_size start = y * view->stride;
-        if (view->format != 6u) {
+        if (!direct_row(view, y)) {
             for (lib_size x = 0; x < view->width; ++x)
-                if (row[x] != pixel(view, start + x)) return;
+                if (row[x] != sample(view, x, y)) return;
         } else {
             lib_u32 difference = 0;
             for (lib_size x = 0; x < view->width; ++x)
@@ -91,9 +117,15 @@ lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *w
     lib_status status = kvm_window_frame_prepare_graphics(writer,
         view->width, view->height, view->width);
     if (status != LIB_STATUS_OK) return status;
-    for (lib_size y = 0; y < view->height; ++y)
-        for (lib_size x = 0; x < view->width; ++x)
-            writer->data.graphics->pixels[y * view->width + x] = pixel(view, y * view->stride + x);
+    for (lib_size y = 0; y < view->height; ++y) {
+        lib_u32 *row = writer->data.graphics->pixels + y * view->width;
+        if (direct_row(view, y)) {
+            const lib_u32 *source = view->pixels + y * view->stride;
+            for (lib_size x = 0; x < view->width; ++x) row[x] = source[x] & 0xffffffu;
+        } else {
+            for (lib_size x = 0; x < view->width; ++x) row[x] = sample(view, x, y);
+        }
+    }
     *produced = LIB_TRUE;
     return LIB_STATUS_OK;
 }

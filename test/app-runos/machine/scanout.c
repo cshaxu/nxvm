@@ -7,7 +7,7 @@ static void capture(kvm_frame_exchange *frames, lib_bool expected)
 {
     lib_bool produced;
     kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
-    const runos_raster raster = {pixels, LIB_NULL, RUNOS_DISPLAY_WIDTH, RUNOS_DISPLAY_HEIGHT, RUNOS_DISPLAY_WIDTH, 6u};
+    const runos_raster raster = {pixels, LIB_NULL, RUNOS_DISPLAY_WIDTH, RUNOS_DISPLAY_HEIGHT, RUNOS_DISPLAY_WIDTH, 6u, {0}};
     lib_test_assert(runos_scanout(frames, writer, &raster, &produced) == LIB_STATUS_OK);
     lib_test_assert(produced == expected);
     if (!produced) return;
@@ -17,6 +17,45 @@ static void capture(kvm_frame_exchange *frames, lib_bool expected)
     lib_test_assert(!runos_frame_current(frames, writer));
     kvm_frame_exchange_publish(frames);
     lib_test_assert(runos_frame_current(frames, writer));
+}
+
+static void verify_row(kvm_frame_exchange *frames, const runos_raster *view,
+    const lib_u32 expected[4])
+{
+    lib_bool produced;
+    kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
+    lib_test_assert(runos_scanout(frames, writer, view, &produced) == LIB_STATUS_OK && produced);
+    for (unsigned i = 0; i < 4u; ++i)
+        lib_test_assert(writer->frame.graphics->pixels[i] == expected[i]);
+    kvm_frame_exchange_publish(frames);
+    writer = kvm_frame_exchange_writer(frames);
+    lib_test_assert(runos_scanout(frames, writer, view, &produced) == LIB_STATUS_OK && !produced);
+}
+
+static void formats(kvm_frame_exchange *frames)
+{
+    const lib_u32 colors[] = {0x112233u, 0xabcdefu, 0x123456u, 0xffffffu};
+    const lib_u32 indexed[] = {0x03020100u};
+    const lib_u8 mask[16] = {0xe4u, 0xaau};
+    runos_raster view = {indexed, colors, 4u, 1u, 4u, 2u, {0}};
+    verify_row(frames, &view, colors);
+    view.cursor = (runos_cursor){mask, 0u, 0u, 0u, 1u, {1u, 0u}};
+    verify_row(frames, &view, (lib_u32[]){0xabcdefu, 0x112233u, 0x123456u, 0u});
+    view.cursor.x = 2u;
+    view.cursor.skip = 1u;
+    verify_row(frames, &view, (lib_u32[]){0x112233u, 0xabcdefu, 0x112233u, 0xffffffu});
+    view.cursor.y = 1u;
+    verify_row(frames, &view, colors);
+    const lib_u32 rgb16[] = {0x07e0f800u, 0xffff001fu};
+    view = (runos_raster){rgb16, LIB_NULL, 4u, 1u, 4u, 4u, {0}};
+    verify_row(frames, &view, (lib_u32[]){0xff0000u, 0x00ff00u, 0xffu, 0xffffffu});
+    view.format = 3u;
+    verify_row(frames, &view, (lib_u32[]){0xf60000u, 0x08ff00u, 0xffu, 0xffffffu});
+    const lib_u32 packed[] = {0x00ff0000u, 0x00ff00ffu, 0xffffff00u};
+    view = (runos_raster){packed, LIB_NULL, 4u, 1u, 4u, 5u, {0}};
+    verify_row(frames, &view, (lib_u32[]){0xff0000u, 0x00ff00u, 0xffu, 0xffffffu});
+    view.cursor = (runos_cursor){mask, 0u, 0u, 0u, 1u, {0xabcdef00u, 0x12345600u}};
+    verify_row(frames, &view, (lib_u32[]){0xabcdefu, 0x123456u, 0xffu, 0u});
 }
 
 static void pacing(void)
@@ -89,6 +128,7 @@ int main(void)
     for (lib_size i = 0; i < RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT; ++i)
         pixels[i] = 0xffffffu;
     capture(frames, LIB_TRUE);
+    formats(frames);
     kvm_frame_exchange_destroy(frames);
     return 0;
 }

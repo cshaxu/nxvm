@@ -97,8 +97,6 @@ set_mode:
     and cl,0xf
     cmp cl,2
     jb .fail
-    cmp cl,5
-    je .fail
     cmp cl,6
     ja .fail
     movzx ebx,byte [si+7]
