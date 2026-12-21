@@ -1862,3 +1862,35 @@ logs, timelines and selected screenshots for RunOS S14 review in
 build/t24s14i through o. Removed temporary binaries, probes and raw
 frames after exit. Withdrew the four hash-matched release candidates.
 Keep the source changes in progress and S13 published. T24 stays open.
+
+## S14 delivery
+
+The owner accepted this round and ended the historical-minimum pursuit.
+This supersedes P4's withdrawal. Keep the misses above visible. No QEMU
+parity, all-time record or guaranteed tail latency claim.
+
+Last installed XP Overlay observation on the 85c0c305 candidate, one cold
+graphical boot. Menu 6.453 s, CPU 5.796 s. First response 20.035 ms with
+high-resolution polling, distinct from the old observer. Twenty settled
+opens had median 9.544 ms and p95 13.475 ms, closes 7.991 and 13.739 ms.
+Close 22 still took 321.990 ms. Idle 250 ms CPU in 3 s. S5 4.531 s
+after extra menu activity. Exit zero, disk unchanged. Retain the SP2
+11.250 s menu, 266 ms input and 20.765 s APM observation above. No
+additional guest trials. RunOS owns the logs and selected images through
+the queued paired performance review. Keep no guest disk copies.
+
+The P4 parent invalidated handoff. Scope guard stopped an overbroad plan
+before build. From the committed outputs, Windows Large
+run-a14467e0-7ca7-4a90-ba79-8d4adcc19560, publication
+run-8e37c168-6c21-4f7b-8e34-94d0b8497d49 passed in 57.747 s,
+build 23.410, tests 23.445, publication 0.069. All 21 RunOS integrations,
+no peer integrations. Eight pinned trees verified. Shared P5 c749a62a8,
+NXVM P6 dd4958344 and runos P7 b0391c571 pushed and checked. Preview
+7520fdf351b7902c8c6661c5b3993e4920ac55d8bb2eb6c0ac52b0ac688e2628
+differs from the timed candidate at nine bytes confined to PE timestamp,
+checksum and build time string. Both files 745475 bytes.
+
+Review retained private proof reuse, guarded access and bounded rechecks.
+No new public API, cross-backend dependency, duplicate decoder, device
+policy in Core or polling thread. Tests match owners. The first sampling
+deadline survives repeats. Size and cost above. No guest changes. T24 closed.
