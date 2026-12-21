@@ -25,3 +25,5 @@ hidden during Setup.
 Confirm guest pixels in the visible client after asynchronous consumption.
 [Window ACK](../../nxvm/etc/evidence/t599-s1.md) alone does not establish paint.
 Test delayed consumption, mode changes and retirement during shutdown.
+
+During host integration, implement [window-following resolution](../etc/display-firmware.md#window-following-desktop). Verify the actual guest mode and visible frame separately from interim host scaling. Preserve the offline first desktop without additions.

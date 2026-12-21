@@ -9,3 +9,4 @@
 - [Trio64V+ mode evidence and enhanced GPU interface](trio64v-plus.md)
 - [Fixed-function 3D candidates and host translation](fixed-function-gpu.md)
 - [Rage Pro PCI on Windows 2000 and XP](rage-pro-pci.md)
+- [Firmware, NT6 and dynamic resolution](display-firmware.md)

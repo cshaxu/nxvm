@@ -77,6 +77,10 @@ and the seven-gate audit at T closure.
 
 ## Automatic first desktop
 
+Follow the [firmware and monitor contract](../etc/display-firmware.md).
+Apply the [NT6 gates](../etc/display-firmware.md#vista-and-windows-7) in M2.
+
+
 The owner requires both outcomes on the same clean offline installation.
 Apply to 2000 SP2 and XP SP3 in M1 and independently to each earlier
 guest at its own qualification. A partial result remains open.
