@@ -179,3 +179,29 @@ matched PCI VEN_1002 DEV_4749 to display.inf atirage3 with Microsoft as
 provider and selected that section without manual driver selection
 (ati130.png). The installer was still in VGA. Verify driver startup,
 first interactive mode and persistence separately.
+
+### S4 first clean SP2 desktop
+
+In the same Overlay diagnostic, Setup passed the account and disk-space
+checkpoint with default components. SETUPERR.LOG was empty and free space
+was 811991040 bytes during registration (final162.png). From the first
+saving-settings capture to all four check marks took 468 seconds, a
+sampled interval including observation pauses. The wizard reported
+success (finish182.png). No display intervention, driver package or
+answer file. First boot switched from boot VGA to extended format 4
+before Network Identification. The interactive desktop had pitch 1280,
+1280x1024 RGB565 (desktop195-hi.png). Only then did Display Properties
+confirm the ATI 3D RAGE PRO PCI and High Color 16-bit (settings200-hi.png).
+The same size offered True Color 32-bit (depth201-hi.png). Cancelled
+without applying. Start menu restart returned through graphical boot
+to the same 16-bit mode (restarted207-hi.png). No persistence claim
+across process exit. The stock default differs from the upgraded SP2
+image and cannot qualify 32-bit. The firmware consumes the caller's
+format. Changing scanout alone would misinterpret the guest surface.
+
+The probe exited and the temporary build, firmware copies and frame
+buffers were cleared by reviewed hash. Keep selected images, logs and
+diagnostic harnesses with RunOS until T25 review. The five disk names
+and installed samples were preserved. Investigate initial mode selection
+before replacement or release. Clean XP and combined qualification remain
+open.
