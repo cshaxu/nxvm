@@ -93,3 +93,26 @@ the video component. Only indexed output needs the copy.
 The first targeted run built the test object but lacked the registered
 video suite executable. After building that suite, the mode 12 check passed
 in 0.11 s. Draw and scanout passed in 0.09 and 0.45 s respectively.
+
+### S2 binding evidence
+
+P4 229ebe2e8 approved original guest extension, P5 0cf8f5c69 implemented
+services and DDC, P6 477649114 recorded palette diagnosis, Shared P7
+dfbf646e4 exposed the VGA DAC and P8 5b6a94020 wired direct VRAM, reversed
+byte lanes, I/O and MMIO, drawing and native scanout. P8 changed 17 files
+(+407/-82). BAR coverage passed in 0.15 s. System SeaBIOS and boot VGA
+images unchanged. No protected binary imported. Development build only.
+
+XP programmed 1280x1024x32 after device discovery and reset. A smaller
+8 MiB BAR prevented takeover. Use a 16 MiB aperture over 8 MiB physical
+memory. SP2 Settings observed a Plug and Play Monitor on ATI Technologies
+Inc. 3D RAGE PRO PCI, GT-C, internal DAC, 8 MB, 1002-4749-00-0000-0000.
+The list included 1280x1024x32 at 60 Hz and 24-bit modes. Cancelled all
+dialogs. Actual extended desktop remained 640x480x8. No selected mode
+was applied. [KB 255826](https://www.betaarchive.com/wiki/index.php/Microsoft_KB_Archive/255826)
+describes the absence of a Setup picker, not a guarantee of initial depth.
+Both were existing installations with disposable changes. Clean installation,
+automatic first mode and release performance remain unqualified. Joint
+acceptance pending. RunOS owns the small trace scripts, logs and review
+screens under build/t25 until clean-install qualification. Removed raw
+frames, copied ROMs, objects and development executables after exit.
