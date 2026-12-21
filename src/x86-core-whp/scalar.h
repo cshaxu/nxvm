@@ -3,7 +3,7 @@
 
 #include "x86-core-whp/store.h"
 
-enum { IP = STORE_IP, FLAGS = STORE_FLAGS, DS, SS, DEBUG, PENDING, INTERRUPT, CR0, CR3, CR4, ES };
+enum { IP = STORE_IP, FLAGS = STORE_FLAGS, DS, SS, DEBUG, SCALAR_PENDING, INTERRUPT, CR0, CR3, CR4, ES };
 
 typedef struct whp_operand {
     lib_u32 address, value, mask, start;

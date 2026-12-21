@@ -413,7 +413,7 @@ lib_bool whp_store_input(whp_store *store, WHV_PARTITION_HANDLE partition, lib_u
 static lib_bool interrupted(const WHV_REGISTER_VALUE *v)
 {
     return (v[FLAGS].Reg32 & FLAG_TRACE_RESUME_VM) || (v[DEBUG].Reg32 & 255u) ||
-        v[PENDING].PendingInterruption.InterruptionPending || v[INTERRUPT].InterruptState.InterruptShadow;
+        v[SCALAR_PENDING].PendingInterruption.InterruptionPending || v[INTERRUPT].InterruptState.InterruptShadow;
 }
 
 static lib_bool begin_store(whp_store *store, WHV_PARTITION_HANDLE partition,

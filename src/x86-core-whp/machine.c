@@ -394,6 +394,8 @@ static lib_u32 service_interval(const x86_core_machine *machine, lib_u64 remaini
 {
     x86_core_machine_time_observation time;
     const lib_u64 rate = machine->time_axis.ticks_per_second;
+    /* A deadline cannot shorten a budget already at the host timer quantum. */
+    if (remaining <= rate / 1000000u) return 1u;
     x86_core_machine_capture_time_observation_private(machine, &time);
     if (time.next_deadline_valid && time.next_deadline_tick > time.elapsed_ticks &&
         time.next_deadline_tick - time.elapsed_ticks < remaining)
@@ -414,6 +416,21 @@ static lib_status settle_poll(x86_core_machine *machine)
         X86_CORE_MACHINE_TIME_PUBLICATION_CPU_EXECUTION);
 }
 
+/* A zero poll interval never accrues debt or needs a balance write. */
+static lib_u64 account_poll(const x86_core_machine *machine,
+    x86_core_cpu_execution_context *cpu, lib_u64 ticks, lib_bool repeated)
+{
+    ticks += cpu->deferred_ticks;
+    cpu->deferred_ticks = 0u;
+    if (!repeated || ticks <= cpu->service_poll_ticks) return ticks;
+    const lib_u64 excess = ticks - cpu->service_poll_ticks;
+    const lib_u64 limit = machine->time_axis.ticks_per_second *
+        X86_CORE_MACHINE_POLL_MAX_DEFERRED_MS / 1000u;
+    if (excess > limit) return ticks;
+    cpu->deferred_ticks = (lib_u32)excess;
+    return cpu->service_poll_ticks;
+}
+
 static lib_status service_once(x86_core_machine *machine, lib_u64 remaining,
     x86_core_run_result *result)
 {
@@ -430,17 +447,9 @@ static lib_status service_once(x86_core_machine *machine, lib_u64 remaining,
     }
     status = whp_run_scheduled(cpu->vp, machine, remaining, service_interval, result);
     if (status != LIB_STATUS_OK) return status;
-    lib_u64 ticks = result->service_ticks + cpu->deferred_ticks;
-    cpu->deferred_ticks = 0u;
-    if (result->repeated_input && ticks > cpu->service_poll_ticks) {
-        const lib_u64 excess = ticks - cpu->service_poll_ticks;
-        const lib_u64 limit = machine->time_axis.ticks_per_second *
-            X86_CORE_MACHINE_POLL_MAX_DEFERRED_MS / 1000u;
-        if (excess <= limit) {
-            cpu->deferred_ticks = (lib_u32)excess;
-            ticks = cpu->service_poll_ticks;
-        }
-    }
+    lib_u64 ticks = result->service_ticks;
+    if (cpu->service_poll_ticks)
+        ticks = account_poll(machine, cpu, ticks, result->repeated_input);
     if (ticks != 0u)
         status = x86_core_machine_publish_elapsed_ticks(machine, ticks,
             X86_CORE_MACHINE_TIME_PUBLICATION_CPU_EXECUTION);

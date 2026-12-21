@@ -1,5 +1,6 @@
 #include "x86-core-whp/management.h"
-#include "x86-core-whp/store.h"
+#include "x86-core-whp/scalar.h"
+#include "x86-core-base/cpu/data_interface.h"
 #include "x86-core-whp/observation.h"
 #include "x86-core-base/machine/memory_map_interface.h"
 #include "x86-core-base/machine/clock_interface.h"
@@ -58,6 +59,7 @@ struct x86_core_executor {
     x86_core_region *regions;
     lib_size count;
     lib_size capacity;
+    lib_size first_parity;
     lib_bool created;
     whp_readiness readiness;
     x86_core_cpu_state halt;
@@ -207,6 +209,11 @@ static lib_status whp_refresh(x86_core_executor *executor)
         if (region.bytes == 0u) break;
         cursor = region.address + region.bytes;
     }
+    /* Rebuild this bound only when the GPA layout changes. */
+    executor->first_parity = 0u;
+    while (executor->first_parity < executor->count &&
+        executor->regions[executor->first_parity].parity_map == LIB_NULL)
+        ++executor->first_parity;
     executor->revision = revision;
     return LIB_STATUS_OK;
 }
@@ -477,6 +484,45 @@ static lib_status whp_input_string(whp_access *call)
         LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
+/* The exit supplies the decoded port, direction, size and accumulator.
+ * Keep instructions requiring debug, interrupt or mode transitions
+ * with the SDK. Decide before touching a potentially destructive port. */
+static lib_bool whp_direct_port(const WHV_VP_EXIT_CONTEXT *vp,
+    const WHV_X64_IO_PORT_ACCESS_CONTEXT *io)
+{
+    const lib_u8 bytes = io->AccessInfo.AccessSize;
+    return !io->AccessInfo.StringOp && !io->AccessInfo.RepPrefix &&
+        (bytes == 1u || bytes == 2u || bytes == 4u) &&
+        vp->InstructionLength && vp->Rip + vp->InstructionLength <= vp->Cs.Limit &&
+        !vp->ExecutionState.InterruptShadow && !vp->ExecutionState.InterruptionPending &&
+        !vp->ExecutionState.DebugActive && !vp->ExecutionState.EferLma &&
+        !(vp->Rflags & 0x30100u);
+}
+
+static lib_status whp_scalar_port(whp_access *call)
+{
+    const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = call->io;
+    const WHV_VP_EXIT_CONTEXT *vp = &call->event->VpContext;
+    const lib_u8 bytes = io->AccessInfo.AccessSize;
+    const lib_bool write = io->AccessInfo.IsWrite;
+    x86_core_executor *executor = call->executor;
+    lib_u32 data = write ? x86_data_field((lib_u32)io->Rax, 0u, bytes * 8u) : 0u;
+    lib_status status = executor->ports.transfer(executor->owner, io->PortNumber, bytes, write, &data);
+    if (status != LIB_STATUS_OK) return status;
+
+    const WHV_REGISTER_NAME ids[] = {WHvX64RegisterRip, WHvX64RegisterRax};
+    WHV_REGISTER_VALUE values[2] = {0};
+    values[0].Reg64 = vp->Rip + vp->InstructionLength;
+    if (!write) {
+        values[1].Reg64 = io->Rax;
+        whp_scalar_write(&values[1], 0u, bytes, data);
+    }
+    call->accepted = LIB_TRUE;
+    HRESULT hr = whp_set(call, ids, write ? 1u : 2u, values);
+    whp_complete(call);
+    return FAILED(hr) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+}
+
 static lib_status whp_transfer(x86_core_executor *executor, const WHV_RUN_VP_EXIT_CONTEXT *event)
 {
     whp_access call = {.event = event, .executor = executor, .status = LIB_STATUS_OK};
@@ -486,6 +532,7 @@ static lib_status whp_transfer(x86_core_executor *executor, const WHV_RUN_VP_EXI
     if (event->ExitReason == WHvRunVpExitReasonX64IoPortAccess) {
         if (executor->ports.transfer == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
         call.io = &event->IoPortAccess;
+        if (whp_direct_port(&event->VpContext, call.io)) return whp_scalar_port(&call);
         if (executor->devices.memory && whp_real_input(&event->VpContext, call.io))
             return whp_input_string(&call);
         hr = WHvEmulatorTryIoEmulation(executor->emulator, &call,
@@ -840,7 +887,7 @@ static lib_status whp_enter(x86_core_executor *executor, lib_u32 budget_us,
     lib_win32_release_srwlock_exclusive(&executor->timer_lock);
     if (FAILED(result)) return LIB_STATUS_IO_ERROR;
     if (timer_status != LIB_STATUS_OK) return timer_status;
-    for (lib_size i = 0u; i < executor->count; ++i) {
+    for (lib_size i = executor->first_parity; i < executor->count; ++i) {
         const x86_core_region *region = &executor->regions[i];
         if (region->parity_map == LIB_NULL) continue;
         lib_status status = whp_sync_parity(executor, region);

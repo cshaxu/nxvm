@@ -33,6 +33,20 @@ static lib_status transfer(void *owner, lib_u16 port, lib_u8 width,
     lib_bool write, lib_u32 *value)
 {
     fixture *test = owner;
+    if (port == 0x85u) {
+        const lib_u32 step = test->completions;
+        lib_test_assert(step < 6u && width == (1u << (step / 2u)));
+        lib_test_assert(write == (step & 1u));
+        if (write) {
+            const lib_u32 expected[] = {0x78u, 0x5678u, 0x12345678u};
+            lib_test_assert(*value == expected[step / 2u]);
+        } else {
+            lib_test_assert(test->inputs == step / 2u);
+            ++test->inputs;
+            *value = 0x12345678u;
+        }
+        return LIB_STATUS_OK;
+    }
     if (write) return x86_core_port_map_write(test->ports, port, width, *value);
     lib_test_assert(width == 1u);
     return x86_core_port_map_read(test->ports, port, width, 7u, value);
@@ -72,6 +86,12 @@ static lib_status write_port(void *owner, lib_u16 port, lib_u8 width, lib_u32 va
 static void complete(void *owner, lib_u16 port, lib_u8 width, lib_bool write)
 {
     fixture *test = owner;
+    if (port == 0x85u) {
+        lib_test_assert(width == (1u << (test->completions / 2u)));
+        lib_test_assert(write == (test->completions & 1u));
+        ++test->completions;
+        return;
+    }
     if (port == 0x83u) {
         lib_test_assert(width == 1u && write && test->string_bytes == test->completions + 1u);
         test->ram[0x700u + test->string_bytes] = (lib_u8)(42u + test->string_bytes);
@@ -433,6 +453,31 @@ static void check_high_memory(void)
     x86_core_memory_map_destroy(test.map);
 }
 
+/* Alternate immediate and DX operands. Store EAX after every read to
+ * observe both the replacement and the untouched upper portion. */
+static void check_scalar_ports(fixture *test)
+{
+    static const lib_u8 code[] = {
+        0xba,0x85,0, 0x66,0xb8,0xdd,0xcc,0xbb,0xaa,
+        0xe4,0x85, 0x66,0xa3,0,6, 0xee,
+        0xed, 0x66,0xa3,4,6, 0xe7,0x85,
+        0x66,0xe5,0x85, 0x66,0xa3,8,6, 0x66,0xef, 0xf4
+    };
+    const lib_u32 expected[] = {0xaabbcc78u, 0xaabb5678u, 0x12345678u};
+    lib_memory_copy(test->ram, code, sizeof(code));
+    test->pending = LIB_FALSE;
+    test->inputs = test->completions = 0u;
+    lib_test_assert(x86_core_executor_reset(test->executor) == LIB_STATUS_OK);
+    for (lib_u32 step = 1u; step <= 6u; ++step) {
+        lib_test_assert(run_once(test->executor) == X86_CORE_EXIT_TRANSFER);
+        lib_test_assert(test->completions == step);
+    }
+    lib_test_assert(run_once(test->executor) == X86_CORE_EXIT_HALT_MASKED);
+    lib_u32 observed[3];
+    lib_memory_copy(observed, test->ram + 0x600u, sizeof(observed));
+    for (lib_u32 i = 0u; i < 3u; ++i) lib_test_assert(observed[i] == expected[i]);
+}
+
 /* A non-identity destination, flat protected segments and 4 KiB pages.
  * The host changes data between two stores, then changes
  * the displacement in the code page. */
@@ -765,6 +810,7 @@ int main(void)
         }
     }
 
+    check_scalar_ports(&test);
     test.copying = LIB_TRUE;
     test.pending = LIB_FALSE;
     check_copy(&test);
