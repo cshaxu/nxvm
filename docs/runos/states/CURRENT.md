@@ -61,7 +61,7 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 | Non-goals | No OS detection, HAL or image edits, ROM replacement or clock changes. |
 | Reference Baseline | [S9 desktop results](../history/M1-T23-xp.md#s9-joint-acceptance) and S10. |
 | Candidate Proposal | [XP](../proposals/m1-xp.md), one board with ACPI, PIC and APIC by default. |
-| Files And ABI Surface | RunOS board, product, firmware, tests and guide. No shared ABI changes. |
+| Files And ABI Surface | RunOS board, product, firmware, tests and guide. Include Shared x86-core-whp native APIC halt observation under standing non-frozen approval after run-c089acc8 failed the DOS masked halt check. No shared ABI changes. |
 | Applicable Rules | S10 reading set, [disk policy](../etc/operations/policy/source-policy.md#local-test-disks), architecture, coding and execution. |
 | Verification | One RunOS Windows gate. Serial Overlay checks without machine section. |
 | Expected Markers | DOS input, graphical menus, real interrupts, shutdown appropriate to installed HAL. |
