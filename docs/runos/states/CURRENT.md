@@ -65,7 +65,7 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 | Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
 | Files And ABI Surface | P1 record, Shared P2 WHP store and tests, runos P3 fault detail, device evidence. No ABI changes. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview gates. |
-| Verification | Translated APIC read/write and staged register preservation. Both normal installations. Combined Windows Large, RunOS integration only. |
+| Verification | Translated APIC read/write and staged register preservation. Both normal installations. [SP2 depth exception](../history/M1-T25-native.md#s4-stock-sp2-depth-selection) only. Combined Windows Large, RunOS integration only. |
 | Expected Markers | Loader continues, original PCI binding and first desktop, keyboard, pointer, DMA, shutdown and restart. |
 | Asset Needs | Five local disks, overlay diagnostics and 275 GiB free. Normal Setup with owner license approval. |
 | Reporting Requirements | Failures, transfer and display observations, timing, size and hashes. |

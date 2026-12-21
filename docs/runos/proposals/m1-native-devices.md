@@ -96,6 +96,10 @@ guest at its own qualification. A partial result remains open.
    system confirmation separately. A required display prompt is not
    zero-touch. Preserve boot VGA and genuine low-resolution game modes.
 
+For the stock SP2 OEM first desktop only, the owner accepts 1280x1024
+RGB565 on the [documented system policy](../history/M1-T25-native.md#s4-stock-sp2-depth-selection).
+Keep true color available and require 32-bit for XP.
+
 Expose stable DDC/EDID and valid timings on the same fixed hardware.
 A preferred timing, available mode, saved setting or enlarged host window
 cannot establish the first desktop result. No OS detection, disk-specific

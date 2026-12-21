@@ -205,3 +205,38 @@ diagnostic harnesses with RunOS until T25 review. The five disk names
 and installed samples were preserved. Investigate initial mode selection
 before replacement or release. Clean XP and combined qualification remain
 open.
+
+### S4 stock SP2 depth selection
+
+The owner accepts 16-bit only for a demonstrated Windows 2000 default.
+The original SP2 OEM EWIN2K I386 DESK.CP_ on the setup asset expanded
+byte-identically to the inspected DESK.CPL. SHA-256
+4b4fbef889daaa4a5a8acb450a390385742d24d3753716bf7d6326b200e1469e.
+No guest changes. Offsets below are RVAs for that image only.
+
+- The clean display selection at 14C9Eh requests the preferred mode
+  (158DCh), with 159A1h as the default path and 146C9h for matching.
+  The preferred path takes nonzero width, height and refresh fields.
+  At 15974h through 15980h it writes a fixed depth target of 15.
+  The default path also requests 15, but at 640 by 480. Resource
+  IDs 3394 and 3395 distinguish these cases.
+- At 147A2h through 14824h the matcher takes the depth candidates
+  for the chosen dimensions, stops at equality or minimizes absolute
+  distance from the depth target. Resource 3372 identifies the
+  substitution. At 1280 by 1024 the observed 16-bit format has distance
+  one, versus nine for 24 and seventeen for 32. This is a static
+  explanation corroborated by the clean Setup result, not a recorded
+  instruction trace. It is specific to this edition and setup path.
+- The ATI miniport and display driver supply modes. The driver offered
+  32 at the same resolution. No need to hide 16-bit modes, reinterpret
+  RGB565 as XRGB or alter driver settings. The query header matches
+  [ATI Table A-6](https://www.dosdays.co.uk/media/ati/Mach64%20and%20Rage%20Pro/PRG-215R3-00-10.pdf#page=185)
+  for ASIC 475Ch, size code 5 (8 MiB), DAC 0 and PCI 7. The monitor
+  advertises 108 MHz over 1688 by 1066 totals, about 60 Hz. A 32-bit
+  surface consumes 5242880 bytes. The extension uses caller timing and
+  format, with no EEPROM mode list or independent PLL simulation.
+  This does not establish all ATI BIOS functions or a physical clock test.
+  No firmware restriction explains the preference for 16 in this case.
+
+Apply the exception only to the first desktop color depth on SP2.
+Retain the 32-bit mode, original XP requirement and real device gates.
