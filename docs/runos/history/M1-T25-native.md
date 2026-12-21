@@ -77,3 +77,19 @@ before attempting native modes. No successful stub or host interception.
 Retain only the probe sources, logs and two PNGs under build/t25 for
 RunOS S2 until firmware retest. Removed temporary objects, test trees,
 firmware copies and executables. No installed disk change.
+
+### S2 indexed scanout diagnosis
+
+With the P5 guest extension and development adapter, XP restarted into
+1280x1024 with stride 1280 and CRTC control 03000600h. SP2 restarted into
+640x480 with stride 640 and control 03000200h. Drawing completed but the
+extended palette was black. After the mode write, SP2 made 7075 writes to
+3C8h and 3C9h. Applying those actual DAC writes to the captured indices
+recovered the personal settings screen. These are overlay device probes,
+not clean Setup results. Reuse the board VGA DAC under the existing stopped
+or paused display contract. Keep six-bit expansion and the pixel mask in
+the video component. Only indexed output needs the copy.
+
+The first targeted run built the test object but lacked the registered
+video suite executable. After building that suite, the mode 12 check passed
+in 0.11 s. Draw and scanout passed in 0.09 and 0.45 s respectively.

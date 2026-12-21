@@ -63,9 +63,9 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 | Non-goals | Owner approved original VGA firmware after P3. Keep system SeaBIOS. No guest driver injection, guest patch, VHD selection or peer integration. |
 | Reference Baseline | S1 hashes and paired T24 evidence. |
 | Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
-| Files And ABI Surface | P1 admission, P2 PCI and power with tests, P3 [diagnostic evidence](../history/M1-T25-native.md#s2-firmware-probe), P4 firmware approval, extension, adapter and binding evidence. RunOS board, firmware, machine, guest and product tests. No Core ABI. |
+| Files And ABI Surface | P1 admission, P2 PCI and power with tests, P3 [diagnostic evidence](../history/M1-T25-native.md#s2-firmware-probe), P4 firmware approval, extension, adapter and binding evidence. RunOS board, firmware, machine, guest and product tests. P6 records VGA DAC ownership. P7 Shared x86-nxvm video and board read-only palette snapshot, mode 12 test and manifests under standing non-frozen Shared approval. P8 RunOS native scanout and adapter. No Core ABI. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview gates. |
-| Verification | Targeted Windows probes during development. Joint Large after all code, only RunOS integration. |
+| Verification | Targeted Windows probes during development. Check masked DAC without touching the guest read index or acknowledging a frame. Joint Large after all code, only RunOS integration. |
 | Expected Markers | Diskless and IDE slots, PM decode, BIOS calls, real BAR and mode programming, visible pixels. |
 | Asset Needs | Five local disks. Overlay probes, normal Setup only for clean installs. Maintain 275 GiB free, clean owned scratch after exit. |
 | Reporting Requirements | Per guest activation, failure and timing. Build cost, code size, delivery hashes. |
