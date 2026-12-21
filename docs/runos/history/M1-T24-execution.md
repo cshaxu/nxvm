@@ -1402,3 +1402,121 @@ branch records and two menu captures under the S11 build directories
 for follow-up until the next approved evidence purge. No extra disks.
 T24 closes at S11 for the measured workloads. No QEMU parity or
 universal no-regression claim. No successor admitted.
+
+## S12 PCI execution, first candidate
+
+P1 1dd889c52 reopened against individual historical bests. The minima
+come from different runs. The XP disk identity differs from S8. Use the
+numbers as targets, without inferring a single joint baseline.
+
+An OUT helper starts configuration cycles and also clears the address.
+The last committed EIP alone predicted the wrong end of a chain. Match
+the accumulator for this hint and tolerate one first miss after a
+productive prefix. Keep cold backoff and actual device reads. An armed
+interrupt window with IF clear allows protected port continuations
+under the existing admission checks. For supervisor scalar ports in
+legacy paging recheck the full walk, linear page, access, CR0/3/4 and
+map revision before reusing WHP permission. Clear on reset. No data or
+host pointer reuse. Exclude PAE. A targeted XP dirty-page probe saw a
+write indication in the interval entering PAE. That cannot certify
+hidden PDPTE state. No tracking in the release.
+
+| Diagnostic through menu | XP | SP2 |
+| --- | ---: | ---: |
+| Native PCI / previous best | 9280 / 9305 | 9679 / 10296 |
+| Continued PCI | 22682 | 25175 |
+| Logical PCI | 31962 | 34854 |
+| Native transfers / previous best | 67720 / 72354 | 47244 / 64730 |
+| Direct scalar | 61851 | 41374 |
+| String and VGA SDK | 0 | 0 |
+| Successful translations / measured seconds | 259733 / 2.180 | 14334 / 0.121 |
+
+Windows run-a46c615f-962d-4097-93aa-d9369f9f5775 passed 33 checks
+including 21 RunOS integrations. Publication run-99871628-2c80-44ef-a30f-4f3054304256.
+Prepare 9.316, build 15.398, discovery 0.361, publication 0.114,
+tests 33.642, total 73.128 seconds. No control run.
+Local preview SHA-256 eab0db60ef3a9a15dd6c454bbcfaa00fc58b3d23bc82d809e352f70b789fe3c6.
+
+| Release, one installed Overlay each | XP / record | SP2 / record |
+| --- | ---: | ---: |
+| Menu s | 9.875 / 7.812 | 11.437 / 11.094 |
+| CPU s | 8.515 / 7.078 | 7.562 / 7.671 |
+| Confirm to power s | 4.719 / 4.156 | 20.782 / 20.734 |
+
+Both originals unchanged. XP disk marker to linear took 6.453 s
+versus 5.375 s in S11. Diagnostic address translation cost is a lead,
+not a release delta. Candidate remains unaccepted. Keep S12 open.
+WHP implementation +63/-30 lines, tests +23/-1. No App source delta.
+
+### S12 PAE work and port budgets
+
+The site trace showed 76615 successful translation calls from CF8
+and 138369 from origins 1F6, 1F1, C000 and C002. Some last operands
+required ten fresh pages. A guarded POPFD probe could not prove that
+APIC delivery was disabled. Single-register reads returned C0350006.
+The controller state probe saw SVR 1FF in all 1793 observations.
+Keep hardware interrupt boundaries. No APIC reads on this path shipped.
+
+A tail hint alone saved calls but raised XP native exits to 70862.
+The wider exploratory budget produced 65711 exits and 223838 calls
+in XP. A firmware DX path reached word input in 62 steps. Retain
+[bounded port changes](../design/CPU-SEMANTICS.md#t24-s12-port-budgets)
+only in the candidate. The first targeted smoke failed because the
+immediate-port fixture inherited a completion count. Initialize it
+locally. Both exact-limit and one-over cases, committed cursor and
+cooldown expiration then passed. Test count and fault checks unchanged.
+
+| Diagnostic, menu | XP | SP2 |
+| --- | ---: | ---: |
+| PCI native + continued | 9280 + 22682 | 9679 + 25175 |
+| Total native transfers | 66456 | 42135 |
+| WHP successful translations | 224789 | 14501 |
+| Measured translation seconds | 1.894 | 0.133 |
+| Scalar direct | 62004 | 38950 |
+| VGA and string SDK callbacks | 0 | 0 |
+
+Windows run-aca01431-a19d-4a78-b91b-37c8ab329a4f took 64.646 s, build
+17.413 s, publication 0.104 s. Publication run-e8c67c8d-2ee0-4e1b-ad42-5f292919ffe4.
+runos.cleanup.create reported release and exit 1 without the injected
+create marker. Registration carried RUNOS_FAULT=create. No precise
+pre-injection failure code retained. Host event query denied.
+Same outputs run-678bc597-a28d-40b5-b1bc-389d079ec7e3 resumed groups
+0 and 7 in 20.240 s including 9.307 s tests. All 33 checks passed
+including the 21 RunOS integrations. Group 0 repeated nine successful
+tests. Keep first failure open. No other App integrations.
+
+Local preview SHA-256 4066267ba0963fa900f68385434f656db588479d0a169c970855f5519dc47c15.
+XP disk marker 1.344 s, linear 7.453 s, menu 9.859 s, CPU 8.453 s,
+input 93 ms, ACPI S5 after 4.687 s. SP2 disk marker 1.453 s,
+linear 7.156 s, menu 11.922 s, CPU 7.906 s, input 234 ms,
+APM after 20.797 s. Both installed disks unchanged. Normal VGA and
+menu evidence obtained once per OS. No historical rerun.
+XP translations fell by 13.5 percent against the first candidate.
+The 16 ms menu difference does not demonstrate a release speedup.
+SP2 lost 485 ms against that candidate. Neither meets all individual
+records. Do not promote. S12 remains open.
+
+S12 WHP production +99/-36, tests +70/-1, App unchanged. No private
+consumer branch or new API. Retain small metrics, compressed paths,
+screens and receipts for RunOS review. Removed 66 probe and guest
+scratch targets after exit.
+
+### S12 executor efficiency checkpoint
+
+After P1 1dd889c52, diagnostic l missed SP2's console boot marker and
+was excluded. XP process-to-entry varied from 1394 ms in l to 345 ms in m.
+The broader m tail cutoff left XP at 8.953 CPU seconds. Syntax reuse in n
+alone left 137.4/98.6 ns per step. Retain validated syntax by reference
+and reuse the current grant's resolved RAM region. No cached operands.
+
+Diagnostic k to o, XP then SP2, overlay, serial. Store service minus
+successful translation time divided by attempts includes other grant costs.
+
+| Guest | Attempts o | Store s k/o | Translation s k/o | Residual ns k/o | Menu s k/o | CPU s k/o |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | 6883769 | 2.8274/2.6844 | 1.8943/1.8544 | 135.6/122.0 | 10.407/8.937 | 8.390/8.312 |
+| SP2 | 8448511 | 0.8839/0.8411 | 0.1326/0.1251 | 92.9/84.7 | 13.109/11.172 | 8.250/7.812 |
+
+Native exits 66116/41900, PCI 9280/9676, translation calls 225123/14479.
+These are diagnostic observations. Joint installed release pending S13.
+Private WHP C and headers +158/-61, tests +98/-3. App unchanged.

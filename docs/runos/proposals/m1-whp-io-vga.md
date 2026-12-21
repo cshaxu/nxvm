@@ -66,6 +66,11 @@ Verify matched unit and real VP cases, including side-effecting reads,
 
 ## T24 convergence ledger
 
+S12 reports executor time and cost per attempted step excluding translation.
+S13 reports native exits, useful bus work and translation cost. Both track
+installed menu, CPU and shutdown against individual historical bests.
+Additional exits are acceptable when they reduce end-to-end cost.
+
 Owner target: no performance loss against QEMU on any comparable
 metric. Keep one row per guest, workload and metric, never an aggregate
 score. Start with QEMU WHPX on the same Windows host, one VP, 128 MiB,

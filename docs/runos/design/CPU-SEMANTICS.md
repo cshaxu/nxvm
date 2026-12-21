@@ -434,3 +434,29 @@ crosses code pages and discards more secondary proofs than completed
 transfers, defer the next 31 matching probes. This includes anticipated
 and actual stops. No hint authorizes an access, caches a device value
 or changes a guest instruction. See [results](../history/M1-T24-execution.md#s11-diagnostic-accounting).
+
+## T24 S12 port budgets
+
+A protected scalar port origin can decode up to 144 steps per transfer.
+A real DX origin can decode 64. Other protected and real origins keep
+96 and 48 respectively. Transfer, journal and page limits are unchanged.
+Only a successful operation publishes staged work. Machine still
+arbitrates after every transfer, including firmware word input.
+
+Supersede S11 origin-wide backoff for productive prefixes. Tag a learned
+terminal IP with the committed accumulator. A productive origin tolerates
+a first cold miss. For protected PAE port chains, after at least four
+completed transfers, remember a step that needed nine or more additional
+code and data pages. On the next 31 matching visits, return at the last
+committed cursor before that step. Match the origin, port, remaining
+budget and cursor. Re-probe after expiry. No product addresses or ports
+are part of the policy. Hints never authorize a translation or a bus action.
+
+Only 32-bit supervisor scalar ports without PAE or extended CR4 features
+can retain WHP permissions across native execution. Re-read both levels
+and match full CR0, CR3, CR4, linear page, access and both descriptors.
+Recompute the physical address. No live pointer or bytes persist in the
+permission table. Clear it on reset and map change. A PAE walk remains
+local to a single grant. Continue with a pending interrupt window only
+while IF remains clear under the existing admission checks. Leave POPFD
+and interrupt enabling to hardware.
