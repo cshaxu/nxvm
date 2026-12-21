@@ -112,11 +112,11 @@ closed. [T19 inventory](../history/M1-T19-inventory.md) closed.
 
 [T22 ACPI takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed.
 
-[T23 XP](../history/M1-T23-xp.md#s9-joint-acceptance) closed after [S11 common default board](../history/M1-T23-xp.md#s11-common-default-board) with a one-time recheck exception. S12 timing closed. Reopened for [S13 shutdown](CURRENT.md#m1-t23-s13-shutdown-attribution-and-power-off).
+[T23 XP](../history/M1-T23-xp.md#s9-joint-acceptance) closed after [S11 common default board](../history/M1-T23-xp.md#s11-common-default-board) with a one-time recheck exception. S12 timing closed. Reopened and closed with [S13 shutdown](../history/M1-T23-xp.md#s13-shutdown-attribution-and-power-off).
 [S9](../history/M1-T23-xp.md#s9-interactive-boot-qualification) included [mouse response and frame pacing](../proposals/m1-xp.md#t23-s9-mouse-response-and-frame-pacing).
 S9 XP 9.030 s. SP2 12.115 s included the accepted native wait.
 S11 XP 11.826 s and SP2 14.971 s remain single observations. S12 confirmed XP S5 twice.
-Review the long SP2 pre-VGA shutdown wait in paired performance work.
+Preserve the SP2 NtmsSvc and XP CPU evidence in paired performance work.
 
 1. [WHP I/O and VGA execution](../proposals/m1-whp-io-vga.md)  optimize scalar ports, bounded continuations, VGA device processing and Machine scheduling on both installed guests.
 2. [Native Windows 2000 and XP device performance](../proposals/m1-native-devices.md) — prove and optimize host device paths with stock drivers, display first.

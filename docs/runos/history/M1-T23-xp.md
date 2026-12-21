@@ -1330,3 +1330,104 @@ service or driver changes. No product build or ABI change. Reused the
 same release and preserved the acceptance checks. Removed 403085388
 temporary bytes. RunOS retains small timings and two contact sheets in
 the local T23 evidence directory until paired review. T23 closed, M1 open.
+
+### S13 shutdown attribution and power-off
+
+Corrective after S12, P1 b3af71b73. The original installed SP2 disk
+loads hal.dll from hal.dll according to WINNT/REPAIR/SETUP.LOG.
+Its HAL SHA-256 starts ad863d1b51d6. NTAPM.SYS is present, NTAPM
+start 3, no ACPI.SYS in the installed drivers directory. This is
+different from the separate [T22 installation](M1-T22-acpi.md#s1-takeover-evidence)
+which selected halaacpi.dll and reached S5. ACPI tables alone do not
+convert this earlier installation. The SP2 Power Options APM tab offers
+Enable Advanced Power Management support. It starts unchecked.
+
+Private Desktop and Overlay only. No VHD copies, guest binary edits,
+persistent guest settings, guest driver substitution or ROM edits.
+All tests below used the same installed SP2 digest as S12. Keep the
+release setting unchanged. Do not enable APM on this image with the
+current release. Temporary instrumentation and a PCI discovery probe
+are excluded from production and from release performance claims.
+
+- A. With the S11 release, enabling APM in the guest changed the last
+  screen from safe power-off to a stale VGA logo. No S5. Monitor quit.
+- B. A diagnostic accepting a type-zero request on the existing PM
+  block saw no control write. The guest halted at 0100:BFEC in the
+  firmware loop. No DMA faults. The pinned image uses CS:6AE4 as
+  the PM1 control port, skips OUT when zero and halts in either case.
+  See [SeaBIOS APM](https://raw.githubusercontent.com/coreboot/seabios/rel-1.16.3/src/apm.c)
+  and [PCI setup](https://raw.githubusercontent.com/coreboot/seabios/rel-1.16.3/src/fw/pciinit.c).
+- C. A diagnostic PCI function exposed PIIX4 PM discovery at slot 4.
+  SeaBIOS programmed 40h=601h, 80h=1, 90h=701h, D2h=9 and IRQ9.
+  Leaving the existing block at B000h did not supply the expected
+  timer. Firmware stopped progressing at 0008:F013C. The boot probe
+  timed out with 1460 and terminated this disposable process.
+- D. Aligning the PM block and FADT at 600h made the timer reachable.
+  F6AE4h now contained 604h. With APM enabled in Power Options, the
+  guest shutdown invoked a real 2000h write to 604h. Diagnostic type
+  zero acceptance stopped the machine at 88.750 s after confirmation
+  at 56.766 s. Monitor quit ended at 88.828 s, exit 0. This proves
+  APM to firmware to board power-off without a reinstall. The monitor
+  reports ACPI S5 because both routes end at PM1, not because this HAL
+  adopted ACPI. Power-off still took 31.984 s.
+- E/F. On the original board, normal shutdown without APM from
+  33.219 to 74.109 s and 37.953 to 77.922 s. Non-invasive diagnostic
+  samples of guest thread waits on the owning VP thread. The latter
+  run showed CSRSS waiting for services.exe thread 81350CA0h with
+  a 20000 ms wait argument. Winlogon was waiting on IPC. At one-second
+  intervals the service thread repeatedly showed NtDelayExecution
+  (-500 ms relative) returning through 0100DCDAh in SERVICES.EXE.
+  The installed SP2 binary polls service state there after dispatching
+  shutdown controls. It compares elapsed ticks against 30000 ms for
+  a still-running service, or the wait hint (default 20000 ms) for
+  stop pending. The image has WaitToKillServiceTimeout=20000 and
+  ClearPageFileAtShutdown=0. These are different waits. No basis to
+  shorten them globally. No service, registry or clock change.
+- G. The first list probe used the wrong stack offset on the suspended
+  system call. No service name was inferred from that probe.
+- H. Confirm at 37.328 s, safe at 77.172 s. In 35 successive
+  snapshots spanning 34.266 s, the services.exe shutdown list showed
+  exactly one of 12 entries not stopped. NtmsSvc was STOP_PENDING with
+  a 50000 ms hint. The other eleven were stopped. The svchost thread
+  with NTMSSVC.DLL return 762281F8h was sampled in one-second waits.
+  This explains the dominant delay without claiming the entire hint
+  expires. The original SYSTEM ControlSet001 lists Removable Storage
+  automatic, hosted by svchost with RpcSs dependency. No IRQ, rendering
+  or VHD optimization can directly remove that service wait.
+- I. Combined proof on the same diagnostic board as D. Enabled APM,
+  set Removable Storage to Manual through Services, applied it and
+  used normal Restart in the same Overlay. No force stop. The first
+  restart already returned to firmware within eight seconds after a
+  longer session, so service lifetime also matters. On the next desktop
+  select Shut down. Enter 153.562 s, PM1 604h=2000h, S5 157.390 s,
+  quit 157.390 s, exit zero 157.469 s. Shutdown 3.828 s, process CPU
+  1.016 s, cleanup 79 ms. This is a single combined demonstration,
+  not a guaranteed saving or an unchanged-release measurement. The
+  application did not rewrite the service start type. Restoring the
+  original launch discards both guest settings. Manual start can
+  affect removable-storage clients and needs a guest policy decision.
+- J. XP on the original ACPI layout with diagnostic sampling. Start
+  menu 8.781 s, confirm 11.703 s, S5 19.313 s (7.610 s elapsed,
+  3.625 CPU s), exit 19.406 s. Actual PM1 write B004h=3401h. The first
+  2.094 s consumed 2.078 CPU s. Later samples alternated HAL idle and
+  DMA traffic, including a write burst from 4941824 to 9278976 total
+  bytes. Profile that busy interval and device completions separately.
+  Do not infer the SP2 service delay on XP or attribute idle samples
+  to a particular driver without a wait trace. XP five seconds remains
+  open. Neither diagnostic timing supersedes S12.
+
+Production boundary. The probe only exercised firmware discovery,
+not full PIIX4 behavior. Do not ship an identity stub or recognize
+a BIOS address, static image or halted CPU as power-off. A production
+implementation would need coherent PCI PM configuration, timer and
+decode ownership, resource reservations, AML, reset, explicit ACPI
+off behavior, SMBus scope and normal plug-and-play qualification across
+guests. Retain ordinary ACPI S5. An ACPI installation as in T22 remains
+the proven alternative. No switch of the primary guest or release.
+
+Seven gates reviewed. No product, frozen tree, test or ABI changes,
+no permanent guest edits. Temporary observer only. Both installed
+file hashes matched before and after every session including C.
+Removed 430490372 bytes of scratch after process exit. RunOS keeps
+small timing logs, selected counters and one local contact sheet until
+paired review. S13 investigation closed. M1 open.
