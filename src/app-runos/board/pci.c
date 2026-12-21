@@ -1,4 +1,5 @@
 #include "pci_interface.h"
+#include "power_interface.h"
 #include "resources_interface.h"
 
 #define PCI_ADDRESS 0xcf8u
@@ -8,6 +9,7 @@
 lib_status runos_pci_reset(runos_pci_bus *bus)
 {
     bus->address = 0u;
+    if (bus->power) bus->power->decode = LIB_FALSE;
     for (runos_pci_bar *bar = bus->resources; bar; bar = bar->next) {
         const lib_status status = runos_pci_move(bus, bar, 0u, 0u);
         if (status != LIB_STATUS_OK) return status;
@@ -30,12 +32,18 @@ static runos_pci_function *selected(const runos_pci_bus *bus)
     return bus->slots[(bus->address >> 11u) & 31u];
 }
 
-static lib_u32 configuration(const runos_pci_function *device, lib_u32 offset)
+static lib_u32 configuration(const runos_pci_bus *bus, lib_u32 offset)
 {
+    const runos_pci_function *device = selected(bus);
     if (!device) return LIB_UINT32_MAX;
     if (offset >= 0x10u && offset < 0x28u) {
         const runos_pci_bar *bar = &device->bars[(offset - 0x10u) / 4u];
         return bar->base | (bar->io ? 1u : bar->prefetch ? 8u : 0u);
+    }
+    /* PIIX4 PM subset. The fixed PMBASE must match the FADT. */
+    if (device == &bus->fixed[3]) {
+        if (offset == 0x40u) return RUNOS_PM_BASE | 1u;
+        if (offset == 0x80u) return bus->power->decode;
     }
     switch (offset) {
     case 0x00u: return device->identity;
@@ -75,6 +83,7 @@ static lib_status write_data(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 va
         return runos_pci_move(bus, bar, merged, device->command);
     }
     if (lane) return LIB_STATUS_OK;
+    if (device == &bus->fixed[3] && offset == 0x80u) bus->power->decode = value & 1u;
     if (offset == 0x04u && (device != bus->slots[1] || device->master_capable)) return set_command(bus, device, (lib_u8)value);
     if (offset == 0x0cu) device->cache_line = (lib_u8)value;
     if (offset == 0x3cu && device->wired_irq) device->line = (lib_u8)value;
@@ -84,7 +93,7 @@ static lib_status write_data(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 va
 static lib_status read_lane(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
     const runos_pci_bus *bus = owner;
-    const lib_u32 word = port < PCI_DATA ? bus->address : configuration(selected(bus), bus->address & 0xfcu);
+    const lib_u32 word = port < PCI_DATA ? bus->address : configuration(bus, bus->address & 0xfcu);
     (void)tick;
     *value = (word >> ((port & 3u) * 8u)) & 0xffu;
     return LIB_STATUS_OK;
@@ -123,6 +132,12 @@ lib_status runos_pci_install(x86_core_machine *core, runos_pci_bus *bus)
     bus->fixed[2].identity = 0x00035255u;
     bus->fixed[2].class_revision = 0x06010001u;
     for (lib_u32 i = 0; i < 3u; ++i) bus->slots[i] = &bus->fixed[i];
+    if (bus->power) {
+        bus->fixed[3].identity = 0x71138086u;
+        bus->fixed[3].class_revision = 0x06800003u;
+        bus->fixed[3].wired_irq = RUNOS_SCI_IRQ;
+        bus->slots[4] = &bus->fixed[3];
+    }
     collect_resources(bus);
     lib_status status = runos_pci_reset(bus);
     if (status != LIB_STATUS_OK) return status;

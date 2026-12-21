@@ -8,7 +8,7 @@ static void notify_transition(void *context, emulator_machine_state state, lib_u
 {
     runos_engine *engine = context;
     if (state == EMULATOR_MACHINE_STOPPED && engine->power && engine->power->shutdown) {
-        lib_c_printf("ACPI S5 power off\n");
+        lib_c_printf("%s power off\n", runos_power_reason(engine->power));
         lib_c_fflush(lib_c_stdout);
     }
     (void)generation;
@@ -193,6 +193,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     engine.core = *core;
     engine.board = board;
     engine.power = power;
+    engine.pci.power = power;
     lib_atomic_i32_initialize(&engine.stop, 0);
     lib_status status = runos_pc_install_reset_control(*core);
     if (status == LIB_STATUS_OK && has_ide)

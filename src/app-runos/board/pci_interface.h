@@ -36,7 +36,8 @@ typedef struct runos_pci_bus {
     x86_core_machine *core;
     lib_u32 address;
     runos_pci_bar *resources;
-    runos_pci_function fixed[3];
+    struct runos_power *power;
+    runos_pci_function fixed[4];
     runos_pci_function *slots[32];
 } runos_pci_bus;
 

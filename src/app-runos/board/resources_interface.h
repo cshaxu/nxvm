@@ -53,8 +53,8 @@ static const runos_range runos_reserved_ports[] = {
     {0x3f8u, 0x3ffu},     /* serial trace */
     {0x402u, 0x402u},     /* firmware debug */
     {0x510u, 0x511u},     /* fw_cfg PIO */
-    {0xcf8u, 0xcffu},     /* PCI configuration */
-    {0xb000u, 0xb03fu}    /* ACPI PM */
+    {0x600u, 0x63fu},     /* SeaBIOS PM */
+    {0xcf8u, 0xcffu}      /* PCI configuration */
 };
 
 #define RUNOS_PIC_CASCADE 2u

@@ -59,6 +59,10 @@ static lib_status read_port(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *ou
 {
     const runos_power *power = owner;
     const lib_u32 index = port - RUNOS_PM_BASE;
+    if (!power->decode) {
+        *out = LIB_UINT32_MAX;
+        return LIB_STATUS_OK;
+    }
     if (index >= 8u) {
         *out = (lib_u32)(timer_count(tick) & 0xffffffu) >> (8u * (index - 8u));
         return LIB_STATUS_OK;
@@ -72,7 +76,7 @@ static lib_status write_port(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 va
 {
     runos_power *power = owner;
     const lib_u32 index = port - RUNOS_PM_BASE;
-    if (index >= 6u) return LIB_STATUS_OK;
+    if (!power->decode || index >= 6u) return LIB_STATUS_OK;
     const lib_u32 shift = 8u * (index & 3u);
     const lib_u32 mask = (LIB_UINT32_MAX >> (8u * (4u - bytes))) << shift;
     value = (value << shift) & mask;
@@ -83,10 +87,14 @@ static lib_status write_port(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 va
         update_line(power);
         return LIB_STATUS_OK;
     }
-    /* ACPI-only. SCI_EN is fixed high. SLP_EN is a write-only strobe. */
+    /* SCI_EN is fixed high. SLP_EN is a write-only strobe. */
     power->control = (lib_u16)((power->control & ~mask) | (value & 0x1c00u) | 1u);
-    if ((value & 0x2000u) && (power->control >> 10) == RUNOS_S5_TYPE)
-        power->shutdown = LIB_TRUE;
+    if (value & 0x2000u) {
+        /* SeaBIOS APM writes type zero. AML advertises type five. */
+        const lib_u16 type = power->control >> 10;
+        if (type == RUNOS_S5_TYPE) power->shutdown = RUNOS_POWER_S5;
+        else if (!type) power->shutdown = RUNOS_POWER_APM;
+    }
     return LIB_STATUS_OK;
 }
 
@@ -97,7 +105,7 @@ static void reset(void *owner, x86_nxvm_board_reset_phase phase)
     power->status = power->enabled = 0u;
     power->control = 1u;
     power->rollover = next_toggle(0);
-    power->shutdown = LIB_FALSE;
+    power->shutdown = RUNOS_POWER_ON;
     update_line(power);
 }
 
@@ -127,6 +135,9 @@ lib_status runos_power_bind(const x86_nxvm_board_profile_services *services,
     static const x86_core_machine_port_provider ports = {read_port, write_port};
     runos_power *power = context;
     power->core = services->core;
+    /* The diskless profile has no PCI bus. PCI reset transfers decode
+     * control to the firmware when the PM function is installed. */
+    power->decode = LIB_TRUE;
     lib_status status = x86_nxvm_board_pic_irq_source_bind(&power->sci,
         services->pic_master, services->pic_slave, RUNOS_SCI_IRQ);
     if (status != LIB_STATUS_OK) return status;

@@ -79,19 +79,19 @@ out 23h,al
 mov esi,0fec00000h
 mov dword [esi],22h
 mov dword [esi+10h],0a049h
-mov dx,0b000h
+mov dx,600h
 mov ax,1
 out dx,ax
-mov dx,0b008h
+mov dx,608h
 in eax,dx
 mov edi,eax
-mov dx,0b002h
+mov dx,602h
 mov ax,1
 out dx,ax
 sti
 hlt
 cli
-mov dx,0b008h
+mov dx,608h
 in eax,dx
 xor eax,edi
 test eax,800000h
@@ -104,13 +104,13 @@ mov dx,402h
 out dx,al
 cmp al,10
 jne .next
-mov dx,0b004h
+mov dx,604h
 mov ax,3400h
 out dx,ax
 broken: hlt
 jmp broken
 isr:
-mov dx,0b000h
+mov dx,600h
 in ax,dx
 test ax,1
 jz broken

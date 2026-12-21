@@ -58,7 +58,8 @@ static void note_runtime(void *context, emulator_session_machine_state prior,
     const emulator_product_monitor_provider *monitor = context;
     const runos_engine *engine = monitor->context;
     if (completed == EMULATOR_SESSION_MACHINE_STOPPED && engine->power && engine->power->shutdown)
-        (void)lib_c_snprintf(out->text, sizeof(out->text), "ACPI S5 power off. Machine stopped.\n");
+        (void)lib_c_snprintf(out->text, sizeof(out->text), "%s power off. Machine stopped.\n",
+            runos_power_reason(engine->power));
     if (completed != EMULATOR_SESSION_MACHINE_PAUSED) return;
 
     /* The executor has now published the last active interval. */
