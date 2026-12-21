@@ -87,3 +87,80 @@ All QEMU ratios unmeasured. No TCG substitution or parity claim.
 RunOS retains compact build/t24s1-2k.log and build/t24s1-xp.log through
 joint review. Removed 25 scratch files (9043557 bytes) after both exits.
 Five local disks verified. No production, frozen or ABI changes.
+
+## S2 implementation and joint checkpoint
+
+P1 3e53b903f, Shared P2 a5d02888f, NXVM P3 37a731958, runos P4
+57dfcbb82. Owner requested code first. Joint scope includes the five
+NXVM PCs and RunOS affected by Shared WHP and x86-nxvm. No public ABI,
+Soft execution, guest, firmware or frozen tree change.
+
+- Protected scalar continuations route immediate E4..E7 and DX through
+  the same bus. Adjacent port hints and blind probes defer independently.
+  Re-fetch from guest RAM before execution. Keep real mode restricted.
+  The store test covers six successive accesses, including word override,
+  AL/AX preservation, dword replacement, unrelated FFFFh DX, order,
+  completion and committed RIP. No batching across Machine arbitration.
+- WHP Machine defers deadline selection while a continuation is pending.
+  On a miss, obtain a current interval before native entry and subtract
+  the query from service accounting. Keep polling policy, DMA, interrupt
+  checks, per-transfer publication and the executor's explicit budget API.
+- Planar reads select chain mode once per operation. Writes rotate once
+  per byte in modes 0/3, skip disabled planes and copy mode 1 latches
+  directly. The mode 12 fixture checks masked latch copy after mode 3.
+
+RunOS Large run-7b33345a-b1d9-4d70-8650-906803621888 passed,
+595 selected results including 21 RunOS integrations, 97 other
+integrations excluded. 173.880 s total, 94.215 build and 60.644 tests.
+Publication run-1faaf82e-58ac-49e3-b415-457fa1b0a26c delivered 13 PC
+artifacts and RunOS, with unaffected products retained. Preview SHA-256
+feb0a9bb6ac17d319c5da2a73136739abe919172db5e95f5b6cc8b8bc7cce0a7.
+CMD split the P2 message, so handoff rejected it before commit. Reused
+the same reviewed tree with the delivery entry receiving one message.
+Remote checks passed. Accepted baseline 57dfcbb82. Eight Git trees
+match 312e4595. No QEMU executable on PATH.
+
+### S2 installed guests
+
+Serial private Windows desktops, default board, original installed S16
+hashes before and after Overlay. Process creation through visible Start
+menu after Ctrl+Esc, pause and quit. Positive VGA pixels at 640x480,
+800x600 transition and menu captures. VGA detection counts nonblack
+samples, not drawing completion. One observation per binary and guest.
+
+| Preview | VGA s | Linear s | Button s | Menu s | CPU to menu s | Exit s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | 4.391 | 7.563 | 9.438 | 9.469 | 8.078 | 9.578 |
+| SP2 | 4.922 | 7.844 | 12.078 | 12.359 | 8.609 | 12.469 |
+
+XP is between earlier S16 observations of 10.016 and 8.578 s. The last
+S16 SP2 menu was deliberately delayed. Do not claim a boot speedup.
+
+Private S1-style counters SHA-256
+c2294422b9f23e5b945df2b8aa0dcfce87f81630a5e3eb17b9c0cda861e004fe.
+Same preview objects except executor instrumentation. Conditional counts
+include shutdown of the test process, not guest power-off.
+
+| Diagnostic | XP | SP2 |
+| --- | ---: | ---: |
+| Menu s | 8.906 | 12.219 |
+| Native exits | 312016 | 193293 |
+| Scalar exits | 274694 | 175300 |
+| Scalar handler ms | 257.765 | 168.220 |
+| VGA exits / callbacks | 7479 / 88884 | 5031 / 90432 |
+| VGA handler ms | 66.341 | 70.167 |
+| Memory origin completed / attempted | 149786 / 156683 | 368626 / 372413 |
+| Port origin completed / attempted | 50334 / 51927 | 227872 / 229976 |
+
+Scalar register gets remain zero and sets one per exit. Compared with
+S1, XP scalar exits fell only 411 and VGA exits grew 241. SP2 scalar
+exits fell 10569 but S1 included a menu retry. Fewer handler milliseconds
+alone cannot prove a product gain. No attribution to one optimization.
+
+Keep S2 and T24 open. Next isolate XP site eligibility, missed probes
+and budget savings. Require the remaining [ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger)
+evidence including actual IRQ19, shutdown graphics, control tails and
+comparable guest benefit before closure. No parity credit. RunOS owns
+the 656074 bytes of logs and selected images in build/t24 until evidence
+archival. Cleared temporary programs, copied ROMs, scratch configs and
+raw frames after exit. No extra guest disk.

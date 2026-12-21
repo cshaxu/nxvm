@@ -87,8 +87,8 @@ or unmatched row explicitly. Preserve the absolute RunOS challenges.
 | S1 inventory | Both installed graphical boots to interactive menu. Identify exit paths and external reference availability. | RunOS, [guest counts observed](../history/M1-T24-execution.md#native-exit-census), reference deferred to joint review |
 | Scalar | IN and OUT by width, immediate and DX, repeated versus isolated, REP separate. CPU, exits and register calls per operand. | WHP, S2 active |
 | Continuation | Per eligible scalar, MMIO and mixed site, stops, coverage, IRQ19, faults, remap and restart. | WHP, S2 port forms active, MMIO pending |
-| VGA | Planar, register and latch effects, visible pixels, animation and shutdown painting versus linear transitions. | x86-nxvm, pending inventory |
-| Machine | Dispatch, deadline, maps, IRQ, DMA, reset and cancellation per transfer and control tails. | Machine owner, pending inventory |
+| VGA | Planar, register and latch effects, visible pixels, animation and shutdown painting versus linear transitions. | x86-nxvm, S2 planar access |
+| Machine | Dispatch, deadline, maps, IRQ, DMA, reset and cancellation per transfer and control tails. | WHP Machine, S2 service interval |
 | Joint | Both releases, boot, shutdown, idle CPU, input, controls, drawing, disk, CPU, RAM and drift. Preserve the [scorecard](../design/PERFORMANCE.md#challenge-scorecard). | RunOS, pending four workstreams |
 
 Use direct evidence for accepted cells. Require a reason for inapplicable
