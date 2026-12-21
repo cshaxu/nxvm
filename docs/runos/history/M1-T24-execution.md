@@ -1061,3 +1061,344 @@ All eight frozen trees match 312e4595. Five disks only. Removed raw
 frames, temporary tools, objects and staged binaries. RunOS retains
 compact logs and final menu captures under build/t24s10r until
 evidence rotation. No successor admitted.
+
+## S11 continuation stops
+
+Owner reopened T24 at 062a8be28. Corrective P1 fbdaef242. No successor,
+control runs, new firmware, guest changes, Soft changes or public ABI.
+The S10 aggregates do not identify individual historical failures.
+The following attribution applies to new S11 traces only.
+
+### Development findings
+
+Instrumented the existing bounded store call, never the guest.
+A miss is one attempted continuation that completed no transfer.
+An ineligible exit, suppressed lookahead or exhausted grant before
+the call is not a miss. Count the original grant type even on mixed
+chains. Classify by the terminal branch and its failing subcondition,
+not every instruction encountered. Keep site, successor, bytes, depth,
+remaining grant, path and mode. Trace I/O is excluded from preview
+timings. Two temporary generator errors (substitution and newline
+escaping) occurred before guest execution and were corrected.
+
+- The first site diagnostic observed 896 XP and 1566 SP2 MMIO stops.
+  Each had 254 staged-write string boundaries at C0886. Forward the
+  pending RAM bytes just like ordinary scalar loads. Validate the
+  source walk against staged writes. Retain the destination and
+  code alias checks. Use the same bounded instruction page set in
+  both modes and allow a split real-mode instruction below 1 MiB.
+- A follow-up located real data segment loads at C0888 and C1E0A
+  (256 and 40 on each disk). A diskless native WHP probe executing
+  MOV DS,DX and MOV ES,DX with DX=234h reached HLT at offset 5.
+  Both returned selector 234h, base 2340h, limit FFFFFFFFh and
+  attributes 8093h. Preserve those hidden fields, check overflow and
+  keep the original physical bound. No arbitrary segment admission.
+- Use Base AND, multiply, divide and decode for RAM operands. Preserve
+  the native divide exception on failure. Add 16-bit stack operations,
+  PUSHF and supervisor CLI. Leave STI shadow and interrupt restoration
+  to the VP. Keep speculative changes private until retirement.
+- The firmware reached address-size REP INSW at FB1DC. Use the same
+  all-or-nothing bus as native input for forward real-mode words fitting
+  the destination segment and one RAM page. A decline retires only the
+  preceding validated prefix. Restart on REP with ECX and EDI intact.
+  Tests cover this boundary, successful completion, split instruction
+  fetch, staged reads, saved FLAGS, stack widths and divide restart.
+
+
+### S11 correction
+
+Windows run-8002d477-7e0f-44d3-8477-d64cec3c50bb passed 33 cases
+in 63.960 s. Installed XP and SP2 reached menu in 10.656 and 12.578 s,
+power-off in 5.718 and 20.860 s. Diagnostics completed 24973 and
+8599 word batches and observed 91745 and 65823 native exits.
+Every miss reconciled (388 and 1047 MMIO, 8370 and 4698 port).
+But 4472 XP port misses exhausted six additional code page proofs.
+2316 at 806D66B4 leading to 806D1070 and 2156 at 806D664A leading
+to 806D1000. The hot paths needed a seventh page. Increased bounded
+per-VP proof storage to eight instruction pages and sixteen operand
+pages. Never evict a proof during speculative writes. Added real
+16-bit near CALL through Base relative control and checked return
+through the staged stack slot. This invalidated the four WHP binaries
+and required corrective qualification. No historical binary reruns.
+
+### S11 page and stack correction
+
+Windows RunOS Large run-338322b3-f393-4f78-b7ce-2013e12b9ad0
+against 69410def5. Publication run-dada8a3d-1801-43f9-ad83-7c9366841c74.
+56.159 s (9.140 build, 0.221 discovery, 0.098 publication, 30.722
+test wall). Four WHP products rebuilt. All 33 cases passed, including
+21 RunOS integrations, 6 RunOS units, 4 WHP units, 1 Soft check and
+1 RunOS check. The 20 unrelated integrations were excluded. No Linux.
+The first acceptance plus correction used 120.119 s in total.
+Preview SHA-256 f9252aaf145cdf4eada3070cf04bc03e74facf7039a8eb170c3830b7e2286077.
+RunOS production unchanged at 3542 lines, tests unchanged at 4060.
+Intermediate WHP source +137/-80 and tests +86.
+
+Both guests used unmodified installed disk inputs on Overlay, serial
+graphical launch through interactive menu and normal shutdown. Separate
+diagnostics count through menu including the cost of trace collection.
+
+| Preview S10 to S11 | XP | SP2 |
+| --- | ---: | ---: |
+| Disk s | 0.828 to 1.172 | 0.828 to 1.171 |
+| Linear s | 7.078 to 8.000 | 7.500 to 8.625 |
+| Menu s | 9.110 to 10.281 | 12.390 to 13.578 |
+| CPU to menu s | 8.328 to 9.234 | 9.218 to 10.015 |
+| Input ms | 32 to 62 | 203 to 235 |
+| Power s | 4.766 to 5.750 S5 | 23.140 to 20.812 APM |
+
+The XP PCI proof misses disappeared. Diagnostic MMIO misses were
+391/1058 and port misses 4480/4652. Native exits 78318/66449.
+The next boundary was overlapping staged writes, including 65 stops
+per guest at the same firmware byte store. Reused staged reads to
+forward updates in program order. Keep the first locked operand intact
+and compare-exchange before any later write. Retain the 24-write cap.
+The old stop-only overlap test failed when the operation succeeded.
+Retained rollback by ending the chain at HLT, also verified successful
+byte layout, and reset IP explicitly for the following split-page test
+after it failed due to the now successful transfer. Added a protected
+mode carry and partial forwarding check. This correction supersedes
+the previous preview. No historical baseline execution.
+
+
+### S11 overlapping write correction
+
+Run run-5f73f702-086c-47f0-8244-a623a20a5b0e and publication
+run-eb3a1b71-3401-4b3d-b2ad-9446959aba75, baseline 69410def5.
+Intermediate preview SHA-256
+913ce757c169a4828db782b3eb1fc9bbc5002feb4a4a848989b28255f82ced47.
+All 33 cases passed on the same RunOS integration scope. Final wall
+56.492 s including 7.082 prepare, 7.823 build, 0.229 discovery,
+0.099 publication, 30.960 tests and 5.232 finish. The two corrections
+exceeded the requested single acceptance. All three consumed 176.611 s.
+Both corrections followed observed gaps on different technical inputs,
+not control runs. No separate archival rerun.
+
+
+This version completed both guests but used one slot per write.
+Preview menus 12.594 and 14.203 s, power-off 5.750 and 20.844 s.
+Diagnostic exits 90699 and 66704. MMIO misses 981/1038, port
+misses 5620/4643. In XP the 24-update limit alone caused 898 MMIO
+and 1847 port stops. Rejected for performance. Coalesce into the
+newest overlapping write only when it covers the entire operand.
+Retain write order otherwise. Keep the original atomic comparison.
+Verified thirty INC operations on the same byte before a transfer,
+without increasing the write limit. This invalidated the prior binaries.
+
+### S11 performance correction
+
+Run run-20894a49-abca-43c8-ad98-c2cb15294979, publication
+run-f8cb1974-c916-4ba2-be3c-034fa3c1ff7a. All 33 passed in
+68.924 s (build 11.337, discovery 0.323, tests 34.925, publication
+0.123). Superseded preview SHA-256
+e605738dbb37fda2e353cca10dfe798c76ad1bd17116ed8457d1a5ded950ded5.
+XP and SP2 reached the menu at 12.297 and 14.500 s. S5 and APM
+completed in 6.000 and 20.797 s. Both disks unchanged. Startup
+regressed relative to S10. Four qualified inputs so far took 245.535 s.
+
+Instrumented elapsed intervals from first service. At 9.274 s in XP,
+3.848 s were inside WHvRunVirtualProcessor, 3.353 s in port-origin
+continuations, 0.192 s in memory-origin continuations and 0.042 s
+in native transfer handling. At 12.076 s in SP2 the corresponding
+times were 7.907, 2.232, 0.216 and 0.054 s. The balance includes idle
+and other host work. Time spent waiting before first service and
+trace overhead preclude projecting this onto preview times.
+
+An instruction-site trace attributed 3.196 s and 282618 translation
+requests to XP 806D66B4, 806D664A and 806D66D0. The total across
+continuations was 314917 requests and 4.043 s on XP, 212236 and
+3.316 s on SP2. Removing multi-page tail backoff left 316879
+requests in XP and repeated unsuccessful POPFD attempts. Rejected.
+No guest or host power settings changed.
+
+
+### S11 admission by cost
+
+Within a single grant ask WHP for both permissions on already
+dirty writable data pages. If the combined request fails, require
+fresh proof for the individual access. No speculative A/D mutation or
+proof across VP runs. Reuse only verified rights. The targeted store
+test covers refused write after read, a single walk for the stack page
+and a collision between ports 21h and A1h. Both targeted builds passed.
+
+Preserve the original tail hint. Back off the origin of short failed
+multi-page scalar chains if they required more page proofs than
+completed transfers. Revisit after 15 matching observations. Separate
+origin hints by instruction address and port. The original untagged
+cost candidate took 2.209 and 1.584 s inside continuations, but
+caused 121754 and 86215 native exits. Tagging reduced those to 98345
+and 76552. A separate restricted POPFD probe (arithmetic-only changes,
+shorter backoff eligibility) still encountered 2101 non-arithmetic
+restores at XP 806D10A7 and 806D102D alone. XP continued work rose to
+3.440 s. Did not ship the probe. Do not attribute the difference
+to a single mechanism.
+
+Windows run-5c51c047-a42c-4611-beb1-bd8beda80877 passed all 33 checks.
+Publication run-90b2de44-e51b-4f7e-90f2-5317df58acb6. Prepare 7.147,
+build 14.897, discovery 0.200, publication 0.094, tests 29.745,
+finish 3.935, total 60.795 s. Five qualifications on changed inputs
+cost 306.330 s. No unrelated App integrations.
+SHA-256 ae5aca5d60a862cc779ef586e1137f676829a9545d06e54b70c656b9fba84512.
+
+
+XP menu 9.609 s, CPU 8.265 s, power 5.750 s. SP2 menu 12.468 s,
+CPU 8.921 s, power 20.765 s. Both CPU figures improved from S10,
+but wall remained above S10 by 499 and 78 ms. The first disk prompt
+accounted for +469 and +297 ms. No subtraction from the user metric.
+Trace XP 385 MMIO and 5111 port misses, SP2 960 and 5134. All traced.
+At SP2 80400791 the unlocked XADD [ECX],EAX alone ended 921 chains.
+
+### S11 transaction budget
+
+Use the existing Base ADD result and flags for unlocked XADD. Decode
+the address before touching the source. Exchange only in the speculative
+register image and staged plain RAM. Retain hardware for LOCK XADD,
+device operands and exceptional cases. The targeted test passed
+register aliasing, byte and word widths, carry, prior RAM value and
+rollback before HLT. The predicted end of a chain also spends the
+translation proofs. Account for it like an observed end. A prefix
+that retires fewer transfers than secondary code and data walks
+defers the next 31 matching probes. Native I/O still occurs as usual.
+
+This eliminated the XADD stops but exposed 1739 SP2 stops at BFFB2462
+on PUSH EBP after 59 steps. All had used the 24-entry RAM journal.
+
+A temporary journal as large as the 96-step limit merely moved the
+same path to the step limit at BFFB24F8 (1740 observations). Reject
+the larger allocation. Keep 24 writes and the original step limit.
+The journal now folds overlapping writes and the limit is independent
+of how many increments target a single byte.
+
+### S11 diagnostic accounting
+
+Per-origin attempts at the menu, on installed disks with overlays.
+Instrumentation uses the candidate branches and adds site counters.
+No timing inference from comparing different guest workloads.
+
+| Measurement | XP | SP2 |
+| --- | ---: | ---: |
+| MMIO hit / attempted | 163163 / 163655 | 107473 / 108626 |
+| Port hit / attempted | 234995 / 238788 | 721713 / 726932 |
+| Native transfer exits | 122036 | 89641 |
+| Native CF8-CFF | 25317 | 33817 |
+| Direct scalar / ms | 116200 / 35.904 | 83150 / 30.897 |
+| String / ms | 1464 / 2.773 | 2842 / 5.343 |
+| VGA / ms | 881 / 10.511 | 1873 / 21.354 |
+| Other / ms | 3 / 0.045 | 2 / 0.025 |
+| SDK string / VGA | 0 / 0 | 0 / 0 |
+| Word batches / words | 24973 / 6393088 | 8599 / 2201344 |
+| Candidate page requests | 141612 | 91162 |
+| Continuation time ms | 1796.375 | 1472.833 |
+
+| Stop | XP MMIO | XP port | SP2 MMIO | SP2 port |
+| --- | ---: | ---: | ---: | ---: |
+| segment | 4 | 587 | 4 | 405 |
+| ram | 2 | 17 | 3 | 7 |
+| port | 2 | 362 | 2 | 395 |
+| budget | 478 | 622 | 331 | 1305 |
+| opcode | 3 | 56 | 1 | 91 |
+| walk | 1 | 7 | 1 | 0 |
+| slots | 1 | 15 | 22 | 1761 |
+| popf | 1 | 1454 | 244 | 458 |
+| entry | 0 | 262 | 0 | 273 |
+| sti | 0 | 411 | 5 | 520 |
+| edge | 0 | 0 | 9 | 0 |
+| end | 0 | 0 | 530 | 0 |
+| pages | 0 | 0 | 1 | 0 |
+| string | 0 | 0 | 0 | 4 |
+
+
+Totals 492/3793 and 1153/5219, exactly attempted minus successful
+for both origins and both guests (10657 records). Device grants remain
+successful even when the next operation cannot be proven.
+
+- Budget, slots and pages are the 48/96 instruction, 24 write and
+  eight secondary instruction-page boundaries. A full journal at the
+  measured BFFB2462 helper is not a guest fault.
+- Entry covers unsupported lengths and immediate lookahead forms.
+  Port covers real-mode direction, width, successor and memory limits.
+  End is zero remaining count. Edge is a specialized loop boundary.
+- Walk includes absent access bits and staged-write aliases. RAM includes
+  forbidden code or paging writes and unsupported operand routes.
+  String destination aliases are not admitted. Segment includes FS
+  addressing and unproven segment loads. No cached authority survives
+  VP entry. POPF and STI preserve native interrupt semantics.
+- Opcode totals XP 59, SP2 92. XP CPUID 39, AAD 8, memory shift 6,
+  PUSH CS 2, memory NOT 2, LEAVE 1, unrecognized locked form 1.
+  SP2 CPUID 35, INT 39, AAD 8, memory shifts 5, LEAVE 1, system
+  group 0F01 1, IRET 2, CMPXCHG 1. No claim of general software
+  instruction support. Execution returns to WHP at the first
+  unsupported instruction without retiring an unproven prefix.
+
+### S11 Windows acceptance
+
+Run run-891684a5-420b-42ca-8a33-b387820bc976, publication
+run-c7e0dfbb-6c38-4eac-877e-657d0b2c2299. RunOS scope 33 passed.
+Prepare 10.428, build 16.529, candidates 1.596, preflight 0.010,
+discovery 0.256, verification 3.524, publication 0.097, checkpoint
+0.244, tests 29.092 and finish 4.049 s. Total 65.832 s. Six changed
+inputs took 372.162 s combined, exceeding the requested one pass.
+Preview b3b4644fa65b25f15e755f3076d08840a9aac154c86bbdf4fe66afd5d74e70fc.
+
+| Preview checkpoint, s | XP SP3 | Windows 2000 SP2 |
+| --- | ---: | ---: |
+| Disk prompt | 1.250 | 1.141 |
+| VGA | 3.125 | 4.079 |
+| Linear | 6.625 | 7.188 |
+| Button | 8.594 | 11.813 |
+| Ctrl+Esc to menu | 0.031 | 0.234 |
+| Process creation to interactive menu | 8.625 | 12.047 |
+| Process CPU to menu | 7.484 | 8.453 |
+| Confirm to guest power | 4.766 S5 | 20.781 APM |
+
+Same installed guest hashes as S10, serial overlays with the normal
+boot screen. Exit 0, both original hashes unchanged. Relative to S10,
+wall improved 485/343 ms, CPU improved 844/765 ms, power was equal
+or improved 2359 ms. Single samples, no significance or tail claim.
+SP2 still includes its accepted native waiting interval. Its sampled
+menu response increased 31 ms. First disk, VGA and some intermediate
+milestones remain slower. No universal improvement claim.
+
+### S11 disposition
+
+Retain all instruction and batch mechanisms and favor elapsed service
+over maximizing speculative coverage. Total diagnostic transfer exits
+fell from 189662/121167 and handler time from 113.342/78.230 ms to
+49.232/57.618 ms. CF8-CFF **native** exits increased from 11232/13836
+to 25317/33817. Expensive multipage helpers yield earlier to WHP while
+firmware word batches and productive chains remain active. More PCI
+exits are a cost of admission policy, not evidence of extra PCI probes.
+This is a remaining counter tradeoff, not PCI exit parity. Do not
+extend speculative authority over native entry to conceal the cost.
+
+
+### S11 delivery and review
+
+- P1 fbdaef242 admission. Shared P2 94624f9ad. NXVM P3 229b91470.
+  RunOS P4 6ddea0899. P5 records the decision. Each technical commit
+  reviewed and fast-forwarded on master. The rebuilt-output path
+  array in receipt state.pending collides with handoff's commit field.
+  Matched all four paths and verified the parent, branch and remote.
+  Separated that array from the pending commit in memory before
+  handoff. Kept the original receipt, graph and input protection.
+- S11 P2 WHP production +215/-114, tests +165/-1. WHP now 4192
+  production and 4324 test lines. App unchanged at 3542/4060 lines
+  (48/39 files). T24 vs 39f316abe net production Base +15, WHP +734,
+  NXVM shared -6, App zero. Net tests +25, +839, +8 and +6 respectively.
+  Source extensions only, no generated assets in line totals.
+- No extra execution backend, public type or device-specific dispatch.
+  Base owns arithmetic, WHP owns admission and speculative state.
+  Reuse operand processing, a single RAM journal and the existing
+  all-or-nothing word service. No mirrored CPU, duplicate device
+  read or changed arbitration. The bounded decoder remains complex.
+  Keep unsupported paths explicit rather than widening all grants.
+  Matching tests focus on state and rollback, installed guests on
+  interaction and power. No duplicate baseline runs. Eight frozen
+  trees match. Only the four WHP outputs changed.
+
+The RunOS evidence owner removed 148 temporary files and directories
+after all processes exited. Retain 1111158 bytes of logs, compressed
+branch records and two menu captures under the S11 build directories
+for follow-up until the next approved evidence purge. No extra disks.
+T24 closes at S11 for the measured workloads. No QEMU parity or
+universal no-regression claim. No successor admitted.

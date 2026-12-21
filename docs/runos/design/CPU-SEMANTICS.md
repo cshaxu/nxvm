@@ -381,13 +381,13 @@ same word observes the pending value. Partial overlaps, unsupported
 instructions and failed translations discard all tentative work.
 Commit pending RAM in order immediately before the device transfer.
 At T20 S8 the previous 16 instruction and 63 transfer ceilings remained.
-See [T21 S2](#t21-s2-transfer-boundary) for current bounds.
+See [T21 S2](#t21-s2-transfer-boundary) and the [T24 revision](#t24-s11-continuation-cost).
 
 See [evidence](../history/M1-T20-vga-execution.md#s8-acceptance).
 
 ## T21 S2 transfer boundary
 
-A protected flat supervisor scalar grant can now follow up to 1023
+At T21 a protected flat supervisor scalar grant could follow up to 1023
 transfers with at most 96 decoded steps per device operand. Real mode
 retains 16 steps and both real and specialized loops retain 63 transfers.
 Each successful transfer returns to Machine. No decoding across STI,
@@ -408,3 +408,29 @@ operand, forward contained reads and compose exact-width updates.
 Partial overlaps, code and translation aliases end speculative work.
 The existing Base shift helper determines undefined flag bits for wide
 counts. No model or timing change to Soft, ABI change or product lookup.
+
+## T24 S11 continuation cost
+
+Supersedes the journal, page and instruction limits above. Each grant
+still ends at VP entry, mapping changes or a required event. Each
+transfer returns to Machine. Protected scalar grants use up to 1023
+transfers and 96 steps per operand. Real mode uses 63 transfers and
+48 steps. The bounded scalar path can hold eight additional code pages
+and sixteen operand proofs. Validate permissions with WHP and compare
+the exact walk before reuse. A read never implies write permission.
+A combined read/write proof requires an already dirty writable mapping
+and explicit WHP success. A rejected request proves neither permission.
+
+Forward 24 ordered ordinary writes, including partial overlaps.
+Only fold into the newest overlapping write if it contains the
+new operand. Preserve code, translation, alias and interrupt boundaries.
+Unlocked XADD uses Base arithmetic. Only the speculative image sees
+the exchange before commit. Locked XADD remains native. REP input
+can use the existing word service on proven contiguous real-mode
+destinations. A declined batch leaves the REP instruction restartable.
+
+Hint identity includes instruction and port. When a protected helper
+crosses code pages and discards more secondary proofs than completed
+transfers, defer the next 31 matching probes. This includes anticipated
+and actual stops. No hint authorizes an access, caches a device value
+or changes a guest instruction. See [results](../history/M1-T24-execution.md#s11-diagnostic-accounting).
