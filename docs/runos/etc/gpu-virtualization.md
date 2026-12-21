@@ -171,6 +171,122 @@ primary ownership. Test that alternative only if the single-function
 design fails. Do not retire RunVid until existing disks have a proven
 transition and recovery path.
 
+## S1 virtual GPU selection
+
+Decision for design, pending device qualification. Use one Board, one
+active display function and one scanout owner. Keep firmware and Setup VGA.
+Select two ways to feed the same display, depending on the installed driver.
+The [media audit](#s1-media-audit) changes the first stock probe from Cirrus
+to **S3 Trio64 (86C764)**. It has a common family match across all five
+examined PCI-era packages. No throughput win has been measured.
+
+1. **Stock path.** Start with the [764 reference](https://www.bitsavers.org/components/s3/DB014-B_Trio32_Trio64_Graphics_Accelerators_Mar1995.pdf)
+   and a documented 4 MiB organization. Prove chip ID and revision,
+   VGA decode, CRTC unlock, clock and DAC, BIOS mode assumptions, PCI
+   aperture alignment, bank selection, stride, palette, hardware cursor,
+   engine busy and FIFO status. Trace guest fills, source and destination
+   pitches, overlap direction, raster operations, masks and CPU data
+   transfers. Compare against reference pixels including clipping and
+   read-after-write. Keep MMIO and bank effects off direct pixel pages.
+   Give the device one authoritative VRAM view for VGA and the linear
+   aperture. Do not map two independent copies or claim a vendor BIOS.
+   Prove the present ISA ROM can initialize the required modes. If it
+   cannot, stop and review firmware provenance before changing it.
+2. **Enhanced path.** Choose a versioned paravirtual command interface
+   with the D3D11/DXGI host backend below. Reuse the existing RunVid linear
+   path as the compatibility baseline. For 2000/XP evaluate an XPDM
+   drawing driver and miniport only after measuring stock limitations.
+   The existing framebuf driver by itself supplies no virtual 3D protocol.
+   Vista/7 need WDDM submission, memory management, scheduling and recovery
+   for the accelerated tier. Establish D3D9Ex, resource sharing and fences
+   before Aero. No runtime replacement, DLL interception or guest API patch.
+3. **Alternatives.** Evaluate [765](https://www.s3graphics.com/drivers/Legacy/8811Trio64VPlus_765drv/765drv.html)
+   separately for NT4 DirectDraw. Never mix its revision with a 764 engine.
+   Probe [GD5446](https://bitsavers.org/components/cirrusLogic/_dataSheets/385446-002_CL-GD5446_Technical_Reference_199611.pdf)
+   when S3 cannot bind, initialize or sustain required modes. GD5434
+   and GD5446 have different PCI IDs. Defer RV350 until exact inbox
+   coverage and command costs justify another complete device.
+   [Virtio GPU](https://www.qemu.org/docs/master/system/devices/virtio/virtio-gpu.html)
+   separates 2D and accelerated backends, but supplies no evidence of
+   stock 3D on these guests. [VirtualBox](https://docs.oracle.com/en/virtualization/virtualbox/7.1/user/guestadditions.html)
+   illustrates the guest driver requirement. No VBox or VMware binary
+   dependency. Use the protocols as comparison points only.
+
+### Automatic profile selection
+
+The preferred default remains a shared identity. For a future opt-in
+adaptive policy, select a **qualified hardware contract per prepared disk**
+before PCI enumeration. Keep the host renderer independent. The owner
+asked about feasibility. Selection across disks is a proposal pending
+approval, not permission to change current hardware or persist metadata.
+
+- Product composition resolves a validated profile before constructing
+  Board. Profiles enumerate implemented hardware, not Windows names.
+  Freeze slot, [PCI identifiers](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/identifiers-for-pci-devices),
+  BAR sizes, memory, ROM expectations and capabilities for the session,
+  warm resets and Setup reboots. Never branch inside Core or devices on
+  OS, driver, filename, instruction address or a detected boot screen.
+- Enroll at provisioning or after a successful explicit migration. A
+  portable companion record can carry profile ID and version only, bound
+  to a disk enrollment and verified against approved profiles. Keep out
+  of Git. A local file ID may cache the association. Never trust a path
+  or UUID alone. The two existing 2000 disks have **identical footer
+  UUIDs**. Identical clones cannot be distinguished by content alone.
+  Do not hash a mutable 4 GiB disk on every start. No writes to VHD,
+  registry or HAL for detection. Overlay trials never persist selection.
+- Without a binding retain the current compatible default including
+  RunVid for existing disks. A future default needs migration evidence.
+  A plain VHD without its record cannot promise the specialized identity
+  across hosts. For unknown or multiboot disks prefer the common adapter.
+  An ambiguous record cannot authorize a switch. No silent change on a
+  weaker host. Report a capability gap and offer explicit recovery.
+- Validate renamed and copied disks, duplicate identifiers, stale records,
+  first install, mid-Setup reboot, upgrades, multiboot, two hosts, failed
+  driver start and restart. Trial changes on Overlay. Commit a profile
+  only after normal durable driver provisioning and cold boot proof.
+  A new identity must survive reset and power cycle without PnP churn.
+  Keep controller, HAL and timer configuration invariant.
+
+### Where GPU work pays
+
+[Display](../../../src/app-runos/board/display.c) exposes class 0380,
+slot 3, 4 MiB RAM BAR0 and a 4 KiB control BAR1. The current linear
+mode is 800x600 XRGB. 1024x768x4 takes 3 MiB before pitch padding,
+cursor and offscreen buffers. 1920x1080x4 takes 8294400 bytes for one
+surface. Enlarging a historical chip beyond its addressing contract
+is not a solution. Budget enhanced surfaces independently.
+
+For stock drawing, direct guest reads and CPU stores must see completed
+blits in order. Begin with synchronous CPU operations on coherent VRAM
+for read-heavy or small transfers. GPU submission per register or full
+readback per blit can cost more. Without tracked ownership and CPU access
+synchronization keep GPU writes off directly mapped guest pixels. Upload
+only changed regions if measured beneficial. This accelerates presentation,
+not guest Direct3D.
+
+For enhanced drawing, negotiate formats and queue bounds, submit immutable
+command snapshots with generation-scoped resource IDs and monotonic fences.
+Validate once at consumption, batch notifications, retain textures on GPU
+and synchronize explicit CPU locks. Complete only after GPU work is visible.
+On device removal fail pending work, invalidate handles and recover under
+the selected driver contract. No silent software acceleration claims.
+
+The frozen [frame interface](../../../src/lib/kvm-window/frame_interface.h)
+publishes CPU pixels. The [Windows surface](../../../src/lib/kvm-window/win32/component.c)
+uses a DIB. Direct GPU presentation needs an independent SoftPC proposal
+for a texture lease with acquire, synchronization, resize, drop and release
+semantics. Keep existing exchange ownership, capture, input and window
+lifetime. No second window, freeze bypass or upstream edit in T25.
+A CPU readback prototype can test correctness only.
+
+Predeclare matched 800x600 and the highest common mode, pixel checks for
+text, scroll, overlapping blits, repaints, mouse and mode transitions.
+Record guest throughput, CPU, GPU time, queue depth, upload and readback,
+p95 input latency and distinct visible frames. Require zero redundant
+static submissions and challenge 60 distinct frames/s on dynamic content.
+Retain T24 boot, power and input observations. No performance result follows
+from the selection itself.
+
 ## Host GPU path and portability contract
 
 RunGPU is a working name. Start with a Windows host using D3D11 and DXGI.

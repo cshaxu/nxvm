@@ -53,6 +53,8 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 
 ### M1 T25 S1 display first inventory
 
+P2 4dd6f8c8e completed media review. P3 [selection report](../etc/gpu-virtualization.md#s1-virtual-gpu-selection) delivered for review. S1 remains open for installed binding and workload evidence. No new guest trials, product change or speed claim. T24 preview unchanged, SHA-256 7520fdf351b7902c8c6661c5b3993e4920ac55d8bb2eb6c0ac52b0ac688e2628.
+
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | New. T24 closed at 02124a681. T25 S1 P1 admission and research review. |

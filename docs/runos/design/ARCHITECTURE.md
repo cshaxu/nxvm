@@ -131,6 +131,11 @@ Diskless startup retains its earlier topology.
 
 ## One evolving hardware profile
 
+See the [T25 GPU decision](../etc/gpu-virtualization.md#s1-virtual-gpu-selection).
+Separate guest hardware identity from host rendering. Keep RunVid and
+firmware VGA unchanged pending stock driver proof. The first planned
+probe is S3 Trio64. Automatic per-disk variation remains a proposal.
+
 Prefer interfaces recognized by original drivers across the NT generations.
 The following are compatibility targets, not promises of chip accuracy.
 Establish the initial disk boot before adding features. Preserve installed

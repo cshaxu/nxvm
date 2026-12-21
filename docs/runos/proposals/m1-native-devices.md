@@ -32,7 +32,7 @@ driver name, application or instruction address in a production device.
 ## Display decision ledger
 
 T25 S1 starts from the [GPU survey](../etc/gpu-virtualization.md).
-The survey reports package availability. Recheck the exact media and
+Follow the [S1 design](../etc/gpu-virtualization.md#s1-virtual-gpu-selection) for probe order and host rendering limits. The survey reports package availability. Recheck the exact media and
 record each guest separately. All stock binding and rendering cells
 remain open. RunOS owns S1 evidence, S2 binding, S3 drawing and S5
 regression. S4 retains the other devices below.
@@ -40,14 +40,14 @@ regression. S4 retains the other devices below.
 | Interface | Evidence at admission | Decision and next proof |
 | --- | --- | --- |
 | VGA and RunVid | Current [INF](../../../src/app-runos/guest/runvid.inf) binds 5255:0004 to runvid.sys and framebuf. | Record actual service and active surface per installed disk. Preserve firmware VGA, Setup, reset and power transitions. |
-| Cirrus 1013:00B8 | Both media report matching models. | First probe. Determine BARs, VGA extensions, banking, linear aperture, available memory, pitches and blitter operations from the driver contract. Check visible modes against the existing desktop before choosing. |
-| S3 5333:8811 | Second common package lead. | Evaluate if Cirrus lacks a required mode or operation. Record the precise gap and decision for both guests. |
+| Cirrus 1013:00B8 | Both media report matching models. | Alternate if S3 cannot qualify. Determine BARs, VGA extensions, banking, linear aperture, available memory, pitches and blitter operations from the driver contract. Check visible modes against the existing desktop before choosing. |
+| S3 5333:8811 | Common model match across five inspected packages. | First probe Trio64 764. Verify revision, resources, legacy VGA handoff, mode table, clock, banking, FIFO, cursor and overlap behavior. Record the exact driver and residuals per guest. |
 | RV350 and paravirtual 3D | XP-only package lead for RV350. No common stock path shown. | Exclude from the M1 common choice pending new evidence. Keep Aero and host rendering proposals for M2 review. |
 
 Record offline selection, service start, programmed mode and hardware
 operations separately. Require matching pixels, observed command or
 linear traffic and host cost per completed workload. Never infer a
-blitter from a fast copy. Preserve one hardware identity across VHDs.
+blitter from a fast copy. Preserve one default hardware identity across VHDs. The [adaptive option](../etc/gpu-virtualization.md#automatic-profile-selection) is design only.
 A stock path that loses the current desktop or requires replacing a
 driver needs explicit disposition before adoption.
 
