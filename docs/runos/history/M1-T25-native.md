@@ -136,3 +136,17 @@ specialization. Initial targeted build 9.634 s, scanout 0.41 and BAR 0.15 s.
 Final XRGB row specialization and RGB555/565 checks built in 4.290 s,
 scanout 0.54 s. Qualification still requires normal clean Setup, actual
 first mode, drawing, lifecycle and joint release. No disk replacement.
+
+### S4 Setup fault
+
+Starting WINNT in I386 from stock SP2 DOS Setup on Overlay reproduced
+status 6, reason 7 after the NTFS loading message. A second attempt
+identified the physical memory offset check, linear FB114h. A diagnostic
+stack at linear 803AD100h traced GPA FEE00080h through whp_store_next,
+scalar_transfer, commit_operand, memory_transfer and RAM resolution.
+The byte failure was the retry after a wider failed access. The local
+APIC belongs to the VP. A non-backed translation alone does not license
+a speculative device access. Retain the original native instruction
+and decline before committing any prefix. Preserve original failure
+logs until joint review. Neither the last displayed filename nor the
+last saved linear address establishes a storage fault.
