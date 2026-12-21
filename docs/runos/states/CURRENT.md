@@ -49,7 +49,28 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 ## Active packet
 
 [T21 S2](../history/M1-T21-display.md#s2-evidence) closed after 6da33a313.
-[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) and [T23 S8](../history/M1-T23-xp.md#s8-hardware-waits) closed with [S9 joint acceptance](../history/M1-T23-xp.md#s9-joint-acceptance) after f9212241d. T23 closed after [S10](../history/M1-T23-xp.md#s10-build-dependency-correction) at 47319285d. [S11 common default board](../history/M1-T23-xp.md#s11-common-default-board) closed after 5d5ffaa67 with a one-time recheck exception. [S12 timing](../history/M1-T23-xp.md#s12-boot-and-shutdown-timing) closed. [S13 investigation](../history/M1-T23-xp.md#s13-shutdown-attribution-and-power-off) closed. [S14](../history/M1-T23-xp.md#s14-automatic-service-shutdown) closed. [S15](../history/M1-T23-xp.md#s15-guest-clock-delivery) closed. No active technical packet. S9 results retained. XP 9.030 s, SP2 12.115 s with owner-accepted native retry. M1 remains open.
+[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) and [T23 S8](../history/M1-T23-xp.md#s8-hardware-waits) closed with [S9 joint acceptance](../history/M1-T23-xp.md#s9-joint-acceptance) after f9212241d. T23 closed after [S10](../history/M1-T23-xp.md#s10-build-dependency-correction) at 47319285d. [S11 common default board](../history/M1-T23-xp.md#s11-common-default-board) closed after 5d5ffaa67 with a one-time recheck exception. [S12 timing](../history/M1-T23-xp.md#s12-boot-and-shutdown-timing) closed. [S13 investigation](../history/M1-T23-xp.md#s13-shutdown-attribution-and-power-off) closed. [S14](../history/M1-T23-xp.md#s14-automatic-service-shutdown) closed. [S15](../history/M1-T23-xp.md#s15-guest-clock-delivery) closed. S16 APM power-off active. S9 results retained. XP 9.030 s, SP2 12.115 s with owner-accepted native retry. M1 remains open.
+
+### M1 T23 S16 APM power-off
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after 07dc2802d. No successor. |
+| Admission And Approval | Owner approved APM support without changing guest configuration. |
+| Objective | Supply SeaBIOS PM discovery and power-off. Verify installed SP2 shutdown and preserve XP ACPI S5. |
+| Non-goals | No disk, service, HAL or ROM edits. Never infer power-off from pixels or HLT. |
+| Reference Baseline | [S13](../history/M1-T23-xp.md#s13-shutdown-attribution-and-power-off) and S15 release. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md) interactive boot and power. |
+| Files And ABI Surface | RunOS Board, monitor, firmware contract and tests. No shared ABI change. |
+| Applicable Rules | S15 reading set, source policy, architecture, coding, execution and performance. |
+| Verification | RunOS Large, firmware request, unchanged installed SP2 and XP on Overlay. |
+| Expected Markers | Actual APM power write and ACPI S5 distinguished from safe halt. |
+| Asset Needs | Existing five disks only. Keep 275 GiB free. |
+| Reporting Requirements | PCI decode, shutdown path and times, actual installed guest outcomes. |
+| Stop Conditions | No guest request, disk risk or ACPI regression. |
+| Exit Criteria | Verify real power requests and require automatic SP2 and XP power-off for full closure. |
+| Original Owner Request | Solve SP2 power-off without guest changes, preserve XP. |
+| Similar-Issue Sweep | Reset, ACPI disabled, PM timer and SCI. |
 
 ### M1 T23 S15 guest clock delivery
 
