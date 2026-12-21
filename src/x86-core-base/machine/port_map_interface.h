@@ -18,6 +18,11 @@ void x86_core_port_map_remove(x86_core_port_map *map, const void *owner);
 lib_bool x86_core_port_map_has_read(const x86_core_port_map *map, lib_u16 address);
 lib_bool x86_core_port_map_has_write(const x86_core_port_map *map, lib_u16 address);
 
+lib_status x86_core_port_map_bind_words(x86_core_port_map *map, lib_u16 port,
+    void *owner, x86_core_machine_read_words read);
+lib_bool x86_core_port_map_read_words(x86_core_port_map *map, lib_u16 port,
+    lib_u8 *destination, lib_u32 count);
+
 /* Only an explicit byte-lane bank splits a transfer. A failed read
  * leaves the incoming latch unchanged. */
 lib_status x86_core_port_map_read(x86_core_port_map *map,

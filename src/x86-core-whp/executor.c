@@ -50,6 +50,7 @@ struct x86_core_executor {
     lib_bool nmi;
     void *owner;
     x86_core_port_bus ports;
+    lib_bool (*input_words)(void *owner, lib_u16 port, lib_u32 address, lib_u32 count);
     x86_core_devices devices;
     WHV_EMULATOR_HANDLE emulator;
     x86_core_memory_map *memory;
@@ -250,6 +251,7 @@ lib_status x86_core_executor_reset(x86_core_executor *executor)
             return LIB_STATUS_UNSUPPORTED;
     }
     executor->store.defer_probe = 0u;
+    executor->store.defer_port = 0u;
     executor->store.dirty = LIB_FALSE;
     if (FAILED(WHvCreateVirtualProcessor(executor->partition, 0u, 0u)))
         return LIB_STATUS_IO_ERROR;
@@ -441,7 +443,11 @@ static lib_status whp_input_string(whp_access *call)
     x86_core_executor *executor = call->executor;
     const lib_u8 width = (lib_u8)io->AccessInfo.AccessSize;
     lib_u32 index = (lib_u32)io->Rdi;
-    for (lib_u32 i = 0u; i < io->Rcx; ++i) {
+    const lib_u32 count = (lib_u32)io->Rcx;
+    const lib_bool copied = width == 2u && executor->input_words &&
+        executor->input_words(executor->owner, io->PortNumber, (lib_u32)io->Es.Base + index, count);
+    const lib_u32 end = index + count * width;
+    while (!copied && index < end) {
         lib_u32 value = 0u;
         lib_status status = executor->ports.transfer(executor->owner, io->PortNumber,
             width, LIB_FALSE, &value);
@@ -452,9 +458,11 @@ static lib_status whp_input_string(whp_access *call)
         if (status != LIB_STATUS_OK) return status;
         index += width;
     }
+    if (copied && !executor->management.input && !(call->event->VpContext.Rflags & 0x200u) &&
+        whp_store_input(&executor->store, executor->partition, end)) return LIB_STATUS_OK;
     const WHV_REGISTER_NAME names[] = {WHvX64RegisterRip, WHvX64RegisterRdi, WHvX64RegisterRcx};
     const WHV_REGISTER_VALUE values[] = {
-        {.Reg64 = call->event->VpContext.Rip + 3u}, {.Reg64 = index}, {.Reg64 = 0u}
+        {.Reg64 = call->event->VpContext.Rip + 3u}, {.Reg64 = end}, {.Reg64 = 0u}
     };
     return FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u, names, 3u, values)) ?
         LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
@@ -530,6 +538,12 @@ static void whp_arm(x86_core_executor *executor, lib_u64 now)
     SetThreadpoolTimer(executor->timer, &due, 0u, 0u);
 }
 
+static void cancel_active(x86_core_executor *executor)
+{
+    executor->timer_status = x86_core_executor_cancel(executor);
+    executor->active_until = 0u;
+}
+
 static void CALLBACK whp_deadline(PTP_CALLBACK_INSTANCE instance, void *owner,
     PTP_TIMER timer)
 {
@@ -544,10 +558,18 @@ static void CALLBACK whp_deadline(PTP_CALLBACK_INSTANCE instance, void *owner,
         if ((lib_u64)now.QuadPart < executor->active_until) {
             whp_arm(executor, (lib_u64)now.QuadPart);
         } else {
-            executor->timer_status = x86_core_executor_cancel(executor);
-            executor->active_until = 0u;
+            cancel_active(executor);
         }
     }
+    lib_win32_release_srwlock_exclusive(&executor->timer_lock);
+}
+
+/* Serialize the wake against VP exit and the next entry. Only the
+ * run owner consumes cancellation errors and publishes elapsed time. */
+void whp_wake_active(x86_core_executor *executor)
+{
+    lib_win32_acquire_srwlock_exclusive(&executor->timer_lock);
+    if (executor->active_until) cancel_active(executor);
     lib_win32_release_srwlock_exclusive(&executor->timer_lock);
 }
 
@@ -612,6 +634,7 @@ static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *pl
     executor->ip = plan->ip;
     executor->owner = plan->owner;
     executor->ports = plan->ports;
+    executor->input_words = plan->input_words;
     if (!plan->observe_input_repeats && plan->ports.transfer) executor->store.bus = &executor->ports;
     return x86_core_executor_reset(executor);
 }

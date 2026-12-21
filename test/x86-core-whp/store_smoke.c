@@ -6,7 +6,7 @@
 /* The first MOV has retired. Only the host calls are substituted. */
 static WHV_REGISTER_VALUE registers[19];
 static lib_u32 transfers, address;
-static lib_bool denied, reload, general;
+static lib_bool denied, deny_execute, reload, general;
 
 HRESULT WINAPI __wrap_WHvGetVirtualProcessorRegisters(WHV_PARTITION_HANDLE partition,
     UINT32 vp, const WHV_REGISTER_NAME *names, UINT32 count, WHV_REGISTER_VALUE *out)
@@ -32,6 +32,10 @@ HRESULT WINAPI __wrap_WHvTranslateGva(WHV_PARTITION_HANDLE partition, UINT32 vp,
 {
     (void)partition;
     (void)vp;
+    if (deny_execute && flags == WHvTranslateGvaFlagValidateExecute) {
+        result->ResultCode = WHvTranslateGvaResultPrivilegeViolation;
+        return S_OK;
+    }
     if (denied && flags == WHvTranslateGvaFlagValidateWrite) return E_FAIL;
     result->ResultCode = WHvTranslateGvaResultSuccess;
     *physical = va;
@@ -163,6 +167,43 @@ static void scalar(whp_store *store, x86_core_memory_map *map, lib_u8 *ram)
     whp_store_observe(store, &event);
     lib_test_assert(next(store, map) && completions == 1u && ram[0x4003u] == 0x69u);
     lib_test_assert(registers[8].Reg32 == 0x10bu && !registers[1].Reg32);
+    ram[0x10bu] = 0xf4u;
+    lib_test_assert(!next(store, map) && !store->defer_probe && store->defer_port);
+    whp_store_observe(store, &event);
+    lib_test_assert(!store->remaining && completions == 1u);
+    /* Resume after a complete REP INSW. A RAM adjustment before IN DX
+     * commits only with the second port. */
+    static const lib_u8 tail[] = {0x67,0x66,0x01,0x34,0x24,0xba,0x10,0x03,0xec};
+    lib_memory_copy(ram + 0x10cu, tail, sizeof(tail));
+    registers[IP].Reg32 = 0x10cu;
+    registers[4].Reg32 = 0x4000u;
+    registers[6].Reg32 = 0x20u;
+    registers[15].Reg32 = 0u;
+    registers[9].Reg32 = 2u;
+    registers[10].Segment = (WHV_X64_SEGMENT_REGISTER){.Attributes = 0x93u, .Limit = 65535u};
+    registers[11] = registers[18] = registers[10];
+    ram[0x4000u] = 1u;
+    event.VpContext.Cs.Attributes = 0x9bu;
+    event.IoPortAccess.AccessInfo.AccessSize = 2u;
+    event.IoPortAccess.InstructionByteCount = 3u;
+    event.IoPortAccess.InstructionBytes[0] = 0x67u;
+    event.IoPortAccess.InstructionBytes[1] = 0xf3u;
+    event.IoPortAccess.InstructionBytes[2] = 0x6du;
+    registers[IP].Reg32 = 0x109u;
+    registers[1].Reg32 = 256u;
+    lib_test_assert(whp_store_input(store, LIB_NULL, 0x4200u));
+    ram[0x114u] = 0xf4u;
+    whp_store_observe(store, &event);
+    lib_test_assert(!next(store, map) && ram[0x4000u] == 1u && completions == 1u);
+    lib_test_assert(registers[IP].Reg32 == 0x10cu && !registers[1].Reg32 &&
+        registers[7].Reg32 == 0x4200u);
+    registers[IP].Reg32 = 0x109u;
+    registers[1].Reg32 = 256u;
+    lib_test_assert(whp_store_input(store, LIB_NULL, 0x4400u));
+    ram[0x114u] = 0xecu;
+    whp_store_observe(store, &event);
+    lib_test_assert(next(store, map) && completions == 2u && !store->remaining);
+    lib_test_assert(registers[IP].Reg32 == 0x115u && ram[0x4000u] == 0x21u);
     store->bus = LIB_NULL;
 }
 
@@ -256,6 +297,82 @@ static void helper(x86_core_memory_map *map, lib_u32 *ram)
     lib_test_assert(registers[IP].Reg32 == 0x1006u && registers[4].Reg32 == 0x40f8u);
     lib_test_assert(resume(&s, map) && transfers == 2u && sample == 0x69u);
     lib_test_assert(registers[IP].Reg32 == 0x116u && registers[4].Reg32 == 0x4100u);
+}
+
+static void indirect(x86_core_memory_map *map, lib_u32 *ram)
+{
+    static const lib_u8 call[] = {
+        0xf0,0x09,0x54,0x24,4, 0xff,0x15,0,0x40,0,0, 0x88,0x07
+    };
+    static const lib_u8 body[] = {0xec,0xc3};
+    const x86_core_port_bus ports = {input, complete};
+    whp_store s = {.bus = &ports};
+    lib_memory_copy((lib_u8 *)ram + 0x109u, call, sizeof(call));
+    lib_memory_copy((lib_u8 *)ram + 0x1000u, body, sizeof(body));
+    lib_u32 *stack = ram + 0x4100u / 4u;
+    stack[1] = stack[-1] = 1u;
+    ram[0x4000u / 4u] = 0x5000u;
+    completions = 0u;
+    seed(&s);
+    registers[4].Reg32 = 0x4100u;
+    registers[2].Reg32 = 0x310u;
+    registers[7].Reg32 = address;
+    lib_test_assert(!resume(&s, map) && !transfers && !completions);
+    lib_test_assert(stack[1] == 1u && stack[-1] == 1u);
+    ram[0x4000u / 4u] = 0x1000u;
+    seed(&s);
+    registers[2].Reg32 = 0x310u;
+    lib_test_assert(resume(&s, map) && transfers == 1u && completions == 1u);
+    lib_test_assert(stack[1] == 0x311u && stack[-1] == 0x114u);
+    lib_test_assert(resume(&s, map) && transfers == 2u && sample == 0x69u);
+    lib_test_assert(registers[IP].Reg32 == 0x116u && registers[4].Reg32 == 0x4100u);
+
+    /* Register-indirect CALL must not publish a stack slot on a miss. */
+    const lib_u8 direct[] = {0xff,0xd6,0x88,0x07};
+    lib_memory_copy((lib_u8 *)ram + 0x109u, direct, sizeof(direct));
+    stack[-1] = 0x55u;
+    completions = 0u;
+    seed(&s);
+    registers[2].Reg32 = 0x310u;
+    registers[6].Reg32 = 0x5000u;
+    lib_test_assert(!resume(&s, map) && !transfers && stack[-1] == 0x55u);
+    seed(&s);
+    registers[2].Reg32 = 0x310u;
+    registers[6].Reg32 = 0x1000u;
+    lib_test_assert(resume(&s, map) && completions == 1u && stack[-1] == 0x10bu);
+    lib_test_assert(resume(&s, map) && transfers == 2u && registers[IP].Reg32 == 0x10du);
+    lib_test_assert(registers[4].Reg32 == 0x4100u);
+}
+
+static void split_helper(x86_core_memory_map *map, lib_u32 *ram)
+{
+    /* Write a byte, push its containing DWORD and call through a
+     * dispatch table. The target jumps to a third code page. */
+    static const lib_u8 call[] = {
+        0xc6,0x45,0x0c,0x10, 0xff,0x75,0x0c, 0xff,0x15,0,0x40,0,0, 0x88,0x07
+    };
+    static const lib_u8 jump[] = {0xe9,0xfb,0x6f,0,0};
+    static const lib_u8 body[] = {0x66,0x8b,0x54,0x24,4,0xec,0xc2,4,0};
+    const x86_core_port_bus ports = {input, complete};
+    whp_store s = {.bus = &ports};
+    lib_memory_copy((lib_u8 *)ram + 0x109u, call, sizeof(call));
+    lib_memory_copy((lib_u8 *)ram + 0x1000u, jump, sizeof(jump));
+    lib_memory_copy((lib_u8 *)ram + 0x8000u, body, sizeof(body));
+    ram[0x4000u / 4u] = 0x1000u;
+    ram[0x400cu / 4u] = 0xbeef0300u;
+    completions = 0u;
+    seed(&s);
+    registers[4].Reg32 = 0x4100u;
+    registers[7].Reg32 = address;
+    lib_test_assert(!resume(&s, map) && !transfers && !completions);
+    lib_test_assert(ram[0x400cu / 4u] == 0xbeef0300u);
+    ram[0x3020u / 4u] = 0x8023u;
+    seed(&s);
+    lib_test_assert(resume(&s, map) && transfers == 1u && completions == 1u);
+    lib_test_assert(ram[0x40fcu / 4u] == 0xbeef0310u);
+    lib_test_assert(resume(&s, map) && transfers == 2u && sample == 0x69u);
+    lib_test_assert(registers[IP].Reg32 == 0x118u && registers[4].Reg32 == 0x4100u);
+    ram[0x3020u / 4u] = 0u;
 }
 
 static void boundary(x86_core_memory_map *map, lib_u32 *ram)
@@ -381,6 +498,47 @@ static void segmented(x86_core_memory_map *map, lib_u8 *ram)
     lib_test_assert(!resume(&store, map) && ram[0x4010u] == 4u);
 }
 
+static void pae(x86_core_memory_map *map, lib_u32 *ram)
+{
+    /* Non-page-aligned PDPT, low identity pages, then a 2 MiB leaf. */
+    const lib_u32 top = 0x5020u / 4u;
+    const lib_u32 dir = 0x6000u / 4u;
+    const lib_u32 tab = 0x7000u / 4u;
+    registers[CR4].Reg64 = 0x20u;
+    ram[top] = 0x6001u;
+    ram[dir] = 0x7023u;
+    ram[tab] = 0x23u;
+    ram[tab + 8u] = 0x4063u;
+    ram[tab + 320u] = 0xa0063u;
+    const lib_u32 changes[] = {top, dir, tab, tab + 8u, tab + 320u};
+    for (lib_u32 i = 0u; i < 5u; ++i) {
+        whp_store store = {0};
+        seed(&store);
+        registers[CR3].Reg64 = 0x5020u;
+        lib_test_assert(next(&store, map) && transfers == 1u);
+        ram[changes[i] + 1u] ^= 0x80000000u;
+        lib_test_assert(!next(&store, map) && transfers == 1u);
+        ram[changes[i] + 1u] ^= 0x80000000u;
+    }
+    whp_store nx = {0};
+    seed(&nx);
+    registers[CR3].Reg64 = 0x5020u;
+    deny_execute = LIB_TRUE;
+    lib_test_assert(!next(&nx, map) && !transfers);
+    deny_execute = LIB_FALSE;
+    ram[dir] = 0xe3u;
+    whp_store large = {0};
+    seed(&large);
+    registers[CR3].Reg64 = 0x5020u;
+    lib_test_assert(next(&large, map) && next(&large, map) && transfers == 2u);
+    ram[dir + 1u] = 1u;
+    seed(&large);
+    registers[CR3].Reg64 = 0x5020u;
+    lib_test_assert(!next(&large, map) && !transfers);
+    registers[CR4].Reg64 = 0u;
+    ram[dir + 1u] = 0u;
+}
+
 int main(void)
 {
     static const lib_u8 code[] = {
@@ -398,6 +556,7 @@ int main(void)
     lib_u32 *pte = &ram[0x3000u / 4u + 0xa0u];
     *pte = 0xa0063u;
     lib_memory_copy(ram + 64u, code, sizeof(code));
+    pae(map, ram);
     whp_store store = {0};
     seed(&store);
     for (lib_u32 i = 0; i < 19u; ++i) {
@@ -436,6 +595,8 @@ int main(void)
     calculations();
     cursor(&store, map, ram);
     helper(map, ram);
+    indirect(map, ram);
+    split_helper(map, ram);
     boundary(map, ram);
     segmented(map, (lib_u8 *)ram);
     x86_core_memory_map_destroy(map);

@@ -9,7 +9,7 @@ typedef struct whp_operand {
     lib_u32 address, value, mask, start;
     lib_u8 repeat;
     enum { OPERAND_MOV, OPERAND_IN_IMMEDIATE, OPERAND_STEP, OPERAND_ALU, OPERAND_BIT, OPERAND_COMPARE,
-        OPERAND_RETURN, OPERAND_REG_ALU, OPERAND_CMP_IMM, OPERAND_ZERO_EXTEND, OPERAND_PUSH } action;
+        OPERAND_RETURN, OPERAND_CALL, OPERAND_LOCK_OR, OPERAND_REG_ALU, OPERAND_CMP_IMM, OPERAND_ZERO_EXTEND, OPERAND_PUSH } action;
     lib_u8 bytes, reg;
     lib_bool write, stack, port, from_ram, to_ram;
 } whp_operand;
@@ -18,7 +18,7 @@ typedef struct whp_operand {
  * A nonzero width requests a transfer before any further decoding. */
 lib_bool whp_scalar_step(WHV_REGISTER_VALUE *v, const lib_u8 *code,
     lib_u32 available, whp_operand *operand);
-void whp_scalar_result(WHV_REGISTER_VALUE *v, const whp_operand *op, lib_u32 value);
+void whp_scalar_result(WHV_REGISTER_VALUE *v, whp_operand *op, lib_u32 value);
 lib_u32 whp_scalar_modify(WHV_REGISTER_VALUE *v, const whp_operand *op, lib_u32 value);
 void whp_scalar_write(WHV_REGISTER_VALUE *v, lib_u8 reg, lib_u8 bytes, lib_u32 value);
 

@@ -536,8 +536,9 @@ int main(void)
     lib_test_assert(region.backing == lib_pointer_to_uptr(ram) &&
         region.bytes == 4096u && region.writable);
     test.ram = ram;
-    x86_core_plan plan = {map, 0u, 0u, 0u, &test, {transfer, complete},
-        {memory, pending, acknowledge}, 10000000u, LIB_NULL, LIB_FALSE};
+    x86_core_plan plan = {.memory = map, .owner = &test,
+        .ports = {transfer, complete}, .devices = {memory, pending, acknowledge},
+        .ticks_per_second = 10000000u};
     lib_u32 result[2];
     base_sync_task *worker;
     x86_core_exit reason;

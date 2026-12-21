@@ -81,6 +81,7 @@ lib_status x86_core_machine_neutral_create(const x86_core_machine_executor_confi
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     lib_atomic_i32_initialize(&machine->stop_requested, 0);
+    lib_atomic_i32_initialize(&machine->yield_budget, 0);
     lib_atomic_i32_initialize(&machine->destroy_pending, 0);
 #if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
     x86_core_machine_transaction_bind_trace(&machine->transaction,
@@ -383,7 +384,7 @@ lib_status x86_core_machine_run(x86_core_machine *machine,
         if (budget.instructions != 0u &&
             machine->retirement_time_contract == X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE)
             return LIB_STATUS_UNSUPPORTED;
-        machine->yield_budget = LIB_FALSE;
+        lib_atomic_i32_store_explicit(&machine->yield_budget, 0, LIB_MEMORY_ORDER_RELEASE);
         status = x86_core_machine_execute_budget(machine, budget, result);
         if (machine->lifecycle != X86_CORE_MACHINE_FAULTED) return status;
     }
@@ -435,7 +436,9 @@ lib_status x86_core_machine_stop_run(x86_core_machine *machine,
 
 void x86_core_machine_yield_budget(x86_core_machine *machine)
 {
-    machine->yield_budget = LIB_TRUE;
+    lib_atomic_i32_store_explicit(&machine->yield_budget, 1, LIB_MEMORY_ORDER_RELEASE);
+    if (x86_core_machine_processor.wake)
+        x86_core_machine_processor.wake(machine->executor_cpu_execution);
 }
 
 lib_status x86_core_machine_request_stop(x86_core_machine *machine)

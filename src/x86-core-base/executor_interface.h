@@ -37,6 +37,7 @@ typedef struct x86_core_plan {
     lib_u32 cs_base;
     void *owner;
     x86_core_port_bus ports;
+    lib_bool (*input_words)(void *owner, lib_u16 port, lib_u32 address, lib_u32 count);
     x86_core_devices devices;
     /* Machine supplies the nominal service rate. No instruction timing claim. */
     lib_u32 ticks_per_second;

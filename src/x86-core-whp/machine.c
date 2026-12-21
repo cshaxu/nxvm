@@ -1,4 +1,5 @@
 #include "x86-core-whp/management.h"
+#include "lib/types/win32/sync_interface.h"
 #include "x86-core-whp/observation.h"
 #include "x86-core-base/machine/runtime_interface.h"
 
@@ -6,6 +7,7 @@
 const x86_core_processor_clock x86_core_machine_processor_clock = {0};
 
 struct x86_core_cpu_execution_context {
+    lib_win32_srwlock vp_lock;
     x86_core_executor *vp;
     x86_core_machine_service_reset service_reset;
     x86_core_cpu_state state;
@@ -72,7 +74,17 @@ static lib_status set_clock_running(x86_core_cpu_execution_context *cpu, lib_boo
     return LIB_STATUS_OK;
 }
 
+/* A reset may replace the VP inside the owner's run. Keep the
+ * publication lock on the processor, outside the VP lifetime. */
+static void wake(x86_core_cpu_execution_context *cpu)
+{
+    lib_win32_acquire_srwlock_exclusive(&cpu->vp_lock);
+    if (cpu->vp) whp_wake_active(cpu->vp);
+    lib_win32_release_srwlock_exclusive(&cpu->vp_lock);
+}
+
 const x86_core_processor_operations x86_core_machine_processor = {
+    .wake = wake,
     .set_stop_clock = set_stop_clock,
     .set_clock_running = set_clock_running,
     .set_smi = set_smi,
@@ -114,6 +126,7 @@ lib_status x86_core_machine_initialize_processor(x86_core_machine *machine,
 {
     machine->executor_cpu_execution = lib_allocate_zero(1u, sizeof(*machine->executor_cpu_execution));
     if (machine->executor_cpu_execution == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+    machine->executor_cpu_execution->vp_lock = (lib_win32_srwlock)LIB_WIN32_SRWLOCK_INIT;
     machine->executor_port = x86_core_port_map_create();
     if (machine->executor_port == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     machine->executor_memory = x86_core_memory_map_create(config->memory_bytes,
@@ -142,8 +155,10 @@ lib_status x86_core_machine_quiesce_processor(x86_core_machine *machine)
         x86_core_machine_cpu_bus_cancel_special_cycle(machine, X86_CORE_CPU_SPECIAL_STOP_GRANT);
         cpu->stop_polling = LIB_FALSE;
     }
+    lib_win32_acquire_srwlock_exclusive(&cpu->vp_lock);
     lib_status status = x86_core_executor_destroy(cpu->vp);
     if (status == LIB_STATUS_OK) cpu->vp = LIB_NULL;
+    lib_win32_release_srwlock_exclusive(&cpu->vp_lock);
     return status;
 }
 
@@ -162,14 +177,12 @@ lib_status x86_core_machine_reset_processor(x86_core_machine *machine)
     x86_core_cpu_execution_context *cpu = machine->executor_cpu_execution;
     const x86_core_machine_service_reset reset = cpu->service_reset;
     const lib_u32 base = reset == X86_CORE_MACHINE_SERVICE_RESET_24 ? 0xff0000u : 0xffff0000u;
-    *cpu = (x86_core_cpu_execution_context){
-        .service_reset = reset, .local_apic = cpu->local_apic, .stop_enabled = cpu->stop_enabled,
-        .interrupts = cpu->interrupts,
-        .service_poll_ticks = cpu->service_poll_ticks,
-        .smi = {.attachment = cpu->smi.attachment, .transaction = cpu->smi.transaction,
-            .owner = cpu->smi.owner, .physical = cpu->smi.physical},
-        .state = {0xf000u, base, 0xfff0u, 2u, LIB_FALSE}
-    };
+    cpu->nmi_masked = cpu->nmi_pending = cpu->nmi_level = LIB_FALSE;
+    cpu->stop_asserted = cpu->stop_polling = cpu->stop_granted = LIB_FALSE;
+    cpu->clock_stopped = cpu->reset_pending = LIB_FALSE;
+    cpu->smi.asserted = cpu->smi.pending = LIB_FALSE;
+    cpu->deferred_ticks = 0u;
+    cpu->state = (x86_core_cpu_state){0xf000u, base, 0xfff0u, 2u, LIB_FALSE};
     return LIB_STATUS_OK;
 }
 
@@ -215,6 +228,37 @@ static lib_status memory_transfer(void *owner, lib_u32 address, lib_u8 bytes,
             (lib_uptr)data, bytes, LIB_TRUE);
     return x86_core_machine_transaction_finish(&machine->transaction, status);
 }
+
+#if !X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
+/* No operand is observable mid-instruction on this untraced RAM path.
+ * Preserve the final bus latch, access metadata and every word commit. */
+static lib_bool input_words(void *owner, lib_u16 port, lib_u32 address, lib_u32 count)
+{
+    x86_core_machine *machine = owner;
+    x86_core_machine_transaction_state *state = &machine->transaction;
+    const lib_u32 offset = address & 4095u;
+    if (state->trace || offset + count * 2u > 4096u ||
+        !x86_core_machine_transaction_available(state, X86_CORE_MACHINE_TRANSACTION_OWNER_CPU))
+        return LIB_FALSE;
+    const x86_core_region page = x86_core_memory_map_page(machine->executor_memory, address - offset);
+    if (!page.backing || !page.writable || page.parity_map ||
+        page.backing != x86_core_memory_map_storage(machine->executor_memory).backing + address - offset)
+        return LIB_FALSE;
+    lib_u8 *destination = (lib_u8 *)lib_uptr_to_pointer(page.backing) + offset;
+    state->owner = X86_CORE_MACHINE_TRANSACTION_OWNER_CPU;
+    if (!x86_core_port_map_read_words(machine->executor_port, port, destination, count)) {
+        state->owner = X86_CORE_MACHINE_TRANSACTION_OWNER_NONE;
+        return LIB_FALSE;
+    }
+    const lib_u8 *last = destination + count * 2u - 2u;
+    machine->port_value = last[0] | ((lib_u32)last[1] << 8u);
+    x86_core_machine_transaction_set_access(state, X86_CORE_MACHINE_TRANSACTION_CPU_PORT_READ,
+        port, machine->port_value, 2u);
+    state->committed_count += count - 1u;
+    x86_core_machine_transaction_commit(state);
+    return LIB_TRUE;
+}
+#endif
 
 static lib_status port_transfer(void *owner, lib_u16 port, lib_u8 bytes,
     lib_bool write, lib_u32 *value)
@@ -285,9 +329,14 @@ static lib_status start_processor(x86_core_machine *machine)
         .cs = cpu->state.cs, .ip = (lib_u16)cpu->state.eip, .cs_base = cpu->state.cs_base,
         .ticks_per_second = (lib_u32)machine->time_axis.ticks_per_second,
         .ports = {port_transfer, port_complete},
+#if !X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
+        .input_words = input_words,
+#endif
         .devices = {memory_transfer, x86_core_machine_cpu_bus_interrupt_pending, interrupt_acknowledge}
     };
+    lib_win32_acquire_srwlock_exclusive(&cpu->vp_lock);
     lib_status status = x86_core_executor_create(&plan, &cpu->vp);
+    lib_win32_release_srwlock_exclusive(&cpu->vp_lock);
     if (status == LIB_STATUS_OK && cpu->interrupts.take)
         whp_connect_interrupts(cpu->vp, &cpu->interrupts);
     if (status != LIB_STATUS_OK && cpu->vp != LIB_NULL)
@@ -480,7 +529,7 @@ lib_status x86_core_machine_execute_budget(x86_core_machine *machine,
             reason = X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
             break;
         }
-        if (machine->yield_budget) break;
+        if (lib_atomic_i32_load_explicit(&machine->yield_budget, LIB_MEMORY_ORDER_ACQUIRE)) break;
     }
     if (status == LIB_STATUS_OK && cpu->local_apic && cpu->vp != LIB_NULL)
         status = whp_partition_time(cpu->vp, LIB_FALSE);

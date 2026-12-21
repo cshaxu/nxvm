@@ -4,6 +4,7 @@
 #include "x86-core-base/executor_interface.h"
 #include "x86-core-base/machine/interrupt_interface.h"
 
+void whp_wake_active(x86_core_executor *executor);
 void whp_connect_interrupts(x86_core_executor *executor,
     const x86_core_machine_interrupt_source *source);
 

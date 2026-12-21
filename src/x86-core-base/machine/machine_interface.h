@@ -295,14 +295,15 @@ lib_status x86_core_machine_run(
     x86_core_machine_run_budget budget,
     x86_core_machine_run_result *result);
 
-/* Only this operation may overlap run. Firmware callbacks reject stop.
+/* Stop and budget yield may overlap run. Firmware callbacks reject stop.
  * A successful request is not a join. Wait for the run owner to return
  * before resetting or destroying the Machine. */
 lib_status x86_core_machine_request_stop(x86_core_machine *machine);
 
-/* Executor-thread device callback only. End this run at the next service
- * boundary (STOP_BUDGET unless superseded by another stop reason). No
- * reset, asynchronous cancellation or carry into a later run. */
+/* A device or concurrent host caller can shorten the active budget.
+ * Yield at a safe boundary (STOP_BUDGET unless another stop wins).
+ * Not a join. Does not reset the CPU or carry into the next run.
+ * The owner must quiesce callers before destroying the Machine. */
 void x86_core_machine_yield_budget(x86_core_machine *machine);
 
 /* Selected bus adapters drive this level at deterministic guest-time boundaries. */

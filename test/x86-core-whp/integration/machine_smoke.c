@@ -8,6 +8,7 @@ typedef struct receiver {
     lib_u32 writes;
     lib_u32 reads;
     lib_u32 stored;
+    lib_bool burst_enabled, burst_used;
     lib_bool reject;
     lib_bool refresh;
     lib_bool hold;
@@ -36,6 +37,20 @@ static lib_status input(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
         lib_test_assert(x86_core_machine_request_stop(test->machine) == LIB_STATUS_OK);
     }
     return LIB_STATUS_OK;
+}
+
+static lib_bool input_words(void *owner, lib_u8 *data, lib_u32 count)
+{
+    receiver *test = owner;
+    if (!test->burst_enabled || count != 256u) return LIB_FALSE;
+    lib_test_assert(!test->reads && !test->burst_used);
+    test->burst_used = LIB_TRUE;
+    for (lib_u32 i = 0u; i < count; ++i) {
+        lib_u32 value;
+        lib_test_assert(input(owner, 0x80u, test->elapsed, &value) == LIB_STATUS_OK);
+        lib_memory_copy(data + 2u * i, &value, 2u);
+    }
+    return LIB_TRUE;
 }
 
 static lib_status query_destination(void *owner, lib_u32 address, lib_uptr bytes,
@@ -227,6 +242,8 @@ static void check_reset(x86_core_machine_service_reset reset_kind, lib_u32 page)
     lib_test_assert(x86_core_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_install_port_provider(machine, 0x80u, 0x80u,
         &provider, &test) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_bind_port_words(machine, 0x80u, &test,
+        input_words) == LIB_STATUS_OK);
     const x86_core_machine_memory_device_route destination = {
         0x1000u, 5u, {read_destination, write_destination, query_destination},
         X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL
@@ -301,6 +318,25 @@ static void check_reset(x86_core_machine_service_reset reset_kind, lib_u32 page)
     lib_test_assert(x86_core_machine_memory_read(machine, 0x600u, sector,
         sizeof(sector)) == LIB_STATUS_OK);
     for (lib_u32 i = 0u; i < 256u; ++i) lib_test_assert(sector[i] == 0xa531u + i);
+
+    /* Follow the burst with a separate IN DX. Only the first input is
+     * a sector. Check the last word, AL and the final memory order. */
+    const lib_u8 paired[] = {
+        0xfa,0xfc, 0xba,0x80,0, 0x66,0xbf,0,6,0,0, 0x66,0xb9,0,1,0,0,
+        0x67,0xf3,0x6d, 0xec, 0xa2,0,5, 0xf4
+    };
+    test.reads = 0u;
+    test.burst_enabled = LIB_TRUE;
+    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, paired, sizeof(paired)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK);
+    lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        test.burst_used && test.reads == 257u);
+    lib_test_assert(x86_core_machine_memory_read(machine, 0x500u, after, 1u) == LIB_STATUS_OK);
+    lib_test_assert(after[0] == 0x31u);
+    lib_test_assert(x86_core_machine_memory_read(machine, 0x600u, sector, sizeof(sector)) == LIB_STATUS_OK);
+    for (lib_u32 i = 0u; i < 256u; ++i) lib_test_assert(sector[i] == 0xa531u + i);
+    test.burst_enabled = LIB_FALSE;
 
     /* REP INSB and INSW store three values and save DI and CX after writeback. */
     for (lib_u8 width = 1u; width <= 2u; ++width) {
@@ -456,6 +492,25 @@ static void check_reset(x86_core_machine_service_reset reset_kind, lib_u32 page)
         sizeof(code)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
         result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT && test.writes == 10u);
+    /* Yield an active VP without resetting or replaying its OUT. */
+    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, loop,
+        sizeof(loop)) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &test.entered) ==
+        LIB_STATUS_OK);
+    lib_test_assert(base_sync_task_create(run_loop, &test, &worker) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_wait(test.entered, 5000u) == BASE_SYNC_WAIT_SIGNALED);
+    x86_core_machine_yield_budget(machine);
+    lib_test_assert(base_sync_task_destroy(worker) == LIB_STATUS_OK);
+    base_sync_event_destroy(test.entered);
+    test.entered = LIB_NULL;
+    lib_test_assert(test.status == LIB_STATUS_OK && test.writes == 11u &&
+        test.result.reason == X86_CORE_MACHINE_STOP_BUDGET &&
+        test.result.ticks < 250000000u && test.result.linear_pc == 0x105u);
+    const lib_u8 halt = 0xf4u;
+    lib_test_assert(x86_core_machine_memory_write(machine, 0x105u, &halt, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT && test.writes == 11u);
     lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK && test.released == 1u);
 }
 

@@ -24,6 +24,7 @@ typedef struct x86_core_cpu_prepared_entry x86_core_cpu_prepared_entry;
 /* Optional processor mechanisms. Missing operations reject requests at
  * the common Machine boundary before changing any guest state. */
 typedef struct x86_core_processor_operations {
+    void (*wake)(x86_core_cpu_execution_context *);
     x86_fpu_profile (*fpu_profile)(const x86_fpu *);
     void (*fpu_state)(const x86_fpu *, x86_fpu_state *);
     void (*diagnostic)(const x86_core_machine *, x86_core_cpu_diagnostic *);
@@ -99,7 +100,7 @@ struct x86_core_machine {
     x86_core_machine_lifecycle lifecycle;
     lib_atomic_i32 stop_requested;
     lib_atomic_i32 destroy_pending;
-    lib_bool yield_budget;
+    lib_atomic_i32 yield_budget;
     lib_bool finalizing;
     lib_bool resetting;
     lib_u32 fault_detail;

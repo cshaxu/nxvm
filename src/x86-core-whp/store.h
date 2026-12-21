@@ -9,8 +9,8 @@
 typedef struct whp_translation {
     const lib_u8 *directory;
     const lib_u8 *table;
-    lib_u32 directory_value;
-    lib_u32 table_value;
+    const lib_u8 *pointer;
+    lib_u64 pointer_value, directory_value, table_value;
     lib_u32 physical, linear;
     lib_bool write;
     x86_core_region region;
@@ -20,12 +20,12 @@ enum { STORE_IP = 8, STORE_FLAGS };
 
 typedef struct whp_store {
     lib_u32 remaining;
-    lib_u8 defer_probe;
+    lib_u8 defer_probe, defer_port;
     lib_u32 instruction, code_base;
     lib_bool real;
     lib_u32 destination;
     enum { STORE_COPY, STORE_FILL, STORE_LATCH, STORE_SEQUENCE, STORE_MASK, STORE_SPILL, STORE_RELOAD, STORE_SCALAR } kind;
-    lib_bool pending_write, port;
+    lib_bool pending_write, port, after_ins;
     const x86_core_port_bus *bus;
     lib_u8 width, length;
     lib_u8 dest, value, index, counter, input;
@@ -33,16 +33,17 @@ typedef struct whp_store {
     lib_u8 *spill;
     lib_u8 loop[18];
     whp_translation code, source, target, scratch;
-    whp_translation adjacent, pages[12];
-    lib_u8 used;
+    whp_translation code_pages[3], pages[12];
+    lib_u8 used, code_count;
     lib_uptr writable_page;
-    const lib_u8 *first_code, *second_code;
+    const lib_u8 *first_code;
     WHV_REGISTER_VALUE registers[19];
     /* Last completed scalar transfer, distinct from the speculative cursor. */
     WHV_REGISTER_VALUE committed[STORE_FLAGS + 1];
     lib_bool dirty;
 } whp_store;
 
+lib_bool whp_store_input(whp_store *store, WHV_PARTITION_HANDLE partition, lib_u32 end);
 lib_status whp_store_flush(whp_store *store, WHV_PARTITION_HANDLE partition);
 void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event);
 lib_status whp_store_next(whp_store *store, WHV_PARTITION_HANDLE partition,

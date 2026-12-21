@@ -43,6 +43,13 @@ static lib_status machine_port_write(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
+static lib_bool probe_words(void *owner, lib_u8 *destination, lib_u32 count)
+{
+    destination[0] = (lib_u8)((machine_port_probe *)owner)->value;
+    destination[1] = (lib_u8)count;
+    return LIB_TRUE;
+}
+
 static lib_i32 machine_port_read_time(void)
 {
     lib_u32 read_value = 0u;
@@ -72,6 +79,16 @@ static lib_i32 machine_port_read_time(void)
         lane.reads != 4u || contributor.reads != 1u ||
         lane.read_tick != tick || contributor.read_tick != tick ||
         lane.inconsistent_tick || contributor.inconsistent_tick;
+    lib_u8 data[2] = {0};
+    x86_core_machine_port_route plain = {.address = 0x101u, .read = machine_port_read, .owner = &lane};
+    failed |= x86_core_port_map_install(&ports, &plain, 1u) != LIB_STATUS_OK ||
+        x86_core_port_map_bind_words(&ports, plain.address, &lane, probe_words) != LIB_STATUS_OK ||
+        !x86_core_port_map_read_words(&ports, plain.address, data, 1u) ||
+        data[0] != lane.value || data[1] != 1u;
+    plain.owner = &contributor;
+    plain.wired_or_read = LIB_TRUE;
+    failed |= x86_core_port_map_install(&ports, &plain, 1u) != LIB_STATUS_OK ||
+        x86_core_port_map_read_words(&ports, plain.address, data, 1u);
     lane.reads = contributor.reads = 0u;
     failed |= x86_core_port_map_read(&ports, 0x100u, 1u, 0u, &read_value) != LIB_STATUS_OK ||
         read_value != 0xdau ||

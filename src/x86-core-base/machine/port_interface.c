@@ -7,6 +7,13 @@ lib_status x86_core_machine_install_port_routes(x86_core_machine *machine,
     return x86_core_port_map_install(machine->executor_port, routes, count);
 }
 
+lib_status x86_core_machine_bind_port_words(x86_core_machine *machine, lib_u16 port,
+    void *owner, x86_core_machine_read_words read)
+{
+    if (!x86_core_machine_configuration_is_open(machine)) return LIB_STATUS_INVALID_STATE;
+    return x86_core_port_map_bind_words(machine->executor_port, port, owner, read);
+}
+
 lib_status x86_core_machine_remove_port_routes(x86_core_machine *machine,
     const void *owner)
 {

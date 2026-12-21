@@ -11,6 +11,7 @@ struct x86_core_port_map_entry {
     lib_bool bucket_has_wired_or;
     x86_core_machine_port_read_provider read_provider;
     x86_core_machine_port_write_provider write_provider;
+    x86_core_machine_read_words read_words;
     void *owner;
     x86_core_port_map_entry *next;
 };
@@ -61,6 +62,25 @@ static lib_bool x86_core_port_map_access_valid(const x86_core_port_map *map,
 {
     return map != LIB_NULL && (bytes == 1u || bytes == 2u || bytes == 4u) &&
         (lib_u32)address + bytes <= X86_CORE_PORT_COUNT;
+}
+
+lib_status x86_core_port_map_bind_words(x86_core_port_map *map, lib_u16 port,
+    void *owner, x86_core_machine_read_words read)
+{
+    x86_core_port_map_entry *entry = x86_core_port_map_find_provider(map, port, LIB_FALSE);
+    if (!entry || entry->owner != owner || entry->byte_lane_end || entry->read_words)
+        return LIB_STATUS_INVALID_STATE;
+    entry->read_words = read;
+    return LIB_STATUS_OK;
+}
+
+lib_bool x86_core_port_map_read_words(x86_core_port_map *map, lib_u16 port,
+    lib_u8 *destination, lib_u32 count)
+{
+    const x86_core_port_map_entry *head = map->buckets[port % X86_CORE_PORT_BUCKET_COUNT];
+    if (!head || head->bucket_has_wired_or) return LIB_FALSE;
+    const x86_core_port_map_entry *entry = x86_core_port_map_find_provider(map, port, LIB_FALSE);
+    return entry && entry->read_words && entry->read_words(entry->owner, destination, count);
 }
 
 lib_status x86_core_port_map_read(x86_core_port_map *port,
