@@ -166,8 +166,8 @@ static lib_bool run(void *context)
         }
         if (status != LIB_STATUS_OK || (result.reason != X86_CORE_MACHINE_STOP_BUDGET &&
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)) {
-            lib_c_fprintf(lib_c_stderr, "VP stopped (status %d, reason %d)\n",
-                status, result.reason);
+            lib_c_fprintf(lib_c_stderr, "VP stopped (status %d, reason %d, detail %08X, linear %08X)\n",
+                status, result.reason, result.detail, result.linear_pc);
             return LIB_FALSE;
         }
         engine->halted = result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
