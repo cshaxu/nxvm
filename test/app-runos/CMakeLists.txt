@@ -74,8 +74,10 @@ if(TARGET runos)
         endif()
     endfunction()
     runos_integration(service integration/machine/busy.c integration/machine/wake.c)
+    set(display_objects $<TARGET_OBJECTS:runos-display-objects>
+        $<TARGET_OBJECTS:runos-ddc-objects> $<TARGET_OBJECTS:runos-draw-objects>)
     runos_integration(control $<TARGET_OBJECTS:runos-control-objects>
-        $<TARGET_OBJECTS:runos-scanout-objects> $<TARGET_OBJECTS:runos-bus-objects>)
+        $<TARGET_OBJECTS:runos-scanout-objects> $<TARGET_OBJECTS:runos-bus-objects> ${display_objects})
     target_link_libraries(runos-control-check PRIVATE emulator-machine x86-nxvm-board-base)
     target_link_libraries(runos-service-check PRIVATE x86-nxvm-board-base)
 
@@ -89,8 +91,7 @@ if(TARGET runos)
             -P "${probe_dir}/pack.cmake"
         DEPENDS "${bar_source}" "${probe_dir}/pack.cmake" VERBATIM)
     target_sources(runos-service-check PRIVATE integration/machine/power.c $<TARGET_OBJECTS:runos-power-objects>
-        integration/machine/bar.c $<TARGET_OBJECTS:runos-bus-objects> $<TARGET_OBJECTS:runos-display-objects>
-        $<TARGET_OBJECTS:runos-ddc-objects> $<TARGET_OBJECTS:runos-draw-objects> "${bar_payload}")
+        integration/machine/bar.c $<TARGET_OBJECTS:runos-bus-objects> ${display_objects} "${bar_payload}")
     add_test(NAME runos.bar COMMAND runos-service-check bar)
     set_tests_properties(runos.bar PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
     if(MINGW)

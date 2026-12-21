@@ -122,6 +122,29 @@ static void controls(emulator_machine *host, runos_engine *engine, lib_bool halt
     }
 }
 
+static void check_write_turn(runos_engine *engine)
+{
+    runos_ide *ide = &engine->ide;
+    engine->pci.core = engine->core;
+    lib_test_assert(runos_ide_attach(engine->core, &engine->pci, ide) == LIB_STATUS_OK);
+    const runos_pci_bar *bar = &engine->pci.fixed[1].bars[4];
+    for (unsigned i = 0; i < 2u; ++i) {
+        lib_test_assert(bar->ports.write(bar->owner, 0, 1, 1) == LIB_STATUS_OK);
+        lib_test_assert(ide->write_phase == RUNOS_WRITE_START);
+        lib_test_assert(runos_ide_service(ide, engine->board));
+        lib_test_assert(ide->write_phase == RUNOS_WRITE_SLICE && !ide->written_bytes);
+        if (!i) {
+            lib_test_assert(bar->ports.write(bar->owner, 0, 1, 0) == LIB_STATUS_OK);
+            lib_test_assert(ide->cancel && ide->write_phase == RUNOS_WRITE_IDLE);
+        }
+        runos_ide_reset(ide);
+        lib_test_assert(!ide->cancel && ide->write_phase == RUNOS_WRITE_IDLE);
+    }
+    lib_test_assert(bar->ports.write(bar->owner, 0, 1, 9) == LIB_STATUS_OK);
+    lib_test_assert(ide->write_phase == RUNOS_WRITE_IDLE);
+    runos_ide_reset(ide);
+}
+
 static void exercise(lib_bool halt, lib_bool audit)
 {
     runos_engine engine = {0};
@@ -133,6 +156,7 @@ static void exercise(lib_bool halt, lib_bool audit)
         .deadline = runos_deadline, .after_internal_advance = runos_advance
     };
     lib_test_assert(x86_core_machine_bind_attachment(engine.core, &attachment) == LIB_STATUS_OK);
+    if (halt && !audit) check_write_turn(&engine);
     /* CLI then HLT, or CLI then JMP to itself. */
     const lib_u8 boot[4096] = {[0xff0] = 0xfa, halt ? 0xf4 : 0xeb, 0xfe};
     lib_test_assert(runos_map_probe(engine.core, boot) == LIB_STATUS_OK);

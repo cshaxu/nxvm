@@ -1,5 +1,6 @@
 #include "x86-core-base/machine/yield_interface.h"
 #include "../board/power_interface.h"
+#include "../board/resources_interface.h"
 #include "lib/types/file_interface.h"
 #include "driver_interface.h"
 
@@ -147,7 +148,10 @@ static lib_bool run(void *context)
          * Core still caps individual VP entries at 1 ms. DMA, input
          * and stop yield early. Retain polling without a wake timer. */
         const lib_u32 span = engine->timer && delay ? (delay > 4u ? 4u : delay) : 1u;
-        const x86_core_machine_run_budget slice = {.ticks = span * 1000000u};
+        const x86_core_machine_run_budget slice = {
+            .ticks = engine->ide.write_phase == RUNOS_WRITE_SLICE ?
+                RUNOS_TICKS_PER_SECOND / 10000u : span * 1000000u
+        };
         if (engine->timer && delay && !arm_deadline(engine, delay)) return LIB_FALSE;
         const lib_status status = x86_core_machine_run(engine->core, slice, &result);
         if (engine->timer && delay) drain_deadline(engine);

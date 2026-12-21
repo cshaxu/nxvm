@@ -9,6 +9,7 @@ typedef struct runos_ide {
     lib_u32 table;
     lib_u8 command, status;
     lib_bool cancel;
+    enum { RUNOS_WRITE_IDLE, RUNOS_WRITE_START, RUNOS_WRITE_SLICE } write_phase;
     lib_u64 read_bytes, written_bytes;
     lib_u32 faults;
 } runos_ide;

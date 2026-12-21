@@ -26,12 +26,14 @@ static void set_command(runos_ide *ide, lib_u8 value)
     const lib_bool start = (value & IDE_START) != 0u;
     if (start && !(ide->command & IDE_START)) {
         ide->status |= IDE_ACTIVE;
+        if (!(value & IDE_TO_MEMORY)) ide->write_phase = RUNOS_WRITE_START;
         /* Service DMA outside the VP before the guest can sleep awaiting IRQ14. */
         x86_core_machine_yield_budget(ide->bus->core);
     }
     if (!start && (ide->status & IDE_ACTIVE)) {
         ide->status &= ~IDE_ACTIVE;
         ide->cancel = LIB_TRUE;
+        ide->write_phase = RUNOS_WRITE_IDLE;
     }
     ide->command = value & (IDE_START | IDE_TO_MEMORY);
 }
@@ -121,6 +123,14 @@ lib_bool runos_ide_service(runos_ide *ide, x86_nxvm_board_state *board)
     /* One executor per process, zero EXT count requests 65536 sectors. */
     static lib_u8 staging[65536u * 512u];
     if (!(ide->status & IDE_ACTIVE) && !ide->cancel) return LIB_FALSE;
+    /* Let the guest run once between write submission and IRQ14. Immediate
+     * completion can exhaust the SP2 Setup volume with EDB logs. A halted
+     * guest returns here directly, without waiting for a different IRQ. */
+    if (ide->write_phase == RUNOS_WRITE_START && !ide->cancel) {
+        ide->write_phase = RUNOS_WRITE_SLICE;
+        return LIB_TRUE;
+    }
+    ide->write_phase = RUNOS_WRITE_IDLE;
     lib_bool serviced = LIB_FALSE;
     const lib_status status = x86_nxvm_board_service_ata_dma(board, staging,
         sizeof(staging), transfer, ide, &serviced);
