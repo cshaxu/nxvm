@@ -673,3 +673,142 @@ unchanged. Removed local binaries, raw frames, temporary code, configs
 and firmware after exit. RunOS retains small logs, selection evidence
 and final XP menu under build/t24s6, t24s6b and t24s6c for the paired
 review. P5 closes the corrective work without a parity claim.
+
+## S7 scalar cost and remaining exits
+
+Corrective admission 7ce1e3540 after dc27acf02. No successor. Preserve
+the S6 regression. Do not use the guest boot clock as a scalar timer.
+
+### S7 attribution
+
+The S6 candidates had similar scalar counts. The last XP handler sum rose
+from 171.371 to 230.977 ms after a memory-only change. Historical totals
+cannot identify the exact trigger of the last sample. A segmented probe
+on the existing path separated the dispatch and retirement intervals.
+These intervals include instrumentation and exclude native VP time.
+
+| Before repair | XP | SP2 |
+| --- | ---: | ---: |
+| Scalar exits | 231464 | 151111 |
+| Bus callback ms | 113.809 | 91.624 |
+| Register preparation and submission ms | 39.722 | 31.260 |
+| Completion ms | 11.188 | 7.574 |
+| Submissions over 5 us | 49 | 38 |
+
+The PCI I/O aperture spans C000h through CFFFh. Registering both
+directions puts 32 additional nodes in each of 256 buckets. A primary
+lookup behind them repeatedly chased those links. Cache one resolved
+primary per direction and bucket, checking the full address. Re-read
+the live contributors, lane rules and device on every operation.
+Removal and teardown invalidate the slots. Failed installs never prime
+them. Exercise conflicting low bytes, hot rebind, wired contributions,
+timestamps, word routes, allocation failure and rollback.
+
+### S7 execution
+
+An XP diagnostic reached the next IDE read from the timer routine when
+ES already matched. Another caller arrived with ES 2240h instead of
+DF80h and stopped at MOV ES. A single failed probe used to suppress
+127 later probes at that site. Conventional real DX now supports dword
+access, near calls across two pages, a 16-bit stack with 32-bit operands,
+ordinary ES reload and CS data reads. Use shared decode, ALU and control
+semantics. Publish staged changes only at the device boundary. Keep
+one operand per continuation and let Machine arbitrate before the next.
+Keep debug, pending interrupt, alias, wrapping and unsupported cases
+on their existing hardware or SDK paths. A missed initial DX probe
+after valid state now defers three probes. State admission failure
+retains the long backoff.
+
+Each direct real REP STOSW chunk ends at the page boundary, submits
+every word, and leaves IP at REP until CX is empty. Test a crossing
+from trapped to direct memory. Reuse a retired scalar exit for the
+budget snapshot until reset or next dispatch. Live event processing,
+clock publication and deadline rules remain unchanged.
+
+### S7 qualification
+
+First Windows Large run-d9bea318-15c9-447c-80a0-8e6c0385a7b9, 342.629 s, 1045 selected.
+XP menu 8.438 s, S5 power 4.766 s. SP2 menu 11.859 s, APM 20.735 s.
+Both retained 32768 common SDK writes. A focused XP trace identified
+one VM86 A0000h clear with flags 23046h, ES F3h and CX 8000h. Permit
+only that instruction class with a verified writable user translation
+matching the exit GPA. Re-enter natively on each new page. Check VM86
+cross-page restart and the following HLT fault through the guest IDT.
+
+The first review run-1082979d-83a0-41df-b1a9-684126606067 stopped on
+changed HEAD. Reviewed the three NXVM planning files at 7052f41d6
+including [hardware dependency isolation](../../nxvm/proposals/m5-hardware-dependency-isolation.md).
+Keep that work ahead of App budgets and x87 in NXVM. No implementation
+or change to RunOS integration scope. Verified 16 old receiver hashes
+against retained build candidates before withdrawing those outputs.
+Requalified the revised VM86 code on the new parent.
+
+Final Windows Large run-8e7e3c10-429f-4b5a-a1cf-ac9197a52871, publication
+run-5398f1c3-136b-47a1-b700-df7b2eb14069. 95.863 s including
+17.490 s build and 62.221 s tests. Same 1045 selected, 16 affected
+outputs. Integration restricted to RunOS. Focused port map, store,
+real executor and deadline passed. Keep original frozen trees.
+Release 9d1e5a288ad404906e1eb115129b1ad6d95e2f376cba4cd21f74577ec2672494.
+Diagnostic 045897320de216d2737e3afcbef055af18c11f41013a3de5cb0075e046c8984a.
+
+### S7 installed guests
+
+Serial installed Overlays, original hashes identical before and after.
+Release wall from process creation to interactive Start, power from
+confirmation. Diagnostic sums inside the native exit handler as in S6,
+excluding continuation time, native VP execution and later flushes.
+
+| S6 to final S7 | XP | SP2 |
+| --- | ---: | ---: |
+| Menu s | 8.828 to 8.281 | 12.016 to 12.078 |
+| CPU to menu s | 8.171 to 7.703 | 8.687 to 8.953 |
+| Linear s | 6.765 to 6.343 | 7.172 to 7.359 |
+| Input ms | 47 to 31 | 234 to 234 |
+| Power s | 5.625 to 4.797 S5 | 20.843 to 20.782 APM |
+| Native exits | 269486 to 235396 | 167553 to 141029 |
+| IDE status read exits | 39314 to 10169 | 23095 to 6493 |
+| PM timer exits | 37685 to 34684 | 22231 to 16860 |
+| Direct scalar / total S7 | 198535 / 198535 | 125267 / 125267 |
+| Scalar ms | 230.977 to 71.230 | 145.518 to 51.821 |
+| ns per scalar | 993 to 359 | 959 to 414 |
+| String ms | 31.304 to 15.048 | 20.899 to 13.334 |
+| VGA ms | 54.303 to 43.909 | 38.438 to 25.322 |
+| VGA SDK callbacks | 65536 to 0 | 69536 to 4000 |
+| All handler ms | 316.632 to 130.224 | 204.885 to 90.502 |
+| Direct fill pages | 32 | 32 |
+| Port continuation hits / attempts | 215421 / 249793 | 592350 / 619652 |
+| Staged snapshot hits | 1780 | 1370 |
+| Extra budget cursor hits | 3557 | 2934 |
+
+### S7 disposition
+
+S7 closes the scalar regression against both S5 and S6. Both guests
+retained 100% observed scalar coverage. Fewer native transitions and
+lower cost per native scalar both contributed. Deferred work is not
+free. SP2 used 266 ms more CPU and reached the menu 62 ms later than
+S6. The linear checkpoint was 187 ms later and the following interval
+125 ms shorter. The earlier candidate used 8.718 CPU seconds to menu.
+Keep the accepted native wait. No SP2 end-to-end win or single-cause
+claim about host variations. XP reached the menu 547 ms earlier.
+Treat these as single observations.
+
+The original three common fills now need 32 native page grants in total.
+That buys page restart and removes 65536 SDK callbacks while retaining
+every device write. VGA native exits 6886 to 6931 on XP and 2765 to
+2644 on SP2. Remaining SP2 SDK memory callbacks and 11/90 SDK string
+exits stay separately counted. No blanket bypass of segmentation,
+permissions or debug checks. No clock changes or dropped IRQ polls.
+The paired study still needs matched QEMU, cost of failed probes,
+remaining PM exits and host control tails. No universal parity claim.
+
+Cumulative review through S7 retains S3 to S6 ownership, coverage
+and prior failures. Route selection remains with Base and the bounded
+decoder with WHP. No new public API, duplicate ALU, App-specific Core
+branch or fallback CPU. No Soft model changes. Test additions exercise
+distinct map and hardware contracts. Frozen eight unchanged. Removed
+all private binaries, firmware copies and raw frames after exit using
+reviewed paths. Retain compact logs and two menu captures under
+build/t24s7* for RunOS evidence review, plus normal receipts and caches.
+
+Shared P2 8b8cfb053, NXVM P3 e7e8c01c6, MyRaidenII P4 50319794a,
+RunOS P5 7d7f07722. All four pushes verified. P6 closes T24.

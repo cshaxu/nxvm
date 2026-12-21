@@ -4,7 +4,7 @@
 Start after T23 closes and before [native devices](m1-native-devices.md).
 Keep both T23 boot targets in T23. Allocate the task number at admission.
 
-Delivered as T24 S1 through S6 with four workstreams.
+Delivered as T24 S1 through S7 with four workstreams.
 Use the [T20 exit counts](../history/M1-T20-vga-execution.md#s8-acceptance)
 and [T21 painting intervals](../history/M1-T21-display.md#actual-vga-painting)
 as historical context. Keep a separate cost, change, validation and
@@ -85,10 +85,10 @@ or unmatched row explicitly. Preserve the absolute RunOS challenges.
 | Batch | Required unit and evidence | Owner and initial disposition |
 | --- | --- | --- |
 | S1 inventory | Both installed graphical boots to interactive menu. Identify exit paths and external reference availability. | RunOS, [guest counts observed](../history/M1-T24-execution.md#native-exit-census), reference deferred to joint review |
-| Scalar | IN and OUT by width, immediate and DX, repeated versus isolated, REP separate. CPU, exits and register calls per operand. | WHP, [S6 continuation and memory exits](../history/M1-T24-execution.md#s6-continuation-and-memory-exits), [S5 scalar retirement](../history/M1-T24-execution.md#s5-scalar-retirement) and [S4 direct ports](../history/M1-T24-execution.md#s4-direct-scalar-ports-and-machine-overhead) |
-| Continuation | Per eligible scalar, MMIO and mixed site, stops, coverage, IRQ19, faults, remap and restart. | WHP, S3 joint qualification |
-| VGA | Planar, register and latch effects, visible pixels, animation and shutdown painting versus linear transitions. | x86-nxvm, S2 planar access |
-| Machine | Dispatch, deadline, maps, IRQ, DMA, reset and cancellation per transfer and control tails. | WHP Machine, S2 service interval |
+| Scalar | IN and OUT by width, immediate and DX, repeated versus isolated, REP separate. CPU, exits and register calls per operand. | WHP, [S7 scalar and exit results](../history/M1-T24-execution.md#s7-scalar-cost-and-remaining-exits), [S6 continuation and memory exits](../history/M1-T24-execution.md#s6-continuation-and-memory-exits), [S5 scalar retirement](../history/M1-T24-execution.md#s5-scalar-retirement) and [S4 direct ports](../history/M1-T24-execution.md#s4-direct-scalar-ports-and-machine-overhead) |
+| Continuation | Per eligible scalar, MMIO and mixed site, stops, coverage, IRQ19, faults, remap and restart. | WHP, S3 joint qualification and [S7 scalar and exit results](../history/M1-T24-execution.md#s7-scalar-cost-and-remaining-exits) |
+| VGA | Planar, register and latch effects, visible pixels, animation and shutdown painting versus linear transitions. | x86-nxvm, S2 planar access and [S7 scalar and exit results](../history/M1-T24-execution.md#s7-scalar-cost-and-remaining-exits) |
+| Machine | Dispatch, deadline, maps, IRQ, DMA, reset and cancellation per transfer and control tails. | WHP Machine, S2 service interval and [S7 scalar and exit results](../history/M1-T24-execution.md#s7-scalar-cost-and-remaining-exits) |
 | Joint | Both releases, boot, shutdown, idle CPU, input, controls, drawing, disk, CPU, RAM and drift. Preserve the [scorecard](../design/PERFORMANCE.md#challenge-scorecard). | RunOS, [S3 joint evidence](../history/M1-T24-execution.md#s3-bounded-continuation-and-joint-delivery) and [residuals](../history/M1-T24-execution.md#s3-review-and-disposition) |
 
 Use direct evidence for accepted cells. Require a reason for inapplicable
