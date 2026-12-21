@@ -9,8 +9,9 @@ typedef struct whp_operand {
     lib_u32 address, value, mask, start;
     lib_u8 repeat;
     enum { OPERAND_MOV, OPERAND_IMMEDIATE_PORT, OPERAND_STEP, OPERAND_ALU, OPERAND_BIT, OPERAND_COMPARE,
-        OPERAND_RETURN, OPERAND_CALL, OPERAND_LOCK_OR, OPERAND_REG_ALU, OPERAND_CMP_IMM, OPERAND_ZERO_EXTEND, OPERAND_PUSH } action;
-    lib_u8 bytes, reg;
+        OPERAND_BRANCH, OPERAND_CALL, OPERAND_LOCK_OR, OPERAND_REG_ALU, OPERAND_CMP_IMM,
+        OPERAND_ZERO_EXTEND, OPERAND_SIGN_EXTEND, OPERAND_LOAD_SEGMENT, OPERAND_PUSH } action;
+    lib_u8 bytes, reg, result_bytes;
     lib_bool write, stack, port, from_ram, to_ram;
 } whp_operand;
 

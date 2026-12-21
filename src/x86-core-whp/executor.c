@@ -703,7 +703,7 @@ static void whp_arm(x86_core_executor *executor, lib_u64 now)
     const lib_u64 frequency = executor->service_clock.denominator;
     const lib_u64 remaining = executor->active_until - now;
     /* Split before scaling to cover the full 32-bit microsecond range. */
-    const lib_u64 units = remaining / frequency * 10000000u +
+    const lib_u64 units = frequency == 10000000u ? remaining : remaining / frequency * 10000000u +
         (remaining % frequency * 10000000u + frequency - 1u) / frequency;
     const lib_u64 relative = 0u - units;
     FILETIME due = {(lib_u32)relative, (lib_u32)(relative >> 32u)};
@@ -935,6 +935,18 @@ static lib_status whp_request(x86_core_executor *executor)
         LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
+static lib_status whp_arm_window(x86_core_executor *executor)
+{
+    if (executor->window_requested) return LIB_STATUS_OK;
+    const WHV_REGISTER_NAME window = WHvX64RegisterDeliverabilityNotifications;
+    WHV_REGISTER_VALUE request = {0};
+    request.DeliverabilityNotifications.InterruptNotification = 1u;
+    if (FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u,
+        &window, 1u, &request))) return LIB_STATUS_IO_ERROR;
+    executor->window_requested = LIB_TRUE;
+    return LIB_STATUS_OK;
+}
+
 static lib_status whp_interrupt(x86_core_executor *executor)
 {
     lib_u8 vector;
@@ -943,12 +955,14 @@ static lib_status whp_interrupt(x86_core_executor *executor)
         executor->devices.interrupt_pending(executor->owner);
 
     if (!executor->nmi && !irq) return LIB_STATUS_OK;
-    /* An armed window stays live across transfers. With IF clear a
-     * committed cursor already rules out injection. Never defer NMI. */
-    if (!executor->nmi && executor->window_requested && !executor->management.input) {
+    /* Continuations start without pending injection or shadow. With IF
+     * still clear we can arm the window without flushing the committed
+     * registers or terminating the chain. NMI and SMI need live state. */
+    if (!executor->nmi && !executor->management.input) {
         if (executor->store.dirty &&
-            !(executor->store.committed[STORE_FLAGS].Reg32 & 0x200u)) return LIB_STATUS_OK;
-        if (executor->cursor_valid && !(executor->cursor.eflags & 0x200u))
+            !(executor->store.committed[STORE_FLAGS].Reg32 & 0x200u))
+            return whp_arm_window(executor);
+        if (executor->window_requested && executor->cursor_valid && !(executor->cursor.eflags & 0x200u))
             return LIB_STATUS_OK;
     }
     if (whp_store_flush(&executor->store, executor->partition) != LIB_STATUS_OK) return LIB_STATUS_IO_ERROR;
@@ -975,16 +989,7 @@ static lib_status whp_interrupt(x86_core_executor *executor)
     }
     if (!irq) return LIB_STATUS_OK;
     if (!(values[0].Reg64 & 0x200u) || values[2].InterruptState.InterruptShadow) {
-        /* A requested window survives intervening transfer exits.
-         * Only deduplicate the request after checking live delivery state. */
-        if (executor->window_requested) return LIB_STATUS_OK;
-        const WHV_REGISTER_NAME window = WHvX64RegisterDeliverabilityNotifications;
-        WHV_REGISTER_VALUE request = {0};
-        request.DeliverabilityNotifications.InterruptNotification = 1u;
-        if (FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u,
-            &window, 1u, &request))) return LIB_STATUS_IO_ERROR;
-        executor->window_requested = LIB_TRUE;
-        return LIB_STATUS_OK;
+        return whp_arm_window(executor);
     }
     lib_status status = executor->devices.acknowledge_interrupt(executor->owner, &vector);
     return status == LIB_STATUS_OK ? whp_inject(executor, vector, LIB_FALSE, values[3]) : status;

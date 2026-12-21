@@ -27,7 +27,9 @@ HRESULT WINAPI __wrap_WHvSetVirtualProcessorRegisters(WHV_PARTITION_HANDLE parti
     UINT32 vp, const WHV_REGISTER_NAME *names, UINT32 count, const WHV_REGISTER_VALUE *in)
 {
     (void)partition;
-    if (count == 1u && names[0] == WHvX64RegisterEs) {
+    if (count == 2u && names[0] == WHvX64RegisterEs) {
+        lib_test_assert(names[1] == WHvX64RegisterDs);
+        registers[DS] = in[1];
         registers[ES] = in[0];
         return S_OK;
     }
@@ -108,6 +110,7 @@ static void seed(whp_store *store)
     registers[5].Reg64 = 0x4000u;
     registers[8].Reg64 = 0x109u;
     registers[9].Reg64 = 0x203u;
+    registers[DS].Segment.Base = 0u;
     registers[10].Segment.Selector = 16u;
     registers[10].Segment.Attributes = 0xc093u;
     registers[10].Segment.Limit = LIB_UINT32_MAX;
@@ -198,6 +201,18 @@ static void immediate_ports(x86_core_memory_map *map, lib_u8 *ram)
         lib_test_assert(registers[2].Reg64 == 0xffffu && registers[FLAGS].Reg64 == 0x203u);
     }
     lib_test_assert(!next(&store, map) && registers[IP].Reg64 == 0x117u && transfers == completions);
+    /* HLT terminates a productive chain without penalizing its start. */
+    lib_test_assert(!store.delay[store.site] && store.defer_port == 127u);
+    /* Repeat the same prefix. Stop before probing HLT again. */
+    registers[IP].Reg64 = 0x109u;
+    registers[0].Reg64 = 0x12345678u;
+    transfers = completions = 0u;
+    whp_store_observe(&store, &event);
+    while (store.remaining) lib_test_assert(next(&store, map));
+    lib_test_assert(completions == sizeof(immediate) / sizeof(immediate[0]) &&
+        transfers == completions && registers[IP].Reg64 == 0x117u);
+    whp_store_observe(&store, &event);
+    lib_test_assert(store.remaining && !next(&store, map));
     lib_test_assert(store.delay[store.site] && store.defer_port == 127u);
     completions = 0u;
 }
@@ -335,6 +350,25 @@ static void real_outputs(x86_core_memory_map *map, lib_u8 *ram)
     lib_test_assert(next(&store, map) && transfers == 3u && completions == 3u);
     lib_test_assert(registers[ES].Segment.Base == 0x800u && registers[IP].Reg32 == 0x110u);
     lib_test_assert(registers[4].Reg32 == 0x12344ff0u && ram[0x4fecu] == 0x0fu && ram[0x4fedu] == 1u);
+    /* Load ES from [BP-8] through SS. Discard it until the next I/O. */
+    static const lib_u8 reload[] = {0x8e,0x46,0xf8,0xf4};
+    lib_memory_copy(ram + 0x109u, reload, sizeof(reload));
+    registers[5].Reg32 = 0x408u;
+    registers[IP].Reg32 = 0x109u;
+    whp_store_observe(&store, &event);
+    lib_test_assert(!next(&store, map) && registers[ES].Segment.Base == 0x800u);
+    ram[0x10cu] = 0xec;
+    store = (whp_store){.bus = &reads};
+    whp_store_observe(&store, &event);
+    lib_test_assert(next(&store, map) && registers[ES].Segment.Base == 0x3100u);
+    lib_test_assert(registers[ES].Segment.Selector == 0x310u && completions == 4u);
+    static const lib_u8 restore[] = {0x8c,0xc3,0x8e,0xdb,0xec};
+    lib_memory_copy(ram + 0x109u, restore, sizeof(restore));
+    registers[IP].Reg32 = 0x109u;
+    store = (whp_store){.bus = &reads};
+    whp_store_observe(&store, &event);
+    lib_test_assert(next(&store, map) && registers[DS].Segment.Base == 0x3100u);
+    lib_test_assert(registers[3].Reg16 == 0x310u && completions == 5u);
     completions = 0u;
 }
 
@@ -600,6 +634,32 @@ static void helper(x86_core_memory_map *map, lib_u32 *ram)
     lib_test_assert(registers[IP].Reg32 == 0x1006u && registers[4].Reg32 == 0x40f8u);
     lib_test_assert(resume(&s, map) && transfers == 2u && sample == 0x69u);
     lib_test_assert(registers[IP].Reg32 == 0x116u && registers[4].Reg32 == 0x4100u);
+}
+
+static void extension_jump(x86_core_memory_map *map, lib_u32 *ram)
+{
+    /* MOVZX CX,[disp32], MOVSX EDX,CL, JMP [disp32], JMP ESI.
+     * A jump into unavailable memory must roll back all four. */
+    const lib_u8 code[] = {
+        0x66,0x0f,0xb6,0x0d,4,0x40,0,0, 0x0f,0xbe,0xd1, 0xff,0x25,0,0x40,0,0
+    };
+    const lib_u8 body[] = {0xff,0xe6, 0x88,0x0f};
+    lib_memory_copy((lib_u8 *)ram + 0x109u, code, sizeof(code));
+    lib_memory_copy((lib_u8 *)ram + 0x1000u, body, sizeof(body));
+    ram[0x4000u / 4u] = 0x1000u;
+    ram[0x4004u / 4u] = 0x80u;
+    whp_store s = {0};
+    seed(&s);
+    registers[1].Reg32 = 0x1234ffffu;
+    registers[6].Reg32 = 0x5000u;
+    registers[7].Reg32 = address;
+    lib_test_assert(!resume(&s, map) && !transfers && registers[1].Reg32 == 0x1234ffffu);
+    seed(&s);
+    registers[1].Reg32 = 0x1234ffffu;
+    registers[6].Reg32 = 0x1002u;
+    lib_test_assert(resume(&s, map) && transfers == 1u && sample == 0x80u);
+    lib_test_assert(registers[IP].Reg32 == 0x1004u && registers[1].Reg32 == 0x12340080u);
+    lib_test_assert(registers[2].Reg32 == 0xffffff80u && registers[FLAGS].Reg32 == 0x203u);
 }
 
 static void indirect(x86_core_memory_map *map, lib_u32 *ram)
@@ -903,6 +963,7 @@ int main(void)
     string_matrix();
     cursor(&store, map, ram);
     helper(map, ram);
+    extension_jump(map, ram);
     indirect(map, ram);
     split_helper(map, ram);
     boundary(map, ram);

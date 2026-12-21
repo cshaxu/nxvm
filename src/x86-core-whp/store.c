@@ -1101,7 +1101,7 @@ static lib_status scalar_transfer(whp_store *s, WHV_PARTITION_HANDLE partition,
 {
     WHV_REGISTER_VALUE *v = s->registers;
     pending_update updates[MAX_UPDATES];
-    const lib_u16 es = v[ES].Segment.Selector;
+    const lib_u16 es = v[ES].Segment.Selector, ds = v[DS].Segment.Selector;
     lib_u8 count = 0u;
     lib_u32 before = 0u, after = 0u;
     lib_bool locked = LIB_FALSE;
@@ -1145,9 +1145,12 @@ static lib_status scalar_transfer(whp_store *s, WHV_PARTITION_HANDLE partition,
         }
         /* The locked operation must be first. Only commit after all
          * translations and speculative operations have succeeded. */
-        if (s->real && v[ES].Segment.Selector != es &&
-            FAILED(WHvSetVirtualProcessorRegisters(partition, 0u, names + ES, 1u, v + ES)))
-            return LIB_STATUS_IO_ERROR;
+        if (s->real && (v[ES].Segment.Selector != es || v[DS].Segment.Selector != ds)) {
+            const WHV_REGISTER_NAME segments[] = {WHvX64RegisterEs, WHvX64RegisterDs};
+            const WHV_REGISTER_VALUE values[] = {v[ES], v[DS]};
+            if (FAILED(WHvSetVirtualProcessorRegisters(partition, 0u, segments, 2u, values)))
+                return LIB_STATUS_IO_ERROR;
+        }
         if (locked && (lib_u32)lib_win32_interlocked_compare_exchange(
                 (volatile lib_win32_long *)updates[0].data,
                 (lib_win32_long)after, (lib_win32_long)before) != before)
@@ -1183,28 +1186,25 @@ lib_status whp_store_next(whp_store *store, WHV_PARTITION_HANDLE partition,
     lib_status status = store->kind == STORE_SCALAR ?
         scalar_transfer(store, partition, map, devices, owner, completed) :
         transfer(store, map, devices, owner, completed);
-    /* One firmware timer routine can return to unrelated callers.
-     * Throttle only failed initial probes, never a productive chain. */
-    if (store->real_dx) {
-        const lib_u32 ip = store->code_base + store->committed[IP].Reg32;
-        lib_u8 *delay = &store->tail_delay[(ip ^ (ip >> 6u)) & 63u];
-        /* A repeatedly terminal successor need not be decoded after
-         * every successful DX. Only shorten speculation, never I/O. */
-        if (!*completed) {
-            if (available == STORE_LIMIT) *probe_delay(store) = 3u;
-            else *delay = 7u;
-        } else if (*delay) {
-            --*delay;
-            return status;
+    /* Back off only the failing successor. A successful prefix remains
+     * usable. A tag collision can only discard a hint, never an access. */
+    if (store->real_dx || store->scalar_port) {
+        if (!*completed && available == STORE_LIMIT) {
+            *probe_delay(store) = store->real_dx ? 3u : 127u;
+        } else {
+            const lib_u32 ip = store->code_base + store->committed[IP].Reg32;
+            const lib_u32 slot = (ip ^ (ip >> 6u) ^ store->site) & 63u;
+            if (!*completed) {
+                store->tail_ip[slot] = ip;
+                store->tail_delay[slot] = 7u;
+            } else if (store->tail_delay[slot] && store->tail_ip[slot] == ip) {
+                --store->tail_delay[slot];
+                return status;
+            }
         }
-    }
-    if (!*completed && available > STORE_LIMIT - 8u && !store->real) {
-        /* Short port handlers also dominate non-PAE guests. Keep their
-         * misses independent of the next memory-mapped drawing loop. */
-        if (store->port || (store->registers[CR4].Reg32 & 0x20u)) {
-            lib_u8 *delay = probe_delay(store);
-            if (*delay != PAIR_HINT || available != STORE_LIMIT - 1u) *delay = 127u;
-        }
+    } else if (!*completed && available > STORE_LIMIT - 8u && !store->real &&
+            (store->port || (store->registers[CR4].Reg32 & 0x20u))) {
+        *probe_delay(store) = 127u;
     }
     if (*completed) {
         const lib_bool extended = !store->real && store->kind == STORE_SCALAR;
