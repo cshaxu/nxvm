@@ -43,16 +43,18 @@ flat:
     check 0x00035255
 %define slot 0x80001800
     config 0x10, -1
-    check 0xffc00008
+    check 0xff000008
     config 0x10, 0xe4000000
-    config 0x14, 0xe5000000
+    config 0x18, 0xe5000000
     config 4, 2
-    cmp dword [0xe5000000], 0x31534f52
+    cmp dword [0xe50004e0], 0x4749
     jne failed
-    mov dword [0xe5000008], 0
-    cmp dword [0xe5000008], 1
+    mov dword [0xe50004e0], 0
+    cmp dword [0xe50004e0], 0x4749
     jne failed
     mov dword [0xe4000000], 0xff123456
+    cmp dword [0xe4800000], 0x563412ff
+    jne failed
     config 0x10, 0xe8000000
     cmp dword [0xe8000000], 0xff123456
     jne failed
@@ -88,8 +90,11 @@ flat:
     jne failed
     cmp dword [ebx+16], 0x555555
     jne failed
-    mov dword [0xe5000004], 1
-    cmp dword [0xe5000004], 1
+    mov dword [0xe5000400], 99 << 16
+    mov dword [0xe5000408], 599 << 16
+    mov dword [0xe5000414], 100 << 22
+    mov dword [0xe500041c], 0x03000600
+    cmp dword [0xe500041c], 0x03000600
     jne failed
 %define slot 0x80002000
     config 0x10, -1

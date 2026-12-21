@@ -19,6 +19,7 @@ if(REPOSITORY_BUILD_WHP)
     runos_objects(power board/power.c)
     runos_objects(bus board/pci.c board/transfer.c board/bar.c)
     runos_objects(display board/display.c)
+    runos_objects(draw board/draw.c)
     runos_objects(ddc board/ddc.c)
     runos_objects(control board/ide.c machine/driver.c machine/heartbeat.c)
     runos_objects(memory board/pc.c board/ata.c board/video.c)
@@ -29,6 +30,7 @@ if(REPOSITORY_BUILD_WHP)
         $<TARGET_OBJECTS:runos-power-objects>
         $<TARGET_OBJECTS:runos-bus-objects>
         $<TARGET_OBJECTS:runos-display-objects>
+        $<TARGET_OBJECTS:runos-draw-objects>
         $<TARGET_OBJECTS:runos-ddc-objects>
         $<TARGET_OBJECTS:runos-control-objects>
         $<TARGET_OBJECTS:runos-memory-objects>)

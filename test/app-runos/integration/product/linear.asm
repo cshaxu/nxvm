@@ -14,7 +14,7 @@ org 100h
     and eax, -16
     mov edi, eax
     mov dx, 0xcf8
-    mov eax, 0x80001814
+    mov eax, 0x80001818
     out dx, eax
     mov dx, 0xcfc
     in eax, dx
@@ -52,7 +52,7 @@ flat:
     mov ax,16
     mov ds,ax
     mov es,ax
-    cmp dword [ebx],0x31534f52
+    cmp dword [ebx+0x4e0],0x4749
     jne idle
     cld
     mov eax,0xffaa0000
@@ -64,7 +64,10 @@ flat:
     mov eax,0xff0000aa
     mov ecx,160000
     rep stosd
-    mov dword [ebx+4],1
+    mov dword [ebx+0x400],99 << 16
+    mov dword [ebx+0x408],599 << 16
+    mov dword [ebx+0x414],100 << 22
+    mov dword [ebx+0x41c],0x03000600
     ; Wait for the native probe to confirm the painted window.
 poll:
     in al,0x64
@@ -73,7 +76,7 @@ poll:
     in al,0x60
     cmp al,0x39
     jne poll
-    mov dword [ebx+4],0
+    mov dword [ebx+0x41c],0
     mov dx,0xcf9
     mov al,6
     out dx,al

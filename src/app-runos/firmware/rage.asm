@@ -95,8 +95,12 @@ set_mode:
     cmp al,0x80
     jne .fail
     and cl,0xf
+    cmp cl,2
+    jb .fail
+    cmp cl,5
+    je .fail
     cmp cl,6
-    jne .fail
+    ja .fail
     movzx ebx,byte [si+7]
     inc bx
     cmp bx,160
@@ -196,6 +200,6 @@ header:
     dw 0x475c
     db 0,5,0,0x14,7,0
     dw 0
-    db 2,0x40,0,1
+    db 2,0x43,0,1
     times 32-($-header) db 0
     times 2048-($-$$) db 0

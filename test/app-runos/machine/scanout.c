@@ -7,7 +7,8 @@ static void capture(kvm_frame_exchange *frames, lib_bool expected)
 {
     lib_bool produced;
     kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
-    lib_test_assert(runos_scanout(frames, writer, pixels, &produced) == LIB_STATUS_OK);
+    const runos_raster raster = {pixels, LIB_NULL, RUNOS_DISPLAY_WIDTH, RUNOS_DISPLAY_HEIGHT, RUNOS_DISPLAY_WIDTH, 6u};
+    lib_test_assert(runos_scanout(frames, writer, &raster, &produced) == LIB_STATUS_OK);
     lib_test_assert(produced == expected);
     if (!produced) return;
     lib_test_assert(kvm_window_frame_validate(&writer->frame) == LIB_STATUS_OK);

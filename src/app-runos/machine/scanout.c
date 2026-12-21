@@ -39,49 +39,61 @@ lib_u32 runos_frame_wait_ms(const runos_heartbeat *clock)
 }
 
 typedef struct comparison {
-    const lib_u32 *pixels;
+    const runos_raster *view;
     lib_bool same;
 } comparison;
 
-/* The guest owns X in X8R8G8B8. Window frames always have zero high bytes. */
-static lib_bool same_row(const lib_u32 *source, const lib_u32 *row)
+static lib_u32 pixel(const runos_raster *view, lib_size index)
 {
-    if ((source[0] ^ row[0]) & 0xffffffu) return LIB_FALSE;
-    lib_u32 difference = 0;
-    for (lib_size i = 0; i < RUNOS_DISPLAY_WIDTH; ++i)
-        difference |= source[i] ^ row[i];
-    return !(difference & 0xffffffu);
+    if (view->palette) return view->palette[((const lib_u8 *)view->pixels)[index]];
+    if (view->format == 6u) return view->pixels[index] & 0xffffffu;
+    lib_u16 packed;
+    lib_memory_copy(&packed, (const lib_u8 *)view->pixels + index * 2u, 2u);
+    const lib_u32 green_mask = view->format == 4u ? 63u : 31u;
+    const lib_u32 red = (packed >> (view->format == 4u ? 11 : 10)) & 31u;
+    const lib_u32 green = (packed >> 5) & green_mask;
+    return ((red * 255u / 31u) << 16) | ((green * 255u / green_mask) << 8) |
+        ((packed & 31u) * 255u / 31u);
 }
 
 static void compare_latest(void *context, const void *published)
 {
     comparison *check = context;
+    const runos_raster *view = check->view;
     const kvm_window_frame_storage *slot = published;
     const kvm_window_graphics_frame *image = slot->frame.graphics;
-    if (!image || image->width != RUNOS_DISPLAY_WIDTH || image->height != RUNOS_DISPLAY_HEIGHT)
+    if (!image || image->width != view->width || image->height != view->height)
         return;
-    for (lib_size y = 0; y < RUNOS_DISPLAY_HEIGHT; ++y)
-        if (!same_row(check->pixels + y * RUNOS_DISPLAY_WIDTH, image->pixels + y * image->stride))
-            return;
+    for (lib_size y = 0; y < view->height; ++y) {
+        const lib_u32 *row = image->pixels + y * image->stride;
+        const lib_size start = y * view->stride;
+        if (view->format != 6u) {
+            for (lib_size x = 0; x < view->width; ++x)
+                if (row[x] != pixel(view, start + x)) return;
+        } else {
+            lib_u32 difference = 0;
+            for (lib_size x = 0; x < view->width; ++x)
+                difference |= view->pixels[start + x] ^ row[x];
+            if (difference & 0xffffffu) return;
+        }
+    }
     check->same = LIB_TRUE;
 }
 
 lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *writer,
-    const lib_u32 *pixels, lib_bool *produced)
+    const runos_raster *view, lib_bool *produced)
 {
-    comparison check = {pixels, LIB_FALSE};
+    comparison check = {view, LIB_FALSE};
     kvm_frame_exchange_observe_latest(frames, compare_latest, &check);
     *produced = LIB_FALSE;
     if (check.same) return LIB_STATUS_OK;
 
     lib_status status = kvm_window_frame_prepare_graphics(writer,
-        RUNOS_DISPLAY_WIDTH, RUNOS_DISPLAY_HEIGHT, RUNOS_DISPLAY_WIDTH);
+        view->width, view->height, view->width);
     if (status != LIB_STATUS_OK) return status;
-
-    /* A recycled writer can trail by several publications. Window derives
-     * damage from complete frames and its own displayed predecessor. */
-    for (lib_size i = 0; i < RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT; ++i)
-        writer->data.graphics->pixels[i] = pixels[i] & 0xffffffu;
+    for (lib_size y = 0; y < view->height; ++y)
+        for (lib_size x = 0; x < view->width; ++x)
+            writer->data.graphics->pixels[y * view->width + x] = pixel(view, y * view->stride + x);
     *produced = LIB_TRUE;
     return LIB_STATUS_OK;
 }

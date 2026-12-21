@@ -70,7 +70,7 @@ lib_bool runos_frame_due(runos_heartbeat *clock);
 lib_u32 runos_frame_wait_ms(const runos_heartbeat *clock);
 lib_bool runos_frame_current(kvm_frame_exchange *frames, const kvm_window_frame_storage *writer);
 lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *writer,
-    const lib_u32 *pixels, lib_bool *produced);
+    const runos_raster *view, lib_bool *produced);
 lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     kvm_console_text_frame *console, lib_bool *produced);
 void runos_print_frame(void *context, const kvm_window_frame *frame);

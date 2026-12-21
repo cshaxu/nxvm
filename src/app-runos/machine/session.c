@@ -198,6 +198,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     engine.pci.power = power;
     lib_atomic_i32_initialize(&engine.stop, 0);
     lib_status status = runos_pc_install_reset_control(*core);
+    engine.display.chip.ticks = &engine.clock.target_ticks;
     if (status == LIB_STATUS_OK)
         status = runos_display_install(*core, &engine.pci, &engine.display, pixels);
     if (status == LIB_STATUS_OK && has_ide)

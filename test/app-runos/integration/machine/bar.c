@@ -206,7 +206,10 @@ void runos_check_bar(x86_core_machine *core)
     check_unmapped(core, 0xe0000000u);
     lib_test_assert(runos_display_active(&display));
     lib_test_assert(pixels[0] == 0xff123456u);
-    lib_test_assert(pixels[RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT - 1u] == 0xabcdefu);
+    runos_raster raster;
+    lib_test_assert(runos_display_raster(&display, &raster));
+    lib_test_assert(raster.width == 800 && raster.height == 600 && raster.stride == 800);
+    lib_test_assert(pixels[raster.width * raster.height - 1u] == 0xabcdefu);
 #ifdef __MINGW32__
     lib_test_assert(control_exits >= 3u && pixel_exits == 0u);
     lib_test_assert(revoked == 2u * RUNOS_DISPLAY_BYTES);
