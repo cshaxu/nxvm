@@ -310,3 +310,58 @@ frame captured. No affirmative fullscreen answer or 3D claim. Initial
 DirectShow enumeration faulted separately and DxDiag offered to isolate
 it on relaunch. This diagnostic did not replay first-start video. Keep
 that distinction in qualification. DMA faults zero at 479.876 s.
+### S5 native display qualification
+
+P1 435b60c59, P2 72c2a9a0f retired the old private package and its
+packaging test. Shared graph selection needs explicit draw and DDC
+targets. Initial run 4df74fed stopped before publication (143.514 s).
+768cc3ee stopped on a missing T24 decoder edge (33.296 s). Its attempted
+continuation cdf4fb92 rejected the changed verifier (2.949 s). Limit
+the private WHP header to the public decoder declaration and retain
+the ALU violation check. 35f524fa failed on generated rage.inc (46.753 s).
+Separate generated C data and a private sized declaration retain identical
+2048 bytes, sum zero, SHA-256
+f2d1911a545b432770831851dae0eaf780cd59209298a8a3e65b15e426f88798.
+
+e2cee0a5 (240.332 s) exposed two failures. The sixth fw_cfg slot holds
+the memory probe alongside VGA, ATI and three ACPI files. Both probe
+boots passed. The 1280x720 test desktop clipped the 1280x1024 client
+at (308,87). Reposition on the private desktop and read visible bands
+1:1 without changing the SP2 hash, progress test or timeout. Observed
+blue samples 0 through 18. Diagnostic color detection on the login
+background and RGB565 taskbar was unreliable. Use the SP2 strip hash.
+
+Windows RunOS Large run-91df1a7b-1e4d-4f33-b73b-e3ab6b0657e4,
+publication run-f64f6fd8-13bf-49f8-9180-4a1b367631de. Missing or changed
+pending output proof at 65ebdcb3a expanded builds, units and publication
+to all 17 receivers and preview. Only RunOS integrations, all 21.
+1415 covered, 1333 JUnit cases, no historical verifier reuse.
+127.609 s including build 8.047, publish 0.335, tests 108.912.
+SP2 59.06 s includes input verification. Preview 759682 bytes,
+SHA-256 f2cc7272fc0458a42fc25392f95861b739adc40c7fc0cc881ef9027c88109c39.
+
+Serial Overlay, default hardware and unedited boot menus. Measure
+process creation to substantial Start repaint (over 18000 changed
+pixels in a 160x200 region). Capture on a private desktop. One cold
+start each. Nine subsequent pairs after the first pair, median and max
+in ms. Wall and process CPU include the full ten pairs and pauses.
+
+| Guest | VGA s | ATI s | Start s | First ms | Open median/max | Close median/max | Wall/CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP 1280x1024x32 | 31.094 | 44.062 | 74.828 | 1324.690 | 38.902/107.168 | 18.373/191.451 | 86.578/80.719 |
+| SP2 1280x1024x16 | 33.266 | 41.516 | 55.000 | 634.836 | 164.336/229.903 | 42.201/70.139 | 67.781/67.922 |
+
+Both screenshots show Start. XP uses the Luna button, so a diagnostic
+comparison with SP2 returned zero as expected. Both hashes unchanged.
+The earlier 800x600 installations, HAL and boot policy differ. A 30 s
+menu explains only part of the gap. No matched speedup claim. Retain
+the first-start movie fault for direct retest, separate DirectShow issue,
+matched XRGB work and measured host cost as open. No 3D acceptance.
+RunOS retains local logs, PNG and timing source for that review.
+
+P3 Shared ead60c21c, P4 NXVM a6a6a694d, P5 MyNES 330685eed,
+P6 MyRaidenII 7804524ff and P7 runos bc3803be1 accepted and verified
+on master. Versus T24, RunOS src +750/-315, tests +278/-46.
+No new dependency into an App or alternate decode implementation.
+Public Machine ABI unchanged. Diagnostic artifacts cleared except
+measurements, source and screenshots. S5 hands open defects to S6.
