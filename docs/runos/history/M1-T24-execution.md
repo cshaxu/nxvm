@@ -175,3 +175,129 @@ coverage into S3 without granting acceptance credit. S2 XP counts:
 in the recorded scalar samples. A missing lookahead cannot establish
 that a site is isolated. The 97000 sample already demonstrated that
 fewer PIC exits need not improve latency. Do not replay that build.
+
+## S3 bounded continuation and joint delivery
+
+P1 b408dc617. Shared P2 c9e52c227 and P3 f0292c30d. NXVM P4
+1aa3c3bcf, MyNES P5 f5a78ad28, MyRaidenII P6 9faa3ed72 and runos P7
+020b7bb37 verified on master. Accepted baseline 020b7bb37. S2 and S3 combined the proposed four workstreams.
+A WHP-only selection in run-a6d6eae6-c6c4-4a3d-ab97-5b7f3235b89a
+removed the sole native RunOS candidate before compilation. Limit
+the exclusion to dual products. Checked the native-only candidate
+file. This shared build change expanded the required Windows outputs.
+
+- Stage only RIP, accumulator and flags after eligible scalar I/O.
+  Merge live state before general execution and commit before hardware
+  re-entry or observation. Successful immediate pairs can request a
+  short probe using six controls. Site collisions affect probing only.
+  Revalidate paging, instruction bytes and register use on every attempt.
+  A failed prediction returns control at the uncommitted instruction.
+- Existing shared decode, ALU, address, data, control and string paths
+  retain their owners. No second CPU, device read cache or guest edits.
+  Allow restricted real-mode output continuation with IF clear and
+  ordinary RAM reads. Maintain arbitration after each device operand.
+- Paired I/O, changing code, polling termination and real OUT covered in
+  x86-core-whp.store. Separately ran the rebuilt Windows executor VP
+  diagnostic outside the App filter. Exit 0. An IRQ pending after write
+  19 saw EBX 7012h before write 20, then returned and completed all 32.
+  The WHP contract and RunOS service, PCI, graphics, control, memory,
+  native, SP2 and cleanup cases passed. No Soft timing or ABI change.
+
+RunOS Large run-d55e1a04-8a48-4382-a6fb-bf34a28e0a1e passed in 200.950 s,
+45.443 build and 139.317 test. Selected 1355 unit, 38 checks and 21
+RunOS integration results. Excluded 143 integrations. Publication
+run-19378067-d592-4617-8002-e36e70105e57 produced 17 Windows products
+and preview b243406e9ab5f29a3c1f2cbd99443a91ccbf652eebb7a8f3c692412fa4a2de97.
+Eight frozen Git trees verified against the pin.
+
+### S3 installed guests
+
+Same S2 hash checks, guest settings, animations, menu detection and
+serialized Overlay protocol. Release continues to automatic power off.
+Diagnostic pauses and quits at menu as in S2. No original disk change.
+
+| Preview | VGA s | Linear s | Button s | Menu s | CPU to menu s | Confirm to power s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | 3.860 | 6.906 | 9.031 | 9.078 | 7.796 | 4.703 ACPI S5 |
+| SP2 | 4.625 | 7.468 | 11.750 | 12.046 | 8.484 | 20.765 APM |
+
+XP menu improved 391 ms (4.13%) and CPU 282 ms versus S2. SP2 improved
+313 ms and 125 ms with its accepted wait. One observation each. XP
+remains within historical scatter. No individual change gets wall-time
+credit. Three-second early desktop CPU samples at 3.5/12 s after menu
+were 15.63/6.27% of a core. These include startup work. No settled idle
+claim. Ctrl+Esc to sampled menu took 47/296 ms. XP 640 width returned
+at the S5 observation. SP2 powered off without a sampled return to 640.
+Neither proves individual paint intervals.
+
+### S3 attribution
+
+Same diagnostic boundary as S2. Instrumented executor only, hash
+9e0ae7bca3f72bb049c69c56ed7bcfbf6253b3502680fc404cdd36969f7fc4a0.
+Times below are summed handler wall time, excluding later continuation
+work. Source counts refer to chains starting at that class of exit.
+Mixed chains can change bucket. Do not equate source with device.
+
+| Diagnostic | XP | SP2 |
+| --- | ---: | ---: |
+| Menu s | 8.672 | 11.907 |
+| Native exits | 268180 | 167370 |
+| Scalar exits | 231391 | 151598 |
+| IN byte / word / dword | 64653 / 191 / 45891 | 36048 / 186 / 32331 |
+| OUT byte / word / dword | 100185 / 560 / 19911 | 55324 / 6343 / 21366 |
+| Adjacent same site and port IN | 12898 | 12969 |
+| String exits including specialized real input | 26428 | 11429 |
+| Scalar handler ms | 218.195 | 148.634 |
+| VGA exits / callbacks | 6896 / 88301 | 2618 / 88019 |
+| VGA handler ms | 67.605 | 38.935 |
+| Memory origin completed / attempted | 62007 / 68538 | 181772 / 183768 |
+| Port origin completed / attempted | 182097 / 186158 | 497182 / 505241 |
+| Staged scalar snapshots | 29660 | 4795 |
+| Staged continuations completed / tried | 28990 / 29543 | 4399 / 4785 |
+| Short hint completed / tried | 27635 / 27723 | 76 / 129 |
+| Real output chain steps completed / tried | 7648 / 9503 | 14129 / 17311 |
+
+XP native exits fell 43836 (14.05%) and scalar exits 43303 (15.76%).
+PIC 21h/A1h native writes fell to 53828. IDE 1F7h and PM 608h reads
+remain 39292 and 37385. PCI CF8h writes 17343. SP2 native exits fell
+25923 (13.41%). No lookahead bytes on staged sites. Scalar callbacks
+remain zero gets and one set per exit. A set may now stage registers,
+so these counts do not establish physical WHP setter savings. XP VGA
+handler total rose 1.264 ms despite fewer exits. Its handler still
+includes dispatch, with no VGA code change in S3. No speedup credited
+to that submetric.
+
+### S3 review and disposition
+
+The execution work closes on both real menu gains, lower CPU to menu,
+fewer crossings and preserved functional gates. Keep one arbiter, live
+translations and base CPU operations. The site hint changes work per
+attempt without granting access. Tests own synthetic operand sequences,
+VP restart and actual guest lifecycle separately. No release changes
+outside the approved products. Reviewed layering, duplication, branch
+scope, readability, workload and fixture ownership. No additive speed
+claim across the S2 deadline, planar and S3 continuation changes.
+
+- Scalar and continuation counts above are direct observations. No
+  instruction bytes for an immediate/DX split at exit. No per-op CPU
+  attribution from QPC or chain length distribution from totals. WHP
+  profiling owns these when a matched operand trace is available.
+- VGA and Machine retain S2 checks. T21 painting and T23 S9 input
+  window p95 15.528/10.134 ms are historical only. Current samples
+  establish boot and menu, with no new painting duration, shutdown
+  frame-completion time or independent scheduler CPU delta. Native
+  display work owns visible transition timing at its first driver run.
+- Paired performance owns settled idle, frame rate, input and pause
+  tails, per-transfer CPU, drift, disk, RAM, CPU and resource comparisons
+  once matching guest workload windows are available. A single prompt
+  response cannot estimate a percentile. XP diagnostics reported DMA
+  read 84160512 bytes, write 1986048, zero faults and 7.772/7.773 s
+  guest/active time. No disk throughput or long-duration credit.
+- XP 7 s, 180000 native and 150000 scalar challenges missed. No
+  100 ms paint claim. All ratios for both guests against QEMU remain
+  unmeasured under owner deferral. Paired performance requires a
+  matched WHPX reference for those ratios. No parity conclusion.
+
+Removed 38 scratch files after process exit. RunOS retains small logs,
+receipts and two menu PNGs in build/t24s3 until performance archival.
+Five VHDs remain in assets/runos. No copies or guest changes.
