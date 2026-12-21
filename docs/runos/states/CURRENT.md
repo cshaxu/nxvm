@@ -49,7 +49,28 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 ## Active packet
 
 [T21 S2](../history/M1-T21-display.md#s2-evidence) closed after 6da33a313.
-[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) and [T23 S8](../history/M1-T23-xp.md#s8-hardware-waits) closed with [S9 joint acceptance](../history/M1-T23-xp.md#s9-joint-acceptance) after f9212241d. T23 closed after [S10](../history/M1-T23-xp.md#s10-build-dependency-correction) at 47319285d. [S11 common default board](../history/M1-T23-xp.md#s11-common-default-board) closed after 5d5ffaa67 with a one-time recheck exception. [S12 timing](../history/M1-T23-xp.md#s12-boot-and-shutdown-timing) closed. [S13 investigation](../history/M1-T23-xp.md#s13-shutdown-attribution-and-power-off) closed. [S14](../history/M1-T23-xp.md#s14-automatic-service-shutdown) closed. No active technical packet. S9 results retained. XP 9.030 s, SP2 12.115 s with owner-accepted native retry. M1 remains open.
+[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) and [T23 S8](../history/M1-T23-xp.md#s8-hardware-waits) closed with [S9 joint acceptance](../history/M1-T23-xp.md#s9-joint-acceptance) after f9212241d. T23 closed after [S10](../history/M1-T23-xp.md#s10-build-dependency-correction) at 47319285d. [S11 common default board](../history/M1-T23-xp.md#s11-common-default-board) closed after 5d5ffaa67 with a one-time recheck exception. [S12 timing](../history/M1-T23-xp.md#s12-boot-and-shutdown-timing) closed. [S13 investigation](../history/M1-T23-xp.md#s13-shutdown-attribution-and-power-off) closed. [S14](../history/M1-T23-xp.md#s14-automatic-service-shutdown) closed. S15 guest clock delivery active. S9 results retained. XP 9.030 s, SP2 12.115 s with owner-accepted native retry. M1 remains open.
+
+### M1 T23 S15 guest clock delivery
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after dda00d0b3. No successor. |
+| Admission And Approval | Owner requested continuing shutdown work without changing services. |
+| Objective | Deliver device deadlines promptly without unconditional millisecond wakes. |
+| Non-goals | No service, disk, HAL, APM or firmware edits. |
+| Reference Baseline | [S14](../history/M1-T23-xp.md#s14-automatic-service-shutdown). |
+| Candidate Proposal | [XP](../proposals/m1-xp.md) interactive boot and power. |
+| Files And ABI Surface | RunOS Machine driver and tests. No ABI change. |
+| Applicable Rules | S14 reading set, execution, architecture, coding and performance. |
+| Verification | Private probes, then one RunOS Large for retained implementation. |
+| Expected Markers | Guest ticks, CPU time, animated boot, menu, safe halt or S5. |
+| Asset Needs | Installed SP2 and XP Overlay, no copies. Keep 275 GiB free. |
+| Reporting Requirements | Timing, remaining loss and wake cost. |
+| Stop Conditions | Disk risk or incompatible timing. |
+| Exit Criteria | Verify clock progress and shutdown and publish only supported changes. |
+| Original Owner Request | Continue from S14, retain automatic Removable Storage. |
+| Similar-Issue Sweep | Compare busy and halted paths, input and reset. |
 
 ### M1 T23 S14 automatic service shutdown
 
