@@ -138,8 +138,9 @@ Delivered [T604 through S8](../history/M5-T604-deduplication.md#s8-audit-and-clo
 
 T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). Admission 04415055f withdrawn.
 
-1. [Guest execution and isolated App budgets](../proposals/m5-guest-execution-and-isolated-app-budgets.md)
-2. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
+1. [Isolate hardware dependencies by consumer](../proposals/m5-hardware-dependency-isolation.md)
+2. [Guest execution and isolated App budgets](../proposals/m5-guest-execution-and-isolated-app-budgets.md)
+3. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
 Plan stages from evidence at admission. Track context, owner, evidence
 and disposition for each obligation. Resolve blockers before claiming

@@ -50,6 +50,16 @@ the corrected S5 history and allocate numeric work only at admission.
 Documentation only. Reviewed ordering, links, four guides, RunOS checks
 and whitespace. Close on verified master push.
 
+## M5 Td S208 governance
+
+Governance after S207 (8a641a146). Owner requested
+[hardware dependency isolation](../proposals/m5-hardware-dependency-isolation.md)
+first in the [queue](QUEUE.md#pending-m5-product-work), preserving App
+budgets ahead of x87. P1 covers these NXVM documents only. Reviewed the
+proposal against 7ce1e3540, consumer ownership, sequence and links.
+Require documentation checks, LF, diff and verified master push for
+closure. No numeric admission, source, ABI or release change.
+
 ## Active packet
 
 None.
