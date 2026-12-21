@@ -11,8 +11,11 @@ driver redistribution or host acceleration claim follows from this review.
 
 ## Recommendation
 
+[P6 selection and per-guest modes](trio64v-plus.md) supersede the earlier
+probe order. Qualify 765 REV_40 first. Retain 764 as an alternative.
+
 Keep VGA for firmware, Setup and recovery. For Windows 2000 and XP, test
-S3 Trio64 first against the [existing stock-driver requirements](../proposals/m1-native-devices.md).
+S3 Trio64V+ first against the [existing stock-driver requirements](../proposals/m1-native-devices.md).
 Keep RunVid as the known working comparison path. For Vista and Windows 7,
 prioritize a paravirtual GPU with a guest WDDM driver and a host Direct3D
 backend. The proposed M2 objective is genuine, responsive Windows 7 Aero Glass. Evaluate a custom
@@ -132,7 +135,7 @@ The scope is x86 through Windows 7. No x64 inference.
 | Windows 3.0 | Setup list includes VGA and 8514/A. | One configured desktop driver. | VGA target. No basis for automatic PCI takeover. |
 | Windows 3.1 | [Setup](https://jeffpar.github.io/kbarchive/kb/083/Q83502/) and SETUP.INF. | Super VGA selection still requires compatible hardware. | Verify 800x600 at 16 colors. No automatic 256-color claim. |
 | Windows 3.2 | Local SETUP.INF lists the same 16-color option. | No independent second-adapter evidence. | Same test as 3.1, separate result required. |
-| Windows 95 | [Setup detection](https://techshelps.github.io/MSDN/DNWIN95/HTML/S70E0.HTM) and MSDISP.INF. | Target the boot adapter. No supported automatic cross-card promotion identified. | Try Trio64 764 first. The examined 95 INF lacks the 1013:00B8 match. |
+| Windows 95 | [Setup detection](https://techshelps.github.io/MSDN/DNWIN95/HTML/S70E0.HTM) and MSDISP.INF. | Target the boot adapter. No supported automatic cross-card promotion identified. | Verify generic 8811 binding on 765. The examined 95 INF lacks the 1013:00B8 match. |
 | Windows 98 | [Display.txt and errata](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/188/481.HTM) describe controller detection. | BIOS chooses primary. Both cards need suitable multi-monitor support. | Test 765 revisions listed in KB188481 with S3MM and GD5446 with CIRRUSMM. A plain 764 single-card match grants no such proof. |
 | Windows 98 SE | [KB182930](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/182/930.HTM) covers multiple displays. | A secondary monitor can be disabled separately. | Verify the actual SE package and BIOS primary. No promotion guarantee. |
 | Windows Me | MSCIRRUS and MSS3 model sections include generic and revision-specific matches. | Same KB covers secondary activation. Do not infer identical 98 revision handling. | Single S3 first. Two-card use conditional on both drivers. |
@@ -270,7 +273,7 @@ transition and recovery path.
 
 ## S1 virtual GPU selection
 
-Decision for design, pending device qualification. Use one Board, one
+Original P3 order, superseded by [P6](trio64v-plus.md). Use one Board, one
 active display function and one scanout owner. Keep firmware and Setup VGA.
 Select two ways to feed the same display, depending on the installed driver.
 The [media audit](#s1-media-audit) changes the first stock probe from Cirrus

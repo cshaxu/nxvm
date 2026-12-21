@@ -41,7 +41,7 @@ regression. S4 retains the other devices below.
 | --- | --- | --- |
 | VGA and RunVid | Current [INF](../../../src/app-runos/guest/runvid.inf) binds 5255:0004 to runvid.sys and framebuf. | Record actual service and active surface per installed disk. Preserve firmware VGA, Setup, reset and power transitions. |
 | Cirrus 1013:00B8 | Both media report matching models. | Alternate if S3 cannot qualify. Determine BARs, VGA extensions, banking, linear aperture, available memory, pitches and blitter operations from the driver contract. Check visible modes against the existing desktop before choosing. |
-| S3 5333:8811 | Common model match across five inspected packages. | First probe Trio64 764. Verify revision, resources, legacy VGA handoff, mode table, clock, banking, FIFO, cursor and overlap behavior. Record the exact driver and residuals per guest. |
+| S3 5333:8811 | Common model match across five inspected packages. | First probe [Trio64V+ 765 REV_40](../etc/trio64v-plus.md), retaining 764 as an alternate. Verify revision, resources, legacy VGA handoff, mode table, clock, banking, FIFO, cursor and overlap behavior. Record the exact driver and residuals per guest. |
 | RV350 and paravirtual 3D | XP-only package lead for RV350. No common stock path shown. | Exclude from the M1 common choice pending new evidence. Keep Aero and host rendering proposals for M2 review. |
 
 Record offline selection, service start, programmed mode and hardware

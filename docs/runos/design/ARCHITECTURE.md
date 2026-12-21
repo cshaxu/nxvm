@@ -134,7 +134,7 @@ Diskless startup retains its earlier topology.
 See the [T25 GPU decision](../etc/gpu-virtualization.md#s1-virtual-gpu-selection).
 Separate guest hardware identity from host rendering. Keep RunVid and
 firmware VGA unchanged pending stock driver proof. The first planned
-probe is S3 Trio64. The Board defines one display independently of storage.
+probe is [Trio64V+ REV_40](../etc/trio64v-plus.md). The Board defines one display independently of storage.
 [Display independence](../etc/gpu-virtualization.md#display-independence)
 requires identical display hardware even without a disk. Guest drivers
 select modes and negotiate capabilities through the device interface.
