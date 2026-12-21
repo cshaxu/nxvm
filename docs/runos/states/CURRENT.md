@@ -53,6 +53,27 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 
 T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) closed. T25 open.
 
+### M1 T25 S2 PCI display and firmware
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after [S1](../history/M1-T25-native.md#s1-display-first-inventory) b18762a5d. |
+| Admission And Approval | Owner approved continuous execution and one combined RunOS Large after code completion. |
+| Objective | Independent PCI display with and without storage. Trace native initialization and prove real stock takeover. |
+| Non-goals | No custom guest driver, BIOS substitution without review, guest patch, VHD selection logic or peer integration. |
+| Reference Baseline | S1 hashes and paired T24 evidence. |
+| Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
+| Files And ABI Surface | P1 admission, P2 PCI and power with tests, P3 adapter and diagnostics, P4 binding evidence. RunOS board, firmware, machine, guest and product tests. No Core ABI. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview gates. |
+| Verification | Targeted Windows probes during development. Joint Large after all code, only RunOS integration. |
+| Expected Markers | Diskless and IDE slots, PM decode, BIOS calls, real BAR and mode programming, visible pixels. |
+| Asset Needs | Five local disks. Overlay probes, normal Setup only for clean installs. Maintain 275 GiB free, clean owned scratch after exit. |
+| Reporting Requirements | Per guest activation, failure and timing. Build cost, code size, delivery hashes. |
+| Stop Conditions | Missing mandatory firmware, conflicting resources, media risk or lost boot VGA. |
+| Exit Criteria | Correct device and native binding for both. Combined delivery retains first desktop, rendering and lifecycle criteria. |
+| Original Owner Request | Prioritize ATI BIOS and initialization through automatic high resolution true color on both guests. |
+| Similar-Issue Sweep | IDE, PM, reset, board teardown, legacy VGA, diskless, diagnostics and test fixtures. |
+
 ### M1 T24 S14 response and shutdown
 
 Closed through b0391c571. Owner accepted the measured misses and the input tail.
