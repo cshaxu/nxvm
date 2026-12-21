@@ -60,16 +60,16 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 | Identifier Mode | New after [S1](../history/M1-T25-native.md#s1-display-first-inventory) b18762a5d. |
 | Admission And Approval | Owner approved continuous execution and one combined RunOS Large after code completion. |
 | Objective | Independent PCI display with and without storage. Trace native initialization and prove real stock takeover. |
-| Non-goals | No custom guest driver, BIOS substitution without review, guest patch, VHD selection logic or peer integration. |
+| Non-goals | Owner approved original VGA firmware after P3. Keep system SeaBIOS. No guest driver injection, guest patch, VHD selection or peer integration. |
 | Reference Baseline | S1 hashes and paired T24 evidence. |
 | Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
-| Files And ABI Surface | P1 admission, P2 PCI and power with tests, P3 [diagnostic evidence](../history/M1-T25-native.md#s2-firmware-probe), P4 onward firmware review, adapter and binding evidence. RunOS board, firmware, machine, guest and product tests. No Core ABI. |
+| Files And ABI Surface | P1 admission, P2 PCI and power with tests, P3 [diagnostic evidence](../history/M1-T25-native.md#s2-firmware-probe), P4 firmware approval, extension, adapter and binding evidence. RunOS board, firmware, machine, guest and product tests. No Core ABI. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview gates. |
 | Verification | Targeted Windows probes during development. Joint Large after all code, only RunOS integration. |
 | Expected Markers | Diskless and IDE slots, PM decode, BIOS calls, real BAR and mode programming, visible pixels. |
 | Asset Needs | Five local disks. Overlay probes, normal Setup only for clean installs. Maintain 275 GiB free, clean owned scratch after exit. |
 | Reporting Requirements | Per guest activation, failure and timing. Build cost, code size, delivery hashes. |
-| Stop Conditions | Missing mandatory firmware, conflicting resources, media risk or lost boot VGA. |
+| Stop Conditions | Unresolved firmware dependencies, conflicting resources, media risk or lost boot VGA. |
 | Exit Criteria | Correct device and native binding for both. Combined delivery retains first desktop, rendering and lifecycle criteria. |
 | Original Owner Request | Prioritize ATI BIOS and initialization through automatic high resolution true color on both guests. |
 | Similar-Issue Sweep | IDE, PM, reset, board teardown, legacy VGA, diskless, diagnostics and test fixtures. |

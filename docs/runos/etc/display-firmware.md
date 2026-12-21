@@ -26,6 +26,10 @@ documentation were consulted without importing or adapting code or firmware.
   Preserve VGA boot and reuse PCI relocation and direct RAM mechanisms.
   Replace the fixed mode contract. Install PCI display without has_ide.
 
+## S2 original firmware approval
+
+Following [both native probes](../history/M1-T25-native.md#s2-firmware-probe), the owner approved original VGA firmware with the same system SeaBIOS. First try a guest option extension through fw_cfg genroms. Preserve the verified legacy image and chain standard INT 10h to its original handler. There is still one adapter and one monitor. Keep the live PCI apertures authoritative. Do not claim a mode or save mechanism until implemented. Require reset and boot checks, stock binding, monitor traffic, real rendering and both clean first desktops before release. This supersedes the S1 single replacement image restriction only for this extension.
+
 ## Fixed board contract
 
 One 1002:4749 primary, one monitor, one VRAM owner and one scanout.
