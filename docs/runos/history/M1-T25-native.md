@@ -150,3 +150,32 @@ a speculative device access. Retain the original native instruction
 and decline before committing any prefix. Preserve original failure
 logs until joint review. Neither the last displayed filename nor the
 last saved linear address establishes a storage fault.
+
+### S4 DMA write completion and Setup discovery
+
+After f25446fc4 the text phase completed. Both FAT and NTFS trials ran
+out of space during graphical Setup. On FAT, a read-only directory
+listing in the guest showed 904 files, 946880512 bytes under WINNT/security,
+294912 bytes free (local setup111.png). The first keyboard probe missed
+the intended driver instrumentation. Exclude it from timing conclusions.
+The linked diagnostic subsequently verified in driver.c gave each DMA
+write one guest run capped at 100 us before completion. No sleep, change
+to the guest clock, or change to DMA reads. During device discovery the
+same directory had six files, 5259264 bytes and 929923072 bytes free
+(edb118.png). These are different progress points. A single run does
+not establish a minimum delay or an internal database cause.
+
+8af545521 unifies byte and whole-register GPIO sampling. The DDC check
+passed, including all EDID bits. 739a710bd scopes the write turn to the
+controller with stop and reset handling. The initial control test link
+lacked runos_display_reset. Sharing the display object group fixed the
+link. Incremental build 7.048 s and runos-control-check 0.822 s passed.
+The two commits add 29 and remove five production lines in total.
+The live diagnostic predates both commits and cannot qualify a release.
+
+In the original SP2 graphical wizard, the guest reported atidrab.dll
+135184 bytes and atimpab.sys 71632 bytes (ati128.png). SETUPAPI.LOG
+matched PCI VEN_1002 DEV_4749 to display.inf atirage3 with Microsoft as
+provider and selected that section without manual driver selection
+(ati130.png). The installer was still in VGA. Verify driver startup,
+first interactive mode and persistence separately.
