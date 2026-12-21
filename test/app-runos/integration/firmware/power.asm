@@ -35,6 +35,17 @@ fail: cli
 hlt
 second:
 cli
+; Drive select is readable even with no floppy inserted. Preserve reset and IRQ enable.
+mov dx,3f2h
+in al,dx
+mov ah,al
+xor al,1
+out dx,al
+in al,dx
+xor al,1
+cmp al,ah
+jne fail
+out dx,al
 mov al,2
 out 92h,al
 lgdt [gdtp]

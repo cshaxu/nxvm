@@ -15,12 +15,11 @@ static void boot(x86_core_machine *core, lib_bool acpi)
         x86_core_machine_run_result result;
         lib_test_assert(x86_core_machine_run(core, budget, &result) == LIB_STATUS_OK);
         /* Native APIC holds HLT inside the VP. The UART has already drained. */
-        if (acpi && runos_serial_complete()) {
+        if (runos_serial_complete()) {
             lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_BUDGET);
             return;
         }
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
-            if (runos_serial_complete()) return;
             lib_u8 advanced;
             lib_test_assert(x86_core_machine_advance_to_next_deadline(core, &advanced) == LIB_STATUS_OK);
         } else {
@@ -96,7 +95,8 @@ static void verify_acpi(x86_core_machine *core)
     lib_test_assert(!lib_memory_compare(data + 37, "_S5_", 4u) && data[45] == RUNOS_S5_TYPE);
     verify_pci_resources(data);
     table(core, apic, "APIC", data);
-    lib_test_assert(word32(data + 36) == 0xfee00000u && word32(data + 56) == 0xfec00000u);
+    lib_test_assert(word32(data + 36) == 0xfee00000u && word32(data + 40) == 1u &&
+        word32(data + 48) == 1u && word32(data + 56) == 0xfec00000u);
     lib_test_assert(word32(data + 68) == 2u && word32(data + 78) == RUNOS_SCI_IRQ &&
         data[82] == 15u);
 }

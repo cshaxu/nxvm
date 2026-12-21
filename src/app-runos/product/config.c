@@ -85,7 +85,7 @@ lib_status runos_config_disk(char *path, lib_size capacity, lib_storage_medium_m
     lib_memory_copy(leaf, L"runos.ini", sizeof(L"runos.ini"));
 
     /* Storage collapses missing files and I/O failure. Only a missing INI is optional. */
-    *acpi = LIB_FALSE;
+    *acpi = LIB_TRUE;
     *mode = LIB_STORAGE_MEDIUM_DIRECT;
     path[0] = '\0';
     lib_win32_handle file = lib_win32_create_file_w(name, LIB_WIN32_GENERIC_READ, LIB_WIN32_FILE_SHARE_READ,

@@ -35,19 +35,15 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
 {
     /* CMOS advertises 640 KiB conventional RAM, the
      * saturated legacy KiB counts and 64 KiB blocks beyond 16 MiB. */
-    const lib_bool legacy_fdc = media && !power;
     x86_nxvm_board_plan_topology topology = {
         .display_present = LIB_TRUE,
         .display = runos_video,
-        /* Only the legacy profile leaves the local controller page absent. */
-        .absent_memory_count = power ? 0u : 1u,
-        .absent_memory = {{0xfee00000u, 4096u, 0xffu}},
         /* Port B and PIT/speaker wiring only, without RAM parity monitoring. */
         .planar_parity_present = LIB_TRUE,
         .planar_parity = {.port = X86_NXVM_BOARD_PC_AT_PORT_B},
         /* Legacy ISA PnP probes DOR even without a floppy drive. The SMC
          * controller has fixed READY inputs and reports reset on IRQ6. */
-        .fdc_present = legacy_fdc,
+        .fdc_present = media != LIB_NULL,
         .fdc = {
             .dor_port = 0x3f2u, .status_port = 0x3f4u, .data_port = 0x3f5u,
             .direction_port = 0x3f7u, .control_port = 0x3f7u,
@@ -58,7 +54,7 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
         },
         .dma_present = LIB_TRUE,
         .dma = {
-            .fdc_channel = legacy_fdc ? RUNOS_FDC_DMA : X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND,
+            .fdc_channel = media ? RUNOS_FDC_DMA : X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND,
             .controller_count = X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,
             .cascade_channel = RUNOS_DMA_CASCADE,
             .refresh_disconnected = LIB_TRUE
@@ -88,7 +84,7 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
         .memory_bytes = runos_profile.memory_bytes,
         .retirement_time_contract = runos_profile.retirement_time_contract,
         .required_capabilities = runos_profile.required_capabilities |
-            (power ? X86_CORE_MACHINE_CAP_LOCAL_APIC : 0u),
+            X86_CORE_MACHINE_CAP_LOCAL_APIC,
         .service_reset = runos_profile.service_reset,
         .protected_data_reload_policy = runos_profile.protected_data_reload_policy,
         .time_axis = runos_profile.time_axis,

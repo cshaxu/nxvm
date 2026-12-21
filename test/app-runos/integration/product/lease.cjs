@@ -63,7 +63,7 @@ async function powerCycle() {
     const bytes = 2 * 16 * 63 * 512
     const image = Buffer.concat([assemble('power'), Buffer.alloc(bytes - 512), footer(bytes)])
     fs.writeFileSync(disk, image)
-    fs.writeFileSync(ini, '[media]\nfixed_disk0=' + disk + '\nfixed_disk0_mode=overlay\n[machine]\nacpi=on\n')
+    fs.writeFileSync(ini, '[media]\nfixed_disk0=' + disk + '\nfixed_disk0_mode=overlay\n')
     const vm = spawn(exe, [], { windowsHide: true, timeout: 20000 })
     const closed = once(vm, 'close')
     vm.stderr.pipe(process.stderr)
