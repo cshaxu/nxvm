@@ -93,6 +93,8 @@ static void deliver(void *context, const kvm_input_event *event)
     runos_engine *engine = context;
     if (engine->clock.status == LIB_STATUS_OK)
         engine->clock.status = runos_input(engine->board, event);
+    if (event->type == KVM_EVENT_KEY && runos_display_active(&engine->display))
+        runos_key_activity(&engine->clock);
     /* The first capture may precede the guest processing IRQ12. */
     if (event->type == KVM_EVENT_MOUSE && event->data.mouse.relative)
         engine->clock.motion_frames = 2u;

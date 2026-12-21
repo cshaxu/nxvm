@@ -35,9 +35,32 @@ static void pacing(void)
     lib_test_assert(!runos_frame_due(&clock) && !clock.motion_frames);
 }
 
+static void keyboard_pacing(void)
+{
+    runos_heartbeat clock = {.wait_ms = 10u};
+    lib_test_assert(runos_frame_due(&clock));
+    runos_key_activity(&clock);
+    lib_test_assert(clock.wait_ms == 1u);
+    clock.wait_ms = 10u;
+    clock.target_ticks = 3000000u;
+    runos_key_activity(&clock);
+    lib_test_assert(!runos_frame_due(&clock) && runos_frame_wait_ms(&clock) == 1u);
+    clock.wait_ms = 10u; /* Device deadline after the serial edge. */
+    clock.target_ticks = 4000000u;
+    lib_test_assert(runos_frame_due(&clock) && !runos_frame_due(&clock));
+    lib_test_assert(clock.next_video == 16666667u && runos_frame_wait_ms(&clock) == 4u);
+    clock.target_ticks = 16666667u;
+    lib_test_assert(runos_frame_due(&clock) && clock.next_video == 33333334u);
+    clock.target_ticks = 35000000u;
+    lib_test_assert(runos_frame_due(&clock) && runos_frame_wait_ms(&clock) == 10u);
+    clock.target_ticks = 40000000u;
+    lib_test_assert(!runos_frame_due(&clock));
+}
+
 int main(void)
 {
     pacing();
+    keyboard_pacing();
     kvm_frame_exchange *frames;
     lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage),
         kvm_window_frame_retire) == LIB_STATUS_OK);

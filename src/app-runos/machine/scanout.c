@@ -1,11 +1,26 @@
 #include "driver_interface.h"
 
+enum { KEY_SAMPLE_NS = 4000000u, KEY_WINDOW_NS = 32000000u };
+
+/* Settlement precedes input. Revisit the new serial deadline and sample
+ * the linear display for two frames without resetting the raster phase. */
+void runos_key_activity(runos_heartbeat *clock)
+{
+    if (clock->wait_ms > 1u) clock->wait_ms = 1u;
+    if (clock->target_ticks >= clock->key_until)
+        clock->next_key_frame = clock->target_ticks + KEY_SAMPLE_NS;
+    clock->key_until = clock->target_ticks + KEY_WINDOW_NS;
+}
+
 /* Follow the original phase. A late sample consumes all missed slots,
  * but publishes at most one frame. The clock is paused with the VP. */
 lib_bool runos_frame_due(runos_heartbeat *clock)
 {
     const lib_u64 period = 16666667u;
-    if (clock->target_ticks < clock->next_video) return LIB_FALSE;
+    const lib_bool key = clock->target_ticks < clock->key_until &&
+        clock->target_ticks >= clock->next_key_frame;
+    if (key) clock->next_key_frame = clock->target_ticks + KEY_SAMPLE_NS;
+    if (clock->target_ticks < clock->next_video) return key;
     const lib_u64 late = clock->target_ticks - clock->next_video;
     clock->next_video = clock->target_ticks + period - late % period;
     if (clock->motion_frames) --clock->motion_frames;
@@ -14,9 +29,12 @@ lib_bool runos_frame_due(runos_heartbeat *clock)
 
 lib_u32 runos_frame_wait_ms(const runos_heartbeat *clock)
 {
-    if (!clock->motion_frames || clock->next_video <= clock->target_ticks)
-        return clock->wait_ms;
-    const lib_u64 ms = (clock->next_video - clock->target_ticks + 999999u) / 1000000u;
+    lib_u64 next = clock->next_video;
+    if (clock->target_ticks < clock->key_until) {
+        if (clock->next_key_frame < next) next = clock->next_key_frame;
+    } else if (!clock->motion_frames) return clock->wait_ms;
+    if (next <= clock->target_ticks) return clock->wait_ms;
+    const lib_u64 ms = (next - clock->target_ticks + 999999u) / 1000000u;
     return ms < clock->wait_ms ? (lib_u32)ms : clock->wait_ms;
 }
 

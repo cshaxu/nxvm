@@ -142,7 +142,7 @@ static lib_bool run(void *context)
         x86_core_machine_run_result result = {0};
         /* A busy VP may outlive the next device edge on a coarse host
          * timer. Use the same deadline as HLT, capped for pending input. */
-        const lib_u32 delay = engine->clock.motion_frames ? 1u : engine->clock.wait_ms;
+        const lib_u32 delay = engine->clock.motion_frames ? 1u : runos_frame_wait_ms(&engine->clock);
         /* Amortize partition clock transitions until the next edge.
          * Core still caps individual VP entries at 1 ms. DMA, input
          * and stop yield early. Retain polling without a wake timer. */
