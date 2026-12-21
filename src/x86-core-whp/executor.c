@@ -678,8 +678,8 @@ lib_status x86_core_executor_capture_state(const x86_core_executor *executor,
     x86_core_cpu_state *out)
 {
     const WHV_REGISTER_NAME names[] = {WHvX64RegisterCs, WHvX64RegisterRip,
-        WHvX64RegisterRflags};
-    WHV_REGISTER_VALUE values[3];
+        WHvX64RegisterRflags, WHvRegisterInternalActivityState};
+    WHV_REGISTER_VALUE values[4];
 
     if (executor == LIB_NULL || out == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (executor->readiness == WHP_UNAVAILABLE) return LIB_STATUS_INVALID_STATE;
@@ -687,14 +687,18 @@ lib_status x86_core_executor_capture_state(const x86_core_executor *executor,
         *out = executor->halt;
         return LIB_STATUS_OK;
     }
-    if (FAILED(WHvGetVirtualProcessorRegisters(executor->partition, 0u, names, 3u, values)))
+    /* Native APIC handles HLT without an exit. Observe its suspend bit in
+     * the same snapshot without changing the execution stop reason. */
+    const UINT32 count = executor->local_apic ? 4u : 3u;
+    if (FAILED(WHvGetVirtualProcessorRegisters(executor->partition, 0u, names, count, values)))
         return LIB_STATUS_IO_ERROR;
     if (executor->store.dirty) {
         values[1] = executor->store.committed[STORE_IP];
         values[2] = executor->store.committed[STORE_FLAGS];
     }
     *out = (x86_core_cpu_state){values[0].Segment.Selector, (lib_u32)values[0].Segment.Base,
-        values[1].Reg32, values[2].Reg32, executor->readiness != WHP_READY};
+        values[1].Reg32, values[2].Reg32, executor->readiness != WHP_READY ||
+        (executor->local_apic && values[3].InternalActivity.HaltSuspend)};
     return LIB_STATUS_OK;
 }
 
