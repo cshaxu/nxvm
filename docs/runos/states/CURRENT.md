@@ -49,7 +49,28 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 ## Active packet
 
 [T21 S2](../history/M1-T21-display.md#s2-evidence) closed after 6da33a313.
-[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) and [T23 S8](../history/M1-T23-xp.md#s8-hardware-waits) closed with [S9 joint acceptance](../history/M1-T23-xp.md#s9-joint-acceptance) after f9212241d. T23 closed after [S10](../history/M1-T23-xp.md#s10-build-dependency-correction) at 47319285d. [S11 common default board](../history/M1-T23-xp.md#s11-common-default-board) closed after 5d5ffaa67 with a one-time recheck exception. [S12 timing](../history/M1-T23-xp.md#s12-boot-and-shutdown-timing) closed. [S13 investigation](../history/M1-T23-xp.md#s13-shutdown-attribution-and-power-off) closed. [S14](../history/M1-T23-xp.md#s14-automatic-service-shutdown) closed. [S15](../history/M1-T23-xp.md#s15-guest-clock-delivery) closed. T23 closed after [S16 installed disk maintenance](../history/M1-T23-xp.md#s16-installed-disk-maintenance). T24 S1 [inventory](../history/M1-T24-execution.md#s1-inventory) closed. S2 [implementation checkpoint](../history/M1-T24-execution.md#s2-implementation-and-joint-checkpoint) delivered through 57dfcbb82. S2 active. QEMU comparison deferred by owner. S9 results retained. XP 9.030 s, SP2 12.115 s with owner-accepted native retry. M1 remains open.
+[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) and [T23 S8](../history/M1-T23-xp.md#s8-hardware-waits) closed with [S9 joint acceptance](../history/M1-T23-xp.md#s9-joint-acceptance) after f9212241d. T23 closed after [S10](../history/M1-T23-xp.md#s10-build-dependency-correction) at 47319285d. [S11 common default board](../history/M1-T23-xp.md#s11-common-default-board) closed after 5d5ffaa67 with a one-time recheck exception. [S12 timing](../history/M1-T23-xp.md#s12-boot-and-shutdown-timing) closed. [S13 investigation](../history/M1-T23-xp.md#s13-shutdown-attribution-and-power-off) closed. [S14](../history/M1-T23-xp.md#s14-automatic-service-shutdown) closed. [S15](../history/M1-T23-xp.md#s15-guest-clock-delivery) closed. T23 closed after [S16 installed disk maintenance](../history/M1-T23-xp.md#s16-installed-disk-maintenance). T24 S1 [inventory](../history/M1-T24-execution.md#s1-inventory) closed. S2 [implementation checkpoint](../history/M1-T24-execution.md#s2-implementation-and-joint-checkpoint) delivered through 57dfcbb82. S2 transferred remaining qualification to S3. S3 active. QEMU comparison deferred by owner. S9 results retained. XP 9.030 s, SP2 12.115 s with owner-accepted native retry. M1 remains open.
+
+### M1 T24 S3 continuation cost and joint qualification
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S2 P5 eb89ce828. |
+| Admission And Approval | Owner authorizes code completion followed by one joint RunOS Large and installed XP measurement. |
+| Objective | Combine proposed short execution, port coverage, scheduling and joint review in one delivery. Reduce hardware crossings using shared CPU operations. |
+| Non-goals | No guest, ROM, HAL, API, Soft, frozen or time-policy changes. |
+| Reference Baseline | [S2 measurement](../history/M1-T24-execution.md#s2-installed-guests), S16 and S1. |
+| Candidate Proposal | [Ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). |
+| Files And ABI Surface | Shared private WHP executor, matching tests and manifests. NXVM publishes affected PC WHP products. runos owns preview and records. No ABI change. |
+| Applicable Rules | S2 reading set, execution and source policy. |
+| Verification | Windows affected build, unit and release, RunOS integrations only, installed XP and SP2 serialized. P1 packet, Shared P2, NXVM P3, runos P4 preview, P5 evidence. |
+| Expected Markers | Correct partial registers, one transfer per arbitration, fault restart, no stale translation, menu, guest power, exit and service costs. |
+| Asset Needs | Existing installed disks on Overlay. RunOS owns temporary build/t24 work until exit. |
+| Reporting Requirements | Separate diagnostic and preview. Compare XP to historical records. No unsupported parity claim. |
+| Stop Conditions | Incorrect access, hidden failure, unaccounted regression or uncertain ownership. |
+| Exit Criteria | Preserve S2 gates and all joint obligations. Disclose unmet challenges. |
+| Original Owner Request | Prioritize software executor cost, reuse shared calculation cores, deliver T24. |
+| Similar-Issue Sweep | Isolated, paired, repeated, mixed I/O, MMIO, gating, map changes, IRQ, reset and shutdown. |
 
 ### M1 T24 S2 scalar port execution
 

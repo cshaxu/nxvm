@@ -164,3 +164,14 @@ comparable guest benefit before closure. No parity credit. RunOS owns
 the 656074 bytes of logs and selected images in build/t24 until evidence
 archival. Cleared temporary programs, copied ROMs, scratch configs and
 raw frames after exit. No extra guest disk.
+
+### S2 transfer to S3
+
+P5 eb89ce828. The owner approved one combined code-first delivery.
+P2 through P4 are functional deliveries. Carry unresolved gain and
+coverage into S3 without granting acceptance credit. S2 XP counts:
+79137 PIC mask writes, 39430 IDE status reads, 37326 PM reads and
+20238 PCI address writes. T23 site logs show zero instruction bytes
+in the recorded scalar samples. A missing lookahead cannot establish
+that a site is isolated. The 97000 sample already demonstrated that
+fewer PIC exits need not improve latency. Do not replay that build.

@@ -118,7 +118,7 @@ S9 XP 9.030 s. SP2 12.115 s included the accepted native wait.
 S11 XP 11.826 s and SP2 14.971 s remain single observations. S12 confirmed XP S5 twice.
 [S14](../history/M1-T23-xp.md#s14-automatic-service-shutdown) closed. [S15](../history/M1-T23-xp.md#s15-guest-clock-delivery) closed. [S16](../history/M1-T23-xp.md#s16-installed-disk-maintenance) closed T23 with installed SP2 APM and XP S5 verified. Measure early and settled shutdown with automatic NtmsSvc and keep the XP CPU evidence for paired performance work.
 
-[T24 active](CURRENT.md#m1-t24-s2-scalar-port-execution). [WHP I/O and VGA execution](../proposals/m1-whp-io-vga.md) aims for per-metric QEMU parity. Optimize scalar ports, bounded continuations, VGA device processing and Machine scheduling on both installed guests.
+[T24 active](CURRENT.md#m1-t24-s3-continuation-cost-and-joint-qualification). [WHP I/O and VGA execution](../proposals/m1-whp-io-vga.md) aims for per-metric QEMU parity. Optimize scalar ports, bounded continuations, VGA device processing and Machine scheduling on both installed guests.
 
 1. [Native Windows 2000 and XP device performance](../proposals/m1-native-devices.md) — prove and optimize host device paths with stock drivers, display first.
 2. Windows 2000 and XP — paired performance trials and measured fixes.
