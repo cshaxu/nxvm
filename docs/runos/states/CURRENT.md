@@ -49,7 +49,28 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 ## Active packet
 
 [T21 S2](../history/M1-T21-display.md#s2-evidence) closed after 6da33a313.
-[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) and [T23 S8](../history/M1-T23-xp.md#s8-hardware-waits) closed with [S9 joint acceptance](../history/M1-T23-xp.md#s9-joint-acceptance) after f9212241d. T23 closed. XP 9.030 s, SP2 12.115 s with owner-accepted native retry. No active technical packet. M1 remains open.
+[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) and [T23 S8](../history/M1-T23-xp.md#s8-hardware-waits) closed with [S9 joint acceptance](../history/M1-T23-xp.md#s9-joint-acceptance) after f9212241d. T23 reopened for S10. S9 results retained. XP 9.030 s, SP2 12.115 s with owner-accepted native retry. M1 remains open.
+
+### M1 T23 S10 build dependency correction
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective. Latest numeric T23 closed at b81f62ae7. No successor admitted. |
+| Admission And Approval | Owner explicitly reopened T23 after S9 to correct excessive build invalidation. Shared and RunOS only within this boundary. No rule exceptions. |
+| Objective | Contain the rebuild and relink impact of the T23 sector input and budget wake changes for consumers that do not use them. |
+| Non-goals | No general T604 redesign, new runtime dispatch, guest tuning, timestamp bypass, frozen edits or queue reorder. |
+| Reference Baseline | [S9 acceptance](../history/M1-T23-xp.md#s9-joint-acceptance). Of 411 retry links, 403 were first attempts and eight repeated product links. Of 395 successful first-time checks, 391 linked a Base variant. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md). Trace actual includes and archive membership. Narrow optional port declarations and isolate pure CPU checks from unrelated Machine link inputs where proven safe. |
+| Files And ABI Surface | Relevant non-frozen Core, Board, RunOS and matching test headers and build descriptions. Preserve public contracts, Soft/WHP interchangeability and independent packages. |
+| Applicable Rules | [Execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [seven gates](../../rules/CODING.md#seven-review-gates), [documentation](../../rules/DOCUMENT.md) and [media](../etc/operations/policy/source-policy.md#local-test-disks). |
+| Verification | Use existing S9 logs and Ninja graphs. Check dependency propagation and affected paths before one combined Windows qualification at code completion. Both applicable ABIs, RunOS-only integration, frozen identities, manifests, release and preview checks. |
+| Expected Markers | Account for header fan-out, object rebuilds, library-only relinks, stamp refresh and incomplete work separately. Prove true consumers still rebuild. Check sector transfers, wake and both graphical desktops. |
+| Asset Needs | Canonical installed disks in Overlay only. Keep 275 GiB free on O: and retain Ninja and ccache. |
+| Reporting Requirements | Per ABI and component report compile and link counts, wall time, residual dependencies and actual preview SHA-256. Retain failure evidence and verify remote by owner. |
+| Stop Conditions | Missing dependency proof, stale outputs, changed device or CPU behavior, lost coverage, frozen drift or space risk. |
+| Exit Criteria | Demonstrate reduced unrelated invalidation, explain residuals, pass affected gates, verify preview, clean temporary outputs and reclose T23 before any successor. |
+| Original Owner Request | Reopen T23 and add S10 for build governance. |
+| Similar-Issue Sweep | Check port, runtime, executor and HDC interfaces across both backends, trained and untrained archives, CPU-only tests and product entries. |
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
