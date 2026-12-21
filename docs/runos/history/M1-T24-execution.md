@@ -926,3 +926,138 @@ receipt or automatic baseline credit. Eight frozen trees unchanged.
 RunOS retains compact receipts, failure logs, counters and two menu
 PNGs under build/t24s8, t24s8f and t24s8z for audit until evidence
 rotation. Temporary binaries, guest directories and raw frames removed.
+
+## S9 and S10 joint acceptance
+
+Corrective S9 P1 6a82889a8 and S10 P1 48998394f. Owner requested
+one joint qualification after implementation, no control runs. S9
+delivers with S10. No public ABI, firmware, driver, disk, Soft,
+historical timing or frozen changes.
+
+### PCI and MMIO attribution
+
+Compared existing site traces to the corrective probe before the final
+DS restore extension. Counts include both native and continued accesses
+to CF8 through CFF. A native exit is a return from WHP, not a new
+logical device operation. A speculative tail that fails after a useful
+pair no longer penalizes the next 127 probes of its opening port.
+
+| Access | XP | SP2 |
+| --- | ---: | ---: |
+| Total before and after | 31962 | 34854 |
+| Native | 26529 to 9743 | 29606 to 13098 |
+| Software | 5433 to 22219 | 5248 to 21756 |
+| First site | 806D66D0, 17189 to 8744 | 8006950C, 18856 to 9122 |
+| Second site | 806D6660, 8531 to 202 | 8006949C, 9908 to 3174 |
+
+The preceding traces also recorded 457 and 98 stops on the SP2
+indirect dispatch jump at 800675E2 from the two sites. The new
+near JMP consumes register or proven ordinary memory. No speculative
+device read. This explains a coverage loss on the observed workload.
+It does not reconstruct unrecorded addresses in earlier releases.
+
+XP traced misses fell from 6547 to 601. The 3996 and 79 stops at
+411442 and 41139E were MOVZX CX from memory. Another 1999 at 22C20
+were real MOV ES from SS:[BP-8]. All three stops disappeared.
+The remaining 512 at C0888 followed VGA BIOS REP MOVSB. Added
+conventional DS restore and selector reads alongside ES for the
+final candidate. Do not assume every tail reaches another access.
+Protected segment loads, SS interrupt inhibition, invalid walks and
+unproved operations remain VP boundaries. Register and RAM extensions
+share sign and width handling. The first DS test exposed a fixture
+leak into the next flat-mode test. Set its DS base explicitly, then
+the original assertions passed.
+
+### Machine service
+
+Keep every IRQ poll and publication. A dirty continuation starts
+without shadow or pending injection. While IF remains clear, arm the
+same notification once without flushing and reading the VP merely to
+discover that delivery is masked. NMI and management input still take
+the live path. At 10 MHz one counter tick is one timer unit. Other
+frequencies retain ceiling conversion.
+
+Instrumented service slice less scheduled execution (including time
+publication, device work and measurement) was 402.52 to 404.66 ms
+for XP and 518.60 to 529.15 ms for SP2. Per turn that is about 785
+to 786 ns and 550 to 530 ns respectively. This does not establish
+a general Machine speedup. Do not cache a deadline over a device
+mutation or defer interrupts across transfers.
+
+### Qualification and correction
+
+Windows RunOS Large run-a2dd31d1-a9e2-43a1-a744-cb6d851d9fbf took
+72.796 s and passed all 33 cases. Its four candidates are superseded.
+XP and SP2 menu times were 9.313 and 13.281 s. Power-off took 4.656
+and 20.797 s. Diagnostic native exits fell to 175289 and 117900.
+MMIO reached 48795/49155 and 157883/158955. But port misses grew
+from 7307 and 9721 to 25775 and 24467. Handler totals were 87.175
+and 79.205 ms. SP2 regressed by 7.223 ms. A successful prefix
+could repeatedly decode the same terminal instruction.
+
+Shared the bounded tail history between real DX and protected scalar
+traffic. Check the committed successor address before suppressing
+lookahead. Probe again after seven matching tails. Never reuse an
+operand, mapping or device value. First misses retain their original
+probe intervals. A repeated six-transfer test checks every value and
+completion before the second HLT probe is avoided. Requalify changed
+WHP objects and dependents only. No control or warm-up runs.
+
+### S10 installed guests
+
+Final Windows RunOS Large run-b58f3716-4a21-4771-a757-00a092317765
+against d0d1e85a2, publication run-9172737e-7f00-456a-ba3a-d40bba14750c.
+54.287 s including 9.071 s build and 29.792 s tests. All 33 passed
+(4 WHP, 1 Soft, 6 RunOS units, 1 check, 21 RunOS integrations).
+No other App integration. Preview SHA-256
+127880b2a18833cdddc9d947150dda5e316f1f5599a25eeace56f39524243c49.
+Serial Overlay, graphical process start through Ctrl-Esc menu,
+confirmation through power-off. Both installed disk hashes unchanged
+within every run. XP input b504bce0 differs from S8. No VHD copies.
+
+| S8 to final | XP | SP2 |
+| --- | ---: | ---: |
+| Linear s | 5.984 to 7.078 | 6.516 to 7.500 |
+| Menu s | 7.812 to 9.110 | 11.094 to 12.390 |
+| CPU to menu s | 7.390 to 8.328 | 7.671 to 9.218 |
+| Input ms | 46 to 32 | 203 to 203 |
+| Power s | 4.766 to 4.766 S5 | 20.859 to 23.140 APM |
+| Diagnostic native exits | 234246 to 189662 | 142131 to 121167 |
+| Native PCI CF8-CFF | 26529 to 11232 | 29839 to 13836 |
+| Direct scalar / total | 158067 / 158067 | 105790 / 105790 |
+| Direct string / total | 26441 / 26441 | 11445 / 11445 |
+| VGA exits | 6865 to 1282 | 2475 to 2172 |
+| VGA SDK callbacks and string SDK exits | 0 and 0 | 0 and 0 |
+| MMIO continued / attempted | 121511 / 122153 | 159005 / 160537 |
+| Ports continued / attempted | 204300 / 213435 | 634176 / 642283 |
+| Scalar ms | 53.309 to 73.076 | 38.373 to 42.909 |
+| String ms | 17.544 to 22.268 | 9.946 to 11.169 |
+| VGA ms | 43.470 to 17.959 | 23.642 to 24.132 |
+| Total native handlers ms | 114.357 to 113.342 | 71.982 to 78.230 |
+
+### S10 disposition
+
+S9 and S10 close for site attribution, bounded execution and service
+accounting. Tail misses fell from 25775 to 9135 and 24467 to 8107.
+XP MMIO rose from 86.32% to 99.47%, SP2 from 98.98% to 99.05%.
+The smaller miss count does not guarantee fewer native exits on every
+workload. The final XP probe had 14373 more exits than the superseded
+candidate, still 44584 below S8. No claim of universal coverage.
+
+One preview observation per final system. Both menu times were about
+1.30 s above S8. About 1.09 and 0.98 s accumulated before the linear
+mode transition. SP2 power took 2.281 s longer. Even unchanged word
+INS counts cost more. The handler differences alone cannot explain
+the wall differences. Workload mix, VP execution and host costs remain
+unseparated. Retain this limitation for paired performance work.
+No demonstrated boot speedup, no QEMU parity claim.
+
+Shared P2 5d2beefc0, NXVM P3 00a4fec74, RunOS P4 69410def5.
+Review 3e8f9e0c encountered the S8 pending field collision. Verified
+the remote P1 and exact rebuilt paths, separated pending outputs in
+memory, verified inputs and graph hashes and used repository handoff
+review and commit-push for each owner. Original receipts unchanged.
+All eight frozen trees match 312e4595. Five disks only. Removed raw
+frames, temporary tools, objects and staged binaries. RunOS retains
+compact logs and final menu captures under build/t24s10r until
+evidence rotation. No successor admitted.
