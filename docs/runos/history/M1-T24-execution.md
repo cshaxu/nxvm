@@ -1792,3 +1792,73 @@ Removed c through h diagnostic builds, raw frames and disposable boots
 after exit. RunOS retains compact counters, logs, compressed timelines
 and release menu images in build/t24s14[c-h] for S14 review. Remove
 scratch after final evidence transfer. O volume 277.80 GiB free.
+
+### S14 keyboard delivery and visibility
+
+The prior 62 ms ended at a window capture. It included the observer
+waiting 16 ms before each capture and timestamping with GetTickCount64.
+Keep that endpoint separate from high-resolution diagnostics. The first
+test fixture left the 1 ms wait set after the second key. Model the next
+device settlement before asserting the 4 ms interval. The corrected
+pacing check passed including retrigger, expiry and frame phase.
+
+Candidate 85c0c3054b89843352db39449b77ca0036cc08e414c30228761d4a8607a1714f
+keeps the first serial recheck and schedules extra linear samples every
+4 ms for up to 32 ms after a key. Repeated keys extend the window without
+postponing a sample. Keep the normal 60 Hz phase, existing unchanged-frame
+suppression and idle policy. Against S13 RunOS production +27/-5 and
+tests +23. WHP +52/-21 and tests +7 as above.
+
+Windows run-7fba43dd-cb60-4bd9-9b26-28f66d1d1b70, publication
+run-a85eb026-c97e-4042-a2ce-382b63613eeb. Total 61.946 s, build 10.738 s,
+tests 33.765 s, publication 0.110 s. RunOS integrations only.
+Installed disks, Overlay, serial, original menu observer and normal
+power paths. XP menu 7641 ms, CPU 6625 ms, response 32 ms, S5 4766 ms.
+SP2 menu 11250 ms, CPU 7406 ms, response 266 ms, APM 20765 ms.
+XP improved from 62 ms but missed 16 ms. SP2 exceeded the previous
+219 ms and S13 250 ms. One observation cannot isolate all causes.
+
+High-resolution XP observations start before posting Ctrl+Esc and use
+the original pixel criterion. In i the window missed at 27.576 and
+passed at 30.277 ms. In j the four executor deliveries were at 0.30,
+1.61, 3.20 and 4.39 ms, matching guest pixels at 15.67 and visible
+window at 19.082 ms. This excludes a 62 ms keyboard queue delay in that
+observation. It does not guarantee a 16 ms visible menu.
+
+In l the first-open passed at 17.516 ms but the exploratory close
+assertion timed out after 3 s. The initial button hash 3511606775 does
+not model keyboard focus. In m after Escape the menu was gone with zero
+matching menu pixels. Against the initial button 35 of 1508 pixels
+differed along the dotted focus outline. Hash 4279246127 recurred on
+all 20 closes. Pressed hash 2931863613 matched 19/20 first transitions.
+Edge 33 yielded 3347220165 with 18021 matching pixels. Keep that mismatch.
+Transition-only p95 was 13.675/16.828 ms (open/close). Close 22 took
+455.494 ms. No timing breakdown for that outlier.
+
+The n diagnostic required the original exact open hash and accepted
+the observed keyboard-focus or initial closed hash with fewer than
+100 menu-colored pixels. First open 25.208 ms. After first dismissal
+and 6 s settle, 20 opens and closes at 180 ms spacing all passed.
+Median 9.341/8.676 ms, nearest-rank p95 12.838/16.859 ms. Edge 22
+was again slow at 405.174 ms, first changed sample at 401.302 ms.
+
+The o trace added keyboard read and port counters around the same
+window. First open 25.959 ms. All 40 settled transitions passed.
+Open/close p95 13.616/16.161 ms. Close 22 took 522.890 ms.
+Both Esc events arrived by 0.892 ms and native port 60h reads by
+3.405 ms. Scanout continued without changes until 521.203 ms.
+During that edge, 15004 native port exits and 17617 continued port
+observations included 643 accesses at C004h, the PCI IDE PRDT address.
+These are accesses, not a count of completed DMA requests. This
+episode overlaps guest storage activity after delivery. It cannot be
+charged to a delayed keyboard queue or a held host frame. Guest thread
+ownership and the precise cause of the storage burst are unresolved.
+Do not infer a guest service or silently discard the maximum.
+
+Low load required before each diagnostic. One waiting process exited
+before launch, and the first retry had a quoting error. No guest
+started in either case. All booted disks remained unchanged. Preserve
+logs, timelines and selected screenshots for RunOS S14 review in
+build/t24s14i through o. Removed temporary binaries, probes and raw
+frames after exit. Withdrew the four hash-matched release candidates.
+Keep the source changes in progress and S13 published. T24 stays open.
