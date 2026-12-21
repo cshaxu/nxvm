@@ -53,6 +53,27 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 
 T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) closed. T25 open.
 
+### M1 T25 S5 native display qualification
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after [S4](../history/M1-T25-native.md#s4-xp-installation-and-scanline) e7a9ebccd. Combined acceptance pending. |
+| Admission And Approval | Owner continuous T25, retire the obsolete private package and use stock drivers. |
+| Objective | Verify the fixed adapter, mode lifecycle and drawing performance with both installed systems. |
+| Non-goals | No 3D claim, alternate hardware, injected driver, setup shortcut or disk backup. |
+| Reference Baseline | [S4](../history/M1-T25-native.md#s4-xp-installation-and-scanline), T24 and prior desktop measurements. |
+| Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
+| Files And ABI Surface | RunOS P1 packet, P2 package retirement and docs, preview and evidence by owner. No public ABI change. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview gates. |
+| Verification | One combined Windows Large with RunOS integrations only. Check DOS, Setup, mode changes, pause, reset, S5 and independent restarts. |
+| Expected Markers | Both native desktops, responsive Start and no stale frames. |
+| Asset Needs | Five local disks, Overlay diagnostics and 275 GiB free. |
+| Reporting Requirements | Matched drawing, frame and input measurements, time, size, failures, receipts and hashes. |
+| Stop Conditions | Missing evidence, corruption, hidden fallback, regression or asset risk. |
+| Exit Criteria | Qualified stock profiles, display performance and lifecycle evidence, publication and reviewed handoff. |
+| Original Owner Request | High resolution without guest driver installation, documented SP2 depth exception only. |
+| Similar-Issue Sweep | VGA and native transitions, matching firmware, tests, release and packaging references. |
+
 ### M1 T25 S4 installation and device activity
 
 | Field | Required record |
