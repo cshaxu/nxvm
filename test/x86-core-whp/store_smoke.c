@@ -411,20 +411,102 @@ static void scalar(whp_store *store, x86_core_memory_map *map, lib_u8 *ram)
     event.IoPortAccess.InstructionBytes[2] = 0x6du;
     registers[IP].Reg32 = 0x109u;
     registers[1].Reg32 = 256u;
+    whp_store_observe(store, &event);
+    store->length = 3u;
     lib_test_assert(whp_store_input(store, LIB_NULL, 0x4200u));
     ram[0x114u] = 0xf4u;
-    whp_store_observe(store, &event);
     lib_test_assert(!next(store, map) && ram[0x4000u] == 1u && completions == 1u);
     lib_test_assert(registers[IP].Reg32 == 0x10cu && !registers[1].Reg32 &&
         registers[7].Reg32 == 0x4200u);
     registers[IP].Reg32 = 0x109u;
     registers[1].Reg32 = 256u;
+    whp_store_observe(store, &event);
+    store->length = 3u;
     lib_test_assert(whp_store_input(store, LIB_NULL, 0x4400u));
     ram[0x114u] = 0xecu;
-    whp_store_observe(store, &event);
     lib_test_assert(next(store, map) && completions == 2u && !store->remaining);
     lib_test_assert(registers[IP].Reg32 == 0x115u && ram[0x4000u] == 0x21u);
     store->bus = LIB_NULL;
+}
+
+/* One stream retires only its own indices. 16-bit address overrides
+ * preserve the high halves even with a 32-bit operand. */
+static void string_case(lib_u8 opcode, lib_u8 width, lib_bool wide, lib_bool reverse,
+    lib_u8 mode)
+{
+    const lib_bool port = opcode < 0x70u;
+    const lib_bool source = opcode == 0xa4u || opcode == 0x6eu;
+    const lib_bool target = opcode != 0x6eu;
+    const lib_bool flat = mode == 1u || mode == 3u;
+    const lib_bool vm = mode == 2u;
+    const lib_u32 high = wide ? 0u : 0x12340000u;
+    const lib_u32 limit = flat ? LIB_UINT32_MAX : 65535u;
+    WHV_RUN_VP_EXIT_CONTEXT e = {0};
+    e.ExitReason = port ? WHvRunVpExitReasonX64IoPortAccess : WHvRunVpExitReasonMemoryAccess;
+    e.VpContext.Cs.Attributes = flat ? 0xc09bu : 0x9bu;
+    e.VpContext.Cs.Limit = limit;
+    e.VpContext.ExecutionState.Cr0Pe = mode != 0u;
+    e.VpContext.ExecutionState.Cpl = vm ? 3u : 0u;
+    e.VpContext.Rflags = (vm ? 0x23002u : 2u) | (reverse ? 0x400u : 0u);
+    registers[FLAGS].Reg64 = e.VpContext.Rflags;
+    registers[1].Reg32 = high + 3u;
+    registers[6].Reg32 = high + 0x1200u;
+    registers[7].Reg32 = high + 0x2200u;
+    registers[DS].Segment = (WHV_X64_SEGMENT_REGISTER){
+        .Selector = mode == 3u ? 0x23u : flat ? 16u : 0u, .Limit = limit,
+        .Attributes = mode == 3u ? 0xc0f3u : flat ? 0xc093u : vm ? 0xf3u : 0x93u};
+    registers[ES] = registers[DS];
+    lib_u8 *code = port ? e.IoPortAccess.InstructionBytes : e.MemoryAccess.InstructionBytes;
+    lib_u8 n = 0u;
+    if (reverse) code[n++] = 0xf3u;
+    if (width != 1u && (width == 4u) != flat) code[n++] = 0x66u;
+    if (wide != flat) code[n++] = 0x67u;
+    if (!reverse) code[n++] = 0xf3u;
+    code[n++] = opcode + (width != 1u);
+    if (port) {
+        WHV_X64_IO_PORT_ACCESS_CONTEXT *io = &e.IoPortAccess;
+        io->InstructionByteCount = n;
+        io->AccessInfo.StringOp = io->AccessInfo.RepPrefix = 1u;
+        io->AccessInfo.IsWrite = source;
+        io->AccessInfo.AccessSize = width;
+        io->Ds = io->Es = registers[ES].Segment;
+        io->Rsi = registers[6].Reg32;
+        io->Rdi = registers[7].Reg32;
+        io->Rcx = registers[1].Reg32;
+    } else {
+        e.MemoryAccess.InstructionByteCount = n;
+        e.MemoryAccess.AccessInfo.GpaUnmapped = 1u;
+        e.MemoryAccess.AccessInfo.AccessType = WHvMemoryAccessWrite;
+        e.MemoryAccess.Gpa = 0x2200u;
+    }
+    whp_store store = {0};
+    whp_string plan = {0};
+    lib_test_assert(whp_string_prepare(&store, LIB_NULL, &e, &plan));
+    const lib_u32 delta = reverse ? 0u - 3u * width : 3u * width;
+    if (opcode == 0xa4u) {
+        whp_string read = {0};
+        e.MemoryAccess.AccessInfo.AccessType = WHvMemoryAccessRead;
+        e.MemoryAccess.Gpa = 0x1200u;
+        lib_test_assert(whp_string_prepare(&store, LIB_NULL, &e, &read));
+        lib_test_assert(read.count == (mode ? 1u : 3u));
+    }
+    lib_test_assert(plan.width == width && plan.count == 3u && plan.used == 2u + source + target);
+    lib_test_assert(plan.values[0].Reg32 == n && plan.values[1].Reg32 == high);
+    if (source) lib_test_assert(plan.source == 0x1200u &&
+        plan.values[2].Reg32 == high + 0x1200u + delta);
+    if (target) lib_test_assert(plan.target == 0x2200u &&
+        plan.values[plan.used - 1u].Reg32 == high + 0x2200u + delta);
+}
+
+static void string_matrix(void)
+{
+    const lib_u8 ops[] = {0xa4u, 0xaau, 0x6cu, 0x6eu};
+    lib_memory_set(registers, 0, sizeof(registers));
+    for (lib_u8 i = 0u; i < sizeof(ops); ++i)
+        for (lib_u8 width = 1u; width <= 4u; width *= 2u)
+            for (lib_u8 mode = 0u; mode < 4u; ++mode)
+                for (lib_u8 variant = 0u; variant < 4u; ++variant)
+                    string_case(ops[i], width, variant & 1u, variant >= 2u, mode);
 }
 
 static void calculations(void)
@@ -818,6 +900,7 @@ int main(void)
     real_outputs(map, (lib_u8 *)ram);
     scalar(&store, map, (lib_u8 *)ram);
     calculations();
+    string_matrix();
     cursor(&store, map, ram);
     helper(map, ram);
     indirect(map, ram);

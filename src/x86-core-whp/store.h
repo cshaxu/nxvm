@@ -21,7 +21,7 @@ enum { STORE_IP = 8, STORE_FLAGS };
 typedef struct whp_store {
     lib_u32 remaining;
     /* Lossy site hints select probes only. Never reuse bytes or mappings. */
-    lib_u8 defer_probe, defer_port, delay[64];
+    lib_u8 defer_probe, defer_port, delay[64], tail_delay[64];
     lib_u8 site;
     lib_bool scalar_port, partial, real_dx;
     lib_u32 instruction, code_base;

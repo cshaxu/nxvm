@@ -117,6 +117,12 @@ static lib_status memory(void *owner, lib_u32 address, lib_u8 bytes,
     lib_bool write, lib_u8 *data)
 {
     fixture *test = owner;
+    if (test->moving && write && bytes == 4u) {
+        lib_test_assert(address == 0x2000u + 4u * test->filled);
+        lib_test_assert(data[0] == 0x20u && data[1] == 7u && data[2] == 0x20u && data[3] == 7u);
+        ++test->filled;
+        return LIB_STATUS_OK;
+    }
     if (test->moving && write && bytes == 2u) {
         lib_test_assert(address == 0x2ffcu + test->filled * 2u);
         lib_test_assert(data[0] == 0x34u && data[1] == 0x12u);
@@ -966,6 +972,17 @@ int main(void)
     lib_u32 saved_ip;
     lib_memory_copy(&saved_ip, ram + 0x608u, sizeof(saved_ip));
     lib_test_assert(saved_ip == 0x100u + sizeof(fill) - 1u && ram[0x3000u] == 0x34u);
+    /* Protected-mode 80 x 25 text clear in one REP STOSD. */
+    static const lib_u8 text_fill[] = {
+        0xb8,16,0,0,0,0x8e,0xc0,0xb8,0x20,7,0x20,7,
+        0xbf,0,0x20,0,0,0xb9,0xe8,3,0,0,0xf3,0xab,0xf4
+    };
+    protected_entry(ram);
+    lib_memory_copy(ram + 0x40u, text_fill, sizeof(text_fill));
+    test.filled = 0u;
+    lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER && test.filled == 1000u);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
     test.moving = LIB_FALSE;
     check_scalar_ports(&test);
     check_port_events(&test);
