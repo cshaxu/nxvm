@@ -240,3 +240,27 @@ No guest changes. Offsets below are RVAs for that image only.
 
 Apply the exception only to the first desktop color depth on SP2.
 Retain the 32-bit mode, original XP requirement and real device gates.
+
+### S4 installed media replacement
+
+Before replacement the existing SP2 desktop was also exercised in
+Overlay. Selecting true color in Display Properties produced format 6
+at 1280 by 1024 with stride 1280. The mode change dialog and subsequent
+screen were captured locally. This proves the selectable depth separately
+from Setup's automatic format 4. No manual selection counts toward the
+first desktop gate.
+
+The owner discarded both old installed samples and approved recreating
+each installed target directly from its corresponding setup asset with
+no backup. Before starting WINNT, full SHA-256 readback matched the
+source for both targets.
+
+| Source | Bytes | SHA-256 before Direct installation |
+| --- | ---: | --- |
+| win2k_setup.vhd | 2111865344 | 09665539a6e0dfe386a87d843d4f9e21d8e89691f3bd4926a5ff9163a97d6464 |
+| winxp_setup.vhd | 4294967808 | 400b724e607dec3a23c51aac34bc8a05192a6c4c548f17b6796eefe45aed63a2 |
+
+Only the installed targets receive Setup writes. The prior XP Overlay
+copy was stopped before installation and receives no acceptance credit.
+Keep five assets, the 275 GiB free-space floor and Overlay for later
+checks. Replace the installed test pin only after clean shutdown.
