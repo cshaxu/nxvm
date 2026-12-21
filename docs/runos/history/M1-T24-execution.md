@@ -812,3 +812,117 @@ build/t24s7* for RunOS evidence review, plus normal receipts and caches.
 
 Shared P2 8b8cfb053, NXVM P3 e7e8c01c6, MyRaidenII P4 50319794a,
 RunOS P5 7d7f07722. All four pushes verified. P6 closes T24.
+
+## S8 symmetric strings and dispatch
+
+Corrective after 8c0674c20. P1 8f5eaa7ce, Shared P2 1fc77b19f, NXVM P3
+511948e64, runos P4 d0d1e85a2 and this P5. One joint Windows scope for all
+three workstreams. No new App integration, guest settings, media, public
+API, Soft changes or frozen edits.
+
+S7 SP2 diagnostic at 00312F24 identified four F3 AB exits, not four
+thousand exits. Each clears an 80 by 25 text screen at B8000 through
+B8F9F with 1000 doublewords. The SDK called the device for each word
+pair. The earlier direct fill recognized only a 16-bit shape.
+
+One shared decode and page plan now handles MOVS, STOS, INS and OUTS.
+Use Base prefix semantics, 1/2/4-byte elements, 16/32-bit addresses,
+DF, low-half updates and the actual decoded length. Validate the first
+physical address and permissions before dispatch. Keep restart IP on
+a partial transfer. Limit a protected MOVS from MMIO to one element
+when destination writes could affect translation. Preserve ordered
+effects and existing input-word batching. Never retry a partially
+executed device access through the SDK. Unsupported segments, special
+state and split elements still require architectural emulation.
+Use the same flat data descriptor rule as ordinary accesses. The
+intermediate trace found eight OUTSB to PIC ports 20/21 on each OS
+and 2 XP / 81 SP2 REP INSW at 1F0 with C0F3 data descriptors. Keeping
+the narrower check would have missed those valid kernel operations.
+
+DX continuation admits word operands. A failed successor shortens later
+speculation at that site without skipping any I/O or caching reads.
+Reuse known retired register state for budget capture and an armed
+interrupt window with IF clear. Keep NMI, side effects, map and device
+arbitration live. Machine policy and guest time remain unchanged.
+
+### S8 acceptance
+
+192 string matrix cases include real, VM86 and two protected data
+descriptors. A real WHP protected-mode REP STOSD test checks every
+address and both character/attribute pairs for all 1000 writes in
+one transfer followed by HLT. Store, executor and deadline probes,
+dependency DAG and component manifests checked.
+
+Preserved failures. 8b5b9e97 and 074523a2 exposed a race in the ATA
+test. IDENTIFY leaves a pending final sector. A command while BSY is
+ignored. A failure-only trace saw 80 then 50 after NOP instead of 41
+and error 04. Wait for ready using the existing bounded status loop,
+assert BSY/DRQ/ERR clear before NOP and retain all geometry, error,
+IRQ, reset and persistence checks. No controller timing change.
+73846c32 refused reuse after the assembly changed. 8b5b9e97 graphics
+and 10b91ab9 linear also reported VP status 5 reason 7 before display.
+Isolated traces passed. 7bf32adb resumed linear successfully. The
+signature previously occurred in T22 and T23. Its intermittent cause
+is unconfirmed. Keep this distinct from the proven ATA race.
+
+Final receipt run-e9c53e10-0ee4-41a8-8768-515805e9ab8a, publication
+run-585de30c-c999-4af6-97fc-abc7702f3a05 from scope 7d7f07722.
+All 33 passed together including all 21 RunOS integrations, other
+App integrations excluded. 49.788 s including build phase 8.861 s
+and tests 26.418 s. Three NXVM WHP products and RunOS published.
+RunOS SHA-256 de6718de8f407337a83c4fdfb5ff05d2d4622c1dc851b57d4223f31f25276473.
+
+### S8 installed guests
+
+Serial Overlay on installed XP SP3 and Windows 2000 SP2, normal graphics,
+unchanged SHA-256 before/after. Release process creation through verified
+Ctrl+Esc menu, then normal power off from confirmation. Separate diagnostic
+build through menu as in S7. Handler QPC excludes continuation, later flush
+and VP time. Counts are exits or callbacks as labeled, not instructions.
+
+| S7 to S8 | XP | SP2 |
+| --- | ---: | ---: |
+| Linear s | 6.343 to 5.984 | 7.359 to 6.516 |
+| Menu s | 8.281 to 7.812 | 12.078 to 11.094 |
+| CPU to menu s | 7.703 to 7.390 | 8.953 to 7.671 |
+| Input ms | 31 to 46 | 234 to 203 |
+| Power s | 4.797 to 4.766 S5 | 20.782 to 20.859 APM |
+| Native exits | 235396 to 234246 | 141029 to 142131 |
+| Direct scalar / total S8 | 197595 / 197595 | 126726 / 126726 |
+| Direct string port / total S8 | 26441 / 26441 | 11445 / 11445 |
+| Scalar ms | 71.230 to 53.309 | 51.821 to 38.373 |
+| ns per scalar | 359 to 270 | 414 to 303 |
+| String port ms | 15.048 to 17.544 | 13.334 to 9.946 |
+| VGA exits | 6931 to 6865 | 2644 to 2475 |
+| VGA ms | 43.909 to 43.470 | 25.322 to 23.642 |
+| VGA SDK callbacks | 0 to 0 | 4000 to 0 |
+| String port SDK exits | 11 to 0 | 90 to 0 |
+| All handler ms | 130.224 to 114.357 | 90.502 to 71.982 |
+| Port continuation hits / attempts S8 | 235479 / 242786 | 622220 / 631941 |
+| MMIO hits / attempts S8 | 42077 / 48746 | 177775 / 179603 |
+| Budget cursor hits S8 | 3497 | 2903 |
+
+### S8 disposition
+
+The four SP2 text fills went through the common doubleword path.
+Both traces recorded zero VGA SDK callbacks and zero string port
+SDK exits. This is coverage of the observed guests, not all x86
+instructions. Native exits and device callbacks remain necessary.
+Do not equate this with matched QEMU performance.
+
+One observation per final guest. Handler totals fell 12.2% and 20.5%.
+XP string time increased 2.496 ms, with word inputs dominant (15.433 ms
+in S8). The diagnostic includes device service. It cannot attribute
+the difference to one cause. XP input was 15 ms later. SP2 native
+exits rose 1102 despite fewer VGA exits, with 1459 more scalar exits.
+SP2 power was 77 ms later. Both menus and CPU times improved. Keep the
+native SP2 wait and retain the actual measurements for paired work.
+
+Review c53a9c39 met the S5 pending field collision again. Verified the
+exact four output paths and pushed P1, separated them in memory from
+pending Git parent and used repository handoff with graph, input,
+publication, staged tree, parent and actual remote checks. No edited
+receipt or automatic baseline credit. Eight frozen trees unchanged.
+RunOS retains compact receipts, failure logs, counters and two menu
+PNGs under build/t24s8, t24s8f and t24s8z for audit until evidence
+rotation. Temporary binaries, guest directories and raw frames removed.
