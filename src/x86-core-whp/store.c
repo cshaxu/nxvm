@@ -1138,6 +1138,10 @@ static enum operand_route route_memory(whp_store *s, WHV_PARTITION_HANDLE partit
             if (!distinct(&updates[i], walk)) return STOP_GRANT;
     }
     op->address = walk->physical;
+    /* WHP handles the local APIC in the VP. A translated TPR access can
+     * follow a port or MMIO exit without a Machine provider. Stop before
+     * committing even the staged prefix and let the VP arbitrate it. */
+    if ((op->address & ~4095u) == 0xfee00000u) return STOP_GRANT;
     const lib_bool original = !s->port && !((op->address ^ s->destination) & ~4095u);
     if (original || (mixed && !walk->region.backing)) {
         if (op->stack) return STOP_GRANT;

@@ -7,6 +7,7 @@
 static WHV_REGISTER_VALUE registers[19];
 static lib_u32 stack_walks, fetches;
 static lib_u32 transfers, address, reduced_get, reduced_set;
+static lib_bool apic_page, apic_translated;
 static lib_bool denied, deny_execute, reload, general;
 
 HRESULT WINAPI __wrap_WHvGetVirtualProcessorRegisters(WHV_PARTITION_HANDLE partition,
@@ -63,6 +64,10 @@ HRESULT WINAPI __wrap_WHvTranslateGva(WHV_PARTITION_HANDLE partition, UINT32 vp,
     if (denied && (flags & WHvTranslateGvaFlagValidateWrite)) return E_FAIL;
     result->ResultCode = WHvTranslateGvaResultSuccess;
     *physical = va;
+    if (apic_page && (va >> 12) == 5u) {
+        *physical = 0xfee00000u + (va & 4095u);
+        apic_translated = *physical == 0xfee00080u;
+    }
     return S_OK;
 }
 
@@ -678,6 +683,31 @@ static lib_bool resume(whp_store *s, x86_core_memory_map *map)
     return hit;
 }
 
+static void local_apic(x86_core_memory_map *map, lib_u32 *ram)
+{
+    const x86_core_port_bus ports = {input, complete};
+    /* INC EAX, then MOV EAX,[EDI] or MOV [EDI],EAX through a TPR alias. */
+    lib_u8 *code = (lib_u8 *)ram + 0x109u;
+    lib_u32 *pte = ram + 0x3000u / 4u + 5u;
+    const lib_u32 saved = *pte;
+    *pte = 0xfee00063u;
+    apic_page = LIB_TRUE;
+    for (unsigned i = 0; i < 2u; ++i) {
+        whp_store s = {.bus = &ports};
+        code[0] = 0x40u;
+        code[1] = i ? 0x89u : 0x8bu;
+        code[2] = 0x07u;
+        seed(&s);
+        registers[7].Reg32 = 0x5080u;
+        apic_translated = LIB_FALSE;
+        lib_test_assert(!resume(&s, map) && !transfers);
+        lib_test_assert(apic_translated);
+        lib_test_assert(registers[IP].Reg32 == 0x109u && registers[0].Reg32 == 32u);
+    }
+    apic_page = LIB_FALSE;
+    *pte = saved;
+}
+
 static void helper(x86_core_memory_map *map, lib_u32 *ram)
 {
     /* PUSH [arg], CALL across page, MOV [EDI],AL. The helper reads
@@ -1249,6 +1279,7 @@ int main(void)
     layout_identity();
     string_matrix();
     cursor(&store, map, ram);
+    local_apic(map, ram);
     helper(map, ram);
     overlap(map, ram);
     exchange_add(map, ram);
