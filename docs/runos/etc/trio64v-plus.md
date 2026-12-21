@@ -119,7 +119,7 @@ access during P6. Me INF scratch removed after digest verification.
    PCI command gating assumes an I/O BAR for I/O enable. Review VGA
    port decode separately. The [RunVid device](../../../src/app-runos/board/display.c)
    has a different identity, class, pixel BAR and mode control.
-   [RunVid](../../../src/app-runos/guest/runvid.c) explicitly requests
+   [RunVid](../history/M1-T21-display.md#s1-evidence) explicitly requests
    5255:0004. Do not claim it can bind to 5333:8811. Keep it deployed
    until migration, rollback and boot/display recovery qualify.
 3. Default to legacy operation. The inbox driver never needs the extra

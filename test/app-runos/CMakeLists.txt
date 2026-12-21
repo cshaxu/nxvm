@@ -27,10 +27,6 @@ add_test(NAME runos.governance
 set_tests_properties(runos.governance PROPERTIES LABELS "runos;governance" TIMEOUT 60)
 
 if(TARGET runos)
-    if(MINGW)
-        add_test(NAME runos.runvid COMMAND "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_SOURCE_DIR}/guest/package.cmake")
-        set_tests_properties(runos.runvid PROPERTIES LABELS "runos;unit" TIMEOUT 60)
-    endif()
     add_executable(runos-scanout-check machine/scanout.c $<TARGET_OBJECTS:runos-scanout-objects>)
     target_include_directories(runos-scanout-check PRIVATE ../../src/app-runos)
     target_link_libraries(runos-scanout-check PRIVATE emulator-machine x86-core-base)

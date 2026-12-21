@@ -249,7 +249,7 @@ No product speed or universal inbox claim follows from this design.
 ## One adapter across guest generations
 
 The current [display device](../../../src/app-runos/board/display.c) uses
-`5255:0004`, a linear BAR and a control BAR for [RunVid](../../../src/app-runos/guest/runvid.inf).
+`5255:0004`, a linear BAR and a control BAR for [RunVid](../history/M1-T21-display.md#s1-evidence).
 The [PCI bus](../../../src/app-runos/board/pci_interface.h) has one function
 per slot. [Firmware](../../../src/app-runos/firmware/firmware.c) loads an ISA
 VGA ROM. Replacing an ID does not implement another card.

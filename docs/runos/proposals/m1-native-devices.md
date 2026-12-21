@@ -39,7 +39,7 @@ regression. S4 retains the other devices below.
 
 | Interface | Evidence at admission | Decision and next proof |
 | --- | --- | --- |
-| VGA and RunVid | Current [INF](../../../src/app-runos/guest/runvid.inf) binds 5255:0004 to runvid.sys and framebuf. | Record actual service and active surface per installed disk. Preserve firmware VGA, Setup, reset and power transitions. |
+| VGA and RunVid | The [legacy INF](../history/M1-T21-display.md#s1-evidence) bound 5255:0004 to runvid.sys and framebuf. | Record actual service and active surface per installed disk. Preserve firmware VGA, Setup, reset and power transitions. |
 | ATI 1002:4749 | [Both media](../etc/rage-pro-pci.md) match. | First stock candidate. Require real BIOS, hardware and guest evidence. |
 | Cirrus 1013:00B8 | Both media report matching models. | Alternate if S3 cannot qualify. Determine BARs, VGA extensions, banking, linear aperture, available memory, pitches and blitter operations from the driver contract. Check visible modes against the existing desktop before choosing. |
 | S3 5333:8811 | Common model match across five inspected packages. | Alternate after ATI. See [Trio64V+ 765 REV_40](../etc/trio64v-plus.md), retaining 764 as an alternate. Verify revision, resources, legacy VGA handoff, mode table, clock, banking, FIFO, cursor and overlap behavior. Record the exact driver and residuals per guest. |

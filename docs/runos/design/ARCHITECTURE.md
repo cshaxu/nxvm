@@ -100,16 +100,15 @@ Check overlaps, gaps and absent resources against the selected firmware.
 The synthetic reset probe precedes this decision and cannot define the
 shipped profile. Recheck IDE discovery if PCI enumeration changes.
 
-Keep the legacy VGA and optional linear paths separate from the first
-display contract. Use the same Emulator exchange for both. M1 qualifies one optional
-SP2 driver. Starting with XP in M1, verify each new mode, mapping and guest driver
-including coherence before enabling DMA access to display memory.
+Keep firmware VGA and native scanout as two states of one PCI adapter.
+Both use the Emulator frame exchange. Keep register access separate
+from mapped RAM. Changing scanout must replace stale mode, palette
+and cursor state before publishing a frame. Do not infer bus master
+access from the presence of a linear aperture.
 
-[RunVid 1.1](../history/M1-T21-display.md#s1-evidence) uses BAR1
-offset 8 value 1 for coherent, dedicated BAR0 RAM on the identity
-PCI bus. Only the pixel surface receives a cached system mapping.
-Keep registers separate and all views at the same cache type.
-The original driver remains compatible with the updated preview.
+[RunVid 1.1](../history/M1-T21-display.md#s1-evidence) used the old
+private PCI identity and cached BAR0 mapping. It is retired with that
+identity. Historical results remain scoped to the old adapter.
 
 ## Disk-equipped PCI profile
 
@@ -132,9 +131,10 @@ Diskless startup retains its earlier topology.
 ## One evolving hardware profile
 
 See the [T25 GPU decision](../etc/gpu-virtualization.md#s1-virtual-gpu-selection).
-Separate guest hardware identity from host rendering. Keep RunVid and
-firmware VGA unchanged pending stock driver proof. The first planned
-probe is [Trio64V+ REV_40](../etc/trio64v-plus.md). The Board defines one display independently of storage.
+Separate guest hardware identity from host rendering. The adapter exposes
+[ATI Rage Pro PCI](../etc/rage-pro-pci.md) with firmware VGA and a
+fixed monitor description. No guest package is required for the two
+stock installations. The Board defines one display independently of storage.
 [Display independence](../etc/gpu-virtualization.md#display-independence)
 requires identical display hardware even without a disk. Guest drivers
 select modes and negotiate capabilities through the device interface.
