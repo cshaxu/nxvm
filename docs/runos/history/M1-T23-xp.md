@@ -1534,3 +1534,61 @@ First P2 handoff rejected before commit. Passed message as one argument
 on the same review. Removed 47 probe files (29149364 bytes) after exit.
 Keep compact S15 timing and handoff logs in build/t23 for RunOS until
 paired performance review. No other App, frozen or guest inputs changed.
+
+### S16 APM power-off
+
+Corrective P1 7fdd8f2e7. Preserve guest settings, HAL, firmware,
+animation and shutdown UI. Only explicit hardware power requests
+stop the machine. The endpoint does not infer power from HLT,
+execution address, activity or displayed pixels.
+
+The media board with power enabled supplies the PIIX4 PM subset at
+00:04.0. PMBASE is fixed at 0601h (I/O), PMIOSE at 80h is cleared on
+PCI reset and set by SeaBIOS. The reserved window, FADT, event and
+control registers, PM timer and SCI9 now agree. There is no SMBus
+host or SMBus decode. Diskless firmware retains fixed decode. With
+acpi=off there is no PM function. No change to the AML S5 type.
+PM1 SLP_EN with type zero is the firmware APM convention, type five
+the ACPI path. The monitor names the request, not the detected OS.
+
+RunOS App Large run-336baddb-3c7a-4607-8506-8e221a5aa0c7 took
+48.341 s including 7.233 build and 27.037 tests. All 21 integrations
+selected. Publication run-b7659cda-02e2-462a-81ef-15c5fa39356d,
+SHA-256 d77bb881223b8062af9f91cadcdf6a08a7ddae22f6e2c12ebde53aceeabb8b6f.
+The first run ea68f4ad expected absent slot 4 in DOS. Check PM identity,
+base and decode there, retaining the absent slot check at 5. Resume
+f5d18f75 rejected changed assembly input and required the new build.
+The lease test exercised actual INT 15h APM connect, negotiate and
+power-off through unmodified firmware and separately CF9, SCI and S5.
+
+This intermediate binary reached SP2 menu 12.390, confirm 29.219,
+safe 50.937 (21.718 s), XP menu 8.734, confirm 11.672 and S5 16.922
+(5.250 s). Review 638a0cf4 stopped before commit. The impact field
+pending was an output path list but handoff expected a parent commit.
+No receipt edits. Restored only the verified preview from HEAD and
+requalified through delivery.cmd app runos with a new timestamp.
+
+Final RunOS Large run-dbc8b449-9d37-4c52-90aa-3414df81e3c8 passed
+in 54.535 s (8.782 build, 29.194 tests, 21 integrations, zero omitted).
+Publication run-9b05f388-3467-4037-a449-de453fd93e99 SHA-256
+b148c63efe2cda5c70ff8d3d0affce82c8628906d83586133f9b4fc488bf806f.
+
+P2 8695873b4 and P3 825f6e247 delivered the implementation and preview.
+Installed media on the final preview, graphical Overlay, seconds from
+process launch. SP2 button 12.078. Initial menu interaction missed
+during Getting Started. Retry showed the menu at 44.000 but its
+44.938 frame was not a shutdown confirmation. Discard that marker.
+Reopened Start, verified Shut down selected at 76.938 and confirmed
+at 92.125. VGA 93.453, safe screen 94.438, exit 94.547. The 2.313 s
+settled interval is not early shutdown or automatic power-off.
+XP menu 10.016 (16 ms over the boot target), confirmation 12.953,
+ACPI S5 Machine stopped 17.797, exit 17.860. Shutdown 4.844 s.
+No boot trend inferred. Both VHD hashes matched before and after.
+Removed 46 scratch files (36082289 bytes). Retain compact timings and
+delivery logs under build/t23 for RunOS through paired review.
+
+Blocked on installed SP2 automatic power-off. Its Standard PC installation
+has NT APM disabled as observed in S13. Both sessions ended at the safe
+screen without a supported PM stop. Do not enable the guest option even
+temporarily without a change in owner direction. The BIOS fixture proves
+the board path, not a power request from this installation. XP S5 passed.

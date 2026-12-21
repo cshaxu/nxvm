@@ -164,6 +164,7 @@ Windows 2000 startup logo and progress bar. The installed default uses
 /fastdetect with zero menu timeout. The isolated local sample signs in
 automatically as Administrator with a blank password. Keep it offline.
 Ctrl+Alt+P pauses. Resume from the monitor with r and Enter.
+The [APM board path](history/M1-T23-xp.md#s16-apm-power-off) requires a guest power request. The installed Standard PC sample has APM disabled. RunOS leaves this setting alone.
 Use Shut down and wait for the safe power-off page before quitting
 through the monitor with q and Enter. See the
 [desktop evidence](history/M1-T8-sp2.md) for the original installation.

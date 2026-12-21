@@ -22,7 +22,9 @@
 
 - **Lease before EDD.** [T21](../history/M1-T21-display.md#s1-acceptance) reported Machine fault 7 with IO error 5. Same release passed on precise resume. If repeated, capture the first failing operation before changing firmware expectations.
 
-- **SP2 legacy automatic shutdown.** [S13](../history/M1-T23-xp.md#s13-shutdown-attribution-and-power-off) demonstrated an APM bridge on a diagnostic board. Qualify real PCI PM discovery and resource decode before shipping. Preserve automatic Removable Storage regardless of host inventory.
+- **SP2 legacy automatic shutdown.** [S13](../history/M1-T23-xp.md#s13-shutdown-attribution-and-power-off) demonstrated an APM bridge on a diagnostic board. [S16](../history/M1-T23-xp.md#s16-apm-power-off) qualified firmware power-off and PCI decode. Installed SP2 does not request power-off with the original settings. Preserve automatic Removable Storage regardless of host inventory.
+
+- **Delivery recovery.** S16 review 638a0cf4 found that the pending output list from tools/shared/impact.js collides with the pending parent commit in handoff.js. Separate these fields under Shared ownership and test failed publication recovery through push.
 
 - **Guest time delivery.** [S14](../history/M1-T23-xp.md#s14-automatic-service-shutdown) measured Windows ticks lagging Machine time. [S15](../history/M1-T23-xp.md#s15-guest-clock-delivery) restored near-real-time progress in the observed interval. If lag returns, trace PIT edges, PIC acknowledgement and WHP return latency across active and halted states. Verify actual guest time, idle cost, early shutdown and settled shutdown without changing service policy.
 
