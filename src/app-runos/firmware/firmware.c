@@ -5,7 +5,7 @@
 #include "lib/types/win32/process_interface.h"
 #include "x86-core-base/machine/firmware_interface.h"
 #include <bcrypt.h>
-#include "rage.inc"
+#include "rage.h"
 
 /* One immutable pair per process, retained across every cold reset. */
 static lib_u8 bios[RUNOS_BIOS_BYTES];

@@ -38,13 +38,13 @@ if(REPOSITORY_BUILD_WHP)
     find_program(runos_nasm nasm REQUIRED)
     set(rage_source "${CMAKE_CURRENT_SOURCE_DIR}/firmware/rage.asm")
     set(rage_tool "${PROJECT_SOURCE_DIR}/tools/runos/rage.cmake")
-    set(rage_image "${CMAKE_CURRENT_BINARY_DIR}/rage.inc")
+    set(rage_image "${CMAKE_CURRENT_BINARY_DIR}/rage.c")
     add_custom_command(OUTPUT "${rage_image}"
         COMMAND "${CMAKE_COMMAND}" "-DNASM=${runos_nasm}" "-DINPUT=${rage_source}"
             "-DOUTPUT=${rage_image}" -P "${rage_tool}"
         DEPENDS "${rage_source}" "${rage_tool}" "${runos_nasm}" VERBATIM)
     add_library(runos-firmware OBJECT firmware/firmware.c firmware/fwcfg.c firmware/acpi.c "${rage_image}")
-    target_include_directories(runos-firmware PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+    target_include_directories(runos-firmware PRIVATE firmware)
     target_link_libraries(runos-firmware PRIVATE x86-core-base)
     target_compile_options(runos-firmware PRIVATE "$<TARGET_PROPERTY:runos-product-objects,COMPILE_OPTIONS>")
     # Firmware provisioning owns the verified pair in assets. Every build

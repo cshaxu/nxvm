@@ -388,6 +388,25 @@ static DWORD text_test(HANDLE input, HANDLE process)
 
 static BOOL sp2;
 
+/* A private test desktop can be shorter than the native guest.
+ * Read every row at 1:1 through visible client bands. */
+static BOOL capture_strip(HDC dc, HDC copy, int strip, int height)
+{
+    const int rows_per_band = GetSystemMetrics(SM_CYSCREEN);
+    if (rows_per_band <= 0) return FALSE;
+    for (int y = 0; y < height; y += rows_per_band) {
+        RECT window;
+        POINT origin = {0, y};
+        const int count = height - y < rows_per_band ? height - y : rows_per_band;
+        if (!GetWindowRect(guest_window, &window) || !ClientToScreen(guest_window, &origin) ||
+            !SetWindowPos(guest_window, HWND_TOP, window.left - origin.x, window.top - origin.y,
+                0, 0, SWP_NOSIZE | SWP_NOACTIVATE) ||
+            !RedrawWindow(guest_window, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW) ||
+            !BitBlt(copy, 0, y, strip, count, dc, 0, y, SRCCOPY)) return FALSE;
+    }
+    return GdiFlush();
+}
+
 static BOOL desktop_visible(HDC dc)
 {
     enum { width = 1280, height = 1024, strip = 96 };
@@ -410,7 +429,7 @@ static BOOL desktop_visible(HDC dc)
         BCRYPT_ALG_HANDLE algorithm = NULL;
         BCRYPT_HASH_HANDLE hash = NULL;
         BYTE digest[32];
-        if (BitBlt(copy, 0, 0, strip, height, dc, 0, 0, SRCCOPY) && GdiFlush() &&
+        if (capture_strip(dc, copy, strip, height) &&
             !BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM, NULL, 0) &&
             !BCryptCreateHash(algorithm, &hash, NULL, 0, NULL, 0, 0) &&
             !BCryptHashData(hash, (BYTE *)size, sizeof(size), 0) &&
@@ -551,7 +570,7 @@ int wmain(int argc, WCHAR **argv)
         lib_c_fprintf(lib_c_stderr, "Native console failed: Win32 %lu exit %lu\n%s", error, code, screen);
         return 1;
     }
-    if (sp2) lib_c_printf("SP2 800x600 desktop verified\n");
+    if (sp2) lib_c_printf("SP2 1280x1024 desktop verified\n");
     else if (linear) lib_c_printf("Linear RGB and CF9 verified\n");
     else if (graphics) lib_c_printf("Native graphics verified\n");
     else lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAF, CAD, CAP and quit\n%s", screen);

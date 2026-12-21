@@ -7,7 +7,7 @@ enum {
     FW_MAX_CPUS = 15,
     FW_DIRECTORY = 0x19,
     FW_FIRST_FILE = 0x20,
-    FW_FILE_CAPACITY = 5
+    FW_FILE_CAPACITY = 6 /* VGA, ATI, three ACPI files and one diagnostic ROM. */
 };
 
 static struct {
