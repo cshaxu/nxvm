@@ -30,6 +30,17 @@ bits 32
 flat:
     mov ax, 16
     mov ds, ax
+    ; No storage attached. Bridge and display remain discoverable across the hole.
+    mov dx, 0xcf8
+    mov eax, 0x80000800
+    out dx, eax
+    mov dx, 0xcfc
+    check -1
+    mov dx, 0xcf8
+    mov eax, 0x80001000
+    out dx, eax
+    mov dx, 0xcfc
+    check 0x00035255
 %define slot 0x80001800
     config 0x10, -1
     check 0xffc00008

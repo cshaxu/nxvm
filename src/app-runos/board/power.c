@@ -135,9 +135,6 @@ lib_status runos_power_bind(const x86_nxvm_board_profile_services *services,
     static const x86_core_machine_port_provider ports = {read_port, write_port};
     runos_power *power = context;
     power->core = services->core;
-    /* The diskless profile has no PCI bus. PCI reset transfers decode
-     * control to the firmware when the PM function is installed. */
-    power->decode = LIB_TRUE;
     lib_status status = x86_nxvm_board_pic_irq_source_bind(&power->sci,
         services->pic_master, services->pic_slave, RUNOS_SCI_IRQ);
     if (status != LIB_STATUS_OK) return status;

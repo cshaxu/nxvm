@@ -1,5 +1,6 @@
 #include "x86-core-base/machine/yield_interface.h"
 #include "ide_interface.h"
+#include "resources_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 
 enum {
@@ -81,7 +82,11 @@ lib_status runos_ide_attach(x86_core_machine *core, runos_pci_bus *bus, runos_id
     ide->bus = bus;
     runos_ide_reset(ide);
     runos_pci_function *controller = &bus->fixed[1];
+    controller->wired_irq = RUNOS_ATA_IRQ;
+    controller->identity = 0x00025255u;
+    controller->class_revision = 0x01018001u;
     controller->master_capable = LIB_TRUE;
+    bus->slots[1] = controller;
     controller->bars[4] = (runos_pci_bar){
         .bytes = 16u, .io = LIB_TRUE, .owner = ide,
         .ports = {.read = read_register, .write = write_register}

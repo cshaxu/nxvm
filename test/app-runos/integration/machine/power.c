@@ -6,7 +6,8 @@ void runos_check_power(x86_core_machine *core)
     x86_nxvm_board_profile_services services = {.core = core};
     lib_test_assert(x86_nxvm_board_pic_initialize(&services.pic_master,
         &services.pic_slave, core, X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
-    runos_power power = {0};
+    /* Isolated PM endpoint with firmware decode already enabled. */
+    runos_power power = {.decode = LIB_TRUE};
     x86_nxvm_board_profile_binding device = {0};
     lib_test_assert(runos_power_bind(&services, &power, &device) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_freeze_execution_providers(core) == LIB_STATUS_OK);

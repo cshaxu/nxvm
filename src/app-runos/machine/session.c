@@ -198,11 +198,11 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     engine.pci.power = power;
     lib_atomic_i32_initialize(&engine.stop, 0);
     lib_status status = runos_pc_install_reset_control(*core);
-    if (status == LIB_STATUS_OK && has_ide)
+    if (status == LIB_STATUS_OK)
         status = runos_display_install(*core, &engine.pci, &engine.display, pixels);
     if (status == LIB_STATUS_OK && has_ide)
         status = runos_ide_attach(*core, &engine.pci, &engine.ide);
-    if (status == LIB_STATUS_OK && has_ide)
+    if (status == LIB_STATUS_OK)
         status = runos_pci_install(*core, &engine.pci);
     if (status == LIB_STATUS_OK) status = runos_firmware_install(*core, !present, power != LIB_NULL);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);

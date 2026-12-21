@@ -95,6 +95,7 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
 void runos_print_frame(void *context, const kvm_window_frame *frame)
 {
     (void)context;
+    if (!frame->text) return; /* The pipe reports text, never graphics. */
     const kvm_text_frame *text = &frame->text->base;
     for (lib_u32 i = 0; i < text->text_rows; ++i) {
         char line[X86_VIDEO_MAX_COLUMNS + 1u];
