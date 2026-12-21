@@ -88,6 +88,8 @@ lib_status x86_video_configure_ega_controllers(x86_video *adapter,
     const x86_video_ega_controller_config *config);
 lib_i32 x86_video_ega_aperture_contains(const x86_video *adapter,
     lib_u32 physical, lib_size bytes);
+/* Copy the masked RGB palette without touching VGA indexes or frame state. */
+void x86_video_copy_dac(const x86_video *adapter, lib_u32 rgb[X86_VIDEO_PALETTE_ENTRIES]);
 void x86_video_observe_snapshot(const x86_video *adapter,
     lib_u8 acknowledged_generation_valid,
     lib_u64 acknowledged_generation,

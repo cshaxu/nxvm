@@ -99,6 +99,9 @@ lib_i32 main(void)
             lib_test_assert(snapshot.pixels[8u + byte * 8u + dot] ==
                 ((byte & (0x80u >> dot)) ? 15u : 0u));
     lib_test_assert(snapshot.palette_rgb[15] == 0xff0055u);
+    lib_u32 rgb[X86_VIDEO_PALETTE_ENTRIES];
+    x86_video_copy_dac(video, rgb);
+    lib_test_assert(rgb[0x3f] == snapshot.palette_rgb[15]);
     lib_test_assert(x86_video_capture_snapshot_from(video, LIB_NULL, &snapshot) == LIB_STATUS_OK);
     lib_test_assert(!snapshot.buffer_changed);
     x86_video_destroy(video);

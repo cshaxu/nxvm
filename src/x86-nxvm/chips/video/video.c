@@ -2583,6 +2583,12 @@ static lib_u32 x86_video_dac_color(const x86_video *adapter, lib_u32 index)
         (lib_u32)((entry[2] << 2u) | (entry[2] >> 4u));
 }
 
+void x86_video_copy_dac(const x86_video *adapter, lib_u32 rgb[X86_VIDEO_PALETTE_ENTRIES])
+{
+    for (lib_u16 index = 0u; index < X86_VIDEO_PALETTE_ENTRIES; ++index)
+        rgb[index] = x86_video_dac_color(adapter, index);
+}
+
 static lib_u16 x86_video_planar_height(x86_video_kind kind)
 {
     if (kind == X86_VIDEO_KIND_VGA_PLANAR16) return X86_VIDEO_VGA_PLANAR_HEIGHT;
@@ -2654,7 +2660,6 @@ static lib_status x86_video_capture_vga_mode13_snapshot(x86_video *adapter,
     x86_video_snapshot *out_snapshot)
 {
     lib_u32 pixel;
-    lib_u16 index;
 
     if (adapter == LIB_NULL || out_snapshot == LIB_NULL ||
         !x86_video_vga_mode13_active(adapter)) return LIB_STATUS_UNSUPPORTED;
@@ -2662,9 +2667,7 @@ static lib_status x86_video_capture_vga_mode13_snapshot(x86_video *adapter,
     out_snapshot->kind = X86_VIDEO_KIND_VGA_320X200X256;
     out_snapshot->pixel_width = X86_VIDEO_GRAPHICS_WIDTH;
     out_snapshot->pixel_height = X86_VIDEO_GRAPHICS_HEIGHT;
-    for (index = 0u; index < X86_VIDEO_PALETTE_ENTRIES; ++index) {
-        out_snapshot->palette_rgb[index] = x86_video_dac_color(adapter, index);
-    }
+    x86_video_copy_dac(adapter, out_snapshot->palette_rgb);
     for (pixel = 0u; pixel < X86_VIDEO_GRAPHICS_WIDTH *
         X86_VIDEO_GRAPHICS_HEIGHT; ++pixel) {
         const lib_u8 *plane = adapter->data.ega_planar_vram +

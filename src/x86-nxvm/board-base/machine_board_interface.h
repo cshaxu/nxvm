@@ -334,6 +334,9 @@ lib_status x86_nxvm_board_mouse_receive_relative(x86_nxvm_board_state *board,
 lib_status x86_nxvm_board_service_ata_dma(x86_nxvm_board_state *board, lib_u8 *staging, lib_size capacity,
     lib_status (*transfer)(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes),
     void *context, lib_bool *serviced);
+/* Paused or stopped. Extended indexed scanout shares the physical VGA DAC. */
+lib_status x86_nxvm_board_copy_vga_palette(const x86_nxvm_board_state *board,
+    lib_u32 rgb[X86_VIDEO_PALETTE_ENTRIES]);
 lib_status x86_nxvm_board_capture_display_snapshot(const x86_nxvm_board_state *board,
     x86_video_snapshot *out_snapshot);
 lib_status x86_nxvm_board_observe_display_snapshot(const x86_nxvm_board_state *board,
