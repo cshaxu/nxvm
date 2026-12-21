@@ -400,3 +400,130 @@ logs and two menu images in build/t24s4 until performance archival.
 
 Shared P2 7aecfbab4, NXVM P3 09578b3cc and runos P4 65ebdcb3a verified
 on master. Accepted baseline 65ebdcb3a. S4 and T24 closed.
+
+## S5 scalar retirement
+
+Corrective P1 0a34404dc after fb59a2a22. No intervening task. Owner
+requests complete VM86 and special-state handling and a fresh audit.
+Pre-admission instrumentation of S4 reproduced all 1532 XP and 1127
+SP2 SDK scalar cases, each solely VM86, all at C0000h. Only XP added
+405 writes to 402h at IOPL 0. No disk or firmware edits.
+
+- A granted scalar exit carries its decoded operand. Keep VM86 and
+  special state to one operation, never extending permission to a
+  subsequent instruction. Preserve string restart, partial registers,
+  rejected transfer and exactly one completion. RF is consumed by
+  successful retirement. Clear only the shadow in InterruptState.
+- Match enabled DR7 I/O ranges under CR4.DE. Merge matching causes
+  with TF single-step status in DR6. Queue vector 1 at the advanced
+  RIP before another maskable interrupt. Read pending state on a
+  cancellation racing that delivery. Keep SMI and IRQ requests until
+  the queued trap has had its turn. Reset clears private delivery state.
+- Real VP check_port_events uses guest IRETD, IDT and TSS. At IOPL
+  0 and 3 the allowed VM86 IN completes once and faults on the following
+  HLT. Denial faults at IN with no device access. RF passes the execution
+  breakpoint. Verify TF before IRQ, port breakpoint, combined DR6 bits,
+  and STI followed by IN with IRQ before the following instruction.
+  Nine cases passed. The S4 width, side effect, restart and IRQ19
+  checks remain. No special case in the App or public CPU contract.
+- The deadline fixture uses a modeled exit and real WHP register state.
+  Initial setup failed before execution. WHP rejected pending external
+  IRQ with IF clear or a shadow (C0350015). A register probe checked
+  all 16 IF, NMI mask, shadow and IRQ combinations. Split the legal
+  cases with IF set. Verify shadow consumption with NMI mask intact,
+  then coexisting IRQ and debug event without shadow. Each survives
+  cancellation without a second write. The corrected fixture and the
+  executor, Machine, poll, management and mapping checks passed.
+
+### S5 initial qualification
+
+RunOS Large run-b59bc66f-558a-46d9-87a3-7f3cd3199967 passed in one
+58.150 s run, build 13.784 and tests 29.738. Selected 11 unit, one
+check and all 21 RunOS integrations. Other App integrations excluded.
+Publication run-945a9aa6-65b5-484c-aaba-8f0a254723c3 updated the three
+WHP PC products and preview. Preview SHA-256
+ed4db97ae7a3d0781d848e09d8961a752f9d8c861bf14369c7022dae923ecc32.
+
+Serial installed Overlay guests, enabled graphical boot, same S4 menu
+and shutdown method. One observation per binary and guest.
+
+| Release | VGA sample s | Linear s | Button s | Menu s | CPU to menu s | Confirm to power s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | 6.172 | 6.531 | 8.437 | 8.469 | 7.796 | 4.594 ACPI S5 |
+| SP2 | 4.500 | 7.407 | 11.750 | 12.016 | 8.828 | 20.828 APM |
+
+XP and SP2 menus 110 and 298 ms later than S4, CPU +562 and +860 ms.
+Power +438 and +32 ms. Menu input 16 and 266 ms. Early CPU windows
+9.32% and 9.90% of one core. VGA samples are threshold crossings,
+not screen completion. No improvement claimed from single samples.
+
+### S5 review correction
+
+First diagnostic 3b33924b63ea86758d785c7a7ab48a5c19a714dfbb2cb5cd06720db768522293
+counted 231717/231717 XP and 152421/152421 SP2 scalar operations direct.
+VM86 1532/1127. Scalar handler sums 164.264 and 100.529 ms included
+six additional counters inside QPC. Audit of the Release object showed
+two REP STOS sequences initializing every slot even without events.
+This failed the S4 inactive-cost criterion despite functional success.
+Initialize only submitted slots, move diagnostic breakdown outside
+the timed operation and replace the candidate. Do not pool samples.
+
+Final affected RunOS Large run-5ace3ac7-a562-45ef-a2e3-6384a4068d08
+passed in 53.868 s, build 12.518 and tests 26.622. Same 33 selections.
+No historical build, independent warmup or other App integration.
+Publication run-80ae5922-ea8c-4bae-8e52-3f6c8b82905c. Final preview
+4caf6a4414a3f4634ba358c0f1df04709340d5bbeb0cebb71bcb33aea8e2d826.
+Rechecked both affected executor and deadline fixtures. No block
+initialization on the ordinary scalar register path in disassembly.
+Drop the first XP VGA frame because host pixels contaminated the sample.
+Keep final menu captures and no animation timing claim.
+
+### S5 final observations
+
+| Installed release | Linear s | Button s | Menu s | CPU to menu s | Input ms | Confirm to power s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP SP3 | 6.484 | 8.546 | 8.625 | 8.031 | 79 | 4.688 ACPI S5 |
+| 2000 SP2 | 7.140 | 11.578 | 11.812 | 8.765 | 266 | 20.766 APM |
+
+From S4, menu +266/+94 ms, CPU +797/+797 ms and power +532/-30 ms.
+Early idle CPU 516/3016 and 281/3015 ms. No sustained or tail claims.
+Graphical boots and shutdown passed with original disk identities intact.
+
+Diagnostic ecbf5e572212b972b9fb8d9b91aca63b0eb9184600156a71b4b1f410d235bf85
+through menu and pause/quit. Checked widths, directions and callbacks.
+
+| Guest | VP exits | Direct / scalar | SDK scalar | VM86 (IOPL 0) | Excluded string | Scalar ms | ns per scalar S4 to S5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | 268805 | 232009 / 232009 | 0 | 1532 (405) | 26428 | 169.959 | 634 to 733 |
+| SP2 | 167715 | 151556 / 151556 | 0 | 1127 (0) | 11429 | 105.109 | 641 to 694 |
+
+Both achieve 100% of observed native scalar exits. Neither exercised
+TF, RF, DebugActive or shadow in that population. Only the dedicated
+fixtures support those claims. Preserve handling for unsupported shapes.
+Direct handling still entails a VP exit. No claim of universal coverage.
+XP real REP input also rose from 705 to 949 ns and VGA from 9290 to
+9812 ns. Single observations cannot assign cause. Carry scalar cost and
+S3 limits to paired performance without claiming speedup or QEMU parity.
+
+Design references only, no imported code or assets.
+[Microsoft pending events](https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/tlfs/datatypes/hv-x64-pending-event)
+and [Intel debug exceptions](https://cdrdv2-public.intel.com/843857/253669-sdm-vol-3b-dec-24.pdf#page=153).
+
+### S5 delivery
+
+Shared P2 f25becc3a, NXVM P3 f2dfa31fe and RunOS P4 e92b6e4ce.
+Review run-7e974381-8631-478d-b054-b3276c66207d stopped on the
+pending field collision between four rebuilt output paths and an
+unpushed commit ID. Preserved receipts. Checked the exact path set
+and P1 parent, kept paths separately in memory and called repository
+handoff with graph, input, receiver, index, tree, parent and actual
+remote checks per owner. No automatic baseline credit claimed.
+Shared tool follow-up should separate those fields permanently.
+
+Review retained one direct handler, bounded register updates and
+private event ownership. No new Machine API, device path, duplicate
+CPU or guest changes. Focused VP fixtures complement product coverage.
+Eight frozen trees match. RunOS retains compact counters, owner logs
+and menus under build/t24s5f and earlier evidence under build/t24s5
+for acceptance review. Removed scratch copies, raw frames and probes
+after exit. P5 closes S5 and T24. No successor admitted.
