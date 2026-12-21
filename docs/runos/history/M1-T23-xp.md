@@ -1492,3 +1492,45 @@ bb582799308fe6fbe14364bcb612d62017d4e3c8d968e60909138ff954dcceeb.
 Removed 235887575 temporary bytes after exit. Retained four compact
 timing logs under build/t23 for RunOS timer follow-up until superseded.
 No production or release change.
+
+### S15 guest clock delivery
+
+Corrective P1 e8ab8b523, implementation and regression P2 7b9e67663,
+preview P3 7d4b6a4cb. After advancing one device edge, the old heartbeat
+left the 10 ms maximum wait in place even for a closer successor.
+Busy execution also used the high resolution wake only during mouse
+motion. Reobserve the next deadline after advancing and use it to
+bound busy VP execution on capable hosts. Leave a VP entry between
+overdue edges, drain callbacks before reuse and retain the older host
+fallback. No new timer, shared API, clock scaling or service change.
+The control integration covers multiple due periods, one advancement
+and a short wake. No interrupt counter proves an individual lost edge.
+
+On SP2 the private observer sampled guest ticks 11075 to 41069 ms over
+host seconds 15 to 45 (29.994 s, S14 16.684 s). Shutdown took 21.704 s
+and 4.187 CPU s. The exact guest tick read is diagnostic only.
+
+| Release Overlay | Menu from launch | Confirm | Endpoint | Shutdown | Shutdown CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SP2 safe halt | 12.438 | 29.188 | 51.079 | 21.891 | 4.359 |
+| XP S5 | 9.313 | 12.250 | 16.969 | 4.719 | 2.687 |
+
+Seconds, single samples. SP2 reopened Start for early shutdown near
+the S14 confirmation time. The S14 instrumented 38.360 s observation
+and S12 release 38.266 s used different instrumentation or dwell.
+SP2 still exceeds ten seconds with accepted native startup waits.
+Removable Storage stays automatic. Safe halt still needs manual exit.
+XP first reached S5 in 3.969 s after confirmation at 21.031 s. Reject
+its boot measurement because the observer missed the button gradient
+and sent Ctrl+Esc late. Corrected the pixel location for the XP row.
+Both boots kept graphics enabled. No change to either disk hash.
+No claim of lower idle CPU or a general shutdown guarantee.
+
+RunOS App Large run-38a0cd45-0a85-4b23-8715-84bb526d41db passed in
+59.690 s including 15.500 build and 29.098 tests, 21 integrations,
+none excluded within RunOS. Publication run-f035daa8-b499-4109-95f8-3d96046f6a6a,
+SHA-256 991693e2a0cd761d6651c5792674b2cc4ae3d9f39f11b69e49e4a35c4860fc97.
+First P2 handoff rejected before commit. Passed message as one argument
+on the same review. Removed 47 probe files (29149364 bytes) after exit.
+Keep compact S15 timing and handoff logs in build/t23 for RunOS until
+paired performance review. No other App, frozen or guest inputs changed.
