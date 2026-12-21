@@ -178,6 +178,9 @@ static lib_bool extended_reg(WHV_REGISTER_VALUE *v, const instruction *d, lib_u3
 static lib_bool implicit(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u8 wide)
 {
     switch (op) {
+    case 0x90u: break;
+    /* Grants require CPL 0 outside VM86. STI needs an IRQ shadow. */
+    case 0xfau: v[FLAGS].Reg64 &= ~0x200ull; break;
     case 0x98u:
         whp_scalar_write(v, 0u, wide, (lib_u32)x86_data_signed(v[0].Reg32, wide * 4u));
         break;
@@ -208,7 +211,8 @@ static lib_bool linear(const WHV_REGISTER_VALUE *v, lib_u8 prefix, lib_bool stac
     default: return LIB_FALSE;
     }
     const WHV_X64_SEGMENT_REGISTER *segment = &v[index].Segment;
-    if (offset > segment->Limit || segment->Limit - offset < (lib_u32)bytes - 1u)
+    if (offset > segment->Limit || segment->Limit - offset < (lib_u32)bytes - 1u ||
+        segment->Base > LIB_UINT32_MAX - offset)
         return LIB_FALSE;
     *result = (lib_u32)segment->Base + offset;
     return LIB_TRUE;
@@ -216,6 +220,10 @@ static lib_bool linear(const WHV_REGISTER_VALUE *v, lib_u8 prefix, lib_bool stac
 
 lib_u32 whp_scalar_modify(WHV_REGISTER_VALUE *v, const whp_operand *op, lib_u32 value)
 {
+    if (op->action == OPERAND_XADD) {
+        whp_scalar_write(v, op->reg, op->bytes, value);
+        return calculate(v, 0u, value, op->bytes, op->value);
+    }
     if (op->action == OPERAND_ALU || op->action == OPERAND_LOCK_OR)
         return calculate(v, op->reg, value, op->bytes, op->value);
     if (op->action == OPERAND_STEP) {
@@ -228,9 +236,12 @@ lib_u32 whp_scalar_modify(WHV_REGISTER_VALUE *v, const whp_operand *op, lib_u32 
     return bit.value;
 }
 
-void whp_scalar_result(WHV_REGISTER_VALUE *v, whp_operand *op, lib_u32 value)
+lib_bool whp_scalar_result(WHV_REGISTER_VALUE *v, whp_operand *op, lib_u32 value)
 {
-    if (op->action == OPERAND_CALL || op->action == OPERAND_PUSH) {
+    if (op->action == OPERAND_WIDE) return wide_op(v, op->reg, op->bytes, value);
+    if (op->action == OPERAND_IMUL)
+        signed_product(v, op->reg, op->bytes, read_reg(v, op->reg, op->bytes), value);
+    else if (op->action == OPERAND_CALL || op->action == OPERAND_PUSH) {
         if (op->action == OPERAND_CALL) {
             const lib_u32 target = value;
             value = v[IP].Reg32;
@@ -249,6 +260,8 @@ void whp_scalar_result(WHV_REGISTER_VALUE *v, whp_operand *op, lib_u32 value)
     } else if (op->action == OPERAND_BRANCH) v[IP].Reg64 = value;
     else if (op->action == OPERAND_REG_ALU)
         arithmetic(v, (lib_u8)op->value, op->reg, op->bytes, value);
+    else if (op->action == OPERAND_TEST_IMM)
+        (void)calculate(v, 8u, value, op->bytes, op->value);
     else if (op->action == OPERAND_CMP_IMM)
         (void)calculate(v, 7u, value, op->bytes, op->value);
     else if (op->action == OPERAND_COMPARE) {
@@ -259,6 +272,7 @@ void whp_scalar_result(WHV_REGISTER_VALUE *v, whp_operand *op, lib_u32 value)
     } else if (op->action == OPERAND_BIT) {
         (void)whp_scalar_modify(v, op, value);
     } else whp_scalar_write(v, op->reg, op->bytes, value);
+    return LIB_TRUE;
 }
 
 static lib_bool bit_op(WHV_REGISTER_VALUE *v, const instruction *d,
@@ -287,7 +301,8 @@ static lib_bool operand_op(WHV_REGISTER_VALUE *v, const instruction *d, const li
     const lib_u8 op = d->opcode, m = d->operand.modrm;
     const lib_u8 field = x86_decode_reg(m), rm = x86_decode_rm(m);
     const lib_bool memory = x86_decode_mod(m) != 3u;
-    const lib_u8 width = d->extended || (op & 1u) ? d->wide : 1u;
+    const lib_bool exchange_add = d->extended && (op & 0xfeu) == 0xc0u;
+    const lib_u8 width = (d->extended && !exchange_add) || (op & 1u) ? d->wide : 1u;
     const x86_decode_ea ea = d->operand.ea;
     lib_u32 offset = x86_decode_offset(ea, component(v, ea.base), component(v, ea.index),
         literal(code + d->displacement_at, ea.displacement), d->address);
@@ -302,7 +317,11 @@ static lib_bool operand_op(WHV_REGISTER_VALUE *v, const instruction *d, const li
             whp_scalar_write(v, rm, d->wide, v[index].Segment.Selector);
             return LIB_TRUE;
         }
-        if (v[index].Segment.Limit != 65535u || v[index].Segment.Attributes != 0x93u)
+        /* WHP retains the cached limit and granularity on real MOV Sreg.
+         * Accept the two firmware data shapes, never expand their limit. */
+        const WHV_X64_SEGMENT_REGISTER *segment = &v[index].Segment;
+        if (!(segment->Limit == 65535u && segment->Attributes == 0x93u) &&
+            !(segment->Limit == LIB_UINT32_MAX && segment->Attributes == 0x8093u))
             return LIB_FALSE;
         out->reg = index;
         out->action = OPERAND_LOAD_SEGMENT;
@@ -316,6 +335,11 @@ static lib_bool operand_op(WHV_REGISTER_VALUE *v, const instruction *d, const li
         out->action = OPERAND_BRANCH;
         out->bytes = width;
     }
+    if (memory && d->extended && op == 0xafu) {
+        out->action = OPERAND_IMUL;
+        out->bytes = width;
+        out->reg = field;
+    }
     if (out->bytes) {
         if (memory) return linear(v, d->segment, ea.base == 4u || ea.base == 5u,
             offset, out->bytes, &out->address);
@@ -323,7 +347,12 @@ static lib_bool operand_op(WHV_REGISTER_VALUE *v, const instruction *d, const li
         *out = (whp_operand){0};
         return LIB_TRUE;
     }
-    if (d->extended) {
+    if (exchange_add) {
+        out->action = OPERAND_XADD;
+        out->write = LIB_TRUE;
+        out->reg = field;
+        out->value = read_reg(v, field, width);
+    } else if (d->extended) {
         if ((op & 0xe7u) != 0xa3u && op != 0xbau)
             return !memory && extended_reg(v, d, imm);
         if (!bit_op(v, d, imm, &offset, out)) return LIB_FALSE;
@@ -343,6 +372,10 @@ static lib_bool operand_op(WHV_REGISTER_VALUE *v, const instruction *d, const li
         out->action = field == 7u ? OPERAND_CMP_IMM : OPERAND_ALU;
         out->reg = field;
         out->write = field != 7u;
+        out->value = imm;
+    } else if (memory && (op & 0xfeu) == 0xf6u && (!field || field >= 4u)) {
+        out->action = field ? OPERAND_WIDE : OPERAND_TEST_IMM;
+        out->reg = field;
         out->value = imm;
     } else if (memory && (op & 0xfeu) == 0x84u) {
         out->reg = field;
@@ -395,6 +428,20 @@ static lib_bool string_op(WHV_REGISTER_VALUE *v, const instruction *d, lib_u32 s
     const lib_bool source = kind == 0xa4u || kind == 0xa6u || kind == 0xacu || kind == 0x6eu;
     const lib_bool target = kind != 0xacu && kind != 0x6eu;
     const lib_bool compare = kind == 0xaeu || kind == 0xa6u;
+    /* Forward real REP INSW with a full EDI. Keep ECX and EDI intact
+     * until the same all-or-nothing bus used at native exit accepts it. */
+    if (kind == 0x6cu && d->repeat && d->address == 4u && bytes == 2u &&
+        !backward && !(v[CR0].Reg32 & 1u)) {
+        const lib_u32 index = v[7].Reg32, count = v[1].Reg32;
+        if (!count || count > 2048u || !linear(v, 0x26u, LIB_FALSE, index, bytes, &out->address) ||
+            out->address >= 0x100000u || count * 2u > 4096u - (out->address & 4095u) ||
+            count * 2u - 1u > v[ES].Segment.Limit - index) return LIB_FALSE;
+        out->action = OPERAND_INPUT_WORDS;
+        out->start = start;
+        out->port = LIB_TRUE;
+        out->bytes = bytes;
+        return LIB_TRUE;
+    }
     lib_u32 from = 0u;
     if (source) {
         const lib_u32 index = read_reg(v, 6u, d->address);
@@ -443,21 +490,23 @@ static lib_bool branch(WHV_REGISTER_VALUE *v, const instruction *d, lib_u32 delt
     return LIB_TRUE;
 }
 
-/* Flat supervisor stack only. Stack operands must resolve to plain
+/* Flat supervisor or real-mode stack. Operands must resolve to plain
  * RAM. A failed continuation discards the tentative SP and branch. */
-static lib_bool stack_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u32 imm, whp_operand *out)
+static lib_bool stack_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u32 imm,
+    lib_u8 width, whp_operand *out)
 {
     const lib_bool returning = op == 0xc2u || op == 0xc3u;
     const lib_bool pop = (op & 0xf8u) == 0x58u;
     if (!returning && !pop && (op & 0xf8u) != 0x50u && op != 0x6au &&
-        op != 0x68u && op != 0xe8u && op != 0xc9u) return LIB_FALSE;
+        op != 0x68u && op != 0xe8u && op != 0xc9u && op != 0x9cu) return LIB_FALSE;
     const lib_bool real = !(v[CR0].Reg32 & 1u);
+    if (width != 4u && !real) return LIB_FALSE;
     if (real && (op == 0xc9u || op == 0x5cu)) return LIB_FALSE;
     out->stack = LIB_TRUE;
-    out->bytes = 4u;
+    out->bytes = width;
     if (returning || pop || op == 0xc9u) {
         out->address = op == 0xc9u ? v[5].Reg32 : v[4].Reg32;
-        const lib_u32 next = out->address + 4u + (op == 0xc2u ? imm : 0u);
+        const lib_u32 next = out->address + width + (op == 0xc2u ? imm : 0u);
         if (real) v[4].Reg16 = (lib_u16)next;
         else v[4].Reg64 = next;
         out->reg = op == 0xc9u ? 5u : op & 7u;
@@ -466,15 +515,16 @@ static lib_bool stack_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u32 imm, whp_oper
         out->write = LIB_TRUE;
         if (op == 0xe8u) {
             out->value = v[IP].Reg32;
-            v[IP].Reg64 = x86_control_relative(out->value, imm, 32u, 32u);
-        } else if (op == 0x6au) out->value = (lib_u32)x86_data_signed(imm, 8u);
+            v[IP].Reg64 = x86_control_relative(out->value, imm, width * 8u, width * 8u);
+        } else if (op == 0x9cu) out->value = v[FLAGS].Reg32 & ~0x30000u;
+        else if (op == 0x6au) out->value = (lib_u32)x86_data_signed(imm, 8u);
         else out->value = op == 0x68u ? imm : v[op & 7u].Reg32;
-        out->address = v[4].Reg32 - 4u;
+        out->address = v[4].Reg32 - width;
         if (real) v[4].Reg16 = (lib_u16)out->address;
         else v[4].Reg64 = out->address;
     }
     if (real) {
-        if ((lib_u16)out->address > 65532u) return LIB_FALSE;
+        if ((lib_u16)out->address > 65536u - width) return LIB_FALSE;
         out->address = (lib_u32)v[SS].Segment.Base + (lib_u16)out->address;
     }
     return LIB_TRUE;
@@ -490,7 +540,6 @@ static lib_bool primary(WHV_REGISTER_VALUE *v, const instruction *d, lib_u32 imm
     if ((op & 0xf4u) == 0xe4u || (op & 0xfcu) == 0xa0u) {
         out->port = op >= 0xe4u;
         if ((op & 0xfcu) == 0xe4u) {
-            if (!(v[CR0].Reg32 & 1u) && (op != 0xe4u || d->length != 2u)) return LIB_FALSE;
             out->action = OPERAND_IMMEDIATE_PORT;
             out->address = imm;
         }
@@ -508,7 +557,7 @@ static lib_bool primary(WHV_REGISTER_VALUE *v, const instruction *d, lib_u32 imm
         whp_scalar_write(v, op & 7u, op >= 0xb8u ? wide : 1u, imm);
     else if ((op & 0xc6u) == 4u || (op & 0xfeu) == 0xa8u)
         arithmetic(v, op >= 0xa8u ? 8u : x86_decode_reg(op), 0u, bytes, imm);
-    else if (wide == 4u && stack_op(v, op, imm, out))
+    else if (stack_op(v, op, imm, wide, out))
         return LIB_TRUE;
     else return implicit(v, op, wide);
     return LIB_TRUE;

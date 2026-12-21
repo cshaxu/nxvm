@@ -51,7 +51,6 @@ struct x86_core_executor {
     lib_bool nmi;
     void *owner;
     x86_core_port_bus ports;
-    lib_bool (*input_words)(void *owner, lib_u16 port, lib_u32 address, lib_u32 count);
     x86_core_devices devices;
     WHV_EMULATOR_HANDLE emulator;
     x86_core_memory_map *memory;
@@ -471,8 +470,8 @@ static lib_status transfer_string(whp_access *call, const whp_string *plan)
     x86_core_executor *ex = call->executor;
     const lib_u8 width = plan->width;
     const lib_bool copied = plan->kind == STRING_INS && width == 2u &&
-        plan->step == width && ex->input_words &&
-        ex->input_words(ex->owner, call->io->PortNumber, plan->target, plan->count);
+        plan->step == width && ex->store.input_words &&
+        ex->store.input_words(ex->owner, call->io->PortNumber, plan->target, plan->count);
     if (copied && plan->batch_input && ex->store.remaining && !ex->management.input &&
         whp_store_input(&ex->store, ex->partition, plan->values[2].Reg32)) return LIB_STATUS_OK;
     lib_u32 source = plan->source, target = plan->target;
@@ -807,7 +806,7 @@ static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *pl
     executor->ip = plan->ip;
     executor->owner = plan->owner;
     executor->ports = plan->ports;
-    executor->input_words = plan->input_words;
+    executor->store.input_words = plan->input_words;
     if (!plan->observe_input_repeats && plan->ports.transfer) executor->store.bus = &executor->ports;
     return x86_core_executor_reset(executor);
 }

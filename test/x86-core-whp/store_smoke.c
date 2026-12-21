@@ -5,6 +5,7 @@
 
 /* The first MOV has retired. Only the host calls are substituted. */
 static WHV_REGISTER_VALUE registers[19];
+static lib_u32 stack_walks;
 static lib_u32 transfers, address, reduced_get, reduced_set;
 static lib_bool denied, deny_execute, reload, general;
 
@@ -57,7 +58,8 @@ HRESULT WINAPI __wrap_WHvTranslateGva(WHV_PARTITION_HANDLE partition, UINT32 vp,
         result->ResultCode = WHvTranslateGvaResultPrivilegeViolation;
         return S_OK;
     }
-    if (denied && flags == WHvTranslateGvaFlagValidateWrite) return E_FAIL;
+    if ((va >> 12u) == 4u) ++stack_walks;
+    if (denied && (flags & WHvTranslateGvaFlagValidateWrite)) return E_FAIL;
     result->ResultCode = WHvTranslateGvaResultSuccess;
     *physical = va;
     return S_OK;
@@ -214,6 +216,12 @@ static void immediate_ports(x86_core_memory_map *map, lib_u8 *ram)
     whp_store_observe(&store, &event);
     lib_test_assert(store.remaining && !next(&store, map));
     lib_test_assert(store.delay[store.site] && store.defer_port == 127u);
+    /* Same hint slot, distinct port. Do not suppress this probe. */
+    const lib_u8 site = store.site;
+    event.IoPortAccess.PortNumber = 0xa1u;
+    event.IoPortAccess.InstructionBytes[1] = 0xa1u;
+    whp_store_observe(&store, &event);
+    lib_test_assert(store.site == site && store.remaining && !store.delay[site]);
     completions = 0u;
 }
 
@@ -292,6 +300,16 @@ static void polling(x86_core_memory_map *map, lib_u8 *ram)
     lib_test_assert(!next(&store, map) && transfers == 3u && registers[IP].Reg64 == 0x109u);
 }
 
+static lib_bool accept_words;
+static lib_u32 word_calls;
+static lib_bool read_words(void *owner, lib_u16 port, lib_u32 gpa, lib_u32 count)
+{
+    (void)owner;
+    lib_test_assert(port == 0x310u && gpa == 0x4200u && count == 256u);
+    ++word_calls;
+    return accept_words;
+}
+
 static void real_outputs(x86_core_memory_map *map, lib_u8 *ram)
 {
     const x86_core_port_bus ports = {immediate_io, immediate_complete};
@@ -364,11 +382,33 @@ static void real_outputs(x86_core_memory_map *map, lib_u8 *ram)
     lib_test_assert(registers[ES].Segment.Selector == 0x310u && completions == 4u);
     static const lib_u8 restore[] = {0x8c,0xc3,0x8e,0xdb,0xec};
     lib_memory_copy(ram + 0x109u, restore, sizeof(restore));
+    registers[DS].Segment.Limit = LIB_UINT32_MAX;
+    registers[DS].Segment.Attributes = 0x8093u;
     registers[IP].Reg32 = 0x109u;
     store = (whp_store){.bus = &reads};
     whp_store_observe(&store, &event);
     lib_test_assert(next(&store, map) && registers[DS].Segment.Base == 0x3100u);
+    lib_test_assert(registers[DS].Segment.Attributes == 0x8093u &&
+        registers[DS].Segment.Limit == LIB_UINT32_MAX);
     lib_test_assert(registers[3].Reg16 == 0x310u && completions == 5u);
+    /* INC [4010], address-size REP INSW. Decline at REP, not INC. */
+    static const lib_u8 stream[] = {0xff,0x06,0x10,0x40,0x67,0xf3,0x6d};
+    lib_memory_copy(ram + 0x109u, stream, sizeof(stream));
+    registers[ES] = registers[DS] = registers[SS];
+    registers[1].Reg64 = 256u;
+    registers[7].Reg64 = 0x4200u;
+    ram[0x4010u] = 0u;
+    for (lib_u32 pass = 0u; pass < 2u; ++pass) {
+        accept_words = pass != 0u;
+        store = (whp_store){.bus = &reads, .input_words = read_words};
+        registers[IP].Reg64 = 0x109u;
+        whp_store_observe(&store, &event);
+        lib_test_assert(next(&store, map) == accept_words);
+        lib_test_assert(word_calls == pass + 1u && ram[0x4010u] == pass + 1u);
+        lib_test_assert(registers[IP].Reg64 == (pass ? 0x110u : 0x10du));
+        lib_test_assert(registers[7].Reg64 == (pass ? 0x4400u : 0x4200u));
+        lib_test_assert(registers[1].Reg64 == (pass ? 0u : 256u));
+    }
     completions = 0u;
 }
 
@@ -550,6 +590,9 @@ static void calculations(void)
         lib_u8 code[5], length;
         lib_u32 eax, ecx, edx, flags, result, high, mask, expected;
     } cases[] = {
+        {{0x0f,0xc1,0xd0},3, 3,0,4,2, 7,3,0x801,0},
+        {{0x0f,0xc0,0xd0},3, 0xff,0,1,2, 0,255,0x41,0x41},
+        {{0x66,0x0f,0xc1,0xc0},4, 0x1ffff,0,0,2, 0x1fffe,0,1,1},
         {{0x6b,0xc0,0xff},3, 3,0,0,2, 0xfffffffdu,0,0x801,0},
         {{0xf7,0xd0},2, 1,0,0,2, 0xfffffffeu,0,0,0},
         {{0xf7,0xe1},2, 0xffffffffu,2,0,2, 0xfffffffeu,1,0x801,0x801},
@@ -628,12 +671,90 @@ static void helper(x86_core_memory_map *map, lib_u32 *ram)
     lib_test_assert(stack[-1] == 0x55u && stack[-2] == 0x55u);
     lib_test_assert(registers[4].Reg32 == 0x4100u && registers[IP].Reg32 == 0x109u);
     ram[0x3004u / 4u] = 0x1023u;
+    /* Combined permission denied. A read cannot authorize the PUSH. */
+    denied = LIB_TRUE;
+    seed(&s);
+    lib_test_assert(!resume(&s, map) && !transfers && !completions);
+    lib_test_assert(stack[-1] == 0x55u && stack[-2] == 0x55u);
+    denied = LIB_FALSE;
+    stack_walks = 0u;
     seed(&s);
     lib_test_assert(resume(&s, map) && transfers == 1u && completions == 1u);
+    lib_test_assert(stack_walks == 1u);
     lib_test_assert(stack[-1] == 0xbeef0310u && stack[-2] == 0x114u);
     lib_test_assert(registers[IP].Reg32 == 0x1006u && registers[4].Reg32 == 0x40f8u);
     lib_test_assert(resume(&s, map) && transfers == 2u && sample == 0x69u);
     lib_test_assert(registers[IP].Reg32 == 0x116u && registers[4].Reg32 == 0x4100u);
+}
+
+static void overlap(x86_core_memory_map *map, lib_u32 *ram)
+{
+    /* DWORD store, interior byte replacement, carry through that byte,
+     * read back and publish only if the final MMIO write is reached. */
+    const lib_u8 code[] = {
+        0xc7,0x06,0xff,0,0x22,0x11, 0xc6,0x46,1,0x55,
+        0x66,0x83,0x06,1, 0x8a,0x46,1, 0x88,0x07
+    };
+    whp_store s = {0};
+    lib_memory_copy((lib_u8 *)ram + 0x109u, code, sizeof(code));
+    ram[0x4000u / 4u] = 0x77u;
+    seed(&s);
+    registers[6].Reg32 = 0x4000u;
+    registers[7].Reg32 = 0x5000u;
+    lib_test_assert(!resume(&s, map) && !transfers && ram[0x4000u / 4u] == 0x77u);
+    seed(&s);
+    registers[7].Reg32 = address;
+    lib_test_assert(resume(&s, map) && transfers == 1u && sample == 0x56u);
+    lib_test_assert(ram[0x4000u / 4u] == 0x11225600u);
+    /* Thirty writes to a single slot must fit in the bounded journal. */
+    const lib_u8 loop[] = {0xfe,0x06,0xe2,0xfc,0x8a,0x06,0x88,0x07};
+    lib_memory_copy((lib_u8 *)ram + 0x109u, loop, sizeof(loop));
+    seed(&s);
+    registers[1].Reg32 = 30u;
+    lib_test_assert(resume(&s, map) && sample == 30u && transfers == 1u);
+    lib_test_assert(ram[0x4000u / 4u] == 0x1122561eu);
+}
+
+static void exchange_add(x86_core_memory_map *map, lib_u32 *ram)
+{
+    /* XADD [ECX],EAX must remain speculative until the MMIO store. */
+    const lib_u8 code[] = {0x0f,0xc1,0x01,0xf4,0x07};
+    whp_store s = {0};
+    lib_u8 *ip = (lib_u8 *)ram + 0x109u;
+    lib_memory_copy(ip, code, sizeof(code));
+    ram[0x4000u / 4u] = 0xffffffe1u;
+    seed(&s);
+    registers[1].Reg32 = 0x4000u;
+    registers[7].Reg32 = address;
+    lib_test_assert(!resume(&s, map) && !transfers && registers[0].Reg32 == 32u);
+    lib_test_assert(ram[0x4000u / 4u] == 0xffffffe1u);
+    ip[3] = 0x88u;
+    seed(&s);
+    registers[1].Reg32 = 0x4000u;
+    lib_test_assert(resume(&s, map) && transfers == 1u && sample == 0xe1u);
+    lib_test_assert(registers[0].Reg32 == 0xffffffe1u && ram[0x4000u / 4u] == 1u);
+    lib_test_assert(registers[FLAGS].Reg32 & 1u);
+}
+
+static void memory_product(x86_core_memory_map *map, lib_u32 *ram)
+{
+    /* CLI, DIV [ESI], IMUL EAX,[ESI], MOV [EDI],AL. Divide errors must
+     * leave IF and the dividend intact for native replay. */
+    const lib_u8 code[] = {0xfa,0xf7,0x36,0x0f,0xaf,0x06,0x88,0x07};
+    whp_store s = {0};
+    lib_memory_copy((lib_u8 *)ram + 0x109u, code, sizeof(code));
+    ram[0x4000u / 4u] = 0u;
+    seed(&s);
+    registers[2].Reg32 = 0u;
+    registers[6].Reg32 = 0x4000u;
+    registers[7].Reg32 = address;
+    lib_test_assert(!resume(&s, map) && !transfers && registers[0].Reg32 == 32u);
+    lib_test_assert(registers[FLAGS].Reg32 == 0x203u && registers[IP].Reg32 == 0x109u);
+    ram[0x4000u / 4u] = 3u;
+    seed(&s);
+    registers[2].Reg32 = 0u;
+    lib_test_assert(resume(&s, map) && transfers == 1u && sample == 30u);
+    lib_test_assert(registers[2].Reg32 == 2u && !(registers[FLAGS].Reg32 & 0x200u));
 }
 
 static void extension_jump(x86_core_memory_map *map, lib_u32 *ram)
@@ -857,8 +978,48 @@ static void segmented(x86_core_memory_map *map, lib_u8 *ram)
     lib_test_assert(ram[0x4010u] == 4u && ram[0x4020u] == 2u);
     registers[IP].Reg32 = 5u;
     ram[10u] = 0x11u;
+    ram[0x4011u] = ram[0x4012u] = 0u;
+    ram[13u] = 0xf4u;
     whp_store_observe(&store, &event);
     lib_test_assert(!resume(&store, map) && ram[0x4010u] == 4u);
+    lib_test_assert(!ram[0x4011u] && !ram[0x4012u]);
+    ram[13u] = 0x26u;
+    whp_store_observe(&store, &event);
+    lib_test_assert(resume(&store, map) && sample == 0x1cu);
+    lib_test_assert(ram[0x4010u] == 3u && ram[0x4011u] == 2u && !ram[0x4012u]);
+
+    /* Cross two helper pages, splitting an instruction at 0xfff.
+     * TEST a staged RAM byte, push FLAGS, forward that byte into MOVSB. */
+    static const lib_u8 helpers[] = {0xe9,0xf7,0x0f};
+    static const lib_u8 split[] = {0x66,0x90,0xe9,0xfd,0x0f};
+    static const lib_u8 copy[] = {
+        0xc6,0x06,0x10,0x40,0x44,0xf6,0x06,0x10,0x40,0x10,0x9c,0xa4
+    };
+    lib_memory_copy(ram + 5u, helpers, sizeof(helpers));
+    lib_memory_copy(ram + 0xfffu, split, sizeof(split));
+    lib_memory_copy(ram + 0x2001u, copy, sizeof(copy));
+    registers[IP].Reg32 = 5u;
+    registers[4].Reg32 = 0xabcd4032u;
+    registers[6].Reg32 = 0x4010u;
+    registers[7].Reg32 = 0u;
+    whp_store_observe(&store, &event);
+    lib_test_assert(resume(&store, map) && sample == 0x44u && ram[0x4010u] == sample);
+    lib_test_assert(registers[4].Reg32 == 0xabcd4030u && (ram[0x4030u] & 64u));
+    ram[0x200du] = 0xc2u;
+    ram[0x200eu] = 2u;
+    ram[0x200fu] = 0u;
+    ram[0x4030u] = 2u;
+    ram[0x4031u] = 0u;
+    whp_store_observe(&store, &event);
+    lib_test_assert(resume(&store, map) && registers[4].Reg32 == 0xabcd4034u);
+    lib_test_assert(registers[IP].Reg32 == 5u && sample == 0x1cu);
+    /* Near CALL returns through the staged 16-bit stack slot. */
+    static const lib_u8 call[] = {0xe8,3,0,0x26,0x88,0x07,0xc3};
+    lib_memory_copy(ram + 5u, call, sizeof(call));
+    whp_store_observe(&store, &event);
+    lib_test_assert(resume(&store, map) && registers[IP].Reg32 == 11u);
+    lib_test_assert(registers[4].Reg32 == 0xabcd4034u && ram[0x4032u] == 8u);
+    lib_test_assert(ram[0x4033u] == 0u && sample == 0x1cu);
 }
 
 static void pae(x86_core_memory_map *map, lib_u32 *ram)
@@ -963,6 +1124,9 @@ int main(void)
     string_matrix();
     cursor(&store, map, ram);
     helper(map, ram);
+    overlap(map, ram);
+    exchange_add(map, ram);
+    memory_product(map, ram);
     extension_jump(map, ram);
     indirect(map, ram);
     split_helper(map, ram);

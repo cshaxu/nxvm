@@ -12,7 +12,7 @@ typedef struct whp_translation {
     const lib_u8 *pointer;
     lib_u64 pointer_value, directory_value, table_value;
     lib_u32 physical, linear;
-    lib_bool write;
+    WHV_TRANSLATE_GVA_FLAGS access;
     x86_core_region region;
 } whp_translation;
 
@@ -22,6 +22,7 @@ typedef struct whp_store {
     lib_u32 remaining;
     /* Lossy site hints select probes only. Never reuse bytes or mappings. */
     lib_u8 defer_probe, defer_port, delay[64], tail_delay[64];
+    struct { lib_u32 ip; lib_u16 port; } origin[64];
     lib_u32 tail_ip[64];
     lib_u8 site;
     lib_bool scalar_port, partial, real_dx;
@@ -32,13 +33,16 @@ typedef struct whp_store {
     enum { STORE_COPY, STORE_FILL, STORE_LATCH, STORE_SEQUENCE, STORE_MASK, STORE_SPILL, STORE_RELOAD, STORE_SCALAR, STORE_PAIR } kind;
     lib_bool pending_write, port, after_ins;
     const x86_core_port_bus *bus;
+    lib_bool (*input_words)(void *owner, lib_u16 port, lib_u32 address, lib_u32 count);
     lib_u8 width, length;
     lib_u8 dest, value, index, counter, input;
     lib_u8 stride, mask;
     lib_u8 *spill;
     lib_u8 loop[18];
     whp_translation code, source, target, scratch;
-    whp_translation code_pages[3], pages[12];
+    /* A single PCI helper path spans seven secondary instruction
+     * pages. Keep proofs bounded and never evict across staged writes. */
+    whp_translation code_pages[8], pages[16];
     lib_u8 used, code_count;
     lib_uptr writable_page;
     const lib_u8 *first_code;
