@@ -110,6 +110,103 @@ mounting. Use the I386 directory and decode compressed INF in memory.
 | Me MSCIRRUS and MSS3 | 251e56b9ea74fd87 / 4163c296ceeb6dbe |
 | 2000 and XP DISPLAY.IN_ / XP ATIIXPAG.IN_ compressed | 003e5495e70cdcf6 / 37481d353a4278ff / a34d6cd2e854d64b |
 
+## S1 feasibility by operating system
+
+P5 research decision. Preserve **one stable display identity and one
+connected output** for normal installation. Keep the multiple-controller
+design as a bounded feasibility test only. Do not switch IDs, select by
+guest, inspect storage, or depend on a helper in the guest. The operating
+systems below are evidence categories for test planning only.
+
+Read "inbox" as available on the original distribution. Distinguish
+automatic matching, a manual choice from that distribution, and additional
+software. No new installation or binding run was performed. See the
+[media audit](#s1-media-audit) for exact local package observations.
+For NT 3.x, NT 4, Vista and 7, the target media remain unverified.
+The scope is x86 through Windows 7. No x64 inference.
+
+| System | How Setup can obtain a driver | Primary and secondary behavior | Feasibility for a single visible output |
+| --- | --- | --- | --- |
+| DOS | BIOS VGA and application mode calls. | Firmware output, no Windows selection. | Preserve VGA. No dual-card dependency. |
+| Windows 1.x / 2.x | Period Setup driver lists need edition checks. | No evidence for PCI selection. | Check supported legacy mode per release. Unknown. |
+| Windows 3.0 | Setup list includes VGA and 8514/A. | One configured desktop driver. | VGA target. No basis for automatic PCI takeover. |
+| Windows 3.1 | [Setup](https://jeffpar.github.io/kbarchive/kb/083/Q83502/) and SETUP.INF. | Super VGA selection still requires compatible hardware. | Verify 800x600 at 16 colors. No automatic 256-color claim. |
+| Windows 3.2 | Local SETUP.INF lists the same 16-color option. | No independent second-adapter evidence. | Same test as 3.1, separate result required. |
+| Windows 95 | [Setup detection](https://techshelps.github.io/MSDN/DNWIN95/HTML/S70E0.HTM) and MSDISP.INF. | Target the boot adapter. No supported automatic cross-card promotion identified. | Try Trio64 764 first. The examined 95 INF lacks the 1013:00B8 match. |
+| Windows 98 | [Display.txt and errata](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/188/481.HTM) describe controller detection. | BIOS chooses primary. Both cards need suitable multi-monitor support. | Test 765 revisions listed in KB188481 with S3MM and GD5446 with CIRRUSMM. A plain 764 single-card match grants no such proof. |
+| Windows 98 SE | [KB182930](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/182/930.HTM) covers multiple displays. | A secondary monitor can be disabled separately. | Verify the actual SE package and BIOS primary. No promotion guarantee. |
+| Windows Me | MSCIRRUS and MSS3 model sections include generic and revision-specific matches. | Same KB covers secondary activation. Do not infer identical 98 revision handling. | Single S3 first. Two-card use conditional on both drivers. |
+| NT 3.1 | [Setup notes](https://jeffpar.github.io/kbarchive/kb/103/Q103285/) require Custom Setup or later configuration for non-VGA. | No modern INF ranking assumption. | VGA first. Check earlier S3 or ET4000 separately. |
+| NT 3.5 | [Setup probing](https://jeffpar.github.io/kbarchive/kb/124/Q124035/) can misidentify a DAC. | Probe the boot card, not a presumed modern PnP topology. | VGA recovery. No supported dual promotion found. |
+| NT 3.51 | [KB146819](https://jeffpar.github.io/kbarchive/kb/146/Q146819/) distinguishes the original S3 driver and SP5. | A 765 can fail even in a single-card setup. | Test 764 and SP5 765 separately. Reject dependence on secondary rescue. |
+| NT 4.0 | [Setup](https://jeffpar.github.io/kbarchive/kb/126/Q126690/) uses initial VGA support. Check actual vendor driver choice. | Vendor spanning cannot establish generic heterogeneous promotion. | Explore 765 for [DirectDraw](https://jeffpar.github.io/kbarchive/kb/142/Q142642/). |
+| 2000 SP2 | PCI enumeration and DISPLAY.INF model selection per device. | [KB238886](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/238/886.HTM) warns Setup can use either adapter. Generic VGA cannot establish multiple monitors. | Require a working primary alone. Never depend on an invisible second head. |
+| XP SP3 | [Independent enumeration](https://ftp.zx.net.nz/pub/Patches/ftp.microsoft.com/MISC/KB/en-us/296/538.HTM) with two stock families plus an RV350 package lead. | [POST and desktop primary](https://flylib.com/books/en/2.922.1.74/1/) can differ. Secondary needs non-VGA operation and driver support. [User selection](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/307/873.HTM) is possible. | Best M1 dual probe, optional only. S3 plus RV350 does not imply accelerated primary or a connected secondary. |
+| Vista RTM / SP2 | [Driver ranking](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/how-setup-ranks-drivers) applies per device. | [Vista WDDM](https://arstechnica.com/information-technology/2009/10/windows-7-the-review/) requires a shared driver for a multi-adapter desktop. | Reject a legacy XPDM primary plus unrelated WDDM secondary as a composition strategy. Qualify one WDDM path. |
+| 7 RTM / SP1 | Same per-device distinction. Inspect each actual distribution. | Heterogeneous WDDM configurations are possible. [CCD](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/querydisplayconfig-summary-and-scenarios) distinguishes possible, active and persisted paths. | Best M2 dual probe with suitable WDDM drivers. Do not infer XPDM plus WDDM coexistence, Aero or automatic promotion. |
+
+References describe specific releases or driver models. The absence of a
+documented rule is not a claim that no particular pairing can ever work.
+Neither driver ranking nor display enumeration documents a universal
+performance ordering. The exact tie-break among two fresh-install heads
+is unverified where not specified. Keep it out of correctness decisions.
+
+### Identity and output are separate
+
+1. Firmware must be able to show Setup before any guest display driver.
+   Route legacy VGA decode and ROM initialization to A alone.
+2. [PCI IDs](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/identifiers-for-pci-devices)
+   describe a function. Subsystem and revision refine it. Compatible class
+   IDs broaden matches but cannot list unrelated vendor and device pairs.
+   Each additional controller needs genuine resources and behavior.
+3. A matching INF names a driver for that controller. Installation, start
+   and enabling a connected display remain separate. An unknown secondary
+   can still prompt or fail even with no cable.
+4. EDID describes a monitor. It cannot select an INF for another adapter,
+   nominate the login screen or make an application choose a rendering GPU.
+   A host window showing B cannot move the guest primary, cursor or dialogs.
+   Connecting one sink to both controllers can still expose two targets.
+5. Two installations can issue the same modesets for A and B yet choose
+   different primary desktops. A host observing register writes alone
+   cannot distinguish them reliably. Never switch on last write, most
+   dirty pixels, timing, EDID tricks or guessed Setup progress.
+
+### Optional dual-controller experiment
+
+No code admission here. Keep A as the sole boot VGA and attached monitor.
+The [PCI decoder](../../../src/app-runos/board/pci.c) accepts function
+zero only. If an experiment is admitted, use separate slots, independent
+BARs, VRAM, interrupts and reset state. Slot 3 currently holds RunVid,
+class 0380. Replacing that device requires a migration plan. B must work
+without legacy VGA access. Do not advertise a different class unless the
+implementation and unmodified driver support it. Share only the rendering
+backend. Never alias the two register files or display memories.
+
+| Driver outcome | What the experiment must establish |
+| --- | --- |
+| Neither starts | A remains visible in firmware, Setup and recovery. Record warnings and degraded mode. |
+| A only | Full usable desktop on A. Record any prompt or unresolved B. No claim of enhanced rendering. |
+| B only | Confirm the sole monitor actually receives Setup, login and primary desktop without user action. A disconnected B cannot be assumed to rescue A. |
+| Both start | Record both adapter states, attached targets, desktop origin, active primary, actual rendering device and output. A hidden extended desktop fails. |
+| Reset, driver loss or shutdown | Check the recovery display without relying on an interrupt or modeset from the failing controller. |
+
+Only test outcomes arising naturally from unmodified media and real
+hardware support. Record unavailable combinations as unproved. No forcing
+failure or patching INF. Observe POST, text and graphical Setup, reboots,
+first login, mode change, restart and power off. Correlate PCI reads,
+BAR enables, DDC, completed modesets and scanout with the guest's Setup
+logs, service status and primary indicator where available. Use guest
+observations for qualification only. No guest identity input to the product.
+
+A hardware mux is eligible only with an explicit transfer understood by
+both sides and a proven recovery path. Generic inbox drivers provide no
+common transfer protocol established by this review. Keep one primary
+and expose optional acceleration through a real compatible interface.
+Compare performance only after visible correctness, zero extra driver
+steps and unambiguous primary ownership. Track first usable desktop,
+guest render and present rates, CPU and GPU time, stalls and input p95.
+No product speed or universal inbox claim follows from this design.
+
 ## Hardware and driver tradeoffs
 
 - **RV350.** XP's ati2mtag.sys imports VideoPortGetRomImage,

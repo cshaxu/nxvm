@@ -51,6 +51,10 @@ blitter from a fast copy. Require [display independence](../etc/gpu-virtualizati
 A stock path that loses the current desktop or requires replacing a
 driver needs explicit disposition before adoption.
 
+The [per-system review](../etc/gpu-virtualization.md#s1-feasibility-by-operating-system)
+retains a single boot display. Dual controllers remain an [optional experiment](../etc/gpu-virtualization.md#optional-dual-controller-experiment),
+with no automatic promotion assumption or storage input.
+
 ## Candidate sequence
 
 Each row is one candidate S. Allocate P by target at delivery. Give
