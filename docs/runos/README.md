@@ -62,17 +62,16 @@ fixed_disk0=win2k_installed.vhd
 fixed_disk0_mode=overlay
 ```
 
-The default machine uses the legacy PIC. To test the single-processor
-ACPI profile, append a separate section to the same file.
+Switch between dos.vhd, win2k_installed.vhd and winxp_installed.vhd
+by changing only fixed_disk0. All three use the same board with ACPI,
+cascaded PIC, local and I/O APIC and a drive-less SMC floppy controller
+(IRQ6 and DMA2). The guest chooses its interrupt path. RunOS requires
+native local APIC support and never guesses the OS from the filename.
 
-```ini
-[machine]
-acpi=on
-```
-
-Use `acpi=off` or omit the section for the original configuration.
-Keep the firmware profile used at installation for subsequent boots.
-The ACPI profile requires native local APIC support. No automatic fallback.
+Omit [machine] for normal use. The optional acpi=off setting in that
+section disables ACPI tables and power management only. It does not
+remove APIC or change the floppy controller. The installed XP guest
+requires ACPI. Keep the default when changing disks.
 
 - **overlay** opens the base read-only. Writes use private memory, survive
   guest resets and disappear on exit. There is no merge or sidecar file.
@@ -131,7 +130,7 @@ enter cd \\EWIN2K\\I386 then winnt without switches.
 ### Windows XP Professional SP3 VL installation
 
 Use only the [approved source](proposals/m1-xp.md). Select winxp_setup.vhd
-with Overlay and acpi=on. Keep it detached from the host.
+with Overlay and default hardware. Keep it detached from the host.
 At the DOS prompt enter the following commands separately.
 
 ```cmd

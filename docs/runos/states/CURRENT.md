@@ -49,9 +49,11 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 ## Active packet
 
 [T21 S2](../history/M1-T21-display.md#s2-evidence) closed after 6da33a313.
-[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) and [T23 S8](../history/M1-T23-xp.md#s8-hardware-waits) closed with [S9 joint acceptance](../history/M1-T23-xp.md#s9-joint-acceptance) after f9212241d. T23 closed after [S10](../history/M1-T23-xp.md#s10-build-dependency-correction) at 47319285d. Reopened for S11. S9 results retained. XP 9.030 s, SP2 12.115 s with owner-accepted native retry. M1 remains open.
+[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) and [T23 S8](../history/M1-T23-xp.md#s8-hardware-waits) closed with [S9 joint acceptance](../history/M1-T23-xp.md#s9-joint-acceptance) after f9212241d. T23 closed after [S10](../history/M1-T23-xp.md#s10-build-dependency-correction) at 47319285d. [S11 common default board](../history/M1-T23-xp.md#s11-common-default-board) closed after 5d5ffaa67 with a one-time recheck exception. No active technical packet. S9 results retained. XP 9.030 s, SP2 12.115 s with owner-accepted native retry. M1 remains open.
 
 ### M1 T23 S11 common default board
+
+Closed. See [S11 delivery and one-time owner exception](../history/M1-T23-xp.md#s11-common-default-board).
 
 | Field | Required record |
 | --- | --- |

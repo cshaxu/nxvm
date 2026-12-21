@@ -1194,3 +1194,81 @@ ccache and retain S10 logs with the T23 receipts for paired review.
 No new runtime checks, branches, duplicate implementations or clock
 changes. Direct owner interfaces and matching tests retain S9 behavior.
 T23 closed after S10. M1 remains open.
+
+### S11 common default board
+
+Corrective after 06073069d. Admission 87eb44c47 and Shared scope
+3c131594e. Owner requested changing only fixed_disk0 between the three
+existing local guests. No detection by filename, media edits, HAL
+switch, firmware replacement or boot bypass. The previous no-section
+default omitted ACPI and APIC. This was inconsistent with the XP
+installation. The reported earlier failure was not separately reproduced.
+
+The default enables ACPI and keeps cascaded PIC alongside the native
+local APIC and board I/O APIC. The mandatory host capability owns the
+FEE00000 page. Retain MADT PCAT_COMPAT, processor 0, FEC00000,
+IRQ0 to INTIN2, and active-low level SCI on IRQ9. The optional ACPI
+off setting only controls the fixed power device and firmware tables.
+Media-backed plans have a drive-less SMC controller on IRQ6 and DMA2
+with readable DOR independent of power. The diskless probe has no
+media registry and cannot register a controller. No floppy is inserted.
+
+Initial RunOS build e27d56b2 (23.114 s), publish 962c8f17 (7.608 s)
+and failed test c089acc8 (37.132 s). DOS reached MASKED HLT but
+reported halted=0. With local APIC, WHP can suspend inside the VP
+without a HLT exit. Read HaltSuspend with the existing state snapshot
+only for native APIC, retaining the original three-register path
+elsewhere. No new VP calls, IRQ scheduling changes or fake halt exit.
+Keep the DOS masked halt checks, FDC select readback, reset and SCI
+through S5 checks. The firmware probe observes UART completion under
+native APIC even with ACPI disabled.
+
+P2 changed HEAD after the first publication. The pending receipt
+required the same HEAD, so the tool conservatively expanded the
+cached build, release and unit checks. RunOS integration only.
+Build run-dc810f43-cf47-4579-bc69-90704cdf9de8 47.364 s,
+publish run-54be25ed-93b2-4afd-8db7-a3971f107b5f 11.462 s,
+test run-a6eb8329-34f0-4bb4-b358-90754ee58fa9 157.299 s.
+97 reports, 1332 actual, 82 equivalent, 1414 total. Zero skips or
+failures. 21 RunOS integrations and no other App integrations.
+Preview SHA-256
+e8ce974c5cfd1b27d8bc6cb0868dad52934d284cb80e41a9af4a53df38f1fd06.
+
+Serial no-argument launches from one isolated release directory. Same
+ROMs and Overlay, only fixed_disk0 changed, no machine section.
+All three canonical VHD hashes unchanged. DOS 5 prompt, mouse, VER,
+CLS, CAM, CAF, CAD, CAP, quit and zero DMA faults. Graphical Windows
+cold starts below use process creation through Ctrl+Esc menu pixels.
+
+| Installed guest | VGA s | Linear s | Button s | Menu s | S9 menu s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Windows 2000 SP2 | 4.580 | 8.149 | 14.462 | 14.971 | 12.115 |
+| Windows XP SP3 | 3.608 | 9.028 | 11.541 | 11.826 | 9.030 |
+
+SP2 reached the safe power-off screen, zero DMA faults. XP reached
+Turn Off and Windows is shutting down. The temporary observer continued
+polling the vanished graphics window, missed console readback and
+timed out. Its failure path terminated the child. No claim of confirmed
+XP S5 or clean XP exit in this sample. The automated SCI/S5 probe passed.
+
+Owner granted a one-time bypass of the pending lower-load performance
+recheck and XP S5 readback. The observer was corrected locally but no
+second guest was launched. Host load samples around and after shutdown
+ranged up to 94 percent. This does not prove causation. SP2 was 2.856 s
+slower and XP 2.796 s slower than S9. Preserve both observations, the
+S9 native WinMM exception and the original targets. Confirm XP S5
+and assess the differences in the queued paired performance review.
+No general exemption or change to automated gates.
+
+Seven-point audit: no guest selector or new dispatch, no redundant
+validation, controller wiring belongs to the board, status observation
+to WHP. A single register read preserves low branch cost. Matched
+existing firmware and product fixtures, retained all assertions, and
+recorded timing and failure evidence above. Removed 15610142 bytes of
+temporary checks and frames. Keep small logs with the delivery receipts
+until paired review. No disk copies or changes to the local INI.
+
+P3 Shared c59664efa, P4 RunOS 050701214, P5 NXVM bac442694,
+P6 MyNES 3d3a85882, P7 MyRaidenII 7ccfba0cd and P8 preview 5d5ffaa67
+pushed and verified. 17 formal releases and one preview. Frozen trees
+unchanged. T23 closed with the one-time exception. M1 stays open.
