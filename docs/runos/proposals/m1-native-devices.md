@@ -55,6 +55,10 @@ The [per-system review](../etc/gpu-virtualization.md#s1-feasibility-by-operating
 retains a single boot display. Dual controllers remain an [optional experiment](../etc/gpu-virtualization.md#optional-dual-controller-experiment),
 with no automatic promotion assumption or storage input.
 
+[Optional game acceleration](../etc/trio64v-plus.md#classic-game-acceleration)
+needs separate admission. Keep the stock installation independent of
+all game clients and require a unique display owner.
+
 ## Candidate sequence
 
 Each row is one candidate S. Allocate P by target at delivery. Give

@@ -167,3 +167,58 @@ available. Report distinct frames, input p95, CPU, GPU, stalls, exits,
 transfers and readback. Hardware refresh is not application throughput.
 No implementation or performance pass is claimed. Keep S1 open through
 installed inventory and owner review.
+
+## Classic game acceleration
+
+P7 research extension. Keep the stock desktop as an independent acceptance
+gate. Allow opt-in guest components for accelerated games, starting with
+Win9x protocol constraints. This section refines P6. A game client can
+leave the S3 desktop driver in service. Only a full replacement display
+driver takes over its display function. Never run two display owners.
+
+[QEMU-3dfx](https://github.com/kjliew/qemu-3dfx) describes Glide and GL
+forwarding with a VxD for 9x/Me and a kernel component for 2000/XP.
+Its enhanced WineD3D package through DX9.0c is a separately offered
+benefit. Do not infer availability, license or compatibility of that
+package from the GPL-2.0 repository. [VirtualBox 6](https://docs.oracle.com/en/virtualization/virtualbox/6.0/user/guestadd-install.html)
+also requires guest installation. Its basic XP Direct3D path requires
+Safe Mode. These are precedents, not imported implementations. No guest
+system file replacement, installer change or game-specific device logic.
+
+| Transport | Benefit | Blocking check |
+| --- | --- | --- |
+| Extension on the primary | No second PnP node. First candidate for a replacement XPDM or WDDM driver. | A separate client cannot assume the inbox display owner grants access to its BARs. No double mapping or uncoordinated writes. |
+| Non-display PCI accelerator in a free slot such as 5 | Independent resource ownership for a 9x VxD or NT kernel transport. First game experiment if stock ownership blocks the integrated path. | Must implement a real transport, no VGA decode, EDID, monitor or display class. Test unknown-device prompts and offline installation before any default exposure. |
+| Second display controller | Can expose another graphics driver. | Reject for automatic single-output operation under the [P5 findings](gpu-virtualization.md#optional-dual-controller-experiment). |
+
+A non-display PCI device is a private command transport. It cannot by
+itself supply Aero. The [render-only WDDM driver category](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/wddm-in-windows-8)
+arrived with WDDM 1.2. Keep a full WDDM display path for Vista and 7.
+Do not depend on Windows 8 hybrid presentation or a Windows 7 desktop
+automatically combining a legacy primary with a render-only device.
+
+Share host resource management, validated command snapshots, completion
+fences and backend across clients. Use 32-bit-safe fixed sizes and offsets
+with no guest pointer retained after submission. Keep API state per
+context. Start with D3D11 translation feasibility, preserving GL context,
+texture formats, depth and blend semantics. No Vulkan requirement until
+a workload demonstrates a need. Keep windowed output clipped and ordered
+with GDI. Require explicit fullscreen acquire and present, with release on
+focus loss, exit, crash, reset and mode change. No last-writer heuristic.
+Test palette restoration, lost surfaces, lock/readback, alt-tab, cursor
+visibility, screenshot equivalence, input lag, frame pacing and idle CPU.
+Never show a hidden desktop or advance a fence before the work completes.
+
+Candidate sequence for separate admission after the M1 stock gate:
+
+1. Transport and host backend. Verify both no-client installation and
+   one round trip with a synthetic rendering workload.
+2. Glide 2/3 and OpenGL. Prioritize 98 SE and XP, then Me and 2000.
+   Qualify 95 separately. DOS needs its own client and memory model.
+3. DirectDraw and early Direct3D through 7, then 8/9. Test surface
+   lifetime, exclusive mode, fixed-function state and shaders separately.
+4. Qualify unmodified classic games by guest, edition, patch, installed
+   runtime and renderer. Compare stock and enhanced coverage as separate
+   results. No game compatibility or frame-rate claims yet.
+5. Keep WDDM, Aero, 9Ex and later Direct3D work in M2. Protocol design
+   now does not admit additional operating systems or move milestones.
