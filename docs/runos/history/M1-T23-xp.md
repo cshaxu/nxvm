@@ -1272,3 +1272,61 @@ P3 Shared c59664efa, P4 RunOS 050701214, P5 NXVM bac442694,
 P6 MyNES 3d3a85882, P7 MyRaidenII 7ccfba0cd and P8 preview 5d5ffaa67
 pushed and verified. 17 formal releases and one preview. Frozen trees
 unchanged. T23 closed with the one-time exception. M1 stays open.
+
+### S12 boot and shutdown timing
+
+Corrective P1 f98def556 after S11. Measurement only on the unchanged
+S11 SHA-256 above. Same two firmware files, default board, no parameters,
+private desktops, serial Overlay and both installed hashes checked before
+and after each launch. No historical build, driver, disk or HAL change.
+The observer used GetTickCount64 from immediately before CreateProcess,
+GetProcessTimes for process CPU, roughly 20 ms polling plus screen read
+cost and sampled screenshots. Millisecond values are observations, not
+millisecond accuracy. Start means a visible menu in response to Ctrl+Esc.
+Shutdown starts at the final Enter or Turn Off key, excluding dialog time.
+SP2 ends on the safe power-off image. XP ends on the ACPI S5 machine
+stop message, independent of the window. Monitor quit is separate.
+
+The first two button detectors used pressed pixels, delaying input until
+18 s. Exclude those boot times (SP2 18.344, XP 18.094). Their shutdown
+data remain useful. XP reached S5 in 7.781 s with 3.422 CPU s and quit
+in 78 ms. SP2 returned to VGA in 37.562 s with 3.938 CPU s. Black at
+37.859 s and safe at 39.890 s bound the end. A second SP2 attempt saw
+Start at 14.172 s but the first chord did not open it. Manual retry at
+33.406 s gave an upper bound only. Following the longer desktop and
+dialog dwell, Enter at 62.391 s to VGA 26.062 s, safe 26.984 s, CPU
+4.047 s, quit 94 ms. Do not average different preconditions.
+
+| Guest | VGA s | Linear s | Button s | Menu s | Confirm s | Endpoint s | Shutdown s | Shutdown CPU s | Quit to exit s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP SP3 | 2.953 | 7.594 | 9.453 | 9.484 | 12.422 | 20.344 | 7.922 | 3.219 | 0.047 |
+| 2000 SP2 | 4.453 | 8.063 | 11.047 | 11.594 | 48.719 | 86.985 | 38.266 | 4.969 | 0.094 |
+
+Through Endpoint the columns are elapsed from launch. On XP the
+shutdown screen appeared by +2.141 s (2.079 CPU s), leaving 5.781 s
+and 1.140 CPU s to S5. Both XP shutdown samples confirmed Machine
+stopped and normal quit. On SP2, Ctrl+Esc at 11.188 and 11.578 s showed
+the menu during desktop paint. Welcome took focus and the initial
+automated sequence did not reach confirmation. Reopened shutdown from
+the menu, verified the dialog and timed the actual Enter at 48.719 s.
+Menu response is not desktop quiescence. XP met ten seconds here.
+SP2 missed, retaining the S9 native wait disposition. These individual
+samples cannot establish a sustained change versus S9 or S11.
+
+SP2 was saving at +0.719 s and shutting down by +1.250 s. VGA returned
+at +37.313 s (4.016 CPU s). Final paint took 0.953 s. Only the animated
+strip changed between consecutive 800x600 samples over most of the first
+slow shutdown. No SP2 DMA faults. Safe screen means manual power-off,
+not S5. All five observer sessions verified unchanged hashes and zero
+process exit. Use the actual console and pixels, not the generic native
+fixture success labels from the disposable observer.
+
+Prioritize the long interval before SP2 VGA return. Correlate guest
+wait sites and timers with HLT residency, IRQ completion, IDE requests
+and retries. Process CPU cannot distinguish guest timeouts from delayed
+emulation or host scheduling. For XP profile the busy first two seconds
+separately from the later wait. No time scaling, forced exit, or guessed
+service or driver changes. No product build or ABI change. Reused the
+same release and preserved the acceptance checks. Removed 403085388
+temporary bytes. RunOS retains small timings and two contact sheets in
+the local T23 evidence directory until paired review. T23 closed, M1 open.
