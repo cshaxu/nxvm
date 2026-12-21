@@ -1079,3 +1079,118 @@ Keep sustained pacing, idle and device costs in the queued performance
 work. Eight Git trees matched SoftPC 312e4595. Removed 59 scratch files
 (15624693 bytes). No build VHD. RunOS retains small timing logs and CSV
 for the paired review, then reassesses retention. T23 closed. M1 open.
+
+### S10 build dependency correction
+
+Corrective after b81f62ae7, approved by owner. Admission f41dedf93.
+No successor admitted. Keep S9 joint boot evidence and SP2 decision.
+S10 changes declarations, includes, build edges and manifests only.
+No executable C logic, CPU model, timing, data layout or calling convention
+change. Source clients of budget yield, word input and HDC word helpers
+must now include the corresponding optional interface directly.
+
+S9 historical build receipts 70054d9f, dacb0490 and abd055b1 above
+showed 452 of 459 distinct first two x64 object paths depending on the
+Machine port header. Of 411 retry links, 403 were first attempts.
+391 of the 395 successful new checks carried a Base variant.
+Inclusion alone does not establish why Ninja rebuilt a file. No historical
+rebuild, artificial input mutation, warmup or control run.
+
+#### Dependency audit
+
+The scalar port, port map and both HDC headers match the S6 source
+again. Existing generic Machine operations stay in the main header.
+The optional word callback goes to port_words_interface.h and the map
+operations to port_map_words_interface.h. Only actual callers use
+yield_interface.h. HDC chip and board each own their hdc_words_interface.h.
+All new public declarations remain in the shared contract inventory
+where applicable. Both x64 backends still consume one machine_contract.c.obj.
+
+Ninja compiler dependencies after migration, main release graphs only.
+Counts refer to objects in the graph with valid recorded dependencies,
+not elapsed time or necessarily distinct source files. Some probes
+include implementation sources and the contract inventory includes every
+public operation. Those are true consumers.
+
+| Interface | x64 | x86 |
+| --- | ---: | ---: |
+| Scalar Machine ports | 524 | 464 |
+| Optional word input | 12 | 8 |
+| Word map | 8 | 5 |
+| Machine | 509 | 451 |
+| Budget yield | 7 | 3 |
+| Board HDC / word input | 85 / 5 | 85 / 5 |
+| Chip HDC / word input | 18 / 5 | 20 / 5 |
+| Runtime / executor | 58 / 85 | 52 / 62 |
+
+Real storage, atomic state and executor plan users retain layout
+dependencies. Changing the plan itself still propagates. Before migration
+the port header appeared on 524 / 468 objects. The table measures
+future declaration fan-out, not actual savings on this migration.
+
+The header target carries Base includes and types without pulling in
+Machine code. The Soft ownership verifier restricts CPU and FPU edges
+accordingly. Per ABI, 121 of 123 CPU checks, three decoder inventories,
+one FPU check and six Base math checks lost the archive edge.
+The CPU contract and V30 native checks call the profile name function
+and still link Base. All 123 CPU test objects per ABI lack Machine
+header dependencies. Ninja EXE targets linked with Base went from
+427 to 296 on x64 and 394 to 263 on x86. The remaining links include
+trained Soft and untrained WHP consumers. This removes 131 potential
+relinks per ABI on a Base-only archive change, not 131 tests.
+
+#### One Windows delivery
+
+S10 build run-4d9e933d-a958-49fb-81d9-8402897ac5bb 955.457 s,
+publish run-16c32859-77a9-4820-abfb-4e71dfd0eebd 14.184 s,
+test run-e58fb01b-ee50-42e3-9410-2af55aa82152 163.305 s.
+Selection digest identical to S9. 54 JUnit reports, 1014 actual,
+31 equivalent, 1045 total, no skips or failures. 21 RunOS integrations,
+no other App integrations. Port map, HDC task file, dual backend
+contract linkage, control and SP2 growing bar through desktop passed.
+Keep the RunOS-only integration restriction. No claim of rerunning
+the separate WHP integration suite.
+
+Main graph action counts by Ninja output directory. Each cell lists
+object compilations / static archives / EXE links / repeated EXE links
+included in the third count. Root includes mixed generated targets and
+legacy product and test paths. Independent package checks retain their
+own graphs. These counts do not measure cache misses.
+
+| Directory | x64 | x86 |
+| --- | --- | --- |
+| x86-core-base | 11/2/13/0 | 8/1/13/0 |
+| x86-core-soft | 208/4/180/0 | 209/4/180/0 |
+| x86-core-whp | 14/1/10/0 | 0/0/0/0 |
+| x86-nxvm | 216/10/96/0 | 216/10/96/0 |
+| Root | 121/13/91/3 | 113/12/78/3 |
+| app-myraidenii | 18/3/16/1 | 18/3/16/1 |
+| app-mypc110 | 37/5/16/1 | 35/4/15/1 |
+| app-myob300 | 9/3/3/1 | 8/2/3/1 |
+| app-runos | 33/0/10/0 | 0/0/0/0 |
+| Total | 667/41/435/6 | 607/36/401/6 |
+
+The migration changed broad headers and compile include order.
+Affected tests relinked once to remove old library inputs. The 12
+repeated compilations and links are main entries and products for
+NXVM, 5160, 5170, OB300, PC110 and RaidenII on both ABIs under the
+existing timestamp proof. No repeated test EXE links. No speedup
+claim for this build. Remaining whole-machine LTO costs are real.
+
+XP local preflight found a different INI. Kept it untouched and used
+an isolated copy of the identical preview and firmware, ACPI on.
+Removed an obsolete harness argument rejected before guest launch.
+Verified VGA, 800x600 Start button, Ctrl+Esc menu pixels, pause,
+exit and zero DMA faults. Both guest checks used canonical installed
+Overlays with unchanged hashes. No new boot benchmark. No VHD copies.
+
+P2 Shared 5d7f52287, P3 RunOS d18bb86e9, P4 NXVM 5954eb896,
+P5 MyRaidenII 58828e455 and P6 preview 47319285d pushed with remote
+readback. MyNES pair unchanged. Matrix 17 plus preview. Preview SHA-256
+637117baa7085321fd913619d9477ca3574aa653076c544de66d15c743dac65a.
+All eight trees matched 312e4595. Removed 2964538 bytes of scratch
+including the isolated preview, helper and raw frame. Keep Ninja and
+ccache and retain S10 logs with the T23 receipts for paired review.
+No new runtime checks, branches, duplicate implementations or clock
+changes. Direct owner interfaces and matching tests retain S9 behavior.
+T23 closed after S10. M1 remains open.
