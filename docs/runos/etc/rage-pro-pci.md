@@ -126,3 +126,41 @@ selection until both guests pass. If 3D fails, report a 2D-only result
 and revisit the native-game candidate separately. Respect the
 [source policy](operations/policy/source-policy.md). No disk, binary,
 driver code or firmware changes.
+
+## NT4 and 9x setup
+
+M1 T25 S1 P10. Keep the same PCI 1002:4749 (GI) across all guests.
+Count a clean offline setup as automatic only if no adapter selection,
+driver prompt or external package is needed for the accelerated driver.
+The original setup medium can remain accessible. A manual display mode
+change is separate. Record first desktop, mode list and hardware caps.
+No guest boot or binding test in this read-only survey.
+
+| Guest | Evidence | Decision for setup |
+| --- | --- | --- |
+| Windows 95 build 950 | Local winver.exe and kernel32.dll 4.0.0.950. MSDISP maps 4758, 4358 and 4354 to ATI64, not 4749. | Expect VGA. No accelerated automatic path established. |
+| 95 OSR2, 2.1, 2.5 | No matching local edition. [KB178972](https://jeffpar.github.io/kbarchive/kb/178/Q178972/) describes the 2.5 base and OEM distinction. | Unverified. OEM additions cannot establish retail or generic OSR coverage. |
+| NT 4.0 x86 | [KB142642](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/142/642.HTM) lists Mach64 DirectDraw support without GI identification. [ATI manual p.9](https://drivers.amd.com/manuals/online.pdf#page=9) expects 640x480x4 VGA and specifies SP3 or later and a separate enhanced package. | Plan for VGA. An ATI installation CD or preloaded OEM driver fails the inbox test. No exact NT4 CD checked. |
+| 98 first edition | Setup 4.10.0.1998. DXATI.INF matches 4749 directly to ATIR3. All 15 named copy sources present. | Strong automatic candidate. atir3.drv and atir3.vxd. |
+| 98 SE | [Microsoft Display.txt](https://www.betaarchive.com/wiki/index.php/Microsoft_KB_Archive/234854) maps GI/GP to ATIR3.drv in the multiple-display list. [GI hardware identification](https://lists.debian.org/debian-powerpc/2003/08/msg00221.html) confirms PCI 4749. | Strong documented candidate. No local SE INF or automatic primary test. |
+| Me | Setup 4.90.0.3000. ATI_9XAE.INF matches 4749 directly to MACXW4_PCI_ENU. Six named copy sources present across its install sections. | Strong automatic candidate. ati_drae.drv and ati_vxae.vxd. |
+
+98 and Me each set 640x480x8 in the selected registration path. The
+All-In-Wonder alternatives use compatible-ID fields. Do not select those
+manually or advertise TV hardware. Filename presence is independent of
+installed driver success. [KB187343](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/187/343.HTM)
+confirms a 98 inbox path and cautions about missing vendor game libraries.
+[KB199811](https://ftp.zx.net.nz/pub/Patches/ftp.microsoft.com/MISC/KB/en-us/199/811.HTM)
+describes AGP and OEM staging. It cannot prove PCI support from SP3 alone.
+
+Read-only local INF SHA-256 in row order for 950, 1998 and 3000.
+
+- MSDISP d5a5b0cdf25a250ecebbd11e9f95aabc42e09af1b30c2c5676e9d59fc353e998
+- DXATI 1381fef91080a8eb99c15146465871d1281c60e90b9e6f167ef81068abb1dd06
+- ATI_9XAE dcf3ad8a5565003f76b58bf13e87c8ed7a6885838524fe492bcbe9868cfe5579
+
+Prioritize 4749 for 98 through XP. If accelerated NT4 and 95 setup becomes
+mandatory, evaluate the 765 separately before committing the primary.
+Never alias an older Mach64, infer an OS or inject drivers into Setup.
+The owner permits retiring RunVid and replacing installed samples through
+normal setup. Preserve boot VGA, setup, reset, shutdown and disk limits.
