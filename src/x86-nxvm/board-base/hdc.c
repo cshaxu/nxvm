@@ -171,6 +171,12 @@ static lib_status hdc_register(const x86_nxvm_board_hdc *hdc, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
+lib_bool x86_nxvm_board_hdc_read_words(void *context, lib_u8 *destination, lib_u32 count)
+{
+    x86_nxvm_board_hdc *hdc = context;
+    return x86_hdc_read_words(hdc->chip, destination, count);
+}
+
 static lib_status hdc_port_read(void *context, lib_u16 port, lib_u64 tick,
     lib_u32 *out)
 {

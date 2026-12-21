@@ -156,10 +156,16 @@ static lib_i32 polled_read(lib_bool immediate, lib_bool masked)
     x86_hdc *hdc = LIB_NULL;
     if (x86_hdc_create(&config, &link, &hdc) != LIB_STATUS_OK) return 1;
     lib_u64 due;
+    lib_u8 data[512] = {0};
+    media.sector[0][0] = 0x45u;
+    media.sector[0][511] = 0x89u;
     const lib_i32 failed = !fixture_program_chs(hdc) ||
         !fixture_write(hdc, X86_HDC_REGISTER_CONTROL, masked ? X86_HDC_DEVICE_CONTROL_NIEN : 0u) ||
         !fixture_write(hdc, X86_HDC_REGISTER_SECTOR_COUNT, 2u) ||
-        !fixture_command(hdc, 0x20u) || !read_data(hdc, LIB_NULL) ||
+        !fixture_command(hdc, 0x20u) ||
+        x86_hdc_read_words(hdc, data, 255u) || data[0] ||
+        !x86_hdc_read_words(hdc, data, 256u) || data[0] != 0x45u || data[511] != 0x89u ||
+        x86_hdc_read_words(hdc, data, 256u) ||
         x86_hdc_next_due_tick(hdc, &due) != LIB_STATUS_OK ||
         due != hdc_observe(hdc).elapsed_ticks + (immediate && masked ? 0u : 3u);
     x86_hdc_destroy(hdc);

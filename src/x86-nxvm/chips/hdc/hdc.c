@@ -1500,6 +1500,31 @@ static lib_status x86_xebec_port_write(x86_hdc *hdc,
     return LIB_STATUS_OK;
 }
 
+static void x86_hdc_finish_read(x86_hdc *hdc)
+{
+    if (hdc->data.data_index == x86_hdc_transfer_size(hdc)) {
+        hdc->data.phase = X86_HDC_PHASE_PENDING_READ_SECTOR;
+        hdc->data.status = X86_HDC_STATUS_BSY;
+        const lib_bool polled = hdc->config.immediate_polled_read &&
+            (hdc->data.device_control & X86_HDC_DEVICE_CONTROL_NIEN) &&
+            x86_hdc_is_ata_pio(hdc) && x86_hdc_command_is_read(hdc, hdc->data.last_command);
+        x86_hdc_schedule_service(hdc, polled ? 0u : hdc->config.next_sector_ticks);
+    }
+}
+
+lib_bool x86_hdc_read_words(x86_hdc *hdc, lib_u8 *destination, lib_u32 count)
+{
+    if (!x86_hdc_is_ata_pio(hdc) || hdc->data.phase != X86_HDC_PHASE_DATA_READ ||
+        !x86_hdc_command_is_read(hdc, hdc->data.last_command) ||
+        x86_hdc_transfer_size(hdc) != sizeof(hdc->data.record.data) ||
+        hdc->data.data_index || count != sizeof(hdc->data.record.data) / 2u)
+        return LIB_FALSE;
+    lib_memory_copy(destination, hdc->data.record.data, sizeof(hdc->data.record.data));
+    hdc->data.data_index = sizeof(hdc->data.record.data);
+    x86_hdc_finish_read(hdc);
+    return LIB_TRUE;
+}
+
 lib_status x86_hdc_read(x86_hdc *hdc, x86_hdc_register reg,
     lib_u32 *out_value)
 {
@@ -1521,14 +1546,7 @@ lib_status x86_hdc_read(x86_hdc *hdc, x86_hdc_register reg,
             ++hdc->data.data_index;
         }
         *out_value = word;
-        if (hdc->data.data_index == x86_hdc_transfer_size(hdc)) {
-            hdc->data.phase = X86_HDC_PHASE_PENDING_READ_SECTOR;
-            hdc->data.status = X86_HDC_STATUS_BSY;
-            const lib_bool polled = hdc->config.immediate_polled_read &&
-                (hdc->data.device_control & X86_HDC_DEVICE_CONTROL_NIEN) &&
-                x86_hdc_is_ata_pio(hdc) && x86_hdc_command_is_read(hdc, hdc->data.last_command);
-            x86_hdc_schedule_service(hdc, polled ? 0u : hdc->config.next_sector_ticks);
-        }
+        x86_hdc_finish_read(hdc);
         return LIB_STATUS_OK;
     }
     const lib_bool hob = hdc->config.lba48_supported && (hdc->data.device_control & 0x80u);

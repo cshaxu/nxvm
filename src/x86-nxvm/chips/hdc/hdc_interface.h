@@ -147,6 +147,8 @@ void x86_hdc_destroy(x86_hdc *hdc);
 /* Cold reset starts a new time epoch at zero; guest reset-register writes
  * reset controller state without rewinding the caller's current epoch. */
 void x86_hdc_reset(x86_hdc *hdc);
+lib_bool x86_hdc_read_words(x86_hdc *hdc, lib_u8 *destination, lib_u32 count);
+
 lib_status x86_hdc_read(x86_hdc *hdc, x86_hdc_register reg, lib_u32 *out_value);
 lib_status x86_hdc_write(x86_hdc *hdc, x86_hdc_register reg, lib_u32 value);
 /* Executor-only after leaving the CPU. An enabled controller with a

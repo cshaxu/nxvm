@@ -1607,10 +1607,16 @@ lib_status x86_nxvm_board_configure_hdc(x86_nxvm_board_state *board,
         board->shared_pic_slave, &board->hdc_topology.config);
     if (status == LIB_STATUS_OK)
         status = x86_core_machine_install_port_routes(board->core, routes, port_count);
-    if (status == LIB_STATUS_OK && xebec) {
-        status = x86_nxvm_board_dma_bind_channel(board->shared_dma,
-            board->hdc_topology.config.bus.xebec.dma_channel,
-            x86_nxvm_board_hdc_dma_provider(), board->hdc, &board->hdc_dma_request);
+    const lib_bool burst = topology->config.protocol == X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO &&
+        topology->config.service.immediate_polled_read;
+    if (status == LIB_STATUS_OK && (xebec || burst)) {
+        if (burst)
+            status = x86_core_machine_bind_port_words(board->core,
+                topology->config.bus.task_file.data_port, board->hdc, x86_nxvm_board_hdc_read_words);
+        else
+            status = x86_nxvm_board_dma_bind_channel(board->shared_dma,
+                board->hdc_topology.config.bus.xebec.dma_channel,
+                x86_nxvm_board_hdc_dma_provider(), board->hdc, &board->hdc_dma_request);
         if (status != LIB_STATUS_OK) {
             lib_status rollback = x86_core_machine_remove_port_routes(board->core, board->hdc);
 
