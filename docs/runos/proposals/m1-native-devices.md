@@ -47,7 +47,7 @@ regression. S4 retains the other devices below.
 Record offline selection, service start, programmed mode and hardware
 operations separately. Require matching pixels, observed command or
 linear traffic and host cost per completed workload. Never infer a
-blitter from a fast copy. Preserve one default hardware identity across VHDs. The [adaptive option](../etc/gpu-virtualization.md#automatic-profile-selection) is design only.
+blitter from a fast copy. Require [display independence](../etc/gpu-virtualization.md#display-independence) with and without storage.
 A stock path that loses the current desktop or requires replacing a
 driver needs explicit disposition before adoption.
 
@@ -62,7 +62,7 @@ and the seven-gate audit at T closure.
 | S | Candidate P groups | Exit evidence |
 | --- | --- | --- |
 | S1 | T22/T23 inventory → driver binding and fallback traces → paired baselines | On separate private overlays establish both guests' original paths and RunVid where available. Inventory display, PCI, IDE, input, HAL, interrupts and power. Predeclare comparable workloads, targets and modes. |
-| S2 | Stock display probe → adapter contract and implementation → binding tests | Choose the smallest accurately emulated interface supported by the observed drivers. Prove enumeration, resources, register behavior, mode set, stride, palette or pixel masks, framebuffer bounds and first visible desktop independently on both guests. |
+| S2 | Remove IDE gating from PCI display enumeration and verify power and slot ownership �w^~)�v stock display probe → adapter contract and implementation → binding tests | Choose the smallest accurately emulated interface supported by the observed drivers. Prove enumeration, resources, register behavior, mode set, stride, palette or pixel masks, framebuffer bounds and first visible desktop independently on both guests. |
 | S3 | Hot-path attribution → measured host display improvements → correctness replay | Verify coherent linear access where supported. Check fills, overlapping copies, text, scrolling, windows, cursor and full repaint against reference pixels. Implement additional device operations only with actual driver use and measured benefit. Retain VGA, planar and existing RunVid paths. |
 | S4 | Other device transactions → measured fixes → concurrent activity | Prove real IDE DMA versus PIO, completion, interrupt acknowledgement and disk integrity under drawing. Verify keyboard and pointer response, timer progress, idle wake and power transitions. Reuse valid T23 evidence and recheck changed paths. Record unsupported features explicitly. |
 | S5 | Matched releases → lifecycle and failure checks → audit and handoff | Exercise mode changes, pause, resume, reset, shutdown, restart and independent cold boot. Recheck DOS and Setup VGA, both Windows desktops and fallback recovery. Hand verified profiles, raw metrics and residual bottlenecks to the paired study. |

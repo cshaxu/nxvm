@@ -212,40 +212,34 @@ examined PCI-era packages. No throughput win has been measured.
    illustrates the guest driver requirement. No VBox or VMware binary
    dependency. Use the protocols as comparison points only.
 
-### Automatic profile selection
+### Display independence
 
-The preferred default remains a shared identity. For a future opt-in
-adaptive policy, select a **qualified hardware contract per prepared disk**
-before PCI enumeration. Keep the host renderer independent. The owner
-asked about feasibility. Selection across disks is a proposal pending
-approval, not permission to change current hardware or persist metadata.
+The Board defines the display hardware independently of storage.
+No disk presence, IDE attachment, VHD name, identifier, metadata, content,
+installation record, sidecar or guest detection participates in selection.
+No disk registry or profile migration. The same machine exposes the same
+display function even without storage. PCI identity, revision, resources,
+VRAM, ROM and supported operations are invariant. Firmware can assign BAR
+addresses and drivers program modes through normal hardware interfaces.
 
-- Product composition resolves a validated profile before constructing
-  Board. Profiles enumerate implemented hardware, not Windows names.
-  Freeze slot, [PCI identifiers](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/identifiers-for-pci-devices),
-  BAR sizes, memory, ROM expectations and capabilities for the session,
-  warm resets and Setup reboots. Never branch inside Core or devices on
-  OS, driver, filename, instruction address or a detected boot screen.
-- Enroll at provisioning or after a successful explicit migration. A
-  portable companion record can carry profile ID and version only, bound
-  to a disk enrollment and verified against approved profiles. Keep out
-  of Git. A local file ID may cache the association. Never trust a path
-  or UUID alone. The two existing 2000 disks have **identical footer
-  UUIDs**. Identical clones cannot be distinguished by content alone.
-  Do not hash a mutable 4 GiB disk on every start. No writes to VHD,
-  registry or HAL for detection. Overlay trials never persist selection.
-- Without a binding retain the current compatible default including
-  RunVid for existing disks. A future default needs migration evidence.
-  A plain VHD without its record cannot promise the specialized identity
-  across hosts. For unknown or multiboot disks prefer the common adapter.
-  An ambiguous record cannot authorize a switch. No silent change on a
-  weaker host. Report a capability gap and offer explicit recovery.
-- Validate renamed and copied disks, duplicate identifiers, stale records,
-  first install, mid-Setup reboot, upgrades, multiboot, two hosts, failed
-  driver start and restart. Trial changes on Overlay. Commit a profile
-  only after normal durable driver provisioning and cold boot proof.
-  A new identity must survive reset and power cycle without PnP churn.
-  Keep controller, HAL and timer configuration invariant.
+Adapt by protocol. Firmware and Setup use VGA. A compatible inbox driver
+uses the implemented legacy registers. An enhanced driver may discover
+and negotiate an extension on the same device. Switching modes or
+resetting the device never changes its identity. A missing driver leaves
+the supported basic path available. S3 and Cirrus are competing board
+designs to qualify, never identities selected at boot by guest software.
+Do not claim simultaneous compatibility with conflicting PCI IDs.
+
+The existing [session](../../../src/app-runos/machine/session.c) still
+gates the PCI display and bus on has_ide. Legacy VGA is unconditional.
+Before qualifying the adapter, register display and PCI independently
+of IDE. Make [PCI](../../../src/app-runos/board/pci.c) publish slot 1
+only for a real controller. Preserve [power](../../../src/app-runos/board/power.c)
+decode through firmware handoff and reset. Test enumeration with no
+disk, DOS and both installed Windows guests. Compare display capabilities
+and BAR sizing before programming, check VGA recovery and mode reset,
+verify absent IDE stays absent and exercise power and interrupt routing.
+This is an open implementation requirement, not a runtime result.
 
 ### Where GPU work pays
 
