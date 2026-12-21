@@ -1389,7 +1389,7 @@ are excluded from production and from release performance claims.
   snapshots spanning 34.266 s, the services.exe shutdown list showed
   exactly one of 12 entries not stopped. NtmsSvc was STOP_PENDING with
   a 50000 ms hint. The other eleven were stopped. The svchost thread
-  with NTMSSVC.DLL return 762281F8h was sampled in one-second waits.
+  with NTMSSVC.DLL return 761D1901h was sampled in one-second waits.
   This explains the dominant delay without claiming the entire hint
   expires. The original SYSTEM ControlSet001 lists Removable Storage
   automatic, hosted by svchost with RpcSs dependency. No IRQ, rendering
@@ -1431,3 +1431,64 @@ file hashes matched before and after every session including C.
 Removed 430490372 bytes of scratch after process exit. RunOS keeps
 small timing logs, selected counters and one local contact sheet until
 paired review. S13 investigation closed. M1 open.
+
+### S14 automatic service shutdown
+
+Corrective P1 18363b516 following S13. Keep Removable Storage automatic
+on the unmodified SP2 guest. The manual-start experiment in S13 was
+diagnostic only and is withdrawn as a recommendation. No guest change,
+service intervention, hardware change, clock scaling or disk copy.
+
+The S13 stack contained the data address 762281F8h, not a return site.
+The return at 761D1901h is in the installed NTMSSVC.DLL
+(SHA-256 2164d378f958a7b3ed8af973e2b1175efe5b25a6f5e452c453806a5b6d00bd20).
+This path creates RsmDelayStartEvent, queries Control/NTMS DelayStart,
+defaults to 45000 ms on query failure, reports a hint 5000 ms larger
+and calls WaitForSingleObject with a 1000 ms timeout between checks
+of GetTickCount. The installed ControlSet001 Control/NTMS key has no
+DelayStart value. The S13 50000 ms hint therefore fits this startup
+path. It does not establish a fixed 50 s timeout starting at shutdown.
+On the unchanged S11 release, kept the machine running until 90 s
+from launch before opening Start. Confirmation 93.250 s, back to
+VGA 102.484 s, safe screen 103.515 s, monitor exit 103.625 s.
+10.265 s from confirmation, 2.797 CPU s. This is a settled observation,
+not a workaround or a measurement of service readiness.
+
+A separate diagnostic read the SP2 shared time page via the same
+low tick count and multiplier used by the installed GetTickCount,
+plus the two timer locals from the service wait. It sampled on the
+owning executor thread every 500 host ms. The live wait used 45000 ms
+and started at guest tick 3985 ms. At 29.000 and 65.000 s on the
+observer interval clock, guest ticks were 16633 and 36372 ms.
+Only 19.739 guest seconds elapsed in 36 host seconds. At the end the
+service was still sampled in the wait with less than 45 guest seconds
+elapsed since its start. Do not attribute the full shutdown to expiry
+of that timer. Confirmation 29.234 s to safe 67.594 s took 38.360 s.
+The monitor reported 66.725 machine seconds in 66.727 active seconds.
+That ratio does not measure Windows timer delivery.
+
+Single observations with the same automatic service, sampling guest
+tick advance from observer seconds 15 to 45. CPU is process time from
+confirmation to the safe screen. All three confirmed around 29.23 s.
+
+| Diagnostic | Guest seconds in 30 s | Confirm to safe | CPU seconds |
+| --- | ---: | ---: | ---: |
+| Existing wake policy | 16.684 | 38.360 | 5.281 |
+| High-resolution wake at VP service budget | 19.468 | 33.328 | 5.391 |
+| Arm the existing 1 ms wake on every VP entry | 29.973 | 21.765 | 5.796 |
+
+The last probe also consumed 10.796 CPU seconds by the button at
+26.016 s versus 9.546 at 26.015 s on the existing policy. These
+measurements support investigating late timer delivery independently
+of the service. They do not locate a lost edge or justify a permanent
+1 ms wake. Trace PIT, PIC and VP service together before selecting a
+deadline. Keep the real guest timeout and avoid edits to NtmsSvc.
+
+The current fixed VHD does not mirror host removable drives. Test
+actual media arrival, removal and service behavior with M4 devices.
+All four serial Overlay sessions ended at the safe screen, not S5.
+Monitor quit succeeded. SP2 SHA-256 remained
+bb582799308fe6fbe14364bcb612d62017d4e3c8d968e60909138ff954dcceeb.
+Removed 235887575 temporary bytes after exit. Retained four compact
+timing logs under build/t23 for RunOS timer follow-up until superseded.
+No production or release change.

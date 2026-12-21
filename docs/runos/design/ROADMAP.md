@@ -123,6 +123,10 @@ the queue and recheck affected profiles without silently changing the HAL.
 
 1. Discover optical and floppy devices only when present. Verify denied
    access, insertion, removal and guest optical Setup independently.
+   Preserve guest service settings across host inventory changes. Test
+   absent, present-empty and populated devices, removal during I/O and
+   shutdown with Removable Storage automatic. Distinguish a projected
+   volume from an emulated removable device.
 2. Project selected host directories and volume roots read-only first.
 3. Verify first launch, configuration and interaction across supported profiles.
 4. Exercise error reporting and recovery, including interrupted sessions.
