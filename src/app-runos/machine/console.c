@@ -60,8 +60,7 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     static x86_video_snapshot snapshot;
     runos_engine *engine = context;
     *produced = LIB_FALSE;
-    if (engine->clock.target_ticks < engine->clock.next_video) return LIB_STATUS_OK;
-    engine->clock.next_video = engine->clock.target_ticks + 16666667u;
+    if (!runos_frame_due(&engine->clock)) return LIB_STATUS_OK;
     if (engine->host && runos_display_active(&engine->display)) {
         engine->indexed_frame = LIB_NULL;
         lib_status status = runos_scanout(emulator_machine_frame_exchange(engine->host),

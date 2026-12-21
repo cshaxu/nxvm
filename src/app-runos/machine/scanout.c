@@ -1,5 +1,25 @@
 #include "driver_interface.h"
 
+/* Follow the original phase. A late sample consumes all missed slots,
+ * but publishes at most one frame. The clock is paused with the VP. */
+lib_bool runos_frame_due(runos_heartbeat *clock)
+{
+    const lib_u64 period = 16666667u;
+    if (clock->target_ticks < clock->next_video) return LIB_FALSE;
+    const lib_u64 late = clock->target_ticks - clock->next_video;
+    clock->next_video = clock->target_ticks + period - late % period;
+    if (clock->motion_frames) --clock->motion_frames;
+    return LIB_TRUE;
+}
+
+lib_u32 runos_frame_wait_ms(const runos_heartbeat *clock)
+{
+    if (!clock->motion_frames || clock->next_video <= clock->target_ticks)
+        return clock->wait_ms;
+    const lib_u64 ms = (clock->next_video - clock->target_ticks + 999999u) / 1000000u;
+    return ms < clock->wait_ms ? (lib_u32)ms : clock->wait_ms;
+}
+
 typedef struct comparison {
     const lib_u32 *pixels;
     lib_bool same;

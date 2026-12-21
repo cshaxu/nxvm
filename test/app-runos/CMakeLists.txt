@@ -65,7 +65,8 @@ if(TARGET runos)
         endif()
     endfunction()
     runos_integration(service integration/machine/busy.c integration/machine/wake.c)
-    runos_integration(control $<TARGET_OBJECTS:runos-control-objects> $<TARGET_OBJECTS:runos-bus-objects>)
+    runos_integration(control $<TARGET_OBJECTS:runos-control-objects>
+        $<TARGET_OBJECTS:runos-scanout-objects> $<TARGET_OBJECTS:runos-bus-objects>)
     target_link_libraries(runos-control-check PRIVATE emulator-machine x86-nxvm-board-base)
     target_link_libraries(runos-service-check PRIVATE x86-nxvm-board-base)
 

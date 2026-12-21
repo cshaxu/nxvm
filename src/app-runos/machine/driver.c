@@ -10,7 +10,9 @@ static void CALLBACK on_deadline(PTP_CALLBACK_INSTANCE instance, void *context,
     (void)instance;
     (void)listener;
     (void)result;
-    (void)base_sync_event_signal(context);
+    runos_engine *engine = context;
+    if (engine->halted) (void)base_sync_event_signal(engine->elapsed);
+    else x86_core_machine_yield_budget(engine->core);
 }
 
 void runos_wake_destroy(runos_engine *engine)
@@ -35,7 +37,7 @@ lib_status runos_wake_create(runos_engine *engine)
     } else {
         status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine->elapsed);
         if (status == LIB_STATUS_OK) {
-            engine->listener = CreateThreadpoolWait(on_deadline, engine->elapsed, LIB_NULL);
+            engine->listener = CreateThreadpoolWait(on_deadline, engine, LIB_NULL);
             if (engine->listener) return LIB_STATUS_OK;
             status = LIB_STATUS_IO_ERROR;
         }
@@ -44,24 +46,36 @@ lib_status runos_wake_create(runos_engine *engine)
     return status;
 }
 
+static lib_bool arm_deadline(runos_engine *engine, lib_u32 delay)
+{
+    LARGE_INTEGER due;
+    due.QuadPart = -(lib_i64)delay * 10000;
+    if (!SetWaitableTimer(engine->timer, &due, 0, LIB_NULL, LIB_NULL, FALSE))
+        return LIB_FALSE;
+    SetThreadpoolWait(engine->listener, engine->timer, LIB_NULL);
+    return LIB_TRUE;
+}
+
+static void drain_deadline(runos_engine *engine)
+{
+    SetThreadpoolWait(engine->listener, LIB_NULL, LIB_NULL);
+    WaitForThreadpoolWaitCallbacks(engine->listener, TRUE);
+    CancelWaitableTimer(engine->timer);
+}
+
 static base_sync_wait_result wait_halted(runos_engine *engine)
 {
-    if (!engine->timer) return base_sync_event_wait(engine->wake, engine->clock.wait_ms);
-    LARGE_INTEGER due;
-    due.QuadPart = -(lib_i64)engine->clock.wait_ms * 10000;
-    if (!SetWaitableTimer(engine->timer, &due, 0, LIB_NULL, LIB_NULL, FALSE))
-        return BASE_SYNC_WAIT_FAULT;
-    SetThreadpoolWait(engine->listener, engine->timer, LIB_NULL);
+    const lib_u32 delay = runos_frame_wait_ms(&engine->clock);
+    if (!engine->timer) return base_sync_event_wait(engine->wake, delay);
+    if (!arm_deadline(engine, delay)) return BASE_SYNC_WAIT_FAULT;
     base_sync_event *events[] = {engine->wake, engine->elapsed};
     lib_u32 index;
     const base_sync_wait_result wait = base_sync_wait_any(events, 2u, LIB_NULL,
         RUNOS_MAX_WAIT_MS, &index);
     /* Quiesce before reuse, reset or teardown. Never consume a concurrent
      * control notification while clearing the old timer generation. */
-    SetThreadpoolWait(engine->listener, LIB_NULL, LIB_NULL);
-    WaitForThreadpoolWaitCallbacks(engine->listener, TRUE);
+    drain_deadline(engine);
     if (wait == BASE_SYNC_WAIT_SIGNALED && index == 1u) return BASE_SYNC_WAIT_TIMED_OUT;
-    CancelWaitableTimer(engine->timer);
     if (base_sync_event_reset(engine->elapsed) != LIB_STATUS_OK) return BASE_SYNC_WAIT_FAULT;
     return wait;
 }
@@ -86,6 +100,7 @@ static void request_wake(void *context)
     runos_engine *engine = context;
     /* The finite wait also polls control if this notification is lost. */
     (void)base_sync_event_signal(engine->wake);
+    x86_core_machine_yield_budget(engine->core);
 }
 
 static void request_stop(void *context)
@@ -125,7 +140,12 @@ static lib_bool run(void *context)
     } else {
         const x86_core_machine_run_budget slice = {.ticks = 1000000u}; /* 1 ms */
         x86_core_machine_run_result result = {0};
+        /* While a mouse update is outstanding, also bound busy guest
+         * execution. A normal device exit can finish the slice first. */
+        const lib_bool responsive = engine->timer && engine->clock.motion_frames;
+        if (responsive && !arm_deadline(engine, 1u)) return LIB_FALSE;
         const lib_status status = x86_core_machine_run(engine->core, slice, &result);
+        if (responsive) drain_deadline(engine);
         if (status == LIB_STATUS_OK && engine->power && engine->power->shutdown)
             return emulator_machine_stop(engine->host);
         /* CF9 is the only Machine stop producer here. Core has already

@@ -42,6 +42,8 @@ static const runos_range runos_memory_map[] = {
 
 static const runos_range runos_reserved_ports[] = {
     {0x80u, 0x80u},       /* POST */
+    {0x170u, 0x177u},    /* unconnected secondary ATA */
+    {0x376u, 0x376u},
     {0x1f0u, 0x1f7u},     /* M1 primary ATA */
     {0x3f2u, 0x3f2u},     /* legacy controller, no floppy units */
     {0x3f4u, 0x3f5u},

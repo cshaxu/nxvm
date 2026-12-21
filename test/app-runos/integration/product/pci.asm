@@ -15,6 +15,23 @@ org 100h
     jne failed
 %endmacro
 
+    ; A drive select on the unwired channel must not echo on reads.
+    mov dx, 0x176
+    mov al, 0xa0
+    out dx, al
+    mov dx, 0x170
+    mov cx, 8
+secondary:
+    in al, dx
+    cmp al, 0xff
+    jne failed
+    inc dx
+    loop secondary
+    mov dx, 0x376
+    in al, dx
+    cmp al, 0xff
+    jne failed
+
     check 0x80000000, 0x00015255
     check 0x80000800, 0x00025255
     xor eax, eax

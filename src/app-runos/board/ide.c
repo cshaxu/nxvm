@@ -1,4 +1,5 @@
 #include "ide_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 
 enum {
     IDE_START = 1u, IDE_TO_MEMORY = 8u,
@@ -52,8 +53,30 @@ static lib_status write_register(void *owner, lib_u16 port, lib_u8 bytes, lib_u3
     return LIB_STATUS_OK;
 }
 
-void runos_ide_attach(runos_pci_bus *bus, runos_ide *ide)
+/* The secondary compatibility connector is not wired. Its data lines
+ * float high, including alternate status. Zero can indicate a device
+ * still becoming ready and causes a delayed detection retry. */
+static lib_status floating_bus(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
+    (void)owner;
+    (void)port;
+    (void)tick;
+    *value = LIB_UINT32_MAX;
+    return LIB_STATUS_OK;
+}
+
+lib_status runos_ide_attach(x86_core_machine *core, runos_pci_bus *bus, runos_ide *ide)
+{
+    x86_core_machine_port_route secondary[9] = {
+        {.address = 0x376u, .owner = ide, .read = floating_bus}
+    };
+    for (lib_u16 i = 0; i < 8u; ++i)
+        secondary[i + 1u] = (x86_core_machine_port_route){
+            .address = (lib_u16)(0x170u + i), .owner = ide, .read = floating_bus
+        };
+    lib_status status = x86_core_machine_install_port_routes(core, secondary, 9u);
+    if (status != LIB_STATUS_OK) return status;
+
     ide->bus = bus;
     runos_ide_reset(ide);
     runos_pci_function *controller = &bus->fixed[1];
@@ -62,6 +85,7 @@ void runos_ide_attach(runos_pci_bus *bus, runos_ide *ide)
         .bytes = 16u, .io = LIB_TRUE, .owner = ide,
         .ports = {.read = read_register, .write = write_register}
     };
+    return LIB_STATUS_OK;
 }
 
 void runos_ide_reset(runos_ide *ide)

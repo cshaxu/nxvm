@@ -93,6 +93,9 @@ static void deliver(void *context, const kvm_input_event *event)
     runos_engine *engine = context;
     if (engine->clock.status == LIB_STATUS_OK)
         engine->clock.status = runos_input(engine->board, event);
+    /* The first capture may precede the guest processing IRQ12. */
+    if (event->type == KVM_EVENT_MOUSE && event->data.mouse.relative)
+        engine->clock.motion_frames = 2u;
 }
 
 static lib_status key_event(emulator_machine *host, base_key key, lib_bool down)
@@ -194,10 +197,10 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     lib_status status = runos_pc_install_reset_control(*core);
     if (status == LIB_STATUS_OK && has_ide)
         status = runos_display_install(*core, &engine.pci, &engine.display, pixels);
-    if (status == LIB_STATUS_OK && has_ide) {
-        runos_ide_attach(&engine.pci, &engine.ide);
+    if (status == LIB_STATUS_OK && has_ide)
+        status = runos_ide_attach(*core, &engine.pci, &engine.ide);
+    if (status == LIB_STATUS_OK && has_ide)
         status = runos_pci_install(*core, &engine.pci);
-    }
     if (status == LIB_STATUS_OK) status = runos_firmware_install(*core, !present, power != LIB_NULL);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);
     if (status != LIB_STATUS_OK) return status;

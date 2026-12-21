@@ -18,8 +18,26 @@ static void capture(kvm_frame_exchange *frames, lib_bool expected)
     lib_test_assert(runos_frame_current(frames, writer));
 }
 
+static void pacing(void)
+{
+    runos_heartbeat clock = {.wait_ms = 10u};
+    lib_test_assert(runos_frame_due(&clock));
+    clock.target_ticks = 15000000u;
+    lib_test_assert(!runos_frame_due(&clock) && runos_frame_wait_ms(&clock) == 10u);
+    clock.motion_frames = 2u;
+    lib_test_assert(runos_frame_wait_ms(&clock) == 2u);
+    clock.wait_ms = 1u;
+    lib_test_assert(runos_frame_wait_ms(&clock) == 1u);
+    clock.target_ticks = 20000000u;
+    lib_test_assert(runos_frame_due(&clock) && clock.next_video == 33333334u);
+    clock.target_ticks = 99000000u;
+    lib_test_assert(runos_frame_due(&clock) && clock.next_video == 100000002u);
+    lib_test_assert(!runos_frame_due(&clock) && !clock.motion_frames);
+}
+
 int main(void)
 {
+    pacing();
     kvm_frame_exchange *frames;
     lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage),
         kvm_window_frame_retire) == LIB_STATUS_OK);
