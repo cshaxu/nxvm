@@ -116,7 +116,7 @@ closed. [T19 inventory](../history/M1-T19-inventory.md) closed.
 [S9](../history/M1-T23-xp.md#s9-interactive-boot-qualification) included [mouse response and frame pacing](../proposals/m1-xp.md#t23-s9-mouse-response-and-frame-pacing).
 S9 XP 9.030 s. SP2 12.115 s included the accepted native wait.
 S11 XP 11.826 s and SP2 14.971 s remain single observations. S12 confirmed XP S5 twice.
-Preserve the SP2 NtmsSvc and XP CPU evidence in paired performance work.
+Reopened for [S14](CURRENT.md#m1-t23-s14-automatic-service-shutdown). Preserve the SP2 NtmsSvc and XP CPU evidence in paired performance work.
 
 1. [WHP I/O and VGA execution](../proposals/m1-whp-io-vga.md)  optimize scalar ports, bounded continuations, VGA device processing and Machine scheduling on both installed guests.
 2. [Native Windows 2000 and XP device performance](../proposals/m1-native-devices.md) — prove and optimize host device paths with stock drivers, display first.
