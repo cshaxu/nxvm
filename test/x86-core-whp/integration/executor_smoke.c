@@ -448,14 +448,24 @@ static void check_copy(fixture *test)
         0xff,0xff,0,0,0,0x9b,0xcf,0, 0xff,0xff,0,0,0,0x93,0xcf,0
     };
     static const lib_u8 program[] = {
-        0xb8,16,0,0,0,0x8e,0xd8,0x8e,0xd0, /* DS, SS */
+        0xb8,16,0,0,0,0x8e,0xd8,0x8e,0xd0,0x8e,0xc0, /* DS, SS, ES */
         0xb8,0,0x90,0,0,0x0f,0x22,0xd8, /* CR3 */
         0x0f,0x20,0xc0,0x0d,0,0,0,0x80,0x0f,0x22,0xc0,
+        0xbc,0,0x0f,0,0,0x0f,0x01,0x1d,0x80,6,0,0,0xfb,0x90, /* ESP, LIDT, STI, NOP */
         0xbd,0,0x50,0,0,0x31,0xf6,0xbb,0,0x70,0,0,0xb9,32,0,0,0,
         0x8a,0x54,0x35,0,0x88,0x13,0x43,0x46,0x49,0x75,0xf5,
-        0x89,0x1d,0,6,0,0,0xf4
+        0x89,0x1d,0,6,0,0,0xfa,0xf4
     };
     lib_u8 *ram = test->ram;
+    /* IRQ 20h records the destination of the last completed write
+     * before INC EBX. IRETD resumes the same 32-transfer workload. */
+    static const lib_u8 idtr[] = {7,1,0,7,0,0};
+    static const lib_u8 gate[] = {0,9,8,0,0,0x8e,0,0};
+    static const lib_u8 handler[] = {0x89,0x1d,0x10,6,0,0,0xcf};
+    lib_memory_copy(ram + 0x680u, idtr, sizeof(idtr));
+    lib_memory_copy(ram + 0x800u, gate, sizeof(gate));
+    lib_memory_copy(ram + 0x900u, handler, sizeof(handler));
+    ram[0x610u] = ram[0x611u] = 0u;
     const lib_u32 directory = 0xa023u;
     const lib_u32 pages[] = {0x23,0,0,0,0,0x5023,0,0x2063};
     lib_memory_copy(ram, setup, sizeof(setup));
@@ -468,9 +478,11 @@ static void check_copy(fixture *test)
     lib_test_assert(x86_core_executor_reset(test->executor) == LIB_STATUS_OK);
     for (lib_u32 i = 0u; i < 32u; ++i) {
         if (i == 2u) ram[0x5002u] = 0xa5u;
-        if (i == 7u) ram[0x40u + sizeof(program) - 15u] = 1u;
+        if (i == 7u) ram[0x40u + sizeof(program) - 16u] = 1u;
+        if (i == 19u) test->pending = LIB_TRUE;
         lib_test_assert(run_once(test->executor) == X86_CORE_EXIT_TRANSFER);
         lib_test_assert(test->copied == i + 1u);
+        if (i == 19u) lib_test_assert(!test->pending && ram[0x610u] == 18u && ram[0x611u] == 0x70u);
     }
     lib_test_assert(run_once(test->executor) == X86_CORE_EXIT_HALT_MASKED);
     lib_test_assert(ram[0x600u] == 32u && ram[0x601u] == 0x70u);

@@ -9,7 +9,7 @@
  * A native transfer seeds at most 1023 owner-controlled continuations.
  * Each additional transfer returns to Machine before the next iteration. */
 enum {
-    STORE_LIMIT = 1023, PAGE_MASK = 4095,
+    PAIR_HINT = 255, STORE_LIMIT = 1023, PAGE_MASK = 4095,
     PAGE_ACCESSED_PRESENT = 0x21, PAGE_LARGE = 0x80, PAGE_DIRTY = 0x40,
     FLAG_TRACE_RESUME_VM = 0x30100
 };
@@ -155,30 +155,12 @@ static lib_bool memory_candidate(const WHV_MEMORY_ACCESS_CONTEXT *memory, lib_bo
     return LIB_TRUE;
 }
 
-static lib_bool port_candidate(whp_store *store, const WHV_X64_IO_PORT_ACCESS_CONTEXT *io)
+/* Independent of optional lookahead bytes. A collision can only change
+ * when to try the next grant. REP and memory have separate histories. */
+static lib_u8 *probe_delay(whp_store *s)
 {
-    store->adjacent = LIB_FALSE;
-    if (io->AccessInfo.StringOp) return io->AccessInfo.RepPrefix;
-    const lib_bool narrow_write = io->AccessInfo.IsWrite && io->AccessInfo.AccessSize <= 2u;
-    const lib_u8 *code = io->InstructionBytes;
-    const lib_u8 count = io->InstructionByteCount;
-    const lib_u8 first = count && code[0] == 0x66u ? 1u : 0u;
-    /* E4..E7 have an imm8 port. EC..EF use DX. These bytes are a
-     * prediction only; the continuation fetches and decodes guest RAM. */
-    if (count <= first || (code[first] & 0xf4u) != 0xe4u) return narrow_write;
-    lib_u8 next = first + ((code[first] & 8u) ? 1u : 2u);
-    if (count <= next) return narrow_write;
-    if (code[next] == 0xc2u || code[next] == 0xc3u) return LIB_TRUE;
-    if (code[next] == 0x66u) ++next;
-    store->adjacent = count > next && (code[next] & 0xf4u) == 0xe4u;
-    return narrow_write || store->adjacent;
-}
-
-/* A short speculative probe must not suppress a visible I/O sequence. */
-static lib_u8 *probe_delay(whp_store *store)
-{
-    if (!store->port) return &store->defer_probe;
-    return store->adjacent ? &store->defer_adjacent : &store->defer_port;
+    if (!s->port) return &s->defer_probe;
+    return s->scalar_port || s->real_out ? &s->delay[s->site] : &s->defer_port;
 }
 
 void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
@@ -197,18 +179,31 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
     store->instruction = store->code_base + (lib_u32)vp->Rip;
     store->width = 0u;
     store->port = event->ExitReason == WHvRunVpExitReasonX64IoPortAccess;
+    store->scalar_port = store->real_out = LIB_FALSE;
     if (store->port) {
         const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = &event->IoPortAccess;
         if (!store->bus) return;
         if (store->real) {
-            if ((vp->Rflags & 0x200u) || io->AccessInfo.IsWrite) return;
+            if (vp->Rflags & 0x200u) return;
+            store->real_out = io->AccessInfo.IsWrite;
+            if (store->real_out && (io->AccessInfo.StringOp || io->AccessInfo.AccessSize != 1u))
+                return;
             store->after_ins = io->AccessInfo.StringOp;
             if (store->after_ins) {
                 if (!io->AccessInfo.RepPrefix || io->AccessInfo.AccessSize != 2u ||
                     io->InstructionByteCount < 3u || io->InstructionBytes[0] != 0x67u ||
                     io->InstructionBytes[1] != 0xf3u || io->InstructionBytes[2] != 0x6du) return;
-            } else if (io->AccessInfo.AccessSize != 1u || io->PortNumber > 255u) return;
-        } else if (!port_candidate(store, io)) return;
+            } else if (!store->real_out && (io->AccessInfo.AccessSize != 1u || io->PortNumber > 255u)) return;
+        } else if (io->AccessInfo.StringOp) {
+            if (!io->AccessInfo.RepPrefix) return;
+        } else {
+            if (vp->ExecutionState.DebugActive || vp->ExecutionState.EferLma) return;
+            store->scalar_port = LIB_TRUE;
+        }
+        if (store->scalar_port || store->real_out) {
+            store->site = (lib_u8)((store->instruction ^ (store->instruction >> 7u) ^
+                io->PortNumber) & 63u);
+        }
         store->destination = event->IoPortAccess.PortNumber;
     } else {
         const WHV_MEMORY_ACCESS_CONTEXT *memory = &event->MemoryAccess;
@@ -223,7 +218,7 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
     /* Back off expensive VP state reads after a failed continuation,
      * never device transfers. A mode change can only delay speculation. */
     lib_u8 *delay = probe_delay(store);
-    if (!store->real && *delay) {
+    if ((!store->real || store->real_out) && *delay && *delay != PAIR_HINT) {
         --*delay;
         return;
     }
@@ -379,6 +374,27 @@ static lib_bool conventional(const WHV_X64_SEGMENT_REGISTER *segment)
         segment->Limit >= 65535u && (segment->Attributes & 0x7fffu) == 0x93u;
 }
 
+/* Accept only the scalar SDK write set. The exit supplies unchanged
+ * RAX and FLAGS. A partial snapshot never owns any other GPR. */
+lib_bool whp_store_retire(whp_store *s, const WHV_RUN_VP_EXIT_CONTEXT *event,
+    const WHV_REGISTER_NAME *ids, UINT32 count, const WHV_REGISTER_VALUE *values)
+{
+    lib_bool rip = LIB_FALSE, accumulator = event->IoPortAccess.AccessInfo.IsWrite;
+    s->committed[0].Reg64 = event->IoPortAccess.Rax;
+    s->committed[FLAGS].Reg64 = event->VpContext.Rflags;
+    for (UINT32 i = 0; i < count; ++i) {
+        switch (ids[i]) {
+        case WHvX64RegisterRip: s->committed[IP] = values[i]; rip = LIB_TRUE; break;
+        case WHvX64RegisterRax: s->committed[0] = values[i]; accumulator = LIB_TRUE; break;
+        case WHvX64RegisterRflags: s->committed[FLAGS] = values[i]; break;
+        default: return LIB_FALSE;
+        }
+    }
+    if (!rip || !accumulator) return LIB_FALSE;
+    s->dirty = s->partial = LIB_TRUE;
+    return LIB_TRUE;
+}
+
 /* The REP transfer has retired. Keep its result separate from the
  * speculative cursor, including when the following IN cannot run. */
 lib_bool whp_store_input(whp_store *store, WHV_PARTITION_HANDLE partition, lib_u32 end)
@@ -394,15 +410,25 @@ lib_bool whp_store_input(whp_store *store, WHV_PARTITION_HANDLE partition, lib_u
     return LIB_TRUE;
 }
 
+static lib_bool interrupted(const WHV_REGISTER_VALUE *v)
+{
+    return (v[FLAGS].Reg32 & FLAG_TRACE_RESUME_VM) || (v[DEBUG].Reg32 & 255u) ||
+        v[PENDING].PendingInterruption.InterruptionPending || v[INTERRUPT].InterruptState.InterruptShadow;
+}
+
 static lib_bool begin_store(whp_store *store, WHV_PARTITION_HANDLE partition,
     x86_core_memory_map *map)
 {
     WHV_REGISTER_VALUE *v = store->registers;
-    if (!store->dirty && FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, names, ES + 1u, v)))
+    if ((!store->dirty || store->partial) &&
+        FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, names, ES + 1u, v)))
         return LIB_FALSE;
-    if ((v[FLAGS].Reg32 & FLAG_TRACE_RESUME_VM) ||
-        (v[DEBUG].Reg32 & 255u) || v[PENDING].PendingInterruption.InterruptionPending ||
-        v[INTERRUPT].InterruptState.InterruptShadow) return LIB_FALSE;
+    if (store->partial) {
+        v[0] = store->committed[0];
+        v[IP] = store->committed[IP];
+        v[FLAGS] = store->committed[FLAGS];
+    }
+    if (interrupted(v)) return LIB_FALSE;
     if (store->real) {
         if (v[CR0].Reg32 & 0x80000001u || store->instruction >= 0x100000u ||
             !conventional(&v[DS].Segment) || !conventional(&v[SS].Segment) ||
@@ -412,7 +438,10 @@ static lib_bool begin_store(whp_store *store, WHV_PARTITION_HANDLE partition,
         if (store->port) {
             const lib_u32 offset = x86_address_offset(store->instruction);
             if (!store->first_code) return LIB_FALSE;
-            if (store->after_ins) {
+            if (store->real_out) {
+                if (store->first_code[offset] != 0xeeu ||
+                    store->code_base + v[IP].Reg32 != store->instruction + 1u) return LIB_FALSE;
+            } else if (store->after_ins) {
                 if (v[1].Reg32 || offset > 4093u ||
                     store->code_base + v[IP].Reg32 != store->instruction + 3u) return LIB_FALSE;
             } else if (offset > 4094u ||
@@ -609,10 +638,56 @@ static lib_bool ram_operand(whp_store *s, WHV_PARTITION_HANDLE partition,
 lib_status whp_store_flush(whp_store *s, WHV_PARTITION_HANDLE partition)
 {
     if (!s->dirty) return LIB_STATUS_OK;
-    if (FAILED(WHvSetVirtualProcessorRegisters(partition, 0u, names, FLAGS + 1u, s->committed)))
+    if (s->partial) {
+        const WHV_REGISTER_NAME ids[] = {WHvX64RegisterRax, WHvX64RegisterRip, WHvX64RegisterRflags};
+        const WHV_REGISTER_VALUE data[] = {s->committed[0], s->committed[IP], s->committed[FLAGS]};
+        if (FAILED(WHvSetVirtualProcessorRegisters(partition, 0u, ids, 3u, data)))
+            return LIB_STATUS_IO_ERROR;
+        s->partial = LIB_FALSE;
+    } else if (FAILED(WHvSetVirtualProcessorRegisters(partition, 0u, names, FLAGS + 1u, s->committed)))
         return LIB_STATUS_IO_ERROR;
     s->dirty = LIB_FALSE;
     return LIB_STATUS_OK;
+}
+
+/* An immediate-port pair can use the SDK accumulator and cursor without
+ * fetching eight GPRs or data segments. Admit only operations whose entire
+ * register footprint is AX/EAX, EIP and FLAGS. The normal decoder executes
+ * them. On a changed shape the original retired operand is still committed. */
+static lib_bool accumulator_step(const lib_u8 *code, lib_u32 left)
+{
+    if (left < 2u) return LIB_FALSE;
+    switch (code[0]) {
+    case 0x88u: case 0x8au: return (code[1] & 0xdbu) == 0xc0u;
+    case 0xc1u: return (code[1] & 0xc7u) == 0xc0u;
+    case 0xb0u: case 0xb4u: case 0xe4u: case 0xe5u: case 0xe6u: case 0xe7u: return LIB_TRUE;
+    default: return LIB_FALSE;
+    }
+}
+
+static lib_bool short_operand(whp_store *s, WHV_PARTITION_HANDLE partition,
+    x86_core_memory_map *map, whp_operand *op)
+{
+    WHV_REGISTER_VALUE *v = s->registers;
+    if (FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, names + DEBUG,
+            CR4 - DEBUG + 1u, v + DEBUG))) return LIB_FALSE;
+    v[0] = s->committed[0];
+    v[IP] = s->committed[IP];
+    v[FLAGS] = s->committed[FLAGS];
+    if (interrupted(v) || (v[CR0].Reg32 & 0x80000001u) != 0x80000001u ||
+        !prove(&s->code, partition, map, v, s->instruction, WHvTranslateGvaFlagValidateExecute))
+        return LIB_FALSE;
+    const lib_u8 *page = plain(map, s->code.physical & ~4095u);
+    if (!page) return LIB_FALSE;
+    for (lib_u8 i = 0u; i < 4u; ++i) {
+        if ((v[IP].Reg64 ^ s->instruction) > PAGE_MASK) return LIB_FALSE;
+        const lib_u32 offset = x86_address_offset(v[IP].Reg32);
+        const lib_u32 left = 4096u - offset;
+        if (!accumulator_step(page + offset, left) ||
+            !whp_scalar_step(v, page + offset, left, op)) return LIB_FALSE;
+        if (op->bytes) return op->action == OPERAND_IMMEDIATE_PORT;
+    }
+    return LIB_FALSE;
 }
 
 static lib_status commit_operand(whp_store *s, WHV_PARTITION_HANDLE partition,
@@ -631,7 +706,12 @@ static lib_status commit_operand(whp_store *s, WHV_PARTITION_HANDLE partition,
     if (status != LIB_STATUS_OK) return status;
     if (destination) lib_memory_copy(destination, &op->value, op->bytes);
     else if (!op->write) whp_scalar_result(s->registers, op, op->value);
-    lib_memory_copy(s->committed, s->registers, sizeof(s->committed));
+    s->partial = s->kind == STORE_PAIR;
+    if (s->partial) {
+        s->committed[0] = s->registers[0];
+        s->committed[IP] = s->registers[IP];
+        s->committed[FLAGS] = s->registers[FLAGS];
+    } else lib_memory_copy(s->committed, s->registers, sizeof(s->committed));
     s->dirty = LIB_TRUE;
     if (s->real && !s->port) status = whp_store_flush(s, partition);
     if (op->port) s->bus->complete(owner, port, op->bytes, op->write);
@@ -847,7 +927,9 @@ static lib_status scalar_transfer(whp_store *s, WHV_PARTITION_HANDLE partition,
         if (!op.bytes) continue;
         lib_u8 *destination = LIB_NULL;
         if (op.port) {
-            if (s->real) {
+            if (s->real_out) {
+                if (!op.write || op.bytes != 1u || op.from_ram || op.action != OPERAND_MOV) break;
+            } else if (s->real) {
                 if (!s->port || op.write || op.bytes != 1u || op.to_ram) break;
                 if (s->after_ins) {
                     if (op.action != OPERAND_MOV) break;
@@ -856,7 +938,7 @@ static lib_status scalar_transfer(whp_store *s, WHV_PARTITION_HANDLE partition,
             } else if (!s->bus || (op.action != OPERAND_IMMEDIATE_PORT &&
                 (lib_u32)v[2].Reg16 + op.bytes > 65536u)) break;
         } else {
-            if (s->real && s->port && !s->after_ins) break;
+            if (s->real && s->port && !s->after_ins && (!s->real_out || op.write)) break;
             const lib_bool push = op.action == OPERAND_PUSH || op.action == OPERAND_CALL;
             if (op.action == OPERAND_LOCK_OR && i) break;
             enum operand_route route = route_memory(s, partition, map, &op, updates, &count, mixed);
@@ -884,6 +966,8 @@ static lib_status scalar_transfer(whp_store *s, WHV_PARTITION_HANDLE partition,
         for (lib_u8 j = locked && updates[0].value == after ? 1u : 0u; j < count; ++j)
             if (updates[j].bytes == 4u) lib_memory_copy(updates[j].data, &updates[j].value, 4u);
             else lib_memory_copy(updates[j].data, &updates[j].value, updates[j].bytes);
+        if (s->scalar_port && s->partial && op.action == OPERAND_IMMEDIATE_PORT && !count && i < 4u)
+            *probe_delay(s) = PAIR_HINT;
         return commit_operand(s, partition, devices, owner, &op, destination, completed);
     }
     return LIB_STATUS_OK;
@@ -894,21 +978,38 @@ lib_status whp_store_next(whp_store *store, WHV_PARTITION_HANDLE partition,
 {
     const lib_u32 available = store->remaining;
     store->remaining = 0u;
-    if (available == STORE_LIMIT ? !begin_store(store, partition, map) : !still_valid(store, map))
+    if (available == STORE_LIMIT && store->partial && *probe_delay(store) == PAIR_HINT) {
+        whp_operand op = {0};
+        if (!short_operand(store, partition, map, &op)) {
+            *probe_delay(store) = 127u;
+            return LIB_STATUS_OK;
+        }
+        store->kind = STORE_PAIR;
+        return commit_operand(store, partition, devices, owner, &op, LIB_NULL, completed);
+    }
+    if (available == STORE_LIMIT ? !begin_store(store, partition, map) : !still_valid(store, map)) {
+        if (store->scalar_port || store->real_out) *probe_delay(store) = 127u;
         return LIB_STATUS_OK;
+    }
     lib_status status = store->kind == STORE_SCALAR ?
         scalar_transfer(store, partition, map, devices, owner, completed) :
         transfer(store, partition, map, devices, owner, completed);
-    /* A short chain cannot amortize register and translation calls.
-     * Defer only speculative entry. The VP still executes every access. */
+    /* Keep a single successful immediate pair eligible. Back off at
+     * unproductive sites without suppressing other routines. */
+    if (!*completed && store->real_out && available > STORE_LIMIT - 2u) *probe_delay(store) = 127u;
     if (!*completed && available > STORE_LIMIT - 8u && !store->real) {
         /* Short port handlers also dominate non-PAE guests. Keep their
          * misses independent of the next memory-mapped drawing loop. */
-        if (store->port || (store->registers[CR4].Reg32 & 0x20u)) *probe_delay(store) = 127u;
+        if (store->port || (store->registers[CR4].Reg32 & 0x20u)) {
+            lib_u8 *delay = probe_delay(store);
+            if (*delay != PAIR_HINT || available != STORE_LIMIT - 1u) *delay = 127u;
+        }
     }
     if (*completed) {
         const lib_bool extended = !store->real && store->kind == STORE_SCALAR;
         if (store->real && store->port && store->after_ins) return status;
+        if (store->scalar_port && available < STORE_LIMIT && *probe_delay(store) == PAIR_HINT)
+            *probe_delay(store) = 0u;
         store->remaining = !extended && available == STORE_LIMIT ? 62u : available - 1u;
     }
     return status;

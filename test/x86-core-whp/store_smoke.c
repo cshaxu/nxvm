@@ -5,13 +5,19 @@
 
 /* The first MOV has retired. Only the host calls are substituted. */
 static WHV_REGISTER_VALUE registers[19];
-static lib_u32 transfers, address;
+static lib_u32 transfers, address, reduced_get, reduced_set;
 static lib_bool denied, deny_execute, reload, general;
 
 HRESULT WINAPI __wrap_WHvGetVirtualProcessorRegisters(WHV_PARTITION_HANDLE partition,
     UINT32 vp, const WHV_REGISTER_NAME *names, UINT32 count, WHV_REGISTER_VALUE *out)
 {
     (void)partition;
+    if (count == CR4 - DEBUG + 1u) {
+        lib_test_assert(!vp && names[0] == WHvX64RegisterDr7 && names[count - 1u] == WHvX64RegisterCr4);
+        lib_memory_copy(out, registers + DEBUG, count * sizeof(*out));
+        ++reduced_get;
+        return S_OK;
+    }
     lib_test_assert(!vp && count == 19u && names[8] == WHvX64RegisterRip);
     lib_memory_copy(out, registers, sizeof(registers));
     return S_OK;
@@ -21,6 +27,15 @@ HRESULT WINAPI __wrap_WHvSetVirtualProcessorRegisters(WHV_PARTITION_HANDLE parti
     UINT32 vp, const WHV_REGISTER_NAME *names, UINT32 count, const WHV_REGISTER_VALUE *in)
 {
     (void)partition;
+    if (count == 3u) {
+        lib_test_assert(!vp && names[0] == WHvX64RegisterRax && names[1] == WHvX64RegisterRip &&
+            names[2] == WHvX64RegisterRflags);
+        registers[0] = in[0];
+        registers[IP] = in[1];
+        registers[FLAGS] = in[2];
+        ++reduced_set;
+        return S_OK;
+    }
     lib_test_assert(!vp && count == 10u && names[9] == WHvX64RegisterRflags);
     lib_memory_copy(registers, in, count * sizeof(*in));
     return S_OK;
@@ -179,7 +194,111 @@ static void immediate_ports(x86_core_memory_map *map, lib_u8 *ram)
         lib_test_assert(registers[2].Reg64 == 0xffffu && registers[FLAGS].Reg64 == 0x203u);
     }
     lib_test_assert(!next(&store, map) && registers[IP].Reg64 == 0x117u && transfers == completions);
-    lib_test_assert(store.defer_adjacent && store.defer_port == 127u);
+    lib_test_assert(store.delay[store.site] && store.defer_port == 127u);
+    completions = 0u;
+}
+
+static void paired_ports(x86_core_memory_map *map, lib_u8 *ram)
+{
+    const x86_core_port_bus ports = {immediate_io, immediate_complete};
+    whp_store s = {.bus = &ports};
+    WHV_RUN_VP_EXIT_CONTEXT event = {0};
+    event.ExitReason = WHvRunVpExitReasonX64IoPortAccess;
+    event.VpContext.Cs.Attributes = 0xc09bu;
+    event.VpContext.Cs.Limit = LIB_UINT32_MAX;
+    event.VpContext.Rip = 0x107u;
+    event.VpContext.Rflags = 0x203u;
+    event.IoPortAccess.PortNumber = 0x21u;
+    event.IoPortAccess.AccessInfo.IsWrite = 1u;
+    event.IoPortAccess.AccessInfo.AccessSize = 1u;
+    event.IoPortAccess.Rax = 0x123478abu;
+    const WHV_REGISTER_NAME rip = WHvX64RegisterRip;
+    const WHV_REGISTER_VALUE cursor = {.Reg64 = 0x109u};
+    /* No SDK lookahead. The first probe learns a pair. The next uses
+     * only the control set. Changing the code must keep just the OUT. */
+    static const lib_u8 code[] = {0xe6,0x21,0x8a,0xc4,0xe6,0xa1,0xf4};
+    lib_memory_copy(ram + 0x107u, code, sizeof(code));
+    for (lib_u32 i = 0; i < 3u; ++i) {
+        seed(&s);
+        completions = 0u;
+        registers[IP].Reg64 = event.VpContext.Rip;
+        registers[2].Reg64 = 0x7612u;
+        whp_store_observe(&s, &event);
+        lib_test_assert(s.remaining && whp_store_retire(&s, &event, &rip, 1u, &cursor));
+        if (i == 2u) ram[0x109u] = 0xf4u;
+        lib_test_assert(next(&s, map) == (i != 2u));
+        lib_test_assert(transfers == (i != 2u) && completions == transfers);
+        lib_test_assert(registers[2].Reg64 == 0x7612u && registers[FLAGS].Reg64 == 0x203u);
+        lib_test_assert(registers[IP].Reg64 == (i == 2u ? 0x109u : 0x10du));
+        lib_test_assert(registers[0].Reg64 == (i == 2u ? 0x123478abu : 0x12347878u));
+        if (!i) lib_test_assert(!next(&s, map));
+    }
+    lib_test_assert(reduced_get == 2u && reduced_set == 2u);
+}
+
+static lib_status poll_input(void *owner, lib_u16 port, lib_u8 bytes, lib_bool write, lib_u32 *value)
+{
+    const lib_status status = input(owner, port, bytes, write, value);
+    if (transfers == 3u) *value = 0u;
+    return status;
+}
+
+static void polling(x86_core_memory_map *map, lib_u8 *ram)
+{
+    const x86_core_port_bus ports = {poll_input, complete};
+    whp_store store = {.bus = &ports};
+    seed(&store);
+    completions = 0u;
+    WHV_RUN_VP_EXIT_CONTEXT event = {0};
+    event.ExitReason = WHvRunVpExitReasonX64IoPortAccess;
+    event.VpContext.Cs.Attributes = 0xc09bu;
+    event.VpContext.Cs.Limit = LIB_UINT32_MAX;
+    event.VpContext.Rip = 0x108u;
+    event.VpContext.Rflags = 0x203u;
+    event.IoPortAccess.PortNumber = 0x310u;
+    event.IoPortAccess.AccessInfo.AccessSize = 1u;
+    const WHV_REGISTER_NAME ids[] = {WHvX64RegisterRip, WHvX64RegisterRax};
+    const WHV_REGISTER_VALUE values[] = {{.Reg64 = 0x109u}, {.Reg64 = 0x123401u}};
+    /* IN AL,DX; TEST AL,1; JNZ back. The final read clears bit zero. */
+    static const lib_u8 code[] = {0xec,0xa8,1,0x75,0xfb,0xf4};
+    lib_memory_copy(ram + 0x108u, code, sizeof(code));
+    registers[2].Reg64 = 0x310u;
+    whp_store_observe(&store, &event);
+    lib_test_assert(store.remaining && whp_store_retire(&store, &event, ids, 2u, values));
+    for (lib_u32 i = 1u; i <= 3u; ++i) {
+        lib_test_assert(next(&store, map) && completions == i);
+        lib_test_assert(registers[IP].Reg64 == 0x109u);
+        lib_test_assert(registers[0].Reg64 == (i == 3u ? 0x123400u : 0x123469u));
+    }
+    lib_test_assert(!next(&store, map) && transfers == 3u && registers[IP].Reg64 == 0x109u);
+}
+
+static void real_outputs(x86_core_memory_map *map, lib_u8 *ram)
+{
+    const x86_core_port_bus ports = {immediate_io, immediate_complete};
+    whp_store store = {.bus = &ports};
+    seed(&store);
+    completions = 0u;
+    WHV_RUN_VP_EXIT_CONTEXT event = {0};
+    event.ExitReason = WHvRunVpExitReasonX64IoPortAccess;
+    event.VpContext.Cs.Attributes = 0x9bu;
+    event.VpContext.Cs.Limit = 65535u;
+    event.VpContext.Rip = 0x108u;
+    event.IoPortAccess.AccessInfo.IsWrite = 1u;
+    event.IoPortAccess.AccessInfo.AccessSize = 1u;
+    event.IoPortAccess.PortNumber = 0xa0u;
+    static const lib_u8 code[] = {0xee,0xa0,0x10,4,0x42,0xee,0xf4};
+    lib_memory_copy(ram + 0x108u, code, sizeof(code));
+    ram[0x410u] = 0x78u;
+    registers[2].Reg64 = 0xa0u;
+    registers[CR0].Reg64 = 0u;
+    registers[FLAGS].Reg64 = 2u;
+    registers[DS].Segment = (WHV_X64_SEGMENT_REGISTER){.Attributes = 0x93u, .Limit = 65535u};
+    registers[SS] = registers[ES] = registers[DS];
+    whp_store_observe(&store, &event);
+    lib_test_assert(store.remaining && next(&store, map) && completions == 1u);
+    lib_test_assert(registers[IP].Reg64 == 0x10eu && registers[2].Reg64 == 0xa1u);
+    lib_test_assert(!next(&store, map) && transfers == 1u);
     completions = 0u;
 }
 
@@ -657,6 +776,9 @@ int main(void)
     }
     general = LIB_TRUE;
     immediate_ports(map, (lib_u8 *)ram);
+    paired_ports(map, (lib_u8 *)ram);
+    polling(map, (lib_u8 *)ram);
+    real_outputs(map, (lib_u8 *)ram);
     scalar(&store, map, (lib_u8 *)ram);
     calculations();
     cursor(&store, map, ram);

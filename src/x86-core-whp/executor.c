@@ -252,7 +252,8 @@ lib_status x86_core_executor_reset(x86_core_executor *executor)
     }
     executor->store.defer_probe = 0u;
     executor->store.defer_port = 0u;
-    executor->store.defer_adjacent = 0u;
+    lib_memory_set(executor->store.delay, 0, sizeof(executor->store.delay));
+    executor->store.partial = LIB_FALSE;
     executor->store.dirty = LIB_FALSE;
     if (FAILED(WHvCreateVirtualProcessor(executor->partition, 0u, 0u)))
         return LIB_STATUS_IO_ERROR;
@@ -377,6 +378,13 @@ static HRESULT CALLBACK whp_set(void *opaque, const WHV_REGISTER_NAME *names,
         for (UINT32 i = 0u; i < count; ++i)
             if (names[i] >= WHvX64RegisterEs && names[i] <= WHvX64RegisterGs)
                 return E_FAIL;
+    }
+    if (call->io && call->accepted && call->executor->store.remaining &&
+        call->executor->store.scalar_port) {
+        whp_store *store = &call->executor->store;
+        if (!store->dirty && whp_store_retire(store, call->event, names, count, values))
+            return S_OK;
+        if (whp_store_flush(store, call->executor->partition) != LIB_STATUS_OK) return E_FAIL;
     }
     return WHvSetVirtualProcessorRegisters(call->executor->partition, 0u, names, count, values);
 }
@@ -963,12 +971,12 @@ static lib_status run_interval(x86_core_executor *executor, lib_u32 budget_us,
             start.QuadPart += after.QuadPart - before.QuadPart;
         }
         if (status == LIB_STATUS_OK) status = whp_enter(executor, budget_us, &event);
-        if (status == LIB_STATUS_OK) status = whp_complete_exit(executor, &event, &reason);
         if (status == LIB_STATUS_OK && !management->input &&
             (!executor->window_requested || (!(event.VpContext.Rflags & 0x200u) &&
             event.ExitReason == (event.VpContext.ExecutionState.Cr0Pe ?
                 WHvRunVpExitReasonMemoryAccess : WHvRunVpExitReasonX64IoPortAccess))))
             whp_store_observe(&executor->store, &event);
+        if (status == LIB_STATUS_OK) status = whp_complete_exit(executor, &event, &reason);
     }
     if (status != LIB_STATUS_OK) return status;
 
