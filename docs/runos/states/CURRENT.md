@@ -49,7 +49,28 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 ## Active packet
 
 [T21 S2](../history/M1-T21-display.md#s2-evidence) closed after 6da33a313.
-[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) and [T23 S8](../history/M1-T23-xp.md#s8-hardware-waits) closed with [S9 joint acceptance](../history/M1-T23-xp.md#s9-joint-acceptance) after f9212241d. T23 closed after [S10](../history/M1-T23-xp.md#s10-build-dependency-correction) at 47319285d. No active technical packet. S9 results retained. XP 9.030 s, SP2 12.115 s with owner-accepted native retry. M1 remains open.
+[T22 S1 takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed after 2129852f5. [T23 S1](../history/M1-T23-xp.md#s1-media-and-boot) closed after de930cad3. [T23 S2](../history/M1-T23-xp.md#s2-graphical-installation) closed after 3818f9287. [T23 S3](../history/M1-T23-xp.md#s3-acceptance) closed after 3f1aad073. [T23 S4](../history/M1-T23-xp.md#s4-xp-performance-correction) closed after 219dfc7cd. [T23 S5](../history/M1-T23-xp.md#s5-xp-startup) closed after d70eab83f. [T23 S6](../history/M1-T23-xp.md#s6-ten-second-xp-desktop) handed off after 4eea1e0d9. [T23 S7](../history/M1-T23-xp.md#s7-pae-continuation) and [T23 S8](../history/M1-T23-xp.md#s8-hardware-waits) closed with [S9 joint acceptance](../history/M1-T23-xp.md#s9-joint-acceptance) after f9212241d. T23 closed after [S10](../history/M1-T23-xp.md#s10-build-dependency-correction) at 47319285d. Reopened for S11. S9 results retained. XP 9.030 s, SP2 12.115 s with owner-accepted native retry. M1 remains open.
+
+### M1 T23 S11 common default board
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after 06073069d. No successor. |
+| Admission And Approval | Owner reopened T23 for one default hardware configuration. |
+| Objective | Switch only fixed_disk0 between DOS, installed SP2 and installed SP3. |
+| Non-goals | No OS detection, HAL or image edits, ROM replacement or clock changes. |
+| Reference Baseline | [S9 desktop results](../history/M1-T23-xp.md#s9-joint-acceptance) and S10. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md), one board with ACPI, PIC and APIC by default. |
+| Files And ABI Surface | RunOS board, product, firmware, tests and guide. No shared ABI changes. |
+| Applicable Rules | S10 reading set, [disk policy](../etc/operations/policy/source-policy.md#local-test-disks), architecture, coding and execution. |
+| Verification | One RunOS Windows gate. Serial Overlay checks without machine section. |
+| Expected Markers | DOS input, graphical menus, real interrupts, shutdown appropriate to installed HAL. |
+| Asset Needs | Canonical three disks only, no backup. Keep 275 GiB free. |
+| Reporting Requirements | Existing timings, raw new observations, regressions, preview hash and remote. |
+| Stop Conditions | Hardware divergence, false capability, media risk or unexplained regression. |
+| Exit Criteria | All three work under identical default wiring, release and reclose. |
+| Original Owner Request | Separate ACPI, APIC and drive-less FDC. Change only the disk. |
+| Similar-Issue Sweep | MADT, SCI, cascaded PIC, IRQ6, DMA2, reset, empty media and explicit ACPI setting. |
 
 ### M1 T23 S10 build dependency correction
 

@@ -112,7 +112,7 @@ closed. [T19 inventory](../history/M1-T19-inventory.md) closed.
 
 [T22 ACPI takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed.
 
-[T23 XP](../history/M1-T23-xp.md#s9-joint-acceptance) closed after joint S7 through S9 acceptance and [S10 build dependency correction](../history/M1-T23-xp.md#s10-build-dependency-correction).
+[T23 XP](../history/M1-T23-xp.md#s9-joint-acceptance) reopened after S10 for [S11 common default board](CURRENT.md#m1-t23-s11-common-default-board).
 [S9](../history/M1-T23-xp.md#s9-interactive-boot-qualification) included [mouse response and frame pacing](../proposals/m1-xp.md#t23-s9-mouse-response-and-frame-pacing).
 Released XP 9.030 s. SP2 12.115 s missed ten seconds with the native retry accepted by the owner.
 
