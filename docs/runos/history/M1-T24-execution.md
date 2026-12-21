@@ -301,3 +301,102 @@ claim across the S2 deadline, planar and S3 continuation changes.
 Removed 38 scratch files after process exit. RunOS retains small logs,
 receipts and two menu PNGs in build/t24s3 until performance archival.
 Five VHDs remain in assets/runos. No copies or guest changes.
+
+## S4 direct scalar ports and Machine overhead
+
+Corrective P1 eca02f388 after d1fca034c. Owner requested the same
+functional and performance audit before closure. No successor admitted.
+
+- whp_direct_port checks the hardware exit before any side effect.
+  Scalar IN and OUT use the supplied port, accumulator, length and
+  width. Keep strings, debug, interrupt shadow, pending delivery,
+  long mode and uncertain instruction boundaries on existing paths.
+  whp_scalar_port uses Base data extraction, the same scalar register
+  writer as continuation, one transfer and the existing staged or
+  immediate writeback. Complete an accepted operation once even on a
+  writeback error. Never replay an accepted access via the SDK.
+- Machine only accounts polling debt on profiles that enable it. At the
+  minimum one-microsecond host timer budget a closer deadline cannot
+  shorten the rounded timer. Still publish actual elapsed ticks and
+  process device deadlines. Index the first parity bank when rebuilding
+  mappings. An unmonitored guest no longer walks all regions at each exit.
+  Preserve refresh, HOLD, DMA, interrupt, cancellation and reset boundaries.
+- Real VP regression alternates immediate and DX ports for byte, word
+  and dword reads and writes. Check all six completions and EAX after
+  each read. The same fixture covers refusal, failed INS writeback,
+  remaps and IRQ after write 19. The rebuilt low-level executor, machine,
+  deadline, poll, management and mapping diagnostics all exited 0.
+- Initial build run-f24b50b4-2e8e-44da-b375-4b67eea4d547 stopped before
+  publication and tests on a private PENDING enum collision. Gave the
+  scalar slot its own name. Cached continuation run-ceb0174f-96de-4a6d-af7f-f546d8167ba0
+  passed in 51.161 s (build 11.001, tests 28.134). Selected 11 unit,
+  one check and all 21 RunOS integrations. Excluded 20 integrations.
+  Publication run-1b1b9fce-983b-439d-8f25-0e31bb3f8a06 refreshed only
+  NXVM, MyOB300 and MyPC110 WHP plus RunOS. Preview SHA-256
+  6974eb37ba97e2e291cb24d025c4e8b40e593f8e2f43fd3488c85bb7353ae076.
+
+### S4 installed guests
+
+Serial private desktop, same installed Overlay sources and S3 menu
+protocol. No guest updates. Enabled graphical cold boot. One observation
+per guest and binary. Compare existing records only.
+
+| Release | VGA s | Linear s | Button s | Menu s | CPU to menu s | Confirm to power s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | 3.906 | 6.625 | 8.218 | 8.359 | 7.234 | 4.156 ACPI S5 |
+| SP2 | 4.265 | 7.000 | 11.500 | 11.718 | 7.968 | 20.796 APM |
+
+XP menu and CPU decreased 719 and 562 ms. First sampled VGA was
+46 ms later, linear 281 ms earlier. Ctrl+Esc to visible menu took
+141 ms versus 47 ms. SP2 menu and CPU decreased 328 and 516 ms,
+response took 218 ms versus 296 ms. SP2 welcome window still drawing
+at the menu. Shutdown 31 ms longer with the retained early service wait.
+Early three-second desktop CPU 14.07% and 9.37% versus 15.63% and
+6.27% of one core. SP2 spent 93 ms more CPU in that window, with
+startup still active. Do not infer input tails or steady idle. Both
+guests remain on the paired performance plan. No universal speed claim.
+
+### S4 exit and cost audit
+
+Instrumented executor da12bdfe027a4073a2a6203c2b2b9adde30b68cd30ff4f3e40ee2d8d824714f9.
+Use S3 diagnostic boundaries. Count direct transfers separately, one
+port operation each. Timing includes QPC and callback accounting.
+Counts include diagnostic pause and quit. No guest shutdown in counts.
+
+| Diagnostic | XP | SP2 |
+| --- | ---: | ---: |
+| Menu s | 8.531 | 11.906 |
+| VP exits | 268218 | 167425 |
+| Scalar exits | 231433 | 151946 |
+| Direct / SDK scalar exits | 229901 / 1532 | 150819 / 1127 |
+| IN byte / word / dword | 64673 / 191 / 46007 | 36079 / 186 / 32797 |
+| OUT byte / word / dword | 100099 / 554 / 19909 | 55063 / 6078 / 21743 |
+| Scalar handler ms | 146.742 | 97.413 |
+| S3 to S4 ns per scalar exit | 943 to 634 | 980 to 641 |
+| Staged snapshot / short hint hits | 29608 / 27607 | 5089 / 103 |
+| Port origin completed / attempted | 183512 / 187585 | 570008 / 578288 |
+| Memory origin completed / attempted | 60437 / 67156 | 175493 / 176970 |
+| VGA exits / callbacks | 6897 / 88302 | 2353 / 87754 |
+| VGA handler ms | 64.073 | 38.635 |
+| Skipped non-parity region checks | 1072050 | 668891 |
+
+Review against the S3 gates. Both real releases reached interactive
+menus and automatic power-off. Four original disk digest checks passed.
+XP DMA 84144128 bytes read and 1978368 written with no faults. Guest
+work matches by checkpoint, not identical dynamic instruction count.
+Native exits changed by +38/+55. Scalar totals fell 32.75/34.46%.
+Machine savings count skipped inspections, without a separate wall
+time credit. Costs exclude scheduling and subsequent continuations.
+Do not attribute the entire release delta to the measured handlers.
+
+The direct and SDK paths share transaction and writeback obligations.
+One eligibility check, private helpers, no parallel devices, duplicated
+decoder, consumer branch, new ABI or Soft change. Regression owned by
+the matching executor fixture. Eight pinned trees verified. Preserve
+S3 parity and performance limits including missing QEMU measurements,
+XP 7 s and exit challenges. No uncontrolled skipping of arbitration.
+RunOS removed 38 scratch files after exit and retains the compact S4
+logs and two menu images in build/t24s4 until performance archival.
+
+Shared P2 7aecfbab4, NXVM P3 09578b3cc and runos P4 65ebdcb3a verified
+on master. Accepted baseline 65ebdcb3a. S4 and T24 closed.
