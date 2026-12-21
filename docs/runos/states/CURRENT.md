@@ -53,7 +53,7 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 
 ### M1 T25 S1 display first inventory
 
-P8 [four native 3D candidates](../etc/fixed-function-gpu.md) reviewed at owner request. Keep 765 first for Setup and Rage Pro PCI conditional for native 3D. P7 [classic game transport](../etc/trio64v-plus.md#classic-game-acceleration) evaluated as a future option. P6 [765 selection and extension](../etc/trio64v-plus.md) delivered for review. P2 4dd6f8c8e completed media review. P3 [selection report](../etc/gpu-virtualization.md#s1-virtual-gpu-selection) delivered for review. S1 remains open for installed binding and workload evidence. No new guest trials, product change or speed claim. T24 preview unchanged, SHA-256 7520fdf351b7902c8c6661c5b3993e4920ac55d8bb2eb6c0ac52b0ac688e2628.
+P9 [Rage Pro PCI](../etc/rage-pro-pci.md) confirms both inbox packages. Prioritize 4749 for M1 feasibility pending live proof. P8 [four native 3D candidates](../etc/fixed-function-gpu.md) reviewed at owner request. Keep 765 first for Setup and Rage Pro PCI conditional for native 3D. P7 [classic game transport](../etc/trio64v-plus.md#classic-game-acceleration) evaluated as a future option. P6 [765 selection and extension](../etc/trio64v-plus.md) delivered for review. P2 4dd6f8c8e completed media review. P3 [selection report](../etc/gpu-virtualization.md#s1-virtual-gpu-selection) delivered for review. S1 remains open for installed binding and workload evidence. No new guest trials, product change or speed claim. T24 preview unchanged, SHA-256 7520fdf351b7902c8c6661c5b3993e4920ac55d8bb2eb6c0ac52b0ac688e2628.
 
 | Field | Required record |
 | --- | --- |
@@ -65,7 +65,7 @@ P8 [four native 3D candidates](../etc/fixed-function-gpu.md) reviewed at owner r
 | Candidate Proposal | [Native devices](../proposals/m1-native-devices.md#display-decision-ledger), [GPU research](../etc/gpu-virtualization.md). |
 | Files And ABI Surface | P1 runos packet and research. P2 [media audit](../etc/gpu-virtualization.md#s1-media-audit). P3 architecture and selection report. P4 supersedes disk-based selection. Track the existing diskless PCI gap for S2. Owner requested P5 [per-system feasibility](../etc/gpu-virtualization.md#s1-feasibility-by-operating-system) of multiple adapters with one output. Research only. Retain binding inventory and measurements as pending S1 work. No public API change. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, source policy, architecture, coding, hardware, performance and preview rules. |
-| Verification | P1 through P8 four documentation checks, RunOS structure, links and diff. For S1 check installed guests serially, inspect setup media read-only and verify matching identity, service, current mode and fallback. Only RunOS integrations. |
+| Verification | P1 through P9 four documentation checks, RunOS structure, links and diff. For S1 check installed guests serially, inspect setup media read-only and verify matching identity, service, current mode and fallback. Only RunOS integrations. |
 | Expected Markers | PCI resources, provider, service, active files, pixel path, IRQ, DMA, input and power. |
 | Asset Needs | Five approved assets only, installed disks on Overlay, no copies. Maintain 275 GiB free. |
 | Reporting Requirements | Per guest report evidence tier, gaps, timings, build cost, source and test size. |

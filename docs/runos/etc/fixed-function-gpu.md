@@ -5,6 +5,8 @@ M1 T25 S1 P8, research only. Compare 86C325, 86C375 (shared ID with
 Use one immutable primary, one monitor, no guest identification and no
 storage input. Assess the hardware before promising a driver.
 
+[P9](rage-pro-pci.md) updates both ATI rows and M1 probe priority.
+
 ## Decision
 
 Keep 765 first for the broadest evidenced setup coverage including 95.
@@ -44,8 +46,8 @@ and driver mode validation all matter.
 | 98 examined | S ?/?/? | D ?/?/? | A P/P/? | V |
 | 98 SE | U | U | U | U |
 | Me | S P/?/? | D P/?/? | A P/P/? | N P/P/? |
-| 2000 SP2 OEM | S ?/P/? | D ?/P/? | A ?/?/? | N P/?/? |
-| XP | U | U | R A ?/?/? | K N ?/?/? |
+| 2000 SP2 OEM | S ?/P/? | D ?/P/? | A P/P/? | N P/?/? |
+| XP | U | U | A P/P/? | K N ?/?/? |
 | Vista | U | U | U | U |
 | 7 | U | U | U | U |
 
