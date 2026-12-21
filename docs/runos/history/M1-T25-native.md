@@ -40,3 +40,40 @@ and local keys. Reinstallation permitted. No backup, driver injection
 or guest identity selection. First qualify fixed 4749 with stock ROM,
 trace required BIOS behavior. No change in production or test lines,
 build cost or preview. Four doc gates and RunOS check for S1. S1 closed.
+
+## S2 firmware probe
+
+P2 fb79692a9 moves IDE enumeration to attachment. PCI and display
+remain present without storage. The CF8/CFC guest checks absent slot 1
+and present slot 2 before programming the display. Pipe publication
+dereferenced the text payload on a graphics frame (native exception
+C0000005 in runos_print_frame at mode 12h). Select the text payload only.
+Production +11/-10 and tests +13/-1. Development build 14.308 s,
+bar 146 ms, service 186 ms. Cached CTest referenced an expired Node
+path and did not run guest-pci. The registered script with current Node
+passed in 3.979 s including CF9 and host reset. Refresh discovery before
+joint acceptance. No release or speed claim.
+
+P3 diagnostic only. Keep the pinned firmware, replace the diagnostic
+slot 3 with 1002:4749 class 0300, BAR0 16 MiB, BAR1 256 I/O, BAR2 4 KiB.
+Trace PCI and register operations with the existing firmware debug
+stream. Both installed systems booted separately with Overlay. The
+first probe with unimplemented chip ID and the subsequent probe with
+4749 at BAR2 + 4E0h reached the same three unimplemented INT 10h
+services in order. A008 CX=0 requests query header length, A014 BX=0
+is a controller state service, A009 CX=0 DX:BX=BF00:0000 requests the
+device header. See [firmware contract](../etc/display-firmware.md#fixed-board-contract).
+Both guests read FEBFF4E0 and FEBFF42C and wrote FEBFF42C.
+No native mode programming observed in captured accesses. Paused
+XP at 26.944 guest seconds and SP2 at 33.954, both VGA 640x480 with
+desktop visible. These are observation intervals, not startup times.
+No assertion of working acceleration, driver binding or sole cause.
+The probe has no real timing generator, DDC or pixel aperture.
+
+Hold native qualification for separate VGA firmware review. Require
+one VGA ROM, system SeaBIOS unchanged, preserve legacy POST and INT 10h,
+derive query data from implemented capabilities and validate save/restore
+before attempting native modes. No successful stub or host interception.
+Retain only the probe sources, logs and two PNGs under build/t25 for
+RunOS S2 until firmware retest. Removed temporary objects, test trees,
+firmware copies and executables. No installed disk change.
