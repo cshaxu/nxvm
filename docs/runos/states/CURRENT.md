@@ -63,7 +63,7 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 | Non-goals | No firmware replacement of system SeaBIOS, no driver injection, no media-specific hardware. |
 | Reference Baseline | S3 and [Setup fault](../history/M1-T25-native.md#s4-setup-fault). |
 | Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
-| Files And ABI Surface | P1 record, Shared P2 WHP store and tests, runos P3 fault detail, device evidence. No ABI changes. |
+| Files And ABI Surface | P1 record, Shared P2 WHP store and tests, runos P3 fault detail, device evidence, SP2 installed input and matching native desktop test. No ABI changes. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview gates. |
 | Verification | Translated APIC read/write and staged register preservation. Both normal installations. [SP2 depth exception](../history/M1-T25-native.md#s4-stock-sp2-depth-selection) only. Combined Windows Large, RunOS integration only. |
 | Expected Markers | Loader continues, original PCI binding and first desktop, keyboard, pointer, DMA, shutdown and restart. |

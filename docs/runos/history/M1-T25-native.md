@@ -264,3 +264,24 @@ Only the installed targets receive Setup writes. The prior XP Overlay
 copy was stopped before installation and receives no acceptance credit.
 Keep five assets, the 275 GiB free-space floor and Overlay for later
 checks. Replace the installed test pin only after clean shutdown.
+
+### S4 Direct SP2 and cold persistence
+
+Stock SP2 OEM WINNT on the verified installed target, existing FAT,
+normal restarts, English defaults and automatic local logon. No added
+driver or display choice. Setup completed all four final tasks. The
+unchanged 640 by 480 VGA path gave way to native 1280 by 1024 RGB565
+before network identification. First Explorer, pointer motion and
+Start succeeded. Shutdown returned to text and signalled ACPI S5.
+The diagnostic input controller exited zero after power off.
+
+Overlay cold boot retained the original boot menu, automatic logon,
+Plug and Play Monitor and ATI Technologies Inc. 3D RAGE PRO PCI in
+Display Properties. A focus error opened the registration wizard in
+the disconnected guest, which reported failure and was dismissed.
+No persistent change. Full installed SHA-256 before and after Overlay
+d41e90d109d067096a550e0e663230c5f8a1b218d5c364a2083811b8ddebea32.
+Two settled captures agreed on the dimension-prefixed leftmost 96
+columns, including six desktop icons and Start. Update the matched
+integration gate with that digest and preserve the growing splash bar.
+Concurrent XP installation and paused diagnostics preclude speed claims.
