@@ -21,6 +21,10 @@ keep exactly these five persistent VHDs directly under assets/runos.
 
 Keep both setup disks uninstalled. Use Overlay for trials. Only persist
 verified, authorized changes in place on the intended installed disk.
+Use Direct for approved driver or hardware support updates to the installed
+sample. Shut down normally and refresh its pinned digest where applicable.
+Validate persistence with an Overlay cold boot and unchanged before/after
+hashes. Use Overlay for routine regression and exploratory changes.
 Never back up, stage, commit or publish VHDs. Keep runos.ini ignored.
 No path overrides, external raw images, build-tree disks or fallback
 copies. Select by filename beside runos.exe. Never attach a running

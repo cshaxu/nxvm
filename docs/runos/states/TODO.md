@@ -22,7 +22,7 @@
 
 - **Lease before EDD.** [T21](../history/M1-T21-display.md#s1-acceptance) reported Machine fault 7 with IO error 5. Same release passed on precise resume. If repeated, capture the first failing operation before changing firmware expectations.
 
-- **SP2 legacy automatic shutdown.** [S13](../history/M1-T23-xp.md#s13-shutdown-attribution-and-power-off) demonstrated an APM bridge on a diagnostic board. [S16](../history/M1-T23-xp.md#s16-apm-power-off) qualified firmware power-off and PCI decode. Installed SP2 does not request power-off with the original settings. Preserve automatic Removable Storage regardless of host inventory.
+- **SP2 early shutdown latency.** [S16](../history/M1-T23-xp.md#s16-installed-disk-maintenance) verified automatic power-off. Compare early and settled shutdown in paired review. Preserve automatic Removable Storage regardless of host inventory.
 
 - **Delivery recovery.** S16 review 638a0cf4 found that the pending output list from tools/shared/impact.js collides with the pending parent commit in handoff.js. Separate these fields under Shared ownership and test failed publication recovery through push.
 

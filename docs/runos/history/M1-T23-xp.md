@@ -1592,3 +1592,38 @@ has NT APM disabled as observed in S13. Both sessions ended at the safe
 screen without a supported PM stop. Do not enable the guest option even
 temporarily without a change in owner direction. The BIOS fixture proves
 the board path, not a power request from this installation. XP S5 passed.
+
+#### S16 installed disk maintenance
+
+Owner superseded the unchanged-SP2 restriction after P4. P5 662e1e5b2
+authorized updating the installed disk in place. The released PM board
+was already qualified. With Direct and the SP2 digest from S14, opened
+Power Options, checked Enable Advanced Power Management support and
+applied it through Windows. Used the existing NT APM support. No external
+driver, service tuning, HAL replacement, backup or setup media change.
+A normal Shut down confirmed 93.765 s after launch produced APM power off
+and Machine stopped at 95.031 s (1.266 s after a long dwell). Exit 0.
+New SHA-256 d91ff6f8edad49f739bac0979cc70f900f9305551bc2e114c7777fdbea8e1fea.
+Only the digest changes in the SP2 integration. Both hash checks remain.
+
+RunOS Large run-9282e4c8-7119-484d-bba9-ad19a08b25ca passed in
+49.346 s including 8.699 build and 27.215 tests, 21 integrations selected.
+Publication run-4071e933-3a73-459b-89cc-2b29f0a5be5f SHA-256
+2111e5be9be6ac448d48d75fb17396818b0d7621fac6bfaf786cd031ffd097b9.
+
+P6 f9d0766bc pins the new disk, P7 d4e1b6a57 publishes the preview.
+Serial Overlay cold boots from that preview, no guest intervention:
+SP2 Start deliberately opened at 26 s. Confirm at 29.187 s to APM
+Machine stopped at 49.906 s (20.719 s, 3.719 CPU s). Exit 49.968 s.
+XP Start menu 8.578 s. Confirm 11.515 s to ACPI S5 Machine stopped
+at 16.296 s (4.781 s, 2.797 CPU s). Exit 16.359 s. Both returned 0.
+Both disk hashes unchanged across cold verification. Early SP2 shutdown
+still has startup-related latency. Do not infer a speedup from the long
+dwell. Both use genuine power requests. This resolves the P4 blocker.
+
+Seven gates: no added runtime branches or duplicate validation for media
+maintenance. Board owns power and reset, firmware and DOS probes exercise
+distinct requests, Windows tests retain before/after integrity checks.
+No shared change or unrelated integration. Removed 36 temporary files
+(29572648 bytes). Keep small timing and receipt logs for RunOS paired
+review. Five local disks only. S16 and T23 closed. M1 remains open.
