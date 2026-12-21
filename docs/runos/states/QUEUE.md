@@ -112,7 +112,7 @@ closed. [T19 inventory](../history/M1-T19-inventory.md) closed.
 
 [T22 ACPI takeover](../history/M1-T22-acpi.md#s1-takeover-evidence) closed.
 
-[T23 XP](../history/M1-T23-xp.md#s9-joint-acceptance) closed after [S11 common default board](../history/M1-T23-xp.md#s11-common-default-board) with a one-time recheck exception. Reopened and closed with [S12 timing](../history/M1-T23-xp.md#s12-boot-and-shutdown-timing).
+[T23 XP](../history/M1-T23-xp.md#s9-joint-acceptance) closed after [S11 common default board](../history/M1-T23-xp.md#s11-common-default-board) with a one-time recheck exception. S12 timing closed. Reopened for [S13 shutdown](CURRENT.md#m1-t23-s13-shutdown-attribution-and-power-off).
 [S9](../history/M1-T23-xp.md#s9-interactive-boot-qualification) included [mouse response and frame pacing](../proposals/m1-xp.md#t23-s9-mouse-response-and-frame-pacing).
 S9 XP 9.030 s. SP2 12.115 s included the accepted native wait.
 S11 XP 11.826 s and SP2 14.971 s remain single observations. S12 confirmed XP S5 twice.
