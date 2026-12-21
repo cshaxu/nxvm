@@ -285,3 +285,28 @@ Two settled captures agreed on the dimension-prefixed leftmost 96
 columns, including six desktop icons and Start. Update the matched
 integration gate with that digest and preserve the growing splash bar.
 Concurrent XP installation and paused diagnostics preclude speed claims.
+
+### S4 XP installation and scanline
+
+P11 9c26adfc6 pinned the SP2 desktop. XP SP3 VL Direct normal Setup
+from the untouched local source used the existing DOS partition and
+full NTFS on the remainder. Owner confirmed license and registration.
+The stock driver switched to 1280x1024 XRGB before interaction. First
+startup faulted with 100000EA. After restart Luna and Display Properties
+showed Plug and Play Monitor, ATI 3D RAGE PRO PCI and Highest (32 bit)
+without driver installation or a mode change. Keyboard, pointer and S5
+worked. Installed SHA-256
+0869907cb6bc107b0e8ec0a353f390ab57d1be230445226d448844631776aaeb.
+
+The local dump puts atidrae.dll +A7B8 and +AFB9 above dxg.sys +5D64.
+The loop samples the high scanline field at BAR2 +410, formerly static.
+P12 4db62da1a derives line and blank from the same guest frame clock
+and vertical geometry, preserving the comparison field. Added live lane,
+blank and wrap checks. Overlay cold restart showed stock 5.01.2493.0000,
+atimpae.sys and 8 MiB. DirectDraw sampled rows 786/179/454/812 of 1066
+and rendered rectangles, windowed motion, a fullscreen white square at
+640x480 and restored 1280x1024x32. Only one fullscreen moving-object
+frame captured. No affirmative fullscreen answer or 3D claim. Initial
+DirectShow enumeration faulted separately and DxDiag offered to isolate
+it on relaunch. This diagnostic did not replay first-start video. Keep
+that distinction in qualification. DMA faults zero at 479.876 s.
