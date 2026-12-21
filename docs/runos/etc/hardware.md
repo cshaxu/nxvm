@@ -33,6 +33,13 @@ IDE fallback. Qualify PCI enumeration and the PCI IDE function together
 before enabling that topology. Verify how the selected firmware discovers
 the VGA ROM and supplies tables. Pin a revision before implementation.
 
+## Display compatibility
+
+See [display and GPU research](gpu-virtualization.md) for stock driver
+evidence, Windows 7 Aero requirements and the proposed cross-host graphics
+contract. The [M1 device study](../proposals/m1-native-devices.md) retains
+its separate Windows 2000 and XP stock-driver acceptance requirements.
+
 ## Guest qualification questions
 
 | Target | What to verify |

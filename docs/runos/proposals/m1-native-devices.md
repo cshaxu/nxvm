@@ -29,6 +29,28 @@ insufficient. Advertise only identities and features with implemented
 semantics. Do not patch the guest, force a fake match or branch on OS,
 driver name, application or instruction address in a production device.
 
+## Display decision ledger
+
+T25 S1 starts from the [GPU survey](../etc/gpu-virtualization.md).
+The survey reports package availability. Recheck the exact media and
+record each guest separately. All stock binding and rendering cells
+remain open. RunOS owns S1 evidence, S2 binding, S3 drawing and S5
+regression. S4 retains the other devices below.
+
+| Interface | Evidence at admission | Decision and next proof |
+| --- | --- | --- |
+| VGA and RunVid | Current [INF](../../../src/app-runos/guest/runvid.inf) binds 5255:0004 to runvid.sys and framebuf. | Record actual service and active surface per installed disk. Preserve firmware VGA, Setup, reset and power transitions. |
+| Cirrus 1013:00B8 | Both media report matching models. | First probe. Determine BARs, VGA extensions, banking, linear aperture, available memory, pitches and blitter operations from the driver contract. Check visible modes against the existing desktop before choosing. |
+| S3 5333:8811 | Second common package lead. | Evaluate if Cirrus lacks a required mode or operation. Record the precise gap and decision for both guests. |
+| RV350 and paravirtual 3D | XP-only package lead for RV350. No common stock path shown. | Exclude from the M1 common choice pending new evidence. Keep Aero and host rendering proposals for M2 review. |
+
+Record offline selection, service start, programmed mode and hardware
+operations separately. Require matching pixels, observed command or
+linear traffic and host cost per completed workload. Never infer a
+blitter from a fast copy. Preserve one hardware identity across VHDs.
+A stock path that loses the current desktop or requires replacing a
+driver needs explicit disposition before adoption.
+
 ## Candidate sequence
 
 Each row is one candidate S. Allocate P by target at delivery. Give
