@@ -139,11 +139,15 @@ static lib_bool run(void *context)
             return LIB_FALSE;
         engine->halted = LIB_FALSE;
     } else {
-        const x86_core_machine_run_budget slice = {.ticks = 1000000u}; /* 1 ms */
         x86_core_machine_run_result result = {0};
         /* A busy VP may outlive the next device edge on a coarse host
          * timer. Use the same deadline as HLT, capped for pending input. */
         const lib_u32 delay = engine->clock.motion_frames ? 1u : engine->clock.wait_ms;
+        /* Amortize partition clock transitions until the next edge.
+         * Core still caps individual VP entries at 1 ms. DMA, input
+         * and stop yield early. Retain polling without a wake timer. */
+        const lib_u32 span = engine->timer && delay ? (delay > 4u ? 4u : delay) : 1u;
+        const x86_core_machine_run_budget slice = {.ticks = span * 1000000u};
         if (engine->timer && delay && !arm_deadline(engine, delay)) return LIB_FALSE;
         const lib_status status = x86_core_machine_run(engine->core, slice, &result);
         if (engine->timer && delay) drain_deadline(engine);
