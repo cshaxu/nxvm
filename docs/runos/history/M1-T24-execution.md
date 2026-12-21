@@ -1520,3 +1520,72 @@ successful translation time divided by attempts includes other grant costs.
 Native exits 66116/41900, PCI 9280/9676, translation calls 225123/14479.
 These are diagnostic observations. Joint installed release pending S13.
 Private WHP C and headers +158/-61, tests +98/-3. App unchanged.
+
+## S13 adaptive admission checkpoint
+
+P1 20297e96c. S12 and S13 share one Windows delivery. No historical
+reruns. One operation still returns to Machine arbitration. First pricing
+pass p reduced XP service to 1.742 s but reached 114617 native exits and
+9.140 s to menu. Retain two walk units per avoided round trip and charge
+one unit per 64 successful-path steps. This is a heuristic. Page counts
+include attempted slots, not an exact WHP call ledger. Separate transfer
+and proof instrumentation below. Outer RunOS service follows the wake
+deadline up to 4 ms. VP, motion and polling caps remain 1 ms.
+
+| Diagnostic o to q | XP | SP2 |
+| --- | ---: | ---: |
+| Native exits | 66116 to 108542 | 41900 to 42236 |
+| Native PCI | 9280 to 25693 | 9676 to 9679 |
+| Native plus continued PCI | 31962 to 31962 | 34854 to 34854 |
+| Translation calls | 225123 to 104593 | 14479 to 14592 |
+| Translation s | 1.8544 to 0.9446 | 0.1251 to 0.1351 |
+| Store service s | 2.6844 to 1.6102 | 0.8411 to 0.9442 |
+| Menu s | 8.937 to 8.500 | 11.172 to 11.156 |
+| CPU s | 8.312 to 7.718 | 7.812 to 7.656 |
+
+S12 k to o residual cost decreased about 10.0% and 8.8%. S13 q native
+exits increased 64.2% and 0.8%. SP2 service rose 12.3% in q despite a
+small end-to-end improvement. No isolated causal claim. Direct scalar
+104219/104219 and 38940/38940. Zero string port and VGA SDK callbacks.
+Diagnostic binary 639e6ad2. See local build/t24s12q metrics and phases.
+
+### S12 and S13 joint functional delivery
+
+Windows run-44acb42e-8686-432d-95d6-cbab6ddd3c17 from 6ddea0899.
+Publication run-5bce402e-9d48-4d31-ba0e-91b2e051f404. 33 selected results,
+12 RunOS integration batches, no other product integration. 94.721 s
+including 46.033 build, 0.117 publication and 30.428 tests. No retries.
+P2 Shared 2bb3e8482, P3 NXVM 6388ca7d2, P4 RunOS d0eca347a.
+Preview f361431907a4880c9325a3a17be008bae0832b17622e812617b185868eca6b7c.
+Serial Overlay with graphical boot and unchanged originals. XP b504bce0
+differs from S8. Release timings include host process startup. Diagnostic
+timings and release timings are separate populations.
+
+| Release | XP q / former best | SP2 q / former best |
+| --- | ---: | ---: |
+| Menu s | 7.328 / 7.812 | 10.593 / 11.094 |
+| CPU s | 6.781 / 7.078 | 6.984 / 7.562 (d) |
+| Input ms | 63 / 16 | 250 / 203 |
+| Confirm to power s | 4.781 / 4.156 S5 | 20.765 / 20.734 APM |
+
+S12 k release to joint q menu improved 25.7% and 11.1%. XP VGA/linear
+4.953/5.328 s, SP2 3.546/5.875 s. Earliest visible artwork varies with
+sampling. No universal performance claim. T24 stays open for residuals.
+
+Shutdown-only instrumentation of q captured XP S5 at 4.750 s and SP2
+APM at 20.750 s after confirmation. Approximate 250 ms sample boundaries.
+XP 4.506 s window includes 3.382 s inside VP calls, 0.400 s translation
+and 0.153 s partition clock transitions. SP2 20.881 s includes 19.524 s
+in VP calls with only 2.485 s executor thread CPU total, 0.006 s translation
+and 0.388 s clock transitions. VP elapsed includes waits. These counters
+cannot identify individual guest waits. No change to guest timing or
+shutdown configuration. The 31 ms SP2 release gap equals one observer
+poll. Retain it as measured. Menu polling waits 16 ms plus capture work.
+Next isolate keyboard delivery, guest processing and frame publication,
+and XP late DMA and interrupt service. Do not select the fastest trial.
+
+Joint production App +5/-1 (3546 lines), App tests unchanged (4060).
+WHP +184/-61, tests +122/-3. T24 from 39f316abe App +5/-1, tests +13/-7.
+Frozen eight identities passed. Removed 70 temporary paths for l through q
+after process exit. Retain compact logs, traces and two menu PNGs. RunOS
+owns the shared menu harness until further diagnostic work ends.

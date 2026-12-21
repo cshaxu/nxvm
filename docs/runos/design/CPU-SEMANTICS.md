@@ -460,3 +460,22 @@ permission table. Clear it on reset and map change. A PAE walk remains
 local to a single grant. Continue with a pending interrupt window only
 while IF remains clear under the existing admission checks. Leave POPFD
 and interrupt enabling to hardware.
+
+## T24 S13 adaptive admission
+
+Within a grant, real mode resolves each current RAM page through the map.
+A decode hit requires the same mode and eight identical bytes. Truncated
+fetches decode afresh. Registers, operand addresses and bus effects stay live.
+
+For PAE scalar port grants, estimate initial execute, extra code and data
+pages plus one walk equivalent per 64 committed steps. The observed S12
+XP costs were about 8.24 us per proof and 122 ns per attempted step.
+Allow two units per avoided native round trip including failed probes.
+A losing productive grant delays the next speculation at that IP and port
+by 1, 3, 7, up to 127 observations. A profitable grant clears the penalty.
+Short accumulator pairs keep their separate prediction. Collisions clear
+origin state. No hint authorizes a translation or changes retirement.
+
+The RunOS outer service slice follows the device wake deadline up to
+4 ms with a live timer. Motion and polling retain 1 ms. The inner VP cap
+remains 1 ms and existing control and DMA yields still interrupt service.
