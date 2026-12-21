@@ -75,6 +75,29 @@ and the seven-gate audit at T closure.
 | S4 | Other device transactions → measured fixes → concurrent activity | Prove real IDE DMA versus PIO, completion, interrupt acknowledgement and disk integrity under drawing. Verify keyboard and pointer response, timer progress, idle wake and power transitions. Reuse valid T23 evidence and recheck changed paths. Record unsupported features explicitly. |
 | S5 | Matched releases → lifecycle and failure checks → audit and handoff | Exercise mode changes, pause, resume, reset, shutdown, restart and independent cold boot. Recheck DOS and Setup VGA, both Windows desktops and fallback recovery. Hand verified profiles, raw metrics and residual bottlenecks to the paired study. |
 
+## Automatic first desktop
+
+The owner requires both outcomes on the same clean offline installation.
+Apply to 2000 SP2 and XP SP3 in M1 and independently to each earlier
+guest at its own qualification. A partial result remains open.
+
+1. Setup selects and starts the correct display driver from its original
+   media without an extra package, manual selection or driver prompt.
+   Record the hardware ID, provider, service and loaded files.
+2. The first interactive desktop already uses high resolution and true
+   color without opening display settings. Use 1280x1024x32 at 60 Hz as
+   the current M1 design target. Verify actual guest dimensions, masks,
+   stride and scanout, then persistence on normal cold boot. Log any
+   system confirmation separately. A required display prompt is not
+   zero-touch. Preserve boot VGA and genuine low-resolution game modes.
+
+Expose stable DDC/EDID and valid timings on the same fixed hardware.
+A preferred timing, available mode, saved setting or enlarged host window
+cannot establish the first desktop result. No OS detection, disk-specific
+selection, answer file, injected guest settings or forced host mode.
+If Windows overrides the preferred timing, record its decision and
+investigate before claiming success. See [stock defaults](../etc/rage-pro-pci.md#nt4-and-9x-setup).
+
 ## Ownership and acceptance
 
 RunOS owns composition, profile policy, guest tests and workload
