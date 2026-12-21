@@ -84,7 +84,7 @@ or unmatched row explicitly. Preserve the absolute RunOS challenges.
 
 | Batch | Required unit and evidence | Owner and initial disposition |
 | --- | --- | --- |
-| S1 inventory | Both installed graphical boots to interactive menu. Identify exit paths and external reference availability. | RunOS, active |
+| S1 inventory | Both installed graphical boots to interactive menu. Identify exit paths and external reference availability. | RunOS, [guest counts observed](../history/M1-T24-execution.md#native-exit-census), reference pending |
 | Scalar | IN and OUT by width, immediate and DX, repeated versus isolated, REP separate. CPU, exits and register calls per operand. | WHP, pending inventory |
 | Continuation | Per eligible scalar, MMIO and mixed site, stops, coverage, IRQ19, faults, remap and restart. | WHP, pending inventory |
 | VGA | Planar, register and latch effects, visible pixels, animation and shutdown painting versus linear transitions. | x86-nxvm, pending inventory |
