@@ -67,17 +67,25 @@ lib_status runos_settle(runos_engine *engine)
     x86_core_machine_time_observation time;
     lib_status status = x86_core_machine_capture_time_observation(engine->core, &time);
     if (status != LIB_STATUS_OK) return status;
-    clock->wait_ms = RUNOS_MAX_WAIT_MS;
-    if (!time.next_deadline_valid) return LIB_STATUS_OK;
-    if (time.next_deadline_tick > clock->target_ticks) {
-        const lib_u64 delay = time.next_deadline_tick - clock->target_ticks;
-        if (delay < RUNOS_MAX_WAIT_MS * TICKS_PER_MS)
-            clock->wait_ms = (lib_u32)((delay + TICKS_PER_MS - 1u) / TICKS_PER_MS);
-        return LIB_STATUS_OK;
+    if (time.next_deadline_valid && time.next_deadline_tick <= clock->target_ticks) {
+        lib_u8 advanced;
+        status = x86_core_machine_advance_to_next_deadline(engine->core, &advanced);
+        if (status != LIB_STATUS_OK) return status;
+        if (advanced) engine->halted = LIB_FALSE;
+
+        /* The serviced edge may have armed a much closer successor. */
+        status = x86_core_machine_capture_time_observation(engine->core, &time);
+        if (status != LIB_STATUS_OK) return status;
     }
 
-    lib_u8 advanced;
-    status = x86_core_machine_advance_to_next_deadline(engine->core, &advanced);
-    if (status == LIB_STATUS_OK && advanced) engine->halted = LIB_FALSE;
-    return status;
+    clock->wait_ms = RUNOS_MAX_WAIT_MS;
+    if (!time.next_deadline_valid) return LIB_STATUS_OK;
+    if (time.next_deadline_tick <= clock->target_ticks) {
+        clock->wait_ms = 1u;
+        return LIB_STATUS_OK;
+    }
+    const lib_u64 delay = time.next_deadline_tick - clock->target_ticks;
+    if (delay < RUNOS_MAX_WAIT_MS * TICKS_PER_MS)
+        clock->wait_ms = (lib_u32)((delay + TICKS_PER_MS - 1u) / TICKS_PER_MS);
+    return LIB_STATUS_OK;
 }

@@ -141,12 +141,12 @@ static lib_bool run(void *context)
     } else {
         const x86_core_machine_run_budget slice = {.ticks = 1000000u}; /* 1 ms */
         x86_core_machine_run_result result = {0};
-        /* While a mouse update is outstanding, also bound busy guest
-         * execution. A normal device exit can finish the slice first. */
-        const lib_bool responsive = engine->timer && engine->clock.motion_frames;
-        if (responsive && !arm_deadline(engine, 1u)) return LIB_FALSE;
+        /* A busy VP may outlive the next device edge on a coarse host
+         * timer. Use the same deadline as HLT, capped for pending input. */
+        const lib_u32 delay = engine->clock.motion_frames ? 1u : engine->clock.wait_ms;
+        if (engine->timer && delay && !arm_deadline(engine, delay)) return LIB_FALSE;
         const lib_status status = x86_core_machine_run(engine->core, slice, &result);
-        if (responsive) drain_deadline(engine);
+        if (engine->timer && delay) drain_deadline(engine);
         if (status == LIB_STATUS_OK && engine->power && engine->power->shutdown)
             return emulator_machine_stop(engine->host);
         /* CF9 is the only Machine stop producer here. Core has already

@@ -137,6 +137,17 @@ static void exercise(lib_bool halt, lib_bool audit)
     const lib_u8 boot[4096] = {[0xff0] = 0xfa, halt ? 0xf4 : 0xeb, 0xfe};
     lib_test_assert(runos_map_probe(engine.core, boot) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_freeze_execution_providers(engine.core) == LIB_STATUS_OK);
+    if (halt && !audit) {
+        /* Several elapsed periods must leave an IRQ service opportunity
+         * between edges and a short wake for the outstanding one. */
+        lib_test_assert(x86_core_machine_reset(engine.core) == LIB_STATUS_OK);
+        runos_heartbeat_set(&engine.clock, LIB_TRUE);
+        engine.clock.active_counts = engine.clock.frequency / 20u;
+        engine.halted = LIB_TRUE;
+        lib_test_assert(runos_settle(&engine) == LIB_STATUS_OK);
+        lib_test_assert(beats == 1u && !engine.halted && engine.clock.wait_ms == 1u);
+        runos_heartbeat_set(&engine.clock, LIB_FALSE);
+    }
     const emulator_machine_driver driver = runos_driver(&engine);
     emulator_machine *host;
     lib_test_assert(emulator_machine_create(&host, &driver) == LIB_STATUS_OK);
