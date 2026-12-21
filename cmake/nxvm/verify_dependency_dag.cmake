@@ -59,7 +59,8 @@ foreach(source IN LISTS sources)
                 endif()
                 continue()
             elseif(target_owner STREQUAL "x86-core-base/cpu")
-                if(relative STREQUAL "x86-core-soft/cpu/cpu_instructions.h" AND
+                if((relative STREQUAL "x86-core-soft/cpu/cpu_instructions.h" OR
+                    relative STREQUAL "x86-core-whp/store.h") AND
                    header STREQUAL "x86-core-base/cpu/decode_interface.h")
                     continue()
                 endif()

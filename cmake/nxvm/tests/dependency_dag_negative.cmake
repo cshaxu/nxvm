@@ -20,6 +20,8 @@ foreach(owner IN LISTS cpu_probes)
     file(WRITE "${WORK}/src/${owner}/bad.c" "#include \"x86-core-base/cpu/alu_interface.h\"\n")
 endforeach()
 file(WRITE "${WORK}/src/x86-core-base/cpu/bad.c" "#include \"x86-core-whp/store.h\"\n")
+file(WRITE "${WORK}/src/x86-core-whp/store.h"
+    "#include \"x86-core-base/cpu/alu_interface.h\"\n")
 execute_process(
     COMMAND "${CMAKE_COMMAND}" "-DREPOSITORY_ROOT=${WORK}"
         -P "${PROJECT_SOURCE_DIR}/cmake/nxvm/verify_dependency_dag.cmake"
@@ -29,7 +31,8 @@ execute_process(
 file(REMOVE_RECURSE "${WORK}")
 if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "Forbidden source" OR
         NOT "${output}${error}" MATCHES "src/x86-nxvm/chips/probe/outer.c" OR
-        NOT "${output}${error}" MATCHES "src/x86-nxvm/chips/probe/reverse.c")
+        NOT "${output}${error}" MATCHES "src/x86-nxvm/chips/probe/reverse.c" OR
+        NOT "${output}${error}" MATCHES "src/x86-core-whp/store[.]h")
     message(FATAL_ERROR
         "Dependency DAG probe did not reject outer and reverse edges: ${result}: ${output}${error}")
 endif()
