@@ -53,6 +53,27 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 
 T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) closed. T25 open.
 
+### M1 T25 S6 startup correction
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after [S5](../history/M1-T25-native.md#s5-native-display-qualification) c96fdd91e. T25 open. |
+| Admission And Approval | Owner requests first movie correction and historical best cold starts. |
+| Objective | Isolate XP first-start graphics, loader policy, interrupt and native desktop costs. |
+| Non-goals | No driver injection, OS detection, bypass switches, animation removal, historical reruns or disk copies. |
+| Reference Baseline | S5 and T24 XP 6.453 s, SP2 10.593 s to Start. |
+| Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [ATI](../etc/rage-pro-pci.md). |
+| Files And ABI Surface | P1 packet, diagnostics, RunOS display or boot fixes and tests, Shared only by proven ownership. Preserve ABI. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, media, performance, code and execution. |
+| Verification | Real graphics playback, cold Overlay and first interactive Start, matching installed hashes, affected Windows gates and RunOS integration only. |
+| Expected Markers | Moving movie frames, retained ATI modes and animation, responsive Start and clean shutdown. |
+| Asset Needs | Five local disks, 275 GiB free, verified installed maintenance only. |
+| Reporting Requirements | Root causes, evidence per phase, performance, size, failures, release and remote. |
+| Stop Conditions | Unsafe disk change, false display match or missing required coverage. |
+| Exit Criteria | Correctness and best times proven, otherwise continue T25. |
+| Original Owner Request | Resolve XP movie and both cold start regressions. |
+| Similar-Issue Sweep | Both systems, clock and interrupt behavior, display transitions and power. |
+
 ### M1 T25 S5 native display qualification
 
 | Field | Required record |
