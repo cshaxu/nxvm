@@ -69,24 +69,30 @@ select_drive:
 	mov al, 0xec
 	out dx, al
 	call drq
-	xor ax, ax
-	mov es, ax
+	push ds
+	pop es
 	mov di, buffer
+	mov bx, di
 	mov cx, 256
-	mov dx, 0x1f0
+	mov dl, 0xf0
 	rep insw
-	cmp word [buffer+2], 100
+	cmp word [bx+2], 100
 	jne fail
-	cmp word [buffer+6], 16
+	cmp word [bx+6], 16
 	jne fail
-	cmp word [buffer+12], 63
+	cmp word [bx+12], 63
 	jne fail
-	cmp dword [buffer+120], sectors
+	cmp dword [bx+120], sectors
 	jne fail
 	call report
 
 	; ATA NOP is unsupported. ERR and ABRT must be visible without DRQ.
 	mov dx, 0x1f7
+	; The last IDENTIFY data word may precede task-file readiness.
+	; The device ignores a command written while BSY is still set.
+	call settled
+	test al, 0x89
+	jnz fail
 	xor ax, ax
 	out dx, al
 	call settled
