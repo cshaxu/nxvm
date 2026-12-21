@@ -390,16 +390,17 @@ static BOOL sp2;
 
 static BOOL desktop_visible(HDC dc)
 {
+    enum { width = 1280, height = 1024, strip = 96 };
     static const BYTE reference[] = {
-        0x13,0x00,0xe9,0x9d,0xca,0xfc,0x9b,0x57,0x2d,0xb5,0x67,0xec,0x9b,0x9b,0xd9,0x42,
-        0xb7,0x24,0xd4,0xaf,0xa2,0xda,0x78,0x75,0xd3,0xa7,0x19,0x3f,0x00,0x9c,0xf3,0x52
+        0xe3,0xb2,0x38,0x01,0x29,0x1e,0x5c,0xb7,0x4d,0xf9,0xa0,0x48,0xd3,0x5b,0x2e,0x9c,
+        0xa0,0x18,0x74,0x44,0x08,0xd8,0x50,0x17,0x5d,0xcb,0x09,0x9c,0x9c,0x40,0x5e,0x0b
     };
     /* Pin desktop icons and Start, excluding the animated welcome panel and clock. */
     RECT client;
-    if (!GetClientRect(guest_window, &client) || client.right != 800 || client.bottom != 600) return FALSE;
-    DWORD size[] = {800, 600};
-    BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER), .biWidth = 96,
-        .biHeight = -600, .biPlanes = 1, .biBitCount = 32}};
+    if (!GetClientRect(guest_window, &client) || client.right != width || client.bottom != height) return FALSE;
+    DWORD size[] = {width, height};
+    BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER), .biWidth = strip,
+        .biHeight = -height, .biPlanes = 1, .biBitCount = 32}};
     void *pixels = NULL;
     HBITMAP image = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &pixels, NULL, 0);
     HDC copy = CreateCompatibleDC(dc);
@@ -409,11 +410,11 @@ static BOOL desktop_visible(HDC dc)
         BCRYPT_ALG_HANDLE algorithm = NULL;
         BCRYPT_HASH_HANDLE hash = NULL;
         BYTE digest[32];
-        if (BitBlt(copy, 0, 0, 96, 600, dc, 0, 0, SRCCOPY) && GdiFlush() &&
+        if (BitBlt(copy, 0, 0, strip, height, dc, 0, 0, SRCCOPY) && GdiFlush() &&
             !BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM, NULL, 0) &&
             !BCryptCreateHash(algorithm, &hash, NULL, 0, NULL, 0, 0) &&
             !BCryptHashData(hash, (BYTE *)size, sizeof(size), 0) &&
-            !BCryptHashData(hash, pixels, 96 * 600 * 4, 0) &&
+            !BCryptHashData(hash, pixels, strip * height * 4, 0) &&
             !BCryptFinishHash(hash, digest, sizeof(digest), 0))
             matched = !memcmp(digest, reference, sizeof(reference));
         if (hash) BCryptDestroyHash(hash);
@@ -441,7 +442,7 @@ static DWORD boot_sp2(HANDLE input, HANDLE process)
         }
         HDC dc = GetDC(guest_window);
         if (!dc) return ERROR_INVALID_HANDLE;
-        /* Standard SP2 VGA boot. Observe a growing blue bar before RunVid. */
+        /* Standard SP2 VGA boot. Observe a growing blue bar before ATI takeover. */
         RECT area;
         if (GetClientRect(guest_window, &area) && area.right == 640 && area.bottom == 480) {
             int count = 0;
