@@ -1,3 +1,4 @@
+#include "x86-core-base/machine/yield_interface.h"
 #include "ide_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 

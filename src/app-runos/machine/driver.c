@@ -1,3 +1,4 @@
+#include "x86-core-base/machine/yield_interface.h"
 #include "../board/power_interface.h"
 #include "lib/types/file_interface.h"
 #include "driver_interface.h"
