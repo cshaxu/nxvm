@@ -116,3 +116,23 @@ automatic first mode and release performance remain unqualified. Joint
 acceptance pending. RunOS owns the small trace scripts, logs and review
 screens under build/t25 until clean-install qualification. Removed raw
 frames, copied ROMs, objects and development executables after exit.
+
+### S3 raster evidence
+
+P1 8df244fd1, P2 86b1f83d7 (+108/-11 across five files).
+[ATI programming guide](https://www.dosdays.co.uk/media/ati/Mach64%20and%20Rage%20Pro/PRG-215R3-00-10.pdf)
+sections on packed 24-bit operation and hardware cursor, and the
+[related XL/XC register report](https://www.dosdays.co.uk/media/ati/Mach64%20and%20Rage%20Pro/XLXCREGRE.pdf)
+on GEN_TEST_CNTL and CUR_CLR support the layout review. Derivative
+documentation does not establish every GI operation. Preserve the 8-bit
+drawing path separately from packed 24-bit scanout.
+
+The diagnostic called the actual frame writer at pause on Overlay.
+XP 1280x1024 format 6 displayed the pointer with cursor enable clear.
+SP2 640x480 format 2 enabled the cursor at 310,230. Both second captures
+returned OK with no new frame. These are static duplicate checks, not FPS
+or desktop speed. Probe includes the compositor before the XRGB row
+specialization. Initial targeted build 9.634 s, scanout 0.41 and BAR 0.15 s.
+Final XRGB row specialization and RGB555/565 checks built in 4.290 s,
+scanout 0.54 s. Qualification still requires normal clean Setup, actual
+first mode, drawing, lifecycle and joint release. No disk replacement.
