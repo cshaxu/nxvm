@@ -33,7 +33,7 @@ lib_bool whp_store_move(whp_store *s, WHV_PARTITION_HANDLE partition,
 
 /* Decode one instruction against uncommitted VP register values.
  * A nonzero width requests a transfer before any further decoding. */
-lib_bool whp_scalar_step(WHV_REGISTER_VALUE *v, const lib_u8 *code,
+lib_bool whp_scalar_step(whp_store *s, const lib_u8 *code,
     lib_u32 available, whp_operand *operand);
 lib_bool whp_scalar_result(WHV_REGISTER_VALUE *v, whp_operand *op, lib_u32 value);
 lib_u32 whp_scalar_modify(WHV_REGISTER_VALUE *v, const whp_operand *op, lib_u32 value);

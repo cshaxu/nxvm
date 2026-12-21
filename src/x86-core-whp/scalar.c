@@ -1,6 +1,5 @@
 #include "x86-core-whp/scalar.h"
 #include "x86-core-base/cpu/control_interface.h"
-#include "x86-core-base/cpu/decode_interface.h"
 #include "x86-core-base/cpu/shift_interface.h"
 #include "x86-core-base/cpu/string_interface.h"
 #include "x86-core-base/cpu/wide_interface.h"
@@ -563,33 +562,56 @@ static lib_bool primary(WHV_REGISTER_VALUE *v, const instruction *d, lib_u32 imm
     return LIB_TRUE;
 }
 
-lib_bool whp_scalar_step(WHV_REGISTER_VALUE *v, const lib_u8 *code,
+/* The window has already passed instruction fetch and alias checks.
+ * Compare all eight bytes before reusing a short instruction. A mode
+ * change, short fetch or larger encoding uses the ordinary Base decoder. */
+static const instruction *layout(whp_store *s, const lib_u8 *code, lib_u32 available,
+    lib_bool real, instruction *d)
+{
+    const lib_u32 ip = s->registers[IP].Reg32;
+    whp_layout *slot = &s->layouts[(ip ^ (ip >> 8u)) & 255u];
+    lib_u64 bytes = 0u;
+    if (available >= sizeof(bytes)) {
+        lib_memory_copy(&bytes, code, sizeof(bytes));
+        if (slot->bytes == bytes && slot->real == real && slot->shape.length) {
+            return &slot->shape;
+        }
+    }
+    if (!x86_decode_head(d, code, available, !real, LIB_TRUE, LIB_FALSE, LIB_TRUE) ||
+        !x86_decode_body(d, code, available, LIB_FALSE, LIB_FALSE, LIB_FALSE, 0u))
+        return LIB_NULL;
+    if (available >= sizeof(bytes) && d->length <= sizeof(bytes))
+        *slot = (whp_layout){bytes, *d, real};
+    return d;
+}
+
+lib_bool whp_scalar_step(whp_store *s, const lib_u8 *code,
     lib_u32 available, whp_operand *out)
 {
-    instruction d;
+    WHV_REGISTER_VALUE *v = s->registers;
+    instruction decoded;
     const lib_bool real = !(v[CR0].Reg32 & 1u);
     const lib_u32 start = v[IP].Reg32;
-    if (!x86_decode_head(&d, code, available, !real, LIB_TRUE, LIB_FALSE, LIB_TRUE) ||
-        !x86_decode_body(&d, code, available, LIB_FALSE, LIB_FALSE, LIB_FALSE, 0u))
-        return LIB_FALSE;
-    const lib_u8 op = d.opcode;
-    if (d.locked) {
+    const instruction *d = layout(s, code, available, real, &decoded);
+    if (!d) return LIB_FALSE;
+    const lib_u8 op = d->opcode;
+    if (d->locked) {
         /* Only LOCK OR dword ptr [ESP+disp8], r32 on a flat supervisor stack. */
-        if (real || d.length != 5u || code[0] != 0xf0u || code[1] != 0x09u ||
+        if (real || d->length != 5u || code[0] != 0xf0u || code[1] != 0x09u ||
             (code[2] & 0xc7u) != 0x44u || code[3] != 0x24u) return LIB_FALSE;
-        if (!operand_op(v, &d, code, 0u, out) || (out->address & 3u)) return LIB_FALSE;
+        if (!operand_op(v, d, code, 0u, out) || (out->address & 3u)) return LIB_FALSE;
         out->action = OPERAND_LOCK_OR;
         out->stack = LIB_TRUE;
-        v[IP].Reg32 += d.length;
+        v[IP].Reg32 += d->length;
         return LIB_TRUE;
     }
-    if (d.repeat && (d.extended || !((op >= 0x6cu && op <= 0x6fu) ||
+    if (d->repeat && (d->extended || !((op >= 0x6cu && op <= 0x6fu) ||
             (op >= 0xa4u && op <= 0xafu && (op & 0xfeu) != 0xa8u)))) return LIB_FALSE;
-    const lib_u32 imm = literal(code + d.immediate_at, d.immediate);
-    v[IP].Reg32 += d.length;
-    if (d.has_modrm) return operand_op(v, &d, code, imm, out);
-    if (d.extended && (op & 0xf0u) != 0x80u) return extended_reg(v, &d, imm);
-    if (d.extended || (op & 0xf0u) == 0x70u || (op & 0xfcu) == 0xe0u ||
-        op == 0xe9u || op == 0xebu) return branch(v, &d, imm, real);
-    return primary(v, &d, imm, start, out);
+    const lib_u32 imm = literal(code + d->immediate_at, d->immediate);
+    v[IP].Reg32 += d->length;
+    if (d->has_modrm) return operand_op(v, d, code, imm, out);
+    if (d->extended && (op & 0xf0u) != 0x80u) return extended_reg(v, d, imm);
+    if (d->extended || (op & 0xf0u) == 0x70u || (op & 0xfcu) == 0xe0u ||
+        op == 0xe9u || op == 0xebu) return branch(v, d, imm, real);
+    return primary(v, d, imm, start, out);
 }

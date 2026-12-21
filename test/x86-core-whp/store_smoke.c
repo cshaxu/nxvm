@@ -5,7 +5,7 @@
 
 /* The first MOV has retired. Only the host calls are substituted. */
 static WHV_REGISTER_VALUE registers[19];
-static lib_u32 stack_walks;
+static lib_u32 stack_walks, fetches;
 static lib_u32 transfers, address, reduced_get, reduced_set;
 static lib_bool denied, deny_execute, reload, general;
 
@@ -54,6 +54,7 @@ HRESULT WINAPI __wrap_WHvTranslateGva(WHV_PARTITION_HANDLE partition, UINT32 vp,
 {
     (void)partition;
     (void)vp;
+    if (flags == WHvTranslateGvaFlagValidateExecute) ++fetches;
     if (deny_execute && flags == WHvTranslateGvaFlagValidateExecute) {
         result->ResultCode = WHvTranslateGvaResultPrivilegeViolation;
         return S_OK;
@@ -183,6 +184,7 @@ static void immediate_ports(x86_core_memory_map *map, lib_u8 *ram)
     const x86_core_port_bus ports = {immediate_io, immediate_complete};
     whp_store store = {.bus = &ports, .defer_port = 127u};
     seed(&store);
+    completions = 0u;
     lib_memory_copy(ram + 0x107u, code, sizeof(code));
     registers[0].Reg64 = 0x12345678u;
     registers[2].Reg64 = 0xffffu;
@@ -205,6 +207,18 @@ static void immediate_ports(x86_core_memory_map *map, lib_u8 *ram)
     lib_test_assert(!next(&store, map) && registers[IP].Reg64 == 0x117u && transfers == completions);
     /* HLT terminates a productive chain without penalizing its start. */
     lib_test_assert(!store.delay[store.site] && store.defer_port == 127u);
+    const lib_u32 proven = fetches;
+    /* The same OUT helper also starts chains. A different accumulator
+     * at this exact return PC must not inherit the learned stop. */
+    const lib_u32 tail = (0x117u ^ (0x117u >> 6u) ^ store.site) & 63u;
+    store.tail_accumulator[tail] ^= 1u;
+    registers[IP].Reg64 = 0x109u;
+    registers[0].Reg64 = 0x12345678u;
+    transfers = completions = 0u;
+    whp_store_observe(&store, &event);
+    for (lib_u32 i = 0u; i < sizeof(immediate) / sizeof(immediate[0]); ++i)
+        lib_test_assert(next(&store, map));
+    lib_test_assert(store.remaining && !next(&store, map));
     /* Repeat the same prefix. Stop before probing HLT again. */
     registers[IP].Reg64 = 0x109u;
     registers[0].Reg64 = 0x12345678u;
@@ -215,6 +229,15 @@ static void immediate_ports(x86_core_memory_map *map, lib_u8 *ram)
         transfers == completions && registers[IP].Reg64 == 0x117u);
     whp_store_observe(&store, &event);
     lib_test_assert(store.remaining && !next(&store, map));
+    lib_test_assert(fetches == proven && !store.delay[store.site]);
+    /* Only a second cold miss suppresses the next entry. Change CR0.WP
+     * and require fresh execution permission despite identical PTEs. */
+    registers[CR0].Reg32 ^= 0x10000u;
+    deny_execute = LIB_TRUE;
+    whp_store_observe(&store, &event);
+    lib_test_assert(store.remaining && !next(&store, map) && fetches == proven + 1u);
+    deny_execute = LIB_FALSE;
+    registers[CR0].Reg32 ^= 0x10000u;
     lib_test_assert(store.delay[store.site] && store.defer_port == 127u);
     /* Same hint slot, distinct port. Do not suppress this probe. */
     const lib_u8 site = store.site;
@@ -613,14 +636,15 @@ static void calculations(void)
         {{0x0f,0xbb,0xc8},3, 8,3,0,2, 0,0,1,1}
     };
     for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i) {
-        WHV_REGISTER_VALUE v[19] = {0};
+        whp_store s = {0};
+        WHV_REGISTER_VALUE *v = s.registers;
         whp_operand op = {0};
         v[CR0].Reg32 = 1u;
         v[0].Reg32 = cases[i].eax;
         v[1].Reg32 = cases[i].ecx;
         v[2].Reg32 = cases[i].edx;
         v[FLAGS].Reg32 = cases[i].flags;
-        lib_test_assert(whp_scalar_step(v, cases[i].code, cases[i].length, &op));
+        lib_test_assert(whp_scalar_step(&s, cases[i].code, cases[i].length, &op));
         lib_test_assert(!op.bytes && v[IP].Reg32 == cases[i].length);
         lib_test_assert(v[0].Reg32 == cases[i].result && v[2].Reg32 == cases[i].high);
         lib_test_assert((v[FLAGS].Reg32 & cases[i].mask) == cases[i].expected);
@@ -1022,6 +1046,98 @@ static void segmented(x86_core_memory_map *map, lib_u8 *ram)
     lib_test_assert(ram[0x4033u] == 0u && sample == 0x1cu);
 }
 
+static void layout_identity(void)
+{
+    whp_store s = {0};
+    whp_operand op = {0};
+    lib_u8 bytes[8] = {0x05u, 1u, 0u, 2u, 0u};
+    WHV_REGISTER_VALUE *v = s.registers;
+    v[CR0].Reg32 = 1u;
+    for (lib_u32 i = 1u; i <= 2u; ++i) {
+        v[IP].Reg32 = 0u;
+        v[0].Reg32 = i;
+        lib_test_assert(whp_scalar_step(&s, bytes, sizeof(bytes), &op));
+        lib_test_assert(v[IP].Reg32 == 5u && v[0].Reg32 == 0x20001u + i);
+    }
+    v[IP].Reg32 = 0u;
+    lib_test_assert(!whp_scalar_step(&s, bytes, 4u, &op) && !v[IP].Reg32);
+    v[CR0].Reg32 = 0u;
+    lib_test_assert(whp_scalar_step(&s, bytes, sizeof(bytes), &op));
+    lib_test_assert(v[IP].Reg32 == 3u && v[0].Reg32 == 0x20004u);
+    v[IP].Reg32 = 0u;
+    bytes[0] = 0x2du;
+    lib_test_assert(whp_scalar_step(&s, bytes, sizeof(bytes), &op));
+    lib_test_assert(v[0].Reg32 == 0x20003u);
+}
+
+static void port_budget(x86_core_memory_map *map, lib_u8 *ram, lib_bool real)
+{
+    const x86_core_port_bus bus = {input, complete};
+    whp_store s = {.bus = &bus};
+    seed(&s);
+    WHV_RUN_VP_EXIT_CONTEXT event = {0};
+    event.ExitReason = WHvRunVpExitReasonX64IoPortAccess;
+    event.VpContext.Cs.Attributes = real ? 0x9bu : 0xc09bu;
+    event.VpContext.Cs.Limit = real ? 65535u : LIB_UINT32_MAX;
+    event.VpContext.Rip = 0x200u;
+    event.IoPortAccess.PortNumber = 0x310u;
+    event.IoPortAccess.AccessInfo.AccessSize = 1u;
+    registers[2].Reg32 = 0x310u;
+    registers[CR3].Reg32 = 0x5020u;
+    registers[CR4].Reg32 = real ? 0u : 0x20u;
+    if (real) {
+        registers[CR0].Reg32 = 0u;
+        registers[FLAGS].Reg32 = 2u;
+        registers[DS].Segment = (WHV_X64_SEGMENT_REGISTER){.Limit = 65535u, .Attributes = 0x93u};
+        registers[SS] = registers[ES] = registers[DS];
+    }
+    const lib_u32 limit = real ? 64u : 144u;
+    ram[0x200u] = 0xecu;
+    lib_memory_set(ram + 0x201u, 0x90, limit);
+    lib_memory_set(ram + 0x201u + limit, 0xec, 6u);
+    registers[IP].Reg64 = 0x201u;
+    completions = 0u;
+    whp_store_observe(&s, &event);
+    lib_test_assert(!next(&s, map) && !transfers && registers[IP].Reg32 == 0x201u);
+    ram[0x200u + limit] = 0xecu;
+    s = (whp_store){.bus = &bus};
+    whp_store_observe(&s, &event);
+    lib_test_assert(next(&s, map) && completions == 1u);
+    if (real) return;
+    for (lib_u32 i = 0u; i < 3u; ++i) lib_test_assert(next(&s, map));
+    whp_origin *origin = &s.origin[s.site];
+    origin->costly_remaining = (lib_u16)s.remaining;
+    origin->costly_ip = registers[IP].Reg32;
+    origin->cooldown = 1u;
+    lib_test_assert(!next(&s, map) && !origin->cooldown && !s.remaining);
+    lib_test_assert(transfers == 4u && completions == 4u && registers[IP].Reg32 == origin->costly_ip);
+    lib_test_assert(!s.delay[s.site]);
+
+    /* The same long prefix with only one transfer loses. Back off
+     * exponentially, then recover when several short transfers return. */
+    ram[0x201u + limit] = 0xf4u;
+    for (lib_u32 round = 0u; round < 2u; ++round) {
+        registers[IP].Reg64 = 0x201u;
+        whp_store_observe(&s, &event);
+        lib_test_assert(next(&s, map));
+        if (s.remaining) lib_test_assert(!next(&s, map));
+        const lib_u32 skip = round ? 3u : 1u;
+        lib_test_assert(s.delay[s.site] == skip && origin->penalty == skip);
+        for (lib_u32 i = 0u; i < skip; ++i) {
+            whp_store_observe(&s, &event);
+            lib_test_assert(!s.remaining);
+        }
+    }
+    lib_test_assert(transfers == 6u && completions == 6u);
+    lib_memory_set(ram + 0x201u, 0xec, 3u);
+    ram[0x204u] = 0xf4u;
+    registers[IP].Reg64 = 0x201u;
+    whp_store_observe(&s, &event);
+    for (lib_u32 i = 0u; i < 3u; ++i) lib_test_assert(next(&s, map));
+    lib_test_assert(!next(&s, map) && !origin->penalty && !s.delay[s.site]);
+    lib_test_assert(transfers == 9u && completions == 9u);
+}
+
 static void pae(x86_core_memory_map *map, lib_u32 *ram)
 {
     /* Non-page-aligned PDPT, low identity pages, then a 2 MiB leaf. */
@@ -1034,6 +1150,8 @@ static void pae(x86_core_memory_map *map, lib_u32 *ram)
     ram[tab] = 0x23u;
     ram[tab + 8u] = 0x4063u;
     ram[tab + 320u] = 0xa0063u;
+    port_budget(map, (lib_u8 *)ram, LIB_TRUE);
+    port_budget(map, (lib_u8 *)ram, LIB_FALSE);
     const lib_u32 changes[] = {top, dir, tab, tab + 8u, tab + 320u};
     for (lib_u32 i = 0u; i < 5u; ++i) {
         whp_store store = {0};
@@ -1121,6 +1239,7 @@ int main(void)
     real_outputs(map, (lib_u8 *)ram);
     scalar(&store, map, (lib_u8 *)ram);
     calculations();
+    layout_identity();
     string_matrix();
     cursor(&store, map, ram);
     helper(map, ram);

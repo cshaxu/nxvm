@@ -185,6 +185,7 @@ static lib_status whp_refresh(x86_core_executor *executor)
         if (changed) executor->revision = 0u;
     }
     if (executor->revision == revision) return LIB_STATUS_OK;
+    lib_memory_set(executor->store.proofs, 0, sizeof(executor->store.proofs));
     executor->store.remaining = 0u;
     for (lib_size index = 0u; ; ++index) {
         x86_core_region region = x86_core_memory_map_next(executor->memory, cursor);
@@ -258,6 +259,8 @@ lib_status x86_core_executor_reset(x86_core_executor *executor)
             return LIB_STATUS_UNSUPPORTED;
     }
     executor->debug_event = LIB_FALSE;
+    lib_memory_set(executor->store.proofs, 0, sizeof(executor->store.proofs));
+    lib_memory_set(executor->store.origin, 0, sizeof(executor->store.origin));
     executor->store.defer_probe = 0u;
     executor->store.defer_port = 0u;
     lib_memory_set(executor->store.delay, 0, sizeof(executor->store.delay));
@@ -1164,8 +1167,9 @@ static lib_status run_interval(x86_core_executor *executor, lib_u32 budget_us,
             executor->debug_event = LIB_FALSE;
         if (status == LIB_STATUS_OK && !management->input &&
             (!executor->window_requested || (!(event.VpContext.Rflags & 0x200u) &&
-            event.ExitReason == (event.VpContext.ExecutionState.Cr0Pe ?
-                WHvRunVpExitReasonMemoryAccess : WHvRunVpExitReasonX64IoPortAccess))))
+            (event.ExitReason == WHvRunVpExitReasonX64IoPortAccess ||
+                (event.VpContext.ExecutionState.Cr0Pe &&
+                 event.ExitReason == WHvRunVpExitReasonMemoryAccess)))))
             whp_store_observe(&executor->store, &event);
         if (status == LIB_STATUS_OK) status = whp_complete_exit(executor, &event, &reason);
     }

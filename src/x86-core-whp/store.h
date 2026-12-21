@@ -2,9 +2,10 @@
 #define X86_CORE_WHP_STORE_H
 
 #include "x86-core-base/executor_interface.h"
+#include "x86-core-base/cpu/decode_interface.h"
 #include <winhvplatform.h>
 
-/* A successful translation is usable only while the VP has not run
+/* Live pointers are usable only while the VP has not run
  * and the exact paging entries and memory map remain unchanged. */
 typedef struct whp_translation {
     const lib_u8 *directory;
@@ -18,12 +19,33 @@ typedef struct whp_translation {
 
 enum { STORE_IP = 8, STORE_FLAGS };
 
+typedef struct whp_access_proof {
+    lib_u32 frame, cr0, cr3, cr4, directory, table;
+    WHV_TRANSLATE_GVA_FLAGS access;
+} whp_access_proof;
+
+typedef struct whp_origin {
+    lib_u32 ip, costly_ip;
+    lib_u16 port, costly_remaining;
+    lib_u8 cooldown, penalty;
+    lib_bool productive;
+} whp_origin;
+
+/* Only syntax survives a VP entry. Never retain a fetched operand. */
+typedef struct whp_layout {
+    lib_u64 bytes;
+    x86_decode_instruction shape;
+    lib_bool real;
+} whp_layout;
+
 typedef struct whp_store {
+    whp_layout layouts[256];
+    whp_access_proof proofs[64];
     lib_u32 remaining;
     /* Lossy site hints select probes only. Never reuse bytes or mappings. */
     lib_u8 defer_probe, defer_port, delay[64], tail_delay[64];
-    struct { lib_u32 ip; lib_u16 port; } origin[64];
-    lib_u32 tail_ip[64];
+    whp_origin origin[64];
+    lib_u32 tail_ip[64], tail_accumulator[64];
     lib_u8 site;
     lib_bool scalar_port, partial, real_dx;
     lib_u32 instruction, code_base;
@@ -44,6 +66,7 @@ typedef struct whp_store {
      * pages. Keep proofs bounded and never evict across staged writes. */
     whp_translation code_pages[8], pages[16];
     lib_u8 used, code_count;
+    lib_u32 steps;
     lib_uptr writable_page;
     const lib_u8 *first_code;
     WHV_REGISTER_VALUE registers[20];
