@@ -222,3 +222,34 @@ corrected commit, manifests and peer evidence before authorizing exact
 import. At import, qualify Windows x86/x64, native broker cancellation,
 GDI failure and retirement, PCM producers, fixed and adaptive viewport,
 RunOS Ctrl+Alt+A and the 17 releases plus preview. Keep RunOS S8 pending.
+
+## S4 peer refresh and native adaptive painting
+
+P1 56545373c admitted the owner-approved reciprocal update at d9591f2dc.
+Shared P2 f368d2d98 imported SoftPC main 6ebc9d8f9597fba98ad1260c1de5935f80e0c51d
+at identical MIT paths. Checked 336 blobs, 328 manifest entries and all
+eight tree IDs. The S3 duplicate broker cancellation registration still
+runs four arguments for one fault. Retain it as imported and count no
+extra fault coverage. No peer writes.
+
+Shared P3 8b89a8f74 is the return snapshot. Adaptive Win32 paints at
+native size and clears only exposed margins. Fixed scaling is unchanged.
+P4 c1d9eaf3e pins all eight resulting trees, verified against HEAD.
+The first development compile failed in firmware_bus.c because Types
+no longer supplies Atomic. Declare direct consumers explicitly across
+29 files. Shared P5 668a0fc31, NXVM P6 5977c93e0, MyNES P7 266d8fa50,
+MyRaidenII P8 dd1ec8771 and [RunOS S15](../../runos/history/M1-T25-native.md#s15-event-driven-viewport)
+9b64ba335 delivered consumers and releases. The initial P6 review
+rejected the pre-P5 HEAD. Continued with the verified push receipt.
+
+Joint Windows run-0f211da7-3a2f-42c8-8836-60cd03e7ce83 took 743.102 s
+including 601.126 build, 0.480 publication and 124.986 tests.
+1357 unit selections, 38 checks, 21 x64 RunOS integrations only under
+the active RunOS boundary. No unrestricted integration claim. All
+17 formal digests and preview matched after delivery.
+
+Seven checks: use existing paint clipping, keep Win32 policy in Lib,
+share the dirty and cursor rectangle, use two bounded strip operations,
+name native mapping explicitly, record measured costs in S15 and
+extend the existing capture test without a second fixture. S4 closes
+with the same release evidence and the pending queue unchanged.
