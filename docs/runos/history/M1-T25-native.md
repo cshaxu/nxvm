@@ -424,3 +424,37 @@ erased high EEPROM half caused 18 reads and was rejected. GPIO MOV
 state/decode/validation cost about 0.79 s of that phase in a separate
 trace. Never bypass the monitor protocol. SP2 HAL outside the compatible
 list remains untested. T25 open.
+
+### S6 Overlay PIC and native APIC investigation
+
+P6 diagnostics only on P4. No changes to product, tests, release or
+installed disks. Owner authorized SP2 Overlay only. Measured SHA-256
+cc294b08664ed773683ecbddb112e221ef274922ad4b797ef6ff0dec2b2b605a
+before and after. In the Microsoft wizard the compatible choices were
+APIC UP/MP. Show all hardware offered ACPI PC with a warning. Two
+normal restarts succeeded in one session. Device Manager reported
+working ACPI PC, ATI 3D Rage Pro PCI and dual channel IDE. On second
+restart, request to text 1.407 s, logo 3.953, 1280x1024 9.500, matched
+desktop 13.969. Ctrl+Esc opened Start. Confirmed ACPI S5 and guest
+exit 0. This includes shutdown and excludes process creation, and
+cannot qualify cold startup. The Overlay has been discarded.
+
+Original SP2 APIC disk, separate diagnostic samples near first Start.
+WHP counters sampled on cancellation or after 100 ms at a VP return.
+Nested intercepts overlap APIC activity and include other sources.
+
+| Diagnostic | Menu s | TPR | APIC EOI accesses | EOI exits to executor | Nested s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| xAPIC | 20.406 | 2349986 | 7295 | 7 | 7.484 |
+| x2APIC capability | 21.531 | 2330330 | 7318 | 7 | 7.567 |
+| Preferred processor | 20.063 | 2402139 | 7243 | 6 | 7.052 |
+| Single logical processor | 19.781 | 2443761 | 7252 | 6 | 6.641 |
+
+Decline all three candidates. Changing host mode cannot make this HAL
+issue synthetic TPR MSRs. Keep LAPIC state and priority ordering with
+WHP. No RAM alias or guest patches. XP per-site MMIO backoff allowed
+longer chains but 10.282 s to Start. A frequent stop at 806d13cb was
+CPUID. Preserve serialization. Diagnostic 8.719 s is not a release.
+Raw frames and temporary executables removed. Retain logs and selected
+PNG for S6. Five disks, 278.2 GiB free. P4 timing and gaps stand.
+T25 remains open.
