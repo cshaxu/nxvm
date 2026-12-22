@@ -120,6 +120,7 @@ typedef BITMAPINFO lib_win32_bitmapinfo;
 #define lib_win32_set_window_pos SetWindowPos
 #define lib_win32_set_window_text_w SetWindowTextW
 #define lib_win32_show_window ShowWindow
+#define lib_win32_pat_blt PatBlt
 #define lib_win32_stretch_blt StretchBlt
 #define lib_win32_translate_message TranslateMessage
 #define lib_win32_update_window UpdateWindow
@@ -144,6 +145,7 @@ typedef BITMAPINFO lib_win32_bitmapinfo;
 #define LIB_WIN32_PM_REMOVE PM_REMOVE
 #define LIB_WIN32_QS_ALLINPUT QS_ALLINPUT
 #define LIB_WIN32_SC_MAXIMIZE SC_MAXIMIZE
+#define LIB_WIN32_BLACKNESS BLACKNESS
 #define LIB_WIN32_SRCCOPY SRCCOPY
 #define LIB_WIN32_SC_SIZE SC_SIZE
 #define LIB_WIN32_SC_MOVE SC_MOVE
