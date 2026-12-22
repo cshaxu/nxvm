@@ -44,6 +44,7 @@ typedef struct runos_engine {
     emulator_machine_executor_callback callback;
     void *callback_context;
     lib_atomic_i32 window;
+    lib_atomic_u32 viewport;
     lib_bool adaptive; /* Session thread only. */
     lib_bool window_presented;
     runos_pci_bus pci;
@@ -58,6 +59,7 @@ typedef struct runos_engine {
 } runos_engine;
 
 /* Once per zero-initialized engine. Release only after the executor joins. */
+void runos_request_viewport(runos_engine *engine, lib_u32 size);
 lib_status runos_wake_create(runos_engine *engine);
 void runos_wake_destroy(runos_engine *engine);
 lib_status runos_speed(const runos_engine *engine, char *text, lib_size capacity);

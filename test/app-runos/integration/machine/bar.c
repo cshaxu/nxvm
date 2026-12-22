@@ -1,4 +1,5 @@
 #include "board/display_interface.h"
+#include "board/power_interface.h"
 #include "board/profile_interface.h"
 #include "lib/types/test_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
@@ -188,8 +189,13 @@ void runos_check_bar(x86_core_machine *core)
     lib_test_assert(x86_nxvm_board_pic_irq_source_bind(&device.interrupt, master, slave,
         device.wired_irq) == LIB_STATUS_OK);
     static _Alignas(4096) lib_u32 pixels[RUNOS_DISPLAY_BYTES / sizeof(lib_u32)];
+    runos_power profile = {0};
+    lib_test_assert(x86_nxvm_board_pic_irq_source_bind(&profile.display_irq,
+        master, slave, RUNOS_DISPLAY_IRQ) == LIB_STATUS_OK);
+    bus.power = &profile;
     runos_display display = {0};
     lib_test_assert(runos_display_install(core, &bus, &display, pixels) == LIB_STATUS_OK);
+    bus.power = LIB_NULL; /* Keep the test endpoint in slot four. */
     lib_test_assert(!runos_display_active(&display));
     lib_test_assert(runos_pci_install(core, &bus) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
@@ -214,6 +220,23 @@ void runos_check_bar(x86_core_machine *core)
     lib_test_assert(control_exits == 0u && pixel_exits == 0u);
     lib_test_assert(revoked == 2u * RUNOS_DISPLAY_BYTES);
 #endif
+    runos_pci_bar *port = &display.pci.bars[1];
+    x86_nxvm_board_pic_irq_source *irq = display.pci.interrupt;
+    lib_test_assert(irq && display.pci.line == RUNOS_DISPLAY_IRQ);
+    lib_u32 value;
+    runos_display_viewport(&display, 0x82890500u);
+    lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(irq));
+    lib_test_assert(port->ports.write(port->owner, 12, 4, 1) == LIB_STATUS_OK);
+    lib_test_assert(x86_nxvm_board_pic_irq_source_is_asserted(irq));
+    runos_display_viewport(&display, 0x826703e4u);
+    lib_test_assert(port->ports.read(port->owner, 12, 0, &value) == LIB_STATUS_OK);
+    lib_test_assert(value == 0xc26703e4u);
+    lib_test_assert(port->ports.write(port->owner, 12, 4, 2) == LIB_STATUS_OK);
+    lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(irq));
+    runos_display_viewport(&display, 0u);
+    lib_test_assert(x86_nxvm_board_pic_irq_source_is_asserted(irq));
+    lib_test_assert(port->ports.write(port->owner, 12, 4, 0) == LIB_STATUS_OK);
+    lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(irq));
     check_prd(&bus, &device);
     check_transfer(&bus, &device, master, slave);
     lib_test_assert(runos_pci_reset(&bus) == LIB_STATUS_OK);

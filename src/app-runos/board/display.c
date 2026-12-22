@@ -1,5 +1,6 @@
 #include "display_interface.h"
 #include "resources_interface.h"
+#include "power_interface.h"
 
 /* BAR0 is direct pixel memory. Firmware programs scanout through BAR1. */
 static lib_status pixels_query(void *owner, lib_u32 address, lib_uptr bytes,
@@ -52,6 +53,13 @@ static void set_mode(runos_surface *chip, lib_u32 value)
     chip->mode = value & 0x7fffffffu;
 }
 
+void runos_display_viewport(runos_display *display, lib_u32 size)
+{
+    runos_surface *chip = &display->chip;
+    chip->viewport = size;
+    if (chip->armed) x86_nxvm_board_pic_irq_source_assert(chip->interrupt);
+}
+
 static lib_status port_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
     (void)tick;
@@ -63,8 +71,8 @@ static lib_status port_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *va
     case 4: field = chip->pitch; break;
     case 8: field = chip->origin; break;
     default:
-        field = lib_atomic_u32_load_explicit(&chip->viewport, LIB_MEMORY_ORDER_RELAXED);
-        if (!field) field = chip->workspace;
+        field = chip->viewport ? chip->viewport : chip->workspace;
+        if (x86_nxvm_board_pic_irq_source_is_asserted(chip->interrupt)) field |= 0x40000000u;
         break;
     }
     *value = field >> (8u * (port & 3u));
@@ -80,7 +88,15 @@ static lib_status port_write(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 va
         set_mode(chip, value);
         return LIB_STATUS_OK;
     }
-    if (!chip->mode || reg == 12u) return LIB_STATUS_OK;
+    /* BAR1+12: 0 masks, 1 enables and synchronizes, 2 acknowledges.
+     * Keep the latest geometry available after dropping the line. */
+    if (reg == 12u) {
+        if (value <= 1u) chip->armed = value != 0u;
+        if (value == 1u) x86_nxvm_board_pic_irq_source_assert(chip->interrupt);
+        else x86_nxvm_board_pic_irq_source_deassert(chip->interrupt);
+        return LIB_STATUS_OK;
+    }
+    if (!chip->mode) return LIB_STATUS_OK;
     const lib_u32 width = chip->mode & 4095u;
     const lib_u32 height = (chip->mode >> 12) & 4095u;
     const lib_u32 pixel = chip->mode >> 27;
@@ -99,8 +115,11 @@ lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,
     runos_display *display, lib_u32 *pixels)
 {
     display->chip.pixels = pixels;
+    display->chip.interrupt = bus->power ? bus->power->display_irq : LIB_NULL;
     runos_display_reset(display);
     display->pci = (runos_pci_function){
+        .interrupt = display->chip.interrupt,
+        .wired_irq = display->chip.interrupt ? RUNOS_DISPLAY_IRQ : 0,
         .identity = 0x00045255u, .class_revision = 0x03000000u,
         .bars = {
             {.bytes = RUNOS_DISPLAY_BYTES, .owner = display, .prefetch = LIB_TRUE},
@@ -125,6 +144,8 @@ lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,
 
 void runos_display_reset(runos_display *display)
 {
+    display->chip.armed = LIB_FALSE;
+    x86_nxvm_board_pic_irq_source_deassert(display->chip.interrupt);
     set_mode(&display->chip, 0);
 }
 

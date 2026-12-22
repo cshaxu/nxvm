@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "x86-core-base/machine/yield_interface.h"
 #include "../board/power_interface.h"
 #include "../board/resources_interface.h"
@@ -105,6 +106,12 @@ static void request_wake(void *context)
     x86_core_machine_yield_budget(engine->core);
 }
 
+void runos_request_viewport(runos_engine *engine, lib_u32 size)
+{
+    lib_atomic_u32_store_explicit(&engine->viewport, size, LIB_MEMORY_ORDER_RELEASE);
+    request_wake(engine);
+}
+
 static void request_stop(void *context)
 {
     runos_engine *engine = context;
@@ -134,6 +141,13 @@ static lib_bool run(void *context)
     if (lib_atomic_i32_exchange_explicit(&engine->stop, 0, LIB_MEMORY_ORDER_ACQ_REL))
         return LIB_TRUE;
 
+    /* Consume the latest session request at a Machine boundary. Only
+     * this thread changes device state and drives the interrupt line. */
+    const lib_u32 size = lib_atomic_u32_load_explicit(&engine->viewport, LIB_MEMORY_ORDER_ACQUIRE);
+    if (size != engine->display.chip.viewport) {
+        runos_display_viewport(&engine->display, size);
+        engine->halted = LIB_FALSE;
+    }
     if (engine->halted) {
         const base_sync_wait_result wait = wait_halted(engine);
         if (wait != BASE_SYNC_WAIT_SIGNALED && wait != BASE_SYNC_WAIT_TIMED_OUT)
@@ -204,6 +218,7 @@ static lib_status copy_frame(void *context, kvm_window_frame_storage *frame,
 
 emulator_machine_driver runos_driver(runos_engine *engine)
 {
+    lib_atomic_u32_initialize(&engine->viewport, 0);
     lib_atomic_i32_initialize(&engine->window, 0);
     lib_atomic_i32_initialize(&engine->started, 0);
     return (emulator_machine_driver){

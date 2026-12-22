@@ -30,7 +30,7 @@ static void header(lib_u8 *at, const char *name, lib_u32 length, lib_u8 revision
 }
 
 /* AML: S5, IMCR handoff, one processor and the PCI root. IDE uses
- * compatibility IRQ14. No PCI INTx links or sleep states to advertise. */
+ * compatibility IRQ14. Display INTA routes to a fixed GSI. */
 static const lib_u8 aml[] = {
     /* Name (_S5, Package (4) { 5, 0, 0, 0 }) */
     0x08,'_','S','5','_', 0x12,7,4, 0x0a,RUNOS_S5_TYPE,0,0,0,
@@ -44,9 +44,11 @@ static const lib_u8 aml[] = {
     /* Scope (_PR) { Processor (CPU0, 0, 0, 0) {} } */
     0x10,18,'_','P','R','_',0x5b,0x83,11,'C','P','U','0',0,0,0,0,0,0,
     /* Scope (_SB) { Device (PCI0) { PNP0A03, UID 0, bus 0 } } */
-    0x10,0x43,0x12,'_','S','B','_', 0x5b,0x82,0x4b,0x11,'P','C','I','0',
+    0x10,0x47,0x13,'_','S','B','_', 0x5b,0x82,0x4f,0x12,'P','C','I','0',
     8,'_','H','I','D',0x0c,0x41,0xd0,0x0a,3,
     8,'_','U','I','D',0, 8,'_','B','B','N',0,
+    /* _PRT: slot 3, all functions, INTA, hardwired GSI. */
+    8,'_','P','R','T', 0x12,14,1, 0x12,11,4,0x0c,255,255,3,0,0,0,0x0a,RUNOS_DISPLAY_IRQ,
     /* _CRS: bus zero, CF8 configuration, legacy I/O (including IDE)
      * and VGA, PCI I/O C000-CFFF and memory 80000000-FEBFFFFF. */
     8,'_','C','R','S',0x11,0x42,7,0x0a,110,

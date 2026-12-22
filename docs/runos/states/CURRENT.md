@@ -53,7 +53,7 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation after S14 5a415e0f1. S8 pending. |
-| Admission And Approval | Owner approved S15 and both installed kit upgrades following Overlay. Shared scope requires separate clearance. |
+| Admission And Approval | Owner approved S15 and both installed kit upgrades following Overlay. Owner approved the T608 S4 peer refresh and native adaptive painting. Joint Windows delivery retains only RunOS integrations. |
 | Objective | Wake Machine on settled viewport, signal PCI INTx, remove timer polling and require 1:1 clipping and black margins. |
 | Non-goals | No in-drag mode changes, saved preferences, busy wait or parallel UI. |
 | Reference Baseline | S14 release and both installed NT5 samples. |

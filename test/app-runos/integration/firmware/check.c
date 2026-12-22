@@ -94,6 +94,12 @@ static void verify_acpi(x86_core_machine *core)
     table(core, dsdt, "DSDT", data);
     lib_test_assert(!lib_memory_compare(data + 37, "_S5_", 4u) && data[45] == RUNOS_S5_TYPE);
     verify_pci_resources(data);
+    const lib_u8 routing[] = {'_','P','R','T',0x12,14,1,0x12,11,4,
+        0x0c,255,255,3,0,0,0,0x0a,RUNOS_DISPLAY_IRQ};
+    lib_u32 at = 36;
+    while (at + sizeof(routing) <= word32(data + 4) &&
+        lib_memory_compare(data + at, routing, sizeof(routing))) ++at;
+    lib_test_assert(at + sizeof(routing) <= word32(data + 4));
     table(core, apic, "APIC", data);
     lib_test_assert(word32(data + 36) == 0xfee00000u && word32(data + 40) == 1u &&
         word32(data + 48) == 1u && word32(data + 56) == 0xfec00000u);

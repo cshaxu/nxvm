@@ -1,7 +1,7 @@
 #include <ddk/wdm.h>
 #include "viewport.h"
 
-/* The video timer runs at DISPATCH_LEVEL. Only a change queues passive
+/* The display DPC runs at DISPATCH_LEVEL. Only a change queues passive
  * work. The single display publishes the latest value, never a backlog. */
 static PDRIVER_OBJECT driver;
 static volatile LONG latest;

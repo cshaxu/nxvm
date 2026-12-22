@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "controls.h"
 #include "../board/power_interface.h"
 #include "../machine/driver_interface.h"
@@ -37,15 +38,14 @@ static void note_viewport(void *context, const kvm_window_viewport *viewport)
     const lib_u32 width = viewport->width > RUNOS_DISPLAY_WIDTH ? RUNOS_DISPLAY_WIDTH : viewport->width;
     const lib_u32 height = viewport->height > RUNOS_DISPLAY_HEIGHT ? RUNOS_DISPLAY_HEIGHT : viewport->height;
     if (engine->adaptive && width && height)
-        lib_atomic_u32_store_explicit(&engine->display.chip.viewport,
-            width | (height << 16) | 0x80000000u, LIB_MEMORY_ORDER_RELAXED);
+        runos_request_viewport(engine, width | (height << 16) | 0x80000000u);
 }
 
 static void set_adaptive(runos_engine *engine, lib_bool active, emulator_session_command_result *out)
 {
     engine->adaptive = active;
     if (!active)
-        lib_atomic_u32_store_explicit(&engine->display.chip.viewport, 0, LIB_MEMORY_ORDER_RELAXED);
+        runos_request_viewport(engine, 0);
     out->set_content_policy = LIB_TRUE;
     out->content_policy = active ? KVM_WINDOW_CONTENT_ADAPTIVE : KVM_WINDOW_CONTENT_FIXED;
 }

@@ -5,6 +5,7 @@
 
 #define RUNOS_PM_BASE 0x600u
 #define RUNOS_SCI_IRQ 9u
+#define RUNOS_DISPLAY_IRQ 11u
 #define RUNOS_S5_TYPE 5u
 
 typedef enum runos_shutdown {
@@ -18,6 +19,7 @@ typedef enum runos_shutdown {
 typedef struct runos_power {
     x86_core_machine *core;
     x86_nxvm_board_pic_irq_source *sci;
+    x86_nxvm_board_pic_irq_source *display_irq;
     lib_u64 rollover;
     lib_u16 status;
     lib_u16 enabled;

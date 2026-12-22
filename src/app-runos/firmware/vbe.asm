@@ -564,7 +564,7 @@ preferred:
     jc .default
     add dx,12
     in eax,dx
-    and eax,0x7fffffff ; strip the live viewport tag
+    and eax,0x3fffffff ; strip live viewport and interrupt flags
     jnz .fit
 .default:
     mov eax,(768 << 16) | 1024

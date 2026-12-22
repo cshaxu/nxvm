@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "session_interface.h"
 #include "driver_interface.h"
 #include "../firmware/firmware_interface.h"

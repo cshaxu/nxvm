@@ -12,7 +12,9 @@
 typedef struct runos_surface {
     lib_u32 mode;
     lib_u32 workspace;
-    lib_atomic_u32 viewport;
+    lib_u32 viewport;
+    x86_nxvm_board_pic_irq_source *interrupt;
+    lib_bool armed;
     lib_u32 pitch, origin;
     lib_u32 palette[256];
     lib_u32 *pixels;
@@ -31,6 +33,7 @@ typedef struct runos_raster {
 
 lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,
     runos_display *display, lib_u32 *pixels);
+void runos_display_viewport(runos_display *display, lib_u32 size);
 void runos_display_reset(runos_display *display);
 lib_bool runos_display_active(const runos_display *display);
 lib_bool runos_display_raster(const runos_display *display, runos_raster *view);

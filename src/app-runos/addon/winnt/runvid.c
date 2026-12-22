@@ -14,7 +14,6 @@ enum { limit = 32 };
 typedef struct adapter {
     PHYSICAL_ADDRESS pixels;
     PULONG hint;
-    ULONG viewport;
     ULONG capacity;
     BOOLEAN coherent;
     PVOID surface;
@@ -173,12 +172,22 @@ static BOOLEAN discover(PVOID context)
     return ok;
 }
 
-static VOID NTAPI viewport_tick(PVOID context)
+/* Drop the level in the ISR. Read the latest coalesced value at
+ * DISPATCH_LEVEL before handing registry work to a passive worker. */
+static VOID NTAPI viewport_dpc(PVOID context, PVOID unused)
 {
     adapter *card = context;
     const ULONG hint = VideoPortReadPortUlong(card->hint + 3);
-    const ULONG size = (hint & 0x80000000u) ? hint & 0x7fffffffu : 0;
-    if (size != card->viewport && runvid_notify(size)) card->viewport = size;
+    runvid_notify((hint & 0x80000000u) ? hint & 0x3fffffffu : 0);
+}
+
+static BOOLEAN NTAPI interrupt(PVOID context)
+{
+    adapter *card = context;
+    if (!card->hint || !(VideoPortReadPortUlong(card->hint + 3) & 0x40000000u)) return FALSE;
+    VideoPortWritePortUlong(card->hint + 3, 2);
+    VideoPortQueueDpc(card, viewport_dpc, NULL);
+    return TRUE;
 }
 
 static BOOLEAN NTAPI initialize(PVOID context)
@@ -186,10 +195,7 @@ static BOOLEAN NTAPI initialize(PVOID context)
     adapter *card = context;
     if (!discover(context)) return FALSE;
     card->standard = card->count;
-    if (card->hint) {
-        card->viewport = ~0u;
-        VideoPortStartTimer(context);
-    }
+    if (card->hint) VideoPortWritePortUlong(card->hint + 3, 1);
     return TRUE;
 }
 
@@ -231,7 +237,7 @@ static void offer_viewport(adapter *card)
     if (!card->hint) return;
     ULONG hint = VideoPortReadPortUlong(card->hint + 3);
     if (!(hint & 0x80000000u)) return;
-    ULONG size = runvid_size(hint & 0x7fffffffu);
+    ULONG size = runvid_size(hint & 0x3fffffffu);
     USHORT x = (USHORT)size, y = size >> 16;
     for (ULONG i = 0; i < card->count; ++i)
         if (card->modes[i].VisScreenWidth == x && card->modes[i].VisScreenHeight == y)
@@ -341,7 +347,7 @@ ULONG NTAPI DriverEntry(PVOID first, PVOID second)
     hw.HwFindAdapter = find_adapter;
     hw.HwInitialize = initialize;
     runvid_attach(first);
-    hw.HwTimer = viewport_tick;
+    hw.HwInterrupt = interrupt;
     hw.HwStartIO = start_io;
     hw.HwResetHw = reset;
     hw.HwGetPowerState = power;

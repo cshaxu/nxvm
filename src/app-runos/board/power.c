@@ -138,6 +138,9 @@ lib_status runos_power_bind(const x86_nxvm_board_profile_services *services,
     lib_status status = x86_nxvm_board_pic_irq_source_bind(&power->sci,
         services->pic_master, services->pic_slave, RUNOS_SCI_IRQ);
     if (status != LIB_STATUS_OK) return status;
+    status = x86_nxvm_board_pic_irq_source_bind(&power->display_irq,
+        services->pic_master, services->pic_slave, RUNOS_DISPLAY_IRQ);
+    if (status != LIB_STATUS_OK) return status;
     status = x86_core_machine_install_port_provider(power->core,
         RUNOS_PM_BASE, RUNOS_PM_BASE + 11u, &ports, power);
     if (status != LIB_STATUS_OK) return status;
