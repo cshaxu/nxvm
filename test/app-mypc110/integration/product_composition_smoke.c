@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "lib/audio/pcm/stream_interface.h"
 #include "x86-ibmpc/product/command_provider_interface.h"
 #include "app-mypc110/product_binding_interface.h"

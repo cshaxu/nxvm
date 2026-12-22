@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "app-mypc110/pc110_audio.h"
 #include "app-mypc110/pc110_clock_interface.h"
 

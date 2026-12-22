@@ -1,6 +1,7 @@
 #ifndef MYPC110_AUDIO_H
 #define MYPC110_AUDIO_H
 
+#include "lib/types/atomic_interface.h"
 #include "app-mypc110/pc110_es488.h"
 #include "app-mypc110/pc110_opl2.h"
 #include "lib/audio/pcm/stream_interface.h"

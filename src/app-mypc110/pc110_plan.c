@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "app-mypc110/product_context.h"
 #include "app-mypc110/pc110_plan_interface.h"
 #include "x86-nxvm/machine/preparation_interface.h"
