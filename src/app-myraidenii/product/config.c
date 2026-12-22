@@ -94,7 +94,7 @@ lib_bool myraidenii_product_config_load_text(const lib_u8 *text, lib_size text_l
     lib_bool display_seen = LIB_FALSE;
     lib_bool console_control_seen = LIB_FALSE;
     myraidenii_product_config candidate = {
-        .display = EMULATOR_SESSION_DISPLAY_WINDOW,
+        .display = EMULATOR_UI_WINDOW,
         .console_control = LIB_TRUE};
 
     if (text == LIB_NULL || out_config == LIB_NULL) return LIB_FALSE;
@@ -138,9 +138,9 @@ lib_bool myraidenii_product_config_load_text(const lib_u8 *text, lib_size text_l
             } else if (myraidenii_product_config_equals(key_start, key_end, "display")) {
                 if (display_seen) return LIB_FALSE;
                 if (myraidenii_product_config_equals(value_start, value_end, "window"))
-                    candidate.display = EMULATOR_SESSION_DISPLAY_WINDOW;
+                    candidate.display = EMULATOR_UI_WINDOW;
                 else if (myraidenii_product_config_equals(value_start, value_end, "console"))
-                    candidate.display = EMULATOR_SESSION_DISPLAY_CONSOLE;
+                    candidate.display = EMULATOR_UI_CONSOLE;
                 else return LIB_FALSE;
                 display_seen = LIB_TRUE;
             } else if (myraidenii_product_config_equals(key_start, key_end,

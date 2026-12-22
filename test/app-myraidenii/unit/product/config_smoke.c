@@ -64,7 +64,7 @@ int main(void)
         "\\\\server\\share\\myraidenii.ini", "C:\\apps\\myraidenii.ini"};
 
     lib_test_assert(myraidenii_product_config_load_text(valid, sizeof(valid) - 1u, &config));
-    lib_test_assert(config.display == EMULATOR_SESSION_DISPLAY_CONSOLE &&
+    lib_test_assert(config.display == EMULATOR_UI_CONSOLE &&
         config.console_control == LIB_FALSE);
     lib_test_assert(lib_text_compare((const char *)config.image_paths[
         MYRAIDENII_MACHINE_IMAGE_SPRITES_4], "spr4.bin") == 0);

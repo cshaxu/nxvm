@@ -116,14 +116,13 @@ static lib_status myraidenii_product_configure_control(void *opaque,
     if (composition == LIB_NULL || emulator == LIB_NULL || out_options == LIB_NULL ||
         composition->config == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    if (composition->config->display != EMULATOR_SESSION_DISPLAY_WINDOW)
+    if (composition->config->display != EMULATOR_UI_WINDOW)
         return LIB_STATUS_UNSUPPORTED;
     composition->monitor = (emulator_product_monitor_provider){
         .context = composition,
         .hotkeys = {myraidenii_product_hotkeys,
             sizeof(myraidenii_product_hotkeys) / sizeof(myraidenii_product_hotkeys[0])}};
     *out_options = (emulator_session_options){
-        .display = composition->config->display,
         .console_control = composition->config->console_control,
         .command = {
             .context = &composition->monitor,
@@ -210,7 +209,7 @@ lib_i32 myraidenii_product_run(const myraidenii_product_config *config, const ch
     lib_status status;
 
     if (config == LIB_NULL) return 1;
-    if (config->display != EMULATOR_SESSION_DISPLAY_WINDOW) {
+    if (config->display != EMULATOR_UI_WINDOW) {
         lib_c_fprintf(lib_c_stderr, "Console display is not supported; set display=window in myraidenii.ini.\n");
         return 1;
     }

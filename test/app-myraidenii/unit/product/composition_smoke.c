@@ -272,8 +272,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
         lib_test_assert(definition->machine.destroy(definition->machine.machine) == LIB_STATUS_OK);
         return 1;
     }
-    lib_test_assert(control.display == EMULATOR_SESSION_DISPLAY_WINDOW &&
-        control.command.open == emulator_product_monitor_provider_open &&
+    lib_test_assert(control.command.open == emulator_product_monitor_provider_open &&
         control.command.submit_line == emulator_product_monitor_provider_submit_line &&
         control.command.handle_hotkey != LIB_NULL);
     expected_hotkey_provider = control.command.context;
@@ -325,7 +324,7 @@ static myraidenii_product_config composition_config(void)
     for (lib_size index = 0u; index < MYRAIDENII_MACHINE_IMAGE_COUNT; ++index)
         lib_c_snprintf((char *)config.image_paths[index],
             sizeof(config.image_paths[index]), "image%u.bin", (unsigned int)index);
-    config.display = EMULATOR_SESSION_DISPLAY_WINDOW;
+    config.display = EMULATOR_UI_WINDOW;
     config.console_control = LIB_TRUE;
     return config;
 }
@@ -372,12 +371,12 @@ int main(void)
     destroy_fails = LIB_FALSE;
     lib_test_assert(retained_machine.destroy(retained_machine.machine) == LIB_STATUS_OK);
     lib_release(retained_machine.machine);
-    config.display = EMULATOR_SESSION_DISPLAY_CONSOLE;
+    config.display = EMULATOR_UI_CONSOLE;
     lib_test_assert(myraidenii_product_run(&config, "stamp") == 1);
     lib_test_assert(image_load_count == 9 && image_destroy_count == 8 &&
         machine_destroy_count == 6 && board_destroy_count == 8);
     lib_test_assert(executor_releases == 8);
-    config.display = EMULATOR_SESSION_DISPLAY_WINDOW;
+    config.display = EMULATOR_UI_WINDOW;
     release_fails = LIB_TRUE;
     lib_test_assert(myraidenii_product_run(&config, "stamp") == 1);
     lib_test_assert(executor_live && machine_destroy_count == 6 && board_destroy_count == 8);
