@@ -46,7 +46,9 @@ One XP S9 includes mouse response and pacing. After T23, keep WHP
 execution before native devices, then paired performance and M1 exit.
 No numbers reserved or delivery credit transferred. Resume T23 S9.
 
-## Active packet
+## Suspended packet
+
+NXVM T608 S5 owns full qualification. Restore the selector when RunOS resumes.
 
 [T25 S15 event-driven viewport](../history/M1-T25-native.md#s15-event-driven-viewport) closed after 9b64ba335. S8 pending.
 
