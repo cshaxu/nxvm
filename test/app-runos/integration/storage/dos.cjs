@@ -8,7 +8,7 @@ const { footer, fixture, dosPayload } = require('../../storage/fixed.cjs')
 // Only a disposable clone of the qualified owner-supplied DOS image is booted.
 const source = path.resolve(process.argv[2])
 const raw = dosPayload()
-const dir = fs.mkdtempSync(path.resolve('dos-'))
+const dir = require('../../../../tools/shared/workspace.js').fixture('dos')
 const exe = path.join(dir, 'runos.exe')
 const disk = fixture('dos.vhd')
 for (const file of ['bios.bin', 'vgabios-isavga.bin'])

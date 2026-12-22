@@ -7,7 +7,7 @@ const { createInterface } = require('node:readline')
 const { footer, checksum, fixture } = require('../../storage/fixed.cjs')
 
 const source = path.resolve(process.argv[2])
-const dir = fs.mkdtempSync(path.resolve(process.env.NXVM_TEST_OUTPUT || '.', 'lease-'))
+const dir = require('../../../../tools/shared/workspace.js').fixture('lease')
 const exe = path.join(dir, 'runos.exe')
 const ini = path.join(dir, 'runos.ini')
 const disk = fixture('test disk.vhd')
@@ -90,7 +90,7 @@ function assemble(name) {
 
 async function launch(sectors, checkpoints, interleave = false) {
     const vm = spawn(exe, [], options)
-    const exit = once(vm, 'exit')
+    const closed = once(vm, 'close')
     vm.stderr.pipe(process.stderr)
     try {
         const observed = []
@@ -112,9 +112,10 @@ async function launch(sectors, checkpoints, interleave = false) {
         }
         assert.equal(released, interleave)
         assert.deepEqual(observed, ['LEASE', ...checkpoints, 'PASS'])
-        assert.equal((await exit)[0], 0)
+        assert.equal((await closed)[0], 0)
     } finally {
         if (vm.exitCode === null) vm.kill()
+        await closed
     }
 }
 

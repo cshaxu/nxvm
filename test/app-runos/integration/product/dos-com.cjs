@@ -7,7 +7,7 @@ const { footer, fixture, dosPayload } = require('../../storage/fixed.cjs')
 module.exports = function prepare(exe, workload) {
     // Only the pinned DOS 5 fixture, with a single FAT16 partition.
     const raw = dosPayload()
-    const dir = fs.mkdtempSync(path.resolve(workload + '-'))
+    const dir = require('../../../../tools/shared/workspace.js').fixture(workload)
     const com = path.join(dir, 'g.com')
     execFileSync('nasm', ['-f', 'bin', path.join(__dirname, workload + '.asm'), '-o', com])
     const code = fs.readFileSync(com)

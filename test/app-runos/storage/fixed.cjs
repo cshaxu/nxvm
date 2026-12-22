@@ -41,7 +41,17 @@ function dosPayload() {
 
 // Only destructive storage and injected COM workloads need private fixtures.
 function fixture(name) {
-    const dir = fs.mkdtempSync(path.join(media, '.test-'))
+    // VHDs must stay beside the five owner disks. Concurrent cases
+    // claim the first free private media slot with exclusive mkdir.
+    let dir
+    for (let i = 0; i < 8; ++i) {
+        const slot = path.join(media, '.test-slot-' + i)
+        try { fs.mkdirSync(slot) }
+        catch (e) { if (e.code === 'EEXIST') continue; throw e }
+        dir = slot
+        break
+    }
+    if (!dir) throw Error('All RunOS media slots occupied')
     const file = path.join(dir, name)
     process.once('exit', () => {
         fs.rmSync(file, { force: true })
@@ -54,7 +64,7 @@ function fixture(name) {
 module.exports = { footer, checksum, fixture, media, dos, dosHash, dosPayload }
 
 if (require.main === module) {
-    const cwd = fs.mkdtempSync(path.resolve('extent-'))
+    const cwd = require('../../../tools/shared/workspace.js').fixture('extent')
     const file = fixture('fixed.vhd')
     const payload = Buffer.alloc(10080 * 512)
     const end = footer(payload.length)
