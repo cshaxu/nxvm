@@ -1,7 +1,7 @@
 #ifndef LIB_STORAGE_MEDIUM_INTERFACE_H
 #define LIB_STORAGE_MEDIUM_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/base/sha256_interface.h"
 
 /* File paths use NUL-terminated UTF-8, including on POSIX (non-UTF-8 names are

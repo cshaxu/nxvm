@@ -25,4 +25,9 @@ typedef SECURITY_ATTRIBUTES lib_win32_security_attributes;
 typedef LPSECURITY_ATTRIBUTES lib_win32_lpsecurity_attributes;
 typedef HINSTANCE lib_win32_hinstance;
 
+#define lib_win32_close_handle CloseHandle
+#define LIB_WIN32_WINAPI WINAPI
+#define LIB_WIN32_TRUE TRUE
+#define LIB_WIN32_FALSE FALSE
+
 #endif

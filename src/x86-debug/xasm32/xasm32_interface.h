@@ -1,7 +1,7 @@
 #ifndef X86_DEBUG_XASM32_INTERFACE_H
 #define X86_DEBUG_XASM32_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #define X86_DEBUG_XASM32_MAX_STATEMENT_BYTES 255u
 #define X86_DEBUG_XASM32_MAX_CODE_BYTES 15u

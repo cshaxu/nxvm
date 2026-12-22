@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/types/win32/scalar_interface.h"
 #include "lib/base/sync.h"
 

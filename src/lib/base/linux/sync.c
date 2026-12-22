@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 
+#include "lib/types/memory_interface.h"
 #include "lib/base/sync.h"
 
 #include "lib/types/linux/sync_interface.h"

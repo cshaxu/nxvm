@@ -83,7 +83,7 @@ foreach(path IN ITEMS probe.c machine/nested/probe.c)
     file(REMOVE "${PROBE_ROOT}/${path}")
 endforeach()
 file(WRITE "${PROBE_ROOT}/machine/probe.c"
-    "#include \"lib/types/types_interface.h\"\nlib_u32 limit = LIB_UINT32_MAX;\n"
+    "#include \"lib/types/scalar_interface.h\"\nlib_u32 limit = LIB_UINT32_MAX;\n"
     "lib_size size = LIB_SIZE_MAX;\n/* UINT_MAX */\nconst char *name = \"UINT32_MAX\";\n")
 file(WRITE "${PROBE_ROOT}/CMakeLists.txt"
     "target_link_libraries(emulator-machine PRIVATE types)\n")
@@ -105,4 +105,4 @@ endif()
 # Remove only files created by this test, never an arbitrary caller directory.
 file(REMOVE "${PROBE_ROOT}/machine/probe.c" "${PROBE_ROOT}/CMakeLists.txt"
     "${PROBE_ROOT}/MANIFEST.sha256")
-reject("#include \"lib/types/scalar.h\"" "" "Private dependency")
+reject("#include \"lib/storage/file.h\"" "" "Private dependency")

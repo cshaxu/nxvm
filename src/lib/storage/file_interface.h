@@ -1,7 +1,7 @@
 #ifndef LIB_STORAGE_FILE_INTERFACE_H
 #define LIB_STORAGE_FILE_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* Paths are NUL-terminated UTF-8 on every platform. Malformed UTF-8 returns
  * INVALID_ARGUMENT; no locale/code-page fallback is attempted. POSIX names

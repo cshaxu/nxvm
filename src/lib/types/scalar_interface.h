@@ -1,5 +1,5 @@
-#ifndef LIB_TYPES_SCALAR_H
-#define LIB_TYPES_SCALAR_H
+#ifndef LIB_TYPES_SCALAR_INTERFACE_H
+#define LIB_TYPES_SCALAR_INTERFACE_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -53,5 +53,14 @@ enum {
 
 _Static_assert(sizeof(lib_uptr) == sizeof(void *),
     "lib_uptr must preserve every object-pointer bit");
+
+static inline lib_uptr lib_pointer_to_uptr(const void *pointer)
+{ return (lib_uptr)pointer; }
+
+static inline void *lib_uptr_to_pointer(lib_uptr value)
+{ return (void *)value; }
+
+static inline lib_i32 lib_compare_sign(int result)
+{ return (result > 0) - (result < 0); }
 
 #endif

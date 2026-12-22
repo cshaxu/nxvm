@@ -1,7 +1,7 @@
 #ifndef EMULATOR_PRODUCT_MACHINE_INTERFACE_H
 #define EMULATOR_PRODUCT_MACHINE_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "emulator/session/session_interface.h"
 

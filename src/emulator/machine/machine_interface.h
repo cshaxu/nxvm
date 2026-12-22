@@ -5,7 +5,7 @@
 #include "lib/kvm-window/frame_interface.h"
 #include "lib/kvm-console/frame_interface.h"
 #include "lib/storage/medium_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #define EMULATOR_MACHINE_PATH_CAPACITY 1024u
 #define EMULATOR_MACHINE_DEBUG_REQUEST_CAPACITY 128u

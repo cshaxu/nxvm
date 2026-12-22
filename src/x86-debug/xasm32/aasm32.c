@@ -1,4 +1,6 @@
 #include "x86-debug/xasm32/xasm32.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 
 #include "x86-debug/xasm32/aasm32.h"
 

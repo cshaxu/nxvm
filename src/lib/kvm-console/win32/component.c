@@ -1,4 +1,5 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/process_interface.h"
 #include "lib/types/win32/scalar_interface.h"
 #include "lib/types/win32/sync_interface.h"
 #include "lib/kvm-console/console.h"

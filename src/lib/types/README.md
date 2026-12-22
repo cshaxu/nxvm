@@ -3,7 +3,7 @@
 `types` is the root component. It provides scalar aliases, generic status
 values, portable atomic helpers, and one-to-one C-runtime or SDK vocabulary
 wrappers.
-Only `scalar.h` declares raw fixed-width and pointer-width integer types.
+Only `scalar_interface.h` declares raw fixed-width and pointer-width integer types.
 Project input-domain definitions belong to Base, even when multiple components
 use them; Types retains only their underlying scalar and native SDK vocabulary.
 Every other component may depend on it; it has no component dependency,
@@ -76,14 +76,15 @@ generic limit. Callers must translate a machine-specific detail into one of
 these outcomes; a stale asynchronous delivery is a successful no-op, not a
 public product-specific status.
 
-`types_interface.h` owns pointer conversion, immediate exit, memory, text
-and allocation. Include `atomic_interface.h` directly wherever atomic
-types, operations or memory orders are used. Both headers depend on
-`scalar.h` independently.
+Include `scalar_interface.h` for scalar values, pointer conversions and
+comparison signs. Use `memory_interface.h` for byte operations and allocation,
+`text_interface.h` for C strings, and `process_interface.h` for immediate
+termination. Include `atomic_interface.h` for atomic objects and operations.
+Each group is independent of its siblings and imports scalars as needed.
 `file_interface.h` owns ISO C streams and formatted output. Wrappers
 preserve C runtime preconditions without adding ownership rules.
 
 `math_interface.h` optionally exports `lib_c_sin`, `lib_c_cos`, `lib_c_atan` and
 `lib_c_sqrt`. Their ISO C domain and error behavior remain unchanged.
 Consumers include it explicitly and supply any platform-required math link;
-neither the Types umbrella nor its interface target adds that dependency.
+the Types interface target adds no math dependency.

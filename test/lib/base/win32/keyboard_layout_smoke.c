@@ -3,7 +3,7 @@
 /* Compile the real component bodies against controlled external queries.
  * No KVM interaction, sleeping, or timing-dependent assertion is needed. */
 #include "lib/types/win32/input_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 static lib_win32_short layout_result;
 static lib_win32_short fake_key_scan(lib_win32_wchar scalar)

@@ -1,3 +1,5 @@
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
 #if defined(__linux__)
 #define _DEFAULT_SOURCE

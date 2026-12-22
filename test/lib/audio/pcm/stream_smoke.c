@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/audio/pcm/stream.h"
 #include "../../fixtures/lifetime_interface.h"

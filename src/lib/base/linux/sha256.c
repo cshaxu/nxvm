@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/base/sha256_interface.h"
 
 struct base_sha256 {

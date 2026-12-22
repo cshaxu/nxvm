@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/base/input.h"
 
 lib_bool base_keyboard_map_scalar(lib_u32 scalar, base_key_input *output)

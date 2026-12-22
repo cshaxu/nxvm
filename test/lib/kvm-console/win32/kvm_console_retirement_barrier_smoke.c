@@ -1,5 +1,6 @@
 #include "../../fixtures/console_frame_interface.h"
 static kvm_frame_exchange *frames;
+#include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/console/binding_interface.h"
 #include "lib/kvm-console/console_interface.h"

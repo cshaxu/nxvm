@@ -1,7 +1,7 @@
 #ifndef CONSOLE_BROKER_WIN32_BACKEND_H
 #define CONSOLE_BROKER_WIN32_BACKEND_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/types/win32/input_interface.h"
 #include "lib/types/win32/scalar_interface.h"
 #include "lib/types/win32/sync_interface.h"

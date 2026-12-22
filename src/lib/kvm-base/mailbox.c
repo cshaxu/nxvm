@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/kvm-base/mailbox_interface.h"
 
 static lib_status kvm_component_notify_waiter(void *context)

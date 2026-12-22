@@ -1,4 +1,5 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #ifdef LIB_ATOMIC_FLAG_INITIALIZER
 #error "Types must not implicitly expose Atomic"
 #endif
@@ -38,7 +39,11 @@ int main(void)
 
     CHECK(copy != LIB_NULL);
     lib_memory_copy(bytes, "abc", 4u);
-    lib_memory_copy(copy, bytes, 4u);
+    CHECK(lib_memory_set(copy, 0, 4u) == copy);
+    CHECK(copy[0] == 0 && copy[3] == 0);
+    CHECK(lib_text_copy(copy, bytes) == copy);
+    CHECK(lib_text_compare(copy, bytes) == 0);
+    CHECK(lib_memory_copy(copy, bytes, 4u) == copy);
     CHECK(lib_memory_compare(copy, bytes, 4u) == 0);
     CHECK(lib_text_length(copy) == 3u);
     CHECK(lib_memory_find(copy, 'b', 4u) == copy + 1);
@@ -100,6 +105,10 @@ int main(void)
         LIB_MEMORY_ORDER_RELEASE);
     CHECK(lib_atomic_u32_fetch_add_explicit(&references, 2u, LIB_MEMORY_ORDER_RELAXED) == LIB_UINT32_MAX);
     CHECK(lib_atomic_u32_fetch_sub_explicit(&references, 1u, LIB_MEMORY_ORDER_ACQ_REL) == 1u);
+    CHECK(lib_atomic_u32_fetch_sub_explicit(&references, 0x80000000u,
+        LIB_MEMORY_ORDER_ACQ_REL) == 0u);
+    CHECK(lib_atomic_u32_load_explicit(&references, LIB_MEMORY_ORDER_ACQUIRE) ==
+        0x80000000u);
     identity = 0x100000001ULL;
     expected = 0u;
     CHECK(!lib_atomic_u64_compare_exchange_weak_explicit(&identity, &expected,

@@ -1,6 +1,7 @@
 #ifndef LIB_TEST_CONSOLE_FRAME_H
 #define LIB_TEST_CONSOLE_FRAME_H
 
+#include "lib/types/memory_interface.h"
 #include "lib/kvm-console/console_interface.h"
 
 static lib_status test_console_frame_copy(kvm_console_text_frame *writer,

@@ -1,6 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include "lib/types/file_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/base/text_interface.h"
 
 #include "lib/types/linux/file_interface.h"

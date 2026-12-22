@@ -1,3 +1,5 @@
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "lib/base/process.h"
 #include "lib/types/win32/process_interface.h"
 #include "lib/types/win32/text_interface.h"

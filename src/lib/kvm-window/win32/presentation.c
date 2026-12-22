@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/kvm-base/mailbox_interface.h"
 #include "lib/kvm-window/win32/presentation.h"
 
@@ -73,9 +74,8 @@ static lib_bool win32_window_display_rect(const kvm_win32_window_context *contex
         context->geometry.client_height <= 0) return LIB_FALSE;
     display->left = 0;
     display->top = 0;
-    const lib_bool native = context->policy == KVM_WINDOW_CONTENT_ADAPTIVE;
-    display->right = native ? (lib_i32)context->surface.width : context->geometry.client_width;
-    display->bottom = native ? (lib_i32)context->surface.height : context->geometry.client_height;
+    display->right = context->geometry.client_width;
+    display->bottom = context->geometry.client_height;
     return LIB_TRUE;
 }
 
@@ -107,14 +107,6 @@ static lib_bool win32_window_paint(kvm_win32_window_context *context,
     if (context->surface.dc == LIB_NULL ||
         context->frame == LIB_NULL || (context->frame->text == LIB_NULL && context->frame->graphics == LIB_NULL) ||
         !win32_window_display_rect(context, &display)) return LIB_TRUE;
-    /* The paint DC clips the native image. Clear only the uncovered strips. */
-    const lib_i32 width = context->geometry.client_width;
-    const lib_i32 height = context->geometry.client_height;
-    if (width > display.right && !lib_win32_pat_blt(dc, display.right, 0,
-            width - display.right, height, LIB_WIN32_BLACKNESS)) return LIB_FALSE;
-    if (height > display.bottom && !lib_win32_pat_blt(dc, 0, display.bottom,
-            width < display.right ? width : display.right,
-            height - display.bottom, LIB_WIN32_BLACKNESS)) return LIB_FALSE;
     if (!lib_win32_stretch_blt(dc, display.left, display.top, display.right - display.left,
         display.bottom - display.top, context->surface.dc, 0, 0,
         (lib_i32)context->surface.width, (lib_i32)context->surface.height, LIB_WIN32_SRCCOPY)) return LIB_FALSE;
@@ -194,7 +186,6 @@ void win32_window_consume_frame(lib_win32_hwnd window,
         kvm_component_fail(&context->component->base, LIB_STATUS_UNSUPPORTED);
         goto failed;
     }
-    const lib_bool resized = width != context->surface.width || height != context->surface.height;
     if (!win32_window_ensure_surface(window, &context->surface, width, height)) {
         kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
         goto failed;
@@ -213,8 +204,7 @@ void win32_window_consume_frame(lib_win32_hwnd window,
             win32_window_display_rect(context, &display)) {
             kvm_window_map_dirty_rect(&changed, &display, width, height, &changed_target);
             kvm_win32_rect_store(&target, &changed_target);
-            if (!win32_window_invalidate(window, context,
-                    resized ? LIB_NULL : &target)) goto failed;
+            if (!win32_window_invalidate(window, context, &target)) goto failed;
         }
     }
     new_visible = win32_window_cursor_visible(context) &&

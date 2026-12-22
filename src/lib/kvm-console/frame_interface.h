@@ -1,6 +1,7 @@
 #ifndef KVM_CONSOLE_FRAME_INTERFACE_H
 #define KVM_CONSOLE_FRAME_INTERFACE_H
 
+#include "lib/types/memory_interface.h"
 #include "lib/kvm-base/frame_interface.h"
 #include "lib/kvm-base/frame_exchange_interface.h"
 

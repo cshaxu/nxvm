@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/text_interface.h"
 #include "x86-ibmpc/product/keyboard_interface.h"
 
 lib_bool x86_ibmpc_product_keyboard_deliver_input(void *context, const kvm_input_event *event)

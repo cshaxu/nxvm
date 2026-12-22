@@ -1,7 +1,7 @@
 #include "lib/types/test_interface.h"
 #include "lib/types/file_interface.h"
 /* Controlled Linux platform calls; executes the real file implementation. */
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #define LIB_TYPES_LINUX_FILE_H
 typedef lib_i64 lib_linux_off_t;

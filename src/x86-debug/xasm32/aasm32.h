@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 /* Internal xasm engine entries. Public callers use xasm32_interface.h. */
 lib_u8 aasm32(const char *stmt, lib_u8 *rcode, lib_bool flag32);
 lib_status aasm32x(const char *stmt, lib_size code_capacity,

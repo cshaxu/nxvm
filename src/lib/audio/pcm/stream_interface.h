@@ -1,7 +1,7 @@
 #ifndef LIB_AUDIO_PCM_STREAM_INTERFACE_H
 #define LIB_AUDIO_PCM_STREAM_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef struct lib_audio_pcm_stream lib_audio_pcm_stream;
 

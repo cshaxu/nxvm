@@ -1,3 +1,4 @@
+#include "lib/types/process_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/file_interface.h"
 

@@ -1,4 +1,5 @@
 #include "x86-ibmpc/product/command_provider_interface.h"
+#include "lib/types/text_interface.h"
 #include "x86-ibmpc/product/keyboard_interface.h"
 
 static lib_bool x86_ibmpc_product_command_provider_hotkey(void *opaque,

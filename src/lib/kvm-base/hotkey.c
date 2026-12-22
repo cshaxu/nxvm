@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/kvm-base/hotkey_interface.h"
 #include "lib/kvm-base/modifier.h"
 

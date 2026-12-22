@@ -1,3 +1,5 @@
+#include "lib/types/memory_interface.h"
+#include "lib/types/process_interface.h"
 #include "lib/audio/pcm/stream.h"
 #include "lib/types/atomic_interface.h"
 

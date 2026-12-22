@@ -1,5 +1,5 @@
 #include "lib/types/test_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/types/win32/input_interface.h"
 static lib_u32 pressed;
 static lib_win32_key_state fake_key_state(lib_i32 key)

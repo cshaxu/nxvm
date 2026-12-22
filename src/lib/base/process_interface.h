@@ -1,7 +1,7 @@
 #ifndef LIB_BASE_PROCESS_INTERFACE_H
 #define LIB_BASE_PROCESS_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* Copies the current executable's containing directory as NUL-terminated UTF-8,
  * without a trailing separator except for a filesystem root. Capacity is bytes

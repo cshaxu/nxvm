@@ -1,3 +1,4 @@
+#include "lib/types/text_interface.h"
 #include "lib/base/text_interface.h"
 
 lib_bool base_text_utf8_valid_bytes(const char *text, lib_size length)

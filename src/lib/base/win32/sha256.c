@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/base/sha256_interface.h"
 #include "lib/types/win32/sha256_interface.h"
 

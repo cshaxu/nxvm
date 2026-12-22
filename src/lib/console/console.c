@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/console/binding_interface.h"
 
 #include "lib/types/atomic_interface.h"

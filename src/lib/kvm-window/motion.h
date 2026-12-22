@@ -1,6 +1,6 @@
 #ifndef KVM_WINDOW_MOTION_H
 #define KVM_WINDOW_MOTION_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 typedef struct kvm_window_motion {
     lib_i32 x, y;
     lib_bool valid;

@@ -1,7 +1,7 @@
 #ifndef LIB_STORAGE_FILE_H
 #define LIB_STORAGE_FILE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #include "lib/types/file_interface.h"
 

@@ -2,7 +2,7 @@
 #define LIB_TYPES_WIN32_SYNC_H
 
 /* Win32 event, thread and wait declarations. */
-#include <windows.h>
+#include "lib/types/win32/scalar_interface.h"
 
 typedef LPTHREAD_START_ROUTINE lib_win32_thread_start_routine;
 typedef CRITICAL_SECTION lib_win32_critical_section;
@@ -20,7 +20,6 @@ typedef SRWLOCK lib_win32_srwlock;
 #define lib_win32_wait_for_single_object WaitForSingleObject
 #define lib_win32_set_event SetEvent
 #define lib_win32_reset_event ResetEvent
-#define lib_win32_close_handle CloseHandle
 #define lib_win32_sleep Sleep
 #define lib_win32_get_current_thread_id GetCurrentThreadId
 #define lib_win32_try_enter_critical_section TryEnterCriticalSection
@@ -31,13 +30,10 @@ typedef SRWLOCK lib_win32_srwlock;
 #define lib_win32_interlocked_compare_exchange InterlockedCompareExchange
 #define lib_win32_interlocked_exchange InterlockedExchange
 #define lib_win32_interlocked_increment InterlockedIncrement
-#define LIB_WIN32_WINAPI WINAPI
 #define LIB_WIN32_INFINITE INFINITE
 #define LIB_WIN32_MAXIMUM_WAIT_OBJECTS MAXIMUM_WAIT_OBJECTS
 #define LIB_WIN32_WAIT_OBJECT_0 WAIT_OBJECT_0
 #define LIB_WIN32_WAIT_TIMEOUT WAIT_TIMEOUT
 #define LIB_WIN32_WAIT_FAILED WAIT_FAILED
-#define LIB_WIN32_TRUE TRUE
-#define LIB_WIN32_FALSE FALSE
 
 #endif

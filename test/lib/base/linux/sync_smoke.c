@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "sync_fakes.h"
 static lib_u32 allocations, releases;

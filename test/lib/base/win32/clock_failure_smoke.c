@@ -1,5 +1,5 @@
 #include "lib/types/test_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/types/win32/scalar_interface.h"
 #include "lib/types/win32/clock_interface.h"
 static lib_i32 counter_ok = 1, frequency_ok = 1;

@@ -1,3 +1,4 @@
+#include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
 #include "x86-ibmpc/product/command_interface.h"
 

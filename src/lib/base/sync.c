@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/base/sync.h"
 
 void base_sync_sleep_milliseconds(lib_u32 milliseconds)

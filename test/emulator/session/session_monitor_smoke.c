@@ -1,3 +1,5 @@
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/base/text_interface.h"
 #include "emulator/session/session_interface.h"

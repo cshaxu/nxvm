@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/kvm-console/console.h"
 
 static void kvm_console_component_dispose(kvm_component *base)

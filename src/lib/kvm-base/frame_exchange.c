@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/kvm-base/frame_exchange_interface.h"
 #include "lib/base/sync_interface.h"
 

@@ -22,6 +22,9 @@ function(library_root target)
     endif()
 endfunction()
 
+include("${CMAKE_CURRENT_LIST_DIR}/verify_types_pairs.cmake")
+verify_native_types("${CMAKE_CURRENT_LIST_DIR}/types")
+
 add_library(types INTERFACE)
 library_root(types)
 

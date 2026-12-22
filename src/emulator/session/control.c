@@ -1,4 +1,5 @@
 #include "emulator/session/control.h"
+#include "lib/types/memory_interface.h"
 
 #define EMULATOR_SESSION_EVENT_QUEUE_INITIAL_CAPACITY 64u
 

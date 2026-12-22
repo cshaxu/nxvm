@@ -1,6 +1,7 @@
 #ifndef LIB_TEST_KEYBOARD_CAPTURE_H
 #define LIB_TEST_KEYBOARD_CAPTURE_H
 
+#include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/kvm-base/worker_interface.h"
 

@@ -1,7 +1,7 @@
 #ifndef KVM_BASE_FRAME_EXCHANGE_INTERFACE_H
 #define KVM_BASE_FRAME_EXCHANGE_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef struct kvm_frame_exchange kvm_frame_exchange;
 typedef void (*kvm_frame_exchange_latest_observer)(void *context,

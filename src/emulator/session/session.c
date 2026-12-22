@@ -3,6 +3,8 @@
 #include "emulator/session/control.h"
 #include "emulator/session/control_state.h"
 #include "emulator/ui/ui_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
 
 

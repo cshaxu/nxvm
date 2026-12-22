@@ -1,6 +1,6 @@
+#include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/sync_interface.h"
 #include "lib/types/win32/input_interface.h"
 #include "lib/kvm-window/window.h"
 #include "lib/types/win32/window_interface.h"

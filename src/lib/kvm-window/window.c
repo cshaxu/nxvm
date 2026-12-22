@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/kvm-window/window.h"
 #include "lib/base/text_interface.h"
 

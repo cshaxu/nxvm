@@ -1,7 +1,7 @@
 #ifndef LIB_TEST_PCM_PROBE_INTERFACE_H
 #define LIB_TEST_PCM_PROBE_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* Each test supplies its mono sink and timing. Zero disables gain control. */
 extern const lib_u32 test_pcm_rate;

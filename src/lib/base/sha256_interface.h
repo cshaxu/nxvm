@@ -1,7 +1,7 @@
 #ifndef LIB_BASE_SHA256_INTERFACE_H
 #define LIB_BASE_SHA256_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 enum { BASE_SHA256_BYTES = 32 };
 typedef struct base_sha256 base_sha256;

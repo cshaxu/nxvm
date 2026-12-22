@@ -1,7 +1,7 @@
 #ifndef X86_DEBUG_INTERFACE_H
 #define X86_DEBUG_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "x86-debug/product/protocol_interface.h"
 

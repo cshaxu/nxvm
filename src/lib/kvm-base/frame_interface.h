@@ -1,7 +1,7 @@
 #ifndef KVM_FRAME_INTERFACE_H
 #define KVM_FRAME_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* Shared text fields only. Stride/capacity are in cells, not bytes.
  * The producer owns cells; publication makes them immutable until retirement.

@@ -30,7 +30,7 @@ check(x86-debug "#include \"lib/kvm-window/win32/component.c\"" "" "Foreign priv
 check(x86-ibmpc "#include \"x86-debug/product/command.c\"" "" "Foreign private")
 check(emulator "#include \"lib/kvm-window/window.h\"" "" "Foreign private")
 check(lib "#include \"lib/types/test_interface.h\"" "" "")
-check(lib "#include \"lib/types/scalar.h\"" "" "Foreign private implementation")
+check(lib "#include \"lib/storage/file.h\"" "" "Foreign private implementation")
 check(emulator "#include \"lib/base/sync_interface.h\"" "" "")
 check(x86-debug "#include \"emulator/machine/machine_interface.h\"" "" "")
 check(x86-debug "#include \"app-my5170/profiles/profile_interface.h\"" "" "Outward")

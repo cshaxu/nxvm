@@ -1,5 +1,7 @@
 #include "../../fixtures/window_frame_interface.h"
 static kvm_frame_exchange *frames;
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/win32/scalar_interface.h"
 #include "lib/kvm-window/window.h"
@@ -140,17 +142,6 @@ static lib_u32 cleanup_fault, deleted_cursors;
 static lib_u32 selections, deleted_bitmaps, deleted_dcs;
 static lib_u32 surface_bits[64];
 static lib_u8 painted[128];
-static lib_u32 margins;
-static lib_win32_bool LIB_WIN32_WINAPI paint_margin(lib_win32_hdc dc, lib_i32 x, lib_i32 y,
-    lib_i32 w, lib_i32 h, lib_win32_dword operation)
-{
-    (void)dc;
-    lib_test_assert(operation == LIB_WIN32_BLACKNESS);
-    if (margins == 0u) lib_test_assert(x == 8 && y == 0 && w == 3 && h == 20);
-    else lib_test_assert(x == 0 && y == 16 && w == 8 && h == 4);
-    ++margins;
-    return LIB_WIN32_TRUE;
-}
 static lib_win32_bool LIB_WIN32_WINAPI paint_body(lib_win32_hdc dc, lib_i32 x, lib_i32 y,
     lib_i32 w, lib_i32 h, lib_win32_hdc source, lib_i32 sx, lib_i32 sy,
     lib_i32 sw, lib_i32 sh, lib_win32_dword operation)
@@ -356,8 +347,6 @@ static lib_win32_bool LIB_WIN32_WINAPI capture_title(lib_win32_hwnd w,lib_win32_
 #define lib_win32_get_registered_raw_input_devices query_raw
 #undef lib_win32_get_system_metrics
 #define lib_win32_get_system_metrics metrics
-#undef lib_win32_pat_blt
-#define lib_win32_pat_blt paint_margin
 #undef lib_win32_stretch_blt
 #define lib_win32_stretch_blt paint_body
 #undef lib_win32_invert_rect
@@ -595,13 +584,6 @@ static void check_split_paint(void)
         for (lib_u32 pixel = 0; pixel < 128u; ++pixel)
             lib_test_assert(painted[pixel] == (step < 2u && (pixel < 16u || (step == 0u && pixel >= 96u))));
     }
-    c.policy = KVM_WINDOW_CONTENT_ADAPTIVE;
-    c.geometry.client_width = 6;
-    c.geometry.client_height = 12;
-    lib_test_assert(win32_window_paint(&c, (lib_win32_hdc)1) && margins == 0u);
-    c.geometry.client_width = 11;
-    c.geometry.client_height = 20;
-    lib_test_assert(win32_window_paint(&c, (lib_win32_hdc)1) && margins == 2u);
     kvm_window_frame_release(&frame);
 }
 static void check_callback_contention(void)

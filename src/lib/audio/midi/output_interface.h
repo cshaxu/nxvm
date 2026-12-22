@@ -1,7 +1,7 @@
 #ifndef LIB_AUDIO_MIDI_OUTPUT_INTERFACE_H
 #define LIB_AUDIO_MIDI_OUTPUT_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef struct lib_audio_midi_output lib_audio_midi_output;
 

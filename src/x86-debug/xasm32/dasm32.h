@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 lib_u8 dasm32(char *stmt, lib_u8 *rcode, lib_bool flag32);
 

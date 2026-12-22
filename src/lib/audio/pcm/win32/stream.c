@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/audio/pcm/stream.h"
 #include "lib/types/win32/audio_interface.h"
 #include "lib/types/win32/sync_interface.h"

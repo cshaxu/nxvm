@@ -7,7 +7,7 @@
 #include "lib/kvm-window/frame_interface.h"
 #include "lib/kvm-console/frame_interface.h"
 #include "lib/kvm-base/hotkey_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef struct emulator_ui emulator_ui;
 

@@ -1,7 +1,7 @@
 #ifndef X86_DEBUG_PROTOCOL_INTERFACE_H
 #define X86_DEBUG_PROTOCOL_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* Copied in-process x86 values shared by frontend and CPU adapters.
  * Not a serialized format and not a dependency on the command parser. */

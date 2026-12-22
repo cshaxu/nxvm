@@ -1,4 +1,6 @@
 #include "emulator/product/monitor_interface.h"
+#include "lib/types/text_interface.h"
+#include "lib/types/memory_interface.h"
 #include "lib/types/file_interface.h"
 
 #define EMULATOR_PRODUCT_HELP_DESCRIPTION_COLUMN 17u

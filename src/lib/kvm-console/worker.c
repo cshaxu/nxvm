@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/kvm-console/console.h"
 #include "lib/types/atomic_interface.h"
 

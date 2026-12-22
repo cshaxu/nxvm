@@ -1,7 +1,7 @@
 #ifndef LIB_TYPES_ATOMIC_H
 #define LIB_TYPES_ATOMIC_H
 
-#include "lib/types/scalar.h"
+#include "lib/types/scalar_interface.h"
 
 /* This is an implementation-only atomic boundary. Public library contracts
  * expose copied values and never name compiler or platform atomic types. */
@@ -119,7 +119,7 @@ static inline lib_u32 lib_atomic_u32_fetch_sub_explicit(lib_atomic_u32 *object,
                                                         lib_u32 value, lib_memory_order order)
 {
     (void)order;
-    return (lib_u32)_InterlockedExchangeAdd(object, -(long)value);
+    return (lib_u32)_InterlockedExchangeAdd(object, (long)(0u - value));
 }
 
 static inline lib_u64 lib_atomic_u64_load_explicit(const lib_atomic_u64 *object,

@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/kvm-console/console.h"
 #include "lib/base/input_adapter_interface.h"

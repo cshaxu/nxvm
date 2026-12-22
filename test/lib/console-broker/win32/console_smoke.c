@@ -1,3 +1,5 @@
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/win32/scalar_interface.h"
 #include "lib/types/win32/file_interface.h"
