@@ -12,8 +12,13 @@ execute_process(COMMAND "${CC32}" -I "${CMAKE_CURRENT_LIST_DIR}/../../src" -isys
     -Wl,--subsystem,native:5.00,--entry,_DriverEntry@8
     -Wl,--disable-dynamicbase,--disable-nxcompat,--strip-all,--enable-reloc-section
     -Wl,--no-insert-timestamp
-    -o "${out}/runvid.sys" "${src}/runvid.c" "${src}/surface.c" "${src}/../common/vbe.c" -lvideoprt -lntoskrnl
+    -o "${out}/runvid.sys" "${src}/runvid.c" "${src}/surface.c" "${src}/viewport.c" "${src}/../common/vbe.c" -lvideoprt -lntoskrnl
     COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND "${CC32}" -I "${CMAKE_CURRENT_LIST_DIR}/../../src"
+    -Os -ffreestanding -nostdlib -Wall -Werror -std=c11
+    -Wl,--subsystem,windows:5.00,--entry,_start@0,--strip-all,--no-insert-timestamp
+    -o "${out}/runguest.exe" "${src}/runguest.c" "${src}/../common/vbe.c"
+    -luser32 -ladvapi32 -lkernel32 COMMAND_ERROR_IS_FATAL ANY)
 configure_file("${src}/runvid.inf" "${out}/runvid.inf" @ONLY NEWLINE_STYLE CRLF)
 find_program(NODE node REQUIRED)
 execute_process(COMMAND "${NODE}" "${CMAKE_CURRENT_LIST_DIR}/runvid.cjs" "${out}"

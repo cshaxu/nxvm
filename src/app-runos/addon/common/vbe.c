@@ -26,3 +26,22 @@ int runvid_describe(runvid_mode *mode, lib_u16 number, const lib_u8 *info,
     *mode = (runvid_mode){number, width, height, pitch, base};
     return 1;
 }
+
+lib_u32 runvid_fit(const runvid_mode *modes, lib_u32 count, lib_u32 width, lib_u32 height)
+{
+    lib_u32 best = count, smallest = count;
+    lib_u32 largest_area = 0, smallest_area = 0xffffffffu;
+    for (lib_u32 i = 0; i < count; ++i) {
+        const runvid_mode *mode = &modes[i];
+        const lib_u32 area = (lib_u32)mode->width * mode->height;
+        if (area < smallest_area) {
+            smallest = i;
+            smallest_area = area;
+        }
+        if (mode->width <= width && mode->height <= height && area > largest_area) {
+            best = i;
+            largest_area = area;
+        }
+    }
+    return best == count ? smallest : best;
+}

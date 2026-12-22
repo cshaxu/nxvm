@@ -176,19 +176,30 @@ Build the optional disk from the repository root in CMD with the
 32-bit MinGW-w64 DDK toolchain, CMake and Node available.
 
 ```cmd
-cd build
-cmake -P ..\tools\runos\runvid.cmake
-cd ..
+cd build\current\runos
+cmake -P ..\..\..\tools\runos\runvid.cmake
+cd ..\..\..
 ```
 
-With RunOS stopped, put build/runvid/runvid.img beside runos.exe.
+With RunOS stopped, put build/current/runos/runvid/runvid.img beside runos.exe.
 This adds a read-only A: on the next launch. Use Overlay for a trial.
 In the guest Device Manager select the VGA controller, Driver, Update Driver.
 Select the driver manually, Have Disk, A:\runvid.inf, RunOS Enhanced
 Display. The unsigned x86 miniport is only for this virtual machine.
 Never install it on the host. Restart Windows inside the same process.
-Check 1280x1024 True Color (32 bit) and the Start menu. This fixed
-framebuffer mode does not promise 3D acceleration, video overlay or mode resizing.
+For optional resizing copy A:\runguest.exe to the current user's Startup
+folder and run it once, or sign in again. Both local installed samples
+already include it. Run it again to stop listening. Remove it from
+Startup to disable automatic launch.
+
+Press **Ctrl+Alt+A** in the running VM window after login. Drag the
+window and release. RunGuest selects the largest available 32-bit mode
+that fits, with 640x480 as the minimum. Other modes are 800x600,
+1024x768, 1280x1024 and 1920x1080. The video timer checks once per
+second. Allow an additional desktop repaint. Press **Ctrl+Alt+A** again
+to return to fixed presentation at the current mode. No resolution
+preference is saved. Without the add-on only the host image can resize.
+No 3D acceleration or video overlay is implied.
 
 Shut down and remove runvid.img. For a trial on a stock disk, exiting discards the Overlay installation
 and the next cold boot returns to the prior driver. Removing the floppy

@@ -124,10 +124,10 @@ S11 XP 11.826 s and SP2 14.971 s remain single observations. S12 confirmed XP S5
 
 **T25 S13 admitted by owner.** RunGuest and end-to-end
 dynamic resolution follow [S11](../history/M1-T25-native.md#s11-monitor-reenumeration).
-Keep VGA fixed until the guest is ready. Deliver settled viewport hints to
+Default to fixed. Ctrl+Alt+A toggles adaptive mode. Deliver settled viewport hints to
 a minimal event-driven interactive Windows component. Negotiate supported
 modes through RunVid, request live desktop changes without overwriting
-saved settings, and restore fixed policy on withdrawal. Verify actual
+saved settings, and restore fixed policy on user toggle. Verify actual
 window drag, both directions, input alignment, pause, shutdown and
 display cost on Windows 2000 and XP. Queueing grants no permission to
 install a user component or persist changes on either disk.

@@ -2,6 +2,7 @@
 #define RUNOS_BOARD_DISPLAY_H
 
 #include "pci_interface.h"
+#include "lib/types/atomic_interface.h"
 
 #define RUNOS_FRAME_NS 16666667u
 #define RUNOS_DISPLAY_BYTES (16u * 1024u * 1024u)
@@ -11,6 +12,7 @@
 typedef struct runos_surface {
     lib_u32 mode;
     lib_u32 workspace;
+    lib_atomic_u32 viewport;
     lib_u32 pitch, origin;
     lib_u32 palette[256];
     lib_u32 *pixels;

@@ -53,7 +53,7 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | New after [S12](../history/M1-T25-native.md#s12-peer-library-audit) and [peer sync](../../nxvm/history/M5-T608-viewport.md#s2-closure). S8 pending. |
-| Admission And Approval | Owner requests RunGuest after T608. Separate approval for persistent changes or shared extensions. |
+| Admission And Approval | Owner requests RunGuest after T608. Owner selects Ctrl+Alt+A only. Keep shared trees frozen. Guest deployment requires separate authorization. |
 | Objective | Apply settled window hints through the interactive NT5 session and actual RunVid modes. |
 | Non-goals | No arbitrary modelines, stored mode updates, synthetic input, DDC-only success or guest-dependent BIOS. |
 | Reference Baseline | S10 VBE, S11 EDID, S12 audit and T608 S2. |
@@ -61,7 +61,7 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 | Files And ABI Surface | P1 brief, host policy and board, NT add-on, matching tests and pack, preview and evidence by owner. No Core ABI. |
 | Applicable Rules | [Guide](../README.md#task-reading-set), source policy, execution, architecture and code rules. |
 | Verification | Guest cross build, Windows RunOS Large, both installed NT5 systems, live viewport, pause, input, S5 and display cost. |
-| Expected Markers | Fixed until ready, coalesced size, real mode changes in both directions, fixed on withdrawal, no persisted preference. |
+| Expected Markers | Fixed until Ctrl+Alt+A, coalesced size, real mode changes in both directions, fixed on second toggle, no persisted preference. |
 | Asset Needs | Existing five disks, Overlay first, 275 GiB floor. |
 | Reporting Requirements | Seven checks, screenshots, mode, timings, size, release, hashes, cleanup and remote. |
 | Stop Conditions | Lost display, stale policy, changed user preference, unapproved guest installation or shared edits. |

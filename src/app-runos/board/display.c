@@ -56,8 +56,18 @@ static lib_status port_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *va
 {
     (void)tick;
     const runos_surface *chip = owner;
-    const lib_u32 registers[] = {chip->mode, chip->pitch, chip->origin, chip->workspace};
-    *value = registers[(port & 15u) >> 2] >> (8u * (port & 3u));
+    /* BAR1 + 12. A tagged viewport temporarily supersedes the boot hint. */
+    lib_u32 field;
+    switch (port & 12u) {
+    case 0: field = chip->mode; break;
+    case 4: field = chip->pitch; break;
+    case 8: field = chip->origin; break;
+    default:
+        field = lib_atomic_u32_load_explicit(&chip->viewport, LIB_MEMORY_ORDER_RELAXED);
+        if (!field) field = chip->workspace;
+        break;
+    }
+    *value = field >> (8u * (port & 3u));
     return LIB_STATUS_OK;
 }
 

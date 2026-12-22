@@ -1,4 +1,4 @@
-// Pack the two guest files into a non-bootable 1.44 MB FAT12 disk.
+// Pack the guest add-on into a non-bootable 1.44 MB FAT12 disk.
 const fs = require('node:fs')
 const dir = process.argv[2]
 const image = Buffer.alloc(2880 * 512)
@@ -23,9 +23,9 @@ const fat = image.subarray(512, 5120)
 fat.set([0xf0, 0xff, 0xff])
 let cluster = 2
 let entry = 19 * 512
-for (const ext of ['inf', 'sys']) {
-    const bytes = fs.readFileSync(dir + '/runvid.' + ext)
-    image.write('RUNVID  ' + ext.toUpperCase(), entry)
+for (const [name, ext] of [['runvid', 'inf'], ['runvid', 'sys'], ['runguest', 'exe']]) {
+    const bytes = fs.readFileSync(dir + '/' + name + '.' + ext)
+    image.write(name.toUpperCase().padEnd(8) + ext.toUpperCase(), entry)
     image[entry + 11] = 0x21
     image.writeUInt16LE(0x5c94, entry + 24)
     image.writeUInt16LE(cluster, entry + 26)

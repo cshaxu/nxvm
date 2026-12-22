@@ -24,5 +24,17 @@ int runvid_check_modes(void)
     assert(mode.pitch == 3200);
     info[0] &= 0x7f;
     assert(!runvid_describe(&mode, 0x149, info, 0x200, size));
+    /* Windows can put the preferred mode first. */
+    const runvid_mode modes[] = {
+        {.width = 1024, .height = 768}, {.width = 1920, .height = 1080},
+        {.width = 640, .height = 480}, {.width = 1280, .height = 1024},
+        {.width = 800, .height = 600}
+    };
+    for (lib_u32 i = 0; i < 5; ++i)
+        assert(runvid_fit(modes, 5, modes[i].width, modes[i].height) == i);
+    assert(runvid_fit(modes, 5, 1900, 1080) == 3);
+    assert(runvid_fit(modes, 5, 1920, 900) == 0);
+    assert(runvid_fit(modes, 5, 639, 479) == 2);
+    assert(runvid_fit(modes, 4, 800, 600) == 2);
     return 0;
 }
