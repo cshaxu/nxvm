@@ -601,3 +601,63 @@ and firmware branching stay outside the frame loop. Retain real guest
 and BAR checks separately. Five disks, 277.51 GiB free. Cleared probes,
 raw frames and temporary copies. RunOS retains logs and PNG evidence,
 plus the local driver kit until superseded. T25 display scope closed.
+
+## S8 standard display
+
+P1 205e7af8e, P2 95a6ac486. Owner replaced the native ATI requirement
+with VGA, VBE and an independent RunVid. One PCI identity, unchanged
+SeaBIOS and VGA images. The 2 KiB extension chains legacy INT 10h.
+VBE 3.0 data layout, limited services. Controller, mode list, linear
+set/get, current pitch, fixed origin, six-bit DAC, palette and EDID.
+No bank switching, custom timings, panning, state save or protected
+mode entry claim. No NT6 or automatic NT5 high-color Setup claim.
+
+The DOS integration visits all twelve modes, indexed, RGB565 and
+XRGB8888 at 640x480, 800x600, 1024x768 and 1280x1024. It checks pitch,
+DAC roundtrip, VGA handoff, visible RGB bands and CF9. An intermediate
+text switch invalidated a window handle (1400). Reacquire by guest PID.
+Separate descriptor and color tests check the actual ROM timing and
+all 65536 RGB565 inputs. No duplicate production object or Machine
+change. Removed ATI I2C, blitter and scanout paths. Single mode owner.
+Source +524/-773, tests +249/-295, tooling +1/-1 with rename detection.
+
+Windows run-36663cb0-0d9c-4b9c-8d8f-bbad201c1a18 stopped at stale
+DDC and draw targets before publication (28.234 s). Bound those checks
+to firmware and pixel conversion. RunOS Large
+run-ccf1fa9d-9710-44d0-9272-15e23dee072f passed 29 including all 21
+integrations, no other App. Total 47.415 s, prepare 4.280, build 16.563,
+discovery 0.267, verification 2.766, publish 0.020, tests 20.332.
+Preview 755699 bytes, SHA-256
+4143bbc130dc34e5895a10d9e1687992bd2c864aed350a3fb0115ebc3be69c53.
+
+Published DOS COM REP STOSD, same 64000 bytes repeatedly with final
+byte readback. VGA 13h eight fills 30463632 TSC ticks, VBE linear
+101h 256 fills 920580 ticks. Means 3807954 and 3596 ticks. This is
+a hot write workload, not display FPS. Controller 277.715 ms including
+DOS input and mode changes.
+
+Both local installed samples now use RunVid 3.0. With explicit approval
+SP2 moved permanently to Microsoft ACPI PC (PIC) after the S6 Overlay
+trial, without backup. Both retain ACPI S5. No HAL selection by disk.
+Installed SHA-256 SP2
+bd361266a1f6f6b298538eb31e613b4f4e35d4f7c154a3da574675363b28402b,
+XP 7575256339cab92c21f51e474567a550cf26dee8d28cb5121909c87be622a46a.
+
+Serial published Overlay observations, 1280x1024x32, visible boot.
+Measure process launch to visible Start menu and final confirmation
+to observed S5. Leave 30 seconds after first menu close before opening
+the shutdown dialog. Historical minima span different runs, 800x600,
+different installed states and variable desktop settling intervals.
+
+| Guest | Linear s | Interactive s / goal | First open ms | Power s / goal |
+| --- | ---: | ---: | ---: | ---: |
+| XP SP3 | 4.609 | 6.672 / 6.453 | 19.432 | 5.228 / 4.156 |
+| 2000 SP2 | 6.375 | 10.313 / 10.593 | 38.515 | 8.053 / 20.718 |
+
+SP2 APIC development 15.750 / 22.643 s, PIC 10.531 / 20.521 s.
+XP development 6.765 / 8.154 s. These used 8 seconds after close.
+XP diagnostic 8.341 s with about 3.3 process CPU seconds. At 30 seconds
+settling, diagnostic 5.192 s with the shutdown screen visible at 3.25 s.
+Do not attribute the settling difference to code. Single observations.
+Keep S8 open for XP. RunOS retains local logs, selected PNGs and kit
+through performance review. Removed 151 temporary files after exit.

@@ -1,5 +1,7 @@
 # Firmware, NT6 and dynamic resolution
 
+[S8 implementation](../history/M1-T25-native.md#s8-standard-display) supersedes the historical ATI design below.
+
 M1 T25 S1 P12, architecture only. Extends [Rage Pro PCI](rage-pro-pci.md)
 and [automatic first desktop](../proposals/m1-native-devices.md#automatic-first-desktop).
 No new ROM authorization, adapter selection, driver delivery or guest pass.

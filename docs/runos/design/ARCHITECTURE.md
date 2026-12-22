@@ -131,10 +131,11 @@ Diskless startup retains its earlier topology.
 ## One evolving hardware profile
 
 See the [T25 GPU decision](../etc/gpu-virtualization.md#s1-virtual-gpu-selection).
-Separate guest hardware identity from host rendering. The adapter exposes
-[ATI Rage Pro PCI](../etc/rage-pro-pci.md) with firmware VGA and a
-fixed monitor description. No guest package is required for the two
-stock installations. The Board defines one display independently of storage.
+Separate guest hardware identity from host rendering. [S8](../history/M1-T25-native.md#s8-standard-display) replaces the
+ATI prototype with one private 5255:0004 VGA display at slot 3.
+BAR0 holds 16 MiB linear VRAM. The firmware uses BAR1 I/O and the
+optional NT5 RunVid 3 miniport uses BAR2 MMIO for the same mode latch.
+A zero mode returns scanout to VGA. Both paths share one window. The Board defines one display independently of storage.
 [Display independence](../etc/gpu-virtualization.md#display-independence)
 requires identical display hardware even without a disk. Guest drivers
 select modes and negotiate capabilities through the device interface.
