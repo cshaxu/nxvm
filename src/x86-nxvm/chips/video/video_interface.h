@@ -5,6 +5,10 @@
 
 typedef struct x86_video x86_video;
 
+/* Execution owner lends a 64 KiB A0000 window until reset or replacement.
+ * NULL resumes the original planar decode without touching its latches. */
+void x86_video_set_window(x86_video *video, lib_u8 *window);
+
 /* Copied bus-gating diagnostics for an execution-owner observation point.
  * Sampling has no indexed-register, latch, dirty-generation or frame effect.
  * cpu_memory_disabled is the processor RAM gate, not display blanking. */

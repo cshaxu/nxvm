@@ -104,6 +104,19 @@ lib_i32 main(void)
     lib_test_assert(rgb[0x3f] == snapshot.palette_rgb[15]);
     lib_test_assert(x86_video_capture_snapshot_from(video, LIB_NULL, &snapshot) == LIB_STATUS_OK);
     lib_test_assert(!snapshot.buffer_changed);
+    static lib_u8 bank[65536];
+    const lib_u8 pattern = 0x57u;
+    lib_u8 result = 0;
+    x86_video_set_window(video, bank);
+    lib_test_assert(x86_video_memory_write(video, X86_VIDEO_MEMORY_PLANAR,
+        0xaffffu, &pattern, 1u) == LIB_STATUS_OK && bank[65535] == pattern);
+    lib_test_assert(x86_video_memory_query(video, X86_VIDEO_MEMORY_PLANAR,
+        0xaffffu, 2u, LIB_TRUE) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(x86_video_memory_inspect(video, X86_VIDEO_MEMORY_PLANAR,
+        0xaffffu, &result, 1u) == LIB_STATUS_OK && result == pattern);
+    x86_video_set_window(video, LIB_NULL);
+    lib_test_assert(x86_video_capture_snapshot_from(video, LIB_NULL, &snapshot) == LIB_STATUS_OK);
+    lib_test_assert(!snapshot.buffer_changed);
     x86_video_destroy(video);
     return 0;
 }

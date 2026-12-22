@@ -1763,6 +1763,7 @@ void x86_video_reset(x86_video *adapter)
     x86_video_text_glyph_config text_glyphs;
 
     if (adapter == LIB_NULL) return;
+    adapter->window = LIB_NULL;
     timing = adapter->data.text_timing;
     if (!x86_video_valid_text_timing(&timing)) {
         timing.active_display_ticks = X86_VIDEO_DEFAULT_ACTIVE_DISPLAY_TICKS;
@@ -2792,12 +2793,29 @@ void x86_video_destroy(x86_video *video)
     lib_release(video);
 }
 
+/* Execution owner lends a 64 KiB A0000 window until reset or replacement.
+ * NULL resumes the original planar decode without touching its latches. */
+void x86_video_set_window(x86_video *video, lib_u8 *window)
+{
+    video->window = window;
+}
+
+static lib_bool in_window(lib_u32 address, lib_size bytes)
+{
+    return address >= 0xa0000u && address < 0xb0000u && bytes <= 0xb0000u - address;
+}
+
 static lib_status x86_video_memory_read_selected(x86_video *video,
     x86_video_memory_region region, lib_u32 address, lib_u8 *destination,
     lib_size bytes, lib_bool observe_only)
 {
     if (region == X86_VIDEO_MEMORY_CGA)
         return x86_video_cga_read(video, address, destination, bytes);
+    if (region == X86_VIDEO_MEMORY_PLANAR && video && video->window) {
+        if (!destination || !in_window(address, bytes)) return LIB_STATUS_UNSUPPORTED;
+        lib_memory_copy(destination, video->window + (address - 0xa0000u), bytes);
+        return LIB_STATUS_OK;
+    }
     if (region == X86_VIDEO_MEMORY_PLANAR)
         return x86_video_ega_planar_read(video, address, destination, bytes,
             observe_only);
@@ -2823,6 +2841,11 @@ lib_status x86_video_memory_write(x86_video *video, x86_video_memory_region regi
 {
     if (region == X86_VIDEO_MEMORY_CGA)
         return x86_video_cga_write(video, address, source, bytes);
+    if (region == X86_VIDEO_MEMORY_PLANAR && video && video->window) {
+        if (!source || !in_window(address, bytes)) return LIB_STATUS_UNSUPPORTED;
+        lib_memory_copy(video->window + (address - 0xa0000u), source, bytes);
+        return LIB_STATUS_OK;
+    }
     if (region == X86_VIDEO_MEMORY_PLANAR)
         return x86_video_ega_planar_write(video, address, source, bytes);
     return LIB_STATUS_INVALID_ARGUMENT;
@@ -2834,6 +2857,8 @@ lib_status x86_video_memory_query(x86_video *video, x86_video_memory_region regi
     if (video == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (region == X86_VIDEO_MEMORY_CGA)
         return x86_video_cga_query(video, address, bytes, write);
+    if (region == X86_VIDEO_MEMORY_PLANAR && video->window)
+        return in_window(address, bytes) ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
     if (region == X86_VIDEO_MEMORY_PLANAR)
         return x86_video_ega_planar_query(video, address, bytes, write);
     return LIB_STATUS_INVALID_ARGUMENT;

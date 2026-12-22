@@ -11,6 +11,13 @@ static lib_bool display_accessible(const x86_nxvm_board_state *board)
         (lifecycle == X86_CORE_MACHINE_STOPPED || lifecycle == X86_CORE_MACHINE_PAUSED);
 }
 
+/* Machine owner only, during device programming. Lend 64 KiB at
+ * A0000 until the next change or reset. NULL restores legacy decode. */
+void x86_nxvm_board_set_vga_window(x86_nxvm_board_state *board, lib_u8 *window)
+{
+    x86_video_set_window(board->shared_vadp->chip, window);
+}
+
 lib_status x86_nxvm_board_copy_vga_palette(const x86_nxvm_board_state *board,
     lib_u32 rgb[X86_VIDEO_PALETTE_ENTRIES])
 {

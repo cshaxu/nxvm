@@ -102,6 +102,7 @@ typedef struct x86_video_data {
 
 struct x86_video {
     x86_video_data data;
+    lib_u8 *window;
 };
 
 

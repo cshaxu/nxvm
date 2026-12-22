@@ -334,6 +334,10 @@ lib_status x86_nxvm_board_mouse_receive_relative(x86_nxvm_board_state *board,
 lib_status x86_nxvm_board_service_ata_dma(x86_nxvm_board_state *board, lib_u8 *staging, lib_size capacity,
     lib_status (*transfer)(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes),
     void *context, lib_bool *serviced);
+/* Machine owner only, during device programming. Lend 64 KiB at
+ * A0000 until the next change or reset. NULL restores legacy decode. */
+void x86_nxvm_board_set_vga_window(x86_nxvm_board_state *board, lib_u8 *window);
+
 /* Paused or stopped. Extended indexed scanout shares the physical VGA DAC. */
 lib_status x86_nxvm_board_copy_vga_palette(const x86_nxvm_board_state *board,
     lib_u32 rgb[X86_VIDEO_PALETTE_ENTRIES]);
