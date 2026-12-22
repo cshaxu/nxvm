@@ -3,6 +3,7 @@
 /*
  * Adapt Core execution/reset to Common's sole worker and control queue.
  */
+#include "lib/types/atomic_interface.h"
 #include "lib/types/types_interface.h"
 
 

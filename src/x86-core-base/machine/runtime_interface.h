@@ -1,6 +1,7 @@
 #ifndef X86_CORE_MACHINE_RUNTIME_H
 #define X86_CORE_MACHINE_RUNTIME_H
 
+#include "lib/types/atomic_interface.h"
 #include "lib/types/types_interface.h"
 #include "x86-core-base/machine/execution_provider_interface.h"
 

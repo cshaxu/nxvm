@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "runner_failure_fixture.h"
 #include "x86-nxvm/machine/machine_private.h"
 

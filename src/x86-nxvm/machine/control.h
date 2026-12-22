@@ -1,5 +1,6 @@
 #ifndef X86_NXVM_MACHINE_CONTROL_H
 #define X86_NXVM_MACHINE_CONTROL_H
+#include "lib/types/atomic_interface.h"
 #include "lib/types/types_interface.h"
 
 #ifdef __cplusplus

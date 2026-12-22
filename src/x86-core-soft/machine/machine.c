@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "x86-core-base/machine/interrupt_interface.h"
 #include "lib/types/types_interface.h"
 

@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "x86-core-base/machine/firmware_bus_interface.h"
 
 struct x86_core_machine_firmware_context {

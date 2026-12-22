@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file_interface.h"
