@@ -3,7 +3,7 @@
 #include "../../support/profile_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "../../../x86-nxvm/board-base/support/controller_fixture_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include <stdio.h>
 
 #include <windows.h>

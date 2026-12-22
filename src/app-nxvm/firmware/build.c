@@ -1,6 +1,6 @@
 /* Copyright 2012-2026 Neko. */
 /* Offline construction only: no Core or machine instance is linked here. */
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "lib/types/file_interface.h"
 #include "lib/storage/file_interface.h"
 #include "x86-debug/xasm32/xasm32_interface.h"

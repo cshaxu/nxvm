@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/base/sync_interface.h"
 #include "test/x86-nxvm/setup/session_ini_interface.h"
 #include "test/x86-nxvm/machine/support/nxvm_presentation_capture_interface.h"

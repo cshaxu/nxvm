@@ -1,6 +1,6 @@
 #include "x86-debug/product/protocol_interface.h"
 #include "emulator/machine/machine_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include <stdio.h>
 
 #include "lib/base/sync_interface.h"

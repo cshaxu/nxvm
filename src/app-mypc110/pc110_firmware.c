@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-mypc110/pc110_firmware_interface.h"
 #include "app-mypc110/pc110_config_interface.h"
 

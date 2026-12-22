@@ -1,3 +1,5 @@
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "lib/audio/pcm/stream_interface.h"
 #include "x86-ibmpc/product/command_provider_interface.h"

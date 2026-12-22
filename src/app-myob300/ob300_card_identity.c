@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-myob300/ob300_card_identity.h"
 #include "app-myob300/ob300_card_image.h"
 

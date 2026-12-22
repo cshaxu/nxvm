@@ -1,5 +1,7 @@
 /* External, embedded-BIOS qualification; earlier observation modes remain
  * available for manual investigation through this same execution harness. */
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "app-mypc110/pc110_plan_interface.h"
 #include "app-mypc110/pc110_cmos_interface.h"
 #include "app-mypc110/pc110_firmware_interface.h"

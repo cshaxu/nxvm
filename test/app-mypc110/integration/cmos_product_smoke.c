@@ -1,6 +1,7 @@
 #include "lib/storage/file_interface.h"
 #include "lib/types/file_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "test/setup/console_process_interface.h"
 #include <windows.h>
 

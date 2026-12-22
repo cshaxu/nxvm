@@ -1,6 +1,7 @@
 /* Bounded observation of the deployed EXE and its unchanged adjacent INI.
  * Captures are diagnostic evidence, never an automatic boot-success verdict. */
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include "test/setup/console_process_interface.h"

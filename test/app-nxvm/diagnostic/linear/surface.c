@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "surface.h"
 
 static lib_status query(void *owner, lib_u32 address, lib_size bytes,

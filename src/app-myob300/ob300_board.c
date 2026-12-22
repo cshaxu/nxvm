@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-myob300/ob300_board_interface.h"
 #include "app-myob300/ob300_chipset.h"
 #include "app-myob300/ob300_display.h"

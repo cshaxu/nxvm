@@ -1,3 +1,4 @@
+#include "lib/types/text_interface.h"
 #include "test/x86-nxvm/setup/cmos_seed_interface.h"
 #include VM_PRODUCT_BINDING_HEADER
 #include <stdio.h>

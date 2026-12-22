@@ -1,4 +1,5 @@
 /* Copyright 2012-2026 Neko. */
+#include "lib/types/memory_interface.h"
 #include "app-mypc110/pc110_pcic_interface.h"
 
 static lib_status mypc110_pcic_memory_refresh(mypc110_pcic *pcic)

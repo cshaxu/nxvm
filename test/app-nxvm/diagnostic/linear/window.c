@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "probe.h"
 #include "emulator/machine/machine_interface.h"
 #include "lib/kvm-window/window_interface.h"

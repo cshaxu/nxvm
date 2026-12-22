@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-mypc110/pc110_pcic_interface.h"
 #include "lib/types/test_interface.h"
 

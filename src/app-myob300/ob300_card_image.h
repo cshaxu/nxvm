@@ -1,7 +1,7 @@
 #ifndef MYOB300_CARD_IMAGE_H
 #define MYOB300_CARD_IMAGE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #define MYOB300_CARD_BOOT_BYTES 0x800000u
 #define MYOB300_SYSTEM_CARD_BYTES 0x1000000u

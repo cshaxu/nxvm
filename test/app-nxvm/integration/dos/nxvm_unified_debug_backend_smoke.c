@@ -1,6 +1,6 @@
 #include "x86-debug/product/protocol_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include <stdio.h>
 #include "test/x86-nxvm/setup/session_ini_interface.h"
 

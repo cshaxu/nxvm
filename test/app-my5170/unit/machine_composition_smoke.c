@@ -1,6 +1,6 @@
 #include "x86-nxvm/board-base/pc_at_rom_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
 
 #include "../../x86-nxvm/board-base/composition/composition_fixture_interface.h"

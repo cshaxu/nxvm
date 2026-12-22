@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-mypc110/pc110_ec_mailbox_interface.h"
 
 #define MYPC110_EC_DATA_PORT 0x15e8u

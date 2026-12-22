@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "../../support/profile_interface.h"
 #include "app-nxvm/product_binding_interface.h"
 /* Repository guest firmware and synthetic media only; no external asset files. */

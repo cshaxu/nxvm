@@ -1,3 +1,4 @@
+#include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "app-mypc110/product_card.h"
 #include "lib/types/file_interface.h"

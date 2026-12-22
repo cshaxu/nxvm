@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-mypc110/pc110_font_interface.h"
 
 static lib_status mypc110_font_query(void *owner, lib_u32 physical,

@@ -4,7 +4,8 @@
 #include "lib/types/file_interface.h"
 #include <wchar.h>
 
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 
 /* Native observation fixture for one owned child. JS owns media preparation,
  * polling, PNG encoding and evidence. No desktop is ever switched to. The

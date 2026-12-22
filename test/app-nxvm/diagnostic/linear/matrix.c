@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "probe.h"
 #include "lib/types/win32/clock_interface.h"
 

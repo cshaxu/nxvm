@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "app-mypc110/product_context.h"
 #include "app-mypc110/pc110_plan_interface.h"

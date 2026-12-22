@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "../../../x86-nxvm/machine/support/session_checks_interface.h"
 #include "../../support/profile_interface.h"
 #include "app-nxvm/product_binding_interface.h"

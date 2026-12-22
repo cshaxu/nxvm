@@ -2,7 +2,7 @@
 #include "../../../x86-nxvm/machine/support/session_checks_interface.h"
 #include "../../../x86-nxvm/machine/support/guest_input_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include <ctype.h>
 #include <stdio.h>
 

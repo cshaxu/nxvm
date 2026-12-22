@@ -3,7 +3,7 @@
 #include <windows.h>
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include <stdio.h>
-#include "lib/types/types_interface.h"
+#include "lib/types/text_interface.h"
 
 #include "test/x86-nxvm/machine/support/nxvm_presentation_capture_interface.h"
 #include "test/x86-nxvm/setup/session_ini_interface.h"

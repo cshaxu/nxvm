@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-nxvm/machine_config_interface.h"
 
 static lib_i32 vm_profile_default_descriptor_validate(

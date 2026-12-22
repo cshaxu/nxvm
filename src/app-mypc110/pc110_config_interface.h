@@ -1,7 +1,7 @@
 #ifndef MYPC110_CONFIG_INTERFACE_H
 #define MYPC110_CONFIG_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/chips/vl82c420/vl82c420_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 

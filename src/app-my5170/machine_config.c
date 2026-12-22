@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-my5170/machine_config_interface.h"
 
 static lib_i32 vm_profile_ibm_5170_descriptor_validate(

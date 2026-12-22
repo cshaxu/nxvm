@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-myob300/ob300_card.h"
 #include "x86-core-base/machine/memory_interface.h"
 

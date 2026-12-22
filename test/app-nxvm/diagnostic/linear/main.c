@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "probe.h"
 
 static void run_to_halt(x86_core_machine *machine)
