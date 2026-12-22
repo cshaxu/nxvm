@@ -83,7 +83,63 @@ org 100h
     jne failed
     cmp byte [es:0xffff],0x29
     jne failed
+    ; Only the selected bank is visible while PCI memory decode is on.
+    mov dx,0xcf8
+    in eax,dx
+    push eax
+    mov eax,0x80001804
+    out dx,eax
+    mov dx,0xcfc
+    in al,dx
+    push ax
+    and al,0xfd
+    out dx,al
+    mov byte [es:0],0x95
+    pop ax
+    out dx,al
+    mov dx,0xcf8
+    pop eax
+    out dx,eax
+    cmp byte [es:0],0x61
+    jne failed
     pop es
+    ; Six-bit VGA DAC, BGR palette and the last valid entry.
+    mov ax,0x4f08
+    mov bx,0x0800
+    int 0x10
+    cmp ax,0x014f
+    jne failed
+    mov ax,0x4f08
+    mov bl,1
+    int 0x10
+    cmp bh,6
+    jne failed
+    push di
+    mov di,buffer+256
+    mov dword [di],0x00331122
+    mov ax,0x4f09
+    mov bx,0x80
+    mov cx,1
+    mov dx,255
+    int 0x10
+    cmp ax,0x004f
+    jne failed
+    mov ax,0x4f09
+    inc cx
+    xor bx,bx
+    int 0x10
+    cmp ax,0x014f
+    jne failed
+    mov dword [di],-1
+    mov ax,0x4f09
+    mov bl,1
+    dec cx
+    int 0x10
+    cmp ax,0x004f
+    jne failed
+    cmp dword [di],0x00331122
+    jne failed
+    pop di
     mov ax,0x4f02
     mov bx,0xc101
     int 0x10
@@ -241,6 +297,12 @@ org 100h
     int 0x10
     pop di
     cmp ax,0x4f
+    jne failed
+    ; Stereo is not advertised. Unsupported operations must not flip.
+    mov ax,0x4f07
+    mov bx,3
+    int 0x10
+    cmp ax,0x014f
     jne failed
     mov ax,0x4f07
     mov bx,0x82
@@ -424,6 +486,23 @@ flat:
     mov ss,ax
     lea esp,[ebp+0xf000]
     call word far [ebp+pminit]
+    ; Use a real 16-bit data selector for ES:DI in the relocated entry.
+    push es
+    push edi
+    mov ax,32
+    mov es,ax
+    mov di,0x1e00
+    mov ax,0x4f00
+    call word far [ebp+pmcall]
+    cmp ax,0x4f
+    jne idle
+    cmp word [es:di+16],32
+    jne idle
+    mov di,[es:di+14]
+    cmp word [es:di],0x101
+    jne idle
+    pop edi
+    pop es
     mov ax,0x4f03
     call word far [ebp+pmcall]
     cmp ax,0x4f

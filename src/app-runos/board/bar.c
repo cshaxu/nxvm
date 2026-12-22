@@ -70,6 +70,8 @@ lib_status runos_pci_move(runos_pci_bus *bus, runos_pci_bar *bar, lib_u32 value,
         if (status != LIB_STATUS_OK) return status;
     }
     bar->base = base;
+    if (enabled != bar->enabled && bar->decode_changed)
+        bar->decode_changed(bar->owner, enabled);
     bar->enabled = enabled;
     return LIB_STATUS_OK;
 }

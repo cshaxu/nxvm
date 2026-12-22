@@ -16,6 +16,7 @@ typedef struct runos_pci_bar {
     lib_bool io;
     lib_bool prefetch;
     void *owner;
+    void (*decode_changed)(void *owner, lib_bool enabled);
     x86_core_machine_port_provider ports;
 } runos_pci_bar;
 

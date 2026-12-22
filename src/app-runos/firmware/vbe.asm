@@ -210,18 +210,24 @@ info:
     pop di
     mov dword [es:di],'VESA'
     mov word [es:di+4],0x0300
+    ; Protected callers supply a data selector for the relocated ROM.
+    mov ax,cs
+    cmp byte [cs:pm_info+18],1
+    jne .pointers
+    mov ax,[cs:pm_info+16]
+.pointers:
     mov word [es:di+6],brand
-    mov [es:di+8],cs
+    mov [es:di+8],ax
     mov word [es:di+14],numbers
-    mov [es:di+16],cs
+    mov [es:di+16],ax
     mov word [es:di+18],256
     mov word [es:di+20],0x0300
     mov word [es:di+22],brand
-    mov [es:di+24],cs
+    mov [es:di+24],ax
     mov word [es:di+26],product
-    mov [es:di+28],cs
+    mov [es:di+28],ax
     mov word [es:di+30],revision
-    mov [es:di+32],cs
+    mov [es:di+32],ax
     popad
     jmp ok
 
