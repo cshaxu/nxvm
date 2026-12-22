@@ -76,9 +76,25 @@ Compare shutdown at matching dwell times. No technical credit here.
 T608 S8 handback verified at 06e36772c. Four product gates, RunOS
 structure, links and whitespace required before push.
 
-## Suspended packet
+## Active packet
 
-NXVM T608 S8 owns full qualification. Restore the selector when RunOS resumes.
+### M1 T25 S17 reliability and retirement
+
+Identifier Mode: Continuing after S16, T608 S8 and Td S9 1450d90af.
+Owner requests the [remaining sequence](../proposals/m1-native-devices.md#s17-reliability-and-retirement).
+P1 admission, P2 trace and repair, P3 tests and preview, P4 evidence,
+split by actual ownership. Inspect RunOS display, host, add-on, firmware,
+diagnostics, controls, tests and active guidance. Keep ABI, five disks,
+existing drivers and frozen peers. No unapproved media edits.
+Use the guide, execution, source policy, architecture, coding, UI,
+[display](../etc/display-firmware.md), performance and T25 evidence.
+Require first failure state, guest and published pixels, S5, XP work
+area and DPI, capture, fullscreen and mode changes. Sweep stale ATI
+and shortcut assumptions. Report causes, unresolved events, costs and
+size. Use installed Overlay, 275 GiB floor, no backup, Windows full
+with RunOS integrations only, preview, seven checks and remote.
+Stop on unexplained failure, coverage loss or resource pressure.
+Keep S8 pending.
 
 [T25 S16 mouse capture](../history/M1-T25-native.md#s16-mouse-capture) closed after 7ffd997bf. S8 pending.
 
