@@ -73,26 +73,7 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-### M5 T608 S2 peer library refresh
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Corrective after T608 S1 d554d0688 by owner request. |
-| Admission And Approval | Owner approves unchanged import of the S12 audited peer snapshot. |
-| Objective | Adopt c2ebfb5d presentation, PCM, console and MIDI fixes at identical paths. |
-| Non-goals | No later peer changes, guest negotiation, automatic App adoption, new queues, release version change or Linux builds. |
-| Reference Baseline | 56d5a2cda and [task record](../history/M5-T608-viewport.md). |
-| Candidate Proposal | [Viewport contract](../history/M5-T608-viewport-proposal.md). |
-| Files And ABI Surface | Shared Lib and Emulator source and matching tests. Rebuild Session consumers. NXVM pin and records. NXVM, MyNES, MyRaidenII and runos own their publications. |
-| Applicable Rules | [Guide](../README.md), contributing, execution, architecture, coding, documentation and source policy. |
-| Verification | Compare eight trees, manifests and changed API references. One full Windows delivery across both ABIs and x64 integrations. |
-| Expected Markers | Fixed default, adaptive coalescing, pending consumption during drag, freeze withdrawal and source isolation. |
-| Asset Needs | Existing assets only, 275 GiB free floor, stable slots. |
-| Reporting Requirements | Snapshot and final trees, seven checks, timing, receipts, cleanup and verified remote. |
-| Stop Conditions | Unreviewed drift, stale consumer, space pressure or failed qualification. |
-| Exit Criteria | 17 releases and preview, closed review, clean master and verified push. |
-| Original Owner Request | Append S2 to T608 to synchronize the reviewed trees and return to RunOS S13. |
-| Similar-Issue Sweep | Window platforms, UI, Session, providers, test doubles and manifests. |
+None.
 
 ## Status
 
@@ -117,13 +98,13 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | M5 Td S191 | Owner queued [three Shared candidates](QUEUE.md#pending-m5-product-work) ahead of independent x87 on 2026-12-15. Reviewed S190, transferred scoped debt and checked proposal links, governance, LF and P57. No numeric admission or release change. |
 | T597 | Closed through [S2](../history/M5-T597-memory-routing.md#s2-common-transaction-qualification). PC 0597 and [19 releases](../etc/evidence/t597-s2.md) verified. Shared routing and DMA preflight accepted. Preserve Soft timing, P57 and the [queued performance controls](QUEUE.md#pending-m5-product-work). |
 | T598 | [WHP exits and scheduling](../history/M5-T598-whp-io.md) closed through S2. PC 0598 [qualification](../etc/evidence/t598-s2.md) complete. Preserve scalar and idle limitations. |
-| T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
+| T599 | [Linear display qualification](../history/M5-T599-linear-display.md) previously closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
 | T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. That acceptance used SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
-| T608 S1 | [Shared viewport](../history/M5-T608-viewport.md#s1-closure) closed through S1. Full Windows delivery accepted at 0ae5c5ec1. |
+| T608 | [S2 synchronized](../history/M5-T608-viewport.md#s2-closure). [Shared viewport](../history/M5-T608-viewport.md#s1-closure) closed through S1. Full Windows delivery accepted at 0ae5c5ec1. |
 | T607 | [Stable workspaces](../history/M5-T607-workspaces.md#s1-closure) closed after joint Windows delivery. |
 | T605 | [T605 closure](../history/M5-T605-app-workloads.md#owner-closure) after S8 P8 ab35b113e. Includes the [S5 allocation correction](../history/M5-T605-portable-tests.md). 17 releases plus preview. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |

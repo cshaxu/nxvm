@@ -112,3 +112,33 @@ P1 corrective admission, runos P2 suspend selector, Shared P3 exact import, NXVM
 | Exit Criteria | 17 releases and preview, closed review, clean master and verified push. |
 | Original Owner Request | Append S2 to T608 to synchronize the reviewed trees and return to RunOS S13. |
 | Similar-Issue Sweep | Window platforms, UI, Session, providers, test doubles and manifests. |
+
+## S2 closure
+
+P1 4d05c52f1 admitted S2, P2 a7b61c993 suspended the RunOS selector.
+P3 a94812a6f and P4 64ad2972a synchronized and pinned the reviewed
+SoftPC feature/window-viewport commit c2ebfb5d1e07c71961ac7e47c5c1214b5a3d56a6.
+Eight tree IDs match, 322 manifest entries verified. Only the Lib pair
+changed (23 files, +837/-679). No sibling writes or RunOS code changes.
+
+Seven checks from the [peer audit](../../runos/history/M1-T25-native.md#s12-peer-library-audit)
+were reviewed against the same bytes. Constructors own sink validation.
+Window owns presentation. MIDI uses its common parser. The extraction
+preserves 38 function bodies with a slightly higher aggregate branch
+count. PCM control and console retry remain explicit. Do not extrapolate
+peer frame costs to NXVM. Matched tests and white-box registrations stay
+with their respective components.
+
+Windows full run-ee733cc4-878a-4e86-8a4b-8b8a3b490533 built in 108.047 s,
+published via run-dd36f741-dc90-465f-a8e5-380018789f30 and stopped
+after 234.142 s. Concurrent build-environment created build-contract-x64
+between two cleanup directory reads. The link guard rejected the new
+entry. The owner removed it. Keep this scheduler race for follow-up.
+Unchanged resume run-35476da0-cc67-4778-976d-0ef66726564c passed
+repository.build-cleanup in 4.62 s. No second build or publication.
+Resume 172.055 s including 166.123 s testing. Full receipt covers
+1,559 checks (1,477 execution entries and 82 equivalents, 172 batches).
+P5 a9180f3eb (13 PC), P6 30aa9d53f (2 MyNES), P7 7263fc74d
+(2 MyRaidenII), P8 0ba44e200 (RunOS preview) delivered via
+run-ec767c43-08fe-476b-a8b8-3b74f0628216. No guest media work.
+Stable caches and receipt evidence retained. Resume RunOS S13.
