@@ -671,6 +671,32 @@ Each active packet names its temporary directory, owner, time/size/no-progress
 budgets and cleanup. Do not hide task logs, probes, screenshots, copied media
 or research in any of these directories. Reusable tooling belongs in tracked tools/test.
 
+### Stable scratch paths and handle lifetime
+
+For every App and Shared build, test, diagnostic and delivery round, default
+to `build/current/` for disposable output. Reuse the same directory and
+filenames across rounds and retries. Use stable subpaths for incompatible
+configurations, owners and concurrent slots, for example
+`build/current/runos/x64/slot-0/`. Reuse a slot once its previous users
+have exited. Avoid new directories keyed by task, timestamp, attempt or
+random ID. Record exceptions for required isolation, tool constraints,
+product media rules or immutable evidence. Keep persistent build trees,
+caches and published files at their established locations.
+
+Before reuse, verify ownership and preserve required evidence. Truncate
+or replace spent outputs in place. Remove stale files that could affect
+discovery or be mistaken for fresh results. Never share a writable slot
+between live jobs or clear the entire shared scratch root.
+
+Limit Windows handle and memory pressure during long sessions. Close
+owned files, streams, pipes, mappings and process handles as soon as their
+last consumer finishes, including on error paths. Reap owned children.
+Path reuse alone cannot release handles. After evidence transfer, remove
+spent temporary files at the earliest safe stage boundary using the scoped
+cleanup procedure below. Do not wait for S or T closure. Report locked
+paths and their owners, then retry cleanup after release. Do not create
+a succession of new paths to work around a locked file.
+
 Every build, test, diagnostic or delivery round owns its temporary files
 across all Apps and Shared. Before starting, identify the exact scratch
 paths, owner and byte budget. Check free space against peak simultaneous
