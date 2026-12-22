@@ -176,6 +176,15 @@ static void exercise(lib_bool halt, lib_bool audit)
         runos_heartbeat_set(&engine.clock, LIB_FALSE);
     }
     const emulator_machine_driver driver = runos_driver(&engine);
+    if (halt && !audit) {
+        /* A terminal settlement error must survive delivery to the monitor,
+         * but the following boot owns a fresh diagnostic. */
+        engine.clock.status = LIB_STATUS_LIMIT_EXCEEDED;
+        lib_test_assert(!driver.run(&engine));
+        lib_test_assert(lib_text_find_substring(engine.failure, "settle status") &&
+            lib_text_find_substring(engine.failure, "BAR0"));
+        lib_test_assert(driver.reset(&engine) && !engine.failure[0]);
+    }
     emulator_machine *host;
     lib_test_assert(emulator_machine_create(&host, &driver) == LIB_STATUS_OK);
     controls(host, &engine, halt, audit);

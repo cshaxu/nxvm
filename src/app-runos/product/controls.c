@@ -69,6 +69,8 @@ static void note_runtime(void *context, emulator_session_machine_state prior,
     emulator_product_monitor_provider_note_runtime(context, prior, completed, out);
     const emulator_product_monitor_provider *monitor = context;
     runos_engine *engine = monitor->context;
+    if (completed == EMULATOR_SESSION_MACHINE_ERROR && engine->failure[0])
+        (void)lib_c_snprintf(out->text, sizeof(out->text), "Machine error. %s\n", engine->failure);
     if (prior != EMULATOR_SESSION_MACHINE_RUNNING) return;
     if (completed == EMULATOR_SESSION_MACHINE_STOPPED && engine->power && engine->power->shutdown)
         (void)lib_c_snprintf(out->text, sizeof(out->text), "%s power off. Machine stopped.\n",

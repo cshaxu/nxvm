@@ -8,7 +8,7 @@ guest output. No CPU speed control or host drive discovery in the first machine.
 Use the same machine and input path across Console and Window. In VGA text
 mode publish both character cells with attributes and a rendered window frame.
 In graphics mode publish pixels to Window and show status in Console. Use the RunOS
-Ctrl+Alt bindings for P (pause/resume), F (switch Console / Window), D (guest
+Ctrl+Alt bindings for P (pause/resume), I (switch Console / Window), F (toggle fullscreen), D (guest
 Ctrl+Alt+Delete) and M (release Window capture). With no captured pointer
 M has no effect. Losing focus clears pressed keys, buttons and motion
 state while keeping valid mouse capture. Pause or Ctrl+Alt+M releases it.
@@ -28,4 +28,4 @@ Confirm guest pixels in the visible client after asynchronous consumption.
 [Window ACK](../../nxvm/etc/evidence/t599-s1.md) alone does not establish paint.
 Test delayed consumption, mode changes and retirement during shutdown.
 
-During host integration, implement [window-following resolution](../etc/display-firmware.md#window-following-desktop). Verify the actual guest mode and visible frame separately from interim host scaling. Preserve the offline first desktop without additions.
+With RunGuest and RunVid, use [window-following resolution](../etc/display-firmware.md#window-following-desktop). Verify the actual guest mode and visible frame separately from one-to-one cropping and black borders during drag. Preserve the offline first desktop without additions.

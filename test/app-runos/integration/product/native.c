@@ -604,6 +604,6 @@ int wmain(int argc, WCHAR **argv)
     if (sp2) lib_c_printf("SP2 workspace desktop verified\n");
     else if (linear) lib_c_printf("Linear RGB and CF9 verified\n");
     else if (graphics) lib_c_printf("Native graphics verified\n");
-    else lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAF, CAD, CAP and quit\n%s", screen);
+    else lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAI, CAD, CAP and quit\n%s", screen);
     return 0;
 }

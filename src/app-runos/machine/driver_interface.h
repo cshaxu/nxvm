@@ -55,6 +55,8 @@ typedef struct runos_engine {
     lib_bool indexed_window;
     lib_bool halted;
     runos_heartbeat clock;
+    /* Executor writes only on terminal failure. Read after the state transition. */
+    char failure[256];
 } runos_engine;
 
 /* Once per zero-initialized engine. Release only after the executor joins. */

@@ -3,7 +3,7 @@
 [S8 implementation](../history/M1-T25-native.md#s8-standard-display) supersedes the historical ATI design below.
 
 M1 T25 S1 P12, architecture only. Extends [Rage Pro PCI](rage-pro-pci.md)
-and [automatic first desktop](../proposals/m1-native-devices.md#automatic-first-desktop).
+and [display decision ledger](../proposals/m1-native-devices.md#display-decision-ledger).
 No new ROM authorization, adapter selection, driver delivery or guest pass.
 Research references only under the [source policy](operations/policy/source-policy.md).
 SeaBIOS rel-1.16.3 (LGPLv3), vendor interface documentation and Windows
