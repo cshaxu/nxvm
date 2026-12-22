@@ -48,19 +48,7 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 
 ## Active packet
 
-### M1 T25 S16 focus retention
-
-Identifier Mode: Continuing T25 after S15 and NXVM T608 S7 adc03da77.
-Owner requests retaining valid mouse capture on RunOS focus loss.
-P1 admit, P2 select the UI option, check native input and publish,
-P3 evidence. Scope RunOS controls, native product integration, UI
-and task records. No ABI, shared tree, INI or guest changes. S8 pending.
-Use guide, shared execution, architecture and coding, UI, source policy,
-[display](../etc/display-firmware.md) and [S15](../history/M1-T25-native.md#s15-event-driven-viewport).
-Check all capture paths and stale release expectations. RunOS full
-Windows delivery, focus loss after Shift, lowercase echo with retained
-capture, explicit release, frozen identity, preview digest and remote.
-Stop on ownership or coverage drift. Report timing, size and limitations.
+[T25 S16 mouse capture](../history/M1-T25-native.md#s16-mouse-capture) closed after 7ffd997bf. S8 pending.
 
 [T25 S15 event-driven viewport](../history/M1-T25-native.md#s15-event-driven-viewport) closed after 9b64ba335. S8 pending.
 

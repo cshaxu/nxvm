@@ -1154,3 +1154,25 @@ and board regression with one joint gate. RunOS src +78/-22, tests
 +31/-1, EXE 763032 to 765221 bytes. Removed 6206151 scratch bytes
 after exit. RunOS retains two captures and eleven logs in build/t25/s15
 until T25 review. Five VHDs, 276.16 GiB free. S8 remains pending.
+
+## S16 mouse capture
+
+P1 20ac67cb0, P2 7ffd997bf after adc03da77. One UI initializer
+enables retention. No new branch, shared change, guest code or INI.
+The existing window owns button, modifier and motion reset and actual
+capture loss. The private desktop test posts focus loss while Shift
+is held, observes Ver, checks retained capture after paint and exercises
+manual release. No physical foreground takeover test.
+
+90d2df62 and aa1f5f53 timed out waiting for mode 13h colors. Isolated
+graphics passed. The probe now locates and exposes replacement windows
+as in linear mode, with unchanged RGB, guest checkpoints and deadlines.
+Exact original race unconfirmed. No duplicated rendering or new test.
+Windows RunOS b7f9d783-36c7-433f-bf49-61ff501823be passed all 21
+integrations plus units and governance in 37.539 s, build 6.149 s,
+tests 20.796 s. Native 4.392 s, graphics 3.380 s. Preview SHA-256
+274bbc9d834e02a389d035ad346dcf3c9c8724577c5d6bdf2fb23794948aa5f7.
+No other release, disk or test scope changed. Git handoff interpreted
+a pending output array as an unpublished parent. Verified receipt inputs,
+digest, index, parent, tree and remote directly without changing evidence.
+No new scratch retained. S8 remains pending.
