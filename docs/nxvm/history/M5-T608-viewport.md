@@ -301,3 +301,124 @@ ABIs. No repeat guest benchmarks. Removed both temporary training
 logs and verified training scratch removal. Keep current PGO,
 Ninja, ccache and acceptance receipts. About 276 GiB free.
 S5 closes without changing the pending NXVM queue.
+
+## S6 Base and window policy
+
+Starting at 256c2bc68, P1 6c920c5a6 and P2 875887407 admitted and
+corrected the sequence. Shared P3 a810f6b3d imported only SoftPC
+a9e60bc7c79ec4602dc745a04fa1a991adc8c4ac. NXVM P4 8dff246a2 pinned
+the result. 341 files matched the source blobs and 333 manifest entries
+matched their SHA-256. No replay of 35df4c8df or 8b89a8f74.
+
+| Root | Matching Git tree |
+| --- | --- |
+| src/emulator | f3b302067c0e98763bd1ef14e3fd689670a47f1c |
+| src/lib | b061bd83d2d9b69dbd22a708b63ba9cbf4534236 |
+| src/x86-debug | 0f8e7d72975f5e4d7ca8831e28ed306e74ec4b26 |
+| src/x86-ibmpc | 1825a3bdaee97c15803bf6081be40767a304ba55 |
+| test/emulator | 46c241022634f813a4770ac6feda794c674e3dae |
+| test/lib | efddd5186dc58215af4b2de671b6f78baa10a2b4 |
+| test/x86-debug | 9373954a0f5148e2296eaaef7d6d30eaeacbf043 |
+| test/x86-ibmpc | ef23219f91b2e77c0f5cb90cc961076b61b62ddf |
+
+### S6 quality review
+
+- Performance. The private desktop probe used the published preview,
+  installed disks in Overlay, real window messages and GDI readback.
+  Window results below measure presentation, not a GDI speedup claim.
+- Complexity. Counting C decisions including short circuit and ternary
+  operators without macro expansion, Base fell from 292 to 275 (peak
+  23 to 17), Win32 window 539 to 538 (peak 30 in message/frame handling).
+  Four production roots 7097 to 7079, unchanged peak 263 in gettoken.
+  Outer CMake adds no conditional branch.
+- Ownership. One private display rectangle serves paint, cursor, damage
+  and pointer mapping. Base selects clock, input, process, SHA and sync
+  sources per platform. No new application rendering or input path.
+- Size. Import 52 files, production +200/-150, tests +224/-109 with
+  manifests. Outer test checker +3/-2, zero outer production changes.
+- Dependencies. No external input adapter consumer. Outer ownership
+  passes canonical relative paths and existing source bytes. Shared
+  character fixture restricted to the two keyboard decode tests.
+  No external build root in isolated command graphs.
+- Tests. Empty package workspace contained just the eight roots.
+  Release inventories lib/emulator/debug/IBM PC 80/23/12/10.
+  Built and ran capture contract, UI composition, debug output and
+  product entry there. Full corpus ran through repository qualification.
+  Keep the known four equivalent console broker cancel fault arguments
+  for coordinated peer maintenance. Other numbered KVM faults unchanged.
+- Efficiency. First cached build 158.409 s, published in 0.405 s.
+  7529406c failed on outer absolute paths. Corrected at the receiver
+  and passed the fixture negatives. Changed checker invalidated resume.
+  ed0b7777 built in 11.451 s, both native probes exited 0xC000013A.
+  Source of interruption unknown. ad458047 ended without a receipt.
+  The replacement Node runtime invalidated old commands. After 1e3673d3
+  rediscovered stale paths, cleared only obsolete Node CMake entries.
+  005a9cb7 built in 14.937 s, discovery 51.484 s, publication 0.359 s.
+  Preserved PC110 cycle POST 102 (d92cec49) and interrupted slot failures.
+  afd7ed8a resumed without a rebuild. After child exit verified six
+  interrupted workspaces and removed stale PID 31044 scratch only.
+  No timeout, checkpoint, guest timing or profile edits.
+
+### S6 receiver audit
+
+PC family startup zeroes its definition before the shared factory.
+MyNES and MyRaidenII initialize the composition options by designation.
+RunOS uses the zeroed Emulator options and Ctrl+Alt+A opt-in. All
+start Fixed with release on focus loss, no INI change. The Win32
+capture contract and retirement, UI composition and IBM PC entry
+cover the policy chain. Repeated deactivate and focus loss clear keys,
+buttons and motion baseline even when valid capture is retained.
+Capture transfer, explicit release, freeze, failure and destruction
+still release. No background reacquisition. Instrumented tests cover
+transfer and retention, not manual physical foreground testing.
+
+XP and SP2 on the released preview passed 800x600 to 625x442,
+1000x442, 625x615, 1000x635 and 930x635 in one sizing loop each.
+96x128 origin fingerprints stayed 2d404481 and f594f2b8 respectively,
+with zero nonblack pixels outside the old frame. The moving guard
+suppresses intermediate requests in code. No live request counter.
+After release, (845,583) first/last changed at XP 54.103/84.253 ms
+and SP2 66.214/66.214 ms. Prior single first-change observations
+84.094 and 47.564 ms respectively. No statistical inference.
+Both maximized twice at 1280x649, restored 800x600, switched Fixed
+and Adaptive, traversed 1101x571 and 996x615, opened Start, returned
+to 1024x768 and powered off through S5. First maximize 2250 ms
+observation cost XP 453.1 and SP2 140.6 ms process CPU. Whole scripted
+sessions including deliberate waits took 88.687 and 88.609 s.
+Input scaling, absolute reset, cursor and dirty regions rely on
+the capture contract rather than per-pixel guest cursor tracing.
+
+### S6 delivery
+
+Full Windows x86/x64, Soft and selected WHP, cached PGO inputs
+retained without a new training run. Publication ecd75174.
+Final resume run-1d5f6bd5-1853-42da-8dc7-e3846093cbd5 passed in
+139.946 s including 133.219 s test phase. Across 172 batches,
+unit 1289 + 68 equivalent (652.313 s), integration 164 (740.652 s),
+checks 24 + 14 equivalent (62.337 s). These are cumulative batch
+seconds including resumed successes, not wall times. No Linux run.
+Local scratch removed after consumption. Keep receipts and build caches.
+
+P5 Shared 16e15929b, P6 NXVM 6cf798fc2, P7 MyNES 45fa1359a,
+P8 MyRaidenII c0d58e473 and P9 RunOS 147c7f755.
+
+| Published path | SHA-256 |
+| --- | --- |
+| assets/nxvm/nxvm_0_5_0600_x64.exe | a463d3aa208691c5e39856295115aa815f956a62a2e8770bf21640bf4ad36bee |
+| assets/nxvm/nxvm_0_5_0600_whp.exe | c2d47db263b70666dadf5f65e3c5657a23784379d13049c598c240419a41bf38 |
+| assets/mypc110/mypc110_x64.exe | d8a4db1e3b4016dce32c381239c8dcc2e87735e8fdc43c44a01c48cbfcf10f49 |
+| assets/mypc110/mypc110_whp.exe | e2373d4e2ad7610d232ec8ef953125c9018cd4367659ffcac0203d8f5d99d8cd |
+| assets/myob300/myob300_0_5_0600_x64.exe | b649198afa7101f234d75296f7e1fe1658049dec33e792f5b87a732339ae27a8 |
+| assets/myob300/myob300_0_5_0600_whp.exe | 69b4930162dc5c2acbfe910dede14242eff0466821cc0d44f9fadb8aa5a3c193 |
+| assets/mynes/mynes_0_0_0044_x64.exe | f75b73a681c14978ce9ffe2de95eb00c36b92ab5df5c432d4aee90f3cc1a0612 |
+| assets/myraidenii/myraidenii_0_0_0007_x64.exe | 1dd5271f4650e6b7e74d9b4fa35ac034c44abece2362c623cac8dfa429760e25 |
+| assets/my5160/my5160_0_5_0600_x64.exe | 0e54a473aa00ef08b4c817d84ee53e61dc76495726a90e9c145b1304b2db6ce1 |
+| assets/my5170/my5170_0_5_0600_x64.exe | 4505bf31100869fa61488553ab27b11fb03bfdaa98f2e5887d4601bf521e7186 |
+| assets/runos/runos.exe | 6993bc658985692f9b6a91014e3612039e23eedcfc869aecf31dfd163dbab9a7 |
+| assets/nxvm/nxvm_0_5_0600_x86.exe | d266436188af469888e3d9ca07f258294289a29f1bd5a73f74d7c38a46ad3df2 |
+| assets/mypc110/mypc110_x86.exe | 2cd837548288949d91b3d0920978726847342abc965743844777abbc93cb45b1 |
+| assets/myob300/myob300_0_5_0600_x86.exe | 592693aa51702b1c734f3980676da4c76786addc2fbaba193fd52bde3cb78a62 |
+| assets/mynes/mynes_0_0_0044_x86.exe | 47c3bda38789daa05009af91910ec30b7e14360a7ebc11c044d9e0ecadf8d645 |
+| assets/myraidenii/myraidenii_0_0_0007_x86.exe | 1d5189d489c8a509cb1938d52a3992deae374523e7856ef77fc3a22147e5b741 |
+| assets/my5160/my5160_0_5_0600_x86.exe | 94ebeb10d738ca4595ee1b4a3475e2bdbcd070189a3c02c49e5e48646ded70cf |
+| assets/my5170/my5170_0_5_0600_x86.exe | d5fe5ac82dcd3ce975774b2a9be3017d28cd0c838e89c8c4bd641f0fd82bb531 |
