@@ -365,3 +365,32 @@ on master. Versus T24, RunOS src +750/-315, tests +278/-46.
 No new dependency into an App or alternate decode implementation.
 Public Machine ABI unchanged. Diagnostic artifacts cleared except
 measurements, source and screenshots. S5 hands open defects to S6.
+
+## S6 startup correction in progress
+
+P1 27c7ee083. P2 57c5deca5. Both new installations had a 30 s
+NTLDR menu. Changed only its timeout to zero on detached installed
+volumes, retaining boot entries and animation. XP reached 640x480 at
+1.187 instead of 31.094 s. Both installed the Microsoft uniprocessor
+APIC HAL. WHP diagnostics saw 7,903,190 nested intercepts (25.175 s)
+and 7,668,129 TPR accesses on XP, 1,716,797 (5.760 s) and 1,612,934
+on SP2. Counters overlap. SP2 overlapped compilation, attribution only.
+XP compatible Microsoft ACPI PC tested on Overlay then on the installed
+disk, two restarts and confirmed S5. SP2 lists only APIC UP and MP
+as compatible. Left SP2 unchanged after the timeout edit.
+
+In addition to the S4 scanline fix, playback of the installed XP OOBE
+intro WMV exposed an uncomposited color key. Actual ATI writes selected
+640x480 planar video and a keyed desktop. Added bounded scaled YUV420
+composition before cursor, RGB565 rows and whole rectangle transfers.
+Observed moving frames via mplay32 in Overlay, not a fresh OOBE rerun.
+Retain review of transparent animation backgrounds.
+
+Windows run-4f7836dc-8087-481e-9279-45b46adb55b4 passed in 54.703 s
+(build 6.975, tests 36.824), 21 RunOS integrations. Preview 764838
+bytes (+5156), source and tests +160/-15. Serial release Overlay seconds
+to logo / ATI / interactive Start: XP 1.141 / 7.797 / 11.938,
+SP2 3.640 / 13.172 / 23.344. Ten menu cycles each. No attribution of
+whole-system gains to drawing alone. Historical targets missed by 5.485
+and 12.751 s. T25 remains open. Local screenshots and timing logs retained.
+Removed temporary binaries and raw frames, five disks, 278 GiB free.
