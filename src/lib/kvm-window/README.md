@@ -1,9 +1,12 @@
 # kvm-window
 
-Fixed is the default. An explicit adaptive control delegates sizing to the
-native host. A viewport hint lets the owner take the latest stable client
-bounds once, independent of frames and guest input. The following geometry
-rules apply to fixed content.
+Choose `content_policy` once at creation. Scale (zero) preserves the
+aspect ratio. Adaptive delegates sizing to the host and reports stable
+viewport bounds to the owner. Frames remain at native size. While resizing,
+the image stays fixed on screen and the moving edges clip or expose black.
+At rest each axis centers spare space or clips at the right or bottom.
+
+The following geometry rules apply to Scale.
 
 Win32 initial placement and the first content size fit the monitor work area.
 Maximize also fits that area while preserving content aspect ratio.

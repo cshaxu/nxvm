@@ -73,11 +73,30 @@ lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
         context->geometry.client_height };
     if (context->surface.width == 0u || context->surface.height == 0u ||
         display->right <= 0 || display->bottom <= 0) return LIB_FALSE;
-    if (context->policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
-        display->right = (lib_i32)context->surface.width;
-        display->bottom = (lib_i32)context->surface.height;
+    if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
+        lib_i32 width = (lib_i32)context->surface.width;
+        lib_i32 height = (lib_i32)context->surface.height;
+        if (context->geometry.sizing) {
+            lib_win32_point client = {0};
+            if (!lib_win32_client_to_screen(context->window, &client)) return LIB_FALSE;
+            display->left = context->sizing_origin.x - client.x;
+            display->top = context->sizing_origin.y - client.y;
+        } else {
+            if (display->right > width) display->left = (display->right - width) / 2;
+            if (display->bottom > height) display->top = (display->bottom - height) / 2;
+        }
+        display->right = display->left + width;
+        display->bottom = display->top + height;
     }
     return LIB_TRUE;
+}
+
+void win32_window_begin_sizing(lib_win32_hwnd window, kvm_win32_window_context *context)
+{
+    kvm_window_rect display;
+    if (!win32_window_display_rect(context, &display)) return;
+    context->sizing_origin = (lib_win32_point){ display.left, display.top };
+    context->geometry.sizing = lib_win32_client_to_screen(window, &context->sizing_origin);
 }
 
 static lib_bool win32_window_cursor_rect(const kvm_win32_window_context *context,
@@ -108,15 +127,19 @@ static lib_bool win32_window_paint(kvm_win32_window_context *context,
     if (context->surface.dc == LIB_NULL ||
         context->frame == LIB_NULL || (context->frame->text == LIB_NULL && context->frame->graphics == LIB_NULL) ||
         !win32_window_display_rect(context, &display)) return LIB_TRUE;
-    /* The paint DC clips the image. Clear only the two exposed strips. */
+    /* The paint DC clips overflow. Side strips own the corners. */
     const lib_i32 width = context->geometry.client_width;
     const lib_i32 height = context->geometry.client_height;
+    const lib_i32 span = display.right - display.left;
+    if (display.left > 0 && !lib_win32_pat_blt(dc, 0, 0,
+            display.left, height, LIB_WIN32_BLACKNESS)) return LIB_FALSE;
     if (width > display.right && !lib_win32_pat_blt(dc, display.right, 0,
             width - display.right, height, LIB_WIN32_BLACKNESS)) return LIB_FALSE;
-    if (height > display.bottom && !lib_win32_pat_blt(dc, 0, display.bottom,
-            width < display.right ? width : display.right,
-            height - display.bottom, LIB_WIN32_BLACKNESS)) return LIB_FALSE;
-    if (!lib_win32_stretch_blt(dc, display.left, display.top, display.right - display.left,
+    if (display.top > 0 && !lib_win32_pat_blt(dc, display.left, 0,
+            span, display.top, LIB_WIN32_BLACKNESS)) return LIB_FALSE;
+    if (height > display.bottom && !lib_win32_pat_blt(dc, display.left, display.bottom,
+            span, height - display.bottom, LIB_WIN32_BLACKNESS)) return LIB_FALSE;
+    if (!lib_win32_stretch_blt(dc, display.left, display.top, span,
         display.bottom - display.top, context->surface.dc, 0, 0,
         (lib_i32)context->surface.width, (lib_i32)context->surface.height, LIB_WIN32_SRCCOPY)) return LIB_FALSE;
     if (win32_window_cursor_visible(context)) {
@@ -200,7 +223,7 @@ void win32_window_consume_frame(lib_win32_hwnd window,
         kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
         goto failed;
     }
-    if (context->policy == KVM_WINDOW_CONTENT_FIXED)
+    if (context->component->content_policy == KVM_WINDOW_CONTENT_SCALE)
         win32_window_resize_client(window, context, width, height, LIB_TRUE);
     if (!win32_window_accepting_input(context)) goto failed;
     {

@@ -83,15 +83,15 @@ lib_bool kvm_keyboard_submit_input(const kvm_hotkey_matcher *held_keys,
     return LIB_TRUE;
 }
 
-lib_i32 kvm_keyboard_submit_record(base_keyboard_decoder *state,
+base_keyboard_result kvm_keyboard_submit_record(base_keyboard_decoder *state,
     const kvm_hotkey_matcher *held_keys, void *context,
     kvm_input_sink sink, const base_keyboard_record *record)
 {
     base_key_input input;
-    lib_i32 result;
+    base_keyboard_result result;
     if (sink == LIB_NULL) return BASE_KEYBOARD_REJECTED;
     result = base_keyboard_decode(state, record, &input);
-    if (result != BASE_KEYBOARD_ACCEPTED) return result;
+    if (result != BASE_KEYBOARD_EMITTED) return result;
     return kvm_keyboard_submit_input(held_keys, context, sink, &input) ?
-        BASE_KEYBOARD_ACCEPTED : BASE_KEYBOARD_REJECTED;
+        BASE_KEYBOARD_EMITTED : BASE_KEYBOARD_REJECTED;
 }

@@ -121,7 +121,7 @@ static void win32_window_report_viewport(lib_win32_hwnd window,
     }
 }
 
-static lib_i32 win32_window_transition(kvm_win32_window_context *context,
+static base_keyboard_result win32_window_transition(kvm_win32_window_context *context,
     lib_win32_wparam key, lib_win32_lparam lparam, lib_bool released)
 {
     base_keyboard_record record = {
@@ -191,8 +191,9 @@ static void win32_window_mouse(lib_win32_hwnd window, kvm_win32_window_context *
     if (!win32_window_accepting_content_input(context)) return;
     kvm_window_rect display;
     (void)win32_window_display_rect(context, &display);
-    if (!kvm_win32_mouse_move(&context->input_state.mouse, record, display.right,
-            display.bottom, context->surface.width, context->surface.height, &dx, &dy)) {
+    if (!kvm_win32_mouse_move(&context->input_state.mouse, record,
+            display.right - display.left, display.bottom - display.top,
+            context->surface.width, context->surface.height, &dx, &dy)) {
         win32_window_release_mouse(context);
         return;
     }
@@ -246,34 +247,6 @@ static void win32_window_capture_mouse(lib_win32_hwnd window,
     win32_window_set_client_cursor(context, 1);
 }
 
-static void win32_window_set_policy(lib_win32_hwnd window,
-    kvm_win32_window_context *context, kvm_window_content_policy policy)
-{
-    if (context->policy == policy) return;
-    context->policy = policy;
-    (void)win32_window_invalidate(window, context, LIB_NULL);
-    context->geometry.snap = KVM_WIN32_SNAP_NONE;
-    context->geometry.sizing = LIB_FALSE;
-    if (policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
-        union {
-            lib_win32_farproc address;
-            lib_win32_get_dpi_for_window_proc call;
-        } dpi;
-        dpi.address = lib_win32_get_proc_address(
-            lib_win32_get_module_handle_a("user32.dll"), "GetDpiForWindow");
-        context->get_dpi = dpi.call;
-        win32_window_capture_client_size(window, context);
-        win32_window_report_viewport(window, context);
-        return;
-    }
-    win32_window_withdraw_viewport(context);
-    if (lib_win32_is_zoomed(window))
-        lib_win32_show_window(window, LIB_WIN32_SW_RESTORE);
-    context->geometry.client_surface_width = 0u;
-    win32_window_resize_client(window, context, context->surface.width,
-        context->surface.height, LIB_TRUE);
-}
-
 static lib_bool win32_window_set_frozen(lib_win32_hwnd window,
     kvm_win32_window_context *context, lib_bool frozen)
 {
@@ -292,7 +265,7 @@ static lib_bool win32_window_set_frozen(lib_win32_hwnd window,
             WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS;
     }
     context->frozen = frozen;
-    if (context->policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
+    if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
         if (frozen) win32_window_withdraw_viewport(context);
         else win32_window_report_viewport(window, context);
     }
@@ -320,7 +293,7 @@ static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
                 LIB_MEMORY_ORDER_RELEASE);
             return LIB_FALSE;
         }
-        if (control.kind > KVM_WINDOW_CONTROL_SET_CONTENT_POLICY ||
+        if (control.kind > KVM_WINDOW_CONTROL_REQUEST_ACK ||
             (control.kind == KVM_WINDOW_CONTROL_SET_TITLE &&
                 lib_memory_find(control.payload, '\0', KVM_WINDOW_TITLE_CAPACITY) == LIB_NULL) ||
             (control.kind == KVM_WINDOW_CONTROL_SET_FROZEN && control.payload[0] > 1u)) {
@@ -334,9 +307,7 @@ static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
             }
         } else if (control.kind == KVM_WINDOW_CONTROL_SET_FROZEN) {
             if (!win32_window_set_frozen(window, context, control.payload[0])) return LIB_FALSE;
-        } else if (control.kind == KVM_WINDOW_CONTROL_SET_CONTENT_POLICY)
-            win32_window_set_policy(window, context, (kvm_window_content_policy)control.payload[0]);
-        else if (control.kind == KVM_WINDOW_CONTROL_RELEASE_MOUSE)
+        } else if (control.kind == KVM_WINDOW_CONTROL_RELEASE_MOUSE)
             win32_window_release_mouse(context);
         else if (control.kind == KVM_WINDOW_CONTROL_REQUEST_ACK) {
             const kvm_input_event ack = { .type = KVM_EVENT_WINDOW_ACK };
@@ -382,9 +353,11 @@ static void win32_window_button(lib_win32_hwnd window, kvm_win32_window_context 
 static void win32_window_end_move(lib_win32_hwnd window, kvm_win32_window_context *context)
 {
     context->geometry.moving = LIB_FALSE;
-    if (context->policy == KVM_WINDOW_CONTENT_ADAPTIVE)
+    if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
+        if (context->geometry.sizing)
+            (void)win32_window_invalidate(window, context, LIB_NULL);
         win32_window_report_viewport(window, context);
-    else if (context->geometry.sizing && context->geometry.client_width > 0 &&
+    } else if (context->geometry.sizing && context->geometry.client_width > 0 &&
         context->geometry.client_height > 0 && context->surface.width != 0u) {
         context->geometry.scale_pixels = (lib_u32)context->geometry.client_width;
         context->geometry.scale_source = context->surface.width;
@@ -435,14 +408,14 @@ static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
         ((lib_win32_minmaxinfo *)lparam)->ptMaxTrackSize.y = LIB_INT32_MAX;
         return 0;
     case LIB_WIN32_WM_DPICHANGED:
-        if (context->policy == KVM_WINDOW_CONTENT_ADAPTIVE)
+        if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE)
             win32_window_report_viewport(window, context);
         break;
     case LIB_WIN32_WM_SIZE:
         win32_window_capture_client_size(window, context);
-        if (context->policy == KVM_WINDOW_CONTENT_ADAPTIVE)
+        if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE)
             win32_window_report_viewport(window, context);
-        else win32_window_fixed_size(window, context);
+        else win32_window_scale_size(window, context);
         win32_window_update_clip(context);
         (void)win32_window_invalidate(window, context, LIB_NULL);
         return 0;
@@ -457,22 +430,26 @@ static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
         win32_window_update_clip(context);
         return 0;
     case LIB_WIN32_WM_NCLBUTTONDBLCLK:
-        if (context->policy == KVM_WINDOW_CONTENT_ADAPTIVE) break;
+        if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) break;
         if (wparam == LIB_WIN32_HTCAPTION) {
-            win32_window_fixed_zoom(window, context, LIB_TRUE);
+            win32_window_scale_zoom(window, context, LIB_TRUE);
             return 0;
         }
         break;
     case LIB_WIN32_WM_SYSCOMMAND:
-        if (context->policy == KVM_WINDOW_CONTENT_ADAPTIVE) break;
+        if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) break;
         if ((wparam & 0xfff0u) == LIB_WIN32_SC_MAXIMIZE) {
             if (context->surface.width && context->surface.height)
-                win32_window_fixed_zoom(window, context, LIB_FALSE);
+                win32_window_scale_zoom(window, context, LIB_FALSE);
             return 0;
         }
         break;
     case LIB_WIN32_WM_SIZING:
-        if (context->policy == KVM_WINDOW_CONTENT_ADAPTIVE) break;
+        if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
+            if (context->geometry.moving && !context->geometry.sizing)
+                win32_window_begin_sizing(window, context);
+            break;
+        }
         {
             lib_status status = kvm_win32_constrain_sizing(window, wparam,
                 (lib_win32_rect *)lparam, context->surface.width, context->surface.height);
@@ -655,6 +632,15 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
         state->startup_status = LIB_STATUS_INVALID_STATE;
         (void)lib_win32_set_event(state->ready);
         return 0u; /* Creator also observes worker exit. */
+    }
+    if (component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
+        union {
+            lib_win32_farproc address;
+            lib_win32_get_dpi_for_window_proc call;
+        } dpi;
+        dpi.address = lib_win32_get_proc_address(
+            lib_win32_get_module_handle_a("user32.dll"), "GetDpiForWindow");
+        context->get_dpi = dpi.call;
     }
     win32_window_initial_bounds(&initial_left, &initial_top, &initial_width,
         &initial_height);

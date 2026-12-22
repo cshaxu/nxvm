@@ -142,6 +142,7 @@ static lib_u32 cleanup_fault, deleted_cursors;
 static lib_u32 selections, deleted_bitmaps, deleted_dcs;
 static lib_u32 surface_bits[64];
 static lib_u8 painted[128];
+static lib_i32 paint_x, paint_y;
 static lib_u32 margins;
 static lib_bool fail_margin;
 static lib_win32_bool LIB_WIN32_WINAPI paint_margin(lib_win32_hdc dc, lib_i32 x, lib_i32 y,
@@ -149,8 +150,9 @@ static lib_win32_bool LIB_WIN32_WINAPI paint_margin(lib_win32_hdc dc, lib_i32 x,
 {
     (void)dc;
     lib_test_assert(operation == LIB_WIN32_BLACKNESS);
-    if (x == 8) lib_test_assert(y == 0 && w == 3 && (h == 12 || h == 20));
-    else lib_test_assert(x == 0 && y == 16 && (w == 6 || w == 8) && h == 4);
+    lib_test_assert(w > 0 && h > 0);
+    lib_test_assert(x + w <= paint_x || x >= paint_x + 8 ||
+        y + h <= paint_y || y >= paint_y + 16);
     ++margins;
     return !fail_margin;
 }
@@ -159,15 +161,17 @@ static lib_win32_bool LIB_WIN32_WINAPI paint_body(lib_win32_hdc dc, lib_i32 x, l
     lib_i32 sw, lib_i32 sh, lib_win32_dword operation)
 {
     (void)dc; (void)source; (void)sx; (void)sy; (void)sw; (void)sh; (void)operation;
-    lib_test_assert(x == 0 && y == 0 && w == 8 && h == 16);
+    lib_test_assert(x == paint_x && y == paint_y && w == 8 && h == 16);
     lib_memory_set(painted, 0, sizeof(painted));
     return LIB_WIN32_TRUE;
 }
 static lib_win32_bool LIB_WIN32_WINAPI paint_cursor(lib_win32_hdc dc, const lib_win32_rect *r)
 {
     (void)dc;
+    lib_test_assert(r->left >= paint_x && r->right <= paint_x + 8 &&
+        r->top >= paint_y && r->bottom <= paint_y + 16);
     for (lib_i32 y = r->top; y < r->bottom; ++y)
-        for (lib_i32 x = r->left; x < r->right; ++x) painted[y * 8 + x] ^= 1u;
+        for (lib_i32 x = r->left; x < r->right; ++x) painted[(y - paint_y) * 8 + x - paint_x] ^= 1u;
     return LIB_WIN32_TRUE;
 }
 static lib_win32_hdc LIB_WIN32_WINAPI surface_dc(lib_win32_hwnd w) { (void)w; return (lib_win32_hdc)1; }
@@ -458,7 +462,7 @@ static void check_resize_policy(lib_win32_hwnd w, kvm_win32_window_context *c)
     lib_win32_rect outer=(lib_win32_rect){-8,-8,648,431};
     lib_win32_rect preserved=outer;
     lib_u32 defaults=default_messages;
-    c->policy=KVM_WINDOW_CONTENT_ADAPTIVE;
+    c->component->content_policy=KVM_WINDOW_CONTENT_ADAPTIVE;
     win32_window_proc(w,LIB_WIN32_WM_NCLBUTTONDBLCLK,LIB_WIN32_HTCAPTION,0);
     lib_test_assert(default_messages==defaults+1u);
     win32_window_proc(w,LIB_WIN32_WM_SYSCOMMAND,LIB_WIN32_SC_MAXIMIZE,0);
@@ -467,7 +471,7 @@ static void check_resize_policy(lib_win32_hwnd w, kvm_win32_window_context *c)
     lib_test_assert(default_messages==defaults+3u && !c->geometry.sizing &&
         lib_memory_compare(&outer,&preserved,sizeof(outer))==0);
     defaults=default_messages;
-    c->policy=KVM_WINDOW_CONTENT_FIXED;
+    c->component->content_policy=KVM_WINDOW_CONTENT_SCALE;
     win32_window_proc(w,LIB_WIN32_WM_SIZING,9,(lib_win32_lparam)&outer);
     lib_test_assert(default_messages==defaults+1u &&
         outer.left==preserved.left && outer.top==preserved.top &&
@@ -535,7 +539,8 @@ static void check_native_snap(lib_win32_hwnd w, kvm_win32_window_context *c)
 static void check_sizing_policy(void)
 {
     lib_win32_rect saved_client=client;
-    kvm_win32_window_context c = {0};
+    static kvm_window owner_window;
+    kvm_win32_window_context c = { .component = &owner_window };
     lib_win32_hwnd w = (lib_win32_hwnd)1;
     context = &c;
     sizing_messages=LIB_TRUE;
@@ -554,7 +559,7 @@ static void check_sizing_policy(void)
     size_notification();
     lib_test_assert(c.geometry.scale_pixels==8 && c.geometry.scale_source==8);
     minimum_client_width=0;
-    c=(kvm_win32_window_context){0};
+    c=(kvm_win32_window_context){.component=&owner_window};
     check_frame_scale(w,&c);
     check_user_scale(w,&c);
     check_resize_policy(w,&c);
@@ -581,6 +586,56 @@ static void check_sizing_policy(void)
     sizing_messages=LIB_FALSE;
     client=saved_client;
 }
+static void check_adaptive_drag(void)
+{
+    static kvm_window window = { .content_policy = KVM_WINDOW_CONTENT_ADAPTIVE };
+    lib_win32_hwnd w = (lib_win32_hwnd)1;
+    kvm_win32_window_context c = { .component=&window, .window=w, .frozen=LIB_TRUE,
+        .surface.width=8, .surface.height=16 };
+    const lib_win32_rect saved = client;
+    const lib_win32_point start = origin;
+    const struct { lib_win32_wparam edge; lib_i32 left, top, dw, dh; } cases[] = {
+        {LIB_WIN32_WMSZ_LEFT, 6,0,-6,0}, {LIB_WIN32_WMSZ_RIGHT, 0,0,-6,0},
+        {LIB_WIN32_WMSZ_TOP, 0,6,0,-6}, {LIB_WIN32_WMSZ_BOTTOM, 0,0,0,-6},
+        {LIB_WIN32_WMSZ_TOPLEFT, -6,-6,6,6}, {LIB_WIN32_WMSZ_TOPRIGHT, 0,6,6,-6},
+        {LIB_WIN32_WMSZ_BOTTOMLEFT, 6,0,-6,6}, {LIB_WIN32_WMSZ_BOTTOMRIGHT, 0,0,6,6}
+    };
+    context = &c;
+    for (lib_size i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        origin = start;
+        client = (lib_win32_rect){0,0,12,20};
+        size_notification();
+        win32_window_proc(w, LIB_WIN32_WM_ENTERSIZEMOVE, 0, 0);
+        win32_window_proc(w, LIB_WIN32_WM_SIZING, cases[i].edge, (lib_win32_lparam)&client);
+        origin.x += cases[i].left;
+        origin.y += cases[i].top;
+        client.right += cases[i].dw;
+        client.bottom += cases[i].dh;
+        size_notification();
+        win32_window_proc(w, LIB_WIN32_WM_SIZING, cases[i].edge, (lib_win32_lparam)&client);
+        kvm_window_rect display;
+        lib_test_assert(win32_window_display_rect(&c, &display));
+        lib_test_assert(display.left + origin.x == start.x + 2);
+        lib_test_assert(display.top + origin.y == start.y + 2);
+        lib_test_assert(display.right - display.left == 8 && display.bottom - display.top == 16);
+        lib_u32 before = full_invalidations;
+        win32_window_proc(w, LIB_WIN32_WM_EXITSIZEMOVE, 0, 0);
+        lib_test_assert(full_invalidations == before + 1u);
+        lib_test_assert(win32_window_display_rect(&c, &display));
+        lib_test_assert(display.left == (cases[i].dw < 0 ? 0 : 2 + cases[i].dw / 2));
+        lib_test_assert(display.top == (cases[i].dh < 0 ? 0 : 2 + cases[i].dh / 2));
+    }
+    win32_window_proc(w, LIB_WIN32_WM_ENTERSIZEMOVE, 0, 0);
+    origin.x += 50;
+    win32_window_proc(w, LIB_WIN32_WM_MOVE, 0, 0);
+    kvm_window_rect display;
+    lib_test_assert(win32_window_display_rect(&c, &display) && display.left == 5);
+    win32_window_proc(w, LIB_WIN32_WM_EXITSIZEMOVE, 0, 0);
+    origin = start;
+    client = saved;
+    context = LIB_NULL;
+}
+
 static void check_split_paint(void)
 {
     static kvm_window_frame_storage frame;
@@ -591,7 +646,8 @@ static void check_split_paint(void)
     text->base.cursor_phase = LIB_TRUE;
     text->base.cursor[0] = (kvm_text_cursor_span){0u, 2u};
     text->base.cursor[1] = (kvm_text_cursor_span){12u, 4u};
-    kvm_win32_window_context c = {.frame = &frame.frame, .surface.dc = (lib_win32_hdc)1,
+    static kvm_window owner_window;
+    kvm_win32_window_context c = {.component = &owner_window, .frame = &frame.frame, .surface.dc = (lib_win32_hdc)1,
         .surface.width = 8u, .surface.height = 16u, .geometry.client_width = 8, .geometry.client_height = 16};
     for (lib_u32 step = 0; step < 3u; ++step) {
         if (step == 1u) text->base.cursor[1].height = 0u;
@@ -600,15 +656,19 @@ static void check_split_paint(void)
         for (lib_u32 pixel = 0; pixel < 128u; ++pixel)
             lib_test_assert(painted[pixel] == (step < 2u && (pixel < 16u || (step == 0u && pixel >= 96u))));
     }
-    c.policy = KVM_WINDOW_CONTENT_ADAPTIVE;
+    owner_window.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
     text->base.cursor_phase = LIB_TRUE;
-    const lib_i32 sizes[][3] = {{8,16,0}, {6,12,0}, {11,12,1}, {6,20,1}, {11,20,2}};
+    const lib_i32 sizes[][5] = {
+        {8,16,0,0,0}, {6,12,0,0,0}, {11,12,1,0,2}, {6,20,0,2,2}, {11,20,1,2,4}
+    };
     for (lib_size i = 0; i < sizeof(sizes) / sizeof(sizes[0]); ++i) {
         c.geometry.client_width = sizes[i][0];
         c.geometry.client_height = sizes[i][1];
+        paint_x = sizes[i][2];
+        paint_y = sizes[i][3];
         margins = 0;
         lib_test_assert(win32_window_paint(&c, (lib_win32_hdc)1));
-        lib_test_assert(margins == (lib_u32)sizes[i][2]);
+        lib_test_assert(margins == (lib_u32)sizes[i][4]);
         lib_test_assert(painted[15] && !painted[16]);
     }
     fail_margin = LIB_TRUE;
@@ -910,18 +970,17 @@ static void check_surface_damage(void)
     lib_test_assert(invalidations==before+2 && previous_invalidated.top==invalidated.top &&
         previous_invalidated.bottom==invalidated.bottom);
     lib_u32 full = full_invalidations;
-    c.geometry.moving = LIB_TRUE;
-    win32_window_set_policy((lib_win32_hwnd)1, &c, KVM_WINDOW_CONTENT_ADAPTIVE);
-    lib_test_assert(full_invalidations == full + 1u);
+    window.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
     c.geometry.client_width = c.geometry.client_height = 16;
     frame.data.text->base.cursor_phase = LIB_FALSE;
     frame.data.text->base.text_rows = 1;
     selection_ok = 1;
     present_frame(&c, &frame.frame);
-    lib_test_assert(full_invalidations == full + 2u);
+    lib_test_assert(full_invalidations == full + 1u);
     frame.data.text->font[0] = 0;
     present_frame(&c, &frame.frame);
-    lib_test_assert(full_invalidations == full + 2u && invalidated.right == 1 && invalidated.bottom == 1);
+    lib_test_assert(full_invalidations == full + 1u && invalidated.left == 4 && invalidated.top == 6 &&
+        invalidated.right == 5 && invalidated.bottom == 7);
     /* A failed HOST timer transition follows the existing terminal path. */
     frame.data.text->base.cursor_mode=KVM_CURSOR_HOST;
     timer_ok=0;
@@ -1209,11 +1268,11 @@ static void check_raw_motion(kvm_window *window, kvm_win32_window_context *c, ac
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_INPUT, 0, 1);
     win32_window_flush_mouse(c);
     lib_test_assert(mouse_dx == 2 && mouse_dy == -1);
-    c->policy = KVM_WINDOW_CONTENT_ADAPTIVE;
+    c->component->content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_INPUT, 0, 1);
     win32_window_flush_mouse(c);
     lib_test_assert(mouse_dx == 4 && mouse_dy == -2);
-    c->policy = KVM_WINDOW_CONTENT_FIXED;
+    c->component->content_policy = KVM_WINDOW_CONTENT_SCALE;
     c->geometry.client_width = 640;
     c->geometry.client_height = 480;
     /* Buttons retain their legacy route and do not re-read/double motion. */
@@ -1381,6 +1440,7 @@ int main(int argc, char **argv)
     check_registration_and_clipping(&window, &c);
     check_ack_dispatch();
     check_surface_damage();
+    check_adaptive_drag();
     check_split_paint();
     kvm_frame_exchange_destroy(frames);
     kvm_window_frame_release(&cursor_frame);

@@ -11,7 +11,13 @@ typedef struct base_keyboard_decoder {
     lib_u16 pending_repeat_count;
 } base_keyboard_decoder;
 
-enum { BASE_KEYBOARD_REJECTED = 0, BASE_KEYBOARD_ACCEPTED = 1, BASE_KEYBOARD_UNMAPPED = 2 };
+typedef enum base_keyboard_result {
+    BASE_KEYBOARD_REJECTED,
+    BASE_KEYBOARD_EMITTED,
+    BASE_KEYBOARD_UNMAPPED,
+    BASE_KEYBOARD_CONSUMED
+} base_keyboard_result;
+
 typedef enum base_keyboard_record_kind {
     BASE_KEYBOARD_TRANSITION,
     BASE_KEYBOARD_CHARACTER,
@@ -30,9 +36,9 @@ typedef struct base_keyboard_record {
 } base_keyboard_record;
 
 /* One zero-initialized decoder per native source. Reset on source handoff.
- * ACCEPTED with zero key/scalar buffers an incomplete prefix or ignores a
- * non-text break. Native repetitions are expanded only after decoding. */
-lib_i32 base_keyboard_decode(base_keyboard_decoder *state,
+ * Only EMITTED delivers input. CONSUMED buffers a prefix or ignores a
+ * non-text record. Native repetitions are expanded only after decoding. */
+base_keyboard_result base_keyboard_decode(base_keyboard_decoder *state,
     const base_keyboard_record *record, base_key_input *output);
 
 /* Host layout query with neutral results; false permits Unicode TEXT fallback. */

@@ -11,6 +11,7 @@ typedef struct x86_ibmpc_product_ui_options {
     emulator_session_display display;
     lib_bool console_control;
     lib_bool keep_mouse_capture_on_unfocus;
+    kvm_window_content_policy content_policy;
 } x86_ibmpc_product_ui_options;
 
 typedef lib_status (*x86_ibmpc_product_extensions_configure)(

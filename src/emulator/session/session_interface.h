@@ -78,9 +78,6 @@ typedef struct emulator_session_command_result {
      * line and while the monitor is Current. Text/requests are still handled. */
     lib_bool arm_prompt;
     lib_bool release_window_mouse;
-    /* Zero-initialized results leave policy unchanged. */
-    lib_bool set_content_policy;
-    kvm_window_content_policy content_policy;
 } emulator_session_command_result;
 
 typedef struct emulator_session_command_provider {

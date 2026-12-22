@@ -59,7 +59,7 @@ typedef struct kvm_win32_window_context {
     kvm_win32_input_state input_state;
     kvm_win32_geometry geometry;
     kvm_win32_viewport_slot viewport_slot;
-    kvm_window_content_policy policy;
+    lib_win32_point sizing_origin;
     lib_win32_get_dpi_for_window_proc get_dpi;
     lib_bool frozen;
     lib_bool cursor_blink_visible;
@@ -85,9 +85,9 @@ void win32_window_capture_client_size(lib_win32_hwnd window,
 void win32_window_resize_client(lib_win32_hwnd window,
     kvm_win32_window_context *context, lib_u32 width, lib_u32 height,
     lib_bool automatic);
-void win32_window_fixed_size(lib_win32_hwnd window,
+void win32_window_scale_size(lib_win32_hwnd window,
     kvm_win32_window_context *context);
-void win32_window_fixed_zoom(lib_win32_hwnd window,
+void win32_window_scale_zoom(lib_win32_hwnd window,
     kvm_win32_window_context *context, lib_bool natural);
 
 #endif

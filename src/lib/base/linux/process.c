@@ -1,13 +1,13 @@
-#include "lib/base/process.h"
+#include "lib/base/process_interface.h"
 #include "lib/types/linux/process_interface.h"
 #include "lib/base/text_interface.h"
 
-lib_status base_process_platform_executable_directory(char *output, lib_size capacity)
+lib_status base_process_executable_directory(char *output, lib_size capacity)
 {
     lib_linux_ssize_t length;
     char *separator;
 
-    if (capacity > (lib_size)LIB_LINUX_SSIZE_MAX)
+    if (output == LIB_NULL || capacity < 2u || capacity > (lib_size)LIB_LINUX_SSIZE_MAX)
         return LIB_STATUS_INVALID_ARGUMENT;
     length = lib_linux_readlink("/proc/self/exe", output, capacity);
     if (length < 0) return LIB_STATUS_IO_ERROR;

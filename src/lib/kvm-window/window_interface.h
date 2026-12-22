@@ -10,14 +10,10 @@
 
 typedef struct kvm_window kvm_window;
 
-/* Policy changes share the control FIFO. Fixed is the default. Adaptive
- * preserves native client bounds across frame changes. */
-lib_status kvm_window_set_content_policy(kvm_window *window,
-    kvm_window_content_policy policy);
 /* Single consumer on the owner thread. On WINDOW_VIEWPORT_CHANGED, pass
  * the event's source_identity. Take consumes the latest settled size once.
  * Drag and minimize defer new reports but preserve pending bounds.
- * Freeze and fixed policy withdraw them. A stale source consumes nothing. */
+ * Freeze withdraws them. A stale source consumes nothing. */
 lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
     kvm_window_viewport *out_viewport);
 
@@ -33,6 +29,8 @@ typedef struct kvm_window_options {
     lib_bool initial_frozen;
     /* Zero releases on focus loss. Retention never overrides native capture loss. */
     lib_bool keep_mouse_capture_on_unfocus;
+    /* Immutable. Zero selects Scale. Adaptive uses native pixels. */
+    kvm_window_content_policy content_policy;
 } kvm_window_options;
 
 /* Capture is exclusive: a conflicting input owner or denied host activation

@@ -8,23 +8,23 @@ static void check_keyboard_characters(base_keyboard_decoder decoder)
 {
     base_key_input input;
     base_keyboard_record record = { .kind = BASE_KEYBOARD_CHARACTER, .utf16 = 0xd83d, .repeat_count = 1 };
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_CONSUMED);
     lib_test_assert(!input.scalar);
     record.utf16=0xde00;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
     lib_test_assert(input.scalar==0x1f600);
     record.utf16=0xdc00;
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_REJECTED);
     record.utf16=0xd800;
     for (lib_u32 i=0;i<3;++i) {
-        lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+        lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_CONSUMED);
         lib_test_assert(decoder.pending_high_surrogate==0xd800 && !input.scalar);
     }
     record.utf16='a';
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
     lib_test_assert(input.scalar=='a');
     record.utf16=0x4e00;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
     lib_test_assert(input.scalar==0x4e00);
     lib_test_assert(decoder.pending_high_surrogate==0);
     /* Repetition belongs to the complete scalar, not individual UTF-16 units. */
@@ -47,8 +47,8 @@ static void check_keyboard_characters(base_keyboard_decoder decoder)
         for(lib_u32 i=0;i<cases[n].length;++i) {
             record=(base_keyboard_record){.kind=BASE_KEYBOARD_CHARACTER,
                 .utf16=cases[n].units[i],.repeat_count=cases[n].repeats[i]};
-            lib_i32 result=base_keyboard_decode(&decoder,&record,&input);
-            if(result==BASE_KEYBOARD_ACCEPTED && input.scalar) {
+            base_keyboard_result result=base_keyboard_decode(&decoder,&record,&input);
+            if(result==BASE_KEYBOARD_EMITTED) {
                 lib_test_assert(input.scalar==cases[n].scalar);
                 ++characters; repeats+=input.repeat_count;
             }

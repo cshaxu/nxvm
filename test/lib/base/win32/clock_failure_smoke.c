@@ -22,10 +22,13 @@ int main(void)
     lib_u64 units = 999u, frequency = 888u;
     CHECK(base_clock_monotonic_counter(LIB_NULL, &frequency) == LIB_STATUS_INVALID_ARGUMENT);
     CHECK(base_clock_monotonic_counter(&units, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    CHECK(base_clock_milliseconds(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     CHECK(query_count == 0u);
     counter_ok = 0;
     CHECK(base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
     CHECK(units == 999u && frequency == 888u && query_count == 1u);
+    CHECK(base_clock_milliseconds(&units) == LIB_STATUS_IO_ERROR);
+    CHECK(units == 999u && query_count == 2u);
     counter_ok = 1; frequency_ok = 0;
     CHECK(base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
     frequency_ok = 1; frequency_value = 0;

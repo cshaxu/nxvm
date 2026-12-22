@@ -153,9 +153,6 @@ static lib_bool emulator_session_arm_if_ready(emulator_session *session)
 static lib_bool emulator_session_apply_result(emulator_session *session,
     const emulator_session_command_result *result)
 {
-    if (result->set_content_policy &&
-        emulator_ui_set_content_policy(session->ui, result->content_policy) != LIB_STATUS_OK)
-        return LIB_FALSE;
     if (result->release_window_mouse &&
         emulator_ui_release_window_mouse(session->ui) != LIB_STATUS_OK) return LIB_FALSE;
     if ((result->text[0] != '\0' || (result->detail != LIB_NULL && result->detail[0] != '\0')) &&
@@ -262,12 +259,6 @@ static lib_bool emulator_session_complete_runtime(emulator_session *session,
     if (!initial_stopped)
         session->command.note_runtime(session->command.context,
             session->state.monitor_actual, completed, &result);
-    if (completed == EMULATOR_SESSION_MACHINE_STOPPED ||
-        completed == EMULATOR_SESSION_MACHINE_RESET_COMPLETED ||
-        completed == EMULATOR_SESSION_MACHINE_ERROR) {
-        result.set_content_policy = LIB_TRUE;
-        result.content_policy = KVM_WINDOW_CONTENT_FIXED;
-    }
     emulator_session_state_note_runtime(&session->state, completed);
     if (completed != EMULATOR_SESSION_MACHINE_INIT)
         session->pending_request = EMULATOR_SESSION_REQUEST_NONE;

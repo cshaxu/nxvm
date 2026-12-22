@@ -104,7 +104,7 @@ void base_sync_platform_event_destroy(base_sync_event *event)
 {
     lib_release(event);
 }
-lib_status base_sync_platform_event_signal(base_sync_event *event)
+lib_status base_sync_event_signal(base_sync_event *event)
 {
     lib_i32 result;
     if (lib_linux_pthread_mutex_lock(&base_sync_lock) != 0) return LIB_STATUS_IO_ERROR;
@@ -113,7 +113,7 @@ lib_status base_sync_platform_event_signal(base_sync_event *event)
     if (lib_linux_pthread_mutex_unlock(&base_sync_lock) != 0) return LIB_STATUS_IO_ERROR;
     return result == 0 ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
-lib_status base_sync_platform_event_reset(base_sync_event *event)
+lib_status base_sync_event_reset(base_sync_event *event)
 {
     if (lib_linux_pthread_mutex_lock(&base_sync_lock) != 0) return LIB_STATUS_IO_ERROR;
     event->signaled = LIB_FALSE;
@@ -121,26 +121,25 @@ lib_status base_sync_platform_event_reset(base_sync_event *event)
         LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
 
-lib_status base_sync_platform_event_wait_many(
-    const base_sync_event *const *events, lib_u32 event_count,
-    lib_u32 timeout_milliseconds, lib_bool *out_signaled,
-    lib_u32 *out_event_index)
+base_sync_wait_result base_sync_platform_event_wait_many(
+    base_sync_event *const *events, lib_u32 event_count,
+    lib_u32 timeout_milliseconds, lib_u32 *out_event_index)
 {
     lib_u32 index;
     lib_linux_timespec deadline;
     lib_i32 result = 0;
-    *out_signaled = LIB_FALSE;
+    base_sync_wait_result outcome = BASE_SYNC_WAIT_TIMED_OUT;
     if (timeout_milliseconds != 0u && timeout_milliseconds != LIB_UINT32_MAX &&
-        !base_sync_platform_deadline(timeout_milliseconds, &deadline)) return LIB_STATUS_IO_ERROR;
-    if (lib_linux_pthread_mutex_lock(&base_sync_lock) != 0) return LIB_STATUS_IO_ERROR;
+        !base_sync_platform_deadline(timeout_milliseconds, &deadline)) return BASE_SYNC_WAIT_FAULT;
+    if (lib_linux_pthread_mutex_lock(&base_sync_lock) != 0) return BASE_SYNC_WAIT_FAULT;
     for (;;) {
         if (result != 0 && result != LIB_LINUX_ETIMEDOUT) break;
         for (index = 0u; index < event_count; ++index) {
-            base_sync_event *event = (base_sync_event *)events[index];
+            base_sync_event *event = events[index];
             if (event->signaled != LIB_FALSE) {
                 if (!event->manual_reset) event->signaled = LIB_FALSE;
                 *out_event_index = index;
-                *out_signaled = LIB_TRUE;
+                outcome = BASE_SYNC_WAIT_SIGNALED;
                 goto done;
             }
         }
@@ -150,8 +149,8 @@ lib_status base_sync_platform_event_wait_many(
             lib_linux_pthread_cond_timedwait(&base_sync_changed, &base_sync_lock, &deadline);
     }
 done:
-    if (lib_linux_pthread_mutex_unlock(&base_sync_lock) != 0) return LIB_STATUS_IO_ERROR;
-    return result == 0 || result == LIB_LINUX_ETIMEDOUT ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
+    if (lib_linux_pthread_mutex_unlock(&base_sync_lock) != 0) return BASE_SYNC_WAIT_FAULT;
+    return result == 0 || result == LIB_LINUX_ETIMEDOUT ? outcome : BASE_SYNC_WAIT_FAULT;
 }
 
 lib_status base_sync_platform_task_create(base_sync_task_entry entry,

@@ -10,7 +10,7 @@ lib_bool base_keyboard_map_scalar(lib_u32 scalar, base_key_input *output)
         base_keyboard_platform_transition(0u, raw_key, &output->scan_code, &output->key);
 }
 
-static lib_i32 base_keyboard_character(base_keyboard_decoder *state,
+static base_keyboard_result base_keyboard_character(base_keyboard_decoder *state,
     lib_u16 unit, lib_u16 count, base_key_input *output)
 {
     const base_keyboard_decoder prior = *state;
@@ -20,7 +20,7 @@ static lib_i32 base_keyboard_character(base_keyboard_decoder *state,
     if ((unit & 0xfc00u) == 0xd800u) {
         state->pending_high_surrogate = unit;
         state->pending_repeat_count = count;
-        return BASE_KEYBOARD_ACCEPTED;
+        return BASE_KEYBOARD_CONSUMED;
     }
     if ((unit & 0xfc00u) == 0xdc00u) {
         if (!prior.pending_high_surrogate || count != prior.pending_repeat_count)
@@ -32,10 +32,10 @@ static lib_i32 base_keyboard_character(base_keyboard_decoder *state,
     output->scalar = scalar;
     output->pressed = LIB_TRUE;
     output->repeat_count = count;
-    return BASE_KEYBOARD_ACCEPTED;
+    return BASE_KEYBOARD_EMITTED;
 }
 
-lib_i32 base_keyboard_decode(base_keyboard_decoder *state,
+base_keyboard_result base_keyboard_decode(base_keyboard_decoder *state,
     const base_keyboard_record *record, base_key_input *output)
 {
     if (state == LIB_NULL || record == LIB_NULL || output == LIB_NULL)
@@ -53,11 +53,11 @@ lib_i32 base_keyboard_decode(base_keyboard_decoder *state,
         output->extended = (record->flags & BASE_KEY_FLAG_EXTENDED) != 0u;
         output->pressed = record->pressed;
         output->repeat_count = record->pressed ? count : 1u;
-        return BASE_KEYBOARD_ACCEPTED;
+        return BASE_KEYBOARD_EMITTED;
     }
     output->key = 0u;
     output->scan_code = 0u;
     if (record->kind == BASE_KEYBOARD_TRANSITION) return BASE_KEYBOARD_UNMAPPED;
-    if (!record->pressed || !record->utf16) return BASE_KEYBOARD_ACCEPTED;
+    if (!record->pressed || !record->utf16) return BASE_KEYBOARD_CONSUMED;
     return base_keyboard_character(state, record->utf16, count, output);
 }

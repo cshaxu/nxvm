@@ -27,7 +27,7 @@ typedef enum kvm_event_type {
 /* Shared values for the Window control and change notification contract.
  * No native handles or snapshot payloads travel in the event queue. */
 typedef enum kvm_window_content_policy {
-    KVM_WINDOW_CONTENT_FIXED = 0,
+    KVM_WINDOW_CONTENT_SCALE = 0,
     KVM_WINDOW_CONTENT_ADAPTIVE
 } kvm_window_content_policy;
 

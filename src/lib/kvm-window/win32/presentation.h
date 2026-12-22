@@ -6,6 +6,7 @@
 #define WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS 250u
 #define WIN32_WINDOW_CURSOR_TIMER 1u
 
+void win32_window_begin_sizing(lib_win32_hwnd window, kvm_win32_window_context *context);
 /* Always supplies input bounds. Returns whether a frame can be painted. */
 lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
     kvm_window_rect *display);

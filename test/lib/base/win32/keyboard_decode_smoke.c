@@ -57,30 +57,30 @@ int main(void)
         };
         base_key_input neutral;
         lib_test_assert(base_keyboard_decode(&decoder, &native, &neutral) ==
-            BASE_KEYBOARD_ACCEPTED);
+            BASE_KEYBOARD_EMITTED);
         lib_test_assert(neutral.key == physical[i].key && neutral.scalar == 0u &&
             neutral.scan_code == physical[i].scan &&
             neutral.extended == physical[i].extended && neutral.repeat_count == 3u);
         native.pressed = LIB_FALSE;
         lib_test_assert(base_keyboard_decode(&decoder, &native, &neutral) ==
-            BASE_KEYBOARD_ACCEPTED);
+            BASE_KEYBOARD_EMITTED);
         lib_test_assert(!neutral.pressed && neutral.repeat_count == 1u);
     }
     base_keyboard_decoder decoder = {0};
     base_key_input input;
     base_keyboard_record record = {.kind=BASE_KEYBOARD_TRANSITION,
         .key=LIB_WIN32_KEY_RETURN, .pressed=LIB_TRUE, .repeat_count=1};
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
     lib_test_assert(input.key==BASE_KEY_ENTER && input.scan_code==0x1c);
     record.pressed=LIB_FALSE;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
     lib_test_assert(!input.pressed);
     record=(base_keyboard_record){.kind=BASE_KEYBOARD_TRANSITION,
         .scan=0xe04d,.key=LIB_WIN32_KEY_RIGHT,.flags=BASE_KEY_FLAG_EXTENDED,.pressed=LIB_TRUE};
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
     lib_test_assert(input.key==BASE_KEY_RIGHT && input.scan_code==0x4d && input.extended);
     record.scan=0x4d;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
     lib_test_assert(input.scan_code==0x4d);
     record=(base_keyboard_record){.kind=BASE_KEYBOARD_TRANSITION,.key=LIB_WIN32_KEY_PACKET,.pressed=LIB_TRUE};
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_UNMAPPED);
@@ -89,14 +89,15 @@ int main(void)
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_UNMAPPED);
     lib_test_assert(!input.key && !input.scan_code);
     record.kind = BASE_KEYBOARD_COMBINED;
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_CONSUMED);
     record.utf16 = 0xdbffu;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_CONSUMED);
     record.pressed = LIB_FALSE;
     record.utf16 = 0xdfffu;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_CONSUMED);
     lib_test_assert(!input.scalar && decoder.pending_high_surrogate==0xdbffu);
     record.pressed = LIB_TRUE;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
     lib_test_assert(input.scalar==0x10ffffu && !input.key && !input.scan_code);
     check_keyboard_characters(decoder);
     return 0;

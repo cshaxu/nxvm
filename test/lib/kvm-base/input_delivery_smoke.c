@@ -29,13 +29,17 @@ int main(void)
 {
     base_keyboard_decoder decoder = {0};
     base_keyboard_record record = {.kind=BASE_KEYBOARD_CHARACTER,
-        .utf16=0x4e00, .pressed=LIB_TRUE, .repeat_count=1};
+        .utf16=0xd83d, .pressed=LIB_TRUE, .repeat_count=1};
     lib_test_assert(!kvm_keyboard_submit_input(LIB_NULL,LIB_NULL,capture,LIB_NULL));
     lib_test_assert(!kvm_keyboard_submit_input(LIB_NULL,LIB_NULL,LIB_NULL,
         &(base_key_input){.key='A'}));
     count=0;
     lib_test_assert(kvm_keyboard_submit_record(&decoder,LIB_NULL,LIB_NULL,capture,
-        &record)==BASE_KEYBOARD_ACCEPTED);
+        &record)==BASE_KEYBOARD_CONSUMED);
+    lib_test_assert(count==0);
+    record.utf16=0x4e00;
+    lib_test_assert(kvm_keyboard_submit_record(&decoder,LIB_NULL,LIB_NULL,capture,
+        &record)==BASE_KEYBOARD_EMITTED);
     lib_test_assert(count==1 && events[0].data.text.scalar==0x4e00);
     count=16;
     lib_test_assert(kvm_keyboard_submit_record(&decoder,LIB_NULL,LIB_NULL,capture,

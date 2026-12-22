@@ -1,6 +1,6 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
-#include "lib/base/process.h"
+#include "lib/base/process_interface.h"
 #include "lib/types/win32/process_interface.h"
 #include "lib/types/win32/text_interface.h"
 
@@ -36,14 +36,14 @@ static lib_status base_process_directory(char *path, lib_i32 bytes)
     return LIB_STATUS_OK;
 }
 
-lib_status base_process_platform_executable_directory(char *output, lib_size capacity)
+lib_status base_process_executable_directory(char *output, lib_size capacity)
 {
     lib_win32_dword length;
     lib_win32_wchar *path;
     lib_i32 bytes;
     lib_status status;
 
-    if (capacity > LIB_INT32_MAX) return LIB_STATUS_INVALID_ARGUMENT;
+    if (output == LIB_NULL || capacity < 2u || capacity > LIB_INT32_MAX) return LIB_STATUS_INVALID_ARGUMENT;
     path = lib_allocate(capacity * sizeof(*path));
     if (path == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     length = lib_win32_get_module_file_name_w(LIB_NULL, path, (lib_win32_dword)capacity);

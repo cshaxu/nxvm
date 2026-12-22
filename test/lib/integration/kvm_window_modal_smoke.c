@@ -69,14 +69,30 @@ static void sync_window(kvm_window *window)
     lib_test_assert(lib_win32_wait_for_single_object(acknowledged, 3000) == LIB_WIN32_WAIT_OBJECT_0);
 }
 
-static void check_viewport(kvm_window *window, kvm_frame_exchange *frames,
-    kvm_window_frame_storage *frame)
+static void check_viewport(void)
 {
+    kvm_window_options options = { .component = {.input_sink=input, .failure_sink=failed},
+        .initial_title="adaptive", .content_policy=KVM_WINDOW_CONTENT_ADAPTIVE,
+        .initial_frozen=LIB_TRUE };
+    kvm_window *window = LIB_NULL;
+    kvm_frame_exchange *frames = LIB_NULL;
+    kvm_window_frame_storage frame = {0};
     lib_win32_rect outer, client, restored;
     kvm_window_viewport view;
+    lib_test_assert(kvm_window_create(&window, &options) == LIB_STATUS_OK);
+    target = LIB_NULL;
+    lib_win32_enum_windows(find_window, 0);
+    lib_test_assert(target);
+    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(frame), kvm_window_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(lib_win32_get_window_rect(target, &outer));
+    lib_test_assert(lib_win32_get_client_rect(target, &client));
+    lib_test_assert(lib_win32_set_window_pos(target, LIB_NULL, 0, 0,
+        outer.right - outer.left - client.right + 640,
+        outer.bottom - outer.top - client.bottom + 400,
+        LIB_WIN32_SWP_NOMOVE | LIB_WIN32_SWP_NOZORDER | LIB_WIN32_SWP_NOACTIVATE));
     sync_window(window);
     lib_test_assert(reports == 0u);
-    lib_test_assert(kvm_window_set_content_policy(window, KVM_WINDOW_CONTENT_ADAPTIVE) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_unfreeze(window) == LIB_STATUS_OK);
     sync_window(window);
     lib_test_assert(reports == 1u);
     lib_test_assert(!kvm_window_take_viewport(window, viewport_source + 1u, &view));
@@ -97,8 +113,8 @@ static void check_viewport(kvm_window *window, kvm_frame_exchange *frames,
     sync_window(window);
     lib_test_assert(reports == 2u && kvm_window_take_viewport(window, viewport_source, &view));
     lib_test_assert(view.width == 663 && view.height == 471 && view.revision == 2u);
-    lib_test_assert(kvm_window_frame_prepare_graphics(frame, 800, 600, 800) == LIB_STATUS_OK);
-    lib_test_assert(test_window_frame(window, frames, &frame->frame) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 800, 600, 800) == LIB_STATUS_OK);
+    lib_test_assert(test_window_frame(window, frames, &frame.frame) == LIB_STATUS_OK);
     sync_window(window);
     lib_test_assert(lib_win32_get_client_rect(target, &client));
     lib_test_assert(client.right == 663 && client.bottom == 471 && reports == 2u);
@@ -126,11 +142,9 @@ static void check_viewport(kvm_window *window, kvm_frame_exchange *frames,
     lib_test_assert(reports == 5u && kvm_window_take_viewport(window, viewport_source, &view));
     lib_test_assert(lib_win32_get_client_rect(target, &client));
     lib_test_assert(view.width == (lib_u32)client.right && view.height == (lib_u32)client.bottom);
-    lib_test_assert(kvm_window_set_content_policy(window, KVM_WINDOW_CONTENT_FIXED) == LIB_STATUS_OK);
-    sync_window(window);
-    lib_test_assert(!lib_win32_is_zoomed(target) && reports == 5u);
-    lib_test_assert(lib_win32_get_client_rect(target, &client));
-    lib_test_assert(client.right == 800 && client.bottom == 600);
+    kvm_window_frame_release(&frame);
+    lib_test_assert(kvm_window_destroy(window) == LIB_STATUS_OK);
+    kvm_frame_exchange_destroy(frames);
 }
 
 static void check_frame_scale(void)
@@ -201,7 +215,8 @@ static void check_frame_scale(void)
     }
     send_checked(LIB_WIN32_WM_NCLBUTTONDBLCLK,LIB_WIN32_HTCAPTION);
     lib_test_assert(lib_win32_get_client_rect(target,&client) && client.right==640 && client.bottom==400);
-    check_viewport(window, frames, &frame);
+    sync_window(window);
+    lib_test_assert(reports == 0u);
     kvm_window_frame_release(&frame);
     /* The Window borrows the exchange until destroy. */
     lib_test_assert(kvm_window_destroy(window)==LIB_STATUS_OK);
@@ -219,6 +234,7 @@ int main(void)
     acknowledged = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_FALSE, LIB_WIN32_FALSE, LIB_NULL);
     lib_test_assert(acknowledged);
     check_frame_scale();
+    check_viewport();
     for (lib_u32 i = 0; i < sizeof(commands)/sizeof(commands[0]); ++i) {
         kvm_window *w = LIB_NULL;
         kvm_window_options o = { 0 };

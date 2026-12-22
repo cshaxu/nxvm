@@ -34,7 +34,7 @@ void base_sync_sleep_milliseconds(lib_u32 milliseconds);
 void base_sync_yield(void);
 /* Initially nonsignaled. Manual reset stays signaled until reset; auto reset
  * releases one waiter per observed signal. Repeated signals may coalesce.
- * Signal/reset return IO_ERROR on native failure; NULL is INVALID_ARGUMENT.
+ * Signal/reset require a live event and return IO_ERROR on native failure.
  * Destroy requires all users/waiters quiescent. */
 lib_status base_sync_event_create(base_sync_event_mode mode,
     base_sync_event **out_event);

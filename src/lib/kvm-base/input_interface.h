@@ -12,7 +12,7 @@ lib_bool kvm_keyboard_submit_input(const kvm_hotkey_matcher *held_keys,
 
 /* Internal native-leaf support: decode once in Base, then use the same neutral
  * entry. Translate Window characters only for UNMAPPED native transitions. */
-lib_i32 kvm_keyboard_submit_record(base_keyboard_decoder *state,
+base_keyboard_result kvm_keyboard_submit_record(base_keyboard_decoder *state,
     const kvm_hotkey_matcher *held_keys, void *context,
     kvm_input_sink sink, const base_keyboard_record *record);
 

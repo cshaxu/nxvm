@@ -67,20 +67,18 @@ void base_sync_platform_event_destroy(base_sync_event *event)
     (void)lib_win32_close_handle(event->handle);
     lib_release(event);
 }
-lib_status base_sync_platform_event_signal(base_sync_event *event)
+lib_status base_sync_event_signal(base_sync_event *event)
 { return lib_win32_set_event(event->handle) ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR; }
-lib_status base_sync_platform_event_reset(base_sync_event *event)
+lib_status base_sync_event_reset(base_sync_event *event)
 { return lib_win32_reset_event(event->handle) ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR; }
 
-lib_status base_sync_platform_event_wait_many(
-    const base_sync_event *const *events, lib_u32 event_count,
-    lib_u32 timeout_milliseconds, lib_bool *out_signaled,
-    lib_u32 *out_event_index)
+base_sync_wait_result base_sync_platform_event_wait_many(
+    base_sync_event *const *events, lib_u32 event_count,
+    lib_u32 timeout_milliseconds, lib_u32 *out_event_index)
 {
     lib_win32_handle handles[LIB_WIN32_MAXIMUM_WAIT_OBJECTS];
     lib_win32_dword result;
     lib_u32 index;
-    *out_signaled = LIB_FALSE;
     index = 0u;
     do {
         handles[index] = events[index]->handle;
@@ -89,10 +87,9 @@ lib_status base_sync_platform_event_wait_many(
         (lib_win32_dword)timeout_milliseconds);
     if (result < LIB_WIN32_WAIT_OBJECT_0 + event_count) {
         *out_event_index = result - LIB_WIN32_WAIT_OBJECT_0;
-        *out_signaled = LIB_TRUE;
-        return LIB_STATUS_OK;
+        return BASE_SYNC_WAIT_SIGNALED;
     }
-    return result == LIB_WIN32_WAIT_TIMEOUT ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
+    return result == LIB_WIN32_WAIT_TIMEOUT ? BASE_SYNC_WAIT_TIMED_OUT : BASE_SYNC_WAIT_FAULT;
 }
 
 lib_status base_sync_platform_task_create(base_sync_task_entry entry,

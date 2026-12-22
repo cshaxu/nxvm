@@ -34,8 +34,7 @@ static lib_status console_broker_emit_key(console_broker_backend *backend,
         console_broker_modifiers(key->dwControlKeyState),
         key->bKeyDown ? LIB_TRUE : LIB_FALSE, key->wRepeatCount };
     if (base_keyboard_decode(&backend->keyboard, &record, &event.value.raw_key) !=
-            BASE_KEYBOARD_ACCEPTED ||
-        (event.value.raw_key.key == 0u && event.value.raw_key.scalar == 0u))
+        BASE_KEYBOARD_EMITTED)
         return LIB_STATUS_OK;
     return lib_console_deliver_event(backend->console, &event);
 }

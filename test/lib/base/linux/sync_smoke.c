@@ -26,7 +26,7 @@ static void task_entry(void *context, const base_sync_task *task)
 static void signal_on_second_wait(void)
 {
     if (wait_calls != 2) return; /* First return is spurious. */
-    if (signal_event) base_sync_platform_event_signal(signal_event);
+    if (signal_event) base_sync_event_signal(signal_event);
 }
 
 int main(void)
@@ -35,7 +35,6 @@ int main(void)
     lib_test_assert(base_sync_task_create(LIB_NULL, LIB_NULL, &invalid_task) ==
         LIB_STATUS_INVALID_ARGUMENT && invalid_task == LIB_NULL);
     base_sync_event *events[2];
-    lib_bool signaled;
     lib_u32 index;
     lib_i32 failure;
     base_sync_mutex *mutex = (void *)1;
@@ -86,8 +85,6 @@ int main(void)
     clock_failure = 1;
     lib_test_assert(base_sync_event_wait(signal_event, 1) == BASE_SYNC_WAIT_FAULT);
     clock_failure = 0;
-    lib_test_assert(base_sync_event_signal(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(base_sync_event_reset(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     fail_lock = 1;
     lib_test_assert(base_sync_event_signal(signal_event) == LIB_STATUS_IO_ERROR);
     lib_test_assert(base_sync_event_reset(signal_event) == LIB_STATUS_IO_ERROR);
@@ -107,28 +104,22 @@ int main(void)
     lib_test_assert(base_sync_platform_event_create(1, &events[1]) == LIB_STATUS_OK);
     signal_event = events[1]; wait_calls = 0; wait_result = 0;
     wait_hook = signal_on_second_wait;
-    lib_test_assert(base_sync_platform_event_wait_many((const base_sync_event *const *)events,
-        2, 250, &signaled, &index) == LIB_STATUS_OK && signaled && index == 1);
+    lib_test_assert(base_sync_wait_any(events, 2, LIB_NULL, 250, &index) == BASE_SYNC_WAIT_SIGNALED && index == 1);
     lib_test_assert(wait_calls == 2 && observed_deadline.tv_sec == 101 &&
         observed_deadline.tv_nsec == 150000000L);
-    lib_test_assert(base_sync_platform_event_wait_many((const base_sync_event *const *)events,
-        2, 0, &signaled, &index) == LIB_STATUS_OK && signaled && index == 1);
-    base_sync_platform_event_reset(events[1]);
+    lib_test_assert(base_sync_wait_any(events, 2, LIB_NULL, 0, &index) == BASE_SYNC_WAIT_SIGNALED && index == 1);
+    base_sync_event_reset(events[1]);
     signal_event = events[0]; wait_calls = 0;
-    lib_test_assert(base_sync_platform_event_wait_many((const base_sync_event *const *)events,
-        2, LIB_UINT32_MAX, &signaled, &index) == LIB_STATUS_OK && signaled && index == 0);
+    lib_test_assert(base_sync_wait_any(events, 2, LIB_NULL, LIB_UINT32_MAX, &index) == BASE_SYNC_WAIT_SIGNALED && index == 0);
     lib_test_assert(wait_calls == 2);
-    lib_test_assert(base_sync_platform_event_wait_many((const base_sync_event *const *)events,
-        2, 0, &signaled, &index) == LIB_STATUS_OK && !signaled);
+    lib_test_assert(base_sync_wait_any(events, 2, LIB_NULL, 0, &index) == BASE_SYNC_WAIT_TIMED_OUT);
     wait_hook = LIB_NULL; wait_calls = 0; wait_result = LIB_LINUX_ETIMEDOUT;
-    lib_test_assert(base_sync_platform_event_wait_many((const base_sync_event *const *)events,
-        2, 1, &signaled, &index) == LIB_STATUS_OK && !signaled);
+    lib_test_assert(base_sync_wait_any(events, 2, LIB_NULL, 1, &index) == BASE_SYNC_WAIT_TIMED_OUT);
     wait_calls = 0; wait_result = 5;
-    lib_test_assert(base_sync_platform_event_wait_many((const base_sync_event *const *)events,
-        2, LIB_UINT32_MAX, &signaled, &index) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(base_sync_wait_any(events, 2, LIB_NULL, LIB_UINT32_MAX, &index) == BASE_SYNC_WAIT_FAULT);
     clock_failure = 1;
-    lib_test_assert(base_sync_platform_event_wait_many((const base_sync_event *const *)events,
-        2, 1, &signaled, &index) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(base_sync_wait_any(events, 2, LIB_NULL, 1, &index) == BASE_SYNC_WAIT_FAULT);
+    lib_test_assert(index == LIB_UINT32_MAX);
     lib_test_assert(!base_sync_lock.locked && sleep_calls == 0);
     interrupt_sleep = 1;
     base_sync_sleep_milliseconds(250);

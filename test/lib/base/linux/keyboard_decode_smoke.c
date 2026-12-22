@@ -17,12 +17,12 @@ int main(void)
         base_keyboard_record record = { .kind = BASE_KEYBOARD_TRANSITION,
             .key = key, .pressed = LIB_TRUE, .repeat_count = 3u,
             .modifiers = BASE_KEY_MODIFIER_SHIFT };
-        lib_test_assert(base_keyboard_decode(&state, &record, &received) == BASE_KEYBOARD_ACCEPTED);
+        lib_test_assert(base_keyboard_decode(&state, &record, &received) == BASE_KEYBOARD_EMITTED);
         lib_test_assert(received.key == (lib_u32)keys[key] && received.scan_code == 0u &&
             received.pressed && received.repeat_count == 3u &&
             received.modifiers == BASE_KEY_MODIFIER_SHIFT);
         record.pressed = LIB_FALSE;
-        lib_test_assert(base_keyboard_decode(&state, &record, &received) == BASE_KEYBOARD_ACCEPTED);
+        lib_test_assert(base_keyboard_decode(&state, &record, &received) == BASE_KEYBOARD_EMITTED);
         lib_test_assert(!received.pressed && received.repeat_count == 1u);
     }
     /* This terminal backend cannot invent physical identity for text. */
@@ -30,7 +30,7 @@ int main(void)
     lib_test_assert(!base_keyboard_map_scalar('a', &received));
     lib_test_assert(received.key == 0u && received.scan_code == 0u);
     lib_test_assert(base_keyboard_decode(&(base_keyboard_decoder){ 0 }, &(base_keyboard_record){ BASE_KEYBOARD_TRANSITION,
-            0u, BASE_LINUX_KEY_UP, 0u, 0u, 0u, 1, 1u }, &received));
+            0u, BASE_LINUX_KEY_UP, 0u, 0u, 0u, 1, 1u }, &received) == BASE_KEYBOARD_EMITTED);
     lib_test_assert(received.key == BASE_KEY_UP &&
         received.scan_code == 0u);
     check_keyboard_characters(state);

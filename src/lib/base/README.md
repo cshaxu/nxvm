@@ -10,12 +10,12 @@ Use `sync_interface.h`, `clock_interface.h` and `process_interface.h`.
 `base_process_executable_directory` copies the actual host executable directory
 into a caller buffer; callers append their own product configuration name.
 The output is UTF-8; capacity includes NUL and must fit the full executable
-path. Native root/separator rules belong to the selected platform leaf.
+path. On failure the buffer contents are unspecified. Native root/separator rules belong to the selected platform leaf.
 `text_interface.h` provides stateless UTF-8 scalar validation, shared by native
 directory and file boundaries. It does not normalize paths or own allocations.
 Mutexes require a live object,
 same-thread unlock and no recursion; destroy requires no owner or waiters.
-Events select manual or automatic reset at creation. Signal/reset report native
+Events select manual or automatic reset at creation. Signal/reset require a live event and report native
 failure; auto-reset coalesces signals and wakes one waiter. Manual-reset stays
 signaled until reset. Task cancellation retains manual reset and wins wait-any ties.
 Task fields are embedded in one platform allocation, with one native entry

@@ -20,12 +20,9 @@ static lib_linux_ssize_t process_readlink(const char *name, char *output, lib_si
     return (lib_linux_ssize_t)length;
 }
 #define lib_linux_readlink process_readlink
-#define base_process_platform_executable_directory process_linux_directory
-#include "lib/base/linux/process.c"
 #define base_process_executable_directory process_linux_public
-#include "lib/base/process.c"
+#include "lib/base/linux/process.c"
 #undef base_process_executable_directory
-#undef base_process_platform_executable_directory
 
 #ifdef _WIN32
 #include "lib/types/win32/process_interface.h"
@@ -53,50 +50,53 @@ static lib_win32_dword process_module_path(lib_win32_hinstance instance,
 }
 #undef lib_win32_get_module_file_name_w
 #define lib_win32_get_module_file_name_w process_module_path
-#define base_process_platform_executable_directory process_windows_directory
-#include "lib/base/win32/process.c"
 #define base_process_executable_directory process_windows_public
-#include "lib/base/process.c"
+#include "lib/base/win32/process.c"
 #undef base_process_executable_directory
-#undef base_process_platform_executable_directory
 #endif
 
 static void check_path(lib_status (*directory)(char *, lib_size),
     const char *path, const char *expected)
 {
-    char result[1024] = "unchanged";
+    char result[1024];
+    lib_size length = lib_text_length(path);
     fixture_path = path;
     reject_path = LIB_FALSE;
-    lib_test_assert(directory(result, lib_text_length(path) + 1u) == LIB_STATUS_OK);
+    result[length + 1u] = '!';
+    lib_test_assert(directory(result, length + 1u) == LIB_STATUS_OK);
+    lib_test_assert(result[length + 1u] == '!');
     lib_test_assert(lib_text_compare(result, expected) == 0);
-    lib_memory_copy(result, "unchanged", sizeof("unchanged"));
-    lib_test_assert(directory(result, lib_text_length(path)) == LIB_STATUS_LIMIT_EXCEEDED);
-    lib_test_assert(lib_text_compare(result, "unchanged") == 0);
+    result[length] = '!';
+    lib_test_assert(directory(result, length) == LIB_STATUS_LIMIT_EXCEEDED);
+    lib_test_assert(result[length] == '!');
     reject_path = LIB_TRUE;
-    lib_test_assert(directory(result, sizeof(result)) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(lib_text_compare(result, "unchanged") == 0);
+    lib_test_assert(directory(result, length) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(result[length] == '!');
     reject_path = LIB_FALSE;
 }
 
 int main(void)
 {
     char directory[4096];
-    char unchanged[] = "unchanged";
+    char small[11] = {0};
+    small[10] = '!';
     lib_test_assert(base_process_executable_directory(directory, sizeof(directory)) == LIB_STATUS_OK);
     lib_test_assert(base_process_executable_directory(LIB_NULL, sizeof(directory)) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(directory[0] != '\0');
-    lib_test_assert(base_process_executable_directory(unchanged, 1u) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(lib_text_compare(unchanged, "unchanged") == 0);
+    small[1] = '!';
+    lib_test_assert(base_process_executable_directory(small, 1u) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(small[1] == '!');
     check_path(process_linux_public, "/opt/demo", "/opt");
     check_path(process_linux_public, "/demo", "/");
     check_path(process_linux_public, "/opt/a\\b/demo", "/opt/a\\b");
     check_path(process_linux_public, "/opt/a\\b", "/opt");
     check_path(process_linux_public, "/opt/\xe6\xb5\x8b/\xf0\x9f\x8e\xb5", "/opt/\xe6\xb5\x8b");
     fixture_path = "/opt/\xff/demo";
-    lib_test_assert(process_linux_public(unchanged, sizeof(unchanged)) == LIB_STATUS_LIMIT_EXCEEDED);
-    lib_memory_copy(directory, "unchanged", sizeof("unchanged"));
-    lib_test_assert(process_linux_public(directory, sizeof(directory)) == LIB_STATUS_UNSUPPORTED);
-    lib_test_assert(lib_text_compare(directory, "unchanged") == 0);
+    lib_test_assert(process_linux_public(small, 10u) == LIB_STATUS_LIMIT_EXCEEDED);
+    lib_test_assert(small[10] == '!');
+    directory[sizeof(directory) - 1u] = '!';
+    lib_test_assert(process_linux_public(directory, sizeof(directory) - 1u) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(directory[sizeof(directory) - 1u] == '!');
 #ifdef _WIN32
     static const struct { const char *path; const char *directory; } cases[] = {
         {"\\demo.exe", "\\"}, {"\\\\?\\D:\\apps\\demo.exe", "\\\\?\\D:\\apps"},
@@ -113,11 +113,11 @@ int main(void)
     for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i)
         check_path(process_windows_public, cases[i].path, cases[i].directory);
     fixture_path = "demo.exe";
-    lib_test_assert(process_windows_public(unchanged, sizeof(unchanged)) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(lib_text_compare(unchanged, "unchanged") == 0);
+    lib_test_assert(process_windows_public(small, 10u) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(small[10] == '!');
     malformed_native = LIB_TRUE;
-    lib_test_assert(process_windows_public(unchanged, sizeof(unchanged)) == LIB_STATUS_UNSUPPORTED);
-    lib_test_assert(lib_text_compare(unchanged, "unchanged") == 0);
+    lib_test_assert(process_windows_public(small, 10u) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(small[10] == '!');
 #endif
     return 0;
 }

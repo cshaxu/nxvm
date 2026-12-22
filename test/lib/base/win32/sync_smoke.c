@@ -153,13 +153,12 @@ int main(void)
         LIB_STATUS_IO_ERROR && event == LIB_NULL);
     fail_create = 0;
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &event) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_signal(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(base_sync_event_reset(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(base_sync_event_wait(LIB_NULL, 0) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
     lib_test_assert(base_sync_event_signal(event) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_signal(event) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_wait(event, 0) == BASE_SYNC_WAIT_SIGNALED);
-    lib_test_assert(base_sync_event_wait(event, 0) == BASE_SYNC_WAIT_TIMED_OUT);
+    lib_test_assert(base_sync_wait_any(&event, 1, LIB_NULL, 0, &index) == BASE_SYNC_WAIT_TIMED_OUT);
+    lib_test_assert(index == LIB_UINT32_MAX);
     fail_signal = fail_reset = 1;
     lib_test_assert(base_sync_event_signal(event) == LIB_STATUS_IO_ERROR);
     lib_test_assert(base_sync_event_reset(event) == LIB_STATUS_IO_ERROR);

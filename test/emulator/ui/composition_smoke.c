@@ -87,15 +87,6 @@ lib_status kvm_window_freeze(kvm_window *window)
 { lib_test_assert(window == &window_fake); ++freezes; return LIB_STATUS_OK; }
 lib_status kvm_window_unfreeze(kvm_window *window)
 { lib_test_assert(window == &window_fake); ++unfreezes; return LIB_STATUS_OK; }
-static lib_u32 policy_changes;
-lib_status kvm_window_set_content_policy(kvm_window *window, kvm_window_content_policy policy)
-{
-    lib_test_assert(window == &window_fake);
-    lib_test_assert(policy == (policy_changes < 2u ? KVM_WINDOW_CONTENT_ADAPTIVE :
-        KVM_WINDOW_CONTENT_FIXED));
-    ++policy_changes;
-    return LIB_STATUS_OK;
-}
 lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 {
@@ -262,6 +253,7 @@ int main(void)
     options.running_window_title = "running";
     options.paused_window_title = "paused";
     options.keep_mouse_capture_on_unfocus = LIB_TRUE;
+    options.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
     options.graphics_console_status_text = "Window active\n\nHotkeys\n\n";
     for (creation_failure = 1u; creation_failure <= 4u; ++creation_failure) {
         lib_u32 allocations_before = allocated_objects, releases_before = released_objects;
@@ -440,17 +432,15 @@ int main(void)
         lib_test_assert(window_frames == wc + 1u);
         lib_test_assert(console_frames == cc + 1u);
     }
-    lib_test_assert(policy_changes == 0u);
-    lib_test_assert(emulator_ui_set_content_policy(ui, KVM_WINDOW_CONTENT_ADAPTIVE) == LIB_STATUS_OK);
+    lib_test_assert(window_fake.options.content_policy == KVM_WINDOW_CONTENT_ADAPTIVE);
     lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_DESTROY_WINDOW,
         EMULATOR_UI_STATE_RUNNING) == LIB_STATUS_OK);
     lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_CREATE_WINDOW,
         EMULATOR_UI_STATE_RUNNING) == LIB_STATUS_OK);
     kvm_window_viewport viewport;
-    lib_test_assert(policy_changes == 2u && emulator_ui_take_viewport(ui, 17u, &viewport));
+    lib_test_assert(window_fake.options.content_policy == KVM_WINDOW_CONTENT_ADAPTIVE);
+    lib_test_assert(emulator_ui_take_viewport(ui, 17u, &viewport));
     lib_test_assert(viewport.revision == 5u);
-    lib_test_assert(emulator_ui_set_content_policy(ui, KVM_WINDOW_CONTENT_FIXED) == LIB_STATUS_OK);
-    lib_test_assert(policy_changes == 3u && !emulator_ui_take_viewport(ui, 17u, &viewport));
     lib_u32 wc = window_frames;
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 0) == LIB_STATUS_OK);
     lib_test_assert(window_frames == wc + 1u); /* Same serial, fresh presenter. */

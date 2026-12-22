@@ -246,7 +246,7 @@ void win32_window_resize_client(lib_win32_hwnd window,
     }
 }
 
-void win32_window_fixed_size(lib_win32_hwnd window,
+void win32_window_scale_size(lib_win32_hwnd window,
     kvm_win32_window_context *context)
 {
     kvm_win32_snap previous_snap = context->geometry.snap;
@@ -260,7 +260,7 @@ void win32_window_fixed_size(lib_win32_hwnd window,
     }
 }
 
-void win32_window_fixed_zoom(lib_win32_hwnd window,
+void win32_window_scale_zoom(lib_win32_hwnd window,
     kvm_win32_window_context *context, lib_bool natural)
 {
     context->geometry.snap = KVM_WIN32_SNAP_NONE;
