@@ -219,6 +219,40 @@ Never skip guest instructions, suppress observable events, cache side-effecting
 reads or advance guest time while paused. Keep RunOS policy out of generic
 Core and preserve historical Soft timing and all frozen trees.
 
+### T25 release measurements
+
+Use the current published executable, installed SP2 and XP SP3 under
+Overlay, normal animation, unchanged services and automatic login.
+Record hashes, HAL, guest mode, host DPI, work area, drivers, timer
+policy and capture uncertainty. Time launch, logo, linear takeover,
+taskbar, first input, visibly open Start, menu close, confirmation,
+last correct shutdown frame, guest power request, Machine stop and
+process exit separately. Report launch to Start, confirmation to S5,
+cleanup and total launch to exit including dwell. Keep APM, safe halt
+and ACPI S5 distinct. Do not subtract actual guest stalls.
+
+For both systems compare early (8 s) and settled (30 s) after first
+menu close before opening shutdown. Use the same release, not a rebuilt
+control. Report actual confirmation times and any unequal conditions.
+Trace guest tick advance, PIT/PIC deadlines, NtmsSvc state, I/O and VP
+waits. [T23 S14](../history/M1-T23-xp.md#s14-automatic-service-shutdown)
+and [S15](../history/M1-T23-xp.md#s15-guest-clock-delivery) distinguish
+service lifetime from delayed guest ticks. [S8](../history/M1-T25-native.md#s8-standard-display)
+historical Start/S5 minima in seconds remain XP 6.453/4.156 and SP2
+10.593/20.718. Record different HAL, installation, mode and dwell.
+No speedup claim from changing when shutdown is requested.
+
+For each guest time drag release, maximize, restore, repeated changes,
+DPI changes and fullscreen transitions through viewport publication,
+guest notification, mode acknowledgement, actual pitch and resolution,
+first correct complete visible frame and working pointer. Record p50,
+p95, max, sample count, failures, stale or intermediate requests,
+CPU, exits and dropped frames per operation. Predeclare sample counts
+and timing method. Flag inadequate tail samples. Do not infer completion
+from a single pixel or host size. Verify no guest resize while dragging,
+last request wins, no clipping and unchanged Fixed behavior. Keep the
+existing input and display scorecard separate.
+
 ### Challenge scorecard
 
 These are optimization targets. Measurement and disposition are required.

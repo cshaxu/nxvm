@@ -67,6 +67,15 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 | Original Owner Request | 按照我的审计意见，修改本T的S任务序列、本M的T任务序列，以及后续M任务的对应T任务安排。 |
 | Similar-Issue Sweep | Check stale ATI, BAR2, Adaptive toggle, old timing claims, NT6 and legacy placement. |
 
+Closed after P1 d25ef384d. T608 S8 P9 inadvertently included seven
+drafts during owner grouping. P1 isolated them without rewriting master.
+P2 independently delivers the reviewed sequence. T25 retains its S8
+timing hold, S17 reliability through S21 delivery and RunOS-only
+integration. Device recognition and paired performance remain separate.
+Compare shutdown at matching dwell times. No technical credit here.
+T608 S8 handback verified at 06e36772c. Four product gates, RunOS
+structure, links and whitespace required before push.
+
 ## Suspended packet
 
 NXVM T608 S8 owns full qualification. Restore the selector when RunOS resumes.
@@ -138,7 +147,7 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 
 ### M1 T25 S8 standard firmware and RunVid
 
-[P2 preview and measurements](../history/M1-T25-native.md#s8-standard-display) at 95a6ac486. XP misses both historical thresholds. Keep S8 open. [XP diagnostics](../history/M1-T25-native.md#s8-xp-timing-investigation) did not justify a new release.
+[P2 preview and measurements](../history/M1-T25-native.md#s8-standard-display) at 95a6ac486. XP missed both in S8. [S10](../history/M1-T25-native.md#s10-independent-vbe-add-on) improved XP Start to 6.015 s but XP S5 and SP2 Start still missed. Keep S8 open through the [remaining sequence](../proposals/m1-native-devices.md#t25-remaining-sequence). [XP diagnostics](../history/M1-T25-native.md#s8-xp-timing-investigation) did not justify a new release.
 
 | Field | Required record |
 | --- | --- |
