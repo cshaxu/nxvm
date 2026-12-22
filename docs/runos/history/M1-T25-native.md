@@ -692,3 +692,82 @@ build. Same XP installed Overlay, 30 s desktop settling after close.
 Removed 54 more scratch files after exit. RunOS retains the final
 observer until the next installed timing review, local RunVid kit
 until replaced, logs and selected images as evidence. S8 stays open.
+
+## S9 workspace modes
+
+P1 6d6b3e838 admitted the owner extension. P2 c8ee141c7 restored
+the active heading missed during P1 before qualification. P3 0e1eba818
+delivered the preview. P4 records S9 closure. S8 timing remains open.
+
+XP originally reported RunOS Enhanced Display 1280x1024x32 only.
+The DPI-unaware client at 150 percent occupied 1920x1536 physical pixels,
+outer 1944x1595 on a 1920x1008 work area. At 144 DPI the aware client
+instead occupied 1280x1024 with outer 1302x1080. Both updated samples
+cold booted at 1024x768 with outer 1046x824. Sizing uses the primary
+work area at startup. No resize service, live monitor migration or guest
+detection. VGA and VBE stay independent.
+
+RunVid 4 exposes exactly 640x480, 800x600, 1024x768, 1280x1024 and
+1920x1080 at 32 bpp and 60 Hz. BAR2 offset 8 reports usable width in
+the low word and height in the high word. Recommend the largest fitting
+mode first, fallback 1024x768 on absent data. Keep mode IDs stable,
+stride four bytes per pixel, visible length per mode and one 16 MiB
+mapping across views. Resize clears unless explicitly preserved.
+
+An active driver copy in XP Overlay failed and left VGA until discard.
+Use Windows device installation with the local INF and restart. Removed
+a newer CRT dependency from the disposable test tool. Updated both
+approved disks directly without backup, SP2 file comparison matched,
+XP required selecting 1024x768 once in Display Properties after Setup
+chose 640x480 despite the recommendation. No login tool by owner choice.
+Both S5 shutdowns confirmed. Overlay cold tests left SHA-256 unchanged.
+XP bb0bb8d62f2924db2d7f9617be7caebf7f2689ae5525674459eb4ada223f1cb0
+SP2 e05955dd1485409143e1290b40a05149b06c56ae1ec2a2753cf38afd9b3c60fb
+
+With process-only DPI compatibility (1280x672 logical), both recommended
+800x600. SP2 selected it (1224x959 physical outer), XP retained the
+saved 1024x768 (1560x1211 outer). Manual selection remains available.
+A temporary SP2 resolution change left the taskbar at the old boundary.
+Display Properties at 1920x1080 placed it across the full lower edge.
+Both guests read back four corners and opened Start by clicking 23,754
+at 1024x768. These guest-side coordinates do not prove physical raw
+mouse tracking. Posted legacy motion is ignored by the relative backend.
+
+### S9 results
+
+Development GDI probe, 300 full-screen DSTINVERT operations and flush,
+ms. XP 640x480 130, 800x600 190, 1024x768 261, 1280x1024 490,
+1920x1080 761. XP 800 and 1920 were before enumeration reordering.
+SP2 800x600 121, 1920x1080 621. No FPS inference. No comparison run.
+
+Published Overlay without driver kit, S8 endpoints and 30 s settle.
+
+| Guest | Linear s | Start s | First menu ms | S5 s |
+| --- | ---: | ---: | ---: | ---: |
+| XP SP3 | 4.906 | 6.875 | 141.906 | 5.371 |
+| 2000 SP2 | 6.579 | 10.438 | 37.138 | 8.061 |
+
+The XP observer shares a legacy SP2 footer. Identify the guest by
+the selected medium, menu pixels and XP readiness predicate. SP2
+matched the icon and Start digest. Single observations. XP misses
+6.453 and 4.156. Neither sample beats S8 on both measures.
+
+RunOS Large run-bc2a2c37-f58e-44ab-abbb-f055c53b28db passed one
+check, seven units and 21 integrations. The first attempt
+run-9efe2aad-c5d7-43d2-9462-01977d6a6517 failed before tests on
+missing SDK declarations in the observer. Align its API target.
+Total 38.878 s, build 8.938, publication 0.018, tests 20.144.
+Preview 757069 bytes, SHA-256
+1539a4f52299d0fce6fdb85994d3130f10b516c6aabd1355a2fbbd42d15e2309.
+
+Seven checks reviewed. Keep sizing at the host edge, one board hint,
+one guest mode table, local validation of guest indices and lengths,
+linear bounded enumeration and no new per-frame dispatch. App source
++80/-25, tests +39/-10. Keep complementary integration pixel and mode
+checks. The expected strip digests include dimensions. Background row
+extension reproduces three observed sizes. The 640 and 1920 test
+digests are derived and not cold qualification claims. No Shared change.
+The modes slot is empty after removing 52 temporary files. RunOS owns
+22 selected local PNGs and logs in build/t25/s9 (4296789 bytes) until
+the next display review. Five VHDs, 276.92 GiB free. No helper retained
+in the guest or release.

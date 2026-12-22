@@ -59,6 +59,8 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 
 ### M1 T25 S9 RunVid workspace modes
 
+[S9 closed](../history/M1-T25-native.md#s9-workspace-modes) after 0e1eba818. Keep S8 pending. No login helper.
+
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | New within T25 at e913bbf8b. Preserve suspended S8 and its XP timing debt. |
