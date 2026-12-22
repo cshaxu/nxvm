@@ -84,31 +84,21 @@ separate graphical progress from idle cost. Recheck the legacy profile at each e
 8. **[WHP I/O and VGA execution](../proposals/m1-whp-io-vga.md).** After T23, reduce scalar port costs, extend safe MMIO and port continuations,
    optimize VGA device operations and reduce per-transfer Machine scheduling cost.
    Preserve device order, timing and the shared Machine contract.
-9. **[T25 display completion](../proposals/m1-native-devices.md#t25-remaining-sequence).**
-   Retire ATI, resolve reliability, qualify full VBE 3.0 and RunVid,
-   verify adaptive latency and close the outstanding dual-guest timing gate.
-10. **[Native device performance](../proposals/m1-native-devices.md).**
-   After T25 require [zero unknown devices](../proposals/m1-native-devices.md#nt5-hardware-recognition)
-   on both NT5 systems. Prove driver binding and real use under concurrent
-   load. Separate stock, add-on and fallback evidence before paired trials.
-11. **Windows 2000 and XP performance.** Use [matched trials](PERFORMANCE.md#qualification-gates)
+9. **[Native device performance](../proposals/m1-native-devices.md).**
+   After the WHP execution study, prove stock driver binding and actual use of host-emulated
+   devices on both systems. Prioritize display throughput and latency,
+   then storage, input and interrupt behavior under concurrent load.
+   Keep RunVid and fallback results separate. Deliver verified profiles
+   and performance evidence before the paired study.
+10. **Windows 2000 and XP performance.** Use [matched trials](PERFORMANCE.md#qualification-gates)
    per guest for CPU, RAM, storage, display, idle and interaction.
    Isolate bottlenecks, remeasure fixes and publish remaining limits.
-12. **M1 acceptance.** Recheck DOS and both Windows profiles, stability,
+11. **M1 acceptance.** Recheck DOS and both Windows profiles, stability,
    timekeeping, controls, disk integrity and recovery. Reconcile evidence
    and all seven review gates, verify the manual preview and document gaps.
    Block closure on missing required guest checks or unexplained regressions.
 
 ## M2 — Vista and Windows 7
-
-Plan separate T deliveries in dependency order, allocating IDs at admission.
-
-1. Vista SP2 installation, inbox first desktop, boot and recovery.
-2. Windows 7 SP1 installation, inbox first desktop, boot and recovery.
-3. NT6 WDDM display driver and display lifecycle on both guests. Verify mode changes, DWM transitions, fallback and reset. Preserve the [offline Setup gates](../etc/display-firmware.md#vista-and-windows-7).
-4. **Dedicated 3D and host GPU virtualization T.** Define a versioned guest command and resource contract, validated host submission, synchronization, readback, isolation, device loss and a portable host backend. Verify actual accelerated rendering on different host GPUs, report CPU and GPU time, frame tails and input latency. Reject software fallback as acceleration evidence.
-5. Aero Glass and performance qualification. Require Windows 7 Glass on a capable edition with real DWM composition, correct effects and sustained responsive rendering. Predeclare workloads and thresholds before admission. Check Vista independently and record driver and reset behavior.
-6. NT6 combined acceptance and M1 regression.
 
 Verify Vista and Windows 7 separately. Recheck firmware, ACPI, interrupt
 delivery, storage, graphics, input and power transitions under each guest.
@@ -117,7 +107,7 @@ Repeat the M1 regressions and publish per-profile performance.
 
 ## M3 — Early NT
 
-Plan one compatibility T per NT 3.1, 3.5, 3.51 and 4.0 release, then a combined acceptance T. Each owns its driver model, adapter binding, color and resolution, VGA recovery and independent qualification. Reuse proven VBE calculations only where applicable. No NT5 binary compatibility assumption. Verify setup, boot,
+Qualify NT 3.1, 3.5, 3.51 and 4.0 independently. Verify setup, boot,
 HAL, desktop, drivers, disk integrity, controls and shutdown with the
 required legacy PIC, VGA and IDE paths. Recheck M1 and M2 profiles.
 
@@ -143,9 +133,4 @@ the queue and recheck affected profiles without silently changing the HAL.
 5. Verify packaging, documentation and performance against the qualified
    guest matrix. Publish measured results and limits together.
 
-## Separate follow-up qualifications
-
-Win9x retains its own future milestone with a display driver T covering
-95, 98 and Me Setup, protected-mode transitions, DOS boxes, mode switching,
-color, recovery and measured drawing. Reuse compatible calculations only.
-Keep Linux and Server qualifications independent. No numbers assigned.
+Win9x, Linux and Server editions retain separate follow-up qualifications.

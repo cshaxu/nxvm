@@ -1,120 +1,111 @@
-# RunOS display and NT5 device qualification
+# Native Windows 2000 and XP device performance
 
-[Queue](../states/QUEUE.md#m1-candidates-after-t12) owns admission. These
-are two separate T deliverables. Keep the [source policy](../etc/operations/policy/source-policy.md)
-and the five approved disks. No technical admission by this revision.
+[Queue](../states/QUEUE.md#m1-candidates-after-t12) owns admission.
+Start after [WHP I/O and VGA execution](m1-whp-io-vga.md) and before the cross-guest
+optimization study. Retain all T23 driver, DMA and desktop checks.
+This task delivers working host device paths for both accepted x86
+guests, with display first. It includes clean display qualification through normal Setup. It does not qualify
+Vista, Aero, 3D, host integration or new peripheral classes.
+
+## What counts as native
+
+Start with unmodified drivers supplied by the accepted Windows 2000 SP2
+and XP SP3 media. Record separately any original vendor driver, the
+[RunVid control](../history/M1-T21-display.md#s1-evidence), generic
+fallback and firmware-only path. A generic driver counts only for the
+operations and performance actually proved. A custom miniport or a
+working boot screen alone cannot satisfy native display acceptance.
+If a stock driver cannot provide the required path, document the
+missing interface, alternatives and owner decision before substituting
+a different driver. Follow the [source policy](../etc/operations/policy/source-policy.md).
+Keep guest binaries and media out of Git.
+
+For each exposed device on each guest, record bus identity and resources,
+matched INF, service, provider, version, loaded files, start status,
+negotiated capabilities, actual transactions and fallback reason.
+Correlate guest evidence with host register, memory, interrupt and
+completion traces. A PCI match or a Device Manager label alone is
+insufficient. Advertise only identities and features with implemented
+semantics. Do not patch the guest, force a fake match or branch on OS,
+driver name, application or instruction address in a production device.
 
 ## Display decision ledger
 
-[S8](../history/M1-T25-native.md#s8-standard-display) retired the ATI
-experiment. One storage-independent VGA adapter, VBE firmware and the
-independent NT5 add-on are the current path. Keep the historical research
-as evidence only. Preserve S1–S16 results and failed samples in
-[history](../history/M1-T25-native.md). No second display or guest-specific
-hardware selection. Distinguish VGA fallback, firmware, inbox and add-on paths.
+T25 S1 starts from the [GPU survey](../etc/gpu-virtualization.md).
+Follow the [S1 design](../etc/gpu-virtualization.md#s1-virtual-gpu-selection) for probe order and host rendering limits. The survey reports package availability. Recheck the exact media and
+record each guest separately. All stock binding and rendering cells
+remain open. RunOS owns S1 evidence, S2 binding, S3 drawing and S5
+regression. S4 retains the other devices below.
 
-## T25 remaining sequence
+| Interface | Evidence at admission | Decision and next proof |
+| --- | --- | --- |
+| VGA and RunVid | The [legacy INF](../history/M1-T21-display.md#s1-evidence) bound 5255:0004 to runvid.sys and framebuf. | Record actual service and active surface per installed disk. Preserve firmware VGA, Setup, reset and power transitions. |
+| ATI 1002:4749 | [Both media](../etc/rage-pro-pci.md) match. | First stock candidate. Require real BIOS, hardware and guest evidence. |
+| Cirrus 1013:00B8 | Both media report matching models. | Alternate if S3 cannot qualify. Determine BARs, VGA extensions, banking, linear aperture, available memory, pitches and blitter operations from the driver contract. Check visible modes against the existing desktop before choosing. |
+| S3 5333:8811 | Common model match across five inspected packages. | Alternate after ATI. See [Trio64V+ 765 REV_40](../etc/trio64v-plus.md), retaining 764 as an alternate. Verify revision, resources, legacy VGA handoff, mode table, clock, banking, FIFO, cursor and overlap behavior. Record the exact driver and residuals per guest. |
+| RV350 and paravirtual 3D | XP-only package lead for RV350. No common stock path shown. | Exclude from the M1 common choice pending new evidence. Keep Aero and host rendering proposals for M2 review. |
 
-Resume only after the repository handback. Admit one S at a time. Keep
-S8 suspended as the original acceptance obligation. Use one brief per S,
-target-specific P commits, mirrored tests and a [preview](../README.md#preview-delivery)
-at implementation exits. Keep other Apps' integrations out of RunOS work.
-Plan changes to Shared separately by actual affected consumers. No frozen
-tree changes. Each S records inputs, failures, measurements and residuals.
+Record offline selection, service start, programmed mode and hardware
+operations separately. Require matching pixels, observed command or
+linear traffic and host cost per completed workload. Never infer a
+blitter from a fast copy. Require [display independence](../etc/gpu-virtualization.md#display-independence) with and without storage.
+A stock path that loses the current desktop or requires replacing a
+driver needs explicit disposition before adoption.
 
-### S17 reliability and retirement
+The [per-system review](../etc/gpu-virtualization.md#s1-feasibility-by-operating-system)
+retains a single boot display. Dual controllers remain an [optional experiment](../etc/gpu-virtualization.md#optional-dual-controller-experiment),
+with no automatic promotion assumption or storage input.
 
-- Inventory remaining retired GPU references across implementation, tests,
-  build and packaging, diagnostic scripts, fixtures and active documents.
-  Delete dedicated leftovers and stale directions. Preserve shared VGA,
-  PCI and device-independent assertions. Prove absence in the live graph
-  and distinguish archived evidence from active instructions.
-- Trace SP2 Machine errors from [S10](../history/M1-T25-native.md#s10-independent-vbe-add-on)
-  and [S13](../history/M1-T25-native.md#s13-interactive-resolution).
-  Capture the first failing VP return, reset, mapping and device state.
-  Track stale shutdown logos across RunVid release, VGA selection, final
-  scanout and frame publication. Verify guest pixels and S5 independently.
-- Trace XP startup oversize through saved guest mode, DDC preference, DPI,
-  work area, chrome and first settled viewport. Verify fitting and restore
-  on small and scaled hosts, real focus transfer, capture loss, mouse
-  edges, fullscreen and mode 13h window replacement. Preserve Fixed.
-  Distinguish probe mistakes from product bugs. Record root cause and
-  repair with regression evidence. Non-reproduction alone is unresolved.
+[Optional game acceleration](../etc/trio64v-plus.md#classic-game-acceleration)
+needs separate admission. Keep the stock installation independent of
+all game clients and require a unique display owner.
 
-### S18 shared display contract
+## Candidate sequence
 
-Audit actual VGA and Board consumers. Apply the [ownership split](../design/ARCHITECTURE.md#vbe-ownership).
-Inventory each service, subfunction, mode and calling convention against
-[VESA VBE Core 3.0](https://pdos.csail.mit.edu/6.828/2012/readings/hardware/vbe3.pdf).
-Record requirement class, implementation owner, reported flags, real
-effects, failure state and test evidence in the T25 history. Start from
-vbe.asm and S10, including the OEM bridge. Prove one authoritative mode
-state and unchanged legacy defaults before moving reusable behavior.
+Each row is one candidate S. Allocate P by target at delivery. Give
+each S a brief, matching tests, affected verification, real guest
+checkpoints and the [hand-testable preview](../README.md#preview-delivery).
+Keep the [performance protocol](../design/PERFORMANCE.md#qualification-gates)
+and the seven-gate audit at T closure.
 
-### S19 complete core services
-
-Implement and verify 4F00h through 4F09h and 4F0Bh across the declared
-mode set. Cover discovery, mode set/get, preserve-memory semantics,
-custom CRTC timings and pixel clocks, full state save/restore, real banked
-and linear access, pitch, immediate and scheduled display start, retrace,
-stereo controls where specified, DAC and palette. Test real effects,
-bounds, timing, reset and unchanged state on rejected requests. Cover
-DDC/EDID separately. No successful stub or unreported gap. Keep optional
-facilities explicit and require owner disposition for any unmet scope.
-
-### S20 protected mode and interoperability
-
-Complete 4F0Ah compatibility and the distinct VBE 3 protected-mode entry,
-initialization and selector handling. Verify actual real and protected
-mode callers, state round trips, bank boundaries, page flips, timing and
-pixel equality. Check DOS, Setup VGA, both NT5 drivers, firmware fallback,
-restart, repeated VGA to linear transitions and back, BAR relocation,
-revocation, direct writes without pixel exits and teardown. Keep the
-SP2 bridge until an equivalent working route is proved. Every service row
-needs evidence before claiming completion. Distinguish supplemental
-standards from VBE Core.
-
-### S21 performance and S8 disposition
-
-Run the [release protocol](../design/PERFORMANCE.md#t25-release-measurements)
-on the final candidate. Reconcile reliability cases, complete service
-inventory, historical thresholds and seven gates. Submit the S8 decision
-with both systems and hand off only explained residuals. Missing evidence,
-unresolved required faults or unmet S8 minima block closure unless the
-owner explicitly revises the requirement. No silent move to paired trials.
-
-## NT5 hardware recognition
-
-Separate M1 T after T25. Keep the T23 DMA, input, desktop and power
-checks. Use these ordered work packages as candidate S boundaries.
-
-1. Inventory every exposed PCI, ACPI, ISA, PnP and child function on the
-   installed SP2 and SP3 guests. Join instance and hardware IDs, resources,
-   status/problem code, INF, service, provider, version and loaded files to
-   host functions. Record original media matches and fallback separately.
-2. Resolve each unknown or failed binding with an accurate device model,
-   preferring compatible inbox drivers. Document any necessary add-on.
-   Never hide a function, spoof a match, disable it or install a label-only
-   INF to clear Device Manager. Explain legitimate system devices without
-   a function driver using the bus contract and actual guest status.
-3. Exercise IDE DMA and PIO, disk integrity under drawing, interrupt
-   acknowledgement, timers, idle wake, keyboard and pointer, monitor,
-   restart and power. Correlate real traffic and completion with the
-   inventory. Verify recovery and absence of resource conflicts.
-4. Repeat enumeration after rescan, normal restart and cold boot with the
-   same default board. Both guests must have zero unknown devices, zero
-   unresolved errors and no missing required function. Publish per-device
-   evidence and performance limits before paired trials.
+| S | Candidate P groups | Exit evidence |
+| --- | --- | --- |
+| S1 | T22/T23 inventory → driver binding and fallback traces → paired baselines | On separate private overlays establish both guests' original paths and RunVid where available. Inventory display, PCI, IDE, input, HAL, interrupts and power. Predeclare comparable workloads, targets and modes. |
+| S2 | Remove IDE gating from PCI display enumeration and verify power and slot ownership -> stock display probe → adapter contract and implementation → binding tests | Choose the smallest accurately emulated interface supported by the observed drivers. Prove enumeration, resources, register behavior, mode set, stride, palette or pixel masks, framebuffer bounds and first visible desktop independently on both guests. |
+| S3 | Hot-path attribution → measured host display improvements → correctness replay | Verify coherent linear access where supported. Check fills, overlapping copies, text, scrolling, windows, cursor and full repaint against reference pixels. Implement additional device operations only with actual driver use and measured benefit. Retain VGA and planar behavior. RunVid may be retired or rewritten and installed samples may be rebuilt through normal Setup. No upgrade compatibility requirement. See [setup coverage](../etc/rage-pro-pci.md#nt4-and-9x-setup). |
+| S4 | Other device transactions → measured fixes → concurrent activity | Prove real IDE DMA versus PIO, completion, interrupt acknowledgement and disk integrity under drawing. Verify keyboard and pointer response, timer progress, idle wake and power transitions. Reuse valid T23 evidence and recheck changed paths. Record unsupported features explicitly. |
+| S5 | Matched releases → lifecycle and failure checks → audit and handoff | Exercise mode changes, pause, resume, reset, shutdown, restart and independent cold boot. Recheck DOS and Setup VGA, both Windows desktops and fallback recovery. Hand verified profiles, raw metrics and residual bottlenecks to the paired study. |
 
 ## Automatic first desktop
 
-Retain normal offline Setup, original media matching and first desktop
-evidence separately from an installed add-on. Record prompts, active
-driver, initial resolution, depth, pitch and persistence. The historical
-1280x1024 target and [SP2 depth exception](../history/M1-T25-native.md#s4-stock-sp2-depth-selection)
-apply to that stock study only. Never credit an installed RunVid desktop
-as zero-touch inbox binding. Preserve [NT6 gates](../etc/display-firmware.md#vista-and-windows-7)
-and qualify earlier drivers under their own milestones.
+Follow the [firmware and monitor contract](../etc/display-firmware.md).
+Apply the [NT6 gates](../etc/display-firmware.md#vista-and-windows-7) in M2.
+
+
+The owner requires both outcomes on the same clean offline installation.
+Apply to 2000 SP2 and XP SP3 in M1 and independently to each earlier
+guest at its own qualification. A partial result remains open.
+
+1. Setup selects and starts the correct display driver from its original
+   media without an extra package, manual selection or driver prompt.
+   Record the hardware ID, provider, service and loaded files.
+2. The first interactive desktop already uses high resolution and true
+   color without opening display settings. Use 1280x1024x32 at 60 Hz as
+   the current M1 design target. Verify actual guest dimensions, masks,
+   stride and scanout, then persistence on normal cold boot. Log any
+   system confirmation separately. A required display prompt is not
+   zero-touch. Preserve boot VGA and genuine low-resolution game modes.
+
+For the stock SP2 OEM first desktop only, the owner accepts 1280x1024
+RGB565 on the [documented system policy](../history/M1-T25-native.md#s4-stock-sp2-depth-selection).
+Keep true color available and require 32-bit for XP.
+
+Expose stable DDC/EDID and valid timings on the same fixed hardware.
+A preferred timing, available mode, saved setting or enlarged host window
+cannot establish the first desktop result. No OS detection, disk-specific
+selection, answer file, injected guest settings or forced host mode.
+If Windows overrides the preferred timing, record its decision and
+investigate before claiming success. See [stock defaults](../etc/rage-pro-pci.md#nt4-and-9x-setup).
 
 ## Ownership and acceptance
 
@@ -137,7 +128,7 @@ publication and host paint. Separate guest work from host costs.
 Use distinct changed frames and end-to-end input response, including
 busy storage and desktop idle. Apply the existing [challenge scorecard](../design/PERFORMANCE.md#challenge-scorecard).
 
-Require a functioning display path on each guest and a repeatable
+Require a functioning native display path on each guest and a repeatable
 gain on a predeclared interactive workload or proof that the baseline
 already meets its performance objective. Publish raw and normalized
 results, control paths and failures. Missing driver or device evidence,

@@ -72,12 +72,6 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 
 ## Current M1 implementation
 
-T25 remains open. After the NXVM handback, [finish T25](../proposals/m1-native-devices.md#t25-remaining-sequence)
-in order. S17 reliability and ATI retirement, S18 shared display contract,
-S19 complete VBE services, S20 protected-mode and cross-mode qualification,
-S21 release performance and S8 disposition. These are plans, not active packets.
-Retain the original S8 gates and all closed S evidence.
-
 [T25 S16 mouse capture](../history/M1-T25-native.md#s16-mouse-capture) closed after 7ffd997bf. S8 pending.
 
 [T25 S15 event-driven viewport](../history/M1-T25-native.md#s15-event-driven-viewport) closed after 9b64ba335. S8 pending.
@@ -96,7 +90,7 @@ After T601 the owner authorized continuous M1 execution starting with T13.
 Admit one T at a time after the preceding exit. Allocate numbers at entry.
 Keep independent briefs, checks and closure for each T and S.
 
-Follow the [twelve roadmap rows and exit checks](../design/ROADMAP.md#m1-after-t12)
+Follow the [eleven candidates and exit checks](../design/ROADMAP.md#m1-after-t12)
 in dependency order.
 Each candidate includes its [performance acceptance and challenge targets](../design/PERFORMANCE.md#m1-performance-acceptance-after-t12).
 Capture the relevant baseline and deltas in its own T before handoff.
@@ -134,15 +128,14 @@ S11 XP 11.826 s and SP2 14.971 s remain single observations. S12 confirmed XP S5
 
 [T25 S12 peer audit](../history/M1-T25-native.md#s12-peer-library-audit) closed. Peer c2ebfb5d synchronized by [T608 S2](../../nxvm/history/M5-T608-viewport.md#s2-closure).
 
-[T25 S13 interactive resolution](../history/M1-T25-native.md#s13-interactive-resolution) delivered after 1be7d6c24. Owner approved both installed add-ons. T608 S7 superseded the toggle with automatic Adaptive. S8 remains pending.
+[T25 S13 interactive resolution](../history/M1-T25-native.md#s13-interactive-resolution) delivered after 1be7d6c24. Owner approved both installed add-ons. Ctrl+Alt+A toggles adaptive presentation. S8 remains pending.
 
-[T25 S11 driver-only investigation](../history/M1-T25-native.md#s11-monitor-reenumeration) closed. [T25 S10 closed](../history/M1-T25-native.md#s10-independent-vbe-add-on). [T25 S9 closed](../history/M1-T25-native.md#s9-workspace-modes). Pending [T25 S8](CURRENT.md#m1-t25-s8-standard-firmware-and-runvid) after [T25 S7](../history/M1-T25-native.md#s7-optional-runvid) closed for display. The following three tasks are ordered candidates. Allocate T numbers at admission.
+[T25 S11 driver-only investigation](../history/M1-T25-native.md#s11-monitor-reenumeration) closed. [T25 S10 closed](../history/M1-T25-native.md#s10-independent-vbe-add-on). [T25 S9 closed](../history/M1-T25-native.md#s9-workspace-modes). Pending [T25 S8](CURRENT.md#m1-t25-s8-standard-firmware-and-runvid) after [T25 S7](../history/M1-T25-native.md#s7-optional-runvid) closed for display. Preserve [other device candidates](../proposals/m1-native-devices.md) for separate admission.
 
-1. [NT5 hardware recognition](../proposals/m1-native-devices.md#nt5-hardware-recognition) — zero unknown devices and verified operation on Windows 2000 SP2 and XP SP3 before performance qualification.
-2. Windows 2000 and XP — paired performance trials and measured fixes. Include XP first input and SP2 APIC costs. Track [S11 residuals](../history/M1-T24-execution.md#s11-disposition).
-3. M1 acceptance — cross-guest stability, regressions, audit and delivery.
+1. Windows 2000 and XP — paired performance trials and measured fixes. Include XP first input and SP2 APIC costs. Track [S11 residuals](../history/M1-T24-execution.md#s11-disposition).
+2. M1 acceptance — cross-guest stability, regressions, audit and delivery.
 
-See the [roadmap](../design/ROADMAP.md) for M2 Vista and Windows 7 including a separate host GPU T, M3 early NT, M4 integration and independent Win9x driver work.
+Keep Vista and Windows 7 in M2, early NT in M3 and host integration in M4.
 These milestones remain roadmap work.
 
 The owner withdrew the [independent Setup repeat](../proposals/m1-install.md).

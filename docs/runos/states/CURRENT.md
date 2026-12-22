@@ -50,8 +50,8 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Governance following Td S8. Documentation draft during the technical suspension. |
-| Admission And Approval | Owner at 77dfb902b directs T25, M1 and later milestone planning. No code or early admission. |
+| Identifier Mode | Governance following Td S8. Correct scope after T608 S8 P10 06e36772c. |
+| Admission And Approval | Owner at 77dfb902b directs T25, M1 and later milestone planning. P1 separates the draft from P9 e26e6b037. P2 delivers the reviewed plan. |
 | Objective | Reconcile S8 with S9–S16, plan full VBE, reliability, NT5 device recognition and later graphics. |
 | Non-goals | No runtime, media, publication, shared edit, timing waiver or T608 selector change. |
 | Reference Baseline | [S16](../history/M1-T25-native.md#s16-mouse-capture), S8 timing hold and T608 S8 handoff. |
@@ -138,7 +138,7 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 
 ### M1 T25 S8 standard firmware and RunVid
 
-[P2 preview and measurements](../history/M1-T25-native.md#s8-standard-display) at 95a6ac486. XP missed both in S8. [S10](../history/M1-T25-native.md#s10-independent-vbe-add-on) improved XP Start to 6.015 s but XP S5 and SP2 Start still missed. Keep S8 open through the [remaining sequence](../proposals/m1-native-devices.md#t25-remaining-sequence). [XP diagnostics](../history/M1-T25-native.md#s8-xp-timing-investigation) did not justify a new release.
+[P2 preview and measurements](../history/M1-T25-native.md#s8-standard-display) at 95a6ac486. XP misses both historical thresholds. Keep S8 open. [XP diagnostics](../history/M1-T25-native.md#s8-xp-timing-investigation) did not justify a new release.
 
 | Field | Required record |
 | --- | --- |
