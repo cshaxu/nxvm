@@ -132,7 +132,7 @@ Diskless startup retains its earlier topology.
 
 See the [display contract](../etc/display-firmware.md).
 One 5255:0004 VGA display occupies slot 3. Host rendering stays independent of guest hardware identity.
-BAR0 holds 16 MiB linear VRAM. Firmware controls use BAR1 I/O. [S10](../history/M1-T25-native.md#s10-independent-vbe-add-on) removed BAR2. The independent NT5 miniport uses VBE. RunGuest handles settled viewport changes on updated installations.
+BAR0 holds 16 MiB linear VRAM. Firmware controls use BAR1 I/O. [S10](../history/M1-T25-native.md#s10-independent-vbe-add-on) removed the old MMIO BAR. S19 uses a separate 32-byte I/O BAR2 for extended scanout controls. The independent NT5 miniport uses VBE. RunGuest handles settled viewport changes on updated installations.
 A zero mode returns scanout to VGA. Both paths share one window. The Board defines one display independently of storage.
 [Display independence](../etc/gpu-virtualization.md#display-independence)
 requires identical display hardware even without a disk. Guest drivers

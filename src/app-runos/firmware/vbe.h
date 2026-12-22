@@ -3,6 +3,6 @@
 
 #include "lib/types/scalar_interface.h"
 
-extern const lib_u8 vbe_rom[4096];
+extern const lib_u8 vbe_rom[8192];
 
 #endif

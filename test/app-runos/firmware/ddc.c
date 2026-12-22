@@ -20,6 +20,15 @@ int main(int argc, char **argv)
     lib_test_assert(vbe_rom[2] * 512u == sizeof(vbe_rom));
     lib_test_assert(!checksum(vbe_rom, sizeof(vbe_rom)));
 
+    unsigned entries = 0;
+    for (lib_size i = 0; i + 20u <= sizeof(vbe_rom); ++i) {
+        const lib_u8 *info = vbe_rom + i;
+        if (lib_memory_compare(info, "PMID", 4u)) continue;
+        ++entries;
+        lib_test_assert(!checksum(info, 20u));
+    }
+    lib_test_assert(entries == 1u);
+
     /* Validate the shipped descriptor, including its preferred timing. */
     static const lib_u8 header[] = {0,255,255,255,255,255,255,0};
     unsigned monitors = 0;

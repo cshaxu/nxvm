@@ -1,7 +1,7 @@
 bits 16
 org 0
     dw 0xaa55
-    db 8
+    db 16
     jmp short init
     times 32-($-$$) db 0
 ; SeaBIOS runs this extension after the pinned VGA POST. Retain the
@@ -31,7 +31,8 @@ init:
 chain: dd 0
 
 ; AL = configuration offset, EAX = dword. Preserve the caller's selector.
-pci_read:
+%macro pci_access 3
+%1:
     push edx
     push ebx
     movzx ebx,al
@@ -49,6 +50,44 @@ pci_read:
     pop ebx
     pop edx
     ret
+
+%2:
+    mov al,4
+    call %1
+    and al,3
+    cmp al,3
+    jne .bad
+    mov al,0x14
+    call %1
+    and ax,-4
+    cmp ax,0xc000
+    jb .bad
+    cmp ax,0xd000
+    jae .bad
+    mov dx,ax
+    clc
+    ret
+.bad:
+    stc
+    ret
+
+%3:
+    mov al,0x18
+    call %1
+    and ax,-4
+    cmp ax,0xc000
+    jb .bad
+    cmp ax,0xd000
+    jae .bad
+    mov dx,ax
+    clc
+    ret
+.bad:
+    stc
+    ret
+
+%endmacro
+pci_access pci_read,port,extension
 
 service:
     pushf
@@ -80,6 +119,12 @@ service:
     je select_mode
     cmp al,3
     je current
+    cmp al,0x0a
+    je pm_table
+    cmp al,0x0b
+    je pixel_clock
+    cmp al,5
+    je bank
     cmp al,4
     je state
     cmp al,0x15
@@ -100,28 +145,34 @@ ok:
     iret
 
 ; Firmware only uses the live BAR1 I/O address, not a fixed legacy port.
-port:
-    mov al,4
-    call pci_read
-    and al,3
-    cmp al,3
-    jne .bad
-    mov al,0x14
-    call pci_read
-    and ax,-4
-    cmp ax,0xc000
-    jb .bad
-    cmp ax,0xd000
-    jae .bad
-    mov dx,ax
-    clc
-    ret
-.bad:
-    stc
-    ret
+bank:
+    pushad
+    mov bp,sp
+    movzx edi,dx
+    call port
+    jc invalid
+    call extension
+    jc invalid
+    in eax,dx
+    test eax,eax
+    jz invalid
+    dec ax
+    cmp bx,0x100
+    je .get
+    test bx,bx
+    jnz invalid
+    cmp di,255
+    ja invalid
+    lea eax,[edi+1]
+    out dx,eax
+    popad
+    jmp ok
+.get:
+    mov [ss:bp+20],ax
+    popad
+    jmp ok
 
-; NT5 VideoPort without ES:DI services. Return a read-only descriptor
-; from the same mode list and preferred timing used for 4F01 and DDC.
+; Register-only transport for NT5 VideoPort without ES:DI services.
 register_mode:
     cmp bx,0x5256
     jne fail
@@ -205,7 +256,13 @@ describe:
     mov cx,128
     rep stosw
     pop di
-    mov word [es:di],0x00db
+    mov word [es:di],0x009b
+    mov byte [es:di+2],7
+    mov word [es:di+4],64
+    mov word [es:di+6],64
+    mov word [es:di+8],0xa000
+    mov byte [es:di+26],1
+    mov dword [es:di+62],150000000
     mov eax,ebx
     and ax,4095
     mov [es:di+18],ax
@@ -229,6 +286,8 @@ describe:
     xor edx,edx
     div ecx
     dec ax
+    mov [es:di+29],al
+    mov [es:di+52],al
     mov [es:di+53],al
     cmp bl,8
     je .bar
@@ -253,6 +312,80 @@ describe:
     popad
     jmp ok
 
+pixel_clock:
+    test bl,bl
+    jnz fail
+    pushad
+    mov bx,dx
+    call lookup
+    popad
+    jc fail
+    cmp ecx,10000000
+    jae .upper
+    mov ecx,10000000
+.upper:
+    cmp ecx,150000000
+    jbe ok
+    mov ecx,150000000
+    jmp ok
+
+; Progressive digital scanout. Validate both blanking intervals before
+; programming anything. Derive the period from the clock, not the hint.
+period:
+    pushad
+    mov bp,sp
+    test byte [es:di+12],0xf3
+    jnz .bad
+    mov ebx,eax
+    and ax,4095
+    shr ebx,12
+    and bx,4095
+    call .axis
+    jc .bad
+    add di,6
+    mov ax,bx
+    call .axis
+    jc .bad
+    mov ecx,[es:di+7]
+    cmp ecx,10000000
+    jb .bad
+    cmp ecx,150000000
+    ja .bad
+    movzx eax,word [es:di-6]
+    movzx edx,word [es:di]
+    imul eax,edx
+    mov edx,1000000000
+    mul edx
+    cmp edx,ecx
+    jae .bad
+    div ecx
+    cmp eax,10000000
+    jb .bad
+    cmp eax,40000000
+    ja .bad
+    mov [ss:bp+8],eax
+    popad
+    clc
+    ret
+.bad:
+    popad
+    stc
+    ret
+.axis:
+    cmp ax,[es:di+2]
+    ja .reject
+    mov ax,[es:di+2]
+    cmp ax,[es:di+4]
+    jae .reject
+    mov ax,[es:di+4]
+    cmp ax,[es:di]
+    ja .reject
+    clc
+    ret
+.reject:
+    stc
+    ret
+
 select_mode:
     cmp bx,0x80
     jae .extended
@@ -262,25 +395,44 @@ select_mode:
     jmp ok
 .extended:
     pushad
+    call extension
+    jc invalid
     call port
     jc invalid
-    test bx,0x4000
-    jz invalid
-    test bx,0x3800
+    test bx,0x3600
     jnz invalid
     mov cx,bx
+    and bx,0x1ff
     call lookup
     jc invalid
+    test cx,0x0800
+    jz .standard
+    call period
+    jc invalid
+.standard:
     test cx,0x8000
     jnz .set
     bts eax,31
 .set:
     out dx,eax
     btr eax,31
-    mov ecx,eax
+    mov ebx,eax
     in eax,dx
-    cmp eax,ecx
+    cmp eax,ebx
     jne invalid
+    test cx,0x4000
+    jnz .linear
+    call extension
+    mov eax,1
+    out dx,eax
+.linear:
+    test cx,0x0800
+    jz .complete
+    call extension
+    add dx,4
+    mov eax,ebp
+    out dx,eax
+.complete:
     popad
     jmp ok
 invalid:
@@ -306,9 +458,15 @@ current:
 .found:
     shr si,1
     mov bx,[cs:numbers+si]
+    call extension
+    in eax,dx
+    test eax,eax
+    jnz .done
     or bx,0x4000
     jmp .done
 .legacy:
+    cmp byte [cs:pm_info+18],1
+    je .unavailable
     mov ah,0x0f
     int 0x10
     movzx bx,al
@@ -317,6 +475,11 @@ current:
     pop dx
     pop eax
     jmp ok
+.unavailable:
+    pop si
+    pop dx
+    pop eax
+    jmp fail
 pitch:
     pushad
     mov bp,sp
@@ -344,8 +507,10 @@ pitch:
     out dx,eax
     in eax,dx
     cmp edi,eax
-    jne invalid
-    jmp .result
+    je .result
+    popad
+    mov ax,0x024f
+    iret
 .read:
     in eax,dx
     jmp .result
@@ -400,25 +565,78 @@ origin:
     in eax,dx
     test eax,eax
     jz invalid
+    cmp bx,4
+    je .status
+    shr eax,27
+    mov [ss:bp+12],eax
     add dx,4
     in eax,dx
     mov esi,eax
     add dx,4
-    cmp bl,1
+    cmp bx,1
     je .get
-    test bl,bl
+    mov ax,bx
+    and ax,0xff7f
+    cmp ax,2
+    je .bytes
+    test ax,ax
     jnz invalid
     movzx ecx,cx
     cmp ecx,esi
     jae invalid
+    mov eax,esi
     imul eax,edi
     add eax,ecx
     jc invalid
     mov ecx,eax
+    test bl,bl
+    jnz .queue
     out dx,eax
     in eax,dx
     cmp eax,ecx
     jne invalid
+    jmp .done
+.bytes:
+    mov eax,ecx
+    xor edx,edx
+    div dword [ss:bp+12]
+    test edx,edx
+    jnz invalid
+    mov ecx,eax
+.queue:
+    call extension
+    jc invalid
+    add dx,8
+    cmp ecx,0x1000000
+    jae invalid
+    mov eax,ecx
+    out dx,eax
+    in eax,dx
+    inc ecx
+    cmp eax,ecx
+    jne .check
+    test bl,0x80
+    jz .done
+    call wait_frame
+    jc invalid
+.check:
+    call port
+    add dx,8
+    in eax,dx
+    dec ecx
+    cmp eax,ecx
+    jne invalid
+.done:
+    popad
+    jmp ok
+.status:
+    call extension
+    jc invalid
+    add dx,8
+    in eax,dx
+    test eax,eax
+    mov word [ss:bp+24],0
+    setz [ss:bp+24]
     popad
     jmp ok
 .get:
@@ -427,26 +645,71 @@ origin:
     div esi
     mov [ss:bp+24],dx
     mov [ss:bp+20],ax
-    mov byte [ss:bp+17],0
-    popad
-    jmp ok
+    jmp .done
 
-; VBE extension state (CX bit 3), one 64-byte block. Unsupported
-; combinations must not report successful VGA register restoration.
+%macro frame_wait 2
+%1:
+    pushad
+    call %2
+    jc .end
+    add dx,12
+    in eax,dx
+    mov ebx,eax
+    mov ecx,0xffff
+.wait:
+    in eax,dx
+    cmp eax,ebx
+    jne .ready
+    loop .wait
+    stc
+    jmp .end
+.ready:
+    clc
+.end:
+    popad
+    ret
+
+%endmacro
+frame_wait wait_frame,extension
+
+; Reserve the first block for the extension. Standard VGA 1Ch owns
+; sequencer/CRTC, BIOS data and DAC state. Never program a partial
+; extension when a saved pitch, origin, bank or timing is invalid.
 state:
-    cmp cx,8
-    jne fail
+    test cx,cx
+    jz fail
+    test cx,0xfff0
+    jnz fail
+    cmp dl,2
+    ja fail
     test dl,dl
     jnz .transfer
-    mov bx,1
+    push cx
+    and cx,7
+    mov bx,0
+    jz .size
+    mov ax,0x1c00
+    int 0x10
+    cmp al,0x1c
+    jne .error
+.size:
+    pop cx
+    test cl,8
+    jz ok
+    inc bx
     jmp ok
+.error:
+    pop cx
+    jmp fail
 .transfer:
     pushad
-    mov cl,dl
+    mov bp,sp
+    test cl,8
+    jz .legacy
+    cmp dl,1
+    jne .restore
     call port
     jc invalid
-    cmp cl,1
-    jne .restore
     mov dword [es:bx],'RVST'
     in eax,dx
     mov [es:bx+4],eax
@@ -456,25 +719,79 @@ state:
     add dx,4
     in eax,dx
     mov [es:bx+12],eax
-    popad
-    jmp ok
+    call extension
+    jc invalid
+    in eax,dx
+    mov [es:bx+16],eax
+    add dx,4
+    in eax,dx
+    mov [es:bx+20],eax
+    add bx,64
+    mov dl,1
+    jmp .legacy
 .restore:
-    cmp cl,2
-    jne invalid
     cmp dword [es:bx],'RVST'
     jne invalid
+    call port
+    jc invalid
+    call extension
+    jc invalid
+    mov eax,[es:bx+20]
+    sub eax,10000000
+    cmp eax,30000000
+    ja invalid
+    cmp dword [es:bx+16],256
+    ja invalid
+    add dx,16
+    mov eax,[es:bx+4]
+    out dx,eax
+    add dx,4
+    mov eax,[es:bx+8]
+    out dx,eax
+    add dx,4
+    mov eax,[es:bx+12]
+    out dx,eax
+    add dx,4
+    in eax,dx
+    test eax,eax
+    jz invalid
+    cmp dword [es:bx+4],0
+    jne .valid
+    cmp dword [es:bx+16],0
+    jne invalid
+.valid:
+    add bx,64
+    mov dl,2
+.legacy:
+    and cx,7
+    jz .commit
+    mov ah,0x1c
+    mov al,dl
+    int 0x10
+    cmp al,0x1c
+    jne invalid
+.commit:
+    test byte [ss:bp+24],8
+    jz .done
+    cmp byte [ss:bp+20],2
+    jne .done
+    mov bx,[ss:bp+16]
+    call port
     add bx,4
     mov cx,3
 .next:
     mov eax,[es:bx]
-    btr eax,31
     out dx,eax
-    in eax,dx
-    cmp eax,[es:bx]
-    jne invalid
     add dx,4
     add bx,4
     loop .next
+    call extension
+    mov eax,[es:bx]
+    out dx,eax
+    add dx,4
+    mov eax,[es:bx+4]
+    out dx,eax
+.done:
     popad
     jmp ok
 
@@ -485,6 +802,14 @@ palette:
     add ax,cx
     jc invalid
     cmp ax,256
+    ja invalid
+    cmp bl,0x80
+    jne .regular
+    call wait_frame
+    jc invalid
+    xor bl,bl
+.regular:
+    cmp bl,1
     ja invalid
     jcxz .done
     mov al,dl
@@ -645,4 +970,148 @@ edid:
     db 0x30, 0x0a, 0x20, 0x20, 0x00, 0x00, 0x00, 0x10
     db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-    times 4096-($-$$) db 0
+; 16-bit protected-mode entry. The caller supplies a writable alias of
+; this image and a 16-bit stack. No real-mode vector chaining in PM.
+pm_info:
+    db 'PMID'
+    dw pm_entry,pm_init,0,0xa000,0xb000,0xb800,0xc000
+    db 0
+%define byte_sum(x) (((x) & 255) + ((x) >> 8))
+    db (-(80+77+73+68+0xa0+0xb0+0xb8+0xc0+byte_sum(pm_entry-$$)+byte_sum(pm_init-$$))) & 255
+pm_init:
+    retf
+pm_entry:
+    cmp byte [cs:pm_info+18],1
+    jne .bad
+    cmp ah,0x4f
+    jne .bad
+    cmp al,2
+    jne .check_state
+    cmp bx,0x80
+    jb .bad
+.check_state:
+    cmp al,4
+    jne .call
+    cmp cx,8
+    jne .bad
+.call:
+    pushf
+    push cs
+    call service
+    retf
+.bad:
+    mov ax,0x014f
+    retf
+
+pm_table:
+    test bl,bl
+    jnz fail
+    push cs
+    pop es
+    mov di,pm32
+    mov cx,pm_end-pm32
+    jmp ok
+
+; VBE 2 interface. Relative calls only, copied independently of the ROM.
+bits 32
+pm32:
+    dw .window-pm32,.start-pm32,.palette-pm32,0
+.window:
+    pushad
+    test bx,bx
+    jnz .bad
+    movzx edi,dx
+    cmp edi,255
+    ja .bad
+    call pm_port
+    jc .bad
+    call pm_extension
+    jc .bad
+    in eax,dx
+    test eax,eax
+    jz .bad
+    lea eax,[edi+1]
+    out dx,eax
+    jmp .ok
+.start:
+    pushad
+    movzx edi,dx
+    shl edi,16
+    mov di,cx
+    cmp edi,0x400000
+    jae .bad
+    call pm_port
+    jc .bad
+    in eax,dx
+    shr eax,27
+    jz .bad
+    mov ecx,eax
+    mov esi,edx
+    lea eax,[edi*4]
+    xor edx,edx
+    div ecx
+    mov edx,esi
+    add dx,8
+    mov edi,eax
+    test bx,bx
+    jz .now
+    cmp bx,0x80
+    jne .bad
+    call pm_extension
+    jc .bad
+    add dx,8
+    mov eax,edi
+    out dx,eax
+    call pm_wait
+    jc .bad
+    lea edx,[esi+8]
+    jmp .verify
+.now:
+    out dx,eax
+.verify:
+    in eax,dx
+    cmp eax,edi
+    jne .bad
+    jmp .ok
+.palette:
+    pushad
+    movzx ecx,cx
+    movzx edx,dx
+    lea eax,[ecx+edx]
+    cmp eax,256
+    ja .bad
+    test bl,bl
+    jz .set
+    cmp bl,0x80
+    jne .bad
+    call pm_wait
+    jc .bad
+.set:
+    jecxz .ok
+    mov al,dl
+    mov dx,0x3c8
+    out dx,al
+    inc dx
+.next:
+    mov al,[es:edi+2]
+    out dx,al
+    mov al,[es:edi+1]
+    out dx,al
+    mov al,[es:edi]
+    out dx,al
+    add edi,4
+    loop .next
+.ok:
+    popad
+    mov ax,0x004f
+    ret
+.bad:
+    popad
+    mov ax,0x014f
+    ret
+
+    pci_access pm_pci,pm_port,pm_extension
+    frame_wait pm_wait,pm_extension
+pm_end:
+bits 16
+    times 8192-($-$$) db 0

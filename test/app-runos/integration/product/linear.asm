@@ -47,6 +47,94 @@ org 100h
     cmp ecx,(32<<24)|(600<<12)|800
     jne failed
     mov [save],edx
+    ; Distinct first and last VRAM banks, including both endpoints.
+    mov ax,0x4f02
+    mov bx,0x101
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    push es
+    push word 0xa000
+    pop es
+    mov byte [es:0],0x61
+    mov byte [es:0xffff],0x29
+    mov ax,0x4f05
+    xor bx,bx
+    mov dx,255
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov byte [es:0xffff],0x74
+    mov ax,0x4f05
+    mov dx,256
+    int 0x10
+    cmp ax,0x014f
+    jne failed
+    mov ax,0x4f05
+    mov bx,0x100
+    int 0x10
+    cmp dx,255
+    jne failed
+    mov ax,0x4f05
+    xor bx,bx
+    xor dx,dx
+    int 0x10
+    cmp byte [es:0],0x61
+    jne failed
+    cmp byte [es:0xffff],0x29
+    jne failed
+    pop es
+    mov ax,0x4f02
+    mov bx,0xc101
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    ; The preserve flag must retain both banks when changing access.
+    mov ax,0x4f02
+    mov bx,0x8101
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov ax,0x4f05
+    xor bx,bx
+    mov dx,255
+    int 0x10
+    push es
+    push word 0xa000
+    pop es
+    cmp byte [es:0xffff],0x74
+    jne failed
+    pop es
+    mov ax,0x4f04
+    mov cx,15
+    xor dx,dx
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    cmp bx,64
+    ja failed
+    mov bx,0x5000
+    mov dl,1
+    mov ax,0x4f04
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov ax,0x4f05
+    xor bx,bx
+    xor dx,dx
+    int 0x10
+    mov ax,0x4f04
+    mov bx,0x5000
+    mov cx,15
+    mov dl,2
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov ax,0x4f05
+    mov bx,0x100
+    int 0x10
+    cmp dx,255
+    jne failed
     ; Check every advertised linear mode against its pitch and color layout.
     mov si,modes
     mov bp,13
@@ -57,7 +145,7 @@ org 100h
     int 0x10
     cmp ax,0x4f
     jne failed
-    cmp word [di],0xdb
+    cmp word [di],0x9b
     jne failed
     cmp dword [di+40],0
     je failed
@@ -137,6 +225,63 @@ org 100h
     int 0x10
     cmp ax,0x4f
     jne failed
+    mov ax,0x4f0b
+    xor bx,bx
+    mov dx,0x141
+    mov ecx,40000000
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    cmp ecx,40000000
+    jne failed
+    push di
+    mov di,crtc
+    mov bx,0x4941
+    mov ax,0x4f02
+    int 0x10
+    pop di
+    cmp ax,0x4f
+    jne failed
+    mov ax,0x4f07
+    mov bx,0x82
+    mov ecx,800*600*4
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov ax,0x4f07
+    mov bx,4
+    int 0x10
+    test cx,cx
+    jz failed
+    mov ax,0x4f07
+    mov bx,1
+    int 0x10
+    cmp dx,600
+    jne failed
+    xor bx,bx
+    xor cx,cx
+    xor dx,dx
+    mov ax,0x4f07
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov ax,0x4f06
+    mov bx,3
+    int 0x10
+    cmp bx,27960
+    jne failed
+    mov ax,0x4f06
+    mov bx,2
+    mov cx,3201
+    int 0x10
+    cmp cx,801
+    jne failed
+    mov ax,0x4f06
+    xor bx,bx
+    mov cx,65535
+    int 0x10
+    cmp ax,0x024f
+    jne failed
     ; A wider logical line, second page and extension state round trip.
     mov ax,0x4f06
     xor bx,bx
@@ -168,6 +313,19 @@ org 100h
     mov ax,0x4f02
     mov bx,0x4142
     int 0x10
+    ; Reject the tail before restoring any part of the previous mode.
+    mov dword [save+12],-1
+    mov ax,0x4f04
+    mov bx,save
+    mov dl,2
+    int 0x10
+    cmp ax,0x014f
+    jne failed
+    mov ax,0x4f03
+    int 0x10
+    cmp bx,0x4142
+    jne failed
+    mov dword [save+12],832*600+32
     mov ax,0x4f04
     mov cx,8
     mov bx,save
@@ -182,6 +340,48 @@ org 100h
     jne failed
     cmp dx,600
     jne failed
+    ; Copy the complete ROM to writable conventional RAM for PMID.
+    mov ax,0x4f0a
+    xor bx,bx
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov [compat],di
+    push ds
+    push es
+    pop ds
+    push cs
+    pop es
+    xor si,si
+    mov di,rom
+    mov cx,4096
+    cld
+    rep movsw
+    pop ds
+    mov si,rom
+.search:
+    cmp dword [si],'PMID'
+    je .found
+    inc si
+    cmp si,rom+8192-20
+    jb .search
+    jmp failed
+.found:
+    mov ax,[si+4]
+    mov [pmcall],ax
+    mov ax,[si+6]
+    mov [pminit],ax
+    mov word [si+16],32
+    mov byte [si+18],1
+    xor eax,eax
+    mov ax,cs
+    shl eax,4
+    add eax,rom
+    mov [code16+2],ax
+    mov [alias+2],ax
+    shr eax,16
+    mov [code16+4],al
+    mov [alias+4],al
     mov edi,[buffer+40]
     add edi,(832*600+32)*4
     cli
@@ -198,6 +398,7 @@ ready:
     sub eax,gdt
     add eax,flat
     mov [entry],eax
+    mov esi,eax
     mov eax,cr0
     or al,1
     mov cr0,eax
@@ -207,8 +408,10 @@ entry dd 0
 align 8
 gdt:
     dq 0, 0x00cf9a000000ffff, 0x00cf92000000ffff
+code16 dq 0x00009a0000001fff
+alias dq 0x0000920000001fff
 gdtr:
-    dw 23
+    dw 39
     dd 0
 bits 32
 flat:
@@ -216,6 +419,28 @@ flat:
     mov ds,ax
     mov es,ax
     cld
+    mov ebp,esi
+    sub ebp,flat
+    mov ss,ax
+    lea esp,[ebp+0xf000]
+    call word far [ebp+pminit]
+    mov ax,0x4f03
+    call word far [ebp+pmcall]
+    cmp ax,0x4f
+    jne idle
+    cmp bx,0x4141
+    jne idle
+    movzx esi,word [ebp+compat]
+    lea esi,[esi+ebp+rom]
+    movzx eax,word [esi+2]
+    add eax,esi
+    mov ecx,832*600+32
+    mov edx,ecx
+    shr edx,16
+    xor ebx,ebx
+    call eax
+    cmp ax,0x4f
+    jne idle
     mov ebx,600
 .line:
     mov eax,0xffaa0000
@@ -247,5 +472,14 @@ idle:
     jmp idle
 
 modes dw 0x111,0x114,0x117,0x11a,0x140,0x141,0x142,0x143,0x144,0x101,0x103,0x105,0x107
-save times 64 db 0
-buffer times 512 db 0
+crtc dw 1056,840,968,628,601,605
+    db 0
+    dd 40000000
+    dw 6032
+    times 40 db 0
+compat dw 0
+pmcall dw 0,24
+pminit dw 0,24
+save equ 0x1000
+buffer equ 0x1100
+rom equ 0x2000

@@ -6,7 +6,7 @@ The [S8 decision](../history/M1-T25-native.md#s8-standard-display)
 supersedes the [early board study](rage-pro-pci.md). Do not apply
 its PCI identity, ROM, memory budget or inbox driver assumptions.
 
-## S10 display contract
+## Display contract
 
 RunOS owns the VGA handoff and VBE extension. The independent x86 guest
 kit contains the RunVid miniport, INF and RunGuest. Cross-build with CMake script mode
@@ -19,18 +19,23 @@ interfaces in addon/winnt. Only Windows 2000 SP2 and XP SP3 were exercised.
   coherent virtual adapter. The INF binds that adapter. A generic VBE
   parser does not imply tested support for other hardware.
 - BAR1 is a 16-byte firmware I/O window for mode, pitch, origin and work
-  area. No dedicated mode MMIO or BAR2. Older RunVid drivers need the
-  previous host to upgrade before using this release.
+  area. BAR2 is a separate 32-byte I/O region for bank, period, flip,
+  retrace and restore validation. Neither region is a pixel aperture.
 - Buffered INT 10h discovery reads controller, layout and monitor data.
   Windows 2000 SP2 stopped at the VideoPort service query. On this
   adapter only, OEM 4FF0h with BX 5256h reads the same mode table and
   preferred timing by ordinal without an ES:DI transfer buffer.
   Both paths set linear modes with 4F02h. Drawing bypasses BIOS calls.
 - The VBE 3 layout exposes 13 modes. RunVid offers XRGB8888 at
-  640x480, 800x600, 1024x768, 1280x1024 and 1920x1080. 4F04h saves
-  extension state only (CX 8), 4F06h handles logical scanlines, and
-  4F07h changes display start immediately. No scheduled flip, retrace
-  synchronization or blanket conformance claim.
+  640x480, 800x600, 1024x768, 1280x1024 and 1920x1080. A0000 and the
+  linear mapping share the same pixels. 4F04h delegates VGA state
+  to INT 10h 1Ch and validates extended state before restoring it.
+  4F06h handles pitch. 4F07h supports immediate and scheduled mono
+  starts. No stereo output, double-scan or interlaced CRTC. 4F0Bh
+  clamps the digital pixel clock to 10-150 MHz. Progressive timings
+  must produce a 10-40 ms period. The compatibility block and PMID
+  are distinct. See the [audit](../history/M1-T25-native.md#s18-display-ownership-and-entry-audit)
+  for the baseline. No blanket certification claim.
 - Windows host DPI virtualization scales the client. Measure work area
   and chrome in logical units. Recommend a fitting timing via DDC.
   Windows can restore a saved mode instead. Change resolution manually
