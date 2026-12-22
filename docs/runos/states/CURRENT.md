@@ -56,6 +56,27 @@ Restore the active heading before any RunOS technical work.
 
 T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) closed. T25 reopened.
 
+### M1 T25 S9 RunVid workspace modes
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New within T25 at e913bbf8b. Preserve suspended S8 and its XP timing debt. |
+| Admission And Approval | Owner requests multi-mode RunVid and both installed driver updates. |
+| Objective | Measure current DPI and physical size, recommend a fitting native mode and keep manual switching. |
+| Non-goals | No disk-dependent hardware, automatic helper installation, dynamic drag protocol or guest bypass. |
+| Reference Baseline | [S8](../history/M1-T25-native.md#s8-standard-display), current installed guests. |
+| Candidate Proposal | [Firmware and sizing](../etc/display-firmware.md). |
+| Files And ABI Surface | RunOS guest kit, board MMIO, host sizing, tests and docs. No shared ABI. P1 admission, P2 implementation and preview, P3 evidence. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), source, execution, architecture, coding and performance. |
+| Verification | Overlay discovery, authorized direct updates, normal shutdown, cold persistence, small workspace, low and high switch, pointer, frame and timing. Windows RunOS Large. |
+| Expected Markers | Actual guest pixels and settings agree. Retain VGA and VBE. |
+| Asset Needs | Five approved disks, no backup. Maintain 275 GiB free. |
+| Reporting Requirements | Screens, modes, DPI, startup, display, code size, verification times and residuals. |
+| Stop Conditions | Unsafe media, lost handoff, missing evidence, stale modes or unexplained regressions. |
+| Exit Criteria | Both installed drivers verified and preview delivered. Retain S8 unresolved items. |
+| Original Owner Request | Fit the host work area and let both guests select real resolutions. |
+| Similar-Issue Sweep | VRAM mapping, pitch, current query, reset, monitor limits, cursor and test geometry. |
+
 ### M1 T25 S8 standard firmware and RunVid
 
 [P2 preview and measurements](../history/M1-T25-native.md#s8-standard-display) at 95a6ac486. XP misses both historical thresholds. Keep S8 open. [XP diagnostics](../history/M1-T25-native.md#s8-xp-timing-investigation) did not justify a new release.
