@@ -78,6 +78,22 @@ structure, links and whitespace required before push.
 
 ## Active packet
 
+### M1 T25 S21 joint release and performance
+
+Identifier Mode: Continuing after S18. Owner approved one Windows full
+run after implementation across S17-S21. Retain S17 and S8 holds.
+Read S17-S20 authorities, [acceptance](../proposals/m1-native-devices.md#s21-performance-and-s8-disposition)
+and [timing](../design/PERFORMANCE.md#t25-release-measurements).
+Shared VGA, RunOS PCI, guest probe, ROM, tests and release outputs
+by owner and P, then review results. No other App integration.
+Installed XP and SP2 serial Overlay, one early and one settled boot
+each. Capture Start menu pixels, confirmation, S5 and process wall
+clock. One drag, maximize, restore, repeat and fullscreen sequence
+each, report sparse sample limitations, unavailable instrumentation,
+CPU costs, seven checks, size and residuals. Keep S17 slot, resource
+limits and release evidence. Stop on failed gate, inadequate space,
+unexplained errors or unmet required results. No automatic next T.
+
 ### M1 T25 S20 protected entry and interoperability
 
 Identifier Mode: Continuing with S19 in joint S17-S21 delivery.
