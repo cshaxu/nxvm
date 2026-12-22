@@ -226,7 +226,7 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
     emulator_session_machine_state state = session->state.monitor_actual;
     if (event->type == KVM_EVENT_WINDOW_VIEWPORT_CHANGED) {
         kvm_window_viewport viewport;
-        if (emulator_ui_get_viewport(session->ui, event->source_identity, &viewport) &&
+        if (emulator_ui_take_viewport(session->ui, event->source_identity, &viewport) &&
             session->command.note_viewport)
             session->command.note_viewport(session->command.context, &viewport);
         return LIB_TRUE;

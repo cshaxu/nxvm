@@ -350,11 +350,11 @@ lib_status emulator_ui_set_content_policy(emulator_ui *ui, kvm_window_content_po
     return LIB_STATUS_OK;
 }
 
-lib_bool emulator_ui_get_viewport(emulator_ui *ui, lib_u64 source_identity,
+lib_bool emulator_ui_take_viewport(emulator_ui *ui, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 {
     return ui->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE &&
-        kvm_window_get_viewport(ui->window, source_identity, out_viewport);
+        kvm_window_take_viewport(ui->window, source_identity, out_viewport);
 }
 
 lib_status emulator_ui_release_window_mouse(emulator_ui *ui)

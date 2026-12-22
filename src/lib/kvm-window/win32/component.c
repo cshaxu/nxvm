@@ -1017,7 +1017,7 @@ typedef struct kvm_window_win32_state {
     kvm_win32_window_context context;
 } kvm_window_win32_state;
 
-lib_bool kvm_window_get_viewport(kvm_window *window, lib_u64 source_identity,
+lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 {
     if (!window || !out_viewport || window->base.source_identity != source_identity)

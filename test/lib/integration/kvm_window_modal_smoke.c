@@ -78,13 +78,14 @@ static void check_viewport(kvm_window *window, kvm_frame_exchange *frames,
     lib_test_assert(kvm_window_set_content_policy(window, KVM_WINDOW_CONTENT_ADAPTIVE) == LIB_STATUS_OK);
     sync_window(window);
     lib_test_assert(reports == 1u);
-    lib_test_assert(!kvm_window_get_viewport(window, viewport_source + 1u, &view));
-    lib_test_assert(kvm_window_get_viewport(window, viewport_source, &view));
-    lib_test_assert(view.width == 640 && view.height == 400 && view.revision == 1u);
-    lib_test_assert(!kvm_window_get_viewport(window, viewport_source, &view));
-
+    lib_test_assert(!kvm_window_take_viewport(window, viewport_source + 1u, &view));
     lib_test_assert(lib_win32_get_window_rect(target, &outer));
     send_checked(LIB_WIN32_WM_ENTERSIZEMOVE, 0);
+    /* Drag defers new reports without revoking the settled one. */
+    lib_test_assert(kvm_window_take_viewport(window, viewport_source, &view));
+    lib_test_assert(view.width == 640 && view.height == 400 && view.revision == 1u);
+    lib_test_assert(!kvm_window_take_viewport(window, viewport_source, &view));
+
     for (lib_i32 i = 1; i <= 23; ++i)
         lib_test_assert(lib_win32_set_window_pos(target, LIB_NULL, 0, 0,
             outer.right - outer.left + i, outer.bottom - outer.top + 71,
@@ -93,7 +94,7 @@ static void check_viewport(kvm_window *window, kvm_frame_exchange *frames,
     lib_test_assert(reports == 1u);
     send_checked(LIB_WIN32_WM_EXITSIZEMOVE, 0);
     sync_window(window);
-    lib_test_assert(reports == 2u && kvm_window_get_viewport(window, viewport_source, &view));
+    lib_test_assert(reports == 2u && kvm_window_take_viewport(window, viewport_source, &view));
     lib_test_assert(view.width == 663 && view.height == 471 && view.revision == 2u);
     lib_test_assert(kvm_window_frame_prepare_graphics(frame, 800, 600, 800) == LIB_STATUS_OK);
     lib_test_assert(test_window_frame(window, frames, &frame->frame) == LIB_STATUS_OK);
@@ -111,17 +112,17 @@ static void check_viewport(kvm_window *window, kvm_frame_exchange *frames,
     lib_test_assert(lib_win32_get_window_rect(target, &restored));
     lib_test_assert(restored.left == outer.left && restored.top == outer.top &&
         restored.right == outer.right && restored.bottom == outer.bottom);
-    lib_test_assert(reports == 3u && kvm_window_get_viewport(window, viewport_source, &view));
+    lib_test_assert(reports == 3u && kvm_window_take_viewport(window, viewport_source, &view));
     lib_test_assert(view.width == 663 && view.height == 471 && view.revision >= 4u);
 
     send_checked(LIB_WIN32_WM_SYSCOMMAND, LIB_WIN32_SC_MAXIMIZE);
     lib_test_assert(lib_win32_is_zoomed(target));
     lib_test_assert(kvm_window_freeze(window) == LIB_STATUS_OK);
     sync_window(window);
-    lib_test_assert(reports == 4u && !kvm_window_get_viewport(window, viewport_source, &view));
+    lib_test_assert(reports == 4u && !kvm_window_take_viewport(window, viewport_source, &view));
     lib_test_assert(kvm_window_unfreeze(window) == LIB_STATUS_OK);
     sync_window(window);
-    lib_test_assert(reports == 5u && kvm_window_get_viewport(window, viewport_source, &view));
+    lib_test_assert(reports == 5u && kvm_window_take_viewport(window, viewport_source, &view));
     lib_test_assert(lib_win32_get_client_rect(target, &client));
     lib_test_assert(view.width == (lib_u32)client.right && view.height == (lib_u32)client.bottom);
     lib_test_assert(kvm_window_set_content_policy(window, KVM_WINDOW_CONTENT_FIXED) == LIB_STATUS_OK);

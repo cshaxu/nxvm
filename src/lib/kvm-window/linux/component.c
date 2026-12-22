@@ -9,7 +9,7 @@ lib_status kvm_window_worker_start(kvm_window *window)
     return LIB_STATUS_UNSUPPORTED;
 }
 
-lib_bool kvm_window_get_viewport(kvm_window *window, lib_u64 source_identity,
+lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 {
     (void)window;

@@ -73,7 +73,7 @@ lib_status emulator_ui_publish_frame(emulator_ui *ui, kvm_frame_exchange *frames
 static kvm_window_content_policy requested;
 lib_status emulator_ui_set_content_policy(emulator_ui *ui, kvm_window_content_policy policy)
 { (void)ui; requested = policy; return LIB_STATUS_OK; }
-lib_bool emulator_ui_get_viewport(emulator_ui *ui, lib_u64 source_identity,
+lib_bool emulator_ui_take_viewport(emulator_ui *ui, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 {
     (void)ui;
