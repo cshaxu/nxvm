@@ -223,12 +223,7 @@ static DWORD window_ver(HDC dc, RECT area, COORD start)
         return GetLastError();
     if (!PostMessageW(guest_window, WM_KEYDOWN, VK_SHIFT, 0x002a0001)) return GetLastError();
     for (int i = 0; i < 3; ++i) {
-        if (i == 1) {
-            if (!PostMessageW(guest_window, WM_KILLFOCUS, 0, 0)) return GetLastError();
-            DWORD error = wait_capture(FALSE);
-            if (error) return error;
-            lib_c_printf("Focus loss released capture\n");
-        }
+        if (i == 1 && !PostMessageW(guest_window, WM_KILLFOCUS, 0, 0)) return GetLastError();
         const double posted = paint_time_ms();
         const LPARAM key = 1 | ((LPARAM)scans[i] << 16);
         const WPARAM letter = (WPARAM)"VER"[i];
@@ -242,7 +237,8 @@ static DWORD window_ver(HDC dc, RECT area, COORD start)
         }
         lib_c_printf("Painted letter %d in %.3f ms\n", i, paint_time_ms() - posted);
     }
-    return ERROR_SUCCESS;
+    /* Painted input proves the queued focus loss has been processed. */
+    return wait_capture(TRUE);
 }
 
 static DWORD switch_view(HANDLE input, HANDLE process)
@@ -325,37 +321,43 @@ static BOOL painted_bands(HWND window)
     return top == RGB(170, 0, 0) && mid == RGB(0, 170, 0) && low == RGB(0, 0, 170);
 }
 
-static DWORD graphics_test(HANDLE input, HANDLE process)
+static DWORD wait_bands(HANDLE process, double released)
 {
-    const char *ready[] = {"AUX READY", NULL}, *moved[] = {"MOVED", NULL};
-    const char *down[] = {"DOWN", NULL}, *done[] = {"AUX RELEASED", "C>", NULL};
-    DWORD error = tap(input, 'G', 0x22, L'g', 0);
-    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
-    if (linear) {
-        if (error) return error;
-        const ULONGLONG until = GetTickCount64() + 30000u;
-        HWND exposed = NULL;
-        do {
-            Sleep(20);
-            /* A VGA text handoff can destroy the previous graphics window. */
-            guest_window = NULL;
-            EnumWindows(find_guest, GetProcessId(process));
-            if (!guest_window) continue;
-            if (guest_window != exposed) {
-                if (!client_size(800, 600)) continue;
-                if (!RedrawWindow(guest_window, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW))
-                    return GetLastError();
-                exposed = guest_window;
-            }
-            if (!painted_bands(guest_window)) continue;
+    const ULONGLONG deadline = GetTickCount64() + (linear ? 30000u : 12000u);
+    HWND exposed = NULL;
+    do {
+        Sleep(linear ? 20 : 2);
+        /* A VGA text handoff can replace the window. Expose each new client once. */
+        guest_window = NULL;
+        EnumWindows(find_guest, GetProcessId(process));
+        if (!guest_window) continue;
+        if (guest_window != exposed) {
+            if (!client_size(linear ? 800 : 320, linear ? 600 : 200)) continue;
+            if (!RedrawWindow(guest_window, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW))
+                return GetLastError();
+            exposed = guest_window;
+        }
+        if (painted_bands(guest_window)) {
+            if (!linear) lib_c_printf("Mode 13h RGB verified in %.3f ms after release\n", paint_time_ms() - released);
             if (!PostMessageW(guest_window, WM_KEYDOWN, VK_SPACE, 0x00390001) ||
                 !PostMessageW(guest_window, WM_KEYUP, VK_SPACE, 0xc0390001))
                 return GetLastError();
             const char *restart[] = {"Enter new date", NULL};
-            return expect(process, restart);
-        } while (GetTickCount64() < until);
-        return ERROR_TIMEOUT;
-    }
+            const char *done[] = {"AUX RELEASED", "C>", NULL};
+            return expect(process, linear ? restart : done);
+        }
+    } while (GetTickCount64() < deadline);
+    capture();
+    return ERROR_TIMEOUT;
+}
+
+static DWORD graphics_test(HANDLE input, HANDLE process)
+{
+    const char *ready[] = {"AUX READY", NULL}, *moved[] = {"MOVED", NULL};
+    const char *down[] = {"DOWN", NULL};
+    DWORD error = tap(input, 'G', 0x22, L'g', 0);
+    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    if (linear) return error ? error : wait_bands(process, 0.0);
     if (!error) error = expect(process, ready);
     if (!error) error = move_pointer(input);
     if (!error) error = expect(process, moved);
@@ -365,20 +367,7 @@ static DWORD graphics_test(HANDLE input, HANDLE process)
     if (!error) error = pointer_button(input, 0);
     if (error) return error;
     lib_c_printf("Pointer sequence\n%s", screen);
-    const ULONGLONG deadline = GetTickCount64() + 12000u;
-    do {
-        Sleep(2);
-        if (!guest_window) EnumWindows(find_guest, GetProcessId(process));
-        if (guest_window && client_size(320, 200) && painted_bands(guest_window)) {
-            lib_c_printf("Mode 13h RGB verified in %.3f ms after release\n", paint_time_ms() - released);
-            if (!PostMessageW(guest_window, WM_KEYDOWN, VK_SPACE, 0x00390001) ||
-                !PostMessageW(guest_window, WM_KEYUP, VK_SPACE, 0xc0390001))
-                return GetLastError();
-            return expect(process, done);
-        }
-    } while (GetTickCount64() < deadline);
-    capture();
-    return ERROR_TIMEOUT;
+    return wait_bands(process, released);
 }
 
 static DWORD text_test(HANDLE input, HANDLE process)

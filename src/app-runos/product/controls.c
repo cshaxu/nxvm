@@ -109,6 +109,7 @@ lib_status runos_configure_ui(void *context, emulator_ui_options *out)
 {
     (void)context;
     out->content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
+    out->keep_mouse_capture_on_unfocus = LIB_TRUE;
     out->running_window_title = "RunOS";
     out->paused_window_title = "RunOS (paused)";
     out->graphics_console_status_text = "RunOS - Ctrl+Alt+F for text Console, Ctrl+Alt+P to pause";

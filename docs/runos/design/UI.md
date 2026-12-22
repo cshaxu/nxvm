@@ -10,7 +10,9 @@ mode publish both character cells with attributes and a rendered window frame.
 In graphics mode publish pixels to Window and show status in Console. Use the RunOS
 Ctrl+Alt bindings for P (pause/resume), F (switch Console / Window), D (guest
 Ctrl+Alt+Delete) and M (release Window capture). With no captured pointer
-M has no effect. Use the monitor to resume when it owns Console input.
+M has no effect. Losing focus clears pressed keys, buttons and motion
+state while keeping valid mouse capture. Pause or Ctrl+Alt+M releases it.
+If Windows transfers capture, RunOS does not reclaim it. Use the monitor to resume when it owns Console input.
 F must preserve guest state and send no guest Alt+Enter. Graphics requires Window.
 A text-looking installer can draw pixels. Route by actual adapter mode and
 verify the displayed output and keyboard response on original Setup.
