@@ -1,7 +1,7 @@
 #ifndef MYRAIDENII_CORE_GRAPHICS_INTERFACE_H
 #define MYRAIDENII_CORE_GRAPHICS_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* Immutable selected-set graphics role sizes and the complete RGB32 Board
  * output geometry. They do not describe a decoded tile or palette format. */

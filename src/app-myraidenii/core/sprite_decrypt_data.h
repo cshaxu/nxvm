@@ -8,7 +8,7 @@
 #ifndef MYRAIDENII_CORE_SPRITE_DECRYPT_DATA_H
 #define MYRAIDENII_CORE_SPRITE_DECRYPT_DATA_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 static const lib_u8 myraidenii_core_sprite_rotation[512] = {
     0x11,0x17,0x0d,0x03,0x17,0x1f,0x08,0x1a,0x0f,0x04,0x1e,0x13,0x19,0x0e,0x0e,0x05,

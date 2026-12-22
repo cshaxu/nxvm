@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-myraidenii/machine/audio_interface.h"
 
 struct myraidenii_machine_audio {

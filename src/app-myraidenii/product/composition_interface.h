@@ -1,7 +1,7 @@
 #ifndef MYRAIDENII_PRODUCT_COMPOSITION_INTERFACE_H
 #define MYRAIDENII_PRODUCT_COMPOSITION_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "app-myraidenii/product/config_interface.h"
 
 /* Product constructs the one Board/Machine aggregate, then transfers its

@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-myraidenii/core/sprite_buffer_interface.h"
 
 struct myraidenii_core_sprite_buffer {

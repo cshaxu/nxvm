@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-myraidenii/machine/image_hash.h"
 
 static const lib_u32 myraidenii_machine_image_sha256_constants[64] = {

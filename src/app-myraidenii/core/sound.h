@@ -1,7 +1,7 @@
 #ifndef MYRAIDENII_CORE_SOUND_H
 #define MYRAIDENII_CORE_SOUND_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "app-myraidenii/core/audio_interface.h"
 
 /* The Board's guest axis is 16 MHz. The selected sound Z80 is clocked at

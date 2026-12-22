@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-myraidenii/core/video.h"
 #include "app-myraidenii/core/graphics.h"
 #include "app-myraidenii/core/sprite_interface.h"

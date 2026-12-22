@@ -1,7 +1,7 @@
 #ifndef MYRAIDENII_MACHINE_IMAGE_HASH_H
 #define MYRAIDENII_MACHINE_IMAGE_HASH_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 enum { MYRAIDENII_MACHINE_IMAGE_SHA256_BYTES = 32u };
 

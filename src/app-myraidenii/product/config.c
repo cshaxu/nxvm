@@ -1,3 +1,5 @@
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "app-myraidenii/product/config_interface.h"
 
 #include "lib/base/process_interface.h"

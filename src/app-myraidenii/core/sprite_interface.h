@@ -1,7 +1,7 @@
 #ifndef MYRAIDENII_CORE_SPRITE_INTERFACE_H
 #define MYRAIDENII_CORE_SPRITE_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 enum {
     MYRAIDENII_CORE_SPRITE_DESCRIPTOR_BYTES = 8u

@@ -1,7 +1,7 @@
 #ifndef MYRAIDENII_MACHINE_CONFIGURATION_INTERFACE_H
 #define MYRAIDENII_MACHINE_CONFIGURATION_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "app-myraidenii/core/board_interface.h"
 
 /* Ordered inputs consumed by the one Machine-owned Board materialization

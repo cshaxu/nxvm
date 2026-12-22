@@ -1,7 +1,7 @@
 #ifndef MYRAIDENII_CORE_VIDEO_H
 #define MYRAIDENII_CORE_VIDEO_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "app-myraidenii/core/graphics_interface.h"
 #include "app-myraidenii/core/sprite_buffer_interface.h"
 

@@ -2,7 +2,7 @@
 #define MYRAIDENII_MACHINE_AUDIO_INTERFACE_H
 
 #include "lib/audio/pcm/stream_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "app-myraidenii/core/board_interface.h"
 
 typedef struct myraidenii_machine_audio myraidenii_machine_audio;

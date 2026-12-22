@@ -2,7 +2,7 @@
 #define MYRAIDENII_PRODUCT_CONFIG_INTERFACE_H
 
 #include "emulator/session/session_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "app-myraidenii/machine/configuration_interface.h"
 
 enum {

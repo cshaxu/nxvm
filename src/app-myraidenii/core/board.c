@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-myraidenii/core/board_interface.h"
 #include "app-myraidenii/core/cop.h"
 #include "app-myraidenii/core/sound.h"

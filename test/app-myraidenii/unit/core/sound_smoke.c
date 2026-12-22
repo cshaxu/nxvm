@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-myraidenii/core/sound.h"
 
 typedef struct sound_fixture {

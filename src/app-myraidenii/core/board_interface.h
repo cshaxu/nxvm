@@ -1,7 +1,7 @@
 #ifndef MYRAIDENII_CORE_BOARD_INTERFACE_H
 #define MYRAIDENII_CORE_BOARD_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "app-myraidenii/core/audio_interface.h"
 #include "app-myraidenii/core/cop_observation_interface.h"
 #include "app-myraidenii/core/graphics_interface.h"

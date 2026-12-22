@@ -1,7 +1,7 @@
 #ifndef MYRAIDENII_CORE_COP_OBSERVATION_INTERFACE_H
 #define MYRAIDENII_CORE_COP_OBSERVATION_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
 
 typedef enum myraidenii_core_cop_operation {

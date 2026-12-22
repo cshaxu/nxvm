@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "app-myraidenii/core/sprite_buffer_interface.h"
 
 static lib_i32 sprite_buffer_latching(void)
