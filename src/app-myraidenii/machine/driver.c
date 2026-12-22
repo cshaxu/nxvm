@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "app-myraidenii/machine/driver_interface.h"
 
 #include "lib/base/sync_interface.h"
