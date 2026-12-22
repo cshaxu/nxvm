@@ -458,3 +458,40 @@ CPUID. Preserve serialization. Diagnostic 8.719 s is not a release.
 Raw frames and temporary executables removed. Retain logs and selected
 PNG for S6. Five disks, 278.2 GiB free. P4 timing and gaps stand.
 T25 remains open.
+
+### S6 native TPR and monitor transfer limits
+
+P7 investigation after dccfe355f. No product, ABI, test or release
+changes. Original installed media in Overlay only. Startup here means
+process creation through the first visible Ctrl+Esc response. These
+are diagnostics and do not replace the P4 release measurements.
+
+* With LAPIC disabled in a separate diskless 32-bit WHP VP, alternate
+  32,768 pairs of zero stores and loads to unbacked FEE00080. Verify
+  every address, direction and RIP, return zero, advance RIP and run
+  to HLT. 65,536 exits cost 10.2806 us each on average even without
+  interrupt arbitration. Extrapolation to 2,349,986 accesses is 24.16 s,
+  not a measured boot. Reject per-access user-mode TPR handling.
+  The [synthetic TPR MSR](https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/tlfs/virtual-interrupts)
+  requires a guest instruction. Do not replace the APIC page with RAM.
+* In the prior xAPIC trace TPR rose from 759,721 to 762,352 between
+  about 9 and 11 s. Do not charge that interval to TPR alone. A new
+  SP2 GPIO trace showed three pairs of offset 0 and 128 reads. Each
+  reached its 128-byte boundary. Read phases took 406, 390, 391, 375,
+  391 and 375 ms at host tick resolution. Total including gaps 2.406 s,
+  ATI 11.594 s, Start 19.047 s. This resembles XP's 2.501 s. No proof
+  of a failed transaction causing repetition.
+* XP firmware trace included 4F00 and sixteen 4F01 requests but no
+  4F15 or A013. The native driver uses GPIO. Adding BIOS handlers
+  alone would not accelerate these requests.
+* Through the last recorded GPIO MOV counts (XP 98,305 and SP2
+  12,289), zero exits supplied a valid GVA. Sampled instructions
+  included 8A 02 and 88 02. Keep full translation checks. Start was
+  9.609 and 19.609 s. Restricting VP register reads for just these
+  operands outside continuations gave XP 10.328 s. No demonstrated
+  benefit to justify a decoder special case. Reject it.
+* Removed temporary probes, compiled objects, raw captures and copied
+  firmware. Retain diagnostic logs and two menu PNGs for S6. Free
+  space 278.14 GiB. T25 remains open. Even subtracting the entire
+  observed monitor interval from P4 would leave gaps of approximately
+  1.05 s for XP and 6.03 s for SP2. This arithmetic is not a speedup.
