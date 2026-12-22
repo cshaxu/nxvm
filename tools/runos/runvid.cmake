@@ -7,7 +7,7 @@ get_filename_component(lib "${port}" DIRECTORY)
 set(src "${CMAKE_CURRENT_LIST_DIR}/../../src/app-runos/addon/winnt")
 set(out "${CMAKE_CURRENT_BINARY_DIR}/runvid")
 file(MAKE_DIRECTORY "${out}")
-execute_process(COMMAND "${CC32}" -isystem "${lib}/../include/ddk"
+execute_process(COMMAND "${CC32}" -I "${CMAKE_CURRENT_LIST_DIR}/../../src" -isystem "${lib}/../include/ddk"
     -Os -ffreestanding -nostdlib -Wall -Werror -std=c11
     -Wl,--subsystem,native:5.00,--entry,_DriverEntry@8
     -Wl,--disable-dynamicbase,--disable-nxcompat,--strip-all,--enable-reloc-section
