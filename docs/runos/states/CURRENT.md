@@ -46,11 +46,30 @@ One XP S9 includes mouse response and pacing. After T23, keep WHP
 execution before native devices, then paired performance and M1 exit.
 No numbers reserved or delivery credit transferred. Resume T23 S9.
 
-## Suspended packet
+## Active packet
 
-NXVM T608 S2 owns full qualification. Restore the RunOS selector for S13.
+### M1 T25 S13 interactive resolution
 
-[T25 S12 peer audit](../history/M1-T25-native.md#s12-peer-library-audit) closed after 5c1df3c9e. Candidate c2ebfb5d is suitable for unchanged import. T608 remains pinned. S13 queued, S8 pending.
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after [S12](../history/M1-T25-native.md#s12-peer-library-audit) and [peer sync](../../nxvm/history/M5-T608-viewport.md#s2-closure). S8 pending. |
+| Admission And Approval | Owner requests RunGuest after T608. Separate approval for persistent changes or shared extensions. |
+| Objective | Apply settled window hints through the interactive NT5 session and actual RunVid modes. |
+| Non-goals | No arbitrary modelines, stored mode updates, synthetic input, DDC-only success or guest-dependent BIOS. |
+| Reference Baseline | S10 VBE, S11 EDID, S12 audit and T608 S2. |
+| Candidate Proposal | [Display](../etc/display-firmware.md), [queue](QUEUE.md). |
+| Files And ABI Surface | P1 brief, host policy and board, NT add-on, matching tests and pack, preview and evidence by owner. No Core ABI. |
+| Applicable Rules | [Guide](../README.md#task-reading-set), source policy, execution, architecture and code rules. |
+| Verification | Guest cross build, Windows RunOS Large, both installed NT5 systems, live viewport, pause, input, S5 and display cost. |
+| Expected Markers | Fixed until ready, coalesced size, real mode changes in both directions, fixed on withdrawal, no persisted preference. |
+| Asset Needs | Existing five disks, Overlay first, 275 GiB floor. |
+| Reporting Requirements | Seven checks, screenshots, mode, timings, size, release, hashes, cleanup and remote. |
+| Stop Conditions | Lost display, stale policy, changed user preference, unapproved guest installation or shared edits. |
+| Exit Criteria | Both real desktops follow requests with reproducible deployment and withdrawal. |
+| Original Owner Request | Return to S13 after the audited peer import. |
+| Similar-Issue Sweep | Old drivers, VGA, console, pause, reboot, helper exit and manual mode choice. |
+
+[T25 S12 peer audit](../history/M1-T25-native.md#s12-peer-library-audit) closed after 5c1df3c9e. Candidate c2ebfb5d is suitable for unchanged import. T608 S2 synchronized at 34611574a. S13 active, S8 pending.
 
 [T25 S11 driver-only investigation](../history/M1-T25-native.md#s11-monitor-reenumeration) closed after admission 758390018. Neither NT5 desktop followed the EDID hint. No installed changes. S8 remains pending.
 
