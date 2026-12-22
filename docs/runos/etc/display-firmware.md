@@ -129,6 +129,15 @@ placement, sizing and input mapping. While its viewport is active,
 RunOS renders intermediate text frames in the same window. An NT5
 mode reset must not destroy the window and lose its maximized state.
 
+During drag show native pixels from the top left. Clip on shrink,
+reveal pixels on growth and clear remaining margins to black. Report
+only the settled size. A session request wakes Machine, which publishes
+the latest extent and asserts display INTA on IRQ11 when armed.
+BAR1 offset 12 reads active bit 31 and pending bit 30. Writes 0, 1
+and 2 mask, arm with initial synchronization and acknowledge respectively.
+RunVid queues a DPC and passive registry update. RunGuest waits on the
+change event. No periodic viewport timer. Fixed rendering is unchanged.
+
 The host limits the settled client extent to 1920 by 1080. RunVid
 and RunGuest clamp each axis to a minimum of 640 by 480. The driver
 keeps five VBE modes and offers up to two temporary 32-bit modes on

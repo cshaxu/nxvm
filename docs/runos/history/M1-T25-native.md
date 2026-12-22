@@ -1109,3 +1109,48 @@ in length at 763032 bytes. Frozen trees unchanged. All lab processes
 exited. Removed 7193090 scratch bytes. RunOS retains two menu captures
 and six logs in build/t25/s14 until T25 review. Five disks only and
 276.88 GiB free at cleanup. Reviewed packet, queue, guide and evidence.
+
+## S15 event-driven viewport
+
+P1 d9591f2dc, P2 9b64ba335 and this evidence close S15.
+[Joint T608 S4 delivery](../../nxvm/history/M5-T608-viewport.md#s4-peer-refresh-and-native-adaptive-painting)
+covers Windows builds, releases, counts, scope, timing and peer identities.
+Preview SHA-256 1facb3646c7a7ce4bfaa297bb78574b559abd8cf3fd83e32bf1fd2669e1827b1.
+Overlay first, then Direct kit update, reboot, binary comparison and S5.
+Release Overlay preserved both installed hashes.
+
+- SP2 2ebd0ed4f2689ae056f7ce3c9825fbf3b69f0da3e67b5694abf05cd18dc7890b
+- XP 572b793c805c537f02194fa83e367fc98ebb171152ea65fdda762c9a2137fe50
+
+Diagnostic QPC milliseconds from end-of-drag dispatch, cumulative.
+The last column is first capture of the new mode, not completed drawing.
+
+| Guest and extent | Session | Machine | ISR ack | Mode write | Capture |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SP2 930x635 | 0.268 | 1.463 | 1.737 | 27.968 | 28.976 |
+| SP2 966x598 | 0.727 | 0.918 | 1.382 | 30.119 | 40.134 |
+| SP2 1033x585 | 0.940 | 1.176 | 1.473 | 30.861 | 39.568 |
+| XP 930x635 | 1.466 | 1.720 | 1.940 | 32.640 | 37.448 |
+| XP 966x598 | 0.806 | 1.051 | 1.249 | 32.910 | 38.543 |
+| XP 1033x585 | 1.017 | 1.306 | 1.511 | 41.058 | 43.013 |
+
+Both guests held the 96x128 icon region unchanged while dragging from
+800x600 to 625x442 and out to 930x635. Zero nonblack pixels outside
+the old frame. No intermediate viewport request. On the release EXE
+pixel (845,583) changed from black after 47.564 ms SP2 and 84.094 ms
+XP. Separate single samples, not complete frame times or percentiles.
+The XP boot window exceeded the test desktop. Measurements used
+visible regions. Both kept the HWND and zoom through maximize, restore
+and maximize. Native readback 1280x649, 1101x571 and 996x615, working
+Start menu, return through 800x600 and burst to 1024x768, ACPI S5.
+Process CPU ms per 2250 ms observation in that order including restore
+and second maximize: SP2 188/156/219/156/219/188/188,
+XP 281/422/328/250/266/250/234. No idle or speedup claim.
+
+Seven checks: no periodic driver work, one Machine owner for IRQ,
+reuse registry notification and worker, bounded latest request,
+explicit enable and acknowledgement, measured above, matching ACPI
+and board regression with one joint gate. RunOS src +78/-22, tests
++31/-1, EXE 763032 to 765221 bytes. Removed 6206151 scratch bytes
+after exit. RunOS retains two captures and eleven logs in build/t25/s15
+until T25 review. Five VHDs, 276.16 GiB free. S8 remains pending.
