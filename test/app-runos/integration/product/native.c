@@ -245,8 +245,8 @@ static DWORD switch_view(HANDLE input, HANDLE process)
 {
     const COORD prompt_end = cursor;
     const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
-    const char *status[] = {"Ctrl+Alt+F", NULL};
-    DWORD error = tap(input, 'F', 0x21, 0, chord);
+    const char *status[] = {"Ctrl+Alt+I", NULL};
+    DWORD error = tap(input, 'I', 0x17, 0, chord);
     if (!error) error = expect(process, status);
     if (error) return error;
 
@@ -286,7 +286,7 @@ static DWORD switch_view(HANDLE input, HANDLE process)
     lib_c_printf("Prompt pixels %d\n", lit);
     if (!lit || pixel == CLR_INVALID || pixel == RGB(0, 0, 0)) return ERROR_INVALID_DATA;
     lib_c_printf("Window active\n%s", screen);
-    error = tap(input, 'F', 0x21, 0, chord);
+    error = tap(input, 'I', 0x17, 0, chord);
     const char *prompt[] = {"C>Ver", NULL};
     if (!error) error = expect(process, prompt);
     if (error) return error;
@@ -481,7 +481,7 @@ static DWORD boot_sp2(HANDLE input, HANDLE process)
     const char *boot[] = {"Booting from Hard Disk", NULL};
     DWORD error = expect(process, boot);
     if (error) return error;
-    error = tap(input, 'F', 0x21, 0, LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED);
+    error = tap(input, 'I', 0x17, 0, LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED);
     if (error) return error;
     int progress = 0;
     ULONGLONG deadline = GetTickCount64() + 120000;

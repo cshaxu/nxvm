@@ -133,8 +133,7 @@ Diskless startup retains its earlier topology.
 See the [T25 GPU decision](../etc/gpu-virtualization.md#s1-virtual-gpu-selection).
 Separate guest hardware identity from host rendering. [S8](../history/M1-T25-native.md#s8-standard-display) replaces the
 ATI prototype with one private 5255:0004 VGA display at slot 3.
-BAR0 holds 16 MiB linear VRAM. The firmware uses BAR1 I/O and the
-optional NT5 RunVid 3 miniport uses BAR2 MMIO for the same mode latch.
+BAR0 holds 16 MiB linear VRAM. Firmware controls use BAR1 I/O. [S10](../history/M1-T25-native.md#s10-independent-vbe-add-on) removed BAR2. The independent NT5 miniport uses VBE. RunGuest handles settled viewport changes on updated installations.
 A zero mode returns scanout to VGA. Both paths share one window. The Board defines one display independently of storage.
 [Display independence](../etc/gpu-virtualization.md#display-independence)
 requires identical display hardware even without a disk. Guest drivers
@@ -160,6 +159,24 @@ detection, CMOS memory fallback, ISA IDE probe without PCI, ROM decode,
 timer calibration, A20 and VGA option ROM together. Do not infer ACPI
 support from a successful POST. Record firmware provenance, build options,
 license and hashes before adopting or distributing any image.
+
+## VBE ownership
+
+T25 target partition. Keep the current implementation until separately
+qualified. Put reusable adapter behavior in x86-nxvm beside VGA when the
+contract is independent of the product. This includes VRAM bounds, banks,
+pitch, start address, palette, scanout timing and state transitions.
+Keep one state owner across firmware and native access. Leave historical
+boards unchanged unless they explicitly compose that capability.
+
+RunOS owns the PCI identity and wiring, monitor and viewport policy,
+mode selection policy, ROM composition, INT 10h chain, real and protected
+mode ABI and independent guest packages. Derive firmware data from the
+device contract. No BIOS parser, NT driver policy or App dependency in
+the shared device. Machine owns time and ordering, WHP maps ordinary
+linear pixels and revokes mappings, Emulator presents completed frames.
+Keep register effects and bank changes observable. See the
+[service plan](../proposals/m1-native-devices.md#t25-remaining-sequence).
 
 ## Storage boundary
 

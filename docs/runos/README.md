@@ -90,7 +90,8 @@ at the date and time prompts. At C> try **ver**, **cls** and **dir**.
 In Overlay try **echo runos64>runos.txt** and **type runos.txt**.
 Without a disk expect No bootable device.
 
-Use **Ctrl+Alt+F** to switch between Console and Window in 80x25 text mode and **Ctrl+Alt+D** to send
+Use **Ctrl+Alt+F** in Window to toggle fullscreen.
+Use **Ctrl+Alt+I** to switch between Console and Window in 80x25 text mode and **Ctrl+Alt+D** to send
 Ctrl+Alt+Delete to the guest (this may restart DOS). **Ctrl+Alt+M** releases
 Window mouse capture and has no effect in Console.
 Press **Ctrl+Alt+P** to pause and return to the monitor. Enter **r** to resume,
@@ -158,7 +159,7 @@ fixed_disk0=win2k_installed.vhd
 fixed_disk0_mode=overlay
 ```
 
-Launch without arguments. Use Ctrl+Alt+F for Window, then watch the
+Launch without arguments. Use Ctrl+Alt+I for Window, then watch the
 Windows 2000 startup logo and progress bar. The installed default uses
 /fastdetect with zero menu timeout. The isolated local sample signs in
 automatically as Administrator with a blank password. Keep it offline.

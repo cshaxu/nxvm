@@ -46,6 +46,27 @@ One XP S9 includes mouse response and pacing. After T23, keep WHP
 execution before native devices, then paired performance and M1 exit.
 No numbers reserved or delivery credit transferred. Resume T23 S9.
 
+## M1 Td S9 planning review
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Governance following Td S8. Documentation draft during the technical suspension. |
+| Admission And Approval | Owner at 77dfb902b directs T25, M1 and later milestone planning. No code or early admission. |
+| Objective | Reconcile S8 with S9–S16, plan full VBE, reliability, NT5 device recognition and later graphics. |
+| Non-goals | No runtime, media, publication, shared edit, timing waiver or T608 selector change. |
+| Reference Baseline | [S16](../history/M1-T25-native.md#s16-mouse-capture), S8 timing hold and T608 S8 handoff. |
+| Candidate Proposal | [Display and native devices](../proposals/m1-native-devices.md#t25-remaining-sequence). |
+| Files And ABI Surface | RunOS CURRENT, QUEUE, proposal and index, ROADMAP, ARCHITECTURE and PERFORMANCE. No ABI. |
+| Applicable Rules | Product reading set, shared execution, documentation, architecture, coding and source policy. |
+| Verification | Four document gates, RunOS check, link and diff review. Verify scoped delivery and remote separately. |
+| Expected Markers | One pending S8 gate, ordered follow-up, independent device and GPU exits. |
+| Asset Needs | Documentation only. No guest, new disk or release. |
+| Reporting Requirements | Record timing attribution limits, ownership, unresolved evidence and handoff. |
+| Stop Conditions | Concurrent edits to these paths, mixed delivery or loss of an existing requirement. |
+| Exit Criteria | Review sequence, dependencies and evidence against owner annotations. Leave T25 suspended until handback. |
+| Original Owner Request | 按照我的审计意见，修改本T的S任务序列、本M的T任务序列，以及后续M任务的对应T任务安排。 |
+| Similar-Issue Sweep | Check stale ATI, BAR2, Adaptive toggle, old timing claims, NT6 and legacy placement. |
+
 ## Suspended packet
 
 NXVM T608 S8 owns full qualification. Restore the selector when RunOS resumes.
@@ -117,7 +138,7 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 
 ### M1 T25 S8 standard firmware and RunVid
 
-[P2 preview and measurements](../history/M1-T25-native.md#s8-standard-display) at 95a6ac486. XP misses both historical thresholds. Keep S8 open. [XP diagnostics](../history/M1-T25-native.md#s8-xp-timing-investigation) did not justify a new release.
+[P2 preview and measurements](../history/M1-T25-native.md#s8-standard-display) at 95a6ac486. XP missed both in S8. [S10](../history/M1-T25-native.md#s10-independent-vbe-add-on) improved XP Start to 6.015 s but XP S5 and SP2 Start still missed. Keep S8 open through the [remaining sequence](../proposals/m1-native-devices.md#t25-remaining-sequence). [XP diagnostics](../history/M1-T25-native.md#s8-xp-timing-investigation) did not justify a new release.
 
 | Field | Required record |
 | --- | --- |

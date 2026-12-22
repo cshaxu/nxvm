@@ -9,7 +9,8 @@
 
 static const emulator_product_help_row hotkeys[] = {
     {"Ctrl+Alt+P", "pause or resume"},
-    {"Ctrl+Alt+F", "switch Console / Window"},
+    {"Ctrl+Alt+F", "toggle fullscreen (Window only)"},
+    {"Ctrl+Alt+I", "switch Console / Window"},
     {"Ctrl+Alt+D", "send Ctrl+Alt+Del to the guest"},
     {"Ctrl+Alt+M", "release captured mouse"}
 };
@@ -90,7 +91,6 @@ lib_status runos_configure_control(void *context, emulator_machine *machine,
     monitor.context = context;
     monitor.hotkeys = (emulator_product_help_map){hotkeys, sizeof(hotkeys) / sizeof(hotkeys[0])};
     *out = (emulator_session_options){
-        .display = EMULATOR_SESSION_DISPLAY_CONSOLE,
         .machine = machine,
         .command = {
             .context = &monitor,
@@ -112,9 +112,10 @@ lib_status runos_configure_ui(void *context, emulator_ui_options *out)
     out->keep_mouse_capture_on_unfocus = LIB_TRUE;
     out->running_window_title = "RunOS";
     out->paused_window_title = "RunOS (paused)";
-    out->graphics_console_status_text = "RunOS - Ctrl+Alt+F for text Console, Ctrl+Alt+P to pause";
+    out->graphics_console_status_text = "RunOS - Ctrl+Alt+I for text Console, Ctrl+Alt+P to pause";
     static const struct { lib_u32 key; const char *action; } bindings[] = {
-        {'P', "pause-toggle"}, {'F', "switch-display"},
+        {'P', "pause-toggle"}, {'I', "switch-display"},
+        {'F', EMULATOR_UI_TOGGLE_FULLSCREEN},
         {'D', "send-ctrl-alt-del"}, {'M', "release-window-mouse"}
     };
     kvm_hotkey_registry_initialize(&out->hotkeys);
@@ -122,6 +123,8 @@ lib_status runos_configure_ui(void *context, emulator_ui_options *out)
         lib_status status = kvm_hotkey_registry_register(&out->hotkeys, bindings[i].key,
             BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, bindings[i].action);
         if (status != LIB_STATUS_OK) return status;
+        if (bindings[i].key == 'I' || bindings[i].key == 'F')
+            out->hotkeys.entries[out->hotkeys.count - 1u].on_release = LIB_TRUE;
     }
     return LIB_STATUS_OK;
 }
