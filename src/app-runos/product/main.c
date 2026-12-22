@@ -24,8 +24,23 @@ static lib_status release_host(void *context)
     return engine->host ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK;
 }
 
+/* The virtual monitor reports usable client pixels, not the full desktop. */
+static lib_u32 workspace(void)
+{
+    RECT area;
+    RECT frame = {0};
+    if (!SystemParametersInfoW(SPI_GETWORKAREA, 0, &area, 0) ||
+        !AdjustWindowRectExForDpi(&frame, WS_OVERLAPPEDWINDOW, FALSE, 0, GetDpiForSystem()))
+        return 0;
+    const LONG width = area.right - area.left - (frame.right - frame.left);
+    const LONG height = area.bottom - area.top - (frame.bottom - frame.top);
+    if (width <= 0 || height <= 0) return 0;
+    return (lib_u32)width | ((lib_u32)height << 16);
+}
+
 static lib_status interactive(runos_engine *engine, emulator_machine_driver driver)
 {
+    engine->display.chip.workspace = workspace();
     const emulator_product_definition product = {
         .build_timestamp = __DATE__ " " __TIME__,
         .banner = "RunOS 0.1.0018 | WHP x64 | Ctrl+Alt+P pauses",
@@ -132,6 +147,7 @@ static lib_i32 launch(lib_bool native)
 
 lib_i32 main(void)
 {
+    (void)SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     /* Keep the VP responsive even when the guest window is not foreground.
      * A scheduling preference only. The host still selects all processors. */
     PROCESS_POWER_THROTTLING_STATE qos = {

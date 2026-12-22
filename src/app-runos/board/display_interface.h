@@ -5,11 +5,12 @@
 
 #define RUNOS_FRAME_NS 16666667u
 #define RUNOS_DISPLAY_BYTES (16u * 1024u * 1024u)
-#define RUNOS_DISPLAY_WIDTH 1280u
-#define RUNOS_DISPLAY_HEIGHT 1024u
+#define RUNOS_DISPLAY_WIDTH 1920u
+#define RUNOS_DISPLAY_HEIGHT 1080u
 
 typedef struct runos_surface {
     lib_u32 mode;
+    lib_u32 workspace;
     lib_u32 palette[256];
     lib_u32 *pixels;
 } runos_surface;

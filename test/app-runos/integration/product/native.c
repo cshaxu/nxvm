@@ -1,3 +1,6 @@
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0a00
+#endif
 #include "lib/types/file_interface.h"
 #include "lib/types/types_interface.h"
 #include <windows.h>
@@ -411,14 +414,39 @@ static BOOL capture_strip(HDC dc, HDC copy, int strip, int height)
 
 static BOOL desktop_visible(HDC dc)
 {
-    enum { width = 1280, height = 1024, strip = 96 };
-    static const BYTE reference[] = {
-        0x85,0x7f,0x71,0x7a,0x4d,0x43,0x2f,0xbd,0x3f,0xf2,0x5e,0x02,0xab,0x4f,0xe7,0x88,
-        0xfe,0x31,0xb5,0x87,0x78,0x8f,0x6b,0x9f,0x71,0x85,0xc7,0xf2,0xb4,0x02,0xdc,0xcb
+    enum { strip = 96 };
+    /* Hash the dimensions, icons, solid space and Start. Between icons
+     * and taskbar only the number of solid background rows varies. */
+    static const struct { LONG width, height; BYTE digest[32]; } modes[] = {
+        {640, 480, {
+            0xb9,0xef,0x0a,0x71,0x4f,0x88,0x3b,0x32,0xe4,0x80,0xfb,0x8f,0x01,0x8b,0x41,0x1d,
+            0x19,0x4e,0x70,0x6f,0xeb,0x2a,0x61,0x75,0x11,0x44,0x82,0xc1,0xfc,0xb7,0xcc,0xaa}},
+        {800, 600, {
+            0x13,0x00,0xe9,0x9d,0xca,0xfc,0x9b,0x57,0x2d,0xb5,0x67,0xec,0x9b,0x9b,0xd9,0x42,
+            0xb7,0x24,0xd4,0xaf,0xa2,0xda,0x78,0x75,0xd3,0xa7,0x19,0x3f,0x00,0x9c,0xf3,0x52}},
+        {1024, 768, {
+            0x5e,0x87,0xb4,0x5b,0xf4,0x4c,0x79,0x9c,0x5f,0x18,0x24,0x97,0x3b,0x6b,0x00,0x42,
+            0xed,0xc0,0xb3,0x82,0x3f,0x05,0x46,0x3c,0x77,0xc1,0xdf,0x57,0x3b,0x4a,0x01,0x28}},
+        {1280, 1024, {
+            0x85,0x7f,0x71,0x7a,0x4d,0x43,0x2f,0xbd,0x3f,0xf2,0x5e,0x02,0xab,0x4f,0xe7,0x88,
+            0xfe,0x31,0xb5,0x87,0x78,0x8f,0x6b,0x9f,0x71,0x85,0xc7,0xf2,0xb4,0x02,0xdc,0xcb}},
+        {1920, 1080, {
+            0xa9,0x91,0x0c,0x02,0xe2,0x6a,0xbd,0x5f,0x5c,0x90,0x33,0x26,0xe8,0x9d,0x70,0xa1,
+            0xaf,0x6d,0xfc,0x91,0xd0,0x0e,0x58,0xb0,0xad,0xc7,0xeb,0x2c,0x8a,0xbd,0xc1,0x43}}
     };
-    /* Pin desktop icons and Start, excluding the animated welcome panel and clock. */
-    RECT client;
-    if (!GetClientRect(guest_window, &client) || client.right != width || client.bottom != height) return FALSE;
+    RECT client, area, frame = {0};
+    if (!GetClientRect(guest_window, &client) ||
+        !SystemParametersInfoW(SPI_GETWORKAREA, 0, &area, 0) ||
+        !AdjustWindowRectExForDpi(&frame, WS_OVERLAPPEDWINDOW, FALSE, 0, GetDpiForSystem()))
+        return FALSE;
+    const LONG available_x = area.right - area.left - (frame.right - frame.left);
+    const LONG available_y = area.bottom - area.top - (frame.bottom - frame.top);
+    unsigned selected = 0;
+    for (unsigned i = 1; i < ARRAYSIZE(modes); ++i)
+        if (modes[i].width <= available_x && modes[i].height <= available_y) selected = i;
+    const LONG width = modes[selected].width, height = modes[selected].height;
+    const BYTE *reference = modes[selected].digest;
+    if (client.right != width || client.bottom != height) return FALSE;
     DWORD size[] = {width, height};
     BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER), .biWidth = strip,
         .biHeight = -height, .biPlanes = 1, .biBitCount = 32}};
@@ -437,7 +465,7 @@ static BOOL desktop_visible(HDC dc)
             !BCryptHashData(hash, (BYTE *)size, sizeof(size), 0) &&
             !BCryptHashData(hash, pixels, strip * height * 4, 0) &&
             !BCryptFinishHash(hash, digest, sizeof(digest), 0))
-            matched = !memcmp(digest, reference, sizeof(reference));
+            matched = !memcmp(digest, reference, sizeof(digest));
         if (hash) BCryptDestroyHash(hash);
         if (algorithm) BCryptCloseAlgorithmProvider(algorithm, 0);
         SelectObject(copy, old);
@@ -530,6 +558,7 @@ static DWORD console_test(const PROCESS_INFORMATION *child)
 
 int wmain(int argc, WCHAR **argv)
 {
+    (void)SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     linear = argc == 3 && lstrcmpW(argv[2], L"linear") == 0;
     graphics = argc == 3 && lstrcmpW(argv[2], L"graphics") == 0;
     sp2 = argc == 3 && lstrcmpW(argv[2], L"sp2") == 0;
@@ -572,7 +601,7 @@ int wmain(int argc, WCHAR **argv)
         lib_c_fprintf(lib_c_stderr, "Native console failed: Win32 %lu exit %lu\n%s", error, code, screen);
         return 1;
     }
-    if (sp2) lib_c_printf("SP2 1280x1024 desktop verified\n");
+    if (sp2) lib_c_printf("SP2 workspace desktop verified\n");
     else if (linear) lib_c_printf("Linear RGB and CF9 verified\n");
     else if (graphics) lib_c_printf("Native graphics verified\n");
     else lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAF, CAD, CAP and quit\n%s", screen);

@@ -64,7 +64,8 @@ static lib_status control_read(void *owner, lib_u32 address, lib_uptr dest,
     (void)observe;
     const runos_surface *chip = owner;
     const lib_u32 reg = address & 4092u;
-    const lib_u32 word = !reg ? chip->mode : reg == 4u ? 0x33534f52u : 0u;
+    const lib_u32 word = !reg ? chip->mode :
+        reg == 4u ? 0x33534f52u : reg == 8u ? chip->workspace : 0u;
     const lib_u32 value = word >> ((address & 3u) * 8u);
     lib_memory_copy(lib_uptr_to_pointer(dest), &value, bytes);
     return LIB_STATUS_OK;

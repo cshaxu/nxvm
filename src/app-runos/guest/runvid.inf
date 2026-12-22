@@ -3,7 +3,7 @@ Signature="$Windows NT$"
 Class=Display
 ClassGUID={4D36E968-E325-11CE-BFC1-08002BE10318}
 Provider=%Vendor%
-DriverVer=12/20/2026,3.0.0.0
+DriverVer=12/20/2026,4.0.0.0
 
 [Manufacturer]
 %Vendor%=RunOS
@@ -43,8 +43,8 @@ AddReg=Settings
 [Settings]
 HKR,,InstalledDisplayDrivers,0x00010000,framebuf
 HKR,,VgaCompatible,0x00010001,0
-HKR,,DefaultSettings.XResolution,0x00010001,1280
-HKR,,DefaultSettings.YResolution,0x00010001,1024
+HKR,,DefaultSettings.XResolution,0x00010001,1024
+HKR,,DefaultSettings.YResolution,0x00010001,768
 HKR,,DefaultSettings.BitsPerPel,0x00010001,32
 HKR,,DefaultSettings.VRefresh,0x00010001,60
 

@@ -11,14 +11,33 @@ typedef struct adapter {
     PULONG control;
     PVOID surface;
     ULONG views;
+    ULONG preferred;
+    ULONG current;
 } adapter;
 
-static const VIDEO_MODE_INFORMATION mode = {
-    sizeof(VIDEO_MODE_INFORMATION), 0, 1280, 1024, 5120, 1, 32, 60, 320, 240,
-    8, 8, 8, 0xff0000, 0xff00, 0xff,
-    VIDEO_MODE_COLOR | VIDEO_MODE_GRAPHICS | VIDEO_MODE_LINEAR | VIDEO_MODE_NO_OFF_SCREEN,
-    1280, 1024, 0
+enum { aperture = 16 * 1024 * 1024 };
+
+#define MODE(index, w, h) { sizeof(VIDEO_MODE_INFORMATION), index, w, h, w * 4, \
+    1, 32, 60, 320, 240, 8, 8, 8, 0xff0000, 0xff00, 0xff, \
+    VIDEO_MODE_COLOR | VIDEO_MODE_GRAPHICS | VIDEO_MODE_LINEAR | VIDEO_MODE_NO_OFF_SCREEN, \
+    w, h, 0 }
+
+static const VIDEO_MODE_INFORMATION modes[] = {
+    MODE(0, 640, 480), MODE(1, 800, 600), MODE(2, 1024, 768),
+    MODE(3, 1280, 1024), MODE(4, 1920, 1080)
 };
+
+static ULONG preferred_mode(ULONG workspace)
+{
+    if (!workspace) return 2;
+    ULONG best = 0;
+    for (ULONG i = 1; i < ARRAYSIZE(modes); ++i) {
+        if (modes[i].VisScreenWidth <= (workspace & 65535) &&
+            modes[i].VisScreenHeight <= (workspace >> 16))
+            best = i;
+    }
+    return best;
+}
 
 static VP_STATUS NTAPI find_adapter(PVOID context, PVOID unused, PWSTR args,
     PVIDEO_PORT_CONFIG_INFO config, PUCHAR again)
@@ -48,6 +67,10 @@ static VP_STATUS NTAPI find_adapter(PVOID context, PVOID unused, PWSTR args,
         return ERROR_DEV_NOT_EXIST;
     }
     card->pixels = ram->RangeStart;
+    card->current = card->preferred = preferred_mode(VideoPortReadRegisterUlong(card->control + 2));
+    ULONG x = modes[card->current].VisScreenWidth, y = modes[card->current].VisScreenHeight;
+    VideoPortSetRegistryParameters(context, L"DefaultSettings.XResolution", &x, sizeof(x));
+    VideoPortSetRegistryParameters(context, L"DefaultSettings.YResolution", &y, sizeof(y));
     return NO_ERROR;
 }
 
@@ -70,7 +93,7 @@ static VP_STATUS map_pixels(adapter *card, PVIDEO_REQUEST_PACKET request)
         request->OutputBufferLength < sizeof(info)) return ERROR_INSUFFICIENT_BUFFER;
 
     info.VideoRamBase = ((PVIDEO_MEMORY)request->InputBuffer)->RequestedVirtualAddress;
-    info.VideoRamLength = mode.ScreenStride * mode.VisScreenHeight;
+    info.VideoRamLength = aperture;
     /* Only the RunOS identity bus advertises coherent BAR0. Keep every
      * alias of this range at one cache type, even across a mode reset. */
 
@@ -82,7 +105,7 @@ static VP_STATUS map_pixels(adapter *card, PVIDEO_REQUEST_PACKET request)
     ++card->views;
     info.VideoRamBase = card->surface;
     info.FrameBufferBase = info.VideoRamBase;
-    info.FrameBufferLength = mode.ScreenStride * mode.VisScreenHeight;
+    info.FrameBufferLength = modes[card->current].ScreenStride * modes[card->current].VisScreenHeight;
     *(PVIDEO_MEMORY_INFORMATION)request->OutputBuffer = info;
     request->StatusBlock->Information = sizeof(info);
     return NO_ERROR;
@@ -90,27 +113,41 @@ static VP_STATUS map_pixels(adapter *card, PVIDEO_REQUEST_PACKET request)
 
 static VP_STATUS dispatch(adapter *card, PVIDEO_REQUEST_PACKET request)
 {
-    VIDEO_NUM_MODES count = {1, sizeof(mode)};
+    VIDEO_NUM_MODES count = {ARRAYSIZE(modes), sizeof(modes[0])};
     switch (request->IoControlCode) {
     case IOCTL_VIDEO_QUERY_NUM_AVAIL_MODES:
         if (request->OutputBufferLength < sizeof(count)) return ERROR_INSUFFICIENT_BUFFER;
         *(PVIDEO_NUM_MODES)request->OutputBuffer = count;
         request->StatusBlock->Information = sizeof(count);
         return NO_ERROR;
-    case IOCTL_VIDEO_QUERY_AVAIL_MODES:
+    case IOCTL_VIDEO_QUERY_AVAIL_MODES: {
+        if (request->OutputBufferLength < sizeof(modes)) return ERROR_INSUFFICIENT_BUFFER;
+        /* Framebuf can select the first mode when no saved mode matches.
+         * Keep each hardware index stable across enumeration order changes. */
+        PVIDEO_MODE_INFORMATION list = request->OutputBuffer;
+        *list++ = modes[card->preferred];
+        for (ULONG i = 0; i < ARRAYSIZE(modes); ++i)
+            if (i != card->preferred) *list++ = modes[i];
+        request->StatusBlock->Information = sizeof(modes);
+        return NO_ERROR;
+    }
     case IOCTL_VIDEO_QUERY_CURRENT_MODE:
-        if (request->OutputBufferLength < sizeof(mode)) return ERROR_INSUFFICIENT_BUFFER;
-        *(PVIDEO_MODE_INFORMATION)request->OutputBuffer = mode;
-        request->StatusBlock->Information = sizeof(mode);
+        if (request->OutputBufferLength < sizeof(modes[0])) return ERROR_INSUFFICIENT_BUFFER;
+        *(PVIDEO_MODE_INFORMATION)request->OutputBuffer = modes[card->current];
+        request->StatusBlock->Information = sizeof(modes[0]);
         return NO_ERROR;
-    case IOCTL_VIDEO_SET_CURRENT_MODE:
+    case IOCTL_VIDEO_SET_CURRENT_MODE: {
         if (request->InputBufferLength < sizeof(VIDEO_MODE)) return ERROR_INSUFFICIENT_BUFFER;
-        if (((PVIDEO_MODE)request->InputBuffer)->RequestedMode &
-            ~(VIDEO_MODE_MAP_MEM_LINEAR | VIDEO_MODE_NO_ZERO_MEMORY)) return ERROR_INVALID_PARAMETER;
-        VideoPortWriteRegisterUlong(card->control, (32u << 24) |
-            (mode.VisScreenHeight << 12) | mode.VisScreenWidth);
-
+        ULONG flags = ((PVIDEO_MODE)request->InputBuffer)->RequestedMode;
+        ULONG index = flags & ~(VIDEO_MODE_MAP_MEM_LINEAR | VIDEO_MODE_NO_ZERO_MEMORY);
+        if (index >= ARRAYSIZE(modes)) return ERROR_INVALID_PARAMETER;
+        const VIDEO_MODE_INFORMATION *mode = &modes[index];
+        ULONG clear = flags & VIDEO_MODE_NO_ZERO_MEMORY ? 0 : 0x80000000u;
+        VideoPortWriteRegisterUlong(card->control, clear | (32u << 24) |
+            (mode->VisScreenHeight << 12) | mode->VisScreenWidth);
+        card->current = index;
         return NO_ERROR;
+    }
     case IOCTL_VIDEO_MAP_VIDEO_MEMORY:
         return map_pixels(card, request);
     case IOCTL_VIDEO_UNMAP_VIDEO_MEMORY:
@@ -118,7 +155,7 @@ static VP_STATUS dispatch(adapter *card, PVIDEO_REQUEST_PACKET request)
         PVOID base = ((PVIDEO_MEMORY)request->InputBuffer)->RequestedVirtualAddress;
         if (!card->views || base != card->surface) return ERROR_INVALID_PARAMETER;
         if (!--card->views) {
-            runvid_unmap_ram(base, mode.ScreenStride * mode.VisScreenHeight);
+            runvid_unmap_ram(base, aperture);
             card->surface = NULL;
         }
         return NO_ERROR;
