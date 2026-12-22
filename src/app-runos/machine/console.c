@@ -54,6 +54,15 @@ static void remember_indexed(runos_engine *engine, const kvm_window_frame_storag
     engine->indexed_window = view;
 }
 
+static lib_status frame_error(runos_engine *engine, const char *stage, lib_status status)
+{
+    (void)lib_c_snprintf(engine->failure, sizeof(engine->failure),
+        "%s status %d mode %08X pitch %u origin %u after linear %d",
+        stage, status, engine->display.chip.mode, engine->display.chip.pitch,
+        engine->display.chip.origin, engine->linear_presented);
+    return status;
+}
+
 /* The executor owns the snapshot. Native presentation includes cursor changes. */
 lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     kvm_console_text_frame *console, lib_bool *produced)
@@ -70,11 +79,12 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
         if (raster.palette) {
             const lib_status copy = x86_nxvm_board_copy_vga_palette(engine->board,
                 engine->display.chip.palette);
-            if (copy != LIB_STATUS_OK) return copy;
+            if (copy != LIB_STATUS_OK) return frame_error(engine, "palette", copy);
         }
         lib_status status = runos_scanout(emulator_machine_frame_exchange(engine->host),
             window, &raster, produced);
-        if (status == LIB_STATUS_OK) engine->linear_presented = LIB_TRUE;
+        if (status != LIB_STATUS_OK) return frame_error(engine, "scanout", status);
+        engine->linear_presented = LIB_TRUE;
         return status;
     }
     /* NT5 briefly restores VGA text between graphics modes. Keep the
@@ -85,7 +95,7 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     if (refresh && indexed_current(engine, view)) return LIB_STATUS_OK;
     engine->indexed_frame = LIB_NULL;
     lib_status status = x86_nxvm_board_capture_display_snapshot(engine->board, &snapshot);
-    if (status != LIB_STATUS_OK) return status;
+    if (status != LIB_STATUS_OK) return frame_error(engine, "VGA snapshot", status);
     const lib_bool pixels = engine->host && snapshot.kind == X86_VIDEO_KIND_TEXT &&
         snapshot.columns == 80u && snapshot.rows == 25u && view;
     if (!refresh && !engine->linear_presented && pixels == engine->window_presented && !snapshot.buffer_changed && !(engine->host && snapshot.cursor_changed))
@@ -100,8 +110,9 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
         engine->window_presented = pixels;
         engine->linear_presented = LIB_FALSE;
     }
-    *produced = status == LIB_STATUS_OK;
-    return status;
+    else return frame_error(engine, "VGA frame", status);
+    *produced = LIB_TRUE;
+    return LIB_STATUS_OK;
 }
 
 void runos_print_frame(void *context, const kvm_window_frame *frame)

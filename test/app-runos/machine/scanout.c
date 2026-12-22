@@ -19,6 +19,20 @@ static void capture(kvm_frame_exchange *frames, lib_bool expected)
     lib_test_assert(runos_frame_current(frames, writer));
 }
 
+static void viewport(void)
+{
+    runos_heartbeat clock = {0};
+    lib_test_assert(!runos_viewport_ready(&clock, LIB_TRUE));
+    clock.target_ticks = RUNOS_FRAME_NS - 1u;
+    lib_test_assert(!runos_viewport_ready(&clock, LIB_TRUE));
+    ++clock.target_ticks;
+    lib_test_assert(runos_viewport_ready(&clock, LIB_TRUE));
+    lib_test_assert(!runos_viewport_ready(&clock, LIB_TRUE));
+    lib_test_assert(!runos_viewport_ready(&clock, LIB_FALSE));
+    clock.target_ticks += RUNOS_FRAME_NS;
+    lib_test_assert(!runos_viewport_ready(&clock, LIB_TRUE));
+}
+
 static void pacing(void)
 {
     runos_heartbeat clock = {.wait_ms = 10u};
@@ -60,6 +74,7 @@ static void keyboard_pacing(void)
 
 int main(void)
 {
+    viewport();
     pacing();
     keyboard_pacing();
     kvm_frame_exchange *frames;

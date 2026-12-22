@@ -4,6 +4,21 @@
 
 enum { KEY_SAMPLE_NS = 4000000u, KEY_WINDOW_NS = 32000000u };
 
+/* NT5 enumerates a volatile mode before applying it. Fold requests
+ * arriving within one frame into the latest size without postponing
+ * the deadline on every change. No additional timer or guest polling. */
+lib_bool runos_viewport_ready(runos_heartbeat *clock, lib_bool changed)
+{
+    if (!changed) {
+        clock->viewport_due = 0;
+        return LIB_FALSE;
+    }
+    if (!clock->viewport_due) clock->viewport_due = clock->target_ticks + RUNOS_FRAME_NS;
+    if (clock->target_ticks < clock->viewport_due) return LIB_FALSE;
+    clock->viewport_due = 0;
+    return LIB_TRUE;
+}
+
 /* Settlement precedes input. Revisit the new serial deadline and sample
  * the linear display for two frames without resetting the raster phase. */
 void runos_key_activity(runos_heartbeat *clock)

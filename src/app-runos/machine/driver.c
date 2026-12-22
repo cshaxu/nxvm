@@ -158,7 +158,7 @@ static lib_bool run(void *context)
     /* Consume the latest session request at a Machine boundary. Only
      * this thread changes device state and drives the interrupt line. */
     const lib_u32 size = lib_atomic_u32_load_explicit(&engine->viewport, LIB_MEMORY_ORDER_ACQUIRE);
-    if (size != engine->display.chip.viewport) {
+    if (runos_viewport_ready(&engine->clock, size != engine->display.chip.viewport)) {
         runos_display_viewport(&engine->display, size);
         engine->halted = LIB_FALSE;
     }
