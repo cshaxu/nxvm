@@ -46,7 +46,9 @@ One XP S9 includes mouse response and pacing. After T23, keep WHP
 execution before native devices, then paired performance and M1 exit.
 No numbers reserved or delivery credit transferred. Resume T23 S9.
 
-## Active packet
+## Suspended packet
+
+NXVM T608 S8 owns full qualification. Restore the selector when RunOS resumes.
 
 [T25 S16 mouse capture](../history/M1-T25-native.md#s16-mouse-capture) closed after 7ffd997bf. S8 pending.
 
