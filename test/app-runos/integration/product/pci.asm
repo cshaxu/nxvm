@@ -41,7 +41,7 @@ secondary:
     cmp ax, 2
     jne failed
     check 0x80001000, 0x00035255
-    check 0x80001800, 0x47491002
+    check 0x80001800, 0x00045255
     check 0x80001808, 0x03000000
     check 0x80002000, 0x71138086
     check 0x80002040, 0x601

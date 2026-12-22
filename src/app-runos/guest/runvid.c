@@ -25,7 +25,7 @@ static VP_STATUS NTAPI find_adapter(PVOID context, PVOID unused, PWSTR args,
 {
     adapter *card = context;
     VIDEO_ACCESS_RANGE ranges[3] = {0};
-    USHORT vendor = 0x1002, device = 0x4749;
+    USHORT vendor = 0x5255, device = 4;
     ULONG slot = 0;
     *again = FALSE;
     VP_STATUS status = VideoPortGetAccessRanges(context, 0, NULL, 3, ranges,
@@ -43,7 +43,7 @@ static VP_STATUS NTAPI find_adapter(PVOID context, PVOID unused, PWSTR args,
     card->control = VideoPortGetDeviceBase(context, regs->RangeStart, 4096, 0);
     if (!card->control) return ERROR_NOT_ENOUGH_MEMORY;
     /* The PCI identity alone must never authorize mode writes. */
-    if (VideoPortReadRegisterUlong(card->control + 0xffc / 4) != 0x32534f52) {
+    if (VideoPortReadRegisterUlong(card->control + 1) != 0x33534f52) {
         VideoPortFreeDeviceBase(context, card->control);
         return ERROR_DEV_NOT_EXIST;
     }
@@ -59,7 +59,7 @@ static BOOLEAN NTAPI initialize(PVOID context)
 static BOOLEAN NTAPI reset(PVOID context, ULONG cols, ULONG rows)
 {
     adapter *card = context;
-    VideoPortWriteRegisterUlong(card->control + 0x41c / 4, 0);
+    VideoPortWriteRegisterUlong(card->control, 0);
     return FALSE;
 }
 
@@ -107,11 +107,8 @@ static VP_STATUS dispatch(adapter *card, PVIDEO_REQUEST_PACKET request)
         if (request->InputBufferLength < sizeof(VIDEO_MODE)) return ERROR_INSUFFICIENT_BUFFER;
         if (((PVIDEO_MODE)request->InputBuffer)->RequestedMode &
             ~(VIDEO_MODE_MAP_MEM_LINEAR | VIDEO_MODE_NO_ZERO_MEMORY)) return ERROR_INVALID_PARAMETER;
-        /* VESA 1280x1024 at 60 Hz. Publish the enabled CRTC last. */
-        VideoPortWriteRegisterUlong(card->control + 0x400 / 4, (159u << 16) | 210u);
-        VideoPortWriteRegisterUlong(card->control + 0x408 / 4, (1023u << 16) | 1065u);
-        VideoPortWriteRegisterUlong(card->control + 0x414 / 4, 160u << 22);
-        VideoPortWriteRegisterUlong(card->control + 0x41c / 4, 0x03000600);
+        VideoPortWriteRegisterUlong(card->control, (32u << 24) |
+            (mode.VisScreenHeight << 12) | mode.VisScreenWidth);
 
         return NO_ERROR;
     case IOCTL_VIDEO_MAP_VIDEO_MEMORY:

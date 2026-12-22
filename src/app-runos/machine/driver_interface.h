@@ -61,7 +61,6 @@ lib_status runos_wake_create(runos_engine *engine);
 void runos_wake_destroy(runos_engine *engine);
 lib_status runos_speed(const runos_engine *engine, char *text, lib_size capacity);
 lib_u64 runos_process_time_100ns(void);
-lib_u64 runos_raster_time(void *context);
 void runos_heartbeat_set(runos_heartbeat *clock, lib_bool enabled);
 lib_status runos_settle(runos_engine *engine);
 emulator_machine_driver runos_driver(runos_engine *engine);

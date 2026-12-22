@@ -1,0 +1,61 @@
+#include "machine/driver_interface.h"
+#include "lib/types/test_interface.h"
+
+static void verify_row(kvm_frame_exchange *frames, const runos_raster *view,
+    const lib_u32 expected[4])
+{
+    lib_bool produced;
+    kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
+    lib_test_assert(runos_scanout(frames, writer, view, &produced) == LIB_STATUS_OK && produced);
+    for (unsigned i = 0; i < 4u; ++i)
+        lib_test_assert(writer->frame.graphics->pixels[i] == expected[i]);
+    kvm_frame_exchange_publish(frames);
+    writer = kvm_frame_exchange_writer(frames);
+    lib_test_assert(runos_scanout(frames, writer, view, &produced) == LIB_STATUS_OK && !produced);
+}
+
+static void formats(kvm_frame_exchange *frames)
+{
+    const lib_u32 colors[] = {0x112233u, 0xabcdefu, 0x123456u, 0xffffffu};
+    const lib_u32 indexed[] = {0x03020100u};
+    runos_raster view = {indexed, colors, 4u, 1u, 4u, 8u};
+    verify_row(frames, &view, colors);
+    const lib_u32 rgb16[] = {0x07e0f800u, 0xffff001fu};
+    view = (runos_raster){rgb16, LIB_NULL, 4u, 1u, 4u, 16u};
+    verify_row(frames, &view, (lib_u32[]){0xff0000u, 0x00ff00u, 0xffu, 0xffffffu});
+}
+
+static void packed_colors(kvm_frame_exchange *frames)
+{
+    static lib_u32 pixels[258u * 256u / 2u];
+    const runos_raster view = {pixels, LIB_NULL, 257u, 256u, 258u, 16u};
+    for (unsigned i = 0; i < 258u * 256u; ++i) {
+        const lib_u16 color = (lib_u16)(i / 258u * 256u + i % 258u);
+        lib_memory_copy((lib_u8 *)pixels + 2u * i, &color, 2u);
+    }
+    kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
+    lib_bool produced;
+    lib_test_assert(runos_scanout(frames, writer, &view, &produced) == LIB_STATUS_OK && produced);
+    for (unsigned i = 0; i < 257u * 256u; ++i) {
+        const lib_u16 v = (lib_u16)(i / 257u * 256u + i % 257u);
+        const lib_u32 expected = ((v >> 11) * 255u / 31u << 16) |
+            (((v >> 5) & 63u) * 255u / 63u << 8) | ((v & 31u) * 255u / 31u);
+        lib_test_assert(writer->frame.graphics->pixels[i] == expected);
+    }
+    kvm_frame_exchange_publish(frames);
+    writer = kvm_frame_exchange_writer(frames);
+    lib_test_assert(runos_scanout(frames, writer, &view, &produced) == LIB_STATUS_OK && !produced);
+    pixels[127] ^= 0x80000000u;
+    lib_test_assert(runos_scanout(frames, writer, &view, &produced) == LIB_STATUS_OK && produced);
+}
+
+int main(void)
+{
+    kvm_frame_exchange *frames = LIB_NULL;
+    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire) == LIB_STATUS_OK);
+    formats(frames);
+    packed_colors(frames);
+    kvm_frame_exchange_destroy(frames);
+    return 0;
+}

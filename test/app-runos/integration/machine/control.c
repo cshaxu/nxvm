@@ -167,14 +167,11 @@ static void exercise(lib_bool halt, lib_bool audit)
         lib_test_assert(x86_core_machine_reset(engine.core) == LIB_STATUS_OK);
         runos_heartbeat_set(&engine.clock, LIB_TRUE);
         engine.clock.active_counts = engine.clock.frequency / 20u;
-        const lib_u64 published = engine.clock.target_ticks;
-        lib_test_assert(runos_raster_time(&engine.clock) >= 50000000u);
-        lib_test_assert(engine.clock.target_ticks == published && !beats);
+        lib_test_assert(!beats);
         engine.halted = LIB_TRUE;
         lib_test_assert(runos_settle(&engine) == LIB_STATUS_OK);
         lib_test_assert(beats == 1u && !engine.halted && engine.clock.wait_ms == 1u);
         runos_heartbeat_set(&engine.clock, LIB_FALSE);
-        lib_test_assert(runos_raster_time(&engine.clock) == engine.clock.target_ticks);
     }
     const emulator_machine_driver driver = runos_driver(&engine);
     emulator_machine *host;

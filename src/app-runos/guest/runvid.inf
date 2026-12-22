@@ -3,13 +3,13 @@ Signature="$Windows NT$"
 Class=Display
 ClassGUID={4D36E968-E325-11CE-BFC1-08002BE10318}
 Provider=%Vendor%
-DriverVer=12/20/2026,2.0.0.0
+DriverVer=12/20/2026,3.0.0.0
 
 [Manufacturer]
 %Vendor%=RunOS
 
 [RunOS]
-%Card%=Install,PCI\VEN_1002&DEV_4749&SUBSYS_00000000
+%Card%=Install,PCI\VEN_5255&DEV_0004
 
 [DestinationDirs]
 DriverFiles=12

@@ -3,29 +3,127 @@ org 100h
 
 ; Use the actual BIOS allocations. Enter flat data addressing for the
 ; pixel writes. The host test ends this disposable program with a space key.
-    mov ax, 0x2401
+    mov ax,0x2401
     int 0x15
+    mov di,buffer
+    mov dword [di],'VBE2'
+    mov ax,0x4f00
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    cmp dword [di],'VESA'
+    jne failed
+    mov ax,0x4f15
+    mov bx,1
+    xor cx,cx
+    xor dx,dx
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    xor al,al
+    mov cx,128
+    mov si,di
+.sum:
+    add al,[si]
+    inc si
+    loop .sum
+    test al,al
+    jnz failed
+    cmp dword [di],0xffffff00
+    jne failed
+    ; Check every advertised linear mode against its pitch and color layout.
+    mov si,modes
+    mov bp,12
+.next:
+    lodsw
+    mov cx,ax
+    mov ax,0x4f01
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    cmp word [di],0xdb
+    jne failed
+    cmp dword [di+40],0
+    je failed
+    movzx ax,byte [di+25]
+    mul word [di+18]
+    shr ax,3
+    cmp ax,[di+50]
+    jne failed
+    cmp ax,[di+16]
+    jne failed
+    or cx,0x4000
+    mov bx,cx
+    mov ax,0x4f02
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov ax,0x4f03
+    int 0x10
+    cmp bx,cx
+    jne failed
+    mov ax,0x4f06
+    mov bl,1
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    cmp bx,[di+16]
+    jne failed
+    cmp cx,[di+18]
+    jne failed
+    dec bp
+    jnz .next
+    mov dword [di],0x00112233
+    mov dx,20
+    mov cx,1
+    xor bx,bx
+    mov ax,0x4f09
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov dword [di],0
+    mov bl,1
+    mov ax,0x4f09
+    int 0x10
+    cmp dword [di],0x00112233
+    jne failed
+    mov ax,0x4f01
+    mov cx,0x141
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    cmp word [di+16],3200
+    jne failed
+    cmp dword [di+18],(600<<16)|800
+    jne failed
+    cmp byte [di+25],32
+    jne failed
+    mov ax,0x4f02
+    mov bx,0x4141
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov ax,0x4f03
+    int 0x10
+    cmp bx,0x4141
+    jne failed
+    mov ax,3
+    int 0x10
+    mov ax,0x4f03
+    int 0x10
+    cmp bx,3
+    jne failed
+    mov ax,0x4f02
+    mov bx,0x4141
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov edi,[buffer+40]
     cli
-    mov dx, 0xcf8
-    mov eax, 0x80001810
-    out dx, eax
-    mov dx, 0xcfc
-    in eax, dx
-    and eax, -16
-    mov edi, eax
-    mov dx, 0xcf8
-    mov eax, 0x80001818
-    out dx, eax
-    mov dx, 0xcfc
-    in eax, dx
-    and eax, -16
-    mov ebx, eax
-    mov dx, 0xcf8
-    mov eax, 0x80001804
-    out dx, eax
-    mov dx, 0xcfc
-    mov ax, 2
-    out dx, ax
+    jmp ready
+failed:
+    int 0x20
+ready:
     xor eax, eax
     mov ax, cs
     shl eax, 4
@@ -52,8 +150,6 @@ flat:
     mov ax,16
     mov ds,ax
     mov es,ax
-    cmp dword [ebx+0x4e0],0x4749
-    jne idle
     cld
     mov eax,0xffaa0000
     mov ecx,160000
@@ -64,31 +160,6 @@ flat:
     mov eax,0xff0000aa
     mov ecx,160000
     rep stosd
-    mov dword [ebx+0x400],99 << 16
-    mov dword [ebx+0x408],(599 << 16) | 627
-    mov dword [ebx+0x414],100 << 22
-    mov dword [ebx+0x41c],0x03000600
-    ; A moving scanline must release the driver's wait for a safe range.
-    mov dword [ebx+0x410],0xffff0017
-.visible:
-    mov eax,[ebx+0x410]
-    cmp ax,0x17
-    jne idle
-    shr eax,16
-    cmp eax,627
-    ja idle
-    cmp eax,600
-    jae .visible
-.blank:
-    cmp word [ebx+0x412],600
-    jb .blank
-    test byte [ebx+0x418],1
-    jz .blank
-.wrap:
-    cmp byte [ebx+0x413],0
-    jne .wrap
-    test byte [ebx+0x418],1
-    jnz .wrap
     ; Wait for the native probe to confirm the painted window.
 poll:
     in al,0x64
@@ -97,10 +168,12 @@ poll:
     in al,0x60
     cmp al,0x39
     jne poll
-    mov dword [ebx+0x41c],0
     mov dx,0xcf9
     mov al,6
     out dx,al
 idle:
     hlt
     jmp idle
+
+modes dw 0x111,0x114,0x117,0x11a,0x140,0x141,0x142,0x143,0x101,0x103,0x105,0x107
+buffer times 512 db 0

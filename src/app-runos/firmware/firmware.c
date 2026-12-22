@@ -5,7 +5,7 @@
 #include "lib/types/win32/process_interface.h"
 #include "x86-core-base/machine/firmware_interface.h"
 #include <bcrypt.h>
-#include "rage.h"
+#include "vbe.h"
 
 /* One immutable pair per process, retained across every cold reset. */
 static lib_u8 bios[RUNOS_BIOS_BYTES];
@@ -117,7 +117,7 @@ lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bo
     if (status == LIB_STATUS_OK)
         status = runos_fwcfg_add_file("vgaroms/isavga.bin", vga, sizeof(vga));
     if (status == LIB_STATUS_OK)
-        status = runos_fwcfg_add_file("genroms/rage.rom", rage_rom, sizeof(rage_rom));
+        status = runos_fwcfg_add_file("genroms/vbe.rom", vbe_rom, sizeof(vbe_rom));
     if (status == LIB_STATUS_OK && acpi) status = runos_acpi_install(kit);
     if (status == LIB_STATUS_OK) status = runos_fwcfg_install(core);
     return status;

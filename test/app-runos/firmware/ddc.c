@@ -1,0 +1,33 @@
+#include "firmware/vbe.h"
+#include "lib/types/test_interface.h"
+
+static lib_u8 checksum(const lib_u8 *data, lib_size bytes)
+{
+    lib_u8 sum = 0;
+    for (lib_size i = 0; i < bytes; ++i) sum += data[i];
+    return sum;
+}
+
+int main(void)
+{
+    lib_test_assert(vbe_rom[0] == 0x55 && vbe_rom[1] == 0xaa);
+    lib_test_assert(vbe_rom[2] * 512u == sizeof(vbe_rom));
+    lib_test_assert(!checksum(vbe_rom, sizeof(vbe_rom)));
+
+    /* Validate the shipped descriptor, including its preferred timing. */
+    static const lib_u8 header[] = {0,255,255,255,255,255,255,0};
+    unsigned monitors = 0;
+    for (lib_size i = 0; i + 128u <= sizeof(vbe_rom); ++i) {
+        const lib_u8 *block = vbe_rom + i;
+        if (lib_memory_compare(block, header, sizeof(header))) continue;
+        ++monitors;
+        lib_test_assert(block[18] == 1 && block[19] == 3 && block[126] == 0);
+        lib_test_assert(!checksum(block, 128u));
+        const lib_u8 *timing = block + 54;
+        lib_test_assert((timing[0] | (timing[1] << 8)) == 10800);
+        lib_test_assert((timing[2] | ((timing[4] & 0xf0) << 4)) == 1280);
+        lib_test_assert((timing[5] | ((timing[7] & 0xf0) << 4)) == 1024);
+    }
+    lib_test_assert(monitors == 1);
+    return 0;
+}

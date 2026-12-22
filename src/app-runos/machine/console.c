@@ -61,11 +61,10 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     runos_engine *engine = context;
     *produced = LIB_FALSE;
     if (!runos_frame_due(&engine->clock)) return LIB_STATUS_OK;
-    if (engine->host && runos_display_active(&engine->display)) {
+    runos_raster raster;
+    if (engine->host && runos_display_raster(&engine->display, &raster)) {
         engine->indexed_frame = LIB_NULL;
-        runos_raster raster;
-        if (!runos_display_raster(&engine->display, &raster)) return LIB_STATUS_OK;
-        if (raster.palette && !engine->display.chip.native_palette) {
+        if (raster.palette) {
             const lib_status copy = x86_nxvm_board_copy_vga_palette(engine->board,
                 engine->display.chip.palette);
             if (copy != LIB_STATUS_OK) return copy;
