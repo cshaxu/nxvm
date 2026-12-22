@@ -46,7 +46,9 @@ One XP S9 includes mouse response and pacing. After T23, keep WHP
 execution before native devices, then paired performance and M1 exit.
 No numbers reserved or delivery credit transferred. Resume T23 S9.
 
-## Active packet
+## Suspended packet
+
+NXVM T608 S2 owns full qualification. Restore the RunOS selector for S13.
 
 [T25 S12 peer audit](../history/M1-T25-native.md#s12-peer-library-audit) closed after 5c1df3c9e. Candidate c2ebfb5d is suitable for unchanged import. T608 remains pinned. S13 queued, S8 pending.
 
