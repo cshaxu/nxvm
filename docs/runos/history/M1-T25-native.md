@@ -771,3 +771,81 @@ The modes slot is empty after removing 52 temporary files. RunOS owns
 22 selected local PNGs and logs in build/t25/s9 (4296789 bytes) until
 the next display review. Five VHDs, 276.92 GiB free. No helper retained
 in the guest or release.
+
+## S10 independent VBE add-on
+
+P1 d9665b3b4 admission. P2 73428d6ad restored Windows scaling and
+logical work area sizing. P3 165e1f8c4 ships the [display contract](../etc/display-firmware.md#s10-display-contract).
+P4 records acceptance. S8 timing remains separate.
+
+Both installed disks updated through guest PnP in Direct after Overlay
+trials. The disposable A: inspector read the installed SYS and compared
+all 7168 bytes to the kit after restart. No helper installation, HAL
+change, new disk or backup. The production kit has only SYS and INF.
+Rebuild via tools/runos/runvid.cmake in an independent output slot.
+Five VHDs remain. Installed SHA-256 after S5:
+
+- XP a911fdeee522da53cbf6cad7e0fbf9586216b6d2d6d770d9078823862dc00a4d
+- SP2 93ee5bea7638d5d8109c025f8653be10735c13b5ca4d518f27d45404e7aeb76d
+
+Development before BAR removal. Five 32-bit choices at 60 Hz. Both
+systems reached 1920x1080 and returned. XP restored 1024x768 despite
+800x600 recommendation. SP2 chose 800x600. Work area 1920x1008 at
+144 DPI, logical 1280x672. No login override. First 300 full-screen
+DSTINVERT plus flush in ms on updated disks:
+
+| Guest | 800x600 | 1024x768 | 1920x1080 |
+| --- | ---: | ---: | ---: |
+| XP | 160 | 251 | 741 |
+| SP2 | 120 | - | 601 |
+
+XP repeat at 1024 on return was 291 ms. Single readings vary. S9
+corresponding 190/261/761 and 121/-/621. No sustained FPS inference.
+
+Published preview, serial cold Overlay without kit after BAR2 removal.
+Animated boot to first visible Start menu, close, settle 30 seconds,
+shutdown confirmation to ACPI S5. Same S9 thresholds.
+
+| Guest | Linear s | Start s | Open ms | Close ms | S5 s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| XP 1024x768 | 4.203 | 6.015 | 14.438 | 9.875 | 5.321 |
+| SP2 800x600 | 6.906 | 10.765 | 71.553 | 8.589 | 8.050 |
+
+XP improved by 0.860 s to Start and 0.050 s to S5 vs S9. S8 XP
+shutdown 4.156 s remains unmet. SP2 Start was 0.327 s later, already
+present at linear takeover. Linear to Start stayed 3.859 s including
+a slower first menu response. S5 was 0.011 s faster. Changed DPI and
+guest sizes limit attribution. Keep SP2 variance and XP power in S8.
+XP uses its own button predicate, not the SP2 strip or legacy probe footer.
+SP2 matched the desktop digest and moving boot bar. The first XP observer
+missed y754 on the 720 logical pixel desktop. Record timeout at 144.032 s,
+move only its viewport up 96 pixels and retain original thresholds.
+
+Qualification run-3eb0d17e-9790-44fc-9206-60859789cdcc passed
+1 governance, 8 unit and 21 integration cases in 41.603 s. Build
+11.440, publication 0.018, tests 20.344. Only RunOS integrated.
+Earlier discovery failures run-0ede8868-8036-430f-a2a7-3b7ff21677cd
+(25.554 s) and run-322e58e9-fe95-4909-bd17-d6870bf444dd (16.337 s)
+exposed the qualification target list. Share the existing DDC test binary
+with a separately registered mode reader test. First commit attempt
+run-66440563-74ef-420d-a55a-7675bccabdc0 required pushing P2 first.
+Reused the same review, verified P3 on master.
+Preview 757298 bytes (+229), SHA-256
+1f45b311ec7343702d20a9f86c5d2976e8924c53e120ff6b0843ade264c11957.
+
+Early SP2 Overlay still had old SYS. One subsequent restart stopped
+with Machine error, not localized or observed in the updated release.
+A separate VGA fallback reproduced through the service query, then
+the register bridge trace reached five 32-bit layouts, set and map.
+No claim for another adapter or exact XP query branch without tracing.
+DOS linear initially timed out when measuring physical pixels under
+virtualization. Matching logical units verified page flip, padded
+pitch, state restore, RGB and CF9. BAR probing confirms no control BAR,
+no pixel exits, real remap and revoke. No change to frozen trees.
+
+Seven-point review covered layout bounds, OS isolation, shared timing
+table, bounded enumeration, observable return statuses, above costs and
+matched test ownership. Against P1 source +631/-314, tests +131/-22,
+tools +5/-5. Removed 63 scratch files. Empty modes, linear, runos-linear
+and vbecheck slots. RunOS retains 15 local captures and logs (2174337
+bytes) under build/t25/s10 until next display review. 276.51 GiB free.

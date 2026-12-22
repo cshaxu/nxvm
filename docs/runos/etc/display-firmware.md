@@ -9,6 +9,36 @@ Research references only under the [source policy](operations/policy/source-poli
 SeaBIOS rel-1.16.3 (LGPLv3), vendor interface documentation and Windows
 documentation were consulted without importing or adapting code or firmware.
 
+## S10 display contract
+
+RunOS owns the VGA handoff and VBE extension. The independent x86 guest
+kit contains only RunVid INF and SYS. Cross-build with CMake script mode
+using tools/runos/runvid.cmake from a private build slot. No driver object
+links into the host. Keep low-level layouts in addon/common and NT
+interfaces in addon/winnt. Only Windows 2000 SP2 and XP SP3 were exercised.
+
+- BAR0 is 16 MiB of direct linear pixels. The miniport bounds the frame
+  against the assigned range and only permits cached aliases on the known
+  coherent virtual adapter. The INF binds that adapter. A generic VBE
+  parser does not imply tested support for other hardware.
+- BAR1 is a 16-byte firmware I/O window for mode, pitch, origin and work
+  area. No dedicated mode MMIO or BAR2. Older RunVid drivers need the
+  previous host to upgrade before using this release.
+- Buffered INT 10h discovery reads controller, layout and monitor data.
+  Windows 2000 SP2 stopped at the VideoPort service query. On this
+  adapter only, OEM 4FF0h with BX 5256h reads the same mode table and
+  preferred timing by ordinal without an ES:DI transfer buffer.
+  Both paths set linear modes with 4F02h. Drawing bypasses BIOS calls.
+- The VBE 3 layout exposes 13 modes. RunVid offers XRGB8888 at
+  640x480, 800x600, 1024x768, 1280x1024 and 1920x1080. 4F04h saves
+  extension state only (CX 8), 4F06h handles logical scanlines, and
+  4F07h changes display start immediately. No scheduled flip, retrace
+  synchronization or blanket conformance claim.
+- Windows host DPI virtualization scales the client. Measure work area
+  and chrome in logical units. Recommend a fitting timing via DDC.
+  Windows can restore a saved mode instead. Change resolution manually
+  in Display Properties. There is no login helper or forced resize.
+
 ## What blocks the existing path
 
 - At 23b9fb457, tools/runos/firmware.cmake pins Debian 1.16.3-2.

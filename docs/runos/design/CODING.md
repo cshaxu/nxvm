@@ -13,7 +13,8 @@ Keep build registration with the owning source and test trees.
 | src/app-runos/board | Declare the runos equipment, memory and port layout, CMOS and IRQ choices |
 | src/app-runos/firmware | Verify and map approved firmware and option ROM inputs |
 | src/app-runos/storage | Select bounded VHD media and, later, host device policy |
-| src/app-runos/guest | Guest-side driver sources, separate from the host executable |
+| src/app-runos/addon/common | Portable display mode and layout calculations, tested under test/app-runos/addon/common |
+| src/app-runos/addon/winnt | Independently cross-built guest Miniport, OS interfaces and installation metadata |
 | test/app-runos | Product checks, disposable media fixtures and performance measurements |
 | cmake/runos and tools/runos | App registration and product-specific verification |
 
