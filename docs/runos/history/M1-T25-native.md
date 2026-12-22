@@ -954,3 +954,80 @@ receivers, integrations, 17 releases and preview under NXVM ownership.
 Include MyNES, MyRaidenII and MyPC110 audio, fixed and adaptive Window,
 console retry, MIDI linking and Session handoff. Suspend the RunOS-only
 selector at handoff. This review grants no S13 installation or release.
+
+## S13 interactive resolution
+
+P1 4a880c24d admitted S13. Owner selected Ctrl+Alt+A with the shared
+trees frozen and approved RunGuest and RunVid in both Overlays followed
+by deployment on both installed disks. P2 1be7d6c24 delivered the host,
+guest tools, matching tests, docs and preview. P3 records the evidence.
+S8 remains pending.
+
+### Contract and deployment
+
+Session alone selects adaptive presentation on the hotkey. A second
+toggle withdraws the single atomic hint and restores fixed presentation.
+This does not restore the previous resolution. The window sends settled
+sizes. The display exposes the tagged dimensions through BAR1 + 12.
+VBE masks the tag. The old workspace is available again on withdrawal.
+No Core, shared tree or LFB mapping changes. Fixed is the startup policy.
+
+RunVid checks once per video timer tick. Only a changed value queues
+passive work. RunGuest waits for volatile registry notifications, uses
+enumerated modes, and never requests a saved mode change. RunGuest exit
+does not change host policy. Use the hotkey to leave adaptive mode.
+Win2000 reported 640x480 through both display and monitor APIs with
+640x452 work area but retained a taskbar at y=572..602. A display
+broadcast, work area update and explicit reset alone were ineffective.
+Bounded Explorer settings notifications restored the taskbar at 452..482.
+
+Both guests first ran the upgrade in Overlay with normal restart and
+S5. Direct replaced the loaded SYS via temporary rename and placed
+RunGuest in the guest user's Startup folder. Removed both temporary
+driver names. The SP2 shell correction was trialed in Overlay before
+updating the installed helper. No backup or additional VHD. SHA-256:
+
+- SP2 758b74b47cd9136ed2de4c8e076fd0de96cfd2640d29bcfb4c8a6fc2543a72c8
+- XP 09986bf77b65b28ccc0222612fce1420bb203b70e0143e9b3bc0c6252e6560a4
+- SYS 9e04f45d5ff260bda0d3d2515a297a509c52d099aa4e60e705e41e8ff8461966
+- RunGuest 47f3846b33b7b60e92a9fc8c4d79445ce5b622470c30e52c53b484303be067a6
+
+### Windows qualification
+
+RunOS run-b7a4519c-08a3-41ff-b2d4-d0eb9f6d67dd covered 30 checks
+including 21 integrations, no other App. Build 6.395 s, tests 21.316 s,
+total 38.089 s. Publication run-394d191e-395f-41d0-85b9-4d93405b0891,
+accepted run-464bb879-f9bf-47ec-b6c6-900a906108f6, preview SHA-256
+725ae9a3b01b289bf42372e22789aa2dbd4121fce03421185388d081fed7d1a4.
+
+Cold boots with the published EXE, Overlay and no kit. The isolated
+desktop harness sent resize begin/end around real client size changes,
+then disabled adaptation to read native dimensions. Every requested
+size matched. Start menus opened, pointer centered after modes, S5
+confirmed. Pause/resume exercised during development. XP at 640x480
+reported limited menu space. No exhaustive physical mouse edge sweep.
+One SP2 diagnostic boot stopped with Machine error before launching
+the probe. Cause unknown. Later boots and the release check passed.
+
+Last observed change in a sampled desktop icon region after resize end
+(ms), with RunOS CPU ms across each 2.25 s observation. Single samples
+include timer phase and guest repaint, not full-frame latency or FPS.
+The isolated desktop clipped large screenshots. No comparison runs.
+
+| Native size | SP2 ms | CPU | XP ms | CPU |
+| --- | ---: | ---: | ---: | ---: |
+| 640x480 | 422 | 250 | 484 | 219 |
+| 800x600 | 609 | 109 | 750 | 234 |
+| 1024x768 | 375 | 203 | 484 | 250 |
+| 1280x1024 | 156 | 188 | 312 | 359 |
+| 1920x1080 | 937 | 203 | 1110 | 500 |
+| 800x600 return | 750 | 219 | 828 | 375 |
+
+Seven checks: no duplicate host mode validation, Session to board to
+NT only, one portable fit routine, bounded linear selection, explicit
+timer and passive work ownership, measurements above, mirrored unit
+coverage of unsorted candidates, absent mode and minimum. Source
+11 files +223/-7, tests +13/-1, tools +10/-5, EXE +562 bytes.
+All lab processes exited. Cleared 13,225,636 scratch bytes. RunOS
+owns four PNGs, hashes and logs including failure.log in build/t25/s13
+until T25 evidence review. Stable caches and receipts retained.
