@@ -64,7 +64,7 @@ closure. No numeric admission, source, ABI or release change.
 
 Governance follows S208 (7052f41d6). At 564d5920f the owner requested
 Shared P1 for [stable scratch paths](../../rules/EXECUTION.md#stable-scratch-paths-and-handle-lifetime)
-and NXVM P2 to put [workspace enforcement](../proposals/m5-stable-build-workspaces.md)
+and NXVM P2 to put [workspace enforcement](../history/M5-T607-workspaces-proposal.md)
 first in the [queue](QUEUE.md#pending-m5-product-work). Reviewed the four
 guides, task sequence, prior order, slot ownership and recovery inputs.
 Close on four documentation checks, LF, diff and verified master push.
@@ -73,26 +73,7 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-### M5 T607 S1 stable workspaces
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New after T605 closure. Git T606 is the retired S5 alias per [correction](../history/M5-T605-app-workloads.md#s6-workload-repairs). |
-| Admission And Approval | Owner transferred the first queue proposal after Td S209 a14339fcb. Windows only, one coordinated acceptance, no comparison runs. |
-| Objective | Reuse owned scratch at fixed paths and enforce verified cleanup without losing recovery evidence. |
-| Non-goals | No product semantics, ABI, frozen tree, cache purge or coverage changes. |
-| Reference Baseline | a14339fcb and [task record](../history/M5-T607-workspaces.md). |
-| Candidate Proposal | [Stable workspaces](../proposals/m5-stable-build-workspaces.md). |
-| Files And ABI Surface | Shared Windows tools, staging, test support and affected App fixtures. No runtime ABI. |
-| Applicable Rules | [Guide](../README.md), contributing, execution, architecture, coding, document and affected App reading sets. |
-| Verification | Focused lease, failure, handle, stale slot and replay checks. One Windows delivery full, both ABIs and all required integrations. |
-| Expected Markers | Stable paths, no overlap, retain failed logs and candidate proofs, no unexplained residue. |
-| Asset Needs | Existing media only. Preserve 275 GiB free, persistent caches and the pinned eight trees. |
-| Reporting Requirements | Paths, bytes, handle observations, cleanup time, failures, verification receipt and remote. |
-| Stop Conditions | Unsafe ownership, lost evidence, overlap, insufficient space, regression or uncertified cleanup. |
-| Exit Criteria | Proposal acceptance demonstrated, 17 releases and preview verified, seven gates and remote reviewed. |
-| Original Owner Request | Implement the queued repository-wide stable workspace and cleanup gate. |
-| Similar-Issue Sweep | Scheduler, standalone commands, CTest, CMake, media helpers, release staging, supervisor and recovery. |
+None.
 
 ## Status
 
@@ -123,6 +104,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
+| T607 | [Stable workspaces](../history/M5-T607-workspaces.md#s1-closure) closed after joint Windows delivery. |
 | T605 | [T605 closure](../history/M5-T605-app-workloads.md#owner-closure) after S8 P8 ab35b113e. Includes the [S5 allocation correction](../history/M5-T605-portable-tests.md). 17 releases plus preview. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |
 | T601 S18 | [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered. S19 followed. |
