@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "display_interface.h"
 #include "resources_interface.h"
 #include "power_interface.h"

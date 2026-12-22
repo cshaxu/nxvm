@@ -1,5 +1,6 @@
 #include "firmware/vbe.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
 
 static lib_u8 checksum(const lib_u8 *data, lib_size bytes)

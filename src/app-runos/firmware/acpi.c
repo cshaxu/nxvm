@@ -1,3 +1,5 @@
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "firmware_interface.h"
 #include "fwcfg_interface.h"
 #include "../board/power_interface.h"

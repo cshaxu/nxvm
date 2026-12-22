@@ -1,3 +1,4 @@
+#include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
 #include "machine/probe_interface.h"
 #include "board/profile_interface.h"

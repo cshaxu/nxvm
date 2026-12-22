@@ -1,7 +1,7 @@
 #ifndef RUNOS_BOARD_BOOT_H
 #define RUNOS_BOARD_BOOT_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* Guest physical addresses for the built-in diskless monitor. */
 #define RUNOS_BOOT_IRQ0 0x500u  /* dword, PIT deliveries */

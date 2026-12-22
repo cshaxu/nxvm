@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "board/pc_interface.h"
 #include "board/resources_interface.h"
 #include "firmware/firmware_interface.h"

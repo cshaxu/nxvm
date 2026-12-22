@@ -2,7 +2,7 @@
 #define _WIN32_WINNT 0x0a00
 #endif
 #include "lib/types/file_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/text_interface.h"
 #include <windows.h>
 #include <bcrypt.h>
 #include <wchar.h>

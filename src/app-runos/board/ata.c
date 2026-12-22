@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "ata.h"
 #include "x86-nxvm/board-base/plan_topology_interface.h"
 #include "resources_interface.h"

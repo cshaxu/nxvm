@@ -1,3 +1,4 @@
+#include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "session_interface.h"
 #include "driver_interface.h"

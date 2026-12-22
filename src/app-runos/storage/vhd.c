@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "vhd_interface.h"
 
 /* Fixed VHD and the App sector index remain bounded independently of ATA48. */

@@ -1,7 +1,7 @@
 #ifndef RUNVID_VBE_H
 #define RUNVID_VBE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef struct runvid_mode {
     lib_u16 number, width, height, pitch;

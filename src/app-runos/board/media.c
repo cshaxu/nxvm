@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "ata.h"
 #include "media_interface.h"
 #include "x86-nxvm/board-base/floppy_interface.h"

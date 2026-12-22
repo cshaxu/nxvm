@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "driver_interface.h"
 #include <emmintrin.h>
 

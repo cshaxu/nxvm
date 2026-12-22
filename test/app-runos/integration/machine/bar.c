@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "board/display_interface.h"
 #include "board/power_interface.h"
 #include "board/profile_interface.h"
