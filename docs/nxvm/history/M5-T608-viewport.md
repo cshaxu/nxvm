@@ -253,3 +253,51 @@ share the dirty and cursor rectangle, use two bounded strip operations,
 name native mapping explicitly, record measured costs in S15 and
 extend the existing capture test without a second fixture. S4 closes
 with the same release evidence and the pending queue unchanged.
+
+## S5 peer Types refresh
+
+P1 273fc9c9f admitted the owner-directed import after S4. RunOS P2
+5dfcafce2 suspended the closed S15 selector for full integration.
+Shared P3 aacab1712 exactly matches SoftPC main
+bb993c0f88b6270c845cd1afe346227bf0a32655 at identical MIT paths.
+Checked 339 Git blobs, 331 manifest entries and all eight tree IDs.
+The peer did not contain S4 native painting. Shared P4 35df4c8df
+reapplied the four S4 code and test patches without conflict, plus
+the two Lib manifests. NXVM P5 cf213559e pins this export. Verified
+all eight final tree IDs. No sibling edits. S3 broker duplication
+remains outside the requested viewport replay.
+
+The new Types contracts remove types_interface.h and rename scalar.h.
+P6 Shared b86633717, P7 NXVM 356c0fdbb, P8 MyNES 3ee03578b,
+P9 MyRaidenII a5b123055 and P10 RunOS e1dba0973 migrated receivers
+and delivered 17 releases plus one preview. No aggregate shim.
+All 18 installed digests matched. No guest kit or disk migration.
+
+- run-e4e5abc0-6274-42bf-974e-b56fdc92b3fd failed before publication
+  at 65.216 s on changed memory.c profile locations. Trained both
+  Release trees with train_core_pgo.cmake (about 107 s each, overlapping).
+  Each core-pgo-t608s5 contains CPU and memory counters. Strict GCC
+  missing-profile and coverage-mismatch checks stayed enabled.
+- run-09c0b436-81cd-4ba9-b3ef-5dc57015aef3 built in 736.288 s but
+  failed at 757.406 s on size_t in a MyNES comment. The changed verifier
+  requires tokens. Restored shared lexical processing in the caller.
+  Unconditional tokenization overflowed CMake on a large build script.
+  Restrict lexical work to potential scalar tokens. A quoted comment
+  opener cannot hide a real token. Passed 1794 files and 29 probes.
+  run-7ca34a20-8036-4701-aba5-f4632f94425f correctly refused resuming
+  with changed build inputs. No credit from the failed attempts.
+- Full Windows run-93dd4a27-dde5-43af-af5e-6cf61e2b2bac took
+  222.454 s cached including 9.036 build, 0.333 publication and
+  200.745 tests. 1357 unit, 164 integration and 38 check selections.
+  172 batches, 1477 JUnit cases and 82 mapped equivalents. Both Win32
+  capture contracts ran (0.39 s each). No Linux build. Final owner
+  push receipt run-547351c7-7ba6-4d1f-9ed1-bee0eebd4181.
+
+Seven checks: retain the established window contract without extra
+guards, respect Types ownership, use the shared lexer, keep one
+bounded prefilter, name direct consumer dependencies, separate
+retraining from cached time and exercise the matching test on both
+ABIs. No repeat guest benchmarks. Removed both temporary training
+logs and verified training scratch removal. Keep current PGO,
+Ninja, ccache and acceptance receipts. About 276 GiB free.
+S5 closes without changing the pending NXVM queue.
