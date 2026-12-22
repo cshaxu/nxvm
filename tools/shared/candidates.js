@@ -30,7 +30,9 @@ function candidates(dir, phase) {
             !tree.startsWith(path.resolve('build/.ninja').replaceAll('\\', '/') + '/') ||
             !binary.startsWith(tree + '/') || path.relative(tree, binary).startsWith('..'))
             throw new Error('Unexpected candidate: ' + line);
-        const source = phase === 'initial' ? path.join(dir, id + '-' + app + '-' + digest + '.exe') : binary;
+        const source = phase === 'initial' ? path.join(dir, id + '-' + app + '-' + digest + '.exe') :
+            path.resolve('build/current/products', arch, app, filename);
+        if (phase !== 'initial' && hash(binary) !== digest) throw Error('Changed linked candidate: ' + binary);
         const info = inspect(source, arch, whp, Number(from) * 1000, Number(to) * 1000 + 999);
         const data = fs.readFileSync(source);
         if (info.digest !== digest || ![revision, banner].every(s =>

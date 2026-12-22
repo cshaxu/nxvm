@@ -7,7 +7,8 @@ const crypto = require('node:crypto');
 const clearBuild = require('../../tools/shared/clear_build.js');
 const repository = path.resolve(__dirname, '../..');
 const build = path.join(repository, 'build');
-const scratch = fs.mkdtempSync(path.join(build, 'cleanup-contract-'));
+const scratch = path.join(build, 'cleanup-contract');
+fs.mkdirSync(scratch);
 const name = path.basename(scratch);
 const ordinary = path.join(scratch, 'ordinary.txt');
 const media = path.join(scratch, 'fixture.img');
@@ -26,7 +27,8 @@ try {
     const tree = path.join(build, '.ninja', name);
     const testDir = path.join(tree, 'test-app-example-unit');
     const sample = '.ninja/' + name + '/test-app-example-unit/fixture.nes';
-    fs.mkdirSync(testDir, { recursive: true });
+    fs.mkdirSync(tree);
+    fs.mkdirSync(testDir);
     try {
         fs.writeFileSync(path.join(build, sample), 'fixture');
         const digest = crypto.createHash('sha256').update('fixture').digest('hex');

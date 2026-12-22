@@ -7,12 +7,17 @@ const path = require('node:path');
 const { session } = require('../../tools/shared/recovery.js');
 const { hash } = require('../../tools/shared/publication.js');
 
-const root = fs.mkdtempSync(path.resolve(process.env.NXVM_TEST_OUTPUT || path.join(__dirname, '../../build'), 'partial-'));
+const root = require('../../tools/shared/workspace.js').fixture('partial');
 const row = { id: 'x64-default', task: 'unit-sample', group: 'unit',
     owner: 'x86-core-soft', expected: ['a', 'b', 'c'], locks: [] };
 const tests = new Map(row.expected.map(name => [name, { name, command: ['probe'], properties: [] }]));
 const start = (dir, source) => session(dir, source, 'publication', [row], new Map([[row.id, tests]]), 4, []);
-const fresh = () => fs.mkdtempSync(path.join(root, 'run-'));
+let attempt = 0;
+function fresh() {
+    const dir = path.join(root, 'run-' + attempt++);
+    fs.mkdirSync(dir);
+    return dir;
+}
 
 function fixture(dir, names, failures = []) {
     const base = path.join(dir, row.task);

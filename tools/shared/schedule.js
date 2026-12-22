@@ -127,12 +127,13 @@ async function schedule(requests, slots, execute) {
             // retains the complete lease until CTest exits.
             const peers = row.capacity ? queue.filter(r => ready(r) && r.locks.every(k => !locks.has(k))).length : 0;
             const jobs = Math.min(row.capacity || 1, Math.ceil(free.length / (1 + peers)));
-            const reserved = free.splice(-Math.max(jobs, weight(row)));
+            const reserved = free.splice(0, Math.max(jobs, weight(row)));
             const slot = reserved[0];
             const done = Promise.resolve().then(() => execute({ ...row, jobs, slot })).catch(error => {
                 failure ??= error;
             }).then(() => {
                 free.push(...reserved);
+                free.sort((a, b) => a - b);
                 units.delete(row);
                 for (const key of row.locks) locks.delete(key);
                 running.delete(row.task);

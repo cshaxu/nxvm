@@ -17,8 +17,10 @@ function build(width, index) {
     return new Promise((resolve, reject) => {
         const child = spawn(cmake, ['-DWIDTH=' + width, '-DRECEIPT=' + dir.replaceAll('\\', '/'), ...args],
             { env: { ...process.env, NXVM_JOBS: String(jobs) }, stdio: 'inherit', windowsHide: true });
-        child.once('error', reject);
+        let failure;
+        child.once('error', error => { failure = error; });
         child.once('close', code => {
+            if (failure) return reject(failure);
             console.log(width, jobs, 'slots', Math.round(performance.now() - started), 'ms');
             if (code === 0) resolve(dir);
             else reject(Error(width + ' build exited ' + code));
@@ -33,7 +35,10 @@ async function assemble() {
         for (const name of fs.readdirSync(dir)) {
             const file = path.join(dir, name);
             const target = path.join(output, name);
-            if (name.endsWith('.txt')) fs.appendFileSync(target, fs.readFileSync(file));
+            if (name.endsWith('.txt')) {
+                fs.appendFileSync(target, fs.readFileSync(file));
+                fs.unlinkSync(file);
+            }
             else if (name.endsWith('.exe')) fs.renameSync(file, target);
         }
     }

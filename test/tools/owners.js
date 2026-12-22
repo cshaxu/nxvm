@@ -8,7 +8,7 @@ const { hash } = require('../../tools/shared/publication.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const id = 'x64-default';
-const root = fs.mkdtempSync(path.resolve(process.env.NXVM_TEST_OUTPUT || path.join(__dirname, '../../build'), 'owner-check-'));
+const root = require('../../tools/shared/workspace.js').fixture('owner-check');
 const names = ['nxvm', 'mynes', 'myob300'];
 const inputs = names.map(name => [name, { name, command: [process.execPath],
     properties: [{ name: 'LABELS', value: [name, 'unit'] }] }]);
@@ -160,7 +160,12 @@ async function check() {
         sha256: hash(base + '.log'), junit: hash(base + '.xml') }));
     first.done(pass);
     first.save();
-    const resume = () => start(fs.mkdtempSync(path.join(root, 'next-')), root);
+    let attempt = 0;
+    const resume = () => {
+        const dir = path.join(root, 'next-' + attempt++);
+        fs.mkdirSync(dir);
+        return start(dir, root);
+    };
     process.env.CODEX_TOOL_CALL_ID = 'new';
     const next = resume();
     assert(!next.needs(pass) && next.needs(fail));

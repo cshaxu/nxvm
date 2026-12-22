@@ -8,8 +8,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { hash } = require('../../tools/shared/publication.js');
 const [app, mode, prefix, binary, probe, helper] = process.argv.slice(2);
-const output = process.env.NXVM_TEST_OUTPUT || path.dirname(prefix);
-const work = fs.mkdtempSync(path.join(output, path.basename(prefix)) + '-');
+const work = require('../../tools/shared/workspace.js').fixture(path.basename(prefix));
 const media = path.resolve('../nxvm-assets');
 const owner = app.replace(/-whp$/, '');
 const base = 'assets/' + owner + '/' + owner;
@@ -50,6 +49,7 @@ function desktop() {
             ...(pc ? ['--pc110'] : []), stage === 'fresh' ? '--fresh' : '--lifecycle'],
         { stdio: 'inherit', windowsHide: true, timeout: 810000 });
         const result = JSON.parse(fs.readFileSync(path.join(dir, 'result.json')));
+        console.log('Desktop evidence', stage, JSON.stringify(result));
         assert(result.inputs_unchanged && result.pause_resume_exit && result.speed === 'standard');
         assert.equal(result.input_sha256.exe, hash(binary));
         assert.equal(result.samples.at(-1).crc, crc);

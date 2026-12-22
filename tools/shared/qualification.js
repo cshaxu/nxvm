@@ -256,13 +256,19 @@ function privateRoot(dir, slot, tree) {
     const root = path.join(dir, 'slot-' + slot + '.ctest');
     const graph = path.resolve(tree).replaceAll('\\', '/');
     fs.mkdirSync(root, { recursive: true });
-    fs.writeFileSync(path.join(root, 'CTestTestfile.cmake'), 'subdirs([[' + graph + ']])\n');
+    const input = path.join(root, 'CTestTestfile.cmake');
+    const content = 'subdirs([[' + graph + ']])\n';
+    if (!fs.existsSync(input)) fs.writeFileSync(input, content, { flag: 'wx' });
+    else if (fs.readFileSync(input, 'utf8') !== content) {
+        if (fs.existsSync(path.join(dir, '.lease'))) throw Error('Unexpected CTest input: ' + input);
+        fs.writeFileSync(input, content);
+    }
     return root;
 }
 
-function batch({ dir, supervisor, id, tree, jobs, ctest, expected, task, slot }, registrations, graph) {
-    const root = privateRoot(dir, slot, tree);
-    const env = { ...process.env, NXVM_TEST_OUTPUT: dir };
+function batch(work, { dir, supervisor, id, tree, jobs, ctest, expected, task, slot }, registrations, graph) {
+    const root = privateRoot(work, slot, tree);
+    const env = { ...process.env, NXVM_TEST_OUTPUT: work };
     if (expected.includes('repository.automation')) {
         env.NXVM_AUTOMATION_COMMANDS = path.join(dir, id + '-automation.txt');
         const commands = [...registrations].filter(([key]) => key.startsWith(graph.id + '.'))
@@ -323,14 +329,17 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     await pool(widths.map((width, i) => ({ width, i })), lanes, async ({ width, i }) => {
         const { root: tree } = trees.get(width + '-default.repository');
         const budget = String(Math.floor((jobs + lanes - 1 - i) / lanes));
-        const log = await executeBatch(dir, width + '-checks',
-            [supervisor, '--tray=false', '--timeout', '7200s', '--', cmake, '--build', tree,
-                '--parallel', budget, '--target', 'verify-current-specialized-gates'],
-            undefined, { ...process.env, NXVM_JOBS: budget });
-        for (const marker of [/Strict CPU smoke command audit passed: 44 target-local compile commands/,
-            /Direct-compilation matrix passed: [1-9]\d* rows, \d+ retained strict, \d+ deferred/,
-            /Verified [1-9]\d* code and script files, 29 scalar probes/])
-            if (!marker.test(log)) throw new Error('Missing audit marker: ' + marker);
+        const request = { owner: 'repository', id: width + '-specialized', slot: 0, task: width + '-checks' };
+        await require('./workspace.js').batch(dir, request, async work => {
+            const log = await executeBatch(dir, width + '-checks',
+                [supervisor, '--tray=false', '--timeout', '7200s', '--', cmake, '--build', tree,
+                    '--parallel', budget, '--target', 'verify-current-specialized-gates'],
+                undefined, { ...process.env, NXVM_JOBS: budget, NXVM_TEST_OUTPUT: work });
+            for (const marker of [/Strict CPU smoke command audit passed: 44 target-local compile commands/,
+                /Direct-compilation matrix passed: [1-9]\d* rows, \d+ retained strict, \d+ deferred/,
+                /Verified [1-9]\d* code and script files, 29 scalar probes/])
+                if (!marker.test(log)) throw new Error('Missing audit marker: ' + marker);
+        });
     });
     const session = recovery && require('./recovery.js').session(dir, recovery.source,
         recovery.publication, requests, registrations, jobs, [supervisor, ctest, cmake, process.execPath], recovery.leaves);
@@ -341,7 +350,8 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
             const { tree } = trees.get(request.id);
             const row = session ? session.retry(request) : request;
             try {
-                await batch({ ...row, dir, supervisor, tree, ctest }, registrations, trees.get(request.id));
+                await require('./workspace.js').batch(dir, request, work =>
+                    batch(work, { ...row, dir, supervisor, tree, ctest }, registrations, trees.get(request.id)));
             } catch (error) {
                 session?.failed(request);
                 throw error;

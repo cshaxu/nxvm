@@ -25,7 +25,7 @@ if (mode === 'args') {
   setTimeout(() => process.exit(4), 10000).unref();
 } else {
   const supervisor = path.resolve(process.argv[2]);
-  const work = fs.mkdtempSync(path.join(path.resolve(process.argv[3]), 'headless-run-'));
+  const work = require('../../tools/shared/workspace.js').fixture('headless-run');
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { if(e.code === 'ESRCH') return false; throw e; } };
   const waitFile = async file => { for(let i=0;i<200;i++){if(fs.existsSync(file)) return Number(fs.readFileSync(file,'utf8')); await sleep(25);} throw Error('child startup timeout'); };
@@ -42,12 +42,12 @@ if (mode === 'args') {
       const run=cp.spawn(supervisor,args,{stdio:['ignore','pipe','pipe']});
       const done=collect(run); let pid;
       try {pid=await waitFile(marker); if(test==='supervisor-killed') run.kill(); const outcome=await done; if(test==='timeout') assert.equal(outcome.code,124); if(test==='direct-exit') assert.equal(outcome.code,0); await waitDead(pid); console.log(test+': OK');}
-      finally {if(run.exitCode===null)run.kill(); if(pid && alive(pid))try{process.kill(pid);}catch{}}
+      finally {if(run.exitCode===null)run.kill(); await done; if(pid && alive(pid))try{process.kill(pid);}catch{}}
     }
   })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{
     for (const name of ['timeout.pid','direct-exit.pid','supervisor-killed.pid']) {
       const file = path.join(work, name); if (fs.existsSync(file)) fs.unlinkSync(file);
     }
-    fs.rmdirSync(work);
+
   });
 }

@@ -49,12 +49,59 @@ const { cmake, ctest } = require('../../tools/shared/cmake.js');
 
 // A root and a nested registration from one graph run concurrently.
 // Relative file arguments fail if either test's working directory moves.
+
+// Exercise the real slot owner independently of the caller's CTest root.
+async function slots(dir) {
+    const workspace = require('../../tools/shared/workspace.js');
+    const clear = require('../../tools/shared/clear_build.js');
+    const request = { owner: 'contract', id: 'fixture', task: 'trial', slot: 0 };
+    const execute = action => workspace.batch(dir, request, action);
+    let first;
+    await execute(async root => {
+        first = root;
+        assert.throws(() => workspace.acquire(request.owner, request.id, 0), /EEXIST/);
+        const peer = workspace.acquire(request.owner, request.id, 1);
+        assert.notEqual(peer, root);
+        workspace.release(peer);
+        const nested = path.join(root, 'slot-0.ctest', 'Testing', 'Temporary');
+        fs.mkdirSync(nested, { recursive: true });
+        fs.writeFileSync(path.join(nested, 'LastTest.log'), 'old');
+    });
+    const check = () => clear(['--verify-slot', first], () => {});
+    check();
+    for (const reason of ['failure', 'timeout', 'canceled']) {
+        await assert.rejects(execute(root => {
+            assert.equal(root, first);
+            assert.throws(check, /Active/);
+            throw Error(reason);
+        }), new RegExp(reason));
+        check();
+    }
+    const file = path.join(first, 'external.txt');
+    fs.writeFileSync(file, 'preserve', { flag: 'wx' });
+    try {
+        await assert.rejects(execute(() => assert.fail()), /Unowned/);
+        assert.equal(fs.readFileSync(file, 'utf8'), 'preserve');
+    } finally {
+        fs.unlinkSync(file);
+    }
+    const child = require('node:child_process').spawnSync(process.execPath, ['-e', '']);
+    assert.equal(child.status, 0);
+    const pid = String(child.pid);
+    fs.writeFileSync(path.join(first, '.lease'), pid, { flag: 'wx' });
+    fs.writeFileSync(path.join(first, '.closed'), pid, { flag: 'wx' });
+    await execute(root => assert.equal(root, first));
+    check();
+    workspace.verify();
+}
+
 async function isolatedWriters() {
-    const dir = fs.mkdtempSync(path.resolve(process.env.NXVM_TEST_OUTPUT || path.join(__dirname, '../../build'), 'ctest-'));
+    const dir = require('../../tools/shared/workspace.js').fixture('ctest');
     const graph = path.join(dir, 'graph');
     const other = path.join(dir, 'other');
     const leaf = path.join(graph, 'nested');
     try {
+        await slots(dir);
         fs.mkdirSync(leaf, { recursive: true });
         fs.mkdirSync(other);
         for (const [name, cwd] of [['top', graph], ['child', leaf], ['other', other]]) {

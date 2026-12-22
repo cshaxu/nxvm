@@ -311,6 +311,7 @@ async function main() {
 }
 
 async function start() {
+    if ('NXVM_TEST_OUTPUT' in process.env) throw Error('NXVM_TEST_OUTPUT is reserved for leased slots');
     fs.mkdirSync(dir, { recursive: true });
     console.log('Evidence', path.basename(dir));
     let owned = false;
@@ -319,6 +320,7 @@ async function start() {
         owned = true;
         save(path.join(lock, 'owner.json'), { pid: process.pid, dir });
         receipt.state = await main();
+        require('./workspace.js').verify();
         receipt.rc = 0;
     } catch (error) {
         receipt.error = error.stack;

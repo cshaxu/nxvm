@@ -26,9 +26,7 @@ const cases = [
 
 module.exports = { inputs, cases };
 if (require.main === module) {
-    const parent = path.resolve(process.argv[2] || 'build/t594-s55');
-    fs.mkdirSync(parent, {recursive:true});
-    const scratch = fs.mkdtempSync(path.join(parent, 'timing-contract-'));
+    const scratch = require('../../tools/shared/workspace.js').fixture('timing-contract');
     try {
         for (const [name, mutate, pass = false] of cases) {
             const manifests = inputs();

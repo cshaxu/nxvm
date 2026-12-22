@@ -116,12 +116,20 @@ function inspect(file, reviewed, checked, runtime = false) {
 }
 
 function clearBuild(args, report = row => console.log(JSON.stringify(row))) {
+    if (args[0] === '--verify-slot') {
+        if (args.length !== 2) reject('Expected one current slot');
+        const root = path.resolve(build, args[1]);
+        require('./workspace.js').verifySlot(root);
+        report({ Clean: path.relative(build, root) });
+        return;
+    }
     const checked = new Set();
     const { targets, reviewed, apply, requireClean, testOutput } = argumentsFrom(args);
     const selections = targets.map(target => {
         const parts = target.split(/[\\/]/);
         if (!target.trim() || path.isAbsolute(target) || /[:*?~]/.test(target) ||
             parts.some(part => !part || /[. ]$/.test(part) || reservedDevice.test(part))) reject(`Refusing nonliteral build-relative target: ${target}`);
+        if (lower(parts[0]) === 'current') reject('Use --verify-slot for managed workspaces');
         const runtime = testOutput && parts[0] === '.ninja' && runtimeFile(parts.join('/'));
         if (persistent.has(lower(parts[0])) && !runtime) reject(`Refusing persistent cache: ${target}`);
         return { target, parts, runtime };

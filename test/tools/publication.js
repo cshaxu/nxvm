@@ -11,7 +11,7 @@ const key = proofKey(recipe);
 for (const field of Object.keys(recipe))
     assert.notEqual(proofKey({ ...recipe, [field]: 'changed' }), key);
 assert.equal(proofKey(JSON.parse(JSON.stringify(recipe))), key);
-const root = fs.mkdtempSync(path.resolve(process.env.NXVM_TEST_OUTPUT || path.join(__dirname, '../../build'), 'publication-'));
+const root = require('../../tools/shared/workspace.js').fixture('publication');
 const file = name => path.join(root, name);
 const put = (name, content) => fs.writeFileSync(file(name), content);
 const read = name => fs.readFileSync(file(name), 'utf8');
