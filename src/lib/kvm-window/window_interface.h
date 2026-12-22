@@ -27,7 +27,7 @@ typedef struct kvm_window_options {
     /* Frozen forbids capture and host cursor blink. It does not own a capture;
      * an unfrozen Window still waits for a client-area click to acquire one. */
     lib_bool initial_frozen;
-    /* Zero releases on focus loss. Retention never overrides native capture loss. */
+    /* Windowed default releases on focus loss. Fullscreen always retains unless capture is lost. */
     lib_bool keep_mouse_capture_on_unfocus;
     /* Immutable. Zero selects Scale. Adaptive uses native pixels. */
     kvm_window_content_policy content_policy;
@@ -61,6 +61,11 @@ lib_status kvm_window_freeze(kvm_window *window);
  * does not request focus again. Activation remains subject to host policy. */
 lib_status kvm_window_unfreeze(kvm_window *window);
 lib_status kvm_window_release_mouse(kvm_window *window);
+/* Compare a copied input identity with this live Window before routing controls. */
+lib_u64 kvm_window_source_identity(const kvm_window *window);
+/* FIFO request on the native worker. Repeating the same state is a no-op. Fullscreen always uses Adaptive.
+ * Leaving restores window placement and the original content policy. */
+lib_status kvm_window_set_fullscreen(kvm_window *window, lib_bool fullscreen);
 /* Enqueue a FIFO acknowledgement. After prior controls and consumption of
  * the latest pending frame, the input sink receives KVM_EVENT_WINDOW_ACK.
  * This does not wait for paint. Frames may coalesce. Match requests in

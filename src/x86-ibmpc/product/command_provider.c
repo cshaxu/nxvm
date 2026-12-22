@@ -34,7 +34,7 @@ static lib_bool x86_ibmpc_product_command_provider_hotkey(void *opaque,
 }
 
 lib_status x86_ibmpc_product_command_provider_initialize(x86_ibmpc_product_command_context *command,
-    emulator_machine *machine, emulator_session_display display,
+    emulator_machine *machine,
     const x86_ibmpc_product_command_extensions *extensions,
     emulator_session_command_provider *out_provider)
 {
@@ -48,5 +48,5 @@ lib_status x86_ibmpc_product_command_provider_initialize(x86_ibmpc_product_comma
         .note_runtime = x86_ibmpc_product_command_provider_note_runtime,
         .handle_hotkey = x86_ibmpc_product_command_provider_hotkey
     };
-    return x86_ibmpc_product_command_initialize(command, machine, display, extensions);
+    return x86_ibmpc_product_command_initialize(command, machine, extensions);
 }

@@ -1,5 +1,5 @@
 #include "lib/kvm-window/win32/input.h"
-#include "lib/types/win32/input_interface.h"
+#include "lib/types/os_input_interface.h"
 #include "lib/base/input_interface.h"
 
 lib_u8 kvm_window_modifiers_from_key_state(void)

@@ -2,8 +2,8 @@
 #define KVM_WIN32_MOUSE_H
 
 #include "lib/kvm-window/motion.h"
-#include "lib/types/win32/window_interface.h"
-#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/os_window_interface.h"
+#include "lib/types/os_scalar_interface.h"
 
 /* Host-only relative-pointer state. The caller owns input-device buttons and
  * lifecycle policy; this component owns explicit Win32 client capture only. */

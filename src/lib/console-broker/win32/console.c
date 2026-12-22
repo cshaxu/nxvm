@@ -1,7 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/console-broker/win32/backend.h"
-#include "lib/types/win32/file_interface.h"
-#include "lib/types/win32/window_interface.h"
+#include "lib/types/os_file_interface.h"
+#include "lib/types/os_window_interface.h"
 
 lib_status console_broker_backend_create(console_broker_backend **out_backend)
 {

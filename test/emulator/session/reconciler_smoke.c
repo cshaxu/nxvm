@@ -2,11 +2,11 @@
 #include "emulator/session/control_state.h"
 
 
-static void check_close_lifetime(emulator_session_display display, lib_i32 control,
+static void check_close_lifetime(emulator_ui_selection display, lib_i32 control,
     lib_i32 restart)
 {
     emulator_session_state state;
-    emulator_session_state_initialize(&state, display, control);
+    emulator_session_state_initialize(&state, &display, control);
     emulator_session_state_note_runtime(&state, EMULATOR_SESSION_MACHINE_RUNNING);
     emulator_session_state_note_frame(&state, 1u, 1);
     emulator_session_state_note_window(&state, 1);
@@ -40,11 +40,11 @@ int main(void)
 
     for (control = 0; control != 2; ++control)
         for (restart = 0; restart != 2; ++restart) {
-            check_close_lifetime(EMULATOR_SESSION_DISPLAY_CONSOLE, control, restart);
-            check_close_lifetime(EMULATOR_SESSION_DISPLAY_WINDOW, control, restart);
+            check_close_lifetime(EMULATOR_UI_CONSOLE, control, restart);
+            check_close_lifetime(EMULATOR_UI_WINDOW, control, restart);
         }
 
-    emulator_session_state_initialize(&state, EMULATOR_SESSION_DISPLAY_CONSOLE, 1);
+    emulator_session_state_initialize(&state, &(emulator_ui_selection){ EMULATOR_UI_CONSOLE }, 1);
     emulator_session_state_note_runtime(&state, EMULATOR_SESSION_MACHINE_RUNNING);
     /* Text-to-graphics ordering is covered by control_state_matrix. */
     emulator_session_state_note_frame(&state, 5u, 1);

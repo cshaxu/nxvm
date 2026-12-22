@@ -1,8 +1,8 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/base/process_interface.h"
-#include "lib/types/win32/process_interface.h"
-#include "lib/types/win32/text_interface.h"
+#include "lib/types/os_process_interface.h"
+#include "lib/types/os_text_interface.h"
 
 static lib_bool base_process_separator(char ch)
 {

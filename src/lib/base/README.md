@@ -6,6 +6,12 @@ keyboard decoding. It depends only on header-only `types`; no Console,
 KVM, storage or application dependency is permitted. The build selects same-shape
 Win32/Linux implementations. Their headers remain component-local.
 
+A platform operation with no shared work implements its public signature
+directly (A). Shared validation, result handling, lifetime or conversion
+belongs in the common implementation (B), with only the underlying
+operations declared in private headers. Both hosts implement the same
+signatures. A private platform call alone cannot justify a common wrapper.
+
 Use `sync_interface.h`, `clock_interface.h` and `process_interface.h`.
 `base_process_executable_directory` copies the actual host executable directory
 into a caller buffer; callers append their own product configuration name.

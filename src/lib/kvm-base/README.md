@@ -4,6 +4,11 @@
 typed frame values, copied input events, source-local hotkey matching, and private mailbox
 mechanics to `kvm-window` and `kvm-console`.
 
+By default a registered trigger emits on make, including repeats. A binding
+with `on_release` consumes the chord on make and emits once on its trigger
+break even if the modifiers were released first. Discarding the source also
+discards pending triggers. No identifier has special meaning to the matcher.
+
 `kvm_text_frame` contains the common text fields with a fixed 80-cell row stride.
 One `kvm_text_cell` array carries glyph index, glyph bank (0 primary, 1 secondary)
 and foreground/background palette indices (0..15), plus an underline enable,

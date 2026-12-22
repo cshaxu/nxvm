@@ -1,8 +1,8 @@
 #include "lib/types/test_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/window_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_window_interface.h"
 #include "lib/types/memory_interface.h"
-#include "lib/types/win32/sync_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/base/sync_interface.h"
 
 static lib_u32 allocations, releases, joins, allocation_attempts, fail_allocation;
@@ -65,6 +65,7 @@ int main(void)
     base_sync_task *task;
     lib_iptr identity;
     lib_u32 completed = 0;
+    base_sync_event_destroy(LIB_NULL);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &event) == LIB_STATUS_OK);
     lib_test_assert(allocations == 1);
     lib_test_assert(base_sync_event_signal(event) == LIB_STATUS_OK);

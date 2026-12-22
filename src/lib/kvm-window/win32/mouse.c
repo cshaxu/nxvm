@@ -1,7 +1,7 @@
 #include "lib/types/memory_interface.h"
-#include "lib/types/win32/window_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/sync_interface.h"
+#include "lib/types/os_window_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/kvm-window/win32/mouse.h"
 
 /* Raw mouse registration is process-wide. Never replace an existing consumer. */

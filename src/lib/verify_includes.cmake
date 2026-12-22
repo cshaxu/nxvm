@@ -17,6 +17,13 @@ function(shared_includes file output)
         list(APPEND headers "${CMAKE_MATCH_1}")
     endforeach()
     string(TOLOWER "${headers}" normalized)
+    string(REPLACE "\\" "/" normalized "${normalized}")
+    foreach(owner IN ITEMS types base)
+        if(normalized MATCHES "lib/${owner}/(linux|win32)/" AND
+           NOT file MATCHES "^(src|test)/lib/${owner}/")
+            shared_reject("Platform implementation is component-local: ${file} -> ${owner}")
+        endif()
+    endforeach()
     if(normalized MATCHES "input_adapter_interface[.]h" AND
        NOT file MATCHES "^src/lib/(base/input[.]h|console-broker/win32/backend[.]h|kvm-base/input_interface[.]h|kvm-window/win32/context[.]h)$" AND
        NOT file MATCHES "^test/lib/(base/keyboard_character_interface[.]h|kvm-base/keyboard_layout[.]c)$")

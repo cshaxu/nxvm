@@ -21,16 +21,6 @@ struct emulator_session {
     char pending_prompt[EMULATOR_SESSION_PROMPT_CAPACITY];
 };
 
-static emulator_ui_state emulator_session_ui_state(emulator_session_machine_state state)
-{
-    switch (state) {
-    case EMULATOR_SESSION_MACHINE_RUNNING: return EMULATOR_UI_STATE_RUNNING;
-    case EMULATOR_SESSION_MACHINE_PAUSED: return EMULATOR_UI_STATE_PAUSED;
-    case EMULATOR_SESSION_MACHINE_ERROR: return EMULATOR_UI_STATE_ERROR;
-    default: return EMULATOR_UI_STATE_STOPPED;
-    }
-}
-
 static void emulator_session_clear_result(emulator_session_command_result *result)
 {
     *result = (emulator_session_command_result) { 0 };
@@ -189,7 +179,7 @@ static lib_bool emulator_session_apply_result(emulator_session *session,
 static lib_bool emulator_session_drive(emulator_session *session)
 {
     emulator_ui_action action;
-    lib_bool console_status_surface;
+    lib_bool vm_console_current;
     lib_bool graphics;
     lib_u32 sequence;
     lib_bool available;
@@ -206,16 +196,12 @@ static lib_bool emulator_session_drive(emulator_session *session)
         return LIB_FALSE;
     if (!available || !emulator_session_state_frame_targets_ready(&session->state))
         return LIB_TRUE;
-    console_status_surface =
-        session->state.display == EMULATOR_SESSION_DISPLAY_CONSOLE &&
-        !session->state.console_control && graphics;
+    vm_console_current = session->state.vm_console_actual &&
+        session->state.current_console_actual == EMULATOR_SESSION_CONSOLE_VM;
     return emulator_ui_publish_frame(session->ui,
         emulator_machine_frame_exchange(session->machine),
         emulator_machine_console_exchange(session->machine), graphics, sequence,
-        session->state.window_actual,
-        session->state.vm_console_actual &&
-            session->state.current_console_actual == EMULATOR_SESSION_CONSOLE_VM,
-        console_status_surface) == LIB_STATUS_OK;
+        session->state.window_actual, vm_console_current, vm_console_current && graphics) == LIB_STATUS_OK;
 }
 
 static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
@@ -239,6 +225,9 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
         return emulator_session_apply_result(session, &result);
     }
     if (event->type == KVM_EVENT_HOTKEY) {
+        lib_bool handled;
+        if (emulator_ui_handle_hotkey(session->ui, event, &handled) != LIB_STATUS_OK) return LIB_FALSE;
+        if (handled) return LIB_TRUE;
         if (session->command.handle_hotkey == LIB_NULL) return LIB_FALSE;
         emulator_session_clear_result(&result);
         if (!session->command.handle_hotkey(session->command.context, state,
@@ -301,7 +290,7 @@ static lib_bool emulator_session_process_completed(emulator_session *session,
         if (event->value.broker_vm_console_current) {
             session->prompt_due = LIB_FALSE;
             session->pending_monitor_text[0] = '\0';
-        } else if (emulator_session_state_monitor_is_running_graphics_surface(&session->state)) {
+        } else {
             session->prompt_due = LIB_TRUE;
         }
     }
@@ -326,8 +315,7 @@ lib_status emulator_session_create(emulator_session **out_session,
     }
     session->machine = options->machine;
     session->command = options->command;
-    emulator_session_state_initialize(&session->state, options->display,
-        options->console_control);
+    emulator_session_state_initialize(&session->state, LIB_NULL, options->console_control);
     *out_session = session;
     return LIB_STATUS_OK;
 }
@@ -336,6 +324,7 @@ lib_status emulator_session_bind_ui(emulator_session *session, emulator_ui *ui)
 {
     if (session == LIB_NULL || ui == LIB_NULL || session->ui != LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     session->ui = ui;
+    session->state.selection = emulator_ui_get_selection(ui);
     return LIB_STATUS_OK;
 }
 

@@ -1,6 +1,6 @@
 #include "lib/types/atomic_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/sync_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/process_interface.h"
 #include "lib/kvm-window/window.h"
@@ -12,8 +12,8 @@
 #include "lib/kvm-base/mailbox_interface.h"
 #include "lib/kvm-window/win32/mouse.h"
 
-#include "lib/types/win32/window_interface.h"
-#include "lib/types/win32/text_interface.h"
+#include "lib/types/os_window_interface.h"
+#include "lib/types/os_text_interface.h"
 
 static lib_bool kvm_window_apply_title(lib_win32_hwnd window, const char *title)
 {
@@ -265,7 +265,7 @@ static lib_bool win32_window_set_frozen(lib_win32_hwnd window,
             WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS;
     }
     context->frozen = frozen;
-    if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
+    if (win32_window_adaptive(context)) {
         if (frozen) win32_window_withdraw_viewport(context);
         else win32_window_report_viewport(window, context);
     }
@@ -288,31 +288,46 @@ static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
     while (win32_window_accepting_input(context) &&
         kvm_component_mailboxes_take_control(&context->component->base.mailboxes,
             &control)) {
-        if (control.kind == KVM_COMPONENT_CONTROL_STOP) {
+        lib_status status = LIB_STATUS_OK;
+        switch (control.kind) {
+        case KVM_COMPONENT_CONTROL_STOP:
             lib_atomic_i32_store_explicit(&context->component->base.stopping, 1,
                 LIB_MEMORY_ORDER_RELEASE);
             return LIB_FALSE;
-        }
-        if (control.kind > KVM_WINDOW_CONTROL_REQUEST_ACK ||
-            (control.kind == KVM_WINDOW_CONTROL_SET_TITLE &&
-                lib_memory_find(control.payload, '\0', KVM_WINDOW_TITLE_CAPACITY) == LIB_NULL) ||
-            (control.kind == KVM_WINDOW_CONTROL_SET_FROZEN && control.payload[0] > 1u)) {
-            kvm_component_fail(&context->component->base, LIB_STATUS_INVALID_ARGUMENT);
-            return LIB_FALSE;
-        }
-        if (control.kind == KVM_WINDOW_CONTROL_SET_TITLE) {
-            if (!kvm_window_apply_title(window, (char *)control.payload)) {
-                kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
-                return LIB_FALSE;
-            }
-        } else if (control.kind == KVM_WINDOW_CONTROL_SET_FROZEN) {
-            if (!win32_window_set_frozen(window, context, control.payload[0])) return LIB_FALSE;
-        } else if (control.kind == KVM_WINDOW_CONTROL_RELEASE_MOUSE)
+        case KVM_WINDOW_CONTROL_SET_TITLE:
+            if (!lib_memory_find(control.payload, '\0', KVM_WINDOW_TITLE_CAPACITY))
+                status = LIB_STATUS_INVALID_ARGUMENT;
+            else if (!kvm_window_apply_title(window, (char *)control.payload))
+                status = LIB_STATUS_IO_ERROR;
+            break;
+        case KVM_WINDOW_CONTROL_SET_FROZEN:
+            if (control.payload[0] > 1u) status = LIB_STATUS_INVALID_ARGUMENT;
+            else if (!win32_window_set_frozen(window, context, control.payload[0])) return LIB_FALSE;
+            break;
+        case KVM_WINDOW_CONTROL_RELEASE_MOUSE:
             win32_window_release_mouse(context);
-        else if (control.kind == KVM_WINDOW_CONTROL_REQUEST_ACK) {
+            break;
+        case KVM_WINDOW_CONTROL_SET_FULLSCREEN:
+            if (context->fullscreen == control.payload[0]) break;
+            if (!win32_window_toggle_fullscreen(window, context)) status = LIB_STATUS_IO_ERROR;
+            else {
+                if (context->fullscreen) win32_window_capture_mouse(window, context);
+                if (win32_window_adaptive(context)) win32_window_report_viewport(window, context);
+                else win32_window_withdraw_viewport(context);
+            }
+            break;
+        case KVM_WINDOW_CONTROL_REQUEST_ACK: {
             const kvm_input_event ack = { .type = KVM_EVENT_WINDOW_ACK };
             win32_window_consume_frame(window, context);
             (void)win32_window_emit_normalized(context, &ack);
+            break;
+        }
+        default:
+            status = LIB_STATUS_INVALID_ARGUMENT;
+        }
+        if (status != LIB_STATUS_OK) {
+            kvm_component_fail(&context->component->base, status);
+            return LIB_FALSE;
         }
     }
     return win32_window_accepting_input(context);
@@ -353,7 +368,7 @@ static void win32_window_button(lib_win32_hwnd window, kvm_win32_window_context 
 static void win32_window_end_move(lib_win32_hwnd window, kvm_win32_window_context *context)
 {
     context->geometry.moving = LIB_FALSE;
-    if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
+    if (win32_window_adaptive(context)) {
         if (context->geometry.sizing)
             (void)win32_window_invalidate(window, context, LIB_NULL);
         win32_window_report_viewport(window, context);
@@ -390,7 +405,7 @@ static void win32_window_drain_mailboxes(lib_win32_hwnd window, kvm_win32_window
 
 static void win32_window_lose_focus(kvm_win32_window_context *context)
 {
-    if (context->component->keep_mouse_capture_on_unfocus) {
+    if (context->fullscreen || context->component->keep_mouse_capture_on_unfocus) {
         win32_window_release_buttons(context);
         context->input_state.mouse.motion = (kvm_window_motion){0};
     } else win32_window_release_mouse(context);
@@ -408,12 +423,12 @@ static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
         ((lib_win32_minmaxinfo *)lparam)->ptMaxTrackSize.y = LIB_INT32_MAX;
         return 0;
     case LIB_WIN32_WM_DPICHANGED:
-        if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE)
+        if (win32_window_adaptive(context))
             win32_window_report_viewport(window, context);
         break;
     case LIB_WIN32_WM_SIZE:
         win32_window_capture_client_size(window, context);
-        if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE)
+        if (win32_window_adaptive(context))
             win32_window_report_viewport(window, context);
         else win32_window_scale_size(window, context);
         win32_window_update_clip(context);
@@ -430,14 +445,14 @@ static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
         win32_window_update_clip(context);
         return 0;
     case LIB_WIN32_WM_NCLBUTTONDBLCLK:
-        if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) break;
+        if (win32_window_adaptive(context)) break;
         if (wparam == LIB_WIN32_HTCAPTION) {
             win32_window_scale_zoom(window, context, LIB_TRUE);
             return 0;
         }
         break;
     case LIB_WIN32_WM_SYSCOMMAND:
-        if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) break;
+        if (win32_window_adaptive(context)) break;
         if ((wparam & 0xfff0u) == LIB_WIN32_SC_MAXIMIZE) {
             if (context->surface.width && context->surface.height)
                 win32_window_scale_zoom(window, context, LIB_FALSE);
@@ -445,7 +460,7 @@ static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
         }
         break;
     case LIB_WIN32_WM_SIZING:
-        if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
+        if (win32_window_adaptive(context)) {
             if (context->geometry.moving && !context->geometry.sizing)
                 win32_window_begin_sizing(window, context);
             break;
@@ -633,7 +648,7 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
         (void)lib_win32_set_event(state->ready);
         return 0u; /* Creator also observes worker exit. */
     }
-    if (component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
+    {
         union {
             lib_win32_farproc address;
             lib_win32_get_dpi_for_window_proc call;
@@ -645,8 +660,7 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
     win32_window_initial_bounds(&initial_left, &initial_top, &initial_width,
         &initial_height);
     window = lib_win32_create_window_ex_w(0, klass.lpszClassName, L"",
-        LIB_WIN32_WS_THICKFRAME | LIB_WIN32_WS_OVERLAPPED | LIB_WIN32_WS_CAPTION | LIB_WIN32_WS_SYSMENU |
-        LIB_WIN32_WS_MINIMIZEBOX | LIB_WIN32_WS_MAXIMIZEBOX, initial_left, initial_top,
+        LIB_WIN32_WS_OVERLAPPEDWINDOW, initial_left, initial_top,
         initial_width, initial_height,
         LIB_NULL, LIB_NULL, klass.hInstance, context);
     if (window == LIB_NULL) {

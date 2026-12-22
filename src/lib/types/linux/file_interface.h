@@ -4,7 +4,7 @@
 #include <sys/file.h>
 #include <unistd.h>
 #include "lib/types/file_interface.h"
-#include "lib/types/linux/scalar_interface.h"
+#include "lib/types/os_scalar_interface.h"
 
 #define lib_linux_flock flock
 #define lib_linux_fileno fileno

@@ -30,10 +30,9 @@ static lib_status x86_ibmpc_product_configure_control(void *opaque,
         if (status != LIB_STATUS_OK) return status;
     }
     status = x86_ibmpc_product_command_provider_initialize(&context->command,
-        machine, context->definition->ui.display,
+        machine,
         &context->extensions, &out_options->command);
     if (status != LIB_STATUS_OK) return status;
-    out_options->display = context->definition->ui.display;
     out_options->console_control = context->definition->ui.console_control != 0;
     return LIB_STATUS_OK;
 }
@@ -65,9 +64,7 @@ lib_i32 x86_ibmpc_product_run(const x86_ibmpc_product_definition *definition)
     lib_i32 result;
 
     if (definition == LIB_NULL || definition->name == LIB_NULL ||
-        definition->banner == LIB_NULL ||
-        (definition->ui.display != EMULATOR_SESSION_DISPLAY_CONSOLE &&
-         definition->ui.display != EMULATOR_SESSION_DISPLAY_WINDOW)) return 1;
+        definition->banner == LIB_NULL) return 1;
     context.definition = definition;
     context.machine = definition->machine;
     result = emulator_product_run(&(emulator_product_definition){

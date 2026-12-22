@@ -1,8 +1,8 @@
 #include "lib/types/test_interface.h"
-#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/os_scalar_interface.h"
 /* Compile the real component bodies against controlled external queries.
  * No KVM interaction, sleeping, or timing-dependent assertion is needed. */
-#include "lib/types/win32/input_interface.h"
+#include "lib/types/os_input_interface.h"
 #include "lib/types/scalar_interface.h"
 
 static lib_win32_short layout_result;

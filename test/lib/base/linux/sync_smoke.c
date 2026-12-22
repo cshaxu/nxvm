@@ -60,7 +60,8 @@ int main(void)
         base_sync_once = LIB_LINUX_PTHREAD_ONCE_INIT;
         base_sync_init_status = -1;
         events[0] = (void *)1;
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &events[0]) == LIB_STATUS_IO_ERROR);
+        base_sync_event_destroy(LIB_NULL);
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &events[0]) == LIB_STATUS_IO_ERROR);
         lib_test_assert(events[0] == LIB_NULL && live_conditions == 0 && live_attributes == 0);
     }
     base_sync_once = LIB_LINUX_PTHREAD_ONCE_INIT;
@@ -100,8 +101,8 @@ int main(void)
     base_sync_event_destroy(signal_event); signal_event = LIB_NULL;
     lib_test_assert(live_mutexes == 0 && live_conditions == 1 && live_attributes == 0);
 
-    lib_test_assert(base_sync_platform_event_create(0, &events[0]) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_platform_event_create(1, &events[1]) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &events[0]) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &events[1]) == LIB_STATUS_OK);
     signal_event = events[1]; wait_calls = 0; wait_result = 0;
     wait_hook = signal_on_second_wait;
     lib_test_assert(base_sync_wait_any(events, 2, LIB_NULL, 250, &index) == BASE_SYNC_WAIT_SIGNALED && index == 1);
@@ -142,8 +143,8 @@ int main(void)
         lib_test_assert(index == LIB_UINT32_MAX);
         lib_test_assert(base_sync_event_wait(events[0], 0) == BASE_SYNC_WAIT_SIGNALED);
         lib_test_assert(base_sync_event_wait(events[0], 0) == BASE_SYNC_WAIT_TIMED_OUT);
-        base_sync_platform_event_destroy(events[0]);
-        base_sync_platform_event_destroy(events[1]);
+        base_sync_event_destroy(events[0]);
+        base_sync_event_destroy(events[1]);
         fail_join = 1;
         lib_test_assert(base_sync_task_destroy(task) == LIB_STATUS_IO_ERROR);
         lib_test_assert(allocations == releases + 2 && thread_joins == 1);

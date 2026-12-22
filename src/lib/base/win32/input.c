@@ -1,6 +1,6 @@
 #include "lib/base/input.h"
-#include "lib/types/win32/input_interface.h"
-#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/os_input_interface.h"
+#include "lib/types/os_scalar_interface.h"
 
 static lib_u16 base_keyboard_resolve_scan(lib_u16 virtual_key)
 {
@@ -10,7 +10,7 @@ static lib_u16 base_keyboard_resolve_scan(lib_u16 virtual_key)
 /* Layout interpretation belongs to the Base native input adapter.  types exposes
  * only raw key-state and scan-code queries. */
 lib_bool base_keyboard_platform_map_scalar(lib_u32 scalar,
-    lib_u16 *out_virtual_key, lib_u8 *out_modifiers)
+    lib_u16 *out_raw_key, lib_u8 *out_modifiers)
 {
     lib_win32_key_state mapped;
 
@@ -18,7 +18,7 @@ lib_bool base_keyboard_platform_map_scalar(lib_u32 scalar,
         return LIB_FALSE;
     mapped = lib_win32_key_scan((lib_win32_wchar)scalar);
     if (mapped == -1) return LIB_FALSE;
-    *out_virtual_key = (lib_u16)(mapped & 0xff);
+    *out_raw_key = (lib_u16)(mapped & 0xff);
     *out_modifiers = 0u;
     if (((mapped >> 8) & LIB_WIN32_KEY_SCAN_SHIFT) != 0u)
         *out_modifiers |= BASE_KEY_MODIFIER_SHIFT;

@@ -6,7 +6,18 @@ viewport bounds to the owner. Frames remain at native size. While resizing,
 the image stays fixed on screen and the moving edges clip or expose black.
 At rest each axis centers spare space or clips at the right or bottom.
 
-The following geometry rules apply to Scale.
+The asynchronous `kvm_window_set_fullscreen` control executes in FIFO
+order on the native worker. Borderless fullscreen uses the entire current
+monitor and forces Adaptive without overwriting the creation policy.
+Entering fullscreen requests mouse capture just like a click when input is active.
+While fullscreen, focus loss alone always retains mouse capture. Native
+capture loss, freeze and explicit release still take precedence.
+Placement and the windowed policy return together on exit. A repeated
+request for the same state is a no-op. Only the caller can retain a preference
+across Window destruction. Use `kvm_window_source_identity`
+to compare copied input with a live Window before routing a control.
+
+The following geometry rules apply to windowed Scale.
 
 Win32 initial placement and the first content size fit the monitor work area.
 Maximize also fits that area while preserving content aspect ratio.
@@ -112,8 +123,8 @@ the positions supplied by its device. Neither path changes system mouse settings
 Capture acquires process-wide raw mouse registration only when none exists;
 release removes only its own registration. Applications must serialize other
 raw mouse registration changes with capture/release; an existing registration
-causes capture to be declined, never stolen. Focus loss and deactivation release
-capture by default. Set `keep_mouse_capture_on_unfocus` at creation to
+causes capture to be declined, never stolen. In windowed mode, focus loss and deactivation
+release capture by default. Set `keep_mouse_capture_on_unfocus` at creation to
 keep a capture that the host still grants. Both choices release held
 buttons and reset keyboard and motion state. Capture or clip loss, explicit
 release, freeze, input failure and teardown still release ownership.

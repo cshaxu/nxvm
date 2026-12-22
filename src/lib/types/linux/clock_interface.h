@@ -2,7 +2,7 @@
 #define LIB_TYPES_LINUX_CLOCK_H
 
 #include <time.h>
-#include "lib/types/linux/scalar_interface.h"
+#include "lib/types/os_scalar_interface.h"
 
 typedef struct timespec lib_linux_timespec;
 #define lib_linux_clock_gettime clock_gettime

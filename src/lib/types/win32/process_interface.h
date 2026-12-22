@@ -1,7 +1,7 @@
 #ifndef LIB_TYPES_WIN32_PROCESS_H
 #define LIB_TYPES_WIN32_PROCESS_H
 
-#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/os_scalar_interface.h"
 
 #define lib_win32_get_module_file_name_w GetModuleFileNameW
 #define lib_win32_get_current_process GetCurrentProcess

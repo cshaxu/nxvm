@@ -73,7 +73,7 @@ lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
         context->geometry.client_height };
     if (context->surface.width == 0u || context->surface.height == 0u ||
         display->right <= 0 || display->bottom <= 0) return LIB_FALSE;
-    if (context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
+    if (win32_window_adaptive(context)) {
         lib_i32 width = (lib_i32)context->surface.width;
         lib_i32 height = (lib_i32)context->surface.height;
         if (context->geometry.sizing) {
@@ -223,7 +223,7 @@ void win32_window_consume_frame(lib_win32_hwnd window,
         kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
         goto failed;
     }
-    if (context->component->content_policy == KVM_WINDOW_CONTENT_SCALE)
+    if (!win32_window_adaptive(context))
         win32_window_resize_client(window, context, width, height, LIB_TRUE);
     if (!win32_window_accepting_input(context)) goto failed;
     {

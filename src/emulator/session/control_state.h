@@ -1,14 +1,14 @@
 #ifndef EMULATOR_SESSION_CONTROL_STATE_H
 #define EMULATOR_SESSION_CONTROL_STATE_H
 
-#include "emulator/session/presentation_plan.h"
+#include "emulator/session/session_interface.h"
 #include "emulator/ui/ui_interface.h"
 
 /* Control-thread-only product facts.  This module has no worker, native, or
  * queue dependency: callers feed copied completion facts and consume derived
  * presentation actions. */
 typedef struct emulator_session_state {
-    emulator_session_display display;
+    const emulator_ui_selection *selection;
     lib_bool console_control;
     emulator_session_machine_state runtime_actual;
     lib_bool frame_actual;
@@ -36,8 +36,9 @@ static inline lib_bool emulator_session_frame_is_newer(lib_u32 sequence, lib_u32
         (distance != 0u && distance < 0x80000000u));
 }
 
+emulator_ui_state emulator_session_ui_state(emulator_session_machine_state state);
 void emulator_session_state_initialize(emulator_session_state *state,
-    emulator_session_display display, lib_bool console_control);
+    const emulator_ui_selection *selection, lib_bool console_control);
 void emulator_session_state_note_window_close(emulator_session_state *state);
 /* Records one public runtime completion.  RESET_COMPLETED is normalized to
  * PAUSED only for presentation; its distinct completion identity is passed to
@@ -50,12 +51,10 @@ void emulator_session_state_note_window(emulator_session_state *state, lib_bool 
 void emulator_session_state_note_vm_console(emulator_session_state *state, lib_bool exists);
 void emulator_session_state_note_current_console(emulator_session_state *state,
     lib_bool vm_console_current);
-emulator_session_presentation_plan emulator_session_state_desired(const emulator_session_state *state);
+emulator_ui_presentation_plan emulator_session_state_desired(const emulator_session_state *state);
 emulator_ui_action emulator_session_state_next_action(const emulator_session_state *state);
 emulator_ui_action emulator_session_state_take_action(emulator_session_state *state);
 lib_bool emulator_session_state_monitor_is_current(const emulator_session_state *state);
-lib_bool emulator_session_state_monitor_is_running_graphics_surface(
-    const emulator_session_state *state);
 lib_bool emulator_session_state_frame_targets_ready(const emulator_session_state *state);
 
 #endif

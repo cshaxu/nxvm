@@ -94,8 +94,49 @@ lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
     out_viewport->revision = 5u;
     return LIB_TRUE;
 }
+static lib_u32 fullscreen_requests;
+lib_u64 kvm_window_source_identity(const kvm_window *window)
+{ lib_test_assert(window == &window_fake); return 17u; }
+static lib_bool last_fullscreen;
+lib_status kvm_window_set_fullscreen(kvm_window *window, lib_bool fullscreen)
+{
+    lib_test_assert(window == &window_fake);
+    last_fullscreen = fullscreen;
+    ++fullscreen_requests;
+    return control_status;
+}
 lib_status kvm_window_release_mouse(kvm_window *window)
 { lib_test_assert(window == &window_fake); return control_status; }
+
+static void check_hotkeys(emulator_ui *ui)
+{
+    lib_bool handled;
+    kvm_input_event toggle = { .type = KVM_EVENT_HOTKEY,
+        .data.hotkey.identifier = EMULATOR_UI_TOGGLE_INTERFACE };
+    kvm_input_event fullscreen = { .type = KVM_EVENT_HOTKEY, .source_identity = 17u,
+        .data.hotkey.identifier = EMULATOR_UI_TOGGLE_FULLSCREEN };
+    lib_test_assert(*emulator_ui_get_selection(ui) == EMULATOR_UI_CONSOLE);
+    lib_test_assert(emulator_ui_handle_hotkey(ui, &toggle, &handled) == LIB_STATUS_OK && handled);
+    lib_test_assert(*emulator_ui_get_selection(ui) == EMULATOR_UI_WINDOW);
+    lib_test_assert(emulator_ui_handle_hotkey(ui, &toggle, &handled) == LIB_STATUS_OK && handled);
+    toggle.data.hotkey.identifier[0] = 0;
+    lib_test_assert(emulator_ui_handle_hotkey(ui, &toggle, &handled) == LIB_STATUS_OK && !handled);
+    lib_test_assert(emulator_ui_handle_hotkey(ui, &fullscreen, &handled) == LIB_STATUS_OK && handled);
+    lib_test_assert(fullscreen_requests == 0u);
+    lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_CREATE_WINDOW,
+        EMULATOR_UI_STATE_RUNNING) == LIB_STATUS_OK);
+    fullscreen.source_identity = 16u;
+    lib_test_assert(emulator_ui_handle_hotkey(ui, &fullscreen, &handled) == LIB_STATUS_OK && handled);
+    lib_test_assert(fullscreen_requests == 0u);
+    fullscreen.source_identity = 17u;
+    lib_test_assert(emulator_ui_handle_hotkey(ui, &fullscreen, &handled) == LIB_STATUS_OK && handled);
+    lib_test_assert(fullscreen_requests == 1u && last_fullscreen);
+    control_status = LIB_STATUS_LIMIT_EXCEEDED;
+    lib_test_assert(emulator_ui_handle_hotkey(ui, &fullscreen, &handled) == control_status && handled);
+    control_status = LIB_STATUS_OK;
+    lib_test_assert(fullscreen_requests == 2u && !last_fullscreen);
+    lib_test_assert(*emulator_ui_get_selection(ui) == EMULATOR_UI_CONSOLE);
+}
 
 static void validate_window_frame(void *opaque, const void *value)
 {
@@ -305,8 +346,7 @@ int main(void)
     lib_test_assert(emulator_ui_cancel_monitor_line(ui, &line_completed) == LIB_STATUS_IO_ERROR);
     control_status = LIB_STATUS_OK;
     emulator_ui_set_run_generation(ui, 11u);
-    lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_CREATE_WINDOW,
-        EMULATOR_UI_STATE_RUNNING) == LIB_STATUS_OK);
+    check_hotkeys(ui);
     lib_test_assert(!window_fake.options.initial_frozen && unfreezes == 0u);
     lib_test_assert(window_fake.options.keep_mouse_capture_on_unfocus);
     control_status = LIB_STATUS_IO_ERROR;
@@ -322,6 +362,7 @@ int main(void)
     destroy_failure = 0u;
     lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_CREATE_WINDOW,
         EMULATOR_UI_STATE_PAUSED) == LIB_STATUS_OK);
+    lib_test_assert(fullscreen_requests == 3u && last_fullscreen);
     lib_test_assert(window_fake.options.initial_frozen && unfreezes == 1u);
     lib_test_assert(window_fake.options.keep_mouse_capture_on_unfocus);
     lib_test_assert(emulator_ui_set_state(ui, EMULATOR_UI_STATE_RUNNING) == LIB_STATUS_OK);

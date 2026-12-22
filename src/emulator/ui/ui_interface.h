@@ -18,6 +18,29 @@ typedef enum emulator_ui_state {
     EMULATOR_UI_STATE_ERROR
 } emulator_ui_state;
 
+#define EMULATOR_UI_TOGGLE_INTERFACE "toggle-interface"
+#define EMULATOR_UI_TOGGLE_FULLSCREEN "toggle-fullscreen"
+
+typedef enum emulator_ui_selection {
+    EMULATOR_UI_CONSOLE,
+    EMULATOR_UI_WINDOW
+} emulator_ui_selection;
+
+typedef struct emulator_ui_presentation_plan {
+    lib_bool window_enabled;
+    lib_bool vm_console_enabled;
+    lib_bool monitor_console_enabled;
+} emulator_ui_presentation_plan;
+
+/* UI owns the selection for its lifetime. Only the control thread uses it. */
+const emulator_ui_selection *emulator_ui_get_selection(const emulator_ui *ui);
+/* Only unhandled identifiers pass to the product. */
+lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
+    const kvm_input_event *event, lib_bool *handled);
+emulator_ui_presentation_plan emulator_ui_derive_presentation(
+    emulator_ui_selection selection, lib_bool console_control,
+    emulator_ui_state state, lib_bool frame_available, lib_bool graphics);
+
 typedef enum emulator_ui_action {
     EMULATOR_UI_ACTION_NONE,
     EMULATOR_UI_ACTION_CREATE_WINDOW,

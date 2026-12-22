@@ -37,12 +37,11 @@ lib_bool emulator_session_enqueue_ui_event(void *context,
 }
 
 lib_status x86_ibmpc_product_command_provider_initialize(x86_ibmpc_product_command_context *command,
-    emulator_machine *machine, emulator_session_display display,
+    emulator_machine *machine,
     const x86_ibmpc_product_command_extensions *extensions,
     emulator_session_command_provider *provider)
 {
     (void)machine;
-    (void)display;
     (void)extensions;
     (void)provider;
     command->monitor.hotkeys = (emulator_product_help_map){&fixture_hotkey, 1u};
@@ -100,14 +99,14 @@ lib_i32 main(void)
         .build_timestamp = "fixture",
         .machine = {.machine = &fixture, .bind = fixture_bind,
             .destroy = fixture_destroy},
-        .ui = {.display = EMULATOR_SESSION_DISPLAY_CONSOLE, .keep_mouse_capture_on_unfocus = LIB_TRUE,
+        .ui = {.keep_mouse_capture_on_unfocus = LIB_TRUE,
             .content_policy = KVM_WINDOW_CONTENT_ADAPTIVE}
     };
-    x86_ibmpc_product_definition invalid_ui = definition;
+    x86_ibmpc_product_definition invalid = definition;
     lib_u32 index;
 
-    invalid_ui.ui.display = (emulator_session_display)99;
-    if (x86_ibmpc_product_run(LIB_NULL) != 1 || x86_ibmpc_product_run(&invalid_ui) != 1) return 1;
+    invalid.banner = LIB_NULL;
+    if (x86_ibmpc_product_run(LIB_NULL) != 1 || x86_ibmpc_product_run(&invalid) != 1) return 1;
     for (index = 0u; index <= 8u; ++index) {
         failure = index;
         fixture.live = LIB_FALSE;

@@ -61,7 +61,30 @@ static lib_bool kvm_hotkey_hold(kvm_hotkey_matcher *matcher,
         matcher->held_capacity = capacity;
     }
     matcher->held[matcher->held_count++] = (kvm_hotkey_held_key) {
-        *event, KVM_HOTKEY_PENDING, allow_replay };
+        *event, KVM_HOTKEY_PENDING, allow_replay, LIB_NULL };
+    return LIB_TRUE;
+}
+
+static lib_bool kvm_hotkey_emit(kvm_input_event event, const kvm_hotkey_registration *binding,
+    kvm_input_sink sink, void *context)
+{
+    event.type = KVM_EVENT_HOTKEY;
+    lib_memory_copy(event.data.hotkey.identifier, binding->identifier, sizeof(binding->identifier));
+    return sink(context, &event);
+}
+
+static lib_bool kvm_hotkey_release(kvm_hotkey_matcher *matcher, lib_size index,
+    const kvm_input_event *event, kvm_input_sink sink, void *context)
+{
+    if (index == matcher->held_count) return LIB_TRUE;
+    kvm_hotkey_held_key *key = &matcher->held[index];
+    if (key->deferred && !kvm_hotkey_emit(*event, key->deferred, sink, context))
+        return LIB_FALSE;
+    if (key->state != KVM_HOTKEY_CONSUMED &&
+        (!kvm_hotkey_flush_pending(matcher, sink, context) || !sink(context, event)))
+        return LIB_FALSE;
+    --matcher->held_count;
+    lib_memory_move(key, key + 1, (matcher->held_count - index) * sizeof(*key));
     return LIB_TRUE;
 }
 
@@ -73,8 +96,6 @@ static lib_bool kvm_hotkey_transition(kvm_hotkey_matcher *matcher,
     kvm_hotkey_held_key *key;
     const kvm_hotkey_registration *matched;
     kvm_input_event held_transition;
-    lib_bool eligible = LIB_TRUE;
-    lib_u8 modifier;
 
     for (index = 0u; index < matcher->held_count; ++index)
         if (kvm_hotkey_same_key(&matcher->held[index].make, event)) break;
@@ -84,41 +105,31 @@ static lib_bool kvm_hotkey_transition(kvm_hotkey_matcher *matcher,
         held_transition.data.key.key = matcher->held[index].make.data.key.key;
         event = &held_transition;
     }
-    modifier = kvm_hotkey_modifier_bit(event->data.key.key);
-    if (!event->data.key.pressed) {
-        if (index == matcher->held_count)
-            return LIB_TRUE; /* No accepted make for this key remains in this input source. */
-        if (matcher->held[index].state != KVM_HOTKEY_CONSUMED &&
-            (!kvm_hotkey_flush_pending(matcher, sink, context) || !sink(context, event)))
-            return LIB_FALSE;
-        --matcher->held_count;
-        lib_memory_move(&matcher->held[index], &matcher->held[index + 1u],
-            (matcher->held_count - index) * sizeof(*matcher->held));
-        return LIB_TRUE;
-    }
+    if (!event->data.key.pressed)
+        return kvm_hotkey_release(matcher, index, event, sink, context);
     if (index == matcher->held_count && !kvm_hotkey_hold(matcher, event, allow_replay))
         return LIB_FALSE;
     key = &matcher->held[index];
+    if (key->deferred) return LIB_TRUE;
     if (key->state == KVM_HOTKEY_DELIVERED)
         return kvm_hotkey_flush_pending(matcher, sink, context) && sink(context, event);
 
     for (i = 0u; i < matcher->held_count; ++i)
         if (matcher->held[i].state == KVM_HOTKEY_DELIVERED &&
             (kvm_hotkey_modifier_bit(matcher->held[i].make.data.key.key) &
-                event->data.key.modifiers) != 0u) eligible = LIB_FALSE;
-    matched = eligible ? kvm_hotkey_registry_match(&matcher->registry,
+                event->data.key.modifiers) != 0u) break;
+    matched = i == matcher->held_count ? kvm_hotkey_registry_match(&matcher->registry,
         event->data.key.key, event->data.key.modifiers) : LIB_NULL;
     if (matched != LIB_NULL) {
-        kvm_input_event hotkey = *event;
         for (i = 0u; i < matcher->held_count; ++i)
             if (matcher->held[i].state == KVM_HOTKEY_PENDING)
                 matcher->held[i].state = KVM_HOTKEY_CONSUMED;
-        hotkey.type = KVM_EVENT_HOTKEY;
-        lib_memory_copy(hotkey.data.hotkey.identifier, matched->identifier,
-            sizeof(hotkey.data.hotkey.identifier));
-        return sink(context, &hotkey);
+        if (!matched->on_release) return kvm_hotkey_emit(*event, matched, sink, context);
+        key->deferred = matched;
+        return LIB_TRUE;
     }
     if (key->state == KVM_HOTKEY_CONSUMED) return LIB_TRUE;
+    lib_u8 modifier = kvm_hotkey_modifier_bit(event->data.key.key);
     if (modifier != 0u && kvm_hotkey_registry_has_modifier(&matcher->registry, modifier))
         return LIB_TRUE;
     /* The new ordinary make is already pending in insertion order. */
@@ -145,8 +156,7 @@ lib_status kvm_hotkey_registry_register(kvm_hotkey_registry *registry,
             return LIB_STATUS_INVALID_STATE;
     }
     if (registry->count == KVM_HOTKEY_CAPACITY) return LIB_STATUS_LIMIT_EXCEEDED;
-    registry->entries[registry->count] = (kvm_hotkey_registration) { key, modifiers,
-        { 0 } };
+    registry->entries[registry->count] = (kvm_hotkey_registration) { .key = key, .modifiers = modifiers };
     lib_memory_copy(registry->entries[registry->count].identifier, identifier,
         (lib_size)((const char *)end - identifier) + 1u);
     ++registry->count;

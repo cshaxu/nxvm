@@ -2,10 +2,10 @@
 static kvm_frame_exchange *frames;
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/sync_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/kvm-window/window.h"
-#include "lib/types/win32/window_interface.h"
+#include "lib/types/os_window_interface.h"
 /* This matcher fixture has no native Window; timer lifecycle is verified by
  * the capture/retirement/modal fixtures, not by creating thread timers here. */
 static lib_win32_uint_ptr LIB_WIN32_WINAPI test_set_timer(lib_win32_hwnd window, lib_win32_uint_ptr id, lib_win32_uint interval,

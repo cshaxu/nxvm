@@ -3,7 +3,7 @@
 #include "lib/types/scalar_interface.h"
 #include "lib/base/text_interface.h"
 
-#include "lib/types/linux/file_interface.h"
+#include "lib/types/os_file_interface.h"
 
 #include "lib/storage/file.h"
 

@@ -1,6 +1,6 @@
 #include "lib/types/memory_interface.h"
 #include "lib/base/sha256_interface.h"
-#include "lib/types/win32/sha256_interface.h"
+#include "lib/types/os_sha256_interface.h"
 
 struct base_sha256 {
     lib_win32_algorithm algorithm;

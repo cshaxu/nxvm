@@ -1,7 +1,7 @@
 #ifndef LIB_TYPES_WIN32_AUDIO_H
 #define LIB_TYPES_WIN32_AUDIO_H
 
-#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/os_scalar_interface.h"
 
 #ifndef COBJMACROS
 #define COBJMACROS

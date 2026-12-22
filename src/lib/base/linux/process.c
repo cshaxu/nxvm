@@ -1,5 +1,5 @@
 #include "lib/base/process_interface.h"
-#include "lib/types/linux/process_interface.h"
+#include "lib/types/os_process_interface.h"
 #include "lib/base/text_interface.h"
 
 lib_status base_process_executable_directory(char *output, lib_size capacity)

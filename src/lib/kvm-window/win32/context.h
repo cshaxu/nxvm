@@ -2,10 +2,10 @@
 #define KVM_WINDOW_WIN32_CONTEXT_H
 
 #include "lib/types/atomic_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/sync_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/base/input_adapter_interface.h"
-#include "lib/types/win32/window_interface.h"
+#include "lib/types/os_window_interface.h"
 #include "lib/kvm-window/window.h"
 #include "lib/kvm-window/render.h"
 #include "lib/kvm-window/win32/geometry.h"
@@ -61,6 +61,8 @@ typedef struct kvm_win32_window_context {
     kvm_win32_viewport_slot viewport_slot;
     lib_win32_point sizing_origin;
     lib_win32_get_dpi_for_window_proc get_dpi;
+    lib_win32_window_placement windowed;
+    lib_bool fullscreen;
     lib_bool frozen;
     lib_bool cursor_blink_visible;
     lib_win32_dword cursor_blink_due;
@@ -71,6 +73,11 @@ typedef struct kvm_win32_window_context {
     volatile lib_win32_long notification_pending;
 } kvm_win32_window_context;
 
+static inline lib_bool win32_window_adaptive(const kvm_win32_window_context *context)
+{
+    return context->fullscreen || context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE;
+}
+
 static inline lib_bool win32_window_accepting_input(const kvm_win32_window_context *context)
 {
     return context != LIB_NULL && context->component != LIB_NULL &&
@@ -78,6 +85,7 @@ static inline lib_bool win32_window_accepting_input(const kvm_win32_window_conte
             LIB_MEMORY_ORDER_ACQUIRE) == 0;
 }
 
+lib_bool win32_window_toggle_fullscreen(lib_win32_hwnd window, kvm_win32_window_context *context);
 void win32_window_initial_bounds(lib_i32 *left, lib_i32 *top, lib_i32 *width,
     lib_i32 *height);
 void win32_window_capture_client_size(lib_win32_hwnd window,

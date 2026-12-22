@@ -4,7 +4,7 @@
 #include "lib/storage/file_interface.h"
 #include "lib/storage/medium_interface.h"
 #ifdef _WIN32
-#include "lib/types/win32/file_interface.h"
+#include "lib/types/os_file_interface.h"
 #endif
 
 int main(void)

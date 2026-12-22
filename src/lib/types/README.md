@@ -32,6 +32,8 @@ The layout has one rule:
 - `atomic_interface.h` may select MSVC intrinsics versus C atomics by `_MSC_VER`.
   This compiler-only exception does not select component behavior.
 
+CMake exports the selected original declarations as `lib/types/os_<group>_interface.h` in the build tree. Only Types owns the platform directories. Consumers never name those directories.
+
 Platform headers preserve SDK/POSIX signatures. Windows groups include the
 SDK's common windows.h declaration source; repeated guarded SDK includes do
 not create implementations or independent types. The groups name usage, not

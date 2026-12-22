@@ -23,21 +23,10 @@ typedef enum emulator_session_machine_state {
     EMULATOR_SESSION_MACHINE_RESET_COMPLETED
 } emulator_session_machine_state;
 
-typedef enum emulator_session_display {
-    EMULATOR_SESSION_DISPLAY_CONSOLE,
-    EMULATOR_SESSION_DISPLAY_WINDOW
-} emulator_session_display;
-
 typedef enum emulator_session_console_actual {
     EMULATOR_SESSION_CONSOLE_MONITOR,
     EMULATOR_SESSION_CONSOLE_VM
 } emulator_session_console_actual;
-
-typedef struct emulator_session_presentation_plan {
-    lib_bool window_enabled;
-    lib_bool vm_console_enabled;
-    lib_bool monitor_console_enabled;
-} emulator_session_presentation_plan;
 
 /* These are neutral control requests, not a product command vocabulary.
  * A caller supplies the one machine adapter that accepts or rejects them. */
@@ -99,7 +88,6 @@ typedef struct emulator_session_command_provider {
 } emulator_session_command_provider;
 
 typedef struct emulator_session_options {
-    emulator_session_display display;
     lib_bool console_control;
     emulator_machine *machine;
     emulator_session_command_provider command;

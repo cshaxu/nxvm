@@ -66,11 +66,6 @@ lib_i32 main(void)
         { BASE_KEY_DELETE, 0x53, 0, BASE_KEY_FLAG_EXTENDED },
         { BASE_KEY_ALT, 0x38, 0, 0 }, { BASE_KEY_CONTROL, 0x1d, 0, 0 }
     };
-    static const expected_key enter[] = {
-        { BASE_KEY_CONTROL, 0x1d, 0, 0 }, { BASE_KEY_ALT, 0x38, 0, 0 },
-        { BASE_KEY_ALT, 0x38, 1, 0 }, { BASE_KEY_ENTER, 0x1c, 1, 0 },
-        { BASE_KEY_ENTER, 0x1c, 0, 0 }, { BASE_KEY_ALT, 0x38, 0, 0 }
-    };
     static const expected_key tab[] = {
         { BASE_KEY_CONTROL, 0x1d, 0, 0 }, { BASE_KEY_ALT, 0x38, 0, 0 },
         { BASE_KEY_ALT, 0x38, 1, 0 }, { BASE_KEY_TAB, 0x0f, 1, 0 },
@@ -80,7 +75,7 @@ lib_i32 main(void)
         const char *identifier;
         const expected_key *sequence;
     } cases[] = {
-        { "send-ctrl-alt-del", cad }, { "send-alt-enter", enter }, { "send-alt-tab", tab }
+        { "send-ctrl-alt-del", cad }, { "send-alt-tab", tab }
     };
     emulator_session_command_result result;
     for (lib_size i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {

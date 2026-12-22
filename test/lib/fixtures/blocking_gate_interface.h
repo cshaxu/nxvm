@@ -2,8 +2,8 @@
 #define LIB_TEST_BLOCKING_GATE_H
 
 #include "lib/types/test_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/sync_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/base/sync_interface.h"
 
 static lib_win32_handle blocked;

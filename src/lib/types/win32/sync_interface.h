@@ -2,7 +2,7 @@
 #define LIB_TYPES_WIN32_SYNC_H
 
 /* Win32 event, thread and wait declarations. */
-#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/os_scalar_interface.h"
 
 typedef LPTHREAD_START_ROUTINE lib_win32_thread_start_routine;
 typedef CRITICAL_SECTION lib_win32_critical_section;

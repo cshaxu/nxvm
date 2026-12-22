@@ -1,11 +1,21 @@
 #include "emulator/session/control_state.h"
 
+emulator_ui_state emulator_session_ui_state(emulator_session_machine_state state)
+{
+    switch (state) {
+    case EMULATOR_SESSION_MACHINE_RUNNING: return EMULATOR_UI_STATE_RUNNING;
+    case EMULATOR_SESSION_MACHINE_PAUSED: return EMULATOR_UI_STATE_PAUSED;
+    case EMULATOR_SESSION_MACHINE_ERROR: return EMULATOR_UI_STATE_ERROR;
+    default: return EMULATOR_UI_STATE_STOPPED;
+    }
+}
+
 void emulator_session_state_initialize(emulator_session_state *state,
-    emulator_session_display display, lib_bool console_control)
+    const emulator_ui_selection *selection, lib_bool console_control)
 {
     *state = (emulator_session_state) { 0 };
     state->monitor_actual = EMULATOR_SESSION_MACHINE_INIT;
-    state->display = display;
+    state->selection = selection;
     state->console_control = console_control != 0;
     state->runtime_actual = EMULATOR_SESSION_MACHINE_STOPPED;
     state->current_console_actual = EMULATOR_SESSION_CONSOLE_MONITOR;
@@ -92,25 +102,16 @@ emulator_ui_action emulator_session_state_take_action(emulator_session_state *st
 
 lib_bool emulator_session_state_monitor_is_current(const emulator_session_state *state)
 {
-    emulator_session_presentation_plan desired = emulator_session_state_desired(state);
+    emulator_ui_presentation_plan desired = emulator_session_state_desired(state);
     return desired.monitor_console_enabled &&
         state->current_console_actual ==
             EMULATOR_SESSION_CONSOLE_MONITOR &&
         state->in_flight != EMULATOR_UI_ACTION_BIND_VM_CONSOLE;
 }
 
-lib_bool emulator_session_state_monitor_is_running_graphics_surface(
-    const emulator_session_state *state)
-{
-    return state->display == EMULATOR_SESSION_DISPLAY_CONSOLE &&
-        state->runtime_actual == EMULATOR_SESSION_MACHINE_RUNNING &&
-        state->frame_actual && state->graphics_actual &&
-        emulator_session_state_monitor_is_current(state);
-}
-
 lib_bool emulator_session_state_frame_targets_ready(const emulator_session_state *state)
 {
-    emulator_session_presentation_plan desired = emulator_session_state_desired(state);
+    emulator_ui_presentation_plan desired = emulator_session_state_desired(state);
     if (!desired.window_enabled && !desired.vm_console_enabled) return LIB_FALSE;
     if (desired.window_enabled && !state->window_actual) return LIB_FALSE;
     return !desired.vm_console_enabled ||
@@ -118,12 +119,11 @@ lib_bool emulator_session_state_frame_targets_ready(const emulator_session_state
          state->current_console_actual == EMULATOR_SESSION_CONSOLE_VM);
 }
 
-emulator_session_presentation_plan emulator_session_state_desired(const emulator_session_state *state)
+emulator_ui_presentation_plan emulator_session_state_desired(const emulator_session_state *state)
 {
-    emulator_session_presentation_plan plan = emulator_session_derive_presentation(state->display,
-        state->console_control, state->runtime_actual,
-        state->frame_actual,
-        state->graphics_actual);
+    emulator_ui_presentation_plan plan = emulator_ui_derive_presentation(
+        *state->selection, state->console_control, emulator_session_ui_state(state->runtime_actual),
+        state->frame_actual, state->graphics_actual);
     if (state->window_suppressed &&
         state->runtime_actual == EMULATOR_SESSION_MACHINE_PAUSED)
         plan.window_enabled = 0;
@@ -132,7 +132,7 @@ emulator_session_presentation_plan emulator_session_state_desired(const emulator
 
 emulator_ui_action emulator_session_state_next_action(const emulator_session_state *state)
 {
-    emulator_session_presentation_plan desired;
+    emulator_ui_presentation_plan desired;
     if (state->in_flight != EMULATOR_UI_ACTION_NONE)
         return EMULATOR_UI_ACTION_NONE;
 

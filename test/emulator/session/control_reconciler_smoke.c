@@ -103,8 +103,8 @@ int main(void)
         sizeof("send-ctrl-alt-del"));
     lib_test_assert(emulator_session_dispatch_input(queue, &hotkey,
         EMULATOR_SESSION_MACHINE_PAUSED, deliver_input, LIB_NULL));
-    lib_memory_copy(hotkey.data.hotkey.identifier, "send-alt-enter",
-        sizeof("send-alt-enter"));
+    lib_memory_copy(hotkey.data.hotkey.identifier, "send-alt-tab",
+        sizeof("send-alt-tab"));
     lib_test_assert(emulator_session_dispatch_input(queue, &hotkey,
         EMULATOR_SESSION_MACHINE_PAUSED, deliver_input, LIB_NULL));
     lib_test_assert(delivered_guest_input == 0u);

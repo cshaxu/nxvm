@@ -46,12 +46,11 @@ lib_bool x86_ibmpc_product_keyboard_submit_ctrl_alt_del(void *context, kvm_input
     return send_keys(context, sink, keys, sizeof(keys) / sizeof(keys[0]));
 }
 
-static lib_bool x86_ibmpc_product_keyboard_submit_alt_key(void *context, kvm_input_sink sink,
-    lib_u32 scan, base_key key)
+static lib_bool x86_ibmpc_product_keyboard_submit_alt_tab(void *context, kvm_input_sink sink)
 {
-    const key_transition keys[] = {
-        { 0x38, BASE_KEY_ALT, LIB_TRUE }, { scan, key, LIB_TRUE },
-        { scan, key, LIB_FALSE }, { 0x38, BASE_KEY_ALT, LIB_FALSE }
+    static const key_transition keys[] = {
+        { 0x38, BASE_KEY_ALT, LIB_TRUE }, { 0x0fu, BASE_KEY_TAB, LIB_TRUE },
+        { 0x0fu, BASE_KEY_TAB, LIB_FALSE }, { 0x38, BASE_KEY_ALT, LIB_FALSE }
     };
     return x86_ibmpc_product_keyboard_release_ctrl_alt(context, sink) &&
         send_keys(context, sink, keys, sizeof(keys) / sizeof(keys[0]));
@@ -65,20 +64,17 @@ lib_bool x86_ibmpc_product_keyboard_handle_hotkey(emulator_machine *machine,
     *out = (emulator_session_command_result) { 0 };
     if (identifier == LIB_NULL) return LIB_FALSE;
     name = (const char *)identifier;
-    if (lib_text_compare(name, "pause-toggle") == 0) return LIB_FALSE;
     if (lib_text_compare(name, "release-window-mouse") == 0) {
         out->release_window_mouse = LIB_TRUE;
         return LIB_TRUE;
     }
+    if (lib_text_compare(name, "pause-toggle") == 0) return LIB_FALSE;
     if (state != EMULATOR_SESSION_MACHINE_RUNNING) return LIB_TRUE;
     if (lib_text_compare(name, "send-ctrl-alt-del") == 0)
         return x86_ibmpc_product_keyboard_submit_ctrl_alt_del(machine,
             x86_ibmpc_product_keyboard_deliver_input);
-    if (lib_text_compare(name, "send-alt-enter") == 0)
-        return x86_ibmpc_product_keyboard_submit_alt_key(machine,
-            x86_ibmpc_product_keyboard_deliver_input, 0x1cu, BASE_KEY_ENTER);
     if (lib_text_compare(name, "send-alt-tab") == 0)
-        return x86_ibmpc_product_keyboard_submit_alt_key(machine,
-            x86_ibmpc_product_keyboard_deliver_input, 0x0fu, BASE_KEY_TAB);
+        return x86_ibmpc_product_keyboard_submit_alt_tab(machine,
+            x86_ibmpc_product_keyboard_deliver_input);
     return LIB_TRUE;
 }

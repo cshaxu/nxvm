@@ -98,6 +98,22 @@ lib_status emulator_ui_request_monitor_line(emulator_ui *ui)
     }
     return fail_request ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
+const emulator_ui_selection *emulator_ui_get_selection(const emulator_ui *ui)
+{
+    static emulator_ui_selection selection;
+    (void)ui;
+    return &selection;
+}
+
+lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
+    const kvm_input_event *event, lib_bool *handled)
+{
+    (void)ui;
+    (void)event;
+    *handled = LIB_FALSE;
+    return LIB_STATUS_OK;
+}
+
 void emulator_ui_set_run_generation(emulator_ui *ui, lib_u32 generation)
 { (void)ui; lib_test_assert(generation == 1); }
 lib_status emulator_ui_apply_action(emulator_ui *ui, emulator_ui_action a, emulator_ui_state s)
@@ -149,7 +165,6 @@ static void runtime(void *p, emulator_session_machine_state a,
 static void public_session_contract(void)
 {
     emulator_session_options options = {
-        .display = EMULATOR_SESSION_DISPLAY_WINDOW,
         .console_control = LIB_TRUE,
         .machine = (emulator_machine *)&options,
         .command = { .open = opened, .submit_line = submitted, .note_runtime = runtime }
@@ -176,7 +191,7 @@ static void public_session_contract(void)
     fail_session_queue = LIB_FALSE;
     lib_test_assert(emulator_session_create(&session, &options) == LIB_STATUS_OK);
     lib_test_assert(session_allocations == session_releases + 1u && session->machine == options.machine &&
-        session->state.display == options.display && session->ui == LIB_NULL);
+        session->state.selection == LIB_NULL && session->ui == LIB_NULL);
     lib_test_assert(!emulator_session_run(session) && !emulator_session_run(LIB_NULL));
     lib_test_assert(emulator_session_bind_ui(LIB_NULL, (emulator_ui *)&options) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(emulator_session_bind_ui(session, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
@@ -332,7 +347,7 @@ int main(void)
         initial.command.reject_line = rejected;
         initial.command.submit_line = submitted;
         lib_test_assert(emulator_session_queue_initialize(&initial.queue));
-        emulator_session_state_initialize(&initial.state, EMULATOR_SESSION_DISPLAY_CONSOLE, 1);
+        emulator_session_state_initialize(&initial.state, &(emulator_ui_selection){ EMULATOR_UI_CONSOLE }, 1);
         runtime_notices = 0u;
         lib_test_assert(emulator_session_process_completed(&initial, &initial_event));
         lib_test_assert(initial.state.monitor_actual == EMULATOR_SESSION_MACHINE_STOPPED &&
@@ -354,7 +369,7 @@ int main(void)
     s.command.open = opened; s.command.reject_line = rejected;
     s.command.submit_line = submitted;
     lib_test_assert(emulator_session_queue_initialize(&s.queue));
-    emulator_session_state_initialize(&s.state, EMULATOR_SESSION_DISPLAY_WINDOW, 1);
+    emulator_session_state_initialize(&s.state, &(emulator_ui_selection){ EMULATOR_UI_WINDOW }, 1);
     emulator_session_state_note_runtime(&s.state, EMULATOR_SESSION_MACHINE_RUNNING);
     emulator_session_state_note_window(&s.state, 1);
     s.prompt_due = LIB_TRUE;

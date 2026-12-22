@@ -1,9 +1,9 @@
 #include "lib/types/test_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/input_interface.h"
-#include "lib/types/win32/window_interface.h"
-#include "lib/types/win32/console_interface.h"
-#include "lib/types/win32/sync_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_input_interface.h"
+#include "lib/types/os_window_interface.h"
+#include "lib/types/os_console_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/console/binding_interface.h"
 
 static lib_win32_bool LIB_WIN32_WINAPI failed_read(lib_win32_handle input, lib_win32_lpvoid bytes, lib_win32_dword length,

@@ -1,7 +1,7 @@
 #ifndef LIB_TYPES_WIN32_TEXT_H
 #define LIB_TYPES_WIN32_TEXT_H
 
-#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/os_scalar_interface.h"
 
 #define lib_win32_multi_byte_to_wide_char MultiByteToWideChar
 #define lib_win32_wide_char_to_multi_byte WideCharToMultiByte

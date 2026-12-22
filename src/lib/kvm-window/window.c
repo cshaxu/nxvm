@@ -95,6 +95,16 @@ lib_status kvm_window_release_mouse(kvm_window *window)
     return kvm_window_command(window, KVM_WINDOW_CONTROL_RELEASE_MOUSE, 0u);
 }
 
+lib_u64 kvm_window_source_identity(const kvm_window *window)
+{
+    return window->base.source_identity;
+}
+
+lib_status kvm_window_set_fullscreen(kvm_window *window, lib_bool fullscreen)
+{
+    return kvm_window_command(window, KVM_WINDOW_CONTROL_SET_FULLSCREEN, fullscreen != 0);
+}
+
 lib_status kvm_window_request_ack(kvm_window *window)
 {
     return kvm_window_command(window, KVM_WINDOW_CONTROL_REQUEST_ACK, 0u);

@@ -2,6 +2,7 @@
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
 #include "emulator/product/monitor_interface.h"
+#include "emulator/ui/ui_interface.h"
 #include "x86-ibmpc/product/command_interface.h"
 
 _Static_assert(EMULATOR_SESSION_PROMPT_CAPACITY >= X86_DEBUG_PROMPT_CAPACITY,
@@ -129,16 +130,18 @@ void x86_ibmpc_product_command_provider_note_runtime(void *opaque,
 }
 
 static const x86_ibmpc_product_hotkey x86_ibmpc_product_keyboard_builtin[] = {
-    {{"Ctrl+Alt+P", "pause or resume"},
-        {'P', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "pause-toggle"}},
-    {{"Ctrl+Alt+D", "send Ctrl+Alt+Del to the guest"},
-        {'D', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-ctrl-alt-del"}},
-    {{"Ctrl+Alt+F", "send Alt+Enter to the guest"},
-        {'F', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-alt-enter"}},
-    {{"Ctrl+Alt+T", "send Alt+Tab to the guest"},
-        {'T', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-alt-tab"}},
+    {{"Ctrl+Alt+I", "switch Console / Window"},
+        {'I', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, EMULATOR_UI_TOGGLE_INTERFACE, LIB_TRUE}},
+    {{"Ctrl+Alt+F", "toggle fullscreen (Window only)"},
+        {'F', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, EMULATOR_UI_TOGGLE_FULLSCREEN, LIB_TRUE}},
     {{"Ctrl+Alt+M", "release captured mouse"},
-        {'M', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "release-window-mouse"}}
+        {'M', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "release-window-mouse", LIB_FALSE}},
+    {{"Ctrl+Alt+P", "pause or resume"},
+        {'P', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE}},
+    {{"Ctrl+Alt+D", "send Ctrl+Alt+Del to the guest"},
+        {'D', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-ctrl-alt-del", LIB_FALSE}},
+    {{"Ctrl+Alt+T", "send Alt+Tab to the guest"},
+        {'T', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-alt-tab", LIB_FALSE}}
 };
 
 static lib_status x86_ibmpc_product_keyboard_register(kvm_hotkey_registry *registry,
@@ -175,9 +178,10 @@ lib_status x86_ibmpc_product_keyboard_configure(x86_ibmpc_product_command_contex
 
             if (index >= builtins && extensions->submit_hotkey == LIB_NULL)
                 return LIB_STATUS_INVALID_ARGUMENT;
-            status = x86_ibmpc_product_keyboard_register(&command->hotkey_registry,
-                &hotkey->registration);
+            kvm_hotkey_registry *registry = &command->hotkey_registry;
+            status = x86_ibmpc_product_keyboard_register(registry, &hotkey->registration);
             if (status != LIB_STATUS_OK) return status;
+            registry->entries[registry->count - 1u].on_release = hotkey->registration.on_release;
         }
         command->hotkey_help[index] = hotkey->help;
     }
@@ -187,7 +191,7 @@ lib_status x86_ibmpc_product_keyboard_configure(x86_ibmpc_product_command_contex
 }
 
 lib_status x86_ibmpc_product_command_initialize(x86_ibmpc_product_command_context *command,
-                                  emulator_machine *machine, emulator_session_display display,
+                                  emulator_machine *machine,
                                   const x86_ibmpc_product_command_extensions *extensions)
 {
     lib_status status;
@@ -202,7 +206,6 @@ lib_status x86_ibmpc_product_command_initialize(x86_ibmpc_product_command_contex
         .extension_commands = command->extensions.help,
         .submit_fixed = x86_ibmpc_product_command_submit_fixed,
         .submit_extension = x86_ibmpc_product_command_submit_extension};
-    (void)display;
     status = x86_ibmpc_product_keyboard_configure(command);
     if (status != LIB_STATUS_OK) return status;
     return x86_debug_create(&command->debug);

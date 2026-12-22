@@ -1,7 +1,7 @@
 #include "lib/types/test_interface.h"
 #include "lib/types/scalar_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/clock_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_clock_interface.h"
 static lib_i32 counter_ok = 1, frequency_ok = 1;
 static lib_win32_longlong counter_value = 123, frequency_value = 1000;
 static lib_u32 query_count;

@@ -1,10 +1,10 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/file_interface.h"
-#include "lib/types/win32/console_interface.h"
-#include "lib/types/win32/sync_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_file_interface.h"
+#include "lib/types/os_console_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/console/binding_interface.h"
 
 static const lib_win32_wchar *input;

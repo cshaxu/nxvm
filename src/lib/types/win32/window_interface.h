@@ -44,6 +44,7 @@ typedef WNDPROC lib_win32_wndproc;
 typedef CREATESTRUCTW lib_win32_createstructw;
 typedef PAINTSTRUCT lib_win32_paintstruct;
 typedef MONITORINFO lib_win32_monitorinfo;
+typedef WINDOWPLACEMENT lib_win32_window_placement;
 typedef MINMAXINFO lib_win32_minmaxinfo;
 typedef FARPROC lib_win32_farproc;
 typedef BOOL (WINAPI *lib_win32_is_window_arranged_proc)(HWND);
@@ -83,6 +84,7 @@ typedef BITMAPINFO lib_win32_bitmapinfo;
 #define lib_win32_get_window_text_a GetWindowTextA
 #define lib_win32_get_window_thread_process_id GetWindowThreadProcessId
 #define lib_win32_get_window_long_ptr_a GetWindowLongPtrA
+#define lib_win32_get_window_placement GetWindowPlacement
 #define lib_win32_get_window_rect GetWindowRect
 #define lib_win32_invalidate_rect InvalidateRect
 #define lib_win32_invert_rect InvertRect
@@ -117,6 +119,7 @@ typedef BITMAPINFO lib_win32_bitmapinfo;
 #define lib_win32_set_rect SetRect
 #define lib_win32_set_window_long_ptr_a SetWindowLongPtrA
 #define lib_win32_set_window_long_ptr_w SetWindowLongPtrW
+#define lib_win32_set_window_placement SetWindowPlacement
 #define lib_win32_set_window_pos SetWindowPos
 #define lib_win32_set_window_text_w SetWindowTextW
 #define lib_win32_show_window ShowWindow
@@ -154,7 +157,9 @@ typedef BITMAPINFO lib_win32_bitmapinfo;
 #define LIB_WIN32_SW_SHOW SW_SHOW
 #define LIB_WIN32_SW_HIDE SW_HIDE
 #define LIB_WIN32_SMTO_ABORT_IF_HUNG SMTO_ABORTIFHUNG
+#define LIB_WIN32_SWP_FRAMECHANGED SWP_FRAMECHANGED
 #define LIB_WIN32_SWP_NOACTIVATE SWP_NOACTIVATE
+#define LIB_WIN32_SWP_NOSIZE SWP_NOSIZE
 #define LIB_WIN32_SWP_NOMOVE SWP_NOMOVE
 #define LIB_WIN32_SWP_NOZORDER SWP_NOZORDER
 #define LIB_WIN32_WM_APP WM_APP
@@ -199,11 +204,7 @@ typedef BITMAPINFO lib_win32_bitmapinfo;
 #define LIB_WIN32_WMSZ_TOP WMSZ_TOP
 #define LIB_WIN32_WMSZ_TOPLEFT WMSZ_TOPLEFT
 #define LIB_WIN32_WMSZ_TOPRIGHT WMSZ_TOPRIGHT
-#define LIB_WIN32_WS_CAPTION WS_CAPTION
-#define LIB_WIN32_WS_MAXIMIZEBOX WS_MAXIMIZEBOX
-#define LIB_WIN32_WS_MINIMIZEBOX WS_MINIMIZEBOX
-#define LIB_WIN32_WS_OVERLAPPED WS_OVERLAPPED
-#define LIB_WIN32_WS_SYSMENU WS_SYSMENU
-#define LIB_WIN32_WS_THICKFRAME WS_THICKFRAME
+#define LIB_WIN32_WS_OVERLAPPEDWINDOW WS_OVERLAPPEDWINDOW
+#define LIB_WIN32_WS_POPUP WS_POPUP
 
 #endif

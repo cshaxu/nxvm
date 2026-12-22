@@ -1,7 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/process_interface.h"
 #include "lib/console-broker/win32/backend.h"
-#include "lib/types/win32/text_interface.h"
+#include "lib/types/os_text_interface.h"
 
 /* This is a liveness boundary, not an input debounce or product timer.
  * Normal cancellation completes immediately.  If the native Console does not

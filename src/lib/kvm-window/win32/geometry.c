@@ -1,4 +1,4 @@
-#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/os_scalar_interface.h"
 #include "lib/kvm-window/win32/geometry.h"
 #include "lib/kvm-window/win32/context.h"
 
@@ -283,6 +283,49 @@ void win32_window_scale_zoom(lib_win32_hwnd window,
         context->geometry.scale_source = context->surface.width;
     }
     if (status != LIB_STATUS_OK) kvm_component_fail(&context->component->base, status);
+}
+
+static lib_bool win32_window_enter_fullscreen(lib_win32_hwnd window, kvm_win32_window_context *context)
+{
+    lib_win32_monitorinfo info = { .cbSize = sizeof(info) };
+    lib_win32_hmonitor monitor = lib_win32_monitor_from_window(window, LIB_WIN32_MONITOR_DEFAULTTONEAREST);
+    context->windowed.length = sizeof(context->windowed);
+    if (!lib_win32_get_monitor_info_a(monitor, &info) ||
+        !lib_win32_get_window_placement(window, &context->windowed)) return LIB_FALSE;
+    context->fullscreen = LIB_TRUE;
+    if (lib_win32_is_zoomed(window)) lib_win32_show_window(window, LIB_WIN32_SW_RESTORE);
+    lib_win32_long_ptr style = lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE);
+    if (!lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE,
+            (style & ~LIB_WIN32_WS_OVERLAPPEDWINDOW) | LIB_WIN32_WS_POPUP)) return LIB_FALSE;
+    lib_win32_rect bounds = info.rcMonitor;
+    return lib_win32_set_window_pos(window, LIB_NULL, bounds.left, bounds.top,
+        bounds.right - bounds.left, bounds.bottom - bounds.top, LIB_WIN32_SWP_FRAMECHANGED);
+}
+
+static lib_bool win32_window_leave_fullscreen(lib_win32_hwnd window, kvm_win32_window_context *context)
+{
+    lib_win32_long_ptr style = lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE);
+    if (!lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE,
+            (style & ~LIB_WIN32_WS_POPUP) | LIB_WIN32_WS_OVERLAPPEDWINDOW) ||
+        !lib_win32_set_window_placement(window, &context->windowed) ||
+        !lib_win32_set_window_pos(window, LIB_NULL, 0, 0, 0, 0, LIB_WIN32_SWP_FRAMECHANGED |
+            LIB_WIN32_SWP_NOACTIVATE | LIB_WIN32_SWP_NOMOVE | LIB_WIN32_SWP_NOSIZE |
+            LIB_WIN32_SWP_NOZORDER)) return LIB_FALSE;
+    context->fullscreen = LIB_FALSE;
+    if (!win32_window_adaptive(context))
+        win32_window_resize_client(window, context, context->surface.width, context->surface.height, LIB_TRUE);
+    return LIB_TRUE;
+}
+
+lib_bool win32_window_toggle_fullscreen(lib_win32_hwnd window, kvm_win32_window_context *context)
+{
+    /* Native placement sends synchronous size messages. Report only settled bounds. */
+    lib_bool moving = context->geometry.moving;
+    context->geometry.moving = LIB_TRUE;
+    lib_bool ok = context->fullscreen ? win32_window_leave_fullscreen(window, context) :
+        win32_window_enter_fullscreen(window, context);
+    context->geometry.moving = moving;
+    return ok;
 }
 
 #define WIN32_WINDOW_DEFAULT_WIDTH 680

@@ -1,8 +1,8 @@
 #include "lib/types/test_interface.h"
 #include "lib/types/text_interface.h"
-#include "lib/types/win32/file_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/text_interface.h"
+#include "lib/types/os_file_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_text_interface.h"
 
 static lib_u32 stage, handle_closes, descriptor_closes, opens;
 static lib_bool writable;

@@ -9,6 +9,7 @@ typedef struct kvm_hotkey_registration {
     base_key key;
     lib_u8 modifiers;
     lib_u8 identifier[KVM_HOTKEY_IDENTIFIER_CAPACITY];
+    lib_bool on_release; /* Consume repeats and emit once on the trigger break. */
 } kvm_hotkey_registration;
 
 typedef struct kvm_hotkey_registry {
@@ -26,6 +27,7 @@ typedef struct kvm_hotkey_held_key {
     kvm_input_event make;
     kvm_hotkey_key_state state;
     lib_bool allow_replay;
+    const kvm_hotkey_registration *deferred;
 } kvm_hotkey_held_key;
 
 typedef struct kvm_hotkey_matcher {

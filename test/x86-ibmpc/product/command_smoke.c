@@ -1,6 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
+#include "emulator/ui/ui_interface.h"
 #include "x86-ibmpc/product/command_interface.h"
 #include "x86-ibmpc/product/command_provider_interface.h"
 
@@ -17,6 +18,46 @@ static lib_bool fixture_hotkey(void *context, emulator_machine *machine,
     ++hotkey_submissions;
     out->release_window_mouse = LIB_TRUE;
     return LIB_TRUE;
+}
+
+static lib_bool capture_input(void *context, const kvm_input_event *event)
+{
+    *(kvm_input_event *)context = *event;
+    return LIB_TRUE;
+}
+
+static lib_bool check_hotkey_order(const char *text)
+{
+    for (const char *key = "IFMPDT"; *key; ++key) {
+        text = lib_text_find_substring(text, "  Ctrl+Alt+");
+        if (text == LIB_NULL) return LIB_FALSE;
+        text += sizeof("  Ctrl+Alt+") - 1u;
+        if (*text++ != *key) return LIB_FALSE;
+    }
+    return LIB_TRUE;
+}
+
+static lib_bool check_chords(const kvm_hotkey_registry *registry)
+{
+    kvm_hotkey_matcher matcher;
+    kvm_input_event key = { .type = KVM_EVENT_KEY,
+        .data.key = { .key = BASE_KEY_ENTER, .scan_code = 0x1c, .pressed = LIB_TRUE,
+            .modifiers = BASE_KEY_MODIFIER_ALT } };
+    kvm_hotkey_matcher_initialize(&matcher, registry);
+    kvm_input_event received = {0};
+    lib_bool ok = kvm_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
+        received.type == KVM_EVENT_KEY && received.data.key.key == BASE_KEY_ENTER;
+    key.data.key.key = 'F';
+    key.data.key.scan_code = 0x21;
+    key.data.key.modifiers |= BASE_KEY_MODIFIER_CONTROL;
+    ok = ok && kvm_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
+        received.type == KVM_EVENT_KEY && received.data.key.key == BASE_KEY_ENTER;
+    key.data.key.pressed = LIB_FALSE;
+    ok = ok && kvm_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
+        received.type == KVM_EVENT_HOTKEY &&
+        lib_text_compare((const char *)received.data.hotkey.identifier, EMULATOR_UI_TOGGLE_FULLSCREEN) == 0;
+    kvm_hotkey_matcher_discard(&matcher);
+    return ok;
 }
 
 static lib_bool fixture_dispatch_hotkey(void *context, const kvm_input_event *event)
@@ -81,7 +122,7 @@ lib_i32 main(void)
         {"floppy eject", "fixture media command"}};
     static const x86_ibmpc_product_hotkey hotkeys[] = {
         {{"Ctrl+Alt+W", "fixture action"},
-            {'W', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "fixture-action"}},
+            {'W', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "fixture-action", LIB_FALSE}},
         {.help = {"Ctrl+Alt+O", "fixture App input"}}
     };
     x86_ibmpc_product_command_context command = {0};
@@ -102,7 +143,7 @@ lib_i32 main(void)
     };
 
     if (x86_ibmpc_product_command_provider_initialize(&unsupported,
-            (emulator_machine *)&unsupported, EMULATOR_SESSION_DISPLAY_CONSOLE,
+            (emulator_machine *)&unsupported,
             LIB_NULL, &provider) != LIB_STATUS_OK) return 14;
     provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED,
         "load \"state file.bin\"", &result);
@@ -113,7 +154,6 @@ lib_i32 main(void)
         lib_text_find_substring(result.text, "Ctrl+Alt+O") != LIB_NULL) return 19;
     x86_ibmpc_product_command_dispose(&unsupported);
     if (x86_ibmpc_product_command_provider_initialize(&command, (emulator_machine *)&command,
-            EMULATOR_SESSION_DISPLAY_CONSOLE,
             &extensions, &provider) != LIB_STATUS_OK) return 16;
     kvm_hotkey_matcher_initialize(&matcher, &command.hotkey_registry);
     const lib_bool delivered = kvm_hotkey_matcher_submit(&matcher,
@@ -121,32 +161,34 @@ lib_i32 main(void)
             .modifiers = BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, .pressed = LIB_TRUE}},
         fixture_dispatch_hotkey, &provider, LIB_TRUE);
     kvm_hotkey_matcher_discard(&matcher);
-    if (!delivered || hotkey_submissions != 1u || command.hotkey_registry.count != 6u) return 20;
+    if (!delivered || hotkey_submissions != 1u || command.hotkey_registry.count != 7u) return 20;
 
     conflicting = extensions;
     conflicting.hotkeys = &conflict;
     conflicting.hotkey_count = 1u;
     conflict.registration.key = 'D';
     if (x86_ibmpc_product_command_initialize(&unsupported, (emulator_machine *)&unsupported,
-            EMULATOR_SESSION_DISPLAY_CONSOLE, &conflicting) != LIB_STATUS_INVALID_STATE) return 21;
+            &conflicting) != LIB_STATUS_INVALID_STATE) return 21;
     conflict.registration = (kvm_hotkey_registration){
-        'W', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "pause-toggle"};
+        'W', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE};
     if (x86_ibmpc_product_command_initialize(&unsupported, (emulator_machine *)&unsupported,
-            EMULATOR_SESSION_DISPLAY_CONSOLE, &conflicting) != LIB_STATUS_INVALID_STATE) return 22;
+            &conflicting) != LIB_STATUS_INVALID_STATE) return 22;
     lib_memory_set(conflict.registration.identifier, 'X', sizeof(conflict.registration.identifier));
     if (x86_ibmpc_product_command_initialize(&unsupported, (emulator_machine *)&unsupported,
-            EMULATOR_SESSION_DISPLAY_CONSOLE, &conflicting) != LIB_STATUS_INVALID_ARGUMENT) return 31;
+            &conflicting) != LIB_STATUS_INVALID_ARGUMENT) return 31;
     conflict.registration.identifier[0] = 0;
     if (x86_ibmpc_product_command_initialize(&unsupported, (emulator_machine *)&unsupported,
-            EMULATOR_SESSION_DISPLAY_CONSOLE, &conflicting) != LIB_STATUS_INVALID_ARGUMENT) return 32;
+            &conflicting) != LIB_STATUS_INVALID_ARGUMENT) return 32;
 
     provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED, "help", &result);
-    if (lib_text_find_substring(result.text, "fixture action") == LIB_NULL ||
+    if (!check_hotkey_order(result.text) ||
+        lib_text_find_substring(result.text, "fixture action") == LIB_NULL ||
         lib_text_find_substring(result.text, "fixture App input") == LIB_NULL) return 23;
+    if (!check_chords(&command.hotkey_registry)) return 26;
     provider.open(provider.context, &result);
     if (lib_text_find_substring(result.text,
             "Control your virtual machine:") == LIB_NULL ||
-        lib_text_find_substring(result.text, "Ctrl+Alt+D") == LIB_NULL ||
+        !check_hotkey_order(result.text) ||
         lib_text_find_substring(result.text, "fixture information") == LIB_NULL ||
         lib_text_find_substring(result.text, "fixture media command") == LIB_NULL ||
         lib_text_find_substring(result.text, "save <file>") == LIB_NULL)

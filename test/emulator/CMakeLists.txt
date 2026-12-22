@@ -28,7 +28,7 @@ add_test(NAME emulator.test-boundaries COMMAND "${CMAKE_COMMAND}"
 
 shared_register_test(emulator session/sync emulator-session)
 shared_register_test(emulator session/session_queue_failure emulator-session)
-shared_register_test(emulator session/presentation_plan emulator-session)
+shared_register_test(emulator ui/presentation_plan emulator-ui)
 shared_register_test(emulator session/reconciler emulator-session)
 shared_register_test(emulator session/control_state_matrix emulator-session)
 shared_register_test(emulator session/control_reconciler emulator-session)

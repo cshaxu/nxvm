@@ -1,8 +1,8 @@
 #include "lib/types/memory_interface.h"
 #include "lib/console-broker/win32/backend.h"
-#include "lib/types/win32/file_interface.h"
-#include "lib/types/win32/window_interface.h"
-#include "lib/types/win32/text_interface.h"
+#include "lib/types/os_file_interface.h"
+#include "lib/types/os_window_interface.h"
+#include "lib/types/os_text_interface.h"
 
 static lib_win32_colorref console_broker_colorref_from_rgb(lib_u32 rgb)
 {

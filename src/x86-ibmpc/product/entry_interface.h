@@ -5,10 +5,9 @@
 #include "emulator/product/machine_interface.h"
 
 /* App has already interpreted its configuration. Product sees only the
- * choices required to compose Emulator Session/UI; this is not a Emulator UI
+ * choices required to compose Emulator Session/UI; this is not an Emulator UI
  * instance and Product remains its sole creator. */
 typedef struct x86_ibmpc_product_ui_options {
-    emulator_session_display display;
     lib_bool console_control;
     lib_bool keep_mouse_capture_on_unfocus;
     kvm_window_content_policy content_policy;

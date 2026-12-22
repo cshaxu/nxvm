@@ -3,7 +3,7 @@
 
 #include <limits.h>
 #include <unistd.h>
-#include "lib/types/linux/scalar_interface.h"
+#include "lib/types/os_scalar_interface.h"
 
 #define LIB_LINUX_SSIZE_MAX SSIZE_MAX
 #define lib_linux_readlink readlink

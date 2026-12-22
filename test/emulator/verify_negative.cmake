@@ -47,7 +47,7 @@ foreach(symbol IN ITEMS memset memcpy memmove memcmp memchr strlen strcmp
     reject("void probe(void) { ${symbol}(0); }\n" "" "Raw CRT vocabulary")
     reject("#define LEGACY_${symbol} ${symbol}\n" "" "Raw CRT vocabulary")
 endforeach()
-reject("#include \"lib/types/win32/sync_interface.h\"\n" "" "Noncanonical Emulator header path")
+reject("#include \"lib/types/win32/sync_interface.h\"\n" "" "Platform implementation is component-local")
 reject("#include \"emulator/session/session_interface.h\"\n" "" "Forbidden Emulator edge")
 reject("#include \"foreign/debug/protocol_interface.h\"\n" "" "Noncanonical Emulator include")
 reject("#include \"emulator/debug/debug_interface.h\"\n" "" "Unknown Emulator dependency")

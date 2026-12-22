@@ -2,14 +2,14 @@
 #define CONSOLE_BROKER_WIN32_BACKEND_H
 
 #include "lib/types/scalar_interface.h"
-#include "lib/types/win32/input_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/sync_interface.h"
+#include "lib/types/os_input_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/console/binding_interface.h"
 #include "lib/console-broker/console_backend.h"
 #include "lib/base/sync_interface.h"
 #include "lib/base/input_adapter_interface.h"
-#include "lib/types/win32/console_interface.h"
+#include "lib/types/os_console_interface.h"
 
 struct console_broker_backend {
     lib_win32_handle input;

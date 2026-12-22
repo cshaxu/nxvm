@@ -3,8 +3,8 @@
 #include "lib/types/memory_interface.h"
 #include "lib/base/sync.h"
 
-#include "lib/types/linux/sync_interface.h"
-#include "lib/types/linux/clock_interface.h"
+#include "lib/types/os_sync_interface.h"
+#include "lib/types/os_clock_interface.h"
 
 struct base_sync_mutex { lib_linux_pthread_mutex_t gate; };
 

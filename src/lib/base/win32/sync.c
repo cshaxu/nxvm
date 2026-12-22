@@ -1,8 +1,8 @@
 #include "lib/types/memory_interface.h"
-#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/os_scalar_interface.h"
 #include "lib/base/sync.h"
 
-#include "lib/types/win32/sync_interface.h"
+#include "lib/types/os_sync_interface.h"
 
 struct base_sync_event { lib_win32_handle handle; };
 struct base_sync_mutex { lib_win32_critical_section gate; };

@@ -7,8 +7,8 @@ static kvm_frame_exchange *frames;
 
 
 #ifdef _WIN32
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/sync_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/kvm-console/console.h"
 
 static lib_win32_long fail_wake;

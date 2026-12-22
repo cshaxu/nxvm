@@ -51,7 +51,7 @@ foreach(call IN ITEMS AllocConsole FreeConsole FillConsoleOutputCharacterW
         TerminateProcess puts fputs fputc rewind tmpfile exit abort)
     check_source("void f(void) { ${call}(0); }" "function/macro bypasses Types")
 endforeach()
-check_source("#include \"lib/types/win32/input_interface.h\"\nlib_win32_input_record *record;\nconst lib_win32_raw_input_device *device;\nlib_win32_uint *count;\n/* PINPUT_RECORD */\nconst char *text = \"PUINT\";" "")
+check_source("#include \"lib/types/os_input_interface.h\"\nlib_win32_input_record *record;\nconst lib_win32_raw_input_device *device;\nlib_win32_uint *count;\n/* PINPUT_RECORD */\nconst char *text = \"PUINT\";" "")
 file(REMOVE "${probe}/probe.c")
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DTEST_ROOTS=${probe}"
     -P "${CMAKE_CURRENT_LIST_DIR}/verify_types_boundary.cmake"

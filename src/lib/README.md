@@ -31,9 +31,8 @@ own the allocation and native lock directly, without an outer pointer wrapper.
 Cross-component contracts live at the component root and are named
 `*_interface.h`. All component `win32/` and `linux/` implementation files are
 accessible only from that component's corresponding platform implementation,
-not from a sibling component or a forwarding root header. The sole exception
-is `types/{win32,linux}`: these shared external declarations may be included
-by matching platform implementations. Application-facing
+not from a sibling component or a forwarding root header. Types exports selected declarations as `lib/types/os_<group>_interface.h`
+for platform implementations and native tests. Application-facing
 value and ownership APIs are distinct from the leaf-support contracts:
 `kvm-base/worker_interface.h`, `mailbox_interface.h`,
 `kvm-base/input_interface.h` serves only the KVM leaves;

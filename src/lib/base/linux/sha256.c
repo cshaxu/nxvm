@@ -58,15 +58,15 @@ lib_status base_sha256_create(base_sha256 **out)
     return LIB_STATUS_OK;
 }
 
-lib_status base_sha256_update(base_sha256 *h, const lib_u8 *bytes, lib_size count)
+lib_status base_sha256_update(base_sha256 *hash, const lib_u8 *bytes, lib_size count)
 {
-    h->bytes += count;
+    hash->bytes += count;
     while (count != 0) {
-        lib_size n = 64u - h->used;
+        lib_size n = 64u - hash->used;
         if (n > count) n = count;
-        lib_memory_copy(h->block + h->used, bytes, n);
-        h->used += (lib_u32)n; bytes += n; count -= n;
-        if (h->used == 64) { hash_block(h); h->used = 0; }
+        lib_memory_copy(hash->block + hash->used, bytes, n);
+        hash->used += (lib_u32)n; bytes += n; count -= n;
+        if (hash->used == 64) { hash_block(hash); hash->used = 0; }
     }
     return LIB_STATUS_OK;
 }

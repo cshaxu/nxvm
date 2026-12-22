@@ -1,9 +1,9 @@
 #include "lib/types/file_interface.h"
-#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/os_scalar_interface.h"
 #include "lib/types/memory_interface.h"
 
-#include "lib/types/win32/file_interface.h"
-#include "lib/types/win32/text_interface.h"
+#include "lib/types/os_file_interface.h"
+#include "lib/types/os_text_interface.h"
 
 #include "lib/storage/file.h"
 

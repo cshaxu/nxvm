@@ -33,6 +33,24 @@ static kvm_frame_exchange *fake_exchange(emulator_machine *machine)
 #undef emulator_machine_frame_exchange
 #undef emulator_machine_console_exchange
 
+const emulator_ui_selection *emulator_ui_get_selection(const emulator_ui *ui)
+{
+    static emulator_ui_selection selection;
+    (void)ui;
+    return &selection;
+}
+
+static lib_status hotkey_status;
+
+lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
+    const kvm_input_event *event, lib_bool *handled)
+{
+    (void)ui;
+    (void)event;
+    *handled = LIB_TRUE;
+    return hotkey_status;
+}
+
 void emulator_ui_set_run_generation(emulator_ui *ui, lib_u32 run)
 { (void)ui; lib_test_assert(run == current_run); }
 lib_status emulator_ui_apply_action(emulator_ui *ui, emulator_ui_action action, emulator_ui_state state)
@@ -108,6 +126,10 @@ static void check_window_control(void)
     lib_test_assert(emulator_session_complete_runtime(&session,
         EMULATOR_SESSION_MACHINE_RESET_COMPLETED));
     lib_test_assert(emulator_session_handle_kvm_input(&session, &event) && calls == 2u);
+    event.type = KVM_EVENT_HOTKEY;
+    lib_test_assert(emulator_session_handle_kvm_input(&session, &event));
+    hotkey_status = LIB_STATUS_LIMIT_EXCEEDED;
+    lib_test_assert(!emulator_session_handle_kvm_input(&session, &event));
 }
 
 int main(void)
@@ -124,7 +146,7 @@ int main(void)
     /* Opaque handles are never dereferenced by the fakes. */
     session.machine = (emulator_machine *)&current_run;
     session.ui = (emulator_ui *)&current_run;
-    emulator_session_state_initialize(&session.state, EMULATOR_SESSION_DISPLAY_CONSOLE, 0);
+    emulator_session_state_initialize(&session.state, &(emulator_ui_selection){ EMULATOR_UI_CONSOLE }, 0);
     emulator_session_state_note_runtime(&session.state, EMULATOR_SESSION_MACHINE_RUNNING);
     emulator_session_state_note_vm_console(&session.state, 1);
     emulator_session_state_note_current_console(&session.state, 1);
@@ -181,7 +203,7 @@ int main(void)
     /* First consumption may already be near wrap; zero is never a frame. */
     {
         emulator_session_state state;
-        emulator_session_state_initialize(&state, EMULATOR_SESSION_DISPLAY_WINDOW, 1);
+        emulator_session_state_initialize(&state, &(emulator_ui_selection){ EMULATOR_UI_WINDOW }, 1);
         lib_test_assert(!emulator_session_state_note_frame(&state, 0u, 1));
         lib_test_assert(emulator_session_state_note_frame(&state, LIB_UINT32_MAX, 0));
         lib_test_assert(emulator_session_state_note_frame(&state, 1u, 1));

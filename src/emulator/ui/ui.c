@@ -14,6 +14,8 @@ typedef struct emulator_ui_input_context {
 } emulator_ui_input_context;
 
 struct emulator_ui {
+    emulator_ui_selection selection;
+    lib_bool fullscreen;
     lib_console *monitor;
     console_broker *broker;
     kvm_window *window;
@@ -129,7 +131,7 @@ static lib_status emulator_ui_create_window(emulator_ui *ui, emulator_ui_state s
     lib_atomic_i32_store_explicit(&ui->window_live, 1,
         LIB_MEMORY_ORDER_SEQ_CST);
     ui->window_delivered_frame_sequence = 0u;
-    return LIB_STATUS_OK;
+    return ui->fullscreen ? kvm_window_set_fullscreen(ui->window, LIB_TRUE) : LIB_STATUS_OK;
 }
 
 static lib_status emulator_ui_create_console(emulator_ui *ui)
@@ -150,6 +152,30 @@ static lib_status emulator_ui_create_console(emulator_ui *ui)
     return status;
 }
 
+const emulator_ui_selection *emulator_ui_get_selection(const emulator_ui *ui)
+{
+    return &ui->selection;
+}
+
+lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
+    const kvm_input_event *event, lib_bool *handled)
+{
+    const char *id = (const char *)event->data.hotkey.identifier;
+    *handled = LIB_TRUE;
+    if (lib_text_compare(id, EMULATOR_UI_TOGGLE_INTERFACE) == 0) {
+        ui->selection = ui->selection == EMULATOR_UI_CONSOLE ? EMULATOR_UI_WINDOW : EMULATOR_UI_CONSOLE;
+    } else if (lib_text_compare(id, EMULATOR_UI_TOGGLE_FULLSCREEN) == 0) {
+        if (ui->window && event->source_identity == kvm_window_source_identity(ui->window)) {
+            lib_status status = kvm_window_set_fullscreen(ui->window, !ui->fullscreen);
+            if (status == LIB_STATUS_OK) ui->fullscreen = !ui->fullscreen;
+            return status;
+        }
+    } else {
+        *handled = LIB_FALSE;
+    }
+    return LIB_STATUS_OK;
+}
+
 lib_status emulator_ui_create(emulator_ui **out_ui, const emulator_ui_options *options)
 {
     emulator_ui *ui;
@@ -166,6 +192,7 @@ lib_status emulator_ui_create(emulator_ui **out_ui, const emulator_ui_options *o
     ui->window_input.ui = ui;
     ui->console_input.ui = ui;
     ui->console_input.vm_console = LIB_TRUE;
+    ui->selection = EMULATOR_UI_CONSOLE;
     ui->options = *options;
     status = lib_console_create(&ui->monitor);
     if (status == LIB_STATUS_OK)

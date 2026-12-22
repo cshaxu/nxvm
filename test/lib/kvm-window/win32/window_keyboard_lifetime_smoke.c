@@ -1,9 +1,9 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/input_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_input_interface.h"
 #include "lib/kvm-window/window.h"
-#include "lib/types/win32/window_interface.h"
+#include "lib/types/os_window_interface.h"
 #include "lib/kvm-window/win32/input.h"
 /* Execute this message adapter without owning desktop focus. */
 /* Modifiers are controlled, not read from the user's live keyboard. */
