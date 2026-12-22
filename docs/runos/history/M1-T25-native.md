@@ -366,7 +366,7 @@ No new dependency into an App or alternate decode implementation.
 Public Machine ABI unchanged. Diagnostic artifacts cleared except
 measurements, source and screenshots. S5 hands open defects to S6.
 
-## S6 startup correction in progress
+## S6 startup correction
 
 P1 27c7ee083. P2 57c5deca5. Both new installations had a 30 s
 NTLDR menu. Changed only its timeout to zero on detached installed
@@ -537,3 +537,67 @@ No second display device. Preserve stock fallback and both installed disks.
 
 No imported material retained. Temporary extracts cleared, 278 GiB free.
 App and test delta zero. Release unchanged. T25 open.
+
+### S7 optional RunVid
+
+P1 794c1dd7c admitted a second driver on the same ATI PCI function.
+P2 8ee470d22 added the optional guest kit, read-only FDC, matching
+ACPI resources and the MMIO aperture signature. Without the kit the
+board stays unchanged. No disk inspection, alternate PCI ID or automatic
+installation. Follow the [manual steps](../README.md#optional-runvid-for-windows-2000-and-xp).
+This x86 VideoPort driver reuses FRAMEBUF and the existing aperture,
+one fixed 1280x1024x32 mode. No ATI blitter, overlay or 3D claim for it.
+
+XP initially lacked A: with only the CMOS change. With PNP0700 both
+guests installed from A: through Device Manager in Overlay, restarted,
+reported RunOS Enhanced Display at 32 bits, opened Start and reached S5.
+On Overlay exit both original hashes matched and both stock desktops
+returned. The owner then authorized permanent installation without
+backups on both installed samples. No HAL changes or edits to Setup
+media. The direct SP2 controller missed the boot prompt. Reattached to
+the live desktop, finished installation, confirmed S5 and quit normally.
+Retain that controller failure separately from the cold timings.
+
+Serial cold starts on P2 without the floppy, Overlay, normal animation.
+Seconds from process creation to the first visible menu. Last columns
+in ms, first open then median of nine more open and close operations.
+
+| Guest | Driver | Logo | Mode | Start | First | Open | Close |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | ATI | 1.047 | 6.953 | 10.000 | 83.085 | 29.695 | 10.067 |
+| XP | RunVid | 1.047 | 4.844 | 7.063 | 234.477 | 10.413 | 10.447 |
+| SP2 | ATI | 3.422 | 11.797 | 19.219 | 372.705 | 40.472 | 10.728 |
+| SP2 | RunVid | 3.234 | 9.156 | 17.500 | 365.235 | 28.990 | 9.928 |
+
+SP2 taskbar-only calibration sent input before icons appeared and
+timed out after 4 s. Rejected. Inspected the completed desktop and
+matched the exact icon and Start strip before sending input. The 4 s
+delay after the first close in every run belongs to the harness.
+SP2 stock first desktop detection was 110 ms later than S6 and first
+open cost 74 ms more. No stable regression or speedup inferred from
+that variation. XP first open worsened despite earlier availability.
+
+One sample per installed path. Start improved 29.4% and 8.9% at the
+same geometry, SP2 also changed from 16 to 32 bits. Both miss the
+800x600 T24 minima by 0.610 and 6.907 s. SP2 retains APIC costs.
+No isolated DDC speedup or historical parity claim. Carry first-input
+latency, APIC and matched measurements to paired performance. Keep
+original Setup automatic ATI support independent of this optional kit.
+
+RunOS Windows Large run-13073eb9-d1cd-4c86-a900-9801471a5f58 passed
+52.794 s, build 14.702, tests 28.214. Measured P2 preview SHA-256
+813a78a502d9dea6b84c75ce95427f5feb21ae973dc69800ed44433a41431013.
+P3 f4c144720 updated only SP2 media and pixel pins after maintenance
+plus the mandatory preview refresh. Medium run-fcb9514b-9b46-4bd6-b6f8-650c47337750
+passed 48.213 s, build 6.979, tests 28.020. Both covered all 21
+RunOS integrations, no other App. Release 768905 bytes, SHA-256
+bbb1aeb5e8db1bf8599ca9042375ced2eb298c4963d12346c63c538e9a19df21.
+Nine differing bytes confined to PE timestamp, checksum and build time.
+
+P4 review. T24 exit to S7 source +1072/-129, tests +342/-48.
+S7 source +360/-22. No Machine ABI, frozen component or other App
+change. No duplicate display owner or fallback. Optional kit discovery
+and firmware branching stay outside the frame loop. Retain real guest
+and BAR checks separately. Five disks, 277.51 GiB free. Cleared probes,
+raw frames and temporary copies. RunOS retains logs and PNG evidence,
+plus the local driver kit until superseded. T25 display scope closed.

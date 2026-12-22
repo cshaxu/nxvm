@@ -149,8 +149,7 @@ For pre-NT qualification run Node on test/app-runos/integration/product/qualify.
 
 ### Windows 2000 Professional SP2 OEM preview
 
-For the preinstalled desktop, use the installed fixed VHD from the
-Standard PC installation. Put it beside runos.exe and the two pinned
+The current local ACPI samples already have RunVid installed. Put it beside runos.exe and the two pinned
 firmware files. In the adjacent runos.ini use
 
 ```ini
@@ -164,6 +163,33 @@ Windows 2000 startup logo and progress bar. The installed default uses
 /fastdetect with zero menu timeout. The isolated local sample signs in
 automatically as Administrator with a blank password. Keep it offline.
 Ctrl+Alt+P pauses. Resume from the monitor with r and Enter.
-The [installed Standard PC sample](history/M1-T23-xp.md#s16-installed-disk-maintenance) has Windows 2000 APM enabled. Use Shut down and wait for the monitor to report APM power off and Machine stopped. XP reports ACPI S5. Quit with q and Enter. See the
+The [previous Standard PC sample](history/M1-T23-xp.md#s16-installed-disk-maintenance) used APM. Current Windows 2000 and XP samples report ACPI S5 after Shut down. See the
 [desktop evidence](history/M1-T8-sp2.md) for the original installation.
 No Windows disk, installation source or credentials ship with the preview.
+
+### Optional RunVid for Windows 2000 and XP
+
+Fresh Setup uses the stock ATI driver without this kit. Both maintained local samples already use RunVid and need no floppy. Keep the same PCI card and choose
+winxp_installed.vhd or win2k_installed.vhd in the example above.
+Build the optional disk from the repository root in CMD with the
+32-bit MinGW-w64 DDK toolchain, CMake and Node available.
+
+```cmd
+cd build
+cmake -P ..\tools\runos\runvid.cmake
+cd ..
+```
+
+With RunOS stopped, put build/runvid/runvid.img beside runos.exe.
+This adds a read-only A: on the next launch. Use Overlay for a trial.
+In the guest Device Manager open the ATI adapter, Driver, Update Driver.
+Select the driver manually, Have Disk, A:\runvid.inf, RunOS Enhanced
+Display. The unsigned x86 miniport is only for this virtual machine.
+Never install it on the host. Restart Windows inside the same process.
+Check 1280x1024 True Color (32 bit) and the Start menu. This fixed
+framebuffer mode does not promise ATI acceleration, video overlay or 3D.
+
+Shut down and remove runvid.img. For a trial on a stock disk, exiting discards the Overlay installation
+and the next cold boot uses the original ATI driver. Removing the floppy
+alone would not uninstall a driver saved to writable storage.
+See [S7](history/M1-T25-native.md#s7-optional-runvid).
