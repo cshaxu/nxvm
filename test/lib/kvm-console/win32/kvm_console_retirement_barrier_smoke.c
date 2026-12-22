@@ -538,32 +538,28 @@ static void check_character_banks(void)
     /* Active extents retain fixed stride. Inactive cells are not converted
      * and cannot make an otherwise identical frame different. */
     const lib_u16 extents[][2] = { {1, 1}, {2, 2}, {80, 25}, {80, 50} };
+    lib_test_assert(test_console_frame_copy(&frame, &previous) == LIB_STATUS_OK);
+    for (lib_size cell = 0; cell < frame.base.capacity; ++cell)
+        frame.base.cells[cell] = (kvm_text_cell){67, 1, 5, 6, 0u};
+    lib_test_assert(test_console_frame_copy(&same, &frame) == LIB_STATUS_OK);
     for (lib_size extent = 0; extent < sizeof(extents) / sizeof(extents[0]); ++extent) {
-        lib_test_assert(test_console_frame_copy(&frame, &previous) == LIB_STATUS_OK);
-        frame.base.text_columns = extents[extent][0];
-        frame.base.text_rows = extents[extent][1];
-        for (lib_size row = 0; row < 50u; ++row)
-            for (lib_size column = 0; column < 80u; ++column)
-                frame.base.cells[row * 80u + column] = (kvm_text_cell){67, 1, 5, 6, 0u };
-        /* Copy the backing extent before reducing the logical viewport. */
-        lib_u32 rows = frame.base.text_rows;
-        frame.base.text_rows = 50u;
-        lib_test_assert(test_console_frame_copy(&same, &frame) == LIB_STATUS_OK);
-        same.base.text_rows = frame.base.text_rows = rows;
-        for (lib_size row = 0; row < 50u; ++row)
-            for (lib_size column = 0; column < 80u; ++column)
-                if (row >= frame.base.text_rows || column >= frame.base.text_columns)
-                    same.base.cells[row * 80u + column] = (kvm_text_cell){66, 0, 1, 2, 0u };
+        same.base.text_columns = frame.base.text_columns = extents[extent][0];
+        same.base.text_rows = frame.base.text_rows = extents[extent][1];
+        for (lib_size row = 0; row < 50u; ++row) {
+            for (lib_size column = 0; column < 80u; ++column) {
+                lib_size cell = row * 80u + column;
+                same.base.cells[cell] = row < frame.base.text_rows && column < frame.base.text_columns
+                    ? frame.base.cells[cell] : (kvm_text_cell){66, 0, 1, 2, 0u};
+            }
+        }
         lib_test_assert(kvm_console_publish_text_frame(&console, &frame, &same) == LIB_STATUS_OK);
         lib_test_assert(captured.cells_unchanged);
         lib_test_assert(captured.capacity == (lib_size)frame.base.text_rows * frame.base.text_columns);
-        for (lib_size row = 0; row < frame.base.text_rows; ++row) {
-            for (lib_size column = 0; column < frame.base.text_columns; ++column) {
-                lib_size cell = row * captured.stride + column;
-                lib_test_assert(captured.text[cell] == 0x2588);
-                lib_test_assert(captured.foreground[cell] == 5);
-                lib_test_assert(captured.background[cell] == 6);
-            }
+        lib_test_assert(captured.stride == frame.base.text_columns);
+        for (lib_size cell = 0; cell < captured.capacity; ++cell) {
+            lib_test_assert(captured.text[cell] == 0x2588);
+            lib_test_assert(captured.foreground[cell] == 5);
+            lib_test_assert(captured.background[cell] == 6);
         }
     }
     lib_test_assert(test_console_frame_copy(&frame, &previous) == LIB_STATUS_OK);

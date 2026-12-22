@@ -56,6 +56,9 @@ int main(void)
     {
         kvm_component_control taken;
         char oversized[KVM_WINDOW_TITLE_CAPACITY+1u];
+        lib_test_assert(kvm_window_set_title(&window, "") == LIB_STATUS_OK);
+        lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &taken));
+        lib_test_assert(taken.kind == KVM_WINDOW_CONTROL_SET_TITLE && taken.payload[0] == 0u);
         lib_memory_set(oversized,'x',sizeof(oversized));
         oversized[sizeof(oversized)-1u]='\0';
         lib_test_assert(kvm_window_set_title(&window,oversized)==LIB_STATUS_INVALID_ARGUMENT);
@@ -114,6 +117,8 @@ int main(void)
     kvm_component_control next;
     lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &next));
     lib_test_assert(next.kind == KVM_WINDOW_CONTROL_REQUEST_ACK);
+    for (index = 0u; index < sizeof(next.payload); ++index)
+        lib_test_assert(next.payload[index] == 0u);
     lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &next));
     lib_test_assert(next.kind == KVM_COMPONENT_CONTROL_STOP);
 

@@ -159,8 +159,8 @@ static void frozen_reset(void)
     set_frozen(LIB_TRUE);
     lib_test_assert(resets == 1u && count == 0u &&
         window.base.hotkey_matcher.held_count == 0u);
-    lib_test_assert(!context.keyboard_normalizer.pending_high_surrogate &&
-        !context.keyboard_normalizer.pending_repeat_count);
+    lib_test_assert(!context.input_state.keyboard_normalizer.pending_high_surrogate &&
+        !context.input_state.keyboard_normalizer.pending_repeat_count);
     set_frozen(LIB_FALSE);
     lib_test_assert(key('A', 0x1e, 1, 0));
     lib_test_assert(count == 1u && delivered[0].data.key.key == 'A');

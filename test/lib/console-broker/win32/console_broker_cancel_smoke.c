@@ -48,6 +48,7 @@ static lib_win32_dword LIB_WIN32_WINAPI exited_reader(void *context)
 #define lib_win32_flush_console_input_buffer flush
 #undef lib_win32_set_console_mode
 #define lib_win32_set_console_mode set_mode
+#include "lib/console-broker/win32/reader.c"
 #include "lib/console-broker/win32/console.c"
 
 static void receive(void *p, const lib_console_event *e)

@@ -59,7 +59,8 @@ int main(void)
         fail_init_step = failure; init_step = 0;
         base_sync_once = LIB_LINUX_PTHREAD_ONCE_INIT;
         base_sync_init_status = -1;
-        lib_test_assert(base_sync_platform_event_create(0, &events[0]) == LIB_STATUS_IO_ERROR);
+        events[0] = (void *)1;
+        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &events[0]) == LIB_STATUS_IO_ERROR);
         lib_test_assert(events[0] == LIB_NULL && live_conditions == 0 && live_attributes == 0);
     }
     base_sync_once = LIB_LINUX_PTHREAD_ONCE_INIT;

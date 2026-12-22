@@ -93,6 +93,8 @@ static lib_win32_hwnd LIB_WIN32_WINAPI no_foreground(void) { return LIB_NULL; }
 #define lib_win32_set_console_screen_buffer_size resize_buffer
 #define base_sync_mutex_create create_mutex
 #define base_sync_mutex_destroy destroy_mutex
+#include "lib/console-broker/win32/reader.c"
+#include "lib/console-broker/win32/output.c"
 #include "lib/console-broker/win32/console.c"
 #undef base_sync_mutex_create
 #undef base_sync_mutex_destroy

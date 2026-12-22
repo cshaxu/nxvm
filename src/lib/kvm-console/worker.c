@@ -1,4 +1,5 @@
 #include "lib/kvm-console/console.h"
+#include "lib/types/atomic_interface.h"
 
 static lib_bool kvm_console_emit_normalized(void *context, const kvm_input_event *event)
 {

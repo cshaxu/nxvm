@@ -133,6 +133,23 @@ static void rgb_coverage(void)
     kvm_component_mailboxes_destroy(&window.base.mailboxes);
 }
 
+/* Exercise every group alignment and the short tail, including padding.
+ * Each presented row has just one changed pixel. */
+static void sparse_damage(void)
+{
+    lib_u32 pixels[14] = {0};
+    lib_bool valid = LIB_FALSE;
+    kvm_window_rect changed;
+    lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 7u, 2u, 8u) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_render_frame(&frame.frame, pixels, 7, 2, &valid, &changed));
+    for (lib_u32 x = 0u; x < 7u; ++x) {
+        frame.data.graphics->pixels[8u + x] = x + 1u;
+        lib_test_assert(kvm_window_render_frame(&frame.frame, pixels, 7, 2, &valid, &changed));
+        lib_test_assert(changed.left == (lib_i32)x && changed.right == (lib_i32)x + 1 &&
+            changed.top == 1 && changed.bottom == 2 && pixels[7u + x] == x + 1u);
+    }
+}
+
 static void motion(void)
 {
     kvm_window_motion mouse = {0};
@@ -391,7 +408,7 @@ static void text_coverage(void)
 int main(void)
 {
     lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage), kvm_window_frame_retire) == LIB_STATUS_OK);
-    damage(); rgb_coverage(); motion(); rendering(); text_coverage();
+    damage(); rgb_coverage(); sparse_damage(); motion(); rendering(); text_coverage();
     kvm_frame_exchange_destroy(frames);
     kvm_window_frame_release(&frame);
     return 0;

@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/kvm-base/worker_interface.h"
 #include "lib/kvm-base/component.c"

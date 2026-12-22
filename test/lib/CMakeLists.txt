@@ -80,12 +80,12 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 shared_register_test(lib base/linux/keyboard_decode base)
 shared_register_test(lib base/linux/clock_failure types)
-shared_register_test(lib audio/pcm/linux/stream types base)
-shared_register_test(lib kvm-console/linux/component kvm-base console)
-shared_register_test(lib kvm-window/linux/component kvm-base)
+shared_register_test(lib audio/pcm/linux/stream audio-pcm)
+shared_register_test(lib kvm-console/linux/component kvm-console)
+shared_register_test(lib kvm-window/linux/component kvm-window)
 
 if(WIN32)
-    shared_register_test(lib storage/win32/file types base)
+    shared_register_test(lib storage/win32/file storage)
     shared_register_test(lib audio/pcm/win32/stream types base)
     shared_register_test(lib audio/midi/win32/output audio-midi)
     shared_register_test(lib console/lib_console_event_gate console)
@@ -93,7 +93,7 @@ if(WIN32)
     shared_register_test(lib console-broker/console_broker console)
     shared_register_test(lib base/win32/clock_failure types)
     shared_register_test(lib kvm-window/win32/modifier_state types user32)
-    shared_register_test(lib base/win32/keyboard_layout types user32)
+    shared_register_test(lib base/win32/keyboard_layout base user32)
     # Supply the Linux adapter before the Windows base archive resolves its platform hooks.
     target_sources(lib-test-base-linux-keyboard_decode PRIVATE "${LIB_ROOT}/base/linux/input.c")
     shared_register_test(lib base/win32/keyboard_decode base)
@@ -107,7 +107,7 @@ if(WIN32)
     foreach(probe IN ITEMS console-broker/win32/console_broker_reader_failure
             integration/console_broker_display
             console-broker/win32/broker_blocking_gate console-broker/win32/console)
-        shared_register_test(lib ${probe} console)
+        shared_register_test(lib ${probe} console-broker)
     endforeach()
     shared_register_test(lib console/console_blocking_gate console)
     target_sources(lib-test-integration-kvm_window_retirement PRIVATE kvm-window/win32/retirement.c)
@@ -124,29 +124,10 @@ if(WIN32)
             lib-test-kvm-window-win32-window_keyboard_lifetime)
         target_sources(${target} PRIVATE $<TARGET_OBJECTS:kvm-test-keyboard>)
     endforeach()
-    foreach(probe IN ITEMS kvm-console/win32/kvm_shutdown_failure kvm-window/win32/kvm_window_capture_contract
-            audio/pcm/stream console-broker/win32/console_broker_cancel)
-        string(REPLACE "/" "-" target "lib-test-${probe}")
-        string(REGEX REPLACE "/.*" "" component "${probe}")
-        set(fault_count 4)
-        if(component STREQUAL "audio")
-            set(component types base)
-            set(fault_count 1)
-        elseif(component STREQUAL "console-broker")
-            set(component console)
-            set(fault_count 1)
-        endif()
-        add_executable(${target} ${probe}_smoke.c)
-        target_link_libraries(${target} PRIVATE ${component})
-        target_compile_options(${target} PRIVATE "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
-        list(APPEND SHARED_LIB_TEST_TARGETS ${target})
-        file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/test/${target}")
-        add_test(NAME lib.${probe} COMMAND "${CMAKE_COMMAND}"
-            "-DPROGRAM=$<TARGET_FILE:${target}>" -DFAULT_COUNT=${fault_count}
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/lifetime.cmake")
-        set_tests_properties(lib.${probe} PROPERTIES LABELS "unit;lib" TIMEOUT 30
-            WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/test/${target}")
-    endforeach()
+    shared_register_test(lib kvm-console/win32/kvm_shutdown_failure kvm-console FAULT_COUNT 4)
+    shared_register_test(lib kvm-window/win32/kvm_window_capture_contract kvm-window FAULT_COUNT 4)
+    shared_register_test(lib audio/pcm/stream types base FAULT_COUNT 1)
+    shared_register_test(lib console-broker/win32/console_broker_cancel console-broker FAULT_COUNT 4)
     # Real native windows/consoles can affect the user's desktop even when hidden.
     set_property(TEST lib.integration/kvm_window_modal lib.integration/kvm_window_retirement
         lib.integration/console_broker_display APPEND PROPERTY LABELS desktop)
@@ -231,10 +212,7 @@ set_tests_properties(
 set_tests_properties(lib.test-boundaries-selftest lib.test-types-boundary-selftest
     PROPERTIES TIMEOUT 60)
 
-# This self-test intentionally configures several isolated negative layout
-# fixtures. It is a Lib-owned validation and may exceed the ordinary unit
-# timeout on a cold compiler cache, so keep its contract with the suite.
-set_tests_properties(lib.types-layout-selftest PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE)
+set_tests_properties(lib.types-layout-selftest PROPERTIES TIMEOUT 180 PROCESSORS 2 COST 30)
 shared_verify_test_registration(lib)
 
 # One suite-owned build entry for importing products.  CTest registration and

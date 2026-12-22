@@ -43,7 +43,6 @@ static lib_i32 close_descriptor(lib_i32 fd)
 #define lib_win32_close_handle close_handle
 #define lib_win32_close close_descriptor
 #include "lib/storage/win32/file.c"
-#include "lib/storage/file.c"
 
 int main(void)
 {

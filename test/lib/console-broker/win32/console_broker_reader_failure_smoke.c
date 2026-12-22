@@ -28,7 +28,7 @@ static lib_win32_dword LIB_WIN32_WINAPI failed_wait(lib_win32_dword count, const
 #undef lib_win32_wait_for_multiple_objects
 #define lib_win32_read_console_w failed_read
 #define lib_win32_wait_for_multiple_objects failed_wait
-#include "lib/console-broker/win32/console.c"
+#include "lib/console-broker/win32/reader.c"
 
 static lib_i32 failures;
 static void receive(void *context, const lib_console_event *event)

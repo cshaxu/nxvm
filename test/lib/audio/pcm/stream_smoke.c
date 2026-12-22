@@ -2,11 +2,8 @@
 #include "lib/audio/pcm/stream.h"
 #include "../../fixtures/lifetime_interface.h"
 
-
 struct audio_pcm_stream_platform {
     lib_i16 copied[AUDIO_PCM_STREAM_PLAY_BATCH * 2u];
-    lib_u32 queued;
-    lib_u32 writable;
     lib_u64 submitted;
     lib_u64 consumed;
 };
@@ -19,7 +16,6 @@ static lib_u32 detach_calls;
 static lib_status enqueue_status = LIB_STATUS_OK;
 static lib_status wait_status = LIB_STATUS_OK;
 static lib_status cancel_status = LIB_STATUS_OK;
-static lib_status clear_status = LIB_STATUS_OK;
 static lib_status gain_status = LIB_STATUS_OK;
 static lib_u16 observed_gains[2];
 static lib_u32 observed_gain_channels;
@@ -32,7 +28,6 @@ static lib_u32 total_enqueued_frames;
 static base_sync_event *tail_delivered;
 static base_sync_event *native_wait_entered;
 static base_sync_event *native_wait_release;
-static lib_bool native_wait_blocks;
 static lib_bool interrupt_prefix;
 static lib_status signal_status = LIB_STATUS_OK;
 static base_sync_event *failed_signal;
@@ -136,7 +131,7 @@ lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *pl
 {
     ++wait_calls;
     lib_test_assert(platform == &fake_platform);
-    if (native_wait_blocks != LIB_FALSE) {
+    if (native_wait_entered != LIB_NULL) {
         lib_test_assert(base_sync_event_signal(native_wait_entered) == LIB_STATUS_OK);
         lib_test_assert(base_sync_event_wait(native_wait_release, LIB_UINT32_MAX) ==
             BASE_SYNC_WAIT_SIGNALED);
@@ -160,9 +155,8 @@ lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, 
     *consumed = hold_consumption ? platform->consumed + consume_on_stop : platform->submitted;
     ++clear_calls;
     lib_test_assert(platform == &fake_platform);
-    platform->queued = 0u;
     platform->submitted = platform->consumed = 0u;
-    return clear_status;
+    return LIB_STATUS_OK;
 }
 
 lib_status audio_pcm_stream_platform_progress(audio_pcm_stream_platform *platform,
@@ -243,6 +237,21 @@ static void check_ring_wrap(void)
     }
 }
 
+static void create_native_wait(void)
+{
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
+        &native_wait_entered) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
+        &native_wait_release) == LIB_STATUS_OK);
+}
+
+static void destroy_native_wait(void)
+{
+    base_sync_event_destroy(native_wait_entered);
+    base_sync_event_destroy(native_wait_release);
+    native_wait_entered = native_wait_release = LIB_NULL;
+}
+
 static void control_completion_failure(void)
 {
     const lib_audio_pcm_stream_options options = {48000u, 2u};
@@ -271,11 +280,7 @@ static void control_completion_failure(void)
     {
         const lib_i16 samples[2] = {1, -1};
         lib_u32 accepted;
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
-            &native_wait_entered) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
-            &native_wait_release) == LIB_STATUS_OK);
-        native_wait_blocks = LIB_TRUE;
+        create_native_wait();
         lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
         lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 1u, &accepted) == LIB_STATUS_OK);
         lib_test_assert(accepted == 1u);
@@ -288,10 +293,7 @@ static void control_completion_failure(void)
         lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
         failed_signal = LIB_NULL;
         release_native_on_control_wait = LIB_FALSE;
-        native_wait_blocks = LIB_FALSE;
-        base_sync_event_destroy(native_wait_entered);
-        base_sync_event_destroy(native_wait_release);
-        native_wait_entered = native_wait_release = LIB_NULL;
+        destroy_native_wait();
     }
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
     failed_signal = stream->space;
@@ -306,14 +308,11 @@ int main(int argc, char **argv)
 {
     lib_audio_pcm_stream_options options = { 48000u, 2u };
     lib_audio_pcm_stream *stream = LIB_NULL;
-    base_sync_event *native_wait_entered_event = LIB_NULL;
-    base_sync_event *native_wait_release_event = LIB_NULL;
     lib_i16 samples[6] = { -1, 1, -2, 2, -3, 3 };
     lib_i16 submission[LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION * 2u] = { 0 };
     lib_u32 accepted = 99u, queued = 99u, writable = 99u;
     unsigned before_destroy_enqueue_calls;
     (void)argv;
-    check_ring_wrap();
     if (argc > 1) {
         lifetime_fault = 1u;
         attach_status = LIB_STATUS_IO_ERROR;
@@ -322,6 +321,7 @@ int main(int argc, char **argv)
         lib_test_assert(0);
     }
 
+    check_ring_wrap();
     lib_test_assert(lib_audio_pcm_stream_create(LIB_NULL, &stream) == LIB_STATUS_INVALID_ARGUMENT);
     options.sample_rate = 0u;
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_UNSUPPORTED);
@@ -377,27 +377,16 @@ int main(int argc, char **argv)
     lib_test_assert(lib_audio_pcm_stream_set_active(stream, LIB_FALSE) == LIB_STATUS_OK);
     lib_test_assert(clear_calls == 1u);
     lib_test_assert(lib_audio_pcm_stream_set_active(stream, LIB_TRUE) == LIB_STATUS_OK);
-    clear_status = LIB_STATUS_OK;
 
     /* Hold the native writer so clear must discard an unsubmitted tail. */
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
-        &native_wait_entered_event) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
-        &native_wait_release_event) == LIB_STATUS_OK);
-    native_wait_entered = native_wait_entered_event;
-    native_wait_release = native_wait_release_event;
-    native_wait_blocks = LIB_TRUE;
+    create_native_wait();
     wait_status = LIB_STATUS_LIMIT_EXCEEDED;
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_wait(native_wait_entered_event, 1000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(base_sync_event_wait(native_wait_entered, 1000u) == BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(lib_audio_pcm_stream_clear(stream) == LIB_STATUS_OK);
     lib_test_assert(total_enqueued_frames == 1030u);
-    native_wait_blocks = LIB_FALSE;
     wait_status = LIB_STATUS_OK;
-    native_wait_entered = LIB_NULL;
-    native_wait_release = LIB_NULL;
-    base_sync_event_destroy(native_wait_entered_event);
-    base_sync_event_destroy(native_wait_release_event);
+    destroy_native_wait();
     lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_OK);
     lib_test_assert(queued == 0u && writable == AUDIO_PCM_STREAM_QUEUE_CAPACITY);
 
@@ -427,19 +416,13 @@ int main(int argc, char **argv)
     /* Fill the producer FIFO while the native wait is held, then make the
      * write fail. A waiter must receive the terminal failure, never false
      * writable space or a silently discarded batch. */
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
-        &native_wait_entered_event) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
-        &native_wait_release_event) == LIB_STATUS_OK);
-    native_wait_entered = native_wait_entered_event;
-    native_wait_release = native_wait_release_event;
-    native_wait_blocks = LIB_TRUE;
+    create_native_wait();
     wait_status = LIB_STATUS_OK;
     enqueue_status = LIB_STATUS_OK;
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_wait(native_wait_entered_event, LIB_UINT32_MAX) ==
+    lib_test_assert(base_sync_event_wait(native_wait_entered, LIB_UINT32_MAX) ==
         BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
@@ -448,26 +431,16 @@ int main(int argc, char **argv)
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
     enqueue_status = LIB_STATUS_IO_ERROR;
-    lib_test_assert(base_sync_event_signal(native_wait_release_event) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_signal(native_wait_release) == LIB_STATUS_OK);
     lib_test_assert(lib_audio_pcm_stream_wait_writable(stream) == LIB_STATUS_IO_ERROR);
     lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_IO_ERROR);
-    native_wait_blocks = LIB_FALSE;
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK && stream == LIB_NULL);
-    native_wait_entered = LIB_NULL;
-    native_wait_release = LIB_NULL;
-    base_sync_event_destroy(native_wait_entered_event);
-    base_sync_event_destroy(native_wait_release_event);
+    destroy_native_wait();
 
     /* Destroy must interrupt a worker waiting for the native backend before
      * releasing that backend; it may not submit the retained batch afterwards. */
     enqueue_status = LIB_STATUS_OK;
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
-        &native_wait_entered_event) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
-        &native_wait_release_event) == LIB_STATUS_OK);
-    native_wait_entered = native_wait_entered_event;
-    native_wait_release = native_wait_release_event;
-    native_wait_blocks = LIB_TRUE;
+    create_native_wait();
     const lib_u32 destroy_counts[] = {1u, 512u, 1024u, 1025u, AUDIO_PCM_STREAM_QUEUE_CAPACITY};
     for (lib_size n = 0u; n < sizeof(destroy_counts) / sizeof(destroy_counts[0]); ++n) {
         lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
@@ -477,24 +450,20 @@ int main(int argc, char **argv)
             lib_test_assert(accepted == count);
             remaining -= accepted;
         }
-        lib_test_assert(base_sync_event_wait(native_wait_entered_event, LIB_UINT32_MAX) ==
+        lib_test_assert(base_sync_event_wait(native_wait_entered, LIB_UINT32_MAX) ==
             BASE_SYNC_WAIT_SIGNALED);
         before_destroy_enqueue_calls = enqueue_calls;
         cancel_status = LIB_STATUS_IO_ERROR;
         lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_IO_ERROR);
         lib_test_assert(stream != LIB_NULL && stream->worker != LIB_NULL &&
             stream->platform == &fake_platform);
-        lib_test_assert(base_sync_event_wait(native_wait_release_event, 0u) ==
+        lib_test_assert(base_sync_event_wait(native_wait_release, 0u) ==
             BASE_SYNC_WAIT_TIMED_OUT);
         cancel_status = LIB_STATUS_OK;
         lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK && stream == LIB_NULL);
         lib_test_assert(enqueue_calls == before_destroy_enqueue_calls);
     }
-    native_wait_blocks = LIB_FALSE;
-    native_wait_entered = LIB_NULL;
-    native_wait_release = LIB_NULL;
-    base_sync_event_destroy(native_wait_entered_event);
-    base_sync_event_destroy(native_wait_release_event);
+    destroy_native_wait();
     /* A backend cancellation after one accepted frame must retry only the
      * suffix, through the same worker and FIFO completion boundary. */
     delivered_count = 0u;
@@ -509,8 +478,7 @@ int main(int argc, char **argv)
     /* Fail the idle wait when flush wakes it: the caller must receive failure
      * and the worker must detach once, rather than retrying the failed wait. */
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
-        &native_wait_entered_event) == LIB_STATUS_OK);
-    idle_wait_entered = native_wait_entered_event;
+        &idle_wait_entered) == LIB_STATUS_OK);
     before_destroy_enqueue_calls = enqueue_calls;
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_wait(idle_wait_entered, LIB_UINT32_MAX) ==
@@ -521,8 +489,8 @@ int main(int argc, char **argv)
     lib_test_assert(idle_wait_calls == 1u && enqueue_calls == before_destroy_enqueue_calls);
     lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_IO_ERROR);
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK && stream == LIB_NULL);
+    base_sync_event_destroy(idle_wait_entered);
     idle_wait_entered = LIB_NULL;
-    base_sync_event_destroy(native_wait_entered_event);
     /* Rates are admitted by representation, not a fixed playback whitelist.
      * This fixture proves forwarding; the native fixture proves negotiation. */
     {

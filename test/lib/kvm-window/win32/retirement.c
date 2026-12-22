@@ -172,7 +172,7 @@ static void input_scenario(void)
 static void paint_scenario(void)
 {
     kvm_win32_window_context *ctx=win32_window_context(created);
-    if (!ctx->surface_dc) return; /* First wake consumes the copied frame. */
+    if (!ctx->surface.dc) return; /* First wake consumes the copied frame. */
     lib_win32_send_message_w(created,LIB_WIN32_WM_PAINT,0,0);
 }
 

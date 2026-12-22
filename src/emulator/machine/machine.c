@@ -1,5 +1,6 @@
 #include "emulator/machine/machine_interface.h"
 #include "emulator/machine/input_queue.h"
+#include "lib/types/atomic_interface.h"
 #include "lib/base/sync_interface.h"
 
 

@@ -2,11 +2,10 @@
 #define LIB_TYPES_LINUX_FILE_H
 
 #include <sys/file.h>
-#include <sys/types.h>
 #include <unistd.h>
 #include "lib/types/file_interface.h"
+#include "lib/types/linux/scalar_interface.h"
 
-typedef off_t lib_linux_off_t;
 #define lib_linux_flock flock
 #define lib_linux_fileno fileno
 #define lib_linux_fseeko fseeko

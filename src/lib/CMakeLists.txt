@@ -70,7 +70,8 @@ target_link_libraries(kvm-console PUBLIC types base console kvm-base)
 
 add_library(console-broker STATIC console-broker/console.c)
 if(WIN32)
-    target_sources(console-broker PRIVATE console-broker/win32/console.c)
+    target_sources(console-broker PRIVATE console-broker/win32/console.c
+        console-broker/win32/reader.c console-broker/win32/output.c)
 else()
     target_sources(console-broker PRIVATE console-broker/linux/console.c)
 endif()

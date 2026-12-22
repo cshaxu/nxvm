@@ -263,6 +263,13 @@ lib_status console_broker_replace(console_broker *broker,
     return status;
 }
 
+static lib_bool console_broker_line_binding_matches_locked(const console_broker *broker,
+    const lib_console *expected)
+{
+    return !broker->broken && broker->current == expected &&
+        broker->current_mode == CONSOLE_BROKER_COOKED_LINES;
+}
+
 lib_status console_broker_request_cooked_line(console_broker *broker,
     lib_console *expected_current)
 {
@@ -271,12 +278,8 @@ lib_status console_broker_request_cooked_line(console_broker *broker,
     if (broker == LIB_NULL || expected_current == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     console_broker_backend_lock_transaction(broker->backend);
-    if (broker->broken || broker->current != expected_current ||
-        broker->current_mode != CONSOLE_BROKER_COOKED_LINES) {
-        console_broker_backend_unlock_transaction(broker->backend);
-        return LIB_STATUS_INVALID_STATE;
-    }
-    status = console_broker_backend_request_cooked_line(broker->backend);
+    status = console_broker_line_binding_matches_locked(broker, expected_current) ?
+        console_broker_backend_request_cooked_line(broker->backend) : LIB_STATUS_INVALID_STATE;
     console_broker_backend_unlock_transaction(broker->backend);
     return status;
 }
@@ -289,13 +292,10 @@ lib_status console_broker_cancel_cooked_line(console_broker *broker,
     if (broker == LIB_NULL || expected_current == LIB_NULL || out_completed == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     console_broker_backend_lock_transaction(broker->backend);
-    if (broker->broken || broker->current != expected_current ||
-        broker->current_mode != CONSOLE_BROKER_COOKED_LINES) {
-        console_broker_backend_unlock_transaction(broker->backend);
-        return LIB_STATUS_INVALID_STATE;
-    }
-    status = console_broker_backend_cancel_cooked_line(broker->backend, out_completed);
-    if (status != LIB_STATUS_OK) broker->broken = LIB_TRUE;
+    if (console_broker_line_binding_matches_locked(broker, expected_current)) {
+        status = console_broker_backend_cancel_cooked_line(broker->backend, out_completed);
+        if (status != LIB_STATUS_OK) broker->broken = LIB_TRUE;
+    } else status = LIB_STATUS_INVALID_STATE;
     console_broker_backend_unlock_transaction(broker->backend);
     return status;
 }

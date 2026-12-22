@@ -1,5 +1,4 @@
 #include "lib/types/test_interface.h"
-#include "lib/kvm-console/console.c"
 #include "lib/kvm-console/linux/component.c"
 
 static lib_bool input(void *context, const kvm_input_event *event)

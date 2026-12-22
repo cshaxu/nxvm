@@ -74,6 +74,4 @@ static inline void *lib_reallocate(void *memory, lib_size byte_count)
 static inline void lib_release(void *memory)
 { free(memory); }
 
-#include "lib/types/atomic_interface.h"
-
 #endif

@@ -81,6 +81,7 @@ int main(void)
     char directory[4096];
     char unchanged[] = "unchanged";
     lib_test_assert(base_process_executable_directory(directory, sizeof(directory)) == LIB_STATUS_OK);
+    lib_test_assert(base_process_executable_directory(LIB_NULL, sizeof(directory)) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(directory[0] != '\0');
     lib_test_assert(base_process_executable_directory(unchanged, 1u) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_text_compare(unchanged, "unchanged") == 0);

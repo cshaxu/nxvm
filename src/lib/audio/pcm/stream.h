@@ -1,6 +1,7 @@
 #ifndef LIB_AUDIO_PCM_STREAM_H
 #define LIB_AUDIO_PCM_STREAM_H
 
+#include "lib/types/atomic_interface.h"
 #include "lib/audio/pcm/stream_interface.h"
 #include "lib/base/sync_interface.h"
 

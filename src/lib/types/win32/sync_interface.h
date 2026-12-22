@@ -4,6 +4,7 @@
 /* Win32 event, thread and wait declarations. */
 #include <windows.h>
 
+typedef LPTHREAD_START_ROUTINE lib_win32_thread_start_routine;
 typedef CRITICAL_SECTION lib_win32_critical_section;
 typedef SRWLOCK lib_win32_srwlock;
 #define LIB_WIN32_SRWLOCK_INIT SRWLOCK_INIT

@@ -3,6 +3,7 @@
 #define base_sync_mutex_lock tracked_enter
 #define base_sync_mutex_create tracked_create
 #define base_sync_mutex_destroy tracked_destroy
+#include "lib/console-broker/win32/output.c"
 #include "lib/console-broker/win32/console.c"
 #undef base_sync_mutex_lock
 #undef base_sync_mutex_create

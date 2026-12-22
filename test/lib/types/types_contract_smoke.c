@@ -1,6 +1,9 @@
-#include "lib/types/test_interface.h"
-#include "lib/types/math.h"
 #include "lib/types/types_interface.h"
+#ifdef LIB_ATOMIC_FLAG_INITIALIZER
+#error "Types must not implicitly expose Atomic"
+#endif
+#include "lib/types/atomic_interface.h"
+#include "lib/types/math_interface.h"
 
 _Static_assert(sizeof(lib_i8) == 1u, "lib_i8 must remain one byte");
 _Static_assert(sizeof(lib_u8) == 1u, "lib_u8 must remain one byte");
@@ -81,6 +84,16 @@ int main(void)
     CHECK(lib_atomic_i32_load_explicit(&state, LIB_MEMORY_ORDER_RELAXED) == -1);
     lib_atomic_i32_store_explicit(&state, 9, LIB_MEMORY_ORDER_RELEASE);
     CHECK(lib_atomic_i32_load_explicit(&state, LIB_MEMORY_ORDER_ACQUIRE) == 9);
+    lib_i32 expected_state = -1;
+    CHECK(!lib_atomic_i32_compare_exchange_strong_explicit(&state, &expected_state,
+        0, LIB_MEMORY_ORDER_ACQ_REL, LIB_MEMORY_ORDER_ACQUIRE));
+    CHECK(expected_state == 9);
+    CHECK(lib_atomic_i32_compare_exchange_strong_explicit(&state, &expected_state,
+        0, LIB_MEMORY_ORDER_ACQ_REL, LIB_MEMORY_ORDER_ACQUIRE));
+    CHECK(lib_atomic_i32_fetch_add_explicit(&state, 3, LIB_MEMORY_ORDER_SEQ_CST) == 0);
+    CHECK(lib_atomic_i32_exchange_explicit(&state, 7, LIB_MEMORY_ORDER_SEQ_CST) == 3);
+    CHECK(lib_atomic_i32_load_explicit(&state, LIB_MEMORY_ORDER_SEQ_CST) == 7);
+
     lib_atomic_u32_initialize(&references, 1u);
     CHECK(lib_atomic_u32_load_explicit(&references, LIB_MEMORY_ORDER_RELAXED) == 1u);
     lib_atomic_u32_store_explicit(&references, LIB_UINT32_MAX,
@@ -107,10 +120,5 @@ int main(void)
     CHECK(lib_atomic_uptr_load_explicit(&token, LIB_MEMORY_ORDER_ACQUIRE) ==
         LIB_UPTR_MAX);
 
-    lib_atomic_i32 atom;
-    lib_atomic_i32_initialize(&atom, 0);
-    lib_test_assert(lib_atomic_i32_fetch_add_explicit(&atom, 3, LIB_MEMORY_ORDER_SEQ_CST) == 0);
-    lib_test_assert(lib_atomic_i32_exchange_explicit(&atom, 7, LIB_MEMORY_ORDER_SEQ_CST) == 3);
-    lib_test_assert(lib_atomic_i32_load_explicit(&atom, LIB_MEMORY_ORDER_SEQ_CST) == 7);
     return 0;
 }

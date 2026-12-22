@@ -1,5 +1,6 @@
 #include "emulator/ui/ui_interface.h"
 
+#include "lib/types/atomic_interface.h"
 #include "lib/console-broker/console_interface.h"
 #include "lib/kvm-console/console_interface.h"
 #include "lib/kvm-window/window_interface.h"

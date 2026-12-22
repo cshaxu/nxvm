@@ -53,8 +53,6 @@ lib_status base_sync_platform_event_create(lib_bool manual_reset,
     base_sync_event **out_event)
 {
     base_sync_event *event;
-    if (out_event == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_event = LIB_NULL;
     event = lib_allocate_zero(1u, sizeof(*event));
     if (event == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     event->handle = lib_win32_create_event_a(LIB_NULL, manual_reset != LIB_FALSE, LIB_WIN32_FALSE, LIB_NULL);
@@ -64,7 +62,10 @@ lib_status base_sync_platform_event_create(lib_bool manual_reset,
 }
 
 void base_sync_platform_event_destroy(base_sync_event *event)
-{ if (event != LIB_NULL) { if (event->handle != LIB_NULL) (void)lib_win32_close_handle(event->handle); lib_release(event); } }
+{
+    (void)lib_win32_close_handle(event->handle);
+    lib_release(event);
+}
 lib_status base_sync_platform_event_signal(base_sync_event *event)
 { return lib_win32_set_event(event->handle) ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR; }
 lib_status base_sync_platform_event_reset(base_sync_event *event)
@@ -78,19 +79,15 @@ lib_status base_sync_platform_event_wait_many(
     lib_win32_handle handles[LIB_WIN32_MAXIMUM_WAIT_OBJECTS];
     lib_win32_dword result;
     lib_u32 index;
-    if (events == LIB_NULL || out_signaled == LIB_NULL || event_count == 0u ||
-        event_count > (lib_u32)LIB_WIN32_MAXIMUM_WAIT_OBJECTS) return LIB_STATUS_INVALID_ARGUMENT;
     *out_signaled = LIB_FALSE;
     index = 0u;
-    do { /* The validated count is nonzero; initialize every passed handle. */
-        if (events[index] == LIB_NULL || events[index]->handle == LIB_NULL)
-            return LIB_STATUS_INVALID_ARGUMENT;
+    do {
         handles[index] = events[index]->handle;
     } while (++index < event_count);
     result = lib_win32_wait_for_multiple_objects((lib_win32_dword)event_count, handles, LIB_WIN32_FALSE,
         (lib_win32_dword)timeout_milliseconds);
     if (result < LIB_WIN32_WAIT_OBJECT_0 + event_count) {
-        if (out_event_index != LIB_NULL) *out_event_index = result - LIB_WIN32_WAIT_OBJECT_0;
+        *out_event_index = result - LIB_WIN32_WAIT_OBJECT_0;
         *out_signaled = LIB_TRUE;
         return LIB_STATUS_OK;
     }
@@ -101,9 +98,6 @@ lib_status base_sync_platform_task_create(base_sync_task_entry entry,
     void *context, base_sync_event *cancellation, base_sync_task **out_task)
 {
     struct base_sync_win32_task *task;
-    if (out_task == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_task = LIB_NULL;
-    if (entry == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     task = lib_allocate_zero(1u, sizeof(*task));
     if (task == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     task->task.entry = entry; task->task.context = context;
@@ -123,5 +117,6 @@ lib_status base_sync_platform_task_join(base_sync_task *task)
 void base_sync_platform_task_destroy(base_sync_task *task)
 {
     struct base_sync_win32_task *state = (struct base_sync_win32_task *)task;
-    if (state != LIB_NULL) { (void)lib_win32_close_handle(state->thread); lib_release(state); }
+    (void)lib_win32_close_handle(state->thread);
+    lib_release(state);
 }

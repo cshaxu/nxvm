@@ -161,6 +161,8 @@ static lib_win32_handle LIB_WIN32_WINAPI start_reader(lib_win32_lpsecurity_attri
 #define lib_win32_set_console_cursor_position cursor_position
 #undef lib_win32_close_handle
 #define lib_win32_close_handle close_handle
+#include "lib/console-broker/win32/reader.c"
+#include "lib/console-broker/win32/output.c"
 #include "lib/console-broker/win32/console.c"
 
 static lib_u32 delivered;
@@ -340,6 +342,238 @@ static void check_cooked_input(console_broker_backend *b)
     input = LIB_NULL;
 }
 
+static void check_palette_cursor_and_stream(console_broker_backend *b, lib_console_text_frame *f)
+{
+    f->columns=80;f->rows=25;f->text[0]=0x2588;f->palette[0]=1;
+    f->cells_unchanged=LIB_TRUE; /* No prior native output still forces a write. */
+    for(lib_i32 i=0;i<2;++i) lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    lib_test_assert(first_cell==0x2588 && writes==1 && palette_attempts==2);
+    lib_test_assert(captured_region.Bottom==24);
+    palette_query_ok=1;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    lib_test_assert(b->previous_palette[0]==0 && palette_sets==1);
+    palette_set_ok=1;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    lib_test_assert(b->previous_palette[0]==1 && palette_sets==2);
+    lib_test_assert(buffer_size.Y==30); /* Palette metadata precedes surface preparation. */
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    lib_test_assert(palette_sets==2);
+    f->palette[0]=2;
+    fail_viewport_set=LIB_TRUE;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(b->previous_palette[0]==1);
+    fail_viewport_set=LIB_FALSE;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    lib_test_assert(b->previous_palette[0]==2 && palette_sets==4);
+    /* Palette changes invalidate old cells; the existing frame preparation
+     * establishes capacity for the complete new frame. */
+    palette_resize_after_set=LIB_TRUE;
+    palette_resize_size=(lib_win32_coord){80,24};
+    f->palette[0]=3;
+    lib_u32 before_palette_resize=writes;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    lib_test_assert(buffer_size.X==80 && buffer_size.Y==25);
+    lib_test_assert(writes==before_palette_resize+1u);
+    lib_test_assert(captured_region.Bottom==24);
+    palette_resize_after_set=LIB_FALSE;
+    /* Successful cell output followed by cursor failure is not a committed
+     * frame. Reusing the preceding input must repaint, not retain failed B. */
+    f->cells_unchanged=LIB_FALSE; f->text[0]='B'; cursor_ok=0;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(!b->previous_columns && !b->previous_rows);
+    lib_u32 before_cursor_retry=writes;
+    f->cells_unchanged=LIB_TRUE; f->text[0]=0x2588; cursor_ok=1;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    lib_test_assert(writes==before_cursor_retry+1u && first_cell==0x2588);
+    /* Native approximation consumes the already normalized scanline range. */
+    f->font_height=16; f->cursor_top=14; f->cursor_bottom=15;
+    f->cursor_visible=f->cursor_phase=LIB_TRUE;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    lib_test_assert(last_cursor.dwSize==12 && last_cursor.bVisible);
+    f->cursor_visible=LIB_FALSE;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    lib_test_assert(!last_cursor.bVisible);
+    f->cursor_visible=LIB_TRUE; f->cursor_top=9; f->cursor_bottom=8;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    lib_test_assert(last_cursor.dwSize==100 && last_cursor.bVisible);
+    for (lib_i32 axis=0;axis<2;++axis) {
+        lib_u32 before=writes;
+        if (axis==0) buffer_size.Y=24;
+        else buffer_size.X=40;
+        lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+        lib_test_assert(buffer_size.X>=80 && buffer_size.Y>=25 && writes==before+1);
+        lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+        lib_test_assert(writes==before+1);
+    }
+    cursor_ok=0;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_IO_ERROR);
+    f->cursor_visible=f->cursor_phase=LIB_TRUE;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_IO_ERROR);
+    cursor_ok=1;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    lib_u32 previous_writes=writes;
+    lib_test_assert(console_broker_backend_write_bound(b,b->console,2,"x",1)==LIB_STATUS_OK);
+    lib_test_assert(console_broker_backend_write_bound(b,b->console,1,"",0)==LIB_STATUS_OK);
+    lib_test_assert(b->previous_columns==80 && b->previous_rows==25);
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0 && writes==previous_writes);
+    for (lib_i32 scenario=0;scenario<3;++scenario) {
+        text_result=scenario!=2; text_written=scenario==1 ? 0 : 1;
+        lib_test_assert(console_broker_backend_write_bound(b,b->console,1,"x",1)==
+            (scenario==0 ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR));
+        lib_test_assert(!b->previous_columns && !b->previous_rows);
+        lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+        lib_test_assert(writes==++previous_writes && b->previous_columns==80);
+    }
+    text_result=1; text_written=3; text_calls=0;
+    lib_test_assert(console_broker_backend_write_bound(b,b->console,1,"\xe6\xb5\x8b\xf0\x9f\x8e\xb5",7)==LIB_STATUS_OK);
+    lib_test_assert(text_calls==1 && text_units==3 && captured_text[0]==0x6d4b &&
+        captured_text[1]==0xd83c && captured_text[2]==0xdfb5);
+    lib_test_assert(console_broker_backend_write_bound(b,b->console,1,"\xf0\x9f",2)==LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(console_broker_backend_write_bound(b,b->console,1,LIB_NULL,0)==LIB_STATUS_OK);
+    lib_test_assert(console_broker_backend_write_bound(b,b->console,2,"x",1)==LIB_STATUS_OK);
+    lib_test_assert(text_calls==1);
+    text_written=2;
+    lib_test_assert(console_broker_backend_write_bound(b,b->console,1,"\xe6\xb5\x8b\xf0\x9f\x8e\xb5",7)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+}
+
+static void check_retry_and_attributes(console_broker_backend *b, lib_console_text_frame *f)
+{
+    /* Failed B can partly overwrite A: retrying A must not hit the old cache. */
+    for (lib_i32 failure=1;failure<=5;++failure) {
+        f->cells_unchanged=LIB_FALSE;
+        partial_write=failure; f->text[0]='B';
+        lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_IO_ERROR);
+        lib_test_assert(!b->previous_columns && !b->previous_rows);
+        lib_u32 attempted=writes;
+        partial_write=0; f->text[0]=0x2588;
+        lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+        lib_test_assert(writes==attempted+1 && b->previous_columns==80);
+    }
+    for (lib_u32 attribute=0;attribute<256;++attribute) {
+        f->cells_unchanged=LIB_FALSE;
+        f->foreground[0]=attribute & 15u; f->background[0]=attribute >> 4;
+        lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+        lib_test_assert(first_attribute==attribute);
+        f->underline[0]=1u;
+        lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+        lib_test_assert(first_attribute==(attribute | LIB_WIN32_COMMON_LVB_UNDERSCORE));
+        f->underline[0]=0u;
+        lib_u32 completed=writes;
+        f->cells_unchanged=LIB_TRUE;
+        lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+        lib_test_assert(writes==completed);
+    }
+}
+
+static void set_last_cell(lib_console_text_frame *frame, lib_u16 rows, lib_u16 marker)
+{
+    frame->rows = rows;
+    lib_memory_set(frame->text, 0, frame->capacity * sizeof(*frame->text));
+    frame->text[(lib_size)rows * 80u - 1u] = marker;
+}
+
+static void check_cleared_rows(lib_u32 first, lib_u32 end)
+{
+    for (lib_u32 cell = first * 80u; cell < end * 80u; ++cell)
+        lib_test_assert(captured_cells[cell].Char.UnicodeChar == ' ');
+}
+
+static void check_output_extents(console_broker_backend *b, lib_console_text_frame *f)
+{
+    /* Taller modes reach the last cell; shrinking clears old lower rows
+     * without tying raw output to the native viewport. */
+    {
+        const lib_u16 rows[] = {22u,25u,43u,50u,25u,50u};
+        const lib_u16 write_rows[] = {25u,25u,43u,50u,50u,50u};
+        for (lib_size i=0;i<sizeof(rows)/sizeof(rows[0]);++i) {
+            set_last_cell(f, rows[i], 'Z');
+            lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+            lib_test_assert(captured_cells[(lib_size)f->rows*80u-1u].Char.UnicodeChar=='Z');
+            lib_test_assert(captured_region.Bottom==(lib_win32_short)(write_rows[i]-1u));
+            check_cleared_rows(f->rows, write_rows[i]);
+        }
+    }
+    /* A partial 50-to-25 clear invalidates the cached cells, but retrying
+     * must still cover the former tail rather than leaving old characters. */
+    f->cells_unchanged=LIB_FALSE;
+    set_last_cell(f, 50u, 'T');
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    set_last_cell(f, 25u, 'S');
+    partial_write=2;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(!b->previous_columns && !b->previous_rows && b->coverage_rows==50);
+    lib_u32 attempted=writes;
+    partial_write=0;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    lib_test_assert(writes==attempted+1 && captured_region.Bottom==49 && b->coverage_rows==25);
+    check_cleared_rows(25u, 50u);
+    /* An external backing-store shrink can happen even when 25 rows still
+     * fit. Clamp the retained tail before choosing the native write extent. */
+    set_last_cell(f, 50u, 'X');
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    buffer_size=(lib_win32_coord){80,30};
+    set_last_cell(f, 25u, 'Y');
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    lib_test_assert(b->previous_columns==80 && b->previous_rows==25 && b->coverage_rows==25);
+    lib_test_assert(captured_region.Bottom==29);
+    buffer_size=(lib_win32_coord){120,60};
+    /* A direct stream write invalidates copied cells but cannot discard the
+     * tail that the following shorter frame must clear. */
+    set_last_cell(f, 50u, 'V');
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    text_result=1; text_written=1;
+    lib_test_assert(console_broker_backend_write_bound(b,b->console,1,"x",1)==LIB_STATUS_OK);
+    lib_test_assert(!b->previous_columns && !b->previous_rows && b->coverage_rows==50);
+    set_last_cell(f, 25u, 'W');
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    lib_test_assert(captured_region.Bottom==49 && b->coverage_rows==25);
+    check_cleared_rows(25u, 50u);
+    /* A smaller, scrolled viewport must not limit full-frame storage. */
+    viewport=(lib_win32_small_rect){7,3,46,15};
+    buffer_size=(lib_win32_coord){120,60};
+    f->rows=50; f->text[80u*50u-1u]='Q';
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    lib_test_assert(buffer_size.X==120 && buffer_size.Y==60);
+    lib_test_assert(viewport.Left==7 && viewport.Top==3 && viewport.Right==46 && viewport.Bottom==15);
+    lib_test_assert(captured_cells[80u*50u-1u].Char.UnicodeChar=='Q');
+    /* Only backing-store failure or incomplete growth is an error. */
+    buffer_size=(lib_win32_coord){40,13}; reject_resize=LIB_TRUE;
+    lib_u32 completed=writes;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(writes==completed);
+    reject_resize=LIB_FALSE; ignore_resize=LIB_TRUE;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(writes==completed);
+    ignore_resize=LIB_FALSE;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    lib_test_assert(buffer_size.X==80 && buffer_size.Y==50);
+    lib_test_assert(viewport.Left==7 && viewport.Top==3 && viewport.Right==46 && viewport.Bottom==15);
+    /* Width changes use the same retained-extent contract as height changes.
+     * Row padding is not visible, and a failed clear keeps the old width. */
+    f->rows=25;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    f->columns=100; f->stride=104; f->text[24u*104u+99u]='Z';
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    lib_test_assert(captured_region.Right==99 && captured_cells[2499].Char.UnicodeChar=='Z');
+    f->columns=40; partial_write=2;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(b->coverage_columns==100);
+    partial_write=0;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    lib_test_assert(captured_region.Right==99 && b->coverage_columns==40);
+    for (lib_u32 row=0;row<25;++row)
+        for (lib_u32 col=40;col<100;++col)
+            lib_test_assert(captured_cells[row*100u+col].Char.UnicodeChar==' ');
+    f->columns=100;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    buffer_size.X=60; f->columns=40;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+    lib_test_assert(captured_region.Right==59);
+    f->columns=32768;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_UNSUPPORTED);
+}
+
 int main(void)
 {
     console_broker_backend b={0};
@@ -352,221 +586,9 @@ int main(void)
     lib_test_assert(base_sync_mutex_create(&b.output_lock)==LIB_STATUS_OK);
     lib_test_assert(base_sync_mutex_create(&b.transaction_lock)==LIB_STATUS_OK);b.output=(lib_win32_handle)1;
     check_display_restore(b.output);
-    f.columns=80;f.rows=25;f.text[0]=0x2588;f.palette[0]=1;
-    f.cells_unchanged=LIB_TRUE; /* No prior native output still forces a write. */
-    for(lib_i32 i=0;i<2;++i) lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    lib_test_assert(first_cell==0x2588 && writes==1 && palette_attempts==2);
-    lib_test_assert(captured_region.Bottom==24);
-    palette_query_ok=1;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==0);
-    lib_test_assert(b.previous_palette[0]==0 && palette_sets==1);
-    palette_set_ok=1;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==0);
-    lib_test_assert(b.previous_palette[0]==1 && palette_sets==2);
-    lib_test_assert(buffer_size.Y==30); /* Palette metadata precedes surface preparation. */
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==0);
-    lib_test_assert(palette_sets==2);
-    f.palette[0]=2;
-    fail_viewport_set=LIB_TRUE;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_IO_ERROR);
-    lib_test_assert(b.previous_palette[0]==1);
-    fail_viewport_set=LIB_FALSE;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    lib_test_assert(b.previous_palette[0]==2 && palette_sets==4);
-    /* Palette changes invalidate old cells; the existing frame preparation
-     * establishes capacity for the complete new frame. */
-    palette_resize_after_set=LIB_TRUE;
-    palette_resize_size=(lib_win32_coord){80,24};
-    f.palette[0]=3;
-    lib_u32 before_palette_resize=writes;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    lib_test_assert(buffer_size.X==80 && buffer_size.Y==25);
-    lib_test_assert(writes==before_palette_resize+1u);
-    lib_test_assert(captured_region.Bottom==24);
-    palette_resize_after_set=LIB_FALSE;
-    /* Successful cell output followed by cursor failure is not a committed
-     * frame. Reusing the preceding input must repaint, not retain failed B. */
-    f.cells_unchanged=LIB_FALSE; f.text[0]='B'; cursor_ok=0;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_IO_ERROR);
-    lib_test_assert(!b.previous_columns && !b.previous_rows);
-    lib_u32 before_cursor_retry=writes;
-    f.cells_unchanged=LIB_TRUE; f.text[0]=0x2588; cursor_ok=1;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    lib_test_assert(writes==before_cursor_retry+1u && first_cell==0x2588);
-    /* Native approximation consumes the already normalized scanline range. */
-    f.font_height=16; f.cursor_top=14; f.cursor_bottom=15;
-    f.cursor_visible=f.cursor_phase=LIB_TRUE;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==0);
-    lib_test_assert(last_cursor.dwSize==12 && last_cursor.bVisible);
-    f.cursor_visible=LIB_FALSE;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==0);
-    lib_test_assert(!last_cursor.bVisible);
-    f.cursor_visible=LIB_TRUE; f.cursor_top=9; f.cursor_bottom=8;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==0);
-    lib_test_assert(last_cursor.dwSize==100 && last_cursor.bVisible);
-    for (lib_i32 axis=0;axis<2;++axis) {
-        lib_u32 before=writes;
-        if (axis==0) buffer_size.Y=24;
-        else buffer_size.X=40;
-        lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==0);
-        lib_test_assert(buffer_size.X>=80 && buffer_size.Y>=25 && writes==before+1);
-        lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==0);
-        lib_test_assert(writes==before+1);
-    }
-    cursor_ok=0;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_IO_ERROR);
-    f.cursor_visible=f.cursor_phase=LIB_TRUE;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_IO_ERROR);
-    cursor_ok=1;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    lib_u32 previous_writes=writes;
-    lib_test_assert(console_broker_backend_write_bound(&b,b.console,2,"x",1)==LIB_STATUS_OK);
-    lib_test_assert(console_broker_backend_write_bound(&b,b.console,1,"",0)==LIB_STATUS_OK);
-    lib_test_assert(b.previous_columns==80 && b.previous_rows==25);
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==0 && writes==previous_writes);
-    for (lib_i32 scenario=0;scenario<3;++scenario) {
-        text_result=scenario!=2; text_written=scenario==1 ? 0 : 1;
-        lib_test_assert(console_broker_backend_write_bound(&b,b.console,1,"x",1)==
-            (scenario==0 ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR));
-        lib_test_assert(!b.previous_columns && !b.previous_rows);
-        lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==0);
-        lib_test_assert(writes==++previous_writes && b.previous_columns==80);
-    }
-    text_result=1; text_written=3; text_calls=0;
-    lib_test_assert(console_broker_backend_write_bound(&b,b.console,1,"\xe6\xb5\x8b\xf0\x9f\x8e\xb5",7)==LIB_STATUS_OK);
-    lib_test_assert(text_calls==1 && text_units==3 && captured_text[0]==0x6d4b &&
-        captured_text[1]==0xd83c && captured_text[2]==0xdfb5);
-    lib_test_assert(console_broker_backend_write_bound(&b,b.console,1,"\xf0\x9f",2)==LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(console_broker_backend_write_bound(&b,b.console,1,LIB_NULL,0)==LIB_STATUS_OK);
-    lib_test_assert(console_broker_backend_write_bound(&b,b.console,2,"x",1)==LIB_STATUS_OK);
-    lib_test_assert(text_calls==1);
-    text_written=2;
-    lib_test_assert(console_broker_backend_write_bound(&b,b.console,1,"\xe6\xb5\x8b\xf0\x9f\x8e\xb5",7)==LIB_STATUS_IO_ERROR);
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    /* Failed B can partly overwrite A: retrying A must not hit the old cache. */
-    for (lib_i32 failure=1;failure<=5;++failure) {
-        f.cells_unchanged=LIB_FALSE;
-        partial_write=failure; f.text[0]='B';
-        lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_IO_ERROR);
-        lib_test_assert(!b.previous_columns && !b.previous_rows);
-        lib_u32 attempted=writes;
-        partial_write=0; f.text[0]=0x2588;
-        lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-        lib_test_assert(writes==attempted+1 && b.previous_columns==80);
-    }
-    for (lib_u32 attribute=0;attribute<256;++attribute) {
-        f.cells_unchanged=LIB_FALSE;
-        f.foreground[0]=attribute & 15u; f.background[0]=attribute >> 4;
-        lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-        lib_test_assert(first_attribute==attribute);
-        f.underline[0]=1u;
-        lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-        lib_test_assert(first_attribute==(attribute | LIB_WIN32_COMMON_LVB_UNDERSCORE));
-        f.underline[0]=0u;
-        lib_u32 completed=writes;
-        f.cells_unchanged=LIB_TRUE;
-        lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-        lib_test_assert(writes==completed);
-    }
-    /* Taller modes reach the last cell; shrinking clears old lower rows
-     * without tying raw output to the native viewport. */
-    {
-        const lib_u16 rows[] = {22u,25u,43u,50u,25u,50u};
-        const lib_u16 write_rows[] = {25u,25u,43u,50u,50u,50u};
-        for (lib_size i=0;i<sizeof(rows)/sizeof(rows[0]);++i) {
-            f.rows=rows[i];
-            lib_memory_set(f.text,0,sizeof(text));
-            f.text[(lib_size)f.rows*80u-1u]='Z';
-            lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-            lib_test_assert(captured_cells[(lib_size)f.rows*80u-1u].Char.UnicodeChar=='Z');
-            lib_test_assert(captured_region.Bottom==(lib_win32_short)(write_rows[i]-1u));
-            for (lib_u32 row=f.rows;row<write_rows[i];++row)
-                for (lib_u32 col=0;col<80u;++col)
-                    lib_test_assert(captured_cells[row*80u+col].Char.UnicodeChar==' ');
-        }
-    }
-    /* A partial 50-to-25 clear invalidates the cached cells, but retrying
-     * must still cover the former tail rather than leaving old characters. */
-    f.cells_unchanged=LIB_FALSE;
-    f.rows=50; lib_memory_set(f.text,0,sizeof(text)); f.text[80u*50u-1u]='T';
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    f.rows=25; lib_memory_set(f.text,0,sizeof(text)); f.text[80u*25u-1u]='S';
-    partial_write=2;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_IO_ERROR);
-    lib_test_assert(!b.previous_columns && !b.previous_rows && b.coverage_rows==50);
-    lib_u32 attempted=writes;
-    partial_write=0;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    lib_test_assert(writes==attempted+1 && captured_region.Bottom==49 && b.coverage_rows==25);
-    for (lib_u32 row=25u;row<50u;++row)
-        for (lib_u32 col=0u;col<80u;++col)
-            lib_test_assert(captured_cells[row*80u+col].Char.UnicodeChar==' ');
-    /* An external backing-store shrink can happen even when 25 rows still
-     * fit. Clamp the retained tail before choosing the native write extent. */
-    f.rows=50; lib_memory_set(f.text,0,sizeof(text)); f.text[80u*50u-1u]='X';
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    buffer_size=(lib_win32_coord){80,30};
-    f.rows=25; lib_memory_set(f.text,0,sizeof(text)); f.text[80u*25u-1u]='Y';
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    lib_test_assert(b.previous_columns==80 && b.previous_rows==25 && b.coverage_rows==25);
-    lib_test_assert(captured_region.Bottom==29);
-    buffer_size=(lib_win32_coord){120,60};
-    /* A direct stream write invalidates copied cells but cannot discard the
-     * tail that the following shorter frame must clear. */
-    f.rows=50; lib_memory_set(f.text,0,sizeof(text)); f.text[80u*50u-1u]='V';
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    text_result=1; text_written=1;
-    lib_test_assert(console_broker_backend_write_bound(&b,b.console,1,"x",1)==LIB_STATUS_OK);
-    lib_test_assert(!b.previous_columns && !b.previous_rows && b.coverage_rows==50);
-    f.rows=25; lib_memory_set(f.text,0,sizeof(text)); f.text[80u*25u-1u]='W';
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    lib_test_assert(captured_region.Bottom==49 && b.coverage_rows==25);
-    for (lib_u32 row=25u;row<50u;++row)
-        for (lib_u32 col=0u;col<80u;++col)
-            lib_test_assert(captured_cells[row*80u+col].Char.UnicodeChar==' ');
-    /* A smaller, scrolled viewport must not limit full-frame storage. */
-    viewport=(lib_win32_small_rect){7,3,46,15};
-    buffer_size=(lib_win32_coord){120,60};
-    f.rows=50; f.text[80u*50u-1u]='Q';
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    lib_test_assert(buffer_size.X==120 && buffer_size.Y==60);
-    lib_test_assert(viewport.Left==7 && viewport.Top==3 && viewport.Right==46 && viewport.Bottom==15);
-    lib_test_assert(captured_cells[80u*50u-1u].Char.UnicodeChar=='Q');
-    /* Only backing-store failure or incomplete growth is an error. */
-    buffer_size=(lib_win32_coord){40,13}; reject_resize=LIB_TRUE;
-    lib_u32 completed=writes;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_IO_ERROR);
-    lib_test_assert(writes==completed);
-    reject_resize=LIB_FALSE; ignore_resize=LIB_TRUE;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_IO_ERROR);
-    lib_test_assert(writes==completed);
-    ignore_resize=LIB_FALSE;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    lib_test_assert(buffer_size.X==80 && buffer_size.Y==50);
-    lib_test_assert(viewport.Left==7 && viewport.Top==3 && viewport.Right==46 && viewport.Bottom==15);
-    /* Width changes use the same retained-extent contract as height changes.
-     * Row padding is not visible, and a failed clear keeps the old width. */
-    f.rows=25;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    f.columns=100; f.stride=104; f.text[24u*104u+99u]='Z';
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    lib_test_assert(captured_region.Right==99 && captured_cells[2499].Char.UnicodeChar=='Z');
-    f.columns=40; partial_write=2;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_IO_ERROR);
-    lib_test_assert(b.coverage_columns==100);
-    partial_write=0;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    lib_test_assert(captured_region.Right==99 && b.coverage_columns==40);
-    for (lib_u32 row=0;row<25;++row)
-        for (lib_u32 col=40;col<100;++col)
-            lib_test_assert(captured_cells[row*100u+col].Char.UnicodeChar==' ');
-    f.columns=100;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    buffer_size.X=60; f.columns=40;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);
-    lib_test_assert(captured_region.Right==59);
-    f.columns=32768;
-    lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_UNSUPPORTED);
+    check_palette_cursor_and_stream(&b, &f);
+    check_retry_and_attributes(&b, &f);
+    check_output_extents(&b, &f);
     base_sync_mutex_destroy(b.transaction_lock);base_sync_mutex_destroy(b.output_lock);lib_win32_close_handle(stop);lib_console_release(b.console);
     cooked_restore();
     /* Disposal must not restore native mode a second time. */

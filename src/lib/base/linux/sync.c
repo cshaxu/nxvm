@@ -91,8 +91,6 @@ lib_status base_sync_platform_event_create(lib_bool manual_reset,
     base_sync_event **out_event)
 {
     base_sync_event *event;
-    if (out_event == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_event = LIB_NULL;
     if (lib_linux_pthread_once(&base_sync_once, base_sync_initialize) != 0 ||
         base_sync_init_status != 0) return LIB_STATUS_IO_ERROR;
     event = lib_allocate_zero(1u, sizeof(*event));
@@ -103,7 +101,6 @@ lib_status base_sync_platform_event_create(lib_bool manual_reset,
 }
 void base_sync_platform_event_destroy(base_sync_event *event)
 {
-    if (event == LIB_NULL) return;
     lib_release(event);
 }
 lib_status base_sync_platform_event_signal(base_sync_event *event)
@@ -131,11 +128,7 @@ lib_status base_sync_platform_event_wait_many(
     lib_u32 index;
     lib_linux_timespec deadline;
     lib_i32 result = 0;
-    if (events == LIB_NULL || event_count == 0u || out_signaled == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
     *out_signaled = LIB_FALSE;
-    for (index = 0u; index < event_count; ++index)
-        if (events[index] == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (timeout_milliseconds != 0u && timeout_milliseconds != LIB_UINT32_MAX &&
         !base_sync_platform_deadline(timeout_milliseconds, &deadline)) return LIB_STATUS_IO_ERROR;
     if (lib_linux_pthread_mutex_lock(&base_sync_lock) != 0) return LIB_STATUS_IO_ERROR;
@@ -145,7 +138,7 @@ lib_status base_sync_platform_event_wait_many(
             base_sync_event *event = (base_sync_event *)events[index];
             if (event->signaled != LIB_FALSE) {
                 if (!event->manual_reset) event->signaled = LIB_FALSE;
-                if (out_event_index != LIB_NULL) *out_event_index = index;
+                *out_event_index = index;
                 *out_signaled = LIB_TRUE;
                 goto done;
             }
@@ -164,9 +157,6 @@ lib_status base_sync_platform_task_create(base_sync_task_entry entry,
     void *context, base_sync_event *cancellation, base_sync_task **out_task)
 {
     struct base_sync_linux_task *task;
-    if (out_task == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_task = LIB_NULL;
-    if (entry == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     task = lib_allocate_zero(1u, sizeof(*task));
     if (task == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     task->task.entry = entry; task->task.context = context;
@@ -187,4 +177,4 @@ lib_status base_sync_platform_task_join(base_sync_task *task)
     return LIB_STATUS_OK;
 }
 void base_sync_platform_task_destroy(base_sync_task *task)
-{ if (task != LIB_NULL) lib_release(task); }
+{ lib_release(task); }

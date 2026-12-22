@@ -1,4 +1,5 @@
 #include "lib/kvm-base/worker_interface.h"
+#include "lib/types/atomic_interface.h"
 
 static lib_atomic_u64 kvm_component_next_source_identity = 1u;
 

@@ -7,7 +7,6 @@ typedef HANDLE lib_win32_handle;
 typedef BOOL lib_win32_bool;
 typedef DWORD lib_win32_dword;
 typedef DWORD_PTR lib_win32_dword_ptr;
-typedef DWORD_PTR *lib_win32_pdword_ptr;
 typedef SIZE_T lib_win32_size_t;
 typedef LPVOID lib_win32_lpvoid;
 typedef LPCVOID lib_win32_lpcvoid;
@@ -24,11 +23,6 @@ typedef SHORT lib_win32_short;
 typedef WCHAR lib_win32_wchar;
 typedef SECURITY_ATTRIBUTES lib_win32_security_attributes;
 typedef LPSECURITY_ATTRIBUTES lib_win32_lpsecurity_attributes;
-typedef LPTHREAD_START_ROUTINE lib_win32_thread_start_routine;
-typedef LPOVERLAPPED lib_win32_lpoverlapped;
-typedef SYSTEM_INFO lib_win32_system_info;
-typedef INPUT_RECORD *lib_win32_pinput_record;
 typedef HINSTANCE lib_win32_hinstance;
-typedef TIMERPROC lib_win32_timer_proc;
 
 #endif

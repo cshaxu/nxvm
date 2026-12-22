@@ -16,7 +16,6 @@ static lib_win32_uint fake_scan(lib_win32_uint key, lib_win32_uint kind)
 #undef lib_win32_map_virtual_key
 #define lib_win32_map_virtual_key fake_scan
 #include "lib/base/win32/input.c"
-#include "lib/base/input.c"
 
 int main(void)
 {

@@ -3,6 +3,7 @@
 
 #include "lib/types/win32/scalar_interface.h"
 
+typedef SYSTEM_INFO lib_win32_system_info;
 #define lib_win32_get_system_info GetSystemInfo
 #define lib_win32_virtual_alloc VirtualAlloc
 #define lib_win32_virtual_free VirtualFree

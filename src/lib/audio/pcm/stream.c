@@ -1,4 +1,5 @@
 #include "lib/audio/pcm/stream.h"
+#include "lib/types/atomic_interface.h"
 
 static lib_bool audio_pcm_stream_options_supported(const lib_audio_pcm_stream_options *options)
 {
@@ -393,6 +394,27 @@ lib_status lib_audio_pcm_stream_cancel_wait(lib_audio_pcm_stream *stream)
     return status;
 }
 
+static lib_status audio_pcm_stream_prepare_locked(lib_audio_pcm_stream *stream,
+    audio_pcm_stream_control control, const lib_u16 *gains, const lib_u32 *pending)
+{
+    if (control == AUDIO_PCM_STREAM_CONTROL_CLEAR && stream->progress.epoch == LIB_UINT64_MAX)
+        return LIB_STATUS_LIMIT_EXCEEDED;
+    if (base_sync_event_reset(stream->control_done) != LIB_STATUS_OK)
+        return LIB_STATUS_IO_ERROR;
+    /* Flush drains the FIFO through normal writable waits. */
+    if (control == AUDIO_PCM_STREAM_CONTROL_FLUSH) return LIB_STATUS_OK;
+    if (audio_pcm_stream_platform_cancel_wait(stream->platform) != LIB_STATUS_OK)
+        return LIB_STATUS_IO_ERROR;
+    if (control == AUDIO_PCM_STREAM_CONTROL_CLEAR) {
+        lib_u64 accepted = stream->progress.accepted_frames;
+        stream->clear_after = pending && accepted > *pending ? accepted - *pending : 0u;
+    } else {
+        lib_memory_copy(stream->gains, gains,
+            stream->channel_count * sizeof(*gains));
+    }
+    return LIB_STATUS_OK;
+}
+
 static lib_status audio_pcm_stream_control_request(lib_audio_pcm_stream *stream,
     audio_pcm_stream_control control, const lib_u16 *gains, lib_u32 *pending)
 {
@@ -400,29 +422,17 @@ static lib_status audio_pcm_stream_control_request(lib_audio_pcm_stream *stream,
     lib_status status;
 
     base_sync_mutex_lock(stream->lock);
-    if (stream->failure != LIB_STATUS_OK) {
-        status = stream->failure;
+    status = stream->failure;
+    if (status == LIB_STATUS_OK && control == AUDIO_PCM_STREAM_CONTROL_FLUSH && !stream->active)
+        status = LIB_STATUS_INVALID_STATE;
+    if (status != LIB_STATUS_OK || (control == AUDIO_PCM_STREAM_CONTROL_FLUSH && !stream->count)) {
         base_sync_mutex_unlock(stream->lock);
         return status;
     }
-    if (control == AUDIO_PCM_STREAM_CONTROL_CLEAR && stream->progress.epoch == LIB_UINT64_MAX) {
+    status = audio_pcm_stream_prepare_locked(stream, control, gains, pending);
+    if (status != LIB_STATUS_OK) {
         base_sync_mutex_unlock(stream->lock);
-        return LIB_STATUS_LIMIT_EXCEEDED;
-    }
-    if (base_sync_event_reset(stream->control_done) != LIB_STATUS_OK) {
-        base_sync_mutex_unlock(stream->lock);
-        return LIB_STATUS_IO_ERROR;
-    }
-    if (audio_pcm_stream_platform_cancel_wait(stream->platform) != LIB_STATUS_OK) {
-        base_sync_mutex_unlock(stream->lock);
-        return LIB_STATUS_IO_ERROR;
-    }
-    if (control == AUDIO_PCM_STREAM_CONTROL_CLEAR) {
-        lib_u64 accepted = stream->progress.accepted_frames;
-        stream->clear_after = pending && accepted > *pending ? accepted - *pending : 0u;
-    } else {
-        lib_memory_copy(stream->gains, gains,
-            stream->channel_count * sizeof(*gains));
+        return status;
     }
     stream->control = control;
     status = audio_pcm_stream_signal_locked(stream, stream->wake);
@@ -469,34 +479,8 @@ lib_status lib_audio_pcm_stream_set_gain(lib_audio_pcm_stream *stream,
 
 lib_status lib_audio_pcm_stream_flush(lib_audio_pcm_stream *stream)
 {
-    base_sync_wait_result result;
-    lib_status status;
-
     if (stream == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    base_sync_mutex_lock(stream->lock);
-    status = stream->failure;
-    if (status == LIB_STATUS_OK && stream->active == LIB_FALSE)
-        status = LIB_STATUS_INVALID_STATE;
-    if (status != LIB_STATUS_OK || stream->count == 0u) {
-        base_sync_mutex_unlock(stream->lock);
-        return status;
-    }
-    if (base_sync_event_reset(stream->control_done) != LIB_STATUS_OK) {
-        base_sync_mutex_unlock(stream->lock);
-        return LIB_STATUS_IO_ERROR;
-    }
-    stream->control = AUDIO_PCM_STREAM_CONTROL_FLUSH;
-    status = audio_pcm_stream_signal_locked(stream, stream->wake);
-    base_sync_mutex_unlock(stream->lock);
-    if (status != LIB_STATUS_OK) return status;
-    result = base_sync_wait_any(&stream->control_done, 1u, stream->worker,
-        LIB_UINT32_MAX, LIB_NULL);
-    base_sync_mutex_lock(stream->lock);
-    status = stream->failure;
-    if (status == LIB_STATUS_OK && result != BASE_SYNC_WAIT_SIGNALED)
-        status = LIB_STATUS_IO_ERROR;
-    base_sync_mutex_unlock(stream->lock);
-    return status;
+    return audio_pcm_stream_control_request(stream, AUDIO_PCM_STREAM_CONTROL_FLUSH, LIB_NULL, LIB_NULL);
 }
 
 lib_status lib_audio_pcm_stream_set_active(lib_audio_pcm_stream *stream, lib_bool active)

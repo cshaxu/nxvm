@@ -1,12 +1,5 @@
 #include "lib/kvm-base/hotkey_interface.h"
-
-static lib_u8 kvm_hotkey_modifier_bit(base_key key)
-{
-    if (key == BASE_KEY_CONTROL) return BASE_KEY_MODIFIER_CONTROL;
-    if (key == BASE_KEY_ALT) return BASE_KEY_MODIFIER_ALT;
-    if (key == BASE_KEY_SHIFT) return BASE_KEY_MODIFIER_SHIFT;
-    return 0u;
-}
+#include "lib/kvm-base/modifier.h"
 
 static const kvm_hotkey_registration *kvm_hotkey_registry_match(
     const kvm_hotkey_registry *registry, base_key key, lib_u8 modifiers)
@@ -53,6 +46,24 @@ static lib_bool kvm_hotkey_flush_pending(kvm_hotkey_matcher *matcher,
     return LIB_TRUE;
 }
 
+static lib_bool kvm_hotkey_hold(kvm_hotkey_matcher *matcher,
+    const kvm_input_event *event, lib_bool allow_replay)
+{
+    if (matcher->held_count == matcher->held_capacity) {
+        lib_size capacity = matcher->held_capacity ? matcher->held_capacity * 2u : 8u;
+        kvm_hotkey_held_key *held;
+        if (capacity < matcher->held_capacity ||
+            capacity > LIB_SIZE_MAX / sizeof(*held)) return LIB_FALSE;
+        held = lib_reallocate(matcher->held, capacity * sizeof(*held));
+        if (held == LIB_NULL) return LIB_FALSE;
+        matcher->held = held;
+        matcher->held_capacity = capacity;
+    }
+    matcher->held[matcher->held_count++] = (kvm_hotkey_held_key) {
+        *event, KVM_HOTKEY_PENDING, allow_replay };
+    return LIB_TRUE;
+}
+
 static lib_bool kvm_hotkey_transition(kvm_hotkey_matcher *matcher,
     const kvm_input_event *event, kvm_input_sink sink, void *context,
     lib_bool allow_replay)
@@ -84,20 +95,8 @@ static lib_bool kvm_hotkey_transition(kvm_hotkey_matcher *matcher,
             (matcher->held_count - index) * sizeof(*matcher->held));
         return LIB_TRUE;
     }
-    if (index == matcher->held_count) {
-        if (matcher->held_count == matcher->held_capacity) {
-            lib_size capacity = matcher->held_capacity ? matcher->held_capacity * 2u : 8u;
-            kvm_hotkey_held_key *held;
-            if (capacity < matcher->held_capacity ||
-                capacity > LIB_SIZE_MAX / sizeof(*held)) return LIB_FALSE;
-            held = lib_reallocate(matcher->held, capacity * sizeof(*held));
-            if (held == LIB_NULL) return LIB_FALSE;
-            matcher->held = held;
-            matcher->held_capacity = capacity;
-        }
-        matcher->held[matcher->held_count++] = (kvm_hotkey_held_key) {
-            *event, KVM_HOTKEY_PENDING, allow_replay };
-    }
+    if (index == matcher->held_count && !kvm_hotkey_hold(matcher, event, allow_replay))
+        return LIB_FALSE;
     key = &matcher->held[index];
     if (key->state == KVM_HOTKEY_DELIVERED)
         return kvm_hotkey_flush_pending(matcher, sink, context) && sink(context, event);

@@ -1,7 +1,21 @@
 include("${CMAKE_CURRENT_LIST_DIR}/verify_fixed_scalars.cmake")
 
+# A transitive include does not establish ownership of the atomic API.
+function(check_atomic_dependency path source)
+    set(atomic "(^|[^A-Za-z0-9_])(lib_atomic_|LIB_ATOMIC_|LIB_MEMORY_ORDER_|lib_memory_order([^A-Za-z0-9_]|$))")
+    if(source MATCHES "${atomic}")
+        # Preserve the header name while stripping comments and string literals.
+        string(REPLACE "\"lib/types/atomic_interface.h\"" "<lib/types/atomic_interface.h>" code "${source}")
+        shared_c_tokens(tokens "${code}")
+        if(tokens MATCHES "${atomic}" AND NOT tokens MATCHES "(^|[\r\n])[ \t]*#[ \t]*include[ \t]*<lib/types/atomic_interface[.]h>")
+            shared_reject("Atomic consumer must include lib/types/atomic_interface.h: ${path}")
+        endif()
+    endif()
+endfunction()
+
 # Native tests select their platform. Portable product layers cannot.
 function(check_shared_vocabulary path source layer)
+    check_atomic_dependency("${path}" "${source}")
     check_fixed_scalars("${path}" "${source}")
     shared_c_tokens(tokens "${source}")
     set(raw_crt "NULL|memset|memcpy|memmove|memcmp|memchr|strlen|strcmp|strchr|strtok|calloc|malloc|realloc|free|snprintf")

@@ -115,7 +115,7 @@ static void adapter_lifetime(lib_u32 scan)
                         w.events[i].data.key.key == 'A' &&
                         w.events[i].data.key.pressed == (i % 2 == 0));
             }
-            lib_test_assert(context.keyboard_normalizer.pending_high_surrogate == 0);
+            lib_test_assert(context.input_state.keyboard_normalizer.pending_high_surrogate == 0);
         }
     }
     /* A physical record cancels an unfinished text prefix on this input. */

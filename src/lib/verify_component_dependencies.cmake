@@ -70,6 +70,8 @@ endforeach()
 
 if(EXISTS "${LIBRARY_ROOT}/kvm-window/win32/component.c")
     file(READ "${LIBRARY_ROOT}/kvm-window/win32/component.c" window_worker)
+    file(READ "${LIBRARY_ROOT}/kvm-window/win32/presentation.c" window_presentation)
+    string(APPEND window_worker "\n${window_presentation}")
     if(window_worker MATCHES "base_sync_event_wait|kvm_mailbox_wake_wait|kvm_component_mailboxes_wake")
         shared_reject("Window must use its selected message notifier, not an Event bridge")
     endif()

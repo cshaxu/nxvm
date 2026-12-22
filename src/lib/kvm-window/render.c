@@ -40,6 +40,14 @@ static void kvm_window_render_graphics(const kvm_window_graphics_frame *image,
         const lib_u32 *source = image->pixels + (lib_size)y * image->stride;
         lib_u32 left = 0u, right = width;
         if (valid) {
+            /* Skip equal groups without aliasing or alignment assumptions. */
+            while (width - left >= 4u) {
+                lib_u32 difference = 0u;
+                for (lib_u32 i = 0u; i < 4u; ++i)
+                    difference |= row[left + i] ^ source[left + i];
+                if (difference) break;
+                left += 4u;
+            }
             while (left < width && row[left] == source[left]) ++left;
             if (left == width) continue;
             while (row[right - 1u] == source[right - 1u]) --right;
@@ -60,16 +68,18 @@ static void kvm_window_render_text(const kvm_window_text_frame *text,
     for (lib_u32 row = 0u; row < height; ++row) {
         lib_u32 *destination = pixels + (lib_size)row * width;
         const kvm_text_cell *cells = text->base.cells + (lib_size)(row / cell_height) * text->base.stride;
+        lib_u32 scan = row % cell_height;
+        lib_bool underline = scan == text->base.underline_row;
         for (lib_u32 column = 0u; column < text->base.text_columns; ++column) {
             const kvm_text_cell *cell = &cells[column];
             const lib_u8 *font = cell->glyph_bank ? text->secondary_font : text->font;
-            lib_u8 bits = font[(lib_size)cell->glyph_index * KVM_WINDOW_FONT_HEIGHT + row % cell_height];
-            if (cell->underline && row % cell_height == text->base.underline_row) bits = 0xffu;
-            lib_u32 bit;
-            for (bit = 0u; bit < 8u; ++bit) {
+            lib_u8 bits = underline && cell->underline ? 0xffu :
+                font[(lib_size)cell->glyph_index * KVM_WINDOW_FONT_HEIGHT + scan];
+            lib_u32 foreground = text->base.text_palette[cell->foreground];
+            lib_u32 background = text->base.text_palette[cell->background];
+            for (lib_u32 bit = 0u; bit < 8u; ++bit) {
                 lib_u32 x = column * 8u + bit;
-                lib_u32 colour = text->base.text_palette[
-                    (bits & (0x80u >> bit)) ? cell->foreground : cell->background];
+                lib_u32 colour = (bits & (0x80u >> bit)) ? foreground : background;
                 kvm_window_update_pixel(&destination[x], colour, x, row, valid, damage);
             }
         }

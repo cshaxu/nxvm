@@ -21,10 +21,14 @@ The layout has one rule:
 
 - Top-level headers contain only common scalar/status, ISO C library, or
   compiler atomic vocabulary. They never select an operating system.
-- `win32/` contains the used Windows file, clock, input, sync, Console, Window and
-  audio declaration groups. `linux/` contains the used POSIX file, clock and
-  sync declaration groups. Platform sources explicitly include the matching
-  group; no common header selects one and no platform header dispatches again.
+- Both platform directories own scalar, clock, file, memory, process and
+  sync declarations in matching `*_interface.h` groups. Each native alias
+  has one owner. Keep platform scalars in the platform scalar group,
+  and callbacks and records in the group that uses them.
+- Win32 also owns audio, console, input, SHA-256, text and window SDK
+  declarations. Add a Linux counterpart only when a native consumer needs
+  it. Shared behavior belongs in the consuming component.
+- `test_interface.h` exposes C test vocabulary only to tests.
 - `atomic_interface.h` may select MSVC intrinsics versus C atomics by `_MSC_VER`.
   This compiler-only exception does not select component behavior.
 
@@ -72,13 +76,14 @@ generic limit. Callers must translate a machine-specific detail into one of
 these outcomes; a stale asynchronous delivery is a successful no-op, not a
 public product-specific status.
 
-`types_interface.h` owns memory, text, allocation, and character-class
-vocabulary. `file_interface.h` owns ISO C streams and formatted-output vocabulary.
-These wrappers preserve C runtime behavior, including the unsigned-character
-precondition for character classification; they do not add validation or
-ownership rules.
+`types_interface.h` owns pointer conversion, immediate exit, memory, text
+and allocation. Include `atomic_interface.h` directly wherever atomic
+types, operations or memory orders are used. Both headers depend on
+`scalar.h` independently.
+`file_interface.h` owns ISO C streams and formatted output. Wrappers
+preserve C runtime preconditions without adding ownership rules.
 
-`math.h` optionally exports `lib_c_sin`, `lib_c_cos`, `lib_c_atan` and
+`math_interface.h` optionally exports `lib_c_sin`, `lib_c_cos`, `lib_c_atan` and
 `lib_c_sqrt`. Their ISO C domain and error behavior remain unchanged.
 Consumers include it explicitly and supply any platform-required math link;
 neither the Types umbrella nor its interface target adds that dependency.

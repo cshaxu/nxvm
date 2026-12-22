@@ -4,10 +4,10 @@
 /* Win32 window, pointer and drawing declarations; no KVM policy. */
 #include <windows.h>
 
+typedef TIMERPROC lib_win32_timer_proc;
 typedef RAWINPUT lib_win32_raw_input;
 typedef RAWINPUTHEADER lib_win32_raw_input_header;
 typedef RAWINPUTDEVICE lib_win32_raw_input_device;
-typedef RAWINPUTDEVICE *lib_win32_praw_input_device;
 typedef HRAWINPUT lib_win32_hraw_input;
 #define lib_win32_register_raw_input_devices RegisterRawInputDevices
 #define lib_win32_get_registered_raw_input_devices GetRegisteredRawInputDevices
@@ -51,10 +51,6 @@ typedef UINT (WINAPI *lib_win32_get_dpi_for_window_proc)(HWND);
 #define lib_win32_get_proc_address GetProcAddress
 #define LIB_WIN32_WM_GETMINMAXINFO WM_GETMINMAXINFO
 typedef BITMAPINFO lib_win32_bitmapinfo;
-typedef const lib_win32_bitmapinfo *lib_win32_pcbitmapinfo;
-typedef const lib_win32_rect *lib_win32_pcrect;
-typedef lib_win32_rect *lib_win32_prect;
-typedef lib_win32_point *lib_win32_ppoint;
 #define lib_win32_adjust_window_rect_ex AdjustWindowRectEx
 #define lib_win32_begin_paint BeginPaint
 #define lib_win32_call_window_proc_w CallWindowProcW
@@ -113,7 +109,6 @@ typedef lib_win32_point *lib_win32_ppoint;
 #define lib_win32_make_lparam MAKELPARAM
 #define LIB_WIN32_WM_CANCELMODE WM_CANCELMODE
 #define LIB_WIN32_WM_ACTIVATEAPP WM_ACTIVATEAPP
-#define LIB_WIN32_WAIT_FAILED WAIT_FAILED
 #define lib_win32_set_active_window SetActiveWindow
 #define lib_win32_set_capture SetCapture
 #define lib_win32_set_cursor SetCursor
@@ -164,7 +159,6 @@ typedef lib_win32_point *lib_win32_ppoint;
 #define LIB_WIN32_WM_CHAR WM_CHAR
 #define LIB_WIN32_WM_SYSCHAR WM_SYSCHAR
 #define LIB_WIN32_WM_TIMER WM_TIMER
-#define LIB_WIN32_WM_NULL WM_NULL
 #define LIB_WIN32_WM_ENTERMENULOOP WM_ENTERMENULOOP
 #define LIB_WIN32_WM_ENTERSIZEMOVE WM_ENTERSIZEMOVE
 #define LIB_WIN32_WM_EXITMENULOOP WM_EXITMENULOOP

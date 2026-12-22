@@ -1,5 +1,6 @@
 #include "lib/kvm-base/input_interface.h"
 #include "lib/kvm-base/hotkey_interface.h"
+#include "lib/kvm-base/modifier.h"
 
 static lib_bool kvm_keyboard_submit_character(const kvm_hotkey_matcher *held_keys,
     void *context, kvm_input_sink sink, lib_u32 scalar)
@@ -40,8 +41,7 @@ static lib_bool kvm_keyboard_submit_character(const kvm_hotkey_matcher *held_key
     for (i = 0u; i < count; ++i) {
         if (i + 1u < count) {
             if (!owned[i]) continue;
-            active |= keys[i].data.key.key == BASE_KEY_CONTROL ? BASE_KEY_MODIFIER_CONTROL :
-                keys[i].data.key.key == BASE_KEY_ALT ? BASE_KEY_MODIFIER_ALT : BASE_KEY_MODIFIER_SHIFT;
+            active |= kvm_hotkey_modifier_bit(keys[i].data.key.key);
         }
         keys[i].data.key.pressed = LIB_TRUE;
         keys[i].data.key.modifiers = active;
@@ -51,9 +51,7 @@ static lib_bool kvm_keyboard_submit_character(const kvm_hotkey_matcher *held_key
         --count;
         if (!owned[count]) continue;
         keys[count].data.key.pressed = LIB_FALSE;
-        if (keys[count].data.key.key == BASE_KEY_CONTROL) active &= (lib_u8)~BASE_KEY_MODIFIER_CONTROL;
-        if (keys[count].data.key.key == BASE_KEY_ALT) active &= (lib_u8)~BASE_KEY_MODIFIER_ALT;
-        if (keys[count].data.key.key == BASE_KEY_SHIFT) active &= (lib_u8)~BASE_KEY_MODIFIER_SHIFT;
+        active &= (lib_u8)~kvm_hotkey_modifier_bit(keys[count].data.key.key);
         keys[count].data.key.modifiers = active;
         if (!sink(context, &keys[count])) return LIB_FALSE;
     }
