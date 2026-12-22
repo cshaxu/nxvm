@@ -48,6 +48,27 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 
 ## Active packet
 
+### M1 T25 S12 peer library audit
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S11 06bfab729. Keep S8 pending. |
+| Admission And Approval | Owner requests read-only review of feature/window-viewport c2ebfb5d before S13. |
+| Objective | Compare all eight frozen trees and determine unchanged import feasibility. |
+| Non-goals | No import, pin update, build, guest change, S13 implementation or release. |
+| Reference Baseline | NXVM T608, peer c2ebfb5d1e07c71961ac7e47c5c1214b5a3d56a6. |
+| Candidate Proposal | [Display](../etc/display-firmware.md) and [sequence](QUEUE.md). |
+| Files And ABI Surface | RunOS records only. P1 sequencing, P2 audit. No ABI edit. |
+| Applicable Rules | [Guide](../README.md), execution, architecture, coding, documentation and source policy. |
+| Verification | Git identity, manifests, callers, registration, peer evidence, seven gates and document checks. |
+| Expected Markers | Preserve take and semantics A. Distinguish audit from qualification. |
+| Asset Needs | None. |
+| Reporting Requirements | Import verdict, evidence limits and receiver scope. |
+| Stop Conditions | Unknown provenance, drift or conflicting ownership. |
+| Exit Criteria | Record recommendation and retain queued S13. |
+| Original Owner Request | Queue RunGuest as S13 and first audit the eight SoftPC component trees in S12. |
+| Similar-Issue Sweep | All affected Lib consumers and fixture seams. |
+
 [T25 S11 driver-only investigation](../history/M1-T25-native.md#s11-monitor-reenumeration) closed after admission 758390018. Neither NT5 desktop followed the EDID hint. No installed changes. S8 remains pending.
 
 [T25 S10 closed](../history/M1-T25-native.md#s10-independent-vbe-add-on) after S9. P1 d9665b3b4 admission, P2 73428d6ad logical DPI sizing,
