@@ -1312,3 +1312,19 @@ evidence stay with T25. No claim that the historical minima were met.
 | Exit Criteria | Correct device and native binding for both. Combined delivery retains first desktop, rendering and lifecycle criteria. |
 | Original Owner Request | Prioritize ATI BIOS and initialization through automatic high resolution true color on both guests. |
 | Similar-Issue Sweep | IDE, PM, reset, board teardown, legacy VGA, diskless, diagnostics and test fixtures. |
+
+## S17 development observations
+
+P2 58a438d73 added first failure detail. P3 705fd203f removed superseded
+instructions. No retired adapter names, PCI tuple, driver names or chip
+tokens found by tracked-file search in src, test, cmake, tools and scripts.
+Retained archival studies and prior measurements only.
+
+Before joint changes, private desktop on installed Overlay, work area
+1280x672 at effective 96 DPI. Both started at outer (300,56)-(980,616)
+and client 664x521. XP maximized to 1280x649 then restored. Both Start
+menus, shutdown dialogs and S5 observed. The new shared initial outer
+bounds and Adaptive presentation no longer force the saved desktop size
+onto the host. SP2 window recreated at 3.859/4.093 s. These diagnostic
+observations do not establish scaled-host behavior, exclude a stale
+final frame or explain the earlier SP2 Machine error.
