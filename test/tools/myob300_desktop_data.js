@@ -36,10 +36,10 @@ for (let y = 0; y < 12; y++) {
         assert.deepEqual([...raw.subarray(output, output + 4)], [pixels[input + 2], pixels[input + 1], pixels[input], 255]);
     }
 }
-const config = '[presentation]\ndisplay=console\nconsole_control=0\n[media]\nfixed_disk0=old\n';
-assert.equal(stagedIni(config), '[presentation]\ndisplay = window\nconsole_control = 1\n\n[media]\nfixed_disk0 = ../../../nxvm-assets/media-nxvm/ob300/ob300-c.img|overlay\n\n');
+const config = '[presentation]\nconsole_control=0\n[media]\nfixed_disk0=old\n';
+assert.equal(stagedIni(config), '[presentation]\nconsole_control = 1\n\n[media]\nfixed_disk0 = ../../../nxvm-assets/media-nxvm/ob300/ob300-c.img|overlay\n\n');
 assert.throws(() => stagedIni(config + '[presentation]\na=b\n'));
-assert.throws(() => stagedIni(config.replace('display=console', 'display=console\ndisplay=window')));
+assert.throws(() => stagedIni(config.replace('console_control=0', 'console_control=0\nconsole_control=1')));
 assert.throws(() => stagedIni('[media]\na=b\n'));
 const args = ['--exe','e','--ini','i','--card','c','--disk','d','--cmos','m','--work','w','--native-probe','n'];
 assert.equal(options(args).seconds, 180);

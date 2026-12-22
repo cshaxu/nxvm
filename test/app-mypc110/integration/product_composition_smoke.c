@@ -328,7 +328,6 @@ int main(void)
     lib_u8 document[] = "[machine]\n"
         "memory_kib=20480\n"
         "[presentation]\n"
-        "display=console\n"
         "console_control=0\n"
         "[media]\nfixed_disk0=pc110-dstn-direct.img|direct\n";
     x86_nxvm_product_request request = {0};
@@ -413,7 +412,7 @@ int main(void)
         lib_test_assert(machine.composition.bind(machine.composition.machine, executor) == LIB_STATUS_OK);
         lib_test_assert(binding.configure_extensions(binding.context, &machine, &extensions) == LIB_STATUS_OK);
         lib_test_assert(x86_ibmpc_product_command_provider_initialize(&command, executor,
-            EMULATOR_SESSION_DISPLAY_CONSOLE, &extensions, &provider) == LIB_STATUS_OK);
+            &extensions, &provider) == LIB_STATUS_OK);
         emulator_machine_set_state_sink(executor, card_state, paused);
         provider.submit_line(provider.context,
             EMULATOR_SESSION_MACHINE_STOPPED,

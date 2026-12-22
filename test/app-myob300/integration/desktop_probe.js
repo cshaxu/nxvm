@@ -73,7 +73,6 @@ function stagedIni(text) {
         section.set(key, option[2]);
     }
     check(sections.has('presentation') && sections.has('media'), 'INI requires presentation and media sections');
-    sections.get('presentation').set('display', 'window');
     sections.get('presentation').set('console_control', '1');
     sections.get('media').set('fixed_disk0', '../../../nxvm-assets/media-nxvm/ob300/ob300-c.img|overlay');
     const ordered = [...sections].filter(([name]) => name !== 'DEFAULT');
@@ -192,6 +191,7 @@ async function observe(args, executable, native, supervisor) {
             result.enterFrames = [];
         }
         await client.request('start');
+        await wait(() => client.request('window'), 'select Window');
         await wait(async () => (await client.request('status')).window !== '0', 'guest Window');
         let original = (await client.request('status')).window;
         let bootStart = start, fresh = true;

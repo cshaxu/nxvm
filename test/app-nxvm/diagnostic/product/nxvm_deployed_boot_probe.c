@@ -124,23 +124,26 @@ static lib_bool boot_send_text(HANDLE input, const char *command, DWORD return_r
     return LIB_TRUE;
 }
 
-static lib_bool boot_request_pause(HANDLE input, HWND window)
+static lib_bool boot_send_chord(HANDLE input, WORD key, WORD scan)
 {
-    INPUT_RECORD pause[2] = {0};
+    INPUT_RECORD records[2] = {0};
     DWORD written;
 
-    if (window) {
-        return PostMessageA(window, WM_CLOSE, 0, 0) != 0;
-    }
-    pause[0].EventType = KEY_EVENT;
-    pause[0].Event.KeyEvent.bKeyDown = TRUE;
-    pause[0].Event.KeyEvent.wRepeatCount = 1;
-    pause[0].Event.KeyEvent.wVirtualKeyCode = 'P';
-    pause[0].Event.KeyEvent.wVirtualScanCode = 0x19;
-    pause[0].Event.KeyEvent.dwControlKeyState = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
-    pause[1] = pause[0];
-    pause[1].Event.KeyEvent.bKeyDown = FALSE;
-    return WriteConsoleInputA(input, pause, 2, &written) && written == 2u;
+    records[0].EventType = KEY_EVENT;
+    records[0].Event.KeyEvent.bKeyDown = TRUE;
+    records[0].Event.KeyEvent.wRepeatCount = 1;
+    records[0].Event.KeyEvent.wVirtualKeyCode = key;
+    records[0].Event.KeyEvent.wVirtualScanCode = scan;
+    records[0].Event.KeyEvent.dwControlKeyState = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
+    records[1] = records[0];
+    records[1].Event.KeyEvent.bKeyDown = FALSE;
+    return WriteConsoleInputA(input, records, 2, &written) && written == 2u;
+}
+
+static lib_bool boot_request_pause(HANDLE input, HWND window)
+{
+    return window ? PostMessageA(window, WM_CLOSE, 0, 0) != 0 :
+        boot_send_chord(input, 'P', 0x19);
 }
 
 static lib_bool boot_monitor_prompt(HANDLE output)
@@ -242,7 +245,16 @@ static lib_bool qualify_guest(test_console_child *child, const char *mode, const
         !expect_console(child, "Running: No", 4000u, log) ||
         !boot_send_text(child->input, "start\r", 0u)) return LIB_FALSE;
     if (!lib_text_compare(mode, "window")) {
+        lib_bool selected = LIB_FALSE;
         for (int i = 0; i < 200 && !window.window; ++i) {
+            if (!selected) {
+                DWORD input_mode;
+                if (!GetConsoleMode(child->input, &input_mode)) return LIB_FALSE;
+                if (!(input_mode & ENABLE_LINE_INPUT)) {
+                    if (!boot_send_chord(child->input, 'I', 0x17)) return LIB_FALSE;
+                    selected = LIB_TRUE;
+                }
+            }
             EnumWindows(boot_find_window, (LPARAM)&window);
             if (!window.window) Sleep(30);
         }

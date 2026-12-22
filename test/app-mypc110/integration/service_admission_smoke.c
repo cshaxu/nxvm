@@ -43,7 +43,7 @@ static lib_status prepare(const x86_nxvm_machine_config *config,
 
 static void reject(const x86_nxvm_product_machine_binding *binding)
 {
-    const x86_nxvm_product_request request = {.display = "console", .memory_bytes = 20u << 20};
+    const x86_nxvm_product_request request = {.memory_bytes = 20u << 20};
     x86_nxvm_product_machine machine = {.composition.machine = &releases};
     releases = 0u;
     lib_test_assert(x86_nxvm_product_compose_machine(binding, &request, &machine) ==
@@ -113,7 +113,7 @@ int main(int argc, char **argv)
         policy.strict_data_reload = LIB_TRUE;
     }
     lib_test_assert((x86_core_machine_execution_capabilities() & required) == required);
-    const x86_nxvm_product_request request = {.display = "console", .memory_bytes = 20u << 20};
+    const x86_nxvm_product_request request = {.memory_bytes = 20u << 20};
     mypc110_product_context *product = test_product_initialize();
     x86_nxvm_product_machine machine = {0};
     x86_nxvm_product_information info = {0};

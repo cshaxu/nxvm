@@ -100,9 +100,12 @@ static BOOL counters(desktop_probe *probe)
 
 /* Use only the owned child's private desktop and input queue. Synchronous
  * messages keep the modifier state valid through both key transitions. */
-static DWORD WINAPI power_key_thread(void *context)
+typedef struct { desktop_probe *probe; DWORD key; DWORD scan; } probe_chord;
+
+static DWORD WINAPI chord_thread(void *context)
 {
-    desktop_probe *probe = context;
+    const probe_chord *chord = context;
+    desktop_probe *probe = chord->probe;
     BYTE saved[256], keys[256] = {0};
     DWORD_PTR result;
     MSG message;
@@ -118,24 +121,48 @@ static DWORD WINAPI power_key_thread(void *context)
     if (success) {
         keys[VK_CONTROL] = keys[VK_MENU] = 0x80;
         success = SetKeyboardState(keys) &&
-            SendMessageTimeoutW(probe->window, WM_KEYDOWN, 'O', 1 | (0x18 << 16),
+            SendMessageTimeoutW(probe->window, WM_KEYDOWN, chord->key, 1 | (chord->scan << 16),
                 SMTO_ABORTIFHUNG, 2000u, &result) &&
-            SendMessageTimeoutW(probe->window, WM_KEYUP, 'O',
-                (LPARAM)(1u | (0x18u << 16) | (3u << 30)), SMTO_ABORTIFHUNG, 2000u, &result);
+            SendMessageTimeoutW(probe->window, WM_KEYUP, chord->key,
+                (LPARAM)(1u | (chord->scan << 16) | (3u << 30)), SMTO_ABORTIFHUNG, 2000u, &result);
         if (!SetKeyboardState(saved)) success = FALSE;
     }
     if (!AttachThreadInput(own, target, FALSE)) success = FALSE;
     return success ? 0u : 3u;
 }
 
-static BOOL send_power_key(desktop_probe *probe)
+static BOOL send_chord(desktop_probe *probe, DWORD key, DWORD scan)
 {
+    probe_chord chord = {probe, key, scan};
     DWORD code = 1u;
-    HANDLE thread = CreateThread(LIB_NULL, 0u, power_key_thread, probe, 0u, LIB_NULL);
+    HANDLE thread = CreateThread(LIB_NULL, 0u, chord_thread, &chord, 0u, LIB_NULL);
     if (!thread) return FALSE;
     BOOL success = WaitForSingleObject(thread, INFINITE) == WAIT_OBJECT_0 &&
         GetExitCodeThread(thread, &code) && code == 0u;
     return CloseHandle(thread) && success;
+}
+
+/* Select Window through the active input surface once the first frame arrives. */
+static BOOL select_window(desktop_probe *probe)
+{
+    DWORD mode, written;
+    if (!find_window(probe) || !GetConsoleMode(probe->input, &mode)) return FALSE;
+    if (probe->window) {
+        if (!send_chord(probe, 'I', 0x17u)) return FALSE;
+    } else if (!(mode & ENABLE_LINE_INPUT)) {
+        INPUT_RECORD keys[2] = {0};
+        keys[0].EventType = KEY_EVENT;
+        keys[0].Event.KeyEvent = (KEY_EVENT_RECORD){
+            TRUE, 1, 'I', 0x17, {0}, LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED};
+        keys[1] = keys[0];
+        keys[1].Event.KeyEvent.bKeyDown = FALSE;
+        if (!WriteConsoleInputW(probe->input, keys, 2, &written) || written != 2) return FALSE;
+    } else {
+        puts("false");
+        return TRUE;
+    }
+    puts("true");
+    return TRUE;
 }
 
 static BOOL command(desktop_probe *probe, const char *text)
@@ -382,8 +409,9 @@ int wmain(int argc, wchar_t **argv)
         } else if (lib_text_compare(request, "counters") == 0) success = counters(&probe);
         else if (lib_text_compare(request, "capture") == 0) success = capture(&probe);
         else if (lib_text_compare(request, "sample") == 0) success = sample_thread(&probe);
+        else if (lib_text_compare(request, "window") == 0) success = select_window(&probe);
         else if (lib_text_compare(request, "power-key") == 0) {
-            success = find_window(&probe) && probe.window && send_power_key(&probe);
+            success = find_window(&probe) && probe.window && send_chord(&probe, 'O', 0x18u);
             if (success) puts("{}");
         } else if (lib_text_compare(request, "enter") == 0) {
             success = find_window(&probe) && probe.window &&

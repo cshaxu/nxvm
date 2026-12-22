@@ -20,7 +20,7 @@ static lib_status write_bytes(const char *path, const void *bytes, lib_size coun
 
 int main(int argc, char **argv)
 {
-    static const char ini[] = "[presentation]\ndisplay=window\nconsole_control=1\n[media]\n";
+    static const char ini[] = "[presentation]\nconsole_control=1\n[media]\n";
     static const char *const commands[] = {"reset\r", "exit\r"};
     static const char *const markers[] = {"Machine reset and paused.", ""};
     static const char *const lifecycle_commands[] = {
