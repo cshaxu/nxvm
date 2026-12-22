@@ -120,7 +120,7 @@ S11 XP 11.826 s and SP2 14.971 s remain single observations. S12 confirmed XP S5
 
 [T24 S14 closed](CURRENT.md#m1-t24-s14-response-and-shutdown), [S12 and S13 functional delivery](../history/M1-T24-execution.md#s12-and-s13-joint-functional-delivery) complete, owner accepted remaining gaps at [S14 delivery](../history/M1-T24-execution.md#s14-delivery). T24 [WHP I/O and VGA execution](../proposals/m1-whp-io-vga.md) previously closed with [S11 continuation stops](../history/M1-T24-execution.md#s11-continuation-stops) following [S9 and S10 joint acceptance](../history/M1-T24-execution.md#s9-and-s10-joint-acceptance) following [S8 string and dispatch results](../history/M1-T24-execution.md#s8-symmetric-strings-and-dispatch) following [S7 scalar and exit results](../history/M1-T24-execution.md#s7-scalar-cost-and-remaining-exits) following [S6 continuation and memory exits](../history/M1-T24-execution.md#s6-continuation-and-memory-exits) following [S5 scalar retirement](../history/M1-T24-execution.md#s5-scalar-retirement) following [S4 direct ports](../history/M1-T24-execution.md#s4-direct-scalar-ports-and-machine-overhead) after [S3 joint evidence](../history/M1-T24-execution.md#s3-bounded-continuation-and-joint-delivery). S11 XP menu 8.625 s, SP2 12.047 s. Both observed 100% direct scalar handling. Carry matched QEMU measurements to paired performance when available.
 
-T25 S12 audits the peer viewport trees before any import decision.
+[T25 S12 peer audit](../history/M1-T25-native.md#s12-peer-library-audit) closed. Peer c2ebfb5d recommended for unchanged import, not yet synchronized.
 
 **T25 S13 queued by owner, not yet admitted.** RunGuest and end-to-end
 dynamic resolution follow [S11](../history/M1-T25-native.md#s11-monitor-reenumeration).

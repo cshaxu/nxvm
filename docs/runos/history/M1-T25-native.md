@@ -903,3 +903,54 @@ build/t25/s11 until the next mode review. Trace markers I initialize,
 C child index and capacity, E identity and preferred width, R hint,
 V return, M successful width and height. Disk free stayed above 275 GiB
 at checks. No change to frozen trees, App LOC, preview or installed kits.
+
+## S12 peer library audit
+
+P1 5c1df3c9e queued RunGuest as S13 and admitted this audit after S11.
+P2 records the owner-requested decision. Compare the clean SoftPC
+feature/window-viewport checkout c2ebfb5d1e07c71961ac7e47c5c1214b5a3d56a6
+with NXVM 06bfab729 and the [T608 pin](../../../tools/nxvm/shared_baseline.json).
+Last library change 5ef7dd5f. Recommend unchanged peer import in a
+separate shared delivery. No code, ABI, pin, guest or preview change here.
+
+All 330 checkout files matched Git blobs. All 322 SHA-256 manifest
+entries matched. Cross-repository diff check passed. Lib only, 23 files,
++837/-679 including manifests. Candidate trees:
+
+- src/lib d9a6aaac8d97f5314825a1883fa1090a3510454e
+- test/lib 564fced82f699a306b33674c59a46d6fcbad1f7b
+
+Emulator, x86-debug and x86-ibmpc source and test trees already match.
+The viewport header and modal regression retain take semantics A.
+No new third-party notices or App dependencies observed.
+
+### Seven gates
+
+1. Internal initializer delegates sink checks to the only two production
+   constructors. Both still validate before allocation. Failure tests
+   cover missing sinks.
+2. Win32 geometry and surface ownership stay in Window. No guest mode
+   negotiation enters Lib. The worker header change is a comment.
+3. Three MIDI registrations link audio-midi for common parsing. Native
+   fixtures keep deliberate source seams for capture and fault injection.
+4. Existing 38 win32_window functions matched by name and whitespace
+   normalized body across the split. Peer S50 estimates production peak
+   72 to 66, aggregate 2577 to 2591. The aggregate did not decrease.
+5. PCM separates control, idle and partial submission. Console retains
+   retry coverage on clipped writes. Dirty rows compare against the last
+   rendered surface and honor source stride across dropped publications.
+6. SoftPC M9 T106 S48 reports x86 QPC ms/frame at 1920x1080 over 96
+   frames per case. Static 3.220 to 1.887, single pixel 3.045 to 1.335,
+   rewrite including generation 6.819 to 1.208. Uncontrolled host load.
+   No NXVM runtime or audio improvement inferred.
+7. The candidate registers presentation.c, retains modal and fixture
+   identities and includes presentation in both white-box harnesses.
+   SoftPC S50 records 20 checks, 193 units and 19 integrations on Windows.
+   Configure 1.413 s, build 3.567 s and tests 24.896 s. Peer evidence
+   only. No NXVM build or test rerun for this source audit.
+
+Recheck exact trees at import and qualify both Windows ABIs, all
+receivers, integrations, 17 releases and preview under NXVM ownership.
+Include MyNES, MyRaidenII and MyPC110 audio, fixed and adaptive Window,
+console retry, MIDI linking and Session handoff. Suspend the RunOS-only
+selector at handoff. This review grants no S13 installation or release.
