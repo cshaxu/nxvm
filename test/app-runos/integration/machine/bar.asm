@@ -45,12 +45,11 @@ flat:
     config 0x10, -1
     check 0xff000008
     config 0x10, 0xe4000000
-    config 0x18, 0xe5000000
-    config 4, 2
-    ; Optional miniport must positively identify the RunOS aperture.
-    mov dword [0xe5000004], 0
-    cmp dword [0xe5000004], 0x33534f52
-    jne failed
+    config 0x18, -1
+    check 0
+    config 0x14, 0xc200
+    check 0xc201
+    config 4, 3
     mov dword [0xe4000000], 0xff123456
     mov dword [0xe4800000], 0x12345678
     cmp dword [0xe4800000], 0x12345678
@@ -90,9 +89,11 @@ flat:
     jne failed
     cmp dword [ebx+16], 0x555555
     jne failed
-    mov dword [0xe5000000], (32 << 24) | (600 << 12) | 800
-    cmp dword [0xe5000000], (32 << 24) | (600 << 12) | 800
-    jne failed
+    config 4, 3
+    mov dx, 0xc200
+    mov eax, (32 << 24) | (600 << 12) | 800
+    out dx, eax
+    check (32 << 24) | (600 << 12) | 800
 %define slot 0x80002000
     config 0x10, -1
     check 0xfffff008

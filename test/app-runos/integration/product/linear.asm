@@ -31,9 +31,25 @@ org 100h
     jnz failed
     cmp dword [di],0xffffff00
     jne failed
+    ; The register-only NT5 transport must describe the same 32-bit LFB.
+    mov ax,0x4ff0
+    mov bx,0x5256
+    mov cx,9
+    push di
+    int 0x10
+    pop di
+    cmp ax,0x4f
+    jne failed
+    cmp si,0x5642
+    jne failed
+    cmp bx,0x141
+    jne failed
+    cmp ecx,(32<<24)|(600<<12)|800
+    jne failed
+    mov [save],edx
     ; Check every advertised linear mode against its pitch and color layout.
     mov si,modes
-    mov bp,12
+    mov bp,13
 .next:
     lodsw
     mov cx,ax
@@ -92,6 +108,9 @@ org 100h
     int 0x10
     cmp ax,0x4f
     jne failed
+    mov eax,[save]
+    cmp [di+40],eax
+    jne failed
     cmp word [di+16],3200
     jne failed
     cmp dword [di+18],(600<<16)|800
@@ -118,7 +137,53 @@ org 100h
     int 0x10
     cmp ax,0x4f
     jne failed
+    ; A wider logical line, second page and extension state round trip.
+    mov ax,0x4f06
+    xor bx,bx
+    mov cx,832
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    cmp bx,3328
+    jne failed
+    mov ax,0x4f07
+    xor bx,bx
+    mov cx,32
+    mov dx,600
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov ax,0x4f04
+    mov cx,8
+    xor dx,dx
+    int 0x10
+    cmp bx,1
+    jne failed
+    mov ax,0x4f04
+    mov bx,save
+    mov dl,1
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov ax,0x4f02
+    mov bx,0x4142
+    int 0x10
+    mov ax,0x4f04
+    mov cx,8
+    mov bx,save
+    mov dl,2
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    mov ax,0x4f07
+    mov bx,1
+    int 0x10
+    cmp cx,32
+    jne failed
+    cmp dx,600
+    jne failed
     mov edi,[buffer+40]
+    add edi,(832*600+32)*4
     cli
     jmp ready
 failed:
@@ -151,15 +216,21 @@ flat:
     mov ds,ax
     mov es,ax
     cld
+    mov ebx,600
+.line:
     mov eax,0xffaa0000
-    mov ecx,160000
-    rep stosd
+    cmp ebx,400
+    ja .fill
     mov eax,0xff00aa00
-    mov ecx,160000
-    rep stosd
+    cmp ebx,200
+    ja .fill
     mov eax,0xff0000aa
-    mov ecx,160000
+.fill:
+    mov ecx,800
     rep stosd
+    add edi,32*4
+    dec ebx
+    jnz .line
     ; Wait for the native probe to confirm the painted window.
 poll:
     in al,0x64
@@ -175,5 +246,6 @@ idle:
     hlt
     jmp idle
 
-modes dw 0x111,0x114,0x117,0x11a,0x140,0x141,0x142,0x143,0x101,0x103,0x105,0x107
+modes dw 0x111,0x114,0x117,0x11a,0x140,0x141,0x142,0x143,0x144,0x101,0x103,0x105,0x107
+save times 64 db 0
 buffer times 512 db 0

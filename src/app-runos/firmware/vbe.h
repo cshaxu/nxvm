@@ -3,6 +3,6 @@
 
 #include "lib/types/types_interface.h"
 
-extern const lib_u8 vbe_rom[2048];
+extern const lib_u8 vbe_rom[4096];
 
 #endif

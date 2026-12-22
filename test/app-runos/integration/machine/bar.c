@@ -211,7 +211,7 @@ void runos_check_bar(x86_core_machine *core)
     lib_test_assert(raster.width == 800 && raster.height == 600 && raster.stride == 800);
     lib_test_assert(pixels[raster.width * raster.height - 1u] == 0xabcdefu);
 #ifdef __MINGW32__
-    lib_test_assert(control_exits >= 3u && pixel_exits == 0u);
+    lib_test_assert(control_exits == 0u && pixel_exits == 0u);
     lib_test_assert(revoked == 2u * RUNOS_DISPLAY_BYTES);
 #endif
     check_prd(&bus, &device);

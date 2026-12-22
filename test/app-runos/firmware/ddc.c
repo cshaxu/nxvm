@@ -1,4 +1,5 @@
 #include "firmware/vbe.h"
+#include "lib/types/types_interface.h"
 #include "lib/types/test_interface.h"
 
 static lib_u8 checksum(const lib_u8 *data, lib_size bytes)
@@ -8,8 +9,12 @@ static lib_u8 checksum(const lib_u8 *data, lib_size bytes)
     return sum;
 }
 
-int main(void)
+int runvid_check_modes(void);
+
+int main(int argc, char **argv)
 {
+    if (argc == 2 && !lib_text_compare(argv[1], "addon"))
+        return runvid_check_modes();
     lib_test_assert(vbe_rom[0] == 0x55 && vbe_rom[1] == 0xaa);
     lib_test_assert(vbe_rom[2] * 512u == sizeof(vbe_rom));
     lib_test_assert(!checksum(vbe_rom, sizeof(vbe_rom)));

@@ -29,7 +29,10 @@ set_tests_properties(runos.governance PROPERTIES LABELS "runos;governance" TIMEO
 if(TARGET runos)
     add_executable(runos-scanout-check machine/scanout.c $<TARGET_OBJECTS:runos-scanout-objects>)
     add_executable(runos-draw-check machine/draw.c $<TARGET_OBJECTS:runos-scanout-objects>)
-    add_executable(runos-ddc-check firmware/ddc.c $<TARGET_OBJECTS:runos-vbe>)
+    add_executable(runos-ddc-check firmware/ddc.c $<TARGET_OBJECTS:runos-vbe>
+        addon/common/vbe.c ../../src/app-runos/addon/common/vbe.c)
+    add_test(NAME runos.addon COMMAND runos-ddc-check addon)
+    set_tests_properties(runos.addon PROPERTIES LABELS "runos;unit" TIMEOUT 60)
     target_link_libraries(runos-scanout-check PRIVATE emulator-machine)
     target_link_libraries(runos-draw-check PRIVATE emulator-machine)
     foreach(kind IN ITEMS scanout draw ddc)

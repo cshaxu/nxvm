@@ -1,7 +1,7 @@
 #include "display_interface.h"
 #include "resources_interface.h"
 
-/* One linear BAR. Firmware I/O and miniport MMIO share the same latch. */
+/* BAR0 is direct pixel memory. Firmware programs scanout through BAR1. */
 static lib_status pixels_query(void *owner, lib_u32 address, lib_uptr bytes,
     x86_core_machine_memory_access access)
 {
@@ -37,14 +37,6 @@ static lib_status pixels_write(void *owner, lib_u32 address, lib_uptr source, li
     return LIB_STATUS_OK;
 }
 
-static lib_status control_query(void *owner, lib_u32 address, lib_uptr bytes,
-    x86_core_machine_memory_access access)
-{
-    (void)owner;
-    (void)access;
-    return bytes <= 4u - (address & 3u) ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
-}
-
 /* Bits 0..11 width, 12..23 height, 24..30 depth. Bit 31 clears VRAM
  * on set and never latches. Zero hands ownership back to standard VGA. */
 static void set_mode(runos_surface *chip, lib_u32 value)
@@ -55,55 +47,42 @@ static void set_mode(runos_surface *chip, lib_u32 value)
     if (value && (!width || !height || width > RUNOS_DISPLAY_WIDTH ||
         height > RUNOS_DISPLAY_HEIGHT || (depth != 8 && depth != 16 && depth != 32))) return;
     if (value >> 31) lib_memory_set(chip->pixels, 0, RUNOS_DISPLAY_BYTES);
+    chip->pitch = width;
+    chip->origin = 0;
     chip->mode = value & 0x7fffffffu;
-}
-
-static lib_status control_read(void *owner, lib_u32 address, lib_uptr dest,
-    lib_uptr bytes, lib_bool observe)
-{
-    (void)observe;
-    const runos_surface *chip = owner;
-    const lib_u32 reg = address & 4092u;
-    const lib_u32 word = !reg ? chip->mode :
-        reg == 4u ? 0x33534f52u : reg == 8u ? chip->workspace : 0u;
-    const lib_u32 value = word >> ((address & 3u) * 8u);
-    lib_memory_copy(lib_uptr_to_pointer(dest), &value, bytes);
-    return LIB_STATUS_OK;
-}
-
-static lib_status control_write(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
-{
-    lib_u32 value = 0;
-    lib_memory_copy(&value, lib_uptr_to_pointer(source), bytes);
-    if (!(address & 4095u) && bytes == 4u) set_mode(owner, value);
-    return LIB_STATUS_OK;
 }
 
 static lib_status port_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
     (void)tick;
-    (void)port;
-    *value = ((runos_surface *)owner)->mode;
+    const runos_surface *chip = owner;
+    const lib_u32 registers[] = {chip->mode, chip->pitch, chip->origin, chip->workspace};
+    *value = registers[(port & 15u) >> 2] >> (8u * (port & 3u));
     return LIB_STATUS_OK;
 }
 
 static lib_status port_write(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
-    if (!(port & 3u) && bytes == 4u) set_mode(owner, value);
+    if ((port & 3u) || bytes != 4u) return LIB_STATUS_OK;
+    runos_surface *chip = owner;
+    const lib_u32 reg = port & 15u;
+    if (!reg) {
+        set_mode(chip, value);
+        return LIB_STATUS_OK;
+    }
+    if (!chip->mode || reg == 12u) return LIB_STATUS_OK;
+    const lib_u32 width = chip->mode & 4095u;
+    const lib_u32 height = (chip->mode >> 12) & 4095u;
+    const lib_u32 pixel = chip->mode >> 27;
+    const lib_u32 pitch = reg == 4u ? value : chip->pitch;
+    const lib_u32 origin = reg == 8u ? value : chip->origin;
+    if (pitch < width || pitch > 65535u / pixel ||
+        origin % pitch > pitch - width ||
+        (lib_u64)origin + (height - 1u) * pitch + width > RUNOS_DISPLAY_BYTES / pixel)
+        return LIB_STATUS_OK;
+    chip->pitch = pitch;
+    chip->origin = origin;
     return LIB_STATUS_OK;
-}
-
-static lib_status install_bar(x86_core_machine *core, const runos_pci_bar *bar,
-    x86_core_machine_memory_device_callbacks callbacks, x86_core_machine_memory_provider_mode mode)
-{
-    const x86_core_machine_memory_device_route route = {
-        .physical_start = RUNOS_PCI_FIRST, .bytes = bar->bytes,
-        .callbacks = callbacks, .mode = mode
-    };
-    const lib_status status = x86_core_machine_install_memory_device_routes(core,
-        &route, 1u, LIB_NULL, LIB_NULL, bar->owner);
-    if (status != LIB_STATUS_OK) return status;
-    return x86_core_machine_set_memory_device_range(core, bar->owner, 0u, 0u);
 }
 
 lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,
@@ -115,27 +94,28 @@ lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,
         .identity = 0x00045255u, .class_revision = 0x03000000u,
         .bars = {
             {.bytes = RUNOS_DISPLAY_BYTES, .owner = display, .prefetch = LIB_TRUE},
-            {.bytes = 4u, .owner = &display->chip, .io = LIB_TRUE,
-                .ports = {.read = port_read, .write = port_write}},
-            {.bytes = 4096u, .owner = &display->chip}
+            {.bytes = 16u, .owner = &display->chip, .io = LIB_TRUE,
+                .ports = {.read = port_read, .write = port_write}}
         }
     };
-    const x86_core_machine_memory_device_callbacks memory = {pixels_read, pixels_write, pixels_query};
-    const x86_core_machine_memory_device_callbacks registers = {control_read, control_write, control_query};
-    lib_status status = install_bar(core, &display->pci.bars[0], memory,
-        X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY);
+    const x86_core_machine_memory_device_route route = {
+        .physical_start = RUNOS_PCI_FIRST, .bytes = RUNOS_DISPLAY_BYTES,
+        .callbacks = {pixels_read, pixels_write, pixels_query},
+        .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY
+    };
+    lib_status status = x86_core_machine_install_memory_device_routes(core,
+        &route, 1u, LIB_NULL, LIB_NULL, display);
+    if (status != LIB_STATUS_OK) return status;
+    status = x86_core_machine_set_memory_device_range(core, display, 0u, 0u);
     if (status != LIB_STATUS_OK) return status;
     status = x86_core_machine_set_memory_read_span(core, display, pixel_span);
-    if (status != LIB_STATUS_OK) return status;
-    status = install_bar(core, &display->pci.bars[2], registers,
-        X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY);
     if (status == LIB_STATUS_OK) bus->slots[3] = &display->pci;
     return status;
 }
 
 void runos_display_reset(runos_display *display)
 {
-    display->chip.mode = 0;
+    set_mode(&display->chip, 0);
 }
 
 lib_bool runos_display_active(const runos_display *display)
@@ -149,7 +129,8 @@ lib_bool runos_display_raster(const runos_display *display, runos_raster *view)
     const lib_u32 mode = display->chip.mode;
     const lib_u32 width = mode & 4095u;
     const lib_u32 depth = mode >> 24;
-    *view = (runos_raster){display->chip.pixels, depth == 8 ? display->chip.palette : LIB_NULL,
-        width, (mode >> 12) & 4095u, width, depth};
+    const lib_u8 *start = (const lib_u8 *)display->chip.pixels + display->chip.origin * (depth / 8u);
+    *view = (runos_raster){(const lib_u32 *)start, depth == 8 ? display->chip.palette : LIB_NULL,
+        width, (mode >> 12) & 4095u, display->chip.pitch, depth};
     return LIB_TRUE;
 }

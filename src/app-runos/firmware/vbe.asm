@@ -1,7 +1,7 @@
 bits 16
 org 0
     dw 0xaa55
-    db 4
+    db 8
     jmp short init
     times 32-($-$$) db 0
 ; SeaBIOS runs this extension after the pinned VGA POST. Retain the
@@ -70,6 +70,8 @@ service:
 .vbe:
     popf
     cld
+    cmp al,0xf0
+    je register_mode
     cmp al,0
     je info
     cmp al,1
@@ -78,6 +80,8 @@ service:
     je select_mode
     cmp al,3
     je current
+    cmp al,4
+    je state
     cmp al,0x15
     je monitor
     cmp al,8
@@ -115,6 +119,32 @@ port:
 .bad:
     stc
     ret
+
+; NT5 VideoPort without ES:DI services. Return a read-only descriptor
+; from the same mode list and preferred timing used for 4F01 and DDC.
+register_mode:
+    cmp bx,0x5256
+    jne fail
+    cmp cx,(geometry-numbers-2)/2
+    jae fail
+    push ds
+    push cs
+    pop ds
+    push cx
+    call preferred
+    mov edi,[si]
+    pop si
+    shl si,1
+    movzx ebx,word [numbers+si]
+    shl si,1
+    mov ecx,[geometry+si]
+    mov al,0x10
+    call pci_read
+    and eax,-16
+    mov edx,eax
+    mov si,0x5642
+    pop ds
+    jmp ok
 
 info:
     pushad
@@ -192,6 +222,14 @@ describe:
     shr ax,3
     mov [es:di+16],ax
     mov [es:di+50],ax
+    movzx ecx,cx
+    movzx eax,ax
+    imul ecx,eax
+    mov eax,0x1000000
+    xor edx,edx
+    div ecx
+    dec ax
+    mov [es:di+53],al
     cmp bl,8
     je .bar
     mov byte [es:di+27],6
@@ -280,29 +318,71 @@ current:
     pop eax
     jmp ok
 pitch:
-    cmp bl,1
-    jne fail
+    pushad
+    mov bp,sp
     call port
-    jc fail
+    jc invalid
     in eax,dx
     test eax,eax
-    jz fail
-    mov cx,ax
-    and cx,4095
-    shr eax,24
-    mul cx
-    shr ax,3
-    mov bx,ax
-    mov dx,256
-    xor ax,ax
-    cmp bx,dx
-    jbe .max
-    div bx
-    mov dx,ax
-    jmp ok
+    jz invalid
+    mov esi,eax
+    shr esi,27
+    add dx,4
+    cmp bl,3
+    je .max
+    cmp bl,1
+    je .read
+    movzx eax,cx
+    test bl,bl
+    jz .set
+    cmp bl,2
+    jne invalid
+    lea eax,[eax+esi-1]
+    call divide
+.set:
+    mov edi,eax
+    out dx,eax
+    in eax,dx
+    cmp edi,eax
+    jne invalid
+    jmp .result
+.read:
+    in eax,dx
+    jmp .result
 .max:
-    mov dx,0xffff
+    shr eax,12
+    and eax,4095
+    mov ecx,eax
+    mov eax,0x1000000
+    xor edx,edx
+    div ecx
+    cmp eax,65535
+    jbe .convert
+    mov eax,65535
+.convert:
+    call divide
+.result:
+    mov [ss:bp+24],ax
+    imul eax,esi
+    mov [ss:bp+16],ax
+    mov ecx,eax
+    mov eax,0x1000000
+    xor edx,edx
+    div ecx
+    cmp eax,65535
+    jbe .lines
+    mov ax,65535
+.lines:
+    mov [ss:bp+20],ax
+    popad
     jmp ok
+divide:
+    push edx
+    xor edx,edx
+    div esi
+    pop edx
+    ret
+
 dac:
     cmp bl,1
     je .read
@@ -311,21 +391,91 @@ dac:
 .read:
     mov bh,6
     jmp ok
-; Only a single page at the origin is exposed. Do not accept panning.
 origin:
+    pushad
+    mov bp,sp
+    movzx edi,dx
+    call port
+    jc invalid
+    in eax,dx
+    test eax,eax
+    jz invalid
+    add dx,4
+    in eax,dx
+    mov esi,eax
+    add dx,4
     cmp bl,1
     je .get
     test bl,bl
-    jnz fail
-    test cx,cx
-    jnz fail
-    test dx,dx
-    jnz fail
+    jnz invalid
+    movzx ecx,cx
+    cmp ecx,esi
+    jae invalid
+    imul eax,edi
+    add eax,ecx
+    jc invalid
+    mov ecx,eax
+    out dx,eax
+    in eax,dx
+    cmp eax,ecx
+    jne invalid
+    popad
     jmp ok
 .get:
-    xor bh,bh
-    xor cx,cx
-    xor dx,dx
+    in eax,dx
+    xor edx,edx
+    div esi
+    mov [ss:bp+24],dx
+    mov [ss:bp+20],ax
+    mov byte [ss:bp+17],0
+    popad
+    jmp ok
+
+; VBE extension state (CX bit 3), one 64-byte block. Unsupported
+; combinations must not report successful VGA register restoration.
+state:
+    cmp cx,8
+    jne fail
+    test dl,dl
+    jnz .transfer
+    mov bx,1
+    jmp ok
+.transfer:
+    pushad
+    mov cl,dl
+    call port
+    jc invalid
+    cmp cl,1
+    jne .restore
+    mov dword [es:bx],'RVST'
+    in eax,dx
+    mov [es:bx+4],eax
+    add dx,4
+    in eax,dx
+    mov [es:bx+8],eax
+    add dx,4
+    in eax,dx
+    mov [es:bx+12],eax
+    popad
+    jmp ok
+.restore:
+    cmp cl,2
+    jne invalid
+    cmp dword [es:bx],'RVST'
+    jne invalid
+    add bx,4
+    mov cx,3
+.next:
+    mov eax,[es:bx]
+    btr eax,31
+    out dx,eax
+    in eax,dx
+    cmp eax,[es:bx]
+    jne invalid
+    add dx,4
+    add bx,4
+    loop .next
+    popad
     jmp ok
 
 ; The indexed scanout shares the VGA DAC. VBE buffers use B,G,R,pad.
@@ -391,9 +541,61 @@ monitor:
     mov si,edid
     mov cx,64
     rep movsw
+    call preferred
+    add si,4
+    sub di,74
+    mov cx,9
+    rep movsw
+    sub di,72
+    xor al,al
+    mov cx,127
+.sum:
+    sub al,[es:di]
+    inc di
+    loop .sum
+    mov [es:di],al
     pop ds
     popad
     jmp ok
+
+preferred:
+    ; Select the largest complete timing fitting the host client area.
+    call port
+    jc .default
+    add dx,12
+    in eax,dx
+    test eax,eax
+    jnz .fit
+.default:
+    mov eax,(768 << 16) | 1024
+.fit:
+    mov ebx,eax
+    shr ebx,16
+    mov si,timings
+.choose:
+    cmp [si],ax
+    ja .smaller
+    cmp [si+2],bx
+    jbe .done
+.smaller:
+    add si,22
+    cmp si,last_timing
+    jb .choose
+.done:
+    ret
+
+timings:
+    dw 1920,1080,14850
+    db 128,24,0x71,56,45,0x40,88,44,0x45,0,0x52,0x0e,0x11,0,0,0x1e
+    dw 1280,1024,10800
+    db 0,152,0x51,0,42,0x40,48,112,0x13,0,0x52,0x0e,0x11,0,0,0x1e
+    dw 1024,768,6500
+    db 0,64,0x41,0,38,0x30,24,136,0x36,0,0x52,0x0e,0x11,0,0,0x18
+    dw 800,600,4000
+    db 32,0,0x31,88,28,0x20,40,128,0x14,0,0x52,0x0e,0x11,0,0,0x1e
+last_timing:
+    dw 640,480,2518
+    db 128,160,0x20,224,45,0x10,16,96,0xa2,0,0x52,0x0e,0x11,0,0,0x18
 
 brand db 'RunOS',0
 product db 'RunVid Linear',0
@@ -411,6 +613,7 @@ revision db '3.0',0
     mode 0x141,800,600,32
     mode 0x142,1024,768,32
     mode 0x143,1280,1024,32
+    mode 0x144,1920,1080,32
 %endmacro
 %macro mode 4
     dw %1
@@ -436,10 +639,10 @@ edid:
     db 0x00, 0x98, 0x51, 0x00, 0x2a, 0x40, 0x30, 0x70
     db 0x13, 0x00, 0x52, 0x0e, 0x11, 0x00, 0x00, 0x1e
     db 0x00, 0x00, 0x00, 0xfd, 0x00, 0x32, 0x4b, 0x1e
-    db 0x51, 0x0b, 0x00, 0x0a, 0x20, 0x20, 0x20, 0x20
+    db 0x51, 0x0f, 0x00, 0x0a, 0x20, 0x20, 0x20, 0x20
     db 0x20, 0x20, 0x00, 0x00, 0x00, 0xfc, 0x00, 0x52
     db 0x75, 0x6e, 0x4f, 0x53, 0x20, 0x31, 0x32, 0x38
     db 0x30, 0x0a, 0x20, 0x20, 0x00, 0x00, 0x00, 0x10
     db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-    db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04
-    times 2048-($-$$) db 0
+    db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    times 4096-($-$$) db 0

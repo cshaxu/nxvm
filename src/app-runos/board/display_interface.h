@@ -11,6 +11,7 @@
 typedef struct runos_surface {
     lib_u32 mode;
     lib_u32 workspace;
+    lib_u32 pitch, origin;
     lib_u32 palette[256];
     lib_u32 *pixels;
 } runos_surface;

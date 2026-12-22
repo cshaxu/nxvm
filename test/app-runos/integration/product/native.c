@@ -437,7 +437,7 @@ static BOOL desktop_visible(HDC dc)
     RECT client, area, frame = {0};
     if (!GetClientRect(guest_window, &client) ||
         !SystemParametersInfoW(SPI_GETWORKAREA, 0, &area, 0) ||
-        !AdjustWindowRectExForDpi(&frame, WS_OVERLAPPEDWINDOW, FALSE, 0, GetDpiForSystem()))
+        !AdjustWindowRectEx(&frame, WS_OVERLAPPEDWINDOW, FALSE, 0))
         return FALSE;
     const LONG available_x = area.right - area.left - (frame.right - frame.left);
     const LONG available_y = area.bottom - area.top - (frame.bottom - frame.top);
@@ -558,7 +558,7 @@ static DWORD console_test(const PROCESS_INFORMATION *child)
 
 int wmain(int argc, WCHAR **argv)
 {
-    (void)SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    /* Sample the same logical client pixels as the DPI-virtualized product. */
     linear = argc == 3 && lstrcmpW(argv[2], L"linear") == 0;
     graphics = argc == 3 && lstrcmpW(argv[2], L"graphics") == 0;
     sp2 = argc == 3 && lstrcmpW(argv[2], L"sp2") == 0;
