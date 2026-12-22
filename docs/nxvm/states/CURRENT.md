@@ -73,26 +73,7 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-### M5 T608 S1 shared window viewport
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New after T607 S1 P7 e913bbf8b. Owner priority ahead of pending candidates. |
-| Admission And Approval | Owner approves peer import from feature/window-viewport and local contract revision. |
-| Objective | Import the working snapshot, adopt semantics A and rename both consuming interfaces to take. |
-| Non-goals | No guest negotiation, automatic App adoption, new queues, release version change or Linux builds. |
-| Reference Baseline | cc004598a and [task record](../history/M5-T608-viewport.md). |
-| Candidate Proposal | [Viewport contract](../history/M5-T608-viewport-proposal.md). |
-| Files And ABI Surface | Shared Lib and Emulator source and matching tests. Rebuild Session consumers. NXVM pin and records. NXVM, MyNES, MyRaidenII and runos own their publications. |
-| Applicable Rules | [Guide](../README.md), contributing, execution, architecture, coding, documentation and source policy. |
-| Verification | Compare eight trees, manifests and changed API references. One full Windows delivery across both ABIs and x64 integrations. |
-| Expected Markers | Fixed default, adaptive coalescing, pending consumption during drag, freeze withdrawal and source isolation. |
-| Asset Needs | Existing assets only, 275 GiB free floor, stable slots. |
-| Reporting Requirements | Snapshot and final trees, seven checks, timing, receipts, cleanup and verified remote. |
-| Stop Conditions | Unreviewed drift, stale consumer, space pressure or failed qualification. |
-| Exit Criteria | 17 releases and preview, closed review, clean master and verified push. |
-| Original Owner Request | Import the working tree directly in NXVM, adopt A and take, enable reciprocal synchronization and audit seven gates. |
-| Similar-Issue Sweep | Window platforms, UI, Session, providers, test doubles and manifests. |
+None.
 
 ## Status
 
@@ -123,6 +104,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
+| T608 | [Shared viewport](../history/M5-T608-viewport.md#s1-closure) closed through S1. Full Windows delivery accepted at 0ae5c5ec1. |
 | T607 | [Stable workspaces](../history/M5-T607-workspaces.md#s1-closure) closed after joint Windows delivery. |
 | T605 | [T605 closure](../history/M5-T605-app-workloads.md#owner-closure) after S8 P8 ab35b113e. Includes the [S5 allocation correction](../history/M5-T605-portable-tests.md). 17 releases plus preview. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |

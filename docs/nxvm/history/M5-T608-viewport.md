@@ -26,3 +26,64 @@ The same component sources may be synchronized in either direction.
 | Exit Criteria | 17 releases and preview, closed review, clean master and verified push. |
 | Original Owner Request | Import the working tree directly in NXVM, adopt A and take, enable reciprocal synchronization and audit seven gates. |
 | Similar-Issue Sweep | Window platforms, UI, Session, providers, test doubles and manifests. |
+
+## S1 closure
+
+NXVM dad69484e admitted the peer exchange. Shared 0aee6a4f5 records the
+uncommitted feature/window-viewport snapshot over SoftPC 312e4595 at
+identical MIT paths. All 328 files compared byte for byte. Shared
+6af0d47b4 is the reciprocal export point including the take contract.
+NXVM 42ee42943 records the [eight trees](../../../tools/nxvm/shared_baseline.json).
+All 320 manifest entries verified before and after. Four trees changed.
+The debug and IBM PC pairs did not change. No sibling writes.
+
+RunOS 40df7ca51 suspended its closed S10 selector and e19da5842 repaired
+the existing raw VBE scalar gate failure without exceptions. Standalone
+i686 guest build passed, SYS SHA-256
+3aa1c06a7c63a146234825344b5ea5531b4067f402c453c8964a0dc77af1088b.
+No guest installation or disk changes. Release receivers NXVM f33be659a,
+MyNES 40d9b12ff, MyRaidenII 1c8d1dbc5 and runos 0ae5c5ec1 pushed in order.
+The final push verified master and established the full accepted base.
+The publication receipt records the 17 releases and preview. All 18
+installed digests rechecked after delivery.
+
+### Windows evidence
+
+- run-d4741eba-4aa3-4bed-b6ba-2817aeafba5b compiled both ABIs in
+  141.626 s. The suspended RunOS selector changed the baseline before
+  publication. No coverage claimed for that attempt.
+- run-888c6932-69eb-4a35-90ed-70353d09938a stopped on the addon
+  scalar check after 21.683 s. The correction invalidated build inputs.
+- run-ef832d2d-bb41-40cc-8188-ea7c0bcbeb55 took 132.838 s including
+  8.545 s build and 0.332 s publication. The cleanup contract saw a
+  new build-contract directory between directory views during the
+  concurrent environment test. See [ledger](../states/TODO.md).
+- Publication run-7f60ef2f-106a-46a0-9d14-62284ee06f58 resumed in
+  run-64e5e424-9686-4e47-aa13-91810edc1431 in 169.669 s with the
+  original assertions and no rebuild. Full success across 172 batches.
+  1357 unit, 164 integration and 38 checks. Of 1559 selections, 82
+  mapped to equivalents and 1477 had JUnit cases, including 33
+  preserved passes in 14 batches from the same publication. No Linux.
+  Workspace verification passed. Removed three consumed standalone
+  driver outputs. Preserve delivery receipts for recovery and shared
+  caches until superseded. Free space 276.36 GiB at review.
+
+### Seven gates
+
+1. Source matching and single consumption serve concrete lifecycle
+   cases. No extra cancellation protocol or redundant validation.
+2. Window owns bounds. UI forwards. Session dispatches. Product owns
+   negotiation. The addon imports types only and still links separately.
+3. Reuse the FIFO, event queue and a single coalescing snapshot. No
+   compatibility aliases or second presentation mechanism.
+4. Runtime completion moved out of the Session dispatcher. The take
+   revision adds no decision points. Window procedure remains complex.
+5. Both public names expose consumption. Header documents the distinction
+   between deferred reports and explicit withdrawal.
+6. No new per-frame allocation or lock on fixed presentation. Modal tests
+   took 0.857 s x64 and 0.658 s x86. 23 drag moves coalesced into one
+   settled report. No guest throughput or DPI migration claim.
+7. Existing mirrored modal case consumes a prior snapshot during drag,
+   rejects a stale source and confirms single consumption. Both Session
+   and UI tests passed. No new process. Shared delta +446/-73 over 19
+   files including manifests. RunOS source and test delta +21/-21.

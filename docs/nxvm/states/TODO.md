@@ -81,3 +81,5 @@ dirty handoff with a real App. Diagnostic link observation stays test-only.
 - [ ] **Linux runtime verification (`TODO(Medium)`).** Portability source is
   not runtime support proof. Admit POSIX runtime validation when an approved
   environment exists; no WSL installation is implied.
+
+- [ ] **Directory scan race (Medium).** During [T608](../history/M5-T608-viewport.md#s1-closure), repository.build-environment created its ordinary scratch while repository.build-cleanup compared two directory listings. Isolate concurrent root mutations without weakening link rejection. Original negative passed on scoped resume.
