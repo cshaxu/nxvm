@@ -73,7 +73,26 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-None.
+### M5 T608 S8 UI selection and fullscreen
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after T608 S7 adc03da77. Owner priority ahead of pending candidates. |
+| Admission And Approval | Owner approves peer import from commit 916287b8 only, without local patches. |
+| Objective | P1 admission, P2 suspend RunOS selector, P3 exact eight trees, P4 pin, receivers and delivery. No replay or selector edit. |
+| Non-goals | No guest negotiation, automatic App adoption, new queues, release version change or Linux builds. |
+| Reference Baseline | 256c2bc68 and [task record](../history/M5-T608-viewport.md). |
+| Candidate Proposal | [Viewport contract](../history/M5-T608-viewport-proposal.md). |
+| Files And ABI Surface | All eight shared roots. Owner retires PC display selection. Ctrl+Alt+I toggles interface, Ctrl+Alt+F toggles fullscreen. Recompile window, UI and IBM PC options consumers. NXVM pin and records. NXVM, MyNES, MyRaidenII and runos own their publications. |
+| Applicable Rules | [Guide](../README.md), contributing, execution, architecture, coding, documentation and source policy. |
+| Verification | Compare eight trees, manifests and changed API references. One full Windows delivery across both ABIs and full x64 integrations. |
+| Expected Markers | Console startup, graphical window, fullscreen, focus, keyboard and lifecycle. |
+| Asset Needs | Existing assets only, 275 GiB free floor, stable slots. |
+| Reporting Requirements | Snapshot and final trees, seven checks, timing, receipts, cleanup and verified remote. |
+| Stop Conditions | Unreviewed drift, stale consumer, space pressure or failed qualification. |
+| Exit Criteria | 17 releases and preview, closed review, clean master and verified push. |
+| Original Owner Request | Use only 916287b8. Preserve native rendering, audit Base and mouse policy, verify standalone and full Windows and report seven checks. |
+| Similar-Issue Sweep | Window platforms, UI, Session, providers, test doubles and manifests. |
 
 ## Status
 
