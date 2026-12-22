@@ -2427,11 +2427,11 @@ static lib_u16 x86_video_ega_scanout_address(const x86_video *adapter,
 }
 
 static lib_u32 x86_video_ega_graphics_offset(const x86_video *adapter,
-    lib_u16 x, lib_u16 y)
+    lib_u32 position, lib_u16 y)
 {
     lib_u8 row_scan;
     const lib_u16 address = x86_video_ega_scanout_address(adapter,
-        ((lib_u32)x + adapter->data.attribute[19]) >> 3u, y, &row_scan);
+        position >> 3u, y, &row_scan);
 
     return x86_video_ega_display_address(adapter, address, row_scan);
 }
@@ -2563,8 +2563,9 @@ static lib_u8 x86_video_ega_diagnostic(const x86_video *adapter)
     x -= x86_video_ega_display_skew_pixels(adapter);
     y = phase / horizontal;
     if (graphics) {
-        offset = x86_video_ega_graphics_offset(adapter, (lib_u16)x, (lib_u16)y);
-        const lib_u32 dot = (x + adapter->data.attribute[19]) & 7u;
+        x += adapter->data.attribute[19];
+        offset = x86_video_ega_graphics_offset(adapter, x, (lib_u16)y);
+        const lib_u32 dot = x & 7u;
         color = (lib_u8)(x86_video_ega_plane_pixels(adapter, offset) >> (8u * dot));
     } else {
         color = x86_video_ega_text_pixel(adapter, (lib_u16)x, (lib_u16)y);
@@ -2614,8 +2615,13 @@ static lib_status x86_video_capture_ega_planar_snapshot(x86_video *adapter,
     }
     if (!x86_video_ega_display_kind(adapter, &kind) ||
         adapter->data.crtc[X86_VIDEO_CRT_INTERLACE_SKEW] >
-            adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] ||
-        adapter->data.attribute[19] > 7u) return LIB_STATUS_UNSUPPORTED;
+            adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS]) return LIB_STATUS_UNSUPPORTED;
+    /* VGA can select the nine-dot clock before leaving planar scanout.
+     * AC13h = 8 then means no pan, not one extra byte of video data. */
+    lib_u8 pan = adapter->data.attribute[19];
+    if (adapter->data.vga_configured && !(adapter->data.sequencer[1] & 1u) && pan == 8u)
+        pan = 0u;
+    if (pan > 7u) return LIB_STATUS_UNSUPPORTED;
     width = kind == X86_VIDEO_KIND_EGA_320X200X16 ?
         X86_VIDEO_GRAPHICS_WIDTH : X86_VIDEO_CGA_HIGH_RES_WIDTH;
     height = x86_video_planar_height(kind);
@@ -2633,8 +2639,8 @@ static lib_status x86_video_capture_ega_planar_snapshot(x86_video *adapter,
     out_snapshot->palette_rgb[X86_VIDEO_EGA_BLANK_PIXEL] = 0u;
     for (y = 0u; y < height; ++y) {
         for (x = 0u; x < width;) {
-            const lib_u32 offset = x86_video_ega_graphics_offset(adapter, x, y);
-            const lib_u32 dot = (x + adapter->data.attribute[19]) & 7u;
+            const lib_u32 offset = x86_video_ega_graphics_offset(adapter, x + pan, y);
+            const lib_u32 dot = (x + pan) & 7u;
             const lib_u64 indices = x86_video_ega_plane_pixels(adapter, offset);
             lib_u8 *pixels = out_snapshot->pixels + (lib_u32)y * width + x;
 

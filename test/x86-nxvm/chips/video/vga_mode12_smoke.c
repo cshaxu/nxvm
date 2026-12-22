@@ -117,6 +117,17 @@ lib_i32 main(void)
     x86_video_set_window(video, LIB_NULL);
     lib_test_assert(x86_video_capture_snapshot_from(video, LIB_NULL, &snapshot) == LIB_STATUS_OK);
     lib_test_assert(!snapshot.buffer_changed);
+    /* During mode 12h to text, AC13h may change before the clock and
+     * the graphics controller. The nine-dot reset must not shift VRAM. */
+    (void)video_test_read(video, X86_VIDEO_REGISTER_COLOR_STATUS);
+    video_test_write(video, X86_VIDEO_REGISTER_ATTRIBUTE, 0x33u);
+    video_test_write(video, X86_VIDEO_REGISTER_ATTRIBUTE, 8u);
+    video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
+    video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0u);
+    lib_test_assert(x86_video_capture_snapshot_from(video, LIB_NULL, &snapshot) == LIB_STATUS_OK);
+    lib_test_assert(snapshot.kind == X86_VIDEO_KIND_VGA_PLANAR16);
+    lib_test_assert(snapshot.pixels[0] == 15u && snapshot.pixels[1] == 2u);
+    lib_test_assert(snapshot.pixels[640u * 480u - 1u] == 15u);
     x86_video_destroy(video);
     return 0;
 }
