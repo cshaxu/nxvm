@@ -422,3 +422,61 @@ P8 MyRaidenII c0d58e473 and P9 RunOS 147c7f755.
 | assets/myraidenii/myraidenii_0_0_0007_x86.exe | 1d5189d489c8a509cb1938d52a3992deae374523e7856ef77fc3a22147e5b741 |
 | assets/my5160/my5160_0_5_0600_x86.exe | 94ebeb10d738ca4595ee1b4a3475e2bdbcd070189a3c02c49e5e48646ded70cf |
 | assets/my5170/my5170_0_5_0600_x86.exe | d5fe5ac82dcd3ce975774b2a9be3017d28cd0c838e89c8c4bd641f0fd82bb531 |
+
+## S7 anchored Adaptive
+
+From 2c38f6b82, admission ddcb6c977, Shared import 6dd52bd23,
+pin 02664b6f0. Source main 5fd0122baddb6f64f61ada55153c2be8a5f876df.
+All eight Git trees and 331 manifest entries matched. Two obsolete
+Base process files removed. No local replay or cross-repository build.
+
+- Ownership and dependencies. Window geometry, capture and damage stay
+  in Lib. UI and IBM PC choose policy once. PC, arcade and NES keep
+  Scale. RunOS creates Adaptive windows. Owner retired Ctrl+Alt+A.
+  Only RunVid arming keeps text handoffs in a window independently
+  of Ctrl+Alt+F. No new driver, INI option or capture policy.
+- Size and complexity. Production roots +186/-250, tests +199/-139.
+  RunOS production +4/-23 removes the toggle state and dispatch.
+  MyNES character probe requires emitted input. Native window fixture
+  requests reference client extents before checking unchanged pixels.
+- Verification. 5a9c25a2 (466.183 s) exposed graphics, linear, native
+  and SP2 checks assuming automatic window sizing. Focused correction
+  passed all four in 22.92 s. Full Windows run
+  592e0c20-46f2-4c00-b1a0-5aa14d0f6ccc passed in 184.903 s.
+  Cached build 8.248 s after first 170.642 s, discovery 0.977 s,
+  publication 0.314 s, tests 165.406 s. 172 batches, 1289 units,
+  164 integrations and 24 checks plus 82 equivalent cases.
+- Runtime. Released preview on private desktops, installed XP and SP2
+  in Overlay without activation hotkey. Native 800x600 origin hashes
+  2d404481 and f594f2b8 stayed stable at 625x442, 1000x442, 625x615,
+  1000x635 and 930x635 during drag. Zero nonblack margin pixels when
+  fully visible. Initial XP probe had script seek issues and a partially
+  offscreen readback. Rechecked in bounds. Recentring makes pixel onset
+  unsuitable as a guest latency measurement. Both maximized twice at
+  1280x649, restored 800x600, reached 1101x571 and 996x615, opened
+  Start, returned to 1024x768 and shut down via S5. Including waits,
+  XP wall/CPU 75.313/15.438 s, SP2 75.266/14.438 s.
+
+P4 NXVM 7486cb25e, P5 MyNES fcef8a457, P6 MyRaidenII dcdb6532d,
+P7 RunOS dc7977761. Temporary probe files removed after exit.
+
+| Published path | SHA-256 |
+| --- | --- |
+| assets/nxvm/nxvm_0_5_0600_x64.exe | 293d0d1e906094182a8b7f01b312856d470024523f1255f15426de48485dc8b3 |
+| assets/nxvm/nxvm_0_5_0600_whp.exe | 5660e717f2a27ce0535e8609eb54fe4d37aa17a7f619764629a17cb161d43867 |
+| assets/mypc110/mypc110_x64.exe | 66b6054dc50f1f3ab525feab748a349db1fc4c94b384b978f90f72f69b937f12 |
+| assets/mypc110/mypc110_whp.exe | 346bf764e80d7e1e93e3cd54c6af51367d0e64b01cdda04e78e0d5714afb12a9 |
+| assets/myob300/myob300_0_5_0600_x64.exe | f866fe88edb9bed48659cdfbb18be2876f186a3d46dbd0c407614e2ca7aa284e |
+| assets/myob300/myob300_0_5_0600_whp.exe | a6a5c50eb12e1502fe0e9ebc8e1f23fadaa3da57eb3aaea4f944bb668b591fd1 |
+| assets/mynes/mynes_0_0_0044_x64.exe | f5a651cfa5af4d3d3195cf49f7f6de01339f694898c3704ed24ddc0e986dfd76 |
+| assets/myraidenii/myraidenii_0_0_0007_x64.exe | 4bbcdd0441b84805037d27f1c0017af4983ad8989a62681253894d6ec0b2dfe8 |
+| assets/my5160/my5160_0_5_0600_x64.exe | 1c07ce82957b7bd37bc6f03e62889acedc1f63bec83d69142929b7cdd7101474 |
+| assets/my5170/my5170_0_5_0600_x64.exe | 23b3759c21c7e862ddc0704564b3c1d2f4c0273441551683b08e20907bed73cc |
+| assets/runos/runos.exe | a063f28641a82fa6583343fe0e7e9931cae6c18a2763b65ab697ea126e53d371 |
+| assets/nxvm/nxvm_0_5_0600_x86.exe | 50efd8a0d426a0a0327d1225064efdaa6f416629fc902047d83714448728ab7a |
+| assets/mypc110/mypc110_x86.exe | 26dbffb861ae424fc63715650e7ba5a6760525b2838ab494bd72f31ee8ed7416 |
+| assets/myob300/myob300_0_5_0600_x86.exe | f45643a9673664ad8522e2915c7954927fe09ec0615e9173c75c0da7b74256f6 |
+| assets/mynes/mynes_0_0_0044_x86.exe | 36c427b383696c5de2da66b4c7a4a88ffd623f937204324f6dab36f440086c46 |
+| assets/myraidenii/myraidenii_0_0_0007_x86.exe | 73a84aeaa75c45d7ca3a06b51ff61b4db2bc913ad6463b80d74c3a26dc1dc866 |
+| assets/my5160/my5160_0_5_0600_x86.exe | c6a16181ee962c62f0307de9ef31345c5a2e7618fdc145a0132990a283036e1d |
+| assets/my5170/my5170_0_5_0600_x86.exe | aaacfff5fed346bbe637226d2cfcf42009614fe087836a180d81c7f6d629b92c |
