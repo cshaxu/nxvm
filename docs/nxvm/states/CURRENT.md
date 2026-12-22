@@ -73,7 +73,26 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-None.
+### M5 T608 S3 peer compatibility audit
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after [S2](../history/M5-T608-viewport.md#s2-closure) at owner request. |
+| Admission And Approval | Owner requests an unchanged import assessment of the latest viewport peer. |
+| Objective | Determine whether e1b23f43 fits the pinned eight trees and existing NXVM receivers. |
+| Non-goals | No import, sibling writes, build, release or guest change. |
+| Reference Baseline | NXVM a35312c40, SoftPC c2ebfb5d. |
+| Candidate Proposal | [Viewport exchange](../history/M5-T608-viewport-proposal.md). |
+| Files And ABI Surface | NXVM CURRENT and history only. P1 admission, P2 audit and disposition. |
+| Applicable Rules | [Guide](../README.md), contributing, execution, documentation, source policy and seven review gates. |
+| Verification | Compare Git trees, complete manifests, interface consumers, registrations and peer evidence. Check documentation, LF and diff. |
+| Expected Markers | Explicit disposition, evidence limits, unchanged pin. |
+| Asset Needs | None. |
+| Reporting Requirements | Seven findings, receiver impact, required follow-up and remote. |
+| Stop Conditions | Drift or missing evidence prevents unconditional recommendation. |
+| Exit Criteria | Record whether exact bytes can proceed to separate qualification. |
+| Original Owner Request | Audit the latest shared eight trees for unchanged import. |
+| Similar-Issue Sweep | All eight trees, matched tests, native platforms and App adapters. |
 
 ## Status
 
