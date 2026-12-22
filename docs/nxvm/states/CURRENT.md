@@ -79,7 +79,7 @@ runtime change, cleanup or release in this documentation task.
 | --- | --- |
 | Identifier Mode | Corrective after T608 S5 256c2bc68. Owner priority ahead of pending candidates. |
 | Admission And Approval | Owner approves peer import from commit a9e60bc7 only, without local patches. |
-| Objective | P1 admission, RunOS P2 suspend selector, Shared P3 exact eight trees, P4 replay native presentation, P5 pin, migrate consumers, release and record. |
+| Objective | P1 admission, P2 correct the inherited sequence. Shared P3 exact eight trees, P4 pin, then receivers and evidence. No replay or selector edit. |
 | Non-goals | No guest negotiation, automatic App adoption, new queues, release version change or Linux builds. |
 | Reference Baseline | 256c2bc68 and [task record](../history/M5-T608-viewport.md). |
 | Candidate Proposal | [Viewport contract](../history/M5-T608-viewport-proposal.md). |
