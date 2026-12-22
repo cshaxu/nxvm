@@ -1,6 +1,6 @@
 #ifndef TEST_BOARD_QUALIFICATION_PROTECTED_TASK_RECIPE_H
 #define TEST_BOARD_QUALIFICATION_PROTECTED_TASK_RECIPE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-base/machine/memory_interface.h"

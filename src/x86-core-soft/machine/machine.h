@@ -1,6 +1,6 @@
 #ifndef X86_CORE_MACHINE_H
 #define X86_CORE_MACHINE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #include "x86-core-soft/cpu/cpu_interface.h"
 #include "x86-core-soft/fpu/fpu_interface.h"

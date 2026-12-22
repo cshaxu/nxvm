@@ -1,7 +1,7 @@
 #ifndef TEST_X86_CORE_DEBUG_FIXTURE_H
 #define TEST_X86_CORE_DEBUG_FIXTURE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/types/test_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-base/machine/memory_interface.h"

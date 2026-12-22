@@ -6,7 +6,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #include "x86-nxvm/chips/pit825x/pit825x_interface.h"
 

@@ -1,7 +1,7 @@
 /* Copyright 2012-2014 Neko. */
 #ifndef X86_PIT825X_INTERFACE_H
 #define X86_PIT825X_INTERFACE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef struct x86_pit x86_pit;
 typedef enum x86_pit_personality {

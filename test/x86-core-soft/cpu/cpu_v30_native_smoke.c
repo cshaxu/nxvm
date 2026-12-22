@@ -1,3 +1,5 @@
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "support/cpu_bus_fixture.h"
 #include "support/cpu_v30_timing.h"
 #include "lib/types/file_interface.h"

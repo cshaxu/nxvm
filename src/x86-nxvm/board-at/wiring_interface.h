@@ -1,7 +1,7 @@
 #ifndef X86_NXVM_BOARD_AT_WIRING_INTERFACE_H
 #define X86_NXVM_BOARD_AT_WIRING_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef enum x86_nxvm_board_at_device_role {
     X86_NXVM_BOARD_AT_DEVICE_PIC,

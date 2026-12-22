@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 /* Copyright 2012-2014 Neko. */
 
 #ifndef X86_NXVM_BOARD_PC_AT_ROM_INTERFACE_H

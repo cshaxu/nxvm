@@ -1,7 +1,7 @@
 #ifndef X86_CORE_BASE_CPU_ALU_INTERFACE_H
 #define X86_CORE_BASE_CPU_ALU_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* Unsigned operands already narrowed to 8, 16 or 32 bits. Borrow and
  * carry inputs are single bits. Each operation returns its defined bits

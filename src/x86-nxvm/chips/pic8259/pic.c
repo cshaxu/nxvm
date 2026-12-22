@@ -1,4 +1,5 @@
 /* Copyright 2012-2014 Neko. */
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/pic8259/pic.h"
 
 /*

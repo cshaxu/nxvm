@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #ifndef TEST_X86_CORE_MACHINE_EXECUTOR_FIXTURE_H
 #define TEST_X86_CORE_MACHINE_EXECUTOR_FIXTURE_H
 

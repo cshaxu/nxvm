@@ -1,5 +1,5 @@
 #include "lib/types/file_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "pic_fixture.h"
 #include "hdc_fixture.h"
 #include "fdc_fixture.h"

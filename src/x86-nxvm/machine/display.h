@@ -1,6 +1,6 @@
 #ifndef X86_NXVM_MACHINE_DISPLAY_BRIDGE_H
 #define X86_NXVM_MACHINE_DISPLAY_BRIDGE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 
 

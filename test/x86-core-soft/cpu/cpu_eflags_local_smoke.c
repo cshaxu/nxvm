@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
 #include "support/cpu_bus_fixture.h"
 

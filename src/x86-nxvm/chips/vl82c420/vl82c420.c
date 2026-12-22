@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/vl82c420/vl82c420.h"
 
 static lib_bool x86_vl82c420_bank_valid(x86_vl82c420_bank bank)

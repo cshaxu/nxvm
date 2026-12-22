@@ -1,7 +1,7 @@
 /* Copyright 2012-2026 Neko. */
 #ifndef X86_VIDEO_VALUES_INTERFACE_H
 #define X86_VIDEO_VALUES_INTERFACE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* Synchronous borrowed backing-memory access. The reader and destination are
  * valid only for the capture call; failure leaves the capture unsuccessful. */

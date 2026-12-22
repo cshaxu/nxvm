@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
 
 #include "x86-nxvm/product/factory_interface.h"

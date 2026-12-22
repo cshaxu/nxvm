@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/machine/preparation_interface.h"
 
 lib_status x86_nxvm_machine_asset_copy(lib_u8 *destination,

@@ -1,7 +1,7 @@
 #ifndef X86_NXVM_PRODUCT_REQUEST_INTERFACE_H
 #define X86_NXVM_PRODUCT_REQUEST_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/storage/medium_interface.h"
 
 /* Immutable copied runtime request. The fixed App binding supplies machine

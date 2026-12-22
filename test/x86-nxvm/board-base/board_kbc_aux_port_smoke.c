@@ -1,5 +1,5 @@
 #include "lib/types/file_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "../board-at/controller_fixture_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
 #include "../board-at/kbc_fixture_interface.h"

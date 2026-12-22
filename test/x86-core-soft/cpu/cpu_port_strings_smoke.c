@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "support/cpu_port_instruction_fixture.h"
 #include "lib/types/file_interface.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: rejected string ports stay CPU-owned. */

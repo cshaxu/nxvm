@@ -1,3 +1,5 @@
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "test/setup/console_process_interface.h"
 #include <stdio.h>
 

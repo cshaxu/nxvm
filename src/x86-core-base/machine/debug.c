@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-base/machine/runtime_interface.h"

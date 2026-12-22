@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "x86-core-whp/scalar.h"
 #include "x86-core-base/cpu/control_interface.h"
 #include "x86-core-base/cpu/shift_interface.h"

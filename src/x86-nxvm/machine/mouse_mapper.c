@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #include "x86-nxvm/machine/mouse_mapper_interface.h"
 

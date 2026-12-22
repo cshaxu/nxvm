@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "x86-core-whp/scalar.h"
 #include "lib/types/win32/sync_interface.h"
 #include "x86-core-base/cpu/alu_interface.h"

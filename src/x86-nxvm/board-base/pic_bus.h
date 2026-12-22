@@ -1,7 +1,7 @@
 /* Copyright 2012-2026 Neko. */
 #ifndef X86_NXVM_BOARD_PIC_BUS_H
 #define X86_NXVM_BOARD_PIC_BUS_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/chips/pic8259/pic8259_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
 #include "x86-core-base/machine/port_interface.h"

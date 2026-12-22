@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "support/cpu_v30_memory_fixture.h"
 
 typedef struct v30_elapsed_fixture {

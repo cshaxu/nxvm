@@ -1,6 +1,6 @@
 #ifndef X86_NXVM_BOARD_BYOB_BLOB_H
 #define X86_NXVM_BOARD_BYOB_BLOB_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 
 #define X86_NXVM_BOARD_BYOB_OPTION_ROM_MAX_BYTES (32u * 1024u)

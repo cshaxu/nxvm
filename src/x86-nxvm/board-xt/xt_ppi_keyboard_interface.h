@@ -1,6 +1,6 @@
 #ifndef X86_NXVM_BOARD_XT_PPI_KEYBOARD_INTERFACE_H
 #define X86_NXVM_BOARD_XT_PPI_KEYBOARD_INTERFACE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 
 typedef struct x86_nxvm_board_xt_ppi_keyboard x86_nxvm_board_xt_ppi_keyboard;

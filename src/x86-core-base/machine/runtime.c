@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "x86-core-base/machine/yield_interface.h"
 #include "x86-core-base/machine/runtime_interface.h"

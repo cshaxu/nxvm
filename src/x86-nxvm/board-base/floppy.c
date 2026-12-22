@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/board-base/floppy_interface.h"
 
 static const x86_nxvm_board_media_geometry x86_nxvm_board_floppy_geometries[] = {

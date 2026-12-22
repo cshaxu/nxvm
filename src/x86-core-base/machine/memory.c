@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "x86-core-base/machine/memory.h"
 
 #define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_BITS 8u

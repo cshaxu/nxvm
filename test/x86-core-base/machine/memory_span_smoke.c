@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "x86-core-base/machine/memory.h"
 
 typedef struct {

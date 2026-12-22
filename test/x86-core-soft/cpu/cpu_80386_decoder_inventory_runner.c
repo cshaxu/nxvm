@@ -1,5 +1,5 @@
 #include "lib/types/file_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-core-soft/cpu/cpu_interface.h"
 
 /* S8 records the 80386DX lexical decoder universe.  It is audit evidence,

@@ -1,6 +1,6 @@
 #ifndef TEST_SETUP_CONSOLE_PROCESS_H
 #define TEST_SETUP_CONSOLE_PROCESS_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include <windows.h>
 
 typedef struct test_console_child {

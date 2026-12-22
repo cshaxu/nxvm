@@ -1,6 +1,6 @@
 #ifndef X86_NXVM_TEST_GUEST_DISPLAY_FRAME_H
 #define X86_NXVM_TEST_GUEST_DISPLAY_FRAME_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/chips/video/video_values_interface.h"
 
 #define X86_NXVM_TEST_GUEST_DISPLAY_MAX_CELLS (X86_VIDEO_MAX_COLUMNS * X86_VIDEO_MAX_ROWS)

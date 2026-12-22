@@ -1,7 +1,7 @@
 /* Copyright 2012-2014 Neko. */
 
 /* VPIT implements the deterministic elapsed-tick subset of Intel 8254. */
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/pit825x/pit.h"
 
 /* A programmed binary count spans at most 65536 input ticks. */

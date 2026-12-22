@@ -1,5 +1,5 @@
 #include "lib/types/file_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "../video_registration_fixture.h"
 #include "bus_fixture_interface.h"

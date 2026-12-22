@@ -1,6 +1,7 @@
 #ifndef TEST_CPU_V30_MEMORY_FIXTURE_H
 #define TEST_CPU_V30_MEMORY_FIXTURE_H
 
+#include "lib/types/memory_interface.h"
 #include "cpu_bus_fixture.h"
 #include "cpu_v30_timing.h"
 #include "lib/types/file_interface.h"

@@ -1,7 +1,7 @@
 #ifndef X86_NXVM_BOARD_TIMING_INTERFACE_H
 #define X86_NXVM_BOARD_TIMING_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #ifdef __cplusplus
 extern "C" {

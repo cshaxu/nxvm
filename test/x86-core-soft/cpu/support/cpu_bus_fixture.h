@@ -1,7 +1,7 @@
 #ifndef TEST_CPU_BUS_FIXTURE_H
 #define TEST_CPU_BUS_FIXTURE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "x86-core-soft/cpu/cpu.h"
 #include "x86-core-soft/cpu/cpu_instructions.h"
 

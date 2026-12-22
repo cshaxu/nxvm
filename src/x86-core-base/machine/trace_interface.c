@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 
 #define X86_CORE_MACHINE_TRACE_IMPLEMENTATION 1
 #include "x86-core-base/machine/runtime_interface.h"

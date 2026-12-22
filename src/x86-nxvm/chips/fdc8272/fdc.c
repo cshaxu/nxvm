@@ -1,4 +1,5 @@
 /* Copyright 2012-2026 Neko. */
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/fdc8272/fdc.h"
 
 #define x86_fdc_CMD_PERPENDICULAR 0x12u

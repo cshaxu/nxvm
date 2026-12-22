@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "support/cpu_stack_probe_fixture.h"
 #include "lib/types/file_interface.h"
 

@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "../support/keyboard_interface.h"
 
 typedef struct keyboard_probe {

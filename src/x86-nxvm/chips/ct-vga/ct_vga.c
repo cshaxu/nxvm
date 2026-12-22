@@ -1,4 +1,5 @@
 /* Copyright 2012-2026 Neko. */
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/ct-vga/ct_vga.h"
 
 #define X86_CT_VGA_VGA_APERTURE_START 0x000a0000u

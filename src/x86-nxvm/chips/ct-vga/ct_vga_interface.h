@@ -2,7 +2,7 @@
 #ifndef X86_CT_VGA_INTERFACE_H
 #define X86_CT_VGA_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/chips/video/video_values_interface.h"
 
 typedef struct x86_ct_vga x86_ct_vga;

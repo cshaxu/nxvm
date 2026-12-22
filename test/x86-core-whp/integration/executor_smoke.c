@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/memory_map_interface.h"
 #include "lib/base/sync_interface.h"

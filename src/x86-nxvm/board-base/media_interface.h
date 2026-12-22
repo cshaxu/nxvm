@@ -1,7 +1,7 @@
 /* Frozen, profile-neutral guest media-provider contract. */
 #ifndef X86_NXVM_BOARD_MEDIA_INTERFACE_H
 #define X86_NXVM_BOARD_MEDIA_INTERFACE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 
 #define X86_NXVM_BOARD_MEDIA_MAX_DEVICES 4u

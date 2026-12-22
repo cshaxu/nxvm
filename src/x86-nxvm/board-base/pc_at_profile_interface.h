@@ -1,6 +1,6 @@
 #ifndef X86_NXVM_BOARD_PC_AT_PROFILE_INTERFACE_H
 #define X86_NXVM_BOARD_PC_AT_PROFILE_INTERFACE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/board-at/wiring_interface.h"
 #include "x86-nxvm/board-base/at_contract_interface.h"
 #include "x86-nxvm/board-base/plan_topology_interface.h"

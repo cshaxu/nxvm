@@ -1,6 +1,7 @@
 #ifndef X86_CORE_MEMORY_H
 #define X86_CORE_MEMORY_H
 
+#include "lib/types/memory_interface.h"
 #include "x86-core-base/machine/memory_map_interface.h"
 
 #define X86_CORE_MACHINE_MEMORY_PAGE_SHIFT 12u

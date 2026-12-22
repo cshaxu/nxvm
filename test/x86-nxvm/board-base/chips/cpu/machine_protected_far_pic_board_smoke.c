@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
 #include "support/protected_pic_machine_fixture.h"
 /* PIC delivery is board wiring; the far JMP itself is asserted by the CPU test. */

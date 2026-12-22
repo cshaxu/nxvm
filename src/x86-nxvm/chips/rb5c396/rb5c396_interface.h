@@ -2,7 +2,7 @@
 #ifndef X86_RB5C396_INTERFACE_H
 #define X86_RB5C396_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef struct x86_rb5c396 x86_rb5c396;
 

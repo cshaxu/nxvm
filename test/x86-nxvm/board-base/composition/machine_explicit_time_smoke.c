@@ -1,6 +1,6 @@
 #include "lib/types/test_interface.h"
 #include "lib/types/file_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/chips/rtc146818/rtc146818_interface.h"

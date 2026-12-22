@@ -1,5 +1,5 @@
 #include "lib/types/file_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "cpu_board_fault_fixture.h"
 
 static lib_i32 inc_dec_second_group_protected_faults(void)

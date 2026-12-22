@@ -6,7 +6,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-debug/product/protocol_interface.h"

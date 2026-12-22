@@ -1,4 +1,5 @@
 /* Copyright 2012-2026 Neko. */
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/ppi8255/ppi8255_interface.h"
 
 struct x86_ppi8255 {

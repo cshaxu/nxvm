@@ -1,6 +1,6 @@
 #ifndef TEST_X86_NXVM_MACHINE_SUPPORT_NXVM_PRESENTATION_CAPTURE_H
 #define TEST_X86_NXVM_MACHINE_SUPPORT_NXVM_PRESENTATION_CAPTURE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "guest_display.h"
 #include "x86-nxvm/machine/frame_interface.h"

@@ -1,6 +1,6 @@
 #ifndef X86_NXVM_PRODUCT_STARTUP_INTERFACE_H
 #define X86_NXVM_PRODUCT_STARTUP_INTERFACE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/product/factory_interface.h"
 
 

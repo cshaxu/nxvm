@@ -1,6 +1,6 @@
 #ifndef NXVM_TEST_GUEST_INPUT_H
 #define NXVM_TEST_GUEST_INPUT_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 
 typedef enum x86_nxvm_test_guest_input_kind {

@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/machine/debug.h"
 
 static lib_bool trace_budgets(void)

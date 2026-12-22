@@ -1,5 +1,6 @@
 #ifndef TEST_X86_FDC_FIXTURE_H
 #define TEST_X86_FDC_FIXTURE_H
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/fdc8272/fdc.h"
 
 typedef struct fixture {

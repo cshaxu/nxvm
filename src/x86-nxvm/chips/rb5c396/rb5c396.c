@@ -1,4 +1,5 @@
 /* Copyright 2012-2026 Neko. */
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/rb5c396/rb5c396.h"
 
 static lib_bool x86_rb5c396_selected_slot(const x86_rb5c396 *chip,

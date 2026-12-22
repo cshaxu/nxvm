@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "support/cpu_instruction_fixture.h"
 #include "support/cpu_v30_timing.h"
 #include "lib/types/file_interface.h"

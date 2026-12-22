@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/board-base/profile_contract_interface.h"
 
 static const lib_u32 vm_profile_contract_ids[] = {7u};

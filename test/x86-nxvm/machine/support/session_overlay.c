@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "session_checks_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
 

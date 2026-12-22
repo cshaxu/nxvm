@@ -1,6 +1,6 @@
 #ifndef X86_NXVM_BOARD_FDC_CONFIG_INTERFACE_H
 #define X86_NXVM_BOARD_FDC_CONFIG_INTERFACE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/chips/fdc8272/fdc8272_interface.h"
 #include "x86-nxvm/board-base/media_interface.h"
 #include "x86-nxvm/board-base/dma_bus_interface.h"

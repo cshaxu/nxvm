@@ -2,7 +2,7 @@
 #define X86_CORE_MACHINE_RUNTIME_H
 
 #include "lib/types/atomic_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-core-base/machine/execution_provider_interface.h"
 
 #include "x86-core-base/machine/machine_interface.h"

@@ -139,8 +139,8 @@ assert.throws(() => verify('src/x86-core-soft/machine/machine.h',
 
 const probe = 'src/app-mynes/core/probe_interface.h';
 const headers = new Set(['src/app-mynes/machine/driver_interface.h', 'test/setup/console_process_interface.h',
-    'src/app-mynes/machine/driver.h', 'src/app-mynes/machine/driver.c', 'src/lib/types/types_interface.h']);
-check(headers, probe, '#include "lib/types/types_interface.h"');
+    'src/app-mynes/machine/driver.h', 'src/app-mynes/machine/driver.c', 'src/lib/types/scalar_interface.h']);
+check(headers, probe, '#include "lib/types/scalar_interface.h"');
 for (const [line, expected] of [
     ['#include "machine/driver.c"', /implementation/],
     ['#include "machine/driver_interface.h"', /upward/],

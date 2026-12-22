@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/board-base/floppy_interface.h"
 #include "x86-nxvm/board-base/rom_validation_interface.h"
 

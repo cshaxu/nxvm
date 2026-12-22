@@ -1,7 +1,7 @@
 #ifndef X86_VL82C420_INTERFACE_H
 #define X86_VL82C420_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* Address-neutral model of the PC110 VL82C420 configuration banks.
  * The board owns port decoding and any source-qualified reset image. */

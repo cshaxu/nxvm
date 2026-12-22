@@ -1,7 +1,7 @@
 #ifndef X86_NXVM_TEST_CHIPS_ALLOCATION_H
 #define X86_NXVM_TEST_CHIPS_ALLOCATION_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 
 static lib_bool fail_allocation;

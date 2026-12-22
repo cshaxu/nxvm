@@ -1,4 +1,5 @@
 /* Copyright 2012-2026 Neko. */
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/video/video.h"
 #define X86_VIDEO_STATUS_DISPLAY_ENABLE 0x01u
 #define X86_VIDEO_STATUS_LIGHTPEN_TRIGGER 0x02u

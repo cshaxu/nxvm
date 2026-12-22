@@ -1,6 +1,6 @@
 #ifndef X86_CORE_MACHINE_MEMORY_INTERFACE_H
 #define X86_CORE_MACHINE_MEMORY_INTERFACE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 
 
 

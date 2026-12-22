@@ -1,4 +1,5 @@
 /* Copyright 2012-2026 Neko. */
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/keyboard/keyboard.h"
 
 #define KEYBOARD_KEY_MAKE 0x01u

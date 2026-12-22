@@ -1,4 +1,5 @@
 /* Copyright 2012-2026 Neko. */
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/board-at/kbc.h"
 
 lib_status x86_nxvm_board_kbc_create(x86_core_machine *machine, t_kbc **out_controller)

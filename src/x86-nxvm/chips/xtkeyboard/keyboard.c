@@ -1,4 +1,5 @@
 /* Copyright 2012-2026 Neko. */
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/xtkeyboard/xtkeyboard_interface.h"
 
 #define X86_XT_KEYBOARD_FIFO_CAPACITY 16u

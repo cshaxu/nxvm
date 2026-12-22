@@ -1,7 +1,7 @@
 /* Copyright 2012-2026 Neko. */
 #ifndef X86_HDC_INTERFACE_H
 #define X86_HDC_INTERFACE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef struct x86_hdc x86_hdc;
 #define X86_HDC_STATUS_ERR 0x01u

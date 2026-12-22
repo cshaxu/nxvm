@@ -1,7 +1,7 @@
 /* Copyright 2012-2026 Neko. */
 #ifndef X86_KBC8042_INTERFACE_H
 #define X86_KBC8042_INTERFACE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/chips/keyboard/keyboard_interface.h"
 
 typedef struct x86_kbc8042 x86_kbc8042;

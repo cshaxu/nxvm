@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
 #include "cpu_board_limit_fixture.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"

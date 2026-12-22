@@ -1,5 +1,5 @@
 #include "lib/types/file_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 
 static lib_i32 verify_machine_profiles(x86_core_cpu_profile cpu_profile,

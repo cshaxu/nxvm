@@ -2,7 +2,8 @@
 #define TEST_X86_NXVM_MACHINE_SUPPORT_EMULATOR_MACHINE_FIXTURE_H
 
 #include "x86-nxvm/machine/machine_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
+#include "lib/types/process_interface.h"
 #include "lib/types/file_interface.h"
 #include "lib/base/sync_interface.h"
 

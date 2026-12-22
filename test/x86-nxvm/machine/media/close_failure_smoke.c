@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 
 #include "x86-nxvm/machine/media/fdd.h"
 #include "x86-nxvm/machine/media/hdd.h"

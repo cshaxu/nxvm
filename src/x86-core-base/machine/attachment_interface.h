@@ -1,7 +1,7 @@
 #ifndef X86_CORE_MACHINE_ATTACHMENT_INTERFACE_H
 #define X86_CORE_MACHINE_ATTACHMENT_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-core-base/processor_interface.h"
 
 typedef struct x86_core_machine x86_core_machine;

@@ -1,7 +1,7 @@
 #ifndef X86_CORE_BASE_SX_IMAGE_INTERFACE_H
 #define X86_CORE_BASE_SX_IMAGE_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* L2 embedded 486SX state map. Offsets are relative to the SMM entry
  * point. Transfer 128 dwords from the high end of the image down.

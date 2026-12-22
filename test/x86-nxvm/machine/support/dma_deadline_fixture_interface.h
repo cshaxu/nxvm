@@ -1,7 +1,7 @@
 #ifndef TEST_X86_NXVM_MACHINE_DMA_DEADLINE_FIXTURE_H
 #define TEST_X86_NXVM_MACHINE_DMA_DEADLINE_FIXTURE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
 #include "x86-nxvm/board-base/dma_bus_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"

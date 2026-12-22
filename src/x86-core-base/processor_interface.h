@@ -1,6 +1,6 @@
 #ifndef X86_CORE_BASE_PROCESSOR_INTERFACE_H
 #define X86_CORE_BASE_PROCESSOR_INTERFACE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-core-base/sx_image_interface.h"
 
 #ifdef __cplusplus

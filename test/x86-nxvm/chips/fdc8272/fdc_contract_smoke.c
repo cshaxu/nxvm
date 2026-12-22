@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "fixture.h"
 #include "lib/types/file_interface.h"
 #include "x86-nxvm/chips/fdc8272/fdc.h"

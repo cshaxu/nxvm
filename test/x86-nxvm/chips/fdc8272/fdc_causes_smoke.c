@@ -1,4 +1,5 @@
 /* Original READY and seek-cause regressions, now owned by the chip. */
+#include "lib/types/memory_interface.h"
 #include "fixture.h"
 #include "x86-nxvm/chips/fdc8272/fdc.h"
 #include "lib/types/file_interface.h"

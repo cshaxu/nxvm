@@ -1,4 +1,5 @@
 /* Copyright 2012-2026 Neko. */
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/board-base/pic_bus.h"
 #include "x86-nxvm/board-base/io_apic.h"
 

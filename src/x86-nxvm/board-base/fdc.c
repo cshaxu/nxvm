@@ -1,5 +1,6 @@
 /* Copyright 2012-2026 Neko. */
 /* PC adapter: register decode, drive mechanics/media and chip wiring. */
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/board-base/fdc.h"
 
 lib_status x86_nxvm_board_fdc_create(x86_nxvm_board_fdc **out_fdc)

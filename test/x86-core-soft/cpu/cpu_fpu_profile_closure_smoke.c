@@ -1,5 +1,5 @@
 #include "lib/types/file_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-core-soft/cpu/cpu_interface.h"
 
 static lib_bool valid_cpu_profile(x86_core_cpu_profile profile)

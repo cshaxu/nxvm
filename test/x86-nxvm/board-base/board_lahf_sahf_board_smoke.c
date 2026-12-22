@@ -1,5 +1,5 @@
 #include "lib/types/file_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "cpu_board_flags_protected_fixture.h"
 #include "cpu_board_irq_fixture.h"
 

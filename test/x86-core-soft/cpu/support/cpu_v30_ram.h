@@ -1,7 +1,7 @@
 #ifndef TEST_CPU_V30_RAM_H
 #define TEST_CPU_V30_RAM_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 
 /* The oracle needs equality, not lexicographic order. Reduce all bits of
  * the full 20-bit image without a branch per byte. Fixed-width copies work

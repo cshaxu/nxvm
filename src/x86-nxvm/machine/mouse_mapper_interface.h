@@ -1,6 +1,6 @@
 #ifndef X86_NXVM_MACHINE_MOUSE_MAPPER_H
 #define X86_NXVM_MACHINE_MOUSE_MAPPER_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 
 typedef struct x86_nxvm_machine_mouse_report {

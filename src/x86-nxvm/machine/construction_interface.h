@@ -1,7 +1,7 @@
 #ifndef X86_NXVM_MACHINE_CONSTRUCTION_INTERFACE_H
 #define X86_NXVM_MACHINE_CONSTRUCTION_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "lib/storage/medium_interface.h"
 #include "lib/kvm-base/event_interface.h"
 #include "x86-nxvm/board-base/plan_topology_interface.h"

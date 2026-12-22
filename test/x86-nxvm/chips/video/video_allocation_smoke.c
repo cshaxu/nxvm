@@ -1,4 +1,5 @@
 /* Video-owner allocation failure; no board memory or port implementation. */
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/video/video.h"
 
 typedef struct allocation_fixture {

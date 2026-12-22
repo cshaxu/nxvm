@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file_interface.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: CMPS prefix rejection is CPU-owned. */

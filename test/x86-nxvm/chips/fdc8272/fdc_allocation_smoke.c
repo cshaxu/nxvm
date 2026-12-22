@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "fixture.h"
 #include "../support/allocation_interface.h"
 

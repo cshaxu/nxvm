@@ -1,6 +1,7 @@
 #ifndef TEST_CPU_PROTECTED_FIXTURE_H
 #define TEST_CPU_PROTECTED_FIXTURE_H
 
+#include "lib/types/memory_interface.h"
 #include "cpu_instruction_fixture.h"
 
 /* A protected-mode CPU fixture owns only CPU state and its flat test memory.

@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "support/cpu_task_switch16_fixture.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
 #include "lib/types/file_interface.h"

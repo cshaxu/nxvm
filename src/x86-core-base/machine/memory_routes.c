@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "x86-core-base/machine/memory.h"
 
 static lib_status x86_core_machine_memory_reserve_device_provider(x86_core_memory_map *ram)

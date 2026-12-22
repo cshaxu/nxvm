@@ -1,6 +1,7 @@
 #ifndef TEST_CPU_TASK_SWITCH16_FIXTURE_H
 #define TEST_CPU_TASK_SWITCH16_FIXTURE_H
 
+#include "lib/types/memory_interface.h"
 #include "cpu_instruction_fixture.h"
 
 #define CPU_TASK16_GDT_BASE 0x0300u

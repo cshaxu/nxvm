@@ -8,7 +8,7 @@
 #include "x86-core-base/machine/attachment_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
 #include "x86-core-base/machine/port_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #include "x86-core-base/machine/trace_interface.h"
 #include "x86-core-base/machine/retirement_observation_interface.h"

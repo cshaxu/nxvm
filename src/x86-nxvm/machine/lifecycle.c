@@ -1,7 +1,7 @@
 /* Copyright 2012-2014 Neko. */
 
 /* Adapt machine lifecycle to the Common owner. */
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 
 #include "x86-nxvm/machine/machine_private.h"

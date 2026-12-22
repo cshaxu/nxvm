@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "support/cpu_protected_fixture.h"
 #include "lib/types/file_interface.h"
 

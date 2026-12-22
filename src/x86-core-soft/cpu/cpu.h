@@ -6,7 +6,7 @@
 
 #include "x86-core-soft/cpu/cpu_interface.h"
 #include "x86-core-soft/fpu/fpu_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 /* CPU-local arithmetic notation; no board support dependency. */
 #define X86_CPU_BIT_IS_SET(state, flag) (!!((state) & (flag)))
 #define X86_CPU_BIT_SET(destination, source) ((destination) |= (source))

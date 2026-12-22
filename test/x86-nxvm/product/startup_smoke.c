@@ -1,3 +1,5 @@
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "x86-nxvm/product/startup_interface.h"
 #include "x86-nxvm/product/ini_interface.h"
 

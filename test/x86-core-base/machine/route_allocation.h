@@ -1,7 +1,7 @@
 #ifndef X86_CORE_BASE_TEST_ROUTE_ALLOCATION_H
 #define X86_CORE_BASE_TEST_ROUTE_ALLOCATION_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 
 static lib_size route_fail_at;
 static lib_size route_attempts;

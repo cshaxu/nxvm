@@ -1,7 +1,7 @@
 #ifndef X86_CORE_BASE_PORT_INTERFACE_H
 #define X86_CORE_BASE_PORT_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* One transfer at the original width (1, 2 or 4 bytes). The device owns
  * rejection and any partial side effects. Never replay an accepted access.

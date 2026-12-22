@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-core-soft/machine/machine.h"
 
 static lib_bool x86_core_machine_cpu_bus_read_prefetch_span(void *opaque,

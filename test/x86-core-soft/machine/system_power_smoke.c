@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "support/deterministic_time.h"
 #include "lib/types/file_interface.h"
 #include "x86-core-soft/machine/machine.h"

@@ -1,7 +1,7 @@
 #ifndef X86_NXVM_BOARD_PROFILE_INTERFACE_H
 #define X86_NXVM_BOARD_PROFILE_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/chips/pit825x/pit825x_interface.h"
 #include "x86-nxvm/board-at/kbc_interface.h"

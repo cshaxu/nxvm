@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/machine/frame_interface.h"
 #include "support/nxvm_presentation_capture_interface.h"
 

@@ -1,7 +1,7 @@
 #ifndef TEST_CPU_BOARD_FLAGS_PROTECTED_FIXTURE_H
 #define TEST_CPU_BOARD_FLAGS_PROTECTED_FIXTURE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "cpu_board_limit_fixture.h"
 
 typedef struct test_cpu_board_flags_protected_result {

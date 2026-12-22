@@ -1,6 +1,6 @@
 #ifndef X86_CORE_CPU_TIMING_H
 #define X86_CORE_CPU_TIMING_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 
 #include "x86-core-soft/cpu/cpu_interface.h"

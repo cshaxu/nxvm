@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "instruction_fixture.h"
 
 lib_bool test_board_instruction_prepare(

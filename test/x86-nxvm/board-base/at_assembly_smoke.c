@@ -1,4 +1,5 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
 #include "x86-nxvm/board-base/at_assembly_interface.h"
 #include "x86-nxvm/board-base/pc_at_profile_interface.h"

@@ -2,7 +2,7 @@
 #define X86_NXVM_BOARD_CONTRACT_INTERFACE_H
 
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #define X86_NXVM_BOARD_CONTRACT_PORT_LEAF_CAPACITY 96u
 #define X86_NXVM_BOARD_CONTRACT_MEMORY_WINDOW_CAPACITY 8u

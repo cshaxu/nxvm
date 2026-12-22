@@ -1,6 +1,6 @@
 #ifndef X86_NXVM_MACHINE_DEBUG_TARGET_H
 #define X86_NXVM_MACHINE_DEBUG_TARGET_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 
 #include "emulator/machine/machine_interface.h"

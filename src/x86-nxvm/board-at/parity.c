@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/board-at/parity_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
 #include "x86-core-base/machine/port_interface.h"

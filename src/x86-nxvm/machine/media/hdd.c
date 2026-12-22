@@ -1,7 +1,7 @@
 /* Copyright 2012-2014 Neko. */
 
 /* Fixed-disk media capacity and CHS geometry are construction inputs. */
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 
 
 

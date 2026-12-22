@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-nxvm/board-base/rom_validation_interface.h"
 
 lib_status x86_nxvm_board_rom_interleave(lib_u8 *destination, lib_size destination_bytes,

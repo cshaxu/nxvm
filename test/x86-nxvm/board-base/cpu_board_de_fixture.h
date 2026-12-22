@@ -1,7 +1,7 @@
 #ifndef TEST_CPU_BOARD_DE_FIXTURE_H
 #define TEST_CPU_BOARD_DE_FIXTURE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 

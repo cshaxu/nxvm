@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/board-base/io_apic.h"
 #include "x86-core-base/machine/interrupt_interface.h"
 

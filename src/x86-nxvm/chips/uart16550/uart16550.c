@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/uart16550/uart16550_interface.h"
 
 #define UART_FIFO_BYTES 16u

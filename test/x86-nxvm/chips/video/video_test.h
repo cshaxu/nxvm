@@ -1,6 +1,7 @@
 /* Same-owner register fixture; no PC port decode or board implementation. */
 #ifndef X86_VIDEO_TEST_H
 #define X86_VIDEO_TEST_H
+#include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "x86-nxvm/chips/video/video.h"
 

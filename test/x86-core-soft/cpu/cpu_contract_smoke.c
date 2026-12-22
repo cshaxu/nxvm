@@ -1,4 +1,5 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "x86-core-soft/cpu/cpu_interface.h"
 
 typedef struct cpu_contract_bus {

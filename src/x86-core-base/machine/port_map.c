@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "x86-core-base/machine/port_map_words_interface.h"
 /* Copyright 2012-2014 Neko. */
 

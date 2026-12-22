@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/machine/pc_at_preparation_interface.h"
 #include "x86-nxvm/machine/preparation_interface.h"
 #include "x86-nxvm/board-base/at_assembly_interface.h"

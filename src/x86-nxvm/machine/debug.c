@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/machine/debug.h"
 
 void x86_nxvm_machine_debug_initialize(t_debug *debug)

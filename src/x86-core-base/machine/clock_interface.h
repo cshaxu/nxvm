@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #ifndef X86_CORE_MACHINE_CLOCK_H
 #define X86_CORE_MACHINE_CLOCK_H
 

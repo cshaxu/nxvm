@@ -1,7 +1,7 @@
 /* Copyright 2012-2026 Neko. */
 #ifndef X86_XTKEYBOARD_INTERFACE_H
 #define X86_XTKEYBOARD_INTERFACE_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef struct x86_xt_keyboard x86_xt_keyboard;
 typedef struct x86_xt_keyboard_timing {

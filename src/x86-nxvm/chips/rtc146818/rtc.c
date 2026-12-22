@@ -1,4 +1,5 @@
 /* Copyright 2012-2026 Neko. */
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/chips/rtc146818/rtc.h"
 
 static lib_u8 rtc_encode(const x86_rtc *rtc, lib_u8 value)

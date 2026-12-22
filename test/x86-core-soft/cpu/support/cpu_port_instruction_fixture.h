@@ -1,6 +1,7 @@
 #ifndef TEST_CPU_PORT_INSTRUCTION_FIXTURE_H
 #define TEST_CPU_PORT_INSTRUCTION_FIXTURE_H
 
+#include "lib/types/memory_interface.h"
 #include "cpu_instruction_fixture.h"
 
 typedef struct cpu_port_transfer_record {

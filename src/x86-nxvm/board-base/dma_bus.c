@@ -1,4 +1,5 @@
 /* Copyright 2012-2026 Neko. */
+#include "lib/types/memory_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "x86-nxvm/board-base/dma_bus.h"
 #include "x86-core-base/machine/memory_interface.h"

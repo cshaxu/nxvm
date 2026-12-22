@@ -1,7 +1,7 @@
 /* Copyright 2012-2014 Neko. */
 
 /* VFDD implements profile-configured floppy media. */
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "x86-nxvm/machine/media/fdd.h"
 
 static lib_bool x86_nxvm_machine_fdd_geometry_is_valid(

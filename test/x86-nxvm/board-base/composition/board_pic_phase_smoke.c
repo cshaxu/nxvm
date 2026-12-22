@@ -2,7 +2,7 @@
 #include "../pic_fixture.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/attachment_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-base/machine/trace_interface.h"
