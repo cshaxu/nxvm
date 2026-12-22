@@ -46,7 +46,10 @@ One XP S9 includes mouse response and pacing. After T23, keep WHP
 execution before native devices, then paired performance and M1 exit.
 No numbers reserved or delivery credit transferred. Resume T23 S9.
 
-## Active packet
+## Suspended packet
+
+NXVM M5 T608 S1 owns the shared viewport delivery. Restore the active
+heading on RunOS resumption. Preserve T25 S8 and the S10 evidence.
 
 [T25 S10 closed](../history/M1-T25-native.md#s10-independent-vbe-add-on) after S9. P1 d9665b3b4 admission, P2 73428d6ad logical DPI sizing,
 P3 165e1f8c4 firmware, independent add-on, BAR retirement and preview, P4 evidence.
