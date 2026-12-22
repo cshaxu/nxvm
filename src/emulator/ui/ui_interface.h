@@ -65,6 +65,7 @@ typedef struct emulator_ui_options {
     const char *paused_window_title;
     /* Product-owned text shown by a raw Console while graphics runs beside it. */
     const char *graphics_console_status_text;
+    lib_bool keep_mouse_capture_on_unfocus;
 } emulator_ui_options;
 
 lib_status emulator_ui_create(emulator_ui **out_ui, const emulator_ui_options *options);

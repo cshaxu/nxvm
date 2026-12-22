@@ -16,5 +16,11 @@ function(shared_includes file output)
         endif()
         list(APPEND headers "${CMAKE_MATCH_1}")
     endforeach()
+    string(TOLOWER "${headers}" normalized)
+    if(normalized MATCHES "input_adapter_interface[.]h" AND
+       NOT file MATCHES "^src/lib/(base/input[.]h|console-broker/win32/backend[.]h|kvm-base/input_interface[.]h|kvm-window/win32/context[.]h)$" AND
+       NOT file MATCHES "^test/lib/(base/keyboard_character_interface[.]h|kvm-base/keyboard_layout[.]c)$")
+        shared_reject("Unauthorized Base input adapter consumer: ${file}")
+    endif()
     set(${output} "${headers}" PARENT_SCOPE)
 endfunction()

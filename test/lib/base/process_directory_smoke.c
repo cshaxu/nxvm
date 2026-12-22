@@ -99,6 +99,7 @@ int main(void)
     lib_test_assert(lib_text_compare(directory, "unchanged") == 0);
 #ifdef _WIN32
     static const struct { const char *path; const char *directory; } cases[] = {
+        {"\\demo.exe", "\\"}, {"\\\\?\\D:\\apps\\demo.exe", "\\\\?\\D:\\apps"},
         {"C:\\apps\\demo.exe", "C:\\apps"}, {"C:/apps/demo.exe", "C:/apps"},
         {"C:\\demo.exe", "C:\\"}, {"C:/demo.exe", "C:/"},
         {"\\\\server\\share\\demo.exe", "\\\\server\\share\\"},
@@ -111,6 +112,9 @@ int main(void)
         {"C:\\\xe6\xb5\x8b\\\xf0\x9f\x8e\xb5.exe", "C:\\\xe6\xb5\x8b"}};
     for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i)
         check_path(process_windows_public, cases[i].path, cases[i].directory);
+    fixture_path = "demo.exe";
+    lib_test_assert(process_windows_public(unchanged, sizeof(unchanged)) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_text_compare(unchanged, "unchanged") == 0);
     malformed_native = LIB_TRUE;
     lib_test_assert(process_windows_public(unchanged, sizeof(unchanged)) == LIB_STATUS_UNSUPPORTED);
     lib_test_assert(lib_text_compare(unchanged, "unchanged") == 0);

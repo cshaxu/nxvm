@@ -3,7 +3,7 @@
 
 #include "lib/types/scalar_interface.h"
 
-/* Implemented once by the selected host platform source. */
+/* Both outputs are required. Success supplies a positive frequency. */
 lib_status base_clock_platform_counter(lib_u64 *out_units,
     lib_u64 *out_units_per_second);
 

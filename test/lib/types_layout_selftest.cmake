@@ -268,6 +268,13 @@ foreach(token IN ITEMS GetStdHandle CancelIoEx CancelSynchronousIo CoTaskMemFree
 endforeach()
 file(REMOVE "${fixture}/base/consumer.c")
 
+file(WRITE "${fixture}/base/consumer.c" "#ifdef _WIN32\n#endif\n")
+check_layout("Platform selection in neutral Base")
+file(REMOVE "${fixture}/base/consumer.c")
+file(WRITE "${fixture}/kvm-base/probe.c" "#include \"lib/base/input_adapter_interface.h\"\n")
+check_layout("Unauthorized Base input adapter")
+file(REMOVE "${fixture}/kvm-base/probe.c")
+
 # Only external vocabulary probes need the complete set of native aliases.
 file(COPY "${LIBRARY_ROOT}/types" DESTINATION "${fixture}")
 include("${LIBRARY_ROOT}/verify_types_pairs.cmake")
@@ -311,3 +318,17 @@ foreach(call IN ITEMS realloc memmove GetUnwrappedOperation pthread_cond_timedwa
 endforeach()
 file(REMOVE "${fixture}/base/consumer.c")
 check_layout("")
+
+include("${LIBRARY_ROOT}/base_sources.cmake")
+file(COPY "${LIBRARY_ROOT}/base" DESTINATION "${fixture}")
+foreach(host IN ITEMS linux win32)
+    base_sources("${fixture}/base" ${host} selected)
+    foreach(provider IN LISTS selected)
+        if(NOT provider MATCHES "^base/${host}/" OR NOT EXISTS "${fixture}/${provider}")
+            message(FATAL_ERROR "Wrong Base source for ${host}: ${provider}")
+        endif()
+        file(REMOVE "${fixture}/${provider}")
+        shared_verify("Base provider mismatch for ${host}" base_sources "${fixture}/base" ${host} unused)
+        file(COPY "${LIBRARY_ROOT}/${provider}" DESTINATION "${fixture}/base/${host}")
+    endforeach()
+endforeach()

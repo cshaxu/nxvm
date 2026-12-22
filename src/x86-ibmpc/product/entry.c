@@ -51,6 +51,7 @@ static lib_status x86_ibmpc_product_configure_ui(void *opaque,
         return LIB_STATUS_LIMIT_EXCEEDED;
     }
     out_options->hotkeys = context->command.hotkey_registry;
+    out_options->keep_mouse_capture_on_unfocus = context->definition->ui.keep_mouse_capture_on_unfocus;
     out_options->running_window_title = context->running_title;
     out_options->paused_window_title = context->paused_title;
     out_options->graphics_console_status_text = context->graphics_status;

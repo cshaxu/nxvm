@@ -46,6 +46,7 @@ lib_status kvm_window_create(kvm_window **out_window,
     if (window == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     lib_memory_copy(window->initial_title, options->initial_title, bytes);
     window->initial_frozen = options->initial_frozen != LIB_FALSE;
+    window->keep_mouse_capture_on_unfocus = options->keep_mouse_capture_on_unfocus;
     status = kvm_component_initialize(&window->base, &options->component,
         kvm_window_component_stop, kvm_window_component_dispose);
     if (status == LIB_STATUS_OK) status = kvm_window_worker_start(window);

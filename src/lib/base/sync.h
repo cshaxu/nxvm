@@ -10,8 +10,6 @@ struct base_sync_task {
     void *context;
 };
 
-void base_sync_platform_sleep_milliseconds(lib_u32 milliseconds);
-void base_sync_platform_yield(void);
 lib_status base_sync_platform_event_create(lib_bool manual_reset,
     base_sync_event **out_event);
 void base_sync_platform_event_destroy(base_sync_event *event);

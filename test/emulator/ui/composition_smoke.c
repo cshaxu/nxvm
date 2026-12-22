@@ -261,6 +261,7 @@ int main(void)
     options.event_sink = receive;
     options.running_window_title = "running";
     options.paused_window_title = "paused";
+    options.keep_mouse_capture_on_unfocus = LIB_TRUE;
     options.graphics_console_status_text = "Window active\n\nHotkeys\n\n";
     for (creation_failure = 1u; creation_failure <= 4u; ++creation_failure) {
         lib_u32 allocations_before = allocated_objects, releases_before = released_objects;
@@ -315,6 +316,7 @@ int main(void)
     lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_CREATE_WINDOW,
         EMULATOR_UI_STATE_RUNNING) == LIB_STATUS_OK);
     lib_test_assert(!window_fake.options.initial_frozen && unfreezes == 0u);
+    lib_test_assert(window_fake.options.keep_mouse_capture_on_unfocus);
     control_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(emulator_ui_release_window_mouse(ui) == LIB_STATUS_IO_ERROR);
     control_status = LIB_STATUS_OK;
@@ -329,6 +331,7 @@ int main(void)
     lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_CREATE_WINDOW,
         EMULATOR_UI_STATE_PAUSED) == LIB_STATUS_OK);
     lib_test_assert(window_fake.options.initial_frozen && unfreezes == 1u);
+    lib_test_assert(window_fake.options.keep_mouse_capture_on_unfocus);
     lib_test_assert(emulator_ui_set_state(ui, EMULATOR_UI_STATE_RUNNING) == LIB_STATUS_OK);
     lib_test_assert(unfreezes == 2u);
     lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_CREATE_VM_CONSOLE,

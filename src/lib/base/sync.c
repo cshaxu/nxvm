@@ -1,15 +1,4 @@
-#include "lib/types/scalar_interface.h"
 #include "lib/base/sync.h"
-
-void base_sync_sleep_milliseconds(lib_u32 milliseconds)
-{
-    base_sync_platform_sleep_milliseconds(milliseconds);
-}
-
-void base_sync_yield(void)
-{
-    base_sync_platform_yield();
-}
 
 lib_status base_sync_event_create(base_sync_event_mode mode,
     base_sync_event **out_event)
@@ -92,14 +81,14 @@ lib_status base_sync_task_create(base_sync_task_entry entry, void *context,
     status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &cancellation);
     if (status != LIB_STATUS_OK) return status;
     status = base_sync_platform_task_create(entry, context, cancellation, out_task);
-    if (status != LIB_STATUS_OK) base_sync_event_destroy(cancellation);
+    if (status != LIB_STATUS_OK) base_sync_platform_event_destroy(cancellation);
     return status;
 }
 
 lib_status base_sync_task_request_cancel(base_sync_task *task)
 {
     return task == LIB_NULL ? LIB_STATUS_OK :
-        base_sync_event_signal(task->cancellation);
+        base_sync_platform_event_signal(task->cancellation);
 }
 
 lib_bool base_sync_task_cancelled(const base_sync_task *task)
@@ -123,11 +112,11 @@ lib_status base_sync_task_destroy(base_sync_task *task)
 {
     lib_status status;
     if (task == LIB_NULL) return LIB_STATUS_OK;
-    status = base_sync_task_request_cancel(task);
+    status = base_sync_platform_event_signal(task->cancellation);
     if (status != LIB_STATUS_OK) return status;
-    status = base_sync_task_join(task);
+    status = base_sync_platform_task_join(task);
     if (status != LIB_STATUS_OK) return status;
-    base_sync_event_destroy(task->cancellation);
+    base_sync_platform_event_destroy(task->cancellation);
     base_sync_platform_task_destroy(task);
     return LIB_STATUS_OK;
 }

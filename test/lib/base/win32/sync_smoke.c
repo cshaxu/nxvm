@@ -119,9 +119,12 @@ int main(void)
     lib_test_assert(base_sync_event_signal(events[0]) == LIB_STATUS_OK);
     lib_test_assert(base_sync_wait_any(events, 2, task, 0, &index) == BASE_SYNC_WAIT_SIGNALED && index == 0);
     lib_test_assert(base_sync_wait_any(events, 2, task, 0, &index) == BASE_SYNC_WAIT_SIGNALED && index == 1);
+    lib_test_assert(base_sync_event_signal(events[0]) == LIB_STATUS_OK);
     lib_test_assert(base_sync_task_request_cancel(task) == LIB_STATUS_OK);
     lib_test_assert(base_sync_wait_any(events, 2, task, 0, &index) == BASE_SYNC_WAIT_CANCELLED);
     lib_test_assert(index == LIB_UINT32_MAX);
+    lib_test_assert(base_sync_event_wait(events[0], 0) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(base_sync_event_wait(events[0], 0) == BASE_SYNC_WAIT_TIMED_OUT);
     lib_test_assert(base_sync_task_cancelled(task));
     for (lib_u32 i = 0; i < 64; ++i) base_sync_event_destroy(events[i]);
     lib_test_assert(base_sync_task_destroy(task) == LIB_STATUS_OK);

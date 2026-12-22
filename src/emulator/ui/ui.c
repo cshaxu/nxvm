@@ -123,6 +123,7 @@ static lib_status emulator_ui_create_window(emulator_ui *ui, emulator_ui_state s
     options.component.hotkeys = ui->options.hotkeys;
     options.initial_title = emulator_ui_title(ui, state);
     options.initial_frozen = state != EMULATOR_UI_STATE_RUNNING;
+    options.keep_mouse_capture_on_unfocus = ui->options.keep_mouse_capture_on_unfocus;
     status = kvm_window_create(&ui->window, &options);
     if (status != LIB_STATUS_OK) return status;
     lib_atomic_i32_store_explicit(&ui->window_live, 1,

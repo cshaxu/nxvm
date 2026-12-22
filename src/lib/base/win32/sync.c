@@ -46,9 +46,9 @@ static lib_win32_dword LIB_WIN32_WINAPI base_sync_platform_main(lib_win32_lpvoid
     return 0u;
 }
 
-void base_sync_platform_sleep_milliseconds(lib_u32 milliseconds)
+void base_sync_sleep_milliseconds(lib_u32 milliseconds)
 { lib_win32_sleep((lib_win32_dword)milliseconds); }
-void base_sync_platform_yield(void) { lib_win32_sleep(0u); }
+void base_sync_yield(void) { lib_win32_sleep(0u); }
 
 lib_status base_sync_platform_event_create(lib_bool manual_reset,
     base_sync_event **out_event)
@@ -56,7 +56,7 @@ lib_status base_sync_platform_event_create(lib_bool manual_reset,
     base_sync_event *event;
     event = lib_allocate_zero(1u, sizeof(*event));
     if (event == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    event->handle = lib_win32_create_event_a(LIB_NULL, manual_reset != LIB_FALSE, LIB_WIN32_FALSE, LIB_NULL);
+    event->handle = lib_win32_create_event_a(LIB_NULL, manual_reset, LIB_WIN32_FALSE, LIB_NULL);
     if (event->handle == LIB_NULL) { lib_release(event); return LIB_STATUS_IO_ERROR; }
     *out_event = event;
     return LIB_STATUS_OK;

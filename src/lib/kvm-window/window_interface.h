@@ -31,6 +31,8 @@ typedef struct kvm_window_options {
     /* Frozen forbids capture and host cursor blink. It does not own a capture;
      * an unfrozen Window still waits for a client-area click to acquire one. */
     lib_bool initial_frozen;
+    /* Zero releases on focus loss. Retention never overrides native capture loss. */
+    lib_bool keep_mouse_capture_on_unfocus;
 } kvm_window_options;
 
 /* Capture is exclusive: a conflicting input owner or denied host activation

@@ -66,17 +66,17 @@ static lib_bool win32_window_ensure_surface(lib_win32_hwnd window,
     return LIB_TRUE;
 }
 
-static lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
+lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
     kvm_window_rect *display)
 {
+    *display = (kvm_window_rect){ 0, 0, context->geometry.client_width,
+        context->geometry.client_height };
     if (context->surface.width == 0u || context->surface.height == 0u ||
-        context->geometry.client_width <= 0 ||
-        context->geometry.client_height <= 0) return LIB_FALSE;
-    display->left = 0;
-    display->top = 0;
-    const lib_bool native = context->policy == KVM_WINDOW_CONTENT_ADAPTIVE;
-    display->right = native ? (lib_i32)context->surface.width : context->geometry.client_width;
-    display->bottom = native ? (lib_i32)context->surface.height : context->geometry.client_height;
+        display->right <= 0 || display->bottom <= 0) return LIB_FALSE;
+    if (context->policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
+        display->right = (lib_i32)context->surface.width;
+        display->bottom = (lib_i32)context->surface.height;
+    }
     return LIB_TRUE;
 }
 
@@ -108,7 +108,7 @@ static lib_bool win32_window_paint(kvm_win32_window_context *context,
     if (context->surface.dc == LIB_NULL ||
         context->frame == LIB_NULL || (context->frame->text == LIB_NULL && context->frame->graphics == LIB_NULL) ||
         !win32_window_display_rect(context, &display)) return LIB_TRUE;
-    /* The paint DC clips the native image. Clear only the uncovered strips. */
+    /* The paint DC clips the image. Clear only the two exposed strips. */
     const lib_i32 width = context->geometry.client_width;
     const lib_i32 height = context->geometry.client_height;
     if (width > display.right && !lib_win32_pat_blt(dc, display.right, 0,
@@ -214,8 +214,7 @@ void win32_window_consume_frame(lib_win32_hwnd window,
             win32_window_display_rect(context, &display)) {
             kvm_window_map_dirty_rect(&changed, &display, width, height, &changed_target);
             kvm_win32_rect_store(&target, &changed_target);
-            if (!win32_window_invalidate(window, context,
-                    resized ? LIB_NULL : &target)) goto failed;
+            if (!win32_window_invalidate(window, context, resized ? LIB_NULL : &target)) goto failed;
         }
     }
     new_visible = win32_window_cursor_visible(context) &&

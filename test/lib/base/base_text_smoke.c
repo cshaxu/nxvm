@@ -3,7 +3,8 @@
 
 int main(void)
 {
-    static const char *invalid[] = { "\x80", "\xc0\xaf", "\xc2", "\xe0\x80\x80",
+    static const char *invalid[] = { "\x80", "\xbf", "\xc0\xaf",
+        "\xc1\xbf", "\xc2", "\xc2\x7f", "\xe0\xa0\xc0", "\xe0\x80\x80",
         "\xed\xa0\x80", "\xf0\x80\x80\x80", "\xf4\x90\x80\x80", "\xf5\x80\x80\x80" };
     for (lib_size i = 0u; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
         lib_test_assert(!base_text_utf8_valid(invalid[i]));

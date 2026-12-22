@@ -21,6 +21,7 @@ struct kvm_window {
     kvm_component base;
     char initial_title[KVM_WINDOW_TITLE_CAPACITY];
     lib_bool initial_frozen;
+    lib_bool keep_mouse_capture_on_unfocus;
     void *worker_state;
 };
 

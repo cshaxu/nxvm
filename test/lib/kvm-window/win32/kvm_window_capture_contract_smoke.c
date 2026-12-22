@@ -143,15 +143,16 @@ static lib_u32 selections, deleted_bitmaps, deleted_dcs;
 static lib_u32 surface_bits[64];
 static lib_u8 painted[128];
 static lib_u32 margins;
+static lib_bool fail_margin;
 static lib_win32_bool LIB_WIN32_WINAPI paint_margin(lib_win32_hdc dc, lib_i32 x, lib_i32 y,
     lib_i32 w, lib_i32 h, lib_win32_dword operation)
 {
     (void)dc;
     lib_test_assert(operation == LIB_WIN32_BLACKNESS);
-    if (margins == 0u) lib_test_assert(x == 8 && y == 0 && w == 3 && h == 20);
-    else lib_test_assert(x == 0 && y == 16 && w == 8 && h == 4);
+    if (x == 8) lib_test_assert(y == 0 && w == 3 && (h == 12 || h == 20));
+    else lib_test_assert(x == 0 && y == 16 && (w == 6 || w == 8) && h == 4);
     ++margins;
-    return LIB_WIN32_TRUE;
+    return !fail_margin;
 }
 static lib_win32_bool LIB_WIN32_WINAPI paint_body(lib_win32_hdc dc, lib_i32 x, lib_i32 y,
     lib_i32 w, lib_i32 h, lib_win32_hdc source, lib_i32 sx, lib_i32 sy,
@@ -181,9 +182,10 @@ static lib_win32_bool LIB_WIN32_WINAPI delete_dc(lib_win32_hdc d) { lib_test_ass
 static lib_win32_bool LIB_WIN32_WINAPI delete_cursor(lib_win32_hcursor c) { lib_test_assert(c==(lib_win32_hcursor)5);++deleted_cursors;return cleanup_fault!=3u; }
 static lib_win32_dword LIB_WIN32_WINAPI clock_tick(void) { return ticks; }
 static lib_u32 invalidations;
+static lib_u32 full_invalidations;
 static lib_win32_rect invalidated, previous_invalidated;
 static lib_win32_bool LIB_WIN32_WINAPI invalidate(lib_win32_hwnd w,const lib_win32_rect *r,lib_win32_bool erase)
-{ (void)w;lib_test_assert(!erase);++invalidations;previous_invalidated=invalidated;if(r)invalidated=*r;return LIB_WIN32_TRUE; }
+{ (void)w;lib_test_assert(!erase);++invalidations;previous_invalidated=invalidated;if(r)invalidated=*r;else ++full_invalidations;return LIB_WIN32_TRUE; }
 static void *context;
 static void notify_loss(void);
 static lib_bool contend_on_callback;
@@ -239,6 +241,7 @@ static lib_win32_farproc LIB_WIN32_WINAPI get_proc(lib_win32_hinstance module,
 {
     union { lib_win32_farproc address; lib_win32_is_window_arranged_proc call; } value;
     (void)module;
+    if (lib_text_compare(name, "GetDpiForWindow") == 0) return LIB_NULL;
     lib_test_assert(lib_text_compare(name,"IsWindowArranged")==0);
     value.call = arranged_available ? is_arranged : LIB_NULL;
     return value.address;
@@ -598,12 +601,18 @@ static void check_split_paint(void)
             lib_test_assert(painted[pixel] == (step < 2u && (pixel < 16u || (step == 0u && pixel >= 96u))));
     }
     c.policy = KVM_WINDOW_CONTENT_ADAPTIVE;
-    c.geometry.client_width = 6;
-    c.geometry.client_height = 12;
-    lib_test_assert(win32_window_paint(&c, (lib_win32_hdc)1) && margins == 0u);
-    c.geometry.client_width = 11;
-    c.geometry.client_height = 20;
-    lib_test_assert(win32_window_paint(&c, (lib_win32_hdc)1) && margins == 2u);
+    text->base.cursor_phase = LIB_TRUE;
+    const lib_i32 sizes[][3] = {{8,16,0}, {6,12,0}, {11,12,1}, {6,20,1}, {11,20,2}};
+    for (lib_size i = 0; i < sizeof(sizes) / sizeof(sizes[0]); ++i) {
+        c.geometry.client_width = sizes[i][0];
+        c.geometry.client_height = sizes[i][1];
+        margins = 0;
+        lib_test_assert(win32_window_paint(&c, (lib_win32_hdc)1));
+        lib_test_assert(margins == (lib_u32)sizes[i][2]);
+        lib_test_assert(painted[15] && !painted[16]);
+    }
+    fail_margin = LIB_TRUE;
+    lib_test_assert(!win32_window_paint(&c, (lib_win32_hdc)1));
     kvm_window_frame_release(&frame);
 }
 static void check_callback_contention(void)
@@ -635,6 +644,7 @@ static void title_notification(void)
     lib_test_assert(kvm_window_unfreeze(c->component)==0);
     lib_test_assert(c->frozen); /* Nested notification must not drain ahead of this control. */
 }
+static lib_i32 mouse_dx, mouse_dy;
 static lib_bool input(void *p,const kvm_input_event *e)
 {
     if (e->type == KVM_EVENT_WINDOW_ACK) {
@@ -649,6 +659,8 @@ static lib_bool input(void *p,const kvm_input_event *e)
     }
     if (e->type == KVM_EVENT_INPUT_RESET) { ++input_resets; return !reject_input; }
     lib_test_assert(e->type == KVM_EVENT_MOUSE);
+    mouse_dx = e->data.mouse.delta_x;
+    mouse_dy = e->data.mouse.delta_y;
     ++events;
     return !reject_input;
 }
@@ -897,6 +909,19 @@ static void check_surface_damage(void)
     present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+2 && previous_invalidated.top==invalidated.top &&
         previous_invalidated.bottom==invalidated.bottom);
+    lib_u32 full = full_invalidations;
+    c.geometry.moving = LIB_TRUE;
+    win32_window_set_policy((lib_win32_hwnd)1, &c, KVM_WINDOW_CONTENT_ADAPTIVE);
+    lib_test_assert(full_invalidations == full + 1u);
+    c.geometry.client_width = c.geometry.client_height = 16;
+    frame.data.text->base.cursor_phase = LIB_FALSE;
+    frame.data.text->base.text_rows = 1;
+    selection_ok = 1;
+    present_frame(&c, &frame.frame);
+    lib_test_assert(full_invalidations == full + 2u);
+    frame.data.text->font[0] = 0;
+    present_frame(&c, &frame.frame);
+    lib_test_assert(full_invalidations == full + 2u && invalidated.right == 1 && invalidated.bottom == 1);
     /* A failed HOST timer transition follows the existing terminal path. */
     frame.data.text->base.cursor_mode=KVM_CURSOR_HOST;
     timer_ok=0;
@@ -1179,6 +1204,18 @@ static void check_raw_motion(kvm_window *window, kvm_win32_window_context *c, ac
     win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_INPUT,0,1);
     win32_window_flush_mouse(c);
     lib_test_assert(events==before+1 && raw_reads==reads_before+1);
+    c->geometry.client_width = 1280;
+    c->geometry.client_height = 960;
+    win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_INPUT, 0, 1);
+    win32_window_flush_mouse(c);
+    lib_test_assert(mouse_dx == 2 && mouse_dy == -1);
+    c->policy = KVM_WINDOW_CONTENT_ADAPTIVE;
+    win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_INPUT, 0, 1);
+    win32_window_flush_mouse(c);
+    lib_test_assert(mouse_dx == 4 && mouse_dy == -2);
+    c->policy = KVM_WINDOW_CONTENT_FIXED;
+    c->geometry.client_width = 640;
+    c->geometry.client_height = 480;
     /* Buttons retain their legacy route and do not re-read/double motion. */
     const lib_win32_uint buttons[][2] = {
         {LIB_WIN32_WM_LBUTTONDOWN, LIB_WIN32_WM_LBUTTONUP},
@@ -1204,6 +1241,21 @@ static void check_raw_motion(kvm_window *window, kvm_win32_window_context *c, ac
     lib_test_assert(kvm_win32_mouse_capture(&c->input_state.mouse,(lib_win32_hwnd)1)==0);
     win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_ACTIVATEAPP,LIB_WIN32_FALSE,0);
     lib_test_assert(!c->input_state.mouse.captured);
+    lib_test_assert(kvm_win32_mouse_capture(&c->input_state.mouse,(lib_win32_hwnd)1)==0);
+    window->keep_mouse_capture_on_unfocus = LIB_TRUE;
+    c->input_state.left_button = LIB_TRUE;
+    c->input_state.mouse.motion.valid = LIB_TRUE;
+    lib_u32 resets = input_resets;
+    win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KILLFOCUS, 0, 0);
+    win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_ACTIVATEAPP, LIB_WIN32_FALSE, 0);
+    lib_test_assert(c->input_state.mouse.captured && owner == (lib_win32_hwnd)1 && raw_binding.usUsage);
+    lib_test_assert(!c->input_state.left_button && !c->input_state.mouse.motion.valid);
+    lib_test_assert(events == before + 1u && input_resets == resets + 2u);
+    owner = (lib_win32_hwnd)2;
+    win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_CAPTURECHANGED, 0, (lib_win32_lparam)owner);
+    lib_test_assert(!c->input_state.mouse.captured && owner == (lib_win32_hwnd)2 && !raw_binding.usUsage);
+    owner = LIB_NULL;
+    before = events;
     lib_test_assert(kvm_win32_mouse_capture(&c->input_state.mouse,(lib_win32_hwnd)1)==0);
     raw_read_ok=0;
     win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_INPUT,0,1);

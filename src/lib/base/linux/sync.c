@@ -79,14 +79,14 @@ static void *base_sync_platform_main(void *opaque)
     return LIB_NULL;
 }
 
-void base_sync_platform_sleep_milliseconds(lib_u32 milliseconds)
+void base_sync_sleep_milliseconds(lib_u32 milliseconds)
 {
     lib_linux_timespec duration = { (lib_linux_time_t)(milliseconds / 1000u),
         (long)(milliseconds % 1000u) * 1000000L };
     while (lib_linux_nanosleep(&duration, &duration) != 0 &&
         lib_linux_errno == LIB_LINUX_EINTR) { }
 }
-void base_sync_platform_yield(void) { (void)lib_linux_sched_yield(); }
+void base_sync_yield(void) { (void)lib_linux_sched_yield(); }
 
 lib_status base_sync_platform_event_create(lib_bool manual_reset,
     base_sync_event **out_event)
@@ -96,7 +96,7 @@ lib_status base_sync_platform_event_create(lib_bool manual_reset,
         base_sync_init_status != 0) return LIB_STATUS_IO_ERROR;
     event = lib_allocate_zero(1u, sizeof(*event));
     if (event == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    event->manual_reset = manual_reset != LIB_FALSE;
+    event->manual_reset = manual_reset;
     *out_event = event;
     return LIB_STATUS_OK;
 }

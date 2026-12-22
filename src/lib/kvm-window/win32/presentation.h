@@ -6,6 +6,9 @@
 #define WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS 250u
 #define WIN32_WINDOW_CURSOR_TIMER 1u
 
+/* Always supplies input bounds. Returns whether a frame can be painted. */
+lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
+    kvm_window_rect *display);
 lib_status win32_window_destroy_surface(kvm_win32_surface *surface);
 lib_bool win32_window_invalidate(lib_win32_hwnd window,
     kvm_win32_window_context *context, const lib_win32_rect *rect);

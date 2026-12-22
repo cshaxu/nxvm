@@ -4,12 +4,13 @@
 #include "x86-ibmpc/product/command_interface.h"
 #include "emulator/product/machine_interface.h"
 
-/* App has already interpreted its configuration. Product sees only the two
+/* App has already interpreted its configuration. Product sees only the
  * choices required to compose Emulator Session/UI; this is not a Emulator UI
  * instance and Product remains its sole creator. */
 typedef struct x86_ibmpc_product_ui_options {
     emulator_session_display display;
     lib_bool console_control;
+    lib_bool keep_mouse_capture_on_unfocus;
 } x86_ibmpc_product_ui_options;
 
 typedef lib_status (*x86_ibmpc_product_extensions_configure)(

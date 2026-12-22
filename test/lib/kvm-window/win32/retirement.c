@@ -256,6 +256,7 @@ kvm_window *test_window_start(lib_i32 fault, kvm_frame_exchange *exchange)
     options.component.failure_sink = failure;
     options.initial_title = "retirement proof";
     options.initial_frozen = scenario == 8 || scenario == 16;
+    options.keep_mouse_capture_on_unfocus = scenario == 0;
     lib_test_assert(kvm_hotkey_registry_register(&options.component.hotkeys, 'P',
         BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "toggle") == LIB_STATUS_OK);
     if (scenario==13 || scenario==15 || scenario==19 || scenario>=22) {
@@ -267,6 +268,7 @@ kvm_window *test_window_start(lib_i32 fault, kvm_frame_exchange *exchange)
     }
     lib_test_assert(kvm_window_create(&window, &options) == LIB_STATUS_OK);
     lib_test_assert(lib_win32_wait_for_single_object(waiting, LIB_WIN32_INFINITE) == LIB_WIN32_WAIT_OBJECT_0);
+    lib_test_assert(window->keep_mouse_capture_on_unfocus == options.keep_mouse_capture_on_unfocus);
     return window;
 }
 

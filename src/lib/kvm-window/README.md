@@ -109,8 +109,12 @@ the positions supplied by its device. Neither path changes system mouse settings
 Capture acquires process-wide raw mouse registration only when none exists;
 release removes only its own registration. Applications must serialize other
 raw mouse registration changes with capture/release; an existing registration
-causes capture to be declined, never stolen. Capture/clip loss, deactivation or
-input failure releases capture; reentry requires another click.
+causes capture to be declined, never stolen. Focus loss and deactivation release
+capture by default. Set `keep_mouse_capture_on_unfocus` at creation to
+keep a capture that the host still grants. Both choices release held
+buttons and reset keyboard and motion state. Capture or clip loss, explicit
+release, freeze, input failure and teardown still release ownership.
+Reentry after release requires another click.
 All post-start worker exits stop input, release capture, close the
 Window and retire the source once quiescent, before releasing storage. First
 failure is reported on the detecting thread, not delayed until this cleanup.

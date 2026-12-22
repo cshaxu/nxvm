@@ -10,11 +10,12 @@ lib_bool base_text_utf8_valid_bytes(const char *text, lib_size length)
         lib_u32 count, minimum;
         --length;
         if (value < 0x80u) continue;
-        if (value >= 0xc2u && value <= 0xdfu) {
+        if (value < 0xc2u) return LIB_FALSE;
+        if (value <= 0xdfu) {
             value &= 0x1fu; count = 1u; minimum = 0x80u;
-        } else if (value >= 0xe0u && value <= 0xefu) {
+        } else if (value <= 0xefu) {
             value &= 0x0fu; count = 2u; minimum = 0x800u;
-        } else if (value >= 0xf0u && value <= 0xf4u) {
+        } else if (value <= 0xf4u) {
             value &= 0x07u; count = 3u; minimum = 0x10000u;
         } else return LIB_FALSE;
         if (count > length) return LIB_FALSE;
