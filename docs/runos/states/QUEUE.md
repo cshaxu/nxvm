@@ -72,6 +72,8 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 
 ## Current M1 implementation
 
+[T25 S15 event-driven viewport](CURRENT.md#m1-t25-s15-event-driven-viewport) active. S8 pending.
+
 [T25 S14 dynamic desktop](../history/M1-T25-native.md#s14-dynamic-desktop) closed after 72101a153. Both NT5 installed disks updated. S8 pending.
 
 Use the [hardware acceptance plan](../history/M1-T9-execution.md#hardware-and-remaining-bottlenecks).

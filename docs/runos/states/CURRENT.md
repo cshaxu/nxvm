@@ -48,6 +48,27 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 
 ## Active packet
 
+### M1 T25 S15 event-driven viewport
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S14 5a415e0f1. S8 pending. |
+| Admission And Approval | Owner approved S15 and both installed kit upgrades following Overlay. Shared scope requires separate clearance. |
+| Objective | Wake Machine on settled viewport, signal PCI INTx, remove timer polling and require 1:1 clipping and black margins. |
+| Non-goals | No in-drag mode changes, saved preferences, busy wait or parallel UI. |
+| Reference Baseline | S14 release and both installed NT5 samples. |
+| Candidate Proposal | [Display](../etc/display-firmware.md), [queue](QUEUE.md). |
+| Files And ABI Surface | runos P1 admission, host, PCI, firmware, NT5 kit, tests, preview and evidence. No Core ABI change. |
+| Applicable Rules | [Guide](../README.md#task-reading-set), source policy, execution, architecture, coding, UI and performance. |
+| Verification | Targeted Overlay on both guests, approved Direct install, one Windows Large at actual scope, only RunOS integrations, cold boots. |
+| Expected Markers | No notifications during drag, final size delivered once, retained window, 1:1 crop and black fill, no idle timer. |
+| Asset Needs | Five named disks only, 275 GiB floor, no backups. |
+| Reporting Requirements | Seven checks, phase timings, display CPU, size, release, hashes, cleanup and remote. |
+| Stop Conditions | Shared scope without approval, lost display, stale interrupt, unsupported guest or unsafe storage. |
+| Exit Criteria | Both installed desktops follow settled size, measured notification and paint, no scaling during resize. |
+| Original Owner Request | Event-driven resizing with clipping and black edges. |
+| Similar-Issue Sweep | IRQ mask and acknowledgement, coalescing, old kit, reboot, manual mode changes, pointer mapping and fixed presentation. |
+
 [T25 S14 dynamic desktop](../history/M1-T25-native.md#s14-dynamic-desktop) closed after 72101a153. Both NT5 installed disks updated. S8 pending.
 
 [T25 S13 interactive resolution](../history/M1-T25-native.md#s13-interactive-resolution) delivered after 1be7d6c24. Owner approved both installed add-ons. Ctrl+Alt+A toggles adaptive presentation. S8 remains pending.
