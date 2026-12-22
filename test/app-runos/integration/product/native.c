@@ -144,6 +144,22 @@ static BOOL CALLBACK find_guest(HWND window, LPARAM pid)
 }
 
 /* Look above the underline. A moving cursor alone cannot satisfy this. */
+/* Adaptive keeps the client independent of mode changes. Request the
+ * reference extent before checking native pixels and desktop hashes. */
+static BOOL client_size(LONG width, LONG height)
+{
+    RECT client, outer;
+    if (!GetClientRect(guest_window, &client)) return FALSE;
+    if (client.right == width && client.bottom == height) return TRUE;
+    if (!GetWindowRect(guest_window, &outer) ||
+        !SetWindowPos(guest_window, NULL, 0, 0,
+            outer.right - outer.left + width - client.right,
+            outer.bottom - outer.top + height - client.bottom,
+            SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE)) return FALSE;
+    return GetClientRect(guest_window, &client) &&
+        client.right == width && client.bottom == height;
+}
+
 static BOOL painted_letter(HDC dc, RECT area, int column, int row)
 {
     for (int y = 3; y < 13; ++y)
@@ -244,6 +260,7 @@ static DWORD switch_view(HANDLE input, HANDLE process)
         Sleep(25);
     }
     if (!guest_window) return ERROR_TIMEOUT;
+    if (!client_size(720, 400)) return ERROR_INVALID_DATA;
     error = prepare_capture(input, chord);
     if (error) return error;
     /* Check the painted prompt, not just the creation notification. */
@@ -325,11 +342,7 @@ static DWORD graphics_test(HANDLE input, HANDLE process)
             EnumWindows(find_guest, GetProcessId(process));
             if (!guest_window) continue;
             if (guest_window != exposed) {
-                /* The private desktop can expose the initial console-sized
-                 * client before the 800x600 surface has replaced it. */
-                RECT area;
-                if (!GetClientRect(guest_window, &area)) continue;
-                if (area.right != 800 || area.bottom != 600) continue;
+                if (!client_size(800, 600)) continue;
                 if (!RedrawWindow(guest_window, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW))
                     return GetLastError();
                 exposed = guest_window;
@@ -356,7 +369,7 @@ static DWORD graphics_test(HANDLE input, HANDLE process)
     do {
         Sleep(2);
         if (!guest_window) EnumWindows(find_guest, GetProcessId(process));
-        if (guest_window && painted_bands(guest_window)) {
+        if (guest_window && client_size(320, 200) && painted_bands(guest_window)) {
             lib_c_printf("Mode 13h RGB verified in %.3f ms after release\n", paint_time_ms() - released);
             if (!PostMessageW(guest_window, WM_KEYDOWN, VK_SPACE, 0x00390001) ||
                 !PostMessageW(guest_window, WM_KEYUP, VK_SPACE, 0xc0390001))
@@ -434,9 +447,8 @@ static BOOL desktop_visible(HDC dc)
             0xa9,0x91,0x0c,0x02,0xe2,0x6a,0xbd,0x5f,0x5c,0x90,0x33,0x26,0xe8,0x9d,0x70,0xa1,
             0xaf,0x6d,0xfc,0x91,0xd0,0x0e,0x58,0xb0,0xad,0xc7,0xeb,0x2c,0x8a,0xbd,0xc1,0x43}}
     };
-    RECT client, area, frame = {0};
-    if (!GetClientRect(guest_window, &client) ||
-        !SystemParametersInfoW(SPI_GETWORKAREA, 0, &area, 0) ||
+    RECT area, frame = {0};
+    if (!SystemParametersInfoW(SPI_GETWORKAREA, 0, &area, 0) ||
         !AdjustWindowRectEx(&frame, WS_OVERLAPPEDWINDOW, FALSE, 0))
         return FALSE;
     const LONG available_x = area.right - area.left - (frame.right - frame.left);
@@ -446,7 +458,7 @@ static BOOL desktop_visible(HDC dc)
         if (modes[i].width <= available_x && modes[i].height <= available_y) selected = i;
     const LONG width = modes[selected].width, height = modes[selected].height;
     const BYTE *reference = modes[selected].digest;
-    if (client.right != width || client.bottom != height) return FALSE;
+    if (!client_size(width, height)) return FALSE;
     DWORD size[] = {width, height};
     BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER), .biWidth = strip,
         .biHeight = -height, .biPlanes = 1, .biBitCount = 32}};
@@ -492,8 +504,7 @@ static DWORD boot_sp2(HANDLE input, HANDLE process)
         HDC dc = GetDC(guest_window);
         if (!dc) return ERROR_INVALID_HANDLE;
         /* Standard SP2 VGA boot. Observe a growing blue bar before RunVid takeover. */
-        RECT area;
-        if (GetClientRect(guest_window, &area) && area.right == 640 && area.bottom == 480) {
+        if (progress >= 0 && client_size(640, 480)) {
             int count = 0;
             for (int x = 277; x < 437; x += 9)
                 if (GetPixel(dc, x, 441) == RGB(0, 40, 158)) ++count;

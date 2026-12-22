@@ -124,19 +124,18 @@ before alignment, leaving 94208 bytes in 8 MiB. No promise for 1080p.
 
 ## Window-following desktop
 
-Ctrl+Alt+A changes the running session policy. The shared window owns
-placement, sizing and input mapping. While its viewport is active,
-RunOS renders intermediate text frames in the same window. An NT5
-mode reset must not destroy the window and lose its maximized state.
-
-During drag show native pixels from the top left. Clip on shrink,
-reveal pixels on growth and clear remaining margins to black. Report
-only the settled size. A session request wakes Machine, which publishes
+RunOS selects Adaptive at window creation. During drag the shared window
+anchors native pixels on screen and clips or exposes black at moving edges.
+At rest it centers surplus space on each axis and clips overflow at the
+right or bottom. Input follows the same rectangle. While RunVid has armed display notifications,
+keep the window across NT5 text handoffs. A DOS viewport alone must
+not prevent switching back to Console. A settled request wakes Machine,
+which publishes
 the latest extent and asserts display INTA on IRQ11 when armed.
 BAR1 offset 12 reads active bit 31 and pending bit 30. Writes 0, 1
 and 2 mask, arm with initial synchronization and acknowledge respectively.
 RunVid queues a DPC and passive registry update. RunGuest waits on the
-change event. No periodic viewport timer. Fixed rendering is unchanged.
+change event. No periodic viewport timer.
 
 The host limits the settled client extent to 1920 by 1080. RunVid
 and RunGuest clamp each axis to a minimum of 640 by 480. The driver

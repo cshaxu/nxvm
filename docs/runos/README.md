@@ -192,13 +192,10 @@ folder and run it once, or sign in again. Both local installed samples
 already include it. Run it again to stop listening. Remove it from
 Startup to disable automatic launch.
 
-Press **Ctrl+Alt+A** in the running VM window after login. Drag the
-window and release. RunGuest requests the actual client size at 32 bits
-per pixel, clamped per axis from 640x480 to 1920x1080. Maximize keeps
-the same window. The five standard VBE modes remain available. The video timer checks once per
-second. Allow an additional desktop repaint. Press **Ctrl+Alt+A** again
-to return to fixed presentation at the current mode. No resolution
-preference is saved. Without the add-on only the host image can resize.
+RunOS windows use Adaptive from creation. Resize and release or maximize.
+With RunGuest running the desktop follows the settled client size at 32 bpp
+within 640x480 to 1920x1080. Notifications are interrupt driven. No mode
+preference is saved. Without RunGuest the guest keeps its own resolution.
 No 3D acceleration or video overlay is implied.
 
 Shut down and remove runvid.img. For a trial on a stock disk, exiting discards the Overlay installation

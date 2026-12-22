@@ -78,7 +78,7 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     /* NT5 briefly restores VGA text between graphics modes. Keep the
      * adaptive window (and its placement) alive across that handoff. */
     const lib_bool view = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE) ||
-        engine->display.chip.viewport;
+        engine->display.chip.armed;
     const lib_bool refresh = engine->indexed_frame != LIB_NULL;
     if (refresh && indexed_current(engine, view)) return LIB_STATUS_OK;
     engine->indexed_frame = LIB_NULL;

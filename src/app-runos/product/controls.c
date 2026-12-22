@@ -9,7 +9,6 @@
 
 static const emulator_product_help_row hotkeys[] = {
     {"Ctrl+Alt+P", "pause or resume"},
-    {"Ctrl+Alt+A", "toggle adaptive guest resolution"},
     {"Ctrl+Alt+F", "switch Console / Window"},
     {"Ctrl+Alt+D", "send Ctrl+Alt+Del to the guest"},
     {"Ctrl+Alt+M", "release captured mouse"}
@@ -38,17 +37,8 @@ static void note_viewport(void *context, const kvm_window_viewport *viewport)
     runos_engine *engine = monitor->context;
     const lib_u32 width = viewport->width > RUNOS_DISPLAY_WIDTH ? RUNOS_DISPLAY_WIDTH : viewport->width;
     const lib_u32 height = viewport->height > RUNOS_DISPLAY_HEIGHT ? RUNOS_DISPLAY_HEIGHT : viewport->height;
-    if (engine->adaptive && width && height)
+    if (width && height)
         runos_request_viewport(engine, width | (height << 16) | 0x80000000u);
-}
-
-static void set_adaptive(runos_engine *engine, lib_bool active, emulator_session_command_result *out)
-{
-    engine->adaptive = active;
-    if (!active)
-        runos_request_viewport(engine, 0);
-    out->set_content_policy = LIB_TRUE;
-    out->content_policy = active ? KVM_WINDOW_CONTENT_ADAPTIVE : KVM_WINDOW_CONTENT_FIXED;
 }
 
 static lib_bool handle_hotkey(void *context, emulator_session_machine_state state,
@@ -56,11 +46,6 @@ static lib_bool handle_hotkey(void *context, emulator_session_machine_state stat
 {
     const emulator_product_monitor_provider *monitor = context;
     runos_engine *engine = monitor->context;
-    if (lib_text_compare((const char *)identifier, "adaptive") == 0) {
-        if (state == EMULATOR_SESSION_MACHINE_RUNNING)
-            set_adaptive(engine, !engine->adaptive, out);
-        return LIB_TRUE;
-    }
     if (lib_text_compare((const char *)identifier, "switch-display") == 0) {
         /* The session is the only writer. Capture consumes the preference. */
         const lib_i32 current = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_RELAXED);
@@ -83,10 +68,6 @@ static void note_runtime(void *context, emulator_session_machine_state prior,
     emulator_product_monitor_provider_note_runtime(context, prior, completed, out);
     const emulator_product_monitor_provider *monitor = context;
     runos_engine *engine = monitor->context;
-    if (completed == EMULATOR_SESSION_MACHINE_STOPPED ||
-        completed == EMULATOR_SESSION_MACHINE_RESET_COMPLETED ||
-        completed == EMULATOR_SESSION_MACHINE_ERROR)
-        set_adaptive(engine, LIB_FALSE, out);
     if (prior != EMULATOR_SESSION_MACHINE_RUNNING) return;
     if (completed == EMULATOR_SESSION_MACHINE_STOPPED && engine->power && engine->power->shutdown)
         (void)lib_c_snprintf(out->text, sizeof(out->text), "%s power off. Machine stopped.\n",
@@ -127,11 +108,12 @@ lib_status runos_configure_control(void *context, emulator_machine *machine,
 lib_status runos_configure_ui(void *context, emulator_ui_options *out)
 {
     (void)context;
+    out->content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
     out->running_window_title = "RunOS";
     out->paused_window_title = "RunOS (paused)";
     out->graphics_console_status_text = "RunOS - Ctrl+Alt+F for text Console, Ctrl+Alt+P to pause";
     static const struct { lib_u32 key; const char *action; } bindings[] = {
-        {'A', "adaptive"}, {'P', "pause-toggle"}, {'F', "switch-display"},
+        {'P', "pause-toggle"}, {'F', "switch-display"},
         {'D', "send-ctrl-alt-del"}, {'M', "release-window-mouse"}
     };
     kvm_hotkey_registry_initialize(&out->hotkeys);

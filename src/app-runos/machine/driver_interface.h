@@ -45,7 +45,6 @@ typedef struct runos_engine {
     void *callback_context;
     lib_atomic_i32 window;
     lib_atomic_u32 viewport;
-    lib_bool adaptive; /* Session thread only. */
     lib_bool window_presented;
     runos_pci_bus pci;
     runos_ide ide;
