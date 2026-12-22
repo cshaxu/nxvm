@@ -78,6 +78,17 @@ structure, links and whitespace required before push.
 
 ## Active packet
 
+### M1 T25 S20 protected entry and interoperability
+
+Identifier Mode: Continuing with S19 in joint S17-S21 delivery.
+Read S17-S19 authorities, protected mode restrictions and
+[interoperability](../proposals/m1-native-devices.md#s20-protected-mode-and-interoperability).
+P1 admit. Own RunOS firmware, build generation and matching DOS caller.
+Distinguish 32-bit compatibility block and 16-bit protected entry.
+No installed driver change. Require real protected calls, selector
+setup, legacy handoff, release checks and seven gates. Keep S17 limits,
+record every unproved path and block unsupported claims.
+
 ### M1 T25 S19 core services
 
 Identifier Mode: Continuing after S18 audit 746db138f.
