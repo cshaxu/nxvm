@@ -78,6 +78,18 @@ structure, links and whitespace required before push.
 
 ## Active packet
 
+### M1 T25 S19 core services
+
+Identifier Mode: Continuing after S18 audit 746db138f.
+Owner approves joint S17-S21 Windows delivery. Read S17 and S18
+authorities and [core scope](../proposals/m1-native-devices.md#s19-complete-core-services).
+P1 scope. Firmware and caller tests, device behavior, Board wiring
+and matching tests by owner. Preserve legacy consumers, DAC, direct
+pixels, installed drivers, frozen trees and public Machine ABI.
+Test real state and invalid requests in DOS plus device unit tests.
+Keep the S17 resource limits. Stop on unrelated changes, lost data,
+unverified claims or timing regression. Joint release and audit in S21.
+
 ### M1 T25 S18 shared display contract
 
 Identifier Mode: Continuing. Owner approves joint S17-S21 delivery.
