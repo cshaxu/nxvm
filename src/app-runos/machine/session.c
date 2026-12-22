@@ -196,6 +196,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     static _Alignas(4096) lib_u32 pixels[RUNOS_DISPLAY_BYTES / sizeof(lib_u32)];
     engine.core = *core;
     engine.board = board;
+    engine.display.chip.board = board;
     engine.power = power;
     engine.pci.power = power;
     lib_atomic_i32_initialize(&engine.stop, 0);

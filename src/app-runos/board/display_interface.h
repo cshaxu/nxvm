@@ -10,6 +10,9 @@
 #define RUNOS_DISPLAY_HEIGHT 1080u
 
 typedef struct runos_surface {
+    struct x86_nxvm_board_state *board;
+    lib_u32 candidate[3];
+    lib_u32 bank, period, pending, sequence;
     lib_u32 mode;
     lib_u32 workspace;
     lib_u32 viewport;
@@ -34,6 +37,7 @@ typedef struct runos_raster {
 lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,
     runos_display *display, lib_u32 *pixels);
 void runos_display_viewport(runos_display *display, lib_u32 size);
+void runos_display_retrace(runos_display *display);
 void runos_display_reset(runos_display *display);
 lib_bool runos_display_active(const runos_display *display);
 lib_bool runos_display_raster(const runos_display *display, runos_raster *view);

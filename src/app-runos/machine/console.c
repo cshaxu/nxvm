@@ -61,7 +61,9 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     static x86_video_snapshot snapshot;
     runos_engine *engine = context;
     *produced = LIB_FALSE;
-    if (!runos_frame_due(&engine->clock)) return LIB_STATUS_OK;
+    const lib_bool retrace = engine->clock.target_ticks >= engine->clock.next_video;
+    if (!runos_frame_due(&engine->clock, engine->display.chip.period)) return LIB_STATUS_OK;
+    if (retrace) runos_display_retrace(&engine->display);
     runos_raster raster;
     if (engine->host && runos_display_raster(&engine->display, &raster)) {
         engine->indexed_frame = LIB_NULL;

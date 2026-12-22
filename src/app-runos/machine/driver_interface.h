@@ -70,7 +70,7 @@ lib_status runos_settle(runos_engine *engine);
 emulator_machine_driver runos_driver(runos_engine *engine);
 
 void runos_key_activity(runos_heartbeat *clock);
-lib_bool runos_frame_due(runos_heartbeat *clock);
+lib_bool runos_frame_due(runos_heartbeat *clock, lib_u32 period);
 lib_u32 runos_frame_wait_ms(const runos_heartbeat *clock);
 lib_bool runos_frame_current(kvm_frame_exchange *frames, const kvm_window_frame_storage *writer);
 lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *writer,

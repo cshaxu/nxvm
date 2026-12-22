@@ -16,9 +16,8 @@ void runos_key_activity(runos_heartbeat *clock)
 
 /* Follow the original phase. A late sample consumes all missed slots,
  * but publishes at most one frame. The clock is paused with the VP. */
-lib_bool runos_frame_due(runos_heartbeat *clock)
+lib_bool runos_frame_due(runos_heartbeat *clock, lib_u32 period)
 {
-    const lib_u64 period = RUNOS_FRAME_NS;
     const lib_bool key = clock->target_ticks < clock->key_until &&
         clock->target_ticks >= clock->next_key_frame;
     if (key) clock->next_key_frame = clock->target_ticks + KEY_SAMPLE_NS;
