@@ -38,8 +38,7 @@ int main(void)
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_make_driver(driver, &emulator_driver) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_create(&machine, &emulator_driver) == LIB_STATUS_OK);
-    app_command_initialize(&command, machine, LIB_FALSE,
-        EMULATOR_SESSION_DISPLAY_WINDOW);
+    app_command_initialize(&command, machine, LIB_FALSE);
 
     command.speed_context = driver;
     command.get_turbo = machine_driver_get_turbo;
@@ -72,8 +71,7 @@ int main(void)
             EMULATOR_SESSION_MACHINE_STOPPED, &result);
         lib_test_assert(emulator_machine_set_removable_media(machine, LIB_NULL,
             LIB_STORAGE_MEDIUM_READONLY));
-        app_command_initialize(&command, machine, LIB_FALSE,
-            EMULATOR_SESSION_DISPLAY_WINDOW);
+        app_command_initialize(&command, machine, LIB_FALSE);
     }
 
     app_command_submit_line(&command, EMULATOR_SESSION_MACHINE_STOPPED,

@@ -46,26 +46,26 @@ int main(void)
 
     lib_test_assert(app_config_load_text(valid, sizeof(valid) - 1u, &config));
     lib_test_assert(lib_text_compare((const char *)config.rom_path, "fixture.nes") == 0);
-    lib_test_assert(config.display == EMULATOR_SESSION_DISPLAY_CONSOLE && !config.console_control);
+    lib_test_assert(config.display == EMULATOR_UI_CONSOLE && !config.console_control);
     lib_test_assert(app_config_load_text(window, sizeof(window) - 1u, &config));
     lib_test_assert(lib_text_compare((const char *)config.rom_path, "fixture.nes") == 0 &&
-        config.display == EMULATOR_SESSION_DISPLAY_WINDOW && config.console_control);
+        config.display == EMULATOR_UI_WINDOW && config.console_control);
     lib_test_assert(app_config_load_text(default_window, sizeof(default_window) - 1u, &config));
     lib_test_assert(lib_text_compare((const char *)config.rom_path, "fixture.nes") == 0 &&
-        config.display == EMULATOR_SESSION_DISPLAY_WINDOW && config.console_control);
+        config.display == EMULATOR_UI_WINDOW && config.console_control);
     lib_test_assert(!app_config_load_text(invalid_display, sizeof(invalid_display) - 1u, &config));
     lib_test_assert(!app_config_load_text(retired_video, sizeof(retired_video) - 1u, &config));
     lib_test_assert(lib_text_compare((const char *)config.rom_path, "fixture.nes") == 0 &&
-        config.display == EMULATOR_SESSION_DISPLAY_WINDOW);
+        config.display == EMULATOR_UI_WINDOW);
     lib_test_assert(!app_config_load_text(invalid_key, sizeof(invalid_key) - 1u, &config));
     lib_test_assert(lib_text_compare((const char *)config.rom_path, "fixture.nes") == 0 &&
-        config.display == EMULATOR_SESSION_DISPLAY_WINDOW);
+        config.display == EMULATOR_UI_WINDOW);
     lib_test_assert(!app_config_load_text(invalid_console_control, sizeof(invalid_console_control) - 1u,
         &config));
     lib_test_assert(app_config_load_text(quoted_with_comment, sizeof(quoted_with_comment) - 1u,
         &config));
     lib_test_assert(lib_text_compare((const char *)config.rom_path, "fixture game.nes") == 0 &&
-        config.display == EMULATOR_SESSION_DISPLAY_CONSOLE);
+        config.display == EMULATOR_UI_CONSOLE);
     {
         static const char *const directories[] = {"C:\\", "/", "\\\\server\\share\\", "C:\\apps"};
         static const char *const expected[] = {"C:\\mynes.ini", "/mynes.ini",

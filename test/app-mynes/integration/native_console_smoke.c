@@ -262,10 +262,8 @@ int main(void)
     lib_test_assert(emulator_machine_create(&fixture.machine, &driver) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_set_removable_media(fixture.machine, FIXTURE_PATH,
                                               LIB_STORAGE_MEDIUM_READONLY));
-    app_command_initialize(&fixture.command, fixture.machine, LIB_TRUE,
-                           EMULATOR_SESSION_DISPLAY_CONSOLE);
+    app_command_initialize(&fixture.command, fixture.machine, LIB_TRUE);
     session_options = (emulator_session_options){
-        .display = EMULATOR_SESSION_DISPLAY_CONSOLE,
         .console_control = LIB_TRUE,
         .machine = fixture.machine,
         .command = {.context = &fixture.command, .open = app_command_open, .reject_line = app_command_reject_line, .submit_line = app_command_submit_line, .handle_hotkey = app_command_handle_hotkey, .note_runtime = app_command_note_runtime}};

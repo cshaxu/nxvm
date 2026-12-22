@@ -18,7 +18,6 @@ typedef struct app_command_context {
      * monitor grammar to Emulator Product and owns only NES extensions/debug. */
     emulator_machine *machine;
     emulator_product_monitor_provider monitor;
-    emulator_session_display display;
     lib_bool debug_active;
     lib_bool cartridge_present;
     app_command_snapshot_result pending_snapshot;
@@ -30,7 +29,7 @@ typedef struct app_command_context {
 } app_command_context;
 
 void app_command_initialize(app_command_context *context, emulator_machine *machine,
-    lib_bool cartridge_present, emulator_session_display display);
+    lib_bool cartridge_present);
 emulator_product_help_map app_command_hotkey_help(void);
 void app_command_open(void *context, emulator_session_command_result *out_result);
 void app_command_reject_line(void *context, emulator_session_command_result *out_result);

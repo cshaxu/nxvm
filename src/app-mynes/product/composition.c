@@ -169,14 +169,13 @@ static lib_status app_composition_configure_control(void *opaque,
                                    (const char *)composition->startup_rom_path))
         return LIB_STATUS_IO_ERROR;
     app_command_initialize(&composition->command, machine,
-                           composition->command.cartridge_present, composition->command.display);
+                           composition->command.cartridge_present);
     composition->command.speed_context = composition->driver;
     composition->command.get_turbo = machine_driver_get_turbo;
     composition->command.set_turbo = machine_driver_set_turbo;
     composition->command.media_context = composition;
     composition->command.set_media = app_composition_set_media;
     *out_options = (emulator_session_options){
-        .display = composition->command.display,
         .console_control = composition->console_control,
         .command = {
             .context = &composition->command,
@@ -229,7 +228,7 @@ lib_i32 app_composition_run(const app_startup_config *config, const char *build_
         return 1;
     if (machine_driver_create(&composition->driver, &(machine_driver_options){
                                                      .text_output = config->display ==
-                                                                    EMULATOR_SESSION_DISPLAY_CONSOLE,
+                                                                    EMULATOR_UI_CONSOLE,
                                                      .audio_enabled = LIB_TRUE}) != LIB_STATUS_OK)
     {
         lib_release(composition);
@@ -242,7 +241,6 @@ lib_i32 app_composition_run(const app_startup_config *config, const char *build_
     }
     composition->command.cartridge_present = config->rom_path[0] != '\0';
     composition->console_control = config->console_control;
-    composition->command.display = config->display;
     if (composition->command.cartridge_present)
         lib_memory_copy(composition->startup_rom_path, config->rom_path,
                         lib_text_length((const char *)config->rom_path) + 1u);

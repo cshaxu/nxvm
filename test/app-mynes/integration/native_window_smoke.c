@@ -296,8 +296,7 @@ int main(void)
     lib_test_assert(emulator_machine_create(&fixture.machine, &driver) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_set_removable_media(fixture.machine, FIXTURE_PATH,
                                               LIB_STORAGE_MEDIUM_READONLY));
-    app_command_initialize(&fixture.command, fixture.machine, LIB_TRUE,
-                           EMULATOR_SESSION_DISPLAY_WINDOW);
+    app_command_initialize(&fixture.command, fixture.machine, LIB_TRUE);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
                                   &fixture.runtime_processed) == LIB_STATUS_OK);
     lib_atomic_i32_initialize(&fixture.expected_runtime,
@@ -305,7 +304,6 @@ int main(void)
     lib_atomic_i32_initialize(&fixture.observed_runtime,
                               NATIVE_WINDOW_RUNTIME_NONE);
     session_options = (emulator_session_options){
-        .display = EMULATOR_SESSION_DISPLAY_WINDOW,
         .console_control = LIB_TRUE,
         .machine = fixture.machine,
         .command = {

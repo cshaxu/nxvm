@@ -37,16 +37,12 @@ static lib_bool app_command_contains(const char *text, const char *needle)
 
 static void verify_stopped_startup(void)
 {
-    const emulator_session_display displays[] = {
-        EMULATOR_SESSION_DISPLAY_WINDOW, EMULATOR_SESSION_DISPLAY_CONSOLE};
-    for (lib_size display = 0u; display < 2u; ++display) {
-        for (lib_u32 present = 0u; present < 2u; ++present) {
-            app_command_context context;
-            emulator_session_command_result result;
-            app_command_initialize(&context, LIB_NULL, present != 0u, displays[display]);
-            app_command_open(&context, &result);
-            lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_NONE && result.arm_prompt);
-        }
+    for (lib_u32 present = 0u; present < 2u; ++present) {
+        app_command_context context;
+        emulator_session_command_result result;
+        app_command_initialize(&context, LIB_NULL, present != 0u);
+        app_command_open(&context, &result);
+        lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_NONE && result.arm_prompt);
     }
 }
 
@@ -57,14 +53,12 @@ int main(void)
     app_command_context context;
     app_command_context startup_context;
     app_command_context loaded_context;
-    app_command_context console_context;
-    app_command_context window_start_context;
+    app_command_context start_context;
     emulator_session_command_result result;
     char path_line[11u + 1025u];
 
     verify_stopped_startup();
-    app_command_initialize(&startup_context, 0, LIB_TRUE,
-        EMULATOR_SESSION_DISPLAY_WINDOW);
+    app_command_initialize(&startup_context, 0, LIB_TRUE);
     app_command_open(&startup_context, &result);
     app_command_note_runtime(&startup_context, EMULATOR_SESSION_MACHINE_INIT,
         EMULATOR_SESSION_MACHINE_STOPPED, &result);
@@ -90,20 +84,12 @@ int main(void)
     app_command_note_runtime(&startup_context, EMULATOR_SESSION_MACHINE_RUNNING,
         EMULATOR_SESSION_MACHINE_ERROR, &result);
     lib_test_assert(app_command_output_compare(result.text, "Machine error.\n") == 0);
-    app_command_initialize(&window_start_context, 0, LIB_TRUE,
-        EMULATOR_SESSION_DISPLAY_WINDOW);
-    app_command_note_runtime(&window_start_context, EMULATOR_SESSION_MACHINE_PAUSED,
+    app_command_initialize(&start_context, 0, LIB_TRUE);
+    app_command_note_runtime(&start_context, EMULATOR_SESSION_MACHINE_PAUSED,
         EMULATOR_SESSION_MACHINE_RUNNING, &result);
     lib_test_assert(result.text[0] != '\0' && result.arm_prompt);
     lib_test_assert(app_command_output_compare(result.text, "Machine resumed.\n") == 0);
-    app_command_initialize(&console_context, 0, LIB_TRUE,
-        EMULATOR_SESSION_DISPLAY_CONSOLE);
-    app_command_note_runtime(&console_context, EMULATOR_SESSION_MACHINE_PAUSED,
-        EMULATOR_SESSION_MACHINE_RUNNING, &result);
-    lib_test_assert(result.text[0] != '\0' && result.arm_prompt);
-    lib_test_assert(app_command_output_compare(result.text, "Machine resumed.\n") == 0);
-    app_command_initialize(&context, 0, 0,
-        EMULATOR_SESSION_DISPLAY_WINDOW);
+    app_command_initialize(&context, 0, 0);
     app_command_open(&context, &result);
     lib_test_assert(app_command_contains(result.text, "Control your virtual machine:") &&
         result.arm_prompt);
@@ -148,8 +134,7 @@ int main(void)
     lib_test_assert(app_command_monitor_output_compare(result.text, "Unknown command.\n") == 0);
     app_command_submit_line(&context, EMULATOR_SESSION_MACHINE_STOPPED, "reset", &result);
     lib_test_assert(app_command_output_compare(result.text, "Insert a cartridge before reset.\n") == 0);
-    app_command_initialize(&loaded_context, 0, LIB_TRUE,
-        EMULATOR_SESSION_DISPLAY_WINDOW);
+    app_command_initialize(&loaded_context, 0, LIB_TRUE);
     lib_test_assert(app_command_handle_hotkey(&loaded_context, EMULATOR_SESSION_MACHINE_PAUSED,
         pause_toggle, &result));
     lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_NONE);

@@ -742,11 +742,10 @@ static void app_command_debug_submit(app_command_context *context,
 }
 
 void app_command_initialize(app_command_context *context, emulator_machine *machine,
-                            lib_bool cartridge_present, emulator_session_display display)
+                            lib_bool cartridge_present)
 {
     *context = (app_command_context){
         .machine = machine,
-        .display = display,
         .cartridge_present = cartridge_present};
     context->monitor = (emulator_product_monitor_provider){
         .context = context,

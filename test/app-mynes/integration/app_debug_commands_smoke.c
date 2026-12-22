@@ -82,8 +82,7 @@ int main(void)
         LIB_STORAGE_MEDIUM_READONLY));
     lib_test_assert(emulator_machine_reset(machine));
     wait_for_paused(machine);
-    app_command_initialize(&command, machine, LIB_TRUE,
-        EMULATOR_SESSION_DISPLAY_WINDOW);
+    app_command_initialize(&command, machine, LIB_TRUE);
 
     submit(&command, "debug", &result);
     lib_test_assert(result.prompt[0] == '-' && result.prompt[1] == '\0');
