@@ -495,3 +495,45 @@ are diagnostics and do not replace the P4 release measurements.
   space 278.14 GiB. T25 remains open. Even subtracting the entire
   observed monitor interval from P4 would leave gaps of approximately
   1.05 s for XP and 6.03 s for SP2. This arithmetic is not a speedup.
+
+### S6 stock display decision
+
+P8 after 0b827e24b. Research only. Retain 1002:4749 and the S4 native
+Setup results. No new boot, guest change, performance or closure credit.
+The T24 minima span different rounds, HALs and 800x600 installations.
+A different driver cannot remove SP2's TPR traffic by itself.
+
+Rechecked both owner media I386 DISPLAY.IN_ matches for 5333:8811 and
+1013:00B8. Read PE import directories of these DRIVER.CAB miniports.
+Each imports VIDEOPRT.SYS VideoPortDDCMonitorHelper. SHA-256 prefixes:
+
+| Media | ATI | S3 | Cirrus |
+| --- | --- | --- | --- |
+| SP2POEM_EN | atimpab 91944019e5ef | s3legacy b8e612268d31 | cirrus 9d5f3add8d08 |
+| GRTMPVOL_EN | atimpae ed3fdf08f204 | s3legacy ed3f054b7546 | cirrus 09435a83a5dc |
+
+The [Microsoft helper](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/video/nf-video-videoportddcmonitorhelper)
+uses per-bit callbacks. Imports prove neither invocation nor equal cost.
+The [Trio64V+](https://www.vgamuseum.info/index.php/companies/item/359-s3-trio64v)
+and [GD5446](https://bitsavers.org/components/cirrusLogic/_dataSheets/385446-002_CL-GD5446_Technical_Reference_199611.pdf#page=25)
+4 MiB limit precludes the current XP 5 MiB XRGB primary. No demonstrated
+stock VBE first desktop matching both systems. ATI Table A-13 I2C_Type
+describes the AMC connector. No evidence it redirects CRT DDC. Reject
+speculative ROM switches and disabling the monitor.
+
+Next decision gate: separate first mode, monitor transactions and
+first usable menu. Preserve timing and all GPIO edges. Attribute remaining
+time to VP execution, guest waits, exit handling and scanout without
+adding nested intervals. Require measured net gains at current modes.
+Check SP2 APIC separately. No reduction in isolation or HAL change.
+
+If the owner admits an enhanced driver, reuse T24 b0391c571 VideoPort
+and FRAMEBUF contracts with the existing ATI aperture and CRTC. Old
+5255:0004 control writes cannot be reused. Require positive RunOS device
+identification before programming it, one active driver, Overlay opt-in,
+normal reboot, 1280x1024, input, mode restore, video and power checks.
+Do not claim ATI acceleration or stock installation timing for that path.
+No second display device. Preserve stock fallback and both installed disks.
+
+No imported material retained. Temporary extracts cleared, 278 GiB free.
+App and test delta zero. Release unchanged. T25 open.
