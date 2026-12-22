@@ -94,7 +94,10 @@ and shortcut assumptions. Report causes, unresolved events, costs and
 size. Use installed Overlay, 275 GiB floor, no backup, Windows full
 with RunOS integrations only, preview, seven checks and remote.
 Stop on unexplained failure, coverage loss or resource pressure.
-Keep S8 pending.
+Owner approves joint S17 through S21 Windows RunOS delivery after code completion.
+Keep separate evidence and retain S8 until S21. Use build/current/runos/x64/slot-0
+for serial diagnostics (RunOS owner, 12 MiB, 180 s per operation, 60 s without
+progress). Clean after process exit and evidence transfer.
 
 [T25 S16 mouse capture](../history/M1-T25-native.md#s16-mouse-capture) closed after 7ffd997bf. S8 pending.
 
@@ -184,136 +187,7 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 | Original Owner Request | Implement VGA, VBE and RunVid. Measure all three and require best boot and shutdown with RunVid. |
 | Similar-Issue Sweep | PCI decode, ROM, reset, legacy and linear drawing, both NT5 packages, checks and references. |
 
-### M1 T25 S7 native and optional display
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New after S6 P8 4c14467c1. T25 open. |
-| Admission And Approval | Owner approves S7, optional RunVid and one combined Windows verification after implementation. |
-| Objective | Preserve stock ATI on one PCI function. Reuse its scanout for an optional lightweight NT5 miniport. Separate interrupt and display costs. |
-| Non-goals | No identity switching, automatic driver replacement, original disk writes, security weakening or other App integration. |
-| Reference Baseline | [S6 findings](../history/M1-T25-native.md#s6-stock-display-decision). XP 10.000, SP2 19.031 to Start. Challenge 6.453 and 10.593 s respectively. |
-| Candidate Proposal | [Native devices](../proposals/m1-native-devices.md) and [ATI](../etc/rage-pro-pci.md). |
-| Files And ABI Surface | RunOS display, guest package, tests, tools and docs. No Machine ABI change. P1 admission, implementation and release by owner, evidence and review. |
-| Applicable Rules | [Reading set](../README.md#task-reading-set), source policy, architecture, execution, coding and performance. |
-| Verification | One RunOS Large after code complete. Both installed systems in Overlay, stock cold boots, opt-in driver, restart, mode, input, shutdown and removal. |
-| Expected Markers | Single display owner, stable hardware identity, real Start response and S5. Distinguish restart and cold boot. |
-| Asset Needs | Five disks only, keep 275 GiB free. No backup. |
-| Reporting Requirements | Per-path times, limitations, code size, tests, release hash and remote. |
-| Stop Conditions | Lost isolation, original media write, missing evidence or stock regression. |
-| Exit Criteria | Both stock and enhanced paths verified, disclose remaining gaps. Keep missed targets visible. |
-| Original Owner Request | Preserve native ATI, restore optional RunVid, pursue historical best on both guests. |
-| Similar-Issue Sweep | Both NT5 guests, VGA transitions, mapping lifetime, PCI ownership and HAL differences. |
-
-Closed after P3 f4c144720. The owner authorized permanent RunVid installation on both installed samples without backups after stock timing, superseding the original disk restriction for this maintenance only. [S7 evidence](../history/M1-T25-native.md#s7-optional-runvid) records the remaining performance gaps. No new admission.
-
-### M1 T25 S6 startup correction
-
-Handed off through 4c14467c1. Outstanding performance and first-movie
-evidence stay with T25. No claim that the historical minima were met.
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New after [S5](../history/M1-T25-native.md#s5-native-display-qualification) c96fdd91e. T25 open. |
-| Admission And Approval | Owner requests first movie correction and historical best cold starts. |
-| Objective | Isolate XP first-start graphics, loader policy, interrupt and native desktop costs. |
-| Non-goals | No driver injection, OS detection, bypass switches, animation removal, historical reruns or disk copies. |
-| Reference Baseline | S5 and T24 XP 6.453 s, SP2 10.593 s to Start. |
-| Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [ATI](../etc/rage-pro-pci.md). |
-| Files And ABI Surface | P1 packet, diagnostics, RunOS display or boot fixes and tests, Shared only by proven ownership. Preserve ABI. |
-| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, media, performance, code and execution. |
-| Verification | Real graphics playback, cold Overlay and first interactive Start, matching installed hashes, affected Windows gates and RunOS integration only. |
-| Expected Markers | Moving movie frames, retained ATI modes and animation, responsive Start and clean shutdown. |
-| Asset Needs | Five local disks, 275 GiB free, verified installed maintenance only. |
-| Reporting Requirements | Root causes, evidence per phase, performance, size, failures, release and remote. |
-| Stop Conditions | Unsafe disk change, false display match or missing required coverage. |
-| Exit Criteria | Correctness and best times proven, otherwise continue T25. |
-| Original Owner Request | Resolve XP movie and both cold start regressions. |
-| Similar-Issue Sweep | Both systems, clock and interrupt behavior, display transitions and power. |
-
-### M1 T25 S5 native display qualification
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New after [S4](../history/M1-T25-native.md#s4-xp-installation-and-scanline) e7a9ebccd. Combined acceptance pending. |
-| Admission And Approval | Owner continuous T25, retire the obsolete private package and use stock drivers. |
-| Objective | Verify the fixed adapter, mode lifecycle and drawing performance with both installed systems. |
-| Non-goals | No 3D claim, alternate hardware, injected driver, setup shortcut or disk backup. |
-| Reference Baseline | [S4](../history/M1-T25-native.md#s4-xp-installation-and-scanline), T24 and prior desktop measurements. |
-| Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
-| Files And ABI Surface | RunOS P1 packet, P2 package retirement and docs, preview and evidence by owner. No public ABI change. |
-| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview gates. |
-| Verification | One combined Windows Large with RunOS integrations only. Check DOS, Setup, mode changes, pause, reset, S5 and independent restarts. |
-| Expected Markers | Both native desktops, responsive Start and no stale frames. |
-| Asset Needs | Five local disks, Overlay diagnostics and 275 GiB free. |
-| Reporting Requirements | Matched drawing, frame and input measurements, time, size, failures, receipts and hashes. |
-| Stop Conditions | Missing evidence, corruption, hidden fallback, regression or asset risk. |
-| Exit Criteria | Qualified stock profiles, display performance and lifecycle evidence, publication and reviewed handoff. |
-| Original Owner Request | High resolution without guest driver installation, documented SP2 depth exception only. |
-| Similar-Issue Sweep | VGA and native transitions, matching firmware, tests, release and packaging references. |
-
-### M1 T25 S4 installation and device activity
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New after [S3](../history/M1-T25-native.md#s3-raster-evidence) e84b20b68. Combined acceptance pending. |
-| Admission And Approval | Continuous T25 and standing non-frozen Shared authorization. |
-| Objective | Resolve SP2 Setup VP failure, then verify display, disk, input, IRQ and power together. |
-| Non-goals | No firmware replacement of system SeaBIOS, no driver injection, no media-specific hardware. |
-| Reference Baseline | S3 and [Setup fault](../history/M1-T25-native.md#s4-setup-fault). |
-| Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
-| Files And ABI Surface | P1 record, Shared P2 WHP store and tests, runos P3 fault detail, device evidence, SP2 installed input and matching native desktop test. No ABI changes. |
-| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview gates. |
-| Verification | Translated APIC read/write and staged register preservation. Both normal installations. [SP2 depth exception](../history/M1-T25-native.md#s4-stock-sp2-depth-selection) only. Combined Windows Large, RunOS integration only. |
-| Expected Markers | Loader continues, original PCI binding and first desktop, keyboard, pointer, DMA, shutdown and restart. |
-| Asset Needs | Five local disks, overlay diagnostics and 275 GiB free. Normal Setup with owner license approval. |
-| Reporting Requirements | Failures, transfer and display observations, timing, size and hashes. |
-| Stop Conditions | Failure to boot, wrong automatic mode, missing input, asset risk, or unexplained storage errors. |
-| Exit Criteria | Each guest independently qualified on the same fixed display and board. |
-| Original Owner Request | Both stock guests must automatically reach a high-resolution true-color desktop. |
-| Similar-Issue Sweep | Port and MMIO continuation, read/write, real device IRQ and cold restart. |
-
-### M1 T25 S3 native rendering
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New after [S2](../history/M1-T25-native.md#s2-binding-evidence) 5b6a94020. Joint qualification pending. |
-| Admission And Approval | Owner authorized continuous work and one combined RunOS Large. |
-| Objective | Render actual cursor and pixel formats, preserve direct VRAM, measure frame work. |
-| Non-goals | No host scaling as guest mode, no forced settings or storage identity. |
-| Reference Baseline | S2 observations and T24 performance records. |
-| Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
-| Files And ABI Surface | P1 plan, P2 adapter and scanout tests, P3 evidence. RunOS private board, firmware and machine. |
-| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview. |
-| Verification | Driver transactions, packed pixel and cursor tests, real overlays. Joint Windows Large after code completion. |
-| Expected Markers | Correct colors, clipped cursor, unchanged VRAM, no duplicate static frames. |
-| Asset Needs | Five local disks. Maintain 275 GiB free. |
-| Reporting Requirements | Timing, mode, build, code size and hashes. |
-| Stop Conditions | Unsafe ranges, unverified binding, incorrect pixels or asset risk. |
-| Exit Criteria | Driver drawing and cursor behavior confirmed. First desktop still required at clean Setup. |
-| Original Owner Request | Native automatic high-resolution 32-bit on both systems. |
-| Similar-Issue Sweep | VGA handoff, clipping, strides, overlap and reset. |
-
-### M1 T25 S2 PCI display and firmware
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New after [S1](../history/M1-T25-native.md#s1-display-first-inventory) b18762a5d. |
-| Admission And Approval | Owner approved continuous execution and one combined RunOS Large after code completion. |
-| Objective | Independent PCI display with and without storage. Trace native initialization and prove real stock takeover. |
-| Non-goals | Owner approved original VGA firmware after P3. Keep system SeaBIOS. No guest driver injection, guest patch, VHD selection or peer integration. |
-| Reference Baseline | S1 hashes and paired T24 evidence. |
-| Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
-| Files And ABI Surface | P1 admission, P2 PCI and power with tests, P3 [diagnostic evidence](../history/M1-T25-native.md#s2-firmware-probe), P4 firmware approval, extension, adapter and binding evidence. RunOS board, firmware, machine, guest and product tests. P6 records VGA DAC ownership. P7 Shared x86-nxvm video and board read-only palette snapshot, mode 12 test and manifests under standing non-frozen Shared approval. P8 RunOS native scanout and adapter. No Core ABI. |
-| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview gates. |
-| Verification | Targeted Windows probes during development. Check masked DAC without touching the guest read index or acknowledging a frame. Joint Large after all code, only RunOS integration. |
-| Expected Markers | Diskless and IDE slots, PM decode, BIOS calls, real BAR and mode programming, visible pixels. |
-| Asset Needs | Five local disks. Overlay probes, normal Setup only for clean installs. Maintain 275 GiB free, clean owned scratch after exit. |
-| Reporting Requirements | Per guest activation, failure and timing. Build cost, code size, delivery hashes. |
-| Stop Conditions | Unresolved firmware dependencies, conflicting resources, media risk or lost boot VGA. |
-| Exit Criteria | Correct device and native binding for both. Combined delivery retains first desktop, rendering and lifecycle criteria. |
-| Original Owner Request | Prioritize ATI BIOS and initialization through automatic high resolution true color on both guests. |
-| Similar-Issue Sweep | IDE, PM, reset, board teardown, legacy VGA, diskless, diagnostics and test fixtures. |
+[Archived S2 through S7 briefs](../history/M1-T25-native.md#retired-adapter-briefs) are superseded by S8.
 
 ### M1 T24 S14 response and shutdown
 

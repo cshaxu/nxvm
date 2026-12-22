@@ -1,5 +1,7 @@
 # Display compatibility and host GPU acceleration
 
+> Historical study. The [current display contract](display-firmware.md) supersedes the adapter recommendations below.
+
 Research snapshot at `e0ac49791`. This record informs [hardware selection](hardware.md)
 and the [roadmap](../design/ROADMAP.md). It does not select a PCI ID, admit a task,
 change an acceptance criterion or authorize a driver or ROM import.

@@ -1,5 +1,7 @@
 # Rage Pro PCI on Windows 2000 and XP
 
+> Historical study. The [current display contract](display-firmware.md) supersedes the adapter recommendations below.
+
 M1 T25 S1 P9. Refines the [four-card survey](fixed-function-gpu.md).
 One fixed VGA-compatible PCI primary 1002:4749, proposed 8 MiB, no OS or
 storage input. Keep 4750, LT, XL, Mobility, Rage 128 and Radeon results

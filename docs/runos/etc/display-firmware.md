@@ -1,18 +1,15 @@
 # Firmware, NT6 and dynamic resolution
 
-[S8 implementation](../history/M1-T25-native.md#s8-standard-display) supersedes the historical ATI design below.
-
-M1 T25 S1 P12, architecture only. Extends [Rage Pro PCI](rage-pro-pci.md)
-and [display decision ledger](../proposals/m1-native-devices.md#display-decision-ledger).
-No new ROM authorization, adapter selection, driver delivery or guest pass.
-Research references only under the [source policy](operations/policy/source-policy.md).
-SeaBIOS rel-1.16.3 (LGPLv3), vendor interface documentation and Windows
-documentation were consulted without importing or adapting code or firmware.
+RunOS presents a single VGA device (5255:0004) at slot 3, independent
+of disk contents. SeaBIOS and the VGA firmware provide boot display.
+The [S8 decision](../history/M1-T25-native.md#s8-standard-display)
+supersedes the [early board study](rage-pro-pci.md). Do not apply
+its PCI identity, ROM, memory budget or inbox driver assumptions.
 
 ## S10 display contract
 
 RunOS owns the VGA handoff and VBE extension. The independent x86 guest
-kit contains only RunVid INF and SYS. Cross-build with CMake script mode
+kit contains the RunVid miniport, INF and RunGuest. Cross-build with CMake script mode
 using tools/runos/runvid.cmake from a private build slot. No driver object
 links into the host. Keep low-level layouts in addon/common and NT
 interfaces in addon/winnt. Only Windows 2000 SP2 and XP SP3 were exercised.
@@ -37,67 +34,7 @@ interfaces in addon/winnt. Only Windows 2000 SP2 and XP SP3 were exercised.
 - Windows host DPI virtualization scales the client. Measure work area
   and chrome in logical units. Recommend a fitting timing via DDC.
   Windows can restore a saved mode instead. Change resolution manually
-  in Display Properties. There is no login helper or forced resize.
-
-## What blocks the existing path
-
-- At 23b9fb457, tools/runos/firmware.cmake pins Debian 1.16.3-2.
-  The 38912-byte ISA VGA image matches [T5](../history/M0-T5-firmware-and-vga.md).
-  Retained T23 ata8.log reports the DISPI probe falling back to stdvga.
-  No DISPI device found in app-runos or x86-nxvm. No new boot was run.
-- [Bochs setup](https://github.com/coreboot/seabios/blob/rel-1.16.3/vgasrc/bochsvga.c#L290-L359)
-  probes the interface, reads caps and filters the [mode catalog](https://github.com/coreboot/seabios/blob/rel-1.16.3/vgasrc/svgamodes.c).
-  [Ports 01CE/01CF and default physical address E0000000](https://github.com/coreboot/seabios/blob/rel-1.16.3/vgasrc/bochsvga.h)
-  do not describe a freely relocated Rage BAR. The PCI path sources
-  EDID via the 1234 vendor case. [4F15](https://github.com/coreboot/seabios/blob/rel-1.16.3/vgasrc/vbe.c#L383-L406)
-  needs populated EDID for a successful support query. Merely implementing
-  DISPI cannot supply that data in the current ISA arrangement. Do not add
-  a fake vendor, another adapter or a stale fixed alias.
-- board/display.c exposes 5255:0004, 4 MiB plus a control BAR. The
-  scanout path expects 800x600 and guest/runvid.c declares no DDC.
-  Preserve VGA boot and reuse PCI relocation and direct RAM mechanisms.
-  Replace the fixed mode contract. Install PCI display without has_ide.
-
-## S2 original firmware approval
-
-Following [both native probes](../history/M1-T25-native.md#s2-firmware-probe), the owner approved original VGA firmware with the same system SeaBIOS. First try a guest option extension through fw_cfg genroms. Preserve the verified legacy image and chain standard INT 10h to its original handler. There is still one adapter and one monitor. Keep the live PCI apertures authoritative. Do not claim a mode or save mechanism until implemented. Require reset and boot checks, stock binding, monitor traffic, real rendering and both clean first desktops before release. This supersedes the S1 single replacement image restriction only for this extension.
-
-## Fixed board contract
-
-One 1002:4749 primary, one monitor, one VRAM owner and one scanout.
-Power-on and reset restore VGA. BIOS mode sets and native CRTC programming
-both update the same validated start, pitch, format, palette, cursor and
-extent. Native ownership follows actual device writes. Permit return to
-VGA on shutdown and mode changes. Disable stale mappings on BAR move,
-decode disable and reset. Recompute bounds including stride, offscreen
-reservations and any MMIO alias. No OS, disk or driver-name switches.
-
-1. With the pinned ROM, trace installed driver initialization on a real
-   candidate before changing firmware. Record ROM probes, INT 10h and far
-   calls, PCI decode, I/O, MMIO, DDC traffic and first rejected operation.
-   Check both native NT miniports. Imports alone do not prove a call.
-2. [ATI programming guide, Appendix A](https://www.dosdays.co.uk/media/ati/Mach64%20and%20Rage%20Pro/PRG-215R3-00-10.pdf)
-   defines AH=A0h and a ROM far-call path. Prioritize device and capability
-   queries 06h-09h and 12h, aperture 05h, clock 0Ah, mode 00h-02h,
-   CRT DDC 13h and save/restore 14h. Trace required ROM structures too.
-   Standard VBE alone cannot answer these. Test unsupported services
-   honestly. Stop if required firmware behavior is absent. Propose a
-   separately reviewed clean implementation in one replacement VGA ROM
-   only if necessary. Keep system SeaBIOS fixed. No host INT interception,
-   borrowed ATI image or patching a signed or pinned image.
-3. For a future firmware implementation, expose 4F00 controller and
-   enumerated modes, 4F01 masks, stride and live LFB address, 4F02/03
-   set/query, 4F04 state, 4F06 stride, 4F07 display start and 4F15 DDC.
-   Verify legacy banks and palette where advertised. Honor BIOS queries
-   after relocation and test 32-bit physical accessibility during boot.
-   No advertised set-mode success without matching pixels.
-4. Publish one stable 128-byte EDID 1.3 base block with checksum,
-   real limits and preferred detailed timing. Feed the same bytes through
-   DDC2B I2C address 50h, VBE and ATI A013h when supported. Test offset
-   writes, repeated start, ACK/NACK and reset. [Windows monitor stack](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/monitor-class-function-driver)
-   depends on adapter support. No EDID churn on window drag. Test a
-   conservative 1280x1024x32 60 Hz timing and 1024x768x32 fallback with
-   the same monitor. Color depth comes from the adapter mode.
+  in Display Properties or let RunGuest follow a settled viewport.
 
 ## Vista and Windows 7
 
@@ -120,7 +57,7 @@ with VBE and native traces. A reported 1 Hz placeholder proves no timing.
 If Setup picks a low mode despite a good list, distinguish generic driver
 filtering from shell policy. Do not force via answer file, saved settings
 or guest tools. Keep failures open. 1080p at 32 bpp needs 8294400 bytes
-before alignment, leaving 94208 bytes in 8 MiB. No promise for 1080p.
+before alignment. BAR0 capacity alone cannot guarantee a Setup mode.
 
 ## Window-following desktop
 
@@ -146,7 +83,7 @@ packed 32-bit rows. Both draw to the same directly mapped BAR0.
 
 RunGuest requests a session-only switch. The system can retain an
 older mode list until enumeration. Check the native dimensions after
-leaving adaptive mode, the painted frame and the window handle across
+a settled size change, the painted frame and the window handle across
 maximize, restore and repeated resizing. Do not count host scaling as
 a guest switch. The basic VGA and VBE paths require no helper.
 

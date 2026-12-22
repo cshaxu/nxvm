@@ -73,7 +73,7 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 ## Current M1 implementation
 
 T25 remains open. After the NXVM handback, [finish T25](../proposals/m1-native-devices.md#t25-remaining-sequence)
-in order. S17 reliability and ATI retirement, S18 shared display contract,
+in order. S17 reliability and legacy adapter retirement, S18 shared display contract,
 S19 complete VBE services, S20 protected-mode and cross-mode qualification,
 S21 release performance and S8 disposition. These are plans, not active packets.
 Retain the original S8 gates and all closed S evidence.

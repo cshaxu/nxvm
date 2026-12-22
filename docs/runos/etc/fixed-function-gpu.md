@@ -1,5 +1,7 @@
 # Four fixed-function display candidates
 
+> Historical study. The [current display contract](display-firmware.md) supersedes the adapter recommendations below.
+
 M1 T25 S1 P8, research only. Compare 86C325, 86C375 (shared ID with
 385), Rage Pro PCI and NV5 against the [765 baseline](trio64v-plus.md).
 Use one immutable primary, one monitor, no guest identification and no

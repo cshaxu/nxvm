@@ -1,5 +1,7 @@
 # Trio64V+ compatibility and acceleration decision
 
+> Historical study. The [current display contract](display-firmware.md) supersedes the adapter recommendations below.
+
 T25 S1 P6. Extends the [P5 operating system study](gpu-virtualization.md#s1-feasibility-by-operating-system).
 Choose **one 86C765 revision 40h, 4 MiB, fixed VGA function** as the first
 qualification candidate. It supersedes the provisional 764 probe order.

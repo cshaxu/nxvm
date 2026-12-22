@@ -85,7 +85,7 @@ separate graphical progress from idle cost. Recheck the legacy profile at each e
    optimize VGA device operations and reduce per-transfer Machine scheduling cost.
    Preserve device order, timing and the shared Machine contract.
 9. **[T25 display completion](../proposals/m1-native-devices.md#t25-remaining-sequence).**
-   Retire ATI, resolve reliability, qualify full VBE 3.0 and RunVid,
+   Verify legacy adapter retirement, resolve reliability, qualify full VBE 3.0 and RunVid,
    verify adaptive latency and close the outstanding dual-guest timing gate.
 10. **[Native device performance](../proposals/m1-native-devices.md).**
    After T25 require [zero unknown devices](../proposals/m1-native-devices.md#nt5-hardware-recognition)
