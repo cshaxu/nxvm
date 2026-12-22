@@ -102,7 +102,7 @@ async function main() {
     });
     const temporary = path.resolve(values.get('temporary-root'));
     fs.mkdirSync(temporary, { recursive: true });
-    const stage = fs.mkdtempSync(path.join(fs.realpathSync.native(temporary), 'selected-set-startup-'));
+    const stage = require('../shared/workspace.js').fixture('selected-set-startup');
     function write(name, data) {
         const file = path.join(stage, name);
         const fd = fs.openSync(file, 'wx');

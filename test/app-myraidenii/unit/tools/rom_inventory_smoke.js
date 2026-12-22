@@ -55,7 +55,7 @@ const identity = base.map(({ name, bytes }) => ({
 const templateRoot = process.argv[2];
 const args = process.argv.slice(3);
 if (!templateRoot || args.length) throw new Error('Expected one build-directory scratch prefix');
-const scratch = fs.mkdtempSync(path.resolve(templateRoot) + '-');
+const scratch = require('../../../../tools/shared/workspace.js').fixture('raid-rom-inventory');
 const archivePath = path.join(scratch, 'input.zip');
 const inventoryPath = path.join(scratch, 'inventory.json');
 let checked = 0;
