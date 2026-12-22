@@ -142,3 +142,83 @@ P5 a9180f3eb (13 PC), P6 30aa9d53f (2 MyNES), P7 7263fc74d
 (2 MyRaidenII), P8 0ba44e200 (RunOS preview) delivered via
 run-ec767c43-08fe-476b-a8b8-3b74f0628216. No guest media work.
 Stable caches and receipt evidence retained. Resume RunOS S13.
+
+### M5 T608 S3 peer compatibility audit
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after [S2](../history/M5-T608-viewport.md#s2-closure) at owner request. |
+| Admission And Approval | Owner requests an unchanged import assessment of the latest viewport peer. |
+| Objective | Determine whether e1b23f43 fits the pinned eight trees and existing NXVM receivers. |
+| Non-goals | No import, sibling writes, build, release or guest change. |
+| Reference Baseline | NXVM a35312c40, SoftPC c2ebfb5d. |
+| Candidate Proposal | [Viewport exchange](../history/M5-T608-viewport-proposal.md). |
+| Files And ABI Surface | NXVM CURRENT and history only. P1 admission, P2 audit and disposition. |
+| Applicable Rules | [Guide](../README.md), contributing, execution, documentation, source policy and seven review gates. |
+| Verification | Compare Git trees, complete manifests, interface consumers, registrations and peer evidence. Check documentation, LF and diff. |
+| Expected Markers | Explicit disposition, evidence limits, unchanged pin. |
+| Asset Needs | None. |
+| Reporting Requirements | Seven findings, receiver impact, required follow-up and remote. |
+| Stop Conditions | Drift or missing evidence prevents unconditional recommendation. |
+| Exit Criteria | Record whether exact bytes can proceed to separate qualification. |
+| Original Owner Request | Audit the latest shared eight trees for unchanged import. |
+| Similar-Issue Sweep | All eight trees, matched tests, native platforms and App adapters. |
+
+## S3 peer compatibility audit
+
+P1 3a46529c3 admitted the review. P2 records a **hold** on importing
+SoftPC feature/window-viewport e1b23f4306f9e6959714fd8d4575c72462e1d336.
+The producer and receiver are reciprocal peers. No code copied, no new
+redistribution or license determination, no sibling writes or change to
+the S2 pin. The eight NXVM tree IDs match the recorded baseline.
+
+All 327 listed SHA-256 values checked against committed candidate blobs.
+The remaining eight of 335 files are the manifests themselves. No unlisted
+files. Six trees are identical. Only src/lib (19 files +1311/-1230,
+f64ea3e0857754fc57a0d7cadeb12cfe3c3a3160) and test/lib (18 files
++334/-288, bb1acda2e77034ff78d231d1532858c54d3e98ed) changed.
+No public interface header changed. No external NXVM dependency on the
+moved private Windows source files found. No product adapter change
+identified by source review.
+
+### Seven gates
+
+1. PCM admission retains stream failure and active-state checks, empty
+   flush, epoch limit and worker completion. Flush still drains without
+   cancelling the platform wait. No new speculative fallback needed.
+2. Native broker reader and output share private backend state. Geometry,
+   presentation and dispatch stay inside Window. No guest policy enters Lib.
+3. Common modifier conversion and consolidated window controls reduce
+   duplication. Reject the duplicate test dispatch detailed below.
+4. Peer S54 estimated production peak 66 to 55 but sum 2591 to 2595.
+   Do not attribute those estimates to S55 or split handlers for scores.
+5. The native split clarifies GDI ownership. Destroy the DC before deleting
+   its selected bitmap. Keep release failures visible and verify rollback.
+6. S52 peer x86 QPC static 1080p 1.602 to 0.981 ms/frame and one-pixel
+   1.433 to 0.857 on the later idle sample. No S55 or NXVM speed claim.
+7. Five platform fixtures now link reusable objects. Broker sources are
+   registered. Lifecycle injection multiplicity regressed despite stable
+   CTest names. No Windows or Linux builds during this document-only audit.
+
+### Import decision
+
+At the reviewed commit, test/lib/CMakeLists.txt:128-143 defaults to four
+faults and assigns one twice inside the audio branch. Console Broker no
+longer overrides four. test/lib/fixtures/lifetime.cmake:9-10 invokes each
+argument in a fresh process. The broker cancellation smoke at lines
+66-67 ignores argv and uses only argc > 1. Line 100 maps all four to
+the same failed wake. That adds three launches per registration, six
+across one Windows ABI pair. No additional fault is covered.
+
+Keep the console-broker link. Move the second count assignment under
+an elseif for console-broker. Preserve audio at one and both KVM cases
+at four because those parse distinct fault numbers. Refresh test/lib
+manifest. No new framework, runtime check or receiver-side patch.
+
+The candidate still lists M9 T106 S55 as active. S51-S54 reviewed
+232 peer checks, including a recorded intermittent restart failure
+followed by success. Those results do not qualify S55. Recheck the
+corrected commit, manifests and peer evidence before authorizing exact
+import. At import, qualify Windows x86/x64, native broker cancellation,
+GDI failure and retirement, PCM producers, fixed and adaptive viewport,
+RunOS Ctrl+Alt+A and the 17 releases plus preview. Keep RunOS S8 pending.
