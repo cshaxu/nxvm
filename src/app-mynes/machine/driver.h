@@ -1,6 +1,7 @@
 #ifndef MACHINE_DRIVER_H
 #define MACHINE_DRIVER_H
 
+#include "lib/types/atomic_interface.h"
 #include "machine/driver_interface.h"
 #include "machine/execution_interface.h"
 #include "core/machine_interface.h"

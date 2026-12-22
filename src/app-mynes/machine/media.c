@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "machine/driver.h"
 
 #include "lib/storage/file_interface.h"

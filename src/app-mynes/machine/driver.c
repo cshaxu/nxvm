@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "machine/driver.h"
 
 #include "core/snapshot_interface.h"
