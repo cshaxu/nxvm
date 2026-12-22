@@ -78,6 +78,17 @@ structure, links and whitespace required before push.
 
 ## Active packet
 
+### M1 T25 S18 shared display contract
+
+Identifier Mode: Continuing. Owner approves joint S17-S21 delivery.
+P1 scope and contract audit. S17 reliability remains open for S21.
+Read S17 authorities, VBE ownership, VESA VBE Core 3.0 and the
+[service plan](../proposals/m1-native-devices.md#s18-shared-display-contract).
+Audit actual owners, flags, failures and tests in the firmware, PCI,
+display and VGA paths. No ABI, executable or media changes. Document
+gates, diff, service inventory and linked evidence. Stop on ambiguous
+ownership. Carry real caller verification to S19-S21.
+
 ### M1 T25 S17 reliability and retirement
 
 Identifier Mode: Continuing after S16, T608 S8 and Td S9 1450d90af.

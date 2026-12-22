@@ -1328,3 +1328,29 @@ bounds and Adaptive presentation no longer force the saved desktop size
 onto the host. SP2 window recreated at 3.859/4.093 s. These diagnostic
 observations do not establish scaled-host behavior, exclude a stale
 final frame or explain the earlier SP2 Machine error.
+
+## S18 display ownership and entry audit
+
+Reference [VESA VBE Core 3.0](https://pdos.csail.mit.edu/6.828/2012/readings/hardware/vbe3.pdf),
+protected entry pp. 29-32 and Appendix 1. Status before S19.
+Only RunOS composes runos_display_install with direct BAR0, BAR1 and
+the VGA DAC. The other caller is the BAR test. Do not alias the EGA
+aperture or C&T port handlers globally. Keep the IRQ, EDID preference
+and OEM bridge with RunOS. One device must own pitch, bank and origin.
+The WHP backing remains the same 16 MiB allocation across addressing modes.
+
+| Function | Entry behavior and missing evidence |
+| --- | --- |
+| 00/01 | VESA 0300, 00DB linear only. linear.asm iterates 101/103/105/107 indexed, 111/114/117/11A RGB565 and 140-144 XRGB. Need bank attributes, max clock and real page counts. |
+| 02/03 | Legacy chain or linear with bit 15 preservation. Bit 11 rejected. Get reconstructs by geometry. Need clearing, preserve, clock and bank tests. |
+| 04 | CX=8 only, DL=0/1/2. Mode, pitch, origin restored sequentially. Invalid tail can partially mutate. Need validated combined state including BIOS, hardware and DAC. |
+| 05 | Absent. Require a real writable window tied to the same pixels. |
+| 06 | BL=0..3 set pixels, read, set bytes and max. Test covers wider pitch and query. Need max, rounding and failure cases. |
+| 07 | BL=0/1 immediate and readback. Need sync, scheduled byte address, completion and stereo disposition. |
+| 08/09 | Six-bit DAC only. VGA-compatible palette BL=0/1 BGR verified. Need retrace, bounds and unsupported feature handling. |
+| 0A | Optional compatibility block absent. Separate from optional PMID. Both in owner scope. |
+| 0B | No clock rounding or custom timing. Required by project. |
+| 15/F0 | Supplemental DDC block 0 and NT5 bridge. Preserve checksum and preferred timing checks. |
+
+The standards distinction between optional support and owner commitments
+does not remove S19/S20 tests. No certification claimed.
