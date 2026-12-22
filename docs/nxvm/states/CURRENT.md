@@ -73,7 +73,26 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-None.
+### M5 T608 S7 creation policy and anchored Adaptive
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after T608 S6 2c38f6b82. Owner priority ahead of pending candidates. |
+| Admission And Approval | Owner approves peer import from commit 5fd0122b only, without local patches. |
+| Objective | P1 admission, Shared P2 exact eight trees, P3 pin, receiver adaptation and publication. No replay or selector edit. |
+| Non-goals | No guest negotiation, automatic App adoption, new queues, release version change or Linux builds. |
+| Reference Baseline | 256c2bc68 and [task record](../history/M5-T608-viewport.md). |
+| Candidate Proposal | [Viewport contract](../history/M5-T608-viewport-proposal.md). |
+| Files And ABI Surface | All eight shared roots. RunOS chooses Adaptive at creation and gates guest requests with Ctrl+Alt+A. Recompile window, UI and IBM PC options consumers. NXVM pin and records. NXVM, MyNES, MyRaidenII and runos own their publications. |
+| Applicable Rules | [Guide](../README.md), contributing, execution, architecture, coding, documentation and source policy. |
+| Verification | Compare eight trees, manifests and changed API references. One full Windows delivery across both ABIs and full x64 integrations. |
+| Expected Markers | Default release, optional retention, Scale, anchored native crop, black strips, SP2 and XP drag, viewports and lifecycle. |
+| Asset Needs | Existing assets only, 275 GiB free floor, stable slots. |
+| Reporting Requirements | Snapshot and final trees, seven checks, timing, receipts, cleanup and verified remote. |
+| Stop Conditions | Unreviewed drift, stale consumer, space pressure or failed qualification. |
+| Exit Criteria | 17 releases and preview, closed review, clean master and verified push. |
+| Original Owner Request | Use only 5fd0122b. Preserve native rendering, audit Base and mouse policy, verify standalone and full Windows and report seven checks. |
+| Similar-Issue Sweep | Window platforms, UI, Session, providers, test doubles and manifests. |
 
 ## Status
 
