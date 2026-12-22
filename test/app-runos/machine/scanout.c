@@ -114,6 +114,29 @@ static void video_plane(kvm_frame_exchange *frames)
     verify_row(frames, &view, desktop);
 }
 
+static void packed_colors(kvm_frame_exchange *frames)
+{
+    const runos_raster view = {pixels, LIB_NULL, 257u, 256u, 258u, 4u, {0}, {0}};
+    for (unsigned i = 0; i < 258u * 256u; ++i) {
+        const lib_u16 color = (lib_u16)(i / 258u * 256u + i % 258u);
+        lib_memory_copy((lib_u8 *)pixels + 2u * i, &color, 2u);
+    }
+    kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
+    lib_bool produced;
+    lib_test_assert(runos_scanout(frames, writer, &view, &produced) == LIB_STATUS_OK && produced);
+    for (unsigned i = 0; i < 257u * 256u; ++i) {
+        const lib_u16 v = (lib_u16)(i / 257u * 256u + i % 257u);
+        const lib_u32 expected = ((v >> 11) * 255u / 31u << 16) |
+            (((v >> 5) & 63u) * 255u / 63u << 8) | ((v & 31u) * 255u / 31u);
+        lib_test_assert(writer->frame.graphics->pixels[i] == expected);
+    }
+    kvm_frame_exchange_publish(frames);
+    writer = kvm_frame_exchange_writer(frames);
+    lib_test_assert(runos_scanout(frames, writer, &view, &produced) == LIB_STATUS_OK && !produced);
+    pixels[127] ^= 0x80000000u;
+    lib_test_assert(runos_scanout(frames, writer, &view, &produced) == LIB_STATUS_OK && produced);
+}
+
 int main(void)
 {
     pacing();
@@ -147,6 +170,7 @@ int main(void)
     capture(frames, LIB_TRUE);
     formats(frames);
     video_plane(frames);
+    packed_colors(frames);
     kvm_frame_exchange_destroy(frames);
     return 0;
 }

@@ -22,6 +22,18 @@ static lib_status sample_host(runos_heartbeat *clock)
     return LIB_STATUS_OK;
 }
 
+/* A blanking interval can fit entirely inside one VP budget. Observe
+ * the same active epoch without consuming a device deadline or advancing
+ * the heartbeat's published time. */
+lib_u64 runos_raster_time(void *context)
+{
+    runos_heartbeat *clock = context;
+    if (!clock->enabled || clock->status != LIB_STATUS_OK) return clock->target_ticks;
+    runos_heartbeat sample = *clock;
+    clock->status = sample_host(&sample);
+    return sample.target_ticks;
+}
+
 lib_u64 runos_process_time_100ns(void)
 {
     FILETIME created, exited, kernel, user;

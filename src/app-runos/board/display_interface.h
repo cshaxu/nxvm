@@ -16,7 +16,8 @@ typedef struct runos_rage {
     lib_bool native_palette;
     runos_ddc monitor;
     lib_u32 column, row;
-    const lib_u64 *ticks;
+    lib_u64 (*raster_time)(void *clock);
+    void *clock;
     lib_u32 *pixels;
 } runos_rage;
 

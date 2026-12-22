@@ -72,7 +72,7 @@ static lib_u32 read_register(runos_rage *chip, lib_u32 offset, lib_bool observe)
         const lib_u32 total = (vertical & 0x7ffu) + 1u;
         const lib_u32 visible = ((vertical >> 16) & 0x7ffu) + 1u;
         const lib_u64 period = RUNOS_FRAME_NS;
-        const lib_u32 line = (lib_u32)((*chip->ticks % period) * total / period);
+        const lib_u32 line = (lib_u32)((chip->raster_time(chip->clock) % period) * total / period);
         if (reg == 0x410u) value = (value & 0xffffu) | (line << 16);
         else value = (value & ~1u) | (line >= visible);
     }
@@ -189,7 +189,8 @@ lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,
 void runos_display_reset(runos_display *display)
 {
     display->chip = (runos_rage){
-        .ticks = display->chip.ticks, .pixels = display->chip.pixels,
+        .raster_time = display->chip.raster_time, .clock = display->chip.clock,
+        .pixels = display->chip.pixels,
         .words = {[0x4b0 / 4] = 11u, [0x4dc / 4] = 2u, [0x4e4 / 4] = 4u}
     };
 }

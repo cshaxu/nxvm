@@ -1,4 +1,5 @@
 #include "driver_interface.h"
+#include <emmintrin.h>
 
 enum { KEY_SAMPLE_NS = 4000000u, KEY_WINDOW_NS = 32000000u };
 
@@ -104,7 +105,47 @@ static lib_u32 sample(const runos_raster *view, lib_size x, lib_size y)
     return view->palette ? view->palette[color & 255u] : color >> 8;
 }
 
-/* Keep the common XRGB rows vectorizable on both comparisons and copies. */
+/* x64 SSE2. For 5-bit channels 255/31 = 8 + 7/31, for 6-bit
+ * 255/63 = 4 + 1/21. Rounded-up Q16 fractions give the exact floor
+ * over each finite input range. Compare or write the same eight pixels. */
+static lib_bool packed_row(const runos_raster *view, lib_size start,
+    const lib_u32 *previous, lib_u32 *output)
+{
+    const lib_u8 *data = (const lib_u8 *)view->pixels + start * 2u;
+    const __m128i five = _mm_set1_epi16(14799);
+    lib_size x = 0;
+    for (; x + 8u <= view->width; x += 8u) {
+        const __m128i v = _mm_loadu_si128((const __m128i *)(data + 2u * x));
+        const __m128i r = _mm_srli_epi16(v, 11);
+        const __m128i g = _mm_and_si128(_mm_srli_epi16(v, 5), _mm_set1_epi16(63));
+        const __m128i b = _mm_and_si128(v, _mm_set1_epi16(31));
+        const __m128i red = _mm_add_epi16(_mm_slli_epi16(r, 3), _mm_mulhi_epu16(r, five));
+        const __m128i green = _mm_add_epi16(_mm_slli_epi16(g, 2),
+            _mm_mulhi_epu16(g, _mm_set1_epi16(3121)));
+        const __m128i blue = _mm_add_epi16(_mm_slli_epi16(b, 3), _mm_mulhi_epu16(b, five));
+        const __m128i bg = _mm_or_si128(blue, _mm_slli_epi16(green, 8));
+        const __m128i lo = _mm_unpacklo_epi16(bg, red);
+        const __m128i hi = _mm_unpackhi_epi16(bg, red);
+        if (previous) {
+            const __m128i a = _mm_loadu_si128((const __m128i *)(previous + x));
+            const __m128i b4 = _mm_loadu_si128((const __m128i *)(previous + x + 4u));
+            if (_mm_movemask_epi8(_mm_and_si128(_mm_cmpeq_epi32(lo, a),
+                    _mm_cmpeq_epi32(hi, b4))) != 65535) return LIB_FALSE;
+        } else {
+            _mm_storeu_si128((__m128i *)(output + x), lo);
+            _mm_storeu_si128((__m128i *)(output + x + 4u), hi);
+        }
+    }
+    for (; x < view->width; ++x) {
+        const lib_u32 color = rgb565(view, start + x);
+        if (previous) {
+            if (previous[x] != color) return LIB_FALSE;
+        } else output[x] = color;
+    }
+    return LIB_TRUE;
+}
+
+/* Skip compositing only outside both planes. */
 static lib_bool direct_row(const runos_raster *view, lib_size y)
 {
     return (view->format == 6u || view->format == 4u) &&
@@ -127,10 +168,7 @@ static void compare_latest(void *context, const void *published)
             for (lib_size x = 0; x < view->width; ++x)
                 if (row[x] != sample(view, x, y)) return;
         } else if (view->format == 4u) {
-            lib_u32 delta = 0;
-            for (lib_size x = 0; x < view->width; ++x)
-                delta |= rgb565(view, start + x) ^ row[x];
-            if (delta) return;
+            if (!packed_row(view, start, row, LIB_NULL)) return;
         } else {
             lib_u32 difference = 0;
             for (lib_size x = 0; x < view->width; ++x)
@@ -158,7 +196,7 @@ lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *w
             for (lib_size x = 0; x < view->width; ++x) row[x] = sample(view, x, y);
         } else if (view->format == 4u) {
             const lib_size start = y * view->stride;
-            for (lib_size x = 0; x < view->width; ++x) row[x] = rgb565(view, start + x);
+            (void)packed_row(view, start, LIB_NULL, row);
         } else {
             const lib_u32 *source = view->pixels + y * view->stride;
             for (lib_size x = 0; x < view->width; ++x) row[x] = source[x] & 0xffffffu;
