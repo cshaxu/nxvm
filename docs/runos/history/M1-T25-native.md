@@ -849,3 +849,57 @@ matched test ownership. Against P1 source +631/-314, tests +131/-22,
 tools +5/-5. Removed 63 scratch files. Empty modes, linear, runos-linear
 and vbecheck slots. RunOS retains 15 local captures and logs (2174337
 bytes) under build/t25/s10 until next display review. 276.51 GiB free.
+
+## S11 monitor reenumeration
+
+Continuation after S10 and NXVM T608. P1 758390018 admitted the owner
+request to test dynamic EDID and monitor reenumeration inside the driver
+only. P2 records this investigation. No production code or ABI change,
+user tool, saved base-disk settings change or delivery claim. S8 remains open.
+
+### Method
+
+On d554d0688 use a diagnostic host derived from the Windows x64 graph
+and the S10 x86 RunVid miniport. Kit SYS SHA-256
+7454877d649fc4482c35e275337027887554fef879bf63f76574ce7a47c5ea7b.
+Install only into the running Overlay from a read-only floppy by renaming
+the mapped SYS and copying the probe to its original path. Restart inside
+the same process. Initial XP overwrite was denied. No PnP package or
+helper installed. Observe initialization, child requests and successful
+VBE mode sets through a temporary diagnostic port. Supply discrete test
+hints at the driver boundary, not actual host window drags.
+
+The HwTimer callback invokes [VideoPortEnumerateChildren](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/video/nf-video-videoportenumeratechildren)
+once per change. Child 1 returns a checksum-balanced EDID with a preferred
+detailed timing. For disconnect return no children, then reconnect with a
+different child ID, product and serial. Unlike the production fixed
+monitor, each active test display supplies its own descriptor. No
+forced VBE writes or desktop calls by the probe.
+
+### Observations
+
+| System | Initial desktop | First ID | Disconnect and second ID | Manual selection | Further preference |
+| --- | --- | --- | --- | --- | --- |
+| XP SP3 | 1024x768 | 800x600 | 800x600 | 800x600 | 1024x768 then 1280x1024 |
+| 2000 SP2 | 800x600 | 1024x768 | 1024x768 then 1280x1024 | 1024x768 | 800x600 |
+
+All ten reenumerations returned zero and generated child callbacks.
+All eight attached requests delivered the new preferred timing.
+Neither desktop changed automatically. Each trace has two successful
+mode sets, startup and manual. Settings showed Plug and Play Monitor
+and 32-bit color. XP kept 800x600 after the last two hints. SP2 kept
+800x600 after reconnect, then accepted 1024x768 manually. No claim
+about unobserved failed requests, every NT5 driver or an end-to-end
+resize. Use a session-level mode request if separately approved.
+Do not ship the timer or synthetic hotplug for this purpose.
+
+The two monitor quits returned RunOS exit 0. The external observation
+wrapper returned 1 on both because it expected guest power-off. Initial
+XP capture and input failed. Recovered via isolated window capture and
+directed keys. This was not S5 or performance qualification. Both VHD
+hashes matched S10 before and after. Removed 34 scratch files. RunOS
+retains three screenshots and two event traces (1045240 bytes) in
+build/t25/s11 until the next mode review. Trace markers I initialize,
+C child index and capacity, E identity and preferred width, R hint,
+V return, M successful width and height. Disk free stayed above 275 GiB
+at checks. No change to frozen trees, App LOC, preview or installed kits.

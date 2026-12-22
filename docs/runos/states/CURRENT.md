@@ -48,26 +48,7 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 
 ## Active packet
 
-### M1 T25 S11 monitor reenumeration
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation of T25 after S10 cc004598a and T608 d554d0688. S8 remains pending. |
-| Admission And Approval | Owner narrowed this stage to a driver-only feasibility investigation. |
-| Objective | Determine if a changed preferred timing and monitor reenumeration cause a live Windows mode switch. |
-| Non-goals | No user component, saved settings edits, production release, persistent driver change or new disk. |
-| Reference Baseline | S10 installed samples and T608 preview. |
-| Candidate Proposal | [Display](../etc/display-firmware.md). |
-| Files And ABI Surface | P1 admission, local diagnostic derivatives only, P2 evidence. No public ABI change. |
-| Applicable Rules | [Guide](../README.md), execution, source policy, coding, UI and architecture. |
-| Verification | Serial Overlay trials on SP2 and XP SP3. Compare child descriptors, mode requests, visible desktop and hashes. |
-| Expected Markers | Distinguish PnP callbacks from a true desktop mode transition. |
-| Asset Needs | Five approved images, 275 GiB free. No backups. |
-| Reporting Requirements | Per-guest evidence, costs, failures and limits. |
-| Stop Conditions | Space, ownership, guest stability or missing evidence. |
-| Exit Criteria | Report driver-only feasibility and limitations. Retain S8. |
-| Original Owner Request | Test dynamic EDID and monitor reenumeration on both installed systems in Overlay with no user helper. |
-| Similar-Issue Sweep | Both guest versions, live resize and device identity. |
+[T25 S11 driver-only investigation](../history/M1-T25-native.md#s11-monitor-reenumeration) closed after admission 758390018. Neither NT5 desktop followed the EDID hint. No installed changes. S8 remains pending.
 
 [T25 S10 closed](../history/M1-T25-native.md#s10-independent-vbe-add-on) after S9. P1 d9665b3b4 admission, P2 73428d6ad logical DPI sizing,
 P3 165e1f8c4 firmware, independent add-on, BAR retirement and preview, P4 evidence.
