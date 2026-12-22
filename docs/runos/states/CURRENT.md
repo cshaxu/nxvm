@@ -48,26 +48,7 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 
 ## Active packet
 
-### M1 T25 S14 dynamic desktop
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S13 at a35312c40. S8 pending. |
-| Admission And Approval | Owner approved S14 and updating both installed NT5 samples after Overlay trials. |
-| Objective | Preserve the maximized window across guest mode changes and match settled client dimensions including 1280x649. |
-| Non-goals | No shared edits, persistent mode preferences, new disk, hidden installer or BIOS replacement. |
-| Reference Baseline | S13, peer c2ebfb5d and the XP normal-launch window replacement reproduction. |
-| Candidate Proposal | [Display](../etc/display-firmware.md), [queue](QUEUE.md). |
-| Files And ABI Surface | P1 admission, P2 RunOS host, RunVid, RunGuest, regression tests and preview, P3 evidence. No shared ABI changes. |
-| Applicable Rules | [Guide](../README.md#task-reading-set), source policy, execution, architecture, coding and UI. |
-| Verification | Cross-build kit, both systems in Overlay before Direct, one RunOS Large after code completion, released cold boots. |
-| Expected Markers | Same window and zoom, actual native dimensions on maximize, restore and resize, fixed toggle, S5. |
-| Asset Needs | Five named disks only, 275 GiB floor, no backups. |
-| Reporting Requirements | Seven checks, screenshots, mode and latency, code size, release, cleanup and Git. |
-| Stop Conditions | Lost display, stale mode, unsafe disk state, insufficient space or shared dependency. |
-| Exit Criteria | Both installed systems follow supported custom sizes and retain standard modes. |
-| Original Owner Request | Fix automatic restore and implement true dynamic guest resolution. |
-| Similar-Issue Sweep | Transient VGA, fixed presentation, old kit, startup, resize bursts, display reset and exit. |
+[T25 S14 dynamic desktop](../history/M1-T25-native.md#s14-dynamic-desktop) closed after 72101a153. Both NT5 installed disks updated. S8 pending.
 
 [T25 S13 interactive resolution](../history/M1-T25-native.md#s13-interactive-resolution) delivered after 1be7d6c24. Owner approved both installed add-ons. Ctrl+Alt+A toggles adaptive presentation. S8 remains pending.
 

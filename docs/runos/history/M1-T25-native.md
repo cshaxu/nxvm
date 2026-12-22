@@ -1031,3 +1031,81 @@ coverage of unsorted candidates, absent mode and minimum. Source
 All lab processes exited. Cleared 13,225,636 scratch bytes. RunOS
 owns four PNGs, hashes and logs including failure.log in build/t25/s13
 until T25 evidence review. Stable caches and receipts retained.
+
+## S14 dynamic desktop
+
+P1 ef9e4d22f admitted the owner's maximization repair and both NT5
+updates. P2 72101a153 delivers the ten RunOS files. P3 records closure.
+S8 remains pending. NXVM peer audit 3bf893752 is separate.
+
+### Diagnosis and contract
+
+XP normal startup reproduced a new window at 664x521 about 0.3 s
+after maximizing to 1280x649. Forcing window mode early masked the
+problem. Render transitional mode 3 as pixels while a viewport is active.
+Retain the same window and placement. The five standard modes keep VBE.
+Two bounded RunVid slots protect the current mode while staging a new
+BAR1 geometry. Pixels still use directly mapped BAR0.
+
+Selecting the largest fitting mode gave 800x600. A direct request,
+resetting the current mode and enumerating only index zero all failed
+to pick up new sizes consistently. An Overlay trace showed an old list
+followed by successful exact requests. RunGuest enumerates to the end
+and requests the target itself without saving it. No intermediate switch.
+An interrupted XP control run and the SP2 lab power helper's missing
+runtime are excluded. Used the built-in SP2 restart and shutdown menu.
+
+### Delivery
+
+Both guests first exercised the final kit under Overlay. Direct replaced
+the two approved files in each installed disk, restarted, compared bytes
+with the kit, removed the temporary name and shut down via ACPI S5.
+No disk backups. No helper floppy on the released cold boots.
+
+- RunVid d618033a121895d123f09cd60a1a8bacb75fb9487264742769b3361733bf9bf5
+- RunGuest 288488ddb26b9da9a2a6b14fea2d33c99560d190a880fd4f352551e3427184e1
+- SP2 790aea44e80032b7dfc1cfcf594ec8ca63f192f6c31b4942106a1a5fcae74c01
+- XP 537d1ecbdc5ec7073a9c96ac0c3ea6fe47b75a184fbc0376f1adc8811cf49669
+
+### Release and measurement
+
+RunOS Large run-54c79957-b36d-4122-8601-2c53fa1b5d56 passed 30 checks
+including all 21 integrations. No other App. Publication
+run-002413f8-9e1e-4771-9c7e-e22642a87e7f, acceptance
+run-a4bb92ac-3090-4c4f-9e01-3bea4f833ade. Total 59.241 s including
+build 25.103 s, publish 0.019 s and tests 22.490 s. S13 was 38.089 s
+with 6.395 s build. No controlled comparison or speedup claim.
+Preview 8f456d085494aa11b7100bfa34eeff931569663aef2e4958f3d270ab402b8ad4.
+
+Cold Overlay, normal startup without forcing Window. One HWND per OS
+through maximize, restore, maximize and three live sizes. Both kept
+zoom until explicit restore or toggle. Fixed native readback matched
+1280x649, 1101x571, 996x615, 800x600 and a burst ending at 1024x768.
+Start menus worked at 996x615. XP can warn about low resolution.
+Effective NT5 sizes, no physical DPI or exhaustive pointer edge claim.
+Both completed S5. Disk hashes unchanged by Overlay.
+
+Last observed desktop icon region change in ms and process CPU ms per
+2.25 s sample. Includes timer phase and repaint. One sample each.
+Not full-frame latency or FPS. XP first maximize saw only the initial
+sample, so no transition timing. Large captures clipped on the test
+desktop. Do not infer the time of native mode completion from host size.
+
+| Event | SP2 ms | CPU | XP ms | CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Maximize | 795 | 234 | unknown | 219 |
+| Restore initial | 348 | 141 | 666 | 297 |
+| Maximize again | 903 | 313 | 196 | 344 |
+| 1101x571 | 164 | 203 | 477 | 375 |
+| 996x615 | 601 | 266 | 916 | 250 |
+| 800x600 | 736 | 203 | 635 | 422 |
+| Burst to 1024x768 | 1009 | 203 | 948 | 359 |
+
+Seven checks: one host policy, separate guest and board ownership,
+obsolete fit algorithm removed, bounded two-slot selection, named
+portable geometry function, measured timing above, mirrored unit and
+real guest checks. RunOS source +51/-36, tests +11/-12. EXE unchanged
+in length at 763032 bytes. Frozen trees unchanged. All lab processes
+exited. Removed 7193090 scratch bytes. RunOS retains two menu captures
+and six logs in build/t25/s14 until T25 review. Five disks only and
+276.88 GiB free at cleanup. Reviewed packet, queue, guide and evidence.
