@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "core/bus.h"
 #include "core/cpu.h"
 #include "core/machine.h"

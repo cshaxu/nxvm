@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "core/snapshot_interface.h"
 
 #include "core/machine.h"

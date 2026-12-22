@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "machine_fixture_interface.h"
 
 #include "core/bus.h"

@@ -1,7 +1,7 @@
 #ifndef CORE_APU_H
 #define CORE_APU_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #define CORE_APU_SAMPLE_CAPACITY 512u
 

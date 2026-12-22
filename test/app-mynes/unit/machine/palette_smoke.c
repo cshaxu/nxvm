@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "machine/driver.h"
 #include "../core/machine_fixture_interface.h"
 #include "lib/types/test_interface.h"

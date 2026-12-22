@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <wchar.h>
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* Native measurement fixture: pin the suspended leaf before its first
  * instruction, then read its completed process CPU counters. The JS caller

@@ -1,3 +1,5 @@
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "product/composition.h"
 
 #include "product/command_interface.h"

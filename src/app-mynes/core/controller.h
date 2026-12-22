@@ -1,7 +1,7 @@
 #ifndef CORE_CONTROLLER_H
 #define CORE_CONTROLLER_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef struct core_controller {
     lib_u8 live;

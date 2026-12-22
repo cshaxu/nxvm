@@ -1,7 +1,7 @@
 #ifndef CORE_CARTRIDGE_H
 #define CORE_CARTRIDGE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef struct core_cartridge {
     lib_u8 *prg;

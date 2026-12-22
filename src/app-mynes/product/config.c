@@ -2,7 +2,7 @@
 
 #include "lib/base/process_interface.h"
 #include "lib/storage/file_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 
 #define APP_CONFIG_TEXT(value) ((const lib_u8 *)(value))
 

@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "machine/driver.h"
 #include "machine/debug_interface.h"
 #include "core/machine_interface.h"

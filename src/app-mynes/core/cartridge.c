@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "core/cartridge.h"
 
 #define CORE_CARTRIDGE_HEADER_BYTES 16u

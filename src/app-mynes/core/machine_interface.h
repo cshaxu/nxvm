@@ -1,7 +1,7 @@
 #ifndef CORE_MACHINE_INTERFACE_H
 #define CORE_MACHINE_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef struct core_machine core_machine;
 

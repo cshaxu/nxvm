@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "core/ppu.h"
 
 static lib_u16 core_ppu_palette_address(lib_u16 address)

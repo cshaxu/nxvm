@@ -1,7 +1,7 @@
 #ifndef MACHINE_DEBUG_INTERFACE_H
 #define MACHINE_DEBUG_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #define MACHINE_DEBUG_VERSION 1u
 #define MACHINE_DEBUG_HEADER_BYTES 8u

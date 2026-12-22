@@ -2,7 +2,7 @@
 #define APP_CONFIG_H
 
 #include "emulator/session/session_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #define APP_CONFIG_PATH_CAPACITY 1024u
 

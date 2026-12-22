@@ -1,7 +1,7 @@
 #ifndef CORE_OPCODE_INTERFACE_H
 #define CORE_OPCODE_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef enum core_opcode_address_mode {
     CORE_OPCODE_ADDRESS_IMPLIED,
