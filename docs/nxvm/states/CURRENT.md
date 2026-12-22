@@ -83,7 +83,7 @@ runtime change, cleanup or release in this documentation task.
 | Non-goals | No guest negotiation, automatic App adoption, new queues, release version change or Linux builds. |
 | Reference Baseline | 256c2bc68 and [task record](../history/M5-T608-viewport.md). |
 | Candidate Proposal | [Viewport contract](../history/M5-T608-viewport-proposal.md). |
-| Files And ABI Surface | All eight shared roots. RunOS chooses Adaptive at creation and gates guest requests with Ctrl+Alt+A. Recompile window, UI and IBM PC options consumers. NXVM pin and records. NXVM, MyNES, MyRaidenII and runos own their publications. |
+| Files And ABI Surface | All eight shared roots. RunOS chooses Adaptive at creation and retires Ctrl+Alt+A by owner request. Recompile window, UI and IBM PC options consumers. NXVM pin and records. NXVM, MyNES, MyRaidenII and runos own their publications. |
 | Applicable Rules | [Guide](../README.md), contributing, execution, architecture, coding, documentation and source policy. |
 | Verification | Compare eight trees, manifests and changed API references. One full Windows delivery across both ABIs and full x64 integrations. |
 | Expected Markers | Default release, optional retention, Scale, anchored native crop, black strips, SP2 and XP drag, viewports and lifecycle. |
