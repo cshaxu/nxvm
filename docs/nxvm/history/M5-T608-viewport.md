@@ -480,3 +480,86 @@ P7 RunOS dc7977761. Temporary probe files removed after exit.
 | assets/myraidenii/myraidenii_0_0_0007_x86.exe | 73a84aeaa75c45d7ca3a06b51ff61b4db2bc913ad6463b80d74c3a26dc1dc866 |
 | assets/my5160/my5160_0_5_0600_x86.exe | c6a16181ee962c62f0307de9ef31345c5a2e7618fdc145a0132990a283036e1d |
 | assets/my5170/my5170_0_5_0600_x86.exe | aaacfff5fed346bbe637226d2cfcf42009614fe087836a180d81c7f6d629b92c |
+
+## S8 UI selection and fullscreen
+
+Starting at 7e044ae65, P1 510153b7d and P2 5cc00e685 admitted
+the peer update and suspended the RunOS selector for full coverage.
+P3 a986f6c7d imported SoftPC main 916287b8c29a7cd918cb93f46733e7b0584549ba unchanged.
+P4 77dfb902b pinned it. All eight trees and 330 manifest hashes
+match the peer. The earlier S7 hotkey description is superseded.
+
+- Validation and scope. Remove PC display parsing and its duplicate
+  factory validation. All five shipped PC INIs keep console_control
+  and media. MyNES still selects text output and MyRaidenII accepts
+  window rendering only. RunOS has no startup display key.
+- Layering. Lib handles key release, geometry, focus and capture.
+  Emulator UI owns selection and fullscreen. IBM PC registers I/F.
+  RunOS retains native DOS glyph rendering and capture across focus loss.
+  Ctrl+Alt+I switches text views, Ctrl+Alt+F toggles window fullscreen.
+  Graphics open a window automatically. No adaptive hotkey.
+- Reuse. No fork of peer rendering. NES command context drops unused
+  presentation state and identical startup and resume cases collapse.
+- Complexity. Session loses its presentation planner. UI derives one plan
+  from state and frame flags. Make/break deferral belongs in one matcher.
+- Readability. Named UI selections replace stale session options.
+  Import source +530/-377, tests +493/-230 including manifests.
+  RunOS controls +7/-4 and native test +4/-4.
+- Performance and coverage. Final full Windows run-8a629339-d4e4-45eb-bd49-6d906900126d passed in
+  186.688 s including cached build 8.243, discovery 0.820, publication
+  0.325 and tests 168.161. 172 batches, 1289 unit, 164 integration and
+  24 governance executions plus 82 equivalent cases. Batch elapsed sum
+  1129.387 s includes tool overhead and parallel work. No runtime speed
+  claim. Eight-tree import changed public header dependencies, initial
+  build 296.949 s. Failed runs retained. 30c5c4e8 exposed native header
+  aliases and OB300 startup. 68c86867 exposed platform boundary wording
+  and PC110 Console startup. ad9d5753 exposed stale OB300 INI data,
+  a264c5c7 rejected changed fixed inputs for resume. f4795843 exposed
+  unopened INI restart and 4121c812 exposed NXVM window probes relying
+  on the removed option. Dispatch Ctrl+Alt+I on an active input surface,
+  preserve original picture and lifecycle assertions. Validate INI
+  provenance in the restart fixture. Full entry required on changed inputs.
+  Receiver production +27/-48, tests +124/-103. Stable work slots,
+  receipts and build caches retained. No new media or ad hoc scratch.
+- Test ownership. Peer window capture and keyboard tests follow Lib,
+  plan and state tests follow Emulator, configuration and presentation
+  checks stay with receiving products. Windows x86 and x64 with x64
+  integration. No separate benchmark or guest driver update.
+
+- eba9ca016 Shared M5 T608 S8 P5: Retire PC startup display configuration from the shared receiver
+- 56067885a NXVM M5 T608 S8 P6: Migrate PC settings and consumers to UI selection
+- cfcb9716d MyNES M5 T608 S8 P7: Keep NES text rendering independent of session options
+- b66d1ab62 MyRaidenII M5 T608 S8 P8: Migrate arcade selection to UI types
+- e26e6b037 runos M5 T608 S8 P9: Switch DOS presentation on Ctrl Alt I and fullscreen on Ctrl Alt F
+
+| Tree | Git ID |
+| --- | --- |
+| src/emulator | 462aa75af250d7848e8929312d813ea6748f7cd5 |
+| src/lib | 20531104e647fd389dad6425bdcf473cc9632230 |
+| src/x86-debug | 0f8e7d72975f5e4d7ca8831e28ed306e74ec4b26 |
+| src/x86-ibmpc | 94270913ea7007a4b437294c90779b48327a3618 |
+| test/emulator | fbe89152d060bba28cdd97777f0fc2a543cd2bc4 |
+| test/lib | 102308fe7c83561376daf951f1fc7bd3da701887 |
+| test/x86-debug | b4a92a8cc59e40dccd2e64370459491f7ab642bd |
+| test/x86-ibmpc | 52002a9878cd24f4f838519f66b6b275e5f30fa3 |
+
+| Publication | SHA-256 |
+| --- | --- |
+| assets/nxvm/nxvm_0_5_0600_x64.exe | 41009ff5c4600f2ca6c51da1f162a07e9648dde778d2cf4baee558009b240736 |
+| assets/nxvm/nxvm_0_5_0600_whp.exe | 793befe61ec939e1a5855f3f32ba06519e6da7b9de461dc60d218505c2aa3ead |
+| assets/mypc110/mypc110_x64.exe | afd9ce22a304d5cb2da4d8d07e9b27f86fe204703684d919679f5d27760fd885 |
+| assets/mypc110/mypc110_whp.exe | 64f00158d0b47fef6db87a66c977be764547e49bab90738ef8682338779ec4cc |
+| assets/myob300/myob300_0_5_0600_x64.exe | 92d771c39245d9f6f40a1ff92ace2ccf2d5e0304dd263013581bcc9014155fb2 |
+| assets/myob300/myob300_0_5_0600_whp.exe | 4d0aa293687c120afb08a2f32ac909a2672157d6ee4b86be3fa2c4e7939d44a0 |
+| assets/mynes/mynes_0_0_0044_x64.exe | e360073ac129d192231fc5c89d2b34beaa8b985cb9837670f8531bda40a70a9a |
+| assets/myraidenii/myraidenii_0_0_0007_x64.exe | b521dfde08589068c1e0f05739751d12a80723fd077ee1f5a7068ec5f353282f |
+| assets/my5160/my5160_0_5_0600_x64.exe | 51f6f97ab4074408987bbad86c263fffd4e983cf20ec163dff6ac238681f3ff1 |
+| assets/my5170/my5170_0_5_0600_x64.exe | c8a9a56704b35cdd100868fcb9c1852992098bdb431a1c0caa4a8352c1665c25 |
+| assets/runos/runos.exe | 0446d3d1c00ca6b7865c59fee32a15a73fe7f001401db927d1b2413091aa2df4 |
+| assets/nxvm/nxvm_0_5_0600_x86.exe | aae1b57815d6062e0b9d4c8a4b3953081e885704c200f5c927790b92feb18da2 |
+| assets/mypc110/mypc110_x86.exe | d8be788e7cc08f64498f1bd4471a61d309aa69ebf73ccfe9361d3fb32568306b |
+| assets/myob300/myob300_0_5_0600_x86.exe | 229c02ae4b89c87c8da0c4a7236f8b97e18f58e0a19f263d3437da81182484ac |
+| assets/mynes/mynes_0_0_0044_x86.exe | 8fb855bf2af97308a09fc1ec8d15c2d1ea2edf81e7da70688555fe19f46042fe |
+| assets/myraidenii/myraidenii_0_0_0007_x86.exe | 17723717a98cb2610dfbc8ef09c9a4fa343904c079db2f3fbbbf51a5e6bc04bf |
+| assets/my5160/my5160_0_5_0600_x86.exe | 54e3159f8cb86fa84cf43e9fced483b6c2f63e248a3c90d35d7a88333cc0b092 |
+| assets/my5170/my5170_0_5_0600_x86.exe | 2c554e83b4cd3216f2b853c21d8ef99c6db7302eb06b5c6ab98002c4086ad762 |
