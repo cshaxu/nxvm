@@ -394,3 +394,33 @@ SP2 3.640 / 13.172 / 23.344. Ten menu cycles each. No attribution of
 whole-system gains to drawing alone. Historical targets missed by 5.485
 and 12.751 s. T25 remains open. Local screenshots and timing logs retained.
 Removed temporary binaries and raw frames, five disks, 278 GiB free.
+
+### S6 live scanout and interrupt attribution
+
+P4 de71b9ae6, RunOS only, +92/-10 source and test lines, preview
+765528 bytes (+690). No board identity, HAL or media edits. Windows
+app runos run-6a59eead-be71-41b4-85a0-9aea5626d71d passed in 41.829 s,
+build 4.264, tests 28.858, 21 integrations included, none excluded.
+Preview 90c8705643bae19f6acbbc9e752336075279ceabdaed404b840a7f4461db154f.
+
+Prior phase diagnostics: XP TPR count zero after PIC switch. SP2 at
+22 s had 2250066 TPR accesses and 7.050 s nested intercepts (overlap),
+1.799 s scanout and 0.034 s draw. Pixel arithmetic was secondary.
+CRTC 1024 visible lines of 1066 gives 657 us blanking at 60 Hz.
+Sampling only on settlement missed entire edges (2968 polls without
+blank in one 100 ms bin). Read the active clock without publishing time
+or advancing events. Checked pause and pending beats. SSE2 switches
+only on plain RGB565 rows. Tested every color, pitch, tail and change.
+
+Serial release Overlay to logo / ATI / interactive Start, seconds:
+XP 1.032 / 6.813 / 10.000, SP2 3.109 / 11.484 / 19.031.
+Improvement 1.938 and 4.313 s over P2. Gaps 3.547 and 8.438 s.
+Candidate 9.797 and 19.703 excluded. Subsequent nine open/close
+medians ms 28.932/12.623 and 40.523/9.778. XP open max 198.264.
+Retain p4 menu PNG and logs. Probes and raw captures cleared.
+
+XP read six complete 128-byte DDC blocks in 2.501 s. The diagnostic
+erased high EEPROM half caused 18 reads and was rejected. GPIO MOV
+state/decode/validation cost about 0.79 s of that phase in a separate
+trace. Never bypass the monitor protocol. SP2 HAL outside the compatible
+list remains untested. T25 open.
