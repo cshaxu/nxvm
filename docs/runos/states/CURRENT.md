@@ -80,6 +80,11 @@ structure, links and whitespace required before push.
 
 ### M1 T25 S21 joint release and performance
 
+[Corrected release](../history/M1-T25-native.md#corrected-release) through P9 90a1ce909.
+VGA handoff, bank revocation and protected pointer tests passed.
+Both guests reached S5. Retain S8 and S21 holds for XP timing,
+SP2 Start, the resize latency excursion and remaining display evidence.
+
 [Joint evidence](../history/M1-T25-native.md#s19-to-s21-joint-windows-delivery)
 through P3 7b4c05318. Windows functional delivery passed. S8 and S21
 held on XP startup/shutdown, unresolved S17 diagnosis and incomplete

@@ -1460,3 +1460,159 @@ All owned processes exited. Removed 30 owned probe files (3351508 bytes)
 from build/current/runos/x64/slot-0 after identity checks. Repository
 clear_build --verify-slot passed. Five disks remain, no backup. Last
 free-space observation 277.18 GiB. Preserve Ninja, ccache and receipts.
+
+## S21 follow-up on XP and the display boundary
+
+Continue the same S21 hold. No change to historical thresholds, HAL,
+guest services, drivers, disk contents or dwell. Diagnostic copies
+are excluded from release results. Use separate serial installed
+Overlay runs on the S21 release candidate after implementation.
+
+### XP attribution
+
+* A read-only extent walk of the installed NTFS partition associated
+  requested LBAs with system files. In the first four complete half
+  seconds near confirmation, reads included profile and shell modules,
+  Windows Update and its datastore, IPsec and print services. The
+  disk read helper accumulated 9.011 ms in those bins. Later complete
+  bins included over 1.5 s without reads. Read time excludes writes,
+  guest processing and interrupts. It does not identify a service wait.
+* In a separate instrumented execution Start opened at 6.980 s and
+  S5 took 5.298 s. The VP thread consumed about 0.5 CPU seconds over
+  the last three full seconds. Long calls still end at FC51DD3E.
+  This is consistent with S8, not an attribution to any specific DLL.
+* The interrupt trace saw vector 48 delivered 100, 100, 100, 100,
+  99 times over seconds 39 through 43 from first execution. Confirmation
+  came at 39.479 s from launch, S5 at 44.828 s. The first VP service
+  was 742 ms from process creation. No sustained missing PIC ticks seen.
+  This does not measure guest acknowledgement or NtmsSvc.
+* Startup breakdown in tenths of a millisecond from process creation
+  used the Windows process creation timestamp and precise system time.
+  First statement in main 637.5 ms, PC creation 640.5 to 641.2 ms,
+  session 650.8 ms, interactive product entry 656.9 ms, first VP
+  service 688.5 ms. Includes opening the diagnostic log between marks.
+  Keep the entire launch interval including console startup. This
+  sample cannot isolate loader, console or host scheduling costs.
+
+### Display transition diagnostics
+
+Before the final repair, release run-abda5c10-f981-45bb-b828-e895a15737a9
+covered one check, eight unit and 21 integration cases in 38.909 s.
+XP 30 s Start/S5 7.332/5.155 s, 8 s 7.119/7.174 s. SP2 30 s
+stopped on plain Machine error before reaching Start. Observer rc 7
+includes forced cleanup after the failure. Do not accept that build.
+A second diagnostic showed the taskbar and welcome panel on SP2,
+but its gray test missed the actual warm background. Correct only the
+color test. Diagnostic readback every video write distorted execution
+and timed out after 26 s. Keep only changes affecting scan geometry,
+use copied video state and an inert backing reader for geometry
+validation. No guest writes, performance conclusion or benchmark
+from this observer.
+
+At a sequencer data write with SR01=0, CRTC 01/07/08/09/12 =
+4F/3E/00/00/DF, GC06=05 and AC13=08, capture returned unsupported.
+At GC06=0E it succeeded again. A frame due between these two
+writes previously failed planar capture and hence Machine publication.
+An independent handoff trace saw linear release at 10431 ms, legacy
+graphics then text, new linear 664x521 at 10479 ms. Handle the no-pan
+value of the nine-dot clock on VGA before calculating the byte and
+dot. Preserve other invalid values and EGA behavior. Check both
+ends of VRAM scanout. The earlier generic error has no register dump,
+so attribution to that precise failed run is inferential. Report
+capture stage, status and scanout state if publication input fails again.
+
+### Window request transport
+
+In a development diagnostic, QPC joins request, IRQ acknowledgement,
+set mode and a host DIB readback matching every RGB pixel by rolling
+32-bit checksum at matching dimensions. Collisions are possible. One
+drag, maximize, restore, fullscreen, return and burst per guest. No
+tail statistics. Sample endpoint is first observed match, not a guarantee
+every application has finished repainting. XP additionally requires
+visible taskbar. Values below precede request coalescing.
+
+| Operation | XP request/ack/mode/readback ms | SP2 request/ack/mode/readback ms |
+| --- | --- | --- |
+| Drag release | 1.05/1.23/26.02/62.59 | 1.21/1.41/31.20/57.32 |
+| Maximize | 3.46/3.66/32.81/77.38 | 5.00/5.43/39.11/63.55 |
+| Restore | 3.57/3.91/31.97/62.85 | 4.10/4.40/35.33/56.63 |
+| Fullscreen | 3.80/3.97/31.59/79.15 | 3.41/3.66/31.72/64.99 |
+| Return | 11.23/11.75/37.52/64.11 | 10.27/10.43/34.18/64.95 |
+| Burst final | 12.54/12.75/2662.59/3417.37 | 12.47/12.61/59.58/94.38 |
+
+Three committed client changes 716x563, 740x580 and 824x616
+entered the driver in one frame. XP mode set overlapped shutdown
+interaction after 1700 ms. SP2 reprogrammed an intermediate mode.
+The final implementation takes only the latest value one frame
+after the first request, cancelled on return to the original size.
+Keep explicit resize completion, native clipping, event IRQ and
+direct pixel mapping. No polling in either guest.
+
+### Corrected release
+
+Windows delivery run-c3f83d26-1347-40e5-ba28-1a7b104afca0 stopped after
+90.905 s including 33.155 build, 0.302 publication and 49.241 failed
+test phase. Native DOS console test timed out at the date prompt
+(Win32 1460). The fixture taps Return after seeing a prompt prefix.
+The log does not identify where input was lost. No timeout, assertion
+or binary change. Test continuation run-80dbd213-c607-4420-a1b5-8b0fa1937de6
+used publication run-8e16d5f6-14f1-4d2f-9c28-2389a86f4b88,
+13.017 s including 3.681 for native and 7.686 test phase. Retain
+that intermittent result. Coverage 556 unit, two checks and 21 RunOS
+integration tests plus 13 equalities, 592 total. No peer integration.
+All 14 affected output hashes and eight tree identities with 330
+manifest entries checked. Preview SHA-256
+fec12f527c759fc46c41439cd4931eadb1aa95ee0bbfc48926efbce2253a5aef.
+
+Normal Overlay, published preview, observed 664x521, seconds from
+process launch. Last two columns include actual dwell and teardown.
+Confirm to observed S5 includes observer sampling. Exit follows Q.
+
+| Guest / dwell | Taskbar | Start | Closed | Confirm | S5 delta | Wall | CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP 30 | 7.245 | 7.311 | 7.329 | 39.033 | 5.391 | 44.479 | 10.734 |
+| XP 8 | 7.176 | 7.227 | 7.245 | 16.962 | 7.365 | 24.375 | 9.438 |
+| SP2 30 | 10.546 | 10.695 | 10.757 | 42.493 | 10.534 | 53.079 | 11.984 |
+| SP2 8 | 10.586 | 10.735 | 10.796 | 20.510 | 20.553 | 41.113 | 12.094 |
+
+On the same release each system completed drag, maximize, restore,
+fullscreen, return and rapid resize and reported mouse capture.
+Initial physical rectangle (450,84)-(1470,924) within 1920x1008,
+logical 664x521, window DPI 96. Measure the first sampled whole
+client checksum equal to the last one in each observation interval.
+This can include unrelated animation. One per operation, no tail
+claim, no synchronized guest marker in this release.
+
+| Guest | Drag | Max | Restore | Full | Return | Burst | Wall / CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| XP ms | 110.74 | 131.03 | 144.56 | 145.24 | 103.91 | 2816.84 | 34.631 / 12.219 |
+| SP2 ms | 83.11 | 100.69 | 64.41 | 86.55 | 96.62 | 80.71 | 52.911 / 13.297 |
+
+In one XP order diagnostic 824x616 first reached the final checksum
+in 819 ms (taskbar 92 ms), later 142 ms. A burst to 864x622 took
+102 ms. A single request at 24.358 s for 1024x600 took 1179 ms.
+Coalescing alone cannot explain or solve this stall. No sustained
+DPI migration, pointer-edge or per-operation CPU/drop conclusion.
+The XP upper-left shutdown repeat still contained the taskbar.
+
+P5 c830b0f05 shared, P6 61cdeac74 bank and protected ROM,
+P7 3ec4beba8 viewport and frame diagnostics, P8 f8b40bb24 PC and
+P9 90a1ce909 preview. CLI review confused pending output paths with
+a pending parent commit. Confirmed exact path in the tested outputs
+and matching remote HEAD before separating those fields in memory
+for the repository handoff function. Original receipt untouched.
+Per-owner review logs, commit and push records kept under build/run-*,
+last run-7de2fe27-6cfa-405b-898c-fccbd27a554c. Not a CLI baseline
+advance. Keep the collision for shared delivery tooling follow-up.
+
+Seven checks from 6ead06755. Real decoder changes only, no suppressed
+capture errors. BAR ownership stays local, shared pixel address takes
+the panned position once. Bounded event state and named failure stages.
+RunOS source +71/-19, tests +94, shared video +14/-8 and test +11
+excluding manifests. Matched tests exercise actual PCI suspension and
+restore, DAC and palette bounds, protected data selector dereference,
+unsupported stereo and unchanged pixel endpoints. Initial DOS probe
+overwrote its own saved BAR. Separate palette scratch fixed the assertion,
+linear RGB and reset passed in 2.562 s. Removed 42, 23 and 20 owned
+files in three slot cleanups after exit, verified empty. Last free
+space 276.94 GiB. Keep S8 and S21 open. No automatic successor.
