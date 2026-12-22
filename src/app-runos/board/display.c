@@ -218,6 +218,33 @@ static void read_cursor(const runos_rage *chip, runos_cursor *cursor)
     };
 }
 
+/* Stock ATI DirectDraw programs the planar 4:2:0 scaler with inclusive
+ * destination coordinates, 12 fractional bits and a desktop color key. */
+static void read_video(const runos_rage *chip, runos_video_plane *plane)
+{
+    const lib_u32 *r = chip->words;
+    if ((r[0x024 / 4] & 0xc0000000u) != 0xc0000000u ||
+        (r[0x048 / 4] >> 16 & 15u) != 10u || (r[0x018 / 4] & 0xffu) != 0x50u)
+        return;
+
+    const lib_u32 pitch = r[0x03c / 4] & 0xfffu;
+    const lib_u32 width = r[0x028 / 4] >> 16;
+    const lib_u32 height = r[0x028 / 4] & 0xffffu;
+    const lib_u32 size = pitch * height;
+    const lib_u32 y = r[0x034 / 4], u = r[0x1d4 / 4], v = r[0x1d8 / 4];
+    if (!width || !height || width > pitch || ((pitch | height) & 1u) ||
+        size > RUNOS_DISPLAY_BYTES || y > RUNOS_DISPLAY_BYTES - size ||
+        u > RUNOS_DISPLAY_BYTES - size / 4u || v > RUNOS_DISPLAY_BYTES - size / 4u)
+        return;
+    const lib_u8 *ram = (const lib_u8 *)chip->pixels;
+    *plane = (runos_video_plane){
+        ram + y, ram + u, ram + v,
+        r[0] >> 16 & 0x7ffu, r[0] & 0x7ffu, r[1] >> 16 & 0x7ffu, r[1] & 0x7ffu,
+        width, height, pitch, r[0x020 / 4] >> 16, r[0x020 / 4] & 0xffffu,
+        r[0x010 / 4], r[0x014 / 4]
+    };
+}
+
 lib_bool runos_display_raster(const runos_display *display, runos_raster *view)
 {
     const lib_u32 *r = display->chip.words;
@@ -232,7 +259,8 @@ lib_bool runos_display_raster(const runos_display *display, runos_raster *view)
         height > RUNOS_DISPLAY_HEIGHT || pitch < width || end > RUNOS_DISPLAY_BYTES)
         return LIB_FALSE;
     *view = (runos_raster){display->chip.pixels + start / 4u,
-        format == 2u ? display->chip.palette : LIB_NULL, width, height, pitch, format, {0}};
+        format == 2u ? display->chip.palette : LIB_NULL, width, height, pitch, format, {0}, {0}};
+    read_video(&display->chip, &view->video);
     read_cursor(&display->chip, &view->cursor);
     return LIB_TRUE;
 }

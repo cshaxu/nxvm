@@ -36,5 +36,16 @@ int main(void)
     write_register(0x50c, 5u << 16);
     write_register(0x518, 4u << 16 | 1u);
     lib_test_assert(surface[2] == 0xff0000u && surface[3] == 0x123456u);
+    write_register(0x6a8, 7u << 16);
+    write_register(0x50c, 0u);
+    write_register(0x6fc, 0x00102860u);
+    write_register(0x518, 8u << 16 | 2u);
+    for (unsigned i = 0; i < 8; ++i) lib_test_assert(surface[i] == 0u);
+    for (unsigned i = 0; i < 8; ++i) surface[i] = i;
+    write_register(0x6fc, 0x00a02870u);
+    write_register(0x58c, 6u << 16);
+    write_register(0x50c, 7u << 16);
+    write_register(0x518, 7u << 16 | 1u);
+    for (unsigned i = 1; i < 8; ++i) lib_test_assert(surface[i] == i - 1u);
     return 0;
 }

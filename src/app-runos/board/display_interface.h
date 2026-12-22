@@ -31,11 +31,19 @@ typedef struct runos_cursor {
     lib_u32 color[2];
 } runos_cursor;
 
+typedef struct runos_video_plane {
+    const lib_u8 *y, *u, *v;
+    lib_u32 left, top, right, bottom;
+    lib_u32 width, height, pitch, dx, dy;
+    lib_u32 key, mask;
+} runos_video_plane;
+
 typedef struct runos_raster {
     const lib_u32 *pixels;
     const lib_u32 *palette;
     lib_u32 width, height, stride, format;
     runos_cursor cursor;
+    runos_video_plane video;
 } runos_raster;
 
 lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,

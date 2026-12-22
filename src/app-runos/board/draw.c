@@ -95,6 +95,47 @@ static void draw_pixel(runos_rage *chip, lib_bool ink, lib_u32 host)
     lib_memory_copy(destination, &output, bytes);
 }
 
+/* Whole unclipped rows only. A copy that intentionally propagates
+ * overwritten pixels must retain the programmed traversal order. */
+static lib_bool rectangle(runos_rage *chip, lib_u32 width, lib_u32 height, lib_u32 format)
+{
+    const lib_u32 *r = chip->words;
+    const lib_u32 select = r[SELECT / 4];
+    const lib_u32 bytes = format == 6u ? 4u : 2u;
+    const lib_u32 mask = bytes == 4u ? LIB_UINT32_MAX : 0xffffu;
+    if (!height || format == 2u || (select != 0x100u && select != 0x300u) ||
+        ((r[MIX / 4] >> 16) & 15u) != 7u || (r[MASK / 4] & mask) != mask)
+        return LIB_FALSE;
+
+    const lib_u32 back = (r[TRAJECTORY / 4] & 1u) ? 0u : width - 1u;
+    const lib_u32 up = (r[TRAJECTORY / 4] & 2u) ? 0u : height - 1u;
+    const lib_u32 x = (r[XY / 4] >> 16) - back, y = (r[XY / 4] & 0xffffu) - up;
+    if (clipped(r[LEFT_RIGHT / 4], x) || clipped(r[LEFT_RIGHT / 4], x + width - 1u) ||
+        clipped(r[TOP_BOTTOM / 4], y) || clipped(r[TOP_BOTTOM / 4], y + height - 1u))
+        return LIB_FALSE;
+    const lib_u32 dst = r[DST / 4], src = r[SRC / 4];
+    const lib_u32 sx = (r[SOURCE_XY / 4] >> 16) - back;
+    const lib_u32 sy = (r[SOURCE_XY / 4] & 0xffffu) - up;
+    if (!address(chip, dst, x + width - 1u, y + height - 1u, bytes)) return LIB_FALSE;
+    if (select == 0x300u && (src != dst || sx > 8191u || sy > 8191u ||
+        !address(chip, src, sx + width - 1u, sy + height - 1u, bytes) ||
+        (y == sy && (back ? sx > x : x > sx)))) return LIB_FALSE;
+    const lib_u32 color = r[FOREGROUND / 4];
+    for (lib_u32 line = 0; line < height; ++line) {
+        const lib_u32 i = up ? up - line : line;
+        lib_u8 *out = address(chip, dst, x, y + i, bytes);
+        if (select == 0x300u) {
+            lib_memory_move(out, address(chip, src, sx, sy + i, bytes), width * bytes);
+        } else if (bytes == 4u) {
+            for (lib_u32 j = 0; j < width; ++j) lib_memory_copy(out + j * 4u, &color, 4u);
+        } else {
+            for (lib_u32 j = 0; j < width; ++j) lib_memory_copy(out + j * 2u, &color, 2u);
+        }
+    }
+    chip->row = height;
+    return LIB_TRUE;
+}
+
 void runos_rage_draw(runos_rage *chip, lib_u32 offset)
 {
     const lib_u32 *r = chip->words;
@@ -114,6 +155,7 @@ void runos_rage_draw(runos_rage *chip, lib_u32 offset)
         chip->row = 0;
     }
     if (host != stream) return;
+    if (!host && rectangle(chip, width, height, format)) return;
     const lib_u32 count = !host ? width * height : mono ? 32u : format == 2u ? 4u : format == 6u ? 1u : 2u;
     const lib_u32 data = r[offset / 4];
     for (lib_u32 k = 0; k < count && chip->row < height; ++k) {

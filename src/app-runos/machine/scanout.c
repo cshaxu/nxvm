@@ -43,6 +43,14 @@ typedef struct comparison {
     lib_bool same;
 } comparison;
 
+static lib_u32 rgb565(const runos_raster *view, lib_size index)
+{
+    lib_u16 v;
+    lib_memory_copy(&v, (const lib_u8 *)view->pixels + index * 2u, 2u);
+    return (((v >> 11) * 255u / 31u) << 16) |
+        ((((v >> 5) & 63u) * 255u / 63u) << 8) | ((v & 31u) * 255u / 31u);
+}
+
 static lib_u32 pixel(const runos_raster *view, lib_size index)
 {
     if (view->palette) return view->palette[((const lib_u8 *)view->pixels)[index]];
@@ -51,19 +59,39 @@ static lib_u32 pixel(const runos_raster *view, lib_size index)
         const lib_u8 *rgb = (const lib_u8 *)view->pixels + index * 3u;
         return rgb[0] | (lib_u32)rgb[1] << 8 | (lib_u32)rgb[2] << 16;
     }
+    if (view->format == 4u) return rgb565(view, index);
     lib_u16 packed;
     lib_memory_copy(&packed, (const lib_u8 *)view->pixels + index * 2u, 2u);
-    const lib_u32 green_mask = view->format == 4u ? 63u : 31u;
-    const lib_u32 red = (packed >> (view->format == 4u ? 11 : 10)) & 31u;
-    const lib_u32 green = (packed >> 5) & green_mask;
-    return ((red * 255u / 31u) << 16) | ((green * 255u / green_mask) << 8) |
+    const lib_u32 red = (packed >> 10) & 31u;
+    const lib_u32 green = (packed >> 5) & 31u;
+    return ((red * 255u / 31u) << 16) | ((green * 255u / 31u) << 8) |
         ((packed & 31u) * 255u / 31u);
+}
+
+static lib_u32 channel(lib_i32 value)
+{
+    if (value <= 0) return 0;
+    return value >= 255 * 256 ? 255u : (lib_u32)value >> 8;
+}
+
+static lib_u32 composite(const runos_video_plane *p, lib_size x, lib_size y, lib_u32 base)
+{
+    if (!p->y || x < p->left || x > p->right || y < p->top || y > p->bottom ||
+        ((base ^ p->key) & p->mask)) return base;
+    const lib_size sx = (x - p->left) * p->dx >> 12;
+    const lib_size sy = (y - p->top) * p->dy >> 12;
+    if (sx >= p->width || sy >= p->height) return base;
+    const lib_size uv = (sy / 2u) * (p->pitch / 2u) + sx / 2u;
+    const lib_i32 luma = 298 * ((lib_i32)p->y[sy * p->pitch + sx] - 16) + 128;
+    const lib_i32 u = (lib_i32)p->u[uv] - 128, v = (lib_i32)p->v[uv] - 128;
+    return (channel(luma + 409 * v) << 16) |
+        (channel(luma - 100 * u - 208 * v) << 8) | channel(luma + 516 * u);
 }
 
 /* Compare and publish the same composited pixels. Never modify guest VRAM. */
 static lib_u32 sample(const runos_raster *view, lib_size x, lib_size y)
 {
-    const lib_u32 base = pixel(view, y * view->stride + x);
+    const lib_u32 base = composite(&view->video, x, y, pixel(view, y * view->stride + x));
     const runos_cursor *cursor = &view->cursor;
     if (!cursor->bits || y - cursor->y >= cursor->rows || x < cursor->x)
         return base;
@@ -79,7 +107,9 @@ static lib_u32 sample(const runos_raster *view, lib_size x, lib_size y)
 /* Keep the common XRGB rows vectorizable on both comparisons and copies. */
 static lib_bool direct_row(const runos_raster *view, lib_size y)
 {
-    return view->format == 6u && (!view->cursor.bits || y - view->cursor.y >= view->cursor.rows);
+    return (view->format == 6u || view->format == 4u) &&
+        (!view->video.y || y < view->video.top || y > view->video.bottom) &&
+        (!view->cursor.bits || y - view->cursor.y >= view->cursor.rows);
 }
 
 static void compare_latest(void *context, const void *published)
@@ -96,6 +126,11 @@ static void compare_latest(void *context, const void *published)
         if (!direct_row(view, y)) {
             for (lib_size x = 0; x < view->width; ++x)
                 if (row[x] != sample(view, x, y)) return;
+        } else if (view->format == 4u) {
+            lib_u32 delta = 0;
+            for (lib_size x = 0; x < view->width; ++x)
+                delta |= rgb565(view, start + x) ^ row[x];
+            if (delta) return;
         } else {
             lib_u32 difference = 0;
             for (lib_size x = 0; x < view->width; ++x)
@@ -119,11 +154,14 @@ lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *w
     if (status != LIB_STATUS_OK) return status;
     for (lib_size y = 0; y < view->height; ++y) {
         lib_u32 *row = writer->data.graphics->pixels + y * view->width;
-        if (direct_row(view, y)) {
+        if (!direct_row(view, y)) {
+            for (lib_size x = 0; x < view->width; ++x) row[x] = sample(view, x, y);
+        } else if (view->format == 4u) {
+            const lib_size start = y * view->stride;
+            for (lib_size x = 0; x < view->width; ++x) row[x] = rgb565(view, start + x);
+        } else {
             const lib_u32 *source = view->pixels + y * view->stride;
             for (lib_size x = 0; x < view->width; ++x) row[x] = source[x] & 0xffffffu;
-        } else {
-            for (lib_size x = 0; x < view->width; ++x) row[x] = sample(view, x, y);
         }
     }
     *produced = LIB_TRUE;
