@@ -80,6 +80,11 @@ structure, links and whitespace required before push.
 
 ### M1 T25 S21 joint release and performance
 
+[Joint evidence](../history/M1-T25-native.md#s19-to-s21-joint-windows-delivery)
+through P3 7b4c05318. Windows functional delivery passed. S8 and S21
+held on XP startup/shutdown, unresolved S17 diagnosis and incomplete
+service and display evidence. Keep T25 open. No successor admission.
+
 Identifier Mode: Continuing after S18. Owner approved one Windows full
 run after implementation across S17-S21. Retain S17 and S8 holds.
 Read S17-S20 authorities, [acceptance](../proposals/m1-native-devices.md#s21-performance-and-s8-disposition)

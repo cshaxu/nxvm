@@ -1354,3 +1354,109 @@ The WHP backing remains the same 16 MiB allocation across addressing modes.
 
 The standards distinction between optional support and owner commitments
 does not remove S19/S20 tests. No certification claimed.
+
+## S19 to S21 joint Windows delivery
+
+S19 P1 0ab7d5347, Shared P2 200491468, RunOS P3 b8fac076c.
+S20 P1 b49c53db6 and P2 ab47a7a00. S21 P1 5fb2ea5e5, NXVM P2
+542ed39f9 and RunOS P3 7b4c05318. Owner approved one combined run.
+S17 P4 e65ed1f4b and S18 P1 746db138f record the baseline.
+
+Run run-180aa180-34bc-483d-b331-b354372fd588 on baseline 58a438d73,
+last push receipt run-f9745f79-637a-4148-95d0-510f805f3ea7.
+40 batches, 556 unit executions, two checks and 21 RunOS integrations.
+13 additional equivalent registrations. Other App integrations excluded.
+Wall seconds 180.740 including build 110.828, discovery 0.639,
+publication 0.308 and tests 58.693. Reused both default configurations.
+Shared Board header touched the PC consumers. Verified 13 PC releases
+and the 775183-byte RunOS preview (+6364 bytes), SHA-256
+11b6ebf6a18501c73802433f85bc30fd504777a3a995c5eab226289784ea43d0.
+Four other releases untouched. Verified eight pinned Git trees and
+330 manifest entries. No change to system or VGA firmware inputs.
+
+### Service evidence
+
+* One bank selected in existing 64 KiB planar decode. The shared smoke
+  checks the last byte, crossing rejection and unchanged planar snapshot.
+  BAR0 stays direct. Separate 32-byte I/O BAR2 preserves the installed
+  16-byte BAR1 contract. The BAR test sizes it, programs a period and
+  checks that an invalid period leaves it unchanged.
+* DOS guest-linear reads EDID, the NT5 register bridge and all 13 modes,
+  sets and reads back their linear geometry. 4F05 spans banks 0 and 255,
+  rejects 256 and preserves data through a linear transition. 4F04 tests
+  CX=15 via VGA 1Ch plus extension, and rejects a corrupt extension before
+  changing mode. This is not an exhaustive register comparison.
+* 4F06 covers pixel, byte rounding, limit and oversize. 4F07 exercises
+  immediate, retrace byte start and completion status. Mono only, no
+  stereo hardware. Six-bit DAC, palette read/write. 4F0B and 4F02 exercise
+  progressive 40 MHz, 1056 by 628 total timing. No interlace or double scan.
+* DOS copies the option ROM into RAM, loads the GDT, invokes PMID init
+  and current mode by far call, then invokes the compatibility display
+  start in 32-bit mode. RGB bands and CF9 checked by native host. Other
+  protected calls, selector combinations and timing boundaries remain
+  incompletely exercised. No conformance or new Setup qualification.
+
+### Installed observations
+
+Same two [S15 images](#s15-event-driven-viewport), hashes rechecked.
+ACPI PIC, RunVid and RunGuest, normal graphics, automatic logon, Overlay,
+no guest changes. Private desktop 1280x672 work area, effective DPI 96,
+664x521 client. QPC before CreateProcess to visible menu area change
+after Ctrl+Esc. Captured open Start, then Escape. Dwell from visible
+close to shutdown invocation. Enter on SP2, U on XP. Console S5 and
+monitor exit timed independently. Sample cadence 5 ms before close and
+14 ms afterward plus capture cost, scheduler and guest animation.
+These are individual observations, no p95 claim. Seconds.
+
+| System / dwell | Bar | Open | Close | Confirm | S5 from confirm | Exit wall | Process CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| SP2 8 | 10.409 | 10.559 | 10.609 | 20.325 | 20.546 | 40.931 | 11.188 |
+| SP2 30 | 10.434 | 10.577 | 10.623 | 42.350 | 10.607 | 53.012 | 12.172 |
+| XP 8 first | 6.656 | 7.890 | 7.906 | 17.608 | 7.295 | 24.956 | 9.094 |
+| XP 30 | 7.530 | 7.597 | 7.612 | 39.332 | 6.020 | 45.444 | 12.500 |
+| XP 8 diagnostic | 6.931 | 6.999 | 7.014 | 16.749 | 8.300 | 25.107 | 9.156 |
+
+First XP probe retried after 1.2 s. Require two taskbar regions after
+this. First SP2 attempt saw Start at 10.671 s but welcome panel confused
+close detection. Stop attempt did not release it. Its timeout exited at
+130.086 s (rc 6), exceeding the planned 60 s no-progress limit. Restricted
+SP2 menu observation left of welcome and bounded detection separately.
+The XP diagnostic samples process counters and reduces dwell capture,
+not a replacement release score. 0-6.878 s used 6.015 CPU s and read
+142400935 bytes. 16.795-24.896 s used 1.734 CPU s and read 18227712
+bytes, including 7134208 in the last 4.934 sampled seconds. This does
+not isolate an individual service or device. Do not credit dwell as gain.
+
+### Window and quality review
+
+Last sampled change in upper left region (4-pixel grid, ms from request),
+one event each. SP2 drag release 70.95, maximize 64.33, restore 56.53,
+fullscreen 63.73, return 79.14, burst 96.99. XP 57.64, 64.09, 59.21,
+then a posted key alone did not drive GetKeyState. Isolated input queue
+with modifier state yielded 67.70, 79.43, 57.04, 80.98, 62.59. No
+distinct XP burst update seen at the original final extent. Both reached
+800x600, 1280x649 maximized, 1280x720 fullscreen and restored 800x600.
+Window runs ended in S5. SP2 wall/CPU 50.335/11.750 s and corrected XP
+32.050/11.391 s. No claim of full-frame latency or internal interrupt
+timing. No matching boot logo in sampled shutdown regions. XP repeated
+the desktop before blue shutdown. This cannot exclude a flash elsewhere.
+
+Seven checks against 58a438d73. Keep real bounds and transaction checks,
+one direction from App to Board, one VGA aperture and shared pixel store,
+separate service routines, explicit timing units and calling conventions,
+measured costs above and source-matched tests. RunOS source +630/-69,
+tests +270/-15, tooling +3/-3, shared with manifests +60/-6. Firmware
+growth and protected calling paths still warrant review.
+
+S8 and S21 held. SP2 met 10.593/20.718 s in both valid samples.
+XP missed 6.453/4.156 s. Need guest-side wait, service, tick and I/O
+attribution before further timing claims. S17 machine error predates
+first-fault detail and was not reproduced. Still need scanout-to-final
+frame correlation, pointer/capture, physical DPI and complete resize
+timing evidence. Do not infer coverage of untested modes, stereo, setup
+or protected entry permutations. Do not advance to the next T.
+
+All owned processes exited. Removed 30 owned probe files (3351508 bytes)
+from build/current/runos/x64/slot-0 after identity checks. Repository
+clear_build --verify-slot passed. Five disks remain, no backup. Last
+free-space observation 277.18 GiB. Preserve Ninja, ccache and receipts.

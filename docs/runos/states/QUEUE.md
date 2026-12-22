@@ -72,11 +72,11 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 
 ## Current M1 implementation
 
-T25 remains open. After the NXVM handback, [finish T25](../proposals/m1-native-devices.md#t25-remaining-sequence)
-in order. S17 reliability and legacy adapter retirement, S18 shared display contract,
-S19 complete VBE services, S20 protected-mode and cross-mode qualification,
-S21 release performance and S8 disposition. These are plans, not active packets.
-Retain the original S8 gates and all closed S evidence.
+T25 remains open at S21. [Joint delivery](../history/M1-T25-native.md#s19-to-s21-joint-windows-delivery)
+covers S17-S21 implementation and Windows checks. Retain the [remaining
+requirements](../proposals/m1-native-devices.md#t25-remaining-sequence),
+in particular S8 XP performance, S17 faults and complete service and
+display evidence. No transfer of those obligations to another T.
 
 [T25 S16 mouse capture](../history/M1-T25-native.md#s16-mouse-capture) closed after 7ffd997bf. S8 pending.
 
