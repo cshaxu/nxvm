@@ -60,6 +60,17 @@ proposal against 7ce1e3540, consumer ownership, sequence and links.
 Require documentation checks, LF, diff and verified master push for
 closure. No numeric admission, source, ABI or release change.
 
+## M5 Td S209 governance
+
+Governance follows S208 (7052f41d6). At 564d5920f the owner requested
+Shared P1 for [stable scratch paths](../../rules/EXECUTION.md#stable-scratch-paths-and-handle-lifetime)
+and NXVM P2 to put [workspace enforcement](../proposals/m5-stable-build-workspaces.md)
+first in the [queue](QUEUE.md#pending-m5-product-work). Reviewed the four
+guides, task sequence, prior order, slot ownership and recovery inputs.
+Close on four documentation checks, LF, diff and verified master push.
+Implementation transfers to the main session. No numeric admission,
+runtime change, cleanup or release in this documentation task.
+
 ## Active packet
 
 None.
