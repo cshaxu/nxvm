@@ -57,6 +57,27 @@ before qualification. P3 preview, P4 evidence. No other App integration.
 
 T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) closed. T25 reopened.
 
+### M1 T25 S10 independent VBE add-on
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after [S9](../history/M1-T25-native.md#s9-workspace-modes) ddfc58162 within T25. S8 remains pending. |
+| Admission And Approval | Owner requests independent add-on, VBE expansion and standard NT5 miniport. |
+| Objective | Separate portable mode logic and NT adapter, validate firmware discovery and setup before retiring legacy control. |
+| Non-goals | No login helper, new disk, full VBE compliance claim, NT3/4 or Win9x qualification. |
+| Reference Baseline | S9 installed media and performance. |
+| Candidate Proposal | [Display](../etc/display-firmware.md). |
+| Files And ABI Surface | RunOS isolated add-on, firmware, board, matching tests and tools. P1 brief, P2 add-on and VBE, P3 acceptance. No Core ABI. |
+| Applicable Rules | [Guide](../README.md#task-reading-set), source policy, execution, architecture and code rules. |
+| Verification | Independent guest build and tests, Windows RunOS Large, installed XP and SP2 probes, switching, recovery, cold start, GDI and power. |
+| Expected Markers | Real controller and mode responses, verified LFB bounds, direct pixels, legacy resume. |
+| Asset Needs | Five disks, Overlay first, free space at least 275 GiB. |
+| Reporting Requirements | Separate firmware services, adapter binding, direct mapping, residual dependencies, time, size and captures. |
+| Stop Conditions | Unsafe mapping, regression or lost boot display. Keep live legacy consumers working. |
+| Exit Criteria | Tested VBE path or evidenced minimum compatibility exception, verified preview and documented limits. |
+| Original Owner Request | Separate the guest code and prefer standard VBE over private mode MMIO. |
+| Similar-Issue Sweep | API availability, buffers, resources, pitch, origin, reset, palette, workspace and old installed drivers. |
+
 ### M1 T25 S9 RunVid workspace modes
 
 [S9 closed](../history/M1-T25-native.md#s9-workspace-modes) after 0e1eba818. Keep S8 pending. No login helper.
