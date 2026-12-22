@@ -188,8 +188,11 @@ static void win32_window_mouse(lib_win32_hwnd window, kvm_win32_window_context *
     lib_i32 dy = 0;
 
     if (!win32_window_accepting_content_input(context)) return;
-    if (!kvm_win32_mouse_move(&context->input_state.mouse, record, context->geometry.client_width,
-            context->geometry.client_height, context->surface.width, context->surface.height,
+    const lib_bool native = context->policy == KVM_WINDOW_CONTENT_ADAPTIVE;
+    if (!kvm_win32_mouse_move(&context->input_state.mouse, record,
+            native ? (lib_i32)context->surface.width : context->geometry.client_width,
+            native ? (lib_i32)context->surface.height : context->geometry.client_height,
+            context->surface.width, context->surface.height,
             &dx, &dy)) {
         win32_window_release_mouse(context);
         return;
@@ -244,6 +247,7 @@ static void win32_window_set_policy(lib_win32_hwnd window,
 {
     if (context->policy == policy) return;
     context->policy = policy;
+    (void)win32_window_invalidate(window, context, LIB_NULL);
     context->geometry.snap = KVM_WIN32_SNAP_NONE;
     context->geometry.sizing = LIB_FALSE;
     if (policy == KVM_WINDOW_CONTENT_ADAPTIVE) {
