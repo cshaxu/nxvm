@@ -173,7 +173,7 @@ function main([dir, ...args]) {
     const report = { diagnosticOnly: true, cap, jobs, rows, estimates, modelSeconds: selected };
     if (mode) {
         if (fs.realpathSync(build) !== build) throw new Error('Redirected build root');
-        const folder = fs.mkdtempSync(path.join(build, 'parallel-'));
+        const folder = require('../shared/workspace.js').fixture('parallel');
         console.error('Trial directory ' + path.relative(root, folder));
         report.directory = path.relative(root, folder);
         fs.mkdirSync(path.join(folder, 'bin'));

@@ -1551,18 +1551,18 @@ function(project_add_console_integration_test target)
         "${PROJECT_CURRENT_VM_RUNTIME_PATH}" DIRECTORY)
     set(runtime "${PROJECT_CURRENT_VM_RUNTIME_PATH}")
     if(REPOSITORY_TEST_CANDIDATES)
-        if(NOT REPOSITORY_TEST_CANDIDATES MATCHES "^run-[a-z0-9-]+$")
-            message(FATAL_ERROR "Expected an isolated run name")
+        if(NOT REPOSITORY_TEST_CANDIDATES STREQUAL "current")
+            message(FATAL_ERROR "Expected the current test package root")
         endif()
-        # Keep the same depth as assets/<app> for relative external media.
-        set(project_console_runtime_directory "${CMAKE_SOURCE_DIR}/build/${REPOSITORY_TEST_CANDIDATES}-${NXVM_PRODUCT_ARTIFACT_NAME}")
+        set(package "packages/${PROJECT_ARTIFACT_ARCHITECTURE}/${NXVM_PRODUCT_ARTIFACT_NAME}")
+        set(project_console_runtime_directory "${CMAKE_SOURCE_DIR}/build/current/${package}")
         get_filename_component(filename "${runtime}" NAME)
         set(runtime "${project_console_runtime_directory}/${filename}")
         add_custom_target(stage-${target}
-            COMMAND "${CMAKE_COMMAND}" -E make_directory "${project_console_runtime_directory}"
-            COMMAND "${CMAKE_COMMAND}" -E copy "$<TARGET_FILE:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>" "${runtime}"
-            COMMAND "${CMAKE_COMMAND}" -E copy "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}/${NXVM_PRODUCT_INI_NAME}"
-                "${project_console_runtime_directory}"
+            COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>"
+                "-DDESTINATION=${package}" "-DFILENAME=${filename}"
+                "-DINI=${NXVM_PRODUCT_ARTIFACT_DIRECTORY}/${NXVM_PRODUCT_INI_NAME}"
+                -P "${CMAKE_SOURCE_DIR}/cmake/Current.cmake"
             DEPENDS ${PROJECT_CURRENT_VM_ARTIFACT_TARGET} VERBATIM)
         add_dependencies(${target} stage-${target})
     endif()
