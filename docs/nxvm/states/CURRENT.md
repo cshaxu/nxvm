@@ -73,7 +73,26 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-None.
+### M5 T607 S1 stable workspaces
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after T605 closure. Git T606 is the retired S5 alias per [correction](../history/M5-T605-app-workloads.md#s6-workload-repairs). |
+| Admission And Approval | Owner transferred the first queue proposal after Td S209 a14339fcb. Windows only, one coordinated acceptance, no comparison runs. |
+| Objective | Reuse owned scratch at fixed paths and enforce verified cleanup without losing recovery evidence. |
+| Non-goals | No product semantics, ABI, frozen tree, cache purge or coverage changes. |
+| Reference Baseline | a14339fcb and [task record](../history/M5-T607-workspaces.md). |
+| Candidate Proposal | [Stable workspaces](../proposals/m5-stable-build-workspaces.md). |
+| Files And ABI Surface | Shared Windows tools, staging, test support and affected App fixtures. No runtime ABI. |
+| Applicable Rules | [Guide](../README.md), contributing, execution, architecture, coding, document and affected App reading sets. |
+| Verification | Focused lease, failure, handle, stale slot and replay checks. One Windows delivery full, both ABIs and all required integrations. |
+| Expected Markers | Stable paths, no overlap, retain failed logs and candidate proofs, no unexplained residue. |
+| Asset Needs | Existing media only. Preserve 275 GiB free, persistent caches and the pinned eight trees. |
+| Reporting Requirements | Paths, bytes, handle observations, cleanup time, failures, verification receipt and remote. |
+| Stop Conditions | Unsafe ownership, lost evidence, overlap, insufficient space, regression or uncertified cleanup. |
+| Exit Criteria | Proposal acceptance demonstrated, 17 releases and preview verified, seven gates and remote reviewed. |
+| Original Owner Request | Implement the queued repository-wide stable workspace and cleanup gate. |
+| Similar-Issue Sweep | Scheduler, standalone commands, CTest, CMake, media helpers, release staging, supervisor and recovery. |
 
 ## Status
 
