@@ -127,6 +127,7 @@ static void checked_fail(kvm_component *component, lib_status status)
         LIB_STATUS_INVALID_STATE);
 }
 #define kvm_component_fail checked_fail
+#include "lib/kvm-window/win32/presentation.c"
 #include "lib/kvm-window/win32/component.c"
 #undef kvm_component_fail
 

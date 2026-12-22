@@ -40,9 +40,6 @@ lib_status kvm_component_initialize(kvm_component *component,
     kvm_component_dispose_fn dispose)
 {
     lib_u64 identity;
-    if (component == LIB_NULL || options == LIB_NULL || options->input_sink == LIB_NULL ||
-        options->failure_sink == LIB_NULL ||
-        join_worker == LIB_NULL || dispose == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     component->input_context = options->input_context;
     component->input_sink = options->input_sink;
     component->failure_context = options->failure_context;

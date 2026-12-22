@@ -9,5 +9,9 @@ int main(void)
     window = (kvm_window *)1;
     lib_test_assert(kvm_window_create(&window, &options) == LIB_STATUS_INVALID_ARGUMENT &&
         window == LIB_NULL);
+    options.initial_title = "valid";
+    window = (kvm_window *)1;
+    lib_test_assert(kvm_window_create(&window, &options) == LIB_STATUS_INVALID_ARGUMENT &&
+        window == LIB_NULL);
     return 0;
 }

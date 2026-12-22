@@ -692,14 +692,9 @@ lib_status console_broker_backend_write_bound(console_broker_backend *backend,
     return status;
 }
 
-static lib_status console_broker_write_text_frame_locked(console_broker_backend *backend,
+static lib_status console_broker_prepare_surface_locked(console_broker_backend *backend,
     const lib_console_text_frame *frame)
 {
-    lib_win32_coord size = { 0, 0 };
-    lib_win32_coord position = { 0, 0 };
-    lib_win32_small_rect region = { 0, 0, 0, 0 };
-    lib_u32 row;
-
     if (lib_memory_compare(frame->palette, backend->previous_palette,
             sizeof(frame->palette)) != 0) {
         lib_win32_console_screen_buffer_infoex info;
@@ -728,6 +723,17 @@ static lib_status console_broker_write_text_frame_locked(console_broker_backend 
      * Establish the write surface after that operation, never before it. */
     if (!console_broker_ensure_text_surface(backend, frame->columns, frame->rows))
         return LIB_STATUS_IO_ERROR;
+    return LIB_STATUS_OK;
+}
+
+static lib_status console_broker_write_cells_locked(console_broker_backend *backend,
+    const lib_console_text_frame *frame)
+{
+    lib_win32_coord size = { 0, 0 };
+    lib_win32_coord position = { 0, 0 };
+    lib_win32_small_rect region = { 0, 0, 0, 0 };
+    lib_u32 row;
+
     /* Clear only this frame plus a possible tail written by the prior frame.
      * Host viewport height is not frame content: a 30-row Terminal must not
      * turn every 25-row DOS frame into a 30-row terminal update. */
@@ -739,66 +745,83 @@ static lib_status console_broker_write_text_frame_locked(console_broker_backend 
         backend->coverage_columns : frame->columns);
     region.Right = size.X - 1;
     region.Bottom = size.Y - 1;
-    if (!frame->cells_unchanged || backend->previous_columns != frame->columns ||
-        backend->previous_rows != frame->rows) {
-        lib_size count = (lib_size)size.X * (lib_size)size.Y;
-        if (count != backend->cell_count) {
-            lib_win32_char_info *cells = lib_allocate(count * sizeof(*cells));
-            if (cells == LIB_NULL)
-                return LIB_STATUS_NO_MEMORY;
-            lib_release(backend->cells);
-            backend->cells = cells;
-            backend->cell_count = count;
-        }
-        for (row = 0u; row < (lib_u32)size.Y; ++row) {
-            lib_u32 column;
-            for (column = 0u; column < (lib_u32)size.X; ++column) {
-                lib_size offset = (lib_size)row * (lib_size)size.X + column;
-                lib_size source = (lib_size)row * frame->stride + column;
-                lib_win32_char_info *cell = &backend->cells[offset];
-                if (row < frame->rows && column < frame->columns) {
-                    cell->Char.UnicodeChar = frame->text[source];
-                    cell->Attributes = (lib_win32_word)(frame->foreground[source] |
-                        (frame->background[source] << 4u) |
-                        (frame->underline[source] ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u));
-                } else {
-                    cell->Char.UnicodeChar = ' ';
-                    cell->Attributes = 0;
-                }
+    lib_size count = (lib_size)size.X * (lib_size)size.Y;
+    if (count != backend->cell_count) {
+        lib_win32_char_info *cells = lib_allocate(count * sizeof(*cells));
+        if (cells == LIB_NULL)
+            return LIB_STATUS_NO_MEMORY;
+        lib_release(backend->cells);
+        backend->cells = cells;
+        backend->cell_count = count;
+    }
+    for (row = 0u; row < (lib_u32)size.Y; ++row) {
+        lib_u32 column;
+        for (column = 0u; column < (lib_u32)size.X; ++column) {
+            lib_size offset = (lib_size)row * (lib_size)size.X + column;
+            lib_size source = (lib_size)row * frame->stride + column;
+            lib_win32_char_info *cell = &backend->cells[offset];
+            if (row < frame->rows && column < frame->columns) {
+                cell->Char.UnicodeChar = frame->text[source];
+                cell->Attributes = (lib_win32_word)(frame->foreground[source] |
+                    (frame->background[source] << 4u) |
+                    (frame->underline[source] ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u));
+            } else {
+                cell->Char.UnicodeChar = ' ';
+                cell->Attributes = 0;
             }
         }
-        /* A failed or clipped write may already have changed some cells. The
-         * completed-frame cache is invalid, but its former coverage remains
-         * part of the next retry's rectangle. */
-        backend->previous_columns = backend->previous_rows = 0u;
-        backend->coverage_rows = (lib_u16)size.Y;
-        backend->coverage_columns = (lib_u16)size.X;
-        if (!lib_win32_write_console_output_w(backend->output, backend->cells, size, position,
-                &region) || region.Left != 0 || region.Top != 0 ||
-                region.Right != size.X - 1 ||
-                region.Bottom != size.Y - 1) {
-            return LIB_STATUS_IO_ERROR;
-        }
     }
-    {
-        lib_win32_console_cursor_info cursor;
-        cursor.dwSize = frame->cursor_bottom >= frame->cursor_top &&
-            frame->font_height != 0u ? (lib_win32_dword)((frame->cursor_bottom -
-                frame->cursor_top + 1u) * 100u / frame->font_height) : 100u;
-        if (cursor.dwSize == 0u || cursor.dwSize > 100u) cursor.dwSize = 100u;
-        cursor.bVisible = frame->cursor_visible != 0u && frame->cursor_phase != 0u &&
-            frame->cursor_column >= 0 && frame->cursor_row >= 0 &&
-            frame->cursor_column < (lib_i32)frame->columns &&
-            frame->cursor_row < (lib_i32)frame->rows;
-        if (cursor.bVisible) {
-            position.X = (lib_win32_short)frame->cursor_column;
-            position.Y = (lib_win32_short)frame->cursor_row;
-            if (!lib_win32_set_console_cursor_position(backend->output, position))
-                return LIB_STATUS_IO_ERROR;
-        }
-        if (!lib_win32_set_console_cursor_info(backend->output, &cursor))
+    /* A failed or clipped write may already have changed some cells. The
+     * completed-frame cache is invalid, but its former coverage remains
+     * part of the next retry's rectangle. */
+    backend->previous_columns = backend->previous_rows = 0u;
+    backend->coverage_rows = (lib_u16)size.Y;
+    backend->coverage_columns = (lib_u16)size.X;
+    if (!lib_win32_write_console_output_w(backend->output, backend->cells, size, position,
+            &region) || region.Left != 0 || region.Top != 0 ||
+            region.Right != size.X - 1 ||
+            region.Bottom != size.Y - 1) {
+        return LIB_STATUS_IO_ERROR;
+    }
+    return LIB_STATUS_OK;
+}
+
+static lib_status console_broker_write_cursor_locked(console_broker_backend *backend,
+    const lib_console_text_frame *frame)
+{
+    lib_win32_coord position = { 0, 0 };
+    lib_win32_console_cursor_info cursor;
+    cursor.dwSize = frame->cursor_bottom >= frame->cursor_top &&
+        frame->font_height != 0u ? (lib_win32_dword)((frame->cursor_bottom -
+            frame->cursor_top + 1u) * 100u / frame->font_height) : 100u;
+    if (cursor.dwSize == 0u || cursor.dwSize > 100u) cursor.dwSize = 100u;
+    cursor.bVisible = frame->cursor_visible != 0u && frame->cursor_phase != 0u &&
+        frame->cursor_column >= 0 && frame->cursor_row >= 0 &&
+        frame->cursor_column < (lib_i32)frame->columns &&
+        frame->cursor_row < (lib_i32)frame->rows;
+    if (cursor.bVisible) {
+        position.X = (lib_win32_short)frame->cursor_column;
+        position.Y = (lib_win32_short)frame->cursor_row;
+        if (!lib_win32_set_console_cursor_position(backend->output, position))
             return LIB_STATUS_IO_ERROR;
     }
+    if (!lib_win32_set_console_cursor_info(backend->output, &cursor))
+        return LIB_STATUS_IO_ERROR;
+    return LIB_STATUS_OK;
+}
+
+static lib_status console_broker_write_text_frame_locked(console_broker_backend *backend,
+    const lib_console_text_frame *frame)
+{
+    lib_status status = console_broker_prepare_surface_locked(backend, frame);
+    if (status != LIB_STATUS_OK) return status;
+    if (!frame->cells_unchanged || backend->previous_columns != frame->columns ||
+        backend->previous_rows != frame->rows) {
+        status = console_broker_write_cells_locked(backend, frame);
+        if (status != LIB_STATUS_OK) return status;
+    }
+    status = console_broker_write_cursor_locked(backend, frame);
+    if (status != LIB_STATUS_OK) return status;
     /* Reuse refers to a fully successful output, including its cursor. */
     backend->previous_columns = frame->columns;
     backend->previous_rows = frame->rows;

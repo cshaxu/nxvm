@@ -29,46 +29,66 @@ static inline void kvm_window_update_pixel(lib_u32 *destination, lib_u32 colour,
     if ((lib_i32)y + 1 > damage->bottom) damage->bottom = (lib_i32)y + 1;
 }
 
+/* The displayed surface is the baseline even when the exchange drops frames.
+ * Copy only between the first and last changed pixel of each row. */
+static void kvm_window_render_graphics(const kvm_window_graphics_frame *image,
+    lib_u32 *pixels, lib_bool valid, kvm_window_rect *damage)
+{
+    lib_u32 width = image->width;
+    for (lib_u32 y = 0; y < image->height; ++y) {
+        lib_u32 *row = pixels + (lib_size)y * width;
+        const lib_u32 *source = image->pixels + (lib_size)y * image->stride;
+        lib_u32 left = 0u, right = width;
+        if (valid) {
+            while (left < width && row[left] == source[left]) ++left;
+            if (left == width) continue;
+            while (row[right - 1u] == source[right - 1u]) --right;
+        }
+        lib_memory_copy(row + left, source + left, (right - left) * sizeof(*row));
+        if ((lib_i32)left < damage->left) damage->left = (lib_i32)left;
+        if ((lib_i32)right > damage->right) damage->right = (lib_i32)right;
+        if (!damage->bottom) damage->top = (lib_i32)y;
+        damage->bottom = (lib_i32)y + 1;
+    }
+}
+
+static void kvm_window_render_text(const kvm_window_text_frame *text,
+    lib_u32 *pixels, lib_u32 width, lib_u32 height, lib_bool valid, kvm_window_rect *damage)
+{
+    const lib_u32 cell_height = text->base.font_height ?
+        text->base.font_height : KVM_TEXT_FONT_DEFAULT_HEIGHT;
+    for (lib_u32 row = 0u; row < height; ++row) {
+        lib_u32 *destination = pixels + (lib_size)row * width;
+        const kvm_text_cell *cells = text->base.cells + (lib_size)(row / cell_height) * text->base.stride;
+        for (lib_u32 column = 0u; column < text->base.text_columns; ++column) {
+            const kvm_text_cell *cell = &cells[column];
+            const lib_u8 *font = cell->glyph_bank ? text->secondary_font : text->font;
+            lib_u8 bits = font[(lib_size)cell->glyph_index * KVM_WINDOW_FONT_HEIGHT + row % cell_height];
+            if (cell->underline && row % cell_height == text->base.underline_row) bits = 0xffu;
+            lib_u32 bit;
+            for (bit = 0u; bit < 8u; ++bit) {
+                lib_u32 x = column * 8u + bit;
+                lib_u32 colour = text->base.text_palette[
+                    (bits & (0x80u >> bit)) ? cell->foreground : cell->background];
+                kvm_window_update_pixel(&destination[x], colour, x, row, valid, damage);
+            }
+        }
+    }
+}
+
 lib_bool kvm_window_render_frame(const kvm_window_frame *frame, lib_u32 *pixels,
     lib_u32 width, lib_u32 height, lib_bool *valid, kvm_window_rect *changed)
 {
     kvm_window_rect damage = {(lib_i32)width, (lib_i32)height, 0, 0};
-    lib_u32 row;
-    lib_u32 frame_width, frame_height, cell_height = KVM_TEXT_FONT_DEFAULT_HEIGHT;
-
+    lib_u32 frame_width, frame_height;
     if (!pixels || !valid || !changed ||
         !kvm_window_frame_size(frame, &frame_width, &frame_height) ||
         width != frame_width || height != frame_height) return LIB_FALSE;
-    if (!frame->graphics && frame->text->base.font_height)
-        cell_height = frame->text->base.font_height;
-    /* The surface is the rendered baseline, independent of skipped publications.
-     * Compare resolved colours so palette changes need no separate cache. */
-    for (row = 0u; row < height; ++row) {
-        lib_u32 *destination = pixels + (lib_size)row * width;
-        lib_u32 column;
-        if (frame->graphics) {
-            const lib_u32 *source = frame->graphics->pixels + (lib_size)row * frame->graphics->stride;
-            for (column = 0u; column < width; ++column)
-                kvm_window_update_pixel(&destination[column], source[column],
-                    column, row, *valid, &damage);
-        } else {
-            const kvm_window_text_frame *text = frame->text;
-            const kvm_text_cell *cells = text->base.cells + (lib_size)(row / cell_height) * text->base.stride;
-            for (column = 0u; column < text->base.text_columns; ++column) {
-                const kvm_text_cell *cell = &cells[column];
-                const lib_u8 *font = cell->glyph_bank ? text->secondary_font : text->font;
-                lib_u8 bits = font[(lib_size)cell->glyph_index * KVM_WINDOW_FONT_HEIGHT + row % cell_height];
-                if (cell->underline && row % cell_height == text->base.underline_row) bits = 0xffu;
-                lib_u32 bit;
-                for (bit = 0u; bit < 8u; ++bit) {
-                    lib_u32 x = column * 8u + bit;
-                    lib_u32 colour = text->base.text_palette[
-                        (bits & (0x80u >> bit)) ? cell->foreground : cell->background];
-                    kvm_window_update_pixel(&destination[x], colour, x, row, *valid, &damage);
-                }
-            }
-        }
-    }
+    /* Compare against the rendered surface even after dropped frames. */
+    if (frame->graphics)
+        kvm_window_render_graphics(frame->graphics, pixels, *valid, &damage);
+    else
+        kvm_window_render_text(frame->text, pixels, width, height, *valid, &damage);
     *valid = LIB_TRUE;
     if (damage.right == 0) return LIB_FALSE;
     *changed = damage;

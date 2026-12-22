@@ -274,40 +274,34 @@ static void check_display_restore(lib_win32_handle output)
     palette_set_ok = 0;
 }
 
-int main(void)
+static void check_cooked_input(console_broker_backend *b)
 {
-    console_broker_backend b={0};
     lib_win32_wchar line[2200];
-    lib_u16 text[80u * 50u] = {0};
-    lib_u8 foreground[80u * 50u] = {0}, background[80u * 50u] = {0},
-        underline[80u * 50u] = {0};
-    lib_console_text_frame f={.stride=80u, .capacity=80u*50u, .text=text,
-        .foreground=foreground, .background=background, .underline=underline};
     /* A retained raw handle never turns a failed mode setup into success. */
-    b.raw_output=(lib_win32_handle)1;
+    b->raw_output=(lib_win32_handle)1;
     mode_query_ok=LIB_FALSE;
-    lib_test_assert(console_broker_prepare_output(&b,CONSOLE_BROKER_RAW_EVENTS)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(console_broker_prepare_output(b,CONSOLE_BROKER_RAW_EVENTS)==LIB_STATUS_IO_ERROR);
     mode_query_ok=LIB_TRUE; underline_mode_ok=LIB_FALSE;
-    lib_test_assert(console_broker_prepare_output(&b,CONSOLE_BROKER_RAW_EVENTS)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(console_broker_prepare_output(b,CONSOLE_BROKER_RAW_EVENTS)==LIB_STATUS_IO_ERROR);
     underline_mode_ok=LIB_TRUE;
-    lib_test_assert(console_broker_prepare_output(&b,CONSOLE_BROKER_RAW_EVENTS)==LIB_STATUS_OK);
+    lib_test_assert(console_broker_prepare_output(b,CONSOLE_BROKER_RAW_EVENTS)==LIB_STATUS_OK);
     lib_test_assert(output_flags & LIB_WIN32_ENABLE_LVB_GRID_WORLDWIDE);
-    b.raw_output=LIB_NULL;
-    lib_test_assert(lib_console_create(&b.console)==LIB_STATUS_OK);
-    lib_test_assert(lib_console_set_event_sink(b.console,receive,LIB_NULL)==LIB_STATUS_OK);
-    lib_test_assert(lib_console_bind_generation(b.console,1)==LIB_STATUS_OK);
-    b.generation=1; b.mode=CONSOLE_BROKER_COOKED_LINES;
-    stop=b.stop_event=lib_win32_create_event_a(LIB_NULL,LIB_WIN32_TRUE,LIB_WIN32_FALSE,LIB_NULL); lib_test_assert(stop);
+    b->raw_output=LIB_NULL;
+    lib_test_assert(lib_console_create(&b->console)==LIB_STATUS_OK);
+    lib_test_assert(lib_console_set_event_sink(b->console,receive,LIB_NULL)==LIB_STATUS_OK);
+    lib_test_assert(lib_console_bind_generation(b->console,1)==LIB_STATUS_OK);
+    b->generation=1; b->mode=CONSOLE_BROKER_COOKED_LINES;
+    stop=b->stop_event=lib_win32_create_event_a(LIB_NULL,LIB_WIN32_TRUE,LIB_WIN32_FALSE,LIB_NULL); lib_test_assert(stop);
     for (lib_u32 n=1022;n<=1024;++n) {
         for (lib_u32 i=0;i<n;++i) line[i]='x';
         lib_memory_copy(line+n,L"\r\nhelp\r\n",sizeof(L"\r\nhelp\r\n")); input=line;
         for (chunk=1;chunk<=1023;chunk+=1022) {
             input=line; delivered=0;
-            console_broker_reader(&b);
+            console_broker_reader(b);
             lib_test_assert(delivered==1);
             lib_test_assert(received.kind==(n>1023 ? LIB_CONSOLE_EVENT_REJECTED_LINE : LIB_CONSOLE_EVENT_COOKED_LINE));
             lib_test_assert(received.value.line.length==(n>1023 ? 0 : n));
-            console_broker_reader(&b);
+            console_broker_reader(b);
             lib_test_assert(delivered==2 && received.kind==LIB_CONSOLE_EVENT_COOKED_LINE);
             lib_test_assert(lib_text_compare(received.value.line.text,"help")==0);
         }
@@ -315,7 +309,7 @@ int main(void)
     /* Native fragments may split a surrogate pair; capacity counts UTF-8 bytes. */
     for (chunk=1u;chunk<=4u;++chunk) {
         input=L"\u6d4b\U0001f3b5\r\n"; delivered=0;
-        console_broker_reader(&b);
+        console_broker_reader(b);
         lib_test_assert(delivered==1 && received.kind==LIB_CONSOLE_EVENT_COOKED_LINE);
         lib_test_assert(received.value.line.length==7u &&
             lib_text_compare(received.value.line.text,"\xe6\xb5\x8b\xf0\x9f\x8e\xb5")==0);
@@ -324,25 +318,37 @@ int main(void)
         for (lib_u32 i=0;i<n;++i) line[i]=0x6d4bu;
         lib_memory_copy(line+n,L"\r\nhelp\r\n",sizeof(L"\r\nhelp\r\n"));
         input=line; delivered=0; chunk=7u;
-        console_broker_reader(&b);
+        console_broker_reader(b);
         lib_test_assert(received.kind==(n==341u ? LIB_CONSOLE_EVENT_COOKED_LINE : LIB_CONSOLE_EVENT_REJECTED_LINE));
         lib_test_assert(received.value.line.length==(n==341u ? 1023u : 0u));
-        console_broker_reader(&b);
+        console_broker_reader(b);
         lib_test_assert(delivered==2 && lib_text_compare(received.value.line.text,"help")==0);
     }
     const lib_win32_wchar invalid[][5] = {
         {0xd800u,'\r','\n',0u}, {0xdc00u,'\r','\n',0u}, {0xd800u,'x','\r','\n',0u}};
     for (lib_size i=0u;i<3u;++i) {
         input=invalid[i]; delivered=0; chunk=1u;
-        console_broker_reader(&b);
+        console_broker_reader(b);
         lib_test_assert(delivered==1 && received.kind==LIB_CONSOLE_EVENT_REJECTED_LINE && !received.value.line.length);
     }
-    input=L"\r\n"; console_broker_reader(&b);
+    input=L"\r\n"; console_broker_reader(b);
     lib_test_assert(received.kind==LIB_CONSOLE_EVENT_COOKED_LINE && !received.value.line.length);
     for (lib_u32 i=0;i<2048u;++i) line[i]='x';
     lib_memory_copy(line+2048,L"\r\n",sizeof(L"\r\n"));input=line;
     reads=0;cancel_at=2;chunk=7;delivered=0;
-    console_broker_reader(&b);lib_test_assert(delivered==0);lib_win32_reset_event(stop);cancel_at=0;
+    console_broker_reader(b);lib_test_assert(delivered==0);lib_win32_reset_event(stop);cancel_at=0;
+    input = LIB_NULL;
+}
+
+int main(void)
+{
+    console_broker_backend b={0};
+    lib_u16 text[80u * 50u] = {0};
+    lib_u8 foreground[80u * 50u] = {0}, background[80u * 50u] = {0},
+        underline[80u * 50u] = {0};
+    lib_console_text_frame f={.stride=80u, .capacity=80u*50u, .text=text,
+        .foreground=foreground, .background=background, .underline=underline};
+    check_cooked_input(&b);
     lib_test_assert(base_sync_mutex_create(&b.output_lock)==LIB_STATUS_OK);
     lib_test_assert(base_sync_mutex_create(&b.transaction_lock)==LIB_STATUS_OK);b.output=(lib_win32_handle)1;
     check_display_restore(b.output);

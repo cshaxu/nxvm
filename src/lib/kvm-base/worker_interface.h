@@ -24,6 +24,8 @@ struct kvm_component {
     kvm_component_dispose_fn dispose;
 };
 
+/* Internal construction only. Each leaf validates both required sinks before
+ * allocating its component and supplies its own join and dispose functions. */
 lib_status kvm_component_initialize(kvm_component *component,
     const kvm_component_options *options, kvm_component_join_fn join_worker,
     kvm_component_dispose_fn dispose);

@@ -1,5 +1,10 @@
 # kvm-window
 
+Fixed is the default. An explicit adaptive control delegates sizing to the
+native host. A viewport hint lets the owner take the latest stable client
+bounds once, independent of frames and guest input. The following geometry
+rules apply to fixed content.
+
 Win32 initial placement and the first content size fit the monitor work area.
 Maximize also fits that area while preserving content aspect ratio.
 Native snap fits the system-assigned client region in both dimensions. Dragging

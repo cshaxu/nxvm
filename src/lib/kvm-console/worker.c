@@ -51,13 +51,26 @@ void kvm_console_receive_event(void *context,
     }
 }
 
+static lib_bool kvm_console_has_underline(const kvm_text_frame *text)
+{
+    lib_u32 height = text->font_height ? text->font_height : KVM_TEXT_FONT_DEFAULT_HEIGHT;
+    return text->underline_row < height;
+}
+
+static lib_u16 kvm_console_character(const kvm_console_character_map *map,
+    const kvm_text_cell *cell)
+{
+    return (cell->glyph_bank ? map->secondary : map->primary)[cell->glyph_index];
+}
+
 lib_status kvm_console_publish_text_frame(kvm_console *console,
     const kvm_console_text_frame *frame, const kvm_console_text_frame *previous)
 {
     lib_console_text_frame text_frame = { 0 };
     const kvm_text_frame *text = &frame->base;
     kvm_text_cursor_span spans[2];
-    lib_u32 height;
+    lib_bool has_underline = kvm_console_has_underline(text);
+    lib_bool previous_underline = previous && kvm_console_has_underline(&previous->base);
     lib_size count;
     lib_u16 *characters;
     lib_u8 *foreground, *background, *underline;
@@ -80,7 +93,6 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
     text_frame.underline = underline;
     text_frame.stride = text->text_columns;
     text_frame.capacity = count;
-    height = text->font_height ? text->font_height : KVM_TEXT_FONT_DEFAULT_HEIGHT;
     text_frame.columns = text->text_columns;
     text_frame.rows = text->text_rows;
     text_frame.cells_unchanged = previous != LIB_NULL &&
@@ -90,21 +102,16 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
         for (lib_size column = 0u; column < text->text_columns; ++column) {
             lib_size index = row * text_frame.stride + column;
             const kvm_text_cell *cell = &text->cells[row * text->stride + column];
-            const lib_u16 *map = cell->glyph_bank != 0u ?
-                frame->characters->secondary : frame->characters->primary;
-            characters[index] = map[cell->glyph_index];
+            characters[index] = kvm_console_character(frame->characters, cell);
             foreground[index] = cell->foreground;
             background[index] = cell->background;
-            underline[index] = cell->underline && text->underline_row < height;
+            underline[index] = cell->underline && has_underline;
             if (text_frame.cells_unchanged) {
                 const kvm_text_cell *old = &previous->base.cells[row * previous->base.stride + column];
-                const lib_u16 *old_map = old->glyph_bank != 0u ?
-                    previous->characters->secondary : previous->characters->primary;
-                text_frame.cells_unchanged = old_map[old->glyph_index] == text_frame.text[index] &&
+                text_frame.cells_unchanged =
+                    kvm_console_character(previous->characters, old) == characters[index] &&
                     old->foreground == cell->foreground && old->background == cell->background &&
-                    (old->underline && previous->base.underline_row <
-                        (previous->base.font_height ? previous->base.font_height : KVM_TEXT_FONT_DEFAULT_HEIGHT)) ==
-                        text_frame.underline[index];
+                    (old->underline && previous_underline) == underline[index];
             }
         }
     }
