@@ -3,6 +3,8 @@
 #include "x86-core-base/machine/port_interface.h"
 #include "x86-nxvm/chips/rtc146818/rtc146818_interface.h"
 #include "ata.h"
+#include "media_interface.h"
+#include "x86-nxvm/board-base/floppy_interface.h"
 #include "profile_interface.h"
 #include "video.h"
 
@@ -11,6 +13,20 @@
 static lib_u8 packed_bcd(lib_u16 value)
 {
     return (lib_u8)((value / 10u) * 16u + value % 10u);
+}
+
+static void configure_kit(x86_nxvm_board_plan_topology *topology, x86_nxvm_board_media_registry *media)
+{
+    x86_nxvm_board_media_info info;
+    x86_nxvm_board_media_result result;
+    if (x86_nxvm_board_media_query(media, RUNOS_KIT_ID, &info, &result) != LIB_STATUS_OK) return;
+    topology->fdc_drives = (x86_nxvm_board_fdc_drive_bindings){
+        .media_id = {RUNOS_KIT_ID}, .installed_mask = 1u, .double_sided_mask = 1u,
+        .cylinder_count = {80u}, .channel = x86_nxvm_board_floppy_channel_get(X86_NXVM_BOARD_FLOPPY_35_1440K)
+    };
+    x86_nxvm_board_rtc_cmos_config *rtc = &topology->rtc_cmos;
+    rtc->defaults[rtc->default_count++] = (x86_nxvm_board_rtc_default_byte){0x10u, 0x40u};
+    rtc->defaults[rtc->default_count++] = (x86_nxvm_board_rtc_default_byte){0x14u, 0x07u};
 }
 
 static lib_status seed_clock(x86_nxvm_board_state *board, const runos_calendar *local)
@@ -78,7 +94,10 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
             .derive_configuration_checksum = LIB_TRUE
         }
     };
-    if (media) runos_ata_configure(&topology, sectors);
+    if (media) {
+        runos_ata_configure(&topology, sectors);
+        configure_kit(&topology, media);
+    }
     const lib_u32 hz = (lib_u32)runos_profile.time_axis.ticks_per_second;
     const x86_nxvm_board_config config = {
         .memory_bytes = runos_profile.memory_bytes,

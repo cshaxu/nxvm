@@ -59,12 +59,18 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool
     static runos_power fixed;
     runos_power *power = acpi ? &fixed : LIB_NULL;
     x86_nxvm_board_media_registry *media = LIB_NULL;
+    lib_u8 *kit = LIB_NULL;
     lib_status status;
     if (*path) {
         status = runos_vhd_size(path, &disk.sectors);
         if (status != LIB_STATUS_OK) return disk_failure(path, status);
-        status = runos_media_create(&disk, &media);
+        status = runos_config_kit(&kit);
         if (status != LIB_STATUS_OK) return status;
+        status = runos_media_create(&disk, kit, &media);
+        if (status != LIB_STATUS_OK) {
+            lib_release(kit);
+            return status;
+        }
     }
     x86_core_machine *machine;
     x86_nxvm_board_state *board;
@@ -89,7 +95,7 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool
                 lib_c_printf("%s VHD: %u sectors x 512 bytes | Primary IDE PIO + bus master\n",
                     mode == LIB_STORAGE_MEDIUM_DIRECT ? "Direct - Exclusive" : "Overlay (discard on exit)",
                     disk.sectors);
-            status = runos_session(&machine, board, media != LIB_NULL, power, native ? interactive : LIB_NULL);
+            status = runos_session(&machine, board, media != LIB_NULL, kit != LIB_NULL, power, native ? interactive : LIB_NULL);
         }
         if (!machine) return status;
         const lib_status cleanup = runos_finish_machine(&machine);
@@ -97,6 +103,7 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool
         if (cleanup != LIB_STATUS_OK) status = cleanup;
     }
     if (media) x86_nxvm_board_media_registry_destroy(media);
+    lib_release(kit);
     if (disk.medium) {
         const lib_status closed = runos_vhd_close(&disk);
         if (closed != LIB_STATUS_OK) return closed;

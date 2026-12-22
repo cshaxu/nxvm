@@ -98,7 +98,7 @@ static lib_status debug_write(void *context, lib_u16 port, lib_u8 width, lib_u32
     return LIB_STATUS_OK;
 }
 
-lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bool acpi)
+lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bool acpi, lib_bool kit)
 {
     if (!load(L"bios.bin", bios, sizeof(bios), bios_hash) ||
         !load(L"vgabios-isavga.bin", vga, sizeof(vga), vga_hash)) {
@@ -118,7 +118,7 @@ lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bo
         status = runos_fwcfg_add_file("vgaroms/isavga.bin", vga, sizeof(vga));
     if (status == LIB_STATUS_OK)
         status = runos_fwcfg_add_file("genroms/rage.rom", rage_rom, sizeof(rage_rom));
-    if (status == LIB_STATUS_OK && acpi) status = runos_acpi_install();
+    if (status == LIB_STATUS_OK && acpi) status = runos_acpi_install(kit);
     if (status == LIB_STATUS_OK) status = runos_fwcfg_install(core);
     return status;
 }

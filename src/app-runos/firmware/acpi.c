@@ -67,7 +67,17 @@ static const lib_u8 aml[] = {
     0x5b,0x82,37,'R','T','C','0', 8,'_','H','I','D',0x0c,0x41,0xd0,11,0,
     8,'_','C','R','S',0x11,16,10,13, 0x47,1,0x70,0,0x70,0,1,2, 0x22,0,1, 0x79,0
 };
-static lib_u8 tables[DSDT + 36 + sizeof(aml)];
+/* Reopen _SB.PCI0.ISA0 only when the optional drive is installed.
+ * PNP0700, 3F0-3F5 and 3F7, IRQ6 and DMA2. _FDE lists one drive. */
+static const lib_u8 floppy[] = {
+    0x10,0x40,6, 0x2f,3,'_','S','B','_','P','C','I','0','I','S','A','0',
+    0x5b,0x82,0x4e,4,'F','D','C','0', 8,'_','H','I','D',0x0c,0x41,0xd0,7,0,
+    8,'_','C','R','S',0x11,27,10,24,
+    0x47,1,0xf0,3,0xf0,3,1,6, 0x47,1,0xf7,3,0xf7,3,1,1,
+    0x22,64,0, 0x2a,4,0, 0x79,0,
+    8,'_','F','D','E',0x11,23,10,20, 1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0
+};
+static lib_u8 tables[DSDT + 36 + sizeof(aml) + sizeof(floppy)];
 
 static lib_u8 *command(lib_u8 op, const char *file)
 {
@@ -134,7 +144,7 @@ static void interrupts(void)
     lib_memory_copy(tables + MADT + 44, entries, sizeof(entries));
 }
 
-lib_status runos_acpi_install(void)
+lib_status runos_acpi_install(lib_bool kit)
 {
     count = 0u;
     allocate(root_name, 16, 2);
@@ -149,15 +159,17 @@ lib_status runos_acpi_install(void)
     relocate(tables, TABLES, RSDT + 40, MADT);
     fixed_description();
     interrupts();
-    header(tables + DSDT, "DSDT", 36u + sizeof(aml), 1);
+    const lib_u32 length = 36u + sizeof(aml) + (kit ? sizeof(floppy) : 0u);
+    header(tables + DSDT, "DSDT", length, 1);
     lib_memory_copy(tables + DSDT + 36, aml, sizeof(aml));
+    if (kit) lib_memory_copy(tables + DSDT + 36 + sizeof(aml), floppy, sizeof(floppy));
     checksum(root_name, 8, 0, 20);
     checksum(TABLES, RSDT + 9, RSDT, 44);
     checksum(TABLES, FADT + 9, FADT, 116);
     checksum(TABLES, MADT + 9, MADT, 84);
-    checksum(TABLES, DSDT + 9, DSDT, 36u + sizeof(aml));
+    checksum(TABLES, DSDT + 9, DSDT, length);
     lib_status status = runos_fwcfg_add_file(root_name, root, sizeof(root));
-    if (status == LIB_STATUS_OK) status = runos_fwcfg_add_file(TABLES, tables, sizeof(tables));
+    if (status == LIB_STATUS_OK) status = runos_fwcfg_add_file(TABLES, tables, DSDT + length);
     if (status != LIB_STATUS_OK) return status;
     return runos_fwcfg_add_file("etc/table-loader", commands[0], sizeof(commands));
 }

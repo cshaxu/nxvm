@@ -1,4 +1,5 @@
 #include "config.h"
+#include "../board/media_interface.h"
 
 #include "lib/base/text_interface.h"
 #include "lib/types/win32/file_interface.h"
@@ -72,17 +73,48 @@ static lib_status resolve_disk(char *path, lib_size capacity,
     return LIB_STATUS_OK;
 }
 
-lib_status runos_config_disk(char *path, lib_size capacity, lib_storage_medium_mode *mode, lib_bool *acpi)
+static lib_status adjacent(lib_win32_wchar *name, const lib_win32_wchar *file_name,
+    lib_win32_wchar **start)
 {
-    lib_win32_wchar name[32768];
     const lib_win32_dword count = lib_win32_get_module_file_name_w(LIB_NULL, name, 32768);
     if (!count) return LIB_STATUS_IO_ERROR;
     if (count == 32768u) return LIB_STATUS_LIMIT_EXCEEDED;
     lib_win32_wchar *leaf = wcsrchr(name, L'\\');
     if (!leaf) return LIB_STATUS_IO_ERROR;
     ++leaf;
-    if ((lib_size)(leaf - name) + sizeof(L"runos.ini") / sizeof(*leaf) > 32768u) return LIB_STATUS_LIMIT_EXCEEDED;
-    lib_memory_copy(leaf, L"runos.ini", sizeof(L"runos.ini"));
+    const lib_size length = wcslen(file_name) + 1u;
+    if ((lib_size)(leaf - name) + length > 32768u) return LIB_STATUS_LIMIT_EXCEEDED;
+    lib_memory_copy(leaf, file_name, length * sizeof(*leaf));
+    *start = leaf;
+    return LIB_STATUS_OK;
+}
+
+lib_status runos_config_kit(lib_u8 **out)
+{
+    lib_win32_wchar name[32768], *leaf;
+    *out = LIB_NULL;
+    lib_status status = adjacent(name, L"runvid.img", &leaf);
+    if (status != LIB_STATUS_OK) return status;
+    lib_win32_handle file = lib_win32_create_file_w(name, LIB_WIN32_GENERIC_READ, LIB_WIN32_FILE_SHARE_READ,
+        LIB_NULL, LIB_WIN32_OPEN_EXISTING, LIB_WIN32_FILE_ATTRIBUTE_NORMAL, LIB_NULL);
+    if (file == LIB_WIN32_INVALID_HANDLE_VALUE)
+        return GetLastError() == ERROR_FILE_NOT_FOUND ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
+    lib_u8 *kit = lib_allocate(RUNOS_KIT_BYTES + 1u);
+    lib_win32_dword size;
+    if (!kit) status = LIB_STATUS_NO_MEMORY;
+    else if (!ReadFile(file, kit, RUNOS_KIT_BYTES + 1u, &size, LIB_NULL)) status = LIB_STATUS_IO_ERROR;
+    else if (size != RUNOS_KIT_BYTES) status = LIB_STATUS_INVALID_ARGUMENT;
+    if (!CloseHandle(file)) status = LIB_STATUS_IO_ERROR;
+    if (status == LIB_STATUS_OK) *out = kit;
+    else lib_release(kit);
+    return status;
+}
+
+lib_status runos_config_disk(char *path, lib_size capacity, lib_storage_medium_mode *mode, lib_bool *acpi)
+{
+    lib_win32_wchar name[32768], *leaf;
+    lib_status status = adjacent(name, L"runos.ini", &leaf);
+    if (status != LIB_STATUS_OK) return status;
 
     /* Storage collapses missing files and I/O failure. Only a missing INI is optional. */
     *acpi = LIB_TRUE;

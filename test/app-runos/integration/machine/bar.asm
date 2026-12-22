@@ -52,6 +52,10 @@ flat:
     mov dword [0xe50004e0], 0
     cmp dword [0xe50004e0], 0x4749
     jne failed
+    ; Optional miniport must positively identify the RunOS aperture.
+    mov dword [0xe5000ffc], 0
+    cmp dword [0xe5000ffc], 0x32534f52
+    jne failed
     mov dword [0xe4000000], 0xff123456
     cmp dword [0xe4800000], 0x563412ff
     jne failed

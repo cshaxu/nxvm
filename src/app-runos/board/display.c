@@ -81,6 +81,7 @@ static lib_u32 read_register(runos_rage *chip, lib_u32 offset, lib_bool observe)
     case 0x479: return runos_ddc_gpio(&chip->monitor, value, offset & 3u);
     case 0x4c1: return dac_read(chip, observe);
     case 0x4e0: return 0x4749u;
+    case 0xffc: return 0x32534f52u; /* RunOS coherent aperture v2, MMIO only. */
     case 0x738: return 16u << 16; /* Synchronous issue, all slots free. */
     default: return value >> ((offset & 3u) * 8u);
     }

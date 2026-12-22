@@ -187,7 +187,7 @@ static lib_status interact(emulator_machine *host, runos_engine *engine)
 }
 
 lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
-    lib_bool has_ide, runos_power *power, runos_presenter present)
+    lib_bool has_ide, lib_bool kit, runos_power *power, runos_presenter present)
 {
     /* The one process-owned engine must outlive even a failed join. */
     static runos_engine engine;
@@ -206,7 +206,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
         status = runos_ide_attach(*core, &engine.pci, &engine.ide);
     if (status == LIB_STATUS_OK)
         status = runos_pci_install(*core, &engine.pci);
-    if (status == LIB_STATUS_OK) status = runos_firmware_install(*core, !present, power != LIB_NULL);
+    if (status == LIB_STATUS_OK) status = runos_firmware_install(*core, !present, power != LIB_NULL, kit);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);
     if (status != LIB_STATUS_OK) return status;
 

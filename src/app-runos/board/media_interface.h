@@ -4,7 +4,9 @@
 #include "../storage/vhd_interface.h"
 #include "x86-nxvm/board-base/media_interface.h"
 
-/* Borrow the disk until the registry and its Machine have been destroyed. */
-lib_status runos_media_create(runos_vhd *disk, x86_nxvm_board_media_registry **out);
+enum { RUNOS_KIT_ID = 2, RUNOS_KIT_BYTES = 1440 * 1024 };
+
+/* Both buffers are borrowed until registry and Machine teardown. */
+lib_status runos_media_create(runos_vhd *disk, lib_u8 *kit, x86_nxvm_board_media_registry **out);
 
 #endif
