@@ -661,3 +661,34 @@ settling, diagnostic 5.192 s with the shutdown screen visible at 3.25 s.
 Do not attribute the settling difference to code. Single observations.
 Keep S8 open for XP. RunOS retains local logs, selected PNGs and kit
 through performance review. Removed 151 temporary files after exit.
+
+### S8 XP timing investigation
+
+P3 c73926d13 records the released build. These are development
+measurements only, no new qualification, product change or comparison
+build. Same XP installed Overlay, 30 s desktop settling after close.
+
+* 5.117 s S5 diagnostic. In the final twenty complete quarter-second
+  intervals, display and input callbacks accounted for about 0.11 s.
+  The 1280x1024x32 latch stayed active. This alone cannot account for
+  the 1.072 s release gap. VP intervals include time spent halted.
+* 5.181 s exit trace. Long entries frequently ended at FC51DD3E.
+  In a separate 5.240 s activity trace, inspect HaltSuspend on returns
+  lasting at least 300 us. Four early intervals had no such halt.
+  Five later intervals showed 217 to 231 ms per interval inside calls
+  ending halted. This bounds neither exact sleep nor the time of HLT
+  within a call. Do not identify a Windows service from an address.
+* A VP preferred-core hint on a two-efficiency-class host gave
+  6.922 / 5.255 s. A 256 MiB RAM candidate gave 7.500 / 5.251 s.
+  Last approximately five seconds of DMA reads were 4922 KiB versus
+  5970 KiB in the normal-size diagnostic. Neither candidate justified
+  a change. Keep host scheduling policy and 128 MiB. No guest changes.
+* T24 S4 confirmed at 16.390 s after launch and reached S5 at 20.546 s.
+  Same confirmation endpoint, different installation and desktop age.
+  Preserve the target. Further attribution needs guest-side visibility
+  into the active logoff interval and pending timer or I/O waits.
+  No accelerated clock, skipped shutdown, or adjusted time origin.
+
+Removed 54 more scratch files after exit. RunOS retains the final
+observer until the next installed timing review, local RunVid kit
+until replaced, logs and selected images as evidence. S8 stays open.

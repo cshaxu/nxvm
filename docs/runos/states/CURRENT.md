@@ -55,7 +55,7 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 
 ### M1 T25 S8 standard firmware and RunVid
 
-[P2 preview and measurements](../history/M1-T25-native.md#s8-standard-display) at 95a6ac486. XP misses both historical thresholds. Keep S8 open.
+[P2 preview and measurements](../history/M1-T25-native.md#s8-standard-display) at 95a6ac486. XP misses both historical thresholds. Keep S8 open. [XP diagnostics](../history/M1-T25-native.md#s8-xp-timing-investigation) did not justify a new release.
 
 | Field | Required record |
 | --- | --- |
