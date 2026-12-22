@@ -102,6 +102,11 @@ lib_status emulator_ui_apply_action(emulator_ui *ui, emulator_ui_action a, emula
 { (void)ui; (void)a; (void)s; return LIB_STATUS_OK; }
 lib_status emulator_ui_set_state(emulator_ui *ui, emulator_ui_state s)
 { (void)ui; (void)s; return LIB_STATUS_OK; }
+lib_status emulator_ui_set_content_policy(emulator_ui *ui, kvm_window_content_policy policy)
+{ (void)ui; lib_test_assert(policy == KVM_WINDOW_CONTENT_FIXED); return LIB_STATUS_OK; }
+lib_bool emulator_ui_get_viewport(emulator_ui *ui, lib_u64 source_identity,
+    kvm_window_viewport *out_viewport)
+{ (void)ui; (void)source_identity; (void)out_viewport; return LIB_FALSE; }
 lib_status emulator_ui_release_window_mouse(emulator_ui *ui)
 { (void)ui; return LIB_STATUS_OK; }
 lib_status emulator_ui_publish_frame(emulator_ui *ui, kvm_frame_exchange *f,

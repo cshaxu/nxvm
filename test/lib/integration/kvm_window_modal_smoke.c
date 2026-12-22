@@ -11,6 +11,9 @@ static lib_win32_handle entered, exited, retired, done, acknowledged;
 static lib_win32_wndproc original;
 static lib_win32_hwnd target;
 static lib_win32_long retire_count;
+/* Worker writes the counters. Only an explicit ACK transfers a snapshot. */
+static lib_u32 viewport_count, reports;
+static lib_u64 viewport_source;
 
 static lib_win32_lresult LIB_WIN32_CALLBACK observe(lib_win32_hwnd w, lib_win32_uint m, lib_win32_wparam a, lib_win32_lparam b)
 {
@@ -32,7 +35,12 @@ static lib_win32_bool LIB_WIN32_CALLBACK find_window(lib_win32_hwnd w, lib_win32
 static lib_bool input(void *p, const kvm_input_event *e)
 {
     (void)p;
-    if (e->type == KVM_EVENT_WINDOW_ACK) return lib_win32_set_event(acknowledged) != 0;
+    if (e->type == KVM_EVENT_WINDOW_VIEWPORT_CHANGED) ++viewport_count;
+    if (e->type == KVM_EVENT_WINDOW_ACK) {
+        reports = viewport_count;
+        viewport_source = e->source_identity;
+        return lib_win32_set_event(acknowledged) != 0;
+    }
     if (e->type == KVM_EVENT_SOURCE_RETIRED) {
         lib_win32_interlocked_increment(&retire_count);
         lib_win32_set_event(retired);
@@ -54,6 +62,75 @@ static void send_checked(lib_win32_uint message, lib_win32_wparam value)
     lib_test_assert(lib_win32_send_message_timeout_w(target,message,value,0,
         LIB_WIN32_SMTO_ABORT_IF_HUNG,3000,&result));
 }
+static void sync_window(kvm_window *window)
+{
+    lib_test_assert(kvm_window_request_ack(window) == LIB_STATUS_OK);
+    lib_test_assert(lib_win32_wait_for_single_object(acknowledged, 3000) == LIB_WIN32_WAIT_OBJECT_0);
+}
+
+static void check_viewport(kvm_window *window, kvm_frame_exchange *frames,
+    kvm_window_frame_storage *frame)
+{
+    lib_win32_rect outer, client, restored;
+    kvm_window_viewport view;
+    sync_window(window);
+    lib_test_assert(reports == 0u);
+    lib_test_assert(kvm_window_set_content_policy(window, KVM_WINDOW_CONTENT_ADAPTIVE) == LIB_STATUS_OK);
+    sync_window(window);
+    lib_test_assert(reports == 1u);
+    lib_test_assert(!kvm_window_get_viewport(window, viewport_source + 1u, &view));
+    lib_test_assert(kvm_window_get_viewport(window, viewport_source, &view));
+    lib_test_assert(view.width == 640 && view.height == 400 && view.revision == 1u);
+    lib_test_assert(!kvm_window_get_viewport(window, viewport_source, &view));
+
+    lib_test_assert(lib_win32_get_window_rect(target, &outer));
+    send_checked(LIB_WIN32_WM_ENTERSIZEMOVE, 0);
+    for (lib_i32 i = 1; i <= 23; ++i)
+        lib_test_assert(lib_win32_set_window_pos(target, LIB_NULL, 0, 0,
+            outer.right - outer.left + i, outer.bottom - outer.top + 71,
+            LIB_WIN32_SWP_NOMOVE | LIB_WIN32_SWP_NOZORDER | LIB_WIN32_SWP_NOACTIVATE));
+    sync_window(window);
+    lib_test_assert(reports == 1u);
+    send_checked(LIB_WIN32_WM_EXITSIZEMOVE, 0);
+    sync_window(window);
+    lib_test_assert(reports == 2u && kvm_window_get_viewport(window, viewport_source, &view));
+    lib_test_assert(view.width == 663 && view.height == 471 && view.revision == 2u);
+    lib_test_assert(kvm_window_frame_prepare_graphics(frame, 800, 600, 800) == LIB_STATUS_OK);
+    lib_test_assert(test_window_frame(window, frames, &frame->frame) == LIB_STATUS_OK);
+    sync_window(window);
+    lib_test_assert(lib_win32_get_client_rect(target, &client));
+    lib_test_assert(client.right == 663 && client.bottom == 471 && reports == 2u);
+
+    /* Two settled changes before the owner reads the first notification. */
+    lib_test_assert(lib_win32_get_window_rect(target, &outer));
+    send_checked(LIB_WIN32_WM_NCLBUTTONDBLCLK, LIB_WIN32_HTCAPTION);
+    lib_test_assert(lib_win32_is_zoomed(target));
+    send_checked(LIB_WIN32_WM_NCLBUTTONDBLCLK, LIB_WIN32_HTCAPTION);
+    sync_window(window);
+    lib_test_assert(!lib_win32_is_zoomed(target));
+    lib_test_assert(lib_win32_get_window_rect(target, &restored));
+    lib_test_assert(restored.left == outer.left && restored.top == outer.top &&
+        restored.right == outer.right && restored.bottom == outer.bottom);
+    lib_test_assert(reports == 3u && kvm_window_get_viewport(window, viewport_source, &view));
+    lib_test_assert(view.width == 663 && view.height == 471 && view.revision >= 4u);
+
+    send_checked(LIB_WIN32_WM_SYSCOMMAND, LIB_WIN32_SC_MAXIMIZE);
+    lib_test_assert(lib_win32_is_zoomed(target));
+    lib_test_assert(kvm_window_freeze(window) == LIB_STATUS_OK);
+    sync_window(window);
+    lib_test_assert(reports == 4u && !kvm_window_get_viewport(window, viewport_source, &view));
+    lib_test_assert(kvm_window_unfreeze(window) == LIB_STATUS_OK);
+    sync_window(window);
+    lib_test_assert(reports == 5u && kvm_window_get_viewport(window, viewport_source, &view));
+    lib_test_assert(lib_win32_get_client_rect(target, &client));
+    lib_test_assert(view.width == (lib_u32)client.right && view.height == (lib_u32)client.bottom);
+    lib_test_assert(kvm_window_set_content_policy(window, KVM_WINDOW_CONTENT_FIXED) == LIB_STATUS_OK);
+    sync_window(window);
+    lib_test_assert(!lib_win32_is_zoomed(target) && reports == 5u);
+    lib_test_assert(lib_win32_get_client_rect(target, &client));
+    lib_test_assert(client.right == 800 && client.bottom == 600);
+}
+
 static void check_frame_scale(void)
 {
     kvm_window *window=LIB_NULL;
@@ -122,6 +199,7 @@ static void check_frame_scale(void)
     }
     send_checked(LIB_WIN32_WM_NCLBUTTONDBLCLK,LIB_WIN32_HTCAPTION);
     lib_test_assert(lib_win32_get_client_rect(target,&client) && client.right==640 && client.bottom==400);
+    check_viewport(window, frames, &frame);
     kvm_window_frame_release(&frame);
     /* The Window borrows the exchange until destroy. */
     lib_test_assert(kvm_window_destroy(window)==LIB_STATUS_OK);

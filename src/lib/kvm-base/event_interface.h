@@ -20,8 +20,22 @@ typedef enum kvm_event_type {
      * lifetime fact; the application clears pressed state by source_identity
      * and must not dereference the borrowed source handle. */
     KVM_EVENT_SOURCE_RETIRED,
-    KVM_EVENT_WINDOW_ACK
+    KVM_EVENT_WINDOW_ACK,
+    KVM_EVENT_WINDOW_VIEWPORT_CHANGED
 } kvm_event_type;
+
+/* Shared values for the Window control and change notification contract.
+ * No native handles or snapshot payloads travel in the event queue. */
+typedef enum kvm_window_content_policy {
+    KVM_WINDOW_CONTENT_FIXED = 0,
+    KVM_WINDOW_CONTENT_ADAPTIVE
+} kvm_window_content_policy;
+
+typedef struct kvm_window_viewport {
+    lib_u32 width, height;
+    lib_u32 dpi; /* Coordinate DPI, zero if unavailable. Never scale twice. */
+    lib_u64 revision; /* Monotonic within this Window lifetime. */
+} kvm_window_viewport;
 
 #define KVM_HOTKEY_IDENTIFIER_CAPACITY 64u
 

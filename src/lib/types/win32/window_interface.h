@@ -47,6 +47,7 @@ typedef MONITORINFO lib_win32_monitorinfo;
 typedef MINMAXINFO lib_win32_minmaxinfo;
 typedef FARPROC lib_win32_farproc;
 typedef BOOL (WINAPI *lib_win32_is_window_arranged_proc)(HWND);
+typedef UINT (WINAPI *lib_win32_get_dpi_for_window_proc)(HWND);
 #define lib_win32_get_proc_address GetProcAddress
 #define LIB_WIN32_WM_GETMINMAXINFO WM_GETMINMAXINFO
 typedef BITMAPINFO lib_win32_bitmapinfo;
@@ -187,6 +188,7 @@ typedef lib_win32_point *lib_win32_ppoint;
 #define LIB_WIN32_WM_RBUTTONUP WM_RBUTTONUP
 #define LIB_WIN32_WM_SETCURSOR WM_SETCURSOR
 #define LIB_WIN32_WM_SIZE WM_SIZE
+#define LIB_WIN32_WM_DPICHANGED 0x02E0u
 #define LIB_WIN32_WM_MOVE WM_MOVE
 #define LIB_WIN32_WM_CAPTURECHANGED WM_CAPTURECHANGED
 #define LIB_WIN32_WM_SIZING WM_SIZING

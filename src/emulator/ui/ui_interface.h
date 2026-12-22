@@ -83,6 +83,9 @@ lib_status emulator_ui_publish_frame(emulator_ui *ui, kvm_frame_exchange *frames
     kvm_frame_exchange *console_frames, lib_bool graphics, lib_u32 sequence,
     lib_bool window_actual, lib_bool vm_console_current,
     lib_bool console_status_surface);
+lib_status emulator_ui_set_content_policy(emulator_ui *ui, kvm_window_content_policy policy);
+lib_bool emulator_ui_get_viewport(emulator_ui *ui, lib_u64 source_identity,
+    kvm_window_viewport *out_viewport);
 lib_status emulator_ui_release_window_mouse(emulator_ui *ui);
 lib_status emulator_ui_write_monitor(emulator_ui *ui, const char *text);
 lib_status emulator_ui_request_monitor_line(emulator_ui *ui);

@@ -72,6 +72,16 @@ lib_status kvm_window_set_title(kvm_window *window, const char *title)
     return kvm_window_enqueue(window, control);
 }
 
+lib_status kvm_window_set_content_policy(kvm_window *window,
+    kvm_window_content_policy policy)
+{
+    kvm_component_control control = { .kind = KVM_WINDOW_CONTROL_SET_CONTENT_POLICY };
+    if (policy != KVM_WINDOW_CONTENT_FIXED && policy != KVM_WINDOW_CONTENT_ADAPTIVE)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    control.payload[0] = (lib_u8)policy;
+    return kvm_window_enqueue(window, control);
+}
+
 lib_status kvm_window_unfreeze(kvm_window *window)
 {
     kvm_component_control control = {

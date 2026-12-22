@@ -2,12 +2,23 @@
 #define KVM_WINDOW_INTERFACE_H
 
 #include "lib/kvm-base/component_interface.h"
+#include "lib/kvm-base/event_interface.h"
 #include "lib/kvm-base/frame_exchange_interface.h"
 #include "lib/kvm-window/frame_interface.h"
 
 #define KVM_WINDOW_TITLE_CAPACITY 128u
 
 typedef struct kvm_window kvm_window;
+
+/* Policy changes share the control FIFO. Fixed is the default. Adaptive
+ * preserves native client bounds across frame changes. */
+lib_status kvm_window_set_content_policy(kvm_window *window,
+    kvm_window_content_policy policy);
+/* Single consumer on the owner thread. On WINDOW_VIEWPORT_CHANGED, pass
+ * the event's source_identity. Read and acknowledge the latest settled
+ * client size together. False means retired, withdrawn or already read. */
+lib_bool kvm_window_get_viewport(kvm_window *window, lib_u64 source_identity,
+    kvm_window_viewport *out_viewport);
 
 typedef struct kvm_window_options {
     kvm_component_options component;

@@ -70,8 +70,56 @@ lib_status emulator_ui_publish_frame(emulator_ui *ui, kvm_frame_exchange *frames
     delivered_status = status;
     return LIB_STATUS_OK;
 }
+static kvm_window_content_policy requested;
+lib_status emulator_ui_set_content_policy(emulator_ui *ui, kvm_window_content_policy policy)
+{ (void)ui; requested = policy; return LIB_STATUS_OK; }
+lib_bool emulator_ui_get_viewport(emulator_ui *ui, lib_u64 source_identity,
+    kvm_window_viewport *out_viewport)
+{
+    (void)ui;
+    if (source_identity != 17u) return LIB_FALSE;
+    *out_viewport = (kvm_window_viewport){ 901u, 680u, 144u, 2u };
+    return LIB_TRUE;
+}
+
+static void note_viewport(void *context, const kvm_window_viewport *viewport)
+{
+    lib_test_assert(viewport->width == 901u && viewport->height == 680u &&
+        viewport->dpi == 144u && viewport->revision == 2u);
+    ++*(lib_u32 *)context;
+}
+
+static void note_reset(void *context, emulator_session_machine_state prior,
+    emulator_session_machine_state completed, emulator_session_command_result *result)
+{
+    (void)context;
+    (void)result;
+    lib_test_assert(prior == EMULATOR_SESSION_MACHINE_RUNNING &&
+        completed == EMULATOR_SESSION_MACHINE_RESET_COMPLETED);
+}
+
+static void check_window_control(void)
+{
+    lib_u32 calls = 0u;
+    emulator_session session = { .command = { .context = &calls, .note_viewport = note_viewport } };
+    const emulator_session_command_result result = {
+        .set_content_policy = LIB_TRUE, .content_policy = KVM_WINDOW_CONTENT_ADAPTIVE };
+    kvm_input_event event = { .type = KVM_EVENT_WINDOW_VIEWPORT_CHANGED, .source_identity = 16u };
+    session.state.monitor_actual = EMULATOR_SESSION_MACHINE_RUNNING;
+    lib_test_assert(emulator_session_apply_result(&session, &result));
+    lib_test_assert(requested == KVM_WINDOW_CONTENT_ADAPTIVE);
+    lib_test_assert(emulator_session_handle_kvm_input(&session, &event) && calls == 0u);
+    event.source_identity = 17u;
+    lib_test_assert(emulator_session_handle_kvm_input(&session, &event) && calls == 1u);
+    session.command.note_runtime = note_reset;
+    lib_test_assert(emulator_session_complete_runtime(&session,
+        EMULATOR_SESSION_MACHINE_RESET_COMPLETED));
+    lib_test_assert(requested == KVM_WINDOW_CONTENT_FIXED);
+}
+
 int main(void)
 {
+    check_window_control();
     static emulator_session session;
     emulator_session_event event = { 0 };
     emulator_session *output = &session;

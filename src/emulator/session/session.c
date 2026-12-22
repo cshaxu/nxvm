@@ -151,6 +151,9 @@ static lib_bool emulator_session_arm_if_ready(emulator_session *session)
 static lib_bool emulator_session_apply_result(emulator_session *session,
     const emulator_session_command_result *result)
 {
+    if (result->set_content_policy &&
+        emulator_ui_set_content_policy(session->ui, result->content_policy) != LIB_STATUS_OK)
+        return LIB_FALSE;
     if (result->release_window_mouse &&
         emulator_ui_release_window_mouse(session->ui) != LIB_STATUS_OK) return LIB_FALSE;
     if ((result->text[0] != '\0' || (result->detail != LIB_NULL && result->detail[0] != '\0')) &&
@@ -221,6 +224,13 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
 {
     emulator_session_command_result result;
     emulator_session_machine_state state = session->state.monitor_actual;
+    if (event->type == KVM_EVENT_WINDOW_VIEWPORT_CHANGED) {
+        kvm_window_viewport viewport;
+        if (emulator_ui_get_viewport(session->ui, event->source_identity, &viewport) &&
+            session->command.note_viewport)
+            session->command.note_viewport(session->command.context, &viewport);
+        return LIB_TRUE;
+    }
     if (event->type == KVM_EVENT_WINDOW_CLOSE) {
         emulator_session_state_note_window_close(&session->state);
         if (state != EMULATOR_SESSION_MACHINE_RUNNING ||
@@ -240,6 +250,28 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
         emulator_session_deliver_machine_input, session->machine);
 }
 
+static lib_bool emulator_session_complete_runtime(emulator_session *session,
+    emulator_session_machine_state completed)
+{
+    emulator_session_command_result result;
+    lib_bool initial_stopped = session->state.monitor_actual == EMULATOR_SESSION_MACHINE_INIT &&
+        completed == EMULATOR_SESSION_MACHINE_STOPPED;
+    emulator_session_clear_result(&result);
+    if (!initial_stopped)
+        session->command.note_runtime(session->command.context,
+            session->state.monitor_actual, completed, &result);
+    if (completed == EMULATOR_SESSION_MACHINE_STOPPED ||
+        completed == EMULATOR_SESSION_MACHINE_RESET_COMPLETED ||
+        completed == EMULATOR_SESSION_MACHINE_ERROR) {
+        result.set_content_policy = LIB_TRUE;
+        result.content_policy = KVM_WINDOW_CONTENT_FIXED;
+    }
+    emulator_session_state_note_runtime(&session->state, completed);
+    if (completed != EMULATOR_SESSION_MACHINE_INIT)
+        session->pending_request = EMULATOR_SESSION_REQUEST_NONE;
+    return initial_stopped || emulator_session_apply_result(session, &result);
+}
+
 static lib_bool emulator_session_process_completed(emulator_session *session,
     const emulator_session_event *event)
 {
@@ -249,17 +281,7 @@ static lib_bool emulator_session_process_completed(emulator_session *session,
     if (event->kind == EMULATOR_SESSION_EVENT_FRAME_COMPLETED)
         return emulator_session_drive(session);
     if (event->kind == EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED) {
-        emulator_session_command_result result;
-        lib_bool initial_stopped = session->state.monitor_actual == EMULATOR_SESSION_MACHINE_INIT &&
-            event->value.runtime_state == EMULATOR_SESSION_MACHINE_STOPPED;
-        emulator_session_clear_result(&result);
-        if (!initial_stopped)
-            session->command.note_runtime(session->command.context,
-                session->state.monitor_actual, event->value.runtime_state, &result);
-        emulator_session_state_note_runtime(&session->state, event->value.runtime_state);
-        if (event->value.runtime_state != EMULATOR_SESSION_MACHINE_INIT)
-            session->pending_request = EMULATOR_SESSION_REQUEST_NONE;
-        if (!initial_stopped && !emulator_session_apply_result(session, &result))
+        if (!emulator_session_complete_runtime(session, event->value.runtime_state))
             return LIB_FALSE;
     } else if (event->kind == EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED) {
         if (event->value.component.component == EMULATOR_SESSION_EVENT_COMPONENT_WINDOW)

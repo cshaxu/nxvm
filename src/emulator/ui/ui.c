@@ -14,6 +14,7 @@ struct emulator_ui {
     lib_console *monitor;
     console_broker *broker;
     kvm_window *window;
+    kvm_window_content_policy content_policy;
     kvm_console *console;
     emulator_ui_options options;
     lib_atomic_u32 run_generation;
@@ -124,7 +125,9 @@ static lib_status emulator_ui_create_window(emulator_ui *ui, emulator_ui_state s
     lib_atomic_i32_store_explicit(&ui->window_live, 1,
         LIB_MEMORY_ORDER_SEQ_CST);
     ui->window_delivered_frame_sequence = 0u;
-    return status;
+    if (ui->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE)
+        return kvm_window_set_content_policy(ui->window, ui->content_policy);
+    return LIB_STATUS_OK;
 }
 
 static lib_status emulator_ui_create_console(emulator_ui *ui)
@@ -334,6 +337,24 @@ lib_status emulator_ui_publish_frame(emulator_ui *ui, kvm_frame_exchange *frames
         ui->window_delivered_frame_sequence = sequence;
     }
     return LIB_STATUS_OK;
+}
+
+lib_status emulator_ui_set_content_policy(emulator_ui *ui, kvm_window_content_policy policy)
+{
+    if (ui->content_policy == policy) return LIB_STATUS_OK;
+    if (ui->window) {
+        lib_status status = kvm_window_set_content_policy(ui->window, policy);
+        if (status != LIB_STATUS_OK) return status;
+    }
+    ui->content_policy = policy;
+    return LIB_STATUS_OK;
+}
+
+lib_bool emulator_ui_get_viewport(emulator_ui *ui, lib_u64 source_identity,
+    kvm_window_viewport *out_viewport)
+{
+    return ui->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE &&
+        kvm_window_get_viewport(ui->window, source_identity, out_viewport);
 }
 
 lib_status emulator_ui_release_window_mouse(emulator_ui *ui)
