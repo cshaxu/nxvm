@@ -99,7 +99,7 @@ function measure(values) {
     check(lookup.status === 0, lookup.error?.message || lookup.stderr || 'Verified headless-run lookup failed');
     const supervisor = lookup.stdout.trim();
     fs.mkdirSync(output, {recursive:true});
-    const scratch = fs.mkdtempSync(path.join(output, 'process-times-'));
+    const scratch = require('../shared/workspace.js').fixture('process-times');
     const records = [];
     try {
         let invocation = 0;
