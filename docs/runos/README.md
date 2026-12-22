@@ -193,9 +193,9 @@ already include it. Run it again to stop listening. Remove it from
 Startup to disable automatic launch.
 
 Press **Ctrl+Alt+A** in the running VM window after login. Drag the
-window and release. RunGuest selects the largest available 32-bit mode
-that fits, with 640x480 as the minimum. Other modes are 800x600,
-1024x768, 1280x1024 and 1920x1080. The video timer checks once per
+window and release. RunGuest requests the actual client size at 32 bits
+per pixel, clamped per axis from 640x480 to 1920x1080. Maximize keeps
+the same window. The five standard VBE modes remain available. The video timer checks once per
 second. Allow an additional desktop repaint. Press **Ctrl+Alt+A** again
 to return to fixed presentation at the current mode. No resolution
 preference is saved. Without the add-on only the host image can resize.

@@ -18,9 +18,9 @@ typedef struct adapter {
     ULONG capacity;
     BOOLEAN coherent;
     PVOID surface;
-    ULONG views, preferred, current, count;
-    VIDEO_MODE_INFORMATION modes[limit];
-    USHORT numbers[limit];
+    ULONG views, preferred, current, count, standard;
+    VIDEO_MODE_INFORMATION modes[limit + 2];
+    USHORT numbers[limit + 2];
 } adapter;
 
 static VP_STATUS NTAPI find_adapter(PVOID context, PVOID unused, PWSTR args,
@@ -70,9 +70,8 @@ static BOOLEAN query(transfer *t, ULONG function, ULONG bx, ULONG cx, ULONG size
         !t->bios.Int10ReadMemory(ctx, t->seg, t->off, t->bytes, size);
 }
 
-static void add_mode(adapter *card, const runvid_mode *m)
+static void define_mode(adapter *card, ULONG i, const runvid_mode *m)
 {
-    ULONG i = card->count++;
     card->numbers[i] = m->number;
     card->modes[i] = (VIDEO_MODE_INFORMATION){
         sizeof(VIDEO_MODE_INFORMATION), i, m->width, m->height, m->pitch, 1, 32, 60, 320, 240,
@@ -108,7 +107,7 @@ static BOOLEAN enumerate(adapter *card, transfer *t)
         runvid_mode m;
         if (query(t, 0x4f01, 0, list[i], 256) &&
             runvid_describe(&m, list[i], t->bytes, version, capacity) &&
-            m.base == card->pixels.LowPart) add_mode(card, &m);
+            m.base == card->pixels.LowPart) define_mode(card, card->count++, &m);
     }
     return card->count != 0;
 }
@@ -147,7 +146,7 @@ static BOOLEAN register_modes(adapter *card)
         USHORT x = regs.Ecx & 4095, y = (regs.Ecx >> 12) & 4095;
         if (!x || !y || (ULONG)x * y * 4 > card->capacity) return FALSE;
         runvid_mode mode = {(USHORT)regs.Ebx, x, y, (USHORT)(x * 4), regs.Edx};
-        add_mode(card, &mode);
+        define_mode(card, card->count++, &mode);
         timing = regs.Edi;
     }
     if (!card->count) return FALSE;
@@ -186,6 +185,7 @@ static BOOLEAN NTAPI initialize(PVOID context)
 {
     adapter *card = context;
     if (!discover(context)) return FALSE;
+    card->standard = card->count;
     if (card->hint) {
         card->viewport = ~0u;
         VideoPortStartTimer(context);
@@ -224,9 +224,28 @@ static VP_STATUS map_pixels(adapter *card, PVIDEO_REQUEST_PACKET request)
     return NO_ERROR;
 }
 
+/* Refresh only at the start of a mode query. Keep the active index
+ * intact until Framebuf has finished switching to the new surface. */
+static void offer_viewport(adapter *card)
+{
+    if (!card->hint) return;
+    ULONG hint = VideoPortReadPortUlong(card->hint + 3);
+    if (!(hint & 0x80000000u)) return;
+    ULONG size = runvid_size(hint & 0x7fffffffu);
+    USHORT x = (USHORT)size, y = size >> 16;
+    for (ULONG i = 0; i < card->count; ++i)
+        if (card->modes[i].VisScreenWidth == x && card->modes[i].VisScreenHeight == y)
+            return;
+    ULONG slot = card->standard + (card->current == card->standard);
+    runvid_mode custom = {0, x, y, (USHORT)(x * 4), card->pixels.LowPart};
+    define_mode(card, slot, &custom);
+    if (slot == card->count) ++card->count;
+}
+
 static VP_STATUS dispatch(adapter *card, PVIDEO_REQUEST_PACKET request)
 {
     VIDEO_MODE_INFORMATION *modes = card->modes;
+    if (request->IoControlCode == IOCTL_VIDEO_QUERY_NUM_AVAIL_MODES) offer_viewport(card);
     VIDEO_NUM_MODES count = {card->count, sizeof(modes[0])};
     switch (request->IoControlCode) {
     case IOCTL_VIDEO_QUERY_NUM_AVAIL_MODES:
@@ -255,6 +274,13 @@ static VP_STATUS dispatch(adapter *card, PVIDEO_REQUEST_PACKET request)
         ULONG flags = ((PVIDEO_MODE)request->InputBuffer)->RequestedMode;
         ULONG index = flags & ~(VIDEO_MODE_MAP_MEM_LINEAR | VIDEO_MODE_NO_ZERO_MEMORY);
         if (index >= card->count) return ERROR_INVALID_PARAMETER;
+        if (index >= card->standard) {
+            ULONG mode = modes[index].VisScreenWidth | (modes[index].VisScreenHeight << 12) | (32u << 24);
+            VideoPortWritePortUlong(card->hint, mode | ((flags & VIDEO_MODE_NO_ZERO_MEMORY) ? 0 : 0x80000000u));
+            if (VideoPortReadPortUlong(card->hint) != mode) return ERROR_INVALID_FUNCTION;
+            card->current = index;
+            return NO_ERROR;
+        }
         VIDEO_X86_BIOS_ARGUMENTS regs = {0};
         regs.Eax = 0x4f02;
         regs.Ebx = card->numbers[index] | 0x4000;

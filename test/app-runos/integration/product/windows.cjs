@@ -35,7 +35,7 @@ async function main() {
     assert(['sp2', 'native'].includes(kind));
     const sp2 = kind === 'sp2';
     const source = sp2 ? path.join(media, 'win2k_installed.vhd') : dos;
-    const expected = sp2 ? '758b74b47cd9136ed2de4c8e076fd0de96cfd2640d29bcfb4c8a6fc2543a72c8' : dosHash;
+    const expected = sp2 ? '790aea44e80032b7dfc1cfcf594ec8ca63f192f6c31b4942106a1a5fcae74c01' : dosHash;
     await verifyDisk(source, expected);
     fs.writeFileSync(path.join(work, 'runos.ini'),
         '[media]\nfixed_disk0=' + source + '\nfixed_disk0_mode=overlay\n');

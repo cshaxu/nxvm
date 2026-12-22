@@ -124,32 +124,24 @@ before alignment, leaving 94208 bytes in 8 MiB. No promise for 1080p.
 
 ## Window-following desktop
 
-Owner requirement for subsequent host integration. Prove actual guest
-dimensions independently from scaling. Keep this separate from clean
-installation. [VirtualBox's comparable feature](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/guestadditions.html)
-also uses guest cooperation.
+Ctrl+Alt+A changes the running session policy. The shared window owns
+placement, sizing and input mapping. While its viewport is active,
+RunOS renders intermediate text frames in the same window. An NT5
+mode reset must not destroy the window and lose its maximized state.
 
-- Frozen lib/kvm-window/win32/component.c handles WM_SIZE internally and
-  enforces aspect. Current public window and emulator UI interfaces lack
-  a free-resize client-pixel event. Request an opt-in upstream SoftPC
-  contract for physical client extent, user versus programmatic resize,
-  free aspect and preserving the client when the frame size changes.
-  Preserve existing App defaults. No private HWND hook or second window.
-- On user drag, fit the last valid frame and invert that same viewport
-  for input. Coalesce to the last stable nonzero client extent on release
-  or settled snap, DPI or full-screen changes. Ignore minimize and
-  self-generated resizes. Machine owns pending generation and completion.
-  Never mutate VRAM geometry behind Windows.
-- First test stock guest behavior. For supported modes, an optional future
-  guest helper could consume size hints through an approved transport,
-  enumerate modes, test and apply a temporary change through
-  [ChangeDisplaySettingsEx](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-changedisplaysettingsexw).
-  Confirm with guest state and a matching painted frame. Only a capable
-  enhanced driver can promise arbitrary safe dimensions beyond the list.
-  No helper dependency for startup. No automatic helper installation.
-- Prefer exact fit, else aspect-compatible supported fit with explicit
-  reporting. Scaling alone is fallback. Preserve exclusive games, setup,
-  text and VGA modes. Cancel stale requests on reset or disconnect.
-  Verify drag storms, snap, restore, DPI, guest refusal and guest-initiated
-  mode switches. Record requested and achieved sizes, latency to first
-  matching paint, stale events, pointer accuracy and idle cost.
+The host limits the settled client extent to 1920 by 1080. RunVid
+and RunGuest clamp each axis to a minimum of 640 by 480. The driver
+keeps five VBE modes and offers up to two temporary 32-bit modes on
+RunOS. Preserve the active slot while defining the next one. Standard
+modes use VBE. Custom modes use the existing BAR1 scanout port with
+packed 32-bit rows. Both draw to the same directly mapped BAR0.
+
+RunGuest requests a session-only switch. The system can retain an
+older mode list until enumeration. Check the native dimensions after
+leaving adaptive mode, the painted frame and the window handle across
+maximize, restore and repeated resizing. Do not count host scaling as
+a guest switch. The basic VGA and VBE paths require no helper.
+
+Keep testing drag bursts, snap, DPI, pointer mapping, guest refusal,
+exclusive applications, guest-initiated changes and idle cost as the
+platform expands. Preserve setup, text and VGA without the add-on.

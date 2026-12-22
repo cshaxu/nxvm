@@ -4,24 +4,22 @@
 
 static LONG resize(DWORD size)
 {
+    size = runvid_size(size);
     DEVMODEW mode = {.dmSize = sizeof(mode)};
     if (!EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &mode))
         return DISP_CHANGE_FAILED;
     const DWORD width = mode.dmPelsWidth, height = mode.dmPelsHeight;
-    runvid_mode modes[32];
-    DWORD count = 0;
-    for (DWORD i = 0; count < 32 && EnumDisplaySettingsW(NULL, i, &mode); ++i) {
-        if (mode.dmBitsPerPel != 32 || mode.dmDisplayFrequency != 60) continue;
-        modes[count++] = (runvid_mode){.width = mode.dmPelsWidth, .height = mode.dmPelsHeight};
-    }
-    if (!count) return DISP_CHANGE_BADMODE;
-    const runvid_mode *next = &modes[runvid_fit(modes, count, LOWORD(size), HIWORD(size))];
-    if (width == next->width && height == next->height) return DISP_CHANGE_SUCCESSFUL;
+    if (width == LOWORD(size) && height == HIWORD(size)) return DISP_CHANGE_SUCCESSFUL;
     DEVMODEW request = {
         .dmSize = sizeof(request),
         .dmFields = DM_PELSWIDTH | DM_PELSHEIGHT | DM_BITSPERPEL,
-        .dmPelsWidth = next->width, .dmPelsHeight = next->height, .dmBitsPerPel = 32
+        .dmPelsWidth = LOWORD(size), .dmPelsHeight = HIWORD(size), .dmBitsPerPel = 32
     };
+    /* Enumerate through the end to refresh NT5. The returned snapshot
+     * can lag one resize, so request the viewport itself. */
+    for (DWORD i = 0; EnumDisplaySettingsW(NULL, i, &mode); ++i) {
+        /* The end-of-list query releases the previous snapshot. */
+    }
     const LONG result = ChangeDisplaySettingsW(&request, 0);
     if (result == DISP_CHANGE_SUCCESSFUL) {
         /* Windows 2000 may leave the taskbar at its old coordinates even
