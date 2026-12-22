@@ -61,7 +61,7 @@ lib_status integration_ini_session_restart(integration_ini_session *session)
     x86_nxvm_product_machine composed = {0};
     lib_status status;
 
-    if (session == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (session == LIB_NULL || !session->request.file_name[0]) return LIB_STATUS_INVALID_ARGUMENT;
     status = integration_ini_session_release(session);
     if (status != LIB_STATUS_OK) return status;
     status = x86_nxvm_product_compose_machine(&vm_app_machine, &session->request, &composed);

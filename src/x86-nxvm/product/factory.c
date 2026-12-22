@@ -20,9 +20,7 @@ lib_status x86_nxvm_product_configure_machine(const x86_nxvm_product_machine_bin
 
     if (out_config == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_set(out_config, 0, sizeof(*out_config));
-    if (binding == LIB_NULL || request == LIB_NULL ||
-        (lib_text_compare((const char *)request->display, "console") != 0 &&
-         lib_text_compare((const char *)request->display, "window") != 0))
+    if (binding == LIB_NULL || request == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     out_config->cpu_profile = binding->cpu;
     out_config->fpu_profile = binding->fpu;
@@ -162,12 +160,6 @@ lib_status x86_nxvm_product_configure_ui(const x86_nxvm_product_request *request
     x86_ibmpc_product_ui_options *out_ui)
 {
     if (request == LIB_NULL || out_ui == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    if (lib_text_compare((const char *)request->display, "console") == 0)
-        out_ui->display = EMULATOR_SESSION_DISPLAY_CONSOLE;
-    else if (lib_text_compare((const char *)request->display, "window") == 0)
-        out_ui->display = EMULATOR_SESSION_DISPLAY_WINDOW;
-    else
         return LIB_STATUS_INVALID_ARGUMENT;
     out_ui->console_control = request->console_control != 0 ? LIB_TRUE : LIB_FALSE;
     return LIB_STATUS_OK;

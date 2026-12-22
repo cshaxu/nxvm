@@ -61,15 +61,15 @@ lib_status x86_nxvm_product_ini_load(const lib_u8 *path, x86_nxvm_product_reques
     lib_size length = lib_text_length((const char *)path);
     valid = valid && length >= 8u &&
         lib_text_compare((const char *)path + length - 8u, "nxvm.ini") == 0;
-    *request = (x86_nxvm_product_request){.display = "window"};
+    *request = (x86_nxvm_product_request){.console_control = LIB_TRUE};
     return reject_configuration ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
 lib_status x86_nxvm_product_configure_ui(const x86_nxvm_product_request *request,
     x86_ibmpc_product_ui_options *ui)
 {
-    valid = valid && lib_text_compare((const char *)request->display, "window") == 0;
-    *ui = (x86_ibmpc_product_ui_options){.display = EMULATOR_SESSION_DISPLAY_WINDOW};
+    valid = valid && request->console_control;
+    *ui = (x86_ibmpc_product_ui_options){.console_control = LIB_TRUE};
     return LIB_STATUS_OK;
 }
 

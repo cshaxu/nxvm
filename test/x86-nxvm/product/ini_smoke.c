@@ -30,7 +30,7 @@ static lib_bool parse(lib_u8 *text, x86_nxvm_product_request *request)
 lib_i32 main(void)
 {
     static lib_u8 valid[] =
-        "[machine]\nmemory_kib=640\n[presentation]\ndisplay=window\n"
+        "[machine]\nmemory_kib=640\n[presentation]\n"
         "console_control=1\n[media]\nfloppy0=boot.img|overlay\n"
         "floppy1=C:/owner/second.img|readonly\nfixed_disk0=disk.img|direct\n"
         "fixed_disk1=backup.img|readonly\n";
@@ -64,7 +64,7 @@ lib_i32 main(void)
         lib_memory_compare(&request, &cleared_request, sizeof(request)) ||
         x86_nxvm_product_ini_load((const lib_u8 *)"product.ini", LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT ||
         !parse(valid, &request) || request.memory_bytes != 640u * 1024u ||
-        !text_equal(request.display, "window") || !request.console_control ||
+        !request.console_control ||
         request.floppy_count != 2u || request.fixed_disk_count != 2u ||
         !text_equal(request.floppy[0u], "unit-root/boot.img") ||
         !text_equal(request.floppy[1u], "C:/owner/second.img") ||

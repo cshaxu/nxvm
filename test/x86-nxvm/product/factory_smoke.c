@@ -101,7 +101,7 @@ lib_i32 main(void)
         .initial_speed = X86_NXVM_MACHINE_SPEED_TURBO,
         .floppy_format = X86_NXVM_MACHINE_FLOPPY_FORMAT_1200K, .bios_count = 2u, .prepare = prepare,
         .context = &attachments, .attach_context = attach_context};
-    x86_nxvm_product_request request = {.display = "console", .floppy = {"disk"},
+    x86_nxvm_product_request request = {.floppy = {"disk"},
         .floppy_count = 1u, .floppy_mode = {LIB_STORAGE_MEDIUM_READONLY},
         .fixed_disk = {"hard"}, .fixed_disk_count = 1u,
         .fixed_disk_mode = {LIB_STORAGE_MEDIUM_OVERLAY}, .memory_bytes = 1024u};

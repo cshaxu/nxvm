@@ -66,7 +66,6 @@ function guest() {
     const target = path.join(work, path.basename(binary));
     fs.copyFileSync(binary, target);
     const ini = fs.readFileSync(base + '.ini', 'utf8')
-        .replace(/display=(window|console)/, 'display=' + (mode === 'window' ? 'window' : 'console'))
         .replaceAll('../../../nxvm-assets', media.replaceAll('\\', '/'))
         .replace('console_control=0', mode === 'dos' ? 'console_control=0' : 'console_control=1');
     const config = path.join(work, owner + '.ini');

@@ -137,7 +137,6 @@ lib_status x86_nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *nam
     lib_u8 *cursor;
     lib_u8 section[16] = {0};
     lib_bool memory_seen = LIB_FALSE;
-    lib_bool display_seen = LIB_FALSE;
     lib_bool console_control_seen = LIB_FALSE;
 
     if (out_request == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -146,8 +145,6 @@ lib_status x86_nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *nam
         return LIB_STATUS_INVALID_ARGUMENT;
     if (!x86_nxvm_product_ini_copy(request.file_name, sizeof(request.file_name), name))
         return LIB_STATUS_INVALID_ARGUMENT;
-    (void)x86_nxvm_product_ini_copy(request.display, sizeof(request.display),
-        (const lib_u8 *)"console");
     request.floppy_mode[0u] = LIB_STORAGE_MEDIUM_OVERLAY;
     request.floppy_mode[1u] = LIB_STORAGE_MEDIUM_OVERLAY;
     request.fixed_disk_mode[0u] = LIB_STORAGE_MEDIUM_OVERLAY;
@@ -180,13 +177,6 @@ lib_status x86_nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *nam
             if (memory_seen || !x86_nxvm_product_ini_memory(value, &request.memory_bytes))
                 return LIB_STATUS_INVALID_ARGUMENT;
             memory_seen = LIB_TRUE;
-        } else if (lib_text_compare((const char *)section, "presentation") == 0 &&
-            lib_text_compare((const char *)key, "display") == 0) {
-            if (display_seen || (lib_text_compare((const char *)value, "console") != 0 &&
-                lib_text_compare((const char *)value, "window") != 0) ||
-                !x86_nxvm_product_ini_copy(request.display, sizeof(request.display), value))
-                return LIB_STATUS_INVALID_ARGUMENT;
-            display_seen = LIB_TRUE;
         } else if (lib_text_compare((const char *)section, "presentation") == 0 &&
             lib_text_compare((const char *)key, "console_control") == 0) {
             if (console_control_seen) return LIB_STATUS_INVALID_ARGUMENT;

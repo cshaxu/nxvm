@@ -31,6 +31,13 @@ function owner(file) {
 }
 
 function resolve(files, file, name) {
+    // Lib configures os_* aliases from the selected platform declarations.
+    const native = /^lib\/types\/os_(\w+_interface\.h)$/.exec(name);
+    if (native) {
+        const platform = file.includes('/linux/') ? 'linux' : 'win32';
+        const header = 'src/lib/types/' + platform + '/' + native[1];
+        return files.has(header) ? header : undefined;
+    }
     const roots = [path.dirname(file), '.', 'src', 'test'];
     roots.push('src/' + file.split('/')[1], 'src/x86-core-base/machine');
     for (const root of roots) {

@@ -11,7 +11,6 @@
 
 typedef struct x86_nxvm_product_request {
     lib_u8 file_name[X86_NXVM_PRODUCT_REQUEST_PATH_MAX];
-    lib_u8 display[16];
     lib_i32 console_control;
     lib_u8 floppy[X86_NXVM_PRODUCT_REQUEST_MEDIA_SLOT_COUNT][X86_NXVM_PRODUCT_REQUEST_PATH_MAX];
     lib_u8 fixed_disk[X86_NXVM_PRODUCT_REQUEST_MEDIA_SLOT_COUNT][X86_NXVM_PRODUCT_REQUEST_PATH_MAX];

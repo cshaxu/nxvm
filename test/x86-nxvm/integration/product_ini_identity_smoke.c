@@ -44,7 +44,7 @@ int main(int argc, char **argv)
     static const char *const names[] = {
         PC_TEST_INI_5160, PC_TEST_INI_5170, PC_TEST_INI_NXVM};
     static const char valid[] =
-        "[presentation]\ndisplay=window\nconsole_control=1\n[media]\n";
+        "[presentation]\nconsole_control=1\n[media]\n";
     static const char *const commands[] = {
         "info\r", "speed\r", "speed turbo\r", "speed standard\r", "help\r", "exit\r"};
     static const char *const markers[] = {
