@@ -87,3 +87,28 @@ installed digests rechecked after delivery.
    rejects a stale source and confirms single consumption. Both Session
    and UI tests passed. No new process. Shared delta +446/-73 over 19
    files including manifests. RunOS source and test delta +21/-21.
+
+## S2 admission
+
+P1 corrective admission, runos P2 suspend selector, Shared P3 exact import, NXVM P4 pin, separate release owners and NXVM closure.
+
+### M5 T608 S2 peer library refresh
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after T608 S1 d554d0688 by owner request. |
+| Admission And Approval | Owner approves unchanged import of the S12 audited peer snapshot. |
+| Objective | Adopt c2ebfb5d presentation, PCM, console and MIDI fixes at identical paths. |
+| Non-goals | No later peer changes, guest negotiation, automatic App adoption, new queues, release version change or Linux builds. |
+| Reference Baseline | 56d5a2cda and [task record](../history/M5-T608-viewport.md). |
+| Candidate Proposal | [Viewport contract](../history/M5-T608-viewport-proposal.md). |
+| Files And ABI Surface | Shared Lib and Emulator source and matching tests. Rebuild Session consumers. NXVM pin and records. NXVM, MyNES, MyRaidenII and runos own their publications. |
+| Applicable Rules | [Guide](../README.md), contributing, execution, architecture, coding, documentation and source policy. |
+| Verification | Compare eight trees, manifests and changed API references. One full Windows delivery across both ABIs and x64 integrations. |
+| Expected Markers | Fixed default, adaptive coalescing, pending consumption during drag, freeze withdrawal and source isolation. |
+| Asset Needs | Existing assets only, 275 GiB free floor, stable slots. |
+| Reporting Requirements | Snapshot and final trees, seven checks, timing, receipts, cleanup and verified remote. |
+| Stop Conditions | Unreviewed drift, stale consumer, space pressure or failed qualification. |
+| Exit Criteria | 17 releases and preview, closed review, clean master and verified push. |
+| Original Owner Request | Append S2 to T608 to synchronize the reviewed trees and return to RunOS S13. |
+| Similar-Issue Sweep | Window platforms, UI, Session, providers, test doubles and manifests. |
