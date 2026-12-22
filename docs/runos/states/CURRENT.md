@@ -46,15 +46,27 @@ One XP S9 includes mouse response and pacing. After T23, keep WHP
 execution before native devices, then paired performance and M1 exit.
 No numbers reserved or delivery credit transferred. Resume T23 S9.
 
-## Suspended packet
+## Active packet
 
-NXVM T608 S5 owns full qualification. Restore the selector when RunOS resumes.
+### M1 T25 S16 focus retention
+
+Identifier Mode: Continuing T25 after S15 and NXVM T608 S7 adc03da77.
+Owner requests retaining valid mouse capture on RunOS focus loss.
+P1 admit, P2 select the UI option, check native input and publish,
+P3 evidence. Scope RunOS controls, native product integration, UI
+and task records. No ABI, shared tree, INI or guest changes. S8 pending.
+Use guide, shared execution, architecture and coding, UI, source policy,
+[display](../etc/display-firmware.md) and [S15](../history/M1-T25-native.md#s15-event-driven-viewport).
+Check all capture paths and stale release expectations. RunOS full
+Windows delivery, focus loss after Shift, lowercase echo with retained
+capture, explicit release, frozen identity, preview digest and remote.
+Stop on ownership or coverage drift. Report timing, size and limitations.
 
 [T25 S15 event-driven viewport](../history/M1-T25-native.md#s15-event-driven-viewport) closed after 9b64ba335. S8 pending.
 
 [T25 S14 dynamic desktop](../history/M1-T25-native.md#s14-dynamic-desktop) closed after 72101a153. Both NT5 installed disks updated. S8 pending.
 
-[T25 S13 interactive resolution](../history/M1-T25-native.md#s13-interactive-resolution) delivered after 1be7d6c24. Owner approved both installed add-ons. Ctrl+Alt+A toggles adaptive presentation. S8 remains pending.
+[T25 S13 interactive resolution](../history/M1-T25-native.md#s13-interactive-resolution) delivered after 1be7d6c24. Owner approved both installed add-ons. T608 S7 superseded the toggle with automatic Adaptive. S8 remains pending.
 
 [T25 S12 peer audit](../history/M1-T25-native.md#s12-peer-library-audit) closed after 5c1df3c9e. Candidate c2ebfb5d is suitable for unchanged import. T608 S2 synchronized at 34611574a. S8 pending.
 
