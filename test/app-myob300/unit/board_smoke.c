@@ -1,4 +1,4 @@
-#include "lib/kvm-base/window_frame_interface.h"
+#include "kvm/base/window_frame_interface.h"
 #include "lib/types/memory_interface.h"
 #include "app-myob300/ob300_board_interface.h"
 #include "app-myob300/ob300_card.h"
@@ -392,7 +392,7 @@ static void test_input(x86_core_machine *core, x86_nxvm_board_state *board,
         oem_mouse_irq, sizeof(oem_mouse_irq)) == LIB_STATUS_OK);
     write_port(core, 0x238u, 0x08u);
     write_port(core, 0x23bu, 0x30u);
-    myob300_board_receive_mouse(profile, 5, 3, BASE_MOUSE_BUTTON_LEFT);
+    myob300_board_receive_mouse(profile, 5, 3, LIB_MOUSE_BUTTON_LEFT);
     expect_input(core, 0x502u, 0xecu);
     expect_port(core, 0x239u, 0x0fu);
     expect_port(core, 0x23au, 0x07u);
@@ -812,7 +812,7 @@ static void test_machine(const lib_u8 *card)
         .port = 0xedu, .bytes = 1u};
     kvm_input_event power = {.type = KVM_EVENT_KEY, .source_identity = 1u,
         .data.key = {.key = 'O', .scan_code = 0x18u, .pressed = LIB_TRUE}};
-    const lib_u8 chord = BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT;
+    const lib_u8 chord = LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT;
 
     driver.deliver_input(driver.context, &power);
     power.data.key.modifiers = chord;
@@ -832,7 +832,7 @@ static void test_machine(const lib_u8 *card)
     lib_test_assert(machine_debug(&driver, power_sense).value == 0u);
 
     driver.deliver_input(driver.context, &(kvm_input_event){.type = KVM_EVENT_KEY,
-        .data.key = {.key = BASE_KEY_F13, .pressed = LIB_TRUE}});
+        .data.key = {.key = LIB_KEY_F13, .pressed = LIB_TRUE}});
     lib_test_assert(machine_debug(&driver, power_sense).value == 0u);
     (void)machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
         .port = 0xecu, .address = 0x35u, .bytes = 1u});

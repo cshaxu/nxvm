@@ -1,8 +1,8 @@
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "probe.h"
 #include "emulator/machine/machine_interface.h"
-#include "lib/kvm-window/window_interface.h"
+#include "kvm/window/window_interface.h"
 #include "lib/types/win32/clock_interface.h"
 
 typedef struct session {
@@ -100,7 +100,7 @@ static void publish(void *owner, lib_u32 sequence, lib_bool graphics, lib_u32 ge
 static lib_bool sink(void *owner, const kvm_input_event *event)
 {
     session *s = owner;
-    if (event->type == KVM_EVENT_WINDOW_ACK) lib_test_assert(SetEvent(s->ack));
+    if (event->type == KVM_EVENT_ACK) lib_test_assert(SetEvent(s->ack));
     return LIB_TRUE;
 }
 

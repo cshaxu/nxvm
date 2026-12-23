@@ -1,5 +1,5 @@
-#include "lib/kvm-base/window_frame_interface.h"
-#include "lib/kvm-base/console_frame_interface.h"
+#include "kvm/base/window_frame_interface.h"
+#include "kvm/base/console_frame_interface.h"
 #include "lib/types/memory_interface.h"
 #include "../../../x86-nxvm/machine/support/session_checks_interface.h"
 #include "../../support/profile_interface.h"

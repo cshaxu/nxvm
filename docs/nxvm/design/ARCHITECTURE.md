@@ -170,7 +170,9 @@ verification and acceptance; the task history retains the cutover sequence.
   App composition. Current records T540 acceptance and the next App cutover.
 - `emulator/machine` owns the shared execution/control protocol and paused-debug
   lease; `emulator/session` is the sole product-control reducer;
-  `emulator/ui` binds Lib KVM and the Console broker.
+  its presentation layer binds `kvm/session` and the Lib Console broker.
+  KVM owns window and console transport. Only guest text and interactive
+  monitor transitions request Console focus, never a graphics status banner.
 - `x86-debug/product` owns Debug CLI continuations; `x86-debug/xasm32` owns assembly and
   disassembly. Paused Debug operations go through Emulator Machine and the NXVM
   driver to Core, not a second machine path.

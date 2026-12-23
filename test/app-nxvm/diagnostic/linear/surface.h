@@ -1,7 +1,7 @@
 #ifndef NXVM_TEST_LINEAR_SURFACE_H
 #define NXVM_TEST_LINEAR_SURFACE_H
 
-#include "lib/kvm-base/window_frame_interface.h"
+#include "kvm/base/window_frame_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 
 enum { DISPLAY_BASE = 0x100000, DISPLAY_BYTES = 8388608, DISPLAY_PAGES = DISPLAY_BYTES / 4096 };

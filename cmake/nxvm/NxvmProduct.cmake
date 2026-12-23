@@ -442,7 +442,6 @@ function(pc_product_binding)
         x86-ibmpc-product
         x86-nxvm-product
         emulator-session
-        emulator-ui
         x86-debug-product
         x86-debug-xasm32
         ${pc_prefix}vm-profile-selected
@@ -2287,7 +2286,6 @@ set(PROJECT_DIRECT_COMPILATION_PRODUCTION_TARGETS
     x86-nxvm-machine-media
     emulator-session
     vm-app
-    emulator-ui
     vm-product-entry
     x86-nxvm-product-exact
     x86-nxvm-machine

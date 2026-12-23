@@ -38,15 +38,15 @@ foreach(required
     "x86_debug_open"
     "x86_nxvm_machine_debug_execute"
     "emulator_product_compose_ui"
-    "emulator_ui_create"
-    "emulator_ui_destroy")
+    "emulator_presentation_create"
+    "emulator_presentation_destroy")
     string(FIND "${composition_source}\n${product_source}\n${debug_source}" "${required}" debug_position)
     if(debug_position EQUAL -1)
         message(FATAL_ERROR "Console debugger callback lost required behavior: ${required}")
     endif()
 endforeach()
 
-foreach(forbidden "emulator_ui_create(" "emulator_ui_destroy(")
+foreach(forbidden "emulator_presentation_create(" "emulator_presentation_destroy(")
     string(FIND "${product_source}" "${forbidden}" product_ui_position)
     if(NOT product_ui_position EQUAL -1)
         message(FATAL_ERROR "Product retains Common UI lifetime ownership: ${forbidden}")

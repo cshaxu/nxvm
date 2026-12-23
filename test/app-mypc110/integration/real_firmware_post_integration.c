@@ -1,7 +1,7 @@
 /* External, embedded-BIOS qualification; earlier observation modes remain
  * available for manual investigation through this same execution harness. */
-#include "lib/kvm-base/window_frame_interface.h"
-#include "lib/kvm-base/console_frame_interface.h"
+#include "kvm/base/window_frame_interface.h"
+#include "kvm/base/console_frame_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "app-mypc110/pc110_plan_interface.h"
@@ -977,7 +977,7 @@ int main(int argc, char **argv)
             mypc110_post_diagnostic_print_ports(&post_reset_trace);
             if (status != LIB_STATUS_OK) break;
             kvm_input_event key = {.type = KVM_EVENT_KEY,
-                .data.key = {.key = BASE_KEY_ENTER, .pressed = LIB_TRUE}};
+                .data.key = {.key = LIB_KEY_ENTER, .pressed = LIB_TRUE}};
             post_reset_trace.setup_input_deliveries = setup_input_count + 1u;
             power_driver.deliver_input(power_driver.context, &key);
             key.data.key.pressed = LIB_FALSE;
@@ -1284,7 +1284,7 @@ int main(int argc, char **argv)
                         lib_c_printf("PC110:INK:retirement-observation=on\n");
                     }
                     kvm_input_event key = {.type = KVM_EVENT_KEY,
-                        .data.key = {.key = BASE_KEY_ENTER, .pressed = LIB_TRUE}};
+                        .data.key = {.key = LIB_KEY_ENTER, .pressed = LIB_TRUE}};
                     power_driver.deliver_input(power_driver.context, &key);
                     key.data.key.pressed = LIB_FALSE;
                     power_driver.deliver_input(power_driver.context, &key);
@@ -1332,7 +1332,7 @@ int main(int argc, char **argv)
                 kvm_input_event point = {.type = KVM_EVENT_MOUSE,
                     .data.mouse = {.relative = LIB_FALSE,
                         .absolute_x = corners[corner][0], .absolute_y = corners[corner][1],
-                        .buttons = (os_inking_events & 1u) == 0u ? BASE_MOUSE_BUTTON_LEFT : 0u}};
+                        .buttons = (os_inking_events & 1u) == 0u ? LIB_MOUSE_BUTTON_LEFT : 0u}};
                 power_driver.deliver_input(power_driver.context, &point);
                 ++os_inking_events;
                 os_inking_next = executed + ((os_inking_events & 1u) != 0u ?
@@ -1480,7 +1480,7 @@ int main(int argc, char **argv)
                         setup_wake_pending = LIB_TRUE;
                     }
                     kvm_input_event key = {.type = KVM_EVENT_KEY,
-                        .data.key = {.key = BASE_KEY_F12, .pressed = LIB_TRUE}};
+                        .data.key = {.key = LIB_KEY_F12, .pressed = LIB_TRUE}};
                     power_driver.deliver_input(power_driver.context, &key);
                     key.data.key.pressed = LIB_FALSE;
                     power_driver.deliver_input(power_driver.context, &key);

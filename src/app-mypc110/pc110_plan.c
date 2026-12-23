@@ -434,7 +434,7 @@ static lib_bool mypc110_machine_handle_input(void *opaque, const kvm_input_event
         if ((plan->inking.control & 0xfeu) == 0x38u) {
             const lib_status status = mypc110_inking_sample(&plan->inking,
                 (lib_u8)plan->pen_x, (lib_u8)plan->pen_y,
-                (event->data.mouse.buttons & BASE_MOUSE_BUTTON_LEFT) != 0u);
+                (event->data.mouse.buttons & LIB_MOUSE_BUTTON_LEFT) != 0u);
             if (status != LIB_STATUS_OK && status != LIB_STATUS_INVALID_STATE)
                 (void)x86_core_machine_report_fault(plan->firmware.machine,
                     MYPC110_INKING_INPUT_FAULT | (lib_u32)status);
@@ -442,7 +442,7 @@ static lib_bool mypc110_machine_handle_input(void *opaque, const kvm_input_event
         /* The pointing stick and signature pad remain separate guest devices. */
         return LIB_FALSE;
     }
-    if (event->type != KVM_EVENT_KEY || event->data.key.key != BASE_KEY_F12)
+    if (event->type != KVM_EVENT_KEY || event->data.key.key != LIB_KEY_F12)
         return LIB_FALSE;
     const lib_status status = mypc110_pcic_set_resume_button(&plan->pcic,
         event->data.key.pressed);

@@ -297,7 +297,7 @@ lib_bool myob300_board_handle_power_input(myob300_board *board, const kvm_input_
         /* The first make decides the whole key lifetime, including repeats and
          * releases after the modifiers have changed. */
         board->power_binding =
-            event->data.key.modifiers == (BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT)
+            event->data.key.modifiers == (LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT)
                 ? MYOB300_POWER_BINDING_SWITCH : MYOB300_POWER_BINDING_ORDINARY;
         board->power_binding_source = event->source_identity;
     }

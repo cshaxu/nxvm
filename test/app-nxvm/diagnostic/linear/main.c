@@ -1,4 +1,4 @@
-#include "lib/kvm-base/window_frame_interface.h"
+#include "kvm/base/window_frame_interface.h"
 #include "lib/types/memory_interface.h"
 #include "probe.h"
 

@@ -11,8 +11,8 @@
 #include "lib/base/sync_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/types/file_interface.h"
-#include "lib/kvm-base/console_frame_interface.h"
-#include "lib/kvm-base/window_frame_interface.h"
+#include "kvm/base/console_frame_interface.h"
+#include "kvm/base/window_frame_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "x86-nxvm/chips/ct-vga/ct_vga_interface.h"
 #include "x86-core-base/machine/clock_interface.h"
@@ -666,7 +666,7 @@ int main(int argc, char **argv)
             .port = 0x15e2u, .bytes = 1u};
         kvm_input_event mouse = {.type = KVM_EVENT_MOUSE,
             .data.mouse = {.relative = LIB_TRUE, .delta_x = 3, .delta_y = -4,
-                .buttons = BASE_MOUSE_BUTTON_LEFT}};
+                .buttons = LIB_MOUSE_BUTTON_LEFT}};
         const lib_u8 expected_inking[] = {0x91u, 3u, 60u, 0x90u, 3u, 60u};
         if (driver.execute_debug(driver.context, &enable, sizeof(enable), &response,
                 sizeof(response), &response_bytes) != LIB_STATUS_OK) failed = 70;
@@ -728,7 +728,7 @@ int main(int argc, char **argv)
     }
     if (!failed) {
         kvm_input_event key = {.type = KVM_EVENT_KEY,
-            .data.key = {.key = BASE_KEY_F12, .pressed = LIB_TRUE}};
+            .data.key = {.key = LIB_KEY_F12, .pressed = LIB_TRUE}};
         const x86_debug_request refresh = {.operation = X86_DEBUG_READ_PORT,
             .port = 0x704u, .bytes = 1u};
         driver.deliver_input(driver.context, &key);

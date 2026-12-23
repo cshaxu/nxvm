@@ -1,5 +1,5 @@
 #include "app-myob300/ob300_mouse.h"
-#include "lib/base/input_interface.h"
+#include "lib/types/input_interface.h"
 #include <math.h>
 
 /* OEM arm geometry. The host plane uses four working units per panel
@@ -35,8 +35,8 @@ static lib_status myob300_mouse_read(void *owner, lib_u16 port,
     case 2u: *value = mouse->y & 0xffu; break;
     case 3u:
         *value = ((mouse->y & MYOB300_MOUSE_COUNTER_MASK) >> 8u) |
-            ((mouse->buttons & BASE_MOUSE_BUTTON_LEFT) == 0u ? MYOB300_MOUSE_LEFT_RELEASED : 0u) |
-            ((mouse->buttons & BASE_MOUSE_BUTTON_RIGHT) == 0u ? MYOB300_MOUSE_RIGHT_RELEASED : 0u);
+            ((mouse->buttons & LIB_MOUSE_BUTTON_LEFT) == 0u ? MYOB300_MOUSE_LEFT_RELEASED : 0u) |
+            ((mouse->buttons & LIB_MOUSE_BUTTON_RIGHT) == 0u ? MYOB300_MOUSE_RIGHT_RELEASED : 0u);
         x86_nxvm_board_pic_irq_source_deassert(mouse->irq);
         break;
     default: return LIB_STATUS_UNSUPPORTED;
@@ -96,7 +96,7 @@ static lib_i32 myob300_mouse_samples(lib_i32 delta, lib_i32 limit)
 
 lib_bool myob300_mouse_receive(myob300_mouse *mouse, lib_i32 dx, lib_i32 dy, lib_u32 buttons)
 {
-    const lib_u8 next_buttons = (lib_u8)(buttons & (BASE_MOUSE_BUTTON_LEFT | BASE_MOUSE_BUTTON_RIGHT));
+    const lib_u8 next_buttons = (lib_u8)(buttons & (LIB_MOUSE_BUTTON_LEFT | LIB_MOUSE_BUTTON_RIGHT));
     lib_u8 causes = next_buttons != mouse->buttons ? MYOB300_MOUSE_BUTTON_IRQ : 0u;
 
     mouse->arm_x = myob300_mouse_move(mouse->arm_x, dx, -312, 328);
