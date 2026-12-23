@@ -5,3 +5,4 @@ src/lib/console-broker/console.c	process-exclusive-console-lease	T531	lib/consol
 src/lib/kvm-base/component.c	process-wide-source-identity	T531	lib/kvm-base
 src/lib/kvm-window/win32/mouse.c	process-wide-native-mouse-registration-lock	T563	lib/kvm-window
 src/app-runos/firmware/acpi.c	process-single-machine-fwcfg-tables	T602	app-runos/firmware
+src/app-runos/product/main.c	process-single-machine-disk-ports-power	T27	app-runos/product
