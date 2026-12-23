@@ -80,6 +80,9 @@ structure, links and whitespace required before push.
 
 ### M1 T25 S21 joint release and performance
 
+[DMA repair](../history/M1-T25-native.md#dma-deadline-repair) through P13
+9c4a9262e. Keep S8 and S21 open on early XP, SP2 Start and display evidence.
+
 [Corrected release](../history/M1-T25-native.md#corrected-release) through P9 90a1ce909.
 VGA handoff, bank revocation and protected pointer tests passed.
 Both guests reached S5. Retain S8 and S21 holds for XP timing,

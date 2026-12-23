@@ -1616,3 +1616,61 @@ overwrote its own saved BAR. Separate palette scratch fixed the assertion,
 linear RGB and reset passed in 2.562 s. Removed 42, 23 and 20 owned
 files in three slot cleanups after exit, verified empty. Last free
 space 276.94 GiB. Keep S8 and S21 open. No automatic successor.
+
+### DMA deadline repair
+
+S21 P11 3759909c4, P12 8c8e05869, P13 9c4a9262e. The Machine budget
+for a pending IDE write was 100 us but a blocked VP could stay asleep
+until the next unrelated device edge. Keep the actual S4 write slice,
+use its budget for the high resolution wake, drain callbacks as before.
+No change to idle policy, DMA ordering, guest time, HAL or services.
+In the earlier XP diagnostic 532 write slices at 22-25 s consumed
+1973378 us, maximum 10785 us. After repair 542 at 21-23 s used 303445
+us, maximum 2792 us. Mean 3.71 to 0.56 ms. Different counts and times,
+not a controlled speedup. The late single resize settled in 113 ms.
+
+RunOS app run-b2088d7d-2720-41b4-8382-c79df7a464a3 failed guest-linear
+(47.753 s, status 6, last PC C9ED7 in retrace). The new protected
+probe read an overwritten scratch address as LFB. Use the retained
+mode descriptor at offset 40. No claim the recorded PC identifies
+that access. Resume run-f9001713-06ae-430a-842f-67d2b49825d8 rejected
+the changed assembly input. Standalone fixture initially collided
+with its own child name, distinct parent passed RGB/CF9 in 2.265 s.
+16-bit PMID now saves extension state, sets a banked mode and restores.
+32-bit table sets bank 2, writes A0000 and checks its linear alias,
+sets DAC index 31 with red readback and selects display start.
+1996-byte DOS program. Still no exhaustive protected legacy state test.
+
+run-e3323e4f-334a-49c2-926a-63e286ea10e1,
+baseline 90a1ce909, RunOS only. 32.630 s wall, prepare 3.799, build
+4.301, discovery 0.049, publication 0.020, tests 19.592. One check,
+eight units and 21 integrations passed. Eight pins and 330 entries
+verified. Published SHA-256
+8ee037ec4181cbc394b0074f78cae1b39f2bdd4494b449badca8326436623b51.
+Same pending path collision and handoff as P9, final push receipt
+run-dafeadea-7cc9-4b15-82ed-6d60720ef5cd.
+
+Same Overlay protocol, 96 DPI and 664x521 client. Seconds.
+
+| System / dwell | Taskbar | Start | Close | Confirm | S5 after confirm | Exit | CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP 30 | 6.385 | 6.399 | 6.415 | 38.138 | 3.353 | 41.545 | 10.391 |
+| XP 8 | 7.141 | 7.219 | 7.233 | 16.970 | 4.200 | 21.223 | 9.266 |
+| SP2 30 | 11.004 | 11.171 | 11.203 | 42.923 | 10.360 | 53.326 | 11.656 |
+| SP2 8 | 10.608 | 10.765 | 10.796 | 20.492 | 20.397 | 40.933 | 11.938 |
+
+XP settled exceeded both historical references. Early XP missed by
+766 and 44 ms. SP2 missed Start by 578 and 172 ms. No subtraction.
+No S8 waiver. Repeated XP region hash matched taskbar, not a logo.
+SP2 settled logo detector did not trigger. Same UI sequence as P9,
+first final checksum ms, capture held, S5 on both.
+
+| Guest | Drag | Max | Restore | Full | Return | Burst | Wall / CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| XP | 94.32 | 108.79 | 166.42 | 137.99 | 101.61 | 961.41 | 31.795 / 12.406 |
+| SP2 | 94.77 | 84.79 | 97.45 | 86.38 | 101.93 | 85.23 | 53.160 / 13.125 |
+
+Production +11/-7 and probe +57/-5. One owner, no API change or
+duplicate timing path. Kept timer lifetime, tests, failed attempts
+and real pixel checks. Removed 24 diagnostic and 16 release scratch
+files, verified empty. O free 276.86 GiB. S21 remains open.
