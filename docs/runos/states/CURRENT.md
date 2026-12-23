@@ -80,6 +80,8 @@ structure, links and whitespace required before push.
 
 ### M1 T25 S26 release decision
 
+[Decision](../history/M1-T25-native.md#s26-release-decision) HOLD. S8 XP Start, first failure attribution, notification latency and display evidence still open. T25 remains active.
+
 Identifier Mode: Continuing after 8f1fa84fd. P1 admission, P2 reconcile
 [performance](../design/PERFORMANCE.md#t25-release-measurements),
 [S8 and remaining obligations](../proposals/m1-native-devices.md#t25-remaining-sequence)

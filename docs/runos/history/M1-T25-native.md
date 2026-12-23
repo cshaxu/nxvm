@@ -1977,3 +1977,42 @@ delay open. No waiver, no polling, no guest clock or disk change.
 Evidence only, no build or release input or code size change.
 Use S24 Windows receipt. Final 17 files removed, private slot
 verified empty, five original disks present, 276.56 GiB free.
+
+### S26 release decision
+
+Admission 8bf48e518. HOLD. S24 deployment 9837d64c2 is still the
+published 772828-byte binary with SHA-256
+08b2d4515a47a2af13c2aecd3e385f46c3acc1e4c1050d03d09dd24676693e82.
+Only RunOS history and state documents changed after publication.
+Use S24 30/30 Windows results and S25 release observations. No new
+qualification run or speedup claim. Checked eight pinned trees and
+329 manifest entries. Five media, empty private slot, 276.56 GiB free.
+Read-only installed SHA-256 at review:
+
+- SP2 2ebd0ed4f2689ae056f7ce3c9825fbf3b69f0da3e67b5694abf05cd18dc7890b
+  matches the integration pin.
+- XP 572b793c805c537f02194fa83e367fc98ebb171152ea65fdda762c9a2137fe50
+  is a current observation only.
+
+Seven gates for S24-S26. No new production guard or cross-layer
+dependency. Reused the VBE caller and flip helper. Bounded probe
+loop and named mode table preserve linear flow. Measured work and
+runtime in S24 and S25. One matching integration registration, no
+duplicate suite. No retired GPU token matches in active RunOS source,
+tests, tools and CMake sweep. Since 038513b7e only linear.asm +49/-6
+changed executable inputs. Since the parent of e6819475f the tracked
+RunOS source directory changed +2386/-358, tests +1179/-193 and
+tools +75/-3. Directory deltas include build descriptions and add-ons.
+
+SP2 meets historical Start and S5, including the earlier service
+wait. XP Start misses both. XP 8 S5 meets the threshold and XP 30
+is within capture uncertainty. The early XP no-window timeout lacks
+a fault snapshot. Keep the notification gap between DPC and registry
+delivery distinct from the timeout. No evidence warrants discarding
+the samples or assigning a cause to the original untraced SP2 error.
+Keep the S17 hardware transition regression. Physical DPI transitions,
+end-to-end pointer edges, independent Setup and display timing tails
+remain unqualified. No extrapolation from one sequence, no waiver
+and no successor admission. Any driver notification replacement must
+first prove lifetime, Windows 2000 compatibility, Overlay operation
+and an authorized installed-kit transition.
