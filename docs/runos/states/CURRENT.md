@@ -88,26 +88,11 @@ No scope change to active RunOS tasks. Closed by this correction.
 
 ## Status
 
-## Active packet
-
-### M1 T26 S6 RunVBE identity
-
-Identifier Mode: Corrective. Owner approves the complete display naming
-change at 0808281c8 after S5, no successor. See [NT5 recognition](../history/M1-T26-devices-proposal.md#nt5-hardware-recognition)
-and [S5](../history/M1-T26-devices.md#s5-inbox-display).
-P1 admit, P2 RunOS driver, firmware, tools, tests and preview, P3 installed
-identity and evidence. Rename the display and kit to RunVBE. Keep RunGuest,
-PCI identity, VBE services, mapping and behavior. Review active references,
-old installs and cleanup. Follow guide and shared rules. No shared changes,
-new systems or driver models. Check Windows x64 RunOS Large only, x86 guest
-kit, Overlay upgrades before authorized installed updates, cold boots and
-resize on both guests, status, hashes, timing, seven gates and remote.
-Use five disks, no backups. Stop on wrong media, uncertain identity, failed
-upgrade or less than 275 GiB free. Retain original historical records.
+No active T. No successor admitted. Retain original historical records.
 
 | Task | Disposition |
 | --- | --- |
-| M1 T26 | [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed after admission 58469ed92. Keep RunVid. [Installed devices](../history/M1-T26-devices.md#s4-release-evidence) closed after a470a49bb. |
+| M1 T26 | [RunVBE S6](../history/M1-T26-devices.md#s6-runvbe-identity) closed after 140a6ce90. [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed after admission 58469ed92. [Installed devices](../history/M1-T26-devices.md#s4-release-evidence) closed after a470a49bb. |
 | M1 T25 | [Closed](../history/M1-T25-native.md#t25-closure) by owner decision at S28. Technical evidence through 5adc921e8. [Residuals](TODO.md#t25-display-follow-up). |
 
 ## Historical packets

@@ -314,3 +314,58 @@ and removed 24 files (4910970 bytes), both paths absent. RunOS keeps
 xp-inbox.png and sp2-inbox.png with S4 local evidence until the next
 hardware qualification. Reviewed queue order, proposal, S4 scope and
 fallback evidence. No new device support claim or successor admission.
+
+## S6 RunVBE identity
+
+Corrective after 0808281c8. P1 0d0f2b8b9, P2 140a6ce90. Owner approved
+the display, firmware, NT kit, channel and installed sample rename.
+PCI 5255:0004, VBE 3.0, coherent mapping and the RunGuest executable
+name stay fixed. RunVBE BIOS identifies the extension. The vendor remains
+RunOS. Install RunVBE Display Adapter with the matching RunGuest.
+The earlier RunVid references above describe the releases actually tested.
+No automatic replacement at Setup, other guest OS or 3D claim.
+
+Using the S4 preview floppy interface, tested both installed profiles in
+private Overlays with the 5.1 kit, a guest-only UpdateDriverForPlugAndPlayDevices
+helper and the existing viewport probe. The first XP copy failed on
+read-only Startup attribute 0x21. Stopped the listener, cleared that
+attribute and replaced the helper. Two surplus XP Overlay launches from
+an empty capture command exited cleanly. Separated capture from launch
+and selected the named window after an empty auxiliary window produced
+a zero extent. XP initially showed 824x616 with an uncleared hint during
+startup. The post-login 786x546 to 824x616 transition passed. SP2 was
+checked after installer completion, not during the pending update.
+Both original hashes matched S5 after Overlay exit.
+
+Updated each installed VHD once in Direct without backups. Both shut
+down through ACPI S5. Final published cold Overlay boots with renamed
+verification media showed the new service and name, 57 SP2 and 69 XP
+present nodes, no problems, installed driver and helper equal to kit,
+hint cleared and desktop 824x616 on the first post-login check.
+Counts include the floppy. No claim of deleting OS driver caches.
+Hashes unchanged after cold checks:
+
+- SP2 f71302df49f1f4521ebfacf14111105901a81fecd7ab3be68e7ea5a7cff9d8bc
+- XP e4105a9d606d4d167a96e6575fc952e4a5c75a953479c6ddfe1c50c2b818d875
+
+Initial selector run-e0aa53c0-593b-47ee-bda9-b433472b5d37 stopped before
+build on older T608 proof. Used verified S4 push a470a49bb and intervening
+RunOS-only docs for Windows App Large run-78628923-8c12-49df-b4a7-ce6a349779ee.
+47.945 s total, build 13.555, tests 22.913, discovery 0.099, publish
+0.021. All 30 passed (8 units, 21 integrations and one check).
+Review run-e65f7fed-e482-43a6-875d-758116feffe9, push
+run-a214d282-ac35-4001-8dda-b306121d2dcb.
+Preview 784858 bytes unchanged in size, SHA-256
+38ec3c4a6ce10cdbbd97e08cb3da3b5d68e42ed84fe2d915e8591d34d336df26.
+Normal runvbe.img SHA-256
+f2951baf7f32741dffd1064750ed0cea71b72909b25e29e16b2bddb00e42dad0.
+
+Seven gates supplement S4. No extra guards, cross-layer dependency,
+duplicate driver or new branch. Matching names and upgrade instructions
+cover both sides. Production +57/-56, tests +18/-18. No hot path change
+or new speed claim. One matched test suite plus installed checks.
+No shared paths changed. Reviewed scope, packet order and references.
+Manual rename slot and obsolete generated kit cleared after exit by
+clear_build (28 and 4 files). Retain the normal kit for owner use until
+replacement and two local device screenshots with S4 evidence. Five VHDs,
+unchanged user INI, free space checks above 280 GiB. T26 closed.
