@@ -76,7 +76,10 @@ Compare shutdown at matching dwell times. No technical credit here.
 T608 S8 handback verified at 06e36772c. Four product gates, RunOS
 structure, links and whitespace required before push.
 
-## Active packet
+## Suspended packet
+
+Owner closed S22 after f0d01fdac. Pause T25 for NXVM peer synchronization.
+Retain S8 and display holds. Restore the selector at RunOS resumption.
 
 ### M1 T25 S22 release path audit
 

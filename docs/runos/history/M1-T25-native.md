@@ -1821,3 +1821,7 @@ source growth. XP Start lower than P16 by 325/80 ms but CPU higher
 and still 255/89 ms above S8. Early S5 misses by 27 ms. SP2 within
 S8, settled S5 slower than P16. Host not exclusive. Keep holds for
 Start, shutdown, remaining display evidence and causal attribution.
+
+Owner accepted stopping S22 after f0d01fdac. Suspend T25 during NXVM
+peer synchronization. This does not certify the missed performance
+thresholds or close the remaining T25 display obligations.
