@@ -71,6 +71,16 @@ Close on four documentation checks, LF, diff and verified master push.
 Implementation transfers to the main session. No numeric admission,
 runtime change, cleanup or release in this documentation task.
 
+## M5 Td S210 governance
+
+Identifier Mode: Governance after S209 by owner direction at 1b2d1594cb.
+Align the eight cumulative review areas and dependency, type and platform
+ownership with SoftPC f24801f8. Read four guides, shared architecture,
+coding, execution and documentation rules. P1 NXVM admission, P2 Shared
+rules, P3 RunOS references, P4 NXVM closure. Documentation only. Require
+four governance checks, RunOS check, diff and remote verification. Stop
+on broken references or weakened gates. No change to numeric tasks.
+
 ## Active packet
 
 None.
