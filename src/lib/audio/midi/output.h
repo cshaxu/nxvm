@@ -11,7 +11,7 @@ struct lib_audio_midi_output { lib_status failure; };
 
 lib_status audio_midi_platform_wait(lib_audio_midi_output *base, lib_u32 needed);
 lib_status audio_midi_platform_create(lib_audio_midi_output **out_output);
-lib_status audio_midi_platform_capacity(lib_audio_midi_output *output, lib_u32 *available);
+lib_status audio_midi_platform_capacity(lib_audio_midi_output *output, lib_u32 *out_free_slots);
 lib_status audio_midi_platform_cancel_wait(lib_audio_midi_output *output);
 lib_status audio_midi_platform_short(lib_audio_midi_output *output, lib_u32 packed);
 lib_status audio_midi_platform_submit(lib_audio_midi_output *base,

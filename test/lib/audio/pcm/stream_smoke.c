@@ -1,6 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/audio/pcm/stream.h"
+#include "lib/base/sync_interface.h"
 #include "../../fixtures/lifetime_interface.h"
 
 struct audio_pcm_stream_platform {
@@ -155,9 +156,9 @@ lib_status audio_pcm_stream_platform_cancel_wait(audio_pcm_stream_platform *plat
     return cancel_status;
 }
 
-lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *consumed)
+lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *out_consumed)
 {
-    *consumed = hold_consumption ? platform->consumed + consume_on_stop : platform->submitted;
+    *out_consumed = hold_consumption ? platform->consumed + consume_on_stop : platform->submitted;
     ++clear_calls;
     lib_test_assert(platform == &fake_platform);
     platform->submitted = platform->consumed = 0u;
@@ -165,11 +166,11 @@ lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, 
 }
 
 lib_status audio_pcm_stream_platform_progress(audio_pcm_stream_platform *platform,
-    lib_u64 *submitted, lib_u64 *consumed)
+    lib_u64 *out_submitted, lib_u64 *out_consumed)
 {
     lib_test_assert(platform == &fake_platform);
-    *submitted = platform->submitted;
-    *consumed = hold_consumption ? platform->consumed : platform->submitted;
+    *out_submitted = platform->submitted;
+    *out_consumed = hold_consumption ? platform->consumed : platform->submitted;
     return LIB_STATUS_OK;
 }
 
@@ -199,11 +200,7 @@ lib_status audio_pcm_stream_platform_destroy(audio_pcm_stream_platform **platfor
 }
 
 static lib_status audio_test_task_create(base_sync_task_entry entry,
-    void *context, base_sync_task **out_task)
-{
-    worker_wake = ((lib_audio_pcm_stream *)context)->wake;
-    return base_sync_task_create(entry, context, out_task);
-}
+    void *context, base_sync_task **out_task);
 
 static lib_status audio_test_task_destroy(base_sync_task *task)
 {
@@ -217,6 +214,13 @@ static lib_status audio_test_task_destroy(base_sync_task *task)
 #undef base_sync_event_signal
 #undef base_sync_wait_any
 #undef base_sync_task_create
+
+static lib_status audio_test_task_create(base_sync_task_entry entry,
+    void *context, base_sync_task **out_task)
+{
+    worker_wake = ((lib_audio_pcm_stream *)context)->wake;
+    return base_sync_task_create(entry, context, out_task);
+}
 
 static void check_ring_wrap(void)
 {
@@ -317,6 +321,10 @@ static void check_delivery(void)
     lib_audio_pcm_stream_options options = { 48000u, 2u };
     lib_audio_pcm_stream *stream = LIB_NULL;
     lib_u32 accepted, queued, writable;
+    lib_test_assert(lib_audio_pcm_stream_create(&options, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(lib_audio_pcm_stream_set_gain(stream, LIB_NULL, 0u) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(lib_audio_pcm_stream_destroy(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
     lib_test_assert(lib_audio_pcm_stream_create(LIB_NULL, &stream) == LIB_STATUS_INVALID_ARGUMENT);
     options.sample_rate = 0u;
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_UNSUPPORTED);

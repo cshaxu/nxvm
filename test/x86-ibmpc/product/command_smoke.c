@@ -155,6 +155,8 @@ lib_i32 main(void)
     x86_ibmpc_product_command_dispose(&unsupported);
     if (x86_ibmpc_product_command_provider_initialize(&command, (emulator_machine *)&command,
             &extensions, &provider) != LIB_STATUS_OK) return 16;
+    if (!provider.handle_window_close ||
+        provider.handle_window_close(provider.context) != EMULATOR_SESSION_REQUEST_PAUSE) return 33;
     kvm_hotkey_matcher_initialize(&matcher, &command.hotkey_registry);
     const lib_bool delivered = kvm_hotkey_matcher_submit(&matcher,
         &(kvm_input_event){.type = KVM_EVENT_KEY, .data.key = {.key = 'W',

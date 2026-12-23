@@ -4,18 +4,15 @@ lib_status audio_midi_short_pack(const lib_u8 *bytes, lib_u32 count,
     lib_u32 *out_packed)
 {
     lib_u32 expected, packed;
-    if (!bytes || !count || !out_packed) return LIB_STATUS_INVALID_ARGUMENT;
-    if (bytes[0] >= 0x80 && bytes[0] < 0xf0)
+    static const lib_u8 system_length[16] = {
+        [0x1] = 2, [0x2] = 3, [0x3] = 2, [0x6] = 1, [0x8] = 1,
+        [0xa] = 1, [0xb] = 1, [0xc] = 1, [0xe] = 1, [0xf] = 1
+    };
+    if (!bytes || !count || bytes[0] < 0x80) return LIB_STATUS_INVALID_ARGUMENT;
+    if (bytes[0] >= 0xf0)
+        expected = system_length[bytes[0] - 0xf0];
+    else
         expected = (bytes[0] & 0xe0) == 0xc0 ? 2 : 3;
-    else {
-        switch (bytes[0]) {
-        case 0xf1: case 0xf3: expected = 2; break;
-        case 0xf2: expected = 3; break;
-        case 0xf6: case 0xf8: case 0xfa: case 0xfb: case 0xfc:
-        case 0xfe: case 0xff: expected = 1; break;
-        default: return LIB_STATUS_INVALID_ARGUMENT;
-        }
-    }
     if (count != expected) return LIB_STATUS_INVALID_ARGUMENT;
     packed = bytes[0];
     for (lib_u32 i = 1; i < count; ++i) {
@@ -126,13 +123,13 @@ lib_status lib_audio_midi_output_set_volume(lib_audio_midi_output *output,
     return status == LIB_STATUS_UNSUPPORTED ? status : audio_midi_failure(output, status);
 }
 
-lib_status lib_audio_midi_output_destroy(lib_audio_midi_output **output_pointer)
+lib_status lib_audio_midi_output_destroy(lib_audio_midi_output **output)
 {
-    if (!output_pointer || !*output_pointer) return LIB_STATUS_OK;
-    lib_audio_midi_output *output = *output_pointer;
-    lib_status status = audio_midi_platform_reset(output);
-    if (status == LIB_STATUS_OK) status = audio_midi_platform_close(output);
-    if (status != LIB_STATUS_OK) return audio_midi_failure(output, status);
-    *output_pointer = LIB_NULL;
+    if (!output) return LIB_STATUS_INVALID_ARGUMENT;
+    if (!*output) return LIB_STATUS_OK;
+    lib_status status = audio_midi_platform_reset(*output);
+    if (status == LIB_STATUS_OK) status = audio_midi_platform_close(*output);
+    if (status != LIB_STATUS_OK) return audio_midi_failure(*output, status);
+    *output = LIB_NULL;
     return LIB_STATUS_OK;
 }

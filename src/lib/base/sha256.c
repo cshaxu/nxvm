@@ -50,6 +50,7 @@ static void hash_block(base_sha256 *hash)
 
 lib_status base_sha256_create(base_sha256 **out_hash)
 {
+    *out_hash = LIB_NULL;
     base_sha256 *hash = lib_allocate(sizeof(*hash));
     if (hash == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     *hash = (base_sha256){{0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,

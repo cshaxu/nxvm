@@ -51,9 +51,8 @@ Types declaration headers are the explicit naming exception. Consumers include t
 contract explicitly. Common scalar declarations import no platform SDK headers.
 
 Types owns neutral input definitions. Base decodes native keys and UTF-16 into neutral
-values. Console Broker copies the original records. KVM emits one KEY per
-unconsumed Console record. Emulator Session expands guest repeats and
-projects character-only keys through the Base layout query. Window message flags and key-state queries are Window-local. External
+values. Console Broker copies the original records without expanding repeats.
+Callers can query the Base layout for character-only keys. External
 declarations remain types-owned; actual consumers declare OS link libraries.
 
 ## Component graph
@@ -77,8 +76,7 @@ native binding above Console. No service depends on a presentation frontend.
   to its platform-neutral base source. Common types headers contain no OS
   selection; platform declaration groups live in `types/win32` and
   `types/linux`. The compiler-only atomic adaptation remains common.
-- `base` owns generic sync/time, input decoding and UTF-8 scalar validation and depends only on Types. Console and KVM
-  frame gates reuse its blocking mutex instead of private implementations.
+- `base` owns generic sync/time, input decoding and UTF-8 scalar validation and depends only on Types. Console reuses its blocking mutex.
 - `console` provides the logical Console object. It is a neutral synchronous
   endpoint: it has no native handle, platform input mode, Window, raw Console,
   monitor, or product-lifecycle meaning.
@@ -120,10 +118,8 @@ Unexpected native Console reader errors emit `LIB_CONSOLE_EVENT_IO_FAILURE`.
 Before native activation, after old input quiesces, the broker delivers INPUT_RESET
 synchronously through the logical Console. Consumers clear local input history
 before the next reader starts; this is distinct from successful ACTIVATED and
-permanent KVM source retirement. Rollback uses the same reset-before-reader path.
-Normal replacement cancellation is not failure. A KVM Console reports genuine
-input/output errors through its failure sink and retires; inactive-object output
-succeeds without native drawing. Neither path makes application decisions.
+permanent source retirement. Rollback uses the same reset-before-reader path.
+Normal replacement cancellation is not failure.
 Broker replacement holds its transaction lock through old output-sink cleanup;
 the backend output lock is released first so in-flight writes can complete.
 
@@ -190,12 +186,11 @@ ineffective backing resize returns IO_ERROR, not success.
 
 The broker alone sequences deactivation, including failed initial activation.
 Backend disposal frees inactive resources without repeating mode restoration
-or reader retirement. KVM Console disposal similarly follows its worker's sink
-detachment; it does not detach a second time.
+or reader retirement.
 
 Win32 cooked handoff verifies saved capacity after the final viewport operation.
-Raw handoff restores native metadata, then KVM Console's activation requeues its
-retained input through ordinary output. That path establishes required capacity
+Raw handoff restores native metadata, then signals activation for redraw
+through ordinary output. That path establishes required capacity
 after palette/viewport operations and writes cells and cursor. No native screen
 backup or additional frame storage is used. Traditional Console can retain a
 narrow viewport over a wider buffer; pseudoconsole activation may clip it.

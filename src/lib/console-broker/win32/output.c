@@ -295,10 +295,7 @@ static lib_status console_broker_write_cursor_locked(console_broker_backend *bac
         frame->font_height != 0u ? (lib_win32_dword)((frame->cursor_bottom -
             frame->cursor_top + 1u) * 100u / frame->font_height) : 100u;
     if (cursor.dwSize == 0u || cursor.dwSize > 100u) cursor.dwSize = 100u;
-    cursor.bVisible = frame->cursor_visible != 0u && frame->cursor_phase != 0u &&
-        frame->cursor_column >= 0 && frame->cursor_row >= 0 &&
-        frame->cursor_column < (lib_i32)frame->columns &&
-        frame->cursor_row < (lib_i32)frame->rows;
+    cursor.bVisible = frame->cursor_visible;
     if (cursor.bVisible) {
         position.X = (lib_win32_short)frame->cursor_column;
         position.Y = (lib_win32_short)frame->cursor_row;

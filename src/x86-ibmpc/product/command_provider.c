@@ -2,6 +2,12 @@
 #include "lib/types/text_interface.h"
 #include "x86-ibmpc/product/keyboard_interface.h"
 
+static emulator_session_request x86_ibmpc_product_command_provider_close(void *context)
+{
+    (void)context;
+    return EMULATOR_SESSION_REQUEST_PAUSE;
+}
+
 static lib_bool x86_ibmpc_product_command_provider_hotkey(void *opaque,
     emulator_session_machine_state state, const lib_u8 *identifier,
     emulator_session_command_result *out)
@@ -46,7 +52,8 @@ lib_status x86_ibmpc_product_command_provider_initialize(x86_ibmpc_product_comma
         .reject_line = emulator_product_monitor_provider_reject_line,
         .submit_line = x86_ibmpc_product_command_provider_submit_line,
         .note_runtime = x86_ibmpc_product_command_provider_note_runtime,
-        .handle_hotkey = x86_ibmpc_product_command_provider_hotkey
+        .handle_hotkey = x86_ibmpc_product_command_provider_hotkey,
+        .handle_window_close = x86_ibmpc_product_command_provider_close
     };
     return x86_ibmpc_product_command_initialize(command, machine, extensions);
 }

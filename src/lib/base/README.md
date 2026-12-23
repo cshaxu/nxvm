@@ -2,8 +2,7 @@
 
 `base` owns blocking mutexes, events, tasks, wait/cancellation, sleep/yield,
 monotonic clock composition, UTF-8 validation, current-executable directory discovery and native
-keyboard decoding. It depends only on header-only `types`; no Console,
-KVM, storage or application dependency is permitted. The build selects same-shape
+keyboard decoding. It depends only on header-only `types`. The build selects same-shape
 Win32/Linux implementations. Their headers remain component-local.
 
 A platform operation with no shared work implements its public signature

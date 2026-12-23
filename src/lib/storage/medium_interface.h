@@ -24,7 +24,8 @@ lib_status lib_storage_medium_create_overlay(const void *bytes, lib_size byte_co
     lib_storage_medium **out_medium);
 lib_status lib_storage_medium_create_zero_overlay(lib_size byte_count,
     lib_storage_medium **out_medium);
-/* Consumes *medium (sets NULL), even when final file close reports failure. */
+/* Require a valid owner slot. An empty slot succeeds. Clear *medium even
+ * when final file close reports failure. */
 lib_status lib_storage_medium_destroy(lib_storage_medium **medium);
 
 /* Hash the backing bytes, excluding overlay changes. An optional visitor

@@ -1,4 +1,5 @@
 #include "lib/audio/pcm/stream.h"
+#include "lib/base/sync_interface.h"
 #include "lib/types/test_interface.h"
 #include "probe_interface.h"
 
@@ -31,14 +32,14 @@ void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform
 
 lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
     const lib_i16 *samples, audio_pcm_gain gain, lib_u32 frame_count,
-    lib_u32 writable, lib_u32 *accepted)
+    lib_u32 writable, lib_u32 *out_accepted_frames)
 {
     lib_test_assert(writable == AUDIO_PCM_STREAM_PLAY_BATCH);
     lib_test_assert(platform == &audio_probe_platform && platform->live);
-    lib_test_assert(samples && accepted && frame_count && frame_count <= AUDIO_PCM_STREAM_PLAY_BATCH);
+    lib_test_assert(samples && out_accepted_frames && frame_count && frame_count <= AUDIO_PCM_STREAM_PLAY_BATCH);
     lib_test_assert(audio_probe_rate == test_pcm_gain_rate || gain.channels[0] == 65535u);
     test_pcm_samples(audio_probe_rate, samples, frame_count);
-    *accepted = frame_count;
+    *out_accepted_frames = frame_count;
     platform->submitted += frame_count;
     return LIB_STATUS_OK;
 }
@@ -55,19 +56,19 @@ lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *pl
 lib_status audio_pcm_stream_platform_cancel_wait(audio_pcm_stream_platform *platform)
 { lib_test_assert(platform == &audio_probe_platform); return LIB_STATUS_OK; }
 
-lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *consumed)
+lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *out_consumed)
 {
     lib_test_assert(platform == &audio_probe_platform);
-    *consumed = platform->submitted;
+    *out_consumed = platform->submitted;
     platform->submitted = 0u;
     return LIB_STATUS_OK;
 }
 
 lib_status audio_pcm_stream_platform_progress(audio_pcm_stream_platform *platform,
-    lib_u64 *submitted, lib_u64 *consumed)
+    lib_u64 *out_submitted, lib_u64 *out_consumed)
 {
     lib_test_assert(platform == &audio_probe_platform);
-    *submitted = *consumed = platform->submitted;
+    *out_submitted = *out_consumed = platform->submitted;
     return LIB_STATUS_OK;
 }
 

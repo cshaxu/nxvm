@@ -39,11 +39,6 @@ static lib_status console_broker_emit_mouse(console_broker_backend *backend,
     return console_broker_mouse(backend->console, backend->generation, input);
 }
 
-static lib_status console_broker_emit_input_reset(console_broker_backend *backend)
-{
-    return console_broker_reset(backend->console, backend->generation);
-}
-
 static void console_broker_reader_failed(console_broker_backend *backend)
 {
     if (lib_win32_wait_for_single_object(backend->stop_event, 0u) == LIB_WIN32_WAIT_OBJECT_0)
@@ -115,7 +110,7 @@ static void console_broker_read_raw(console_broker_backend *backend)
             console_broker_redraw(backend->console, backend->generation);
         if (record.EventType == LIB_WIN32_FOCUS_EVENT &&
             !record.Event.FocusEvent.bSetFocus &&
-            console_broker_emit_input_reset(backend) != LIB_STATUS_OK) break;
+            console_broker_reset(backend->console, backend->generation) != LIB_STATUS_OK) break;
     }
     console_broker_reader_failed(backend);
 }

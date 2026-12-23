@@ -16,6 +16,7 @@ static void release(void *memory)
 #define lib_release release
 #include "lib/base/linux/sync.c"
 #include "lib/base/sync.c"
+#include "../sync_contract_interface.h"
 
 static base_sync_event *signal_event;
 static void task_entry(void *context, const base_sync_task *task)
@@ -128,7 +129,7 @@ int main(void)
         lib_u32 before = allocations;
         lib_test_assert(base_sync_task_create(task_entry, &task, &task) == LIB_STATUS_OK);
         lib_test_assert(allocations == before + 2); /* Task + existing cancellation Event. */
-        lib_test_assert(!base_sync_task_cancelled(task));
+        check_sync_contract(task, events[0], events[1]);
         lib_test_assert(base_sync_wait_any(events, 2, task, 0, &index) == BASE_SYNC_WAIT_TIMED_OUT);
         lib_test_assert(index == LIB_UINT32_MAX);
         lib_test_assert(base_sync_event_signal(events[1]) == LIB_STATUS_OK);

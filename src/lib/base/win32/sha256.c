@@ -9,6 +9,7 @@ struct base_sha256 {
 
 lib_status base_sha256_create(base_sha256 **out_hash)
 {
+    *out_hash = LIB_NULL;
     base_sha256 *hash = lib_allocate(sizeof(*hash));
     if (hash == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     if (lib_win32_open_algorithm(&hash->algorithm, LIB_WIN32_SHA256, LIB_NULL, 0) == 0) {

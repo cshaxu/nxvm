@@ -83,9 +83,10 @@ typedef struct emulator_session_command_provider {
     /* Optional. Called synchronously on the Session thread for settled sizes.
      * The provider owns guest mode selection and any executor handoff. */
     void (*note_viewport)(void *context, const kvm_window_viewport *viewport);
-    /* Optional, on the Session thread while running with no request in flight.
-     * True consumes close and keeps Window interactive. Otherwise hide and pause. */
-    lib_bool (*handle_window_close)(void *context);
+    /* Optional. Called on the Session thread while running with no request in flight.
+     * Return NONE to keep the window live, PAUSE to hide it on pause.
+     * Without a handler, close has no effect on Session. */
+    emulator_session_request (*handle_window_close)(void *context);
 } emulator_session_command_provider;
 
 typedef struct emulator_presentation_options {

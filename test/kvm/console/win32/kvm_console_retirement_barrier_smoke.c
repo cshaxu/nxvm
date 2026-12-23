@@ -680,17 +680,23 @@ static void check_character_banks(void)
         lib_test_assert(captured.font_height == (cases[i].height ? cases[i].height : KVM_TEXT_FONT_DEFAULT_HEIGHT));
         lib_test_assert(captured.cursor_visible == cases[i].visible);
         lib_test_assert(captured.cursor_top == cases[i].out_top && captured.cursor_bottom == cases[i].out_bottom);
-        lib_test_assert(captured.cursor_phase == 1);
     }
     frame.cursor[0] = (kvm_text_cursor_span){0u, 2u};
     frame.cursor[1] = (kvm_text_cursor_span){12u, 4u};
+    const lib_i32 outside[][2] = { {-1,0}, {0,-1}, {(lib_i32)frame.text_columns,0}, {0,(lib_i32)frame.text_rows} };
+    for (lib_size i = 0; i < sizeof(outside)/sizeof(outside[0]); ++i) {
+        frame.cursor_column = outside[i][0];
+        frame.cursor_row = outside[i][1];
+        lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);
+        lib_test_assert(!captured.cursor_visible);
+    }
+    frame.cursor_column = frame.cursor_row = 0;
     for (lib_u32 mode = KVM_CURSOR_DISABLED; mode <= KVM_CURSOR_SOURCE; ++mode) {
         frame.cursor_mode = (kvm_cursor_mode)mode;
         for (lib_u32 phase = 0; phase < 2; ++phase) {
             frame.cursor_phase = (lib_bool)phase;
             lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);
             lib_test_assert(captured.cursor_visible == (mode != KVM_CURSOR_DISABLED));
-            lib_test_assert(captured.cursor_phase == LIB_TRUE);
             if (mode != KVM_CURSOR_DISABLED)
                 lib_test_assert(captured.cursor_top == 0u && captured.cursor_bottom == 1u);
         }

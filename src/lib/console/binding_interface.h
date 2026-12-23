@@ -21,8 +21,8 @@ typedef struct lib_console_output_binding {
 /* Copies the binding; NULL clears both outputs. Waits for in-flight output
  * before replacing it. The borrowed context must survive until replacement
  * returns; output callbacks must not reenter binding or destruction.
- * A valid Console always accepts replacement. An absent callback accepts
- * its corresponding write without native output. */
+ * A valid Console always accepts replacement. Without a text sink, text writes
+ * succeed silently. Frame writes require a frame sink. */
 void lib_console_set_output_binding(lib_console *console,
     const lib_console_output_binding *binding);
 /* Keep event alive and unchanged through synchronous delivery. */

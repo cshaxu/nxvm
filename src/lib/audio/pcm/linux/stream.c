@@ -51,8 +51,8 @@ lib_status audio_pcm_stream_platform_progress(audio_pcm_stream_platform *platfor
     return LIB_STATUS_UNSUPPORTED;
 }
 
-lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *consumed)
-{ (void)platform; (void)consumed; return LIB_STATUS_UNSUPPORTED; }
+lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *out_consumed)
+{ (void)platform; (void)out_consumed; return LIB_STATUS_UNSUPPORTED; }
 
 lib_status audio_pcm_stream_platform_destroy(audio_pcm_stream_platform **platform)
 {

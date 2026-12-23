@@ -10,7 +10,7 @@
 static lib_win32_bool LIB_WIN32_WINAPI failed_read(lib_win32_handle input, lib_win32_lpvoid bytes, lib_win32_dword length,
     lib_win32_lpdword read, lib_win32_lpvoid reserved)
 { (void)input; (void)bytes; (void)length; (void)read; (void)reserved; return LIB_WIN32_FALSE; }
-static lib_win32_input_record records[7];
+static lib_win32_input_record records[9];
 static lib_u32 record_count, record_index, raw_count;
 static lib_key_record raw_keys[16];
 static lib_console_raw_mouse raw_mouse;
@@ -30,11 +30,15 @@ static lib_win32_dword LIB_WIN32_WINAPI failed_wait(lib_win32_dword count, const
 #define lib_win32_wait_for_multiple_objects failed_wait
 #include "lib/console-broker/win32/reader.c"
 
-static lib_i32 failures, redraws;
+static lib_i32 failures, redraws, resets;
 static void receive(void *context, const lib_console_event *event)
 {
     (void)context;
-    if (event->kind == LIB_CONSOLE_EVENT_INPUT_RESET) return;
+    if (event->kind == LIB_CONSOLE_EVENT_INPUT_RESET) {
+        lib_test_assert(record_index == 9);
+        ++resets;
+        return;
+    }
     if (event->kind == LIB_CONSOLE_EVENT_REDRAW) {
         ++redraws;
         return;
@@ -51,6 +55,92 @@ static void receive(void *context, const lib_console_event *event)
     lib_test_assert(event->kind == LIB_CONSOLE_EVENT_IO_FAILURE);
     ++failures;
 }
+
+static void check_raw_input(console_broker_backend *backend)
+{
+    record_index = 0;
+    lib_atomic_i32_store_explicit(&backend->redraw_pending, 0, LIB_MEMORY_ORDER_RELAXED);
+    backend->generation = 1u;
+    backend->mode = CONSOLE_BROKER_RAW_EVENTS;
+    record_count = 5;
+    for (lib_u32 i = 0; i < record_count; ++i) {
+        records[i].EventType = LIB_WIN32_KEY_EVENT;
+        records[i].Event.KeyEvent.bKeyDown = LIB_WIN32_TRUE;
+        records[i].Event.KeyEvent.wRepeatCount = i == 0 ? 5 : 1;
+        records[i].Event.KeyEvent.uChar.UnicodeChar =
+            i == 0 ? 0x4e00 : i == 1 ? 0xd83d : i == 2 ? 0xde00 : 0;
+    }
+    records[3].Event.KeyEvent.bKeyDown = LIB_WIN32_FALSE;
+    records[3].Event.KeyEvent.wRepeatCount = 5; /* one physical release */
+    records[3].Event.KeyEvent.wVirtualKeyCode = 'A';
+    records[3].Event.KeyEvent.wVirtualScanCode = 0x1e;
+    records[4].Event.KeyEvent.wRepeatCount = 0; /* preserve synthetic single record */
+    records[4].Event.KeyEvent.wVirtualKeyCode = LIB_WIN32_KEY_CONTROL;
+    records[4].Event.KeyEvent.wVirtualScanCode = 0x1d;
+    records[4].Event.KeyEvent.dwControlKeyState = LIB_WIN32_ENHANCED_KEY | LIB_WIN32_RIGHT_CTRL_PRESSED;
+    records[5].EventType = records[6].EventType = LIB_WIN32_WINDOW_BUFFER_SIZE_EVENT;
+    records[7].EventType = records[8].EventType = LIB_WIN32_FOCUS_EVENT;
+    records[7].Event.FocusEvent.bSetFocus = LIB_WIN32_TRUE;
+    records[8].Event.FocusEvent.bSetFocus = LIB_WIN32_FALSE;
+    record_count = 9;
+    console_broker_reader(backend);
+    lib_test_assert(record_index == 9 && resets == 1 && raw_count == 5 && failures == 3 && redraws == 1);
+    for (lib_u32 i = 0; i < raw_count; ++i) {
+        const lib_win32_key_event_record *key = &records[i].Event.KeyEvent;
+        lib_test_assert(raw_keys[i].utf16 == key->uChar.UnicodeChar &&
+            raw_keys[i].repeat_count == key->wRepeatCount &&
+            raw_keys[i].pressed == (key->bKeyDown != 0) &&
+            raw_keys[i].virtual_key == key->wVirtualKeyCode &&
+            raw_keys[i].scan_code == key->wVirtualScanCode &&
+            raw_keys[i].control_state == key->dwControlKeyState);
+    }
+    lib_win32_key_event_record key = {0};
+    key.bKeyDown = LIB_WIN32_TRUE;
+    key.wRepeatCount = 1;
+    key.wVirtualKeyCode = ' ';
+    key.wVirtualScanCode = 0x39;
+    key.uChar.UnicodeChar = 0x20;
+    lib_test_assert(console_broker_emit_key(backend, &key) == LIB_STATUS_OK);
+    key.uChar.UnicodeChar = 0x3000;
+    lib_test_assert(console_broker_emit_key(backend, &key) == LIB_STATUS_OK);
+    lib_test_assert(raw_count == 7 && raw_keys[5].utf16 == 0x20 && raw_keys[6].utf16 == 0x3000);
+}
+
+static void check_mouse(console_broker_backend *backend)
+{
+    lib_win32_mouse_event_record mouse = {0};
+    mouse.dwMousePosition.X = 7; mouse.dwMousePosition.Y = 9;
+    mouse.dwButtonState = LIB_WIN32_FROM_LEFT_1ST_BUTTON_PRESSED | LIB_WIN32_RIGHTMOST_BUTTON_PRESSED;
+    lib_test_assert(console_broker_emit_mouse(backend, &mouse) == LIB_STATUS_OK);
+    lib_test_assert(raw_mouse.column == 7 && raw_mouse.row == 9 &&
+        raw_mouse.buttons == (LIB_MOUSE_BUTTON_LEFT | LIB_MOUSE_BUTTON_RIGHT));
+    const lib_win32_dword native_buttons[] = { 0u,
+        LIB_WIN32_FROM_LEFT_1ST_BUTTON_PRESSED, LIB_WIN32_RIGHTMOST_BUTTON_PRESSED,
+        LIB_WIN32_FROM_LEFT_2ND_BUTTON_PRESSED, LIB_WIN32_FROM_LEFT_3RD_BUTTON_PRESSED,
+        LIB_WIN32_FROM_LEFT_4TH_BUTTON_PRESSED };
+    const lib_u32 neutral_buttons[] = { 0u, LIB_MOUSE_BUTTON_LEFT, LIB_MOUSE_BUTTON_RIGHT,
+        LIB_MOUSE_BUTTON_MIDDLE, LIB_MOUSE_BUTTON_X1, LIB_MOUSE_BUTTON_X2 };
+    for (lib_size i = 0; i < sizeof(native_buttons) / sizeof(native_buttons[0]); ++i) {
+        mouse.dwButtonState = native_buttons[i];
+        mouse.dwEventFlags = 0u;
+        lib_test_assert(console_broker_emit_mouse(backend, &mouse) == LIB_STATUS_OK);
+        lib_test_assert(raw_mouse.buttons == neutral_buttons[i] && !raw_mouse.double_click);
+        if (i == 0u) continue;
+        mouse.dwEventFlags = LIB_WIN32_DOUBLE_CLICK;
+        lib_test_assert(console_broker_emit_mouse(backend, &mouse) == LIB_STATUS_OK);
+        lib_test_assert(raw_mouse.buttons == neutral_buttons[i] && raw_mouse.double_click);
+    }
+    mouse.dwEventFlags = LIB_WIN32_MOUSE_WHEELED;
+    mouse.dwButtonState = (30u << 16) | LIB_WIN32_FROM_LEFT_1ST_BUTTON_PRESSED | LIB_WIN32_FROM_LEFT_3RD_BUTTON_PRESSED;
+    lib_test_assert(console_broker_emit_mouse(backend, &mouse) == LIB_STATUS_OK);
+    lib_test_assert(!raw_mouse.double_click && raw_mouse.wheel_y == 30 && raw_mouse.wheel_x == 0 &&
+        raw_mouse.buttons == (LIB_MOUSE_BUTTON_LEFT | LIB_MOUSE_BUTTON_X1));
+    mouse.dwEventFlags = LIB_WIN32_MOUSE_HWHEELED;
+    mouse.dwButtonState = (lib_u32)-120 << 16;
+    lib_test_assert(console_broker_emit_mouse(backend, &mouse) == LIB_STATUS_OK);
+    lib_test_assert(raw_mouse.wheel_x == -120 && raw_mouse.wheel_y == 0 && !raw_mouse.buttons);
+}
+
 int main(void)
 {
     console_broker_backend backend = { 0 };
@@ -78,81 +168,8 @@ int main(void)
     record_count = 2;
     console_broker_reader(&backend);
     lib_test_assert(failures == 2 && !redraws);
-    record_index = 0;
-    lib_atomic_i32_store_explicit(&backend.redraw_pending, 0, LIB_MEMORY_ORDER_RELAXED);
-    backend.generation = 1u;
-    backend.mode = CONSOLE_BROKER_RAW_EVENTS;
-    record_count = 5;
-    for (lib_u32 i = 0; i < record_count; ++i) {
-        records[i].EventType = LIB_WIN32_KEY_EVENT;
-        records[i].Event.KeyEvent.bKeyDown = LIB_WIN32_TRUE;
-        records[i].Event.KeyEvent.wRepeatCount = i == 0 ? 5 : 1;
-        records[i].Event.KeyEvent.uChar.UnicodeChar =
-            i == 0 ? 0x4e00 : i == 1 ? 0xd83d : i == 2 ? 0xde00 : 0;
-    }
-    records[3].Event.KeyEvent.bKeyDown = LIB_WIN32_FALSE;
-    records[3].Event.KeyEvent.wRepeatCount = 5; /* one physical release */
-    records[3].Event.KeyEvent.wVirtualKeyCode = 'A';
-    records[3].Event.KeyEvent.wVirtualScanCode = 0x1e;
-    records[4].Event.KeyEvent.wRepeatCount = 0; /* preserve synthetic single record */
-    records[4].Event.KeyEvent.wVirtualKeyCode = LIB_WIN32_KEY_CONTROL;
-    records[4].Event.KeyEvent.wVirtualScanCode = 0x1d;
-    records[4].Event.KeyEvent.dwControlKeyState = LIB_WIN32_ENHANCED_KEY | LIB_WIN32_RIGHT_CTRL_PRESSED;
-    records[5].EventType = records[6].EventType = LIB_WIN32_WINDOW_BUFFER_SIZE_EVENT;
-    record_count = 7;
-    console_broker_reader(&backend);
-    lib_test_assert(record_index == 7 && raw_count == 5 && failures == 3 && redraws == 1);
-    for (lib_u32 i = 0; i < raw_count; ++i) {
-        const lib_win32_key_event_record *key = &records[i].Event.KeyEvent;
-        lib_test_assert(raw_keys[i].utf16 == key->uChar.UnicodeChar &&
-            raw_keys[i].repeat_count == key->wRepeatCount &&
-            raw_keys[i].pressed == (key->bKeyDown != 0) &&
-            raw_keys[i].virtual_key == key->wVirtualKeyCode &&
-            raw_keys[i].scan_code == key->wVirtualScanCode &&
-            raw_keys[i].control_state == key->dwControlKeyState);
-    }
-    lib_win32_key_event_record key = {0};
-    key.bKeyDown = LIB_WIN32_TRUE;
-    key.wRepeatCount = 1;
-    key.wVirtualKeyCode = ' ';
-    key.wVirtualScanCode = 0x39;
-    key.uChar.UnicodeChar = 0x20;
-    lib_test_assert(console_broker_emit_key(&backend, &key) == LIB_STATUS_OK);
-    key.uChar.UnicodeChar = 0x3000;
-    lib_test_assert(console_broker_emit_key(&backend, &key) == LIB_STATUS_OK);
-    lib_test_assert(raw_count == 7 && raw_keys[5].utf16 == 0x20 && raw_keys[6].utf16 == 0x3000);
-    lib_test_assert(console_broker_emit_input_reset(&backend) == LIB_STATUS_OK);
-    lib_win32_mouse_event_record mouse = {0};
-    mouse.dwMousePosition.X = 7; mouse.dwMousePosition.Y = 9;
-    mouse.dwButtonState = LIB_WIN32_FROM_LEFT_1ST_BUTTON_PRESSED | LIB_WIN32_RIGHTMOST_BUTTON_PRESSED;
-    lib_test_assert(console_broker_emit_mouse(&backend, &mouse) == LIB_STATUS_OK);
-    lib_test_assert(raw_mouse.column == 7 && raw_mouse.row == 9 &&
-        raw_mouse.buttons == (LIB_MOUSE_BUTTON_LEFT | LIB_MOUSE_BUTTON_RIGHT));
-    const lib_win32_dword native_buttons[] = { 0u,
-        LIB_WIN32_FROM_LEFT_1ST_BUTTON_PRESSED, LIB_WIN32_RIGHTMOST_BUTTON_PRESSED,
-        LIB_WIN32_FROM_LEFT_2ND_BUTTON_PRESSED, LIB_WIN32_FROM_LEFT_3RD_BUTTON_PRESSED,
-        LIB_WIN32_FROM_LEFT_4TH_BUTTON_PRESSED };
-    const lib_u32 neutral_buttons[] = { 0u, LIB_MOUSE_BUTTON_LEFT, LIB_MOUSE_BUTTON_RIGHT,
-        LIB_MOUSE_BUTTON_MIDDLE, LIB_MOUSE_BUTTON_X1, LIB_MOUSE_BUTTON_X2 };
-    for (lib_size i = 0; i < sizeof(native_buttons) / sizeof(native_buttons[0]); ++i) {
-        mouse.dwButtonState = native_buttons[i];
-        mouse.dwEventFlags = 0u;
-        lib_test_assert(console_broker_emit_mouse(&backend, &mouse) == LIB_STATUS_OK);
-        lib_test_assert(raw_mouse.buttons == neutral_buttons[i] && !raw_mouse.double_click);
-        if (i == 0u) continue;
-        mouse.dwEventFlags = LIB_WIN32_DOUBLE_CLICK;
-        lib_test_assert(console_broker_emit_mouse(&backend, &mouse) == LIB_STATUS_OK);
-        lib_test_assert(raw_mouse.buttons == neutral_buttons[i] && raw_mouse.double_click);
-    }
-    mouse.dwEventFlags = LIB_WIN32_MOUSE_WHEELED;
-    mouse.dwButtonState = (30u << 16) | LIB_WIN32_FROM_LEFT_1ST_BUTTON_PRESSED | LIB_WIN32_FROM_LEFT_3RD_BUTTON_PRESSED;
-    lib_test_assert(console_broker_emit_mouse(&backend, &mouse) == LIB_STATUS_OK);
-    lib_test_assert(!raw_mouse.double_click && raw_mouse.wheel_y == 30 && raw_mouse.wheel_x == 0 &&
-        raw_mouse.buttons == (LIB_MOUSE_BUTTON_LEFT | LIB_MOUSE_BUTTON_X1));
-    mouse.dwEventFlags = LIB_WIN32_MOUSE_HWHEELED;
-    mouse.dwButtonState = (lib_u32)-120 << 16;
-    lib_test_assert(console_broker_emit_mouse(&backend, &mouse) == LIB_STATUS_OK);
-    lib_test_assert(raw_mouse.wheel_x == -120 && raw_mouse.wheel_y == 0 && !raw_mouse.buttons);
+    check_raw_input(&backend);
+    check_mouse(&backend);
     lib_win32_close_handle(backend.stop_event);
     lib_console_release(backend.console);
     return 0;

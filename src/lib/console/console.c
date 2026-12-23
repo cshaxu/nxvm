@@ -7,7 +7,7 @@
 
 struct lib_console {
     /* Serializes sink replacement against an in-flight event callback.
-       A retiring KVM source waits here before publishing SOURCE_RETIRED. */
+       Detaching the sink waits for that callback to return. */
     base_sync_mutex *event_gate;
     base_sync_mutex *output_lock;
     lib_atomic_u32 references;

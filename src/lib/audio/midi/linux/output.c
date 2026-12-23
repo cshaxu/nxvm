@@ -6,8 +6,8 @@ lib_status audio_midi_platform_wait(lib_audio_midi_output *base, lib_u32 needed)
 lib_status audio_midi_platform_create(lib_audio_midi_output **out_output)
 { (void)out_output; return LIB_STATUS_UNSUPPORTED; }
 
-lib_status audio_midi_platform_capacity(lib_audio_midi_output *output, lib_u32 *available)
-{ (void)output; (void)available; return LIB_STATUS_UNSUPPORTED; }
+lib_status audio_midi_platform_capacity(lib_audio_midi_output *output, lib_u32 *out_free_slots)
+{ (void)output; (void)out_free_slots; return LIB_STATUS_UNSUPPORTED; }
 
 lib_status audio_midi_platform_cancel_wait(lib_audio_midi_output *output)
 { (void)output; return LIB_STATUS_UNSUPPORTED; }

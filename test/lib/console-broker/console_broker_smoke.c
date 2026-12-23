@@ -44,37 +44,37 @@ static lib_win32_handle console_broker_callback_release;
 static lib_win32_handle delivery, retiring;
 #endif
 
-lib_status console_broker_backend_create(console_broker_backend **out_native)
+lib_status console_broker_backend_create(console_broker_backend **out_backend)
 {
-    static console_broker_backend native_console;
-    native_console.active = LIB_NULL;
-    test_backend = &native_console;
-    *out_native = &native_console;
+    static console_broker_backend backend;
+    backend.active = LIB_NULL;
+    test_backend = &backend;
+    *out_backend = &backend;
     return LIB_STATUS_OK;
 }
 
-lib_status console_broker_backend_destroy(console_broker_backend *native_console)
+lib_status console_broker_backend_destroy(console_broker_backend *backend)
 {
-    lib_test_assert(native_console->active==LIB_NULL);
+    lib_test_assert(backend->active==LIB_NULL);
     ++disposals;
     return LIB_STATUS_OK;
 }
 
-lib_status console_broker_backend_prepare(console_broker_backend *native_console,
+lib_status console_broker_backend_prepare(console_broker_backend *backend,
     console_broker_mode mode)
 {
-    if (native_console != LIB_NULL && native_console->active != LIB_NULL)
+    if (backend != LIB_NULL && backend->active != LIB_NULL)
         console_broker_prepare_saw_active = 1;
     if (console_broker_fail_next_prepare) {
         console_broker_fail_next_prepare = 0;
         return LIB_STATUS_IO_ERROR;
     }
-    return native_console == LIB_NULL ||
+    return backend == LIB_NULL ||
         (mode != CONSOLE_BROKER_RAW_EVENTS && mode != CONSOLE_BROKER_COOKED_LINES) ?
         LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_OK;
 }
 
-lib_status console_broker_backend_activate(console_broker_backend *native_console,
+lib_status console_broker_backend_activate(console_broker_backend *backend,
     lib_console *console, console_broker_mode mode, lib_u32 generation,
     lib_bool start_reader)
 {
@@ -85,21 +85,21 @@ lib_status console_broker_backend_activate(console_broker_backend *native_consol
         --console_broker_fail_next_activation;
         return LIB_STATUS_IO_ERROR;
     }
-    native_console->active = console;
-    native_console->mode = mode;
-    native_console->generation = generation;
+    backend->active = console;
+    backend->mode = mode;
+    backend->generation = generation;
     if (mode == CONSOLE_BROKER_RAW_EVENTS) lib_test_assert(start_reader);
-    native_console->cooked_request = mode == CONSOLE_BROKER_COOKED_LINES && start_reader;
+    backend->cooked_request = mode == CONSOLE_BROKER_COOKED_LINES && start_reader;
     return LIB_STATUS_OK;
 }
 
-lib_status console_broker_backend_deactivate(console_broker_backend *native_console,
+lib_status console_broker_backend_deactivate(console_broker_backend *backend,
     lib_bool *out_cooked_request)
 {
     ++deactivations;
     if (console_broker_fail_next_retirement) {
         console_broker_fail_next_retirement = 0;
-        native_console->active = LIB_NULL;
+        backend->active = LIB_NULL;
         return LIB_STATUS_IO_ERROR;
     }
 #ifdef _WIN32
@@ -108,40 +108,40 @@ lib_status console_broker_backend_deactivate(console_broker_backend *native_cons
         lib_test_assert(lib_win32_wait_for_single_object(delivery, 5000) == LIB_WIN32_WAIT_OBJECT_0);
     }
 #endif
-    native_console->active = LIB_NULL;
-    if (out_cooked_request) *out_cooked_request = native_console->cooked_request;
-    native_console->cooked_request = LIB_FALSE;
+    backend->active = LIB_NULL;
+    if (out_cooked_request) *out_cooked_request = backend->cooked_request;
+    backend->cooked_request = LIB_FALSE;
     return LIB_STATUS_OK;
 }
 
 lib_status console_broker_backend_request_cooked_line(
-    console_broker_backend *native_console)
+    console_broker_backend *backend)
 {
-    if (native_console == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    native_console->cooked_request = LIB_TRUE;
+    if (backend == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    backend->cooked_request = LIB_TRUE;
     return LIB_STATUS_OK;
 }
 
-void console_broker_backend_lock_output(console_broker_backend *native_console)
-{ (void)native_console; }
-lib_status console_broker_backend_cancel_cooked_line(console_broker_backend *native_console,
+void console_broker_backend_lock_output(console_broker_backend *backend)
+{ (void)backend; }
+lib_status console_broker_backend_cancel_cooked_line(console_broker_backend *backend,
     lib_bool *out_completed)
 {
     if (fail_cancel) return LIB_STATUS_IO_ERROR;
-    *out_completed = !native_console->cooked_request;
-    native_console->cooked_request = LIB_FALSE;
+    *out_completed = !backend->cooked_request;
+    backend->cooked_request = LIB_FALSE;
     return LIB_STATUS_OK;
 }
-void console_broker_backend_unlock_output(console_broker_backend *native_console)
-{ (void)native_console; }
+void console_broker_backend_unlock_output(console_broker_backend *backend)
+{ (void)backend; }
 lib_status console_broker_backend_write_bound(void *context,
     lib_console *expected_console, lib_u32 expected_generation, const char *text,
     lib_size length)
 {
-    console_broker_backend *native_console = context;
+    console_broker_backend *backend = context;
     (void)text;
-    return native_console->active != expected_console ||
-        native_console->generation != expected_generation || length == 0u ?
+    return backend->active != expected_console ||
+        backend->generation != expected_generation || length == 0u ?
         LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
@@ -149,9 +149,9 @@ lib_status console_broker_backend_write_text_frame_bound(void *context,
     lib_console *expected_console, lib_u32 expected_generation,
     const lib_console_text_frame *frame)
 {
-    console_broker_backend *native_console = context;
-    return native_console->active != expected_console ||
-        native_console->generation != expected_generation || frame == LIB_NULL ?
+    console_broker_backend *backend = context;
+    return backend->active != expected_console ||
+        backend->generation != expected_generation || frame == LIB_NULL ?
         LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 

@@ -338,9 +338,40 @@ static void public_session_contract(void)
     active = LIB_NULL;
 }
 
-static lib_bool consume_close(void *context)
+static emulator_session_request close_request(void *context)
 {
-    return *(const lib_bool *)context;
+    lib_u32 *calls = context;
+    return ++*calls == 1u ? EMULATOR_SESSION_REQUEST_NONE : EMULATOR_SESSION_REQUEST_PAUSE;
+}
+
+static void check_window_close(emulator_session *session)
+{
+    const kvm_input_event close = { .type = KVM_EVENT_WINDOW_CLOSE };
+    lib_u32 calls = 0;
+    const lib_u32 pauses = lifecycle_calls[EMULATOR_SESSION_REQUEST_PAUSE];
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(!session->state.window_suppressed);
+    session->command.context = &calls;
+    session->command.handle_window_close = close_request;
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(session->state.window_suppressed && !calls);
+    emulator_session_state_note_runtime(&session->state, EMULATOR_SESSION_MACHINE_RUNNING);
+    session->command.handle_window_close = LIB_NULL;
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(!session->state.window_suppressed && !session->pending_request);
+    session->command.handle_window_close = close_request;
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(calls == 1 && !session->state.window_suppressed && !session->pending_request);
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(session->state.window_suppressed && session->pending_request == EMULATOR_SESSION_REQUEST_PAUSE);
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(calls == 2 && lifecycle_calls[EMULATOR_SESSION_REQUEST_PAUSE] == pauses + 1u);
+    session->command.context = LIB_NULL;
+    session->command.handle_window_close = LIB_NULL;
+    emulator_session_command_result result = {0};
+    emulator_session_complete_runtime(session, EMULATOR_SESSION_MACHINE_PAUSED, &result);
+    emulator_session_state_note_runtime(&session->state, EMULATOR_SESSION_MACHINE_RUNNING);
+    lib_test_assert(!session->state.window_suppressed && !session->pending_request);
 }
 
 int main(void)
@@ -460,15 +491,8 @@ int main(void)
     /* A lifecycle request is dispatched once, remains owned by Session over
      * INIT, and clears only on its terminal runtime completion. */
     lib_u32 pause_calls = lifecycle_calls[EMULATOR_SESSION_REQUEST_PAUSE];
-    const kvm_input_event close_event = {.type = KVM_EVENT_WINDOW_CLOSE};
-    lib_bool accepted = LIB_TRUE;
-    s.command.context = &accepted;
-    s.command.handle_window_close = consume_close;
-    lib_test_assert(emulator_session_handle_kvm_input(&s, &close_event));
-    lib_test_assert(!s.state.window_suppressed && s.pending_request == EMULATOR_SESSION_REQUEST_NONE);
-    accepted = LIB_FALSE;
-    lib_test_assert(emulator_session_handle_kvm_input(&s, &close_event));
-    lib_test_assert(s.state.window_suppressed);
+    notice = (emulator_session_command_result){.request = EMULATOR_SESSION_REQUEST_PAUSE};
+    lib_test_assert(emulator_session_apply_result(&s, &notice));
     lib_test_assert(s.pending_request == EMULATOR_SESSION_REQUEST_PAUSE &&
         lifecycle_calls[EMULATOR_SESSION_REQUEST_PAUSE] == pause_calls + 1u);
     emulator_session_command_result result = {0};
@@ -477,11 +501,7 @@ int main(void)
     emulator_session_clear_result(&result);
     emulator_session_complete_runtime(&s, EMULATOR_SESSION_MACHINE_PAUSED, &result);
     lib_test_assert(s.pending_request == EMULATOR_SESSION_REQUEST_NONE);
-    s.command.handle_window_close = LIB_NULL;
-    emulator_session_state_note_runtime(&s.state, EMULATOR_SESSION_MACHINE_RUNNING);
-    lib_test_assert(emulator_session_handle_kvm_input(&s, &close_event));
-    lib_test_assert(s.state.window_suppressed &&
-        lifecycle_calls[EMULATOR_SESSION_REQUEST_PAUSE] == pause_calls + 2u);
+    check_window_close(&s);
     emulator_session_queue_dispose(&s.queue);
     return 0;
 }

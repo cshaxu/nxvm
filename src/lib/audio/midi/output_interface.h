@@ -40,8 +40,8 @@ lib_status lib_audio_midi_output_get_volume(lib_audio_midi_output *output,
     lib_u16 *out_left, lib_u16 *out_right);
 lib_status lib_audio_midi_output_set_volume(lib_audio_midi_output *output,
     lib_u16 left, lib_u16 right);
-/* Stops output rather than draining all notes. Null is harmless. Failure
- * retains ownership until native buffers and handle can be safely released. */
+/* Require a valid owner slot. An empty slot succeeds. Stop without draining
+ * notes. Failure retains ownership until buffers and handle can be released. */
 lib_status lib_audio_midi_output_destroy(lib_audio_midi_output **output);
 
 #endif

@@ -30,7 +30,7 @@ lib_bool base_keyboard_platform_map_scalar(lib_u32 scalar,
 }
 
 /* Native values stop at this adapter boundary.  This component decides how
- * they become neutral KVM key identities. */
+ * they become neutral key identities. */
 static lib_u32 base_keyboard_key(lib_u16 virtual_key)
 {
     static const lib_u32 keys[] = {

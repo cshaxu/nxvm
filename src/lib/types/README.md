@@ -13,9 +13,8 @@ resource policy, platform worker, or product behavior.
 one-to-one wrappers, but does not compile a platform implementation. Each
 owning component supplies its own selected `win32` or `linux` source behind a
 uniform component-private contract: `base` owns synchronization; `console-broker` owns Console
-native work, `storage` owns file native work, `audio` owns native PCM output,
-and `kvm-base`/the KVM leaves own their own wake, input, and rendering work. `types` never interprets a
-consumer's state machine or input protocol.
+native work, storage owns file operations and audio owns endpoint I/O.
+Types never interprets a consumer's state machine or input protocol.
 
 The layout has one rule:
 
@@ -47,7 +46,7 @@ error behavior. They do not add component semantics. The layout gate derives
 forbidden raw tokens from these declarations and checks every consumer.
 
 The number of consumers does not decide ownership: even a single-use original
-SDK definition belongs here. Conversely, Console statuses, KVM modifier
+SDK definition belongs here. Conversely, Console statuses, keyboard modifier
 mapping, storage open policy and worker state belong to their components.
 `lib_text_length` has the same non-null precondition as `strlen`; nullable
 input is validated by its consumer, not silently reinterpreted here.
@@ -55,8 +54,7 @@ input is validated by its consumer, not silently reinterpreted here.
 `file_interface.h` contains common C stream declarations. `win32/file_interface.h` and
 `linux/file_interface.h` add their platform declarations. File operations and ownership
 remain in storage. Counter validation/composition and native input
-normalization belong to base. KVM owns policy and
-delivery, and Window key-state queries belong to kvm-window.
+normalization belong to base. Input policy belongs to the consumer.
 There is no runtime layer or zero-result
 fallback pretending to implement another platform's input query.
 

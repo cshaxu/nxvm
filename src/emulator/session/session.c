@@ -213,15 +213,16 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
         return LIB_TRUE;
     }
     if (event->type == KVM_EVENT_WINDOW_CLOSE) {
-        const lib_bool running = state == EMULATOR_SESSION_MACHINE_RUNNING &&
-            session->pending_request == EMULATOR_SESSION_REQUEST_NONE;
-        if (running && session->command.handle_window_close &&
-            session->command.handle_window_close(session->command.context)) return LIB_TRUE;
+        if (!session->command.handle_window_close) return LIB_TRUE;
+        if (state == EMULATOR_SESSION_MACHINE_RUNNING &&
+            session->pending_request == EMULATOR_SESSION_REQUEST_NONE) {
+            emulator_session_clear_result(&result);
+            result.request = session->command.handle_window_close(session->command.context);
+            if (result.request == EMULATOR_SESSION_REQUEST_NONE) return LIB_TRUE;
+            if (!emulator_session_apply_result(session, &result)) return LIB_FALSE;
+        }
         emulator_session_state_note_window_close(&session->state);
-        if (!running) return LIB_TRUE;
-        emulator_session_clear_result(&result);
-        result.request = EMULATOR_SESSION_REQUEST_PAUSE;
-        return emulator_session_apply_result(session, &result);
+        return LIB_TRUE;
     }
     if (event->type == KVM_EVENT_HOTKEY) {
         lib_bool handled;

@@ -283,7 +283,7 @@ static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
     lib_test_assert(lib_console_write_text(cooked, "cooked", 6u) == LIB_STATUS_OK);
     snapshot(&cooked_display);
     frame.columns = 80; frame.rows = 25; frame.font_height = 16;
-    frame.cursor_column = 7; frame.cursor_row = 8; frame.cursor_visible = LIB_TRUE; frame.cursor_phase = LIB_TRUE;
+    frame.cursor_column = 7; frame.cursor_row = 8; frame.cursor_visible = LIB_TRUE;
     frame.cursor_bottom = 15;
     for (lib_u32 i=0; i<80u*25u; ++i) {
         frame.cells[i].character=(lib_u32)('A'+i%26u);

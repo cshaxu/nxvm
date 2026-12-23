@@ -1,7 +1,7 @@
 #ifndef LIB_TYPES_WIN32_WINDOW_H
 #define LIB_TYPES_WIN32_WINDOW_H
 
-/* Win32 window, pointer and drawing declarations; no KVM policy. */
+/* Win32 window, pointer and drawing declarations. */
 #include <windows.h>
 
 typedef TIMERPROC lib_win32_timer_proc;

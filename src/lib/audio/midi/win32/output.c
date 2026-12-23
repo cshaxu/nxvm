@@ -91,8 +91,8 @@ lib_status audio_midi_platform_create(lib_audio_midi_output **out_output)
     return LIB_STATUS_OK;
 }
 
-lib_status audio_midi_platform_capacity(lib_audio_midi_output *output, lib_u32 *available)
-{ return audio_midi_reap((audio_midi_win32 *)output, available, LIB_NULL); }
+lib_status audio_midi_platform_capacity(lib_audio_midi_output *output, lib_u32 *out_free_slots)
+{ return audio_midi_reap((audio_midi_win32 *)output, out_free_slots, LIB_NULL); }
 
 lib_status audio_midi_platform_cancel_wait(lib_audio_midi_output *output)
 {

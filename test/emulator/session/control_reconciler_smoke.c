@@ -69,6 +69,12 @@ int main(void)
     kvm_input_event hotkey = { 0 };
 
     lib_test_assert(emulator_session_queue_initialize(queue));
+    const kvm_input_event close = { .type = KVM_EVENT_WINDOW_CLOSE };
+    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &close, 7u, LIB_TRUE));
+    take(queue, &event);
+    lib_test_assert(!emulator_session_accept_kvm_event(&event, 8u, EMULATOR_SESSION_MACHINE_RUNNING));
+    lib_test_assert(!emulator_session_accept_kvm_event(&event, 7u, EMULATOR_SESSION_MACHINE_STOPPED));
+    lib_test_assert(emulator_session_accept_kvm_event(&event, 7u, EMULATOR_SESSION_MACHINE_PAUSED));
     raw_key.type = KVM_EVENT_KEY;
     raw_key.source_identity = 41u;
     raw_key.data.key.key = 'A';

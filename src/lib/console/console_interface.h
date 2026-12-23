@@ -72,20 +72,20 @@ _Static_assert(sizeof(lib_console_cell) == 4u &&
     lib_offsetof(lib_console_cell, attribute) == 2u &&
     lib_offsetof(lib_console_cell, underline) == 3u, "Console cell layout");
 
-/* Project a validated scalar to one cell, or two when tail is supplied.
+/* Project a validated scalar to one cell, or two when out_tail is supplied.
  * A wide BMP character reserves a blank continuation. A supplementary scalar
  * cannot displace the next cell if only one was allocated. */
 static inline lib_console_cell lib_console_project_cell(lib_u32 scalar,
-    lib_u8 attribute, lib_bool underline, lib_console_cell *tail)
+    lib_u8 attribute, lib_bool underline, lib_console_cell *out_tail)
 {
     lib_console_cell lead = { (lib_u16)scalar, attribute, underline };
-    if (tail) {
-        *tail = lead;
-        tail->character = ' ';
+    if (out_tail) {
+        *out_tail = lead;
+        out_tail->character = ' ';
         if (scalar >= 0x10000u) {
             scalar -= 0x10000u;
             lead.character = (lib_u16)(0xd800u + (scalar >> 10));
-            tail->character = (lib_u16)(0xdc00u + (scalar & 0x3ffu));
+            out_tail->character = (lib_u16)(0xdc00u + (scalar & 0x3ffu));
         }
     } else if (scalar >= 0x10000u) {
         lead.character = 0xfffdu;
@@ -93,7 +93,7 @@ static inline lib_console_cell lib_console_project_cell(lib_u32 scalar,
     return lead;
 }
 
-/* Borrowed until write returns. The KVM producer validates cell values
+/* Borrowed until write returns. The producer validates cell values
  * before publication. Palette entries use 0x00RRGGBB. */
 typedef struct lib_console_text_frame {
     lib_u32 columns;
@@ -111,8 +111,8 @@ typedef struct lib_console_text_frame {
     lib_i32 cursor_row;
     lib_u8 cursor_top;
     lib_u8 cursor_bottom;
+    /* The producer supplies an in-frame visible cursor. The host owns blink. */
     lib_bool cursor_visible;
-    lib_bool cursor_phase;
     lib_u32 font_height;
 } lib_console_text_frame;
 

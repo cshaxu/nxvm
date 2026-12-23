@@ -43,6 +43,7 @@ static lib_win32_handle LIB_WIN32_WINAPI create_thread(lib_win32_lpsecurity_attr
 #define lib_win32_create_thread create_thread
 #include "lib/base/win32/sync.c"
 #include "lib/base/sync.c"
+#include "../sync_contract_interface.h"
 
 static void task_entry(void *context, const base_sync_task *task)
 {
@@ -94,19 +95,13 @@ int main(void)
     lib_test_assert(base_sync_task_create(task_entry, &completed, &task) == LIB_STATUS_IO_ERROR);
     lib_test_assert(task == LIB_NULL && allocations == releases);
     fail_create = 0;
-    lib_test_assert(base_sync_task_destroy(LIB_NULL) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_task_join(LIB_NULL) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_task_request_cancel(LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(base_sync_task_create(immediate_entry, &completed, &task) == LIB_STATUS_OK);
     identity = (lib_iptr)task;
     base_sync_event *events[64] = { LIB_NULL };
     lib_u32 index;
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &events[0]) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &events[1]) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_wait_any(LIB_NULL, 1, task, 0, &index) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
-    lib_test_assert(base_sync_wait_any(LIB_NULL, 0u, LIB_NULL, 0, LIB_NULL) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
-    lib_test_assert(!base_sync_task_cancelled(LIB_NULL) && !base_sync_task_cancelled(task));
-    lib_test_assert(base_sync_wait_any(events, 3, task, 0, &index) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
+    check_sync_contract(task, events[0], events[1]);
     for (lib_u32 i = 2; i < 64; ++i)
         lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &events[i]) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_signal(events[62]) == LIB_STATUS_OK);
@@ -141,14 +136,11 @@ int main(void)
         lib_test_assert(allocations == releases && joins == 4);
     }
     event = (void *)1;
-    lib_test_assert(base_sync_event_create((base_sync_event_mode)99, &event) ==
-        LIB_STATUS_INVALID_ARGUMENT && event == LIB_NULL);
     fail_create = 1;
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &event) ==
         LIB_STATUS_IO_ERROR && event == LIB_NULL);
     fail_create = 0;
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &event) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_wait(LIB_NULL, 0) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
     lib_test_assert(base_sync_event_signal(event) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_signal(event) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_wait(event, 0) == BASE_SYNC_WAIT_SIGNALED);

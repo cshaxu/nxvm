@@ -80,8 +80,9 @@ lib_status lib_audio_pcm_stream_clear(lib_audio_pcm_stream *stream);
  * Native failure makes the stream terminal, like submission failure. */
 lib_status lib_audio_pcm_stream_set_gain(lib_audio_pcm_stream *stream,
     const lib_u16 *gains, lib_u32 channel_count);
-/* Null is idempotent. Destruction cancels waits and discards pending playback,
- * independent of batch size. Flush first if all accepted frames must reach
+/* Require a valid owner slot. An empty slot succeeds. Destruction cancels
+ * waits and discards pending playback regardless of batch size.
+ * Flush first if all accepted frames must reach
  * the backend; neither flush nor destruction promises audible completion.
  * Failure retains ownership and never frees storage still in use. */
 lib_status lib_audio_pcm_stream_destroy(lib_audio_pcm_stream **stream);

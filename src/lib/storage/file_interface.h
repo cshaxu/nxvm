@@ -23,7 +23,7 @@ lib_status lib_storage_file_reader_open(const char *path,
 lib_status lib_storage_file_reader_read(lib_storage_file_reader *reader,
     lib_size byte_count, void *out_bytes);
 /* Both close operations consume and clear the owner even on I/O failure.
- * An empty owner is already closed. */
+ * Require a valid owner slot. An empty slot succeeds. */
 lib_status lib_storage_file_reader_close(lib_storage_file_reader **reader);
 lib_status lib_storage_file_writer_open(const char *path,
     lib_storage_file_writer_mode mode,
