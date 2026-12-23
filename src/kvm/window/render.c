@@ -7,27 +7,16 @@ lib_bool kvm_window_frame_size(const kvm_window_frame *frame, lib_u32 *width, li
     if (frame->graphics) {
         *width = frame->graphics->width; *height = frame->graphics->height;
     } else {
-        lib_u32 font_height = frame->text->base.font_height ?
-            frame->text->base.font_height : KVM_TEXT_FONT_DEFAULT_HEIGHT;
-        if (frame->text->base.text_columns > LIB_INT32_MAX / 8u ||
-            frame->text->base.text_rows > LIB_INT32_MAX / font_height) return LIB_FALSE;
-        *width = frame->text->base.text_columns * 8u;
-        *height = frame->text->base.text_rows * font_height;
+        lib_u32 font_height = frame->text->font_height ?
+            frame->text->font_height : KVM_TEXT_FONT_DEFAULT_HEIGHT;
+        if (frame->text->text_columns > LIB_INT32_MAX / 8u ||
+            frame->text->text_rows > LIB_INT32_MAX / font_height) return LIB_FALSE;
+        *width = frame->text->text_columns * 8u;
+        *height = frame->text->text_rows * font_height;
     }
     if (*width == 0u || *height == 0u || *width > LIB_INT32_MAX || *height > LIB_INT32_MAX ||
         (lib_size)*width > LIB_SIZE_MAX / *height / sizeof(lib_u32)) return LIB_FALSE;
     return LIB_TRUE;
-}
-
-static inline void kvm_window_update_pixel(lib_u32 *destination, lib_u32 colour,
-    lib_u32 x, lib_u32 y, lib_bool valid, kvm_window_rect *damage)
-{
-    if (valid && *destination == colour) return;
-    *destination = colour;
-    if ((lib_i32)x < damage->left) damage->left = (lib_i32)x;
-    if ((lib_i32)y < damage->top) damage->top = (lib_i32)y;
-    if ((lib_i32)x + 1 > damage->right) damage->right = (lib_i32)x + 1;
-    if ((lib_i32)y + 1 > damage->bottom) damage->bottom = (lib_i32)y + 1;
 }
 
 /* The displayed surface is the baseline even when the exchange drops frames.
@@ -61,41 +50,118 @@ static void kvm_window_render_graphics(const kvm_window_graphics_frame *image,
     }
 }
 
-static void kvm_window_render_text(const kvm_window_text_frame *text,
-    lib_u32 *pixels, lib_u32 width, lib_u32 height, lib_bool valid, kvm_window_rect *damage)
+/* Cursor state is painted separately. Compare only immutable raster inputs. */
+lib_bool kvm_window_same_text_image(const kvm_text_frame *a, const kvm_text_frame *b)
 {
-    const lib_u32 cell_height = text->base.font_height ?
-        text->base.font_height : KVM_TEXT_FONT_DEFAULT_HEIGHT;
-    for (lib_u32 row = 0u; row < height; ++row) {
-        lib_u32 *destination = pixels + (lib_size)row * width;
-        const kvm_text_cell *cells = text->base.cells + (lib_size)(row / cell_height) * text->base.stride;
-        lib_u32 scan = row % cell_height;
-        lib_bool underline = scan == text->base.underline_row;
-        for (lib_u32 column = 0u; column < text->base.text_columns; ++column) {
-            const kvm_text_cell *cell = &cells[column];
-            const lib_u8 *font = cell->glyph_bank ? text->secondary_font : text->font;
-            lib_u8 bits = underline && cell->underline ? 0xffu :
-                font[(lib_size)cell->glyph_index * KVM_WINDOW_FONT_HEIGHT + scan];
-            lib_u32 foreground = text->base.text_palette[cell->foreground];
-            lib_u32 background = text->base.text_palette[cell->background];
-            for (lib_u32 bit = 0u; bit < 8u; ++bit) {
-                lib_u32 x = column * 8u + bit;
-                lib_u32 colour = (bits & (0x80u >> bit)) ? foreground : background;
-                kvm_window_update_pixel(&destination[x], colour, x, row, valid, damage);
+    return b && a->text_columns == b->text_columns && a->text_rows == b->text_rows &&
+        a->stride == b->stride && a->font_height == b->font_height &&
+        a->underline_row == b->underline_row &&
+        !lib_memory_compare(a->cells, b->cells, (lib_size)a->stride * a->text_rows * sizeof(*a->cells)) &&
+        !lib_memory_compare(a->text_palette, b->text_palette, sizeof(a->text_palette)) &&
+        (a->font == b->font || (a->font && b->font &&
+            !lib_memory_compare(a->font, b->font, sizeof(*a->font))));
+}
+
+/* Compare one eight-pixel scan at a time. Only its changed endpoints can
+ * extend the damage rectangle. */
+static inline void draw_scan(lib_u32 *pixels, const lib_u32 colours[2],
+    lib_u8 bits, lib_i32 x, lib_i32 y, lib_bool valid, kvm_window_rect *damage)
+{
+    lib_u32 scan[8];
+    for (lib_u32 i = 0u; i < 8u; ++i)
+        scan[i] = colours[(bits >> (7u - i)) & 1u];
+    lib_i32 left = 0, right = 8;
+    if (valid) {
+        while (left < 8 && pixels[left] == scan[left]) ++left;
+        if (left == 8) return;
+        while (pixels[right - 1] == scan[right - 1]) --right;
+    }
+    lib_memory_copy(pixels, scan, sizeof(scan));
+    if (x + left < damage->left) damage->left = x + left;
+    if (x + right > damage->right) damage->right = x + right;
+    if (y < damage->top) damage->top = y;
+    if (y + 1 > damage->bottom) damage->bottom = y + 1;
+}
+
+/* One host strip may mix narrow and wide scalars. Apply palette and
+ * decoration here, with exactly the same pixel comparison as VGA glyphs. */
+static const lib_u32 *raster_strip(struct kvm_window_state *state,
+    const kvm_text_cell *cells, lib_u32 columns, lib_u32 height, lib_u32 *covered)
+{
+    lib_u32 scalars[KVM_WINDOW_MASK_WIDTH / 8u];
+    lib_u32 edges[KVM_WINDOW_MASK_WIDTH / 8u + 1u] = {0};
+    lib_u32 count = 0u, i = 0u;
+    while (i < columns) {
+        lib_u32 symbol = kvm_text_symbol(cells[i]);
+        lib_u32 next = i + (kvm_text_width(cells[i]) == KVM_TEXT_WIDE ? 2u : 1u);
+        if (symbol >= KVM_TEXT_GLYPH_BASE || next > KVM_WINDOW_MASK_WIDTH / 8u) break;
+        scalars[count++] = symbol ? symbol : 32u;
+        edges[count] = next * 8u;
+        i = next;
+    }
+    *covered = i;
+    return kvm_window_platform_raster(state, scalars, edges, count, height);
+}
+
+static inline lib_u8 mask_bits(const lib_u32 *mask)
+{
+    lib_u8 bits = 0u;
+    for (lib_u32 i = 0u; i < 8u; ++i)
+        bits = (lib_u8)((bits << 1) | ((mask[i] & 0xffffffu) == 0u));
+    return bits;
+}
+
+static lib_bool kvm_window_render_text(const kvm_text_frame *text,
+    lib_u32 *pixels, lib_u32 width, lib_bool valid, kvm_window_rect *damage,
+    struct kvm_window_state *state)
+{
+    const lib_u32 height = text->font_height ? text->font_height : KVM_TEXT_FONT_DEFAULT_HEIGHT;
+    for (lib_u32 row = 0u; row < text->text_rows; ++row) {
+        const kvm_text_cell *cells = text->cells + (lib_size)row * text->stride;
+        const lib_u32 *strip = LIB_NULL;
+        lib_u32 remaining = 0u;
+        for (lib_u32 column = 0u; column < text->text_columns; ++column) {
+            lib_u32 symbol = kvm_text_symbol(cells[column]);
+            lib_u32 attr = kvm_text_attribute(kvm_text_width(cells[column]) == KVM_TEXT_TAIL ?
+                cells[column - 1u] : cells[column]);
+            lib_u32 colours[] = {text->text_palette[(attr >> 4) & 15u], text->text_palette[attr & 15u]};
+            lib_u32 underline = (attr & 256u) ? text->underline_row : height;
+            const lib_u8 *glyph = LIB_NULL;
+            if (symbol >= KVM_TEXT_GLYPH_BASE) {
+                const lib_u8 *bank = (symbol & 256u) ? text->font->secondary : text->font->primary;
+                glyph = bank + (symbol & 255u) * KVM_WINDOW_FONT_HEIGHT;
+            } else if (!remaining && symbol && symbol != 32u) {
+                strip = raster_strip(state, cells + column, text->text_columns - column, height, &remaining);
+                if (!strip) return LIB_FALSE;
+            }
+            for (lib_u32 scan = 0; scan < height; ++scan) {
+                lib_u32 y = row * height + scan;
+                lib_u8 bits = remaining ? mask_bits(strip + scan * KVM_WINDOW_MASK_WIDTH) :
+                    glyph ? glyph[scan] : 0u;
+                draw_scan(pixels + (lib_size)y * width + column * 8u, colours,
+                    scan == underline ? 0xffu : bits, (lib_i32)column * 8, (lib_i32)y, valid, damage);
+            }
+            if (remaining) {
+                strip += 8u;
+                --remaining;
             }
         }
     }
+    return LIB_TRUE;
 }
 
 lib_bool kvm_window_render_frame(const kvm_window_frame *frame, lib_u32 *pixels,
-    lib_u32 width, lib_u32 height, lib_bool *valid, kvm_window_rect *changed)
+    lib_u32 width, lib_u32 height, lib_bool *valid, kvm_window_rect *changed,
+    struct kvm_window_state *state)
 {
     kvm_window_rect damage = {(lib_i32)width, (lib_i32)height, 0, 0};
     /* Compare against the rendered surface even after dropped frames. */
     if (frame->graphics)
         kvm_window_render_graphics(frame->graphics, pixels, *valid, &damage);
-    else
-        kvm_window_render_text(frame->text, pixels, width, height, *valid, &damage);
+    else if (!kvm_window_render_text(frame->text, pixels, width, *valid, &damage, state)) {
+        *valid = LIB_FALSE;
+        return LIB_FALSE;
+    }
     *valid = LIB_TRUE;
     if (damage.right == 0) return LIB_FALSE;
     *changed = damage;

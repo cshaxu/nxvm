@@ -60,10 +60,9 @@ static void fixture_callback(void *opaque,
 static void fixture_input(void *opaque, const kvm_input_event *event)
 { (void)opaque; (void)event; }
 static lib_status fixture_frame(void *opaque, kvm_window_frame_storage *frame,
-    kvm_console_text_frame *console, lib_bool *produced)
+    lib_bool *produced)
 {
     (void)opaque;
-    (void)console;
     (void)frame;
     *produced = LIB_FALSE;
     return LIB_STATUS_OK;
@@ -77,7 +76,7 @@ static lib_status capture(void *context, lib_u32 generation, kvm_frame_fill fill
     (void)generation;
     lib_bool produced;
     *published = LIB_NULL;
-    return fill(source, LIB_NULL, LIB_NULL, &produced);
+    return fill(source, LIB_NULL, &produced);
 }
 
 static lib_status fixture_debug(void *opaque, const void *request, lib_size size,

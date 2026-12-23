@@ -42,11 +42,8 @@ static void console_broker_detach(lib_console *console)
 static void console_broker_notify(console_broker_lease lease,
     lib_console_event_kind kind)
 {
-    lib_console_event event;
-    event.kind = kind;
-    event.binding_generation = lease.generation;
     /* Control events need no acknowledgement. A sink is optional. */
-    (void)lib_console_deliver_event(lease.console, &event);
+    (void)console_broker_control(lease.console, lease.generation, kind);
 }
 
 static lib_status console_broker_activate_bound(console_broker *broker,

@@ -179,6 +179,9 @@ buffer geometry; output does not rely on a precondition invalidated by metadata.
 Text frames carry producer-selected columns, rows, cell stride and capacity;
 there is no fixed public grid limit. Zero dimensions, insufficient stride or
 capacity, and arithmetic overflow are rejected.
+Raw host buffer size events invalidate native cell reuse and request a redraw
+of the latest frame. The reader coalesces changes until the next frame write.
+The reader neither paints nor takes the output gate held during handoff.
 Raw output grows only native backing storage to the frame's actual extent,
 preserving the host viewport, font fit and scroll position. Old right/bottom
 tails are cleared when a frame shrinks. Win32's signed 16-bit native cell extent

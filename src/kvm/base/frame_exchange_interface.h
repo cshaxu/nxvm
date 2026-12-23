@@ -11,7 +11,7 @@ typedef void (*kvm_frame_exchange_latest_observer)(void *context,
  * Must not reenter the exchange or perform host output. */
 typedef void (*kvm_frame_exchange_retire)(void *slot, const void *latest);
 
-/* One producer and one consumer, with four reusable frames:
+/* Standalone exchange for one producer and one consumer, with four reusable frames:
  * producing, pending, processing and displayed.
  * Contents belong to the caller.
  * The producer alone writes writer(), outside the exchange lock. Publication
@@ -26,11 +26,13 @@ void *kvm_frame_exchange_writer(kvm_frame_exchange *exchange);
 void kvm_frame_exchange_publish(kvm_frame_exchange *exchange);
 /* One outstanding take. Both the returned input and optional previous displayed
  * input remain immutable until finish. Successful finish replaces displayed;
- * failure preserves it and requeues only an unsuperseded input.
+ * failure preserves it and requeues only an unsuperseded input. A displayed
+ * pointer remains pinned until replacement or detach. Invalidation suppresses
+ * it as a previous input even if its presentation completes after invalidation.
  * No host drawing/output may hold the exchange lock. */
 const void *kvm_frame_exchange_take(kvm_frame_exchange *exchange, const void **previous);
 void kvm_frame_exchange_finish(kvm_frame_exchange *exchange, lib_bool success);
-/* Requeue the consumer-held input only when no newer frame is pending.
+/* Requeue latest, coalescing requests for the same publication.
  * Safe during output; a repeated request coalesces in the existing pending
  * role. Generation invalidation suppresses stale redraw requests. */
 void kvm_frame_exchange_redraw(kvm_frame_exchange *exchange);

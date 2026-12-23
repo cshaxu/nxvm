@@ -58,8 +58,8 @@ static void handoff_input(void *opaque, const kvm_input_event *event)
     ++p->delivered;
 }
 static lib_status handoff_frame(void *opaque, kvm_window_frame_storage *frame,
-    kvm_console_text_frame *console, lib_bool *produced)
-{ (void)opaque; (void)frame; (void)console; *produced = LIB_FALSE; return LIB_STATUS_OK; }
+    lib_bool *produced)
+{ (void)opaque; (void)frame; *produced = LIB_FALSE; return LIB_STATUS_OK; }
 static void handoff_state(void *opaque, emulator_machine_state state, lib_u32 generation)
 {
     handoff_probe *p = opaque;
@@ -238,7 +238,7 @@ int main(void)
     lib_test_assert(!kvm_publisher_read_presentation(&publisher, emulator_machine_run_generation(machine),
         &published_sequence, &graphics));
     lib_test_assert(published_sequence == 77u && graphics);
-    lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK);
     frame.frame.sequence = 77u;
     lib_test_assert(!kvm_publisher_copy_published_frame(&publisher,
         emulator_machine_run_generation(machine), &frame));
@@ -317,7 +317,7 @@ int main(void)
         lib_test_assert(kvm_publisher_copy_published_frame(&publisher,
             emulator_machine_run_generation(machine), &frame));
         lib_test_assert(frame.frame.text != LIB_NULL && !frame.frame.graphics &&
-            frame.frame.sequence > sequence && frame.data.text->base.text_rows == 50u);
+            frame.frame.sequence > sequence && frame.data.text->text_rows == 50u);
     }
     lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease,

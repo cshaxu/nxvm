@@ -3,6 +3,31 @@
 
 #include "kvm/types/frame_interface.h"
 
+static inline kvm_text_cell kvm_text_character(lib_u32 scalar, lib_u32 attribute, lib_u32 width)
+{
+    return scalar | (attribute << 21) | (width << 30);
+}
+
+static inline kvm_text_cell kvm_text_glyph(lib_u32 glyph, lib_u32 attribute)
+{
+    return kvm_text_character(KVM_TEXT_GLYPH_BASE + glyph, attribute, KVM_TEXT_NARROW);
+}
+
+static inline lib_u32 kvm_text_symbol(kvm_text_cell cell)
+{
+    return cell & 0x1fffffu;
+}
+
+static inline lib_u32 kvm_text_attribute(kvm_text_cell cell)
+{
+    return (cell >> 21) & 0x1ffu;
+}
+
+static inline lib_u32 kvm_text_width(kvm_text_cell cell)
+{
+    return cell >> 30;
+}
+
 /* Complete row storage, including padding. Shared by leaf allocation and
  * validation, so multiplication is checked before allocation or traversal. */
 static inline lib_status kvm_frame_extent(lib_u32 width, lib_u32 height,
@@ -47,24 +72,43 @@ static inline lib_u32 kvm_text_cursor_shape(const kvm_text_frame *frame,
     return count;
 }
 
+/* Row-local pairing prevents a lead from borrowing padding or the next row. */
+static inline lib_bool kvm_text_row_valid(const kvm_text_cell *cells, lib_size columns,
+    lib_u32 symbol_limit)
+{
+    for (lib_size column = 0; column < columns; ++column) {
+        kvm_text_cell cell = cells[column];
+        lib_u32 symbol = kvm_text_symbol(cell);
+        if (symbol >= symbol_limit || symbol - 0xd800u < 0x800u) return LIB_FALSE;
+        if (kvm_text_width(cell) == KVM_TEXT_NARROW) continue;
+        if (kvm_text_width(cell) != KVM_TEXT_WIDE || symbol >= KVM_TEXT_GLYPH_BASE ||
+            ++column == columns || cells[column] != kvm_text_character(0, 0, KVM_TEXT_TAIL))
+            return LIB_FALSE;
+    }
+    return LIB_TRUE;
+}
+
 static inline lib_status kvm_text_frame_validate(const kvm_text_frame *frame)
 {
     lib_size bytes;
+    lib_u32 symbol_limit = KVM_TEXT_GLYPH_BASE;
     if (frame == LIB_NULL || frame->cells == LIB_NULL ||
         kvm_frame_extent(frame->text_columns, frame->text_rows, frame->stride,
             sizeof(*frame->cells), &bytes) != LIB_STATUS_OK ||
         frame->capacity < bytes / sizeof(*frame->cells))
         return LIB_STATUS_INVALID_ARGUMENT;
-    if (frame->cursor_mode != KVM_CURSOR_DISABLED &&
-        frame->cursor_mode != KVM_CURSOR_HOST && frame->cursor_mode != KVM_CURSOR_SOURCE)
+    if ((lib_u32)frame->cursor_mode > KVM_CURSOR_SOURCE)
         return LIB_STATUS_INVALID_ARGUMENT;
-    for (lib_size row = 0u; row < frame->text_rows; ++row) {
-        for (lib_size column = 0u; column < frame->text_columns; ++column) {
-            const kvm_text_cell *cell = &frame->cells[row * frame->stride + column];
-            if ((cell->foreground | cell->background) > 15u ||
-                (cell->glyph_bank | cell->underline) > 1u) return LIB_STATUS_INVALID_ARGUMENT;
-        }
+    if (frame->font) {
+        const kvm_console_character_map *map = &frame->font->characters;
+        symbol_limit += 2u * KVM_WINDOW_FONT_GLYPHS;
+        for (lib_size i = 0; i < KVM_WINDOW_FONT_GLYPHS; ++i)
+            if (map->primary[i] - 0xd800u < 0x800u || map->secondary[i] - 0xd800u < 0x800u)
+                return LIB_STATUS_INVALID_ARGUMENT;
     }
+    for (lib_size row = 0; row < frame->text_rows; ++row)
+        if (!kvm_text_row_valid(frame->cells + row * frame->stride, frame->text_columns, symbol_limit))
+            return LIB_STATUS_INVALID_ARGUMENT;
     return LIB_STATUS_OK;
 }
 

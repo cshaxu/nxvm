@@ -45,7 +45,8 @@ lib_status kvm_hotkey_registry_register(kvm_hotkey_registry *registry,
     const kvm_hotkey_registration *binding);
 void kvm_hotkey_matcher_initialize(kvm_hotkey_matcher *matcher,
     const kvm_hotkey_registry *registry);
-/* Emits ordinary events and matched KVM_EVENT_HOTKEY values through sink.
+/* Submit and discard require an initialized matcher. Submit requires event and sink.
+ * Emits ordinary events and matched KVM_EVENT_HOTKEY values through sink.
  * Repeats retain their original disposition; delivered makes retain breaks.
  * Failure is terminal until discard; no partial replay is retried.
  * allow_replay is captured on the first make, not refreshed by repeats.

@@ -6,7 +6,7 @@
 /* Shared text fields only. Stride/capacity are in cells, not bytes.
  * The producer owns cells; publication makes them immutable until retirement.
  * Palette entries are 0x00RRGGBB.
- * Glyph indices select resources supplied by the receiving leaf's frame.
+ * Glyph references select the optional font. Direct scalars need no font.
  * Zero dimensions, insufficient stride/capacity and overflow are invalid.
  * Off-surface/hidden cursors do not invalidate a frame.
  * font_height == 0 means 16 scanlines. Underline uses the cell foreground at
@@ -17,15 +17,27 @@
  * native host blinking for both enabled modes, ignoring source phase. */
 #define KVM_TEXT_FONT_DEFAULT_HEIGHT 16u
 
-typedef struct kvm_text_cell {
-    lib_u8 glyph_index;
-    lib_u8 glyph_bank; /* 0 primary, 1 secondary */
-    lib_u8 foreground; /* palette index 0..15 */
-    lib_u8 background; /* palette index 0..15 */
-    lib_u8 underline; /* 0 disabled, 1 enabled */
-} kvm_text_cell;
+/* Bits 0..20 encode a scalar or banked glyph. Bits 21..29 hold VGA
+ * foreground, background and underline. Width occupies the top two bits.
+ * Producer arguments must fit their fields. A wide scalar owns the following
+ * tail in the same row. Padding is never interpreted. */
+#define KVM_TEXT_GLYPH_BASE 0x110000u
+enum { KVM_TEXT_NARROW, KVM_TEXT_WIDE, KVM_TEXT_TAIL };
+typedef lib_u32 kvm_text_cell;
 
-_Static_assert(sizeof(kvm_text_cell) == 5u, "Text cells must have no padding");
+#define KVM_WINDOW_FONT_HEIGHT 32u
+#define KVM_WINDOW_FONT_GLYPHS 256u
+
+typedef struct kvm_console_character_map {
+    lib_u16 primary[256u];
+    lib_u16 secondary[256u];
+} kvm_console_character_map;
+
+typedef struct kvm_text_font {
+    lib_u8 primary[KVM_WINDOW_FONT_GLYPHS * KVM_WINDOW_FONT_HEIGHT];
+    lib_u8 secondary[KVM_WINDOW_FONT_GLYPHS * KVM_WINDOW_FONT_HEIGHT];
+    kvm_console_character_map characters;
+} kvm_text_font;
 
 typedef struct kvm_text_cursor_span {
     lib_u32 start;
@@ -52,29 +64,8 @@ typedef struct kvm_text_frame {
     kvm_text_cell *cells;
     lib_u32 text_palette[16u]; /* 0x00RRGGBB */
     lib_u32 font_height;
+    kvm_text_font *font;
 } kvm_text_frame;
-
-/* One BMP character (excluding surrogate code units) per glyph index. Both banks are copied frame data, not
- * resources retained from a caller. Each cell's glyph_bank selects the map. */
-typedef struct kvm_console_character_map {
-    lib_u16 primary[256u];
-    lib_u16 secondary[256u];
-} kvm_console_character_map;
-
-typedef struct kvm_console_text_frame {
-    kvm_text_frame base;
-    kvm_console_character_map *characters;
-} kvm_console_text_frame;
-
-#define KVM_WINDOW_FONT_HEIGHT 32u
-#define KVM_WINDOW_FONT_GLYPHS 256u
-
-typedef struct kvm_window_text_frame {
-    kvm_text_frame base;
-    /* Fixed slot stride; active height (zero defaults to 16) is in base. */
-    lib_u8 font[KVM_WINDOW_FONT_GLYPHS * KVM_WINDOW_FONT_HEIGHT];
-    lib_u8 secondary_font[KVM_WINDOW_FONT_GLYPHS * KVM_WINDOW_FONT_HEIGHT];
-} kvm_window_text_frame;
 
 typedef struct kvm_window_graphics_frame {
     lib_u32 width;
@@ -90,7 +81,7 @@ typedef struct kvm_window_graphics_frame {
  * for the complete lifetime of their exchange slot. */
 typedef struct kvm_window_frame {
     lib_u32 sequence;
-    const kvm_window_text_frame *text;
+    const kvm_text_frame *text;
     const kvm_window_graphics_frame *graphics;
 } kvm_window_frame;
 
@@ -99,13 +90,13 @@ typedef struct kvm_window_frame {
 typedef struct kvm_window_frame_storage {
     kvm_window_frame frame;
     union {
-        kvm_window_text_frame *text;
+        kvm_text_frame *text;
         kvm_window_graphics_frame *graphics;
     } data;
 } kvm_window_frame_storage;
 
 typedef lib_status (*kvm_frame_fill)(void *context, kvm_window_frame_storage *window,
-    kvm_console_text_frame *console, lib_bool *produced);
+    lib_bool *produced);
 
 /* Executor borrows this output. The returned view lasts until the next
  * capture or invalidation. No new frame leaves the previous one intact. */

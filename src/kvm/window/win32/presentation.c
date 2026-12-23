@@ -16,6 +16,10 @@ lib_status win32_window_destroy_surface(kvm_win32_surface *surface)
         if (lib_win32_delete_object(surface->bitmap)) surface->bitmap = LIB_NULL;
         else status = LIB_STATUS_IO_ERROR;
     }
+    if (surface->font && !surface->dc) {
+        if (lib_win32_delete_object(surface->font)) surface->font = LIB_NULL;
+        else status = LIB_STATUS_IO_ERROR;
+    }
     surface->pixels = LIB_NULL;
     surface->width = 0u;
     surface->height = 0u;
@@ -63,6 +67,36 @@ static lib_bool win32_window_ensure_surface(lib_win32_hwnd window,
     lib_memory_set(surface->pixels, 0,
         (lib_size)width * height * sizeof(*surface->pixels));
     return LIB_TRUE;
+}
+
+/* A private memory DC starts with black text on a white background.
+ * Never let a fallback glyph paint in its neighbour's rectangle. */
+const lib_u32 *kvm_window_platform_raster(kvm_window_state *state,
+    const lib_u32 *scalars, const lib_u32 *edges, lib_u32 count, lib_u32 height)
+{
+    kvm_win32_window_context *context = (kvm_win32_window_context *)state;
+    kvm_win32_surface *strip = &context->masks;
+    if (!win32_window_ensure_surface(context->window, strip, KVM_WINDOW_MASK_WIDTH, height))
+        return LIB_NULL;
+    if (!strip->font) {
+        strip->font = lib_win32_create_font_w((lib_i32)height, 0, 0, 0, 0, 0, 0, 0,
+            LIB_WIN32_DEFAULT_CHARSET, 0, 0, LIB_WIN32_NONANTIALIASED_QUALITY, 0, L"Consolas");
+        if (!strip->font || !lib_win32_select_object(strip->dc, strip->font)) return LIB_NULL;
+    }
+    for (lib_u32 i = 0; i < count; ++i) {
+        lib_u32 scalar = scalars[i];
+        lib_win32_wchar units[2] = {(lib_win32_wchar)scalar, 0};
+        if (scalar >= 0x10000u) {
+            scalar -= 0x10000u;
+            units[0] = (lib_win32_wchar)(0xd800u + (scalar >> 10));
+            units[1] = (lib_win32_wchar)(0xdc00u + (scalar & 0x3ffu));
+        }
+        lib_win32_rect clip = {(lib_i32)edges[i], 0, (lib_i32)edges[i + 1u], (lib_i32)height};
+        if (!lib_win32_ext_text_out_w(strip->dc, clip.left, 0,
+                LIB_WIN32_ETO_CLIPPED | LIB_WIN32_ETO_OPAQUE, &clip, units,
+                units[1] ? 2u : 1u, LIB_NULL)) return LIB_NULL;
+    }
+    return lib_win32_gdi_flush() ? strip->pixels : LIB_NULL;
 }
 
 lib_bool kvm_window_platform_surface(kvm_window_state *state, lib_u32 width, lib_u32 height,

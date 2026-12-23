@@ -63,8 +63,8 @@ static void check_cursor_geometry(void)
 {
     kvm_window_frame_storage text = {0};
     kvm_window_rect display = {0, 0, 640, 410}, cursor;
-    lib_test_assert(kvm_window_frame_prepare_text(&text, 80u, 25u, 80u) == LIB_STATUS_OK);
-    kvm_text_frame *base = &text.data.text->base;
+    lib_test_assert(kvm_window_frame_prepare_text(&text, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
+    kvm_text_frame *base = text.data.text;
     base->cursor_mode = KVM_CURSOR_HOST;
     base->cursor[0] = (kvm_text_cursor_span){14u, 2u};
     const lib_u32 heights[] = {16u, 0u};

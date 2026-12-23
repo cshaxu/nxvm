@@ -73,7 +73,7 @@ lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulato
 lib_status emulator_presentation_set_state(emulator_presentation *ui, emulator_session_machine_state state);
 /* Pure producer callback: reads immutable UI options, fills an executor-owned
  * slot, performs no host I/O. Stop the producer before destroying UI. */
-lib_status emulator_presentation_produce_console_status(void *context, kvm_console_text_frame *frame);
+lib_status emulator_presentation_produce_console_status(void *context, kvm_text_frame *frame);
 /* Borrow both producer exchanges until their consumers have been destroyed. */
 lib_bool emulator_presentation_observe(emulator_presentation *ui, lib_u32 run_generation,
     lib_u32 *out_sequence, lib_bool *out_graphics);

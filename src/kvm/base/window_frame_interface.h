@@ -15,9 +15,9 @@ static inline lib_bool kvm_window_frame_same_spec(const kvm_window_frame *a,
     const kvm_window_frame *b)
 {
     if (a->text && b->text)
-        return a->text->base.text_columns == b->text->base.text_columns &&
-            a->text->base.text_rows == b->text->base.text_rows &&
-            a->text->base.stride == b->text->base.stride;
+        return a->text->text_columns == b->text->text_columns &&
+            a->text->text_rows == b->text->text_rows &&
+            a->text->stride == b->text->stride;
     return a->graphics && b->graphics &&
         a->graphics->width == b->graphics->width &&
         a->graphics->height == b->graphics->height &&
@@ -35,24 +35,26 @@ static inline void kvm_window_frame_retire(void *slot, const void *latest)
  * specifications reuse their allocation. Invalid arguments leave it unchanged;
  * allocation failure empties the writer, never a held publication. */
 static inline lib_status kvm_window_frame_prepare_text(
-    kvm_window_frame_storage *storage, lib_u32 columns, lib_u32 rows, lib_u32 stride)
+    kvm_window_frame_storage *storage, lib_u32 columns, lib_u32 rows, lib_u32 stride, lib_bool with_font)
 {
-    lib_size bytes;
-    kvm_window_text_frame *text;
+    lib_size bytes, extra = with_font ? sizeof(kvm_text_font) : 0;
+    kvm_text_frame *text;
     if (storage == LIB_NULL || kvm_frame_extent(columns, rows, stride,
             sizeof(kvm_text_cell), &bytes) != LIB_STATUS_OK ||
-        bytes > LIB_SIZE_MAX - sizeof(*text)) return LIB_STATUS_INVALID_ARGUMENT;
-    if (storage->frame.text && storage->frame.text->base.text_columns == columns &&
-        storage->frame.text->base.text_rows == rows && storage->frame.text->base.stride == stride)
+        bytes > LIB_SIZE_MAX - sizeof(*text) - extra) return LIB_STATUS_INVALID_ARGUMENT;
+    if (storage->frame.text && (storage->frame.text->font != LIB_NULL) == with_font &&
+        storage->frame.text->text_columns == columns &&
+        storage->frame.text->text_rows == rows && storage->frame.text->stride == stride)
         return LIB_STATUS_OK;
     kvm_window_frame_release(storage);
-    text = lib_allocate_zero(1u, sizeof(*text) + bytes);
+    text = lib_allocate_zero(1u, sizeof(*text) + bytes + extra);
     if (text == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    text->base.text_columns = columns;
-    text->base.text_rows = rows;
-    text->base.stride = stride;
-    text->base.capacity = bytes / sizeof(kvm_text_cell);
-    text->base.cells = (kvm_text_cell *)(text + 1);
+    text->text_columns = columns;
+    text->text_rows = rows;
+    text->stride = stride;
+    text->capacity = bytes / sizeof(kvm_text_cell);
+    text->cells = (kvm_text_cell *)(text + 1);
+    if (with_font) text->font = (kvm_text_font *)(text->cells + text->capacity);
     storage->data.text = text;
     storage->frame.text = text;
     return LIB_STATUS_OK;
@@ -100,9 +102,9 @@ static inline lib_status kvm_window_frame_validate(const kvm_window_frame *frame
         }
         return (bits & 0xff000000u) ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_OK;
     }
-    status = kvm_text_frame_validate(&frame->text->base);
+    status = kvm_text_frame_validate(frame->text);
     if (status != LIB_STATUS_OK) return status;
-    return frame->text->base.font_height > KVM_WINDOW_FONT_HEIGHT ?
+    return frame->text->font_height > KVM_WINDOW_FONT_HEIGHT ?
         LIB_STATUS_UNSUPPORTED : LIB_STATUS_OK;
 }
 
@@ -121,15 +123,18 @@ static inline lib_bool kvm_window_frame_copy(kvm_window_frame_storage *destinati
         lib_memory_copy(destination->data.graphics->pixels, image->pixels,
             (lib_size)image->stride * image->height * sizeof(lib_u32));
     } else {
-        const kvm_text_frame *text = &source->text->base;
+        const kvm_text_frame *text = source->text;
         kvm_text_cell *cells;
         if (kvm_window_frame_prepare_text(destination, text->text_columns,
-                text->text_rows, text->stride) != LIB_STATUS_OK) return LIB_FALSE;
-        cells = destination->data.text->base.cells;
-        *destination->data.text = *source->text;
-        destination->data.text->base.cells = cells;
-        destination->data.text->base.capacity = (lib_size)text->stride * text->text_rows;
-        lib_memory_copy(cells, text->cells, destination->data.text->base.capacity * sizeof(*cells));
+                text->text_rows, text->stride, text->font != LIB_NULL) != LIB_STATUS_OK) return LIB_FALSE;
+        cells = destination->data.text->cells;
+        kvm_text_font *font = destination->data.text->font;
+        *destination->data.text = *text;
+        destination->data.text->font = font;
+        if (font) *font = *text->font;
+        destination->data.text->cells = cells;
+        destination->data.text->capacity = (lib_size)text->stride * text->text_rows;
+        lib_memory_copy(cells, text->cells, destination->data.text->capacity * sizeof(*cells));
     }
     destination->frame.sequence = source->sequence;
     return LIB_TRUE;

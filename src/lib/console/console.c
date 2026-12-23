@@ -27,6 +27,7 @@ static lib_bool lib_console_event_valid(const lib_console_event *event)
         event->kind == LIB_CONSOLE_EVENT_RAW_MOUSE ||
         event->kind == LIB_CONSOLE_EVENT_IO_FAILURE ||
         event->kind == LIB_CONSOLE_EVENT_ACTIVATED ||
+        event->kind == LIB_CONSOLE_EVENT_REDRAW ||
         event->kind == LIB_CONSOLE_EVENT_INPUT_RESET;
 }
 

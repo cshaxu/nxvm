@@ -28,7 +28,9 @@ typedef enum lib_console_event_kind {
     /* New binding input begins after this synchronous callback returns.
      * Clear local input state only: no output, broker reentry or destruction.
      * This is not activation success or permanent source retirement. */
-    LIB_CONSOLE_EVENT_INPUT_RESET
+    LIB_CONSOLE_EVENT_INPUT_RESET,
+    /* Host output changed. Schedule a repaint without resetting input. */
+    LIB_CONSOLE_EVENT_REDRAW
 } lib_console_event_kind;
 
 typedef struct lib_console_raw_mouse {
@@ -40,6 +42,7 @@ typedef struct lib_console_raw_mouse {
     lib_i32 wheel_x;
     lib_i32 wheel_y;
     lib_u32 buttons;
+    lib_bool double_click; /* Host-reported second press, never a held state. */
 } lib_console_raw_mouse;
 
 typedef struct lib_console_line {
@@ -60,7 +63,7 @@ typedef struct lib_console_event {
 } lib_console_event;
 
 typedef struct lib_console_cell {
-    lib_u16 character; /* BMP, excluding surrogates */
+    lib_u16 character; /* UTF-16 unit. Pairs never cross a row. */
     lib_u8 attribute; /* foreground low nibble, background high nibble */
     lib_u8 underline; /* 0 or 1 */
 } lib_console_cell;
@@ -68,6 +71,27 @@ typedef struct lib_console_cell {
 _Static_assert(sizeof(lib_console_cell) == 4u &&
     lib_offsetof(lib_console_cell, attribute) == 2u &&
     lib_offsetof(lib_console_cell, underline) == 3u, "Console cell layout");
+
+/* Project a validated scalar to one cell, or two when tail is supplied.
+ * A wide BMP character reserves a blank continuation. A supplementary scalar
+ * cannot displace the next cell if only one was allocated. */
+static inline lib_console_cell lib_console_project_cell(lib_u32 scalar,
+    lib_u8 attribute, lib_bool underline, lib_console_cell *tail)
+{
+    lib_console_cell lead = { (lib_u16)scalar, attribute, underline };
+    if (tail) {
+        *tail = lead;
+        tail->character = ' ';
+        if (scalar >= 0x10000u) {
+            scalar -= 0x10000u;
+            lead.character = (lib_u16)(0xd800u + (scalar >> 10));
+            tail->character = (lib_u16)(0xdc00u + (scalar & 0x3ffu));
+        }
+    } else if (scalar >= 0x10000u) {
+        lead.character = 0xfffdu;
+    }
+    return lead;
+}
 
 /* Borrowed until write returns. The KVM producer validates cell values
  * before publication. Palette entries use 0x00RRGGBB. */

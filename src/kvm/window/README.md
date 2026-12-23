@@ -53,24 +53,30 @@ copied KVM events to the application queue entry. It never includes `console-bro
 makes product decisions.
 
 `kvm_window_frame` contains a publication sequence and two mutually exclusive
-payload pointers: text (common cells with two bitmap-font banks) or complete
+payload pointers: text (common cells and an optional two-bank font) or complete
 RGB graphics (`lib_u32` numeric `0x00RRGGBB`, no alpha). Exactly one pointer is
 non-null; there is no valid flag or independent mode tag. Each producer slot is
 `kvm_window_frame_storage`: the reference and one reusable payload backing.
-The begin_text/begin_graphics helpers select that slot's own backing, without
-allocation. Do not shallow-copy storage or publish pointers into mutable input.
+The text and graphics preparation helpers reuse compatible backing and
+allocate on specification changes. Do not shallow-copy storage or publish pointers into mutable input.
 Graphics stride counts pixels; visible high bytes must be zero and invalid
 colour/geometry is rejected by frame_commit before replacing pending output.
 Row padding is never drawn. Source palettes are resolved by the publisher.
-The leaf frame contains no Console character map. The producer supplies a
-four-slot exchange, writes its current writer, commits, then notifies Window.
+Window uses the font bitmaps directly, independent of the Console map.
+Direct Unicode scalars use native masks in clipped one- or two-cell rectangles.
+A wide lead owns the decoration and colours of both cells. Zero and space
+are blank. Exact fallback glyphs depend on installed host fonts. No text
+shaping or glyph substitution is applied to VGA bitmaps. Win32 reuses one
+512-pixel mask strip at the current font height, allocated only on demand.
+The producer can use a standalone exchange or the shared publisher. It
+commits the writer before notifying Window.
 Window borrows the same exchange until destruction; it never copies that payload.
 The explicit diagnostic copy helper copies only the active payload into the
 destination's backing, rebinding its pointers and preserving the sequence.
 Window compares resolved colours with its existing RGB surface on consumption,
 updates changed pixels and invalidates their enclosing rectangle. Skipped frames
-need no damage history. Both text and graphics decode colours directly into the
-same pixel comparison helper, without an intermediate buffer. First frames
+need no damage history. Text compares eight pixels per scan and graphics compares complete
+rows. Neither allocates a second full-frame buffer. First frames
 and recreated surfaces require full invalidation; same-size mode transitions
 compare actual pixels. Cursor position/shape/visibility changes invalidate the
 old/new overlay rectangles separately. Text retains its own colour palette.

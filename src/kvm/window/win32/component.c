@@ -255,25 +255,33 @@ static lib_win32_lresult win32_window_pointer(lib_win32_hwnd window,
     lib_bool captured = context->mouse.captured;
     switch (message) {
     case LIB_WIN32_WM_LBUTTONDOWN:
+    case LIB_WIN32_WM_LBUTTONDBLCLK:
     case LIB_WIN32_WM_LBUTTONUP:
         kvm_window_button(&context->logic, captured,
-            LIB_MOUSE_BUTTON_LEFT, message == LIB_WIN32_WM_LBUTTONDOWN);
+            LIB_MOUSE_BUTTON_LEFT, message != LIB_WIN32_WM_LBUTTONUP,
+            message == LIB_WIN32_WM_LBUTTONDBLCLK);
         return 0;
     case LIB_WIN32_WM_RBUTTONDOWN:
+    case LIB_WIN32_WM_RBUTTONDBLCLK:
     case LIB_WIN32_WM_RBUTTONUP:
         kvm_window_button(&context->logic, captured,
-            LIB_MOUSE_BUTTON_RIGHT, message == LIB_WIN32_WM_RBUTTONDOWN);
+            LIB_MOUSE_BUTTON_RIGHT, message != LIB_WIN32_WM_RBUTTONUP,
+            message == LIB_WIN32_WM_RBUTTONDBLCLK);
         return 0;
     case LIB_WIN32_WM_MBUTTONDOWN:
+    case LIB_WIN32_WM_MBUTTONDBLCLK:
     case LIB_WIN32_WM_MBUTTONUP:
         kvm_window_button(&context->logic, captured,
-            LIB_MOUSE_BUTTON_MIDDLE, message == LIB_WIN32_WM_MBUTTONDOWN);
+            LIB_MOUSE_BUTTON_MIDDLE, message != LIB_WIN32_WM_MBUTTONUP,
+            message == LIB_WIN32_WM_MBUTTONDBLCLK);
         return 0;
     case LIB_WIN32_WM_XBUTTONDOWN:
+    case LIB_WIN32_WM_XBUTTONDBLCLK:
     case LIB_WIN32_WM_XBUTTONUP:
         kvm_window_button(&context->logic, captured,
             (wparam >> 16) == LIB_WIN32_XBUTTON1 ? LIB_MOUSE_BUTTON_X1 : LIB_MOUSE_BUTTON_X2,
-            message == LIB_WIN32_WM_XBUTTONDOWN);
+            message != LIB_WIN32_WM_XBUTTONUP,
+            message == LIB_WIN32_WM_XBUTTONDBLCLK);
         return LIB_WIN32_TRUE;
     case LIB_WIN32_WM_MOUSEWHEEL:
         kvm_window_wheel(&context->logic, captured, 0, (lib_i16)(wparam >> 16));
@@ -374,6 +382,7 @@ static lib_status win32_window_destroy(kvm_win32_window_context *context, lib_wi
     lib_status status = LIB_STATUS_OK;
     if (window != LIB_NULL && lib_win32_is_window(window) && !lib_win32_destroy_window(window))
         status = LIB_STATUS_IO_ERROR;
+    if (win32_window_destroy_surface(&context->masks) != LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
     if (win32_window_destroy_surface(&context->surface) != LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
     if (context->transparent_cursor != LIB_NULL) {
         if (lib_win32_destroy_cursor(context->transparent_cursor)) context->transparent_cursor = LIB_NULL;
@@ -404,6 +413,7 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
     lib_i32 initial_height;
 
     lib_win32_zero_memory(&klass, sizeof(klass));
+    klass.style = LIB_WIN32_CS_DBLCLKS;
     klass.lpfnWndProc = win32_window_proc;
     klass.hInstance = lib_win32_get_module_handle_a(LIB_NULL);
     /* Client cursor selection is explicit in WM_SETCURSOR.  A class arrow

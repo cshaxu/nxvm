@@ -11,8 +11,8 @@ int main(void)
     for (lib_i32 scenario = 0; scenario != 24; ++scenario) {
         kvm_window *window = test_window_start(scenario, frames);
         if (!window) continue;
-        lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u) == LIB_STATUS_OK); frame.data.text->base.text_columns = 80u; frame.data.text->base.text_rows = 25u;
-        frame.data.text->base.cursor_mode=KVM_CURSOR_HOST; frame.data.text->base.font_height=16; frame.data.text->base.cursor[0] = (kvm_text_cursor_span){ 14, 2u };
+        lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK); frame.data.text->text_columns = 80u; frame.data.text->text_rows = 25u;
+        frame.data.text->cursor_mode=KVM_CURSOR_HOST; frame.data.text->font_height=16; frame.data.text->cursor[0] = (kvm_text_cursor_span){ 14, 2u };
         lib_test_assert(test_window_frame(window, frames, &frame.frame) == LIB_STATUS_OK);
         test_window_retire(window);
         lib_test_assert(test_window_frame(window, frames, &frame.frame) == LIB_STATUS_INVALID_STATE);
@@ -21,6 +21,7 @@ int main(void)
         test_window_closed();
     }
     test_delayed_destroy();
+    test_window_text_raster();
     kvm_frame_exchange_destroy(frames);
     kvm_window_frame_release(&frame);
     return 0;

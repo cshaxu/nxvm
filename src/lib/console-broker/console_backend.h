@@ -28,7 +28,10 @@ lib_status console_broker_key(lib_console *console, lib_u32 generation,
     const lib_key_input *key);
 lib_status console_broker_mouse(lib_console *console, lib_u32 generation,
     lib_console_raw_mouse mouse);
+lib_status console_broker_control(lib_console *console, lib_u32 generation,
+    lib_console_event_kind kind);
 lib_status console_broker_reset(lib_console *console, lib_u32 generation);
+void console_broker_redraw(lib_console *console, lib_u32 generation);
 void console_broker_failure(lib_console *console, lib_u32 generation);
 
 lib_status console_broker_backend_create(console_broker_backend **out_backend);

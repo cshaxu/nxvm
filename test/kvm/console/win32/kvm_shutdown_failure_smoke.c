@@ -83,7 +83,7 @@ int main(int argc, char **argv)
         (void)kvm_console_destroy(c);
         return 90; /* The parent rejects an ordinary return as well as a crash. */
     }
-    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_console_text_frame),
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_text_frame),
         kvm_console_frame_retire, &frames) == LIB_STATUS_OK);
     lib_test_assert(kvm_console_publish_frame(LIB_NULL, frames) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_console_destroy(LIB_NULL) == LIB_STATUS_OK);
@@ -102,8 +102,8 @@ int main(int argc, char **argv)
             lib_test_assert(kvm_component_enqueue_control(&c->base,&title)==LIB_STATUS_OK);
         }
         if(mode==2) {
-            kvm_console_text_frame frame={0};
-            lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u) == LIB_STATUS_OK);
+            kvm_text_frame frame={0};
+            lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
             lib_test_assert(test_console_frame(c, frames,&frame)==LIB_STATUS_OK);
             kvm_console_frame_release(&frame);
         }

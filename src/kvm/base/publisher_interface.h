@@ -9,7 +9,7 @@
 typedef struct kvm_publisher {
     kvm_frame_exchange *frames;
     kvm_frame_exchange *console_frames;
-    lib_status (*console_status_source)(void *context, kvm_console_text_frame *frame);
+    lib_status (*console_status_source)(void *context, kvm_text_frame *frame);
     void *console_status_context;
     lib_bool fixed_console_status;
     base_sync_mutex *frame_lock;
@@ -23,12 +23,12 @@ void kvm_publisher_dispose(kvm_publisher *publisher);
 kvm_frame_output kvm_publisher_output(kvm_publisher *publisher);
 
 /* Install before starting the executor. The optional graphics-mode Console
- * producer fills the same four-slot stream as the driver's text output.
+ * producer fills an independent four-slot page only for graphics.
  * A fixed notice is produced once per uninterrupted graphics run. Dynamic
  * sources produce every graphics frame. Context lives until producer shutdown.
  * The callback performs no UI I/O. */
 void kvm_publisher_set_console_status_source(kvm_publisher *publisher,
-    lib_status (*produce)(void *context, kvm_console_text_frame *frame), void *context, lib_bool fixed);
+    lib_status (*produce)(void *context, kvm_text_frame *frame), void *context, lib_bool fixed);
 /* Every generation, including zero, requires a matching live publication.
  * Missing or stale metadata leaves both outputs unchanged. */
 lib_bool kvm_publisher_read_presentation(kvm_publisher *publisher,

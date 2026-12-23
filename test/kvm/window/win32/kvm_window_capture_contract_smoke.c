@@ -689,19 +689,19 @@ static void check_adaptive_drag(void)
 static void check_split_paint(void)
 {
     static kvm_window_frame_storage frame;
-    lib_test_assert(kvm_window_frame_prepare_text(&frame, 1u, 1u, 1u) == LIB_STATUS_OK);
-    kvm_window_text_frame *text = frame.data.text;
-    text->base.text_columns = text->base.text_rows = 1u;
-    text->base.cursor_mode = KVM_CURSOR_SOURCE;
-    text->base.cursor_phase = LIB_TRUE;
-    text->base.cursor[0] = (kvm_text_cursor_span){0u, 2u};
-    text->base.cursor[1] = (kvm_text_cursor_span){12u, 4u};
+    lib_test_assert(kvm_window_frame_prepare_text(&frame, 1u, 1u, 1u, LIB_TRUE) == LIB_STATUS_OK);
+    kvm_text_frame *text = frame.data.text;
+    text->text_columns = text->text_rows = 1u;
+    text->cursor_mode = KVM_CURSOR_SOURCE;
+    text->cursor_phase = LIB_TRUE;
+    text->cursor[0] = (kvm_text_cursor_span){0u, 2u};
+    text->cursor[1] = (kvm_text_cursor_span){12u, 4u};
     static kvm_window owner_window;
     kvm_win32_window_context c = {.logic.component = &owner_window, .logic.frame = &frame.frame, .surface.dc = (lib_win32_hdc)1,
         .surface.width = 8u, .surface.height = 16u, .geometry.client_width = 8, .geometry.client_height = 16};
     for (lib_u32 step = 0; step < 3u; ++step) {
-        if (step == 1u) text->base.cursor[1].height = 0u;
-        if (step == 2u) text->base.cursor_phase = LIB_FALSE;
+        if (step == 1u) text->cursor[1].height = 0u;
+        if (step == 2u) text->cursor_phase = LIB_FALSE;
         kvm_window_paint plan;
         lib_test_assert(kvm_window_prepare_paint(&c.logic, &plan) && plan.count == 2u - step);
         lib_test_assert(win32_window_paint(&c, (lib_win32_hdc)1));
@@ -709,7 +709,7 @@ static void check_split_paint(void)
             lib_test_assert(painted[pixel] == (step < 2u && (pixel < 16u || (step == 0u && pixel >= 96u))));
     }
     owner_window.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
-    text->base.cursor_phase = LIB_TRUE;
+    text->cursor_phase = LIB_TRUE;
     const lib_i32 sizes[][5] = {
         {8,16,0,0,0}, {6,12,0,0,0}, {11,12,1,0,2}, {6,20,0,2,2}, {11,20,1,2,4}
     };
@@ -975,15 +975,15 @@ static void check_cursor_damage(kvm_win32_window_context *c,
 {
     /* Same black bitmap, but a new cursor overlay must still invalidate. */
     kvm_window_frame_release(frame);
-    lib_test_assert(kvm_window_frame_prepare_text(frame, 1u, 2u, 1u) == LIB_STATUS_OK);
-    frame->data.text->base.font_height=4;
-    frame->data.text->base.cursor_mode=KVM_CURSOR_HOST;
-    frame->data.text->base.cursor[0]=(kvm_text_cursor_span){3u,1u};
+    lib_test_assert(kvm_window_frame_prepare_text(frame, 1u, 2u, 1u, LIB_TRUE) == LIB_STATUS_OK);
+    frame->data.text->font_height=4;
+    frame->data.text->cursor_mode=KVM_CURSOR_HOST;
+    frame->data.text->cursor[0]=(kvm_text_cursor_span){3u,1u};
     c->logic.cursor_blink_visible=1;
     lib_u32 before=invalidations;
     present_frame(c,&frame->frame);
     lib_test_assert(invalidations==before+1 && invalidated.top==3 && invalidated.bottom==4);
-    frame->data.text->base.cursor_row=1;
+    frame->data.text->cursor_row=1;
     present_frame(c,&frame->frame);
     lib_test_assert(invalidations==before+3 && previous_invalidated.top==3 && previous_invalidated.bottom==4);
     lib_test_assert(invalidated.top==7 && invalidated.bottom==8);
@@ -997,8 +997,8 @@ static void check_cursor_damage(kvm_win32_window_context *c,
     kvm_window_advance_cursor_blink(&c->logic);
     lib_test_assert(c->logic.cursor_blink_visible && invalidations==before+5);
     /* Source phases redraw an unchanged bitmap and ignore every host tick. */
-    frame->data.text->base.cursor_mode=KVM_CURSOR_SOURCE;
-    frame->data.text->base.cursor_phase=LIB_TRUE;
+    frame->data.text->cursor_mode=KVM_CURSOR_SOURCE;
+    frame->data.text->cursor_phase=LIB_TRUE;
     present_frame(c,&frame->frame);
     lib_test_assert(kvm_window_cursor_visible(&c->logic));
     lib_u32 source_before=invalidations;
@@ -1008,15 +1008,15 @@ static void check_cursor_damage(kvm_win32_window_context *c,
     kvm_window_advance_cursor_blink(&c->logic);
     lib_test_assert(kvm_window_cursor_visible(&c->logic) &&
         c->logic.cursor_blink_due==source_due && invalidations==source_before);
-    frame->data.text->base.cursor_phase=LIB_FALSE;
+    frame->data.text->cursor_phase=LIB_FALSE;
     present_frame(c,&frame->frame);
     lib_test_assert(!kvm_window_cursor_visible(&c->logic) && invalidations==source_before+1);
-    frame->data.text->base.cursor_mode=KVM_CURSOR_HOST;
+    frame->data.text->cursor_mode=KVM_CURSOR_HOST;
     present_frame(c,&frame->frame);
     lib_test_assert(kvm_window_cursor_visible(&c->logic) && c->logic.cursor_blink_due==ticks+250);
     /* HOST ignores the source's false phase and starts a fresh bright interval. */
     before=invalidations;
-    frame->data.text->base.cursor_mode=KVM_CURSOR_DISABLED;
+    frame->data.text->cursor_mode=KVM_CURSOR_DISABLED;
     present_frame(c,&frame->frame);
     lib_test_assert(invalidations==before+1 && invalidated.top==7);
 }
@@ -1071,8 +1071,8 @@ static void check_surface_damage(void)
     present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+2);
     kvm_window_frame_release(&frame);
-    lib_test_assert(kvm_window_frame_prepare_text(&frame, 1u, 1u, 1u) == LIB_STATUS_OK);
-    frame.data.text->base.font_height=8; /* Same pixel dimensions as graphics. */
+    lib_test_assert(kvm_window_frame_prepare_text(&frame, 1u, 1u, 1u, LIB_TRUE) == LIB_STATUS_OK);
+    frame.data.text->font_height=8; /* Same pixel dimensions as graphics. */
     present_frame(&c,&frame.frame);
     lib_test_assert(c.surface.valid && invalidations==before+3);
     kvm_window_frame_release(&frame);
@@ -1083,21 +1083,21 @@ static void check_surface_damage(void)
     check_cursor_damage(&c, &frame);
     before=invalidations;
     /* Font-only and palette-only changes go through the same pixel damage. */
-    frame.data.text->base.cells[0].foreground=1;
-    frame.data.text->base.text_palette[1]=0x123456;
-    frame.data.text->font[0]=0x80;
+    frame.data.text->cells[0] = kvm_text_glyph(0u, 1u);
+    frame.data.text->text_palette[1]=0x123456;
+    frame.data.text->font->primary[0]=0x80;
     present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+1 && damage_is(0, 0, 1, 1) && surface_bits[0]==0x123456);
-    frame.data.text->base.text_palette[1]=0x654321;
+    frame.data.text->text_palette[1]=0x654321;
     present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+2 && surface_bits[0]==0x654321);
-    frame.data.text->font[0]=0;
+    frame.data.text->font->primary[0]=0;
     present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+3 && surface_bits[0]==0);
     /* Text A is skipped by latest-wins; B's full bitmap contains both edits. */
-    frame.data.text->font[0]=0x80;
+    frame.data.text->font->primary[0]=0x80;
     lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    frame.data.text->base.cells[frame.data.text->base.stride].foreground=1;
+    frame.data.text->cells[frame.data.text->stride] = kvm_text_glyph(0u, 1u);
     present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+4 && damage_is(0, 0, 1, 5));
     lib_test_assert(surface_bits[0]==0x654321 && surface_bits[32]==0x654321);
@@ -1105,29 +1105,29 @@ static void check_surface_damage(void)
     present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+5 && invalidated.right==8 && invalidated.bottom==8);
     /* A changed gap must redraw even when the outer cursor bounds are equal. */
-    frame.data.text->base.cursor_mode=KVM_CURSOR_SOURCE;
-    frame.data.text->base.cursor_phase=LIB_TRUE;
-    frame.data.text->base.cursor[0]=(kvm_text_cursor_span){0u,1u};
-    frame.data.text->base.cursor[1]=(kvm_text_cursor_span){3u,1u};
+    frame.data.text->cursor_mode=KVM_CURSOR_SOURCE;
+    frame.data.text->cursor_phase=LIB_TRUE;
+    frame.data.text->cursor[0]=(kvm_text_cursor_span){0u,1u};
+    frame.data.text->cursor[1]=(kvm_text_cursor_span){3u,1u};
     present_frame(&c,&frame.frame);
     before=invalidations;
-    frame.data.text->base.cursor[0].height=2u;
+    frame.data.text->cursor[0].height=2u;
     present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+2 && previous_invalidated.top==invalidated.top &&
         previous_invalidated.bottom==invalidated.bottom);
     lib_u32 full = full_invalidations;
     window.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
     c.geometry.client_width = c.geometry.client_height = 16;
-    frame.data.text->base.cursor_phase = LIB_FALSE;
-    frame.data.text->base.text_rows = 1;
+    frame.data.text->cursor_phase = LIB_FALSE;
+    frame.data.text->text_rows = 1;
     selection_ok = 1;
     present_frame(&c, &frame.frame);
     lib_test_assert(full_invalidations == full + 1u);
-    frame.data.text->font[0] = 0;
+    frame.data.text->font->primary[0] = 0;
     present_frame(&c, &frame.frame);
     lib_test_assert(full_invalidations == full + 1u && damage_is(4, 6, 5, 7));
     /* A failed HOST timer transition follows the existing terminal path. */
-    frame.data.text->base.cursor_mode=KVM_CURSOR_HOST;
+    frame.data.text->cursor_mode=KVM_CURSOR_HOST;
     timer_ok=0;
     ack.count=0;
     lib_test_assert(test_window_frame(&window, frames,&frame.frame)==LIB_STATUS_OK);
@@ -1258,8 +1258,8 @@ static void check_blink_and_controls(kvm_window *window, kvm_win32_window_contex
     init_window_probe(window,c,ack,LIB_NULL);
     client_ok=1;
     c->logic.frame = &cursor_frame->frame;
-    lib_test_assert(kvm_window_frame_prepare_text(cursor_frame, 80u, 50u, 80u) == LIB_STATUS_OK); cursor_frame->data.text->base.text_columns=80; cursor_frame->data.text->base.text_rows=25;
-    cursor_frame->data.text->base.cursor_mode=KVM_CURSOR_HOST; cursor_frame->data.text->base.font_height=16;
+    lib_test_assert(kvm_window_frame_prepare_text(cursor_frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK); cursor_frame->data.text->text_columns=80; cursor_frame->data.text->text_rows=25;
+    cursor_frame->data.text->cursor_mode=KVM_CURSOR_HOST; cursor_frame->data.text->font_height=16;
     c->logic.cursor_blink_due=250; c->logic.cursor_blink_visible=1;
     for (ticks=0;ticks<250;++ticks) win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_TIMER,WIN32_WINDOW_CURSOR_TIMER,0);
     lib_test_assert(c->logic.cursor_blink_visible);
@@ -1288,7 +1288,7 @@ static void check_blink_and_controls(kvm_window *window, kvm_win32_window_contex
     c->logic.mode.frozen=0; c->logic.cursor_blink_due=10; ticks=0xfffffff0u;
     win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_TIMER,WIN32_WINDOW_CURSOR_TIMER,0); lib_test_assert(!c->logic.cursor_blink_visible);
     ticks=10; win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_TIMER,WIN32_WINDOW_CURSOR_TIMER,0); lib_test_assert(c->logic.cursor_blink_visible);
-    cursor_frame->data.text->base.cursor_mode=KVM_CURSOR_DISABLED; ticks=1000;
+    cursor_frame->data.text->cursor_mode=KVM_CURSOR_DISABLED; ticks=1000;
     win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_TIMER,WIN32_WINDOW_CURSOR_TIMER,0); lib_test_assert(c->logic.cursor_blink_visible);
     lib_test_assert(kvm_window_set_frozen(window, LIB_FALSE)==LIB_STATUS_OK);
     lib_test_assert(kvm_window_consume_mailboxes(&c->logic));
@@ -1354,21 +1354,31 @@ static void check_raw_delivery(kvm_window *window, kvm_win32_window_context *c)
     c->geometry.client_width = 640;
     c->geometry.client_height = 480;
     /* Buttons retain their legacy route and do not re-read/double motion. */
-    const lib_win32_uint buttons[][3] = {
-        {LIB_WIN32_WM_LBUTTONDOWN, LIB_WIN32_WM_LBUTTONUP, 0},
-        {LIB_WIN32_WM_RBUTTONDOWN, LIB_WIN32_WM_RBUTTONUP, 0},
-        {LIB_WIN32_WM_MBUTTONDOWN, LIB_WIN32_WM_MBUTTONUP, 0},
-        {LIB_WIN32_WM_XBUTTONDOWN, LIB_WIN32_WM_XBUTTONUP, 1u << 16},
-        {LIB_WIN32_WM_XBUTTONDOWN, LIB_WIN32_WM_XBUTTONUP, 2u << 16}
+    const lib_win32_uint buttons[][4] = {
+        {LIB_WIN32_WM_LBUTTONDOWN, LIB_WIN32_WM_LBUTTONUP, LIB_WIN32_WM_LBUTTONDBLCLK, 0},
+        {LIB_WIN32_WM_RBUTTONDOWN, LIB_WIN32_WM_RBUTTONUP, LIB_WIN32_WM_RBUTTONDBLCLK, 0},
+        {LIB_WIN32_WM_MBUTTONDOWN, LIB_WIN32_WM_MBUTTONUP, LIB_WIN32_WM_MBUTTONDBLCLK, 0},
+        {LIB_WIN32_WM_XBUTTONDOWN, LIB_WIN32_WM_XBUTTONUP, LIB_WIN32_WM_XBUTTONDBLCLK, 1u << 16},
+        {LIB_WIN32_WM_XBUTTONDOWN, LIB_WIN32_WM_XBUTTONUP, LIB_WIN32_WM_XBUTTONDBLCLK, 2u << 16}
     };
     for (lib_size i = 0; i < sizeof(buttons) / sizeof(buttons[0]); ++i) {
         reads_before=raw_reads; before=events;
-        win32_window_proc((lib_win32_hwnd)1, buttons[i][0], buttons[i][2], 0);
+        win32_window_proc((lib_win32_hwnd)1, buttons[i][0], buttons[i][3], 0);
         lib_test_assert(c->logic.mouse_buttons == (1u << i) && last_mouse.data.mouse.buttons == (1u << i));
-        win32_window_proc((lib_win32_hwnd)1, buttons[i][1], buttons[i][2], 0);
-        win32_window_proc((lib_win32_hwnd)1, buttons[i][1], buttons[i][2], 0);
+        lib_test_assert(!last_mouse.data.mouse.double_click);
+        win32_window_proc((lib_win32_hwnd)1, buttons[i][1], buttons[i][3], 0);
+        win32_window_proc((lib_win32_hwnd)1, buttons[i][1], buttons[i][3], 0);
         lib_test_assert(!c->logic.mouse_buttons && !last_mouse.data.mouse.buttons);
         lib_test_assert(events==before+2 && raw_reads==reads_before);
+        lib_test_assert(kvm_window_queue_mouse(&c->logic, 1, 0));
+        lib_test_assert(!kvm_window_queue_mouse(&c->logic, 2, 0));
+        win32_window_proc((lib_win32_hwnd)1, buttons[i][2], buttons[i][3], 0);
+        lib_test_assert(events == before + 4 && previous_mouse.data.mouse.delta_x == 3 &&
+            !previous_mouse.data.mouse.buttons && !previous_mouse.data.mouse.double_click);
+        lib_test_assert(last_mouse.data.mouse.buttons == (1u << i) && last_mouse.data.mouse.double_click);
+        win32_window_proc((lib_win32_hwnd)1, buttons[i][1], buttons[i][3], 0);
+        lib_test_assert(events == before + 5 && !last_mouse.data.mouse.buttons &&
+            !last_mouse.data.mouse.double_click && raw_reads == reads_before);
     }
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_MBUTTONDOWN, 0, 0);
     before = events;
@@ -1403,13 +1413,15 @@ static void check_raw_delivery(kvm_window *window, kvm_win32_window_context *c)
     lib_test_assert(!c->mouse.captured);
     lib_test_assert(kvm_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==0);
     window->keep_mouse_capture_on_unfocus = LIB_TRUE;
-    c->logic.mouse_buttons = LIB_MOUSE_BUTTON_LEFT;
+    win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_LBUTTONDBLCLK, 0, 0);
+    lib_test_assert(last_mouse.data.mouse.double_click);
+    before = events;
     c->mouse.motion.valid = LIB_TRUE;
     lib_u32 resets = input_resets;
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KILLFOCUS, 0, 0);
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_ACTIVATEAPP, LIB_WIN32_FALSE, 0);
     lib_test_assert(c->mouse.captured && owner == (lib_win32_hwnd)1 && raw_binding.usUsage);
-    lib_test_assert(!c->logic.mouse_buttons && !c->mouse.motion.valid);
+    lib_test_assert(!c->logic.mouse_buttons && !c->mouse.motion.valid && !last_mouse.data.mouse.double_click);
     lib_test_assert(events == before + 1u && input_resets == resets + 2u);
     owner = (lib_win32_hwnd)2;
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_CAPTURECHANGED, 0, (lib_win32_lparam)owner);

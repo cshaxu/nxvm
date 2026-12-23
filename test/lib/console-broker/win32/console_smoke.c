@@ -1,5 +1,6 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
+#include "lib/types/atomic_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/os_scalar_interface.h"
 #include "lib/types/os_file_interface.h"
@@ -407,6 +408,15 @@ static void check_cursor(console_broker_backend *b, lib_console_text_frame *f)
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
     lib_test_assert(cursor_positions==0u);
     f->cells_unchanged=LIB_TRUE;
+    /* Host resize invalidates reused cells even with unchanged backing extent.
+     * A stale writer must not consume the request, nor the next redraw repeat it. */
+    lib_u32 before_resize = writes;
+    lib_atomic_i32_store_explicit(&b->redraw_pending, 1, LIB_MEMORY_ORDER_RELAXED);
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,2,f)==LIB_STATUS_INVALID_STATE);
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    lib_test_assert(writes==before_resize+1u && cursor_positions==0u);
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    lib_test_assert(writes==before_resize+1u && cursor_positions==0u);
     ++native_cursor.X;
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
     lib_test_assert(cursor_positions==1u && native_cursor.X==f->cursor_column);

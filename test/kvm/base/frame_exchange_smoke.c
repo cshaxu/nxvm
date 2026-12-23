@@ -277,6 +277,62 @@ static void concurrent_turnover(void)
     kvm_frame_exchange_destroy(test.exchange);
 }
 
+/* Keep two distinct displayed and two distinct processing slots while the
+ * producer advances. A secondary view points inside its primary frame. */
+static void stalled_pair(lib_bool secondary_first)
+{
+    kvm_frame_exchange *primary, *secondary;
+    lib_test_assert(kvm_frame_exchange_create_pair(sizeof(test_frame), LIB_NULL, &primary,
+        sizeof(lib_u32), LIB_NULL, &secondary) == LIB_STATUS_OK);
+    kvm_frame_exchange *first = secondary_first ? secondary : primary;
+    kvm_frame_exchange *second = secondary_first ? primary : secondary;
+    const lib_u32 *held_frames[4];
+    const void *previous;
+    void *last = LIB_NULL;
+    for (lib_u32 i = 0; i < 10000u; ++i) {
+        test_frame *slot = kvm_frame_exchange_writer(primary);
+        lib_test_assert(slot && slot != last);
+        last = slot;
+        slot->serial = i;
+        slot->complement = ~i;
+        kvm_frame_exchange_publish_pair(primary, &slot->complement, LIB_TRUE);
+        if (i < 4u) {
+            kvm_frame_exchange *reader = i % 2u ? second : first;
+            held_frames[i] = kvm_frame_exchange_take(reader, &previous);
+            lib_test_assert(held_frames[i] == (reader == primary ? &slot->serial : &slot->complement));
+            if (i < 2u) kvm_frame_exchange_finish(reader, LIB_TRUE);
+            else lib_test_assert(previous == held_frames[i - 2u]);
+        } else {
+            for (lib_u32 j = 0; j < 4u; ++j)
+                lib_test_assert(*held_frames[j] == (j % 2u == secondary_first ? j : ~j));
+        }
+    }
+    kvm_frame_exchange_finish(first, LIB_FALSE);
+    kvm_frame_exchange_finish(second, LIB_TRUE);
+    check(kvm_frame_exchange_take(primary, LIB_NULL), 9999u);
+    const lib_u32 *value = kvm_frame_exchange_take(secondary, LIB_NULL);
+    lib_test_assert(value && *value == ~9999u);
+    kvm_frame_exchange_invalidate(primary);
+    lib_test_assert(*value == ~9999u);
+    kvm_frame_exchange_finish(first, LIB_FALSE);
+    kvm_frame_exchange_finish(second, LIB_TRUE);
+    kvm_frame_exchange_redraw(first);
+    kvm_frame_exchange_redraw(second);
+    lib_test_assert(!kvm_frame_exchange_take(first, LIB_NULL));
+    lib_test_assert(!kvm_frame_exchange_take(second, LIB_NULL));
+    test_frame *writer = kvm_frame_exchange_writer(primary);
+    kvm_frame_exchange_publish_pair(primary, &writer->complement, LIB_TRUE);
+    lib_test_assert(kvm_frame_exchange_take(second, &previous) && !previous);
+    lib_test_assert(kvm_frame_exchange_take(first, &previous) && !previous);
+    kvm_frame_exchange_detach(first);
+    kvm_frame_exchange_finish(second, LIB_TRUE);
+    kvm_frame_exchange_redraw(second);
+    const void *redraw = kvm_frame_exchange_take(second, &previous);
+    lib_test_assert(redraw && redraw == previous);
+    kvm_frame_exchange_finish(second, LIB_TRUE);
+    kvm_frame_exchange_destroy(primary);
+}
+
 int main(void)
 {
     kvm_frame_exchange *exchange = (kvm_frame_exchange *)1;
@@ -291,6 +347,13 @@ int main(void)
             LIB_STATUS_NO_MEMORY);
         lib_test_assert(exchange == LIB_NULL && live_allocations == 0u);
     }
+    for (fail_at = 1u; fail_at <= 12u; ++fail_at) {
+        kvm_frame_exchange *secondary;
+        allocation = 0u;
+        lib_test_assert(kvm_frame_exchange_create_pair(sizeof(test_frame), LIB_NULL, &exchange,
+            sizeof(lib_u32), LIB_NULL, &secondary) == LIB_STATUS_NO_MEMORY);
+        lib_test_assert(!exchange && !secondary && !live_allocations);
+    }
     fail_at = 0u;
     fail_mutex = LIB_TRUE;
     exchange = (kvm_frame_exchange *)1;
@@ -299,6 +362,8 @@ int main(void)
     lib_test_assert(exchange == LIB_NULL && live_allocations == 0u);
     fail_mutex = LIB_FALSE;
     exercise();
+    stalled_pair(LIB_FALSE);
+    stalled_pair(LIB_TRUE);
     concurrent_exchange();
     concurrent_turnover();
     lib_test_assert(live_allocations == 0u);

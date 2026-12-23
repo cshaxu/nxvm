@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/console-broker/win32/backend.h"
 #include "lib/types/os_file_interface.h"
@@ -314,6 +315,9 @@ static lib_status console_broker_write_text_frame_locked(console_broker_backend 
     const lib_console_text_frame *frame)
 {
     lib_win32_coord cursor;
+    /* Consume before querying geometry so a racing resize requests another pass. */
+    if (lib_atomic_i32_exchange_explicit(&backend->redraw_pending, 0, LIB_MEMORY_ORDER_RELAXED))
+        backend->previous_columns = backend->previous_rows = 0u;
     lib_status status = console_broker_prepare_surface_locked(backend, frame, &cursor);
     if (status != LIB_STATUS_OK) return status;
     if (!frame->cells_unchanged || backend->previous_columns != frame->columns ||

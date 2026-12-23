@@ -77,7 +77,16 @@ static void hide_owned_console(void)
 {
     lib_win32_show_window(lib_win32_get_console_window(), LIB_WIN32_SW_HIDE);
 }
-static lib_win32_hwnd LIB_WIN32_WINAPI no_foreground(void) { return LIB_NULL; }
+/* Record the exact host sequence without activating a desktop window. */
+static lib_win32_hwnd focus_window;
+static lib_win32_bool minimized, accepted;
+static const char *focus_steps = "";
+
+static void focus_step(lib_win32_hwnd window, char step)
+{
+    lib_test_assert(window == focus_window && *focus_steps == step);
+    ++focus_steps;
+}
 #undef lib_win32_create_console_screen_buffer
 #define lib_win32_create_console_screen_buffer allocate_screen
 #undef lib_win32_set_console_active_screen_buffer
@@ -85,7 +94,17 @@ static lib_win32_hwnd LIB_WIN32_WINAPI no_foreground(void) { return LIB_NULL; }
 #undef lib_win32_create_thread
 #define lib_win32_create_thread start_reader
 #undef lib_win32_get_console_window
-#define lib_win32_get_console_window no_foreground
+#define lib_win32_get_console_window() (focus_step(focus_window, 'W'), focus_window)
+#undef lib_win32_is_iconic
+#define lib_win32_is_iconic(w) (focus_step(w, 'I'), minimized)
+#undef lib_win32_show_window
+#define lib_win32_show_window(w, cmd) (focus_step(w, (cmd) == LIB_WIN32_SW_RESTORE ? 'R' : '?'), accepted)
+#undef lib_win32_set_foreground_window
+#define lib_win32_set_foreground_window(w) (focus_step(w, 'F'), accepted)
+#undef lib_win32_set_active_window
+#define lib_win32_set_active_window(w) (focus_step(w, 'A'), accepted ? (w) : LIB_NULL)
+#undef lib_win32_set_focus
+#define lib_win32_set_focus(w) (focus_step(w, 'K'), accepted ? (w) : LIB_NULL)
 #undef lib_win32_get_console_screen_buffer_info_ex
 #define lib_win32_get_console_screen_buffer_info_ex query_display
 #undef lib_win32_set_console_screen_buffer_info_ex
@@ -271,6 +290,10 @@ static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
         frame.cells[i].attribute=0x1eu;
         frame.cells[i].underline=(lib_u8)(i % 3u == 0u);
     }
+    /* Exercise UTF-16 at a viewport edge and the end of a logical row. */
+    cells[19] = lib_console_project_cell(0x4e2du, 0x1eu, LIB_FALSE, &cells[20]);
+    cells[78] = lib_console_project_cell(0x1f600u, 0x1eu, LIB_FALSE, &cells[79]);
+    cells[80] = lib_console_project_cell(0x1f600u, 0x1eu, LIB_FALSE, LIB_NULL);
     for (lib_i32 round = 0; round < 3; ++round) {
         lib_status status = console_broker_replace(broker, cooked, raw, CONSOLE_BROKER_RAW_EVENTS);
         lib_test_assert(status == LIB_STATUS_OK);
@@ -373,6 +396,13 @@ void test_display_shutdown(void)
     lib_test_assert(lib_win32_free_console());
 }
 
+static void expect_focus(const char *steps)
+{
+    focus_steps = steps;
+    console_broker_request_focus();
+    lib_test_assert(!*focus_steps);
+}
+
 void test_display_setup(void)
 {
     console_broker *broker;
@@ -385,6 +415,14 @@ void test_display_setup(void)
     lib_win32_dword written;
     lib_win32_coord origin = {0, 0};
     lib_win32_console_cursor_info cursor = {25, LIB_WIN32_TRUE};
+    expect_focus("W");
+    focus_window = (lib_win32_hwnd)&focus_window;
+    accepted = LIB_WIN32_TRUE;
+    expect_focus("WIFAK");
+    minimized = LIB_WIN32_TRUE;
+    expect_focus("WIRFAK");
+    minimized = accepted = LIB_WIN32_FALSE;
+    expect_focus("WIFAK");
     /* FreeConsole only detaches this test process, never its parent. */
     (void)lib_win32_free_console(); /* An attached pseudoconsole need not have an lib_win32_hwnd. */
     lib_test_assert(lib_win32_alloc_console());

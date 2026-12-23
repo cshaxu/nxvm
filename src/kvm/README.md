@@ -49,7 +49,7 @@ actual host clipping bounds, not an assumed full client rectangle.
   pending references while the reader retains its own immutable view.
   Window derives changed regions by comparing complete frames with its RGB
   surface on consumption; no producer damage or merge callback crosses Base.
-  Console stores text fields and character maps only, never graphics or fonts.
+  Console reads characters from the same pinned text, never graphics pixels.
 - Both leaves accept FIFO acknowledgement requests. Match `KVM_EVENT_ACK`
   by source and request order. The barrier covers earlier controls and the
   latest pending frame, without waiting for physical paint. An idle barrier
@@ -106,7 +106,8 @@ interleaving, is retained while a prefix is pending.
 
 Leaf prepare operations allocate
 only the active text/map/font or graphics payload on first use, then reuse equal
-specifications. Four exchange slots start with metadata only. Unheld incompatible
+specifications. Standalone readers have four slots. Two readers share six primary slots
+and an independent graphics status stream. Slots start with metadata only. Unheld incompatible
 payloads retire on publication or reader release; held inputs remain immutable.
 Prepare failure never changes a held frame. Producers must not shallow-copy
 owning storage and must release standalone diagnostic copies explicitly.
@@ -114,7 +115,11 @@ Window bitmap fonts use two copied banks of 256 fixed 32-byte glyph slots.
 The active glyph height is 1--32; zero uses the KVM Types-owned
 `KVM_TEXT_FONT_DEFAULT_HEIGHT` (16), also consumed by Console.
 Glyph slot stride is always 32, independent of active height. Producers pad
-unused rows; the renderer reads only the active rows. Console carries no bitmap.
+unused rows; the renderer reads only the active rows. Only Window reads the bitmaps.
+Use with_font for a banked VGA or mixed frame. Direct scalars need only
+four bytes per cell. The producer supplies a wide scalar and a zero-symbol,
+zero-attribute continuation in the same row. Window can reuse a valid
+surface across cursor changes when all immutable image inputs match.
 
 ### Windows native input integration
 

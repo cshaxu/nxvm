@@ -16,9 +16,9 @@ static lib_win32_handle frame_idle;
 
 static void observe_text_columns(void *opaque, const void *value)
 {
-    const kvm_console_text_frame *frame = value;
+    const kvm_text_frame *frame = value;
     lib_u32 *columns = opaque;
-    *columns = frame->base.text_columns;
+    *columns = frame->text_columns;
 }
 
 static base_sync_wait_result (*real_wait_any)(base_sync_event *const *events,
@@ -193,7 +193,7 @@ static void check_io_failure(lib_i32 reader, lib_status output_status)
     retirement_probe probe = { 0 };
     kvm_console_options options = { 0 };
     kvm_console *console;
-    static kvm_console_text_frame frame;
+    static kvm_text_frame frame;
     lib_win32_interlocked_exchange(&fail_wake, 0);
     probe.retired = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     write_called = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
@@ -210,7 +210,7 @@ static void check_io_failure(lib_i32 reader, lib_status output_status)
         write_result = output_status;
         const lib_console_output_binding output = { LIB_NULL, failing_frame, LIB_NULL, 1u };
         lib_console_set_output_binding(logical, &output);
-        lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u) == LIB_STATUS_OK);
+        lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
         lib_test_assert(test_console_frame(console, frames, &frame) == LIB_STATUS_OK);
         lib_test_assert(lib_win32_wait_for_single_object(write_called, 5000u) == LIB_WIN32_WAIT_OBJECT_0);
     }
@@ -224,10 +224,11 @@ static void check_io_failure(lib_i32 reader, lib_status output_status)
 }
 
 static lib_u32 frame_writes;
+static const lib_console_event redraw = { .kind=LIB_CONSOLE_EVENT_REDRAW, .binding_generation=1 };
 static char last_frame_text;
 static lib_i32 stop_after_publication;
 static kvm_console *publishing_console;
-static kvm_console_text_frame next_frame;
+static kvm_text_frame next_frame;
 static lib_status activation_frame(void *opaque,
     lib_console *source, lib_u32 generation, const lib_console_text_frame *frame)
 {
@@ -236,8 +237,10 @@ static lib_status activation_frame(void *opaque,
     ++frame_writes;
     last_frame_text=(char)frame->cells[0].character;
     if (frame->cells[0].character=='A') {
-        next_frame.base.cells[0].glyph_index='B';
+        next_frame.cells[0] = kvm_text_glyph('B', 0u);
         lib_test_assert(test_console_frame(publishing_console, frames,&next_frame)==0);
+        /* A redraw while A is processing must never replace the pending B. */
+        lib_test_assert(lib_console_deliver_event(source,&redraw)==0);
         if (stop_after_publication) {
             lib_console_event activation={0};
             activation.kind=LIB_CONSOLE_EVENT_ACTIVATED;
@@ -245,6 +248,7 @@ static lib_status activation_frame(void *opaque,
             lib_test_assert(kvm_component_request_stop(&publishing_console->base)==0);
             lib_test_assert(lib_console_deliver_event(kvm_console_get_console(publishing_console),
                 &activation)==0);
+            lib_test_assert(lib_console_deliver_event(source,&redraw)==0);
         }
     }
     return write_result;
@@ -269,39 +273,43 @@ static void check_activation_frame(void)
     lib_console_set_output_binding(logical, &output);
     activated.kind=LIB_CONSOLE_EVENT_ACTIVATED; activated.binding_generation=1;
     lib_test_assert(lib_console_deliver_event(logical,&activated)==0); idle_frame();
-    lib_test_assert(frame_writes==0); /* Empty activation never invents output. */
-    lib_test_assert(kvm_console_frame_prepare(&next_frame, 80u, 25u, 80u) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_deliver_event(logical,&redraw)==0); idle_frame();
+    lib_test_assert(frame_writes==0); /* Neither event invents an empty frame. */
+    lib_test_assert(kvm_console_frame_prepare(&next_frame, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
     for (lib_u32 i=0;i<256;++i) {
-        next_frame.characters->primary[i]=(lib_u16)i;
-        next_frame.characters->secondary[i]=(lib_u16)i;
+        next_frame.font->characters.primary[i]=(lib_u16)i;
+        next_frame.font->characters.secondary[i]=(lib_u16)i;
     }
-    next_frame.base.cells[0].glyph_index='X'; write_result=LIB_STATUS_OK;
+    next_frame.cells[0] = kvm_text_glyph('X', 0u); write_result=LIB_STATUS_OK;
     lib_test_assert(test_console_frame(c, frames,&next_frame)==0); idle_frame();
     lib_test_assert(frame_writes==1 && kvm_component_mailboxes_take_frame(&c->base.mailboxes, LIB_NULL) == LIB_NULL);
     {
-        kvm_console_text_frame *rejected = kvm_frame_exchange_writer(frames);
+        kvm_text_frame *rejected = kvm_frame_exchange_writer(frames);
         kvm_console_frame_release(rejected);
         lib_test_assert(test_console_frame(LIB_NULL, frames,&next_frame)==LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(test_console_frame(c, frames,LIB_NULL)==LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(kvm_console_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
-        lib_test_assert(kvm_console_frame_prepare(rejected, 80u, 25u, 80u) == LIB_STATUS_OK);
-        rejected->base.text_columns=81; rejected->base.text_rows=25;
+        lib_test_assert(kvm_console_frame_prepare(rejected, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
+        rejected->text_columns=81; rejected->text_rows=25;
         lib_test_assert(kvm_console_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
-        rejected->base.text_columns=80; rejected->base.text_rows=51;
+        rejected->text_columns=80; rejected->text_rows=51;
         lib_test_assert(kvm_console_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
-        rejected->base.text_rows=25; rejected->characters->secondary[255]=0xd800;
+        rejected->text_rows=25; rejected->font->characters.secondary[255]=0xd800;
         lib_test_assert(kvm_console_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
-        rejected->characters->secondary[255]=0;
-        rejected->characters->primary[255]=0xdfff;
+        rejected->font->characters.secondary[255]=0;
+        rejected->font->characters.primary[255]=0xdfff;
         lib_test_assert(kvm_console_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
-        rejected->characters->primary[255]=0;
-        for (lib_u32 field=0;field<4;++field) {
-            lib_u8 *value=field==0 ? &rejected->base.cells[1999].foreground :
-                field==1 ? &rejected->base.cells[1999].background :
-                field==2 ? &rejected->base.cells[1999].glyph_bank : &rejected->base.cells[1999].underline;
-            *value=field>=2 ? 2 : 16;
+        rejected->font->characters.primary[255]=0;
+        /* Both color nibbles and underline now have exact widths. Reject
+         * malformed symbols and cell boundaries before waking the worker. */
+        const kvm_text_cell invalid[] = {
+            0xd800u, KVM_TEXT_GLYPH_BASE + 512u, LIB_UINT32_MAX,
+            kvm_text_character('A', 0u, KVM_TEXT_WIDE),
+            kvm_text_character(0u, 0u, KVM_TEXT_TAIL)
+        };
+        for (lib_size index = 0; index < sizeof(invalid) / sizeof(invalid[0]); ++index) {
+            rejected->cells[1999] = invalid[index];
             lib_test_assert(kvm_console_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
-            *value=0;
         }
         lib_test_assert(kvm_component_mailboxes_take_frame(&c->base.mailboxes, LIB_NULL) == LIB_NULL);
         lib_test_assert(frame_writes==1 && probe.failures==0);
@@ -316,16 +324,22 @@ static void check_activation_frame(void)
     lib_test_assert(frame_writes==2 && last_frame_text=='X' && kvm_component_mailboxes_take_frame(&c->base.mailboxes, LIB_NULL) == LIB_NULL);
     lib_test_assert(lib_console_deliver_event(logical,&activated)==0); idle_frame();
     lib_test_assert(frame_writes==3 && last_frame_text=='X');
-    publishing_console=c; next_frame.base.cells[0].glyph_index='A';
+    lib_console_set_generation(logical,2);
+    lib_test_assert(lib_console_deliver_event(logical,&redraw)==0);
+    lib_test_assert(base_sync_event_wait(c->base.mailboxes.wake,0)==BASE_SYNC_WAIT_TIMED_OUT);
+    lib_console_set_generation(logical,1);
+    lib_test_assert(lib_console_deliver_event(logical,&redraw)==0); idle_frame();
+    lib_test_assert(frame_writes==4 && last_frame_text=='X');
+    publishing_console=c; next_frame.cells[0] = kvm_text_glyph('A', 0u);
     lib_test_assert(test_console_frame(c, frames,&next_frame)==0);
     idle_frame(); idle_frame();
-    lib_test_assert(frame_writes==5 && last_frame_text=='B' && kvm_component_mailboxes_take_frame(&c->base.mailboxes, LIB_NULL) == LIB_NULL);
-    next_frame.base.cells[0].glyph_index='A'; stop_after_publication=1;
+    lib_test_assert(frame_writes==6 && last_frame_text=='B' && kvm_component_mailboxes_take_frame(&c->base.mailboxes, LIB_NULL) == LIB_NULL);
+    next_frame.cells[0] = kvm_text_glyph('A', 0u); stop_after_publication=1;
     lib_test_assert(test_console_frame(c, frames,&next_frame)==0);
     lib_test_assert(lib_win32_wait_for_single_object(probe.retired,5000)==LIB_WIN32_WAIT_OBJECT_0);
     lib_test_assert(test_console_frame(c, frames,&next_frame)==LIB_STATUS_INVALID_STATE);
     lib_test_assert(kvm_console_destroy(c) == LIB_STATUS_OK);
-    lib_test_assert(probe.event_count==1 && probe.failures==0 && frame_writes==6);
+    lib_test_assert(probe.event_count==1 && probe.failures==0 && frame_writes==7);
     lib_win32_close_handle(probe.retired); lib_win32_close_handle(frame_idle); frame_idle=LIB_NULL;
     kvm_console_frame_release(&next_frame);
 }
@@ -355,11 +369,11 @@ static void check_ack(void)
     kvm_console *console;
     kvm_console_options options = { .input_sink = ack_input, .failure_sink = reset_failure };
     kvm_frame_exchange *exchange;
-    kvm_console_text_frame frame = { 0 };
+    kvm_text_frame frame = { 0 };
     lib_test_assert(kvm_frame_exchange_create(sizeof(frame), kvm_console_frame_retire,
         &exchange) == LIB_STATUS_OK);
     lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_OK);
-    lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
     acked = lib_win32_create_semaphore_a(LIB_NULL, 0, 3, LIB_NULL);
     lib_test_assert(acked && kvm_console_request_ack(console) == LIB_STATUS_OK);
     lib_test_assert(lib_win32_wait_for_single_object(acked, 5000) == LIB_WIN32_WAIT_OBJECT_0);
@@ -386,8 +400,8 @@ static void check_input_reset(void)
     kvm_console *c;
     kvm_console_options options = { .input_sink=reset_input, .failure_sink=reset_failure };
     lib_console_event e = { .kind=LIB_CONSOLE_EVENT_RAW_KEY, .binding_generation=1 };
-    static kvm_console_text_frame frame;
-    lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u) == LIB_STATUS_OK);
+    static kvm_text_frame frame;
+    lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
     lib_test_assert(kvm_hotkey_registry_register(&options.hotkeys,
         &(kvm_hotkey_registration){ 'P', 3, "CAP", LIB_FALSE }) == LIB_STATUS_OK);
     lib_test_assert(kvm_console_create(&options, &c)==0);
@@ -401,11 +415,11 @@ static void check_input_reset(void)
     e.value.raw_key=(lib_key_input){ .physical = { .pressed=LIB_TRUE }, .scalar=0xd83d };
     lib_test_assert(lib_console_deliver_event(logical,&e)==0);
     e.kind=LIB_CONSOLE_EVENT_RAW_MOUSE;
-    e.value.raw_mouse=(lib_console_raw_mouse){ .buttons=LIB_MOUSE_BUTTON_MIDDLE };
+    e.value.raw_mouse=(lib_console_raw_mouse){ .buttons=LIB_MOUSE_BUTTON_MIDDLE, .double_click=LIB_TRUE };
     lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==1);
     lib_test_assert(reset_events[0].data.mouse.cell_valid && reset_events[0].data.mouse.relative &&
         reset_events[0].data.mouse.absolute_x==0 && reset_events[0].data.mouse.absolute_y==0 &&
-        reset_events[0].data.mouse.buttons==LIB_MOUSE_BUTTON_MIDDLE);
+        reset_events[0].data.mouse.buttons==LIB_MOUSE_BUTTON_MIDDLE && reset_events[0].data.mouse.double_click);
     lib_test_assert(test_console_frame(c, frames,&frame)==0); /* No output sink: pending. */
     lib_console_set_generation(logical,2);
     e.kind=LIB_CONSOLE_EVENT_INPUT_RESET;
@@ -414,7 +428,7 @@ static void check_input_reset(void)
     e.binding_generation=2;
     lib_test_assert(lib_console_deliver_event(logical,&e)==0);
     lib_test_assert(reset_event_count==3 && reset_events[1].type==KVM_EVENT_MOUSE &&
-        reset_events[1].data.mouse.buttons==0u && !reset_events[1].data.mouse.cell_valid &&
+        !reset_events[1].data.mouse.double_click && reset_events[1].data.mouse.buttons==0u && !reset_events[1].data.mouse.cell_valid &&
         reset_events[2].type==KVM_EVENT_INPUT_RESET &&
         !c->base.hotkey_matcher.held_count && c->base.hotkey_matcher.registry.count==1);
     {
@@ -431,7 +445,7 @@ static void check_input_reset(void)
     e.kind=LIB_CONSOLE_EVENT_RAW_MOUSE;
     e.value.raw_mouse=(lib_console_raw_mouse){ .column=61, .row=21 };
     lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==5);
-    lib_test_assert(reset_events[4].data.mouse.delta_x==0 && reset_events[4].data.mouse.delta_y==0);
+    lib_test_assert(!reset_events[4].data.mouse.double_click && reset_events[4].data.mouse.delta_x==0 && reset_events[4].data.mouse.delta_y==0);
     ++e.value.raw_mouse.column; ++e.value.raw_mouse.row;
     e.value.raw_mouse.buttons=LIB_MOUSE_BUTTON_LEFT|LIB_MOUSE_BUTTON_RIGHT;
     e.value.raw_mouse.wheel_x=-30;
@@ -492,62 +506,83 @@ static lib_status capture_characters(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static void check_frame_change(kvm_console *console, kvm_console_text_frame *frame,
-    kvm_console_text_frame *previous, lib_console_text_frame *captured)
+static void check_frame_change(kvm_console *console, kvm_text_frame *frame,
+    kvm_text_frame *previous, lib_console_text_frame *captured)
 {
     lib_test_assert(kvm_console_publish_text_frame(console, frame, previous) == LIB_STATUS_OK);
     lib_test_assert(!captured->cells_unchanged);
     lib_test_assert(test_console_frame_copy(previous, frame) == LIB_STATUS_OK);
 }
 
+static void check_direct_text(kvm_console *console, lib_console_text_frame *captured)
+{
+    kvm_text_cell cells[] = {
+        kvm_text_character(0x4e2du, 0x117u, KVM_TEXT_WIDE), kvm_text_character(0, 0, KVM_TEXT_TAIL),
+        kvm_text_character(0x1f600u, 0x42u, KVM_TEXT_WIDE), kvm_text_character(0, 0, KVM_TEXT_TAIL),
+        0xd800u, kvm_text_character(0x1f600u, 1u, KVM_TEXT_NARROW), 'B', 0x3042u, 0xac00u, 0xdc00u
+    };
+    kvm_text_frame text = { .cells = cells, .capacity = 10, .text_columns = 4, .text_rows = 2, .stride = 5 };
+    lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_publish_text_frame(console, &text, LIB_NULL) == LIB_STATUS_OK);
+    const lib_u16 expected[] = { 0x4e2du, ' ', 0xd83du, 0xde00u, 0xfffdu, 'B', 0x3042u, 0xac00u };
+    for (lib_size i = 0; i < sizeof(expected)/sizeof(expected[0]); ++i)
+        lib_test_assert(captured->cells[i].character == expected[i]);
+    lib_test_assert(captured->cells[1].attribute == 0x17 && captured->cells[1].underline);
+    lib_test_assert(captured->cells[3].attribute == 0x42 && !captured->cells[3].underline);
+    lib_test_assert(kvm_console_publish_text_frame(console, &text, &text) == LIB_STATUS_OK);
+    lib_test_assert(captured->cells_unchanged);
+    cells[2] = kvm_text_character(0x1f601u, 0x42u, KVM_TEXT_WIDE);
+    lib_test_assert(kvm_console_publish_text_frame(console, &text, &text) == LIB_STATUS_OK);
+    lib_test_assert(!captured->cells_unchanged && captured->cells[3].character == 0xde01u);
+}
+
 static void check_character_banks(void)
 {
     kvm_console console = { 0 };
-    kvm_console_text_frame frame = {0}, previous = {0}, decorated = {0}, same = {0};
+    kvm_text_frame frame = {0}, previous = {0}, decorated = {0}, same = {0};
     lib_console_cell cells[4000];
     lib_console_text_frame captured = {.cells = cells};
-    lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 50u, 80u) == LIB_STATUS_OK);
-    frame.base.text_columns=2u; frame.base.text_rows=1u;
+    lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK);
+    frame.text_columns=2u; frame.text_rows=1u;
     lib_console_output_binding binding = { LIB_NULL, capture_characters, &captured, 1u };
     lib_test_assert(lib_console_create(&console.logical_console) == LIB_STATUS_OK);
     lib_console_set_output_binding(console.logical_console, &binding);
-    frame.base.cells[0].glyph_index = frame.base.cells[1].glyph_index = 65;
-    frame.base.cells[1].foreground = 8;
-    frame.characters->primary[65] = 0x263a;
-    frame.characters->secondary[65] = 0x2665;
+    check_direct_text(&console, &captured);
+    frame.cells[0] = kvm_text_glyph(65u, 0u);
+    frame.cells[1] = kvm_text_glyph(65u, 8u);
+    frame.font->characters.primary[65] = 0x263a;
+    frame.font->characters.secondary[65] = 0x2665;
     lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(captured.cells[0].character == 0x263a && captured.cells[1].character == 0x263a);
-    frame.base.cells[1].glyph_bank = 1;
+    frame.cells[1] = kvm_text_glyph(256u + 65u, 8u);
     lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(captured.cells[0].character == 0x263a && captured.cells[1].character == 0x2665);
-    frame.characters->secondary[65] = 0x03a9;
+    frame.font->characters.secondary[65] = 0x03a9;
     lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(captured.cells[1].character == 0x03a9);
     for (lib_u32 enabled=0;enabled<2;++enabled) {
         for (lib_u32 attribute=0;attribute<256;++attribute) {
-            frame.base.cells[1].foreground=attribute & 15u;
-            frame.base.cells[1].background=attribute >> 4;
-            frame.base.cells[1].glyph_bank=enabled && (attribute & 8u);
+            frame.cells[1] = kvm_text_glyph(enabled && (attribute & 8u) ? 321u : 65u, attribute);
             lib_test_assert(kvm_console_publish_text_frame(&console,&frame, LIB_NULL)==LIB_STATUS_OK);
             lib_test_assert(captured.cells[1].character==(enabled && (attribute & 8u) ? 0x03a9 : 0x263a));
             lib_test_assert(captured.cells[1].attribute == attribute);
         }
     }
-    frame.base.cells[1].foreground=1; frame.base.cells[1].glyph_bank=1;
+    frame.cells[1] = kvm_text_glyph(256u + 65u, 0xf1u);
     lib_test_assert(kvm_console_publish_text_frame(&console,&frame, LIB_NULL)==LIB_STATUS_OK);
     lib_test_assert(captured.cells[1].character==0x03a9 && (captured.cells[1].attribute & 15u)==1);
-    frame.base.text_rows = 2;
-    frame.base.cells[80u] = (kvm_text_cell){ 66, 0, 3, 4, 0u };
-    frame.base.cells[80u + 1u] = (kvm_text_cell){ 67, 1, 5, 6, 0u };
-    frame.characters->primary[66] = 0x2500;
-    frame.characters->secondary[67] = 0x2588;
+    frame.text_rows = 2;
+    frame.cells[80u] = kvm_text_glyph(66u, 0x43u);
+    frame.cells[80u + 1u] = kvm_text_glyph(256u + 67u, 0x65u);
+    frame.font->characters.primary[66] = 0x2500;
+    frame.font->characters.secondary[67] = 0x2588;
     lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(captured.stride == 2u && captured.capacity == 4u);
     lib_test_assert(captured.cells[2].character == 0x2500 && captured.cells[2].attribute == 0x43u);
     lib_test_assert(captured.cells[3].character == 0x2588 && captured.cells[3].attribute == 0x65u);
-    frame.base.text_columns = 80;
-    frame.base.text_rows = 50;
-    frame.base.cells[3999] = (kvm_text_cell){67, 1, 5, 6, 0u };
+    frame.text_columns = 80;
+    frame.text_rows = 50;
+    frame.cells[3999] = kvm_text_glyph(256u + 67u, 0x65u);
     lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(captured.rows == 50 && captured.cells[3999].character == 0x2588 &&
         captured.cells[3999].attribute == 0x65u);
@@ -556,62 +591,62 @@ static void check_character_banks(void)
     lib_test_assert(kvm_console_publish_text_frame(&console, &frame, &previous) == LIB_STATUS_OK);
     lib_test_assert(captured.cells_unchanged);
     lib_test_assert(test_console_frame_copy(&frame, &previous) == LIB_STATUS_OK);
-    frame.base.cells[3999].foreground ^= 1u;
+    frame.cells[3999] = kvm_text_glyph(256u + 67u, 0x64u);
     check_frame_change(&console, &frame, &previous, &captured);
-    frame.base.cells[3999].background ^= 1u;
+    frame.cells[3999] = kvm_text_glyph(256u + 67u, 0x74u);
     check_frame_change(&console, &frame, &previous, &captured);
-    frame.characters->secondary[67] = 'X';
+    frame.font->characters.secondary[67] = 'X';
     check_frame_change(&console, &frame, &previous, &captured);
-    frame.base.cells[3999].glyph_bank = 0u;
+    frame.cells[3999] = kvm_text_glyph(67u, 0x74u);
     check_frame_change(&console, &frame, &previous, &captured);
-    frame.base.cells[3999].underline = 1u;
+    frame.cells[3999] = kvm_text_glyph(67u, 0x174u);
     check_frame_change(&console, &frame, &previous, &captured);
-    frame.base.text_rows = 25u;
+    frame.text_rows = 25u;
     check_frame_change(&console, &frame, &previous, &captured);
-    frame.base.text_columns = 40u;
+    frame.text_columns = 40u;
     check_frame_change(&console, &frame, &previous, &captured);
-    frame.base.cells[0].underline = 1u;
-    frame.base.underline_row = 1u;
+    frame.cells[0] = kvm_text_glyph(65u, 0x100u);
+    frame.underline_row = 1u;
     lib_test_assert(kvm_console_publish_text_frame(&console, &frame, &previous) == LIB_STATUS_OK);
     lib_test_assert(!captured.cells_unchanged && captured.cells[0].underline);
     lib_test_assert(test_console_frame_copy(&decorated, &frame) == LIB_STATUS_OK);
-    frame.base.underline_row = 2u;
+    frame.underline_row = 2u;
     lib_test_assert(kvm_console_publish_text_frame(&console, &frame, &decorated) == LIB_STATUS_OK);
     lib_test_assert(captured.cells_unchanged && captured.cells[0].underline);
-    frame.base.underline_row = 16u;
+    frame.underline_row = 16u;
     lib_test_assert(kvm_console_publish_text_frame(&console, &frame, &decorated) == LIB_STATUS_OK);
     lib_test_assert(!captured.cells_unchanged && !captured.cells[0].underline);
     lib_test_assert(test_console_frame_copy(&previous, &frame) == LIB_STATUS_OK);
-    frame.base.cursor_column = 3;
-    frame.base.text_palette[2] ^= 0x123456u;
+    frame.cursor_column = 3;
+    frame.text_palette[2] ^= 0x123456u;
     lib_test_assert(kvm_console_publish_text_frame(&console, &frame, &previous) == LIB_STATUS_OK);
     lib_test_assert(captured.cells_unchanged && captured.cursor_column == 3 &&
-        captured.palette[2] == frame.base.text_palette[2]);
+        captured.palette[2] == frame.text_palette[2]);
     /* Active extents retain fixed stride. Inactive cells are not converted
      * and cannot make an otherwise identical frame different. */
     const lib_u16 extents[][2] = { {1, 1}, {2, 2}, {80, 25}, {80, 50} };
-    frame.base.text_columns = 80u;
-    frame.base.text_rows = 50u;
-    frame.characters->secondary[67] = 0x2588;
-    for (lib_size cell = 0; cell < frame.base.capacity; ++cell)
-        frame.base.cells[cell] = (kvm_text_cell){67, 1, 5, 6, 0u};
+    frame.text_columns = 80u;
+    frame.text_rows = 50u;
+    frame.font->characters.secondary[67] = 0x2588;
+    for (lib_size cell = 0; cell < frame.capacity; ++cell)
+        frame.cells[cell] = kvm_text_glyph(256u + 67u, 0x65u);
     lib_test_assert(test_console_frame_copy(&same, &frame) == LIB_STATUS_OK);
     for (lib_size extent = 0; extent < sizeof(extents) / sizeof(extents[0]); ++extent) {
-        same.base.text_columns = frame.base.text_columns = extents[extent][0];
-        same.base.text_rows = frame.base.text_rows = extents[extent][1];
-        for (lib_size cell = 0; cell < same.base.capacity; ++cell)
-            same.base.cells[cell] = (kvm_text_cell){66, 0, 1, 2, 0u};
-        for (lib_size row = 0; row < frame.base.text_rows; ++row) {
-            lib_size start = row * frame.base.stride;
-            lib_memory_copy(same.base.cells + start, frame.base.cells + start,
-                frame.base.text_columns * sizeof(kvm_text_cell));
+        same.text_columns = frame.text_columns = extents[extent][0];
+        same.text_rows = frame.text_rows = extents[extent][1];
+        for (lib_size cell = 0; cell < same.capacity; ++cell)
+            same.cells[cell] = kvm_text_glyph(66u, 0x21u);
+        for (lib_size row = 0; row < frame.text_rows; ++row) {
+            lib_size start = row * frame.stride;
+            lib_memory_copy(same.cells + start, frame.cells + start,
+                frame.text_columns * sizeof(kvm_text_cell));
         }
         lib_test_assert(kvm_console_publish_text_frame(&console, &same, LIB_NULL) == LIB_STATUS_OK);
         lib_test_assert(!captured.cells_unchanged);
         lib_test_assert(kvm_console_publish_text_frame(&console, &frame, &same) == LIB_STATUS_OK);
         lib_test_assert(captured.cells_unchanged);
-        lib_test_assert(captured.capacity == (lib_size)frame.base.text_rows * frame.base.text_columns);
-        lib_test_assert(captured.stride == frame.base.text_columns);
+        lib_test_assert(captured.capacity == (lib_size)frame.text_rows * frame.text_columns);
+        lib_test_assert(captured.stride == frame.text_columns);
         for (lib_size cell = 0; cell < captured.capacity; ++cell) {
             lib_test_assert(captured.cells[cell].character == 0x2588);
             lib_test_assert(captured.cells[cell].attribute == 0x65u);
@@ -632,22 +667,22 @@ static void check_character_banks(void)
         {16, {0, 0}, LIB_FALSE, 0, 0}
     };
     for (lib_u32 i = 0; i < sizeof(cases)/sizeof(cases[0]); ++i) {
-        frame.base.font_height = cases[i].height;
-        frame.base.cursor[0] = cases[i].span;
-        frame.base.cursor_mode = KVM_CURSOR_SOURCE;
-        frame.base.cursor_phase = LIB_FALSE;
+        frame.font_height = cases[i].height;
+        frame.cursor[0] = cases[i].span;
+        frame.cursor_mode = KVM_CURSOR_SOURCE;
+        frame.cursor_phase = LIB_FALSE;
         lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);
         lib_test_assert(captured.font_height == (cases[i].height ? cases[i].height : KVM_TEXT_FONT_DEFAULT_HEIGHT));
         lib_test_assert(captured.cursor_visible == cases[i].visible);
         lib_test_assert(captured.cursor_top == cases[i].out_top && captured.cursor_bottom == cases[i].out_bottom);
         lib_test_assert(captured.cursor_phase == 1);
     }
-    frame.base.cursor[0] = (kvm_text_cursor_span){0u, 2u};
-    frame.base.cursor[1] = (kvm_text_cursor_span){12u, 4u};
+    frame.cursor[0] = (kvm_text_cursor_span){0u, 2u};
+    frame.cursor[1] = (kvm_text_cursor_span){12u, 4u};
     for (lib_u32 mode = KVM_CURSOR_DISABLED; mode <= KVM_CURSOR_SOURCE; ++mode) {
-        frame.base.cursor_mode = (kvm_cursor_mode)mode;
+        frame.cursor_mode = (kvm_cursor_mode)mode;
         for (lib_u32 phase = 0; phase < 2; ++phase) {
-            frame.base.cursor_phase = (lib_bool)phase;
+            frame.cursor_phase = (lib_bool)phase;
             lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);
             lib_test_assert(captured.cursor_visible == (mode != KVM_CURSOR_DISABLED));
             lib_test_assert(captured.cursor_phase == LIB_TRUE);
@@ -665,7 +700,7 @@ static void check_character_banks(void)
 
 int main(void)
 {
-    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_console_text_frame),
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_text_frame),
         kvm_console_frame_retire, &frames) == LIB_STATUS_OK);
     check_retirement(0);
     check_retirement(1);

@@ -17,7 +17,7 @@ static lib_console_event_sink monitor_sink;
 static void *monitor_context;
 static lib_bool capture_event;
 static emulator_presentation_event captured_event;
-static kvm_console_text_frame last_console;
+static kvm_text_frame last_console;
 static emulator_presentation *tracked_ui;
 static kvm_publisher publisher;
 static lib_u32 released_ui, destroy_failure, broker_destroys, window_destroys, console_destroys;
@@ -202,18 +202,20 @@ lib_console *kvm_console_get_console(const kvm_console *console)
 
 static void copy_console_frame(void *opaque, const void *value)
 {
-    kvm_console_text_frame *destination = opaque;
-    const kvm_console_text_frame *frame = value;
-    lib_test_assert(kvm_console_text_frame_validate(frame) == LIB_STATUS_OK);
-    lib_test_assert(kvm_console_frame_prepare(destination, frame->base.text_columns,
-        frame->base.text_rows, frame->base.stride) == LIB_STATUS_OK);
-    kvm_text_cell *cells = destination->base.cells;
-    lib_size capacity = destination->base.capacity;
-    destination->base = frame->base;
-    destination->base.cells = cells;
-    destination->base.capacity = capacity;
-    *destination->characters = *frame->characters;
-    lib_memory_copy(cells, frame->base.cells, capacity * sizeof(*cells));
+    kvm_text_frame *destination = opaque;
+    const kvm_text_frame *frame = value;
+    lib_test_assert(kvm_text_frame_validate(frame) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_frame_prepare(destination, frame->text_columns,
+        frame->text_rows, frame->stride, frame->font != LIB_NULL) == LIB_STATUS_OK);
+    kvm_text_cell *cells = destination->cells;
+    lib_size capacity = destination->capacity;
+    kvm_text_font *font = destination->font;
+    *destination = *frame;
+    destination->font = font;
+    destination->cells = cells;
+    destination->capacity = capacity;
+    if (frame->font) *font = *frame->font;
+    lib_memory_copy(cells, frame->cells, capacity * sizeof(*cells));
 }
 
 lib_status kvm_console_publish_frame(kvm_console *console, kvm_frame_exchange *exchange)
@@ -299,10 +301,9 @@ static lib_status publish_ui(emulator_presentation *ui, const kvm_window_frame *
     lib_test_assert(kvm_window_frame_copy(kvm_frame_exchange_writer(frames), frame));
     lib_test_assert(kvm_window_frame_commit(frames) == LIB_STATUS_OK);
     if (!frame->graphics) {
-        kvm_console_text_frame *target = kvm_frame_exchange_writer(console_exchange);
-        kvm_console_text_frame source = { .base = frame->text->base,
-            .characters = (kvm_console_character_map *)characters };
-        copy_console_frame(target, &source);
+        kvm_text_frame *target = kvm_frame_exchange_writer(console_exchange);
+        copy_console_frame(target, frame->text);
+        target->font->characters = *characters;
     } else {
         lib_test_assert(emulator_presentation_produce_console_status(ui,
             kvm_frame_exchange_writer(console_exchange)) == LIB_STATUS_OK);
@@ -449,17 +450,17 @@ int main(void)
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_OK);
     lib_test_assert(console_frames == 1u);
     lib_test_assert(window_frames == 1u);
-    lib_test_assert(last_console.base.text_columns == 80u);
-    lib_test_assert(last_console.base.text_rows == 25u);
-    lib_test_assert(last_console.base.text_palette[7] == 0xc0c0c0u &&
-        last_console.base.text_palette[0] == 0u);
+    lib_test_assert(last_console.text_columns == 80u);
+    lib_test_assert(last_console.text_rows == 25u);
+    lib_test_assert(last_console.text_palette[7] == 0xc0c0c0u &&
+        last_console.text_palette[0] == 0u);
     for (lib_u32 i = 0; i < 13u; ++i)
-        lib_test_assert(last_console.base.cells[i].glyph_index == "Window active"[i]);
+        lib_test_assert((lib_u8)kvm_text_symbol(last_console.cells[i]) == "Window active"[i]);
     for (lib_u32 i = 0; i < 7u; ++i)
-        lib_test_assert(last_console.base.cells[80u * 2u + i].glyph_index == "Hotkeys"[i]);
-    for (lib_size i = 0; i < last_console.base.capacity; ++i) {
-        lib_test_assert(last_console.base.cells[i].foreground == 7u);
-        lib_test_assert(last_console.base.cells[i].background == 0u && last_console.base.cells[i].glyph_bank == 0u);
+        lib_test_assert((lib_u8)kvm_text_symbol(last_console.cells[80u * 2u + i]) == "Hotkeys"[i]);
+    for (lib_size i = 0; i < last_console.capacity; ++i) {
+        lib_test_assert(kvm_text_attribute(last_console.cells[i]) == 7u);
+        lib_test_assert(kvm_text_width(last_console.cells[i]) == KVM_TEXT_NARROW);
     }
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_OK);
     lib_test_assert(console_frames == 1u);
@@ -470,28 +471,28 @@ int main(void)
     lib_test_assert(console_frames == 1u);
     lib_test_assert(window_frames == 2u);
     sequence = 3u;
-    lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u) == LIB_STATUS_OK);
-    frame.data.text->base.text_columns = 80u; frame.data.text->base.text_rows = 50u;
-    frame.data.text->base.cells[3999].glyph_index = 'Z';
+    lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK);
+    frame.data.text->text_columns = 80u; frame.data.text->text_rows = 50u;
+    frame.data.text->cells[3999] = kvm_text_glyph('Z', 0);
     characters.primary['T'] = 0x263au;
     characters.secondary['T'] = 0x2665u;
-    frame.data.text->base.cells[0].glyph_index = 'T';
+    frame.data.text->cells[0] = kvm_text_glyph('T', 0);
     publish_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_IO_ERROR);
     lib_test_assert(ui->console_surface == CONSOLE_STATUS);
     publish_status = LIB_STATUS_OK;
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_OK);
-    lib_test_assert(ui->console_surface != CONSOLE_STATUS && last_console.base.cells[0].glyph_index == 'T');
-    lib_test_assert(last_console.base.text_rows == 50u &&
-        last_console.base.cells[3999].glyph_index == 'Z');
-    lib_test_assert(last_console.characters->primary['T'] == 0x263au &&
-        last_console.characters->secondary['T'] == 0x2665u);
+    lib_test_assert(ui->console_surface != CONSOLE_STATUS && (lib_u8)kvm_text_symbol(last_console.cells[0]) == 'T');
+    lib_test_assert(last_console.text_rows == 50u &&
+        (lib_u8)kvm_text_symbol(last_console.cells[3999]) == 'Z');
+    lib_test_assert(last_console.font->characters.primary['T'] == 0x263au &&
+        last_console.font->characters.secondary['T'] == 0x2665u);
     lib_test_assert(console_frames == 3u);
     lib_test_assert(window_frames == 3u);
     sequence = 4u;
-    frame.data.text->base.cells[0].glyph_index = 'U';
+    frame.data.text->cells[0] = kvm_text_glyph('U', 0);
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 0) == LIB_STATUS_OK);
-    lib_test_assert(console_frames == 4u && last_console.base.cells[0].glyph_index == 'U');
+    lib_test_assert(console_frames == 4u && (lib_u8)kvm_text_symbol(last_console.cells[0]) == 'U');
     sequence = 5u;
     kvm_window_frame_release(&frame);
     lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 1u, 1u, 1u) == LIB_STATUS_OK);
@@ -531,9 +532,9 @@ int main(void)
     lib_test_assert(focus_requests == 0u);
     /* UI deduplication needs equality only, including wrap and recreation. */
     kvm_window_frame_release(&frame);
-    lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u) == LIB_STATUS_OK);
-    frame.data.text->base.text_columns = 80u;
-    frame.data.text->base.text_rows = 25u;
+    lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK);
+    frame.data.text->text_columns = 80u;
+    frame.data.text->text_rows = 25u;
     for (lib_u32 i = 0u; i < 2u; ++i) {
         sequence = i == 0u ? LIB_UINT32_MAX : 1u;
         lib_u32 wc = window_frames, cc = console_frames;

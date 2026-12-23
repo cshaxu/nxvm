@@ -45,7 +45,8 @@ lib_bool kvm_window_prepare_paint(const kvm_window_state *state, kvm_window_pain
     return LIB_TRUE;
 }
 
-lib_bool kvm_window_present(kvm_window_state *state, const kvm_window_frame *incoming)
+lib_bool kvm_window_present(kvm_window_state *state, const kvm_window_frame *incoming,
+    const kvm_window_frame *displayed)
 {
     lib_u32 width, height;
     lib_bool resized, *valid;
@@ -62,9 +63,15 @@ lib_bool kvm_window_present(kvm_window_state *state, const kvm_window_frame *inc
     if (!kvm_window_running(state) || state->frame != incoming) return LIB_FALSE;
     lib_u32 *pixels = kvm_window_platform_pixels(state, width, height, &valid);
     if (!pixels) return LIB_FALSE;
+    if (*valid && incoming->text && displayed &&
+        kvm_window_same_text_image(incoming->text, displayed->text)) return LIB_TRUE;
     kvm_window_rect changed, display, target;
-    if (!kvm_window_render_frame(incoming, pixels, width, height, valid, &changed) ||
-        !kvm_window_display_rect(state, &display)) return LIB_TRUE;
+    lib_bool drawn = kvm_window_render_frame(incoming, pixels, width, height, valid, &changed, state);
+    if (!*valid) {
+        kvm_component_fail(&state->component->base, LIB_STATUS_IO_ERROR);
+        return LIB_FALSE;
+    }
+    if (!drawn || !kvm_window_display_rect(state, &display)) return LIB_TRUE;
     if (!resized) kvm_window_map_dirty_rect(&changed, &display, width, height, &target);
     return kvm_window_platform_damage(state, resized ? LIB_NULL : &target);
 }

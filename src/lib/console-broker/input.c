@@ -43,18 +43,26 @@ lib_status console_broker_mouse(lib_console *console, lib_u32 generation,
     return lib_console_deliver_event(console, &event);
 }
 
-lib_status console_broker_reset(lib_console *console, lib_u32 generation)
+lib_status console_broker_control(lib_console *console, lib_u32 generation,
+    lib_console_event_kind kind)
 {
     lib_console_event event;
-    event.kind = LIB_CONSOLE_EVENT_INPUT_RESET;
+    event.kind = kind;
     event.binding_generation = generation;
     return lib_console_deliver_event(console, &event);
 }
 
+lib_status console_broker_reset(lib_console *console, lib_u32 generation)
+{
+    return console_broker_control(console, generation, LIB_CONSOLE_EVENT_INPUT_RESET);
+}
+
+void console_broker_redraw(lib_console *console, lib_u32 generation)
+{
+    (void)console_broker_control(console, generation, LIB_CONSOLE_EVENT_REDRAW);
+}
+
 void console_broker_failure(lib_console *console, lib_u32 generation)
 {
-    lib_console_event event;
-    event.kind = LIB_CONSOLE_EVENT_IO_FAILURE;
-    event.binding_generation = generation;
-    (void)lib_console_deliver_event(console, &event);
+    (void)console_broker_control(console, generation, LIB_CONSOLE_EVENT_IO_FAILURE);
 }

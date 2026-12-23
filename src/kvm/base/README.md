@@ -1,7 +1,7 @@
 # kvm-base
 
-`kvm-base` consumes `types`, `base` and `kvm-types`. It provides paired
-publication, independent frame preparation, input and worker mechanics.
+`kvm-base` consumes `types`, `base` and `kvm-types`. It provides shared
+publication, frame preparation, input and worker mechanics.
 A single leaf can still consume an independent typed exchange.
 
 By default a registered trigger emits on make, including repeats. A binding
@@ -10,24 +10,24 @@ break even if the modifiers were released first. Discarding the source also
 discards pending triggers. No identifier has special meaning to the matcher.
 
 `kvm_text_frame` contains the common text fields with explicit row stride and cell capacity.
-One `kvm_text_cell` array carries glyph index, glyph bank (0 primary, 1 secondary)
-and foreground/background palette indices (0..15), plus an underline enable,
-together in each five-byte cell.
-Cells have no padding; whole-array copying/comparison is valid. Colours and bank are independent;
-visible cells are validated before publication. No packed device attribute is
-interpreted here. Producers supply storage for the declared layout.
-Fonts, character maps and graphics belong to the receiving leaf, not this base.
+Each four-byte `kvm_text_cell` packs a scalar or banked glyph reference,
+foreground/background palette indices, underline and width. The optional
+font stores both bitmap banks and their character maps. Visible cells and
+maps are validated before publication. Only the producer interprets device
+attributes. Window uses guest glyph pixels, Console projects their characters.
 Underline scanline is shared by the frame; outside the effective font height it
 is invisible. The cursor is one position and phase with two start/height spans.
 Zero height is empty. Normalization clips, sorts and merges adjacent/overlapping
 spans; it never interprets device registers. Leaves own rendering approximation.
-The public frame exchange circulates opaque storage through four slots
-(produce/pending/processing/displayed) per consumer. The producer
-writes outside its lock, then commits a validated complete frame. A superseded
-pending pointer becomes reusable; take pins processing until finish. No steady
-allocation, payload copy, content callback or damage interpretation occurs.
-One producer and one consumer use an exchange. Its owner destroys it only after
-all consumers and observers stop; leaf destruction detaches but never frees it.
+A standalone reader uses four slots. Paired publication uses six primary
+slots for one writer, one latest and two independent processing/displayed
+pairs. The Console view borrows the exact text payload held by Window.
+During graphics it uses a separate four-slot status stream. Fixed status
+survives a graphics refresh without pinning a guest image. A single mutex
+protects the readers. The producer fills and validates outside the lock.
+A pending redraw points at latest, never an additional historical slot.
+A failed output retries only if still current. The publisher destroys both
+readers after shutdown. Leaf destruction detaches its own reader only.
 Bounded observations hold its lock, never retaining a pointer or drawing under
 that lock. Invalidation drops publication without altering held input.
 

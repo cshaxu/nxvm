@@ -237,32 +237,28 @@ lib_status emulator_presentation_set_state(emulator_presentation *ui, emulator_s
     return status;
 }
 
-lib_status emulator_presentation_produce_console_status(void *context, kvm_console_text_frame *frame)
+lib_status emulator_presentation_produce_console_status(void *context, kvm_text_frame *frame)
 {
     const emulator_presentation *ui = context;
     const char *text = ui->graphics_console_status_text;
     lib_size index;
     lib_size row = 0u, column = 0u;
-    lib_status status = kvm_console_frame_prepare(frame, 80u, 25u, 80u);
+    lib_status status = kvm_console_frame_prepare(frame, 80u, 25u, 80u, LIB_FALSE);
     if (status != LIB_STATUS_OK) return status;
-    frame->base.cursor_mode = KVM_CURSOR_DISABLED;
-    frame->base.font_height = 0u;
-    lib_memory_set(frame->base.text_palette, 0, sizeof(frame->base.text_palette));
-    frame->base.cursor_column = -1;
-    frame->base.cursor_row = -1;
-    frame->base.text_palette[7] = 0xc0c0c0u;
-    for (index = 0u; index < frame->base.capacity; ++index)
-        frame->base.cells[index] = (kvm_text_cell){ ' ', 0u, 7u, 0u, 0u };
-    for (index = 0u; index < 256u; ++index) {
-        lib_u16 character = index >= 32u && index < 127u ? (lib_u16)index : ' ';
-        frame->characters->primary[index] = character;
-        frame->characters->secondary[index] = character;
-    }
+    frame->cursor_mode = KVM_CURSOR_DISABLED;
+    frame->font_height = 0u;
+    lib_memory_set(frame->text_palette, 0, sizeof(frame->text_palette));
+    frame->cursor_column = -1;
+    frame->cursor_row = -1;
+    frame->text_palette[7] = 0xc0c0c0u;
+    for (index = 0u; index < frame->capacity; ++index)
+        frame->cells[index] = kvm_text_character(' ', 7u, KVM_TEXT_NARROW);
     for (index = 0u; text != LIB_NULL && text[index] != '\0'; ++index) {
         if (text[index] == '\r') continue;
         if (text[index] == '\n') { ++row; column = 0u; continue; }
-        if (row < frame->base.text_rows && column < frame->base.text_columns)
-            frame->base.cells[row * frame->base.stride + column].glyph_index = (lib_u8)text[index];
+        if (row < frame->text_rows && column < frame->text_columns)
+            frame->cells[row * frame->stride + column] = kvm_text_character(
+                text[index] >= 32 && text[index] < 127 ? (lib_u8)text[index] : 32u, 7u, KVM_TEXT_NARROW);
         ++column;
     }
     return LIB_STATUS_OK;

@@ -242,6 +242,7 @@ static lib_status tracked_delivery(lib_console *console, const lib_console_event
     return lib_console_deliver_event(console, event);
 }
 #define lib_console_deliver_event tracked_delivery
+#include "lib/console-broker/input.c"
 #include "lib/console-broker/console.c"
 #undef lib_console_deliver_event
 #ifdef _WIN32

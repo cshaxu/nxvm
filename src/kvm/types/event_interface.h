@@ -72,6 +72,7 @@ typedef struct kvm_input_event {
             /* Relative motion may also carry zero-based buffer cells in
              * absolute_x/y. Synthetic releases have no cell, even at (0,0). */
             lib_bool cell_valid;
+            lib_bool double_click; /* Second press only. buttons is the full held mask. */
         } mouse;
         struct {
             lib_u8 identifier[KVM_HOTKEY_IDENTIFIER_CAPACITY];

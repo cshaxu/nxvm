@@ -5,11 +5,53 @@
 _Static_assert(_Generic(((kvm_text_frame *)0)->cursor_phase, lib_bool: 1, default: 0), "cursor phase boolean");
 _Static_assert(_Generic(((kvm_input_event *)0)->data.key.pressed, lib_bool: 1, default: 0), "key pressed boolean");
 _Static_assert(_Generic(((kvm_input_event *)0)->data.mouse.relative, lib_bool: 1, default: 0), "mouse relative boolean");
-_Static_assert(sizeof(kvm_text_cell) == 5u, "cell size");
-_Static_assert(lib_offsetof(kvm_text_cell, glyph_index) == 0u, "glyph offset");
-_Static_assert(lib_offsetof(kvm_text_cell, glyph_bank) == 1u, "bank offset");
-_Static_assert(lib_offsetof(kvm_text_cell, foreground) == 2u, "foreground offset");
-_Static_assert(lib_offsetof(kvm_text_cell, background) == 3u, "background offset");
+_Static_assert(sizeof(kvm_text_cell) == 4u, "cell size");
+
+static void check_symbols(void)
+{
+    static kvm_text_font font;
+    kvm_text_cell cells[4] = {0};
+    kvm_text_frame text = { .text_columns = 1u, .text_rows = 1u, .stride = 2u,
+        .capacity = 4u, .cells = cells };
+    for (lib_u32 symbol = 0; symbol <= 0x10ffffu; ++symbol) {
+        cells[0] = kvm_text_character(symbol, 0x1ffu, KVM_TEXT_NARROW);
+        lib_test_assert(kvm_text_symbol(cells[0]) == symbol && kvm_text_attribute(cells[0]) == 0x1ffu);
+        lib_test_assert(kvm_text_frame_validate(&text) ==
+            (symbol >= 0xd800u && symbol <= 0xdfffu ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_OK));
+    }
+    cells[0] = kvm_text_glyph(0u, 0u);
+    lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_INVALID_ARGUMENT);
+    text.font = &font;
+    for (lib_u32 glyph = 0; glyph < 512u; ++glyph) {
+        for (lib_u32 attr = 0; attr < 512u; ++attr) {
+            cells[0] = kvm_text_glyph(glyph, attr);
+            lib_test_assert(cells[0] == ((attr << 21) | (0x110000u + glyph)));
+            lib_test_assert(kvm_text_symbol(cells[0]) == 0x110000u + glyph);
+            lib_test_assert(kvm_text_attribute(cells[0]) == attr && kvm_text_width(cells[0]) == KVM_TEXT_NARROW);
+        }
+        lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_OK);
+    }
+    cells[0] = kvm_text_glyph(512u, 0);
+    lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_INVALID_ARGUMENT);
+    text.text_columns = 2;
+    cells[0] = kvm_text_character(KVM_TEXT_GLYPH_BASE, 0, KVM_TEXT_WIDE);
+    cells[1] = kvm_text_character(0, 0, KVM_TEXT_TAIL);
+    lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_INVALID_ARGUMENT);
+    text.text_columns = 1;
+    cells[0] = kvm_text_character(0x20000u, 0x142u, KVM_TEXT_WIDE);
+    cells[1] = kvm_text_character(0, 0, KVM_TEXT_TAIL);
+    lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_INVALID_ARGUMENT);
+    text.text_columns = text.text_rows = 2;
+    lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_OK);
+    cells[1] |= 1u;
+    lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_INVALID_ARGUMENT);
+    cells[1] = 0;
+    lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_INVALID_ARGUMENT);
+    cells[0] = 0;
+    cells[1] = kvm_text_character(0x4e00u, 0, KVM_TEXT_WIDE);
+    cells[2] = kvm_text_character(0, 0, KVM_TEXT_TAIL);
+    lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_INVALID_ARGUMENT);
+}
 
 static void check_validation(void)
 {
@@ -35,19 +77,20 @@ static void check_validation(void)
     text.cursor_row = 500;
     text.text_columns = 80u;
     text.text_rows = 50u;
-    for (lib_u32 field = 0; field < 4; ++field) {
-        lib_u8 *value = field == 0 ? &text.cells[3999].foreground :
-            field == 1 ? &text.cells[3999].background :
-            field == 2 ? &text.cells[3999].glyph_bank : &text.cells[3999].underline;
-        *value = field >= 2 ? 1 : 15;
-        lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_OK);
-        ++*value;
+    kvm_text_cell invalid[] = {
+        0xd800u, 0x110200u, 0x1fffffu, kvm_text_character(0, 0, 3u),
+        kvm_text_character(0, 0, KVM_TEXT_TAIL), kvm_text_character(0x4e00u, 0, KVM_TEXT_WIDE)
+    };
+    text.cells[3999] = kvm_text_character(0x10ffffu, 0x1ffu, KVM_TEXT_NARROW);
+    lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_OK);
+    for (lib_size i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i) {
+        text.cells[3999] = invalid[i];
         lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_INVALID_ARGUMENT);
         text.text_rows = 1u;
         lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_OK);
         text.text_rows = 50u;
-        *value = 0u;
     }
+    text.cells[3999] = 0;
     ++text.text_rows;
     lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_INVALID_ARGUMENT);
     text.text_rows = 1u;
@@ -55,24 +98,17 @@ static void check_validation(void)
     lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_INVALID_ARGUMENT);
     text.text_columns = 1u;
     text.text_rows = 2u;
-    text.cells[1].glyph_bank = 2u; /* Inactive column, not the next row. */
+    text.cells[1] = kvm_text_glyph(512u, 0u); /* Inactive column, not the next row. */
     lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_OK);
-    for (lib_u32 a = 0; a < 256u; ++a) {
-        for (lib_u32 b = 0; b < 256u; ++b) {
-            cells[80] = (kvm_text_cell){ .foreground = (lib_u8)a, .background = (lib_u8)b };
-            lib_test_assert(kvm_text_frame_validate(&text) ==
-                (a < 16u && b < 16u ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT));
-            cells[80] = (kvm_text_cell){ .glyph_bank = (lib_u8)a, .underline = (lib_u8)b };
-            lib_test_assert(kvm_text_frame_validate(&text) ==
-                (a < 2u && b < 2u ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT));
-        }
-    }
+    cells[80] = text.cells[1];
+    lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_INVALID_ARGUMENT);
 }
 
 int main(void)
 {
     kvm_text_frame text = {0};
     check_validation();
+    check_symbols();
     lib_u32 height;
     kvm_text_cursor_span spans[2];
     text = (kvm_text_frame){.text_columns = 80u, .text_rows = 25u,

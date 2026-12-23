@@ -14,6 +14,7 @@ typedef struct kvm_win32_surface {
     lib_win32_hdc dc;
     lib_win32_hbitmap bitmap;
     lib_win32_hgdiobj previous_bitmap;
+    lib_win32_hgdiobj font;
     lib_u32 *pixels;
     lib_u32 width;
     lib_u32 height;
@@ -30,6 +31,7 @@ typedef struct kvm_win32_geometry {
 typedef struct kvm_win32_window_context {
     kvm_window_state logic;
     kvm_win32_surface surface;
+    kvm_win32_surface masks;
     kvm_win32_mouse mouse;
     kvm_win32_geometry geometry;
     lib_win32_point sizing_origin;

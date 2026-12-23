@@ -126,11 +126,63 @@ static void checked_fail(kvm_component *component, lib_status status)
     lib_test_assert(kvm_component_mailboxes_enqueue_control(&component->mailboxes, &title) ==
         LIB_STATUS_INVALID_STATE);
 }
+static lib_bool fail_raster;
+static lib_win32_bool flush_masks(void)
+{
+    return lib_win32_gdi_flush() && !fail_raster;
+}
+#undef lib_win32_gdi_flush
+#define lib_win32_gdi_flush flush_masks
 #define kvm_component_fail checked_fail
 #include "kvm/window/worker.c"
 #include "kvm/window/win32/presentation.c"
 #include "kvm/window/win32/component.c"
 #undef kvm_component_fail
+
+void test_window_text_raster(void)
+{
+    kvm_win32_window_context context = {0};
+    kvm_window_frame_storage storage = {0};
+    lib_bool valid = LIB_FALSE;
+    kvm_window_rect damage;
+    lib_u32 pixels[68u * 8u * 16u];
+    lib_test_assert(kvm_window_frame_prepare_text(&storage, 68u, 1u, 68u, LIB_TRUE) == LIB_STATUS_OK);
+    kvm_text_frame *text = storage.data.text;
+    text->text_palette[1] = 0xff0000u;
+    text->text_palette[2] = 0x0000ffu;
+    text->underline_row = 14u;
+    text->cells[0] = kvm_text_character('A', 1u, KVM_TEXT_NARROW);
+    /* The first strip must stop before, never inside, a two-cell scalar. */
+    text->cells[63] = kvm_text_character(0x4e2du, 0x121u, KVM_TEXT_WIDE);
+    text->cells[64] = kvm_text_character(0u, 0u, KVM_TEXT_TAIL);
+    text->cells[65] = kvm_text_character(0x1f642u, 1u, KVM_TEXT_WIDE);
+    text->cells[66] = kvm_text_character(0u, 0u, KVM_TEXT_TAIL);
+    text->cells[67] = kvm_text_glyph(256u, 2u);
+    text->font->secondary[0] = 0x80u;
+    lib_test_assert(kvm_window_frame_validate(&storage.frame) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_render_frame(&storage.frame, pixels, 544, 16, &valid, &damage, &context.logic));
+    lib_u32 ink = 0u, paper = 0u;
+    for (lib_size y = 0; y < 16; ++y) {
+        lib_u32 *line = pixels + y * 544u;
+        for (lib_size x = 0; x < 8; ++x) ink += line[x] == 0xff0000u;
+        for (lib_size x = 8; x < 63u * 8u; ++x) lib_test_assert(!line[x]);
+        for (lib_size x = 63u * 8u; x < 65u * 8u; ++x) {
+            if (y == 14u) lib_test_assert(line[x] == 0xff0000u);
+            paper += line[x] == 0x0000ffu;
+        }
+        for (lib_size x = 67u * 8u; x < 544u; ++x)
+            lib_test_assert(line[x] == (!y && x == 67u * 8u ? 0x0000ffu : 0u));
+    }
+    lib_test_assert(ink && ink < 128u && paper);
+    lib_test_assert(!kvm_window_render_frame(&storage.frame, pixels, 544, 16, &valid, &damage, &context.logic) && valid);
+    fail_raster = LIB_TRUE;
+    lib_test_assert(!kvm_window_render_frame(&storage.frame, pixels, 544, 16, &valid, &damage, &context.logic) && !valid);
+    fail_raster = LIB_FALSE;
+    lib_test_assert(kvm_window_render_frame(&storage.frame, pixels, 544, 16, &valid, &damage, &context.logic));
+    lib_test_assert(damage.left == 0 && damage.right == 544 && damage.top == 0 && damage.bottom == 16);
+    kvm_window_frame_release(&storage);
+    lib_test_assert(win32_window_destroy_surface(&context.masks) == LIB_STATUS_OK);
+}
 
 static lib_bool input(void *context, const kvm_input_event *event)
 {

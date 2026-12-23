@@ -182,7 +182,7 @@ static lib_i32 kvm_window_mouse_clamp(lib_i64 value)
 }
 
 void kvm_window_emit_mouse(kvm_window_state *context,
-    lib_i32 dx, lib_i32 dy, lib_i32 wheel_x, lib_i32 wheel_y)
+    lib_i32 dx, lib_i32 dy, lib_i32 wheel_x, lib_i32 wheel_y, lib_bool double_click)
 {
     kvm_input_event event = { 0 };
 
@@ -191,6 +191,7 @@ void kvm_window_emit_mouse(kvm_window_state *context,
     event.data.mouse.delta_y = dy;
     event.data.mouse.relative = LIB_TRUE;
     event.data.mouse.buttons = context->mouse_buttons;
+    event.data.mouse.double_click = double_click;
     event.data.mouse.wheel_x = wheel_x;
     event.data.mouse.wheel_y = wheel_y;
     (void)kvm_window_emit_normalized(context, &event);
@@ -202,7 +203,7 @@ void kvm_window_flush_mouse(kvm_window_state *context)
     context->mouse_delivery_posted = LIB_FALSE;
     kvm_window_emit_mouse(context,
         kvm_window_mouse_clamp(context->pending_mouse_dx),
-        kvm_window_mouse_clamp(context->pending_mouse_dy), 0, 0);
+        kvm_window_mouse_clamp(context->pending_mouse_dy), 0, 0, LIB_FALSE);
     context->pending_mouse_dx = 0;
     context->pending_mouse_dy = 0;
 }
@@ -221,7 +222,7 @@ static void kvm_window_release_buttons(kvm_window_state *context)
     kvm_window_flush_mouse(context);
     if (!context->mouse_buttons) return;
     context->mouse_buttons = 0;
-    if (kvm_window_running(context)) kvm_window_emit_mouse(context, 0, 0, 0, 0);
+    if (kvm_window_running(context)) kvm_window_emit_mouse(context, 0, 0, 0, 0, LIB_FALSE);
 }
 
 void kvm_window_drop_capture(kvm_window_state *state)
@@ -239,7 +240,7 @@ void kvm_window_lose_focus(kvm_window_state *state)
 }
 
 void kvm_window_button(kvm_window_state *context, lib_bool captured,
-    lib_u32 button, lib_bool pressed)
+    lib_u32 button, lib_bool pressed, lib_bool double_click)
 {
     if (!kvm_window_accepts_content(context)) return;
     /* The first click captures the host mouse. Only release a guest-visible press. */
@@ -251,21 +252,21 @@ void kvm_window_button(kvm_window_state *context, lib_bool captured,
     kvm_window_flush_mouse(context);
     if (pressed) context->mouse_buttons |= button;
     else context->mouse_buttons &= ~button;
-    kvm_window_emit_mouse(context, 0, 0, 0, 0);
+    kvm_window_emit_mouse(context, 0, 0, 0, 0, double_click);
 }
 
 void kvm_window_wheel(kvm_window_state *state, lib_bool captured, lib_i32 x, lib_i32 y)
 {
     if (!captured || !kvm_window_accepts_content(state)) return;
     kvm_window_flush_mouse(state);
-    kvm_window_emit_mouse(state, 0, 0, x, y);
+    kvm_window_emit_mouse(state, 0, 0, x, y, LIB_FALSE);
 }
 
 lib_bool kvm_window_cursor_visible(const kvm_window_state *context)
 {
     if (context->frame == LIB_NULL) return LIB_FALSE;
     if (context->frame->text == LIB_NULL) return LIB_FALSE;
-    const kvm_text_frame *text = &context->frame->text->base;
+    const kvm_text_frame *text = context->frame->text;
     return (text->cursor_mode == KVM_CURSOR_SOURCE ? text->cursor_phase :
             text->cursor_mode == KVM_CURSOR_HOST && context->cursor_blink_visible);
 }
@@ -285,7 +286,7 @@ lib_bool kvm_window_tick_cursor(kvm_window_state *context, lib_u32 now)
     if (!kvm_window_running(context) || context->mode.frozen ||
         context->frame == LIB_NULL || context->frame->text == LIB_NULL ||
         context->frame->graphics != LIB_NULL ||
-        context->frame->text->base.cursor_mode != KVM_CURSOR_HOST ||
+        context->frame->text->cursor_mode != KVM_CURSOR_HOST ||
         (lib_i32)(now - context->cursor_blink_due) < 0)
         return LIB_FALSE;
     periods = (now - context->cursor_blink_due) / KVM_WINDOW_CURSOR_BLINK_INTERVAL_MS + 1u;
@@ -299,7 +300,7 @@ void kvm_window_consume_frame(kvm_window_state *context)
 {
     kvm_window_rect old_cursor = {0}, new_cursor = {0};
     const kvm_cursor_mode old_mode = context->frame == LIB_NULL || context->frame->graphics ?
-        KVM_CURSOR_DISABLED : context->frame->text->base.cursor_mode;
+        KVM_CURSOR_DISABLED : context->frame->text->cursor_mode;
     lib_bool old_visible = kvm_window_cursor_visible(context) &&
         kvm_window_display_cursor(context, &old_cursor);
     lib_bool new_visible;
@@ -307,10 +308,11 @@ void kvm_window_consume_frame(kvm_window_state *context)
     const kvm_window_frame *previous = context->frame;
     const kvm_window_frame *incoming;
     if (!kvm_window_running(context)) return;
-    incoming = kvm_component_mailboxes_take_frame(&context->component->base.mailboxes, LIB_NULL);
+    const void *displayed;
+    incoming = kvm_component_mailboxes_take_frame(&context->component->base.mailboxes, &displayed);
     if (incoming == LIB_NULL) return;
     context->frame = incoming;
-    if (!context->frame->graphics && context->frame->text->base.cursor_mode == KVM_CURSOR_HOST &&
+    if (!context->frame->graphics && context->frame->text->cursor_mode == KVM_CURSOR_HOST &&
         old_mode != KVM_CURSOR_HOST) {
         kvm_window_reset_blink(context);
         if (!kvm_window_start_cursor(context)) {
@@ -318,15 +320,15 @@ void kvm_window_consume_frame(kvm_window_state *context)
             goto failed;
         }
     }
-    if (!kvm_window_present(context, incoming)) goto failed;
+    if (!kvm_window_present(context, incoming, displayed)) goto failed;
     new_visible = kvm_window_cursor_visible(context) &&
         kvm_window_display_cursor(context, &new_cursor);
     /* Equal outer bounds can still contain different split spans. */
     if (old_visible != new_visible || (old_visible &&
         (lib_memory_compare(&old_cursor, &new_cursor, sizeof(old_cursor)) != 0 ||
-         previous->text->base.font_height != incoming->text->base.font_height ||
-         lib_memory_compare(previous->text->base.cursor, incoming->text->base.cursor,
-             sizeof(previous->text->base.cursor)) != 0))) {
+         previous->text->font_height != incoming->text->font_height ||
+         lib_memory_compare(previous->text->cursor, incoming->text->cursor,
+             sizeof(previous->text->cursor)) != 0))) {
         if (old_visible && !kvm_window_platform_damage(context, &old_cursor)) goto failed;
         if (new_visible && !kvm_window_platform_damage(context, &new_cursor)) goto failed;
     }

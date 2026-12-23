@@ -181,9 +181,9 @@ static void submitted(void *p, emulator_session_machine_state state, const char 
 static void runtime(void *p, emulator_session_machine_state a,
     emulator_session_machine_state b, emulator_session_command_result *out)
 {
-    (void)p; (void)a;
+    (void)a;
     ++runtime_notices;
-    out->exit_requested = b == EMULATOR_SESSION_MACHINE_STOPPED;
+    out->exit_requested = p != LIB_NULL && b == *(emulator_session_machine_state *)p;
     lib_memory_copy(out->text, "notice", 7);
     out->arm_prompt = LIB_TRUE;
     lib_memory_copy(out->prompt, "> ", 3u);
@@ -306,7 +306,7 @@ static void public_session_contract(void)
     active = session;
     exit_on_request = LIB_TRUE;
     opened_request = EMULATOR_SESSION_REQUEST_NONE;
-    lib_test_assert(emulator_session_run(session) && commands == 1u && waits == 1u);
+    lib_test_assert(emulator_session_run(session) && commands == 0u && waits == 1u);
     /* Session alone dispatches every accepted product request. A request stays
      * in flight until a terminal runtime completion; a second request is not
      * sent merely because its provider parses another line. */
@@ -377,13 +377,14 @@ int main(void)
         EMULATOR_SESSION_MACHINE_STOPPED, &toggle_request) &&
         toggle_request == EMULATOR_SESSION_REQUEST_NONE);
     public_session_contract();
-    {
+    emulator_session_machine_state exits[] = {
+        EMULATOR_SESSION_MACHINE_STOPPED, EMULATOR_SESSION_MACHINE_PAUSED
+    };
+    for (lib_size i = 0; i < sizeof(exits) / sizeof(exits[0]); ++i) {
         static emulator_session initial;
-        emulator_session_event initial_event = {
-            .kind = EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED,
-            .value.runtime_state = EMULATOR_SESSION_MACHINE_STOPPED};
-
+        initial = (emulator_session){0};
         active = &initial;
+        initial.command.context = &exits[i];
         initial.machine = (emulator_machine *)&initial;
         initial.ui = (emulator_presentation *)&initial;
         initial.command.note_runtime = runtime;
@@ -393,15 +394,18 @@ int main(void)
         lib_test_assert(emulator_session_queue_initialize(&initial.queue));
         emulator_session_state_initialize(&initial.state, &(kvm_session_selection){ KVM_SESSION_CONSOLE }, 1);
         runtime_notices = 0u;
-        lib_test_assert(emulator_session_process_completed(&initial, &initial_event));
+        emulator_session_command_result result = {0};
+        emulator_session_complete_runtime(&initial, EMULATOR_SESSION_MACHINE_STOPPED, &result);
         lib_test_assert(initial.state.monitor_actual == EMULATOR_SESSION_MACHINE_STOPPED &&
             runtime_notices == 0u);
         emulator_session_state_note_runtime(&initial.state, EMULATOR_SESSION_MACHINE_RUNNING);
         opened_request = EMULATOR_SESSION_REQUEST_NONE;
         waits = 0u;
         lib_test_assert(emulator_session_enqueue_runtime_completed(&initial,
-            EMULATOR_SESSION_MACHINE_STOPPED, 1u));
-        lib_test_assert(emulator_session_run(&initial) && runtime_notices == 1u && waits == 1u);
+            EMULATOR_SESSION_MACHINE_STOPPED, 2u));
+        lib_test_assert(emulator_session_enqueue_runtime_completed(&initial, exits[i], 1u));
+        lib_test_assert(emulator_session_run(&initial) && runtime_notices == 1u && waits == 2u);
+        lib_test_assert(initial.state.monitor_actual == exits[i] && commands == 0u);
         emulator_session_queue_dispose(&initial.queue);
     }
     requests = prompts = notices = cancellations = commands = writes = waits = 0u;
@@ -454,12 +458,11 @@ int main(void)
     lib_test_assert(emulator_session_apply_result(&s, &notice));
     lib_test_assert(s.pending_request == EMULATOR_SESSION_REQUEST_PAUSE &&
         lifecycle_calls[EMULATOR_SESSION_REQUEST_PAUSE] == pause_calls + 1u);
-    event.kind = EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED;
-    event.value.runtime_state = EMULATOR_SESSION_MACHINE_INIT;
-    lib_test_assert(emulator_session_process_completed(&s, &event));
+    emulator_session_command_result result = {0};
+    emulator_session_complete_runtime(&s, EMULATOR_SESSION_MACHINE_INIT, &result);
     lib_test_assert(s.pending_request == EMULATOR_SESSION_REQUEST_PAUSE);
-    event.value.runtime_state = EMULATOR_SESSION_MACHINE_PAUSED;
-    lib_test_assert(emulator_session_process_completed(&s, &event));
+    emulator_session_clear_result(&result);
+    emulator_session_complete_runtime(&s, EMULATOR_SESSION_MACHINE_PAUSED, &result);
     lib_test_assert(s.pending_request == EMULATOR_SESSION_REQUEST_NONE);
     emulator_session_queue_dispose(&s.queue);
     return 0;

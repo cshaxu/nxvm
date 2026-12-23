@@ -166,8 +166,7 @@ lib_bool kvm_hotkey_matcher_submit(kvm_hotkey_matcher *matcher,
     lib_bool allow_replay)
 {
     lib_bool delivered;
-    if (matcher == LIB_NULL || event == LIB_NULL || sink == LIB_NULL ||
-        matcher->failed) return LIB_FALSE;
+    if (matcher->failed) return LIB_FALSE;
     if (event->type == KVM_EVENT_KEY)
         delivered = kvm_hotkey_transition(matcher, event, sink, context, allow_replay);
     else
@@ -179,7 +178,6 @@ lib_bool kvm_hotkey_matcher_submit(kvm_hotkey_matcher *matcher,
 
 void kvm_hotkey_matcher_discard(kvm_hotkey_matcher *matcher)
 {
-    if (matcher == LIB_NULL) return;
     lib_release(matcher->held);
     matcher->held = LIB_NULL;
     matcher->held_count = matcher->held_capacity = 0u;

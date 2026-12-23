@@ -14,7 +14,8 @@ lib_bool kvm_window_display_rect(const kvm_window_state *state, kvm_window_rect 
 lib_bool kvm_window_display_cursor(const kvm_window_state *state, kvm_window_rect *cursor);
 void kvm_window_advance_cursor_blink(kvm_window_state *state);
 lib_bool kvm_window_prepare_paint(const kvm_window_state *state, kvm_window_paint *paint);
-lib_bool kvm_window_present(kvm_window_state *state, const kvm_window_frame *incoming);
+lib_bool kvm_window_present(kvm_window_state *state, const kvm_window_frame *incoming,
+    const kvm_window_frame *displayed);
 
 lib_bool kvm_window_platform_origin(const kvm_window_state *state, kvm_window_rect *display);
 lib_bool kvm_window_platform_surface(kvm_window_state *state, lib_u32 width, lib_u32 height,

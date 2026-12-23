@@ -61,6 +61,13 @@ typedef BITMAPINFO lib_win32_bitmapinfo;
 #define lib_win32_create_compatible_dc CreateCompatibleDC
 #define lib_win32_create_cursor CreateCursor
 #define lib_win32_create_dibsection CreateDIBSection
+#define lib_win32_create_font_w CreateFontW
+#define lib_win32_ext_text_out_w ExtTextOutW
+#define lib_win32_gdi_flush GdiFlush
+#define LIB_WIN32_DEFAULT_CHARSET DEFAULT_CHARSET
+#define LIB_WIN32_NONANTIALIASED_QUALITY NONANTIALIASED_QUALITY
+#define LIB_WIN32_ETO_CLIPPED ETO_CLIPPED
+#define LIB_WIN32_ETO_OPAQUE ETO_OPAQUE
 #define lib_win32_create_window_ex_w CreateWindowExW
 #define lib_win32_def_window_proc_w DefWindowProcW
 #define lib_win32_delete_dc DeleteDC
@@ -70,6 +77,7 @@ typedef BITMAPINFO lib_win32_bitmapinfo;
 #define lib_win32_dispatch_message_w DispatchMessageW
 #define lib_win32_end_paint EndPaint
 #define lib_win32_get_capture GetCapture
+#define lib_win32_get_class_long_w GetClassLongW
 #define lib_win32_get_class_name_w GetClassNameW
 #define lib_win32_get_clip_cursor GetClipCursor
 #define lib_win32_get_client_rect GetClientRect
@@ -100,6 +108,7 @@ typedef BITMAPINFO lib_win32_bitmapinfo;
 #define lib_win32_post_message_a PostMessageA
 #define lib_win32_post_message_w PostMessageW
 #define lib_win32_post_quit_message PostQuitMessage
+#define LIB_WIN32_CS_DBLCLKS CS_DBLCLKS
 #define lib_win32_register_class_w RegisterClassW
 #define lib_win32_release_capture ReleaseCapture
 #define lib_win32_release_dc ReleaseDC
@@ -137,6 +146,7 @@ typedef BITMAPINFO lib_win32_bitmapinfo;
 #define LIB_WIN32_DIB_RGB_COLORS DIB_RGB_COLORS
 #define LIB_WIN32_ERROR_CLASS_ALREADY_EXISTS ERROR_CLASS_ALREADY_EXISTS
 #define LIB_WIN32_GWL_EXSTYLE GWL_EXSTYLE
+#define LIB_WIN32_GCL_STYLE GCL_STYLE
 #define LIB_WIN32_GWL_STYLE GWL_STYLE
 #define LIB_WIN32_GWLP_USERDATA GWLP_USERDATA
 #define LIB_WIN32_GWLP_WNDPROC GWLP_WNDPROC
@@ -179,13 +189,16 @@ typedef BITMAPINFO lib_win32_bitmapinfo;
 #define LIB_WIN32_WM_KEYUP WM_KEYUP
 #define LIB_WIN32_WM_KILLFOCUS WM_KILLFOCUS
 #define LIB_WIN32_WM_LBUTTONDOWN WM_LBUTTONDOWN
+#define LIB_WIN32_WM_LBUTTONDBLCLK WM_LBUTTONDBLCLK
 #define LIB_WIN32_WM_LBUTTONUP WM_LBUTTONUP
 #define LIB_WIN32_WM_MBUTTONDOWN WM_MBUTTONDOWN
+#define LIB_WIN32_WM_MBUTTONDBLCLK WM_MBUTTONDBLCLK
 #define LIB_WIN32_WM_MBUTTONUP WM_MBUTTONUP
 #define LIB_WIN32_WM_MOUSEMOVE WM_MOUSEMOVE
 #define LIB_WIN32_WM_MOUSEWHEEL WM_MOUSEWHEEL
 #define LIB_WIN32_WM_MOUSEHWHEEL WM_MOUSEHWHEEL
 #define LIB_WIN32_WM_XBUTTONDOWN WM_XBUTTONDOWN
+#define LIB_WIN32_WM_XBUTTONDBLCLK WM_XBUTTONDBLCLK
 #define LIB_WIN32_WM_XBUTTONUP WM_XBUTTONUP
 #define LIB_WIN32_XBUTTON1 XBUTTON1
 #define LIB_WIN32_WM_NCCREATE WM_NCCREATE
@@ -193,6 +206,7 @@ typedef BITMAPINFO lib_win32_bitmapinfo;
 #define LIB_WIN32_WM_PAINT WM_PAINT
 #define LIB_WIN32_WM_QUIT WM_QUIT
 #define LIB_WIN32_WM_RBUTTONDOWN WM_RBUTTONDOWN
+#define LIB_WIN32_WM_RBUTTONDBLCLK WM_RBUTTONDBLCLK
 #define LIB_WIN32_WM_RBUTTONUP WM_RBUTTONUP
 #define LIB_WIN32_WM_SETCURSOR WM_SETCURSOR
 #define LIB_WIN32_WM_SIZE WM_SIZE

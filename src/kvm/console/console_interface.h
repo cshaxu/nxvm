@@ -13,8 +13,8 @@ typedef kvm_component_options kvm_console_options;
 /* On failure *out_console remains NULL. A live worker that cannot be joined is
  * an internal fatal failure: the process exits without returning a half object. */
 lib_status kvm_console_create(const kvm_console_options *options, kvm_console **out_console);
-/* Notify after committing a validated Console frame. Use a four-slot exchange
- * whose slots hold kvm_console_text_frame. Graphics have no representation.
+/* Notify after committing a validated Console frame. The exchange supplies
+ * a kvm_text_frame, including a status page for graphics.
  * The consumer retains displayed input until successful finish; activation can redraw
  * it without a new publication. No separate historical frame is retained.
  * The exchange stays fixed through destroy, including a cleanup-error return.

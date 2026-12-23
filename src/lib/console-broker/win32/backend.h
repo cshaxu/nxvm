@@ -2,6 +2,7 @@
 #define CONSOLE_BROKER_WIN32_BACKEND_H
 
 #include "lib/types/scalar_interface.h"
+#include "lib/types/atomic_interface.h"
 #include "lib/types/os_input_interface.h"
 #include "lib/types/os_scalar_interface.h"
 #include "lib/types/os_sync_interface.h"
@@ -35,6 +36,8 @@ struct console_broker_backend {
     console_broker_mode mode;
     lib_u32 generation;
     base_keyboard_decoder keyboard;
+    /* Reader cannot take output_lock: replacement joins it under that lock. */
+    lib_atomic_i32 redraw_pending;
     lib_u32 previous_palette[16u];
     lib_u16 previous_columns;
     lib_u16 previous_rows;

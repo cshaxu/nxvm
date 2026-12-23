@@ -1,9 +1,9 @@
 #include "kvm/base/publisher_interface.h"
+#include "kvm/base/frame_exchange.h"
 
 void kvm_publisher_dispose(kvm_publisher *publisher)
 {
     kvm_frame_exchange_destroy(publisher->frames);
-    kvm_frame_exchange_destroy(publisher->console_frames);
     base_sync_mutex_destroy(publisher->frame_lock);
 }
 
@@ -12,11 +12,9 @@ lib_status kvm_publisher_initialize(kvm_publisher *publisher)
     *publisher = (kvm_publisher){0};
     lib_status status = base_sync_mutex_create(&publisher->frame_lock);
     if (status == LIB_STATUS_OK)
-        status = kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
-            kvm_window_frame_retire, &publisher->frames);
-    if (status == LIB_STATUS_OK)
-        status = kvm_frame_exchange_create(sizeof(kvm_console_text_frame), kvm_console_frame_retire,
-            &publisher->console_frames);
+        status = kvm_frame_exchange_create_pair(sizeof(kvm_window_frame_storage),
+            kvm_window_frame_retire, &publisher->frames, sizeof(kvm_text_frame),
+            kvm_console_frame_retire, &publisher->console_frames);
     if (status != LIB_STATUS_OK) kvm_publisher_dispose(publisher);
     return status;
 }
@@ -26,7 +24,6 @@ static void invalidate(void *context)
     kvm_publisher *publisher = context;
     base_sync_mutex_lock(publisher->frame_lock);
     kvm_frame_exchange_invalidate(publisher->frames);
-    kvm_frame_exchange_invalidate(publisher->console_frames);
     publisher->published_frame_kind = KVM_PUBLICATION_NONE;
     base_sync_mutex_unlock(publisher->frame_lock);
 }
@@ -37,36 +34,31 @@ static lib_status capture(void *context, lib_u32 generation, kvm_frame_fill fill
     kvm_publisher *publisher = context;
     kvm_window_frame_storage *storage;
     kvm_window_frame *frame;
-    kvm_console_text_frame *console;
+    const kvm_text_frame *view;
     lib_status status;
     lib_bool produced = LIB_FALSE;
     *published = LIB_NULL;
     storage = kvm_frame_exchange_writer(publisher->frames);
     frame = &storage->frame;
-    console = kvm_frame_exchange_writer(publisher->console_frames);
-    status = fill(source, storage, console, &produced);
+    status = fill(source, storage, &produced);
     if (status != LIB_STATUS_OK || !produced) return status;
     status = kvm_window_frame_validate(frame);
     if (status != LIB_STATUS_OK) return status;
-    lib_bool publish_console = frame->graphics == LIB_NULL;
+    view = frame->text;
     if (frame->graphics && publisher->console_status_source &&
         !(publisher->fixed_console_status && publisher->published_frame_kind == KVM_PUBLICATION_GRAPHICS)) {
+        kvm_text_frame *console = kvm_frame_exchange_writer(publisher->console_frames);
         status = publisher->console_status_source(publisher->console_status_context, console);
         if (status != LIB_STATUS_OK) return status;
-        publish_console = LIB_TRUE;
-    }
-    if (publish_console) {
-        status = kvm_console_text_frame_validate(console);
+        view = console;
+        status = kvm_text_frame_validate(console);
         if (status != LIB_STATUS_OK) return status;
     }
     base_sync_mutex_lock(publisher->frame_lock);
     frame->sequence = publisher->published_frame_sequence + 1u;
     if (frame->sequence == 0u) frame->sequence = 1u;
-    kvm_frame_exchange_publish(publisher->frames);
-    if (publish_console)
-        kvm_frame_exchange_publish(publisher->console_frames);
-    else if (!publisher->console_status_source)
-        kvm_frame_exchange_invalidate(publisher->console_frames);
+    kvm_frame_exchange_publish_pair(publisher->frames, view,
+        view != LIB_NULL || !publisher->console_status_source);
     publisher->published_frame_sequence = frame->sequence;
     publisher->published_frame_run_generation = generation;
     publisher->published_frame_kind = frame->graphics ? KVM_PUBLICATION_GRAPHICS : KVM_PUBLICATION_TEXT;
@@ -105,7 +97,7 @@ lib_bool kvm_publisher_copy_published_frame(kvm_publisher *publisher, lib_u32 ru
 }
 
 void kvm_publisher_set_console_status_source(kvm_publisher *publisher,
-    lib_status (*produce)(void *context, kvm_console_text_frame *frame), void *context, lib_bool fixed)
+    lib_status (*produce)(void *context, kvm_text_frame *frame), void *context, lib_bool fixed)
 {
     if (publisher == LIB_NULL) return;
     publisher->console_status_source = produce;

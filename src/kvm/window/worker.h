@@ -46,12 +46,14 @@ void kvm_window_request_close(kvm_window_state *state);
 void kvm_window_report_viewport(kvm_window_state *state);
 lib_bool kvm_window_reset_input(kvm_window_state *state);
 void kvm_window_consume_frame(kvm_window_state *state);
-void kvm_window_emit_mouse(kvm_window_state *state, lib_i32 dx, lib_i32 dy, lib_i32 wheel_x, lib_i32 wheel_y);
+void kvm_window_emit_mouse(kvm_window_state *state, lib_i32 dx, lib_i32 dy,
+    lib_i32 wheel_x, lib_i32 wheel_y, lib_bool double_click);
 void kvm_window_flush_mouse(kvm_window_state *state);
 lib_bool kvm_window_queue_mouse(kvm_window_state *state, lib_i32 dx, lib_i32 dy);
 void kvm_window_drop_capture(kvm_window_state *state);
 void kvm_window_lose_focus(kvm_window_state *state);
-void kvm_window_button(kvm_window_state *state, lib_bool captured, lib_u32 button, lib_bool pressed);
+void kvm_window_button(kvm_window_state *state, lib_bool captured,
+    lib_u32 button, lib_bool pressed, lib_bool double_click);
 void kvm_window_wheel(kvm_window_state *state, lib_bool captured, lib_i32 x, lib_i32 y);
 lib_bool kvm_window_cursor_visible(const kvm_window_state *state);
 void kvm_window_reset_blink(kvm_window_state *state);

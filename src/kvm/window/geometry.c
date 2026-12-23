@@ -98,18 +98,18 @@ lib_u32 kvm_window_cursor_rects(const kvm_window_frame *frame, const kvm_window_
     kvm_text_cursor_span spans[2];
     if (frame == LIB_NULL || frame->text == LIB_NULL || frame->graphics)
         return 0u;
-    count = kvm_text_cursor_shape(&frame->text->base, &font_height, spans);
+    count = kvm_text_cursor_shape(frame->text, &font_height, spans);
     if (!count) return 0u;
     width = display->right - display->left;
     height = display->bottom - display->top;
     if (width <= 0 || height <= 0) return 0u;
-    cell_top = (lib_i32)((lib_i64)frame->text->base.cursor_row*height/frame->text->base.text_rows);
-    cell_bottom = (lib_i32)(((lib_i64)frame->text->base.cursor_row+1)*height/frame->text->base.text_rows);
+    cell_top = (lib_i32)((lib_i64)frame->text->cursor_row*height/frame->text->text_rows);
+    cell_bottom = (lib_i32)(((lib_i64)frame->text->cursor_row+1)*height/frame->text->text_rows);
     for (lib_u32 i = 0u; i < count; ++i) {
         kvm_window_rect *cursor = &cursors[written];
         lib_u32 top = spans[i].start, bottom = top + spans[i].height;
-        cursor->left = display->left+(lib_i32)((lib_i64)frame->text->base.cursor_column*width/frame->text->base.text_columns);
-        cursor->right = display->left+(lib_i32)(((lib_i64)frame->text->base.cursor_column+1)*width/frame->text->base.text_columns);
+        cursor->left = display->left+(lib_i32)((lib_i64)frame->text->cursor_column*width/frame->text->text_columns);
+        cursor->right = display->left+(lib_i32)(((lib_i64)frame->text->cursor_column+1)*width/frame->text->text_columns);
         cursor->top = display->top+cell_top+(lib_i32)(
             (lib_i64)(cell_bottom-cell_top)*top/font_height);
         cursor->bottom = display->top+cell_top+(lib_i32)(

@@ -76,11 +76,11 @@ typedef struct emulator_machine_driver {
      * not compare content: dirty/readiness policy belongs solely to the driver,
      * which may always produce when it has no update signal.
      * First ready output must be published. OK with produced == false means
-     * no new ready frame. Set produced only after completing both required outputs. Publications may be skipped by latest-wins consumers;
+     * no new ready frame. Set produced only after completing the selected payload. Publications may be skipped by latest-wins consumers;
      * no incremental damage contract crosses this boundary. Failure does not
      * publish staging and terminates through the existing ERROR fact.
-     * Text fills both leaf frames directly from the source; graphics fills
-     * Window only. Do not retain either writable pointer after returning. */
+     * Text is shared by both leaves. Graphics targets Window only.
+     * Do not retain writable pointers after returning. */
     kvm_frame_fill copy_frame;
     lib_bool (*set_removable_media)(void *context, const char *path,
         lib_storage_medium_mode mode);

@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/console-broker/win32/backend.h"
 #include "lib/types/os_file_interface.h"
@@ -146,6 +147,7 @@ lib_status console_broker_backend_activate(console_broker_backend *backend,
     backend->generation = generation;
     lib_memory_set(backend->previous_palette, 0xff,
         sizeof(backend->previous_palette));
+    lib_atomic_i32_initialize(&backend->redraw_pending, 0);
     backend->previous_columns = 0u;
     backend->previous_rows = 0u;
     if (start_reader) {

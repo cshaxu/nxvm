@@ -19,17 +19,16 @@ int main(void)
     console_broker *broker = test_display_monitor(cooked);
     options.input_sink = restore_input; options.failure_sink = restore_failure;
     lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_OK);
-    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_console_text_frame),
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_text_frame),
         kvm_console_frame_retire, &frames) == LIB_STATUS_OK);
-    kvm_console_text_frame *frame = kvm_frame_exchange_writer(frames);
-    lib_test_assert(kvm_console_frame_prepare(frame, 80u, 25u, 80u) == LIB_STATUS_OK);
-    frame->base.cursor_mode=KVM_CURSOR_HOST;
-    frame->base.cursor_column=7; frame->base.cursor_row=8;
-    frame->base.cursor[0] = (kvm_text_cursor_span){ 14, 2u };
-    for (lib_u32 i=0;i<256u;++i) frame->characters->primary[i]=(lib_u16)i;
+    kvm_text_frame *frame = kvm_frame_exchange_writer(frames);
+    lib_test_assert(kvm_console_frame_prepare(frame, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
+    frame->cursor_mode=KVM_CURSOR_HOST;
+    frame->cursor_column=7; frame->cursor_row=8;
+    frame->cursor[0] = (kvm_text_cursor_span){ 14, 2u };
+    for (lib_u32 i=0;i<256u;++i) frame->font->characters.primary[i]=(lib_u16)i;
     for (lib_u32 i=0;i<2000u;++i) {
-        frame->base.cells[i].glyph_index=(lib_u8)('A'+i%26u);
-        frame->base.cells[i].foreground=14; frame->base.cells[i].background=1;
+        frame->cells[i] = kvm_text_glyph('A' + i % 26u, 0x1eu);
     }
     lib_test_assert(kvm_console_frame_commit(frames) == LIB_STATUS_OK);
     lib_console *raw=kvm_console_get_console(console);

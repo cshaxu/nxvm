@@ -274,11 +274,10 @@ static lib_status capture_frame(void *context, lib_u32 generation, kvm_frame_fil
     void *source, const kvm_window_frame **published)
 {
     kvm_window_frame_storage window = { 0 };
-    kvm_console_text_frame console = { 0 };
     lib_bool produced = LIB_FALSE;
     lib_test_assert(context == &invalidations && generation == emulator_machine_run_generation(active));
     *published = LIB_NULL;
-    lib_status status = fill(source, &window, &console, &produced);
+    lib_status status = fill(source, &window, &produced);
     lib_test_assert(!produced);
     return status;
 }
@@ -292,8 +291,8 @@ static void unexpected_publication(void *context, const kvm_window_frame *value)
     lib_test_assert(LIB_FALSE);
 }
 
-static lib_status frame(void *context, kvm_window_frame_storage *value, kvm_console_text_frame *console, lib_bool *produced)
-{ (void)context; (void)console; (void)value; *produced = LIB_FALSE; return frame_status; }
+static lib_status frame(void *context, kvm_window_frame_storage *value, lib_bool *produced)
+{ (void)context; (void)value; *produced = LIB_FALSE; return frame_status; }
 static void state(void *context, emulator_machine_state value, lib_u32 generation)
 {
     (void)context;

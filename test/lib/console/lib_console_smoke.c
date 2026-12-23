@@ -50,8 +50,24 @@ static lib_status console_probe_frame(void *context,
     return probe->frame_status;
 }
 
+static void check_projection(void)
+{
+    lib_console_cell tail;
+    const lib_u32 scalars[] = { 0x4e2du, 0x10000u, 0x1f600u, 0x10ffffu };
+    const lib_u16 leads[] = { 0x4e2du, 0xd800u, 0xd83du, 0xdbffu };
+    const lib_u16 tails[] = { ' ', 0xdc00u, 0xde00u, 0xdfffu };
+    for (lib_size i = 0; i < sizeof(scalars) / sizeof(scalars[0]); ++i) {
+        lib_console_cell cell = lib_console_project_cell(scalars[i], 0x1eu, LIB_TRUE, &tail);
+        lib_test_assert(cell.character == leads[i] && tail.character == tails[i]);
+        lib_test_assert(cell.attribute == 0x1eu && tail.attribute == 0x1eu && cell.underline && tail.underline);
+        cell = lib_console_project_cell(scalars[i], 0x2eu, LIB_FALSE, LIB_NULL);
+        lib_test_assert(cell.character == (i ? 0xfffdu : 0x4e2du) && !cell.underline);
+    }
+}
+
 int main(void)
 {
+    check_projection();
     lib_console *console = LIB_NULL;
     lib_console_event event = { 0 };
     console_probe probe = { .source = &event, .columns = 80u };

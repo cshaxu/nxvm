@@ -39,6 +39,7 @@ function(shared_register_test corpus source)
     else()
         set(kind unit)
     endif()
+    set_property(TARGET ${target} PROPERTY SHARED_TEST_KIND "${kind}")
     set_tests_properties(${label}.${source} PROPERTIES LABELS "${kind};${corpus}"
         TIMEOUT 30 WORKING_DIRECTORY "${work_directory}")
     string(TOUPPER "${corpus}" upper)

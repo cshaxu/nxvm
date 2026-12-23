@@ -17,7 +17,9 @@ object always accepts replacement. An absent stream callback accepts text.
 An absent frame callback returns INVALID_STATE so a barrier can report
 skipped output. Input generation and its separate event gate are unchanged.
 
-Text-frame cells contain copied BMP Unicode values, not encoded byte indices.
+Text-frame cells contain UTF-16 units. Wide characters own two adjacent
+cells in one row, with a blank continuation for BMP scalars. A supplementary
+scalar in one cell displays U+FFFD without overwriting the next cell.
 Each four-byte cell packs foreground and background into the low and high
 nibbles of one byte and has a separate underline flag. The producer validates
 visible cells and both character banks. Console checks dimensions and capacity.

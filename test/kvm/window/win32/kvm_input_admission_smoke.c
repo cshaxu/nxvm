@@ -70,7 +70,7 @@ static void initialize(void)
     test_window_context = &context;
     count = resets = retirements = attempts = reject_at = failures = 0;
     reject_reset = LIB_FALSE;
-    lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u) == LIB_STATUS_OK); frame.data.text->base.text_columns = 80; frame.data.text->base.text_rows = 25;
+    lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK); frame.data.text->text_columns = 80; frame.data.text->text_rows = 25;
 }
 static lib_bool key(lib_key key, lib_u16 scan, lib_bool down, lib_u8 modifiers)
 {
@@ -236,7 +236,7 @@ int main(void)
     lib_test_assert(count == 1 && delivered[0].type == KVM_EVENT_WINDOW_CLOSE);
     lib_test_assert(key(LIB_KEY_CONTROL, 0x1d, 0, 0));
     lib_test_assert(count == 1); /* mismatch replay also uses the frozen filter */
-    kvm_window_emit_mouse(&context.logic, 1, 1, 0, 0);
+    kvm_window_emit_mouse(&context.logic, 1, 1, 0, 0, LIB_FALSE);
     lib_test_assert(count == 1);
     lib_test_assert(key(LIB_KEY_CONTROL, 0x1d, 1, 1));
     lib_test_assert(key(LIB_KEY_ALT, 0x38, 1, 3));
@@ -246,7 +246,7 @@ int main(void)
 
     initialize();
     lib_test_assert(key(LIB_KEY_CONTROL, 0x1d, 1, 1));
-    kvm_window_emit_mouse(&context.logic, 1, 1, 0, 0);
+    kvm_window_emit_mouse(&context.logic, 1, 1, 0, 0, LIB_FALSE);
     lib_test_assert(count == 1 && delivered[0].type == KVM_EVENT_MOUSE);
     lib_test_assert(key(LIB_KEY_ALT, 0x38, 1, 3));
     lib_test_assert(key('P', 0x19, 1, 3));

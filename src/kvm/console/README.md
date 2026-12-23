@@ -10,14 +10,15 @@ Actual I/O failures remain errors. Exact scanline output belongs to Window.
 `kvm-console` depends on `types`, `base`, `console`, and `kvm-base` only. It owns one raw Console lifecycle,
 creates its logical Console object, and publishes copied text frames through
 that object. It never opens, registers, or renders native Console I/O.
-A producer writes a `kvm_console_text_frame` into a four-slot exchange:
-common text fields plus two 256-entry BMP character maps. It commits validated
-text, then notifies Console with the same borrowed exchange. The worker owns
+Console consumes an immutable `kvm_text_frame` through its exchange reader.
+A publisher shares text with Window and provides a status page for graphics. The worker owns
 the taken pointer through output, retaining the previous displayed pointer
 until successful finish. The last successful input remains held while idle.
-It has no graphics or bitmap-font storage.
+It reads only the character maps of an optional bitmap font.
 The caller supplies character meaning; this component has no built-in encoding.
-Each cell's explicit glyph bank selects its character map independently of colour.
+A glyph reference selects its character map independently of colour.
+Direct scalars use Lib Console projection without a font. A wide lead
+owns both colors and underline for its continuation in the same row.
 Foreground/background indices pass unchanged to the logical Console boundary.
 The worker compares each mapped cell with its previous output before
 overwriting it. It permits native cell reuse when identical, without skipping palette,
@@ -62,7 +63,7 @@ application callbacks. Every normal destroy return consumes the component;
 post-join cleanup errors are reported without retaining a recovery object.
 The worker draws a pending exchange frame, or does nothing if empty. An unbound
 logical Console accepts output without native drawing; successful consumption
-retains that frame. Activation redraws through the same output path even when
+retains that frame. Activation and host resize redraw through the same output path even when
 the producer has not published another frame. Invalidation prevents stale redraw.
 Accepted barriers consume pending frames before normal retirement. There is no separate activation
 renderer or polling retry.

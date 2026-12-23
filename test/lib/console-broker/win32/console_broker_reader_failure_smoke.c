@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/os_scalar_interface.h"
 #include "lib/types/os_input_interface.h"
@@ -9,7 +10,7 @@
 static lib_win32_bool LIB_WIN32_WINAPI failed_read(lib_win32_handle input, lib_win32_lpvoid bytes, lib_win32_dword length,
     lib_win32_lpdword read, lib_win32_lpvoid reserved)
 { (void)input; (void)bytes; (void)length; (void)read; (void)reserved; return LIB_WIN32_FALSE; }
-static lib_win32_input_record records[5];
+static lib_win32_input_record records[7];
 static lib_u32 record_count, record_index, raw_count;
 static lib_u32 raw_unicode[16], raw_repeat[16];
 static lib_key_input raw_keys[16];
@@ -30,11 +31,15 @@ static lib_win32_dword LIB_WIN32_WINAPI failed_wait(lib_win32_dword count, const
 #define lib_win32_wait_for_multiple_objects failed_wait
 #include "lib/console-broker/win32/reader.c"
 
-static lib_i32 failures;
+static lib_i32 failures, redraws;
 static void receive(void *context, const lib_console_event *event)
 {
     (void)context;
     if (event->kind == LIB_CONSOLE_EVENT_INPUT_RESET) return;
+    if (event->kind == LIB_CONSOLE_EVENT_REDRAW) {
+        ++redraws;
+        return;
+    }
     if (event->kind == LIB_CONSOLE_EVENT_RAW_MOUSE) {
         raw_mouse = event->value.raw_mouse;
         return;
@@ -71,6 +76,13 @@ int main(void)
     backend.generation = 2u;
     console_broker_reader(&backend);
     lib_test_assert(failures == 2);
+    backend.mode = CONSOLE_BROKER_RAW_EVENTS;
+    records[0].EventType = records[1].EventType = LIB_WIN32_WINDOW_BUFFER_SIZE_EVENT;
+    record_count = 2;
+    console_broker_reader(&backend);
+    lib_test_assert(failures == 2 && !redraws);
+    record_index = 0;
+    lib_atomic_i32_store_explicit(&backend.redraw_pending, 0, LIB_MEMORY_ORDER_RELAXED);
     backend.generation = 1u;
     backend.mode = CONSOLE_BROKER_RAW_EVENTS;
     record_count = 5;
@@ -89,8 +101,10 @@ int main(void)
     records[4].Event.KeyEvent.wVirtualKeyCode = LIB_WIN32_KEY_CONTROL;
     records[4].Event.KeyEvent.wVirtualScanCode = 0x1d;
     records[4].Event.KeyEvent.dwControlKeyState = LIB_WIN32_ENHANCED_KEY | LIB_WIN32_RIGHT_CTRL_PRESSED;
+    records[5].EventType = records[6].EventType = LIB_WIN32_WINDOW_BUFFER_SIZE_EVENT;
+    record_count = 7;
     console_broker_reader(&backend);
-    lib_test_assert(record_index == 5 && raw_count == 4 && failures == 3);
+    lib_test_assert(record_index == 7 && raw_count == 4 && failures == 3 && redraws == 1);
     lib_test_assert(raw_unicode[0] == 0x4e00 && raw_repeat[0] == 5);
     lib_test_assert(raw_unicode[1] == 0x1f600 && raw_unicode[2] == 0);
     lib_test_assert(raw_repeat[1] == 1 && raw_repeat[2] == 1);
@@ -127,13 +141,18 @@ int main(void)
         LIB_MOUSE_BUTTON_MIDDLE, LIB_MOUSE_BUTTON_X1, LIB_MOUSE_BUTTON_X2 };
     for (lib_size i = 0; i < sizeof(native_buttons) / sizeof(native_buttons[0]); ++i) {
         mouse.dwButtonState = native_buttons[i];
+        mouse.dwEventFlags = 0u;
         lib_test_assert(console_broker_emit_mouse(&backend, &mouse) == LIB_STATUS_OK);
-        lib_test_assert(raw_mouse.buttons == neutral_buttons[i]);
+        lib_test_assert(raw_mouse.buttons == neutral_buttons[i] && !raw_mouse.double_click);
+        if (i == 0u) continue;
+        mouse.dwEventFlags = LIB_WIN32_DOUBLE_CLICK;
+        lib_test_assert(console_broker_emit_mouse(&backend, &mouse) == LIB_STATUS_OK);
+        lib_test_assert(raw_mouse.buttons == neutral_buttons[i] && raw_mouse.double_click);
     }
     mouse.dwEventFlags = LIB_WIN32_MOUSE_WHEELED;
     mouse.dwButtonState = (30u << 16) | LIB_WIN32_FROM_LEFT_1ST_BUTTON_PRESSED | LIB_WIN32_FROM_LEFT_3RD_BUTTON_PRESSED;
     lib_test_assert(console_broker_emit_mouse(&backend, &mouse) == LIB_STATUS_OK);
-    lib_test_assert(raw_mouse.wheel_y == 30 && raw_mouse.wheel_x == 0 &&
+    lib_test_assert(!raw_mouse.double_click && raw_mouse.wheel_y == 30 && raw_mouse.wheel_x == 0 &&
         raw_mouse.buttons == (LIB_MOUSE_BUTTON_LEFT | LIB_MOUSE_BUTTON_X1));
     mouse.dwEventFlags = LIB_WIN32_MOUSE_HWHEELED;
     mouse.dwButtonState = (lib_u32)-120 << 16;

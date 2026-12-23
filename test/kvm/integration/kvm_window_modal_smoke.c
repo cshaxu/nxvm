@@ -173,8 +173,8 @@ static void check_frame_scale(void)
     for(lib_u32 i=0;i<6u;++i) {
         if(i%2u) lib_test_assert(kvm_window_frame_prepare_graphics(&frame,width,height,width)==LIB_STATUS_OK);
         else {
-            lib_test_assert(kvm_window_frame_prepare_text(&frame,80u,25u,80u)==LIB_STATUS_OK);
-            frame.data.text->base.font_height=16u;
+            lib_test_assert(kvm_window_frame_prepare_text(&frame,80u,25u,80u, LIB_TRUE)==LIB_STATUS_OK);
+            frame.data.text->font_height=16u;
         }
         lib_test_assert(test_window_frame(window,frames,&frame.frame)==LIB_STATUS_OK);
         send_checked(LIB_WIN32_WM_APP+1u,0);

@@ -85,16 +85,16 @@ static void fake_deliver_input(void *opaque, const kvm_input_event *event)
     base_sync_event_signal(fake->input);
 }
 static lib_status fake_copy_frame(void *opaque, kvm_window_frame_storage *frame,
-    kvm_console_text_frame *console, lib_bool *produced)
+    lib_bool *produced)
 {
     machine_fake *fake = opaque;
     if (lib_atomic_i32_load_explicit(&fake->fail_frame, LIB_MEMORY_ORDER_SEQ_CST))
         return LIB_STATUS_IO_ERROR;
-    lib_test_assert(kvm_window_frame_prepare_text(frame, 80u, 50u, 80u) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_frame_prepare_text(frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK);
     *produced = LIB_TRUE;
-    frame->data.text->base.text_columns = 80u;
-    frame->data.text->base.text_rows = 50u;
-    return kvm_console_frame_prepare(console, 80u, 50u, 80u);
+    frame->data.text->text_columns = 80u;
+    frame->data.text->text_rows = 50u;
+    return LIB_STATUS_OK;
 }
 
 /* State transfer is deliberately exercised through the injected driver, on
