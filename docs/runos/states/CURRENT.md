@@ -88,7 +88,22 @@ No scope change to active RunOS tasks. Closed by this correction.
 
 ## Status
 
-M1 closed. M2 T30 S1 [window close](../history/M2-T30-close.md) closed. No active task.
+M1 closed. M2 T30 reopened.
+
+## Active packet
+
+### M2 T30 S2 synchronized receiver update
+
+Identifier Mode: Corrective. Owner reopens latest T30 after S1 at
+1b2d1594cb. Read the S1 authorities and S210 rules. Import exactly ten
+SoftPC trees at f24801f84d6bd267dc2217c992a90682b9de4a90. Preserve
+S1 power, pause and exit policy, private media and platform separation.
+P1 admission, P2 Shared import, P3 NXVM pin, then Shared checks and
+NXVM, MyNES, MyRaidenII and RunOS receivers and releases by owner,
+finally evidence and closure. One Windows Large after code completion,
+affected units and publication, RunOS integration only, installed XP and
+SP2 Overlay close checks. Stop on identity drift, functional regression,
+incomplete publication or unresolved audit findings.
 
 ## Earlier deliveries
 
