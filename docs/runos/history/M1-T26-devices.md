@@ -38,3 +38,10 @@ through Microsoft msports.inf with no problem codes (57 SP2 and 69 XP).
 No service edits or new drivers. Continue with real IRQ and port checks,
 guest drawing under disk traffic and re-enumeration. Combine the technical
 commit and preview evidence at S4 per owner direction.
+
+## S4 installed acceptance
+
+Following S3 03878a795. Port loopback, IRQ gate and parallel latch passed
+the service probe. Restore the unchanged governance history by comparing
+with f0b9c22a3. Qualify the combined receiver once. Use its deployed
+preview for S3 workload and S4 cold, rescan, restart and shutdown.

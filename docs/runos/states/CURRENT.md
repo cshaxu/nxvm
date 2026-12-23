@@ -2,7 +2,95 @@
 
 ## M1 Td S6 governance
 
-Identifier Mode: Continuing. See the current brief in history. [Proposal](../proposals/m1-native-devices.md)
+Identifier Mode: Governance after S5 at owner direction.
+Insert bounded MMIO, linear display and Windows 2000 power qualification before XP. Suspend XP staging at T19 S1 P2.
+Review the queue, proposal boundaries and execution rules against f6fb5f4e6.
+Documentation only. No code, ABI, media or artifact change. P1 admission,
+P2 plan and review. Require four documentation gates, RunOS check,
+diff and remote verification. Stop on lost scope or conflicting ownership.
+
+Closed after 3bd3fbdb1. Reviewed T13, T16, T18, retained media scope,
+[queue](QUEUE.md) and roadmap. Four documentation gates, RunOS check and
+diff required for delivery. No numeric admission or preview change.
+
+## M1 Td S7 governance
+
+Identifier Mode: Governance after S6. At d0580feaf the owner required
+RunOS-only integration during every RunOS task including Shared changes.
+P1 admit, Shared P2 execution rule, runos P3 queue and review. Scope:
+documentation only. Keep all affected builds, units, checks and releases,
+frozen trees and RunOS guest coverage. No ABI or release change. Review
+execution tiers, delivery receipts and queue. Require four documentation
+gates, RunOS check, diff and remote. Stop on lost scope. Implementation
+belongs to the first technical delivery.
+
+Closed after 9c7c8d697. Reviewed affected builds, integration selection and
+receipt separation. Four product checks, RunOS governance and diff passed.
+
+## M1 Td S8 governance
+
+Identifier Mode: Governance after Td S7. Suspend T23 S9 at 10363a488
+after development diagnostics. Owner approved the mouse and frame
+pacing amendment and two queued device studies. P1 admit. P2 review
+and deliver RunOS CURRENT, QUEUE, ROADMAP, PERFORMANCE and proposal
+index, XP, WHP I/O and VGA, and native device proposals. No technical
+inputs, ABI, media, release or baseline changes. No new technical T.
+Keep the existing S9, both ten-second requirements, all four WHP
+workstreams and stock-driver evidence. Check numbering, order,
+cross-links and scope with four document gates, RunOS check, diff
+and remote. Stop on lost scope or mixed ownership. Resume T23 S9
+after delivery with all implementation and validation work preserved.
+
+Closed with P2 after P1 a64e3b0fd. Reviewed all eight documents.
+One XP S9 includes mouse response and pacing. After T23, keep WHP
+execution before native devices, then paired performance and M1 exit.
+No numbers reserved or delivery credit transferred. Resume T23 S9.
+
+## M1 Td S9 planning review
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Governance following Td S8. Correct scope after T608 S8 P10 06e36772c. |
+| Admission And Approval | Owner at 77dfb902b directs T25, M1 and later milestone planning. P1 separates the draft from P9 e26e6b037. P2 delivers the reviewed plan. |
+| Objective | Reconcile S8 with S9–S16, plan full VBE, reliability, NT5 device recognition and later graphics. |
+| Non-goals | No runtime, media, publication, shared edit, timing waiver or T608 selector change. |
+| Reference Baseline | [S16](../history/M1-T25-native.md#s16-mouse-capture), S8 timing hold and T608 S8 handoff. |
+| Candidate Proposal | [Display and native devices](../history/M1-T25-native-proposal.md#t25-remaining-sequence). |
+| Files And ABI Surface | RunOS CURRENT, QUEUE, proposal and index, ROADMAP, ARCHITECTURE and PERFORMANCE. No ABI. |
+| Applicable Rules | Product reading set, shared execution, documentation, architecture, coding and source policy. |
+| Verification | Four document gates, RunOS check, link and diff review. Verify scoped delivery and remote separately. |
+| Expected Markers | One pending S8 gate, ordered follow-up, independent device and GPU exits. |
+| Asset Needs | Documentation only. No guest, new disk or release. |
+| Reporting Requirements | Record timing attribution limits, ownership, unresolved evidence and handoff. |
+| Stop Conditions | Concurrent edits to these paths, mixed delivery or loss of an existing requirement. |
+| Exit Criteria | Review sequence, dependencies and evidence against owner annotations. Leave T25 suspended until handback. |
+| Original Owner Request | 按照我的审计意见，修改本T的S任务序列、本M的T任务序列，以及后续M任务的对应T任务安排。 |
+| Similar-Issue Sweep | Check stale ATI, BAR2, Adaptive toggle, old timing claims, NT6 and legacy placement. |
+
+Closed after P1 d25ef384d. T608 S8 P9 inadvertently included seven
+drafts during owner grouping. P1 isolated them without rewriting master.
+P2 independently delivers the reviewed sequence. T25 retains its S8
+timing hold, S17 reliability through S21 delivery and RunOS-only
+integration. Device recognition and paired performance remain separate.
+Compare shutdown at matching dwell times. No technical credit here.
+T608 S8 handback verified at 06e36772c. Four product gates, RunOS
+structure, links and whitespace required before push.
+
+## M1 Td S10 closed packet marker
+
+Governance after Td S9. Owner directed T25 closure, then NXVM T608 S10.
+P1 corrects the obsolete active heading left at 281e035d9. The shared
+selector matched the heading alone during build a45d2726. Reviewed
+the RunOS guide, shared execution, documentation and baseline selector.
+Only this status file changes. Require four documentation gates, RunOS
+check, diff, remote and unrestricted NXVM selection on the next build.
+No scope change to active RunOS tasks. Closed by this correction.
+
+## Active packet
+
+### M1 T26 S4 installed acceptance
+
+Identifier Mode: Continuing after S1. See the current brief in history. [Proposal](../proposals/m1-native-devices.md)
 and [history](../history/M1-T26-devices.md). Follow the [guide](../README.md)
 reading set, execution, coding, documentation, source and five-disk rules.
 Map present SP2 and SP3 functions to IDs, resources, status and drivers
