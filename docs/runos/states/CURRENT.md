@@ -78,6 +78,20 @@ structure, links and whitespace required before push.
 
 ## Active packet
 
+### M1 T25 S24 display reliability and interoperability
+
+Identifier Mode: Continuing after 038513b7e. Owner approves S24 to S26.
+P1 resume, P2 trace fault and display ownership, regressions and
+preview if implementation changes, then evidence. Follow S17 authorities,
+limits and [acceptance obligations](../proposals/m1-native-devices.md#s17-reliability-and-retirement).
+Audit actual fault exits, viewport fit, shutdown and VBE handoff.
+Preserve firmware, drivers, five disks, Overlay, 275 GiB floor and
+frozen trees. Windows only, RunOS integrations only. Reuse equivalent
+proof, no historical controls. No claim from non-reproduction. S25
+addresses measured latency and boot costs. S26 reconciles S8 on the
+published build. Stop closure on unresolved required faults or missing
+evidence. No next T.
+
 ### M1 T25 S23 VBE completeness and interoperability
 
 Identifier Mode: Continuing after S22 owner closure and T608 S9 f1e2666f5.
