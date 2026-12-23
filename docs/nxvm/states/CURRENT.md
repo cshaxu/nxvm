@@ -73,22 +73,7 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-### M5 T611 S1 hardware dependency isolation
-
-Identifier Mode: New. Owner approved after T610 closed at 888525c3db.
-Follow the [proposal](../proposals/m5-hardware-dependency-isolation.md),
-NXVM guide, architecture, coding, source policy and shared documentation
-and execution rules. One joint delivery covers XT ownership, disk protocols,
-display and floppy review, then the consumer matrix. P1 admission, Shared
-implementation and tests, product bindings and publication by owner,
-then NXVM evidence and closure. No Machine ABI or frozen tree change.
-
-Both Board variants currently link XT keyboard and PPI even for RunOS.
-My5160 selects XT and Xebec, My5170 WD1003 and RunOS 8042 and ATA.
-Check headers, objects, symbols, impact selection, actual Windows actions,
-historical device behavior and overlay boots. Require full Windows Large,
-17 products and preview, seven quality gates, cleanup and remote checks.
-Stop on unintended consumers, missed dependencies, timing or test loss.
+None.
 
 ## Status
 
@@ -119,6 +104,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
+| T611 | [Hardware isolation closed](../history/M5-T611-hardware.md#s1-verification-and-closure). |
 | T610 | [Session synchronization closed](../history/M5-T610-session.md#s1-verification-and-closure). |
 | T609 | [Test fixture races closed](../history/M5-T609-fixture-races.md#s1-acceptance-and-closure). |
 | T608 | [S11 synchronized](../history/M5-T608-viewport.md#s11-kvm-extraction-and-fullscreen-focus). [S10 synchronized](../history/M5-T608-viewport.md#s10-platform-and-window-ownership). [S9 synchronized](../history/M5-T608-viewport.md#s9-peer-contract-refresh). [S8 synchronized](../history/M5-T608-viewport.md#s8-ui-selection-and-fullscreen). [S7 synchronized](../history/M5-T608-viewport.md#s7-anchored-adaptive). [S6 synchronized](../history/M5-T608-viewport.md#s6-base-and-window-policy). [S5 synchronized](../history/M5-T608-viewport.md#s5-peer-types-refresh). [S4 synchronized](../history/M5-T608-viewport.md#s4-peer-refresh-and-native-adaptive-painting). [S3 audit held import](../history/M5-T608-viewport.md#s3-peer-compatibility-audit). [S2 synchronized](../history/M5-T608-viewport.md#s2-closure). [Shared viewport](../history/M5-T608-viewport.md#s1-closure) closed through S1. Full Windows delivery accepted at 0ae5c5ec1. |

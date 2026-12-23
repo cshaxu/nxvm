@@ -138,7 +138,7 @@ Delivered [T604 through S8](../history/M5-T604-deduplication.md#s8-audit-and-clo
 
 T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). Admission 04415055f withdrawn.
 
-[T611](../history/M5-T611-hardware.md) admitted.
+[T611](../history/M5-T611-hardware.md#s1-verification-and-closure) closed.
 
 1. [Guest execution and isolated App budgets](../proposals/m5-guest-execution-and-isolated-app-budgets.md)
 2. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
