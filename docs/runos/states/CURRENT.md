@@ -98,30 +98,7 @@ verification required. Closed by this documentation change only.
 
 ## Status
 
-M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. T31 active.
-
-## Active packet
-
-### M2 T31 S1 host optical media
-
-| Field | Brief |
-| --- | --- |
-| Identifier Mode | New after M2 T30 and Td S1 at 08679a4673. |
-| Admission And Approval | Owner approved host optical only and one Windows qualification after complete implementation. Consolidate discovery, packet device, wiring and boot into one vertical S. |
-| Objective | Boot Windows-mounted installation media with stock SeaBIOS and read it from both installed NT5 guests. Use 1 GiB RAM. |
-| Non-goals | No ISO parser, host disks, floppy discovery, guest drive letters, guest driver or new configuration. No Vista install. |
-| Reference Baseline | T30 S2 preview, T12 IDE and M1 hardware. |
-| Candidate Proposal | [Optical](../proposals/m2-optical.md). |
-| Files And ABI Surface | RunOS storage, board, machine, product and matching tests. Keep shared ABI and frozen packages. |
-| Applicable Rules | RunOS reading set, source and five-disk policy, shared architecture, coding, documentation and execution. |
-| Verification | Development probes then one cached Windows RunOS delivery, only RunOS integrations. Serial NT5 Overlay and Vista optical boot. |
-| Expected Markers | Correct sectors, IRQ15, DMA and PIO, empty and changed media, Setup screen and clean exit. |
-| Asset Needs | Local x86 Vista DVD mounted by Windows. Five disks unchanged. Keep 275 GiB free. |
-| Reporting Requirements | Screens, timing, coverage, size, eight areas, release and remote. |
-| Stop Conditions | Unsafe host writes, identity drift, missing functional proof or unowned residue. |
-| Exit Criteria | Both installed guests read DVD files, Vista boots, absence preserves service, published preview verified. |
-| Original Owner Request | Use the actual host optical drives for 2000, XP and Vista Setup before later M2 work. |
-| Similar-Issue Sweep | Check diskless launch, resets, removal, drive selection, stale IRQ, transfer bounds and release. |
+M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. [T31 host optical](../history/M2-T31-optical.md) closed. No active task.
 
 ## Earlier deliveries
 
