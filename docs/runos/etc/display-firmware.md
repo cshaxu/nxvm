@@ -47,8 +47,8 @@ interfaces in addon/winnt. Only Windows 2000 SP2 and XP SP3 were exercised.
 
 ## Vista and Windows 7
 
-Separate M2 qualification for Vista SP2 and Windows 7 SP1, per edition
-and architecture. No matching WIM inspected. No verified Vista mode sample. A [Windows 7 field report](https://learn.microsoft.com/en-us/answers/questions/2437609/windows-7-32-bit-freeze)
+Separate M2 qualification for Vista SP2 and Windows 7 SP1, per 32-bit x86
+edition. No matching WIM inspected. No verified Vista mode sample. A [Windows 7 field report](https://learn.microsoft.com/en-us/answers/questions/2437609/windows-7-32-bit-freeze)
 shows Standard VGA at 1024x768x32 elsewhere. It does not establish
 which firmware path, first desktop, refresh or theme RunOS will get.
 [Microsoft on desktop composition](https://learn.microsoft.com/en-us/windows/win32/w8cookbook/desktop-window-manager-is-always-on)

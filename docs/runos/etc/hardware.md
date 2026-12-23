@@ -48,7 +48,7 @@ its separate Windows 2000 and XP stock-driver acceptance requirements.
 | NT 3.51 and 4.0 | Verify legacy IDE, CHS translation, accessible boot partition and HAL selection with the exact service pack. |
 | Windows 2000 SP2 OEM x86 | First NT acceptance target. Start with a prepared single-processor legacy IDE disk. M1 tests in-guest Setup on a separate disposable single-VHD fixture. Record source layout, boot environment and reboot continuity. |
 | XP and Server 2003 | Validate PCI IDE takeover, DMA negotiation, shutdown and timer behavior. |
-| Vista through Windows 7 and corresponding Server releases | Verify [ACPI firmware requirements](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/acpi-bios), APIC topology and boot drivers. Qualify x64 separately, including CPU features and paging. |
+| Vista through Windows 7 and corresponding Server releases | Verify [ACPI firmware requirements](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/acpi-bios), APIC topology and boot drivers. Verify CPU features and paging for 32-bit x86 guests only, including PAE where used. |
 
 The [fixed VHD layout](https://learn.microsoft.com/en-us/archive/msdn-magazine/2009/april/windows-with-c-the-virtual-disk-api-in-windows-7)
 keeps the payload contiguous. Guest logical capacity excludes the footer.

@@ -12,7 +12,8 @@ has one writable disk and no host drive discovery. The
 guest owns the disk layout, boot code and filesystem. The host can mount
 the image offline after shutdown. No guest additions are required for boot.
 
-Target the NT 3.1 through NT 6.1 family. First demonstrate a DOS boot, then
+Target the 32-bit x86 editions of NT 3.1 through NT 6.1. RunOS excludes
+x64 guests. The host remains x64 Windows with WHP. First demonstrate a DOS boot, then
 a preinstalled Windows 2000 Professional SP2 OEM x86 desktop, then PCI, linear graphics
 and IDE upgrades. Complete M1 with interrupt and power management, XP
 installation and performance checks on both Windows guests. Qualify Vista

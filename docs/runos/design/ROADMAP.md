@@ -109,7 +109,8 @@ Plan separate T deliveries in dependency order, allocating IDs at admission.
 
 Verify Vista and Windows 7 separately. Recheck firmware, ACPI, interrupt
 delivery, storage, graphics, input and power transitions under each guest.
-Validate x64 boot, drivers and applications independently of x86.
+Qualify only 32-bit x86 guest media, boot, drivers and applications.
+Keep x86 PAE coverage and existing host ABI checks.
 Repeat the M1 regressions and publish per-profile performance.
 
 ## M3 — Early NT

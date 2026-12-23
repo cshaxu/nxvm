@@ -89,7 +89,7 @@ are four different outcomes. The new rows establish **no new runtime pass**.
 | 2000 SP2 OEM and XP SP3 x86 | Independently read both DISPLAY.IN_ files. 1013:00A8 and 00B8 select cirrus, 5333:8811 selects s3legacy. Each DRIVER.CAB directory has both SYS/DLL pairs. | First qualify a common S3 personality. Verify mode, palette, hardware cursor and actual drawing separately. |
 | XP SP3 x86 additional | ATIIXPAG.IN_ maps 1002:4150 to RV350. SP3.CAB lists the miniport and graphics files. | Investigate only if stock XP 3D justifies the command processor cost. |
 | Vista RTM / SP2 | [WDDM 1.0](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/windows-vista-display-driver-model-design-guide) generation. [Radeon catalog](https://catalog.update.microsoft.com/Search.aspx?q=radeon+9600) has Vista packages. | No examined install image. Test inbox first, then enhanced WDDM. |
-| Windows 7 RTM / SP1 | WDDM 1.1 generation. Mobility 9600 catalog entries do not establish desktop 4150 coverage. | Check each WIM index and x86/x64 independently. Require composition and real 3D for the Aero tier. |
+| Windows 7 RTM / SP1 | WDDM 1.1 generation. Mobility 9600 catalog entries do not establish desktop 4150 coverage. | Check each selected 32-bit x86 WIM index independently. Require composition and real 3D for the Aero tier. |
 
 Only historical documentation was available for NT 3.x/4.0 and no
 target Vista/7 WIM was present in the examined media. Inspect decorated

@@ -86,6 +86,16 @@ Only this status file changes. Require four documentation gates, RunOS
 check, diff, remote and unrestricted NXVM selection on the next build.
 No scope change to active RunOS tasks. Closed by this correction.
 
+## M2 Td S1 guest architecture scope
+
+Identifier Mode: Governance. Owner excludes x64 guests after T30 S2.
+P1 aligns the product goal, queue, roadmap and hardware and display
+qualification notes. Reviewed the RunOS guide, M2 scope and shared
+execution and documentation rules. Preserve DOS, 32-bit x86 guests,
+the x64 WHP host and shared ABI checks. Stop on conflicting guest
+requirements. Four documentation gates, RunOS check, diff and remote
+verification required. Closed by this documentation change only.
+
 ## Status
 
 M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. No active task.
