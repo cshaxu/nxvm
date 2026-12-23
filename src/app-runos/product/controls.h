@@ -8,8 +8,7 @@ extern const struct runos_product_identity {
     const char *build_timestamp;
 } runos_identity;
 
-lib_status runos_configure_control(void *context, emulator_machine *machine,
+lib_status runos_configure(void *context, emulator_machine *machine,
     emulator_session_options *out);
-lib_status runos_configure_ui(void *context, emulator_presentation_options *out);
 
 #endif

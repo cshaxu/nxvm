@@ -89,15 +89,15 @@ static void note_runtime(void *context, emulator_session_machine_state prior,
         (void)lib_c_snprintf(stats, available, "Timing unavailable.\n");
 }
 
-lib_status runos_configure_control(void *context, emulator_machine *machine,
-    emulator_session_options *out)
+lib_status runos_configure(void *context, emulator_machine *machine,
+    emulator_session_options *session)
 {
     /* The single product session borrows this provider until teardown. */
     static emulator_product_monitor_provider monitor;
     monitor.context = context;
     monitor.hotkeys = (emulator_product_help_map){hotkeys, sizeof(hotkeys) / sizeof(hotkeys[0])};
-    *out = (emulator_session_options){
-        .machine = machine,
+    (void)machine;
+    *session = (emulator_session_options){
         .command = {
             .context = &monitor,
             .open = start_guest,
@@ -108,15 +108,12 @@ lib_status runos_configure_control(void *context, emulator_machine *machine,
             .handle_hotkey = handle_hotkey
         }
     };
-    return LIB_STATUS_OK;
-}
 
-lib_status runos_configure_ui(void *context, emulator_presentation_options *out)
-{
+    emulator_presentation_options *out = &session->presentation;
     const runos_engine *engine = context;
-    out->full_screen = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE);
-    out->content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
-    out->keep_mouse_capture_on_unfocus = LIB_TRUE;
+    out->kvm.full_screen = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE);
+    out->kvm.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
+    out->kvm.keep_mouse_capture_on_unfocus = LIB_TRUE;
     out->running_window_title = "RunOS";
     out->paused_window_title = "RunOS (paused)";
     const lib_i32 header = lib_c_snprintf(window_help, sizeof(window_help),
@@ -139,10 +136,11 @@ lib_status runos_configure_ui(void *context, emulator_presentation_options *out)
         {'D', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "send-ctrl-alt-del", LIB_FALSE},
         {'M', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "release-window-mouse", LIB_FALSE}
     };
-    kvm_hotkey_registry_initialize(&out->hotkeys);
+    kvm_hotkey_registry *registry = &out->kvm.window_input.hotkeys;
     for (lib_size i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-        lib_status status = kvm_hotkey_registry_register(&out->hotkeys, &bindings[i]);
+        lib_status status = kvm_hotkey_registry_register(registry, &bindings[i]);
         if (status != LIB_STATUS_OK) return status;
     }
+    out->kvm.console_input.hotkeys = *registry;
     return LIB_STATUS_OK;
 }

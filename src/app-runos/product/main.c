@@ -54,8 +54,7 @@ static lib_status interactive(runos_engine *engine, emulator_machine_driver driv
         .banner = runos_identity.banner,
         .machine = {.machine = engine, .driver = driver, .bind = bind_host, .destroy = release_host},
         .context = engine,
-        .configure_control = runos_configure_control,
-        .configure_ui = runos_configure_ui
+        .configure = runos_configure
     };
     return emulator_product_run(&product) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
