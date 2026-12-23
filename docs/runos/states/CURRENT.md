@@ -88,7 +88,18 @@ No scope change to active RunOS tasks. Closed by this correction.
 
 ## Status
 
-No active T. No successor admitted. Retain original historical records.
+## Active packet
+
+### M1 T27 S2 versioned banner
+
+Identifier Mode: Corrective. At 7719add6b the owner reported that the
+[Window status page](../history/M1-T27-console.md) lost the launch version.
+No successor admitted. P1 admit, P2 unify the product identity and publish,
+P3 record and close. Follow the S1 reading set, UI, coding, execution and
+disk rules. Audit native and redirected banners, retain Window titles,
+controls and publication identity. Extend the native switch test and run
+RunOS Windows Large. No ABI, shared or disk changes. Stop for lost version,
+input regression, release failure or less than 275 GiB free.
 
 | Task | Disposition |
 | --- | --- |
