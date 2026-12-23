@@ -251,7 +251,6 @@ lib_bool emulator_product_monitor_request_lifecycle(
 lib_i32 emulator_product_run(const emulator_product_definition *definition)
 {
     emulator_session_options control = {0};
-    emulator_presentation_options ui = {0};
 
     hotkey_count = 0;
     lib_test_assert(definition != LIB_NULL);
@@ -265,7 +264,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
         retained_machine = definition->machine;
         return 1;
     }
-    if (definition->configure_control(definition->context,
+    if (definition->configure(definition->context,
             (emulator_machine *)(lib_uptr)5u, &control) != LIB_STATUS_OK) {
         lib_test_assert(definition->machine.bind(definition->machine.machine, LIB_NULL) == LIB_STATUS_OK);
         ++bind_count;
@@ -303,8 +302,8 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
             lib_text_compare(result.text, "Input reset failed; stopping machine.\r\n") == 0);
         release_inputs_ok = LIB_TRUE;
     }
-    lib_test_assert(definition->configure_ui(definition->context, &ui) == LIB_STATUS_OK &&
-        ui.hotkeys.count == 1u);
+    lib_test_assert(control.presentation.kvm.window_input.hotkeys.count == 1u &&
+        control.presentation.kvm.console_input.hotkeys.count == 1u);
     lib_test_assert(definition->machine.bind(definition->machine.machine, LIB_NULL) == LIB_STATUS_OK);
     ++bind_count;
     if (destroy_fails || release_fails) {

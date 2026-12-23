@@ -108,7 +108,7 @@ static lib_status myraidenii_product_bind_machine(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static lib_status myraidenii_product_configure_control(void *opaque,
+static lib_status myraidenii_product_configure(void *opaque,
     emulator_machine *emulator, emulator_session_options *out_options)
 {
     myraidenii_product_composition *composition = opaque;
@@ -131,17 +131,10 @@ static lib_status myraidenii_product_configure_control(void *opaque,
             .submit_line = emulator_product_monitor_provider_submit_line,
             .handle_hotkey = myraidenii_product_handle_hotkey,
             .note_runtime = myraidenii_product_note_runtime}};
-    return LIB_STATUS_OK;
-}
 
-static lib_status myraidenii_product_configure_ui(void *opaque,
-    emulator_presentation_options *out_options)
-{
-    myraidenii_product_composition *composition = opaque;
     kvm_hotkey_registry hotkeys;
     lib_status status;
 
-    if (composition == LIB_NULL || out_options == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = emulator_product_monitor_format_window_titles(MYRAIDENII_PRODUCT_NAME,
         composition->running_window_title, sizeof(composition->running_window_title),
         composition->paused_window_title, sizeof(composition->paused_window_title));
@@ -156,8 +149,8 @@ static lib_status myraidenii_product_configure_ui(void *opaque,
     if (kvm_hotkey_registry_register(&hotkeys,
         &(kvm_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
         return LIB_STATUS_INTERNAL_ERROR;
-    *out_options = (emulator_presentation_options){
-        .hotkeys = hotkeys,
+    out_options->presentation = (emulator_presentation_options){
+        .kvm = {.window_input.hotkeys = hotkeys, .console_input.hotkeys = hotkeys},
         .running_window_title = composition->running_window_title,
         .paused_window_title = composition->paused_window_title,
         .graphics_console_status_text = composition->graphics_console_status};
@@ -230,8 +223,7 @@ lib_i32 myraidenii_product_run(const myraidenii_product_config *config, const ch
                 .bind = myraidenii_product_bind_machine,
                 .destroy = myraidenii_product_destroy_machine},
             .context = composition,
-            .configure_control = myraidenii_product_configure_control,
-            .configure_ui = myraidenii_product_configure_ui});
+            .configure = myraidenii_product_configure});
     } else lib_c_fprintf(lib_c_stderr,
         "Cannot initialize machine or ROM images (status %d); check ROM paths and identities.\n",
         (int)status);
