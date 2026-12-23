@@ -232,11 +232,10 @@ static void deliver_input(void *context, const kvm_input_event *event)
 }
 
 static lib_status copy_frame(void *context, kvm_window_frame_storage *frame,
-    kvm_console_text_frame *console, lib_bool *produced)
+    lib_bool *produced)
 {
     (void)context;
     (void)frame;
-    (void)console;
     *produced = LIB_FALSE;
     return LIB_STATUS_OK;
 }

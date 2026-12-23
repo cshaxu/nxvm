@@ -81,7 +81,7 @@ lib_bool runos_vga_transition(runos_heartbeat *clock, lib_status capture);
 lib_status runos_scanout(kvm_window_frame_storage *previous, kvm_window_frame_storage *writer,
     const runos_raster *view, lib_bool *produced);
 lib_status runos_capture(void *context, kvm_window_frame_storage *window,
-    kvm_console_text_frame *console, lib_bool *produced);
+    lib_bool *produced);
 void runos_print_frame(void *context, const kvm_window_frame *frame);
 
 #endif
