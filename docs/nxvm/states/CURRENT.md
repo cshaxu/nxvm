@@ -73,22 +73,7 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-### M5 T608 S11 KVM extraction and fullscreen focus
-
-Identifier Mode: Corrective. Latest closed numeric task T608 S10. Owner
-requests peer refresh after bbed9916e, original ten source and test roots
-then receiver migration and a separate focused fix for fullscreen startup.
-Baseline SoftPC main 9675eb6762a4b8e2be7458bf690b4297ffa3143c. Read the
-NXVM guide, execution, source policy, architecture, coding, UI, roadmap,
-queue, T608 history and receiver guides. P1 admit, Shared P2 exact roots,
-NXVM P3 pin, adapt shared build and consumer contracts by owner, then
-separate broker/presentation delta, pin again, publish and close.
-Scope Lib, KVM, Emulator, x86-debug, x86-ibmpc and affected receivers.
-Preserve RunOS T27 settings, hotkeys, text and monitor access. No guest,
-media or Linux builds. Verify seven gates, Git trees, manifests, Windows
-full delivery, 17 releases and preview, foreground and lifecycle checks.
-Stop for source mismatch, lost coverage, unrelated changes or disk risk.
-Retain caches and receipts. Keep 275 GiB free.
+None.
 
 ## Status
 
@@ -119,7 +104,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
-| T608 | [S10 synchronized](../history/M5-T608-viewport.md#s10-platform-and-window-ownership). [S9 synchronized](../history/M5-T608-viewport.md#s9-peer-contract-refresh). [S8 synchronized](../history/M5-T608-viewport.md#s8-ui-selection-and-fullscreen). [S7 synchronized](../history/M5-T608-viewport.md#s7-anchored-adaptive). [S6 synchronized](../history/M5-T608-viewport.md#s6-base-and-window-policy). [S5 synchronized](../history/M5-T608-viewport.md#s5-peer-types-refresh). [S4 synchronized](../history/M5-T608-viewport.md#s4-peer-refresh-and-native-adaptive-painting). [S3 audit held import](../history/M5-T608-viewport.md#s3-peer-compatibility-audit). [S2 synchronized](../history/M5-T608-viewport.md#s2-closure). [Shared viewport](../history/M5-T608-viewport.md#s1-closure) closed through S1. Full Windows delivery accepted at 0ae5c5ec1. |
+| T608 | [S11 synchronized](../history/M5-T608-viewport.md#s11-kvm-extraction-and-fullscreen-focus). [S10 synchronized](../history/M5-T608-viewport.md#s10-platform-and-window-ownership). [S9 synchronized](../history/M5-T608-viewport.md#s9-peer-contract-refresh). [S8 synchronized](../history/M5-T608-viewport.md#s8-ui-selection-and-fullscreen). [S7 synchronized](../history/M5-T608-viewport.md#s7-anchored-adaptive). [S6 synchronized](../history/M5-T608-viewport.md#s6-base-and-window-policy). [S5 synchronized](../history/M5-T608-viewport.md#s5-peer-types-refresh). [S4 synchronized](../history/M5-T608-viewport.md#s4-peer-refresh-and-native-adaptive-painting). [S3 audit held import](../history/M5-T608-viewport.md#s3-peer-compatibility-audit). [S2 synchronized](../history/M5-T608-viewport.md#s2-closure). [Shared viewport](../history/M5-T608-viewport.md#s1-closure) closed through S1. Full Windows delivery accepted at 0ae5c5ec1. |
 | T607 | [Stable workspaces](../history/M5-T607-workspaces.md#s1-closure) closed after joint Windows delivery. |
 | T605 | [T605 closure](../history/M5-T605-app-workloads.md#owner-closure) after S8 P8 ab35b113e. Includes the [S5 allocation correction](../history/M5-T605-portable-tests.md). 17 releases plus preview. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |

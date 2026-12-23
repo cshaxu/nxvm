@@ -721,3 +721,88 @@ Post-handoff free space 280.37 GiB. Spot checks only.
 | assets/myraidenii/myraidenii_0_0_0007_x86.exe | 8d2510d06eff838bb2ddbe2d0e639b5366b13a0d16f2c961b06bc2c9156fa119 |
 | assets/my5160/my5160_0_5_0600_x86.exe | fbe7e1579ba1b36d67e78cf83696064dfae5fc72860d01b9e95504c05d289e9a |
 | assets/my5170/my5170_0_5_0600_x86.exe | d18dd60ca11f0f1fc7e5edbe2db1dd698f56f9cdc24a2c8dad17c098efdc6898 |
+
+## S11 KVM extraction and fullscreen focus
+
+P1 6ef7f026e admitted the owner-directed corrective refresh. Shared P2
+175597ab5 matches SoftPC main 9675eb6762a4b8e2be7458bf690b4297ffa3143c
+across all ten Lib, KVM, Emulator, x86-debug and x86-ibmpc source and
+test trees (374 files, 364 manifest entries). P3 eac9caaf2 pins this
+exact import. Shared P4 ddbfcb80d adds the separately authorized focus
+delta. P5 f779d47a7 records the [local pin](../../../tools/nxvm/shared_baseline.json)
+and readiness evidence. Receivers were adapted in the working tree
+before the focus change and delivered after combined validation.
+
+- Validation. Binding a Console reader no longer activates its surface.
+  The presentation layer requests focus on guest text entry without a
+  window and on return to a non-running interactive monitor. A banner,
+  including its first publication, requests none. OS foreground policy
+  still applies.
+- Layering. Lib owns host input types and Console operations. KVM owns
+  session, window, console and frame exchange. Emulator presentation
+  selects surfaces. Products configure startup and controls. The two
+  new KVM roots participate in selection, package checks and discovery.
+- Reuse. Existing fullscreen, capture and input routes remain shared.
+  No App focus workaround, polling, synthetic input or second UI path.
+- Complexity. A single three-state surface value also deduplicates the
+  status frame. The focus decision adds no per-frame platform calls.
+- Readability. Explicit presentation and event ownership replaces legacy
+  UI naming. Cadence tests inspect paused counters, concurrent snapshots
+  retain the publisher lock across the counter read.
+- Size. P2 +5397/-3730 and P4 +44/-16 including manifests and tests.
+  RunOS production +18/-18 and tests +1/-1. No guest or disk changes.
+- Coverage. Presentation smoke checks requests across banner redraw,
+  monitor activation and guest text. The shared negative include fixture
+  must actually fail resolution. Both ABI inventories require the KVM
+  modal window test under its new owner.
+
+Preserved attempts. Builds 404f2db3 and 92fee822 caught obsolete
+publisher queries and a window-specific ACK. Build 22ad607e passed
+but registration rejected a stale Lib owner. Run a0a0ba13 caught the
+intentional retired header in the KVM naming fixture. Resume d881c60f
+correctly refused a changed fixed checker input. The standalone
+boundary probe released 20 files (17,881 bytes) via workspace cleanup.
+
+Windows run-e8d7a2f9-192f-4f10-a4e9-acdc0721cda4, eight slots, 253.991 s.
+Preparation 4.578, build 9.104, candidates 1.115, preflight 0.005,
+discovery 1.141, input verification 2.306, publication 0.346,
+checkpoint 0.188, tests 232.814 and finish 2.392 s. Final cached
+round only. 178 scheduled batches plus two width checks. Workload
+verified 1308 unit, 166 integration and 24 governance executions plus
+83 equivalent cases for 1581 covered. RunOS guest-native 4.00 s on
+a private desktop checked fullscreen bounds and return to Console.
+Focus calls checked at the presentation boundary. No claim about
+physical foreground under every Windows terminal or focus policy.
+Preview 790611 bytes. No Linux build or guest performance comparison.
+Publication run-5d467c8f-197d-4bc3-918c-13b0986ff849. Handoff
+run-85d8c2df-1f96-405a-ae7e-37058f3ca032 accepted a3561deb0.
+All 18 hashes and ten local trees checked. No active leases or VHD
+files found under current. Keep Ninja, compiler caches and receipts.
+Free space 279.49 GiB at delivery.
+
+- c0325cef2 Shared M5 T608 S11 P6: Wire KVM package ownership and migrate PC frame and boundary checks
+- 0279a2bec NXVM M5 T608 S11 P7: Adapt PC diagnostics and build contracts and publish Windows products
+- 821658900 MyNES M5 T608 S11 P8: Migrate native input and presentation fixtures and publish both widths
+- 4278fbbff MyRaidenII M5 T608 S11 P9: Bind KVM controls and presentation and publish both widths
+- a3561deb0 runos M5 T608 S11 P10: Bind fullscreen startup to KVM session and publish preview
+
+| Windows output | SHA-256 |
+| --- | --- |
+| assets/nxvm/nxvm_0_5_0600_x64.exe | c8a6ae0d3f29f31e7a2cc2875afb0ad1817066df62b01eb43b652c4894532a4a |
+| assets/nxvm/nxvm_0_5_0600_whp.exe | dbfa9e4f7bf5bdbd0223b65220dd7a1da3bea8bc183962cd84e4b3256f1f82ee |
+| assets/mypc110/mypc110_x64.exe | 2543ad8e42ebf5a3797bd30990440903b38e0939a10f2057ff1afea0f67ff158 |
+| assets/mypc110/mypc110_whp.exe | 801a8f2f0be4af5ab6e0bd1891eab80ce4166a5a007a9d053d3835b238043b5d |
+| assets/myob300/myob300_0_5_0600_x64.exe | 342779db5b9317da7d55f0f65e572425e0f332aac3eab54e3c8146b087ec26ef |
+| assets/myob300/myob300_0_5_0600_whp.exe | a14729a6ec4fff6720237e117c0bac1b5dab57f631d20986813bcf7ab9b7b363 |
+| assets/mynes/mynes_0_0_0044_x64.exe | c4bdae93af9663e7b78ad59352a6054d64b2ca9c1b2b47ad61f43b29ed9ae50d |
+| assets/myraidenii/myraidenii_0_0_0007_x64.exe | aed4eeb64d4983e6f28dd038af4b9ce2f1fe5a60fe9176cf797d362d49159130 |
+| assets/my5160/my5160_0_5_0600_x64.exe | 538653de3e3b3b4384c4a2719a0f67a541e216589891503e7a112630dd6f4541 |
+| assets/my5170/my5170_0_5_0600_x64.exe | c217e8ebaafc1aed5f2d1f68fe40c3ffbc3faf55c46ce773840ad4e0eeac2f8c |
+| assets/runos/runos.exe | 9eadcc0e8d35c1a334b087f8184ae8b6facb8713736cbecebee9b6c77ab55446 |
+| assets/nxvm/nxvm_0_5_0600_x86.exe | a842992d3219a68868cd7b670281a248054eb9985758f104a824edb89742326c |
+| assets/mypc110/mypc110_x86.exe | 477f2ee2044ebf19f895c3ad0a46abbb2a3743afea1f0b009735b9f9bbd4377d |
+| assets/myob300/myob300_0_5_0600_x86.exe | 29999ff5c8d8e79435c15dbd55550ef40c01b6df5c3a33254a2a5341eeec96f5 |
+| assets/mynes/mynes_0_0_0044_x86.exe | 748f78fe561e4464c91f8b4926ba0943d7129cac5c1ce851d8f42400455fce0f |
+| assets/myraidenii/myraidenii_0_0_0007_x86.exe | 26ee1e27d9db1896ea9d041c8522965da5fc48137a7381c74d9cbdc4bfbb5948 |
+| assets/my5160/my5160_0_5_0600_x86.exe | a4af480baae22c5c10898d3554612454c1ea0354b08be3c78f24d1a69756d672 |
+| assets/my5170/my5170_0_5_0600_x86.exe | 2cc00590f5579b0fc7a4ec60b0f58fcf3bd7b7657e5aff9ea9e34768b12e2ebb |
