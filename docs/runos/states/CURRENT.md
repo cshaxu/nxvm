@@ -88,26 +88,11 @@ No scope change to active RunOS tasks. Closed by this correction.
 
 ## Status
 
-## Active packet
-
-### M1 T27 S3 initial fullscreen
-
-Identifier Mode: Corrective. No successor since ca45c386a. Owner reopens
-[interactive presentation](../history/M1-T27-console.md) to correct the
-missing startup path. Scheme C permits a brief normal window. Read the S1
-guide, UI, architecture, coding, execution, release and disk contracts.
-P1 admit. Shared P2 limited owner exception for Emulator UI initialization,
-test and manifests only. NXVM P3 update the frozen identity. Deliver each
-affected Windows receiver separately, then RunOS configuration, tests,
-preview and closure. No lib, Session, guest or disk changes.
-Default off, opt in via [display] initial_full_screen=1. Verify DOS startup
-and return to Console, preserve status and runtime toggling. Run impact
-builds, units, packages and releases with only RunOS integrations.
-Stop for unrelated frozen drift, coverage loss or less than 275 GiB free.
+No active T. No successor admitted. Retain original historical records.
 
 | Task | Disposition |
 | --- | --- |
-| M1 T27 | [Interactive console](../history/M1-T27-console.md) S2 closed after 13f9f0fd3. |
+| M1 T27 | [Interactive console](../history/M1-T27-console.md) S3 closed after f30f12127. |
 | M1 T26 | [RunVBE S6](../history/M1-T26-devices.md#s6-runvbe-identity) closed after 140a6ce90. [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed after admission 58469ed92. [Installed devices](../history/M1-T26-devices.md#s4-release-evidence) closed after a470a49bb. |
 | M1 T25 | [Closed](../history/M1-T25-native.md#t25-closure) by owner decision at S28. Technical evidence through 5adc921e8. [Residuals](TODO.md#t25-display-follow-up). |
 

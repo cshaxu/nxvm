@@ -49,3 +49,39 @@ production and uses the same guest boot. Product +12/-6 lines, EXE
 21 bytes smaller. No runtime performance claim. No shared or disk
 changes, no new scratch files. Retain caches and receipts. Free space
 280.03 GiB. P3 closes S2 and T27 without admitting a successor.
+
+## S3 initial fullscreen
+
+P1 fdf5501bb admitted owner-approved scheme C after S2. The product
+selects the text-to-window presenter at launch. Emulator UI seeds its
+existing fullscreen state once and uses the same asynchronous request
+as on recreation. A brief normal window and the host console are possible.
+No simulated input in production. No Session or lib changes.
+
+The limited frozen exception covers P2 cdea9332f, P3 259f17bb9,
+P4 d722c4c64 and P5 885c9c076. All eight resulting tree IDs verified.
+The two Emulator trees carry an NXVM delta over SoftPC e6645bad.
+P6 24d69d244, P7 6fd925ab2 and P8 636038e79 published 17 receivers.
+P9 f30f12127 published RunOS SHA-256
+cc3429c75818630c8ead777548fd07aa0906694e44da9d20ba0b75ca9efb1cd7.
+
+Failed runs 6652ca62 and 4de97bef exposed the unlisted pre-existing
+static power storage. Removed the new file-scope flag and classified
+the borrowed process-lifetime state. Resume b06ed839 had no progress
+file and ec08e43f required fresh inputs. Run 8101fcfe caught a missing
+generation in the new UI test. Set the generation before creation of
+the Window and verified the original assertion locally.
+
+Windows RunOS-depth run-1051b8c7-efb2-43a4-83a1-f547f684e312 passed
+1420 obligations in 97.221 s (build 8.550, tests 76.888), including
+both UI unit widths, all 21 RunOS integrations and no foreign integrations
+(143 excluded). Native 4.28 s covers explicit 0 and 1, popup monitor
+bounds, DOS Console return and pause. SP2 default 18.99 s. These are
+test durations, not guest boot timings. Invalid 2 rejected.
+
+Seven gates: strict INI boundary, product-to-UI dependency, reuse of
+Window and existing controls, startup-only selection, named presenter,
+no frame work, matching unit and native coverage. RunOS source +44/-26,
+UI +3, preview +559 bytes. Test slots retain CTest metadata. No added
+disks or scratch copies. Keep receipts and caches. Free 279.85 GiB.
+P10 closes S3 and T27 without admitting a successor.

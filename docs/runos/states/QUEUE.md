@@ -74,7 +74,7 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 
 [T25 closed](../history/M1-T25-native.md#t25-closure) with S28 as the final technical delivery.
 Owner accepted the [remaining evidence limits](TODO.md#t25-display-follow-up).
-[T26 S4 installed qualification](../history/M1-T26-devices.md#s4-release-evidence). [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed. [T26 S6 RunVBE](../history/M1-T26-devices.md#s6-runvbe-identity) closed. [T27 interface](../history/M1-T27-console.md) S2 versioned banner closed. S3 active for initial fullscreen. Paired performance remains queued.
+[T26 S4 installed qualification](../history/M1-T26-devices.md#s4-release-evidence). [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed. [T26 S6 RunVBE](../history/M1-T26-devices.md#s6-runvbe-identity) closed. [T27 interface](../history/M1-T27-console.md) S2 versioned banner closed. S3 initial fullscreen closed. Paired performance remains queued.
 
 Use the [hardware acceptance plan](../history/M1-T9-execution.md#hardware-and-remaining-bottlenecks).
 Allocate each number only at entry.
