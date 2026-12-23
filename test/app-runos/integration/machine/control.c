@@ -1,4 +1,4 @@
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "lib/types/file_interface.h"

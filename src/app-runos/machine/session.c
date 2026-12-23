@@ -1,4 +1,4 @@
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "session_interface.h"
@@ -103,7 +103,7 @@ static void deliver(void *context, const kvm_input_event *event)
         engine->clock.motion_frames = 2u;
 }
 
-static lib_status key_event(emulator_machine *host, base_key key, lib_bool down)
+static lib_status key_event(emulator_machine *host, lib_key key, lib_bool down)
 {
     const kvm_input_event event = {
         .type = KVM_EVENT_KEY, .data.key = {.key = key, .pressed = down}
@@ -111,7 +111,7 @@ static lib_status key_event(emulator_machine *host, base_key key, lib_bool down)
     return emulator_machine_enqueue_input(host, &event);
 }
 
-static lib_status tap(emulator_machine *host, base_key key)
+static lib_status tap(emulator_machine *host, lib_key key)
 {
     lib_status status = key_event(host, key, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
@@ -123,15 +123,15 @@ static lib_status send_line(emulator_machine *host, const char *text)
     for (; *text; ++text) {
         lib_status status;
         if (*text == '>') {
-            status = key_event(host, BASE_KEY_SHIFT, LIB_TRUE);
+            status = key_event(host, LIB_KEY_SHIFT, LIB_TRUE);
             if (status == LIB_STATUS_OK) status = tap(host, '.');
-            if (status == LIB_STATUS_OK) status = key_event(host, BASE_KEY_SHIFT, LIB_FALSE);
-        } else status = tap(host, (base_key)*text);
+            if (status == LIB_STATUS_OK) status = key_event(host, LIB_KEY_SHIFT, LIB_FALSE);
+        } else status = tap(host, (lib_key)*text);
         if (status != LIB_STATUS_OK) return status;
         /* Space synthetic keystrokes for the finite keyboard serial FIFO. */
         base_sync_sleep_milliseconds(25u);
     }
-    return tap(host, BASE_KEY_ENTER);
+    return tap(host, LIB_KEY_ENTER);
 }
 
 static lib_status send_input(emulator_machine *host, lib_i32 command, const char *line)
@@ -143,7 +143,7 @@ static lib_status send_input(emulator_machine *host, lib_i32 command, const char
         return emulator_machine_enqueue_input(host, &motion);
     }
     if (command == ':') return send_line(host, line);
-    return tap(host, command == 'a' ? 'a' : BASE_KEY_ENTER);
+    return tap(host, command == 'a' ? 'a' : LIB_KEY_ENTER);
 }
 
 static lib_status interact(emulator_machine *host, runos_engine *engine)

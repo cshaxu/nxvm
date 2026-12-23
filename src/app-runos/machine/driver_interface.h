@@ -1,7 +1,7 @@
 #ifndef RUNOS_MACHINE_DRIVER_H
 #define RUNOS_MACHINE_DRIVER_H
 
-#include "lib/kvm-base/window_frame_interface.h"
+#include "kvm/base/window_frame_interface.h"
 #include "../board/display_interface.h"
 #include "../board/ide_interface.h"
 #include "lib/types/atomic_interface.h"

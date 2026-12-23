@@ -111,10 +111,10 @@ lib_status runos_configure_control(void *context, emulator_machine *machine,
     return LIB_STATUS_OK;
 }
 
-lib_status runos_configure_ui(void *context, emulator_ui_options *out)
+lib_status runos_configure_ui(void *context, emulator_presentation_options *out)
 {
     const runos_engine *engine = context;
-    out->initial_full_screen = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE);
+    out->full_screen = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE);
     out->content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
     out->keep_mouse_capture_on_unfocus = LIB_TRUE;
     out->running_window_title = "RunOS";
@@ -133,11 +133,11 @@ lib_status runos_configure_ui(void *context, emulator_ui_options *out)
     }
     out->graphics_console_status_text = window_help;
     static const kvm_hotkey_registration bindings[] = {
-        {'P', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE},
-        {'I', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "switch-display", LIB_TRUE},
-        {'F', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, EMULATOR_UI_TOGGLE_FULLSCREEN, LIB_TRUE},
-        {'D', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-ctrl-alt-del", LIB_FALSE},
-        {'M', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "release-window-mouse", LIB_FALSE}
+        {'P', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE},
+        {'I', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "switch-display", LIB_TRUE},
+        {'F', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, KVM_TOGGLE_FULLSCREEN, LIB_TRUE},
+        {'D', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "send-ctrl-alt-del", LIB_FALSE},
+        {'M', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "release-window-mouse", LIB_FALSE}
     };
     kvm_hotkey_registry_initialize(&out->hotkeys);
     for (lib_size i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
