@@ -219,7 +219,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
             if (!plans.has(key)) throw Error('Missing profile: ' + key);
         for (const width of ['x64', 'x86']) {
             for (const name of ['repository.coverage', 'repository.handoff', 'repository.publication', 'repository.impact',
-                'lib.integration/native_midi_output', 'lib.integration/kvm_window_modal',
+                'lib.integration/native_midi_output', 'kvm.integration/kvm_window_modal',
                 'mynes.integration/NROM', 'myraidenii.integration/window', 'nxvm.integration/window']) {
                 const key = width + '-default.' + name.split('.')[0];
                 if (!plans.get(key)?.has(name)) throw Error('Missing registration: ' + key + '/' + name);

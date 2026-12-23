@@ -6,7 +6,7 @@
 #include "lib/types/process_interface.h"
 #include "lib/types/file_interface.h"
 #include "lib/base/sync_interface.h"
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 
 typedef struct vm_test_emulator_machine_state_waiter {
     base_sync_event *event;

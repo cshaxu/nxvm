@@ -18,6 +18,7 @@ function owner(file) {
     case 'x86-nxvm':
         return layer + '/' + (part === 'chips' ? sub : part);
     case 'x86-core-soft':
+    case 'kvm':
     case 'emulator':
     case 'x86-debug':
     case 'x86-ibmpc':
@@ -127,7 +128,8 @@ const files = new Set(execFileSync('git', ['ls-files', '--cached', '--others', '
     { encoding: 'utf8', maxBuffer: 16000000 }).split('\0').filter(file => /\.(c|h|c\.in)$/.test(file) && fs.existsSync(file)));
 assert(files.has('src/x86-core-base/machine/runtime_interface.h'));
 for (const file of files) {
-    if (file === 'test/lib/fixtures/forbidden_relative_include.c.in') {
+    if (file === 'test/lib/fixtures/forbidden_relative_include.c.in' ||
+        file === 'test/kvm/fixtures/old_identifier.c.in') {
         assert.throws(() => check(files, file, fs.readFileSync(file, 'utf8')), /unknown include/);
         continue;
     }

@@ -1,4 +1,4 @@
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "lib/types/test_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "x86-nxvm/machine/lifecycle.h"
@@ -131,7 +131,7 @@ static lib_bool handle_input(void *context, const kvm_input_event *event)
     if (event->type != KVM_EVENT_KEY) return LIB_FALSE;
     ++probe->key_count;
     probe->last_key_pressed = event->data.key.pressed;
-    return event->data.key.key == BASE_KEY_F12;
+    return event->data.key.key == LIB_KEY_F12;
 }
 
 static const x86_core_machine_firmware_provider firmware = {
@@ -408,7 +408,7 @@ static void check_transaction(lib_status configure_status,
     lib_test_assert(probe.configure_count == 1u && probe.firmware_count == 1u);
     lib_test_assert(probe.reset_count == 2u && probe.reset_notice_count == 2u);
     kvm_input_event key = {.type = KVM_EVENT_KEY,
-        .data.key = {.key = BASE_KEY_F12, .pressed = LIB_TRUE}};
+        .data.key = {.key = LIB_KEY_F12, .pressed = LIB_TRUE}};
     driver.deliver_input(driver.context, &key);
     lib_test_assert(probe.key_count == 1u && probe.last_key_pressed);
     key.data.key.pressed = LIB_FALSE;

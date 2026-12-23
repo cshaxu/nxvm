@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { hash } = require('./publication.js');
 const { apps } = require('./layers.js');
-const packages = ['lib', 'emulator', 'x86-debug', 'x86-ibmpc',
+const packages = ['lib', 'kvm', 'emulator', 'x86-debug', 'x86-ibmpc',
     'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'x86-nxvm'];
 const profiles = { xt: 'my5160', at: 'my5170', runos: 'runos' };
 
@@ -52,7 +52,7 @@ const checks = new Set(['repository.windows-receipts', 'repository.registration-
 const sources = new Set([
     ...packages.flatMap(p => [p + '.manifest', p + '.test-manifest']),
     'x86-core-base.src-manifest', 'x86-core-soft.source-manifest',
-    'lib.linux-build-contract', 'lib.component-dag', 'lib.kvm-naming',
+    'lib.linux-build-contract', 'lib.component-dag', 'kvm.naming',
     'emulator.test-boundaries', 'x86-debug.test-boundaries', 'x86-ibmpc.test-boundaries',
     'emulator.corpus', 'x86-debug.corpus', 'x86-ibmpc.corpus', 'x86-nxvm.corpus', 'x86-core-soft.corpus',
     'x86-core-base.src-ownership', 'x86-core-base.test-ownership', 'x86-core-soft.test-ownership',
@@ -72,7 +72,7 @@ const fixtureDirs = new Map([
     ['lib.component-dag-relative-include', 'relative'],
     ['lib.component-dag-unknown-include', 'unknown'],
     ['lib.component-control-ownership', 'control'],
-    ['lib.kvm-naming-forbidden', 'naming']
+    ['kvm.naming-forbidden', 'naming']
 ]);
 
 const workDirs = new Map([
@@ -103,7 +103,7 @@ function equivalence({ name, command, properties }, target) {
         // Generated negative inputs are only equivalent with the same
         // complete relative file set and bytes. Never erase a runner path.
         const root = cwd + '/fixtures/' + fixtureDirs.get(name);
-        const variable = name === 'lib.kvm-naming-forbidden' ? 'KVM_NAMING' : 'LIBRARY';
+        const variable = name === 'kvm.naming-forbidden' ? 'KVM_NAMING' : 'LIBRARY';
         work = '-D' + variable + '_ROOT:PATH=' + root;
         if (!command.includes(work)) return;
         fixture = fs.readdirSync(root, { recursive: true, withFileTypes: true })

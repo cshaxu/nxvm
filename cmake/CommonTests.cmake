@@ -5,6 +5,7 @@ endif()
 
 set(PROJECT_SHARED_CORPUS_TEST_TARGETS
     shared-lib-tests
+    shared-kvm-tests
     shared-emulator-tests
     shared-x86-debug-tests
     shared-x86-ibmpc-tests
@@ -23,7 +24,7 @@ target_link_libraries(core-machine-cpu-fault-diagnostic-smoke PRIVATE
 
 add_custom_target(build-common-units DEPENDS ${PROJECT_SHARED_CORPUS_TEST_TARGETS}
     core-machine-cpu-fault-diagnostic-smoke)
-add_custom_target(build-common-integrations DEPENDS shared-lib-tests)
+add_custom_target(build-common-integrations DEPENDS shared-lib-tests shared-kvm-tests)
 get_property(base_tests DIRECTORY test/x86-core-base PROPERTY BUILDSYSTEM_TARGETS)
 add_dependencies(build-common-units ${base_tests} ${X86_NXVM_X86_TEST_TARGETS})
 if(REPOSITORY_BUILD_WHP)
@@ -56,7 +57,7 @@ if(REPOSITORY_COMMON_ONLY)
 endif()
 
 # Component diagnostics use the same targets and flags as the aggregate.
-foreach(owner IN ITEMS lib emulator x86-debug x86-ibmpc)
+foreach(owner IN ITEMS lib kvm emulator x86-debug x86-ibmpc)
     add_custom_target(check-package-${owner} DEPENDS shared-${owner}-tests)
 endforeach()
 add_custom_target(check-package-x86-core-base DEPENDS ${base_tests})

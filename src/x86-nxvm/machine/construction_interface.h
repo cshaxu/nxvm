@@ -3,7 +3,7 @@
 
 #include "lib/types/scalar_interface.h"
 #include "lib/storage/medium_interface.h"
-#include "lib/kvm-types/event_interface.h"
+#include "kvm/types/event_interface.h"
 #include "x86-nxvm/board-base/plan_topology_interface.h"
 #include "x86-nxvm/board-base/floppy_interface.h"
 #include "x86-core-base/machine/firmware_interface.h"

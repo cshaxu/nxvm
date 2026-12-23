@@ -14,8 +14,8 @@ set(edges_board-base lib/types x86-core-base/machine x86-nxvm/board-at x86-nxvm/
     x86-nxvm/chips/video x86-nxvm/chips/xtkeyboard)
 # The leaf libraries use Board value declarations but no Board implementation.
 set(edges_machine-media lib/types lib/storage)
-set(edges_machine-conversion lib/types lib/kvm-types lib/kvm-base)
-set(edges_machine x86-nxvm/machine-media x86-nxvm/machine-conversion lib/types lib/base lib/storage lib/kvm-types lib/kvm-base emulator/machine
+set(edges_machine-conversion lib/types kvm/types kvm/base)
+set(edges_machine x86-nxvm/machine-media x86-nxvm/machine-conversion lib/types lib/base lib/storage kvm/types kvm/base emulator/machine
     x86-core-base/machine x86-debug/product x86-nxvm/board-base x86-nxvm/chips/video)
 set(edges_product emulator/product lib/types lib/base lib/storage
     x86-ibmpc/product x86-nxvm/machine)
@@ -35,10 +35,11 @@ endfunction()
 
 function(component_for_target target out_component)
     if(target STREQUAL "types" OR target STREQUAL "base" OR target STREQUAL "console" OR
-       target STREQUAL "console-broker" OR target STREQUAL "storage" OR
-       target STREQUAL "kvm-types" OR target STREQUAL "kvm-base")
+       target STREQUAL "console-broker" OR target STREQUAL "storage")
         set(${out_component} "lib/${target}" PARENT_SCOPE)
-    elseif(target MATCHES "^emulator-(machine|session|ui|product)$")
+    elseif(target MATCHES "^kvm-(types|base)$")
+        set(${out_component} "kvm/${CMAKE_MATCH_1}" PARENT_SCOPE)
+    elseif(target MATCHES "^emulator-(machine|session|product)$")
         string(REGEX REPLACE "^emulator-" "emulator/" component "${target}")
         set(${out_component} "${component}" PARENT_SCOPE)
     elseif(target MATCHES "^x86-nxvm-product(-exact)?$")
@@ -102,7 +103,7 @@ foreach(path IN LISTS paths)
     string(REGEX MATCHALL "#[ \t]*include[ \t]*[<\"][^>\"]+[>\"]" includes "${source}")
     foreach(include IN LISTS includes)
         string(REGEX REPLACE ".*[<\"]([^>\"]+)[>\"]" "\\1" header "${include}")
-        if(NOT header MATCHES "^(x86-nxvm/(chips/[^/]+|board-base|board-at|board-xt|machine|product)|x86-(core-base|debug|ibmpc)/[^/]+|emulator/[^/]+|lib/[^/]+)/([^/]+\\.h|media/[^/]+\\.h)$")
+        if(NOT header MATCHES "^(x86-nxvm/(chips/[^/]+|board-base|board-at|board-xt|machine|product)|x86-(core-base|debug|ibmpc)/[^/]+|emulator/[^/]+|kvm/[^/]+|lib/[^/]+)/([^/]+\\.h|media/[^/]+\\.h)$")
             message(FATAL_ERROR "Noncanonical x86-nxvm include: ${header}")
         endif()
         get_filename_component(dependency "${header}" DIRECTORY)
@@ -111,8 +112,8 @@ foreach(path IN LISTS paths)
             set(dependency "x86-nxvm/machine")
         endif()
         check_edge("${owner}" "${dependency}")
-        if(owner STREQUAL "machine" AND dependency MATCHES "^lib/kvm-" AND NOT
-                header MATCHES "^lib/kvm-(types/event|base/(window|console)_frame)_interface[.]h$")
+        if(owner STREQUAL "machine" AND dependency MATCHES "^kvm/" AND NOT
+                header MATCHES "^kvm/(types/event|base/(window|console)_frame)_interface[.]h$")
             message(FATAL_ERROR "Machine may consume only KVM event and frame values: ${header}")
         endif()
         if(dependency STREQUAL "x86-nxvm/${owner}")

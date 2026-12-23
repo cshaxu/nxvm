@@ -17,7 +17,8 @@ function resources(row, test) {
     // use distinct CreateDesktop names. Only shared native UI needs a lease.
     if (/native-(window|console)-smoke|vm-runner-display-cadence/.test(name) ||
         name === 'myraidenii.integration/window') locks.add('desktop');
-    if (row.owner === 'lib' && /kvm-window|console/.test(name)) locks.add('desktop');
+    if ((row.owner === 'lib' && /console/.test(name)) ||
+        (row.owner === 'kvm' && /window|console/.test(name))) locks.add('desktop');
     if (row.owner === 'lib' && /audio|midi/.test(name)) locks.add('native_midi');
     if (name.includes('/real-firmware-')) locks.add('pc110-firmware');
     if (name.includes('dstn-cmos') || name.endsWith('/service-resume')) locks.add('pc110-cmos');

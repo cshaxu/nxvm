@@ -63,6 +63,7 @@ if(REPOSITORY_COMMON_ONLY)
 endif()
 
 add_subdirectory(src/lib)
+add_subdirectory(src/kvm)
 add_subdirectory(src/emulator)
 add_subdirectory(src/x86-debug)
 add_subdirectory(src/x86-ibmpc)
@@ -115,6 +116,7 @@ foreach(package IN LISTS packages)
     endif()
 endforeach()
 add_subdirectory(test/lib)
+add_subdirectory(test/kvm)
 add_subdirectory(test/emulator)
 add_subdirectory(test/x86-debug)
 add_subdirectory(test/x86-ibmpc)
@@ -127,10 +129,10 @@ add_subdirectory(test/x86-core-soft)
 
 # The native capture fixture needs its existing larger stack.
 if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    target_link_options(lib-test-kvm-window-win32-kvm_window_capture_contract PRIVATE
+    target_link_options(kvm-test-window-win32-kvm_window_capture_contract PRIVATE
         -Wl,--stack,8388608)
 elseif(MSVC)
-    target_link_options(lib-test-kvm-window-win32-kvm_window_capture_contract PRIVATE /STACK:8388608)
+    target_link_options(kvm-test-window-win32-kvm_window_capture_contract PRIVATE /STACK:8388608)
 endif()
 
 if(NOT REPOSITORY_PRODUCTS_ONLY OR REPOSITORY_BUILD_NXVM)
