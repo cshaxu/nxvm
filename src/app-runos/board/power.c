@@ -30,6 +30,16 @@ static void update_line(runos_power *power)
         x86_nxvm_board_pic_irq_source_deassert(power->sci);
 }
 
+lib_bool runos_power_button_enabled(const runos_power *power)
+{
+    return power->decode && (power->enabled & POWER_BUTTON);
+}
+
+lib_bool runos_power_button_pending(const runos_power *power)
+{
+    return (power->status & POWER_BUTTON) != 0;
+}
+
 void runos_power_button(runos_power *power)
 {
     power->status |= POWER_BUTTON;

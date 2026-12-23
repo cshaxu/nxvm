@@ -6,6 +6,7 @@
 #include "lib/types/win32/clock_interface.h"
 #include "machine/driver_interface.h"
 #include "board/profile_interface.h"
+#include "board/power_interface.h"
 #include "machine/probe_interface.h"
 
 #define HEARTBEAT_TICKS 10000000u
@@ -148,6 +149,32 @@ static void check_write_turn(runos_engine *engine)
     runos_ide_reset(ide);
 }
 
+static void observe_slice(void *context)
+{
+    (void)context;
+}
+
+static void check_button(runos_engine *engine, const emulator_machine_driver *driver)
+{
+    lib_test_assert(driver->reset(engine));
+    driver->set_executor_callback(engine, observe_slice, LIB_NULL);
+    lib_test_assert(!runos_request_power_button(engine));
+    lib_test_assert(x86_core_machine_bus_write(engine->core, RUNOS_PM_BASE + 3u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(driver->run(engine));
+    lib_test_assert(runos_request_power_button(engine));
+    lib_test_assert(runos_request_power_button(engine));
+    lib_test_assert(!runos_power_button_pending(engine->power));
+    lib_test_assert(driver->run(engine) && runos_power_button_pending(engine->power));
+    lib_test_assert(runos_request_power_button(engine));
+
+    /* The guest clears PWRBTN_STS but cancels shutdown. No queued second press. */
+    lib_test_assert(x86_core_machine_bus_write(engine->core, RUNOS_PM_BASE + 1u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(driver->run(engine) && !runos_power_button_pending(engine->power));
+    lib_test_assert(!engine->power->shutdown && runos_request_power_button(engine));
+    lib_test_assert(driver->run(engine) && runos_power_button_pending(engine->power));
+    lib_test_assert(driver->reset(engine) && !runos_request_power_button(engine));
+}
+
 static void exercise(lib_bool halt, lib_bool audit)
 {
     runos_engine engine = {0};
@@ -160,6 +187,15 @@ static void exercise(lib_bool halt, lib_bool audit)
     };
     lib_test_assert(x86_core_machine_bind_attachment(engine.core, &attachment) == LIB_STATUS_OK);
     if (halt && !audit) check_write_turn(&engine);
+    x86_nxvm_board_profile_services services = {.core = engine.core};
+    runos_power power = {.decode = LIB_TRUE};
+    x86_nxvm_board_profile_binding device = {0};
+    if (!halt && !audit) {
+        lib_test_assert(x86_nxvm_board_pic_initialize(&services.pic_master,
+            &services.pic_slave, engine.core, X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
+        lib_test_assert(runos_power_bind(&services, &power, &device) == LIB_STATUS_OK);
+        engine.power = &power;
+    }
     /* CLI then HLT, or CLI then JMP to itself. */
     const lib_u8 boot[4096] = {[0xff0] = 0xfa, halt ? 0xf4 : 0xeb, 0xfe};
     lib_test_assert(runos_map_probe(engine.core, boot) == LIB_STATUS_OK);
@@ -185,6 +221,12 @@ static void exercise(lib_bool halt, lib_bool audit)
         lib_test_assert(lib_text_find_substring(engine.failure, "settle status") &&
             lib_text_find_substring(engine.failure, "BAR0"));
         lib_test_assert(driver.reset(&engine) && !engine.failure[0]);
+    }
+    if (engine.power) {
+        check_button(&engine, &driver);
+        engine.power = LIB_NULL;
+        device.finalize(&power);
+        x86_nxvm_board_pic_finalize(services.pic_master, services.pic_slave);
     }
     emulator_machine *host;
     kvm_publisher publisher;

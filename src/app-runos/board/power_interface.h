@@ -36,6 +36,8 @@ static inline const char *runos_power_reason(const runos_power *power)
 
 lib_status runos_power_bind(const x86_nxvm_board_profile_services *services,
     void *context, x86_nxvm_board_profile_binding *binding);
+lib_bool runos_power_button_enabled(const runos_power *power);
+lib_bool runos_power_button_pending(const runos_power *power);
 void runos_power_button(runos_power *power);
 
 #endif

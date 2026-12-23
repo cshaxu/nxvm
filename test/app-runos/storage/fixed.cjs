@@ -29,7 +29,7 @@ function footer(bytes) {
     return f
 }
 
-const media = path.resolve(__dirname, '../../../assets/runos')
+const media = path.resolve(__dirname, '../../../assets/runos/media')
 const dos = path.join(media, 'dos.vhd')
 const dosHash = '4d3560511f9a3b9bf53867d675364dcc620715f962e50f845f32a664d953767b'
 

@@ -9,7 +9,11 @@ state from Git. Identify test media by edition and digest where available.
 ## Local test disks
 
 RunOS execution rule for manual trials, automated checks and recovery:
-keep exactly these five persistent VHDs directly under assets/runos.
+keep exactly these five persistent VHDs under the local RunOS media root.
+Bind the ignored assets/runos/media directory junction to the owner's
+existing five-disk directory once. Use mklink /J from CMD. Keep the
+absolute host path local. Test inputs and recovery use this one root.
+Only the preview, local INI and firmware stay beside the junction.
 
 | File | State |
 | --- | --- |
@@ -27,7 +31,7 @@ Validate persistence with an Overlay cold boot and unchanged before/after
 hashes. Use Overlay for routine regression and exploratory changes.
 Never back up, stage, commit or publish VHDs. Keep runos.ini ignored.
 No path overrides, external raw images, build-tree disks or fallback
-copies. Select by filename beside runos.exe. Never attach a running
+copies. Select the disk under this root by absolute path or via the junction. Never attach a running
 guest disk on the host. Verify the installed digest pinned in test/app-runos/integration/product/windows.cjs
 before and after the SP2 startup and desktop check.
 
@@ -35,7 +39,7 @@ Check inventory and peak space before and after every round. Maintain
 at least 275 GiB free on O: throughout, including builds and long runs.
 Stop allocations before projected use breaches the floor. Tests needing
 modified DOS payloads, destructive writes or synthetic disk layouts use
-only private, short-lived .test-* directories inside assets/runos.
+only private, short-lived .test-* directories inside assets/runos/media.
 After process exit, including failure, timeout or cancellation, remove
 owned fixtures and verify only the five named disks remain. Follow
 [round cleanup](../../../../rules/EXECUTION.md#build-tree-hygiene).

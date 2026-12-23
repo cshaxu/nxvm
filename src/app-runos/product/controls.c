@@ -35,6 +35,14 @@ static void submit(void *context, emulator_session_machine_state state,
     emulator_product_monitor_provider_submit_line(context, state, line, out);
 }
 
+static emulator_session_request handle_window_close(void *context)
+{
+    const emulator_product_monitor_provider *monitor = context;
+    return runos_request_power_button(monitor->context)
+        ? EMULATOR_SESSION_REQUEST_NONE
+        : EMULATOR_SESSION_REQUEST_PAUSE;
+}
+
 static void note_viewport(void *context, const kvm_window_viewport *viewport)
 {
     const emulator_product_monitor_provider *monitor = context;
@@ -104,6 +112,7 @@ lib_status runos_configure(void *context, emulator_machine *machine,
             .reject_line = emulator_product_monitor_provider_reject_line,
             .submit_line = submit,
             .note_runtime = note_runtime,
+            .handle_window_close = handle_window_close,
             .note_viewport = note_viewport,
             .handle_hotkey = handle_hotkey
         }

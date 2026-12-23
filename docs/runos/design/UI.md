@@ -15,7 +15,10 @@ Use the same machine and input path across Console and Window. In VGA text
 mode publish both character cells with attributes and a rendered window frame.
 When Window presents the running guest, show only RunOS, the build
 timestamp and hotkeys in Console. Keep the cursor hidden and the command
-reader inactive. Pause (including window close) returns Console to the monitor.
+reader inactive. Pause returns Console to the monitor.
+Closing the KVM window requests an enabled ACPI power button on the
+machine thread. Keep showing the guest until it powers off. Without
+button support retain pause. Console close is outside this contract.
 After guest APM or ACPI S5 power off, a confirmed machine stop exits
 the interactive session through normal cleanup. Reset and errors do not request exit. Redirected diagnostics retain their own protocol.
 Use the RunOS

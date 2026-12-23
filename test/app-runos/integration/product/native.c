@@ -241,6 +241,28 @@ static DWORD window_ver(HDC dc, RECT area, COORD start)
     return wait_capture(TRUE);
 }
 
+static DWORD close_and_resume(HANDLE input, HANDLE process)
+{
+    const char *paused[] = {"Machine paused.", NULL};
+    if (!PostMessageW(guest_window, WM_CLOSE, 0, 0)) return GetLastError();
+    DWORD error = expect(process, paused);
+    if (error) return error;
+    const ULONGLONG deadline = GetTickCount64() + 5000u;
+    while (IsWindowVisible(guest_window)) {
+        if (GetTickCount64() >= deadline) return ERROR_TIMEOUT;
+        if (WaitForSingleObject(process, 20u) != WAIT_TIMEOUT) return ERROR_PROCESS_ABORTED;
+    }
+    error = tap(input, 'R', 0x13, L'r', 0);
+    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    if (error) return error;
+    guest_window = NULL;
+    do {
+        EnumWindows(find_guest, GetProcessId(process));
+        if (guest_window) return ERROR_SUCCESS;
+    } while (WaitForSingleObject(process, 20u) == WAIT_TIMEOUT && GetTickCount64() < deadline);
+    return ERROR_TIMEOUT;
+}
+
 static DWORD switch_view(HANDLE input, HANDLE process)
 {
     const COORD prompt_end = cursor;
@@ -290,7 +312,8 @@ static DWORD switch_view(HANDLE input, HANDLE process)
     lib_c_printf("Prompt pixels %d\n", lit);
     if (!lit || pixel == CLR_INVALID || pixel == RGB(0, 0, 0)) return ERROR_INVALID_DATA;
     lib_c_printf("Window active\n%s", screen);
-    error = tap(input, 'I', 0x17, 0, chord);
+    error = close_and_resume(input, process);
+    if (!error) error = tap(input, 'I', 0x17, 0, chord);
     const char *prompt[] = {"C>Ver", NULL};
     if (!error) error = expect(process, prompt);
     if (error) return error;

@@ -86,9 +86,12 @@ static lib_bool failed(runos_engine *engine, const char *stage, int status,
     return LIB_FALSE;
 }
 
+enum { BUTTON_OFF, BUTTON_READY, BUTTON_PENDING, BUTTON_SENT };
+
 static lib_bool reset(void *context)
 {
     runos_engine *engine = context;
+    lib_atomic_i32_store_explicit(&engine->button, BUTTON_OFF, LIB_MEMORY_ORDER_RELEASE);
     engine->failure[0] = 0;
     lib_atomic_i32_store_explicit(&engine->started, 0, LIB_MEMORY_ORDER_RELEASE);
     engine->indexed_frame = LIB_FALSE;
@@ -110,6 +113,15 @@ static void request_wake(void *context)
     /* The finite wait also polls control if this notification is lost. */
     (void)lib_win32_set_event(engine->wake);
     x86_core_machine_yield_budget(engine->core);
+}
+
+lib_bool runos_request_power_button(runos_engine *engine)
+{
+    lib_i32 state = BUTTON_READY;
+    if (lib_atomic_i32_compare_exchange_strong_explicit(&engine->button, &state,
+        BUTTON_PENDING, LIB_MEMORY_ORDER_ACQ_REL, LIB_MEMORY_ORDER_ACQUIRE))
+        request_wake(engine);
+    return state != BUTTON_OFF;
 }
 
 void runos_request_viewport(runos_engine *engine, lib_u32 size)
@@ -149,6 +161,11 @@ static lib_bool run(void *context)
 
     /* Consume the latest session request at a Machine boundary. Only
      * this thread changes device state and drives the interrupt line. */
+    if (lib_atomic_i32_load_explicit(&engine->button, LIB_MEMORY_ORDER_ACQUIRE) == BUTTON_PENDING) {
+        runos_power_button(engine->power);
+        lib_atomic_i32_store_explicit(&engine->button, BUTTON_SENT, LIB_MEMORY_ORDER_RELEASE);
+        engine->halted = LIB_FALSE;
+    }
     const lib_u32 size = lib_atomic_u32_load_explicit(&engine->viewport, LIB_MEMORY_ORDER_ACQUIRE);
     if (runos_viewport_ready(&engine->clock, size != engine->display.chip.viewport)) {
         runos_display_viewport(&engine->display, size);
@@ -187,6 +204,7 @@ static lib_bool run(void *context)
         /* CF9 is the only Machine stop producer here. Core has already
          * cold-reset the board. Start the new clock without resetting twice. */
         if (status == LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_REQUESTED) {
+            lib_atomic_i32_store_explicit(&engine->button, BUTTON_OFF, LIB_MEMORY_ORDER_RELEASE);
             runos_display_reset(&engine->display);
             runos_ide_reset(&engine->ide);
             const lib_status pci = runos_pci_reset(&engine->pci);
@@ -205,6 +223,14 @@ static lib_bool run(void *context)
         }
         engine->halted = result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
             result.ticks == 0u;
+        /* Re-arm after guest acknowledgement so cancelling shutdown permits another press. */
+        const lib_i32 button = lib_atomic_i32_load_explicit(&engine->button, LIB_MEMORY_ORDER_RELAXED);
+        if (!engine->power || !runos_power_button_enabled(engine->power)) {
+            if (button != BUTTON_OFF)
+                lib_atomic_i32_store_explicit(&engine->button, BUTTON_OFF, LIB_MEMORY_ORDER_RELEASE);
+        } else if (button == BUTTON_OFF || (button == BUTTON_SENT && !runos_power_button_pending(engine->power))) {
+            lib_atomic_i32_store_explicit(&engine->button, BUTTON_READY, LIB_MEMORY_ORDER_RELEASE);
+        }
         if (!lib_atomic_i32_load_explicit(&engine->started, LIB_MEMORY_ORDER_RELAXED))
             lib_atomic_i32_store_explicit(&engine->started, 1, LIB_MEMORY_ORDER_RELEASE);
     }
@@ -233,6 +259,7 @@ static lib_status copy_frame(void *context, kvm_window_frame_storage *frame,
 
 emulator_machine_driver runos_driver(runos_engine *engine)
 {
+    lib_atomic_i32_initialize(&engine->button, BUTTON_OFF);
     lib_atomic_u32_initialize(&engine->viewport, 0);
     lib_atomic_i32_initialize(&engine->window, 0);
     lib_atomic_i32_initialize(&engine->started, 0);

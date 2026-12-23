@@ -55,12 +55,12 @@ files beside the preview. The RunOS build stages the pair in its own output dire
 See [firmware provenance](history/M0-T5-firmware-and-vga.md).
 
 Edit or create runos.ini beside the executable. An empty
-fixed_disk0 or missing INI boots without a disk. For the [local samples](etc/operations/policy/source-policy.md#local-test-disks), select one of the five required filenames. Choose a detached fixed
+fixed_disk0 or missing INI boots without a disk. For the [local samples](etc/operations/policy/source-policy.md#local-test-disks), bind assets/runos/media to the local five-disk directory with mklink /J. Select one of the five required filenames. Choose a detached fixed
 VHD using an unquoted UTF-8 path, absolute or relative to runos.exe.
 
 ```ini
 [media]
-fixed_disk0=win2k_installed.vhd
+fixed_disk0=media\win2k_installed.vhd
 fixed_disk0_mode=overlay
 ```
 
@@ -106,6 +106,9 @@ appear briefly before fullscreen. Ctrl+Alt+F still toggles fullscreen.
 Console shows guest text and its cursor. While Window displays the running
 guest, Console shows only RunOS, the build timestamp and hotkeys. The
 monitor is available after pause. Guest APM or ACPI S5 power off closes RunOS automatically.
+Click Window **X** to press the virtual ACPI power button. Windows can
+ask to save work or ignore the button. Without an enabled button
+(for example DOS), X pauses. Use Ctrl+Alt+P for manual control.
 Use **Ctrl+Alt+I** to switch between Console and Window in 80x25 text mode and **Ctrl+Alt+D** to send
 Ctrl+Alt+Delete to the guest (this may restart DOS). **Ctrl+Alt+M** releases
 Window mouse capture and has no effect in Console.
