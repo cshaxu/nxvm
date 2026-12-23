@@ -88,7 +88,22 @@ No scope change to active RunOS tasks. Closed by this correction.
 
 ## Status
 
-No active T. No successor admitted.
+## Active packet
+
+### M1 T26 S6 RunVBE identity
+
+Identifier Mode: Corrective. Owner approves the complete display naming
+change at 0808281c8 after S5, no successor. See [NT5 recognition](../history/M1-T26-devices-proposal.md#nt5-hardware-recognition)
+and [S5](../history/M1-T26-devices.md#s5-inbox-display).
+P1 admit, P2 RunOS driver, firmware, tools, tests and preview, P3 installed
+identity and evidence. Rename the display and kit to RunVBE. Keep RunGuest,
+PCI identity, VBE services, mapping and behavior. Review active references,
+old installs and cleanup. Follow guide and shared rules. No shared changes,
+new systems or driver models. Check Windows x64 RunOS Large only, x86 guest
+kit, Overlay upgrades before authorized installed updates, cold boots and
+resize on both guests, status, hashes, timing, seven gates and remote.
+Use five disks, no backups. Stop on wrong media, uncertain identity, failed
+upgrade or less than 275 GiB free. Retain original historical records.
 
 | Task | Disposition |
 | --- | --- |
