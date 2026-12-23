@@ -73,7 +73,26 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-None.
+### M5 T608 S10 platform and window ownership
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after T608 S9 f1e2666f5. Owner priority ahead of pending candidates. |
+| Admission And Approval | Owner approved exact peer synchronization after RunOS T25 closure. |
+| Objective | P1 admission, P2 Shared snapshot, P3 pin, receiver changes by owner, delivery and evidence. |
+| Non-goals | No local patches inside the eight roots, unrelated features or Linux builds. |
+| Reference Baseline | 281e035d9 and [S9](../history/M5-T608-viewport.md#s9-peer-contract-refresh). |
+| Candidate Proposal | [Viewport contract](../history/M5-T608-viewport-proposal.md). |
+| Files And ABI Surface | SoftPC main e6645bad2d6f30c47a376dd0db6b09e8cb1ddc42. Matched source and tests for Lib, Emulator, Debug and IBM PC. Rebuild receivers of publisher, viewport, storage and input contracts. |
+| Applicable Rules | [Guide](../README.md), contributing, execution, architecture, coding, documentation and source policy. |
+| Verification | Tree and manifest equality, receiver sweep, Windows full dual width and all default integrations. |
+| Expected Markers | Console binding, input, frame ownership, PCM lifecycle, storage and product checks. |
+| Asset Needs | Existing media only. Stable slots and 275 GiB free floor. |
+| Reporting Requirements | Seven checks, tree identities, timing, receipts, cleanup and verified remote. |
+| Stop Conditions | Incompatible contract, unreviewed drift, space pressure or failed verification. |
+| Exit Criteria | 17 releases and RunOS preview verified, audit delivered and clean master. |
+| Original Owner Request | Audit and import the latest eight SoftPC roots verbatim. |
+| Similar-Issue Sweep | Native platform adapters, consumers, test doubles, registrations and manifests. |.
 
 ## Status
 
