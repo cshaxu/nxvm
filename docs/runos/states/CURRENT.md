@@ -80,6 +80,8 @@ structure, links and whitespace required before push.
 
 ### M1 T25 S27 notification delivery
 
+[Closed](../history/M1-T25-native.md#s27-notification-delivery) after P3 3e6ae3fe0.
+
 Identifier Mode: Continuing after cb0f0c84c. Owner resumes S27 and S28.
 P1 admit, instrument delivery in installed Overlay, repair proven causes,
 verify both guests and publish affected artifacts, record decision.

@@ -2016,3 +2016,52 @@ remain unqualified. No extrapolation from one sequence, no waiver
 and no successor admission. Any driver notification replacement must
 first prove lifetime, Windows 2000 compatibility, Overlay operation
 and an authorized installed-kit transition.
+
+## S27 notification delivery
+
+P1 439e676eb, P2 944d74452 and P3 3e6ae3fe0. In an XP Overlay
+trace the interrupt acknowledgement, DPC, worker queue, worker entry
+and beginning of the registry write followed the last viewport at
+0.81, 1.24, 1.33, 1.49 and 1.64 ms. ZwSetValueKey returned at
+829.47 ms. Mode set followed at 858.20 ms. This explains the long
+notification in that sample, not every possible desktop delay.
+
+No traces shipped. A passive writer sends the packed size through
+a system-write local mailslot. Startup and older listeners retain
+the registry path. No new polling, guest OS detection or host ABI.
+The single worker owns the startup hint. The helper drains pending
+sizes and cancels outstanding IO before exit. The in-guest check is
+opt-in, reuses the kit and verifies actual bytes and desktop state.
+
+Both guests passed Overlay before owner-authorized direct replacement
+without backups, restart and S5. Direct exit codes zero. XP uses
+its actual system directory, not an assumed C drive. Fixed temporary
+installer staging outside Startup. One diagnostic exceeded the 12 MiB
+slot limit at 13.61 MiB and was cleared. Stayed above 275 GiB free.
+First cold check mistyped a semicolon instead of a colon. Corrected
+Shift and repeated only the cold probe. Both checked the installed
+driver and helper byte for byte, retired hint zero and 824 by 616,
+capture active, S5 and exit zero. Overlay hashes stable after update:
+
+- SP2 6721b1aea1367ba0ff8be7b2775b5245a6a278f510e3d749c4b9234412aa4b40
+- XP 221123a0ef130ca3c80795ea524b7e2c9301be4311e6641c4e990a0435f76898
+- SYS c028ca96804b78ea7a3fef957f8670da10d68b7246a1f1acdf3253c69827c437
+- EXE helper 8c4d01a8f352d880e274de1de69567fadee246d03a0ecb1ea3323b4c27fe2ab6
+
+Cold probe on the S24 host with the final add-ons. Last large repaint
+in ms (>40000 changed pixels, excluding small tray changes), drag,
+maximize, restore, fullscreen, window, burst respectively. XP 87.3,
+103.6, 83.7, 109.0, 85.6, 336.9. SP2 89.3, 80.2, 72.2, 80.1, 86.0,
+84.0. XP burst first large repaint 41.3 vs S25 922.1. Earlier kit
+Overlay burst last large change 400 ms and last visible change
+460.6 vs 984.7. Variation remains. No tail percentile claim.
+
+Windows run-4264ec86-e2ae-46bf-a7eb-4072ace71cf7 passed all 30 including
+21 RunOS integrations, 44.056 s wall, build 12.781, tests 20.118.
+Eight trees and 329 entries verified. Published 772828 bytes
+5683b43b00126aa663d8f5fe6a94cfb8adaf7cc8e8b34d812e7f85ccd2ac53cb.
+Production +101/-24, tests +60/-1, tools +11/-2. No duplicate
+desktop policy or redundant validation, direct dependency on NT
+facilities, separate bootstrap and transport, bounded per-message
+work and matching integration probe. Removed the 19 cold slot files.
+S26 performance and reliability holds continue.
