@@ -1315,7 +1315,9 @@ lib_status whp_store_next(whp_store *store, WHV_PARTITION_HANDLE partition,
     lib_status status = store->kind == STORE_SCALAR ?
         scalar_transfer(store, partition, map, devices, owner, completed) :
         transfer(store, map, devices, owner, completed);
-    if (price && *completed && store->code_count + store->used >= pages + 9u) {
+    /* An eight-page PAE tail already costs several native round trips.
+     * Keep shorter walks eligible and relearn after the bounded cooldown. */
+    if (price && *completed && store->code_count + store->used >= pages + 8u) {
         origin->costly_ip = cursor;
         origin->costly_remaining = (lib_u16)available;
         origin->cooldown = 31u;

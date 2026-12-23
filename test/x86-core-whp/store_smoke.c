@@ -1174,6 +1174,30 @@ static void port_budget(x86_core_memory_map *map, lib_u8 *ram, lib_bool real)
     for (lib_u32 i = 0u; i < 3u; ++i) lib_test_assert(next(&s, map));
     lib_test_assert(!next(&s, map) && !origin->penalty && !s.delay[s.site]);
     lib_test_assert(transfers == 9u && completions == 9u);
+
+    /* Eight new PAE proofs after a productive prefix. The first pass
+     * commits the last IN. On replay leave the entire tail to the VP. */
+    s = (whp_store){.bus = &bus};
+    lib_memory_set(ram + 0x201u, 0xec, 8u);
+    lib_u32 offset = 0x209u;
+    for (lib_u32 page = 8u; page < 16u; ++page) {
+        const lib_u32 source = page << 12;
+        const lib_u32 entry = source | 0x23u;
+        lib_memory_copy(ram + 0x7000u + page * 8u, &entry, sizeof(entry));
+        ram[offset++] = 0xa1u; /* MOV EAX, moffs32 */
+        lib_memory_copy(ram + offset, &source, sizeof(source));
+        offset += sizeof(source);
+    }
+    ram[offset++] = 0xecu;
+    for (lib_u32 pass = 0; pass < 2u; ++pass) {
+        registers[IP].Reg64 = 0x201u;
+        whp_store_observe(&s, &event);
+        for (lib_u32 i = 0; i < 8u; ++i) lib_test_assert(next(&s, map));
+        lib_test_assert(next(&s, map) == (pass == 0u));
+        lib_test_assert(registers[IP].Reg32 == (pass ? 0x209u : offset));
+    }
+    lib_test_assert(transfers == 26u && completions == 26u);
+    lib_memory_set(ram + 0x7040u, 0, 64u);
 }
 
 static void pae(x86_core_memory_map *map, lib_u32 *ram)
