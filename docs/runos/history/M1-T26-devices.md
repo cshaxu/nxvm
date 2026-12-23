@@ -26,3 +26,15 @@ remain cumulative at owner direction.
 Continuing after S1. Implement COM1 and SPP with truthful ACPI
 resources. Keep the shared UART, no external peripherals attached.
 Test actual port behavior, clean reboot and binding. No service changes.
+
+## S3 functional traffic
+
+S2 P1 f0b9c22a3 corrected the active packet chronology. The candidate
+uses the existing UART on IRQ4 and a disconnected SPP latch. The
+first SP2 trial stopped with C2 after the new AML Scope counted one
+extra byte. Corrected its package length and added a boundary assertion.
+At 800x600 both installed Overlays then bound PNP0501 and PNP0400
+through Microsoft msports.inf with no problem codes (57 SP2 and 69 XP).
+No service edits or new drivers. Continue with real IRQ and port checks,
+guest drawing under disk traffic and re-enumeration. Combine the technical
+commit and preview evidence at S4 per owner direction.
