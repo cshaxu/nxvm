@@ -25,6 +25,26 @@ The concrete component and composition map belongs to the selected product's
 - Product-visible behavior changes require owner approval and before/after
   evidence.
 
+## Peer ownership
+
+For the ten synchronized trees the order from inner to outer is Lib,
+KVM, Emulator, x86-debug, x86-ibmpc, then the consuming App. Order
+constrains direction. Each edge also requires a declared dependency.
+Keep the separate Core and Board graph in each product map.
+
+Never move an outer capability, concept, policy, callback, constant or
+type definition inward to simplify sharing. Types holds neutral values.
+Each component defines the options and operations it implements. Outer
+owners embed those options and supply their own policy at composition.
+Reject mirror types, translation without a semantic change and lower
+headers that know their consumers.
+
+Common logic owns portable behavior and sequencing. Platform providers
+own native resources, calls and failure translation. Keep peer contracts
+symmetric for construction, publication, failure outputs and teardown.
+Apply these boundaries to public and internal includes, build visibility,
+fixtures, checks and documentation as well as production calls.
+
 ## Windows entry ownership
 
 Repository composition owns three thin CMD entries. Shared facilities own

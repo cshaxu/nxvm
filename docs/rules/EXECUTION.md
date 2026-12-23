@@ -7,7 +7,7 @@ is supplementary reusable guidance, not a prerequisite. One subtask is active
 at a time **per product**. Between accepted subtasks, the latest open numeric task may retain
 only its compact progress and has no active packet. Follow the local
 requirement packet and closure audit defined here. For every App and
-Shared task read the [seven review gates](CODING.md#seven-review-gates)
+Shared task read the [eight review gates](CODING.md#eight-review-gates)
 and [verification tiers](#verification-tiers). Before implementation, the
 coordinator creates the one active subtask packet
 in the selected product's `docs/<product>/states/CURRENT.md` as the fixed
@@ -793,7 +793,7 @@ boundary becomes necessary.
 - **P implements.** Follow the coding and architecture standards throughout.
   Inspect the change, fix known defects immediately and select the smallest
   sufficient checks. Preserve the complete delivery and independent review
-  requirements. No routine benchmark, complexity report or seven-item
+  requirements. No routine benchmark, complexity report or eight-item
   checklist per P, helper or development round.
 - **S verifies functionality.** Demonstrate the stage outcome, correctness
   and integration with Large under the exit rules below. Record failures,
@@ -976,7 +976,7 @@ Existing owner-approved exceptions stay scoped to their recorded work.
 
 At numbered T closure review the complete T diff against its starting revision, including tests,
 build wiring and all rounds. In the existing evidence record give each
-of the [seven gates](CODING.md#seven-review-gates) its own verdict, evidence
+of the [eight gates](CODING.md#eight-review-gates) its own verdict, evidence
 location, finding and correction or justified inapplicability. Reconcile
 planned and executed counts, failed or skipped cases, timing and remaining
 risk. A blanket pass, missing evidence or unresolved violation blocks
@@ -984,7 +984,7 @@ closure. After a correction re-establish Large coverage on final inputs
 and update the audit. Self-review complements coordinator review.
 Explicitly address performance, cyclomatic complexity, component and file
 boundaries, simplification, internal and external dependencies, source/test
-correspondence and task execution efficiency in that same review.
+correspondence, execution efficiency and architectural and code symmetry in that same review.
 
 ## Test ownership and execution
 

@@ -11,29 +11,21 @@ The concrete source tree and naming map belongs to the selected product's
 
 ## Seven review gates
 
+Historical anchor. S210 consolidates these obligations into the following review.
+
+## Eight review gates
+
 Apply these standards to all Apps, components, tests and tools throughout
-development. Fix defects when found. Record the seven findings once at
+development. Fix defects when found. Record the eight findings once at
 [task closure](EXECUTION.md#task-audit) against the cumulative numbered
 T diff, including all contributors. P and S reviews focus on delivering
 and verifying the admitted functionality.
 
-1. **No defensive programming.** Identify the owner of each precondition.
-   Validate external input and guest-controlled ranges at the responsible
-   boundary. Handle real allocation, I/O and host failures there. Remove
-   speculative guards, repeated validation of established invariants,
-   impossible-state rejection tests and silent defaults. Preserve required
-   negative tests, capability errors and partial initialization cleanup.
-2. **One-way layers.** Trace changed includes, calls, link dependencies and
-   callbacks against the product composition map and
-   [shared architecture](ARCHITECTURE.md). Check both
-   module edges inside each component and public edges between components.
-   Record added and removed edges and the state owner. Reject cycles,
-   private imports and indirect back edges.
-3. **No redundancy.** Search production, tests and existing shared owners
-   for the same operation. Identify the surviving path and removed code,
-   report size deltas and justify any distinct semantics. Reject duplicate
-   routing, mirrored state, pass-through helpers and unused scaffolding.
-4. **Minimize cyclomatic complexity.** Report before and after per changed
+1. **Measure integrated task performance.** Attach the
+   [task measurements](EXECUTION.md#task-performance) to the same review.
+   Compare matched workloads and variability. Resolve regressions and remove
+   optimizations without evidence of benefit.
+2. **Minimize cyclomatic complexity.** Report before and after per changed
    function, including extracted helpers, the affected path's decision
    count and the highest function score. Fix the counting method and build
    configuration across both revisions. For manual C review count one plus
@@ -41,16 +33,40 @@ and verifying the admitted functionality.
    short-circuit operator. Mark additions and removals explicitly. Remove
    avoidable decisions and explain each increase by required behavior.
    Do not move branches into macros, tables or trivial helpers to lower a score.
-5. **Maximize readability and analyzability.** Trace the normal path and
+3. **Components and files.** Check cohesion and state ownership. Explain
+   splits and merges. Reunite misplaced fragments and separate unrelated work.
+4. **Code simplicity.** Report production and test deltas separately.
+   **No defensive programming.** Identify the owner of each precondition.
+   Validate external input and guest-controlled ranges at the responsible
+   boundary. Handle real allocation, I/O and host failures there. Remove
+   speculative guards, repeated validation of established invariants,
+   impossible-state rejection tests and silent defaults. Preserve required
+   negative tests, capability errors and partial initialization cleanup.
+   **No redundancy.** Search production, tests and existing shared owners
+   for the same operation. Identify the surviving path and removed code,
+   report size deltas and justify any distinct semantics. Reject duplicate
+   routing, mirrored state, pass-through helpers and unused scaffolding.
+   **Maximize readability and analyzability.** Trace the normal path and
    each real failure or teardown path from caller to owner. Check names,
    units, lifetime, state transitions and observable side effects. Cite
    relevant tests and required compiler and static analysis results.
    Resolve ambiguous ownership, hidden mutations and unexplained diagnostics.
-6. **Measure integrated task performance.** Attach the
-   [task measurements](EXECUTION.md#task-performance) to the same review.
-7. **Match tests to source and run each case once.** Use the
+5. **One-way layers.** Trace changed includes, calls, link dependencies and
+   callbacks against the product composition map and
+   [shared architecture](ARCHITECTURE.md). Check both
+   module edges inside each component and public edges between components.
+   Record added and removed edges and the state owner. Reject cycles,
+   private imports and indirect back edges.
+6. **Match tests to source and run each case once.** Use the
    [test plan](EXECUTION.md#test-ownership-and-execution) to prove coverage, unique
-   execution, elapsed time and stop conditions.
+   execution, elapsed time and stop conditions. Check obsolete, missing and misplaced cases,
+   negative controls and registration.
+7. **Execution efficiency.** Reconcile elapsed time, parallel ownership, cache
+   reuse, failed attempts and repeated work. Remove preventable waste.
+8. **Architecture and code consistency and symmetry.** Compare peer
+   contracts, implementations, construction, failure paths, callers and tests
+   against [peer ownership](ARCHITECTURE.md#peer-ownership). Correct
+   unexplained differences and document necessary distinctions.
 
 Use the existing T evidence record. Identify baseline and final revision and
 link its measurements, findings, corrections and verdict. Explain any
