@@ -136,8 +136,8 @@ void probe_matrix(linear_surface *s)
     lib_test_assert(QueryPerformanceFrequency(&frequency));
     lib_c_printf("frequency,%lld\n", frequency.QuadPart);
     kvm_frame_exchange *exchange;
-    lib_test_assert(kvm_frame_exchange_create(&exchange, sizeof(kvm_window_frame_storage),
-        kvm_window_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire, &exchange) == LIB_STATUS_OK);
     lib_test_assert(linear_mode(s, 1920u, 1080u, 32u) == LIB_STATUS_OK);
     lib_test_assert(linear_mode(s, LIB_UINT32_MAX, 2u, 32u) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(s->width == 1920u);

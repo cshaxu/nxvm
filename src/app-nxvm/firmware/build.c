@@ -57,7 +57,7 @@ static lib_status bios_assemble(lib_u8 *image, lib_size *offset, lib_size limit,
         limit > BIOS_BYTES) return LIB_STATUS_LIMIT_EXCEEDED;
     status = lib_storage_file_read_owned(path, 1024u * 1024u, &text, &text_bytes);
     if (status == LIB_STATUS_OK) status = x86_debug_xasm32_assemble_paragraph(text,
-        text_bytes, image + *offset, limit - *offset, &code_bytes, LIB_FALSE);
+        text_bytes, LIB_FALSE, image + *offset, limit - *offset, &code_bytes);
     lib_release(text);
     if (status != LIB_STATUS_OK || code_bytes == 0u) {
         lib_c_fprintf(lib_c_stderr, "Cannot assemble %s: status %d\n", name, status);

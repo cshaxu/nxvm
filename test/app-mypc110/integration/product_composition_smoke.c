@@ -408,7 +408,7 @@ int main(void)
         lib_test_assert(lib_storage_file_writer_write(writer, zeroes, sizeof(zeroes)) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
         lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &paused) == LIB_STATUS_OK);
-        lib_test_assert(emulator_machine_create(&executor, &machine.composition.driver) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_create(&machine.composition.driver, &executor) == LIB_STATUS_OK);
         lib_test_assert(machine.composition.bind(machine.composition.machine, executor) == LIB_STATUS_OK);
         lib_test_assert(binding.configure_extensions(binding.context, &machine, &extensions) == LIB_STATUS_OK);
         lib_test_assert(x86_ibmpc_product_command_provider_initialize(&command, executor,

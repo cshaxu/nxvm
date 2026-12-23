@@ -181,8 +181,8 @@ void probe_window(linear_surface *surface)
         .request_wake = notify, .set_heartbeat = heartbeat, .set_executor_callback = install,
         .deliver_input = deliver, .copy_frame = copy
     };
-    lib_test_assert(kvm_window_create(&s.window, &options) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&s.machine, &driver) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&options, &s.window) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, &s.machine) == LIB_STATUS_OK);
     emulator_machine_set_frame_sink(s.machine, publish, &s);
     lib_test_assert(emulator_machine_start(s.machine));
     consume(&s);
