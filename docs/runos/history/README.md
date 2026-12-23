@@ -65,3 +65,5 @@ documentation scope does not change or requalify the T5 executable.
 [M1 T25](M1-T25-native.md#t25-closure) - VGA, VBE and RunVid. [Display proposal](M1-T25-native-proposal.md).
 
 [M1 T26 device qualification](M1-T26-devices.md) closed.
+
+[M1 T27 interactive console](M1-T27-console.md).

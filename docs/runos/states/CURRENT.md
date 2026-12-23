@@ -94,7 +94,7 @@ No scope change to active RunOS tasks. Closed by this correction.
 
 Identifier Mode: New. Owner approved product UI after T26 at 3e06e62c5.
 [Proposal](../proposals/m1-console.md) and [record](../history/M1-T27-console.md).
-P1 admit, P2 implement and publish, P3 review and close. Follow product
+P1 admit, P2 link the proposal and history, P3 implement and publish, P4 review and close. Follow product
 guide, UI, architecture, coding, execution and disk rules. Scope RunOS
 product configuration, controls, matching Windows tests and documentation.
 Keep guest text and cursor, Window input and hotkeys. No interactive

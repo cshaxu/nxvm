@@ -87,10 +87,11 @@ separate graphical progress from idle cost. Recheck the legacy profile at each e
 9. **[T25 display closed](../history/M1-T25-native.md#t25-closure).** VGA, VBE and RunVid through S28.
    See [follow-up conditions](../states/TODO.md#t25-display-follow-up).
 10. **[T26 NT5 device recognition](../history/M1-T26-devices.md#s4-release-evidence).** Both installed profiles qualified.
-11. **Windows 2000 and XP performance.** Use [matched trials](PERFORMANCE.md#qualification-gates)
+11. **[T27 interactive console](../history/M1-T27-console.md).** Keep Window help and guest text separate.
+12. **Windows 2000 and XP performance.** Use [matched trials](PERFORMANCE.md#qualification-gates)
    per guest for CPU, RAM, storage, display, idle and interaction.
    Isolate bottlenecks, remeasure fixes and publish remaining limits.
-12. **M1 acceptance.** Recheck DOS and both Windows profiles, stability,
+13. **M1 acceptance.** Recheck DOS and both Windows profiles, stability,
    timekeeping, controls, disk integrity and recovery. Reconcile evidence
    and all seven review gates, verify the manual preview and document gaps.
    Block closure on missing required guest checks or unexplained regressions.
