@@ -68,9 +68,9 @@ static void drain_deadline(runos_engine *engine)
 
 static base_sync_wait_result wait_halted(runos_engine *engine)
 {
-    const lib_u32 delay = runos_frame_wait_ms(&engine->clock);
-    if (!engine->timer) return base_sync_event_wait(engine->wake, delay);
-    if (!arm_deadline(engine, delay * 1000u)) return BASE_SYNC_WAIT_FAULT;
+    const lib_u32 delay = runos_frame_wait_us(&engine->clock);
+    if (!engine->timer) return base_sync_event_wait(engine->wake, (delay + 999u) / 1000u);
+    if (!arm_deadline(engine, delay)) return BASE_SYNC_WAIT_FAULT;
     base_sync_event *events[] = {engine->wake, engine->elapsed};
     lib_u32 index;
     const base_sync_wait_result wait = base_sync_wait_any(events, 2u, LIB_NULL,
@@ -171,16 +171,17 @@ static lib_bool run(void *context)
         x86_core_machine_run_result result = {0};
         /* A busy VP may outlive the next device edge on a coarse host
          * timer. Use the same deadline as HLT, capped for pending input. */
-        const lib_u32 delay = engine->clock.motion_frames ? 1u : runos_frame_wait_ms(&engine->clock);
+        lib_u32 delay = runos_frame_wait_us(&engine->clock);
+        if (engine->clock.motion_frames && delay > 1000u) delay = 1000u;
         /* Amortize partition clock transitions until the next edge.
          * Core still caps individual VP entries at 1 ms. DMA, input
          * and stop yield early. Retain polling without a wake timer. */
-        const lib_u32 span = engine->timer && delay ? (delay > 4u ? 4u : delay) : 1u;
+        const lib_u32 span = engine->timer && delay ? (delay > 4000u ? 4000u : delay) : 1000u;
         /* A DMA write needs one real VP slice before completion. Wake a
          * blocked VP at that same deadline, even without a display edge. */
         const lib_bool writing = engine->ide.write_phase == RUNOS_WRITE_SLICE;
-        const lib_u32 budget_us = writing ? 100u : span * 1000u;
-        const lib_u32 wake_us = writing ? budget_us : delay * 1000u;
+        const lib_u32 budget_us = writing ? 100u : span;
+        const lib_u32 wake_us = writing ? budget_us : delay;
         const x86_core_machine_run_budget slice = {
             .ticks = budget_us * (RUNOS_TICKS_PER_SECOND / 1000000u)
         };

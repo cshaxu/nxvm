@@ -19,10 +19,28 @@ static void capture(kvm_frame_exchange *frames, lib_bool expected)
     lib_test_assert(runos_frame_current(frames, writer));
 }
 
+static void handoff(void)
+{
+    runos_heartbeat clock = {0};
+    lib_test_assert(runos_frame_due(&clock, RUNOS_FRAME_NS));
+    lib_test_assert(runos_vga_transition(&clock, LIB_STATUS_UNSUPPORTED));
+    clock.target_ticks = RUNOS_FRAME_NS - 1u;
+    lib_test_assert(runos_vga_transition(&clock, LIB_STATUS_UNSUPPORTED));
+    ++clock.target_ticks;
+    lib_test_assert(runos_frame_due(&clock, RUNOS_FRAME_NS));
+    lib_test_assert(!runos_vga_transition(&clock, LIB_STATUS_UNSUPPORTED));
+    lib_test_assert(!runos_vga_transition(&clock, LIB_STATUS_OK));
+    lib_test_assert(runos_vga_transition(&clock, LIB_STATUS_UNSUPPORTED));
+    lib_test_assert(!runos_vga_transition(&clock, LIB_STATUS_IO_ERROR));
+}
+
 static void viewport(void)
 {
     runos_heartbeat clock = {0};
     lib_test_assert(!runos_viewport_ready(&clock, LIB_TRUE));
+    clock.wait_us = 10000u;
+    clock.target_ticks = RUNOS_FRAME_NS - 1500100u;
+    lib_test_assert(runos_frame_wait_us(&clock) == 1501u);
     clock.target_ticks = RUNOS_FRAME_NS - 1u;
     lib_test_assert(!runos_viewport_ready(&clock, LIB_TRUE));
     ++clock.target_ticks;
@@ -35,14 +53,14 @@ static void viewport(void)
 
 static void pacing(void)
 {
-    runos_heartbeat clock = {.wait_ms = 10u};
+    runos_heartbeat clock = {.wait_us = 10000u};
     lib_test_assert(runos_frame_due(&clock, RUNOS_FRAME_NS));
     clock.target_ticks = 15000000u;
-    lib_test_assert(!runos_frame_due(&clock, RUNOS_FRAME_NS) && runos_frame_wait_ms(&clock) == 10u);
+    lib_test_assert(!runos_frame_due(&clock, RUNOS_FRAME_NS) && runos_frame_wait_us(&clock) == 10000u);
     clock.motion_frames = 2u;
-    lib_test_assert(runos_frame_wait_ms(&clock) == 2u);
-    clock.wait_ms = 1u;
-    lib_test_assert(runos_frame_wait_ms(&clock) == 1u);
+    lib_test_assert(runos_frame_wait_us(&clock) == 1667u);
+    clock.wait_us = 1000u;
+    lib_test_assert(runos_frame_wait_us(&clock) == 1000u);
     clock.target_ticks = 20000000u;
     lib_test_assert(runos_frame_due(&clock, RUNOS_FRAME_NS) && clock.next_video == 33333334u);
     clock.target_ticks = 99000000u;
@@ -52,28 +70,29 @@ static void pacing(void)
 
 static void keyboard_pacing(void)
 {
-    runos_heartbeat clock = {.wait_ms = 10u};
+    runos_heartbeat clock = {.wait_us = 10000u};
     lib_test_assert(runos_frame_due(&clock, RUNOS_FRAME_NS));
     runos_key_activity(&clock);
-    lib_test_assert(clock.wait_ms == 1u);
-    clock.wait_ms = 10u;
+    lib_test_assert(clock.wait_us == 1000u);
+    clock.wait_us = 10000u;
     clock.target_ticks = 3000000u;
     runos_key_activity(&clock);
-    lib_test_assert(!runos_frame_due(&clock, RUNOS_FRAME_NS) && runos_frame_wait_ms(&clock) == 1u);
-    clock.wait_ms = 10u; /* Device deadline after the serial edge. */
+    lib_test_assert(!runos_frame_due(&clock, RUNOS_FRAME_NS) && runos_frame_wait_us(&clock) == 1000u);
+    clock.wait_us = 10000u; /* Device deadline after the serial edge. */
     clock.target_ticks = 4000000u;
     lib_test_assert(runos_frame_due(&clock, RUNOS_FRAME_NS) && !runos_frame_due(&clock, RUNOS_FRAME_NS));
-    lib_test_assert(clock.next_video == 16666667u && runos_frame_wait_ms(&clock) == 4u);
+    lib_test_assert(clock.next_video == 16666667u && runos_frame_wait_us(&clock) == 4000u);
     clock.target_ticks = 16666667u;
     lib_test_assert(runos_frame_due(&clock, RUNOS_FRAME_NS) && clock.next_video == 33333334u);
     clock.target_ticks = 35000000u;
-    lib_test_assert(runos_frame_due(&clock, RUNOS_FRAME_NS) && runos_frame_wait_ms(&clock) == 10u);
+    lib_test_assert(runos_frame_due(&clock, RUNOS_FRAME_NS) && runos_frame_wait_us(&clock) == 10000u);
     clock.target_ticks = 40000000u;
     lib_test_assert(!runos_frame_due(&clock, RUNOS_FRAME_NS));
 }
 
 int main(void)
 {
+    handoff();
     viewport();
     pacing();
     keyboard_pacing();

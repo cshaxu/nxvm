@@ -19,12 +19,13 @@ typedef struct runos_heartbeat {
     lib_u64 target_ticks;
     lib_u64 next_video;
     lib_u64 viewport_due;
+    lib_u64 vga_retry;
     lib_u64 next_key_frame, key_until;
     lib_u8 motion_frames;
     lib_u64 cpu_anchor;
     lib_u64 cpu_active;
     lib_bool cpu_unavailable;
-    lib_u32 wait_ms;
+    lib_u32 wait_us;
     lib_bool enabled;
     lib_status status;
 } runos_heartbeat;
@@ -73,7 +74,8 @@ emulator_machine_driver runos_driver(runos_engine *engine);
 lib_bool runos_viewport_ready(runos_heartbeat *clock, lib_bool changed);
 void runos_key_activity(runos_heartbeat *clock);
 lib_bool runos_frame_due(runos_heartbeat *clock, lib_u32 period);
-lib_u32 runos_frame_wait_ms(const runos_heartbeat *clock);
+lib_u32 runos_frame_wait_us(const runos_heartbeat *clock);
+lib_bool runos_vga_transition(runos_heartbeat *clock, lib_status capture);
 lib_bool runos_frame_current(kvm_frame_exchange *frames, const kvm_window_frame_storage *writer);
 lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *writer,
     const runos_raster *view, lib_bool *produced);

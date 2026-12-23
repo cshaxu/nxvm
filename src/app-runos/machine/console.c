@@ -75,6 +75,7 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     if (retrace) runos_display_retrace(&engine->display);
     runos_raster raster;
     if (engine->host && runos_display_raster(&engine->display, &raster)) {
+        engine->clock.vga_retry = 0;
         engine->indexed_frame = LIB_NULL;
         if (raster.palette) {
             const lib_status copy = x86_nxvm_board_copy_vga_palette(engine->board,
@@ -95,6 +96,7 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     if (refresh && indexed_current(engine, view)) return LIB_STATUS_OK;
     engine->indexed_frame = LIB_NULL;
     lib_status status = x86_nxvm_board_capture_display_snapshot(engine->board, &snapshot);
+    if (runos_vga_transition(&engine->clock, status)) return LIB_STATUS_OK;
     if (status != LIB_STATUS_OK) return frame_error(engine, "VGA snapshot", status);
     const lib_bool pixels = engine->host && snapshot.kind == X86_VIDEO_KIND_TEXT &&
         snapshot.columns == 80u && snapshot.rows == 25u && view;

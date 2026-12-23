@@ -78,14 +78,15 @@ lib_status runos_settle(runos_engine *engine)
         if (status != LIB_STATUS_OK) return status;
     }
 
-    clock->wait_ms = RUNOS_MAX_WAIT_MS;
+    clock->wait_us = RUNOS_MAX_WAIT_MS * 1000u;
     if (!time.next_deadline_valid) return LIB_STATUS_OK;
     if (time.next_deadline_tick <= clock->target_ticks) {
-        clock->wait_ms = 1u;
+        /* One short VP opportunity before servicing the overdue edge. */
+        clock->wait_us = 100u;
         return LIB_STATUS_OK;
     }
     const lib_u64 delay = time.next_deadline_tick - clock->target_ticks;
     if (delay < RUNOS_MAX_WAIT_MS * TICKS_PER_MS)
-        clock->wait_ms = (lib_u32)((delay + TICKS_PER_MS - 1u) / TICKS_PER_MS);
+        clock->wait_us = (lib_u32)((delay + 999u) / 1000u);
     return LIB_STATUS_OK;
 }

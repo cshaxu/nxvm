@@ -172,7 +172,7 @@ static void exercise(lib_bool halt, lib_bool audit)
         lib_test_assert(!beats);
         engine.halted = LIB_TRUE;
         lib_test_assert(runos_settle(&engine) == LIB_STATUS_OK);
-        lib_test_assert(beats == 1u && !engine.halted && engine.clock.wait_ms == 1u);
+        lib_test_assert(beats == 1u && !engine.halted && engine.clock.wait_us == 100u);
         runos_heartbeat_set(&engine.clock, LIB_FALSE);
     }
     const emulator_machine_driver driver = runos_driver(&engine);
