@@ -1,3 +1,4 @@
+#include "lib/kvm-base/window_frame_interface.h"
 #include "lib/types/memory_interface.h"
 #include "app-myob300/ob300_board_interface.h"
 #include "app-myob300/ob300_card.h"

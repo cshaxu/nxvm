@@ -12,7 +12,7 @@ static lib_status write_bytes(const char *path, const void *bytes, lib_size coun
         LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer);
     if (status == LIB_STATUS_OK) status = lib_storage_file_writer_write(writer, bytes, count);
     if (writer != LIB_NULL) {
-        lib_status close_status = lib_storage_file_writer_close(writer);
+        lib_status close_status = lib_storage_file_writer_close(&writer);
         if (status == LIB_STATUS_OK) status = close_status;
     }
     return status;

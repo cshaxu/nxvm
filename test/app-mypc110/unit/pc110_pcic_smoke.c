@@ -167,24 +167,24 @@ static int memory_card_smoke(x86_core_machine *machine, mypc110_pcic *pcic, lib_
         actual != data;
     data = 0xa5u;
     failed |= x86_core_machine_memory_write(machine, 0xc0000u, &data, 1u) != LIB_STATUS_OK ||
-        lib_storage_medium_read_at(common, 0u, &actual, 1u) != LIB_STATUS_OK || actual != data;
+        lib_storage_medium_read_at(common, 0u, 1u, &actual) != LIB_STATUS_OK || actual != data;
     {
         const lib_u8 pair[2] = {0x81u, 0x82u};
         lib_u8 observed[2] = {0u, 0u};
         failed |= x86_core_machine_memory_write(machine, 0xc0fffu, pair, 2u) != LIB_STATUS_OK ||
             x86_core_machine_memory_read(machine, 0xc0fffu, observed, 2u) != LIB_STATUS_OK ||
             lib_memory_compare(pair, observed, 2u) != 0 || lower[0x1000u] != pair[1] ||
-            lib_storage_medium_read_at(common, 0xfffu, &actual, 1u) != LIB_STATUS_OK || actual != pair[0];
+            lib_storage_medium_read_at(common, 0xfffu, 1u, &actual) != LIB_STATUS_OK || actual != pair[0];
     }
     failed |= !write_register(machine, 0x15u, 0x7fu) ||
         x86_core_machine_memory_read(machine, 0xc0000u, &actual, 1u) != LIB_STATUS_OK || actual != 0u;
     data = 0x33u;
     failed |= x86_core_machine_memory_write(machine, 0xc0000u, &data, 1u) != LIB_STATUS_OK ||
-        lib_storage_medium_read_at(attribute, 0u, &actual, 1u) != LIB_STATUS_OK || actual != data;
+        lib_storage_medium_read_at(attribute, 0u, 1u, &actual) != LIB_STATUS_OK || actual != data;
     failed |= !write_register(machine, 0x15u, 0xffu);
     data = 0x44u;
     failed |= x86_core_machine_memory_write(machine, 0xc0000u, &data, 1u) != LIB_STATUS_OK ||
-        lib_storage_medium_read_at(attribute, 0u, &actual, 1u) != LIB_STATUS_OK || actual != 0x33u;
+        lib_storage_medium_read_at(attribute, 0u, 1u, &actual) != LIB_STATUS_OK || actual != 0x33u;
     {
         const x86_rb5c396_slot_inputs absent = {0};
         const x86_rb5c396_slot_inputs present = {.card_present = LIB_TRUE, .ready = LIB_TRUE};
@@ -206,7 +206,7 @@ static int memory_card_smoke(x86_core_machine *machine, mypc110_pcic *pcic, lib_
         x86_core_machine_memory_read(machine, 0xd0000u, &actual, 1u) != LIB_STATUS_OK || actual != data;
     data = 0x99u;
     failed |= x86_core_machine_memory_write(machine, 0xd0000u, &data, 1u) != LIB_STATUS_OK ||
-        lib_storage_medium_read_at(second, 0u, &actual, 1u) != LIB_STATUS_OK || actual != 0x77u;
+        lib_storage_medium_read_at(second, 0u, 1u, &actual) != LIB_STATUS_OK || actual != 0x77u;
     mypc110_pcic_reset(pcic);
     failed |= pcic->range_bytes != 0u ||
         x86_core_machine_memory_read(machine, 0xc0000u, &actual, 1u) != LIB_STATUS_OK ||

@@ -1,3 +1,4 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "probe.h"
 #include "emulator/machine/machine_interface.h"
@@ -8,6 +9,7 @@ typedef struct session {
     linear_surface *surface;
     emulator_machine *machine;
     kvm_window *window;
+    kvm_frame_exchange *frames;
     emulator_machine_executor_callback callback;
     void *context;
     HANDLE wake, published, ack;
@@ -91,7 +93,7 @@ static void publish(void *owner, lib_u32 sequence, lib_bool graphics, lib_u32 ge
     lib_test_assert(graphics && sequence == s->sequence + 1u && generation);
     s->sequence = sequence;
     lib_test_assert(kvm_window_publish_frame(s->window,
-        emulator_machine_frame_exchange(s->machine)) == LIB_STATUS_OK);
+        s->frames) == LIB_STATUS_OK);
     lib_test_assert(SetEvent(s->published));
 }
 
@@ -182,7 +184,10 @@ void probe_window(linear_surface *surface)
         .deliver_input = deliver, .copy_frame = copy
     };
     lib_test_assert(kvm_window_create(&options, &s.window) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&driver, &s.machine) == LIB_STATUS_OK);
+    kvm_publisher publisher;
+    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    s.frames = publisher.frames;
+    lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &s.machine) == LIB_STATUS_OK);
     emulator_machine_set_frame_sink(s.machine, publish, &s);
     lib_test_assert(emulator_machine_start(s.machine));
     consume(&s);
@@ -210,5 +215,6 @@ void probe_window(linear_surface *surface)
     lib_test_assert(emulator_machine_shutdown(s.machine) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_destroy(s.window) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(s.machine) == LIB_STATUS_OK);
+    kvm_publisher_dispose(&publisher);
     lib_test_assert(CloseHandle(s.wake) && CloseHandle(s.published) && CloseHandle(s.ack));
 }

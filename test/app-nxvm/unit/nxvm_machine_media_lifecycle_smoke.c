@@ -25,7 +25,7 @@ static lib_i32 vm_machine_media_create_floppy(const char *path)
         }
         remaining -= chunk;
     }
-    if (lib_storage_file_writer_close(writer) != LIB_STATUS_OK) failed = 1;
+    if (lib_storage_file_writer_close(&writer) != LIB_STATUS_OK) failed = 1;
     if (failed) (void)lib_c_remove(path);
     return failed ? -1 : 0;
 }
@@ -43,8 +43,8 @@ lib_i32 main(void)
 
     if (vm_machine_media_create_floppy(floppy_path) != 0) return 1;
     if (vm_test_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || vm_test_emulator_machine_bind(session) != LIB_STATUS_OK) {
-        vm_test_emulator_machine_unbind(session);
+        session == LIB_NULL || vm_test_emulator_machine_bind(session, &vm_test_publisher) != LIB_STATUS_OK) {
+        vm_test_emulator_machine_unbind(session, &vm_test_publisher);
         x86_nxvm_machine_destroy(session);
         (void)lib_c_remove(floppy_path);
         return 1;
@@ -55,7 +55,7 @@ lib_i32 main(void)
         x86_nxvm_machine_get_information(session, &information) != LIB_STATUS_OK ||
         !information.floppy_media_inserted || information.floppy_image_bytes != 1440u * 1024u ||
         !information.fixed_disk_present;
-    vm_test_emulator_machine_unbind(session);
+    vm_test_emulator_machine_unbind(session, &vm_test_publisher);
     failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     (void)lib_c_remove(floppy_path);
     if (failed) return 1;

@@ -227,7 +227,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (status == LIB_STATUS_OK) status = lib_storage_file_writer_write(writer,
         image, BIOS_BYTES);
     if (writer != LIB_NULL) {
-        lib_status closed = lib_storage_file_writer_close(writer);
+        lib_status closed = lib_storage_file_writer_close(&writer);
         if (status == LIB_STATUS_OK) status = closed;
     }
     lib_release(image);

@@ -117,7 +117,7 @@ lib_i32 main(void)
             LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) != LIB_STATUS_OK ||
         lib_storage_file_writer_write(writer, protected_image,
             sizeof(protected_image)) != LIB_STATUS_OK) goto done;
-    if (lib_storage_file_writer_close(writer) != LIB_STATUS_OK) {
+    if (lib_storage_file_writer_close(&writer) != LIB_STATUS_OK) {
         writer = LIB_NULL;
         goto done;
     }
@@ -152,7 +152,7 @@ lib_i32 main(void)
         result[0] != TEST_FDC_ST0_NORMAL) goto done;
     failed = 0;
 done:
-    if (writer != LIB_NULL) (void)lib_storage_file_writer_close(writer);
+    if (writer != LIB_NULL) (void)lib_storage_file_writer_close(&writer);
     failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     (void)remove(protected_path);
     if (failed) {

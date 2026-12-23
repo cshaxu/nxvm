@@ -15,7 +15,7 @@ lib_status mypc110_cmos_load(const char *path, lib_u8 *image, lib_bool *present)
     /* Create an empty first-run file without truncating an existing image.
      * Open failures remain failures; they are not interpreted as absence. */
     status = lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_APPEND, &writer);
-    if (status == LIB_STATUS_OK) status = lib_storage_file_writer_close(writer);
+    if (status == LIB_STATUS_OK) status = lib_storage_file_writer_close(&writer);
     if (status == LIB_STATUS_OK)
         status = lib_storage_file_read_owned(path, X86_NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES,
             &bytes, &count);
@@ -54,7 +54,7 @@ lib_status mypc110_cmos_save_image(const char *path, const lib_u8 *image)
         status = lib_storage_file_writer_write(writer, image,
             X86_NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES);
     if (writer != LIB_NULL) {
-        const lib_status close_status = lib_storage_file_writer_close(writer);
+        const lib_status close_status = lib_storage_file_writer_close(&writer);
         if (status == LIB_STATUS_OK) status = close_status;
     }
     return status;

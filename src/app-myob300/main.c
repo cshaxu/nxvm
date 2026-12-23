@@ -22,7 +22,7 @@ static lib_status myob300_product_load_cmos(x86_nxvm_machine_construction *out)
     if (status == LIB_STATUS_OK)
         status = lib_storage_file_writer_open((const char *)path,
             LIB_STORAGE_FILE_WRITER_APPEND, &file);
-    if (status == LIB_STATUS_OK) status = lib_storage_file_writer_close(file);
+    if (status == LIB_STATUS_OK) status = lib_storage_file_writer_close(&file);
     if (status == LIB_STATUS_OK)
         status = lib_storage_file_read_owned((const char *)path,
             sizeof(out->cmos_seed), &image, &bytes);
@@ -57,7 +57,7 @@ static lib_status myob300_product_save_cmos(void *context, x86_nxvm_machine *mac
             LIB_STORAGE_FILE_WRITER_TRUNCATE, &file);
     if (status == LIB_STATUS_OK) status = lib_storage_file_writer_write(file, image, sizeof(image));
     if (file != LIB_NULL) {
-        const lib_status close_status = lib_storage_file_writer_close(file);
+        const lib_status close_status = lib_storage_file_writer_close(&file);
         if (status == LIB_STATUS_OK) status = close_status;
     }
     if (status != LIB_STATUS_OK)

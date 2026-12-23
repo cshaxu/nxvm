@@ -11,8 +11,8 @@
 #include "lib/base/sync_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/types/file_interface.h"
-#include "lib/kvm-console/frame_interface.h"
-#include "lib/kvm-window/frame_interface.h"
+#include "lib/kvm-base/console_frame_interface.h"
+#include "lib/kvm-base/window_frame_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "x86-nxvm/chips/ct-vga/ct_vga_interface.h"
 #include "x86-core-base/machine/clock_interface.h"
@@ -419,7 +419,7 @@ static lib_status mypc110_write_zero_image(const char *path, lib_size bytes)
         bytes -= chunk;
     }
     if (writer != LIB_NULL) {
-        const lib_status closed = lib_storage_file_writer_close(writer);
+        const lib_status closed = lib_storage_file_writer_close(&writer);
         if (status == LIB_STATUS_OK) status = closed;
     }
     return status;
@@ -715,7 +715,7 @@ int main(int argc, char **argv)
         lib_status status = lib_storage_file_writer_open(cmos_path,
             LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer);
         if (status == LIB_STATUS_OK) status = lib_storage_file_writer_write(writer, captured, 1u);
-        if (writer != LIB_NULL && lib_storage_file_writer_close(writer) != LIB_STATUS_OK)
+        if (writer != LIB_NULL && lib_storage_file_writer_close(&writer) != LIB_STATUS_OK)
             status = LIB_STATUS_IO_ERROR;
         if (status != LIB_STATUS_OK ||
             mypc110_cmos_load(cmos_path, loaded, &cmos_present) != LIB_STATUS_INVALID_ARGUMENT ||

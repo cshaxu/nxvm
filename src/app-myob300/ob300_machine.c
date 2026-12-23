@@ -75,7 +75,7 @@ lib_status myob300_machine_prepare(const x86_nxvm_machine_config *config,
             lib_u8 *data = x86_core_memory_allocate_pages(MYOB300_SYSTEM_CARD_BYTES,
                 &storage->allocation);
             status = data == LIB_NULL ? LIB_STATUS_NO_MEMORY :
-                lib_storage_medium_read_at(card, 0u, data, MYOB300_SYSTEM_CARD_BYTES);
+                lib_storage_medium_read_at(card, 0u, MYOB300_SYSTEM_CARD_BYTES, data);
             setup->common = (myob300_card_image){data, MYOB300_SYSTEM_CARD_BYTES};
         }
         lib_status close_status = lib_storage_medium_destroy(&card);

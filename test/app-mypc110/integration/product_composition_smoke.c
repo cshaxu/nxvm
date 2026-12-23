@@ -1,3 +1,4 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"
@@ -345,7 +346,7 @@ int main(void)
         LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
     for (lib_size i = 0u; i < 984u; ++i)
         lib_test_assert(lib_storage_file_writer_write(writer, zeroes, sizeof(zeroes)) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
 
     binding.context = product;
 
@@ -398,17 +399,19 @@ int main(void)
             LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_file_writer_write(writer, card_data, sizeof(card_data)) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_file_writer_write(writer, zeroes, sizeof(zeroes)) == LIB_STATUS_OK);
-        lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+        lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_file_writer_open("pc110-card-direct.img",
             LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_file_writer_write(writer, zeroes, sizeof(zeroes)) == LIB_STATUS_OK);
-        lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+        lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_file_writer_open("pc110 card attribute.img",
             LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_file_writer_write(writer, zeroes, sizeof(zeroes)) == LIB_STATUS_OK);
-        lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+        lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
         lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &paused) == LIB_STATUS_OK);
-        lib_test_assert(emulator_machine_create(&machine.composition.driver, &executor) == LIB_STATUS_OK);
+        kvm_publisher publisher;
+        lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_create(&machine.composition.driver, kvm_publisher_output(&publisher), &executor) == LIB_STATUS_OK);
         lib_test_assert(machine.composition.bind(machine.composition.machine, executor) == LIB_STATUS_OK);
         lib_test_assert(binding.configure_extensions(binding.context, &machine, &extensions) == LIB_STATUS_OK);
         lib_test_assert(x86_ibmpc_product_command_provider_initialize(&command, executor,
@@ -502,12 +505,13 @@ int main(void)
         lib_test_assert(machine.composition.bind(machine.composition.machine, LIB_NULL) == LIB_STATUS_OK);
         lib_test_assert(mypc110_machine_release_cards(product) == LIB_STATUS_OK);
         lib_test_assert(emulator_machine_destroy(executor) == LIB_STATUS_OK);
+        kvm_publisher_dispose(&publisher);
         base_sync_event_destroy(paused);
         lib_test_assert(lib_storage_medium_open("pc110 card attribute.img",
             LIB_STORAGE_MEDIUM_READONLY, &second) == LIB_STATUS_OK);
         {
             lib_u8 original = 0xffu;
-            lib_test_assert(lib_storage_medium_read_at(second, 0u, &original, 1u) == LIB_STATUS_OK);
+            lib_test_assert(lib_storage_medium_read_at(second, 0u, 1u, &original) == LIB_STATUS_OK);
             lib_test_assert(original == 0u);
         }
         lib_test_assert(lib_storage_medium_destroy(&second) == LIB_STATUS_OK);

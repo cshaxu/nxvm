@@ -1,5 +1,7 @@
 /* External, embedded-BIOS qualification; earlier observation modes remain
  * available for manual investigation through this same execution harness. */
+#include "lib/kvm-base/window_frame_interface.h"
+#include "lib/kvm-base/console_frame_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "app-mypc110/pc110_plan_interface.h"
@@ -811,8 +813,8 @@ int main(int argc, char **argv)
         status = lib_storage_medium_open(setup_pair_master_checkpoint ? argv[5] : argv[2],
             LIB_STORAGE_MEDIUM_READONLY, &medium);
         if (status == LIB_STATUS_OK)
-            status = lib_storage_medium_read_at(medium, 0u, expected_sector,
-                sizeof(expected_sector));
+            status = lib_storage_medium_read_at(medium, 0u, sizeof(expected_sector),
+                expected_sector);
         if (status == LIB_STATUS_OK && partition_checkpoint) {
             lib_u32 active_count = 0u;
             lib_u32 partition_lba = 0u;
@@ -830,7 +832,7 @@ int main(int argc, char **argv)
                 status = LIB_STATUS_INVALID_ARGUMENT;
             else
                 status = lib_storage_medium_read_at(medium, (lib_u64)partition_lba * 512u,
-                    expected_partition, sizeof(expected_partition));
+                    sizeof(expected_partition), expected_partition);
             if (status == LIB_STATUS_OK &&
                 (expected_partition[510u] != 0x55u || expected_partition[511u] != 0xaau))
                 status = LIB_STATUS_INVALID_ARGUMENT;
@@ -853,7 +855,7 @@ int main(int argc, char **argv)
                     status = LIB_STATUS_INVALID_ARGUMENT;
                 else
                     status = lib_storage_medium_read_at(medium, (lib_u64)root_lba * 512u,
-                        root_entry, sizeof(root_entry));
+                        sizeof(root_entry), root_entry);
                 const lib_u32 cluster = (lib_u32)root_entry[26u] |
                     ((lib_u32)root_entry[27u] << 8u);
                 const lib_u64 loader_lba = (lib_u64)root_lba +
@@ -865,7 +867,7 @@ int main(int argc, char **argv)
                     status = LIB_STATUS_INVALID_ARGUMENT;
                 if (status == LIB_STATUS_OK)
                     status = lib_storage_medium_read_at(medium, loader_lba * 512u,
-                        expected_loader, sizeof(expected_loader));
+                        sizeof(expected_loader), expected_loader);
             }
         }
         const lib_status closed = lib_storage_medium_destroy(&medium);
@@ -878,8 +880,8 @@ int main(int argc, char **argv)
             lib_storage_medium_byte_count(reference) != sizeof(setup_expected))
             status = LIB_STATUS_INVALID_ARGUMENT;
         if (status == LIB_STATUS_OK)
-            status = lib_storage_medium_read_at(reference, 0u, setup_expected,
-                sizeof(setup_expected));
+            status = lib_storage_medium_read_at(reference, 0u, sizeof(setup_expected),
+                setup_expected);
         const lib_status closed = lib_storage_medium_destroy(&reference);
         if (status == LIB_STATUS_OK) status = closed;
     }

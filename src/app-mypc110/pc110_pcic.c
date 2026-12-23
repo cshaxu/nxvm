@@ -82,7 +82,7 @@ static lib_status mypc110_pcic_memory_access(mypc110_pcic *pcic, lib_u32 physica
     if (!write) {
         lib_memory_set((void *)buffer, 0xff, bytes);
         return available == 0u ? LIB_STATUS_OK : lib_storage_medium_read_at(medium,
-            mapping.card_address, (void *)buffer, available);
+            mapping.card_address, available, (void *)buffer);
     }
     if (available == 0u || pcic->readonly[slot] || mapping.write_protected)
         return LIB_STATUS_OK;

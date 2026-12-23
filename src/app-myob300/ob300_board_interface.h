@@ -3,7 +3,7 @@
 
 #include "app-myob300/ob300_card_image.h"
 #include "x86-nxvm/board-base/plan_topology_interface.h"
-#include "lib/kvm-base/event_interface.h"
+#include "lib/kvm-types/event_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 
 extern const x86_nxvm_board_config myob300_board_configuration;
