@@ -18,7 +18,7 @@ typedef struct x86_ibmpc_product_run_context {
     char graphics_status[EMULATOR_SESSION_TEXT_CAPACITY];
 } x86_ibmpc_product_run_context;
 
-static lib_status x86_ibmpc_product_configure_control(void *opaque,
+static lib_status x86_ibmpc_product_configure(void *opaque,
     emulator_machine *machine, emulator_session_options *out_options)
 {
     x86_ibmpc_product_run_context *context = opaque;
@@ -33,14 +33,6 @@ static lib_status x86_ibmpc_product_configure_control(void *opaque,
         machine,
         &context->extensions, &out_options->command);
     if (status != LIB_STATUS_OK) return status;
-    out_options->console_control = context->definition->ui.console_control != 0;
-    return LIB_STATUS_OK;
-}
-
-static lib_status x86_ibmpc_product_configure_ui(void *opaque,
-    emulator_presentation_options *out_options)
-{
-    x86_ibmpc_product_run_context *context = opaque;
     if (emulator_product_monitor_format_window_titles(context->definition->name,
             context->running_title, sizeof(context->running_title),
             context->paused_title, sizeof(context->paused_title)) != LIB_STATUS_OK ||
@@ -49,14 +41,13 @@ static lib_status x86_ibmpc_product_configure_ui(void *opaque,
             sizeof(context->graphics_status)) != LIB_STATUS_OK) {
         return LIB_STATUS_LIMIT_EXCEEDED;
     }
-    out_options->hotkeys = context->command.hotkey_registry;
-    out_options->keep_mouse_capture_on_unfocus = context->definition->ui.keep_mouse_capture_on_unfocus;
-    out_options->content_policy = context->definition->ui.content_policy;
-    out_options->display = context->definition->ui.display;
-    out_options->full_screen = context->definition->ui.full_screen;
-    out_options->running_window_title = context->running_title;
-    out_options->paused_window_title = context->paused_title;
-    out_options->graphics_console_status_text = context->graphics_status;
+    out_options->console_control = context->definition->ui.console_control;
+    out_options->presentation.kvm = context->definition->ui.kvm;
+    out_options->presentation.kvm.window_input.hotkeys = context->command.hotkey_registry;
+    out_options->presentation.kvm.console_input.hotkeys = context->command.hotkey_registry;
+    out_options->presentation.running_window_title = context->running_title;
+    out_options->presentation.paused_window_title = context->paused_title;
+    out_options->presentation.graphics_console_status_text = context->graphics_status;
     return LIB_STATUS_OK;
 }
 
@@ -74,8 +65,7 @@ lib_i32 x86_ibmpc_product_run(const x86_ibmpc_product_definition *definition)
         .build_timestamp = definition->build_timestamp,
         .machine = definition->machine,
         .context = &context,
-        .configure_control = x86_ibmpc_product_configure_control,
-        .configure_ui = x86_ibmpc_product_configure_ui});
+        .configure = x86_ibmpc_product_configure});
     x86_ibmpc_product_command_dispose(&context.command);
     return result;
 }

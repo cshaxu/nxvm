@@ -39,6 +39,7 @@ typedef struct kvm_hotkey_matcher {
     lib_bool failed;
 } kvm_hotkey_matcher;
 
+/* Both initializers require destination storage. A NULL source registry means no hotkeys. */
 void kvm_hotkey_registry_initialize(kvm_hotkey_registry *registry);
 lib_status kvm_hotkey_registry_register(kvm_hotkey_registry *registry,
     const kvm_hotkey_registration *binding);

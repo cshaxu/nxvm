@@ -16,6 +16,7 @@ static lib_u32 waits;
 static lib_bool fail_wait;
 static lib_bool fail_session_allocation;
 static lib_bool fail_session_queue;
+static lib_bool fail_initial_event;
 static lib_u32 session_allocations, session_releases;
 static void *allocate_session(lib_size count, lib_size size)
 {
@@ -30,7 +31,11 @@ static void release_session(void *memory)
     lib_release(memory);
 }
 static lib_bool initialize_session_queue(emulator_session_queue *queue)
-{ return !fail_session_queue && emulator_session_queue_initialize(queue); }
+{
+    if (fail_session_queue || !emulator_session_queue_initialize(queue)) return LIB_FALSE;
+    if (fail_initial_event) queue->capacity = 0u; /* Fail the first FIFO growth. */
+    return LIB_TRUE;
+}
 static lib_bool take_event(emulator_session_queue *queue, emulator_session_event *event,
     lib_u32 timeout_ms)
 {
@@ -71,6 +76,27 @@ static lib_bool machine_request(emulator_machine *m, emulator_session_request re
 #undef emulator_session_queue_initialize
 
 static emulator_session *active;
+static lib_u32 ui_creates, ui_destroys;
+static lib_status ui_create_status, ui_destroy_status;
+lib_status emulator_presentation_create(const emulator_presentation_options *options,
+    emulator_presentation_event_sink sink, void *context, emulator_presentation **out)
+{
+    emulator_presentation_event first = { .kind = EMULATOR_PRESENTATION_EVENT_BROKER_COMPLETED };
+    (void)options;
+    ++ui_creates;
+    *out = LIB_NULL;
+    if (ui_create_status != LIB_STATUS_OK) return ui_create_status;
+    lib_test_assert(sink(context, &first));
+    *out = (emulator_presentation *)context;
+    return LIB_STATUS_OK;
+}
+lib_status emulator_presentation_destroy(emulator_presentation *ui)
+{
+    if (ui == LIB_NULL) return LIB_STATUS_OK;
+    lib_test_assert(((emulator_session *)ui)->queue.events != LIB_NULL);
+    ++ui_destroys;
+    return ui_destroy_status;
+}
 lib_status emulator_presentation_cancel_monitor_line(emulator_presentation *ui, lib_bool *out_completed)
 { (void)ui; ++cancellations; *out_completed = completed;
   return fail_cancel ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK; }
@@ -165,6 +191,7 @@ static void runtime(void *p, emulator_session_machine_state a,
 static void public_session_contract(void)
 {
     emulator_session_options options = {
+        .initial_state = EMULATOR_SESSION_MACHINE_STOPPED,
         .console_control = LIB_TRUE,
         .machine = (emulator_machine *)&options,
         .command = { .open = opened, .submit_line = submitted, .note_runtime = runtime }
@@ -191,18 +218,27 @@ static void public_session_contract(void)
     lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_NO_MEMORY && session == LIB_NULL);
     lib_test_assert(session_allocations == session_releases);
     fail_session_queue = LIB_FALSE;
+    fail_initial_event = LIB_TRUE;
+    lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_INTERNAL_ERROR);
+    lib_test_assert(!session && !ui_creates && session_allocations == session_releases);
+    fail_initial_event = LIB_FALSE;
+    ui_create_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(!session && !ui_destroys && session_allocations == session_releases);
+    ui_create_status = LIB_STATUS_OK;
     lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_OK);
     lib_test_assert(session_allocations == session_releases + 1u && session->machine == options.machine &&
-        session->state.selection == LIB_NULL && session->ui == LIB_NULL);
-    lib_test_assert(!emulator_session_run(session) && !emulator_session_run(LIB_NULL));
-    lib_test_assert(emulator_session_bind_presentation(LIB_NULL, (emulator_presentation *)&options) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_session_bind_presentation(session, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_session_bind_presentation(session, (emulator_presentation *)&options) == LIB_STATUS_OK);
-    lib_test_assert(emulator_session_bind_presentation(session, (emulator_presentation *)session) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(session->ui == (emulator_presentation *)&options);
+        session->ui == (emulator_presentation *)session);
+    lib_test_assert(session->state.selection == kvm_session_get_selection(emulator_presentation_kvm(session->ui)));
+    lib_test_assert(!emulator_session_run(LIB_NULL));
 
     emulator_presentation_event input = { .run_generation = 1u };
     emulator_session_event taken;
+    lib_test_assert(emulator_session_queue_take(&session->queue, &taken, 0u));
+    lib_test_assert(taken.kind == EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED &&
+        taken.value.runtime_state == options.initial_state && taken.run_generation == 1u);
+    lib_test_assert(emulator_session_queue_take(&session->queue, &taken, 0u));
+    lib_test_assert(taken.kind == EMULATOR_SESSION_EVENT_BROKER_COMPLETED);
     lib_test_assert(!emulator_session_enqueue_presentation_event(LIB_NULL, &input));
     lib_test_assert(!emulator_session_enqueue_presentation_event(session, LIB_NULL));
     input.kind = (emulator_presentation_event_kind)99;
@@ -289,6 +325,11 @@ static void public_session_contract(void)
                 (kind == request ? 1u : 0u));
     }
     lib_test_assert(emulator_session_destroy(session) == LIB_STATUS_OK);
+    lib_test_assert(ui_destroys == 1u);
+    lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_OK);
+    ui_destroy_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(emulator_session_destroy(session) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(ui_destroys == 2u && ui_creates == 3u);
     lib_test_assert(emulator_session_destroy(LIB_NULL) == LIB_STATUS_OK && session_releases == session_allocations);
     requests = prompts = notices = cancellations = commands = waits = 0u;
     exit_on_request = LIB_FALSE;

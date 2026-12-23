@@ -3,7 +3,7 @@
 
 #include "lib/console-broker/console_interface.h"
 
-/* Session owns the Broker. Control owns only the cooked logical Console. */
+/* Control borrows the Broker from Session and owns the cooked logical Console. */
 typedef struct emulator_control {
     lib_console *monitor;
     console_broker *broker;

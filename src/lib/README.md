@@ -143,8 +143,8 @@ synchronously reenter binding replacement or destruction on the same owner.
 
 
 Win32 cooked input emits only complete bounded lines. Overflow drains through
-LF, emits one REJECTED_LINE, and never submits a truncated tail. Raw activation
-requests native foreground/focus; cooked activation does not. The reader's
+LF, emits one REJECTED_LINE, and never submits a truncated tail. Binding either
+reader leaves focus alone. Only console_broker_request_focus requests it. The reader's
 confirmed retirement, not focus, establishes the input handoff.
 
 Cooked-line cancellation uses the same retirement/join as replacement, without

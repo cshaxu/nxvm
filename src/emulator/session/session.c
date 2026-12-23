@@ -313,25 +313,29 @@ lib_status emulator_session_create(const emulator_session_options *options,
     }
     session->machine = options->machine;
     session->command = options->command;
-    emulator_session_state_initialize(&session->state, LIB_NULL, options->console_control);
+    /* Broker callbacks may arrive during creation. Queue the machine fact first. */
+    lib_status status = LIB_STATUS_INTERNAL_ERROR;
+    if (emulator_session_enqueue_runtime_completed(session, options->initial_state,
+            emulator_machine_run_generation(session->machine)))
+        status = emulator_presentation_create(&options->presentation,
+            emulator_session_enqueue_presentation_event, session, &session->ui);
+    if (status != LIB_STATUS_OK) {
+        emulator_session_destroy(session);
+        return status;
+    }
+    emulator_session_state_initialize(&session->state,
+        kvm_session_get_selection(emulator_presentation_kvm(session->ui)), options->console_control);
     *out_session = session;
-    return LIB_STATUS_OK;
-}
-
-lib_status emulator_session_bind_presentation(emulator_session *session, emulator_presentation *ui)
-{
-    if (session == LIB_NULL || ui == LIB_NULL || session->ui != LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    session->ui = ui;
-    session->state.selection = kvm_session_get_selection(emulator_presentation_kvm(ui));
     return LIB_STATUS_OK;
 }
 
 lib_status emulator_session_destroy(emulator_session *session)
 {
     if (session == LIB_NULL) return LIB_STATUS_OK;
+    lib_status status = emulator_presentation_destroy(session->ui);
     emulator_session_queue_dispose(&session->queue);
     lib_release(session);
-    return LIB_STATUS_OK;
+    return status;
 }
 
 lib_bool emulator_session_enqueue_presentation_event(void *context, const emulator_presentation_event *event)
@@ -382,7 +386,7 @@ lib_bool emulator_session_run(emulator_session *session)
 {
     emulator_session_command_result result;
     char line[EMULATOR_SESSION_TEXT_CAPACITY];
-    if (session == LIB_NULL || session->ui == LIB_NULL) return LIB_FALSE;
+    if (session == LIB_NULL) return LIB_FALSE;
     emulator_session_clear_result(&result);
     session->command.open(session->command.context, &result);
     if (!emulator_session_apply_result(session, &result) || !emulator_session_arm_if_ready(session))

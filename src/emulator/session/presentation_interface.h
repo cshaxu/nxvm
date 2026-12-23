@@ -62,22 +62,8 @@ typedef struct emulator_presentation_event {
 
 typedef lib_bool (*emulator_presentation_event_sink)(void *context, const emulator_presentation_event *event);
 
-typedef struct emulator_presentation_options {
-    void *event_context;
-    emulator_presentation_event_sink event_sink;
-    kvm_hotkey_registry hotkeys;
-    const char *running_window_title;
-    const char *paused_window_title;
-    /* Product-owned text shown by a raw Console while graphics runs beside it. */
-    const char *graphics_console_status_text;
-    lib_bool keep_mouse_capture_on_unfocus;
-    kvm_window_content_policy content_policy;
-    struct kvm_publisher *publisher;
-    kvm_session_selection display;
-    lib_bool full_screen;
-} emulator_presentation_options;
-
-lib_status emulator_presentation_create(const emulator_presentation_options *options, emulator_presentation **out_ui);
+lib_status emulator_presentation_create(const emulator_presentation_options *options,
+    emulator_presentation_event_sink event_sink, void *event_context, emulator_presentation **out_ui);
 /* Stop the producer first. Every normal return consumes ui and quiesces its
  * callbacks, including when independent resource cleanup reports an error. */
 lib_status emulator_presentation_destroy(emulator_presentation *ui);

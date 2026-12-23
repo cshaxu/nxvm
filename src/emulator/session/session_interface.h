@@ -2,7 +2,7 @@
 #define EMULATOR_SESSION_INTERFACE_H
 
 #include "lib/types/scalar_interface.h"
-#include "kvm/types/event_interface.h"
+#include "kvm/session/session_interface.h"
 #include "emulator/machine/machine_interface.h"
 
 #define EMULATOR_SESSION_TEXT_CAPACITY 16384u
@@ -85,7 +85,19 @@ typedef struct emulator_session_command_provider {
     void (*note_viewport)(void *context, const kvm_window_viewport *viewport);
 } emulator_session_command_provider;
 
+typedef struct emulator_presentation_options {
+    /* Product supplies leaf hotkeys. Presentation binds both sinks and contexts. */
+    kvm_session_options kvm;
+    const char *running_window_title;
+    const char *paused_window_title;
+    /* Product-owned text shown by a raw Console while graphics runs beside it. */
+    const char *graphics_console_status_text;
+    struct kvm_publisher *publisher;
+} emulator_presentation_options;
+
 typedef struct emulator_session_options {
+    emulator_presentation_options presentation;
+    emulator_session_machine_state initial_state;
     lib_bool console_control;
     emulator_machine *machine;
     emulator_session_command_provider command;
@@ -97,7 +109,7 @@ typedef struct emulator_presentation_event emulator_presentation_event;
 
 lib_status emulator_session_create(const emulator_session_options *options,
     emulator_session **out_session);
-lib_status emulator_session_bind_presentation(emulator_session *session, emulator_presentation *ui);
+/* Stop Machine producers first. Destroy consumes the session even on UI cleanup failure. */
 lib_status emulator_session_destroy(emulator_session *session);
 lib_bool emulator_session_run(emulator_session *session);
 

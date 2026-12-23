@@ -309,7 +309,9 @@ static void check_failures(const lib_i16 *samples)
         options.sample_rate = 48000;
         format_status = LIB_WIN32_AUDIO_UNSUPPORTED_FORMAT;
         lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_OK);
+        options = (lib_audio_pcm_stream_options){ 44100u, 2u };
         lib_test_assert(audio_pcm_stream_platform_worker_attach(platform) == LIB_STATUS_UNSUPPORTED);
+        options = (lib_audio_pcm_stream_options){ 48000u, 1u };
         check_endpoint_balance();
         lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK);
         clear_probe();

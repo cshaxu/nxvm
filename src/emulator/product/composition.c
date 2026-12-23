@@ -8,7 +8,6 @@ typedef struct emulator_product {
     emulator_product_machine machine;
     emulator_machine *emulator_machine;
     emulator_session *session;
-    emulator_presentation *ui;
 } emulator_product;
 
 static emulator_session_machine_state emulator_product_machine_state(
@@ -31,8 +30,6 @@ static void emulator_product_machine_state_completed(void *context,
 {
     emulator_product *product = context;
 
-    if (product->session == LIB_NULL)
-        return;
     (void)emulator_session_enqueue_runtime_completed(product->session,
         emulator_product_machine_state(product, state), run_generation);
 }
@@ -44,8 +41,6 @@ static void emulator_product_machine_frame_published(void *context, lib_u32 sequ
     (void)sequence;
     (void)graphics;
 
-    if (product->session == LIB_NULL)
-        return;
     (void)emulator_session_enqueue_frame_completed(product->session, run_generation);
 }
 
@@ -70,14 +65,12 @@ static lib_status emulator_product_create(const emulator_product_machine *machin
 static lib_status emulator_product_destroy(emulator_product *product)
 {
     lib_status shutdown_status;
-    lib_status ui_status;
+    lib_status session_status;
 
     shutdown_status = emulator_machine_shutdown(product->emulator_machine);
     if (shutdown_status != LIB_STATUS_OK)
         return shutdown_status;
-    ui_status = emulator_presentation_destroy(product->ui);
-    product->ui = LIB_NULL;
-    emulator_session_destroy(product->session);
+    session_status = emulator_session_destroy(product->session);
     product->session = LIB_NULL;
     shutdown_status = product->machine.bind(product->machine.machine, LIB_NULL);
     if (shutdown_status != LIB_STATUS_OK)
@@ -91,7 +84,7 @@ static lib_status emulator_product_destroy(emulator_product *product)
         return shutdown_status;
     kvm_publisher_dispose(&product->publisher);
     lib_release(product);
-    return ui_status;
+    return session_status;
 }
 
 static lib_status emulator_product_compose_machine(emulator_product *product)
@@ -114,65 +107,26 @@ static lib_status emulator_product_compose_machine(emulator_product *product)
     return LIB_STATUS_OK;
 }
 
-static lib_status emulator_product_compose_control(emulator_product *product,
-    const emulator_session_options *options)
+static lib_status emulator_product_compose_session(emulator_product *product,
+    emulator_session_options *options)
 {
-    emulator_session_options resolved;
-    emulator_session *session = LIB_NULL;
-    lib_status status;
-
-    resolved = *options;
-    resolved.machine = product->emulator_machine;
-    status = emulator_session_create(&resolved, &session);
-    if (status != LIB_STATUS_OK) return status;
-    product->session = session;
-    emulator_machine_set_state_sink(resolved.machine,
-        emulator_product_machine_state_completed, product);
-    emulator_machine_set_frame_sink(resolved.machine,
-        emulator_product_machine_frame_published, product);
-    return LIB_STATUS_OK;
-}
-
-static lib_status emulator_product_compose_ui(emulator_product *product,
-    emulator_presentation_options *options)
-{
-    emulator_presentation *ui = LIB_NULL;
-    lib_status status;
-
-    options->publisher = &product->publisher;
-    status = emulator_presentation_create(options, &ui);
-    if (status != LIB_STATUS_OK) return status;
-    product->ui = ui;
-    status = emulator_session_bind_presentation(product->session, ui);
-    if (status != LIB_STATUS_OK) {
-        lib_status cleanup_status = emulator_presentation_destroy(ui);
-        product->ui = LIB_NULL;
-        if (cleanup_status != LIB_STATUS_OK)
-            return cleanup_status;
-        return status;
-    }
-    kvm_publisher_set_console_status_source(&product->publisher,
-        emulator_presentation_produce_console_status, ui, LIB_TRUE);
-    return LIB_STATUS_OK;
-}
-
-static lib_status emulator_product_publish_initial_state(emulator_product *product)
-{
-    emulator_machine_state state;
-
-    state = emulator_machine_state_get(product->emulator_machine);
+    emulator_machine *machine = product->emulator_machine;
+    emulator_machine_state state = emulator_machine_state_get(machine);
     if (state != EMULATOR_MACHINE_STOPPED) return LIB_STATUS_INVALID_STATE;
-    return emulator_session_enqueue_runtime_completed(product->session,
-        emulator_product_machine_state(product, state),
-        emulator_machine_run_generation(product->emulator_machine)) ?
-        LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
+    options->machine = machine;
+    options->initial_state = emulator_product_machine_state(product, state);
+    options->presentation.publisher = &product->publisher;
+    lib_status status = emulator_session_create(options, &product->session);
+    if (status != LIB_STATUS_OK) return status;
+    emulator_machine_set_state_sink(machine, emulator_product_machine_state_completed, product);
+    emulator_machine_set_frame_sink(machine, emulator_product_machine_frame_published, product);
+    return LIB_STATUS_OK;
 }
 
 lib_i32 emulator_product_run(const emulator_product_definition *definition)
 {
     emulator_product *product = LIB_NULL;
     emulator_session_options session_options = {0};
-    emulator_presentation_options ui_options = {0};
     lib_status status;
     lib_status destroy_status;
 
@@ -181,24 +135,16 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
         definition->machine.machine == LIB_NULL ||
         definition->machine.bind == LIB_NULL ||
         definition->machine.destroy == LIB_NULL ||
-        definition->configure_control == LIB_NULL || definition->configure_ui == LIB_NULL)
+        definition->configure == LIB_NULL)
         return 1;
     lib_c_printf("%s\n\nBuilt on %s\n\n", definition->banner, definition->build_timestamp);
     status = emulator_product_create(&definition->machine, &product);
     if (status == LIB_STATUS_OK) status = emulator_product_compose_machine(product);
     if (status == LIB_STATUS_OK)
-        status = definition->configure_control(definition->context,
+        status = definition->configure(definition->context,
             product->emulator_machine, &session_options);
-    if (status == LIB_STATUS_OK) status = emulator_product_compose_control(product,
-        &session_options);
-    if (status == LIB_STATUS_OK) status = emulator_product_publish_initial_state(product);
     if (status == LIB_STATUS_OK)
-        status = definition->configure_ui(definition->context, &ui_options);
-    if (status == LIB_STATUS_OK) {
-        ui_options.event_context = product->session;
-        ui_options.event_sink = emulator_session_enqueue_presentation_event;
-        status = emulator_product_compose_ui(product, &ui_options);
-    }
+        status = emulator_product_compose_session(product, &session_options);
     if (status == LIB_STATUS_OK && !emulator_session_run(product->session))
         status = LIB_STATUS_INTERNAL_ERROR;
     if (product != LIB_NULL)

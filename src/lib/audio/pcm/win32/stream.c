@@ -8,8 +8,7 @@ struct audio_pcm_stream_platform {
     lib_win32_audio_render_client *renderer;
     lib_win32_handle render_ready;
     lib_win32_handle interruption;
-    lib_u32 sample_rate;
-    lib_u32 channel_count;
+    lib_audio_pcm_stream_options options;
     lib_win32_uint32 buffer_frames;
     lib_u64 submitted_frames;
 };
@@ -74,8 +73,7 @@ lib_status audio_pcm_stream_platform_create(const lib_audio_pcm_stream_options *
             (options->channel_count * sizeof(lib_i16))) return LIB_STATUS_UNSUPPORTED;
     platform = lib_allocate_zero(1u, sizeof(*platform));
     if (platform == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    platform->sample_rate = options->sample_rate;
-    platform->channel_count = options->channel_count;
+    platform->options = *options;
     platform->interruption = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_FALSE,
         LIB_WIN32_FALSE, LIB_NULL);
     if (platform->interruption == LIB_NULL) {
@@ -110,10 +108,10 @@ lib_status audio_pcm_stream_platform_worker_attach(audio_pcm_stream_platform *pl
     if (status != LIB_STATUS_OK) goto done;
     lib_memory_set(&format, 0, sizeof(format));
     format.wFormatTag = LIB_WIN32_WAVE_FORMAT_PCM;
-    format.nChannels = (lib_win32_word)platform->channel_count;
-    format.nSamplesPerSec = platform->sample_rate;
+    format.nChannels = (lib_win32_word)platform->options.channel_count;
+    format.nSamplesPerSec = platform->options.sample_rate;
     format.wBitsPerSample = (lib_win32_word)(sizeof(lib_i16) * 8u);
-    format.nBlockAlign = (lib_win32_word)(platform->channel_count * sizeof(lib_i16));
+    format.nBlockAlign = (lib_win32_word)(format.nChannels * sizeof(lib_i16));
     format.nAvgBytesPerSec = format.nSamplesPerSec * format.nBlockAlign;
     status = audio_pcm_stream_win32_status(lib_win32_audio_client_initialize(platform->client,
         LIB_WIN32_AUDIO_SHARE_MODE_SHARED,
@@ -236,8 +234,8 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
         status = audio_pcm_stream_win32_status(lib_win32_audio_render_client_get_buffer(
             platform->renderer, writable, &destination));
         if (status != LIB_STATUS_OK) return status;
-        audio_pcm_render((lib_i16 *)destination, samples + (lib_size)submitted * platform->channel_count,
-            writable, platform->channel_count, gain);
+        audio_pcm_render((lib_i16 *)destination, samples + (lib_size)submitted * platform->options.channel_count,
+            writable, platform->options.channel_count, gain);
         status = audio_pcm_stream_win32_status(lib_win32_audio_render_client_release_buffer(
             platform->renderer, writable, 0u));
         if (status != LIB_STATUS_OK) return status;

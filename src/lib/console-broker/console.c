@@ -62,6 +62,12 @@ static lib_status console_broker_activate_bound(console_broker *broker,
     return status;
 }
 
+static lib_bool console_broker_valid_target(const lib_console *console, console_broker_mode mode)
+{
+    return console != LIB_NULL &&
+        (mode == CONSOLE_BROKER_RAW_EVENTS || mode == CONSOLE_BROKER_COOKED_LINES);
+}
+
 lib_status console_broker_create(lib_console *initial_console, console_broker_mode initial_mode,
     console_broker **out_broker)
 {
@@ -69,9 +75,7 @@ lib_status console_broker_create(lib_console *initial_console, console_broker_mo
     lib_status status;
     if (out_broker == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_broker = LIB_NULL;
-    if (initial_console == LIB_NULL ||
-        (initial_mode != CONSOLE_BROKER_RAW_EVENTS &&
-         initial_mode != CONSOLE_BROKER_COOKED_LINES)) return LIB_STATUS_INVALID_ARGUMENT;
+    if (!console_broker_valid_target(initial_console, initial_mode)) return LIB_STATUS_INVALID_ARGUMENT;
     if (lib_atomic_flag_test_and_set_explicit(&console_broker_process_claimed,
             LIB_MEMORY_ORDER_ACQ_REL)) return LIB_STATUS_INVALID_STATE;
     broker = lib_allocate_zero(1u, sizeof(*broker));
@@ -156,10 +160,8 @@ lib_status console_broker_replace(console_broker *broker,
 {
     lib_status status;
 
-    if (broker == LIB_NULL || expected_current == LIB_NULL || next_console == LIB_NULL ||
-        expected_current == next_console ||
-        (next_mode != CONSOLE_BROKER_RAW_EVENTS &&
-         next_mode != CONSOLE_BROKER_COOKED_LINES)) return LIB_STATUS_INVALID_ARGUMENT;
+    if (broker == LIB_NULL || expected_current == LIB_NULL || expected_current == next_console ||
+        !console_broker_valid_target(next_console, next_mode)) return LIB_STATUS_INVALID_ARGUMENT;
     base_sync_mutex_lock(broker->transaction_lock);
     status = console_broker_replace_locked(broker, expected_current, next_console, next_mode);
     base_sync_mutex_unlock(broker->transaction_lock);

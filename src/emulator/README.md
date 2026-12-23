@@ -32,7 +32,9 @@ and optional dirty tracking belong to the driver; consumers optimize drawing.
 Explicit diagnostic snapshot copies remain available, with the expected run and
 unchanged destination on rejection; they are not the presentation transport.
 
-Session owns presentation actions and the shared Broker. Its FIFO orders
+Session constructs and destroys Presentation around its event queue. Product supplies
+one configuration callback. Embed the KVM Session options in presentation.kvm
+including each input registry. Leave callback binding to Presentation. Session owns presentation actions and the shared Broker. Its FIFO orders
 mouse admission with Window creation and retirement. A source handoff
 releases any held drag. Keyboard and hotkeys remain available on both leaves.
 KVM starts with Console selected. Session offers queued hotkeys to KVM

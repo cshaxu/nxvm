@@ -138,7 +138,7 @@ static lib_bool kvm_hotkey_transition(kvm_hotkey_matcher *matcher,
 
 void kvm_hotkey_registry_initialize(kvm_hotkey_registry *registry)
 {
-    if (registry != LIB_NULL) lib_memory_set(registry, 0, sizeof(*registry));
+    lib_memory_set(registry, 0, sizeof(*registry));
 }
 
 lib_status kvm_hotkey_registry_register(kvm_hotkey_registry *registry,
@@ -157,7 +157,6 @@ lib_status kvm_hotkey_registry_register(kvm_hotkey_registry *registry,
 void kvm_hotkey_matcher_initialize(kvm_hotkey_matcher *matcher,
     const kvm_hotkey_registry *registry)
 {
-    if (matcher == LIB_NULL) return;
     lib_memory_set(matcher, 0, sizeof(*matcher));
     if (registry != LIB_NULL) matcher->registry = *registry;
 }

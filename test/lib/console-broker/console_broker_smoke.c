@@ -297,6 +297,9 @@ int main(void)
 
     lib_test_assert(lib_console_create(&first) == LIB_STATUS_OK);
     lib_test_assert(lib_console_create(&second) == LIB_STATUS_OK);
+    lib_test_assert(console_broker_create(first, (console_broker_mode)99, &broker) ==
+        LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(broker == LIB_NULL);
     console_broker_fail_next_activation=1;
     lib_test_assert(console_broker_create(first, CONSOLE_BROKER_RAW_EVENTS,
         &broker)==LIB_STATUS_IO_ERROR);
@@ -309,6 +312,8 @@ int main(void)
     lib_console_set_event_sink(first, activated_sink, LIB_NULL);
     lib_test_assert(console_broker_create(first, CONSOLE_BROKER_COOKED_LINES,
         &broker) == LIB_STATUS_OK);
+    lib_test_assert(console_broker_replace(broker, first, second, (console_broker_mode)99) ==
+        LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(activations == 1);
     lib_test_assert(console_broker_request_cooked_line(broker, second) ==
         LIB_STATUS_INVALID_STATE);

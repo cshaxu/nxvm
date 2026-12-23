@@ -24,8 +24,8 @@ typedef struct kvm_window_options {
      * Copied during creation. The application owns both initial product
      * identity and later title changes; kvm-window never supplies one. */
     const char *initial_title;
-    /* Frozen forbids capture and host cursor blink. It does not own a capture;
-     * an unfrozen Window still waits for a client-area click to acquire one. */
+    /* Frozen forbids capture and host cursor blink. Entering the unfrozen
+     * fullscreen state requests capture. Windowed mode waits for a click. */
     lib_bool initial_frozen;
     /* Windowed default releases on focus loss. Fullscreen always retains unless capture is lost. */
     lib_bool keep_mouse_capture_on_unfocus;
