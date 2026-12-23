@@ -67,9 +67,9 @@ static lib_bool run(void *owner)
 static void deliver(void *owner, const kvm_input_event *event)
 {
     session *s = owner;
-    lib_test_assert(event->type == KVM_EVENT_TEXT);
+    lib_test_assert(event->type == KVM_EVENT_KEY && event->data.key.pressed);
     s->delivered = now();
-    s->full = event->data.text.scalar == 'F';
+    s->full = event->data.key.scalar == 'F';
     s->surface->pixels[40960] ^= 0xffu;
     linear_damage(s->surface, 40960u, 1u);
     s->ready = LIB_TRUE;
@@ -193,7 +193,7 @@ void probe_window(linear_surface *surface)
     visible(options.initial_title, surface);
     for (lib_u32 i = 0u; i < 64u; ++i) {
         const lib_u32 key = i % 4u == 0u || i % 4u == 3u ? 'F' : 'D';
-        const kvm_input_event event = {.type = KVM_EVENT_TEXT, .data.text.scalar = key};
+        const kvm_input_event event = {.type = KVM_EVENT_KEY, .data.key.pressed = LIB_TRUE, .data.key.scalar = key};
         const lib_u64 start = now();
         lib_test_assert(emulator_machine_enqueue_input(s.machine, &event) == LIB_STATUS_OK);
         consume(&s);
@@ -203,7 +203,7 @@ void probe_window(linear_surface *surface)
     /* Publish an odd burst without waiting for the consumer. The final
      * client image must include the new pixel even if frames coalesced. */
     for (lib_u32 i = 0u; i < 17u; ++i) {
-        const kvm_input_event event = {.type = KVM_EVENT_TEXT, .data.text.scalar = 'D'};
+        const kvm_input_event event = {.type = KVM_EVENT_KEY, .data.key.pressed = LIB_TRUE, .data.key.scalar = 'D'};
         lib_test_assert(emulator_machine_enqueue_input(s.machine, &event) == LIB_STATUS_OK);
         wait_event(s.published);
     }
