@@ -21,5 +21,12 @@ execute_process(COMMAND "${CC32}" -I "${CMAKE_CURRENT_LIST_DIR}/../../src"
     -luser32 -ladvapi32 -lkernel32 COMMAND_ERROR_IS_FATAL ANY)
 configure_file("${src}/runvid.inf" "${out}/runvid.inf" @ONLY NEWLINE_STYLE CRLF)
 find_program(NODE node REQUIRED)
-execute_process(COMMAND "${NODE}" "${CMAKE_CURRENT_LIST_DIR}/runvid.cjs" "${out}"
+if(RUNOS_VERIFY_ADDON)
+    execute_process(COMMAND "${CC32}" -Os -ffreestanding -nostdlib -Wall -Werror -std=c11
+        -Wl,--subsystem,windows:5.00,--entry,_start@0,--strip-all,--no-insert-timestamp
+        -o "${out}/check.exe" "${CMAKE_CURRENT_LIST_DIR}/../../test/app-runos/integration/addon/viewport.c"
+        -lshell32 -luser32 -ladvapi32 -lkernel32 COMMAND_ERROR_IS_FATAL ANY)
+    set(check --check)
+endif()
+execute_process(COMMAND "${NODE}" "${CMAKE_CURRENT_LIST_DIR}/runvid.cjs" "${out}" ${check}
     COMMAND_ERROR_IS_FATAL ANY)

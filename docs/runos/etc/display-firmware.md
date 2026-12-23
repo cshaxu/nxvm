@@ -76,8 +76,17 @@ which publishes
 the latest extent and asserts display INTA on IRQ11 when armed.
 BAR1 offset 12 reads active bit 31 and pending bit 30. Writes 0, 1
 and 2 mask, arm with initial synchronization and acknowledge respectively.
-RunVid queues a DPC and passive registry update. RunGuest waits on the
-change event. No periodic viewport timer.
+RunVid queues a DPC and a passive worker. The worker sends the latest
+size to the local RunGuest mailslot. Before login or with an older
+helper it records the size in the registry. After the first successful
+delivery it clears that startup hint. RunGuest waits for messages,
+registry changes and exit without polling.
+
+Build the verification kit with `-DRUNOS_VERIFY_ADDON=ON` before
+`-P tools/runos/runvid.cmake`. Cold boot with the kit attached,
+resize to 824 by 616 after login and run `A:\check.exe`. Require
+Viewport PASS for both installed files, the cleared hint and the
+actual desktop dimensions. The normal kit omits this probe.
 
 The host limits the settled client extent to 1920 by 1080. RunVid
 and RunGuest clamp each axis to a minimum of 640 by 480. The driver

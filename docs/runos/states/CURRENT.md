@@ -86,7 +86,9 @@ verify both guests and publish affected artifacts, record decision.
 Follow S24 authorities and S25 timings. Isolate queue, registry and
 desktop work. No polling, unsafe lifetime, frozen changes, control,
 Linux or unrelated integration. Use S17 slot limits, five disks and
-275 GiB free minimum. No persistent diagnostic or disk changes.
+275 GiB free minimum. After both Overlay passes the owner authorized
+updating both installed kits in place without backups, refreshing the
+SP2 identity and checking both cold. No persistent diagnostics.
 Retain S26 holds. S28 handles boot failures and historical targets.
 
 ### M1 T25 S26 release decision

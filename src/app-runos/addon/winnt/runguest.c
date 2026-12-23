@@ -35,20 +35,66 @@ static LONG resize(DWORD size)
     return result;
 }
 
-/* The miniport publishes one volatile value. Arm before reading so a
- * second drag during a mode transition is observed on the next pass. */
-static DWORD follow(HKEY key, HANDLE changed, HANDLE stop)
+/* Only the system worker publishes sizes. Do not accept commands from
+ * other interactive sessions or remote mailslot writers. */
+static HANDLE open_slot(void)
 {
-    HANDLE events[] = {stop, changed};
+    SID system = {SID_REVISION, 1, {SECURITY_NT_AUTHORITY}, {SECURITY_LOCAL_SYSTEM_RID}};
+    struct {
+        ACL acl;
+        ACCESS_ALLOWED_ACE ace;
+        SID sid;
+    } access;
+    SECURITY_DESCRIPTOR sd;
+    SECURITY_ATTRIBUTES attributes = {sizeof(attributes), &sd, FALSE};
+    if (!InitializeAcl(&access.acl, sizeof(access), ACL_REVISION) ||
+        !AddAccessAllowedAce(&access.acl, ACL_REVISION, GENERIC_WRITE, &system) ||
+        !InitializeSecurityDescriptor(&sd, SECURITY_DESCRIPTOR_REVISION) ||
+        !SetSecurityDescriptorDacl(&sd, TRUE, &access.acl, FALSE)) return INVALID_HANDLE_VALUE;
+    return CreateMailslotW(L"\\\\.\\mailslot\\RunVid.Viewport", sizeof(DWORD),
+        MAILSLOT_WAIT_FOREVER, &attributes);
+}
+
+/* Registration precedes the snapshot so login cannot lose an update. */
+static DWORD bootstrap(HKEY key, HANDLE changed, DWORD *size)
+{
+    LONG rc = RegNotifyChangeKeyValue(key, FALSE, REG_NOTIFY_CHANGE_LAST_SET, changed, TRUE);
+    if (rc) return rc;
+    DWORD bytes = sizeof(*size), type;
+    if (RegQueryValueExW(key, L"Size", NULL, &type, (BYTE *)size, &bytes) ||
+        type != REG_DWORD || bytes != sizeof(*size)) *size = 0;
+    return ERROR_SUCCESS;
+}
+
+/* Drain already queued sizes, leaving one read armed across the mode
+ * change. The registry remains available to older display drivers. */
+static DWORD follow(HKEY key, HANDLE slot, HANDLE stop)
+{
+    OVERLAPPED input = { .hEvent = CreateEventW(NULL, TRUE, FALSE, NULL) };
+    HANDLE changed = CreateEventW(NULL, FALSE, FALSE, NULL);
+    if (!input.hEvent || !changed) return GetLastError();
+    HANDLE events[] = {stop, changed, input.hEvent};
+    DWORD size, queued, bytes, rc = bootstrap(key, changed, &size);
+    if (rc) return rc;
     for (;;) {
-        LONG rc = RegNotifyChangeKeyValue(key, FALSE, REG_NOTIFY_CHANGE_LAST_SET, changed, TRUE);
-        if (rc) return rc;
-        DWORD size, bytes = sizeof(size), type;
-        rc = RegQueryValueExW(key, L"Size", NULL, &type, (BYTE *)&size, &bytes);
-        if (!rc && type == REG_DWORD && bytes == sizeof(size) && size && resize(size))
-            OutputDebugStringW(L"RunGuest: mode change failed\n");
-        if (WaitForMultipleObjects(2, events, FALSE, INFINITE) != WAIT_OBJECT_0 + 1)
-            return 0;
+        while (ReadFile(slot, &queued, sizeof(queued), &bytes, &input))
+            size = queued;
+        rc = GetLastError();
+        if (rc != ERROR_IO_PENDING) return rc;
+        for (;;) {
+            if (size && resize(size)) OutputDebugStringW(L"RunGuest: mode change failed\n");
+            DWORD event = WaitForMultipleObjects(3, events, FALSE, INFINITE);
+            if (event == WAIT_OBJECT_0 + 2) break;
+            if (event == WAIT_OBJECT_0 + 1) {
+                rc = bootstrap(key, changed, &size);
+                if (!rc) continue;
+            } else rc = event == WAIT_OBJECT_0 ? 0 : GetLastError();
+            CancelIo(slot);
+            GetOverlappedResult(slot, &input, &bytes, TRUE);
+            return rc;
+        }
+        if (!GetOverlappedResult(slot, &input, &bytes, FALSE)) return GetLastError();
+        size = queued;
     }
 }
 
@@ -63,6 +109,6 @@ void WINAPI start(void)
     HKEY key;
     LONG rc = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Services\\RunVid\\Viewport", 0, KEY_READ, &key);
     if (rc) ExitProcess(rc);
-    HANDLE changed = CreateEventW(NULL, FALSE, FALSE, NULL);
-    ExitProcess(changed ? follow(key, changed, stop) : GetLastError());
+    HANDLE slot = open_slot();
+    ExitProcess(slot == INVALID_HANDLE_VALUE ? GetLastError() : follow(key, slot, stop));
 }
