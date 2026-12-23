@@ -73,7 +73,18 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-None.
+### M5 T609 S1 test fixture races
+
+Identifier Mode: New. Owner priority after T608 S11 closed at 903967f46.
+[Plan](../proposals/m5-fixture-races.md) and [record](../history/M5-T609-fixture-races.md).
+Read the NXVM guide, status, queue, roadmap, architecture and coding guides,
+Contributing, shared execution, architecture, coding and documentation rules.
+Scope shared Windows cleanup and headless fixtures. No product, ABI, release,
+media, peer tree or Linux changes. Use the registered Windows repository
+checks with original deadlines, real reparse rejection and real process
+termination. Verify cleanup, seven gates, docs and remote. Stop for a
+weakened check, a live descendant or unexpected ownership. P1 admission,
+Shared P2 cleanup, Shared P3 PID handoff, NXVM P4 closure.
 
 ## Status
 
