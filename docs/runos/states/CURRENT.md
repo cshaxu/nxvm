@@ -86,9 +86,28 @@ Only this status file changes. Require four documentation gates, RunOS
 check, diff, remote and unrestricted NXVM selection on the next build.
 No scope change to active RunOS tasks. Closed by this correction.
 
+## Active packet
+
+### M1 T27 S5 unified product exit
+
+Identifier Mode: Corrective. Owner reopens S4 to unify monitor and
+runtime exit. No successor. Read RunOS guide, queue, T27 history,
+architecture, goal, roadmap, coding, UI, source policy, performance,
+contributing and shared execution, documentation and coding rules.
+P1 admission, P2 authorized Shared Session simplification and matching
+smoke coverage with manifests, P3 NXVM freeze record, affected Windows
+publications per owner then closure. Keep the existing API, App power
+policy, generation filtering, explicit lifecycle commands and Product
+shutdown. No duplicate stop on exit or persistent exit latch.
+Windows Large once, RunOS-only integration, seven checks and installed
+XP and SP2 Overlay power off. Stop on missing lifecycle proof, regression
+or under 275 GiB free. RunOS owns build/current/runos/t27s5/slot-0
+for serial probes under 64 MiB, 120 seconds no progress limit. Clean on
+child exit. Verify remote and clean worktree.
+
 ## Status
 
-No active T. No successor admitted. Retain original historical records.
+T27 S5 active. No successor admitted. Retain original historical records.
 
 | Task | Disposition |
 | --- | --- |
