@@ -11,7 +11,6 @@
 #include "lib/base/sync_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/types/file_interface.h"
-#include "kvm/base/console_frame_interface.h"
 #include "kvm/base/window_frame_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "x86-nxvm/chips/ct-vga/ct_vga_interface.h"
@@ -290,7 +289,6 @@ static lib_bool mypc110_test_display_reset(emulator_machine_driver *driver)
         {0x03d4u, 7u}, {0x03d5u, 0x1fu}, {0x03d4u, 9u}, {0x03d5u, 0x0fu},
         {0x03d4u, 18u}, {0x03d5u, 0x8fu}, {0x03d4u, 0x17u}, {0x03d5u, 0xa3u}};
     kvm_window_frame_storage frame = {0};
-    kvm_console_text_frame console = {0};
     lib_bool produced = LIB_FALSE;
     lib_bool ok = LIB_FALSE;
     lib_u8 value = 0x60u;
@@ -300,14 +298,14 @@ static lib_bool mypc110_test_display_reset(emulator_machine_driver *driver)
     value = 0x81u;
     if (!mypc110_test_port(driver, LIB_TRUE, X86_CT_VGA_EXTENSION_DATA_PORT, &value)) goto done;
     base_sync_sleep_milliseconds(20u); /* Existing display publication cadence. */
-    if (driver->copy_frame(driver->context, &frame, &console, &produced) != LIB_STATUS_OK ||
+    if (driver->copy_frame(driver->context, &frame, &produced) != LIB_STATUS_OK ||
         !produced || frame.frame.text == LIB_NULL ||
-        frame.frame.text->base.text_columns != 80u || frame.frame.text->base.text_rows != 25u ||
+        frame.frame.text->text_columns != 80u || frame.frame.text->text_rows != 25u ||
         !driver->reset(driver->context)) goto done;
     produced = LIB_TRUE;
-    if (driver->copy_frame(driver->context, &frame, &console, &produced) != LIB_STATUS_OK ||
+    if (driver->copy_frame(driver->context, &frame, &produced) != LIB_STATUS_OK ||
         produced || frame.frame.text == LIB_NULL ||
-        frame.frame.text->base.text_columns != 80u || frame.frame.text->base.text_rows != 25u)
+        frame.frame.text->text_columns != 80u || frame.frame.text->text_rows != 25u)
         goto done;
     value = 0x60u;
     if (!mypc110_test_port(driver, LIB_TRUE, X86_CT_VGA_EXTENSION_INDEX_PORT, &value) ||
@@ -315,7 +313,6 @@ static lib_bool mypc110_test_display_reset(emulator_machine_driver *driver)
     ok = value == 0x83u;
 done:
     kvm_window_frame_release(&frame);
-    kvm_console_frame_release(&console);
     return ok;
 }
 
@@ -522,7 +519,6 @@ int main(int argc, char **argv)
     x86_debug_response response = {0};
     lib_size response_bytes = 0u;
     static kvm_window_frame_storage frame;
-    static kvm_console_text_frame console;
     lib_bool produced = LIB_FALSE;
     x86_core_machine_clock_domain pit_clock;
     int failed = 0;
@@ -624,7 +620,7 @@ int main(int argc, char **argv)
     else if (!failed && (reset.cs != 0xf000u || reset.ip != 0xfff0u))
         failed = 4;
     else if (!failed && (x86_nxvm_machine_describe_emulator_driver(machine, &driver) !=
-            LIB_STATUS_OK || driver.copy_frame(driver.context, &frame, &console,
+            LIB_STATUS_OK || driver.copy_frame(driver.context, &frame,
                 &produced) != LIB_STATUS_OK || produced))
         failed = 5;
     if (!failed && (!mypc110_test_es488(&driver) || !mypc110_test_es488_dma() ||

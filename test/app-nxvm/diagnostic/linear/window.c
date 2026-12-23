@@ -76,11 +76,10 @@ static void deliver(void *owner, const kvm_input_event *event)
 }
 
 static lib_status copy(void *owner, kvm_window_frame_storage *writer,
-    kvm_console_text_frame *console, lib_bool *produced)
+    lib_bool *produced)
 {
     session *s = owner;
     lib_u32 changed;
-    (void)console;
     *produced = s->ready;
     s->ready = LIB_FALSE;
     if (!*produced) return LIB_STATUS_OK;

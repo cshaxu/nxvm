@@ -684,10 +684,9 @@ static x86_debug_response machine_debug(const emulator_machine_driver *driver,
 static void test_machine_display(const emulator_machine_driver *driver)
 {
     kvm_window_frame_storage frame = {0};
-    kvm_console_text_frame console = {0};
     lib_bool produced = LIB_TRUE;
 
-    lib_test_assert(driver->copy_frame(driver->context, &frame, &console, &produced) ==
+    lib_test_assert(driver->copy_frame(driver->context, &frame, &produced) ==
         LIB_STATUS_OK && !produced);
     for (lib_size i = 0u; i < sizeof(planar_mode_writes) / sizeof(planar_mode_writes[0]); ++i)
         (void)machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
@@ -696,7 +695,7 @@ static void test_machine_display(const emulator_machine_driver *driver)
         .address = 0xa0000u, .bytes = 1u, .data = {0x80u}});
     /* Wait past the Machine's existing host display cadence. */
     base_sync_sleep_milliseconds(20u);
-    lib_test_assert(driver->copy_frame(driver->context, &frame, &console, &produced) ==
+    lib_test_assert(driver->copy_frame(driver->context, &frame, &produced) ==
         LIB_STATUS_OK && produced);
     lib_test_assert(frame.frame.graphics != LIB_NULL && frame.frame.text == LIB_NULL &&
         frame.frame.graphics->width == 640u && frame.frame.graphics->height == 480u);

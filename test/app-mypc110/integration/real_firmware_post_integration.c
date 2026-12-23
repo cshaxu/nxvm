@@ -1,7 +1,6 @@
 /* External, embedded-BIOS qualification; earlier observation modes remain
  * available for manual investigation through this same execution harness. */
 #include "kvm/base/window_frame_interface.h"
-#include "kvm/base/console_frame_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "app-mypc110/pc110_plan_interface.h"
@@ -179,10 +178,9 @@ static lib_status mypc110_post_diagnostic_write_frame(x86_nxvm_machine *machine,
     const emulator_machine_driver *driver, const char *path)
 {
     kvm_window_frame_storage frame = {0};
-    kvm_console_text_frame console = {0};
     lib_bool produced = LIB_FALSE;
     lib_status status = test_x86_nxvm_session_copy_current(machine, driver,
-        &frame, &console, &produced);
+        &frame, &produced);
     lib_c_printf("PC110:SETUP:frame status=%d produced=%u graphics=%u\n",
         status, produced, frame.frame.graphics != LIB_NULL);
     if (status == LIB_STATUS_OK && produced && frame.frame.graphics != LIB_NULL) {
@@ -211,7 +209,6 @@ static lib_status mypc110_post_diagnostic_write_frame(x86_nxvm_machine *machine,
         status = LIB_STATUS_UNSUPPORTED;
     }
     kvm_window_frame_release(&frame);
-    kvm_console_frame_release(&console);
     return status;
 }
 
@@ -1787,23 +1784,22 @@ int main(int argc, char **argv)
             lib_c_printf("\n");
         }
         kvm_window_frame_storage frame = {0};
-        kvm_console_text_frame console = {0};
         lib_bool produced = LIB_FALSE;
         lib_status frame_status = test_x86_nxvm_session_copy_current(machine, &power_driver,
-            &frame, &console, &produced);
+            &frame, &produced);
+        const kvm_text_frame *text = frame.frame.text;
         lib_c_printf("PC110:SETUP:postreset-text status=%d produced=%u columns=%u rows=%u\n",
-            frame_status, produced, console.base.text_columns, console.base.text_rows);
-        if (frame_status == LIB_STATUS_OK && produced && console.base.cells != LIB_NULL)
-            for (lib_u32 row = 0u; row < console.base.text_rows; ++row) {
+            frame_status, produced, text ? text->text_columns : 0u, text ? text->text_rows : 0u);
+        if (frame_status == LIB_STATUS_OK && produced && text != LIB_NULL)
+            for (lib_u32 row = 0u; row < text->text_rows; ++row) {
                 lib_c_printf("PC110:SETUP:row ");
-                for (lib_u32 col = 0u; col < console.base.text_columns; ++col) {
-                    const lib_u8 glyph = console.base.cells[row * console.base.stride + col].glyph_index;
+                for (lib_u32 col = 0u; col < text->text_columns; ++col) {
+                    const lib_u8 glyph = (lib_u8)kvm_text_symbol(text->cells[row * text->stride + col]);
                     lib_c_printf("%c", glyph >= 32u && glyph < 127u ? glyph : ' ');
                 }
                 lib_c_printf("\n");
             }
         kvm_window_frame_release(&frame);
-        kvm_console_frame_release(&console);
         if (setup_media_checkpoint) {
             char final_path[512u];
             const lib_i32 length = lib_c_snprintf(final_path, sizeof(final_path),
