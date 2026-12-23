@@ -1,4 +1,4 @@
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
@@ -7,7 +7,7 @@
 #include "product/command_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "emulator/session/session_interface.h"
-#include "emulator/ui/ui_interface.h"
+#include "emulator/session/presentation_interface.h"
 #include "machine/driver_interface.h"
 #include "lib/storage/file_interface.h"
 
@@ -20,7 +20,7 @@ typedef struct native_console_fixture
     machine_driver *driver;
     emulator_machine *machine;
     emulator_session *session;
-    emulator_ui *ui;
+    emulator_presentation *ui;
     app_command_context command;
     HANDLE session_thread;
     HANDLE raw_console_ready;
@@ -116,11 +116,11 @@ static DWORD WINAPI run_session(void *opaque)
     return 0u;
 }
 
-static lib_bool ui_event_sink(void *opaque, const emulator_ui_event *event)
+static lib_bool ui_event_sink(void *opaque, const emulator_presentation_event *event)
 {
     native_console_fixture *fixture = opaque;
-    lib_bool accepted = emulator_session_enqueue_ui_event(fixture->session, event);
-    if (event->kind == EMULATOR_UI_EVENT_BROKER_COMPLETED &&
+    lib_bool accepted = emulator_session_enqueue_presentation_event(fixture->session, event);
+    if (event->kind == EMULATOR_PRESENTATION_EVENT_BROKER_COMPLETED &&
         event->value.broker_vm_console_current)
         lib_test_assert(SetEvent(fixture->raw_console_ready));
     return accepted;
@@ -141,13 +141,13 @@ static void wait_for_machine_state(emulator_machine *machine,
 
 static void submit_line(native_console_fixture *fixture, const char *text)
 {
-    emulator_ui_event event = {0};
+    emulator_presentation_event event = {0};
     lib_size length = lib_text_length(text);
     lib_test_assert(length < sizeof(event.value.line.text));
-    event.kind = EMULATOR_UI_EVENT_MONITOR_LINE;
+    event.kind = EMULATOR_PRESENTATION_EVENT_MONITOR_LINE;
     lib_memory_copy(event.value.line.text, text, length);
     event.value.line.length = (lib_u32)length;
-    lib_test_assert(emulator_session_enqueue_ui_event(fixture->session, &event));
+    lib_test_assert(emulator_session_enqueue_presentation_event(fixture->session, &event));
 }
 
 static void send_key_state(HANDLE input, WORD key, BOOL pressed)
@@ -197,12 +197,14 @@ static lib_bool image_differs(const console_image *left, const console_image *ri
     return lib_memory_compare(left->cells, right->cells, sizeof(left->cells)) != 0 ? LIB_TRUE : LIB_FALSE;
 }
 
-static void wait_for_frame(kvm_publisher *publisher, HANDLE output, console_image *image)
+static void wait_for_frame(kvm_publisher *publisher, lib_u32 generation, HANDLE output, console_image *image)
 {
     DWORD started = GetTickCount();
     do
     {
-        if (kvm_publisher_published_frame_sequence(publisher) != 0u)
+        lib_u32 sequence;
+        lib_bool graphics;
+        if (kvm_publisher_read_presentation(publisher, generation, &sequence, &graphics) && sequence != 0u)
         {
             capture_console(output, image);
             return;
@@ -242,7 +244,7 @@ int main(void)
     native_console_fixture fixture = {0};
     emulator_machine_driver driver;
     emulator_session_options session_options;
-    emulator_ui_options ui_options;
+    emulator_presentation_options ui_options;
     kvm_hotkey_registry hotkeys;
     console_image idle;
     HANDLE input;
@@ -277,18 +279,18 @@ int main(void)
         emulator_machine_run_generation(fixture.machine));
     kvm_hotkey_registry_initialize(&hotkeys);
     lib_test_assert(kvm_hotkey_registry_register(&hotkeys,
-        &(kvm_hotkey_registration){BASE_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
+        &(kvm_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
     fixture.raw_console_ready = CreateEventW(NULL, FALSE, FALSE, NULL);
     lib_test_assert(fixture.raw_console_ready != NULL);
-    ui_options = (emulator_ui_options){.event_context = &fixture,
+    ui_options = (emulator_presentation_options){.event_context = &fixture,
                                      .event_sink = ui_event_sink,
                                      .hotkeys = hotkeys,
                                      .running_window_title = "MyNes native Console smoke (Running)",
                                      .paused_window_title = "MyNes native Console smoke (Paused)",
                                      .graphics_console_status_text = "NES video requires a window."};
     ui_options.publisher = &publisher;
-    lib_test_assert(emulator_ui_create(&ui_options, &fixture.ui) == LIB_STATUS_OK);
-    lib_test_assert(emulator_session_bind_ui(fixture.session, fixture.ui) == LIB_STATUS_OK);
+    lib_test_assert(emulator_presentation_create(&ui_options, &fixture.ui) == LIB_STATUS_OK);
+    lib_test_assert(emulator_session_bind_presentation(fixture.session, fixture.ui) == LIB_STATUS_OK);
     fixture.session_thread = CreateThread(NULL, 0u, run_session, &fixture, 0u, NULL);
     lib_test_assert(fixture.session_thread != NULL);
 
@@ -303,7 +305,7 @@ int main(void)
     output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
                          FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0u, NULL);
     lib_test_assert(output != INVALID_HANDLE_VALUE);
-    wait_for_frame(&publisher, output, &idle);
+    wait_for_frame(&publisher, emulator_machine_run_generation(fixture.machine), output, &idle);
     lib_test_assert(FlushConsoleInputBuffer(input));
     /* Keep K down until a guest frame observes it; an immediate up record
        would let the serial pad poll see only the released state. */
@@ -321,7 +323,7 @@ int main(void)
     lib_test_assert(fixture.session_result == 1);
     CloseHandle(fixture.session_thread);
     lib_test_assert(emulator_machine_shutdown(fixture.machine) == LIB_STATUS_OK);
-    lib_test_assert(emulator_ui_destroy(fixture.ui) == LIB_STATUS_OK);
+    lib_test_assert(emulator_presentation_destroy(fixture.ui) == LIB_STATUS_OK);
     CloseHandle(fixture.raw_console_ready);
     lib_test_assert(emulator_session_destroy(fixture.session) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(fixture.machine) == LIB_STATUS_OK);

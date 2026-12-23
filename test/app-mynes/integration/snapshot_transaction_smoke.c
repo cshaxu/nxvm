@@ -1,4 +1,4 @@
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 
@@ -83,6 +83,16 @@ static lib_u64 cycles(emulator_machine *machine)
     return value;
 }
 
+/* Compare the publication counter across stop and restore generations. */
+static lib_u32 publication_count(kvm_publisher *output)
+{
+    lib_u32 count;
+    base_sync_mutex_lock(output->frame_lock);
+    count = output->published_frame_sequence;
+    base_sync_mutex_unlock(output->frame_lock);
+    return count;
+}
+
 static void run_and_check(emulator_machine *machine, kvm_publisher *output, lib_bool pressed)
 {
     lib_u64 before = cycles(machine);
@@ -97,15 +107,15 @@ static void run_and_check(emulator_machine *machine, kvm_publisher *output, lib_
     event.data.key.key = 'K';
     event.data.key.pressed = pressed;
     lib_test_assert(emulator_machine_enqueue_input(machine, &event) == LIB_STATUS_OK);
-    sequence = kvm_publisher_published_frame_sequence(output);
+    sequence = publication_count(output);
     for (lib_u32 i = 0u; i < 1000u; ++i) {
-        if (kvm_publisher_published_frame_sequence(output) - sequence >= 2u) break;
+        if (publication_count(output) - sequence >= 2u) break;
         base_sync_sleep_milliseconds(1u);
     }
     lib_test_assert(emulator_machine_pause(machine));
     wait_state(machine, EMULATOR_MACHINE_PAUSED);
     lib_test_assert(cycles(machine) > before && "Running must actually advance guest cycles");
-    lib_test_assert(kvm_publisher_published_frame_sequence(output) - sequence >= 2u);
+    lib_test_assert(publication_count(output) - sequence >= 2u);
     debug(machine, request, sizeof(request), response, sizeof(response));
     lib_test_assert(response[16] == (pressed ? 1u : 0u));
 }
@@ -138,14 +148,14 @@ int main(void)
         /* Restore the same completed frame: the old publication cache must
          * not suppress the first image of the new run generation. */
         {
-            lib_u32 sequence = kvm_publisher_published_frame_sequence(&publisher);
+            lib_u32 sequence = publication_count(&publisher);
             lib_test_assert(emulator_machine_stop(machine));
             wait_state(machine, EMULATOR_MACHINE_STOPPED);
             snapshot.cursor = 0u;
             lib_test_assert(emulator_machine_write_state(machine, &(emulator_machine_state_reader){get, &snapshot}) == LIB_STATUS_OK);
             wait_state(machine, EMULATOR_MACHINE_PAUSED);
             lib_test_assert(cycles(machine) == saved);
-            lib_test_assert(kvm_publisher_published_frame_sequence(&publisher) != sequence);
+            lib_test_assert(publication_count(&publisher) != sequence);
         }
         run_and_check(machine, &publisher, LIB_FALSE);
         for (lib_u32 repeat = 0u; repeat < 2u; ++repeat) {

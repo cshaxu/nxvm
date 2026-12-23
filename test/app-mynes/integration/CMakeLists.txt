@@ -45,14 +45,14 @@ add_test(NAME mynes.integration.ppu-timing-rom-smoke COMMAND mynes-ppu-timing-ro
 if(WIN32)
     add_executable(mynes-native-window-smoke native_window_smoke.c)
     target_link_libraries(mynes-native-window-smoke PRIVATE mynes-app mynes-machine-driver
-        emulator-machine emulator-session emulator-ui storage base)
+        emulator-machine emulator-session storage base)
     add_test(NAME mynes.integration.native-window-smoke COMMAND mynes-native-window-smoke)
     # This test creates a native Window and samples its composed client pixels.
     # It is a desktop integration check, not a headless automatic unit gate.
 
     add_executable(mynes-native-console-smoke native_console_smoke.c)
     target_link_libraries(mynes-native-console-smoke PRIVATE mynes-app mynes-machine-driver
-        emulator-machine emulator-session emulator-ui storage base)
+        emulator-machine emulator-session storage base)
     add_test(NAME mynes.integration.native-console-smoke COMMAND mynes-native-console-smoke)
     # It drives and samples a native Console; keep it with the other
     # desktop-composition checks rather than the headless automatic suite.

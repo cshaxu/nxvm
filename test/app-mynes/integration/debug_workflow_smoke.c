@@ -1,4 +1,4 @@
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 

@@ -53,7 +53,7 @@ int main(void)
     for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
     lib_test_assert(core_machine_peek(test_driver_core(driver), 0u, 1u, &button) == LIB_STATUS_OK);
     lib_test_assert((button & 1u) == 0u);
-    input.data.key.key = BASE_KEY_ENTER; input.data.key.pressed = 1u;
+    input.data.key.key = LIB_KEY_ENTER; input.data.key.pressed = 1u;
     machine_driver_deliver_input(driver, &input);
     for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
     lib_test_assert(core_machine_peek(test_driver_core(driver), 3u, 1u, &button) == LIB_STATUS_OK);

@@ -8,9 +8,9 @@
 #include "emulator/product/monitor_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "emulator/session/session_interface.h"
-#include "emulator/ui/ui_interface.h"
+#include "emulator/session/presentation_interface.h"
 #include "machine/driver_interface.h"
-#include "lib/kvm-base/hotkey_interface.h"
+#include "kvm/base/hotkey_interface.h"
 #include "lib/storage/medium_interface.h"
 #include "lib/types/file_interface.h"
 
@@ -188,7 +188,7 @@ static lib_status app_composition_configure_control(void *opaque,
 }
 
 static lib_status app_composition_configure_ui(void *opaque,
-                                               emulator_ui_options *out_options)
+                                               emulator_presentation_options *out_options)
 {
     app_composition *composition = opaque;
     kvm_hotkey_registry hotkeys;
@@ -197,7 +197,7 @@ static lib_status app_composition_configure_ui(void *opaque,
         return LIB_STATUS_INVALID_ARGUMENT;
     kvm_hotkey_registry_initialize(&hotkeys);
     if (kvm_hotkey_registry_register(&hotkeys,
-        &(kvm_hotkey_registration){BASE_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
+        &(kvm_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
         return LIB_STATUS_INTERNAL_ERROR;
     if (emulator_product_monitor_format_window_titles("MyNES",
             (char *)composition->running_window_title,
@@ -208,7 +208,7 @@ static lib_status app_composition_configure_ui(void *opaque,
             (char *)composition->graphics_console_status,
             sizeof(composition->graphics_console_status)) != LIB_STATUS_OK)
         return LIB_STATUS_LIMIT_EXCEEDED;
-    *out_options = (emulator_ui_options){
+    *out_options = (emulator_presentation_options){
         .hotkeys = hotkeys,
         .running_window_title = (const char *)composition->running_window_title,
         .paused_window_title = (const char *)composition->paused_window_title,
@@ -228,7 +228,7 @@ lib_i32 app_composition_run(const app_startup_config *config, const char *build_
         return 1;
     if (machine_driver_create(&composition->driver, &(machine_driver_options){
                                                      .text_output = config->display ==
-                                                                    EMULATOR_UI_CONSOLE,
+                                                                    KVM_SESSION_CONSOLE,
                                                      .audio_enabled = LIB_TRUE}) != LIB_STATUS_OK)
     {
         lib_release(composition);

@@ -1,4 +1,4 @@
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"
@@ -8,7 +8,7 @@
 #include "product/command_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "emulator/session/session_interface.h"
-#include "emulator/ui/ui_interface.h"
+#include "emulator/session/presentation_interface.h"
 #include "machine/driver_interface.h"
 #include "lib/base/sync_interface.h"
 #include "lib/storage/file_interface.h"
@@ -20,7 +20,7 @@ typedef struct native_window_fixture
     machine_driver *driver;
     emulator_machine *machine;
     emulator_session *session;
-    emulator_ui *ui;
+    emulator_presentation *ui;
     app_command_context command;
     HANDLE session_thread;
     lib_i32 session_result;
@@ -271,13 +271,13 @@ static void wait_for_window_retirement(HWND window)
 
 static void submit_line(native_window_fixture *fixture, const char *text)
 {
-    emulator_ui_event event = {0};
+    emulator_presentation_event event = {0};
     lib_size length = lib_text_length(text);
     lib_test_assert(length < sizeof(event.value.line.text));
-    event.kind = EMULATOR_UI_EVENT_MONITOR_LINE;
+    event.kind = EMULATOR_PRESENTATION_EVENT_MONITOR_LINE;
     lib_memory_copy(event.value.line.text, text, length);
     event.value.line.length = (lib_u32)length;
-    lib_test_assert(emulator_session_enqueue_ui_event(fixture->session, &event));
+    lib_test_assert(emulator_session_enqueue_presentation_event(fixture->session, &event));
 }
 
 int main(void)
@@ -285,7 +285,7 @@ int main(void)
     native_window_fixture fixture = {0};
     emulator_machine_driver driver;
     emulator_session_options session_options;
-    emulator_ui_options ui_options;
+    emulator_presentation_options ui_options;
     kvm_hotkey_registry hotkeys;
     HWND window;
     COLORREF idle;
@@ -323,17 +323,17 @@ int main(void)
         emulator_machine_run_generation(fixture.machine));
     kvm_hotkey_registry_initialize(&hotkeys);
     lib_test_assert(kvm_hotkey_registry_register(&hotkeys,
-        &(kvm_hotkey_registration){BASE_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
-    ui_options = (emulator_ui_options){
+        &(kvm_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
+    ui_options = (emulator_presentation_options){
         .event_context = fixture.session,
-        .event_sink = emulator_session_enqueue_ui_event,
+        .event_sink = emulator_session_enqueue_presentation_event,
         .hotkeys = hotkeys,
         .running_window_title = "MyNes native smoke (Running)",
         .paused_window_title = "MyNes native smoke (Paused)",
         .graphics_console_status_text = "NES video requires a window."};
     ui_options.publisher = &publisher;
-    lib_test_assert(emulator_ui_create(&ui_options, &fixture.ui) == LIB_STATUS_OK);
-    lib_test_assert(emulator_session_bind_ui(fixture.session, fixture.ui) == LIB_STATUS_OK);
+    lib_test_assert(emulator_presentation_create(&ui_options, &fixture.ui) == LIB_STATUS_OK);
+    lib_test_assert(emulator_session_bind_presentation(fixture.session, fixture.ui) == LIB_STATUS_OK);
     native_window_runtime_observer = &fixture;
     fixture.session_thread = CreateThread(NULL, 0u, run_session, &fixture, 0u, NULL);
     lib_test_assert(fixture.session_thread != NULL);
@@ -384,7 +384,7 @@ int main(void)
     lib_test_assert(fixture.session_result == 1);
     CloseHandle(fixture.session_thread);
     lib_test_assert(emulator_machine_shutdown(fixture.machine) == LIB_STATUS_OK);
-    lib_test_assert(emulator_ui_destroy(fixture.ui) == LIB_STATUS_OK);
+    lib_test_assert(emulator_presentation_destroy(fixture.ui) == LIB_STATUS_OK);
     native_window_runtime_observer = NULL;
     base_sync_event_destroy(fixture.runtime_processed);
     lib_test_assert(emulator_session_destroy(fixture.session) == LIB_STATUS_OK);
