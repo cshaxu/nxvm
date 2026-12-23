@@ -84,7 +84,6 @@ static lib_i32 vm_display_composition_delivery(x86_nxvm_machine *session)
 {
     emulator_machine_driver driver;
     static kvm_window_frame_storage delivered;
-    kvm_console_text_frame console = {0};
     lib_bool produced;
     lib_u32 sequence;
     lib_u32 width;
@@ -93,22 +92,22 @@ static lib_i32 vm_display_composition_delivery(x86_nxvm_machine *session)
     if (x86_nxvm_machine_describe_emulator_driver(session, &driver) != LIB_STATUS_OK)
         return 0;
     produced = LIB_FALSE;
-    failed |= driver.copy_frame(driver.context, &delivered, &console, &produced) != LIB_STATUS_OK ||
+    failed |= driver.copy_frame(driver.context, &delivered, &produced) != LIB_STATUS_OK ||
         !produced || !delivered.frame.graphics;
     sequence = delivered.frame.sequence;
     produced = LIB_FALSE;
-    failed |= driver.copy_frame(driver.context, &delivered, &console, &produced) != LIB_STATUS_OK ||
+    failed |= driver.copy_frame(driver.context, &delivered, &produced) != LIB_STATUS_OK ||
         produced || delivered.frame.sequence != sequence;
     if (x86_nxvm_machine_publish_display(session, LIB_TRUE) != LIB_STATUS_OK) return 0;
     width = session->latest_snapshot.pixel_width;
     session->latest_snapshot.pixel_width = 0u;
-    failed |= driver.copy_frame(driver.context, &delivered, &console, &produced) != LIB_STATUS_INVALID_ARGUMENT ||
+    failed |= driver.copy_frame(driver.context, &delivered, &produced) != LIB_STATUS_INVALID_ARGUMENT ||
         produced || delivered.frame.sequence != sequence;
     session->latest_snapshot.pixel_width = width;
-    failed |= driver.copy_frame(driver.context, &delivered, &console, &produced) != LIB_STATUS_OK ||
+    failed |= driver.copy_frame(driver.context, &delivered, &produced) != LIB_STATUS_OK ||
         !produced || delivered.frame.sequence <= sequence;
     produced = LIB_FALSE;
-    failed |= driver.copy_frame(driver.context, &delivered, &console, &produced) != LIB_STATUS_OK ||
+    failed |= driver.copy_frame(driver.context, &delivered, &produced) != LIB_STATUS_OK ||
         produced;
     return !failed;
 }

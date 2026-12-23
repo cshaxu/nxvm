@@ -1,3 +1,4 @@
+#include "kvm/base/frame_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
@@ -121,7 +122,7 @@ static lib_bool vm_runner_blink_cycle(x86_nxvm_machine *machine,
         return LIB_FALSE;
     if (character ? !frame->frame.graphics || frame->data.graphics->width != 8u ||
             frame->data.graphics->height != 2u || !vm_runner_pixel_equals(machine, frame, 0, 2u) :
-        frame->frame.graphics || !frame->data.text->base.cursor_phase)
+        frame->frame.graphics || !frame->data.text->cursor_phase)
         return LIB_FALSE;
     sequence = frame->frame.sequence;
     /* Only real execution may produce the next named blink transition. */
@@ -134,10 +135,10 @@ static lib_bool vm_runner_blink_cycle(x86_nxvm_machine *machine,
             return LIB_FALSE;
         if (character ? !frame->frame.graphics || frame->data.graphics->width != 8u ||
                 frame->data.graphics->height != 2u || !vm_runner_pixel_equals(machine, frame, 1, 1u) :
-            frame->frame.graphics || frame->data.text->base.text_columns != 1u ||
-                frame->data.text->base.text_rows != 1u) return LIB_FALSE;
+            frame->frame.graphics || frame->data.text->text_columns != 1u ||
+                frame->data.text->text_rows != 1u) return LIB_FALSE;
         visible = character ? vm_runner_pixel_equals(machine, frame, 0, 2u) :
-            frame->data.text->base.cursor_phase;
+            frame->data.text->cursor_phase;
         if (character && !visible && !vm_runner_pixel_equals(machine, frame, 0, 1u)) return LIB_FALSE;
         if (!visible || hidden) {
             if ((!hidden || visible) && frame->frame.sequence == sequence) return LIB_FALSE;
@@ -269,15 +270,13 @@ static lib_bool vm_runner_bound_delivery(x86_nxvm_machine *machine,
         !vm_runner_step_and_pause(machine, waiter, 4u) ||
         !kvm_publisher_copy_published_frame(&vm_test_publisher, run_generation, &published) ||
         published.frame.graphics || published.frame.sequence != sequence + 1u ||
-        published.data.text->base.text_columns != 80u || published.data.text->base.text_rows != 50u ||
-        published.data.text->base.cells[0].glyph_index != 'A' ||
-        published.data.text->base.cells[0].glyph_bank != 0u ||
-        published.data.text->base.cells[3920u].glyph_index != 'A' ||
-        published.data.text->base.cells[3920u].glyph_bank != 1u ||
-        published.data.text->font[65u * 32u] != 0x80u ||
-        published.data.text->secondary_font[65u * 32u] != 0x40u ||
-        !published.data.text->base.cursor_phase ||
-        published.data.text->base.cursor_column != 2 || published.data.text->base.cursor_row != 49)
+        published.data.text->text_columns != 80u || published.data.text->text_rows != 50u ||
+        kvm_text_symbol(published.data.text->cells[0]) != KVM_TEXT_GLYPH_BASE + 'A' ||
+        kvm_text_symbol(published.data.text->cells[3920u]) != KVM_TEXT_GLYPH_BASE + KVM_WINDOW_FONT_GLYPHS + 'A' ||
+        published.data.text->font->primary[65u * 32u] != 0x80u ||
+        published.data.text->font->secondary[65u * 32u] != 0x40u ||
+        !published.data.text->cursor_phase ||
+        published.data.text->cursor_column != 2 || published.data.text->cursor_row != 49)
         return LIB_FALSE;
     sequence = published.frame.sequence;
     if (emulator_machine_debug_acquire(machine->executor, &lease) != LIB_STATUS_OK ||
@@ -289,7 +288,7 @@ static lib_bool vm_runner_bound_delivery(x86_nxvm_machine *machine,
         }, &response) || !vm_runner_step_and_pause(machine, waiter, 4u) ||
         !kvm_publisher_copy_published_frame(&vm_test_publisher, run_generation, &published) ||
         published.frame.sequence != sequence + 1u ||
-        published.data.text->secondary_font[65u * 32u] != 0x20u) return LIB_FALSE;
+        published.data.text->font->secondary[65u * 32u] != 0x20u) return LIB_FALSE;
     sequence = published.frame.sequence;
     if (!vm_runner_step_and_pause(machine, waiter, 4u) ||
         vm_test_publisher.published_frame_sequence != sequence)
@@ -358,7 +357,6 @@ lib_i32 test_x86_nxvm_check_runner_display_cadence(test_x86_nxvm_session_factory
     x86_nxvm_machine *session = LIB_NULL;
     vm_test_emulator_machine_state_waiter waiter = {0};
     static kvm_window_frame_storage frame;
-    kvm_console_text_frame console = {0};
     lib_bool produced;
     lib_i32 failed = 0;
 
@@ -368,7 +366,7 @@ lib_i32 test_x86_nxvm_check_runner_display_cadence(test_x86_nxvm_session_factory
         goto done;
     }
     if (x86_nxvm_machine_publish_display(session, LIB_TRUE) != LIB_STATUS_OK ||
-        x86_nxvm_machine_copy_emulator_frame(session, &frame, &console, &produced) != LIB_STATUS_OK ||
+        x86_nxvm_machine_copy_emulator_frame(session, &frame, &produced) != LIB_STATUS_OK ||
         produced ||
         vm_test_emulator_machine_bind(session, &vm_test_publisher) != LIB_STATUS_OK ||
         vm_test_emulator_machine_state_waiter_initialize(session, &waiter) !=

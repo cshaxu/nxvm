@@ -40,7 +40,7 @@ lib_status test_x86_nxvm_session_advance_wait(x86_nxvm_machine *session,
 void test_x86_nxvm_session_end_executor(x86_nxvm_machine *session);
 lib_status test_x86_nxvm_session_copy_current(x86_nxvm_machine *session,
     const emulator_machine_driver *driver, kvm_window_frame_storage *frame,
-    kvm_console_text_frame *console, lib_bool *produced);
+    lib_bool *produced);
 
 lib_bool test_x86_nxvm_session_active(const x86_nxvm_machine *session);
 lib_bool test_x86_nxvm_session_running(const x86_nxvm_machine *session);

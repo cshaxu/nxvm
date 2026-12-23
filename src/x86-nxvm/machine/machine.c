@@ -63,11 +63,11 @@ lib_status x86_nxvm_machine_deliver_emulator_input(x86_nxvm_machine *session,
 }
 
 lib_status x86_nxvm_machine_copy_emulator_frame(x86_nxvm_machine *machine,
-    kvm_window_frame_storage *frame, kvm_console_text_frame *console, lib_bool *produced)
+    kvm_window_frame_storage *frame, lib_bool *produced)
 {
     lib_status status;
 
-    if (machine == LIB_NULL || frame == LIB_NULL || console == LIB_NULL || produced == LIB_NULL)
+    if (machine == LIB_NULL || frame == LIB_NULL || produced == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     *produced = LIB_FALSE;
     status = x86_nxvm_machine_publish_display(machine, LIB_FALSE);
@@ -76,7 +76,7 @@ lib_status x86_nxvm_machine_copy_emulator_frame(x86_nxvm_machine *machine,
         return LIB_STATUS_OK;
     }
     status = x86_nxvm_machine_frame_from_display(&machine->latest_snapshot,
-        machine->display_generation, frame, console);
+        machine->display_generation, frame);
     if (status != LIB_STATUS_OK) return status;
     machine->display_frame_pending = LIB_FALSE;
     *produced = LIB_TRUE;

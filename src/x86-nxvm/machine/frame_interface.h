@@ -4,13 +4,12 @@
 
 
 #include "kvm/base/window_frame_interface.h"
-#include "kvm/base/console_frame_interface.h"
 #include "x86-nxvm/chips/video/video_values_interface.h"
 
 /* Pure copied-snapshot conversion; the adapter supplies its presentation
  * sequence. Failure preserves the destination. No capture or guest mutation. */
 lib_status x86_nxvm_machine_frame_from_display(
     const x86_video_snapshot *source, lib_u64 sequence,
-    kvm_window_frame_storage *destination, kvm_console_text_frame *console);
+    kvm_window_frame_storage *destination);
 
 #endif

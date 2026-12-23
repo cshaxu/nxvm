@@ -63,7 +63,7 @@ lib_status x86_nxvm_machine_storage_finalize(x86_nxvm_machine *machine);
 lib_status x86_nxvm_machine_deliver_emulator_input(x86_nxvm_machine *machine,
     const kvm_input_event *event);
 lib_status x86_nxvm_machine_copy_emulator_frame(x86_nxvm_machine *machine,
-    kvm_window_frame_storage *frame, kvm_console_text_frame *console, lib_bool *produced);
+    kvm_window_frame_storage *frame, lib_bool *produced);
 lib_status x86_nxvm_machine_set_emulator_media(x86_nxvm_machine *machine, const char *path,
     lib_storage_medium_mode mode);
 #endif
