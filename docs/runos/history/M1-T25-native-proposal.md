@@ -1,7 +1,7 @@
 # RunOS T25 display proposal
 
 Archived scope. The owner-approved [closure](M1-T25-native.md#t25-closure)
-replaces the outstanding holds below. The separate [NT5 proposal](../proposals/m1-native-devices.md) remains queued.
+replaces the outstanding holds below. The separate [NT5 proposal](../history/M1-T26-devices-proposal.md) remains queued.
 
 ## Display decision ledger
 

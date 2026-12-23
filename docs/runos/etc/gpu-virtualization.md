@@ -17,7 +17,7 @@ driver redistribution or host acceleration claim follows from this review.
 probe order. Qualify 765 REV_40 first. Retain 764 as an alternative.
 
 Keep VGA for firmware, Setup and recovery. For Windows 2000 and XP, test
-S3 Trio64V+ first against the [existing stock-driver requirements](../proposals/m1-native-devices.md).
+S3 Trio64V+ first against the [existing stock-driver requirements](../history/M1-T26-devices-proposal.md).
 Keep RunVid as the known working comparison path. For Vista and Windows 7,
 prioritize a paravirtual GPU with a guest WDDM driver and a host Direct3D
 backend. The proposed M2 objective is genuine, responsive Windows 7 Aero Glass. Evaluate a custom

@@ -1,7 +1,7 @@
 # WHP I/O and VGA execution
 
 [Queue](../states/QUEUE.md#m1-candidates-after-t12) owns admission.
-Start after T23 closes and before [native devices](m1-native-devices.md).
+Start after T23 closes and before [native devices](../history/M1-T26-devices-proposal.md).
 Keep both T23 boot targets in T23. Allocate the task number at admission.
 
 Delivered as T24 S1 through S11 with four workstreams.

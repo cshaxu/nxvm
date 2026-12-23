@@ -1191,7 +1191,7 @@ experiments only. They do not select hardware or govern current release gates.
 | Objective | Preserve stock ATI on one PCI function. Reuse its scanout for an optional lightweight NT5 miniport. Separate interrupt and display costs. |
 | Non-goals | No identity switching, automatic driver replacement, original disk writes, security weakening or other App integration. |
 | Reference Baseline | [S6 findings](../history/M1-T25-native.md#s6-stock-display-decision). XP 10.000, SP2 19.031 to Start. Challenge 6.453 and 10.593 s respectively. |
-| Candidate Proposal | [Native devices](../proposals/m1-native-devices.md) and [ATI](../etc/rage-pro-pci.md). |
+| Candidate Proposal | [Native devices](../history/M1-T26-devices-proposal.md) and [ATI](../etc/rage-pro-pci.md). |
 | Files And ABI Surface | RunOS display, guest package, tests, tools and docs. No Machine ABI change. P1 admission, implementation and release by owner, evidence and review. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), source policy, architecture, execution, coding and performance. |
 | Verification | One RunOS Large after code complete. Both installed systems in Overlay, stock cold boots, opt-in driver, restart, mode, input, shutdown and removal. |
@@ -1217,7 +1217,7 @@ evidence stay with T25. No claim that the historical minima were met.
 | Objective | Isolate XP first-start graphics, loader policy, interrupt and native desktop costs. |
 | Non-goals | No driver injection, OS detection, bypass switches, animation removal, historical reruns or disk copies. |
 | Reference Baseline | S5 and T24 XP 6.453 s, SP2 10.593 s to Start. |
-| Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [ATI](../etc/rage-pro-pci.md). |
+| Candidate Proposal | [Devices](../history/M1-T26-devices-proposal.md), [ATI](../etc/rage-pro-pci.md). |
 | Files And ABI Surface | P1 packet, diagnostics, RunOS display or boot fixes and tests, Shared only by proven ownership. Preserve ABI. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, media, performance, code and execution. |
 | Verification | Real graphics playback, cold Overlay and first interactive Start, matching installed hashes, affected Windows gates and RunOS integration only. |
@@ -1238,7 +1238,7 @@ evidence stay with T25. No claim that the historical minima were met.
 | Objective | Verify the fixed adapter, mode lifecycle and drawing performance with both installed systems. |
 | Non-goals | No 3D claim, alternate hardware, injected driver, setup shortcut or disk backup. |
 | Reference Baseline | [S4](../history/M1-T25-native.md#s4-xp-installation-and-scanline), T24 and prior desktop measurements. |
-| Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
+| Candidate Proposal | [Devices](../history/M1-T26-devices-proposal.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
 | Files And ABI Surface | RunOS P1 packet, P2 package retirement and docs, preview and evidence by owner. No public ABI change. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview gates. |
 | Verification | One combined Windows Large with RunOS integrations only. Check DOS, Setup, mode changes, pause, reset, S5 and independent restarts. |
@@ -1259,7 +1259,7 @@ evidence stay with T25. No claim that the historical minima were met.
 | Objective | Resolve SP2 Setup VP failure, then verify display, disk, input, IRQ and power together. |
 | Non-goals | No firmware replacement of system SeaBIOS, no driver injection, no media-specific hardware. |
 | Reference Baseline | S3 and [Setup fault](../history/M1-T25-native.md#s4-setup-fault). |
-| Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
+| Candidate Proposal | [Devices](../history/M1-T26-devices-proposal.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
 | Files And ABI Surface | P1 record, Shared P2 WHP store and tests, runos P3 fault detail, device evidence, SP2 installed input and matching native desktop test. No ABI changes. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview gates. |
 | Verification | Translated APIC read/write and staged register preservation. Both normal installations. [SP2 depth exception](../history/M1-T25-native.md#s4-stock-sp2-depth-selection) only. Combined Windows Large, RunOS integration only. |
@@ -1280,7 +1280,7 @@ evidence stay with T25. No claim that the historical minima were met.
 | Objective | Render actual cursor and pixel formats, preserve direct VRAM, measure frame work. |
 | Non-goals | No host scaling as guest mode, no forced settings or storage identity. |
 | Reference Baseline | S2 observations and T24 performance records. |
-| Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
+| Candidate Proposal | [Devices](../history/M1-T26-devices-proposal.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
 | Files And ABI Surface | P1 plan, P2 adapter and scanout tests, P3 evidence. RunOS private board, firmware and machine. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview. |
 | Verification | Driver transactions, packed pixel and cursor tests, real overlays. Joint Windows Large after code completion. |
@@ -1301,7 +1301,7 @@ evidence stay with T25. No claim that the historical minima were met.
 | Objective | Independent PCI display with and without storage. Trace native initialization and prove real stock takeover. |
 | Non-goals | Owner approved original VGA firmware after P3. Keep system SeaBIOS. No guest driver injection, guest patch, VHD selection or peer integration. |
 | Reference Baseline | S1 hashes and paired T24 evidence. |
-| Candidate Proposal | [Devices](../proposals/m1-native-devices.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
+| Candidate Proposal | [Devices](../history/M1-T26-devices-proposal.md), [firmware](../etc/display-firmware.md), [ATI](../etc/rage-pro-pci.md). |
 | Files And ABI Surface | P1 admission, P2 PCI and power with tests, P3 [diagnostic evidence](../history/M1-T25-native.md#s2-firmware-probe), P4 firmware approval, extension, adapter and binding evidence. RunOS board, firmware, machine, guest and product tests. P6 records VGA DAC ownership. P7 Shared x86-nxvm video and board read-only palette snapshot, mode 12 test and manifests under standing non-frozen Shared approval. P8 RunOS native scanout and adapter. No Core ABI. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, code, media, UI, performance, execution and preview gates. |
 | Verification | Targeted Windows probes during development. Check masked DAC without touching the guest read index or acknowledging a frame. Joint Large after all code, only RunOS integration. |

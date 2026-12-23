@@ -86,10 +86,7 @@ separate graphical progress from idle cost. Recheck the legacy profile at each e
    Preserve device order, timing and the shared Machine contract.
 9. **[T25 display closed](../history/M1-T25-native.md#t25-closure).** VGA, VBE and RunVid through S28.
    See [follow-up conditions](../states/TODO.md#t25-display-follow-up).
-10. **[Native device performance](../proposals/m1-native-devices.md).**
-   After T25 require [zero unknown devices](../proposals/m1-native-devices.md#nt5-hardware-recognition)
-   on both NT5 systems. Prove driver binding and real use under concurrent
-   load. Separate stock, add-on and fallback evidence before paired trials.
+10. **[T26 NT5 device recognition](../history/M1-T26-devices.md#s4-release-evidence).** Both installed profiles qualified.
 11. **Windows 2000 and XP performance.** Use [matched trials](PERFORMANCE.md#qualification-gates)
    per guest for CPU, RAM, storage, display, idle and interaction.
    Isolate bottlenecks, remeasure fixes and publish remaining limits.

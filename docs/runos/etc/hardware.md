@@ -37,7 +37,7 @@ the VGA ROM and supplies tables. Pin a revision before implementation.
 
 See [display and GPU research](gpu-virtualization.md) for stock driver
 evidence, Windows 7 Aero requirements and the proposed cross-host graphics
-contract. The [M1 device study](../proposals/m1-native-devices.md) retains
+contract. The [M1 device study](../history/M1-T26-devices-proposal.md) retains
 its separate Windows 2000 and XP stock-driver acceptance requirements.
 
 ## Guest qualification questions

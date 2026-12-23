@@ -47,3 +47,7 @@ release gate. Keep the following limits visible at their next trigger.
 - During paired performance work record per-action viewport latency
   distributions, CPU, drops and sample counts. On visible stale shutdown
   content correlate guest pixels, scanout and the last published frame.
+
+## T26 startup observations
+
+On another [SP2 pre-graphics stall](../history/M1-T26-devices.md#failure-record-and-review) capture VP location, timer and IRQ progress before reset. Record host termination source on another C000013A. Keep these observations distinct from the T25 Machine error and never pool interrupted runs with cold boot passes.

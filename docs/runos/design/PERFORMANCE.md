@@ -164,7 +164,7 @@ admits each T separately.
    register results, side effects, IRQ timing, fallback and full frame output.
    Time boot and shutdown painting separately from desktop readiness on each guest.
    Require a measured gain on real guest work without regressions.
-9. **[Native device performance](../proposals/m1-native-devices.md).**
+9. **[Native device performance](../history/M1-T26-devices-proposal.md).**
    Prove the loaded driver and effective device path on each guest.
    Compare equal pixel work, GDI fills and copies, text scrolling,
    window motion and mode changes. Report distinct paints/s, frame
