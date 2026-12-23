@@ -20,10 +20,8 @@ typedef struct native_console_fixture
     machine_driver *driver;
     emulator_machine *machine;
     emulator_session *session;
-    emulator_presentation *ui;
     app_command_context command;
     HANDLE session_thread;
-    HANDLE raw_console_ready;
     lib_i32 session_result;
 } native_console_fixture;
 
@@ -116,16 +114,6 @@ static DWORD WINAPI run_session(void *opaque)
     return 0u;
 }
 
-static lib_bool ui_event_sink(void *opaque, const emulator_presentation_event *event)
-{
-    native_console_fixture *fixture = opaque;
-    lib_bool accepted = emulator_session_enqueue_presentation_event(fixture->session, event);
-    if (event->kind == EMULATOR_PRESENTATION_EVENT_BROKER_COMPLETED &&
-        event->value.broker_vm_console_current)
-        lib_test_assert(SetEvent(fixture->raw_console_ready));
-    return accepted;
-}
-
 static void wait_for_machine_state(emulator_machine *machine,
                                    emulator_machine_state expected)
 {
@@ -197,21 +185,37 @@ static lib_bool image_differs(const console_image *left, const console_image *ri
     return lib_memory_compare(left->cells, right->cells, sizeof(left->cells)) != 0 ? LIB_TRUE : LIB_FALSE;
 }
 
-static void wait_for_frame(kvm_publisher *publisher, lib_u32 generation, HANDLE output, console_image *image)
+/* CONOUT$ binds at open time. Wait for raw input and a painted NES
+   text surface (hidden cursor) before keeping the active buffer. */
+static HANDLE wait_for_frame(kvm_publisher *publisher, lib_u32 generation, HANDLE input, console_image *image)
 {
     DWORD started = GetTickCount();
     do
     {
+        DWORD mode;
         lib_u32 sequence;
         lib_bool graphics;
-        if (kvm_publisher_read_presentation(publisher, generation, &sequence, &graphics) && sequence != 0u)
+        lib_test_assert(GetConsoleMode(input, &mode));
+        if (!(mode & (ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT | ENABLE_PROCESSED_INPUT)) &&
+            kvm_publisher_read_presentation(publisher, generation, &sequence, &graphics) &&
+            sequence != 0u && !graphics)
         {
-            capture_console(output, image);
-            return;
+            CONSOLE_CURSOR_INFO cursor;
+            HANDLE output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
+                FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0u, NULL);
+            lib_test_assert(output != INVALID_HANDLE_VALUE);
+            lib_test_assert(GetConsoleCursorInfo(output, &cursor));
+            if (!cursor.bVisible)
+            {
+                capture_console(output, image);
+                return output;
+            }
+            CloseHandle(output);
         }
         Sleep(10u);
     } while (GetTickCount() - started < 3000u);
-    lib_test_assert(!"machine did not publish a Console frame");
+    lib_test_assert(!"raw Console did not display a text frame");
+    return INVALID_HANDLE_VALUE;
 }
 
 static void wait_for_changed_image(HANDLE input, HANDLE output,
@@ -244,7 +248,6 @@ int main(void)
     native_console_fixture fixture = {0};
     emulator_machine_driver driver;
     emulator_session_options session_options;
-    emulator_presentation_options ui_options;
     kvm_hotkey_registry hotkeys;
     console_image idle;
     HANDLE input;
@@ -256,7 +259,6 @@ int main(void)
         ShowWindow(GetConsoleWindow(), SW_HIDE);
     input = CreateFileA("CONIN$", GENERIC_READ | GENERIC_WRITE,
                         FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0u, NULL);
-    output = INVALID_HANDLE_VALUE;
     lib_test_assert(input != INVALID_HANDLE_VALUE);
     write_fixture();
     lib_test_assert(machine_driver_create(&fixture.driver, &(machine_driver_options){
@@ -269,28 +271,22 @@ int main(void)
                                               LIB_STORAGE_MEDIUM_READONLY));
     app_command_initialize(&fixture.command, fixture.machine, LIB_TRUE);
     session_options = (emulator_session_options){
+        .initial_state = EMULATOR_SESSION_MACHINE_STOPPED,
         .console_control = LIB_TRUE,
         .machine = fixture.machine,
         .command = {.context = &fixture.command, .open = app_command_open, .reject_line = app_command_reject_line, .submit_line = app_command_submit_line, .handle_hotkey = app_command_handle_hotkey, .note_runtime = app_command_note_runtime}};
-    lib_test_assert(emulator_session_create(&session_options, &fixture.session) == LIB_STATUS_OK);
-    emulator_machine_set_state_sink(fixture.machine, state_sink, &fixture);
-    emulator_machine_set_frame_sink(fixture.machine, frame_sink, &fixture);
-    state_sink(&fixture, EMULATOR_MACHINE_STOPPED,
-        emulator_machine_run_generation(fixture.machine));
     kvm_hotkey_registry_initialize(&hotkeys);
     lib_test_assert(kvm_hotkey_registry_register(&hotkeys,
         &(kvm_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
-    fixture.raw_console_ready = CreateEventW(NULL, FALSE, FALSE, NULL);
-    lib_test_assert(fixture.raw_console_ready != NULL);
-    ui_options = (emulator_presentation_options){.event_context = &fixture,
-                                     .event_sink = ui_event_sink,
-                                     .hotkeys = hotkeys,
-                                     .running_window_title = "MyNes native Console smoke (Running)",
-                                     .paused_window_title = "MyNes native Console smoke (Paused)",
-                                     .graphics_console_status_text = "NES video requires a window."};
-    ui_options.publisher = &publisher;
-    lib_test_assert(emulator_presentation_create(&ui_options, &fixture.ui) == LIB_STATUS_OK);
-    lib_test_assert(emulator_session_bind_presentation(fixture.session, fixture.ui) == LIB_STATUS_OK);
+    session_options.presentation = (emulator_presentation_options){
+        .publisher = &publisher,
+        .kvm = {.window_input.hotkeys = hotkeys, .console_input.hotkeys = hotkeys},
+        .running_window_title = "MyNes native Console smoke (Running)",
+        .paused_window_title = "MyNes native Console smoke (Paused)",
+        .graphics_console_status_text = "NES video requires a window."};
+    lib_test_assert(emulator_session_create(&session_options, &fixture.session) == LIB_STATUS_OK);
+    emulator_machine_set_state_sink(fixture.machine, state_sink, &fixture);
+    emulator_machine_set_frame_sink(fixture.machine, frame_sink, &fixture);
     fixture.session_thread = CreateThread(NULL, 0u, run_session, &fixture, 0u, NULL);
     lib_test_assert(fixture.session_thread != NULL);
 
@@ -298,14 +294,7 @@ int main(void)
     lib_test_assert(emulator_machine_state_get(fixture.machine) == EMULATOR_MACHINE_STOPPED);
     submit_line(&fixture, "start");
     wait_for_machine_state(fixture.machine, EMULATOR_MACHINE_RUNNING);
-    lib_test_assert(WaitForSingleObject(fixture.raw_console_ready, 3000u) == WAIT_OBJECT_0);
-    /* CONOUT$ names the active screen buffer at open time.  The raw KVM
-       binding has just selected its private buffer, so open after the
-       cutover rather than observing the original cooked monitor buffer. */
-    output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
-                         FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0u, NULL);
-    lib_test_assert(output != INVALID_HANDLE_VALUE);
-    wait_for_frame(&publisher, emulator_machine_run_generation(fixture.machine), output, &idle);
+    output = wait_for_frame(&publisher, emulator_machine_run_generation(fixture.machine), input, &idle);
     lib_test_assert(FlushConsoleInputBuffer(input));
     /* Keep K down until a guest frame observes it; an immediate up record
        would let the serial pad poll see only the released state. */
@@ -323,8 +312,6 @@ int main(void)
     lib_test_assert(fixture.session_result == 1);
     CloseHandle(fixture.session_thread);
     lib_test_assert(emulator_machine_shutdown(fixture.machine) == LIB_STATUS_OK);
-    lib_test_assert(emulator_presentation_destroy(fixture.ui) == LIB_STATUS_OK);
-    CloseHandle(fixture.raw_console_ready);
     lib_test_assert(emulator_session_destroy(fixture.session) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(fixture.machine) == LIB_STATUS_OK);
     kvm_publisher_dispose(&publisher);

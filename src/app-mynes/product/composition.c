@@ -8,7 +8,6 @@
 #include "emulator/product/monitor_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "emulator/session/session_interface.h"
-#include "emulator/session/presentation_interface.h"
 #include "machine/driver_interface.h"
 #include "kvm/base/hotkey_interface.h"
 #include "lib/storage/medium_interface.h"
@@ -157,8 +156,8 @@ static lib_status app_composition_bind_machine(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static lib_status app_composition_configure_control(void *opaque,
-                                                    emulator_machine *machine, emulator_session_options *out_options)
+static lib_status app_composition_configure(void *opaque,
+    emulator_machine *machine, emulator_session_options *out_options)
 {
     app_composition *composition = opaque;
 
@@ -184,17 +183,9 @@ static lib_status app_composition_configure_control(void *opaque,
             .submit_line = app_command_submit_line,
             .handle_hotkey = app_command_handle_hotkey,
             .note_runtime = app_command_note_runtime}};
-    return LIB_STATUS_OK;
-}
 
-static lib_status app_composition_configure_ui(void *opaque,
-                                               emulator_presentation_options *out_options)
-{
-    app_composition *composition = opaque;
     kvm_hotkey_registry hotkeys;
 
-    if (composition == LIB_NULL || out_options == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
     kvm_hotkey_registry_initialize(&hotkeys);
     if (kvm_hotkey_registry_register(&hotkeys,
         &(kvm_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
@@ -208,8 +199,8 @@ static lib_status app_composition_configure_ui(void *opaque,
             (char *)composition->graphics_console_status,
             sizeof(composition->graphics_console_status)) != LIB_STATUS_OK)
         return LIB_STATUS_LIMIT_EXCEEDED;
-    *out_options = (emulator_presentation_options){
-        .hotkeys = hotkeys,
+    out_options->presentation = (emulator_presentation_options){
+        .kvm = {.window_input.hotkeys = hotkeys, .console_input.hotkeys = hotkeys},
         .running_window_title = (const char *)composition->running_window_title,
         .paused_window_title = (const char *)composition->paused_window_title,
         .graphics_console_status_text = (const char *)composition->graphics_console_status};
@@ -257,6 +248,5 @@ lib_i32 app_composition_run(const app_startup_config *config, const char *build_
             .state_context = composition,
             .map_state = app_composition_map_state},
         .context = composition,
-        .configure_control = app_composition_configure_control,
-        .configure_ui = app_composition_configure_ui});
+        .configure = app_composition_configure});
 }

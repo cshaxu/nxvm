@@ -20,7 +20,6 @@ typedef struct native_window_fixture
     machine_driver *driver;
     emulator_machine *machine;
     emulator_session *session;
-    emulator_presentation *ui;
     app_command_context command;
     HANDLE session_thread;
     lib_i32 session_result;
@@ -285,7 +284,6 @@ int main(void)
     native_window_fixture fixture = {0};
     emulator_machine_driver driver;
     emulator_session_options session_options;
-    emulator_presentation_options ui_options;
     kvm_hotkey_registry hotkeys;
     HWND window;
     COLORREF idle;
@@ -307,6 +305,7 @@ int main(void)
     lib_atomic_i32_initialize(&fixture.observed_runtime,
                               NATIVE_WINDOW_RUNTIME_NONE);
     session_options = (emulator_session_options){
+        .initial_state = EMULATOR_SESSION_MACHINE_STOPPED,
         .console_control = LIB_TRUE,
         .machine = fixture.machine,
         .command = {
@@ -316,24 +315,18 @@ int main(void)
             .submit_line = app_command_submit_line,
             .handle_hotkey = app_command_handle_hotkey,
             .note_runtime = note_runtime}};
-    lib_test_assert(emulator_session_create(&session_options, &fixture.session) == LIB_STATUS_OK);
-    emulator_machine_set_state_sink(fixture.machine, state_sink, &fixture);
-    emulator_machine_set_frame_sink(fixture.machine, frame_sink, &fixture);
-    state_sink(&fixture, EMULATOR_MACHINE_STOPPED,
-        emulator_machine_run_generation(fixture.machine));
     kvm_hotkey_registry_initialize(&hotkeys);
     lib_test_assert(kvm_hotkey_registry_register(&hotkeys,
         &(kvm_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
-    ui_options = (emulator_presentation_options){
-        .event_context = fixture.session,
-        .event_sink = emulator_session_enqueue_presentation_event,
-        .hotkeys = hotkeys,
+    session_options.presentation = (emulator_presentation_options){
+        .publisher = &publisher,
+        .kvm = {.window_input.hotkeys = hotkeys, .console_input.hotkeys = hotkeys},
         .running_window_title = "MyNes native smoke (Running)",
         .paused_window_title = "MyNes native smoke (Paused)",
         .graphics_console_status_text = "NES video requires a window."};
-    ui_options.publisher = &publisher;
-    lib_test_assert(emulator_presentation_create(&ui_options, &fixture.ui) == LIB_STATUS_OK);
-    lib_test_assert(emulator_session_bind_presentation(fixture.session, fixture.ui) == LIB_STATUS_OK);
+    lib_test_assert(emulator_session_create(&session_options, &fixture.session) == LIB_STATUS_OK);
+    emulator_machine_set_state_sink(fixture.machine, state_sink, &fixture);
+    emulator_machine_set_frame_sink(fixture.machine, frame_sink, &fixture);
     native_window_runtime_observer = &fixture;
     fixture.session_thread = CreateThread(NULL, 0u, run_session, &fixture, 0u, NULL);
     lib_test_assert(fixture.session_thread != NULL);
@@ -384,7 +377,6 @@ int main(void)
     lib_test_assert(fixture.session_result == 1);
     CloseHandle(fixture.session_thread);
     lib_test_assert(emulator_machine_shutdown(fixture.machine) == LIB_STATUS_OK);
-    lib_test_assert(emulator_presentation_destroy(fixture.ui) == LIB_STATUS_OK);
     native_window_runtime_observer = NULL;
     base_sync_event_destroy(fixture.runtime_processed);
     lib_test_assert(emulator_session_destroy(fixture.session) == LIB_STATUS_OK);
