@@ -29,3 +29,23 @@ or guest speed claim. Extended the matching native integration without
 another boot. No shared, disk or driver changes. No new scratch files.
 Retain delivery receipts and build caches. Free space 280.09 GiB.
 P4 closes the task. No successor admitted.
+
+## S2 versioned banner
+
+Corrective admission 137529c15 after 7719add6b. S1 only matched the
+name, missing the lost version when Window took over. P2 13f9f0fd3
+shares the launch identity with Window status and redirected output.
+Window titles stay unchanged. The existing DOS switch test now requires
+the complete RunOS 0.1.0018 banner, timestamp label and five hotkeys.
+
+Windows Large run-c29d6fb9-692b-4d23-b8da-dc1275dafdc5 passed all
+21 RunOS integrations. Build 9.453 s, tests 22.283 s, total 42.698 s.
+Publication run-b5bab940-b8db-40f7-b758-268b417098ea installed SHA-256
+6711a4726422221c35900c399af2133867acf88aa13dafb7d3a23890c7ef8cf7.
+
+Quality review: one immutable product identity, no additional branches,
+checks, layers or frame work. The native assertion is independent of
+production and uses the same guest boot. Product +12/-6 lines, EXE
+21 bytes smaller. No runtime performance claim. No shared or disk
+changes, no new scratch files. Retain caches and receipts. Free space
+280.03 GiB. P3 closes S2 and T27 without admitting a successor.

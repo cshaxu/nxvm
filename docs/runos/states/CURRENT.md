@@ -88,22 +88,11 @@ No scope change to active RunOS tasks. Closed by this correction.
 
 ## Status
 
-## Active packet
-
-### M1 T27 S2 versioned banner
-
-Identifier Mode: Corrective. At 7719add6b the owner reported that the
-[Window status page](../history/M1-T27-console.md) lost the launch version.
-No successor admitted. P1 admit, P2 unify the product identity and publish,
-P3 record and close. Follow the S1 reading set, UI, coding, execution and
-disk rules. Audit native and redirected banners, retain Window titles,
-controls and publication identity. Extend the native switch test and run
-RunOS Windows Large. No ABI, shared or disk changes. Stop for lost version,
-input regression, release failure or less than 275 GiB free.
+No active T. No successor admitted. Retain original historical records.
 
 | Task | Disposition |
 | --- | --- |
-| M1 T27 | [Interactive console](../history/M1-T27-console.md) closed after 4dff42d27. |
+| M1 T27 | [Interactive console](../history/M1-T27-console.md) S2 closed after 13f9f0fd3. |
 | M1 T26 | [RunVBE S6](../history/M1-T26-devices.md#s6-runvbe-identity) closed after 140a6ce90. [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed after admission 58469ed92. [Installed devices](../history/M1-T26-devices.md#s4-release-evidence) closed after a470a49bb. |
 | M1 T25 | [Closed](../history/M1-T25-native.md#t25-closure) by owner decision at S28. Technical evidence through 5adc921e8. [Residuals](TODO.md#t25-display-follow-up). |
 
