@@ -78,6 +78,8 @@ structure, links and whitespace required before push.
 
 ## Active packet
 
+[S25 measurements](../history/M1-T25-native.md#s25-installed-viewport-timing) delivered with holds for S26.
+
 ### M1 T25 S25 display and performance
 
 Identifier Mode: Continuing after 8d9f57016. Follow S24 authorities,

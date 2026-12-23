@@ -1895,3 +1895,85 @@ SP2 fault. Do not infer its identity. The earlier repeated corner was
 a taskbar. Preserve full-image and viewport checks for release. Mode
 12h exercises a VGA interface, not full Setup. No new ATI implementation
 found. Keep S17 residuals visible for the final decision.
+
+### S25 installed viewport timing
+
+P1 7e36e7c60. Serial installed Overlay, P3 9837d64c2 verified SHA,
+96 logical DPI, 1920x1008 physical work area. Both initial outer
+rectangles (450,84)-(1470,924) fit. Capture and S5 returned success.
+For each action the external observer copied client pixels and tracked
+the exact rectangle and count of changed RGB pixels. One sequence per
+system. Values below are last change inside the interval (ms), including
+unrelated painting. No p95 inference.
+
+| Guest | Drag | Maximize | Restore | Full | Window | Burst |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | 103.7 | 145.2 | 139.3 | 146.4 | 80.8 | 984.7 |
+| SP2 | 71.7 | 97.0 | 74.2 | 66.5 | 110.9 | 3073.0 |
+
+In order, 800x600, 1280x649, 800x600, 1280x720, 800x600 and
+824x616. SP2 redrew 499487 pixels at 78.9 ms then changed 22 pixels
+at x783..787 y600..607 at 3073 ms. XP reached client bounds at
+31.1 ms but changed 477807 pixels at 922.1 and 494771 at 952.9,
+then only 3645 in the taskbar band. Thus the XP tail is real.
+Sessions including observation and guest shutdown took 32.201/52.704 s,
+CPU 11.078/13.109 s. These are not Start or S5 samples.
+
+Diagnostic only. A private link with display port traces saw request
+to board 20.04 ms, IRQ ack 0.47 ms later, first mode reset 836.78 ms
+after ack and programmed scanout after 25.68 ms. A read trace then
+placed the DPC hint read 0.94 ms after assertion. Mode enumeration
+followed 844.20 ms later, set completed another 27.68 ms later.
+
+A temporary kit on XP Overlay measured RunGuest after launching it
+from the kit. Six ChangeDisplaySettings calls took 40-71 ms, Explorer
+notifications 0-10 ms. Earlier launch, burst at 22.715 s, took 50 ms
+in ChangeDisplaySettings and 10 ms in notifications. The delay did
+not reproduce on those paths. With installed RunGuest untouched, a
+separate observer received registry notices at guest ms 10715 and
+13339, display messages at 10755 and 13389. Host requests separated
+by 1719.75 ms, registry notifications by 2624 ms. Last taskbar-region
+change 1016.82 ms. Inspect queue dispatch and registry publication
+before considering a protocol change. No proof that the two 500 ms
+Explorer calls caused this. No change to the driver queue priority:
+[IoQueueWorkItem](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-ioqueueworkitem)
+requires DelayedWorkQueue. Changing priority or polling would violate
+the driver or notification contract. No driver install or VHD writes.
+An indentation warning blocked a temporary link and the launch failed
+with code 2. A kit-generation syntax error blocked another probe.
+Excluded both. Removed the diagnostic files after process exit.
+
+Release lifecycle. Same SHA, animation and automatic login, no kit.
+Use first painted menu, confirmation to ACPI S5 and total elapsed
+including dwell. Nominal dwell after menu close, no subtraction.
+External observer checks menu and console. Seconds.
+
+| Guest dwell | Load | Taskbar | Start | Close | Confirm | S5 delta | Exit | CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP 30 | 18.0% | 6.826 | 6.969 | 7.098 | 38.833 | 4.15606 | 43.035 | 11.438 |
+| XP 8 | 18.6% | 6.767 | 6.877 | 6.929 | 16.742 | 3.974 | 20.771 | 9.172 |
+| SP2 30 | 19.2% | 9.929 | 10.158 | 10.207 | 41.956 | 10.393 | 52.394 | 12.141 |
+| SP2 8 | 15.8% | 10.044 | 10.247 | 10.305 | 20.107 | 20.431 | 40.593 | 11.594 |
+
+XP 30 and 8 Start exceeded 6.453 by 516 and 424 ms. 30 s S5
+at threshold within sampling precision, 8 s below 4.156. First XP 8
+attempt attached at 330 ms, no observable client within 26.012 s.
+Forced cleanup, exit 28.045, CPU 27.250, rc 6, load 32.7%. Other
+host tests were active. No causal claim or exclusion of a boot stall.
+Retained XP 30. Added console dump at timeout and resumed missing
+cells after checking host activity. First SP2 30 attached at 272 ms.
+At 26.021 s the 664x521 desktop was visible with welcome panel but
+pure gray test missed six D4D0C8 samples on y508. Exit 28.069,
+CPU 9.484, rc 6. Restored the known warm Start color for SP2 only.
+No change to menu interaction or timeout.
+
+Both SP2 samples meet S8. No matching pre-taskbar hash among
+59/57/154/320 eligible shutdown samples respectively. This is
+sampled client evidence, not proof of guest memory identity or
+absence of an unsampled flash. S5 to exit 46/55/45/54 ms.
+No dedicated host or precise guest-service trace. Original XP
+timeout and timing misses remain holds. Keep the XP notification
+delay open. No waiver, no polling, no guest clock or disk change.
+Evidence only, no build or release input or code size change.
+Use S24 Windows receipt. Final 17 files removed, private slot
+verified empty, five original disks present, 276.56 GiB free.
