@@ -72,7 +72,8 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 
 ## Current M1 implementation
 
-T25 remains open at S22 for S10-S21 regression analysis and repair. [Joint delivery](../history/M1-T25-native.md#s19-to-s21-joint-windows-delivery)
+T25 remains open after the [S22 repair](../history/M1-T25-native.md#s22-release-path-audit).
+[Joint delivery](../history/M1-T25-native.md#s19-to-s21-joint-windows-delivery)
 covers S17-S21 implementation and Windows checks. Retain the [remaining
 requirements](../proposals/m1-native-devices.md#t25-remaining-sequence),
 in particular S8 XP performance, S17 faults and complete service and

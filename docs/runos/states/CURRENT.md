@@ -98,6 +98,10 @@ distinct from comparable thresholds. Review seven gates, sizes, receipts
 and remote. Keep S17 slot limits and five disks. Block on failures,
 unproven gains, incomplete coverage or O free below 275 GiB.
 
+[S22 measurements](../history/M1-T25-native.md#s22-release-path-audit)
+through d708c52e4. P3 NXVM consumers, P4 preview, P5 evidence.
+Retain S8 and S17-S21 holds. No successor admission.
+
 ### M1 T25 S21 joint release and performance
 
 [P18 checks](../history/M1-T25-native.md#full-image-and-descriptor-checks)

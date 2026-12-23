@@ -1750,3 +1750,74 @@ and 16 MiB, 150 MHz maximum. 4F0B low/high clamps and 40 MHz request,
 Focused guest-linear via windows.cjs passed RGB and CF9, 10.359 s
 wall / 1.313 CPU, 1980 bytes. No changed product input. Final cumulative
 coverage pending. Host contention reached 99.7% across 24 processors.
+
+### S22 release path audit
+
+Admission 9fa7add4d. Compared 165e1f8c4 to af080fc5b, including
+headers, firmware, host and guest consumers. No executable change in
+Core Base or WHP. Of 30 App paths, changes include BAR2, legacy bank
+routing, mode services, viewport IRQ and ACPI routing, RunGuest and
+RunVid, adaptive controls, capture, failure reporting and deadline
+precision. Storage, ATA and media include changes do not alter transfer
+logic. Shared VGA added bank and pan handling. The mapped linear path
+still uses BAR0. Session, window and input behavior changed too. VBE
+already existed in S10. The records do not isolate a new VBE penalty.
+
+Diagnostic Overlay, outside release timing. XP first seven VP seconds
+spent about 62 ms in callbacks and 33 ms arming and draining timers.
+Port 608h accounted for 914 ms including 898 ms inside VP entry. Do
+not charge that total to the device. SP2 spent about nine seconds of
+the settled shutdown waiting in VP intervals. Across 187 samples the
+guest advanced 46.597 s in 46.600 host seconds, ending at 48.920 s
+guest uptime. No sustained clock loss. Consistent with the earlier
+[service study](M1-T23-xp.md#s14-automatic-service-shutdown), not a
+new service-state trace. No guest, clock, service or media change.
+
+XP cursor 806d66b5 to 806d108d after eight transfers accounted for
+2877 completions and 222 ms at 8.01 new pages per completion. Nine
+was the learning threshold. P2 b3a786a12 includes eight in the existing
+PAE cost rule. No guest address predicate, weaker translation check,
+new state or public ABI. The first walk still executes. Matching later
+tails return to the VP before speculation until the hint expires.
+The focused store test executes a real eight-load sequence, verifies
+both IPs and all 26 completions. This is a pre-existing cost, not
+proof of the cause of every historical difference.
+
+P3 790b6982d and P4 d708c52e4. Baseline f90b5162e, Windows full
+affected WHP and four consumers. run-a9e80676-845a-4709-98ba-fba00a2b7e81
+40.043 s including build 23.871 and publication 0.097. Test dispatch
+stopped on an old Soft inventory root instead of the peer contract
+root. Verified inactive slots and exact generated contents, removed
+eight stale CTest pointers. Resumed run-a87432ea-c02a-4876-a160-e03fd09715fe
+via run-e360b9cf-56a4-47e1-81bc-544b3b440dc0 in 25.109 s including
+19.674 test seconds, no rebuild or republication. 35 covered including
+21 RunOS integrations only. The two registration scopes still share
+a persistent slot key. Eight frozen trees and 330 hashes verified.
+Preview 775860 bytes unchanged size, SHA-256
+e5c1df9745c2e0092eace7a08d29bbac3decddce306dee07254a93b91d231d1b.
+
+Installed Overlay, serial normal animation, same observer as P16.
+Seconds from launch except S5 measured from confirmation.
+
+| Guest / dwell | Host | Bar | Start | Close | Confirm | S5 | Exit | CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP 30 | 20.3% | 6.622 | 6.708 | 6.742 | 38.461 | 3.207 | 41.731 | 11.484 |
+| XP 8 | 22.1% | 6.459 | 6.542 | 6.560 | 16.293 | 4.183 | 20.535 | 9.375 |
+| SP2 30 | 18.7% | 9.917 | 10.081 | 10.114 | 41.818 | 10.345 | 52.216 | 11.766 |
+| SP2 8 | 13.0% | 9.981 | 10.131 | 10.181 | 19.906 | 20.323 | 40.281 | 11.453 |
+
+96 DPI, 1920 by 1008 work area. Drag release, maximize, restore,
+fullscreen, window and burst final visible hash in ms. XP
+95/109/146/136/86/1002, SP2 83/92/96/87/104/87. Both held capture,
+finished at 824 by 616 and exited normally. Wall/CPU 31.230/11.422
+and 52.641/13.844. One sample each, no percentile claims or attribution
+of whole desktop changes to a mode acknowledgement. Removed 28 probe
+and 16 measurement files, empty slot, 276.89 GiB free.
+
+Seven checks: one private decision, no defensive validation or reverse
+edge, no duplicate path, unchanged branch count, explained threshold,
+measured release and matching test. WHP C +3/-1, test +24, no RunOS
+source growth. XP Start lower than P16 by 325/80 ms but CPU higher
+and still 255/89 ms above S8. Early S5 misses by 27 ms. SP2 within
+S8, settled S5 slower than P16. Host not exclusive. Keep holds for
+Start, shutdown, remaining display evidence and causal attribution.
