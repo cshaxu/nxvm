@@ -17,10 +17,10 @@ typedef void (*kvm_component_failure_sink)(void *context,
  * deliberately absent here: Window title/mouse and Console logical-handle
  * access remain explicit leaf APIs. */
 typedef struct kvm_component_options {
-    void *input_context;
     kvm_input_sink input_sink;
-    void *failure_context;
+    void *input_context;
     kvm_component_failure_sink failure_sink;
+    void *failure_context;
     kvm_hotkey_registry hotkeys;
 } kvm_component_options;
 

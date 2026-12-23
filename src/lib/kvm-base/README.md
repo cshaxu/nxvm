@@ -1,28 +1,28 @@
 # kvm-base
 
-`kvm-base` is the shared KVM foundation. It depends on `types` and `base`, providing
-typed frame values, copied input events, source-local hotkey matching, and private mailbox
-mechanics to `kvm-window` and `kvm-console`.
+`kvm-base` consumes `types`, `base` and `kvm-types`. It provides paired
+publication, independent frame preparation, input and worker mechanics.
+A single leaf can still consume an independent typed exchange.
 
 By default a registered trigger emits on make, including repeats. A binding
 with `on_release` consumes the chord on make and emits once on its trigger
 break even if the modifiers were released first. Discarding the source also
 discards pending triggers. No identifier has special meaning to the matcher.
 
-`kvm_text_frame` contains the common text fields with a fixed 80-cell row stride.
+`kvm_text_frame` contains the common text fields with explicit row stride and cell capacity.
 One `kvm_text_cell` array carries glyph index, glyph bank (0 primary, 1 secondary)
 and foreground/background palette indices (0..15), plus an underline enable,
 together in each five-byte cell.
 Cells have no padding; whole-array copying/comparison is valid. Colours and bank are independent;
 visible cells are validated before publication. No packed device attribute is
-interpreted here. Producers initialize the complete fixed-capacity value.
+interpreted here. Producers supply storage for the declared layout.
 Fonts, character maps and graphics belong to the receiving leaf, not this base.
 Underline scanline is shared by the frame; outside the effective font height it
 is invisible. The cursor is one position and phase with two start/height spans.
 Zero height is empty. Normalization clips, sorts and merges adjacent/overlapping
 spans; it never interprets device registers. Leaves own rendering approximation.
 The public frame exchange circulates opaque storage through four slots
-(produce/pending/processing/displayed) for both consumers. The producer
+(produce/pending/processing/displayed) per consumer. The producer
 writes outside its lock, then commits a validated complete frame. A superseded
 pending pointer becomes reusable; take pins processing until finish. No steady
 allocation, payload copy, content callback or damage interpretation occurs.

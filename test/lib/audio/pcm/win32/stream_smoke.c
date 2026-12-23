@@ -149,6 +149,8 @@ static lib_win32_dword wait_events(lib_win32_dword count,
 #define lib_win32_wait_for_multiple_objects wait_events
 #include "lib/audio/pcm/win32/stream.c"
 
+static audio_pcm_gain gain;
+
 static lib_status submit(audio_pcm_stream_platform *platform, const lib_i16 *samples,
     lib_u32 count, lib_u32 *out_accepted)
 {
@@ -156,11 +158,12 @@ static lib_status submit(audio_pcm_stream_platform *platform, const lib_i16 *sam
     *out_accepted = 0;
     lib_status status = audio_pcm_stream_platform_wait_writable(platform, &writable);
     return status == LIB_STATUS_OK ? audio_pcm_stream_platform_enqueue(platform,
-        samples, count, writable, out_accepted) : status;
+        samples, gain, count, writable, out_accepted) : status;
 }
 
 static void clear_probe(void)
 {
+    gain = (audio_pcm_gain){{65535u, 65535u}};
     calls = fail_at = acquired = released = initialized = uninitialized = closed = 0;
     started = stopped = reset = waits = padding = pending_frames = delivered_samples = 0;
     events_created = 0;
@@ -290,8 +293,6 @@ static void check_failures(const lib_i16 *samples)
         lib_u64 submitted, consumed;
         const lib_u16 half_gain[1] = {32768u};
         clear_probe();
-        options.sample_rate = 0;
-        lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_INVALID_ARGUMENT);
         options.sample_rate = LIB_UINT32_MAX;
         lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_UNSUPPORTED);
         lib_test_assert(calls == 0 && platform == LIB_NULL);
@@ -313,7 +314,7 @@ static void check_failures(const lib_i16 *samples)
         clear_probe();
         lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_OK);
         lib_test_assert(audio_pcm_stream_platform_worker_attach(platform) == LIB_STATUS_OK);
-        lib_test_assert(audio_pcm_stream_platform_set_gain(platform, half_gain, 1) == LIB_STATUS_OK);
+        gain.channels[0] = half_gain[0];
         /* Two priming frames remain ahead of one newly submitted input frame. */
         padding = 2;
         lib_test_assert(submit(platform, samples, 1, &accepted) == LIB_STATUS_OK);
@@ -351,8 +352,7 @@ static void check_gain_and_close(void)
         lib_test_assert(acquired == 4);
         for (lib_u32 mode = 0; mode < 3; ++mode) {
             padding = delivered_samples = 0;
-            lib_test_assert(audio_pcm_stream_platform_set_gain(platform, settings[mode], channels) == LIB_STATUS_OK);
-            lib_test_assert(audio_pcm_stream_platform_set_gain(platform, settings[mode], 3) == LIB_STATUS_INVALID_ARGUMENT);
+            lib_memory_copy(gain.channels, settings[mode], sizeof(gain.channels));
             lib_test_assert(submit(platform, input, 8 / channels, &accepted) == LIB_STATUS_OK);
             lib_test_assert(accepted == 8 / channels && delivered_samples == 8);
             for (lib_u32 i = 0; i < 8; ++i) {

@@ -10,18 +10,13 @@ uses public `lib` contracts and accepts product behavior only through copied
 options and injected callbacks.  It never includes app, host, or MVDM source.
 Emulator has no platform directories, platform types, native calls or OS-selected
 implementations. Base owns blocking mutex/event/task/wait; Types owns the atomic
-vocabulary. Emulator retains queue, lifecycle and frame-publication ownership.
+vocabulary. Machine depends only on `kvm-types` within KVM.
 
-Machine owns a four-slot exchange for each of Window and Console.
-Window publication uses the Lib reference/schema directly; there is no Machine
-frame wrapper. The driver reports no-ready-frame separately through produced,
-never by publishing an invalid payload. The executor passes writable Window
-storage and Console text directly to the driver; each
-consumer borrows its exchange through UI. Character maps belong only to the
-Console frame. Session retains
-metadata, never another frame. Machine can keep replacing pending output while
-Window processes and retains older slots. UI/Window must be destroyed before
-Machine and its exchanges.
+Product owns the paired KVM Base publisher across view changes. On the
+executor, Machine requests capture and invalidates on generation changes.
+The driver fills both borrowed writers for text or only Window for graphics.
+No output leaves the previous pair intact. Session reads metadata through UI
+without handling exchanges. Join Machine and retire readers before disposal.
 Exchange creation allocates slot metadata only. Drivers prepare actual-size
 leaf payloads on their unheld writer; equal specifications reuse storage.
 Leaf retirement frees incompatible unheld storage without interpreting content
@@ -32,7 +27,7 @@ and graphics/text routing without copying payloads. It may observe a newer
 publication than the notification. UI owns immutable status text and its pure
 frame builder; composition injects that builder into the executor's existing
 Console production flow for graphics mode. UI owns no frame exchange.
-Machine publishes every produced frame without content comparison. Readiness
+The publisher commits every produced frame without content comparison. Readiness
 and optional dirty tracking belong to the driver; consumers optimize drawing.
 Explicit diagnostic snapshot copies remain available, with the expected run and
 unchanged destination on rejection; they are not the presentation transport. UI owns the shared action vocabulary;
@@ -57,7 +52,7 @@ state separately from the choice of interface. A new Window receives the saved
 preference via the same FIFO control before UI announces creation to Session.
 Session forwards TEXT through the same running-only input sink as MOUSE,
 without a held-key entry; character support belongs to the machine adapter.
-Machine produces the fixed Console explanation on the first graphics
+The publisher requests the fixed Console explanation on the first graphics
 frame after text or run invalidation. Subsequent graphics publications
 retain that immutable Console frame for redraw and reattachment.
 UI submits the fixed graphical Console explanation only when entering that
@@ -87,10 +82,10 @@ allocation/formatting and native write failures remain explicit.
 
 | Component | One responsibility | Public contract |
 | --- | --- | --- |
-| `machine` | executor, lifecycle/input queues, frame publication, optional paused debug adapter | `machine_interface.h` |
+| `machine` | executor, lifecycle/input queues, capture requests, optional paused debug adapter | `machine_interface.h` |
 | `session` | one control queue, completed-fact reduction and dispatch | `session_interface.h` |
 | `ui` | monitor logical Console, broker and KVM composition | `ui_interface.h` |
-| `product` | neutral Machine/Session/UI construction and ordered teardown | `composition_interface.h` |
+| `product` | publisher and Machine/Session/UI construction and ordered teardown | `composition_interface.h` |
 
 `session` calls `machine` and `ui`; `product` composes those three neutral
 owners. No other emulator component edge is permitted. Application and host code may

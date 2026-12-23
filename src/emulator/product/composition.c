@@ -1,8 +1,10 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/file_interface.h"
 #include "emulator/product/composition_interface.h"
 
 typedef struct emulator_product {
+    kvm_publisher publisher;
     emulator_product_machine machine;
     emulator_machine *emulator_machine;
     emulator_session *session;
@@ -55,6 +57,11 @@ static lib_status emulator_product_create(const emulator_product_machine *machin
     *out_product = LIB_NULL;
     product = lib_allocate_zero(1u, sizeof(*product));
     if (product == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+    lib_status status = kvm_publisher_initialize(&product->publisher);
+    if (status != LIB_STATUS_OK) {
+        lib_release(product);
+        return status;
+    }
     product->machine = *machine;
     *out_product = product;
     return LIB_STATUS_OK;
@@ -82,6 +89,7 @@ static lib_status emulator_product_destroy(emulator_product *product)
     shutdown_status = product->machine.destroy(product->machine.machine);
     if (shutdown_status != LIB_STATUS_OK)
         return shutdown_status;
+    kvm_publisher_dispose(&product->publisher);
     lib_release(product);
     return ui_status;
 }
@@ -89,7 +97,8 @@ static lib_status emulator_product_destroy(emulator_product *product)
 static lib_status emulator_product_compose_machine(emulator_product *product)
 {
     emulator_machine *emulator_machine;
-    lib_status status = emulator_machine_create(&product->machine.driver, &emulator_machine);
+    lib_status status = emulator_machine_create(&product->machine.driver,
+        kvm_publisher_output(&product->publisher), &emulator_machine);
     if (status != LIB_STATUS_OK) return status;
     status = product->machine.bind(product->machine.machine, emulator_machine);
     if (status != LIB_STATUS_OK) {
@@ -125,11 +134,12 @@ static lib_status emulator_product_compose_control(emulator_product *product,
 }
 
 static lib_status emulator_product_compose_ui(emulator_product *product,
-    const emulator_ui_options *options)
+    emulator_ui_options *options)
 {
     emulator_ui *ui = LIB_NULL;
     lib_status status;
 
+    options->publisher = &product->publisher;
     status = emulator_ui_create(options, &ui);
     if (status != LIB_STATUS_OK) return status;
     product->ui = ui;
@@ -141,7 +151,7 @@ static lib_status emulator_product_compose_ui(emulator_product *product,
             return cleanup_status;
         return status;
     }
-    emulator_machine_set_console_status_source(product->emulator_machine,
+    kvm_publisher_set_console_status_source(&product->publisher,
         emulator_ui_produce_console_status, ui, LIB_TRUE);
     return LIB_STATUS_OK;
 }

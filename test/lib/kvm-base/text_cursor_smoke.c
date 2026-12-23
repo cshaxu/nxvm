@@ -1,6 +1,6 @@
 #include "lib/types/test_interface.h"
 #include "lib/kvm-base/frame_interface.h"
-#include "lib/kvm-base/event_interface.h"
+#include "lib/kvm-types/event_interface.h"
 
 _Static_assert(_Generic(((kvm_text_frame *)0)->cursor_phase, lib_bool: 1, default: 0), "cursor phase boolean");
 _Static_assert(_Generic(((kvm_input_event *)0)->data.key.pressed, lib_bool: 1, default: 0), "key pressed boolean");
@@ -57,8 +57,16 @@ static void check_validation(void)
     text.text_rows = 2u;
     text.cells[1].glyph_bank = 2u; /* Inactive column, not the next row. */
     lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_OK);
-    text.cells[80u].glyph_bank = 2u;
-    lib_test_assert(kvm_text_frame_validate(&text) == LIB_STATUS_INVALID_ARGUMENT);
+    for (lib_u32 a = 0; a < 256u; ++a) {
+        for (lib_u32 b = 0; b < 256u; ++b) {
+            cells[80] = (kvm_text_cell){ .foreground = (lib_u8)a, .background = (lib_u8)b };
+            lib_test_assert(kvm_text_frame_validate(&text) ==
+                (a < 16u && b < 16u ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT));
+            cells[80] = (kvm_text_cell){ .glyph_bank = (lib_u8)a, .underline = (lib_u8)b };
+            lib_test_assert(kvm_text_frame_validate(&text) ==
+                (a < 2u && b < 2u ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT));
+        }
+    }
 }
 
 int main(void)

@@ -28,7 +28,7 @@ and independent source manifest/DAG negative probes. Emulator sync
 tests use Base; the existing native-thread machine fake is Windows-only and
 does not imply Linux execution coverage. Production Emulator stays platform-free.
 
-`machine/machine_fixture.h` and `machine/machine_fixture.c` own that neutral fake driver and its
+`product/machine_fixture.h` and `product/machine_fixture.c` own that neutral fake driver and its
 native-thread test resources. Emulator tests inject a token protocol; other
 test packages own their own minimal drivers. No architecture
 commands or registers belong to this fixture. The scripted `machine_wait` test

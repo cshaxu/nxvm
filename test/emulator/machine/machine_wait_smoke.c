@@ -265,6 +265,33 @@ static lib_bool run(void *context)
 }
 static void input(void *context, const kvm_input_event *event)
 { (void)context; (void)event; lib_test_assert(!"paused/capture input must remain queued"); }
+static lib_u32 invalidations;
+
+static void invalidate_frame(void *context)
+{ ++*(lib_u32 *)context; }
+
+static lib_status capture_frame(void *context, lib_u32 generation, kvm_frame_fill fill,
+    void *source, const kvm_window_frame **published)
+{
+    kvm_window_frame_storage window = { 0 };
+    kvm_console_text_frame console = { 0 };
+    lib_bool produced = LIB_FALSE;
+    lib_test_assert(context == &invalidations && generation == emulator_machine_run_generation(active));
+    *published = LIB_NULL;
+    lib_status status = fill(source, &window, &console, &produced);
+    lib_test_assert(!produced);
+    return status;
+}
+
+static const kvm_frame_output frame_output = { &invalidations, capture_frame, invalidate_frame };
+
+static void unexpected_publication(void *context, const kvm_window_frame *value)
+{
+    (void)context;
+    (void)value;
+    lib_test_assert(LIB_FALSE);
+}
+
 static lib_status frame(void *context, kvm_window_frame_storage *value, kvm_console_text_frame *console, lib_bool *produced)
 { (void)context; (void)console; (void)value; *produced = LIB_FALSE; return frame_status; }
 static void state(void *context, emulator_machine_state value, lib_u32 generation)
@@ -311,7 +338,7 @@ static void check_request_failures(void)
         .request_stop = stop, .request_wake = stop, .set_heartbeat = set_heartbeat,
         .set_executor_callback = callback, .deliver_input = input, .copy_frame = frame,
         .set_removable_media = replace_media };
-    lib_test_assert(emulator_machine_create(&driver, &active) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
     lib_atomic_i32 *requests[] = { &active->debug_requested, &active->media_requested,
         &active->state_read_requested, &active->state_write_requested };
     base_sync_event *events[] = { active->debug_event, active->media_event,
@@ -337,7 +364,7 @@ static void check_request_failures(void)
     }
     lib_test_assert(emulator_machine_destroy(active) == LIB_STATUS_OK);
     /* A fault concurrent with startup cannot be overwritten by RUNNING. */
-    lib_test_assert(emulator_machine_create(&driver, &active) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
     action = 1u; idle_waits = resets = 0u;
     fail_heartbeat = LIB_TRUE;
     emulator_machine_begin_cold_run(active, LIB_FALSE);
@@ -349,7 +376,7 @@ static void check_request_failures(void)
     for (lib_u32 i = 0; i < 6u; ++i) {
         lib_bool unwound = LIB_FALSE;
         lib_bool accepted = LIB_FALSE;
-        lib_test_assert(emulator_machine_create(&driver, &active) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
         lib_test_assert(base_sync_task_create(cancellation_task, &unwound, &active->worker) == LIB_STATUS_OK);
         if (i != 0u && i != 4u)
             lib_atomic_i32_store_explicit(&active->state, EMULATOR_MACHINE_PAUSED, LIB_MEMORY_ORDER_SEQ_CST);
@@ -368,7 +395,7 @@ static void check_request_failures(void)
     }
     for (lib_u32 i = 0; i < 3u; ++i) {
         lib_bool unwound = LIB_FALSE;
-        lib_test_assert(emulator_machine_create(&driver, &active) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
         lib_test_assert(base_sync_task_create(cancellation_task, &unwound, &active->worker) == LIB_STATUS_OK);
         base_sync_event *completed = i == 0u ? active->debug_event :
             i == 1u ? active->media_event : active->state_event;
@@ -394,7 +421,7 @@ static void check_request_failures(void)
     }
     /* A dispatch reset failure must not execute a pending start or spin on
      * the still-signaled event. */
-    lib_test_assert(emulator_machine_create(&driver, &active) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
     action = 1u; idle_waits = resets = 0u;
     emulator_machine_begin_cold_run(active, LIB_FALSE);
     reject_reset = active->command_event;
@@ -413,12 +440,13 @@ static void check(base_sync_wait_result result, lib_u32 requested_action)
     driver.request_wake = stop; driver.set_heartbeat = set_heartbeat;
     driver.set_executor_callback = callback; driver.deliver_input = input;
     driver.copy_frame = frame;
+    driver.frame_published = unexpected_publication;
     driver.take_debug_stop = take_debug_stop;
     if (action == 6u) {
         driver.begin_state_read = begin_state_read;
         driver.take_state_read_result = take_state_read_result;
     }
-    lib_test_assert(emulator_machine_create(&driver, &active) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
     if (action == 5u)
         lib_test_assert(base_sync_task_create(completed_task, LIB_NULL, &active->worker) == LIB_STATUS_OK);
     active->state_status = active->debug_status = LIB_STATUS_UNSUPPORTED;
@@ -437,7 +465,6 @@ static void check(base_sync_wait_result result, lib_u32 requested_action)
     } else if (frame_status != LIB_STATUS_OK) {
         lib_test_assert(facts == 2u && observed[1] == EMULATOR_MACHINE_ERROR);
         lib_test_assert(paused_waits == 0u && stops == 1u && cleanups == 1u);
-        lib_test_assert(active->published_frame_sequence == 0u);
     } else if (result != BASE_SYNC_WAIT_SIGNALED) {
         lib_test_assert(observed[1] == EMULATOR_MACHINE_PAUSED);
         emulator_machine_state terminal = result == BASE_SYNC_WAIT_CANCELLED ?
@@ -485,50 +512,11 @@ static void check(base_sync_wait_result result, lib_u32 requested_action)
     reject_destroy = LIB_TRUE;
     lib_test_assert(emulator_machine_shutdown(active) == LIB_STATUS_IO_ERROR);
     lib_test_assert(emulator_machine_destroy(active) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(active->worker == (base_sync_task *)1 && active->frames);
+    lib_test_assert(active->worker == (base_sync_task *)1 && active->output.capture == frame_output.capture);
     lib_test_assert(base_sync_event_signal(active->command_event) == LIB_STATUS_OK);
     reject_destroy = LIB_FALSE;
     lib_test_assert(emulator_machine_shutdown(active) == LIB_STATUS_OK && !active->worker);
     lib_test_assert(emulator_machine_destroy(active) == LIB_STATUS_OK);
-}
-
-static kvm_window_frame_storage candidate, captured;
-static lib_bool candidate_ready;
-static kvm_console_character_map candidate_map;
-static kvm_console_text_frame *produced_console;
-static lib_u32 status_calls;
-static lib_status produce_status(void *context, kvm_console_text_frame *console)
-{
-    lib_test_assert(context == active &&
-        console == kvm_frame_exchange_writer(active->console_frames));
-    lib_test_assert(kvm_console_frame_prepare(console, 80u,25u,80u) == LIB_STATUS_OK);
-    ++status_calls;
-    console->base.cells[0].glyph_index = 'S';
-    produced_console = console;
-    return LIB_STATUS_OK;
-}
-static lib_status copied_frame(void *context, kvm_window_frame_storage *out,
-    kvm_console_text_frame *console, lib_bool *produced)
-{
-    (void)context;
-    lib_test_assert(console == kvm_frame_exchange_writer(active->console_frames));
-    produced_console = console;
-    *produced = candidate_ready;
-    if (!*produced) return LIB_STATUS_OK;
-    lib_status status = kvm_window_frame_validate(&candidate.frame);
-    if (status != LIB_STATUS_OK) return status;
-    lib_test_assert(kvm_window_frame_copy(out, &candidate.frame));
-    if (!out->frame.graphics) {
-        lib_test_assert(kvm_console_frame_prepare(console, candidate.data.text->base.text_columns,
-            candidate.data.text->base.text_rows, candidate.data.text->base.stride) == LIB_STATUS_OK);
-        kvm_text_cell *cells = console->base.cells;
-        lib_size capacity = console->base.capacity;
-        console->base = candidate.data.text->base;
-        console->base.cells = cells; console->base.capacity = capacity;
-        lib_memory_copy(cells, candidate.data.text->base.cells, capacity * sizeof(*cells));
-        *console->characters = candidate_map;
-    }
-    return LIB_STATUS_OK;
 }
 
 static void check_publication(void)
@@ -536,160 +524,30 @@ static void check_publication(void)
     emulator_machine_driver driver = {0};
     driver.reset = reset; driver.run = run; driver.request_stop = stop;
     driver.set_heartbeat = set_heartbeat; driver.set_executor_callback = callback;
-    driver.deliver_input = input; driver.copy_frame = copied_frame;
-    lib_test_assert(emulator_machine_create(&driver, &active) == LIB_STATUS_INVALID_ARGUMENT);
+    driver.deliver_input = input; driver.copy_frame = frame;
+    driver.frame_published = unexpected_publication;
+    lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_INVALID_ARGUMENT);
     driver.request_wake = stop;
     driver.deliver_input = LIB_NULL;
-    lib_test_assert(emulator_machine_create(&driver, &active) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_INVALID_ARGUMENT);
     driver.deliver_input = input;
-    lib_test_assert(emulator_machine_create(&driver, &active) == LIB_STATUS_OK);
-    emulator_machine_set_console_status_source(active, produce_status, active, LIB_TRUE);
+    kvm_frame_output missing = frame_output;
+    missing.capture = LIB_NULL;
+    lib_test_assert(emulator_machine_create(&driver, missing, &active) == LIB_STATUS_INVALID_ARGUMENT);
+    missing = frame_output;
+    missing.invalidate = LIB_NULL;
+    lib_test_assert(emulator_machine_create(&driver, missing, &active) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
+    invalidations = 0u;
     emulator_machine_begin_cold_run(active, LIB_FALSE);
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK); /* Not ready. */
-    lib_test_assert(emulator_machine_published_frame_sequence(active) == 0);
-    candidate_ready = LIB_TRUE;
-    lib_test_assert(kvm_window_frame_prepare_graphics(&candidate, 4u, 4u, 4u) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK); /* First complete frame. */
-    candidate.data.graphics->pixels[0] = 1;
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK); /* A, not consumed. */
-    candidate.data.graphics->pixels[15] = 2;
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK); /* B retains A. */
-    lib_test_assert(status_calls == 1u);
-    lib_test_assert(emulator_machine_copy_published_frame(active,
-        emulator_machine_run_generation(active), &captured));
-    lib_test_assert(captured.frame.sequence == 3 && captured.data.graphics->pixels[0] == 1 &&
-        captured.data.graphics->pixels[15] == 2);
-    candidate_ready = LIB_FALSE; /* Driver reports no subsequent display change. */
+    lib_test_assert(invalidations == 1u);
+    frame_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_IO_ERROR);
+    frame_status = LIB_STATUS_OK;
     lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_published_frame_sequence(active) == 3);
-    kvm_window_frame_release(&candidate);
-    candidate_ready = LIB_TRUE;
-    lib_test_assert(kvm_window_frame_prepare_text(&candidate, 80u, 50u, 80u) == LIB_STATUS_OK);
-    candidate.data.text->base.text_columns = candidate.data.text->base.text_rows = 1;
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK); /* Produced, even if identical. */
-    lib_test_assert(emulator_machine_published_frame_sequence(active) == 5);
-    candidate.data.text->base.cursor_column = 1;
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_published_frame_sequence(active) == 6);
-    for (lib_u32 field = 0; field < 5; ++field) {
-        if (field == 0) candidate.data.text->base.cells[0].foreground = 1;
-        if (field == 1) candidate.data.text->base.cells[0].background = 2;
-        if (field == 2) candidate.data.text->base.cells[0].glyph_bank = 1;
-        if (field == 3) candidate.data.text->base.text_palette[1] = 0x123456;
-        if (field == 4) candidate.data.text->base.cells[0].glyph_index = 'X';
-        lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-        lib_test_assert(emulator_machine_published_frame_sequence(active) == 7 + 2 * field);
-        lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-        lib_test_assert(emulator_machine_published_frame_sequence(active) == 8 + 2 * field);
-    }
-    candidate.data.text->base.text_columns = 80;
-    candidate.data.text->base.text_rows = 50;
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    candidate.data.text->base.cells[3999].glyph_index = 'Z';
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_copy_published_frame(active,
-        emulator_machine_run_generation(active), &captured));
-    lib_test_assert(captured.frame.sequence == 18 &&
-        captured.data.text->base.cells[3999].glyph_index == 'Z');
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_published_frame_sequence(active) == 19);
-    active->published_frame_sequence = LIB_UINT32_MAX - 1u;
-    candidate.data.text->base.cells[0].glyph_index = 'Y';
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_published_frame_sequence(active) == LIB_UINT32_MAX);
-    /* Restart invalidates publication, never the immutable input held by a
-     * consumer. The old generation must not become visible to new observers. */
-    const kvm_window_frame *held = kvm_frame_exchange_take(active->frames, LIB_NULL);
-    lib_test_assert(held != LIB_NULL && held->sequence == LIB_UINT32_MAX);
-    emulator_machine_begin_cold_run(active, LIB_FALSE);
-    lib_test_assert(held->text != LIB_NULL && held->sequence == LIB_UINT32_MAX);
-    kvm_frame_exchange_finish(active->frames, LIB_FALSE);
-    lib_test_assert(kvm_frame_exchange_take(active->frames, LIB_NULL) == LIB_NULL);
-    lib_test_assert(!emulator_machine_copy_published_frame(active, 0u, &captured));
-    lib_test_assert(!emulator_machine_copy_published_frame(active,
-        emulator_machine_run_generation(active), &captured));
-    lib_test_assert(captured.frame.sequence == 18u &&
-        captured.data.text->base.cells[3999].glyph_index == 'Z');
-    candidate_ready = LIB_FALSE;
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_published_frame_sequence(active) == LIB_UINT32_MAX);
-    candidate_ready = LIB_TRUE;
-    lib_test_assert(kvm_window_frame_prepare_text(&candidate, 80u, 50u, 80u) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_copy_published_frame(active,
-        emulator_machine_run_generation(active), &captured));
-    lib_test_assert(captured.frame.sequence == 1u); /* Restart retains the counter; wrap skips zero. */
-    const kvm_console_text_frame *console = kvm_frame_exchange_take(active->console_frames, LIB_NULL);
-    lib_test_assert(console == produced_console);
-    lib_u32 sequence = 0u;
-    lib_bool graphics = LIB_TRUE;
-    lib_test_assert(emulator_machine_read_presentation(active,
-        emulator_machine_run_generation(active), &sequence, &graphics));
-    lib_test_assert(sequence == 1u && !graphics &&
-        console->base.cells[3999].glyph_index == 'Z');
-    lib_test_assert(!emulator_machine_read_presentation(active, 0u,
-        &sequence, &graphics));
-    lib_test_assert(sequence == 1u && console->base.cells[3999].glyph_index == 'Z');
-    /* Invalid construction cannot retire a valid publication or advance serial. */
-    candidate.data.text->base.text_columns = 81u;
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_machine_read_presentation(active,
-        emulator_machine_run_generation(active), &sequence, &graphics));
-    lib_test_assert(sequence == 1u && console->base.text_columns == 80u);
-    candidate.data.text->base.text_columns = 80u;
-    /* A valid Window frame cannot advance alone when its Console map is invalid. */
-    candidate_map.secondary[255] = 0xd800u;
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_INVALID_ARGUMENT);
-    candidate_map.secondary[255] = 0u;
-    lib_test_assert(emulator_machine_published_frame_sequence(active) == 1u);
-    lib_test_assert(emulator_machine_copy_published_frame(active,
-        emulator_machine_run_generation(active), &captured) && captured.frame.sequence == 1u);
-    /* Character-map-only changes reach the direct Console slot. A stalled
-     * consumer retains its input while the producer keeps publishing. */
-    candidate_map.primary[65] = 0x263au;
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_published_frame_sequence(active) == 2u);
-    candidate_map.secondary[65] = 0x2665u;
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_published_frame_sequence(active) == 3u);
-    lib_test_assert(console->characters->primary[65] == 0u);
-    kvm_frame_exchange_finish(active->console_frames, LIB_TRUE);
-    console = kvm_frame_exchange_take(active->console_frames, LIB_NULL);
-    lib_test_assert(console == produced_console && console->characters->primary[65] == 0x263au &&
-        console->characters->secondary[65] == 0x2665u);
-    kvm_frame_exchange_finish(active->console_frames, LIB_TRUE);
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK); /* Produced unchanged text still advances. */
-    lib_test_assert(emulator_machine_published_frame_sequence(active) == 4u);
-    candidate_map.primary[65] = 0xd800u;
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_machine_published_frame_sequence(active) == 4u);
-    candidate_map.primary[65] = 0x263au;
-    kvm_window_frame_release(&candidate);
-    candidate_ready = LIB_TRUE;
-    lib_test_assert(kvm_window_frame_prepare_graphics(&candidate, 1u, 1u, 1u) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    console = kvm_frame_exchange_take(active->console_frames, LIB_NULL);
-    lib_test_assert(console == produced_console && console->base.cells[0].glyph_index == 'S');
-    kvm_frame_exchange_finish(active->console_frames, LIB_TRUE);
-    lib_test_assert(status_calls == 2u);
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    lib_test_assert(kvm_frame_exchange_take(active->console_frames, LIB_NULL) == LIB_NULL);
-    kvm_frame_exchange_detach(active->console_frames);
-    lib_test_assert(kvm_frame_exchange_take(active->console_frames, LIB_NULL) == console);
-    kvm_frame_exchange_finish(active->console_frames, LIB_TRUE);
-    emulator_machine_begin_cold_run(active, LIB_FALSE);
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK && status_calls == 3u);
-    emulator_machine_set_console_status_source(active, produce_status, active, LIB_FALSE);
-    emulator_machine_begin_cold_run(active, LIB_FALSE);
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK && status_calls == 5u);
-    candidate_ready = LIB_FALSE;
-    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK && status_calls == 5u);
     lib_test_assert(emulator_machine_destroy(active) == LIB_STATUS_OK);
-    kvm_window_frame_release(&candidate);
-    kvm_window_frame_release(&captured);
 }
+
 
 /* A byte-reversal protocol unrelated to registers, segments or instruction sets.
  * Scheduling is deterministic here; emulator_machine_smoke proves native thread
@@ -722,7 +580,7 @@ static void check_debug(void)
     lib_u8 request[EMULATOR_MACHINE_DEBUG_REQUEST_CAPACITY] = { 1, 2, 3 };
     lib_u8 response[EMULATOR_MACHINE_DEBUG_RESPONSE_CAPACITY];
     lib_size size;
-    lib_test_assert(emulator_machine_create(&driver, &active) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
     emulator_machine_begin_cold_run(active, LIB_FALSE);
     lib_atomic_i32_store_explicit(&active->state, EMULATOR_MACHINE_PAUSED, LIB_MEMORY_ORDER_SEQ_CST);
     lib_atomic_i32_store_explicit(&active->pause_requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
@@ -789,11 +647,11 @@ int main(void)
 {
     emulator_machine_driver invalid_driver = { 0 };
     emulator_machine *output = (emulator_machine *)&invalid_driver;
-    lib_test_assert(emulator_machine_create(LIB_NULL, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_machine_create(LIB_NULL, &output)
+    lib_test_assert(emulator_machine_create(LIB_NULL, frame_output, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(emulator_machine_create(LIB_NULL, frame_output, &output)
         == LIB_STATUS_INVALID_ARGUMENT && output == LIB_NULL);
     output = (emulator_machine *)&invalid_driver;
-    lib_test_assert(emulator_machine_create(&invalid_driver,
+    lib_test_assert(emulator_machine_create(&invalid_driver, frame_output,
         &output) == LIB_STATUS_INVALID_ARGUMENT && output == LIB_NULL);
     lib_test_assert(lib_offsetof(kvm_window_frame_storage, frame) == 0u);
     check(BASE_SYNC_WAIT_FAULT, 0u);

@@ -183,8 +183,7 @@ lib_status console_broker_backend_write_bound(void *context,
     }
     console_broker_backend_lock_output(backend);
     status = LIB_STATUS_OK;
-    if (backend->console == expected_console &&
-        backend->generation == expected_generation) {
+    if (console_broker_bound(backend->console, backend->generation, expected_console, expected_generation)) {
         /* A stream write invalidates copied cells, but does not discard the
          * former frame extent that a following frame must clear. */
         backend->previous_columns = backend->previous_rows = 0u;
@@ -345,7 +344,7 @@ lib_status console_broker_backend_write_text_frame_bound(void *context,
     if (frame->columns > LIB_INT16_MAX || frame->rows > LIB_INT16_MAX)
         return LIB_STATUS_UNSUPPORTED;
     console_broker_backend_lock_output(backend);
-    if (backend->console == expected_console && backend->generation == expected_generation)
+    if (console_broker_bound(backend->console, backend->generation, expected_console, expected_generation))
         status = console_broker_write_text_frame_locked(backend, frame);
     console_broker_backend_unlock_output(backend);
     return status;

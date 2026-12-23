@@ -6,7 +6,6 @@
 struct audio_pcm_stream_platform {
     lib_win32_audio_client *client;
     lib_win32_audio_render_client *renderer;
-    lib_u16 gains[2];
     lib_win32_handle render_ready;
     lib_win32_handle interruption;
     lib_u32 sample_rate;
@@ -74,16 +73,12 @@ lib_status audio_pcm_stream_platform_create(const lib_audio_pcm_stream_options *
 
     if (options == LIB_NULL || out_platform == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_platform = LIB_NULL;
-    if (options->channel_count < 1u || options->channel_count > 2u ||
-        options->sample_rate == 0u)
-        return LIB_STATUS_INVALID_ARGUMENT;
     if (options->sample_rate > LIB_UINT32_MAX /
             (options->channel_count * sizeof(lib_i16))) return LIB_STATUS_UNSUPPORTED;
     platform = lib_allocate_zero(1u, sizeof(*platform));
     if (platform == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     platform->sample_rate = options->sample_rate;
     platform->channel_count = options->channel_count;
-    platform->gains[0] = platform->gains[1] = 65535u;
     platform->interruption = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_FALSE,
         LIB_WIN32_FALSE, LIB_NULL);
     if (platform->interruption == LIB_NULL) {
@@ -243,17 +238,9 @@ lib_status audio_pcm_stream_platform_progress(audio_pcm_stream_platform *platfor
     return LIB_STATUS_OK;
 }
 
-lib_status audio_pcm_stream_platform_set_gain(audio_pcm_stream_platform *platform,
-    const lib_u16 *gains, lib_u32 channel_count)
-{
-    if (platform == LIB_NULL || platform->attached == LIB_FALSE || gains == LIB_NULL ||
-        channel_count != platform->channel_count) return LIB_STATUS_INVALID_ARGUMENT;
-    lib_memory_copy(platform->gains, gains, channel_count * sizeof(*gains));
-    return LIB_STATUS_OK;
-}
-
 lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
-    const lib_i16 *samples, lib_u32 frame_count, lib_u32 writable, lib_u32 *out_accepted_frames)
+    const lib_i16 *samples, audio_pcm_gain gain, lib_u32 frame_count,
+    lib_u32 writable, lib_u32 *out_accepted_frames)
 {
     lib_u32 submitted = 0u;
 
@@ -273,13 +260,8 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
         status = audio_pcm_stream_win32_status(lib_win32_audio_render_client_get_buffer(
             platform->renderer, writable, &destination));
         if (status != LIB_STATUS_OK) return status;
-        /* Apply input-channel gain before native channel conversion. The
-         * endpoint's volume channels need not match the input PCM format. */
-        for (lib_size index = 0; index < (lib_size)writable * platform->channel_count; ++index) {
-            lib_i32 sample = samples[(lib_size)submitted * platform->channel_count + index];
-            ((lib_i16 *)destination)[index] = (lib_i16)(sample *
-                (lib_i32)platform->gains[index % platform->channel_count] / 65535);
-        }
+        audio_pcm_render((lib_i16 *)destination, samples + (lib_size)submitted * platform->channel_count,
+            writable, platform->channel_count, gain);
         status = audio_pcm_stream_win32_status(lib_win32_audio_render_client_release_buffer(
             platform->renderer, writable, 0u));
         if (status != LIB_STATUS_OK) return status;

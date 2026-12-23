@@ -7,9 +7,11 @@ the image stays fixed on screen and the moving edges clip or expose black.
 At rest each axis centers spare space or clips at the right or bottom.
 
 The asynchronous `kvm_window_set_fullscreen` control executes in FIFO
-order on the native worker. Borderless fullscreen uses the entire current
+order in the root worker on the native window thread. Borderless fullscreen uses the entire current
 monitor and forces Adaptive without overwriting the creation policy.
-Entering fullscreen requests mouse capture just like a click when input is active.
+The Window root requests capture through the click path once on transition
+into fullscreen and unfrozen, in either order. Repeating either setting
+does not retry capture after manual release or a native refusal.
 While fullscreen, focus loss alone always retains mouse capture. Native
 capture loss, freeze and explicit release still take precedence.
 Placement and the windowed policy return together on exit. A repeated

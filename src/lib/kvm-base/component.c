@@ -41,10 +41,10 @@ lib_status kvm_component_initialize(kvm_component *component,
     kvm_component_dispose_fn dispose)
 {
     lib_u64 identity;
-    component->input_context = options->input_context;
     component->input_sink = options->input_sink;
-    component->failure_context = options->failure_context;
+    component->input_context = options->input_context;
     component->failure_sink = options->failure_sink;
+    component->failure_context = options->failure_context;
     component->join_worker = join_worker;
     component->dispose = dispose;
     if (kvm_component_allocate_source_identity(&kvm_component_next_source_identity,
@@ -61,11 +61,10 @@ lib_bool kvm_component_emit_to(kvm_component *component, const kvm_input_event *
     kvm_input_sink delivery_sink, void *delivery_context, lib_bool allow_replay)
 {
     kvm_input_event copied;
-    if (component == LIB_NULL || event == LIB_NULL || delivery_sink == LIB_NULL ||
-        lib_atomic_i32_load_explicit(&component->stopping,
+    if (lib_atomic_i32_load_explicit(&component->stopping,
             LIB_MEMORY_ORDER_ACQUIRE) != 0) return LIB_FALSE;
     copied = *event;
-    kvm_input_event_set_source(&copied, component, component->source_identity);
+    copied.source_identity = component->source_identity;
     if (!kvm_hotkey_matcher_submit(&component->hotkey_matcher, &copied,
             delivery_sink, delivery_context, allow_replay)) {
         kvm_hotkey_matcher_discard(&component->hotkey_matcher);
@@ -77,7 +76,6 @@ lib_bool kvm_component_emit_to(kvm_component *component, const kvm_input_event *
 
 lib_bool kvm_component_emit(kvm_component *component, const kvm_input_event *event)
 {
-    if (component == LIB_NULL) return LIB_FALSE;
     return kvm_component_emit_to(component, event, component->input_sink,
         component->input_context, LIB_TRUE);
 }
@@ -85,11 +83,10 @@ lib_bool kvm_component_emit(kvm_component *component, const kvm_input_event *eve
 lib_bool kvm_component_reset_input(kvm_component *component)
 {
     kvm_input_event event = { .type = KVM_EVENT_INPUT_RESET };
-    if (component == LIB_NULL || component->input_sink == LIB_NULL ||
-        lib_atomic_i32_load_explicit(&component->stopping,
+    if (lib_atomic_i32_load_explicit(&component->stopping,
             LIB_MEMORY_ORDER_ACQUIRE) != 0) return LIB_FALSE;
     kvm_hotkey_matcher_discard(&component->hotkey_matcher);
-    kvm_input_event_set_source(&event, component, component->source_identity);
+    event.source_identity = component->source_identity;
     if (component->input_sink(component->input_context, &event)) return LIB_TRUE;
     kvm_component_fail(component, LIB_STATUS_IO_ERROR);
     return LIB_FALSE;
@@ -116,8 +113,7 @@ lib_status kvm_component_enqueue_control(kvm_component *component,
 void kvm_component_retire(kvm_component *component, lib_status status)
 {
     kvm_input_event event = { .type = KVM_EVENT_SOURCE_RETIRED };
-    if (component == LIB_NULL || component->input_sink == LIB_NULL) return;
-    kvm_input_event_set_source(&event, component, component->source_identity);
+    event.source_identity = component->source_identity;
     lib_atomic_i32_store_explicit(&component->stopping, 1,
         LIB_MEMORY_ORDER_RELEASE);
     kvm_component_mailboxes_close(&component->mailboxes);

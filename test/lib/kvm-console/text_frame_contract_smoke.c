@@ -18,7 +18,7 @@ static void release_payload(void *memory)
 }
 #define lib_allocate_zero allocate_payload
 #define lib_release release_payload
-#include "lib/kvm-console/frame_interface.h"
+#include "lib/kvm-base/console_frame_interface.h"
 #undef lib_allocate_zero
 #undef lib_release
 

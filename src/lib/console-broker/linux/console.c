@@ -19,9 +19,9 @@ lib_status console_broker_backend_prepare(console_broker_backend *backend,
 { (void)backend; (void)mode; return LIB_STATUS_UNSUPPORTED; }
 lib_status console_broker_backend_activate(console_broker_backend *backend,
     lib_console *console, console_broker_mode mode, lib_u32 generation,
-    lib_bool restore_cooked_request)
+    lib_bool start_reader)
 { (void)backend; (void)console; (void)mode; (void)generation;
-  (void)restore_cooked_request; return LIB_STATUS_UNSUPPORTED; }
+  (void)start_reader; return LIB_STATUS_UNSUPPORTED; }
 lib_status console_broker_backend_deactivate(console_broker_backend *backend,
     lib_bool *out_cooked_request)
 { (void)backend; (void)out_cooked_request; return LIB_STATUS_UNSUPPORTED; }

@@ -83,17 +83,13 @@ static void audio_pcm_stream_copy(lib_i16 *to, lib_u32 dst,
     }
 }
 
-static void audio_pcm_stream_apply_control(lib_audio_pcm_stream *stream,
-    audio_pcm_stream_control control)
+static void audio_pcm_stream_clear_output(lib_audio_pcm_stream *stream)
 {
     lib_u64 consumed;
-    lib_status status = control == AUDIO_PCM_STREAM_CONTROL_CLEAR ?
-        audio_pcm_stream_platform_clear(stream->platform, &consumed) :
-        audio_pcm_stream_platform_set_gain(stream->platform,
-            stream->gains, stream->channel_count);
+    lib_status status = audio_pcm_stream_platform_clear(stream->platform, &consumed);
     base_sync_mutex_lock(stream->lock);
     if (status != LIB_STATUS_OK) audio_pcm_stream_fail_locked(stream, status);
-    else if (control == AUDIO_PCM_STREAM_CONTROL_CLEAR) {
+    else {
         stream->discarded = stream->progress.accepted_frames - consumed;
         stream->progress = (lib_audio_pcm_progress){ .epoch = stream->progress.epoch + 1u };
         audio_pcm_stream_notify_locked(stream);
@@ -129,7 +125,7 @@ static lib_bool audio_pcm_stream_wait_idle(lib_audio_pcm_stream *stream,
 }
 
 static void audio_pcm_stream_submit(lib_audio_pcm_stream *stream,
-    const base_sync_task *task, const lib_i16 *batch, lib_u32 batch_count)
+    const base_sync_task *task, const lib_i16 *batch, lib_u32 batch_count, audio_pcm_gain gain)
 {
     lib_u32 accepted = 0u;
     lib_u32 writable;
@@ -137,7 +133,7 @@ static void audio_pcm_stream_submit(lib_audio_pcm_stream *stream,
     if (base_sync_task_cancelled(task)) return;
     if (status == LIB_STATUS_LIMIT_EXCEEDED) return;
     if (status == LIB_STATUS_OK) {
-        status = audio_pcm_stream_platform_enqueue(stream->platform, batch,
+        status = audio_pcm_stream_platform_enqueue(stream->platform, batch, gain,
             batch_count, writable, &accepted);
         if (accepted > batch_count) {
             accepted = 0u;
@@ -166,7 +162,7 @@ static void audio_pcm_stream_worker(void *context, const base_sync_task *task)
     base_sync_mutex_unlock(stream->lock);
     if (attach_status != LIB_STATUS_OK) return;
     while (!base_sync_task_cancelled(task)) {
-        audio_pcm_stream_control control = AUDIO_PCM_STREAM_CONTROL_NONE;
+        audio_pcm_gain gain;
         lib_bool pending_output;
         lib_u32 batch_count = 0u;
         const lib_i16 *batch = LIB_NULL;
@@ -175,15 +171,25 @@ static void audio_pcm_stream_worker(void *context, const base_sync_task *task)
         lib_u32 queued = audio_pcm_stream_queued(stream);
         pending_output = stream->failure == LIB_STATUS_OK &&
             stream->progress.submitted_frames > stream->progress.consumed_frames;
-        if (stream->control == AUDIO_PCM_STREAM_CONTROL_GAIN ||
-            (stream->control == AUDIO_PCM_STREAM_CONTROL_CLEAR &&
-                stream->progress.consumed_frames >= stream->clear_after)) {
-            control = stream->control;
+        if (stream->control == AUDIO_PCM_STREAM_CONTROL_GAIN) {
             stream->control = AUDIO_PCM_STREAM_CONTROL_NONE;
-        } else if (stream->failure == LIB_STATUS_OK &&
+            (void)audio_pcm_stream_signal_locked(stream, stream->control_done);
+            base_sync_mutex_unlock(stream->lock);
+            continue;
+        }
+        if (stream->control == AUDIO_PCM_STREAM_CONTROL_CLEAR &&
+            stream->progress.consumed_frames >= stream->clear_after) {
+            stream->control = AUDIO_PCM_STREAM_CONTROL_NONE;
+            base_sync_mutex_unlock(stream->lock);
+            audio_pcm_stream_clear_output(stream);
+            continue;
+        }
+        if (stream->failure == LIB_STATUS_OK &&
             stream->active != LIB_FALSE &&
             queued != 0u) {
             lib_u32 head = stream->progress.submitted_frames % AUDIO_PCM_STREAM_QUEUE_CAPACITY;
+            /* Gain changes cannot affect a partially submitted batch. */
+            gain = stream->gain;
             batch_count = queued < AUDIO_PCM_STREAM_PLAY_BATCH ? queued : AUDIO_PCM_STREAM_PLAY_BATCH;
             if (batch_count <= AUDIO_PCM_STREAM_QUEUE_CAPACITY - head)
                 batch = stream->samples + head * stream->channel_count;
@@ -195,10 +201,8 @@ static void audio_pcm_stream_worker(void *context, const base_sync_task *task)
         }
         base_sync_mutex_unlock(stream->lock);
 
-        if (control != AUDIO_PCM_STREAM_CONTROL_NONE)
-            audio_pcm_stream_apply_control(stream, control);
-        else if (batch_count != 0u)
-            audio_pcm_stream_submit(stream, task, batch, batch_count);
+        if (batch_count != 0u)
+            audio_pcm_stream_submit(stream, task, batch, batch_count, gain);
         else if (!audio_pcm_stream_wait_idle(stream, task, pending_output))
             break;
     }
@@ -228,6 +232,7 @@ lib_status lib_audio_pcm_stream_create(const lib_audio_pcm_stream_options *optio
         status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &stream->control_done);
     if (status == LIB_STATUS_OK) {
         stream->channel_count = options->channel_count;
+        stream->gain = (audio_pcm_gain){{65535u, 65535u}};
         stream->active = LIB_TRUE;
         stream->failure = LIB_STATUS_OK;
         lib_atomic_i32_initialize(&stream->wait_cancelled, 0);
@@ -409,7 +414,7 @@ static lib_status audio_pcm_stream_prepare_locked(lib_audio_pcm_stream *stream,
         lib_u64 accepted = stream->progress.accepted_frames;
         stream->clear_after = pending && accepted > *pending ? accepted - *pending : 0u;
     } else {
-        lib_memory_copy(stream->gains, gains,
+        lib_memory_copy(stream->gain.channels, gains,
             stream->channel_count * sizeof(*gains));
     }
     return LIB_STATUS_OK;

@@ -40,6 +40,18 @@ static void leaf_drain(kvm_component *component, lib_u32 kind)
     lib_test_assert(count == KVM_COMPONENT_CONTROL_CAPACITY);
 }
 
+static void check_capture_transitions(void)
+{
+    const kvm_window_mode modes[] = {
+        { LIB_FALSE, LIB_FALSE }, { LIB_FALSE, LIB_TRUE },
+        { LIB_TRUE, LIB_TRUE }, { LIB_TRUE, LIB_FALSE }
+    };
+    for (lib_u32 from = 0; from < 4; ++from)
+        for (lib_u32 to = 0; to < 4; ++to)
+            lib_test_assert(kvm_window_should_capture(modes[from], modes[to]) ==
+                (to == 3 && from != 3));
+}
+
 int main(void)
 {
     /* Each leaf embeds a complete copied-frame mailbox; keep these out of the
@@ -51,6 +63,7 @@ int main(void)
 
     options.input_sink = leaf_input;
     options.failure_sink = leaf_failure;
+    check_capture_transitions();
     options.failure_context = &window_probe;
     lib_test_assert(kvm_component_initialize(&window.base, &options, leaf_stop, leaf_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,

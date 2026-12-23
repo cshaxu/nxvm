@@ -1,6 +1,5 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/process_interface.h"
-#include "lib/console/binding_interface.h"
 #include "lib/console-broker/win32/backend.h"
 #include "lib/types/os_text_interface.h"
 
@@ -25,89 +24,75 @@ static lib_u8 console_broker_modifiers(lib_win32_dword state)
 static lib_status console_broker_emit_key(console_broker_backend *backend,
     const lib_win32_key_event_record *key)
 {
-    lib_console_event event;
-    event.kind = LIB_CONSOLE_EVENT_RAW_KEY;
-    event.binding_generation = backend->generation;
+    base_key_input input;
     base_keyboard_record record = {
         BASE_KEYBOARD_COMBINED, key->wVirtualScanCode, key->wVirtualKeyCode,
         key->uChar.UnicodeChar,
         (key->dwControlKeyState & LIB_WIN32_ENHANCED_KEY) != 0u ? BASE_KEY_FLAG_EXTENDED : 0u,
         console_broker_modifiers(key->dwControlKeyState),
         key->bKeyDown ? LIB_TRUE : LIB_FALSE, key->wRepeatCount };
-    if (base_keyboard_decode(&backend->keyboard, &record, &event.value.raw_key) !=
+    if (base_keyboard_decode(&backend->keyboard, &record, &input) !=
         BASE_KEYBOARD_EMITTED)
         return LIB_STATUS_OK;
-    return lib_console_deliver_event(backend->console, &event);
+    return console_broker_key(backend->console, backend->generation, &input);
 }
 
 static lib_status console_broker_emit_mouse(console_broker_backend *backend,
     const lib_win32_mouse_event_record *mouse)
 {
-    lib_console_event event;
-    event.kind = LIB_CONSOLE_EVENT_RAW_MOUSE;
-    event.binding_generation = backend->generation;
-    event.value.raw_mouse.column = mouse->dwMousePosition.X;
-    event.value.raw_mouse.row = mouse->dwMousePosition.Y;
-    event.value.raw_mouse.buttons =
+    lib_console_raw_mouse input;
+    input.column = mouse->dwMousePosition.X;
+    input.row = mouse->dwMousePosition.Y;
+    input.buttons =
         ((mouse->dwButtonState & LIB_WIN32_FROM_LEFT_1ST_BUTTON_PRESSED) != 0u ? BASE_MOUSE_BUTTON_LEFT : 0u) |
         ((mouse->dwButtonState & LIB_WIN32_RIGHTMOST_BUTTON_PRESSED) != 0u ? BASE_MOUSE_BUTTON_RIGHT : 0u);
-    return lib_console_deliver_event(backend->console, &event);
+    return console_broker_mouse(backend->console, backend->generation, input);
 }
 
 static lib_status console_broker_emit_input_reset(console_broker_backend *backend)
 {
     lib_memory_set(&backend->keyboard, 0, sizeof(backend->keyboard));
-    lib_console_event event;
-    event.kind = LIB_CONSOLE_EVENT_INPUT_RESET;
-    event.binding_generation = backend->generation;
-    return lib_console_deliver_event(backend->console, &event);
+    return console_broker_reset(backend->console, backend->generation);
 }
 
 static void console_broker_reader_failed(console_broker_backend *backend)
 {
-    lib_console_event event;
     if (lib_win32_wait_for_single_object(backend->stop_event, 0u) == LIB_WIN32_WAIT_OBJECT_0)
         return;
     backend->reader_status = LIB_STATUS_IO_ERROR;
-    event.kind = LIB_CONSOLE_EVENT_IO_FAILURE;
-    event.binding_generation = backend->generation;
     /* Last notification attempt. A broken event gate cannot notify itself;
      * reader_status also makes subsequent rearm/retirement return the fault. */
-    (void)lib_console_deliver_event(backend->console, &event);
+    console_broker_failure(backend->console, backend->generation);
 }
 
 static void console_broker_deliver_line(console_broker_backend *backend,
-    const lib_win32_wchar *line, lib_u32 used, lib_bool overflow)
+    console_broker_line *line)
 {
     lib_console_event event = { 0 };
     /* Decode the completed native line once: fragments may divide a
      * surrogate pair. UTF-8 capacity counts bytes, not native units. */
-    if (!overflow && used != 0u) {
+    if (!line->rejected && line->count != 0u) {
         lib_i32 bytes = lib_win32_wide_char_to_multi_byte(LIB_WIN32_CP_UTF8,
-            LIB_WIN32_WC_ERR_INVALID_CHARS, line, (lib_i32)used,
+            LIB_WIN32_WC_ERR_INVALID_CHARS, line->units, (lib_i32)line->count,
             event.value.line.text, LIB_CONSOLE_LINE_CAPACITY - 1u,
             LIB_NULL, LIB_NULL);
-        if (bytes == 0) overflow = LIB_TRUE;
+        if (bytes == 0) line->rejected = LIB_TRUE;
         else event.value.line.length = (lib_u32)bytes;
     }
     lib_win32_interlocked_exchange(&backend->cooked_line_pending, 0);
-    event.kind = overflow ? LIB_CONSOLE_EVENT_REJECTED_LINE : LIB_CONSOLE_EVENT_COOKED_LINE;
-    event.binding_generation = backend->generation;
-    event.value.line.text[event.value.line.length] = '\0';
-    if (lib_console_deliver_event(backend->console, &event) != LIB_STATUS_OK)
+    if (console_broker_finish_line(backend->console, backend->generation,
+            &event, line->rejected) != LIB_STATUS_OK)
         console_broker_reader_failed(backend);
 }
 
 static void console_broker_read_line(console_broker_backend *backend)
 {
     lib_win32_wchar text[LIB_CONSOLE_LINE_CAPACITY];
-    lib_win32_wchar line[LIB_CONSOLE_LINE_CAPACITY];
-    lib_u32 used = 0u;
-    lib_bool overflow = LIB_FALSE, complete = LIB_FALSE;
-    /* ReadConsole may return a buffer fragment rather than a whole line.
-     * Keep bounded storage, but drain an oversized line through its LF. */
-    while (!complete) {
-        lib_win32_dword read = 0u, i;
+    console_broker_line line;
+    line.count = 0u;
+    line.rejected = LIB_FALSE;
+    lib_win32_dword read;
+    do {
         if (!lib_win32_read_console_w(backend->input, text,
                 LIB_CONSOLE_LINE_CAPACITY - 1u, &read, LIB_NULL) || read == 0u) {
             if (lib_win32_wait_for_single_object(backend->stop_event, 0u) !=
@@ -116,18 +101,11 @@ static void console_broker_read_line(console_broker_backend *backend)
             console_broker_reader_failed(backend);
             return;
         }
-        for (i = 0u; i < read; ++i) {
-            if (text[i] == '\n') { complete = LIB_TRUE; break; }
-            if (text[i] == '\r') continue;
-            if (used == LIB_CONSOLE_LINE_CAPACITY - 1u || text[i] == 0u)
-                overflow = LIB_TRUE;
-            else line[used++] = text[i];
-        }
-    }
+    } while (!console_broker_append_line(&line, text, read));
     /* Retire only after draining the native line, including its tail. */
     if (lib_win32_wait_for_single_object(backend->stop_event, 0u) == LIB_WIN32_WAIT_OBJECT_0)
         return;
-    console_broker_deliver_line(backend, line, used, overflow);
+    console_broker_deliver_line(backend, &line);
 }
 
 static void console_broker_read_raw(console_broker_backend *backend)

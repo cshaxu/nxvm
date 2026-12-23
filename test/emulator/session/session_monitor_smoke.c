@@ -3,6 +3,7 @@
 #include "lib/types/test_interface.h"
 #include "lib/base/text_interface.h"
 #include "emulator/session/session_interface.h"
+#include "emulator/ui/ui_interface.h"
 #include "emulator/session/control.h"
 
 static lib_u32 requests, prompts, notices, cancellations, commands, runtime_notices;
@@ -42,9 +43,9 @@ static lib_bool take_event(emulator_session_queue *queue, emulator_session_event
     return emulator_session_queue_take(queue, event, timeout_ms);
 }
 static lib_u32 run(const emulator_machine *m) { (void)m; return 1; }
-static lib_bool read_frame(emulator_machine *m, lib_u32 g, lib_u32 *s,
+lib_bool emulator_ui_read_presentation(emulator_ui *ui, lib_u32 g, lib_u32 *s,
     lib_bool *graphics)
-{ (void)m; (void)g; (void)s; (void)graphics; return LIB_FALSE; }
+{ (void)ui; (void)g; (void)s; (void)graphics; return LIB_FALSE; }
 static lib_u32 lifecycle_calls[EMULATOR_SESSION_REQUEST_RESET + 1u];
 static emulator_session_request opened_request;
 static lib_status input_status;
@@ -54,7 +55,6 @@ static lib_bool machine_request(emulator_machine *m, emulator_session_request re
 { (void)m; ++commands; ++lifecycle_calls[request]; return LIB_TRUE; }
 #define emulator_machine_run_generation run
 #define emulator_machine_enqueue_input machine_input
-#define emulator_machine_read_presentation read_frame
 #define emulator_machine_start(machine) machine_request(machine, EMULATOR_SESSION_REQUEST_START)
 #define emulator_machine_resume(machine) machine_request(machine, EMULATOR_SESSION_REQUEST_RESUME)
 #define emulator_machine_pause(machine) machine_request(machine, EMULATOR_SESSION_REQUEST_PAUSE)
@@ -125,10 +125,9 @@ lib_bool emulator_ui_take_viewport(emulator_ui *ui, lib_u64 source_identity,
 { (void)ui; (void)source_identity; (void)out_viewport; return LIB_FALSE; }
 lib_status emulator_ui_release_window_mouse(emulator_ui *ui)
 { (void)ui; return LIB_STATUS_OK; }
-lib_status emulator_ui_publish_frame(emulator_ui *ui, kvm_frame_exchange *f,
-    kvm_frame_exchange *console_frames, lib_bool graphics, lib_u32 sequence,
+lib_status emulator_ui_publish_frame(emulator_ui *ui, lib_bool graphics, lib_u32 sequence,
     lib_bool w, lib_bool c, lib_bool status)
-{ (void)console_frames; (void)graphics; (void)sequence; (void)ui; (void)f; (void)w; (void)c; (void)status; return LIB_STATUS_OK; }
+{ (void)graphics; (void)sequence; (void)ui; (void)w; (void)c; (void)status; return LIB_STATUS_OK; }
 static void opened(void *p, emulator_session_command_result *out)
 {
     (void)p;

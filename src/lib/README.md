@@ -28,6 +28,12 @@ Lock/unlock require a live object, same-thread ownership and no recursive
 locking; destroy requires all users to have stopped. Platform implementations
 own the allocation and native lock directly, without an outer pointer wrapper.
 
+Service roots own logical events, state transitions, validation and portable
+algorithms. Native providers own OS resources, ABI conversion and mandatory
+native ordering. The shared layout gate checks both source trees without
+requiring both toolchains. Extend its ownership probes whenever a service
+introduces another control family or native operation.
+
 Cross-component contracts live at the component root and are named
 `*_interface.h`. All component `win32/` and `linux/` implementation files are
 accessible only from that component's corresponding platform implementation,
@@ -58,9 +64,10 @@ An arrow means the component on the right may use the generic contract of the
 component on the left:
 
 ```text
-types -> base + console + console-broker + storage + audio/pcm + audio/midi + kvm-base + kvm-window + kvm-console
-base -> console + console-broker + storage + audio/pcm + kvm-base + kvm-window + kvm-console
+types -> base + console + console-broker + storage + audio/pcm + audio/midi + kvm-types + kvm-base + kvm-window + kvm-console
+base -> console + console-broker + storage + audio/pcm + kvm-types + kvm-base + kvm-window + kvm-console
 console -> console-broker + kvm-console
+kvm-types -> kvm-base + kvm-window + kvm-console
 kvm-base -> kvm-window + kvm-console
 ```
 
@@ -92,9 +99,10 @@ lifecycle controller, or public unified presenter API.
   Errors after confirmed exit still stop replacement, but cannot block safe
   cleanup. Every normal broker destroy return consumes its object and reports
   the first cleanup error after releasing independent resources.
-- `storage` provides file and byte-medium primitives. Medium and writer own
-  embedded file storage; owned-byte reads use a stack file. Closing consumes
-  the stream, not its enclosing allocation; failed opens leave it empty.
+- `storage` provides file and byte-medium primitives. Medium, reader and writer
+  embed a private file. Owned-byte reads use a stack file. Private close
+  consumes only the stream. Public close and destroy consume the whole
+  object and clear its owner even on failure. Failed opens leave no object.
   File paths and Base executable directories use UTF-8, not a host code page.
   Windows converts paths at its native boundary; POSIX names with non-UTF-8
   bytes are outside the contract. File contents remain arbitrary bytes.
@@ -115,7 +123,8 @@ lifecycle controller, or public unified presenter API.
   submission. Ordinary short messages preserve long-message ordering; realtime
   messages may interleave. Reset stops notes and terminates interrupted SysEx.
   Optional device volume can affect other clients. Linux reports unsupported.
-- `kvm-base` provides copied frame/input values, source-local registered-hotkey
+- `kvm-types` defines the frame, output and event contracts without implementation dependencies inside KVM.
+- `kvm-base` provides paired publication, source-local registered-hotkey
   matching, source identities, and private mailbox mechanics.
 - `kvm-window` owns one Window lifecycle; `kvm-console` owns one raw-Console
   lifecycle and its logical Console object. Both report copied KVM input only;
@@ -144,8 +153,8 @@ changes retain the user-selected scale; natural-size restore and manual sizing
 may exceed the desktop, while maximize fits it. Captured motion uses the
 actual host clipping bounds, not an assumed full client rectangle.
 
-- The frame mailbox holds one copied frame. Publishing replaces that value:
-  frames are **latest-wins** opaque payloads in leaf-owned fixed storage.
+- The frame mailbox borrows a producer exchange. Publication replaces
+  pending references while the reader retains its own immutable view.
   Window derives changed regions by comparing complete frames with its RGB
   surface on consumption; no producer damage or merge callback crosses Base.
   Console stores text fields and character maps only, never graphics or fonts.
@@ -176,12 +185,9 @@ Broker replacement holds its transaction lock through old output-sink cleanup;
 the backend output lock is released first so in-flight writes can complete.
 
 Each component receives a process-wide monotonic, never-reused
-`source_identity`. Every `kvm_input_event` carries both that identity and a
-borrowed source handle. The identity, not the address, is safe to use after
-component storage can be reused. `KVM_EVENT_SOURCE_RETIRED` is the final
-asynchronous input-lifetime fact for that identity; an application uses it to
-clear source-specific pressed-input state and must not dereference the source
-handle from it.
+`source_identity`. Every `kvm_input_event` carries this identity, which remains
+unambiguous when component storage is reused. `KVM_EVENT_SOURCE_RETIRED`
+ends the source lifetime and lets the application clear its pressed keys.
 
 ## Platform scope
 

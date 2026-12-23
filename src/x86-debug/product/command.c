@@ -1117,7 +1117,7 @@ static void l(command_context *debugContext)
         lib_size index;
 
         bytes = total - len < sizeof(data) ? total - len : sizeof(data);
-        status = lib_storage_medium_read_at(medium, len, data, bytes);
+        status = lib_storage_medium_read_at(medium, len, bytes, data);
         if (status != LIB_STATUS_OK) break;
         for (index = 0u; index < bytes; ++index) {
             command_write_real(debugContext, seg + i, ptr + len++, &data[index], 1);
@@ -1604,7 +1604,7 @@ static void w(command_context *debugContext)
         }
         i += count;
     }
-    if (lib_storage_file_writer_close(writer) != LIB_STATUS_OK)
+    if (lib_storage_file_writer_close(&writer) != LIB_STATUS_OK)
         command_printf(debugContext, "File write failed\n");
 }
 /* DEBUG CMD END */

@@ -3,7 +3,7 @@
 
 #include "emulator/machine/machine_interface.h"
 #include "emulator/session/session_interface.h"
-#include "lib/kvm-base/event_interface.h"
+#include "lib/kvm-types/event_interface.h"
 #include "lib/kvm-base/hotkey_interface.h"
 
 /* Guest key sequences and hotkey delivery. */

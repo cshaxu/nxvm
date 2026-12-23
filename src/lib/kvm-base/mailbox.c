@@ -56,8 +56,7 @@ void kvm_component_mailboxes_destroy(kvm_component_mailboxes *mailboxes)
 lib_status kvm_component_mailboxes_publish_frame(kvm_component_mailboxes *mailboxes,
     kvm_frame_exchange *frames)
 {
-    if (mailboxes == LIB_NULL || frames == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
+    if (frames == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     base_sync_mutex_lock(mailboxes->frame_lock);
     if (mailboxes->closed || (mailboxes->frames != LIB_NULL && mailboxes->frames != frames)) {
         base_sync_mutex_unlock(mailboxes->frame_lock);
@@ -71,8 +70,7 @@ lib_status kvm_component_mailboxes_publish_frame(kvm_component_mailboxes *mailbo
 lib_status kvm_component_mailboxes_enqueue_control(
     kvm_component_mailboxes *mailboxes, const kvm_component_control *control)
 {
-    if (mailboxes == LIB_NULL || control == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
+    if (control == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     const lib_bool stop = control->kind == KVM_COMPONENT_CONTROL_STOP;
     lib_status status = LIB_STATUS_OK;
     if (stop) base_sync_mutex_lock(mailboxes->frame_lock);

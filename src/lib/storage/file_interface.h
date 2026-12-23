@@ -21,8 +21,10 @@ lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
 lib_status lib_storage_file_reader_open(const char *path,
     lib_storage_file_reader **out_reader);
 lib_status lib_storage_file_reader_read(lib_storage_file_reader *reader,
-    void *out_bytes, lib_size byte_count);
-lib_status lib_storage_file_reader_close(lib_storage_file_reader *reader);
+    lib_size byte_count, void *out_bytes);
+/* Both close operations consume and clear the owner even on I/O failure.
+ * An empty owner is already closed. */
+lib_status lib_storage_file_reader_close(lib_storage_file_reader **reader);
 lib_status lib_storage_file_writer_open(const char *path,
     lib_storage_file_writer_mode mode,
     lib_storage_file_writer **out_writer);
@@ -36,6 +38,6 @@ lib_status lib_storage_file_writer_write_some(lib_storage_file_writer *writer,
 /* Make buffered bytes visible to other readers, not a durable-media barrier.
  * Failure does not revoke bytes previously accepted by write. */
 lib_status lib_storage_file_writer_flush(lib_storage_file_writer *writer);
-lib_status lib_storage_file_writer_close(lib_storage_file_writer *writer);
+lib_status lib_storage_file_writer_close(lib_storage_file_writer **writer);
 
 #endif

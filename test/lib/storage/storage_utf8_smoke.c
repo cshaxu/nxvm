@@ -19,20 +19,20 @@ int main(void)
     lib_size count = 99u;
     lib_test_assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, payload, sizeof(payload)) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_APPEND, &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, "Z", 1u) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_reader_open(path, &reader) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_reader_read(reader, actual, sizeof(actual)) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_reader_close(reader) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_reader_read(reader, sizeof(actual), actual) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_reader_close(&reader) == LIB_STATUS_OK);
     lib_test_assert(lib_memory_compare(actual, payload, sizeof(payload)) == 0 && actual[sizeof(payload)] == 'Z');
     lib_test_assert(lib_storage_file_read_owned(path, sizeof(actual), &bytes, &count) == LIB_STATUS_OK);
     lib_test_assert(count == sizeof(actual) && lib_memory_compare(actual, bytes, count) == 0);
     lib_release(bytes);
     for (lib_i32 mode = LIB_STORAGE_MEDIUM_DIRECT; mode <= LIB_STORAGE_MEDIUM_OVERLAY; ++mode) {
         lib_test_assert(lib_storage_medium_open(path, (lib_storage_medium_mode)mode, &medium) == LIB_STATUS_OK);
-        lib_test_assert(lib_storage_medium_read_at(medium, 0u, actual, sizeof(payload)) == LIB_STATUS_OK);
+        lib_test_assert(lib_storage_medium_read_at(medium, 0u, sizeof(payload), actual) == LIB_STATUS_OK);
         lib_test_assert(lib_memory_compare(actual, payload, sizeof(payload)) == 0);
         lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
     }

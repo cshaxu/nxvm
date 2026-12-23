@@ -12,10 +12,10 @@ typedef void (*kvm_component_dispose_fn)(kvm_component *component);
 
 struct kvm_component {
     kvm_component_mailboxes mailboxes;
-    void *input_context;
     kvm_input_sink input_sink;
-    void *failure_context;
+    void *input_context;
     kvm_component_failure_sink failure_sink;
+    void *failure_context;
     kvm_hotkey_matcher hotkey_matcher;
     lib_u64 source_identity;
     lib_atomic_i32 stopping;
@@ -33,6 +33,7 @@ lib_status kvm_component_initialize(kvm_component *component,
  * STOP or terminal fault rejects later publications with INVALID_STATE. */
 lib_status kvm_component_publish_frame(kvm_component *component,
     kvm_frame_exchange *frames);
+/* Workers pass a live component, a valid event and a bound delivery sink. */
 lib_bool kvm_component_emit(kvm_component *component, const kvm_input_event *event);
 /* Uses the component's normal source attribution and source-local matcher,
  * but lets a leaf choose how to deliver matcher output.  This is internal:

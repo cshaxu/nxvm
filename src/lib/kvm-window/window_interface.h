@@ -2,9 +2,9 @@
 #define KVM_WINDOW_INTERFACE_H
 
 #include "lib/kvm-base/component_interface.h"
-#include "lib/kvm-base/event_interface.h"
+#include "lib/kvm-types/event_interface.h"
 #include "lib/kvm-base/frame_exchange_interface.h"
-#include "lib/kvm-window/frame_interface.h"
+#include "lib/kvm-base/window_frame_interface.h"
 
 #define KVM_WINDOW_TITLE_CAPACITY 128u
 
@@ -52,7 +52,8 @@ lib_status kvm_window_destroy(kvm_window *window);
  * report through the existing component failure sink. */
 lib_status kvm_window_set_title(kvm_window *window, const char *title);
 /* FIFO. Freezing releases capture and stops cursor blink. Thawing resumes
- * blink and requests activation once per transition, subject to host policy. */
+ * blink and requests activation once per transition, subject to host policy.
+ * Entering the combined fullscreen and unfrozen state requests capture once. */
 lib_status kvm_window_set_frozen(kvm_window *window, lib_bool frozen);
 lib_status kvm_window_release_mouse(kvm_window *window);
 /* Compare a copied input identity with this live Window before routing controls. */

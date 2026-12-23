@@ -70,7 +70,9 @@ foreach(header IN LISTS library_headers)
 endforeach()
 
 if(EXISTS "${LIBRARY_ROOT}/kvm-window/win32/component.c")
-    file(READ "${LIBRARY_ROOT}/kvm-window/win32/component.c" window_worker)
+    file(READ "${LIBRARY_ROOT}/kvm-window/worker.c" window_worker)
+    file(READ "${LIBRARY_ROOT}/kvm-window/win32/component.c" window_native)
+    string(APPEND window_worker "\n${window_native}")
     file(READ "${LIBRARY_ROOT}/kvm-window/win32/presentation.c" window_presentation)
     string(APPEND window_worker "\n${window_presentation}")
     if(window_worker MATCHES "base_sync_event_wait|kvm_mailbox_wake_wait|kvm_component_mailboxes_wake")
@@ -109,7 +111,7 @@ if(EXISTS "${LIBRARY_ROOT}/CMakeLists.txt")
             endif()
             if(dependency IN_LIST library_components)
                 library_check_edge("${owner}" "${dependency}")
-            elseif((dependency STREQUAL "user32" AND owner MATCHES "^(base|console-broker|kvm-base|kvm-window)$") OR
+            elseif((dependency STREQUAL "user32" AND owner MATCHES "^(base|console-broker|kvm-window)$") OR
                    (dependency STREQUAL "gdi32" AND owner STREQUAL "kvm-window") OR
                    (dependency STREQUAL "ole32" AND owner STREQUAL "audio-pcm") OR
                    (dependency STREQUAL "winmm" AND owner STREQUAL "audio-midi") OR

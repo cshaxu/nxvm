@@ -4,7 +4,7 @@
 #include "lib/console/console_interface.h"
 #include "lib/kvm-base/component_interface.h"
 #include "lib/kvm-base/frame_exchange_interface.h"
-#include "lib/kvm-console/frame_interface.h"
+#include "lib/kvm-base/console_frame_interface.h"
 
 typedef struct kvm_console kvm_console;
 

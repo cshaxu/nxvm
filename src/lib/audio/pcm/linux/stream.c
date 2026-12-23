@@ -17,10 +17,12 @@ void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform
 { (void)platform; }
 
 lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
-    const lib_i16 *samples, lib_u32 frame_count, lib_u32 writable, lib_u32 *out_accepted_frames)
+    const lib_i16 *samples, audio_pcm_gain gain, lib_u32 frame_count,
+    lib_u32 writable, lib_u32 *out_accepted_frames)
 {
     (void)platform;
     (void)samples;
+    (void)gain;
     (void)frame_count;
     (void)writable;
     if (out_accepted_frames == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -48,14 +50,6 @@ lib_status audio_pcm_stream_platform_progress(audio_pcm_stream_platform *platfor
         return LIB_STATUS_INVALID_ARGUMENT;
     *out_submitted = *out_consumed = 0u;
     return platform == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_UNSUPPORTED;
-}
-
-lib_status audio_pcm_stream_platform_set_gain(audio_pcm_stream_platform *platform,
-    const lib_u16 *gains, lib_u32 channel_count)
-{
-    if (platform == LIB_NULL || gains == LIB_NULL || channel_count < 1u || channel_count > 2u)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    return LIB_STATUS_UNSUPPORTED;
 }
 
 lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *consumed)

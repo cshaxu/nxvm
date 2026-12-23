@@ -52,12 +52,12 @@ int main(void)
             lib_test_assert(status == (reject_lock ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK));
             lib_test_assert((file.stream == LIB_NULL) == (reject_lock != 0));
             if (!reject_lock) {
-                lib_i64 length = -1;
-                lib_test_assert(lib_storage_file_byte_count(&file, &length) == LIB_STATUS_OK && length == 0);
+                lib_test_assert(storage_file_platform_tell(&file) == 0);
                 lib_test_assert(lib_storage_file_write_exact(&file, "abc", 3u, LIB_NULL) == LIB_STATUS_OK);
-                lib_test_assert(lib_storage_file_seek_absolute(&file, 1) == LIB_STATUS_OK);
-                lib_test_assert(lib_storage_file_byte_count(&file, &length) == LIB_STATUS_OK && length == 3);
+                lib_test_assert(storage_file_platform_seek(&file, 1, LIB_SEEK_SET) == LIB_STATUS_OK);
                 lib_test_assert(storage_file_platform_tell(&file) == 1);
+                lib_test_assert(storage_file_platform_seek(&file, 0, LIB_SEEK_END) == LIB_STATUS_OK);
+                lib_test_assert(storage_file_platform_tell(&file) == 3);
             }
             lib_test_assert(lib_storage_file_close(&file) == LIB_STATUS_OK);
             lib_test_assert(closes == before + 1u && file.stream == LIB_NULL);

@@ -54,8 +54,10 @@ static lib_status console_broker_activate_bound(console_broker *broker,
 {
     lib_console_set_generation(lease.console, lease.generation);
     console_broker_notify(lease, LIB_CONSOLE_EVENT_INPUT_RESET);
+    /* Only rollback restores an unfinished cooked line. */
     lib_status status = console_broker_backend_activate(broker->backend,
-        lease.console, lease.mode, lease.generation, restore_cooked_request);
+        lease.console, lease.mode, lease.generation,
+        lease.mode == CONSOLE_BROKER_RAW_EVENTS || restore_cooked_request);
     if (status != LIB_STATUS_OK) lib_console_set_generation(lease.console, 0u);
     return status;
 }

@@ -30,11 +30,13 @@ void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform
 { lib_test_assert(platform == &audio_probe_platform); }
 
 lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
-    const lib_i16 *samples, lib_u32 frame_count, lib_u32 writable, lib_u32 *accepted)
+    const lib_i16 *samples, audio_pcm_gain gain, lib_u32 frame_count,
+    lib_u32 writable, lib_u32 *accepted)
 {
     lib_test_assert(writable == AUDIO_PCM_STREAM_PLAY_BATCH);
     lib_test_assert(platform == &audio_probe_platform && platform->live);
     lib_test_assert(samples && accepted && frame_count && frame_count <= AUDIO_PCM_STREAM_PLAY_BATCH);
+    lib_test_assert(audio_probe_rate == test_pcm_gain_rate || gain.channels[0] == 65535u);
     test_pcm_samples(audio_probe_rate, samples, frame_count);
     *accepted = frame_count;
     platform->submitted += frame_count;
@@ -74,14 +76,6 @@ lib_status audio_pcm_stream_platform_wait_progress(audio_pcm_stream_platform *pl
     (void)platform;
     lib_test_assert(0); /* This fixture consumes each accepted block immediately. */
     return LIB_STATUS_INVALID_STATE;
-}
-
-lib_status audio_pcm_stream_platform_set_gain(audio_pcm_stream_platform *platform,
-    const lib_u16 *gains, lib_u32 channel_count)
-{
-    lib_test_assert(platform == &audio_probe_platform && audio_probe_rate == test_pcm_gain_rate);
-    lib_test_assert(gains != LIB_NULL && channel_count == 1u);
-    return LIB_STATUS_OK;
 }
 
 lib_status audio_pcm_stream_platform_destroy(audio_pcm_stream_platform **platform)

@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/kvm-base/hotkey_interface.h"
@@ -16,13 +17,21 @@ static lib_bool kvm_capture_event(void *opaque, const kvm_input_event *event)
     return LIB_TRUE;
 }
 
-static void check_trigger_release(kvm_hotkey_registry registry)
+static void check_trigger_release(void)
 {
     kvm_capture capture = { 0 };
     kvm_hotkey_matcher matcher;
     kvm_input_event event = { .type = KVM_EVENT_KEY,
         .data.key = { .key = 'P', .scan_code = 0x19 } };
-    registry.entries[0].on_release = LIB_TRUE;
+    kvm_hotkey_registry registry = { 0 };
+    kvm_hotkey_registration binding = { 'P',
+        BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "pause-toggle", LIB_TRUE };
+    lib_test_assert(kvm_hotkey_registry_register(&registry, &binding) == LIB_STATUS_OK);
+    binding.on_release = LIB_FALSE;
+    lib_test_assert(kvm_hotkey_registry_register(&registry, &binding) == LIB_STATUS_INVALID_STATE);
+    lib_memory_set(binding.identifier, 'X', sizeof(binding.identifier));
+    lib_test_assert(kvm_hotkey_registry_register(&registry, &binding) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(registry.count == 1u);
     kvm_hotkey_matcher_initialize(&matcher, &registry);
     for (lib_u32 i = 0; i < 2; ++i) {
         event.data.key.pressed = LIB_TRUE;
@@ -46,9 +55,9 @@ int main(void)
     kvm_input_event event = { 0 };
 
     kvm_hotkey_registry_initialize(&registry);
-    lib_test_assert(kvm_hotkey_registry_register(&registry, 'P',
-        BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT,
-        "pause-toggle") == LIB_STATUS_OK);
+    lib_test_assert(kvm_hotkey_registry_register(&registry,
+        &(kvm_hotkey_registration){ 'P',
+            BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE }) == LIB_STATUS_OK);
     kvm_hotkey_matcher_initialize(&matcher, &registry);
     event.type = KVM_EVENT_KEY;
     event.data.key.key = BASE_KEY_CONTROL;
@@ -197,6 +206,6 @@ int main(void)
     }
     lib_test_assert(matcher.held_count == 0 && capture.count == 64);
     kvm_hotkey_matcher_discard(&matcher);
-    check_trigger_release(registry);
+    check_trigger_release();
     return 0;
 }

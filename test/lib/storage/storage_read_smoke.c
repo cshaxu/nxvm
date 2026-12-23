@@ -3,10 +3,10 @@
 #include "lib/storage/file.h"
 
 static lib_size reads;
-static lib_status counted_read(const lib_storage_file *file, void *bytes, lib_size size)
+static lib_status counted_read(const lib_storage_file *file, lib_size size, void *bytes)
 {
     ++reads;
-    return lib_storage_file_read_exact(file, bytes, size);
+    return lib_storage_file_read_exact(file, size, bytes);
 }
 
 #define lib_storage_file_read_exact counted_read
@@ -42,7 +42,7 @@ int main(void)
     lib_test_assert(medium->file.stream != LIB_NULL);
     lib_test_assert(lib_c_fwrite(expected, 1, length, medium->file.stream) == length);
 
-    lib_test_assert(lib_storage_medium_read_at(medium, 0, actual, 16 * page) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_medium_read_at(medium, 0, 16 * page, actual) == LIB_STATUS_OK);
     lib_test_assert(reads == 1 && !lib_memory_compare(actual, expected, 16 * page));
 
     lib_memory_set(expected + 3 * page - 5, 0xac, 10);
@@ -50,7 +50,7 @@ int main(void)
         expected + 3 * page - 5, 10) == LIB_STATUS_OK);
     reads = 0;
     lib_memory_set(actual, 0, length);
-    lib_test_assert(lib_storage_medium_read_at(medium, 11, actual + 11, length - 11) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_medium_read_at(medium, 11, length - 11, actual + 11) == LIB_STATUS_OK);
     lib_test_assert(reads == 2 && !lib_memory_compare(actual + 11, expected + 11, length - 11));
     lib_test_assert(actual[10] == 0);
     lib_u8 digest[BASE_SHA256_BYTES], reference[BASE_SHA256_BYTES];
@@ -84,7 +84,7 @@ int main(void)
     lib_memory_set(expected + 9 * page - 1, 0x31, page + 2);
     lib_memory_set(expected + 16 * page, 0x31, 7);
     lib_memory_set(expected + 3 * page - 5, 0xac, 10);
-    lib_test_assert(lib_storage_medium_read_at(medium, 0, actual, length) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_medium_read_at(medium, 0, length, actual) == LIB_STATUS_OK);
     lib_test_assert(!lib_memory_compare(actual, expected, length));
     /* Restore all complete pages. Only the seven-byte tail still differs. */
     for (lib_size i = 0; i < 16 * page; ++i) expected[i] = (lib_u8)(i / page + i);

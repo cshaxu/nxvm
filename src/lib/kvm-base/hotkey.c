@@ -142,24 +142,15 @@ void kvm_hotkey_registry_initialize(kvm_hotkey_registry *registry)
 }
 
 lib_status kvm_hotkey_registry_register(kvm_hotkey_registry *registry,
-    base_key key, lib_u8 modifiers, const char *identifier)
+    const kvm_hotkey_registration *binding)
 {
-    lib_u32 index;
-    const void *end;
-
-    if (registry == LIB_NULL || key == 0u || identifier == LIB_NULL ||
-        (end = lib_memory_find(identifier, '\0', KVM_HOTKEY_IDENTIFIER_CAPACITY)) == LIB_NULL)
+    if (registry == LIB_NULL || binding == LIB_NULL || binding->key == 0u ||
+        lib_memory_find(binding->identifier, '\0', sizeof(binding->identifier)) == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    for (index = 0u; index < registry->count; ++index) {
-        if (registry->entries[index].key == key &&
-            registry->entries[index].modifiers == modifiers)
-            return LIB_STATUS_INVALID_STATE;
-    }
+    if (kvm_hotkey_registry_match(registry, binding->key, binding->modifiers) != LIB_NULL)
+        return LIB_STATUS_INVALID_STATE;
     if (registry->count == KVM_HOTKEY_CAPACITY) return LIB_STATUS_LIMIT_EXCEEDED;
-    registry->entries[registry->count] = (kvm_hotkey_registration) { .key = key, .modifiers = modifiers };
-    lib_memory_copy(registry->entries[registry->count].identifier, identifier,
-        (lib_size)((const char *)end - identifier) + 1u);
-    ++registry->count;
+    registry->entries[registry->count++] = *binding;
     return LIB_STATUS_OK;
 }
 

@@ -1,3 +1,4 @@
+#include "lib/types/process_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/kvm-console/console.h"
 #include "lib/types/atomic_interface.h"
@@ -16,8 +17,7 @@ void kvm_console_receive_event(void *context,
 
     if (console == LIB_NULL || event == LIB_NULL ||
         lib_atomic_i32_load_explicit(&console->base.stopping,
-            LIB_MEMORY_ORDER_ACQUIRE) != 0 ||
-        console->worker_state == LIB_NULL)
+            LIB_MEMORY_ORDER_ACQUIRE) != 0)
         return;
     if (event->kind == LIB_CONSOLE_EVENT_INPUT_RESET) {
         if (console->previous_mouse_valid) {
@@ -126,9 +126,9 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
     return lib_console_write_text_frame(console->logical_console, &text_frame);
 }
 
-void kvm_console_run(kvm_console *console, base_sync_event *stop)
+void kvm_console_run(kvm_console *console)
 {
-    base_sync_event *events[] = { console->base.mailboxes.wake, stop };
+    base_sync_event *events[] = { console->base.mailboxes.wake, console->stop };
     while (lib_atomic_i32_load_explicit(&console->base.stopping,
         LIB_MEMORY_ORDER_ACQUIRE) == 0) {
         kvm_component_control control;
@@ -167,4 +167,30 @@ void kvm_console_run(kvm_console *console, base_sync_event *stop)
     lib_atomic_i32_store_explicit(&console->base.stopping, 1, LIB_MEMORY_ORDER_RELEASE);
     lib_console_set_event_sink(console->logical_console, LIB_NULL, LIB_NULL);
     kvm_component_retire(&console->base, LIB_STATUS_OK);
+}
+
+lib_status kvm_console_worker_start(kvm_console *console)
+{
+    lib_status status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &console->stop);
+    if (status != LIB_STATUS_OK) return LIB_STATUS_NO_MEMORY;
+    /* Install before launch so even immediate worker failure detaches last. */
+    lib_console_set_event_sink(console->logical_console, kvm_console_receive_event, console);
+    status = kvm_console_platform_start(console);
+    if (status != LIB_STATUS_OK) {
+        lib_console_set_event_sink(console->logical_console, LIB_NULL, LIB_NULL);
+        base_sync_event_destroy(console->stop);
+    }
+    return status;
+}
+
+lib_status kvm_console_worker_join(kvm_console *console)
+{
+    /* STOP closes admission. A separate terminal wake covers failed notification.
+     * If the wake fails only an already finished worker may be reclaimed. */
+    lib_status status = base_sync_event_signal(console->stop);
+    lib_status joined = kvm_console_platform_join(console, status == LIB_STATUS_OK);
+    if (joined == LIB_STATUS_INTERNAL_ERROR)
+        lib_process_exit_immediate(LIB_STATUS_INTERNAL_ERROR);
+    base_sync_event_destroy(console->stop);
+    return status == LIB_STATUS_OK ? joined : status;
 }

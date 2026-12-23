@@ -12,6 +12,7 @@ typedef struct component_probe {
     lib_u64 last_identity;
     lib_status last_failure;
     kvm_event_type last_type;
+    lib_u32 last_scalar;
     char last_hotkey[KVM_HOTKEY_IDENTIFIER_CAPACITY];
     lib_bool accept_input;
 } component_probe;
@@ -23,6 +24,7 @@ static lib_bool component_probe_input(void *opaque, const kvm_input_event *event
     ++probe->input_count;
     probe->last_identity = event->source_identity;
     probe->last_type = event->type;
+    if (event->type == KVM_EVENT_TEXT) probe->last_scalar = event->data.text.scalar;
     if (event->type == KVM_EVENT_HOTKEY)
         lib_memory_copy(probe->last_hotkey, event->data.hotkey.identifier,
             sizeof(probe->last_hotkey));
@@ -60,8 +62,8 @@ int main(void)
     static kvm_component first;
     static kvm_component second;
     static kvm_component third;
-    kvm_component_options options = { 0 };
-    kvm_input_event event = { 0 };
+    kvm_component_options options;
+    kvm_input_event event;
     kvm_component_control control = { 0xabcdef01u,
         { 0 } };
     kvm_component_control taken;
@@ -70,23 +72,14 @@ int main(void)
     lib_u64 identity;
     lib_u32 index;
 
-    event.type = KVM_EVENT_TEXT;
-    event.data.text.scalar = 'X';
-    kvm_input_event_set_source(LIB_NULL, &probe, 7u);
-    kvm_input_event_set_source(&event, &probe, 7u);
-    lib_test_assert(event.source == &probe && event.source_identity == 7u &&
-        event.type == KVM_EVENT_TEXT && event.data.text.scalar == 'X');
-
     probe.accept_input = LIB_TRUE;
     kvm_hotkey_registry_initialize(&hotkeys);
-    lib_test_assert(kvm_hotkey_registry_register(&hotkeys, 'P',
-        BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT,
-        "pause-toggle") == LIB_STATUS_OK);
-    options.input_context = &probe;
-    options.input_sink = component_probe_input;
-    options.failure_context = &probe;
-    options.failure_sink = component_probe_failure;
-    options.hotkeys = hotkeys;
+    lib_test_assert(kvm_hotkey_registry_register(&hotkeys,
+        &(kvm_hotkey_registration){ 'P',
+            BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE }) == LIB_STATUS_OK);
+    /* Verify callback-first layout for positional consumers. */
+    options = (kvm_component_options){ component_probe_input, &probe,
+        component_probe_failure, &probe, hotkeys };
     lib_test_assert(kvm_component_initialize(&first, &options, component_probe_stop,
         component_probe_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&first.mailboxes,
@@ -141,6 +134,14 @@ int main(void)
         LIB_STATUS_LIMIT_EXCEEDED);
     lib_test_assert(lib_atomic_u64_load_explicit(&identity_next,
         LIB_MEMORY_ORDER_RELAXED) == 0u);
+
+    event = (kvm_input_event){ .source_identity = second.source_identity,
+        .type = KVM_EVENT_TEXT, .data.text.scalar = 'X' };
+    lib_test_assert(kvm_component_emit(&first, &event));
+    lib_test_assert(probe.last_identity == first.source_identity &&
+        probe.last_type == KVM_EVENT_TEXT && probe.last_scalar == 'X');
+    lib_test_assert(event.source_identity == second.source_identity);
+    probe.input_count = 0u;
 
     event = (kvm_input_event){ .type = KVM_EVENT_KEY };
     event.data.key.key = 'A';

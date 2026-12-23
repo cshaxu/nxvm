@@ -126,10 +126,10 @@ static void check_retirement(lib_i32 fault)
     probe.destroyed = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     lib_test_assert(probe.input_entered && probe.release_input && probe.input_done &&
         probe.retired && probe.destroyed);
-    options.input_context = &probe;
     options.input_sink = retirement_input;
-    options.failure_context = &probe;
+    options.input_context = &probe;
     options.failure_sink = retirement_failure;
+    options.failure_context = &probe;
     lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_OK);
     delivery.console = lib_console_retain(kvm_console_get_console(console));
     lib_console_set_generation(delivery.console, 1u);
@@ -348,7 +348,8 @@ static void check_input_reset(void)
     lib_console_event e = { .kind=LIB_CONSOLE_EVENT_RAW_KEY, .binding_generation=1 };
     static kvm_console_text_frame frame;
     lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u) == LIB_STATUS_OK);
-    lib_test_assert(kvm_hotkey_registry_register(&options.hotkeys,'P',3,"CAP")==0);
+    lib_test_assert(kvm_hotkey_registry_register(&options.hotkeys,
+        &(kvm_hotkey_registration){ 'P', 3, "CAP", LIB_FALSE }) == LIB_STATUS_OK);
     lib_test_assert(kvm_console_create(&options, &c)==0);
     lib_console *logical=kvm_console_get_console(c);
     lib_console_set_generation(logical,1);

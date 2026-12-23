@@ -9,16 +9,8 @@
 struct emulator_machine {
     emulator_machine_driver driver;
     emulator_machine_input_queue input_queue;
-    kvm_frame_exchange *frames;
-    kvm_frame_exchange *console_frames;
-    lib_status (*console_status_source)(void *context, kvm_console_text_frame *frame);
-    void *console_status_context;
-    lib_bool fixed_console_status;
-    base_sync_mutex *frame_lock;
+    kvm_frame_output output;
     base_sync_mutex *request_lock;
-    lib_u32 published_frame_sequence;
-    lib_u32 published_frame_run_generation;
-    lib_bool published_frame_graphics;
     base_sync_event *command_event;
     base_sync_event *resume_event;
     base_sync_event *media_event;
@@ -76,53 +68,16 @@ static void emulator_machine_debug_invalidate(emulator_machine *machine)
 
 static void emulator_machine_invalidate_published_frame(emulator_machine *machine)
 {
-    base_sync_mutex_lock(machine->frame_lock);
-    kvm_frame_exchange_invalidate(machine->frames);
-    kvm_frame_exchange_invalidate(machine->console_frames);
-    machine->published_frame_run_generation = 0u;
-    machine->published_frame_graphics = LIB_FALSE;
-    base_sync_mutex_unlock(machine->frame_lock);
+    machine->output.invalidate(machine->output.context);
 }
 
 static lib_status emulator_machine_publish(emulator_machine *machine)
 {
-    kvm_window_frame_storage *storage;
-    kvm_window_frame *frame;
-    kvm_console_text_frame *console;
-    lib_status status;
-    lib_bool produced = LIB_FALSE;
-    lib_u32 generation;
-    storage = kvm_frame_exchange_writer(machine->frames);
-    frame = &storage->frame;
-    console = kvm_frame_exchange_writer(machine->console_frames);
-    status = machine->driver.copy_frame(machine->driver.context, storage, console, &produced);
-    if (status != LIB_STATUS_OK || !produced) return status;
-    status = kvm_window_frame_validate(frame);
-    if (status != LIB_STATUS_OK) return status;
-    lib_bool publish_console = frame->graphics == LIB_NULL;
-    if (frame->graphics && machine->console_status_source &&
-        !(machine->fixed_console_status && machine->published_frame_graphics)) {
-        status = machine->console_status_source(machine->console_status_context, console);
-        if (status != LIB_STATUS_OK) return status;
-        publish_console = LIB_TRUE;
-    }
-    if (publish_console) {
-        status = kvm_console_text_frame_validate(console);
-        if (status != LIB_STATUS_OK) return status;
-    }
-    base_sync_mutex_lock(machine->frame_lock);
-    frame->sequence = machine->published_frame_sequence + 1u;
-    if (frame->sequence == 0u) frame->sequence = 1u;
-    kvm_frame_exchange_publish(machine->frames);
-    if (publish_console)
-        kvm_frame_exchange_publish(machine->console_frames);
-    else if (!machine->console_status_source)
-        kvm_frame_exchange_invalidate(machine->console_frames);
-    machine->published_frame_sequence = frame->sequence;
-    generation = emulator_machine_run_generation(machine);
-    machine->published_frame_run_generation = generation;
-    machine->published_frame_graphics = frame->graphics != LIB_NULL;
-    base_sync_mutex_unlock(machine->frame_lock);
+    const kvm_window_frame *frame;
+    lib_u32 generation = emulator_machine_run_generation(machine);
+    lib_status status = machine->output.capture(machine->output.context, generation,
+        machine->driver.copy_frame, machine->driver.context, &frame);
+    if (status != LIB_STATUS_OK || frame == LIB_NULL) return status;
     if (machine->driver.frame_published != LIB_NULL)
         machine->driver.frame_published(machine->driver.context, frame);
     if (machine->frame_sink != LIB_NULL)
@@ -616,7 +571,7 @@ static void emulator_machine_worker(void *opaque, const base_sync_task *task)
 }
 
 lib_status emulator_machine_create(const emulator_machine_driver *driver,
-    emulator_machine **out_machine)
+    kvm_frame_output output, emulator_machine **out_machine)
 {
     emulator_machine *machine;
     lib_status status;
@@ -626,7 +581,8 @@ lib_status emulator_machine_create(const emulator_machine_driver *driver,
         driver->run == LIB_NULL || driver->request_stop == LIB_NULL ||
         driver->request_wake == LIB_NULL ||
         driver->set_heartbeat == LIB_NULL || driver->set_executor_callback == LIB_NULL ||
-        driver->deliver_input == LIB_NULL || driver->copy_frame == LIB_NULL)
+        driver->deliver_input == LIB_NULL || driver->copy_frame == LIB_NULL ||
+        output.capture == LIB_NULL || output.invalidate == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     machine = lib_allocate_zero(1u, sizeof(*machine));
     if (machine == LIB_NULL) return LIB_STATUS_NO_MEMORY;
@@ -649,20 +605,14 @@ lib_status emulator_machine_create(const emulator_machine_driver *driver,
     lib_atomic_i32_initialize(&machine->state_write_waiting, 0);
     lib_atomic_i32_initialize(&machine->restored_start_requested, 0);
     machine->driver = *driver;
-    status = base_sync_mutex_create(&machine->frame_lock);
-    if (status == LIB_STATUS_OK) status = base_sync_mutex_create(&machine->request_lock);
+    machine->output = output;
+    status = base_sync_mutex_create(&machine->request_lock);
     if (status == LIB_STATUS_OK) status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &machine->command_event);
     if (status == LIB_STATUS_OK) status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &machine->resume_event);
     if (status == LIB_STATUS_OK) status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &machine->media_event);
     if (status == LIB_STATUS_OK) status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &machine->debug_event);
     if (status == LIB_STATUS_OK) status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &machine->state_event);
     if (status == LIB_STATUS_OK) status = emulator_machine_input_queue_initialize(&machine->input_queue);
-    if (status == LIB_STATUS_OK)
-        status = kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
-            kvm_window_frame_retire, &machine->frames);
-    if (status == LIB_STATUS_OK)
-        status = kvm_frame_exchange_create(sizeof(kvm_console_text_frame), kvm_console_frame_retire,
-            &machine->console_frames);
     if (status == LIB_STATUS_OK)
         status = base_sync_task_create(emulator_machine_worker, machine, &machine->worker);
     if (status != LIB_STATUS_OK) {
@@ -839,81 +789,6 @@ lib_status emulator_machine_enqueue_input(emulator_machine *machine,
     return LIB_STATUS_OK;
 }
 
-typedef struct emulator_machine_frame_copy {
-    kvm_window_frame_storage *destination;
-    lib_bool copied;
-} emulator_machine_frame_copy;
-
-static void emulator_machine_copy_latest_frame(void *opaque, const void *frame)
-{
-    emulator_machine_frame_copy *copy = opaque;
-    copy->copied = kvm_window_frame_copy(copy->destination, frame);
-}
-
-lib_bool emulator_machine_copy_published_frame(emulator_machine *machine, lib_u32 run_generation,
-    kvm_window_frame_storage *destination)
-{
-    emulator_machine_frame_copy copy = { destination, LIB_FALSE };
-    if (machine == LIB_NULL || destination == LIB_NULL) return LIB_FALSE;
-    base_sync_mutex_lock(machine->frame_lock);
-    if (machine->published_frame_run_generation == run_generation)
-        (void)kvm_frame_exchange_observe_latest(machine->frames,
-            emulator_machine_copy_latest_frame, &copy);
-    base_sync_mutex_unlock(machine->frame_lock);
-    return copy.copied;
-}
-
-kvm_frame_exchange *emulator_machine_frame_exchange(emulator_machine *machine)
-{ return machine == LIB_NULL ? LIB_NULL : machine->frames; }
-
-kvm_frame_exchange *emulator_machine_console_exchange(emulator_machine *machine)
-{ return machine == LIB_NULL ? LIB_NULL : machine->console_frames; }
-
-void emulator_machine_set_console_status_source(emulator_machine *machine,
-    lib_status (*produce)(void *context, kvm_console_text_frame *frame), void *context, lib_bool fixed)
-{
-    if (machine == LIB_NULL) return;
-    machine->console_status_source = produce;
-    machine->console_status_context = context;
-    machine->fixed_console_status = fixed;
-}
-
-lib_bool emulator_machine_read_presentation(emulator_machine *machine,
-    lib_u32 run_generation, lib_u32 *out_sequence, lib_bool *out_graphics)
-{
-    lib_bool available;
-    if (machine == LIB_NULL || out_sequence == LIB_NULL || out_graphics == LIB_NULL)
-        return LIB_FALSE;
-    base_sync_mutex_lock(machine->frame_lock);
-    available = machine->published_frame_run_generation == run_generation;
-    if (available) {
-        *out_sequence = machine->published_frame_sequence;
-        *out_graphics = machine->published_frame_graphics;
-    }
-    base_sync_mutex_unlock(machine->frame_lock);
-    return available;
-}
-
-lib_u32 emulator_machine_published_frame_sequence(const emulator_machine *machine)
-{
-    lib_u32 sequence;
-    if (machine == LIB_NULL) return 0u;
-    base_sync_mutex_lock(machine->frame_lock);
-    sequence = machine->published_frame_sequence;
-    base_sync_mutex_unlock(machine->frame_lock);
-    return sequence;
-}
-
-lib_u32 emulator_machine_published_frame_run_generation(const emulator_machine *machine)
-{
-    lib_u32 generation;
-    if (machine == LIB_NULL) return 0u;
-    base_sync_mutex_lock(machine->frame_lock);
-    generation = machine->published_frame_run_generation;
-    base_sync_mutex_unlock(machine->frame_lock);
-    return generation;
-}
-
 lib_u32 emulator_machine_run_generation(const emulator_machine *machine)
 {
     return machine == LIB_NULL ? 0u : lib_atomic_u32_load_explicit(
@@ -998,10 +873,7 @@ lib_status emulator_machine_destroy(emulator_machine *machine)
     base_sync_event_destroy(machine->debug_event);
     base_sync_event_destroy(machine->state_event);
     emulator_machine_input_queue_dispose(&machine->input_queue);
-    base_sync_mutex_destroy(machine->frame_lock);
     base_sync_mutex_destroy(machine->request_lock);
-    kvm_frame_exchange_destroy(machine->frames);
-    kvm_frame_exchange_destroy(machine->console_frames);
     base_sync_event_destroy(machine->command_event);
     lib_release(machine);
     return LIB_STATUS_OK;

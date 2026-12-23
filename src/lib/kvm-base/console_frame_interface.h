@@ -5,18 +5,6 @@
 #include "lib/kvm-base/frame_interface.h"
 #include "lib/kvm-base/frame_exchange_interface.h"
 
-/* One BMP character (excluding surrogate code units) per glyph index. Both banks are copied frame data, not
- * resources retained from a caller. Each cell's glyph_bank selects the map. */
-typedef struct kvm_console_character_map {
-    lib_u16 primary[256u];
-    lib_u16 secondary[256u];
-} kvm_console_character_map;
-
-typedef struct kvm_console_text_frame {
-    kvm_text_frame base;
-    kvm_console_character_map *characters;
-} kvm_console_text_frame;
-
 static inline void kvm_console_frame_release(kvm_console_text_frame *frame)
 {
     lib_release(frame->characters);

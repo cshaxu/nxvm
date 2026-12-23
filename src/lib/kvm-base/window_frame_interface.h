@@ -5,44 +5,6 @@
 #include "lib/kvm-base/frame_interface.h"
 #include "lib/kvm-base/frame_exchange_interface.h"
 
-#define KVM_WINDOW_FONT_HEIGHT 32u
-#define KVM_WINDOW_FONT_GLYPHS 256u
-
-typedef struct kvm_window_text_frame {
-    kvm_text_frame base;
-    /* Fixed slot stride; active height (zero defaults to 16) is in base. */
-    lib_u8 font[KVM_WINDOW_FONT_GLYPHS * KVM_WINDOW_FONT_HEIGHT];
-    lib_u8 secondary_font[KVM_WINDOW_FONT_GLYPHS * KVM_WINDOW_FONT_HEIGHT];
-} kvm_window_text_frame;
-
-typedef struct kvm_window_graphics_frame {
-    lib_u32 width;
-    lib_u32 height;
-    lib_u32 stride; /* Pixels, including uninterpreted row padding. */
-    /* Complete image, numeric 0x00RRGGBB (no alpha); visible high bytes must
-     * be zero. Damage is derived by the receiving Window. */
-    lib_size capacity; /* Pixels available at pixels. */
-    lib_u32 *pixels;
-} kvm_window_graphics_frame;
-
-/* Exactly one payload pointer is non-null. Published payloads remain immutable
- * for the complete lifetime of their exchange slot. */
-typedef struct kvm_window_frame {
-    lib_u32 sequence;
-    const kvm_window_text_frame *text;
-    const kvm_window_graphics_frame *graphics;
-} kvm_window_frame;
-
-/* Producer-owned backing for one reusable slot, not another transport schema.
- * Only the active payload occupies storage. Never shallow-copy this object. */
-typedef struct kvm_window_frame_storage {
-    kvm_window_frame frame;
-    union {
-        kvm_window_text_frame *text;
-        kvm_window_graphics_frame *graphics;
-    } data;
-} kvm_window_frame_storage;
-
 static inline void kvm_window_frame_release(kvm_window_frame_storage *storage)
 {
     lib_release(storage->data.text); /* Each variant is one owned allocation. */

@@ -1,9 +1,8 @@
 #ifndef EMULATOR_MACHINE_INTERFACE_H
 #define EMULATOR_MACHINE_INTERFACE_H
 
-#include "lib/kvm-base/event_interface.h"
-#include "lib/kvm-window/frame_interface.h"
-#include "lib/kvm-console/frame_interface.h"
+#include "lib/kvm-types/event_interface.h"
+#include "lib/kvm-types/frame_interface.h"
 #include "lib/storage/medium_interface.h"
 #include "lib/types/scalar_interface.h"
 
@@ -82,8 +81,7 @@ typedef struct emulator_machine_driver {
      * publish staging and terminates through the existing ERROR fact.
      * Text fills both leaf frames directly from the source; graphics fills
      * Window only. Do not retain either writable pointer after returning. */
-    lib_status (*copy_frame)(void *context, kvm_window_frame_storage *out_frame,
-        kvm_console_text_frame *out_console, lib_bool *out_produced);
+    kvm_frame_fill copy_frame;
     lib_bool (*set_removable_media)(void *context, const char *path,
         lib_storage_medium_mode mode);
     /* Emulator invokes only these state-specific driver hooks on its existing
@@ -104,7 +102,7 @@ typedef struct emulator_machine_driver {
 } emulator_machine_driver;
 
 lib_status emulator_machine_create(const emulator_machine_driver *driver,
-    emulator_machine **out_machine);
+    kvm_frame_output output, emulator_machine **out_machine);
 void emulator_machine_set_state_sink(emulator_machine *machine,
     emulator_machine_state_sink sink, void *context);
 void emulator_machine_set_frame_sink(emulator_machine *machine,
@@ -134,28 +132,6 @@ emulator_machine_state emulator_machine_state_get(const emulator_machine *machin
  * pending host input is not part of the driver's saved machine state. */
 lib_status emulator_machine_enqueue_input(emulator_machine *machine,
     const kvm_input_event *event);
-/* Borrow the sole Window exchange. Only the executor writes it; one Window
- * consumes it. Destroy the consumer before destroying Machine. */
-kvm_frame_exchange *emulator_machine_frame_exchange(emulator_machine *machine);
-kvm_frame_exchange *emulator_machine_console_exchange(emulator_machine *machine);
-/* Install before starting the executor. The optional graphics-mode Console
- * producer fills the same four-slot stream as the driver's text output.
- * A fixed notice is produced once per uninterrupted graphics run. Dynamic
- * sources produce every graphics frame. Context lives until Machine shutdown.
- * The callback performs no UI I/O. */
-void emulator_machine_set_console_status_source(emulator_machine *machine,
-    lib_status (*produce)(void *context, kvm_console_text_frame *frame), void *context, lib_bool fixed);
-/* Observe metadata only; both leaf exchanges retain their own payloads. */
-lib_bool emulator_machine_read_presentation(emulator_machine *machine,
-    lib_u32 run_generation, lib_u32 *out_sequence, lib_bool *out_graphics);
-/* Explicit diagnostic copy into zero-initialized, caller-owned storage, not
- * presentation transport. Missing/stale publication leaves it unchanged;
- * allocation failure may empty it. Release it with kvm_window_frame_release.
- * Content, sequence and route are one snapshot. */
-lib_bool emulator_machine_copy_published_frame(emulator_machine *machine, lib_u32 run_generation,
-    kvm_window_frame_storage *destination);
-lib_u32 emulator_machine_published_frame_sequence(const emulator_machine *machine);
-lib_u32 emulator_machine_published_frame_run_generation(const emulator_machine *machine);
 lib_u32 emulator_machine_run_generation(const emulator_machine *machine);
 lib_status emulator_machine_debug_acquire(emulator_machine *machine,
     emulator_machine_debug_lease *out_lease);

@@ -154,7 +154,7 @@ static lib_status x86_ibmpc_product_keyboard_register(kvm_hotkey_registry *regis
         if (lib_text_compare_n(identifier, (const char *)registry->entries[index].identifier,
                 sizeof(binding->identifier)) == 0)
             return LIB_STATUS_INVALID_STATE;
-    return kvm_hotkey_registry_register(registry, binding->key, binding->modifiers, identifier);
+    return kvm_hotkey_registry_register(registry, binding);
 }
 
 lib_status x86_ibmpc_product_keyboard_configure(x86_ibmpc_product_command_context *command)
@@ -178,10 +178,9 @@ lib_status x86_ibmpc_product_keyboard_configure(x86_ibmpc_product_command_contex
 
             if (index >= builtins && extensions->submit_hotkey == LIB_NULL)
                 return LIB_STATUS_INVALID_ARGUMENT;
-            kvm_hotkey_registry *registry = &command->hotkey_registry;
-            status = x86_ibmpc_product_keyboard_register(registry, &hotkey->registration);
+            status = x86_ibmpc_product_keyboard_register(&command->hotkey_registry,
+                &hotkey->registration);
             if (status != LIB_STATUS_OK) return status;
-            registry->entries[registry->count - 1u].on_release = hotkey->registration.on_release;
         }
         command->hotkey_help[index] = hotkey->help;
     }

@@ -76,7 +76,7 @@ lib_status console_broker_backend_prepare(console_broker_backend *native_console
 
 lib_status console_broker_backend_activate(console_broker_backend *native_console,
     lib_console *console, console_broker_mode mode, lib_u32 generation,
-    lib_bool restore_cooked_request)
+    lib_bool start_reader)
 {
     lib_test_assert(reset_console == console && reset_generation == generation);
     ++activation_attempts;
@@ -88,7 +88,8 @@ lib_status console_broker_backend_activate(console_broker_backend *native_consol
     native_console->active = console;
     native_console->mode = mode;
     native_console->generation = generation;
-    native_console->cooked_request = restore_cooked_request;
+    if (mode == CONSOLE_BROKER_RAW_EVENTS) lib_test_assert(start_reader);
+    native_console->cooked_request = mode == CONSOLE_BROKER_COOKED_LINES && start_reader;
     return LIB_STATUS_OK;
 }
 

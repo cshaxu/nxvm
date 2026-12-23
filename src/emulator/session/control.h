@@ -3,7 +3,7 @@
 
 #include "lib/base/sync_interface.h"
 #include "lib/console/console_interface.h"
-#include "lib/kvm-base/event_interface.h"
+#include "lib/kvm-types/event_interface.h"
 #include "emulator/session/session_interface.h"
 
 typedef enum emulator_session_event_kind {

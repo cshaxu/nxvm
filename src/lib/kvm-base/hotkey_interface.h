@@ -1,7 +1,7 @@
 #ifndef KVM_BASE_HOTKEY_INTERFACE_H
 #define KVM_BASE_HOTKEY_INTERFACE_H
 
-#include "lib/kvm-base/event_interface.h"
+#include "lib/kvm-types/event_interface.h"
 
 #define KVM_HOTKEY_CAPACITY 16u
 
@@ -41,7 +41,7 @@ typedef struct kvm_hotkey_matcher {
 
 void kvm_hotkey_registry_initialize(kvm_hotkey_registry *registry);
 lib_status kvm_hotkey_registry_register(kvm_hotkey_registry *registry,
-    base_key key, lib_u8 modifiers, const char *identifier);
+    const kvm_hotkey_registration *binding);
 void kvm_hotkey_matcher_initialize(kvm_hotkey_matcher *matcher,
     const kvm_hotkey_registry *registry);
 /* Emits ordinary events and matched KVM_EVENT_HOTKEY values through sink.

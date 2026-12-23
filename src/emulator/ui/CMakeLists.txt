@@ -4,4 +4,4 @@ add_library(emulator-ui
 target_include_directories(emulator-ui PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 target_link_libraries(emulator-ui PUBLIC
-    console console-broker kvm-base kvm-window kvm-console)
+    console kvm-types kvm-base PRIVATE console-broker kvm-window kvm-console)

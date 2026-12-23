@@ -1,6 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
+#include "lib/kvm-base/publisher_interface.h"
 #include "emulator/ui/ui_interface.h"
 #include "lib/console-broker/console_interface.h"
 #include "lib/base/sync_interface.h"
@@ -18,7 +19,7 @@ static lib_bool capture_event;
 static emulator_ui_event captured_event;
 static kvm_console_text_frame last_console;
 static emulator_ui *tracked_ui;
-static kvm_frame_exchange *frames, *console_exchange;
+static kvm_publisher publisher;
 static lib_u32 released_ui, destroy_failure, broker_destroys, window_destroys, console_destroys;
 static lib_u32 creation_failure, allocated_objects, released_objects, released_monitors;
 static void *allocate_ui(lib_size count, lib_size size)
@@ -150,7 +151,7 @@ static void validate_window_frame(void *opaque, const void *value)
 lib_status kvm_window_publish_frame(kvm_window *window, kvm_frame_exchange *exchange)
 {
     lib_bool valid = LIB_FALSE;
-    lib_test_assert(window == &window_fake &&
+    lib_test_assert(window == &window_fake && exchange == publisher.frames &&
         kvm_frame_exchange_observe_latest(exchange, validate_window_frame, &valid) && valid);
     ++window_frames;
     return publish_status;
@@ -187,7 +188,7 @@ static void copy_console_frame(void *opaque, const void *value)
 
 lib_status kvm_console_publish_frame(kvm_console *console, kvm_frame_exchange *exchange)
 {
-    lib_test_assert(console == &console_fake);
+    lib_test_assert(console == &console_fake && exchange == publisher.console_frames);
     lib_test_assert(kvm_frame_exchange_observe_latest(exchange, copy_console_frame,
         &last_console));
     ++console_frames;
@@ -261,6 +262,8 @@ static lib_status publish_ui(emulator_ui *ui, const kvm_window_frame *frame,
     const kvm_console_character_map *characters, lib_u32 sequence,
     lib_bool window, lib_bool console, lib_bool status)
 {
+    kvm_frame_exchange *frames = publisher.frames;
+    kvm_frame_exchange *console_exchange = publisher.console_frames;
     lib_test_assert(kvm_window_frame_copy(kvm_frame_exchange_writer(frames), frame));
     lib_test_assert(kvm_window_frame_commit(frames) == LIB_STATUS_OK);
     if (!frame->graphics) {
@@ -273,7 +276,7 @@ static lib_status publish_ui(emulator_ui *ui, const kvm_window_frame *frame,
             kvm_frame_exchange_writer(console_exchange)) == LIB_STATUS_OK);
     }
     lib_test_assert(kvm_console_frame_commit(console_exchange) == LIB_STATUS_OK);
-    return emulator_ui_publish_frame(ui, frames, console_exchange, frame->graphics != LIB_NULL, sequence,
+    return emulator_ui_publish_frame(ui, frame->graphics != LIB_NULL, sequence,
         window, console, status);
 }
 
@@ -285,10 +288,8 @@ int main(void)
     static kvm_window_frame_storage frame;
     kvm_console_character_map characters = { 0 };
     lib_u32 sequence;
-    lib_test_assert(kvm_frame_exchange_create(sizeof(frame), kvm_window_frame_retire,
-        &frames) == LIB_STATUS_OK);
-    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_console_text_frame),
-        kvm_console_frame_retire, &console_exchange) == LIB_STATUS_OK);
+    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    options.publisher = &publisher;
     lib_test_assert(emulator_ui_create(LIB_NULL, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     ui = (emulator_ui *)&options;
     lib_test_assert(emulator_ui_create(LIB_NULL, &ui)
@@ -537,8 +538,7 @@ int main(void)
     for (lib_u32 failure = 1u; failure <= 3u; ++failure)
         for (lib_i32 raw = 0; raw <= 1; ++raw) check_destroy(&options, failure, raw);
     lib_test_assert(emulator_ui_destroy(LIB_NULL) == LIB_STATUS_OK);
-    kvm_frame_exchange_destroy(frames);
-    kvm_frame_exchange_destroy(console_exchange);
+    kvm_publisher_dispose(&publisher);
     kvm_window_frame_release(&frame);
     kvm_console_frame_release(&last_console);
     return 0;

@@ -102,8 +102,9 @@ int main(void)
         kvm_hotkey_registry registry;
         kvm_hotkey_matcher matcher;
         kvm_hotkey_registry_initialize(&registry);
-        lib_test_assert(kvm_hotkey_registry_register(&registry,triggers[i],
-            BASE_KEY_MODIFIER_CONTROL|BASE_KEY_MODIFIER_ALT,"action")==LIB_STATUS_OK);
+        lib_test_assert(kvm_hotkey_registry_register(&registry,
+            &(kvm_hotkey_registration){ triggers[i],
+                BASE_KEY_MODIFIER_CONTROL|BASE_KEY_MODIFIER_ALT, "action", LIB_FALSE }) == LIB_STATUS_OK);
         kvm_hotkey_matcher_initialize(&matcher,&registry);
         const base_key keys[]={BASE_KEY_CONTROL,BASE_KEY_ALT,triggers[i]};
         count=0;

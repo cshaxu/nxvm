@@ -68,6 +68,18 @@ static lib_status fixture_frame(void *opaque, kvm_window_frame_storage *frame,
     *produced = LIB_FALSE;
     return LIB_STATUS_OK;
 }
+static void invalidate(void *context) { (void)context; }
+
+static lib_status capture(void *context, lib_u32 generation, kvm_frame_fill fill,
+    void *source, const kvm_window_frame **published)
+{
+    (void)context;
+    (void)generation;
+    lib_bool produced;
+    *published = LIB_NULL;
+    return fill(source, LIB_NULL, LIB_NULL, &produced);
+}
+
 static lib_status fixture_debug(void *opaque, const void *request, lib_size size,
     void *response, lib_size capacity, lib_size *response_size)
 {
@@ -419,7 +431,8 @@ int main(void)
     machine_fake_initialize(&fake, &driver);
     fake.debug = fake_execute_debug;
     fake.debug_context = &protocol;
-    lib_test_assert(emulator_machine_create(&driver, &machine) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, (kvm_frame_output){ LIB_NULL, capture, invalidate },
+        &machine) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, machine_fake_note_state, &fake);
     lib_test_assert(x86_debug_create(&debug) == LIB_STATUS_OK);
     lib_test_assert(x86_debug_open(debug, machine) == LIB_STATUS_OK);

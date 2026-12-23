@@ -24,7 +24,6 @@ lib_status lib_storage_medium_create_overlay(const void *bytes, lib_size byte_co
     lib_storage_medium **out_medium);
 lib_status lib_storage_medium_create_zero_overlay(lib_size byte_count,
     lib_storage_medium **out_medium);
-/* Destroy one exclusive lease and clear its owner pointer. */
 /* Consumes *medium (sets NULL), even when final file close reports failure. */
 lib_status lib_storage_medium_destroy(lib_storage_medium **medium);
 
@@ -38,7 +37,9 @@ lib_status lib_storage_medium_base_sha256(const lib_storage_medium *medium,
 
 lib_size lib_storage_medium_byte_count(const lib_storage_medium *medium);
 lib_status lib_storage_medium_read_at(const lib_storage_medium *medium,
-    lib_size offset, void *out_bytes, lib_size byte_count);
+    lib_size offset, lib_size byte_count, void *out_bytes);
+/* In-range empty writes and fills succeed on every mode without I/O.
+ * A nonempty direct write flushes only after a successful transfer. */
 lib_status lib_storage_medium_write_at(lib_storage_medium *medium,
     lib_size offset, const void *bytes, lib_size byte_count);
 /* Nonempty DIRECT fills flush once, including after partial failure.

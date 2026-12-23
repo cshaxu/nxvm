@@ -19,6 +19,19 @@ typedef enum audio_pcm_stream_control {
     AUDIO_PCM_STREAM_CONTROL_FLUSH
 } audio_pcm_stream_control;
 
+typedef struct audio_pcm_gain {
+    lib_u16 channels[2];
+} audio_pcm_gain;
+
+/* Render directly into the endpoint before native channel conversion. */
+static inline void audio_pcm_render(lib_i16 *destination, const lib_i16 *source,
+    lib_u32 frames, lib_u32 channels, audio_pcm_gain gain)
+{
+    lib_size i;
+    for (i = 0; i < (lib_size)frames * channels; ++i)
+        destination[i] = (lib_i16)((lib_i32)source[i] * gain.channels[i % channels] / 65535);
+}
+
 struct lib_audio_pcm_stream {
     audio_pcm_stream_platform *platform;
     base_sync_mutex *lock;
@@ -31,7 +44,7 @@ struct lib_audio_pcm_stream {
     lib_audio_pcm_notify notify;
     void *notify_context;
     lib_u32 channel_count;
-    lib_u16 gains[2];
+    audio_pcm_gain gain;
     audio_pcm_stream_control control;
     lib_u64 clear_after;
     lib_u64 discarded;
@@ -45,14 +58,13 @@ lib_status audio_pcm_stream_platform_create(const lib_audio_pcm_stream_options *
 lib_status audio_pcm_stream_platform_worker_attach(audio_pcm_stream_platform *platform);
 void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform);
 lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
-    const lib_i16 *samples, lib_u32 frame_count, lib_u32 writable, lib_u32 *out_accepted_frames);
+    const lib_i16 *samples, audio_pcm_gain gain, lib_u32 frame_count,
+    lib_u32 writable, lib_u32 *out_accepted_frames);
 lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform,
     lib_u32 *out_writable);
 lib_status audio_pcm_stream_platform_wait_progress(audio_pcm_stream_platform *platform);
 lib_status audio_pcm_stream_platform_progress(audio_pcm_stream_platform *platform,
     lib_u64 *out_submitted, lib_u64 *out_consumed);
-lib_status audio_pcm_stream_platform_set_gain(audio_pcm_stream_platform *platform,
-    const lib_u16 *gains, lib_u32 channel_count);
 lib_status audio_pcm_stream_platform_cancel_wait(audio_pcm_stream_platform *platform);
 lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *consumed);
 /* Detached platform storage is consumed even when native handle cleanup fails.

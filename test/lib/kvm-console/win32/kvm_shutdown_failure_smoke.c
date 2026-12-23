@@ -144,7 +144,7 @@ int main(int argc, char **argv)
         kvm_console *c = LIB_NULL;
         lib_test_assert(kvm_console_create(&o, &c) == LIB_STATUS_OK);
         lib_test_assert(kvm_component_request_stop(&c->base) == LIB_STATUS_OK);
-        lib_test_assert(wait_for_signal(((kvm_console_win32_state *)c->worker_state)->worker,
+        lib_test_assert(wait_for_signal(c->worker_state,
             3000u) == LIB_WIN32_WAIT_OBJECT_0);
         lifetime_fault = 1u; /* Failed wake after known exit is safe, not fatal. */
         lib_test_assert(kvm_console_destroy(c) == LIB_STATUS_IO_ERROR);

@@ -1,37 +1,31 @@
 #include "lib/types/test_interface.h"
+#include "lib/kvm-types/frame_interface.h"
 #include "emulator/session/session_interface.h"
+#include "emulator/ui/ui_interface.h"
 
-static kvm_window_frame_storage published;
+static kvm_window_frame published;
 static lib_bool publication_ready;
 static lib_u32 current_run = 7u, published_run = 7u, copies, deliveries;
 static lib_u32 delivered_sequence;
 static lib_bool delivered_graphics, delivered_status;
 static lib_u32 fake_run(const emulator_machine *machine)
 { (void)machine; return current_run; }
-static lib_bool fake_read(emulator_machine *machine, lib_u32 run,
+lib_bool emulator_ui_read_presentation(emulator_ui *ui, lib_u32 run,
     lib_u32 *sequence, lib_bool *graphics)
 {
-    (void)machine;
+    lib_test_assert(ui == (emulator_ui *)&published);
     ++copies;
     if (!publication_ready || run != published_run) return LIB_FALSE;
-    *sequence = published.frame.sequence;
-    *graphics = published.frame.graphics != LIB_NULL;
+    *sequence = published.sequence;
+    *graphics = published.graphics != LIB_NULL;
     return LIB_TRUE;
 }
-static kvm_frame_exchange *fake_exchange(emulator_machine *machine)
-{ (void)machine; return (kvm_frame_exchange *)&published; }
 
 /* Run the production completion consumer with publication independently ahead
  * of its queued notification. No timing guess or second reducer is involved. */
 #define emulator_machine_run_generation fake_run
-#define emulator_machine_read_presentation fake_read
-#define emulator_machine_frame_exchange fake_exchange
-#define emulator_machine_console_exchange fake_exchange
 #include "emulator/session/session.c"
 #undef emulator_machine_run_generation
-#undef emulator_machine_read_presentation
-#undef emulator_machine_frame_exchange
-#undef emulator_machine_console_exchange
 
 const emulator_ui_selection *emulator_ui_get_selection(const emulator_ui *ui)
 {
@@ -65,14 +59,11 @@ lib_status emulator_ui_cancel_monitor_line(emulator_ui *ui, lib_bool *out_comple
 { (void)ui; *out_completed = LIB_FALSE; return LIB_STATUS_OK; }
 lib_status emulator_ui_release_window_mouse(emulator_ui *ui)
 { (void)ui; return LIB_STATUS_OK; }
-lib_status emulator_ui_publish_frame(emulator_ui *ui, kvm_frame_exchange *frames,
-    kvm_frame_exchange *console_frames, lib_bool graphics, lib_u32 sequence,
+lib_status emulator_ui_publish_frame(emulator_ui *ui, lib_bool graphics, lib_u32 sequence,
     lib_bool window, lib_bool console, lib_bool status)
 {
-    (void)ui;
-    lib_test_assert(frames == (kvm_frame_exchange *)&published);
-    lib_test_assert(console_frames == frames);
-    const kvm_window_frame *frame = &published.frame;
+    lib_test_assert(ui == (emulator_ui *)&published);
+    const kvm_window_frame *frame = &published;
     lib_test_assert(graphics == (frame->graphics != LIB_NULL));
     /* An old Window can remain actual until its queued destruction completion;
      * graphics, however, must never publish before Window creation completes. */
@@ -147,7 +138,7 @@ int main(void)
         == LIB_STATUS_INVALID_ARGUMENT && output == LIB_NULL);
     /* Opaque handles are never dereferenced by the fakes. */
     session.machine = (emulator_machine *)&current_run;
-    session.ui = (emulator_ui *)&current_run;
+    session.ui = (emulator_ui *)&published;
     emulator_session_state_initialize(&session.state, &(emulator_ui_selection){ EMULATOR_UI_CONSOLE }, 0);
     emulator_session_state_note_runtime(&session.state, EMULATOR_SESSION_MACHINE_RUNNING);
     emulator_session_state_note_vm_console(&session.state, 1);
@@ -155,12 +146,11 @@ int main(void)
     lib_test_assert(emulator_session_state_note_frame(&session.state, 1u, 0));
 
     publication_ready = LIB_TRUE;
-    lib_test_assert(kvm_window_frame_prepare_graphics(&published, 4u, 4u, 4u) == LIB_STATUS_OK);
-    published.frame.sequence = 3u;
-    published.data.graphics->width = published.data.graphics->stride = 4;
-    published.data.graphics->height = 4;
-    published.data.graphics->pixels[0] = 0x123456; /* A changed the first corner. */
-    published.data.graphics->pixels[15] = 0xabcdef; /* B changed the opposite corner. */
+    lib_u32 pixels[16] = {0};
+    kvm_window_graphics_frame image = { 4u, 4u, 4u, 16u, pixels };
+    published = (kvm_window_frame){ .sequence = 3u, .graphics = &image };
+    pixels[0] = 0x123456; /* A changed the first corner. */
+    pixels[15] = 0xabcdef; /* B changed the opposite corner. */
     event.kind = EMULATOR_SESSION_EVENT_FRAME_COMPLETED;
     event.run_generation = 7u;
     lib_test_assert(emulator_session_process_completed(&session, &event));
@@ -191,8 +181,9 @@ int main(void)
       lib_test_assert(emulator_session_process_completed(&session, &event));
       lib_test_assert(copies == prior); } /* Old-run event rejected before snapshot access. */
     current_run = published_run = 7u;
-    lib_test_assert(kvm_window_frame_prepare_text(&published, 80u, 50u, 80u) == LIB_STATUS_OK);
-    published.frame.sequence = 5u;
+    kvm_window_text_frame text = { .base = { .text_columns = 80u, .text_rows = 50u, .stride = 80u } };
+    published = (kvm_window_frame){ .text = &text };
+    published.sequence = 5u;
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(session.state.observed_frame_sequence == 5u &&
         !session.state.graphics_actual);
@@ -218,7 +209,7 @@ int main(void)
         lib_test_assert(emulator_session_state_note_frame(&state, 0x80000000u, 0));
     }
     session.state.observed_frame_sequence = LIB_UINT32_MAX - 1u;
-    published.frame.sequence = 1u;
+    published.sequence = 1u;
     event.kind = EMULATOR_SESSION_EVENT_FRAME_COMPLETED;
     lib_u32 before = copies;
     lib_test_assert(emulator_session_process_completed(&session, &event));
@@ -231,7 +222,7 @@ int main(void)
     }
     before = copies;
     current_run = published_run = 8u;
-    published.frame.sequence = 2u;
+    published.sequence = 2u;
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(copies == before); /* Old run cannot cross the wrap boundary. */
     emulator_session_state_note_runtime(&session.state, EMULATOR_SESSION_MACHINE_STOPPED);
@@ -239,6 +230,5 @@ int main(void)
     event.run_generation = current_run;
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(copies == before + 1u && session.state.observed_frame_sequence == 2u);
-    kvm_window_frame_release(&published);
     return 0;
 }

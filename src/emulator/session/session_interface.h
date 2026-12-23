@@ -2,8 +2,7 @@
 #define EMULATOR_SESSION_INTERFACE_H
 
 #include "lib/types/scalar_interface.h"
-#include "lib/kvm-base/event_interface.h"
-#include "lib/kvm-base/frame_interface.h"
+#include "lib/kvm-types/event_interface.h"
 #include "emulator/machine/machine_interface.h"
 
 #define EMULATOR_SESSION_TEXT_CAPACITY 16384u

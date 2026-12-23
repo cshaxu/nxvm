@@ -17,9 +17,6 @@ static lib_u32 detach_calls;
 static lib_status enqueue_status = LIB_STATUS_OK;
 static lib_status wait_status = LIB_STATUS_OK;
 static lib_status cancel_status = LIB_STATUS_OK;
-static lib_status gain_status = LIB_STATUS_OK;
-static lib_u16 observed_gains[2];
-static lib_u32 observed_gain_channels;
 static lib_status destroy_status = LIB_STATUS_OK;
 static lib_bool underreport;
 static unsigned create_calls, enqueue_calls, clear_calls;
@@ -100,7 +97,8 @@ void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform
 { lib_test_assert(platform == &fake_platform); ++detach_calls; }
 
 lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
-    const lib_i16 *samples, lib_u32 frame_count, lib_u32 writable, lib_u32 *out_accepted_frames)
+    const lib_i16 *samples, audio_pcm_gain gain, lib_u32 frame_count,
+    lib_u32 writable, lib_u32 *out_accepted_frames)
 {
     lib_test_assert(writable == AUDIO_PCM_STREAM_PLAY_BATCH);
     lib_u32 accepted = frame_count;
@@ -121,8 +119,7 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
     total_enqueued_frames += accepted;
     platform->submitted += accepted;
     lib_test_assert(platform == &fake_platform);
-    lib_memory_copy(platform->copied, samples,
-        (lib_size)accepted * 2u * sizeof(*samples));
+    audio_pcm_render(platform->copied, samples, accepted, 2u, gain);
     *out_accepted_frames = accepted;
     if (underreport) {
         --*out_accepted_frames;
@@ -192,15 +189,6 @@ lib_status audio_pcm_stream_platform_wait_progress(audio_pcm_stream_platform *pl
     return LIB_STATUS_LIMIT_EXCEEDED;
 }
 
-lib_status audio_pcm_stream_platform_set_gain(audio_pcm_stream_platform *platform,
-    const lib_u16 *gains, lib_u32 channel_count)
-{
-    lib_test_assert(platform == &fake_platform && channel_count >= 1u && channel_count <= 2u);
-    lib_memory_copy(observed_gains, gains, channel_count * sizeof(*gains));
-    observed_gain_channels = channel_count;
-    return gain_status;
-}
-
 lib_status audio_pcm_stream_platform_destroy(audio_pcm_stream_platform **platform)
 {
     lib_test_assert(platform != LIB_NULL);
@@ -267,7 +255,6 @@ static void control_completion_failure(void)
     lib_audio_pcm_stream *stream = LIB_NULL;
     lib_u32 operation;
 
-    gain_status = LIB_STATUS_OK;
     for (operation = 0u; operation < 2u; ++operation) {
         lib_u32 queued, writable;
         lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
@@ -334,6 +321,8 @@ static void check_delivery(void)
     options.sample_rate = 0u;
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_UNSUPPORTED);
     options.sample_rate = 48000u;
+    options.channel_count = 0u;
+    lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_UNSUPPORTED);
     options.channel_count = 3u;
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_UNSUPPORTED);
     options.channel_count = 2u;
@@ -552,12 +541,18 @@ static void check_formats(void)
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, LIB_NULL, 2u) == LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 1u) == LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 2u) == LIB_STATUS_OK);
-        lib_test_assert(observed_gain_channels == 2u && observed_gains[0] == 0u && observed_gains[1] == 65535u);
+        lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 3u) == LIB_STATUS_INVALID_ARGUMENT);
+        lib_i16 input[] = {12, -12};
+        lib_u32 accepted;
+        lib_test_assert(lib_audio_pcm_stream_enqueue(stream, input, 1u, &accepted) == LIB_STATUS_OK && accepted == 1u);
+        lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_OK);
+        lib_test_assert(fake_platform.copied[0] == 0 && fake_platform.copied[1] == -12);
         lib_test_assert(lib_audio_pcm_stream_set_active(stream, LIB_FALSE) == LIB_STATUS_OK);
         lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_INVALID_STATE);
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 2u) == LIB_STATUS_OK);
-        gain_status = LIB_STATUS_IO_ERROR;
+        failed_signal = stream->wake;
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 2u) == LIB_STATUS_IO_ERROR);
+        failed_signal = LIB_NULL;
         lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_IO_ERROR);
     }
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);

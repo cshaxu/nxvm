@@ -1,7 +1,7 @@
 #ifndef KVM_INPUT_INTERFACE_H
 #define KVM_INPUT_INTERFACE_H
 
-#include "lib/kvm-base/event_interface.h"
+#include "lib/kvm-types/event_interface.h"
 #include "lib/kvm-base/hotkey_interface.h"
 #include "lib/base/input_adapter_interface.h"
 

@@ -2,6 +2,7 @@
 #include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/file_interface.h"
+#include "lib/kvm-base/publisher_interface.h"
 #include "emulator/product/composition_interface.h"
 
 struct fixture_machine { emulator_machine *bound; lib_bool live; };
@@ -11,6 +12,7 @@ struct emulator_ui { lib_bool live; };
 
 typedef enum composition_failure {
     COMPOSITION_FAILURE_NONE,
+    COMPOSITION_FAILURE_PUBLISHER,
     COMPOSITION_FAILURE_EMULATOR_MACHINE_CREATE,
     COMPOSITION_FAILURE_MACHINE_BIND,
     COMPOSITION_FAILURE_MACHINE_UNBIND,
@@ -23,6 +25,7 @@ typedef struct composition_fixture {
     composition_failure failure;
     struct fixture_machine machine;
     struct emulator_machine emulator_machine;
+    kvm_publisher *publisher;
     struct emulator_session session;
     struct emulator_ui ui;
     lib_u32 machine_destroy_count;
@@ -44,10 +47,31 @@ static composition_fixture fixture;
 lib_status emulator_ui_produce_console_status(void *context, kvm_console_text_frame *frame)
 { (void)context; (void)frame; return LIB_STATUS_OK; }
 
-void emulator_machine_set_console_status_source(emulator_machine *machine,
+lib_status kvm_publisher_initialize(kvm_publisher *publisher)
+{
+    lib_test_assert(publisher != LIB_NULL && fixture.publisher == LIB_NULL);
+    if (fixture.failure == COMPOSITION_FAILURE_PUBLISHER) return LIB_STATUS_NO_MEMORY;
+    fixture.publisher = publisher;
+    return LIB_STATUS_OK;
+}
+
+void kvm_publisher_dispose(kvm_publisher *publisher)
+{
+    lib_test_assert(publisher == fixture.publisher &&
+        !fixture.ui.live && !fixture.emulator_machine.live);
+    fixture.publisher = LIB_NULL;
+}
+
+kvm_frame_output kvm_publisher_output(kvm_publisher *publisher)
+{
+    lib_test_assert(publisher == fixture.publisher);
+    return (kvm_frame_output){ .context = publisher };
+}
+
+void kvm_publisher_set_console_status_source(kvm_publisher *publisher,
     lib_status (*produce)(void *, kvm_console_text_frame *), void *context, lib_bool fixed)
 {
-    lib_test_assert(machine == &fixture.emulator_machine);
+    lib_test_assert(publisher == fixture.publisher);
     lib_test_assert(fixed && produce == emulator_ui_produce_console_status && context == &fixture.ui);
 }
 static char opening[256];
@@ -76,7 +100,7 @@ static void composition_fixture_reset(composition_failure failure)
 
 static lib_i32 composition_fixture_clean(void)
 {
-    return !fixture.machine.live && !fixture.emulator_machine.live &&
+    return fixture.publisher == LIB_NULL && !fixture.machine.live && !fixture.emulator_machine.live &&
         !fixture.session.live && !fixture.ui.live &&
         fixture.machine.bound == LIB_NULL && fixture.session.ui == LIB_NULL;
 }
@@ -112,8 +136,9 @@ static const emulator_product_machine composition_machine = {
 };
 
 lib_status emulator_machine_create(const emulator_machine_driver *driver,
-    emulator_machine **out_machine)
+    kvm_frame_output output, emulator_machine **out_machine)
 {
+    lib_test_assert(output.context != LIB_NULL && output.context == fixture.publisher);
     if (out_machine == LIB_NULL || driver == LIB_NULL || fixture.emulator_machine.live ||
         fixture.failure == COMPOSITION_FAILURE_EMULATOR_MACHINE_CREATE)
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -207,6 +232,7 @@ lib_status emulator_ui_create(const emulator_ui_options *options, emulator_ui **
     if (out_ui == LIB_NULL || options == LIB_NULL || fixture.ui.live ||
         fixture.failure == COMPOSITION_FAILURE_UI_CREATE)
         return LIB_STATUS_INVALID_ARGUMENT;
+    lib_test_assert(options->publisher == fixture.publisher);
     fixture.ui.live = LIB_TRUE;
     *out_ui = &fixture.ui;
     return LIB_STATUS_OK;
@@ -438,6 +464,10 @@ lib_i32 main(void)
 {
     lib_test_assert(composition_machine_failure_recovers(COMPOSITION_FAILURE_EMULATOR_MACHINE_CREATE));
     lib_test_assert(composition_machine_failure_recovers(COMPOSITION_FAILURE_MACHINE_BIND));
+    emulator_product *app = LIB_NULL;
+    composition_fixture_reset(COMPOSITION_FAILURE_PUBLISHER);
+    lib_test_assert(emulator_product_create(&composition_machine, &app) == LIB_STATUS_NO_MEMORY);
+    lib_test_assert(app == LIB_NULL && fixture.publisher == LIB_NULL && fixture.machine.live);
     lib_test_assert(composition_destroy_before_compose());
     lib_test_assert(composition_destroy_unbinds_before_wrapper());
     lib_test_assert(composition_destroy_unbind_failure_recovers());

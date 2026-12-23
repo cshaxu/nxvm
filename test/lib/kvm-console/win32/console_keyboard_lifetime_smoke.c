@@ -24,7 +24,6 @@ static void adapter_lifetime(lib_u32 scan)
     lib_test_assert(kvm_component_initialize(&console.base, &options, no_join, no_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&console.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
-    console.worker_state = &console;
     /* New source: the previous cooked reader consumed the make. */
     console_record(&console, 'A', scan, 'a', LIB_FALSE, 0);
     lib_test_assert(c.attempts == 0);

@@ -21,7 +21,6 @@ static lib_bool capture_event(void *opaque, const kvm_input_event *event)
     if (++c->attempts == c->reject_at) return LIB_FALSE;
     lib_test_assert(c->count < 256);
     c->events[c->count] = *event;
-    c->events[c->count].source = LIB_NULL;
     c->events[c->count++].source_identity = 0;
     return LIB_TRUE;
 }
@@ -48,7 +47,8 @@ static void permutations(void)
         kvm_hotkey_registry registry = {0};
         kvm_hotkey_matcher matcher;
         capture c = {0};
-        lib_test_assert(kvm_hotkey_registry_register(&registry, triggers[t], 3, "action") == LIB_STATUS_OK);
+        lib_test_assert(kvm_hotkey_registry_register(&registry,
+            &(kvm_hotkey_registration){ triggers[t], 3, "action", LIB_FALSE }) == LIB_STATUS_OK);
         kvm_hotkey_matcher_initialize(&matcher, &registry);
         for (lib_u32 n = 0; n < 3; ++n) {
             lib_u32 k = orders[a][n];
@@ -82,7 +82,8 @@ static void failure_paths(void)
     kvm_hotkey_registry registry = {0};
     kvm_hotkey_matcher matcher;
     capture c = {0};
-    lib_test_assert(kvm_hotkey_registry_register(&registry, 'P', 3, "action") == LIB_STATUS_OK);
+    lib_test_assert(kvm_hotkey_registry_register(&registry,
+        &(kvm_hotkey_registration){ 'P', 3, "action", LIB_FALSE }) == LIB_STATUS_OK);
     kvm_hotkey_matcher_initialize(&matcher, &registry);
     allocation_failure = LIB_TRUE;
     lib_test_assert(!submit(&matcher, &c, 'A', 0x1e, 0, 0, 1));
@@ -103,7 +104,8 @@ static void orphan_releases(void)
     kvm_hotkey_registry registry = {0};
     kvm_hotkey_matcher matcher;
     capture c = {0};
-    lib_test_assert(kvm_hotkey_registry_register(&registry, 'P', 3, "action") == LIB_STATUS_OK);
+    lib_test_assert(kvm_hotkey_registry_register(&registry,
+        &(kvm_hotkey_registration){ 'P', 3, "action", LIB_FALSE }) == LIB_STATUS_OK);
     kvm_hotkey_matcher_initialize(&matcher, &registry);
     lib_test_assert(submit(&matcher, &c, BASE_KEY_ENTER, 0x1c, 0, 0, LIB_FALSE));
     lib_test_assert(c.attempts == 0 && matcher.held_count == 0);

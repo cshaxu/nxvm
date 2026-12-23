@@ -1,6 +1,6 @@
 #ifndef KVM_WINDOW_GEOMETRY_H
 #define KVM_WINDOW_GEOMETRY_H
-#include "lib/kvm-window/frame_interface.h"
+#include "lib/kvm-base/window_frame_interface.h"
 
 typedef struct kvm_window_rect { lib_i32 left, top, right, bottom; } kvm_window_rect;
 typedef enum kvm_window_edge {

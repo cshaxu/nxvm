@@ -27,7 +27,7 @@ static void release_payload(void *pointer)
  * metadata remains separately allocated by its normal implementation. */
 #define lib_allocate_zero allocate_payload
 #define lib_release release_payload
-#include "lib/kvm-window/frame_interface.h"
+#include "lib/kvm-base/window_frame_interface.h"
 #undef lib_allocate_zero
 #undef lib_release
 

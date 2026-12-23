@@ -1,3 +1,4 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "emulator/ui/ui_interface.h"
 
 #include "lib/types/memory_interface.h"
@@ -115,8 +116,8 @@ static kvm_component_options emulator_ui_component_options(emulator_ui_input_con
 {
     emulator_ui *ui = input->ui;
     return (kvm_component_options){
-        .input_context = input, .input_sink = emulator_ui_input,
-        .failure_context = ui, .failure_sink = emulator_ui_delivery_failed,
+        .input_sink = emulator_ui_input, .input_context = input,
+        .failure_sink = emulator_ui_delivery_failed, .failure_context = ui,
         .hotkeys = ui->options.hotkeys
     };
 }
@@ -327,27 +328,33 @@ lib_status emulator_ui_produce_console_status(void *context, kvm_console_text_fr
     return LIB_STATUS_OK;
 }
 
-lib_status emulator_ui_publish_frame(emulator_ui *ui, kvm_frame_exchange *frames,
-    kvm_frame_exchange *console_frames, lib_bool graphics, lib_u32 sequence,
+lib_bool emulator_ui_read_presentation(emulator_ui *ui, lib_u32 run_generation,
+    lib_u32 *out_sequence, lib_bool *out_graphics)
+{
+    return kvm_publisher_read_presentation(ui->options.publisher, run_generation,
+        out_sequence, out_graphics);
+}
+
+lib_status emulator_ui_publish_frame(emulator_ui *ui, lib_bool graphics, lib_u32 sequence,
     lib_bool window_actual, lib_bool vm_console_current,
     lib_bool console_status_surface)
 {
     lib_status status;
     lib_bool show_status;
-    if (ui == LIB_NULL || frames == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (ui == LIB_NULL || ui->options.publisher == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     show_status = graphics && console_status_surface;
     if (vm_console_current && ui->console != LIB_NULL &&
         (show_status != ui->console_status_delivered ||
          (!show_status && ui->console_delivered_frame_sequence != sequence))) {
         if (graphics && !show_status) return LIB_STATUS_UNSUPPORTED;
-        status = kvm_console_publish_frame(ui->console, console_frames);
+        status = kvm_console_publish_frame(ui->console, ui->options.publisher->console_frames);
         if (status != LIB_STATUS_OK) return status;
         ui->console_delivered_frame_sequence = sequence;
         ui->console_status_delivered = show_status;
     }
     if (window_actual && ui->window != LIB_NULL &&
         ui->window_delivered_frame_sequence != sequence) {
-        status = kvm_window_publish_frame(ui->window, frames);
+        status = kvm_window_publish_frame(ui->window, ui->options.publisher->frames);
         if (status != LIB_STATUS_OK) return status;
         ui->window_delivered_frame_sequence = sequence;
     }

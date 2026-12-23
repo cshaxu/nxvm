@@ -185,7 +185,7 @@ static lib_bool emulator_session_drive(emulator_session *session)
     lib_bool available;
     emulator_ui_set_run_generation(session->ui,
         emulator_machine_run_generation(session->machine));
-    available = emulator_machine_read_presentation(session->machine,
+    available = emulator_ui_read_presentation(session->ui,
         emulator_machine_run_generation(session->machine), &sequence, &graphics);
     if (available)
         (void)emulator_session_state_note_frame(&session->state, sequence, graphics);
@@ -198,9 +198,7 @@ static lib_bool emulator_session_drive(emulator_session *session)
         return LIB_TRUE;
     vm_console_current = session->state.vm_console_actual &&
         session->state.current_console_actual == EMULATOR_SESSION_CONSOLE_VM;
-    return emulator_ui_publish_frame(session->ui,
-        emulator_machine_frame_exchange(session->machine),
-        emulator_machine_console_exchange(session->machine), graphics, sequence,
+    return emulator_ui_publish_frame(session->ui, graphics, sequence,
         session->state.window_actual, vm_console_current, vm_console_current && graphics) == LIB_STATUS_OK;
 }
 

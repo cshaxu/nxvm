@@ -107,7 +107,7 @@ lib_status console_broker_backend_prepare(console_broker_backend *backend,
 
 lib_status console_broker_backend_activate(console_broker_backend *backend,
     lib_console *console, console_broker_mode mode, lib_u32 generation,
-    lib_bool restore_cooked_request)
+    lib_bool start_reader)
 {
     lib_win32_dword configured;
     lib_win32_handle output;
@@ -149,9 +149,7 @@ lib_status console_broker_backend_activate(console_broker_backend *backend,
         sizeof(backend->previous_palette));
     backend->previous_columns = 0u;
     backend->previous_rows = 0u;
-    /* Normal cooked activation is not a line request. Rollback alone may
-     * restore the unfinished request captured after the old reader joined. */
-    if (mode == CONSOLE_BROKER_RAW_EVENTS || restore_cooked_request) {
+    if (start_reader) {
         if (console_broker_start_reader(backend) != LIB_STATUS_OK) {
             lib_win32_close_handle(backend->stop_event);
             backend->stop_event = LIB_NULL;

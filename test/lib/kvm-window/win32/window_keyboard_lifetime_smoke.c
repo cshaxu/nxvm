@@ -37,7 +37,7 @@ static void adapter_lifetime(lib_u32 scan)
     lib_test_assert(kvm_component_initialize(&window.base, &options, no_join, no_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
-    context.component = &window; window_context = &context;
+    context.logic.component = &window; window_context = &context;
     lib_win32_hwnd handle = (lib_win32_hwnd)1;
     lib_win32_lparam lp = (lib_win32_lparam)scan << 16;
     /* New source: the previous cooked reader consumed the make. */
@@ -115,7 +115,7 @@ static void adapter_lifetime(lib_u32 scan)
                         w.events[i].data.key.key == 'A' &&
                         w.events[i].data.key.pressed == (i % 2 == 0));
             }
-            lib_test_assert(context.input_state.keyboard_normalizer.pending_high_surrogate == 0);
+            lib_test_assert(context.logic.keyboard_normalizer.pending_high_surrogate == 0);
         }
     }
     /* A physical record cancels an unfinished text prefix on this input. */
@@ -148,12 +148,12 @@ static void repeat_delivery_failure(void)
     lib_memory_set(&window, 0, sizeof(window));
     lib_memory_set(&context, 0, sizeof(context));
     capture c = { .reject_at = 3 };
-    kvm_component_options options = { .input_context = &c,
-        .input_sink = capture_event, .failure_sink = no_failure };
+    kvm_component_options options = { .input_sink = capture_event,
+        .input_context = &c, .failure_sink = no_failure };
     lib_test_assert(kvm_component_initialize(&window.base, &options, no_join, no_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
-    context.component = &window; window_context = &context;
+    context.logic.component = &window; window_context = &context;
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KEYDOWN, 'A', 0x1e0005);
     lib_test_assert(c.count == 2 && c.attempts == 3 && window.base.stopping);
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KEYDOWN, 'B', 0x300001);

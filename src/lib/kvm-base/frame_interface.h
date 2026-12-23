@@ -1,58 +1,7 @@
 #ifndef KVM_FRAME_INTERFACE_H
 #define KVM_FRAME_INTERFACE_H
 
-#include "lib/types/scalar_interface.h"
-
-/* Shared text fields only. Stride/capacity are in cells, not bytes.
- * The producer owns cells; publication makes them immutable until retirement.
- * Palette entries are 0x00RRGGBB.
- * Glyph indices select resources supplied by the receiving leaf's frame.
- * Zero dimensions, insufficient stride/capacity and overflow are invalid.
- * Off-surface/hidden cursors do not invalidate a frame.
- * font_height == 0 means 16 scanlines. Underline uses the cell foreground at
- * underline_row; an out-of-height position draws nothing. Cursor spans are
- * [start, start+height), clipped to the font; zero height is empty. Their union
- * is one cursor. DISABLED hides; HOST delegates blinking; SOURCE supplies phase.
- * Window uses exactly one phase owner. Console approximates shape and uses its
- * native host blinking for both enabled modes, ignoring source phase. */
-#define KVM_TEXT_FONT_DEFAULT_HEIGHT 16u
-
-typedef struct kvm_text_cell {
-    lib_u8 glyph_index;
-    lib_u8 glyph_bank; /* 0 primary, 1 secondary */
-    lib_u8 foreground; /* palette index 0..15 */
-    lib_u8 background; /* palette index 0..15 */
-    lib_u8 underline; /* 0 disabled, 1 enabled */
-} kvm_text_cell;
-
-_Static_assert(sizeof(kvm_text_cell) == 5u, "Text cells must have no padding");
-
-typedef struct kvm_text_cursor_span {
-    lib_u32 start;
-    lib_u32 height;
-} kvm_text_cursor_span;
-
-typedef enum kvm_cursor_mode {
-    KVM_CURSOR_DISABLED = 0,
-    KVM_CURSOR_HOST = 1,
-    KVM_CURSOR_SOURCE = 2
-} kvm_cursor_mode;
-
-typedef struct kvm_text_frame {
-    lib_u32 text_columns;
-    lib_u32 text_rows;
-    lib_u32 stride;
-    lib_size capacity;
-    lib_i32 cursor_column;
-    lib_i32 cursor_row;
-    kvm_text_cursor_span cursor[2];
-    lib_u32 underline_row;
-    kvm_cursor_mode cursor_mode;
-    lib_bool cursor_phase; /* SOURCE only; HOST owns its own phase. */
-    kvm_text_cell *cells;
-    lib_u32 text_palette[16u]; /* 0x00RRGGBB */
-    lib_u32 font_height;
-} kvm_text_frame;
+#include "lib/kvm-types/frame_interface.h"
 
 /* Complete row storage, including padding. Shared by leaf allocation and
  * validation, so multiplication is checked before allocation or traversal. */
@@ -112,8 +61,8 @@ static inline lib_status kvm_text_frame_validate(const kvm_text_frame *frame)
     for (lib_size row = 0u; row < frame->text_rows; ++row) {
         for (lib_size column = 0u; column < frame->text_columns; ++column) {
             const kvm_text_cell *cell = &frame->cells[row * frame->stride + column];
-            if (cell->foreground > 15u || cell->background > 15u ||
-                cell->glyph_bank > 1u || cell->underline > 1u) return LIB_STATUS_INVALID_ARGUMENT;
+            if ((cell->foreground | cell->background) > 15u ||
+                (cell->glyph_bank | cell->underline) > 1u) return LIB_STATUS_INVALID_ARGUMENT;
         }
     }
     return LIB_STATUS_OK;

@@ -5,6 +5,32 @@
 
 typedef struct console_broker_backend console_broker_backend;
 
+/* Compare the binding while holding the native output gate. */
+static inline lib_bool console_broker_bound(lib_console *console, lib_u32 generation,
+    lib_console *expected_console, lib_u32 expected_generation)
+{
+    return console == expected_console && generation == expected_generation;
+}
+
+/* Native reads can split a line arbitrarily. Keep draining to LF even
+ * after rejection so the next request starts on a line boundary. */
+typedef struct console_broker_line {
+    lib_u16 units[LIB_CONSOLE_LINE_CAPACITY];
+    lib_u32 count;
+    lib_bool rejected;
+} console_broker_line;
+
+lib_bool console_broker_append_line(console_broker_line *line,
+    const lib_u16 *units, lib_u32 count);
+lib_status console_broker_finish_line(lib_console *console, lib_u32 generation,
+    lib_console_event *event, lib_bool rejected);
+lib_status console_broker_key(lib_console *console, lib_u32 generation,
+    const base_key_input *key);
+lib_status console_broker_mouse(lib_console *console, lib_u32 generation,
+    lib_console_raw_mouse mouse);
+lib_status console_broker_reset(lib_console *console, lib_u32 generation);
+void console_broker_failure(lib_console *console, lib_u32 generation);
+
 lib_status console_broker_backend_create(console_broker_backend **out_backend);
 /* Deactivate must return before disposal, including failed activation cleanup.
  * Every returning deactivate has joined its reader; I/O errors do not retain
@@ -17,7 +43,7 @@ lib_status console_broker_backend_prepare(console_broker_backend *backend,
     console_broker_mode mode);
 lib_status console_broker_backend_activate(console_broker_backend *backend,
     lib_console *console, console_broker_mode mode, lib_u32 generation,
-    lib_bool restore_cooked_request);
+    lib_bool start_reader);
 /* Cooked activation alone does not request a line. Each explicit request
  * arms one line; rollback restores only an unfinished retired request. */
 lib_status console_broker_backend_request_cooked_line(

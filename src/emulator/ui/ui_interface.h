@@ -2,10 +2,8 @@
 #define EMULATOR_UI_INTERFACE_H
 
 #include "lib/console/console_interface.h"
-#include "lib/kvm-base/event_interface.h"
-#include "lib/kvm-base/frame_exchange_interface.h"
-#include "lib/kvm-window/frame_interface.h"
-#include "lib/kvm-console/frame_interface.h"
+#include "lib/kvm-types/event_interface.h"
+#include "lib/kvm-types/frame_interface.h"
 #include "lib/kvm-base/hotkey_interface.h"
 #include "lib/types/scalar_interface.h"
 
@@ -90,6 +88,7 @@ typedef struct emulator_ui_options {
     const char *graphics_console_status_text;
     lib_bool keep_mouse_capture_on_unfocus;
     kvm_window_content_policy content_policy;
+    struct kvm_publisher *publisher;
 } emulator_ui_options;
 
 lib_status emulator_ui_create(const emulator_ui_options *options, emulator_ui **out_ui);
@@ -104,8 +103,9 @@ lib_status emulator_ui_set_state(emulator_ui *ui, emulator_ui_state state);
  * slot, performs no host I/O. Stop the producer before destroying UI. */
 lib_status emulator_ui_produce_console_status(void *context, kvm_console_text_frame *frame);
 /* Borrow both producer exchanges until their consumers have been destroyed. */
-lib_status emulator_ui_publish_frame(emulator_ui *ui, kvm_frame_exchange *frames,
-    kvm_frame_exchange *console_frames, lib_bool graphics, lib_u32 sequence,
+lib_bool emulator_ui_read_presentation(emulator_ui *ui, lib_u32 run_generation,
+    lib_u32 *out_sequence, lib_bool *out_graphics);
+lib_status emulator_ui_publish_frame(emulator_ui *ui, lib_bool graphics, lib_u32 sequence,
     lib_bool window_actual, lib_bool vm_console_current,
     lib_bool console_status_surface);
 /* Consume one pending snapshot from the matching live Window. */

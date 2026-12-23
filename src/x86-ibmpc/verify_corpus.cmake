@@ -9,7 +9,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/component_dependencies.cmake")
 function(component_for_target target out_component)
     if(target STREQUAL "types" OR target STREQUAL "base" OR target STREQUAL "console" OR
        target STREQUAL "console-broker" OR target STREQUAL "storage" OR
-       target STREQUAL "kvm-base" OR target STREQUAL "kvm-window" OR target STREQUAL "kvm-console")
+       target STREQUAL "kvm-types" OR target STREQUAL "kvm-base" OR target STREQUAL "kvm-window" OR target STREQUAL "kvm-console")
         set(${out_component} "lib/${target}" PARENT_SCOPE)
     elseif(target MATCHES "^emulator-(machine|session|ui|product)$")
         string(REGEX REPLACE "^emulator-" "emulator/" component "${target}")
