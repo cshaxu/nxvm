@@ -1,5 +1,29 @@
 #include "board/power_interface.h"
+#include "board/resources_interface.h"
 #include "lib/types/test_interface.h"
+
+static void check_ports(x86_core_machine *core, runos_power *power,
+    const x86_nxvm_board_profile_binding *device)
+{
+    lib_u32 value;
+    lib_u64 due;
+    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_LPT1, 0xa5u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_bus_read(core, RUNOS_LPT1, &value) == LIB_STATUS_OK && value == 0xa5u);
+    lib_test_assert(x86_core_machine_bus_read(core, RUNOS_LPT1 + 1u, &value) == LIB_STATUS_OK && value == 0x7fu);
+    /* 8N1 internal loopback, receive IRQ masked at OUT2 until data is ready. */
+    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_COM1 + 3u, 3u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_COM1 + 4u, 0x10u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_COM1 + 1u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_COM1, 0x5au) == LIB_STATUS_OK);
+    lib_test_assert(device->next_deadline(power, 0u, &due) && due > 0u);
+    device->advance(power, due, due);
+    lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(power->ports->irq));
+    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_COM1 + 4u, 0x18u) == LIB_STATUS_OK);
+    lib_test_assert(x86_nxvm_board_pic_irq_source_is_asserted(power->ports->irq));
+    lib_test_assert(x86_core_machine_bus_read(core, RUNOS_COM1, &value) == LIB_STATUS_OK && value == 0x5au);
+    lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(power->ports->irq));
+    device->reset(power, X86_NXVM_BOARD_RESET_BEFORE_DEVICES);
+}
 
 void runos_check_power(x86_core_machine *core)
 {
@@ -7,12 +31,14 @@ void runos_check_power(x86_core_machine *core)
     lib_test_assert(x86_nxvm_board_pic_initialize(&services.pic_master,
         &services.pic_slave, core, X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
     /* Isolated PM endpoint with firmware decode already enabled. */
-    runos_power power = {.decode = LIB_TRUE};
+    runos_ports ports = {0};
+    runos_power power = {.decode = LIB_TRUE, .ports = &ports};
     x86_nxvm_board_profile_binding device = {0};
     lib_test_assert(runos_power_bind(&services, &power, &device) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
     device.reset(&power, X86_NXVM_BOARD_RESET_BEFORE_DEVICES);
+    check_ports(core, &power, &device);
     lib_u64 due;
     lib_u32 value;
     lib_test_assert(!device.next_deadline(&power, 0u, &due));

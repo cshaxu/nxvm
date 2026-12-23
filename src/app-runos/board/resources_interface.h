@@ -40,6 +40,10 @@ static const runos_range runos_memory_map[] = {
                           (1u << X86_NXVM_BOARD_AT_DEVICE_MEMORY_CONTROL) | \
                           (1u << X86_NXVM_BOARD_AT_DEVICE_BOARD))
 
+#define RUNOS_COM1 0x3f8u
+#define RUNOS_COM1_IRQ 4u
+#define RUNOS_LPT1 0x378u
+
 static const runos_range runos_reserved_ports[] = {
     {0x80u, 0x80u},       /* POST */
     {0x170u, 0x177u},    /* unconnected secondary ATA */
@@ -50,7 +54,8 @@ static const runos_range runos_reserved_ports[] = {
     {0x3f7u, 0x3f7u},
     {0x3f6u, 0x3f6u}, /* primary control */
     {0x3b0u, 0x3dfu},     /* VGA */
-    {0x3f8u, 0x3ffu},     /* serial trace */
+    {RUNOS_COM1, RUNOS_COM1 + 7u},
+    {RUNOS_LPT1, RUNOS_LPT1 + 2u},
     {0x402u, 0x402u},     /* firmware debug */
     {0x510u, 0x511u},     /* fw_cfg PIO */
     {0x600u, 0x63fu},     /* SeaBIOS PM */

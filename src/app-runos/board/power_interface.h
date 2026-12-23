@@ -1,7 +1,7 @@
 #ifndef RUNOS_POWER_INTERFACE_H
 #define RUNOS_POWER_INTERFACE_H
 
-#include "x86-nxvm/board-base/board_profile_interface.h"
+#include "ports_interface.h"
 
 #define RUNOS_PM_BASE 0x600u
 #define RUNOS_SCI_IRQ 9u
@@ -18,6 +18,7 @@ typedef enum runos_shutdown {
  * Machine thread updates events. The monitor reads the power latch after stop. */
 typedef struct runos_power {
     x86_core_machine *core;
+    runos_ports *ports;
     x86_nxvm_board_pic_irq_source *sci;
     x86_nxvm_board_pic_irq_source *display_irq;
     lib_u64 rollover;

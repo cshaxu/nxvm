@@ -73,7 +73,8 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool
 {
     /* Keep all borrowed state alive through process exit on a failed join. */
     static runos_vhd disk;
-    static runos_power fixed;
+    static runos_ports ports;
+    static runos_power fixed = {.ports = &ports};
     runos_power *power = acpi ? &fixed : LIB_NULL;
     x86_nxvm_board_media_registry *media = LIB_NULL;
     lib_u8 *kit = LIB_NULL;

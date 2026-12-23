@@ -39,7 +39,7 @@ void runos_power_button(runos_power *power)
 static void advance(void *owner, lib_u64 ticks, lib_u64 now)
 {
     runos_power *power = owner;
-    (void)ticks;
+    if (power->ports && power->ports->active) runos_ports_advance(power->ports, ticks);
     if (now < power->rollover) return;
     power->rollover = next_toggle(now);
     power->status |= TIMER;
@@ -49,10 +49,14 @@ static void advance(void *owner, lib_u64 ticks, lib_u64 now)
 static lib_bool deadline(void *owner, lib_u64 now, lib_u64 *due)
 {
     const runos_power *power = owner;
-    (void)now;
-    if (!(power->enabled & TIMER) || (power->status & TIMER)) return LIB_FALSE;
-    *due = power->rollover;
-    return LIB_TRUE;
+    const lib_bool timer = (power->enabled & TIMER) && !(power->status & TIMER);
+    if (timer) *due = power->rollover;
+    if (power->ports && power->ports->active) {
+        const lib_u64 serial = now + power->ports->remaining;
+        if (!timer || serial < *due) *due = serial;
+        return LIB_TRUE;
+    }
+    return timer;
 }
 
 static lib_status read_port(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *out)
@@ -102,6 +106,7 @@ static void reset(void *owner, x86_nxvm_board_reset_phase phase)
 {
     runos_power *power = owner;
     if (phase != X86_NXVM_BOARD_RESET_BEFORE_DEVICES) return;
+    if (power->ports) runos_ports_reset(power->ports);
     power->status = power->enabled = 0u;
     power->control = 1u;
     power->rollover = next_toggle(0);
@@ -113,6 +118,7 @@ static void finalize(void *owner)
 {
     runos_power *power = owner;
     x86_nxvm_board_pic_irq_source_deassert(power->sci);
+    if (power->ports) runos_ports_destroy(power->ports, power->core);
     x86_core_machine_remove_port_routes(power->core, power);
 }
 
@@ -144,6 +150,13 @@ lib_status runos_power_bind(const x86_nxvm_board_profile_services *services,
     status = x86_core_machine_install_port_provider(power->core,
         RUNOS_PM_BASE, RUNOS_PM_BASE + 11u, &ports, power);
     if (status != LIB_STATUS_OK) return status;
+    if (power->ports) {
+        status = runos_ports_bind(power->ports, services);
+        if (status != LIB_STATUS_OK) {
+            x86_core_machine_remove_port_routes(power->core, power);
+            return status;
+        }
+    }
     *binding = (x86_nxvm_board_profile_binding){
         .context = power, .reset = reset, .finalize = finalize,
         .refresh_nmi = unused_line, .refresh_request = no_refresh,

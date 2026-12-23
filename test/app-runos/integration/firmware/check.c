@@ -95,6 +95,17 @@ static void verify_acpi(x86_core_machine *core)
     table(core, dsdt, "DSDT", data);
     lib_test_assert(!lib_memory_compare(data + 37, "_S5_", 4u) && data[45] == RUNOS_S5_TYPE);
     verify_pci_resources(data);
+    /* Without a kit the two legacy ports end the DSDT. Check the
+     * encoded Scope length against the table, including its length bytes. */
+    const lib_u8 scope[] = {0x2f,3,'_','S','B','_','P','C','I','0','I','S','A','0'};
+    const lib_u32 length = word32(data + 4);
+    lib_u32 pos = 39u;
+    while (pos + sizeof(scope) <= length &&
+        lib_memory_compare(data + pos, scope, sizeof(scope))) ++pos;
+    lib_test_assert(pos + sizeof(scope) <= length && data[pos - 3u] == 0x10u);
+    lib_test_assert((data[pos - 2u] & 0xc0u) == 0x40u);
+    const lib_u32 bytes = (data[pos - 2u] & 15u) + 16u * data[pos - 1u];
+    lib_test_assert(pos - 2u + bytes == length);
     const lib_u8 routing[] = {'_','P','R','T',0x12,14,1,0x12,11,4,
         0x0c,255,255,3,0,0,0,0x0a,RUNOS_DISPLAY_IRQ};
     lib_u32 at = 36;
