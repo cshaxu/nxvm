@@ -73,22 +73,7 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-### M5 T612 S1 shared frames and exit
-
-Identifier Mode: New. Owner authorized after T611 at 53620d9114 and
-RunOS S5 admission 9fa4d69e0a. Import all ten SoftPC trees unmodified at
-b6a183ee6ac81c4e2ae9edccdc48310f3fe7d29a. Compare pending S5 changes.
-Follow product guides, queue, roadmap, architecture, coding, UI, source
-policies, contributing and shared execution and documentation rules.
-Replace dual text outputs with one payload across drivers, diagnostics
-and fixtures. Preserve graphics, glyph banks, cursor, input, generation
-filtering, explicit stop and Product teardown. No guest or timing change.
-P1 admission, P2 Shared import, P3 pin, then outer Shared and receivers
-with publications by owner and final audit. One full Windows Large after
-code completion. Require 17 products and preview, both widths, full
-integration, seven checks, tree identity, cleanup and remote proof.
-Reuse results for RunOS S5 and verify installed guest shutdown separately.
-Stop on stale consumers, output mismatch, failure or under 275 GiB free.
+None.
 
 ## Status
 
@@ -119,6 +104,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
+| T612 | [Shared frames and exit closed](../history/M5-T612-frames.md#s1-verification-and-closure). |
 | T611 | [Hardware isolation closed](../history/M5-T611-hardware.md#s1-verification-and-closure). |
 | T610 | [Session synchronization closed](../history/M5-T610-session.md#s1-verification-and-closure). |
 | T609 | [Test fixture races closed](../history/M5-T609-fixture-races.md#s1-acceptance-and-closure). |
