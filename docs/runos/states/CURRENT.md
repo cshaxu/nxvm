@@ -76,10 +76,26 @@ Compare shutdown at matching dwell times. No technical credit here.
 T608 S8 handback verified at 06e36772c. Four product gates, RunOS
 structure, links and whitespace required before push.
 
-## Suspended packet
+## Active packet
 
-Owner closed S22 after f0d01fdac. Pause T25 for NXVM peer synchronization.
-Retain S8 and display holds. Restore the selector at RunOS resumption.
+### M1 T25 S23 VBE completeness and interoperability
+
+Identifier Mode: Continuing after S22 owner closure and T608 S9 f1e2666f5.
+Owner requests VBE acceptance next. P1 resume, P2 firmware and matching
+caller coverage, P3 affected preview, P4 service matrix and disposition.
+Read S17-S21 authorities and [service scope](../proposals/m1-native-devices.md#s19-complete-core-services).
+Inspect protected entries, selectors, state, bank, pitch, palette,
+timing and fallback. Preserve the existing NT5 bridge, VBE and direct
+BAR0. Windows RunOS full with RunOS integrations only. Use the five
+existing media in Overlay, S17 limits and 275 GiB floor. No driver
+deployment, frozen edits, Linux or control runs. Report actual effects,
+gaps, timing, size, cleanup and remote. Block unsupported claims,
+failures and lost coverage. S8 and S17 reliability holds remain distinct.
+
+### Prior disposition
+
+Owner closed S22 after f0d01fdac. Resumed after NXVM peer synchronization.
+Retain S8 and display holds.
 
 ### M1 T25 S22 release path audit
 
