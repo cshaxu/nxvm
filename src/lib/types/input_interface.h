@@ -88,6 +88,30 @@ enum {
     LIB_KEY_MODIFIER_SHIFT = 0x04u
 };
 
+/* One Console key edge. Preserve the original virtual key, scan, UTF-16
+ * unit and repeat count, including zero. Control bits follow Console input
+ * positions; retain all other bits unchanged for record consumers. */
+enum {
+    LIB_KEY_STATE_RIGHT_ALT = 0x01u,
+    LIB_KEY_STATE_LEFT_ALT = 0x02u,
+    LIB_KEY_STATE_RIGHT_CONTROL = 0x04u,
+    LIB_KEY_STATE_LEFT_CONTROL = 0x08u,
+    LIB_KEY_STATE_SHIFT = 0x10u,
+    LIB_KEY_STATE_NUM_LOCK = 0x20u,
+    LIB_KEY_STATE_SCROLL_LOCK = 0x40u,
+    LIB_KEY_STATE_CAPS_LOCK = 0x80u,
+    LIB_KEY_STATE_EXTENDED = 0x100u
+};
+
+typedef struct lib_key_record {
+    lib_u32 control_state;
+    lib_u16 virtual_key;
+    lib_u16 scan_code;
+    lib_u16 utf16;
+    lib_u16 repeat_count;
+    lib_bool pressed;
+} lib_key_record;
+
 /* Copied neutral input. Physical identity is the PC set-1 make code without
  * its break bit; EXTENDED denotes the E0 prefix. Zero means unavailable.
  * Pause uses make code 0x45 without E0 and LIB_KEY_PAUSE (no E1 byte stream);
@@ -100,14 +124,15 @@ typedef struct lib_key_event {
     lib_u8 flags;
     lib_u8 modifiers;
     lib_bool pressed;
-} lib_key_event;
-
-/* A physical key and a Unicode scalar are alternatives. Zero for both means
- * no delivery. Repeat zero means one and releases occur once. */
-typedef struct lib_key_input {
-    lib_key_event physical;
-    lib_u32 scalar;
+    /* One event per record. Consumers interpret zero repeats as one.
+     * A zero key has no physical identity. A nonzero scalar completes
+     * a character, never an additional event for a physical key. */
     lib_u16 repeat_count;
-} lib_key_input;
+    lib_u16 virtual_key;
+    lib_u16 source_scan_code;
+    lib_u16 utf16;
+    lib_u32 control_state;
+    lib_u32 scalar;
+} lib_key_event;
 
 #endif

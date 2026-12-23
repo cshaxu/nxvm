@@ -5,6 +5,8 @@ synchronously borrowed events and output, and lifetime contracts. It depends onl
 `types` and `base`. `console-broker` binds one caller-owned logical Console to native I/O;
 `kvm-console` creates one for its raw Console lifecycle. This component contains
 no native Console handle, platform mode, monitor, or application lifecycle policy.
+RAW keys carry one copied lib_key_record per input edge. Reading a record does
+not combine UTF-16 units, expand repeats or choose a keyboard layout.
 Independent Base mutexes serialize callbacks and output respectively.
 The atomic generation admits current events. Invalidation does not
 wait for callbacks that already passed admission. Sink callbacks cannot synchronously reenter

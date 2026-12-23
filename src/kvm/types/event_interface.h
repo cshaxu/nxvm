@@ -9,10 +9,9 @@
 
 /* Product-neutral input emitted by the presentation library. Keys and PC
  * set-1 scan identities follow types/input_interface.h, not native OS encodings.
- * Text is a Unicode scalar not represented by a physical transition. */
+ * A character without a physical key has key == 0. See lib_key_event. */
 typedef enum kvm_event_type {
     KVM_EVENT_KEY,
-    KVM_EVENT_TEXT,
     KVM_EVENT_MOUSE,
     KVM_EVENT_HOTKEY,
     KVM_EVENT_WINDOW_CLOSE,
@@ -56,9 +55,6 @@ typedef struct kvm_input_event {
             lib_status status;
         } ack;
         lib_key_event key;
-        struct {
-            lib_u32 scalar;
-        } text;
         struct {
             lib_i32 delta_x;
             lib_i32 delta_y;

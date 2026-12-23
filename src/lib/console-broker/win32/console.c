@@ -134,7 +134,6 @@ lib_status console_broker_backend_activate(console_broker_backend *backend,
      * starting the new reader. */
     if (!lib_win32_flush_console_input_buffer(backend->input))
         return LIB_STATUS_IO_ERROR;
-    lib_memory_set(&backend->keyboard, 0, sizeof(backend->keyboard));
     /* The broker's output gate covers selection and reader startup. A failed
      * activation is rolled back through this same path, not a second restore
      * implementation. Same-mode replacements leave the display untouched. */

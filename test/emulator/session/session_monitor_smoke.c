@@ -245,13 +245,14 @@ static void public_session_contract(void)
     input.kind = (emulator_presentation_event_kind)99;
     lib_test_assert(!emulator_session_enqueue_presentation_event(session, &input) && session->queue.count == 0u);
     input.kind = EMULATOR_PRESENTATION_EVENT_KVM_INPUT;
-    input.value.kvm.type = KVM_EVENT_TEXT;
-    input.value.kvm.data.text.scalar = 'X';
+    input.value.kvm.type = KVM_EVENT_KEY;
+    input.value.kvm.data.key.pressed = LIB_TRUE;
+    input.value.kvm.data.key.scalar = 'X';
     lib_test_assert(emulator_session_enqueue_presentation_event(session, &input));
-    input.value.kvm.data.text.scalar = 'Y';
+    input.value.kvm.data.key.scalar = 'Y';
     lib_test_assert(emulator_session_queue_take(&session->queue, &taken, 0u));
     lib_test_assert(taken.kind == EMULATOR_SESSION_EVENT_KVM_INPUT &&
-        taken.run_generation == 1u && taken.value.kvm.data.text.scalar == 'X');
+        taken.run_generation == 1u && taken.value.kvm.data.key.scalar == 'X');
     input = (emulator_presentation_event){ .kind = EMULATOR_PRESENTATION_EVENT_MONITOR_LINE,
         .monitor_line_rejected = LIB_TRUE };
     lib_memory_copy(input.value.line.text, "abc", 4u);

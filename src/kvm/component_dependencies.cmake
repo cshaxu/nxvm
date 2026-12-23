@@ -24,4 +24,3 @@ set(shared_publisher "^src/kvm/base/(publisher[.]c|frame_exchange([.]c|_interfac
 set(shared_publication_test "^test/kvm/base/.+[.]c$")
 set(shared_binding_test "^test/kvm/console/win32/kvm_(shutdown_failure|console_retirement_barrier)_smoke[.]c$")
 set(shared_adapter "^src/kvm/base/input_interface[.]h$")
-set(shared_adapter_test "^test/kvm/base/keyboard_layout[.]c$")

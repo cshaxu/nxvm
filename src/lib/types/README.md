@@ -5,7 +5,7 @@ values, portable atomic helpers, and one-to-one C-runtime or SDK vocabulary
 wrappers.
 Only `scalar_interface.h` declares raw fixed-width and pointer-width integer types.
 `input_interface.h` defines neutral keys, mouse buttons, modifiers and physical
-key events. A decoded input adds a Unicode scalar and a repeat count.
+key events. A copied Console key record preserves every source field. A decoded input adds a Unicode scalar and a repeat count.
 Every other component may depend on it; it has no component dependency,
 resource policy, platform worker, or product behavior.
 

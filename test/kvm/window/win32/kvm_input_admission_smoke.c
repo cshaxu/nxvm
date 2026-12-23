@@ -94,15 +94,16 @@ static void frozen_prefix_replay(void)
      * Repeats after unfreeze must not upgrade a frozen-origin prefix. */
     for (lib_u32 frozen = 0u; frozen < 2; ++frozen)
     for (lib_u32 cause = 0; cause < 3; ++cause) {
-        kvm_input_event text = { .type = KVM_EVENT_TEXT };
-        text.data.text.scalar = 0x1f600;
+        kvm_input_event text = { .type = KVM_EVENT_KEY };
+        text.data.key.scalar = 0x1f600;
+        text.data.key.pressed = LIB_TRUE;
         initialize();
         set_frozen(frozen);
         lib_test_assert(key(LIB_KEY_CONTROL, 0x1d, 1, 1));
         set_frozen(!frozen);
         set_frozen(LIB_FALSE);
         lib_test_assert(key(LIB_KEY_CONTROL, 0x1d, 1, 1));
-        lib_test_assert(window.base.hotkey_matcher.held_count == 1 && count == 0);
+        lib_test_assert(window.base.hotkey_matcher.held_count == (frozen ? 2u : 1u) && count == 0);
         if (cause == 0) lib_test_assert(key('A', 0x1e, 1, 1));
         else if (cause == 1) lib_test_assert(key(LIB_KEY_CONTROL, 0x1d, 0, 0));
         else lib_test_assert(kvm_window_emit_normalized(&context.logic, &text));
@@ -113,7 +114,8 @@ static void frozen_prefix_replay(void)
                 delivered[0].data.key.pressed);
         if (cause == 0) lib_test_assert(delivered[count - 1].data.key.key == 'A');
         if (cause == 1) lib_test_assert(!delivered[count - 1].data.key.pressed);
-        if (cause == 2) lib_test_assert(delivered[count - 1].type == KVM_EVENT_TEXT);
+        if (cause == 2) lib_test_assert(delivered[count - 1].type == KVM_EVENT_KEY &&
+            delivered[count - 1].data.key.scalar == 0x1f600);
         lib_test_assert(kvm_component_destroy(&window.base) == LIB_STATUS_OK);
     }
     /* Neither freezing direction may disable an otherwise matched hotkey. */

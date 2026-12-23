@@ -24,7 +24,7 @@ static lib_bool component_probe_input(void *opaque, const kvm_input_event *event
     ++probe->input_count;
     probe->last_identity = event->source_identity;
     probe->last_type = event->type;
-    if (event->type == KVM_EVENT_TEXT) probe->last_scalar = event->data.text.scalar;
+    if (event->type == KVM_EVENT_KEY) probe->last_scalar = event->data.key.scalar;
     if (event->type == KVM_EVENT_HOTKEY)
         lib_memory_copy(probe->last_hotkey, event->data.hotkey.identifier,
             sizeof(probe->last_hotkey));
@@ -136,10 +136,10 @@ int main(void)
         LIB_MEMORY_ORDER_RELAXED) == 0u);
 
     event = (kvm_input_event){ .source_identity = second.source_identity,
-        .type = KVM_EVENT_TEXT, .data.text.scalar = 'X' };
+        .type = KVM_EVENT_KEY, .data.key.scalar = 'X' };
     lib_test_assert(kvm_component_emit(&first, &event));
     lib_test_assert(probe.last_identity == first.source_identity &&
-        probe.last_type == KVM_EVENT_TEXT && probe.last_scalar == 'X');
+        probe.last_type == KVM_EVENT_KEY && probe.last_scalar == 'X');
     lib_test_assert(event.source_identity == second.source_identity);
     probe.input_count = 0u;
 
@@ -175,11 +175,9 @@ int main(void)
     event.data.key.modifiers = LIB_KEY_MODIFIER_CONTROL;
     lib_test_assert(kvm_component_emit_to(&first, &event, component_probe_hotkeys_only,
         &probe, LIB_TRUE));
-    const kvm_input_event *held = kvm_hotkey_matcher_held_key(&first.hotkey_matcher,
-        LIB_KEY_CONTROL);
-    lib_test_assert(held != LIB_NULL && held->data.key.scan_code == 0x1du);
-    lib_test_assert(kvm_hotkey_matcher_held_key(&first.hotkey_matcher, 'Z') == LIB_NULL);
-    lib_test_assert(kvm_hotkey_matcher_held_key(LIB_NULL, 'Z') == LIB_NULL);
+    lib_test_assert(first.hotkey_matcher.held_count == 1u &&
+        first.hotkey_matcher.held[0].make.data.key.key == LIB_KEY_CONTROL &&
+        first.hotkey_matcher.held[0].make.data.key.scan_code == 0x1du);
     event.data.key.key = LIB_KEY_ALT;
     event.data.key.scan_code = 0x38u;
     event.data.key.modifiers = LIB_KEY_MODIFIER_CONTROL |

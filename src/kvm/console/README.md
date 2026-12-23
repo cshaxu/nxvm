@@ -35,13 +35,13 @@ supported Win32 implementation only; the Linux leaf is an intentional
 `LIB_STATUS_UNSUPPORTED` placeholder, not a claimed Linux presenter.
 
 The component root owns event dispatch and the mouse-position baseline.
-The selected platform owns worker startup/join. The broker uses Base to decode
-native keyboard records and translates mouse buttons before public delivery.
-Neutral `lib_key_input` records enter kvm-base's shared delivery path.
-The Console adapter does not synthesize characters or decide text fallback.
+The selected platform owns worker startup/join. Broker delivers copied records.
+Console owns the source-local Base decoder. Each unconsumed record produces
+one KEY, including its original fields and any decoded key or scalar.
+The receiver chooses how to use the record. No separate text event follows.
 
 Before a new native input stream starts, the broker synchronously delivers INPUT_RESET.
-The broker clears unfinished UTF-16 before the new reader starts; the callback clears the
+The callback clears unfinished UTF-16 before the new reader starts, plus the
 existing held-key ledger and mouse baseline. Registrations and pending output
 survive. It neither renders nor
 retires the source. The next mouse record establishes a zero-motion baseline.

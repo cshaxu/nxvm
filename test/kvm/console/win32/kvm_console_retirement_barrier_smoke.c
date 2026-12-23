@@ -93,8 +93,8 @@ static lib_win32_dword LIB_WIN32_WINAPI retirement_deliver(void *opaque)
     lib_console_event event = { 0 };
     event.kind = LIB_CONSOLE_EVENT_RAW_KEY;
     event.binding_generation = 1u;
-    event.value.raw_key.physical.key = 'A';
-    event.value.raw_key.physical.pressed = LIB_TRUE;
+    event.value.raw_key.virtual_key = 'A';
+    event.value.raw_key.pressed = LIB_TRUE;
     lib_test_assert(lib_console_deliver_event(context->console, &event) == LIB_STATUS_OK);
     lib_win32_set_event(context->done);
     return 0u;
@@ -163,8 +163,8 @@ static void check_retirement(lib_i32 fault)
     lib_test_assert(lib_win32_wait_for_single_object(destroy_thread, LIB_WIN32_INFINITE) == LIB_WIN32_WAIT_OBJECT_0);
     late_event.kind = LIB_CONSOLE_EVENT_RAW_KEY;
     late_event.binding_generation = 1u;
-    late_event.value.raw_key.physical.key = 'B';
-    late_event.value.raw_key.physical.pressed = LIB_TRUE;
+    late_event.value.raw_key.virtual_key = 'B';
+    late_event.value.raw_key.pressed = LIB_TRUE;
     lib_test_assert(lib_console_deliver_event(delivery.console, &late_event) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(probe.event_count == 2 && probe.failures == fault);
     lib_console_release(delivery.console);
@@ -407,29 +407,32 @@ static void check_input_reset(void)
     lib_test_assert(kvm_console_create(&options, &c)==0);
     lib_console *logical=kvm_console_get_console(c);
     lib_console_set_generation(logical,1);
-    e.value.raw_key=(lib_key_input){ .physical = { .key=LIB_KEY_CONTROL, .scan_code=0x1d,
-        .pressed=LIB_TRUE, .modifiers=1 } };
+    e.value.raw_key=(lib_key_record){ .virtual_key=0x11, .scan_code=0x1d,
+        .pressed=LIB_TRUE, .control_state=LIB_KEY_STATE_LEFT_CONTROL };
     lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==0);
-    /* Invalid scalar input is rejected here; UTF-16 buffering/reset is tested
-       at its sole owner in console_broker_reader_failure_smoke. */
-    e.value.raw_key=(lib_key_input){ .physical = { .pressed=LIB_TRUE }, .scalar=0xd83d };
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0);
+    /* A stale reset must leave the pending surrogate intact. */
+    e.value.raw_key=(lib_key_record){ .pressed=LIB_TRUE, .utf16=0xd83d };
+    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==2);
+    lib_test_assert(reset_events[0].type==KVM_EVENT_KEY && reset_events[0].data.key.key==LIB_KEY_CONTROL);
+    lib_test_assert(reset_events[1].type==KVM_EVENT_KEY && reset_events[1].data.key.utf16==0xd83d &&
+        !reset_events[1].data.key.scalar);
     e.kind=LIB_CONSOLE_EVENT_RAW_MOUSE;
     e.value.raw_mouse=(lib_console_raw_mouse){ .buttons=LIB_MOUSE_BUTTON_MIDDLE, .double_click=LIB_TRUE };
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==1);
-    lib_test_assert(reset_events[0].data.mouse.cell_valid && reset_events[0].data.mouse.relative &&
-        reset_events[0].data.mouse.absolute_x==0 && reset_events[0].data.mouse.absolute_y==0 &&
-        reset_events[0].data.mouse.buttons==LIB_MOUSE_BUTTON_MIDDLE && reset_events[0].data.mouse.double_click);
+    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==3);
+    lib_test_assert(reset_events[2].data.mouse.cell_valid && reset_events[2].data.mouse.relative &&
+        reset_events[2].data.mouse.absolute_x==0 && reset_events[2].data.mouse.absolute_y==0 &&
+        reset_events[2].data.mouse.buttons==LIB_MOUSE_BUTTON_MIDDLE && reset_events[2].data.mouse.double_click);
     lib_test_assert(test_console_frame(c, frames,&frame)==0); /* No output sink: pending. */
     lib_console_set_generation(logical,2);
     e.kind=LIB_CONSOLE_EVENT_INPUT_RESET;
     lib_test_assert(lib_console_deliver_event(logical,&e)==LIB_STATUS_OK);
-    lib_test_assert(c->base.hotkey_matcher.held_count==1);
+    lib_test_assert(c->base.hotkey_matcher.held_count==1 && c->keyboard.pending_high_surrogate==0xd83d);
     e.binding_generation=2;
     lib_test_assert(lib_console_deliver_event(logical,&e)==0);
-    lib_test_assert(reset_event_count==3 && reset_events[1].type==KVM_EVENT_MOUSE &&
-        !reset_events[1].data.mouse.double_click && reset_events[1].data.mouse.buttons==0u && !reset_events[1].data.mouse.cell_valid &&
-        reset_events[2].type==KVM_EVENT_INPUT_RESET &&
+    lib_test_assert(reset_event_count==5 && reset_events[3].type==KVM_EVENT_MOUSE &&
+        !reset_events[3].data.mouse.double_click && reset_events[3].data.mouse.buttons==0u && !reset_events[3].data.mouse.cell_valid &&
+        reset_events[4].type==KVM_EVENT_INPUT_RESET &&
+        !c->keyboard.pending_high_surrogate && !c->keyboard.pending_repeat_count &&
         !c->base.hotkey_matcher.held_count && c->base.hotkey_matcher.registry.count==1);
     {
         lib_u32 columns = 0u;
@@ -437,35 +440,37 @@ static void check_input_reset(void)
             observe_text_columns, &columns) && columns == 80u);
     }
     e.kind=LIB_CONSOLE_EVENT_RAW_KEY;
-    e.value.raw_key=(lib_key_input){ .physical = { .pressed=LIB_TRUE }, .scalar=0xde00 };
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==3);
-    e.value.raw_key=(lib_key_input){ .physical = { .key='A', .scan_code=0x1e, .pressed=LIB_TRUE } };
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==4);
-    lib_test_assert(reset_events[3].type==KVM_EVENT_KEY && reset_events[3].data.key.key=='A');
+    e.value.raw_key=(lib_key_record){ .pressed=LIB_TRUE, .utf16=0xde00 };
+    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==6);
+    lib_test_assert(reset_events[5].type==KVM_EVENT_KEY && reset_events[5].data.key.utf16==0xde00 &&
+        !reset_events[5].data.key.scalar);
+    e.value.raw_key=(lib_key_record){ .virtual_key='A', .scan_code=0x1e, .pressed=LIB_TRUE };
+    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==7);
+    lib_test_assert(reset_events[6].type==KVM_EVENT_KEY && reset_events[6].data.key.key=='A');
     e.kind=LIB_CONSOLE_EVENT_RAW_MOUSE;
     e.value.raw_mouse=(lib_console_raw_mouse){ .column=61, .row=21 };
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==5);
-    lib_test_assert(!reset_events[4].data.mouse.double_click && reset_events[4].data.mouse.delta_x==0 && reset_events[4].data.mouse.delta_y==0);
+    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==8);
+    lib_test_assert(!reset_events[7].data.mouse.double_click && reset_events[7].data.mouse.delta_x==0 && reset_events[7].data.mouse.delta_y==0);
     ++e.value.raw_mouse.column; ++e.value.raw_mouse.row;
     e.value.raw_mouse.buttons=LIB_MOUSE_BUTTON_LEFT|LIB_MOUSE_BUTTON_RIGHT;
     e.value.raw_mouse.wheel_x=-30;
     e.value.raw_mouse.wheel_y=60;
     lib_test_assert(lib_console_deliver_event(logical,&e)==0);
-    lib_test_assert(reset_events[5].data.mouse.delta_x==8 && reset_events[5].data.mouse.delta_y==16);
-    lib_test_assert(reset_events[5].data.mouse.cell_valid && reset_events[5].data.mouse.absolute_x==62 &&
-        reset_events[5].data.mouse.absolute_y==22 && reset_events[5].data.mouse.wheel_x==-30 &&
-        reset_events[5].data.mouse.wheel_y==60);
-    lib_test_assert(reset_events[4].data.mouse.buttons==0 && reset_events[5].data.mouse.buttons==
+    lib_test_assert(reset_events[8].data.mouse.delta_x==8 && reset_events[8].data.mouse.delta_y==16);
+    lib_test_assert(reset_events[8].data.mouse.cell_valid && reset_events[8].data.mouse.absolute_x==62 &&
+        reset_events[8].data.mouse.absolute_y==22 && reset_events[8].data.mouse.wheel_x==-30 &&
+        reset_events[8].data.mouse.wheel_y==60);
+    lib_test_assert(reset_events[7].data.mouse.buttons==0 && reset_events[8].data.mouse.buttons==
         (LIB_MOUSE_BUTTON_LEFT|LIB_MOUSE_BUTTON_RIGHT));
-    lib_test_assert(reset_events[5].data.mouse.relative && reset_events[5].source_identity==
-        reset_events[4].source_identity);
+    lib_test_assert(reset_events[8].data.mouse.relative && reset_events[8].source_identity==
+        reset_events[7].source_identity);
     e.kind=LIB_CONSOLE_EVENT_RAW_KEY;
-    e.value.raw_key=(lib_key_input){ .physical = { .key='P', .scan_code=0x19,
-        .pressed=LIB_TRUE, .modifiers=3 } };
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==7);
-    lib_test_assert(reset_events[6].type==KVM_EVENT_HOTKEY); /* Accepted snapshot policy survives. */
+    e.value.raw_key=(lib_key_record){ .virtual_key='P', .scan_code=0x19,
+        .pressed=LIB_TRUE, .control_state=LIB_KEY_STATE_LEFT_CONTROL|LIB_KEY_STATE_LEFT_ALT };
+    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==10);
+    lib_test_assert(reset_events[9].type==KVM_EVENT_HOTKEY); /* Accepted snapshot policy survives. */
     lib_test_assert(kvm_console_destroy(c) == LIB_STATUS_OK);
-    lib_test_assert(reset_event_count==8 && reset_events[7].type==KVM_EVENT_SOURCE_RETIRED);
+    lib_test_assert(reset_event_count==11 && reset_events[10].type==KVM_EVENT_SOURCE_RETIRED);
     kvm_console_frame_release(&frame);
 }
 

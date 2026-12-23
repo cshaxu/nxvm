@@ -1,9 +1,10 @@
 #include "../keyboard_character_interface.h"
 #include "lib/base/linux/input.h"
+#include "lib/base/keyboard_interface.h"
 
 int main(void)
 {
-    lib_key_input received;
+    lib_key_event received;
     base_keyboard_decoder state = { 0 };
     static const lib_key keys[] = {
         LIB_KEY_ENTER, LIB_KEY_BACKSPACE,
@@ -18,12 +19,12 @@ int main(void)
             .key = key, .pressed = LIB_TRUE, .repeat_count = 3u,
             .modifiers = LIB_KEY_MODIFIER_SHIFT };
         lib_test_assert(base_keyboard_decode(&state, &record, &received) == BASE_KEYBOARD_EMITTED);
-        lib_test_assert(received.physical.key == (lib_u32)keys[key] && received.physical.scan_code == 0u &&
-            received.physical.pressed && received.repeat_count == 3u &&
-            received.physical.modifiers == LIB_KEY_MODIFIER_SHIFT);
+        lib_test_assert(received.key == (lib_u32)keys[key] && received.scan_code == 0u &&
+            received.pressed && received.repeat_count == 3u &&
+            received.modifiers == LIB_KEY_MODIFIER_SHIFT);
         record.pressed = LIB_FALSE;
         lib_test_assert(base_keyboard_decode(&state, &record, &received) == BASE_KEYBOARD_EMITTED);
-        lib_test_assert(!received.physical.pressed && received.repeat_count == 1u);
+        lib_test_assert(!received.pressed && received.repeat_count == 3u);
     }
     /* This terminal backend cannot invent physical identity for text. */
     lib_key_event mapped = (lib_key_event){ .key = LIB_KEY_ENTER, .scan_code = 1u };
@@ -31,8 +32,8 @@ int main(void)
     lib_test_assert(mapped.key == 0u && mapped.scan_code == 0u);
     lib_test_assert(base_keyboard_decode(&(base_keyboard_decoder){ 0 }, &(base_keyboard_record){ BASE_KEYBOARD_TRANSITION,
             0u, BASE_LINUX_KEY_UP, 0u, 0u, 0u, 1, 1u }, &received) == BASE_KEYBOARD_EMITTED);
-    lib_test_assert(received.physical.key == LIB_KEY_UP &&
-        received.physical.scan_code == 0u);
+    lib_test_assert(received.key == LIB_KEY_UP &&
+        received.scan_code == 0u);
     check_keyboard_characters(state);
     lib_test_assert(base_keyboard_decode(&(base_keyboard_decoder){ 0 }, &(base_keyboard_record){ BASE_KEYBOARD_TRANSITION,
             0u, 0xffffu, 0u, 0u, 0u, 1, 1u }, &received) == BASE_KEYBOARD_UNMAPPED);

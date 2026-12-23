@@ -14,12 +14,13 @@ static lib_bool capture_event(void *opaque, const kvm_input_event *event)
     capture *c = opaque;
     if (++c->attempts == c->reject_at) return LIB_FALSE;
     lib_test_assert(c->count < 256);
-    if (event->type == KVM_EVENT_KEY) {
+    if (event->type == KVM_EVENT_KEY && event->data.key.key) {
         lib_test_assert(event->data.key.key == 'A' || event->data.key.key == 'B');
         lib_test_assert(event->data.key.scan_code == (event->data.key.key == 'A' ? 0x1eu : 0x30u));
         lib_test_assert(event->data.key.flags == 0 && event->data.key.modifiers == 0);
-    } else if (event->type == KVM_EVENT_TEXT) {
-        lib_test_assert(event->data.text.scalar == 0x1f600 || event->data.text.scalar == 0x4e00);
+    } else if (event->type == KVM_EVENT_KEY) {
+        lib_test_assert(!event->data.key.scalar || event->data.key.scalar == 0x1f600 ||
+            event->data.key.scalar == 0x4e00 || event->data.key.scalar == 'a');
     } else lib_test_assert(event->type == KVM_EVENT_INPUT_RESET);
 
     c->events[c->count] = *event;

@@ -3,12 +3,6 @@
 #include "kvm/console/console.h"
 #include "lib/types/atomic_interface.h"
 
-static lib_bool kvm_console_emit_normalized(void *context, const kvm_input_event *event)
-{
-    kvm_console *console = context;
-    return kvm_component_emit(&console->base, event);
-}
-
 void kvm_console_receive_event(void *context,
     const lib_console_event *event)
 {
@@ -20,10 +14,11 @@ void kvm_console_receive_event(void *context,
             LIB_MEMORY_ORDER_ACQUIRE) != 0)
         return;
     if (event->kind == LIB_CONSOLE_EVENT_INPUT_RESET) {
+        console->keyboard = (base_keyboard_decoder){0};
         if (console->previous_mouse_valid) {
             input.type = KVM_EVENT_MOUSE;
             input.data.mouse.relative = LIB_TRUE;
-            (void)kvm_console_emit_normalized(console, &input);
+            (void)kvm_component_emit(&console->base, &input);
         }
         if (!kvm_component_reset_input(&console->base)) return;
         console->previous_mouse_valid = LIB_FALSE;
@@ -35,8 +30,9 @@ void kvm_console_receive_event(void *context,
     } else if (event->kind == LIB_CONSOLE_EVENT_IO_FAILURE) {
         kvm_component_fail(&console->base, LIB_STATUS_IO_ERROR);
     } else if (event->kind == LIB_CONSOLE_EVENT_RAW_KEY) {
-        (void)kvm_keyboard_submit_input(&console->base.hotkey_matcher, &event->value.raw_key,
-            kvm_console_emit_normalized, console);
+        input.type = KVM_EVENT_KEY;
+        base_keyboard_decode_console(&console->keyboard, &event->value.raw_key, &input.data.key);
+        (void)kvm_component_emit(&console->base, &input);
     } else if (event->kind == LIB_CONSOLE_EVENT_RAW_MOUSE) {
         const lib_console_raw_mouse *mouse = &event->value.raw_mouse;
 
@@ -56,7 +52,7 @@ void kvm_console_receive_event(void *context,
         input.data.mouse.wheel_y = mouse->wheel_y;
         input.data.mouse.buttons = mouse->buttons;
         input.data.mouse.double_click = mouse->double_click;
-        (void)kvm_console_emit_normalized(console, &input);
+        (void)kvm_component_emit(&console->base, &input);
     }
 }
 

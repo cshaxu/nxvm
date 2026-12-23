@@ -12,8 +12,7 @@ static lib_win32_bool LIB_WIN32_WINAPI failed_read(lib_win32_handle input, lib_w
 { (void)input; (void)bytes; (void)length; (void)read; (void)reserved; return LIB_WIN32_FALSE; }
 static lib_win32_input_record records[7];
 static lib_u32 record_count, record_index, raw_count;
-static lib_u32 raw_unicode[16], raw_repeat[16];
-static lib_key_input raw_keys[16];
+static lib_key_record raw_keys[16];
 static lib_console_raw_mouse raw_mouse;
 static lib_win32_bool LIB_WIN32_WINAPI read_wide(lib_win32_handle input, lib_win32_input_record *record, lib_win32_dword length, lib_win32_lpdword read)
 {
@@ -46,9 +45,7 @@ static void receive(void *context, const lib_console_event *event)
     }
     if (event->kind == LIB_CONSOLE_EVENT_RAW_KEY) {
         lib_test_assert(raw_count < 16);
-        raw_keys[raw_count] = event->value.raw_key;
-        raw_repeat[raw_count] = event->value.raw_key.repeat_count;
-        raw_unicode[raw_count++] = event->value.raw_key.scalar;
+        raw_keys[raw_count++] = event->value.raw_key;
         return;
     }
     lib_test_assert(event->kind == LIB_CONSOLE_EVENT_IO_FAILURE);
@@ -104,29 +101,27 @@ int main(void)
     records[5].EventType = records[6].EventType = LIB_WIN32_WINDOW_BUFFER_SIZE_EVENT;
     record_count = 7;
     console_broker_reader(&backend);
-    lib_test_assert(record_index == 7 && raw_count == 4 && failures == 3 && redraws == 1);
-    lib_test_assert(raw_unicode[0] == 0x4e00 && raw_repeat[0] == 5);
-    lib_test_assert(raw_unicode[1] == 0x1f600 && raw_unicode[2] == 0);
-    lib_test_assert(raw_repeat[1] == 1 && raw_repeat[2] == 1);
-    lib_test_assert(raw_repeat[3] == 1 && !raw_keys[2].physical.pressed);
-    lib_test_assert(raw_keys[3].physical.key == LIB_KEY_CONTROL &&
-        raw_keys[3].physical.flags == LIB_KEY_FLAG_EXTENDED &&
-        raw_keys[3].physical.scan_code == 0x1d && raw_keys[3].physical.modifiers == LIB_KEY_MODIFIER_CONTROL);
-    /* A binding reset discards an incomplete UTF-16 prefix in the producer,
-     * never exposing either half to a public Console sink. */
+    lib_test_assert(record_index == 7 && raw_count == 5 && failures == 3 && redraws == 1);
+    for (lib_u32 i = 0; i < raw_count; ++i) {
+        const lib_win32_key_event_record *key = &records[i].Event.KeyEvent;
+        lib_test_assert(raw_keys[i].utf16 == key->uChar.UnicodeChar &&
+            raw_keys[i].repeat_count == key->wRepeatCount &&
+            raw_keys[i].pressed == (key->bKeyDown != 0) &&
+            raw_keys[i].virtual_key == key->wVirtualKeyCode &&
+            raw_keys[i].scan_code == key->wVirtualScanCode &&
+            raw_keys[i].control_state == key->dwControlKeyState);
+    }
     lib_win32_key_event_record key = {0};
-    key.bKeyDown = LIB_WIN32_TRUE; key.wRepeatCount = 2;
-    key.uChar.UnicodeChar = 0xd83d;
+    key.bKeyDown = LIB_WIN32_TRUE;
+    key.wRepeatCount = 1;
+    key.wVirtualKeyCode = ' ';
+    key.wVirtualScanCode = 0x39;
+    key.uChar.UnicodeChar = 0x20;
     lib_test_assert(console_broker_emit_key(&backend, &key) == LIB_STATUS_OK);
-    lib_test_assert(raw_count == 4);
+    key.uChar.UnicodeChar = 0x3000;
+    lib_test_assert(console_broker_emit_key(&backend, &key) == LIB_STATUS_OK);
+    lib_test_assert(raw_count == 7 && raw_keys[5].utf16 == 0x20 && raw_keys[6].utf16 == 0x3000);
     lib_test_assert(console_broker_emit_input_reset(&backend) == LIB_STATUS_OK);
-    key.uChar.UnicodeChar = 0xde00;
-    lib_test_assert(console_broker_emit_key(&backend, &key) == LIB_STATUS_OK && raw_count == 4);
-    key.uChar.UnicodeChar = 0xd83d;
-    lib_test_assert(console_broker_emit_key(&backend, &key) == LIB_STATUS_OK);
-    key.uChar.UnicodeChar = 0xde00;
-    lib_test_assert(console_broker_emit_key(&backend, &key) == LIB_STATUS_OK);
-    lib_test_assert(raw_count == 5 && raw_unicode[4] == 0x1f600 && raw_repeat[4] == 2);
     lib_win32_mouse_event_record mouse = {0};
     mouse.dwMousePosition.X = 7; mouse.dwMousePosition.Y = 9;
     mouse.dwButtonState = LIB_WIN32_FROM_LEFT_1ST_BUTTON_PRESSED | LIB_WIN32_RIGHTMOST_BUTTON_PRESSED;

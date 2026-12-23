@@ -108,17 +108,19 @@ static void orphan_releases(void)
         &(kvm_hotkey_registration){ 'P', 3, "action", LIB_FALSE }) == LIB_STATUS_OK);
     kvm_hotkey_matcher_initialize(&matcher, &registry);
     lib_test_assert(submit(&matcher, &c, LIB_KEY_ENTER, 0x1c, 0, 0, LIB_FALSE));
-    lib_test_assert(c.attempts == 0 && matcher.held_count == 0);
+    lib_test_assert(c.attempts == 1 && matcher.held_count == 0 && !c.events[0].data.key.pressed);
     lib_test_assert(submit(&matcher, &c, LIB_KEY_CONTROL, 0x1d, 0, 1, LIB_TRUE));
     lib_test_assert(submit(&matcher, &c, LIB_KEY_ENTER, 0x1c, 0, 1, LIB_FALSE));
-    lib_test_assert(c.attempts == 0 && matcher.held_count == 1);
+    lib_test_assert(c.attempts == 3 && matcher.held_count == 1);
+    lib_test_assert(c.events[1].data.key.key == LIB_KEY_CONTROL && c.events[1].data.key.pressed);
+    lib_test_assert(c.events[2].data.key.key == LIB_KEY_ENTER && !c.events[2].data.key.pressed);
     lib_test_assert(submit(&matcher, &c, LIB_KEY_CONTROL, 0x1d, 0, 0, LIB_FALSE));
-    lib_test_assert(c.count == 2 && matcher.held_count == 0);
+    lib_test_assert(c.count == 4 && matcher.held_count == 0);
     lib_test_assert(submit(&matcher, &c, 'A', 0x1e, 0, 0, LIB_TRUE));
     kvm_hotkey_matcher_discard(&matcher);
     lib_u32 attempts = c.attempts;
     lib_test_assert(submit(&matcher, &c, 'A', 0x1e, 0, 0, LIB_FALSE));
-    lib_test_assert(c.attempts == attempts && matcher.held_count == 0);
+    lib_test_assert(c.attempts == attempts + 1u && matcher.held_count == 0);
     kvm_hotkey_matcher_discard(&matcher);
 }
 static lib_bool match_normalized(void *opaque, const kvm_input_event *event)
@@ -126,10 +128,10 @@ static lib_bool match_normalized(void *opaque, const kvm_input_event *event)
     void **pair = opaque;
     return kvm_hotkey_matcher_submit(pair[0], event, capture_event, pair[1], LIB_TRUE);
 }
-static void synthesis_lifetimes(void)
+static void character_lifetimes(void)
 {
-    /* Reuse the one physical ledger for both sides of all modifiers and an
-     * already-held trigger. Synthesis must release only keys it introduces. */
+    /* Textual KEY records must never acquire or release a physical identity,
+     * even when the matching trigger or either side of a modifier is held. */
     for (lib_u32 mask = 0; mask < 8; ++mask)
     for (lib_u32 side = 0; side < 8; ++side)
     for (lib_u32 trigger = 0; trigger < 2; ++trigger) {
@@ -150,13 +152,11 @@ static void synthesis_lifetimes(void)
         lib_u32 first = c.count;
         base_keyboard_record text = { .kind = BASE_KEYBOARD_CHARACTER, .utf16 = 'A', .pressed = LIB_TRUE };
         for (lib_u32 repeat = 0; repeat < 3; ++repeat)
-            lib_test_assert(kvm_keyboard_submit_record(&n, &m, &text, match_normalized, pair));
-        lib_test_assert(m.held_count == held);
+            lib_test_assert(kvm_keyboard_submit_record(&n, &text, match_normalized, pair) == BASE_KEYBOARD_EMITTED);
+        lib_test_assert(m.held_count == held && c.count == first + 3u);
         for (lib_u32 j = first; j < c.count; ++j)
-            if (c.events[j].type == KVM_EVENT_KEY && !c.events[j].data.key.pressed)
-                for (lib_u32 i = 0; i < 4; ++i)
-                    if (i == 3 ? trigger : (mask & (1u << i)))
-                        lib_test_assert(c.events[j].data.key.key != keys[i]);
+            lib_test_assert(c.events[j].type == KVM_EVENT_KEY && !c.events[j].data.key.key &&
+                c.events[j].data.key.scalar == 'A');
         for (lib_u32 i = 0; i < 4; ++i)
             if (i == 3 ? trigger : (mask & (1u << i)))
                 lib_test_assert(submit(&m, &c, keys[i], scans[i], flags[i], 0, 0));
@@ -170,9 +170,11 @@ static void synthesis_lifetimes(void)
         void *pair[] = { &m, &c };
         kvm_hotkey_matcher_initialize(&m, LIB_NULL);
         base_keyboard_record text = { .kind = BASE_KEYBOARD_CHARACTER, .utf16 = 'A', .pressed = LIB_TRUE };
-        lib_test_assert(!kvm_keyboard_submit_record(&n, &m, &text, match_normalized, pair));
+        for (lib_u32 i = 1; i < reject; ++i)
+            lib_test_assert(kvm_keyboard_submit_record(&n, &text, match_normalized, pair) == BASE_KEYBOARD_EMITTED);
+        lib_test_assert(kvm_keyboard_submit_record(&n, &text, match_normalized, pair) == BASE_KEYBOARD_REJECTED);
         lib_test_assert(m.failed && c.attempts == reject);
-        lib_test_assert(!kvm_keyboard_submit_record(&n, &m, &text, match_normalized, pair));
+        lib_test_assert(kvm_keyboard_submit_record(&n, &text, match_normalized, pair) == BASE_KEYBOARD_REJECTED);
         lib_test_assert(c.attempts == reject);
         kvm_hotkey_matcher_discard(&m);
     }
@@ -209,6 +211,6 @@ static void physical_identity(void)
 int main(void)
 {
     orphan_releases(); physical_identity(); permutations();
-    failure_paths(); synthesis_lifetimes();
+    failure_paths(); character_lifetimes();
     return 0;
 }

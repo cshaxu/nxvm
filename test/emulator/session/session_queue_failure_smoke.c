@@ -1,3 +1,4 @@
+#include "lib/base/keyboard_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "emulator/session/control.h"
@@ -51,10 +52,110 @@ static lib_status signal_event(base_sync_event *event)
 #define base_sync_event_signal signal_event
 #define lib_release release
 #define lib_allocate_zero allocate
+static lib_u8 layout_modifiers;
+static lib_bool map_scalar(lib_u32 scalar, lib_key_event *out)
+{
+    if (scalar != 'a') return LIB_FALSE;
+    *out = (lib_key_event){ .key = 'A', .scan_code = 0x1e, .modifiers = layout_modifiers };
+    return LIB_TRUE;
+}
+#define base_keyboard_map_scalar map_scalar
 #include "emulator/session/control.c"
+#undef base_keyboard_map_scalar
+
+static lib_key_event captured[24];
+static lib_u32 attempts, reject_at;
+static lib_bool capture_key(void *context, const kvm_input_event *event)
+{
+    (void)context;
+    lib_test_assert(event->type == KVM_EVENT_KEY && event->source_identity == 1u);
+    lib_test_assert(attempts < 24 && event->data.key.repeat_count == 1);
+    captured[attempts++] = event->data.key;
+    return attempts != reject_at;
+}
+
+static lib_bool dispatch(emulator_session_queue *queue, lib_key_event key)
+{
+    kvm_input_event event = { .type = KVM_EVENT_KEY, .source_identity = 1, .data.key = key };
+    attempts = 0;
+    return emulator_session_dispatch_input(queue, &event, EMULATOR_SESSION_MACHINE_RUNNING,
+        capture_key, LIB_NULL);
+}
+
+static void synthesis(void)
+{
+    emulator_session_queue queue = { 0 };
+    lib_key_event text = { .pressed = LIB_TRUE, .scalar = 'a', .repeat_count = 3 };
+    for (layout_modifiers = 0; layout_modifiers < 8; ++layout_modifiers) {
+        lib_u32 modifiers = 0;
+        for (lib_u32 i = 0; i < 3; ++i) if (layout_modifiers & (1u << i)) ++modifiers;
+        lib_test_assert(dispatch(&queue, text) && attempts == 3 * (2 * modifiers + 2));
+        lib_test_assert(captured[modifiers].key == 'A' &&
+            captured[modifiers].modifiers == layout_modifiers);
+        for (lib_u32 i = 0; i <= modifiers; ++i) {
+            lib_key_event release_key = captured[2 * modifiers + 1 - i];
+            lib_test_assert(captured[i].pressed && !release_key.pressed);
+            lib_test_assert(captured[i].key == release_key.key);
+        }
+    }
+    layout_modifiers = 7;
+    for (lib_u32 held = 0; held < 16; ++held)
+    for (lib_u32 side = 0; side < 8; ++side) {
+        lib_key_event keys[] = {
+            { .key = LIB_KEY_CONTROL, .scan_code = 0x1d, .flags = side & 1u },
+            { .key = LIB_KEY_ALT, .scan_code = 0x38, .flags = (side >> 1) & 1u },
+            { .key = LIB_KEY_SHIFT, .scan_code = side & 4 ? 0x36 : 0x2a },
+            { .key = 'A', .scan_code = 0x1e }
+        };
+        for (lib_u32 i = 0; i < 4; ++i) {
+            if (!(held & (1u << i))) continue;
+            keys[i].pressed = LIB_TRUE;
+            lib_test_assert(dispatch(&queue, keys[i]));
+        }
+        lib_size before = queue.pressed_count;
+        lib_test_assert(dispatch(&queue, text) && queue.pressed_count == before);
+        for (lib_u32 i = 0; i < 4; ++i) {
+            if (!(held & (1u << i))) continue;
+            for (lib_u32 j = 0; j < attempts; ++j)
+                if (captured[j].key == keys[i].key) lib_test_assert(i == 3 && captured[j].pressed);
+        }
+        for (lib_u32 i = 0; i < 4; ++i) {
+            if (!(held & (1u << i))) continue;
+            keys[i].pressed = LIB_FALSE;
+            lib_test_assert(dispatch(&queue, keys[i]) && attempts == 1);
+        }
+        lib_test_assert(queue.pressed_count == 0);
+    }
+    layout_modifiers = LIB_KEY_MODIFIER_SHIFT;
+    for (reject_at = 1; reject_at <= 4; ++reject_at)
+        lib_test_assert(!dispatch(&queue, text) && attempts == reject_at);
+    reject_at = 0;
+    const lib_u32 scalars[] = { 0x1f600, 0x4e00, '<' };
+    for (lib_size i = 0; i < 3; ++i) {
+        text.scalar = scalars[i];
+        lib_test_assert(dispatch(&queue, text) && attempts == 3);
+        for (lib_u32 j = 0; j < attempts; ++j)
+            lib_test_assert(!captured[j].key && captured[j].scalar == text.scalar);
+    }
+    reject_at = 1;
+    lib_test_assert(!dispatch(&queue, text) && attempts == 1);
+    reject_at = 0;
+    text.scalar = 0;
+    lib_test_assert(dispatch(&queue, text) && attempts == 0);
+    text.key = 'A';
+    text.utf16 = 'A';
+    lib_test_assert(dispatch(&queue, text) && attempts == 3 && queue.pressed_count == 1);
+    kvm_input_event reset = { .type = KVM_EVENT_INPUT_RESET, .source_identity = 1 };
+    lib_test_assert(emulator_session_dispatch_input(&queue, &reset,
+        EMULATOR_SESSION_MACHINE_RUNNING, capture_key, LIB_NULL));
+    lib_test_assert(attempts == 4 && !captured[3].pressed && !captured[3].utf16);
+    text.pressed = LIB_FALSE;
+    lib_test_assert(dispatch(&queue, text) && attempts == 0);
+}
 
 int main(void)
 {
+    synthesis();
     emulator_session_queue storage = { 0 }, *queue = &storage;
     emulator_session_event event;
     kvm_input_event key = { 0 };

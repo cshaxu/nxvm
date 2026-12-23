@@ -24,7 +24,7 @@ lib_status console_broker_finish_line(lib_console *console, lib_u32 generation,
 }
 
 lib_status console_broker_key(lib_console *console, lib_u32 generation,
-    const lib_key_input *key)
+    const lib_key_record *key)
 {
     lib_console_event event;
     event.kind = LIB_CONSOLE_EVENT_RAW_KEY;

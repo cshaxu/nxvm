@@ -56,7 +56,7 @@ typedef struct lib_console_event {
     lib_console_event_kind kind;
     lib_u32 binding_generation;
     union {
-        lib_key_input raw_key;
+        lib_key_record raw_key;
         lib_console_raw_mouse raw_mouse;
         lib_console_line line;
     } value;

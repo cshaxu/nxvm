@@ -1,5 +1,4 @@
 #include "lib/types/atomic_interface.h"
-#include "lib/types/memory_interface.h"
 #include "lib/types/process_interface.h"
 #include "lib/console-broker/win32/backend.h"
 #include "lib/types/os_text_interface.h"
@@ -10,32 +9,18 @@
  * and the broker fails closed instead of hanging the control thread. */
 #define CONSOLE_BROKER_READER_RETIRE_TIMEOUT_MS 2000u
 
-static lib_u8 console_broker_modifiers(lib_win32_dword state)
-{
-    lib_u8 modifiers = 0u;
-    if ((state & (LIB_WIN32_LEFT_CTRL_PRESSED | LIB_WIN32_RIGHT_CTRL_PRESSED)) != 0u)
-        modifiers |= LIB_KEY_MODIFIER_CONTROL;
-    if ((state & (LIB_WIN32_LEFT_ALT_PRESSED | LIB_WIN32_RIGHT_ALT_PRESSED)) != 0u)
-        modifiers |= LIB_KEY_MODIFIER_ALT;
-    if ((state & LIB_WIN32_SHIFT_PRESSED) != 0u)
-        modifiers |= LIB_KEY_MODIFIER_SHIFT;
-    return modifiers;
-}
-
 static lib_status console_broker_emit_key(console_broker_backend *backend,
     const lib_win32_key_event_record *key)
 {
-    lib_key_input input;
-    base_keyboard_record record = {
-        BASE_KEYBOARD_COMBINED, key->wVirtualScanCode, key->wVirtualKeyCode,
-        key->uChar.UnicodeChar,
-        (key->dwControlKeyState & LIB_WIN32_ENHANCED_KEY) != 0u ? LIB_KEY_FLAG_EXTENDED : 0u,
-        console_broker_modifiers(key->dwControlKeyState),
-        key->bKeyDown ? LIB_TRUE : LIB_FALSE, key->wRepeatCount };
-    if (base_keyboard_decode(&backend->keyboard, &record, &input) !=
-        BASE_KEYBOARD_EMITTED)
-        return LIB_STATUS_OK;
-    return console_broker_key(backend->console, backend->generation, &input);
+    const lib_key_record record = {
+        .control_state = key->dwControlKeyState,
+        .virtual_key = key->wVirtualKeyCode,
+        .scan_code = key->wVirtualScanCode,
+        .utf16 = key->uChar.UnicodeChar,
+        .repeat_count = key->wRepeatCount,
+        .pressed = key->bKeyDown != 0
+    };
+    return console_broker_key(backend->console, backend->generation, &record);
 }
 
 static lib_status console_broker_emit_mouse(console_broker_backend *backend,
@@ -56,7 +41,6 @@ static lib_status console_broker_emit_mouse(console_broker_backend *backend,
 
 static lib_status console_broker_emit_input_reset(console_broker_backend *backend)
 {
-    lib_memory_set(&backend->keyboard, 0, sizeof(backend->keyboard));
     return console_broker_reset(backend->console, backend->generation);
 }
 

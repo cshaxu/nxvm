@@ -51,9 +51,9 @@ Types declaration headers are the explicit naming exception. Consumers include t
 contract explicitly. Common scalar declarations import no platform SDK headers.
 
 Types owns neutral input definitions. Base decodes native keys and UTF-16 into neutral
-values. Console-broker publishes those values; KVM owns repetition, physical
-text synthesis and copied-event delivery. Its layout query uses the same Base
-adapter. Window message flags and key-state queries are Window-local. External
+values. Console Broker copies the original records. KVM emits one KEY per
+unconsumed Console record. Emulator Session expands guest repeats and
+projects character-only keys through the Base layout query. Window message flags and key-state queries are Window-local. External
 declarations remain types-owned; actual consumers declare OS link libraries.
 
 ## Component graph

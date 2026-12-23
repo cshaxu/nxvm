@@ -46,10 +46,9 @@ function(shared_includes file output)
         shared_reject("Unauthorized Console binding consumer: ${file}")
     endif()
     if(normalized MATCHES "input_adapter_interface[.]h" AND
-       NOT file MATCHES "^src/lib/(base/input[.]h|console-broker/win32/backend[.]h)$" AND
+       NOT file MATCHES "^src/lib/base/input[.]h$" AND
        (NOT DEFINED shared_adapter OR NOT file MATCHES "${shared_adapter}") AND
-       NOT file MATCHES "^test/lib/base/keyboard_character_interface[.]h$" AND
-       (NOT DEFINED shared_adapter_test OR NOT file MATCHES "${shared_adapter_test}"))
+       NOT file MATCHES "^test/lib/base/keyboard_character_interface[.]h$")
         shared_reject("Unauthorized Base input adapter consumer: ${file}")
     endif()
     set(${output} "${headers}" PARENT_SCOPE)

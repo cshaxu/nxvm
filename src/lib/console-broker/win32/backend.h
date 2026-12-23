@@ -8,7 +8,6 @@
 #include "lib/types/os_sync_interface.h"
 #include "lib/console-broker/console_backend.h"
 #include "lib/base/sync_interface.h"
-#include "lib/base/input_adapter_interface.h"
 #include "lib/types/os_console_interface.h"
 
 struct console_broker_backend {
@@ -35,7 +34,6 @@ struct console_broker_backend {
     lib_console *console;
     console_broker_mode mode;
     lib_u32 generation;
-    base_keyboard_decoder keyboard;
     /* Reader cannot take output_lock: replacement joins it under that lock. */
     lib_atomic_i32 redraw_pending;
     lib_u32 previous_palette[16u];

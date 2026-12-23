@@ -5,6 +5,7 @@
 
 void test_display_setup(void);
 console_broker *test_display_monitor(lib_console *cooked);
+void test_display_key(console_broker *broker, lib_u16 unit);
 void test_display_frame(console_broker *broker);
 void test_display_restored(void);
 void test_display_shutdown(void);

@@ -6,7 +6,7 @@
 
 static void check_keyboard_characters(base_keyboard_decoder decoder)
 {
-    lib_key_input input;
+    lib_key_event input;
     base_keyboard_record record = { .kind = BASE_KEYBOARD_CHARACTER, .utf16 = 0xd83d, .repeat_count = 1 };
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_CONSUMED);
     lib_test_assert(!input.scalar);
@@ -50,7 +50,7 @@ static void check_keyboard_characters(base_keyboard_decoder decoder)
             base_keyboard_result result=base_keyboard_decode(&decoder,&record,&input);
             if(result==BASE_KEYBOARD_EMITTED) {
                 lib_test_assert(input.scalar==cases[n].scalar);
-                ++characters; repeats+=input.repeat_count;
+                ++characters; repeats+=input.repeat_count ? input.repeat_count : 1u;
             }
         }
         lib_test_assert(characters==cases[n].characters && repeats==cases[n].repeats_total);

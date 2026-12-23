@@ -20,7 +20,8 @@ typedef struct kvm_hotkey_registry {
 typedef enum kvm_hotkey_key_state {
     KVM_HOTKEY_PENDING,
     KVM_HOTKEY_DELIVERED,
-    KVM_HOTKEY_CONSUMED
+    KVM_HOTKEY_CONSUMED,
+    KVM_HOTKEY_REPEAT /* Pending record only, no separate held key. */
 } kvm_hotkey_key_state;
 
 typedef struct kvm_hotkey_held_key {
@@ -47,7 +48,9 @@ void kvm_hotkey_matcher_initialize(kvm_hotkey_matcher *matcher,
     const kvm_hotkey_registry *registry);
 /* Submit and discard require an initialized matcher. Submit requires event and sink.
  * Emits ordinary events and matched KVM_EVENT_HOTKEY values through sink.
- * Repeats retain their original disposition; delivered makes retain breaks.
+ * Immediate triggers honor make counts (zero means one). Release triggers
+ * emit once per press. Delivered makes retain their breaks.
+ * KEY preserves pending repeats, unmapped units and unmatched breaks.
  * Failure is terminal until discard; no partial replay is retried.
  * allow_replay is captured on the first make, not refreshed by repeats.
  * False suppresses only delayed ordinary make replay, never chord matching
@@ -56,9 +59,5 @@ lib_bool kvm_hotkey_matcher_submit(kvm_hotkey_matcher *matcher,
     const kvm_input_event *event, kvm_input_sink sink, void *context,
     lib_bool allow_replay);
 void kvm_hotkey_matcher_discard(kvm_hotkey_matcher *matcher);
-/* Borrowed until the next submit/discard. Includes either physical side of a
- * modifier; synthesis must not release a key already owned by this ledger. */
-const kvm_input_event *kvm_hotkey_matcher_held_key(
-    const kvm_hotkey_matcher *matcher, lib_key key);
 
 #endif

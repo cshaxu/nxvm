@@ -120,7 +120,7 @@ static void check_input_reset(void)
 static lib_bool receive_text(void *context, const kvm_input_event *event)
 {
     lib_u32 *calls = context;
-    lib_test_assert(event->type == KVM_EVENT_TEXT && event->data.text.scalar == 0x4e2du);
+    lib_test_assert(event->type == KVM_EVENT_KEY && event->data.key.scalar == 0x4e2du);
     lib_test_assert(event->source_identity == 17u);
     return ++*calls == 1u;
 }
@@ -130,9 +130,10 @@ static void check_text(void)
     emulator_session_queue q = { 0 };
     kvm_input_event event = { 0 };
     lib_u32 calls = 0u;
-    event.type = KVM_EVENT_TEXT;
+    event.type = KVM_EVENT_KEY;
     event.source_identity = 17u;
-    event.data.text.scalar = 0x4e2du;
+    event.data.key.pressed = LIB_TRUE;
+    event.data.key.scalar = 0x4e2du;
     lib_test_assert(emulator_session_dispatch_input(&q, &event, EMULATOR_SESSION_MACHINE_PAUSED, receive_text, &calls));
     lib_test_assert(emulator_session_dispatch_input(&q, &event, EMULATOR_SESSION_MACHINE_STOPPED, receive_text, &calls));
     lib_test_assert(calls == 0u);

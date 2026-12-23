@@ -45,8 +45,9 @@ saved preference before creation is reported to Session. The control thread
 owns the selection, lifecycle and frame deduplication. Native producers
 must quiesce before the callback context or publisher is released.
 
-Session forwards TEXT through the same running-only input sink as MOUSE,
-without a held-key entry; character support belongs to the machine adapter.
+Session expands KEY repeats for the running guest. When only a scalar is
+available, Session queries the Base layout and releases only keys introduced
+by that character. Unmapped scalars remain KEY with zero physical key.
 The publisher requests the fixed Console explanation on the first graphics
 frame after text or run invalidation. Subsequent graphics publications
 retain that immutable Console frame for redraw and reattachment.

@@ -396,6 +396,58 @@ void test_display_shutdown(void)
     lib_test_assert(lib_win32_free_console());
 }
 
+/* Only this fixture owns CONIN$. Its reader double never drains the queue. */
+void test_display_key(console_broker *broker, lib_u16 unit)
+{
+    lib_win32_key_event_record key = {0};
+    key.bKeyDown = LIB_WIN32_TRUE;
+    key.wVirtualKeyCode = ' ';
+    key.wVirtualScanCode = 0x39;
+    key.wRepeatCount = 3;
+    key.uChar.UnicodeChar = unit;
+    lib_test_assert(console_broker_emit_key(broker->backend, &key) == LIB_STATUS_OK);
+}
+
+static void queue_key(lib_win32_handle input, char key)
+{
+    lib_win32_input_record record = { .EventType = LIB_WIN32_KEY_EVENT };
+    lib_win32_dword written;
+    record.Event.KeyEvent.bKeyDown = LIB_WIN32_TRUE;
+    record.Event.KeyEvent.wRepeatCount = 1;
+    record.Event.KeyEvent.wVirtualKeyCode = key;
+    record.Event.KeyEvent.uChar.AsciiChar = key;
+    lib_test_assert(lib_win32_write_console_input_a(input, &record, 1, &written) && written == 1);
+}
+
+static void expect_clean_input(lib_win32_handle input)
+{
+    lib_win32_input_record record;
+    lib_win32_dword count;
+    queue_key(input, 'N');
+    do {
+        lib_test_assert(lib_win32_read_console_input_w(input, &record, 1, &count) && count == 1);
+    } while (record.EventType != LIB_WIN32_KEY_EVENT);
+    lib_test_assert(record.Event.KeyEvent.wVirtualKeyCode == 'N');
+}
+
+static void on_retired(void *input, const lib_console_event *event)
+{
+    lib_test_assert(event->kind == LIB_CONSOLE_EVENT_INPUT_RESET);
+    expect_clean_input(input);
+    queue_key(input, 'G'); /* Arrives after retirement but before activation. */
+}
+
+static void check_handoff(console_broker *broker, lib_console *old, lib_console *next,
+    console_broker_mode mode)
+{
+    lib_win32_handle input = broker->backend->input;
+    lib_console_set_event_sink(old, on_retired, input);
+    queue_key(input, 'O');
+    lib_test_assert(console_broker_replace(broker, old, next, mode) == LIB_STATUS_OK);
+    lib_console_set_event_sink(old, LIB_NULL, LIB_NULL);
+    expect_clean_input(input);
+}
+
 static void expect_focus(const char *steps)
 {
     focus_steps = steps;
@@ -509,7 +561,7 @@ void test_display_setup(void)
                 broker->current.mode == CONSOLE_BROKER_RAW_EVENTS && broker->current.generation == generation);
             expect_display(&raw_display);
         }
-        lib_test_assert(console_broker_replace(broker, raw, cooked, CONSOLE_BROKER_COOKED_LINES) == 0);
+        check_handoff(broker, raw, cooked, CONSOLE_BROKER_COOKED_LINES);
         expect_display(&before);
     }
     lib_test_assert(lib_console_write_text(cooked, "ok\r\n\r\nMonitor> ", 15) == 0);
@@ -524,11 +576,11 @@ void test_display_setup(void)
             lib_test_assert(after.cells[row * after.columns + x].Char.UnicodeChar == ' ');
     }
     /* Same-mode binding does not clear text, move the cursor or switch screens. */
-    lib_test_assert(console_broker_replace(broker, cooked, other, CONSOLE_BROKER_COOKED_LINES) == 0);
+    check_handoff(broker, cooked, other, CONSOLE_BROKER_COOKED_LINES);
     expect_display(&after);
-    lib_test_assert(console_broker_replace(broker, other, raw, CONSOLE_BROKER_RAW_EVENTS) == 0);
+    check_handoff(broker, other, raw, CONSOLE_BROKER_RAW_EVENTS);
     lib_test_assert(lib_console_write_text_frame(raw, &frame) == 0);
-    lib_test_assert(console_broker_replace(broker, raw, other, CONSOLE_BROKER_RAW_EVENTS) == 0);
+    check_handoff(broker, raw, other, CONSOLE_BROKER_RAW_EVENTS);
     snapshot(&raw_display);
     lib_test_assert(raw_display.cells[0].Char.UnicodeChar == '#');
     /* The last frame is invalid after handoff, but the raw buffer still

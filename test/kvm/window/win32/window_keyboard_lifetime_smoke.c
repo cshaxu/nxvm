@@ -40,16 +40,17 @@ static void adapter_lifetime(lib_u32 scan)
     context.logic.component = &window; window_context = &context;
     lib_win32_hwnd handle = (lib_win32_hwnd)1;
     lib_win32_lparam lp = (lib_win32_lparam)scan << 16;
-    /* New source: the previous cooked reader consumed the make. */
+    /* A physical release reaches the consumer even if another owner saw the make. */
     win32_window_proc(handle, LIB_WIN32_WM_KEYUP, 'A', lp);
-    lib_test_assert(w.attempts == 0);
-    /* Reset revokes the old make; its late break belongs to neither source. */
+    lib_test_assert(w.attempts == 1 && !w.events[0].data.key.pressed);
+    w.count = w.attempts = 0;
+    /* Reset clears the ledger, but the next real break is still a record. */
     win32_window_proc(handle, LIB_WIN32_WM_KEYDOWN, 'A', lp);
     lib_test_assert(kvm_component_reset_input(&window.base));
     lib_test_assert(w.count == 2);
     lib_test_assert(w.events[1].type == KVM_EVENT_INPUT_RESET);
     win32_window_proc(handle, LIB_WIN32_WM_KEYUP, 'A', lp);
-    lib_test_assert(w.attempts == 2);
+    lib_test_assert(w.attempts == 3 && !w.events[2].data.key.pressed);
     w.count = w.attempts = 0;
     win32_window_proc(handle, LIB_WIN32_WM_KEYDOWN, 'A', lp);
     win32_window_proc(handle, LIB_WIN32_WM_KEYUP, 'A', lp);
@@ -74,16 +75,16 @@ static void adapter_lifetime(lib_u32 scan)
         win32_window_proc(handle, LIB_WIN32_WM_CHAR, unit, 0);
     }
     lib_test_assert(w.count == 1);
-    lib_test_assert(w.events[0].type == KVM_EVENT_TEXT && w.events[0].data.text.scalar == 0x1f600);
-    /* Adapters preserve counts; only the shared normalizer expands batches. */
+    lib_test_assert(w.events[0].type == KVM_EVENT_KEY && w.events[0].data.key.scalar == 0x1f600);
+    /* Preserve batch sizes through the Window. */
     w.count = w.attempts = 0;
     win32_window_proc(handle, LIB_WIN32_WM_KEYDOWN, 'A', 0x1e0004);
     win32_window_proc(handle, LIB_WIN32_WM_KEYUP, 'A', 0x1e0001);
-    lib_test_assert(w.count == 5);
-    key_sequence(&w, "AAAAA", 15u);
+    key_sequence(&w, "AA", 1u);
+    lib_test_assert(w.events[0].data.key.repeat_count == 4 && w.events[1].data.key.repeat_count == 1);
     w.count = w.attempts = 0;
     win32_window_proc(handle, LIB_WIN32_WM_CHAR, 0x4e00, 3);
-    lib_test_assert(w.count == 3);
+    lib_test_assert(w.count == 1 && w.events[0].data.key.repeat_count == 3);
     w.count = w.attempts = 0;
     win32_window_proc(handle, LIB_WIN32_WM_CHAR, 0x4e00, 1);
     /* Repetition and malformed-prefix recovery through the actual adapter.
@@ -98,23 +99,21 @@ static void adapter_lifetime(lib_u32 scan)
             {{0xdc00,0xd83d,0xde00}, {1,2,2}, 3,2,0x1f600},
             {{0xd83d,0xde00,0xd83d,0xde00}, {2,1,1,1}, 4,1,0x1f600},
             {{0xd83d,0xde00}, {0,0}, 2,1,0x1f600},
-            {{0xd800,'a'}, {2,2}, 2,4,0} /* physical 'a' pairs after bad prefix */
+            {{0xd800,'a'}, {2,2}, 2,2,'a'}
         };
         for (lib_u32 n = 0; n < sizeof(cases)/sizeof(cases[0]); ++n) {
             w.count = w.attempts = 0;
             for (lib_u32 i = 0; i < cases[n].length; ++i) {
                 win32_window_proc(handle, LIB_WIN32_WM_CHAR, cases[n].units[i], cases[n].repeats[i]);
             }
-            lib_test_assert(w.count == cases[n].expected);
+            lib_u32 total = 0;
             for (lib_u32 i = 0; i < w.count; ++i) {
-                if (cases[n].scalar)
-                    lib_test_assert(w.events[i].type == KVM_EVENT_TEXT &&
-                        w.events[i].data.text.scalar == cases[n].scalar);
-                else
-                    lib_test_assert(w.events[i].type == KVM_EVENT_KEY &&
-                        w.events[i].data.key.key == 'A' &&
-                        w.events[i].data.key.pressed == (i % 2 == 0));
+                const lib_key_event *key = &w.events[i].data.key;
+                lib_test_assert(w.events[i].type == KVM_EVENT_KEY && !key->key &&
+                    key->scalar == cases[n].scalar);
+                total += key->repeat_count ? key->repeat_count : 1u;
             }
+            lib_test_assert(total == cases[n].expected);
             lib_test_assert(context.logic.keyboard_normalizer.pending_high_surrogate == 0);
         }
     }
@@ -131,14 +130,14 @@ static void adapter_lifetime(lib_u32 scan)
     /* Malformed text does not poison the next complete pair. */
     win32_window_proc(handle, LIB_WIN32_WM_CHAR, 0xdc00, 0);
     lib_test_assert(w.count == 1);
-    w.reject_at = 3;
+    w.reject_at = 2;
     for (lib_u32 i = 0; i < 2; ++i) {
         lib_u32 unit = i ? 0xde00 : 0xd83d;
         win32_window_proc(handle, LIB_WIN32_WM_CHAR, unit, 4);
     }
     lib_test_assert(window.base.stopping);
     win32_window_proc(handle, LIB_WIN32_WM_KEYDOWN, 'B', 0x300001);
-    lib_test_assert(w.attempts == 3 && w.count == 2);
+    lib_test_assert(w.attempts == 2 && w.count == 1);
     lib_test_assert(kvm_component_destroy(&window.base) == LIB_STATUS_OK);
 }
 static void repeat_delivery_failure(void)
@@ -154,7 +153,8 @@ static void repeat_delivery_failure(void)
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     context.logic.component = &window; window_context = &context;
-    win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KEYDOWN, 'A', 0x1e0005);
+    for (lib_u32 i = 0; i < 3; ++i)
+        win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KEYDOWN, 'A', 0x1e0005);
     lib_test_assert(c.count == 2 && c.attempts == 3 && window.base.stopping);
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KEYDOWN, 'B', 0x300001);
     lib_test_assert(c.attempts == 3);

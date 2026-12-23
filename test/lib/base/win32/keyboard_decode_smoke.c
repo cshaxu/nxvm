@@ -55,40 +55,51 @@ int main(void)
             .flags = physical[i].extended ? LIB_KEY_FLAG_EXTENDED : 0u,
             .pressed = LIB_TRUE, .repeat_count = 3u
         };
-        lib_key_input neutral;
+        lib_key_event neutral;
         lib_test_assert(base_keyboard_decode(&decoder, &native, &neutral) ==
             BASE_KEYBOARD_EMITTED);
-        lib_test_assert(neutral.physical.key == physical[i].key && neutral.scalar == 0u &&
-            neutral.physical.scan_code == physical[i].scan &&
-            neutral.physical.flags == native.flags && neutral.repeat_count == 3u);
+        lib_test_assert(neutral.key == physical[i].key && neutral.scalar == 0u &&
+            neutral.scan_code == physical[i].scan &&
+            neutral.flags == native.flags && neutral.repeat_count == 3u);
         native.pressed = LIB_FALSE;
         lib_test_assert(base_keyboard_decode(&decoder, &native, &neutral) ==
             BASE_KEYBOARD_EMITTED);
-        lib_test_assert(!neutral.physical.pressed && neutral.repeat_count == 1u);
+        lib_test_assert(!neutral.pressed && neutral.repeat_count == 3u);
     }
     base_keyboard_decoder decoder = {0};
-    lib_key_input input;
+    lib_key_event input;
+    const lib_key_record console = {
+        .virtual_key = LIB_WIN32_KEY_CONTROL, .scan_code = 0xe01d,
+        .control_state = LIB_KEY_STATE_RIGHT_CONTROL | LIB_KEY_STATE_LEFT_ALT |
+            LIB_KEY_STATE_EXTENDED | LIB_KEY_STATE_NUM_LOCK | LIB_KEY_STATE_CAPS_LOCK,
+        .pressed = LIB_TRUE, .utf16 = 0x3000
+    };
+    base_keyboard_decode_console(&decoder, &console, &input);
+    lib_test_assert(input.key == LIB_KEY_CONTROL && input.scan_code == 0x1d &&
+        input.modifiers == (LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT) &&
+        input.flags == LIB_KEY_FLAG_EXTENDED && !input.scalar && input.repeat_count == 0 &&
+        input.source_scan_code == 0xe01d && input.control_state == console.control_state);
     base_keyboard_record record = {.kind=BASE_KEYBOARD_TRANSITION,
         .key=LIB_WIN32_KEY_RETURN, .pressed=LIB_TRUE, .repeat_count=1};
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
-    lib_test_assert(input.physical.key==LIB_KEY_ENTER && input.physical.scan_code==0x1c);
+    lib_test_assert(input.key==LIB_KEY_ENTER && input.scan_code==0x1c);
     record.pressed=LIB_FALSE;
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
-    lib_test_assert(!input.physical.pressed);
+    lib_test_assert(!input.pressed);
     record=(base_keyboard_record){.kind=BASE_KEYBOARD_TRANSITION,
         .scan=0xe04d,.key=LIB_WIN32_KEY_RIGHT,.flags=LIB_KEY_FLAG_EXTENDED,.pressed=LIB_TRUE};
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
-    lib_test_assert(input.physical.key==LIB_KEY_RIGHT && input.physical.scan_code==0x4d &&
-        input.physical.flags == LIB_KEY_FLAG_EXTENDED);
+    lib_test_assert(input.key==LIB_KEY_RIGHT && input.scan_code==0x4d &&
+        input.flags == LIB_KEY_FLAG_EXTENDED);
     record.scan=0x4d;
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
-    lib_test_assert(input.physical.scan_code==0x4d);
+    lib_test_assert(input.scan_code==0x4d);
     record=(base_keyboard_record){.kind=BASE_KEYBOARD_TRANSITION,.key=LIB_WIN32_KEY_PACKET,.pressed=LIB_TRUE};
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_UNMAPPED);
     record.key = 0xffffu;
     record.scan = 0x1cu;
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_UNMAPPED);
-    lib_test_assert(!input.physical.key && !input.physical.scan_code);
+    lib_test_assert(!input.key && !input.scan_code);
     record.kind = BASE_KEYBOARD_COMBINED;
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_CONSUMED);
     record.utf16 = 0xdbffu;
@@ -99,7 +110,7 @@ int main(void)
     lib_test_assert(!input.scalar && decoder.pending_high_surrogate==0xdbffu);
     record.pressed = LIB_TRUE;
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
-    lib_test_assert(input.scalar==0x10ffffu && !input.physical.key && !input.physical.scan_code);
+    lib_test_assert(input.scalar==0x10ffffu && !input.key && !input.scan_code);
     check_keyboard_characters(decoder);
     return 0;
 }

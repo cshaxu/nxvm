@@ -87,14 +87,14 @@ int main(void)
     lib_console_set_event_sink(console, console_probe_event, &probe);
     event.kind = LIB_CONSOLE_EVENT_RAW_KEY;
     event.binding_generation = 7u;
-    event.value.raw_key.physical.key = 'P';
-    event.value.raw_key.physical.pressed = LIB_TRUE;
+    event.value.raw_key.virtual_key = 'P';
+    event.value.raw_key.pressed = LIB_TRUE;
     lib_test_assert(lib_console_deliver_event(console, &event) == LIB_STATUS_OK);
     lib_console_set_generation(console, 7u);
     lib_test_assert(lib_console_deliver_event(console, &event) == LIB_STATUS_OK);
     lib_test_assert(probe.events == 1u);
     lib_test_assert(probe.event.binding_generation == 7u);
-    lib_test_assert(probe.event.value.raw_key.physical.key == 'P');
+    lib_test_assert(probe.event.value.raw_key.virtual_key == 'P');
     event.binding_generation = 6u;
     lib_test_assert(probe.event.binding_generation == 7u);
     lib_test_assert(lib_console_deliver_event(console, &event) == LIB_STATUS_OK);

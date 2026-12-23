@@ -60,7 +60,7 @@ if(DEFINED owner_root)
     check_owner(console/win32/kvm_shutdown_failure_smoke.c lib/console/binding_interface.h "")
     check_owner(console/win32/kvm_console_retirement_barrier_smoke.c lib/console/binding_interface.h "")
     check_owner(console/probe.c lib/console/binding_interface.h "Unauthorized Console binding")
-    check_owner(base/keyboard_layout.c lib/base/input_adapter_interface.h "")
+    check_owner(base/keyboard_layout.c lib/base/input_adapter_interface.h "Unauthorized Base input adapter")
     check_owner(base/probe.c lib/base/input_adapter_interface.h "Unauthorized Base input adapter")
     file(WRITE "${probe}/CMakeLists.txt"
         [[target_sources(other PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../lib/console-broker/win32/display.c")]])

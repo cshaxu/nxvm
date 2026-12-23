@@ -179,8 +179,8 @@ static lib_win32_dword LIB_WIN32_WINAPI console_broker_deliver_old(void *opaque)
     lib_console_event event = { 0 };
     event.kind = LIB_CONSOLE_EVENT_RAW_KEY;
     event.binding_generation = 1u;
-    event.value.raw_key.physical.key = 'X';
-    event.value.raw_key.physical.pressed = LIB_TRUE;
+    event.value.raw_key.virtual_key = 'X';
+    event.value.raw_key.pressed = LIB_TRUE;
     lib_test_assert(lib_console_deliver_event(console, &event) == LIB_STATUS_OK);
     return 0u;
 }

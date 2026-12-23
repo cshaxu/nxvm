@@ -13,7 +13,7 @@ static lib_bool kvm_window_deliver_normalized(void *opaque,
 
     if (!kvm_window_running(context)) return LIB_FALSE;
     if (context->mode.frozen != LIB_FALSE &&
-        (event->type == KVM_EVENT_KEY || event->type == KVM_EVENT_TEXT ||
+        (event->type == KVM_EVENT_KEY ||
          event->type == KVM_EVENT_MOUSE)) return LIB_TRUE;
     return context->component->base.input_sink(
         context->component->base.input_context, event);
@@ -31,7 +31,7 @@ lib_bool kvm_window_emit_normalized(void *opaque, const kvm_input_event *event)
 base_keyboard_result kvm_window_key(kvm_window_state *state, const base_keyboard_record *record)
 {
     return kvm_keyboard_submit_record(&state->keyboard_normalizer,
-        &state->component->base.hotkey_matcher, record, kvm_window_emit_normalized, state);
+        record, kvm_window_emit_normalized, state);
 }
 
 void kvm_window_initialize(kvm_window_state *state, kvm_window *component)
