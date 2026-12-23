@@ -72,7 +72,7 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 
 ## Current M1 implementation
 
-[S25 timing](CURRENT.md#m1-t25-s25-display-and-performance) after [S24](../history/M1-T25-native.md#s24-repeated-transitions) follows [S23 VBE caller acceptance](../history/M1-T25-native.md#s23-vbe-caller-acceptance) and owner closure of the [S22 repair](../history/M1-T25-native.md#s22-release-path-audit).
+[S26 release decision](CURRENT.md#m1-t25-s26-release-decision) follows [S25 timing](../history/M1-T25-native.md#s25-installed-viewport-timing) and [S24](../history/M1-T25-native.md#s24-repeated-transitions) follows [S23 VBE caller acceptance](../history/M1-T25-native.md#s23-vbe-caller-acceptance) and owner closure of the [S22 repair](../history/M1-T25-native.md#s22-release-path-audit).
 [Joint delivery](../history/M1-T25-native.md#s19-to-s21-joint-windows-delivery)
 covers S17-S21 implementation and Windows checks. Retain the [remaining
 requirements](../proposals/m1-native-devices.md#t25-remaining-sequence),

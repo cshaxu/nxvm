@@ -78,6 +78,17 @@ structure, links and whitespace required before push.
 
 ## Active packet
 
+### M1 T25 S26 release decision
+
+Identifier Mode: Continuing after 8f1fa84fd. P1 admission, P2 reconcile
+[performance](../design/PERFORMANCE.md#t25-release-measurements),
+[S8 and remaining obligations](../proposals/m1-native-devices.md#t25-remaining-sequence)
+and S24-S25 delivery. Follow S24 authorities. Check hashes, cumulative
+scope, seven gates, failures, cleanup and remote. Reuse valid Windows
+evidence only. No other integration, media writes, control or rerun
+for a best sample. Keep T25 open on missing proof, unresolved mandatory
+faults or misses without an explicit change of acceptance.
+
 [S25 measurements](../history/M1-T25-native.md#s25-installed-viewport-timing) delivered with holds for S26.
 
 ### M1 T25 S25 display and performance
