@@ -173,16 +173,16 @@ void probe_window(linear_surface *surface)
     s.published = CreateEventW(LIB_NULL, FALSE, FALSE, LIB_NULL);
     s.ack = CreateEventW(LIB_NULL, FALSE, FALSE, LIB_NULL);
     lib_test_assert(s.wake && s.published && s.ack);
+    static const char title[] = "NXVM linear display qualification";
     const kvm_window_options options = {
-        .component = {.input_context = &s, .input_sink = sink, .failure_sink = failure},
-        .initial_title = "NXVM linear display qualification", .initial_frozen = LIB_TRUE
+        .component = {.input_context = &s, .input_sink = sink, .failure_sink = failure}
     };
     const emulator_machine_driver driver = {
         .context = &s, .reset = reset, .run = run, .request_stop = notify,
         .request_wake = notify, .set_heartbeat = heartbeat, .set_executor_callback = install,
         .deliver_input = deliver, .copy_frame = copy
     };
-    lib_test_assert(kvm_window_create(&options, &s.window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&options, title, LIB_TRUE, &s.window) == LIB_STATUS_OK);
     kvm_publisher publisher;
     lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
     s.frames = publisher.frames;
@@ -190,7 +190,7 @@ void probe_window(linear_surface *surface)
     emulator_machine_set_frame_sink(s.machine, publish, &s);
     lib_test_assert(emulator_machine_start(s.machine));
     consume(&s);
-    visible(options.initial_title, surface);
+    visible(title, surface);
     for (lib_u32 i = 0u; i < 64u; ++i) {
         const lib_u32 key = i % 4u == 0u || i % 4u == 3u ? 'F' : 'D';
         const kvm_input_event event = {.type = KVM_EVENT_KEY, .data.key.pressed = LIB_TRUE, .data.key.scalar = key};
@@ -210,7 +210,7 @@ void probe_window(linear_surface *surface)
     lib_test_assert(kvm_window_request_ack(s.window) == LIB_STATUS_OK);
     wait_event(s.ack);
     lib_test_assert(s.sequence == 82u && surface->pixels[40960] == 0xffu);
-    visible(options.initial_title, surface);
+    visible(title, surface);
     lib_test_assert(emulator_machine_shutdown(s.machine) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_destroy(s.window) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(s.machine) == LIB_STATUS_OK);
