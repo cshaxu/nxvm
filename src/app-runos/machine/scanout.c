@@ -114,39 +114,42 @@ static lib_bool packed_row(const runos_raster *view, lib_size start,
     return LIB_TRUE;
 }
 
-static lib_bool unchanged(const runos_raster *view, const kvm_window_graphics_frame *image)
+static lib_bool same_row(const runos_raster *view, lib_size y, const lib_u32 *row)
 {
-    if (!image || image->width != view->width || image->height != view->height)
-        return LIB_FALSE;
-    for (lib_size y = 0; y < view->height; ++y) {
-        const lib_u32 *row = image->pixels + y * image->stride;
-        const lib_size start = y * view->stride;
-        if (view->palette) {
-            for (lib_size x = 0; x < view->width; ++x)
-                if (row[x] != view->palette[((const lib_u8 *)view->pixels)[y * view->stride + x]]) return LIB_FALSE;
-        } else if (view->format == 16u) {
-            if (!packed_row(view, start, row, LIB_NULL)) return LIB_FALSE;
-        } else {
-            lib_u32 difference = 0;
-            for (lib_size x = 0; x < view->width; ++x)
-                difference |= view->pixels[start + x] ^ row[x];
-            if (difference & 0xffffffu) return LIB_FALSE;
-        }
+    const lib_size start = y * view->stride;
+    if (view->palette) {
+        const lib_u8 *indices = (const lib_u8 *)view->pixels + start;
+        for (lib_size x = 0; x < view->width; ++x)
+            if (row[x] != view->palette[indices[x]]) return LIB_FALSE;
+        return LIB_TRUE;
     }
-    return LIB_TRUE;
+    if (view->format == 16u) return packed_row(view, start, row, LIB_NULL);
+    lib_u32 difference = 0;
+    for (lib_size x = 0; x < view->width; ++x)
+        difference |= view->pixels[start + x] ^ row[x];
+    return !(difference & 0xffffffu);
 }
 
 lib_status runos_scanout(kvm_window_frame_storage *previous, kvm_window_frame_storage *writer,
     const runos_raster *view, lib_bool *produced)
 {
     *produced = LIB_FALSE;
-    if (unchanged(view, previous->frame.graphics)) return LIB_STATUS_OK;
-
-    lib_status status = kvm_window_frame_prepare_graphics(writer,
-        view->width, view->height, view->width);
-    if (status != LIB_STATUS_OK) return status;
+    const kvm_window_graphics_frame *image = previous->frame.graphics;
+    const lib_bool resize = !image || image->width != view->width || image->height != view->height;
     for (lib_size y = 0; y < view->height; ++y) {
-        lib_u32 *row = writer->data.graphics->pixels + y * view->width;
+        if (!resize && same_row(view, y, image->pixels + y * image->stride)) continue;
+        if (!*produced) {
+            lib_status status = kvm_window_frame_prepare_graphics(writer,
+                view->width, view->height, view->width);
+            if (status != LIB_STATUS_OK) return status;
+            if (resize) {
+                status = kvm_window_frame_prepare_graphics(previous,
+                    view->width, view->height, view->width);
+                if (status != LIB_STATUS_OK) return status;
+            }
+            *produced = LIB_TRUE;
+        }
+        lib_u32 *row = previous->data.graphics->pixels + y * view->width;
         if (view->palette) {
             const lib_u8 *indices = (const lib_u8 *)view->pixels + y * view->stride;
             for (lib_size x = 0; x < view->width; ++x) row[x] = view->palette[indices[x]];
@@ -158,13 +161,10 @@ lib_status runos_scanout(kvm_window_frame_storage *previous, kvm_window_frame_st
             for (lib_size x = 0; x < view->width; ++x) row[x] = source[x] & 0xffffffu;
         }
     }
-    /* The publisher leases its writer only during this call. Keep an
-     * exact comparison image, updated only when visible pixels change. */
-    status = kvm_window_frame_prepare_graphics(previous,
-        view->width, view->height, view->width);
-    if (status != LIB_STATUS_OK) return status;
-    lib_memory_copy(previous->data.graphics->pixels, writer->data.graphics->pixels,
-        (lib_size)view->width * view->height * sizeof(lib_u32));
-    *produced = LIB_TRUE;
+    /* Only changed rows need conversion. The leased writer can rotate,
+     * so it must always receive the entire visible image. */
+    if (*produced)
+        lib_memory_copy(writer->data.graphics->pixels, previous->data.graphics->pixels,
+            (lib_size)view->width * view->height * sizeof(lib_u32));
     return LIB_STATUS_OK;
 }

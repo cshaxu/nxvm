@@ -52,12 +52,34 @@ static void packed_colors(kvm_frame_exchange *frames)
     lib_test_assert(runos_scanout(&previous, writer, &view, &produced) == LIB_STATUS_OK && produced);
 }
 
+static void sparse_rows(kvm_frame_exchange *frames)
+{
+    lib_u32 pixels[18] = {1u, 0u, 0u, 0u, 0u, 0u, 2u, 0u, 0u, 0u, 0u, 0u, 3u};
+    const runos_raster view = {pixels, LIB_NULL, 5u, 3u, 6u, 32u};
+    lib_bool produced;
+    for (unsigned n = 0; n < 3u; ++n) {
+        pixels[6u * n + 4u] = 0xff000004u;
+        kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
+        lib_test_assert(runos_scanout(&previous, writer, &view, &produced) == LIB_STATUS_OK && produced);
+        for (unsigned y = 0; y < 3u; ++y) {
+            const lib_u32 *row = writer->frame.graphics->pixels + y * 5u;
+            lib_test_assert(row[0] == y + 1u && row[4] == (y <= n ? 4u : 0u));
+        }
+        kvm_frame_exchange_publish(frames);
+    }
+    pixels[5] = 1u;
+    pixels[16] = 4u;
+    kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
+    lib_test_assert(runos_scanout(&previous, writer, &view, &produced) == LIB_STATUS_OK && !produced);
+}
+
 int main(void)
 {
     kvm_frame_exchange *frames = LIB_NULL;
     lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
         kvm_window_frame_retire, &frames) == LIB_STATUS_OK);
     formats(frames);
+    sparse_rows(frames);
     packed_colors(frames);
     kvm_window_frame_release(&previous);
     kvm_frame_exchange_destroy(frames);

@@ -37,8 +37,7 @@ typedef struct runos_engine {
     emulator_machine *host;
     struct x86_nxvm_board_state *board;
     struct runos_power *power;
-    base_sync_event *wake;
-    base_sync_event *elapsed;
+    lib_win32_handle wake;
     lib_win32_handle timer;
     PTP_WAIT listener;
     base_sync_event *transition;

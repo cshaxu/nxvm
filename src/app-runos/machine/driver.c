@@ -14,8 +14,7 @@ static void CALLBACK on_deadline(PTP_CALLBACK_INSTANCE instance, void *context,
     (void)listener;
     (void)result;
     runos_engine *engine = context;
-    if (engine->halted) (void)base_sync_event_signal(engine->elapsed);
-    else x86_core_machine_yield_budget(engine->core);
+    x86_core_machine_yield_budget(engine->core);
 }
 
 void runos_wake_destroy(runos_engine *engine)
@@ -23,31 +22,25 @@ void runos_wake_destroy(runos_engine *engine)
     kvm_window_frame_release(&engine->previous);
     if (engine->listener) CloseThreadpoolWait(engine->listener);
     if (engine->timer) lib_win32_close_handle(engine->timer);
-    base_sync_event_destroy(engine->elapsed);
-    base_sync_event_destroy(engine->wake);
+    if (engine->wake) lib_win32_close_handle(engine->wake);
 }
 
 lib_status runos_wake_create(runos_engine *engine)
 {
-    lib_status status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine->wake);
-    if (status != LIB_STATUS_OK) return status;
+    engine->wake = lib_win32_create_event_a(LIB_NULL, FALSE, FALSE, LIB_NULL);
+    if (!engine->wake) return LIB_STATUS_IO_ERROR;
     /* Older hosts lack CREATE_WAITABLE_TIMER_HIGH_RESOLUTION (0x02).
      * They retain the interruptible millisecond wait. */
     engine->timer = CreateWaitableTimerExW(LIB_NULL, LIB_NULL, 0x02u,
         TIMER_MODIFY_STATE | SYNCHRONIZE);
     if (!engine->timer) {
         if (GetLastError() == ERROR_INVALID_PARAMETER) return LIB_STATUS_OK;
-        status = LIB_STATUS_IO_ERROR;
     } else {
-        status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine->elapsed);
-        if (status == LIB_STATUS_OK) {
-            engine->listener = CreateThreadpoolWait(on_deadline, engine, LIB_NULL);
-            if (engine->listener) return LIB_STATUS_OK;
-            status = LIB_STATUS_IO_ERROR;
-        }
+        engine->listener = CreateThreadpoolWait(on_deadline, engine, LIB_NULL);
+        if (engine->listener) return LIB_STATUS_OK;
     }
     runos_wake_destroy(engine);
-    return status;
+    return LIB_STATUS_IO_ERROR;
 }
 
 static lib_bool arm_deadline(runos_engine *engine, lib_u32 delay_us)
@@ -56,7 +49,6 @@ static lib_bool arm_deadline(runos_engine *engine, lib_u32 delay_us)
     due.QuadPart = -(lib_i64)delay_us * 10;
     if (!SetWaitableTimer(engine->timer, &due, 0, LIB_NULL, LIB_NULL, FALSE))
         return LIB_FALSE;
-    SetThreadpoolWait(engine->listener, engine->timer, LIB_NULL);
     return LIB_TRUE;
 }
 
@@ -67,21 +59,19 @@ static void drain_deadline(runos_engine *engine)
     CancelWaitableTimer(engine->timer);
 }
 
-static base_sync_wait_result wait_halted(runos_engine *engine)
+static lib_bool wait_halted(runos_engine *engine)
 {
     const lib_u32 delay = runos_frame_wait_us(&engine->clock);
-    if (!engine->timer) return base_sync_event_wait(engine->wake, (delay + 999u) / 1000u);
-    if (!arm_deadline(engine, delay)) return BASE_SYNC_WAIT_FAULT;
-    base_sync_event *events[] = {engine->wake, engine->elapsed};
-    lib_u32 index;
-    const base_sync_wait_result wait = base_sync_wait_any(events, 2u, LIB_NULL,
-        RUNOS_MAX_WAIT_MS, &index);
-    /* Quiesce before reuse, reset or teardown. Never consume a concurrent
-     * control notification while clearing the old timer generation. */
-    drain_deadline(engine);
-    if (wait == BASE_SYNC_WAIT_SIGNALED && index == 1u) return BASE_SYNC_WAIT_TIMED_OUT;
-    if (base_sync_event_reset(engine->elapsed) != LIB_STATUS_OK) return BASE_SYNC_WAIT_FAULT;
-    return wait;
+    if (!engine->timer)
+        return lib_win32_wait_for_single_object(engine->wake, (delay + 999u) / 1000u) != LIB_WIN32_WAIT_FAILED;
+    /* The VP listener has drained. Wait directly, giving control priority
+     * when both objects are ready. Rearming clears any late timer signal. */
+    if (!arm_deadline(engine, delay)) return LIB_FALSE;
+    const lib_win32_handle events[] = {engine->wake, engine->timer};
+    const lib_u32 result = lib_win32_wait_for_multiple_objects(2u, events, FALSE, RUNOS_MAX_WAIT_MS);
+    if (result == LIB_WIN32_WAIT_FAILED) return LIB_FALSE;
+    if (result != LIB_WIN32_WAIT_OBJECT_0 + 1u) CancelWaitableTimer(engine->timer);
+    return LIB_TRUE;
 }
 
 static lib_bool failed(runos_engine *engine, const char *stage, int status,
@@ -118,7 +108,7 @@ static void request_wake(void *context)
 {
     runos_engine *engine = context;
     /* The finite wait also polls control if this notification is lost. */
-    (void)base_sync_event_signal(engine->wake);
+    (void)lib_win32_set_event(engine->wake);
     x86_core_machine_yield_budget(engine->core);
 }
 
@@ -165,9 +155,7 @@ static lib_bool run(void *context)
         engine->halted = LIB_FALSE;
     }
     if (engine->halted) {
-        const base_sync_wait_result wait = wait_halted(engine);
-        if (wait != BASE_SYNC_WAIT_SIGNALED && wait != BASE_SYNC_WAIT_TIMED_OUT)
-            return failed(engine, "halt wait", wait, LIB_NULL);
+        if (!wait_halted(engine)) return failed(engine, "halt wait", (int)GetLastError(), LIB_NULL);
         engine->halted = LIB_FALSE;
     } else {
         x86_core_machine_run_result result = {0};
@@ -187,8 +175,11 @@ static lib_bool run(void *context)
         const x86_core_machine_run_budget slice = {
             .ticks = budget_us * (RUNOS_TICKS_PER_SECOND / 1000000u)
         };
-        if (engine->timer && wake_us && !arm_deadline(engine, wake_us))
-            return failed(engine, "timer", (int)GetLastError(), LIB_NULL);
+        if (engine->timer && wake_us) {
+            if (!arm_deadline(engine, wake_us))
+                return failed(engine, "timer", (int)GetLastError(), LIB_NULL);
+            SetThreadpoolWait(engine->listener, engine->timer, LIB_NULL);
+        }
         const lib_status status = x86_core_machine_run(engine->core, slice, &result);
         if (engine->timer && wake_us) drain_deadline(engine);
         if (status == LIB_STATUS_OK && engine->power && engine->power->shutdown)
