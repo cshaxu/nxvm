@@ -49,10 +49,10 @@ lib_status runos_wake_create(runos_engine *engine)
     return status;
 }
 
-static lib_bool arm_deadline(runos_engine *engine, lib_u32 delay)
+static lib_bool arm_deadline(runos_engine *engine, lib_u32 delay_us)
 {
     LARGE_INTEGER due;
-    due.QuadPart = -(lib_i64)delay * 10000;
+    due.QuadPart = -(lib_i64)delay_us * 10;
     if (!SetWaitableTimer(engine->timer, &due, 0, LIB_NULL, LIB_NULL, FALSE))
         return LIB_FALSE;
     SetThreadpoolWait(engine->listener, engine->timer, LIB_NULL);
@@ -70,7 +70,7 @@ static base_sync_wait_result wait_halted(runos_engine *engine)
 {
     const lib_u32 delay = runos_frame_wait_ms(&engine->clock);
     if (!engine->timer) return base_sync_event_wait(engine->wake, delay);
-    if (!arm_deadline(engine, delay)) return BASE_SYNC_WAIT_FAULT;
+    if (!arm_deadline(engine, delay * 1000u)) return BASE_SYNC_WAIT_FAULT;
     base_sync_event *events[] = {engine->wake, engine->elapsed};
     lib_u32 index;
     const base_sync_wait_result wait = base_sync_wait_any(events, 2u, LIB_NULL,
@@ -176,14 +176,18 @@ static lib_bool run(void *context)
          * Core still caps individual VP entries at 1 ms. DMA, input
          * and stop yield early. Retain polling without a wake timer. */
         const lib_u32 span = engine->timer && delay ? (delay > 4u ? 4u : delay) : 1u;
+        /* A DMA write needs one real VP slice before completion. Wake a
+         * blocked VP at that same deadline, even without a display edge. */
+        const lib_bool writing = engine->ide.write_phase == RUNOS_WRITE_SLICE;
+        const lib_u32 budget_us = writing ? 100u : span * 1000u;
+        const lib_u32 wake_us = writing ? budget_us : delay * 1000u;
         const x86_core_machine_run_budget slice = {
-            .ticks = engine->ide.write_phase == RUNOS_WRITE_SLICE ?
-                RUNOS_TICKS_PER_SECOND / 10000u : span * 1000000u
+            .ticks = budget_us * (RUNOS_TICKS_PER_SECOND / 1000000u)
         };
-        if (engine->timer && delay && !arm_deadline(engine, delay))
+        if (engine->timer && wake_us && !arm_deadline(engine, wake_us))
             return failed(engine, "timer", (int)GetLastError(), LIB_NULL);
         const lib_status status = x86_core_machine_run(engine->core, slice, &result);
-        if (engine->timer && delay) drain_deadline(engine);
+        if (engine->timer && wake_us) drain_deadline(engine);
         if (status == LIB_STATUS_OK && engine->power && engine->power->shutdown)
             return emulator_machine_stop(engine->host);
         /* CF9 is the only Machine stop producer here. Core has already
