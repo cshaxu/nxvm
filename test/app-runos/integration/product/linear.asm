@@ -8,18 +8,14 @@ org 100h
     mov di,buffer
     mov dword [di],'VBE2'
     mov ax,0x4f00
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     cmp dword [di],'VESA'
     jne failed
     mov ax,0x4f15
     mov bx,1
     xor cx,cx
     xor dx,dx
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     xor al,al
     mov cx,128
     mov si,di
@@ -50,9 +46,7 @@ org 100h
     ; Distinct first and last VRAM banks, including both endpoints.
     mov ax,0x4f02
     mov bx,0x101
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     push es
     push word 0xa000
     pop es
@@ -61,9 +55,7 @@ org 100h
     mov ax,0x4f05
     xor bx,bx
     mov dx,255
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov byte [es:0xffff],0x74
     mov ax,0x4f05
     mov dx,256
@@ -121,9 +113,7 @@ org 100h
     mov bx,0x80
     mov cx,1
     mov dx,255
-    int 0x10
-    cmp ax,0x004f
-    jne failed
+    call vbe
     mov ax,0x4f09
     inc cx
     xor bx,bx
@@ -134,23 +124,17 @@ org 100h
     mov ax,0x4f09
     mov bl,1
     dec cx
-    int 0x10
-    cmp ax,0x004f
-    jne failed
+    call vbe
     cmp dword [di],0x00331122
     jne failed
     pop di
     mov ax,0x4f02
     mov bx,0xc101
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     ; The preserve flag must retain both banks when changing access.
     mov ax,0x4f02
     mov bx,0x8101
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov ax,0x4f05
     xor bx,bx
     mov dx,255
@@ -164,17 +148,13 @@ org 100h
     mov ax,0x4f04
     mov cx,15
     xor dx,dx
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     cmp bx,64
     ja failed
     mov bx,0x5000
     mov dl,1
     mov ax,0x4f04
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov ax,0x4f05
     xor bx,bx
     xor dx,dx
@@ -183,9 +163,7 @@ org 100h
     mov bx,0x5000
     mov cx,15
     mov dl,2
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov ax,0x4f05
     mov bx,0x100
     int 0x10
@@ -198,9 +176,7 @@ org 100h
     lodsw
     mov cx,ax
     mov ax,0x4f01
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     cmp word [di],0x9b
     jne failed
     cmp dword [di+40],0
@@ -212,21 +188,39 @@ org 100h
     jne failed
     cmp ax,[di+16]
     jne failed
+    ; Each banked and linear page must fit in the same 16 MiB.
+    cmp byte [di+2],7
+    jne failed
+    cmp dword [di+4],(64<<16)|64
+    jne failed
+    cmp word [di+8],0xa000
+    jne failed
+    cmp dword [di+62],150000000
+    jne failed
+    movzx ebx,word [di+20]
+    movzx eax,ax
+    imul ebx,eax
+    mov eax,0x1000000
+    xor edx,edx
+    div ebx
+    dec ax
+    cmp al,[di+29]
+    jne failed
+    cmp al,[di+52]
+    jne failed
+    cmp al,[di+53]
+    jne failed
     or cx,0x4000
     mov bx,cx
     mov ax,0x4f02
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov ax,0x4f03
     int 0x10
     cmp bx,cx
     jne failed
     mov ax,0x4f06
     mov bl,1
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     cmp bx,[di+16]
     jne failed
     cmp cx,[di+18]
@@ -238,9 +232,7 @@ org 100h
     mov cx,1
     xor bx,bx
     mov ax,0x4f09
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov dword [di],0
     mov bl,1
     mov ax,0x4f09
@@ -249,9 +241,7 @@ org 100h
     jne failed
     mov ax,0x4f01
     mov cx,0x141
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov eax,[save]
     cmp [di+40],eax
     jne failed
@@ -263,9 +253,7 @@ org 100h
     jne failed
     mov ax,0x4f02
     mov bx,0x4141
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov ax,0x4f03
     int 0x10
     cmp bx,0x4141
@@ -278,16 +266,22 @@ org 100h
     jne failed
     mov ax,0x4f02
     mov bx,0x4141
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov ax,0x4f0b
     xor bx,bx
     mov dx,0x141
-    mov ecx,40000000
-    int 0x10
-    cmp ax,0x4f
+    xor ecx,ecx
+    call vbe
+    cmp ecx,10000000
     jne failed
+    mov ax,0x4f0b
+    mov ecx,-1
+    call vbe
+    cmp ecx,150000000
+    jne failed
+    mov ax,0x4f0b
+    mov ecx,40000000
+    call vbe
     cmp ecx,40000000
     jne failed
     push di
@@ -307,9 +301,7 @@ org 100h
     mov ax,0x4f07
     mov bx,0x82
     mov ecx,800*600*4
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov ax,0x4f07
     mov bx,4
     int 0x10
@@ -324,9 +316,7 @@ org 100h
     xor cx,cx
     xor dx,dx
     mov ax,0x4f07
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov ax,0x4f06
     mov bx,3
     int 0x10
@@ -348,18 +338,14 @@ org 100h
     mov ax,0x4f06
     xor bx,bx
     mov cx,832
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     cmp bx,3328
     jne failed
     mov ax,0x4f07
     xor bx,bx
     mov cx,32
     mov dx,600
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov ax,0x4f04
     mov cx,8
     xor dx,dx
@@ -369,9 +355,7 @@ org 100h
     mov ax,0x4f04
     mov bx,save
     mov dl,1
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov ax,0x4f02
     mov bx,0x4142
     int 0x10
@@ -392,9 +376,7 @@ org 100h
     mov cx,8
     mov bx,save
     mov dl,2
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov ax,0x4f07
     mov bx,1
     int 0x10
@@ -405,9 +387,7 @@ org 100h
     ; Copy the complete ROM to writable conventional RAM for PMID.
     mov ax,0x4f0a
     xor bx,bx
-    int 0x10
-    cmp ax,0x4f
-    jne failed
+    call vbe
     mov [compat],di
     push ds
     push es
@@ -448,6 +428,11 @@ org 100h
     add edi,(832*600+32)*4
     cli
     jmp ready
+vbe:
+    int 0x10
+    cmp ax,0x4f
+    jne failed
+    ret
 failed:
     int 0x20
 ready:
