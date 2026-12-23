@@ -17,8 +17,7 @@ x64 guests. The host remains x64 Windows with WHP. First demonstrate a DOS boot,
 a preinstalled Windows 2000 Professional SP2 OEM x86 desktop, then PCI, linear graphics
 and IDE upgrades. Complete M1 with interrupt and power management, XP
 installation and performance checks on both Windows guests. Qualify Vista
-and Windows 7 in M2, then NT 3.x and 4.0 in M3. Test optional host optical
-Setup separately in M4. Win9x and Linux provide additional
+and Windows 7 in M2, then NT 3.x and 4.0 in M3. Qualify host optical boot in M2 before Vista. Win9x and Linux provide additional
 compatibility targets. Record actual version, architecture and results for
 each stage. No compatibility claim follows from a shared boot interface.
 

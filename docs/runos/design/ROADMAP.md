@@ -100,6 +100,8 @@ separate graphical progress from idle cost. Recheck the legacy profile at each e
 
 Plan separate T deliveries in dependency order, allocating IDs at admission.
 
+T31 brings host CD/DVD discovery, media changes and optical boot forward from M4.
+
 1. Vista SP2 installation, inbox first desktop, boot and recovery.
 2. Windows 7 SP1 installation, inbox first desktop, boot and recovery.
 3. NT6 WDDM display driver and display lifecycle on both guests. Verify mode changes, DWM transitions, fallback and reset. Preserve the [offline Setup gates](../etc/display-firmware.md#vista-and-windows-7).
@@ -129,8 +131,8 @@ the queue and recheck affected profiles without silently changing the HAL.
 
 ## M4 — Host integration and delivery
 
-1. Discover optical and floppy devices only when present. Verify denied
-   access, insertion, removal and guest optical Setup independently.
+1. Discover floppy devices only when present. Verify denied
+   access, insertion, removal and regress T31 optical Setup independently.
    Preserve guest service settings across host inventory changes. Test
    absent, present-empty and populated devices, removal during I/O and
    shutdown with Removable Storage automatic. Distinguish a projected

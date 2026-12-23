@@ -196,7 +196,7 @@ only inside the guest. Validate the layout on original media before
 documenting it as supported. Never infer installation from booting
 a prepared system or ask the host to mount an active guest disk.
 
-In M4 discover host optical and floppy devices only when available. No
+Discover host optical drives in M2 and floppy drives in M4 only when available. No
 fixed secondary-master assignment or bundled ISO mounter. A mounted optical
 drive still requires sector reads, ATAPI and firmware boot support. Keep a
 stable guest topology on media changes. For host directories and volume
