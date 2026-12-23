@@ -248,3 +248,69 @@ absent. RunOS retains xpdm.png and sp2check.png (260873 bytes total) in
 build/runos-device-evidence for owner review until the next hardware
 qualification. Five VHDs and original INI retained, no compression.
 Spot checks above 275 GiB. No successor admission.
+
+## S5 inbox display
+
+Corrective after 07cbe3de7, admission 58469ed92. Owner requested
+installed Overlay removal, not new Setup. Use unchanged S4 preview
+043d2cde117ad3441a5e6793c2f8a2d3515567d197f1045959400adce443aaff.
+S4 release and quality findings still apply. No code, ABI, tests or
+artifact changed. RunOS documentation only plus manual guest checks.
+
+One guest at a time, private INI, default board and memory Overlay.
+The first XP probe needed an unavailable CRT. Exited without removal
+and rebuilt against NT5 imports. For each display devnode check RunVid
+and code zero, move its OEM INF out of discovery (XP oem3, SP2 oem4),
+call DIF_REMOVE and restart Windows within that Overlay. Leave RunGuest
+installed. No replacement driver selected. XP hardware wizard dismissed,
+SP2 hardware detection visible. These are observations during fallback,
+not final statuses after a complete wizard search or clean installs.
+
+| Evidence | XP SP3 VL | 2000 SP2 OEM |
+| --- | --- | --- |
+| Loaded graphics images | vga.sys and framebuf.dll | vga.sys and vga.dll |
+| Present nodes with probe floppy | 68 | 56 |
+| CM status errors / nodes with problems | 0 / 1 | 0 / 1 |
+| Only problem | PCI 5255:0004 code 1 | PCI 5255:0004 code 1 |
+| First observed desktop | 640x480x32 | 640x480x4 |
+| EnumDisplaySettings entries | 15 | 2 |
+| CDS_TEST at 32 bpp, 800x600, 1024x768, 1920x1080 | all accepted | all rejected |
+| Actual 1280x649x32 request after host resize | BADMODE, stayed 1024x768x32 | BADMODE, stayed 640x480x4 |
+
+XP actually switched to 1024x768x32 with ChangeDisplaySettings.
+Its five enumerated 32-bit sizes also include 640x480 and 1280x1024.
+1920x1080 was preflight only. Native high color shows usable VBE
+functionality, not compliance with every VBE 3 service. SP2 did not
+offer the tested high-color modes. The host resize alone did not
+supply a matching guest desktop. RunGuest relies on the RunVid viewport
+mailslot sender. Even a separate transport cannot make Windows accept
+the rejected mode through the same API.
+
+| Screen at capture | Operations per batch | Fill ms | Scroll ms |
+| --- | ---: | ---: | ---: |
+| XP 640x480x32 | 200 | 7771 | 7641 |
+| XP 1024x768x32 | 200 | 9294 | 10805 |
+| XP after rejected resize | 200 | 8723 | 9904 |
+| SP2 640x480x4 | 8 | 101 | 1762 |
+| SP2 after rejected resize | 8 | 120 | 1883 |
+
+Guest GetTickCount around alternating white/black PatBlt 640x480
+and overlapping BitBlt 639x479 from (1,1) to (0,0), GdiFlush at
+boundaries. Shorter planar diagnostic, no FPS, matched comparison
+or host presentation claim.
+
+Local XP I386 VGA.SY_ expanded for import inspection only. Of 28
+VIDEOPRT imports two are absent in installed SP2 VIDEOPRT.SYS,
+VideoPortAllocatePool and VideoPortFreePool. All four named kernel
+imports compared were present. No drop-in transplant or binary changes.
+Keep RunVid for both profiles to meet PnP and adaptive requirements.
+
+Both monitor exits clean. Before/after SHA-256 unchanged for SP2
+6721b1aea1367ba0ff8be7b2775b5245a6a278f510e3d749c4b9234412aa4b40
+and XP 221123a0ef130ca3c80795ea524b7e2c9301be4311e6641c4e990a0435f76898.
+Five disks retained, free space spot checks above 275 GiB. Same manual
+slot cleanup as S4, inbox to runos-inbox-probe, clear_build reviewed
+and removed 24 files (4910970 bytes), both paths absent. RunOS keeps
+xp-inbox.png and sp2-inbox.png with S4 local evidence until the next
+hardware qualification. Reviewed queue order, proposal, S4 scope and
+fallback evidence. No new device support claim or successor admission.

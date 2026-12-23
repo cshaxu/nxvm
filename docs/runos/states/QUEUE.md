@@ -74,7 +74,7 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 
 [T25 closed](../history/M1-T25-native.md#t25-closure) with S28 as the final technical delivery.
 Owner accepted the [remaining evidence limits](TODO.md#t25-display-follow-up).
-[T26 S4 installed qualification](../history/M1-T26-devices.md#s4-release-evidence). T26 S5 active for inbox display. No successor admitted.
+[T26 S4 installed qualification](../history/M1-T26-devices.md#s4-release-evidence). [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed. No successor admitted.
 
 Use the [hardware acceptance plan](../history/M1-T9-execution.md#hardware-and-remaining-bottlenecks).
 Allocate each number only at entry.
@@ -126,7 +126,7 @@ S11 XP 11.826 s and SP2 14.971 s remain single observations. S12 confirmed XP S5
 
 Allocate numbers at admission.
 
-Reopened T26 [NT5 hardware recognition](../history/M1-T26-devices-proposal.md#nt5-hardware-recognition) — zero unknown devices and verified operation on Windows 2000 SP2 and XP SP3 before performance qualification.
+Closed T26 [NT5 hardware recognition](../history/M1-T26-devices-proposal.md#nt5-hardware-recognition) — zero unknown devices and verified operation with RunVid on Windows 2000 SP2 and XP SP3 before performance qualification.
 
 1. Windows 2000 and XP — paired performance trials and measured fixes. Include XP first input and SP2 APIC costs. Track [S11 residuals](../history/M1-T24-execution.md#s11-disposition).
 2. M1 acceptance — cross-guest stability, regressions, audit and delivery.

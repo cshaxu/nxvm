@@ -88,25 +88,11 @@ No scope change to active RunOS tasks. Closed by this correction.
 
 ## Status
 
-## M1 T26 S5 inbox display qualification
-
-Identifier Mode: Corrective. Owner reopens the latest closed task at
-07cbe3de7 with no successor. P1 admit, P2 report and decide.
-Follow [S4](../history/M1-T26-devices.md#s4-release-evidence) and
-[scope](../history/M1-T26-devices-proposal.md#nt5-hardware-recognition).
-Use the product guide, execution and source policy. No production, ABI,
-release or original disk change. Run the verified preview with the two
-installed Overlays serially. Remove only RunVid there, restart and check
-PnP, loaded driver, modes, arbitrary resize and drawing performance.
-Inspect both fallback paths and RunGuest dependencies. Distinguish
-inbox capability from a clean Setup claim. Assess XP portability only
-if applicable. Stop on uncertain disk isolation or space below 275 GiB.
-Report actual results and gaps, verify disk hashes, clean private slot,
-check documents, diff and remote. No distribution of guest files.
+No active T. No successor admitted.
 
 | Task | Disposition |
 | --- | --- |
-| M1 T26 | [Installed devices](../history/M1-T26-devices.md#s4-release-evidence) closed after a470a49bb. |
+| M1 T26 | [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed after admission 58469ed92. Keep RunVid. [Installed devices](../history/M1-T26-devices.md#s4-release-evidence) closed after a470a49bb. |
 | M1 T25 | [Closed](../history/M1-T25-native.md#t25-closure) by owner decision at S28. Technical evidence through 5adc921e8. [Residuals](TODO.md#t25-display-follow-up). |
 
 ## Historical packets
