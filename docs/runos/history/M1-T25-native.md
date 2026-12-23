@@ -1873,3 +1873,25 @@ Close S23 for tested callers. No fresh Setup, independent third-party
 caller qualification, exhaustive timing/pixel proof or blanket VBE
 certification. Retain S8, S17 and S20-S21 outstanding evidence and XP
 burst latency for T25.
+
+### S24 repeated transitions
+
+P1 23007387c, P2 25e4c287a, P3 9837d64c2. RunOS Windows
+run-4d58c5e4-8ea1-4cf4-8ea0-cb40921df5ea passed 30 including
+21 integrations in 35.835 s. Build 5.834, publish 0.024, tests 20.671.
+SHA-256 08b2d4515a47a2af13c2aecd3e385f46c3acc1e4c1050d03d09dd24676693e82.
+All 329 hashes and eight trees matched. No production change. One DOS
+caller (+49/-6), shared flip helper, bounded status check, no new
+layer, duplicate test registration, dependency or persistent fixture.
+guest-linear 3.00 s. Text, 12h and text each returned to 4141h.
+Rejected unaligned byte start preserved page two. Asynchronous return
+to page one reached complete status and origin zero.
+
+Audited prior handoff failure against video.c and vga_mode12_smoke.c.
+AC13h=8 during the nine-dot transition is covered. scanout.c defers
+transient unsupported capture to the next frame. driver.c reports
+persistent failure. No register dump exists for the original generic
+SP2 fault. Do not infer its identity. The earlier repeated corner was
+a taskbar. Preserve full-image and viewport checks for release. Mode
+12h exercises a VGA interface, not full Setup. No new ATI implementation
+found. Keep S17 residuals visible for the final decision.

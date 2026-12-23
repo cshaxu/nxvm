@@ -78,6 +78,8 @@ structure, links and whitespace required before push.
 
 ## Active packet
 
+[S24 delivery](../history/M1-T25-native.md#s24-repeated-transitions) closed for repeated transition tests. Preserve T25 holds.
+
 ### M1 T25 S24 display reliability and interoperability
 
 Identifier Mode: Continuing after 038513b7e. Owner approves S24 to S26.
