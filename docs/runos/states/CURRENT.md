@@ -92,6 +92,9 @@ deployment, frozen edits, Linux or control runs. Report actual effects,
 gaps, timing, size, cleanup and remote. Block unsupported claims,
 failures and lost coverage. S8 and S17 reliability holds remain distinct.
 
+S23 closed after 31f5d6f6c. See [S23 VBE caller acceptance](../history/M1-T25-native.md#s23-vbe-caller-acceptance).
+T25 remains open. No next S admitted.
+
 ### Prior disposition
 
 Owner closed S22 after f0d01fdac. Resumed after NXVM peer synchronization.

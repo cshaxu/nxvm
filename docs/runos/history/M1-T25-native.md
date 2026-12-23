@@ -1825,3 +1825,51 @@ Start, shutdown, remaining display evidence and causal attribution.
 Owner accepted stopping S22 after f0d01fdac. Suspend T25 during NXVM
 peer synchronization. This does not certify the missed performance
 thresholds or close the remaining T25 display obligations.
+
+### S23 VBE caller acceptance
+
+P1 f6be95e1f, P2 cad6d7189, P3 31f5d6f6c. Windows RunOS delivery
+run-6b80bbc0-069f-437e-ba77-f7b9a78257bb passed 30 including all 21
+integrations, 34.235 s wall, 5.641 build, 0.027 publish, 20.013 tests.
+Preview 772828 bytes unchanged in length, SHA-256
+7e6a07dbc22a11d3cc77b9db432bd31662c00b88cd3546ad22730ebcea1336c8.
+Eight pinned trees and 329 hashes matched.
+
+DOS guest-linear passed in 2.86 s. Scope per VBE Core 3.0
+[specification](https://pdos.csail.mit.edu/6.828/2012/readings/hardware/vbe3.pdf).
+
+| Function | Observed in the guest |
+| --- | --- |
+| 00-03 | VESA reply, all 13 mode descriptions and banked/linear set/get, pitch, capacity, preserve, VGA return and reentry |
+| 04 | Combined save/restore bank, corrupt extension rejected before mode change, pitch and origin restored |
+| 05 | Real WinFuncPtr set/get added and called in every banked mode. First and last bank, PCI decode off, invalid bank, linear INT returns 034F |
+| 06-07 | Pitch rounding, maximum, overflow, XY and retrace byte flip, status and origin. Stereo unsupported |
+| 08-09 | Six-bit DAC, range and BGR round trip, last entry and compatibility palette read through PMID |
+| 0A | Independent RAM copy of window, palette and retrace start routines. Bank alias and changed start verified |
+| PMID | Checksum before relocation, selectors, init, mode list and info, pitch, extension state, banked set, linear restore and display origin |
+| 0B | Clock bounds and custom CRTC mode request |
+| DDC and NT5 | EDID header and checksum, register transport and matching framebuffer address |
+
+Both installed disks booted serially in Overlay with the published
+binary. Mouse capture, 824x616 final image and power off passed. First
+sample matching the last full client image hash in each observation
+window, ms at 96 DPI. Single observations include guest repaint and
+incidental desktop changes. They do not isolate firmware latency.
+
+| Guest | Drag | Maximize | Restore | Full | Window | Burst |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | 71.20 | 129.00 | 153.75 | 113.72 | 82.40 | 989.35 |
+| SP2 | 73.95 | 81.64 | 74.98 | 82.26 | 81.74 | 79.71 |
+
+Whole scripted sessions including observation waits took 32.763 and
+52.162 s. No boot or shutdown speed claim. Ten temporary files removed,
+slot verified empty, 276.64 GiB free. Seven checks: no speculative
+guards or new dependencies, bank entry reuses INT body, one shared
+protected caller macro, explicit selector and FAT chain layout,
+timings above and existing matching guest fixture extended. Firmware
++22/-3 lines and tests +126/-41. No driver or disk update.
+
+Close S23 for tested callers. No fresh Setup, independent third-party
+caller qualification, exhaustive timing/pixel proof or blanket VBE
+certification. Retain S8, S17 and S20-S21 outstanding evidence and XP
+burst latency for T25.
