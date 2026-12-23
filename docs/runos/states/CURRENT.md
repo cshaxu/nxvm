@@ -98,7 +98,30 @@ verification required. Closed by this documentation change only.
 
 ## Status
 
-M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. [T31 host optical](../history/M2-T31-optical.md) closed. No active task.
+M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. [T31 host optical](../history/M2-T31-optical.md) S1 closed. T31 resumed.
+
+## Active packet
+
+### M2 T31 S2 host optical identity
+
+| Field | Brief |
+| --- | --- |
+| Identifier Mode | Corrective after T31 S1 at 783126e1f1. |
+| Admission And Approval | Owner requested transparent optical mapping including USB. Preserve S1 evidence. |
+| Objective | Distinguish optical devices from media and persist transport identity across rescans. |
+| Non-goals | No ISO parser, host disks, floppy discovery, guest drive letters, guest driver or new configuration. No Vista install. |
+| Reference Baseline | T31 S1 preview and stock NT5 INF matches. |
+| Candidate Proposal | [Optical](../proposals/m2-optical.md). |
+| Files And ABI Surface | RunOS storage, board, machine, product and matching tests. Keep shared ABI and frozen packages. |
+| Applicable Rules | RunOS reading set, source and five-disk policy, shared architecture, coding, documentation and execution. |
+| Verification | Development probes then one cached Windows RunOS delivery, only RunOS integrations. Serial NT5 Overlay and Vista optical boot. |
+| Expected Markers | Distinct devices, stable assignments, no raw disk projection. |
+| Asset Needs | Local x86 Vista DVD mounted by Windows. Five disks unchanged. Keep 275 GiB free. |
+| Reporting Requirements | Screens, timing, coverage, size, eight areas, release and remote. |
+| Stop Conditions | Unsafe host writes, identity drift, missing functional proof or unowned residue. |
+| Exit Criteria | Host enumeration and binding tests, retained device and boot coverage at integrated delivery. |
+| Original Owner Request | Map host transports transparently including USB. Owner tests a physical USB optical drive later. |
+| Similar-Issue Sweep | Check diskless launch, resets, removal, drive selection, stale IRQ, transfer bounds and release. |
 
 ## Earlier deliveries
 

@@ -8,3 +8,19 @@ independent. Verify no optical device, PIO, DMA, sense, reset, disc changes,
 NT5 file reads and Vista x86 El Torito boot. Preserve the five disks.
 
 P1 admission, P2 receiver, checks and preview, P3 evidence and closure.
+
+## Transport correction after S1
+
+S2 discover by device and bus. S3 share the read-only MMC engine.
+S4 qualify multi-target SCSI. S5 qualify USB OHCI and optical bulk-only
+transport with connect, removal and reinsertion. S6 integrated delivery
+after code completion. Keep stock optical boot. Reuse the known PCI IDE
+path for compatibility when a bus is unavailable, disclose differences.
+No generic USB passthrough. Keep host writes and tray commands local.
+Exercise virtual media on NT5 before owner physical USB verification.
+
+Local read-only inspection of original SP2 OEM and XP SP3 x86 setup
+media found PCI class 0101, 0C0310 and USB class 08 subclasses 02, 05,
+06 protocol 50, GenCdRom and TXTSETUP.SIF symc8xx match 1000:000F.
+Host virtual DVD PnP IDs were SCSI under MsVhdHba. These are discovery
+facts, not controller qualification. No files or code imported.
