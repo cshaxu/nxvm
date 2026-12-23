@@ -85,3 +85,42 @@ no frame work, matching unit and native coverage. RunOS source +44/-26,
 UI +3, preview +559 bytes. Test slots retain CTest metadata. No added
 disks or scratch copies. Keep receipts and caches. Free 279.85 GiB.
 P10 closes S3 and T27 without admitting a successor.
+
+## S4 guest power-off exit
+
+Corrective reopening after S3. The owner superseded the S1 interactive
+shutdown prompt and authorized the bounded Emulator Session exception.
+RunOS requests exit only after confirmed APM or ACPI S5 stop. Session
+honors that result before rearming the monitor. Initial stop, pause,
+window close, reboot and error retain their behavior. Redirected
+diagnostics retain their command protocol. No configuration change.
+
+- b0607734ca runos M1 T27 S4 P1: Admit automatic exit after guest power off
+- 018a10a85e Shared M1 T27 S4 P2: Honor runtime exit requests after machine stop
+- e7a9d1f9c1 NXVM M1 T27 S4 P3: Pin the authorized Emulator Session exit change
+- 40f3038062 NXVM M1 T27 S4 P4: Publish PC receivers with the verified Session change
+- 225e600c31 MyNES M1 T27 S4 P5: Publish both Windows Session receivers
+- 08de0ba675 MyRaidenII M1 T27 S4 P6: Publish both Windows Session receivers
+- e256e179e4 runos M1 T27 S4 P7: Exit interactive RunOS on confirmed guest power off and publish preview
+
+Windows Large run-269c09f4-f15d-416d-aaef-3729fbeceae7 passed 1436 obligations
+in 101 batches, 1353 JUnit cases. Includes both Session monitor widths
+and all 21 RunOS integrations, no foreign integrations. Total 113.285 s,
+build 15.325 s, tests 85.352 s, publication 0.381 s. Published 17 Windows
+receivers and RunOS preview. RunOS source +5/-5, Session +5/-1,
+preview unchanged in size at 770168 bytes.
+
+Release EXE, no arguments, serial private desktops with installed
+Overlay disks. Start menu to shutdown dialog checked visually.
+Confirmation key down to process exit includes guest shutdown.
+XP SP3 3.609 s, Windows 2000 SP2 20.515 s. Both returned zero
+without monitor input. Both source disk hashes unchanged. One sample
+each, no boot or performance improvement claim.
+
+Seven checks covered one authoritative power signal, product policy
+separate from Session, reuse of the existing result and teardown,
+one terminal branch, explicit state names, no polling or frame cost,
+and matching Session smoke plus product shutdown coverage. Only the
+two authorized Emulator trees changed. Probe, captures and slot removed,
+five original disks retained, 278.88 GiB free. Keep receipts and
+incremental caches. P8 closes S4 and T27 without a successor.

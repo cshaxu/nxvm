@@ -86,32 +86,13 @@ Only this status file changes. Require four documentation gates, RunOS
 check, diff, remote and unrestricted NXVM selection on the next build.
 No scope change to active RunOS tasks. Closed by this correction.
 
-## Active packet
-
-### M1 T27 S4 guest power-off exit
-
-Identifier Mode: Corrective. Owner reopens after S3, no successor.
-Read RunOS guide, queue, T27 history, roadmap, goal, architecture, UI,
-source policy, performance, contributing and shared execution, documentation,
-architecture and coding rules. P1 admission, P2 authorized Shared Session
-runtime exit and test with manifests, P3 NXVM freeze pin, then affected
-owner releases and RunOS implementation, evidence and closure in order.
-Exit only on confirmed guest power off. Preserve pause, reboot, error,
-monitor quit and orderly cleanup. No new configuration or media edits.
-Windows Large once after implementation with affected releases, RunOS-only
-integration, seven quality checks and installed SP2 and XP Overlay shutdown
-through normal menus. Stop on leakage, regression, missing proof or below
-275 GiB free. RunOS owns build/current/runos/t27s4/slot-0, one probe at a
-time, under 64 MiB, 120 seconds without progress maximum. Release and
-clean after each child exits. Verify remote and clean tree before closure.
-
 ## Status
 
-T27 S4 active. No successor admitted. Retain original historical records.
+No active T. No successor admitted. Retain original historical records.
 
 | Task | Disposition |
 | --- | --- |
-| M1 T27 | [Interactive console](../history/M1-T27-console.md) S3 closed after f30f12127. |
+| M1 T27 | [Interactive console](../history/M1-T27-console.md) S4 closed after e256e179e4. |
 | M1 T26 | [RunVBE S6](../history/M1-T26-devices.md#s6-runvbe-identity) closed after 140a6ce90. [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed after admission 58469ed92. [Installed devices](../history/M1-T26-devices.md#s4-release-evidence) closed after a470a49bb. |
 | M1 T25 | [Closed](../history/M1-T25-native.md#t25-closure) by owner decision at S28. Technical evidence through 5adc921e8. [Residuals](TODO.md#t25-display-follow-up). |
 
