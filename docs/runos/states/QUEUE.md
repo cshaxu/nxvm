@@ -130,7 +130,7 @@ Closed T26 [NT5 hardware recognition](../history/M1-T26-devices-proposal.md#nt5-
 
 Closed T28 with [S2 input synchronization](../history/M1-T28-performance.md#s2-closure) after S1 [paired performance](../history/M1-T28-performance.md#t28-disposition). Carry the timing limits to acceptance.
 
-1. M1 acceptance — cross-guest stability, regressions, audit and delivery.
+Active [T29 S1 milestone acceptance](CURRENT.md#m1-t29-s1-milestone-acceptance) — cross-guest stability, regressions, audit and delivery.
 
 See the [roadmap](../design/ROADMAP.md) for M2 Vista and Windows 7 including a separate host GPU T, M3 early NT, M4 integration and independent Win9x driver work.
 These milestones remain roadmap work.
