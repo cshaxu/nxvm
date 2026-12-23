@@ -94,7 +94,7 @@ int main(void)
     write_fixture("mynes-invalid-fixture.nes", invalid, sizeof(invalid));
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_make_driver(driver, &emulator_driver) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&machine, &emulator_driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&emulator_driver, &machine) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &reset_completed) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, note_state, reset_completed);
     lib_test_assert(emulator_machine_set_removable_media(machine, FIXTURE_PATH,

@@ -43,7 +43,7 @@ int main(void)
     lib_test_assert(machine_driver_create(&composition->driver,
         &(machine_driver_options){0}) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_make_driver(composition->driver, &driver) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&machine, &driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, &machine) == LIB_STATUS_OK);
     lib_test_assert(app_composition_bind_machine(composition, machine) == LIB_STATUS_OK);
     lib_memory_copy(composition->battery_path, "previous.sav", sizeof("previous.sav"));
 

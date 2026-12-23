@@ -120,7 +120,7 @@ int main(void)
         lib_u64 saved;
         lib_test_assert(machine_driver_create(&driver, &(machine_driver_options){.text_output = text != 0u}) == LIB_STATUS_OK);
         lib_test_assert(machine_driver_make_driver(driver, &binding) == LIB_STATUS_OK);
-        lib_test_assert(emulator_machine_create(&machine, &binding) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_create(&binding, &machine) == LIB_STATUS_OK);
         lib_test_assert(emulator_machine_set_removable_media(machine, "mynes-snapshot.nes", LIB_STORAGE_MEDIUM_READONLY));
         lib_test_assert(emulator_machine_reset(machine));
         wait_state(machine, EMULATOR_MACHINE_PAUSED);

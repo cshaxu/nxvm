@@ -259,7 +259,7 @@ int main(void)
     lib_test_assert(machine_driver_create(&fixture.driver, &(machine_driver_options){
                                                    .text_output = LIB_TRUE}) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_make_driver(fixture.driver, &driver) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&fixture.machine, &driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, &fixture.machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_set_removable_media(fixture.machine, FIXTURE_PATH,
                                               LIB_STORAGE_MEDIUM_READONLY));
     app_command_initialize(&fixture.command, fixture.machine, LIB_TRUE);
@@ -267,7 +267,7 @@ int main(void)
         .console_control = LIB_TRUE,
         .machine = fixture.machine,
         .command = {.context = &fixture.command, .open = app_command_open, .reject_line = app_command_reject_line, .submit_line = app_command_submit_line, .handle_hotkey = app_command_handle_hotkey, .note_runtime = app_command_note_runtime}};
-    lib_test_assert(emulator_session_create(&fixture.session, &session_options) == LIB_STATUS_OK);
+    lib_test_assert(emulator_session_create(&session_options, &fixture.session) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(fixture.machine, state_sink, &fixture);
     emulator_machine_set_frame_sink(fixture.machine, frame_sink, &fixture);
     state_sink(&fixture, EMULATOR_MACHINE_STOPPED,
@@ -283,7 +283,7 @@ int main(void)
                                      .running_window_title = "MyNes native Console smoke (Running)",
                                      .paused_window_title = "MyNes native Console smoke (Paused)",
                                      .graphics_console_status_text = "NES video requires a window."};
-    lib_test_assert(emulator_ui_create(&fixture.ui, &ui_options) == LIB_STATUS_OK);
+    lib_test_assert(emulator_ui_create(&ui_options, &fixture.ui) == LIB_STATUS_OK);
     lib_test_assert(emulator_session_bind_ui(fixture.session, fixture.ui) == LIB_STATUS_OK);
     fixture.session_thread = CreateThread(NULL, 0u, run_session, &fixture, 0u, NULL);
     lib_test_assert(fixture.session_thread != NULL);

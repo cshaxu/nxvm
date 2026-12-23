@@ -77,7 +77,7 @@ int main(void)
     write_fixture(fixture, sizeof(fixture));
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_make_driver(driver, &emulator_driver) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&machine, &emulator_driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&emulator_driver, &machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_set_removable_media(machine, FIXTURE_PATH,
         LIB_STORAGE_MEDIUM_READONLY));
     lib_test_assert(emulator_machine_reset(machine));

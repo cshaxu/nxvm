@@ -42,7 +42,7 @@ static lib_status probe(const char *path, lib_bool character)
                     .kind = BASE_KEYBOARD_CHARACTER, .utf16 = '\r',
                     .repeat_count = 1u};
                 if (kvm_keyboard_submit_record(&normalizer, LIB_NULL,
-                        driver, deliver, &record) != BASE_KEYBOARD_EMITTED) {
+                        &record, deliver, driver) != BASE_KEYBOARD_EMITTED) {
                     status = LIB_STATUS_INTERNAL_ERROR;
                     goto done;
                 }
