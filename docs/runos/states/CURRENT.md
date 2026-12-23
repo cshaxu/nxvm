@@ -86,39 +86,13 @@ Only this status file changes. Require four documentation gates, RunOS
 check, diff, remote and unrestricted NXVM selection on the next build.
 No scope change to active RunOS tasks. Closed by this correction.
 
-## Active packet
-
-### M1 T29 S1 milestone acceptance
-
-Identifier Mode: New. Owner approved after T28 S2 at 1114b48f67.
-Read RunOS guide, Current, Queue, TODO, roadmap, goal, architecture,
-UI, coding, performance, source and media policy, shared architecture,
-coding, execution and document rules and CONTRIBUTING. Map T6 through
-T28 to M1 exits. Reuse accepted evidence and T28 installed checks for
-unchanged paths. Preserve limitations. No new hardware, guest edits,
-comparison group, independent Setup, Linux or M2 admission.
-
-P1 admission, P2 RunOS preview, P3 review and milestone disposition.
-One Windows Large via tools/delivery.cmd app runos with the trusted
-T28 baseline. Require x64 preview identity, links, eight units,
-governance and all 21 RunOS integrations including real DOS and SP2,
-input, graphics, disk bounds, control, reset and failure cleanup.
-Compare preview to T28 S2 outside build metadata. If changed beyond
-that, verify affected installed paths directly. Check current XP boot,
-menu, pause, resume and shutdown by direct observation or unchanged
-release proof. Use accepted T28 time and resource bounds for history.
-No new speed claim. Rerun only diagnosed failed or invalid evidence.
-Use canonical RunOS workspaces, five disks, Overlay and 275 GiB floor.
-Reserve 3 GiB for automatic fixtures, 120 s no progress for manual
-checks. Verify cleanup, seven gates, scope and remote. Block on
-missing functional proof, unexplained regression or unsafe storage.
-
 ## Status
 
-T29 S1 active. M1 remains open.
+M1 closed. No active task. M2 remains unallocated.
 
 | Task | Disposition |
 | --- | --- |
+| M1 T29 | [Milestone acceptance](../history/M1-T29-acceptance.md) S1 closed after c4737b8659. |
 | M1 T28 | [S2 input synchronization](../history/M1-T28-performance.md#s2-closure) closed after c90b9dde9a. [Paired NT5 performance](../history/M1-T28-performance.md#t28-disposition) S1 closed after ca966cea5b. |
 | M1 T27 | [Interactive console](../history/M1-T27-console.md) S5 closed after T612 b86b0593ff. |
 | M1 T26 | [RunVBE S6](../history/M1-T26-devices.md#s6-runvbe-identity) closed after 140a6ce90. [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed after admission 58469ed92. [Installed devices](../history/M1-T26-devices.md#s4-release-evidence) closed after a470a49bb. |

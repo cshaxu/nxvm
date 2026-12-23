@@ -70,11 +70,11 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 [PCI resources](../history/M1-T10-pci.md) accepted at T10.
 [Linear display](../history/M1-T11-display.md) accepted at T11.
 
-## Current M1 implementation
+## M1 implementation record
 
 [T25 closed](../history/M1-T25-native.md#t25-closure) with S28 as the final technical delivery.
 Owner accepted the [remaining evidence limits](TODO.md#t25-display-follow-up).
-[T26 S4 installed qualification](../history/M1-T26-devices.md#s4-release-evidence). [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed. [T26 S6 RunVBE](../history/M1-T26-devices.md#s6-runvbe-identity) closed. [T27 interface](../history/M1-T27-console.md) S2 versioned banner closed. S3 initial fullscreen closed. S4 guest power-off exit closed. S5 unified exit closed. Paired performance admitted as T28.
+[T26 S4 installed qualification](../history/M1-T26-devices.md#s4-release-evidence). [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed. [T26 S6 RunVBE](../history/M1-T26-devices.md#s6-runvbe-identity) closed. [T27 interface](../history/M1-T27-console.md) S2 versioned banner closed. S3 initial fullscreen closed. S4 guest power-off exit closed. S5 unified exit closed. Paired performance closed in T28.
 
 Use the [hardware acceptance plan](../history/M1-T9-execution.md#hardware-and-remaining-bottlenecks).
 Allocate each number only at entry.
@@ -82,7 +82,7 @@ Allocate each number only at entry.
 [T12 closed](../history/M1-T12-ide.md#s8-acceptance). DMA, LBA48 and the
 [App layout migration](../history/M1-T12-ide.md#s6-acceptance) are complete.
 
-### M1 candidates after T12
+### M1 deliveries after T12
 
 After T601 the owner authorized continuous M1 execution starting with T13.
 Admit one T at a time after the preceding exit. Allocate numbers at entry.
@@ -130,7 +130,7 @@ Closed T26 [NT5 hardware recognition](../history/M1-T26-devices-proposal.md#nt5-
 
 Closed T28 with [S2 input synchronization](../history/M1-T28-performance.md#s2-closure) after S1 [paired performance](../history/M1-T28-performance.md#t28-disposition). Carry the timing limits to acceptance.
 
-Active [T29 S1 milestone acceptance](CURRENT.md#m1-t29-s1-milestone-acceptance) — cross-guest stability, regressions, audit and delivery.
+Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 awaits admission.
 
 See the [roadmap](../design/ROADMAP.md) for M2 Vista and Windows 7 including a separate host GPU T, M3 early NT, M4 integration and independent Win9x driver work.
 These milestones remain roadmap work.

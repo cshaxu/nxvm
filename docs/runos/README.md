@@ -28,6 +28,8 @@ and the [reuse proposal](proposals/shared-reuse.md) before selecting a Board.
 [App checks](#app-checks) · [Supporting records](etc/README.md) ·
 [Proposals](proposals/README.md) · [History](history/README.md)
 
+[M1 acceptance and limits](history/M1-T29-acceptance.md) cover DOS, Windows 2000 SP2 and XP SP3.
+
 ## Preview delivery
 
 Every implementation round publishes a directly runnable x64 WHP preview
@@ -36,7 +38,7 @@ at [assets/runos/runos.exe](../../assets/runos/runos.exe) with the current
 identity, architecture, dependencies, functionality and SHA-256 before
 acceptance. Track replacements in Git. Record the unchanged verified hash
 if inputs are unchanged. Never substitute a test harness. This preview
-is separate from the 19 formal artifacts. Keep the task audit at T closure.
+is separate from the 17 formal artifacts. Keep the task audit at T closure.
 
 ## App checks
 

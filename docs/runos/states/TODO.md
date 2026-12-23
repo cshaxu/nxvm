@@ -44,10 +44,18 @@ release gate. Keep the following limits visible at their next trigger.
   checks stand. No exhaustive matrix is required for this release.
 - At the next normal NT5 installation observe Setup VGA through the
   current firmware handoff. No independent Setup claim for this build.
-- During paired performance work record per-action viewport latency
+- For future viewport changes record per-action viewport latency
   distributions, CPU, drops and sample counts. On visible stale shutdown
   content correlate guest pixels, scanout and the last published frame.
 
 ## T26 startup observations
 
 On another [SP2 pre-graphics stall](../history/M1-T26-devices.md#failure-record-and-review) capture VP location, timer and IRQ progress before reset. Record host termination source on another C000013A. Keep these observations distinct from the T25 Machine error and never pool interrupted runs with cold boot passes.
+
+## M1 performance follow-up
+
+Use the [T29 scorecard](../history/M1-T29-acceptance.md#scorecard-and-seven-gates)
+when an input, scheduling or display change next requires qualification.
+Retain the SP2 second right-click observation separately from left-click
+dismissal. Compare signed-in idle, XP first click and cold start only
+with like media, dwell, focus, endpoints and host load.

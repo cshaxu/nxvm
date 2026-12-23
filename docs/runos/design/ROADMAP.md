@@ -46,8 +46,8 @@ before queueing later work and allocate identifiers at admission.
 
 ### M1 after T12
 
-Proceed in order under continuous M1 authorization. [T12 closure](../history/M1-T12-ide.md#s8-acceptance)
-does not close M1. Retain the frozen eight and shared Machine contract.
+M1 closed at [T29](../history/M1-T29-acceptance.md). [T12 closure](../history/M1-T12-ide.md#s8-acceptance)
+covered storage. Retain the ten frozen trees and shared Machine contract.
 Apply the [per-task performance checks](PERFORMANCE.md#m1-performance-acceptance-after-t12)
 at each exit, including legacy timer cost, idle CPU and device scheduling.
 
@@ -88,10 +88,10 @@ separate graphical progress from idle cost. Recheck the legacy profile at each e
    See [follow-up conditions](../states/TODO.md#t25-display-follow-up).
 10. **[T26 NT5 device recognition](../history/M1-T26-devices.md#s4-release-evidence).** Both installed profiles qualified.
 11. **[T27 interactive console](../history/M1-T27-console.md).** Keep Window help and guest text separate.
-12. **Windows 2000 and XP performance.** Use [matched trials](PERFORMANCE.md#qualification-gates)
+12. **[T28 Windows 2000 and XP performance](../history/M1-T28-performance.md).** Use [matched trials](PERFORMANCE.md#qualification-gates)
    per guest for CPU, RAM, storage, display, idle and interaction.
    Isolate bottlenecks, remeasure fixes and publish remaining limits.
-13. **M1 acceptance.** Recheck DOS and both Windows profiles, stability,
+13. **[T29 M1 acceptance](../history/M1-T29-acceptance.md).** Recheck DOS and both Windows profiles, stability,
    timekeeping, controls, disk integrity and recovery. Reconcile evidence
    and all seven review gates, verify the manual preview and document gaps.
    Block closure on missing required guest checks or unexplained regressions.
