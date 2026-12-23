@@ -1,3 +1,4 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "lib/types/test_interface.h"
@@ -73,7 +74,9 @@ int main(void)
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &f.running) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &f.paused) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &f.finished) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&driver, &machine) == LIB_STATUS_OK);
+    kvm_publisher publisher;
+    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &machine) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, state, &f);
     lib_test_assert(emulator_machine_start(machine));
     lib_test_assert(base_sync_event_wait(f.running, 5000u) == BASE_SYNC_WAIT_SIGNALED);
@@ -92,6 +95,7 @@ int main(void)
     lib_test_assert(emulator_machine_stop(machine));
     lib_test_assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+    kvm_publisher_dispose(&publisher);
     base_sync_event_destroy(f.finished); base_sync_event_destroy(f.paused);
     base_sync_event_destroy(f.running); base_sync_event_destroy(f.wake);
     base_sync_event_destroy(f.gate);

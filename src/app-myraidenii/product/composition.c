@@ -153,8 +153,8 @@ static lib_status myraidenii_product_configure_ui(void *opaque,
         sizeof(composition->graphics_console_status));
     if (status != LIB_STATUS_OK) return status;
     kvm_hotkey_registry_initialize(&hotkeys);
-    if (kvm_hotkey_registry_register(&hotkeys, BASE_KEY_ESCAPE, 0u,
-            "pause-toggle") != LIB_STATUS_OK)
+    if (kvm_hotkey_registry_register(&hotkeys,
+        &(kvm_hotkey_registration){BASE_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
         return LIB_STATUS_INTERNAL_ERROR;
     *out_options = (emulator_ui_options){
         .hotkeys = hotkeys,

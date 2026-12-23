@@ -213,10 +213,10 @@ void kvm_hotkey_registry_initialize(kvm_hotkey_registry *registry)
 }
 
 lib_status kvm_hotkey_registry_register(kvm_hotkey_registry *registry,
-    base_key key, lib_u8 modifiers, const char *identifier)
+    const kvm_hotkey_registration *binding)
 {
-    if (registry == LIB_NULL || identifier == LIB_NULL || key != BASE_KEY_ESCAPE ||
-        modifiers != 0u || lib_text_compare(identifier, "pause-toggle") != 0)
+    if (!registry || !binding || binding->key != BASE_KEY_ESCAPE || binding->on_release ||
+        binding->modifiers != 0u || lib_text_compare((const char *)binding->identifier, "pause-toggle") != 0)
         return LIB_STATUS_INVALID_ARGUMENT;
     registry->count = 1u;
     return LIB_STATUS_OK;
