@@ -225,7 +225,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     driver.frame_published = runos_print_frame;
     emulator_machine *host;
     status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine.transition);
-    if (status == LIB_STATUS_OK) status = emulator_machine_create(&host, &driver);
+    if (status == LIB_STATUS_OK) status = emulator_machine_create(&driver, &host);
     if (status == LIB_STATUS_OK) {
         emulator_machine_set_state_sink(host, notify_transition, &engine);
         lib_c_printf("Commands (press Enter): prefix : for guest line (24 chars), blank sends Enter, a send A, m move mouse, p pause + stats, r resume, b reboot, q quit.\n");

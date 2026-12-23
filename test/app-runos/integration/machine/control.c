@@ -186,7 +186,7 @@ static void exercise(lib_bool halt, lib_bool audit)
         lib_test_assert(driver.reset(&engine) && !engine.failure[0]);
     }
     emulator_machine *host;
-    lib_test_assert(emulator_machine_create(&host, &driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, &host) == LIB_STATUS_OK);
     controls(host, &engine, halt, audit);
     lib_test_assert(emulator_machine_destroy(host) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_destroy(engine.core) == LIB_STATUS_OK);

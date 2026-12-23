@@ -97,8 +97,8 @@ int main(void)
     pacing();
     keyboard_pacing();
     kvm_frame_exchange *frames;
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage),
-        kvm_window_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire, &frames) == LIB_STATUS_OK);
     capture(frames, LIB_TRUE);
     capture(frames, LIB_FALSE);
     pixels[0] = 0xff000000u;

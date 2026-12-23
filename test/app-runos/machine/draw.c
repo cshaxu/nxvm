@@ -53,8 +53,8 @@ static void packed_colors(kvm_frame_exchange *frames)
 int main(void)
 {
     kvm_frame_exchange *frames = LIB_NULL;
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage),
-        kvm_window_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire, &frames) == LIB_STATUS_OK);
     formats(frames);
     packed_colors(frames);
     kvm_frame_exchange_destroy(frames);
