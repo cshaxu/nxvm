@@ -78,6 +78,15 @@ structure, links and whitespace required before push.
 
 ## Active packet
 
+### M1 T25 S28 installed performance
+
+Identifier Mode: Continuing after S27 7cf238f84. P1 admit, P2 record
+XP and SP2 installed Overlay Start, early and settled S5, timeouts
+and S8 disposition on the S27 preview. Follow S24 authorities and S25
+method, S17 slot limits, 275 GiB free, five disks, Windows RunOS only.
+No controls, persistent changes or repeat full suite on identical
+inputs. Retain S26 holds where attribution or evidence is missing.
+
 ### M1 T25 S27 notification delivery
 
 [Closed](../history/M1-T25-native.md#s27-notification-delivery) after P3 3e6ae3fe0.
