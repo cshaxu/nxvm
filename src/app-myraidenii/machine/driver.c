@@ -1,4 +1,4 @@
-#include "lib/kvm-base/window_frame_interface.h"
+#include "kvm/base/window_frame_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "app-myraidenii/machine/driver_interface.h"
@@ -207,13 +207,13 @@ static void myraidenii_machine_set_executor_callback(void *context,
 
 /* Host-key policy (L1), shared by delivery and resume reconciliation. */
 static const struct {
-    base_key key;
+    lib_key key;
     myraidenii_core_board_control control;
 } myraidenii_machine_controls[] = {
-    { BASE_KEY_UP, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_UP },
-    { BASE_KEY_DOWN, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_DOWN },
-    { BASE_KEY_LEFT, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_LEFT },
-    { BASE_KEY_RIGHT, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_RIGHT },
+    { LIB_KEY_UP, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_UP },
+    { LIB_KEY_DOWN, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_DOWN },
+    { LIB_KEY_LEFT, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_LEFT },
+    { LIB_KEY_RIGHT, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_RIGHT },
     { 'Z', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_BUTTON_1 },
     { 'X', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_BUTTON_2 },
     { 'W', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_UP },
@@ -226,7 +226,7 @@ static const struct {
     { '2', MYRAIDENII_CORE_BOARD_CONTROL_START_2 },
     { '5', MYRAIDENII_CORE_BOARD_CONTROL_COIN_1 },
     { '6', MYRAIDENII_CORE_BOARD_CONTROL_COIN_2 },
-    { BASE_KEY_F2, MYRAIDENII_CORE_BOARD_CONTROL_SERVICE }
+    { LIB_KEY_F2, MYRAIDENII_CORE_BOARD_CONTROL_SERVICE }
 };
 
 lib_bool myraidenii_machine_release_inputs(emulator_machine *machine)
@@ -240,7 +240,7 @@ lib_bool myraidenii_machine_release_inputs(emulator_machine *machine)
     return LIB_TRUE;
 }
 
-static lib_bool myraidenii_machine_control_for_key(base_key key,
+static lib_bool myraidenii_machine_control_for_key(lib_key key,
     myraidenii_core_board_control *out_control)
 {
     if (out_control == LIB_NULL) return LIB_FALSE;

@@ -4,7 +4,7 @@
 
 #include "emulator/product/composition_interface.h"
 #include "emulator/product/monitor_interface.h"
-#include "lib/kvm-base/hotkey_interface.h"
+#include "kvm/base/hotkey_interface.h"
 #include "lib/audio/pcm/stream_interface.h"
 #include "app-myraidenii/core/audio_interface.h"
 #include "app-myraidenii/core/board_interface.h"
@@ -116,7 +116,7 @@ static lib_status myraidenii_product_configure_control(void *opaque,
     if (composition == LIB_NULL || emulator == LIB_NULL || out_options == LIB_NULL ||
         composition->config == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    if (composition->config->display != EMULATOR_UI_WINDOW)
+    if (composition->config->display != KVM_SESSION_WINDOW)
         return LIB_STATUS_UNSUPPORTED;
     composition->monitor = (emulator_product_monitor_provider){
         .context = composition,
@@ -135,7 +135,7 @@ static lib_status myraidenii_product_configure_control(void *opaque,
 }
 
 static lib_status myraidenii_product_configure_ui(void *opaque,
-    emulator_ui_options *out_options)
+    emulator_presentation_options *out_options)
 {
     myraidenii_product_composition *composition = opaque;
     kvm_hotkey_registry hotkeys;
@@ -154,9 +154,9 @@ static lib_status myraidenii_product_configure_ui(void *opaque,
     if (status != LIB_STATUS_OK) return status;
     kvm_hotkey_registry_initialize(&hotkeys);
     if (kvm_hotkey_registry_register(&hotkeys,
-        &(kvm_hotkey_registration){BASE_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
+        &(kvm_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
         return LIB_STATUS_INTERNAL_ERROR;
-    *out_options = (emulator_ui_options){
+    *out_options = (emulator_presentation_options){
         .hotkeys = hotkeys,
         .running_window_title = composition->running_window_title,
         .paused_window_title = composition->paused_window_title,
@@ -209,7 +209,7 @@ lib_i32 myraidenii_product_run(const myraidenii_product_config *config, const ch
     lib_status status;
 
     if (config == LIB_NULL) return 1;
-    if (config->display != EMULATOR_UI_WINDOW) {
+    if (config->display != KVM_SESSION_WINDOW) {
         lib_c_fprintf(lib_c_stderr, "Console display is not supported; set display=window in myraidenii.ini.\n");
         return 1;
     }

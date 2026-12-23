@@ -25,7 +25,7 @@ static myraidenii_core_board_control control_last;
 static lib_bool control_pressed;
 static lib_u32 queued_count;
 static lib_u32 queue_fail_at = LIB_UINT32_MAX;
-static base_key queued_keys[17];
+static lib_key queued_keys[17];
 static lib_u64 clock_ms;
 static lib_u64 guest_ticks;
 static lib_u32 slept_ms;
@@ -221,13 +221,13 @@ int main(void)
     lib_bool produced = LIB_FALSE;
     kvm_input_event event = {0};
     const struct {
-        base_key key;
+        lib_key key;
         myraidenii_core_board_control control;
     } mappings[] = {
-        {BASE_KEY_UP, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_UP},
-        {BASE_KEY_DOWN, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_DOWN},
-        {BASE_KEY_LEFT, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_LEFT},
-        {BASE_KEY_RIGHT, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_RIGHT},
+        {LIB_KEY_UP, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_UP},
+        {LIB_KEY_DOWN, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_DOWN},
+        {LIB_KEY_LEFT, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_LEFT},
+        {LIB_KEY_RIGHT, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_RIGHT},
         {'Z', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_BUTTON_1},
         {'X', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_BUTTON_2},
         {'W', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_UP},
@@ -240,7 +240,7 @@ int main(void)
         {'2', MYRAIDENII_CORE_BOARD_CONTROL_START_2},
         {'5', MYRAIDENII_CORE_BOARD_CONTROL_COIN_1},
         {'6', MYRAIDENII_CORE_BOARD_CONTROL_COIN_2},
-        {BASE_KEY_F2, MYRAIDENII_CORE_BOARD_CONTROL_SERVICE}
+        {LIB_KEY_F2, MYRAIDENII_CORE_BOARD_CONTROL_SERVICE}
     };
     const myraidenii_core_board *board = (const myraidenii_core_board *)(lib_uptr)1u;
 

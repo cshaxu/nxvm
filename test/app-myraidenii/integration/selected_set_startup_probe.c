@@ -1,7 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
-#include "lib/base/input_interface.h"
+#include "lib/types/input_interface.h"
 #include "app-myraidenii/core/board_interface.h"
 #include "lib/audio/pcm/stream_interface.h"
 #include "app-myraidenii/machine/configuration_interface.h"
@@ -84,7 +84,7 @@ static lib_bool myraidenii_startup_parse_arguments(lib_i32 argument_count, char 
 }
 
 static lib_status myraidenii_startup_set_control(const emulator_machine_driver *driver,
-    base_key key, lib_bool pressed)
+    lib_key key, lib_bool pressed)
 {
     kvm_input_event event = {0};
 

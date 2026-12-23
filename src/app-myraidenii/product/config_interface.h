@@ -1,7 +1,7 @@
 #ifndef MYRAIDENII_PRODUCT_CONFIG_INTERFACE_H
 #define MYRAIDENII_PRODUCT_CONFIG_INTERFACE_H
 
-#include "emulator/ui/ui_interface.h"
+#include "emulator/session/presentation_interface.h"
 #include "lib/types/scalar_interface.h"
 #include "app-myraidenii/machine/configuration_interface.h"
 
@@ -15,7 +15,7 @@ typedef struct myraidenii_product_config {
      * from the executable name or process working directory. */
     lib_u8 ini_directory[MYRAIDENII_PRODUCT_PATH_CAPACITY];
     lib_u8 image_paths[MYRAIDENII_MACHINE_IMAGE_COUNT][MYRAIDENII_PRODUCT_PATH_CAPACITY];
-    emulator_ui_selection display;
+    kvm_session_selection display;
     lib_bool console_control;
 } myraidenii_product_config;
 

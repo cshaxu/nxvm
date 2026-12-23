@@ -215,7 +215,7 @@ void kvm_hotkey_registry_initialize(kvm_hotkey_registry *registry)
 lib_status kvm_hotkey_registry_register(kvm_hotkey_registry *registry,
     const kvm_hotkey_registration *binding)
 {
-    if (!registry || !binding || binding->key != BASE_KEY_ESCAPE || binding->on_release ||
+    if (!registry || !binding || binding->key != LIB_KEY_ESCAPE || binding->on_release ||
         binding->modifiers != 0u || lib_text_compare((const char *)binding->identifier, "pause-toggle") != 0)
         return LIB_STATUS_INVALID_ARGUMENT;
     registry->count = 1u;
@@ -251,7 +251,7 @@ lib_bool emulator_product_monitor_request_lifecycle(
 lib_i32 emulator_product_run(const emulator_product_definition *definition)
 {
     emulator_session_options control = {0};
-    emulator_ui_options ui = {0};
+    emulator_presentation_options ui = {0};
 
     hotkey_count = 0;
     lib_test_assert(definition != LIB_NULL);
@@ -324,7 +324,7 @@ static myraidenii_product_config composition_config(void)
     for (lib_size index = 0u; index < MYRAIDENII_MACHINE_IMAGE_COUNT; ++index)
         lib_c_snprintf((char *)config.image_paths[index],
             sizeof(config.image_paths[index]), "image%u.bin", (unsigned int)index);
-    config.display = EMULATOR_UI_WINDOW;
+    config.display = KVM_SESSION_WINDOW;
     config.console_control = LIB_TRUE;
     return config;
 }
@@ -371,12 +371,12 @@ int main(void)
     destroy_fails = LIB_FALSE;
     lib_test_assert(retained_machine.destroy(retained_machine.machine) == LIB_STATUS_OK);
     lib_release(retained_machine.machine);
-    config.display = EMULATOR_UI_CONSOLE;
+    config.display = KVM_SESSION_CONSOLE;
     lib_test_assert(myraidenii_product_run(&config, "stamp") == 1);
     lib_test_assert(image_load_count == 9 && image_destroy_count == 8 &&
         machine_destroy_count == 6 && board_destroy_count == 8);
     lib_test_assert(executor_releases == 8);
-    config.display = EMULATOR_UI_WINDOW;
+    config.display = KVM_SESSION_WINDOW;
     release_fails = LIB_TRUE;
     lib_test_assert(myraidenii_product_run(&config, "stamp") == 1);
     lib_test_assert(executor_live && machine_destroy_count == 6 && board_destroy_count == 8);
