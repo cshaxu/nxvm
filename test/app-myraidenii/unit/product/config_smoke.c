@@ -30,7 +30,11 @@ lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
         "sprites_4=spr4.bin\nsamples_1=pcm1.bin\nsamples_2=pcm2.bin\n";
 
     lib_test_assert(lib_text_compare(path, myraidenii_test_expected_path) == 0);
-    if (myraidenii_test_read_status != LIB_STATUS_OK) return myraidenii_test_read_status;
+    if (myraidenii_test_read_status != LIB_STATUS_OK) {
+        *out_bytes = LIB_NULL;
+        *out_byte_count = 0;
+        return myraidenii_test_read_status;
+    }
     lib_test_assert(maximum >= sizeof(text));
     *out_bytes = lib_allocate(sizeof(text));
     lib_test_assert(*out_bytes != LIB_NULL);

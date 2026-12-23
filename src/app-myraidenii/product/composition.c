@@ -157,7 +157,7 @@ static lib_status myraidenii_product_configure(void *opaque,
         &(kvm_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
         return LIB_STATUS_INTERNAL_ERROR;
     out_options->presentation = (emulator_presentation_options){
-        .kvm = {.window_input.hotkeys = hotkeys, .console_input.hotkeys = hotkeys},
+        .kvm = {.window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
         .running_window_title = composition->running_window_title,
         .paused_window_title = composition->paused_window_title,
         .graphics_console_status_text = composition->graphics_console_status};

@@ -304,8 +304,8 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
             lib_text_compare(result.text, "Input reset failed; stopping machine.\r\n") == 0);
         release_inputs_ok = LIB_TRUE;
     }
-    lib_test_assert(control.presentation.kvm.window_input.hotkeys.count == 1u &&
-        control.presentation.kvm.console_input.hotkeys.count == 1u);
+    lib_test_assert(control.presentation.kvm.window.component.hotkeys.count == 1u &&
+        control.presentation.kvm.console.hotkeys.count == 1u);
     lib_test_assert(definition->machine.bind(definition->machine.machine, LIB_NULL) == LIB_STATUS_OK);
     ++bind_count;
     if (destroy_fails || release_fails) {
