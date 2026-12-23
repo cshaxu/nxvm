@@ -1,3 +1,4 @@
+#include "emulator_machine_fixture_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/memory_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
@@ -167,7 +168,7 @@ lib_i32 test_x86_nxvm_check_display_composition(test_x86_nxvm_session_factory *c
         const lib_u64 publish_time = session->last_display_publish_milliseconds;
 
         if (x86_nxvm_machine_describe_emulator_driver(session, &driver) != LIB_STATUS_OK ||
-            emulator_machine_create(&driver, &executor) != LIB_STATUS_OK) failed = 1;
+            vm_test_emulator_machine_create(&driver, &vm_test_publisher, &executor) != LIB_STATUS_OK) failed = 1;
         else {
             failed |= x86_nxvm_machine_bind_emulator_machine(session, executor) != LIB_STATUS_OK;
             /* A ready local frame is not a frame published by this executor.
@@ -178,6 +179,7 @@ lib_i32 test_x86_nxvm_check_display_composition(test_x86_nxvm_session_factory *c
                 session->last_display_publish_milliseconds != publish_time;
             failed |= x86_nxvm_machine_bind_emulator_machine(session, LIB_NULL) != LIB_STATUS_OK;
             failed |= emulator_machine_destroy(executor) != LIB_STATUS_OK;
+            kvm_publisher_dispose(&vm_test_publisher);
         }
     }
 

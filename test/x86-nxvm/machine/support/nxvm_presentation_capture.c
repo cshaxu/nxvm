@@ -1,3 +1,4 @@
+#include "emulator_machine_fixture_interface.h"
 #include "lib/types/memory_interface.h"
 #include "nxvm_presentation_capture_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
@@ -13,7 +14,7 @@ static lib_status capture(const x86_nxvm_machine *machine)
     if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (machine->executor != LIB_NULL) {
         /* The test reader cannot enter the bound executor's display driver. */
-        if (!emulator_machine_copy_published_frame(machine->executor,
+        if (!kvm_publisher_copy_published_frame(&vm_test_publisher,
                 emulator_machine_run_generation(machine->executor), &frame))
             return LIB_STATUS_INVALID_STATE;
     } else if (x86_nxvm_machine_publish_display((x86_nxvm_machine *)machine, LIB_FALSE) !=

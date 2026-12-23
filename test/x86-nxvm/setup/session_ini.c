@@ -48,7 +48,8 @@ lib_i32 integration_ini_session_assets_present(
 
 static lib_status integration_ini_session_release(integration_ini_session *session)
 {
-    lib_status status = vm_test_emulator_machine_release(session->session, session->emulator_machine);
+    lib_status status = vm_test_emulator_machine_release(session->session,
+        session->emulator_machine, &vm_test_publisher);
     if (status != LIB_STATUS_OK) return status;
     session->emulator_machine = LIB_NULL;
     status = x86_nxvm_machine_destroy(session->session);
@@ -97,7 +98,7 @@ lib_status integration_ini_session_start(integration_ini_session *session)
     if (session->emulator_machine == LIB_NULL) {
         lib_atomic_u32_initialize(&session->paused_count, 0u);
         if (x86_nxvm_machine_describe_emulator_driver(session->session, &driver) != LIB_STATUS_OK ||
-            emulator_machine_create(&driver, &session->emulator_machine) != LIB_STATUS_OK ||
+            vm_test_emulator_machine_create(&driver, &vm_test_publisher, &session->emulator_machine) != LIB_STATUS_OK ||
             x86_nxvm_machine_bind_emulator_machine(session->session, session->emulator_machine) !=
                 LIB_STATUS_OK) return LIB_STATUS_INTERNAL_ERROR;
         emulator_machine_set_state_sink(session->emulator_machine,

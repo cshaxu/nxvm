@@ -123,8 +123,7 @@ target_link_libraries(x86-nxvm-machine-media PUBLIC types storage)
 add_library(x86-nxvm-machine-conversion STATIC machine/frame.c machine/keyboard_mapper.c
     machine/mouse_mapper.c)
 target_include_directories(x86-nxvm-machine-conversion PUBLIC ${X86_NXVM_SOURCE_ROOT})
-target_link_libraries(x86-nxvm-machine-conversion PUBLIC types kvm-base kvm-window
-    kvm-console)
+target_link_libraries(x86-nxvm-machine-conversion PUBLIC types kvm-types kvm-base)
 
 add_library(x86-nxvm-machine STATIC machine/preparation.c machine/debug.c
     machine/pc_at_preparation.c machine/executor_state.c machine/debug_adapter.c
@@ -132,7 +131,7 @@ add_library(x86-nxvm-machine STATIC machine/preparation.c machine/debug.c
     machine/fault.c machine/runner.c machine/waiting.c machine/machine_devices.c
     machine/machine_info.c)
 target_include_directories(x86-nxvm-machine PUBLIC ${X86_NXVM_SOURCE_ROOT})
-target_link_libraries(x86-nxvm-machine PUBLIC types base storage kvm-base emulator-machine
+target_link_libraries(x86-nxvm-machine PUBLIC types base storage kvm-types kvm-base emulator-machine
     x86-nxvm-machine-media x86-nxvm-machine-conversion x86-nxvm-board-base x86-core-machine-api)
 
 add_library(x86-nxvm-product-exact STATIC product/exact.c)

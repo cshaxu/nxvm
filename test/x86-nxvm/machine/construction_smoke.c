@@ -1,3 +1,4 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/test_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "x86-nxvm/machine/lifecycle.h"
@@ -210,10 +211,12 @@ static void check_floppy_lifecycle(void)
     lib_test_assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
     for (lib_size remaining = 1440u * 1024u; remaining != 0u; remaining -= sizeof(zeroes))
         lib_test_assert(lib_storage_file_writer_write(writer, zeroes, sizeof(zeroes)) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_machine_create(&runtime, &construction, &machine) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_machine_describe_emulator_driver(machine, &driver) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&driver, &executor) == LIB_STATUS_OK);
+    kvm_publisher publisher;
+    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &executor) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_machine_bind_emulator_machine(machine, executor) == LIB_STATUS_OK);
     lib_test_assert(media->query(machine->floppy[0u], &before) == X86_NXVM_BOARD_MEDIA_RESULT_OK);
     lib_test_assert(x86_nxvm_machine_insert_fdd(machine, path) == 0);
@@ -234,6 +237,7 @@ static void check_floppy_lifecycle(void)
     lib_test_assert(emulator_machine_shutdown(executor) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_machine_bind_emulator_machine(machine, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(executor) == LIB_STATUS_OK);
+    kvm_publisher_dispose(&publisher);
     lib_test_assert(x86_nxvm_machine_destroy(machine) == LIB_STATUS_OK);
     lib_test_assert(probe.released && lib_c_remove(path) == 0);
 }

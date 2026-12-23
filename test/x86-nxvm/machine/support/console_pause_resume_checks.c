@@ -26,7 +26,7 @@ lib_i32 test_x86_nxvm_check_console_pause_resume(test_x86_nxvm_session_factory *
     lib_i32 failed = 0;
 
     if (create(LIB_NULL, &session) != LIB_STATUS_OK ||
-        vm_test_emulator_machine_bind(session) != LIB_STATUS_OK ||
+        vm_test_emulator_machine_bind(session, &vm_test_publisher) != LIB_STATUS_OK ||
         vm_test_emulator_machine_state_waiter_initialize(session, &waiter) !=
             LIB_STATUS_OK ||
         x86_nxvm_machine_resume(session) != LIB_STATUS_OK ||
@@ -38,7 +38,7 @@ lib_i32 test_x86_nxvm_check_console_pause_resume(test_x86_nxvm_session_factory *
         !wait_for(session, &waiter, EMULATOR_MACHINE_RUNNING, "resume")) failed = 1;
     x86_nxvm_machine_stop(session);
     failed |= !wait_for(session, &waiter, EMULATOR_MACHINE_STOPPED, "stop");
-    vm_test_emulator_machine_unbind(session);
+    vm_test_emulator_machine_unbind(session, &vm_test_publisher);
     vm_test_emulator_machine_state_waiter_finalize(&waiter);
     failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     if (failed) return 1;

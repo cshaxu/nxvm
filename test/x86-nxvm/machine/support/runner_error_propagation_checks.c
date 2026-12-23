@@ -19,11 +19,12 @@ static lib_i32 vm_runner_reset_failure_reports_error(test_x86_nxvm_session_facto
 {
     x86_nxvm_machine *machine = LIB_NULL;
     vm_test_emulator_machine_state_waiter waiter = {0};
+    kvm_publisher publisher;
     lib_i32 succeeded = 0;
 
     if (create(LIB_NULL, &machine) !=
             LIB_STATUS_OK || machine == LIB_NULL ||
-        vm_test_emulator_machine_bind(machine) != LIB_STATUS_OK ||
+        vm_test_emulator_machine_bind(machine, &publisher) != LIB_STATUS_OK ||
         vm_test_emulator_machine_state_waiter_initialize(machine, &waiter) !=
             LIB_STATUS_OK ||
         x86_nxvm_machine_resume(machine) != LIB_STATUS_OK) goto done;
@@ -43,7 +44,7 @@ static lib_i32 vm_runner_reset_failure_reports_error(test_x86_nxvm_session_facto
 
 done:
     if (machine != LIB_NULL) {
-        vm_test_emulator_machine_unbind(machine);
+        vm_test_emulator_machine_unbind(machine, &publisher);
         succeeded = vm_test_runner_reject_reset(LIB_NULL) == LIB_STATUS_OK && succeeded;
         succeeded = x86_nxvm_machine_destroy(machine) == LIB_STATUS_OK && succeeded;
     }
@@ -55,11 +56,12 @@ lib_i32 test_x86_nxvm_check_runner_error_propagation(test_x86_nxvm_session_facto
 {
     x86_nxvm_machine *machine = LIB_NULL;
     vm_test_emulator_machine_state_waiter waiter = {0};
+    kvm_publisher publisher;
     lib_i32 succeeded = 0;
 
     if (create(LIB_NULL, &machine) !=
             LIB_STATUS_OK || machine == LIB_NULL ||
-        vm_test_emulator_machine_bind(machine) != LIB_STATUS_OK ||
+        vm_test_emulator_machine_bind(machine, &publisher) != LIB_STATUS_OK ||
         vm_test_emulator_machine_state_waiter_initialize(machine, &waiter) !=
             LIB_STATUS_OK ||
         x86_nxvm_machine_resume(machine) != LIB_STATUS_OK) goto done;
@@ -78,7 +80,7 @@ lib_i32 test_x86_nxvm_check_runner_error_propagation(test_x86_nxvm_session_facto
 
 done:
     if (machine != LIB_NULL) {
-        vm_test_emulator_machine_unbind(machine);
+        vm_test_emulator_machine_unbind(machine, &publisher);
         succeeded = vm_test_runner_reject_run(LIB_NULL) == LIB_STATUS_OK && succeeded;
         succeeded = x86_nxvm_machine_destroy(machine) == LIB_STATUS_OK && succeeded;
     }

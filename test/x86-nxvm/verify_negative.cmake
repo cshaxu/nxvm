@@ -50,12 +50,15 @@ expect_source_rejected("outer-source"
     "#include \"outer/product/main.c\"\n" "Noncanonical")
 expect_source_rejected("retired-fdd"
     "void x86_nxvm_machine_fdd_read_byte(void);\n" "Retired FDD access path")
+expect_source_rejected("machine-publisher-operations"
+    "#include \"lib/kvm-base/publisher_interface.h\"\n"
+    "Machine may consume only KVM event and frame values" "machine/probe.c")
 expect_source_rejected("machine-window-operations"
     "#include \"lib/kvm-window/window_interface.h\"\n"
-    "Machine may consume only KVM frame values" "machine/probe.c")
+    "Forbidden x86-nxvm edge: machine -> lib/kvm-" "machine/probe.c")
 expect_source_rejected("machine-console-operations"
     "#include \"lib/kvm-console/console_interface.h\"\n"
-    "Machine may consume only KVM frame values" "machine/probe.c")
+    "Forbidden x86-nxvm edge: machine -> lib/kvm-" "machine/probe.c")
 
 # Test ownership includes nested registration files and component fixtures.
 set(ownership_probe "${PROBE_ROOT}/test-ownership")

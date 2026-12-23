@@ -120,7 +120,7 @@ lib_i32 test_x86_nxvm_check_x86_debug_mapping(test_x86_nxvm_session_factory *cre
 
     if (create(LIB_NULL, &machine) !=
             LIB_STATUS_OK || machine == LIB_NULL ||
-        vm_test_emulator_machine_bind(machine) != LIB_STATUS_OK ||
+        vm_test_emulator_machine_bind(machine, &vm_test_publisher) != LIB_STATUS_OK ||
         vm_test_emulator_machine_state_waiter_initialize(machine, &waiter) !=
             LIB_STATUS_OK) return 1;
     if (!emulator_machine_reset(machine->executor) ||
@@ -267,14 +267,14 @@ lib_i32 test_x86_nxvm_check_x86_debug_mapping(test_x86_nxvm_session_factory *cre
                 .register_id = X86_CORE_CPU_DEBUG_EIP
             }, sizeof(x86_debug_request), &result, sizeof(result),
             &(lib_size){0u}) != LIB_STATUS_INVALID_STATE) goto failed;
-    vm_test_emulator_machine_unbind(machine);
+    vm_test_emulator_machine_unbind(machine, &vm_test_publisher);
     vm_test_emulator_machine_state_waiter_finalize(&waiter);
     if (x86_nxvm_machine_destroy(machine) != LIB_STATUS_OK) return 1;
     lib_c_printf("VM-X86-DEBUG-MAPPING:OK\n");
     return 0;
 
 failed:
-    vm_test_emulator_machine_unbind(machine);
+    vm_test_emulator_machine_unbind(machine, &vm_test_publisher);
     vm_test_emulator_machine_state_waiter_finalize(&waiter);
     x86_nxvm_machine_destroy(machine);
     return 1;

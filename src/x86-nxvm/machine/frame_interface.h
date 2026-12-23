@@ -3,8 +3,8 @@
 #include "lib/types/scalar_interface.h"
 
 
-#include "lib/kvm-window/frame_interface.h"
-#include "lib/kvm-console/frame_interface.h"
+#include "lib/kvm-base/window_frame_interface.h"
+#include "lib/kvm-base/console_frame_interface.h"
 #include "x86-nxvm/chips/video/video_values_interface.h"
 
 /* Pure copied-snapshot conversion; the adapter supplies its presentation

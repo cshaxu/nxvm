@@ -34,14 +34,14 @@ static lib_status vm_media_failure_write(lib_storage_medium *medium,
 }
 
 static lib_status vm_media_failure_read(const lib_storage_medium *medium,
-    lib_size offset, void *buffer, lib_size count)
+    lib_size offset, lib_size count, void *buffer)
 {
     if (vm_media_read_failure_pending) {
         /* A provider may modify its borrowed buffer before reporting failure. */
         if (count != 0u) ((lib_u8 *)buffer)[0] = 0xedu;
         return LIB_STATUS_IO_ERROR;
     }
-    return lib_storage_medium_read_at(medium, offset, buffer, count);
+    return lib_storage_medium_read_at(medium, offset, count, buffer);
 }
 
 static lib_status vm_media_failure_fill(lib_storage_medium *medium,

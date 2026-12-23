@@ -21,7 +21,7 @@ static lib_i32 vm_media_direct_write(const char *path, const void *bytes,
         (byte_count != 0u && lib_storage_file_writer_write(writer, bytes,
             byte_count) != LIB_STATUS_OK);
 
-    if (writer != LIB_NULL && lib_storage_file_writer_close(writer) !=
+    if (writer != LIB_NULL && lib_storage_file_writer_close(&writer) !=
             LIB_STATUS_OK) failed = 1;
     return failed;
 }
@@ -32,10 +32,10 @@ static lib_i32 vm_media_direct_read_first(const char *path,
     lib_storage_file_reader *reader = LIB_NULL;
     lib_u8 value = 0u;
     lib_i32 failed = lib_storage_file_reader_open(path, &reader) != LIB_STATUS_OK ||
-        lib_storage_file_reader_read(reader, &value, 1u) != LIB_STATUS_OK ||
+        lib_storage_file_reader_read(reader, 1u, &value) != LIB_STATUS_OK ||
         value != expected;
 
-    if (reader != LIB_NULL && lib_storage_file_reader_close(reader) !=
+    if (reader != LIB_NULL && lib_storage_file_reader_close(&reader) !=
             LIB_STATUS_OK) failed = 1;
     return failed;
 }

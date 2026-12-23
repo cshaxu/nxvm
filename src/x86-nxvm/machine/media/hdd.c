@@ -96,7 +96,7 @@ static x86_nxvm_board_media_result x86_nxvm_machine_hdd_media_read(void *context
     if (buffer == LIB_NULL || hdd->connect.medium == LIB_NULL)
         return X86_NXVM_BOARD_MEDIA_RESULT_PERMANENT;
     return lib_storage_medium_read_at(hdd->connect.medium, (lib_size)offset,
-        buffer, byte_count) == LIB_STATUS_OK ? X86_NXVM_BOARD_MEDIA_RESULT_OK :
+        byte_count, buffer) == LIB_STATUS_OK ? X86_NXVM_BOARD_MEDIA_RESULT_OK :
         X86_NXVM_BOARD_MEDIA_RESULT_PERMANENT;
 }
 

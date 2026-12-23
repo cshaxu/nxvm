@@ -1,7 +1,7 @@
 #ifndef X86_NXVM_MACHINE_KEYBOARD_MAPPER_H
 #define X86_NXVM_MACHINE_KEYBOARD_MAPPER_H
 #include "lib/types/scalar_interface.h"
-#include "lib/kvm-base/event_interface.h"
+#include "lib/kvm-types/event_interface.h"
 
 
 /* Pure conversion adapts one neutral KVM key transition into the selected

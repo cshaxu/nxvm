@@ -61,22 +61,36 @@ lib_bool vm_test_emulator_machine_wait_state(const x86_nxvm_machine *machine,
     }
 }
 
-lib_status vm_test_emulator_machine_bind(x86_nxvm_machine *machine)
+kvm_publisher vm_test_publisher;
+
+lib_status vm_test_emulator_machine_create(const emulator_machine_driver *driver,
+    kvm_publisher *publisher,
+    emulator_machine **out)
+{
+    lib_status status = kvm_publisher_initialize(publisher);
+    if (status != LIB_STATUS_OK) return status;
+    status = emulator_machine_create(driver, kvm_publisher_output(publisher), out);
+    if (status != LIB_STATUS_OK) kvm_publisher_dispose(publisher);
+    return status;
+}
+
+lib_status vm_test_emulator_machine_bind(x86_nxvm_machine *machine, kvm_publisher *publisher)
 {
     emulator_machine_driver driver;
     emulator_machine *emulator_machine = LIB_NULL;
 
     if (x86_nxvm_machine_describe_emulator_driver(machine, &driver) != LIB_STATUS_OK ||
-        emulator_machine_create(&driver, &emulator_machine) != LIB_STATUS_OK ||
+        vm_test_emulator_machine_create(&driver, publisher, &emulator_machine) != LIB_STATUS_OK ||
         x86_nxvm_machine_bind_emulator_machine(machine, emulator_machine) != LIB_STATUS_OK) {
-        emulator_machine_destroy(emulator_machine);
+        if (emulator_machine && emulator_machine_destroy(emulator_machine) == LIB_STATUS_OK)
+            kvm_publisher_dispose(publisher);
         return LIB_STATUS_INVALID_STATE;
     }
     return LIB_STATUS_OK;
 }
 
-void vm_test_emulator_machine_unbind(x86_nxvm_machine *machine)
+void vm_test_emulator_machine_unbind(x86_nxvm_machine *machine, kvm_publisher *publisher)
 {
     if (machine != LIB_NULL)
-        vm_test_require_release(vm_test_emulator_machine_release(machine, machine->executor));
+        vm_test_require_release(vm_test_emulator_machine_release(machine, machine->executor, publisher));
 }
