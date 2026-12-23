@@ -71,3 +71,5 @@ documentation scope does not change or requalify the T5 executable.
 [M1 T28 installed Windows measurements](M1-T28-performance.md).
 
 [M1 T29 milestone acceptance](M1-T29-acceptance.md) closes M1.
+
+[M2 T30 window close](M2-T30-close.md) and [proposal](M2-T30-close-proposal.md).
