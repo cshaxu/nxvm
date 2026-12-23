@@ -12,31 +12,41 @@ static lib_win32_handle entered, release_gate;
 static lib_console *object;
 static lib_i32 mode;
 static lib_i32 replacement_calls;
-static lib_u16 text[80u * 25u];
-static lib_u8 foreground[80u * 25u], background[80u * 25u], underline[80u * 25u];
+static lib_console_cell cells[80u * 25u];
 static lib_console_text_frame frame = { .columns = 80u, .rows = 25u,
-    .stride = 80u, .capacity = 80u * 25u, .text = text,
-    .foreground = foreground, .background = background, .underline = underline };
-static lib_status output(void *opaque, const char *text, lib_size count)
+    .stride = 80u, .capacity = 80u * 25u, .cells = cells };
+static lib_status output(void *opaque,
+    lib_console *source, lib_u32 generation, const char *text, lib_size count)
 {
+    lib_test_assert(source == object && generation == 1u);
     (void)opaque; (void)text; (void)count;
     lib_win32_set_event(entered);
     lib_test_assert(lib_win32_wait_for_single_object(release_gate, 5000) == LIB_WIN32_WAIT_OBJECT_0);
     return LIB_STATUS_OK;
 }
 static void input(void *opaque, const lib_console_event *event)
-{ (void)event; lib_test_assert(output(opaque, LIB_NULL, 0) == LIB_STATUS_OK); }
-static lib_status frame_output(void *opaque, const lib_console_text_frame *value)
-{ (void)value; return output(opaque, LIB_NULL, 0); }
-static lib_status replacement_text(void *opaque, const char *text, lib_size count)
+{ (void)event; lib_test_assert(output(opaque, object, 1u, LIB_NULL, 0) == LIB_STATUS_OK); }
+static lib_status frame_output(void *opaque,
+    lib_console *source, lib_u32 generation, const lib_console_text_frame *value)
 {
+    (void)value;
+    return output(opaque, source, generation, LIB_NULL, 0);
+}
+static lib_status replacement_text(void *opaque,
+    lib_console *source, lib_u32 generation, const char *text, lib_size count)
+{
+    lib_test_assert(source == object && generation == 3u);
     (void)text; (void)count;
     lib_test_assert(opaque == &replacement_calls);
     ++replacement_calls;
     return LIB_STATUS_OK;
 }
-static lib_status replacement_frame(void *opaque, const lib_console_text_frame *value)
-{ (void)value; return replacement_text(opaque, LIB_NULL, 0); }
+static lib_status replacement_frame(void *opaque,
+    lib_console *source, lib_u32 generation, const lib_console_text_frame *value)
+{
+    (void)value;
+    return replacement_text(opaque, source, generation, LIB_NULL, 0);
+}
 static lib_win32_dword LIB_WIN32_WINAPI writer(void *unused)
 {
     (void)unused;
@@ -53,26 +63,22 @@ static lib_win32_dword LIB_WIN32_WINAPI detach(void *unused)
 {
     (void)unused;
     lib_win32_interlocked_exchange(&contender, (lib_win32_long)lib_win32_get_current_thread_id());
-    if (mode < 2) lib_test_assert(lib_console_set_output_binding(object, LIB_NULL) == LIB_STATUS_OK);
+    if (mode < 2) lib_console_set_output_binding(object, LIB_NULL);
     else if (mode > 2) {
         const lib_console_output_binding binding = {
-            replacement_text, replacement_frame, &replacement_calls
+            replacement_text, replacement_frame, &replacement_calls, 3u
         };
-        lib_test_assert(lib_console_set_output_binding(object, &binding) == LIB_STATUS_OK);
+        lib_console_set_output_binding(object, &binding);
     }
-    else lib_test_assert(lib_console_set_event_sink(object, LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
-    return 0;
-}
-static lib_win32_dword LIB_WIN32_WINAPI lock_consumer(void *unused)
-{
-    (void)unused;
-    lib_win32_interlocked_exchange(&contender, (lib_win32_long)lib_win32_get_current_thread_id());
-    lib_test_assert(lib_console_bind_generation(object, 2) == LIB_STATUS_OK);
+    else lib_console_set_event_sink(object, LIB_NULL, LIB_NULL);
     return 0;
 }
 int main(void)
 {
-    for (fail_mutex = 1; fail_mutex <= 3; ++fail_mutex) {
+    lib_test_assert(lib_console_create(&object) == LIB_STATUS_OK);
+    const lib_u32 allocations = mutex_creates;
+    lib_console_release(object);
+    for (fail_mutex = 1; fail_mutex <= allocations; ++fail_mutex) {
         mutex_creates = 0;
         lib_test_assert(lib_console_create(&object) == LIB_STATUS_NO_MEMORY);
         lib_test_assert(object == LIB_NULL && live_mutexes == 0);
@@ -80,17 +86,24 @@ int main(void)
     fail_mutex = 0;
     for (mode = 0; mode != 5; ++mode) {
         lib_win32_handle a, b;
-        const lib_console_output_binding binding = { output, frame_output, LIB_NULL };
+        const lib_console_output_binding binding = { output, frame_output, LIB_NULL, 1u };
         lib_test_assert(lib_console_create(&object) == LIB_STATUS_OK);
-        lib_test_assert(lib_console_bind_generation(object, 1) == LIB_STATUS_OK);
-        lib_test_assert(lib_console_set_output_binding(object, &binding) == LIB_STATUS_OK);
-        lib_test_assert(lib_console_set_event_sink(object, input, LIB_NULL) == LIB_STATUS_OK);
+        lib_console_set_generation(object, 1);
+        lib_console_set_output_binding(object, &binding);
+        lib_console_set_event_sink(object, input, LIB_NULL);
         entered = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
         release_gate = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
         blocked = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
         lib_test_assert(entered && release_gate && blocked);
         a = lib_win32_create_thread(LIB_NULL, 0, writer, LIB_NULL, 0, LIB_NULL);
         lib_test_assert(a && lib_win32_wait_for_single_object(entered, 5000) == LIB_WIN32_WAIT_OBJECT_0);
+        /* Rebinding admits a new generation without waiting for an
+           in-flight callback. Detach must still wait for that callback. */
+        if (mode == 2) {
+            lib_console_set_generation(object, 0u);
+            lib_console_set_generation(object, 2u);
+        }
+        expected_gate = mode == 2 ? object->event_gate : object->output_lock;
         b = lib_win32_create_thread(LIB_NULL, 0, detach, LIB_NULL, 0, LIB_NULL);
         lib_test_assert(b && lib_win32_wait_for_single_object(blocked, 5000) == LIB_WIN32_WAIT_OBJECT_0);
         lib_test_assert(lib_win32_wait_for_single_object(b, 0) == LIB_WIN32_WAIT_TIMEOUT);
@@ -105,6 +118,15 @@ int main(void)
             lib_test_assert(lib_console_write_text(object, "x", 1u) == LIB_STATUS_OK);
             lib_test_assert(lib_console_write_text_frame(object, &frame) == LIB_STATUS_OK);
             lib_test_assert(replacement_calls == 2);
+        } else {
+            lib_console_event event = { .kind = LIB_CONSOLE_EVENT_RAW_KEY, .binding_generation = 1u };
+            lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_OK);
+            event.binding_generation = 2u;
+            lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_INVALID_STATE);
+            lib_win32_reset_event(entered);
+            lib_console_set_event_sink(object, input, LIB_NULL);
+            lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_OK);
+            lib_test_assert(lib_win32_wait_for_single_object(entered, 0) == LIB_WIN32_WAIT_OBJECT_0);
         }
         lib_win32_interlocked_exchange(&contender, 0);
         lib_console_release(object);
@@ -112,21 +134,5 @@ int main(void)
         lib_win32_close_handle(a); lib_win32_close_handle(b);
         lib_win32_close_handle(entered); lib_win32_close_handle(release_gate); lib_win32_close_handle(blocked);
     }
-    lib_test_assert(lib_console_create(&object) == LIB_STATUS_OK);
-    {
-        base_sync_mutex *held = object->lock;
-        blocked = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
-        lib_test_assert(blocked);
-        base_sync_mutex_lock(held);
-        lib_win32_handle thread = lib_win32_create_thread(LIB_NULL, 0, lock_consumer, LIB_NULL, 0, LIB_NULL);
-        lib_test_assert(thread && lib_win32_wait_for_single_object(blocked, 5000) == LIB_WIN32_WAIT_OBJECT_0);
-        lib_test_assert(lib_win32_wait_for_single_object(thread, 0) == LIB_WIN32_WAIT_TIMEOUT);
-        base_sync_mutex_unlock(held);
-        lib_test_assert(lib_win32_wait_for_single_object(thread, 5000) == LIB_WIN32_WAIT_OBJECT_0);
-        lib_win32_interlocked_exchange(&contender, 0);
-        lib_win32_close_handle(thread); lib_win32_close_handle(blocked);
-    }
-    lib_console_release(object);
-    lib_test_assert(live_mutexes == 0);
     return 0;
 }

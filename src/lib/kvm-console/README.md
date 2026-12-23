@@ -19,8 +19,8 @@ It has no graphics or bitmap-font storage.
 The caller supplies character meaning; this component has no built-in encoding.
 Each cell's explicit glyph bank selects its character map independently of colour.
 Foreground/background indices pass unchanged to the logical Console boundary.
-The worker compares mapped visible characters and colours with the held previous
-input. It permits native cell reuse when identical, without skipping palette,
+The worker compares each mapped cell with its previous output before
+overwriting it. It permits native cell reuse when identical, without skipping palette,
 cursor or geometry handling. Native binding, stream writes and surface changes
 invalidate reuse; the broker keeps no duplicate character/colour arrays.
 DISABLED hides the native cursor. HOST and SOURCE both enable the native cursor:

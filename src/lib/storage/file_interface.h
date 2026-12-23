@@ -21,7 +21,7 @@ lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
 lib_status lib_storage_file_reader_open(const char *path,
     lib_storage_file_reader **out_reader);
 lib_status lib_storage_file_reader_read(lib_storage_file_reader *reader,
-    void *bytes, lib_size byte_count);
+    void *out_bytes, lib_size byte_count);
 lib_status lib_storage_file_reader_close(lib_storage_file_reader *reader);
 lib_status lib_storage_file_writer_open(const char *path,
     lib_storage_file_writer_mode mode,

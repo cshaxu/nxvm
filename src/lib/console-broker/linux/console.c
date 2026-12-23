@@ -15,8 +15,8 @@ lib_status console_broker_backend_cancel_cooked_line(console_broker_backend *bac
 { (void)backend; if (out_completed != LIB_NULL) *out_completed = LIB_FALSE;
   return LIB_STATUS_UNSUPPORTED; }
 lib_status console_broker_backend_prepare(console_broker_backend *backend,
-    lib_console *console, console_broker_mode mode)
-{ (void)backend; (void)console; (void)mode; return LIB_STATUS_UNSUPPORTED; }
+    console_broker_mode mode)
+{ (void)backend; (void)mode; return LIB_STATUS_UNSUPPORTED; }
 lib_status console_broker_backend_activate(console_broker_backend *backend,
     lib_console *console, console_broker_mode mode, lib_u32 generation,
     lib_bool restore_cooked_request)
@@ -29,19 +29,13 @@ void console_broker_backend_lock_output(console_broker_backend *backend)
 { (void)backend; }
 void console_broker_backend_unlock_output(console_broker_backend *backend)
 { (void)backend; }
-lib_status console_broker_backend_write_bound(console_broker_backend *backend,
+lib_status console_broker_backend_write_bound(void *context,
     lib_console *expected_console, lib_u32 expected_generation,
     const char *text, lib_size length)
-{ (void)backend; (void)expected_console; (void)expected_generation;
+{ (void)context; (void)expected_console; (void)expected_generation;
   (void)text; (void)length; return LIB_STATUS_UNSUPPORTED; }
-lib_status console_broker_backend_write_text_frame_bound(console_broker_backend *backend,
+lib_status console_broker_backend_write_text_frame_bound(void *context,
     lib_console *expected_console, lib_u32 expected_generation,
     const lib_console_text_frame *frame)
-{ (void)backend; (void)expected_console; (void)expected_generation;
+{ (void)context; (void)expected_console; (void)expected_generation;
   (void)frame; return LIB_STATUS_UNSUPPORTED; }
-
-/* No backend can be created on this platform yet. */
-void console_broker_backend_lock_transaction(console_broker_backend *backend)
-{ (void)backend; }
-void console_broker_backend_unlock_transaction(console_broker_backend *backend)
-{ (void)backend; }

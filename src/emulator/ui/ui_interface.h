@@ -36,7 +36,7 @@ typedef struct emulator_ui_presentation_plan {
 const emulator_ui_selection *emulator_ui_get_selection(const emulator_ui *ui);
 /* Only unhandled identifiers pass to the product. */
 lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
-    const kvm_input_event *event, lib_bool *handled);
+    const kvm_input_event *event, lib_bool *out_handled);
 emulator_ui_presentation_plan emulator_ui_derive_presentation(
     emulator_ui_selection selection, lib_bool console_control,
     emulator_ui_state state, lib_bool frame_available, lib_bool graphics);
@@ -92,7 +92,7 @@ typedef struct emulator_ui_options {
     kvm_window_content_policy content_policy;
 } emulator_ui_options;
 
-lib_status emulator_ui_create(emulator_ui **out_ui, const emulator_ui_options *options);
+lib_status emulator_ui_create(const emulator_ui_options *options, emulator_ui **out_ui);
 /* Stop the producer first. Every normal return consumes ui and quiesces its
  * callbacks, including when independent resource cleanup reports an error. */
 lib_status emulator_ui_destroy(emulator_ui *ui);

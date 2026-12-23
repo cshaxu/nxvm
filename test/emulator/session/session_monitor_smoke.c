@@ -170,8 +170,9 @@ static void public_session_contract(void)
         .command = { .open = opened, .submit_line = submitted, .note_runtime = runtime }
     };
     emulator_session *session = LIB_NULL;
-    lib_test_assert(emulator_session_create(LIB_NULL, &options) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_session_create(&session, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT && session == LIB_NULL);
+    lib_test_assert(emulator_session_create(&options, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(emulator_session_create(LIB_NULL, &session)
+        == LIB_STATUS_INVALID_ARGUMENT && session == LIB_NULL);
     for (lib_u32 missing = 0u; missing < 4u; ++missing) {
         emulator_session_options invalid = options;
         switch (missing) {
@@ -180,16 +181,17 @@ static void public_session_contract(void)
         case 2u: invalid.command.submit_line = LIB_NULL; break;
         default: invalid.command.note_runtime = LIB_NULL; break;
         }
-        lib_test_assert(emulator_session_create(&session, &invalid) == LIB_STATUS_INVALID_ARGUMENT && session == LIB_NULL);
+        lib_test_assert(emulator_session_create(&invalid, &session)
+            == LIB_STATUS_INVALID_ARGUMENT && session == LIB_NULL);
     }
     fail_session_allocation = LIB_TRUE;
-    lib_test_assert(emulator_session_create(&session, &options) == LIB_STATUS_NO_MEMORY && session == LIB_NULL);
+    lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_NO_MEMORY && session == LIB_NULL);
     fail_session_allocation = LIB_FALSE;
     fail_session_queue = LIB_TRUE;
-    lib_test_assert(emulator_session_create(&session, &options) == LIB_STATUS_NO_MEMORY && session == LIB_NULL);
+    lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_NO_MEMORY && session == LIB_NULL);
     lib_test_assert(session_allocations == session_releases);
     fail_session_queue = LIB_FALSE;
-    lib_test_assert(emulator_session_create(&session, &options) == LIB_STATUS_OK);
+    lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_OK);
     lib_test_assert(session_allocations == session_releases + 1u && session->machine == options.machine &&
         session->state.selection == LIB_NULL && session->ui == LIB_NULL);
     lib_test_assert(!emulator_session_run(session) && !emulator_session_run(LIB_NULL));

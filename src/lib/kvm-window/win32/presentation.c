@@ -185,11 +185,37 @@ void win32_window_advance_cursor_blink(lib_win32_hwnd window,
         (void)win32_window_invalidate(window, context, &cursor);
 }
 
+static lib_bool win32_window_update_surface(lib_win32_hwnd window,
+    kvm_win32_window_context *context, const kvm_window_frame *incoming)
+{
+    lib_u32 width, height;
+    if (!kvm_window_frame_size(incoming, &width, &height)) {
+        kvm_component_fail(&context->component->base, LIB_STATUS_UNSUPPORTED);
+        return LIB_FALSE;
+    }
+    const lib_bool resized = width != context->surface.width || height != context->surface.height;
+    if (!win32_window_ensure_surface(window, &context->surface, width, height)) {
+        kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
+        return LIB_FALSE;
+    }
+    win32_window_resize_client(window, context, LIB_TRUE);
+    /* Native resizing can dispatch messages before returning. */
+    if (!win32_window_accepting_input(context) || context->frame != incoming ||
+        !context->surface.pixels || width != context->surface.width ||
+        height != context->surface.height) return LIB_FALSE;
+    kvm_window_rect changed, display, changed_target;
+    lib_win32_rect target;
+    if (!kvm_window_render_frame(incoming, context->surface.pixels, width, height,
+            &context->surface.valid, &changed) ||
+        !win32_window_display_rect(context, &display)) return LIB_TRUE;
+    kvm_window_map_dirty_rect(&changed, &display, width, height, &changed_target);
+    kvm_win32_rect_store(&target, &changed_target);
+    return win32_window_invalidate(window, context, resized ? LIB_NULL : &target);
+}
+
 void win32_window_consume_frame(lib_win32_hwnd window,
     kvm_win32_window_context *context)
 {
-    lib_u32 width;
-    lib_u32 height;
     lib_win32_rect old_cursor = {0}, new_cursor = {0};
     const kvm_cursor_mode old_mode = context->frame == LIB_NULL || context->frame->graphics ?
         KVM_CURSOR_DISABLED : context->frame->text->base.cursor_mode;
@@ -214,32 +240,7 @@ void win32_window_consume_frame(lib_win32_hwnd window,
             goto failed;
         }
     }
-    if (!kvm_window_frame_size(context->frame, &width, &height)) {
-        kvm_component_fail(&context->component->base, LIB_STATUS_UNSUPPORTED);
-        goto failed;
-    }
-    const lib_bool resized = width != context->surface.width || height != context->surface.height;
-    if (!win32_window_ensure_surface(window, &context->surface, width, height)) {
-        kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
-        goto failed;
-    }
-    if (!win32_window_adaptive(context))
-        win32_window_resize_client(window, context, width, height, LIB_TRUE);
-    if (!win32_window_accepting_input(context)) goto failed;
-    {
-        kvm_window_rect changed;
-        kvm_window_rect changed_target;
-        kvm_window_rect display;
-        lib_win32_rect target;
-        if (kvm_window_render_frame(context->frame, context->surface.pixels,
-                context->surface.width, context->surface.height,
-                &context->surface.valid, &changed) &&
-            win32_window_display_rect(context, &display)) {
-            kvm_window_map_dirty_rect(&changed, &display, width, height, &changed_target);
-            kvm_win32_rect_store(&target, &changed_target);
-            if (!win32_window_invalidate(window, context, resized ? LIB_NULL : &target)) goto failed;
-        }
-    }
+    if (!win32_window_update_surface(window, context, incoming)) goto failed;
     new_visible = win32_window_cursor_visible(context) &&
         win32_window_cursor_rect(context, &new_cursor);
     /* Equal outer bounds can still contain different split spans. */

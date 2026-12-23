@@ -7,7 +7,7 @@
 
 #include "lib/base/input_interface.h"
 
-/* A logical Console is a copied-value endpoint.  It deliberately has no
+/* A logical Console is a synchronous endpoint.  It deliberately has no
  * native handle, process ownership, reader, or presentation policy. Console
  * Broker alone binds a logical object to native Console I/O. */
 
@@ -56,25 +56,29 @@ typedef struct lib_console_event {
     } value;
 } lib_console_event;
 
-/* Synchronously borrowed text output for a logical Console. All arrays remain
- * valid until write returns; sinks must not retain them. It is deliberately a
- * Console value rather than a KVM/window frame: native host renderers consume
- * it without learning an application or Window protocol. Palette values use
- * 0x00RRGGBB. */
+typedef struct lib_console_cell {
+    lib_u16 character; /* BMP, excluding surrogates */
+    lib_u8 attribute; /* foreground low nibble, background high nibble */
+    lib_u8 underline; /* 0 or 1 */
+} lib_console_cell;
+
+_Static_assert(sizeof(lib_console_cell) == 4u &&
+    lib_offsetof(lib_console_cell, attribute) == 2u &&
+    lib_offsetof(lib_console_cell, underline) == 3u, "Console cell layout");
+
+/* Borrowed until write returns. The KVM producer validates cell values
+ * before publication. Palette entries use 0x00RRGGBB. */
 typedef struct lib_console_text_frame {
     lib_u32 columns;
     lib_u32 rows;
     lib_u32 stride; /* Array elements per row. */
-    lib_size capacity; /* Element capacity of each array. */
+    lib_size capacity; /* Cell count including stride padding. */
     /* Cells equal the preceding successful frame on this logical Console.
      * The caller serializes that comparison and its frame writes. This only
      * permits reuse: binding/geometry changes still require complete output.
      * False is always safe. Palette and cursor are applied independently. */
     lib_bool cells_unchanged;
-    lib_u16 *text; /* BMP characters; read-only during write. */
-    lib_u8 *foreground; /* palette index 0..15 */
-    lib_u8 *background; /* palette index 0..15 */
-    lib_u8 *underline; /* native text decoration, not a scanline */
+    lib_console_cell *cells;
     lib_u32 palette[16u];
     lib_i32 cursor_column;
     lib_i32 cursor_row;
@@ -85,15 +89,17 @@ typedef struct lib_console_text_frame {
     lib_u32 font_height;
 } lib_console_text_frame;
 
+/* Borrow the producer's event only during the call. Copy any value
+ * needed by a later callback or queue consumer. */
 typedef void (*lib_console_event_sink)(void *context,
     const lib_console_event *event);
 
 lib_status lib_console_create(lib_console **out_console);
 lib_console *lib_console_retain(lib_console *console);
 /* Reference release is private ownership bookkeeping.  It never creates a
- * caller-visible half-Console; binding and I/O operations carry statuses. */
+ * caller-visible half-Console. Sink setters require a live Console. */
 void lib_console_release(lib_console *console);
-lib_status lib_console_set_event_sink(lib_console *console,
+void lib_console_set_event_sink(lib_console *console,
     lib_console_event_sink sink, void *context);
 /* Each write is a complete UTF-8 sequence, length in bytes; malformed input
  * returns INVALID_ARGUMENT before output. Native I/O failure may have emitted

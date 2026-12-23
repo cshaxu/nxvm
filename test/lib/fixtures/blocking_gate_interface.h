@@ -7,6 +7,7 @@
 #include "lib/base/sync_interface.h"
 
 static lib_win32_handle blocked;
+static base_sync_mutex *expected_gate;
 static lib_win32_long contender;
 static lib_u32 mutex_creates, fail_mutex, live_mutexes;
 static lib_status tracked_create(base_sync_mutex **out)
@@ -27,6 +28,10 @@ static void tracked_destroy(base_sync_mutex *mutex)
 static void tracked_enter(base_sync_mutex *mutex)
 {
     if (lib_win32_get_current_thread_id() == (lib_win32_dword)lib_win32_interlocked_compare_exchange(&contender, 0, 0)) {
+        if (expected_gate != LIB_NULL) {
+            lib_test_assert(mutex == expected_gate);
+            expected_gate = LIB_NULL;
+        }
         lib_win32_set_event(blocked); /* The contender has reached the owner-held lock. */
     }
     base_sync_mutex_lock(mutex);

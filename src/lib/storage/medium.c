@@ -22,33 +22,26 @@ static lib_size lib_storage_medium_page_count(lib_size byte_count)
         (byte_count % LIB_STORAGE_MEDIUM_PAGE_BYTES != 0u);
 }
 
-static lib_status lib_storage_medium_set_size(lib_storage_medium *medium,
-    lib_size byte_count)
-{
-    lib_size count = lib_storage_medium_page_count(byte_count);
-
-    if (medium->mode == LIB_STORAGE_MEDIUM_OVERLAY && count != 0u) {
-        medium->pages = lib_allocate_zero(count, sizeof(*medium->pages));
-        if (medium->pages == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    }
-    medium->byte_count = byte_count;
-    return LIB_STATUS_OK;
-}
-
-static lib_status lib_storage_medium_create(lib_size byte_count,
+static lib_status lib_storage_medium_create(const char *path, lib_size byte_count,
     lib_storage_medium_mode mode, lib_storage_medium **out_medium)
 {
-    lib_storage_medium *medium;
-    lib_status status;
+    lib_storage_medium *medium = lib_allocate_zero(1u, sizeof(*medium));
+    lib_status status = LIB_STATUS_OK;
 
-    if (out_medium == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_medium = LIB_NULL;
-    medium = lib_allocate_zero(1u, sizeof(*medium));
     if (medium == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     medium->mode = mode;
-    status = lib_storage_medium_set_size(medium, byte_count);
+    if (path != LIB_NULL)
+        status = lib_storage_file_open_sized(path, mode == LIB_STORAGE_MEDIUM_DIRECT,
+            LIB_SIZE_MAX, &medium->file, &medium->byte_count);
+    else medium->byte_count = byte_count;
+    if (status == LIB_STATUS_OK && mode == LIB_STORAGE_MEDIUM_OVERLAY &&
+        medium->byte_count != 0u) {
+        medium->pages = lib_allocate_zero(lib_storage_medium_page_count(medium->byte_count),
+            sizeof(*medium->pages));
+        if (medium->pages == LIB_NULL) status = LIB_STATUS_NO_MEMORY;
+    }
     if (status != LIB_STATUS_OK) {
-        lib_release(medium);
+        (void)lib_storage_medium_destroy(&medium);
         return status;
     }
     *out_medium = medium;
@@ -58,31 +51,12 @@ static lib_status lib_storage_medium_create(lib_size byte_count,
 lib_status lib_storage_medium_open(const char *path, lib_storage_medium_mode mode,
     lib_storage_medium **out_medium)
 {
-    lib_storage_medium *medium;
-    lib_i64 length;
-    lib_status status;
-
     if (out_medium == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_medium = LIB_NULL;
     if (path == LIB_NULL || mode < LIB_STORAGE_MEDIUM_DIRECT ||
         mode > LIB_STORAGE_MEDIUM_OVERLAY)
         return LIB_STATUS_INVALID_ARGUMENT;
-    status = lib_storage_medium_create(0u, mode, &medium);
-    if (status != LIB_STATUS_OK) return status;
-    status = storage_file_platform_open(path, mode == LIB_STORAGE_MEDIUM_DIRECT,
-        &medium->file);
-    if (status == LIB_STATUS_OK)
-        status = lib_storage_file_byte_count(&medium->file, &length);
-    if (status == LIB_STATUS_OK && (lib_u64)length > LIB_SIZE_MAX)
-        status = LIB_STATUS_LIMIT_EXCEEDED;
-    if (status == LIB_STATUS_OK)
-        status = lib_storage_medium_set_size(medium, (lib_size)length);
-    if (status != LIB_STATUS_OK) {
-        (void)lib_storage_medium_destroy(&medium);
-        return status;
-    }
-    *out_medium = medium;
-    return LIB_STATUS_OK;
+    return lib_storage_medium_create(path, 0u, mode, out_medium);
 }
 
 lib_status lib_storage_medium_create_overlay(const void *bytes, lib_size byte_count,
@@ -93,7 +67,7 @@ lib_status lib_storage_medium_create_overlay(const void *bytes, lib_size byte_co
     if (out_medium == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_medium = LIB_NULL;
     if (byte_count != 0u && bytes == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = lib_storage_medium_create(byte_count,
+    status = lib_storage_medium_create(LIB_NULL, byte_count,
         LIB_STORAGE_MEDIUM_OVERLAY, out_medium);
     if (status != LIB_STATUS_OK || byte_count == 0u) return status;
     status = lib_storage_medium_write_at(*out_medium, 0u, bytes, byte_count);
@@ -104,7 +78,9 @@ lib_status lib_storage_medium_create_overlay(const void *bytes, lib_size byte_co
 lib_status lib_storage_medium_create_zero_overlay(lib_size byte_count,
     lib_storage_medium **out_medium)
 {
-    return lib_storage_medium_create(byte_count,
+    if (out_medium == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    *out_medium = LIB_NULL;
+    return lib_storage_medium_create(LIB_NULL, byte_count,
         LIB_STORAGE_MEDIUM_OVERLAY, out_medium);
 }
 
@@ -173,11 +149,11 @@ static lib_status visit_changes(const lib_storage_medium *medium, lib_size offse
 }
 
 lib_status lib_storage_medium_base_sha256(const lib_storage_medium *medium,
-    lib_u8 digest[BASE_SHA256_BYTES], lib_storage_changed_page visit, void *context)
+    lib_storage_changed_page visit, void *context, lib_u8 out_digest[BASE_SHA256_BYTES])
 {
     lib_u8 buffer[16 * LIB_STORAGE_MEDIUM_PAGE_BYTES];
     base_sha256 *hash;
-    if (medium == LIB_NULL || digest == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (medium == LIB_NULL || out_digest == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     lib_status status = base_sha256_create(&hash);
     if (status != LIB_STATUS_OK) return status;
     for (lib_size offset = 0; offset < medium->byte_count && status == LIB_STATUS_OK;) {
@@ -189,7 +165,7 @@ lib_status lib_storage_medium_base_sha256(const lib_storage_medium *medium,
             status = visit_changes(medium, offset, buffer, count, visit, context);
         offset += count;
     }
-    if (status == LIB_STATUS_OK) return base_sha256_finish(hash, digest);
+    if (status == LIB_STATUS_OK) return base_sha256_finish(hash, out_digest);
     base_sha256_finish(hash, LIB_NULL);
     return status;
 }
@@ -226,14 +202,14 @@ static lib_status lib_storage_medium_page_for_write(lib_storage_medium *medium,
 }
 
 lib_status lib_storage_medium_read_at(const lib_storage_medium *medium,
-    lib_size offset, void *bytes, lib_size byte_count)
+    lib_size offset, void *out_bytes, lib_size byte_count)
 {
-    lib_u8 *cursor = bytes;
+    lib_u8 *cursor = out_bytes;
 
-    if (lib_storage_medium_range(medium, offset, byte_count, bytes) != LIB_STATUS_OK)
+    if (lib_storage_medium_range(medium, offset, byte_count, out_bytes) != LIB_STATUS_OK)
         return LIB_STATUS_INVALID_ARGUMENT;
     if (medium->mode != LIB_STORAGE_MEDIUM_OVERLAY)
-        return lib_storage_medium_read_base(medium, offset, bytes, byte_count);
+        return lib_storage_medium_read_base(medium, offset, out_bytes, byte_count);
     while (byte_count != 0u) {
         lib_size page_index = offset / LIB_STORAGE_MEDIUM_PAGE_BYTES;
         lib_size page_offset = offset % LIB_STORAGE_MEDIUM_PAGE_BYTES;
@@ -264,7 +240,7 @@ static lib_status write_direct(lib_storage_medium *medium, lib_size offset,
 {
     lib_status status = lib_storage_file_seek_absolute(&medium->file, (lib_i64)offset);
     if (status == LIB_STATUS_OK)
-        status = lib_storage_file_write_exact(&medium->file, bytes, count);
+        status = lib_storage_file_write_exact(&medium->file, bytes, count, LIB_NULL);
     return status;
 }
 

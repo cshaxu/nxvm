@@ -75,8 +75,8 @@ int main(int argc, char **argv)
     lib_test_assert(entered && finish_read && delivered && b.stop_event);
     b.mode = CONSOLE_BROKER_COOKED_LINES; b.generation = 1;
     lib_test_assert(lib_console_create(&b.console) == 0);
-    lib_test_assert(lib_console_bind_generation(b.console, 1) == 0);
-    lib_test_assert(lib_console_set_event_sink(b.console, receive, LIB_NULL) == 0);
+    lib_console_set_generation(b.console, 1);
+    lib_console_set_event_sink(b.console, receive, LIB_NULL);
     /* Real worker is inside read. Cancellation joins it; its fragment cannot
      * become a command and a second read starts only after the join. */
     split_line = LIB_TRUE;

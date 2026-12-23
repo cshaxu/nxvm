@@ -35,13 +35,14 @@ typedef struct base_keyboard_record {
     lib_u16 repeat_count;
 } base_keyboard_record;
 
-/* One zero-initialized decoder per native source. Reset on source handoff.
+/* Adapter calls require live arguments. Use one zero-initialized decoder per
+ * native source and reset on source handoff.
  * Only EMITTED delivers input. CONSUMED buffers a prefix or ignores a
  * non-text record. Native repetitions are expanded only after decoding. */
 base_keyboard_result base_keyboard_decode(base_keyboard_decoder *state,
-    const base_keyboard_record *record, base_key_input *output);
+    const base_keyboard_record *record, base_key_input *out_input);
 
 /* Host layout query with neutral results; false permits Unicode TEXT fallback. */
-lib_bool base_keyboard_map_scalar(lib_u32 scalar, base_key_input *output);
+lib_bool base_keyboard_map_scalar(lib_u32 scalar, base_key_input *out_input);
 
 #endif

@@ -111,8 +111,8 @@ static const emulator_product_machine composition_machine = {
     .machine = &fixture.machine, .bind = bind, .destroy = destroy
 };
 
-lib_status emulator_machine_create(emulator_machine **out_machine,
-    const emulator_machine_driver *driver)
+lib_status emulator_machine_create(const emulator_machine_driver *driver,
+    emulator_machine **out_machine)
 {
     if (out_machine == LIB_NULL || driver == LIB_NULL || fixture.emulator_machine.live ||
         fixture.failure == COMPOSITION_FAILURE_EMULATOR_MACHINE_CREATE)
@@ -154,8 +154,8 @@ emulator_machine_state emulator_machine_state_get(const emulator_machine *machin
 lib_u32 emulator_machine_run_generation(const emulator_machine *machine)
 { (void)machine; return 0u; }
 
-lib_status emulator_session_create(emulator_session **out_session,
-    const emulator_session_options *options)
+lib_status emulator_session_create(const emulator_session_options *options,
+    emulator_session **out_session)
 {
     if (out_session == LIB_NULL || options == LIB_NULL || fixture.session.live ||
         fixture.failure == COMPOSITION_FAILURE_SESSION_CREATE)
@@ -202,7 +202,7 @@ lib_bool emulator_session_run(emulator_session *session)
 lib_bool emulator_session_enqueue_ui_event(void *context, const emulator_ui_event *event)
 { (void)context; (void)event; return LIB_TRUE; }
 
-lib_status emulator_ui_create(emulator_ui **out_ui, const emulator_ui_options *options)
+lib_status emulator_ui_create(const emulator_ui_options *options, emulator_ui **out_ui)
 {
     if (out_ui == LIB_NULL || options == LIB_NULL || fixture.ui.live ||
         fixture.failure == COMPOSITION_FAILURE_UI_CREATE)

@@ -26,22 +26,16 @@ lib_status lib_storage_file_read_exact(const lib_storage_file *file, void *bytes
         LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
 
-static lib_status storage_file_write(lib_storage_file *file,
-    const void *bytes, lib_size byte_count, lib_size *transferred)
-{
-    *transferred = 0u;
-    if (file == LIB_NULL || (bytes == LIB_NULL && byte_count != 0u))
-        return LIB_STATUS_INVALID_ARGUMENT;
-    *transferred = lib_c_fwrite(bytes, 1u, byte_count, file->stream);
-    return *transferred == byte_count && !lib_c_ferror(file->stream) ?
-        LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
-}
-
 lib_status lib_storage_file_write_exact(lib_storage_file *file,
-    const void *bytes, lib_size byte_count)
+    const void *bytes, lib_size byte_count, lib_size *out_written)
 {
     lib_size transferred;
-    return storage_file_write(file, bytes, byte_count, &transferred);
+
+    if (bytes == LIB_NULL && byte_count != 0u) return LIB_STATUS_INVALID_ARGUMENT;
+    transferred = lib_c_fwrite(bytes, 1u, byte_count, file->stream);
+    if (out_written != LIB_NULL) *out_written = transferred;
+    return transferred == byte_count && !lib_c_ferror(file->stream) ?
+        LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
 
 lib_status lib_storage_file_flush(lib_storage_file *file)
@@ -66,11 +60,23 @@ lib_status lib_storage_file_byte_count(lib_storage_file *file,
     return LIB_STATUS_OK;
 }
 
+lib_status lib_storage_file_open_sized(const char *path, lib_bool readwrite,
+    lib_size maximum, lib_storage_file *out_file, lib_size *out_byte_count)
+{
+    lib_i64 length;
+    lib_status status = storage_file_platform_open(path, readwrite, out_file);
+    if (status == LIB_STATUS_OK) status = lib_storage_file_byte_count(out_file, &length);
+    if (status != LIB_STATUS_OK) return status;
+    if ((lib_u64)length > maximum) return LIB_STATUS_LIMIT_EXCEEDED;
+    *out_byte_count = (lib_size)length;
+    return LIB_STATUS_OK;
+}
+
 lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
     void **out_bytes, lib_size *out_byte_count)
 {
     lib_storage_file file = { 0 };
-    lib_i64 length;
+    lib_size length;
     void *bytes = LIB_NULL;
     lib_status status, close_status;
 
@@ -78,14 +84,11 @@ lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
     *out_bytes = LIB_NULL;
     if (out_byte_count == LIB_NULL || path == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_byte_count = 0u;
-    status = storage_file_platform_open(path, LIB_FALSE, &file);
-    if (status == LIB_STATUS_OK) status = lib_storage_file_byte_count(&file, &length);
-    if (status == LIB_STATUS_OK && (lib_u64)length > maximum)
-        status = LIB_STATUS_LIMIT_EXCEEDED;
+    status = lib_storage_file_open_sized(path, LIB_FALSE, maximum, &file, &length);
     if (status == LIB_STATUS_OK) {
-        bytes = lib_allocate((lib_size)length == 0u ? 1u : (lib_size)length);
+        bytes = lib_allocate(length == 0u ? 1u : length);
         status = bytes == LIB_NULL ? LIB_STATUS_NO_MEMORY :
-            lib_storage_file_read_exact(&file, bytes, (lib_size)length);
+            lib_storage_file_read_exact(&file, bytes, length);
     }
     close_status = lib_storage_file_close(&file);
     if (status == LIB_STATUS_OK) status = close_status;
@@ -94,7 +97,7 @@ lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
         return status;
     }
     *out_bytes = bytes;
-    *out_byte_count = (lib_size)length;
+    *out_byte_count = length;
     return LIB_STATUS_OK;
 }
 
@@ -119,10 +122,10 @@ lib_status lib_storage_file_reader_open(const char *path,
 }
 
 lib_status lib_storage_file_reader_read(lib_storage_file_reader *reader,
-    void *bytes, lib_size byte_count)
+    void *out_bytes, lib_size byte_count)
 {
     if (reader == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return lib_storage_file_read_exact(&reader->file, bytes, byte_count);
+    return lib_storage_file_read_exact(&reader->file, out_bytes, byte_count);
 }
 
 lib_status lib_storage_file_reader_close(lib_storage_file_reader *reader)
@@ -162,7 +165,7 @@ lib_status lib_storage_file_writer_write(lib_storage_file_writer *writer,
     const void *bytes, lib_size byte_count)
 {
     if (writer == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return lib_storage_file_write_exact(&writer->file, bytes, byte_count);
+    return lib_storage_file_write_exact(&writer->file, bytes, byte_count, LIB_NULL);
 }
 
 lib_status lib_storage_file_writer_close(lib_storage_file_writer *writer)
@@ -178,8 +181,9 @@ lib_status lib_storage_file_writer_write_some(lib_storage_file_writer *writer,
     const void *bytes, lib_size byte_count, lib_size *out_written)
 {
     if (out_written == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return storage_file_write(writer == LIB_NULL ? LIB_NULL : &writer->file,
-        bytes, byte_count, out_written);
+    *out_written = 0u;
+    if (writer == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    return lib_storage_file_write_exact(&writer->file, bytes, byte_count, out_written);
 }
 
 lib_status lib_storage_file_writer_flush(lib_storage_file_writer *writer)

@@ -19,6 +19,9 @@ typedef enum base_sync_event_mode {
 typedef struct base_sync_mutex base_sync_mutex;
 typedef struct base_sync_task base_sync_task;
 
+/* All create calls require a writable result slot. Task entry must be valid.
+ * On failure the slot is cleared. */
+
 /* Blocking mutual exclusion. A live mutex is required for lock/unlock.
  * Recursive locking is forbidden; only the owning thread may unlock.
  * Destroy requires no owner or waiters; destroying NULL is harmless. */
@@ -52,8 +55,6 @@ lib_status base_sync_task_create(base_sync_task_entry entry, void *context,
     base_sync_task **out_task);
 lib_status base_sync_task_request_cancel(base_sync_task *task);
 lib_bool base_sync_task_cancelled(const base_sync_task *task);
-base_sync_wait_result base_sync_task_wait_cancel(const base_sync_task *task,
-    lib_u32 timeout_milliseconds);
 /* The owner serializes join/destroy; neither may run on this task itself.
  * Join waits indefinitely, returning IO_ERROR if native exit cannot be proven.
  * Destroy cancels and joins; failure retains the task and all caller-owned

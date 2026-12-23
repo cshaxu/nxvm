@@ -30,8 +30,9 @@ void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform
 { lib_test_assert(platform == &audio_probe_platform); }
 
 lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
-    const lib_i16 *samples, lib_u32 frame_count, lib_u32 *accepted)
+    const lib_i16 *samples, lib_u32 frame_count, lib_u32 writable, lib_u32 *accepted)
 {
+    lib_test_assert(writable == AUDIO_PCM_STREAM_PLAY_BATCH);
     lib_test_assert(platform == &audio_probe_platform && platform->live);
     lib_test_assert(samples && accepted && frame_count && frame_count <= AUDIO_PCM_STREAM_PLAY_BATCH);
     test_pcm_samples(audio_probe_rate, samples, frame_count);
@@ -40,8 +41,10 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
     return LIB_STATUS_OK;
 }
 
-lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform)
+lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform,
+    lib_u32 *out_writable)
 {
+    *out_writable = AUDIO_PCM_STREAM_PLAY_BATCH;
     lib_test_assert(platform == &audio_probe_platform);
     if (test_pcm_wait_ms) base_sync_sleep_milliseconds(test_pcm_wait_ms);
     return LIB_STATUS_OK;

@@ -36,14 +36,14 @@ static lib_status base_process_directory(char *path, lib_i32 bytes)
     return LIB_STATUS_OK;
 }
 
-lib_status base_process_executable_directory(char *output, lib_size capacity)
+lib_status base_process_executable_directory(char *out_directory, lib_size capacity)
 {
     lib_win32_dword length;
     lib_win32_wchar *path;
     lib_i32 bytes;
     lib_status status;
 
-    if (output == LIB_NULL || capacity < 2u || capacity > LIB_INT32_MAX) return LIB_STATUS_INVALID_ARGUMENT;
+    if (out_directory == LIB_NULL || capacity < 2u || capacity > LIB_INT32_MAX) return LIB_STATUS_INVALID_ARGUMENT;
     path = lib_allocate(capacity * sizeof(*path));
     if (path == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     length = lib_win32_get_module_file_name_w(LIB_NULL, path, (lib_win32_dword)capacity);
@@ -51,9 +51,9 @@ lib_status base_process_executable_directory(char *output, lib_size capacity)
     else if (length >= capacity) status = LIB_STATUS_LIMIT_EXCEEDED;
     else {
         bytes = lib_win32_wide_char_to_multi_byte(LIB_WIN32_CP_UTF8,
-            LIB_WIN32_WC_ERR_INVALID_CHARS, path, (lib_i32)length + 1, output,
+            LIB_WIN32_WC_ERR_INVALID_CHARS, path, (lib_i32)length + 1, out_directory,
             (lib_i32)capacity, LIB_NULL, LIB_NULL);
-        if (bytes > 0) status = base_process_directory(output, bytes);
+        if (bytes > 0) status = base_process_directory(out_directory, bytes);
         else {
             bytes = lib_win32_wide_char_to_multi_byte(LIB_WIN32_CP_UTF8,
                 LIB_WIN32_WC_ERR_INVALID_CHARS, path, -1, LIB_NULL, 0, LIB_NULL, LIB_NULL);

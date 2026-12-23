@@ -297,8 +297,8 @@ static lib_bool emulator_session_process_completed(emulator_session *session,
     return emulator_session_arm_if_ready(session);
 }
 
-lib_status emulator_session_create(emulator_session **out_session,
-    const emulator_session_options *options)
+lib_status emulator_session_create(const emulator_session_options *options,
+    emulator_session **out_session)
 {
     emulator_session *session;
     if (out_session == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;

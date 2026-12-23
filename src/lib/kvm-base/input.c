@@ -2,8 +2,8 @@
 #include "lib/kvm-base/hotkey_interface.h"
 #include "lib/kvm-base/modifier.h"
 
-static lib_bool kvm_keyboard_submit_character(const kvm_hotkey_matcher *held_keys,
-    void *context, kvm_input_sink sink, lib_u32 scalar)
+static lib_bool kvm_keyboard_submit_character(const kvm_hotkey_matcher *held_keys, lib_u32 scalar,
+    kvm_input_sink sink, void *context)
 {
     static const base_key modifier_keys[] = { BASE_KEY_CONTROL, BASE_KEY_ALT, BASE_KEY_SHIFT };
     static const lib_u16 modifier_scans[] = { 0x1du, 0x38u, 0x2au };
@@ -59,8 +59,8 @@ static lib_bool kvm_keyboard_submit_character(const kvm_hotkey_matcher *held_key
 }
 
 
-lib_bool kvm_keyboard_submit_input(const kvm_hotkey_matcher *held_keys,
-    void *context, kvm_input_sink sink, const base_key_input *input)
+lib_bool kvm_keyboard_submit_input(const kvm_hotkey_matcher *held_keys, const base_key_input *input,
+    kvm_input_sink sink, void *context)
 {
     lib_u32 count;
     if (input == LIB_NULL || sink == LIB_NULL) return LIB_FALSE;
@@ -77,21 +77,21 @@ lib_bool kvm_keyboard_submit_input(const kvm_hotkey_matcher *held_keys,
             if (!sink(context, &event)) return LIB_FALSE;
     } else if (input->scalar != 0u) {
         while (count-- != 0u)
-            if (!kvm_keyboard_submit_character(held_keys, context, sink, input->scalar))
+            if (!kvm_keyboard_submit_character(held_keys, input->scalar, sink, context))
                 return LIB_FALSE;
     }
     return LIB_TRUE;
 }
 
 base_keyboard_result kvm_keyboard_submit_record(base_keyboard_decoder *state,
-    const kvm_hotkey_matcher *held_keys, void *context,
-    kvm_input_sink sink, const base_keyboard_record *record)
+    const kvm_hotkey_matcher *held_keys, const base_keyboard_record *record, kvm_input_sink sink,
+    void *context)
 {
     base_key_input input;
     base_keyboard_result result;
     if (sink == LIB_NULL) return BASE_KEYBOARD_REJECTED;
     result = base_keyboard_decode(state, record, &input);
     if (result != BASE_KEYBOARD_EMITTED) return result;
-    return kvm_keyboard_submit_input(held_keys, context, sink, &input) ?
+    return kvm_keyboard_submit_input(held_keys, &input, sink, context) ?
         BASE_KEYBOARD_EMITTED : BASE_KEYBOARD_REJECTED;
 }

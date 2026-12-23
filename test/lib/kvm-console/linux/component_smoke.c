@@ -11,7 +11,7 @@ int main(void)
     kvm_console_options options = { .input_sink = input, .failure_sink = failure };
     for (lib_u32 i = 0u; i < 2u; ++i) {
         kvm_console *console = (void *)&console;
-        lib_test_assert(kvm_console_create(&console, &options) == LIB_STATUS_UNSUPPORTED);
+        lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_UNSUPPORTED);
         lib_test_assert(console == LIB_NULL);
         lib_test_assert(kvm_console_destroy(console) == LIB_STATUS_OK);
     }

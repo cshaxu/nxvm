@@ -4,7 +4,6 @@
 int main(void)
 {
     lib_u64 before, after, frequency, next_frequency, milliseconds;
-    CHECK(base_clock_milliseconds(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     CHECK(base_clock_monotonic_counter(&before, &frequency) == LIB_STATUS_OK);
     CHECK(base_clock_monotonic_counter(&after, &next_frequency) == LIB_STATUS_OK);
     CHECK(frequency > 0u && frequency == next_frequency && after >= before);

@@ -22,10 +22,6 @@ static lib_i32 counter(lib_i32 clock, lib_linux_timespec *out)
 int main(void)
 {
     lib_u64 units = 999u, frequency = 888u;
-    lib_test_assert(base_clock_monotonic_counter(LIB_NULL, &frequency) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(base_clock_monotonic_counter(&units, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(base_clock_milliseconds(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(queries == 0u);
     for (lib_u32 stage = 0u; stage < 3u; ++stage) {
         failure = stage == 0u ? -1 : 0;
         value = (lib_linux_timespec){ stage == 1u ? -1 : 2, stage == 2u ? -1 : 123 };
@@ -37,5 +33,6 @@ int main(void)
     value = (lib_linux_timespec){ 2, 123 };
     lib_test_assert(base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_OK);
     lib_test_assert(units == 2000000123u && frequency == 1000000000u);
+    lib_test_assert(base_clock_milliseconds(&units) == LIB_STATUS_OK && units == 2000u && queries == 8u);
     return 0;
 }

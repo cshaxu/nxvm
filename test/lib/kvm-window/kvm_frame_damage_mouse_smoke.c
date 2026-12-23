@@ -395,19 +395,17 @@ static void text_coverage(void)
         lib_test_assert(kvm_window_cursor_rect(&frame.frame, &display, &cursor));
         lib_test_assert(cursor.left == 632 && cursor.top == 398 && cursor.bottom == 400);
     }
-    /* Rejected geometry and invalid frames must not touch even the first pixel. */
-    guarded[1] = sentinel;
-    lib_test_assert(!kvm_window_render_frame(&frame.frame, guarded + 1, 1u, 1u, &valid, &changed));
-    lib_test_assert(guarded[1] == sentinel);
+    lib_u32 width, height;
+    lib_test_assert(kvm_window_frame_size(&frame.frame, &width, &height));
+    lib_test_assert(width == 640 && height == 400);
     frame.frame.text = LIB_NULL;
     frame.frame.graphics = LIB_NULL;
-    lib_test_assert(!kvm_window_render_frame(&frame.frame, guarded + 1, 80u * 8u,
-        50u * KVM_TEXT_FONT_DEFAULT_HEIGHT, &valid, &changed));
-    lib_test_assert(guarded[1] == sentinel);
+    lib_test_assert(!kvm_window_frame_size(&frame.frame, &width, &height));
 }
 int main(void)
 {
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage), kvm_window_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire, &frames) == LIB_STATUS_OK);
     damage(); rgb_coverage(); sparse_damage(); motion(); rendering(); text_coverage();
     kvm_frame_exchange_destroy(frames);
     kvm_window_frame_release(&frame);

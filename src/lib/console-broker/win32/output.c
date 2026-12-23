@@ -151,24 +151,24 @@ lib_status console_broker_select_output(console_broker_backend *backend,
 
 void console_broker_backend_lock_output(console_broker_backend *backend)
 {
-    if (backend != LIB_NULL) base_sync_mutex_lock(backend->output_lock);
+    base_sync_mutex_lock(backend->output_lock);
 }
 
 void console_broker_backend_unlock_output(console_broker_backend *backend)
 {
-    if (backend != LIB_NULL) base_sync_mutex_unlock(backend->output_lock);
+    base_sync_mutex_unlock(backend->output_lock);
 }
 
-lib_status console_broker_backend_write_bound(console_broker_backend *backend,
+lib_status console_broker_backend_write_bound(void *context,
     lib_console *expected_console, lib_u32 expected_generation, const char *text,
     lib_size length)
 {
+    console_broker_backend *backend = context;
     lib_win32_dword written = 0u;
     lib_i32 count;
     lib_win32_wchar *wide;
     lib_status status;
-    if (backend == LIB_NULL || (text == LIB_NULL && length != 0u) ||
-        length > (lib_size)LIB_INT32_MAX) return LIB_STATUS_INVALID_ARGUMENT;
+    if (length > (lib_size)LIB_INT32_MAX) return LIB_STATUS_INVALID_ARGUMENT;
     if (length == 0u) return LIB_STATUS_OK;
     count = lib_win32_multi_byte_to_wide_char(LIB_WIN32_CP_UTF8,
         LIB_WIN32_MB_ERR_INVALID_CHARS, text, (lib_i32)length, LIB_NULL, 0);
@@ -265,10 +265,9 @@ static lib_status console_broker_write_cells_locked(console_broker_backend *back
             lib_size source = (lib_size)row * frame->stride + column;
             lib_win32_char_info *cell = &backend->cells[offset];
             if (row < frame->rows && column < frame->columns) {
-                cell->Char.UnicodeChar = frame->text[source];
-                cell->Attributes = (lib_win32_word)(frame->foreground[source] |
-                    (frame->background[source] << 4u) |
-                    (frame->underline[source] ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u));
+                cell->Char.UnicodeChar = frame->cells[source].character;
+                cell->Attributes = (lib_win32_word)(frame->cells[source].attribute |
+                    (frame->cells[source].underline ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u));
             } else {
                 cell->Char.UnicodeChar = ' ';
                 cell->Attributes = 0;
@@ -334,14 +333,13 @@ static lib_status console_broker_write_text_frame_locked(console_broker_backend 
     return LIB_STATUS_OK;
 }
 
-lib_status console_broker_backend_write_text_frame_bound(console_broker_backend *backend,
+lib_status console_broker_backend_write_text_frame_bound(void *context,
     lib_console *expected_console, lib_u32 expected_generation,
     const lib_console_text_frame *frame)
 {
+    console_broker_backend *backend = context;
     lib_status status = LIB_STATUS_OK;
 
-    if (backend == LIB_NULL || frame == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
     /* COORD/SMALL_RECT use signed 16-bit coordinates. This is a backend
      * capability boundary, not a public text-frame storage limit. */
     if (frame->columns > LIB_INT16_MAX || frame->rows > LIB_INT16_MAX)

@@ -97,9 +97,9 @@ static lib_win32_hwnd LIB_WIN32_WINAPI no_foreground(void) { return LIB_NULL; }
 #include "lib/console-broker/win32/reader.c"
 #include "lib/console-broker/win32/output.c"
 #include "lib/console-broker/win32/console.c"
+#include "lib/console-broker/console.c"
 #undef base_sync_mutex_create
 #undef base_sync_mutex_destroy
-#include "lib/console-broker/console.c"
 
 /* A Console buffer can be wider or taller than the native window which its
  * current font and display can show. Keep the requested viewport shape where
@@ -225,20 +225,31 @@ static void expect_display(const display_snapshot *expected)
         cells * sizeof(actual.cells[0])) == 0);
 }
 
+static void expect_raw_frame(lib_win32_handle output, const lib_console_text_frame *frame)
+{
+    lib_win32_coord origin = {0, 0}, size = {80, 25};
+    lib_win32_small_rect region = {0, 0, 79, 24};
+    lib_win32_char_info cells[80 * 25];
+    lib_test_assert(lib_win32_read_console_output_w(output, cells, size, origin, &region));
+    lib_test_assert(region.Left == 0 && region.Top == 0 && region.Right == 79 && region.Bottom == 24);
+    for (lib_u32 i = 0; i < 80 * 25; ++i) {
+        lib_test_assert(cells[i].Char.UnicodeChar == frame->cells[i].character);
+        lib_test_assert(cells[i].Attributes == (0x1eu |
+            (frame->cells[i].underline ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u)));
+    }
+}
+
 static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
 {
     console_broker *broker = LIB_NULL;
     lib_console *cooked, *raw;
-    lib_u16 text[80u * 25u] = {0};
-    lib_u8 foreground[80u * 25u] = {0}, background[80u * 25u] = {0},
-        underline[80u * 25u] = {0};
+    lib_console_cell cells[80u * 25u] = {0};
     lib_console_text_frame frame = {.stride=80u, .capacity=80u*25u,
-        .text=text, .foreground=foreground, .background=background, .underline=underline};
+        .cells = cells};
     lib_win32_console_screen_buffer_info before, actual;
     display_snapshot cooked_display;
-    lib_win32_coord extent = {columns, rows}, origin = {0, 0}, cells_size = {80, 25};
-    lib_win32_small_rect viewport = {0, 0, 19, 9}, region;
-    lib_win32_char_info cells[80 * 25];
+    lib_win32_coord extent = {columns, rows}, origin = {0, 0};
+    lib_win32_small_rect viewport = {0, 0, 19, 9};
     lib_test_assert(lib_console_create(&cooked) == 0);
     lib_test_assert(lib_console_create(&raw) == 0);
     viewport.Right = scrolled == 2 ? 19 : columns - 1;
@@ -247,7 +258,7 @@ static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
         viewport.Top = 2; viewport.Bottom += 2;
     }
     prepare_output_surface(extent, &viewport);
-    lib_test_assert(console_broker_create(&broker, cooked, CONSOLE_BROKER_COOKED_LINES) == 0);
+    lib_test_assert(console_broker_create(cooked, CONSOLE_BROKER_COOKED_LINES, &broker) == 0);
     lib_test_assert(lib_win32_set_console_cursor_position(broker->backend->output, origin));
     lib_test_assert(lib_win32_get_console_screen_buffer_info(broker->backend->output, &before));
     lib_test_assert(lib_console_write_text(cooked, "cooked", 6u) == LIB_STATUS_OK);
@@ -256,9 +267,9 @@ static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
     frame.cursor_column = 7; frame.cursor_row = 8; frame.cursor_visible = LIB_TRUE; frame.cursor_phase = LIB_TRUE;
     frame.cursor_bottom = 15;
     for (lib_u32 i=0; i<80u*25u; ++i) {
-        frame.text[i]=(lib_u32)('A'+i%26u);
-        frame.foreground[i]=14u; frame.background[i]=1u;
-        frame.underline[i]=(lib_u8)(i % 3u == 0u);
+        frame.cells[i].character=(lib_u32)('A'+i%26u);
+        frame.cells[i].attribute=0x1eu;
+        frame.cells[i].underline=(lib_u8)(i % 3u == 0u);
     }
     for (lib_i32 round = 0; round < 3; ++round) {
         lib_status status = console_broker_replace(broker, cooked, raw, CONSOLE_BROKER_RAW_EVENTS);
@@ -266,14 +277,7 @@ static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
         if (round != 0 && before.srWindow.Right - before.srWindow.Left + 1 >= 80 &&
                 before.srWindow.Bottom - before.srWindow.Top + 1 >= 25) {
             /* No ensure, viewport adjustment or rewrite may precede this read. */
-            region = (lib_win32_small_rect){0,0,79,24};
-            lib_test_assert(lib_win32_read_console_output_w(broker->backend->output, cells, cells_size, origin, &region));
-            lib_test_assert(region.Right==79 && region.Bottom==24);
-            for (lib_u32 i=0; i<80u*25u; ++i) {
-                lib_test_assert(cells[i].Char.UnicodeChar==frame.text[i]);
-                lib_test_assert(cells[i].Attributes==(0x1eu |
-                    (frame.underline[i] ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u)));
-            }
+            expect_raw_frame(broker->backend->output, &frame);
             lib_test_assert(lib_win32_get_console_screen_buffer_info(broker->backend->output, &actual));
             lib_test_assert(actual.dwCursorPosition.X==7 && actual.dwCursorPosition.Y==8);
         }
@@ -300,14 +304,7 @@ static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
         }
         lib_test_assert(lib_console_write_text_frame(raw, &frame) == 0);
         lib_test_assert(lib_console_write_text_frame(raw, &frame) == 0);
-        region = (lib_win32_small_rect){0, 0, 79, 24};
-        lib_test_assert(lib_win32_read_console_output_w(broker->backend->output, cells, cells_size, origin, &region));
-        lib_test_assert(region.Left == 0 && region.Top == 0 && region.Right == 79 && region.Bottom == 24);
-        for (lib_u32 i = 0; i < 80 * 25; ++i) {
-            lib_test_assert(cells[i].Char.UnicodeChar == frame.text[i]);
-            lib_test_assert(cells[i].Attributes == (0x1eu |
-                (frame.underline[i] ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u)));
-        }
+        expect_raw_frame(broker->backend->output, &frame);
         lib_test_assert(console_broker_replace(broker, raw, cooked, CONSOLE_BROKER_COOKED_LINES) == 0);
         expect_display(&cooked_display);
         lib_test_assert(lib_win32_get_console_screen_buffer_info(broker->backend->output, &actual));
@@ -334,7 +331,8 @@ console_broker *test_display_monitor(lib_console *cooked)
     lib_win32_coord extent = {30,30}, origin = {0,0};
     lib_win32_small_rect viewport = {0,0,29,29};
     prepare_output_surface(extent, &viewport);
-    lib_test_assert(console_broker_create(&broker, cooked, CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_OK);
+    lib_test_assert(console_broker_create(cooked, CONSOLE_BROKER_COOKED_LINES,
+        &broker) == LIB_STATUS_OK);
     lib_test_assert(lib_win32_set_console_cursor_position(broker->backend->output, origin));
     lib_test_assert(lib_console_write_text(cooked, "monitor", 7u) == LIB_STATUS_OK);
     snapshot(&cooked_display);
@@ -379,11 +377,9 @@ void test_display_setup(void)
 {
     console_broker *broker;
     lib_console *cooked, *raw, *other;
-    lib_u16 text[80u * 50u] = {0};
-    lib_u8 foreground[80u * 50u] = {0}, background[80u * 50u] = {0},
-        underline[80u * 50u] = {0};
+    lib_console_cell cells[80u * 50u] = {0};
     lib_console_text_frame frame = {.stride=80u, .capacity=80u*50u,
-        .text=text, .foreground=foreground, .background=background, .underline=underline};
+        .cells = cells};
     display_snapshot before, after, raw_display;
     lib_win32_console_screen_buffer_info surface;
     lib_win32_dword written;
@@ -393,18 +389,19 @@ void test_display_setup(void)
     (void)lib_win32_free_console(); /* An attached pseudoconsole need not have an lib_win32_hwnd. */
     lib_test_assert(lib_win32_alloc_console());
     hide_owned_console();
+    lib_test_assert(lib_console_create(&cooked) == 0);
     for (fail_mutex = 1; fail_mutex <= 2; ++fail_mutex) {
-        console_broker_backend *failed = LIB_NULL;
+        console_broker *failed = LIB_NULL;
         lib_win32_dword handles_before, handles_after;
         mutex_creates = 0;
         lib_test_assert(lib_win32_get_process_handle_count(lib_win32_get_current_process(), &handles_before));
-        lib_test_assert(console_broker_backend_create(&failed) == LIB_STATUS_NO_MEMORY);
+        lib_test_assert(console_broker_create(cooked, CONSOLE_BROKER_COOKED_LINES,
+            &failed) == LIB_STATUS_NO_MEMORY);
         lib_test_assert(failed == LIB_NULL && live_mutexes == 0);
         lib_test_assert(lib_win32_get_process_handle_count(lib_win32_get_current_process(), &handles_after));
         lib_test_assert(handles_before == handles_after);
     }
     fail_mutex = 0;
-    lib_test_assert(lib_console_create(&cooked) == 0);
     lib_test_assert(lib_console_create(&raw) == 0);
     lib_test_assert(lib_console_create(&other) == 0);
     {
@@ -413,7 +410,7 @@ void test_display_setup(void)
         /* AllocConsole inherits host defaults, including very narrow windows. */
         prepare_output_surface(size, &viewport);
     }
-    lib_test_assert(console_broker_create(&broker, cooked, CONSOLE_BROKER_COOKED_LINES) == 0);
+    lib_test_assert(console_broker_create(cooked, CONSOLE_BROKER_COOKED_LINES, &broker) == 0);
     lib_test_assert(lib_win32_get_console_screen_buffer_info(broker->backend->output, &surface));
     lib_win32_dword count = (lib_win32_dword)surface.dwSize.X * surface.dwSize.Y;
     lib_test_assert(lib_win32_fill_console_output_character_w(broker->backend->output, L' ', count, origin, &written));
@@ -430,10 +427,12 @@ void test_display_setup(void)
     snapshot(&before);
 
     /* Allocation failure happens in prepare, before any old reader/display changes. */
+    lib_u32 generation = broker->current.generation;
     fail_allocate = 1;
     lib_test_assert(console_broker_replace(broker, cooked, raw, CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_IO_ERROR);
     expect_display(&before);
-    lib_test_assert(broker->current == cooked && !broker->broken);
+    lib_test_assert(!broker->broken && broker->current.console == cooked &&
+        broker->current.mode == CONSOLE_BROKER_COOKED_LINES && broker->current.generation == generation);
     /* Both switch failure and reader failure restore the old display. */
     lib_i32 *const faults[] = {&fail_select, &fail_reader, &fail_query};
     for (lib_size i = 0; i < sizeof(faults) / sizeof(faults[0]); ++i) {
@@ -441,7 +440,8 @@ void test_display_setup(void)
         lib_test_assert(console_broker_replace(broker, cooked, raw, CONSOLE_BROKER_RAW_EVENTS) != 0);
         lib_test_assert(*faults[i] == 0);
         expect_display(&before);
-        lib_test_assert(broker->current == cooked && !broker->broken);
+        lib_test_assert(!broker->broken && broker->current.console == cooked &&
+            broker->current.mode == CONSOLE_BROKER_COOKED_LINES && broker->current.generation == generation);
     }
     frame.columns = 80; frame.rows = 25; frame.font_height = 16;
     if (before.columns < 80) frame.columns = (lib_u32)before.columns;
@@ -449,13 +449,13 @@ void test_display_setup(void)
     frame.cursor_row = frame.rows - 2u; frame.cursor_column = 7;
     frame.cursor_bottom = 15; /* intentionally hidden */
     for (lib_u32 i = 0; i < 80 * 25; ++i) {
-        frame.text[i] = '#';
-        frame.foreground[i] = 14;
-        frame.background[i] = 1;
+        frame.cells[i].character = '#';
+        frame.cells[i].attribute = 0x1eu;
     }
     frame.palette[1] = 0x123456;
     for (lib_i32 round = 0; round < 3; ++round) {
         lib_test_assert(console_broker_replace(broker, cooked, raw, CONSOLE_BROKER_RAW_EVENTS) == 0);
+        generation = broker->current.generation;
         /* Prove saved raw contents before rewriting them. The separate extent
          * tests intentionally resize host geometry and test frame repair. */
         if (round != 0) expect_display(&raw_display);
@@ -467,7 +467,8 @@ void test_display_setup(void)
             fail_select = round == 0;
             fail_restore = round == 1;
             lib_test_assert(console_broker_replace(broker, raw, cooked, CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_IO_ERROR);
-            lib_test_assert(broker->current == raw && !broker->broken);
+            lib_test_assert(!broker->broken && broker->current.console == raw &&
+                broker->current.mode == CONSOLE_BROKER_RAW_EVENTS && broker->current.generation == generation);
             expect_display(&raw_display);
         }
         lib_test_assert(console_broker_replace(broker, raw, cooked, CONSOLE_BROKER_COOKED_LINES) == 0);
@@ -492,6 +493,18 @@ void test_display_setup(void)
     lib_test_assert(console_broker_replace(broker, raw, other, CONSOLE_BROKER_RAW_EVENTS) == 0);
     snapshot(&raw_display);
     lib_test_assert(raw_display.cells[0].Char.UnicodeChar == '#');
+    /* The last frame is invalid after handoff, but the raw buffer still
+     * owns its previous rectangle. Clear any retained rows and columns. */
+    lib_i16 old_columns = (lib_i16)frame.columns, old_rows = (lib_i16)frame.rows;
+    frame.columns = frame.rows = 1;
+    frame.cursor_column = 0;
+    frame.cursor_row = 0;
+    lib_test_assert(lib_console_write_text_frame(other, &frame) == 0);
+    snapshot(&raw_display);
+    for (lib_i16 y = 0; y < raw_display.rows && y < old_rows; ++y)
+        for (lib_i16 x = 0; x < raw_display.columns && x < old_columns; ++x)
+            lib_test_assert(raw_display.cells[y * raw_display.columns + x].Char.UnicodeChar ==
+                (x == 0 && y == 0 ? '#' : ' '));
     /* Closing while raw is active must restore the stream buffer as well. */
     lib_test_assert(console_broker_destroy(broker) == 0);
     expect_display(&after);
@@ -499,10 +512,11 @@ void test_display_setup(void)
      * reader startup must restore the original screen and release ownership. */
     fail_reader = 1;
     broker = LIB_NULL;
-    lib_test_assert(console_broker_create(&broker, raw, CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_NO_MEMORY);
+    lib_test_assert(console_broker_create(raw, CONSOLE_BROKER_RAW_EVENTS,
+        &broker) == LIB_STATUS_NO_MEMORY);
     lib_test_assert(broker == LIB_NULL);
     expect_display(&after);
-    lib_test_assert(console_broker_create(&broker, raw, CONSOLE_BROKER_RAW_EVENTS) == 0);
+    lib_test_assert(console_broker_create(raw, CONSOLE_BROKER_RAW_EVENTS, &broker) == 0);
     lib_test_assert(console_broker_destroy(broker) == 0);
     expect_display(&after);
     lib_console_release(other); lib_console_release(raw); lib_console_release(cooked);

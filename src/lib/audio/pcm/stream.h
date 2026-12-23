@@ -27,8 +27,6 @@ struct lib_audio_pcm_stream {
     base_sync_event *control_done;
     base_sync_task *worker;
     lib_i16 samples[AUDIO_PCM_STREAM_QUEUE_CAPACITY * 2u];
-    lib_u32 head;
-    lib_u32 count;
     lib_audio_pcm_progress progress;
     lib_audio_pcm_notify notify;
     void *notify_context;
@@ -47,8 +45,9 @@ lib_status audio_pcm_stream_platform_create(const lib_audio_pcm_stream_options *
 lib_status audio_pcm_stream_platform_worker_attach(audio_pcm_stream_platform *platform);
 void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform);
 lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
-    const lib_i16 *samples, lib_u32 frame_count, lib_u32 *out_accepted_frames);
-lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform);
+    const lib_i16 *samples, lib_u32 frame_count, lib_u32 writable, lib_u32 *out_accepted_frames);
+lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform,
+    lib_u32 *out_writable);
 lib_status audio_pcm_stream_platform_wait_progress(audio_pcm_stream_platform *platform);
 lib_status audio_pcm_stream_platform_progress(audio_pcm_stream_platform *platform,
     lib_u64 *out_submitted, lib_u64 *out_consumed);

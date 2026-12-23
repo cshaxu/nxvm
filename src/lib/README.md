@@ -41,10 +41,10 @@ value and ownership APIs are distinct from the leaf-support contracts:
 Other component headers are exclusively component-local. They use short
 names and live directly in their owning directory; no filename carries a
 `_private`, `_internal`, or `_native` qualifier. Names describe the operation:
-`clock.h`, `input.h`, and worker start/join/state. Application code may include
+`sync.h`, `input.h`, and worker start/join/state. Application code may include
 only application-facing `*_interface.h`, not the leaf-support contracts.
-Types declaration headers are the explicit naming exception. The common types interface includes its own atomic
-vocabulary helper; it never imports platform SDK headers.
+Types declaration headers are the explicit naming exception. Consumers include the Atomic
+contract explicitly. Common scalar declarations import no platform SDK headers.
 
 Base owns neutral input definitions and decodes native keys and UTF-16 into neutral
 values. Console-broker publishes those values; KVM owns repetition, physical
@@ -79,7 +79,7 @@ lifecycle controller, or public unified presenter API.
   `types/linux`. The compiler-only atomic adaptation remains common.
 - `base` owns generic sync/time, input and UTF-8 scalar validation and depends only on Types. Console and KVM
   frame gates reuse its blocking mutex instead of private implementations.
-- `console` provides the logical Console object. It is a neutral copied-value
+- `console` provides the logical Console object. It is a neutral synchronous
   endpoint: it has no native handle, platform input mode, Window, raw Console,
   monitor, or product-lifecycle meaning.
 - `console-broker` exposes an opaque `console_broker` that binds one caller-owned

@@ -1,13 +1,12 @@
 #include "lib/types/memory_interface.h"
 #include "lib/base/input.h"
 
-lib_bool base_keyboard_map_scalar(lib_u32 scalar, base_key_input *output)
+lib_bool base_keyboard_map_scalar(lib_u32 scalar, base_key_input *out_input)
 {
     lib_u16 raw_key;
-    if (output == LIB_NULL) return LIB_FALSE;
-    lib_memory_set(output, 0, sizeof(*output));
-    return base_keyboard_platform_map_scalar(scalar, &raw_key, &output->modifiers) &&
-        base_keyboard_platform_transition(0u, raw_key, &output->scan_code, &output->key);
+    lib_memory_set(out_input, 0, sizeof(*out_input));
+    return base_keyboard_platform_map_scalar(scalar, &raw_key, &out_input->modifiers) &&
+        base_keyboard_platform_transition(0u, raw_key, &out_input->scan_code, &out_input->key);
 }
 
 static base_keyboard_result base_keyboard_character(base_keyboard_decoder *state,
@@ -36,28 +35,26 @@ static base_keyboard_result base_keyboard_character(base_keyboard_decoder *state
 }
 
 base_keyboard_result base_keyboard_decode(base_keyboard_decoder *state,
-    const base_keyboard_record *record, base_key_input *output)
+    const base_keyboard_record *record, base_key_input *out_input)
 {
-    if (state == LIB_NULL || record == LIB_NULL || output == LIB_NULL)
-        return BASE_KEYBOARD_REJECTED;
-    lib_memory_set(output, 0, sizeof(*output));
+    lib_memory_set(out_input, 0, sizeof(*out_input));
     const lib_u16 count = record->repeat_count ? record->repeat_count : 1u;
     if (record->kind == BASE_KEYBOARD_CHARACTER)
-        return base_keyboard_character(state, record->utf16, count, output);
+        return base_keyboard_character(state, record->utf16, count, out_input);
     if (record->kind != BASE_KEYBOARD_TRANSITION && record->kind != BASE_KEYBOARD_COMBINED)
         return BASE_KEYBOARD_REJECTED;
     if (base_keyboard_platform_transition(record->scan, record->key,
-            &output->scan_code, &output->key)) {
+            &out_input->scan_code, &out_input->key)) {
         *state = (base_keyboard_decoder){0};
-        output->modifiers = record->modifiers;
-        output->extended = (record->flags & BASE_KEY_FLAG_EXTENDED) != 0u;
-        output->pressed = record->pressed;
-        output->repeat_count = record->pressed ? count : 1u;
+        out_input->modifiers = record->modifiers;
+        out_input->extended = (record->flags & BASE_KEY_FLAG_EXTENDED) != 0u;
+        out_input->pressed = record->pressed;
+        out_input->repeat_count = record->pressed ? count : 1u;
         return BASE_KEYBOARD_EMITTED;
     }
-    output->key = 0u;
-    output->scan_code = 0u;
+    out_input->key = 0u;
+    out_input->scan_code = 0u;
     if (record->kind == BASE_KEYBOARD_TRANSITION) return BASE_KEYBOARD_UNMAPPED;
     if (!record->pressed || !record->utf16) return BASE_KEYBOARD_CONSUMED;
-    return base_keyboard_character(state, record->utf16, count, output);
+    return base_keyboard_character(state, record->utf16, count, out_input);
 }

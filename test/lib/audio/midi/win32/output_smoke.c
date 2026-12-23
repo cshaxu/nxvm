@@ -240,6 +240,21 @@ int main(void)
     destroy(&output);
     synchronous = LIB_FALSE;
 
+    /* A free first slot must not hide failed cleanup of a later header. */
+    output = create();
+    lib_test_assert(lib_audio_midi_output_send_sysex(output, sysex, sizeof(sysex)) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_midi_output_send_sysex(output, sysex, sizeof(sysex)) == LIB_STATUS_OK);
+    pending[0]->dwFlags &= ~LIB_WIN32_MIDI_IN_QUEUE;
+    pending[0] = pending[1];
+    --pending_count;
+    lib_test_assert(lib_audio_midi_output_query_capacity(output, &capacity) == LIB_STATUS_OK && capacity == 3);
+    complete();
+    unprepare_error = 1;
+    lib_test_assert(lib_audio_midi_output_send_sysex(output, sysex, sizeof(sysex)) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(!pending_count && prepared == 2 && unprepared == 1);
+    unprepare_error = 0;
+    destroy(&output);
+
     /* Every native failure leaves still-owned headers alive for cleanup. */
     lib_win32_mmresult *failures[] = {&prepare_error, &long_error, &short_error,
         &reset_error, &unprepare_error, &close_error, &volume_error};

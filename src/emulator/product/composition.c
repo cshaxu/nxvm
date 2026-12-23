@@ -89,7 +89,7 @@ static lib_status emulator_product_destroy(emulator_product *product)
 static lib_status emulator_product_compose_machine(emulator_product *product)
 {
     emulator_machine *emulator_machine;
-    lib_status status = emulator_machine_create(&emulator_machine, &product->machine.driver);
+    lib_status status = emulator_machine_create(&product->machine.driver, &emulator_machine);
     if (status != LIB_STATUS_OK) return status;
     status = product->machine.bind(product->machine.machine, emulator_machine);
     if (status != LIB_STATUS_OK) {
@@ -114,7 +114,7 @@ static lib_status emulator_product_compose_control(emulator_product *product,
 
     resolved = *options;
     resolved.machine = product->emulator_machine;
-    status = emulator_session_create(&session, &resolved);
+    status = emulator_session_create(&resolved, &session);
     if (status != LIB_STATUS_OK) return status;
     product->session = session;
     emulator_machine_set_state_sink(resolved.machine,
@@ -130,7 +130,7 @@ static lib_status emulator_product_compose_ui(emulator_product *product,
     emulator_ui *ui = LIB_NULL;
     lib_status status;
 
-    status = emulator_ui_create(&ui, options);
+    status = emulator_ui_create(options, &ui);
     if (status != LIB_STATUS_OK) return status;
     product->ui = ui;
     status = emulator_session_bind_ui(product->session, ui);

@@ -95,21 +95,22 @@ lib_bool kvm_component_reset_input(kvm_component *component)
     return LIB_FALSE;
 }
 
-lib_status kvm_component_enqueue_control(kvm_component *component,
-    const kvm_component_control *control)
+/* Accepted controls and frames belong to the worker. A failed wake
+ * reports an asynchronous fault and must never invite a second submission. */
+static lib_status kvm_component_notify_accepted(kvm_component *component, lib_status status)
 {
-    lib_status status;
-
-    if (component == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = kvm_component_mailboxes_enqueue_control(&component->mailboxes, control);
     if (status != LIB_STATUS_OK) return status;
-
-    /* Enqueue is the acceptance boundary.  Once the FIFO owns a request, a
-     * failed wake is an asynchronous component fault, not a second rejection
-     * which every application caller must interpret specially. */
     status = kvm_component_mailboxes_notify(&component->mailboxes);
     if (status != LIB_STATUS_OK) kvm_component_fail(component, status);
     return LIB_STATUS_OK;
+}
+
+lib_status kvm_component_enqueue_control(kvm_component *component,
+    const kvm_component_control *control)
+{
+    if (component == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    return kvm_component_notify_accepted(component,
+        kvm_component_mailboxes_enqueue_control(&component->mailboxes, control));
 }
 
 void kvm_component_retire(kvm_component *component, lib_status status)
@@ -128,13 +129,9 @@ void kvm_component_retire(kvm_component *component, lib_status status)
 
 lib_status kvm_component_publish_frame(kvm_component *component, kvm_frame_exchange *frames)
 {
-    lib_status status;
     if (component == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = kvm_component_mailboxes_publish_frame(&component->mailboxes, frames);
-    if (status != LIB_STATUS_OK) return status;
-    status = kvm_component_mailboxes_notify(&component->mailboxes);
-    if (status != LIB_STATUS_OK) kvm_component_fail(component, status);
-    return LIB_STATUS_OK;
+    return kvm_component_notify_accepted(component,
+        kvm_component_mailboxes_publish_frame(&component->mailboxes, frames));
 }
 
 lib_status kvm_component_request_stop(kvm_component *component)

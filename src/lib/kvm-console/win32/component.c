@@ -24,7 +24,6 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_console_worker(void *opaque)
 lib_status kvm_console_worker_start(kvm_console *console)
 {
     kvm_console_win32_state *state;
-    lib_status status;
 
     if (console == LIB_NULL || console->logical_console == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -43,14 +42,8 @@ lib_status kvm_console_worker_start(kvm_console *console)
         lib_release(state);
         return LIB_STATUS_NO_MEMORY;
     }
-    /* No Console input can arrive before create returns.  Starting first lets
-     * a failed sink attachment use the same terminal wake and join path,
-     * rather than leaving an inaccessible worker that cannot be released. */
-    status = lib_console_set_event_sink(console->logical_console,
-        kvm_console_receive_event, console);
-    if (status == LIB_STATUS_OK) return LIB_STATUS_OK;
-    (void)kvm_console_worker_join(console);
-    return status;
+    lib_console_set_event_sink(console->logical_console, kvm_console_receive_event, console);
+    return LIB_STATUS_OK;
 }
 
 lib_status kvm_console_worker_join(kvm_console *console)

@@ -85,6 +85,10 @@ static void command_parse(void)
     emulator_product_monitor_provider_submit_line((void *)&provider,
         EMULATOR_SESSION_MACHINE_PAUSED, " \t  ", &result);
     lib_test_assert(result.text[0] == '\0' && result.arm_prompt);
+    lib_test_assert(emulator_product_monitor_request_lifecycle(&provider,
+        EMULATOR_PRODUCT_MONITOR_COMMAND_PAUSE, EMULATOR_SESSION_MACHINE_RUNNING, &result));
+    lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_PAUSE &&
+        !result.arm_prompt && result.prompt[0] == '\0');
 }
 
 static void text_format(void)

@@ -120,8 +120,8 @@ static void check_exchange(void)
 {
     kvm_frame_exchange *frames = LIB_NULL;
     lib_size before = allocations;
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage),
-        kvm_window_frame_retire) == LIB_STATUS_OK && allocations == before);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire, &frames) == LIB_STATUS_OK && allocations == before);
     kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
     lib_test_assert(writer->frame.text == LIB_NULL && writer->frame.graphics == LIB_NULL);
     lib_test_assert(kvm_window_frame_prepare_text(writer, 80,25,80) == LIB_STATUS_OK);

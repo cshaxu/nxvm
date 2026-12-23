@@ -91,8 +91,7 @@ void win32_window_initial_bounds(lib_i32 *left, lib_i32 *top, lib_i32 *width,
 void win32_window_capture_client_size(lib_win32_hwnd window,
     kvm_win32_window_context *context);
 void win32_window_resize_client(lib_win32_hwnd window,
-    kvm_win32_window_context *context, lib_u32 width, lib_u32 height,
-    lib_bool automatic);
+    kvm_win32_window_context *context, lib_bool automatic);
 void win32_window_scale_size(lib_win32_hwnd window,
     kvm_win32_window_context *context);
 void win32_window_scale_zoom(lib_win32_hwnd window,

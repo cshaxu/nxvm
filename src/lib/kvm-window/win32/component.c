@@ -85,7 +85,7 @@ static lib_win32_hcursor win32_window_create_transparent_cursor(void)
 static void win32_window_set_client_cursor(
     const kvm_win32_window_context *context, lib_bool captured)
 {
-    if (captured && context != LIB_NULL && context->transparent_cursor != LIB_NULL)
+    if (captured && context->transparent_cursor != LIB_NULL)
         lib_win32_set_cursor(context->transparent_cursor);
     else
         lib_win32_set_cursor(lib_win32_load_cursor_a(LIB_NULL, LIB_WIN32_IDC_ARROW));
@@ -130,8 +130,7 @@ static base_keyboard_result win32_window_transition(kvm_win32_window_context *co
         kvm_window_keyboard_flags_from_lparam((lib_u64)lparam),
         kvm_window_modifiers_from_key_state(), !released, (lib_u16)lparam };
     return kvm_keyboard_submit_record(&context->input_state.keyboard_normalizer,
-        &context->component->base.hotkey_matcher, context,
-        win32_window_emit_normalized, &record);
+        &context->component->base.hotkey_matcher, &record, win32_window_emit_normalized, context);
 }
 
 static lib_i32 win32_window_mouse_clamp(lib_i64 value)
@@ -155,7 +154,7 @@ static void win32_window_emit_mouse(kvm_win32_window_context *context,
 
 static void win32_window_flush_mouse(kvm_win32_window_context *context)
 {
-    if (context == LIB_NULL || !context->input_state.mouse_delivery_posted) return;
+    if (!context->input_state.mouse_delivery_posted) return;
     context->input_state.mouse_delivery_posted = LIB_FALSE;
     win32_window_emit_mouse(context,
         win32_window_mouse_clamp(context->input_state.pending_mouse_dx),
@@ -168,7 +167,6 @@ static void win32_window_flush_mouse(kvm_win32_window_context *context)
 static void win32_window_queue_mouse(lib_win32_hwnd window,
     kvm_win32_window_context *context, lib_i32 dx, lib_i32 dy)
 {
-    if (window == LIB_NULL || context == LIB_NULL) return;
     context->input_state.pending_mouse_dx += dx;
     context->input_state.pending_mouse_dy += dy;
     context->input_state.pending_mouse_buttons =
@@ -216,7 +214,6 @@ static void win32_window_release_buttons(kvm_win32_window_context *context)
 
 static void win32_window_release_mouse(kvm_win32_window_context *context)
 {
-    if (context == LIB_NULL) return;
     win32_window_release_buttons(context);
     if (kvm_win32_mouse_release(&context->input_state.mouse) != LIB_STATUS_OK)
         kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
@@ -550,8 +547,8 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
                 BASE_KEYBOARD_CHARACTER, (lib_u16)((lparam >> 16) & 0xffu),
                 0u, (lib_u16)wparam, 0u, 0u, LIB_TRUE, (lib_u16)lparam };
             (void)kvm_keyboard_submit_record(&context->input_state.keyboard_normalizer,
-                &context->component->base.hotkey_matcher, context,
-                win32_window_emit_normalized, &record);
+                &context->component->base.hotkey_matcher, &record, win32_window_emit_normalized,
+                context);
         }
         return 0;
     case LIB_WIN32_WM_INPUT:

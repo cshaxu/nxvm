@@ -24,8 +24,8 @@ static void kvm_frame_exchange_retire_free(kvm_frame_exchange *exchange)
     }
 }
 
-lib_status kvm_frame_exchange_create(kvm_frame_exchange **out_exchange,
-    lib_size frame_size, kvm_frame_exchange_retire retire)
+lib_status kvm_frame_exchange_create(lib_size frame_size, kvm_frame_exchange_retire retire,
+    kvm_frame_exchange **out_exchange)
 {
     kvm_frame_exchange *exchange;
     lib_status status;

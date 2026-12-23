@@ -53,8 +53,8 @@ int main(void)
 {
     console_broker_backend backend = { 0 };
     lib_test_assert(lib_console_create(&backend.console) == LIB_STATUS_OK);
-    lib_test_assert(lib_console_set_event_sink(backend.console, receive, LIB_NULL) == LIB_STATUS_OK);
-    lib_test_assert(lib_console_bind_generation(backend.console, 1u) == LIB_STATUS_OK);
+    lib_console_set_event_sink(backend.console, receive, LIB_NULL);
+    lib_console_set_generation(backend.console, 1u);
     backend.generation = 1u;
     backend.stop_event = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     lib_test_assert(backend.stop_event);

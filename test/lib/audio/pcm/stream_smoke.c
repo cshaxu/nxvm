@@ -21,7 +21,7 @@ static lib_status gain_status = LIB_STATUS_OK;
 static lib_u16 observed_gains[2];
 static lib_u32 observed_gain_channels;
 static lib_status destroy_status = LIB_STATUS_OK;
-static lib_u32 accepted_limit = AUDIO_PCM_STREAM_PLAY_BATCH;
+static lib_bool underreport;
 static unsigned create_calls, enqueue_calls, clear_calls;
 static unsigned wait_calls, cancel_calls;
 static lib_u32 last_enqueued_frames;
@@ -100,9 +100,10 @@ void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform
 { lib_test_assert(platform == &fake_platform); ++detach_calls; }
 
 lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
-    const lib_i16 *samples, lib_u32 frame_count, lib_u32 *out_accepted_frames)
+    const lib_i16 *samples, lib_u32 frame_count, lib_u32 writable, lib_u32 *out_accepted_frames)
 {
-    lib_u32 accepted = frame_count < accepted_limit ? frame_count : accepted_limit;
+    lib_test_assert(writable == AUDIO_PCM_STREAM_PLAY_BATCH);
+    lib_u32 accepted = frame_count;
     lib_status status = enqueue_status;
     if (interrupt_prefix) {
         accepted = 1u;
@@ -123,13 +124,19 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
     lib_memory_copy(platform->copied, samples,
         (lib_size)accepted * 2u * sizeof(*samples));
     *out_accepted_frames = accepted;
+    if (underreport) {
+        --*out_accepted_frames;
+        return LIB_STATUS_LIMIT_EXCEEDED;
+    }
     if (tail_delivered != LIB_NULL)
         lib_test_assert(base_sync_event_signal(tail_delivered) == LIB_STATUS_OK);
     return accepted == 0u && frame_count != 0u ? LIB_STATUS_LIMIT_EXCEEDED : status;
 }
 
-lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform)
+lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform,
+    lib_u32 *out_writable)
 {
+    *out_writable = AUDIO_PCM_STREAM_PLAY_BATCH;
     ++wait_calls;
     lib_test_assert(platform == &fake_platform);
     if (native_wait_entered != LIB_NULL) {
@@ -290,7 +297,7 @@ static void control_completion_failure(void)
         release_native_on_control_wait = LIB_TRUE;
         lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_IO_ERROR);
         lib_test_assert(base_sync_task_join(stream->worker) == LIB_STATUS_OK);
-        lib_test_assert(stream->count == 0u && stream->progress.accepted_frames == 1u);
+        lib_test_assert(stream->progress.submitted_frames == 1u && stream->progress.accepted_frames == 1u);
         lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
         failed_signal = LIB_NULL;
         release_native_on_control_wait = LIB_FALSE;
@@ -305,24 +312,24 @@ static void control_completion_failure(void)
     failed_signal = LIB_NULL;
 }
 
-int main(int argc, char **argv)
+static const lib_i16 samples[] = { -1, 1, -2, 2, -3, 3 };
+static const lib_i16 submission[LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION * 2u] = { 0 };
+
+static void fill_fifo(lib_audio_pcm_stream *stream, lib_u32 remaining)
+{
+    while (remaining) {
+        lib_u32 accepted, count = remaining > 512u ? 512u : remaining;
+        lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, count, &accepted) == LIB_STATUS_OK);
+        lib_test_assert(accepted == count);
+        remaining -= accepted;
+    }
+}
+
+static void check_delivery(void)
 {
     lib_audio_pcm_stream_options options = { 48000u, 2u };
     lib_audio_pcm_stream *stream = LIB_NULL;
-    lib_i16 samples[6] = { -1, 1, -2, 2, -3, 3 };
-    lib_i16 submission[LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION * 2u] = { 0 };
-    lib_u32 accepted = 99u, queued = 99u, writable = 99u;
-    unsigned before_destroy_enqueue_calls;
-    (void)argv;
-    if (argc > 1) {
-        lifetime_fault = 1u;
-        attach_status = LIB_STATUS_IO_ERROR;
-        lib_test_assert(lib_test_at_exit(unexpected_cleanup) == 0);
-        (void)lib_audio_pcm_stream_create(&options, &stream);
-        lib_test_assert(0);
-    }
-
-    check_ring_wrap();
+    lib_u32 accepted, queued, writable;
     lib_test_assert(lib_audio_pcm_stream_create(LIB_NULL, &stream) == LIB_STATUS_INVALID_ARGUMENT);
     options.sample_rate = 0u;
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_UNSUPPORTED);
@@ -349,18 +356,16 @@ int main(int argc, char **argv)
     lib_test_assert(accepted == 0u && total_enqueued_frames == 1024u);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, LIB_NULL, 1u, &accepted) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 513u, &accepted) == LIB_STATUS_INVALID_ARGUMENT);
+    fill_fifo(stream, AUDIO_PCM_STREAM_QUEUE_CAPACITY - 1u - total_enqueued_frames);
+    lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
         &tail_delivered) == LIB_STATUS_OK);
-    base_sync_mutex_lock(stream->lock);
-    lib_test_assert(stream->count == 0u);
-    stream->head = AUDIO_PCM_STREAM_QUEUE_CAPACITY - 1u;
-    base_sync_mutex_unlock(stream->lock);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
     lib_test_assert(accepted == 3u);
     /* No flush or second enqueue is allowed to cause this delivery. */
     lib_test_assert(base_sync_event_wait(tail_delivered, 1000u) == BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_OK);
-    lib_test_assert(total_enqueued_frames == 1027u && last_enqueued_frames == 3u);
+    lib_test_assert(total_enqueued_frames == AUDIO_PCM_STREAM_QUEUE_CAPACITY + 2u && last_enqueued_frames == 3u);
     lib_test_assert(lib_memory_compare(fake_platform.copied, samples, sizeof(samples)) == 0);
     base_sync_event_destroy(tail_delivered);
     tail_delivered = LIB_NULL;
@@ -371,7 +376,7 @@ int main(int argc, char **argv)
      * before it clears the native backend and makes the producer inactive. */
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
     lib_test_assert(lib_audio_pcm_stream_set_active(stream, LIB_FALSE) == LIB_STATUS_OK);
-    lib_test_assert(total_enqueued_frames == 1030u && last_enqueued_frames == 3u);
+    lib_test_assert(total_enqueued_frames == AUDIO_PCM_STREAM_QUEUE_CAPACITY + 5u && last_enqueued_frames == 3u);
     lib_test_assert(clear_calls == 1u && cancel_calls == 1u);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 1u, &accepted) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(lib_audio_pcm_stream_wait_writable(stream) == LIB_STATUS_INVALID_STATE);
@@ -385,7 +390,7 @@ int main(int argc, char **argv)
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_wait(native_wait_entered, 1000u) == BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(lib_audio_pcm_stream_clear(stream) == LIB_STATUS_OK);
-    lib_test_assert(total_enqueued_frames == 1030u);
+    lib_test_assert(total_enqueued_frames == AUDIO_PCM_STREAM_QUEUE_CAPACITY + 5u);
     wait_status = LIB_STATUS_OK;
     destroy_native_wait();
     lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_OK);
@@ -397,11 +402,17 @@ int main(int argc, char **argv)
 
     destroy_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_IO_ERROR && stream != LIB_NULL);
-    lib_test_assert(total_enqueued_frames == 1033u && last_enqueued_frames == 3u);
+    lib_test_assert(total_enqueued_frames == AUDIO_PCM_STREAM_QUEUE_CAPACITY + 8u && last_enqueued_frames == 3u);
     destroy_status = LIB_STATUS_OK;
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK && stream == LIB_NULL);
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
+}
 
+static void check_failure(void)
+{
+    lib_audio_pcm_stream_options options = { 48000u, 2u };
+    lib_audio_pcm_stream *stream = LIB_NULL;
+    lib_u32 accepted, queued, writable;
     /* Queue ownership transfers before wake-up. A failed wake makes that
      * accepted prefix terminal without inviting the producer to resend it. */
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
@@ -414,6 +425,15 @@ int main(int argc, char **argv)
         LIB_STATUS_IO_ERROR && accepted == 0u);
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK && stream == LIB_NULL);
 
+    /* A short report after a full release must not replay the last frame. */
+    underreport = LIB_TRUE;
+    lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
+    lib_test_assert(fake_platform.submitted == 3u);
+    underreport = LIB_FALSE;
+
     /* Fill the producer FIFO while the native wait is held, then make the
      * write fail. A waiter must receive the terminal failure, never false
      * writable space or a silently discarded batch. */
@@ -421,23 +441,26 @@ int main(int argc, char **argv)
     wait_status = LIB_STATUS_OK;
     enqueue_status = LIB_STATUS_OK;
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
-    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
-    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
+    fill_fifo(stream, 1024u);
     lib_test_assert(base_sync_event_wait(native_wait_entered, LIB_UINT32_MAX) ==
         BASE_SYNC_WAIT_SIGNALED);
-    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
-    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
-    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
-    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
-    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
-    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 512u, &accepted) == LIB_STATUS_OK);
+    fill_fifo(stream, AUDIO_PCM_STREAM_QUEUE_CAPACITY - 1024u);
+    lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_OK);
+    lib_test_assert(queued == AUDIO_PCM_STREAM_QUEUE_CAPACITY && writable == 0u);
     enqueue_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(base_sync_event_signal(native_wait_release) == LIB_STATUS_OK);
     lib_test_assert(lib_audio_pcm_stream_wait_writable(stream) == LIB_STATUS_IO_ERROR);
     lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_IO_ERROR);
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK && stream == LIB_NULL);
     destroy_native_wait();
+}
 
+static void check_retirement(void)
+{
+    lib_audio_pcm_stream_options options = { 48000u, 2u };
+    lib_audio_pcm_stream *stream = LIB_NULL;
+    lib_u32 accepted, queued, writable;
+    unsigned before_destroy_enqueue_calls;
     /* Destroy must interrupt a worker waiting for the native backend before
      * releasing that backend; it may not submit the retained batch afterwards. */
     enqueue_status = LIB_STATUS_OK;
@@ -445,12 +468,7 @@ int main(int argc, char **argv)
     const lib_u32 destroy_counts[] = {1u, 512u, 1024u, 1025u, AUDIO_PCM_STREAM_QUEUE_CAPACITY};
     for (lib_size n = 0u; n < sizeof(destroy_counts) / sizeof(destroy_counts[0]); ++n) {
         lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
-        for (lib_u32 remaining = destroy_counts[n]; remaining != 0u;) {
-            lib_u32 count = remaining > 512u ? 512u : remaining;
-            lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, count, &accepted) == LIB_STATUS_OK);
-            lib_test_assert(accepted == count);
-            remaining -= accepted;
-        }
+        fill_fifo(stream, destroy_counts[n]);
         lib_test_assert(base_sync_event_wait(native_wait_entered, LIB_UINT32_MAX) ==
             BASE_SYNC_WAIT_SIGNALED);
         before_destroy_enqueue_calls = enqueue_calls;
@@ -467,15 +485,25 @@ int main(int argc, char **argv)
     destroy_native_wait();
     /* A backend cancellation after one accepted frame must retry only the
      * suffix, through the same worker and FIFO completion boundary. */
-    delivered_count = 0u;
-    interrupt_prefix = LIB_TRUE;
-    lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
-    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
-    lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_OK);
-    lib_test_assert(delivered_count == 3u &&
-        lib_memory_compare(delivered_prefix, samples, sizeof(samples)) == 0);
-    lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_OK && queued == 0u);
-    lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
+    const lib_u32 starts[] = { 0u, AUDIO_PCM_STREAM_QUEUE_CAPACITY - 1u };
+    for (lib_size index = 0; index < sizeof(starts) / sizeof(starts[0]); ++index) {
+        lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
+        fill_fifo(stream, starts[index]);
+        lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_OK);
+        delivered_count = 0u;
+        interrupt_prefix = LIB_TRUE;
+        lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_OK);
+        lib_audio_pcm_progress progress;
+        lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_OK);
+        lib_test_assert(progress.accepted_frames == starts[index] + 3u &&
+            progress.submitted_frames == progress.accepted_frames &&
+            progress.consumed_frames == progress.submitted_frames);
+        lib_test_assert(delivered_count == 3u &&
+            lib_memory_compare(delivered_prefix, samples, sizeof(samples)) == 0);
+        lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_OK && queued == 0u);
+        lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
+    }
     /* Fail the idle wait when flush wakes it: the caller must receive failure
      * and the worker must detach once, rather than retrying the failed wait. */
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
@@ -492,6 +520,13 @@ int main(int argc, char **argv)
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK && stream == LIB_NULL);
     base_sync_event_destroy(idle_wait_entered);
     idle_wait_entered = LIB_NULL;
+}
+
+static void check_formats(void)
+{
+    lib_audio_pcm_stream_options options = { 48000u, 2u };
+    lib_audio_pcm_stream *stream = LIB_NULL;
+    lib_u32 queued, writable;
     /* Rates are admitted by representation, not a fixed playback whitelist.
      * This fixture proves forwarding; the native fixture proves negotiation. */
     {
@@ -543,88 +578,116 @@ int main(int argc, char **argv)
         lib_test_assert(attach_calls == before_attach + 3u);
         lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
     }
-    {
-        base_sync_event *notification = LIB_NULL;
-        lib_audio_pcm_progress progress;
-        hold_consumption = LIB_TRUE;
-        finish_consumption = LIB_FALSE;
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &progress_entered) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &progress_release) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &notification) == LIB_STATUS_OK);
-        lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
-        lib_test_assert(lib_audio_pcm_stream_set_notify(stream, audio_test_notify, notification) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_event_wait(notification, 1000u) == BASE_SYNC_WAIT_SIGNALED);
-        lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_event_wait(progress_entered, 1000u) == BASE_SYNC_WAIT_SIGNALED);
-        lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_OK);
-        lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_OK);
-        lib_test_assert(progress.epoch == 0u && progress.accepted_frames == 3u &&
-            progress.submitted_frames == 3u && progress.consumed_frames == 0u);
-        lib_test_assert(base_sync_event_reset(notification) == LIB_STATUS_OK);
-        finish_consumption = LIB_TRUE;
-        lib_test_assert(base_sync_event_signal(progress_release) == LIB_STATUS_OK);
-        /* Native completion alone must notify: no producer or flush call. */
-        lib_test_assert(base_sync_event_wait(notification, 1000u) == BASE_SYNC_WAIT_SIGNALED);
-        lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_OK);
-        lib_test_assert(progress.consumed_frames == 3u);
-        lib_test_assert(lib_audio_pcm_stream_clear(stream) == LIB_STATUS_OK);
-        lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_OK);
-        lib_test_assert(progress.epoch == 1u && progress.accepted_frames == 0u &&
-            progress.submitted_frames == 0u && progress.consumed_frames == 0u);
-        /* A new prefix interrupts the native tail wait without discarding
-         * the earlier submitted range; clear then cancels both ranges. */
-        finish_consumption = LIB_FALSE;
+}
+
+static void check_progress(void)
+{
+    lib_audio_pcm_stream_options options = { 48000u, 2u };
+    lib_audio_pcm_stream *stream = LIB_NULL;
+    lib_u32 accepted;
+    base_sync_event *notification = LIB_NULL;
+    lib_audio_pcm_progress progress;
+    hold_consumption = LIB_TRUE;
+    finish_consumption = LIB_FALSE;
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &progress_entered) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &progress_release) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &notification) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_pcm_stream_set_notify(stream, audio_test_notify, notification) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_wait(notification, 1000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_wait(progress_entered, 1000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_OK);
+    lib_test_assert(progress.epoch == 0u && progress.accepted_frames == 3u &&
+        progress.submitted_frames == 3u && progress.consumed_frames == 0u);
+    lib_test_assert(base_sync_event_reset(notification) == LIB_STATUS_OK);
+    finish_consumption = LIB_TRUE;
+    lib_test_assert(base_sync_event_signal(progress_release) == LIB_STATUS_OK);
+    /* Native completion alone must notify: no producer or flush call. */
+    lib_test_assert(base_sync_event_wait(notification, 1000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_OK);
+    lib_test_assert(progress.consumed_frames == 3u);
+    lib_test_assert(lib_audio_pcm_stream_clear(stream) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_OK);
+    lib_test_assert(progress.epoch == 1u && progress.accepted_frames == 0u &&
+        progress.submitted_frames == 0u && progress.consumed_frames == 0u);
+    /* A new prefix interrupts the native tail wait without discarding
+     * the earlier submitted range; clear then cancels both ranges. */
+    finish_consumption = LIB_FALSE;
+    lib_test_assert(base_sync_event_reset(progress_release) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_wait(progress_entered, 1000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_wait(progress_entered, 1000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_OK);
+    lib_test_assert(progress.accepted_frames == 6u && progress.submitted_frames == 6u &&
+        progress.consumed_frames == 0u);
+    lib_test_assert(lib_audio_pcm_stream_clear(stream) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_OK);
+    lib_test_assert(progress.epoch == 2u && progress.accepted_frames == 0u &&
+        progress.submitted_frames == 0u && progress.consumed_frames == 0u);
+    /* Six outstanding, at most four recoverable. Two leave on the next
+     * wake and one more between that observation and native Stop. */
+    for (lib_u32 limit = 0; limit <= 4; limit += 4) {
+        lib_u32 pending = limit;
         lib_test_assert(base_sync_event_reset(progress_release) == LIB_STATUS_OK);
         lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
         lib_test_assert(base_sync_event_wait(progress_entered, 1000u) == BASE_SYNC_WAIT_SIGNALED);
         lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
         lib_test_assert(base_sync_event_wait(progress_entered, 1000u) == BASE_SYNC_WAIT_SIGNALED);
-        lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_OK);
-        lib_test_assert(progress.accepted_frames == 6u && progress.submitted_frames == 6u &&
-            progress.consumed_frames == 0u);
-        lib_test_assert(lib_audio_pcm_stream_clear(stream) == LIB_STATUS_OK);
-        lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_OK);
-        lib_test_assert(progress.epoch == 2u && progress.accepted_frames == 0u &&
-            progress.submitted_frames == 0u && progress.consumed_frames == 0u);
-        /* Six outstanding, at most four recoverable. Two leave on the next
-         * wake and one more between that observation and native Stop. */
-        for (lib_u32 limit = 0; limit <= 4; limit += 4) {
-            lib_u32 pending = limit;
-            lib_test_assert(base_sync_event_reset(progress_release) == LIB_STATUS_OK);
-            lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
-            lib_test_assert(base_sync_event_wait(progress_entered, 1000u) == BASE_SYNC_WAIT_SIGNALED);
-            lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
-            lib_test_assert(base_sync_event_wait(progress_entered, 1000u) == BASE_SYNC_WAIT_SIGNALED);
-            consume_on_wake = 6u - limit;
-            consume_on_stop = limit ? 1u : 0u;
-            lib_test_assert(lib_audio_pcm_stream_pause(stream, &pending) == LIB_STATUS_OK);
-            lib_test_assert(pending == limit - consume_on_stop);
-            consume_on_wake = consume_on_stop = 0;
-            lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_INVALID_STATE);
-            lib_test_assert(lib_audio_pcm_stream_set_active(stream, LIB_TRUE) == LIB_STATUS_OK);
-        }
-        /* Seed only the boundary counters, not an alternate processing path. */
-        base_sync_mutex_lock(stream->lock);
-        stream->progress.accepted_frames = LIB_UINT64_MAX;
-        base_sync_mutex_unlock(stream->lock);
-        lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 1u, &accepted) == LIB_STATUS_LIMIT_EXCEEDED);
-        lib_test_assert(accepted == 0u);
-        lib_test_assert(lib_audio_pcm_stream_clear(stream) == LIB_STATUS_OK);
-        base_sync_mutex_lock(stream->lock);
-        stream->progress.epoch = LIB_UINT64_MAX;
-        base_sync_mutex_unlock(stream->lock);
-        lib_test_assert(lib_audio_pcm_stream_clear(stream) == LIB_STATUS_LIMIT_EXCEEDED);
-        notify_status = LIB_STATUS_IO_ERROR;
-        lib_test_assert(lib_audio_pcm_stream_set_notify(stream, audio_test_notify, notification) == LIB_STATUS_IO_ERROR);
-        lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_IO_ERROR);
-        lib_test_assert(progress.epoch == 0u && progress.consumed_frames == 0u);
-        lib_test_assert(lib_audio_pcm_stream_set_notify(stream, LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
-        lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
-        base_sync_event_destroy(notification);
-        base_sync_event_destroy(progress_entered);
-        base_sync_event_destroy(progress_release);
-        progress_entered = progress_release = LIB_NULL;
+        consume_on_wake = 6u - limit;
+        consume_on_stop = limit ? 1u : 0u;
+        lib_test_assert(lib_audio_pcm_stream_pause(stream, &pending) == LIB_STATUS_OK);
+        lib_test_assert(pending == limit - consume_on_stop);
+        consume_on_wake = consume_on_stop = 0;
+        lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_INVALID_STATE);
+        lib_test_assert(lib_audio_pcm_stream_set_active(stream, LIB_TRUE) == LIB_STATUS_OK);
     }
+    /* Seed only the boundary counters, not an alternate processing path. */
+    base_sync_mutex_lock(stream->lock);
+    stream->progress.accepted_frames = stream->progress.submitted_frames =
+        stream->progress.consumed_frames = LIB_UINT64_MAX;
+    fake_platform.submitted = fake_platform.consumed = LIB_UINT64_MAX;
+    base_sync_mutex_unlock(stream->lock);
+    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 1u, &accepted) == LIB_STATUS_LIMIT_EXCEEDED);
+    lib_test_assert(accepted == 0u);
+    lib_test_assert(lib_audio_pcm_stream_clear(stream) == LIB_STATUS_OK);
+    base_sync_mutex_lock(stream->lock);
+    stream->progress.epoch = LIB_UINT64_MAX;
+    base_sync_mutex_unlock(stream->lock);
+    lib_test_assert(lib_audio_pcm_stream_clear(stream) == LIB_STATUS_LIMIT_EXCEEDED);
+    notify_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(lib_audio_pcm_stream_set_notify(stream, audio_test_notify, notification) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(progress.epoch == 0u && progress.consumed_frames == 0u);
+    lib_test_assert(lib_audio_pcm_stream_set_notify(stream, LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
+    base_sync_event_destroy(notification);
+    base_sync_event_destroy(progress_entered);
+    base_sync_event_destroy(progress_release);
+    progress_entered = progress_release = LIB_NULL;
+}
+
+int main(int argc, char **argv)
+{
+    lib_audio_pcm_stream_options options = { 48000u, 2u };
+    lib_audio_pcm_stream *stream = LIB_NULL;
+    (void)argv;
+    if (argc > 1) {
+        lifetime_fault = 1u;
+        attach_status = LIB_STATUS_IO_ERROR;
+        lib_test_assert(lib_test_at_exit(unexpected_cleanup) == 0);
+        (void)lib_audio_pcm_stream_create(&options, &stream);
+        lib_test_assert(0);
+    }
+
+    check_ring_wrap();
+    check_delivery();
+    check_failure();
+    check_retirement();
+    check_formats();
+    check_progress();
     control_completion_failure();
     return 0;
 }

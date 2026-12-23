@@ -91,10 +91,6 @@ lib_bool kvm_window_render_frame(const kvm_window_frame *frame, lib_u32 *pixels,
     lib_u32 width, lib_u32 height, lib_bool *valid, kvm_window_rect *changed)
 {
     kvm_window_rect damage = {(lib_i32)width, (lib_i32)height, 0, 0};
-    lib_u32 frame_width, frame_height;
-    if (!pixels || !valid || !changed ||
-        !kvm_window_frame_size(frame, &frame_width, &frame_height) ||
-        width != frame_width || height != frame_height) return LIB_FALSE;
     /* Compare against the rendered surface even after dropped frames. */
     if (frame->graphics)
         kvm_window_render_graphics(frame->graphics, pixels, *valid, &damage);

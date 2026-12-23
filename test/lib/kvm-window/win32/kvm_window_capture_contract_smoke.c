@@ -276,6 +276,7 @@ static lib_win32_farproc LIB_WIN32_WINAPI get_proc(lib_win32_hinstance module,
 static lib_win32_bool LIB_WIN32_WINAPI show_window(lib_win32_hwnd w,lib_i32 command)
 { (void)w; lib_test_assert(command==LIB_WIN32_SW_RESTORE); native_zoomed=native_arranged=LIB_FALSE; return LIB_WIN32_TRUE; }
 static void size_notification(void);
+static lib_u32 *shrink_on_resize;
 static lib_u32 default_messages;
 static lib_win32_lresult LIB_WIN32_WINAPI default_message(lib_win32_hwnd w,
     lib_win32_uint message, lib_win32_wparam wp, lib_win32_lparam lp)
@@ -296,6 +297,7 @@ static lib_win32_bool LIB_WIN32_WINAPI resize(lib_win32_hwnd w, lib_win32_hwnd a
         client=(lib_win32_rect){0,0,cx-16,cy-39};
         if (client.right < minimum_client_width) client.right = minimum_client_width;
         size_notification();
+        if (shrink_on_resize) *shrink_on_resize = 1;
     }
     return resize_ok;
 }
@@ -431,7 +433,7 @@ static void resize_frame(lib_win32_hwnd w, kvm_win32_window_context *c,
     lib_u32 width, lib_u32 height)
 {
     c->surface.width=width; c->surface.height=height;
-    win32_window_resize_client(w,c,width,height,LIB_TRUE);
+    win32_window_resize_client(w,c,LIB_TRUE);
 }
 
 static void check_frame_scale(lib_win32_hwnd w, kvm_win32_window_context *c)
@@ -492,7 +494,7 @@ static void check_resize_policy(lib_win32_hwnd w, kvm_win32_window_context *c)
 {
     /* Reproduce snap -> drag restore: native direction 9 is not an edge. */
     c->surface.width=640; c->surface.height=400;
-    win32_window_resize_client(w,c,640,400,LIB_FALSE);
+    win32_window_resize_client(w,c,LIB_FALSE);
     client=(lib_win32_rect){0,0,320,536};
     user_size_notification();
     lib_test_assert(client.right==320 && client.bottom==200 && c->geometry.scale_pixels==320);
@@ -738,7 +740,7 @@ static void title_notification(void)
     lib_test_assert(c->consuming && c->frozen);
     lib_test_assert(kvm_window_request_ack(c->component)==LIB_STATUS_OK);
     lib_test_assert(!ack->count);
-    lib_test_assert(kvm_window_unfreeze(c->component)==0);
+    lib_test_assert(kvm_window_set_frozen(c->component, LIB_FALSE)==0);
     lib_test_assert(c->frozen); /* Nested notification must not drain ahead of this control. */
 }
 static lib_i32 mouse_dx, mouse_dy;
@@ -799,14 +801,14 @@ static void check_freeze_ack(kvm_win32_window_context *c)
 {
     ack_probe *ack = c->component->base.input_context;
     focus_requests=foreground_requests=0;
-    lib_test_assert(kvm_window_unfreeze(c->component)==LIB_STATUS_OK);
+    lib_test_assert(kvm_window_set_frozen(c->component, LIB_FALSE)==LIB_STATUS_OK);
     lib_test_assert(win32_window_consume_mailboxes((lib_win32_hwnd)1,c));
     lib_test_assert(focus_requests==0 && foreground_requests==0);
     clip_ok=1;
     lib_test_assert(kvm_win32_mouse_capture(&c->input_state.mouse,(lib_win32_hwnd)1)==LIB_STATUS_OK);
     focus_requests=foreground_requests=0;
     lib_u32 releases_before_freeze=releases;
-    lib_test_assert(kvm_window_freeze(c->component)==LIB_STATUS_OK);
+    lib_test_assert(kvm_window_set_frozen(c->component, LIB_TRUE)==LIB_STATUS_OK);
     lib_test_assert(kvm_window_request_ack(c->component)==LIB_STATUS_OK);
     lib_test_assert(c->input_state.mouse.captured && !c->frozen);
     lib_test_assert(!ack->count);
@@ -816,10 +818,10 @@ static void check_freeze_ack(kvm_win32_window_context *c)
     lib_test_assert(ack->frozen);
     lib_test_assert(!ack->captured);
     ack->count=0;
-    lib_test_assert(kvm_window_freeze(c->component)==LIB_STATUS_OK);
+    lib_test_assert(kvm_window_set_frozen(c->component, LIB_TRUE)==LIB_STATUS_OK);
     lib_test_assert(kvm_window_request_ack(c->component)==LIB_STATUS_OK);
     lib_test_assert(focus_requests==0 && foreground_requests==0);
-    lib_test_assert(kvm_window_unfreeze(c->component)==LIB_STATUS_OK);
+    lib_test_assert(kvm_window_set_frozen(c->component, LIB_FALSE)==LIB_STATUS_OK);
     lib_test_assert(win32_window_consume_mailboxes((lib_win32_hwnd)1,c));
     lib_test_assert(focus_requests==1 && foreground_requests==1 && !c->input_state.mouse.captured);
     lib_test_assert(ack->count==1);
@@ -922,7 +924,7 @@ static void check_ack_dispatch(void)
     init_window_probe(&window,&c,&ack,LIB_NULL);
     reject_input=1;
     lib_test_assert(kvm_window_request_ack(&window)==LIB_STATUS_OK);
-    lib_test_assert(kvm_window_freeze(&window)==LIB_STATUS_OK);
+    lib_test_assert(kvm_window_set_frozen(&window, LIB_TRUE)==LIB_STATUS_OK);
     lib_test_assert(!win32_window_consume_mailboxes((lib_win32_hwnd)1,&c));
     lib_test_assert(ack.count==1);
     lib_test_assert(window.base.failure==LIB_STATUS_IO_ERROR);
@@ -950,6 +952,20 @@ static void check_surface_damage(void)
     c.surface.width=c.surface.height=c.geometry.client_surface_width=c.geometry.client_surface_height=8;
     c.geometry.client_width=c.geometry.client_height=8;
     lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 8u, 8u, 8u) == LIB_STATUS_OK);
+    /* A reentrant resize invalidating surface geometry must not touch pixels. */
+    lib_win32_rect saved_client=client;
+    c.geometry.client_surface_width=0;
+    surface_bits[0]=0x123456;
+    context=&c;
+    shrink_on_resize=&c.surface.width;
+    sizing_messages=LIB_TRUE;
+    present_frame(&c,&frame.frame);
+    lib_test_assert(c.surface.width==1 && !c.surface.valid && surface_bits[0]==0x123456 && !c.frame);
+    sizing_messages=LIB_FALSE;
+    shrink_on_resize=LIB_NULL;
+    context=LIB_NULL;
+    client=saved_client;
+    c.surface.width=8;
     present_frame(&c,&frame.frame);
     lib_test_assert(c.surface.valid && invalidated.right==8 && invalidated.bottom==8);
     lib_u32 before=invalidations;
@@ -1183,12 +1199,12 @@ static void check_capture_bounds(kvm_window *window, kvm_win32_window_context *c
     lib_u32 previous=clips;
     win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_MOVE,0,0); lib_test_assert(clips==previous);
     resize_ok=0;
-    win32_window_resize_client((lib_win32_hwnd)1,c,640,480,LIB_TRUE);
+    resize_frame((lib_win32_hwnd)1,c,640,480);
     lib_test_assert(c->geometry.client_surface_width==0 && window->base.stopping);
     lib_test_assert(kvm_component_destroy(&window->base)==LIB_STATUS_OK);
     init_window_probe(window,c,ack,LIB_NULL);
     resize_ok=1;
-    win32_window_resize_client((lib_win32_hwnd)1,c,640,480,LIB_TRUE);
+    resize_frame((lib_win32_hwnd)1,c,640,480);
     lib_test_assert(c->geometry.client_surface_width==640 && c->geometry.client_surface_height==480);
     check_freeze_ack(c);
     c->geometry.client_width=320; c->geometry.client_height=240; client_ok=0;
@@ -1223,7 +1239,7 @@ static void check_blink_and_controls(kvm_window *window, kvm_win32_window_contex
     /* A repeated unfreeze must not restart the native timer or reset phase. */
     lib_u32 starts_before=timer_starts, stops_before=timer_stops;
     for (ticks=300;ticks<500;ticks+=50) {
-        lib_test_assert(kvm_window_unfreeze(window)==LIB_STATUS_OK);
+        lib_test_assert(kvm_window_set_frozen(window, LIB_FALSE)==LIB_STATUS_OK);
         lib_test_assert(win32_window_consume_mailboxes((lib_win32_hwnd)1,c));
         lib_test_assert(!c->cursor_blink_visible && c->cursor_blink_due==500);
         lib_test_assert(timer_starts==starts_before && timer_stops==stops_before);
@@ -1235,7 +1251,7 @@ static void check_blink_and_controls(kvm_window *window, kvm_win32_window_contex
     ticks=10; win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_TIMER,WIN32_WINDOW_CURSOR_TIMER,0); lib_test_assert(c->cursor_blink_visible);
     cursor_frame->data.text->base.cursor_mode=KVM_CURSOR_DISABLED; ticks=1000;
     win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_TIMER,WIN32_WINDOW_CURSOR_TIMER,0); lib_test_assert(c->cursor_blink_visible);
-    lib_test_assert(kvm_window_unfreeze(window)==LIB_STATUS_OK);
+    lib_test_assert(kvm_window_set_frozen(window, LIB_FALSE)==LIB_STATUS_OK);
     lib_test_assert(win32_window_consume_mailboxes((lib_win32_hwnd)1,c));
     lib_test_assert(focus_requests==1 && foreground_requests==1 && !c->input_state.mouse.captured);
     lib_test_assert(kvm_component_destroy(&window->base) == LIB_STATUS_OK);
@@ -1244,8 +1260,8 @@ static void check_blink_and_controls(kvm_window *window, kvm_win32_window_contex
     c->frozen=0; c->input_state.left_button=LIB_TRUE;
     reject_input=1; foreground_requests=0;
     lib_test_assert(kvm_window_release_mouse(window)==0);
-    lib_test_assert(kvm_window_freeze(window)==0);
-    lib_test_assert(kvm_window_unfreeze(window)==0);
+    lib_test_assert(kvm_window_set_frozen(window, LIB_TRUE)==0);
+    lib_test_assert(kvm_window_set_frozen(window, LIB_FALSE)==0);
     lib_test_assert(test_window_frame(window, frames,c->frame)==0);
     win32_window_proc((lib_win32_hwnd)1,WIN32_WINDOW_MAILBOX_READY,0,0);
     lib_test_assert(window->base.stopping && !c->frozen && !foreground_requests);
@@ -1257,8 +1273,8 @@ static void check_blink_and_controls(kvm_window *window, kvm_win32_window_contex
     c->input_state.left_button=c->input_state.right_button=LIB_FALSE; reject_input=0;
     c->input_state.mouse.captured=LIB_TRUE; c->input_state.mouse.window=(lib_win32_hwnd)1; owner=(lib_win32_hwnd)1;
     release_ok=0;
-    lib_test_assert(kvm_window_freeze(window)==LIB_STATUS_OK);
-    lib_test_assert(kvm_window_unfreeze(window)==LIB_STATUS_OK);
+    lib_test_assert(kvm_window_set_frozen(window, LIB_TRUE)==LIB_STATUS_OK);
+    lib_test_assert(kvm_window_set_frozen(window, LIB_FALSE)==LIB_STATUS_OK);
     lib_test_assert(!win32_window_consume_mailboxes((lib_win32_hwnd)1,c));
     /* A native release failure is terminal before the freeze state changes. */
     lib_test_assert(!c->frozen && window->base.mailboxes.control_count==1);
@@ -1509,18 +1525,19 @@ int main(int argc, char **argv)
     if (argc == 2) {
         lifetime_fault = (lib_u32)(argv[1][0] - '0');
         lib_test_assert(lib_test_at_exit(unexpected_cleanup) == 0);
-        (void)kvm_window_create(&instance, &lifetime_options);
+        (void)kvm_window_create(&lifetime_options, &instance);
         (void)kvm_window_destroy(instance);
         return 90;
     }
-    lib_test_assert(kvm_window_create(&instance, &lifetime_options) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(kvm_window_create(&lifetime_options, &instance) == LIB_STATUS_IO_ERROR);
     lib_test_assert(instance == LIB_NULL && closed_handles == 3u);
     lifetime_fault = 5u;
-    lib_test_assert(kvm_window_create(&instance, &lifetime_options) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&lifetime_options, &instance) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_destroy(instance) == LIB_STATUS_IO_ERROR && closed_handles == 6u);
     lifetime_fault = 0u;
     check_sizing_policy();
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage), kvm_window_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire, &frames) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_apply_title((lib_win32_hwnd)1,"\xe6\xb5\x8b\xf0\x9f\x8e\xb5"));
     lib_test_assert(title_calls==1u && title_text[0]==0x6d4bu && title_text[1]==0xd83cu &&
         title_text[2]==0xdfb5u && title_text[3]==0u);

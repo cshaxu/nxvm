@@ -17,18 +17,21 @@ void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform
 { (void)platform; }
 
 lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
-    const lib_i16 *samples, lib_u32 frame_count, lib_u32 *out_accepted_frames)
+    const lib_i16 *samples, lib_u32 frame_count, lib_u32 writable, lib_u32 *out_accepted_frames)
 {
     (void)platform;
     (void)samples;
     (void)frame_count;
+    (void)writable;
     if (out_accepted_frames == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_accepted_frames = 0u;
     return LIB_STATUS_UNSUPPORTED;
 }
 
-lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform)
+lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform,
+    lib_u32 *out_writable)
 {
+    (void)out_writable;
     return platform == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_UNSUPPORTED;
 }
 

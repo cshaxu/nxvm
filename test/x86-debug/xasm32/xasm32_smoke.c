@@ -24,8 +24,8 @@ static lib_u32 dispatch_digest(void)
                         if (map) code[at++] = 0x0f;
                         code[at++] = (lib_u8)opcode;
                         code[at] = addressing[addr];
-                        status = x86_debug_xasm32_disassemble(code, sizeof(code),
-                            statement, sizeof(statement), &text_length, &length, mode);
+                        status = x86_debug_xasm32_disassemble(code, sizeof(code), mode, statement,
+                            sizeof(statement), &text_length, &length);
                         if (status != LIB_STATUS_OK && status != LIB_STATUS_UNSUPPORTED)
                             return 0;
                         hash = (hash ^ (status == LIB_STATUS_OK)) * 16777619u;
@@ -53,15 +53,15 @@ int main(void)
 
     if (dispatch_digest() != 0x70f241beu) return 19;
 
-    if (x86_debug_xasm32_assemble("nop", 3u, code, sizeof(code), &length,
-            LIB_TRUE) != LIB_STATUS_OK || length != 1u || code[0] != 0x90u) return 11;
-    if (x86_debug_xasm32_disassemble(code, sizeof(code), statement,
-            sizeof(statement), &statement_length, &length, LIB_TRUE) != LIB_STATUS_OK ||
+    if (x86_debug_xasm32_assemble("nop", 3u, LIB_TRUE, code, sizeof(code),
+        &length) != LIB_STATUS_OK || length != 1u || code[0] != 0x90u) return 11;
+    if (x86_debug_xasm32_disassemble(code, sizeof(code), LIB_TRUE, statement, sizeof(statement),
+        &statement_length, &length) != LIB_STATUS_OK ||
         statement_length != lib_text_length(statement) || statement_length <= 1u ||
         length != 1u) return 12;
 
-    if (x86_debug_xasm32_assemble_paragraph("nop\nnop", 7u, code,
-            sizeof(code), &paragraph_length, LIB_TRUE) != LIB_STATUS_OK ||
+    if (x86_debug_xasm32_assemble_paragraph("nop\nnop", 7u, LIB_TRUE, code, sizeof(code),
+        &paragraph_length) != LIB_STATUS_OK ||
         paragraph_length != 2u || code[0] != 0x90u || code[1] != 0x90u) return 13;
 
     static const struct {
@@ -84,7 +84,7 @@ int main(void)
     };
     for (lib_size i = 0; i < sizeof(moves) / sizeof(moves[0]); ++i) {
         if (x86_debug_xasm32_assemble(moves[i].statement, lib_text_length(moves[i].statement),
-                code, sizeof(code), &length, moves[i].default32) != LIB_STATUS_OK ||
+            moves[i].default32, code, sizeof(code), &length) != LIB_STATUS_OK ||
             length != moves[i].length ||
             lib_memory_compare(code, moves[i].expected, length) != 0) return 14;
     }
@@ -103,8 +103,8 @@ int main(void)
             if (mod == 1) ++expected;
             if (mod == 2 || (mod == 0 && (rm == 5 ||
                     (has_sib && (sib & 7) == 5)))) expected += 4;
-            if (x86_debug_xasm32_disassemble(code, sizeof(code), statement,
-                    sizeof(statement), &statement_length, &length, LIB_TRUE) !=
+            if (x86_debug_xasm32_disassemble(code, sizeof(code), LIB_TRUE, statement,
+                sizeof(statement), &statement_length, &length) !=
                     LIB_STATUS_OK || length != expected) return 18;
             for (lib_size i = 0; i < statement_length; ++i)
                 addressing_hash = (addressing_hash ^ (lib_u8)statement[i]) * 16777619u;

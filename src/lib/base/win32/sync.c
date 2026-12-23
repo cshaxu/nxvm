@@ -10,7 +10,6 @@ struct base_sync_mutex { lib_win32_critical_section gate; };
 lib_status base_sync_mutex_create(base_sync_mutex **out_mutex)
 {
     base_sync_mutex *mutex;
-    if (out_mutex == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_mutex = LIB_NULL;
     mutex = lib_allocate(sizeof(*mutex));
     if (mutex == LIB_NULL) return LIB_STATUS_NO_MEMORY;
@@ -62,8 +61,9 @@ lib_status base_sync_platform_event_create(lib_bool manual_reset,
     return LIB_STATUS_OK;
 }
 
-void base_sync_platform_event_destroy(base_sync_event *event)
+void base_sync_event_destroy(base_sync_event *event)
 {
+    if (event == LIB_NULL) return;
     (void)lib_win32_close_handle(event->handle);
     lib_release(event);
 }

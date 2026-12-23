@@ -92,31 +92,31 @@ static void x86_ibmpc_product_command_copy_debug(x86_ibmpc_product_command_conte
 }
 
 void x86_ibmpc_product_command_provider_submit_line(void *opaque,
-                                      emulator_session_machine_state state, const char *line,
-                                      emulator_session_command_result *out)
+    emulator_session_machine_state state, const char *line,
+    emulator_session_command_result *out_result)
 {
     emulator_product_monitor_provider *monitor = opaque;
     x86_ibmpc_product_command_context *command = monitor != LIB_NULL ? monitor->context : LIB_NULL;
-    if (command == LIB_NULL || out == LIB_NULL) return;
+    if (command == LIB_NULL || out_result == LIB_NULL) return;
     if (command->debug_active)
     {
         x86_debug_result result = {0};
         lib_status status = x86_debug_submit_line(command->debug, line, &result);
-        *out = (emulator_session_command_result){0};
-        x86_ibmpc_product_command_copy_debug(command, state, &result, status, out);
+        *out_result = (emulator_session_command_result){0};
+        x86_ibmpc_product_command_copy_debug(command, state, &result, status, out_result);
         return;
     }
-    emulator_product_monitor_provider_submit_line(opaque, state, line, out);
+    emulator_product_monitor_provider_submit_line(opaque, state, line, out_result);
 }
 
 void x86_ibmpc_product_command_provider_note_runtime(void *opaque,
-                                       emulator_session_machine_state prior, emulator_session_machine_state completed,
-                                       emulator_session_command_result *out)
+    emulator_session_machine_state prior, emulator_session_machine_state completed,
+    emulator_session_command_result *out_result)
 {
     emulator_product_monitor_provider *monitor = opaque;
     x86_ibmpc_product_command_context *command = monitor != LIB_NULL ? monitor->context : LIB_NULL;
-    if (command == LIB_NULL || out == LIB_NULL) return;
-    emulator_product_monitor_provider_note_runtime(monitor, prior, completed, out);
+    if (command == LIB_NULL || out_result == LIB_NULL) return;
+    emulator_product_monitor_provider_note_runtime(monitor, prior, completed, out_result);
     if (command->debug_active)
     {
         x86_debug_machine_state state =
@@ -125,7 +125,7 @@ void x86_ibmpc_product_command_provider_note_runtime(void *opaque,
             X86_DEBUG_MACHINE_STOPPED;
         x86_debug_result result = {0};
         lib_status status = x86_debug_observe_machine(command->debug, state, LIB_STATUS_OK, &result);
-        x86_ibmpc_product_command_copy_debug(command, completed, &result, status, out);
+        x86_ibmpc_product_command_copy_debug(command, completed, &result, status, out_result);
     }
 }
 
@@ -191,8 +191,8 @@ lib_status x86_ibmpc_product_keyboard_configure(x86_ibmpc_product_command_contex
 }
 
 lib_status x86_ibmpc_product_command_initialize(x86_ibmpc_product_command_context *command,
-                                  emulator_machine *machine,
-                                  const x86_ibmpc_product_command_extensions *extensions)
+    emulator_machine *machine,
+    const x86_ibmpc_product_command_extensions *extensions)
 {
     lib_status status;
 

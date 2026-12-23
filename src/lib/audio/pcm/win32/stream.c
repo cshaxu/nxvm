@@ -186,7 +186,8 @@ void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform
     platform->attached = LIB_FALSE;
 }
 
-lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform)
+lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform,
+    lib_u32 *out_writable)
 {
     lib_win32_uint32 padding;
     lib_status status;
@@ -198,7 +199,8 @@ lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *pl
             platform->client, &padding));
         if (status != LIB_STATUS_OK) return status;
         if (padding > platform->buffer_frames) return LIB_STATUS_IO_ERROR;
-        if (padding < platform->buffer_frames) return LIB_STATUS_OK;
+        *out_writable = platform->buffer_frames - padding;
+        if (*out_writable) return LIB_STATUS_OK;
         status = audio_pcm_stream_wait_event(platform);
         if (status != LIB_STATUS_OK) return status;
     }
@@ -251,7 +253,7 @@ lib_status audio_pcm_stream_platform_set_gain(audio_pcm_stream_platform *platfor
 }
 
 lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
-    const lib_i16 *samples, lib_u32 frame_count, lib_u32 *out_accepted_frames)
+    const lib_i16 *samples, lib_u32 frame_count, lib_u32 writable, lib_u32 *out_accepted_frames)
 {
     lib_u32 submitted = 0u;
 
@@ -261,19 +263,12 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
     if (frame_count > LIB_UINT64_MAX - platform->submitted_frames)
         return LIB_STATUS_LIMIT_EXCEEDED;
     while (submitted < frame_count) {
-        lib_win32_uint32 padding;
-        lib_win32_uint32 writable;
         lib_win32_byte *destination = LIB_NULL;
-        lib_status status = audio_pcm_stream_win32_status(
-            lib_win32_audio_client_get_current_padding(platform->client, &padding));
-        if (status != LIB_STATUS_OK) return status;
-        if (padding > platform->buffer_frames) return LIB_STATUS_IO_ERROR;
-        if (padding >= platform->buffer_frames) {
-            status = audio_pcm_stream_wait_event(platform);
+        lib_status status;
+        if (submitted) {
+            status = audio_pcm_stream_platform_wait_writable(platform, &writable);
             if (status != LIB_STATUS_OK) return status;
-            continue;
         }
-        writable = platform->buffer_frames - padding;
         if (writable > frame_count - submitted) writable = frame_count - submitted;
         status = audio_pcm_stream_win32_status(lib_win32_audio_render_client_get_buffer(
             platform->renderer, writable, &destination));

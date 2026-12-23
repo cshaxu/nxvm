@@ -140,9 +140,11 @@ int main(void)
     emulator_session *output = &session;
     emulator_session_options options = { 0 };
     lib_test_assert(emulator_session_create(LIB_NULL, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_session_create(&output, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT && output == LIB_NULL);
+    lib_test_assert(emulator_session_create(LIB_NULL, &output)
+        == LIB_STATUS_INVALID_ARGUMENT && output == LIB_NULL);
     output = &session;
-    lib_test_assert(emulator_session_create(&output, &options) == LIB_STATUS_INVALID_ARGUMENT && output == LIB_NULL);
+    lib_test_assert(emulator_session_create(&options, &output)
+        == LIB_STATUS_INVALID_ARGUMENT && output == LIB_NULL);
     /* Opaque handles are never dereferenced by the fakes. */
     session.machine = (emulator_machine *)&current_run;
     session.ui = (emulator_ui *)&current_run;

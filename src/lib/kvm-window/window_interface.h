@@ -39,8 +39,7 @@ typedef struct kvm_window_options {
  * input registration. Capture/release I/O failures use the component failure sink.
  * On failure *out_window remains NULL. A live worker that cannot be joined is
  * an internal fatal failure: the process exits without returning a half object. */
-lib_status kvm_window_create(kvm_window **out_window,
-    const kvm_window_options *options);
+lib_status kvm_window_create(const kvm_window_options *options, kvm_window **out_window);
 /* Notify after committing a validated Window frame. Use a four-slot exchange
  * of kvm_window_frame_storage slots. Its payload pointers remain slot-owned and
  * immutable until retirement. The exchange is fixed for this Window lifetime
@@ -52,14 +51,9 @@ lib_status kvm_window_destroy(kvm_window *window);
 /* Same UTF-8/capacity contract as initial_title; accepted native failures
  * report through the existing component failure sink. */
 lib_status kvm_window_set_title(kvm_window *window, const char *title);
-/* Freeze atomically prevents future capture, stops the Window-local cursor
- * blink, and releases any current capture in FIFO order. */
-lib_status kvm_window_freeze(kvm_window *window);
-/* Unfreeze permits a later client-area click to capture. It never captures
- * the mouse itself and resumes the Window-local cursor blink. The actual
- * frozen-to-unfrozen transition requests activation once; repeated unfreeze
- * does not request focus again. Activation remains subject to host policy. */
-lib_status kvm_window_unfreeze(kvm_window *window);
+/* FIFO. Freezing releases capture and stops cursor blink. Thawing resumes
+ * blink and requests activation once per transition, subject to host policy. */
+lib_status kvm_window_set_frozen(kvm_window *window, lib_bool frozen);
 lib_status kvm_window_release_mouse(kvm_window *window);
 /* Compare a copied input identity with this live Window before routing controls. */
 lib_u64 kvm_window_source_identity(const kvm_window *window);

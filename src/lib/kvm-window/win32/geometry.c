@@ -195,10 +195,10 @@ static void win32_window_enforce_aspect(lib_win32_hwnd window,
 }
 
 void win32_window_resize_client(lib_win32_hwnd window,
-    kvm_win32_window_context *context, lib_u32 width, lib_u32 height,
-    lib_bool automatic)
+    kvm_win32_window_context *context, lib_bool automatic)
 {
-    if (window == LIB_NULL || context == LIB_NULL || width == 0u || height == 0u ||
+    const lib_u32 width = context->surface.width, height = context->surface.height;
+    if (win32_window_adaptive(context) || !width || !height ||
         (context->geometry.client_surface_width == width &&
          context->geometry.client_surface_height == height)) return;
     lib_u64 target_width = width, target_height = height;
@@ -270,8 +270,7 @@ void win32_window_scale_zoom(lib_win32_hwnd window,
     if (natural) {
         context->geometry.correcting_aspect = LIB_FALSE;
         context->geometry.client_surface_width = context->geometry.client_surface_height = 0u;
-        win32_window_resize_client(window, context, context->surface.width,
-            context->surface.height, LIB_FALSE);
+        win32_window_resize_client(window, context, LIB_FALSE);
         return;
     }
     lib_status status = kvm_win32_maximize_client(window, context->surface.width,
@@ -312,8 +311,7 @@ static lib_bool win32_window_leave_fullscreen(lib_win32_hwnd window, kvm_win32_w
             LIB_WIN32_SWP_NOACTIVATE | LIB_WIN32_SWP_NOMOVE | LIB_WIN32_SWP_NOSIZE |
             LIB_WIN32_SWP_NOZORDER)) return LIB_FALSE;
     context->fullscreen = LIB_FALSE;
-    if (!win32_window_adaptive(context))
-        win32_window_resize_client(window, context, context->surface.width, context->surface.height, LIB_TRUE);
+    win32_window_resize_client(window, context, LIB_TRUE);
     return LIB_TRUE;
 }
 

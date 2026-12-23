@@ -19,8 +19,8 @@ typedef void (*kvm_frame_exchange_retire)(void *slot, const void *latest);
  * consumer. Create allocates only caller-sized slot metadata. Payloads are
  * prepared by their leaf on the writer, never copied by the exchange.
  * Destroy requires both participants and all observers to have stopped. */
-lib_status kvm_frame_exchange_create(kvm_frame_exchange **out_exchange,
-    lib_size frame_size, kvm_frame_exchange_retire retire);
+lib_status kvm_frame_exchange_create(lib_size frame_size, kvm_frame_exchange_retire retire,
+    kvm_frame_exchange **out_exchange);
 void kvm_frame_exchange_destroy(kvm_frame_exchange *exchange);
 void *kvm_frame_exchange_writer(kvm_frame_exchange *exchange);
 void kvm_frame_exchange_publish(kvm_frame_exchange *exchange);

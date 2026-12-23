@@ -13,7 +13,6 @@ lib_status console_broker_backend_create(console_broker_backend **out_backend)
     backend = lib_allocate_zero(1u, sizeof(*backend));
     if (backend == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     status = base_sync_mutex_create(&backend->output_lock);
-    if (status == LIB_STATUS_OK) status = base_sync_mutex_create(&backend->transaction_lock);
     if (status != LIB_STATUS_OK) goto release;
     backend->input = lib_win32_create_file_a("CONIN$", LIB_WIN32_GENERIC_READ | LIB_WIN32_GENERIC_WRITE,
         LIB_WIN32_FILE_SHARE_READ | LIB_WIN32_FILE_SHARE_WRITE, LIB_NULL, LIB_WIN32_OPEN_EXISTING, 0, LIB_NULL);
@@ -33,9 +32,7 @@ lib_status console_broker_backend_create(console_broker_backend **out_backend)
     *out_backend = backend;
     return LIB_STATUS_OK;
 release:
-    base_sync_mutex_destroy(backend->transaction_lock);
     base_sync_mutex_destroy(backend->output_lock);
-    lib_release(backend->cells);
     lib_release(backend);
     return status;
 }
@@ -52,12 +49,10 @@ lib_status console_broker_backend_destroy(console_broker_backend *backend)
         }
         if (!lib_win32_close_handle(backend->raw_output) && status == LIB_STATUS_OK)
             status = LIB_STATUS_IO_ERROR;
-        backend->raw_output = LIB_NULL;
     }
     if (backend->input != LIB_WIN32_INVALID_HANDLE_VALUE) {
         if (!lib_win32_close_handle(backend->input) && status == LIB_STATUS_OK)
             status = LIB_STATUS_IO_ERROR;
-        backend->input = LIB_WIN32_INVALID_HANDLE_VALUE;
     }
     /* Selection can fail before output changes: close the owned cooked handle,
      * never the already closed raw alias in output. */
@@ -65,27 +60,14 @@ lib_status console_broker_backend_destroy(console_broker_backend *backend)
         !lib_win32_close_handle(backend->cooked_output) && status == LIB_STATUS_OK)
         status = LIB_STATUS_IO_ERROR;
     base_sync_mutex_destroy(backend->output_lock);
-    base_sync_mutex_destroy(backend->transaction_lock);
     lib_release(backend->cells);
     lib_release(backend);
     return status;
 }
 
-/* The native raw Console is the input surface. This behavior
- * is coupled to successful raw activation rather than exposed as a product
- * API: the broker owns the one process Console handle and knows whether a
- * live raw reader exists.  Cooked activation intentionally does not make a
- * native foreground request. */
-static void console_broker_activate_raw_input_surface(
-    console_broker_backend *backend)
+static void console_broker_activate_raw_input_surface(void)
 {
-    lib_win32_hwnd window;
-
-    if (backend == LIB_NULL ||
-        backend->mode != CONSOLE_BROKER_RAW_EVENTS ||
-        backend->console == LIB_NULL || backend->reader == LIB_NULL)
-        return;
-    window = lib_win32_get_console_window();
+    lib_win32_hwnd window = lib_win32_get_console_window();
     if (window == LIB_NULL) return;
     if (lib_win32_is_iconic(window)) (void)lib_win32_show_window(window, LIB_WIN32_SW_RESTORE);
     (void)lib_win32_set_foreground_window(window);
@@ -96,7 +78,9 @@ static void console_broker_activate_raw_input_surface(
 static lib_status console_broker_prepare_output(console_broker_backend *backend,
     console_broker_mode mode)
 {
-    if (mode == CONSOLE_BROKER_RAW_EVENTS && backend->raw_output == LIB_NULL) {
+    lib_win32_dword flags;
+    if (mode != CONSOLE_BROKER_RAW_EVENTS) return LIB_STATUS_OK;
+    if (backend->raw_output == LIB_NULL) {
         lib_win32_handle output = lib_win32_create_console_screen_buffer(
             LIB_WIN32_GENERIC_READ | LIB_WIN32_GENERIC_WRITE,
             LIB_WIN32_FILE_SHARE_READ | LIB_WIN32_FILE_SHARE_WRITE, LIB_NULL,
@@ -104,22 +88,16 @@ static lib_status console_broker_prepare_output(console_broker_backend *backend,
         if (output == LIB_WIN32_INVALID_HANDLE_VALUE) return LIB_STATUS_IO_ERROR;
         backend->raw_output = output;
     }
-    if (mode == CONSOLE_BROKER_RAW_EVENTS) {
-        lib_win32_dword flags;
-        if (!lib_win32_get_console_mode(backend->raw_output, &flags) ||
-            !lib_win32_set_console_mode(backend->raw_output, flags | LIB_WIN32_ENABLE_LVB_GRID_WORLDWIDE))
-            return LIB_STATUS_IO_ERROR;
-    }
+    if (!lib_win32_get_console_mode(backend->raw_output, &flags) ||
+        !lib_win32_set_console_mode(backend->raw_output, flags | LIB_WIN32_ENABLE_LVB_GRID_WORLDWIDE))
+        return LIB_STATUS_IO_ERROR;
     return LIB_STATUS_OK;
 }
 
 lib_status console_broker_backend_prepare(console_broker_backend *backend,
-    lib_console *console, console_broker_mode mode)
+    console_broker_mode mode)
 {
     lib_win32_dword ignored;
-    if (backend == LIB_NULL || console == LIB_NULL ||
-        (mode != CONSOLE_BROKER_RAW_EVENTS && mode != CONSOLE_BROKER_COOKED_LINES))
-        return LIB_STATUS_INVALID_ARGUMENT;
     if (backend->input == LIB_WIN32_INVALID_HANDLE_VALUE ||
         backend->output == LIB_WIN32_INVALID_HANDLE_VALUE ||
         !lib_win32_get_console_mode(backend->input, &ignored)) return LIB_STATUS_IO_ERROR;
@@ -134,7 +112,6 @@ lib_status console_broker_backend_activate(console_broker_backend *backend,
     lib_win32_dword configured;
     lib_win32_handle output;
     lib_status status;
-    if (backend == LIB_NULL || console == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = console_broker_prepare_output(backend, mode);
     if (status != LIB_STATUS_OK) return status;
     output = mode == CONSOLE_BROKER_RAW_EVENTS ? backend->raw_output : backend->cooked_output;
@@ -172,8 +149,6 @@ lib_status console_broker_backend_activate(console_broker_backend *backend,
         sizeof(backend->previous_palette));
     backend->previous_columns = 0u;
     backend->previous_rows = 0u;
-    backend->coverage_rows = 0u;
-    backend->coverage_columns = 0u;
     /* Normal cooked activation is not a line request. Rollback alone may
      * restore the unfinished request captured after the old reader joined. */
     if (mode == CONSOLE_BROKER_RAW_EVENTS || restore_cooked_request) {
@@ -183,7 +158,7 @@ lib_status console_broker_backend_activate(console_broker_backend *backend,
             backend->console = LIB_NULL;
             return LIB_STATUS_NO_MEMORY;
         }
-        console_broker_activate_raw_input_surface(backend);
+        if (mode == CONSOLE_BROKER_RAW_EVENTS) console_broker_activate_raw_input_surface();
     }
     return LIB_STATUS_OK;
 }
@@ -193,7 +168,6 @@ lib_status console_broker_backend_deactivate(console_broker_backend *backend,
 {
     lib_status status;
 
-    if (backend == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = console_broker_retire_reader(backend);
     /* The retired reader was the sole owner of input.  Discard its cancelled
        read fragment and any synthetic wake before a replacement reader can
@@ -214,8 +188,3 @@ lib_status console_broker_backend_deactivate(console_broker_backend *backend,
         status == LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
     return status;
 }
-
-void console_broker_backend_lock_transaction(console_broker_backend *backend)
-{ base_sync_mutex_lock(backend->transaction_lock); }
-void console_broker_backend_unlock_transaction(console_broker_backend *backend)
-{ base_sync_mutex_unlock(backend->transaction_lock); }

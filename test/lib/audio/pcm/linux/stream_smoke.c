@@ -15,12 +15,12 @@ int main(void)
     lib_test_assert(audio_pcm_stream_platform_create(LIB_NULL, &platform) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(audio_pcm_stream_platform_create(&options, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(audio_pcm_stream_platform_worker_attach(platform) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(audio_pcm_stream_platform_enqueue(platform, LIB_NULL, 1u, &accepted) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(audio_pcm_stream_platform_enqueue(platform, LIB_NULL, 1u, 1u, &accepted) == LIB_STATUS_UNSUPPORTED);
     lib_test_assert(accepted == 0u);
-    lib_test_assert(audio_pcm_stream_platform_enqueue(platform, LIB_NULL, 1u, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(audio_pcm_stream_platform_enqueue(platform, LIB_NULL, 1u, 1u, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(submitted == 0u && consumed == 0u);
-    lib_test_assert(audio_pcm_stream_platform_wait_writable(platform) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(audio_pcm_stream_platform_wait_writable(platform, &accepted) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(audio_pcm_stream_platform_wait_progress(platform) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(audio_pcm_stream_platform_cancel_wait(platform) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(audio_pcm_stream_platform_clear(platform, &consumed) == LIB_STATUS_INVALID_ARGUMENT);

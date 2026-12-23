@@ -5,7 +5,8 @@
 int main(void)
 {
     kvm_frame_exchange *frames;
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage), kvm_window_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire, &frames) == LIB_STATUS_OK);
     static kvm_window_frame_storage frame;
     for (lib_i32 scenario = 0; scenario != 24; ++scenario) {
         kvm_window *window = test_window_start(scenario, frames);

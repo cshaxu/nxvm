@@ -419,7 +419,7 @@ int main(void)
     machine_fake_initialize(&fake, &driver);
     fake.debug = fake_execute_debug;
     fake.debug_context = &protocol;
-    lib_test_assert(emulator_machine_create(&machine, &driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, &machine) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, machine_fake_note_state, &fake);
     lib_test_assert(x86_debug_create(&debug) == LIB_STATUS_OK);
     lib_test_assert(x86_debug_open(debug, machine) == LIB_STATUS_OK);

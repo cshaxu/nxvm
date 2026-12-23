@@ -36,7 +36,7 @@ static lib_status audio_midi_failure(lib_audio_midi_output *output,
 
 /* Header flags are owned by WinMM until completion; storage never moves. */
 static lib_status audio_midi_reap(lib_audio_midi_output *output,
-    lib_u32 *out_free)
+    lib_u32 *out_free, audio_midi_slot **out_slot)
 {
     *out_free = 0;
     for (lib_u32 i = 0; i < LIB_AUDIO_MIDI_SYSEX_CAPACITY; ++i) {
@@ -49,7 +49,10 @@ static lib_status audio_midi_reap(lib_audio_midi_output *output,
             if (status != LIB_STATUS_OK) return audio_midi_failure(output, status);
             lib_memory_set(header, 0, sizeof(*header));
         }
-        if (!(header->dwFlags & LIB_WIN32_MIDI_PREPARED)) ++*out_free;
+        if (!(header->dwFlags & LIB_WIN32_MIDI_PREPARED)) {
+            if (out_slot && !*out_free) *out_slot = &output->slots[i];
+            ++*out_free;
+        }
     }
     return LIB_STATUS_OK;
 }
@@ -59,7 +62,7 @@ static lib_status audio_midi_wait(lib_audio_midi_output *output, lib_u32 needed)
     lib_win32_handle events[2] = {output->cancelled, output->completed};
     for (;;) {
         lib_u32 available;
-        lib_status status = audio_midi_reap(output, &available);
+        lib_status status = audio_midi_reap(output, &available, LIB_NULL);
         if (status != LIB_STATUS_OK) return status;
         if (available >= needed) return LIB_STATUS_OK;
         lib_win32_dword result = lib_win32_wait_for_multiple_objects(
@@ -103,7 +106,7 @@ lib_status lib_audio_midi_output_query_capacity(lib_audio_midi_output *output,
     if (!output || !out_free_slots) return LIB_STATUS_INVALID_ARGUMENT;
     *out_free_slots = 0;
     if (output->failure != LIB_STATUS_OK) return output->failure;
-    return audio_midi_reap(output, out_free_slots);
+    return audio_midi_reap(output, out_free_slots, LIB_NULL);
 }
 
 lib_status lib_audio_midi_output_wait_writable(lib_audio_midi_output *output)
@@ -139,25 +142,21 @@ static lib_status audio_midi_submit(lib_audio_midi_output *output,
     const lib_u8 *bytes, lib_u32 count)
 {
     lib_u32 available;
-    lib_status status = audio_midi_reap(output, &available);
+    audio_midi_slot *slot = LIB_NULL;
+    lib_status status = audio_midi_reap(output, &available, &slot);
     if (status != LIB_STATUS_OK) return status;
     if (!available) return LIB_STATUS_LIMIT_EXCEEDED;
-    for (lib_u32 i = 0; i < LIB_AUDIO_MIDI_SYSEX_CAPACITY; ++i) {
-        audio_midi_slot *slot = &output->slots[i];
-        if (slot->header.dwFlags & LIB_WIN32_MIDI_PREPARED) continue;
-        lib_memory_copy(slot->bytes, bytes, count);
-        slot->header.lpData = (char *)slot->bytes;
-        slot->header.dwBufferLength = count;
-        status = audio_midi_result(lib_win32_midi_out_prepare(output->handle,
+    lib_memory_copy(slot->bytes, bytes, count);
+    slot->header.lpData = (char *)slot->bytes;
+    slot->header.dwBufferLength = count;
+    status = audio_midi_result(lib_win32_midi_out_prepare(output->handle,
+        &slot->header, sizeof(slot->header)));
+    if (status == LIB_STATUS_OK)
+        status = audio_midi_result(lib_win32_midi_out_long(output->handle,
             &slot->header, sizeof(slot->header)));
-        if (status == LIB_STATUS_OK)
-            status = audio_midi_result(lib_win32_midi_out_long(output->handle,
-                &slot->header, sizeof(slot->header)));
-        /* Even on failure, a prepared header belongs to this output until
-         * unprepare succeeds. Cleanup uses the same reap/reset path. */
-        return audio_midi_failure(output, status);
-    }
-    return audio_midi_failure(output, LIB_STATUS_INTERNAL_ERROR);
+    /* Even on failure, a prepared header belongs to this output until
+     * unprepare succeeds. Cleanup uses the same reap/reset path. */
+    return audio_midi_failure(output, status);
 }
 
 lib_status lib_audio_midi_output_send_sysex(lib_audio_midi_output *output,
@@ -173,12 +172,12 @@ lib_status lib_audio_midi_output_send_sysex(lib_audio_midi_output *output,
 static lib_status audio_midi_reset(lib_audio_midi_output *output)
 {
     lib_u32 available;
-    lib_status status = audio_midi_reap(output, &available);
+    lib_status status = audio_midi_reap(output, &available, LIB_NULL);
     if (status != LIB_STATUS_OK) return status;
     lib_bool interrupted = available != LIB_AUDIO_MIDI_SYSEX_CAPACITY;
     status = audio_midi_result(lib_win32_midi_out_reset(output->handle));
     if (status != LIB_STATUS_OK) return audio_midi_failure(output, status);
-    status = audio_midi_reap(output, &available);
+    status = audio_midi_reap(output, &available, LIB_NULL);
     if (status != LIB_STATUS_OK) return status;
     if (interrupted) {
         const lib_u8 eox = 0xf7;

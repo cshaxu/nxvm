@@ -3,18 +3,11 @@
 lib_status base_sync_event_create(base_sync_event_mode mode,
     base_sync_event **out_event)
 {
-    if (out_event == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_event = LIB_NULL;
     if (mode != BASE_SYNC_EVENT_MANUAL_RESET && mode != BASE_SYNC_EVENT_AUTO_RESET)
         return LIB_STATUS_INVALID_ARGUMENT;
     return base_sync_platform_event_create(mode == BASE_SYNC_EVENT_MANUAL_RESET,
         out_event);
-}
-
-void base_sync_event_destroy(base_sync_event *event)
-{
-    if (event == LIB_NULL) return;
-    base_sync_platform_event_destroy(event);
 }
 
 base_sync_wait_result base_sync_wait_any(base_sync_event *const *events,
@@ -61,13 +54,11 @@ lib_status base_sync_task_create(base_sync_task_entry entry, void *context,
     base_sync_event *cancellation;
     lib_status status;
 
-    if (out_task == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_task = LIB_NULL;
-    if (entry == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &cancellation);
     if (status != LIB_STATUS_OK) return status;
     status = base_sync_platform_task_create(entry, context, cancellation, out_task);
-    if (status != LIB_STATUS_OK) base_sync_platform_event_destroy(cancellation);
+    if (status != LIB_STATUS_OK) base_sync_event_destroy(cancellation);
     return status;
 }
 
@@ -79,14 +70,7 @@ lib_status base_sync_task_request_cancel(base_sync_task *task)
 
 lib_bool base_sync_task_cancelled(const base_sync_task *task)
 {
-    return base_sync_task_wait_cancel(task, 0u) == BASE_SYNC_WAIT_CANCELLED;
-}
-
-base_sync_wait_result base_sync_task_wait_cancel(const base_sync_task *task,
-    lib_u32 timeout_milliseconds)
-{
-    return base_sync_wait_any(LIB_NULL, 0u, task, timeout_milliseconds,
-        LIB_NULL);
+    return base_sync_wait_any(LIB_NULL, 0u, task, 0u, LIB_NULL) == BASE_SYNC_WAIT_CANCELLED;
 }
 
 lib_status base_sync_task_join(base_sync_task *task)
@@ -102,7 +86,7 @@ lib_status base_sync_task_destroy(base_sync_task *task)
     if (status != LIB_STATUS_OK) return status;
     status = base_sync_platform_task_join(task);
     if (status != LIB_STATUS_OK) return status;
-    base_sync_platform_event_destroy(task->cancellation);
+    base_sync_event_destroy(task->cancellation);
     base_sync_platform_task_destroy(task);
     return LIB_STATUS_OK;
 }

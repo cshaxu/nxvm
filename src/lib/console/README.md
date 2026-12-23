@@ -1,12 +1,13 @@
 # console
 
 `console` provides the platform-neutral `lib_console` logical Console object,
-copied input/output values, and lifetime/output contracts. It depends only on
+synchronously borrowed events and output, and lifetime contracts. It depends only on
 `types` and `base`. `console-broker` binds one caller-owned logical Console to native I/O;
 `kvm-console` creates one for its raw Console lifecycle. This component contains
 no native Console handle, platform mode, monitor, or application lifecycle policy.
-Its Base mutexes block competing metadata/callback/output
-operations without busy-waiting. Sink callbacks cannot synchronously reenter
+Independent Base mutexes serialize callbacks and output respectively.
+The atomic generation admits current events. Invalidation does not
+wait for callbacks that already passed admission. Sink callbacks cannot synchronously reenter
 binding replacement or destruction; detach remains a quiescence barrier.
 The adapter-only `binding_interface.h` installs one copied output binding:
 text callback, text-frame callback and a shared borrowed context. Replacing it
@@ -16,8 +17,9 @@ object always accepts replacement; an absent callback accepts output without
 native drawing. Input generation and its separate event gate are unchanged.
 
 Text-frame cells contain copied BMP Unicode values, not encoded byte indices.
-Separate foreground/background arrays contain palette indices 0..15, not native
-attribute words. Invalid visible colours are rejected before calling the sink.
+Each four-byte cell packs foreground and background into the low and high
+nibbles of one byte and has a separate underline flag. The producer validates
+visible cells and both character banks. Console checks dimensions and capacity.
 The native renderer forwards them without code-page interpretation. Character
 mapping belongs to the producer; this component stores no encoding table or
 bitmap font and cannot reproduce arbitrary uploaded fonts.

@@ -14,7 +14,7 @@ lib_status console_broker_backend_destroy(console_broker_backend *backend);
  * current Console's reader, mode, or output ownership.  Preparation never
  * creates a competing reader. */
 lib_status console_broker_backend_prepare(console_broker_backend *backend,
-    lib_console *console, console_broker_mode mode);
+    console_broker_mode mode);
 lib_status console_broker_backend_activate(console_broker_backend *backend,
     lib_console *console, console_broker_mode mode, lib_u32 generation,
     lib_bool restore_cooked_request);
@@ -32,14 +32,12 @@ lib_status console_broker_backend_deactivate(console_broker_backend *backend,
 /* The broker holds this gate across an indivisible native takeover.  Bound
  * writers take the same gate and validate their logical Console/generation
  * after it opens, so an old write can never land on a new Current Console. */
-void console_broker_backend_lock_transaction(console_broker_backend *backend);
-void console_broker_backend_unlock_transaction(console_broker_backend *backend);
 void console_broker_backend_lock_output(console_broker_backend *backend);
 void console_broker_backend_unlock_output(console_broker_backend *backend);
-lib_status console_broker_backend_write_bound(console_broker_backend *backend,
+lib_status console_broker_backend_write_bound(void *context,
     lib_console *expected_console, lib_u32 expected_generation, const char *text,
     lib_size length);
-lib_status console_broker_backend_write_text_frame_bound(console_broker_backend *backend,
+lib_status console_broker_backend_write_text_frame_bound(void *context,
     lib_console *expected_console, lib_u32 expected_generation,
     const lib_console_text_frame *frame);
 

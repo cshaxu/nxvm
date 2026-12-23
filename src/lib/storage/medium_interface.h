@@ -34,11 +34,11 @@ lib_status lib_storage_medium_destroy(lib_storage_medium **medium);
 typedef lib_status (*lib_storage_changed_page)(void *context, lib_size offset,
     const lib_u8 *bytes, lib_size count);
 lib_status lib_storage_medium_base_sha256(const lib_storage_medium *medium,
-    lib_u8 digest[BASE_SHA256_BYTES], lib_storage_changed_page visit, void *context);
+    lib_storage_changed_page visit, void *context, lib_u8 out_digest[BASE_SHA256_BYTES]);
 
 lib_size lib_storage_medium_byte_count(const lib_storage_medium *medium);
 lib_status lib_storage_medium_read_at(const lib_storage_medium *medium,
-    lib_size offset, void *bytes, lib_size byte_count);
+    lib_size offset, void *out_bytes, lib_size byte_count);
 lib_status lib_storage_medium_write_at(lib_storage_medium *medium,
     lib_size offset, const void *bytes, lib_size byte_count);
 /* Nonempty DIRECT fills flush once, including after partial failure.

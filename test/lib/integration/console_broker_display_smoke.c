@@ -18,8 +18,9 @@ int main(void)
     lib_test_assert(lib_console_create(&cooked) == LIB_STATUS_OK);
     console_broker *broker = test_display_monitor(cooked);
     options.input_sink = restore_input; options.failure_sink = restore_failure;
-    lib_test_assert(kvm_console_create(&console, &options) == LIB_STATUS_OK);
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_console_text_frame), kvm_console_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_console_text_frame),
+        kvm_console_frame_retire, &frames) == LIB_STATUS_OK);
     kvm_console_text_frame *frame = kvm_frame_exchange_writer(frames);
     lib_test_assert(kvm_console_frame_prepare(frame, 80u, 25u, 80u) == LIB_STATUS_OK);
     frame->base.cursor_mode=KVM_CURSOR_HOST;

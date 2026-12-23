@@ -34,8 +34,8 @@ void kvm_console_receive_event(void *context,
     } else if (event->kind == LIB_CONSOLE_EVENT_IO_FAILURE) {
         kvm_component_fail(&console->base, LIB_STATUS_IO_ERROR);
     } else if (event->kind == LIB_CONSOLE_EVENT_RAW_KEY) {
-        (void)kvm_keyboard_submit_input(&console->base.hotkey_matcher, console,
-            kvm_console_emit_normalized, &event->value.raw_key);
+        (void)kvm_keyboard_submit_input(&console->base.hotkey_matcher, &event->value.raw_key,
+            kvm_console_emit_normalized, console);
     } else if (event->kind == LIB_CONSOLE_EVENT_RAW_MOUSE) {
         const lib_console_raw_mouse *mouse = &event->value.raw_mouse;
 
@@ -72,27 +72,17 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
     const kvm_text_frame *text = &frame->base;
     kvm_text_cursor_span spans[2];
     lib_bool has_underline = kvm_console_has_underline(text);
-    lib_bool previous_underline = previous && kvm_console_has_underline(&previous->base);
-    lib_size count;
-    lib_u16 *characters;
-    lib_u8 *foreground, *background, *underline;
+    lib_size count = (lib_size)text->text_columns * text->text_rows;
 
-    count = (lib_size)text->text_columns * text->text_rows;
     if (count != console->mapped_count) {
-        void *mapped = lib_allocate(count * (sizeof(lib_u16) + 3u));
+        lib_console_cell *mapped = lib_allocate(count * sizeof(*mapped));
         if (mapped == LIB_NULL) return LIB_STATUS_NO_MEMORY;
         lib_release(console->mapped_cells);
         console->mapped_cells = mapped;
         console->mapped_count = count;
+        previous = LIB_NULL;
     }
-    characters = console->mapped_cells;
-    foreground = (lib_u8 *)(characters + count);
-    background = foreground + count;
-    underline = background + count;
-    text_frame.text = characters;
-    text_frame.foreground = foreground;
-    text_frame.background = background;
-    text_frame.underline = underline;
+    text_frame.cells = console->mapped_cells;
     text_frame.stride = text->text_columns;
     text_frame.capacity = count;
     text_frame.columns = text->text_columns;
@@ -104,17 +94,15 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
         for (lib_size column = 0u; column < text->text_columns; ++column) {
             lib_size index = row * text_frame.stride + column;
             const kvm_text_cell *cell = &text->cells[row * text->stride + column];
-            characters[index] = kvm_console_character(frame->characters, cell);
-            foreground[index] = cell->foreground;
-            background[index] = cell->background;
-            underline[index] = cell->underline && has_underline;
-            if (text_frame.cells_unchanged) {
-                const kvm_text_cell *old = &previous->base.cells[row * previous->base.stride + column];
-                text_frame.cells_unchanged =
-                    kvm_console_character(previous->characters, old) == characters[index] &&
-                    old->foreground == cell->foreground && old->background == cell->background &&
-                    (old->underline && previous_underline) == underline[index];
-            }
+            lib_console_cell mapped = {
+                kvm_console_character(frame->characters, cell),
+                cell->foreground | (cell->background << 4u),
+                cell->underline && has_underline
+            };
+            if (text_frame.cells_unchanged)
+                text_frame.cells_unchanged = lib_memory_compare(&text_frame.cells[index],
+                    &mapped, sizeof(mapped)) == 0;
+            text_frame.cells[index] = mapped;
         }
     }
     lib_memory_copy(text_frame.palette, text->text_palette, sizeof(text_frame.palette));
@@ -177,6 +165,6 @@ void kvm_console_run(kvm_console *console, base_sync_event *stop)
     /* Detach waits for any in-flight callback on every exit, including a
      * failed wake. Retirement is the final input fact from this source. */
     lib_atomic_i32_store_explicit(&console->base.stopping, 1, LIB_MEMORY_ORDER_RELEASE);
-    (void)lib_console_set_event_sink(console->logical_console, LIB_NULL, LIB_NULL);
+    lib_console_set_event_sink(console->logical_console, LIB_NULL, LIB_NULL);
     kvm_component_retire(&console->base, LIB_STATUS_OK);
 }

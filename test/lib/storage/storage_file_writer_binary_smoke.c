@@ -162,6 +162,9 @@ static void writer_progress(const char *path)
         &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write_some(writer, "abcd", 4u,
         LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    written = 99u;
+    lib_test_assert(lib_storage_file_writer_write_some(writer, LIB_NULL, 1u,
+        &written) == LIB_STATUS_INVALID_ARGUMENT && written == 0u);
     fail_write_at = write_calls + 1u;
     lib_test_assert(lib_storage_file_writer_write_some(writer, "abcd", 4u,
         &written) == LIB_STATUS_IO_ERROR && written == 2u);
@@ -369,7 +372,7 @@ int main(void)
     lib_test_assert(positioned.stream != LIB_NULL);
     lib_test_assert(lib_storage_file_byte_count(&positioned, &measured) == LIB_STATUS_OK && measured == 0);
     lib_test_assert(lib_storage_file_seek_absolute(&positioned, 4096) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_write_exact(&positioned, "Z", 1u) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_write_exact(&positioned, "Z", 1u, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_seek_absolute(&positioned, 7) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_byte_count(&positioned, &measured) == LIB_STATUS_OK && measured == 4097);
     lib_test_assert(storage_file_platform_tell(&positioned) == 7);
@@ -416,7 +419,9 @@ int main(void)
     lib_test_assert(length == sizeof(payload) && allocations == before + 1u);
     lib_test_assert(lib_memory_compare(owned, payload, length) == 0);
     lib_release(owned);
+    lib_u32 closes = close_calls;
     lib_test_assert(lib_storage_file_read_owned(path, 1u, &owned, &length) == LIB_STATUS_LIMIT_EXCEEDED);
+    lib_test_assert(close_calls == closes + 1u);
     lib_test_assert(owned == LIB_NULL && length == 0u && live_allocations == 0u);
     reject_allocation = LIB_TRUE;
     lib_test_assert(lib_storage_file_read_owned(path, sizeof(payload), &owned, &length) == LIB_STATUS_NO_MEMORY);

@@ -11,7 +11,6 @@ struct base_sync_mutex { lib_linux_pthread_mutex_t gate; };
 lib_status base_sync_mutex_create(base_sync_mutex **out_mutex)
 {
     base_sync_mutex *mutex;
-    if (out_mutex == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_mutex = LIB_NULL;
     mutex = lib_allocate(sizeof(*mutex));
     if (mutex == LIB_NULL) return LIB_STATUS_NO_MEMORY;
@@ -100,7 +99,7 @@ lib_status base_sync_platform_event_create(lib_bool manual_reset,
     *out_event = event;
     return LIB_STATUS_OK;
 }
-void base_sync_platform_event_destroy(base_sync_event *event)
+void base_sync_event_destroy(base_sync_event *event)
 {
     lib_release(event);
 }

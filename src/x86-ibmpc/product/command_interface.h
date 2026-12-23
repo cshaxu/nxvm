@@ -63,12 +63,15 @@ typedef struct x86_ibmpc_product_command_context {
 } x86_ibmpc_product_command_context;
 
 lib_status x86_ibmpc_product_keyboard_configure(x86_ibmpc_product_command_context *command);
-lib_status x86_ibmpc_product_command_initialize(x86_ibmpc_product_command_context *, emulator_machine *,
-    const x86_ibmpc_product_command_extensions *);
-void x86_ibmpc_product_command_dispose(x86_ibmpc_product_command_context *);
-void x86_ibmpc_product_command_provider_submit_line(void *, emulator_session_machine_state,
-    const char *, emulator_session_command_result *);
-void x86_ibmpc_product_command_provider_note_runtime(void *, emulator_session_machine_state,
-    emulator_session_machine_state, emulator_session_command_result *);
+lib_status x86_ibmpc_product_command_initialize(x86_ibmpc_product_command_context *command,
+    emulator_machine *machine,
+    const x86_ibmpc_product_command_extensions *extensions);
+void x86_ibmpc_product_command_dispose(x86_ibmpc_product_command_context *command);
+void x86_ibmpc_product_command_provider_submit_line(void *opaque,
+    emulator_session_machine_state state, const char *line,
+    emulator_session_command_result *out_result);
+void x86_ibmpc_product_command_provider_note_runtime(void *opaque,
+    emulator_session_machine_state prior, emulator_session_machine_state completed,
+    emulator_session_command_result *out_result);
 
 #endif

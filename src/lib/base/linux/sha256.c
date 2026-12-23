@@ -48,13 +48,13 @@ static void hash_block(base_sha256 *hash)
     hash->h[4]+=e; hash->h[5]+=f; hash->h[6]+=g; hash->h[7]+=h;
 }
 
-lib_status base_sha256_create(base_sha256 **out)
+lib_status base_sha256_create(base_sha256 **out_hash)
 {
     base_sha256 *hash = lib_allocate(sizeof(*hash));
     if (hash == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     *hash = (base_sha256){{0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
         0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19},0,{0},0};
-    *out = hash;
+    *out_hash = hash;
     return LIB_STATUS_OK;
 }
 
@@ -87,9 +87,9 @@ static void hash_end(base_sha256 *h, lib_u8 digest[32])
         digest[i] = (lib_u8)(h->h[i/4] >> (24u-(i%4)*8u));
 }
 
-lib_status base_sha256_finish(base_sha256 *hash, lib_u8 digest[BASE_SHA256_BYTES])
+lib_status base_sha256_finish(base_sha256 *hash, lib_u8 out_digest[BASE_SHA256_BYTES])
 {
-    if (digest) hash_end(hash, digest);
+    if (out_digest) hash_end(hash, out_digest);
     lib_release(hash);
     return LIB_STATUS_OK;
 }

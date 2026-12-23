@@ -35,7 +35,7 @@ typedef struct emulator_machine_debug_lease {
 
 typedef lib_status (*emulator_machine_debug_execute)(void *context,
     const void *request, lib_size request_size,
-    void *response, lib_size response_capacity, lib_size *response_size);
+    void *out_response, lib_size response_capacity, lib_size *out_response_size);
 
 typedef lib_status (*emulator_machine_state_write_callback)(void *context,
     const lib_u8 *bytes, lib_size byte_count);
@@ -83,7 +83,7 @@ typedef struct emulator_machine_driver {
      * Text fills both leaf frames directly from the source; graphics fills
      * Window only. Do not retain either writable pointer after returning. */
     lib_status (*copy_frame)(void *context, kvm_window_frame_storage *out_frame,
-        kvm_console_text_frame *out_console, lib_bool *produced);
+        kvm_console_text_frame *out_console, lib_bool *out_produced);
     lib_bool (*set_removable_media)(void *context, const char *path,
         lib_storage_medium_mode mode);
     /* Emulator invokes only these state-specific driver hooks on its existing
@@ -103,8 +103,8 @@ typedef struct emulator_machine_driver {
     void (*frame_published)(void *context, const kvm_window_frame *frame);
 } emulator_machine_driver;
 
-lib_status emulator_machine_create(emulator_machine **out_machine,
-    const emulator_machine_driver *driver);
+lib_status emulator_machine_create(const emulator_machine_driver *driver,
+    emulator_machine **out_machine);
 void emulator_machine_set_state_sink(emulator_machine *machine,
     emulator_machine_state_sink sink, void *context);
 void emulator_machine_set_frame_sink(emulator_machine *machine,
@@ -147,13 +147,13 @@ void emulator_machine_set_console_status_source(emulator_machine *machine,
     lib_status (*produce)(void *context, kvm_console_text_frame *frame), void *context, lib_bool fixed);
 /* Observe metadata only; both leaf exchanges retain their own payloads. */
 lib_bool emulator_machine_read_presentation(emulator_machine *machine,
-    lib_u32 run_generation, lib_u32 *sequence, lib_bool *graphics);
+    lib_u32 run_generation, lib_u32 *out_sequence, lib_bool *out_graphics);
 /* Explicit diagnostic copy into zero-initialized, caller-owned storage, not
  * presentation transport. Missing/stale publication leaves it unchanged;
  * allocation failure may empty it. Release it with kvm_window_frame_release.
  * Content, sequence and route are one snapshot. */
-lib_bool emulator_machine_copy_published_frame(emulator_machine *machine,
-    kvm_window_frame_storage *destination, lib_u32 run_generation);
+lib_bool emulator_machine_copy_published_frame(emulator_machine *machine, lib_u32 run_generation,
+    kvm_window_frame_storage *destination);
 lib_u32 emulator_machine_published_frame_sequence(const emulator_machine *machine);
 lib_u32 emulator_machine_published_frame_run_generation(const emulator_machine *machine);
 lib_u32 emulator_machine_run_generation(const emulator_machine *machine);
@@ -161,7 +161,7 @@ lib_status emulator_machine_debug_acquire(emulator_machine *machine,
     emulator_machine_debug_lease *out_lease);
 /* Opaque, pointer-free in-process values; the driver owns their protocol.
  * Request bytes are copied before dispatch. LIB_NULL is valid only for zero size
- * or capacity; response_size is required and is zero on failure. Output bytes
+ * or capacity; out_response_size is required and is zero on failure. Output bytes
  * are unchanged on failure. No caller buffer is retained by the executor.
  * The driver receives at most the caller's capacity and must report the bytes
  * it actually initialized, never write beyond capacity or retain these buffers.
@@ -170,7 +170,7 @@ lib_status emulator_machine_debug_acquire(emulator_machine *machine,
 lib_status emulator_machine_debug_execute_with_lease(emulator_machine *machine,
     const emulator_machine_debug_lease *lease,
     const void *request, lib_size request_size,
-    void *response, lib_size response_capacity, lib_size *response_size);
+    void *out_response, lib_size response_capacity, lib_size *out_response_size);
 /* Asynchronous cancellation, allowed in every state; uses the existing queue. */
 void emulator_machine_debug_cancel(emulator_machine *machine);
 /* Permanently stop/join the worker, including all in-flight callbacks, but

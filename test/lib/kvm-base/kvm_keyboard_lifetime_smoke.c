@@ -148,7 +148,7 @@ static void synthesis_lifetimes(void)
         lib_u32 first = c.count;
         base_keyboard_record text = { .kind = BASE_KEYBOARD_CHARACTER, .utf16 = 'A', .pressed = LIB_TRUE };
         for (lib_u32 repeat = 0; repeat < 3; ++repeat)
-            lib_test_assert(kvm_keyboard_submit_record(&n, &m, pair, match_normalized, &text));
+            lib_test_assert(kvm_keyboard_submit_record(&n, &m, &text, match_normalized, pair));
         lib_test_assert(m.held_count == held);
         for (lib_u32 j = first; j < c.count; ++j)
             if (c.events[j].type == KVM_EVENT_KEY && !c.events[j].data.key.pressed)
@@ -168,9 +168,9 @@ static void synthesis_lifetimes(void)
         void *pair[] = { &m, &c };
         kvm_hotkey_matcher_initialize(&m, LIB_NULL);
         base_keyboard_record text = { .kind = BASE_KEYBOARD_CHARACTER, .utf16 = 'A', .pressed = LIB_TRUE };
-        lib_test_assert(!kvm_keyboard_submit_record(&n, &m, pair, match_normalized, &text));
+        lib_test_assert(!kvm_keyboard_submit_record(&n, &m, &text, match_normalized, pair));
         lib_test_assert(m.failed && c.attempts == reject);
-        lib_test_assert(!kvm_keyboard_submit_record(&n, &m, pair, match_normalized, &text));
+        lib_test_assert(!kvm_keyboard_submit_record(&n, &m, &text, match_normalized, pair));
         lib_test_assert(c.attempts == reject);
         kvm_hotkey_matcher_discard(&m);
     }

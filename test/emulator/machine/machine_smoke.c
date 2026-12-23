@@ -79,7 +79,7 @@ static void check_input_handoff(lib_bool debug)
         lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, events[i]) == LIB_STATUS_OK);
     lib_atomic_i32_initialize(&p.debug_stop, 0);
     lib_atomic_i32_initialize(&p.wakes, 0);
-    lib_test_assert(emulator_machine_create(&p.machine, &driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, &p.machine) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(p.machine, handoff_state, &p);
     lib_test_assert(emulator_machine_enqueue_input(p.machine, &event) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(emulator_machine_start(p.machine));
@@ -224,13 +224,13 @@ int main(void)
 
     machine_fake_initialize(&fake, &driver);
     fake.debug = execute_token;
-    lib_test_assert(emulator_machine_create(&machine, &driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, &machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_published_frame_run_generation(LIB_NULL) == 0u);
     lib_test_assert(emulator_machine_published_frame_run_generation(machine) == 0u);
     lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u) == LIB_STATUS_OK);
     frame.frame.sequence = 77u;
-    lib_test_assert(!emulator_machine_copy_published_frame(machine, &frame,
-        emulator_machine_run_generation(machine)));
+    lib_test_assert(!emulator_machine_copy_published_frame(machine,
+        emulator_machine_run_generation(machine), &frame));
     lib_test_assert(frame.frame.text != LIB_NULL && frame.frame.sequence == 77u);
     emulator_machine_set_state_sink(machine, machine_fake_note_state, &fake);
     emulator_machine_set_frame_sink(machine, machine_fake_note_frame, &fake);
@@ -241,12 +241,12 @@ int main(void)
     generation = emulator_machine_run_generation(machine);
     lib_test_assert(emulator_machine_published_frame_run_generation(machine) == generation);
     kvm_window_frame_release(&frame);
-    lib_test_assert(emulator_machine_copy_published_frame(machine, &frame, generation));
+    lib_test_assert(emulator_machine_copy_published_frame(machine, generation, &frame));
     lib_test_assert(frame.frame.text != LIB_NULL && generation == emulator_machine_run_generation(machine));
     lib_test_assert(!frame.frame.graphics);
     {
         lib_u32 sequence = frame.frame.sequence;
-        lib_test_assert(!emulator_machine_copy_published_frame(machine, &frame, generation + 1u));
+        lib_test_assert(!emulator_machine_copy_published_frame(machine, generation + 1u, &frame));
         lib_test_assert(frame.frame.text != LIB_NULL && frame.frame.sequence == sequence);
     }
     input.type = KVM_EVENT_KEY;
@@ -302,8 +302,8 @@ int main(void)
     /* Identical text is still the first publication of the reset run. */
     {
         lib_u32 sequence = frame.frame.sequence;
-        lib_test_assert(emulator_machine_copy_published_frame(machine, &frame,
-            emulator_machine_run_generation(machine)));
+        lib_test_assert(emulator_machine_copy_published_frame(machine,
+            emulator_machine_run_generation(machine), &frame));
         lib_test_assert(frame.frame.text != LIB_NULL && !frame.frame.graphics &&
             frame.frame.sequence > sequence && frame.data.text->base.text_rows == 50u);
     }
@@ -334,20 +334,20 @@ int main(void)
         LIB_STATUS_INVALID_STATE);
     {
         lib_u32 sequence = frame.frame.sequence;
-        lib_test_assert(!emulator_machine_copy_published_frame(machine, &frame, generation));
+        lib_test_assert(!emulator_machine_copy_published_frame(machine, generation, &frame));
         lib_test_assert(frame.frame.text != LIB_NULL && frame.frame.sequence == sequence);
     }
     emulator_machine_shutdown(machine);
     emulator_machine_shutdown(machine);
     emulator_machine_destroy(machine);
     /* A never-started worker uses the same terminal path. */
-    lib_test_assert(emulator_machine_create(&machine, &driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, &machine) == LIB_STATUS_OK);
     emulator_machine_shutdown(machine);
     lib_test_assert(!emulator_machine_start(machine));
     emulator_machine_destroy(machine);
     for (lib_i32 paused = 0; paused != 2; ++paused) {
         base_sync_event_reset(fake.running); base_sync_event_reset(fake.reset_completed);
-        lib_test_assert(emulator_machine_create(&machine, &driver) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_create(&driver, &machine) == LIB_STATUS_OK);
         emulator_machine_set_state_sink(machine, machine_fake_note_state, &fake);
         emulator_machine_set_frame_sink(machine, machine_fake_note_frame, &fake);
         lib_test_assert(paused ? emulator_machine_reset(machine) : emulator_machine_start(machine));
@@ -361,7 +361,7 @@ int main(void)
     for (lib_u32 scenario = 0; scenario < 3u; ++scenario) {
         base_sync_event_reset(fake.running); base_sync_event_reset(fake.frame);
         fake.fail_frame = fake.fail_run = fake.state_read_ready = 0;
-        lib_test_assert(emulator_machine_create(&machine, &driver) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_create(&driver, &machine) == LIB_STATUS_OK);
         emulator_machine_set_state_sink(machine, machine_fake_note_state, &fake);
         emulator_machine_set_frame_sink(machine, machine_fake_note_frame, &fake);
         lib_i32 paused = fake.paused_notifications;

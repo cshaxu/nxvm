@@ -25,8 +25,8 @@ static void release_payload(void *memory)
 static void check_storage(void)
 {
     kvm_frame_exchange *exchange;
-    lib_test_assert(kvm_frame_exchange_create(&exchange, sizeof(kvm_console_text_frame),
-        kvm_console_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_console_text_frame),
+        kvm_console_frame_retire, &exchange) == LIB_STATUS_OK);
     lib_size start = allocations;
     const lib_u32 sizes[][2] = {{80,25}, {80,50}, {132,43}, {100,60}, {1,1}};
     const kvm_console_text_frame *displayed = LIB_NULL;

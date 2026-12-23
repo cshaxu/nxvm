@@ -13,8 +13,8 @@ static void check_decode(lib_u8 *code, lib_bool flag32, lib_bool valid)
     lib_size text_bytes = 37u, code_bytes = 19u;
     lib_memory_set(text, 0xa5, sizeof(text));
     lib_memory_copy(before, text, sizeof(text));
-    lib_status status = x86_debug_xasm32_disassemble(code, 15u, text, sizeof(text),
-        &text_bytes, &code_bytes, flag32);
+    lib_status status = x86_debug_xasm32_disassemble(code, 15u, flag32, text, sizeof(text),
+        &text_bytes, &code_bytes);
     if (valid) {
         lib_test_assert(status == LIB_STATUS_OK && code_bytes == 15u);
         lib_test_assert(lib_text_compare(text, "NOP     ") == 0 && text_bytes == 8u);
@@ -31,8 +31,8 @@ static void scan_map(lib_u8 *code, lib_bool mode, lib_size at)
         char text[256];
         lib_size text_bytes, code_bytes;
         code[at] = (lib_u8)opcode;
-        lib_status status = x86_debug_xasm32_disassemble(code, 15u, text, sizeof(text),
-            &text_bytes, &code_bytes, mode);
+        lib_status status = x86_debug_xasm32_disassemble(code, 15u, mode, text, sizeof(text),
+            &text_bytes, &code_bytes);
         lib_test_assert(status == LIB_STATUS_UNSUPPORTED || (status == LIB_STATUS_OK &&
             code_bytes > 0u && code_bytes <= 15u && text_bytes == lib_text_length(text)));
     }

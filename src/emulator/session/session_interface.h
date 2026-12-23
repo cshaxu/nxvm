@@ -97,8 +97,8 @@ struct emulator_ui;
 typedef struct emulator_ui emulator_ui;
 typedef struct emulator_ui_event emulator_ui_event;
 
-lib_status emulator_session_create(emulator_session **out_session,
-    const emulator_session_options *options);
+lib_status emulator_session_create(const emulator_session_options *options,
+    emulator_session **out_session);
 lib_status emulator_session_bind_ui(emulator_session *session, emulator_ui *ui);
 lib_status emulator_session_destroy(emulator_session *session);
 lib_bool emulator_session_run(emulator_session *session);

@@ -8,8 +8,8 @@ typedef struct base_sha256 base_sha256;
 
 /* Each successful create owns one independent stream. Finish consumes it
  * even on error. Pass a null digest to abandon an incomplete stream. */
-lib_status base_sha256_create(base_sha256 **out);
+lib_status base_sha256_create(base_sha256 **out_hash);
 lib_status base_sha256_update(base_sha256 *hash, const lib_u8 *bytes, lib_size count);
-lib_status base_sha256_finish(base_sha256 *hash, lib_u8 digest[BASE_SHA256_BYTES]);
+lib_status base_sha256_finish(base_sha256 *hash, lib_u8 out_digest[BASE_SHA256_BYTES]);
 
 #endif

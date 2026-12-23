@@ -10,29 +10,29 @@ static kvm_frame_exchange *frames;
 
 static lib_win32_handle asleep;
 static base_sync_event *held_worker;
-static lib_bool reject_attach;
+static lib_bool reject_thread;
 static lib_u32 attempts, retired, failures, joins;
 static lib_status (*real_signal)(base_sync_event *) = base_sync_event_signal;
-static lib_status (*real_set_event_sink)(lib_console *, lib_console_event_sink, void *) =
-    lib_console_set_event_sink;
 static lib_status reject_notify(void *context)
 {
     lib_test_assert(context != LIB_NULL);
     ++attempts;
     return LIB_STATUS_IO_ERROR;
 }
-static lib_status reject_event_sink(lib_console *console,
-    lib_console_event_sink sink, void *context)
+static lib_win32_handle LIB_WIN32_WINAPI start_worker(lib_win32_lpsecurity_attributes sa,
+    lib_win32_size_t size, lib_win32_thread_start_routine entry, lib_win32_lpvoid context,
+    lib_win32_dword flags, lib_win32_lpdword id)
 {
-    if (reject_attach && sink != LIB_NULL) return LIB_STATUS_IO_ERROR;
-    return real_set_event_sink(console, sink, context);
+    return reject_thread ? LIB_NULL : lib_win32_create_thread(sa, size, entry, context, flags, id);
 }
+#undef lib_win32_create_thread
+#define lib_win32_create_thread start_worker
 static lib_win32_bool (LIB_WIN32_WINAPI *signal_asleep)(lib_win32_handle) = lib_win32_set_event;
 static lib_win32_dword (LIB_WIN32_WINAPI *wait_for_signal)(lib_win32_handle,lib_win32_dword) = lib_win32_wait_for_single_object;
 static base_sync_wait_result observed_wait_any(base_sync_event *const *events,
     lib_u32 count, const base_sync_task *task, lib_u32 timeout, lib_u32 *index)
 {
-    if (held_worker != LIB_NULL)
+    if (held_worker != LIB_NULL && lifetime_fault > 2u)
         (void)base_sync_event_wait(held_worker, LIB_UINT32_MAX);
     signal_asleep(asleep);
     return base_sync_wait_any(events, count, task, timeout, index);
@@ -59,13 +59,11 @@ static lib_win32_bool LIB_WIN32_WINAPI close_worker_handle(lib_win32_handle work
 #undef lib_win32_wait_for_single_object
 #define lib_win32_wait_for_single_object bounded_join
 #define base_sync_wait_any observed_wait_any
-#define lib_console_set_event_sink reject_event_sink
 #define base_sync_event_signal terminal_signal
 #include "lib/kvm-console/worker.c"
 #include "lib/kvm-console/win32/component.c"
 #undef base_sync_event_signal
 #undef base_sync_wait_any
-#undef lib_console_set_event_sink
 
 static lib_bool input(void *p,const kvm_input_event *e)
 { (void)p; lib_test_assert(e->type==KVM_EVENT_SOURCE_RETIRED); ++retired; return LIB_TRUE; }
@@ -77,14 +75,16 @@ int main(int argc, char **argv)
         lifetime_fault = (lib_u32)(argv[1][0] - '0');
         lib_test_assert(lib_test_at_exit(unexpected_cleanup) == 0);
         lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &held_worker) == LIB_STATUS_OK);
-        reject_attach = lifetime_fault <= 2u;
+        if (lifetime_fault <= 2u) asleep = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
         kvm_console_options o = { .input_sink = input, .failure_sink = failure };
         kvm_console *c = LIB_NULL;
-        (void)kvm_console_create(&c, &o);
+        (void)kvm_console_create(&o, &c);
+        if (lifetime_fault <= 2u) lib_test_assert(wait_for_signal(asleep, 3000) == LIB_WIN32_WAIT_OBJECT_0);
         (void)kvm_console_destroy(c);
         return 90; /* The parent rejects an ordinary return as well as a crash. */
     }
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_console_text_frame), kvm_console_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_console_text_frame),
+        kvm_console_frame_retire, &frames) == LIB_STATUS_OK);
     lib_test_assert(kvm_console_destroy(LIB_NULL)==LIB_STATUS_OK);
 
     for(lib_u32 mode=0;mode<4;++mode) {
@@ -92,7 +92,7 @@ int main(int argc, char **argv)
         asleep=lib_win32_create_event_a(LIB_NULL,LIB_WIN32_TRUE,LIB_WIN32_FALSE,LIB_NULL);
         attempts=retired=failures=joins=0;
         o.input_sink=input; o.failure_sink=failure;
-        lib_test_assert(kvm_console_create(&c,&o)==LIB_STATUS_OK);
+        lib_test_assert(kvm_console_create(&o, &c)==LIB_STATUS_OK);
         lib_test_assert(wait_for_signal(asleep,3000)==LIB_WIN32_WAIT_OBJECT_0);
         c->base.mailboxes.notify = reject_notify;
         if(mode==0) lib_test_assert(kvm_component_request_stop(&c->base)==LIB_STATUS_OK);
@@ -108,7 +108,7 @@ int main(int argc, char **argv)
         }
         if(mode==3) {
             lib_console_event activated={.kind=LIB_CONSOLE_EVENT_ACTIVATED,.binding_generation=1};
-            lib_test_assert(lib_console_bind_generation(c->logical_console,1)==LIB_STATUS_OK);
+            lib_console_set_generation(c->logical_console,1);
             lib_test_assert(lib_console_deliver_event(c->logical_console,&activated)==LIB_STATUS_OK);
         }
         lib_test_assert(attempts==2 && c->base.stopping && !retired);
@@ -123,11 +123,11 @@ int main(int argc, char **argv)
         kvm_console *c = LIB_NULL;
         asleep = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
         lib_test_assert(asleep != LIB_NULL);
-        reject_attach = LIB_TRUE;
+        reject_thread = LIB_TRUE;
         attempts = retired = failures = joins = 0u;
-        lib_test_assert(kvm_console_create(&c, &o) == LIB_STATUS_IO_ERROR && c == LIB_NULL);
-        lib_test_assert(joins == 1u && retired == 1u && failures == 0u);
-        reject_attach = LIB_FALSE;
+        lib_test_assert(kvm_console_create(&o, &c) == LIB_STATUS_NO_MEMORY && c == LIB_NULL);
+        lib_test_assert(joins == 0u && retired == 0u && failures == 0u);
+        reject_thread = LIB_FALSE;
         lib_win32_close_handle(asleep);
     }
     {
@@ -135,14 +135,14 @@ int main(int argc, char **argv)
         kvm_console *c = LIB_NULL;
         lifetime_fault = 5u;
         asleep = LIB_NULL;
-        lib_test_assert(kvm_console_create(&c, &o) == LIB_STATUS_OK);
+        lib_test_assert(kvm_console_create(&o, &c) == LIB_STATUS_OK);
         lib_test_assert(kvm_console_destroy(c) == LIB_STATUS_IO_ERROR);
         lifetime_fault = 0u;
     }
     {
         kvm_console_options o = { .input_sink = input, .failure_sink = failure };
         kvm_console *c = LIB_NULL;
-        lib_test_assert(kvm_console_create(&c, &o) == LIB_STATUS_OK);
+        lib_test_assert(kvm_console_create(&o, &c) == LIB_STATUS_OK);
         lib_test_assert(kvm_component_request_stop(&c->base) == LIB_STATUS_OK);
         lib_test_assert(wait_for_signal(((kvm_console_win32_state *)c->worker_state)->worker,
             3000u) == LIB_WIN32_WAIT_OBJECT_0);

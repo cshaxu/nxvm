@@ -21,7 +21,7 @@ static base_sync_event *signal_event;
 static void task_entry(void *context, const base_sync_task *task)
 {
     lib_test_assert(task == *(base_sync_task **)context);
-    lib_test_assert(base_sync_task_wait_cancel(task, 0) == BASE_SYNC_WAIT_CANCELLED);
+    lib_test_assert(base_sync_wait_any(LIB_NULL, 0u, task, 0, LIB_NULL) == BASE_SYNC_WAIT_CANCELLED);
 }
 static void signal_on_second_wait(void)
 {
@@ -31,15 +31,11 @@ static void signal_on_second_wait(void)
 
 int main(void)
 {
-    base_sync_task *invalid_task = (base_sync_task *)1;
-    lib_test_assert(base_sync_task_create(LIB_NULL, LIB_NULL, &invalid_task) ==
-        LIB_STATUS_INVALID_ARGUMENT && invalid_task == LIB_NULL);
     base_sync_event *events[2];
     lib_u32 index;
     lib_i32 failure;
     base_sync_mutex *mutex = (void *)1;
 
-    lib_test_assert(base_sync_mutex_create(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     fail_init_step = 1; init_step = 0;
     lib_test_assert(base_sync_mutex_create(&mutex) == LIB_STATUS_IO_ERROR);
     lib_test_assert(mutex == LIB_NULL && live_mutexes == 0);

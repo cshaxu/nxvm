@@ -12,7 +12,7 @@ int main(void)
         .component = { .input_sink = input, .failure_sink = failure } };
     for (lib_u32 i = 0u; i < 2u; ++i) {
         kvm_window *window = (void *)&window;
-        lib_test_assert(kvm_window_create(&window, &options) == LIB_STATUS_UNSUPPORTED);
+        lib_test_assert(kvm_window_create(&options, &window) == LIB_STATUS_UNSUPPORTED);
         lib_test_assert(window == LIB_NULL);
         lib_test_assert(kvm_window_destroy(window) == LIB_STATUS_OK);
     }

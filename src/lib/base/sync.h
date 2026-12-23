@@ -12,7 +12,6 @@ struct base_sync_task {
 
 lib_status base_sync_platform_event_create(lib_bool manual_reset,
     base_sync_event **out_event);
-void base_sync_platform_event_destroy(base_sync_event *event);
 base_sync_wait_result base_sync_platform_event_wait_many(
     base_sync_event *const *events, lib_u32 event_count,
     lib_u32 timeout_milliseconds, lib_u32 *out_event_index);

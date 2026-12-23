@@ -813,8 +813,8 @@ static void aconsole(command_context *debugContext)
         }
         errAsmPos = 0;
         if (x86_debug_xasm32_assemble(cmdAsmBuff, lib_text_length(cmdAsmBuff),
-                acode, sizeof(acode), &len,
-                command_code_property(debugContext, X86_DEBUG_GET_CODE_DEFAULT_SIZE)) != LIB_STATUS_OK) {
+            command_code_property(debugContext, X86_DEBUG_GET_CODE_DEFAULT_SIZE), acode,
+            sizeof(acode), &len) != LIB_STATUS_OK) {
             len = 0u;
         }
         if (!len)
@@ -1214,9 +1214,8 @@ static lib_u8 uprintins(command_context *debugContext, lib_u16 segment, lib_u16 
     else
     {
         lib_size instruction_bytes = 0u;
-        if (x86_debug_xasm32_disassemble(ucode, sizeof(ucode), stmt,
-                sizeof(stmt), &i, &instruction_bytes,
-                0) != LIB_STATUS_OK) {
+        if (x86_debug_xasm32_disassemble(ucode, sizeof(ucode), 0, stmt, sizeof(stmt), &i,
+            &instruction_bytes) != LIB_STATUS_OK) {
             len = 0u;
             (void)lib_c_snprintf(stmt, sizeof(stmt), "<ERROR>");
         } else {
@@ -1647,9 +1646,9 @@ static lib_u8 xuprintins(command_context *debugContext, lib_u32 linear)
     else
     {
         lib_size instruction_bytes = 0u;
-        if (x86_debug_xasm32_disassemble(ucode, sizeof(ucode), stmt,
-                sizeof(stmt), &i, &instruction_bytes,
-                command_code_property(debugContext, X86_DEBUG_GET_CODE_DEFAULT_SIZE)) != LIB_STATUS_OK ||
+        if (x86_debug_xasm32_disassemble(ucode, sizeof(ucode),
+            command_code_property(debugContext, X86_DEBUG_GET_CODE_DEFAULT_SIZE), stmt,
+            sizeof(stmt), &i, &instruction_bytes) != LIB_STATUS_OK ||
             instruction_bytes > available) {
             len = 0u;
             (void)lib_c_snprintf(stmt, sizeof(stmt), "<ERROR>");
@@ -1749,9 +1748,9 @@ static void xaconsole(command_context *debugContext)
             continue;
         }
         errAsmPos = 0;
-        if (x86_debug_xasm32_assemble(astmt, lib_text_length(astmt), acode,
-                sizeof(acode), &len,
-                command_code_property(debugContext, X86_DEBUG_GET_CODE_DEFAULT_SIZE)) != LIB_STATUS_OK) {
+        if (x86_debug_xasm32_assemble(astmt, lib_text_length(astmt),
+            command_code_property(debugContext, X86_DEBUG_GET_CODE_DEFAULT_SIZE), acode,
+            sizeof(acode), &len) != LIB_STATUS_OK) {
             len = 0u;
         }
         if (!len)

@@ -54,8 +54,8 @@ int main(void)
     const char *invalid[] = { "mov eax,123456789", "mov al,fg" };
     for (lib_size i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
         lib_memory_set(code, 0xa5, sizeof(code));
-        if (x86_debug_xasm32_assemble(invalid[i], lib_text_length(invalid[i]),
-                code, sizeof(code), &result_bytes, LIB_TRUE) != LIB_STATUS_UNSUPPORTED ||
+        if (x86_debug_xasm32_assemble(invalid[i], lib_text_length(invalid[i]), LIB_TRUE, code,
+            sizeof(code), &result_bytes) != LIB_STATUS_UNSUPPORTED ||
             !xasm_output_is_unchanged(code, sizeof(code), 0xa5u, result_bytes, 37u)) return 21;
     }
 
@@ -63,14 +63,14 @@ int main(void)
     exact_statement[0] = 'n';
     exact_statement[1] = 'o';
     exact_statement[2] = 'p';
-    if (x86_debug_xasm32_assemble(exact_statement, sizeof(exact_statement),
-            code, sizeof(code), &result_bytes, LIB_TRUE) != LIB_STATUS_OK ||
+    if (x86_debug_xasm32_assemble(exact_statement, sizeof(exact_statement), LIB_TRUE, code,
+        sizeof(code), &result_bytes) != LIB_STATUS_OK ||
         result_bytes != 1u || code[0] != 0x90u) return 11;
 
     lib_memory_set(code, 0xa5, sizeof(code));
     result_bytes = 37u;
-    if (x86_debug_xasm32_assemble("nop", 3u, code, 0u, &result_bytes,
-            LIB_TRUE) != LIB_STATUS_INVALID_ARGUMENT ||
+    if (x86_debug_xasm32_assemble("nop", 3u, LIB_TRUE, code, 0u,
+        &result_bytes) != LIB_STATUS_INVALID_ARGUMENT ||
         !xasm_output_is_unchanged(code, sizeof(code), 0xa5u, result_bytes, 37u)) {
         return 12;
     }
@@ -78,17 +78,16 @@ int main(void)
     lib_memory_set(overlong_statement, ' ', sizeof(overlong_statement));
     lib_memory_set(code, 0xa5, sizeof(code));
     result_bytes = 37u;
-    if (x86_debug_xasm32_assemble(overlong_statement,
-            sizeof(overlong_statement), code, sizeof(code), &result_bytes,
-            LIB_TRUE) != LIB_STATUS_INVALID_ARGUMENT ||
+    if (x86_debug_xasm32_assemble(overlong_statement, sizeof(overlong_statement), LIB_TRUE, code,
+        sizeof(code), &result_bytes) != LIB_STATUS_INVALID_ARGUMENT ||
         !xasm_output_is_unchanged(code, sizeof(code), 0xa5u, result_bytes, 37u)) {
         return 13;
     }
 
     lib_memory_set(code, 0xa5, sizeof(code));
     result_bytes = 37u;
-    if (x86_debug_xasm32_assemble_paragraph("nop\nnop", 7u, code, 1u,
-            &result_bytes, LIB_TRUE) != LIB_STATUS_LIMIT_EXCEEDED ||
+    if (x86_debug_xasm32_assemble_paragraph("nop\nnop", 7u, LIB_TRUE, code, 1u,
+        &result_bytes) != LIB_STATUS_LIMIT_EXCEEDED ||
         !xasm_output_is_unchanged(code, sizeof(code), 0xa5u, result_bytes, 37u)) {
         return 14;
     }
@@ -96,14 +95,14 @@ int main(void)
     code[0] = 0x90u;
     lib_memory_set(statement, 0xa5, sizeof(statement));
     result_bytes = 37u;
-    if (x86_debug_xasm32_disassemble(code, sizeof(code), statement, 1u,
-            &result_bytes, &instruction_bytes, LIB_TRUE) != LIB_STATUS_LIMIT_EXCEEDED ||
+    if (x86_debug_xasm32_disassemble(code, sizeof(code), LIB_TRUE, statement, 1u, &result_bytes,
+        &instruction_bytes) != LIB_STATUS_LIMIT_EXCEEDED ||
         statement[0] != (char)0xa5 || result_bytes != 37u || instruction_bytes != 19u) return 15;
 
     lib_memory_set(code, 0xa5, sizeof(code));
     result_bytes = 37u;
-    if (x86_debug_xasm32_assemble("?", 1u, code, sizeof(code), &result_bytes,
-            LIB_TRUE) != LIB_STATUS_UNSUPPORTED ||
+    if (x86_debug_xasm32_assemble("?", 1u, LIB_TRUE, code, sizeof(code),
+        &result_bytes) != LIB_STATUS_UNSUPPORTED ||
         !xasm_output_is_unchanged(code, sizeof(code), 0xa5u, result_bytes, 37u)) {
         return 16;
     }
@@ -126,12 +125,12 @@ int main(void)
                 lib_memory_set(code, 0xa5, sizeof(code));
                 result_bytes = 37u;
                 if (x86_debug_xasm32_assemble_paragraph(invalid[i], lib_text_length(invalid[i]),
-                        code, sizeof(code), &result_bytes, mode) != LIB_STATUS_UNSUPPORTED ||
+                    mode, code, sizeof(code), &result_bytes) != LIB_STATUS_UNSUPPORTED ||
                     !xasm_output_is_unchanged(code, sizeof(code), 0xa5u, result_bytes, 37u)) return 17;
             }
             for (lib_size i = 0; i < sizeof(valid) / sizeof(*valid); ++i) {
-                if (x86_debug_xasm32_assemble_paragraph(valid[i], lib_text_length(valid[i]),
-                        code, sizeof(code), &result_bytes, mode) != LIB_STATUS_OK ||
+                if (x86_debug_xasm32_assemble_paragraph(valid[i], lib_text_length(valid[i]), mode,
+                    code, sizeof(code), &result_bytes) != LIB_STATUS_OK ||
                     result_bytes != 3u || lib_memory_compare(code, expected[i], 3u)) return 18;
             }
         }

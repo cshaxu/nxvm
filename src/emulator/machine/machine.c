@@ -615,8 +615,8 @@ static void emulator_machine_worker(void *opaque, const base_sync_task *task)
         emulator_machine_notify_state(machine, EMULATOR_MACHINE_ERROR);
 }
 
-lib_status emulator_machine_create(emulator_machine **out_machine,
-    const emulator_machine_driver *driver)
+lib_status emulator_machine_create(const emulator_machine_driver *driver,
+    emulator_machine **out_machine)
 {
     emulator_machine *machine;
     lib_status status;
@@ -658,11 +658,11 @@ lib_status emulator_machine_create(emulator_machine **out_machine,
     if (status == LIB_STATUS_OK) status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &machine->state_event);
     if (status == LIB_STATUS_OK) status = emulator_machine_input_queue_initialize(&machine->input_queue);
     if (status == LIB_STATUS_OK)
-        status = kvm_frame_exchange_create(&machine->frames,
-            sizeof(kvm_window_frame_storage), kvm_window_frame_retire);
+        status = kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
+            kvm_window_frame_retire, &machine->frames);
     if (status == LIB_STATUS_OK)
-        status = kvm_frame_exchange_create(&machine->console_frames,
-            sizeof(kvm_console_text_frame), kvm_console_frame_retire);
+        status = kvm_frame_exchange_create(sizeof(kvm_console_text_frame), kvm_console_frame_retire,
+            &machine->console_frames);
     if (status == LIB_STATUS_OK)
         status = base_sync_task_create(emulator_machine_worker, machine, &machine->worker);
     if (status != LIB_STATUS_OK) {
@@ -850,8 +850,8 @@ static void emulator_machine_copy_latest_frame(void *opaque, const void *frame)
     copy->copied = kvm_window_frame_copy(copy->destination, frame);
 }
 
-lib_bool emulator_machine_copy_published_frame(emulator_machine *machine,
-    kvm_window_frame_storage *destination, lib_u32 run_generation)
+lib_bool emulator_machine_copy_published_frame(emulator_machine *machine, lib_u32 run_generation,
+    kvm_window_frame_storage *destination)
 {
     emulator_machine_frame_copy copy = { destination, LIB_FALSE };
     if (machine == LIB_NULL || destination == LIB_NULL) return LIB_FALSE;
@@ -879,16 +879,16 @@ void emulator_machine_set_console_status_source(emulator_machine *machine,
 }
 
 lib_bool emulator_machine_read_presentation(emulator_machine *machine,
-    lib_u32 run_generation, lib_u32 *sequence, lib_bool *graphics)
+    lib_u32 run_generation, lib_u32 *out_sequence, lib_bool *out_graphics)
 {
     lib_bool available;
-    if (machine == LIB_NULL || sequence == LIB_NULL || graphics == LIB_NULL)
+    if (machine == LIB_NULL || out_sequence == LIB_NULL || out_graphics == LIB_NULL)
         return LIB_FALSE;
     base_sync_mutex_lock(machine->frame_lock);
     available = machine->published_frame_run_generation == run_generation;
     if (available) {
-        *sequence = machine->published_frame_sequence;
-        *graphics = machine->published_frame_graphics;
+        *out_sequence = machine->published_frame_sequence;
+        *out_graphics = machine->published_frame_graphics;
     }
     base_sync_mutex_unlock(machine->frame_lock);
     return available;
@@ -938,15 +938,15 @@ lib_status emulator_machine_debug_acquire(emulator_machine *machine,
 lib_status emulator_machine_debug_execute_with_lease(emulator_machine *machine,
     const emulator_machine_debug_lease *lease,
     const void *request, lib_size request_size,
-    void *response, lib_size response_capacity, lib_size *response_size)
+    void *out_response, lib_size response_capacity, lib_size *out_response_size)
 {
     lib_i32 generation;
     lib_status status;
 
-    if (response_size == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *response_size = 0u;
+    if (out_response_size == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    *out_response_size = 0u;
     if (machine == LIB_NULL || lease == LIB_NULL || (request == LIB_NULL && request_size != 0u) ||
-        (response == LIB_NULL && response_capacity != 0u)) return LIB_STATUS_INVALID_ARGUMENT;
+        (out_response == LIB_NULL && response_capacity != 0u)) return LIB_STATUS_INVALID_ARGUMENT;
     if (request_size > sizeof(machine->debug_request) ||
         response_capacity > sizeof(machine->debug_response)) return LIB_STATUS_UNSUPPORTED;
     if (emulator_machine_state_get(machine) != EMULATOR_MACHINE_PAUSED)
@@ -966,8 +966,8 @@ lib_status emulator_machine_debug_execute_with_lease(emulator_machine *machine,
     if (status != LIB_STATUS_OK) return status;
     if (machine->debug_status == LIB_STATUS_OK) {
         if (machine->debug_response_size != 0u)
-            lib_memory_copy(response, machine->debug_response, machine->debug_response_size);
-        *response_size = machine->debug_response_size;
+            lib_memory_copy(out_response, machine->debug_response, machine->debug_response_size);
+        *out_response_size = machine->debug_response_size;
     }
     return machine->debug_status;
 }

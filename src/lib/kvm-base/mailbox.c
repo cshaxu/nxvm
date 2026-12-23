@@ -71,35 +71,26 @@ lib_status kvm_component_mailboxes_publish_frame(kvm_component_mailboxes *mailbo
 lib_status kvm_component_mailboxes_enqueue_control(
     kvm_component_mailboxes *mailboxes, const kvm_component_control *control)
 {
-    lib_u32 index;
-    lib_bool stop;
-
     if (mailboxes == LIB_NULL || control == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    stop = control->kind == KVM_COMPONENT_CONTROL_STOP;
+    const lib_bool stop = control->kind == KVM_COMPONENT_CONTROL_STOP;
+    lib_status status = LIB_STATUS_OK;
     if (stop) base_sync_mutex_lock(mailboxes->frame_lock);
     base_sync_mutex_lock(mailboxes->control_lock);
-    if (stop) {
-        if (mailboxes->closed != LIB_FALSE) {
-            base_sync_mutex_unlock(mailboxes->control_lock);
-            base_sync_mutex_unlock(mailboxes->frame_lock);
-            return LIB_STATUS_OK;
-        }
-        mailboxes->closed = LIB_TRUE;
-    } else if (mailboxes->closed != LIB_FALSE ||
-        mailboxes->control_count == KVM_COMPONENT_CONTROL_CAPACITY) {
-        lib_status status = mailboxes->closed != LIB_FALSE ?
-            LIB_STATUS_INVALID_STATE : LIB_STATUS_LIMIT_EXCEEDED;
-        base_sync_mutex_unlock(mailboxes->control_lock);
-        return status;
+    if (mailboxes->closed) {
+        if (!stop) status = LIB_STATUS_INVALID_STATE;
+    } else if (!stop && mailboxes->control_count == KVM_COMPONENT_CONTROL_CAPACITY) {
+        status = LIB_STATUS_LIMIT_EXCEEDED;
+    } else {
+        const lib_u32 index = (mailboxes->control_head + mailboxes->control_count) %
+            KVM_COMPONENT_CONTROL_STORAGE_CAPACITY;
+        mailboxes->controls[index] = *control;
+        ++mailboxes->control_count;
+        if (stop) mailboxes->closed = LIB_TRUE;
     }
-    index = (mailboxes->control_head + mailboxes->control_count) %
-        KVM_COMPONENT_CONTROL_STORAGE_CAPACITY;
-    mailboxes->controls[index] = *control;
-    ++mailboxes->control_count;
     base_sync_mutex_unlock(mailboxes->control_lock);
     if (stop) base_sync_mutex_unlock(mailboxes->frame_lock);
-    return LIB_STATUS_OK;
+    return status;
 }
 
 lib_bool kvm_component_mailboxes_take_control(kvm_component_mailboxes *mailboxes,

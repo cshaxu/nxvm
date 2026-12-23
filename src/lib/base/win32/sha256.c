@@ -7,13 +7,13 @@ struct base_sha256 {
     lib_win32_hash handle;
 };
 
-lib_status base_sha256_create(base_sha256 **out)
+lib_status base_sha256_create(base_sha256 **out_hash)
 {
     base_sha256 *hash = lib_allocate(sizeof(*hash));
     if (hash == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     if (lib_win32_open_algorithm(&hash->algorithm, LIB_WIN32_SHA256, LIB_NULL, 0) == 0) {
         if (lib_win32_create_hash(hash->algorithm, &hash->handle, LIB_NULL, 0, LIB_NULL, 0, 0) == 0) {
-            *out = hash;
+            *out_hash = hash;
             return LIB_STATUS_OK;
         }
         lib_win32_close_algorithm(hash->algorithm, 0);
@@ -34,10 +34,10 @@ lib_status base_sha256_update(base_sha256 *hash, const lib_u8 *bytes, lib_size c
     return LIB_STATUS_OK;
 }
 
-lib_status base_sha256_finish(base_sha256 *hash, lib_u8 digest[BASE_SHA256_BYTES])
+lib_status base_sha256_finish(base_sha256 *hash, lib_u8 out_digest[BASE_SHA256_BYTES])
 {
     lib_status status = LIB_STATUS_OK;
-    if (digest && lib_win32_finish_hash(hash->handle, digest, BASE_SHA256_BYTES, 0) != 0)
+    if (out_digest && lib_win32_finish_hash(hash->handle, out_digest, BASE_SHA256_BYTES, 0) != 0)
         status = LIB_STATUS_IO_ERROR;
     lib_win32_destroy_hash(hash->handle);
     lib_win32_close_algorithm(hash->algorithm, 0);
