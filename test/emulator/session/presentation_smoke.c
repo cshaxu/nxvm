@@ -227,6 +227,8 @@ lib_status console_broker_create(lib_console *initial, console_broker_mode mode,
 { if (creation_failure == 3u) { *out = LIB_NULL; return LIB_STATUS_IO_ERROR; }
   lib_test_assert(mode == CONSOLE_BROKER_COOKED_LINES); broker_fake.current = initial;
   *out = &broker_fake; return LIB_STATUS_OK; }
+static lib_u32 focus_requests;
+void console_broker_request_focus(void) { ++focus_requests; }
 lib_status console_broker_replace(console_broker *broker,
     lib_console *expected, lib_console *next, console_broker_mode mode)
 { (void)mode; lib_test_assert(broker->current == expected); broker->current = next; return LIB_STATUS_OK; }
@@ -445,10 +447,10 @@ int main(void)
     frame.data.text->base.cells[0].glyph_index = 'T';
     publish_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(ui->console_status_delivered);
+    lib_test_assert(ui->console_surface == CONSOLE_STATUS);
     publish_status = LIB_STATUS_OK;
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_OK);
-    lib_test_assert(!ui->console_status_delivered && last_console.base.cells[0].glyph_index == 'T');
+    lib_test_assert(ui->console_surface != CONSOLE_STATUS && last_console.base.cells[0].glyph_index == 'T');
     lib_test_assert(last_console.base.text_rows == 50u &&
         last_console.base.cells[3999].glyph_index == 'Z');
     lib_test_assert(last_console.characters->primary['T'] == 0x263au &&
@@ -464,14 +466,14 @@ int main(void)
     lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 1u, 1u, 1u) == LIB_STATUS_OK);
     publish_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(!ui->console_status_delivered);
+    lib_test_assert(ui->console_surface != CONSOLE_STATUS);
     publish_status = LIB_STATUS_OK;
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_OK);
     lib_test_assert(console_frames == 6u);
     lib_test_assert(window_frames == 5u);
     /* Unsupported output must not advance Emulator's completed-content cache. */
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 0) == LIB_STATUS_UNSUPPORTED);
-    lib_test_assert(console_frames == 6u && ui->console_status_delivered);
+    lib_test_assert(console_frames == 6u && ui->console_surface == CONSOLE_STATUS);
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_OK);
     lib_test_assert(console_frames == 6u);
     /* Rebinding retains content in this existing KVM instance. */
@@ -495,6 +497,7 @@ int main(void)
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_OK);
     lib_test_assert(console_frames == 7u);
     lib_test_assert(window_frames == 5u);
+    lib_test_assert(focus_requests == 0u);
     /* UI deduplication needs equality only, including wrap and recreation. */
     kvm_window_frame_release(&frame);
     lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u) == LIB_STATUS_OK);
@@ -522,6 +525,22 @@ int main(void)
     lib_u32 wc = window_frames;
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 0) == LIB_STATUS_OK);
     lib_test_assert(window_frames == wc + 1u); /* Same serial, fresh presenter. */
+    lib_test_assert(emulator_presentation_apply_action(ui, EMULATOR_PRESENTATION_ACTION_DESTROY_WINDOW,
+        EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
+    lib_test_assert(emulator_presentation_apply_action(ui, EMULATOR_PRESENTATION_ACTION_BIND_MONITOR,
+        EMULATOR_SESSION_MACHINE_PAUSED) == LIB_STATUS_OK);
+    lib_test_assert(focus_requests == 1u);
+    lib_test_assert(emulator_presentation_apply_action(ui, EMULATOR_PRESENTATION_ACTION_DESTROY_VM_CONSOLE,
+        EMULATOR_SESSION_MACHINE_PAUSED) == LIB_STATUS_OK);
+    lib_test_assert(emulator_presentation_apply_action(ui, EMULATOR_PRESENTATION_ACTION_CREATE_VM_CONSOLE,
+        EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
+    lib_test_assert(emulator_presentation_apply_action(ui, EMULATOR_PRESENTATION_ACTION_BIND_VM_CONSOLE,
+        EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
+    for (lib_u32 i = 0; i < 2u; ++i)
+        lib_test_assert(publish_ui(ui, &frame.frame, &characters, ++sequence, 0, 1, 0) == LIB_STATUS_OK);
+    lib_test_assert(focus_requests == 2u);
+    lib_test_assert(emulator_presentation_apply_action(ui, EMULATOR_PRESENTATION_ACTION_CREATE_WINDOW,
+        EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
     /* Real concurrent callback/control access uses the one existing atomic. */
     for (lib_i32 source = 0; source < 2; ++source) {
         kvm_component_options *component = source ? &console_fake.options :

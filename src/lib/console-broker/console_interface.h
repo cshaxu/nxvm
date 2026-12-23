@@ -22,6 +22,8 @@ lib_status console_broker_create(lib_console *initial_console, console_broker_mo
 lib_status console_broker_replace(console_broker *broker,
     lib_console *expected_current, lib_console *next_console,
     console_broker_mode next_mode);
+/* Best effort on the active host desktop. Binding an input reader never requests focus. */
+void console_broker_request_focus(void);
 /* Idempotently arms one cooked line only while expected_current remains the
  * Current Console in cooked mode. */
 lib_status console_broker_request_cooked_line(console_broker *broker,

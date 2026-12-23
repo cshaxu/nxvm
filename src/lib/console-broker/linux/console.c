@@ -1,5 +1,7 @@
 #include "lib/console-broker/console_backend.h"
 
+void console_broker_request_focus(void) {}
+
 lib_status console_broker_backend_create(console_broker_backend **out_backend)
 {
     *out_backend = LIB_NULL;

@@ -64,7 +64,7 @@ lib_status console_broker_backend_destroy(console_broker_backend *backend)
     return status;
 }
 
-static void console_broker_activate_raw_input_surface(void)
+void console_broker_request_focus(void)
 {
     lib_win32_hwnd window = lib_win32_get_console_window();
     if (window == LIB_NULL) return;
@@ -155,7 +155,6 @@ lib_status console_broker_backend_activate(console_broker_backend *backend,
             backend->console = LIB_NULL;
             return LIB_STATUS_NO_MEMORY;
         }
-        if (mode == CONSOLE_BROKER_RAW_EVENTS) console_broker_activate_raw_input_surface();
     }
     return LIB_STATUS_OK;
 }

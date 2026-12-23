@@ -22,7 +22,7 @@ struct emulator_presentation {
     const char *graphics_console_status_text;
     kvm_publisher *publisher;
     lib_atomic_u32 run_generation;
-    lib_bool console_status_delivered;
+    enum { CONSOLE_EMPTY, CONSOLE_STATUS, CONSOLE_GUEST } console_surface;
     emulator_presentation_input_context window_input;
     emulator_presentation_input_context console_input;
 };
@@ -208,11 +208,13 @@ lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulato
         status = console_broker_replace(ui->control.broker,
             raw ? ui->control.monitor : vm, raw ? vm : ui->control.monitor,
             raw ? CONSOLE_BROKER_RAW_EVENTS : CONSOLE_BROKER_COOKED_LINES);
-        return status == LIB_STATUS_OK ? emulator_presentation_emit_broker(ui, raw) : status;
+        if (status != LIB_STATUS_OK) return status;
+        if (!raw && state != EMULATOR_SESSION_MACHINE_RUNNING) console_broker_request_focus();
+        return emulator_presentation_emit_broker(ui, raw);
     }
     case EMULATOR_PRESENTATION_ACTION_DESTROY_VM_CONSOLE:
         status = kvm_session_destroy_console(ui->kvm);
-        ui->console_status_delivered = LIB_FALSE;
+        ui->console_surface = CONSOLE_EMPTY;
         component = EMULATOR_PRESENTATION_COMPONENT_VM_CONSOLE;
         break;
     case EMULATOR_PRESENTATION_ACTION_DESTROY_WINDOW:
@@ -285,8 +287,12 @@ lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bo
     if (graphics && vm_console_current && !console_status_surface) return LIB_STATUS_UNSUPPORTED;
     show_status = graphics && console_status_surface;
     status = kvm_session_publish_frame(ui->kvm, sequence, window_actual,
-        vm_console_current && !(show_status && ui->console_status_delivered));
-    if (status == LIB_STATUS_OK && vm_console_current) ui->console_status_delivered = show_status;
+        vm_console_current && !(show_status && ui->console_surface == CONSOLE_STATUS));
+    if (status == LIB_STATUS_OK && vm_console_current) {
+        if (!show_status && !window_actual && ui->console_surface != CONSOLE_GUEST)
+            console_broker_request_focus();
+        ui->console_surface = show_status ? CONSOLE_STATUS : CONSOLE_GUEST;
+    }
     return status;
 }
 
