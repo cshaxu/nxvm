@@ -86,7 +86,7 @@ Only this status file changes. Require four documentation gates, RunOS
 check, diff, remote and unrestricted NXVM selection on the next build.
 No scope change to active RunOS tasks. Closed by this correction.
 
-## Active packet
+## Suspended packet
 
 ### M1 T27 S5 unified product exit
 
@@ -107,7 +107,9 @@ child exit. Verify remote and clean worktree.
 
 ## Status
 
-T27 S5 active. No successor admitted. Retain original historical records.
+T27 S5 paused for NXVM T612 at owner direction. Its shared implementation,
+pin and full Windows delivery replace separate S5 P2-P3 and local integration.
+Resume with release Overlay checks and S5 closure using the joint evidence. No successor admitted. Retain original historical records.
 
 | Task | Disposition |
 | --- | --- |
