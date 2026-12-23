@@ -12,8 +12,6 @@ struct audio_pcm_stream_platform {
     lib_u32 channel_count;
     lib_win32_uint32 buffer_frames;
     lib_u64 submitted_frames;
-    lib_bool com_initialized;
-    lib_bool attached;
 };
 
 static const lib_win32_guid audio_device_enumerator_class = {
@@ -71,7 +69,6 @@ lib_status audio_pcm_stream_platform_create(const lib_audio_pcm_stream_options *
 {
     audio_pcm_stream_platform *platform;
 
-    if (options == LIB_NULL || out_platform == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_platform = LIB_NULL;
     if (options->sample_rate > LIB_UINT32_MAX /
             (options->channel_count * sizeof(lib_i16))) return LIB_STATUS_UNSUPPORTED;
@@ -96,12 +93,9 @@ lib_status audio_pcm_stream_platform_worker_attach(audio_pcm_stream_platform *pl
     lib_win32_wave_format format;
     lib_status status;
 
-    if (platform == LIB_NULL || platform->attached != LIB_FALSE)
-        return LIB_STATUS_INVALID_ARGUMENT;
     status = audio_pcm_stream_win32_status(lib_win32_co_initialize_ex(LIB_NULL,
         LIB_WIN32_COINIT_MULTITHREADED));
     if (status != LIB_STATUS_OK) return status;
-    platform->com_initialized = LIB_TRUE;
     status = audio_pcm_stream_win32_status(lib_win32_co_create_instance(
         &audio_device_enumerator_class, LIB_NULL, LIB_WIN32_CLSCTX_ALL,
         &audio_device_enumerator_interface, (void **)&enumerator));
@@ -158,27 +152,19 @@ lib_status audio_pcm_stream_platform_worker_attach(audio_pcm_stream_platform *pl
 done:
     if (device != LIB_NULL) (void)lib_win32_audio_device_release(device);
     if (enumerator != LIB_NULL) (void)lib_win32_audio_device_enumerator_release(enumerator);
-    if (status == LIB_STATUS_OK)
-        platform->attached = LIB_TRUE;
-    else {
+    if (status != LIB_STATUS_OK) {
         audio_pcm_stream_release_endpoint(platform);
         lib_win32_co_uninitialize();
-        platform->com_initialized = LIB_FALSE;
     }
     return status;
 }
 
 void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform)
 {
-    if (platform == LIB_NULL || platform->com_initialized == LIB_FALSE) return;
-    if (platform->client != LIB_NULL) {
-        (void)lib_win32_audio_client_stop(platform->client);
-        (void)lib_win32_audio_client_reset(platform->client);
-    }
+    (void)lib_win32_audio_client_stop(platform->client);
+    (void)lib_win32_audio_client_reset(platform->client);
     audio_pcm_stream_release_endpoint(platform);
     lib_win32_co_uninitialize();
-    platform->com_initialized = LIB_FALSE;
-    platform->attached = LIB_FALSE;
 }
 
 lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform,
@@ -187,8 +173,6 @@ lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *pl
     lib_win32_uint32 padding;
     lib_status status;
 
-    if (platform == LIB_NULL || platform->attached == LIB_FALSE)
-        return LIB_STATUS_INVALID_ARGUMENT;
     for (;;) {
         status = audio_pcm_stream_win32_status(lib_win32_audio_client_get_current_padding(
             platform->client, &padding));
@@ -210,8 +194,6 @@ lib_status audio_pcm_stream_platform_cancel_wait(audio_pcm_stream_platform *plat
 
 lib_status audio_pcm_stream_platform_wait_progress(audio_pcm_stream_platform *platform)
 {
-    if (platform == LIB_NULL || platform->attached == LIB_FALSE)
-        return LIB_STATUS_INVALID_ARGUMENT;
     return audio_pcm_stream_wait_event(platform);
 }
 
@@ -221,11 +203,7 @@ lib_status audio_pcm_stream_platform_progress(audio_pcm_stream_platform *platfor
     lib_win32_uint32 padding;
     lib_status status;
 
-    if (out_submitted == LIB_NULL || out_consumed == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
     *out_submitted = *out_consumed = 0u;
-    if (platform == LIB_NULL || platform->attached == LIB_FALSE)
-        return LIB_STATUS_INVALID_ARGUMENT;
     status = audio_pcm_stream_win32_status(lib_win32_audio_client_get_current_padding(
         platform->client, &padding));
     if (status != LIB_STATUS_OK) return status;
@@ -244,8 +222,6 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
 {
     lib_u32 submitted = 0u;
 
-    if (platform == LIB_NULL || platform->attached == LIB_FALSE || samples == LIB_NULL ||
-        out_accepted_frames == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_accepted_frames = 0u;
     if (frame_count > LIB_UINT64_MAX - platform->submitted_frames)
         return LIB_STATUS_LIMIT_EXCEEDED;
@@ -276,8 +252,6 @@ lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, 
 {
     lib_status status;
 
-    if (platform == LIB_NULL || platform->attached == LIB_FALSE)
-        return LIB_STATUS_INVALID_ARGUMENT;
     if (lib_win32_reset_event(platform->interruption) == LIB_WIN32_FALSE)
         return LIB_STATUS_IO_ERROR;
     status = audio_pcm_stream_win32_status(lib_win32_audio_client_stop(platform->client));
@@ -295,9 +269,8 @@ lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, 
 lib_status audio_pcm_stream_platform_destroy(audio_pcm_stream_platform **platform)
 {
     lib_status status;
-    if (platform == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (*platform == LIB_NULL) return LIB_STATUS_OK;
-    if ((*platform)->attached != LIB_FALSE) return LIB_STATUS_INVALID_STATE;
+    if ((*platform)->client != LIB_NULL) return LIB_STATUS_INVALID_STATE;
     status = lib_win32_close_handle((*platform)->interruption) ?
         LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
     lib_release(*platform);

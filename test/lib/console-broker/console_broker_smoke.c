@@ -179,8 +179,8 @@ static lib_win32_dword LIB_WIN32_WINAPI console_broker_deliver_old(void *opaque)
     lib_console_event event = { 0 };
     event.kind = LIB_CONSOLE_EVENT_RAW_KEY;
     event.binding_generation = 1u;
-    event.value.raw_key.key = 'X';
-    event.value.raw_key.pressed = LIB_TRUE;
+    event.value.raw_key.physical.key = 'X';
+    event.value.raw_key.physical.pressed = LIB_TRUE;
     lib_test_assert(lib_console_deliver_event(console, &event) == LIB_STATUS_OK);
     return 0u;
 }
@@ -259,6 +259,7 @@ static void check_serial_cleanup(void)
     lib_console *a, *b;
     lib_test_assert(lib_console_create(&a) == LIB_STATUS_OK);
     lib_test_assert(lib_console_create(&b) == LIB_STATUS_OK);
+    lib_test_assert(console_broker_create(a, CONSOLE_BROKER_RAW_EVENTS, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(console_broker_create(a, CONSOLE_BROKER_RAW_EVENTS, &broker) == LIB_STATUS_OK);
     cleanup_entered = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     cleanup_release = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
@@ -339,7 +340,7 @@ int main(void)
         CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_OK);
     lib_test_assert(console_broker_prepare_saw_active);
     lib_test_assert(lib_console_write_text(first, "a", 1u) == LIB_STATUS_OK);
-    lib_test_assert(lib_console_write_text_frame(first, &output_frame) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text_frame(first, &output_frame) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_OK);
     /* Failed retirement must not start the next reader. */
@@ -353,7 +354,7 @@ int main(void)
         lib_test_assert(!console_broker_fail_next_retirement);
         lib_test_assert(activation_attempts == attempts_before_failure);
         lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
-        lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_OK);
+        lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_INVALID_STATE);
         lib_test_assert(input_resets == resets_before_failure);
         lib_test_assert(console_broker_replace(broker, second, first,
             CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_INVALID_STATE);
@@ -396,12 +397,12 @@ int main(void)
     lib_test_assert(console_broker_replace(broker, second, first,
         CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_IO_ERROR);
     lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
-    lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(console_broker_replace(broker, second, first,
         CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_INVALID_STATE);
     console_broker_destroy(broker);
     lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
-    lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(console_broker_create(first, CONSOLE_BROKER_COOKED_LINES,
         &second_broker) == LIB_STATUS_OK);
     lib_test_assert(console_broker_request_cooked_line(second_broker, first) == LIB_STATUS_OK);

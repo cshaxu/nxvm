@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.23)
+if(NOT KVM_ROOT)
+    set(KVM_ROOT "${CMAKE_CURRENT_LIST_DIR}")
+endif()
+set(LIBRARY_ROOT "${KVM_ROOT}")
+include("${CMAKE_CURRENT_LIST_DIR}/../lib/verify_manifest.cmake")

@@ -12,13 +12,14 @@ function(shared_includes file output)
     if(source MATCHES "lib_console_write_text_frame|kvm_frame_exchange_publish")
         shared_c_tokens(tokens "${source}")
         if(tokens MATCHES "(^|[^A-Za-z0-9_])lib_console_write_text_frame([^A-Za-z0-9_]|$)" AND
-           NOT file MATCHES "^src/lib/(console/console([.]c|_interface[.]h)|kvm-console/worker[.]c)$" AND
+           NOT file MATCHES "^src/lib/console/console([.]c|_interface[.]h)$" AND
+           (NOT DEFINED shared_console_writer OR NOT file MATCHES "${shared_console_writer}") AND
            NOT file MATCHES "^test/lib/(console|console-broker)/.+[.]c$")
             shared_reject("Unauthorized Console frame writer: ${file}")
         endif()
         if(tokens MATCHES "(^|[^A-Za-z0-9_])kvm_frame_exchange_publish([^A-Za-z0-9_]|$)" AND
-           NOT file MATCHES "^src/lib/(kvm-base/publisher[.]c|kvm-base/frame_exchange([.]c|_interface[.]h)|kvm-base/(window|console)_frame_interface[.]h)$" AND
-           NOT file MATCHES "^test/lib/kvm-base/.+[.]c$")
+           (NOT DEFINED shared_publisher OR NOT file MATCHES "${shared_publisher}") AND
+           (NOT DEFINED shared_publication_test OR NOT file MATCHES "${shared_publication_test}"))
             shared_reject("Untyped frame publication: ${file}")
         endif()
     endif()
@@ -41,12 +42,14 @@ function(shared_includes file output)
     endforeach()
     if(normalized MATCHES "/console/+binding_interface[.]h" AND
        NOT file MATCHES "^(src|test)/lib/(console|console-broker)/.+[.]c$" AND
-       NOT file MATCHES "^test/lib/kvm-console/win32/kvm_(shutdown_failure|console_retirement_barrier)_smoke[.]c$")
+       (NOT DEFINED shared_binding_test OR NOT file MATCHES "${shared_binding_test}"))
         shared_reject("Unauthorized Console binding consumer: ${file}")
     endif()
     if(normalized MATCHES "input_adapter_interface[.]h" AND
-       NOT file MATCHES "^src/lib/(base/input[.]h|console-broker/win32/backend[.]h|kvm-base/input_interface[.]h)$" AND
-       NOT file MATCHES "^test/lib/(base/keyboard_character_interface[.]h|kvm-base/keyboard_layout[.]c)$")
+       NOT file MATCHES "^src/lib/(base/input[.]h|console-broker/win32/backend[.]h)$" AND
+       (NOT DEFINED shared_adapter OR NOT file MATCHES "${shared_adapter}") AND
+       NOT file MATCHES "^test/lib/base/keyboard_character_interface[.]h$" AND
+       (NOT DEFINED shared_adapter_test OR NOT file MATCHES "${shared_adapter_test}"))
         shared_reject("Unauthorized Base input adapter consumer: ${file}")
     endif()
     set(${output} "${headers}" PARENT_SCOPE)

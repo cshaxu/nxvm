@@ -190,6 +190,7 @@ static void check_playback(const lib_i16 *samples)
         clear_probe();
         lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_OK);
         lib_test_assert(audio_pcm_stream_platform_worker_attach(platform) == LIB_STATUS_OK);
+        lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_INVALID_STATE && platform);
         lib_test_assert(delivered_samples == 0 && started == 1);
         padding = 4;
         lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);

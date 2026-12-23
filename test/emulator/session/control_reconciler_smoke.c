@@ -11,6 +11,52 @@ static lib_bool deliver_input(void *context, const kvm_input_event *event)
 static void take(emulator_session_queue *queue, emulator_session_event *event)
 { lib_test_assert(emulator_session_queue_take(queue, event, 0u)); }
 
+static lib_bool expect_release(void *opaque, const kvm_input_event *event)
+{
+    lib_u64 *source = opaque;
+    lib_test_assert(event->type == KVM_EVENT_MOUSE && event->source_identity == *source);
+    lib_test_assert(event->data.mouse.relative && !event->data.mouse.cell_valid &&
+        !event->data.mouse.buttons && !event->data.mouse.delta_x && !event->data.mouse.delta_y);
+    *source = 0u;
+    return LIB_TRUE;
+}
+
+static void check_drag_handoff(emulator_session_queue *queue)
+{
+    emulator_session_event event;
+    kvm_input_event input = { .type = KVM_EVENT_MOUSE, .source_identity = 41u,
+        .data.mouse = { .relative = LIB_TRUE, .buttons = 1u, .cell_valid = LIB_TRUE } };
+    lib_u64 source = input.source_identity;
+    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &input, 7u, LIB_TRUE));
+    lib_test_assert(emulator_session_queue_push_component_completed(queue,
+        EMULATOR_SESSION_EVENT_COMPONENT_WINDOW, LIB_TRUE, 7u));
+    input.data.mouse.buttons = 0u;
+    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &input, 7u, LIB_TRUE));
+    take(queue, &event);
+    lib_test_assert(emulator_session_dispatch_input(queue, &event.value.kvm,
+        EMULATOR_SESSION_MACHINE_RUNNING, deliver_input, LIB_NULL));
+    take(queue, &event);
+    lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED);
+    lib_test_assert(emulator_session_release_mouse(queue, EMULATOR_SESSION_MACHINE_RUNNING,
+        expect_release, &source) && !source);
+    lib_test_assert(!emulator_session_queue_take(queue, &event, 0u));
+    input.source_identity = 42u;
+    input.data.mouse.buttons = 1u;
+    input.data.mouse.cell_valid = LIB_FALSE;
+    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &input, 7u, LIB_FALSE));
+    take(queue, &event);
+    lib_test_assert(emulator_session_dispatch_input(queue, &event.value.kvm,
+        EMULATOR_SESSION_MACHINE_RUNNING, deliver_input, LIB_NULL));
+    input.type = KVM_EVENT_SOURCE_RETIRED;
+    input.source_identity = 41u;
+    source = 42u;
+    lib_test_assert(emulator_session_dispatch_input(queue, &input,
+        EMULATOR_SESSION_MACHINE_RUNNING, expect_release, &source) && source == 42u);
+    input.source_identity = 42u;
+    lib_test_assert(emulator_session_dispatch_input(queue, &input,
+        EMULATOR_SESSION_MACHINE_RUNNING, expect_release, &source) && !source);
+}
+
 int main(void)
 {
     emulator_session_queue storage = { 0 }, *queue = &storage;
@@ -34,7 +80,7 @@ int main(void)
        this test does not claim to preserve those pre-cutover records. */
     lib_test_assert(emulator_session_queue_push_monitor_line(queue, &start, 0));
     lib_test_assert(emulator_session_queue_push_broker_completed(queue, 1, 7u));
-    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &raw_key, 7u));
+    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &raw_key, 7u, LIB_TRUE));
     lib_test_assert(emulator_session_queue_push_broker_completed(queue, 0, 7u));
     lib_test_assert(emulator_session_queue_push_monitor_line(queue, &pause, 0));
     take(queue, &event); lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_MONITOR_LINE);
@@ -48,7 +94,7 @@ int main(void)
 
     /* Window -> Console input belongs to the activated run. A raw event from
        the former Console can never be delivered after Window owns a new run. */
-    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &raw_key, 6u));
+    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &raw_key, 6u, LIB_TRUE));
     take(queue, &event);
     lib_test_assert(!emulator_session_accept_kvm_event(&event, 7u, EMULATOR_SESSION_MACHINE_RUNNING));
 
@@ -57,7 +103,7 @@ int main(void)
        emulator_session_dispatch_input still emits no guest release while stopped. */
     retired.type = KVM_EVENT_SOURCE_RETIRED;
     retired.source_identity = raw_key.source_identity;
-    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &retired, 7u));
+    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &retired, 7u, LIB_TRUE));
     take(queue, &event); lib_test_assert(emulator_session_accept_kvm_event(&event, 7u,
         EMULATOR_SESSION_MACHINE_RUNNING));
     lib_test_assert(emulator_session_accept_kvm_event(&event, 8u, EMULATOR_SESSION_MACHINE_STOPPED));
@@ -68,18 +114,18 @@ int main(void)
     /* A frozen Window must not affect a paused VM with any late ordinary
        input. Releases remain admitted only for the app's pressed-key ledger;
        they must not cross the separate VM ingress boundary. */
-    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &raw_key, 7u));
+    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &raw_key, 7u, LIB_TRUE));
     take(queue, &event);
     lib_test_assert(!emulator_session_accept_kvm_event(&event, 7u, EMULATOR_SESSION_MACHINE_PAUSED));
     raw_key.data.key.pressed = LIB_FALSE;
-    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &raw_key, 7u));
+    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &raw_key, 7u, LIB_TRUE));
     take(queue, &event); lib_test_assert(emulator_session_accept_kvm_event(&event, 7u,
         EMULATOR_SESSION_MACHINE_PAUSED));
     lib_test_assert(emulator_session_dispatch_input(queue, &event.value.kvm,
         EMULATOR_SESSION_MACHINE_PAUSED, deliver_input, LIB_NULL));
     raw_mouse.type = KVM_EVENT_MOUSE;
     raw_mouse.data.mouse.buttons = 0u;
-    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &raw_mouse, 7u));
+    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &raw_mouse, 7u, LIB_TRUE));
     take(queue, &event);
     lib_test_assert(!emulator_session_accept_kvm_event(&event, 7u, EMULATOR_SESSION_MACHINE_PAUSED));
     lib_test_assert(emulator_session_accept_kvm_event(&event, 7u, EMULATOR_SESSION_MACHINE_RUNNING));
@@ -93,10 +139,10 @@ int main(void)
     hotkey.type = KVM_EVENT_HOTKEY;
     lib_memory_copy(hotkey.data.hotkey.identifier, "pause-toggle",
         sizeof("pause-toggle"));
-    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &hotkey, 7u));
+    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &hotkey, 7u, LIB_TRUE));
     take(queue, &event);
     lib_test_assert(emulator_session_accept_kvm_event(&event, 7u, EMULATOR_SESSION_MACHINE_PAUSED));
-    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &hotkey, 6u));
+    lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &hotkey, 6u, LIB_TRUE));
     take(queue, &event);
     lib_test_assert(!emulator_session_accept_kvm_event(&event, 7u, EMULATOR_SESSION_MACHINE_PAUSED));
     lib_memory_copy(hotkey.data.hotkey.identifier, "send-ctrl-alt-del",
@@ -124,6 +170,7 @@ int main(void)
     take(queue, &event);
     lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_CONSOLE_FAILED);
     lib_test_assert(!emulator_session_queue_take(queue, &event, 0u));
+    check_drag_handoff(queue);
     emulator_session_queue_dispose(queue);
     return 0;
 }

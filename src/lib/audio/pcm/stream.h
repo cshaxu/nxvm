@@ -53,6 +53,9 @@ struct lib_audio_pcm_stream {
     lib_status failure;
 };
 
+/* The stream supplies validated arguments. Only the worker accesses the
+ * endpoint, between successful attach and its matching detach. Cancel uses
+ * the independent interruption handle until worker shutdown. */
 lib_status audio_pcm_stream_platform_create(const lib_audio_pcm_stream_options *options,
     audio_pcm_stream_platform **out_platform);
 lib_status audio_pcm_stream_platform_worker_attach(audio_pcm_stream_platform *platform);

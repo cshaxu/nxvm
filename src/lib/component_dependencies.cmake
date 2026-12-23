@@ -1,7 +1,7 @@
 include("${CMAKE_CURRENT_LIST_DIR}/verify_diagnostic.cmake")
 
 # One exact direct-edge map for source includes and build linkage.
-set(library_components types base console console-broker storage audio-pcm audio-midi kvm-types kvm-base kvm-window kvm-console)
+set(library_components types base console console-broker storage audio-pcm audio-midi)
 set(library_dependencies_types "")
 set(library_dependencies_base types)
 set(library_dependencies_console types base)
@@ -9,10 +9,6 @@ set(library_dependencies_console-broker types base console)
 set(library_dependencies_storage types base)
 set(library_dependencies_audio-pcm types base)
 set(library_dependencies_audio-midi types)
-set(library_dependencies_kvm-types types base)
-set(library_dependencies_kvm-base types base kvm-types)
-set(library_dependencies_kvm-window types base kvm-types kvm-base)
-set(library_dependencies_kvm-console types base console kvm-types kvm-base)
 
 function(library_source_owner path out_owner out_local)
     if(path MATCHES "^audio/(pcm|midi)/(.+)$")

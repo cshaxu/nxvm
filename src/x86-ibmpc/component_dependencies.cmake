@@ -1,9 +1,13 @@
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/verify_diagnostic.cmake")
 set(components product)
-set(edges_product emulator/machine emulator/session emulator/ui emulator/product x86-debug/product lib/kvm-types lib/kvm-base lib/types)
+set(edges_product emulator/machine emulator/session emulator/product x86-debug/product kvm/types kvm/base lib/types)
 
 function(check_edge owner dependency)
     if(NOT dependency STREQUAL "x86-ibmpc/${owner}" AND NOT dependency IN_LIST edges_${owner})
         shared_reject("Forbidden x86-ibmpc edge: ${owner} -> ${dependency}")
+    endif()
+    if(dependency STREQUAL "kvm/base" AND ARGC GREATER 2 AND
+       NOT ARGV2 STREQUAL "kvm/base/hotkey_interface.h")
+        shared_reject("Private KVM support in PC product: ${ARGV2}")
     endif()
 endfunction()

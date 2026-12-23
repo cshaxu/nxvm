@@ -2,7 +2,6 @@
 
 lib_status console_broker_backend_create(console_broker_backend **out_backend)
 {
-    if (out_backend == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_backend = LIB_NULL;
     return LIB_STATUS_UNSUPPORTED;
 }

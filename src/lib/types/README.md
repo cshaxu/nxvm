@@ -4,8 +4,8 @@
 values, portable atomic helpers, and one-to-one C-runtime or SDK vocabulary
 wrappers.
 Only `scalar_interface.h` declares raw fixed-width and pointer-width integer types.
-Project input-domain definitions belong to Base, even when multiple components
-use them; Types retains only their underlying scalar and native SDK vocabulary.
+`input_interface.h` defines neutral keys, mouse buttons, modifiers and physical
+key events. A decoded input adds a Unicode scalar and a repeat count.
 Every other component may depend on it; it has no component dependency,
 resource policy, platform worker, or product behavior.
 
@@ -54,8 +54,8 @@ input is validated by its consumer, not silently reinterpreted here.
 
 `file_interface.h` contains common C stream declarations. `win32/file_interface.h` and
 `linux/file_interface.h` add their platform declarations. File operations and ownership
-remain in storage. Counter validation/composition belongs to base; input
-definitions and native normalization belong to base; KVM owns policy and
+remain in storage. Counter validation/composition and native input
+normalization belong to base. KVM owns policy and
 delivery, and Window key-state queries belong to kvm-window.
 There is no runtime layer or zero-result
 fallback pretending to implement another platform's input query.

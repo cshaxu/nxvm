@@ -87,9 +87,9 @@ int main(void)
             EMULATOR_SESSION_MACHINE_PAUSED, 20u + round));
         lib_test_assert(!emulator_session_queue_push_console_failed(queue));
         key.source_identity = 100u + round;
-        lib_test_assert(!emulator_session_queue_push_kvm_for_run(queue, &key, 30u + round));
+        lib_test_assert(!emulator_session_queue_push_kvm_for_run(queue, &key, 30u + round, LIB_TRUE));
         key.source_identity = 999u;
-        lib_test_assert(!emulator_session_queue_push_kvm_for_run(queue, &key, 999u));
+        lib_test_assert(!emulator_session_queue_push_kvm_for_run(queue, &key, 999u, LIB_TRUE));
         for (i = 0u; i < 64u; ++i) {
             lib_test_assert(emulator_session_queue_take(queue, &event, 0u));
             lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_FRAME_COMPLETED);

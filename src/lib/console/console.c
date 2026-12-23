@@ -144,7 +144,7 @@ lib_status lib_console_write_text_frame(lib_console *console,
     if (console == LIB_NULL || !lib_console_frame_layout_valid(frame))
         return LIB_STATUS_INVALID_ARGUMENT;
     base_sync_mutex_lock(console->output_lock);
-    status = console->output.frame == LIB_NULL ? LIB_STATUS_OK :
+    status = console->output.frame == LIB_NULL ? LIB_STATUS_INVALID_STATE :
         console->output.frame(console->output.context, console, console->output.generation,
             frame);
     base_sync_mutex_unlock(console->output_lock);

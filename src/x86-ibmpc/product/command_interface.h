@@ -5,7 +5,7 @@
 #include "emulator/session/session_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "x86-debug/product/debug_interface.h"
-#include "lib/kvm-base/hotkey_interface.h"
+#include "kvm/base/hotkey_interface.h"
 
 #define X86_IBMPC_PRODUCT_COMMAND_TEXT_CAPACITY 2048u
 #define X86_IBMPC_PRODUCT_COMMAND_PATH_CAPACITY 1024u

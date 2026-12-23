@@ -2,7 +2,7 @@
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
 #include "emulator/product/monitor_interface.h"
-#include "emulator/ui/ui_interface.h"
+#include "kvm/types/event_interface.h"
 #include "x86-ibmpc/product/command_interface.h"
 
 _Static_assert(EMULATOR_SESSION_PROMPT_CAPACITY >= X86_DEBUG_PROMPT_CAPACITY,
@@ -131,17 +131,17 @@ void x86_ibmpc_product_command_provider_note_runtime(void *opaque,
 
 static const x86_ibmpc_product_hotkey x86_ibmpc_product_keyboard_builtin[] = {
     {{"Ctrl+Alt+I", "switch Console / Window"},
-        {'I', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, EMULATOR_UI_TOGGLE_INTERFACE, LIB_TRUE}},
+        {'I', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, KVM_TOGGLE_INTERFACE, LIB_TRUE}},
     {{"Ctrl+Alt+F", "toggle fullscreen (Window only)"},
-        {'F', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, EMULATOR_UI_TOGGLE_FULLSCREEN, LIB_TRUE}},
+        {'F', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, KVM_TOGGLE_FULLSCREEN, LIB_TRUE}},
     {{"Ctrl+Alt+M", "release captured mouse"},
-        {'M', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "release-window-mouse", LIB_FALSE}},
+        {'M', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, KVM_RELEASE_MOUSE, LIB_FALSE}},
     {{"Ctrl+Alt+P", "pause or resume"},
-        {'P', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE}},
+        {'P', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE}},
     {{"Ctrl+Alt+D", "send Ctrl+Alt+Del to the guest"},
-        {'D', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-ctrl-alt-del", LIB_FALSE}},
+        {'D', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "send-ctrl-alt-del", LIB_FALSE}},
     {{"Ctrl+Alt+T", "send Alt+Tab to the guest"},
-        {'T', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-alt-tab", LIB_FALSE}}
+        {'T', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "send-alt-tab", LIB_FALSE}}
 };
 
 static lib_status x86_ibmpc_product_keyboard_register(kvm_hotkey_registry *registry,

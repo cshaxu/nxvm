@@ -1,7 +1,7 @@
 #ifndef EMULATOR_MACHINE_INPUT_QUEUE_H
 #define EMULATOR_MACHINE_INPUT_QUEUE_H
 
-#include "lib/kvm-types/event_interface.h"
+#include "kvm/types/event_interface.h"
 #include "lib/base/sync_interface.h"
 
 #define EMULATOR_MACHINE_INPUT_QUEUE_CAPACITY 256u

@@ -25,7 +25,7 @@ lib_bool console_broker_append_line(console_broker_line *line,
 lib_status console_broker_finish_line(lib_console *console, lib_u32 generation,
     lib_console_event *event, lib_bool rejected);
 lib_status console_broker_key(lib_console *console, lib_u32 generation,
-    const base_key_input *key);
+    const lib_key_input *key);
 lib_status console_broker_mouse(lib_console *console, lib_u32 generation,
     lib_console_raw_mouse mouse);
 lib_status console_broker_reset(lib_console *console, lib_u32 generation);

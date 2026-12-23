@@ -2,7 +2,7 @@
 
 #include "emulator/session/control.h"
 #include "emulator/session/control_state.h"
-#include "emulator/ui/ui_interface.h"
+#include "emulator/session/presentation_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
@@ -13,7 +13,7 @@ struct emulator_session {
     emulator_session_state state;
     emulator_machine *machine;
     emulator_session_command_provider command;
-    emulator_ui *ui;
+    emulator_presentation *ui;
     lib_bool pending_line;
     emulator_session_request pending_request;
     lib_bool prompt_due;
@@ -72,7 +72,7 @@ static lib_bool emulator_session_write_text(emulator_session *session, const cha
          * CR insertion is ASCII and therefore also fits this bound. */
         if (used + 5u >= sizeof(chunk) && ((lib_u8)*text & 0xc0u) != 0x80u) {
             chunk[used] = '\0';
-            if (emulator_ui_write_monitor(session->ui, chunk) != LIB_STATUS_OK) return LIB_FALSE;
+            if (emulator_presentation_write_monitor(session->ui, chunk) != LIB_STATUS_OK) return LIB_FALSE;
             used = 0u;
         }
         if (used >= sizeof(chunk) - 1u) return LIB_FALSE;
@@ -81,7 +81,7 @@ static lib_bool emulator_session_write_text(emulator_session *session, const cha
         previous = *text;
     }
     chunk[used] = '\0';
-    return used == 0u || emulator_ui_write_monitor(session->ui, chunk) == LIB_STATUS_OK;
+    return used == 0u || emulator_presentation_write_monitor(session->ui, chunk) == LIB_STATUS_OK;
 }
 
 static lib_bool emulator_session_append_pending_text(emulator_session *session, const char *text)
@@ -121,9 +121,9 @@ static lib_bool emulator_session_arm_if_ready(emulator_session *session)
     if (session->pending_monitor_text[0] != '\0') {
         if (session->pending_line) {
             lib_bool completed;
-            if (emulator_ui_cancel_monitor_line(session->ui, &completed) != LIB_STATUS_OK) return LIB_FALSE;
+            if (emulator_presentation_cancel_monitor_line(session->ui, &completed) != LIB_STATUS_OK) return LIB_FALSE;
             session->pending_line = completed;
-            if (!completed && emulator_ui_write_monitor(session->ui, "\r\n") != LIB_STATUS_OK)
+            if (!completed && emulator_presentation_write_monitor(session->ui, "\r\n") != LIB_STATUS_OK)
                 return LIB_FALSE;
         }
         if (!emulator_session_write_text(session, session->pending_monitor_text)) return LIB_FALSE;
@@ -131,10 +131,10 @@ static lib_bool emulator_session_arm_if_ready(emulator_session *session)
     }
     if (session->pending_request != EMULATOR_SESSION_REQUEST_NONE ||
         !session->prompt_due || session->pending_line) return LIB_TRUE;
-    if (emulator_ui_write_monitor(session->ui,
+    if (emulator_presentation_write_monitor(session->ui,
             session->pending_prompt[0] != '\0' ? session->pending_prompt :
                 EMULATOR_SESSION_MONITOR_PROMPT) != LIB_STATUS_OK ||
-        emulator_ui_request_monitor_line(session->ui) != LIB_STATUS_OK) return LIB_FALSE;
+        emulator_presentation_request_monitor_line(session->ui) != LIB_STATUS_OK) return LIB_FALSE;
     session->pending_line = LIB_TRUE;
     session->prompt_due = LIB_FALSE;
     return LIB_TRUE;
@@ -143,15 +143,13 @@ static lib_bool emulator_session_arm_if_ready(emulator_session *session)
 static lib_bool emulator_session_apply_result(emulator_session *session,
     const emulator_session_command_result *result)
 {
-    if (result->release_window_mouse &&
-        emulator_ui_release_window_mouse(session->ui) != LIB_STATUS_OK) return LIB_FALSE;
     if ((result->text[0] != '\0' || (result->detail != LIB_NULL && result->detail[0] != '\0')) &&
         emulator_session_state_monitor_is_current(&session->state)) {
         if (session->pending_line) {
             lib_bool completed;
-            if (emulator_ui_cancel_monitor_line(session->ui, &completed) != LIB_STATUS_OK) return LIB_FALSE;
+            if (emulator_presentation_cancel_monitor_line(session->ui, &completed) != LIB_STATUS_OK) return LIB_FALSE;
             session->pending_line = completed;
-            if (!completed && emulator_ui_write_monitor(session->ui, "\r\n") != LIB_STATUS_OK)
+            if (!completed && emulator_presentation_write_monitor(session->ui, "\r\n") != LIB_STATUS_OK)
                 return LIB_FALSE;
         }
         if (!emulator_session_write_text(session, result->text) ||
@@ -178,27 +176,27 @@ static lib_bool emulator_session_apply_result(emulator_session *session,
 
 static lib_bool emulator_session_drive(emulator_session *session)
 {
-    emulator_ui_action action;
+    emulator_presentation_action action;
     lib_bool vm_console_current;
     lib_bool graphics;
     lib_u32 sequence;
     lib_bool available;
-    emulator_ui_set_run_generation(session->ui,
+    emulator_presentation_set_run_generation(session->ui,
         emulator_machine_run_generation(session->machine));
-    available = emulator_ui_read_presentation(session->ui,
+    available = emulator_presentation_observe(session->ui,
         emulator_machine_run_generation(session->machine), &sequence, &graphics);
     if (available)
         (void)emulator_session_state_note_frame(&session->state, sequence, graphics);
     action = emulator_session_state_take_action(&session->state);
-    if (action != EMULATOR_UI_ACTION_NONE &&
-        emulator_ui_apply_action(session->ui, action,
-            emulator_session_ui_state(session->state.runtime_actual)) != LIB_STATUS_OK)
+    if (action != EMULATOR_PRESENTATION_ACTION_NONE &&
+        emulator_presentation_apply_action(session->ui, action,
+            session->state.runtime_actual) != LIB_STATUS_OK)
         return LIB_FALSE;
     if (!available || !emulator_session_state_frame_targets_ready(&session->state))
         return LIB_TRUE;
     vm_console_current = session->state.vm_console_actual &&
         session->state.current_console_actual == EMULATOR_SESSION_CONSOLE_VM;
-    return emulator_ui_publish_frame(session->ui, graphics, sequence,
+    return emulator_presentation_publish_frame(session->ui, graphics, sequence,
         session->state.window_actual, vm_console_current, vm_console_current && graphics) == LIB_STATUS_OK;
 }
 
@@ -209,7 +207,7 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
     emulator_session_machine_state state = session->state.monitor_actual;
     if (event->type == KVM_EVENT_WINDOW_VIEWPORT_CHANGED) {
         kvm_window_viewport viewport;
-        if (emulator_ui_take_viewport(session->ui, event->source_identity, &viewport) &&
+        if (kvm_session_take_viewport(emulator_presentation_kvm(session->ui), event->source_identity, &viewport) &&
             session->command.note_viewport)
             session->command.note_viewport(session->command.context, &viewport);
         return LIB_TRUE;
@@ -224,7 +222,7 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
     }
     if (event->type == KVM_EVENT_HOTKEY) {
         lib_bool handled;
-        if (emulator_ui_handle_hotkey(session->ui, event, &handled) != LIB_STATUS_OK) return LIB_FALSE;
+        if (kvm_session_handle_hotkey(emulator_presentation_kvm(session->ui), event, &handled) != LIB_STATUS_OK) return LIB_FALSE;
         if (handled) return LIB_TRUE;
         if (session->command.handle_hotkey == LIB_NULL) return LIB_FALSE;
         emulator_session_clear_result(&result);
@@ -264,9 +262,11 @@ static lib_bool emulator_session_process_completed(emulator_session *session,
         if (!emulator_session_complete_runtime(session, event->value.runtime_state))
             return LIB_FALSE;
     } else if (event->kind == EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED) {
-        if (event->value.component.component == EMULATOR_SESSION_EVENT_COMPONENT_WINDOW)
-            emulator_session_state_note_window(&session->state,
-                event->value.component.exists);
+        if (event->value.component.component == EMULATOR_SESSION_EVENT_COMPONENT_WINDOW) {
+            if (!emulator_session_release_mouse(&session->queue, session->state.monitor_actual,
+                    emulator_session_deliver_machine_input, session->machine)) return LIB_FALSE;
+            emulator_session_state_note_window(&session->state, event->value.component.exists);
+        }
         else emulator_session_state_note_vm_console(&session->state,
             event->value.component.exists);
     } else if (event->kind == EMULATOR_SESSION_EVENT_BROKER_COMPLETED) {
@@ -280,8 +280,8 @@ static lib_bool emulator_session_process_completed(emulator_session *session,
          event->kind == EMULATOR_SESSION_EVENT_BROKER_COMPLETED) &&
         (session->state.runtime_actual != EMULATOR_SESSION_MACHINE_RUNNING ||
          emulator_session_state_frame_targets_ready(&session->state)) &&
-        emulator_ui_set_state(session->ui,
-            emulator_session_ui_state(session->state.runtime_actual)) != LIB_STATUS_OK)
+        emulator_presentation_set_state(session->ui,
+            session->state.runtime_actual) != LIB_STATUS_OK)
         return LIB_FALSE;
     if (event->kind == EMULATOR_SESSION_EVENT_BROKER_COMPLETED &&
         session->state.monitor_actual == EMULATOR_SESSION_MACHINE_RUNNING) {
@@ -318,11 +318,11 @@ lib_status emulator_session_create(const emulator_session_options *options,
     return LIB_STATUS_OK;
 }
 
-lib_status emulator_session_bind_ui(emulator_session *session, emulator_ui *ui)
+lib_status emulator_session_bind_presentation(emulator_session *session, emulator_presentation *ui)
 {
     if (session == LIB_NULL || ui == LIB_NULL || session->ui != LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     session->ui = ui;
-    session->state.selection = emulator_ui_get_selection(ui);
+    session->state.selection = kvm_session_get_selection(emulator_presentation_kvm(ui));
     return LIB_STATUS_OK;
 }
 
@@ -334,31 +334,31 @@ lib_status emulator_session_destroy(emulator_session *session)
     return LIB_STATUS_OK;
 }
 
-lib_bool emulator_session_enqueue_ui_event(void *context, const emulator_ui_event *event)
+lib_bool emulator_session_enqueue_presentation_event(void *context, const emulator_presentation_event *event)
 {
     emulator_session *session = (emulator_session *)context;
     if (session == LIB_NULL || event == LIB_NULL) return LIB_FALSE;
     switch (event->kind) {
-    case EMULATOR_UI_EVENT_KVM_INPUT:
+    case EMULATOR_PRESENTATION_EVENT_KVM_INPUT:
         return emulator_session_queue_push_kvm_for_run(&session->queue, &event->value.kvm,
-            event->run_generation);
-    case EMULATOR_UI_EVENT_MONITOR_LINE:
+            event->run_generation, event->from_console);
+    case EMULATOR_PRESENTATION_EVENT_MONITOR_LINE:
         return emulator_session_queue_push_monitor_line(&session->queue, &event->value.line,
             event->monitor_line_rejected);
-    case EMULATOR_UI_EVENT_COMPONENT_COMPLETED:
+    case EMULATOR_PRESENTATION_EVENT_COMPONENT_COMPLETED:
         return emulator_session_queue_push_component_completed(&session->queue,
-            event->value.component.component == EMULATOR_UI_COMPONENT_WINDOW ?
+            event->value.component.component == EMULATOR_PRESENTATION_COMPONENT_WINDOW ?
                 EMULATOR_SESSION_EVENT_COMPONENT_WINDOW :
                 EMULATOR_SESSION_EVENT_COMPONENT_VM_CONSOLE,
             event->value.component.exists, event->run_generation);
-    case EMULATOR_UI_EVENT_BROKER_COMPLETED:
+    case EMULATOR_PRESENTATION_EVENT_BROKER_COMPLETED:
         return emulator_session_queue_push_broker_completed(&session->queue,
             event->value.broker_vm_console_current, event->run_generation);
-    case EMULATOR_UI_EVENT_KVM_DELIVERY_FAILED:
+    case EMULATOR_PRESENTATION_EVENT_KVM_DELIVERY_FAILED:
         return emulator_session_queue_push_kvm_delivery_failed(&session->queue,
             event->value.delivery_failure.source_identity,
             event->value.delivery_failure.status, event->run_generation);
-    case EMULATOR_UI_EVENT_CONSOLE_FAILED:
+    case EMULATOR_PRESENTATION_EVENT_CONSOLE_FAILED:
         return emulator_session_queue_push_console_failed(&session->queue);
     }
     return LIB_FALSE;
@@ -427,7 +427,7 @@ lib_bool emulator_session_run(emulator_session *session)
                 "Console input failed.\r\n" :
                 event.kind == EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED ?
                 "KVM input delivery failed.\r\n" : "Control queue delivery failed.\r\n";
-            (void)emulator_ui_write_monitor(session->ui, text);
+            (void)emulator_presentation_write_monitor(session->ui, text);
             return LIB_FALSE;
         }
         if (!emulator_session_process_completed(session, &event)) return LIB_FALSE;

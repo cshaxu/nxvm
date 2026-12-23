@@ -4,7 +4,7 @@
 
 
 #include "emulator/session/session_interface.h"
-#include "emulator/ui/ui_interface.h"
+#include "emulator/session/presentation_interface.h"
 #include "emulator/product/machine_interface.h"
 
 /* Product-specific code supplies concrete machine and command/UI policy. The
@@ -16,7 +16,7 @@
 typedef lib_status (*emulator_product_configure_control)(void *context,
     emulator_machine *machine, emulator_session_options *out_options);
 typedef lib_status (*emulator_product_configure_ui)(void *context,
-    emulator_ui_options *out_options);
+    emulator_presentation_options *out_options);
 
 typedef struct emulator_product_definition {
     const char *banner;

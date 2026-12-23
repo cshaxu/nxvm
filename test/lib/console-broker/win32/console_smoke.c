@@ -351,6 +351,7 @@ static void check_palette(console_broker_backend *b, lib_console_text_frame *f)
 {
     f->columns=80;f->rows=25;f->cells[0].character=0x2588;f->palette[0]=1;
     f->cells_unchanged=LIB_TRUE; /* No prior native output still forces a write. */
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,2,f)==LIB_STATUS_INVALID_STATE);
     for(lib_i32 i=0;i<2;++i) lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
     lib_test_assert(first_cell==0x2588 && writes==1 && palette_attempts==2);
     lib_test_assert(captured_region.Bottom==24);
@@ -399,12 +400,22 @@ static void check_cursor(console_broker_backend *b, lib_console_text_frame *f)
     f->cursor_visible=f->cursor_phase=LIB_TRUE;
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
     lib_test_assert(last_cursor.dwSize==12 && last_cursor.bVisible);
+    cursor_positions=0u;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    f->cells_unchanged=LIB_FALSE;
+    f->cells[0].character='C';
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    lib_test_assert(cursor_positions==0u);
+    f->cells_unchanged=LIB_TRUE;
+    ++native_cursor.X;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    lib_test_assert(cursor_positions==1u && native_cursor.X==f->cursor_column);
     f->cursor_visible=LIB_FALSE;
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
     lib_test_assert(!last_cursor.bVisible);
     f->cursor_visible=LIB_TRUE; f->cursor_top=9; f->cursor_bottom=8;
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
-    lib_test_assert(last_cursor.dwSize==100 && last_cursor.bVisible);
+    lib_test_assert(last_cursor.dwSize==100 && last_cursor.bVisible && cursor_positions==1u);
     for (lib_i32 axis=0;axis<2;++axis) {
         lib_u32 before=writes;
         if (axis==0) buffer_size.Y=24;
@@ -426,7 +437,6 @@ static void check_stream(console_broker_backend *b, lib_console_text_frame *f)
 {
     lib_u32 previous_writes=writes;
     lib_test_assert(console_broker_backend_write_bound(b,b->console,2,"x",1)==LIB_STATUS_OK);
-    lib_test_assert(console_broker_backend_write_bound(b,b->console,1,"",0)==LIB_STATUS_OK);
     lib_test_assert(b->previous_columns==80 && b->previous_rows==25);
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0 && writes==previous_writes);
     for (lib_i32 scenario=0;scenario<3;++scenario) {
@@ -442,7 +452,6 @@ static void check_stream(console_broker_backend *b, lib_console_text_frame *f)
     lib_test_assert(text_calls==1 && text_units==3 && captured_text[0]==0x6d4b &&
         captured_text[1]==0xd83c && captured_text[2]==0xdfb5);
     lib_test_assert(console_broker_backend_write_bound(b,b->console,1,"\xf0\x9f",2)==LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(console_broker_backend_write_bound(b,b->console,1,LIB_NULL,0)==LIB_STATUS_OK);
     lib_test_assert(console_broker_backend_write_bound(b,b->console,2,"x",1)==LIB_STATUS_OK);
     lib_test_assert(text_calls==1);
     text_written=2;

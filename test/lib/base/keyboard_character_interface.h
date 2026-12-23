@@ -6,7 +6,7 @@
 
 static void check_keyboard_characters(base_keyboard_decoder decoder)
 {
-    base_key_input input;
+    lib_key_input input;
     base_keyboard_record record = { .kind = BASE_KEYBOARD_CHARACTER, .utf16 = 0xd83d, .repeat_count = 1 };
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_CONSUMED);
     lib_test_assert(!input.scalar);

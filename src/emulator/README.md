@@ -6,16 +6,16 @@ This package selects C11 without extensions in standalone and embedded builds.
 GNU/Clang builds enable -Wall -Wextra -Wpedantic -Werror in this package only.
 
 `src/emulator` contains shared, ISA-neutral virtual-machine coordination. It
-uses public `lib` contracts and accepts product behavior only through copied
+uses public Lib and KVM contracts and accepts product behavior only through copied
 options and injected callbacks.  It never includes app, host, or MVDM source.
 Emulator has no platform directories, platform types, native calls or OS-selected
 implementations. Base owns blocking mutex/event/task/wait; Types owns the atomic
-vocabulary. Machine depends only on `kvm-types` within KVM.
+vocabulary. Machine depends only on `kvm/types` within KVM.
 
 Product owns the paired KVM Base publisher across view changes. On the
 executor, Machine requests capture and invalidates on generation changes.
 The driver fills both borrowed writers for text or only Window for graphics.
-No output leaves the previous pair intact. Session reads metadata through UI
+No output leaves the previous pair intact. Session reads publication metadata
 without handling exchanges. Join Machine and retire readers before disposal.
 Exchange creation allocates slot metadata only. Drivers prepare actual-size
 leaf payloads on their unheld writer; equal specifications reuse storage.
@@ -24,38 +24,31 @@ in Machine. The injected status-page builder also returns preparation errors.
 Diagnostic copies own independent payloads and require explicit release.
 Session treats events as hints: one bounded observation checks run, sequence
 and graphics/text routing without copying payloads. It may observe a newer
-publication than the notification. UI owns immutable status text and its pure
+publication than the notification. Session owns immutable status text and its pure
 frame builder; composition injects that builder into the executor's existing
-Console production flow for graphics mode. UI owns no frame exchange.
+Console production flow for graphics mode. KVM Session borrows the publisher.
 The publisher commits every produced frame without content comparison. Readiness
 and optional dirty tracking belong to the driver; consumers optimize drawing.
 Explicit diagnostic snapshot copies remain available, with the expected run and
-unchanged destination on rejection; they are not the presentation transport. UI owns the shared action vocabulary;
-session does not maintain a second action enum or mapping.
-UI APIs have one control-thread caller. Immutable creation options are shared
-with input callbacks; their run-generation tag uses a Types atomic. Frame
-deduplication and object ownership remain control-thread-local. Native producers
-must be destroyed before the event sink/context is released.
-UI destruction first stops the broker reader and removes its output binding,
-then joins the KVM producers. Any failure retains UI and remaining callback
-dependencies; the application must not continue freeing them. Constructors
-clear a valid output pointer before validating other arguments.
+unchanged destination on rejection; they are not the presentation transport.
 
-Session uses one internal control state
-for completed facts and presentation actions. UI owns the initial Console
-selection and derives the plan. A product can register `EMULATOR_UI_TOGGLE_INTERFACE`
-on trigger release. Session offers the queued hotkey to UI before product
-dispatch. Changing the guest or its frame format never resets the choice.
-UI consumes `EMULATOR_UI_TOGGLE_FULLSCREEN` only as a Window command. Console
-and retired Window requests are ignored. UI remembers the requested fullscreen
-state separately from the choice of interface. A new Window receives the saved
-preference via the same FIFO control before UI announces creation to Session.
+Session owns presentation actions and the shared Broker. Its FIFO orders
+mouse admission with Window creation and retirement. A source handoff
+releases any held drag. Keyboard and hotkeys remain available on both leaves.
+KVM starts with Console selected. Session offers queued hotkeys to KVM
+before product dispatch. KVM handles `KVM_TOGGLE_INTERFACE`,
+`KVM_TOGGLE_FULLSCREEN` and `KVM_RELEASE_MOUSE`.
+Only the current Window can request fullscreen. A new Window receives the
+saved preference before creation is reported to Session. The control thread
+owns the selection, lifecycle and frame deduplication. Native producers
+must quiesce before the callback context or publisher is released.
+
 Session forwards TEXT through the same running-only input sink as MOUSE,
 without a held-key entry; character support belongs to the machine adapter.
 The publisher requests the fixed Console explanation on the first graphics
 frame after text or run invalidation. Subsequent graphics publications
 retain that immutable Console frame for redraw and reattachment.
-UI submits the fixed graphical Console explanation only when entering that
+Session submits the fixed graphical Console explanation only when entering that
 content kind or creating a fresh Console. Text still follows frame sequences;
 only successful submissions update these control-thread-local markers.
 This raw Console explanation is a fixed 80x25 status surface, independent of
@@ -72,7 +65,7 @@ request input. Provider prompt readiness is level-triggered, not consumed by
 notification; text, explicit requests and prompt admission use one result outlet.
 While editing, notification text first cancels and joins the reader, discarding
 the partial line. A completed queued line remains pending and is still consumed.
-UI only forwards that cancellation to its broker; it owns no second reader state
+Control forwards that cancellation to its broker; it owns no second reader state
 or editor. Providers hold no duplicate transition, prompt or monitor-text state.
 
 Session command results may borrow additional text until the next provider
@@ -84,10 +77,10 @@ allocation/formatting and native write failures remain explicit.
 | --- | --- | --- |
 | `machine` | executor, lifecycle/input queues, capture requests, optional paused debug adapter | `machine_interface.h` |
 | `session` | one control queue, completed-fact reduction and dispatch | `session_interface.h` |
-| `ui` | monitor logical Console, broker and KVM composition | `ui_interface.h` |
-| `product` | publisher and Machine/Session/UI construction and ordered teardown | `composition_interface.h` |
+| `control` | cooked Console and line operations | `control_interface.h` |
+| `product` | publisher, composition and teardown | `composition_interface.h` |
 
-`session` calls `machine` and `ui`; `product` composes those three neutral
+Emulator Session coordinates Machine, Control and KVM Session. Product assembles the runtime
 owners. No other emulator component edge is permitted. Application and host code may
 compose only the root `*_interface.h` contracts; implementation headers and
 source files remain component-local. Importing products decide whether to inject
@@ -129,15 +122,15 @@ targets and finally destroy the machine/driver; destroy reuses shutdown.
 Both return status. Failed shutdown/destroy retains ownership; callback targets
 and the driver must remain alive until shutdown succeeds.
 Shutdown is permanent and idempotent, unlike the restartable product stop.
-After Machine shutdown, UI destruction quiesces all native inputs and consumes
-UI on every normal return. Cleanup errors do not retain UI or prevent Product
+After Machine shutdown, presentation destruction quiesces all native inputs and consumes
+the presentation on every normal return. Cleanup errors do not retain it or prevent Product
 from releasing independent resources; private machine unbind/shutdown failures
 still preserve their dependencies.
 
 ## Independent verification
 
-Source-only Emulator needs just src/emulator and src/lib. The neutral test suites
-need only src/emulator, src/lib, test/emulator and test/lib. Outer CLI/protocol
+Source-only Emulator needs src/emulator, src/kvm and src/lib. The neutral test suites
+also need test/emulator and test/lib. Outer CLI/protocol
 and assembly tests are not part of the neutral Emulator suite. No importing
 application sources, configuration or resources are needed:
 

@@ -2,13 +2,13 @@
 #include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/file_interface.h"
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "emulator/product/composition_interface.h"
 
 struct fixture_machine { emulator_machine *bound; lib_bool live; };
 struct emulator_machine { lib_bool live; };
-struct emulator_session { emulator_ui *ui; lib_bool live; };
-struct emulator_ui { lib_bool live; };
+struct emulator_session { emulator_presentation *ui; lib_bool live; };
+struct emulator_presentation { lib_bool live; };
 
 typedef enum composition_failure {
     COMPOSITION_FAILURE_NONE,
@@ -27,7 +27,7 @@ typedef struct composition_fixture {
     struct emulator_machine emulator_machine;
     kvm_publisher *publisher;
     struct emulator_session session;
-    struct emulator_ui ui;
+    struct emulator_presentation ui;
     lib_u32 machine_destroy_count;
     lib_u32 emulator_machine_destroy_count;
     lib_u32 session_destroy_count;
@@ -44,7 +44,7 @@ typedef struct composition_fixture {
 } composition_fixture;
 
 static composition_fixture fixture;
-lib_status emulator_ui_produce_console_status(void *context, kvm_console_text_frame *frame)
+lib_status emulator_presentation_produce_console_status(void *context, kvm_console_text_frame *frame)
 { (void)context; (void)frame; return LIB_STATUS_OK; }
 
 lib_status kvm_publisher_initialize(kvm_publisher *publisher)
@@ -72,7 +72,7 @@ void kvm_publisher_set_console_status_source(kvm_publisher *publisher,
     lib_status (*produce)(void *, kvm_console_text_frame *), void *context, lib_bool fixed)
 {
     lib_test_assert(publisher == fixture.publisher);
-    lib_test_assert(fixed && produce == emulator_ui_produce_console_status && context == &fixture.ui);
+    lib_test_assert(fixed && produce == emulator_presentation_produce_console_status && context == &fixture.ui);
 }
 static char opening[256];
 
@@ -190,7 +190,7 @@ lib_status emulator_session_create(const emulator_session_options *options,
     return LIB_STATUS_OK;
 }
 
-lib_status emulator_session_bind_ui(emulator_session *session, emulator_ui *ui)
+lib_status emulator_session_bind_presentation(emulator_session *session, emulator_presentation *ui)
 {
     if (session == LIB_NULL || ui == LIB_NULL || !session->live || !ui->live ||
         fixture.failure == COMPOSITION_FAILURE_UI_BIND)
@@ -224,10 +224,10 @@ lib_bool emulator_session_enqueue_frame_completed(emulator_session *session,
 lib_bool emulator_session_run(emulator_session *session)
 { (void)session; return LIB_TRUE; }
 
-lib_bool emulator_session_enqueue_ui_event(void *context, const emulator_ui_event *event)
+lib_bool emulator_session_enqueue_presentation_event(void *context, const emulator_presentation_event *event)
 { (void)context; (void)event; return LIB_TRUE; }
 
-lib_status emulator_ui_create(const emulator_ui_options *options, emulator_ui **out_ui)
+lib_status emulator_presentation_create(const emulator_presentation_options *options, emulator_presentation **out_ui)
 {
     if (out_ui == LIB_NULL || options == LIB_NULL || fixture.ui.live ||
         fixture.failure == COMPOSITION_FAILURE_UI_CREATE)
@@ -238,7 +238,7 @@ lib_status emulator_ui_create(const emulator_ui_options *options, emulator_ui **
     return LIB_STATUS_OK;
 }
 
-lib_status emulator_ui_destroy(emulator_ui *ui)
+lib_status emulator_presentation_destroy(emulator_presentation *ui)
 {
     if (ui == LIB_NULL) return LIB_STATUS_OK;
     ++fixture.ui_destroy_count;
@@ -334,7 +334,7 @@ static lib_i32 composition_ui_failure_recovers(composition_failure failure)
 {
     emulator_product *app = LIB_NULL;
     emulator_session_options session_options = {0};
-    emulator_ui_options ui_options = {0};
+    emulator_presentation_options ui_options = {0};
 
     composition_fixture_reset(failure);
     if (emulator_product_create(&composition_machine, &app) != LIB_STATUS_OK ||
@@ -352,7 +352,7 @@ static lib_i32 composition_destroy_failure_recovers(void)
 {
     emulator_product *app = LIB_NULL;
     emulator_session_options session_options = {0};
-    emulator_ui_options ui_options = {0};
+    emulator_presentation_options ui_options = {0};
 
     composition_fixture_reset(COMPOSITION_FAILURE_NONE);
     if (emulator_product_create(&composition_machine, &app) != LIB_STATUS_OK ||
@@ -405,7 +405,7 @@ static lib_i32 composition_ui_destroy_failure_consumes(lib_bool binding_failed)
 {
     emulator_product *app = LIB_NULL;
     emulator_session_options session_options = {0};
-    emulator_ui_options ui_options = {0};
+    emulator_presentation_options ui_options = {0};
 
     composition_fixture_reset(binding_failed ? COMPOSITION_FAILURE_UI_BIND :
         COMPOSITION_FAILURE_NONE);
@@ -433,11 +433,11 @@ static lib_status composition_configure_control(void *context,
 }
 
 static lib_status composition_configure_ui(void *context,
-    emulator_ui_options *out_options)
+    emulator_presentation_options *out_options)
 {
     (void)context;
     if (out_options == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_options = (emulator_ui_options){0};
+    *out_options = (emulator_presentation_options){0};
     return LIB_STATUS_OK;
 }
 

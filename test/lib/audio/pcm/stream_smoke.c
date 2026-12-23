@@ -343,6 +343,7 @@ static void check_delivery(void)
     lib_test_assert(total_enqueued_frames == 1024u && enqueue_calls == wait_calls);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, LIB_NULL, 0u, &accepted) == LIB_STATUS_OK);
     lib_test_assert(accepted == 0u && total_enqueued_frames == 1024u);
+    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, submission, 1u, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, LIB_NULL, 1u, &accepted) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 513u, &accepted) == LIB_STATUS_INVALID_ARGUMENT);
     fill_fifo(stream, AUDIO_PCM_STREAM_QUEUE_CAPACITY - 1u - total_enqueued_frames);

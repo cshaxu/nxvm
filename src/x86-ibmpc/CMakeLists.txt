@@ -31,7 +31,7 @@ target_link_libraries(x86-ibmpc-product-entry PUBLIC emulator-product types)
 add_library(x86-ibmpc-product INTERFACE)
 target_link_libraries(x86-ibmpc-product INTERFACE x86-ibmpc-product-entry
     x86-ibmpc-product-command x86-ibmpc-product-keyboard emulator-product
-    emulator-session emulator-ui x86-debug-product types)
+    emulator-session x86-debug-product types)
 
 add_custom_target(x86-ibmpc-verify
     COMMAND "${CMAKE_COMMAND}" -DCORPUS_ROOT=${CMAKE_CURRENT_SOURCE_DIR}

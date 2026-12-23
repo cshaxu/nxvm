@@ -20,7 +20,7 @@ if(result EQUAL 0 OR NOT error MATCHES "Computed include")
     message(FATAL_ERROR "Expected computed include rejection: ${error}")
 endif()
 string(CONCAT raw "uint" "32_t")
-reject("#include \"lib/kvm-types/frame_interface.h\"\n#include \"lib/kvm-types/event_interface.h\"\n"
+reject("#include \"kvm/types/frame_interface.h\"\n#include \"kvm/types/event_interface.h\"\n"
     "target_link_libraries(emulator-machine PUBLIC kvm-types)\n" "")
 reject("kvm_frame_exchange_publish(e);" "" "Untyped frame publication")
 reject("size_t count;" "" "Raw scalar size_t")
@@ -57,24 +57,34 @@ reject("#include \"emulator/debug/debug_interface.h\"\n" "" "Unknown Emulator de
 reject("#include \"emulator/xasm32/xasm32_interface.h\"\n" "" "Unknown Emulator dependency")
 reject("#include \"lib/base/sync.h\"\n" "" "Private dependency")
 foreach(header IN ITEMS component mailbox worker publisher frame_exchange window_frame console_frame)
-    reject("#include \"lib/kvm-base/${header}_interface.h\"\n" "" "Forbidden Emulator edge: machine -> kvm-base")
+    reject("#include \"kvm/base/${header}_interface.h\"\n" "" "Forbidden Emulator edge: machine -> kvm/base")
 endforeach()
-reject("#include \"lib/kvm-window/window_interface.h\"\n" "" "Forbidden Emulator edge: machine -> kvm-")
-reject("#include \"lib/kvm-console/console_interface.h\"\n" "" "Forbidden Emulator edge: machine -> kvm-")
+reject("#include \"kvm/window/window_interface.h\"\n" "" "Forbidden Emulator edge: machine -> kvm/")
+reject("#include \"kvm/console/console_interface.h\"\n" "" "Forbidden Emulator edge: machine -> kvm/")
+file(WRITE "${PROBE_ROOT}/machine/probe.c" "")
+foreach(header IN ITEMS publisher mailbox worker component frame_exchange window_frame hotkey)
+    file(WRITE "${PROBE_ROOT}/session/probe.c" "#include \"kvm/base/${header}_interface.h\"\n")
+    if(header STREQUAL "publisher")
+        reject("" "" "")
+    else()
+        reject("" "" "Private KVM support")
+    endif()
+endforeach()
+file(REMOVE "${PROBE_ROOT}/session/probe.c")
 reject("#include \"../session/control.h\"\n" "" "Noncanonical")
 reject("#include \"emulator/machine/../../host/machine.h\"\n" "" "Noncanonical")
 reject("" "target_link_libraries(emulator-machine PRIVATE kvm-base)\n" "Forbidden Emulator edge")
 reject("" "target_link_libraries(emulator-machine PRIVATE user32)\n" "Forbidden Emulator edge")
-reject("" "target_link_libraries(emulator-machine PRIVATE emulator-ui)\n" "Forbidden Emulator edge")
-reject("" "TARGET_LINK_LIBRARIES(emulator-machine PRIVATE emulator-ui)\n" "Forbidden Emulator edge")
+reject("" "target_link_libraries(emulator-machine PRIVATE kvm-session)\n" "Forbidden Emulator edge")
+reject("" "TARGET_LINK_LIBRARIES(emulator-machine PRIVATE kvm-session)\n" "Forbidden Emulator edge")
 reject("" "if(WIN32)\nendif()\n" "must not select platform")
 foreach(path IN ITEMS nested/CMakeLists.txt nested/links.cmake)
     file(MAKE_DIRECTORY "${PROBE_ROOT}/nested")
     foreach(build IN ITEMS
-            "TARGET_LINK_LIBRARIES(emulator-machine PRIVATE emulator-ui)"
-            "LINK_LIBRARIES(emulator-ui)"
-            "set_property(TARGET emulator-machine APPEND PROPERTY LINK_LIBRARIES\n emulator-ui)"
-            "set_target_properties(emulator-machine PROPERTIES INTERFACE_LINK_LIBRARIES\n emulator-ui)")
+            "TARGET_LINK_LIBRARIES(emulator-machine PRIVATE kvm-session)"
+            "LINK_LIBRARIES(kvm-session)"
+            "set_property(TARGET emulator-machine APPEND PROPERTY LINK_LIBRARIES\n kvm-session)"
+            "set_target_properties(emulator-machine PROPERTIES INTERFACE_LINK_LIBRARIES\n kvm-session)")
         file(WRITE "${PROBE_ROOT}/${path}" "${build}\n")
         reject("" "include(${path})\n" "Forbidden Emulator edge|Use explicit Emulator")
     endforeach()

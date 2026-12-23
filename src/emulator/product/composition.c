@@ -1,4 +1,4 @@
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/file_interface.h"
 #include "emulator/product/composition_interface.h"
@@ -8,7 +8,7 @@ typedef struct emulator_product {
     emulator_product_machine machine;
     emulator_machine *emulator_machine;
     emulator_session *session;
-    emulator_ui *ui;
+    emulator_presentation *ui;
 } emulator_product;
 
 static emulator_session_machine_state emulator_product_machine_state(
@@ -75,7 +75,7 @@ static lib_status emulator_product_destroy(emulator_product *product)
     shutdown_status = emulator_machine_shutdown(product->emulator_machine);
     if (shutdown_status != LIB_STATUS_OK)
         return shutdown_status;
-    ui_status = emulator_ui_destroy(product->ui);
+    ui_status = emulator_presentation_destroy(product->ui);
     product->ui = LIB_NULL;
     emulator_session_destroy(product->session);
     product->session = LIB_NULL;
@@ -134,25 +134,25 @@ static lib_status emulator_product_compose_control(emulator_product *product,
 }
 
 static lib_status emulator_product_compose_ui(emulator_product *product,
-    emulator_ui_options *options)
+    emulator_presentation_options *options)
 {
-    emulator_ui *ui = LIB_NULL;
+    emulator_presentation *ui = LIB_NULL;
     lib_status status;
 
     options->publisher = &product->publisher;
-    status = emulator_ui_create(options, &ui);
+    status = emulator_presentation_create(options, &ui);
     if (status != LIB_STATUS_OK) return status;
     product->ui = ui;
-    status = emulator_session_bind_ui(product->session, ui);
+    status = emulator_session_bind_presentation(product->session, ui);
     if (status != LIB_STATUS_OK) {
-        lib_status cleanup_status = emulator_ui_destroy(ui);
+        lib_status cleanup_status = emulator_presentation_destroy(ui);
         product->ui = LIB_NULL;
         if (cleanup_status != LIB_STATUS_OK)
             return cleanup_status;
         return status;
     }
     kvm_publisher_set_console_status_source(&product->publisher,
-        emulator_ui_produce_console_status, ui, LIB_TRUE);
+        emulator_presentation_produce_console_status, ui, LIB_TRUE);
     return LIB_STATUS_OK;
 }
 
@@ -172,7 +172,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
 {
     emulator_product *product = LIB_NULL;
     emulator_session_options session_options = {0};
-    emulator_ui_options ui_options = {0};
+    emulator_presentation_options ui_options = {0};
     lib_status status;
     lib_status destroy_status;
 
@@ -196,7 +196,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
         status = definition->configure_ui(definition->context, &ui_options);
     if (status == LIB_STATUS_OK) {
         ui_options.event_context = product->session;
-        ui_options.event_sink = emulator_session_enqueue_ui_event;
+        ui_options.event_sink = emulator_session_enqueue_presentation_event;
         status = emulator_product_compose_ui(product, &ui_options);
     }
     if (status == LIB_STATUS_OK && !emulator_session_run(product->session))

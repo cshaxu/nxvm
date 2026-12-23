@@ -38,7 +38,7 @@ static lib_status x86_ibmpc_product_configure_control(void *opaque,
 }
 
 static lib_status x86_ibmpc_product_configure_ui(void *opaque,
-    emulator_ui_options *out_options)
+    emulator_presentation_options *out_options)
 {
     x86_ibmpc_product_run_context *context = opaque;
     if (emulator_product_monitor_format_window_titles(context->definition->name,
@@ -52,6 +52,8 @@ static lib_status x86_ibmpc_product_configure_ui(void *opaque,
     out_options->hotkeys = context->command.hotkey_registry;
     out_options->keep_mouse_capture_on_unfocus = context->definition->ui.keep_mouse_capture_on_unfocus;
     out_options->content_policy = context->definition->ui.content_policy;
+    out_options->display = context->definition->ui.display;
+    out_options->full_screen = context->definition->ui.full_screen;
     out_options->running_window_title = context->running_title;
     out_options->paused_window_title = context->paused_title;
     out_options->graphics_console_status_text = context->graphics_status;

@@ -3,11 +3,11 @@
 This package selects C11 without extensions in standalone and embedded builds.
 GNU/Clang builds enable -Wall -Wextra -Wpedantic -Werror in this package only.
 
-Copy `src/lib`, `src/emulator`, `test/lib` and `test/emulator` together.
+Copy `src/lib`, `src/kvm`, `src/emulator`, `test/lib` and `test/emulator` together.
 The suite uses only the registration and verification scripts under
 `test/lib/support` from the Lib test package. Each layer selects its own tests.
 
-Unit directories mirror machine, session, ui and product. Each unit tests its
+Unit directories mirror machine, control, session and product. Each unit tests its
 owner's responsibility using legal inward production dependencies; unrelated
 inner-contract assertions belong to that inner owner. Cross-component calls
 alone do not justify integration/. No current test here requires real desktop,
@@ -19,8 +19,8 @@ cmake --build build/emulator-tests
 ctest --test-dir build/emulator-tests --output-on-failure
 ```
 
-Coverage: public Product construction/ordered teardown; public Session create/bind/destroy, copied UI/runtime/frame ingress;
-UI initialization cleanup and monitor/control status propagation; publication
+Coverage: public Product construction/ordered teardown; public Session create/bind/destroy, copied presentation/runtime/frame ingress;
+Session presentation initialization cleanup and monitor/control status propagation; publication
 value copy and run identity; session FIFO/wake, derived presentation/state matrix, input admission
 and retirement, source-local physical-key identity, machine input FIFO,
 machine/executor/debug byte-transport lease contracts with a fake driver,

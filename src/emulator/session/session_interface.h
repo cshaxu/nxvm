@@ -2,7 +2,7 @@
 #define EMULATOR_SESSION_INTERFACE_H
 
 #include "lib/types/scalar_interface.h"
-#include "lib/kvm-types/event_interface.h"
+#include "kvm/types/event_interface.h"
 #include "emulator/machine/machine_interface.h"
 
 #define EMULATOR_SESSION_TEXT_CAPACITY 16384u
@@ -65,7 +65,6 @@ typedef struct emulator_session_command_result {
      * Supply prompt whenever true; session admits it only without a pending
      * line and while the monitor is Current. Text/requests are still handled. */
     lib_bool arm_prompt;
-    lib_bool release_window_mouse;
 } emulator_session_command_result;
 
 typedef struct emulator_session_command_provider {
@@ -92,20 +91,20 @@ typedef struct emulator_session_options {
     emulator_session_command_provider command;
 } emulator_session_options;
 
-struct emulator_ui;
-typedef struct emulator_ui emulator_ui;
-typedef struct emulator_ui_event emulator_ui_event;
+struct emulator_presentation;
+typedef struct emulator_presentation emulator_presentation;
+typedef struct emulator_presentation_event emulator_presentation_event;
 
 lib_status emulator_session_create(const emulator_session_options *options,
     emulator_session **out_session);
-lib_status emulator_session_bind_ui(emulator_session *session, emulator_ui *ui);
+lib_status emulator_session_bind_presentation(emulator_session *session, emulator_presentation *ui);
 lib_status emulator_session_destroy(emulator_session *session);
 lib_bool emulator_session_run(emulator_session *session);
 
 /* These are the only async entry points. UI and machine adapters enqueue
  * copied facts; neither calls the reducer or product command provider. */
-lib_bool emulator_session_enqueue_ui_event(void *context,
-    const emulator_ui_event *event);
+lib_bool emulator_session_enqueue_presentation_event(void *context,
+    const emulator_presentation_event *event);
 lib_bool emulator_session_enqueue_runtime_completed(emulator_session *session,
     emulator_session_machine_state state, lib_u32 run_generation);
 /* Wake hint for this run; presentation metadata comes from the latest frame. */

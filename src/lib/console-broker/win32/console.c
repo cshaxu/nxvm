@@ -8,7 +8,6 @@ lib_status console_broker_backend_create(console_broker_backend **out_backend)
     console_broker_backend *backend;
     lib_status status;
     lib_win32_dword mode;
-    if (out_backend == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_backend = LIB_NULL;
     backend = lib_allocate_zero(1u, sizeof(*backend));
     if (backend == LIB_NULL) return LIB_STATUS_NO_MEMORY;

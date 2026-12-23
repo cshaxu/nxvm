@@ -1,6 +1,6 @@
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
-#include "lib/kvm-base/hotkey_interface.h"
+#include "kvm/base/hotkey_interface.h"
 #include "emulator/product/composition_interface.h"
 #include "x86-ibmpc/product/entry_interface.h"
 
@@ -28,8 +28,8 @@ static lib_status fixture_destroy(void *machine)
     return LIB_STATUS_OK;
 }
 
-lib_bool emulator_session_enqueue_ui_event(void *context,
-    const emulator_ui_event *event)
+lib_bool emulator_session_enqueue_presentation_event(void *context,
+    const emulator_presentation_event *event)
 {
     (void)context;
     (void)event;
@@ -62,7 +62,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
 {
     struct fixture_product product = {0};
     emulator_session_options session_options = {0};
-    emulator_ui_options ui_options = {0};
+    emulator_presentation_options ui_options = {0};
 
     if (definition == LIB_NULL || definition->configure_control == LIB_NULL ||
         definition->configure_ui == LIB_NULL) return 1;
@@ -84,6 +84,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
     fixture.live = LIB_FALSE;
     return failure == 6u || !ui_options.keep_mouse_capture_on_unfocus ||
         ui_options.content_policy != KVM_WINDOW_CONTENT_ADAPTIVE ||
+        ui_options.display != KVM_SESSION_WINDOW || !ui_options.full_screen ||
         ui_options.hotkeys.count != 1u ||
         ui_options.hotkeys.entries[0].key != 'W' ? 1 : 0;
 }
@@ -100,7 +101,8 @@ lib_i32 main(void)
         .machine = {.machine = &fixture, .bind = fixture_bind,
             .destroy = fixture_destroy},
         .ui = {.keep_mouse_capture_on_unfocus = LIB_TRUE,
-            .content_policy = KVM_WINDOW_CONTENT_ADAPTIVE}
+            .content_policy = KVM_WINDOW_CONTENT_ADAPTIVE,
+            .display = KVM_SESSION_WINDOW, .full_screen = LIB_TRUE}
     };
     x86_ibmpc_product_definition invalid = definition;
     lib_u32 index;

@@ -40,9 +40,7 @@ accessible only from that component's corresponding platform implementation,
 not from a sibling component or a forwarding root header. Types exports selected declarations as `lib/types/os_<group>_interface.h`
 for platform implementations and native tests. Application-facing
 value and ownership APIs are distinct from the leaf-support contracts:
-`kvm-base/worker_interface.h`, `mailbox_interface.h`,
-`kvm-base/input_interface.h` serves only the KVM leaves;
-`base/input_adapter_interface.h` serves native Lib input producers;
+`base/input_adapter_interface.h` serves authorized native input producers;
 `console/binding_interface.h` serves console-broker binding implementations.
 Other component headers are exclusively component-local. They use short
 names and live directly in their owning directory; no filename carries a
@@ -52,7 +50,7 @@ only application-facing `*_interface.h`, not the leaf-support contracts.
 Types declaration headers are the explicit naming exception. Consumers include the Atomic
 contract explicitly. Common scalar declarations import no platform SDK headers.
 
-Base owns neutral input definitions and decodes native keys and UTF-16 into neutral
+Types owns neutral input definitions. Base decodes native keys and UTF-16 into neutral
 values. Console-broker publishes those values; KVM owns repetition, physical
 text synthesis and copied-event delivery. Its layout query uses the same Base
 adapter. Window message flags and key-state queries are Window-local. External
@@ -64,18 +62,13 @@ An arrow means the component on the right may use the generic contract of the
 component on the left:
 
 ```text
-types -> base + console + console-broker + storage + audio/pcm + audio/midi + kvm-types + kvm-base + kvm-window + kvm-console
-base -> console + console-broker + storage + audio/pcm + kvm-types + kvm-base + kvm-window + kvm-console
-console -> console-broker + kvm-console
-kvm-types -> kvm-base + kvm-window + kvm-console
-kvm-base -> kvm-window + kvm-console
+types -> base + console + console-broker + storage + audio/pcm + audio/midi
+base -> console + console-broker + storage + audio/pcm
+console -> console-broker
 ```
 
-No other component edge is allowed. In particular, `console-broker`, `storage`,
-`kvm-window`, and `kvm-console` are peers. `kvm-window` neither includes nor
-calls `console` or `console-broker`; `kvm-console` consumes only the neutral `console`
-contract. `console-broker` does not include KVM. There is no unified KVM aggregate,
-lifecycle controller, or public unified presenter API.
+Console, storage and audio are independent services. Console Broker owns the
+native binding above Console. No service depends on a presentation frontend.
 
 - `types` is header-only and provides scalar aliases, status values, atomic
   helpers, and typed wrappers around C-runtime/SDK vocabulary. It owns no
@@ -84,7 +77,7 @@ lifecycle controller, or public unified presenter API.
   to its platform-neutral base source. Common types headers contain no OS
   selection; platform declaration groups live in `types/win32` and
   `types/linux`. The compiler-only atomic adaptation remains common.
-- `base` owns generic sync/time, input and UTF-8 scalar validation and depends only on Types. Console and KVM
+- `base` owns generic sync/time, input decoding and UTF-8 scalar validation and depends only on Types. Console and KVM
   frame gates reuse its blocking mutex instead of private implementations.
 - `console` provides the logical Console object. It is a neutral synchronous
   endpoint: it has no native handle, platform input mode, Window, raw Console,
@@ -123,56 +116,6 @@ lifecycle controller, or public unified presenter API.
   submission. Ordinary short messages preserve long-message ordering; realtime
   messages may interleave. Reset stops notes and terminates interrupted SysEx.
   Optional device volume can affect other clients. Linux reports unsupported.
-- `kvm-types` defines the frame, output and event contracts without implementation dependencies inside KVM.
-- `kvm-base` provides paired publication, source-local registered-hotkey
-  matching, source identities, and private mailbox mechanics.
-- `kvm-window` owns one Window lifecycle; `kvm-console` owns one raw-Console
-  lifecycle and its logical Console object. Both report copied KVM input only;
-  neither makes product decisions.
-
-## KVM mailbox and lifetime contract
-
-Synchronous request rejection returns `lib_status`; normal wait outcomes are
-separate values. Pure value/predicate helpers and copied-input acceptance
-callbacks retain their value/boolean protocols. Once a KVM mailbox owns a copied
-request, it is accepted: a later wake failure reports once through the existing
-component failure sink and is never replayed.
-
-A successful public create returns one complete object; a failed create leaves
-its output null. KVM destruction consumes the object on every normal return,
-including post-join cleanup errors. If KVM cannot establish worker exit, it
-terminates the process without application cleanup callbacks. Native Console
-broker and Base task ownership contracts are unchanged.
-Storage close retains its documented consumed-stream behavior.
-
-Every `kvm-window` and `kvm-console` instance owns a separate, private pair of
-mailboxes. Callers never share or address a mailbox directly.
-
-Win32 Window fits its first frame to the work area. Later frame size/type
-changes retain the user-selected scale; natural-size restore and manual sizing
-may exceed the desktop, while maximize fits it. Captured motion uses the
-actual host clipping bounds, not an assumed full client rectangle.
-
-- The frame mailbox borrows a producer exchange. Publication replaces
-  pending references while the reader retains its own immutable view.
-  Window derives changed regions by comparing complete frames with its RGB
-  surface on consumption; no producer damage or merge callback crosses Base.
-  Console stores text fields and character maps only, never graphics or fonts.
-- The control mailbox is FIFO. It accepts up to 32 ordinary control records;
-  enqueue beyond that limit returns `LIB_STATUS_LIMIT_EXCEEDED` without
-  overwriting an existing record. A STOP record has one reserved FIFO slot and
-  is idempotent. Once STOP is queued or a terminal fault closes admission, later
-  frame and non-STOP control requests return
-  `LIB_STATUS_INVALID_STATE`. Each call admits one control record. A
-  rejected control enqueue is returned to its caller without faulting the
-  component. Notification failure after acceptance is terminal and also
-  reported through the component failure sink; it is not permission to replay.
-- A worker drains control records in FIFO order before it considers the latest
-  frame. On STOP it consumes no later control or frame: it retires native
-  input/output, emits exactly one `KVM_EVENT_SOURCE_RETIRED`, and exits.
-  Post-start Window failures use that same cleanup path, reporting the fault;
-  creation failure is distinct and does not retire an uncreated source.
-
 Unexpected native Console reader errors emit `LIB_CONSOLE_EVENT_IO_FAILURE`.
 Before native activation, after old input quiesces, the broker delivers INPUT_RESET
 synchronously through the logical Console. Consumers clear local input history
@@ -184,11 +127,6 @@ succeeds without native drawing. Neither path makes application decisions.
 Broker replacement holds its transaction lock through old output-sink cleanup;
 the backend output lock is released first so in-flight writes can complete.
 
-Each component receives a process-wide monotonic, never-reused
-`source_identity`. Every `kvm_input_event` carries this identity, which remains
-unambiguous when component storage is reused. `KVM_EVENT_SOURCE_RETIRED`
-ends the source lifetime and lets the application clear its pressed keys.
-
 ## Platform scope
 
 Linux event waits share one base-sync mutex/condition, so a waiter on multiple
@@ -196,19 +134,7 @@ events sleeps until a predicate can change instead of polling. Auto-reset
 consumption occurs under the same lock. Timed waits use a monotonic deadline;
 infinite waits have no deadline. Callers must join all waiters before destroying
 their event objects. The shared wait primitive has process lifetime and
-contains no application context. Default mailbox waits reuse a Base auto-reset
-Event per mailbox; no separate KVM condition implementation remains.
-
-The public component contracts are cross-platform. This corpus currently has
-supported Win32 leaves; Linux KVM leaves are intentional
-`LIB_STATUS_UNSUPPORTED` placeholders, not claimed presenter implementations.
-
-Unrecoverable input delivery rejection closes the source immediately; the
-detecting thread reports the first failure once independently of wake success;
-the worker quiesces input and retires once. Pending
-keyboard replay is never retried after a partial sink failure. Mouse/close
-records do not flush keyboard prefixes; only keyboard order, not key/mouse
-interleaving, is retained while a prefix is pending.
+contains no application context.
 
 Console callback/output gates use Base blocking mutexes; broker replacement
 retains backend-owned blocking locks. No Console-to-Broker dependency exists. Native
@@ -239,12 +165,10 @@ and rollback; an incomplete restore never replaces a saved snapshot. Destruction
 restores the original buffer before closing the alternate. No new public API,
 input owner, reader, or command-specific clearing is involved.
 
-Logical Console text frames carry BMP Unicode cells; KVM Console applies the
-character maps copied from its caller. No Lib component owns a PC code page.
+Logical Console text frames carry BMP Unicode cells. No Lib component owns a PC code page.
 Palette caches advance only after successful native palette application;
 unavailable palette support may retry without terminating text output. Text
-and cursor I/O failures remain explicit. Window sizing/title completion likewise
-never records an unsuccessful native call as completed.
+and cursor I/O failures remain explicit.
 Nonempty native text writes invalidate the prior frame cache, even on partial
 failure; an unchanged subsequent frame must overwrite those intervening cells.
 Frame writes likewise invalidate the old cache before touching native cells;
@@ -254,39 +178,17 @@ Surface size is established after palette application, which can change native
 buffer geometry; output does not rely on a precondition invalidated by metadata.
 Text frames carry producer-selected columns, rows, cell stride and capacity;
 there is no fixed public grid limit. Zero dimensions, insufficient stride or
-capacity, and arithmetic overflow are rejected. Leaf prepare operations allocate
-only the active text/map/font or graphics payload on first use, then reuse equal
-specifications. Four exchange slots start with metadata only. Unheld incompatible
-payloads retire on publication or reader release; held inputs remain immutable.
-Prepare failure never changes a held frame. Producers must not shallow-copy
-owning storage and must release standalone diagnostic copies explicitly.
+capacity, and arithmetic overflow are rejected.
 Raw output grows only native backing storage to the frame's actual extent,
 preserving the host viewport, font fit and scroll position. Old right/bottom
 tails are cleared when a frame shrinks. Win32's signed 16-bit native cell extent
 is a backend limit (UNSUPPORTED), not a shared frame limit. A failed or silently
 ineffective backing resize returns IO_ERROR, not success.
 
-Window bitmap fonts use two copied banks of 256 fixed 32-byte glyph slots.
-The active glyph height is 1--32; zero uses the KVM Base-owned
-`KVM_TEXT_FONT_DEFAULT_HEIGHT` (16), also consumed by Console.
-Glyph slot stride is always 32, independent of active height. Producers pad
-unused rows; the renderer reads only the active rows. Console carries no bitmap.
-
 The broker alone sequences deactivation, including failed initial activation.
 Backend disposal frees inactive resources without repeating mode restoration
 or reader retirement. KVM Console disposal similarly follows its worker's sink
 detachment; it does not detach a second time.
-
-### Windows native input integration
-
-Window capture reserves the process-wide raw mouse registration before focus
-or clipping changes. Lib serializes registration query/update across its Windows;
-release removes only its own binding, after native capture/clipping cleanup.
-The lock is never held across focus/capture calls that can dispatch messages.
-Third-party code using Raw Input directly must not concurrently replace/remove
-that registration during Lib capture/release. Such code does not participate in
-Lib's lock; Lib cannot synchronize arbitrary native calls. An existing foreign
-binding prevents capture, and release does not remove a foreign replacement.
 
 Win32 cooked handoff verifies saved capacity after the final viewport operation.
 Raw handoff restores native metadata, then KVM Console's activation requeues its

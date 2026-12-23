@@ -13,22 +13,22 @@ static lib_u8 console_broker_modifiers(lib_win32_dword state)
 {
     lib_u8 modifiers = 0u;
     if ((state & (LIB_WIN32_LEFT_CTRL_PRESSED | LIB_WIN32_RIGHT_CTRL_PRESSED)) != 0u)
-        modifiers |= BASE_KEY_MODIFIER_CONTROL;
+        modifiers |= LIB_KEY_MODIFIER_CONTROL;
     if ((state & (LIB_WIN32_LEFT_ALT_PRESSED | LIB_WIN32_RIGHT_ALT_PRESSED)) != 0u)
-        modifiers |= BASE_KEY_MODIFIER_ALT;
+        modifiers |= LIB_KEY_MODIFIER_ALT;
     if ((state & LIB_WIN32_SHIFT_PRESSED) != 0u)
-        modifiers |= BASE_KEY_MODIFIER_SHIFT;
+        modifiers |= LIB_KEY_MODIFIER_SHIFT;
     return modifiers;
 }
 
 static lib_status console_broker_emit_key(console_broker_backend *backend,
     const lib_win32_key_event_record *key)
 {
-    base_key_input input;
+    lib_key_input input;
     base_keyboard_record record = {
         BASE_KEYBOARD_COMBINED, key->wVirtualScanCode, key->wVirtualKeyCode,
         key->uChar.UnicodeChar,
-        (key->dwControlKeyState & LIB_WIN32_ENHANCED_KEY) != 0u ? BASE_KEY_FLAG_EXTENDED : 0u,
+        (key->dwControlKeyState & LIB_WIN32_ENHANCED_KEY) != 0u ? LIB_KEY_FLAG_EXTENDED : 0u,
         console_broker_modifiers(key->dwControlKeyState),
         key->bKeyDown ? LIB_TRUE : LIB_FALSE, key->wRepeatCount };
     if (base_keyboard_decode(&backend->keyboard, &record, &input) !=
@@ -43,9 +43,12 @@ static lib_status console_broker_emit_mouse(console_broker_backend *backend,
     lib_console_raw_mouse input;
     input.column = mouse->dwMousePosition.X;
     input.row = mouse->dwMousePosition.Y;
-    input.buttons =
-        ((mouse->dwButtonState & LIB_WIN32_FROM_LEFT_1ST_BUTTON_PRESSED) != 0u ? BASE_MOUSE_BUTTON_LEFT : 0u) |
-        ((mouse->dwButtonState & LIB_WIN32_RIGHTMOST_BUTTON_PRESSED) != 0u ? BASE_MOUSE_BUTTON_RIGHT : 0u);
+    const lib_i16 wheel = (lib_i16)(mouse->dwButtonState >> 16);
+    input.wheel_x = mouse->dwEventFlags == LIB_WIN32_MOUSE_HWHEELED ? wheel : 0;
+    input.wheel_y = mouse->dwEventFlags == LIB_WIN32_MOUSE_WHEELED ? wheel : 0;
+    /* The five native low bits match the Base layout. Exclude wheel data. */
+    input.buttons = mouse->dwButtonState & (LIB_MOUSE_BUTTON_LEFT | LIB_MOUSE_BUTTON_RIGHT |
+        LIB_MOUSE_BUTTON_MIDDLE | LIB_MOUSE_BUTTON_X1 | LIB_MOUSE_BUTTON_X2);
     return console_broker_mouse(backend->console, backend->generation, input);
 }
 

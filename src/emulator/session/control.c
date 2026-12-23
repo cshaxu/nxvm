@@ -4,7 +4,7 @@
 #define EMULATOR_SESSION_EVENT_QUEUE_INITIAL_CAPACITY 64u
 
 static lib_status emulator_session_queue_push(emulator_session_queue *queue,
-    const emulator_session_event *event);
+    const emulator_session_event *event, lib_bool from_console);
 
 /* Fixed storage survives allocation failure. Each class keeps its first fault;
  * KVM delivery (slot 0) precedes control delivery (slot 1) after the FIFO drains. */
@@ -24,7 +24,7 @@ static lib_bool emulator_session_queue_push_required(emulator_session_queue *que
     const emulator_session_event *event)
 {
     emulator_session_event fault = { 0 };
-    lib_status status = emulator_session_queue_push(queue, event);
+    lib_status status = emulator_session_queue_push(queue, event, LIB_FALSE);
     if (status == LIB_STATUS_OK) return LIB_TRUE;
     fault.kind = EMULATOR_SESSION_EVENT_QUEUE_DELIVERY_FAILED;
     fault.run_generation = event->run_generation;
@@ -34,12 +34,19 @@ static lib_bool emulator_session_queue_push_required(emulator_session_queue *que
 }
 
 static lib_status emulator_session_queue_push(emulator_session_queue *queue,
-    const emulator_session_event *event)
+    const emulator_session_event *event, lib_bool from_console)
 {
     emulator_session_event *expanded;
     lib_size index;
     lib_status status = LIB_STATUS_NO_MEMORY;
     base_sync_mutex_lock(queue->lock);
+    /* A live Window owns only mouse input. Serialize cutover with the
+     * completion fact so a delayed Console release cannot follow it. */
+    if (event->kind == EMULATOR_SESSION_EVENT_KVM_INPUT &&
+        event->value.kvm.type == KVM_EVENT_MOUSE && from_console == queue->window_live) {
+        status = LIB_STATUS_OK;
+        goto done;
+    }
     if (queue->count == queue->capacity) {
         lib_size next_capacity = queue->capacity * 2u;
         if (next_capacity <= queue->capacity ||
@@ -56,6 +63,9 @@ static lib_status emulator_session_queue_push(emulator_session_queue *queue,
     status = LIB_STATUS_IO_ERROR;
     if (base_sync_event_signal(queue->available) == LIB_STATUS_OK) {
         queue->events[(queue->first + queue->count) % queue->capacity] = *event;
+        if (event->kind == EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED &&
+            event->value.component.component == EMULATOR_SESSION_EVENT_COMPONENT_WINDOW)
+            queue->window_live = event->value.component.exists;
         ++queue->count;
         status = LIB_STATUS_OK;
     }
@@ -87,14 +97,14 @@ void emulator_session_queue_dispose(emulator_session_queue *queue)
 }
 
 lib_bool emulator_session_queue_push_kvm_for_run(emulator_session_queue *queue,
-    const kvm_input_event *event, lib_u32 run_generation)
+    const kvm_input_event *event, lib_u32 run_generation, lib_bool from_console)
 {
     emulator_session_event copied = { 0 };
     lib_status status;
     copied.kind = EMULATOR_SESSION_EVENT_KVM_INPUT;
     copied.run_generation = run_generation;
     copied.value.kvm = *event;
-    status = emulator_session_queue_push(queue, &copied);
+    status = emulator_session_queue_push(queue, &copied, from_console);
     if (status == LIB_STATUS_OK) return LIB_TRUE;
     copied.kind = EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED;
     copied.value.delivery_failure.source_identity = event->source_identity;
@@ -217,8 +227,8 @@ static void emulator_session_forget_pressed(emulator_session_queue *queue,
     for (index = 0u; index < queue->pressed_count; ++index) {
         kvm_input_event *pressed = &queue->pressed[index];
         if (pressed->source_identity == event->source_identity &&
-            (pressed->data.key.flags & BASE_KEY_FLAG_EXTENDED) ==
-                (event->data.key.flags & BASE_KEY_FLAG_EXTENDED) &&
+            (pressed->data.key.flags & LIB_KEY_FLAG_EXTENDED) ==
+                (event->data.key.flags & LIB_KEY_FLAG_EXTENDED) &&
             ((pressed->data.key.scan_code != 0u || event->data.key.scan_code != 0u)
                 ? pressed->data.key.scan_code == event->data.key.scan_code
                 : pressed->data.key.key == event->data.key.key)) {
@@ -237,11 +247,25 @@ static lib_bool emulator_session_remember_pressed(emulator_session_queue *queue,
     return LIB_TRUE;
 }
 
+lib_bool emulator_session_release_mouse(emulator_session_queue *queue,
+    emulator_session_machine_state runtime_state, emulator_session_input_sink sink,
+    void *sink_context)
+{
+    if (!queue->mouse_drag) return LIB_TRUE;
+    kvm_input_event release = { .type = KVM_EVENT_MOUSE,
+        .source_identity = queue->mouse_drag, .data.mouse.relative = LIB_TRUE };
+    queue->mouse_drag = 0u;
+    return runtime_state != EMULATOR_SESSION_MACHINE_RUNNING || sink(sink_context, &release);
+}
+
 static lib_bool emulator_session_release_source(emulator_session_queue *queue,
     lib_u64 source, emulator_session_machine_state runtime_state,
     emulator_session_input_sink sink, void *sink_context)
 {
     lib_size index = 0u;
+    if (queue->mouse_drag == source &&
+        !emulator_session_release_mouse(queue, runtime_state, sink, sink_context))
+        return LIB_FALSE;
     while (index < queue->pressed_count) {
         kvm_input_event *pressed = &queue->pressed[index];
         if (pressed->source_identity != source) {
@@ -270,6 +294,8 @@ lib_bool emulator_session_dispatch_input(emulator_session_queue *queue, const kv
         return runtime_state != EMULATOR_SESSION_MACHINE_RUNNING ||
             sink(sink_context, event);
     }
+    if (event->type == KVM_EVENT_MOUSE && runtime_state == EMULATOR_SESSION_MACHINE_RUNNING)
+        queue->mouse_drag = event->data.mouse.buttons ? event->source_identity : 0u;
     if (event->type == KVM_EVENT_MOUSE || event->type == KVM_EVENT_TEXT)
         return runtime_state != EMULATOR_SESSION_MACHINE_RUNNING ||
             sink(sink_context, event);

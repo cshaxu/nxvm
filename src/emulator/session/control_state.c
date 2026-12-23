@@ -1,17 +1,7 @@
 #include "emulator/session/control_state.h"
 
-emulator_ui_state emulator_session_ui_state(emulator_session_machine_state state)
-{
-    switch (state) {
-    case EMULATOR_SESSION_MACHINE_RUNNING: return EMULATOR_UI_STATE_RUNNING;
-    case EMULATOR_SESSION_MACHINE_PAUSED: return EMULATOR_UI_STATE_PAUSED;
-    case EMULATOR_SESSION_MACHINE_ERROR: return EMULATOR_UI_STATE_ERROR;
-    default: return EMULATOR_UI_STATE_STOPPED;
-    }
-}
-
 void emulator_session_state_initialize(emulator_session_state *state,
-    const emulator_ui_selection *selection, lib_bool console_control)
+    const kvm_session_selection *selection, lib_bool console_control)
 {
     *state = (emulator_session_state) { 0 };
     state->monitor_actual = EMULATOR_SESSION_MACHINE_INIT;
@@ -67,18 +57,18 @@ lib_bool emulator_session_state_note_frame(emulator_session_state *state, lib_u3
 void emulator_session_state_note_window(emulator_session_state *state, lib_bool exists)
 {
     state->window_actual = exists != 0;
-    if (state->in_flight == (exists ? EMULATOR_UI_ACTION_CREATE_WINDOW :
-            EMULATOR_UI_ACTION_DESTROY_WINDOW))
-        state->in_flight = EMULATOR_UI_ACTION_NONE;
+    if (state->in_flight == (exists ? EMULATOR_PRESENTATION_ACTION_CREATE_WINDOW :
+            EMULATOR_PRESENTATION_ACTION_DESTROY_WINDOW))
+        state->in_flight = EMULATOR_PRESENTATION_ACTION_NONE;
 }
 
 void emulator_session_state_note_vm_console(emulator_session_state *state,
     lib_bool exists)
 {
     state->vm_console_actual = exists != 0;
-    if (state->in_flight == (exists ? EMULATOR_UI_ACTION_CREATE_VM_CONSOLE :
-            EMULATOR_UI_ACTION_DESTROY_VM_CONSOLE))
-        state->in_flight = EMULATOR_UI_ACTION_NONE;
+    if (state->in_flight == (exists ? EMULATOR_PRESENTATION_ACTION_CREATE_VM_CONSOLE :
+            EMULATOR_PRESENTATION_ACTION_DESTROY_VM_CONSOLE))
+        state->in_flight = EMULATOR_PRESENTATION_ACTION_NONE;
 }
 
 void emulator_session_state_note_current_console(emulator_session_state *state,
@@ -87,31 +77,31 @@ void emulator_session_state_note_current_console(emulator_session_state *state,
     emulator_session_console_actual current = vm_console_current ?
         EMULATOR_SESSION_CONSOLE_VM : EMULATOR_SESSION_CONSOLE_MONITOR;
     state->current_console_actual = current;
-    if (state->in_flight == (vm_console_current ? EMULATOR_UI_ACTION_BIND_VM_CONSOLE :
-            EMULATOR_UI_ACTION_BIND_MONITOR))
-        state->in_flight = EMULATOR_UI_ACTION_NONE;
+    if (state->in_flight == (vm_console_current ? EMULATOR_PRESENTATION_ACTION_BIND_VM_CONSOLE :
+            EMULATOR_PRESENTATION_ACTION_BIND_MONITOR))
+        state->in_flight = EMULATOR_PRESENTATION_ACTION_NONE;
 }
 
-emulator_ui_action emulator_session_state_take_action(emulator_session_state *state)
+emulator_presentation_action emulator_session_state_take_action(emulator_session_state *state)
 {
-    emulator_ui_action action = emulator_session_state_next_action(state);
-    if (action != EMULATOR_UI_ACTION_NONE)
+    emulator_presentation_action action = emulator_session_state_next_action(state);
+    if (action != EMULATOR_PRESENTATION_ACTION_NONE)
         state->in_flight = action;
     return action;
 }
 
 lib_bool emulator_session_state_monitor_is_current(const emulator_session_state *state)
 {
-    emulator_ui_presentation_plan desired = emulator_session_state_desired(state);
+    emulator_presentation_plan desired = emulator_session_state_desired(state);
     return desired.monitor_console_enabled &&
         state->current_console_actual ==
             EMULATOR_SESSION_CONSOLE_MONITOR &&
-        state->in_flight != EMULATOR_UI_ACTION_BIND_VM_CONSOLE;
+        state->in_flight != EMULATOR_PRESENTATION_ACTION_BIND_VM_CONSOLE;
 }
 
 lib_bool emulator_session_state_frame_targets_ready(const emulator_session_state *state)
 {
-    emulator_ui_presentation_plan desired = emulator_session_state_desired(state);
+    emulator_presentation_plan desired = emulator_session_state_desired(state);
     if (!desired.window_enabled && !desired.vm_console_enabled) return LIB_FALSE;
     if (desired.window_enabled && !state->window_actual) return LIB_FALSE;
     return !desired.vm_console_enabled ||
@@ -119,10 +109,10 @@ lib_bool emulator_session_state_frame_targets_ready(const emulator_session_state
          state->current_console_actual == EMULATOR_SESSION_CONSOLE_VM);
 }
 
-emulator_ui_presentation_plan emulator_session_state_desired(const emulator_session_state *state)
+emulator_presentation_plan emulator_session_state_desired(const emulator_session_state *state)
 {
-    emulator_ui_presentation_plan plan = emulator_ui_derive_presentation(
-        *state->selection, state->console_control, emulator_session_ui_state(state->runtime_actual),
+    emulator_presentation_plan plan = emulator_session_derive_presentation(
+        *state->selection, state->console_control, state->runtime_actual,
         state->frame_actual, state->graphics_actual);
     if (state->window_suppressed &&
         state->runtime_actual == EMULATOR_SESSION_MACHINE_PAUSED)
@@ -130,21 +120,21 @@ emulator_ui_presentation_plan emulator_session_state_desired(const emulator_sess
     return plan;
 }
 
-emulator_ui_action emulator_session_state_next_action(const emulator_session_state *state)
+emulator_presentation_action emulator_session_state_next_action(const emulator_session_state *state)
 {
-    emulator_ui_presentation_plan desired;
-    if (state->in_flight != EMULATOR_UI_ACTION_NONE)
-        return EMULATOR_UI_ACTION_NONE;
+    emulator_presentation_plan desired;
+    if (state->in_flight != EMULATOR_PRESENTATION_ACTION_NONE)
+        return EMULATOR_PRESENTATION_ACTION_NONE;
 
     desired = emulator_session_state_desired(state);
     if (desired.vm_console_enabled) {
-        if (!state->vm_console_actual) return EMULATOR_UI_ACTION_CREATE_VM_CONSOLE;
+        if (!state->vm_console_actual) return EMULATOR_PRESENTATION_ACTION_CREATE_VM_CONSOLE;
         if (state->current_console_actual != EMULATOR_SESSION_CONSOLE_VM)
-            return EMULATOR_UI_ACTION_BIND_VM_CONSOLE;
+            return EMULATOR_PRESENTATION_ACTION_BIND_VM_CONSOLE;
     } else {
         if (state->current_console_actual != EMULATOR_SESSION_CONSOLE_MONITOR)
-            return EMULATOR_UI_ACTION_BIND_MONITOR;
-        if (state->vm_console_actual) return EMULATOR_UI_ACTION_DESTROY_VM_CONSOLE;
+            return EMULATOR_PRESENTATION_ACTION_BIND_MONITOR;
+        if (state->vm_console_actual) return EMULATOR_PRESENTATION_ACTION_DESTROY_VM_CONSOLE;
     }
     /* Console activation may request foreground. Finish its ownership work
        before creating the Window that should receive the final activation. */
@@ -152,8 +142,8 @@ emulator_ui_action emulator_session_state_next_action(const emulator_session_sta
        synthesize one after it is absent. */
     if (desired.window_enabled && !state->window_actual &&
         state->runtime_actual == EMULATOR_SESSION_MACHINE_RUNNING)
-        return EMULATOR_UI_ACTION_CREATE_WINDOW;
+        return EMULATOR_PRESENTATION_ACTION_CREATE_WINDOW;
     if (!desired.window_enabled && state->window_actual)
-        return EMULATOR_UI_ACTION_DESTROY_WINDOW;
-    return EMULATOR_UI_ACTION_NONE;
+        return EMULATOR_PRESENTATION_ACTION_DESTROY_WINDOW;
+    return EMULATOR_PRESENTATION_ACTION_NONE;
 }

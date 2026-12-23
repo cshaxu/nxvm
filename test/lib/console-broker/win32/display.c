@@ -285,16 +285,16 @@ static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
         set_supported_viewport(broker->backend->output, &viewport);
         if (round == 0 && !scrolled && rows == 13) {
             fail_resize = 1;
-            lib_test_assert(!console_broker_ensure_text_surface(broker->backend, 80u, 25u));
+            lib_test_assert(!console_broker_ensure_text_surface(broker->backend, 80u, 25u, &actual.dwCursorPosition));
             lib_test_assert(fail_resize == 0);
             ignore_resize = 1;
-            lib_test_assert(!console_broker_ensure_text_surface(broker->backend, 80u, 25u));
+            lib_test_assert(!console_broker_ensure_text_surface(broker->backend, 80u, 25u, &actual.dwCursorPosition));
             lib_test_assert(ignore_resize == 0);
         }
         {
             lib_win32_console_screen_buffer_info raw_before;
             lib_test_assert(lib_win32_get_console_screen_buffer_info(broker->backend->output, &raw_before));
-            lib_test_assert(console_broker_ensure_text_surface(broker->backend, 80u, 25u));
+            lib_test_assert(console_broker_ensure_text_surface(broker->backend, 80u, 25u, &actual.dwCursorPosition));
             lib_test_assert(lib_win32_get_console_screen_buffer_info(broker->backend->output, &actual));
             lib_test_assert(lib_memory_compare(&actual.srWindow, &raw_before.srWindow,
                 sizeof(actual.srWindow)) == 0);

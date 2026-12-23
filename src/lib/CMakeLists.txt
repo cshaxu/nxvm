@@ -57,37 +57,6 @@ add_library(console STATIC console/console.c)
 library_root(console)
 target_link_libraries(console PUBLIC types base)
 
-add_library(kvm-types INTERFACE)
-library_root(kvm-types)
-target_link_libraries(kvm-types INTERFACE types base)
-
-set(LIBRARY_KVM_BASE_SOURCES
-    kvm-base/publisher.c
-    kvm-base/frame_exchange.c
-    kvm-base/component.c
-    kvm-base/hotkey.c
-    kvm-base/input.c
-    kvm-base/mailbox.c)
-add_library(kvm-base STATIC ${LIBRARY_KVM_BASE_SOURCES})
-library_root(kvm-base)
-target_link_libraries(kvm-base PUBLIC types base kvm-types)
-
-add_library(kvm-window STATIC kvm-window/window.c kvm-window/geometry.c kvm-window/render.c kvm-window/motion.c)
-if(WIN32)
-    target_sources(kvm-window PRIVATE kvm-window/worker.c
-        kvm-window/win32/geometry.c kvm-window/win32/input.c
-        kvm-window/win32/mouse.c kvm-window/win32/presentation.c kvm-window/win32/component.c)
-else()
-    target_sources(kvm-window PRIVATE kvm-window/linux/component.c)
-endif()
-library_root(kvm-window)
-target_link_libraries(kvm-window PUBLIC types base kvm-base)
-
-add_library(kvm-console STATIC kvm-console/console.c kvm-console/worker.c)
-target_sources(kvm-console PRIVATE kvm-console/${lib_platform}/component.c)
-library_root(kvm-console)
-target_link_libraries(kvm-console PUBLIC types base console kvm-base)
-
 add_library(console-broker STATIC console-broker/console.c console-broker/input.c)
 if(WIN32)
     target_sources(console-broker PRIVATE console-broker/win32/console.c
@@ -97,6 +66,17 @@ else()
 endif()
 library_root(console-broker)
 target_link_libraries(console-broker PUBLIC types base console)
+
+if(WIN32)
+    target_link_libraries(console-broker PRIVATE user32)
+else()
+    find_package(Threads REQUIRED)
+    target_link_libraries(base PRIVATE Threads::Threads)
+endif()
+
+if(LIB_CONSOLE_ONLY)
+    return()
+endif()
 
 add_library(storage STATIC storage/file.c storage/medium.c storage/${lib_platform}/file.c)
 library_root(storage)
@@ -115,18 +95,13 @@ target_link_libraries(audio-midi PUBLIC types)
 if(WIN32)
     target_link_libraries(audio-pcm PRIVATE ole32)
     target_link_libraries(audio-midi PRIVATE winmm)
-    target_link_libraries(kvm-window PRIVATE user32 gdi32)
-    target_link_libraries(console-broker PRIVATE user32)
-else()
-    find_package(Threads REQUIRED)
-    target_link_libraries(base PRIVATE Threads::Threads)
 endif()
 
 # This build-only aggregate does not create a library-root dependency. Each
 # peer root remains independently compilable and names its exact dependencies.
 add_library(lib-neutral-corpus INTERFACE)
 target_link_libraries(lib-neutral-corpus INTERFACE
-    types base console console-broker storage audio-pcm audio-midi kvm-types kvm-base kvm-window kvm-console)
+    types base console console-broker storage audio-pcm audio-midi)
 
 add_custom_target(lib-verify-manifest
     COMMAND "${CMAKE_COMMAND}" -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_LIST_DIR}

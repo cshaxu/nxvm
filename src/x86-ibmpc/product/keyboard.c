@@ -9,7 +9,7 @@ lib_bool x86_ibmpc_product_keyboard_deliver_input(void *context, const kvm_input
 
 typedef struct {
     lib_u32 scan;
-    base_key key;
+    lib_key key;
     lib_bool pressed;
 } key_transition;
 
@@ -21,7 +21,7 @@ static lib_bool send_keys(const key_transition *keys, lib_size count, kvm_input_
         kvm_input_event event = { .type = KVM_EVENT_KEY };
         event.data.key.scan_code = keys[i].scan & 0xffu;
         event.data.key.key = keys[i].key;
-        event.data.key.flags = (keys[i].scan & 0x0100u) ? BASE_KEY_FLAG_EXTENDED : 0u;
+        event.data.key.flags = (keys[i].scan & 0x0100u) ? LIB_KEY_FLAG_EXTENDED : 0u;
         event.data.key.pressed = keys[i].pressed;
         if (!sink(context, &event)) return LIB_FALSE;
     }
@@ -31,7 +31,7 @@ static lib_bool send_keys(const key_transition *keys, lib_size count, kvm_input_
 lib_bool x86_ibmpc_product_keyboard_release_ctrl_alt(kvm_input_sink sink, void *context)
 {
     static const key_transition keys[] = {
-        { 0x1d, BASE_KEY_CONTROL, LIB_FALSE }, { 0x38, BASE_KEY_ALT, LIB_FALSE }
+        { 0x1d, LIB_KEY_CONTROL, LIB_FALSE }, { 0x38, LIB_KEY_ALT, LIB_FALSE }
     };
     return send_keys(keys, sizeof(keys) / sizeof(keys[0]), sink, context);
 }
@@ -39,9 +39,9 @@ lib_bool x86_ibmpc_product_keyboard_release_ctrl_alt(kvm_input_sink sink, void *
 lib_bool x86_ibmpc_product_keyboard_submit_ctrl_alt_del(kvm_input_sink sink, void *context)
 {
     static const key_transition keys[] = {
-        { 0x1d, BASE_KEY_CONTROL, LIB_TRUE }, { 0x38, BASE_KEY_ALT, LIB_TRUE },
-        { 0x153, BASE_KEY_DELETE, LIB_TRUE }, { 0x153, BASE_KEY_DELETE, LIB_FALSE },
-        { 0x38, BASE_KEY_ALT, LIB_FALSE }, { 0x1d, BASE_KEY_CONTROL, LIB_FALSE }
+        { 0x1d, LIB_KEY_CONTROL, LIB_TRUE }, { 0x38, LIB_KEY_ALT, LIB_TRUE },
+        { 0x153, LIB_KEY_DELETE, LIB_TRUE }, { 0x153, LIB_KEY_DELETE, LIB_FALSE },
+        { 0x38, LIB_KEY_ALT, LIB_FALSE }, { 0x1d, LIB_KEY_CONTROL, LIB_FALSE }
     };
     return send_keys(keys, sizeof(keys) / sizeof(keys[0]), sink, context);
 }
@@ -49,8 +49,8 @@ lib_bool x86_ibmpc_product_keyboard_submit_ctrl_alt_del(kvm_input_sink sink, voi
 static lib_bool x86_ibmpc_product_keyboard_submit_alt_tab(kvm_input_sink sink, void *context)
 {
     static const key_transition keys[] = {
-        { 0x38, BASE_KEY_ALT, LIB_TRUE }, { 0x0fu, BASE_KEY_TAB, LIB_TRUE },
-        { 0x0fu, BASE_KEY_TAB, LIB_FALSE }, { 0x38, BASE_KEY_ALT, LIB_FALSE }
+        { 0x38, LIB_KEY_ALT, LIB_TRUE }, { 0x0fu, LIB_KEY_TAB, LIB_TRUE },
+        { 0x0fu, LIB_KEY_TAB, LIB_FALSE }, { 0x38, LIB_KEY_ALT, LIB_FALSE }
     };
     return x86_ibmpc_product_keyboard_release_ctrl_alt(sink, context) &&
         send_keys(keys, sizeof(keys) / sizeof(keys[0]), sink, context);
@@ -64,10 +64,6 @@ lib_bool x86_ibmpc_product_keyboard_handle_hotkey(emulator_machine *machine,
     *out_result = (emulator_session_command_result) { 0 };
     if (identifier == LIB_NULL) return LIB_FALSE;
     name = (const char *)identifier;
-    if (lib_text_compare(name, "release-window-mouse") == 0) {
-        out_result->release_window_mouse = LIB_TRUE;
-        return LIB_TRUE;
-    }
     if (lib_text_compare(name, "pause-toggle") == 0) return LIB_FALSE;
     if (state != EMULATOR_SESSION_MACHINE_RUNNING) return LIB_TRUE;
     if (lib_text_compare(name, "send-ctrl-alt-del") == 0)

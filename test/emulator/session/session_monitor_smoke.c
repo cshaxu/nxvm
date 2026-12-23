@@ -3,7 +3,7 @@
 #include "lib/types/test_interface.h"
 #include "lib/base/text_interface.h"
 #include "emulator/session/session_interface.h"
-#include "emulator/ui/ui_interface.h"
+#include "emulator/session/presentation_interface.h"
 #include "emulator/session/control.h"
 
 static lib_u32 requests, prompts, notices, cancellations, commands, runtime_notices;
@@ -43,7 +43,7 @@ static lib_bool take_event(emulator_session_queue *queue, emulator_session_event
     return emulator_session_queue_take(queue, event, timeout_ms);
 }
 static lib_u32 run(const emulator_machine *m) { (void)m; return 1; }
-lib_bool emulator_ui_read_presentation(emulator_ui *ui, lib_u32 g, lib_u32 *s,
+lib_bool emulator_presentation_observe(emulator_presentation *ui, lib_u32 g, lib_u32 *s,
     lib_bool *graphics)
 { (void)ui; (void)g; (void)s; (void)graphics; return LIB_FALSE; }
 static lib_u32 lifecycle_calls[EMULATOR_SESSION_REQUEST_RESET + 1u];
@@ -71,10 +71,10 @@ static lib_bool machine_request(emulator_machine *m, emulator_session_request re
 #undef emulator_session_queue_initialize
 
 static emulator_session *active;
-lib_status emulator_ui_cancel_monitor_line(emulator_ui *ui, lib_bool *out_completed)
+lib_status emulator_presentation_cancel_monitor_line(emulator_presentation *ui, lib_bool *out_completed)
 { (void)ui; ++cancellations; *out_completed = completed;
   return fail_cancel ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK; }
-lib_status emulator_ui_write_monitor(emulator_ui *ui, const char *text)
+lib_status emulator_presentation_write_monitor(emulator_presentation *ui, const char *text)
 {
     (void)ui;
     if (!base_text_utf8_valid(text)) return LIB_STATUS_INVALID_ARGUMENT;
@@ -88,7 +88,7 @@ lib_status emulator_ui_write_monitor(emulator_ui *ui, const char *text)
     else if (lib_text_compare(text, "notice") == 0) ++notices;
     return LIB_STATUS_OK;
 }
-lib_status emulator_ui_request_monitor_line(emulator_ui *ui)
+lib_status emulator_presentation_request_monitor_line(emulator_presentation *ui)
 {
     (void)ui; ++requests;
     if (exit_on_request) {
@@ -98,14 +98,17 @@ lib_status emulator_ui_request_monitor_line(emulator_ui *ui)
     }
     return fail_request ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
-const emulator_ui_selection *emulator_ui_get_selection(const emulator_ui *ui)
+kvm_session *emulator_presentation_kvm(const emulator_presentation *ui)
+{ return (kvm_session *)ui; }
+
+const kvm_session_selection *kvm_session_get_selection(const kvm_session *ui)
 {
-    static emulator_ui_selection selection;
+    static kvm_session_selection selection;
     (void)ui;
     return &selection;
 }
 
-lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
+lib_status kvm_session_handle_hotkey(kvm_session *ui,
     const kvm_input_event *event, lib_bool *handled)
 {
     (void)ui;
@@ -114,18 +117,16 @@ lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
     return LIB_STATUS_OK;
 }
 
-void emulator_ui_set_run_generation(emulator_ui *ui, lib_u32 generation)
+void emulator_presentation_set_run_generation(emulator_presentation *ui, lib_u32 generation)
 { (void)ui; lib_test_assert(generation == 1); }
-lib_status emulator_ui_apply_action(emulator_ui *ui, emulator_ui_action a, emulator_ui_state s)
+lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulator_presentation_action a, emulator_session_machine_state s)
 { (void)ui; (void)a; (void)s; return LIB_STATUS_OK; }
-lib_status emulator_ui_set_state(emulator_ui *ui, emulator_ui_state s)
+lib_status emulator_presentation_set_state(emulator_presentation *ui, emulator_session_machine_state s)
 { (void)ui; (void)s; return LIB_STATUS_OK; }
-lib_bool emulator_ui_take_viewport(emulator_ui *ui, lib_u64 source_identity,
+lib_bool kvm_session_take_viewport(kvm_session *ui, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 { (void)ui; (void)source_identity; (void)out_viewport; return LIB_FALSE; }
-lib_status emulator_ui_release_window_mouse(emulator_ui *ui)
-{ (void)ui; return LIB_STATUS_OK; }
-lib_status emulator_ui_publish_frame(emulator_ui *ui, lib_bool graphics, lib_u32 sequence,
+lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bool graphics, lib_u32 sequence,
     lib_bool w, lib_bool c, lib_bool status)
 { (void)graphics; (void)sequence; (void)ui; (void)w; (void)c; (void)status; return LIB_STATUS_OK; }
 static void opened(void *p, emulator_session_command_result *out)
@@ -194,64 +195,64 @@ static void public_session_contract(void)
     lib_test_assert(session_allocations == session_releases + 1u && session->machine == options.machine &&
         session->state.selection == LIB_NULL && session->ui == LIB_NULL);
     lib_test_assert(!emulator_session_run(session) && !emulator_session_run(LIB_NULL));
-    lib_test_assert(emulator_session_bind_ui(LIB_NULL, (emulator_ui *)&options) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_session_bind_ui(session, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_session_bind_ui(session, (emulator_ui *)&options) == LIB_STATUS_OK);
-    lib_test_assert(emulator_session_bind_ui(session, (emulator_ui *)session) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(session->ui == (emulator_ui *)&options);
+    lib_test_assert(emulator_session_bind_presentation(LIB_NULL, (emulator_presentation *)&options) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(emulator_session_bind_presentation(session, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(emulator_session_bind_presentation(session, (emulator_presentation *)&options) == LIB_STATUS_OK);
+    lib_test_assert(emulator_session_bind_presentation(session, (emulator_presentation *)session) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(session->ui == (emulator_presentation *)&options);
 
-    emulator_ui_event input = { .run_generation = 1u };
+    emulator_presentation_event input = { .run_generation = 1u };
     emulator_session_event taken;
-    lib_test_assert(!emulator_session_enqueue_ui_event(LIB_NULL, &input));
-    lib_test_assert(!emulator_session_enqueue_ui_event(session, LIB_NULL));
-    input.kind = (emulator_ui_event_kind)99;
-    lib_test_assert(!emulator_session_enqueue_ui_event(session, &input) && session->queue.count == 0u);
-    input.kind = EMULATOR_UI_EVENT_KVM_INPUT;
+    lib_test_assert(!emulator_session_enqueue_presentation_event(LIB_NULL, &input));
+    lib_test_assert(!emulator_session_enqueue_presentation_event(session, LIB_NULL));
+    input.kind = (emulator_presentation_event_kind)99;
+    lib_test_assert(!emulator_session_enqueue_presentation_event(session, &input) && session->queue.count == 0u);
+    input.kind = EMULATOR_PRESENTATION_EVENT_KVM_INPUT;
     input.value.kvm.type = KVM_EVENT_TEXT;
     input.value.kvm.data.text.scalar = 'X';
-    lib_test_assert(emulator_session_enqueue_ui_event(session, &input));
+    lib_test_assert(emulator_session_enqueue_presentation_event(session, &input));
     input.value.kvm.data.text.scalar = 'Y';
     lib_test_assert(emulator_session_queue_take(&session->queue, &taken, 0u));
     lib_test_assert(taken.kind == EMULATOR_SESSION_EVENT_KVM_INPUT &&
         taken.run_generation == 1u && taken.value.kvm.data.text.scalar == 'X');
-    input = (emulator_ui_event){ .kind = EMULATOR_UI_EVENT_MONITOR_LINE,
+    input = (emulator_presentation_event){ .kind = EMULATOR_PRESENTATION_EVENT_MONITOR_LINE,
         .monitor_line_rejected = LIB_TRUE };
     lib_memory_copy(input.value.line.text, "abc", 4u);
     input.value.line.length = 3u;
-    lib_test_assert(emulator_session_enqueue_ui_event(session, &input));
+    lib_test_assert(emulator_session_enqueue_presentation_event(session, &input));
     input.value.line.text[0] = 'z';
     lib_test_assert(emulator_session_queue_take(&session->queue, &taken, 0u));
     lib_test_assert(taken.kind == EMULATOR_SESSION_EVENT_MONITOR_LINE && taken.monitor_line_rejected &&
         taken.value.line.length == 3u && lib_text_compare(taken.value.line.text, "abc") == 0);
     for (lib_u32 component = 0u; component < 2u; ++component) {
-        input = (emulator_ui_event){ .kind = EMULATOR_UI_EVENT_COMPONENT_COMPLETED,
+        input = (emulator_presentation_event){ .kind = EMULATOR_PRESENTATION_EVENT_COMPONENT_COMPLETED,
             .run_generation = 7u };
         input.value.component.component = component == 0u ?
-            EMULATOR_UI_COMPONENT_WINDOW : EMULATOR_UI_COMPONENT_VM_CONSOLE;
+            EMULATOR_PRESENTATION_COMPONENT_WINDOW : EMULATOR_PRESENTATION_COMPONENT_VM_CONSOLE;
         input.value.component.exists = LIB_TRUE;
-        lib_test_assert(emulator_session_enqueue_ui_event(session, &input));
+        lib_test_assert(emulator_session_enqueue_presentation_event(session, &input));
         lib_test_assert(emulator_session_queue_take(&session->queue, &taken, 0u));
         lib_test_assert(taken.kind == EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED &&
             taken.run_generation == 7u && taken.value.component.exists &&
             taken.value.component.component == (component == 0u ?
                 EMULATOR_SESSION_EVENT_COMPONENT_WINDOW : EMULATOR_SESSION_EVENT_COMPONENT_VM_CONSOLE));
     }
-    input = (emulator_ui_event){ .kind = EMULATOR_UI_EVENT_BROKER_COMPLETED, .run_generation = 8u };
+    input = (emulator_presentation_event){ .kind = EMULATOR_PRESENTATION_EVENT_BROKER_COMPLETED, .run_generation = 8u };
     input.value.broker_vm_console_current = LIB_TRUE;
-    lib_test_assert(emulator_session_enqueue_ui_event(session, &input));
+    lib_test_assert(emulator_session_enqueue_presentation_event(session, &input));
     lib_test_assert(emulator_session_queue_take(&session->queue, &taken, 0u));
     lib_test_assert(taken.kind == EMULATOR_SESSION_EVENT_BROKER_COMPLETED &&
         taken.run_generation == 8u && taken.value.broker_vm_console_current);
-    input = (emulator_ui_event){ .kind = EMULATOR_UI_EVENT_KVM_DELIVERY_FAILED, .run_generation = 9u };
+    input = (emulator_presentation_event){ .kind = EMULATOR_PRESENTATION_EVENT_KVM_DELIVERY_FAILED, .run_generation = 9u };
     input.value.delivery_failure.source_identity = 12u;
     input.value.delivery_failure.status = LIB_STATUS_IO_ERROR;
-    lib_test_assert(emulator_session_enqueue_ui_event(session, &input));
+    lib_test_assert(emulator_session_enqueue_presentation_event(session, &input));
     lib_test_assert(emulator_session_queue_take(&session->queue, &taken, 0u));
     lib_test_assert(taken.kind == EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED &&
         taken.run_generation == 9u && taken.value.delivery_failure.source_identity == 12u &&
         taken.value.delivery_failure.status == LIB_STATUS_IO_ERROR);
-    input = (emulator_ui_event){ .kind = EMULATOR_UI_EVENT_CONSOLE_FAILED };
-    lib_test_assert(emulator_session_enqueue_ui_event(session, &input));
+    input = (emulator_presentation_event){ .kind = EMULATOR_PRESENTATION_EVENT_CONSOLE_FAILED };
+    lib_test_assert(emulator_session_enqueue_presentation_event(session, &input));
     lib_test_assert(emulator_session_queue_take(&session->queue, &taken, 0u));
     lib_test_assert(taken.kind == EMULATOR_SESSION_EVENT_CONSOLE_FAILED);
     lib_test_assert(!emulator_session_enqueue_runtime_completed(LIB_NULL, EMULATOR_SESSION_MACHINE_PAUSED, 1u));
@@ -342,13 +343,13 @@ int main(void)
 
         active = &initial;
         initial.machine = (emulator_machine *)&initial;
-        initial.ui = (emulator_ui *)&initial;
+        initial.ui = (emulator_presentation *)&initial;
         initial.command.note_runtime = runtime;
         initial.command.open = opened;
         initial.command.reject_line = rejected;
         initial.command.submit_line = submitted;
         lib_test_assert(emulator_session_queue_initialize(&initial.queue));
-        emulator_session_state_initialize(&initial.state, &(emulator_ui_selection){ EMULATOR_UI_CONSOLE }, 1);
+        emulator_session_state_initialize(&initial.state, &(kvm_session_selection){ KVM_SESSION_CONSOLE }, 1);
         runtime_notices = 0u;
         lib_test_assert(emulator_session_process_completed(&initial, &initial_event));
         lib_test_assert(initial.state.monitor_actual == EMULATOR_SESSION_MACHINE_STOPPED &&
@@ -365,12 +366,12 @@ int main(void)
     emulator_session_command_result notice = {0};
     active = &s;
     runtime_notices = 0u;
-    s.machine = (emulator_machine *)&s; s.ui = (emulator_ui *)&s;
+    s.machine = (emulator_machine *)&s; s.ui = (emulator_presentation *)&s;
     s.command.note_runtime = runtime;
     s.command.open = opened; s.command.reject_line = rejected;
     s.command.submit_line = submitted;
     lib_test_assert(emulator_session_queue_initialize(&s.queue));
-    emulator_session_state_initialize(&s.state, &(emulator_ui_selection){ EMULATOR_UI_WINDOW }, 1);
+    emulator_session_state_initialize(&s.state, &(kvm_session_selection){ KVM_SESSION_WINDOW }, 1);
     emulator_session_state_note_runtime(&s.state, EMULATOR_SESSION_MACHINE_RUNNING);
     emulator_session_state_note_window(&s.state, 1);
     s.prompt_due = LIB_TRUE;

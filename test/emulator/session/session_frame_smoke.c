@@ -1,7 +1,7 @@
 #include "lib/types/test_interface.h"
-#include "lib/kvm-types/frame_interface.h"
+#include "kvm/types/frame_interface.h"
 #include "emulator/session/session_interface.h"
-#include "emulator/ui/ui_interface.h"
+#include "emulator/session/presentation_interface.h"
 
 static kvm_window_frame published;
 static lib_bool publication_ready;
@@ -10,10 +10,10 @@ static lib_u32 delivered_sequence;
 static lib_bool delivered_graphics, delivered_status;
 static lib_u32 fake_run(const emulator_machine *machine)
 { (void)machine; return current_run; }
-lib_bool emulator_ui_read_presentation(emulator_ui *ui, lib_u32 run,
+lib_bool emulator_presentation_observe(emulator_presentation *ui, lib_u32 run,
     lib_u32 *sequence, lib_bool *graphics)
 {
-    lib_test_assert(ui == (emulator_ui *)&published);
+    lib_test_assert(ui == (emulator_presentation *)&published);
     ++copies;
     if (!publication_ready || run != published_run) return LIB_FALSE;
     *sequence = published.sequence;
@@ -27,16 +27,19 @@ lib_bool emulator_ui_read_presentation(emulator_ui *ui, lib_u32 run,
 #include "emulator/session/session.c"
 #undef emulator_machine_run_generation
 
-const emulator_ui_selection *emulator_ui_get_selection(const emulator_ui *ui)
+kvm_session *emulator_presentation_kvm(const emulator_presentation *ui)
+{ return (kvm_session *)ui; }
+
+const kvm_session_selection *kvm_session_get_selection(const kvm_session *ui)
 {
-    static emulator_ui_selection selection;
+    static kvm_session_selection selection;
     (void)ui;
     return &selection;
 }
 
 static lib_status hotkey_status;
 
-lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
+lib_status kvm_session_handle_hotkey(kvm_session *ui,
     const kvm_input_event *event, lib_bool *handled)
 {
     (void)ui;
@@ -45,24 +48,22 @@ lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
     return hotkey_status;
 }
 
-void emulator_ui_set_run_generation(emulator_ui *ui, lib_u32 run)
+void emulator_presentation_set_run_generation(emulator_presentation *ui, lib_u32 run)
 { (void)ui; lib_test_assert(run == current_run); }
-lib_status emulator_ui_apply_action(emulator_ui *ui, emulator_ui_action action, emulator_ui_state state)
+lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulator_presentation_action action, emulator_session_machine_state state)
 { (void)ui; (void)action; (void)state; return LIB_STATUS_OK; }
-lib_status emulator_ui_set_state(emulator_ui *ui, emulator_ui_state state)
+lib_status emulator_presentation_set_state(emulator_presentation *ui, emulator_session_machine_state state)
 { (void)ui; (void)state; return LIB_STATUS_OK; }
-lib_status emulator_ui_write_monitor(emulator_ui *ui, const char *text)
+lib_status emulator_presentation_write_monitor(emulator_presentation *ui, const char *text)
 { (void)ui; (void)text; return LIB_STATUS_OK; }
-lib_status emulator_ui_request_monitor_line(emulator_ui *ui)
+lib_status emulator_presentation_request_monitor_line(emulator_presentation *ui)
 { (void)ui; return LIB_STATUS_OK; }
-lib_status emulator_ui_cancel_monitor_line(emulator_ui *ui, lib_bool *out_completed)
+lib_status emulator_presentation_cancel_monitor_line(emulator_presentation *ui, lib_bool *out_completed)
 { (void)ui; *out_completed = LIB_FALSE; return LIB_STATUS_OK; }
-lib_status emulator_ui_release_window_mouse(emulator_ui *ui)
-{ (void)ui; return LIB_STATUS_OK; }
-lib_status emulator_ui_publish_frame(emulator_ui *ui, lib_bool graphics, lib_u32 sequence,
+lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bool graphics, lib_u32 sequence,
     lib_bool window, lib_bool console, lib_bool status)
 {
-    lib_test_assert(ui == (emulator_ui *)&published);
+    lib_test_assert(ui == (emulator_presentation *)&published);
     const kvm_window_frame *frame = &published;
     lib_test_assert(graphics == (frame->graphics != LIB_NULL));
     /* An old Window can remain actual until its queued destruction completion;
@@ -79,7 +80,7 @@ lib_status emulator_ui_publish_frame(emulator_ui *ui, lib_bool graphics, lib_u32
     delivered_status = status;
     return LIB_STATUS_OK;
 }
-lib_bool emulator_ui_take_viewport(emulator_ui *ui, lib_u64 source_identity,
+lib_bool kvm_session_take_viewport(kvm_session *ui, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 {
     (void)ui;
@@ -138,8 +139,8 @@ int main(void)
         == LIB_STATUS_INVALID_ARGUMENT && output == LIB_NULL);
     /* Opaque handles are never dereferenced by the fakes. */
     session.machine = (emulator_machine *)&current_run;
-    session.ui = (emulator_ui *)&published;
-    emulator_session_state_initialize(&session.state, &(emulator_ui_selection){ EMULATOR_UI_CONSOLE }, 0);
+    session.ui = (emulator_presentation *)&published;
+    emulator_session_state_initialize(&session.state, &(kvm_session_selection){ KVM_SESSION_CONSOLE }, 0);
     emulator_session_state_note_runtime(&session.state, EMULATOR_SESSION_MACHINE_RUNNING);
     emulator_session_state_note_vm_console(&session.state, 1);
     emulator_session_state_note_current_console(&session.state, 1);
@@ -156,7 +157,7 @@ int main(void)
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(copies == 1u && session.state.observed_frame_sequence == 3u);
     lib_test_assert(session.state.graphics_actual);
-    lib_test_assert(session.state.in_flight == EMULATOR_UI_ACTION_CREATE_WINDOW);
+    lib_test_assert(session.state.in_flight == EMULATOR_PRESENTATION_ACTION_CREATE_WINDOW);
     lib_test_assert(deliveries == 0u); /* Wait for component completion before publishing. */
     event.kind = EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED;
     event.value.component.component = EMULATOR_SESSION_EVENT_COMPONENT_WINDOW;
@@ -187,7 +188,7 @@ int main(void)
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(session.state.observed_frame_sequence == 5u &&
         !session.state.graphics_actual);
-    lib_test_assert(session.state.in_flight == EMULATOR_UI_ACTION_DESTROY_WINDOW);
+    lib_test_assert(session.state.in_flight == EMULATOR_PRESENTATION_ACTION_DESTROY_WINDOW);
     event.kind = EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED;
     event.value.component.component = EMULATOR_SESSION_EVENT_COMPONENT_WINDOW;
     event.value.component.exists = 0;
@@ -196,7 +197,7 @@ int main(void)
     /* First consumption may already be near wrap; zero is never a frame. */
     {
         emulator_session_state state;
-        emulator_session_state_initialize(&state, &(emulator_ui_selection){ EMULATOR_UI_WINDOW }, 1);
+        emulator_session_state_initialize(&state, &(kvm_session_selection){ KVM_SESSION_WINDOW }, 1);
         lib_test_assert(!emulator_session_state_note_frame(&state, 0u, 1));
         lib_test_assert(emulator_session_state_note_frame(&state, LIB_UINT32_MAX, 0));
         lib_test_assert(emulator_session_state_note_frame(&state, 1u, 1));

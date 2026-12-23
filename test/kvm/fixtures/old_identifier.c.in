@@ -1,0 +1,4 @@
+void ui_legacy(void)
+#include "lib/kvm-types/event_interface.h"
+emulator_kvm_create
+#include "emulator/kvm/kvm_interface.h"

@@ -3,7 +3,7 @@
 
 #include "lib/base/sync_interface.h"
 #include "lib/console/console_interface.h"
-#include "lib/kvm-types/event_interface.h"
+#include "kvm/types/event_interface.h"
 #include "emulator/session/session_interface.h"
 
 typedef enum emulator_session_event_kind {
@@ -55,6 +55,8 @@ typedef struct emulator_session_queue {
     lib_size capacity;
     kvm_input_event pressed[EMULATOR_SESSION_EVENT_PRESSED_CAPACITY];
     lib_size pressed_count;
+    lib_bool window_live; /* Producer side, protected by the FIFO lock. */
+    lib_u64 mouse_drag; /* Sole consumer's held-button source. */
     emulator_session_event faults[2];
     lib_bool fault_pending[2];
 } emulator_session_queue;
@@ -63,7 +65,7 @@ typedef struct emulator_session_queue {
 lib_bool emulator_session_queue_initialize(emulator_session_queue *queue);
 void emulator_session_queue_dispose(emulator_session_queue *queue);
 lib_bool emulator_session_queue_push_kvm_for_run(emulator_session_queue *queue,
-    const kvm_input_event *event, lib_u32 run_generation);
+    const kvm_input_event *event, lib_u32 run_generation, lib_bool from_console);
 lib_bool emulator_session_queue_push_monitor_line(emulator_session_queue *queue,
     const lib_console_line *line, lib_bool rejected);
 lib_bool emulator_session_queue_push_console_failed(emulator_session_queue *queue);
@@ -86,6 +88,9 @@ lib_bool emulator_session_accept_kvm_event(const emulator_session_event *event,
     lib_u32 current_run_generation, emulator_session_machine_state runtime_state);
 typedef lib_bool (*emulator_session_input_sink)(void *context,
     const kvm_input_event *event);
+lib_bool emulator_session_release_mouse(emulator_session_queue *queue,
+    emulator_session_machine_state runtime_state, emulator_session_input_sink sink,
+    void *sink_context);
 lib_bool emulator_session_dispatch_input(emulator_session_queue *queue, const kvm_input_event *event,
     emulator_session_machine_state runtime_state, emulator_session_input_sink sink,
     void *sink_context);

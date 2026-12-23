@@ -20,8 +20,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/support/register.cmake")
 
 # Flat tracked inputs; only the disposable negative corpus needs owner paths.
 foreach(fixture IN ITEMS "dag/console-broker/forbidden_include.c"
-        "relative/console-broker/forbidden_relative_include.c"
-        "control/kvm-base/control.h" "naming/old_identifier.c")
+        "relative/console-broker/forbidden_relative_include.c")
     get_filename_component(name "${fixture}" NAME)
     configure_file("fixtures/${name}.in" "fixtures/${fixture}" COPYONLY)
 endforeach()
@@ -61,20 +60,8 @@ shared_register_test(lib audio/midi/linux/output audio-midi)
 shared_register_test(lib integration/native_midi_output audio-midi)
 set_property(TEST lib.integration/native_midi_output APPEND PROPERTY LABELS native_audio)
 set_property(TEST lib.integration/native_midi_output PROPERTY RESOURCE_LOCK native_midi)
-shared_register_test(lib kvm-base/kvm_component_contract kvm-base)
-shared_register_test(lib kvm-base/kvm_mailbox_selection kvm-base)
-shared_register_test(lib kvm-base/frame_exchange kvm-base)
-shared_register_test(lib kvm-base/publisher kvm-base)
-shared_register_test(lib kvm-base/text_cursor kvm-base)
-shared_register_test(lib kvm-window/kvm_frame_copy kvm-window)
-shared_register_test(lib kvm-window/window_failure_output kvm-window)
-shared_register_test(lib kvm-console/text_frame_contract kvm-console)
-shared_register_test(lib kvm-console/console_failure_output kvm-console)
 shared_register_test(lib console-broker/broker_failure_output console-broker)
 shared_register_test(lib console-broker/linux/console types)
-shared_register_test(lib kvm-base/hotkey_policy kvm-base)
-shared_register_test(lib kvm-base/input_delivery kvm-base)
-shared_register_test(lib kvm-window/geometry kvm-window)
 shared_register_test(lib base/linux/sync types)
 shared_register_test(lib storage/linux/file types base)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -83,60 +70,26 @@ endif()
 shared_register_test(lib base/linux/keyboard_decode base)
 shared_register_test(lib base/linux/clock_failure types)
 shared_register_test(lib audio/pcm/linux/stream audio-pcm)
-shared_register_test(lib kvm-console/linux/component kvm-console)
-shared_register_test(lib kvm-window/linux/component kvm-window)
 
 if(WIN32)
     shared_register_test(lib storage/win32/file storage)
     shared_register_test(lib audio/pcm/win32/stream types base)
     shared_register_test(lib audio/midi/win32/output audio-midi)
     shared_register_test(lib console/lib_console_event_gate console)
-    shared_register_test(lib kvm-base/kvm_frame_lock kvm-base)
     shared_register_test(lib console-broker/console_broker console)
     shared_register_test(lib base/win32/clock_failure types)
-    shared_register_test(lib kvm-window/win32/modifier_state types user32)
     shared_register_test(lib base/win32/keyboard_layout base user32)
     # Supply the Linux adapter before the Windows base archive resolves its platform hooks.
     target_sources(lib-test-base-linux-keyboard_decode PRIVATE "${LIB_ROOT}/base/linux/input.c")
     shared_register_test(lib base/win32/keyboard_decode base)
-    shared_register_test(lib kvm-window/kvm_leaf_control_capacity kvm-window)
-    shared_register_test(lib kvm-console/win32/kvm_console_retirement_barrier kvm-console)
-    foreach(probe IN ITEMS kvm-window/kvm_frame_damage_mouse integration/kvm_window_retirement
-            integration/kvm_window_modal kvm-window/win32/kvm_input_admission
-            kvm-window/win32/window_keyboard_lifetime)
-        shared_register_test(lib ${probe} kvm-window)
-    endforeach()
     foreach(probe IN ITEMS console-broker/win32/console_broker_reader_failure
-            integration/console_broker_display
             console-broker/win32/broker_blocking_gate console-broker/win32/console)
         shared_register_test(lib ${probe} console-broker)
     endforeach()
     shared_register_test(lib console/console_blocking_gate console)
-    target_sources(lib-test-integration-kvm_window_retirement PRIVATE kvm-window/win32/retirement.c)
-    target_sources(lib-test-integration-console_broker_display PRIVATE console-broker/win32/display.c)
-    target_link_libraries(lib-test-integration-console_broker_display PRIVATE kvm-console)
     shared_register_test(lib base/win32/sync base)
-    shared_register_test(lib kvm-base/kvm_keyboard_lifetime kvm-base)
-    shared_register_test(lib kvm-console/win32/console_keyboard_lifetime kvm-console)
-    add_library(kvm-test-keyboard OBJECT kvm-base/keyboard_layout.c "${LIB_ROOT}/kvm-base/input.c")
-    target_link_libraries(kvm-test-keyboard PRIVATE kvm-base)
-    target_compile_definitions(kvm-test-keyboard PRIVATE base_keyboard_map_scalar=test_keyboard_map_scalar)
-    foreach(target IN ITEMS lib-test-kvm-base-kvm_keyboard_lifetime
-            lib-test-kvm-console-win32-console_keyboard_lifetime
-            lib-test-kvm-window-win32-window_keyboard_lifetime)
-        target_sources(${target} PRIVATE $<TARGET_OBJECTS:kvm-test-keyboard>)
-    endforeach()
-    shared_register_test(lib kvm-console/win32/kvm_shutdown_failure kvm-console FAULT_COUNT 4)
-    shared_register_test(lib kvm-window/win32/kvm_window_capture_contract kvm-window FAULT_COUNT 4)
     shared_register_test(lib audio/pcm/stream types base FAULT_COUNT 1)
     shared_register_test(lib console-broker/win32/console_broker_cancel console-broker FAULT_COUNT 4)
-    # Real native windows/consoles can affect the user's desktop even when hidden.
-    set_property(TEST lib.integration/kvm_window_modal lib.integration/kvm_window_retirement
-        lib.integration/console_broker_display APPEND PROPERTY LABELS desktop)
-    # These tests create real native Console/Window state. Serialize only that
-    # shared desktop resource; independent tests still run concurrently.
-    set_property(TEST lib.integration/kvm_window_modal lib.integration/kvm_window_retirement
-        lib.integration/console_broker_display PROPERTY RESOURCE_LOCK native_desktop)
 endif()
 
 add_test(NAME lib.types-layout
@@ -167,18 +120,9 @@ file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fixtures/unknown/base")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/fixtures/unknown/base/probe.c"
     "#include \"lib/unknown/probe.h\"\n")
 lib_reject_dependency(component-dag-forbidden-include dag
-    "Forbidden component edge: console-broker -> kvm-window")
+    "Forbidden component edge: console-broker -> storage")
 lib_reject_dependency(component-dag-relative-include relative "canonical lib/")
 lib_reject_dependency(component-dag-unknown-include unknown "Unknown component edge: base -> unknown")
-lib_reject_dependency(component-control-ownership control "Window controls belong to kvm-window")
-    add_test(NAME lib.kvm-naming
-        COMMAND "${CMAKE_COMMAND}" -DKVM_NAMING_ROOT:PATH=${LIB_ROOT}
-            -P "${LIB_ROOT}/verify_kvm_naming.cmake")
-    add_test(NAME lib.kvm-naming-forbidden
-        COMMAND "${CMAKE_COMMAND}"
-            -DKVM_NAMING_ROOT:PATH=${CMAKE_CURRENT_BINARY_DIR}/fixtures/naming
-            -DKVM_NAMING_VERIFIER:FILEPATH=${LIB_ROOT}/verify_kvm_naming.cmake
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/kvm_naming_forbidden_smoke.cmake")
 add_test(NAME lib.types-layout-selftest COMMAND "${CMAKE_COMMAND}"
     "-DLIBRARY_ROOT=${LIB_ROOT}" "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/types_layout_selftest.cmake")
@@ -199,9 +143,6 @@ set_tests_properties(
     lib.component-dag-forbidden-include
     lib.component-dag-relative-include
     lib.component-dag-unknown-include
-    lib.kvm-naming
-    lib.component-control-ownership
-    lib.kvm-naming-forbidden
     lib.types-layout-selftest
     lib.test-types-boundary
     lib.test-types-boundary-selftest
@@ -215,6 +156,7 @@ set_tests_properties(lib.test-boundaries-selftest lib.test-types-boundary-selfte
     PROPERTIES TIMEOUT 60)
 
 set_tests_properties(lib.types-layout-selftest PROPERTIES TIMEOUT 180 PROCESSORS 2 COST 30)
+include("${CMAKE_CURRENT_LIST_DIR}/support/verify_links.cmake")
 shared_verify_test_registration(lib)
 
 # One suite-owned build entry for importing products.  CTest registration and
