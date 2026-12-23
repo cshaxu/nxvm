@@ -73,7 +73,7 @@ int main(void)
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &f.running) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &f.paused) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &f.finished) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&machine, &driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, &machine) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, state, &f);
     lib_test_assert(emulator_machine_start(machine));
     lib_test_assert(base_sync_event_wait(f.running, 5000u) == BASE_SYNC_WAIT_SIGNALED);
