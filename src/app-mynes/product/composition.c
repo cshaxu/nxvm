@@ -201,7 +201,7 @@ static lib_status app_composition_configure(void *opaque,
             sizeof(composition->graphics_console_status)) != LIB_STATUS_OK)
         return LIB_STATUS_LIMIT_EXCEEDED;
     out_options->presentation = (emulator_presentation_options){
-        .kvm = {.window_input.hotkeys = hotkeys, .console_input.hotkeys = hotkeys},
+        .kvm = {.window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
         .running_window_title = (const char *)composition->running_window_title,
         .paused_window_title = (const char *)composition->paused_window_title,
         .graphics_console_status_text = (const char *)composition->graphics_console_status};

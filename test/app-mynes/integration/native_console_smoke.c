@@ -280,7 +280,7 @@ int main(void)
         &(kvm_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
     session_options.presentation = (emulator_presentation_options){
         .publisher = &publisher,
-        .kvm = {.window_input.hotkeys = hotkeys, .console_input.hotkeys = hotkeys},
+        .kvm = {.window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
         .running_window_title = "MyNes native Console smoke (Running)",
         .paused_window_title = "MyNes native Console smoke (Paused)",
         .graphics_console_status_text = "NES video requires a window."};
