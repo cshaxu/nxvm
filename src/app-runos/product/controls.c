@@ -119,7 +119,7 @@ lib_status runos_configure_ui(void *context, emulator_ui_options *out)
     out->running_window_title = "RunOS";
     out->paused_window_title = "RunOS (paused)";
     const lib_i32 header = lib_c_snprintf(window_help, sizeof(window_help),
-        "RunOS\n\nBuilt on %s\n\n", runos_build_timestamp);
+        "%s\n\nBuilt on %s\n\n", runos_identity.banner, runos_identity.build_timestamp);
     if (header < 0 || (lib_size)header >= sizeof(window_help)) return LIB_STATUS_LIMIT_EXCEEDED;
     lib_size used = (lib_size)header;
     hotkey_help = window_help + used;

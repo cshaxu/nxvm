@@ -11,7 +11,10 @@
 #include "../machine/probe_interface.h"
 #include "../machine/session_interface.h"
 
-const char runos_build_timestamp[] = __DATE__ " " __TIME__;
+const struct runos_product_identity runos_identity = {
+    .banner = "RunOS 0.1.0018",
+    .build_timestamp = __DATE__ " " __TIME__
+};
 
 static lib_status bind_host(void *context, emulator_machine *host)
 {
@@ -46,8 +49,8 @@ static lib_status interactive(runos_engine *engine, emulator_machine_driver driv
 {
     engine->display.chip.workspace = workspace();
     const emulator_product_definition product = {
-        .build_timestamp = runos_build_timestamp,
-        .banner = "RunOS 0.1.0018",
+        .build_timestamp = runos_identity.build_timestamp,
+        .banner = runos_identity.banner,
         .machine = {.machine = engine, .driver = driver, .bind = bind_host, .destroy = release_host},
         .context = engine,
         .configure_control = runos_configure_control,
@@ -110,7 +113,7 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool
             if (status != LIB_STATUS_OK) disk_failure(path, status);
         }
         if (status == LIB_STATUS_OK) {
-            if (!native) lib_c_printf("RunOS 0.1.0018 | WHP x64 preview | 128 MiB | Console\n");
+            if (!native) lib_c_printf("%s | WHP x64 preview | 128 MiB | Console\n", runos_identity.banner);
             if (!native && media)
                 lib_c_printf("%s VHD: %u sectors x 512 bytes | Primary IDE PIO + bus master\n",
                     mode == LIB_STORAGE_MEDIUM_DIRECT ? "Direct - Exclusive" : "Overlay (discard on exit)",

@@ -245,7 +245,7 @@ static DWORD switch_view(HANDLE input, HANDLE process)
 {
     const COORD prompt_end = cursor;
     const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
-    const char *status[] = {"RunOS", "Built on ", "Ctrl+Alt+P", "Ctrl+Alt+F",
+    const char *status[] = {"RunOS 0.1.0018", "Built on ", "Ctrl+Alt+P", "Ctrl+Alt+F",
         "Ctrl+Alt+I", "Ctrl+Alt+D", "Ctrl+Alt+M", NULL};
     DWORD error = tap(input, 'I', 0x17, 0, chord);
     if (!error) error = expect(process, status);
