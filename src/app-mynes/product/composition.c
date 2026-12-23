@@ -181,6 +181,7 @@ static lib_status app_composition_configure(void *opaque,
             .open = app_command_open,
             .reject_line = app_command_reject_line,
             .submit_line = app_command_submit_line,
+            .handle_window_close = app_command_handle_window_close,
             .handle_hotkey = app_command_handle_hotkey,
             .note_runtime = app_command_note_runtime}};
 

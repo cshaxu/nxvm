@@ -135,6 +135,7 @@ int main(void)
     app_command_submit_line(&context, EMULATOR_SESSION_MACHINE_STOPPED, "reset", &result);
     lib_test_assert(app_command_output_compare(result.text, "Insert a cartridge before reset.\n") == 0);
     app_command_initialize(&loaded_context, 0, LIB_TRUE);
+    lib_test_assert(app_command_handle_window_close(&loaded_context) == EMULATOR_SESSION_REQUEST_PAUSE);
     lib_test_assert(app_command_handle_hotkey(&loaded_context, EMULATOR_SESSION_MACHINE_PAUSED,
         pause_toggle, &result));
     lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_NONE);

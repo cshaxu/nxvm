@@ -35,6 +35,7 @@ void app_command_open(void *context, emulator_session_command_result *out_result
 void app_command_reject_line(void *context, emulator_session_command_result *out_result);
 void app_command_submit_line(void *context, emulator_session_machine_state state,
     const char *line, emulator_session_command_result *out_result);
+emulator_session_request app_command_handle_window_close(void *context);
 lib_bool app_command_handle_hotkey(void *context, emulator_session_machine_state state,
     const lib_u8 *identifier, emulator_session_command_result *out_result);
 void app_command_note_runtime(void *context, emulator_session_machine_state prior,

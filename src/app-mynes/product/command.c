@@ -962,6 +962,12 @@ void app_command_submit_line(void *opaque, emulator_session_machine_state state,
     emulator_product_monitor_provider_submit_line(&context->monitor, state, line, out_result);
 }
 
+emulator_session_request app_command_handle_window_close(void *context)
+{
+    (void)context;
+    return EMULATOR_SESSION_REQUEST_PAUSE;
+}
+
 lib_bool app_command_handle_hotkey(void *opaque, emulator_session_machine_state state,
                                    const lib_u8 *identifier, emulator_session_command_result *out_result)
 {
