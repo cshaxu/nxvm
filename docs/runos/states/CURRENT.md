@@ -86,9 +86,27 @@ Only this status file changes. Require four documentation gates, RunOS
 check, diff, remote and unrestricted NXVM selection on the next build.
 No scope change to active RunOS tasks. Closed by this correction.
 
+## Active packet
+
+### M1 T28 S1 paired NT5 performance
+
+Identifier Mode: New. Owner authorized after T27 closed at c060f2178b.
+Use the [proposal](../proposals/m1-paired-performance.md) and RunOS guide,
+current queue, roadmap, goal, architecture, UI, coding, source policy,
+performance gates and shared execution, contributing and documentation rules.
+One integrated S for the same two installed guests and release, with
+evidence review, private Machine changes, tests, release and measurement.
+P1 admission, P2 measured path delivery and preview, P3 audit and disposition.
+Retain all timing and device contracts. No new driver, HAL, service change,
+benchmark control build or guest edits. Stop on corruption, unexplained
+regression, missing proof or free space below 275 GiB. RunOS owns
+build/current/runos/t28/slot-0, serial Overlay only, 96 MiB scratch cap,
+120 s without progress. Retire after child exit. Require scoped Windows
+Large, both guest menus and power off, seven checks and actual remote.
+
 ## Status
 
-No active T. No successor admitted. Retain original historical records.
+T28 S1 active. Retain original historical records.
 
 | Task | Disposition |
 | --- | --- |
