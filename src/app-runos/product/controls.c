@@ -75,11 +75,11 @@ static void note_runtime(void *context, emulator_session_machine_state prior,
     runos_engine *engine = monitor->context;
     if (completed == EMULATOR_SESSION_MACHINE_ERROR && engine->failure[0])
         (void)lib_c_snprintf(out->text, sizeof(out->text), "Machine error. %s\n", engine->failure);
-    if (prior != EMULATOR_SESSION_MACHINE_RUNNING) return;
-    if (completed == EMULATOR_SESSION_MACHINE_STOPPED && engine->power && engine->power->shutdown)
-        (void)lib_c_snprintf(out->text, sizeof(out->text), "%s power off. Machine stopped.\n",
-            runos_power_reason(engine->power));
-    if (completed != EMULATOR_SESSION_MACHINE_PAUSED) return;
+    if (completed == EMULATOR_SESSION_MACHINE_STOPPED && engine->power && engine->power->shutdown) {
+        out->exit_requested = LIB_TRUE;
+        return;
+    }
+    if (prior != EMULATOR_SESSION_MACHINE_RUNNING || completed != EMULATOR_SESSION_MACHINE_PAUSED) return;
 
     /* The executor has now published the last active interval. */
     const lib_size used = lib_text_length(out->text);

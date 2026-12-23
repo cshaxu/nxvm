@@ -103,7 +103,7 @@ appear briefly before fullscreen. Ctrl+Alt+F still toggles fullscreen.
 
 Console shows guest text and its cursor. While Window displays the running
 guest, Console shows only RunOS, the build timestamp and hotkeys. The
-monitor is available after pause or shutdown.
+monitor is available after pause. Guest APM or ACPI S5 power off closes RunOS automatically.
 Use **Ctrl+Alt+I** to switch between Console and Window in 80x25 text mode and **Ctrl+Alt+D** to send
 Ctrl+Alt+Delete to the guest (this may restart DOS). **Ctrl+Alt+M** releases
 Window mouse capture and has no effect in Console.
