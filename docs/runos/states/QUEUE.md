@@ -132,8 +132,17 @@ Closed T28 with [S2 input synchronization](../history/M1-T28-performance.md#s2-c
 
 Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T30 S1 [window close](../history/M2-T30-close.md) closed. S2 synchronized receivers closed at technical delivery d127c6c63b. [T31 host optical](../history/M2-T31-optical.md) closed. Use only 32-bit x86 Vista SP2 and Windows 7 SP1 guests.
 
-See the [roadmap](../design/ROADMAP.md) for M2 Vista and Windows 7 including a separate host GPU T, M3 early NT, M4 integration and independent Win9x driver work.
-These milestones remain roadmap work.
+## M2 implementation
+
+[T32](../history/M2-T32-svga.md) active after T31.
+The ordered [M2 roadmap](../design/ROADMAP.md#m2--vista-and-windows-7)
+continues with Vista installation after this prerequisite.
+
+[Shared SVGA device and VBE BIOS](../proposals/m2-shared-svga.md) — move the reusable adapter and option ROM to x86-nxvm, prove standalone use and preserve RunOS and historical guests. See the [S sequence](../proposals/m2-shared-svga.md#candidate-s-sequence).
+
+## Later work
+
+Keep early NT, host integration and Win9x qualification in their separate roadmap scopes.
 
 The owner withdrew the [independent Setup repeat](../proposals/m1-install.md).
 Keep the proposal for historical context.

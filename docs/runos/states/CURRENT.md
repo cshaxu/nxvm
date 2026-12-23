@@ -98,7 +98,31 @@ verification required. Closed by this documentation change only.
 
 ## Status
 
-M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. [T31 host optical](../history/M2-T31-optical.md) closed after 5e99b81ac6. No active task.
+M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. [T31 host optical](../history/M2-T31-optical.md) closed after 5e99b81ac6. T32 active.
+
+## Active packet
+
+### M2 T32 S1 SVGA contract inventory
+
+| Field | Brief |
+| --- | --- |
+| Identifier Mode | New after T31 closure at 7effa45d11. |
+| Admission And Approval | Owner approved the queue head and continuous S1 through S5, code complete before one integrated acceptance. |
+| Objective | Freeze D/M/F/G/N/B/P in the [proposal](../proposals/m2-shared-svga.md#convergence-ledger), remove App coupling from chip and firmware. |
+| Non-goals | No NT6 installation, WDDM, new GPU, historical board or guest ABI changes. |
+| Reference Baseline | T31 exit, T25 display and T28 releases. |
+| Candidate Proposal | [Shared SVGA](../proposals/m2-shared-svga.md). |
+| Files And ABI Surface | x86-nxvm and RunOS source and tests, generator and documentation. Keep installed driver ABI. |
+| Applicable Rules | RunOS reading set, architecture, coding, execution, documentation, source and media policies. |
+| Verification | Windows scoped Shared builds, units, releases, RunOS integrations only, real guests, audit and remote. |
+| Expected Markers | Same ROM and guest experience, standalone device and alternate profile. |
+| Asset Needs | Five disks unchanged, Overlay only, mounted Vista x86, keep 275 GiB free. |
+| Reporting Requirements | Screens, size, performance, coverage, eight areas, release and remote. |
+| Stop Conditions | Missing in-scope proof, unexplained regression, asset drift, unresolved residue. |
+| Exit Criteria | Freeze existing contracts and receipts before S2. |
+| Original Owner Request | Shared SVGA and firmware, preserve performance, one combined delivery. |
+| Similar-Issue Sweep | Include Soft link, observable board, reset, decode, teardown, add-ons and firmware callers. |
+
 
 ## Earlier deliveries
 

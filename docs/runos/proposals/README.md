@@ -10,4 +10,4 @@
 
 [Paired Windows performance](m1-paired-performance.md) closed as [T28](../history/M1-T28-performance.md).
 
-[M2 T31 host optical media](m2-optical.md) precedes Vista installation.
+[M2 T31 host optical media](m2-optical.md) remains active. [Shared SVGA device and VBE BIOS](m2-shared-svga.md) is next, before Vista installation.
