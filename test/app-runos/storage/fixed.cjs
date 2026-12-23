@@ -71,6 +71,8 @@ if (require.main === module) {
     fs.writeFileSync(file, Buffer.concat([payload, end]))
     const result = spawnSync(process.argv[2], [file], { cwd, timeout: 5000, stdio: 'inherit' })
     assert.equal(result.status, 0)
+    payload[510] = 0x55
+    payload[511] = 0xaa
     payload[0] = payload[payload.length - 512] = 0x55
     payload[payload.length - 1] = 0xaa
     assert.deepEqual(fs.readFileSync(file), Buffer.concat([payload, end]))

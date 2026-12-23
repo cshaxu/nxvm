@@ -56,7 +56,7 @@ void runos_ohci_close(runos_ohci *hc)
 static lib_bool bound(const runos_ohci *hc, lib_u32 number, lib_u32 letters)
 {
     for (lib_size i = 0; i < hc->fixed_count; ++i)
-        if (hc->fixed[i].number == number && (letters & (1u << (hc->fixed[i].letter - 'A'))))
+        if (hc->fixed[i]->number == number && (letters & (1u << (hc->fixed[i]->letter - 'A'))))
             return LIB_TRUE;
     for (unsigned i = 0; i < RUNOS_USB_PORTS; ++i) {
         const runos_optical *drive = &hc->ports[i].drive;

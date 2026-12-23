@@ -208,6 +208,46 @@ static void check_usb_disc(void)
     lib_test_assert(!device.sending && !device.configuration);
 }
 
+static lib_u8 scsi_byte(runos_pci_bar *bar, lib_u16 offset)
+{
+    lib_u32 value;
+    lib_test_assert(bar->ports.read(bar->owner, offset, 0, &value) == LIB_STATUS_OK);
+    return (lib_u8)value;
+}
+
+static void check_scsi(runos_engine *engine)
+{
+    static runos_scsi s = {.units = 2};
+    runos_pci_bus bus = {.core = engine->core, .power = engine->power};
+    runos_scsi_install(&s, &bus);
+    s.pci.command = 5;
+    runos_pci_bar *bar = &s.pci.bars[0];
+    const lib_u8 inquiry[] = {0x80, 0x12, 0, 0, 0, 36, 0};
+    lib_test_assert(bar->ports.write(&s, 16, 1, 1) == LIB_STATUS_OK);
+    for (unsigned i = 0; i < sizeof(inquiry); ++i)
+        lib_test_assert(bar->ports.write(&s, 8, 1, inquiry[i]) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(&s, 12, 1, 0x42) == LIB_STATUS_OK);
+    lib_test_assert(scsi_byte(bar, 16) == 0x81 && scsi_byte(bar, 20) == 0x18);
+    lib_test_assert(bar->ports.write(&s, 0, 1, 36) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(&s, 12, 1, 0x90) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(&s, 0x44, 4, 36) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(&s, 0x48, 4, 0x3000) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(&s, 0x40, 4, 0x83) == LIB_STATUS_OK);
+    lib_test_assert(runos_scsi_service(&s) && !runos_scsi_service(&s));
+    lib_u8 data[36];
+    lib_test_assert(x86_core_machine_memory_read(engine->core, 0x3000, data, sizeof(data)) == LIB_STATUS_OK);
+    lib_test_assert(data[0] == 5 && data[16] == 'D');
+    lib_test_assert(scsi_byte(bar, 16) == 0x93 && scsi_byte(bar, 20) == 0x10);
+    lib_test_assert(bar->ports.write(&s, 12, 1, 0x11) == LIB_STATUS_OK);
+    lib_test_assert(scsi_byte(bar, 8) == 0 && scsi_byte(bar, 8) == 0);
+    lib_test_assert(bar->ports.write(&s, 12, 1, 0x12) == LIB_STATUS_OK);
+    lib_test_assert(scsi_byte(bar, 20) == 0x20);
+    lib_test_assert(bar->ports.write(&s, 16, 1, 7) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(&s, 12, 1, 0x41) == LIB_STATUS_OK);
+    lib_test_assert(scsi_byte(bar, 20) == 0x20);
+    runos_scsi_reset(&s);
+}
+
 static void check_optical(runos_engine *engine)
 {
     runos_atapi *cd = engine->ide.cd;
@@ -328,6 +368,7 @@ static void exercise(lib_bool halt, lib_bool audit)
     }
     if (engine.power) {
         check_optical(&engine);
+        check_scsi(&engine);
         check_usb_disc();
         check_button(&engine, &driver);
         engine.power = LIB_NULL;

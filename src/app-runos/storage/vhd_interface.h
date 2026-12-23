@@ -13,8 +13,8 @@ typedef struct runos_vhd {
     lib_u8 window[64][RUNOS_VHD_SECTOR_BYTES];
 } runos_vhd;
 
-/* Read-only geometry probe before creating the Machine. */
-lib_status runos_vhd_size(const char *path, lib_u32 *sectors);
+/* Read-only geometry and boot signature probe before creating the Machine. */
+lib_status runos_vhd_probe(const char *path, lib_u32 *sectors, lib_bool *signed_sector);
 
 /* One serialized owner. Pass a zero-initialized or closed disk and a UTF-8
  * path. A failed open leaves no lease. Close consumes it even on error. */

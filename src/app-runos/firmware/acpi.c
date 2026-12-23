@@ -46,12 +46,13 @@ static const lib_u8 aml[] = {
     /* Scope (_PR) { Processor (CPU0, 0, 0, 0) {} } */
     0x10,18,'_','P','R','_',0x5b,0x83,11,'C','P','U','0',0,0,0,0,0,0,
     /* Scope (_SB) { Device (PCI0) { PNP0A03, UID 0, bus 0 } } */
-    0x10,0x43,0x14,'_','S','B','_', 0x5b,0x82,0x4b,0x13,'P','C','I','0',
+    0x10,0x4f,0x14,'_','S','B','_', 0x5b,0x82,0x47,0x14,'P','C','I','0',
     8,'_','H','I','D',0x0c,0x41,0xd0,0x0a,3,
     8,'_','U','I','D',0, 8,'_','B','B','N',0,
-    /* _PRT: slots 3 and 5, all functions, INTA, hardwired GSI. */
-    8,'_','P','R','T', 0x12,26,2, 0x12,11,4,0x0c,255,255,3,0,0,0,0x0a,RUNOS_DISPLAY_IRQ,
+    /* _PRT: slots 3, 5 and 6, all functions, INTA, hardwired GSI. */
+    8,'_','P','R','T', 0x12,38,3, 0x12,11,4,0x0c,255,255,3,0,0,0,0x0a,RUNOS_DISPLAY_IRQ,
     0x12,11,4,0x0c,255,255,5,0,0,0,0x0a,RUNOS_USB_IRQ,
+    0x12,11,4,0x0c,255,255,6,0,0,0,0x0a,RUNOS_SCSI_IRQ,
     /* _CRS: bus zero, CF8 configuration, legacy I/O (including IDE)
      * and VGA, PCI I/O C000-CFFF and memory 80000000-FEBFFFFF. */
     8,'_','C','R','S',0x11,0x42,7,0x0a,110,

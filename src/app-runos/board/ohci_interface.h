@@ -11,7 +11,7 @@ typedef struct runos_ohci {
     lib_u32 reg[21 + RUNOS_USB_PORTS];
     runos_usb_disc ports[RUNOS_USB_PORTS];
     lib_u64 frame, scan;
-    const runos_optical *fixed;
+    const runos_optical *fixed[9];
     lib_size fixed_count;
     lib_u32 letters, reserved;
     lib_u8 buffer[8192];

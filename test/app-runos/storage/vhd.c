@@ -57,18 +57,24 @@ int main(int argc, char **argv)
 {
     lib_test_assert(argc == 2);
     const char *file = argv[1];
+    lib_u32 sectors;
+    lib_bool signed_sector;
+    lib_test_assert(runos_vhd_probe(file, &sectors, &signed_sector) == LIB_STATUS_OK &&
+        sectors == 10080u && !signed_sector);
     runos_vhd disk = {0}, peer = {0};
     lib_u8 data[512] = {0};
     lib_test_assert(runos_vhd_open(file, LIB_STORAGE_MEDIUM_DIRECT, &disk) == LIB_STATUS_OK);
     lib_test_assert(disk.sectors == 10080u);
     lib_test_assert(runos_vhd_open(file, LIB_STORAGE_MEDIUM_DIRECT, &peer) != LIB_STATUS_OK && !peer.medium);
-    data[0] = 0x55u;
-    lib_test_assert(runos_vhd_write(&disk, 0, data) == LIB_STATUS_OK);
+    data[0] = data[510] = 0x55u;
     data[511] = 0xaau;
+    lib_test_assert(runos_vhd_write(&disk, 0, data) == LIB_STATUS_OK);
+    data[510] = 0;
     lib_test_assert(runos_vhd_write(&disk, disk.sectors - 1, data) == LIB_STATUS_OK);
     lib_test_assert(runos_vhd_write(&disk, disk.sectors, data) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(runos_vhd_read(&disk, 0xffffffffu, data) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(runos_vhd_close(&disk) == LIB_STATUS_OK && !disk.medium);
+    lib_test_assert(runos_vhd_probe(file, &sectors, &signed_sector) == LIB_STATUS_OK && signed_sector);
     lib_test_assert(runos_vhd_open(file, LIB_STORAGE_MEDIUM_OVERLAY, &disk) == LIB_STATUS_OK);
     lib_test_assert(runos_vhd_read(&disk, 0u, data) == LIB_STATUS_OK && data[0] == 0x55u);
     lib_test_assert(runos_vhd_read(&disk, 1u, data) == LIB_STATUS_OK && data[0] == 0u);
@@ -82,7 +88,7 @@ int main(int argc, char **argv)
 
     lib_test_assert(runos_vhd_open(file, LIB_STORAGE_MEDIUM_DIRECT, &peer) == LIB_STATUS_OK);
     lib_test_assert(runos_vhd_read(&peer, 0, data) == LIB_STATUS_OK);
-    lib_test_assert(data[0] == 0x55u && data[511] == 0);
+    lib_test_assert(data[0] == 0x55u && data[511] == 0xaau);
     lib_test_assert(runos_vhd_read(&peer, peer.sectors - 1, data) == LIB_STATUS_OK);
     lib_test_assert(data[511] == 0xaau);
     lib_test_assert(runos_vhd_close(&peer) == LIB_STATUS_OK);

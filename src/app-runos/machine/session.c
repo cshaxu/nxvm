@@ -190,7 +190,8 @@ static lib_status interact(emulator_machine *host, runos_engine *engine)
 }
 
 lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
-    lib_bool has_disk, runos_atapi *cd, lib_bool kit, runos_power *power, runos_presenter present)
+    lib_bool has_disk, runos_atapi *cd, runos_scsi *scsi,
+    lib_bool kit, runos_power *power, runos_presenter present)
 {
     /* The one process-owned engine must outlive even a failed join. */
     static runos_engine engine;
@@ -205,12 +206,17 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     engine.pci.core = *core;
     if (power) {
         engine.usb = &usb;
-        if (cd) {
-            usb.fixed = cd->drives;
-            usb.fixed_count = cd->units;
+        if (cd)
             for (lib_size i = 0; i < cd->units; ++i)
-                usb.reserved |= 1u << (cd->drives[i].letter - 'A');
+                usb.fixed[usb.fixed_count++] = &cd->drives[i];
+        if (scsi) {
+            engine.scsi = scsi;
+            runos_scsi_install(scsi, &engine.pci);
+            for (lib_size i = 0; i < scsi->units; ++i)
+                usb.fixed[usb.fixed_count++] = &scsi->drives[i];
         }
+        for (lib_size i = 0; i < usb.fixed_count; ++i)
+            usb.reserved |= 1u << (usb.fixed[i]->letter - 'A');
     }
     lib_atomic_i32_initialize(&engine.stop, 0);
     lib_status status = runos_pc_install_reset_control(*core);

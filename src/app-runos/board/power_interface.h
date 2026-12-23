@@ -5,6 +5,7 @@
 
 #define RUNOS_PM_BASE 0x600u
 #define RUNOS_SCI_IRQ 9u
+#define RUNOS_SCSI_IRQ 5u
 #define RUNOS_USB_IRQ 10u
 #define RUNOS_DISPLAY_IRQ 11u
 #define RUNOS_S5_TYPE 5u
@@ -23,6 +24,7 @@ typedef struct runos_power {
     x86_nxvm_board_pic_irq_source *sci;
     x86_nxvm_board_pic_irq_source *display_irq;
     x86_nxvm_board_pic_irq_source *usb_irq;
+    x86_nxvm_board_pic_irq_source *scsi_irq;
     lib_u64 rollover;
     lib_u16 status;
     lib_u16 enabled;

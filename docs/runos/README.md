@@ -46,14 +46,17 @@ Only use trusted media. The guest can automatically run software from any
 host optical drive, including a DVD mounted after startup. No ISO path
 or extra INI key is needed. Guest Windows assigns its own letters.
 
-* With default ACPI, up to two non-USB optical letters at startup use
-  secondary IDE for firmware boot. Their positions stay reserved until
-  exit. An empty drive occupies a position. Reinsert at the same letter.
+* With default ACPI and a VHD carrying the 55 AA boot signature,
+  Windows virtual/SCSI DVDs use up to seven AMD PCscsi targets at launch.
+  Other non-USB drives use the two secondary IDE positions. On DVD-only
+  launch or without that signature, the first two optical drives use IDE
+  for firmware boot. The signature alone cannot guarantee a bootable OS.
+  Fixed positions remain reserved by letter until exit, even if empty.
 * A PCI OHCI controller provides eight optical USB ports. USB optical
   drives, overflow and newly mounted DVDs at other letters use bulk-only
   USB storage. Allow for Windows driver installation on first connection.
   Host optical discovery runs every 500 ms of active guest time.
-* A Windows virtual SCSI DVD uses IDE or USB compatibility transport.
+* New letters after launch use USB until restart.
   The guest sees a RunOS DVD-ROM. Neither the original adapter nor vendor
   commands are passed through. No physical USB drive was available to
   qualify. Without ACPI only the two startup IDE positions are available.
