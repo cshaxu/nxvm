@@ -80,6 +80,9 @@ structure, links and whitespace required before push.
 
 ### M1 T25 S21 joint release and performance
 
+[Raster handoff](../history/M1-T25-native.md#raster-handoff-and-device-deadlines)
+through P16 f90b5162e. SP2 early met both. XP Start remains open.
+
 [DMA repair](../history/M1-T25-native.md#dma-deadline-repair) through P13
 9c4a9262e. Keep S8 and S21 open on early XP, SP2 Start and display evidence.
 

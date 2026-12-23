@@ -1674,3 +1674,50 @@ Production +11/-7 and probe +57/-5. One owner, no API change or
 duplicate timing path. Kept timer lifetime, tests, failed attempts
 and real pixel checks. Removed 24 diagnostic and 16 release scratch
 files, verified empty. O free 276.86 GiB. S21 remains open.
+
+### Raster handoff and device deadlines
+
+P15 1ebff5dd8, P16 f90b5162e. The first candidate passed RunOS
+run-b2eb10ff-c7d5-4c44-9ea7-93a7fc974f6b in 36.185 s but XP then
+reported VGA snapshot status 3 with zero mode, pitch and origin
+before Start. Observer terminated this failed Overlay at 9.275 s.
+No VP fault was reported. Register identity unknown. Do not publish
+an unsupported raster. Allow only the interval until next retrace,
+including any extra key samples. Still fail on persistent unsupported
+state or immediately on other errors. Device and viewport waits use
+microseconds, 100 us VP opportunity between overdue edges. Preserve
+idle ceiling and millisecond fallback. No change to guest clock.
+
+run-5da33b0c-7801-4ecf-baaa-f3dd2329a064, baseline 9c4a9262e,
+one check, eight units, 21 RunOS integrations. 46.878 s, build 8.997,
+discovery 0.057, publication 0.023, tests 26.347. Same pending path
+handling, final push run-625b3f74-3fc4-4bf6-97bf-f5d9dc4b39ff.
+Eight pinned trees and 330 manifest entries checked. Preview 775860
+bytes (+57), SHA-256
+52b5d16c44bac8f657050d886e872bf179384f864c695b86d59134f4e60a4c33.
+Production +39/-21 and tests +32/-13. One heartbeat owner and clock,
+no extra timer, no duplicated interface or new runtime dependency.
+Matched tests cover viewport rounding, overdue events, transient and
+persistent raster failure, recovery and immediate I/O failure.
+
+Same observer and media. First series overlapped a new host build
+(87% CPU spot reading). XP Start/S5 6.972/4.244 and 8.908/4.282,
+SP2 11.684/10.468 and 13.204/20.638, settled then early. Keep these
+functional results. Replacement timing includes mean system CPU from
+host processor counters, not exclusive host qualification. Seconds.
+
+| Guest / dwell | Host | Bar | Start | Close | Confirm | S5 after confirm | Exit | CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP 30 | 15.4% | 6.950 | 7.033 | 7.050 | 38.769 | 3.265 | 42.091 | 10.906 |
+| XP 8 | 30.7% | 6.537 | 6.622 | 6.636 | 16.337 | 4.216 | 20.603 | 9.234 |
+| SP2 30 | 42.3% | 13.878 | 14.081 | 14.113 | 45.826 | 9.830 | 55.704 | 13.391 |
+| SP2 8 | 19.2% | 10.145 | 10.310 | 10.343 | 20.068 | 20.309 | 40.425 | 11.047 |
+
+Same UI sequence. XP 95/1107/145/120/102/887 ms and SP2
+80/68/80/86/68/82 ms. Capture held, S5 passed, wall/CPU seconds
+31.606/11.047 and 54.169/14.047. XP maximize region settled at
+105 ms, whole frame changed again at 1107 ms. Burst region settled
+at 871 ms. No assumption that every pixel change is a mode switch.
+Cleaned eight failed and twenty final files, slot verified empty,
+276.83 GiB free. Keep S8 and S21 open. XP Start misses by at least
+169 ms on this binary. SP2 early beats both, settled misses Start.
