@@ -537,6 +537,18 @@ int main(void)
     lib_test_assert(emulator_ui_destroy(ui) == LIB_STATUS_OK);
     for (lib_u32 failure = 1u; failure <= 3u; ++failure)
         for (lib_i32 raw = 0; raw <= 1; ++raw) check_destroy(&options, failure, raw);
+    options.initial_full_screen = LIB_TRUE;
+    lib_u32 before = fullscreen_requests;
+    lib_test_assert(emulator_ui_create(&options, &ui) == LIB_STATUS_OK);
+    lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_CREATE_WINDOW,
+        EMULATOR_UI_STATE_RUNNING) == LIB_STATUS_OK);
+    lib_test_assert(fullscreen_requests == before + 1u && last_fullscreen);
+    kvm_input_event toggle = { .type = KVM_EVENT_HOTKEY, .source_identity = 17u,
+        .data.hotkey.identifier = EMULATOR_UI_TOGGLE_FULLSCREEN };
+    lib_bool handled;
+    lib_test_assert(emulator_ui_handle_hotkey(ui, &toggle, &handled) == LIB_STATUS_OK && handled);
+    lib_test_assert(fullscreen_requests == before + 2u && !last_fullscreen);
+    lib_test_assert(emulator_ui_destroy(ui) == LIB_STATUS_OK);
     lib_test_assert(emulator_ui_destroy(LIB_NULL) == LIB_STATUS_OK);
     kvm_publisher_dispose(&publisher);
     kvm_window_frame_release(&frame);

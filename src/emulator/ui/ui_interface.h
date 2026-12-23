@@ -89,6 +89,8 @@ typedef struct emulator_ui_options {
     lib_bool keep_mouse_capture_on_unfocus;
     kvm_window_content_policy content_policy;
     struct kvm_publisher *publisher;
+    /* Seed the Window preference without changing Console selection. */
+    lib_bool initial_full_screen;
 } emulator_ui_options;
 
 lib_status emulator_ui_create(const emulator_ui_options *options, emulator_ui **out_ui);

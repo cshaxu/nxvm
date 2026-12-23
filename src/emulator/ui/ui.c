@@ -193,6 +193,7 @@ lib_status emulator_ui_create(const emulator_ui_options *options, emulator_ui **
     ui->console_input.ui = ui;
     ui->console_input.vm_console = LIB_TRUE;
     ui->selection = EMULATOR_UI_CONSOLE;
+    ui->fullscreen = options->initial_full_screen;
     ui->options = *options;
     status = lib_console_create(&ui->monitor);
     if (status == LIB_STATUS_OK) {
