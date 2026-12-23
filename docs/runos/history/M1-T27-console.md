@@ -124,3 +124,24 @@ and matching Session smoke plus product shutdown coverage. Only the
 two authorized Emulator trees changed. Probe, captures and slot removed,
 five original disks retained, 278.88 GiB free. Keep receipts and
 incremental caches. P8 closes S4 and T27 without a successor.
+
+## S5 unified exit
+
+Corrective after S4. P1 9fa4d69e0a admitted, P2 74bac5a7e6 handed
+the approved local changes to [NXVM T612](../../nxvm/history/M5-T612-frames.md#s1-verification-and-closure).
+Owner approved one combined full Windows delivery in place of separate
+S5 pin and RunOS-only qualification. Resume at verified T612 P8 b86b0593ff.
+Session consumes monitor and current runtime exit in one place, with
+no stored latch, duplicate STOP or state restriction. RunOS still
+requests automatic exit only on confirmed APM or S5 stop. A monitor
+quit ends emulation without initiating a guest OS shutdown.
+
+Run run-17afd2dc-6c06-4eaf-8731-f1a89dc7d801, 436.072 s including build 186.885 and
+tests 236.548. Both Session widths and 21 RunOS integrations passed.
+Release preview 779037 bytes (+8869), RunOS source +6/-7. Serial
+Overlay launches on installed media through Start menu, checked both
+dialogs. Confirmation key down through process exit, including guest
+shutdown, XP 3.610 s, SP2 20.484 s. S4 3.609 and 20.515 respectively.
+Both exit codes zero, VHD hashes unchanged. One sample each, no speed
+claim. Probe slots removed. Seven gates and output digests recorded
+with T612. P3 closes S5 and T27. No successor admitted.
