@@ -80,6 +80,8 @@ structure, links and whitespace required before push.
 
 ### M1 T25 S28 installed performance
 
+[Timing complete](../history/M1-T25-native.md#s28-installed-release-timing). T25 remains open on the S26 reliability and display holds.
+
 Identifier Mode: Continuing after S27 7cf238f84. P1 admit, P2 record
 XP and SP2 installed Overlay Start, early and settled S5, timeouts
 and S8 disposition on the S27 preview. Follow S24 authorities and S25

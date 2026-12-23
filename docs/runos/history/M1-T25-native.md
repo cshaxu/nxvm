@@ -2065,3 +2065,36 @@ desktop policy or redundant validation, direct dependency on NT
 facilities, separate bootstrap and transport, bounded per-message
 work and matching integration probe. Removed the 19 cold slot files.
 S26 performance and reliability holds continue.
+
+## S28 installed release timing
+
+P1 59b0dfb52. Used the published S27 SHA above and both installed
+Overlay disks serially. Waited for competing NTVDM tests and sampled
+load below 17 percent before launch. Load column covers the whole
+session. Same S25 Start and shutdown observer with warm grey SP2
+taskbar recognition, console dump and frame capture on timeout.
+Start means visible menu after Ctrl+Esc. Wait starts after dismissal.
+S5 excludes the specified wait and shutdown navigation. Seconds.
+
+| OS wait | Load | Bar | Start | Closed | Confirm | S5 delay | Exit wall | CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP 30 | 13.9% | 6.286 | 6.35096 | 6.414 | 38.168 | 4.05182 | 42.280 | 11.016 |
+| XP 8 | 19.9% | 6.352 | 6.45397 | 6.570 | 16.276 | 3.98273 | 20.309 | 8.781 |
+| SP2 30 | 13.9% | 9.880 | 10.09257 | 10.142 | 41.895 | 9.95805 | 51.902 | 12.234 |
+| SP2 8 | 13.1% | 9.816 | 10.01803 | 10.066 | 19.833 | 20.44301 | 40.322 | 11.094 |
+
+All four exited zero. No timeout, Machine error, menu retry or sampled
+full-frame repeat. No changes to boot animation settings. Observer
+logo heuristic positive only on XP 30. No exhaustive frame claim.
+Both SP2 samples met S8. XP 30 met both, XP 8 Start exceeded 6.453
+by 0.97 ms within the 5 ms sampling interval. Keep the actual value.
+XP improved over S25 Start in both observations, without attribution
+to a specific code change. SP2 early shutdown took 10.485 s longer
+than settled. Treat as separate workloads.
+
+S27 suite reused unchanged. Documentation only, no additional code,
+test, tool or binary delta. Ten temporary files (1145197 bytes)
+removed, slot verified empty, 276.23 GiB free. Close this timing
+pass. Keep T25 open for the untraced S26 failures and outstanding
+display evidence. A successful cold boot cannot diagnose an earlier
+timeout or establish mixed-DPI, pointer-edge or Setup coverage.
