@@ -24,3 +24,9 @@ media found PCI class 0101, 0C0310 and USB class 08 subclasses 02, 05,
 06 protocol 50, GenCdRom and TXTSETUP.SIF symc8xx match 1000:000F.
 Host virtual DVD PnP IDs were SCSI under MsVhdHba. These are discovery
 facts, not controller qualification. No files or code imported.
+
+S2 combined MMC and USB. S3 uses PCI 1022:2020 amsint, present in
+both original TXTSETUP.SIF files. Evaluate AMD Am53C974 for existing
+PCI I/O and DMA rather than introduce a SCRIPTS processor. Consult
+the [AMD PCscsi data sheet](https://www.bitsavers.org/components/amd/_dataSheets/1993_53c974_PCscsi.pdf)
+for register definitions only. No third-party source imported.
