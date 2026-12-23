@@ -6,4 +6,4 @@
 [MMIO, board timing, I/O and display](../history/M1-T16-display-proposal.md#candidate-sequence) records the closed T13 through T16 package.
 
 [WHP I/O and VGA execution](m1-whp-io-vga.md) follows [XP qualification](m1-xp.md).
-[T25 display](m1-native-devices.md#t25-remaining-sequence) precedes the independent [NT5 device task](m1-native-devices.md#nt5-hardware-recognition), then paired Windows optimization.
+[T25 display closure](../history/M1-T25-native.md#t25-closure) precedes the independent [NT5 device task](m1-native-devices.md#nt5-hardware-recognition), then paired Windows optimization.

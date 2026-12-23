@@ -72,18 +72,9 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 
 ## Current M1 implementation
 
-[S28 timing complete](../history/M1-T25-native.md#s28-installed-release-timing) after [S27](../history/M1-T25-native.md#s27-notification-delivery). The [S26 release decision](../history/M1-T25-native.md#s26-release-decision) holds T25 after [S25 timing](../history/M1-T25-native.md#s25-installed-viewport-timing) and [S24](../history/M1-T25-native.md#s24-repeated-transitions) follows [S23 VBE caller acceptance](../history/M1-T25-native.md#s23-vbe-caller-acceptance) and owner closure of the [S22 repair](../history/M1-T25-native.md#s22-release-path-audit).
-[Joint delivery](../history/M1-T25-native.md#s19-to-s21-joint-windows-delivery)
-covers S17-S21 implementation and Windows checks. Retain the [remaining
-requirements](../proposals/m1-native-devices.md#t25-remaining-sequence),
-in particular S8 XP performance, S17 faults and complete service and
-display evidence. No transfer of those obligations to another T.
-
-[T25 S16 mouse capture](../history/M1-T25-native.md#s16-mouse-capture) closed after 7ffd997bf. S8 pending.
-
-[T25 S15 event-driven viewport](../history/M1-T25-native.md#s15-event-driven-viewport) closed after 9b64ba335. S8 pending.
-
-[T25 S14 dynamic desktop](../history/M1-T25-native.md#s14-dynamic-desktop) closed after 72101a153. Both NT5 installed disks updated. S8 pending.
+[T25 closed](../history/M1-T25-native.md#t25-closure) with S28 as the final technical delivery.
+Owner accepted the [remaining evidence limits](TODO.md#t25-display-follow-up).
+No successor admitted.
 
 Use the [hardware acceptance plan](../history/M1-T9-execution.md#hardware-and-remaining-bottlenecks).
 Allocate each number only at entry.
@@ -133,11 +124,7 @@ S11 XP 11.826 s and SP2 14.971 s remain single observations. S12 confirmed XP S5
 
 [T24 S14 closed](CURRENT.md#m1-t24-s14-response-and-shutdown), [S12 and S13 functional delivery](../history/M1-T24-execution.md#s12-and-s13-joint-functional-delivery) complete, owner accepted remaining gaps at [S14 delivery](../history/M1-T24-execution.md#s14-delivery). T24 [WHP I/O and VGA execution](../proposals/m1-whp-io-vga.md) previously closed with [S11 continuation stops](../history/M1-T24-execution.md#s11-continuation-stops) following [S9 and S10 joint acceptance](../history/M1-T24-execution.md#s9-and-s10-joint-acceptance) following [S8 string and dispatch results](../history/M1-T24-execution.md#s8-symmetric-strings-and-dispatch) following [S7 scalar and exit results](../history/M1-T24-execution.md#s7-scalar-cost-and-remaining-exits) following [S6 continuation and memory exits](../history/M1-T24-execution.md#s6-continuation-and-memory-exits) following [S5 scalar retirement](../history/M1-T24-execution.md#s5-scalar-retirement) following [S4 direct ports](../history/M1-T24-execution.md#s4-direct-scalar-ports-and-machine-overhead) after [S3 joint evidence](../history/M1-T24-execution.md#s3-bounded-continuation-and-joint-delivery). S11 XP menu 8.625 s, SP2 12.047 s. Both observed 100% direct scalar handling. Carry matched QEMU measurements to paired performance when available.
 
-[T25 S12 peer audit](../history/M1-T25-native.md#s12-peer-library-audit) closed. Peer c2ebfb5d synchronized by [T608 S2](../../nxvm/history/M5-T608-viewport.md#s2-closure).
-
-[T25 S13 interactive resolution](../history/M1-T25-native.md#s13-interactive-resolution) delivered after 1be7d6c24. Owner approved both installed add-ons. T608 S7 superseded the toggle with automatic Adaptive. S8 remains pending.
-
-[T25 S11 driver-only investigation](../history/M1-T25-native.md#s11-monitor-reenumeration) closed. [T25 S10 closed](../history/M1-T25-native.md#s10-independent-vbe-add-on). [T25 S9 closed](../history/M1-T25-native.md#s9-workspace-modes). Pending [T25 S8](CURRENT.md#m1-t25-s8-standard-firmware-and-runvid) after [T25 S7](../history/M1-T25-native.md#s7-optional-runvid) closed for display. The following three tasks are ordered candidates. Allocate T numbers at admission.
+Allocate numbers at admission.
 
 1. [NT5 hardware recognition](../proposals/m1-native-devices.md#nt5-hardware-recognition) — zero unknown devices and verified operation on Windows 2000 SP2 and XP SP3 before performance qualification.
 2. Windows 2000 and XP — paired performance trials and measured fixes. Include XP first input and SP2 APIC costs. Track [S11 residuals](../history/M1-T24-execution.md#s11-disposition).

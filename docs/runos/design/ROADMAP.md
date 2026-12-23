@@ -84,9 +84,8 @@ separate graphical progress from idle cost. Recheck the legacy profile at each e
 8. **[WHP I/O and VGA execution](../proposals/m1-whp-io-vga.md).** After T23, reduce scalar port costs, extend safe MMIO and port continuations,
    optimize VGA device operations and reduce per-transfer Machine scheduling cost.
    Preserve device order, timing and the shared Machine contract.
-9. **[T25 display completion](../proposals/m1-native-devices.md#t25-remaining-sequence).**
-   Verify legacy adapter retirement, resolve reliability, qualify full VBE 3.0 and RunVid,
-   verify adaptive latency and close the outstanding dual-guest timing gate.
+9. **[T25 display closed](../history/M1-T25-native.md#t25-closure).** VGA, VBE and RunVid through S28.
+   See [follow-up conditions](../states/TODO.md#t25-display-follow-up).
 10. **[Native device performance](../proposals/m1-native-devices.md).**
    After T25 require [zero unknown devices](../proposals/m1-native-devices.md#nt5-hardware-recognition)
    on both NT5 systems. Prove driver binding and real use under concurrent

@@ -29,3 +29,21 @@
 - **Guest time delivery.** [S14](../history/M1-T23-xp.md#s14-automatic-service-shutdown) measured Windows ticks lagging Machine time. [S15](../history/M1-T23-xp.md#s15-guest-clock-delivery) restored near-real-time progress in the observed interval. If lag returns, trace PIT edges, PIC acknowledgement and WHP return latency across active and halted states. Verify actual guest time, idle cost, early shutdown and settled shutdown without changing service policy.
 
 - **SP2 ACPI follow-up.** [T22](../history/M1-T22-acpi.md#s1-takeover-evidence) observed a stale VGA logo during shutdown. Trace scanout at RunVid release. Recheck idle, input and resume latency in paired performance work. Capture first VP failure if the PCI reset or guest-linear timeout recurs.
+
+## T25 display follow-up
+
+[Owner disposition](../history/M1-T25-native.md#t25-closure). No open
+release gate. Keep the following limits visible at their next trigger.
+
+- On another SP2 Machine error capture the first VP failure, mappings,
+  device and reset state. On another XP no-window timeout capture host
+  load, console, VP status and first window/frame timestamps before exit.
+  Neither earlier cause is established.
+- At the next real multi-monitor host integration verify mixed DPI,
+  focus, capture and pointer edges across mode changes. Existing corner
+  checks stand. No exhaustive matrix is required for this release.
+- At the next normal NT5 installation observe Setup VGA through the
+  current firmware handoff. No independent Setup claim for this build.
+- During paired performance work record per-action viewport latency
+  distributions, CPU, drops and sample counts. On visible stale shutdown
+  content correlate guest pixels, scanout and the last published frame.

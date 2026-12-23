@@ -11,7 +11,7 @@ P12 [firmware, NT6 and resize design](../etc/display-firmware.md) delivered for 
 | Objective | Identify stock display paths shared by SP2 and XP SP3 x86. Trace the current desktop before choosing an adapter. |
 | Non-goals | No PCI impersonation, WDDM implementation, new ROM, driver import or persistent disk change in S1. |
 | Reference Baseline | [S14 delivery](../history/M1-T24-execution.md#s14-delivery), T21 display and T23 devices. |
-| Candidate Proposal | [Native devices](../proposals/m1-native-devices.md#display-decision-ledger), [GPU research](../etc/gpu-virtualization.md). |
+| Candidate Proposal | [Native devices](../history/M1-T25-native-proposal.md#display-decision-ledger), [GPU research](../etc/gpu-virtualization.md). |
 | Files And ABI Surface | P1 runos packet and research. P2 [media audit](../etc/gpu-virtualization.md#s1-media-audit). P3 architecture and selection report. P4 supersedes disk-based selection. Track the existing diskless PCI gap for S2. Owner requested P5 [per-system feasibility](../etc/gpu-virtualization.md#s1-feasibility-by-operating-system) of multiple adapters with one output. Research only. Retain binding inventory and measurements as pending S1 work. No public API change. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, source policy, architecture, coding, hardware, performance and preview rules. |
 | Verification | P1 through P12 four documentation checks, RunOS structure, links and diff. For S1 check installed guests serially, inspect setup media read-only and verify matching identity, service, current mode and fallback. Only RunOS integrations. |
@@ -2098,3 +2098,54 @@ removed, slot verified empty, 276.23 GiB free. Close this timing
 pass. Keep T25 open for the untraced S26 failures and outstanding
 display evidence. A successful cold boot cannot diagnose an earlier
 timeout or establish mixed-DPI, pointer-edge or Setup coverage.
+
+## T25 closure
+
+Owner accepted S28 as final technical delivery after 5adc921e8.
+This documentation decision supersedes the S8 and S26 holds and
+the [original exit conditions](M1-T25-native-proposal.md#s21-performance-and-s8-disposition)
+only for T25. No S29, S30 or successor admission. Prior failures and
+missing observations stand. [Follow-up triggers](../states/TODO.md#t25-display-follow-up)
+replace further release trials.
+
+S1-S7 investigated native adapters. S8-S16 replaced that path with
+VGA, VBE, independent RunVid and adaptive display. S17-S24 retired
+the old device, exercised firmware callers and repeated handoffs.
+S25-S28 measured, traced and corrected notification delivery and
+verified both installed kits. Accept tested modes and callers only.
+No blanket VBE certification, NT6 or inbox high-color Setup claim.
+
+Reuse [S27](#s27-notification-delivery) Windows 30/30 including all
+21 RunOS integrations, 44.056 s. Preview 3e6ae3fe0 unchanged,
+SHA-256 5683b43b00126aa663d8f5fe6a94cfb8adaf7cc8e8b34d812e7f85ccd2ac53cb.
+No skipped selected cases, controls, rebuild or republication here.
+[S28](#s28-installed-release-timing) records four successful cold
+sessions. Accept S8 performance with XP early Start 0.97 ms over
+reference within sampling resolution. Keep the two dwell times
+separate. Accept the sampled shutdown results and existing pointer
+checks. The prior SP2 failure and XP timeout remain unexplained.
+
+### Final seven-gate review
+
+Git diff --numstat from e6819475f^ through 5adc921e8 with rename
+detection, scoped to RunOS directories including build descriptions.
+Source +2463/-358 (net +2105), tests +1238/-193 (+1045), tools
++84/-3 (+81). Includes independent guest code, firmware services,
+mode switching and matching coverage. Excludes documentation,
+artifacts and unrelated work interleaved on master.
+
+1. Pass. S23 service checks enforce supported modes and address
+   bounds. S27 keeps one worker and no periodic defensive polling.
+2. Pass. S18 ownership and S23 callers keep scanout on the Board,
+   firmware services in the ROM and NT session policy in RunGuest.
+3. Pass. S26 retirement sweep removed dedicated adapter logic.
+   S27 keeps registry startup and legacy delivery distinct from live IPC.
+4. Pass. S24 reuses the mode table and flip helper. S27 separates
+   bootstrap from the message drain instead of adding timer states.
+5. Pass. S23 service inventory and S27 kit instructions distinguish
+   tested behavior, fallbacks and unsupported claims.
+6. Accepted with limits. S25-S28 separate notification work, redraw,
+   guest service waits and release timing. No percentile inference.
+7. Pass. S24 repeated transitions reuse the existing caller. S27
+   checks installed bytes separately from the host test suite.
+   Retain the failed probe invocation and correction in S27.

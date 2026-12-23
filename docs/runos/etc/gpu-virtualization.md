@@ -7,7 +7,7 @@ and the [roadmap](../design/ROADMAP.md). It does not select a PCI ID, admit a ta
 change an acceptance criterion or authorize a driver or ROM import.
 
 T25 S1 reviewed this snapshot against the current RunVid INF and the
-[display decision ledger](../proposals/m1-native-devices.md#display-decision-ledger).
+[display decision ledger](../history/M1-T25-native-proposal.md#display-decision-ledger).
 The original survey is followed by an independent S1 media audit. No new binding,
 driver redistribution or host acceleration claim follows from this review.
 

@@ -175,7 +175,7 @@ device contract. No BIOS parser, NT driver policy or App dependency in
 the shared device. Machine owns time and ordering, WHP maps ordinary
 linear pixels and revokes mappings, Emulator presents completed frames.
 Keep register effects and bank changes observable. See the
-[service plan](../proposals/m1-native-devices.md#t25-remaining-sequence).
+[service plan](../history/M1-T25-native-proposal.md#t25-remaining-sequence).
 
 ## Storage boundary
 

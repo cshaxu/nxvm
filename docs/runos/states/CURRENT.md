@@ -55,7 +55,7 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 | Objective | Reconcile S8 with S9–S16, plan full VBE, reliability, NT5 device recognition and later graphics. |
 | Non-goals | No runtime, media, publication, shared edit, timing waiver or T608 selector change. |
 | Reference Baseline | [S16](../history/M1-T25-native.md#s16-mouse-capture), S8 timing hold and T608 S8 handoff. |
-| Candidate Proposal | [Display and native devices](../proposals/m1-native-devices.md#t25-remaining-sequence). |
+| Candidate Proposal | [Display and native devices](../history/M1-T25-native-proposal.md#t25-remaining-sequence). |
 | Files And ABI Surface | RunOS CURRENT, QUEUE, proposal and index, ROADMAP, ARCHITECTURE and PERFORMANCE. No ABI. |
 | Applicable Rules | Product reading set, shared execution, documentation, architecture, coding and source policy. |
 | Verification | Four document gates, RunOS check, link and diff review. Verify scoped delivery and remote separately. |
@@ -78,9 +78,20 @@ structure, links and whitespace required before push.
 
 ## Active packet
 
+No active T. No successor admitted.
+
+| Task | Disposition |
+| --- | --- |
+| M1 T25 | [Closed](../history/M1-T25-native.md#t25-closure) by owner decision at S28. Technical evidence through 5adc921e8. [Residuals](TODO.md#t25-display-follow-up). |
+
+## Historical packets
+
+Earlier holds below describe their original checkpoints. The S28
+closure supersedes outstanding S8 and S26 decisions.
+
 ### M1 T25 S28 installed performance
 
-[Timing complete](../history/M1-T25-native.md#s28-installed-release-timing). T25 remains open on the S26 reliability and display holds.
+[Timing complete](../history/M1-T25-native.md#s28-installed-release-timing). Owner accepted the remaining evidence limits at [closure](../history/M1-T25-native.md#t25-closure).
 
 Identifier Mode: Continuing after S27 7cf238f84. P1 admit, P2 record
 XP and SP2 installed Overlay Start, early and settled S5, timeouts
@@ -110,7 +121,7 @@ Retain S26 holds. S28 handles boot failures and historical targets.
 
 Identifier Mode: Continuing after 8f1fa84fd. P1 admission, P2 reconcile
 [performance](../design/PERFORMANCE.md#t25-release-measurements),
-[S8 and remaining obligations](../proposals/m1-native-devices.md#t25-remaining-sequence)
+[S8 and remaining obligations](../history/M1-T25-native-proposal.md#t25-remaining-sequence)
 and S24-S25 delivery. Follow S24 authorities. Check hashes, cumulative
 scope, seven gates, failures, cleanup and remote. Reuse valid Windows
 evidence only. No other integration, media writes, control or rerun
@@ -138,7 +149,7 @@ waiver, driver deployment, guest edits or other App integration.
 Identifier Mode: Continuing after 038513b7e. Owner approves S24 to S26.
 P1 resume, P2 trace fault and display ownership, regressions and
 preview if implementation changes, then evidence. Follow S17 authorities,
-limits and [acceptance obligations](../proposals/m1-native-devices.md#s17-reliability-and-retirement).
+limits and [acceptance obligations](../history/M1-T25-native-proposal.md#s17-reliability-and-retirement).
 Audit actual fault exits, viewport fit, shutdown and VBE handoff.
 Preserve firmware, drivers, five disks, Overlay, 275 GiB floor and
 frozen trees. Windows only, RunOS integrations only. Reuse equivalent
@@ -152,7 +163,7 @@ evidence. No next T.
 Identifier Mode: Continuing after S22 owner closure and T608 S9 f1e2666f5.
 Owner requests VBE acceptance next. P1 resume, P2 firmware and matching
 caller coverage, P3 affected preview, P4 service matrix and disposition.
-Read S17-S21 authorities and [service scope](../proposals/m1-native-devices.md#s19-complete-core-services).
+Read S17-S21 authorities and [service scope](../history/M1-T25-native-proposal.md#s19-complete-core-services).
 Inspect protected entries, selectors, state, bank, pitch, palette,
 timing and fallback. Preserve the existing NT5 bridge, VBE and direct
 BAR0. Windows RunOS full with RunOS integrations only. Use the five
@@ -178,7 +189,7 @@ execution and host costs. Keep VBE, RunVid, RunGuest, adaptive input,
 all hardware, release and reliability obligations. No rebuild of prior
 versions, control, service removal, timing bypass, other App integration,
 Linux, frozen edits or new T. Read S21 authorities, [release protocol](../design/PERFORMANCE.md#t25-release-measurements)
-and [scope](../proposals/m1-native-devices.md#s21-performance-and-s8-disposition).
+and [scope](../history/M1-T25-native-proposal.md#s21-performance-and-s8-disposition).
 P1 admission, P2 measured correction and matching tests by owner,
 P3 preview, P4 evidence and disposition. Concentrate work before one
 affected Windows full delivery. Include P18 linear coverage. Serial
@@ -217,7 +228,7 @@ service and display evidence. Keep T25 open. No successor admission.
 
 Identifier Mode: Continuing after S18. Owner approved one Windows full
 run after implementation across S17-S21. Retain S17 and S8 holds.
-Read S17-S20 authorities, [acceptance](../proposals/m1-native-devices.md#s21-performance-and-s8-disposition)
+Read S17-S20 authorities, [acceptance](../history/M1-T25-native-proposal.md#s21-performance-and-s8-disposition)
 and [timing](../design/PERFORMANCE.md#t25-release-measurements).
 Shared VGA, RunOS PCI, guest probe, ROM, tests and release outputs
 by owner and P, then review results. No other App integration.
@@ -233,7 +244,7 @@ unexplained errors or unmet required results. No automatic next T.
 
 Identifier Mode: Continuing with S19 in joint S17-S21 delivery.
 Read S17-S19 authorities, protected mode restrictions and
-[interoperability](../proposals/m1-native-devices.md#s20-protected-mode-and-interoperability).
+[interoperability](../history/M1-T25-native-proposal.md#s20-protected-mode-and-interoperability).
 P1 admit. Own RunOS firmware, build generation and matching DOS caller.
 Distinguish 32-bit compatibility block and 16-bit protected entry.
 No installed driver change. Require real protected calls, selector
@@ -244,7 +255,7 @@ record every unproved path and block unsupported claims.
 
 Identifier Mode: Continuing after S18 audit 746db138f.
 Owner approves joint S17-S21 Windows delivery. Read S17 and S18
-authorities and [core scope](../proposals/m1-native-devices.md#s19-complete-core-services).
+authorities and [core scope](../history/M1-T25-native-proposal.md#s19-complete-core-services).
 P1 scope. Firmware and caller tests, device behavior, Board wiring
 and matching tests by owner. Preserve legacy consumers, DAC, direct
 pixels, installed drivers, frozen trees and public Machine ABI.
@@ -257,7 +268,7 @@ unverified claims or timing regression. Joint release and audit in S21.
 Identifier Mode: Continuing. Owner approves joint S17-S21 delivery.
 P1 scope and contract audit. S17 reliability remains open for S21.
 Read S17 authorities, VBE ownership, VESA VBE Core 3.0 and the
-[service plan](../proposals/m1-native-devices.md#s18-shared-display-contract).
+[service plan](../history/M1-T25-native-proposal.md#s18-shared-display-contract).
 Audit actual owners, flags, failures and tests in the firmware, PCI,
 display and VGA paths. No ABI, executable or media changes. Document
 gates, diff, service inventory and linked evidence. Stop on ambiguous
@@ -266,7 +277,7 @@ ownership. Carry real caller verification to S19-S21.
 ### M1 T25 S17 reliability and retirement
 
 Identifier Mode: Continuing after S16, T608 S8 and Td S9 1450d90af.
-Owner requests the [remaining sequence](../proposals/m1-native-devices.md#s17-reliability-and-retirement).
+Owner requests the [remaining sequence](../history/M1-T25-native-proposal.md#s17-reliability-and-retirement).
 P1 admission, P2 trace and repair, P3 tests and preview, P4 evidence,
 split by actual ownership. Inspect RunOS display, host, add-on, firmware,
 diagnostics, controls, tests and active guidance. Keep ABI, five disks,
@@ -351,7 +362,7 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 
 ### M1 T25 S8 standard firmware and RunVid
 
-[P2 preview and measurements](../history/M1-T25-native.md#s8-standard-display) at 95a6ac486. XP missed both in S8. [S10](../history/M1-T25-native.md#s10-independent-vbe-add-on) improved XP Start to 6.015 s but XP S5 and SP2 Start still missed. Keep S8 open through the [remaining sequence](../proposals/m1-native-devices.md#t25-remaining-sequence). [XP diagnostics](../history/M1-T25-native.md#s8-xp-timing-investigation) did not justify a new release.
+[P2 preview and measurements](../history/M1-T25-native.md#s8-standard-display) at 95a6ac486. XP missed both in S8. [S10](../history/M1-T25-native.md#s10-independent-vbe-add-on) improved XP Start to 6.015 s but XP S5 and SP2 Start still missed. Keep S8 open through the [remaining sequence](../history/M1-T25-native-proposal.md#t25-remaining-sequence). [XP diagnostics](../history/M1-T25-native.md#s8-xp-timing-investigation) did not justify a new release.
 
 | Field | Required record |
 | --- | --- |
