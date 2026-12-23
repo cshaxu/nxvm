@@ -245,10 +245,14 @@ static DWORD switch_view(HANDLE input, HANDLE process)
 {
     const COORD prompt_end = cursor;
     const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
-    const char *status[] = {"Ctrl+Alt+I", NULL};
+    const char *status[] = {"RunOS", "Built on ", "Ctrl+Alt+P", "Ctrl+Alt+F",
+        "Ctrl+Alt+I", "Ctrl+Alt+D", "Ctrl+Alt+M", NULL};
     DWORD error = tap(input, 'I', 0x17, 0, chord);
     if (!error) error = expect(process, status);
     if (error) return error;
+    if (shape.bVisible || lib_text_find_substring(screen, ">") ||
+        lib_text_find_substring(screen, "Machine ") || lib_text_find_substring(screen, "VHD"))
+        return ERROR_INVALID_DATA;
 
     const ULONGLONG deadline = GetTickCount64() + 5000u;
     while (!guest_window && GetTickCount64() < deadline) {

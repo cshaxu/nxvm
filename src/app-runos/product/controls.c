@@ -15,12 +15,15 @@ static const emulator_product_help_row hotkeys[] = {
     {"Ctrl+Alt+M", "release captured mouse"}
 };
 
+/* The UI borrows this page for the lifetime of the product session. */
+static char window_help[EMULATOR_SESSION_TEXT_CAPACITY];
+static const char *hotkey_help;
+
 static void start_guest(void *context, emulator_session_command_result *out)
 {
     (void)emulator_product_monitor_request_lifecycle(context,
         EMULATOR_PRODUCT_MONITOR_COMMAND_START, EMULATOR_SESSION_MACHINE_STOPPED, out);
-    (void)lib_c_snprintf(out->text, sizeof(out->text),
-        "Ctrl+Alt+P pauses the guest. Monitor commands: r resume, b reset, q quit.\n");
+    out->detail = hotkey_help;
 }
 
 static void submit(void *context, emulator_session_machine_state state,
@@ -66,6 +69,7 @@ static lib_bool handle_hotkey(void *context, emulator_session_machine_state stat
 static void note_runtime(void *context, emulator_session_machine_state prior,
     emulator_session_machine_state completed, emulator_session_command_result *out)
 {
+    if (completed == EMULATOR_SESSION_MACHINE_RUNNING) return;
     emulator_product_monitor_provider_note_runtime(context, prior, completed, out);
     const emulator_product_monitor_provider *monitor = context;
     runos_engine *engine = monitor->context;
@@ -114,7 +118,19 @@ lib_status runos_configure_ui(void *context, emulator_ui_options *out)
     out->keep_mouse_capture_on_unfocus = LIB_TRUE;
     out->running_window_title = "RunOS";
     out->paused_window_title = "RunOS (paused)";
-    out->graphics_console_status_text = "RunOS - Ctrl+Alt+I for text Console, Ctrl+Alt+P to pause";
+    const lib_i32 header = lib_c_snprintf(window_help, sizeof(window_help),
+        "RunOS\n\nBuilt on %s\n\n", runos_build_timestamp);
+    if (header < 0 || (lib_size)header >= sizeof(window_help)) return LIB_STATUS_LIMIT_EXCEEDED;
+    lib_size used = (lib_size)header;
+    hotkey_help = window_help + used;
+    for (lib_size i = 0; i < sizeof(hotkeys) / sizeof(hotkeys[0]); ++i) {
+        const lib_size room = sizeof(window_help) - used;
+        const lib_i32 n = lib_c_snprintf(window_help + used, room,
+            "%s  %s\n", hotkeys[i].key, hotkeys[i].description);
+        if (n < 0 || (lib_size)n >= room) return LIB_STATUS_LIMIT_EXCEEDED;
+        used += (lib_size)n;
+    }
+    out->graphics_console_status_text = window_help;
     static const kvm_hotkey_registration bindings[] = {
         {'P', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE},
         {'I', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "switch-display", LIB_TRUE},

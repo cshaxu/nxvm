@@ -7,7 +7,11 @@ guest output. No CPU speed control or host drive discovery in the first machine.
 
 Use the same machine and input path across Console and Window. In VGA text
 mode publish both character cells with attributes and a rendered window frame.
-In graphics mode publish pixels to Window and show status in Console. Use the RunOS
+When Window presents the running guest, show only RunOS, the build
+timestamp and hotkeys in Console. Keep the cursor hidden and the command
+reader inactive. Pause (including window close) or guest shutdown returns
+Console to the monitor. Redirected diagnostics retain their own protocol.
+Use the RunOS
 Ctrl+Alt bindings for P (pause/resume), I (switch Console / Window), F (toggle fullscreen), D (guest
 Ctrl+Alt+Delete) and M (release Window capture). With no captured pointer
 M has no effect. Losing focus clears pressed keys, buttons and motion
