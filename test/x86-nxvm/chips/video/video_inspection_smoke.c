@@ -54,7 +54,7 @@ lib_i32 main(void)
         0xb0000u, observed, 1u) != LIB_STATUS_UNSUPPORTED;
     failed |= x86_video_memory_inspect(video, (x86_video_memory_region)99,
         0xa0000u, observed, 1u) != LIB_STATUS_INVALID_ARGUMENT;
-    failed |= x86_video_configure_cga_memory(video) != LIB_STATUS_OK;
+    failed |= x86_video_configure_cga_memory(video, &x86_video_cga_aperture) != LIB_STATUS_OK;
     failed |= x86_video_memory_write(video, X86_VIDEO_MEMORY_CGA, 0xb8000u,
         sentinel, sizeof(sentinel)) != LIB_STATUS_OK;
     failed |= x86_video_memory_inspect(video, X86_VIDEO_MEMORY_CGA, 0xb8000u,

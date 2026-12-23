@@ -22,7 +22,7 @@ lib_i32 main(void)
 
     if (x86_video_create(&vadp) != LIB_STATUS_OK) return 1;
     reader.context = vadp;
-    failed |= x86_video_configure_cga_memory(vadp) != LIB_STATUS_OK;
+    failed |= x86_video_configure_cga_memory(vadp, &x86_video_cga_aperture) != LIB_STATUS_OK;
     video_test_write(vadp, X86_VIDEO_REGISTER_COLOR_CRTC_INDEX, 0x00u);
     video_test_write(vadp, X86_VIDEO_REGISTER_COLOR_CRTC_DATA, 0x38u);
     failed |= video_test_read(vadp, X86_VIDEO_REGISTER_COLOR_CRTC_DATA) != 0u;

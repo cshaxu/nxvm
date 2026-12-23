@@ -104,7 +104,9 @@ static void drq(void *context, lib_bool asserted) { ((fixture *)context)->drq = 
 
 static lib_status create(x86_hdc_protocol protocol, fixture *f, x86_hdc **out)
 {
-    const x86_hdc_config config = {.protocol = protocol, .lba28_supported = LIB_TRUE,
+    const x86_hdc_config config = {.protocol = protocol,
+        .extension = protocol == X86_HDC_PROTOCOL_XEBEC_XT ? &x86_hdc_xebec :
+            protocol == X86_HDC_PROTOCOL_IBM_WD1003_ST506 ? &x86_hdc_wd1003 : LIB_NULL, .lba28_supported = LIB_TRUE,
         .xebec_geometry = f->geometry != LIB_NULL ? *f->geometry : geometry};
     const x86_hdc_connection connection = {.query = query, .read = read_sector,
         .write = write_sector, .irq = irq, .drq = drq, .context = f,
@@ -1021,6 +1023,8 @@ static lib_i32 run_deadline_boundary(x86_hdc_protocol protocol, lib_bool transfe
     x86_hdc *hdc = LIB_NULL;
     x86_hdc_observation observation;
     const x86_hdc_config config = {.protocol = protocol,
+        .extension = protocol == X86_HDC_PROTOCOL_XEBEC_XT ? &x86_hdc_xebec :
+            protocol == X86_HDC_PROTOCOL_IBM_WD1003_ST506 ? &x86_hdc_wd1003 : LIB_NULL,
         .command_ticks = transfer ? 0u : 5u, .next_sector_ticks = 5u,
         .xebec_geometry = geometry};
     const x86_hdc_connection connection = {.query = query, .read = read_sector,

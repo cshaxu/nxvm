@@ -8,8 +8,8 @@ const fs = require('node:fs');
 const split = value => value.split('\0').filter(Boolean);
 
 function receivers(changed, all, delivery, reliable, from) {
-    const { roots, selection } = require('./layers.js');
-    const scope = selection(from ? [from] : delivery && reliable ? roots(changed) : []);
+    const { changes, selection } = require('./layers.js');
+    const scope = !from && delivery && reliable ? changes(changed) : selection(from ? [from] : []);
     const { layers, whpOnly = [], softOnly = [] } = scope;
     const product = layers.length === 1 ? layers[0] : 'all';
     const outputs = all.filter(file => {

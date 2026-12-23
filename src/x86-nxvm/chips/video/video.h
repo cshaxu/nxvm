@@ -100,7 +100,18 @@ typedef struct x86_video_data {
     lib_bool captured_cursor_enabled;
 } x86_video_data;
 
+struct x86_video_cga_memory {
+    lib_status (*read)(x86_video *, lib_u32, lib_u8 *, lib_size);
+    lib_status (*write)(x86_video *, lib_u32, const lib_u8 *, lib_size);
+    lib_status (*query)(x86_video *, lib_u32, lib_size, lib_bool);
+};
+
+void x86_video_mark_dirty(x86_video *adapter);
+lib_bool x86_video_memory_range_contains(lib_u32 base, lib_u32 capacity,
+    lib_u32 physical, lib_size bytes);
+
 struct x86_video {
+    const x86_video_cga_memory *cga;
     x86_video_data data;
     lib_u8 *window;
 };

@@ -19,7 +19,7 @@ static lib_bool display_cga_clock_routing(void)
         .clock_plan = {.vadp = {315u, 1408u, 0u}}
     };
     const x86_nxvm_board_display_config display_config = {
-        .text_timing = {48u, 8u, 8u}, .cga_vram_present = LIB_TRUE,
+        .text_timing = {48u, 8u, 8u}, .cga_memory = &x86_video_cga_aperture,
         .ports = {.crtc_first = X86_NXVM_BOARD_VADP_PORT_CRTC_INDEX,
             .crtc_last = X86_NXVM_BOARD_VADP_PORT_STATUS}
     };

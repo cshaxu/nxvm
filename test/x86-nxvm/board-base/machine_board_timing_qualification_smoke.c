@@ -1,3 +1,4 @@
+#include "x86-nxvm/board-base/xt_binding_interface.h"
 #include "lib/types/scalar_interface.h"
 #include "x86-nxvm/board-at/kbc_interface.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
@@ -200,7 +201,8 @@ static lib_i32 scheduler_board_timing_qualification(void)
     const x86_nxvm_board_config config = {
         .memory_bytes = X86_NXVM_BOARD_MINIMUM_MEMORY_BYTES,
         .keyboard_topology = X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI,
-        .xt_ppi_keyboard = {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0x0du, 0x02u}
+        .keyboard_binding = &x86_nxvm_board_xt_binding,
+        .keyboard_settings = &(const x86_nxvm_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0x0du, 0x02u}
     };
     x86_core_machine *machine = LIB_NULL;
     x86_nxvm_board_state *board = LIB_NULL;
@@ -299,7 +301,8 @@ static lib_i32 scheduler_pic_relative_deadline(void)
     const x86_nxvm_board_config config = {
         .memory_bytes = X86_NXVM_BOARD_MINIMUM_MEMORY_BYTES,
         .keyboard_topology = X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI,
-        .xt_ppi_keyboard = {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0x0du, 0x02u}
+        .keyboard_binding = &x86_nxvm_board_xt_binding,
+        .keyboard_settings = &(const x86_nxvm_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0x0du, 0x02u}
     };
     x86_core_machine *machine = LIB_NULL;
     x86_nxvm_board_state *board = LIB_NULL;

@@ -25,7 +25,7 @@ lib_i32 main(void)
         .text_timing = {48u, 8u, 8u},
         /* Owned CGA backing makes the public frame generation observable;
          * A0000 remains ordinary RAM with the EGA write observer. */
-        .cga_vram_present = LIB_TRUE,
+        .cga_memory = &x86_video_cga_aperture,
         .ega_present = LIB_TRUE,
         .ega_sequencer = {
             X86_NXVM_BOARD_VADP_EGA_APERTURE_BASE, X86_NXVM_BOARD_VADP_EGA_APERTURE_BYTES,

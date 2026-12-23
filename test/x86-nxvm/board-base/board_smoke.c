@@ -1,3 +1,4 @@
+#include "x86-nxvm/board-base/xt_binding_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "lib/types/test_interface.h"
 
@@ -10,7 +11,8 @@ static lib_i32 check_board(x86_nxvm_board_keyboard_topology keyboard,
         .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 1000000u},
         .shared_pit_personality = pit,
         .keyboard_topology = keyboard,
-        .xt_ppi_keyboard = {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0x0du, 0x02u}
+        .keyboard_binding = &x86_nxvm_board_xt_binding,
+        .keyboard_settings = &(const x86_nxvm_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0x0du, 0x02u}
     };
     x86_core_machine *machine = LIB_NULL;
     x86_nxvm_board_state *board = LIB_NULL;

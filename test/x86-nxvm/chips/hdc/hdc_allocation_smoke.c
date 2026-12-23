@@ -79,7 +79,9 @@ lib_i32 main(void)
     const x86_hdc_connection connection = {.irq = signal_level, .drq = signal_level};
     for (lib_u32 protocol = X86_HDC_PROTOCOL_ATA_PIO;
         protocol <= X86_HDC_PROTOCOL_XEBEC_XT; ++protocol) {
-        x86_hdc_config config = {.protocol = (x86_hdc_protocol)protocol};
+        x86_hdc_config config = {.protocol = (x86_hdc_protocol)protocol,
+        .extension = protocol == X86_HDC_PROTOCOL_XEBEC_XT ? &x86_hdc_xebec :
+            protocol == X86_HDC_PROTOCOL_IBM_WD1003_ST506 ? &x86_hdc_wd1003 : LIB_NULL};
         x86_hdc *hdc = (x86_hdc *)&config;
         fail_allocation = LIB_TRUE;
         attempts = signals = 0u;

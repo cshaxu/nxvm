@@ -37,11 +37,11 @@ nxvm_suite(fdc8272 LINK x86-nxvm-chip-fdc8272 CASES
     chips/fdc8272/fdc_records
     chips/fdc8272/fdc_causes)
 shared_register_test(x86-nxvm chips/fdc8272/fdc_allocation x86-nxvm-chip-fdc8272)
-nxvm_suite(hdc LINK x86-nxvm-chip-hdc CASES
+nxvm_suite(hdc LINK x86-nxvm-ata-dma x86-nxvm-xebec x86-nxvm-wd1003 x86-nxvm-chip-hdc CASES
     chips/hdc/hdc_contract
     chips/hdc/hdc_taskfile)
-shared_register_test(x86-nxvm chips/hdc/hdc_allocation x86-nxvm-chip-hdc)
-nxvm_suite(video LINK x86-nxvm-chip-video CASES
+shared_register_test(x86-nxvm chips/hdc/hdc_allocation "x86-nxvm-xebec;x86-nxvm-wd1003;x86-nxvm-chip-hdc")
+nxvm_suite(video LINK x86-nxvm-cga x86-nxvm-chip-video CASES
     chips/video/video_contract
     chips/video/video_inspection
     chips/video/video_allocation

@@ -1,3 +1,5 @@
+#include "x86-nxvm/chips/xtkeyboard/xtkeyboard_interface.h"
+#include "x86-nxvm/board-base/xt_binding_interface.h"
 #include "boot_fixture_interface.h"
 #include "x86-nxvm/board-base/vadp.h"
 #include "x86-nxvm/board-base/machine_board_state.h"

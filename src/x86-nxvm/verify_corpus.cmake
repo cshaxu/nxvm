@@ -44,7 +44,8 @@ function(component_for_target target out_component)
         set(${out_component} "${component}" PARENT_SCOPE)
     elseif(target MATCHES "^x86-nxvm-product(-exact)?$")
         set(${out_component} "x86-nxvm/product" PARENT_SCOPE)
-    elseif(target STREQUAL "x86-nxvm-board-support" OR
+    elseif(target MATCHES "^x86-nxvm-(xt-binding|xebec|wd1003|cga|ata-dma)$" OR
+           target STREQUAL "x86-nxvm-board-support" OR
            target STREQUAL "x86-nxvm-support-objects" OR
            target STREQUAL "x86-nxvm-board-objects")
         set(${out_component} "x86-nxvm/board-base" PARENT_SCOPE)

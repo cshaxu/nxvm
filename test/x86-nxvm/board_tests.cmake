@@ -166,7 +166,7 @@ add_test(NAME unit.x86-nxvm-board-interrupt-return-composition-smoke COMMAND x86
 set_tests_properties(unit.x86-nxvm-board-interrupt-return-composition-smoke PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-interrupt-return-composition-smoke)
 shared_register_test(x86-nxvm board-base/display_provider x86-nxvm-board-support)
-shared_register_test(x86-nxvm board-base/board x86-nxvm-board-base x86-core-machine)
+shared_register_test(x86-nxvm board-base/board "x86-nxvm-xt-binding;x86-nxvm-board-base" x86-core-machine)
 shared_register_test(x86-nxvm board-base/pit_ports x86-nxvm-board-support x86-core-machine)
 shared_register_test(x86-nxvm board-base/dma_ports x86-nxvm-board-support x86-core-machine)
 shared_register_test(x86-nxvm board-at/parity x86-nxvm-board-at x86-core-machine)
@@ -204,7 +204,7 @@ add_test(NAME unit.x86-nxvm-board-competition-smoke COMMAND x86-nxvm-board-compe
 set_tests_properties(unit.x86-nxvm-board-competition-smoke PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-competition-smoke)
 
-nxvm_suite(board-disk LINK x86-nxvm-board-base x86-core-machine CASES
+nxvm_suite(board-disk LINK x86-nxvm-ata-dma x86-nxvm-xebec x86-nxvm-wd1003 x86-nxvm-board-base x86-core-machine CASES
     "x86-nxvm-board-hdc-smoke|board-base/board_hdc_smoke.c"
     "x86-nxvm-board-xebec-wiring-smoke|board-base/board_xebec_wiring_smoke.c")
 nxvm_suite(board-floppy LINK x86-nxvm-board-base x86-core-machine CASES
@@ -259,7 +259,7 @@ nxvm_suite(board-strings LINK x86-nxvm-board-base x86-core-machine CASES
     "machine-port-io-board-smoke|board-base/machine_port_io_board_smoke.c"
     "machine-port-strings-board-smoke|board-base/machine_port_strings_board_smoke.c"
     "machine-table-register-board-smoke|board-base/machine_table_register_board_smoke.c")
-nxvm_suite(board-video LINK x86-nxvm-board-base x86-core-machine CASES
+nxvm_suite(board-video LINK x86-nxvm-cga x86-nxvm-board-base x86-core-machine CASES
     "x86-nxvm-board-cga-graphics-port-smoke|board-base/board_cga_graphics_port_smoke.c"
     "x86-nxvm-board-cga-640-port-smoke|board-base/board_cga_640_port_smoke.c"
     "x86-nxvm-board-ega-controller-port-smoke|board-base/board_ega_controller_port_smoke.c"
@@ -315,7 +315,7 @@ list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-kbc-controller-smoke)
 add_executable(x86-nxvm-board-xt-ppi-keyboard-smoke
     ${X86_NXVM_TEST_ROOT}/board-base/board_xt_ppi_keyboard_smoke.c
     $<TARGET_OBJECTS:board-fixture-xt-kbc>)
-target_link_libraries(x86-nxvm-board-xt-ppi-keyboard-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
+target_link_libraries(x86-nxvm-board-xt-ppi-keyboard-smoke PRIVATE x86-nxvm-xt-binding x86-nxvm-board-base x86-core-machine)
 add_test(NAME unit.x86-nxvm-board-xt-ppi-keyboard-smoke COMMAND x86-nxvm-board-xt-ppi-keyboard-smoke)
 set_tests_properties(unit.x86-nxvm-board-xt-ppi-keyboard-smoke PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-xt-ppi-keyboard-smoke)
@@ -335,7 +335,7 @@ list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-cpu-pic-lifecycle-smoke)
 
 add_executable(x86-nxvm-board-board-timing-qualification-smoke
     ${X86_NXVM_TEST_ROOT}/board-base/machine_board_timing_qualification_smoke.c)
-target_link_libraries(x86-nxvm-board-board-timing-qualification-smoke PRIVATE
+target_link_libraries(x86-nxvm-board-board-timing-qualification-smoke PRIVATE x86-nxvm-xt-binding
     x86-nxvm-board-base x86-core-machine)
 add_test(NAME unit.x86-nxvm-board-board-timing-qualification-smoke
     COMMAND x86-nxvm-board-board-timing-qualification-smoke)
@@ -381,16 +381,16 @@ endforeach()
 target_link_libraries(x86-nxvm-board-transaction-smoke PRIVATE x86-core-machine-observable)
 target_sources(x86-nxvm-board-transaction-smoke PRIVATE
     $<TARGET_OBJECTS:board-fixture-dma>)
-target_link_libraries(x86-nxvm-board-input-display-smoke PRIVATE x86-core-machine-observable)
+target_link_libraries(x86-nxvm-board-input-display-smoke PRIVATE x86-nxvm-xt-binding x86-core-machine-observable)
 target_link_libraries(x86-nxvm-board-firmware-capability-smoke PRIVATE x86-core-machine)
 target_link_libraries(x86-nxvm-board-controller-authority-smoke PRIVATE x86-core-machine)
 target_link_libraries(x86-nxvm-board-board-binding-identity-smoke PRIVATE x86-core-machine)
 target_sources(x86-nxvm-board-board-binding-identity-smoke PRIVATE
     $<TARGET_OBJECTS:board-fixture-binding>)
-target_link_libraries(x86-nxvm-board-ram-create-smoke PRIVATE x86-core-machine)
+target_link_libraries(x86-nxvm-board-ram-create-smoke PRIVATE x86-nxvm-xt-binding x86-core-machine)
 target_sources(x86-nxvm-board-ram-create-smoke PRIVATE
     $<TARGET_OBJECTS:board-fixture-binding>)
-target_link_libraries(x86-nxvm-board-port-rollback-smoke PRIVATE x86-core-machine)
+target_link_libraries(x86-nxvm-board-port-rollback-smoke PRIVATE x86-nxvm-xt-binding x86-core-machine)
 target_link_libraries(x86-nxvm-board-plan-smoke PRIVATE x86-core-machine)
 target_link_libraries(x86-nxvm-board-instance-smoke PRIVATE x86-core-machine)
 target_link_libraries(x86-nxvm-board-checked-memory-smoke PRIVATE x86-core-machine)
@@ -459,6 +459,7 @@ foreach(target IN LISTS X86_NXVM_BOARD_TEST_TARGETS ITEMS x86-nxvm-board-instruc
         target_compile_options(${target} PRIVATE -UNDEBUG)
     endif()
 endforeach()
+target_link_libraries(x86-nxvm-board-port-rollback-smoke PRIVATE x86-nxvm-xebec x86-nxvm-wd1003)
 add_custom_target(x86-nxvm-board-tests DEPENDS ${X86_NXVM_BOARD_TEST_TARGETS})
 
 test_fixture_object(board-fixture-at-kbc

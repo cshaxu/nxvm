@@ -11,6 +11,6 @@
 lib_status x86_nxvm_board_at_contract_materialize(const x86_nxvm_board_contract_core_input *core,
     const x86_nxvm_board_at_port_leaf *leaves, lib_size leaf_count,
     const x86_nxvm_board_at_route *routes, lib_size route_count, lib_u32 enabled_devices,
-    lib_bool cga_vram_present, x86_nxvm_board_contract_values *out_values);
+    lib_bool cga_memory, x86_nxvm_board_contract_values *out_values);
 
 #endif

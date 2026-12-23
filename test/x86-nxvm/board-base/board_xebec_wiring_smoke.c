@@ -178,7 +178,7 @@ lib_i32 main(void)
         .media_id = 1u,
         .slave_media_id = X86_NXVM_BOARD_MEDIA_ID_INVALID,
         .config = {
-            .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT,
+            .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT, .model = &x86_nxvm_board_xebec,
             .irq = 5u,
             .service = {250u, 0u},
             .bus.xebec = {
@@ -264,7 +264,7 @@ lib_i32 main(void)
                 }
             }
             if (!failed) {
-                dma_provider = x86_nxvm_board_hdc_dma_provider();
+                dma_provider = x86_nxvm_board_xebec.dma;
                 xebec_configure_dma3(machine, 0x2200u, 1023u, 0x87u);
                 test_hdc_port_write(machine, 0x0323u, 0x03u);
                 test_hdc_port_write(machine, 0x0322u, 0u);
@@ -298,7 +298,7 @@ lib_i32 main(void)
                     test_hdc_port_read(machine, 0x0320u) != 0x02u) failed |= 0x800;
             }
             if (!failed) {
-                dma_provider = x86_nxvm_board_hdc_dma_provider();
+                dma_provider = x86_nxvm_board_xebec.dma;
                 for (index = 0u; index < sizeof(dma_bytes); ++index)
                     dma_bytes[index] = (lib_u8)(0xffu - index);
                 if (x86_core_machine_memory_write(machine,

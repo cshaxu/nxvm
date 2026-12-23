@@ -166,7 +166,9 @@ lib_status test_port_assembly_hdc_try(x86_nxvm_board_state *board,
 {
     x86_nxvm_board_hdc_topology topology = {
         .media_registry = media, .media_id = 1u,
-        .config = {.protocol = protocol, .irq = 14u,
+        .config = {.protocol = protocol,
+            .model = protocol == X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT ? &x86_nxvm_board_xebec :
+                protocol == X86_NXVM_BOARD_HDC_PROTOCOL_IBM_WD1003_ST506 ? &x86_nxvm_board_wd1003 : LIB_NULL, .irq = 14u,
             .bus.task_file = {
                 .data_port = 0x01f0u, .error_features_port = 0x01f1u,
                 .sector_count_port = 0x01f2u, .sector_number_port = 0x01f3u,

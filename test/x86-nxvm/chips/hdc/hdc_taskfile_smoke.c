@@ -185,7 +185,9 @@ static lib_bool fixture_fill(x86_hdc *hdc, lib_u16 first_word)
 
 static lib_i32 fixture_pio_interrupts(x86_hdc_protocol protocol, lib_bool write)
 {
-    const x86_hdc_config config = {.protocol = protocol, .command_ticks = 3u};
+    const x86_hdc_config config = {.protocol = protocol,
+        .extension = protocol == X86_HDC_PROTOCOL_XEBEC_XT ? &x86_hdc_xebec :
+            protocol == X86_HDC_PROTOCOL_IBM_WD1003_ST506 ? &x86_hdc_wd1003 : LIB_NULL, .command_ticks = 3u};
     fixture_media media = {.present = LIB_TRUE};
     const x86_hdc_connection connection = {.context = &media, .query = fixture_query,
         .read = fixture_read_record, .write = fixture_write_record};

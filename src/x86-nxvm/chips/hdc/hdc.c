@@ -6,25 +6,13 @@
 #define X86_HDC_COMMAND_READ_SECTORS 0x20u
 #define X86_HDC_COMMAND_WRITE_SECTORS 0x30u
 #define X86_HDC_COMMAND_VERIFY_SECTORS 0x40u
-#define X86_HDC_COMMAND_FORMAT_TRACK 0x50u
 #define X86_HDC_COMMAND_INITIALIZE_DRIVE_PARAMETERS 0x91u
-#define X86_HDC_COMMAND_EXECUTE_DIAGNOSTICS 0x90u
-#define X86_HDC_COMMAND_READ_DMA 0xc8u
 #define X86_HDC_COMMAND_WRITE_DMA 0xcau
 #define X86_HDC_COMMAND_IDENTIFY_DEVICE 0xecu
-#define X86_HDC_COMMAND_RECALIBRATE_MASK 0xf0u
-#define X86_HDC_COMMAND_RECALIBRATE_VALUE 0x10u
-#define X86_HDC_COMMAND_SEEK_MASK 0xf0u
-#define X86_HDC_COMMAND_SEEK_VALUE 0x70u
-#define X86_HDC_IBM_RESTORE_STEP_LIMIT 1023u
-#define X86_XEBEC_MASK_DMA_ENABLE 0x01u
-#define X86_XEBEC_MASK_IRQ_ENABLE 0x02u
-#define X86_HDC_ECC_CORRECTED 0x04u
-#define X86_HDC_ECC_UNCORRECTABLE 0x40u
 static void x86_hdc_reset_controller(x86_hdc *hdc);
 
 /* Reviewed L2 record encoding, not a claim about physical disk wire order. */
-static lib_u32 x86_hdc_ecc_polynomial(const x86_hdc *hdc)
+lib_u32 x86_hdc_ecc_polynomial(const x86_hdc *hdc)
 {
     return hdc->config.protocol == X86_HDC_PROTOCOL_IBM_WD1003_ST506 ?
         0x140a0445u : 0x00a00805u;
@@ -46,7 +34,7 @@ static lib_u32 x86_hdc_ecc_remainder(const x86_hdc_record *record,
     return remainder;
 }
 
-static void x86_hdc_ecc_encode(x86_hdc_record *record, lib_u32 polynomial)
+void x86_hdc_ecc_encode(x86_hdc_record *record, lib_u32 polynomial)
 {
     const lib_u32 remainder = x86_hdc_ecc_remainder(record, polynomial, LIB_FALSE);
     for (lib_u32 byte = 0u; byte < sizeof(record->ecc); ++byte)
@@ -54,7 +42,7 @@ static void x86_hdc_ecc_encode(x86_hdc_record *record, lib_u32 polynomial)
     record->ecc_present = LIB_TRUE;
 }
 
-static lib_bool x86_hdc_ecc_check(x86_hdc_record *record, lib_u32 polynomial,
+lib_bool x86_hdc_ecc_check(x86_hdc_record *record, lib_u32 polynomial,
     lib_u8 limit, lib_u8 *out_burst)
 {
     const lib_u32 bits = (lib_u32)(sizeof(record->data) + sizeof(record->ecc)) * 8u;
@@ -180,7 +168,7 @@ static lib_bool x86_hdc_command_is_long(const x86_hdc *hdc, lib_u8 command)
         ((command & 0xfeu) == 0x22u || (command & 0xfeu) == 0x32u);
 }
 
-static lib_u16 x86_hdc_transfer_size(const x86_hdc *hdc)
+lib_u16 x86_hdc_transfer_size(const x86_hdc *hdc)
 {
     const lib_bool long_transfer = x86_hdc_is_xebec_xt(hdc) ?
         (hdc->xebec.dcb[0] == 0xe5u || hdc->xebec.dcb[0] == 0xe6u) :
@@ -189,29 +177,20 @@ static lib_u16 x86_hdc_transfer_size(const x86_hdc *hdc)
         (long_transfer ? sizeof(hdc->data.record.ecc) : 0u));
 }
 
-static void x86_hdc_select_wd_step_rate(x86_hdc *hdc,
-    lib_u8 selector, lib_u16 pulse_limit)
-{
-    if (!x86_hdc_is_ibm_wd1003(hdc)) return;
-    hdc->data.step_rate_selector = selector;
-    hdc->data.step_pulse_limit = pulse_limit;
-    hdc->data.step_rate_ticks = hdc->config.step_ticks[selector];
-}
-
-static void x86_hdc_sync_irq(x86_hdc *hdc)
+void x86_hdc_sync_irq(x86_hdc *hdc)
 {
     if (hdc != LIB_NULL && hdc->connect.irq != LIB_NULL)
         hdc->connect.irq(hdc->connect.context, x86_hdc_irq_pending(hdc));
 }
 
-static void x86_hdc_clear_irq(x86_hdc *hdc)
+void x86_hdc_clear_irq(x86_hdc *hdc)
 {
     if (hdc == LIB_NULL) return;
     hdc->data.irq_pending = LIB_FALSE;
     x86_hdc_sync_irq(hdc);
 }
 
-static void x86_hdc_raise_irq(x86_hdc *hdc)
+void x86_hdc_raise_irq(x86_hdc *hdc)
 {
     if (hdc == LIB_NULL) return;
     hdc->data.irq_pending = LIB_TRUE;
@@ -269,7 +248,7 @@ static x86_hdc_geometry x86_hdc_address_geometry(const x86_hdc *hdc,
     return geometry;
 }
 
-static void x86_hdc_complete(x86_hdc *hdc, lib_bool interrupt)
+void x86_hdc_complete(x86_hdc *hdc, lib_bool interrupt)
 {
     if (hdc == LIB_NULL) return;
     hdc->data.phase = X86_HDC_PHASE_IDLE;
@@ -280,7 +259,7 @@ static void x86_hdc_complete(x86_hdc *hdc, lib_bool interrupt)
     if (interrupt) x86_hdc_raise_irq(hdc);
 }
 
-static void x86_hdc_fail(x86_hdc *hdc, lib_u8 error)
+void x86_hdc_fail(x86_hdc *hdc, lib_u8 error)
 {
     if (hdc == LIB_NULL) return;
     hdc->data.error = error;
@@ -346,7 +325,7 @@ static lib_i32 x86_hdc_resolve_sector(x86_hdc *hdc,
     return 1;
 }
 
-static lib_i32 x86_hdc_load_sector(x86_hdc *hdc)
+lib_i32 x86_hdc_load_sector(x86_hdc *hdc)
 {
     x86_hdc_record_result media_result;
     x86_hdc_record record = {0};
@@ -380,7 +359,7 @@ static lib_i32 x86_hdc_load_sector(x86_hdc *hdc)
     return 1;
 }
 
-static lib_i32 x86_hdc_store_sector(x86_hdc *hdc)
+lib_i32 x86_hdc_store_sector(x86_hdc *hdc)
 {
     x86_hdc_record_result media_result;
     x86_hdc_record record = hdc->data.record;
@@ -541,13 +520,13 @@ static lib_i32 x86_hdc_advance_lba(x86_hdc *hdc)
     return 1;
 }
 
-static lib_i32 x86_hdc_advance_sector(x86_hdc *hdc)
+lib_i32 x86_hdc_advance_sector(x86_hdc *hdc)
 {
     return x86_hdc_lba_mode(hdc) ? x86_hdc_advance_lba(hdc) :
         x86_hdc_advance_chs(hdc);
 }
 
-static void x86_hdc_complete_data_sector(x86_hdc *hdc)
+void x86_hdc_complete_data_sector(x86_hdc *hdc)
 {
     if (hdc == LIB_NULL || hdc->data.sectors_remaining == 0u) return;
     --hdc->data.sectors_remaining;
@@ -598,7 +577,7 @@ static void x86_hdc_next_write_sector(x86_hdc *hdc)
     x86_hdc_raise_irq(hdc);
 }
 
-static void x86_hdc_schedule_service(x86_hdc *hdc,
+void x86_hdc_schedule_service(x86_hdc *hdc,
     lib_u32 service_ticks)
 {
     if (hdc == LIB_NULL) return;
@@ -670,7 +649,7 @@ static void x86_hdc_verify_sectors(x86_hdc *hdc)
     x86_hdc_complete(hdc, LIB_TRUE);
 }
 
-static void x86_hdc_begin_format(x86_hdc *hdc)
+void x86_hdc_begin_format(x86_hdc *hdc)
 {
     x86_hdc_medium info;
     x86_hdc_record_result result;
@@ -741,49 +720,6 @@ static void x86_hdc_format_track(x86_hdc *hdc)
     x86_hdc_complete(hdc, LIB_TRUE);
 }
 
-static lib_status x86_hdc_dma_media(x86_hdc *hdc, lib_u8 *data, lib_bool read)
-{
-    const lib_size size = sizeof(hdc->data.record.data);
-    while (hdc->data.sectors_remaining) {
-        if (read) {
-            if (!x86_hdc_load_sector(hdc)) return LIB_STATUS_IO_ERROR;
-            lib_memory_copy(data, hdc->data.record.data, size);
-        } else {
-            lib_memory_copy(hdc->data.record.data, data, size);
-            if (!x86_hdc_store_sector(hdc)) return LIB_STATUS_IO_ERROR;
-        }
-        data += size;
-        x86_hdc_complete_data_sector(hdc);
-        if (hdc->data.sectors_remaining && !x86_hdc_advance_sector(hdc))
-            return LIB_STATUS_IO_ERROR;
-    }
-    return LIB_STATUS_OK;
-}
-
-lib_status x86_hdc_service_ata_dma(x86_hdc *hdc, lib_u8 *staging, lib_size capacity,
-    lib_status (*transfer)(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes),
-    void *context, lib_bool *serviced)
-{
-    if (!hdc || !staging || !transfer || !serviced) return LIB_STATUS_INVALID_ARGUMENT;
-    *serviced = hdc->data.phase == X86_HDC_PHASE_ATA_DMA;
-    if (!*serviced) return LIB_STATUS_OK;
-
-    const lib_bool read = hdc->data.last_command == X86_HDC_COMMAND_READ_DMA ||
-        hdc->data.last_command == 0x25u;
-    const lib_u32 bytes = (lib_u32)hdc->data.sectors_remaining * 512u;
-    lib_status status = bytes <= capacity ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED;
-    if (status == LIB_STATUS_OK && !read)
-        status = transfer(context, LIB_FALSE, staging, bytes);
-    if (status == LIB_STATUS_OK) {
-        status = x86_hdc_dma_media(hdc, staging, read);
-        if (status != LIB_STATUS_OK) return status; /* Media failure already raised IRQ. */
-        if (read) status = transfer(context, LIB_TRUE, staging, bytes);
-    }
-    if (status == LIB_STATUS_OK) x86_hdc_complete(hdc, LIB_TRUE);
-    else x86_hdc_fail(hdc, X86_HDC_ERROR_ABORT);
-    return status;
-}
-
 static void x86_hdc_transfer_mode(x86_hdc *hdc)
 {
     const lib_u8 mode = hdc->data.sector_count;
@@ -835,8 +771,6 @@ static void x86_hdc_extended_command(x86_hdc *hdc, lib_u8 command)
 
 static void x86_hdc_execute_command(x86_hdc *hdc, lib_u8 command)
 {
-    lib_u16 cylinder;
-
     if (hdc == LIB_NULL) return;
     hdc->data.last_command = command;
     ++hdc->data.command_count;
@@ -928,39 +862,8 @@ static void x86_hdc_execute_command(x86_hdc *hdc, lib_u8 command)
         return;
     }
     if (x86_hdc_is_ibm_wd1003(hdc)) {
-        if (command == X86_HDC_COMMAND_FORMAT_TRACK) {
-            x86_hdc_begin_format(hdc);
-            return;
-        }
-        if (command == X86_HDC_COMMAND_EXECUTE_DIAGNOSTICS) {
-            x86_hdc_select_wd_step_rate(hdc, 15u,
-                X86_HDC_IBM_RESTORE_STEP_LIMIT);
-            hdc->data.error = X86_HDC_ERROR_DIAGNOSTIC_OK;
-            x86_hdc_complete(hdc, LIB_TRUE);
-            return;
-        }
-        if ((command & X86_HDC_COMMAND_RECALIBRATE_MASK) ==
-            X86_HDC_COMMAND_RECALIBRATE_VALUE) {
-            x86_hdc_select_wd_step_rate(hdc, command & 0x0fu,
-                X86_HDC_IBM_RESTORE_STEP_LIMIT);
-            hdc->data.cylinder_low = 0u;
-            hdc->data.cylinder_high = 0u;
-            x86_hdc_complete(hdc, LIB_TRUE);
-            return;
-        }
-        if ((command & X86_HDC_COMMAND_SEEK_MASK) ==
-            X86_HDC_COMMAND_SEEK_VALUE) {
-            x86_hdc_select_wd_step_rate(hdc, command & 0x0fu, 0u);
-            cylinder = (lib_u16)hdc->data.cylinder_low |
-                ((lib_u16)hdc->data.cylinder_high << 8u);
-            if (cylinder > 1023u) {
-                x86_hdc_fail(hdc, X86_HDC_ERROR_ID_NOT_FOUND);
-            } else {
-                x86_hdc_complete(hdc, LIB_TRUE);
-            }
-            return;
-        }
-        x86_hdc_fail(hdc, X86_HDC_ERROR_ABORT);
+        hdc->config.extension->command(hdc, command);
+        return;
         return;
     }
     if (command == X86_HDC_COMMAND_IDENTIFY_DEVICE) {
@@ -968,538 +871,6 @@ static void x86_hdc_execute_command(x86_hdc *hdc, lib_u8 command)
     } else {
         x86_hdc_fail(hdc, X86_HDC_ERROR_ABORT);
     }
-}
-
-static void x86_xebec_reset(x86_hdc *hdc)
-{
-    if (hdc == LIB_NULL) return;
-    if (hdc->connect.drq != LIB_NULL)
-        hdc->connect.drq(hdc->connect.context, LIB_FALSE);
-    lib_memory_set(&hdc->xebec, 0, sizeof(hdc->xebec));
-    hdc->xebec.ecc_limit = 11u;
-    hdc->xebec.phase = X86_XEBEC_PHASE_IDLE;
-    x86_hdc_clear_irq(hdc);
-}
-
-static void x86_xebec_response(x86_hdc *hdc,
-    lib_u8 status, const lib_u8 *sense)
-{
-    lib_u8 drive;
-
-    if (hdc == LIB_NULL) return;
-    drive = (hdc->xebec.dcb[1] >> 5u) & 1u;
-    hdc->xebec.response[0] = (lib_u8)((drive << 5u) | status);
-    hdc->xebec.response_count = 1u;
-    hdc->xebec.response_index = 0u;
-    if ((status & 0x02u) != 0u && sense != LIB_NULL) {
-        lib_memory_copy(hdc->xebec.last_sense, sense, sizeof(hdc->xebec.last_sense));
-    }
-    hdc->xebec.phase = X86_XEBEC_PHASE_RESPONSE;
-    x86_hdc_raise_irq(hdc);
-}
-
-static void x86_xebec_request_dma(x86_hdc *hdc)
-{
-    if (hdc != LIB_NULL && hdc->connect.drq != LIB_NULL)
-        hdc->connect.drq(hdc->connect.context, LIB_TRUE);
-}
-
-static void x86_xebec_release_dma(x86_hdc *hdc)
-{
-    if (hdc != LIB_NULL && hdc->connect.drq != LIB_NULL)
-        hdc->connect.drq(hdc->connect.context, LIB_FALSE);
-}
-
-static void x86_xebec_sync_dma_request(x86_hdc *hdc)
-{
-    if (hdc == LIB_NULL) return;
-    if ((hdc->xebec.mask_pattern & X86_XEBEC_MASK_DMA_ENABLE) != 0u &&
-        (hdc->xebec.phase == X86_XEBEC_PHASE_DMA_READ ||
-            hdc->xebec.phase == X86_XEBEC_PHASE_DMA_WRITE)) {
-        x86_xebec_request_dma(hdc);
-    } else {
-        x86_xebec_release_dma(hdc);
-    }
-}
-
-static x86_hdc_geometry x86_xebec_address_geometry(const x86_hdc *hdc)
-{
-    x86_hdc_geometry geometry = hdc->config.xebec_geometry;
-    if (hdc->xebec.cylinders != 0u) {
-        geometry.cylinders = hdc->xebec.cylinders;
-        geometry.heads = hdc->xebec.heads;
-    }
-    return geometry;
-}
-
-static lib_i32 x86_xebec_sector(const x86_hdc *hdc,
-    lib_u64 *out_sector)
-{
-    x86_hdc_geometry geometry;
-    lib_u16 cylinder;
-    lib_u8 head;
-    lib_u8 sector;
-
-    if (hdc == LIB_NULL || out_sector == LIB_NULL) return 0;
-    geometry = x86_xebec_address_geometry(hdc);
-    cylinder = (lib_u16)hdc->xebec.dcb[3] |
-        ((lib_u16)(hdc->xebec.dcb[2] & 0xc0u) << 2u);
-    head = hdc->xebec.dcb[1] & 0x1fu;
-    sector = hdc->xebec.dcb[2] & 0x3fu;
-    if (geometry.cylinders > 1024u || geometry.heads > 32u ||
-        geometry.sectors_per_track > 64u ||
-        cylinder >= geometry.cylinders || head >= geometry.heads ||
-        sector >= geometry.sectors_per_track ||
-        cylinder >= hdc->config.xebec_geometry.cylinders ||
-        head >= hdc->config.xebec_geometry.heads) return 0;
-    /* Programmed limits do not resize the physical recording channel. */
-    *out_sector = ((lib_u64)cylinder * hdc->config.xebec_geometry.heads + head) *
-        geometry.sectors_per_track + sector;
-    return 1;
-}
-
-static lib_u8 x86_xebec_prepare_sector(const x86_hdc *hdc,
-    lib_bool write_to_media, lib_u64 *out_sector)
-{
-    x86_hdc_medium info;
-    x86_hdc_record_result result;
-    const x86_hdc_geometry *expected = &hdc->config.xebec_geometry;
-
-    lib_memory_set(&info, 0, sizeof(info));
-    result = hdc->connect.query == LIB_NULL ? X86_HDC_RECORD_ABSENT :
-        hdc->connect.query(hdc->connect.context, (hdc->xebec.dcb[1] >> 5u) & 1u, &info);
-    if (result != X86_HDC_RECORD_OK || !info.present) return 0x04u;
-    if (!info.geometry_known ||
-        info.geometry.logical_sector_count != expected->logical_sector_count ||
-        info.geometry.bytes_per_sector != sizeof(hdc->data.record.data) ||
-        info.geometry.cylinders != expected->cylinders ||
-        info.geometry.heads != expected->heads ||
-        info.geometry.sectors_per_track != expected->sectors_per_track ||
-        !x86_xebec_sector(hdc, out_sector) ||
-        *out_sector >= info.geometry.logical_sector_count) return 0x21u;
-    return write_to_media && info.read_only ? 0x03u : 0u;
-}
-
-static lib_u8 x86_xebec_transfer_sector(x86_hdc *hdc,
-    lib_bool write_to_media)
-{
-    lib_u64 sector;
-    lib_u8 error = x86_xebec_prepare_sector(hdc, write_to_media, &sector);
-    x86_hdc_record_result result;
-    x86_hdc_record record = {0};
-
-    if (error != 0u) return error;
-    if (write_to_media) {
-        record = hdc->data.record;
-        if (hdc->xebec.dcb[0] != 0xe6u)
-            x86_hdc_ecc_encode(&record, x86_hdc_ecc_polynomial(hdc));
-        result = hdc->connect.write == LIB_NULL ? X86_HDC_RECORD_FAILURE :
-            hdc->connect.write(hdc->connect.context,
-                (hdc->xebec.dcb[1] >> 5u) & 1u, sector, &record);
-    } else {
-        result = hdc->connect.read == LIB_NULL ? X86_HDC_RECORD_FAILURE :
-            hdc->connect.read(hdc->connect.context,
-                (hdc->xebec.dcb[1] >> 5u) & 1u, sector, &record);
-        if (result == X86_HDC_RECORD_OK) {
-            lib_u8 burst;
-            hdc->data.error = 0u;
-            if (hdc->xebec.dcb[0] == 0xe5u) {
-                if (!record.ecc_present)
-                    x86_hdc_ecc_encode(&record, x86_hdc_ecc_polynomial(hdc));
-            } else if (!x86_hdc_ecc_check(&record, x86_hdc_ecc_polynomial(hdc),
-                    hdc->xebec.ecc_limit, &burst)) {
-                return 0x11u;
-            } else if (burst != 0u) {
-                hdc->xebec.corrected_burst = burst;
-                hdc->data.error = 0x18u;
-            }
-            hdc->data.record = record;
-        }
-    }
-    if (result == X86_HDC_RECORD_OK)
-        return !write_to_media ? hdc->data.error : 0u;
-    if (result == X86_HDC_RECORD_ABSENT) return 0x04u;
-    if (result == X86_HDC_RECORD_RANGE) return 0x21u;
-    if (result == X86_HDC_RECORD_BAD_TRACK) return 0x19u;
-    /* Provider failures are logical data/write errors, not physical ECC proof. */
-    return write_to_media ? 0x03u : 0x11u;
-}
-
-static lib_u8 x86_xebec_format_track(x86_hdc *hdc)
-{
-    const x86_hdc_geometry geometry = x86_xebec_address_geometry(hdc);
-    const lib_u8 interleave = hdc->xebec.dcb[4];
-    x86_hdc_track track = {0};
-    lib_bool occupied[256] = {0};
-    lib_u64 sector;
-    lib_u32 position = 0u;
-    lib_u8 error;
-    x86_hdc_record_result result;
-
-    if (interleave == 0u || interleave > 16u ||
-        geometry.cylinders == 0u || geometry.cylinders > 1024u ||
-        geometry.heads == 0u || geometry.heads > 32u ||
-        geometry.sectors_per_track == 0u || geometry.sectors_per_track > 64u)
-        return 0x20u;
-    /* Format addresses a whole track; the DCB's sector bits are reserved. */
-    hdc->xebec.dcb[2] &= 0xc0u;
-    error = x86_xebec_prepare_sector(hdc, LIB_TRUE, &sector);
-    if (error != 0u) return error;
-    track.first_sector = sector;
-    track.sector_count = geometry.sectors_per_track;
-    /* L2 flat-image fill; ID order and bad flags are installed-lease facts. */
-    track.fill_payload = hdc->xebec.dcb[0] != 0x07u;
-    for (lib_u32 id = 0u; id < track.sector_count; ++id) {
-        while (occupied[position]) position = (position + 1u) % track.sector_count;
-        occupied[position] = LIB_TRUE;
-        track.ids[position] = (lib_u8)id;
-        track.bad[position] = hdc->xebec.dcb[0] == 0x07u;
-        position = (position + interleave) % track.sector_count;
-    }
-    result = hdc->connect.format_track == LIB_NULL ? X86_HDC_RECORD_FAILURE :
-        hdc->connect.format_track(hdc->connect.context,
-            (hdc->xebec.dcb[1] >> 5u) & 1u, &track);
-    if (result == X86_HDC_RECORD_OK) return 0u;
-    if (result == X86_HDC_RECORD_ABSENT) return 0x04u;
-    if (result == X86_HDC_RECORD_RANGE) return 0x21u;
-    return 0x03u;
-}
-
-static lib_u8 x86_xebec_format_drive(x86_hdc *hdc)
-{
-    const x86_hdc_geometry geometry = x86_xebec_address_geometry(hdc);
-    const lib_u16 first_cylinder = (lib_u16)hdc->xebec.dcb[3] |
-        ((lib_u16)(hdc->xebec.dcb[2] & 0xc0u) << 2u);
-    const lib_u8 first_head = hdc->xebec.dcb[1] & 0x1fu;
-    const lib_u8 unit = hdc->xebec.dcb[1] & 0x20u;
-    lib_u8 error;
-
-    /* Validate the requested starting track before any mutation. */
-    error = x86_xebec_format_track(hdc);
-    if (error != 0u) return error;
-    for (lib_u16 cylinder = first_cylinder; cylinder < geometry.cylinders; ++cylinder) {
-        for (lib_u8 head = cylinder == first_cylinder ? first_head + 1u : 0u;
-            head < geometry.heads; ++head) {
-            hdc->xebec.dcb[1] = unit | head;
-            hdc->xebec.dcb[2] = (lib_u8)((cylinder >> 2u) & 0xc0u);
-            hdc->xebec.dcb[3] = (lib_u8)cylinder;
-            error = x86_xebec_format_track(hdc);
-            if (error != 0u) return error;
-        }
-    }
-    return 0u;
-}
-
-static void x86_xebec_fail(x86_hdc *hdc, lib_u8 error, lib_bool addressed)
-{
-    lib_u8 sense[4] = {error, hdc->xebec.dcb[1] & 0x3fu,
-        hdc->xebec.dcb[2], hdc->xebec.dcb[3]};
-
-    if (addressed) sense[0] |= 0x80u;
-    x86_xebec_release_dma(hdc);
-    x86_xebec_response(hdc, 0x02u, sense);
-}
-
-static lib_i32 x86_xebec_next_sector(x86_hdc *hdc)
-{
-    x86_hdc_geometry geometry;
-    lib_u16 cylinder;
-    lib_u8 head;
-    lib_u8 sector;
-
-    if (hdc == LIB_NULL) return 0;
-    geometry = x86_xebec_address_geometry(hdc);
-    cylinder = (lib_u16)hdc->xebec.dcb[3] |
-        ((lib_u16)(hdc->xebec.dcb[2] & 0xc0u) << 2u);
-    head = hdc->xebec.dcb[1] & 0x1fu;
-    sector = (lib_u8)((hdc->xebec.dcb[2] & 0x3fu) + 1u);
-    if (sector == geometry.sectors_per_track) {
-        sector = 0u;
-        if (++head == geometry.heads) {
-            head = 0u;
-            ++cylinder;
-        }
-    }
-    hdc->xebec.dcb[1] = (hdc->xebec.dcb[1] & 0xe0u) | head;
-    hdc->xebec.dcb[2] = (hdc->xebec.dcb[2] & 0x3fu) |
-        (lib_u8)((cylinder >> 2u) & 0xc0u);
-    hdc->xebec.dcb[2] = (hdc->xebec.dcb[2] & 0xc0u) | sector;
-    hdc->xebec.dcb[3] = (lib_u8)cylinder;
-    return cylinder < geometry.cylinders;
-}
-
-static void x86_xebec_start_transfer(x86_hdc *hdc)
-{
-    const lib_bool read = hdc->xebec.dcb[0] == 0x08u || hdc->xebec.dcb[0] == 0xe5u;
-    lib_u8 error;
-    lib_u64 sector;
-
-    if (hdc == LIB_NULL) return;
-    hdc->xebec.byte_index = 0u;
-    if (hdc->xebec.dcb[4] == 0u) {
-        /* Zero count has no defined encoding in the selected original. */
-        x86_xebec_fail(hdc, 0x20u, LIB_TRUE);
-        return;
-    }
-    if (read) {
-        error = x86_xebec_transfer_sector(hdc, LIB_FALSE);
-    } else {
-        error = x86_xebec_prepare_sector(hdc, LIB_TRUE, &sector);
-    }
-    if (error != 0u && error != 0x18u) {
-        x86_xebec_fail(hdc, error, LIB_TRUE);
-        return;
-    }
-    hdc->xebec.sectors_remaining = hdc->xebec.dcb[4];
-    if (!read) hdc->data.record.ecc_present = LIB_FALSE;
-    hdc->xebec.phase = read ?
-        X86_XEBEC_PHASE_DMA_READ : X86_XEBEC_PHASE_DMA_WRITE;
-    x86_xebec_sync_dma_request(hdc);
-}
-
-static lib_i32 x86_xebec_command_is_defined(lib_u8 command)
-{
-    return (command <= 0x01u || (command >= 0x03u && command <= 0x08u) ||
-        (command >= 0x0au && command <= 0x0fu) || command == 0xe0u ||
-        (command >= 0xe3u && command <= 0xe6u));
-}
-
-static void x86_xebec_complete_dcb(x86_hdc *hdc)
-{
-    lib_u8 sense[4] = {0u, 0u, 0u, 0u};
-    x86_hdc_medium info;
-    x86_hdc_record_result result;
-    lib_u64 sector;
-
-    if (hdc == LIB_NULL) return;
-    hdc->data.error = 0u;
-    if (hdc->xebec.dcb[0] == 0x0du) {
-        hdc->xebec.response[0] = hdc->xebec.corrected_burst;
-        hdc->xebec.response[1] = hdc->xebec.dcb[1] & 0x20u;
-        hdc->xebec.response_count = 2u;
-        hdc->xebec.response_index = 0u;
-        hdc->xebec.phase = X86_XEBEC_PHASE_RESPONSE;
-        return;
-    }
-    if (hdc->xebec.dcb[0] == 0x03u) {
-        lib_memory_copy(hdc->xebec.response, hdc->xebec.last_sense,
-            sizeof(hdc->xebec.last_sense));
-        hdc->xebec.response[4] = hdc->xebec.dcb[1] & 0x20u;
-        hdc->xebec.response_count = sizeof(hdc->xebec.response);
-        hdc->xebec.response_index = 0u;
-        hdc->xebec.phase = X86_XEBEC_PHASE_RESPONSE;
-        return;
-    }
-    if (!x86_xebec_command_is_defined(hdc->xebec.dcb[0])) {
-        sense[0] = 0x20u;
-        x86_xebec_response(hdc, 0x02u, sense);
-        return;
-    }
-    if (hdc->xebec.dcb[0] == 0x0cu) {
-        const lib_u16 cylinders = ((lib_u16)hdc->xebec.initialize[0] << 8u) |
-            hdc->xebec.initialize[1];
-        const lib_u8 heads = hdc->xebec.initialize[2];
-        /* DCB selection is ignored: one characteristics set serves both drives.
-         * Zero/out-of-domain counts are rejected by the flat-record model. */
-        hdc->xebec.dcb[1] = 0u;
-        if (cylinders == 0u || cylinders > 1024u || heads == 0u || heads > 32u ||
-            hdc->xebec.initialize[7] > 11u) {
-            sense[0] = 0x20u;
-        } else {
-            hdc->xebec.cylinders = cylinders;
-            hdc->xebec.heads = heads;
-            hdc->xebec.ecc_limit = hdc->xebec.initialize[7];
-        }
-        x86_xebec_response(hdc, sense[0] != 0u ? 0x02u : 0u, sense);
-        return;
-    }
-    if (hdc->xebec.dcb[0] == 0xe0u || hdc->xebec.dcb[0] == 0xe4u) {
-        /* E4 uses the L2 healthy-controller model also used by PCjs/86Box.
-         * Only buffer RAM is exercised here; program-ROM checksum and physical
-         * ECC circuit faults are not modeled. Neither command accesses a drive.
-         * These patterns and the configured duration are not firmware proof. */
-        static const lib_u8 patterns[] = {0u, 0xffu, 0x55u, 0xaau};
-        hdc->data.record.ecc_present = LIB_FALSE;
-        for (lib_size pattern = 0u; pattern < sizeof(patterns); ++pattern) {
-            lib_memory_set(hdc->data.record.data, patterns[pattern], sizeof(hdc->data.record.data));
-            for (lib_size byte = 0u; byte < sizeof(hdc->data.record.data); ++byte) {
-                if (hdc->data.record.data[byte] != patterns[pattern]) {
-                    sense[0] = 0x30u;
-                    break;
-                }
-            }
-            if (sense[0] != 0u) break;
-        }
-        x86_xebec_response(hdc, sense[0] != 0u ? 0x02u : 0u, sense);
-        return;
-    }
-    if (hdc->xebec.dcb[0] == 0x04u || hdc->xebec.dcb[0] == 0x06u ||
-        hdc->xebec.dcb[0] == 0x07u) {
-        const lib_u8 error = hdc->xebec.dcb[0] == 0x04u ?
-            x86_xebec_format_drive(hdc) : x86_xebec_format_track(hdc);
-        if (error != 0u) x86_xebec_fail(hdc, error, LIB_TRUE);
-        else x86_xebec_response(hdc, 0u, sense);
-        return;
-    }
-    if (hdc->xebec.dcb[0] == 0x08u || hdc->xebec.dcb[0] == 0x0au ||
-        hdc->xebec.dcb[0] == 0xe5u || hdc->xebec.dcb[0] == 0xe6u) {
-        x86_xebec_start_transfer(hdc);
-        return;
-    }
-    if (hdc->xebec.dcb[0] == 0x0eu || hdc->xebec.dcb[0] == 0x0fu) {
-        if (hdc->xebec.dcb[0] == 0x0fu) hdc->data.record.ecc_present = LIB_FALSE;
-        hdc->xebec.byte_index = 0u;
-        hdc->xebec.sectors_remaining = 1u;
-        hdc->xebec.phase = hdc->xebec.dcb[0] == 0x0eu ?
-            X86_XEBEC_PHASE_DMA_READ : X86_XEBEC_PHASE_DMA_WRITE;
-        x86_xebec_sync_dma_request(hdc);
-        return;
-    }
-    if (hdc->xebec.dcb[0] == 0x00u || hdc->xebec.dcb[0] == 0x01u ||
-        hdc->xebec.dcb[0] == 0x0bu || hdc->xebec.dcb[0] == 0x05u ||
-        hdc->xebec.dcb[0] == 0xe3u) {
-        lib_u8 unit = (hdc->xebec.dcb[1] >> 5u) & 1u;
-        lib_bool addressed = hdc->xebec.dcb[0] == 0x0bu ||
-            hdc->xebec.dcb[0] == 0x05u || hdc->xebec.dcb[0] == 0xe3u;
-
-        if (hdc->xebec.dcb[0] == 0xe3u) {
-            hdc->xebec.dcb[1] = unit << 5u;
-            hdc->xebec.dcb[2] = 0u;
-            hdc->xebec.dcb[3] = 0u;
-        }
-
-        lib_memory_set(&info, 0, sizeof(info));
-        result = hdc->connect.query == LIB_NULL ? X86_HDC_RECORD_ABSENT :
-            hdc->connect.query(hdc->connect.context, unit, &info);
-        if (result != X86_HDC_RECORD_OK || !info.present) {
-            sense[0] = 0x04u;
-        } else if (addressed &&
-            ((hdc->xebec.dcb[0] == 0x0bu &&
-                (hdc->xebec.dcb[2] & 0x3fu) != 0u) ||
-            !x86_xebec_sector(hdc, &sector) ||
-            sector >= info.geometry.logical_sector_count)) {
-            sense[0] = 0x21u;
-        } else if (hdc->xebec.dcb[0] == 0xe3u) {
-            /* Logical Drive Diagnostic reads sector zero of every track;
-             * no physical STEP/ECC circuit or diagnostic duration is modeled. */
-            const x86_hdc_geometry geometry = x86_xebec_address_geometry(hdc);
-            for (lib_u16 cylinder = 0u; cylinder < geometry.cylinders; ++cylinder) {
-                hdc->xebec.dcb[2] = (lib_u8)((cylinder >> 2u) & 0xc0u);
-                hdc->xebec.dcb[3] = (lib_u8)cylinder;
-                for (lib_u8 head = 0u; head < geometry.heads; ++head) {
-                    hdc->xebec.dcb[1] = (unit << 5u) | head;
-                    sense[0] = x86_xebec_transfer_sector(hdc, LIB_FALSE);
-                    if (sense[0] != 0u) break;
-                }
-                if (sense[0] != 0u) break;
-            }
-        } else if (hdc->xebec.dcb[0] == 0x05u) {
-            if (hdc->xebec.dcb[4] == 0u) {
-                sense[0] = 0x20u;
-            } else {
-                for (lib_u16 count = 0u; count < hdc->xebec.dcb[4]; ++count) {
-                    sense[0] = x86_xebec_transfer_sector(hdc, LIB_FALSE);
-                    if (sense[0] != 0u) break;
-                    if (count + 1u < hdc->xebec.dcb[4] &&
-                        !x86_xebec_next_sector(hdc)) {
-                        sense[0] = 0x21u;
-                        break;
-                    }
-                }
-            }
-        }
-        if (sense[0] != 0u) {
-            if (addressed) sense[0] |= 0x80u;
-            sense[1] = hdc->xebec.dcb[1] & 0x3fu;
-            sense[2] = hdc->xebec.dcb[2];
-            sense[3] = hdc->xebec.dcb[3];
-        }
-        x86_xebec_response(hdc, sense[0] != 0u ? 0x02u : 0u, sense);
-        return;
-    }
-    /* Other defined DCBs retain the existing drive-not-ready completion;
-     * REQUEST SENSE and READ/WRITE are handled above. */
-    sense[0] = 0x04u;
-    sense[1] = (lib_u8)((hdc->xebec.dcb[1] >> 5u) & 1u) << 5u;
-    sense[2] = hdc->xebec.dcb[2];
-    sense[3] = hdc->xebec.dcb[3];
-    x86_xebec_response(hdc, 0x02u, sense);
-}
-
-static void x86_xebec_schedule_dcb_completion(x86_hdc *hdc)
-{
-    if (hdc == LIB_NULL) return;
-    hdc->xebec.phase = X86_XEBEC_PHASE_PENDING_COMMAND;
-    x86_hdc_schedule_service(hdc, hdc->config.command_ticks);
-}
-
-static lib_status x86_xebec_port_read(x86_hdc *hdc,
-    x86_hdc_register reg, lib_u32 *out_value)
-{
-    if (hdc == LIB_NULL || out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (reg == X86_HDC_REGISTER_DATA) {
-        if (hdc->xebec.phase == X86_XEBEC_PHASE_DMA_READ) {
-            lib_u8 byte = 0u;
-            x86_hdc_dma_read(hdc, &byte);
-            *out_value = byte;
-            return LIB_STATUS_OK;
-        }
-        if (hdc->xebec.phase != X86_XEBEC_PHASE_RESPONSE ||
-            hdc->xebec.response_index >= hdc->xebec.response_count) return LIB_STATUS_OK;
-        *out_value = hdc->xebec.response[hdc->xebec.response_index++];
-        x86_hdc_clear_irq(hdc);
-        if (hdc->xebec.dcb[0] == 0x03u && hdc->xebec.response_index == 4u)
-            x86_hdc_raise_irq(hdc);
-        if (hdc->xebec.response_index == hdc->xebec.response_count) {
-            if (hdc->xebec.dcb[0] == 0x03u)
-                lib_memory_set(hdc->xebec.last_sense, 0, sizeof(hdc->xebec.last_sense));
-            hdc->xebec.phase = X86_XEBEC_PHASE_IDLE;
-            hdc->xebec.dcb_count = 0u;
-        }
-        return LIB_STATUS_OK;
-    }
-    return LIB_STATUS_UNSUPPORTED;
-}
-
-static lib_status x86_xebec_port_write(x86_hdc *hdc,
-    x86_hdc_register reg, lib_u32 value)
-{
-    if (hdc == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (reg == X86_HDC_REGISTER_XEBEC_RESET) {
-        x86_xebec_reset(hdc);
-        return LIB_STATUS_OK;
-    }
-    if (reg == X86_HDC_REGISTER_XEBEC_MASK) {
-        hdc->xebec.mask_pattern = (lib_u8)value;
-        x86_hdc_sync_irq(hdc);
-        x86_xebec_sync_dma_request(hdc);
-        return LIB_STATUS_OK;
-    }
-    if (reg == X86_HDC_REGISTER_XEBEC_SELECT) {
-        hdc->xebec.dcb_count = 0u;
-        hdc->xebec.initialize_count = 0u;
-        hdc->xebec.phase = X86_XEBEC_PHASE_DCB;
-        return LIB_STATUS_OK;
-    }
-    if (reg != X86_HDC_REGISTER_DATA ||
-        hdc->xebec.phase == X86_XEBEC_PHASE_IDLE ||
-        hdc->xebec.phase == X86_XEBEC_PHASE_RESPONSE) return LIB_STATUS_OK;
-    if (hdc->xebec.phase == X86_XEBEC_PHASE_DMA_WRITE) {
-        x86_hdc_dma_write(hdc, (lib_u8)value);
-        return LIB_STATUS_OK;
-    }
-    if (hdc->xebec.phase == X86_XEBEC_PHASE_DCB) {
-        hdc->xebec.dcb[hdc->xebec.dcb_count++] = (lib_u8)value;
-        if (hdc->xebec.dcb_count == sizeof(hdc->xebec.dcb)) {
-            if (hdc->xebec.dcb[0] == 0x0cu) hdc->xebec.phase = X86_XEBEC_PHASE_INITIALIZE;
-            else x86_xebec_schedule_dcb_completion(hdc);
-        }
-    } else if (hdc->xebec.phase == X86_XEBEC_PHASE_INITIALIZE) {
-        hdc->xebec.initialize[hdc->xebec.initialize_count++] = (lib_u8)value;
-        if (hdc->xebec.initialize_count == sizeof(hdc->xebec.initialize))
-            x86_xebec_schedule_dcb_completion(hdc);
-    }
-    return LIB_STATUS_OK;
 }
 
 static void x86_hdc_finish_read(x86_hdc *hdc)
@@ -1534,7 +905,7 @@ lib_status x86_hdc_read(x86_hdc *hdc, x86_hdc_register reg,
 
     if (hdc == LIB_NULL || out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_value = 0u;
-    if (x86_hdc_is_xebec_xt(hdc)) return x86_xebec_port_read(hdc, reg, out_value);
+    if (x86_hdc_is_xebec_xt(hdc)) return hdc->config.extension->read(hdc, reg, out_value);
     if (reg == X86_HDC_REGISTER_DATA) {
         if (hdc->data.phase != X86_HDC_PHASE_DATA_READ ||
             hdc->data.data_index >= x86_hdc_transfer_size(hdc)) {
@@ -1581,7 +952,7 @@ lib_status x86_hdc_write(x86_hdc *hdc, x86_hdc_register reg,
 {
 
     if (hdc == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (x86_hdc_is_xebec_xt(hdc)) return x86_xebec_port_write(hdc, reg, value);
+    if (x86_hdc_is_xebec_xt(hdc)) return hdc->config.extension->write(hdc, reg, value);
     if (reg == X86_HDC_REGISTER_DATA) {
         lib_u16 word = (lib_u16)value;
         if (hdc->data.phase != X86_HDC_PHASE_DATA_WRITE ||
@@ -1659,80 +1030,6 @@ lib_status x86_hdc_write(x86_hdc *hdc, x86_hdc_register reg,
 
 
 
-void x86_hdc_dma_read(x86_hdc *hdc, lib_u8 *io_byte)
-{
-    lib_u8 error;
-
-    if (hdc == LIB_NULL || io_byte == LIB_NULL ||
-        hdc->xebec.phase != X86_XEBEC_PHASE_DMA_READ ||
-        hdc->xebec.byte_index >= x86_hdc_transfer_size(hdc)) return;
-    *io_byte = hdc->xebec.byte_index < sizeof(hdc->data.record.data) ?
-        hdc->data.record.data[hdc->xebec.byte_index] :
-        hdc->data.record.ecc[hdc->xebec.byte_index - sizeof(hdc->data.record.data)];
-    ++hdc->xebec.byte_index;
-    if (hdc->xebec.byte_index == x86_hdc_transfer_size(hdc)) {
-        if (hdc->data.error == 0x18u) {
-            x86_xebec_fail(hdc, 0x18u, LIB_TRUE);
-        } else if (--hdc->xebec.sectors_remaining == 0u) {
-            x86_xebec_release_dma(hdc);
-            x86_xebec_response(hdc, 0u, LIB_NULL);
-        } else {
-            error = x86_xebec_next_sector(hdc) ?
-                x86_xebec_transfer_sector(hdc, LIB_FALSE) : 0x21u;
-            if (error != 0u && error != 0x18u) x86_xebec_fail(hdc, error, LIB_TRUE);
-            else hdc->xebec.byte_index = 0u;
-        }
-    }
-}
-
-void x86_hdc_dma_write(x86_hdc *hdc, lib_u8 byte)
-{
-    lib_u8 error;
-    lib_u64 sector;
-
-    if (hdc == LIB_NULL ||
-        hdc->xebec.phase != X86_XEBEC_PHASE_DMA_WRITE ||
-        hdc->xebec.byte_index >= x86_hdc_transfer_size(hdc)) return;
-    if (hdc->xebec.byte_index < sizeof(hdc->data.record.data))
-        hdc->data.record.data[hdc->xebec.byte_index] = byte;
-    else hdc->data.record.ecc[hdc->xebec.byte_index - sizeof(hdc->data.record.data)] = byte;
-    ++hdc->xebec.byte_index;
-    if (hdc->xebec.byte_index != x86_hdc_transfer_size(hdc)) return;
-    hdc->data.record.ecc_present = hdc->xebec.dcb[0] == 0xe6u;
-    error = hdc->xebec.dcb[0] == 0x0fu ? 0u :
-        x86_xebec_transfer_sector(hdc, LIB_TRUE);
-    if (error != 0u || hdc->xebec.sectors_remaining == 0u) {
-        x86_xebec_fail(hdc, error != 0u ? error : 0x20u,
-            hdc->xebec.dcb[0] != 0x0fu);
-        return;
-    }
-    if (--hdc->xebec.sectors_remaining == 0u) {
-        x86_xebec_release_dma(hdc);
-        x86_xebec_response(hdc, 0u, LIB_NULL);
-        return;
-    }
-    error = x86_xebec_next_sector(hdc) ?
-        x86_xebec_prepare_sector(hdc, LIB_TRUE, &sector) : 0x21u;
-    if (error != 0u) {
-        x86_xebec_fail(hdc, error, LIB_TRUE);
-        return;
-    }
-    hdc->xebec.byte_index = 0u;
-}
-
-void x86_hdc_terminal_count(x86_hdc *hdc)
-{
-    lib_u8 sense[4] = {0x04u, 0u, 0u, 0u};
-
-    if (hdc == LIB_NULL || (hdc->xebec.phase != X86_XEBEC_PHASE_DMA_READ &&
-        hdc->xebec.phase != X86_XEBEC_PHASE_DMA_WRITE)) return;
-    sense[1] = hdc->xebec.dcb[1] & 0x20u;
-    sense[2] = hdc->xebec.dcb[2];
-    sense[3] = hdc->xebec.dcb[3];
-    x86_xebec_release_dma(hdc);
-    x86_xebec_response(hdc, 0x02u, sense);
-}
-
 lib_status x86_hdc_create(const x86_hdc_config *config,
     const x86_hdc_connection *connection, x86_hdc **out_hdc)
 {
@@ -1744,7 +1041,8 @@ lib_status x86_hdc_create(const x86_hdc_config *config,
         (config->lba48_supported && (!config->lba28_supported ||
             config->protocol != X86_HDC_PROTOCOL_ATA_PIO)) ||
         (config->ata_dma && config->protocol != X86_HDC_PROTOCOL_ATA_PIO) ||
-        (lib_u32)config->protocol > X86_HDC_PROTOCOL_XEBEC_XT)
+        (config->protocol != X86_HDC_PROTOCOL_ATA_PIO &&
+            (config->extension == LIB_NULL || config->extension->protocol != config->protocol)))
         return LIB_STATUS_INVALID_ARGUMENT;
     hdc = lib_allocate_zero(1u, sizeof(*hdc));
     if (hdc == LIB_NULL) return LIB_STATUS_NO_MEMORY;
@@ -1766,7 +1064,7 @@ static void x86_hdc_reset_controller(x86_hdc *hdc)
     /* The DMA-equipped drive defaults to multiword mode 2 at power-on
      * and on SRST. PIO-only profiles retain zero in IDENTIFY word 63. */
     if (hdc->config.ata_dma) hdc->data.multiword_dma = 4u;
-    if (x86_hdc_is_xebec_xt(hdc)) x86_xebec_reset(hdc);
+    if (x86_hdc_is_xebec_xt(hdc)) hdc->config.extension->reset(hdc);
     x86_hdc_clear_irq(hdc);
     hdc->data.error = X86_HDC_ERROR_DIAGNOSTIC_OK;
     hdc->data.sector_count = 1u;
@@ -1794,7 +1092,7 @@ static void x86_hdc_service(x86_hdc *hdc)
     hdc->data.next_service_tick = 0u;
     if (x86_hdc_is_xebec_xt(hdc) &&
         hdc->xebec.phase == X86_XEBEC_PHASE_PENDING_COMMAND) {
-        x86_xebec_complete_dcb(hdc);
+        hdc->config.extension->service(hdc);
     } else if (hdc->data.phase == X86_HDC_PHASE_PENDING_COMMAND) {
         hdc->data.features = hdc->data.pending_features;
         hdc->data.sector_count = hdc->data.pending_sector_count;

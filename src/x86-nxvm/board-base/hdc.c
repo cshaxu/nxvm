@@ -209,27 +209,6 @@ static lib_status hdc_port_write(void *context, lib_u16 port,
     return x86_hdc_write(hdc->chip, reg, value);
 }
 
-static void hdc_dma_read(void *context, t_latch *latch)
-{
-    x86_nxvm_board_hdc *hdc = context;
-    if (hdc != LIB_NULL && latch != LIB_NULL)
-        x86_hdc_dma_read(hdc->chip, &latch->data.byte);
-}
-
-static void hdc_dma_write(void *context, t_latch *latch)
-{
-    x86_nxvm_board_hdc *hdc = context;
-    if (hdc != LIB_NULL && latch != LIB_NULL)
-        x86_hdc_dma_write(hdc->chip, latch->data.byte);
-}
-
-static void hdc_dma_terminal(void *context, t_latch *latch)
-{
-    x86_nxvm_board_hdc *hdc = context;
-    (void)latch;
-    if (hdc != LIB_NULL) x86_hdc_terminal_count(hdc->chip);
-}
-
 static lib_status x86_nxvm_board_hdc_connect(x86_nxvm_board_hdc *hdc,
     const x86_nxvm_board_media_registry *media_registry,
     x86_nxvm_board_media_id media_id, x86_nxvm_board_media_id slave_media_id,
@@ -279,6 +258,7 @@ static lib_status x86_nxvm_board_hdc_initialize(x86_nxvm_board_hdc *hdc)
     case X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT: config.protocol = X86_HDC_PROTOCOL_XEBEC_XT; break;
     default: return LIB_STATUS_INVALID_ARGUMENT;
     }
+    if (board->model != LIB_NULL) config.extension = board->model->extension;
     config.command_ticks = board->service.command_ticks;
     config.next_sector_ticks = board->service.next_sector_ticks;
     config.immediate_polled_read = board->service.immediate_polled_read;
@@ -300,15 +280,6 @@ static lib_status x86_nxvm_board_hdc_initialize(x86_nxvm_board_hdc *hdc)
     connection = (x86_hdc_connection){.query = hdc_query, .read = hdc_read, .write = hdc_write,
         .irq = hdc_irq, .drq = hdc_drq, .context = hdc, .format_track = hdc_format_track};
     return x86_hdc_create(&config, &connection, &hdc->chip);
-}
-
-lib_status x86_nxvm_board_hdc_service_ata_dma(x86_nxvm_board_hdc *hdc, lib_u8 *staging, lib_size capacity,
-    lib_status (*transfer)(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes),
-    void *context, lib_bool *serviced)
-{
-    if (!hdc || hdc->connect.config.protocol != X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO ||
-        !hdc->connect.config.bus.task_file.ata_dma) return LIB_STATUS_INVALID_STATE;
-    return x86_hdc_service_ata_dma(hdc->chip, staging, capacity, transfer, context, serviced);
 }
 
 void x86_nxvm_board_hdc_reset(x86_nxvm_board_hdc *hdc)
@@ -342,12 +313,6 @@ void x86_nxvm_board_hdc_clear_configuration(x86_nxvm_board_hdc *hdc)
 const x86_core_machine_port_provider *x86_nxvm_board_hdc_port_provider(void)
 {
     static const x86_core_machine_port_provider provider = {hdc_port_read, hdc_port_write};
-    return &provider;
-}
-
-const x86_nxvm_board_dma_channel_provider *x86_nxvm_board_hdc_dma_provider(void)
-{
-    static const x86_nxvm_board_dma_channel_provider provider = {hdc_dma_read, hdc_dma_write, hdc_dma_terminal};
     return &provider;
 }
 

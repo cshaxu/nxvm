@@ -105,7 +105,7 @@ typedef struct x86_nxvm_board_pc_at_descriptor {
     x86_nxvm_board_planar_parity_refresh_status_source refresh_status_source;
     lib_u32 refresh_status_toggle_ticks;
     lib_u8 ega_present;
-    lib_u8 cga_vram_present;
+    const x86_video_cga_memory *cga_memory;
     lib_u8 monochrome_aperture_absent;
     x86_nxvm_board_pc_at_firmware_slot firmware_slot;
     lib_u8 diskette_drive_a_field_upgrade;

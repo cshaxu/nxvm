@@ -20,6 +20,24 @@ assert.equal(graphs.size, 1);
 assert.deepEqual(graphs.get(row.id).required, ['unit', 'integration']);
 
 const { outward, affected } = require('../../tools/shared/layers.js');
+const manifest = 'src/x86-nxvm/MANIFEST.sha256';
+for (const [source, consumers] of [
+    ['chips/hdc/ata_dma.c', ['runos']],
+    ['board-base/xt_binding.c', ['my5160']],
+    ['board-xt/xt_ppi_keyboard.c', ['my5160']],
+    ['chips/xtkeyboard/keyboard.c', ['my5160']],
+    ['chips/ppi8255/ppi.c', ['my5160']],
+    ['chips/hdc/xebec.c', ['my5160']],
+    ['board-base/xebec.c', ['my5160']],
+    ['chips/hdc/wd1003.c', ['my5170']],
+    ['chips/video/cga.c', ['my5160', 'my5170', 'nxvm']]
+]) {
+    const file = 'src/x86-nxvm/' + source;
+    assert.deepEqual(affected([file, manifest]), ['x86-nxvm', ...consumers]);
+    assert(affected([file, manifest, 'src/x86-nxvm/board-base/hdc.c']).includes('runos'));
+}
+assert(affected([manifest]).includes('runos'));
+
 for (const app of apps) {
     assert.deepEqual(outward([app]), [app]);
     assert.deepEqual(affected(['src/app-' + app + '/main.c']), [app]);

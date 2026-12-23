@@ -21,7 +21,7 @@ typedef struct x86_nxvm_board_display_port_topology {
 typedef struct x86_nxvm_board_display_config {
     x86_video_text_timing text_timing;
     x86_video_text_glyph_config text_glyphs;
-    lib_u8 cga_vram_present;
+    const x86_video_cga_memory *cga_memory;
     lib_u8 ega_present;
     x86_video_ega_personality ega_personality;
     x86_video_ega_sequencer_config ega_sequencer;

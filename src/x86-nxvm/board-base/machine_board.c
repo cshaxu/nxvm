@@ -91,36 +91,6 @@ lib_status x86_nxvm_board_bind_profile(x86_nxvm_board_state *board,
 
 /* Range-selected XT durations retain their existing L2 macro-axis values.
  * Quotient/remainder conversion avoids overflow before the final ceiling. */
-static lib_u64 x86_nxvm_board_xt_keyboard_duration(lib_u64 rate, lib_u32 us)
-{
-    lib_u64 whole = (rate / 1000000u) * us;
-    lib_u64 fraction = (rate % 1000000u) * us;
-    return whole + fraction / 1000000u + (fraction % 1000000u != 0u);
-}
-
-static lib_status x86_nxvm_board_xt_keyboard_deliver(void *owner, lib_u8 byte)
-{
-    return x86_nxvm_board_xt_ppi_keyboard_receive_device_byte(owner, byte);
-}
-
-static void x86_nxvm_board_xt_keyboard_lines(void *owner,
-    lib_u8 clock_held, lib_u8 clear_asserted)
-{
-    x86_xt_keyboard_set_lines(owner, clock_held, clear_asserted);
-}
-
-static void x86_nxvm_board_xt_keyboard_released(void *owner)
-{
-    x86_xt_keyboard_receiver_ready(owner);
-}
-
-static lib_u8 x86_nxvm_board_xt_ppi_request_nmi(void *owner)
-{
-    x86_core_machine *machine = (x86_core_machine *)owner;
-
-    return x86_core_machine_signal_nmi(machine);
-}
-
 static void x86_nxvm_board_kbc_request_reset(void *owner)
 {
     x86_core_machine *machine = owner;
@@ -163,19 +133,6 @@ static void x86_nxvm_board_kbc_irq_output(void *owner, lib_bool auxiliary,
     else x86_nxvm_board_pic_irq_source_deassert(source);
 }
 
-static void x86_nxvm_board_xt_ppi_update_speaker(void *owner,
-    lib_u8 timer_gate, lib_u8 data_enabled)
-{
-    x86_nxvm_board_set_xt_ppi_speaker((x86_nxvm_board_state *)owner, timer_gate,
-        data_enabled);
-}
-
-static lib_bool x86_nxvm_board_xt_ppi_timer_output(void *owner)
-{
-    const x86_nxvm_board_state *board = owner;
-    return x86_pit_get_output(board->shared_pit, 2u);
-}
-
 lib_i32 x86_nxvm_board_config_is_valid(
     const x86_nxvm_board_config *config)
 {
@@ -196,7 +153,8 @@ lib_i32 x86_nxvm_board_config_is_valid(
          config->keyboard_topology == X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_NONE ||
          config->keyboard_topology == X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_8042_NEUTRAL) &&
         (config->keyboard_topology != X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI ||
-         x86_nxvm_board_xt_ppi_keyboard_config_is_valid(&config->xt_ppi_keyboard)) &&
+         (config->keyboard_binding != LIB_NULL &&
+          config->keyboard_binding->valid(config->keyboard_settings))) &&
         (config->display_topology == X86_NXVM_BOARD_DISPLAY_TOPOLOGY_VADP ||
          config->display_topology == X86_NXVM_BOARD_DISPLAY_TOPOLOGY_NONE) &&
         (config->system_facade == X86_NXVM_BOARD_SYSTEM_FACADE_PC_AT ||
@@ -322,23 +280,7 @@ static lib_status x86_nxvm_board_create_keyboard(x86_nxvm_board_state *board,
         return x86_nxvm_board_kbc_create(board->core, &board->shared_kbc);
     if (config->keyboard_topology != X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI)
         return LIB_STATUS_OK;
-
-    lib_status status = x86_nxvm_board_xt_ppi_keyboard_create(
-        &config->xt_ppi_keyboard, board->core, &board->xt_ppi_keyboard);
-    if (status != LIB_STATUS_OK) return status;
-    const lib_u64 rate = config->time_axis.ticks_per_second;
-    const x86_xt_keyboard_timing timing = {
-        x86_nxvm_board_xt_keyboard_duration(rate, 12500u),
-        x86_nxvm_board_xt_keyboard_duration(rate, 300000u),
-        x86_nxvm_board_xt_keyboard_duration(rate, 60u),
-        x86_nxvm_board_xt_keyboard_duration(rate, 25u),
-        /* L2 nominal 83-key repeat model, not enhanced-keyboard timing. */
-        x86_nxvm_board_xt_keyboard_duration(rate, 500000u),
-        x86_nxvm_board_xt_keyboard_duration(rate, 100000u)
-    };
-    return x86_xt_keyboard_create(&timing,
-        x86_nxvm_board_xt_keyboard_deliver, board->xt_ppi_keyboard,
-        &board->xt_keyboard);
+    return config->keyboard_binding->create(board, config);
 }
 
 static lib_status x86_nxvm_board_connect_controllers(x86_nxvm_board_state *board,
@@ -387,21 +329,7 @@ static lib_status x86_nxvm_board_wire_keyboard(x86_nxvm_board_state *board,
     const x86_nxvm_board_config *config)
 {
     if (config->keyboard_topology == X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI) {
-        x86_nxvm_board_configure_xt_ppi_speaker(board);
-        lib_status status = x86_nxvm_board_pic_irq_source_bind(&board->keyboard_irq1_source,
-            board->shared_pic_master, board->shared_pic_slave, config->xt_ppi_keyboard.irq);
-        if (status != LIB_STATUS_OK) return status;
-        x86_nxvm_board_xt_ppi_keyboard_bind_irq(board->xt_ppi_keyboard,
-            x86_nxvm_board_pic_timer_output, board->keyboard_irq1_source);
-        x86_nxvm_board_xt_ppi_keyboard_bind_nmi(board->xt_ppi_keyboard,
-            x86_nxvm_board_xt_ppi_request_nmi, board->core);
-        x86_nxvm_board_xt_ppi_keyboard_bind_speaker(board->xt_ppi_keyboard,
-            x86_nxvm_board_xt_ppi_update_speaker, board);
-        x86_nxvm_board_xt_ppi_keyboard_bind_timer_output(board->xt_ppi_keyboard,
-            x86_nxvm_board_xt_ppi_timer_output, board);
-        x86_nxvm_board_xt_ppi_keyboard_bind_keyboard_observer(board->xt_ppi_keyboard,
-            x86_nxvm_board_xt_keyboard_lines, board->xt_keyboard,
-            x86_nxvm_board_xt_keyboard_released);
+        return config->keyboard_binding->wire(board, config);
     } else if (x86_nxvm_board_keyboard_is_8042(config->keyboard_topology)) {
         lib_status status = x86_nxvm_board_pic_irq_source_bind(
             &board->keyboard_irq1_source, board->shared_pic_master,
@@ -501,6 +429,7 @@ lib_status x86_nxvm_board_attach_machine(x86_core_machine *machine,
     board->dma_wiring.controller_count = config->dma_controller_count == 0u ?
         X86_NXVM_BOARD_DMA_CONTROLLER_COUNT : config->dma_controller_count;
     board->keyboard_topology = config->keyboard_topology;
+    board->keyboard_binding = config->keyboard_binding;
     board->display_topology = config->display_topology;
     board->system_facade = config->system_facade;
     board->kbc_input_port_configured = config->kbc_input_port_configured;
@@ -570,21 +499,10 @@ lib_status x86_nxvm_board_keyboard_receive_native_bytes(x86_nxvm_board_state *bo
     }
     if (board->keyboard_topology ==
             X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI) {
-        return x86_xt_keyboard_receive_native_bytes(board->xt_keyboard,
+        return board->keyboard_binding->receive(board->xt_keyboard,
             native_bytes, count);
     }
     return x86_nxvm_board_kbc_submit_native_bytes(board->shared_kbc, native_bytes, count);
-}
-
-lib_status x86_nxvm_board_set_xt_ppi_fault_input(x86_nxvm_board_state *board,
-    x86_nxvm_board_xt_ppi_fault_input input, lib_i32 asserted)
-{
-    if (board == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(board->core) ||
-        board->keyboard_topology != X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI) {
-        return LIB_STATUS_INVALID_STATE;
-    }
-    return x86_nxvm_board_xt_ppi_keyboard_set_fault_input(board->xt_ppi_keyboard,
-        input, asserted);
 }
 
 lib_status x86_nxvm_board_mouse_receive_relative(x86_nxvm_board_state *board,
@@ -828,7 +746,7 @@ static void x86_nxvm_board_speaker_refresh(x86_nxvm_board_state *board)
         x86_pit_get_output(board->shared_pit, 2u);
 }
 
-static void x86_nxvm_board_speaker_timer_output(void *owner,
+void x86_nxvm_board_speaker_timer_output(void *owner,
     lib_u8 asserted)
 {
     x86_nxvm_board_state *board = (x86_nxvm_board_state *)owner;
@@ -837,7 +755,7 @@ static void x86_nxvm_board_speaker_timer_output(void *owner,
     x86_nxvm_board_speaker_refresh(board);
 }
 
-static void x86_nxvm_board_speaker_set_gate(x86_nxvm_board_state *board,
+void x86_nxvm_board_speaker_set_gate(x86_nxvm_board_state *board,
     lib_u8 value)
 {
     if (board == LIB_NULL) return;
@@ -892,8 +810,7 @@ void x86_nxvm_board_reset_devices(void *owner)
         board->profile_binding.reset(board->profile_binding.context,
             X86_NXVM_BOARD_RESET_BEFORE_DEVICES);
     if (board->keyboard_topology == X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI) {
-        x86_nxvm_board_xt_ppi_keyboard_reset(board->xt_ppi_keyboard);
-        x86_xt_keyboard_reset(board->xt_keyboard);
+        board->keyboard_binding->reset(board);
     } else if (x86_nxvm_board_keyboard_is_8042(board->keyboard_topology)) {
         x86_nxvm_board_kbc_reset(board->shared_kbc);
         if (board->kbc_input_port_configured) {
@@ -939,8 +856,7 @@ void x86_nxvm_board_finalize_devices(void *owner)
         board->profile_binding.finalize(board->profile_binding.context);
     /* Input finalizers may still drive PIT speaker gates and PIC IRQ lines. */
     if (board->keyboard_topology == X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI) {
-        x86_xt_keyboard_destroy(board->xt_keyboard);
-        x86_nxvm_board_xt_ppi_keyboard_destroy(board->xt_ppi_keyboard);
+        board->keyboard_binding->destroy(board);
     } else if (x86_nxvm_board_keyboard_is_8042(board->keyboard_topology)) {
         x86_nxvm_board_kbc_destroy(board->shared_kbc);
     }
@@ -954,23 +870,6 @@ void x86_nxvm_board_finalize_devices(void *owner)
     x86_nxvm_board_pic_finalize(board->shared_pic_master,
         board->shared_pic_slave);
     lib_release(board);
-}
-
-void x86_nxvm_board_configure_xt_ppi_speaker(x86_nxvm_board_state *board)
-{
-    if (board == LIB_NULL) return;
-    board->xt_ppi_speaker_configured = LIB_TRUE;
-    x86_pit_set_output(board->shared_pit, 2u,
-        x86_nxvm_board_speaker_timer_output, board);
-    x86_nxvm_board_set_xt_ppi_speaker(board, LIB_FALSE, LIB_FALSE);
-}
-
-void x86_nxvm_board_set_xt_ppi_speaker(x86_nxvm_board_state *board,
-    lib_u8 timer_gate, lib_u8 data_enabled)
-{
-    if (board == LIB_NULL || !board->xt_ppi_speaker_configured) return;
-    x86_nxvm_board_speaker_set_gate(board,
-        (timer_gate ? 0x01u : 0u) | (data_enabled ? 0x02u : 0u));
 }
 
 static lib_bool board_refresh_connected(const x86_nxvm_board_state *board,
@@ -1004,7 +903,7 @@ void x86_nxvm_board_refresh_nmi(void *owner)
     if (board == LIB_NULL) return;
     if (board->keyboard_topology ==
             X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI) {
-        x86_nxvm_board_xt_ppi_keyboard_refresh_nmi(board->xt_ppi_keyboard);
+        board->keyboard_binding->refresh_nmi(board->xt_ppi_keyboard);
     }
     x86_nxvm_board_at_parity_refresh_nmi(board->planar_parity);
     if (board->profile_binding.refresh_nmi != LIB_NULL)
@@ -1389,7 +1288,7 @@ lib_status x86_nxvm_board_get_speaker_observation(const x86_nxvm_board_state *bo
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     value = x86_nxvm_board_speaker_source_value(board);
-    out_observation->configured = board->xt_ppi_speaker_configured ||
+    out_observation->configured = board->keyboard_topology == X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI ||
         board->profile_binding.context != LIB_NULL || board->planar_parity != LIB_NULL;
     out_observation->timer_gate = (value & 0x01u) != 0u;
     out_observation->data_enabled = (value & 0x02u) != 0u;
@@ -1512,7 +1411,8 @@ static lib_bool x86_nxvm_board_hdc_topology_is_valid(
     config = &topology->config;
     port_count = x86_nxvm_board_hdc_port_addresses(config, ports);
     if (config->protocol == X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT) {
-        if (config->irq != 5u || config->bus.xebec.dma_channel != 3u ||
+        if (!config->model || !config->model->dma ||
+            config->irq != 5u || config->bus.xebec.dma_channel != 3u ||
             config->bus.xebec.drive_type != X86_NXVM_BOARD_XEBEC_DRIVE_TYPE_2 ||
             config->bus.xebec.expected_media_geometry.logical_sector_count !=
                 X86_NXVM_BOARD_XEBEC_TYPE_2_LOGICAL_SECTOR_COUNT ||
@@ -1530,7 +1430,7 @@ static lib_bool x86_nxvm_board_hdc_topology_is_valid(
         if (config->protocol != X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO &&
             config->protocol != X86_NXVM_BOARD_HDC_PROTOCOL_IBM_WD1003_ST506) return LIB_FALSE;
         if (config->protocol == X86_NXVM_BOARD_HDC_PROTOCOL_IBM_WD1003_ST506 &&
-            (config->bus.task_file.lba28_supported ||
+            (!config->model || config->bus.task_file.lba28_supported ||
                 config->bus.task_file.clock_ticks_per_second == 0u ||
                 config->bus.task_file.clock_ticks_per_second % 1000000u != 0u)) return LIB_FALSE;
     }
@@ -1618,7 +1518,7 @@ lib_status x86_nxvm_board_configure_hdc(x86_nxvm_board_state *board,
         else
             status = x86_nxvm_board_dma_bind_channel(board->shared_dma,
                 board->hdc_topology.config.bus.xebec.dma_channel,
-                x86_nxvm_board_hdc_dma_provider(), board->hdc, &board->hdc_dma_request);
+                topology->config.model->dma, board->hdc, &board->hdc_dma_request);
         if (status != LIB_STATUS_OK) {
             lib_status rollback = x86_core_machine_remove_port_routes(board->core, board->hdc);
 
@@ -1638,13 +1538,4 @@ lib_status x86_nxvm_board_configure_hdc(x86_nxvm_board_state *board,
     }
     board->hdc_configured = LIB_TRUE;
     return LIB_STATUS_OK;
-}
-
-lib_status x86_nxvm_board_service_ata_dma(x86_nxvm_board_state *board, lib_u8 *staging, lib_size capacity,
-    lib_status (*transfer)(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes),
-    void *context, lib_bool *serviced)
-{
-    if (!board || !board->hdc_configured) return LIB_STATUS_INVALID_STATE;
-    return x86_nxvm_board_hdc_service_ata_dma(board->hdc, staging, capacity,
-        transfer, context, serviced);
 }

@@ -140,7 +140,7 @@ lib_status x86_nxvm_board_pc_at_topology_materialize(
      * CGA owns B8000h when selected.  IBM's 5170 BIOS deliberately probes
      * A0000h/B0000h/B8000h while it discovers the installed adapter. */
     first_expansion_decode = descriptor->ega_present ? 0x000a0000u :
-        (descriptor->cga_vram_present ? 0x000b8000u : 0x000c0000u);
+        (descriptor->cga_memory ? 0x000b8000u : 0x000c0000u);
     if (descriptor->default_memory_bytes < first_expansion_decode) {
         topology.absent_memory[topology.absent_memory_count++] =
             (x86_nxvm_board_absent_memory_config) { descriptor->default_memory_bytes,
@@ -157,7 +157,7 @@ lib_status x86_nxvm_board_pc_at_topology_materialize(
         descriptor->refresh_status_toggle_ticks };
     topology.display = (x86_nxvm_board_display_config) {
         .text_timing = descriptor->cga_text_timing,
-        .cga_vram_present = descriptor->cga_vram_present,
+        .cga_memory = descriptor->cga_memory,
         .ega_present = descriptor->ega_present,
         .vertical_irq = descriptor->ega_present ? 9u : 0u,
         .ega_sequencer = descriptor->ega_sequencer,
@@ -217,7 +217,7 @@ lib_status x86_nxvm_board_pc_at_values_create(
             &core.configuration, &core.controller_timing_rules))
         return LIB_STATUS_INVALID_ARGUMENT;
     return x86_nxvm_board_at_contract_materialize(&core, descriptor->port_leaves, descriptor->port_leaf_count,
-        descriptor->routes, descriptor->route_count, enabled, descriptor->cga_vram_present, out_values);
+        descriptor->routes, descriptor->route_count, enabled, descriptor->cga_memory != LIB_NULL, out_values);
 }
 
 lib_status x86_nxvm_board_pc_at_snapshot_copy(

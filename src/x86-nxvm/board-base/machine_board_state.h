@@ -12,8 +12,6 @@
 #include "x86-nxvm/board-base/hdc_interface.h"
 #include "x86-nxvm/board-at/kbc_interface.h"
 #include "x86-nxvm/board-at/parity_interface.h"
-#include "x86-nxvm/board-xt/xt_ppi_keyboard_interface.h"
-#include "x86-nxvm/chips/xtkeyboard/xtkeyboard_interface.h"
 #include "x86-nxvm/board-base/vadp_interface.h"
 
 typedef struct x86_nxvm_board_fdc_topology {
@@ -52,6 +50,21 @@ typedef struct x86_nxvm_board_absent_memory {
 
 /* One board-owned lifetime. Fields move here by their actual owner; Core
  * retains only the opaque attachment pointer and bounded callbacks. */
+struct x86_xt_keyboard;
+struct x86_nxvm_board_xt_ppi_keyboard;
+
+struct x86_nxvm_board_keyboard_binding {
+    lib_bool (*valid)(const void *);
+    lib_status (*create)(x86_nxvm_board_state *, const x86_nxvm_board_config *);
+    lib_status (*wire)(x86_nxvm_board_state *, const x86_nxvm_board_config *);
+    void (*reset)(x86_nxvm_board_state *);
+    void (*destroy)(x86_nxvm_board_state *);
+    lib_status (*receive)(struct x86_xt_keyboard *, const lib_u8 *, lib_size);
+    void (*advance)(struct x86_xt_keyboard *, lib_u64);
+    lib_status (*deadline)(const struct x86_xt_keyboard *, lib_u64 *);
+    void (*refresh_nmi)(struct x86_nxvm_board_xt_ppi_keyboard *);
+};
+
 struct x86_nxvm_board_state {
     /* Execution is Core-owned; this handle is borrowed until finalization. */
     x86_core_machine *core;
@@ -73,12 +86,12 @@ struct x86_nxvm_board_state {
     t_kbc *shared_kbc;
     x86_nxvm_board_pic_irq_source *keyboard_irq1_source;
     x86_nxvm_board_pic_irq_source *keyboard_irq12_source;
-    x86_nxvm_board_xt_ppi_keyboard *xt_ppi_keyboard;
-    x86_xt_keyboard *xt_keyboard;
+    const x86_nxvm_board_keyboard_binding *keyboard_binding;
+    struct x86_nxvm_board_xt_ppi_keyboard *xt_ppi_keyboard;
+    struct x86_xt_keyboard *xt_keyboard;
     x86_nxvm_board_at_parity *planar_parity;
     lib_bool requires_smm_window;
     x86_nxvm_board_profile_binding profile_binding;
-    lib_bool xt_ppi_speaker_configured;
     lib_u8 speaker_output;
     lib_u8 speaker_lines;
     x86_nxvm_board_absent_memory absent_memory[X86_NXVM_BOARD_ABSENT_MEMORY_WINDOW_COUNT];
@@ -154,9 +167,8 @@ void x86_nxvm_board_after_internal_advance(void *owner,
 lib_status x86_nxvm_board_register_system_control_port(x86_nxvm_board_state *board);
 void x86_nxvm_board_after_pit_reset(x86_nxvm_board_state *board);
 void x86_nxvm_board_refresh_nmi(void *owner);
-void x86_nxvm_board_configure_xt_ppi_speaker(x86_nxvm_board_state *board);
-void x86_nxvm_board_set_xt_ppi_speaker(x86_nxvm_board_state *board,
-    lib_u8 timer_gate, lib_u8 data_enabled);
+void x86_nxvm_board_speaker_timer_output(void *owner, lib_u8 asserted);
+void x86_nxvm_board_speaker_set_gate(x86_nxvm_board_state *board, lib_u8 value);
 lib_status x86_nxvm_board_plan_validate(const x86_nxvm_board_plan *plan);
 lib_status x86_nxvm_board_plan_apply_topology(x86_core_machine *machine,
     x86_nxvm_board_state *board,

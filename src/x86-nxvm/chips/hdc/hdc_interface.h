@@ -94,8 +94,13 @@ typedef struct x86_hdc_track {
     lib_bool fill_payload;
 } x86_hdc_track;
 
+typedef struct x86_hdc_extension x86_hdc_extension;
+extern const x86_hdc_extension x86_hdc_xebec;
+extern const x86_hdc_extension x86_hdc_wd1003;
+
 typedef struct x86_hdc_config {
     x86_hdc_protocol protocol;
+    const x86_hdc_extension *extension;
     lib_bool lba28_supported;
     lib_u32 command_ticks, next_sector_ticks;
     lib_u32 step_ticks[16];

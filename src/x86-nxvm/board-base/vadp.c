@@ -324,8 +324,8 @@ lib_status x86_nxvm_board_vadp_configure(t_vadp *adapter,
     status = x86_video_configure_text_timing(candidate, &config->text_timing);
     if (status == LIB_STATUS_OK)
         status = x86_video_configure_text_glyphs(candidate, &config->text_glyphs);
-    if (status == LIB_STATUS_OK && config->cga_vram_present)
-        status = x86_video_configure_cga_memory(candidate);
+    if (status == LIB_STATUS_OK && config->cga_memory)
+        status = x86_video_configure_cga_memory(candidate, config->cga_memory);
     if (status == LIB_STATUS_OK && config->ega_present) {
         status = x86_video_configure_ega_sequencer(candidate, &config->ega_sequencer);
         if (status == LIB_STATUS_OK)
@@ -336,7 +336,7 @@ lib_status x86_nxvm_board_vadp_configure(t_vadp *adapter,
     if (status == LIB_STATUS_OK && config->vga_present)
         status = x86_video_configure_vga(candidate);
     /* Prepare the complete chip before publishing either memory or ports. */
-    if (status == LIB_STATUS_OK && config->cga_vram_present)
+    if (status == LIB_STATUS_OK && config->cga_memory)
         memory_routes[memory_route_count++] = (x86_core_machine_memory_device_route) {
             .physical_start = X86_NXVM_BOARD_VADP_VIDEO_BASE,
             .bytes = X86_NXVM_BOARD_VADP_VIDEO_BYTES,

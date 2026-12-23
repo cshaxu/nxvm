@@ -58,8 +58,31 @@ function selection(owners) {
     return { layers, [whp ? 'whpOnly' : 'softOnly']: dual };
 }
 
-const affected = files => outward(roots(files));
-module.exports = { outward, affected, apps, roots, selection };
+// An optional implementation participates in the package tests and only
+// reaches products that bind it. Unknown paths retain normal propagation.
+const hardware = [
+    [/^(board-base|chips\/hdc)\/ata_dma\.c$/, ['runos']],
+    [/^(board-xt\/|chips\/(xtkeyboard|ppi8255)\/|board-base\/xt_binding(_interface)?\.[ch]$)/, ['my5160']],
+    [/^(board-base|chips\/hdc)\/xebec\.c$/, ['my5160']],
+    [/^(board-base|chips\/hdc)\/wd1003\.c$/, ['my5170']],
+    [/^chips\/video\/cga\.c$/, ['my5160', 'my5170', 'nxvm']]
+];
+
+function changes(files) {
+    const paths = files.filter(file => !file.startsWith('docs/') &&
+        file !== 'src/x86-nxvm/MANIFEST.sha256');
+    const apps = new Set();
+    for (const path of paths) {
+        if (!path.startsWith('src/x86-nxvm/')) return selection(roots(files));
+        const match = hardware.find(([pattern]) => pattern.test(path.slice('src/x86-nxvm/'.length)));
+        if (!match) return selection(roots(files));
+        for (const app of match[1]) apps.add(app);
+    }
+    return apps.size ? { layers: ['x86-nxvm', ...apps] } : selection(roots(files));
+}
+
+const affected = files => changes(files).layers;
+module.exports = { changes, outward, affected, apps, roots, selection };
 
 if (require.main === module) {
     const { cmake } = require('./cmake.js');

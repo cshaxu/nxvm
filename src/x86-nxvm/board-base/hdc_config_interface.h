@@ -90,8 +90,16 @@ typedef struct x86_nxvm_board_hdc_service_config {
     lib_bool immediate_polled_read;
 } x86_nxvm_board_hdc_service_config;
 
+typedef struct x86_nxvm_board_hdc_model {
+    const struct x86_hdc_extension *extension;
+    const struct x86_nxvm_board_dma_channel_provider *dma;
+} x86_nxvm_board_hdc_model;
+extern const x86_nxvm_board_hdc_model x86_nxvm_board_xebec;
+extern const x86_nxvm_board_hdc_model x86_nxvm_board_wd1003;
+
 typedef struct x86_nxvm_board_hdc_config {
     x86_nxvm_board_hdc_protocol protocol;
+    const x86_nxvm_board_hdc_model *model;
     lib_u8 irq;
     /* Frozen Core elapsed-tick deadlines.  Their Manual-L3 or Other-L2
      * provenance belongs to construction evidence, not Core.  Zero remains an

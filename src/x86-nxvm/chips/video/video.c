@@ -60,7 +60,6 @@ _Static_assert(X86_VIDEO_CRTC_CURSOR_TOP <
     X86_VIDEO_CRTC_OFFSET < X86_VIDEO_CRTC_REGISTER_COUNT,
     "CRTC constant indices must fit the VADP CRTC register bank");
 
-static void x86_video_mark_dirty(x86_video *adapter);
 static lib_i32 x86_video_ega_display_kind(const x86_video *adapter,
     x86_video_kind *out_kind);
 static lib_u32 x86_video_ega_display_address(const x86_video *adapter,
@@ -74,7 +73,7 @@ static lib_bool x86_video_ega_cursor_bounds(const x86_video *adapter, lib_u8 hei
 static lib_status x86_video_capture_text_pixels(x86_video *adapter,
     x86_video_snapshot *snapshot);
 
-static lib_bool x86_video_memory_range_contains(lib_u32 base, lib_u32 capacity,
+lib_bool x86_video_memory_range_contains(lib_u32 base, lib_u32 capacity,
     lib_u32 physical, lib_size bytes)
 {
     lib_u32 offset;
@@ -82,42 +81,6 @@ static lib_bool x86_video_memory_range_contains(lib_u32 base, lib_u32 capacity,
     if (physical < base) return LIB_FALSE;
     offset = physical - base;
     return offset <= capacity && bytes <= capacity - offset;
-}
-
-static lib_status x86_video_cga_read(x86_video *adapter,
-    lib_u32 physical, lib_u8 *destination,
-    lib_size bytes)
-{
-    if (adapter == LIB_NULL || destination == LIB_NULL ||
-        !x86_video_memory_range_contains(X86_VIDEO_VIDEO_BASE,
-            X86_VIDEO_VIDEO_BYTES, physical, bytes)) return LIB_STATUS_UNSUPPORTED;
-    lib_memory_copy(destination, adapter->data.cga_vram +
-        physical - X86_VIDEO_VIDEO_BASE, bytes);
-    return LIB_STATUS_OK;
-}
-
-static lib_status x86_video_cga_write(x86_video *adapter,
-    lib_u32 physical, const lib_u8 *source,
-    lib_size bytes)
-{
-    if (adapter == LIB_NULL || source == LIB_NULL ||
-        !x86_video_memory_range_contains(X86_VIDEO_VIDEO_BASE,
-            X86_VIDEO_VIDEO_BYTES, physical, bytes)) return LIB_STATUS_UNSUPPORTED;
-    lib_memory_copy(adapter->data.cga_vram + physical - X86_VIDEO_VIDEO_BASE,
-        source, bytes);
-    x86_video_mark_dirty(adapter);
-    return LIB_STATUS_OK;
-}
-
-static lib_status x86_video_cga_query(x86_video *owner,
-    lib_u32 physical, lib_size bytes,
-    lib_bool write)
-{
-    (void)owner;
-    return (write == LIB_FALSE || write == LIB_TRUE) &&
-        x86_video_memory_range_contains(X86_VIDEO_VIDEO_BASE,
-            X86_VIDEO_VIDEO_BYTES, physical, bytes) ?
-        LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
 static lib_i32 x86_video_is_graphics_mode(const x86_video *adapter)
@@ -710,7 +673,7 @@ static lib_i32 x86_video_ega_display_kind(const x86_video *adapter,
     return LIB_FALSE;
 }
 
-static void x86_video_mark_dirty(x86_video *adapter)
+void x86_video_mark_dirty(x86_video *adapter)
 {
     if (adapter != LIB_NULL) ++adapter->data.dirty_generation;
 }
@@ -1953,10 +1916,12 @@ lib_status x86_video_configure_text_timing(x86_video *adapter,
     return LIB_STATUS_OK;
 }
 
-lib_status x86_video_configure_cga_memory(x86_video *adapter)
+lib_status x86_video_configure_cga_memory(x86_video *adapter,
+    const x86_video_cga_memory *memory)
 {
     if (adapter == LIB_NULL || adapter->data.cga_memory_configured)
         return LIB_STATUS_INVALID_ARGUMENT;
+    adapter->cga = memory;
     adapter->data.cga_memory_configured = LIB_TRUE;
     return LIB_STATUS_OK;
 }
@@ -2815,8 +2780,8 @@ static lib_status x86_video_memory_read_selected(x86_video *video,
     x86_video_memory_region region, lib_u32 address, lib_u8 *destination,
     lib_size bytes, lib_bool observe_only)
 {
-    if (region == X86_VIDEO_MEMORY_CGA)
-        return x86_video_cga_read(video, address, destination, bytes);
+    if (region == X86_VIDEO_MEMORY_CGA && video && video->cga)
+        return video->cga->read(video, address, destination, bytes);
     if (region == X86_VIDEO_MEMORY_PLANAR && video && video->window) {
         if (!destination || !in_window(address, bytes)) return LIB_STATUS_UNSUPPORTED;
         lib_memory_copy(destination, video->window + (address - 0xa0000u), bytes);
@@ -2845,8 +2810,8 @@ lib_status x86_video_memory_inspect(x86_video *video, x86_video_memory_region re
 lib_status x86_video_memory_write(x86_video *video, x86_video_memory_region region,
     lib_u32 address, const lib_u8 *source, lib_size bytes)
 {
-    if (region == X86_VIDEO_MEMORY_CGA)
-        return x86_video_cga_write(video, address, source, bytes);
+    if (region == X86_VIDEO_MEMORY_CGA && video && video->cga)
+        return video->cga->write(video, address, source, bytes);
     if (region == X86_VIDEO_MEMORY_PLANAR && video && video->window) {
         if (!source || !in_window(address, bytes)) return LIB_STATUS_UNSUPPORTED;
         lib_memory_copy(video->window + (address - 0xa0000u), source, bytes);
@@ -2861,8 +2826,8 @@ lib_status x86_video_memory_query(x86_video *video, x86_video_memory_region regi
     lib_u32 address, lib_size bytes, lib_bool write)
 {
     if (video == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (region == X86_VIDEO_MEMORY_CGA)
-        return x86_video_cga_query(video, address, bytes, write);
+    if (region == X86_VIDEO_MEMORY_CGA && video && video->cga)
+        return video->cga->query(video, address, bytes, write);
     if (region == X86_VIDEO_MEMORY_PLANAR && video->window)
         return in_window(address, bytes) ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
     if (region == X86_VIDEO_MEMORY_PLANAR)

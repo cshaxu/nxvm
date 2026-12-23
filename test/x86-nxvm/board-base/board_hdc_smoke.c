@@ -221,7 +221,7 @@ static lib_i32 x86_nxvm_test_hdc_test_ibm_wd1003(void)
             .lba28_supported = LIB_FALSE, .clock_ticks_per_second = 8000000u
     };
     const x86_nxvm_board_hdc_config hdc_plan = {
-        .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_IBM_WD1003_ST506,
+        .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_IBM_WD1003_ST506, .model = &x86_nxvm_board_wd1003,
         .irq = 14u, .bus.task_file = hdc_config
     };
     x86_nxvm_test_hdc_fixture_media media = {

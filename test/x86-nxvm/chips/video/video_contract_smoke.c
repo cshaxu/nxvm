@@ -921,7 +921,7 @@ lib_i32 main(void)
     failed |= x86_video_capture_snapshot_from(video, &reader, snapshot) != LIB_STATUS_OK ||
         snapshot->buffer_changed;
 
-    failed |= x86_video_configure_cga_memory(video) != LIB_STATUS_OK;
+    failed |= x86_video_configure_cga_memory(video, &x86_video_cga_aperture) != LIB_STATUS_OK;
     failed |= x86_video_memory_write(video, X86_VIDEO_MEMORY_CGA, 0xb8000u,
         &byte, 1u) != LIB_STATUS_OK;
     byte = 0u;
@@ -959,7 +959,7 @@ lib_i32 main(void)
             &sentinel, LIB_SIZE_MAX) != LIB_STATUS_INVALID_ARGUMENT;
         failed |= video_test_backing_write(&fixture, X86_VIDEO_TEXT_BASE + 1u,
             &sentinel, LIB_SIZE_MAX) != LIB_STATUS_INVALID_ARGUMENT;
-        failed |= x86_video_configure_cga_memory(video) != LIB_STATUS_OK;
+        failed |= x86_video_configure_cga_memory(video, &x86_video_cga_aperture) != LIB_STATUS_OK;
         failed |= x86_video_memory_query(video, X86_VIDEO_MEMORY_CGA,
             X86_VIDEO_VIDEO_BASE + 1u, LIB_SIZE_MAX, LIB_FALSE) !=
                 LIB_STATUS_UNSUPPORTED;

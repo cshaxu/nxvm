@@ -125,7 +125,7 @@ void x86_nxvm_board_deadline_observe(void *owner, lib_u64 now,
             &out_observation->source_ticks))
         out_observation->immediate_due = LIB_TRUE;
     if (board->keyboard_topology == X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI &&
-        x86_xt_keyboard_ticks_until_event(board->xt_keyboard,
+        board->keyboard_binding->deadline(board->xt_keyboard,
             &device_ticks) == LIB_STATUS_OK) {
         if (board_consider_relative(device_ticks, &out_observation->source_ticks))
             out_observation->immediate_due = LIB_TRUE;

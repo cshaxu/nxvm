@@ -65,4 +65,39 @@ struct x86_hdc {
     x86_hdc_config config;
     x86_hdc_connection connect;
 };
+#define X86_HDC_COMMAND_READ_DMA 0xc8u
+#define X86_HDC_COMMAND_FORMAT_TRACK 0x50u
+#define X86_HDC_COMMAND_EXECUTE_DIAGNOSTICS 0x90u
+#define X86_HDC_COMMAND_RECALIBRATE_MASK 0xf0u
+#define X86_HDC_COMMAND_RECALIBRATE_VALUE 0x10u
+#define X86_XEBEC_MASK_IRQ_ENABLE 0x02u
+#define X86_HDC_ECC_CORRECTED 0x04u
+#define X86_HDC_ECC_UNCORRECTABLE 0x40u
+
+struct x86_hdc_extension {
+    x86_hdc_protocol protocol;
+    void (*command)(x86_hdc *, lib_u8);
+    void (*reset)(x86_hdc *);
+    void (*service)(x86_hdc *);
+    lib_status (*read)(x86_hdc *, x86_hdc_register, lib_u32 *);
+    lib_status (*write)(x86_hdc *, x86_hdc_register, lib_u32);
+};
+
+lib_u32 x86_hdc_ecc_polynomial(const x86_hdc *hdc);
+void x86_hdc_ecc_encode(x86_hdc_record *record, lib_u32 polynomial);
+lib_bool x86_hdc_ecc_check(x86_hdc_record *record, lib_u32 polynomial,
+    lib_u8 limit, lib_u8 *out_burst);
+void x86_hdc_clear_irq(x86_hdc *hdc);
+void x86_hdc_raise_irq(x86_hdc *hdc);
+void x86_hdc_sync_irq(x86_hdc *hdc);
+lib_u16 x86_hdc_transfer_size(const x86_hdc *hdc);
+void x86_hdc_schedule_service(x86_hdc *hdc,
+    lib_u32 service_ticks);
+void x86_hdc_begin_format(x86_hdc *hdc);
+void x86_hdc_complete(x86_hdc *hdc, lib_bool interrupt);
+void x86_hdc_fail(x86_hdc *hdc, lib_u8 error);
+lib_i32 x86_hdc_load_sector(x86_hdc *hdc);
+lib_i32 x86_hdc_store_sector(x86_hdc *hdc);
+lib_i32 x86_hdc_advance_sector(x86_hdc *hdc);
+void x86_hdc_complete_data_sector(x86_hdc *hdc);
 #endif

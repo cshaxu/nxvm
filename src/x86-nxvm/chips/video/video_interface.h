@@ -85,7 +85,10 @@ lib_bool x86_video_advance(x86_video *adapter, lib_u64 elapsed_ticks);
 lib_status x86_video_ticks_until_event(const x86_video *video, lib_u64 *out_ticks);
 lib_status x86_video_configure_text_timing(x86_video *adapter,
     const x86_video_text_timing *timing);
-lib_status x86_video_configure_cga_memory(x86_video *adapter);
+typedef struct x86_video_cga_memory x86_video_cga_memory;
+extern const x86_video_cga_memory x86_video_cga_aperture;
+lib_status x86_video_configure_cga_memory(x86_video *adapter,
+    const x86_video_cga_memory *memory);
 lib_status x86_video_configure_ega_sequencer(x86_video *adapter,
     const x86_video_ega_sequencer_config *config);
 lib_status x86_video_configure_ega_controllers(x86_video *adapter,

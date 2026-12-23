@@ -1,3 +1,4 @@
+#include "x86-nxvm/board-base/xt_binding_interface.h"
 #include "lib/types/file_interface.h"
 #include "lib/types/memory_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
@@ -139,7 +140,8 @@ static lib_i32 input_display_lifecycle_guards(x86_nxvm_board_keyboard_topology t
     const x86_nxvm_board_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .keyboard_topology = topology,
-        .xt_ppi_keyboard = {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0x0du, 0x02u}
+        .keyboard_binding = &x86_nxvm_board_xt_binding,
+        .keyboard_settings = &(const x86_nxvm_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0x0du, 0x02u}
     };
     const x86_core_machine_firmware_provider firmware = {
         input_display_guard_configure, input_display_guard_reset, LIB_NULL

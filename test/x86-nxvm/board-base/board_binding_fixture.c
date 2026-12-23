@@ -99,15 +99,13 @@ static lib_status board_test_kbc(x86_core_machine *machine, t_kbc **out_kbc)
     return x86_nxvm_board_kbc_create(machine, out_kbc);
 }
 
-static lib_status board_test_xt_ppi(const x86_nxvm_board_xt_ppi_keyboard_config *config,
-    x86_core_machine *machine, x86_nxvm_board_xt_ppi_keyboard **out_keyboard)
+static lib_status reject_keyboard(x86_nxvm_board_state *board,
+    const x86_nxvm_board_config *config)
 {
-    if (rejected_device == 6u) {
-        rejection_reached = LIB_TRUE;
-        *out_keyboard = LIB_NULL;
-        return LIB_STATUS_NO_MEMORY;
-    }
-    return x86_nxvm_board_xt_ppi_keyboard_create(config, machine, out_keyboard);
+    (void)board;
+    (void)config;
+    rejection_reached = LIB_TRUE;
+    return LIB_STATUS_NO_MEMORY;
 }
 
 static lib_status board_test_ports(x86_core_machine *machine,
@@ -159,11 +157,9 @@ static lib_status board_test_bind(x86_core_machine *machine,
 #define x86_nxvm_board_pit_install_ports board_test_pit
 #define x86_nxvm_board_vadp_create board_test_video
 #define x86_nxvm_board_kbc_create board_test_kbc
-#define x86_nxvm_board_xt_ppi_keyboard_create board_test_xt_ppi
 #define x86_core_machine_install_port_routes board_test_ports
 #include "x86-nxvm/board-base/machine_board.c"
 #undef x86_core_machine_install_port_routes
-#undef x86_nxvm_board_xt_ppi_keyboard_create
 #undef x86_nxvm_board_kbc_create
 #undef x86_nxvm_board_vadp_create
 #undef x86_nxvm_board_pit_install_ports
@@ -182,10 +178,17 @@ lib_i32 test_board_device_failure(const x86_nxvm_board_config *config,
     lib_status status;
     lib_i32 failed;
 
+    x86_nxvm_board_keyboard_binding binding;
+    x86_nxvm_board_config candidate = *config;
+    if (dependency == 6u) {
+        binding = *config->keyboard_binding;
+        binding.create = reject_keyboard;
+        candidate.keyboard_binding = &binding;
+    }
     rejected_device = dependency;
     rejection_reached = LIB_FALSE;
     destroyed_machines = &destroyed;
-    status = x86_nxvm_board_create(config, &machine, &board);
+    status = x86_nxvm_board_create(&candidate, &machine, &board);
     destroyed_machines = LIB_NULL;
     rejected_device = 0u;
     failed = status != LIB_STATUS_NO_MEMORY || machine != LIB_NULL ||

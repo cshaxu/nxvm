@@ -77,7 +77,7 @@ typedef enum x86_nxvm_board_system_facade {
     X86_NXVM_BOARD_SYSTEM_FACADE_NONE = 1
 } x86_nxvm_board_system_facade;
 
-#include "x86-nxvm/board-xt/xt_ppi_keyboard_interface.h"
+typedef struct x86_nxvm_board_keyboard_binding x86_nxvm_board_keyboard_binding;
 
 typedef enum x86_nxvm_board_a20_wrap_policy {
     X86_NXVM_BOARD_A20_WRAP_GLOBAL_MASK = 0,
@@ -149,7 +149,9 @@ typedef struct x86_nxvm_board_config {
     x86_nxvm_board_keyboard_topology keyboard_topology;
     x86_nxvm_board_display_topology display_topology;
     x86_nxvm_board_system_facade system_facade;
-    x86_nxvm_board_xt_ppi_keyboard_config xt_ppi_keyboard;
+    /* Immutable attachment settings must outlive plan assembly. */
+    const x86_nxvm_board_keyboard_binding *keyboard_binding;
+    const void *keyboard_settings;
     /* Select the existing 92h A20/reset port without the PC/AT facade.
      * The facade retains its existing decode; both use one Board owner.
      * Functional L2 behavior does not assert physical reset-pulse timing. */
@@ -319,8 +321,6 @@ lib_status x86_nxvm_board_keyboard_receive_native_byte(x86_nxvm_board_state *boa
     lib_u8 native_byte);
 lib_status x86_nxvm_board_keyboard_receive_native_bytes(x86_nxvm_board_state *board,
     const lib_u8 *native_bytes, lib_size count);
-lib_status x86_nxvm_board_set_xt_ppi_fault_input(x86_nxvm_board_state *board,
-    x86_nxvm_board_xt_ppi_fault_input input, lib_i32 asserted);
 /* A relative report received from the machine's attached pointing device. */
 lib_status x86_nxvm_board_mouse_receive_relative(x86_nxvm_board_state *board,
     lib_i16 delta_x, lib_i16 delta_y, lib_u8 buttons);

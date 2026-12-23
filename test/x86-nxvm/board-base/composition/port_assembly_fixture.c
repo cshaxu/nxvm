@@ -1,3 +1,4 @@
+#include "x86-nxvm/board-base/xt_binding_interface.h"
 #include "lib/types/file_interface.h"
 #include "port_assembly_fixture_interface.h"
 #include "bus_fixture_interface.h"
@@ -153,7 +154,8 @@ lib_i32 port_assembly_create_failure(void)
             .auxiliary_pit_present = LIB_TRUE, .auxiliary_pit_base_port = 0x48u},
         {.memory_bytes = (2u * 1024u * 1024u),
             .keyboard_topology = X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI,
-            .xt_ppi_keyboard = {0x60u, 0x61u, 0x62u, 0x63u, 1u},
+            .keyboard_binding = &x86_nxvm_board_xt_binding,
+            .keyboard_settings = &(const x86_nxvm_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0u, 0u},
             .dma_controller_count = 1u, .pic_topology = X86_NXVM_BOARD_PIC_TOPOLOGY_SINGLE}
     };
 

@@ -21,7 +21,7 @@ lib_i32 main(void)
     lib_u64 generation;
     lib_i32 failed = 0;
     const x86_nxvm_board_display_config config = {
-        .text_timing = {48u, 8u, 8u}, .cga_vram_present = LIB_TRUE
+        .text_timing = {48u, 8u, 8u}, .cga_memory = &x86_video_cga_aperture
     };
     machine = test_video_create(&vadp);
     failed |= x86_nxvm_board_vadp_configure(&vadp, &config) != LIB_STATUS_OK;

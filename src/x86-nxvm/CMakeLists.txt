@@ -91,17 +91,29 @@ set(x86_nxvm_board_base_sources
     board-base/machine_display.c)
 # Only board_advance records Machine trace events. Keep the common
 # objects inside both archives without exporting a second trace policy.
+add_library(x86-nxvm-cga STATIC chips/video/cga.c)
+target_link_libraries(x86-nxvm-cga PUBLIC x86-nxvm-chip-video)
+add_library(x86-nxvm-ata-dma STATIC board-base/ata_dma.c chips/hdc/ata_dma.c)
+target_link_libraries(x86-nxvm-ata-dma PUBLIC x86-nxvm-chip-hdc)
+add_library(x86-nxvm-xebec STATIC board-base/xebec.c chips/hdc/xebec.c)
+target_link_libraries(x86-nxvm-xebec PUBLIC x86-nxvm-chip-hdc)
+add_library(x86-nxvm-wd1003 STATIC board-base/wd1003.c chips/hdc/wd1003.c)
+target_link_libraries(x86-nxvm-wd1003 PUBLIC x86-nxvm-chip-hdc)
+
+add_library(x86-nxvm-xt-binding STATIC board-base/xt_binding.c)
+target_link_libraries(x86-nxvm-xt-binding PUBLIC x86-nxvm-board-xt x86-nxvm-chip-xtkeyboard)
+
 add_library(x86-nxvm-board-objects OBJECT ${x86_nxvm_board_base_sources})
 target_include_directories(x86-nxvm-board-objects PRIVATE ${X86_NXVM_SOURCE_ROOT})
 target_link_libraries(x86-nxvm-board-objects PRIVATE x86-nxvm-board-support
     x86-nxvm-chip-pic8259 x86-nxvm-chip-fdc8272 x86-nxvm-chip-hdc x86-nxvm-chip-video
-    x86-nxvm-chip-rtc146818 x86-nxvm-chip-xtkeyboard x86-nxvm-board-xt)
+    x86-nxvm-chip-rtc146818)
 add_library(x86-nxvm-board-base STATIC board-base/board_advance.c
     $<TARGET_OBJECTS:x86-nxvm-board-objects>)
 target_include_directories(x86-nxvm-board-base PUBLIC ${X86_NXVM_SOURCE_ROOT})
 target_link_libraries(x86-nxvm-board-base PUBLIC x86-nxvm-board-support x86-nxvm-chip-pic8259
     x86-nxvm-chip-fdc8272 x86-nxvm-chip-hdc x86-nxvm-chip-video
-    x86-nxvm-chip-rtc146818 x86-nxvm-chip-xtkeyboard x86-nxvm-board-at x86-nxvm-board-xt)
+    x86-nxvm-chip-rtc146818 x86-nxvm-board-at)
 target_link_libraries(x86-nxvm-board-base PUBLIC x86-core-machine-api)
 target_compile_definitions(x86-nxvm-board-base PUBLIC
     X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
@@ -112,7 +124,7 @@ add_library(x86-nxvm-board-base-observable STATIC EXCLUDE_FROM_ALL
 target_include_directories(x86-nxvm-board-base-observable PUBLIC ${X86_NXVM_SOURCE_ROOT})
 target_link_libraries(x86-nxvm-board-base-observable PUBLIC types x86-nxvm-chip-pit825x x86-nxvm-chip-pic8259
     x86-nxvm-chip-dma8237 x86-nxvm-chip-fdc8272 x86-nxvm-chip-hdc x86-nxvm-chip-video
-    x86-nxvm-chip-rtc146818 x86-nxvm-chip-xtkeyboard x86-nxvm-board-at x86-nxvm-board-xt)
+    x86-nxvm-chip-rtc146818 x86-nxvm-board-at)
 target_link_libraries(x86-nxvm-board-base-observable PUBLIC x86-core-machine-observable)
 target_compile_definitions(x86-nxvm-board-base-observable PUBLIC X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=1)
 
