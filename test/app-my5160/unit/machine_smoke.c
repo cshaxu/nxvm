@@ -1,3 +1,4 @@
+#include "x86-nxvm/board-base/xt_binding_interface.h"
 #include "app-my5160/machine_construction_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/file_interface.h"
@@ -69,9 +70,9 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
         profile.values.core.configuration.dma_controller_count != 1u ||
         profile.values.core.configuration.keyboard_topology !=
             X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI ||
-        profile.values.core.configuration.xt_ppi_keyboard.port_a != 0x0060u ||
-        profile.values.core.configuration.xt_ppi_keyboard.control_port != 0x0063u ||
-        profile.values.core.configuration.xt_ppi_keyboard.irq != 1u ||
+        ((const x86_nxvm_board_xt_ppi_keyboard_config *)profile.values.core.configuration.keyboard_settings)->port_a != 0x0060u ||
+        ((const x86_nxvm_board_xt_ppi_keyboard_config *)profile.values.core.configuration.keyboard_settings)->control_port != 0x0063u ||
+        ((const x86_nxvm_board_xt_ppi_keyboard_config *)profile.values.core.configuration.keyboard_settings)->irq != 1u ||
         profile.values.core.configuration.clock_plan.pit.numerator != 1u ||
         profile.values.core.configuration.clock_plan.pit.denominator != 4u ||
         profile.values.core.configuration.clock_plan.pit.reset_phase != 0u ||
@@ -82,7 +83,7 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
         profile.values.drq_route_count != 0u ||
         !profile.topology.dma_present ||
         !profile.topology.display_present ||
-        !profile.topology.display.cga_vram_present ||
+        !profile.topology.display.cga_memory ||
         profile.topology.display.ega_present ||
         profile.topology.display.ports.crtc_first != 0x03d4u ||
         profile.topology.display.ports.crtc_last != 0x03dau ||

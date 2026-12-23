@@ -13,11 +13,15 @@ if(advance_start LESS 0)
 endif()
 string(SUBSTRING "${core}" 0 ${advance_start} core_observation)
 
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/xt_binding.c" xt)
+if(core MATCHES "x86_xt_keyboard_ticks_until_event" OR NOT xt MATCHES "x86_xt_keyboard_ticks_until_event")
+    message(FATAL_ERROR "XT deadline must be bound outside Core")
+endif()
 foreach(query "x86_pit_ticks_until_next_output(" "x86_rtc_ticks_until_irq("
     "x86_nxvm_board_dma_has_pending_request(" "x86_nxvm_board_fdc_next_due_tick("
     "x86_nxvm_board_hdc_next_due_tick(" "x86_nxvm_board_kbc_ticks_until_event("
     "x86_nxvm_board_pic_ticks_until_event("
-    "x86_xt_keyboard_ticks_until_event(")
+    "board->keyboard_binding->deadline(")
     string(FIND "${core_observation}" "${query}" core_position)
     string(FIND "${board}" "${query}" board_position)
     if(NOT core_position LESS 0 OR board_position LESS 0)

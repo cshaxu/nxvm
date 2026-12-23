@@ -145,7 +145,7 @@ static lib_i32 vm_profile_default_descriptor_validate(
         descriptor->refresh_status_toggle_ticks == 0u &&
         descriptor->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_UNQUALIFIED &&
         descriptor->time_axis.ticks_per_second == 0u &&
-        descriptor->ega_present && !descriptor->cga_vram_present &&
+        descriptor->ega_present && !descriptor->cga_memory &&
         !descriptor->diskette_drive_a_field_upgrade &&
         descriptor->hdc.protocol == X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO &&
         x86_nxvm_board_hdc_has_primary_ports(&descriptor->hdc.bus.task_file) &&

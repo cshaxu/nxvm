@@ -583,7 +583,7 @@ add_executable(vm-ega-sequencer-system-smoke
 target_link_libraries(vm-ega-sequencer-system-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(vm-cga-graphics-system-smoke
     test/app-nxvm/unit/nxvm_cga_graphics_system_smoke.c)
-target_link_libraries(vm-cga-graphics-system-smoke PRIVATE nxvm-test-session nxvm-machine)
+target_link_libraries(vm-cga-graphics-system-smoke PRIVATE x86-nxvm-cga nxvm-test-session nxvm-machine)
 
 add_executable(vm-cmos-rtc-port-smoke test/app-nxvm/unit/nxvm_cmos_rtc_port_smoke.c)
 target_sources(vm-cmos-rtc-port-smoke PRIVATE $<TARGET_OBJECTS:pc-fixture-cmos>)

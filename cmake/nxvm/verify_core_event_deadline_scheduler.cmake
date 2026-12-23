@@ -71,7 +71,7 @@ foreach(required IN ITEMS "x86_nxvm_board_dma_advance_transaction"
     "x86_pit_advance" "x86_nxvm_board_pic_refresh_pending"
     "x86_nxvm_board_fdc_advance_at" "x86_nxvm_board_hdc_advance_at"
     "x86_rtc_advance" "x86_nxvm_board_kbc_advance"
-    "x86_xt_keyboard_advance" "x86_nxvm_board_vadp_advance")
+    "board->keyboard_binding->advance" "x86_nxvm_board_vadp_advance")
     string(FIND "${scheduler_source}${board_advance_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "lacks scheduler-owned controller migration: ${required}")

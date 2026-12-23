@@ -7,7 +7,11 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_s
 string(APPEND core "\n${shared_scheduler}")
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_advance.c" board)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" creation)
-foreach(effect "x86_xt_keyboard_advance(" "x86_nxvm_board_kbc_advance("
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/xt_binding.c" xt)
+if(core MATCHES "x86_xt_keyboard_advance" OR NOT xt MATCHES "x86_xt_keyboard_advance")
+    message(FATAL_ERROR "XT advance must be bound outside Core")
+endif()
+foreach(effect "board->keyboard_binding->advance(" "x86_nxvm_board_kbc_advance("
     "x86_nxvm_board_pic_advance(" "x86_nxvm_board_vadp_advance(")
     string(FIND "${core}" "${effect}" core_position)
     string(FIND "${board}" "${effect}" board_position)
@@ -27,7 +31,7 @@ if(readiness_position LESS 0 OR peripheral_position LESS readiness_position)
     message(FATAL_ERROR "Core lost readiness-before-peripheral order")
 endif()
 string(FIND "${board}" "x86_rtc_advance(" rtc_position)
-string(FIND "${board}" "x86_xt_keyboard_advance(" keyboard_position)
+string(FIND "${board}" "board->keyboard_binding->advance(" keyboard_position)
 string(FIND "${board}" "x86_nxvm_board_pic_advance(" pic_position)
 string(FIND "${board}" "x86_nxvm_board_vadp_advance(" video_position)
 if(rtc_position LESS 0 OR keyboard_position LESS rtc_position OR

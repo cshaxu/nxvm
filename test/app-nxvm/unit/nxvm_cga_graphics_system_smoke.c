@@ -55,7 +55,7 @@ lib_i32 main(void)
     vm_test_default_pc_at_assets(&assets, rom);
     if (vm_profile_machine_plan_create_default(&config, &assets, &construction) != LIB_STATUS_OK) goto done;
     /* This instruction receiver needs a CGA board, not the default EGA card. */
-    construction.topology.display.cga_vram_present = LIB_TRUE;
+    construction.topology.display.cga_memory = &x86_video_cga_aperture;
     construction.topology.display.ega_present = LIB_FALSE;
     construction.topology.display.vertical_irq = 0u;
     if (x86_nxvm_machine_create(&config, &construction, &session) != LIB_STATUS_OK ||

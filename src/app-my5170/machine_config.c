@@ -72,7 +72,7 @@ static const x86_nxvm_board_pc_at_descriptor ibm_5170_model_339_descriptor = {
     X86_NXVM_BOARD_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE,
     64u,
     LIB_FALSE,
-    LIB_TRUE,
+    &x86_video_cga_aperture,
     LIB_TRUE,
     X86_NXVM_BOARD_PC_AT_FIRMWARE_SLOT_IBM_5170_REV3_ABSTRACT,
     LIB_FALSE,
@@ -82,7 +82,7 @@ static const x86_nxvm_board_pc_at_descriptor ibm_5170_model_339_descriptor = {
     sizeof(x86_nxvm_board_at_port_leaves) / sizeof(x86_nxvm_board_at_port_leaves[0]),
     x86_nxvm_board_at_routes_without_aux,
     sizeof(x86_nxvm_board_at_routes_without_aux) / sizeof(x86_nxvm_board_at_routes_without_aux[0]),
-    { .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_IBM_WD1003_ST506, .irq = 14u,
+    { .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_IBM_WD1003_ST506, .model = &x86_nxvm_board_wd1003, .irq = 14u,
         .service = {16000u, 7840u},
         .bus.task_file = {
             X86_NXVM_BOARD_HDC_PRIMARY_PORTS,
@@ -168,7 +168,7 @@ static lib_i32 vm_profile_ibm_5170_descriptor_validate(
         descriptor->refresh_status_source ==
             X86_NXVM_BOARD_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE &&
         descriptor->refresh_status_toggle_ticks == 64u &&
-        !descriptor->ega_present && descriptor->cga_vram_present &&
+        !descriptor->ega_present && descriptor->cga_memory &&
         descriptor->monochrome_aperture_absent &&
         descriptor->firmware_slot ==
             X86_NXVM_BOARD_PC_AT_FIRMWARE_SLOT_IBM_5170_REV3_ABSTRACT &&

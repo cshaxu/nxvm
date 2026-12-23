@@ -1,3 +1,4 @@
+#include "x86-nxvm/board-base/xt_binding_interface.h"
 #include "lib/types/scalar_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 
@@ -31,9 +32,10 @@ static lib_status vm_profile_xt_5160_268_values_create(
     values.core.configuration.dma_controller_count = 1u;
     values.core.configuration.keyboard_topology =
         X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI;
-    values.core.configuration.xt_ppi_keyboard =
-        (x86_nxvm_board_xt_ppi_keyboard_config) {0x0060u, 0x0061u, 0x0062u,
+    static const x86_nxvm_board_xt_ppi_keyboard_config keyboard = {0x0060u, 0x0061u, 0x0062u,
             0x0063u, 1u, 0x0du, 0x02u};
+    values.core.configuration.keyboard_binding = &x86_nxvm_board_xt_binding;
+    values.core.configuration.keyboard_settings = &keyboard;
     /* Manual values feed this explicit macro axis; 8088 retirement has not
      * qualified it as physical machine time. */
     values.core.configuration.time_axis =
@@ -98,7 +100,7 @@ lib_status vm_profile_xt_5160_268_plan_create(
     out_profile->topology.display_present = LIB_TRUE;
     out_profile->topology.display = (x86_nxvm_board_display_config) {
         .text_timing = {48u, 8u, 8u},
-        .cga_vram_present = LIB_TRUE,
+        .cga_memory = &x86_video_cga_aperture,
         .ports = {0u, 0u, 0u, 0u, 0u, 0u, 0x03d4u, 0x03dau}
     };
     out_profile->topology.dma_present = LIB_TRUE;
@@ -119,7 +121,7 @@ lib_status vm_profile_xt_5160_268_plan_create(
     out_profile->topology.hdc_media_id = VM_PROFILE_XT_5160_268_HDD_MEDIA_ID;
     out_profile->topology.hdc_slave_media_id = X86_NXVM_BOARD_MEDIA_ID_INVALID;
     out_profile->topology.hdc = (x86_nxvm_board_hdc_config) {
-        .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT, .irq = 5u,
+        .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT, .model = &x86_nxvm_board_xebec, .irq = 5u,
         .service = {250u, 0u},
         .bus.xebec = {0x0320u, 0x0321u, 0x0322u, 0x0323u, 3u,
             X86_NXVM_BOARD_XEBEC_DRIVE_TYPE_2,
