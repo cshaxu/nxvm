@@ -88,7 +88,22 @@ No scope change to active RunOS tasks. Closed by this correction.
 
 ## Status
 
-No active T. No successor admitted. Retain original historical records.
+## Active packet
+
+### M1 T27 S1 interactive console
+
+Identifier Mode: New. Owner approved product UI after T26 at 3e06e62c5.
+[Proposal](../proposals/m1-console.md) and [record](../history/M1-T27-console.md).
+P1 admit, P2 implement and publish, P3 review and close. Follow product
+guide, UI, architecture, coding, execution and disk rules. Scope RunOS
+product configuration, controls, matching Windows tests and documentation.
+Keep guest text and cursor, Window input and hotkeys. No interactive
+command prompt during Window execution. Show RunOS, Built on and hotkeys.
+Preserve redirected protocol. No machine, installed disk or public ABI
+change. Test DOS and SP2 transitions with RunOS Large. Review pause,
+close, host errors, shutdown and input for all paths. Report release,
+performance and quality. Stop for frozen changes, unreachable controls
+or loss of coverage. Maintain 275 GiB free.
 
 | Task | Disposition |
 | --- | --- |
