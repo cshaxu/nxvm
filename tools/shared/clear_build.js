@@ -42,9 +42,9 @@ function argumentsFrom(args) {
 }
 
 // List only non-reparse entries. Paths are delayed environment values,
-// never CMD source. Validate each sibling level before descending.
+// never CMD source. Check only paths we will traverse. Unrelated siblings
+// can appear or disappear while other jobs create their workspaces.
 function checkDirectories(dirs, checked) {
-    if (process.platform !== 'win32') return;
     const pending = dirs.filter(d => !checked.has(d));
     for (let i = 0; i < pending.length; i += 48) {
         const batch = pending.slice(i, i + 48);
@@ -59,18 +59,17 @@ function checkDirectories(dirs, checked) {
         const lists = result.stdout.split(/^:\r?\n/m);
         if (lists.pop() !== '' || lists.length !== batch.length) reject('Incomplete directory scan');
         batch.forEach((dir, index) => {
-            const plain = new Set(lists[index].split(/\r?\n/));
-            for (const entry of fs.readdirSync(dir, { withFileTypes: true }))
-                if (!entry.isSymbolicLink() && !plain.has(entry.name))
-                    reject('Refusing link/junction: ' + path.join(dir, entry.name));
-            checked.add(dir);
+            checked.set(dir, new Set(lists[index].split(/\r?\n/)));
         });
     }
 }
 
 function checkLink(file, item, checked) {
     if (item.isSymbolicLink()) reject('Refusing link/junction: ' + file);
-    checkDirectories([path.dirname(file)], checked);
+    if (process.platform !== 'win32') return;
+    const parent = path.dirname(file);
+    if (!checked.has(parent)) checkDirectories([parent], checked);
+    if (!checked.get(parent).has(path.basename(file))) reject('Refusing link/junction: ' + file);
 }
 
 // Legacy test leftovers only. Never authorize a tree or an arbitrary
@@ -95,9 +94,17 @@ function inspect(file, reviewed, checked, runtime = false) {
         let bytes = 0;
         let files = 0;
         const entries = fs.readdirSync(file, { withFileTypes: true });
-        if (entries.length) checkDirectories([file], checked);
-        checkDirectories(entries.filter(e => e.isDirectory() && !e.isSymbolicLink())
-            .map(e => path.join(file, e.name)), checked);
+        // Verify directory entries before batching scans of their children.
+        if (process.platform === 'win32') {
+            const children = [];
+            for (const entry of entries) {
+                if (!entry.isDirectory()) continue;
+                const child = path.join(file, entry.name);
+                checkLink(child, entry, checked);
+                children.push(child);
+            }
+            checkDirectories(children, checked);
+        }
         for (const { name } of entries) {
             const child = inspect(path.join(file, name), reviewed, checked);
             bytes += child.bytes;
@@ -123,7 +130,7 @@ function clearBuild(args, report = row => console.log(JSON.stringify(row))) {
         report({ Clean: path.relative(build, root) });
         return;
     }
-    const checked = new Set();
+    const checked = new Map();
     const { targets, reviewed, apply, requireClean, testOutput } = argumentsFrom(args);
     const selections = targets.map(target => {
         const parts = target.split(/[\\/]/);

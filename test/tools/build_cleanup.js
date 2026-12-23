@@ -73,6 +73,8 @@ try {
     fs.rmdirSync(git);
     fs.symlinkSync(path.join(repository, 'src'), link, 'junction');
     run([name, ...reviewed], 'link/junction');
+    run([name + '/ordinary.txt', name + '/junction', '--apply', '--tasks-exited'], 'link/junction');
+    assert.equal(run([name + '/ordinary.txt'])[0].Files, 1);
     run([`${name}/junction/lib`], 'link/junction');
     fs.unlinkSync(link);
     const siblings = Array.from({ length: 51 }, (_, n) => path.join(scratch, 'dir & !var! ' + n));
