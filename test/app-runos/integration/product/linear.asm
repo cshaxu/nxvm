@@ -287,15 +287,25 @@ org 100h
     int 0x10
     cmp bx,0x4141
     jne failed
-    mov ax,3
+    ; Re-enter the linear surface from text and planar Setup-style VGA.
+    mov si,legacy_modes
+.handoff:
+    lodsw
+    mov bp,ax
     int 0x10
     mov ax,0x4f03
-    int 0x10
-    cmp bx,3
+    call vbe
+    cmp bx,bp
     jne failed
     mov ax,0x4f02
     mov bx,0x4141
     call vbe
+    mov ax,0x4f03
+    call vbe
+    cmp bx,0x4141
+    jne failed
+    cmp si,legacy_end
+    jb .handoff
     mov ax,0x4f0b
     xor bx,bx
     mov dx,0x141
@@ -341,11 +351,24 @@ org 100h
     int 0x10
     cmp dx,600
     jne failed
-    xor bx,bx
-    xor cx,cx
-    xor dx,dx
+    ; A non-pixel offset must not disturb either the active or queued page.
+    mov bx,2
+    mov ecx,1
+    mov ax,0x4f07
+    int 0x10
+    cmp ax,0x014f
+    jne failed
+    call check_flip
+    cmp dx,600
+    jne failed
+    ; Schedule a return to the first page without waiting in the BIOS.
+    mov bx,2
+    xor ecx,ecx
     mov ax,0x4f07
     call vbe
+    call check_flip
+    test dx,dx
+    jnz failed
     mov ax,0x4f06
     mov bx,3
     int 0x10
@@ -486,6 +509,24 @@ org 100h
     add edi,(832*600+32)*4
     cli
     jmp ready
+check_flip:
+    mov bp,0xffff
+.pending:
+    mov ax,0x4f07
+    mov bx,4
+    call vbe
+    test cx,cx
+    jnz .complete
+    dec bp
+    jnz .pending
+    jmp failed
+.complete:
+    mov ax,0x4f07
+    mov bx,1
+    call vbe
+    test cx,cx
+    jnz failed
+    ret
 vbe:
     int 0x10
     cmp ax,0x4f
@@ -665,6 +706,8 @@ idle:
     hlt
     jmp idle
 
+legacy_modes dw 3,0x12,3
+legacy_end:
 modes dw 0x111,0x114,0x117,0x11a,0x140,0x141,0x142,0x143,0x144,0x101,0x103,0x105,0x107
 crtc dw 1056,840,968,628,601,605
     db 0
