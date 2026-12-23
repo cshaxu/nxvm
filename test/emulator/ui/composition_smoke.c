@@ -538,8 +538,9 @@ int main(void)
     for (lib_u32 failure = 1u; failure <= 3u; ++failure)
         for (lib_i32 raw = 0; raw <= 1; ++raw) check_destroy(&options, failure, raw);
     options.initial_full_screen = LIB_TRUE;
-    lib_u32 before = fullscreen_requests;
+    const lib_u32 before = fullscreen_requests;
     lib_test_assert(emulator_ui_create(&options, &ui) == LIB_STATUS_OK);
+    emulator_ui_set_run_generation(ui, 11u);
     lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_CREATE_WINDOW,
         EMULATOR_UI_STATE_RUNNING) == LIB_STATUS_OK);
     lib_test_assert(fullscreen_requests == before + 1u && last_fullscreen);
