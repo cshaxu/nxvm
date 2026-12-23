@@ -481,6 +481,82 @@ P7 RunOS dc7977761. Temporary probe files removed after exit.
 | assets/my5160/my5160_0_5_0600_x86.exe | c6a16181ee962c62f0307de9ef31345c5a2e7618fdc145a0132990a283036e1d |
 | assets/my5170/my5170_0_5_0600_x86.exe | aaacfff5fed346bbe637226d2cfcf42009614fe087836a180d81c7f6d629b92c |
 
+## S9 peer contract refresh
+
+RunOS suspended at a8d5da7ab. P1 7ed8fafc4 admitted the peer refresh.
+P2 2f244c4ae imports SoftPC main 50c382803d8f9527815d7d9697c3d4589602bef8
+from 916287b8 verbatim. P3 efdfea8fd records the [pin](../../../tools/nxvm/shared_baseline.json).
+Seven roots changed. IBM PC tests already matched. All eight tree IDs
+and 329 manifest entries verified. No local edits to the snapshot.
+
+- Validation. Console generation and source identify the bound output.
+  Frame layout checks guard actual capacity and stride. No receiver
+  rechecks those contracts.
+- Layering. Console owns binding, Broker serializes handover, Emulator
+  owns presentation. App fixtures adopt the new argument order directly.
+- Reuse. PCM borrows contiguous queued frames until submission and
+  reclaims the accepted prefix. No duplicate queue or compatibility shim.
+- Complexity. Unified freeze selection and a common Broker transaction
+  lock remove parallel implementations. No new dispatch in receivers.
+- Readability. Output parameters follow inputs. The board fixture names
+  the created machine before binding. Failure still exposes the created
+  object for caller cleanup.
+- Performance. No guest speed claim. Source +845/-1125 and tests
+  +1020/-843 including manifests in the peer delta. RunOS receiver
+  changed one production call and three test files. Preview 772828
+  bytes, down 3032 bytes.
+- Coverage. Windows x86/x64 and all default integrations. Standalone,
+  native and receiving tests retain their original owners. No Linux
+  artifacts, guest updates or new persistent media.
+
+Baseline f0d01fdac. run-40e62a86-7970-4923-b87c-92620728807f took
+409.690 s including 235.852 build. The peer interface checker parsed
+an inline call with a dereferenced output as a declaration. Correct
+the receiving fixture, keep the checker intact. Resume 35961a59
+required rebuild on changed header. Final run-163e3b8a-a11d-4f0e-a830-48ddf4a7d1d1
+passed in 252.527 s including 30.452 build, 1.194 discovery, 0.442
+publication and 208.836 tests. 172 batches, 1289 unit, 164 integration
+and 24 governance executions plus 82 equivalent cases. 1559 covered.
+All 17 official Windows outputs and preview checked against receipts.
+
+Scratch exception. No overlap with active RunOS delivery. Removed
+one inactive peer-contract CTest pointer before full inventory. During
+testing free volume space briefly measured 274.40 GiB against the
+275 GiB requirement, then 276.71 GiB. Attribution unavailable. Do not
+claim continuous compliance. Require more temporary headroom before
+future full runs. Five media retained. No active leases or VHD files in current slots.
+First handoff refused an unpublished parent. Pushed exact P2 and P3
+before continuing the same reviewed delivery. Final receipt
+run-02564747-8dd8-4277-afd7-3b5fa28c7043.
+
+
+- 8a8cea574 Shared M5 T608 S9 P4: Align board frame and machine contract tests
+- 4ffbe41ba NXVM M5 T608 S9 P5: Update PC assembler and presentation consumers and publish Windows PCs
+- 65cb5b411 MyNES M5 T608 S9 P6: Migrate machine and native input consumers and publish both widths
+- e63f12ec2 MyRaidenII M5 T608 S9 P7: Align machine fixture and publish both widths
+- 36972f47c runos M5 T608 S9 P8: Migrate frame and machine consumers and publish preview
+
+| Publication | SHA-256 |
+| --- | --- |
+| assets/nxvm/nxvm_0_5_0600_x64.exe | b555f9f4b78f340127aa2f56b9fb97c9bdc243415c2592f495c745f056cdf108 |
+| assets/nxvm/nxvm_0_5_0600_whp.exe | 84391861b65bd93791af6eb4d7fb78223da7340b890765ef3d5c4e1811734493 |
+| assets/mypc110/mypc110_x64.exe | f4bc620d0b68221b6a9ebb05dd1397121a1f60f71bd019a7124a74079fdf79a1 |
+| assets/mypc110/mypc110_whp.exe | d634774987ea055892483d319c6d0ba17c4d75acb3fcea1ad8a75925b9ab03d7 |
+| assets/myob300/myob300_0_5_0600_x64.exe | b1aaff4f64c0ef544b5932ce38566795b33ca84f9197c486727fb6c14fe81c6b |
+| assets/myob300/myob300_0_5_0600_whp.exe | 661fcd879a47df3894d1222174d7e2cc5a77bfa204ba901c2b3c3ec834da74a5 |
+| assets/mynes/mynes_0_0_0044_x64.exe | 930ed76b09a789d3e5041b8c74a54320b8ec1cc33e57f2a7324b4cddfc564a8f |
+| assets/myraidenii/myraidenii_0_0_0007_x64.exe | 5879cdfe4990885215444afd8c82a3103dd8303ee1fda39b56423903c0d8c7f1 |
+| assets/my5160/my5160_0_5_0600_x64.exe | b4f9c9839ff02f675fe0aa8c703648543cba25b3d95b1b07aedc11848ace81e2 |
+| assets/my5170/my5170_0_5_0600_x64.exe | c16c7d57c25afb2fd6ee0a5510f855ca96337f7c9e5efb01089f03bdd6381070 |
+| assets/runos/runos.exe | 657acdd769e04512021e94b73b8a55ffbeb1f74f347ed1c6aa586f242bd5e56b |
+| assets/nxvm/nxvm_0_5_0600_x86.exe | e7e7569c7712d93c56e49285a1fa53ad09564bc4190c74f5e4e922ad16644b48 |
+| assets/mypc110/mypc110_x86.exe | 69c121c560740e32d4e08702cd9c3af8a61631dac55aeda02ef8de97ce3ff1f9 |
+| assets/myob300/myob300_0_5_0600_x86.exe | b586b36d72693feac33a4628055a307f0958cffdf6773d2ed4edb19054f55b91 |
+| assets/mynes/mynes_0_0_0044_x86.exe | 52565a223291e642cc986edfc7c56a63afa20f02f9e1fade6d3b177f5bfb9851 |
+| assets/myraidenii/myraidenii_0_0_0007_x86.exe | f46594db9dc64818d4c2a2e82fd91c29dabd1df74fb19de3a54de4ae25d9eb36 |
+| assets/my5160/my5160_0_5_0600_x86.exe | 87a12ace5f0121fad5a2dc51208f4ba66ba910f7ca04a355f4acdeba7e5eaf7f |
+| assets/my5170/my5170_0_5_0600_x86.exe | 7d33132e09be7c4046c2d155435e026490e7f2f070ec5b57af30ebd3ac9547af |
+
 ## S8 UI selection and fullscreen
 
 Starting at 7e044ae65, P1 510153b7d and P2 5cc00e685 admitted
