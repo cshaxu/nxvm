@@ -9,9 +9,9 @@ static x86_uart16550 *uart;
 static lib_u64 last_tick;
 static lib_bool pending;
 static lib_u8 byte_sent;
-static const char acpi_map[] = "MEM START\nE801=3C00/06FF\nE820=07FFF000\n";
+static const char acpi_map[] = "MEM START\nE801=3C00/3EFF\nE820=3FFFF000\n";
 static const char *expected;
-static const char legacy_map[] = "MEM START\nE801=3C00/0700\nE820=08000000\n";
+static const char legacy_map[] = "MEM START\nE801=3C00/3F00\nE820=40000000\n";
 static lib_size received;
 
 static void advance_serial(lib_u64 tick)

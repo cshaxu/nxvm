@@ -190,13 +190,14 @@ static lib_status interact(emulator_machine *host, runos_engine *engine)
 }
 
 lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
-    lib_bool has_ide, lib_bool kit, runos_power *power, runos_presenter present)
+    lib_bool has_disk, runos_atapi *cd, lib_bool kit, runos_power *power, runos_presenter present)
 {
     /* The one process-owned engine must outlive even a failed join. */
     static runos_engine engine;
     static _Alignas(4096) lib_u32 pixels[RUNOS_DISPLAY_BYTES / sizeof(lib_u32)];
     engine.core = *core;
     engine.board = board;
+    engine.ide.cd = cd;
     engine.display.chip.board = board;
     engine.power = power;
     engine.pci.power = power;
@@ -204,7 +205,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     lib_status status = runos_pc_install_reset_control(*core);
     if (status == LIB_STATUS_OK)
         status = runos_display_install(*core, &engine.pci, &engine.display, pixels);
-    if (status == LIB_STATUS_OK && has_ide)
+    if (status == LIB_STATUS_OK && (has_disk || cd))
         status = runos_ide_attach(*core, &engine.pci, &engine.ide);
     if (status == LIB_STATUS_OK)
         status = runos_pci_install(*core, &engine.pci);

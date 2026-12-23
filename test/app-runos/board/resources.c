@@ -16,7 +16,7 @@ static void check_memory(void)
     lib_test_assert(end == (1ull << 32));
     lib_test_assert(end - RUNOS_RESET_ALIAS == RUNOS_BIOS_BYTES);
     lib_test_assert(0xfffffff0u - RUNOS_RESET_ALIAS + RUNOS_BIOS_BASE == 0xffff0u);
-    lib_test_assert(RUNOS_CMOS_ABOVE_16M == 0x700u);
+    lib_test_assert(RUNOS_CMOS_ABOVE_16M == 0x3f00u);
 }
 
 static void check_ports(void)

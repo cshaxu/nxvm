@@ -4,7 +4,7 @@
 #include "x86-nxvm/board-at/wiring_interface.h"
 
 #define RUNOS_PROFILE_VERSION 1u
-#define RUNOS_MEMORY_BYTES (128u * 1024u * 1024u)
+#define RUNOS_MEMORY_BYTES (1024u * 1024u * 1024u)
 #define RUNOS_CMOS_ABOVE_16M ((RUNOS_MEMORY_BYTES - 0x1000000u) >> 16)
 #define RUNOS_PCI_IO_FIRST 0xc000u
 #define RUNOS_PCI_IO_LAST 0xcfffu
@@ -46,7 +46,7 @@ static const runos_range runos_memory_map[] = {
 
 static const runos_range runos_reserved_ports[] = {
     {0x80u, 0x80u},       /* POST */
-    {0x170u, 0x177u},    /* unconnected secondary ATA */
+    {0x170u, 0x177u},    /* secondary ATA */
     {0x376u, 0x376u},
     {0x1f0u, 0x1f7u},     /* M1 primary ATA */
     {0x3f2u, 0x3f2u},     /* legacy controller, no floppy units */

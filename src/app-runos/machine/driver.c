@@ -82,7 +82,7 @@ static lib_bool failed(runos_engine *engine, const char *stage, int status,
         "%s status %d VP %d detail %08X linear %08X BAR0 %08X/%d mode %08X armed %d IDE %02X faults %u clock %d",
         stage, status, vp ? (int)vp->reason : 0, vp ? vp->detail : 0u, vp ? vp->linear_pc : 0u,
         display->pci.bars[0].base, display->pci.bars[0].enabled, display->chip.mode,
-        display->chip.armed, engine->ide.status, engine->ide.faults, engine->clock.status);
+        display->chip.armed, engine->ide.primary.status, engine->ide.faults, engine->clock.status);
     return LIB_FALSE;
 }
 

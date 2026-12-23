@@ -9,55 +9,62 @@ enum {
 };
 
 /* Legacy primary task file and IRQ14 stay on Board. BAR4 owns only
- * the bus-master registers. No secondary device is wired. */
+ * the bus-master registers for both channels. */
 static lib_status read_register(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
     (void)tick;
     const runos_ide *ide = owner;
-    const lib_u32 offset = port & 15u;
-    const lib_u32 control = ide->command | ((lib_u32)ide->status << 16u);
-    const lib_u32 reg = offset < 4u ? control : offset < 8u ? ide->table : 0u;
+    const lib_u32 offset = port & 7u;
+    const runos_ide_channel *channel = port & 8u ? &ide->secondary : &ide->primary;
+    const lib_u32 control = channel->command | ((lib_u32)channel->status << 16);
+    const lib_u32 reg = offset < 4u ? control : channel->table;
     *value = reg >> ((offset & 3u) * 8u);
     return LIB_STATUS_OK;
 }
 
-static void set_command(runos_ide *ide, lib_u8 value)
+static void set_command(runos_ide *ide, runos_ide_channel *channel, lib_u8 value)
 {
     const lib_bool start = (value & IDE_START) != 0u;
-    if (start && !(ide->command & IDE_START)) {
-        ide->status |= IDE_ACTIVE;
-        if (!(value & IDE_TO_MEMORY)) ide->write_phase = RUNOS_WRITE_START;
-        /* Service DMA outside the VP before the guest can sleep awaiting IRQ14. */
+    if (start && !(channel->command & IDE_START)) {
+        channel->status |= IDE_ACTIVE;
+        if (channel == &ide->primary && !(value & IDE_TO_MEMORY)) ide->write_phase = RUNOS_WRITE_START;
+        /* Service DMA outside the VP before the guest can sleep awaiting its IRQ. */
         x86_core_machine_yield_budget(ide->bus->core);
     }
-    if (!start && (ide->status & IDE_ACTIVE)) {
-        ide->status &= ~IDE_ACTIVE;
-        ide->cancel = LIB_TRUE;
-        ide->write_phase = RUNOS_WRITE_IDLE;
+    if (!start && (channel->status & IDE_ACTIVE)) {
+        channel->status &= ~IDE_ACTIVE;
+        if (channel == &ide->primary) {
+            ide->cancel = LIB_TRUE;
+            ide->write_phase = RUNOS_WRITE_IDLE;
+        } else if (ide->cd->dma) runos_atapi_complete(ide->cd, LIB_FALSE);
     }
-    ide->command = value & (IDE_START | IDE_TO_MEMORY);
+    channel->command = value & (IDE_START | IDE_TO_MEMORY);
 }
 
 static lib_status write_register(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
     runos_ide *ide = owner;
+    const lib_bool optical = (port & 8u) != 0;
+    if (optical && !ide->cd) return LIB_STATUS_OK;
+    runos_ide_channel *channel = optical ? &ide->secondary : &ide->primary;
+    const lib_u8 mask = optical && ide->cd->units == 2 ? 0x60u : IDE_MASTER;
     for (lib_u32 i = 0; i < bytes; ++i, value >>= 8u) {
-        const lib_u32 offset = (port & 15u) + i;
+        const lib_u32 offset = (port & 7u) + i;
         const lib_u8 lane = (lib_u8)value;
-        if (offset == 0u) set_command(ide, lane);
+        if (offset == 0u) set_command(ide, channel, lane);
         if (offset == 2u) {
-            ide->status &= ~(IDE_MASTER | (lane & (IDE_ERROR | IDE_INTERRUPT)));
-            ide->status |= lane & IDE_MASTER;
+            channel->status &= ~(mask | (lane & (IDE_ERROR | IDE_INTERRUPT)));
+            channel->status |= lane & mask;
         }
         if (offset >= 4u && offset < 8u) {
             const lib_u32 shift = (offset - 4u) * 8u;
-            ide->table = ((ide->table & ~(0xffu << shift)) | ((lib_u32)lane << shift)) & ~3u;
+            channel->table = ((channel->table & ~(0xffu << shift)) | ((lib_u32)lane << shift)) & ~3u;
         }
     }
     return LIB_STATUS_OK;
 }
 
-/* The secondary compatibility connector is not wired. Its data lines
+/* The secondary compatibility connector can be empty. Its data lines
  * float high, including alternate status. Zero can indicate a device
  * still becoming ready and causes a delayed detection retry. */
 static lib_status floating_bus(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
@@ -71,12 +78,13 @@ static lib_status floating_bus(void *owner, lib_u16 port, lib_u64 tick, lib_u32 
 
 lib_status runos_ide_attach(x86_core_machine *core, runos_pci_bus *bus, runos_ide *ide)
 {
-    x86_core_machine_port_route secondary[9] = {
-        {.address = 0x376u, .owner = ide, .read = floating_bus}
-    };
-    for (lib_u16 i = 0; i < 8u; ++i)
-        secondary[i + 1u] = (x86_core_machine_port_route){
-            .address = (lib_u16)(0x170u + i), .owner = ide, .read = floating_bus
+    x86_core_machine_port_route secondary[9];
+    for (lib_u16 i = 0; i < 9u; ++i)
+        secondary[i] = (x86_core_machine_port_route){
+            .address = i == 8u ? 0x376u : (lib_u16)(0x170u + i),
+            .owner = ide->cd ? (void *)ide->cd : (void *)ide,
+            .read = ide->cd ? runos_atapi_read : floating_bus,
+            .write = ide->cd ? runos_atapi_write : LIB_NULL
         };
     lib_status status = x86_core_machine_install_port_routes(core, secondary, 9u);
     if (status != LIB_STATUS_OK) return status;
@@ -98,7 +106,11 @@ lib_status runos_ide_attach(x86_core_machine *core, runos_pci_bus *bus, runos_id
 
 void runos_ide_reset(runos_ide *ide)
 {
-    *ide = (runos_ide){.bus = ide->bus, .status = IDE_MASTER};
+    *ide = (runos_ide){.bus = ide->bus, .cd = ide->cd, .primary.status = IDE_MASTER};
+    if (ide->cd) {
+        ide->secondary.status = ide->cd->units == 2 ? 0x60 : IDE_MASTER;
+        runos_atapi_reset(ide->cd);
+    }
 }
 
 static lib_status transfer(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes)
@@ -106,9 +118,9 @@ static lib_status transfer(void *context, lib_bool to_memory, lib_u8 *data, lib_
     runos_ide *ide = context;
     const runos_pci_function *controller = &ide->bus->fixed[1];
     if (ide->cancel || !controller->bars[4].enabled ||
-        to_memory != ((ide->command & IDE_TO_MEMORY) != 0u))
+        to_memory != ((ide->primary.command & IDE_TO_MEMORY) != 0u))
         return LIB_STATUS_INVALID_STATE;
-    const lib_status status = runos_ide_transfer(ide->bus, controller, ide->table,
+    const lib_status status = runos_ide_transfer(ide->bus, controller, ide->primary.table,
         data, bytes, to_memory ? X86_CORE_MACHINE_MEMORY_ACCESS_WRITE :
         X86_CORE_MACHINE_MEMORY_ACCESS_READ);
     if (status == LIB_STATUS_OK) {
@@ -120,9 +132,19 @@ static lib_status transfer(void *context, lib_bool to_memory, lib_u8 *data, lib_
 
 lib_bool runos_ide_service(runos_ide *ide, x86_nxvm_board_state *board)
 {
+    if ((ide->secondary.status & IDE_ACTIVE) && ide->cd->dma) {
+        runos_atapi *cd = ide->cd;
+        const runos_pci_function *controller = &ide->bus->fixed[1];
+        lib_bool ok = (ide->secondary.command & IDE_TO_MEMORY) && controller->bars[4].enabled &&
+            runos_ide_transfer(ide->bus, controller, ide->secondary.table, cd->data, cd->length,
+                X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) == LIB_STATUS_OK;
+        ide->secondary.status = (ide->secondary.status & ~IDE_ACTIVE) | IDE_INTERRUPT | (ok ? 0 : IDE_ERROR);
+        runos_atapi_complete(cd, ok);
+        return LIB_TRUE;
+    }
     /* One executor per process, zero EXT count requests 65536 sectors. */
     static lib_u8 staging[65536u * 512u];
-    if (!(ide->status & IDE_ACTIVE) && !ide->cancel) return LIB_FALSE;
+    if (!(ide->primary.status & IDE_ACTIVE) && !ide->cancel) return LIB_FALSE;
     /* Let the guest run once between write submission and IRQ14. Immediate
      * completion can exhaust the SP2 Setup volume with EDB logs. A halted
      * guest returns here directly, without waiting for a different IRQ. */
@@ -136,9 +158,9 @@ lib_bool runos_ide_service(runos_ide *ide, x86_nxvm_board_state *board)
         sizeof(staging), transfer, ide, &serviced);
     ide->cancel = LIB_FALSE;
     if (!serviced) return LIB_FALSE;
-    ide->status = (ide->status & ~IDE_ACTIVE) | IDE_INTERRUPT;
+    ide->primary.status = (ide->primary.status & ~IDE_ACTIVE) | IDE_INTERRUPT;
     if (status != LIB_STATUS_OK) {
-        ide->status |= IDE_ERROR;
+        ide->primary.status |= IDE_ERROR;
         ++ide->faults;
     }
     return LIB_TRUE;

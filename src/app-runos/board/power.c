@@ -145,6 +145,33 @@ static void unused_line(void *owner)
     (void)owner;
 }
 
+static void clear_irq(void *context)
+{
+    x86_nxvm_board_pic_irq_source_deassert(context);
+}
+
+static void reset_irq(void *context, x86_nxvm_board_reset_phase phase)
+{
+    if (phase == X86_NXVM_BOARD_RESET_BEFORE_DEVICES) clear_irq(context);
+}
+
+lib_status runos_profile_bind(const x86_nxvm_board_profile_services *services,
+    void *context, x86_nxvm_board_profile_binding *binding)
+{
+    runos_profile_inputs *inputs = context;
+    if (inputs->optical) {
+        lib_status status = x86_nxvm_board_pic_irq_source_bind(inputs->optical,
+            services->pic_master, services->pic_slave, 15u);
+        if (status != LIB_STATUS_OK) return status;
+    }
+    if (inputs->power) return runos_power_bind(services, inputs->power, binding);
+    *binding = (x86_nxvm_board_profile_binding){
+        .context = *inputs->optical, .reset = reset_irq, .finalize = clear_irq,
+        .refresh_nmi = unused_line, .refresh_request = no_refresh, .refresh_complete = unused_line
+    };
+    return LIB_STATUS_OK;
+}
+
 lib_status runos_power_bind(const x86_nxvm_board_profile_services *services,
     void *context, x86_nxvm_board_profile_binding *binding)
 {

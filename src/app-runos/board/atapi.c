@@ -1,0 +1,183 @@
+#include "mmc.h"
+#include "lib/types/memory_interface.h"
+
+enum { READY = 0x40, DRQ = 8, ERR = 1, NIEN = 2, SRST = 4 };
+
+static void irq(runos_atapi *cd, lib_bool pending)
+{
+    cd->pending = pending;
+    if (pending && !(cd->control & NIEN)) x86_nxvm_board_pic_irq_source_assert(cd->irq);
+    else x86_nxvm_board_pic_irq_source_deassert(cd->irq);
+}
+
+static void signature(runos_cd_unit *unit)
+{
+    unit->error = 1;
+    unit->reason = unit->sector = 1;
+    unit->count = 0xeb14;
+    unit->status = 0;
+}
+
+void runos_atapi_reset(runos_atapi *cd)
+{
+    cd->select = cd->control = cd->features = 0;
+    cd->packet = cd->dma = LIB_FALSE;
+    for (lib_size i = 0; i < cd->units; ++i) signature(&cd->unit[i]);
+    irq(cd, LIB_FALSE);
+}
+
+void runos_atapi_complete(runos_atapi *cd, lib_bool success)
+{
+    runos_cd_unit *unit = &cd->unit[cd->select];
+    if (!success && cd->dma) {
+        unit->key = 0x0b; /* aborted transport */
+        unit->asc = 0;
+    }
+    cd->dma = LIB_FALSE;
+    unit->reason = 3;
+    unit->error = success ? 0 : (lib_u8)((unit->key << 4) | 4u);
+    unit->status = success ? READY : READY | ERR;
+    irq(cd, LIB_TRUE);
+}
+
+static void next_phase(runos_atapi *cd)
+{
+    runos_cd_unit *unit = &cd->unit[cd->select];
+    if (cd->cursor >= cd->length) {
+        runos_atapi_complete(cd, LIB_TRUE);
+        return;
+    }
+    lib_u32 bytes = cd->length - cd->cursor;
+    if (bytes > cd->limit) bytes = cd->limit;
+    unit->count = (lib_u16)bytes;
+    unit->reason = 2;
+    unit->status = READY | DRQ;
+    cd->end = cd->cursor + bytes;
+    irq(cd, LIB_TRUE);
+}
+
+static lib_u16 read_word(runos_atapi *cd, runos_cd_unit *unit)
+{
+    if (!(unit->status & DRQ) || cd->packet) return 0xffff;
+    lib_u16 word = cd->data[cd->cursor++];
+    if (cd->cursor < cd->end) word |= (lib_u16)cd->data[cd->cursor++] << 8;
+    if (cd->cursor == cd->end) {
+        if (unit->reason == 2) next_phase(cd);
+        else unit->status = READY;
+    }
+    return word;
+}
+
+lib_status runos_atapi_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
+{
+    (void)tick;
+    runos_atapi *cd = owner;
+    runos_cd_unit *unit = &cd->unit[cd->select];
+    if (cd->select >= cd->units) {
+        *value = 0;
+        return LIB_STATUS_OK;
+    }
+    switch (port) {
+    case 0x170: *value = read_word(cd, unit); break;
+    case 0x171: *value = unit->error; break;
+    case 0x172: *value = unit->reason; break;
+    case 0x173: *value = unit->sector; break;
+    case 0x174: *value = unit->count & 255u; break;
+    case 0x175: *value = unit->count >> 8; break;
+    case 0x176: *value = 0xa0u | (cd->select << 4); break;
+    default:
+        if (port == 0x177) irq(cd, LIB_FALSE);
+        *value = cd->control & SRST ? 0x80u : unit->status;
+        break;
+    }
+    return LIB_STATUS_OK;
+}
+
+static void identify(runos_atapi *cd, runos_cd_unit *unit)
+{
+    lib_u16 words[256] = {
+        [0] = 0x8580, [49] = 0x0300, [53] = 2, [63] = 7,
+        [64] = 3, [80] = 0x003e
+    };
+    static const char model[] = "RunOS DVD-ROM                           ";
+    for (lib_u32 i = 0; i < 20u; ++i)
+        words[27 + i] = (lib_u16)((model[i * 2] << 8) | model[i * 2 + 1]);
+    lib_memory_copy(cd->data, words, sizeof(words));
+    cd->end = sizeof(words);
+    unit->status = READY | DRQ;
+    unit->reason = 0;
+    irq(cd, LIB_TRUE);
+}
+
+static void command(runos_atapi *cd, runos_cd_unit *unit, lib_u8 opcode)
+{
+    cd->cursor = 0;
+    unit->error = 0;
+    switch (opcode) {
+    case 0x08:
+        signature(unit);
+        break;
+    case 0xa1:
+        identify(cd, unit);
+        break;
+    case 0xa0:
+        cd->limit = unit->count & 0xfffeu;
+        if (!cd->limit) cd->limit = 0xfffeu;
+        cd->packet = LIB_TRUE;
+        unit->reason = 1;
+        unit->status = READY | DRQ;
+        break;
+    case 0xef:
+        runos_atapi_complete(cd, cd->features == 3u);
+        break;
+    default:
+        signature(unit);
+        runos_atapi_complete(cd, LIB_FALSE);
+        break;
+    }
+}
+
+static void packet(runos_atapi *cd, lib_u8 bytes, lib_u32 value)
+{
+    if (!cd->packet || bytes > sizeof(cd->cdb) - cd->cursor) return;
+    for (lib_u8 i = 0; i < bytes; ++i, value >>= 8)
+        cd->cdb[cd->cursor++] = (lib_u8)value;
+    if (cd->cursor < sizeof(cd->cdb)) return;
+    cd->packet = LIB_FALSE;
+    cd->cursor = 0;
+    if (!runos_mmc_execute(cd)) runos_atapi_complete(cd, LIB_FALSE);
+    else if (cd->length && (cd->features & 1u)) {
+        cd->unit[cd->select].status = 0x80;
+        cd->dma = LIB_TRUE;
+    } else next_phase(cd);
+}
+
+lib_status runos_atapi_write(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+{
+    runos_atapi *cd = owner;
+    runos_cd_unit *unit = &cd->unit[cd->select];
+    const lib_u8 v = (lib_u8)value;
+    if (port == 0x376) {
+        if (v & SRST) runos_atapi_reset(cd);
+        cd->control = v;
+        irq(cd, cd->pending);
+    } else if (port == 0x170) {
+        packet(cd, bytes, value);
+    } else if (!(unit->status & (0x80 | DRQ)) && !(cd->control & SRST)) {
+        if (port == 0x176) cd->select = (v >> 4) & 1u;
+        else if (cd->select < cd->units) {
+            switch (port) {
+            case 0x171: cd->features = v; break;
+            case 0x172: unit->reason = v; break;
+            case 0x173: unit->sector = v; break;
+            case 0x174: unit->count = (unit->count & 0xff00u) | v; break;
+            case 0x175: unit->count = (unit->count & 255u) | (v << 8); break;
+            case 0x177:
+                irq(cd, LIB_FALSE);
+                command(cd, unit, v);
+                break;
+            }
+        }
+    }
+    return LIB_STATUS_OK;
+}

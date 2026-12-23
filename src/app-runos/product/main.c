@@ -110,7 +110,10 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, runos_pr
         now.wYear, now.wMonth, now.wDay, (lib_u16)(now.wDayOfWeek + 1u),
         now.wHour, now.wMinute, now.wSecond
     };
-    status = runos_pc_create(&machine, &board, media, planned, &local, power);
+    static runos_atapi optical;
+    optical.units = runos_optical_discover(optical.drives, 2);
+    status = runos_pc_create(&machine, &board, media, planned, &local, power,
+        optical.units ? &optical.irq : LIB_NULL);
     if (machine) {
         if (status == LIB_STATUS_OK && media) {
             /* Revalidate the actual lease before any guest instruction. */
@@ -119,18 +122,20 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, runos_pr
             if (status != LIB_STATUS_OK) disk_failure(path, status);
         }
         if (status == LIB_STATUS_OK) {
-            if (!present) lib_c_printf("%s | WHP x64 preview | 128 MiB | Console\n", runos_identity.banner);
+            if (!present) lib_c_printf("%s | WHP x64 preview | 1024 MiB | Console\n", runos_identity.banner);
             if (!present && media)
                 lib_c_printf("%s VHD: %u sectors x 512 bytes | Primary IDE PIO + bus master\n",
                     mode == LIB_STORAGE_MEDIUM_DIRECT ? "Direct - Exclusive" : "Overlay (discard on exit)",
                     disk.sectors);
-            status = runos_session(&machine, board, media != LIB_NULL, kit != LIB_NULL, power, present);
+            status = runos_session(&machine, board, media != LIB_NULL,
+                optical.units ? &optical : LIB_NULL, kit != LIB_NULL, power, present);
         }
         if (!machine) return status;
         const lib_status cleanup = runos_finish_machine(&machine);
         if (machine) return cleanup;
         if (cleanup != LIB_STATUS_OK) status = cleanup;
     }
+    for (lib_size i = 0; i < optical.units; ++i) runos_optical_close(&optical.drives[i]);
     if (media) x86_nxvm_board_media_registry_destroy(media);
     lib_release(kit);
     if (disk.medium) {

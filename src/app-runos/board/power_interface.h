@@ -34,6 +34,13 @@ static inline const char *runos_power_reason(const runos_power *power)
     return power->shutdown == RUNOS_POWER_APM ? "APM" : "ACPI S5";
 }
 
+typedef struct runos_profile_inputs {
+    runos_power *power;
+    x86_nxvm_board_pic_irq_source **optical;
+} runos_profile_inputs;
+
+lib_status runos_profile_bind(const x86_nxvm_board_profile_services *services,
+    void *context, x86_nxvm_board_profile_binding *binding);
 lib_status runos_power_bind(const x86_nxvm_board_profile_services *services,
     void *context, x86_nxvm_board_profile_binding *binding);
 lib_bool runos_power_button_enabled(const runos_power *power);

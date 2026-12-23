@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "kvm/base/publisher_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"
@@ -154,6 +155,70 @@ static void observe_slice(void *context)
     (void)context;
 }
 
+static lib_u8 read_cd(runos_atapi *cd, lib_u16 port)
+{
+    lib_u32 data;
+    lib_test_assert(runos_atapi_read(cd, port, 0, &data) == LIB_STATUS_OK);
+    return (lib_u8)data;
+}
+
+static void inquiry(runos_atapi *cd, lib_bool dma)
+{
+    runos_atapi_write(cd, 0x171, 1, dma);
+    runos_atapi_write(cd, 0x174, 1, 16);
+    runos_atapi_write(cd, 0x175, 1, 0);
+    runos_atapi_write(cd, 0x177, 1, 0xa0);
+    lib_test_assert(read_cd(cd, 0x172) == 1 && read_cd(cd, 0x177) == 0x48);
+    runos_atapi_write(cd, 0x170, 2, 0x12);
+    runos_atapi_write(cd, 0x170, 2, 0);
+    runos_atapi_write(cd, 0x170, 2, 36);
+    for (int i = 0; i < 3; ++i) runos_atapi_write(cd, 0x170, 2, 0);
+}
+
+static void check_optical(runos_engine *engine)
+{
+    runos_atapi *cd = engine->ide.cd;
+    lib_test_assert(x86_core_machine_reset(engine->core) == LIB_STATUS_OK);
+    lib_test_assert(read_cd(cd, 0x174) == 0x14 && read_cd(cd, 0x175) == 0xeb);
+    inquiry(cd, LIB_FALSE);
+    lib_u8 pio[36];
+    for (lib_u32 i = 0; i < sizeof(pio); i += 2) {
+        if (!(i % 16)) {
+            lib_test_assert(read_cd(cd, 0x376) == 0x48 && x86_nxvm_board_pic_irq_source_is_asserted(cd->irq));
+            lib_test_assert(read_cd(cd, 0x177) == 0x48 && !x86_nxvm_board_pic_irq_source_is_asserted(cd->irq));
+            lib_test_assert(read_cd(cd, 0x174) == (i == 32 ? 4 : 16));
+        }
+        lib_u32 word;
+        lib_test_assert(runos_atapi_read(cd, 0x170, 0, &word) == LIB_STATUS_OK);
+        pio[i] = (lib_u8)word;
+        pio[i+1] = (lib_u8)(word >> 8);
+    }
+    lib_test_assert(read_cd(cd, 0x172) == 3 && read_cd(cd, 0x177) == 0x40);
+    lib_test_assert(pio[0] == 5 && pio[1] == 0x80 && pio[16] == 'D');
+
+    runos_pci_function *controller = &engine->pci.fixed[1];
+    runos_pci_bar *bar = &controller->bars[4];
+    controller->command = 5;
+    bar->enabled = LIB_TRUE;
+    lib_u32 entry[] = {0x3000, 0x80000024};
+    lib_test_assert(x86_core_machine_memory_write(engine->core, 0x2000, entry, sizeof(entry)) == LIB_STATUS_OK);
+    inquiry(cd, LIB_TRUE);
+    lib_test_assert(bar->ports.write(bar->owner, 12, 4, 0x2000) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(bar->owner, 8, 1, 9) == LIB_STATUS_OK);
+    lib_test_assert(runos_ide_service(&engine->ide, engine->board));
+    lib_u8 dma[36];
+    lib_test_assert(x86_core_machine_memory_read(engine->core, 0x3000, dma, sizeof(dma)) == LIB_STATUS_OK);
+    lib_test_assert(!lib_memory_compare(pio, dma, sizeof(pio)));
+    lib_test_assert(engine->ide.secondary.status == 0x24 && read_cd(cd, 0x177) == 0x40);
+
+    runos_atapi_write(cd, 0x177, 1, 0xa0);
+    for (int i = 0; i < 6; ++i) runos_atapi_write(cd, 0x170, 2, 0);
+    lib_test_assert(read_cd(cd, 0x177) == 0x41 && cd->unit[0].asc == 0x3a);
+    runos_atapi_write(cd, 0x376, 1, 4);
+    runos_atapi_write(cd, 0x376, 1, 0);
+    lib_test_assert(read_cd(cd, 0x175) == 0xeb && !cd->dma);
+}
+
 static void check_button(runos_engine *engine, const emulator_machine_driver *driver)
 {
     lib_test_assert(driver->reset(engine));
@@ -195,6 +260,12 @@ static void exercise(lib_bool halt, lib_bool audit)
             &services.pic_slave, engine.core, X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
         lib_test_assert(runos_power_bind(&services, &power, &device) == LIB_STATUS_OK);
         engine.power = &power;
+        static runos_atapi cd = {.units = 1};
+        engine.ide.cd = &cd;
+        engine.pci.core = engine.core;
+        lib_test_assert(x86_nxvm_board_pic_irq_source_bind(&cd.irq, services.pic_master,
+            services.pic_slave, 15u) == LIB_STATUS_OK);
+        lib_test_assert(runos_ide_attach(engine.core, &engine.pci, &engine.ide) == LIB_STATUS_OK);
     }
     /* CLI then HLT, or CLI then JMP to itself. */
     const lib_u8 boot[4096] = {[0xff0] = 0xfa, halt ? 0xf4 : 0xeb, 0xfe};
@@ -223,8 +294,10 @@ static void exercise(lib_bool halt, lib_bool audit)
         lib_test_assert(driver.reset(&engine) && !engine.failure[0]);
     }
     if (engine.power) {
+        check_optical(&engine);
         check_button(&engine, &driver);
         engine.power = LIB_NULL;
+        engine.ide.cd = LIB_NULL;
         device.finalize(&power);
         x86_nxvm_board_pic_finalize(services.pic_master, services.pic_slave);
     }

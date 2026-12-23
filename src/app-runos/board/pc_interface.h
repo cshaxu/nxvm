@@ -14,7 +14,7 @@ typedef struct runos_calendar {
 /* Returns an unfrozen Machine which owns its Board and all AT devices. */
 lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
     x86_nxvm_board_media_registry *media, lib_u32 sectors, const runos_calendar *local,
-    runos_power *power);
+    runos_power *power, x86_nxvm_board_pic_irq_source **optical_irq);
 
 lib_status runos_pc_install_reset_control(x86_core_machine *core);
 

@@ -1,13 +1,18 @@
 #ifndef RUNOS_BOARD_IDE_H
 #define RUNOS_BOARD_IDE_H
 
-#include "pci_interface.h"
+#include "atapi_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
+
+typedef struct runos_ide_channel {
+    lib_u32 table;
+    lib_u8 command, status;
+} runos_ide_channel;
 
 typedef struct runos_ide {
     runos_pci_bus *bus;
-    lib_u32 table;
-    lib_u8 command, status;
+    runos_atapi *cd;
+    runos_ide_channel primary, secondary;
     lib_bool cancel;
     enum { RUNOS_WRITE_IDLE, RUNOS_WRITE_START, RUNOS_WRITE_SLICE } write_phase;
     lib_u64 read_bytes, written_bytes;

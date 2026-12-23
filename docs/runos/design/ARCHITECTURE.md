@@ -3,7 +3,7 @@
 ## Composition and ownership
 
 One process owns one machine from launch through guest resets to shutdown.
-The initial target is a single vCPU, 128 MiB RAM, SeaBIOS, VGA with a
+The M0 target was a single vCPU, 128 MiB RAM, SeaBIOS, VGA with a
 compatible video BIOS, dual PIC, PIT, RTC/CMOS, AT DMA wiring, PS/2 input
 and one fixed VHD on legacy ATA PIO. The first guest need not have a
 filesystem that Windows can mount. No optical drive, floppy, network,
@@ -196,10 +196,13 @@ only inside the guest. Validate the layout on original media before
 documenting it as supported. Never infer installation from booting
 a prepared system or ask the host to mount an active guest disk.
 
-Discover host optical drives in M2 and floppy drives in M4 only when available. No
-fixed secondary-master assignment or bundled ISO mounter. A mounted optical
-drive still requires sector reads, ATAPI and firmware boot support. Keep a
-stable guest topology on media changes. For host directories and volume
+T31 configures 1 GiB of RAM and discovers up to two Windows CD-ROM
+drive letters at launch. Storage owns read-only device handles and 2048-byte
+data blocks. Board owns the secondary IDE task file, packet commands,
+IRQ15 and DMA through the existing PRD path. The first free unit is used
+in letter order. Without an optical device the channel stays disconnected.
+Host media changes retain the device position. The firmware uses El Torito.
+There is no ISO parser. Floppy discovery stays in M4. For host directories and volume
 roots, start with read-only filesystem projection. Never expose raw host
 disks implicitly. Guest drive letters are assigned by the OS. Defer writable
 projection, NTFS synthesis and persistent differencing disks.

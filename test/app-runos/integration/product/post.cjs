@@ -37,7 +37,7 @@ async function exercise(program, scenario) {
                 await delay(1100)
                 send(pass ? 'q' : 'p')
                 await expect(pass ? /^Stopped / : /^Paused /)
-                await expect(/^IRQ0=[1-9]\d* IRQ8=[1-9]\d* CMOS=0700/)
+                await expect(/^IRQ0=[1-9]\d* IRQ8=[1-9]\d* CMOS=3F00/)
                 await expect(/^A20=A55A IRQ1=2 IRQ12=3 keys=00001E9E mouse=00080500/)
                 await expect(/^DMA=6655 TC=1/)
                 await expect(/^Guest .*Active host .*Speed [0-9.]+x/)

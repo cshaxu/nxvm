@@ -47,7 +47,7 @@ static lib_status seed_clock(x86_nxvm_board_state *board, const runos_calendar *
 
 lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
     x86_nxvm_board_media_registry *media, lib_u32 sectors, const runos_calendar *local,
-    runos_power *power)
+    runos_power *power, x86_nxvm_board_pic_irq_source **optical_irq)
 {
     /* CMOS advertises 640 KiB conventional RAM, the
      * saturated legacy KiB counts and 64 KiB blocks beyond 16 MiB. */
@@ -129,8 +129,9 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
     lib_status status = x86_nxvm_board_plan_create(&config, &plan);
     if (status != LIB_STATUS_OK) return status;
     status = x86_nxvm_board_plan_set_topology(plan, &topology);
-    if (status == LIB_STATUS_OK && power)
-        status = x86_nxvm_board_plan_bind_profile_factory(plan, runos_power_bind, power);
+    runos_profile_inputs inputs = {power, optical_irq};
+    if (status == LIB_STATUS_OK && (power || optical_irq))
+        status = x86_nxvm_board_plan_bind_profile_factory(plan, runos_profile_bind, &inputs);
     if (status == LIB_STATUS_OK && media) status = runos_ata_attach(plan, media);
     if (status == LIB_STATUS_OK) status = x86_nxvm_board_create_from_plan(plan, out, board);
     x86_nxvm_board_plan_destroy(plan);

@@ -7,8 +7,7 @@ runos.exe
 ```
 
 M0 boots diskless with fixed firmware. From M1, select the detached fixed VHD
-through [media] fixed_disk0 in the adjacent runos.ini. The first disk machine
-has one writable disk and no host drive discovery. The
+through [media] fixed_disk0 in the adjacent runos.ini. The system disk is the only writable drive. T31 adds read-only host optical discovery. The
 guest owns the disk layout, boot code and filesystem. The host can mount
 the image offline after shutdown. No guest additions are required for boot.
 

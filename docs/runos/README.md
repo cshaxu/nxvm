@@ -40,6 +40,23 @@ acceptance. Track replacements in Git. Record the unchanged verified hash
 if inputs are unchanged. Never substitute a test harness. This preview
 is separate from the 17 formal artifacts. Keep the task audit at T closure.
 
+## Host optical drives
+
+Mount a trusted installation DVD in Windows before starting RunOS. No
+INI key or ISO path is needed. RunOS exposes the first two CD-ROM letters
+in alphabetical order excluding C, including empty drives. Windows inside
+the VM assigns letters and may automatically run software from inserted
+media. Disconnect untrusted discs first. The emulated tray is local.
+A host drive that disappears becomes empty. Remount at the same letter
+or restart RunOS to rediscover devices.
+
+For DVD-only boot use an empty fixed_disk0 value. With a bootable VHD
+the normal firmware order still applies. Keep stock boot prompts.
+The read-only target supports single data tracks, 2048-byte blocks,
+PIO and bus-master DMA, up to 1 MiB per read command. No audio tracks,
+writing or physical tray control. Memory is 1 GiB. For the diskless
+POST and floating IDE bus regression use a host with no optical drives.
+
 ## App checks
 
 Run [runos.exe](../../assets/runos/runos.exe) directly on Windows x64 with WHP.
