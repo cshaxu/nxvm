@@ -274,6 +274,8 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
     lib_test_assert(control.command.open == emulator_product_monitor_provider_open &&
         control.command.submit_line == emulator_product_monitor_provider_submit_line &&
         control.command.handle_hotkey != LIB_NULL);
+    lib_test_assert(control.command.handle_window_close(control.command.context) ==
+        EMULATOR_SESSION_REQUEST_PAUSE);
     expected_hotkey_provider = control.command.context;
     {
         emulator_session_command_result result = {0};

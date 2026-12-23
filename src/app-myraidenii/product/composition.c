@@ -43,6 +43,12 @@ static const emulator_product_help_row myraidenii_product_hotkeys[] = {
     {"Esc", "pause or resume"}
 };
 
+static emulator_session_request myraidenii_product_handle_window_close(void *context)
+{
+    (void)context;
+    return EMULATOR_SESSION_REQUEST_PAUSE;
+}
+
 static lib_bool myraidenii_product_handle_hotkey(void *opaque,
     emulator_session_machine_state state, const lib_u8 *identifier,
     emulator_session_command_result *out_result)
@@ -129,6 +135,7 @@ static lib_status myraidenii_product_configure(void *opaque,
             .open = emulator_product_monitor_provider_open,
             .reject_line = emulator_product_monitor_provider_reject_line,
             .submit_line = emulator_product_monitor_provider_submit_line,
+            .handle_window_close = myraidenii_product_handle_window_close,
             .handle_hotkey = myraidenii_product_handle_hotkey,
             .note_runtime = myraidenii_product_note_runtime}};
 
