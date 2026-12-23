@@ -8,4 +8,4 @@
 [WHP I/O and VGA execution](m1-whp-io-vga.md) follows [XP qualification](m1-xp.md).
 [T25 display closure](../history/M1-T25-native.md#t25-closure) precedes the independent [NT5 device task](../history/M1-T26-devices-proposal.md#nt5-hardware-recognition), then paired Windows optimization.
 
-[Paired Windows performance](m1-paired-performance.md) admitted as T28.
+[Paired Windows performance](m1-paired-performance.md) closed as [T28](../history/M1-T28-performance.md).

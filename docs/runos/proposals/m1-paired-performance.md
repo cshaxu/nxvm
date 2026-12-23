@@ -38,3 +38,5 @@ above 25 percent or lost focus. Keep failures. Retry only an invalid or
 failed observation after diagnosis, up to two attempts per issue.
 Separate instrumentation, missing reference and challenge misses.
 No fresh native WHP or QEMU comparison under the owner constraint.
+
+Closed in [T28](../history/M1-T28-performance.md). After P2 the owner allowed one prior release pass on both current disks to investigate historical differences.

@@ -86,30 +86,13 @@ Only this status file changes. Require four documentation gates, RunOS
 check, diff, remote and unrestricted NXVM selection on the next build.
 No scope change to active RunOS tasks. Closed by this correction.
 
-## Active packet
-
-### M1 T28 S1 paired NT5 performance
-
-Identifier Mode: New. Owner authorized after T27 closed at c060f2178b.
-Use the [proposal](../proposals/m1-paired-performance.md) and RunOS guide,
-current queue, roadmap, goal, architecture, UI, coding, source policy,
-performance gates and shared execution, contributing and documentation rules.
-One integrated S for the same two installed guests and release, with
-evidence review, private Machine changes, tests, release and measurement.
-P1 admission, P2 measured path delivery and preview, P3 audit and disposition.
-Retain all timing and device contracts. No new driver, HAL, service change,
-benchmark control build or guest edits. Stop on corruption, unexplained
-regression, missing proof or free space below 275 GiB. RunOS owns
-build/current/runos/t28/slot-0, serial Overlay only, 96 MiB scratch cap,
-120 s without progress. Retire after child exit. Require scoped Windows
-Large, both guest menus and power off, seven checks and actual remote.
-
 ## Status
 
-T28 S1 active. Retain original historical records.
+No active numeric task. M1 remains open.
 
 | Task | Disposition |
 | --- | --- |
+| M1 T28 | [Paired NT5 performance](../history/M1-T28-performance.md#t28-disposition) S1 closed after ca966cea5b. |
 | M1 T27 | [Interactive console](../history/M1-T27-console.md) S5 closed after T612 b86b0593ff. |
 | M1 T26 | [RunVBE S6](../history/M1-T26-devices.md#s6-runvbe-identity) closed after 140a6ce90. [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed after admission 58469ed92. [Installed devices](../history/M1-T26-devices.md#s4-release-evidence) closed after a470a49bb. |
 | M1 T25 | [Closed](../history/M1-T25-native.md#t25-closure) by owner decision at S28. Technical evidence through 5adc921e8. [Residuals](TODO.md#t25-display-follow-up). |

@@ -128,7 +128,8 @@ Allocate numbers at admission.
 
 Closed T26 [NT5 hardware recognition](../history/M1-T26-devices-proposal.md#nt5-hardware-recognition) — zero unknown devices and verified operation with RunVBE on Windows 2000 SP2 and XP SP3 before performance qualification.
 
-[T28 active](../proposals/m1-paired-performance.md). Windows 2000 and XP — paired performance trials and measured fixes. Include XP first input and SP2 APIC costs. Track [S11 residuals](../history/M1-T24-execution.md#s11-disposition).
+Closed T28 [paired performance](../history/M1-T28-performance.md#t28-disposition). Carry the timing limits to acceptance.
+
 1. M1 acceptance — cross-guest stability, regressions, audit and delivery.
 
 See the [roadmap](../design/ROADMAP.md) for M2 Vista and Windows 7 including a separate host GPU T, M3 early NT, M4 integration and independent Win9x driver work.

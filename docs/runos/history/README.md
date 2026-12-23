@@ -67,3 +67,5 @@ documentation scope does not change or requalify the T5 executable.
 [M1 T26 device qualification](M1-T26-devices.md) closed.
 
 [M1 T27 interactive console](M1-T27-console.md).
+
+[M1 T28 installed Windows measurements](M1-T28-performance.md).
