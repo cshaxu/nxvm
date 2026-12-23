@@ -533,17 +533,17 @@ void machine_driver_deliver_input(void *context, const kvm_input_event *event)
         machine_driver_publish_buttons(driver);
         return;
     }
-    if (event->type == KVM_EVENT_TEXT) {
-        lib_u8 button = machine_driver_button_for_text(event->data.text.scalar);
-        if (button == 0xffu || lib_atomic_i32_load_explicit(&driver->input_reset_requested,
-                LIB_MEMORY_ORDER_SEQ_CST) != 0) return;
-        (void)core_machine_tap_buttons(driver->machine, (lib_u8)(1u << button));
+    if (event->type != KVM_EVENT_KEY || lib_atomic_i32_load_explicit(
+            &driver->input_reset_requested, LIB_MEMORY_ORDER_SEQ_CST) != 0) return;
+    if (!event->data.key.key) {
+        if (!event->data.key.pressed) return;
+        const lib_u8 button = machine_driver_button_for_text(event->data.key.scalar);
+        if (button != 0xffu)
+            (void)core_machine_tap_buttons(driver->machine, (lib_u8)(1u << button));
         return;
     }
-    if (event->type != KVM_EVENT_KEY || event->data.key.key == 0u) return;
     binding = machine_driver_binding_for_key(event);
-    if (binding == 0xffu || lib_atomic_i32_load_explicit(&driver->input_reset_requested,
-            LIB_MEMORY_ORDER_SEQ_CST) != 0) return;
+    if (binding == 0xffu) return;
     source = machine_driver_admit_source(driver, event->source_identity);
     if (source == MACHINE_DRIVER_INPUT_SOURCE_CAPACITY) return;
     mask = (lib_u16)(1u << binding);

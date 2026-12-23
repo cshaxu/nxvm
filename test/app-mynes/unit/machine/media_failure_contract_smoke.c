@@ -153,16 +153,19 @@ int main(void)
                 { 's', 0x20u }, { 'a', 0x40u }, { 'd', 0x80u },
                 { 'j', 0x02u }, { 'k', 0x01u }
             };
-            input = (kvm_input_event) { .type = KVM_EVENT_TEXT };
+            input = (kvm_input_event) { .type = KVM_EVENT_KEY, .data.key.pressed = LIB_TRUE };
             for (lib_u32 text_index = 0u;
                 text_index < sizeof(text_map) / sizeof(text_map[0]); ++text_index) {
-                input.data.text.scalar = text_map[text_index].scalar;
+                input.data.key.scalar = text_map[text_index].scalar;
                 machine_driver_deliver_input(driver, &input);
                 lib_test_assert(test_core_live_buttons(driver->machine) == text_map[text_index].button);
                 lib_test_assert(test_core_latch_buttons(driver->machine) == text_map[text_index].button);
                 lib_test_assert(test_core_live_buttons(driver->machine) == 0u);
                 lib_test_assert(test_core_latch_buttons(driver->machine) == 0u);
             }
+            input.data.key.pressed = LIB_FALSE;
+            machine_driver_deliver_input(driver, &input);
+            lib_test_assert(test_core_latch_buttons(driver->machine) == 0u);
         }
         {
             /* A physical make/break may both arrive before the NES next
