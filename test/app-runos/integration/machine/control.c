@@ -1,3 +1,4 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "lib/types/file_interface.h"
@@ -186,9 +187,12 @@ static void exercise(lib_bool halt, lib_bool audit)
         lib_test_assert(driver.reset(&engine) && !engine.failure[0]);
     }
     emulator_machine *host;
-    lib_test_assert(emulator_machine_create(&driver, &host) == LIB_STATUS_OK);
+    kvm_publisher publisher;
+    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &host) == LIB_STATUS_OK);
     controls(host, &engine, halt, audit);
     lib_test_assert(emulator_machine_destroy(host) == LIB_STATUS_OK);
+    kvm_publisher_dispose(&publisher);
     lib_test_assert(x86_core_machine_destroy(engine.core) == LIB_STATUS_OK);
     runos_wake_destroy(&engine);
 }

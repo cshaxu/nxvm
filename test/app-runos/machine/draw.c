@@ -2,17 +2,19 @@
 #include "machine/driver_interface.h"
 #include "lib/types/test_interface.h"
 
+static kvm_window_frame_storage previous;
+
 static void verify_row(kvm_frame_exchange *frames, const runos_raster *view,
     const lib_u32 expected[4])
 {
     lib_bool produced;
     kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
-    lib_test_assert(runos_scanout(frames, writer, view, &produced) == LIB_STATUS_OK && produced);
+    lib_test_assert(runos_scanout(&previous, writer, view, &produced) == LIB_STATUS_OK && produced);
     for (unsigned i = 0; i < 4u; ++i)
         lib_test_assert(writer->frame.graphics->pixels[i] == expected[i]);
     kvm_frame_exchange_publish(frames);
     writer = kvm_frame_exchange_writer(frames);
-    lib_test_assert(runos_scanout(frames, writer, view, &produced) == LIB_STATUS_OK && !produced);
+    lib_test_assert(runos_scanout(&previous, writer, view, &produced) == LIB_STATUS_OK && !produced);
 }
 
 static void formats(kvm_frame_exchange *frames)
@@ -36,7 +38,7 @@ static void packed_colors(kvm_frame_exchange *frames)
     }
     kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
     lib_bool produced;
-    lib_test_assert(runos_scanout(frames, writer, &view, &produced) == LIB_STATUS_OK && produced);
+    lib_test_assert(runos_scanout(&previous, writer, &view, &produced) == LIB_STATUS_OK && produced);
     for (unsigned i = 0; i < 257u * 256u; ++i) {
         const lib_u16 v = (lib_u16)(i / 257u * 256u + i % 257u);
         const lib_u32 expected = ((v >> 11) * 255u / 31u << 16) |
@@ -45,9 +47,9 @@ static void packed_colors(kvm_frame_exchange *frames)
     }
     kvm_frame_exchange_publish(frames);
     writer = kvm_frame_exchange_writer(frames);
-    lib_test_assert(runos_scanout(frames, writer, &view, &produced) == LIB_STATUS_OK && !produced);
+    lib_test_assert(runos_scanout(&previous, writer, &view, &produced) == LIB_STATUS_OK && !produced);
     pixels[127] ^= 0x80000000u;
-    lib_test_assert(runos_scanout(frames, writer, &view, &produced) == LIB_STATUS_OK && produced);
+    lib_test_assert(runos_scanout(&previous, writer, &view, &produced) == LIB_STATUS_OK && produced);
 }
 
 int main(void)
@@ -57,6 +59,7 @@ int main(void)
         kvm_window_frame_retire, &frames) == LIB_STATUS_OK);
     formats(frames);
     packed_colors(frames);
+    kvm_window_frame_release(&previous);
     kvm_frame_exchange_destroy(frames);
     return 0;
 }

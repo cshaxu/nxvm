@@ -115,18 +115,17 @@ lib_status runos_configure_ui(void *context, emulator_ui_options *out)
     out->running_window_title = "RunOS";
     out->paused_window_title = "RunOS (paused)";
     out->graphics_console_status_text = "RunOS - Ctrl+Alt+I for text Console, Ctrl+Alt+P to pause";
-    static const struct { lib_u32 key; const char *action; } bindings[] = {
-        {'P', "pause-toggle"}, {'I', "switch-display"},
-        {'F', EMULATOR_UI_TOGGLE_FULLSCREEN},
-        {'D', "send-ctrl-alt-del"}, {'M', "release-window-mouse"}
+    static const kvm_hotkey_registration bindings[] = {
+        {'P', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE},
+        {'I', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "switch-display", LIB_TRUE},
+        {'F', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, EMULATOR_UI_TOGGLE_FULLSCREEN, LIB_TRUE},
+        {'D', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-ctrl-alt-del", LIB_FALSE},
+        {'M', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "release-window-mouse", LIB_FALSE}
     };
     kvm_hotkey_registry_initialize(&out->hotkeys);
     for (lib_size i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-        lib_status status = kvm_hotkey_registry_register(&out->hotkeys, bindings[i].key,
-            BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, bindings[i].action);
+        lib_status status = kvm_hotkey_registry_register(&out->hotkeys, &bindings[i]);
         if (status != LIB_STATUS_OK) return status;
-        if (bindings[i].key == 'I' || bindings[i].key == 'F')
-            out->hotkeys.entries[out->hotkeys.count - 1u].on_release = LIB_TRUE;
     }
     return LIB_STATUS_OK;
 }

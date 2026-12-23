@@ -66,11 +66,6 @@ lib_u32 runos_frame_wait_us(const runos_heartbeat *clock)
     return (lib_u32)((next - clock->target_ticks + 999u) / 1000u);
 }
 
-typedef struct comparison {
-    const runos_raster *view;
-    lib_bool same;
-} comparison;
-
 static lib_u32 rgb565(const runos_raster *view, lib_size index)
 {
     lib_u16 v;
@@ -119,39 +114,33 @@ static lib_bool packed_row(const runos_raster *view, lib_size start,
     return LIB_TRUE;
 }
 
-static void compare_latest(void *context, const void *published)
+static lib_bool unchanged(const runos_raster *view, const kvm_window_graphics_frame *image)
 {
-    comparison *check = context;
-    const runos_raster *view = check->view;
-    const kvm_window_frame_storage *slot = published;
-    const kvm_window_graphics_frame *image = slot->frame.graphics;
     if (!image || image->width != view->width || image->height != view->height)
-        return;
+        return LIB_FALSE;
     for (lib_size y = 0; y < view->height; ++y) {
         const lib_u32 *row = image->pixels + y * image->stride;
         const lib_size start = y * view->stride;
         if (view->palette) {
             for (lib_size x = 0; x < view->width; ++x)
-                if (row[x] != view->palette[((const lib_u8 *)view->pixels)[y * view->stride + x]]) return;
+                if (row[x] != view->palette[((const lib_u8 *)view->pixels)[y * view->stride + x]]) return LIB_FALSE;
         } else if (view->format == 16u) {
-            if (!packed_row(view, start, row, LIB_NULL)) return;
+            if (!packed_row(view, start, row, LIB_NULL)) return LIB_FALSE;
         } else {
             lib_u32 difference = 0;
             for (lib_size x = 0; x < view->width; ++x)
                 difference |= view->pixels[start + x] ^ row[x];
-            if (difference & 0xffffffu) return;
+            if (difference & 0xffffffu) return LIB_FALSE;
         }
     }
-    check->same = LIB_TRUE;
+    return LIB_TRUE;
 }
 
-lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *writer,
+lib_status runos_scanout(kvm_window_frame_storage *previous, kvm_window_frame_storage *writer,
     const runos_raster *view, lib_bool *produced)
 {
-    comparison check = {view, LIB_FALSE};
-    kvm_frame_exchange_observe_latest(frames, compare_latest, &check);
     *produced = LIB_FALSE;
-    if (check.same) return LIB_STATUS_OK;
+    if (unchanged(view, previous->frame.graphics)) return LIB_STATUS_OK;
 
     lib_status status = kvm_window_frame_prepare_graphics(writer,
         view->width, view->height, view->width);
@@ -169,20 +158,13 @@ lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *w
             for (lib_size x = 0; x < view->width; ++x) row[x] = source[x] & 0xffffffu;
         }
     }
+    /* The publisher leases its writer only during this call. Keep an
+     * exact comparison image, updated only when visible pixels change. */
+    status = kvm_window_frame_prepare_graphics(previous,
+        view->width, view->height, view->width);
+    if (status != LIB_STATUS_OK) return status;
+    lib_memory_copy(previous->data.graphics->pixels, writer->data.graphics->pixels,
+        (lib_size)view->width * view->height * sizeof(lib_u32));
     *produced = LIB_TRUE;
     return LIB_STATUS_OK;
-}
-
-/* A writer only becomes authoritative after Emulator publishes that slot.
- * Invalidation removes it from the exchange even if the VGA is unchanged. */
-static void match_indexed(void *context, const void *latest)
-{
-    const void **candidate = context;
-    if (*candidate != latest) *candidate = LIB_NULL;
-}
-
-lib_bool runos_frame_current(kvm_frame_exchange *frames, const kvm_window_frame_storage *writer)
-{
-    const void *candidate = writer;
-    return kvm_frame_exchange_observe_latest(frames, match_indexed, &candidate) && candidate;
 }

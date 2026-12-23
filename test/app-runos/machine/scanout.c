@@ -1,6 +1,20 @@
 #include "machine/driver_interface.h"
 #include "lib/types/test_interface.h"
 
+static kvm_window_frame_storage previous;
+
+static void match_indexed(void *context, const void *latest)
+{
+    const void **candidate = context;
+    if (*candidate != latest) *candidate = LIB_NULL;
+}
+
+static lib_bool runos_frame_current(kvm_frame_exchange *frames, const kvm_window_frame_storage *writer)
+{
+    const void *candidate = writer;
+    return kvm_frame_exchange_observe_latest(frames, match_indexed, &candidate) && candidate;
+}
+
 static lib_u32 pixels[RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT];
 
 static void capture(kvm_frame_exchange *frames, lib_bool expected)
@@ -8,7 +22,7 @@ static void capture(kvm_frame_exchange *frames, lib_bool expected)
     lib_bool produced;
     kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
     const runos_raster raster = {pixels, LIB_NULL, RUNOS_DISPLAY_WIDTH, RUNOS_DISPLAY_HEIGHT, RUNOS_DISPLAY_WIDTH, 32u};
-    lib_test_assert(runos_scanout(frames, writer, &raster, &produced) == LIB_STATUS_OK);
+    lib_test_assert(runos_scanout(&previous, writer, &raster, &produced) == LIB_STATUS_OK);
     lib_test_assert(produced == expected);
     if (!produced) return;
     lib_test_assert(kvm_window_frame_validate(&writer->frame) == LIB_STATUS_OK);
@@ -118,11 +132,13 @@ int main(void)
     lib_test_assert(latest && runos_frame_current(frames, latest));
     kvm_frame_exchange_finish(frames, LIB_TRUE);
     kvm_frame_exchange_invalidate(frames);
+    kvm_window_frame_release(&previous);
     lib_test_assert(!runos_frame_current(frames, latest));
     capture(frames, LIB_TRUE);
     for (lib_size i = 0; i < RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT; ++i)
         pixels[i] = 0xffffffu;
     capture(frames, LIB_TRUE);
+    kvm_window_frame_release(&previous);
     kvm_frame_exchange_destroy(frames);
     return 0;
 }

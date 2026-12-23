@@ -1,6 +1,7 @@
 #ifndef RUNOS_MACHINE_DRIVER_H
 #define RUNOS_MACHINE_DRIVER_H
 
+#include "lib/kvm-base/window_frame_interface.h"
 #include "../board/display_interface.h"
 #include "../board/ide_interface.h"
 #include "lib/types/atomic_interface.h"
@@ -52,7 +53,8 @@ typedef struct runos_engine {
     runos_ide ide;
     runos_display display;
     lib_bool linear_presented;
-    const kvm_window_frame_storage *indexed_frame;
+    lib_bool indexed_frame;
+    kvm_window_frame_storage previous;
     lib_u64 indexed_generation;
     lib_bool indexed_window;
     lib_bool halted;
@@ -76,8 +78,7 @@ void runos_key_activity(runos_heartbeat *clock);
 lib_bool runos_frame_due(runos_heartbeat *clock, lib_u32 period);
 lib_u32 runos_frame_wait_us(const runos_heartbeat *clock);
 lib_bool runos_vga_transition(runos_heartbeat *clock, lib_status capture);
-lib_bool runos_frame_current(kvm_frame_exchange *frames, const kvm_window_frame_storage *writer);
-lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *writer,
+lib_status runos_scanout(kvm_window_frame_storage *previous, kvm_window_frame_storage *writer,
     const runos_raster *view, lib_bool *produced);
 lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     kvm_console_text_frame *console, lib_bool *produced);

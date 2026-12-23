@@ -47,7 +47,7 @@ static lib_status inspect_disk(runos_vhd *disk)
     const lib_size sectors = payload / RUNOS_VHD_SECTOR_BYTES;
     if (sectors > VHD_MAX_SECTORS) return LIB_STATUS_LIMIT_EXCEEDED;
 
-    lib_status status = lib_storage_medium_read_at(disk->medium, payload, footer, sizeof(footer));
+    lib_status status = lib_storage_medium_read_at(disk->medium, payload, sizeof(footer), footer);
     if (status != LIB_STATUS_OK) return status;
     status = validate_footer(footer, payload);
     if (status == LIB_STATUS_OK) disk->sectors = (lib_u32)sectors;
@@ -91,10 +91,10 @@ lib_status runos_vhd_read(runos_vhd *disk, lib_u32 lba, void *sector)
         const lib_size offset = (lib_size)lba * RUNOS_VHD_SECTOR_BYTES;
         disk->count = 0u;
         lib_status status = lib_storage_medium_read_at(disk->medium, offset,
-            disk->window, count * RUNOS_VHD_SECTOR_BYTES);
+            count * RUNOS_VHD_SECTOR_BYTES, disk->window);
         /* An error on speculative sectors cannot fail the requested sector. */
         if (status != LIB_STATUS_OK)
-            return lib_storage_medium_read_at(disk->medium, offset, sector, RUNOS_VHD_SECTOR_BYTES);
+            return lib_storage_medium_read_at(disk->medium, offset, RUNOS_VHD_SECTOR_BYTES, sector);
         disk->first = lba;
         disk->count = count;
     }

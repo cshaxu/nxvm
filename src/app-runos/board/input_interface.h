@@ -1,7 +1,7 @@
 #ifndef RUNOS_BOARD_INPUT_H
 #define RUNOS_BOARD_INPUT_H
 
-#include "lib/kvm-base/event_interface.h"
+#include "lib/kvm-types/event_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 
 /* Deliver physical keys and relative motion on the executor at a safe boundary. */

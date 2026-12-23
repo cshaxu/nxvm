@@ -20,6 +20,7 @@ static void CALLBACK on_deadline(PTP_CALLBACK_INSTANCE instance, void *context,
 
 void runos_wake_destroy(runos_engine *engine)
 {
+    kvm_window_frame_release(&engine->previous);
     if (engine->listener) CloseThreadpoolWait(engine->listener);
     if (engine->timer) lib_win32_close_handle(engine->timer);
     base_sync_event_destroy(engine->elapsed);
@@ -100,7 +101,8 @@ static lib_bool reset(void *context)
     runos_engine *engine = context;
     engine->failure[0] = 0;
     lib_atomic_i32_store_explicit(&engine->started, 0, LIB_MEMORY_ORDER_RELEASE);
-    engine->indexed_frame = LIB_NULL;
+    engine->indexed_frame = LIB_FALSE;
+    kvm_window_frame_release(&engine->previous);
     engine->clock = (runos_heartbeat){0};
     runos_display_reset(&engine->display);
     runos_ide_reset(&engine->ide);
@@ -198,7 +200,8 @@ static lib_bool run(void *context)
             runos_ide_reset(&engine->ide);
             const lib_status pci = runos_pci_reset(&engine->pci);
             if (pci != LIB_STATUS_OK) return failed(engine, "CF9 PCI", pci, &result);
-            engine->indexed_frame = LIB_NULL;
+            engine->indexed_frame = LIB_FALSE;
+            kvm_window_frame_release(&engine->previous);
             engine->clock = (runos_heartbeat){0};
             runos_heartbeat_set(&engine->clock, LIB_TRUE);
             if (engine->clock.status != LIB_STATUS_OK)

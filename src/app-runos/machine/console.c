@@ -39,17 +39,15 @@ static lib_bool indexed_current(runos_engine *engine, lib_bool window)
     return engine->indexed_window == window &&
         x86_nxvm_board_observe_display_snapshot(engine->board, LIB_TRUE,
             engine->indexed_generation, &observation) == LIB_STATUS_OK &&
-        !observation.capture_required &&
-        runos_frame_current(emulator_machine_frame_exchange(engine->host), engine->indexed_frame);
+        !observation.capture_required;
 }
 
-static void remember_indexed(runos_engine *engine, const kvm_window_frame_storage *writer,
-    lib_bool view)
+static void remember_indexed(runos_engine *engine, lib_bool view)
 {
     x86_video_snapshot_observation observation;
     if (x86_nxvm_board_observe_display_snapshot(engine->board, LIB_FALSE, 0u,
             &observation) != LIB_STATUS_OK || !observation.generation_reliable) return;
-    engine->indexed_frame = writer;
+    engine->indexed_frame = LIB_TRUE;
     engine->indexed_generation = observation.generation;
     engine->indexed_window = view;
 }
@@ -76,13 +74,13 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     runos_raster raster;
     if (engine->host && runos_display_raster(&engine->display, &raster)) {
         engine->clock.vga_retry = 0;
-        engine->indexed_frame = LIB_NULL;
+        engine->indexed_frame = LIB_FALSE;
         if (raster.palette) {
             const lib_status copy = x86_nxvm_board_copy_vga_palette(engine->board,
                 engine->display.chip.palette);
             if (copy != LIB_STATUS_OK) return frame_error(engine, "palette", copy);
         }
-        lib_status status = runos_scanout(emulator_machine_frame_exchange(engine->host),
+        lib_status status = runos_scanout(&engine->previous,
             window, &raster, produced);
         if (status != LIB_STATUS_OK) return frame_error(engine, "scanout", status);
         engine->linear_presented = LIB_TRUE;
@@ -92,9 +90,9 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
      * adaptive window (and its placement) alive across that handoff. */
     const lib_bool view = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE) ||
         engine->display.chip.armed;
-    const lib_bool refresh = engine->indexed_frame != LIB_NULL;
+    const lib_bool refresh = engine->indexed_frame;
     if (refresh && indexed_current(engine, view)) return LIB_STATUS_OK;
-    engine->indexed_frame = LIB_NULL;
+    engine->indexed_frame = LIB_FALSE;
     lib_status status = x86_nxvm_board_capture_display_snapshot(engine->board, &snapshot);
     if (runos_vga_transition(&engine->clock, status)) return LIB_STATUS_OK;
     if (status != LIB_STATUS_OK) return frame_error(engine, "VGA snapshot", status);
@@ -108,8 +106,9 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     if (status == LIB_STATUS_OK) {
         if (engine->host && (snapshot.kind == X86_VIDEO_KIND_VGA_PLANAR16 ||
                 snapshot.kind == X86_VIDEO_KIND_VGA_320X200X256))
-            remember_indexed(engine, window, view);
+            remember_indexed(engine, view);
         engine->window_presented = pixels;
+        if (engine->linear_presented) kvm_window_frame_release(&engine->previous);
         engine->linear_presented = LIB_FALSE;
     }
     else return frame_error(engine, "VGA frame", status);
