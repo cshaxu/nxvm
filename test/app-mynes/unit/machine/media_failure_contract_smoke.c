@@ -1,5 +1,4 @@
 #include "lib/types/memory_interface.h"
-#include "kvm/base/console_frame_interface.h"
 #include "lib/types/test_interface.h"
 
 #include "machine/driver.h"
@@ -8,7 +7,6 @@
 #include "kvm/base/window_frame_interface.h"
 #include "lib/storage/file_interface.h"
 
-static kvm_console_text_frame console_frame;
 static lib_bool frame_produced;
 
 static lib_u8 fixture[16u + 131072u];
@@ -245,16 +243,16 @@ int main(void)
     }
     for (index = 0u; index < 64u; ++index)
         lib_test_assert(machine_driver_run(driver));
-    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK);
     lib_test_assert(frame_produced && frame.frame.graphics != LIB_NULL);
     lib_test_assert(frame.data.graphics->width == 256u && frame.data.graphics->height == 240u &&
         frame.data.graphics->stride == 256u);
     lib_test_assert(frame.data.graphics->pixels[0] == 0x666666u &&
         frame.data.graphics->pixels[256u * 239u + 255u] == 0x666666u);
     lib_test_assert(frame.data.graphics->pixels[0] == 0x666666u);
-    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame_produced == 0u);
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK && frame_produced == 0u);
     test_core_begin_frame(driver->machine)[0] = 0x1c3u;
-    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame_produced == 1u);
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK && frame_produced == 1u);
     /* Palette index 3 with every emphasis bit uses the immutable combined
      * attenuation table: 0x3b00a4 -> 0x21005c. */
     lib_test_assert(frame.data.graphics->pixels[0] == 0x21005cu);
@@ -264,13 +262,11 @@ int main(void)
         request[8] = 1u;
         lib_test_assert(machine_driver_execute_debug(driver, request, sizeof(request), response,
             sizeof(response), &response_size) == LIB_STATUS_OK && response_size == 12u);
-        lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK &&
+        lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK &&
             frame_produced && frame.frame.graphics == LIB_NULL);
-        lib_test_assert(frame.data.text->base.cells[0].glyph_index == ' ' &&
-            frame.data.text->base.cells[0].foreground == 0u &&
-            frame.data.text->base.cells[7].glyph_index == '-' &&
-            frame.data.text->base.cells[7].foreground == 8u &&
-            console_frame.characters->primary['-'] == '-' && console_frame.characters->primary[0x80u] == ' ');
+        lib_test_assert(frame.data.text->cells[0] == kvm_text_character(' ', 0u, KVM_TEXT_NARROW) &&
+            frame.data.text->cells[7] == kvm_text_character('-', 8u, KVM_TEXT_NARROW) &&
+            frame.data.text->font == LIB_NULL && kvm_text_frame_validate(frame.data.text) == LIB_STATUS_OK);
         request[8] = 2u;
         lib_test_assert(machine_driver_execute_debug(driver, request, sizeof(request), response,
             sizeof(response), &response_size) == LIB_STATUS_INVALID_ARGUMENT);
@@ -283,7 +279,7 @@ int main(void)
     accepted = driver->machine;
     for (index = 0u; index < 64u; ++index)
         lib_test_assert(machine_driver_run(driver));
-    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame_produced == 1u);
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK && frame_produced == 1u);
     lib_test_assert(!machine_driver_set_media(driver, "missing.nes", LIB_STORAGE_MEDIUM_READONLY));
     lib_test_assert(driver->machine == accepted);
     make_uxrom_fixture();

@@ -1,13 +1,11 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
-#include "kvm/base/console_frame_interface.h"
 #include "../unit/machine/rom_fixture_interface.h"
 #include "core/snapshot_interface.h"
 #include "lib/base/clock_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/types/file_interface.h"
 
-static kvm_console_text_frame console_frame;
 static lib_bool frame_produced;
 
 enum { PERF_ROUNDS = 5, PERF_WARMUP_FRAMES = 60, PERF_MEASURED_FRAMES = 120 };
@@ -36,10 +34,8 @@ static void hash_frame(lib_u64 *hash, const kvm_window_frame_storage *frame)
         hash_bytes(hash, frame->data.graphics->pixels,
             CORE_MACHINE_VIDEO_SAMPLE_CAPACITY * sizeof(lib_u32));
     } else {
-        hash_bytes(hash, frame->data.text->base.cells,
-            80u * 25u * sizeof(frame->data.text->base.cells[0]));
-        hash_bytes(hash, console_frame.characters->primary, sizeof(console_frame.characters->primary));
-        hash_bytes(hash, console_frame.characters->secondary, sizeof(console_frame.characters->secondary));
+        hash_bytes(hash, frame->data.text->cells,
+            80u * 25u * sizeof(frame->data.text->cells[0]));
     }
 }
 
@@ -117,7 +113,7 @@ static lib_status measure_round(const lib_u8 *rom, lib_size rom_size,
         if (base_clock_monotonic_counter(&begin, &rate) != LIB_STATUS_OK) {
             status = LIB_STATUS_IO_ERROR; goto done;
         }
-        status = machine_driver_copy_frame(driver, frame, &console_frame, &frame_produced);
+        status = machine_driver_copy_frame(driver, frame, &frame_produced);
         if (base_clock_monotonic_counter(&end, &rate) != LIB_STATUS_OK || rate != *frequency ||
                 end < begin) { status = LIB_STATUS_IO_ERROR; goto done; }
         if (status != LIB_STATUS_OK || !frame_produced) {
@@ -162,7 +158,7 @@ static int measure_conversion(lib_bool text)
             if (base_clock_monotonic_counter(&begin, &frequency) != LIB_STATUS_OK) goto failure;
             for (lib_u32 number = 0u; number < 240u; ++number) {
                 (void)test_core_begin_frame(machine);
-                if (machine_driver_copy_frame(driver, frame, &console_frame, &frame_produced) != LIB_STATUS_OK ||
+                if (machine_driver_copy_frame(driver, frame, &frame_produced) != LIB_STATUS_OK ||
                         !frame_produced) goto failure;
             }
             if (base_clock_monotonic_counter(&end, &rate) != LIB_STATUS_OK || rate != frequency ||

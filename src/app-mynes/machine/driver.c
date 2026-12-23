@@ -1,5 +1,4 @@
 #include "kvm/base/window_frame_interface.h"
-#include "kvm/base/console_frame_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "machine/driver.h"
@@ -561,15 +560,14 @@ void machine_driver_deliver_input(void *context, const kvm_input_event *event)
 }
 
 lib_status machine_driver_copy_frame(void *context, kvm_window_frame_storage *out_frame,
-    kvm_console_text_frame *out_console, lib_bool *produced)
+    lib_bool *produced)
 {
     machine_driver *driver = context;
     core_machine_video video;
     lib_status status;
     lib_u32 index;
 
-    if (driver == LIB_NULL || out_frame == LIB_NULL || out_console == LIB_NULL ||
-        produced == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (driver == LIB_NULL || out_frame == LIB_NULL || produced == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *produced = LIB_FALSE;
     if (driver->machine == LIB_NULL) return LIB_STATUS_OK;
     status = core_machine_copy_video(driver->machine, driver->video_samples,
@@ -580,13 +578,11 @@ lib_status machine_driver_copy_frame(void *context, kvm_window_frame_storage *ou
     if (driver->text_output) {
         lib_u32 row;
         lib_u32 column;
-        status = kvm_window_frame_prepare_text(out_frame, 80u, 25u, 80u);
+        status = kvm_window_frame_prepare_text(out_frame, 80u, 25u, 80u, LIB_FALSE);
         if (status != LIB_STATUS_OK) return status;
-        status = kvm_console_frame_prepare(out_console, 80u, 25u, 80u);
-        if (status != LIB_STATUS_OK) return status;
-        out_frame->data.text->base.cursor_mode = KVM_CURSOR_DISABLED;
-        out_frame->data.text->base.font_height = 16u;
-        lib_memory_copy(out_frame->data.text->base.text_palette, machine_driver_rgbi,
+        out_frame->data.text->cursor_mode = KVM_CURSOR_DISABLED;
+        out_frame->data.text->font_height = 16u;
+        lib_memory_copy(out_frame->data.text->text_palette, machine_driver_rgbi,
             sizeof(machine_driver_rgbi));
         for (row = 0u; row < 25u; ++row) for (column = 0u; column < 80u; ++column) {
             static const lib_u8 glyphs[] = {' ', '.', ':', '-', '=', '+', '*', '#', '%', '@', 0u};
@@ -600,11 +596,9 @@ lib_status machine_driver_copy_frame(void *context, kvm_window_frame_storage *ou
             lib_u32 samples = 0u;
             lib_u32 source_y;
             lib_u32 source_x;
-            kvm_text_cell *cell = &out_frame->data.text->base.cells[row * 80u + column];
-            cell->underline = 0u;
+            kvm_text_cell *cell = &out_frame->data.text->cells[row * 80u + column];
             if (column < 7u || column >= 73u) {
-                cell->glyph_index = ' '; cell->foreground = 0u;
-                cell->background = 0u; cell->glyph_bank = 0u;
+                *cell = kvm_text_character(' ', 0u, KVM_TEXT_NARROW);
                 continue;
             }
             source_x_begin = (column - 7u) * 256u / 66u;
@@ -623,21 +617,9 @@ lib_status machine_driver_copy_frame(void *context, kvm_window_frame_storage *ou
                 lib_u32 green = total_green / samples;
                 lib_u32 blue = total_blue / samples;
                 lib_u32 luminance = (77u * red + 150u * green + 29u * blue + 128u) >> 8u;
-                cell->glyph_index = (lib_u8)glyphs[luminance * 9u / 255u];
-                cell->foreground = machine_driver_nearest_rgbi((red << 16u) | (green << 8u) | blue);
-                cell->background = 0u; cell->glyph_bank = 0u;
+                *cell = kvm_text_character(glyphs[luminance * 9u / 255u],
+                    machine_driver_nearest_rgbi((red << 16u) | (green << 8u) | blue), KVM_TEXT_NARROW);
             }
-        }
-        for (index = 0u; index < 256u; ++index) {
-            out_console->characters->primary[index] = index < 128u ? (lib_u16)index : ' ';
-            out_console->characters->secondary[index] = index < 128u ? (lib_u16)index : ' ';
-        }
-        {
-            kvm_text_cell *cells = out_console->base.cells;
-            out_console->base = out_frame->data.text->base;
-            out_console->base.cells = cells;
-            lib_memory_copy(cells, out_frame->data.text->base.cells,
-                out_console->base.capacity * sizeof(kvm_text_cell));
         }
         *produced = LIB_TRUE;
         driver->published_frame_revision = video.revision;

@@ -1,11 +1,9 @@
 #include "lib/types/memory_interface.h"
-#include "kvm/base/console_frame_interface.h"
 #include "lib/types/test_interface.h"
 
 #include "video_rom_fixture.h"
 #include "lib/storage/file_interface.h"
 
-static kvm_console_text_frame console_frame;
 static lib_bool frame_produced;
 
 #define FIXTURE_PATH "mynes-ppu-timing-rom-fixture.nes"
@@ -74,7 +72,7 @@ static void prove_fine_x(lib_u8 fine_x)
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
     run_fresh_frames(driver, 3u);
-    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame.frame.graphics);
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK && frame.frame.graphics);
     for (x = 0u; x < 24u; ++x)
         lib_test_assert(rgb_at(&frame, x, 1u) ==
             (expected_bit(fine_x, x) ? LIGHT_GREEN : BLACK));

@@ -10,7 +10,6 @@ int main(void)
 {
     core_machine *machine = test_core_create_video_source();
     kvm_window_frame_storage *actual = lib_allocate_zero(1u, sizeof(*actual));
-    kvm_console_text_frame console = {0};
     lib_bool produced;
     machine_driver driver = { .machine = machine };
     lib_u32 rgb[512];
@@ -20,7 +19,7 @@ int main(void)
         lib_u16 *samples = test_core_begin_frame(machine);
         for (lib_u32 index = 0u; index < CORE_MACHINE_VIDEO_SAMPLE_CAPACITY; ++index)
             samples[index] = (lib_u16)sample;
-        lib_test_assert(machine_driver_copy_frame(&driver, actual, &console, &produced) == LIB_STATUS_OK);
+        lib_test_assert(machine_driver_copy_frame(&driver, actual, &produced) == LIB_STATUS_OK);
         lib_test_assert(produced && actual->frame.graphics == actual->data.graphics);
         rgb[sample] = actual->data.graphics->pixels[0];
     }
@@ -36,7 +35,7 @@ int main(void)
                 scene == 5u ? (lib_u16)((index & 255u) | 0xfe00u) :
                 scene == 6u ? 0u : (lib_u16)(random >> 16u);
         }
-        lib_test_assert(machine_driver_copy_frame(&driver, actual, &console, &produced) == LIB_STATUS_OK);
+        lib_test_assert(machine_driver_copy_frame(&driver, actual, &produced) == LIB_STATUS_OK);
         lib_test_assert(produced && actual->frame.graphics &&
             actual->data.graphics->width == CORE_MACHINE_VIDEO_WIDTH &&
             actual->data.graphics->height == CORE_MACHINE_VIDEO_HEIGHT &&
@@ -44,7 +43,7 @@ int main(void)
         for (lib_u32 index = 0u; index < CORE_MACHINE_VIDEO_SAMPLE_CAPACITY; ++index)
             lib_test_assert(actual->data.graphics->pixels[index] ==
                 rgb[samples[index] & 511u]);
-        lib_test_assert(machine_driver_copy_frame(&driver, actual, &console, &produced) == LIB_STATUS_OK);
+        lib_test_assert(machine_driver_copy_frame(&driver, actual, &produced) == LIB_STATUS_OK);
         lib_test_assert(!produced);
     }
     kvm_window_frame_release(actual);

@@ -1,5 +1,4 @@
 #include "lib/types/memory_interface.h"
-#include "kvm/base/console_frame_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/file_interface.h"
 #include "lib/storage/file_interface.h"
@@ -7,7 +6,6 @@
 
 #include "../unit/machine/rom_fixture_interface.h"
 
-static kvm_console_text_frame console_frame;
 static lib_bool frame_produced;
 
 static void check_output(machine_driver *driver, lib_u8 mapper, lib_bool text_output, lib_u32 slice)
@@ -15,10 +13,10 @@ static void check_output(machine_driver *driver, lib_u8 mapper, lib_bool text_ou
     static kvm_window_frame_storage frame;
     const core_machine *machine = test_driver_core(driver);
 
-    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK);
     lib_test_assert(frame_produced && (frame.frame.graphics != LIB_NULL) == !text_output);
     if (text_output)
-        lib_test_assert(frame.data.text->base.text_columns == 80u && frame.data.text->base.text_rows == 25u);
+        lib_test_assert(frame.data.text->text_columns == 80u && frame.data.text->text_rows == 25u);
     else
         lib_test_assert(frame.data.graphics->width == 256u && frame.data.graphics->height == 240u);
     const core_observation state = test_core_state(machine);
