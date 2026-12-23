@@ -92,3 +92,48 @@ One plus decisions, conditional and short-circuit operators. Dash means absent.
 | Exit Criteria | Both installed guests read DVD files, Vista boots, absence preserves service, published preview verified. |
 | Original Owner Request | Use the actual host optical drives for 2000, XP and Vista Setup before later M2 work. |
 | Similar-Issue Sweep | Check diskless launch, resets, removal, drive selection, stale IRQ, transfer bounds and release. |
+
+## S2 USB qualification
+
+P1 0370cf564f and P2 dccfc039ca. Shared MMC, OHCI and bulk-only USB
+storage delivered together for the ACPI profile. Receipt
+run-5b46c633-e571-48c0-8fae-36c79130b019 covered 30 checks in 39.862 s
+including 5.441 build and 22.648 tests. A prior 54.065 s attempt failed
+because the PCI probe still expected slot 5 absent. It now checks OHCI
+there and retains absent slot coverage at 6. The changed assembly required
+rebuild. Delivery review mistook pending output names for an unpushed
+parent. Rechecked inputs, published hashes, owner, staged tree, Git
+parent and actual remote directly. Preview SHA-256
+11f8ee257e7ab83423b08b2d2be5669567dcc1523376136f594be1195977c327.
+
+XP and 2000 development Overlay sessions read both hot-added installation
+DVDs via USB. XP reported USBSTOR IDs and zero CD-ROM instances on removal.
+XP suspended the empty hub until resume detection was implemented.
+One SP2 scripted burst of Enter keys ended in settle status 4 via input.
+Separate interactive reads succeeded. Keep the burst issue open.
+The release XP session saw IDE E/F and USB G together and read all three
+files, 86.938 wall and 30.438 CPU seconds including operator delay.
+Neither a physical USB drive nor native SCSI presentation was proven.
+Production +648/-60 lines, tests +41/-4. Frozen trees unchanged.
+Both installed hashes unchanged, five disks, mounts released, slot empty.
+
+### M2 T31 S2 host optical identity and USB delivery
+
+| Field | Brief |
+| --- | --- |
+| Identifier Mode | Corrective after T31 S1 at 783126e1f1. |
+| Admission And Approval | Owner requested transparent optical mapping including USB. Preserve S1 evidence. |
+| Objective | Distinguish host devices and media, share MMC and qualify USB hotplug. Fold the dependent MMC and OHCI candidates into this delivery, leave SCSI separate. |
+| Non-goals | No ISO parser, host disks, floppy discovery, guest drive letters, guest driver or new configuration. No Vista install. |
+| Reference Baseline | T31 S1 preview and stock NT5 INF matches. |
+| Candidate Proposal | [Optical](../proposals/m2-optical.md). |
+| Files And ABI Surface | RunOS storage, board, machine, product and matching tests. Keep shared ABI and frozen packages. |
+| Applicable Rules | RunOS reading set, source and five-disk policy, shared architecture, coding, documentation and execution. |
+| Verification | Development probes then one cached Windows RunOS delivery, only RunOS integrations. Serial NT5 Overlay and Vista optical boot. |
+| Expected Markers | Distinct devices, stable assignments, no raw disk projection. |
+| Asset Needs | Local x86 Vista DVD mounted by Windows. Five disks unchanged. Keep 275 GiB free. |
+| Reporting Requirements | Screens, timing, coverage, size, eight areas, release and remote. |
+| Stop Conditions | Unsafe host writes, identity drift, missing functional proof or unowned residue. |
+| Exit Criteria | Host enumeration and binding tests, retained device and boot coverage at integrated delivery. |
+| Original Owner Request | Map host transports transparently including USB. Owner tests a physical USB optical drive later. |
+| Similar-Issue Sweep | Check diskless launch, resets, removal, drive selection, stale IRQ, transfer bounds and release. |
