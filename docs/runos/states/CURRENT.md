@@ -80,6 +80,10 @@ structure, links and whitespace required before push.
 
 ### M1 T25 S21 joint release and performance
 
+[P18 checks](../history/M1-T25-native.md#full-image-and-descriptor-checks)
+on P16. Keep performance and display holds, including exclusive host
+availability and final cumulative coverage. No successor.
+
 [Raster handoff](../history/M1-T25-native.md#raster-handoff-and-device-deadlines)
 through P16 f90b5162e. SP2 early met both. XP Start remains open.
 

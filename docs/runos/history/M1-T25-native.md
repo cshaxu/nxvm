@@ -1721,3 +1721,32 @@ at 871 ms. No assumption that every pixel change is a mode switch.
 Cleaned eight failed and twenty final files, slot verified empty,
 276.83 GiB free. Keep S8 and S21 open. XP Start misses by at least
 169 ms on this binary. SP2 early beats both, settled misses Start.
+
+### Full image and descriptor checks
+
+Development only on the P16 binary. The previous corner checksum
+matched a taskbar during shutdown. New observer hashes all visible RGB
+pixels and dimensions and excludes black and taskbar frames from the
+boot reference. No matching shutdown hashes among 9 XP and 110 SP2
+candidate frames sampled. Normal graphic boot, 8 s dwell, both S5.
+This cannot exclude an unsampled flash or establish guest VRAM
+identity. Observer work and host load preclude performance reuse.
+
+| Guest | Host | Created | Attached | First window | Bar | Start | Confirm to S5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | 28.3% | 0.075 | 0.789 | 1.511 | 7.103 | 7.214 | 4.200 |
+| SP2 | 60.6% | 0.011 | 0.646 | 4.923 | 11.867 | 12.024 | 20.681 |
+
+Seconds from process launch except last column. Process CPU reported
+zero at attach in both cases. Do not subtract console startup. Idle
+gate expired before this functional probe. Removed eight local files,
+verified empty. Do not keep sampling the same build for a best time.
+
+P18 78bbebd32 test only (+63/-78). Share VBE success assertion, retain
+explicit error checks. All 13 modes report window A read/write, A000h,
+64 KiB granularity and size, page counts calculated from pitch, height
+and 16 MiB, 150 MHz maximum. 4F0B low/high clamps and 40 MHz request,
+4F09 retrace last entry with invalid overflow and intact BGR readback.
+Focused guest-linear via windows.cjs passed RGB and CF9, 10.359 s
+wall / 1.313 CPU, 1980 bytes. No changed product input. Final cumulative
+coverage pending. Host contention reached 99.7% across 24 processors.
