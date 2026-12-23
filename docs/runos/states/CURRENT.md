@@ -78,6 +78,26 @@ structure, links and whitespace required before push.
 
 ## Active packet
 
+### M1 T25 S22 release path audit
+
+Identifier Mode: Continuing at af080fc5b by owner direction. S21 implementation
+delivered, retain S8/S17/S21 holds. Compare S10 165e1f8c4 through S21
+production inputs, follow actual consumers, separate guest, display,
+execution and host costs. Keep VBE, RunVid, RunGuest, adaptive input,
+all hardware, release and reliability obligations. No rebuild of prior
+versions, control, service removal, timing bypass, other App integration,
+Linux, frozen edits or new T. Read S21 authorities, [release protocol](../design/PERFORMANCE.md#t25-release-measurements)
+and [scope](../proposals/m1-native-devices.md#s21-performance-and-s8-disposition).
+P1 admission, P2 measured correction and matching tests by owner,
+P3 preview, P4 evidence and disposition. Concentrate work before one
+affected Windows full delivery. Include P18 linear coverage. Serial
+installed Overlay with 8/30 s dwell each, visible Start and S5, one
+display sequence each, separate CPU/load, count and tail limitations.
+Keep P16 measurement and S10 6.015/8.050 historical observations
+distinct from comparable thresholds. Review seven gates, sizes, receipts
+and remote. Keep S17 slot limits and five disks. Block on failures,
+unproven gains, incomplete coverage or O free below 275 GiB.
+
 ### M1 T25 S21 joint release and performance
 
 [P18 checks](../history/M1-T25-native.md#full-image-and-descriptor-checks)
