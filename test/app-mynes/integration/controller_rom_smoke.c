@@ -30,7 +30,7 @@ static void write_fixture(void)
     lib_test_assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
 }
 
 int main(void)

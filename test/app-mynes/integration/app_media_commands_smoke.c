@@ -1,3 +1,4 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
@@ -23,7 +24,7 @@ static void write_fixture(void)
     lib_test_assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
 }
 
 int main(void)
@@ -37,7 +38,9 @@ int main(void)
     write_fixture();
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_make_driver(driver, &emulator_driver) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&emulator_driver, &machine) == LIB_STATUS_OK);
+    kvm_publisher publisher;
+    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&emulator_driver, kvm_publisher_output(&publisher), &machine) == LIB_STATUS_OK);
     app_command_initialize(&command, machine, LIB_FALSE);
 
     command.speed_context = driver;
@@ -93,6 +96,7 @@ int main(void)
         !machine_driver_has_cartridge(driver));
     lib_test_assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+    kvm_publisher_dispose(&publisher);
     lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     return 0;
 }

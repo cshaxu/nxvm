@@ -1,3 +1,4 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"
@@ -86,7 +87,7 @@ static void write_fixture(void)
     lib_test_assert(lib_storage_file_writer_open(FIXTURE_PATH,
                                         LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
 }
 
 static void state_sink(void *opaque, emulator_machine_state state, lib_u32 generation)
@@ -293,7 +294,9 @@ int main(void)
     write_fixture();
     lib_test_assert(machine_driver_create(&fixture.driver, &(machine_driver_options){0}) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_make_driver(fixture.driver, &driver) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&driver, &fixture.machine) == LIB_STATUS_OK);
+    kvm_publisher publisher;
+    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &fixture.machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_set_removable_media(fixture.machine, FIXTURE_PATH,
                                               LIB_STORAGE_MEDIUM_READONLY));
     app_command_initialize(&fixture.command, fixture.machine, LIB_TRUE);
@@ -319,8 +322,8 @@ int main(void)
     state_sink(&fixture, EMULATOR_MACHINE_STOPPED,
         emulator_machine_run_generation(fixture.machine));
     kvm_hotkey_registry_initialize(&hotkeys);
-    lib_test_assert(kvm_hotkey_registry_register(&hotkeys, BASE_KEY_ESCAPE, 0u,
-                                        "pause-toggle") == LIB_STATUS_OK);
+    lib_test_assert(kvm_hotkey_registry_register(&hotkeys,
+        &(kvm_hotkey_registration){BASE_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
     ui_options = (emulator_ui_options){
         .event_context = fixture.session,
         .event_sink = emulator_session_enqueue_ui_event,
@@ -328,6 +331,7 @@ int main(void)
         .running_window_title = "MyNes native smoke (Running)",
         .paused_window_title = "MyNes native smoke (Paused)",
         .graphics_console_status_text = "NES video requires a window."};
+    ui_options.publisher = &publisher;
     lib_test_assert(emulator_ui_create(&ui_options, &fixture.ui) == LIB_STATUS_OK);
     lib_test_assert(emulator_session_bind_ui(fixture.session, fixture.ui) == LIB_STATUS_OK);
     native_window_runtime_observer = &fixture;
@@ -385,6 +389,7 @@ int main(void)
     base_sync_event_destroy(fixture.runtime_processed);
     lib_test_assert(emulator_session_destroy(fixture.session) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(fixture.machine) == LIB_STATUS_OK);
+    kvm_publisher_dispose(&publisher);
     lib_test_assert(machine_driver_destroy(fixture.driver) == LIB_STATUS_OK);
     return 0;
 }

@@ -1,3 +1,4 @@
+#include "lib/kvm-base/window_frame_interface.h"
 #include "lib/types/memory_interface.h"
 #include "machine/driver.h"
 #include "../core/machine_fixture_interface.h"

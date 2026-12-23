@@ -1,3 +1,4 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 
@@ -58,7 +59,7 @@ static void fixture(void)
     lib_test_assert(lib_storage_file_writer_open("mynes-snapshot.nes",
         LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
 }
 
 static void debug(emulator_machine *machine, const lib_u8 *request,
@@ -82,7 +83,7 @@ static lib_u64 cycles(emulator_machine *machine)
     return value;
 }
 
-static void run_and_check(emulator_machine *machine, lib_bool pressed)
+static void run_and_check(emulator_machine *machine, kvm_publisher *output, lib_bool pressed)
 {
     lib_u64 before = cycles(machine);
     lib_u32 sequence;
@@ -96,15 +97,15 @@ static void run_and_check(emulator_machine *machine, lib_bool pressed)
     event.data.key.key = 'K';
     event.data.key.pressed = pressed;
     lib_test_assert(emulator_machine_enqueue_input(machine, &event) == LIB_STATUS_OK);
-    sequence = emulator_machine_published_frame_sequence(machine);
+    sequence = kvm_publisher_published_frame_sequence(output);
     for (lib_u32 i = 0u; i < 1000u; ++i) {
-        if (emulator_machine_published_frame_sequence(machine) - sequence >= 2u) break;
+        if (kvm_publisher_published_frame_sequence(output) - sequence >= 2u) break;
         base_sync_sleep_milliseconds(1u);
     }
     lib_test_assert(emulator_machine_pause(machine));
     wait_state(machine, EMULATOR_MACHINE_PAUSED);
     lib_test_assert(cycles(machine) > before && "Running must actually advance guest cycles");
-    lib_test_assert(emulator_machine_published_frame_sequence(machine) - sequence >= 2u);
+    lib_test_assert(kvm_publisher_published_frame_sequence(output) - sequence >= 2u);
     debug(machine, request, sizeof(request), response, sizeof(response));
     lib_test_assert(response[16] == (pressed ? 1u : 0u));
 }
@@ -120,14 +121,16 @@ int main(void)
         lib_u64 saved;
         lib_test_assert(machine_driver_create(&driver, &(machine_driver_options){.text_output = text != 0u}) == LIB_STATUS_OK);
         lib_test_assert(machine_driver_make_driver(driver, &binding) == LIB_STATUS_OK);
-        lib_test_assert(emulator_machine_create(&binding, &machine) == LIB_STATUS_OK);
+        kvm_publisher publisher;
+        lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_create(&binding, kvm_publisher_output(&publisher), &machine) == LIB_STATUS_OK);
         lib_test_assert(emulator_machine_set_removable_media(machine, "mynes-snapshot.nes", LIB_STORAGE_MEDIUM_READONLY));
         lib_test_assert(emulator_machine_reset(machine));
         wait_state(machine, EMULATOR_MACHINE_PAUSED);
-        run_and_check(machine, LIB_TRUE);
+        run_and_check(machine, &publisher, LIB_TRUE);
         lib_test_assert(emulator_machine_read_state(machine, &(emulator_machine_state_writer){put, &snapshot}) == LIB_STATUS_OK);
         wait_state(machine, EMULATOR_MACHINE_PAUSED);
-        run_and_check(machine, LIB_FALSE);
+        run_and_check(machine, &publisher, LIB_FALSE);
         saved = cycles(machine);
         snapshot.size = 0u;
         lib_test_assert(emulator_machine_read_state(machine, &(emulator_machine_state_writer){put, &snapshot}) == LIB_STATUS_OK);
@@ -135,16 +138,16 @@ int main(void)
         /* Restore the same completed frame: the old publication cache must
          * not suppress the first image of the new run generation. */
         {
-            lib_u32 sequence = emulator_machine_published_frame_sequence(machine);
+            lib_u32 sequence = kvm_publisher_published_frame_sequence(&publisher);
             lib_test_assert(emulator_machine_stop(machine));
             wait_state(machine, EMULATOR_MACHINE_STOPPED);
             snapshot.cursor = 0u;
             lib_test_assert(emulator_machine_write_state(machine, &(emulator_machine_state_reader){get, &snapshot}) == LIB_STATUS_OK);
             wait_state(machine, EMULATOR_MACHINE_PAUSED);
             lib_test_assert(cycles(machine) == saved);
-            lib_test_assert(emulator_machine_published_frame_sequence(machine) != sequence);
+            lib_test_assert(kvm_publisher_published_frame_sequence(&publisher) != sequence);
         }
-        run_and_check(machine, LIB_FALSE);
+        run_and_check(machine, &publisher, LIB_FALSE);
         for (lib_u32 repeat = 0u; repeat < 2u; ++repeat) {
             lib_test_assert(emulator_machine_stop(machine));
             wait_state(machine, EMULATOR_MACHINE_STOPPED);
@@ -152,7 +155,7 @@ int main(void)
             lib_test_assert(emulator_machine_write_state(machine, &(emulator_machine_state_reader){get, &snapshot}) == LIB_STATUS_OK);
             wait_state(machine, EMULATOR_MACHINE_PAUSED);
             lib_test_assert(cycles(machine) == saved);
-            run_and_check(machine, repeat == 0u);
+            run_and_check(machine, &publisher, repeat == 0u);
         }
         lib_test_assert(emulator_machine_stop(machine));
         wait_state(machine, EMULATOR_MACHINE_STOPPED);
@@ -161,9 +164,10 @@ int main(void)
         lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_STOPPED);
         lib_test_assert(emulator_machine_reset(machine));
         wait_state(machine, EMULATOR_MACHINE_PAUSED);
-        run_and_check(machine, LIB_FALSE);
+        run_and_check(machine, &publisher, LIB_FALSE);
         lib_test_assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
         lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+        kvm_publisher_dispose(&publisher);
         lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     }
     return 0;

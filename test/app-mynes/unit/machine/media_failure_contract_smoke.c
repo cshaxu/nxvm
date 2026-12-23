@@ -1,11 +1,11 @@
 #include "lib/types/memory_interface.h"
-#include "lib/kvm-console/frame_interface.h"
+#include "lib/kvm-base/console_frame_interface.h"
 #include "lib/types/test_interface.h"
 
 #include "machine/driver.h"
 #include "../core/machine_fixture_interface.h"
 #include "machine/debug_interface.h"
-#include "lib/kvm-window/frame_interface.h"
+#include "lib/kvm-base/window_frame_interface.h"
 #include "lib/storage/file_interface.h"
 
 static kvm_console_text_frame console_frame;
@@ -21,7 +21,7 @@ static void write_fixture(void)
     lib_test_assert(lib_storage_file_writer_open("fixture.nes", LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, fixture, fixture_size) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
 }
 
 static void make_fixture(void)

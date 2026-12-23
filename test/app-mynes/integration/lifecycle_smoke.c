@@ -1,3 +1,4 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 
@@ -46,7 +47,7 @@ static void write_fixture(const char *path, const lib_u8 *bytes, lib_size size)
     lib_test_assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, bytes, size) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
 }
 
 static void wait_for_state(emulator_machine *machine, emulator_machine_state expected)
@@ -94,7 +95,9 @@ int main(void)
     write_fixture("mynes-invalid-fixture.nes", invalid, sizeof(invalid));
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_make_driver(driver, &emulator_driver) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&emulator_driver, &machine) == LIB_STATUS_OK);
+    kvm_publisher publisher;
+    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&emulator_driver, kvm_publisher_output(&publisher), &machine) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &reset_completed) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, note_state, reset_completed);
     lib_test_assert(emulator_machine_set_removable_media(machine, FIXTURE_PATH,
@@ -133,6 +136,7 @@ int main(void)
     lib_test_assert(!machine_driver_has_cartridge(driver));
     lib_test_assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+    kvm_publisher_dispose(&publisher);
     base_sync_event_destroy(reset_completed);
     lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     return 0;

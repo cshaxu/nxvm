@@ -248,7 +248,7 @@ static lib_status app_command_snapshot_write(void *opaque, const lib_u8 *bytes,
 static lib_status app_command_snapshot_read(void *opaque, lib_u8 *bytes,
                                             lib_size count)
 {
-    return lib_storage_file_reader_read((lib_storage_file_reader *)opaque, bytes, count);
+    return lib_storage_file_reader_read((lib_storage_file_reader *)opaque, count, bytes);
 }
 
 static void app_command_complete_snapshot(app_command_context *context,
@@ -281,7 +281,7 @@ static void app_command_save_snapshot(app_command_context *context, const char *
     if (status == LIB_STATUS_OK)
         status = emulator_machine_read_state(context->machine,
                                            &(emulator_machine_state_writer){app_command_snapshot_write, writer});
-    if (writer != LIB_NULL && lib_storage_file_writer_close(writer) != LIB_STATUS_OK &&
+    if (writer != LIB_NULL && lib_storage_file_writer_close(&writer) != LIB_STATUS_OK &&
         status == LIB_STATUS_OK)
         status = LIB_STATUS_IO_ERROR;
     app_command_complete_snapshot(context, APP_COMMAND_SNAPSHOT_SAVED, status,
@@ -296,7 +296,7 @@ static void app_command_load_snapshot(app_command_context *context, const char *
     if (status == LIB_STATUS_OK)
         status = emulator_machine_write_state(context->machine,
                                             &(emulator_machine_state_reader){app_command_snapshot_read, reader});
-    if (reader != LIB_NULL && lib_storage_file_reader_close(reader) != LIB_STATUS_OK &&
+    if (reader != LIB_NULL && lib_storage_file_reader_close(&reader) != LIB_STATUS_OK &&
         status == LIB_STATUS_OK)
         status = LIB_STATUS_IO_ERROR;
     app_command_complete_snapshot(context, APP_COMMAND_SNAPSHOT_LOADED, status,

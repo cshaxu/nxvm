@@ -1,6 +1,6 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
-#include "lib/kvm-console/frame_interface.h"
+#include "lib/kvm-base/console_frame_interface.h"
 #include "../unit/machine/rom_fixture_interface.h"
 #include "core/snapshot_interface.h"
 #include "lib/base/clock_interface.h"

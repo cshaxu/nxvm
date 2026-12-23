@@ -1,5 +1,5 @@
 #include "lib/types/memory_interface.h"
-#include "lib/kvm-console/frame_interface.h"
+#include "lib/kvm-base/console_frame_interface.h"
 #include "lib/types/test_interface.h"
 
 #include "video_rom_fixture.h"
@@ -53,7 +53,7 @@ static void write_fixture(lib_u8 fine_x)
     lib_test_assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
 }
 
 static lib_u8 expected_bit(lib_u8 fine_x, lib_u32 x)

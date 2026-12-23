@@ -90,7 +90,7 @@ lib_status machine_driver_save_battery_ram(machine_driver *driver, const char *p
         if (status == LIB_STATUS_OK)
             status = lib_storage_file_writer_write(writer, bytes,
                 MACHINE_BATTERY_SAVE_HEADER_BYTES + battery.byte_count);
-        if (writer != LIB_NULL && lib_storage_file_writer_close(writer) != LIB_STATUS_OK &&
+        if (writer != LIB_NULL && lib_storage_file_writer_close(&writer) != LIB_STATUS_OK &&
             status == LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
         if (status == LIB_STATUS_OK)
             status = core_machine_battery_mark_clean(driver->machine);

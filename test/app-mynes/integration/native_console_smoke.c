@@ -1,3 +1,4 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
@@ -67,7 +68,7 @@ static void write_fixture(void)
     lib_test_assert(lib_storage_file_writer_open(FIXTURE_PATH,
                                         LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
 }
 
 static void state_sink(void *opaque, emulator_machine_state state, lib_u32 generation)
@@ -196,12 +197,12 @@ static lib_bool image_differs(const console_image *left, const console_image *ri
     return lib_memory_compare(left->cells, right->cells, sizeof(left->cells)) != 0 ? LIB_TRUE : LIB_FALSE;
 }
 
-static void wait_for_frame(emulator_machine *machine, HANDLE output, console_image *image)
+static void wait_for_frame(kvm_publisher *publisher, HANDLE output, console_image *image)
 {
     DWORD started = GetTickCount();
     do
     {
-        if (emulator_machine_published_frame_sequence(machine) != 0u)
+        if (kvm_publisher_published_frame_sequence(publisher) != 0u)
         {
             capture_console(output, image);
             return;
@@ -259,7 +260,9 @@ int main(void)
     lib_test_assert(machine_driver_create(&fixture.driver, &(machine_driver_options){
                                                    .text_output = LIB_TRUE}) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_make_driver(fixture.driver, &driver) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&driver, &fixture.machine) == LIB_STATUS_OK);
+    kvm_publisher publisher;
+    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &fixture.machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_set_removable_media(fixture.machine, FIXTURE_PATH,
                                               LIB_STORAGE_MEDIUM_READONLY));
     app_command_initialize(&fixture.command, fixture.machine, LIB_TRUE);
@@ -273,8 +276,8 @@ int main(void)
     state_sink(&fixture, EMULATOR_MACHINE_STOPPED,
         emulator_machine_run_generation(fixture.machine));
     kvm_hotkey_registry_initialize(&hotkeys);
-    lib_test_assert(kvm_hotkey_registry_register(&hotkeys, BASE_KEY_ESCAPE, 0u,
-                                        "pause-toggle") == LIB_STATUS_OK);
+    lib_test_assert(kvm_hotkey_registry_register(&hotkeys,
+        &(kvm_hotkey_registration){BASE_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
     fixture.raw_console_ready = CreateEventW(NULL, FALSE, FALSE, NULL);
     lib_test_assert(fixture.raw_console_ready != NULL);
     ui_options = (emulator_ui_options){.event_context = &fixture,
@@ -283,6 +286,7 @@ int main(void)
                                      .running_window_title = "MyNes native Console smoke (Running)",
                                      .paused_window_title = "MyNes native Console smoke (Paused)",
                                      .graphics_console_status_text = "NES video requires a window."};
+    ui_options.publisher = &publisher;
     lib_test_assert(emulator_ui_create(&ui_options, &fixture.ui) == LIB_STATUS_OK);
     lib_test_assert(emulator_session_bind_ui(fixture.session, fixture.ui) == LIB_STATUS_OK);
     fixture.session_thread = CreateThread(NULL, 0u, run_session, &fixture, 0u, NULL);
@@ -299,7 +303,7 @@ int main(void)
     output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
                          FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0u, NULL);
     lib_test_assert(output != INVALID_HANDLE_VALUE);
-    wait_for_frame(fixture.machine, output, &idle);
+    wait_for_frame(&publisher, output, &idle);
     lib_test_assert(FlushConsoleInputBuffer(input));
     /* Keep K down until a guest frame observes it; an immediate up record
        would let the serial pad poll see only the released state. */
@@ -321,6 +325,7 @@ int main(void)
     CloseHandle(fixture.raw_console_ready);
     lib_test_assert(emulator_session_destroy(fixture.session) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(fixture.machine) == LIB_STATUS_OK);
+    kvm_publisher_dispose(&publisher);
     lib_test_assert(machine_driver_destroy(fixture.driver) == LIB_STATUS_OK);
     CloseHandle(input);
     CloseHandle(output);
