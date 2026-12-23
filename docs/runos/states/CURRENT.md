@@ -98,32 +98,7 @@ verification required. Closed by this documentation change only.
 
 ## Status
 
-M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. [T31 host optical](../history/M2-T31-optical.md) S1 closed. T31 resumed.
-
-[S2 USB delivery](../history/M2-T31-optical.md#s2-usb-qualification) complete. T31 open for SCSI.
-
-## Active packet
-
-### M2 T31 S3 native SCSI optical transport
-
-| Field | Brief |
-| --- | --- |
-| Identifier Mode | Continuation after S2 at abbd7b03e2. |
-| Admission And Approval | Owner requested transparent optical mapping including USB. Preserve S1 evidence. |
-| Objective | Qualify multi-target SCSI for host virtual DVDs. Preserve IDE boot and USB hotplug. |
-| Non-goals | No ISO parser, host disks, floppy discovery, guest drive letters, guest driver or new configuration. No Vista install. |
-| Reference Baseline | T31 S2 and PCI 1022:2020 matched by amsint on both setup discs. |
-| Candidate Proposal | [Optical](../proposals/m2-optical.md). |
-| Files And ABI Surface | RunOS storage, board, machine, product and matching tests. Keep shared ABI and frozen packages. |
-| Applicable Rules | RunOS reading set, source and five-disk policy, shared architecture, coding, documentation and execution. |
-| Verification | Development probes then one cached Windows RunOS delivery, only RunOS integrations. Serial NT5 Overlay and Vista optical boot. |
-| Expected Markers | Distinct devices, stable assignments, no raw disk projection. |
-| Asset Needs | Local x86 Vista DVD mounted by Windows. Five disks unchanged. Keep 275 GiB free. |
-| Reporting Requirements | Screens, timing, coverage, size, eight areas, release and remote. |
-| Stop Conditions | Unsafe host writes, identity drift, missing functional proof or unowned residue. |
-| Exit Criteria | Verified SCSI access on both guests, stock DVD boot, no duplicate devices and release proof. |
-| Original Owner Request | Map host transports transparently including USB. Owner tests a physical USB optical drive later. |
-| Similar-Issue Sweep | Check diskless launch, resets, removal, drive selection, stale IRQ, transfer bounds and release. |
+M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. [T31 host optical](../history/M2-T31-optical.md) closed after 5e99b81ac6. No active task.
 
 ## Earlier deliveries
 

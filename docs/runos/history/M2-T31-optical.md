@@ -137,3 +137,94 @@ Both installed hashes unchanged, five disks, mounts released, slot empty.
 | Exit Criteria | Host enumeration and binding tests, retained device and boot coverage at integrated delivery. |
 | Original Owner Request | Map host transports transparently including USB. Owner tests a physical USB optical drive later. |
 | Similar-Issue Sweep | Check diskless launch, resets, removal, drive selection, stale IRQ, transfer bounds and release. |
+
+## S3 SCSI qualification and T31 closure
+
+P1 dc54ebae01 and P2 5e99b81ac6. The S3 candidate combines the remaining
+SCSI work and integrated optical acceptance. RunOS Windows receipt
+run-474c1dfa-fafd-4193-bdd8-d2cb9a125718 passed 8 units, 21 integrations
+and one check in 41.238 s, build 6.221, publish 0.024, tests 23.342.
+Preview SHA-256 5695187f9dc5d0f2814f4d22990def0280d3f8a6061e2f957ec04b83f54df02d.
+First attempt run-9e6bdb50-23a7-47e6-a5f5-31d82ecea6ce failed after
+56.384 s. The SCSI fixture connected PCI power on the button fixture,
+so PCI reset disabled PM decode. A fixture-local PCI bus isolates the
+test. Rebuilt changed C. As in S2, review treated pending EXE names
+as an unpushed commit. Revalidated 5845 inputs and publication, owner,
+index, tree, parent and remote directly. No change to shared tools.
+
+Development evidence with two simultaneous Windows-mounted DVDs, using
+the installed disks in Overlay. XP reported SCSI CD-ROMs E/F and read
+bootmgr from both and the 144849680-byte Vista boot.wim. SP2 read both
+bootmgr files D/E with a chained success marker. Normal power exits.
+Client wall/CPU seconds XP 109.719/48.422 and SP2 73.250/22.125 include
+operator delay. Stock SeaBIOS made no PCscsi selections on diskless
+boot and reported no bootable device. After IDE routing for absent or
+unsigned sector zero, Vista x86 reached Chinese Setup language selection
+in the diskless session (66.625/23.156 through manual exit). No install.
+These interactive samples are separate from the automated release suite.
+
+### Eight-area review
+
+1. SCSI selects active targets only. Transfer bounds guard real guest
+   inputs. No duplicate host media probes per SCSI command.
+2. Product selects transport, machine services deferred DMA, board owns
+   PCI and protocol, storage owns read-only handles. Shared ABI unchanged.
+3. ATAPI, USB and PCscsi share MMC. One host letter has one owner.
+4. Separate selection, command, transfer and service phases. Lexical C/H
+   decision score in touched files across T31 production 361 to 837
+   (peak 38 to 44), tests 159 to 198 (peak 19). Added controller complexity
+   remains concentrated in register and command handling.
+5. Named phases and register enums keep protocol state local. No OS
+   detection. The signature is a routing hint only.
+6. S3 production +361/-19 and tests +55/-5 lines. T31 vs 08679a4673
+   production +1531/-58, tests +175/-12. No throughput inference.
+7. Paired storage test checks signature changes. Control integration
+   covers selection, FIFO, DMA data, IRQ cause and absent target.
+8. No change to frozen trees. Five disks retained, both installed SHA-256
+   unchanged. Mounts released, slot empty, O free 284.69 GiB.
+
+No direct host adapter passthrough. New letters use USB under ACPI,
+fixed positions reserve their letters, and USB port count is finite.
+Physical USB confirmation remains with the owner. S2 input burst issue
+remains independent. No Vista installed-driver coverage claimed.
+
+### M2 T31 S3 native SCSI optical transport
+
+| Field | Brief |
+| --- | --- |
+| Identifier Mode | Continuation after S2 at abbd7b03e2. |
+| Admission And Approval | Owner requested transparent optical mapping including USB. Preserve S1 evidence. |
+| Objective | Qualify multi-target SCSI for host virtual DVDs. Preserve IDE boot and USB hotplug. |
+| Non-goals | No ISO parser, host disks, floppy discovery, guest drive letters, guest driver or new configuration. No Vista install. |
+| Reference Baseline | T31 S2 and PCI 1022:2020 matched by amsint on both setup discs. |
+| Candidate Proposal | [Optical](../proposals/m2-optical.md). |
+| Files And ABI Surface | RunOS storage, board, machine, product and matching tests. Keep shared ABI and frozen packages. |
+| Applicable Rules | RunOS reading set, source and five-disk policy, shared architecture, coding, documentation and execution. |
+| Verification | Development probes then one cached Windows RunOS delivery, only RunOS integrations. Serial NT5 Overlay and Vista optical boot. |
+| Expected Markers | Distinct devices, stable assignments, no raw disk projection. |
+| Asset Needs | Local x86 Vista DVD mounted by Windows. Five disks unchanged. Keep 275 GiB free. |
+| Reporting Requirements | Screens, timing, coverage, size, eight areas, release and remote. |
+| Stop Conditions | Unsafe host writes, identity drift, missing functional proof or unowned residue. |
+| Exit Criteria | Verified SCSI access on both guests, stock DVD boot, no duplicate devices and release proof. |
+| Original Owner Request | Map host transports transparently including USB. Owner tests a physical USB optical drive later. |
+| Similar-Issue Sweep | Check diskless launch, resets, removal, drive selection, stale IRQ, transfer bounds and release. |
+
+### T31 function decision inventory
+
+- src/app-runos/board/atapi.c | irq - -> 3, signature - -> 1, runos_atapi_reset - -> 2, runos_atapi_complete - -> 5, next_phase - -> 3, read_word - -> 6, runos_atapi_read - -> 11, identify - -> 2, command - -> 6, packet - -> 8, runos_atapi_write - -> 14
+- src/app-runos/board/ide.c | read_register 3 -> 3, set_command 6 -> 9, write_register 6 -> 11, runos_ide_attach 3 -> 7, runos_ide_reset 1 -> 3, transfer 7 -> 7, runos_ide_service 7 -> 12
+- src/app-runos/board/mmc.c | number - -> 1, encode - -> 1, check - -> 1, reply - -> 2, read_blocks - -> 7, address - -> 2, toc - -> 7, capabilities - -> 4, media_command - -> 10, runos_mmc_execute - -> 10
+- src/app-runos/board/ohci.c | interrupt - -> 3, reset_controller - -> 3, runos_ohci_reset - -> 2, runos_ohci_close - -> 2, bound - -> 7, scan - -> 11, port_write - -> 8, query - -> 2, read_mmio - -> 3, write_mmio - -> 17, dma - -> 2, payload - -> 4, find_device - -> 4, transfer - -> 18, service_list - -> 11, frame - -> 14, runos_ohci_service - -> 8, runos_ohci_install - -> 2
+- src/app-runos/board/pc.c | runos_pc_create 10 -> 11
+- src/app-runos/board/power.c | runos_power_bind 6 -> 8, clear_irq - -> 1, reset_irq - -> 2, runos_profile_bind - -> 4
+- src/app-runos/board/scsi.c | update - -> 4, runos_scsi_reset - -> 1, signal_bus - -> 1, execute - -> 5, select_target - -> 9, transfer - -> 8, command - -> 20, read_chip - -> 12, read_port - -> 7, write_port - -> 11, runos_scsi_service - -> 18, runos_scsi_install - -> 1
+- src/app-runos/board/usb_disc.c | runos_usb_disc_reset - -> 1, setup - -> 16, bulk_command - -> 11, bulk_read - -> 7, runos_usb_packet - -> 12
+- src/app-runos/machine/driver.c | failed 4 -> 4, reset 3 -> 5, run 38 -> 44
+- src/app-runos/machine/session.c | runos_session 16 -> 25
+- src/app-runos/product/main.c | start 23 -> 34
+- src/app-runos/storage/optical.c | runos_optical_close - -> 2, open_drive - -> 4, runos_optical_refresh - -> 8, transport - -> 10, runos_optical_letters - -> 4, runos_optical_probe - -> 2, runos_optical_discover - -> 10, runos_optical_read - -> 6
+- src/app-runos/storage/vhd.c | runos_vhd_size 4 -> -, runos_vhd_probe - -> 6
+- test/app-runos/board/resources.c | check_memory 4 -> 4
+- test/app-runos/integration/firmware/check.c | verify_acpi 19 -> 19, main 9 -> 10
+- test/app-runos/integration/machine/control.c | exercise 15 -> 15, read_cd - -> 1, inquiry - -> 3, check_usb_disc - -> 9, scsi_byte - -> 1, check_scsi - -> 7, check_optical - -> 14
+- test/app-runos/storage/vhd.c | main 8 -> 11
