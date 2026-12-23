@@ -11,7 +11,11 @@ if (mode === 'args') {
   process.stdin.on('data', chunk => input += chunk);
   process.stdin.on('end', () => { process.stdout.write(JSON.stringify({cwd: process.cwd(), args: process.argv.slice(3), input})); process.stderr.write('stderr-marker'); process.exit(77); });
 } else if (mode === 'grandchild') {
-  fs.writeFileSync(process.argv[3], String(process.pid));
+  // Both observers use existence as readiness. Publish only after close.
+  const marker = process.argv[3];
+  const pending = marker + '.tmp';
+  fs.writeFileSync(pending, String(process.pid), {flag: 'wx'});
+  fs.renameSync(pending, marker);
   setInterval(() => {}, 1000);
 } else if (mode === 'child') {
   const marker = process.argv[3];
@@ -28,7 +32,17 @@ if (mode === 'args') {
   const work = require('../../tools/shared/workspace.js').fixture('headless-run');
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { if(e.code === 'ESRCH') return false; throw e; } };
-  const waitFile = async file => { for(let i=0;i<200;i++){if(fs.existsSync(file)) return Number(fs.readFileSync(file,'utf8')); await sleep(25);} throw Error('child startup timeout'); };
+  const waitPid = async file => {
+    for (let i = 0; i < 200; ++i) {
+      if (fs.existsSync(file)) {
+        const value = fs.readFileSync(file, 'utf8');
+        assert.match(value, /^[1-9][0-9]*$/);
+        return Number(value);
+      }
+      await sleep(25);
+    }
+    throw Error('child startup timeout');
+  };
   const waitDead = async pid => {for(let i=0;i<200;i++){if(!alive(pid)) return; await sleep(25);} throw Error('descendant still alive: '+pid);};
   const collect = p => new Promise((resolve,reject)=>{let out='',err='';p.stdout.on('data',x=>out+=x);p.stderr.on('data',x=>err+=x);p.on('error',reject);p.on('close',(code,signal)=>resolve({code,signal,out,err}));});
   (async()=>{
@@ -41,13 +55,8 @@ if (mode === 'args') {
       const args=['--tray=false','--timeout',test==='timeout'?'2s':'20s','--',process.execPath,self,'child',marker,test==='direct-exit'?'exit':'wait'];
       const run=cp.spawn(supervisor,args,{stdio:['ignore','pipe','pipe']});
       const done=collect(run); let pid;
-      try {pid=await waitFile(marker); if(test==='supervisor-killed') run.kill(); const outcome=await done; if(test==='timeout') assert.equal(outcome.code,124); if(test==='direct-exit') assert.equal(outcome.code,0); await waitDead(pid); console.log(test+': OK');}
+      try {pid=await waitPid(marker); if(test==='supervisor-killed') run.kill(); const outcome=await done; if(test==='timeout') assert.equal(outcome.code,124); if(test==='direct-exit') assert.equal(outcome.code,0); await waitDead(pid); console.log(test+': OK');}
       finally {if(run.exitCode===null)run.kill(); await done; if(pid && alive(pid))try{process.kill(pid);}catch{}}
     }
-  })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{
-    for (const name of ['timeout.pid','direct-exit.pid','supervisor-killed.pid']) {
-      const file = path.join(work, name); if (fs.existsSync(file)) fs.unlinkSync(file);
-    }
-
-  });
+  })().catch(e=>{console.error(e);process.exitCode=1});
 }
