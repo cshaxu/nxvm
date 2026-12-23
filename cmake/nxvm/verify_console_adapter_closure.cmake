@@ -9,6 +9,7 @@ if(EXISTS "${obsolete_adapter}")
 endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/emulator/product/composition.c" composition_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/emulator/session/session.c" session_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-ibmpc/product/command.c" product_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/debug_adapter.c"
     debug_source)
@@ -36,20 +37,21 @@ endforeach()
 foreach(required
     "x86_debug_submit_line"
     "x86_debug_open"
-    "x86_nxvm_machine_debug_execute"
-    "emulator_product_compose_ui"
-    "emulator_presentation_create"
-    "emulator_presentation_destroy")
+    "x86_nxvm_machine_debug_execute")
     string(FIND "${composition_source}\n${product_source}\n${debug_source}" "${required}" debug_position)
     if(debug_position EQUAL -1)
         message(FATAL_ERROR "Console debugger callback lost required behavior: ${required}")
     endif()
 endforeach()
 
-foreach(forbidden "emulator_presentation_create(" "emulator_presentation_destroy(")
-    string(FIND "${product_source}" "${forbidden}" product_ui_position)
-    if(NOT product_ui_position EQUAL -1)
-        message(FATAL_ERROR "Product retains Common UI lifetime ownership: ${forbidden}")
+foreach(action create destroy)
+    if(NOT composition_source MATCHES "emulator_session_${action}[(]")
+        message(FATAL_ERROR "Composition lost Session ${action}")
+    endif()
+    set(call "emulator_presentation_${action}[(]")
+    if(NOT session_source MATCHES "${call}" OR composition_source MATCHES "${call}" OR
+       product_source MATCHES "${call}")
+        message(FATAL_ERROR "Session must own Presentation ${action}")
     endif()
 endforeach()
 
