@@ -86,9 +86,26 @@ Only this status file changes. Require four documentation gates, RunOS
 check, diff, remote and unrestricted NXVM selection on the next build.
 No scope change to active RunOS tasks. Closed by this correction.
 
+## Active packet
+
+### M1 T26 S1 NT5 device inventory
+
+Identifier Mode: New after T25 closure 281e035d9, owner approved at b4b4e0533.
+P1 admit, P2 inventory and evidence. [Proposal](../proposals/m1-native-devices.md)
+and [history](../history/M1-T26-devices.md). Follow the [guide](../README.md)
+reading set, execution, coding, documentation, source and five-disk rules.
+Map present SP2 and SP3 functions to IDs, resources, status and drivers
+on default hardware. Overlay only, no guest configuration changes.
+Use the deployed preview and existing media. Preserve 275 GiB free,
+frozen roots and historical profiles. Stop on unsafe media, missing
+evidence or unapproved scope. Report per-device gaps, performance,
+coverage and size. Plan S2 repairs, S3 functional traffic, S4 rescan,
+restart, cold boot and closure. Owner requests one combined Windows
+RunOS Large after code completion, only RunOS integrations.
+
 ## Status
 
-No active T. No successor admitted.
+T26 active.
 
 | Task | Disposition |
 | --- | --- |

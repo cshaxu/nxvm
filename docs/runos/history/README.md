@@ -63,3 +63,5 @@ documentation scope does not change or requalify the T5 executable.
 [M1 T18](M1-T18-acpi.md) — ACPI, power and [proposal](M1-T18-acpi-proposal.md).
 
 [M1 T25](M1-T25-native.md#t25-closure) - VGA, VBE and RunVid. [Display proposal](M1-T25-native-proposal.md).
+
+[M1 T26 device qualification](M1-T26-devices.md) active.
