@@ -81,6 +81,9 @@ rules, P3 RunOS references, P4 NXVM closure. Documentation only. Require
 four governance checks, RunOS check, diff and remote verification. Stop
 on broken references or weakened gates. No change to numeric tasks.
 
+Closed after 110092abc6. Retained historical anchors. Four documentation
+gates, RunOS check and diff checked for this rules-only change.
+
 ## Active packet
 
 None.
