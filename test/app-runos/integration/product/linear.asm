@@ -483,9 +483,11 @@ flat:
     cld
     mov ebp,esi
     sub ebp,flat
+    ; PMID uses a 16-bit stack below the caller's data buffer.
+    mov ax,32
     mov ss,ax
-    lea esp,[ebp+0xf000]
-    call word far [ebp+pminit]
+    mov esp,0x1e00
+    call word far [ds:ebp+pminit]
     ; Use a real 16-bit data selector for ES:DI in the relocated entry.
     push es
     push edi
@@ -493,7 +495,7 @@ flat:
     mov es,ax
     mov di,0x1e00
     mov ax,0x4f00
-    call word far [ebp+pmcall]
+    call word far [ds:ebp+pmcall]
     cmp ax,0x4f
     jne idle
     cmp word [es:di+16],32
@@ -501,16 +503,66 @@ flat:
     mov di,[es:di+14]
     cmp word [es:di],0x101
     jne idle
+    movzx esi,word [ds:ebp+compat]
+    lea esi,[esi+ebp+rom]
+    mov bx,0x1e00
+    mov cx,8
+    mov dl,1
+    mov ax,0x4f04
+    call word far [ds:ebp+pmcall]
+    cmp ax,0x4f
+    jne idle
+    mov bx,0x8101
+    mov ax,0x4f02
+    call word far [ds:ebp+pmcall]
+    cmp ax,0x4f
+    jne idle
+    ; Set a window through the compatibility table and observe its LFB alias.
+    movzx eax,word [esi]
+    add eax,esi
+    xor ebx,ebx
+    mov edx,2
+    call eax
+    cmp ax,0x4f
+    jne idle
+    mov byte [0xa0000],0x37
+    mov edi,[ds:ebp+buffer+40]
+    cmp byte [edi+0x20000],0x37
+    jne idle
+    movzx eax,word [esi+4]
+    add eax,esi
+    mov edi,0x1e40
+    mov dword [es:edi],0x331122
+    mov ecx,1
+    mov edx,31
+    call eax
+    cmp ax,0x4f
+    jne idle
+    mov al,31
+    mov dx,0x3c7
+    out dx,al
+    add dl,2
+    in al,dx
+    cmp al,0x33
+    jne idle
+    mov bx,0x1e00
+    mov cx,8
+    mov dl,2
+    mov ax,0x4f04
+    call word far [ds:ebp+pmcall]
+    cmp ax,0x4f
+    jne idle
     pop edi
     pop es
+    mov ax,16
+    mov ss,ax
+    lea esp,[ebp+0xf000]
     mov ax,0x4f03
     call word far [ebp+pmcall]
     cmp ax,0x4f
     jne idle
     cmp bx,0x4141
     jne idle
-    movzx esi,word [ebp+compat]
-    lea esi,[esi+ebp+rom]
     movzx eax,word [esi+2]
     add eax,esi
     mov ecx,832*600+32
