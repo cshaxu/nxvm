@@ -121,8 +121,8 @@ lib_status runos_configure(void *context, emulator_machine *machine,
     emulator_presentation_options *out = &session->presentation;
     const runos_engine *engine = context;
     out->kvm.full_screen = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE);
-    out->kvm.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
-    out->kvm.keep_mouse_capture_on_unfocus = LIB_TRUE;
+    out->kvm.window.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
+    out->kvm.window.keep_mouse_capture_on_unfocus = LIB_TRUE;
     out->running_window_title = "RunOS";
     out->paused_window_title = "RunOS (paused)";
     const lib_i32 header = lib_c_snprintf(window_help, sizeof(window_help),
@@ -145,11 +145,11 @@ lib_status runos_configure(void *context, emulator_machine *machine,
         {'D', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "send-ctrl-alt-del", LIB_FALSE},
         {'M', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "release-window-mouse", LIB_FALSE}
     };
-    kvm_hotkey_registry *registry = &out->kvm.window_input.hotkeys;
+    kvm_hotkey_registry *registry = &out->kvm.window.component.hotkeys;
     for (lib_size i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
         lib_status status = kvm_hotkey_registry_register(registry, &bindings[i]);
         if (status != LIB_STATUS_OK) return status;
     }
-    out->kvm.console_input.hotkeys = *registry;
+    out->kvm.console.hotkeys = *registry;
     return LIB_STATUS_OK;
 }
