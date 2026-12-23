@@ -67,7 +67,7 @@ lib_status vm_test_emulator_machine_bind(x86_nxvm_machine *machine)
     emulator_machine *emulator_machine = LIB_NULL;
 
     if (x86_nxvm_machine_describe_emulator_driver(machine, &driver) != LIB_STATUS_OK ||
-        emulator_machine_create(&emulator_machine, &driver) != LIB_STATUS_OK ||
+        emulator_machine_create(&driver, &emulator_machine) != LIB_STATUS_OK ||
         x86_nxvm_machine_bind_emulator_machine(machine, emulator_machine) != LIB_STATUS_OK) {
         emulator_machine_destroy(emulator_machine);
         return LIB_STATUS_INVALID_STATE;

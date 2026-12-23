@@ -213,7 +213,7 @@ static void check_floppy_lifecycle(void)
     lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_machine_create(&runtime, &construction, &machine) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_machine_describe_emulator_driver(machine, &driver) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&executor, &driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, &executor) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_machine_bind_emulator_machine(machine, executor) == LIB_STATUS_OK);
     lib_test_assert(media->query(machine->floppy[0u], &before) == X86_NXVM_BOARD_MEDIA_RESULT_OK);
     lib_test_assert(x86_nxvm_machine_insert_fdd(machine, path) == 0);

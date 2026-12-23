@@ -97,7 +97,7 @@ lib_status integration_ini_session_start(integration_ini_session *session)
     if (session->emulator_machine == LIB_NULL) {
         lib_atomic_u32_initialize(&session->paused_count, 0u);
         if (x86_nxvm_machine_describe_emulator_driver(session->session, &driver) != LIB_STATUS_OK ||
-            emulator_machine_create(&session->emulator_machine, &driver) != LIB_STATUS_OK ||
+            emulator_machine_create(&driver, &session->emulator_machine) != LIB_STATUS_OK ||
             x86_nxvm_machine_bind_emulator_machine(session->session, session->emulator_machine) !=
                 LIB_STATUS_OK) return LIB_STATUS_INTERNAL_ERROR;
         emulator_machine_set_state_sink(session->emulator_machine,

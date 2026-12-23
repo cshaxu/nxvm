@@ -96,9 +96,9 @@ static inline lib_i32 test_x86_nxvm_machine_fixture_create_bind_freeze_reset(
     x86_core_machine **out_machine,
     x86_nxvm_board_state **out_board)
 {
-    return x86_nxvm_board_create(config, out_machine, out_board) == LIB_STATUS_OK &&
-        test_x86_nxvm_machine_fixture_bind_freeze_reset(*out_machine, provider,
-            provider_owner);
+    if (x86_nxvm_board_create(config, out_machine, out_board) != LIB_STATUS_OK) return 0;
+    x86_core_machine *machine = *out_machine;
+    return test_x86_nxvm_machine_fixture_bind_freeze_reset(machine, provider, provider_owner);
 }
 
 

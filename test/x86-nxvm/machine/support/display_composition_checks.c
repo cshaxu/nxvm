@@ -167,7 +167,7 @@ lib_i32 test_x86_nxvm_check_display_composition(test_x86_nxvm_session_factory *c
         const lib_u64 publish_time = session->last_display_publish_milliseconds;
 
         if (x86_nxvm_machine_describe_emulator_driver(session, &driver) != LIB_STATUS_OK ||
-            emulator_machine_create(&executor, &driver) != LIB_STATUS_OK) failed = 1;
+            emulator_machine_create(&driver, &executor) != LIB_STATUS_OK) failed = 1;
         else {
             failed |= x86_nxvm_machine_bind_emulator_machine(session, executor) != LIB_STATUS_OK;
             /* A ready local frame is not a frame published by this executor.
