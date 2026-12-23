@@ -1,2 +1,2 @@
-VOID runvid_attach(PVOID object);
-BOOLEAN runvid_notify(ULONG size);
+VOID runvbe_attach(PVOID object);
+BOOLEAN runvbe_notify(ULONG size);

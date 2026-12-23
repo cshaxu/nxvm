@@ -28,4 +28,4 @@ Confirm guest pixels in the visible client after asynchronous consumption.
 [Window ACK](../../nxvm/etc/evidence/t599-s1.md) alone does not establish paint.
 Test delayed consumption, mode changes and retirement during shutdown.
 
-With RunGuest and RunVid, use [window-following resolution](../etc/display-firmware.md#window-following-desktop). Verify the actual guest mode and visible frame separately from one-to-one cropping and black borders during drag. Preserve the offline first desktop without additions.
+With RunGuest and RunVBE, use [window-following resolution](../etc/display-firmware.md#window-following-desktop). Verify the actual guest mode and visible frame separately from one-to-one cropping and black borders during drag. Preserve the offline first desktop without additions.

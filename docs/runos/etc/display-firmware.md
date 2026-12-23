@@ -1,6 +1,6 @@
 # Firmware, NT6 and dynamic resolution
 
-RunOS presents a single VGA device (5255:0004) at slot 3, independent
+RunOS presents a single RunVBE Display Adapter (5255:0004) at slot 3, independent
 of disk contents. SeaBIOS and the VGA firmware provide boot display.
 The [S8 decision](../history/M1-T25-native.md#s8-standard-display)
 supersedes the [early board study](rage-pro-pci.md). Do not apply
@@ -8,9 +8,13 @@ its PCI identity, ROM, memory budget or inbox driver assumptions.
 
 ## Display contract
 
+RunVBE BIOS supplies the VBE extension. RunVBE NT is the NT5 miniport.
+Update the RunGuest Startup copy with the driver before reboot because
+the viewport service and mailslot share the new identity.
+
 RunOS owns the VGA handoff and VBE extension. The independent x86 guest
-kit contains the RunVid miniport, INF and RunGuest. Cross-build with CMake script mode
-using tools/runos/runvid.cmake from a private build slot. No driver object
+kit contains the RunVBE miniport, INF and RunGuest. Cross-build with CMake script mode
+using tools/runos/runvbe.cmake from a private build slot. No driver object
 links into the host. Keep low-level layouts in addon/common and NT
 interfaces in addon/winnt. Only Windows 2000 SP2 and XP SP3 were exercised.
 
@@ -26,7 +30,7 @@ interfaces in addon/winnt. Only Windows 2000 SP2 and XP SP3 were exercised.
   adapter only, OEM 4FF0h with BX 5256h reads the same mode table and
   preferred timing by ordinal without an ES:DI transfer buffer.
   Both paths set linear modes with 4F02h. Drawing bypasses BIOS calls.
-- The VBE 3 layout exposes 13 modes. RunVid offers XRGB8888 at
+- The VBE 3 layout exposes 13 modes. RunVBE offers XRGB8888 at
   640x480, 800x600, 1024x768, 1280x1024 and 1920x1080. A0000 and the
   linear mapping share the same pixels. 4F04h delegates VGA state
   to INT 10h 1Ch and validates extended state before restoring it.
@@ -69,26 +73,26 @@ before alignment. BAR0 capacity alone cannot guarantee a Setup mode.
 RunOS selects Adaptive at window creation. During drag the shared window
 anchors native pixels on screen and clips or exposes black at moving edges.
 At rest it centers surplus space on each axis and clips overflow at the
-right or bottom. Input follows the same rectangle. While RunVid has armed display notifications,
+right or bottom. Input follows the same rectangle. While RunVBE has armed display notifications,
 keep the window across NT5 text handoffs. A DOS viewport alone must
 not prevent switching back to Console. A settled request wakes Machine,
 which publishes
 the latest extent and asserts display INTA on IRQ11 when armed.
 BAR1 offset 12 reads active bit 31 and pending bit 30. Writes 0, 1
 and 2 mask, arm with initial synchronization and acknowledge respectively.
-RunVid queues a DPC and a passive worker. The worker sends the latest
+RunVBE queues a DPC and a passive worker. The worker sends the latest
 size to the local RunGuest mailslot. Before login or with an older
 helper it records the size in the registry. After the first successful
 delivery it clears that startup hint. RunGuest waits for messages,
 registry changes and exit without polling.
 
 Build the verification kit with `-DRUNOS_VERIFY_ADDON=ON` before
-`-P tools/runos/runvid.cmake`. Cold boot with the kit attached,
+`-P tools/runos/runvbe.cmake`. Cold boot with the kit attached,
 resize to 824 by 616 after login and run `A:\check.exe`. Require
 Viewport PASS for both installed files, the cleared hint and the
 actual desktop dimensions. The normal kit omits this probe.
 
-The host limits the settled client extent to 1920 by 1080. RunVid
+The host limits the settled client extent to 1920 by 1080. RunVBE
 and RunGuest clamp each axis to a minimum of 640 by 480. The driver
 keeps five VBE modes and offers up to two temporary 32-bit modes on
 RunOS. Preserve the active slot while defining the next one. Standard

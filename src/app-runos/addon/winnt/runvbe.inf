@@ -3,7 +3,7 @@ Signature="$Windows NT$"
 Class=Display
 ClassGUID={4D36E968-E325-11CE-BFC1-08002BE10318}
 Provider=%Vendor%
-DriverVer=12/20/2026,5.0.0.0
+DriverVer=12/22/2026,5.1.0.0
 
 [Manufacturer]
 %Vendor%=RunOS
@@ -18,23 +18,23 @@ DriverFiles=12
 1=%Vendor%,,,
 
 [SourceDisksFiles]
-runvid.sys=1
+runvbe.sys=1
 
 [Install]
 CopyFiles=DriverFiles
 
 [DriverFiles]
-runvid.sys
+runvbe.sys
 
 [Install.Services]
-AddService=runvid,0x00000002,Service
+AddService=runvbe,0x00000002,Service
 
 [Service]
 DisplayName=%Card%
 ServiceType=1
 StartType=1
 ErrorControl=1
-ServiceBinary=%12%\runvid.sys
+ServiceBinary=%12%\runvbe.sys
 LoadOrderGroup=Video
 
 [Install.SoftwareSettings]
@@ -50,4 +50,4 @@ HKR,,DefaultSettings.VRefresh,0x00010001,60
 
 [Strings]
 Vendor="RunOS"
-Card="RunOS Enhanced Display"
+Card="RunVBE Display Adapter"

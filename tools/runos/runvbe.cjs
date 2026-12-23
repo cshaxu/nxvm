@@ -15,7 +15,7 @@ image[24] = 18
 image[26] = 2
 image[38] = 0x29
 image.writeUInt32LE(0x32534f52, 39)
-image.write('RUNVID     FAT12   ', 43)
+image.write('RUNVBE     FAT12   ', 43)
 image.set([0xeb, 0x3c, 0x90])
 image.set([0xcd, 0x18], 62)
 image.writeUInt16LE(0xaa55, 510)
@@ -23,7 +23,7 @@ const fat = image.subarray(512, 5120)
 fat.set([0xf0, 0xff, 0xff])
 let cluster = 2
 let entry = 19 * 512
-const files = [['runvid', 'inf'], ['runvid', 'sys'], ['runguest', 'exe']]
+const files = [['runvbe', 'inf'], ['runvbe', 'sys'], ['runguest', 'exe']]
 if (process.argv[3] === '--check') files.push(['check', 'exe'])
 for (const [name, ext] of files) {
     const bytes = fs.readFileSync(dir + '/' + name + '.' + ext)
@@ -42,4 +42,4 @@ for (const [name, ext] of files) {
     }
 }
 image.set(fat, 5120)
-fs.writeFileSync(dir + '/runvid.img', image)
+fs.writeFileSync(dir + '/runvbe.img', image)

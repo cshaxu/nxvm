@@ -150,7 +150,7 @@ For pre-NT qualification run Node on test/app-runos/integration/product/qualify.
 
 ### Windows 2000 Professional SP2 OEM preview
 
-The current local ACPI samples already have RunVid installed. Put it beside runos.exe and the two pinned
+The current local ACPI samples already have RunVBE installed. Put it beside runos.exe and the two pinned
 firmware files. In the adjacent runos.ini use
 
 ```ini
@@ -168,27 +168,29 @@ The [previous Standard PC sample](history/M1-T23-xp.md#s16-installed-disk-mainte
 [desktop evidence](history/M1-T8-sp2.md) for the original installation.
 No Windows disk, installation source or credentials ship with the preview.
 
-### Optional RunVid for Windows 2000 and XP
+### Optional RunVBE for Windows 2000 and XP
 
 Fresh Setup uses VGA. VBE-aware clients can request linear modes.
-NT5 does not automatically install RunVid. Both maintained local samples already use RunVid and need no floppy. Keep the same PCI card and choose
+NT5 does not automatically install RunVBE. Both maintained local samples already use RunVBE and need no floppy. Keep the same PCI card and choose
 winxp_installed.vhd or win2k_installed.vhd in the example above.
 Build the optional disk from the repository root in CMD with the
 32-bit MinGW-w64 DDK toolchain, CMake and Node available.
 
 ```cmd
 cd build\current\runos
-cmake -P ..\..\..\tools\runos\runvid.cmake
+cmake -P ..\..\..\tools\runos\runvbe.cmake
 cd ..\..\..
 ```
 
-With RunOS stopped, put build/current/runos/runvid/runvid.img beside runos.exe.
+With RunOS stopped, put build/current/runos/runvbe/runvbe.img beside runos.exe.
 This adds a read-only A: on the next launch. Use Overlay for a trial.
 In the guest Device Manager select the VGA controller, Driver, Update Driver.
-Select the driver manually, Have Disk, A:\runvid.inf, RunOS Enhanced
-Display. The unsigned x86 miniport is only for this virtual machine.
+Select the driver manually, Have Disk, A:\runvbe.inf, RunVBE Display Adapter. The unsigned x86 miniport is only for this virtual machine.
 Never install it on the host. Restart Windows inside the same process.
-For optional resizing copy A:\runguest.exe to the current user's Startup
+When upgrading, stop the previous RunGuest by running it again before
+replacing the Startup copy. Clear its read-only file attribute if set.
+Use the matching driver and helper together. The service and viewport
+channel names changed in T26 S6. For optional resizing copy A:\runguest.exe to the current user's Startup
 folder and run it once, or sign in again. Both local installed samples
 already include it. Run it again to stop listening. Remove it from
 Startup to disable automatic launch.
@@ -199,7 +201,7 @@ within 640x480 to 1920x1080. Notifications are interrupt driven. No mode
 preference is saved. Without RunGuest the guest keeps its own resolution.
 No 3D acceleration or video overlay is implied.
 
-Shut down and remove runvid.img. For a trial on a stock disk, exiting discards the Overlay installation
+Shut down and remove runvbe.img. For a trial on a stock disk, exiting discards the Overlay installation
 and the next cold boot returns to the prior driver. Removing the floppy
 alone would not uninstall a driver saved to writable storage.
-Use the 3.0 kit for PCI 5255:0004. See [S8](history/M1-T25-native.md#s8-standard-display).
+Use the 5.1 kit for PCI 5255:0004. See [S8](history/M1-T25-native.md#s8-standard-display).

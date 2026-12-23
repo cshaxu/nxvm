@@ -95,7 +95,7 @@ lib_status runos_config_kit(lib_u8 **out)
 {
     lib_win32_wchar name[32768], *leaf;
     *out = LIB_NULL;
-    lib_status status = adjacent(name, L"runvid.img", &leaf);
+    lib_status status = adjacent(name, L"runvbe.img", &leaf);
     if (status != LIB_STATUS_OK) return status;
     lib_win32_handle file = lib_win32_create_file_w(name, LIB_WIN32_GENERIC_READ, LIB_WIN32_FILE_SHARE_READ,
         LIB_NULL, LIB_WIN32_OPEN_EXISTING, LIB_WIN32_FILE_ATTRIBUTE_NORMAL, LIB_NULL);

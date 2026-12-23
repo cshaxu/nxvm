@@ -226,7 +226,7 @@ info:
     jne .pointers
     mov ax,[cs:pm_info+16]
 .pointers:
-    mov word [es:di+6],brand
+    mov word [es:di+6],oem_name
     mov [es:di+8],ax
     mov word [es:di+14],numbers
     mov [es:di+16],ax
@@ -943,8 +943,9 @@ last_timing:
     dw 640,480,2518
     db 128,160,0x20,224,45,0x10,16,96,0xa2,0,0x52,0x0e,0x11,0,0,0x18
 
+oem_name db 'RunVBE BIOS',0
 brand db 'RunOS',0
-product db 'RunVid Linear',0
+product db 'RunVBE Display Adapter',0
 revision db '3.0',0
 %macro modes 0
     mode 0x101,640,480,8

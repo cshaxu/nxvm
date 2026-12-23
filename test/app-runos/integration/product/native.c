@@ -492,7 +492,7 @@ static DWORD boot_sp2(HANDLE input, HANDLE process)
         }
         HDC dc = GetDC(guest_window);
         if (!dc) return ERROR_INVALID_HANDLE;
-        /* Standard SP2 VGA boot. Observe a growing blue bar before RunVid takeover. */
+        /* Standard SP2 VGA boot. Observe a growing blue bar before RunVBE takeover. */
         if (progress >= 0 && client_size(640, 480)) {
             int count = 0;
             for (int x = 277; x < 437; x += 9)

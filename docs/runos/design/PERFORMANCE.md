@@ -169,7 +169,7 @@ admits each T separately.
    Compare equal pixel work, GDI fills and copies, text scrolling,
    window motion and mode changes. Report distinct paints/s, frame
    p95/p99, input-to-paint p95, CPU, exits and bytes copied. Separate
-   fallback and RunVid controls. Recheck IDE throughput, IRQ service,
+   fallback and RunVBE controls. Recheck IDE throughput, IRQ service,
    input tails and idle during and after mixed work. Keep the display,
    input and idle [challenges](#challenge-scorecard) for each guest.
 10. **Windows 2000 and XP optimization.** Rank measured costs per guest.

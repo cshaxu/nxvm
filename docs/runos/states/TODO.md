@@ -28,7 +28,7 @@
 
 - **Guest time delivery.** [S14](../history/M1-T23-xp.md#s14-automatic-service-shutdown) measured Windows ticks lagging Machine time. [S15](../history/M1-T23-xp.md#s15-guest-clock-delivery) restored near-real-time progress in the observed interval. If lag returns, trace PIT edges, PIC acknowledgement and WHP return latency across active and halted states. Verify actual guest time, idle cost, early shutdown and settled shutdown without changing service policy.
 
-- **SP2 ACPI follow-up.** [T22](../history/M1-T22-acpi.md#s1-takeover-evidence) observed a stale VGA logo during shutdown. Trace scanout at RunVid release. Recheck idle, input and resume latency in paired performance work. Capture first VP failure if the PCI reset or guest-linear timeout recurs.
+- **SP2 ACPI follow-up.** [T22](../history/M1-T22-acpi.md#s1-takeover-evidence) observed a stale VGA logo during shutdown. Trace scanout at RunVBE release. Recheck idle, input and resume latency in paired performance work. Capture first VP failure if the PCI reset or guest-linear timeout recurs.
 
 ## T25 display follow-up
 

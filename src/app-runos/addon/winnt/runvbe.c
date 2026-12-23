@@ -69,7 +69,7 @@ static BOOLEAN query(transfer *t, ULONG function, ULONG bx, ULONG cx, ULONG size
         !t->bios.Int10ReadMemory(ctx, t->seg, t->off, t->bytes, size);
 }
 
-static void define_mode(adapter *card, ULONG i, const runvid_mode *m)
+static void define_mode(adapter *card, ULONG i, const runvbe_mode *m)
 {
     card->numbers[i] = m->number;
     card->modes[i] = (VIDEO_MODE_INFORMATION){
@@ -85,10 +85,10 @@ static BOOLEAN enumerate(adapter *card, transfer *t)
     PVOID ctx = t->bios.Context;
     UCHAR signature[] = {'V','B','E','2'};
     if (t->bios.Int10WriteMemory(ctx, t->seg, t->off, signature, 4) ||
-        !query(t, 0x4f00, 0, 0, 512) || runvid_dword(t->bytes) != 0x41534556) return FALSE;
-    USHORT version = runvid_word(t->bytes + 4);
-    USHORT seg = runvid_word(t->bytes + 16), off = runvid_word(t->bytes + 14);
-    ULONG capacity = (ULONG)runvid_word(t->bytes + 18) << 16;
+        !query(t, 0x4f00, 0, 0, 512) || runvbe_dword(t->bytes) != 0x41534556) return FALSE;
+    USHORT version = runvbe_word(t->bytes + 4);
+    USHORT seg = runvbe_word(t->bytes + 16), off = runvbe_word(t->bytes + 14);
+    ULONG capacity = (ULONG)runvbe_word(t->bytes + 18) << 16;
     if (version < 0x200 || !capacity || capacity > card->capacity) return FALSE;
     /* A controller may embed the mode list inside its return buffer. */
     USHORT list[256];
@@ -103,9 +103,9 @@ static BOOLEAN enumerate(adapter *card, transfer *t)
     card->capacity = capacity;
     card->count = 0;
     for (ULONG i = 0; i < n && card->count < limit; ++i) {
-        runvid_mode m;
+        runvbe_mode m;
         if (query(t, 0x4f01, 0, list[i], 256) &&
-            runvid_describe(&m, list[i], t->bytes, version, capacity) &&
+            runvbe_describe(&m, list[i], t->bytes, version, capacity) &&
             m.base == card->pixels.LowPart) define_mode(card, card->count++, &m);
     }
     return card->count != 0;
@@ -117,7 +117,7 @@ static void preference(adapter *card, transfer *t, ULONG x, ULONG y)
         UCHAR sum = 0;
         for (ULONG i = 0; i < 128; ++i) sum += t->bytes[i];
         const UCHAR *timing = t->bytes + 54;
-        if (!sum && runvid_word(timing)) {
+        if (!sum && runvbe_word(timing)) {
             x = timing[2] | ((timing[4] & 240) << 4);
             y = timing[5] | ((timing[7] & 240) << 4);
         }
@@ -144,7 +144,7 @@ static BOOLEAN register_modes(adapter *card)
         if ((regs.Ecx >> 24) != 32) continue;
         USHORT x = regs.Ecx & 4095, y = (regs.Ecx >> 12) & 4095;
         if (!x || !y || (ULONG)x * y * 4 > card->capacity) return FALSE;
-        runvid_mode mode = {(USHORT)regs.Ebx, x, y, (USHORT)(x * 4), regs.Edx};
+        runvbe_mode mode = {(USHORT)regs.Ebx, x, y, (USHORT)(x * 4), regs.Edx};
         define_mode(card, card->count++, &mode);
         timing = regs.Edi;
     }
@@ -178,7 +178,7 @@ static VOID NTAPI viewport_dpc(PVOID context, PVOID unused)
 {
     adapter *card = context;
     const ULONG hint = VideoPortReadPortUlong(card->hint + 3);
-    runvid_notify((hint & 0x80000000u) ? hint & 0x3fffffffu : 0);
+    runvbe_notify((hint & 0x80000000u) ? hint & 0x3fffffffu : 0);
 }
 
 static BOOLEAN NTAPI interrupt(PVOID context)
@@ -218,7 +218,7 @@ static VP_STATUS map_pixels(adapter *card, PVIDEO_REQUEST_PACKET request)
 
     if (info.VideoRamBase) return ERROR_INVALID_PARAMETER;
     if (!card->views) {
-        card->surface = runvid_map_ram(card->pixels, info.VideoRamLength, card->coherent);
+        card->surface = runvbe_map_ram(card->pixels, info.VideoRamLength, card->coherent);
         if (!card->surface) return ERROR_NOT_ENOUGH_MEMORY;
     }
     ++card->views;
@@ -237,13 +237,13 @@ static void offer_viewport(adapter *card)
     if (!card->hint) return;
     ULONG hint = VideoPortReadPortUlong(card->hint + 3);
     if (!(hint & 0x80000000u)) return;
-    ULONG size = runvid_size(hint & 0x3fffffffu);
+    ULONG size = runvbe_size(hint & 0x3fffffffu);
     USHORT x = (USHORT)size, y = size >> 16;
     for (ULONG i = 0; i < card->count; ++i)
         if (card->modes[i].VisScreenWidth == x && card->modes[i].VisScreenHeight == y)
             return;
     ULONG slot = card->standard + (card->current == card->standard);
-    runvid_mode custom = {0, x, y, (USHORT)(x * 4), card->pixels.LowPart};
+    runvbe_mode custom = {0, x, y, (USHORT)(x * 4), card->pixels.LowPart};
     define_mode(card, slot, &custom);
     if (slot == card->count) ++card->count;
 }
@@ -303,7 +303,7 @@ static VP_STATUS dispatch(adapter *card, PVIDEO_REQUEST_PACKET request)
         PVOID base = ((PVIDEO_MEMORY)request->InputBuffer)->RequestedVirtualAddress;
         if (!card->views || base != card->surface) return ERROR_INVALID_PARAMETER;
         if (!--card->views) {
-            runvid_unmap_ram(base, card->capacity);
+            runvbe_unmap_ram(base, card->capacity);
             card->surface = NULL;
         }
         return NO_ERROR;
@@ -346,7 +346,7 @@ ULONG NTAPI DriverEntry(PVOID first, PVOID second)
     hw.HwDeviceExtensionSize = sizeof(adapter);
     hw.HwFindAdapter = find_adapter;
     hw.HwInitialize = initialize;
-    runvid_attach(first);
+    runvbe_attach(first);
     hw.HwInterrupt = interrupt;
     hw.HwStartIO = start_io;
     hw.HwResetHw = reset;

@@ -126,7 +126,7 @@ S11 XP 11.826 s and SP2 14.971 s remain single observations. S12 confirmed XP S5
 
 Allocate numbers at admission.
 
-Closed T26 [NT5 hardware recognition](../history/M1-T26-devices-proposal.md#nt5-hardware-recognition) — zero unknown devices and verified operation with RunVid on Windows 2000 SP2 and XP SP3 before performance qualification.
+Closed T26 [NT5 hardware recognition](../history/M1-T26-devices-proposal.md#nt5-hardware-recognition) — zero unknown devices and verified operation with RunVBE on Windows 2000 SP2 and XP SP3 before performance qualification.
 
 1. Windows 2000 and XP — paired performance trials and measured fixes. Include XP first input and SP2 APIC costs. Track [S11 residuals](../history/M1-T24-execution.md#s11-disposition).
 2. M1 acceptance — cross-guest stability, regressions, audit and delivery.

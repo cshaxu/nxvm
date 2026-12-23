@@ -11,7 +11,7 @@ static volatile LONG pending;
  * only for this write so a login or helper restart needs no cleanup. */
 static BOOLEAN deliver(LONG size)
 {
-    UNICODE_STRING path = RTL_CONSTANT_STRING(L"\\Device\\Mailslot\\RunVid.Viewport");
+    UNICODE_STRING path = RTL_CONSTANT_STRING(L"\\Device\\Mailslot\\RunVBE.Viewport");
     OBJECT_ATTRIBUTES attributes;
     IO_STATUS_BLOCK result;
     HANDLE file;
@@ -26,7 +26,7 @@ static BOOLEAN deliver(LONG size)
 /* Remember the last size before login and serve older registry listeners. */
 static VOID remember(LONG size)
 {
-    UNICODE_STRING path = RTL_CONSTANT_STRING(L"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\RunVid\\Viewport");
+    UNICODE_STRING path = RTL_CONSTANT_STRING(L"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\RunVBE\\Viewport");
     UNICODE_STRING name = RTL_CONSTANT_STRING(L"Size");
     OBJECT_ATTRIBUTES attributes;
     HANDLE key;
@@ -59,12 +59,12 @@ static VOID NTAPI publish(PDEVICE_OBJECT device, PVOID context)
     } while (latest != size && !InterlockedExchange(&pending, 1));
 }
 
-VOID runvid_attach(PVOID object)
+VOID runvbe_attach(PVOID object)
 {
     driver = object;
 }
 
-BOOLEAN runvid_notify(ULONG size)
+BOOLEAN runvbe_notify(ULONG size)
 {
     InterlockedExchange(&latest, (LONG)size);
     if (InterlockedExchange(&pending, 1)) return TRUE;

@@ -4,7 +4,7 @@
 
 static LONG resize(DWORD size)
 {
-    size = runvid_size(size);
+    size = runvbe_size(size);
     DEVMODEW mode = {.dmSize = sizeof(mode)};
     if (!EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &mode))
         return DISP_CHANGE_FAILED;
@@ -51,7 +51,7 @@ static HANDLE open_slot(void)
         !AddAccessAllowedAce(&access.acl, ACL_REVISION, GENERIC_WRITE, &system) ||
         !InitializeSecurityDescriptor(&sd, SECURITY_DESCRIPTOR_REVISION) ||
         !SetSecurityDescriptorDacl(&sd, TRUE, &access.acl, FALSE)) return INVALID_HANDLE_VALUE;
-    return CreateMailslotW(L"\\\\.\\mailslot\\RunVid.Viewport", sizeof(DWORD),
+    return CreateMailslotW(L"\\\\.\\mailslot\\RunVBE.Viewport", sizeof(DWORD),
         MAILSLOT_WAIT_FOREVER, &attributes);
 }
 
@@ -107,7 +107,7 @@ void WINAPI start(void)
         ExitProcess(0);
     }
     HKEY key;
-    LONG rc = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Services\\RunVid\\Viewport", 0, KEY_READ, &key);
+    LONG rc = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Services\\RunVBE\\Viewport", 0, KEY_READ, &key);
     if (rc) ExitProcess(rc);
     HANDLE slot = open_slot();
     ExitProcess(slot == INVALID_HANDLE_VALUE ? GetLastError() : follow(key, slot, stop));
