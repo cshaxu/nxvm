@@ -159,7 +159,7 @@ the usual P budget. No re-opening S1 or S2.
 | Admission | RunOS scope and actual affected products | Record baseline, forms, all impacted packages and tool changes. No unrelated integrations. |
 | Shared contract and consumers | Base unit, Soft and WHP call sites, include and checker changes, manifests | Both consumers land with the common definition. No duplicate path. Pure tests below and existing owner tests. |
 | Receiver deliveries | Separate commits by actual product owner | Verify emitted variants, exact hashes, same consumer object link parity and runnable RunOS preview. |
-| Exit | RunOS evidence and seven-gate review | Record graph selection, coverage, complexity, timing, failures, release and remote. Stop on regressions. |
+| Exit | RunOS evidence and eight-gate review | Record graph selection, coverage, complexity, timing, failures, release and remote. Stop on regressions. |
 
 ### Verification matrix
 

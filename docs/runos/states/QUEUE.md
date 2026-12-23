@@ -29,7 +29,7 @@ all RunOS integrations even for shared changes. Keep Windows shared
 builds, delivery, units and mandatory checks. Do not claim other
 products' integration coverage.
 
-At T closure apply the [seven gates](../../rules/CODING.md#seven-review-gates)
+At T closure apply the [eight gates](../../rules/CODING.md#eight-review-gates)
 once to the cumulative result, including performance.
 
 ## M0 diskless PC

@@ -17,7 +17,7 @@ For product work read [Goal](design/GOAL.md), [Architecture](design/ARCHITECTURE
 and [coding rules](../rules/CODING.md). Read the [source policy](etc/operations/policy/source-policy.md)
 before research, media or imports. Follow the [five-disk execution rule](etc/operations/policy/source-policy.md#local-test-disks) for every test round.
 
-Read the [seven review gates](../rules/CODING.md#seven-review-gates),
+Read the [eight review gates](../rules/CODING.md#eight-review-gates),
 [verification tiers](../rules/EXECUTION.md#verification-tiers) and
 [performance plan](design/PERFORMANCE.md) for task acceptance. Review
 [hardware research](etc/hardware.md), [shared dependencies](etc/components.md)

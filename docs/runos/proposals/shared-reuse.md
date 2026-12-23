@@ -12,7 +12,7 @@ each implementation delivery to a tested change and its evidence.
 Select the [verification tier](../../rules/EXECUTION.md#verification-tiers)
 for the affected consumers. Apply the [RunOS exit scope](../states/QUEUE.md)
 and preserve the required functional checks for other consumers. At T closure
-audit the cumulative result under the [seven gates](../../rules/CODING.md#seven-review-gates).
+audit the cumulative result under the [eight gates](../../rules/CODING.md#eight-review-gates).
 Specify the workload, source-to-test map, non-overlapping
 commands and time limits before execution.
 Run each stage's required gates before advancing. Keep review and

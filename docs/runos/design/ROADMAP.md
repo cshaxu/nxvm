@@ -93,7 +93,7 @@ separate graphical progress from idle cost. Recheck the legacy profile at each e
    Isolate bottlenecks, remeasure fixes and publish remaining limits.
 13. **[T29 M1 acceptance](../history/M1-T29-acceptance.md).** Recheck DOS and both Windows profiles, stability,
    timekeeping, controls, disk integrity and recovery. Reconcile evidence
-   and all seven review gates, verify the manual preview and document gaps.
+   and all eight review gates, verify the manual preview and document gaps.
    Block closure on missing required guest checks or unexplained regressions.
 
 ## M2 — Vista and Windows 7

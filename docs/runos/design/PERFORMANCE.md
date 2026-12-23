@@ -182,7 +182,7 @@ admits each T separately.
    profiles with DOS, Windows 2000 and XP controls. Recheck stability,
    clock drift, suspend or scheduling gaps, resets, shutdown and disk
    persistence. Report before/after results, known limits and remaining
-   work with the seven-gate review.
+   work with the eight-gate review.
 
 ### VGA access trials
 
