@@ -30,7 +30,7 @@ function media(owner, once) {
     const root = path.resolve('../nxvm-assets', folders[owner] || 'media-nxvm');
     const files = [];
     if (owner === 'runos') {
-        files.push('assets/runos/dos.vhd', 'assets/runos/win2k_installed.vhd',
+        files.push('assets/runos/media/dos.vhd', 'assets/runos/media/win2k_installed.vhd',
             'assets/runos/bios.bin', 'assets/runos/vgabios-isavga.bin');
     } else if (fs.existsSync(root)) {
         for (const name of fs.readdirSync(root, { recursive: true })) {
