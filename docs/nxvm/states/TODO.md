@@ -82,4 +82,5 @@ dirty handoff with a real App. Diagnostic link observation stays test-only.
   not runtime support proof. Admit POSIX runtime validation when an approved
   environment exists; no WSL installation is implied.
 
-- [ ] **Directory scan race (Medium).** During [T608](../history/M5-T608-viewport.md#s1-closure), repository.build-environment created its ordinary scratch while repository.build-cleanup compared two directory listings. Isolate concurrent root mutations without weakening link rejection. Original negative passed on scoped resume.
+- [ ] **Directory scan race (Medium).** During [T608](../history/M5-T608-viewport.md#s1-closure), repository.build-environment created its ordinary scratch while repository.build-cleanup compared two directory listings. Isolate concurrent root mutations without weakening link rejection. Original negative passed on scoped resume. Recurred in [S10](../history/M5-T608-viewport.md#s10-platform-and-window-ownership) at 7bab16e0.
+- [ ] **Headless supervision PID handoff (Medium).** f71ec11a reported PID zero. File existence can precede PID contents. Confirm with the producer and publish a complete marker atomically while keeping the process termination assertions. Unchanged check passed on resume and final qualification.

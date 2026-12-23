@@ -73,26 +73,7 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-### M5 T608 S10 platform and window ownership
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Corrective after T608 S9 f1e2666f5. Owner priority ahead of pending candidates. |
-| Admission And Approval | Owner approved exact peer synchronization after RunOS T25 closure. |
-| Objective | P1 admission, P2 Shared snapshot, P3 pin, receiver changes by owner, delivery and evidence. |
-| Non-goals | No local patches inside the eight roots, unrelated features or Linux builds. |
-| Reference Baseline | 281e035d9 and [S9](../history/M5-T608-viewport.md#s9-peer-contract-refresh). |
-| Candidate Proposal | [Viewport contract](../history/M5-T608-viewport-proposal.md). |
-| Files And ABI Surface | SoftPC main e6645bad2d6f30c47a376dd0db6b09e8cb1ddc42. Matched source and tests for Lib, Emulator, Debug and IBM PC. Rebuild receivers of publisher, viewport, storage and input contracts. |
-| Applicable Rules | [Guide](../README.md), contributing, execution, architecture, coding, documentation and source policy. |
-| Verification | Tree and manifest equality, receiver sweep, Windows full dual width and all default integrations. |
-| Expected Markers | Console binding, input, frame ownership, PCM lifecycle, storage and product checks. |
-| Asset Needs | Existing media only. Stable slots and 275 GiB free floor. |
-| Reporting Requirements | Seven checks, tree identities, timing, receipts, cleanup and verified remote. |
-| Stop Conditions | Incompatible contract, unreviewed drift, space pressure or failed verification. |
-| Exit Criteria | 17 releases and RunOS preview verified, audit delivered and clean master. |
-| Original Owner Request | Audit and import the latest eight SoftPC roots verbatim. |
-| Similar-Issue Sweep | Native platform adapters, consumers, test doubles, registrations and manifests. |.
+None.
 
 ## Status
 
@@ -123,7 +104,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
-| T608 | [S9 synchronized](../history/M5-T608-viewport.md#s9-peer-contract-refresh). [S8 synchronized](../history/M5-T608-viewport.md#s8-ui-selection-and-fullscreen). [S7 synchronized](../history/M5-T608-viewport.md#s7-anchored-adaptive). [S6 synchronized](../history/M5-T608-viewport.md#s6-base-and-window-policy). [S5 synchronized](../history/M5-T608-viewport.md#s5-peer-types-refresh). [S4 synchronized](../history/M5-T608-viewport.md#s4-peer-refresh-and-native-adaptive-painting). [S3 audit held import](../history/M5-T608-viewport.md#s3-peer-compatibility-audit). [S2 synchronized](../history/M5-T608-viewport.md#s2-closure). [Shared viewport](../history/M5-T608-viewport.md#s1-closure) closed through S1. Full Windows delivery accepted at 0ae5c5ec1. |
+| T608 | [S10 synchronized](../history/M5-T608-viewport.md#s10-platform-and-window-ownership). [S9 synchronized](../history/M5-T608-viewport.md#s9-peer-contract-refresh). [S8 synchronized](../history/M5-T608-viewport.md#s8-ui-selection-and-fullscreen). [S7 synchronized](../history/M5-T608-viewport.md#s7-anchored-adaptive). [S6 synchronized](../history/M5-T608-viewport.md#s6-base-and-window-policy). [S5 synchronized](../history/M5-T608-viewport.md#s5-peer-types-refresh). [S4 synchronized](../history/M5-T608-viewport.md#s4-peer-refresh-and-native-adaptive-painting). [S3 audit held import](../history/M5-T608-viewport.md#s3-peer-compatibility-audit). [S2 synchronized](../history/M5-T608-viewport.md#s2-closure). [Shared viewport](../history/M5-T608-viewport.md#s1-closure) closed through S1. Full Windows delivery accepted at 0ae5c5ec1. |
 | T607 | [Stable workspaces](../history/M5-T607-workspaces.md#s1-closure) closed after joint Windows delivery. |
 | T605 | [T605 closure](../history/M5-T605-app-workloads.md#owner-closure) after S8 P8 ab35b113e. Includes the [S5 allocation correction](../history/M5-T605-portable-tests.md). 17 releases plus preview. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |

@@ -639,3 +639,85 @@ match the peer. The earlier S7 hotkey description is superseded.
 | assets/myraidenii/myraidenii_0_0_0007_x86.exe | 17723717a98cb2610dfbc8ef09c9a4fa343904c079db2f3fbbbf51a5e6bc04bf |
 | assets/my5160/my5160_0_5_0600_x86.exe | 54e3159f8cb86fa84cf43e9fced483b6c2f63e248a3c90d35d7a88333cc0b092 |
 | assets/my5170/my5170_0_5_0600_x86.exe | 2c554e83b4cd3216f2b853c21d8ef99c6db7302eb06b5c6ab98002c4086ad762 |
+
+## S10 platform and window ownership
+
+P1 3a0ae9321 admitted the corrective refresh after 281e035d9. Shared P2
+4f51dac74 imports SoftPC main e6645bad2d6f30c47a376dd0db6b09e8cb1ddc42
+from 50c38280. P3 9a9615d54 records the [pin](../../../tools/nxvm/shared_baseline.json).
+Seven roots changed, IBM PC tests already matched. All eight Git trees
+and 339 manifest entries verified. No receiver edits inside the snapshot.
+RunOS Td 874baad07 separately cleared the closed T25 active selector.
+
+- Validation. Readers follow the count-before-buffer contract and close
+  through the owning handle. No adapter revalidates the shared API.
+- Layering. Machine takes publisher output. PC conversion depends on
+  event types and frame operations, with negative checks for window,
+  console and publisher access. Native window work stays in Lib.
+- Reuse. Product fixtures bind real publishers, including UI exchanges.
+  Hotkeys pass the binding and release policy together.
+- Complexity. No alternate dispatch or duplicate exchange. RunOS retains
+  one explicit previous image because a writer lease ends at callback return.
+- Readability. Storage ownership and test lifetimes are explicit.
+  Reading a published frame for assertions belongs to the fixture.
+- Performance. RunOS pays one visible image copy on changed linear frames
+  (7.91 MiB at 1920x1080), none on unchanged images. No runtime speed claim.
+  Peer delta +3052/-2433 including tests and manifests. RunOS production
+  +52/-61 and tests +33/-10. Preview 777784 bytes, up 4956.
+- Coverage. Matched source and tests, Windows dual width, default App
+  integrations, platform checks and independent component verification.
+  No Linux builds or guest changes.
+
+Earlier receipts retained. Build a45d2726 exposed stale reader calls,
+e4d741b5 missing direct link dependencies. Build 8f900a55 and publication
+8098d319 passed. Tests 7bab16e0 hit the known cleanup listing race,
+f71ec11a passed that check and reported a live descendant with PID zero.
+The fixture can read an empty PID file before the writer finishes.
+ce6ed692 passed the unchanged supervision check but rejected the new
+event header. Align PC dependencies, verifier and negative probes with
+the actual split. Build 86d57774 took 47.451 s, publication 7d4d14ce
+5.819 s. The publication change correctly invalidated prior test evidence.
+Test e1d75b75 exposed overlapping run and reset failure fixtures sharing
+one publisher. Two teardown paths disposed the same exchange. Each now
+passes its own publisher through bind and release without serializing
+the cases. Rebuild required by the changed fixture contract.
+
+Final Windows run-f090f560-898b-44cf-aed9-5ceeae948718 on four slots
+passed in 213.688 s. Build 31.979, discovery 1.319, publication 0.320,
+tests 170.275 s. 172 batches, 1293 unit, 164 integration and 24
+governance executions plus 82 equivalent cases. 1563 covered.
+Both runner-error-propagation cases passed (x64 1.22 s, x86 0.17 s).
+Publication run-64ef6e82-c6dc-4306-a724-a0f0136e6bc1. All 17 official
+Windows outputs and RunOS preview matched the receipt. Final handoff
+run-18034fc0-40f5-454b-a9ba-28ff7ae8b367 verified at origin/master.
+No active leases or VHD files found in current slots. Removed five
+reviewed obsolete T25 outputs (9940894 bytes). Kept persistent Ninja
+and compiler caches, receipts and selected evidence. No compression.
+Post-handoff free space 280.37 GiB. Spot checks only.
+
+- 4a0d35575 Shared M5 T608 S10 P4: Migrate PC storage and presentation fixtures to publisher ownership
+- 201a53215 NXVM M5 T608 S10 P5: Bind PC receivers to the new frame and storage contracts and publish Windows builds
+- 1ef2c2fda MyNES M5 T608 S10 P6: Bind publishers and storage handles and publish both widths
+- 33fdc3338 MyRaidenII M5 T608 S10 P7: Bind capture and hotkey contracts and publish both widths
+- 87f90e116 runos M5 T608 S10 P8: Own scanout comparisons across publisher transitions and publish preview
+
+| Windows output | SHA-256 |
+| --- | --- |
+| assets/nxvm/nxvm_0_5_0600_x64.exe | bcb13f4a4ea6a0272d927655bb5e56454dca4cd9754eb25fe6c7d13bbd694f43 |
+| assets/nxvm/nxvm_0_5_0600_whp.exe | 16299d7ac48abd154e481bdf2826ea99c7bb1eba2355fbfc7244f98fc2dd47d3 |
+| assets/mypc110/mypc110_x64.exe | 651abbc35217b25aa0cf3a7070a1bb594e58f47a6a4f41204a2f1996cd94c280 |
+| assets/mypc110/mypc110_whp.exe | c6629b4132a474ddff503322136f72d297339a9a464f544e18a68fb4e73e4f6d |
+| assets/myob300/myob300_0_5_0600_x64.exe | eed5b82d580cc9974a977f1822b2dec3fc5dd9be5b516cb2685ae14dd56f2f36 |
+| assets/myob300/myob300_0_5_0600_whp.exe | 2be817a81cd17289c5dc93471308e1c167fc8facc1b336951974134afe22b3a3 |
+| assets/mynes/mynes_0_0_0044_x64.exe | 9e2de9495f48acd4be73fa4c1c063af3eaadccc8ca7e9241388f80ebbf97e54c |
+| assets/myraidenii/myraidenii_0_0_0007_x64.exe | e3c1a877e29ba8a47b4a2b12aced89b2eb229a1f505790f0f409da6960f3e734 |
+| assets/my5160/my5160_0_5_0600_x64.exe | b0d7ac4a8bdf88274f0ddcd9ec33695db40b7cd792bcff9fa32298238fe31684 |
+| assets/my5170/my5170_0_5_0600_x64.exe | 7333e95235e4cfa76976cfcf3953ec8ade268279a86a680fc9a9aaeeee0e11b2 |
+| assets/runos/runos.exe | 426a38d3485100380e601e06b1a73e3d20c674a4d72866ea59f75aa9c49a8758 |
+| assets/nxvm/nxvm_0_5_0600_x86.exe | 8bd788c76deacd95330a545d69ff9e4c3ecb673dd3c42945eac095dc7b05f5e8 |
+| assets/mypc110/mypc110_x86.exe | 4750e10cc1cd942185909252893621693bef0af77e78ec87c39b43fda8e25ff6 |
+| assets/myob300/myob300_0_5_0600_x86.exe | c50dc641c81a82aeb901e7e25ba632c90c6a2c79101df21e64ed62ee0f1fadad |
+| assets/mynes/mynes_0_0_0044_x86.exe | e95a7b4607cef390baf2acf565e6c6c14f1591252345e22f225d46c297c6b98a |
+| assets/myraidenii/myraidenii_0_0_0007_x86.exe | 8d2510d06eff838bb2ddbe2d0e639b5366b13a0d16f2c961b06bc2c9156fa119 |
+| assets/my5160/my5160_0_5_0600_x86.exe | fbe7e1579ba1b36d67e78cf83696064dfae5fc72860d01b9e95504c05d289e9a |
+| assets/my5170/my5170_0_5_0600_x86.exe | d18dd60ca11f0f1fc7e5edbe2db1dd698f56f9cdc24a2c8dad17c098efdc6898 |
