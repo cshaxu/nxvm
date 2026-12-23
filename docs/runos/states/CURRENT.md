@@ -78,6 +78,17 @@ structure, links and whitespace required before push.
 
 ## Active packet
 
+### M1 T25 S27 notification delivery
+
+Identifier Mode: Continuing after cb0f0c84c. Owner resumes S27 and S28.
+P1 admit, instrument delivery in installed Overlay, repair proven causes,
+verify both guests and publish affected artifacts, record decision.
+Follow S24 authorities and S25 timings. Isolate queue, registry and
+desktop work. No polling, unsafe lifetime, frozen changes, control,
+Linux or unrelated integration. Use S17 slot limits, five disks and
+275 GiB free minimum. No persistent diagnostic or disk changes.
+Retain S26 holds. S28 handles boot failures and historical targets.
+
 ### M1 T25 S26 release decision
 
 [Decision](../history/M1-T25-native.md#s26-release-decision) HOLD. S8 XP Start, first failure attribution, notification latency and display evidence still open. T25 remains active.
