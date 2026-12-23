@@ -169,7 +169,7 @@ org 100h
     int 0x10
     cmp dx,255
     jne failed
-    ; Check every advertised linear mode against its pitch and color layout.
+    ; Exercise both access methods for every advertised geometry.
     mov si,modes
     mov bp,13
 .next:
@@ -210,6 +210,30 @@ org 100h
     jne failed
     cmp al,[di+53]
     jne failed
+    mov bx,cx
+    or bx,0x8000
+    mov ax,0x4f02
+    call vbe
+    mov ax,0x4f03
+    call vbe
+    cmp bx,cx
+    jne failed
+    cmp dword [di+12],0
+    je failed
+    mov ax,0x4f05
+    xor bx,bx
+    mov dx,1
+    call far [di+12]
+    cmp ax,0x4f
+    jne failed
+    mov ax,0x4f05
+    mov bh,1
+    xor dx,dx
+    call far [di+12]
+    cmp ax,0x4f
+    jne failed
+    cmp dx,1
+    jne failed
     or cx,0x4000
     mov bx,cx
     mov ax,0x4f02
@@ -217,6 +241,11 @@ org 100h
     mov ax,0x4f03
     int 0x10
     cmp bx,cx
+    jne failed
+    mov ax,0x4f05
+    xor bx,bx
+    int 0x10
+    cmp ax,0x034f
     jne failed
     mov ax,0x4f06
     mov bl,1
@@ -388,12 +417,18 @@ org 100h
     mov ax,0x4f0a
     xor bx,bx
     call vbe
-    mov [compat],di
+    cmp cx,0x1000
+    ja failed
     push ds
     push es
     pop ds
     push cs
     pop es
+    ; The 4F0A block must remain callable outside the copied BIOS image.
+    mov si,di
+    mov di,compat
+    cld
+    rep movsb
     xor si,si
     mov di,rom
     mov cx,4096
@@ -409,15 +444,38 @@ org 100h
     jb .search
     jmp failed
 .found:
+    xor ax,ax
+    mov bx,si
+    mov cx,20
+.checksum:
+    add al,[bx]
+    inc bx
+    loop .checksum
+    test al,al
+    jnz failed
     mov ax,[si+4]
     mov [pmcall],ax
     mov ax,[si+6]
     mov [pminit],ax
+    mov word [si+8],40
+    mov word [si+10],48
+    mov word [si+12],56
+    mov word [si+14],64
     mov word [si+16],32
     mov byte [si+18],1
     xor eax,eax
     mov ax,cs
     shl eax,4
+    lea edx,[eax+0x6000]
+    mov [bda+2],dx
+    shr edx,16
+    mov [bda+4],dl
+    mov di,0x6000
+    mov cx,0x300
+    push eax
+    xor ax,ax
+    rep stosw
+    pop eax
     add eax,rom
     mov [code16+2],ax
     mov [alias+2],ax
@@ -457,10 +515,18 @@ gdt:
     dq 0, 0x00cf9a000000ffff, 0x00cf92000000ffff
 code16 dq 0x00009a0000001fff
 alias dq 0x0000920000001fff
+bda dq 0x00009200000005ff
+    dq 0x0000920a0000ffff,0x0000920b0000ffff,0x0000920b80007fff
 gdtr:
-    dw 39
+    dw gdtr-gdt-1
     dd 0
 bits 32
+%macro invoke 1
+    mov ax,%1
+    call word far [ds:ebp+pmcall]
+    cmp ax,0x4f
+    jne idle
+%endmacro
 flat:
     mov ax,16
     mov ds,ax
@@ -479,29 +545,31 @@ flat:
     mov ax,32
     mov es,ax
     mov di,0x1e00
-    mov ax,0x4f00
-    call word far [ds:ebp+pmcall]
-    cmp ax,0x4f
-    jne idle
+    invoke 0x4f00
     cmp word [es:di+16],32
     jne idle
     mov di,[es:di+14]
     cmp word [es:di],0x101
     jne idle
-    movzx esi,word [ds:ebp+compat]
-    lea esi,[esi+ebp+rom]
+    mov di,0x1e00
+    mov cx,0x141
+    invoke 0x4f01
+    cmp dword [es:di+12],0
+    jne idle
+    mov eax,[ds:ebp+buffer+40]
+    cmp [es:di+40],eax
+    jne idle
+    mov bx,1
+    invoke 0x4f06
+    cmp bx,3328
+    jne idle
+    lea esi,[ebp+compat]
     mov bx,0x1e00
     mov cx,8
     mov dl,1
-    mov ax,0x4f04
-    call word far [ds:ebp+pmcall]
-    cmp ax,0x4f
-    jne idle
+    invoke 0x4f04
     mov bx,0x8101
-    mov ax,0x4f02
-    call word far [ds:ebp+pmcall]
-    cmp ax,0x4f
-    jne idle
+    invoke 0x4f02
     ; Set a window through the compatibility table and observe its LFB alias.
     movzx eax,word [esi]
     add eax,esi
@@ -530,33 +598,43 @@ flat:
     in al,dx
     cmp al,0x33
     jne idle
+    mov bx,1
+    mov dx,31
+    mov dword [es:edi],0
+    invoke 0x4f09
+    cmp dword [es:edi],0x331122
+    jne idle
     mov bx,0x1e00
     mov cx,8
     mov dl,2
-    mov ax,0x4f04
-    call word far [ds:ebp+pmcall]
+    invoke 0x4f04
+    invoke 0x4f03
+    cmp bx,0x4141
+    jne idle
+    xor bx,bx
+    xor cx,cx
+    xor dx,dx
+    invoke 0x4f07
+    movzx eax,word [esi+2]
+    add eax,esi
+    mov ecx,832*600+32
+    mov edx,ecx
+    shr edx,16
+    mov ebx,0x80
+    call eax
     cmp ax,0x4f
+    jne idle
+    mov bx,1
+    invoke 0x4f07
+    cmp cx,32
+    jne idle
+    cmp dx,600
     jne idle
     pop edi
     pop es
     mov ax,16
     mov ss,ax
     lea esp,[ebp+0xf000]
-    mov ax,0x4f03
-    call word far [ebp+pmcall]
-    cmp ax,0x4f
-    jne idle
-    cmp bx,0x4141
-    jne idle
-    movzx eax,word [esi+2]
-    add eax,esi
-    mov ecx,832*600+32
-    mov edx,ecx
-    shr edx,16
-    xor ebx,ebx
-    call eax
-    cmp ax,0x4f
-    jne idle
     mov ebx,600
 .line:
     mov eax,0xffaa0000
@@ -593,9 +671,12 @@ crtc dw 1056,840,968,628,601,605
     dd 40000000
     dw 6032
     times 40 db 0
-compat dw 0
+compat equ 0x4000
 pmcall dw 0,24
 pminit dw 0,24
 save equ 0x1000
 buffer equ 0x1100
 rom equ 0x2000
+%if ($-$$) > (save-100h)
+    %error "COM overlaps VBE scratch buffers"
+%endif

@@ -144,7 +144,13 @@ ok:
     mov ax,0x004f
     iret
 
-; Firmware only uses the live BAR1 I/O address, not a fixed legacy port.
+; Real-mode WinFuncPtr has the INT 10h register contract and a far return.
+bank_call:
+    pushf
+    push cs
+    call bank
+    retf
+
 bank:
     pushad
     mov bp,sp
@@ -155,7 +161,7 @@ bank:
     jc invalid
     in eax,dx
     test eax,eax
-    jz invalid
+    jz .unavailable
     dec ax
     cmp bx,0x100
     je .get
@@ -171,6 +177,10 @@ bank:
     mov [ss:bp+20],ax
     popad
     jmp ok
+.unavailable:
+    popad
+    mov ax,0x034f
+    iret
 
 ; Register-only transport for NT5 VideoPort without ES:DI services.
 register_mode:
@@ -267,6 +277,11 @@ describe:
     mov word [es:di+4],64
     mov word [es:di+6],64
     mov word [es:di+8],0xa000
+    cmp byte [cs:pm_info+18],1
+    je .layout
+    mov word [es:di+12],bank_call
+    mov [es:di+14],cs
+.layout:
     mov byte [es:di+26],1
     mov dword [es:di+62],150000000
     mov eax,ebx
@@ -1035,10 +1050,14 @@ pm32:
     jc .bad
     in eax,dx
     test eax,eax
-    jz .bad
+    jz .unavailable
     lea eax,[edi+1]
     out dx,eax
     jmp .ok
+.unavailable:
+    popad
+    mov ax,0x034f
+    ret
 .start:
     pushad
     movzx edi,dx

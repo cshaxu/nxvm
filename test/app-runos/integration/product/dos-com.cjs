@@ -16,23 +16,27 @@ module.exports = function prepare(exe, workload) {
     const root = mirror + 99 * 512
     const data = root + 32 * 512
     const cluster = 4 * 512
-    assert(code.length <= cluster)
     let entry = root
     while (entry < data && raw[entry] !== 0) entry += 32
     assert(entry < data)
-    let id = 2
-    while (raw.readUInt16LE(fat + id * 2)) ++id
-    assert(data + (id - 1) * cluster <= raw.length)
-    for (const copy of [fat, mirror]) {
-        assert.equal(raw.readUInt16LE(copy + id * 2), 0)
-        raw.writeUInt16LE(0xffff, copy + id * 2)
+    const chain = []
+    for (let id = 2; chain.length * cluster < code.length; ++id) {
+        assert(data + (id - 1) * cluster <= raw.length)
+        if (raw.readUInt16LE(fat + id * 2)) continue
+        assert.equal(raw.readUInt16LE(mirror + id * 2), 0)
+        chain.push(id)
+    }
+    for (const [index, id] of chain.entries()) {
+        const next = chain[index + 1] ?? 0xffff
+        for (const copy of [fat, mirror]) raw.writeUInt16LE(next, copy + id * 2)
+        const offset = index * cluster
+        code.copy(raw, data + (id - 2) * cluster, offset, offset + cluster)
     }
     raw.fill(0, entry, entry + 32)
     raw.write('G       COM', entry)
     raw[entry + 11] = 32
-    raw.writeUInt16LE(id, entry + 26)
+    raw.writeUInt16LE(chain[0], entry + 26)
     raw.writeUInt32LE(code.length, entry + 28)
-    code.copy(raw, data + (id - 2) * cluster)
     for (const name of ['bios.bin', 'vgabios-isavga.bin'])
         fs.copyFileSync(path.join(path.dirname(exe), name), path.join(dir, name))
     const target = path.join(dir, 'runos.exe')
