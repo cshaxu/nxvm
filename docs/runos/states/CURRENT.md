@@ -76,7 +76,17 @@ Compare shutdown at matching dwell times. No technical credit here.
 T608 S8 handback verified at 06e36772c. Four product gates, RunOS
 structure, links and whitespace required before push.
 
-## Active packet
+## M1 Td S10 closed packet marker
+
+Governance after Td S9. Owner directed T25 closure, then NXVM T608 S10.
+P1 corrects the obsolete active heading left at 281e035d9. The shared
+selector matched the heading alone during build a45d2726. Reviewed
+the RunOS guide, shared execution, documentation and baseline selector.
+Only this status file changes. Require four documentation gates, RunOS
+check, diff, remote and unrestricted NXVM selection on the next build.
+No scope change to active RunOS tasks. Closed by this correction.
+
+## Status
 
 No active T. No successor admitted.
 
