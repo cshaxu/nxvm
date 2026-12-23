@@ -73,7 +73,22 @@ runtime change, cleanup or release in this documentation task.
 
 ## Active packet
 
-None.
+### M5 T608 S11 KVM extraction and fullscreen focus
+
+Identifier Mode: Corrective. Latest closed numeric task T608 S10. Owner
+requests peer refresh after bbed9916e, original ten source and test roots
+then receiver migration and a separate focused fix for fullscreen startup.
+Baseline SoftPC main 9675eb6762a4b8e2be7458bf690b4297ffa3143c. Read the
+NXVM guide, execution, source policy, architecture, coding, UI, roadmap,
+queue, T608 history and receiver guides. P1 admit, Shared P2 exact roots,
+NXVM P3 pin, adapt shared build and consumer contracts by owner, then
+separate broker/presentation delta, pin again, publish and close.
+Scope Lib, KVM, Emulator, x86-debug, x86-ibmpc and affected receivers.
+Preserve RunOS T27 settings, hotkeys, text and monitor access. No guest,
+media or Linux builds. Verify seven gates, Git trees, manifests, Windows
+full delivery, 17 releases and preview, foreground and lifecycle checks.
+Stop for source mismatch, lost coverage, unrelated changes or disk risk.
+Retain caches and receipts. Keep 275 GiB free.
 
 ## Status
 
