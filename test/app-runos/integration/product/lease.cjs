@@ -25,6 +25,8 @@ async function exercise() {
         fs.copyFileSync(path.join(path.dirname(source), file), path.join(dir, file))
     fs.writeFileSync(ini, '[media]\nfixed_disk0=\nfixed_disk0=duplicate\n')
     reject(/runos.ini/)
+    fs.writeFileSync(ini, '[media]\nfixed_disk0=\n[display]\ninitial_full_screen=2\n')
+    reject(/runos.ini/)
     fs.writeFileSync(ini, '\ufeff[media]\r\nfixed_disk0 = ' + path.relative(dir, disk) + '\r\n')
     const legacyIni = fs.readFileSync(ini)
     fs.appendFileSync(ini, 'fixed_disk0_mode=overaly\n')

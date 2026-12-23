@@ -41,7 +41,14 @@ async function main() {
         '[media]\nfixed_disk0=' + source + '\nfixed_disk0_mode=overlay\n');
     try {
         if (sp2) run(native, guest, 'sp2');
-        else run(native, guest);
+        else {
+            const ini = path.join(work, 'runos.ini');
+            const config = fs.readFileSync(ini, 'utf8');
+            fs.writeFileSync(ini, config + '[display]\ninitial_full_screen=0\n');
+            run(native, guest);
+            fs.writeFileSync(ini, '[display]\ninitial_full_screen=1\n' + config);
+            run(native, guest, 'fullscreen');
+        }
     } finally {
         await verifyDisk(source, expected);
     }

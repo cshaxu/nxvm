@@ -511,14 +511,38 @@ static DWORD boot_sp2(HANDLE input, HANDLE process)
     return ERROR_TIMEOUT;
 }
 
+static BOOL fullscreen;
+
+static DWORD check_fullscreen(HANDLE input, HANDLE process)
+{
+    const char *status[] = {"RunOS 0.1.0018", "Built on ", "Ctrl+Alt+I", NULL};
+    DWORD error = expect(process, status);
+    if (error) return error;
+    const ULONGLONG deadline = GetTickCount64() + 5000u;
+    do {
+        if (!guest_window) EnumWindows(find_guest, GetProcessId(process));
+        if (!guest_window || !(GetWindowLongW(guest_window, GWL_STYLE) & WS_POPUP)) continue;
+        MONITORINFO monitor = {.cbSize = sizeof(monitor)};
+        RECT bounds;
+        if (!GetMonitorInfoW(MonitorFromWindow(guest_window, MONITOR_DEFAULTTONEAREST), &monitor) ||
+            !GetWindowRect(guest_window, &bounds)) return GetLastError();
+        if (EqualRect(&bounds, &monitor.rcMonitor)) {
+            lib_c_printf("Fullscreen %ld x %ld\n", bounds.right - bounds.left, bounds.bottom - bounds.top);
+            return tap(input, 'I', 0x17, 0, LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED);
+        }
+    } while (WaitForSingleObject(process, 20u) == WAIT_TIMEOUT && GetTickCount64() < deadline);
+    return ERROR_TIMEOUT;
+}
+
 static DWORD interact(HANDLE input, HANDLE process)
 {
     const char *prompts[][2] = {{"Enter new date", NULL}, {"Enter new time", NULL}};
     const char *ready[] = {"C>", NULL};
     const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
     const char *paused[] = {"Machine paused.", NULL};
-    if (sp2) {
-        DWORD error = boot_sp2(input, process);
+    if (sp2 || fullscreen) {
+        DWORD error = sp2 ? boot_sp2(input, process) : check_fullscreen(input, process);
+        if (!error && fullscreen) error = expect(process, prompts[0]);
         if (!error) error = tap(input, 'P', 0x19, 0, chord);
         if (!error) error = expect(process, paused);
         if (!error) error = tap(input, 'Q', 0x10, L'q', 0);
@@ -566,7 +590,8 @@ int wmain(int argc, WCHAR **argv)
     linear = argc == 3 && lstrcmpW(argv[2], L"linear") == 0;
     graphics = argc == 3 && lstrcmpW(argv[2], L"graphics") == 0;
     sp2 = argc == 3 && lstrcmpW(argv[2], L"sp2") == 0;
-    if (argc != 2 && !graphics && !linear && !sp2) return 2;
+    fullscreen = argc == 3 && lstrcmpW(argv[2], L"fullscreen") == 0;
+    if (argc != 2 && !graphics && !linear && !sp2 && !fullscreen) return 2;
     STARTUPINFOW startup = {.cb = sizeof(startup), .dwFlags = STARTF_USESHOWWINDOW,
         .wShowWindow = SW_SHOWNOACTIVATE};
     /* Keep real keyboard focus outside the disposable VM. */
@@ -606,6 +631,7 @@ int wmain(int argc, WCHAR **argv)
         return 1;
     }
     if (sp2) lib_c_printf("SP2 workspace desktop verified\n");
+    else if (fullscreen) lib_c_printf("Fullscreen startup, DOS Console return and pause verified\n");
     else if (linear) lib_c_printf("Linear RGB and CF9 verified\n");
     else if (graphics) lib_c_printf("Native graphics verified\n");
     else lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAI, CAD, CAP and quit\n%s", screen);

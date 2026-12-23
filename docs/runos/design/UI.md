@@ -5,6 +5,12 @@ for the C: disk. The adjacent fixed_disk0_mode key selects direct (default)
 or overlay (discard changes on exit). Never select a ROM or accept a command-line path. Report host errors separately from
 guest output. No CPU speed control or host drive discovery in the first machine.
 
+The optional [display] initial_full_screen setting accepts 0 (default)
+or 1. At 1 present VGA text as pixels from startup and seed the Emulator
+Window fullscreen preference. A normal window may briefly appear before
+the existing asynchronous transition. Never reapply the INI on a frame,
+reset or hotkey. Redirected output remains independent of this preference.
+
 Use the same machine and input path across Console and Window. In VGA text
 mode publish both character cells with attributes and a rendered window frame.
 When Window presents the running guest, show only RunOS, the build

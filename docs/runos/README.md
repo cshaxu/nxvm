@@ -91,6 +91,16 @@ In Overlay try **echo runos64>runos.txt** and **type runos.txt**.
 Without a disk expect No bootable device.
 
 Use **Ctrl+Alt+F** in Window to toggle fullscreen.
+To start in fullscreen, add the following section to runos.ini.
+
+```ini
+[display]
+initial_full_screen=1
+```
+
+Omit the setting or use 0 for Console startup. The ordinary window may
+appear briefly before fullscreen. Ctrl+Alt+F still toggles fullscreen.
+
 Console shows guest text and its cursor. While Window displays the running
 guest, Console shows only RunOS, the build timestamp and hotkeys. The
 monitor is available after pause or shutdown.

@@ -113,7 +113,8 @@ lib_status runos_configure_control(void *context, emulator_machine *machine,
 
 lib_status runos_configure_ui(void *context, emulator_ui_options *out)
 {
-    (void)context;
+    const runos_engine *engine = context;
+    out->initial_full_screen = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE);
     out->content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
     out->keep_mouse_capture_on_unfocus = LIB_TRUE;
     out->running_window_title = "RunOS";

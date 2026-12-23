@@ -2,6 +2,7 @@
 #define _WIN32_WINNT 0x0a00
 #endif
 #include "lib/types/memory_interface.h"
+#include "lib/types/atomic_interface.h"
 #include "lib/types/file_interface.h"
 #include "config.h"
 #include "controls.h"
@@ -59,6 +60,12 @@ static lib_status interactive(runos_engine *engine, emulator_machine_driver driv
     return emulator_product_run(&product) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
+static lib_status fullscreen(runos_engine *engine, emulator_machine_driver driver)
+{
+    lib_atomic_i32_store_explicit(&engine->window, LIB_TRUE, LIB_MEMORY_ORDER_RELEASE);
+    return interactive(engine, driver);
+}
+
 static lib_bool native_console(void)
 {
     DWORD mode;
@@ -74,7 +81,7 @@ static lib_status disk_failure(const char *path, lib_status status)
     return status;
 }
 
-static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool native, lib_bool acpi)
+static lib_status start(const char *path, lib_storage_medium_mode mode, runos_presenter present, lib_bool acpi)
 {
     /* Keep all borrowed state alive through process exit on a failed join. */
     static runos_vhd disk;
@@ -113,12 +120,12 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool
             if (status != LIB_STATUS_OK) disk_failure(path, status);
         }
         if (status == LIB_STATUS_OK) {
-            if (!native) lib_c_printf("%s | WHP x64 preview | 128 MiB | Console\n", runos_identity.banner);
-            if (!native && media)
+            if (!present) lib_c_printf("%s | WHP x64 preview | 128 MiB | Console\n", runos_identity.banner);
+            if (!present && media)
                 lib_c_printf("%s VHD: %u sectors x 512 bytes | Primary IDE PIO + bus master\n",
                     mode == LIB_STORAGE_MEDIUM_DIRECT ? "Direct - Exclusive" : "Overlay (discard on exit)",
                     disk.sectors);
-            status = runos_session(&machine, board, media != LIB_NULL, kit != LIB_NULL, power, native ? interactive : LIB_NULL);
+            status = runos_session(&machine, board, media != LIB_NULL, kit != LIB_NULL, power, present);
         }
         if (!machine) return status;
         const lib_status cleanup = runos_finish_machine(&machine);
@@ -142,12 +149,14 @@ static lib_i32 launch(lib_bool native)
     }
     char path[4096];
     lib_storage_medium_mode mode;
-    lib_bool acpi;
-    lib_status status = runos_config_disk(path, sizeof(path), &mode, &acpi);
+    lib_bool acpi, initial_full_screen;
+    lib_status status = runos_config_disk(path, sizeof(path), &mode, &acpi, &initial_full_screen);
     if (status != LIB_STATUS_OK)
         lib_c_fprintf(lib_c_stderr, "runos: invalid or unreadable runos.ini\n");
-    else
-        status = start(path, mode, native, acpi);
+    else {
+        runos_presenter present = initial_full_screen ? fullscreen : interactive;
+        status = start(path, mode, native ? present : LIB_NULL, acpi);
+    }
     if (status == LIB_STATUS_OK) return 0;
     lib_c_fprintf(lib_c_stderr, "runos: machine failed (%d)\n", (lib_i32)status);
     return 1;
