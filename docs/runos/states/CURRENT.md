@@ -78,6 +78,18 @@ structure, links and whitespace required before push.
 
 ## Active packet
 
+### M1 T25 S25 display and performance
+
+Identifier Mode: Continuing after 8d9f57016. Follow S24 authorities,
+S17 slot and disk limits, [release protocol](../design/PERFORMANCE.md#t25-release-measurements).
+P1 admission, P2 investigate frame latency on both installed guests,
+repair proved causes and publish if changed. Use one sequence per OS,
+six operations including one three-size burst. Locate changed pixels
+against final image. No controls. Keep failed cases. Use published
+release for 8/30 s lifecycle timing and reuse it at S26 if valid.
+Keep S8 limits and all holds. No invented tail statistics, timing
+waiver, driver deployment, guest edits or other App integration.
+
 [S24 delivery](../history/M1-T25-native.md#s24-repeated-transitions) closed for repeated transition tests. Preserve T25 holds.
 
 ### M1 T25 S24 display reliability and interoperability
