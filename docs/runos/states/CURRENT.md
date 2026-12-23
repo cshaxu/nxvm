@@ -86,9 +86,30 @@ Only this status file changes. Require four documentation gates, RunOS
 check, diff, remote and unrestricted NXVM selection on the next build.
 No scope change to active RunOS tasks. Closed by this correction.
 
+## Active packet
+
+### M1 T28 S2 input delivery synchronization
+
+Identifier Mode: Corrective. Owner reopens T28 after 1228a1e190 with no
+successor to correct the shared input path used by S1 interactions.
+Audit and import all ten SoftPC trees unchanged at
+b1e72c7ba0983c043c4b86f0879a1c40751d3522. Follow the four product
+guides, current packets, architecture, coding, UI and source policies,
+RunOS Queue, roadmap and performance plan, CONTRIBUTING and shared
+execution, documentation and coding rules. Preserve S1 evidence.
+P1 admission, Shared P2 snapshot, NXVM P3 freeze record, receiver and
+release commits by owner, then RunOS review. Verify original tree and
+manifest identity, raw Console records, hotkeys, held keys, repeats,
+character and physical input, shutdown and input isolation. Windows
+Large by shared impact, both widths, 17 releases and preview, all
+affected units and checks. Only RunOS integrations per owner. No
+Linux, guest edits or timing control runs. Use canonical slots and
+retire transient outputs after exit. Stop on incompatible contracts,
+gate failure, stale publication or less than 275 GiB free.
+
 ## Status
 
-No active numeric task. M1 remains open.
+T28 S2 active. M1 remains open.
 
 | Task | Disposition |
 | --- | --- |

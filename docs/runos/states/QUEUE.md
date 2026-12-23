@@ -128,7 +128,7 @@ Allocate numbers at admission.
 
 Closed T26 [NT5 hardware recognition](../history/M1-T26-devices-proposal.md#nt5-hardware-recognition) — zero unknown devices and verified operation with RunVBE on Windows 2000 SP2 and XP SP3 before performance qualification.
 
-Closed T28 [paired performance](../history/M1-T28-performance.md#t28-disposition). Carry the timing limits to acceptance.
+Reopened T28 for [S2 input synchronization](CURRENT.md#m1-t28-s2-input-delivery-synchronization) after S1 [paired performance](../history/M1-T28-performance.md#t28-disposition). Carry the timing limits to acceptance.
 
 1. M1 acceptance — cross-guest stability, regressions, audit and delivery.
 
