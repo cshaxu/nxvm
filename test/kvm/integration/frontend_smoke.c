@@ -87,7 +87,7 @@ static void send_checked(lib_win32_uint message)
 int main(void)
 {
     kvm_component_options sink = { .input_sink = receive, .failure_sink = failure };
-    kvm_session_options options = { .window_input = sink, .console_input = sink };
+    kvm_session_options options = { .window.component = sink, .console = sink };
     kvm_session *kvm;
     console_broker *broker;
     kvm_publisher text, graphics;

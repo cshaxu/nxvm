@@ -82,7 +82,8 @@ int main(void)
     lib_test_assert(console != LIB_NULL);
     lib_test_assert(lib_console_retain(console) == console);
     lib_console_release(console);
-    lib_test_assert(lib_console_write_text(console, "x", 1u) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text(console, "x", 1u) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(lib_console_write_text(console, LIB_NULL, 0u) == LIB_STATUS_OK);
     lib_console_set_event_sink(console, console_probe_event, &probe);
     event.kind = LIB_CONSOLE_EVENT_RAW_KEY;
     event.binding_generation = 7u;
@@ -156,12 +157,12 @@ int main(void)
     lib_test_assert(next.frames == 1u && lib_text_compare(next.output, "next") == 0);
     lib_test_assert(probe.frames == 1u && lib_text_compare(probe.output, "hello") == 0);
     lib_console_set_output_binding(console, LIB_NULL);
-    lib_test_assert(lib_console_write_text(console, "x", 1u) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text(console, "x", 1u) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(next.frames == 1u && next.output_length == 4u);
     binding.text = LIB_NULL;
     lib_console_set_output_binding(console, &binding);
-    lib_test_assert(lib_console_write_text(console, "x", 1u) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text(console, "x", 1u) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_OK);
     lib_test_assert(next.frames == 2u && next.output_length == 4u);
     next.columns = frame.columns = 79u;

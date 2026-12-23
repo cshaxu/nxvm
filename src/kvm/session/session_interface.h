@@ -2,7 +2,8 @@
 #define KVM_SESSION_INTERFACE_H
 
 #include "lib/console/console_interface.h"
-#include "kvm/base/component_interface.h"
+#include "kvm/console/console_interface.h"
+#include "kvm/window/window_interface.h"
 #include "kvm/types/event_interface.h"
 #include "kvm/types/frame_interface.h"
 
@@ -10,16 +11,16 @@ typedef struct kvm_session kvm_session;
 struct kvm_publisher;
 
 typedef struct kvm_session_options {
-    kvm_component_options window_input;
-    kvm_component_options console_input;
-    lib_bool keep_mouse_capture_on_unfocus;
-    kvm_window_content_policy content_policy;
+    kvm_window_options window;
+    kvm_console_options console;
     /* Independent startup preferences. A zero initializer selects Console and windowed mode. */
     kvm_session_selection display;
     lib_bool full_screen;
 } kvm_session_options;
 
-/* Serialize on the host control thread. Sinks only enqueue, including during teardown. */
+/* Serialize on the host control thread. Sinks only enqueue, including during teardown.
+ * Both arguments are required. Creation copies the options and clears the output
+ * on allocation failure. Each leaf validates its sinks when it is created. */
 lib_status kvm_session_create(const kvm_session_options *options, kvm_session **out_kvm);
 lib_status kvm_session_destroy(kvm_session *kvm);
 const kvm_session_selection *kvm_session_get_selection(const kvm_session *kvm);

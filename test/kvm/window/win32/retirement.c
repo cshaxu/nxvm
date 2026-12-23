@@ -9,7 +9,7 @@ static kvm_frame_exchange *frames;
 static lib_win32_handle waiting, proceed;
 static lib_win32_hwnd created;
 static lib_i32 scenario, retired, failures, ordinary, closes;
-static lib_u32 input_resets;
+static lib_u32 input_resets, foreground_requests, focus_requests;
 static void input_scenario(void);
 static void paint_scenario(void);
 static lib_u32 paint_ends;
@@ -60,8 +60,10 @@ static lib_win32_hwnd LIB_WIN32_WINAPI create_window(lib_win32_dword ex, lib_win
 }
 static lib_win32_bool LIB_WIN32_WINAPI hide_window(lib_win32_hwnd window, lib_i32 command)
 { (void)command; return lib_win32_show_window(window, LIB_WIN32_SW_HIDE); }
-static lib_win32_bool LIB_WIN32_WINAPI no_foreground(lib_win32_hwnd window) { (void)window; return LIB_WIN32_TRUE; }
-static lib_win32_hwnd LIB_WIN32_WINAPI no_focus(lib_win32_hwnd window) { return window; }
+static lib_win32_bool LIB_WIN32_WINAPI no_foreground(lib_win32_hwnd window)
+{ lib_test_assert(window == created); ++foreground_requests; return LIB_WIN32_TRUE; }
+static lib_win32_hwnd LIB_WIN32_WINAPI no_focus(lib_win32_hwnd window)
+{ lib_test_assert(window == created); ++focus_requests; return window; }
 static lib_win32_hdc LIB_WIN32_WINAPI create_dc(lib_win32_hdc dc)
 { return scenario == 2 ? LIB_NULL : lib_win32_create_compatible_dc(dc); }
 static lib_win32_dword LIB_WIN32_WINAPI controlled_wait(lib_win32_dword count, const lib_win32_handle *handles,
@@ -265,8 +267,7 @@ void test_delayed_destroy(void)
     notification_attempts = 0u;
     options.component.input_sink = input;
     options.component.failure_sink = failure;
-    options.initial_title = "delayed retirement proof";
-    lib_test_assert(kvm_window_create(&options, &context.window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&options, "delayed retirement proof", LIB_FALSE, &context.window) == LIB_STATUS_OK);
     lib_test_assert(lib_win32_wait_for_single_object(waiting, LIB_WIN32_INFINITE) ==
         LIB_WIN32_WAIT_OBJECT_0);
     thread = lib_win32_create_thread(LIB_NULL, 0u, delayed_destroy, &context, 0u, LIB_NULL);
@@ -301,27 +302,27 @@ kvm_window *test_window_start(lib_i32 fault, kvm_frame_exchange *exchange)
     proceed = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     lib_test_assert(waiting && proceed);
     retired = failures = ordinary = closes = 0;
-    input_resets = 0u;
+    input_resets = foreground_requests = focus_requests = 0u;
     paint_ends=0;
     inject_output_failure=0;
     notification_attempts=0;
     options.component.input_sink = input;
     options.component.failure_sink = failure;
-    options.initial_title = "retirement proof";
-    options.initial_frozen = scenario == 8 || scenario == 16;
+    const lib_bool frozen = scenario == 8 || scenario == 16;
     options.keep_mouse_capture_on_unfocus = scenario == 0;
     lib_test_assert(kvm_hotkey_registry_register(&options.component.hotkeys,
         &(kvm_hotkey_registration){ 'P',
             LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "toggle", LIB_FALSE }) == LIB_STATUS_OK);
     if (scenario==13 || scenario==15 || scenario==19 || scenario>=22) {
-        lib_test_assert(kvm_window_create(&options, &window)==
+        lib_test_assert(kvm_window_create(&options, "retirement proof", frozen, &window)==
             (scenario==23 ? LIB_STATUS_INVALID_STATE : LIB_STATUS_IO_ERROR) && !window);
         lib_test_assert(!lib_win32_is_window(created) && retired==(scenario==19));
         lib_win32_close_handle(waiting); lib_win32_close_handle(proceed);
         return LIB_NULL;
     }
-    lib_test_assert(kvm_window_create(&options, &window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&options, "retirement proof", frozen, &window) == LIB_STATUS_OK);
     lib_test_assert(lib_win32_wait_for_single_object(waiting, LIB_WIN32_INFINITE) == LIB_WIN32_WAIT_OBJECT_0);
+    lib_test_assert(foreground_requests == 1u && focus_requests == 1u);
     lib_test_assert(window->keep_mouse_capture_on_unfocus == options.keep_mouse_capture_on_unfocus);
     return window;
 }

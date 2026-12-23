@@ -8,11 +8,11 @@ static void failure(void *context, lib_u64 source, lib_status status)
 
 int main(void)
 {
-    kvm_window_options options = { .initial_title = "fixture",
+    kvm_window_options options = {
         .component = { .input_sink = input, .failure_sink = failure } };
     for (lib_u32 i = 0u; i < 2u; ++i) {
         kvm_window *window = (void *)&window;
-        lib_test_assert(kvm_window_create(&options, &window) == LIB_STATUS_UNSUPPORTED);
+        lib_test_assert(kvm_window_create(&options, "fixture", LIB_FALSE, &window) == LIB_STATUS_UNSUPPORTED);
         lib_test_assert(window == LIB_NULL);
         lib_test_assert(kvm_window_destroy(window) == LIB_STATUS_OK);
     }

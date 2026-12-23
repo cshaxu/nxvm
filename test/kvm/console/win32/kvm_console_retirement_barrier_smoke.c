@@ -395,6 +395,12 @@ static void check_ack(void)
     kvm_frame_exchange_destroy(exchange);
 }
 
+static void deliver_and_count(lib_console *console, const lib_console_event *event, lib_u32 count)
+{
+    lib_test_assert(lib_console_deliver_event(console, event) == LIB_STATUS_OK);
+    lib_test_assert(reset_event_count == count);
+}
+
 static void check_input_reset(void)
 {
     kvm_console *c;
@@ -409,27 +415,27 @@ static void check_input_reset(void)
     lib_console_set_generation(logical,1);
     e.value.raw_key=(lib_key_record){ .virtual_key=0x11, .scan_code=0x1d,
         .pressed=LIB_TRUE, .control_state=LIB_KEY_STATE_LEFT_CONTROL };
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==0);
+    deliver_and_count(logical, &e, 0u);
     /* A stale reset must leave the pending surrogate intact. */
     e.value.raw_key=(lib_key_record){ .pressed=LIB_TRUE, .utf16=0xd83d };
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==2);
+    deliver_and_count(logical, &e, 2u);
     lib_test_assert(reset_events[0].type==KVM_EVENT_KEY && reset_events[0].data.key.key==LIB_KEY_CONTROL);
     lib_test_assert(reset_events[1].type==KVM_EVENT_KEY && reset_events[1].data.key.utf16==0xd83d &&
         !reset_events[1].data.key.scalar);
     e.kind=LIB_CONSOLE_EVENT_RAW_MOUSE;
     e.value.raw_mouse=(lib_console_raw_mouse){ .buttons=LIB_MOUSE_BUTTON_MIDDLE, .double_click=LIB_TRUE };
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==3);
+    deliver_and_count(logical, &e, 3u);
     lib_test_assert(reset_events[2].data.mouse.cell_valid && reset_events[2].data.mouse.relative &&
         reset_events[2].data.mouse.absolute_x==0 && reset_events[2].data.mouse.absolute_y==0 &&
         reset_events[2].data.mouse.buttons==LIB_MOUSE_BUTTON_MIDDLE && reset_events[2].data.mouse.double_click);
     lib_test_assert(test_console_frame(c, frames,&frame)==0); /* No output sink: pending. */
     lib_console_set_generation(logical,2);
     e.kind=LIB_CONSOLE_EVENT_INPUT_RESET;
-    lib_test_assert(lib_console_deliver_event(logical,&e)==LIB_STATUS_OK);
+    deliver_and_count(logical, &e, 3u);
     lib_test_assert(c->base.hotkey_matcher.held_count==1 && c->keyboard.pending_high_surrogate==0xd83d);
     e.binding_generation=2;
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0);
-    lib_test_assert(reset_event_count==5 && reset_events[3].type==KVM_EVENT_MOUSE &&
+    deliver_and_count(logical, &e, 5u);
+    lib_test_assert(reset_events[3].type==KVM_EVENT_MOUSE &&
         !reset_events[3].data.mouse.double_click && reset_events[3].data.mouse.buttons==0u && !reset_events[3].data.mouse.cell_valid &&
         reset_events[4].type==KVM_EVENT_INPUT_RESET &&
         !c->keyboard.pending_high_surrogate && !c->keyboard.pending_repeat_count &&
@@ -441,21 +447,21 @@ static void check_input_reset(void)
     }
     e.kind=LIB_CONSOLE_EVENT_RAW_KEY;
     e.value.raw_key=(lib_key_record){ .pressed=LIB_TRUE, .utf16=0xde00 };
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==6);
+    deliver_and_count(logical, &e, 6u);
     lib_test_assert(reset_events[5].type==KVM_EVENT_KEY && reset_events[5].data.key.utf16==0xde00 &&
         !reset_events[5].data.key.scalar);
     e.value.raw_key=(lib_key_record){ .virtual_key='A', .scan_code=0x1e, .pressed=LIB_TRUE };
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==7);
+    deliver_and_count(logical, &e, 7u);
     lib_test_assert(reset_events[6].type==KVM_EVENT_KEY && reset_events[6].data.key.key=='A');
     e.kind=LIB_CONSOLE_EVENT_RAW_MOUSE;
     e.value.raw_mouse=(lib_console_raw_mouse){ .column=61, .row=21 };
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==8);
+    deliver_and_count(logical, &e, 8u);
     lib_test_assert(!reset_events[7].data.mouse.double_click && reset_events[7].data.mouse.delta_x==0 && reset_events[7].data.mouse.delta_y==0);
     ++e.value.raw_mouse.column; ++e.value.raw_mouse.row;
     e.value.raw_mouse.buttons=LIB_MOUSE_BUTTON_LEFT|LIB_MOUSE_BUTTON_RIGHT;
     e.value.raw_mouse.wheel_x=-30;
     e.value.raw_mouse.wheel_y=60;
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0);
+    deliver_and_count(logical, &e, 9u);
     lib_test_assert(reset_events[8].data.mouse.delta_x==8 && reset_events[8].data.mouse.delta_y==16);
     lib_test_assert(reset_events[8].data.mouse.cell_valid && reset_events[8].data.mouse.absolute_x==62 &&
         reset_events[8].data.mouse.absolute_y==22 && reset_events[8].data.mouse.wheel_x==-30 &&
@@ -467,7 +473,7 @@ static void check_input_reset(void)
     e.kind=LIB_CONSOLE_EVENT_RAW_KEY;
     e.value.raw_key=(lib_key_record){ .virtual_key='P', .scan_code=0x19,
         .pressed=LIB_TRUE, .control_state=LIB_KEY_STATE_LEFT_CONTROL|LIB_KEY_STATE_LEFT_ALT };
-    lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==10);
+    deliver_and_count(logical, &e, 10u);
     lib_test_assert(reset_events[9].type==KVM_EVENT_HOTKEY); /* Accepted snapshot policy survives. */
     lib_test_assert(kvm_console_destroy(c) == LIB_STATUS_OK);
     lib_test_assert(reset_event_count==11 && reset_events[10].type==KVM_EVENT_SOURCE_RETIRED);
@@ -541,6 +547,54 @@ static void check_direct_text(kvm_console *console, lib_console_text_frame *capt
     lib_test_assert(!captured->cells_unchanged && captured->cells[3].character == 0xde01u);
 }
 
+static void check_cursor_projection(kvm_console *console, kvm_text_frame *frame,
+    const lib_console_text_frame *captured)
+{
+    /* KVM scanlines are normalized before the independent Console boundary. */
+    const struct {
+        lib_u32 height;
+        kvm_text_cursor_span span;
+        lib_bool visible;
+        lib_u32 out_top, out_bottom;
+    } cases[] = {
+        {0, {14, 2}, LIB_TRUE, 14, 15}, {16, {20, 2}, LIB_FALSE, 0, 0},
+        {16, {14, 18}, LIB_TRUE, 14, 15}, {16, {4, 4}, LIB_TRUE, 4, 7},
+        {8, {7, 249}, LIB_TRUE, 7, 7}, {16, {0, LIB_UINT32_MAX}, LIB_TRUE, 1, 0},
+        {512, {0, LIB_UINT32_MAX}, LIB_TRUE, 1, 0}, {16, {0, 16}, LIB_TRUE, 1, 0},
+        {16, {0, 0}, LIB_FALSE, 0, 0}
+    };
+    for (lib_u32 i = 0; i < sizeof(cases)/sizeof(cases[0]); ++i) {
+        frame->font_height = cases[i].height;
+        frame->cursor[0] = cases[i].span;
+        frame->cursor_mode = KVM_CURSOR_SOURCE;
+        frame->cursor_phase = LIB_FALSE;
+        lib_test_assert(kvm_console_publish_text_frame(console, frame, LIB_NULL) == LIB_STATUS_OK);
+        lib_test_assert(captured->font_height == (cases[i].height ? cases[i].height : KVM_TEXT_FONT_DEFAULT_HEIGHT));
+        lib_test_assert(captured->cursor_visible == cases[i].visible);
+        lib_test_assert(captured->cursor_top == cases[i].out_top && captured->cursor_bottom == cases[i].out_bottom);
+    }
+    frame->cursor[0] = (kvm_text_cursor_span){0u, 2u};
+    frame->cursor[1] = (kvm_text_cursor_span){12u, 4u};
+    const lib_i32 outside[][2] = { {-1,0}, {0,-1}, {(lib_i32)frame->text_columns,0}, {0,(lib_i32)frame->text_rows} };
+    for (lib_size i = 0; i < sizeof(outside)/sizeof(outside[0]); ++i) {
+        frame->cursor_column = outside[i][0];
+        frame->cursor_row = outside[i][1];
+        lib_test_assert(kvm_console_publish_text_frame(console, frame, LIB_NULL) == LIB_STATUS_OK);
+        lib_test_assert(!captured->cursor_visible);
+    }
+    frame->cursor_column = frame->cursor_row = 0;
+    for (lib_u32 mode = KVM_CURSOR_DISABLED; mode <= KVM_CURSOR_SOURCE; ++mode) {
+        frame->cursor_mode = (kvm_cursor_mode)mode;
+        for (lib_u32 phase = 0; phase < 2; ++phase) {
+            frame->cursor_phase = (lib_bool)phase;
+            lib_test_assert(kvm_console_publish_text_frame(console, frame, LIB_NULL) == LIB_STATUS_OK);
+            lib_test_assert(captured->cursor_visible == (mode != KVM_CURSOR_DISABLED));
+            if (mode != KVM_CURSOR_DISABLED)
+                lib_test_assert(captured->cursor_top == 0u && captured->cursor_bottom == 1u);
+        }
+    }
+}
+
 static void check_character_banks(void)
 {
     kvm_console console = { 0 };
@@ -565,11 +619,11 @@ static void check_character_banks(void)
     frame.font->characters.secondary[65] = 0x03a9;
     lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(captured.cells[1].character == 0x03a9);
-    for (lib_u32 enabled=0;enabled<2;++enabled) {
+    for (lib_u32 bank = 0; bank < 2; ++bank) {
         for (lib_u32 attribute=0;attribute<256;++attribute) {
-            frame.cells[1] = kvm_text_glyph(enabled && (attribute & 8u) ? 321u : 65u, attribute);
+            frame.cells[1] = kvm_text_glyph(65u + 256u * bank, attribute);
             lib_test_assert(kvm_console_publish_text_frame(&console,&frame, LIB_NULL)==LIB_STATUS_OK);
-            lib_test_assert(captured.cells[1].character==(enabled && (attribute & 8u) ? 0x03a9 : 0x263a));
+            lib_test_assert(captured.cells[1].character==(bank ? 0x03a9 : 0x263a));
             lib_test_assert(captured.cells[1].attribute == attribute);
         }
     }
@@ -658,49 +712,7 @@ static void check_character_banks(void)
         }
     }
     lib_test_assert(test_console_frame_copy(&frame, &previous) == LIB_STATUS_OK);
-    /* KVM scanlines are normalized before the independent Console boundary. */
-    const struct {
-        lib_u32 height;
-        kvm_text_cursor_span span;
-        lib_bool visible;
-        lib_u32 out_top, out_bottom;
-    } cases[] = {
-        {0, {14, 2}, LIB_TRUE, 14, 15}, {16, {20, 2}, LIB_FALSE, 0, 0},
-        {16, {14, 18}, LIB_TRUE, 14, 15}, {16, {4, 4}, LIB_TRUE, 4, 7},
-        {8, {7, 249}, LIB_TRUE, 7, 7}, {16, {0, LIB_UINT32_MAX}, LIB_TRUE, 1, 0},
-        {512, {0, LIB_UINT32_MAX}, LIB_TRUE, 1, 0}, {16, {0, 16}, LIB_TRUE, 1, 0},
-        {16, {0, 0}, LIB_FALSE, 0, 0}
-    };
-    for (lib_u32 i = 0; i < sizeof(cases)/sizeof(cases[0]); ++i) {
-        frame.font_height = cases[i].height;
-        frame.cursor[0] = cases[i].span;
-        frame.cursor_mode = KVM_CURSOR_SOURCE;
-        frame.cursor_phase = LIB_FALSE;
-        lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);
-        lib_test_assert(captured.font_height == (cases[i].height ? cases[i].height : KVM_TEXT_FONT_DEFAULT_HEIGHT));
-        lib_test_assert(captured.cursor_visible == cases[i].visible);
-        lib_test_assert(captured.cursor_top == cases[i].out_top && captured.cursor_bottom == cases[i].out_bottom);
-    }
-    frame.cursor[0] = (kvm_text_cursor_span){0u, 2u};
-    frame.cursor[1] = (kvm_text_cursor_span){12u, 4u};
-    const lib_i32 outside[][2] = { {-1,0}, {0,-1}, {(lib_i32)frame.text_columns,0}, {0,(lib_i32)frame.text_rows} };
-    for (lib_size i = 0; i < sizeof(outside)/sizeof(outside[0]); ++i) {
-        frame.cursor_column = outside[i][0];
-        frame.cursor_row = outside[i][1];
-        lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);
-        lib_test_assert(!captured.cursor_visible);
-    }
-    frame.cursor_column = frame.cursor_row = 0;
-    for (lib_u32 mode = KVM_CURSOR_DISABLED; mode <= KVM_CURSOR_SOURCE; ++mode) {
-        frame.cursor_mode = (kvm_cursor_mode)mode;
-        for (lib_u32 phase = 0; phase < 2; ++phase) {
-            frame.cursor_phase = (lib_bool)phase;
-            lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);
-            lib_test_assert(captured.cursor_visible == (mode != KVM_CURSOR_DISABLED));
-            if (mode != KVM_CURSOR_DISABLED)
-                lib_test_assert(captured.cursor_top == 0u && captured.cursor_bottom == 1u);
-        }
-    }
+    check_cursor_projection(&console, &frame, &captured);
     lib_console_release(console.logical_console);
     lib_release(console.mapped_cells);
     kvm_console_frame_release(&frame);

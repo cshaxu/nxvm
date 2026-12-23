@@ -117,6 +117,11 @@ static void record_fidelity(void)
         c.events[0].data.key.modifiers == LIB_KEY_MODIFIER_CONTROL);
     lib_test_assert(c.events[1].type == KVM_EVENT_KEY && c.events[1].data.key.key == LIB_KEY_SHIFT &&
         c.events[1].data.key.modifiers == (LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_SHIFT));
+    kvm_component_control control;
+    lib_test_assert(kvm_component_request_stop(&console.base) == LIB_STATUS_OK);
+    lib_test_assert(!kvm_component_take_control(&console.base, &control));
+    console_record(&console, 0, 0, 0xd83d, 1, 1);
+    lib_test_assert(c.count == 2 && !console.keyboard.pending_high_surrogate);
     lib_test_assert(kvm_component_destroy(&console.base) == LIB_STATUS_OK);
 
     console = (kvm_console){0};

@@ -70,23 +70,17 @@ lib_bool kvm_window_fit_aspect_size(lib_i32 available_width, lib_i32 available_h
     lib_u32 source_width, lib_u32 source_height, lib_i32 *fitted_width,
     lib_i32 *fitted_height)
 {
-    lib_i32 width;
-    lib_i32 height;
-
     if (available_width <= 0 || available_height <= 0 || source_width == 0u ||
         source_height == 0u)
         return LIB_FALSE;
     if ((lib_u64)available_width * source_height <=
         (lib_u64)available_height * source_width) {
-        width = available_width;
-        height = kvm_window_scale_extent(width, source_height, source_width);
+        *fitted_width = available_width;
+        *fitted_height = kvm_window_scale_extent(available_width, source_height, source_width);
     } else {
-        height = available_height;
-        width = kvm_window_scale_extent(height, source_width, source_height);
+        *fitted_height = available_height;
+        *fitted_width = kvm_window_scale_extent(available_height, source_width, source_height);
     }
-    if (width <= 0 || height <= 0) return LIB_FALSE;
-    *fitted_width = width;
-    *fitted_height = height;
     return LIB_TRUE;
 }
 

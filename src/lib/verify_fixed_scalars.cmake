@@ -2,8 +2,12 @@ include("${CMAKE_CURRENT_LIST_DIR}/verify_diagnostic.cmake")
 
 function(shared_c_tokens out source)
     # Match literals and comments together so a quoted // cannot hide code.
-    string(REGEX REPLACE "\"([^\"\\\\]|\\\\.)*\"|'([^'\\\\]|\\\\.)*'|//[^\n]*|/\\*([^*]|\\*+[^*/])*\\*+/"
-        " " result "${source}")
+    set(replacement " ")
+    if(ARGV2 STREQUAL "KEEP_LITERALS")
+        set(replacement "\\1 ")
+    endif()
+    string(REGEX REPLACE "(\"([^\"\\\\]|\\\\.)*\"|'([^'\\\\]|\\\\.)*')|//[^\n]*|/\\*([^*]|\\*+[^*/])*\\*+/"
+        "${replacement}" result "${source}")
     set(${out} "${result}" PARENT_SCOPE)
 endfunction()
 

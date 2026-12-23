@@ -64,10 +64,10 @@ lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
     void *bytes = LIB_NULL;
     lib_status status, close_status;
 
-    if (out_bytes == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_bytes = LIB_NULL;
-    if (out_byte_count == LIB_NULL || path == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_byte_count = 0u;
+    if (out_bytes != LIB_NULL) *out_bytes = LIB_NULL;
+    if (out_byte_count != LIB_NULL) *out_byte_count = 0u;
+    if (out_bytes == LIB_NULL || out_byte_count == LIB_NULL || path == LIB_NULL)
+        return LIB_STATUS_INVALID_ARGUMENT;
     status = lib_storage_file_open_sized(path, LIB_FALSE, maximum, &file, &length);
     if (status == LIB_STATUS_OK) {
         bytes = lib_allocate(length == 0u ? 1u : length);

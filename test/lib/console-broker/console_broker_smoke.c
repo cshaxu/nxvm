@@ -140,9 +140,9 @@ lib_status console_broker_backend_write_bound(void *context,
 {
     console_broker_backend *backend = context;
     (void)text;
-    return backend->active != expected_console ||
-        backend->generation != expected_generation || length == 0u ?
-        LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+    lib_test_assert(length != 0u);
+    return console_broker_bound(backend->active, backend->generation,
+        expected_console, expected_generation) ? LIB_STATUS_OK : LIB_STATUS_INVALID_STATE;
 }
 
 lib_status console_broker_backend_write_text_frame_bound(void *context,
@@ -150,9 +150,9 @@ lib_status console_broker_backend_write_text_frame_bound(void *context,
     const lib_console_text_frame *frame)
 {
     console_broker_backend *backend = context;
-    return backend->active != expected_console ||
-        backend->generation != expected_generation || frame == LIB_NULL ?
-        LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+    lib_test_assert(frame != LIB_NULL);
+    return console_broker_bound(backend->active, backend->generation,
+        expected_console, expected_generation) ? LIB_STATUS_OK : LIB_STATUS_INVALID_STATE;
 }
 
 #ifdef _WIN32
@@ -309,7 +309,7 @@ int main(void)
     lib_test_assert(console_broker_create(first, CONSOLE_BROKER_RAW_EVENTS,
         &broker) == LIB_STATUS_IO_ERROR);
     lib_test_assert(!broker && deactivations == 2 && disposals == 2);
-    lib_test_assert(lib_console_write_text(first,"x",1)==LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text(first,"x",1)==LIB_STATUS_INVALID_STATE);
     lib_console_set_event_sink(first, activated_sink, LIB_NULL);
     lib_test_assert(console_broker_create(first, CONSOLE_BROKER_COOKED_LINES,
         &broker) == LIB_STATUS_OK);
@@ -345,7 +345,7 @@ int main(void)
     lib_test_assert(console_broker_replace(broker, first, second,
         CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_OK);
     lib_test_assert(console_broker_prepare_saw_active);
-    lib_test_assert(lib_console_write_text(first, "a", 1u) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text(first, "a", 1u) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(lib_console_write_text_frame(first, &output_frame) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_OK);
@@ -359,7 +359,7 @@ int main(void)
             CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_IO_ERROR);
         lib_test_assert(!console_broker_fail_next_retirement);
         lib_test_assert(activation_attempts == attempts_before_failure);
-        lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
+        lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_INVALID_STATE);
         lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_INVALID_STATE);
         lib_test_assert(input_resets == resets_before_failure);
         lib_test_assert(console_broker_replace(broker, second, first,
@@ -402,12 +402,12 @@ int main(void)
     console_broker_fail_next_activation = 2;
     lib_test_assert(console_broker_replace(broker, second, first,
         CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(console_broker_replace(broker, second, first,
         CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_INVALID_STATE);
     console_broker_destroy(broker);
-    lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(console_broker_create(first, CONSOLE_BROKER_COOKED_LINES,
         &second_broker) == LIB_STATUS_OK);

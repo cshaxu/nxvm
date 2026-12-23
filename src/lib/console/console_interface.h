@@ -130,7 +130,8 @@ void lib_console_set_event_sink(lib_console *console,
     lib_console_event_sink sink, void *context);
 /* Each write is a complete UTF-8 sequence, length in bytes; malformed input
  * returns INVALID_ARGUMENT before output. Native I/O failure may have emitted
- * a prefix; no rollback/replay is performed. Empty writes emit nothing. */
+ * a prefix. No rollback or replay. Empty writes succeed without a sink.
+ * Nonempty writes return INVALID_STATE for unbound or superseded output. */
 lib_status lib_console_write_text(lib_console *console,
     const char *text, lib_size length);
 /* INVALID_STATE indicates a skipped frame (unbound or superseded binding). */

@@ -19,27 +19,24 @@ lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
 
 typedef struct kvm_window_options {
     kvm_component_options component;
-    /* NUL-terminated UTF-8, capacity in bytes including NUL. Malformed or
-     * oversized titles return INVALID_ARGUMENT before creation/enqueue.
-     * Copied during creation. The application owns both initial product
-     * identity and later title changes; kvm-window never supplies one. */
-    const char *initial_title;
-    /* Frozen forbids capture and host cursor blink. Entering the unfrozen
-     * fullscreen state requests capture. Windowed mode waits for a click. */
-    lib_bool initial_frozen;
     /* Windowed default releases on focus loss. Fullscreen always retains unless capture is lost. */
     lib_bool keep_mouse_capture_on_unfocus;
     /* Immutable. Zero selects Scale. Adaptive uses native pixels. */
     kvm_window_content_policy content_policy;
 } kvm_window_options;
 
-/* Capture is exclusive: a conflicting input owner or denied host activation
+/* initial_title is copied at creation. It must be NUL-terminated UTF-8
+ * within KVM_WINDOW_TITLE_CAPACITY bytes including the terminator.
+ * Frozen forbids capture and host cursor blink. Entering the unfrozen
+ * fullscreen state requests capture. Windowed mode waits for a click.
+ * Capture is exclusive: a conflicting input owner or denied host activation
  * leaves the Window uncaptured, without taking another owner's input binding.
  * Lib coordinates its Window instances; ordinary callers need no native
  * input registration. Capture/release I/O failures use the component failure sink.
  * On failure *out_window remains NULL. A live worker that cannot be joined is
  * an internal fatal failure: the process exits without returning a half object. */
-lib_status kvm_window_create(const kvm_window_options *options, kvm_window **out_window);
+lib_status kvm_window_create(const kvm_window_options *options,
+    const char *initial_title, lib_bool initial_frozen, kvm_window **out_window);
 /* Notify after committing a validated Window frame. Both standalone and shared
  * publishers use kvm_window_frame_storage. Payloads remain slot-owned and
  * immutable until retirement. The exchange is fixed for this Window lifetime

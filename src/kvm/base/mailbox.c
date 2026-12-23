@@ -113,7 +113,6 @@ const void *kvm_component_mailboxes_take_frame(kvm_component_mailboxes *mailboxe
     const void **previous)
 {
     const void *frame;
-    if (previous != LIB_NULL) *previous = LIB_NULL;
     base_sync_mutex_lock(mailboxes->frame_lock);
     frame = mailboxes->frames == LIB_NULL ? LIB_NULL :
         kvm_frame_exchange_take(mailboxes->frames, previous);
@@ -125,8 +124,7 @@ void kvm_component_mailboxes_finish_frame(kvm_component_mailboxes *mailboxes,
     lib_bool success)
 {
     base_sync_mutex_lock(mailboxes->frame_lock);
-    if (mailboxes->frames != LIB_NULL)
-        kvm_frame_exchange_finish(mailboxes->frames, success);
+    kvm_frame_exchange_finish(mailboxes->frames, success);
     base_sync_mutex_unlock(mailboxes->frame_lock);
 }
 

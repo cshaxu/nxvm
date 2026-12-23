@@ -146,7 +146,8 @@ static lib_bool kvm_hotkey_transition(kvm_hotkey_matcher *matcher,
         key = &matcher->held[index];
         if (key->deferred) return LIB_TRUE;
         if (key->state == KVM_HOTKEY_PENDING)
-            return kvm_hotkey_hold(matcher, event, key->allow_replay, KVM_HOTKEY_REPEAT);
+            return !key->allow_replay ||
+                kvm_hotkey_hold(matcher, event, LIB_TRUE, KVM_HOTKEY_REPEAT);
         if (key->state == KVM_HOTKEY_DELIVERED)
             return kvm_hotkey_resolve_pending(matcher, sink, context, LIB_NULL) && sink(context, event);
     }

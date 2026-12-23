@@ -9,9 +9,7 @@ void kvm_console_receive_event(void *context,
     kvm_console *console = (kvm_console *)context;
     kvm_input_event input = { 0 };
 
-    if (console == LIB_NULL || event == LIB_NULL ||
-        lib_atomic_i32_load_explicit(&console->base.stopping,
-            LIB_MEMORY_ORDER_ACQUIRE) != 0)
+    if (lib_atomic_i32_load_explicit(&console->base.stopping, LIB_MEMORY_ORDER_ACQUIRE))
         return;
     if (event->kind == LIB_CONSOLE_EVENT_INPUT_RESET) {
         console->keyboard = (base_keyboard_decoder){0};

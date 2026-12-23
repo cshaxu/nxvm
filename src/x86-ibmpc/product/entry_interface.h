@@ -10,7 +10,7 @@
  * instance and Product remains its sole creator. */
 typedef struct x86_ibmpc_product_ui_options {
     lib_bool console_control;
-    /* Session binds window_input and console_input. Leave both zero. */
+    /* Session binds the input sinks for both leaves. Leave them zero. */
     kvm_session_options kvm;
 } x86_ibmpc_product_ui_options;
 

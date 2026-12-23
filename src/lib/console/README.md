@@ -14,9 +14,9 @@ The adapter-only `binding_interface.h` installs one copied output binding:
 text callback, text-frame callback and a shared borrowed context. Replacing it
 with NULL clears both. The output gate covers either callback and replacement;
 after replacement returns, no previous output uses the old context. A valid
-object always accepts replacement. An absent stream callback accepts text.
-An absent frame callback returns INVALID_STATE so a barrier can report
-skipped output. Input generation and its separate event gate are unchanged.
+object always accepts replacement. Nonempty text and frame writes
+return INVALID_STATE if their sink is absent or the binding was superseded.
+Empty text writes succeed without a sink. Input generation and its separate event gate are unchanged.
 
 Text-frame cells contain UTF-16 units. Wide characters own two adjacent
 cells in one row, with a blank continuation for BMP scalars. A supplementary

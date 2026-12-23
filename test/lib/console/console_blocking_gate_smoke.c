@@ -111,7 +111,7 @@ int main(void)
         lib_test_assert(lib_win32_wait_for_single_object(a, 5000) == LIB_WIN32_WAIT_OBJECT_0);
         lib_test_assert(lib_win32_wait_for_single_object(b, 5000) == LIB_WIN32_WAIT_OBJECT_0);
         if (mode < 2) {
-            lib_test_assert(lib_console_write_text(object, "x", 1u) == LIB_STATUS_OK);
+            lib_test_assert(lib_console_write_text(object, "x", 1u) == LIB_STATUS_INVALID_STATE);
             lib_test_assert(lib_console_write_text_frame(object, &frame) == LIB_STATUS_INVALID_STATE);
         } else if (mode > 2) {
             replacement_calls = 0;

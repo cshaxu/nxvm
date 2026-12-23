@@ -64,6 +64,8 @@ typedef enum kvm_control_result {
 
 kvm_control_result kvm_component_mailboxes_take_control(kvm_component_mailboxes *mailboxes,
     kvm_component_control *out_control);
+/* Only a non-NULL result supplies previous (if requested) and requires
+ * exactly one finish, even if the mailbox closes during presentation. */
 const void *kvm_component_mailboxes_take_frame(kvm_component_mailboxes *mailboxes,
     const void **previous);
 void kvm_component_mailboxes_redraw_frame(kvm_component_mailboxes *mailboxes);

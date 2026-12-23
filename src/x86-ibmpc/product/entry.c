@@ -43,8 +43,8 @@ static lib_status x86_ibmpc_product_configure(void *opaque,
     }
     out_options->console_control = context->definition->ui.console_control;
     out_options->presentation.kvm = context->definition->ui.kvm;
-    out_options->presentation.kvm.window_input.hotkeys = context->command.hotkey_registry;
-    out_options->presentation.kvm.console_input.hotkeys = context->command.hotkey_registry;
+    out_options->presentation.kvm.window.component.hotkeys = context->command.hotkey_registry;
+    out_options->presentation.kvm.console.hotkeys = context->command.hotkey_registry;
     out_options->presentation.running_window_title = context->running_title;
     out_options->presentation.paused_window_title = context->paused_title;
     out_options->presentation.graphics_console_status_text = context->graphics_status;

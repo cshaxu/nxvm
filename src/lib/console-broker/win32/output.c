@@ -180,7 +180,7 @@ lib_status console_broker_backend_write_bound(void *context,
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     console_broker_backend_lock_output(backend);
-    status = LIB_STATUS_OK;
+    status = LIB_STATUS_INVALID_STATE;
     if (console_broker_bound(backend->console, backend->generation, expected_console, expected_generation)) {
         /* A stream write invalidates copied cells, but does not discard the
          * former frame extent that a following frame must clear. */

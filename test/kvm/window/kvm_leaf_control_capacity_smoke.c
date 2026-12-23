@@ -92,9 +92,8 @@ int main(void)
         lib_test_assert(lib_memory_compare(taken.payload, oversized, KVM_WINDOW_TITLE_CAPACITY) == 0);
         kvm_window_options invalid_options={0};
         invalid_options.component=options;
-        invalid_options.initial_title="\xc0\xaf";
         kvm_window *invalid_window=&window;
-        lib_test_assert(kvm_window_create(&invalid_options,
+        lib_test_assert(kvm_window_create(&invalid_options, "\xc0\xaf", LIB_FALSE,
             &invalid_window)==LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(invalid_window==LIB_NULL && window_probe.failures==0u);
     }

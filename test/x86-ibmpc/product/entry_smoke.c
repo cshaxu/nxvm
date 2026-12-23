@@ -80,11 +80,11 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
         return 1;
     }
     fixture.live = LIB_FALSE;
-    return failure == 6u || !session_options.console_control || !kvm->keep_mouse_capture_on_unfocus ||
-        kvm->content_policy != KVM_WINDOW_CONTENT_ADAPTIVE ||
+    return failure == 6u || !session_options.console_control || !kvm->window.keep_mouse_capture_on_unfocus ||
+        kvm->window.content_policy != KVM_WINDOW_CONTENT_ADAPTIVE ||
         kvm->display != KVM_SESSION_WINDOW || !kvm->full_screen ||
-        kvm->window_input.hotkeys.count != 1u || kvm->window_input.hotkeys.entries[0].key != 'W' ||
-        kvm->console_input.hotkeys.count != 1u || kvm->console_input.hotkeys.entries[0].key != 'W' ? 1 : 0;
+        kvm->window.component.hotkeys.count != 1u || kvm->window.component.hotkeys.entries[0].key != 'W' ||
+        kvm->console.hotkeys.count != 1u || kvm->console.hotkeys.entries[0].key != 'W' ? 1 : 0;
 }
 
 void x86_ibmpc_product_command_dispose(x86_ibmpc_product_command_context *command)
@@ -98,8 +98,9 @@ lib_i32 main(void)
         .build_timestamp = "fixture",
         .machine = {.machine = &fixture, .bind = fixture_bind,
             .destroy = fixture_destroy},
-        .ui = {.console_control = LIB_TRUE, .kvm = {.keep_mouse_capture_on_unfocus = LIB_TRUE,
-            .content_policy = KVM_WINDOW_CONTENT_ADAPTIVE,
+        .ui = {.console_control = LIB_TRUE, .kvm = {
+            .window = {.keep_mouse_capture_on_unfocus = LIB_TRUE,
+                .content_policy = KVM_WINDOW_CONTENT_ADAPTIVE},
             .display = KVM_SESSION_WINDOW, .full_screen = LIB_TRUE}}
     };
     x86_ibmpc_product_definition invalid = definition;

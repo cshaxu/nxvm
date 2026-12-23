@@ -1,15 +1,8 @@
-#include "kvm/window/motion.h"
+#include "kvm/window/worker.h"
 
-lib_bool kvm_window_motion_move(kvm_window_motion *mouse, lib_i32 x, lib_i32 y, lib_i32 client_width, lib_i32 client_height,
-    lib_u32 content_width, lib_u32 content_height, lib_i32 *dx, lib_i32 *dy)
+void kvm_window_reset_motion(kvm_window_state *state)
 {
-    *dx = mouse->valid ? x - mouse->x : 0;
-    *dy = mouse->valid ? y - mouse->y : 0;
-    mouse->x = x;
-    mouse->y = y;
-    mouse->valid = LIB_TRUE;
-    return kvm_window_motion_scale(mouse, *dx, *dy, client_width, client_height,
-        content_width, content_height, dx, dy);
+    state->motion = (kvm_window_motion){0};
 }
 
 static lib_bool kvm_window_scale_axis(lib_i32 *delta, lib_i32 client, lib_u32 content,
@@ -24,11 +17,19 @@ static lib_bool kvm_window_scale_axis(lib_i32 *delta, lib_i32 client, lib_u32 co
     return LIB_TRUE;
 }
 
-lib_bool kvm_window_motion_scale(kvm_window_motion *mouse, lib_i32 x, lib_i32 y,
-    lib_i32 client_width, lib_i32 client_height, lib_u32 content_width,
-    lib_u32 content_height, lib_i32 *dx, lib_i32 *dy)
+lib_bool kvm_window_motion_move(kvm_window_state *state, lib_bool absolute,
+    lib_i32 x, lib_i32 y, lib_i32 client_width, lib_i32 client_height,
+    lib_u32 content_width, lib_u32 content_height, lib_i32 *dx, lib_i32 *dy)
 {
+    kvm_window_motion *mouse = &state->motion;
     *dx = x; *dy = y;
+    if (absolute) {
+        *dx = mouse->valid ? x - mouse->x : 0;
+        *dy = mouse->valid ? y - mouse->y : 0;
+        mouse->x = x;
+        mouse->y = y;
+        mouse->valid = LIB_TRUE;
+    }
     if (mouse->client_width != client_width || mouse->content_width != content_width)
         mouse->remainder_x = 0;
     if (mouse->client_height != client_height || mouse->content_height != content_height)

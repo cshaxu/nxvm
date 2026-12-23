@@ -70,7 +70,6 @@ lib_status kvm_win32_mouse_release(kvm_win32_mouse *mouse)
     if (status == LIB_STATUS_OK) status = binding_status;
     mouse->window = LIB_NULL;
     lib_win32_set_cursor(lib_win32_load_cursor_a(LIB_NULL, LIB_WIN32_IDC_ARROW));
-    lib_memory_set(&mouse->motion, 0, sizeof(mouse->motion));
     return status;
 }
 
@@ -94,7 +93,6 @@ lib_bool kvm_win32_mouse_refresh_bounds(kvm_win32_mouse *mouse)
         (void)lib_win32_clip_cursor(LIB_NULL);
         return LIB_FALSE;
     }
-    lib_memory_set(&mouse->motion, 0, sizeof(mouse->motion));
     return LIB_TRUE;
 }
 
@@ -125,7 +123,7 @@ lib_status kvm_win32_mouse_capture(kvm_win32_mouse *mouse,
     return LIB_STATUS_OK;
 }
 
-lib_bool kvm_win32_mouse_move(kvm_win32_mouse *mouse,
+lib_bool kvm_win32_mouse_move(kvm_win32_mouse *mouse, struct kvm_window_state *state,
     lib_win32_lparam record, lib_i32 client_width, lib_i32 client_height,
     lib_u32 content_width, lib_u32 content_height, lib_i32 *dx, lib_i32 *dy)
 {
@@ -157,18 +155,17 @@ lib_bool kvm_win32_mouse_move(kvm_win32_mouse *mouse,
     /* A new device/coordinate space starts a new absolute baseline. */
     if (mouse->device != input.header.hDevice || mouse->coordinate_flags != flags ||
         mouse->desktop_width != width || mouse->desktop_height != height)
-        lib_memory_set(&mouse->motion, 0, sizeof(mouse->motion));
+        kvm_window_reset_motion(state);
     mouse->device = input.header.hDevice;
     mouse->coordinate_flags = flags;
     mouse->desktop_width = width; mouse->desktop_height = height;
-    if (flags & LIB_WIN32_MOUSE_MOVE_ABSOLUTE) {
-        /* Desktop origin cancels in differences; do not mix client coordinates. */
-        lib_i32 x = (lib_i32)((lib_i64)input.data.mouse.lLastX * width / 65535);
-        lib_i32 y = (lib_i32)((lib_i64)input.data.mouse.lLastY * height / 65535);
-        return kvm_window_motion_move(&mouse->motion, x, y, client_width, client_height,
-            content_width, content_height, dx, dy);
+    lib_i32 x = input.data.mouse.lLastX, y = input.data.mouse.lLastY;
+    lib_bool absolute = (flags & LIB_WIN32_MOUSE_MOVE_ABSOLUTE) != 0;
+    if (absolute) {
+        /* Desktop origin cancels in differences. */
+        x = (lib_i32)((lib_i64)x * width / 65535);
+        y = (lib_i32)((lib_i64)y * height / 65535);
     }
-    return kvm_window_motion_scale(&mouse->motion,
-        input.data.mouse.lLastX, input.data.mouse.lLastY,
-        client_width, client_height, content_width, content_height, dx, dy);
+    return kvm_window_motion_move(state, absolute, x, y, client_width, client_height,
+        content_width, content_height, dx, dy);
 }

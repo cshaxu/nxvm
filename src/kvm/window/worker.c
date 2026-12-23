@@ -23,7 +23,6 @@ lib_bool kvm_window_emit_normalized(void *opaque, const kvm_input_event *event)
 {
     kvm_window_state *context = (kvm_window_state *)opaque;
 
-    if (!kvm_window_running(context)) return LIB_FALSE;
     return kvm_component_emit_to(&context->component->base, event,
         kvm_window_deliver_normalized, context, context->mode.frozen == LIB_FALSE);
 }
@@ -41,9 +40,25 @@ void kvm_window_initialize(kvm_window_state *state, kvm_window *component)
     kvm_window_reset_blink(state);
 }
 
-lib_bool kvm_window_start_cursor(kvm_window_state *state)
+static lib_bool kvm_window_start_cursor(kvm_window_state *state)
 {
     return state->mode.frozen || kvm_window_platform_timer(state, KVM_WINDOW_CURSOR_BLINK_INTERVAL_MS);
+}
+
+lib_status kvm_window_worker_prepare(kvm_window_state *state)
+{
+    if (!kvm_window_platform_title(state, state->component->initial_title) ||
+        !kvm_window_start_cursor(state)) return LIB_STATUS_IO_ERROR;
+    return kvm_component_mailboxes_select_notify(&state->component->base.mailboxes,
+        kvm_window_platform_notify, state);
+}
+
+lib_status kvm_window_worker_finish(kvm_window_state *state)
+{
+    kvm_window_drop_capture(state);
+    lib_status cleanup = kvm_window_platform_destroy(state);
+    kvm_component_retire(&state->component->base, cleanup);
+    return cleanup;
 }
 
 static void kvm_window_capture(kvm_window_state *state)
@@ -63,7 +78,6 @@ void kvm_window_request_close(kvm_window_state *state)
 
 lib_bool kvm_window_reset_input(kvm_window_state *state)
 {
-    if (!kvm_window_running(state)) return LIB_FALSE;
     if (!kvm_component_reset_input(&state->component->base)) return LIB_FALSE;
     lib_memory_set(&state->keyboard_normalizer, 0,
         sizeof(state->keyboard_normalizer));
@@ -217,9 +231,10 @@ lib_bool kvm_window_queue_mouse(kvm_window_state *context, lib_i32 dx, lib_i32 d
     return LIB_TRUE;
 }
 
-static void kvm_window_release_buttons(kvm_window_state *context)
+static void kvm_window_reset_mouse(kvm_window_state *context)
 {
     kvm_window_flush_mouse(context);
+    kvm_window_reset_motion(context);
     if (!context->mouse_buttons) return;
     context->mouse_buttons = 0;
     if (kvm_window_running(context)) kvm_window_emit_mouse(context, 0, 0, 0, 0, LIB_FALSE);
@@ -227,13 +242,13 @@ static void kvm_window_release_buttons(kvm_window_state *context)
 
 void kvm_window_drop_capture(kvm_window_state *state)
 {
-    kvm_window_release_buttons(state);
+    kvm_window_reset_mouse(state);
     kvm_window_platform_release(state);
 }
 
 void kvm_window_lose_focus(kvm_window_state *state)
 {
-    kvm_window_release_buttons(state);
+    kvm_window_reset_mouse(state);
     if (!kvm_window_keep_capture_on_unfocus(state->component, state->mode))
         kvm_window_platform_release(state);
     (void)kvm_window_reset_input(state);

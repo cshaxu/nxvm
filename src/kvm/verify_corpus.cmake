@@ -52,8 +52,9 @@ function(check_native_leaf path code)
     endif()
     # A native context may report an error via logic.component only.
     string(REGEX REPLACE "logic[ \t\r\n]*[.][ \t\r\n]*component([^a-zA-Z0-9_]|$)" " " policy "${code}")
-    if(policy MATCHES "(^|[^A-Za-z0-9_])logic[ \t\r\n]*[.]" OR
-       policy MATCHES "(->|[.])[ \t\r\n]*(mode|frozen|fullscreen|frame|layout|scale_source|scale_pixels|keyboard_normalizer|cursor_blink_visible|mouse_buttons|mouse_delivery_posted)([^a-zA-Z0-9_]|$)" OR
+    if(policy MATCHES "(^|[^A-Za-z0-9_])(kvm_window_motion|kvm_component_retire|kvm_component_mailboxes_select_notify)([^A-Za-z0-9_]|$)" OR
+       policy MATCHES "(^|[^A-Za-z0-9_])logic[ \t\r\n]*[.]" OR
+       policy MATCHES "(->|[.])[ \t\r\n]*(mode|frozen|fullscreen|frame|layout|scale_source|scale_pixels|keyboard_normalizer|cursor_blink_visible|motion|mouse_buttons|mouse_delivery_posted)([^a-zA-Z0-9_]|$)" OR
        policy MATCHES "(^|[^A-Za-z0-9_])kvm_window_(adaptive|remember_scale|scaled_size|center_display|render_frame|map_dirty_rect|cursor_visible|tick_cursor|frame_size|cursor_rects?)([^A-Za-z0-9_]|$)")
         shared_reject("KVM policy in native provider: ${path}")
     endif()

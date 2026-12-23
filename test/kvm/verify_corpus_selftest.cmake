@@ -167,8 +167,11 @@ foreach(host IN ITEMS win32 linux)
     set(native "${fixture}/window/${host}/policy.h")
     file(WRITE "${native}" "/* KVM_EVENT_HOTKEY */ const char *s = \"KVM_WINDOW_CONTENT_SCALE\";\n")
     check_layout("")
-    foreach(policy IN ITEMS "state->logic.mode.fullscreen" "state->frozen" "context->logic.scale_pixels"
-            "state->keyboard_normalizer" "state->mode" "state->frame" kvm_window_remember_scale
+    file(WRITE "${native}" "kvm_window_motion movement;\n")
+    check_layout("KVM policy in native provider")
+    foreach(policy IN ITEMS kvm_component_retire kvm_component_mailboxes_select_notify
+            "state->logic.mode.fullscreen" "state->frozen" "context->logic.scale_pixels"
+            "state->motion" "state->keyboard_normalizer" "state->mode" "state->frame" kvm_window_remember_scale
             kvm_window_adaptive kvm_window_render_frame kvm_window_cursor_visible)
         file(WRITE "${native}" "int value = ${policy};\n")
         check_layout("KVM policy in native provider")

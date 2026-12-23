@@ -13,7 +13,8 @@ static void assert_inside(const kvm_window_rect *inner, const kvm_window_rect *o
 static void check_stable_fit(void)
 {
     static const lib_u32 sizes[][2] = {
-        {640,480}, {720,400}, {1920,1080}, {480,640}, {1,4096}, {4096,1}
+        {640,480}, {720,400}, {1920,1080}, {480,640}, {1,4096}, {4096,1},
+        {1,LIB_UINT32_MAX}, {LIB_UINT32_MAX,1}
     };
     for (lib_u32 i = 0; i < sizeof(sizes)/sizeof(sizes[0]); ++i) {
         for (lib_i32 w = 1; w <= 1100; w += 7) {

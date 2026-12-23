@@ -100,6 +100,18 @@ static void check_record_prefix(const kvm_hotkey_registry *registry)
     for (lib_u32 i = 7; i < capture.count; ++i)
         lib_test_assert(capture.events[i].type == KVM_EVENT_HOTKEY);
     kvm_hotkey_matcher_discard(&matcher);
+
+    /* A non-replayable prefix keeps only the make, even after thaw. */
+    capture.count = 0u;
+    event.data.key = keys[0];
+    lib_test_assert(kvm_hotkey_matcher_submit(&matcher, &event, kvm_capture_event, &capture, LIB_FALSE));
+    for (lib_u32 i = 0u; i < 100u; ++i)
+        lib_test_assert(kvm_hotkey_matcher_submit(&matcher, &event, kvm_capture_event, &capture, LIB_TRUE));
+    lib_test_assert(matcher.held_count == 1u);
+    event.data.key = keys[5];
+    lib_test_assert(kvm_hotkey_matcher_submit(&matcher, &event, kvm_capture_event, &capture, LIB_TRUE));
+    lib_test_assert(capture.count == 1u && !capture.events[0].data.key.pressed);
+    kvm_hotkey_matcher_discard(&matcher);
 }
 
 int main(void)

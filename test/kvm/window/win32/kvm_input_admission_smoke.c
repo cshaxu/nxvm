@@ -103,7 +103,7 @@ static void frozen_prefix_replay(void)
         set_frozen(!frozen);
         set_frozen(LIB_FALSE);
         lib_test_assert(key(LIB_KEY_CONTROL, 0x1d, 1, 1));
-        lib_test_assert(window.base.hotkey_matcher.held_count == (frozen ? 2u : 1u) && count == 0);
+        lib_test_assert(window.base.hotkey_matcher.held_count == 1u && count == 0);
         if (cause == 0) lib_test_assert(key('A', 0x1e, 1, 1));
         else if (cause == 1) lib_test_assert(key(LIB_KEY_CONTROL, 0x1d, 0, 0));
         else lib_test_assert(kvm_window_emit_normalized(&context.logic, &text));

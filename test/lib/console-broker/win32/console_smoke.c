@@ -443,7 +443,7 @@ static void check_cursor(console_broker_backend *b, lib_console_text_frame *f)
 static void check_stream(console_broker_backend *b, lib_console_text_frame *f)
 {
     lib_u32 previous_writes=writes;
-    lib_test_assert(console_broker_backend_write_bound(b,b->console,2,"x",1)==LIB_STATUS_OK);
+    lib_test_assert(console_broker_backend_write_bound(b,b->console,2,"x",1)==LIB_STATUS_INVALID_STATE);
     lib_test_assert(b->previous_columns==80 && b->previous_rows==25);
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0 && writes==previous_writes);
     for (lib_i32 scenario=0;scenario<3;++scenario) {
@@ -459,7 +459,7 @@ static void check_stream(console_broker_backend *b, lib_console_text_frame *f)
     lib_test_assert(text_calls==1 && text_units==3 && captured_text[0]==0x6d4b &&
         captured_text[1]==0xd83c && captured_text[2]==0xdfb5);
     lib_test_assert(console_broker_backend_write_bound(b,b->console,1,"\xf0\x9f",2)==LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(console_broker_backend_write_bound(b,b->console,2,"x",1)==LIB_STATUS_OK);
+    lib_test_assert(console_broker_backend_write_bound(b,b->console,2,"x",1)==LIB_STATUS_INVALID_STATE);
     lib_test_assert(text_calls==1);
     text_written=2;
     lib_test_assert(console_broker_backend_write_bound(b,b->console,1,"\xe6\xb5\x8b\xf0\x9f\x8e\xb5",7)==LIB_STATUS_IO_ERROR);

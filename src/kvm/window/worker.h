@@ -3,6 +3,7 @@
 
 #include "kvm/window/window.h"
 #include "kvm/window/layout.h"
+#include "kvm/window/motion.h"
 #include "kvm/base/input_interface.h"
 #include "lib/types/atomic_interface.h"
 
@@ -15,6 +16,7 @@ typedef struct kvm_window_state {
     lib_u32 scale_pixels;
     lib_u32 scale_source;
     base_keyboard_decoder keyboard_normalizer;
+    kvm_window_motion motion;
     lib_u32 mouse_buttons;
     lib_i64 pending_mouse_dx;
     lib_i64 pending_mouse_dy;
@@ -38,7 +40,8 @@ static inline lib_bool kvm_window_accepts_content(const kvm_window_state *state)
 }
 
 void kvm_window_initialize(kvm_window_state *state, kvm_window *component);
-lib_bool kvm_window_start_cursor(kvm_window_state *state);
+lib_status kvm_window_worker_prepare(kvm_window_state *state);
+lib_status kvm_window_worker_finish(kvm_window_state *state);
 base_keyboard_result kvm_window_key(kvm_window_state *state, const base_keyboard_record *record);
 lib_bool kvm_window_consume_mailboxes(kvm_window_state *state);
 lib_bool kvm_window_emit_normalized(void *opaque, const kvm_input_event *event);
@@ -60,6 +63,8 @@ void kvm_window_reset_blink(kvm_window_state *state);
 lib_bool kvm_window_tick_cursor(kvm_window_state *state, lib_u32 now);
 
 /* Selected native provider. */
+lib_status kvm_window_platform_notify(void *context);
+lib_status kvm_window_platform_destroy(kvm_window_state *state);
 lib_bool kvm_window_platform_title(kvm_window_state *state, const char *title);
 lib_bool kvm_window_platform_set_fullscreen(kvm_window_state *state, lib_bool fullscreen);
 lib_status kvm_window_platform_capture(kvm_window_state *state);
