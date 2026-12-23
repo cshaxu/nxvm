@@ -130,7 +130,7 @@ Closed T26 [NT5 hardware recognition](../history/M1-T26-devices-proposal.md#nt5-
 
 Closed T28 with [S2 input synchronization](../history/M1-T28-performance.md#s2-closure) after S1 [paired performance](../history/M1-T28-performance.md#t28-disposition). Carry the timing limits to acceptance.
 
-Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T30 S1 [window close](../history/M2-T30-close.md) closed. S2 active for synchronized receivers. NT6 work awaits admission.
+Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T30 S1 [window close](../history/M2-T30-close.md) closed. S2 synchronized receivers closed at technical delivery d127c6c63b. NT6 work awaits admission.
 
 See the [roadmap](../design/ROADMAP.md) for M2 Vista and Windows 7 including a separate host GPU T, M3 early NT, M4 integration and independent Win9x driver work.
 These milestones remain roadmap work.

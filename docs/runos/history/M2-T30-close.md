@@ -187,3 +187,119 @@ finally evidence and closure. One Windows Large after code completion,
 affected units and publication, RunOS integration only, installed XP and
 SP2 Overlay close checks. Stop on identity drift, functional regression,
 incomplete publication or unresolved audit findings.
+
+## S2 acceptance and eight-area review
+
+Baseline 1b2d1594cb. Shared rules delivered separately in NXVM M5 Td
+S210 through e03b3cecdc. All ten directory identities match SoftPC
+f24801f8 (376 files, 366 SHA entries, both x86-debug trees unchanged).
+No external repository required by build, tests or runtime.
+
+1. Performance. Published RunOS, installed disks sequentially in Overlay,
+   private desktop, Ctrl+Esc menu then Escape and eight seconds dwell.
+   Both focused, MSAA title-bar close returned S_OK, processes exited 0.
+   Start / X-to-exit / wall in seconds, one cold sample per OS.
+   XP SP3 7.691 / 4.965 / 20.695 at 21.94% host load versus S1
+   7.423 / 4.953 / 20.409. SP2 12.456 / 0.175 / 20.710 at 17.93%
+   versus S1 13.153 / 0.183 for Start and exit. XP +268/+12 ms,
+   SP2 -697/-8 ms. Single runs under different load cannot establish
+   a speed change. No new waits or change to guest execution policy.
+2. Complexity. Same lexical C function scan as S1 on changed C/H files.
+   Production totals 1116 to 1112, peak 26 unchanged. Tests 1862 to
+   1856, peak 47 to 46. Storage clears each supplied output independently.
+   Hotkeys suppress nonreplayable repeats. Motion now includes scaling
+   at its state owner. Tests distinguish button order, capacity and
+   failure outputs. Function details below.
+3. Components and files. KVM Session composes Console and Window
+   options. Title and frozen state are creation inputs. Common worker
+   owns startup and completion, Win32 owns native operations.
+4. Simplicity. Production C/H +140/-157, test C/H +264/-203. RunOS
+   production +4/-4 and tests unchanged. No mirrored options, compatibility
+   aliases or extra runtime state. Linear probe uses one title constant.
+5. Dependencies. No new include or link direction. KVM Types receives
+   no outer definitions. The extended checker binds fixtures to providers,
+   rejects private or opposite-platform dependencies and retains NXVM
+   layer and CMake rules. No SoftPC path in receiver inputs.
+6. Correspondence. Storage failure outputs, console binding, input
+   projection, window retirement and session tests accompany their owners.
+   Extended probes cover registered and unknown fixtures, private includes,
+   forbidden edges and opposite platforms. NES native test sources adapted.
+   Integration selection limited to RunOS by policy, no other App
+   integration execution claimed.
+7. Efficiency. Failed build run-1add760b-a90c-4586-bdee-536d91fae860 took
+   215.496 s before testing. Two leftover title references in the x64
+   probe corrected after checking all consumers. Cached x86 rebuild
+   22 actions vs 415. Windows Large run-3eba7e6f-22bf-44ac-af9e-41cb57ea416f
+   took 289.520 s including 116.909 build, 0.512 publication, 157.520
+   tests. 1377 unit, 38 checks, 21 RunOS integration, 1353 executed
+   and 83 equivalent. Publication run-e962168e-299d-49f9-964d-a88e31803018
+   covers 17 formal binaries and RunOS preview. LTO cache warning
+   reviewed against per-target cache isolation. No Linux build.
+8. Symmetry. Both independent products use the same leaf hotkey fields.
+   MyRaidenII mock clears both failure outputs. Adaptive capture stays
+   in RunOS Window settings. PC and independent pause requests and
+   RunOS power-or-pause selection remain unchanged. Windows tests
+   and the two installed shutdown paths passed. Original disk hashes
+   unchanged. Probe slot verified after cleanup, caches and evidence
+   retained. Free space after probes 285.83 GiB.
+
+### S2 changed functions
+
+- src/app-mynes/product/composition.c | app_composition_configure 9 -> 9
+- src/app-myraidenii/product/composition.c | myraidenii_product_configure 9 -> 9
+- src/app-runos/product/controls.c | runos_configure 8 -> 8
+- src/emulator/session/presentation.c | emulator_presentation_create 11 -> 11
+- src/kvm/base/hotkey.c | kvm_hotkey_transition 11 -> 12
+- src/kvm/base/mailbox.c | kvm_component_mailboxes_take_frame 3 -> 2, kvm_component_mailboxes_finish_frame 2 -> 1
+- src/kvm/console/worker.c | kvm_console_receive_event 14 -> 12
+- src/kvm/session/session.c | kvm_session_create_window 4 -> 4, kvm_session_create_console 3 -> 2, kvm_session_destroy_window 1 -> 1, kvm_session_destroy_console 1 -> 1
+- src/kvm/window/geometry.c | kvm_window_fit_aspect_size 8 -> 6
+- src/kvm/window/motion.c | kvm_window_motion_move 3 -> 9, kvm_window_motion_scale 6 -> -, kvm_window_reset_motion - -> 1
+- src/kvm/window/win32/component.c | win32_window_mouse 7 -> 7, win32_window_notify 3 -> -, win32_window_update_clip 2 -> 2, win32_window_lose_focus 1 -> -, win32_window_management 24 -> 24, win32_window_destroy 8 -> -, kvm_window_worker 17 -> 15, kvm_window_platform_start 10 -> 10, kvm_window_platform_notify - -> 3, kvm_window_platform_destroy - -> 8
+- src/kvm/window/win32/mouse.c | kvm_win32_mouse_release 8 -> 8, kvm_win32_mouse_refresh_bounds 10 -> 10, kvm_win32_mouse_move 23 -> 23
+- src/kvm/window/window.c | kvm_window_create 11 -> 11
+- src/kvm/window/worker.c | kvm_window_emit_normalized 2 -> 1, kvm_window_start_cursor 2 -> 2, kvm_window_reset_input 3 -> 2, kvm_window_release_buttons 3 -> -, kvm_window_drop_capture 1 -> 1, kvm_window_lose_focus 2 -> 2, kvm_window_worker_prepare - -> 3, kvm_window_worker_finish - -> 1, kvm_window_reset_mouse - -> 3
+- src/lib/console-broker/win32/output.c | console_broker_backend_write_bound 9 -> 9
+- src/lib/console/console.c | lib_console_write_text 5 -> 5
+- src/lib/storage/file.c | lib_storage_file_read_owned 9 -> 11
+- src/x86-ibmpc/product/entry.c | x86_ibmpc_product_configure 6 -> 6
+- test/app-mynes/integration/native_console_smoke.c | main 2 -> 2
+- test/app-mynes/integration/native_window_smoke.c | main 3 -> 3
+- test/app-myraidenii/unit/product/composition_smoke.c | emulator_product_run 17 -> 17
+- test/app-myraidenii/unit/product/config_smoke.c | lib_storage_file_read_owned 3 -> 3
+- test/app-nxvm/diagnostic/linear/window.c | probe_window 10 -> 10
+- test/emulator/session/presentation_smoke.c | write_monitor 2 -> -, emulator_control_write 1 -> 2, kvm_window_create 1 -> 1, main 47 -> 46
+- test/kvm/base/hotkey_policy_smoke.c | check_record_prefix 9 -> 11
+- test/kvm/base/kvm_mailbox_selection_smoke.c | destroy_event 16 -> 16
+- test/kvm/console/win32/console_keyboard_lifetime_smoke.c | record_fidelity 18 -> 19
+- test/kvm/console/win32/kvm_console_retirement_barrier_smoke.c | check_input_reset 40 -> 32, check_character_banks 33 -> 22, deliver_and_count - -> 1, check_cursor_projection - -> 9
+- test/kvm/integration/frontend_smoke.c | main 17 -> 17
+- test/kvm/integration/kvm_window_modal_smoke.c | check_viewport 18 -> 18, check_frame_scale 18 -> 18, main 9 -> 9
+- test/kvm/session/session_smoke.c | kvm_window_create 1 -> 2, main 15 -> 16
+- test/kvm/window/geometry_smoke.c | check_stable_fit 11 -> 11
+- test/kvm/window/kvm_frame_damage_mouse_smoke.c | motion 12 -> 12, text_coverage 27 -> 27
+- test/kvm/window/kvm_leaf_control_capacity_smoke.c | main 7 -> 7
+- test/kvm/window/linux/component_smoke.c | main 2 -> 2
+- test/kvm/window/win32/kvm_input_admission_smoke.c | frozen_prefix_replay 23 -> 22
+- test/kvm/window/win32/kvm_window_capture_contract_smoke.c | check_surface_cleanup 11 -> 11, check_capture_bounds 21 -> 21, expect_motion 2 -> 2, check_raw_delivery 35 -> 16, check_raw_motion 9 -> 9, check_registration_and_clipping 20 -> 20, main 9 -> 9, check_button_and_wheel_order - -> 20, flush_raw_packet - -> 1
+- test/kvm/window/win32/retirement.c | no_foreground 1 -> 1, no_focus 1 -> 1, test_delayed_destroy 6 -> 6, test_window_start 10 -> 11
+- test/kvm/window/window_failure_output_smoke.c | main 4 -> 4
+- test/lib/console-broker/console_broker_smoke.c | console_broker_backend_write_bound 4 -> 2, console_broker_backend_write_text_frame_bound 4 -> 2, main 12 -> 12
+- test/lib/console-broker/win32/console_smoke.c | check_stream 12 -> 12
+- test/lib/console/console_blocking_gate_smoke.c | main 12 -> 12
+- test/lib/console/lib_console_smoke.c | main 11 -> 11
+- test/lib/storage/storage_failure_output_smoke.c | main 6 -> 8
+- test/x86-ibmpc/product/entry_smoke.c | emulator_product_run 18 -> 18, main 17 -> 17
+
+### S2 delivery and closure
+
+- 0aa64c6e33 runos M2 T30 S2 P1: Reopen for the pinned SoftPC receiver update
+- 59c0cada8f Shared M2 T30 S2 P2: Import all ten SoftPC trees at f24801f8
+- 5cef28699e NXVM M2 T30 S2 P3: Pin the complete SoftPC f24801f8 tree set
+- f323ec1e6f Shared M2 T30 S2 P4: Enforce fixture ownership and platform boundaries in extended checks
+- 5e981cbfce NXVM M2 T30 S2 P5: Adapt linear window initialization and publish PC receivers
+- f279b5dcc2 MyNES M2 T30 S2 P6: Compose leaf input options for native receivers and publish
+- 10b6bd8346 MyRaidenII M2 T30 S2 P7: Align KVM options and Storage failure outputs and publish
+- d127c6c63b runos M2 T30 S2 P8: Keep adaptive capture policy on Window options and publish preview
+
+T30 closed after P8 and the S2 audit. No NT6 task admitted.
