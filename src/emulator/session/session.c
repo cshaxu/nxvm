@@ -16,6 +16,7 @@ struct emulator_session {
     emulator_presentation *ui;
     lib_bool pending_line;
     emulator_session_request pending_request;
+    lib_bool exit_requested;
     lib_bool prompt_due;
     char pending_monitor_text[EMULATOR_SESSION_TEXT_CAPACITY];
     char pending_prompt[EMULATOR_SESSION_PROMPT_CAPACITY];
@@ -247,7 +248,8 @@ static lib_bool emulator_session_complete_runtime(emulator_session *session,
     emulator_session_state_note_runtime(&session->state, completed);
     if (completed != EMULATOR_SESSION_MACHINE_INIT)
         session->pending_request = EMULATOR_SESSION_REQUEST_NONE;
-    return initial_stopped || emulator_session_apply_result(session, &result);
+    session->exit_requested = completed == EMULATOR_SESSION_MACHINE_STOPPED && result.exit_requested;
+    return session->exit_requested || initial_stopped || emulator_session_apply_result(session, &result);
 }
 
 static lib_bool emulator_session_process_completed(emulator_session *session,
@@ -261,6 +263,7 @@ static lib_bool emulator_session_process_completed(emulator_session *session,
     if (event->kind == EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED) {
         if (!emulator_session_complete_runtime(session, event->value.runtime_state))
             return LIB_FALSE;
+        if (session->exit_requested) return LIB_TRUE;
     } else if (event->kind == EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED) {
         if (event->value.component.component == EMULATOR_SESSION_EVENT_COMPONENT_WINDOW) {
             if (!emulator_session_release_mouse(&session->queue, session->state.monitor_actual,
@@ -435,5 +438,6 @@ lib_bool emulator_session_run(emulator_session *session)
             return LIB_FALSE;
         }
         if (!emulator_session_process_completed(session, &event)) return LIB_FALSE;
+        if (session->exit_requested) return LIB_TRUE;
     }
 }

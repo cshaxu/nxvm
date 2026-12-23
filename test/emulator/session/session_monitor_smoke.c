@@ -181,8 +181,9 @@ static void submitted(void *p, emulator_session_machine_state state, const char 
 static void runtime(void *p, emulator_session_machine_state a,
     emulator_session_machine_state b, emulator_session_command_result *out)
 {
-    (void)p; (void)a; (void)b;
+    (void)p; (void)a;
     ++runtime_notices;
+    out->exit_requested = b == EMULATOR_SESSION_MACHINE_STOPPED;
     lib_memory_copy(out->text, "notice", 7);
     out->arm_prompt = LIB_TRUE;
     lib_memory_copy(out->prompt, "> ", 3u);
@@ -396,8 +397,11 @@ int main(void)
         lib_test_assert(initial.state.monitor_actual == EMULATOR_SESSION_MACHINE_STOPPED &&
             runtime_notices == 0u);
         emulator_session_state_note_runtime(&initial.state, EMULATOR_SESSION_MACHINE_RUNNING);
-        lib_test_assert(emulator_session_process_completed(&initial, &initial_event) &&
-            runtime_notices == 1u);
+        opened_request = EMULATOR_SESSION_REQUEST_NONE;
+        waits = 0u;
+        lib_test_assert(emulator_session_enqueue_runtime_completed(&initial,
+            EMULATOR_SESSION_MACHINE_STOPPED, 1u));
+        lib_test_assert(emulator_session_run(&initial) && runtime_notices == 1u && waits == 1u);
         emulator_session_queue_dispose(&initial.queue);
     }
     requests = prompts = notices = cancellations = commands = writes = waits = 0u;
