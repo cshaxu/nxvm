@@ -19,7 +19,7 @@ if(REPOSITORY_BUILD_WHP)
     runos_objects(power board/power.c board/ports.c)
     runos_objects(bus board/pci.c board/transfer.c board/bar.c)
     runos_objects(display board/display.c)
-    runos_objects(control board/ide.c board/atapi.c board/mmc.c storage/optical.c machine/driver.c machine/heartbeat.c)
+    runos_objects(control board/ide.c board/atapi.c board/mmc.c board/usb_disc.c board/ohci.c storage/optical.c machine/driver.c machine/heartbeat.c)
     runos_objects(memory board/pc.c board/ata.c board/video.c)
     set(runos_all_objects $<TARGET_OBJECTS:runos-product-objects>
         $<TARGET_OBJECTS:runos-vhd-objects>

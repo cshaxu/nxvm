@@ -1,7 +1,7 @@
 #ifndef RUNOS_ATAPI_INTERFACE_H
 #define RUNOS_ATAPI_INTERFACE_H
 
-#include "../storage/optical_interface.h"
+#include "mmc_interface.h"
 #include "pci_interface.h"
 
 /* One packet transaction on the secondary channel. The selected unit
@@ -9,8 +9,7 @@
 typedef struct runos_cd_unit {
     lib_u8 error, reason, sector, status;
     lib_u16 count;
-    lib_u8 key, asc;
-    lib_bool locked, unloaded;
+    runos_disc disc;
 } runos_cd_unit;
 
 typedef struct runos_atapi {
@@ -20,9 +19,8 @@ typedef struct runos_atapi {
     runos_cd_unit unit[2];
     lib_u8 control, select, features;
     lib_bool pending, packet, dma;
-    lib_u8 cdb[12];
-    lib_u32 cursor, end, length, limit;
-    lib_u8 data[1024u * 1024u];
+    lib_u32 cursor, end, limit;
+    runos_mmc command;
 } runos_atapi;
 
 void runos_atapi_reset(runos_atapi *cd);

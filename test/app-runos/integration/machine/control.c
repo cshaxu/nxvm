@@ -175,6 +175,39 @@ static void inquiry(runos_atapi *cd, lib_bool dma)
     for (int i = 0; i < 3; ++i) runos_atapi_write(cd, 0x170, 2, 0);
 }
 
+static void check_usb_disc(void)
+{
+    static runos_usb_disc device;
+    lib_u8 bytes[64] = {0x80,6,0,1,0,0,18,0};
+    runos_usb_disc_reset(&device);
+    lib_test_assert(runos_usb_packet(&device, 0, 0, bytes, 8) == 8);
+    lib_test_assert(runos_usb_packet(&device, 0, 2, bytes, 64) == 18);
+    lib_test_assert(bytes[1] == 1 && bytes[7] == 64);
+    lib_u8 config[8] = {0,9,1};
+    lib_test_assert(runos_usb_packet(&device, 0, 0, config, 8) == 8);
+
+    /* Bulk INQUIRY, short data and status with the original tag. */
+    lib_u8 cbw[31] = {'U','S','B','C',9,0,0,0,64,0,0,0,0x80,0,6,0x12,0,0,0,36};
+    lib_test_assert(runos_usb_packet(&device, 2, 1, cbw, 31) == 31);
+    lib_test_assert(runos_usb_packet(&device, 1, 2, bytes, 64) == 36);
+    lib_test_assert(bytes[0] == 5 && bytes[1] == 0x80);
+    lib_test_assert(runos_usb_packet(&device, 1, 2, bytes, 13) == 13);
+    lib_test_assert(!lib_memory_compare(bytes, "USBS", 4) &&
+        bytes[4] == 9 && bytes[8] == 28 && !bytes[12]);
+
+    /* Empty drive, then REQUEST SENSE. */
+    cbw[8] = cbw[15] = 0;
+    lib_test_assert(runos_usb_packet(&device, 2, 1, cbw, 31) == 31);
+    lib_test_assert(runos_usb_packet(&device, 1, 2, bytes, 13) == 13 && bytes[12] == 1);
+    cbw[8] = cbw[19] = 18;
+    cbw[15] = 3;
+    lib_test_assert(runos_usb_packet(&device, 2, 1, cbw, 31) == 31);
+    lib_test_assert(runos_usb_packet(&device, 1, 2, bytes, 18) == 18);
+    lib_test_assert(bytes[2] == 2 && bytes[12] == 0x3a);
+    runos_usb_disc_reset(&device);
+    lib_test_assert(!device.sending && !device.configuration);
+}
+
 static void check_optical(runos_engine *engine)
 {
     runos_atapi *cd = engine->ide.cd;
@@ -213,7 +246,7 @@ static void check_optical(runos_engine *engine)
 
     runos_atapi_write(cd, 0x177, 1, 0xa0);
     for (int i = 0; i < 6; ++i) runos_atapi_write(cd, 0x170, 2, 0);
-    lib_test_assert(read_cd(cd, 0x177) == 0x41 && cd->unit[0].asc == 0x3a);
+    lib_test_assert(read_cd(cd, 0x177) == 0x41 && cd->unit[0].disc.asc == 0x3a);
     runos_atapi_write(cd, 0x376, 1, 4);
     runos_atapi_write(cd, 0x376, 1, 0);
     lib_test_assert(read_cd(cd, 0x175) == 0xeb && !cd->dma);
@@ -295,6 +328,7 @@ static void exercise(lib_bool halt, lib_bool audit)
     }
     if (engine.power) {
         check_optical(&engine);
+        check_usb_disc();
         check_button(&engine, &driver);
         engine.power = LIB_NULL;
         engine.ide.cd = LIB_NULL;

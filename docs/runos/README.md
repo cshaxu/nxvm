@@ -42,13 +42,23 @@ is separate from the 17 formal artifacts. Keep the task audit at T closure.
 
 ## Host optical drives
 
-Mount a trusted installation DVD in Windows before starting RunOS. No
-INI key or ISO path is needed. RunOS exposes the first two CD-ROM letters
-in alphabetical order excluding C, including empty drives. Windows inside
-the VM assigns letters and may automatically run software from inserted
-media. Disconnect untrusted discs first. The emulated tray is local.
-A host drive that disappears becomes empty. Remount at the same letter
-or restart RunOS to rediscover devices.
+Only use trusted media. The guest can automatically run software from any
+host optical drive, including a DVD mounted after startup. No ISO path
+or extra INI key is needed. Guest Windows assigns its own letters.
+
+* With default ACPI, up to two non-USB optical letters at startup use
+  secondary IDE for firmware boot. Their positions stay reserved until
+  exit. An empty drive occupies a position. Reinsert at the same letter.
+* A PCI OHCI controller provides eight optical USB ports. USB optical
+  drives, overflow and newly mounted DVDs at other letters use bulk-only
+  USB storage. Allow for Windows driver installation on first connection.
+  Host optical discovery runs every 500 ms of active guest time.
+* A Windows virtual SCSI DVD uses IDE or USB compatibility transport.
+  The guest sees a RunOS DVD-ROM. Neither the original adapter nor vendor
+  commands are passed through. No physical USB drive was available to
+  qualify. Without ACPI only the two startup IDE positions are available.
+* The host owns mounting. Guest eject is local. No CD-ROM letter C,
+  raw host hard disk, arbitrary USB device or writable optical target.
 
 For DVD-only boot use an empty fixed_disk0 value. With a bootable VHD
 the normal firmware order still applies. Keep stock boot prompts.

@@ -5,16 +5,26 @@
 
 #define RUNOS_CD_SECTOR 2048u
 
-/* Startup discovery fixes drive identity. A guest may unload a disc
- * locally but never opens the host tray or writes to the device. */
+typedef enum runos_optical_bus {
+    RUNOS_OPTICAL_OTHER,
+    RUNOS_OPTICAL_ATA,
+    RUNOS_OPTICAL_USB,
+    RUNOS_OPTICAL_SCSI
+} runos_optical_bus;
+
+/* DeviceNumber identifies a live CD-ROM, not the volume in its tray. */
 typedef struct runos_optical {
     void *handle;
+    runos_optical_bus bus;
+    lib_u32 number;
     lib_u32 sectors;
     lib_u32 generation;
     char letter;
 } runos_optical;
 
-lib_size runos_optical_discover(runos_optical *drives, lib_size capacity);
+lib_u32 runos_optical_letters(void);
+lib_bool runos_optical_probe(runos_optical *drive, char letter);
+lib_size runos_optical_discover(runos_optical *drives, lib_size capacity, lib_bool usb);
 void runos_optical_close(runos_optical *drive);
 void runos_optical_refresh(runos_optical *drive);
 lib_bool runos_optical_read(runos_optical *drive, lib_u32 lba, lib_u32 count, lib_u8 *bytes);

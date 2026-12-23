@@ -106,8 +106,9 @@ static void verify_acpi(x86_core_machine *core)
     lib_test_assert((data[pos - 2u] & 0xc0u) == 0x40u);
     const lib_u32 bytes = (data[pos - 2u] & 15u) + 16u * data[pos - 1u];
     lib_test_assert(pos - 2u + bytes == length);
-    const lib_u8 routing[] = {'_','P','R','T',0x12,14,1,0x12,11,4,
-        0x0c,255,255,3,0,0,0,0x0a,RUNOS_DISPLAY_IRQ};
+    const lib_u8 routing[] = {'_','P','R','T',0x12,26,2,0x12,11,4,
+        0x0c,255,255,3,0,0,0,0x0a,RUNOS_DISPLAY_IRQ,
+        0x12,11,4,0x0c,255,255,5,0,0,0,0x0a,RUNOS_USB_IRQ};
     lib_u32 at = 36;
     while (at + sizeof(routing) <= word32(data + 4) &&
         lib_memory_compare(data + at, routing, sizeof(routing))) ++at;

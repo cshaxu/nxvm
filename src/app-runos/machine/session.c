@@ -194,6 +194,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
 {
     /* The one process-owned engine must outlive even a failed join. */
     static runos_engine engine;
+    static runos_ohci usb;
     static _Alignas(4096) lib_u32 pixels[RUNOS_DISPLAY_BYTES / sizeof(lib_u32)];
     engine.core = *core;
     engine.board = board;
@@ -201,12 +202,24 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     engine.display.chip.board = board;
     engine.power = power;
     engine.pci.power = power;
+    engine.pci.core = *core;
+    if (power) {
+        engine.usb = &usb;
+        if (cd) {
+            usb.fixed = cd->drives;
+            usb.fixed_count = cd->units;
+            for (lib_size i = 0; i < cd->units; ++i)
+                usb.reserved |= 1u << (cd->drives[i].letter - 'A');
+        }
+    }
     lib_atomic_i32_initialize(&engine.stop, 0);
     lib_status status = runos_pc_install_reset_control(*core);
     if (status == LIB_STATUS_OK)
         status = runos_display_install(*core, &engine.pci, &engine.display, pixels);
     if (status == LIB_STATUS_OK && (has_disk || cd))
         status = runos_ide_attach(*core, &engine.pci, &engine.ide);
+    if (status == LIB_STATUS_OK && engine.usb)
+        status = runos_ohci_install(&engine.pci, engine.usb);
     if (status == LIB_STATUS_OK)
         status = runos_pci_install(*core, &engine.pci);
     if (status == LIB_STATUS_OK) status = runos_firmware_install(*core, !present, power != LIB_NULL, kit);
@@ -221,7 +234,10 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     if (present) {
         status = present(&engine, driver);
         if (engine.host) *core = LIB_NULL;
-        else runos_wake_destroy(&engine);
+        else {
+            runos_ohci_close(&usb);
+            runos_wake_destroy(&engine);
+        }
         return status;
     }
     driver.frame_published = runos_print_frame;
@@ -246,6 +262,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
         kvm_publisher_dispose(&publisher);
     }
     base_sync_event_destroy(engine.transition);
+    runos_ohci_close(&usb);
     runos_wake_destroy(&engine);
     return status;
 }

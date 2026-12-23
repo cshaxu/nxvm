@@ -46,7 +46,9 @@ secondary:
     check 0x80002000, 0x71138086
     check 0x80002040, 0x601
     check 0x80002080, 1
-    check 0x80002800, -1
+    check 0x80002800, 0x00055255
+    check 0x80002808, 0x0c031010
+    check 0x80003000, -1
     check 0x80000900, -1
     check 0x80010000, -1
     check 0x00000800, -1

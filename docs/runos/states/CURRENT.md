@@ -102,13 +102,13 @@ M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) clo
 
 ## Active packet
 
-### M2 T31 S2 host optical identity
+### M2 T31 S2 host optical identity and USB delivery
 
 | Field | Brief |
 | --- | --- |
 | Identifier Mode | Corrective after T31 S1 at 783126e1f1. |
 | Admission And Approval | Owner requested transparent optical mapping including USB. Preserve S1 evidence. |
-| Objective | Distinguish optical devices from media and persist transport identity across rescans. |
+| Objective | Distinguish host devices and media, share MMC and qualify USB hotplug. Fold the dependent MMC and OHCI candidates into this delivery, leave SCSI separate. |
 | Non-goals | No ISO parser, host disks, floppy discovery, guest drive letters, guest driver or new configuration. No Vista install. |
 | Reference Baseline | T31 S1 preview and stock NT5 INF matches. |
 | Candidate Proposal | [Optical](../proposals/m2-optical.md). |

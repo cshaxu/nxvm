@@ -196,8 +196,13 @@ only inside the guest. Validate the layout on original media before
 documenting it as supported. Never infer installation from booting
 a prepared system or ask the host to mount an active guest disk.
 
-T31 configures 1 GiB of RAM and discovers up to two Windows CD-ROM
-drive letters at launch. Storage owns read-only device handles and 2048-byte
+T31 configures 1 GiB of RAM. Up to two non-USB Windows CD-ROM
+letters at launch use IDE under ACPI. Without ACPI USB can use IDE too.
+ACPI slot 5 INTA maps OHCI to IRQ10. The executor owns root port
+changes, control and bulk lists and done queue DMA. USB optical devices
+and additional host discs use eight virtual full-speed ports. The shared
+MMC command engine owns per-disc sense, locking and local unload.
+The host virtual SCSI transport remains translated, not passed through. Storage owns read-only device handles and 2048-byte
 data blocks. Board owns the secondary IDE task file, packet commands,
 IRQ15 and DMA through the existing PRD path. The first free unit is used
 in letter order. Without an optical device the channel stays disconnected.

@@ -136,7 +136,7 @@ lib_bool runos_ide_service(runos_ide *ide, x86_nxvm_board_state *board)
         runos_atapi *cd = ide->cd;
         const runos_pci_function *controller = &ide->bus->fixed[1];
         lib_bool ok = (ide->secondary.command & IDE_TO_MEMORY) && controller->bars[4].enabled &&
-            runos_ide_transfer(ide->bus, controller, ide->secondary.table, cd->data, cd->length,
+            runos_ide_transfer(ide->bus, controller, ide->secondary.table, cd->command.data, cd->command.length,
                 X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) == LIB_STATUS_OK;
         ide->secondary.status = (ide->secondary.status & ~IDE_ACTIVE) | IDE_INTERRUPT | (ok ? 0 : IDE_ERROR);
         runos_atapi_complete(cd, ok);

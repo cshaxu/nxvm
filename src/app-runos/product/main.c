@@ -111,7 +111,7 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, runos_pr
         now.wHour, now.wMinute, now.wSecond
     };
     static runos_atapi optical;
-    optical.units = runos_optical_discover(optical.drives, 2);
+    optical.units = runos_optical_discover(optical.drives, 2, acpi);
     status = runos_pc_create(&machine, &board, media, planned, &local, power,
         optical.units ? &optical.irq : LIB_NULL);
     if (machine) {

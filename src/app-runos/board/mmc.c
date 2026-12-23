@@ -1,4 +1,4 @@
-#include "mmc.h"
+#include "mmc_interface.h"
 #include "lib/types/memory_interface.h"
 
 static lib_u32 number(const lib_u8 *p)
@@ -14,20 +14,20 @@ static void encode(lib_u8 *p, lib_u32 n)
     p[3] = (lib_u8)n;
 }
 
-static lib_bool check(runos_cd_unit *unit, lib_u8 key, lib_u8 asc)
+static lib_bool check(runos_disc *unit, lib_u8 key, lib_u8 asc)
 {
     unit->key = key;
     unit->asc = asc;
     return LIB_FALSE;
 }
 
-static lib_bool reply(runos_atapi *cd, lib_u32 length, lib_u32 allocation)
+static lib_bool reply(runos_mmc *cd, lib_u32 length, lib_u32 allocation)
 {
     cd->length = length < allocation ? length : allocation;
     return LIB_TRUE;
 }
 
-static lib_bool read_blocks(runos_atapi *cd, runos_cd_unit *unit, runos_optical *drive)
+static lib_bool read_blocks(runos_mmc *cd, runos_disc *unit, runos_optical *drive)
 {
     const lib_u8 *c = cd->cdb;
     const lib_u32 lba = number(c + 2);
@@ -53,7 +53,7 @@ static void address(lib_u8 *p, lib_u32 lba, lib_bool msf)
 }
 
 /* Single data track. Session information has no lead-out descriptor. */
-static lib_bool toc(runos_atapi *cd, runos_cd_unit *unit, lib_u32 blocks, lib_u16 allocation)
+static lib_bool toc(runos_mmc *cd, runos_disc *unit, lib_u32 blocks, lib_u16 allocation)
 {
     const lib_u8 *c = cd->cdb;
     const lib_u8 format = (c[2] & 15u) | (c[9] >> 6);
@@ -77,7 +77,7 @@ static lib_bool toc(runos_atapi *cd, runos_cd_unit *unit, lib_u32 blocks, lib_u1
     return reply(cd, size, allocation);
 }
 
-static lib_bool capabilities(runos_atapi *cd, runos_cd_unit *unit, lib_u16 allocation)
+static lib_bool capabilities(runos_mmc *cd, runos_disc *unit, lib_u16 allocation)
 {
     lib_u8 *p = cd->data;
     const lib_u8 page = cd->cdb[2] & 63u;
@@ -94,7 +94,7 @@ static lib_bool capabilities(runos_atapi *cd, runos_cd_unit *unit, lib_u16 alloc
     return reply(cd, 32, allocation);
 }
 
-static lib_bool media_command(runos_atapi *cd, runos_cd_unit *unit,
+static lib_bool media_command(runos_mmc *cd, runos_disc *unit,
     runos_optical *drive, lib_u16 allocation)
 {
     if (unit->unloaded) return check(unit, 2, 0x3a);
@@ -118,9 +118,8 @@ static lib_bool media_command(runos_atapi *cd, runos_cd_unit *unit,
     }
 }
 
-lib_bool runos_mmc_execute(runos_atapi *cd)
+lib_bool runos_mmc_execute(runos_mmc *cd, runos_disc *unit, runos_optical *drive)
 {
-    runos_cd_unit *unit = &cd->unit[cd->select];
     const lib_u8 *c = cd->cdb;
     lib_u8 *p = cd->data;
     const lib_u16 allocation = (lib_u16)number(c + 5);
@@ -152,6 +151,6 @@ lib_bool runos_mmc_execute(runos_atapi *cd)
         unit->locked = (c[4] & 1u) != 0;
         return LIB_TRUE;
     case 0x5a: return capabilities(cd, unit, allocation);
-    default: return media_command(cd, unit, &cd->drives[cd->select], allocation);
+    default: return media_command(cd, unit, drive, allocation);
     }
 }

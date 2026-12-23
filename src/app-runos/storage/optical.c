@@ -10,7 +10,7 @@ void runos_optical_close(runos_optical *drive)
 }
 
 /* Never accept a drive letter rebound to a volume of another type. */
-static HANDLE open_drive(char letter)
+static HANDLE open_drive(char letter, lib_u32 *id)
 {
     char path[] = "\\\\.\\A:";
     path[4] = letter;
@@ -21,15 +21,18 @@ static HANDLE open_drive(char letter)
     STORAGE_DEVICE_NUMBER number;
     DWORD bytes;
     if (DeviceIoControl(file, IOCTL_STORAGE_GET_DEVICE_NUMBER, LIB_NULL, 0,
-            &number, sizeof(number), &bytes, LIB_NULL) && number.DeviceType == FILE_DEVICE_CD_ROM)
+            &number, sizeof(number), &bytes, LIB_NULL) && number.DeviceType == FILE_DEVICE_CD_ROM) {
+        *id = number.DeviceNumber;
         return file;
+    }
     CloseHandle(file);
     return LIB_NULL;
 }
 
 void runos_optical_refresh(runos_optical *drive)
 {
-    if (!drive->handle) drive->handle = open_drive(drive->letter);
+    if (!drive->letter) return;
+    if (!drive->handle) drive->handle = open_drive(drive->letter, &drive->number);
     if (!drive->handle) return;
     GET_LENGTH_INFORMATION size;
     DWORD bytes, change = 0;
@@ -45,15 +48,67 @@ void runos_optical_refresh(runos_optical *drive)
     drive->generation = change;
 }
 
-lib_size runos_optical_discover(runos_optical *drives, lib_size capacity)
+static runos_optical_bus transport(HANDLE file)
 {
-    DWORD mask = GetLogicalDrives();
-    lib_size count = 0;
+    STORAGE_PROPERTY_QUERY query = {StorageDeviceProperty, PropertyStandardQuery, {0}};
+    union {
+        STORAGE_DEVICE_DESCRIPTOR descriptor;
+        lib_u8 bytes[1024];
+    } info;
+    DWORD bytes;
+    if (!DeviceIoControl(file, IOCTL_STORAGE_QUERY_PROPERTY, &query, sizeof(query),
+            &info, sizeof(info), &bytes, LIB_NULL) || bytes < sizeof(info.descriptor))
+        return RUNOS_OPTICAL_OTHER;
+    switch (info.descriptor.BusType) {
+    case BusTypeAta:
+    case BusTypeAtapi:
+    case BusTypeSata: return RUNOS_OPTICAL_ATA;
+    case BusTypeUsb: return RUNOS_OPTICAL_USB;
+    case BusTypeScsi:
+    case BusTypeVirtual:
+    case BusTypeFileBackedVirtual: return RUNOS_OPTICAL_SCSI;
+    default: return RUNOS_OPTICAL_OTHER;
+    }
+}
+
+lib_u32 runos_optical_letters(void)
+{
+    DWORD letters = GetLogicalDrives() & ~4u;
     char root[] = "A:\\";
-    for (; mask && count < capacity; mask >>= 1, ++root[0]) {
-        if (!(mask & 1u) || root[0] == 'C' || GetDriveTypeA(root) != DRIVE_CDROM) continue;
-        drives[count] = (runos_optical){.letter = root[0]};
-        runos_optical_refresh(&drives[count++]);
+    for (DWORD bit = 1; bit <= letters; bit <<= 1, ++root[0]) {
+        if ((letters & bit) && GetDriveTypeA(root) != DRIVE_CDROM) letters &= ~bit;
+    }
+    return letters;
+}
+
+lib_bool runos_optical_probe(runos_optical *drive, char letter)
+{
+    lib_u32 number;
+    HANDLE file = open_drive(letter, &number);
+    if (!file) return LIB_FALSE;
+    *drive = (runos_optical){
+        .handle = file, .letter = letter, .number = number, .bus = transport(file)
+    };
+    runos_optical_refresh(drive);
+    return LIB_TRUE;
+}
+
+lib_size runos_optical_discover(runos_optical *drives, lib_size capacity, lib_bool usb)
+{
+    lib_u32 mask = runos_optical_letters();
+    lib_size count = 0;
+    for (char letter = 'A'; mask && count < capacity; mask >>= 1, ++letter) {
+        if (!(mask & 1u)) continue;
+        runos_optical item;
+        if (!runos_optical_probe(&item, letter)) continue;
+        if (usb && item.bus == RUNOS_OPTICAL_USB) {
+            runos_optical_close(&item);
+            continue;
+        }
+        lib_size i = 0;
+        while (i < count && drives[i].number != item.number) ++i;
+        if (i == count) drives[count++] = item;
+        else runos_optical_close(&item);
     }
     return count;
 }
