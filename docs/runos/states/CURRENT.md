@@ -86,34 +86,13 @@ Only this status file changes. Require four documentation gates, RunOS
 check, diff, remote and unrestricted NXVM selection on the next build.
 No scope change to active RunOS tasks. Closed by this correction.
 
-## Active packet
-
-### M1 T28 S2 input delivery synchronization
-
-Identifier Mode: Corrective. Owner reopens T28 after 1228a1e190 with no
-successor to correct the shared input path used by S1 interactions.
-Audit and import all ten SoftPC trees unchanged at
-b1e72c7ba0983c043c4b86f0879a1c40751d3522. Follow the four product
-guides, current packets, architecture, coding, UI and source policies,
-RunOS Queue, roadmap and performance plan, CONTRIBUTING and shared
-execution, documentation and coding rules. Preserve S1 evidence.
-P1 admission, Shared P2 snapshot, NXVM P3 freeze record, receiver and
-release commits by owner, then RunOS review. Verify original tree and
-manifest identity, raw Console records, hotkeys, held keys, repeats,
-character and physical input, shutdown and input isolation. Windows
-Large by shared impact, both widths, 17 releases and preview, all
-affected units and checks. Only RunOS integrations per owner. No
-Linux, guest edits or timing control runs. Use canonical slots and
-retire transient outputs after exit. Stop on incompatible contracts,
-gate failure, stale publication or less than 275 GiB free.
-
 ## Status
 
-T28 S2 active. M1 remains open.
+No active numeric task. M1 remains open.
 
 | Task | Disposition |
 | --- | --- |
-| M1 T28 | [Paired NT5 performance](../history/M1-T28-performance.md#t28-disposition) S1 closed after ca966cea5b. |
+| M1 T28 | [S2 input synchronization](../history/M1-T28-performance.md#s2-closure) closed after c90b9dde9a. [Paired NT5 performance](../history/M1-T28-performance.md#t28-disposition) S1 closed after ca966cea5b. |
 | M1 T27 | [Interactive console](../history/M1-T27-console.md) S5 closed after T612 b86b0593ff. |
 | M1 T26 | [RunVBE S6](../history/M1-T26-devices.md#s6-runvbe-identity) closed after 140a6ce90. [S5 inbox display](../history/M1-T26-devices.md#s5-inbox-display) closed after admission 58469ed92. [Installed devices](../history/M1-T26-devices.md#s4-release-evidence) closed after a470a49bb. |
 | M1 T25 | [Closed](../history/M1-T25-native.md#t25-closure) by owner decision at S28. Technical evidence through 5adc921e8. [Residuals](TODO.md#t25-display-follow-up). |

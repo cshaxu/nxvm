@@ -184,3 +184,95 @@ matched stable profiles with the limitations above. No general speed
 record. Carry XP boot and first click, SP2 keyboard and secondary
 button evidence, early-exit noise, idle CPU and full viewport tail
 coverage to the M1 review. P3 closes S1 and T28 only. No M1 exit.
+
+### M1 T28 S2 input delivery synchronization
+
+Identifier Mode: Corrective. Owner reopens T28 after 1228a1e190 with no
+successor to correct the shared input path used by S1 interactions.
+Audit and import all ten SoftPC trees unchanged at
+b1e72c7ba0983c043c4b86f0879a1c40751d3522. Follow the four product
+guides, current packets, architecture, coding, UI and source policies,
+RunOS Queue, roadmap and performance plan, CONTRIBUTING and shared
+execution, documentation and coding rules. Preserve S1 evidence.
+P1 admission, Shared P2 snapshot, NXVM P3 freeze record, receiver and
+release commits by owner, then RunOS review. Verify original tree and
+manifest identity, raw Console records, hotkeys, held keys, repeats,
+character and physical input, shutdown and input isolation. Windows
+Large by shared impact, both widths, 17 releases and preview, all
+affected units and checks. Only RunOS integrations per owner. No
+Linux, guest edits or timing control runs. Use canonical slots and
+retire transient outputs after exit. Stop on incompatible contracts,
+gate failure, stale publication or less than 275 GiB free.
+
+## S2 audit
+
+P1 81127085c5. The owner requested direct synchronization after S1.
+SoftPC main and its remote agreed on b1e72c7ba0983c043c4b86f0879a1c40751d3522.
+Reviewed both changes since b6a183ee, feb62a2c then b1e72c7b.
+Shared P2 10acd8ac0d imports unchanged project-owned sources under
+the existing shared-component terms. NXVM P3 bc273142d1 records the
+freeze. Staged and committed tree IDs matched all ten sources and
+tests. Rechecked 375 entries and 365 manifest hashes. Six trees
+changed across Lib, KVM and Emulator. Both x86-debug and x86-ibmpc
+pairs already matched. No local edits inside the snapshot.
+
+### Seven checks
+
+1. Preserve raw key units at the transport boundary. Leave unmatched
+   break filtering to Session. MyNES checks reset once for key input.
+2. Lib supplies layout and decoder services. KVM owns source state
+   and hotkey decisions. Session projects character chords to guest
+   key edges. No application consumes the Console broker directly.
+3. Removed separate TEXT delivery and the KVM layout bridge. The
+   guest ledger borrows held modifiers by source and emits breaks
+   only for new keys. Physical identity wins in the NES receiver.
+4. Session separates projection, repetition and retirement. Chord
+   synthesis can produce at most eight edges per repetition. Follow
+   repeated records on the pending matcher path for memory growth
+   if a host repeats an unresolved modifier indefinitely.
+5. Preserved zero counts on transport with one effective make.
+   The ordinary keyboard mappers retain scan-set policy. NXVM linear
+   diagnostics inject a character make through the Machine queue.
+6. Snapshot delta including manifests and guides: src +346/-326,
+   test +586/-316. Receivers +18/-15 including tests. No private
+   RunOS source change. Preview 780342 bytes (+328).
+7. Smoke coverage follows decoder, matcher, queue and consumers.
+   MyNES checks mapped presses and ignores character-only releases.
+   The main build compiled its manual probe on both ABIs and the
+   x64 NXVM linear diagnostic. No duplicate diagnostic run.
+
+### S2 Windows qualification
+
+Windows Large run-60cc0c95-b3c8-4fa2-a3c8-dfd240e672d0, accepted base
+ca966cea5b, all owners affected. Scope includes both Windows widths,
+standalone contracts, governance, units and RunOS integrations alone.
+No peer integrations or Linux. 101 batches, 1353 JUnit cases (1308
+unit, 24 checks, 21 integration) and 83 additional mapped occurrences.
+316.644 s total, 4.516 preparation, 194.620 build, 1.606 discovery,
+0.401 publication, 108.530 tests. No second build or control group.
+GCC reports serial LTRANS and no LTRANS locking. No concurrent
+manual writer. Publication run-81769216-7a00-4331-b356-dd6c9961a8fc,
+all 17 formal Windows files and preview checked against final.txt.
+RunOS SHA-256 ab66e666bb4eac99eadd4e1c5ff25eaa61e9f0c283f91d157fdaebee3a22411e.
+
+Installed Overlay, one isolated desktop each. No guest installation.
+Taskbar, Ctrl+Esc, Escape, eight seconds, console Ctrl+Alt+P, monitor
+resume, visible titles, Start shutdown and automatic exit zero.
+Times in seconds except control edges in ms. High host load excludes
+performance qualification. Keep S1 timing and limitations intact.
+
+| System | Load | Start | Pause / resume ms | Confirm to exit | Wall | CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | 58.41% | 7.119 | 15.1 / 15.4 | 4.220 | 22.333 | 9.359 |
+| SP2 | 45.40% | 12.378 | 15.3 / 15.8 | 20.521 | 44.187 | 11.641 |
+
+Both hashes unchanged against T26 S6. Empty verified slot after exit.
+Observed O free minimum 276.24 GiB, over 278 GiB after release.
+Retain receipts, publication and persistent caches. No new media.
+
+### S2 closure
+
+P4 cd0fb10115 NXVM, P5 bd57cba690 MyNES, P6 0747f9221c MyRaidenII,
+P7 c90b9dde9a RunOS. Accepted baseline and push
+run-53675df6-a110-4bfb-b781-c6ee265564c3. P8 records this review,
+closes S2 and T28 again and leaves M1 acceptance unallocated.
