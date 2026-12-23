@@ -266,7 +266,7 @@ static void myraidenii_machine_deliver_input(void *context, const kvm_input_even
 }
 
 static lib_status myraidenii_machine_copy_frame(void *context,
-    kvm_window_frame_storage *out_frame, kvm_console_text_frame *out_console,
+    kvm_window_frame_storage *out_frame,
     lib_bool *out_produced)
 {
     myraidenii_machine *machine = context;
@@ -274,7 +274,6 @@ static lib_status myraidenii_machine_copy_frame(void *context,
     kvm_window_graphics_frame *graphics;
     lib_status status;
 
-    (void)out_console;
     if (out_produced == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_produced = LIB_FALSE;
     if (machine == LIB_NULL || out_frame == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;

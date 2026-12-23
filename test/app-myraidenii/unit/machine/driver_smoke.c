@@ -289,7 +289,7 @@ int main(void)
     driver.set_executor_callback(driver.context, executor_callback, (void *)(lib_uptr)4u);
     if (driver.reset(driver.context) == LIB_FALSE || reset_count != 1 || stream_clear_count != 1 ||
         driver.run(driver.context) == LIB_FALSE || run_count != 1 || callback_count != 2 ||
-        driver.copy_frame(driver.context, &frame, LIB_NULL, &produced) != LIB_STATUS_OK ||
+        driver.copy_frame(driver.context, &frame, &produced) != LIB_STATUS_OK ||
         produced == LIB_FALSE || frame.frame.graphics == LIB_NULL ||
         frame.frame.graphics->width != MYRAIDENII_CORE_GRAPHICS_FRAME_HEIGHT ||
         frame.frame.graphics->height != MYRAIDENII_CORE_GRAPHICS_FRAME_WIDTH ||
@@ -302,24 +302,24 @@ int main(void)
         frame.frame.graphics->pixels[(MYRAIDENII_CORE_GRAPHICS_FRAME_WIDTH - 1u - 29u) *
             MYRAIDENII_CORE_GRAPHICS_FRAME_HEIGHT + 17u] != 0x00010203u ||
         frame_copy_count != 1 || frame.frame.sequence != 1u) return 1;
-    if (driver.copy_frame(driver.context, &frame, LIB_NULL, &produced) != LIB_STATUS_OK ||
+    if (driver.copy_frame(driver.context, &frame, &produced) != LIB_STATUS_OK ||
         produced != LIB_FALSE || frame_copy_count != 1) return 1;
     video_status = LIB_STATUS_IO_ERROR;
-    if (driver.copy_frame(driver.context, &frame, LIB_NULL, &produced) != LIB_STATUS_IO_ERROR ||
+    if (driver.copy_frame(driver.context, &frame, &produced) != LIB_STATUS_IO_ERROR ||
         produced != LIB_FALSE || frame_copy_count != 1) return 1;
     video_status = LIB_STATUS_OK;
     ++video_vblanks;
     frame_status = LIB_STATUS_IO_ERROR;
-    if (driver.copy_frame(driver.context, &frame, LIB_NULL, &produced) != LIB_STATUS_IO_ERROR ||
+    if (driver.copy_frame(driver.context, &frame, &produced) != LIB_STATUS_IO_ERROR ||
         produced != LIB_FALSE || frame.frame.sequence != 1u ||
         frame.frame.graphics->pixels[0u] != 0x00445566u) return 1;
     frame_status = LIB_STATUS_OK;
-    if (driver.copy_frame(driver.context, &frame, LIB_NULL, &produced) != LIB_STATUS_OK ||
+    if (driver.copy_frame(driver.context, &frame, &produced) != LIB_STATUS_OK ||
         produced != LIB_TRUE || frame_copy_count != 2 || frame.frame.sequence != 2u ||
-        driver.copy_frame(driver.context, &frame, LIB_NULL, &produced) != LIB_STATUS_OK ||
+        driver.copy_frame(driver.context, &frame, &produced) != LIB_STATUS_OK ||
         produced != LIB_FALSE || frame_copy_count != 2) return 1;
     if (driver.reset(driver.context) == LIB_FALSE ||
-        driver.copy_frame(driver.context, &frame, LIB_NULL, &produced) != LIB_STATUS_OK ||
+        driver.copy_frame(driver.context, &frame, &produced) != LIB_STATUS_OK ||
         produced != LIB_TRUE || frame_copy_count != 3 || frame.frame.sequence != 3u) return 1;
     event.type = KVM_EVENT_KEY;
     for (lib_size index = 0u; index < sizeof(mappings) / sizeof(mappings[0]); ++index) {

@@ -48,8 +48,8 @@ static void input(void *opaque, const kvm_input_event *event)
         lib_test_assert(base_sync_event_signal(f->finished) == LIB_STATUS_OK);
 }
 static lib_status frame(void *opaque, kvm_window_frame_storage *out,
-    kvm_console_text_frame *console, lib_bool *produced)
-{ (void)opaque; (void)out; (void)console; *produced = LIB_FALSE; return LIB_STATUS_OK; }
+    lib_bool *produced)
+{ (void)opaque; (void)out; *produced = LIB_FALSE; return LIB_STATUS_OK; }
 static void state(void *opaque, emulator_machine_state current, lib_u32 generation)
 {
     fixture *f = opaque;
