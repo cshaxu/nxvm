@@ -5,16 +5,16 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 static lib_i32 bound_board_create(x86_core_machine **out_machine,
     x86_core_cpu_profile profile,
-    nxvm_board_state **out_board)
+    nxvm_hardware_board_base_state **out_board)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile, .fpu_profile = X86_FPU_PROFILE_NONE
     };
     x86_core_machine *machine = LIB_NULL;
 
     *out_machine = LIB_NULL;
-    if (nxvm_board_create(&config, &machine, out_board) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_create(&config, &machine, out_board) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK) {
         x86_core_machine_destroy(machine);
@@ -259,8 +259,8 @@ static lib_i32 bound_board_irq(void)
     const lib_u16 vector[] = {0x0100u,0u};
     const lib_u8 handler = 0xf4u;
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    nxvm_board_pic_irq_source *source = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_debug_cpu_snapshot before = {0}, after = {0};
     lib_u16 frame[3] = {0};
@@ -289,7 +289,7 @@ static lib_i32 bound_board_irq(void)
         test_pic_program_vector(board->shared_pic_master, 0x20u);
         test_pic_bind_source(&source, board->shared_pic_master,
             board->shared_pic_slave, 0u);
-        nxvm_board_pic_irq_source_assert(source);
+        nxvm_hardware_board_base_pic_irq_source_assert(source);
         failed = x86_core_machine_run(machine,
                 (x86_core_machine_run_budget){2u,0u}, &result) != LIB_STATUS_OK ||
             x86_core_machine_debug_capture_cpu_snapshot(machine,
@@ -297,7 +297,7 @@ static lib_i32 bound_board_irq(void)
             x86_core_machine_debug_read_memory(machine,
                 after.ss.base + (lib_u16)after.esp, frame,
                 sizeof(frame)) != LIB_STATUS_OK;
-        nxvm_board_pic_irq_source_deassert(source);
+        nxvm_hardware_board_base_pic_irq_source_deassert(source);
     }
     if (!failed)
         failed = result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||

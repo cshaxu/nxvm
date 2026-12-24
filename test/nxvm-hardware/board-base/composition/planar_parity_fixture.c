@@ -1,7 +1,7 @@
 #include "planar_parity_fixture.h"
 
 lib_i32 test_planar_parity_memory_fault(x86_core_machine *machine,
-    nxvm_board_state *board)
+    nxvm_hardware_board_base_state *board)
 {
     lib_u8 written = 0x5au;
     lib_u8 read = 0u;
@@ -10,7 +10,7 @@ lib_i32 test_planar_parity_memory_fault(x86_core_machine *machine,
     failed |= x86_core_machine_memory_write(machine, 0x1234u, &written,
             sizeof(written)) != LIB_STATUS_OK ||
         x86_core_machine_reconfigure_memory(machine, 512u * 1024u) != LIB_STATUS_INVALID_STATE;
-    if (!failed) failed |= nxvm_board_report_planar_parity_fault(board) != LIB_STATUS_OK;
+    if (!failed) failed |= nxvm_hardware_board_base_report_planar_parity_fault(board) != LIB_STATUS_OK;
     if (!failed) failed |= x86_core_machine_memory_read(machine, 0x1234u, &read,
             sizeof(read)) != LIB_STATUS_OK || read != written;
     return failed;
@@ -42,12 +42,12 @@ lib_i32 test_planar_parity_memory_binding(x86_core_machine *machine,
 
 lib_i32 test_planar_parity_unbound_reconfigure(void)
 {
-    nxvm_board_config config = {0};
+    nxvm_hardware_board_base_config config = {0};
     x86_core_machine *machine = LIB_NULL;
     lib_i32 failed = 0;
 
     config.memory_bytes = 2u * 1024u * 1024u;
-    if (nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK) failed = 1;
+    if (nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK) failed = 1;
     else if (x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK) failed = 2;
     else if (x86_core_machine_reset(machine) != LIB_STATUS_OK) failed = 3;
     else if (x86_core_machine_reconfigure_memory(machine, 512u * 1024u) != LIB_STATUS_INVALID_STATE) failed = 4;

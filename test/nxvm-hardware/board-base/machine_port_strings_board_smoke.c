@@ -37,9 +37,9 @@ static lib_status port_strings_board_write(void *opaque, lib_u16 port,
 
 static lib_i32 port_strings_board_prepare(x86_core_machine **out_machine,
     port_strings_board_probe *probe,
-    nxvm_board_state **out_board)
+    nxvm_hardware_board_base_state **out_board)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -71,7 +71,7 @@ static lib_i32 port_strings_board_prepare(x86_core_machine **out_machine,
         }
     };
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = nxvm_board_create(&config, &machine, out_board) != LIB_STATUS_OK;
+    lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, out_board) != LIB_STATUS_OK;
 
     if (!failed)
         failed = x86_core_machine_install_port_provider(machine, 0x00e0u,
@@ -101,8 +101,8 @@ static lib_i32 port_strings_board_irq(lib_bool input, lib_bool repeat)
     const lib_u8 source[] = {0x5au,0x6bu,0x7cu};
     port_strings_board_probe probe = {0};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    nxvm_board_pic_irq_source *irq = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
     lib_u16 offset = 0x100u, segment = 0u, frame_ip = 0xffffu;
@@ -124,7 +124,7 @@ static lib_i32 port_strings_board_irq(lib_bool input, lib_bool repeat)
         test_pic_program_vector(board->shared_pic_master, 0x20u);
         test_pic_bind_source(&irq, board->shared_pic_master,
             board->shared_pic_slave, 0u);
-        nxvm_board_pic_irq_source_assert(irq);
+        nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed = x86_core_machine_run(machine,
             (x86_core_machine_run_budget){repeat ? 4u : 2u,0u}, &result) !=
             LIB_STATUS_OK || result.reason !=
@@ -137,7 +137,7 @@ static lib_i32 port_strings_board_irq(lib_bool input, lib_bool repeat)
             x86_core_machine_debug_read_memory(machine,
                 input ? 0x30020u : 0x20010u, &observed,
                 sizeof(observed)) != LIB_STATUS_OK;
-        nxvm_board_pic_irq_source_deassert(irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(irq);
     }
     if (!failed)
         failed = after.eip != 0x101u || frame_ip != (repeat ? 0u : 1u) ||

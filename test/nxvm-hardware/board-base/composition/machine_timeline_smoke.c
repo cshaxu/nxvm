@@ -37,7 +37,7 @@ static const x86_core_machine_trace_event *timeline_find_trace_event(
 static lib_i32 timeline_machine_contract(void)
 {
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_config config = { 0 };
+    nxvm_hardware_board_base_config config = { 0 };
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     lib_u64 observation;
@@ -55,7 +55,7 @@ static lib_i32 timeline_machine_contract(void)
 #if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
     trace.context = &trace_probe;
 #endif
-    if (nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK) return 1;
     failed |= x86_core_machine_install_memory_aliases(machine, &reset_alias, 1u,
         LIB_FALSE) != LIB_STATUS_OK;
     failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
@@ -79,9 +79,9 @@ static lib_i32 timeline_machine_contract(void)
         const x86_core_machine_trace_event *dma = timeline_find_trace_event(
             &trace_probe, X86_CORE_MACHINE_TRACE_DMA_ADVANCE);
         const x86_core_machine_trace_event *pit = timeline_find_trace_event(
-            &trace_probe, NXVM_BOARD_TRACE_PIT_ADVANCE);
+            &trace_probe, NXVM_HARDWARE_BOARD_BASE_TRACE_PIT_ADVANCE);
         const x86_core_machine_trace_event *pic = timeline_find_trace_event(
-            &trace_probe, NXVM_BOARD_TRACE_PIC_REFRESH);
+            &trace_probe, NXVM_HARDWARE_BOARD_BASE_TRACE_PIC_REFRESH);
         const x86_core_machine_trace_event *boundary = timeline_find_trace_event(
             &trace_probe, X86_CORE_MACHINE_TRACE_RUN_BOUNDARY);
 

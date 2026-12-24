@@ -840,7 +840,7 @@ static lib_i32 timing_80386_manifest_verify_esc_handoff(void)
 static lib_i32 timing_80386_manifest_run_recipe(const char *key_id,
     const lib_u8 *program, lib_size program_bytes)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .ticks_per_instruction = 29u,
         .instruction_timing = { 29u, 7u, 31u, 37u, 41u, 43u }
@@ -863,7 +863,7 @@ static lib_i32 timing_80386_manifest_run_recipe(const char *key_id,
         program == LIB_NULL || program_bytes == 0u) return 1;
     halt_recipe = lib_text_compare(key_id, "I386-HLT") == 0;
     active_provider.context = &capture;
-    status = nxvm_board_create(&config, &machine, LIB_NULL);
+    status = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL);
     if (status == LIB_STATUS_OK && machine == LIB_NULL)
         status = LIB_STATUS_INVALID_ARGUMENT;
     if (status == LIB_STATUS_OK) status =
@@ -1596,7 +1596,7 @@ static lib_i32 timing_80386_manifest_run_s4_base_recipes(void)
 static lib_i32 timing_80386_manifest_run_s4_repeat_continuation(
     const char *key_id, const lib_u8 *program, lib_size program_bytes)
 {
-    const nxvm_board_config config = { .cpu_profile = X86_CORE_CPU_PROFILE_80386 };
+    const nxvm_hardware_board_base_config config = { .cpu_profile = X86_CORE_CPU_PROFILE_80386 };
     const x86_core_machine_retirement_observation_provider provider = {
         timing_80386_manifest_capture_retirement, LIB_NULL
     };
@@ -1613,7 +1613,7 @@ static lib_i32 timing_80386_manifest_run_s4_repeat_continuation(
     if (record == LIB_NULL || !timing_80386_manifest_is_i386(record) ||
         program == LIB_NULL || program_bytes == 0u) return 1;
     active_provider.context = &capture;
-    status = nxvm_board_create(&config, &machine, LIB_NULL);
+    status = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL);
     if (status == LIB_STATUS_OK && machine == LIB_NULL)
         status = LIB_STATUS_INVALID_ARGUMENT;
     if (status == LIB_STATUS_OK) status = test_nxvm_machine_fixture_register_reset_mapping(

@@ -9,14 +9,14 @@
 
 typedef struct control_board_reset_context {
     x86_core_machine *machine;
-    nxvm_board_state *board;
+    nxvm_hardware_board_base_state *board;
 } control_board_reset_context;
 
 static lib_i32 control_board_create(x86_core_cpu_profile profile,
     lib_bool cpu_80386_cr_mov_ignores_mod, control_board_reset_context *context,
     x86_core_machine **out_machine)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile, .fpu_profile = X86_FPU_PROFILE_NONE,
         .cpu_80386_cr_mov_ignores_mod = cpu_80386_cr_mov_ignores_mod
@@ -32,7 +32,7 @@ static lib_i32 control_board_create(x86_core_cpu_profile profile,
 
     *out_machine = LIB_NULL;
     lib_memory_set(context, 0, sizeof(*context));
-    return nxvm_board_create(&config, &context->machine, &context->board) ==
+    return nxvm_hardware_board_base_create(&config, &context->machine, &context->board) ==
             LIB_STATUS_OK &&
         test_board_exception_block_vector(context->machine, 6u, context) ==
             LIB_STATUS_OK &&
@@ -156,7 +156,7 @@ static lib_i32 control_board_irq(void)
         };
         x86_core_machine *machine = LIB_NULL;
         control_board_reset_context context;
-        nxvm_board_pic_irq_source *source = LIB_NULL;
+        nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result = {0};
         x86_core_cpu_debug_cpu_snapshot after = {0};
         lib_u16 frame_ip = 0u;
@@ -174,13 +174,13 @@ static lib_i32 control_board_irq(void)
             test_pic_program_vector(context.board->shared_pic_master, 0x20u);
             test_pic_bind_source(&source, context.board->shared_pic_master,
                 context.board->shared_pic_slave, 0u);
-            nxvm_board_pic_irq_source_assert(source);
+            nxvm_hardware_board_base_pic_irq_source_assert(source);
             failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){2u,0u},
                 &result) != LIB_STATUS_OK || x86_core_machine_debug_capture_cpu_snapshot(
                 machine, X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
                 x86_core_machine_debug_read_memory(machine, after.ss.base +
                 (lib_u16)after.esp, &frame_ip, sizeof(frame_ip)) != LIB_STATUS_OK;
-            nxvm_board_pic_irq_source_deassert(source);
+            nxvm_hardware_board_base_pic_irq_source_deassert(source);
         }
         if (!failed)
             failed = result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||

@@ -16,18 +16,18 @@ static lib_i32 check_ports(x86_pit_personality personality, lib_u16 base)
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         x86_pit_create(personality, &pit) != LIB_STATUS_OK ||
         x86_pit_create(personality, &other) != LIB_STATUS_OK) goto done;
-    if (nxvm_board_pit_install_ports(LIB_NULL, pit, base) !=
+    if (nxvm_hardware_board_base_pit_install_ports(LIB_NULL, pit, base) !=
             LIB_STATUS_INVALID_ARGUMENT ||
-        nxvm_board_pit_install_ports(machine, LIB_NULL, base) !=
+        nxvm_hardware_board_base_pit_install_ports(machine, LIB_NULL, base) !=
             LIB_STATUS_INVALID_ARGUMENT ||
-        nxvm_board_pit_install_ports(machine, pit, 0xfffdu) !=
+        nxvm_hardware_board_base_pit_install_ports(machine, pit, 0xfffdu) !=
             LIB_STATUS_INVALID_ARGUMENT ||
-        nxvm_board_pit_install_ports(machine, pit, base) != LIB_STATUS_OK ||
-        nxvm_board_pit_install_ports(machine, other, base) == LIB_STATUS_OK ||
+        nxvm_hardware_board_base_pit_install_ports(machine, pit, base) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_pit_install_ports(machine, other, base) == LIB_STATUS_OK ||
         x86_core_machine_remove_port_routes(machine, pit) != LIB_STATUS_OK ||
-        nxvm_board_pit_install_ports(machine, other, base) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_pit_install_ports(machine, other, base) != LIB_STATUS_OK ||
         x86_core_machine_remove_port_routes(machine, other) != LIB_STATUS_OK ||
-        nxvm_board_pit_install_ports(machine, pit, base) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_pit_install_ports(machine, pit, base) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK)
         goto done;

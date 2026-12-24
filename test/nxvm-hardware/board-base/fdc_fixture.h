@@ -19,29 +19,29 @@ static inline lib_u32 test_fdc_port_read(x86_core_machine *machine, lib_u16 port
     return value;
 }
 
-static inline lib_bool test_fdc_advance_due(nxvm_board_fdc *fdc)
+static inline lib_bool test_fdc_advance_due(nxvm_hardware_board_base_fdc *fdc)
 {
     lib_u64 due;
-    if (nxvm_board_fdc_next_due_tick(fdc, &due) != LIB_STATUS_OK) return LIB_FALSE;
-    nxvm_board_fdc_advance_at(fdc, due);
+    if (nxvm_hardware_board_base_fdc_next_due_tick(fdc, &due) != LIB_STATUS_OK) return LIB_FALSE;
+    nxvm_hardware_board_base_fdc_advance_at(fdc, due);
     return LIB_TRUE;
 }
 
-static inline lib_bool test_fdc_advance_ticks(nxvm_board_fdc *fdc, lib_u64 ticks)
+static inline lib_bool test_fdc_advance_ticks(nxvm_hardware_board_base_fdc *fdc, lib_u64 ticks)
 {
     x86_fdc_observation observation;
     if (x86_fdc_capture(fdc->chip, &observation) != LIB_STATUS_OK ||
         ticks > LIB_UINT64_MAX - observation.elapsed_ticks) return LIB_FALSE;
-    nxvm_board_fdc_advance_at(fdc, observation.elapsed_ticks + ticks);
+    nxvm_hardware_board_base_fdc_advance_at(fdc, observation.elapsed_ticks + ticks);
     return LIB_TRUE;
 }
 
-static inline void test_fdc_advance(nxvm_board_fdc *fdc)
+static inline void test_fdc_advance(nxvm_hardware_board_base_fdc *fdc)
 {
     if (!test_fdc_advance_ticks(fdc, 1u)) lib_test_assert(LIB_FALSE);
 }
 
-static inline lib_bool test_fdc_finish_seeks(nxvm_board_fdc *fdc)
+static inline lib_bool test_fdc_finish_seeks(nxvm_hardware_board_base_fdc *fdc)
 {
     /* Bound the fixture, not the chip: four recalibrations need at most
      * 4*77 step events. Other fixtures may use individual deadlines instead. */
@@ -52,7 +52,7 @@ static inline lib_bool test_fdc_finish_seeks(nxvm_board_fdc *fdc)
     return LIB_FALSE;
 }
 
-static inline lib_bool test_fdc_finish_command_wait(nxvm_board_fdc *fdc)
+static inline lib_bool test_fdc_finish_command_wait(nxvm_hardware_board_base_fdc *fdc)
 {
     /* One active load plus at most four retained unload deadlines. Do not
      * service data bytes: a ready RQM/DRQ ends this command-entry wait. */
@@ -61,20 +61,20 @@ static inline lib_bool test_fdc_finish_command_wait(nxvm_board_fdc *fdc)
         lib_u64 due;
         if (x86_fdc_capture(fdc->chip, &observation) != LIB_STATUS_OK) return LIB_FALSE;
         if ((observation.msr & 0xf0u) != 0x10u || observation.drq) return LIB_TRUE;
-        if (nxvm_board_fdc_next_due_tick(fdc, &due) != LIB_STATUS_OK ||
+        if (nxvm_hardware_board_base_fdc_next_due_tick(fdc, &due) != LIB_STATUS_OK ||
             due <= observation.elapsed_ticks) return LIB_TRUE;
         if (event == X86_FDC_DRIVE_COUNT + 1u) return LIB_FALSE;
-        nxvm_board_fdc_advance_at(fdc, due);
+        nxvm_hardware_board_base_fdc_advance_at(fdc, due);
     }
     return LIB_FALSE;
 }
 
-static inline lib_bool test_fdc_interrupt_matches(const nxvm_board_fdc *fdc,
+static inline lib_bool test_fdc_interrupt_matches(const nxvm_hardware_board_base_fdc *fdc,
     lib_bool asserted)
 {
     x86_fdc_observation observation;
     return x86_fdc_capture(fdc->chip, &observation) == LIB_STATUS_OK &&
         observation.interrupt_pending == asserted &&
-        nxvm_board_pic_irq_source_is_asserted(fdc->connect.irq_source) == asserted;
+        nxvm_hardware_board_base_pic_irq_source_is_asserted(fdc->connect.irq_source) == asserted;
 }
 #endif

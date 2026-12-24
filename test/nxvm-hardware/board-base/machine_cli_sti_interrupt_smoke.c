@@ -10,7 +10,7 @@
 
 typedef struct cli_sti_machine {
     x86_core_machine *machine;
-    nxvm_board_state *board;
+    nxvm_hardware_board_base_state *board;
 } cli_sti_machine;
 
 static lib_i32 cli_sti_real_entry(x86_core_machine *machine, lib_u32 eip)
@@ -29,7 +29,7 @@ static lib_i32 cli_sti_real_entry(x86_core_machine *machine, lib_u32 eip)
 static lib_i32 cli_sti_prepare(x86_core_cpu_profile profile,
     cli_sti_machine *state, lib_bool reject_ud)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile,
         .fpu_profile = X86_FPU_PROFILE_NONE,
@@ -37,7 +37,7 @@ static lib_i32 cli_sti_prepare(x86_core_cpu_profile profile,
         .clock_plan = { .pit = {1u, 4u, 0u} }
     };
     lib_memory_set(state, 0, sizeof(*state));
-    return nxvm_board_create(&config, &state->machine, &state->board) == LIB_STATUS_OK &&
+    return nxvm_hardware_board_base_create(&config, &state->machine, &state->board) == LIB_STATUS_OK &&
         (!reject_ud || test_board_exception_block_vector(state->machine, 6u,
             state) == LIB_STATUS_OK) &&
         x86_core_machine_freeze_execution_providers(state->machine) == LIB_STATUS_OK &&
@@ -109,7 +109,7 @@ static lib_i32 cli_sti_test_irq_shadow(void)
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile) {
         cli_sti_machine state;
-        nxvm_board_pic_irq_source *source = LIB_NULL;
+        nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot after;
         lib_u32 vector = 0x20u;
@@ -136,11 +136,11 @@ static lib_i32 cli_sti_test_irq_shadow(void)
             test_pic_program_vector(state.board->shared_pic_master, (lib_u8)vector);
             test_pic_bind_source(&source,
                 state.board->shared_pic_master, state.board->shared_pic_slave, 0u);
-            nxvm_board_pic_irq_source_assert(source);
+            nxvm_hardware_board_base_pic_irq_source_assert(source);
             failed |= x86_core_machine_run(state.machine,
                 (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK ||
                 result.reason != X86_CORE_MACHINE_STOP_BUDGET;
-            nxvm_board_pic_irq_source_deassert(source);
+            nxvm_hardware_board_base_pic_irq_source_deassert(source);
             after = test_board_capture_cpu(state.machine);
             frame_status = x86_core_machine_memory_read(state.machine,
                 after.ss.base + (lib_u16)after.esp,
@@ -159,7 +159,7 @@ static lib_i32 cli_sti_test_irq_shadow(void)
     }
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile) {
         cli_sti_machine state;
-        nxvm_board_pic_irq_source *source = LIB_NULL;
+        nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result;
         lib_i32 failed = !cli_sti_prepare(profiles[profile], &state, LIB_FALSE);
 
@@ -173,13 +173,13 @@ static lib_i32 cli_sti_test_irq_shadow(void)
             lib_memory_set(&source, 0, sizeof(source));
             test_pic_bind_source(&source,
                 state.board->shared_pic_master, state.board->shared_pic_slave, 0u);
-            nxvm_board_pic_irq_source_assert(source);
+            nxvm_hardware_board_base_pic_irq_source_assert(source);
             failed |= x86_core_machine_run(state.machine,
                     (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK ||
                 result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
                 !(((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u) ||
                 (((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u);
-            nxvm_board_pic_irq_source_deassert(source);
+            nxvm_hardware_board_base_pic_irq_source_deassert(source);
         }
         x86_core_machine_destroy(state.machine);
         if (failed) {
@@ -188,7 +188,7 @@ static lib_i32 cli_sti_test_irq_shadow(void)
     }
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile) {
         cli_sti_machine state;
-        nxvm_board_pic_irq_source *source = LIB_NULL;
+        nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot after;
         lib_i32 failed = !cli_sti_prepare(profiles[profile], &state, LIB_FALSE);
@@ -201,10 +201,10 @@ static lib_i32 cli_sti_test_irq_shadow(void)
         }
         if (!failed) {
             lib_memory_set(&source, 0, sizeof(source));
-            test_pic_program_vector(state.board->shared_pic_master, 0u); nxvm_board_pic_write_register(state.board->shared_pic_master, 1u, 0xffu);
+            test_pic_program_vector(state.board->shared_pic_master, 0u); nxvm_hardware_board_base_pic_write_register(state.board->shared_pic_master, 1u, 0xffu);
             test_pic_bind_source(&source,
                 state.board->shared_pic_master, state.board->shared_pic_slave, 1u);
-            nxvm_board_pic_irq_source_assert(source);
+            nxvm_hardware_board_base_pic_irq_source_assert(source);
             failed |= x86_core_machine_run(state.machine,
                 (x86_core_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
                 result.reason != X86_CORE_MACHINE_STOP_BUDGET;
@@ -212,7 +212,7 @@ static lib_i32 cli_sti_test_irq_shadow(void)
             failed |= after.eip != 2u ||
                 !(((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(1u))) != 0u) ||
                 (((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(1u))) != 0u);
-            nxvm_board_pic_irq_source_deassert(source);
+            nxvm_hardware_board_base_pic_irq_source_deassert(source);
         }
         x86_core_machine_destroy(state.machine);
         if (failed) return 0;

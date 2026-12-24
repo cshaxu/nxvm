@@ -62,7 +62,7 @@ static lib_status nxvm_test_port_probe_write(void *owner, lib_u16 port,
 static lib_i32 nxvm_test_port_probe_prepare(x86_core_machine **out_machine,
     nxvm_test_port_probe_state *port_state)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_8086,
         .fpu_profile = X86_FPU_PROFILE_NONE,
@@ -74,7 +74,7 @@ static lib_i32 nxvm_test_port_probe_prepare(x86_core_machine **out_machine,
     x86_core_machine *machine = LIB_NULL;
     lib_i32 failed = out_machine == LIB_NULL || port_state == LIB_NULL;
 
-    failed |= !failed && nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
+    failed |= !failed && nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_install_port_provider(machine, 0x00e0u,
         0x00e0u, &provider, port_state) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_install_port_provider(machine, 0x00e0u,
@@ -98,7 +98,7 @@ static lib_i32 nxvm_test_port_probe_prepare(x86_core_machine **out_machine,
 
 static lib_i32 nxvm_test_port_probe_fdc_read_is_independent(void)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_8086,
         .fpu_profile = X86_FPU_PROFILE_NONE,
@@ -107,15 +107,15 @@ static lib_i32 nxvm_test_port_probe_fdc_read_is_independent(void)
     const x86_core_machine_port_provider read_provider = {
         nxvm_test_port_probe_read, LIB_NULL
     };
-    const nxvm_board_dma_wiring dma_wiring = { .fdc_channel = 2u,
-        .controller_count = NXVM_BOARD_DMA_CONTROLLER_COUNT,
-        .cascade_channel = NXVM_BOARD_DMA_CASCADE_CHANNEL };
-    nxvm_board_media_registry *media = LIB_NULL;
-    nxvm_board_dma_request_binding dma_request = {0};
-    nxvm_board_fdc_topology topology = {
+    const nxvm_hardware_board_base_dma_wiring dma_wiring = { .fdc_channel = 2u,
+        .controller_count = NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
+        .cascade_channel = NXVM_HARDWARE_BOARD_BASE_DMA_CASCADE_CHANNEL };
+    nxvm_hardware_board_base_media_registry *media = LIB_NULL;
+    nxvm_hardware_board_base_dma_request_binding dma_request = {0};
+    nxvm_hardware_board_base_fdc_topology topology = {
         .media_registry = media,
-        .drives = {{1u, NXVM_BOARD_MEDIA_ID_INVALID,
-            NXVM_BOARD_MEDIA_ID_INVALID, NXVM_BOARD_MEDIA_ID_INVALID}},
+        .drives = {{1u, NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID,
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID, NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID}},
         .config = {
             .dor_port = 0x03f2u, .status_port = 0x03f4u,
             .data_port = 0x03f5u, .direction_port = 0x03f7u,
@@ -125,18 +125,18 @@ static lib_i32 nxvm_test_port_probe_fdc_read_is_independent(void)
     nxvm_test_port_probe_state state = {0u, 0u, 0u, LIB_STATUS_OK,
         LIB_STATUS_OK};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_u32 value = 0u;
-    lib_i32 failed = nxvm_board_media_registry_create(&media) != LIB_STATUS_OK ||
-        nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK ||
-        nxvm_board_configure_dma(board, &dma_wiring, &dma_request) !=
+    lib_i32 failed = nxvm_hardware_board_base_media_registry_create(&media) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_configure_dma(board, &dma_wiring, &dma_request) !=
             LIB_STATUS_OK ||
         x86_core_machine_install_port_provider(machine, 0x03f2u, 0x03f2u,
             &read_provider, &state) != LIB_STATUS_OK;
 
     topology.media_registry = media;
     topology.dma_request = dma_request;
-    failed |= !failed && nxvm_board_configure_fdc(board, &topology) !=
+    failed |= !failed && nxvm_hardware_board_base_configure_fdc(board, &topology) !=
         LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_freeze_execution_providers(machine) !=
         LIB_STATUS_OK;
@@ -148,13 +148,13 @@ static lib_i32 nxvm_test_port_probe_fdc_read_is_independent(void)
         x86_core_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK ||
         value != 0x80u);
     x86_core_machine_destroy(machine);
-    nxvm_board_media_registry_destroy(media);
+    nxvm_hardware_board_base_media_registry_destroy(media);
     return failed;
 }
 
 static lib_i32 nxvm_test_port_probe_fdc_write_conflict_is_retained(void)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_8086,
         .fpu_profile = X86_FPU_PROFILE_NONE,
@@ -163,15 +163,15 @@ static lib_i32 nxvm_test_port_probe_fdc_write_conflict_is_retained(void)
     const x86_core_machine_port_provider write_provider = {
         LIB_NULL, nxvm_test_port_probe_write
     };
-    const nxvm_board_dma_wiring dma_wiring = { .fdc_channel = 2u,
-        .controller_count = NXVM_BOARD_DMA_CONTROLLER_COUNT,
-        .cascade_channel = NXVM_BOARD_DMA_CASCADE_CHANNEL };
-    nxvm_board_media_registry *media = LIB_NULL;
-    nxvm_board_dma_request_binding dma_request = {0};
-    nxvm_board_fdc_topology topology = {
+    const nxvm_hardware_board_base_dma_wiring dma_wiring = { .fdc_channel = 2u,
+        .controller_count = NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
+        .cascade_channel = NXVM_HARDWARE_BOARD_BASE_DMA_CASCADE_CHANNEL };
+    nxvm_hardware_board_base_media_registry *media = LIB_NULL;
+    nxvm_hardware_board_base_dma_request_binding dma_request = {0};
+    nxvm_hardware_board_base_fdc_topology topology = {
         .media_registry = media,
-        .drives = {{1u, NXVM_BOARD_MEDIA_ID_INVALID,
-            NXVM_BOARD_MEDIA_ID_INVALID, NXVM_BOARD_MEDIA_ID_INVALID}},
+        .drives = {{1u, NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID,
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID, NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID}},
         .config = {
             .dor_port = 0x03f2u, .status_port = 0x03f4u,
             .data_port = 0x03f5u, .direction_port = 0x03f7u,
@@ -181,17 +181,17 @@ static lib_i32 nxvm_test_port_probe_fdc_write_conflict_is_retained(void)
     nxvm_test_port_probe_state state = {0u, 0u, 0u, LIB_STATUS_OK,
         LIB_STATUS_OK};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    lib_i32 failed = nxvm_board_media_registry_create(&media) != LIB_STATUS_OK ||
-        nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK ||
-        nxvm_board_configure_dma(board, &dma_wiring, &dma_request) !=
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    lib_i32 failed = nxvm_hardware_board_base_media_registry_create(&media) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_configure_dma(board, &dma_wiring, &dma_request) !=
             LIB_STATUS_OK ||
         x86_core_machine_install_port_provider(machine, 0x03f2u, 0x03f2u,
             &write_provider, &state) != LIB_STATUS_OK;
 
     topology.media_registry = media;
     topology.dma_request = dma_request;
-    failed |= !failed && nxvm_board_configure_fdc(board, &topology) !=
+    failed |= !failed && nxvm_hardware_board_base_configure_fdc(board, &topology) !=
         LIB_STATUS_INVALID_STATE;
     failed |= !failed && x86_core_machine_freeze_execution_providers(machine) !=
         LIB_STATUS_OK;
@@ -199,7 +199,7 @@ static lib_i32 nxvm_test_port_probe_fdc_write_conflict_is_retained(void)
     failed |= !failed && (x86_core_machine_bus_write(machine, 0x03f2u, 0x4du) !=
             LIB_STATUS_OK || state.writes != 1u || state.last_write != 0x4du);
     x86_core_machine_destroy(machine);
-    nxvm_board_media_registry_destroy(media);
+    nxvm_hardware_board_base_media_registry_destroy(media);
     return failed;
 }
 

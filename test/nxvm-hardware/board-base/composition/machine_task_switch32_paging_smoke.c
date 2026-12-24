@@ -31,9 +31,9 @@ static lib_i32 write_u32(x86_core_machine *machine, lib_u32 physical, lib_u32 va
 }
 
 static lib_i32 prepare(x86_core_machine **out_machine,
-    nxvm_board_state **out_board)
+    nxvm_hardware_board_base_state **out_board)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -46,7 +46,7 @@ static lib_i32 prepare(x86_core_machine **out_machine,
     };
 
     return out_machine != LIB_NULL && out_board != LIB_NULL &&
-        nxvm_board_create(&config, out_machine, out_board) == LIB_STATUS_OK &&
+        nxvm_hardware_board_base_create(&config, out_machine, out_board) == LIB_STATUS_OK &&
         *out_machine != LIB_NULL && *out_board != LIB_NULL &&
         x86_core_machine_freeze_execution_providers(*out_machine) ==
         LIB_STATUS_OK && x86_core_machine_reset(*out_machine) == LIB_STATUS_OK &&
@@ -154,14 +154,14 @@ static lib_i32 run_until_waiting_for_interrupt(x86_core_machine *machine,
 static lib_i32 run_case(lib_bool fault_case, lib_bool pending_irq, lib_bool nested)
 {
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_diagnostic diagnostic = {0};
     x86_core_cpu_debug_cpu_snapshot cpu = {0};
     lib_i32 failed = 1;
 
     if (!prepare(&machine, &board) || !install(machine, fault_case, pending_irq, nested) ||
-        (pending_irq && nxvm_board_keyboard_receive_native_byte(board, 0x1eu) !=
+        (pending_irq && nxvm_hardware_board_base_keyboard_receive_native_byte(board, 0x1eu) !=
         LIB_STATUS_OK) || !run_until_waiting_for_interrupt(machine, &result) ||
         x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
         x86_core_machine_debug_capture_cpu_snapshot(machine,

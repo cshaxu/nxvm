@@ -28,7 +28,7 @@ static void competition_trace(void *opaque,
     }
 }
 
-static void competition_dma_read(void *opaque, t_latch *latch)
+static void competition_dma_read(void *opaque, nxvm_hardware_board_base_latch *latch)
 {
     competition_dma_source *source = (competition_dma_source *)opaque;
 
@@ -84,15 +84,15 @@ static void competition_program_dma_channel2(x86_core_machine *machine)
 
 static lib_i32 competition_dma_wait_contract(void)
 {
-    static const nxvm_board_dma_channel_provider provider = {
+    static const nxvm_hardware_board_base_dma_channel_provider provider = {
         competition_dma_read, LIB_NULL, LIB_NULL };
-    nxvm_board_config config = {0};
-    nxvm_board_dma_request_binding binding = {0};
+    nxvm_hardware_board_base_config config = {0};
+    nxvm_hardware_board_base_dma_request_binding binding = {0};
     competition_dma_source source = {0xa5u};
     competition_probe probe = {{{0}}, 0u};
     const x86_core_machine_trace_provider trace = {competition_trace, &probe};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_u8 value = 0u;
     lib_u8 advanced = LIB_FALSE;
     lib_u64 ready_tick = 0u;
@@ -103,7 +103,7 @@ static lib_i32 competition_dma_wait_contract(void)
     config.transaction_contract.dma_cycle_wait_quanta = 1u;
     config.transaction_contract.dma_cycle_bus_ready_gate_enabled = LIB_TRUE;
     config.l1_compatibility_policy = X86_CORE_MACHINE_L1_COMPATIBILITY_BOUNDED_PROGRESS;
-    failed = failed || nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK;
+    failed = failed || nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
     failed = failed || test_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
         0x000ffff0u, 16u) != LIB_STATUS_OK;
     failed = failed || test_board_dma_bind_channel(board, 2u,
@@ -134,25 +134,25 @@ static lib_i32 competition_dma_wait_contract(void)
 }
 static lib_i32 competition_at_refresh_contract(void)
 {
-    const nxvm_board_dma_wiring wiring = {
-        .fdc_channel = NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND,
-        .controller_count = NXVM_BOARD_DMA_CONTROLLER_COUNT,
-        .cascade_channel = NXVM_BOARD_DMA_CASCADE_CHANNEL
+    const nxvm_hardware_board_base_dma_wiring wiring = {
+        .fdc_channel = NXVM_HARDWARE_BOARD_BASE_DMA_FDC_CHANNEL_UNBOUND,
+        .controller_count = NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
+        .cascade_channel = NXVM_HARDWARE_BOARD_BASE_DMA_CASCADE_CHANNEL
     };
-    const nxvm_board_planar_parity_config port_b = {
+    const nxvm_hardware_board_at_planar_parity_config port_b = {
         .port = 0x0061u,
-        .refresh_status_source = NXVM_BOARD_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1
+        .refresh_status_source = NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1
     };
-    static const nxvm_board_dma_channel_provider provider = {
+    static const nxvm_hardware_board_base_dma_channel_provider provider = {
         competition_dma_read, LIB_NULL, LIB_NULL };
-    nxvm_board_config config = {0};
-    nxvm_board_dma_request_binding binding = {0};
-    nxvm_board_dma_request_binding fdc_request = {0};
+    nxvm_hardware_board_base_config config = {0};
+    nxvm_hardware_board_base_dma_request_binding binding = {0};
+    nxvm_hardware_board_base_dma_request_binding fdc_request = {0};
     competition_dma_source source = {0xa5u};
     competition_probe probe = {{{0}}, 0u};
     const x86_core_machine_trace_provider trace = {competition_trace, &probe};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_u32 refresh_begin = 0u;
     lib_u32 refresh_commit = 0u;
     lib_u32 dma_begin = 0u;
@@ -164,9 +164,9 @@ static lib_i32 competition_at_refresh_contract(void)
     config.cpu_profile = X86_CORE_CPU_PROFILE_80386;
     config.transaction_contract.refresh_cycle_source_ticks = 8u;
     config.l1_compatibility_policy = X86_CORE_MACHINE_L1_COMPATIBILITY_BOUNDED_PROGRESS;
-    failed = nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK ||
-        nxvm_board_configure_planar_parity(board, &port_b) != LIB_STATUS_OK ||
-        nxvm_board_configure_dma(board, &wiring, &fdc_request) != LIB_STATUS_OK ||
+    failed = nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_configure_planar_parity(board, &port_b) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_configure_dma(board, &wiring, &fdc_request) != LIB_STATUS_OK ||
         test_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
             0x000ffff0u, 16u) != LIB_STATUS_OK ||
         test_board_dma_bind_channel(board, 2u, &provider, &source, &binding) != LIB_STATUS_OK ||
@@ -226,15 +226,15 @@ static lib_i32 competition_at_refresh_contract(void)
 
 lib_i32 main(void)
 {
-    static const nxvm_board_dma_channel_provider dma_provider = {
+    static const nxvm_hardware_board_base_dma_channel_provider dma_provider = {
         competition_dma_read, LIB_NULL, LIB_NULL
     };
     const lib_u8 nop = 0x90u;
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    nxvm_board_config config = {0};
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    nxvm_hardware_board_base_config config = {0};
     x86_core_machine_trace_provider trace;
-    nxvm_board_dma_request_binding binding = {0};
+    nxvm_hardware_board_base_dma_request_binding binding = {0};
     x86_core_machine_run_budget budget = {1u, 0u};
     x86_core_machine_run_result result;
     competition_probe probe = {{{0}}, 0u};
@@ -260,7 +260,7 @@ lib_i32 main(void)
     trace.callback = competition_trace;
     config.l1_compatibility_policy = X86_CORE_MACHINE_L1_COMPATIBILITY_BOUNDED_PROGRESS;
     trace.context = &probe;
-    failed = failed || nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK;
+    failed = failed || nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
     failed = failed || test_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
         0x000ffff0u, 16u) != LIB_STATUS_OK;
     failed = failed || test_board_dma_bind_channel(board, 2u,
@@ -300,13 +300,13 @@ lib_i32 main(void)
     failed = failed || probe.events[dma_commit].elapsed_ticks > 11u;
     failed = failed || !competition_find_event(&probe, X86_CORE_MACHINE_TRACE_DMA_ADVANCE,
         &dma_advance);
-    failed = failed || !competition_find_event(&probe, NXVM_BOARD_TRACE_PIT_ADVANCE,
+    failed = failed || !competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_PIT_ADVANCE,
         &pit_advance);
-    failed = failed || !competition_find_event(&probe, NXVM_BOARD_TRACE_PIC_REFRESH,
+    failed = failed || !competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_PIC_REFRESH,
         &pic_refresh);
-    failed = failed || competition_find_event(&probe, NXVM_BOARD_TRACE_FDC_ADVANCE,
+    failed = failed || competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_FDC_ADVANCE,
         &fdc_advance);
-    failed = failed || competition_find_event(&probe, NXVM_BOARD_TRACE_HDC_ADVANCE,
+    failed = failed || competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_HDC_ADVANCE,
         &hdc_advance);
     failed = failed || !competition_find_event(&probe,
         X86_CORE_MACHINE_TRACE_TRANSACTION_HOLD_REQUEST, &hold_request);

@@ -5,14 +5,14 @@
 #include "board_board_fixture_interface.h"
 
 _Static_assert(X86_CORE_MACHINE_TRACE_DMA_ADVANCE == 8 &&
-    NXVM_BOARD_TRACE_PIT_ADVANCE == 9 &&
-    NXVM_BOARD_TRACE_PIC_REFRESH == 10 &&
-    NXVM_BOARD_TRACE_RTC_ADVANCE == 11 &&
-    NXVM_BOARD_TRACE_KBC_ADVANCE == 12 &&
-    NXVM_BOARD_TRACE_VADP_ADVANCE == 13 &&
+    NXVM_HARDWARE_BOARD_BASE_TRACE_PIT_ADVANCE == 9 &&
+    NXVM_HARDWARE_BOARD_BASE_TRACE_PIC_REFRESH == 10 &&
+    NXVM_HARDWARE_BOARD_BASE_TRACE_RTC_ADVANCE == 11 &&
+    NXVM_HARDWARE_BOARD_BASE_TRACE_KBC_ADVANCE == 12 &&
+    NXVM_HARDWARE_BOARD_BASE_TRACE_VADP_ADVANCE == 13 &&
     X86_CORE_MACHINE_TRACE_RUN_BOUNDARY == 14 &&
-    NXVM_BOARD_TRACE_FDC_ADVANCE == 17 &&
-    NXVM_BOARD_TRACE_HDC_ADVANCE == 18 &&
+    NXVM_HARDWARE_BOARD_BASE_TRACE_FDC_ADVANCE == 17 &&
+    NXVM_HARDWARE_BOARD_BASE_TRACE_HDC_ADVANCE == 18 &&
     X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN == 19 &&
     X86_CORE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_OVERLAP_DECLARE == 28,
     "split trace owners must preserve diagnostic event identities");
@@ -36,11 +36,11 @@ static lib_i32 arbitration_expect_chain(const arbitration_trace_probe *probe)
 {
     static const lib_u32 expected[] = {
         X86_CORE_MACHINE_TRACE_DMA_ADVANCE,
-        NXVM_BOARD_TRACE_PIT_ADVANCE,
-        NXVM_BOARD_TRACE_PIC_REFRESH,
-        NXVM_BOARD_TRACE_RTC_ADVANCE,
-        NXVM_BOARD_TRACE_KBC_ADVANCE,
-        NXVM_BOARD_TRACE_VADP_ADVANCE
+        NXVM_HARDWARE_BOARD_BASE_TRACE_PIT_ADVANCE,
+        NXVM_HARDWARE_BOARD_BASE_TRACE_PIC_REFRESH,
+        NXVM_HARDWARE_BOARD_BASE_TRACE_RTC_ADVANCE,
+        NXVM_HARDWARE_BOARD_BASE_TRACE_KBC_ADVANCE,
+        NXVM_HARDWARE_BOARD_BASE_TRACE_VADP_ADVANCE
     };
     lib_u32 index;
     lib_u32 selected_tick = 3u;
@@ -51,11 +51,11 @@ static lib_i32 arbitration_expect_chain(const arbitration_trace_probe *probe)
         const x86_core_machine_trace_event *event = &probe->events[index];
 
         if (event->type == X86_CORE_MACHINE_TRACE_DMA_ADVANCE ||
-            event->type == NXVM_BOARD_TRACE_PIT_ADVANCE ||
-            event->type == NXVM_BOARD_TRACE_PIC_REFRESH ||
-            event->type == NXVM_BOARD_TRACE_RTC_ADVANCE ||
-            event->type == NXVM_BOARD_TRACE_KBC_ADVANCE ||
-            event->type == NXVM_BOARD_TRACE_VADP_ADVANCE) {
+            event->type == NXVM_HARDWARE_BOARD_BASE_TRACE_PIT_ADVANCE ||
+            event->type == NXVM_HARDWARE_BOARD_BASE_TRACE_PIC_REFRESH ||
+            event->type == NXVM_HARDWARE_BOARD_BASE_TRACE_RTC_ADVANCE ||
+            event->type == NXVM_HARDWARE_BOARD_BASE_TRACE_KBC_ADVANCE ||
+            event->type == NXVM_HARDWARE_BOARD_BASE_TRACE_VADP_ADVANCE) {
             if (event->type != expected[phase] || event->elapsed_ticks != selected_tick) {
                 return 1;
             }
@@ -82,7 +82,7 @@ static lib_i32 arbitration_has_cpu_retire(const arbitration_trace_probe *probe)
 lib_i32 main(void)
 {
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_config config = { 0 };
+    nxvm_hardware_board_base_config config = { 0 };
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     lib_u64 observation;
@@ -92,7 +92,7 @@ lib_i32 main(void)
     lib_i32 failed = 0;
 
     config.ticks_per_instruction = 3u;
-    failed = nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
+    failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
     failed = failed || test_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
         0x000ffff0u, 16u) != LIB_STATUS_OK;
     failed = failed || x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;

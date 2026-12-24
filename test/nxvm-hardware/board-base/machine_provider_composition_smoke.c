@@ -7,7 +7,7 @@
 
 typedef struct mantle_fixture {
     x86_rtc *rtc;
-    nxvm_board_media_registry *media;
+    nxvm_hardware_board_base_media_registry *media;
     lib_u8 media_byte;
 } mantle_fixture;
 
@@ -28,30 +28,30 @@ static const x86_core_machine_execution_provider fixture_execution_provider = {
     fixture_advance
 };
 
-static nxvm_board_media_result fixture_media_query(void *context,
-    nxvm_board_media_info *out_info)
+static nxvm_hardware_board_base_media_result fixture_media_query(void *context,
+    nxvm_hardware_board_base_media_info *out_info)
 {
     if (context == LIB_NULL || out_info == LIB_NULL) {
-        return NXVM_BOARD_MEDIA_RESULT_PERMANENT;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
     }
     lib_memory_set(out_info, 0, sizeof(*out_info));
     out_info->present = LIB_TRUE;
     out_info->geometry.logical_sector_count = 1u;
     out_info->geometry.bytes_per_sector = 1u;
-    return NXVM_BOARD_MEDIA_RESULT_OK;
+    return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_board_media_result fixture_media_read(void *context,
+static nxvm_hardware_board_base_media_result fixture_media_read(void *context,
     lib_u64 offset, void *buffer, lib_u32 byte_count)
 {
     if (context == LIB_NULL || buffer == LIB_NULL || offset != 0u || byte_count != 1u) {
-        return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
     }
     *(lib_u8 *)buffer = *(lib_u8 *)context;
-    return NXVM_BOARD_MEDIA_RESULT_OK;
+    return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static const nxvm_board_media_provider fixture_media_provider = {
+static const nxvm_hardware_board_base_media_provider fixture_media_provider = {
     .query = fixture_media_query,
     .read_bytes = fixture_media_read,
 };
@@ -59,7 +59,7 @@ static const nxvm_board_media_provider fixture_media_provider = {
 lib_i32 main(void)
 {
     static const lib_u8 halt[] = { 0xf4u };
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_8086,
         .fpu_profile = X86_FPU_PROFILE_NONE,
@@ -70,23 +70,23 @@ lib_i32 main(void)
     x86_core_machine_entry_plan plan = { 0 };
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result = {0};
-    nxvm_board_media_info media_info;
-    nxvm_board_media_result media_result;
+    nxvm_hardware_board_base_media_info media_info;
+    nxvm_hardware_board_base_media_result media_result;
     x86_core_machine *machine = LIB_NULL;
     mantle_fixture fixture = { 0 };
     lib_i32 failed = 0;
 
     fixture.media_byte = 0xa5u;
-    if (nxvm_board_media_registry_create(&fixture.media) != LIB_STATUS_OK ||
-        nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_media_registry_create(&fixture.media) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
         x86_rtc_create(&rtc_config, LIB_NULL, LIB_NULL, &fixture.rtc) !=
             LIB_STATUS_OK) failed |= 0x01;
     if (!failed) {
         if (x86_core_machine_bind_execution_provider(machine,
             &fixture_execution_provider, &fixture) != LIB_STATUS_OK) failed |= 0x02;
-        if (!failed && nxvm_board_media_registry_bind(fixture.media, 1u,
+        if (!failed && nxvm_hardware_board_base_media_registry_bind(fixture.media, 1u,
             &fixture.media_byte, &fixture_media_provider) != LIB_STATUS_OK) failed |= 0x04;
-        if (!failed && nxvm_board_media_registry_freeze(fixture.media) != LIB_STATUS_OK) failed |= 0x08;
+        if (!failed && nxvm_hardware_board_base_media_registry_freeze(fixture.media) != LIB_STATUS_OK) failed |= 0x08;
         if (!failed && x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK) failed |= 0x10;
         if (!failed && x86_core_machine_reset(machine) != LIB_STATUS_OK) failed |= 0x20;
     }
@@ -101,13 +101,13 @@ lib_i32 main(void)
         if (x86_core_machine_apply_entry_plan(machine, &plan) != LIB_STATUS_OK) failed |= 0x40;
         if (!failed && (x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)) failed |= 0x80;
-        if (!failed && (nxvm_board_media_query(fixture.media, 1u, &media_info,
-            &media_result) != LIB_STATUS_OK || media_result != NXVM_BOARD_MEDIA_RESULT_OK ||
+        if (!failed && (nxvm_hardware_board_base_media_query(fixture.media, 1u, &media_info,
+            &media_result) != LIB_STATUS_OK || media_result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
             !media_info.present)) failed |= 0x100;
     }
     x86_core_machine_destroy(machine);
     x86_rtc_destroy(fixture.rtc);
-    nxvm_board_media_registry_destroy(fixture.media);
+    nxvm_hardware_board_base_media_registry_destroy(fixture.media);
     if (failed) {
         lib_c_printf("mantle shape failed=%x reason=%u\n", failed, result.reason);
         return 1;

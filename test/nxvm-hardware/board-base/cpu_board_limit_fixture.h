@@ -8,7 +8,7 @@
 static lib_i32 test_cpu_board_limit_prepare_exact(x86_core_machine **out_machine,
     const lib_u8 *code, lib_size bytes, lib_bool writable, lib_u16 ds_limit)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -38,7 +38,7 @@ static lib_i32 test_cpu_board_limit_prepare_exact(x86_core_machine **out_machine
     gdt[16u] = (lib_u8)ds_limit;
     gdt[17u] = (lib_u8)(ds_limit >> 8u);
     gdt[21u] = writable ? 0x92u : 0x90u;
-    if (nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||

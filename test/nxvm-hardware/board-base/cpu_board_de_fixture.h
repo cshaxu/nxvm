@@ -23,7 +23,7 @@ static lib_i32 test_cpu_board_de_delivery(const test_cpu_board_de_case *entry)
     /* Real-mode exceptions always use the architectural word frame; an
      * operand-size prefix on the faulting DIV/IDIV does not widen it. */
     const lib_u8 frame_width = 2u;
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -34,7 +34,7 @@ static lib_i32 test_cpu_board_de_delivery(const test_cpu_board_de_case *entry)
     x86_core_cpu_diagnostic diagnostic = {0};
     x86_core_machine_run_result result = {0};
     lib_u16 frame16[3] = {0u};
-    lib_i32 failed = nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+    lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK;
 

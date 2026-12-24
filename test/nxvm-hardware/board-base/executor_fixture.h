@@ -8,10 +8,10 @@ static lib_status test_board_create_executor(
     lib_size memory_bytes,
     x86_core_machine **out_machine)
 {
-    nxvm_board_config config = { .memory_bytes = memory_bytes };
+    nxvm_hardware_board_base_config config = { .memory_bytes = memory_bytes };
     lib_status status;
 
-    status = nxvm_board_create(&config, out_machine, LIB_NULL);
+    status = nxvm_hardware_board_base_create(&config, out_machine, LIB_NULL);
     if (status != LIB_STATUS_OK) {
         x86_core_machine_destroy(*out_machine);
         *out_machine = LIB_NULL;

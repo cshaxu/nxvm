@@ -5,12 +5,12 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "board_board_fixture_interface.h"
 
-static lib_i32 machine_time_rejects(const nxvm_board_config *config)
+static lib_i32 machine_time_rejects(const nxvm_hardware_board_base_config *config)
 {
     /* This non-owned sentinel proves that rejection clears the output. */
     x86_core_machine *sentinel = (x86_core_machine *)config;
     x86_core_machine *rejected = sentinel;
-    lib_status status = nxvm_board_create(config, &rejected, LIB_NULL);
+    lib_status status = nxvm_hardware_board_base_create(config, &rejected, LIB_NULL);
     lib_i32 failed = status != LIB_STATUS_INVALID_ARGUMENT || rejected != LIB_NULL;
 
     if (rejected != LIB_NULL && rejected != sentinel) x86_core_machine_destroy(rejected);
@@ -19,7 +19,7 @@ static lib_i32 machine_time_rejects(const nxvm_board_config *config)
 
 lib_i32 main(void)
 {
-    nxvm_board_config config = { 0 };
+    nxvm_hardware_board_base_config config = { 0 };
     x86_core_machine_run_budget budget = { 2u, 0u };
     x86_core_machine_run_result result;
     x86_core_machine_observation observation;
@@ -34,7 +34,7 @@ lib_i32 main(void)
     config.time_axis = (x86_core_machine_time_axis) {
         X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL, 8000000u };
     {
-        nxvm_board_config invalid = config;
+        nxvm_hardware_board_base_config invalid = config;
         invalid.time_axis.ticks_per_second = 0u;
         if (machine_time_rejects(&invalid)) goto done;
         invalid = config;
@@ -51,7 +51,7 @@ lib_i32 main(void)
         invalid.retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL;
         if (machine_time_rejects(&invalid)) goto done;
     }
-    if (nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
         machine == LIB_NULL || test_nxvm_machine_fixture_register_reset_mapping(machine,
         0xfffffff0u, 0x000ffff0u, 16u) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||

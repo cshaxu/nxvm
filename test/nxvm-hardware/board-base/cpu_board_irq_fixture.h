@@ -29,20 +29,20 @@ static lib_i32 test_cpu_board_irq_run(const test_cpu_board_irq_case *entry,
     test_cpu_board_irq_result *out)
 {
     static const lib_u8 hlt = 0xf4u;
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
     };
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    nxvm_board_pic_irq_source *irq = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     x86_core_cpu_debug_register_patch patch = {0};
     x86_core_machine_run_result result = {0};
     lib_u16 offset = 0x100u;
     lib_u16 segment = 0u;
     lib_i32 failed = entry == LIB_NULL || out == LIB_NULL ||
-        nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK;
+        nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
 
     if (!failed) {
         lib_memory_set(out, 0, sizeof(*out));
@@ -90,10 +90,10 @@ static lib_i32 test_cpu_board_irq_run(const test_cpu_board_irq_case *entry,
     }
     if (!failed) {
         test_pic_program_vector(board->shared_pic_master, 0x20u);
-        if (nxvm_board_pic_irq_source_bind(&irq,
+        if (nxvm_hardware_board_base_pic_irq_source_bind(&irq,
                 board->shared_pic_master, board->shared_pic_slave, 0u) !=
                 LIB_STATUS_OK) { failed = 1; goto done; }
-        nxvm_board_pic_irq_source_assert(irq);
+        nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed = x86_core_machine_run(machine,
                 (x86_core_machine_run_budget){entry->budget,0u}, &result) !=
                 LIB_STATUS_OK ||
@@ -104,7 +104,7 @@ static lib_i32 test_cpu_board_irq_run(const test_cpu_board_irq_case *entry,
             x86_core_machine_debug_read_memory(machine,
                 out->after.ss.base + (lib_u16)out->after.esp,
                 &out->frame_ip, sizeof(out->frame_ip)) != LIB_STATUS_OK;
-        nxvm_board_pic_irq_source_deassert(irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(irq);
         if (!failed) {
             out->isr = test_pic_read(board->shared_pic_master, 0x0bu);
             out->irr = test_pic_read(board->shared_pic_master, 0x0au);

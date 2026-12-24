@@ -13,10 +13,10 @@ static inline lib_status test_dma_core_create(x86_core_machine **out_machine)
     return x86_core_machine_neutral_create(&config, out_machine);
 }
 
-static inline lib_status test_dma_initialize(nxvm_board_dma_bus **out_bus,
+static inline lib_status test_dma_initialize(nxvm_hardware_board_base_dma_bus **out_bus,
     x86_core_machine *machine, lib_u8 controllers)
 {
-    lib_status status = nxvm_board_dma_initialize(out_bus, machine, controllers,
+    lib_status status = nxvm_hardware_board_base_dma_initialize(out_bus, machine, controllers,
         LIB_FALSE);
     if (status == LIB_STATUS_OK)
         status = x86_core_machine_freeze_execution_providers(machine);
@@ -49,7 +49,7 @@ static inline lib_u16 test_dma_register_word(x86_core_machine *machine,
     return (lib_u16)(low | test_dma_port_read(machine, port) << 8);
 }
 
-static inline void test_dma_transfers(nxvm_board_dma_bus *bus,
+static inline void test_dma_transfers(nxvm_hardware_board_base_dma_bus *bus,
     x86_core_machine *machine, x86_core_machine *port_owner, lib_u64 transfers,
     lib_u8 controller_count)
 {
@@ -60,12 +60,12 @@ static inline void test_dma_transfers(nxvm_board_dma_bus *bus,
             before[selector] = test_dma_register_word(port_owner, selector >= 8u, selector & 7u);
         for (lib_u8 clock = 0u; clock < 16u; ++clock) {
             lib_bool changed = LIB_FALSE;
-            nxvm_board_dma_advance_transaction(bus, machine, 1u);
+            nxvm_hardware_board_base_dma_advance_transaction(bus, machine, 1u);
             for (lib_u8 selector = 0u; selector < registers; ++selector)
                 changed |= before[selector] != test_dma_register_word(port_owner,
                     selector >= 8u, selector & 7u);
-            if (changed || (nxvm_board_dma_get_signals(bus, 0u).active_channel == 4u &&
-                    nxvm_board_dma_get_signals(bus, 1u).active_channel == 4u)) break;
+            if (changed || (nxvm_hardware_board_base_dma_get_signals(bus, 0u).active_channel == 4u &&
+                    nxvm_hardware_board_base_dma_get_signals(bus, 1u).active_channel == 4u)) break;
         }
     }
 }

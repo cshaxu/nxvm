@@ -18,12 +18,12 @@
 
 typedef struct hardware_delivery_real_machine {
     x86_core_machine *machine;
-    nxvm_board_state *board;
+    nxvm_hardware_board_base_state *board;
 } hardware_delivery_real_machine;
 
 static lib_i32 hardware_delivery_real_priority(void)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -33,7 +33,7 @@ static lib_i32 hardware_delivery_real_priority(void)
     static const lib_u8 nmi_vector[] = { 0x00u, 0x01u, 0x00u, 0x00u };
     static const lib_u8 irq_vector[] = { 0x20u, 0x01u, 0x00u, 0x00u };
     hardware_delivery_real_machine state;
-    nxvm_board_pic_irq_source *irq = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     x86_core_machine_run_result result;
     lib_u16 frame[3u] = { 0u, 0u, 0u };
     lib_status status;
@@ -73,7 +73,7 @@ static lib_i32 hardware_delivery_real_priority(void)
         test_pic_program_vector(state.board->shared_pic_master, 0x20u);
         test_pic_bind_source(&irq, state.board->shared_pic_master,
             state.board->shared_pic_slave, 0u);
-        nxvm_board_pic_irq_source_assert(irq);
+        nxvm_hardware_board_base_pic_irq_source_assert(irq);
         status = x86_core_machine_run(state.machine, (x86_core_machine_run_budget){ 8u, 0u },
             &result);
         failed |= status != LIB_STATUS_OK ||
@@ -89,7 +89,7 @@ static lib_i32 hardware_delivery_real_priority(void)
                 LIB_STATUS_OK ||
             frame[0] != 1u || frame[1] != 0u ||
             frame[2] != (X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_IF | 0x02u);
-        nxvm_board_pic_irq_source_deassert(irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(irq);
     }
     x86_core_machine_destroy(state.machine);
     return !failed;
@@ -98,7 +98,7 @@ static lib_i32 hardware_delivery_real_priority(void)
 static lib_i32 hardware_delivery_protected_priority(void)
 {
     interrupt_entry_machine state;
-    nxvm_board_pic_irq_source *irq = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     x86_core_cpu_diagnostic diagnostic;
     x86_core_cpu_debug_cpu_snapshot after;
     lib_u32 frame[3u] = { 0u, 0u, 0u };
@@ -116,7 +116,7 @@ static lib_i32 hardware_delivery_protected_priority(void)
         test_pic_program_vector(state.board->shared_pic_master, IE_VECTOR);
         test_pic_bind_source(&irq, state.board->shared_pic_master,
             state.board->shared_pic_slave, 0u);
-        nxvm_board_pic_irq_source_assert(irq);
+        nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed |= !ie_install_gate(&state, 0x02u, 0x0008u,
                 (lib_u8)(0x80u | IE_INTGATE_32)) ||
             !ie_write(&state, IE_CODE_BASE, program, sizeof(program)) ||
@@ -130,7 +130,7 @@ static lib_i32 hardware_delivery_protected_priority(void)
             !ie_read(&state, IE_STACK_BASE - 12u, frame, sizeof(frame)) ||
             frame[0] != 1u || frame[1] != 0x0008u ||
             frame[2] != (X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_IF);
-        nxvm_board_pic_irq_source_deassert(irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(irq);
     }
     x86_core_machine_destroy(state.machine);
     return !failed;
@@ -165,7 +165,7 @@ static lib_i32 hardware_delivery_vm86_pic_matches(
 static lib_i32 hardware_delivery_vm86_priority(lib_i32 mask_nmi)
 {
     vm86_delivery_state state;
-    nxvm_board_pic_irq_source *irq = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     x86_core_machine_run_result result;
     lib_u32 frame[9u] = { 0u };
     lib_status status;
@@ -180,7 +180,7 @@ static lib_i32 hardware_delivery_vm86_priority(lib_i32 mask_nmi)
         test_pic_program_vector(state.board->shared_pic_master, 0x20u);
         test_pic_bind_source(&irq, state.board->shared_pic_master,
             state.board->shared_pic_slave, 0u);
-        nxvm_board_pic_irq_source_assert(irq);
+        nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed |= !hardware_delivery_vm86_install_gate(&state, 0x20u) ||
             x86_core_machine_memory_write(state.machine, 0x2000u,
                 (const lib_u8[]){ 0x90u }, 1u) != LIB_STATUS_OK;
@@ -199,7 +199,7 @@ static lib_i32 hardware_delivery_vm86_priority(lib_i32 mask_nmi)
                 sizeof(frame)) != LIB_STATUS_OK || frame[0] != 1u ||
             frame[1] != 0x0200u || frame[2] != (X86_CORE_CPU_DEBUG_EFLAGS_VM |
                 X86_CORE_CPU_DEBUG_EFLAGS_IF);
-        nxvm_board_pic_irq_source_deassert(irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(irq);
     }
     x86_core_machine_destroy(state.machine);
     return !failed;

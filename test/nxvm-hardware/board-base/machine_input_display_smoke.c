@@ -34,9 +34,9 @@ static const x86_core_machine_trace_event *input_display_find_event(
 
 typedef struct input_display_guard_probe {
     x86_core_machine *machine;
-    nxvm_board_state *board;
+    nxvm_hardware_board_base_state *board;
     x86_video_snapshot *snapshot;
-    nxvm_board_keyboard_topology topology;
+    nxvm_hardware_board_base_keyboard_topology topology;
     lib_u32 running_calls;
     lib_u32 firmware_calls;
     lib_bool check_firmware;
@@ -50,7 +50,7 @@ static lib_i32 input_display_guards_at(input_display_guard_probe *probe,
     const lib_bool display = expected == X86_CORE_MACHINE_STOPPED ||
         expected == X86_CORE_MACHINE_PAUSED;
     const lib_u8 native = 0x1eu;
-    nxvm_board_state *board = probe->board;
+    nxvm_hardware_board_base_state *board = probe->board;
     x86_core_machine_lifecycle actual;
     x86_video_snapshot_observation observation;
     lib_u8 scan_set = 0u;
@@ -58,32 +58,32 @@ static lib_i32 input_display_guards_at(input_display_guard_probe *probe,
 
     if (x86_core_machine_get_lifecycle(probe->machine, &actual) != LIB_STATUS_OK ||
         actual != expected ||
-        nxvm_board_keyboard_receive_native_byte(board, native) !=
+        nxvm_hardware_board_base_keyboard_receive_native_byte(board, native) !=
             (input ? LIB_STATUS_OK : LIB_STATUS_INVALID_STATE) ||
-        nxvm_board_keyboard_receive_native_bytes(board, &native, 1u) !=
+        nxvm_hardware_board_base_keyboard_receive_native_bytes(board, &native, 1u) !=
             (input ? LIB_STATUS_OK : LIB_STATUS_INVALID_STATE) ||
-        nxvm_board_keyboard_get_native_scan_set(board, &scan_set) !=
+        nxvm_hardware_board_base_keyboard_get_native_scan_set(board, &scan_set) !=
             (expected == X86_CORE_MACHINE_INITIALIZED ?
                 LIB_STATUS_INVALID_STATE : LIB_STATUS_OK) ||
-        nxvm_board_mouse_receive_relative(board, 1, -1, 0u) !=
-            (input && probe->topology == NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI ?
+        nxvm_hardware_board_base_mouse_receive_relative(board, 1, -1, 0u) !=
+            (input && probe->topology == NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI ?
                 LIB_STATUS_UNSUPPORTED : LIB_STATUS_INVALID_STATE) ||
-        nxvm_board_observe_display_snapshot(board, LIB_FALSE, 0u,
+        nxvm_hardware_board_base_observe_display_snapshot(board, LIB_FALSE, 0u,
             &observation) != (display ? LIB_STATUS_OK : LIB_STATUS_INVALID_STATE)) return 1;
-    capture = nxvm_board_capture_display_snapshot(board, probe->snapshot);
+    capture = nxvm_hardware_board_base_capture_display_snapshot(board, probe->snapshot);
     if (display ? (capture != LIB_STATUS_OK && capture != LIB_STATUS_UNSUPPORTED) :
             capture != LIB_STATUS_INVALID_STATE) return 1;
-    return nxvm_board_keyboard_get_native_scan_set(board, LIB_NULL) !=
+    return nxvm_hardware_board_base_keyboard_get_native_scan_set(board, LIB_NULL) !=
             LIB_STATUS_INVALID_STATE ||
-        nxvm_board_capture_display_snapshot(board, LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT ||
-        nxvm_board_observe_display_snapshot(board, LIB_FALSE, 0u, LIB_NULL) !=
+        nxvm_hardware_board_base_capture_display_snapshot(board, LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT ||
+        nxvm_hardware_board_base_observe_display_snapshot(board, LIB_FALSE, 0u, LIB_NULL) !=
             LIB_STATUS_INVALID_ARGUMENT ||
-        nxvm_board_keyboard_receive_native_byte(LIB_NULL, native) != LIB_STATUS_INVALID_STATE ||
-        nxvm_board_keyboard_receive_native_bytes(LIB_NULL, &native, 1u) != LIB_STATUS_INVALID_STATE ||
-        nxvm_board_keyboard_get_native_scan_set(LIB_NULL, &scan_set) != LIB_STATUS_INVALID_STATE ||
-        nxvm_board_mouse_receive_relative(LIB_NULL, 1, -1, 0u) != LIB_STATUS_INVALID_STATE ||
-        nxvm_board_capture_display_snapshot(LIB_NULL, probe->snapshot) != LIB_STATUS_INVALID_ARGUMENT ||
-        nxvm_board_observe_display_snapshot(LIB_NULL, LIB_FALSE, 0u, &observation) !=
+        nxvm_hardware_board_base_keyboard_receive_native_byte(LIB_NULL, native) != LIB_STATUS_INVALID_STATE ||
+        nxvm_hardware_board_base_keyboard_receive_native_bytes(LIB_NULL, &native, 1u) != LIB_STATUS_INVALID_STATE ||
+        nxvm_hardware_board_base_keyboard_get_native_scan_set(LIB_NULL, &scan_set) != LIB_STATUS_INVALID_STATE ||
+        nxvm_hardware_board_base_mouse_receive_relative(LIB_NULL, 1, -1, 0u) != LIB_STATUS_INVALID_STATE ||
+        nxvm_hardware_board_base_capture_display_snapshot(LIB_NULL, probe->snapshot) != LIB_STATUS_INVALID_ARGUMENT ||
+        nxvm_hardware_board_base_observe_display_snapshot(LIB_NULL, LIB_FALSE, 0u, &observation) !=
             LIB_STATUS_INVALID_ARGUMENT;
 }
 
@@ -122,26 +122,26 @@ static lib_status input_display_guard_reset(void *owner,
     ++probe->firmware_calls;
     if (x86_core_machine_get_lifecycle(probe->machine, &lifecycle) != LIB_STATUS_OK ||
         lifecycle != X86_CORE_MACHINE_PAUSED ||
-        nxvm_board_keyboard_receive_native_byte(probe->board, native) != LIB_STATUS_INVALID_STATE ||
-        nxvm_board_keyboard_receive_native_bytes(probe->board, &native, 1u) != LIB_STATUS_INVALID_STATE ||
-        nxvm_board_mouse_receive_relative(probe->board, 1, -1, 0u) != LIB_STATUS_INVALID_STATE ||
-        nxvm_board_set_xt_ppi_fault_input(probe->board, NXVM_BOARD_XT_PPI_FAULT_RAM_PARITY,
+        nxvm_hardware_board_base_keyboard_receive_native_byte(probe->board, native) != LIB_STATUS_INVALID_STATE ||
+        nxvm_hardware_board_base_keyboard_receive_native_bytes(probe->board, &native, 1u) != LIB_STATUS_INVALID_STATE ||
+        nxvm_hardware_board_base_mouse_receive_relative(probe->board, 1, -1, 0u) != LIB_STATUS_INVALID_STATE ||
+        nxvm_hardware_board_base_set_xt_ppi_fault_input(probe->board, NXVM_HARDWARE_BOARD_XT_PPI_FAULT_RAM_PARITY,
             LIB_TRUE) != LIB_STATUS_INVALID_STATE ||
-        nxvm_board_keyboard_get_native_scan_set(probe->board, &scan_set) != LIB_STATUS_OK ||
-        nxvm_board_observe_display_snapshot(probe->board, LIB_FALSE, 0u,
+        nxvm_hardware_board_base_keyboard_get_native_scan_set(probe->board, &scan_set) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_observe_display_snapshot(probe->board, LIB_FALSE, 0u,
             &observation) != LIB_STATUS_OK ||
-        nxvm_board_set_xt_ppi_fault_input(LIB_NULL, NXVM_BOARD_XT_PPI_FAULT_RAM_PARITY,
+        nxvm_hardware_board_base_set_xt_ppi_fault_input(LIB_NULL, NXVM_HARDWARE_BOARD_XT_PPI_FAULT_RAM_PARITY,
             LIB_TRUE) != LIB_STATUS_INVALID_STATE) return LIB_STATUS_INTERNAL_ERROR;
     return LIB_STATUS_OK;
 }
 
-static lib_i32 input_display_lifecycle_guards(nxvm_board_keyboard_topology topology)
+static lib_i32 input_display_lifecycle_guards(nxvm_hardware_board_base_keyboard_topology topology)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .keyboard_topology = topology,
-        .keyboard_binding = &nxvm_board_xt_binding,
-        .keyboard_settings = &(const nxvm_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0x0du, 0x02u}
+        .keyboard_binding = &nxvm_hardware_board_base_xt_binding,
+        .keyboard_settings = &(const nxvm_hardware_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0x0du, 0x02u}
     };
     const x86_core_machine_firmware_provider firmware = {
         input_display_guard_configure, input_display_guard_reset, LIB_NULL
@@ -161,7 +161,7 @@ static lib_i32 input_display_lifecycle_guards(nxvm_board_keyboard_topology topol
 
     probe.snapshot = lib_allocate(sizeof(*probe.snapshot));
     if (probe.snapshot == LIB_NULL ||
-        nxvm_board_create(&config, &probe.machine, &probe.board) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_create(&config, &probe.machine, &probe.board) != LIB_STATUS_OK ||
         input_display_guards_at(&probe, X86_CORE_MACHINE_INITIALIZED) ||
         x86_core_machine_install_port_provider(probe.machine, 0x1234u, 0x1234u,
             &ports, &probe) != LIB_STATUS_OK ||
@@ -182,8 +182,8 @@ static lib_i32 input_display_lifecycle_guards(nxvm_board_keyboard_topology topol
         x86_core_machine_memory_write(probe.machine, 0x200u, &nop, 1u) != LIB_STATUS_OK ||
         x86_core_machine_run(probe.machine, (x86_core_machine_run_budget){1u, 0u},
             &result) != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
-        nxvm_board_set_xt_ppi_fault_input(probe.board, NXVM_BOARD_XT_PPI_FAULT_RAM_PARITY,
-            LIB_FALSE) != (topology == NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI ?
+        nxvm_hardware_board_base_set_xt_ppi_fault_input(probe.board, NXVM_HARDWARE_BOARD_XT_PPI_FAULT_RAM_PARITY,
+            LIB_FALSE) != (topology == NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI ?
                 LIB_STATUS_OK : LIB_STATUS_INVALID_STATE) ||
         x86_core_machine_report_fault(probe.machine, 0x1234u) != LIB_STATUS_OK ||
         input_display_guards_at(&probe, X86_CORE_MACHINE_FAULTED)) goto done;
@@ -197,7 +197,7 @@ done:
 lib_i32 main(void)
 {
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_config config = { 0 };
+    nxvm_hardware_board_base_config config = { 0 };
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     lib_u64 observation;
@@ -209,11 +209,11 @@ lib_i32 main(void)
     };
     lib_i32 failed = 0;
 
-    failed |= input_display_lifecycle_guards(NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI);
-    failed |= input_display_lifecycle_guards(NXVM_BOARD_KEYBOARD_TOPOLOGY_8042);
+    failed |= input_display_lifecycle_guards(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI);
+    failed |= input_display_lifecycle_guards(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042);
     config.ticks_per_instruction = 1u;
     config.cpu_profile = X86_CORE_CPU_PROFILE_80286;
-    failed |= nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_install_memory_aliases(machine,
         &reset_alias, 1u, LIB_FALSE) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_freeze_execution_providers(machine) !=
@@ -233,13 +233,13 @@ lib_i32 main(void)
         const x86_core_machine_trace_event *retire = input_display_find_event(&probe,
             X86_CORE_MACHINE_TRACE_CPU_RETIRE);
         const x86_core_machine_trace_event *fdc = input_display_find_event(&probe,
-            NXVM_BOARD_TRACE_FDC_ADVANCE);
+            NXVM_HARDWARE_BOARD_BASE_TRACE_FDC_ADVANCE);
         const x86_core_machine_trace_event *hdc = input_display_find_event(&probe,
-            NXVM_BOARD_TRACE_HDC_ADVANCE);
+            NXVM_HARDWARE_BOARD_BASE_TRACE_HDC_ADVANCE);
         const x86_core_machine_trace_event *kbc = input_display_find_event(&probe,
-            NXVM_BOARD_TRACE_KBC_ADVANCE);
+            NXVM_HARDWARE_BOARD_BASE_TRACE_KBC_ADVANCE);
         const x86_core_machine_trace_event *vadp = input_display_find_event(&probe,
-            NXVM_BOARD_TRACE_VADP_ADVANCE);
+            NXVM_HARDWARE_BOARD_BASE_TRACE_VADP_ADVANCE);
         const x86_core_machine_trace_event *boundary = input_display_find_event(&probe,
             X86_CORE_MACHINE_TRACE_RUN_BOUNDARY);
 

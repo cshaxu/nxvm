@@ -23,11 +23,11 @@ lib_i32 port_assembly_create_failure(void);
 lib_i32 port_assembly_pit_transaction(void);
 lib_i32 port_assembly_pic_transaction(void);
 typedef lib_status (*test_port_assembly_profile_attach)(
-    nxvm_board_state *board, lib_bool reject_ports);
+    nxvm_hardware_board_base_state *board, lib_bool reject_ports);
 lib_i32 port_assembly_fdc_transaction(lib_bool fail_chip);
 lib_i32 port_assembly_rtc_transaction(void);
 lib_i32 port_assembly_rtc_collision(void);
 lib_i32 port_assembly_port_b_transaction(test_port_assembly_profile_attach attach);
-lib_i32 port_assembly_hdc_transaction(nxvm_board_hdc_protocol protocol,
+lib_i32 port_assembly_hdc_transaction(nxvm_hardware_board_base_hdc_protocol protocol,
     lib_bool fail_chip, lib_bool busy_dma, lib_bool busy_port);
 #endif

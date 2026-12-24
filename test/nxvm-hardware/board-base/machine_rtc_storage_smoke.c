@@ -28,9 +28,9 @@ static lib_i32 readiness_expect_rtc(const readiness_trace_probe *probe)
     for (index = 0u; index < probe->count; ++index) {
         const x86_core_machine_trace_event *event = &probe->events[index];
 
-        if (event->type == NXVM_BOARD_TRACE_FDC_ADVANCE ||
-            event->type == NXVM_BOARD_TRACE_HDC_ADVANCE) return 1;
-        if (event->type == NXVM_BOARD_TRACE_RTC_ADVANCE) {
+        if (event->type == NXVM_HARDWARE_BOARD_BASE_TRACE_FDC_ADVANCE ||
+            event->type == NXVM_HARDWARE_BOARD_BASE_TRACE_HDC_ADVANCE) return 1;
+        if (event->type == NXVM_HARDWARE_BOARD_BASE_TRACE_RTC_ADVANCE) {
             if (event->elapsed_ticks != 3u) return 1;
             found = LIB_TRUE;
         }
@@ -52,9 +52,9 @@ static lib_i32 readiness_has_event(const readiness_trace_probe *probe,
 lib_i32 main(void)
 {
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    nxvm_board_config config = { 0 };
-    nxvm_board_rtc_cmos_config rtc_config = { 0 };
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    nxvm_hardware_board_base_config config = { 0 };
+    nxvm_hardware_board_base_rtc_cmos_config rtc_config = { 0 };
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     lib_u64 observation;
@@ -73,8 +73,8 @@ lib_i32 main(void)
     rtc_config.nmi_mask_bit = 0x80u;
     rtc_config.ticks_per_second = 1u;
 
-    failed |= nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK;
-    failed |= !failed && nxvm_board_configure_rtc_cmos(board, &rtc_config) !=
+    failed |= nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
+    failed |= !failed && nxvm_hardware_board_base_configure_rtc_cmos(board, &rtc_config) !=
         LIB_STATUS_OK;
     failed |= !failed && test_nxvm_machine_fixture_register_reset_mapping(machine,
         0x00fffff0u, 0x000ffff0u, 16u) != LIB_STATUS_OK;

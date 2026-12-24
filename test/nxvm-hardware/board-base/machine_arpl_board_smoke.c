@@ -7,9 +7,9 @@
 static lib_i32 arpl_board_prepare(x86_core_machine **out_machine,
     x86_core_cpu_profile profile, const lib_u8 *code, lib_size bytes,
     lib_u16 ds_limit,
-    nxvm_board_state **out_board)
+    nxvm_hardware_board_base_state **out_board)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile, .fpu_profile = X86_FPU_PROFILE_NONE
     };
@@ -66,7 +66,7 @@ static lib_i32 arpl_board_prepare(x86_core_machine **out_machine,
     idt[13u * 8u + 1u] = 0x01u;
     idt[13u * 8u + 2u] = 0x08u;
     idt[13u * 8u + 5u] = 0x86u;
-    if (nxvm_board_create(&config, &machine, out_board) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_create(&config, &machine, out_board) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
@@ -192,8 +192,8 @@ static lib_i32 arpl_board_irq(void)
 
     for (change = 0u; change != 2u; ++change) {
         x86_core_machine *machine = LIB_NULL;
-        nxvm_board_state *board = LIB_NULL;
-        nxvm_board_pic_irq_source *source = LIB_NULL;
+        nxvm_hardware_board_base_state *board = LIB_NULL;
+        nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result = {0};
         x86_core_cpu_debug_cpu_snapshot before = {0}, after = {0};
         x86_core_cpu_diagnostic diagnostic = {0};
@@ -225,7 +225,7 @@ static lib_i32 arpl_board_irq(void)
             test_pic_program_vector(board->shared_pic_master, 0x20u);
             test_pic_bind_source(&source,
                 board->shared_pic_master, board->shared_pic_slave, 0u);
-            nxvm_board_pic_irq_source_assert(source);
+            nxvm_hardware_board_base_pic_irq_source_assert(source);
             failed = x86_core_machine_run(machine,
                 (x86_core_machine_run_budget){2u,0u}, &result) != LIB_STATUS_OK ||
                 result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
@@ -236,7 +236,7 @@ static lib_i32 arpl_board_irq(void)
                 x86_core_machine_debug_read_memory(machine,
                     after.ss.base + (lib_u16)after.esp, frame,
                     sizeof(frame)) != LIB_STATUS_OK;
-            nxvm_board_pic_irq_source_deassert(source);
+            nxvm_hardware_board_base_pic_irq_source_deassert(source);
         }
         if (!failed)
             failed = diagnostic.first_fault.valid || after.eip != 0x100u ||

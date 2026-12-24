@@ -7,7 +7,7 @@
 
 /* Compose the real adapter with opaque Core. Configuration stays open until
  * the first guest-visible operation; no private executor storage is borrowed. */
-static inline x86_core_machine *test_video_create(t_vadp *adapter)
+static inline x86_core_machine *test_video_create(nxvm_hardware_board_base_vadp *adapter)
 {
     const x86_core_machine_executor_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
@@ -15,7 +15,7 @@ static inline x86_core_machine *test_video_create(t_vadp *adapter)
     };
     x86_core_machine *machine = LIB_NULL;
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
-        nxvm_board_vadp_initialize(adapter, machine) != LIB_STATUS_OK)
+        nxvm_hardware_board_base_vadp_initialize(adapter, machine) != LIB_STATUS_OK)
         lib_test_assert(LIB_FALSE);
     return machine;
 }

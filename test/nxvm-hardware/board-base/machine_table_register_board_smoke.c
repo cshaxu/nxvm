@@ -5,9 +5,9 @@
 #include "pic_fixture.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 static lib_i32 table_register_board_create(x86_core_machine **out_machine,
-    nxvm_board_state **out_board)
+    nxvm_hardware_board_base_state **out_board)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -15,7 +15,7 @@ static lib_i32 table_register_board_create(x86_core_machine **out_machine,
     x86_core_machine *machine = LIB_NULL;
 
     *out_machine = LIB_NULL;
-    if (nxvm_board_create(&config, &machine, out_board) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_create(&config, &machine, out_board) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK) {
         x86_core_machine_destroy(machine);
@@ -46,8 +46,8 @@ static lib_i32 table_register_board_case(const lib_u8 *opcode,
     lib_u8 program[8] = {0};
     lib_u8 table[6] = {0x57u,0x13u,0x56u,0x34u,0x12u,0u};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    nxvm_board_pic_irq_source *source = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_diagnostic diagnostic = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
@@ -73,13 +73,13 @@ static lib_i32 table_register_board_case(const lib_u8 *opcode,
         test_pic_program_vector(board->shared_pic_master, 0x20u);
         test_pic_bind_source(&source, board->shared_pic_master,
             board->shared_pic_slave, 0u);
-        nxvm_board_pic_irq_source_assert(source);
+        nxvm_hardware_board_base_pic_irq_source_assert(source);
         failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){2u,0u},
             &result) != LIB_STATUS_OK || x86_core_machine_get_cpu_diagnostic(machine,
             &diagnostic) != LIB_STATUS_OK ||
             x86_core_machine_debug_capture_cpu_snapshot(machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK;
-        nxvm_board_pic_irq_source_deassert(source);
+        nxvm_hardware_board_base_pic_irq_source_deassert(source);
     }
     if (!failed)
         failed = diagnostic.first_fault.valid || result.reason !=
@@ -112,7 +112,7 @@ static lib_i32 table_register_board_ltr_memory(void)
         0xbcu,0,0x80u,0xeau,0,0,0x08u,0
     };
     static const lib_u8 ltr[] = {0x0fu,0,0x1eu,0,0x40u,0xf4u};
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -131,7 +131,7 @@ static lib_i32 table_register_board_ltr_memory(void)
     x86_core_cpu_debug_cpu_snapshot after = {0};
     lib_u16 selector = 0x20u;
     lib_u8 access = 0u;
-    lib_i32 failed = nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+    lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK;
 
@@ -242,7 +242,7 @@ static lib_i32 table_register_board_source_limit(void)
     static const lib_u8 load_target[] = {0x0fu,0x01u,0x16u,0,0x02u,0xf4u};
     static const lib_u8 store_target[] = {0x0fu,0x01u,0x06u,0x0eu,0,0xf4u};
     static const lib_u8 handler = 0xf4u;
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -272,7 +272,7 @@ static lib_i32 table_register_board_source_limit(void)
         lib_u8 code[sizeof(load_target)];
         lib_u8 gdt_image[sizeof(gdt)];
         lib_u8 guard[6] = {0x3cu,0x3cu,0x3cu,0x3cu,0x3cu,0x3cu};
-        lib_i32 failed = nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+        lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
             x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
             x86_core_machine_reset(machine) != LIB_STATUS_OK;
 
@@ -353,7 +353,7 @@ static lib_i32 table_register_board_dos_sgdt_discriminator(void)
     lib_u8 index;
 
     for (index = 0u; index != sizeof(cases) / sizeof(cases[0]); ++index) {
-        const nxvm_board_config config = {
+        const nxvm_hardware_board_base_config config = {
             .memory_bytes = (2u * 1024u * 1024u),
             .cpu_profile = cases[index].profile,
             .fpu_profile = X86_FPU_PROFILE_NONE
@@ -374,7 +374,7 @@ static lib_i32 table_register_board_dos_sgdt_discriminator(void)
         x86_core_machine_run_result result = {0};
         x86_core_cpu_diagnostic diagnostic = {0};
         x86_core_cpu_debug_cpu_snapshot after = {0};
-        lib_i32 failed = nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+        lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
             x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
             x86_core_machine_reset(machine) != LIB_STATUS_OK;
 
@@ -422,7 +422,7 @@ static lib_i32 table_register_board_lgdt_consumer(void)
     static const lib_u8 new_data_descriptor[] = {
         0xffu,0x0fu,0,0x40u,0,0x92u,0,0
     };
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -441,7 +441,7 @@ static lib_i32 table_register_board_lgdt_consumer(void)
     x86_core_cpu_diagnostic diagnostic = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
     lib_u8 idt[0x108u] = {0};
-    lib_i32 failed = nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+    lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK;
 
@@ -513,7 +513,7 @@ static lib_i32 table_register_board_cpl_reject(void)
 
     for (profile = 0u; profile != 2u; ++profile) for (operation = 0u;
         operation != 2u; ++operation) {
-        const nxvm_board_config config = {
+        const nxvm_hardware_board_base_config config = {
             .memory_bytes = (2u * 1024u * 1024u),
             .cpu_profile = profiles[profile], .fpu_profile = X86_FPU_PROFILE_NONE
         };
@@ -537,7 +537,7 @@ static lib_i32 table_register_board_cpl_reject(void)
         x86_core_cpu_diagnostic diagnostic = {0};
         x86_core_cpu_debug_cpu_snapshot after = {0};
         lib_u16 sp0 = 0x9000u, ss0 = 0x0010u;
-        lib_i32 failed = nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+        lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
             x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
             x86_core_machine_reset(machine) != LIB_STATUS_OK;
 

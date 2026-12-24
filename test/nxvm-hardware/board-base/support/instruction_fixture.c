@@ -4,7 +4,7 @@
 lib_bool test_board_instruction_prepare(
     x86_core_cpu_profile profile, test_board_instruction *state)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile, .fpu_profile = X86_FPU_PROFILE_NONE
     };
@@ -16,7 +16,7 @@ lib_bool test_board_instruction_prepare(
             X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
     };
     lib_memory_set(state, 0, sizeof(*state));
-    return nxvm_board_create(&config, &state->machine, &state->board) == LIB_STATUS_OK &&
+    return nxvm_hardware_board_base_create(&config, &state->machine, &state->board) == LIB_STATUS_OK &&
         x86_core_machine_freeze_execution_providers(state->machine) == LIB_STATUS_OK &&
         x86_core_machine_reset(state->machine) == LIB_STATUS_OK &&
         x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;

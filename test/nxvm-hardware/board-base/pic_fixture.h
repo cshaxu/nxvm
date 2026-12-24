@@ -31,46 +31,46 @@ static inline void test_pic_port_write(x86_core_machine *machine, lib_u16 port,
         lib_test_assert(LIB_FALSE);
 }
 
-static inline void test_pic_bind_source(nxvm_board_pic_irq_source **out_source,
-    nxvm_board_pic_bus *master, nxvm_board_pic_bus *slave, lib_u8 irq)
+static inline void test_pic_bind_source(nxvm_hardware_board_base_pic_irq_source **out_source,
+    nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave, lib_u8 irq)
 {
-    if (nxvm_board_pic_irq_source_bind(out_source, master, slave, irq) != LIB_STATUS_OK)
+    if (nxvm_hardware_board_base_pic_irq_source_bind(out_source, master, slave, irq) != LIB_STATUS_OK)
         lib_test_assert(LIB_FALSE);
 }
 
 /* CPU fixtures program a single-controller vector instead of altering ICW2
  * behind the chip's back. This is setup, before any request is raised. */
-static inline void test_pic_program_vector(nxvm_board_pic_bus *bus, lib_u8 vector)
+static inline void test_pic_program_vector(nxvm_hardware_board_base_pic_bus *bus, lib_u8 vector)
 {
-    if (nxvm_board_pic_write_register(bus, 0u, 0x13u) != LIB_STATUS_OK ||
-        nxvm_board_pic_write_register(bus, 1u, vector) != LIB_STATUS_OK ||
-        nxvm_board_pic_write_register(bus, 1u, 1u) != LIB_STATUS_OK)
+    if (nxvm_hardware_board_base_pic_write_register(bus, 0u, 0x13u) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_pic_write_register(bus, 1u, vector) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_pic_write_register(bus, 1u, 1u) != LIB_STATUS_OK)
         lib_test_assert(LIB_FALSE);
 }
 
 /* Copied register observation; guest poll reads still use the Core bus. */
-static inline lib_u8 test_pic_read(nxvm_board_pic_bus *bus, lib_u8 selector)
+static inline lib_u8 test_pic_read(nxvm_hardware_board_base_pic_bus *bus, lib_u8 selector)
 {
     x86_pic_register_state state = {0};
-    if (nxvm_board_pic_capture_registers(bus, &state) != LIB_STATUS_OK)
+    if (nxvm_hardware_board_base_pic_capture_registers(bus, &state) != LIB_STATUS_OK)
         lib_test_assert(LIB_FALSE);
     return selector == 1u ? state.imr : (selector == 0x0bu ? state.isr : state.irr);
 }
 
 /* Verify the route by its resolved line, not an attachment's private irq field. */
-static inline lib_bool test_pic_source_route(nxvm_board_pic_bus *master,
-    nxvm_board_pic_bus *slave, nxvm_board_pic_irq_source *source, lib_u8 irq)
+static inline lib_bool test_pic_source_route(nxvm_hardware_board_base_pic_bus *master,
+    nxvm_hardware_board_base_pic_bus *slave, nxvm_hardware_board_base_pic_irq_source *source, lib_u8 irq)
 {
     x86_pic_register_state state = {0};
-    nxvm_board_pic_irq_source_deassert(source);
-    nxvm_board_pic_reset(master, slave);
+    nxvm_hardware_board_base_pic_irq_source_deassert(source);
+    nxvm_hardware_board_base_pic_reset(master, slave);
     test_pic_program_vector(master, 8u);
     test_pic_program_vector(slave, 0x70u);
-    nxvm_board_pic_irq_source_assert(source);
-    if (nxvm_board_pic_capture_registers(irq < 8u ? master : slave,
+    nxvm_hardware_board_base_pic_irq_source_assert(source);
+    if (nxvm_hardware_board_base_pic_capture_registers(irq < 8u ? master : slave,
             &state) != LIB_STATUS_OK) lib_test_assert(LIB_FALSE);
-    nxvm_board_pic_irq_source_deassert(source);
-    nxvm_board_pic_reset(master, slave);
+    nxvm_hardware_board_base_pic_irq_source_deassert(source);
+    nxvm_hardware_board_base_pic_reset(master, slave);
     return source != LIB_NULL && state.irr == (lib_u8)(1u << (irq & 7u));
 }
 #endif

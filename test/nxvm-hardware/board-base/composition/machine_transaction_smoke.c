@@ -11,7 +11,7 @@ typedef struct dma_transaction_probe {
     lib_bool wrong_transfer;
 } dma_transaction_probe;
 
-static void transaction_dma_read(void *owner, t_latch *latch)
+static void transaction_dma_read(void *owner, nxvm_hardware_board_base_latch *latch)
 {
     if (owner != LIB_NULL && latch != LIB_NULL)
         latch->data.byte = *(const lib_u8 *)owner;
@@ -37,16 +37,16 @@ static void transaction_dma_trace(void *owner,
 
 lib_i32 main(void)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
         .cpu_profile = X86_CORE_CPU_PROFILE_80386
     };
-    const nxvm_board_dma_channel_provider provider = {
+    const nxvm_hardware_board_base_dma_channel_provider provider = {
         transaction_dma_read, LIB_NULL, LIB_NULL
     };
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_dma_bus *dma = LIB_NULL;
-    nxvm_board_dma_request_binding binding = {0};
+    nxvm_hardware_board_base_dma_bus *dma = LIB_NULL;
+    nxvm_hardware_board_base_dma_request_binding binding = {0};
     dma_transaction_probe probe = {0};
     const x86_core_machine_trace_provider trace = {transaction_dma_trace, &probe};
     lib_u8 source = 0xa5u;
@@ -60,10 +60,10 @@ lib_i32 main(void)
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         test_dma_competition_program_channel2(machine) != LIB_STATUS_OK ||
         x86_core_machine_set_trace_provider(machine, &trace) != LIB_STATUS_OK) goto done;
-    nxvm_board_dma_request_assert(dma, &binding);
+    nxvm_hardware_board_base_dma_request_assert(dma, &binding);
     /* Normal 8237A service selects the channel, then completes S1..S4.
      * This board test drives the actual controller and its public bus wiring. */
-    nxvm_board_dma_advance_transaction(dma, machine, 5u);
+    nxvm_hardware_board_base_dma_advance_transaction(dma, machine, 5u);
     failed = probe.begins != 1u || probe.commits != 1u || probe.cancels != 0u ||
         probe.wrong_transfer ||
         x86_core_machine_memory_read(machine, 0x11234u, &byte, 1u) != LIB_STATUS_OK ||

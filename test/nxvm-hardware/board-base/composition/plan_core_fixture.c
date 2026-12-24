@@ -2,7 +2,7 @@
 #include "bus_fixture_interface.h"
 #include "../board_binding_fixture_interface.h"
 
-lib_i32 test_plan_board_device_failures(const nxvm_board_config *configuration)
+lib_i32 test_plan_board_device_failures(const nxvm_hardware_board_base_config *configuration)
 {
     lib_i32 failed = 0;
 
@@ -40,19 +40,19 @@ lib_i32 test_plan_core_xt_routes(x86_core_machine *machine, lib_bool after_reset
 }
 
 lib_i32 test_plan_core_pit_deadline(x86_core_machine *machine,
-    nxvm_board_state *board)
+    nxvm_hardware_board_base_state *board)
 {
     x86_core_machine_time_observation observation;
-    nxvm_board_timing_disposition disposition;
+    nxvm_hardware_board_base_timing_disposition disposition;
     lib_u8 advanced = LIB_FALSE;
     lib_u64 elapsed = 0u;
     lib_i32 failed = 0;
 
     failed |= !failed && x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_reset(machine) != LIB_STATUS_OK;
-    failed |= !failed && nxvm_board_get_timing_disposition(board,
-        NXVM_BOARD_TIMING_CAPABILITY_CTRL_PIT, &disposition) != LIB_STATUS_OK;
-    failed |= !failed && disposition != NXVM_BOARD_TIMING_DISPOSITION_L2_FALLBACK;
+    failed |= !failed && nxvm_hardware_board_base_get_timing_disposition(board,
+        NXVM_HARDWARE_BOARD_BASE_TIMING_CAPABILITY_CTRL_PIT, &disposition) != LIB_STATUS_OK;
+    failed |= !failed && disposition != NXVM_HARDWARE_BOARD_BASE_TIMING_DISPOSITION_L2_FALLBACK;
     failed |= !failed && (x86_core_machine_bus_write(machine, 0x43u, 0x34u) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(machine, 0x40u, 4u) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(machine, 0x40u, 0u) != LIB_STATUS_OK);
@@ -69,7 +69,7 @@ lib_i32 test_plan_core_pit_deadline(x86_core_machine *machine,
 }
 
 lib_i32 test_plan_core_dma_deadline(x86_core_machine *machine,
-    nxvm_board_dma_bus *dma, const nxvm_board_dma_request_binding *binding)
+    nxvm_hardware_board_base_dma_bus *dma, const nxvm_hardware_board_base_dma_request_binding *binding)
 {
     x86_core_machine_time_observation observation;
     lib_u8 advanced = LIB_FALSE;
@@ -82,7 +82,7 @@ lib_i32 test_plan_core_dma_deadline(x86_core_machine *machine,
     failed |= !failed && (x86_core_machine_bus_write(machine, 0xbu, 0x46u) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(machine, 0xau, 0x02u) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(machine, 0xd4u, 0u) != LIB_STATUS_OK);
-    nxvm_board_dma_request_assert(dma, binding);
+    nxvm_hardware_board_base_dma_request_assert(dma, binding);
     failed |= !failed && x86_core_machine_capture_time_observation(machine, &observation) !=
         LIB_STATUS_OK;
     failed |= !failed && (!observation.next_deadline_valid ||
@@ -92,6 +92,6 @@ lib_i32 test_plan_core_dma_deadline(x86_core_machine *machine,
         LIB_STATUS_OK;
     failed |= !failed && (!advanced ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK || elapsed != 3u);
-    nxvm_board_dma_request_deassert(dma, binding);
+    nxvm_hardware_board_base_dma_request_deassert(dma, binding);
     return failed;
 }

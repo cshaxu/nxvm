@@ -19,7 +19,7 @@
 #define VM86_PAGE_FLAGS 0x00000007u
 
 typedef struct vm86_delivery_state { x86_core_machine *machine;
-    nxvm_board_state *board; } vm86_delivery_state;
+    nxvm_hardware_board_base_state *board; } vm86_delivery_state;
 
 static lib_i32 vm86_delivery_write_u32(x86_core_machine *machine,
     lib_u32 address, lib_u32 value)
@@ -29,7 +29,7 @@ static lib_i32 vm86_delivery_write_u32(x86_core_machine *machine,
 }
 static lib_i32 vm86_delivery_prepare(vm86_delivery_state *state, lib_u8 vector)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = 0x100000u,
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE,
@@ -75,7 +75,7 @@ static lib_i32 vm86_delivery_prepare(vm86_delivery_state *state, lib_u8 vector)
     };
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot snapshot;
-    if (nxvm_board_create(&config, &state->machine, &state->board) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_create(&config, &state->machine, &state->board) != LIB_STATUS_OK ||
         !test_nxvm_machine_fixture_bind_freeze_reset(state->machine, LIB_NULL, LIB_NULL) ||
         x86_core_machine_memory_write(state->machine, VM86_GDT_BASE, gdt, sizeof(gdt)) != LIB_STATUS_OK ||
         x86_core_machine_memory_write(state->machine, VM86_IDT_BASE, idt, sizeof(idt)) != LIB_STATUS_OK ||
@@ -152,14 +152,14 @@ static lib_i32 vm86_delivery_debug_tf(void)
 }
 static lib_i32 vm86_delivery_irq0(void)
 {
-    vm86_delivery_state state; nxvm_board_pic_irq_source *irq = LIB_NULL; x86_core_machine_run_result result;
+    vm86_delivery_state state; nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL; x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic; lib_u32 frame[9u] = {0u}; lib_i32 failed = !vm86_delivery_prepare(&state, 0x20u);
     if (!failed) {
         failed |= x86_core_machine_memory_write(state.machine, 0x2000u,
             (const lib_u8[]){0x90u,0xf4u}, 2u) != LIB_STATUS_OK;
         lib_memory_set(&irq, 0, sizeof(irq)); test_pic_program_vector(state.board->shared_pic_master, 0x20u);
         test_pic_bind_source(&irq, state.board->shared_pic_master,
-            state.board->shared_pic_slave, 0u); nxvm_board_pic_irq_source_assert(irq);
+            state.board->shared_pic_slave, 0u); nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed |= test_nxvm_machine_fixture_run_after_delivery(state.machine, (x86_core_machine_run_budget){4u,0u}, &result) != LIB_STATUS_OK ||
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) != LIB_STATUS_OK || diagnostic.first_fault.valid ||
             test_board_capture_cpu(state.machine).eip != 0x101u ||
@@ -176,14 +176,14 @@ static lib_i32 vm86_delivery_irq0(void)
             frame[1u] != 0x0200u || frame[2u] != (X86_CORE_CPU_DEBUG_EFLAGS_VM | X86_CORE_CPU_DEBUG_EFLAGS_IF) ||
             frame[3u] != 0x1234u || frame[4u] != 0x0300u || frame[5u] != 0x0500u ||
             frame[6u] != 0x0400u || frame[7u] != 0x0600u || frame[8u] != 0x0700u;
-        nxvm_board_pic_irq_source_deassert(irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(irq);
     }
     x86_core_machine_destroy(state.machine); return !failed;
 }
 static lib_i32 vm86_delivery_irq0_iret_round_trip(void)
 {
     vm86_delivery_state state;
-    nxvm_board_pic_irq_source *irq = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic;
     lib_i32 failed = !vm86_delivery_prepare(&state, 0x20u);
@@ -197,7 +197,7 @@ static lib_i32 vm86_delivery_irq0_iret_round_trip(void)
         test_pic_program_vector(state.board->shared_pic_master, 0x20u);
         test_pic_bind_source(&irq, state.board->shared_pic_master,
             state.board->shared_pic_slave, 0u);
-        nxvm_board_pic_irq_source_assert(irq);
+        nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed |= test_nxvm_machine_fixture_run_after_delivery(state.machine,
             (x86_core_machine_run_budget){ 3u, 0u }, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
@@ -210,7 +210,7 @@ static lib_i32 vm86_delivery_irq0_iret_round_trip(void)
             test_board_capture_cpu(state.machine).esp != 0x00001234u ||
             !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) ||
             (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u);
-        nxvm_board_pic_irq_source_deassert(irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(irq);
     }
     x86_core_machine_destroy(state.machine);
     return !failed;

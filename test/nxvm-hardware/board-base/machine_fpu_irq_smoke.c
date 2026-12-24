@@ -9,13 +9,13 @@
 
 typedef struct fpu_interface_machine {
     x86_core_machine *machine;
-    nxvm_board_state *board;
+    nxvm_hardware_board_base_state *board;
 } fpu_interface_machine;
 
 static lib_i32 fpu_interface_prepare(x86_core_cpu_profile profile,
     x86_fpu_profile fpu_profile, fpu_interface_machine *state)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile, .fpu_profile = fpu_profile
     };
@@ -40,7 +40,7 @@ static lib_i32 fpu_interface_irq(const lib_u8 *instruction,
     const lib_u16 offset = 0x0100u;
     const lib_u16 segment = 0u;
     fpu_interface_machine state = {0};
-    nxvm_board_pic_irq_source *irq = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot before;
     x86_core_cpu_debug_cpu_snapshot after;
@@ -70,11 +70,11 @@ static lib_i32 fpu_interface_irq(const lib_u8 *instruction,
         test_pic_program_vector(state.board->shared_pic_master, 0x20u);
         test_pic_bind_source(&irq, state.board->shared_pic_master,
             state.board->shared_pic_slave, 0u);
-        nxvm_board_pic_irq_source_assert(irq);
+        nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed |= x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
-        nxvm_board_pic_irq_source_deassert(irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(irq);
         after = test_board_capture_cpu(state.machine);
         failed |= after.eip != offset + 1u || frame_ip != 0u ||
             x86_core_machine_memory_read(state.machine,

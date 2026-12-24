@@ -7,24 +7,24 @@
 
 lib_i32 main(void)
 {
-    nxvm_board_config config = { .memory_bytes = 0u };
+    nxvm_hardware_board_base_config config = { .memory_bytes = 0u };
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_i32 failed = 0;
 
-    failed |= nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
     if (failed || machine == LIB_NULL) return 1;
     failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
     failed |= test_cpu_pic_binding_after_reset(machine);
     if (machine != LIB_NULL) {
         for (lib_u8 irq = 0u; irq < 16u; ++irq) {
-            nxvm_board_pic_irq_source *source = LIB_NULL;
+            nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
             if (irq == 2u) continue;
-            failed |= nxvm_board_pic_irq_source_bind(&source,
+            failed |= nxvm_hardware_board_base_pic_irq_source_bind(&source,
                 board->shared_pic_master, board->shared_pic_slave, irq) != LIB_STATUS_OK;
-            nxvm_board_pic_irq_source_assert(source);
-            nxvm_board_pic_irq_source_deassert(source);
+            nxvm_hardware_board_base_pic_irq_source_assert(source);
+            nxvm_hardware_board_base_pic_irq_source_deassert(source);
         }
     }
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;

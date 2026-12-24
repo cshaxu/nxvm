@@ -5,7 +5,7 @@
 /* Board wiring uses public fault and exclusive-lease operations. Storage
  * corruption and allocator identities stay with the Machine owner tests. */
 lib_i32 test_planar_parity_memory_fault(x86_core_machine *machine,
-    nxvm_board_state *board);
+    nxvm_hardware_board_base_state *board);
 lib_i32 test_planar_parity_memory_binding(x86_core_machine *machine,
     const void *expected);
 lib_i32 test_planar_parity_unbound_reconfigure(void);

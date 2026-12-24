@@ -1,7 +1,7 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "nxvm-hardware/board-base/dma_bus_interface.h"
 
-static void capture_byte(void *owner, t_latch *value)
+static void capture_byte(void *owner, nxvm_hardware_board_base_latch *value)
 {
     *(lib_u8 *)owner = value->data.byte;
 }
@@ -12,24 +12,24 @@ static lib_i32 check_bus(lib_u8 controllers, lib_bool page_ports_plain_scratch)
         .memory_bytes = 2u * 1024u * 1024u,
         .cpu_profile = X86_CORE_CPU_PROFILE_8086
     };
-    const nxvm_board_dma_channel_provider provider = {LIB_NULL, capture_byte, LIB_NULL};
+    const nxvm_hardware_board_base_dma_channel_provider provider = {LIB_NULL, capture_byte, LIB_NULL};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_dma_bus *bus = LIB_NULL;
-    nxvm_board_dma_request_binding request = {0};
-    nxvm_board_dma_request_binding duplicate = {0};
-    nxvm_board_dma_request_binding secondary = {0};
+    nxvm_hardware_board_base_dma_bus *bus = LIB_NULL;
+    nxvm_hardware_board_base_dma_request_binding request = {0};
+    nxvm_hardware_board_base_dma_request_binding duplicate = {0};
+    nxvm_hardware_board_base_dma_request_binding secondary = {0};
     lib_u32 value = 0u;
     lib_i32 failed = 1;
     lib_u8 owner = 0u;
     lib_u8 secondary_owner = 0u;
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
-        nxvm_board_dma_initialize(&bus, machine, 0u, LIB_FALSE) != LIB_STATUS_INVALID_ARGUMENT ||
+        nxvm_hardware_board_base_dma_initialize(&bus, machine, 0u, LIB_FALSE) != LIB_STATUS_INVALID_ARGUMENT ||
         bus != LIB_NULL ||
-        nxvm_board_dma_initialize(&bus, machine, controllers,
+        nxvm_hardware_board_base_dma_initialize(&bus, machine, controllers,
             page_ports_plain_scratch) != LIB_STATUS_OK ||
-        nxvm_board_dma_bind_channel(bus, 2u, &provider, &owner, &request) != LIB_STATUS_OK ||
-        nxvm_board_dma_bind_channel(bus, 2u, &provider, &owner, &duplicate) != LIB_STATUS_INVALID_STATE ||
-        (controllers == 2u && nxvm_board_dma_bind_channel(bus, 5u, &provider,
+        nxvm_hardware_board_base_dma_bind_channel(bus, 2u, &provider, &owner, &request) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_dma_bind_channel(bus, 2u, &provider, &owner, &duplicate) != LIB_STATUS_INVALID_STATE ||
+        (controllers == 2u && nxvm_hardware_board_base_dma_bind_channel(bus, 5u, &provider,
             &secondary_owner, &secondary) != LIB_STATUS_OK) ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK) goto done;
@@ -43,11 +43,11 @@ static lib_i32 check_bus(lib_u8 controllers, lib_bool page_ports_plain_scratch)
          x86_core_machine_bus_write(machine, 0xd4u, 0u) != LIB_STATUS_OK)) goto done;
     if (x86_core_machine_bus_read(machine, 0xd0u, &value) !=
         (controllers == 2u ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED)) goto done;
-    nxvm_board_dma_request_assert(bus, &request);
-    if (!nxvm_board_dma_has_pending_request(bus) ||
-        nxvm_board_dma_get_signals(bus, 0u).requests != 4u) goto done;
-    nxvm_board_dma_request_deassert(bus, &request);
-    if (nxvm_board_dma_has_pending_request(bus)) goto done;
+    nxvm_hardware_board_base_dma_request_assert(bus, &request);
+    if (!nxvm_hardware_board_base_dma_has_pending_request(bus) ||
+        nxvm_hardware_board_base_dma_get_signals(bus, 0u).requests != 4u) goto done;
+    nxvm_hardware_board_base_dma_request_deassert(bus, &request);
+    if (nxvm_hardware_board_base_dma_has_pending_request(bus)) goto done;
     if (x86_core_machine_bus_write(machine, 0x0du, 0u) != LIB_STATUS_OK ||
         x86_core_machine_bus_read(machine, 0x81u, &value) != LIB_STATUS_OK ||
         value != 0x12u) goto done;
@@ -72,10 +72,10 @@ static lib_i32 check_bus(lib_u8 controllers, lib_bool page_ports_plain_scratch)
             x86_core_machine_bus_write(machine, 0x81u, 1u) != LIB_STATUS_OK ||
             x86_core_machine_bus_write(machine, 0x0bu, 0x4au) != LIB_STATUS_OK ||
             x86_core_machine_bus_write(machine, 0x0au, 2u) != LIB_STATUS_OK) goto done;
-        nxvm_board_dma_request_assert(bus, &request);
-        nxvm_board_dma_advance_transaction(bus, machine, 16u);
+        nxvm_hardware_board_base_dma_request_assert(bus, &request);
+        nxvm_hardware_board_base_dma_advance_transaction(bus, machine, 16u);
         if (owner != sample) goto done;
-        nxvm_board_dma_request_deassert(bus, &request);
+        nxvm_hardware_board_base_dma_request_deassert(bus, &request);
         if (controllers == 2u) {
             const lib_u8 word[] = {0x7bu, 0xa5u};
             if (x86_core_machine_memory_write(machine, 0x22468u, word, sizeof(word)) != LIB_STATUS_OK ||
@@ -87,19 +87,19 @@ static lib_i32 check_bus(lib_u8 controllers, lib_bool page_ports_plain_scratch)
                 x86_core_machine_bus_write(machine, 0x8bu, 2u) != LIB_STATUS_OK ||
                 x86_core_machine_bus_write(machine, 0xd6u, 0x49u) != LIB_STATUS_OK ||
                 x86_core_machine_bus_write(machine, 0xd4u, 1u) != LIB_STATUS_OK) goto done;
-            nxvm_board_dma_request_assert(bus, &secondary);
-            nxvm_board_dma_advance_transaction(bus, machine, 16u);
+            nxvm_hardware_board_base_dma_request_assert(bus, &secondary);
+            nxvm_hardware_board_base_dma_advance_transaction(bus, machine, 16u);
             if (secondary_owner != word[0]) goto done;
-            nxvm_board_dma_request_deassert(bus, &secondary);
+            nxvm_hardware_board_base_dma_request_deassert(bus, &secondary);
         }
     }
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     if (x86_core_machine_bus_read(machine, 0x81u, &value) != LIB_STATUS_OK ||
         value != 0u || request.core_token == 0u) goto done;
     failed = 0;
 done:
     x86_core_machine_destroy(machine);
-    nxvm_board_dma_finalize(bus);
+    nxvm_hardware_board_base_dma_finalize(bus);
     return failed;
 }
 

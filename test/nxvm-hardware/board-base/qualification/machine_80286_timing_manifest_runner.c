@@ -935,7 +935,7 @@ static lib_i32 timing_80286_manifest_prepare(x86_core_machine **out_machine,
     timing_80286_manifest_capture *capture,
     const char *key_id, const lib_u8 *program, lib_size bytes)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80286,
         .ticks_per_instruction = 29u,
         .instruction_timing = { 29u, 7u, 31u, 37u, 41u, 43u }
@@ -949,7 +949,7 @@ static lib_i32 timing_80286_manifest_prepare(x86_core_machine **out_machine,
     if (out_machine != LIB_NULL) *out_machine = LIB_NULL;
     if (out_machine == LIB_NULL || capture == LIB_NULL || key_id == LIB_NULL ||
         program == LIB_NULL || bytes == 0u) return 0;
-    status = nxvm_board_create(&config, &machine, LIB_NULL);
+    status = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL);
     if (status == LIB_STATUS_OK && machine == LIB_NULL)
         status = LIB_STATUS_INVALID_ARGUMENT;
     if (status == LIB_STATUS_OK) status =
@@ -1078,7 +1078,7 @@ static lib_i32 timing_80286_manifest_prepare_protected_system(
     };
     static const lib_u8 table_pointer[] = { 0x37u, 0u, 0u, 0x03u,
         0u, 0u };
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80286,
         .ticks_per_instruction = 29u,
         .instruction_timing = { 29u, 7u, 31u, 37u, 41u, 43u }
@@ -1094,7 +1094,7 @@ static lib_i32 timing_80286_manifest_prepare_protected_system(
     if (out_machine != LIB_NULL) *out_machine = LIB_NULL;
     if (out_machine == LIB_NULL || capture == LIB_NULL || key_id == LIB_NULL ||
         program == LIB_NULL || bytes == 0u) return 0;
-    status = nxvm_board_create(&config, &machine, LIB_NULL);
+    status = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL);
     if (status == LIB_STATUS_OK && machine == LIB_NULL)
         status = LIB_STATUS_INVALID_ARGUMENT;
     if (status == LIB_STATUS_OK) status = x86_core_machine_install_port_provider(

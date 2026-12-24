@@ -36,7 +36,7 @@ static const x86_core_machine_firmware_provider reset_rom_provider = {
 
 static lib_i32 reset_rom_run(x86_core_cpu_profile profile)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = 0x00100000u,
         .cpu_profile = profile,
         .fpu_profile = X86_FPU_PROFILE_NONE,
@@ -44,16 +44,16 @@ static lib_i32 reset_rom_run(x86_core_cpu_profile profile)
     };
     const x86_core_machine_run_budget budget = {4u, 0u};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_state cpu;
-    const nxvm_board_absent_memory_config absent_memory = {
+    const nxvm_hardware_board_base_absent_memory_config absent_memory = {
         0x00100000u, 0x00f00000u, 0xffu
     };
     lib_i32 failed = 0;
 
-    failed |= nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK;
-    failed |= !failed && nxvm_board_configure_absent_memory(board,
+    failed |= nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
+    failed |= !failed && nxvm_hardware_board_base_configure_absent_memory(board,
         &absent_memory) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_bind_firmware_provider(machine,
         &reset_rom_provider, LIB_NULL) != LIB_STATUS_OK;
@@ -77,27 +77,27 @@ static lib_i32 reset_rom_run(x86_core_cpu_profile profile)
 
 static lib_i32 absent_fallback_run(void)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386
     };
-    const nxvm_board_absent_memory_config absent = {
+    const nxvm_hardware_board_base_absent_memory_config absent = {
         0x000a0000u, 2u, 0xffu
     };
     const lib_u8 rom_byte = 0x5au;
     lib_size attempts = 0u;
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_u8 byte = 0xaau;
     lib_i32 failed = 0;
 
-    if (nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK) return 1;
     failed |= test_board_absent_memory_registration_failure(board, &absent,
         &attempts) != LIB_STATUS_NO_MEMORY || attempts != 1u ||
         test_board_absent_memory_is_configured(board) ||
         x86_core_machine_memory_inspect(machine, absent.physical_start,
             &byte, 1u) != LIB_STATUS_OK || byte != 0u;
-    failed |= nxvm_board_configure_absent_memory(board, &absent) !=
+    failed |= nxvm_hardware_board_base_configure_absent_memory(board, &absent) !=
         LIB_STATUS_OK || !test_board_absent_memory_is_configured(board);
     failed |= x86_core_machine_register_immutable_rom_mapping(machine,
         absent.physical_start, &rom_byte, 1u) != LIB_STATUS_OK;
@@ -131,7 +131,7 @@ static lib_status policy_configure(void *opaque,
 
 static lib_i32 reset_rom_policy(lib_u32 mode)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386
     };
@@ -141,7 +141,7 @@ static lib_i32 reset_rom_policy(lib_u32 mode)
     x86_core_machine *machine = LIB_NULL;
     lib_i32 failed = 1;
 
-    if (nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK) goto done;
+    if (nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK) goto done;
     if (x86_core_machine_bind_firmware_provider(machine, &provider, &mode) !=
             LIB_STATUS_OK) goto done;
     if (mode == 0u) {
@@ -165,14 +165,14 @@ done:
 static lib_i32 reset_alias_without_rom(x86_core_cpu_profile profile)
 {
     static const lib_u8 halt[] = { 0xf4u };
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .cpu_profile = profile
     };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     x86_core_cpu_state cpu;
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+    lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
         machine == LIB_NULL ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||

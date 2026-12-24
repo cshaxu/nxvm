@@ -40,7 +40,7 @@ static lib_i32 timing_checkpoint_run(x86_core_machine *machine,
 lib_i32 main(void)
 {
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_config config = { 0 };
+    nxvm_hardware_board_base_config config = { 0 };
     lib_u8 program[CHECKPOINTS];
     lib_u8 first[CHECKPOINTS];
     lib_u8 second[CHECKPOINTS];
@@ -48,7 +48,7 @@ lib_i32 main(void)
 
     config.cpu_profile = X86_CORE_CPU_PROFILE_80286;
     lib_memory_set(program, 0x90, sizeof(program));
-    failed |= nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
     failed |= test_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
         0x000ffff0u, CHECKPOINTS) != LIB_STATUS_OK;
     failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;

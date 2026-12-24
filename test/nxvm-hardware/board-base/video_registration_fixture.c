@@ -59,7 +59,7 @@ static lib_status video_test_remove_memory(x86_core_machine *machine,
 #undef x86_core_machine_install_memory_device_routes
 #undef x86_core_machine_install_port_routes
 
-lib_i32 test_video_registration_initial_failure(t_vadp *adapter,
+lib_i32 test_video_registration_initial_failure(nxvm_hardware_board_base_vadp *adapter,
     x86_core_machine *machine)
 {
     rejected_dependency = 2u;
@@ -72,8 +72,8 @@ lib_i32 test_video_registration_initial_failure(t_vadp *adapter,
     return failed;
 }
 
-lib_i32 test_video_registration_dependency_failure(t_vadp *adapter,
-    const nxvm_board_display_config *config, lib_bool reject_memory,
+lib_i32 test_video_registration_dependency_failure(nxvm_hardware_board_base_vadp *adapter,
+    const nxvm_hardware_board_base_display_config *config, lib_bool reject_memory,
     lib_size port_count)
 {
     rejected_dependency = reject_memory ? 1u : 2u;
@@ -90,38 +90,38 @@ lib_i32 test_video_registration_dependency_failure(t_vadp *adapter,
     return failed;
 }
 
-lib_i32 test_video_registration_initialize(t_vadp *adapter,
+lib_i32 test_video_registration_initialize(nxvm_hardware_board_base_vadp *adapter,
     x86_core_machine *machine, lib_status expected)
 {
-    const lib_status status = nxvm_board_vadp_initialize(adapter, machine);
+    const lib_status status = nxvm_hardware_board_base_vadp_initialize(adapter, machine);
 
     return status != expected ||
         (expected == LIB_STATUS_NO_MEMORY && adapter->chip != LIB_NULL);
 }
 
-void test_video_registration_finalize(t_vadp *adapter)
+void test_video_registration_finalize(nxvm_hardware_board_base_vadp *adapter)
 {
-    nxvm_board_vadp_finalize(adapter);
+    nxvm_hardware_board_base_vadp_finalize(adapter);
 }
 
-lib_bool test_video_registration_unconfigured(const t_vadp *adapter)
+lib_bool test_video_registration_unconfigured(const nxvm_hardware_board_base_vadp *adapter)
 {
     return !adapter->configured &&
         !x86_video_ega_aperture_contains(adapter->chip, 0xa0000u, 1u);
 }
 
-lib_i32 test_video_registration_configure_rollback(t_vadp *adapter,
-    const nxvm_board_display_config *config, lib_status expected)
+lib_i32 test_video_registration_configure_rollback(nxvm_hardware_board_base_vadp *adapter,
+    const nxvm_hardware_board_base_display_config *config, lib_status expected)
 {
     x86_video *original = adapter->chip;
-    const lib_status status = nxvm_board_vadp_configure(adapter, config);
+    const lib_status status = nxvm_hardware_board_base_vadp_configure(adapter, config);
 
     return status != expected || adapter->chip != original;
 }
 
 lib_i32 main(void)
 {
-    t_vadp adapter;
+    nxvm_hardware_board_base_vadp adapter;
 
     return test_video_registration_routes(&adapter);
 }

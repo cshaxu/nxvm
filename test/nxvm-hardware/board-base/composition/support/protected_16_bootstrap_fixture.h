@@ -31,7 +31,7 @@ enum {
 
 typedef struct test_protected_16_machine {
     x86_core_machine *machine;
-    nxvm_board_state *board;
+    nxvm_hardware_board_base_state *board;
 } test_protected_16_machine;
 
 static lib_i32 TEST_PROTECTED_16_UNUSED test_protected_16_write(test_protected_16_machine *state,
@@ -98,15 +98,15 @@ static lib_i32 TEST_PROTECTED_16_UNUSED test_protected_16_prepare_with_planar_pa
         0x8eu,0xd0u,0xbcu,0u,0x80u,
         0xeau,0u,0u,0x08u,0u
     };
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile,
         .fpu_profile = X86_FPU_PROFILE_NONE
     };
-    const nxvm_board_planar_parity_config parity = {
-        .port = NXVM_BOARD_PC_AT_PORT_B,
+    const nxvm_hardware_board_at_planar_parity_config parity = {
+        .port = NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B,
         .memory_bytes = (2u * 1024u * 1024u),
-        .refresh_status_source = NXVM_BOARD_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1,
+        .refresh_status_source = NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1,
         .refresh_status_toggle_ticks = 0u
     };
     x86_core_machine_run_result result = {0};
@@ -126,9 +126,9 @@ static lib_i32 TEST_PROTECTED_16_UNUSED test_protected_16_prepare_with_planar_pa
         gdt[40u] = 0x2bu;
         gdt[45u] = 0x81u;
     }
-    if (nxvm_board_create(&config, &state->machine, &state->board) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_create(&config, &state->machine, &state->board) != LIB_STATUS_OK ||
         state->machine == LIB_NULL ||
-        (planar_parity && nxvm_board_configure_planar_parity(state->board,
+        (planar_parity && nxvm_hardware_board_base_configure_planar_parity(state->board,
             &parity) != LIB_STATUS_OK) ||
         x86_core_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(state->machine) != LIB_STATUS_OK ||

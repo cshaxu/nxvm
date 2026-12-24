@@ -17,17 +17,17 @@ lib_status test_dma_competition_program_channel2(x86_core_machine *machine)
     return LIB_STATUS_OK;
 }
 
-lib_status test_dma_competition_create(const nxvm_board_config *config,
-    const nxvm_board_dma_channel_provider *provider, void *source,
-    x86_core_machine **out_machine, nxvm_board_dma_bus **out_dma,
-    nxvm_board_dma_request_binding *out_binding)
+lib_status test_dma_competition_create(const nxvm_hardware_board_base_config *config,
+    const nxvm_hardware_board_base_dma_channel_provider *provider, void *source,
+    x86_core_machine **out_machine, nxvm_hardware_board_base_dma_bus **out_dma,
+    nxvm_hardware_board_base_dma_request_binding *out_binding)
 {
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_status status;
     *out_dma = LIB_NULL;
-    status = nxvm_board_create(config, out_machine, &board);
+    status = nxvm_hardware_board_base_create(config, out_machine, &board);
     if (status != LIB_STATUS_OK) return status;
-    status = nxvm_board_dma_bind_channel(board->shared_dma, 2u,
+    status = nxvm_hardware_board_base_dma_bind_channel(board->shared_dma, 2u,
         provider, source, out_binding);
     if (status != LIB_STATUS_OK) {
         x86_core_machine_destroy(*out_machine);

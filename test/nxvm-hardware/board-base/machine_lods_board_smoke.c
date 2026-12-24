@@ -7,7 +7,7 @@
 static lib_i32 lods_irq_case(lib_bool repeated, lib_u8 width)
 {
     static const lib_u8 hlt = 0xf4u;
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -17,8 +17,8 @@ static lib_i32 lods_irq_case(lib_bool repeated, lib_u8 width)
     const lib_u8 source[] = {width == 2u ? 0x62u : 0x51u,
         width == 2u ? 0x22u : 0x62u, 0x73u};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    nxvm_board_pic_irq_source *irq = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     x86_core_cpu_debug_register_patch patch = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
     x86_core_machine_run_result result = {0};
@@ -26,7 +26,7 @@ static lib_i32 lods_irq_case(lib_bool repeated, lib_u8 width)
     lib_u8 source_after[sizeof(source)] = {0};
     lib_u8 bytes = repeated ? 3u : 2u;
     lib_u8 source_bytes = repeated ? 3u : width;
-    lib_i32 failed = nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK;
+    lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
 
     if (!failed) {
         patch.mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
@@ -61,7 +61,7 @@ static lib_i32 lods_irq_case(lib_bool repeated, lib_u8 width)
         test_pic_program_vector(board->shared_pic_master, 0x20u);
         test_pic_bind_source(&irq, board->shared_pic_master,
             board->shared_pic_slave, 0u);
-        nxvm_board_pic_irq_source_assert(irq);
+        nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed = x86_core_machine_run(machine,
                 (x86_core_machine_run_budget){repeated ? 4u : 2u, 0u},
                 &result) != LIB_STATUS_OK ||
@@ -73,7 +73,7 @@ static lib_i32 lods_irq_case(lib_bool repeated, lib_u8 width)
                 sizeof(frame_ip)) != LIB_STATUS_OK ||
             x86_core_machine_debug_read_memory(machine, 0x10010u, source_after,
                 source_bytes) != LIB_STATUS_OK;
-        nxvm_board_pic_irq_source_deassert(irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(irq);
         if (!failed)
             failed = after.eip != 0x101u || frame_ip != (repeated ? 0u : 1u) ||
                 after.eax != (repeated || width == 1u ? 0xaabb3351u :

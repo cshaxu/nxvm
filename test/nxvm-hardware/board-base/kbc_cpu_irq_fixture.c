@@ -6,7 +6,7 @@
 
 typedef struct nxvm_test_kbc_cpu_fixture {
     x86_core_machine *machine;
-    nxvm_board_state *board;
+    nxvm_hardware_board_base_state *board;
     lib_status reset_status;
 } nxvm_test_kbc_cpu_fixture;
 
@@ -35,7 +35,7 @@ lib_i32 test_kbc_board_cpu_reset_irq1(void)
         0xb0u, 0xffu, 0xe6u, 0x60u, 0xe4u, 0x60u, 0xfbu, 0x90u
     };
     static const lib_u8 handler = 0xf4u;
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80286,
         .fpu_profile = X86_FPU_PROFILE_NONE,
@@ -46,7 +46,7 @@ lib_i32 test_kbc_board_cpu_reset_irq1(void)
     x86_core_cpu_state cpu;
     lib_u16 offset = 0x0100u;
     lib_u16 segment = 0u;
-    lib_i32 failed = nxvm_board_create(&config, &fixture.machine,
+    lib_i32 failed = nxvm_hardware_board_base_create(&config, &fixture.machine,
         &fixture.board) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(fixture.machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(fixture.machine) != LIB_STATUS_OK;
@@ -75,7 +75,7 @@ lib_i32 test_kbc_board_cpu_reset_irq1(void)
             cpu.eip != 6u ||
             test_kbc_bat_ready(fixture.board->shared_kbc) ||
             (test_nxvm_machine_fixture_read_port(fixture.machine, 0x64u) & 0x01u) == 0u ||
-            !nxvm_board_pic_irq_source_is_asserted(fixture.board->keyboard_irq1_source);
+            !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.board->keyboard_irq1_source);
     }
     if (!failed) {
         failed |= x86_core_machine_run(fixture.machine, (x86_core_machine_run_budget){2u, 0u},

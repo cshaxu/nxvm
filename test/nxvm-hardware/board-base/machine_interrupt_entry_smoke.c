@@ -19,7 +19,7 @@
 
 typedef struct interrupt_entry_machine {
     x86_core_machine *machine;
-    nxvm_board_state *board;
+    nxvm_hardware_board_base_state *board;
 } interrupt_entry_machine;
 
 typedef enum interrupt_entry_negative {
@@ -76,7 +76,7 @@ static lib_i32 ie_install_gate(interrupt_entry_machine *state, lib_u8 vector,
 static lib_i32 ie_prepare(interrupt_entry_machine *state,
     interrupt_entry_negative negative, lib_u8 gate_type)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -138,7 +138,7 @@ static lib_i32 ie_prepare(interrupt_entry_machine *state,
         pointers[6] = 7u;
         pointers[7] = 0u;
     }
-    if (nxvm_board_create(&config, &state->machine, &state->board) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_create(&config, &state->machine, &state->board) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(state->machine) != LIB_STATUS_OK ||
         x86_core_machine_debug_patch_registers(state->machine, &entry) != LIB_STATUS_OK ||
@@ -403,7 +403,7 @@ static lib_i32 ie_test_external_origin(lib_i32 nmi, lib_i32 reject)
 {
     interrupt_entry_machine state;
     x86_core_cpu_diagnostic diagnostic;
-    nxvm_board_pic_irq_source *source = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
     x86_core_cpu_debug_cpu_snapshot before = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
     static const lib_u8 code[] = {0x90u};
@@ -425,7 +425,7 @@ static lib_i32 ie_test_external_origin(lib_i32 nmi, lib_i32 reject)
             test_pic_program_vector(state.board->shared_pic_master, IE_VECTOR);
             test_pic_bind_source(&source,
                 state.board->shared_pic_master, state.board->shared_pic_slave, 0u);
-            nxvm_board_pic_irq_source_assert(source);
+            nxvm_hardware_board_base_pic_irq_source_assert(source);
         } else if (!failed) {
             failed |= !x86_core_machine_signal_nmi(state.machine);
         }
@@ -434,7 +434,7 @@ static lib_i32 ie_test_external_origin(lib_i32 nmi, lib_i32 reject)
             failed |= !ie_run_external(&state, reject, &after, &diagnostic);
         }
         if (!nmi && source != LIB_NULL)
-            nxvm_board_pic_irq_source_deassert(source);
+            nxvm_hardware_board_base_pic_irq_source_deassert(source);
         if (!failed && !reject) {
             failed |= after.cs.selector != 0x000bu ||
                 after.esp != IE_STACK_BASE - 12u ||

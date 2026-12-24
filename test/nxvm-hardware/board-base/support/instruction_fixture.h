@@ -7,7 +7,7 @@
 
 typedef struct test_board_instruction {
     x86_core_machine *machine;
-    nxvm_board_state *board;
+    nxvm_hardware_board_base_state *board;
 } test_board_instruction;
 
 lib_bool test_board_instruction_prepare(

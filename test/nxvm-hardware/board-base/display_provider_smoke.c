@@ -17,31 +17,31 @@ static lib_status capture(void *context, x86_video_snapshot *snapshot)
 
 lib_i32 main(void)
 {
-    nxvm_board_display_provider_slot *slot = LIB_NULL;
+    nxvm_hardware_board_base_display_provider_slot *slot = LIB_NULL;
     x86_video_snapshot *snapshot;
     capture_fixture first = {7u, LIB_STATUS_OK};
     capture_fixture replacement = {9u, LIB_STATUS_OK};
     lib_i32 failed = 0;
 
-    if (nxvm_board_display_provider_slot_create(LIB_NULL) !=
+    if (nxvm_hardware_board_base_display_provider_slot_create(LIB_NULL) !=
             LIB_STATUS_INVALID_ARGUMENT) return 1;
     snapshot = lib_allocate_zero(1u, sizeof(*snapshot));
     if (snapshot == LIB_NULL) return 1;
-    if (nxvm_board_display_provider_slot_create(&slot) != LIB_STATUS_OK) {
+    if (nxvm_hardware_board_base_display_provider_slot_create(&slot) != LIB_STATUS_OK) {
         lib_release(snapshot);
         return 1;
     }
-    failed |= nxvm_board_display_capture_snapshot_from(slot, snapshot) != LIB_STATUS_INVALID_STATE;
-    failed |= nxvm_board_display_capture_snapshot_from(LIB_NULL, snapshot) != LIB_STATUS_INVALID_ARGUMENT;
-    nxvm_board_display_provider_slot_bind(slot, &first, capture);
-    failed |= nxvm_board_display_capture_snapshot_from(slot, snapshot) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_board_base_display_capture_snapshot_from(slot, snapshot) != LIB_STATUS_INVALID_STATE;
+    failed |= nxvm_hardware_board_base_display_capture_snapshot_from(LIB_NULL, snapshot) != LIB_STATUS_INVALID_ARGUMENT;
+    nxvm_hardware_board_base_display_provider_slot_bind(slot, &first, capture);
+    failed |= nxvm_hardware_board_base_display_capture_snapshot_from(slot, snapshot) != LIB_STATUS_OK;
     failed |= snapshot->columns != first.columns;
-    failed |= nxvm_board_display_capture_snapshot_from(slot, LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT;
-    nxvm_board_display_provider_slot_freeze(slot);
-    nxvm_board_display_provider_slot_bind(slot,
+    failed |= nxvm_hardware_board_base_display_capture_snapshot_from(slot, LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT;
+    nxvm_hardware_board_base_display_provider_slot_freeze(slot);
+    nxvm_hardware_board_base_display_provider_slot_bind(slot,
         &replacement, capture);
     first.columns = 11u;
-    failed |= nxvm_board_display_capture_snapshot_from(slot, snapshot) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_board_base_display_capture_snapshot_from(slot, snapshot) != LIB_STATUS_OK;
     failed |= snapshot->columns != first.columns;
     {
         static const lib_status failures[] = {
@@ -50,16 +50,16 @@ lib_i32 main(void)
 
         for (lib_size index = 0u; index < sizeof(failures) / sizeof(failures[0]); ++index) {
             first.status = failures[index];
-            failed |= nxvm_board_display_capture_snapshot_from(slot, snapshot) != failures[index] ||
+            failed |= nxvm_hardware_board_base_display_capture_snapshot_from(slot, snapshot) != failures[index] ||
                 snapshot->columns != first.columns;
         }
         first.status = LIB_STATUS_OK;
-        failed |= nxvm_board_display_capture_snapshot_from(slot, snapshot) != LIB_STATUS_OK;
+        failed |= nxvm_hardware_board_base_display_capture_snapshot_from(slot, snapshot) != LIB_STATUS_OK;
     }
-    nxvm_board_display_provider_slot_destroy(slot);
-    nxvm_board_display_provider_slot_destroy(LIB_NULL);
-    nxvm_board_display_provider_slot_bind(LIB_NULL, LIB_NULL, LIB_NULL);
-    nxvm_board_display_provider_slot_freeze(LIB_NULL);
+    nxvm_hardware_board_base_display_provider_slot_destroy(slot);
+    nxvm_hardware_board_base_display_provider_slot_destroy(LIB_NULL);
+    nxvm_hardware_board_base_display_provider_slot_bind(LIB_NULL, LIB_NULL, LIB_NULL);
+    nxvm_hardware_board_base_display_provider_slot_freeze(LIB_NULL);
     lib_release(snapshot);
     return failed;
 }

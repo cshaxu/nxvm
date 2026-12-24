@@ -10,11 +10,11 @@
 #include "../board_binding_fixture_interface.h"
 #include "../../board-at/support/parity_registration_fixture_interface.h"
 
-static lib_status test_at_parity_try(nxvm_board_state *board,
-    const nxvm_board_planar_parity_config *config, lib_bool reject)
+static lib_status test_at_parity_try(nxvm_hardware_board_base_state *board,
+    const nxvm_hardware_board_at_planar_parity_config *config, lib_bool reject)
 {
     test_at_parity_reject_ports(reject);
-    const lib_status status = nxvm_board_configure_planar_parity(board, config);
+    const lib_status status = nxvm_hardware_board_base_configure_planar_parity(board, config);
     const lib_bool reached = test_at_parity_rejection_reached();
     test_at_parity_reject_ports(LIB_FALSE);
     return reject && !reached ? LIB_STATUS_INTERNAL_ERROR : status;
@@ -49,9 +49,9 @@ lib_status port_assembly_write(void *owner, lib_u16 port,
 
 lib_i32 port_assembly_fresh_default_create(void)
 {
-    nxvm_board_config config = {0};
+    nxvm_hardware_board_base_config config = {0};
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
+    lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
 
     x86_core_machine_destroy(machine);
     return failed;
@@ -59,11 +59,11 @@ lib_i32 port_assembly_fresh_default_create(void)
 
 lib_i32 port_assembly_port_b_time(void)
 {
-    const nxvm_board_config config = {.memory_bytes = 512u * 1024u,
+    const nxvm_hardware_board_base_config config = {.memory_bytes = 512u * 1024u,
         .cpu_profile = X86_CORE_CPU_PROFILE_8086};
-    const nxvm_board_planar_parity_config parity = {
-        .port = NXVM_BOARD_PC_AT_PORT_B, .memory_bytes = 512u * 1024u,
-        .refresh_status_source = NXVM_BOARD_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE,
+    const nxvm_hardware_board_at_planar_parity_config parity = {
+        .port = NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B, .memory_bytes = 512u * 1024u,
+        .refresh_status_source = NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE,
         .refresh_status_toggle_ticks = 64u
     };
     const lib_u8 code[] = {0x90u, 0xe4u, 0x61u};
@@ -73,13 +73,13 @@ lib_i32 port_assembly_port_b_time(void)
         .values = {0}
     };
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     x86_core_machine_run_result result = {0};
     x86_core_machine_time_observation time = {0};
     lib_u32 eax = 0u;
-    lib_i32 failed = nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK;
+    lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
 
-    if (!failed) failed = nxvm_board_configure_planar_parity(board, &parity) !=
+    if (!failed) failed = nxvm_hardware_board_base_configure_planar_parity(board, &parity) !=
         LIB_STATUS_OK;
     if (!failed) failed = x86_core_machine_freeze_execution_providers(machine) !=
             LIB_STATUS_OK || x86_core_machine_reset(machine) != LIB_STATUS_OK ||
@@ -98,7 +98,7 @@ lib_i32 port_assembly_port_b_time(void)
 
 lib_i32 port_assembly_dma_byte_lanes(void)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
         .cpu_profile = X86_CORE_CPU_PROFILE_80386
     };
@@ -120,7 +120,7 @@ lib_i32 port_assembly_dma_byte_lanes(void)
     x86_core_machine *machine = LIB_NULL;
     x86_core_machine_run_result result = {0};
     lib_u32 value = 0u;
-    lib_i32 failed = nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
+    lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
 
     if (!failed) {
         failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
@@ -148,21 +148,21 @@ lib_i32 port_assembly_dma_byte_lanes(void)
 
 lib_i32 port_assembly_create_failure(void)
 {
-    const nxvm_board_config variants[] = {
+    const nxvm_hardware_board_base_config variants[] = {
         {.memory_bytes = (2u * 1024u * 1024u)},
         {.memory_bytes = (2u * 1024u * 1024u),
             .auxiliary_pit_present = LIB_TRUE, .auxiliary_pit_base_port = 0x48u},
         {.memory_bytes = (2u * 1024u * 1024u),
-            .keyboard_topology = NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI,
-            .keyboard_binding = &nxvm_board_xt_binding,
-            .keyboard_settings = &(const nxvm_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0u, 0u},
-            .dma_controller_count = 1u, .pic_topology = NXVM_BOARD_PIC_TOPOLOGY_SINGLE}
+            .keyboard_topology = NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI,
+            .keyboard_binding = &nxvm_hardware_board_base_xt_binding,
+            .keyboard_settings = &(const nxvm_hardware_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0u, 0u},
+            .dma_controller_count = 1u, .pic_topology = NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_SINGLE}
     };
 
     for (lib_size variant = 0u; variant < sizeof(variants) / sizeof(variants[0]); ++variant) {
         x86_core_machine *machine = LIB_NULL;
-        nxvm_board_state *board = LIB_NULL;
-        lib_i32 failed = nxvm_board_create(&variants[variant], &machine,
+        nxvm_hardware_board_base_state *board = LIB_NULL;
+        lib_i32 failed = nxvm_hardware_board_base_create(&variants[variant], &machine,
             &board) != LIB_STATUS_OK || machine == LIB_NULL || board == LIB_NULL;
 
         x86_core_machine_destroy(machine);
@@ -189,7 +189,7 @@ lib_i32 port_assembly_pit_transaction(void)
 
     if (!failed) {
         test_port_assembly_reject_ports(LIB_TRUE);
-        failed |= nxvm_board_pit_install_ports(machine, pit, 0x48u) !=
+        failed |= nxvm_hardware_board_base_pit_install_ports(machine, pit, 0x48u) !=
             LIB_STATUS_NO_MEMORY || !test_port_assembly_ports_rejected(4u);
         test_port_assembly_reject_ports(LIB_FALSE);
         /* Failed publication does not destroy the caller-owned chip. */
@@ -197,7 +197,7 @@ lib_i32 port_assembly_pit_transaction(void)
         for (lib_u16 port = 0x48u; port <= 0x4bu; ++port)
             failed |= test_nxvm_machine_fixture_expect_port(machine, port, LIB_FALSE, LIB_FALSE) ||
                 test_nxvm_machine_fixture_expect_port(machine, port, LIB_TRUE, LIB_FALSE);
-        failed |= nxvm_board_pit_install_ports(machine, pit, 0x48u) != LIB_STATUS_OK;
+        failed |= nxvm_hardware_board_base_pit_install_ports(machine, pit, 0x48u) != LIB_STATUS_OK;
         for (lib_u16 port = 0x48u; port <= 0x4bu; ++port)
             failed |= test_nxvm_machine_fixture_expect_port(machine, port, LIB_FALSE, port != 0x4bu) ||
                 test_nxvm_machine_fixture_expect_port(machine, port, LIB_TRUE, LIB_TRUE);
@@ -218,21 +218,21 @@ lib_i32 port_assembly_pic_transaction(void)
     };
     const lib_u16 addresses[] = {0x20u, 0x21u, 0xa0u, 0xa1u};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
+    nxvm_hardware_board_base_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
     lib_i32 failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
     if (!failed) {
         test_port_assembly_reject_ports(LIB_TRUE);
-        failed |= nxvm_board_pic_initialize(&master, &slave, machine,
-            NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_NO_MEMORY ||
+        failed |= nxvm_hardware_board_base_pic_initialize(&master, &slave, machine,
+            NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_NO_MEMORY ||
             master != LIB_NULL || slave != LIB_NULL ||
             !test_port_assembly_ports_rejected(4u);
         test_port_assembly_reject_ports(LIB_FALSE);
         for (lib_size index = 0u; index < sizeof(addresses) / sizeof(addresses[0]); ++index)
             failed |= test_nxvm_machine_fixture_expect_port(machine, addresses[index], LIB_FALSE, LIB_FALSE) ||
                 test_nxvm_machine_fixture_expect_port(machine, addresses[index], LIB_TRUE, LIB_FALSE);
-        failed |= nxvm_board_pic_initialize(&master, &slave, machine,
-            NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK;
+        failed |= nxvm_hardware_board_base_pic_initialize(&master, &slave, machine,
+            NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK;
         for (lib_size index = 0u; index < sizeof(addresses) / sizeof(addresses[0]); ++index)
             failed |= test_nxvm_machine_fixture_expect_port(machine, addresses[index], LIB_FALSE, LIB_TRUE) ||
                 test_nxvm_machine_fixture_expect_port(machine, addresses[index], LIB_TRUE, LIB_TRUE);
@@ -241,22 +241,22 @@ lib_i32 port_assembly_pic_transaction(void)
         if (slave != LIB_NULL)
             failed |= x86_core_machine_remove_port_routes(machine, slave) != LIB_STATUS_OK;
     }
-    nxvm_board_pic_finalize(master, slave);
+    nxvm_hardware_board_base_pic_finalize(master, slave);
     x86_core_machine_destroy(machine);
     return failed;
 }
 
 lib_i32 port_assembly_fdc_transaction(lib_bool fail_chip)
 {
-    const nxvm_board_config config = {.memory_bytes = 2u * 1024u * 1024u};
-    nxvm_board_media_registry *media = LIB_NULL;
-    nxvm_board_dma_bus *dma = LIB_NULL;
-    nxvm_board_dma_request_binding request = {0};
+    const nxvm_hardware_board_base_config config = {.memory_bytes = 2u * 1024u * 1024u};
+    nxvm_hardware_board_base_media_registry *media = LIB_NULL;
+    nxvm_hardware_board_base_dma_bus *dma = LIB_NULL;
+    nxvm_hardware_board_base_dma_request_binding request = {0};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     test_port_assembly_board_observation observed;
-    lib_i32 failed = nxvm_board_media_registry_create(&media) != LIB_STATUS_OK ||
-        nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK ||
+    lib_i32 failed = nxvm_hardware_board_base_media_registry_create(&media) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK ||
         test_port_assembly_fdc_setup(board, &dma, &request) != LIB_STATUS_OK;
 
     if (!failed) {
@@ -268,7 +268,7 @@ lib_i32 port_assembly_fdc_transaction(lib_bool fail_chip)
         test_port_assembly_reject_ports(LIB_FALSE);
         observed = test_port_assembly_board_capture(board);
         failed |= observed.fdc_configured || !observed.fdc_zero ||
-            !observed.fdc_topology_zero || nxvm_board_dma_has_pending_request(dma);
+            !observed.fdc_topology_zero || nxvm_hardware_board_base_dma_has_pending_request(dma);
         const lib_u16 reads[] = {0x3f4u, 0x3f5u, 0x3f7u, 0x3f0u};
         const lib_u16 writes[] = {0x3f2u, 0x3f5u, 0x3f7u};
         for (lib_size index = 0u; index < sizeof(reads) / sizeof(reads[0]); ++index)
@@ -280,26 +280,26 @@ lib_i32 port_assembly_fdc_transaction(lib_bool fail_chip)
         failed |= !observed.fdc_configured;
     }
     x86_core_machine_destroy(machine);
-    nxvm_board_media_registry_destroy(media);
+    nxvm_hardware_board_base_media_registry_destroy(media);
     return failed || port_assembly_fresh_default_create();
 }
 
 lib_i32 port_assembly_rtc_transaction(void)
 {
-    const nxvm_board_config machine_config = {.memory_bytes = 2u * 1024u * 1024u};
-    const nxvm_board_rtc_cmos_config rtc_config = {
+    const nxvm_hardware_board_base_config machine_config = {.memory_bytes = 2u * 1024u * 1024u};
+    const nxvm_hardware_board_base_rtc_cmos_config rtc_config = {
         .index_port = 0x70u, .data_port = 0x71u, .nmi_mask_bit = 0x80u,
         .irq = 8u, .ticks_per_second = 1000u, .default_count = 1u,
-        .defaults = {{NXVM_BOARD_RTC_EQUIPMENT, 0x2fu}}
+        .defaults = {{NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT, 0x2fu}}
     };
     test_port_assembly_board_observation observed;
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    lib_i32 failed = nxvm_board_create(&machine_config, &machine, &board) != LIB_STATUS_OK;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    lib_i32 failed = nxvm_hardware_board_base_create(&machine_config, &machine, &board) != LIB_STATUS_OK;
 
     if (!failed) {
         test_port_assembly_reject_ports(LIB_TRUE);
-        failed |= nxvm_board_configure_rtc_cmos(board, &rtc_config) != LIB_STATUS_NO_MEMORY ||
+        failed |= nxvm_hardware_board_base_configure_rtc_cmos(board, &rtc_config) != LIB_STATUS_NO_MEMORY ||
             !test_port_assembly_ports_rejected(2u);
         test_port_assembly_reject_ports(LIB_FALSE);
         observed = test_port_assembly_board_capture(board);
@@ -307,7 +307,7 @@ lib_i32 port_assembly_rtc_transaction(void)
             test_nxvm_machine_fixture_expect_port(machine, 0x70u, LIB_TRUE, LIB_FALSE) ||
             test_nxvm_machine_fixture_expect_port(machine, 0x71u, LIB_FALSE, LIB_FALSE) ||
             test_nxvm_machine_fixture_expect_port(machine, 0x71u, LIB_TRUE, LIB_FALSE);
-        failed |= nxvm_board_configure_rtc_cmos(board, &rtc_config) != LIB_STATUS_OK;
+        failed |= nxvm_hardware_board_base_configure_rtc_cmos(board, &rtc_config) != LIB_STATUS_OK;
         observed = test_port_assembly_board_capture(board);
         failed |= !observed.rtc_configured;
     }
@@ -317,10 +317,10 @@ lib_i32 port_assembly_rtc_transaction(void)
 
 lib_i32 port_assembly_rtc_collision(void)
 {
-    const nxvm_board_config machine_config = {
+    const nxvm_hardware_board_base_config machine_config = {
         .memory_bytes = (2u * 1024u * 1024u)
     };
-    const nxvm_board_rtc_cmos_config rtc_config = {
+    const nxvm_hardware_board_base_rtc_cmos_config rtc_config = {
         .index_port = 0x0070u, .data_port = 0x0071u, .nmi_mask_bit = 0x80u,
         .irq = 8u, .ticks_per_second = 1000u
     };
@@ -330,12 +330,12 @@ lib_i32 port_assembly_rtc_collision(void)
     };
     test_port_assembly_board_observation observed;
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    lib_i32 failed = nxvm_board_create(&machine_config, &machine, &board) != LIB_STATUS_OK;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    lib_i32 failed = nxvm_hardware_board_base_create(&machine_config, &machine, &board) != LIB_STATUS_OK;
 
     if (!failed) {
         failed |= x86_core_machine_install_port_routes(machine, &existing, 1u) != LIB_STATUS_OK;
-        failed |= nxvm_board_configure_rtc_cmos(board, &rtc_config) !=
+        failed |= nxvm_hardware_board_base_configure_rtc_cmos(board, &rtc_config) !=
                 LIB_STATUS_INVALID_STATE;
         observed = test_port_assembly_board_capture(board);
         failed |= observed.rtc_present || observed.rtc_configured ||
@@ -355,34 +355,34 @@ static void port_assembly_parity_fault(void *owner, lib_u32 physical)
 
 lib_i32 port_assembly_port_b_transaction(test_port_assembly_profile_attach attach)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = 512u * 1024u, .auxiliary_pit_present = LIB_TRUE,
         .auxiliary_pit_base_port = 0x48u
     };
-    const nxvm_board_planar_parity_config parity = {
-        .port = NXVM_BOARD_PC_AT_PORT_B, .memory_bytes = 512u * 1024u,
-        .refresh_status_source = NXVM_BOARD_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1
+    const nxvm_hardware_board_at_planar_parity_config parity = {
+        .port = NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B, .memory_bytes = 512u * 1024u,
+        .refresh_status_source = NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1
     };
     const x86_core_machine_memory_parity_config probe = {
         512u * 1024u, port_assembly_parity_fault
     };
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     test_port_assembly_board_observation observed;
     lib_u8 owner = 0u;
-    lib_i32 failed = nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK;
+    lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
 
     if (!failed) {
-        const nxvm_board_profile_binding incomplete = {0};
-        failed |= nxvm_board_bind_profile(board, &incomplete) != LIB_STATUS_INVALID_ARGUMENT;
+        const nxvm_hardware_board_base_profile_binding incomplete = {0};
+        failed |= nxvm_hardware_board_base_bind_profile(board, &incomplete) != LIB_STATUS_INVALID_ARGUMENT;
         observed = test_port_assembly_board_capture(board);
         failed |= observed.profile_bound;
         failed |= (attach != LIB_NULL ? attach(board, LIB_TRUE) :
             test_at_parity_try(board, &parity, LIB_TRUE)) != LIB_STATUS_NO_MEMORY;
         observed = test_port_assembly_board_capture(board);
         failed |= observed.parity_bound || observed.profile_bound ||
-            test_nxvm_machine_fixture_expect_port(machine, NXVM_BOARD_PC_AT_PORT_B, LIB_FALSE, LIB_FALSE) ||
-            test_nxvm_machine_fixture_expect_port(machine, NXVM_BOARD_PC_AT_PORT_B, LIB_TRUE, LIB_FALSE);
+            test_nxvm_machine_fixture_expect_port(machine, NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B, LIB_FALSE, LIB_FALSE) ||
+            test_nxvm_machine_fixture_expect_port(machine, NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B, LIB_TRUE, LIB_FALSE);
         /* The exclusive public claim proves failed AT construction released
          * parity storage; no outer test reads the private allocation pointer. */
         failed |= x86_core_machine_install_memory_device_routes(machine, LIB_NULL,
@@ -390,8 +390,8 @@ lib_i32 port_assembly_port_b_transaction(test_port_assembly_profile_attach attac
             x86_core_machine_remove_memory_device_routes(machine, &owner) != LIB_STATUS_OK;
         failed |= (attach != LIB_NULL ? attach(board, LIB_FALSE) :
             test_at_parity_try(board, &parity, LIB_FALSE)) != LIB_STATUS_OK ||
-            test_nxvm_machine_fixture_expect_port(machine, NXVM_BOARD_PC_AT_PORT_B, LIB_FALSE, LIB_TRUE) ||
-            test_nxvm_machine_fixture_expect_port(machine, NXVM_BOARD_PC_AT_PORT_B, LIB_TRUE, LIB_TRUE);
+            test_nxvm_machine_fixture_expect_port(machine, NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B, LIB_FALSE, LIB_TRUE) ||
+            test_nxvm_machine_fixture_expect_port(machine, NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B, LIB_TRUE, LIB_TRUE);
         if (!failed) failed |= test_port_assembly_refresh_count(board) ||
             x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
             x86_core_machine_reset(machine) != LIB_STATUS_OK ||
@@ -406,30 +406,30 @@ lib_i32 port_assembly_port_b_transaction(test_port_assembly_profile_attach attac
     return failed;
 }
 
-lib_i32 port_assembly_hdc_transaction(nxvm_board_hdc_protocol protocol,
+lib_i32 port_assembly_hdc_transaction(nxvm_hardware_board_base_hdc_protocol protocol,
     lib_bool fail_chip, lib_bool busy_dma, lib_bool busy_port)
 {
-    const nxvm_board_config machine_config = {.memory_bytes = 2u * 1024u * 1024u};
-    nxvm_board_media_registry *media = LIB_NULL;
-    nxvm_board_dma_bus *dma = LIB_NULL;
+    const nxvm_hardware_board_base_config machine_config = {.memory_bytes = 2u * 1024u * 1024u};
+    nxvm_hardware_board_base_media_registry *media = LIB_NULL;
+    nxvm_hardware_board_base_dma_bus *dma = LIB_NULL;
     test_port_assembly_board_observation observed;
-    const nxvm_board_dma_channel_provider blocker = {0};
-    nxvm_board_dma_request_binding blocker_binding = {0};
+    const nxvm_hardware_board_base_dma_channel_provider blocker = {0};
+    nxvm_hardware_board_base_dma_request_binding blocker_binding = {0};
     port_assembly_probe_state conflict = {0};
     const x86_core_machine_port_route conflict_route = {
         .address = 0x1f3u, .read = port_assembly_read, .owner = &conflict
     };
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    const lib_bool xebec = protocol == NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    const lib_bool xebec = protocol == NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_XEBEC_XT;
     const lib_u16 first_port = xebec ? 0x320u : 0x1f0u;
     const lib_u16 last_port = xebec ? 0x323u : 0x1f7u;
-    lib_i32 failed = nxvm_board_media_registry_create(&media) != LIB_STATUS_OK ||
-        nxvm_board_create(&machine_config, &machine, &board) != LIB_STATUS_OK;
+    lib_i32 failed = nxvm_hardware_board_base_media_registry_create(&media) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_create(&machine_config, &machine, &board) != LIB_STATUS_OK;
 
     if (!failed) failed |= test_port_assembly_hdc_setup(board, protocol,
         &dma) != LIB_STATUS_OK;
-    if (!failed && xebec && busy_dma) failed |= nxvm_board_dma_bind_channel(
+    if (!failed && xebec && busy_dma) failed |= nxvm_hardware_board_base_dma_bind_channel(
         dma, 3u, &blocker, &blocker_binding, &blocker_binding) != LIB_STATUS_OK;
     if (!failed && busy_port) failed |= x86_core_machine_install_port_routes(machine,
         &conflict_route, 1u) != LIB_STATUS_OK;
@@ -455,11 +455,11 @@ lib_i32 port_assembly_hdc_transaction(nxvm_board_hdc_protocol protocol,
                 busy_port && port == conflict_route.address) ||
                 test_nxvm_machine_fixture_expect_port(machine, port, LIB_TRUE, LIB_FALSE);
         if (xebec) failed |= !observed.hdc_dma_unbound ||
-            nxvm_board_dma_has_pending_request(dma);
+            nxvm_hardware_board_base_dma_has_pending_request(dma);
         if (busy_dma) {
-            nxvm_board_dma_request_binding duplicate = {0};
+            nxvm_hardware_board_base_dma_request_binding duplicate = {0};
             failed |= blocker_binding.core_token == 0u ||
-                nxvm_board_dma_bind_channel(dma, 3u,
+                nxvm_hardware_board_base_dma_bind_channel(dma, 3u,
                     &blocker, &duplicate, &duplicate) != LIB_STATUS_INVALID_STATE;
         }
         if (busy_port) failed |= x86_core_machine_remove_port_routes(machine,
@@ -475,7 +475,7 @@ lib_i32 port_assembly_hdc_transaction(nxvm_board_hdc_protocol protocol,
         }
     }
     x86_core_machine_destroy(machine);
-    nxvm_board_media_registry_destroy(media);
+    nxvm_hardware_board_base_media_registry_destroy(media);
     if (failed) lib_c_fprintf(lib_c_stderr, "HDC rollback protocol=%u chip=%u\n",
         (lib_u32)protocol, (lib_u32)fail_chip);
     return failed || port_assembly_fresh_default_create();
