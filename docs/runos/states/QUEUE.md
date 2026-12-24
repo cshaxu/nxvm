@@ -144,9 +144,9 @@ continues with Vista installation pending separate admission.
 
 [T34 optical boot](../history/M2-T34-boot.md) closed.
 
-## M2 active task
+## M2 paused task
 
-T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened at S23 after S22 for forensic timing and corrective work. Vista loader 214.44 MiB/s. Keep the missed 500 MiB/s challenge and slower Vista recovery command visible.
+T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened after S22. S23 delivered, paused for NXVM handoff. Vista command 402.37 ms, Windows 7 command 521.99 ms. Vista loader 214.44 MiB/s. Keep the missed 500 MiB/s challenge and slower Vista recovery command visible.
 
 ## Later work
 

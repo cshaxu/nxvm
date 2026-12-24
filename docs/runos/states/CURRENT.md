@@ -108,28 +108,8 @@ Reopened at 65fa79ff7a. S11 delivered through 664ed30e32. Vista loader reads 0.8
 WinPE command 0.703 s on release. T35 closed at S22 after acd0fd32aa. Vista loader 644.19 ms.
 500 MiB/s challenge missed. See T35 for release command timings.
 
-## Active packet
-
-### M2 T35 S23 Vista read and loader gaps
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Corrective after S22 ce3d903806. No later T. |
-| Admission And Approval | Owner reopened T35 for the 1052.95 ms command and 463.87 ms gaps. |
-| Objective | Separate guest command, controller, host and VP time. Fix measured avoidable costs without changing firmware, clocks, media or guest. |
-| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
-| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
-| Candidate Proposal | [Host optical throughput](../history/M2-T35-throughput-proposal.md). |
-| Files And ABI Surface | P1 admission, diagnostic slot, targeted measured fixes by owner and coordinated release if changed, then audit and closure. |
-| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
-| Verification | Windows Large for all affected consumers, mapping tests, RunOS integrations only, visible NT6 measurement, reuse unchanged NT5 optical evidence. |
-| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
-| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
-| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
-| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
-| Exit Criteria | Explain timing boundaries and address verified causes. Preserve safety, report uncertainty, verify published hash and actual remote. |
-| Original Owner Request | 把这个退化和两次控制器请求之间的463.87ms到底花在哪了彻底查清楚，能优化的全部优化掉。 |
-| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+T35 reopened at S23. Delivered after 49edbd5cbf and paused for NXVM handoff.
+No active S. See T35 for remaining attribution limits and throughput gap.
 
 ## Earlier deliveries
 

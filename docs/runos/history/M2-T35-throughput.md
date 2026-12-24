@@ -999,3 +999,146 @@ receipts, journals and user media. Free space sampled 275.87 GiB after
 cleanup. S22 closes T35 with recorded challenge misses. No new T admitted.
 
 S23 reopens S22 at owner direction. The slower recovery command remains unexplained pending attribution.
+
+### M2 T35 S23 Vista read and loader gaps
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after S22 ce3d903806. No later T. |
+| Admission And Approval | Owner reopened T35 for the 1052.95 ms command and 463.87 ms gaps. |
+| Objective | Separate guest command, controller, host and VP time. Fix measured avoidable costs without changing firmware, clocks, media or guest. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](../history/M2-T35-throughput-proposal.md). |
+| Files And ABI Surface | P1 admission, diagnostic slot, targeted measured fixes by owner and coordinated release if changed, then audit and closure. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Windows Large for all affected consumers, mapping tests, RunOS integrations only, visible NT6 measurement, reuse unchanged NT5 optical evidence. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | Explain timing boundaries and address verified causes. Preserve safety, report uncertainty, verify published hash and actual remote. |
+| Original Owner Request | 把这个退化和两次控制器请求之间的463.87ms到底花在哪了彻底查清楚，能优化的全部优化掉。 |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+
+### S23 attribution
+
+P1 61c7899fe6. S22 saved only endpoints. Its 463.8722 ms subtraction
+cannot be decomposed retrospectively and the 1052.95 ms sample has no
+command timestamps. A recovery menu by itself does not explain either.
+Keep both observations. No old binaries, warm-ups or control runs.
+
+Separate visible Vista diagnostics instrumented the current path to
+identify contention, then extended counters for clock and exit categories.
+QPC timestamps surround MPT post, service, media check, block read, reply
+and WHP entry. Subtract trace writes between requests separately. The
+command uses Enter to the conditional green read-ok screen. Two launches
+each issued 1122 commands, 70953 sectors, 1106 full 64-sector reads.
+
+| Vista COPY interval, ms | Fault investigation | Extended instrumentation |
+| --- | ---: | ---: |
+| Enter to first post | 3.05 | 3.92 |
+| Post to service | 57.90 | 52.22 |
+| Media verification inside service | 47.59 | 32.99 |
+| Read callback including data copy | 24.93 | 22.28 |
+| Other service including scatter and interrupt | 21.18 | 20.46 |
+| WHP in inter-command gaps | 195.63 | 237.26 |
+| Other host work in gaps | 75.11 | 65.21 |
+| Logging between commands | 18.38 | 16.19 |
+| Last reply to green | 40.86 | 39.20 |
+| Total | 484.62 | 489.73 |
+
+An outstanding 1 MiB prefetch monopolized the only OVERLAPPED. Even a
+completed but uncollected read forced the next command onto synchronous
+CHECK_VERIFY. At 137 window crossings this cost 40.09 ms (median 295 us)
+versus 7.46 ms total on the other 984 interior commands (median 0.3 us).
+Use one event per request on the existing reader so both operations can
+be pending independently. At these crossings 27.36 ms remained. Windows
+can still queue requests internally. The local difference is 12.73 ms,
+not the entire historical 350 ms gap. No generation checks removed.
+The last observed memory exit for all 1122 posts targeted FEBE0040h,
+the LSI request doorbell. VP intervals ending in memory exits accounted
+for 219.11 ms, including the guest code leading to those exits.
+
+### S23 loader intervals
+
+Same 2350 transfers and 70728 sectors in both traces. First trace
+822.755 ms = 225.269 service + 44.058 log writes + 553.428 gaps.
+Extended trace 685.379 ms = 181.246 service + 34.088 log writes +
+470.045 gaps. Exclude logging only when breaking down the gaps.
+
+| Extended trace, mutually exclusive gap intervals | ms |
+| --- | ---: |
+| WHP native calls ending at 0608h | 287.97 |
+| WHP native calls ending at C040h | 25.96 |
+| Other WHP calls including cancellation | 30.56 |
+| Explicit clock resume | 46.58 |
+| Completed software continuations | 19.85 |
+| Other host work outside native calls | 59.13 |
+
+A terminating port labels the whole VP interval, not the cost of the
+port instruction. After the 138 short 16-sector tails, 100 intervals
+with over 1 ms of native execution consumed 257.608 ms in VP calls.
+The other 38 consumed 1.560 ms. Cancellation sampled 16 long intervals
+at CS base 20000h including offsets 0789h and 025Ch, also flat code
+outside the firmware. S19 control-register bursts fit this distribution.
+These are guest execution windows, not proof of one exact guest function.
+The 30.18 ms ending on cancellation includes work before the deadline.
+Clock suspension (66.24 ms across command cycles) is principally after
+post, so do not add it to gaps. Host remainder includes Machine,
+register and timer work. Retain APIC time across software-only budgets,
+pause for DMA, interrupt ordering and guest execution. Neither omitting
+all device service nor removing only the 125.56 ms outside WHP from
+the gaps would fit the 276.28 ms total challenge.
+
+### S23 release and review
+
+P2 49edbd5cbf. Preview SHA-256
+613c1ede36c4c592fa75bd877016c2ba8784b386418cc2fd1f1680c5657bd9dd.
+Visible LSI, Windows read-only DVD attachment, installed XP Overlay.
+The original mount path stopped resolving (error 3) between investigations.
+The owner media directory was found on a different volume. No ISO stream,
+repair, installation or forced dismount. Final COPY to green read-ok:
+
+- Vista 6000 recovery prompt 402.37 ms, WIM-only lower bound 343.31 MiB/s.
+- Windows 7 7600 Setup prompt 521.99 ms, 348.05 MiB/s.
+
+1. Both release observations beat S22. Same Vista recovery entry also
+   yielded 484.62 ms before the fix. No causal assignment of the old
+   spike to entry method, host load, volume or patch. Sampling, cache and
+   volume differ. Never treat the local savings as a 650 ms speedup.
+2. C counts against ce3d903806, absent zero. finish_io 2/2,
+   runos_optical_begin_probe 6/5, runos_optical_end_probe 3/3,
+   verify_medium 4/4, discard_window 4/6, prefetch 3/2, fill_window
+   5/7, read_blocks 17/17, check_optical_window 14/14, reset 1/1,
+   runos_firmware_report 5/5, finish_trace 0/2. Decisions 53/56,
+   maximum 17 unchanged. Added event creation and closure distinguish
+   partial allocation. A fragment needs a separator only if present.
+3. Storage owns both requests and their lifetimes. No new device,
+   firmware image, thread, public interface or frozen changes.
+4. Production +49/-31 lines, tests +1. Preview +757 bytes to 831364.
+   Share completion and cancellation. Failed event allocation preserves
+   a single outstanding read and synchronous verification.
+5. No new component edge. Keep MPT policy in Board, Win32 in Storage.
+6. Existing optical loss case now begins a probe during prefetch.
+   RunOS-only Large, eight units, check and 21 integrations passed.
+   run-2edc149a-d3a5-4afe-8504-e9f41a9156c0 failed after 78.171 s.
+   POST paused inside a SeaBIOS debug line, joining the fragment to
+   the keyboard record. Terminate fragments on pause and reset. Port
+   writes already flush a full buffer. No timeout or assertion change.
+7. Changed compiled inputs required new preview qualification.
+   run-5081629e-678a-4fad-a9e3-9d1861fc3b96 passed 35.809 s including
+   5.000 build, 0.024 publish, 21.487 test. Review rejected the carried
+   pending output array as an unpushed parent. Used EXECUTION steps 4/5,
+   existing inputs and publication verifiers, exact index and parent,
+   verified remote before and after. No receipt edits or automatic
+   baseline advance claimed. Future Shared tooling should separate
+   rebuilt paths from pending commit IDs.
+8. Independent events, same validated reader. Drain both on media
+   loss. Preserve synchronous fallback and demand reads on all transports.
+   All holders exited. Verified empty slot after 16023662 bytes removed.
+   Free space 279.79 GiB at cleanup.
+
+S23 delivered. T35 paused for the owner-directed NXVM handoff. No next S
+admitted. Retain the 500 MiB/s gap, remaining host residual and limits on
+historical attribution. No Vista installation admission.
