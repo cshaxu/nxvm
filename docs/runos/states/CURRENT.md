@@ -189,6 +189,27 @@ is complete on the isolated branch. Main integration is pending.
 The IDE post-exit interval and three missed challenges remain
 explicit in the report. S3 through S5 stay open.
 
+### M2 T36 S12 through S14 WHP and installed-system verification
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation, isolated side worktree at babea143d3. S3 through S5 remain open. |
+| Admission And Approval | Owner requested local implementation and validation for later main integration. |
+| Objective | S12 reduce software and PAE overhead, S13 inspect DMA handoff and pricing, S14 verify three installed systems. |
+| Non-goals | No release overwrite, guest change, control run or XP parity claim. |
+| Reference Baseline | S11 trace and T28, T30 and T36 published system records. |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | WHP, RunOS storage and matched tests as supported by evidence. Local admission, Shared implementation by scope and joint evidence. |
+| Applicable Rules | Same reading set and safety gates as S3 through S5. |
+| Verification | After all code changes, targeted Windows WHP tests and serial visible Win2000, XP and Vista Overlay Release boots. Joint release gate remains with main. |
+| Expected Markers | Independent histories, bounded retry, real desktop and normal exit. |
+| Asset Needs | Existing installed disks, Overlay only. Keep 275 GiB free. |
+| Reporting Requirements | Record startup, interactive Start, X to exit, CPU and uncertainty. |
+| Stop Conditions | Interference, unsafe writes, functional failures or unexplained regression. |
+| Exit Criteria | Preserve transfer semantics. Hold performance signoff on unexplained regression. |
+| Original Owner Request | S12 through S14, no control group, verify all three after code completion. |
+| Similar-Issue Sweep | Check collisions, reset, productive prefixes, tail failures and retry. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
