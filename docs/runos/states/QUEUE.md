@@ -136,7 +136,7 @@ Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T
 
 [T32](../history/M2-T32-svga.md) closed after [S6](../history/M2-T32-svga.md#s6-acceptance-and-eight-area-review).
 The ordered [M2 roadmap](../design/ROADMAP.md#m2--vista-and-windows-7)
-continues with optical correction before Vista installation.
+continues with Vista installation pending separate admission.
 
 [SVGA delivery](../history/M2-T32-svga.md) and [proposal](../history/M2-T32-svga-proposal.md).
 
@@ -144,9 +144,9 @@ continues with optical correction before Vista installation.
 
 [T34 optical boot](../history/M2-T34-boot.md) closed.
 
-## M2 active task
+## M2 completed optical work
 
-T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened at S5. S6 loader, S7 native WinPE attribution, S8 measured I/O changes and S9 joint acceptance. S10 investigates loader execution after S9. S11 applies measured WHP RAM population. Keep Vista Setup visible. Vista boot.wim read target met in S11. S12 attribution, S13 media validity, S14 Machine handoff, S15 sequential reads, S16 control register analysis, S17 resumed. P2 delivered overlapped reads. S18 partition time, S19 control-register attribution, S20 internal service boundaries, S21 media identity and S22 joint Windows acceptance including Vista native command and final-reply timing. No baseline reruns. Aim for 500 MiB/s.
+T35 [guest optical throughput](../history/M2-T35-throughput.md) closed at S22. Vista loader 214.44 MiB/s. Keep the missed 500 MiB/s challenge and slower Vista recovery command visible.
 
 ## Later work
 

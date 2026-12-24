@@ -776,3 +776,224 @@ Resumed by owner after [P1](../history/M2-T35-throughput.md#s17-p1-pause). [P2](
 | Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
 
 S17 P3 f6e3388b41 reviewed after NXVM T612 S2 b1df2edfac. Close the prefetch repair with explicit transfer of both missing Vista timings to S22. No throughput waiver or technical credit for the missing samples. Owner directs one joint verification after S18 through S21.
+
+### M2 T35 S18 Partition clock
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S17. |
+| Admission And Approval | Owner approved S18 through S22 after T612 S2 b1df2edfac. Joint delivery after implementation. |
+| Objective | Audit automatic VP time resume, caller pause, timer delivery and software-only service. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](../history/M2-T35-throughput-proposal.md). |
+| Files And ABI Surface | P1 admission. Shared WHP private executor and Machine, affected previews and evidence in S22. No public API or frozen changes. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Windows Large for all affected consumers, mapping tests, RunOS integrations only, visible NT6 measurement, reuse unchanged NT5 optical evidence. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | Joint Large at S22, current media evidence, eight checks, cleanup, publication and remote verification. |
+| Original Owner Request | 保留已有全部优化，争取客户机光驱读取速度达到500MiB/s。 |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+
+### M2 T35 S19 Control register attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S18. |
+| Admission And Approval | Owner approved S18 through S22 after T612 S2 b1df2edfac. Joint delivery after implementation. |
+| Objective | Correlate firmware requests, WHP native returns and continuation with actual control register time. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](../history/M2-T35-throughput-proposal.md). |
+| Files And ABI Surface | Temporary WHP and MPT diagnostic only. No public ABI or frozen changes. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Windows Large for all affected consumers, mapping tests, RunOS integrations only, visible NT6 measurement, reuse unchanged NT5 optical evidence. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | Single coordinated Large at S22, current media evidence, eight checks, cleanup, publication and remote verification. |
+| Original Owner Request | 保留已有全部优化，争取客户机光驱读取速度达到500MiB/s。 |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+
+### M2 T35 S20 Controller handoff
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S19. |
+| Admission And Approval | Owner approved S18 through S22 after T612 S2 b1df2edfac. Joint delivery after implementation. |
+| Objective | Overlap single-target verification with the existing mandatory pause. Preserve DMA order and drain at service and reset. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](../history/M2-T35-throughput-proposal.md). |
+| Files And ABI Surface | RunOS board, driver and matching integration. No public ABI or frozen changes. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Windows Large for all affected consumers, mapping tests, RunOS integrations only, visible NT6 measurement, reuse unchanged NT5 optical evidence. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | Single coordinated Large at S22, current media evidence, eight checks, cleanup, publication and remote verification. |
+| Original Owner Request | 保留已有全部优化，争取客户机光驱读取速度达到500MiB/s。 |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+
+### M2 T35 S21 Media generation
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S20. |
+| Admission And Approval | Owner approved S18 through S22 after T612 S2 b1df2edfac. Joint delivery after implementation. |
+| Objective | Use the idle prefetch handle for one command-scoped generation query without changing the validity policy. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](../history/M2-T35-throughput-proposal.md). |
+| Files And ABI Surface | RunOS Storage and optical tests. No public ABI or frozen changes. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Windows Large for all affected consumers, mapping tests, RunOS integrations only, visible NT6 measurement, reuse unchanged NT5 optical evidence. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | Single coordinated Large at S22, current media evidence, eight checks, cleanup, publication and remote verification. |
+| Original Owner Request | 保留已有全部优化，争取客户机光驱读取速度达到500MiB/s。 |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+
+### M2 T35 S22 Joint qualification
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S21. |
+| Admission And Approval | Owner approved S18 through S22 after T612 S2 b1df2edfac. Joint delivery after implementation. |
+| Objective | Qualify S18 through S21 together. Carry both Vista timing obligations, distinguish Windows 7 and report 500 MiB/s gap. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](../history/M2-T35-throughput-proposal.md). |
+| Files And ABI Surface | Shared WHP P2, NXVM shared consumer release P3 if affected, RunOS source, tests and release next, then evidence. No public ABI or frozen changes. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Windows Large for all affected consumers, mapping tests, RunOS integrations only, visible NT6 measurement, reuse unchanged NT5 optical evidence. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | Single coordinated Large at S22, current media evidence, eight checks, cleanup, publication and remote verification. |
+| Original Owner Request | 保留已有全部优化，争取客户机光驱读取速度达到500MiB/s。 |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+
+### S18 through S22 engineering results
+
+Joint owner-approved delivery after T612 S2. S18 P1 aac5669393.
+S22 P2 Shared 09b5813295, P3 NXVM d59d7ed109, P4 RunOS acd0fd32aa.
+S19 through S21 use this joint evidence, with no separate release cycles.
+
+- S18. On a local APIC WHP probe three 80 ms suspended intervals followed
+  by native entry gave TSC deltas 292300, 314080 and 276640, masked timer
+  counts 9999260, 9966260, 9936120 and 9908120. Repeated suspend succeeded.
+  Fixed the probe register field and missing reset mapping before sampling.
+  [Native entry resumes time](https://learn.microsoft.com/en-us/virtualization/api/hypervisor-platform/funcs/whvsuspendpartitiontime).
+  Omit explicit resume only on ready native entry without pending stores.
+  Keep explicit resume for software service and halt, and suspend on return.
+  Do not credit this change for every optical command.
+- S19. Visible Vista loader, separate instrumented trace, 769.0972 ms
+  from first service to last reply. Between commands 4744 native exits
+  (2349 each at ports 0608h and C040h, 14 at 20h, 32 other) and 9396
+  software continuations. Firmware uses a timeout clock around MPT posts.
+  [VP counters](https://learn.microsoft.com/en-us/virtualization/api/hypervisor-platform/funcs/whvgetvirtualprocessorcounters)
+  counted 102184 control register accesses in 57.8566 ms. These are
+  hypervisor counters, not that many user-mode exits.
+  After 2210 reads of 31 sectors the gaps totaled 331.0074 ms with
+  8840 accesses costing 8.3786 ms. After 138 tails of 16 sectors
+  the gaps totaled 263.4989 ms with 93340 accesses costing 49.4722 ms
+  (98 gaps with 932 accesses, 38 with four and two with 924 or 928).
+  Control register handling accounts for about 19% of tail gaps.
+  The post-reply interval includes guest processing. Aggregate counters
+  cannot identify individual instructions. Do not bypass guest work.
+- S20. Only the single-target LSI board can start a non-DMA probe at
+  post before yielding. Keep Machine pause for DMA, reply and IRQ.
+  End unused work at service or reset. No speculative target selection
+  on multiple units, no change to PCscsi, IDE or OHCI.
+- S21. The mounted device returned pending on 128/128 counted checks.
+  At 10 MHz, submission totaled 10693 ticks and wait 27032 ticks.
+  Use the existing idle overlapped reader to overlap this check with
+  handoff. Keep demand verification when reading ahead or no reader is
+  eligible. Consume the result once, preserve change counts, cancel and
+  drain before release. No new handles, threads or relaxed media checks.
+
+### S22 measurements and disposition
+
+Visible LSI Vista loader diagnostic with final objects and only post/reply
+timing. 2350 contiguous reads, LBA 4964 through 75691, 70728 sectors
+(138.14 MiB), first post through final reply including DMA and IRQ
+644.1911 ms, **214.44 MiB/s**. Post to reply 180.3189 ms total
+(p50 57.4, p95 155.6, p99 432.9 microseconds). Inter-command gaps
+463.8722 ms by subtraction. S11 881.88 ms to S22 means 26.95% less
+elapsed in these samples. S17 stopped before final reply. No paired
+baseline or claim of attribution to one patch. Preserve S11 RAM policy
+and S17 independent reader. The one-second read goal holds. At 500 MiB/s
+the entire interval would need to fit 276.28 ms. Even removing all service
+would miss this target. Future work needs guest-side gap attribution.
+
+Published RunOS, original read-only Windows DVD attachments, Overlay,
+visible desktop. COPY /B of boot.wim plus bootmgr to NUL, Enter through
+conditional read-ok and green display. Rates credit WIM bytes only.
+
+| Guest | WIM bytes | ms | MiB/s | Historical ms |
+| --- | ---: | ---: | ---: | ---: |
+| Vista 6000 | 144849680 | 1052.95 | 131.19 | S11 703 |
+| Windows 7 7600 | 190502752 | 569.70 | 318.90 | S17 630.81 |
+
+Vista Shift+F10 did not open a prompt at language selection. Used the
+recovery menu command prompt without running repair. Windows 7 used
+Setup Shift+F10. Vista was 349.95 ms slower than S11. Different entry
+state, unmeasured cache state and visible response delay preclude isolating
+a storage regression or claiming parity from these single samples.
+Keep this slower observation open as a performance limitation. Neither
+command times pure device I/O. No ISO file stream, raw host disk access,
+guest writes to the base disk, installation or new firmware.
+
+### S22 eight review gates
+
+Cumulative review follows the preceding T35 gates and S12 through S17
+measurements above. Final delta aac5669393 to acd0fd32aa.
+
+1. Integrated performance and limitations above. Both read commands
+   succeeded. 500 MiB/s remains an unmet challenge.
+2. Same C decision count on touched functions, zero denotes absent.
+   yield 1/2, runos_optical_bus_bind 1/1, runos_scsi_reset 2/3,
+   install_mpt 3/4, runos_scsi_service 0/3, run 45/44, finish_window 3/0,
+   discard_window 4/4, prefetch 2/3, runos_optical_refresh 14/14,
+   fill_window 5/5, read_blocks 16/17, finish_io 0/2,
+   runos_optical_begin_probe 0/6, runos_optical_end_probe 0/3,
+   verify_medium 0/4, whp_partition_time 3/6, check_scsi 7/7,
+   check_optical_window 14/14. Decisions 106/124, maximum 45/44.
+   Added decisions distinguish native entry, unambiguous target,
+   pending read versus probe, short read and cancellation.
+3. WHP owns clock control. Board owns dispatch and single-target binding.
+   Storage owns the Windows request and window. No frozen tree edits.
+4. RunOS production +65/-16 lines, tests +10/-2, Shared C +4.
+   Preview 830430 to 830607 bytes. One completion path replaces the
+   read-only helper. Reuse the same handle and cancel before close.
+5. Machine now calls Board service instead of selecting the chip.
+   Board calls Storage. No private imports, backend checks or ABI change.
+6. Existing matching optical and machine cases extended in place.
+   Affected Windows Large passed 35 selections (13 unit, one check,
+   21 RunOS integration). Other App integration excluded by scope.
+   Reuse previous NT5 and unchanged transport evidence.
+7. run-865d7ac4-b17b-433f-b82c-8b17b9f5da2b 32.121 s includes
+   build 19.563 s and publication 0.082 s. Stale generated CTest
+   pointers for contract slots stopped testing. Removed stale pointers
+   under leases and resumed publication run-271dc090-f9ff-4487-a386-38d257511d4e
+   in run-59ace268-effe-4926-a5c8-c02901bc6302, 35.753 s including
+   28.280 s tests. Total 67.874 s. No second build or publication.
+   Three WHP PCs and preview delivered. Git review required the previous
+   push receipt after P2. Recovered without repeating qualification.
+8. Preserve media semantics on all transports. Only single-target MPT
+   knows the target before DMA. Other paths verify on demand. Software
+   continuations and halted service cannot rely on native resume.
+
+Mount holders exited. Verified empty T35 slot after removing 14908010
+bytes. Retired settled publication duplicates only, preserving caches,
+receipts, journals and user media. Free space sampled 275.87 GiB after
+cleanup. S22 closes T35 with recorded challenge misses. No new T admitted.
