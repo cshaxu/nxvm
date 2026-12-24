@@ -1,3 +1,6 @@
+#include "lib/types/memory_interface.h"
+#include "lib/base/text_interface.h"
+#include "ibmpc-product/floppy_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
 
@@ -30,63 +33,6 @@ static void x86_nxvm_product_extension_append(emulator_session_command_result *o
     out->arm_prompt = LIB_TRUE;
 }
 
-static lib_bool x86_nxvm_product_extension_equal(const char *text, const char *word)
-{
-    while (*text != '\0' && *word != '\0') {
-        char value = *text++;
-        if (value >= 'A' && value <= 'Z') value += 'a' - 'A';
-        if (value != *word++) return LIB_FALSE;
-    }
-    return *text == '\0' && *word == '\0';
-}
-
-static lib_bool x86_nxvm_product_extension_floppy_mode(const char *text,
-    lib_storage_medium_mode *out_mode)
-{
-    if (x86_nxvm_product_extension_equal(text, "direct"))
-        *out_mode = LIB_STORAGE_MEDIUM_DIRECT;
-    else if (x86_nxvm_product_extension_equal(text, "readonly"))
-        *out_mode = LIB_STORAGE_MEDIUM_READONLY;
-    else if (x86_nxvm_product_extension_equal(text, "overlay"))
-        *out_mode = LIB_STORAGE_MEDIUM_OVERLAY;
-    else
-        return LIB_FALSE;
-    return LIB_TRUE;
-}
-
-static lib_bool x86_nxvm_product_extension_floppy(emulator_machine *machine,
-    emulator_session_machine_state state,
-    const emulator_product_monitor_arguments *arguments,
-    emulator_session_command_result *out)
-{
-    lib_storage_medium_mode mode;
-
-    if (state == EMULATOR_SESSION_MACHINE_RUNNING) {
-        x86_nxvm_product_extension_append(out, "Cannot change floppy media now.\r\n");
-        return LIB_TRUE;
-    }
-    if (arguments->count == 1u &&
-        x86_nxvm_product_extension_equal(arguments->values[0], "eject")) {
-        x86_nxvm_product_extension_append(out,
-            emulator_machine_set_removable_media(machine, LIB_NULL,
-                LIB_STORAGE_MEDIUM_OVERLAY) ?
-            "Floppy disk ejected.\r\n" : "Cannot eject floppy disk.\r\n");
-        return LIB_TRUE;
-    }
-    if (arguments->count != 3u ||
-        !x86_nxvm_product_extension_equal(arguments->values[0], "insert") ||
-        !x86_nxvm_product_extension_floppy_mode(arguments->values[1], &mode) ||
-        arguments->values[2][0] == '\0') {
-        x86_nxvm_product_extension_append(out,
-            "Usage: floppy insert <readonly|direct|overlay> <image> | floppy eject\r\n");
-        return LIB_TRUE;
-    }
-    x86_nxvm_product_extension_append(out,
-        emulator_machine_set_removable_media(machine, arguments->values[2], mode) ?
-        "Floppy disk inserted.\r\n" : "Cannot read floppy disk.\r\n");
-    return LIB_TRUE;
-}
-
 static lib_bool x86_nxvm_product_extension_speed(const x86_nxvm_product_machine *app,
     const emulator_product_monitor_arguments *arguments, emulator_session_command_result *out)
 {
@@ -99,9 +45,9 @@ static lib_bool x86_nxvm_product_extension_speed(const x86_nxvm_product_machine 
             return LIB_TRUE;
     } else {
         if (arguments->count != 1u) return LIB_FALSE;
-        if (x86_nxvm_product_extension_equal(arguments->values[0], "standard"))
+        if (lib_base_text_ascii_equal(arguments->values[0], "standard"))
             speed = X86_NXVM_MACHINE_SPEED_STANDARD;
-        else if (x86_nxvm_product_extension_equal(arguments->values[0], "turbo"))
+        else if (lib_base_text_ascii_equal(arguments->values[0], "turbo"))
             speed = X86_NXVM_MACHINE_SPEED_TURBO;
         else return LIB_FALSE;
         if (target == LIB_NULL || app->set_speed == LIB_NULL ||
@@ -127,7 +73,7 @@ static lib_bool x86_nxvm_product_standard_extension(void *context,
     if (app == LIB_NULL || name == LIB_NULL || arguments == LIB_NULL || out == LIB_NULL)
         return LIB_FALSE;
     *out = (emulator_session_command_result){0};
-    if (x86_nxvm_product_extension_equal(name, "info") && arguments->count == 0u) {
+    if (lib_base_text_ascii_equal(name, "info") && arguments->count == 0u) {
         if (app->composition.machine == LIB_NULL || app->information == LIB_NULL ||
             app->information(app->context, app->composition.machine, &information) != LIB_STATUS_OK) {
             x86_nxvm_product_extension_append(out, "Machine information unavailable.\r\n");
@@ -164,11 +110,26 @@ static lib_bool x86_nxvm_product_standard_extension(void *context,
             state == EMULATOR_SESSION_MACHINE_RUNNING ? "Yes" : "No");
         return LIB_TRUE;
     }
-    if (x86_nxvm_product_extension_equal(name, "speed"))
+    if (lib_base_text_ascii_equal(name, "speed"))
         return x86_nxvm_product_extension_speed(app, arguments, out);
-    if (x86_nxvm_product_extension_equal(name, "floppy"))
-        return x86_nxvm_product_extension_floppy(machine, state, arguments, out);
-    return LIB_FALSE;
+    if (!ibmpc_product_floppy.submit(ibmpc_product_floppy.context, machine, state,
+            name, arguments, out)) return LIB_FALSE;
+    /* Keep the established PC monitor wording. Floppy owns dispatch and I/O. */
+    static const struct { const char *shared, *local; } messages[] = {
+        {"Floppy inserted.\r\n", "Floppy disk inserted.\r\n"},
+        {"Floppy ejected.\r\n", "Floppy disk ejected.\r\n"},
+        {"Cannot eject floppy.\r\n", "Cannot eject floppy disk.\r\n"},
+        {"Cannot insert floppy.\r\n", "Cannot read floppy disk.\r\n"},
+        {"Usage: floppy insert <readonly|direct|overlay> <image> | eject\r\n",
+         "Usage: floppy insert <readonly|direct|overlay> <image> | floppy eject\r\n"}
+    };
+    for (lib_size i = 0; i < sizeof(messages) / sizeof(messages[0]); ++i) {
+        if (!lib_text_compare((const char *)out->text, messages[i].shared)) {
+            lib_memory_copy(out->text, messages[i].local, lib_text_length(messages[i].local) + 1u);
+            break;
+        }
+    }
+    return LIB_TRUE;
 }
 
 lib_status x86_nxvm_product_configure_standard_extensions(x86_nxvm_product_machine *app,

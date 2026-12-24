@@ -6,7 +6,8 @@
 const consumers = {
     lib: ['kvm', 'x86-core-base'],
     kvm: ['emulator', 'x86-nxvm'],
-    emulator: ['x86-debug', 'mynes', 'myraidenii'],
+    'app-utils': ['mynes', 'myraidenii'],
+    emulator: ['app-utils', 'x86-debug', 'mynes', 'myraidenii'],
     'x86-debug': ['ibmpc-product'],
     'ibmpc-product': ['x86-nxvm'],
     'x86-core-base': ['x86-core-soft', 'x86-core-whp'],

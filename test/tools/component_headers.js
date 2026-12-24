@@ -22,6 +22,7 @@ function owner(file) {
     case 'emulator':
     case 'x86-debug':
         return layer + '/' + part;
+    case 'app-utils':
     case 'ibmpc-product':
         return layer;
     case 'lib':
@@ -80,6 +81,12 @@ function verify(file, target) {
     if (!target.endsWith('.h')) throw Error('implementation import');
     if (from === to) return;
     if (!target.endsWith('_interface.h')) throw Error('private import');
+    if (to === 'app-utils') {
+        if (target === 'src/app-utils/ini_interface.h' &&
+            ['app-mynes/product', 'app-myraidenii/product'].includes(from)) return;
+        if (target === 'src/app-utils/snapshot_interface.h' && from === 'app-mynes/product') return;
+        throw Error('unauthorized utility');
+    }
     if (from.startsWith('app-') && to.startsWith('app-') &&
         from.split('/')[0] !== to.split('/')[0]) throw Error('foreign App');
     if (!from.startsWith('app-') && to.startsWith('app-')) throw Error('upward App import');
@@ -147,6 +154,12 @@ assert.throws(() => verify('src/x86-nxvm/machine/fake.c',
 assert.throws(() => verify('src/x86-core-soft/machine/machine.h',
     'src/x86-core-base/machine/transaction_interface.h'), /outside backend/);
 
+assert.throws(() => verify('src/ibmpc-product/command.c',
+    'src/app-utils/ini_interface.h'), /unauthorized utility/);
+assert.throws(() => verify('src/app-runos/product/config.c',
+    'src/app-utils/snapshot_interface.h'), /unauthorized utility/);
+assert.throws(() => verify('src/app-utils/ini.c',
+    'src/app-mynes/product/command_interface.h'), /foreign App/);
 const probe = 'src/app-mynes/core/probe_interface.h';
 const headers = new Set(['src/app-mynes/machine/driver_interface.h', 'test/setup/console_process_interface.h',
     'src/app-mynes/machine/driver.h', 'src/app-mynes/machine/driver.c', 'src/lib/types/scalar_interface.h']);

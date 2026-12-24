@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { hash } = require('./publication.js');
 const { apps } = require('./layers.js');
-const packages = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product',
+const packages = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'app-utils',
     'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'x86-nxvm'];
 const profiles = { xt: 'my5160', at: 'my5170', runos: 'runos' };
 
@@ -17,7 +17,7 @@ function owner(id, name, labels) {
     if (name.startsWith('integration.')) return 'nxvm';
     if (labels.includes('nxvm-whp')) return 'nxvm';
     if (labels.includes('repository')) return 'repository';
-    const owners = labels.map(l => l.replace(/^app-/, '')).filter(l => apps.has(l) || packages.includes(l));
+    const owners = labels.map(l => packages.includes(l) ? l : l.replace(/^app-/, '')).filter(l => apps.has(l) || packages.includes(l));
     if (owners.length !== 1) throw Error('Unassigned or ambiguous test: ' + id + '/' + name);
     return owners[0];
 }

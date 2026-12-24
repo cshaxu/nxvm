@@ -45,6 +45,10 @@ lib_i32 main(void)
     lib_u8 rejected_path[] = "unchanged";
     lib_size executable_ini_length;
 
+    static lib_u8 literal[] = "[media]\nfixed_disk0=disk#1;2.img|direct\n";
+    if (!parse(literal, &request) ||
+        !text_equal(request.fixed_disk[0], "unit-root/disk#1;2.img")) return 1;
+
     static const char *const boolean_values[] = {
         "0", "1", "true", "false", "TRUE", "FALSE", "2", "-1", "01", "", "yes", "on"
     };

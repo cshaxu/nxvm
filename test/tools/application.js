@@ -61,7 +61,7 @@ assert(!receivers('x86-default', undefined, undefined, [], []).includes('x86-cor
 const canonical = ['default', 'xt', 'at', 'runos'].flatMap(key =>
     receivers('x64-' + key, undefined, undefined, [], []));
 assert.deepEqual(new Set(canonical), new Set([...apps, 'repository', 'lib', 'kvm', 'emulator',
-    'x86-debug', 'ibmpc-product', 'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'x86-nxvm']));
+    'x86-debug', 'ibmpc-product', 'app-utils', 'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'x86-nxvm']));
 assert.equal(new Set(canonical).size, canonical.length);
 const native = receivers(row.id, undefined, undefined, whp, [{ ...row, app: 'nxvm', whp: true }]);
 assert(native.includes('x86-nxvm') && native.includes('x86-core-whp'));

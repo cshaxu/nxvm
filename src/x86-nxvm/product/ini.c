@@ -1,3 +1,4 @@
+#include "lib/storage/mode_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 
@@ -62,15 +63,6 @@ static lib_bool x86_nxvm_product_ini_path(lib_u8 *destination, lib_size capacity
     return LIB_TRUE;
 }
 
-static lib_bool x86_nxvm_product_ini_mode(const lib_u8 *value, lib_storage_medium_mode *out_mode)
-{
-    if (lib_text_compare((const char *)value, "direct") == 0) *out_mode = LIB_STORAGE_MEDIUM_DIRECT;
-    else if (lib_text_compare((const char *)value, "readonly") == 0) *out_mode = LIB_STORAGE_MEDIUM_READONLY;
-    else if (lib_text_compare((const char *)value, "overlay") == 0) *out_mode = LIB_STORAGE_MEDIUM_OVERLAY;
-    else return LIB_FALSE;
-    return LIB_TRUE;
-}
-
 static lib_bool x86_nxvm_product_ini_memory(const lib_u8 *value, lib_size *out_bytes)
 {
     lib_u64 kib = 0u;
@@ -123,8 +115,8 @@ static lib_bool x86_nxvm_product_ini_medium(x86_nxvm_product_request *request,
     modes = floppy ? request->floppy_mode : request->fixed_disk_mode;
     count = floppy ? &request->floppy_count : &request->fixed_disk_count;
     if (slot != *count || paths[slot][0] != '\0' || !x86_nxvm_product_ini_path(paths[slot],
-            X86_NXVM_PRODUCT_REQUEST_PATH_MAX, directory, path) || !x86_nxvm_product_ini_mode(mode,
-            &modes[slot])) return LIB_FALSE;
+            X86_NXVM_PRODUCT_REQUEST_PATH_MAX, directory, path) ||
+        !lib_storage_mode_parse((const char *)mode, LIB_FALSE, &modes[slot])) return LIB_FALSE;
     *count = slot + 1u;
     return LIB_TRUE;
 }
@@ -149,6 +141,7 @@ lib_status x86_nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *nam
     request.floppy_mode[1u] = LIB_STORAGE_MEDIUM_OVERLAY;
     request.fixed_disk_mode[0u] = LIB_STORAGE_MEDIUM_OVERLAY;
     request.fixed_disk_mode[1u] = LIB_STORAGE_MEDIUM_OVERLAY;
+    /* Only whole-line comments are legal. Disk names may contain # and ;. */
     cursor = document;
     while (cursor != LIB_NULL && *cursor != '\0') {
         lib_u8 *equals;
@@ -196,9 +189,7 @@ lib_status x86_nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *nam
 
 lib_status x86_nxvm_product_ini_load(const lib_u8 *path, x86_nxvm_product_request *out_request)
 {
-    void *bytes = LIB_NULL;
-    lib_size byte_count = 0u;
-    lib_u8 *document;
+    char *document;
     lib_u8 directory[X86_NXVM_PRODUCT_REQUEST_PATH_MAX];
     lib_u8 *slash;
     lib_status status;
@@ -206,18 +197,9 @@ lib_status x86_nxvm_product_ini_load(const lib_u8 *path, x86_nxvm_product_reques
     if (out_request == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_request = (x86_nxvm_product_request) {0};
     if (path == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = lib_storage_file_read_owned((const char *)path, X86_NXVM_PRODUCT_INI_MAX_BYTES, &bytes,
-        &byte_count);
-    if (status == LIB_STATUS_NO_MEMORY) return LIB_STATUS_NO_MEMORY;
+    status = lib_storage_file_read_text((const char *)path, X86_NXVM_PRODUCT_INI_MAX_BYTES, &document);
+    if (status == LIB_STATUS_INVALID_ARGUMENT || status == LIB_STATUS_NO_MEMORY) return status;
     if (status != LIB_STATUS_OK) return LIB_STATUS_INTERNAL_ERROR;
-    document = lib_allocate(byte_count + 1u);
-    if (document == LIB_NULL) {
-        lib_release(bytes);
-        return LIB_STATUS_NO_MEMORY;
-    }
-    lib_memory_copy(document, bytes, byte_count);
-    document[byte_count] = '\0';
-    lib_release(bytes);
     if (!x86_nxvm_product_ini_copy(directory, sizeof(directory), path)) {
         lib_release(document);
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -227,7 +209,7 @@ lib_status x86_nxvm_product_ini_load(const lib_u8 *path, x86_nxvm_product_reques
         (const lib_u8 *)".");
     else if (slash == directory) slash[1u] = '\0';
     else *slash = '\0';
-    status = x86_nxvm_product_ini_parse(directory, path, document, out_request);
+    status = x86_nxvm_product_ini_parse(directory, path, (lib_u8 *)document, out_request);
     lib_release(document);
     return status;
 }

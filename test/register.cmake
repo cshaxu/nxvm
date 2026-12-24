@@ -13,6 +13,9 @@ function(shared_check_test_links corpus links)
         set(outer "x86-|ibmpc-|core-|product-")
     elseif(corpus STREQUAL "x86-debug")
         set(outer "ibmpc-product|x86-nxvm-|x86-core-|core-")
+    elseif(corpus STREQUAL "app-utils")
+        string(REGEX REPLACE "(app-utils|app-utils-ini|kvm-types)([^a-z0-9_-]|$)" "\\2" links "${links}")
+        set(outer "x86-|ibmpc-|kvm-|core-")
     elseif(corpus STREQUAL "ibmpc-product")
         set(outer "x86-nxvm-|x86-core-|core-")
     elseif(corpus STREQUAL "x86-nxvm")
@@ -33,7 +36,7 @@ function(shared_check_test_links corpus links)
     endif()
 endfunction()
 
-# The portable verifier knows only the five exchange packages.
+# The portable verifier knows only the six exchange packages.
 # Extend its exact owner and class checks to the local CPU and board suites.
 function(shared_verify_test_registration corpus)
     if(NOT corpus MATCHES "^x86-(core-(base|soft|whp)|nxvm)$")

@@ -157,7 +157,7 @@ target_link_libraries(x86-nxvm-product-exact PRIVATE types)
 
 add_library(x86-nxvm-product STATIC product/extensions.c product/factory.c product/ini.c product/startup.c)
 target_include_directories(x86-nxvm-product PUBLIC ${X86_NXVM_SOURCE_ROOT})
-target_link_libraries(x86-nxvm-product PUBLIC x86-nxvm-machine ibmpc-product emulator-product types storage base)
+target_link_libraries(x86-nxvm-product PUBLIC x86-nxvm-machine ibmpc-product emulator-product types storage base PRIVATE ibmpc-product-floppy)
 
 add_custom_target(x86-nxvm-verify
     COMMAND "${CMAKE_COMMAND}" -DCORPUS_ROOT=${CMAKE_CURRENT_SOURCE_DIR}

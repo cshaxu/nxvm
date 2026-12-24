@@ -183,6 +183,15 @@ lib_i32 main(void)
         if (extensions.command.submit(extensions.command.context, LIB_NULL,
                 EMULATOR_SESSION_MACHINE_STOPPED, "info", &arguments, &result)) return 11;
     }
+    if (!extensions.command.submit(extensions.command.context, LIB_NULL,
+            EMULATOR_SESSION_MACHINE_STOPPED, "FlOpPy",
+            &(emulator_product_monitor_arguments){0}, &result) ||
+        !result.arm_prompt || lib_text_compare(result.text,
+            "Usage: floppy insert <readonly|direct|overlay> <image> | floppy eject\r\n")) return 14;
+    if (!extensions.command.submit(extensions.command.context, LIB_NULL,
+            EMULATOR_SESSION_MACHINE_RUNNING, "floppy",
+            &(emulator_product_monitor_arguments){0}, &result) ||
+        lib_text_compare(result.text, "Cannot change floppy media now.\r\n")) return 15;
     const lib_u32 before = releases;
     reject_release = LIB_TRUE;
     if (machine.composition.destroy(machine.composition.machine) != LIB_STATUS_IO_ERROR ||
