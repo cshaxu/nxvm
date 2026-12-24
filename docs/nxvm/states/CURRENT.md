@@ -96,7 +96,24 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 
 ## Active packet
 
-None.
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M5 T612 S2 after [S1](../history/M5-T612-frames.md). Latest numeric task closed, no active NXVM packet. |
+| Admission And Approval | Owner requests another exact ten-tree import under the latest T and allows only required references, types, extension fields and build names in x86-nxvm. |
+| Objective | Correct stale shared input, frame, product and shutdown bindings by synchronizing the same ten trees and their consumers. |
+| Non-goals | No CPU implementation changes, architecture split, guest behavior changes, Linux builds or RunOS task resumption. |
+| Reference Baseline | NXVM f6e3388b41 and pin 61d562fa. SoftPC main 2b1cf60856d138c3b554dcbcc808fd16bea9c6ee including ibmpc-product. |
+| Candidate Proposal | [S1 scope](../history/M5-T612-frames.md) and [name alignment only](../proposals/m5-public-component-boundaries.md). |
+| Files And ABI Surface | P1 admission, Shared P2 exact import, NXVM P3 pin, Shared and NXVM build and receiver updates, MyNES, MyRaidenII and runos receiver and Windows asset commits by owner. NXVM evidence last. |
+| Applicable Rules | All product guides, Current, source policies, architecture, coding, UI, contributing, NXVM queue and roadmap, shared [execution](../../rules/EXECUTION.md), architecture, coding and documentation rules. |
+| Verification | Ten Git trees, manifest coverage, unchanged CPU implementations, scoped diff, canonical Windows Large build, test, delivery and actual remote. Use current committed RunOS S17 P3. |
+| Expected Markers | 408 entries, 398 manifest hashes, standalone and global gates, seven products with 17 variants plus RunOS preview. |
+| Asset Needs | Existing authorized Windows inputs and stable caches only. Use canonical run directories, no guest disk edits or extra captures. |
+| Reporting Requirements | Record change review, failures, skipped items, hashes, cleanup and remote proof. |
+| Stop Conditions | Dirty import trees, unrelated edits, gate regression, missing required inputs or changes beyond approved consumer adaptation. |
+| Exit Criteria | Exact shared identity, affected matrix and documentation verified, delivery reconciled, owner review. |
+| Original Owner Request | Audit and import the ten SoftPC trees unmodified. Keep other shared components unchanged except explicitly approved x86-nxvm bindings and the two WHP integration sync renames with manifest. |
+| Similar-Issue Sweep | Inspect all App and fixture consumers, target declarations, package ownership, manifests, includes and name gates. |
 
 ## Status
 
