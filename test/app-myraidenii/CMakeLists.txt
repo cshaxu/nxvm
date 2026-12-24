@@ -23,7 +23,7 @@ else()
     add_compile_options(-UNDEBUG -Wall -Wextra -Wpedantic -Werror)
 endif()
 
-function(myraidenii_register_unit target source owner name)
+function(app_myraidenii_test_register_unit target source owner name)
     add_executable(${target} ${source})
     target_link_libraries(${target} PRIVATE ${owner})
     if(TARGET build-unit-tests)
