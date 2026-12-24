@@ -101,28 +101,7 @@ verification required. Closed by this documentation change only.
 M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. [T31 host optical](../history/M2-T31-optical.md) closed after 5e99b81ac6. [T32 SVGA](../history/M2-T32-svga.md) closed after [S6](../history/M2-T32-svga.md#s6-acceptance-and-eight-area-review) at technical baseline 0d39a3833f.
 [T33 shared optical controllers](../history/M2-T33-storage.md) closed after 9aec230184.
 
-## Active packet
-
-### M2 T34 S1 Firmware and controller inventory
-
-| Field | Brief |
-| --- | --- |
-| Identifier Mode | New after T33 at af53a52787. |
-| Admission And Approval | Owner approved continuous delivery and one joint acceptance after code completion. |
-| Objective | Keep optical identity through POST, boot, reset and native takeover. |
-| Non-goals | No Vista installation, host disk projection, persistent disk changes, Linux or frozen tree edits. |
-| Reference Baseline | T31 media observations and T33 release. |
-| Candidate Proposal | [Boot contract](../proposals/m2-optical-boot.md#acceptance). |
-| Files And ABI Surface | RunOS Product, Board, storage, firmware, tests and local provisioning. |
-| Applicable Rules | RunOS guide and reading set, architecture, coding, performance, media, execution and documentation rules. |
-| Verification | Joint Windows Large on affected builds, units and publication with RunOS integrations only, NT5 Overlay and Vista boot. |
-| Expected Markers | Ordered drives and stable bus identity through Setup. |
-| Asset Needs | Five disks unchanged, local host optical media, 275 GiB free minimum. |
-| Reporting Requirements | Eight areas, sizes, timings, coverage, release and remote. |
-| Stop Conditions | Unsafe ownership, lost proof, unexplained regression, missing publication or cleanup. |
-| Exit Criteria | Prove each transport and document limits. |
-| Original Owner Request | Complete T34 autonomously with one combined acceptance. |
-| Similar-Issue Sweep | Trace all transports through reset, partial setup, removal, DMA, IRQ and shutdown. |
+[T34 optical boot](../history/M2-T34-boot.md) closed after d5da57c696. No active T.
 
 ## Earlier deliveries
 
@@ -898,7 +877,7 @@ order after the preceding exit. No change to acceptance, product,
 preview or ABI. Four documentation gates and RunOS checks.
 
 M1 Td S4 closed after P1 2df270fc2. Audited the seven side-session
-drafts against T12 S8, the [queue](QUEUE.md#m1-candidates-after-t12)
+drafts against T12 S8, the [queue](QUEUE.md#m1-implementation-record)
 and shared governance. Restored the missing T12 task row. The four
 [performance candidates](../history/M1-T16-display-proposal.md#candidate-sequence)
 precede the original five. Labels are provisional. Manual admission applied at that time. No implementation, ABI, guest media or preview change.

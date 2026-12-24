@@ -44,27 +44,31 @@ is separate from the 17 formal artifacts. Keep the task audit at T closure.
 
 Only use trusted media. The guest can automatically run software from any
 host optical drive, including a DVD mounted after startup. No ISO path
-or extra INI key is needed. Guest Windows assigns its own letters.
+is needed. Select the controller before starting RunOS. Guest Windows assigns its own letters.
 
-* With default ACPI and a VHD carrying the 55 AA boot signature,
-  Windows virtual/SCSI DVDs use up to seven AMD PCscsi targets at launch.
-  Other non-USB drives use the two secondary IDE positions. On DVD-only
-  launch or without that signature, the first two optical drives use IDE
-  for firmware boot. The signature alone cannot guarantee a bootable OS.
-  Fixed positions remain reserved by letter until exit, even if empty.
-* A PCI OHCI controller provides eight optical USB ports. USB optical
-  drives, overflow and newly mounted DVDs at other letters use bulk-only
-  USB storage. Allow for Windows driver installation on first connection.
-  Host optical discovery runs every 500 ms of active guest time.
-* New letters after launch use USB until restart.
-  The guest sees a RunOS DVD-ROM. Neither the original adapter nor vendor
-  commands are passed through. No physical USB drive was available to
-  qualify. Without ACPI only the two startup IDE positions are available.
+* Configure [machine] scsi_controller explicitly in every INI. Use
+  pcscsi for Windows 2000 SP2 and XP SP3, lsi for Vista and Windows 7
+  x86 Setup. Neither disk contents nor filenames choose the hardware.
+  A missing INI cannot choose a controller for attached SCSI media.
+* With ACPI, up to seven Windows virtual/SCSI DVDs use the selected
+  controller. Other non-USB drives and SCSI overflow use two secondary
+  ATAPI positions. OHCI handles USB drives and remaining overflow
+  on eight ports. Without ACPI only two startup ATAPI positions exist.
+* Optical changes are sampled every 500 ms of active guest time.
+  A fixed target retains its position across media removal. A new
+  device without a reserved slot appears via USB until the next launch.
+  Changes shorter than a scan may coalesce. Guest PnP takes additional
+  time. An emulated DVD-ROM exposes data sectors, not vendor commands.
+  Host-mounted images do not prove physical USB hardware compatibility.
 * The host owns mounting. Guest eject is local. No CD-ROM letter C,
   raw host hard disk, arbitrary USB device or writable optical target.
 
-For DVD-only boot use an empty fixed_disk0 value. With a bootable VHD
-the normal firmware order still applies. Keep stock boot prompts.
+For DVD-only boot use an empty fixed_disk0 value. The optional default
+boot_sequence=usb,cdrom,fdd,hdd ranks non-optical USB, all optical
+devices, floppy and fixed disk respectively. Supply all four names
+exactly once. The first and third classes are currently empty. SeaBIOS
+retains the original media prompt. Press a key to boot Windows Setup
+or let it expire. Put hdd first to prefer an installed system.
 The read-only target supports single data tracks, 2048-byte blocks,
 PIO and bus-master DMA, up to 1 MiB per read command. No audio tracks,
 writing or physical tray control. Memory is 1 GiB. For the diskless
@@ -89,6 +93,10 @@ fixed_disk0 or missing INI boots without a disk. For the [local samples](etc/ope
 VHD using an unquoted UTF-8 path, absolute or relative to runos.exe.
 
 ```ini
+[machine]
+scsi_controller=pcscsi
+boot_sequence=usb,cdrom,fdd,hdd
+
 [media]
 fixed_disk0=media\win2k_installed.vhd
 fixed_disk0_mode=overlay
@@ -100,7 +108,7 @@ cascaded PIC, local and I/O APIC and a drive-less SMC floppy controller
 (IRQ6 and DMA2). The guest chooses its interrupt path. RunOS requires
 native local APIC support and never guesses the OS from the filename.
 
-Omit [machine] for normal use. The optional acpi=off setting in that
+The optional acpi=off setting in the [machine]
 section disables ACPI tables and power management only. It does not
 remove APIC or change the floppy controller. The installed XP guest
 requires ACPI. Keep the default when changing disks.
@@ -120,7 +128,7 @@ mounting the disk in Windows.
 In a Windows console, type directly into the guest. On DOS 5.00 press Enter
 at the date and time prompts. At C> try **ver**, **cls** and **dir**.
 In Overlay try **echo runos64>runos.txt** and **type runos.txt**.
-Without a disk expect No bootable device.
+Without a disk or bootable optical media expect No bootable device.
 
 Use **Ctrl+Alt+F** in Window to toggle fullscreen.
 To start in fullscreen, add the following section to runos.ini.
@@ -202,6 +210,10 @@ The current local ACPI samples already have RunVBE installed. Put it beside runo
 firmware files. In the adjacent runos.ini use
 
 ```ini
+[machine]
+scsi_controller=pcscsi
+boot_sequence=usb,cdrom,fdd,hdd
+
 [media]
 fixed_disk0=win2k_installed.vhd
 fixed_disk0_mode=overlay

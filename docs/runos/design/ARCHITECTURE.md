@@ -194,19 +194,26 @@ only inside the guest. Validate the layout on original media before
 documenting it as supported. Never infer installation from booting
 a prepared system or ask the host to mount an active guest disk.
 
-T31 configures 1 GiB of RAM. With ACPI and a signed first sector
-(55 AA at byte 510), Windows virtual/SCSI optical targets use PCI slot
-6 INTA on IRQ5, up to seven targets on a narrow Am53C974 bus. The board
-services direct DMA through PCI and shares MMC with IDE and USB.
-Two IDE positions serve other non-USB drives and SCSI overflow.
-Without a signed sector or without ACPI, the first two optical letters
-use IDE for stock firmware access. No filesystem or OS detection.
+T34 retains 1 GiB. Windows virtual/SCSI optical targets use slot 6
+INTA on IRQ5. Product requires scsi_controller in the INI. Select
+Am53C974 (pcscsi) or Fusion MPT 53C1030 (lsi) before POST. Both
+support targets 0 through 6, one LUN each. Board owns PCI mapping,
+IRQ and checked RAM transfers. Queue DMA after the current CPU access.
+Only OHCI and MPT can DMA into ordinary E-segment RAM for the
+firmware's queues and replies. F-segment remains excluded.
+Use the pinned Debian 256 KiB SeaBIOS at reset, with its high alias
+and low shadow, and unchanged VGA image. Supply fw_cfg bootorder
+paths for occupied fixed positions and potential USB ports. Firmware
+matches currently present targets during POST and again after reset.
+Media signatures, operating system and boot order cannot change buses.
+Secondary IDE serves two other non-USB drives or SCSI overflow. With
+ACPI off, expose only two launch-time optical drives on IDE.
 ACPI slot 5 INTA maps OHCI to IRQ10. The executor owns root port
 changes, control and bulk lists and done queue DMA. USB optical devices
 and additional host discs use eight virtual full-speed ports. The shared
 MMC command engine owns per-disc sense, locking and local unload.
 The optional x86-nxvm optical chip target owns that engine, the ATAPI
-task file, PCscsi registers, OHCI and USB bulk-only transport. Storage
+task file, PCscsi, MPT SPI, OHCI and USB bulk-only transport. Storage
 owns the read-only Windows handles and lends sector providers. Board
 binds drive identities, PCI functions, IRQs and RAM transfers, including
 IRQ15 and secondary IDE DMA through the existing PRD path. Disconnect

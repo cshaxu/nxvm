@@ -13,4 +13,4 @@
 [M2 T31 host optical media](m2-optical.md) closed. [Shared SVGA device and VBE BIOS](../history/M2-T32-svga.md) closed as T32.
 
 [Shared optical devices and storage controllers](../history/M2-T33-storage.md) closed as T33.
-Next is [transparent optical boot and handoff](m2-optical-boot.md) before Vista installation.
+[Transparent optical boot and handoff](../history/M2-T34-boot.md) closed as T34. Next is Vista installation.

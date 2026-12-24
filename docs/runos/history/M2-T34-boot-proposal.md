@@ -1,9 +1,6 @@
 # M2 transparent optical boot and handoff
 
-Queue after [shared storage controllers](../history/M2-T33-storage.md) and before Vista installation.
-Allocate the T at admission. Keep [T31 evidence](../history/M2-T31-optical.md)
-and the current [user contract](../README.md#host-optical-drives) distinct
-from the following targets.
+Original proposal archived at [T34 acceptance](M2-T34-boot.md). S5 superseded the fixed AMD choice with explicit pre-POST controller selection. Keep the [current contract](../README.md#host-optical-drives).
 
 ## Boot contract
 

@@ -136,15 +136,13 @@ Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T
 
 [T32](../history/M2-T32-svga.md) closed after [S6](../history/M2-T32-svga.md#s6-acceptance-and-eight-area-review).
 The ordered [M2 roadmap](../design/ROADMAP.md#m2--vista-and-windows-7)
-continues with optical boot and Vista installation.
+continues with Vista installation.
 
 [SVGA delivery](../history/M2-T32-svga.md) and [proposal](../history/M2-T32-svga-proposal.md).
 
 [T33 shared optical devices](../history/M2-T33-storage.md) closed.
 
-## M2 active task
-
-T34 [Transparent optical boot and handoff](../proposals/m2-optical-boot.md) after shared storage. Implement `boot_sequence` and preserve ATAPI, AMD PCscsi and OHCI device identity from POST through native driver takeover, independent of VHD state. Follow the remaining roadmap in order.
+[T34 optical boot](../history/M2-T34-boot.md) closed.
 
 ## Later work
 
