@@ -205,3 +205,33 @@ its dispatch entries from paths, without a second legacy case branch.
 No new dependency or test invocation. Retain separate WHP and observable
 contracts. S5 remains open for application names, helpers and verification.
 Recheck the VBE helper with its RunOS consumer before cutover.
+
+### S5 App targets and final audit
+
+P14–P18 c7b712d4ca through 412d09b193 migrated App test targets and
+local helpers. P19–P22 published 18 verified receivers through a834a021ab.
+RunOS idle, active record unchanged. Checked the 17 formal and one preview
+receivers, clean master and matching remote. Upstream pairs unchanged.
+
+1. No guest code changed. New names invalidated per-target LTO caches once.
+2. No C branch changes. Removed a duplicate PC scenario dispatch arm.
+3. App targets belong to the App, including fixtures. Keep both observable
+   CPU faults and both EGA profiles, which have distinct compile contracts.
+4. Removed duplicate conditions. No extra test process for the graph check.
+5. Checked the VBE and profile consumers. Run 58652c72 failed on the dynamic
+   profile call. Updated the computed command and verified both widths.
+6. The 1619 registrations retained their properties and arguments after name
+   translation except for the new header checker graph input. All 1453
+   Small selections correspond one to one. No integrations executed.
+7. Small run-b3a603fd-915d-4cc9-8dc4-05d78eab9eda passed in 395.456 s.
+   Replay exposed a floppy matrix lane difference. Repaired that selection
+   and checked all 1530 scheduled entries with zero task or lock differences.
+   Final run-a7bd0fb0-935e-4b73-801c-e0d19e6c1d08 passed in 102.594 s
+   including build 18.072 and tests 72.225. Direct strict matrix 393/393.
+8. All 181 App test object targets in x64 have the App test prefix.
+   Both compiler graphs passed path checks. Local helper scan found no
+   remaining owner mismatch. Wrong helper, foreign App target and path
+   negatives rejected. Keep public App selector IDs where independent
+   of the target. Profile-bound PC registrations keep their receiver IDs.
+
+S5 Small complete. Integration behavior remains an S18 obligation.
