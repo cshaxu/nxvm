@@ -60,3 +60,78 @@ The automatic desktop resolution missed the minimum. No SP2 claim.
 | Exit Criteria | Document actual install and independent boot. Keep unmet SP2 or display requirements explicit. |
 | Original Owner Request | 使用现有介质在获准的 15 GB 实验盘上实际安装 Vista，独立启动进入桌面。 |
 | Similar-Issue Sweep | Confirm LSI handoff, BIOS disk order, reboot, ACPI and no changes to the five existing disks. |
+
+## S2 Vista RTM RunVBE and RunGuest
+
+Admission 5ea32bf60b. Same visible host desktop, preview and hardware as
+S1. Only vista.vhd. Overlay first. PnPUtil imported the package but
+automatic selection left Standard VGA active. The compatible list included
+RunVBE. Select RunVBE Display Adapter explicitly in Device Manager after
+staging with `pnputil -a A:\runvbe.inf` in an elevated guest prompt.
+The local x86 package has no publisher signature. Confirmed its prompt
+in the guest. Place RunGuest.exe in the current user's Startup folder.
+No host driver, policy change, ISO or activation.
+
+The Overlay check compared both files with the guest floppy and confirmed
+the retired hint and 824x616 before and after maximizing. S1 disk hash
+unchanged. Installed in Direct and removed the floppy. On cold login the
+desktop followed a resize to 960x610. Vista Display Settings confirmed
+1280x649 at 32 bpp maximized. Restoring and resizing to 664x521 worked.
+
+Without resizing, the initial desktop could still be cropped. The login
+helper was running and the registry held 0x02090298 (664x521). Restarting
+the helper alone fixed the mode. Overlay instrumentation recorded one
+ChangeDisplaySettingsW failure (-1) at 12437 guest ms, still 800x600
+at 17562 ms. This establishes rejection, not a specific internal Windows
+cause. Retire the diagnostic package. On this transient login failure
+only, leave the existing stop, registry and mailslot waits armed for one
+two-second retry. A new message takes precedence. No periodic wakeups.
+
+P2 c8a6730c38. Patched Overlay boot fit 664x521 untouched, maximize and
+restore passed the 824x616 file and notification check. Replaced only
+RunGuest in Direct. Guest fc /b matched. Final helper SHA-256
+463268ae4cfc019996cc2bddffd60d01930267bdee011fdbd4df0b32829c937e.
+Standalone release kit rebuilt without check.exe. Unchanged driver SHA-256
+c2a7d0403648ed0ef66df3ac8bcd8a4c388248ab1c3c1c3fc3bbb172dd5dd474.
+
+Windows run-81dafb34-cf64-4f7b-8f8d-ec669c9724d2, scope from 8fa1052ed6,
+30 passed including all 21 RunOS integrations, 46.954 s including build
+11.303 s and tests 24.546 s. Preview fcf675975a35ed8dc9c445b326a34912f44186e8a193dc892180c4e5af37273f.
+Final published Overlay cold boot without floppy fit 664x521 automatically.
+Maximized Display Settings showed 1280x649x32. Restore and Start worked.
+Vista warned that some pinned items cannot fit at this height. Window
+close shut down cleanly, exit 0. No throughput or latency benchmark.
+Initial delivery review lacked staging. Corrected index and passed review
+without repeating tests.
+
+Quality review: the observed failure justifies bounded recovery. Only
+RunGuest owns login behavior. No duplicated resize path, public type,
+platform dependency or cross-layer change. One flag in the existing
+event loop, explained at use. No idle timer or added threads. Existing
+guest check for both files and mode, distinct from host tests. +12/-3 C
+lines, preview still 832921 bytes. Cleared 8325697 scratch bytes and
+verified empty slot. 279.02 GiB free. No frozen edits. Daily INI untouched.
+
+S2 closes the RTM add-on test only. T36 stays open for inbox display,
+recovery and SP2 qualification. No WDDM, Aero or other edition claim.
+
+### M2 T36 S2 Vista adaptive display
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S1 at 19b6dca264. |
+| Admission And Approval | Owner requests Vista drivers and automatic resolution on the visible desktop. |
+| Objective | Qualify RunVBE and RunGuest installation, resize and persistent login on Vista RTM x86. |
+| Non-goals | No SP2 claim, WDDM, other disk writes or activation. |
+| Reference Baseline | S1 inbox 800x600x32 and T612 S3 preview. |
+| Candidate Proposal | [Vista installation](../states/QUEUE.md). |
+| Files And ABI Surface | RunOS guest package and evidence. P1 admission, corrections if necessary, then results. No host ABI planned. |
+| Applicable Rules | Guide reading set, execution, documentation, architecture, coding, source policy and display firmware gates. |
+| Verification | Overlay first. Verify driver, Startup helper, arbitrary resize, maximize, restore, shutdown and persistent cold boot. Reuse unchanged product gates. |
+| Expected Markers | Real guest mode tracks committed window size and verified package files. |
+| Asset Needs | Only the approved Vista disk, add-on floppy and 275 GiB free on O. |
+| Reporting Requirements | Screens, mode dimensions, delays, build scope and limitations. |
+| Stop Conditions | Unapproved media, space, unknown driver origin or data loss risk. |
+| Exit Criteria | Record actual compatibility and remaining display limits. |
+| Original Owner Request | 继续啊 搞定驱动 自动分辨率 这些 |
+| Similar-Issue Sweep | Check notification permissions, session login and standard VGA fallback. |
