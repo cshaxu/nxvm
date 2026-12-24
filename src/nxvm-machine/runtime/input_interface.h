@@ -28,8 +28,8 @@ typedef struct nxvm_machine_runtime_config {
     nxvm_machine_runtime_floppy_format floppy_format;
     lib_i32 create_fdd;
     lib_u16 create_hdd_cylinders;
-    x86_core_cpu_profile cpu_profile;
-    x86_fpu_profile fpu_profile;
+    x86_core_base_cpu_profile cpu_profile;
+    x86_core_base_fpu_profile fpu_profile;
 } nxvm_machine_runtime_config;
 
 typedef struct nxvm_machine_runtime_asset_bytes {

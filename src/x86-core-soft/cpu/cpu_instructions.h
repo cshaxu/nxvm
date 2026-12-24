@@ -80,19 +80,19 @@ lib_bool x86_core_cpu_emulation_condition(lib_u32 flags, lib_u8 condition);
 
 /* Architectural masks only: provider/internal failures are not fault pairs. */
 static inline lib_bool cpu_exception_requires_double_fault(
-    x86_core_cpu_profile profile, lib_u32 first, lib_u32 second)
+    x86_core_base_cpu_profile profile, lib_u32 first, lib_u32 second)
 {
-    const lib_u32 contributory = VCPUINS_EXCEPT_DE | VCPUINS_EXCEPT_TS |
-        VCPUINS_EXCEPT_NP | VCPUINS_EXCEPT_SS | VCPUINS_EXCEPT_GP;
-    const lib_u32 later_contributory = contributory | VCPUINS_EXCEPT_09;
+    const lib_u32 contributory = X86_CORE_BASE_VCPUINS_EXCEPT_DE | X86_CORE_BASE_VCPUINS_EXCEPT_TS |
+        X86_CORE_BASE_VCPUINS_EXCEPT_NP | X86_CORE_BASE_VCPUINS_EXCEPT_SS | X86_CORE_BASE_VCPUINS_EXCEPT_GP;
+    const lib_u32 later_contributory = contributory | X86_CORE_BASE_VCPUINS_EXCEPT_09;
 
     if (!cpu_profile_has_protected_architecture(profile)) return LIB_FALSE;
-    if (profile == X86_CORE_CPU_PROFILE_80286)
+    if (profile == X86_CORE_BASE_CPU_PROFILE_80286)
         return (first & contributory) != 0u;
     return ((first & later_contributory) != 0u &&
             (second & later_contributory) != 0u) ||
-        (first == VCPUINS_EXCEPT_PF &&
-            ((second & later_contributory) != 0u || second == VCPUINS_EXCEPT_PF));
+        (first == X86_CORE_BASE_VCPUINS_EXCEPT_PF &&
+            ((second & later_contributory) != 0u || second == X86_CORE_BASE_VCPUINS_EXCEPT_PF));
 }
 
 typedef struct {
@@ -206,7 +206,7 @@ typedef struct {
      * recorded stack accesses. This is executor bookkeeping for CPU debug
      * breakpoints, not the copied debugger-observation limit. */
     t_cpuins_data_memory mem[X86_CORE_CPU_INSTRUCTION_MEMORY_ACCESS_CAPACITY];
-    lib_u64 memory_values[X86_CORE_CPU_DEBUG_MEMORY_ACCESS_CAPACITY];
+    lib_u64 memory_values[X86_CORE_BASE_CPU_DEBUG_MEMORY_ACCESS_CAPACITY];
 } t_cpuins_data;
 
 typedef struct t_cpuins t_cpuins;
@@ -252,10 +252,10 @@ typedef struct cpu_tlb_entry {
 } cpu_tlb_entry;
 
 /* One composition-owned executor context names the existing CPU and decoder. */
-struct x86_core_cpu_execution_context {
+struct x86_core_base_machine_cpu_execution_context {
     t_cpu *cpu;
     t_cpuins *instructions;
-    x86_core_cpu_instruction_timing instruction_timing;
+    x86_core_base_cpu_instruction_timing instruction_timing;
     x86_core_cpu_timing_result timing_result;
     /* Completed facts survive asynchronous decoder reuse until the next round. */
     x86_core_cpu_instruction_observation completed_observation;
@@ -291,7 +291,7 @@ struct x86_core_cpu_execution_context {
     lib_bool smm_active;
     lib_bool smi_asserted;
     lib_bool smi_pending;
-    x86_core_cpu_special_cycle special_cycle;
+    x86_core_base_cpu_special_cycle special_cycle;
     lib_bool stop_clock_asserted;
     lib_bool stop_granted;
     lib_bool clock_running;
@@ -337,11 +337,11 @@ struct x86_core_cpu_execution_context {
      * architectural, transaction, trace, or diagnostic publication. */
     lib_u8 preview_mode;
     /* Lexical preview borrows its execution owner only for cache/TLB reads. */
-    const x86_core_cpu_execution_context *preview_memory_source;
+    const x86_core_base_machine_cpu_execution_context *preview_memory_source;
     /* NEC hardware permits MD restoration only between BRKEM and RETEM. */
     lib_bool nec_md_write_enabled;
     t_cpu instruction_task_checkpoint;
-    x86_core_cpu_profile primary_opcode_profile;
+    x86_core_base_cpu_profile primary_opcode_profile;
     lib_bool primary_opcode_traits_valid;
     lib_u8 primary_opcode_traits[256];
     cpu_tlb_entry tlb[X86_CPU_TLB_SETS][X86_CPU_TLB_WAYS];
@@ -351,7 +351,7 @@ struct x86_core_cpu_execution_context {
     lib_u8 cache_lru[X86_CPU_CACHE_SETS];
     lib_u32 cache_fill[X86_CPU_CACHE_LINE_DWORDS];
     lib_u32 cache_read[X86_CPU_CACHE_LINE_DWORDS];
-    x86_core_cpu_memory_access_provenance memory_access_provenance;
+    x86_core_base_cpu_memory_access_provenance memory_access_provenance;
     lib_u32 prefetch_linear;
     lib_u32 prefetch_expected_linear;
     lib_u8 prefetch_bytes[15];
@@ -362,59 +362,59 @@ struct x86_core_cpu_execution_context {
     lib_u8 prefetch_reservation_valid;
     lib_u32 prefetch_reservation_linear;
     lib_u8 prefetch_reservation_count;
-    x86_core_cpu_profile cpu_profile;
-    x86_fpu_profile fpu_profile;
+    x86_core_base_cpu_profile cpu_profile;
+    x86_core_base_fpu_profile fpu_profile;
     lib_u8 cpu_80386_cr_mov_ignores_mod;
-    x86_core_cpu_protected_data_reload_policy protected_data_reload_policy;
-    x86_fpu *fpu;
+    x86_core_base_cpu_protected_data_reload_policy protected_data_reload_policy;
+    x86_core_base_machine_fpu *fpu;
 };
 
 /* An explicit UMOV operand selects the ordinary bus while instruction
  * bytes and other accesses in the same handler use management space. */
-#define AMD_SMM_NORMAL_DATA ((x86_core_cpu_memory_access_provenance)0x40u)
+#define AMD_SMM_NORMAL_DATA ((x86_core_base_cpu_memory_access_provenance)0x40u)
 
-static inline x86_core_cpu_memory_access_provenance x86_core_cpu_effective_memory_provenance(
-    const x86_core_cpu_execution_context *context,
-    x86_core_cpu_memory_access_provenance provenance)
+static inline x86_core_base_cpu_memory_access_provenance x86_core_cpu_effective_memory_provenance(
+    const x86_core_base_machine_cpu_execution_context *context,
+    x86_core_base_cpu_memory_access_provenance provenance)
 {
-    if (!context->smm_active || context->cpu_profile != X86_CORE_CPU_PROFILE_AM386SXLV)
+    if (!context->smm_active || context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_AM386SXLV)
         return provenance;
-    return provenance == AMD_SMM_NORMAL_DATA ? X86_CORE_CPU_MEMORY_ACCESS_DATA :
-        provenance | X86_CORE_CPU_MEMORY_ACCESS_SMM;
+    return provenance == AMD_SMM_NORMAL_DATA ? X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA :
+        provenance | X86_CORE_BASE_CPU_MEMORY_ACCESS_SMM;
 }
 
 void x86_core_cpu_execution_context_initialize(
-    x86_core_cpu_execution_context *context, t_cpu *cpu,
+    x86_core_base_machine_cpu_execution_context *context, t_cpu *cpu,
     t_cpuins *instructions, const x86_core_cpu_bus_provider *bus,
     void *bus_context);
 lib_u8 x86_core_cpu_execution_load_segment(
-    x86_core_cpu_execution_context *context, t_cpu_data_sreg *rsreg,
+    x86_core_base_machine_cpu_execution_context *context, t_cpu_data_sreg *rsreg,
     lib_u16 selector);
 lib_u8 x86_core_cpu_execution_read_linear(
-    x86_core_cpu_execution_context *context, lib_u32 linear,
+    x86_core_base_machine_cpu_execution_context *context, lib_u32 linear,
     lib_uptr rdata, lib_u8 byte);
 lib_u8 x86_core_cpu_execution_write_linear(
-    x86_core_cpu_execution_context *context, lib_u32 linear,
+    x86_core_base_machine_cpu_execution_context *context, lib_u32 linear,
     lib_uptr rdata, lib_u8 byte);
 void x86_core_cpu_execution_reset(
-    x86_core_cpu_execution_context *context);
+    x86_core_base_machine_cpu_execution_context *context);
 void x86_core_cpu_execution_invalidate_tlb(
-    x86_core_cpu_execution_context *context);
-static inline lib_bool x86_core_cpu_instruction_is_prefix(lib_u8 opcode, x86_core_cpu_profile profile)
+    x86_core_base_machine_cpu_execution_context *context);
+static inline lib_bool x86_core_cpu_instruction_is_prefix(lib_u8 opcode, x86_core_base_cpu_profile profile)
 {
     return x86_core_base_cpu_decode_prefix(opcode, cpu_profile_has_32bit_architecture(profile),
-        profile == X86_CORE_CPU_PROFILE_V30);
+        profile == X86_CORE_BASE_CPU_PROFILE_V30);
 }
 lib_u32 x86_core_cpu_instruction_prefix_count(
-    const x86_core_cpu_execution_context *context, const t_cpuins_data *data);
+    const x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data);
 lib_bool x86_core_cpu_instruction_has_lock_prefix(const t_cpuins_data *data,
     lib_u32 prefixes);
-void x86_core_cpu_bus_complete_memory_lock(x86_core_cpu_execution_context *context,
+void x86_core_cpu_bus_complete_memory_lock(x86_core_base_machine_cpu_execution_context *context,
     lib_bool commit);
 /* One repeat identity/phase owner for CPU-local nominal evaluators. Intel
  * callers pass the decoded prefix count; V30 keeps its NEC prefix identity. */
 void x86_core_cpu_source_timing_record_repeat(
-    x86_core_cpu_execution_context *context, const t_cpuins_data *data,
+    x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data,
     lib_u32 prefixes);
 
 

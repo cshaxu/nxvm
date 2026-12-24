@@ -3,16 +3,16 @@
 
 static lib_bool nxvm_hardware_test_board_at_reject_kbc_routes;
 
-static lib_status nxvm_hardware_test_board_at_kbc_route_install(x86_core_machine *machine,
-    const x86_core_machine_port_route *routes, lib_size count)
+static lib_status nxvm_hardware_test_board_at_kbc_route_install(x86_core_base_machine_context *machine,
+    const x86_core_base_machine_port_route *routes, lib_size count)
 {
     return nxvm_hardware_test_board_at_reject_kbc_routes ? LIB_STATUS_NO_MEMORY :
-        x86_core_machine_install_port_routes(machine, routes, count);
+        x86_core_base_machine_install_port_routes(machine, routes, count);
 }
 
-#define x86_core_machine_install_port_routes nxvm_hardware_test_board_at_kbc_route_install
+#define x86_core_base_machine_install_port_routes nxvm_hardware_test_board_at_kbc_route_install
 #include "nxvm-hardware/board-at/kbc.c"
-#undef x86_core_machine_install_port_routes
+#undef x86_core_base_machine_install_port_routes
 
 static lib_status nxvm_hardware_test_board_at_admit_byte(nxvm_hardware_chips_keyboard_device *keyboard, lib_u8 byte)
 {
@@ -93,7 +93,7 @@ static lib_status nxvm_hardware_test_board_at_kbc_existing_write(void *owner, li
 lib_bool nxvm_hardware_test_board_at_kbc_construction_rollback(void)
 {
     nxvm_hardware_board_at_kbc kbc = {0};
-    x86_core_machine *machine = nxvm_hardware_test_board_at_kbc_create_executor();
+    x86_core_base_machine_context *machine = nxvm_hardware_test_board_at_kbc_create_executor();
     lib_bool failed;
 
     nxvm_hardware_test_board_at_reject_kbc_routes = LIB_TRUE;
@@ -105,31 +105,31 @@ lib_bool nxvm_hardware_test_board_at_kbc_construction_rollback(void)
         nxvm_hardware_test_board_at_kbc_port_write(machine, 0x64u, 0xaau);
         failed |= nxvm_hardware_test_board_at_kbc_port_read(machine, 0x60u) != 0x55u;
     }
-    failed |= x86_core_machine_remove_port_routes(machine, &kbc) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_remove_port_routes(machine, &kbc) != LIB_STATUS_OK;
     nxvm_hardware_board_at_kbc_finalize(&kbc);
     nxvm_hardware_board_at_kbc_finalize(&kbc);
-    failed |= x86_core_machine_bus_read(machine, 0x60u, &(lib_u32){0u}) !=
+    failed |= x86_core_base_machine_bus_read(machine, 0x60u, &(lib_u32){0u}) !=
         LIB_STATUS_UNSUPPORTED;
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     machine = nxvm_hardware_test_board_at_kbc_create_executor();
     {
         lib_u8 marker = 0u;
-        const x86_core_machine_port_provider provider = {LIB_NULL, nxvm_hardware_test_board_at_kbc_existing_write};
+        const x86_core_base_machine_port_provider provider = {LIB_NULL, nxvm_hardware_test_board_at_kbc_existing_write};
 
-        failed |= x86_core_machine_install_port_provider(machine, 0x64u, 0x64u,
+        failed |= x86_core_base_machine_install_port_provider(machine, 0x64u, 0x64u,
             &provider, &marker) != LIB_STATUS_OK ||
             nxvm_hardware_board_at_kbc_initialize(&kbc, machine) != LIB_STATUS_INVALID_STATE ||
             !nxvm_hardware_test_board_at_kbc_unpublished(&kbc) ||
             nxvm_hardware_board_at_kbc_initialize(&kbc, machine) != LIB_STATUS_INVALID_STATE ||
             !nxvm_hardware_test_board_at_kbc_unpublished(&kbc) ||
-            x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-            x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-            x86_core_machine_bus_read(machine, 0x60u, &(lib_u32){0u}) != LIB_STATUS_UNSUPPORTED ||
-            x86_core_machine_bus_write(machine, 0x60u, 0u) != LIB_STATUS_UNSUPPORTED ||
-            x86_core_machine_bus_read(machine, 0x64u, &(lib_u32){0u}) != LIB_STATUS_UNSUPPORTED ||
-            x86_core_machine_bus_write(machine, 0x64u, 0u) != LIB_STATUS_OK || marker != 0x5au;
+            x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_bus_read(machine, 0x60u, &(lib_u32){0u}) != LIB_STATUS_UNSUPPORTED ||
+            x86_core_base_machine_bus_write(machine, 0x60u, 0u) != LIB_STATUS_UNSUPPORTED ||
+            x86_core_base_machine_bus_read(machine, 0x64u, &(lib_u32){0u}) != LIB_STATUS_UNSUPPORTED ||
+            x86_core_base_machine_bus_write(machine, 0x64u, 0u) != LIB_STATUS_OK || marker != 0x5au;
         nxvm_hardware_board_at_kbc_finalize(&kbc);
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }

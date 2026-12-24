@@ -18,7 +18,7 @@ typedef struct {
     nxvm_hardware_board_base_fdc_dma_request_operation dma_request_deassert;
     void *dma_request_owner;
     nxvm_hardware_board_base_pic_irq_source *irq_source;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     nxvm_hardware_board_base_fdc_config config;
     nxvm_hardware_board_base_fdc_terminal_observation_provider observation_provider;
     lib_u64 observation_sequence;
@@ -62,7 +62,7 @@ lib_status nxvm_hardware_board_base_fdc_connect(nxvm_hardware_board_base_fdc *fd
     nxvm_hardware_board_base_fdc_dma_request_operation dma_request_assert,
     nxvm_hardware_board_base_fdc_dma_request_operation dma_request_deassert,
     void *dma_request_owner, nxvm_hardware_board_base_pic_bus *pic_master, nxvm_hardware_board_base_pic_bus *pic_slave,
-    x86_core_machine *machine, const nxvm_hardware_board_base_fdc_config *config,
+    x86_core_base_machine_context *machine, const nxvm_hardware_board_base_fdc_config *config,
     const nxvm_hardware_board_base_fdc_terminal_observation_provider *observation_provider);
 const nxvm_hardware_board_base_dma_channel_provider *nxvm_hardware_board_base_fdc_dma_provider(void);
 lib_status nxvm_hardware_board_base_fdc_initialize(nxvm_hardware_board_base_fdc *fdc);

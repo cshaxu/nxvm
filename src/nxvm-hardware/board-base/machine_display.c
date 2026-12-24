@@ -6,9 +6,9 @@
 
 static lib_bool nxvm_hardware_board_base_display_accessible(const nxvm_hardware_board_base_state *board)
 {
-    x86_core_machine_lifecycle lifecycle;
-    return x86_core_machine_get_lifecycle(board->core, &lifecycle) == LIB_STATUS_OK &&
-        (lifecycle == X86_CORE_MACHINE_STOPPED || lifecycle == X86_CORE_MACHINE_PAUSED);
+    x86_core_base_machine_lifecycle lifecycle;
+    return x86_core_base_machine_get_lifecycle(board->core, &lifecycle) == LIB_STATUS_OK &&
+        (lifecycle == X86_CORE_BASE_MACHINE_STOPPED || lifecycle == X86_CORE_BASE_MACHINE_PAUSED);
 }
 
 /* Machine owner only, during device programming. Lend 64 KiB at
@@ -66,7 +66,7 @@ lib_status nxvm_hardware_board_base_configure_display(nxvm_hardware_board_base_s
 {
     lib_status status;
 
-    if (board == LIB_NULL || !x86_core_machine_configuration_is_open(board->core) ||
+    if (board == LIB_NULL || !x86_core_base_machine_configuration_is_open(board->core) ||
             board->display_configured) {
         return LIB_STATUS_INVALID_STATE;
     }

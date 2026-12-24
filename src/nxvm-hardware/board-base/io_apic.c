@@ -55,7 +55,7 @@ static void nxvm_hardware_board_base_refresh_level(struct nxvm_hardware_board_ba
         io->pending |= bit;
 }
 
-static lib_bool nxvm_hardware_board_base_take(void *owner, x86_core_machine_interrupt_message *message)
+static lib_bool nxvm_hardware_board_base_take(void *owner, x86_core_base_machine_interrupt_message *message)
 {
     struct nxvm_hardware_board_base_io_apic *io = owner;
     if (!io->pending) return LIB_FALSE;
@@ -64,7 +64,7 @@ static lib_bool nxvm_hardware_board_base_take(void *owner, x86_core_machine_inte
         if (!(io->pending & bit)) continue;
         nxvm_hardware_board_base_redirection *route = &io->pin[pin];
         io->pending &= ~bit;
-        *message = (x86_core_machine_interrupt_message){
+        *message = (x86_core_base_machine_interrupt_message){
             .vector = (lib_u8)route->low, .destination = (lib_u8)(route->high >> 24),
             .logical = (route->low & 0x800u) != 0u,
             .lowest_priority = (route->low & 0x100u) != 0u,
@@ -120,7 +120,7 @@ static lib_status nxvm_hardware_board_base_write_register(struct nxvm_hardware_b
 }
 
 static lib_status nxvm_hardware_board_base_query(void *owner, lib_u32 address, lib_uptr bytes,
-    x86_core_machine_memory_access access)
+    x86_core_base_machine_memory_access access)
 {
     (void)owner;
     (void)access;
@@ -172,26 +172,26 @@ lib_bool nxvm_hardware_board_base_io_apic_isolated(const struct nxvm_hardware_bo
     return io->isolated;
 }
 
-lib_status nxvm_hardware_board_base_io_apic_create(struct nxvm_hardware_board_base_io_apic **out, x86_core_machine *machine)
+lib_status nxvm_hardware_board_base_io_apic_create(struct nxvm_hardware_board_base_io_apic **out, x86_core_base_machine_context *machine)
 {
     struct nxvm_hardware_board_base_io_apic *io = lib_allocate_zero(1u, sizeof(*io));
     if (!io) return LIB_STATUS_NO_MEMORY;
     *out = io;
     nxvm_hardware_board_base_io_apic_reset(io);
-    const x86_core_machine_interrupt_source source = {io, nxvm_hardware_board_base_take, nxvm_hardware_board_base_eoi};
-    const x86_core_machine_port_route ports[] = {
+    const x86_core_base_machine_interrupt_source source = {io, nxvm_hardware_board_base_take, nxvm_hardware_board_base_eoi};
+    const x86_core_base_machine_port_route ports[] = {
         {0x22u, nxvm_hardware_board_base_imcr_read, nxvm_hardware_board_base_imcr_write, io, LIB_FALSE, 0u},
         {0x23u, nxvm_hardware_board_base_imcr_read, nxvm_hardware_board_base_imcr_write, io, LIB_FALSE, 0u}
     };
-    const x86_core_machine_memory_device_route route = {
+    const x86_core_base_machine_memory_device_route route = {
         .physical_start = 0xfec00000u, .bytes = 4096u,
         .callbacks = {nxvm_hardware_board_base_read_mmio, nxvm_hardware_board_base_write_mmio, nxvm_hardware_board_base_query},
-        .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY
+        .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY
     };
-    lib_status status = x86_core_machine_bind_interrupt_source(machine, &source);
+    lib_status status = x86_core_base_machine_bind_interrupt_source(machine, &source);
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_install_port_routes(machine, ports, 2u);
+        status = x86_core_base_machine_install_port_routes(machine, ports, 2u);
     if (status != LIB_STATUS_OK) return status;
-    return x86_core_machine_install_memory_device_routes(machine, &route, 1u,
+    return x86_core_base_machine_install_memory_device_routes(machine, &route, 1u,
         LIB_NULL, LIB_NULL, io);
 }

@@ -8,7 +8,7 @@
 #include "nxvm-hardware/board-base/rom_mapping_interface.h"
 
 static lib_status nxvm_hardware_board_base_external_pc_at_rom_configure(void *opaque,
-    x86_core_machine_firmware_context *firmware)
+    x86_core_base_machine_firmware_context *firmware)
 {
     const nxvm_hardware_board_base_external_pc_at_rom_context *context = opaque;
 
@@ -31,19 +31,19 @@ static lib_status nxvm_hardware_board_base_external_pc_at_rom_configure(void *op
 }
 
 static lib_status nxvm_hardware_board_base_external_pc_at_rom_reset(void *opaque,
-    x86_core_machine_firmware_context *firmware)
+    x86_core_base_machine_firmware_context *firmware)
 {
     (void)opaque;
     (void)firmware;
     return LIB_STATUS_OK;
 }
 
-static const x86_core_machine_firmware_provider nxvm_hardware_board_base_external_pc_at_rom = {
+static const x86_core_base_machine_firmware_provider nxvm_hardware_board_base_external_pc_at_rom = {
     nxvm_hardware_board_base_external_pc_at_rom_configure, nxvm_hardware_board_base_external_pc_at_rom_reset,
     LIB_NULL
 };
 
-const x86_core_machine_firmware_provider *nxvm_hardware_board_base_external_pc_at_rom_provider(void)
+const x86_core_base_machine_firmware_provider *nxvm_hardware_board_base_external_pc_at_rom_provider(void)
 {
     return &nxvm_hardware_board_base_external_pc_at_rom;
 }

@@ -81,7 +81,7 @@ target_include_directories(nxvm-hardware-board-support PUBLIC ${NXVM_SOURCE_ROOT
 target_link_libraries(nxvm-hardware-board-support PUBLIC lib-types x86-core-machine-api
     nxvm-hardware-chip-pit825x nxvm-hardware-chip-dma8237 nxvm-hardware-board-at)
 target_compile_definitions(nxvm-hardware-board-support PUBLIC
-    X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
+    X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
 
 set(nxvm_board_base_sources
     board-base/pic_bus.c board-base/io_apic.c
@@ -116,7 +116,7 @@ target_link_libraries(nxvm-hardware-board-base PUBLIC nxvm-hardware-board-suppor
     nxvm-hardware-chip-rtc146818 nxvm-hardware-board-at)
 target_link_libraries(nxvm-hardware-board-base PUBLIC x86-core-machine-api)
 target_compile_definitions(nxvm-hardware-board-base PUBLIC
-    X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
+    X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
 
 add_library(nxvm-hardware-board-base-observable STATIC EXCLUDE_FROM_ALL
     board-base/board_advance.c $<TARGET_OBJECTS:nxvm-hardware-board-objects>
@@ -126,7 +126,7 @@ target_link_libraries(nxvm-hardware-board-base-observable PUBLIC lib-types nxvm-
     nxvm-hardware-chip-dma8237 nxvm-hardware-chip-fdc8272 nxvm-hardware-chip-hdc nxvm-hardware-chip-video
     nxvm-hardware-chip-rtc146818 nxvm-hardware-board-at)
 target_link_libraries(nxvm-hardware-board-base-observable PUBLIC x86-core-machine-observable)
-target_compile_definitions(nxvm-hardware-board-base-observable PUBLIC X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=1)
+target_compile_definitions(nxvm-hardware-board-base-observable PUBLIC X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED=1)
 
 option(NXVM_HARDWARE_ADAPTER "Build KVM input and display conversion" ON)
 if(NXVM_HARDWARE_ADAPTER)

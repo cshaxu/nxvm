@@ -1,6 +1,6 @@
 #include "x86-core-base/executor_interface.h"
 
-lib_bool x86_core_region_valid(const x86_core_region *region)
+lib_bool x86_core_base_region_valid(const x86_core_base_region *region)
 {
     return region != LIB_NULL && region->bytes != 0u &&
         (region->backing != 0u || !region->writable) &&
@@ -10,7 +10,7 @@ lib_bool x86_core_region_valid(const x86_core_region *region)
         region->bytes - 1u <= LIB_UPTR_MAX - region->backing;
 }
 
-lib_bool x86_core_plan_valid(const x86_core_plan *plan)
+lib_bool x86_core_base_plan_valid(const x86_core_base_plan *plan)
 {
     if (plan == LIB_NULL || plan->memory == LIB_NULL || plan->ticks_per_second == 0u ||
         plan->cs_base > LIB_UINT32_MAX - plan->ip)

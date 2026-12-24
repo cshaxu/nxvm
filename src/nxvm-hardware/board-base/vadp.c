@@ -20,7 +20,7 @@ static void nxvm_hardware_board_base_video_refresh_interrupt(nxvm_hardware_board
     nxvm_hardware_board_base_video_drive_interrupt(adapter, observation.vertical_interrupt);
 }
 
-lib_status nxvm_hardware_board_base_vadp_create(x86_core_machine *machine, nxvm_hardware_board_base_vadp **out_adapter)
+lib_status nxvm_hardware_board_base_vadp_create(x86_core_base_machine_context *machine, nxvm_hardware_board_base_vadp **out_adapter)
 {
     nxvm_hardware_board_base_vadp *adapter;
     lib_status status;
@@ -185,11 +185,11 @@ static lib_status nxvm_hardware_board_base_video_write(void *context, lib_u16 ad
     return status;
 }
 
-static lib_size nxvm_hardware_board_base_append_ports(x86_core_machine_port_route *routes, lib_size offset,
+static lib_size nxvm_hardware_board_base_append_ports(x86_core_base_machine_port_route *routes, lib_size offset,
     const nxvm_hardware_board_base_video_port_route *ports, lib_size count, nxvm_hardware_board_base_vadp *adapter)
 {
     for (lib_size index = 0u; index < count; ++index) {
-        routes[offset + index] = (x86_core_machine_port_route) {
+        routes[offset + index] = (x86_core_base_machine_port_route) {
             .address = ports[index].address,
             .read = ports[index].write ? LIB_NULL : nxvm_hardware_board_base_video_read,
             .write = ports[index].write ? nxvm_hardware_board_base_video_write : LIB_NULL,
@@ -214,12 +214,12 @@ static lib_status nxvm_hardware_board_base_cga_write(void *context, lib_u32 addr
 }
 
 static lib_status nxvm_hardware_board_base_cga_query(void *context, lib_u32 address,
-    lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
-    if (access != X86_CORE_MACHINE_MEMORY_ACCESS_READ &&
-        access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) return LIB_STATUS_UNSUPPORTED;
+    if (access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ &&
+        access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) return LIB_STATUS_UNSUPPORTED;
     return nxvm_hardware_chips_video_memory_query(context, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_CGA, address,
-        bytes, access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE);
+        bytes, access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE);
 }
 
 static lib_status nxvm_hardware_board_base_planar_read(void *context, lib_u32 address,
@@ -238,12 +238,12 @@ static lib_status nxvm_hardware_board_base_planar_write(void *context, lib_u32 a
 }
 
 static lib_status nxvm_hardware_board_base_planar_query(void *context, lib_u32 address,
-    lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
-    if (access != X86_CORE_MACHINE_MEMORY_ACCESS_READ &&
-        access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) return LIB_STATUS_UNSUPPORTED;
+    if (access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ &&
+        access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) return LIB_STATUS_UNSUPPORTED;
     return nxvm_hardware_chips_video_memory_query(context, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR, address,
-        bytes, access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE);
+        bytes, access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE);
 }
 
 static void nxvm_hardware_board_base_notify_write(void *context, lib_u32 address, lib_uptr bytes)
@@ -251,9 +251,9 @@ static void nxvm_hardware_board_base_notify_write(void *context, lib_u32 address
     nxvm_hardware_chips_video_notify_memory_write(context, address, bytes);
 }
 
-lib_status nxvm_hardware_board_base_vadp_initialize(nxvm_hardware_board_base_vadp *adapter, x86_core_machine *machine)
+lib_status nxvm_hardware_board_base_vadp_initialize(nxvm_hardware_board_base_vadp *adapter, x86_core_base_machine_context *machine)
 {
-    x86_core_machine_port_route routes[sizeof(nxvm_hardware_board_base_cga_ports) / sizeof(nxvm_hardware_board_base_cga_ports[0])];
+    x86_core_base_machine_port_route routes[sizeof(nxvm_hardware_board_base_cga_ports) / sizeof(nxvm_hardware_board_base_cga_ports[0])];
     lib_status status;
 
     if (adapter == LIB_NULL || machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -263,7 +263,7 @@ lib_status nxvm_hardware_board_base_vadp_initialize(nxvm_hardware_board_base_vad
     adapter->machine = machine;
     (void)nxvm_hardware_board_base_append_ports(routes, 0u, nxvm_hardware_board_base_cga_ports,
         sizeof(nxvm_hardware_board_base_cga_ports) / sizeof(nxvm_hardware_board_base_cga_ports[0]), adapter);
-    status = x86_core_machine_install_port_routes(machine, routes,
+    status = x86_core_base_machine_install_port_routes(machine, routes,
         sizeof(routes) / sizeof(routes[0]));
     if (status != LIB_STATUS_OK) {
         nxvm_hardware_chips_video_destroy(adapter->chip);
@@ -302,9 +302,9 @@ lib_status nxvm_hardware_board_base_vadp_configure(nxvm_hardware_board_base_vadp
     const nxvm_hardware_board_base_display_config *config)
 {
     nxvm_hardware_chips_video_device *candidate = LIB_NULL;
-    x86_core_machine_memory_device_route memory_routes[2];
+    x86_core_base_machine_memory_device_route memory_routes[2];
     lib_size memory_route_count = 0u;
-    x86_core_machine_port_route routes[
+    x86_core_base_machine_port_route routes[
         sizeof(nxvm_hardware_board_base_ega_ports) / sizeof(nxvm_hardware_board_base_ega_ports[0]) +
         sizeof(nxvm_hardware_board_base_generic_ports) / sizeof(nxvm_hardware_board_base_generic_ports[0]) +
         sizeof(nxvm_hardware_board_base_vga_ports) / sizeof(nxvm_hardware_board_base_vga_ports[0])];
@@ -337,19 +337,19 @@ lib_status nxvm_hardware_board_base_vadp_configure(nxvm_hardware_board_base_vadp
         status = nxvm_hardware_chips_video_configure_vga(candidate);
     /* Prepare the complete chip before publishing either memory or ports. */
     if (status == LIB_STATUS_OK && config->cga_memory)
-        memory_routes[memory_route_count++] = (x86_core_machine_memory_device_route) {
+        memory_routes[memory_route_count++] = (x86_core_base_machine_memory_device_route) {
             .physical_start = NXVM_HARDWARE_BOARD_BASE_VADP_VIDEO_BASE,
             .bytes = NXVM_HARDWARE_BOARD_BASE_VADP_VIDEO_BYTES,
             .callbacks = {nxvm_hardware_board_base_cga_read, nxvm_hardware_board_base_cga_write, nxvm_hardware_board_base_cga_query},
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD,
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD,
             .failure = LIB_NULL};
     if (status == LIB_STATUS_OK && config->ega_present) {
         if (config->ega_sequencer.planar_ega)
-            memory_routes[memory_route_count++] = (x86_core_machine_memory_device_route) {
+            memory_routes[memory_route_count++] = (x86_core_base_machine_memory_device_route) {
                 .physical_start = NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE,
                 .bytes = NXVM_HARDWARE_BOARD_BASE_VADP_EGA_CPU_DECODE_BYTES,
                 .callbacks = {nxvm_hardware_board_base_planar_read, nxvm_hardware_board_base_planar_write, nxvm_hardware_board_base_planar_query},
-                .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD,
+                .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD,
                 .failure = LIB_NULL};
         route_count = nxvm_hardware_board_base_append_ports(routes, route_count, nxvm_hardware_board_base_ega_ports,
             sizeof(nxvm_hardware_board_base_ega_ports) / sizeof(nxvm_hardware_board_base_ega_ports[0]), adapter);
@@ -361,18 +361,18 @@ lib_status nxvm_hardware_board_base_vadp_configure(nxvm_hardware_board_base_vadp
             sizeof(nxvm_hardware_board_base_vga_ports) / sizeof(nxvm_hardware_board_base_vga_ports[0]), adapter);
     }
     /* Graphics register 6 selects a window within the full CPU decode. */
-    static const x86_core_machine_memory_watch video_writes = {
+    static const x86_core_base_machine_memory_watch video_writes = {
         NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE,
         NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE + NXVM_HARDWARE_BOARD_BASE_VADP_EGA_CPU_DECODE_BYTES - 1u,
         nxvm_hardware_board_base_notify_write};
     if (status == LIB_STATUS_OK && (memory_route_count != 0u || config->ega_present))
-        status = x86_core_machine_install_memory_device_routes(adapter->machine,
+        status = x86_core_base_machine_install_memory_device_routes(adapter->machine,
             memory_routes, memory_route_count,
             config->ega_present ? &video_writes : LIB_NULL, LIB_NULL, candidate);
     if (status == LIB_STATUS_OK && route_count != 0u)
-        status = x86_core_machine_install_port_routes(adapter->machine, routes, route_count);
+        status = x86_core_base_machine_install_port_routes(adapter->machine, routes, route_count);
     if (status != LIB_STATUS_OK) {
-        (void)x86_core_machine_remove_memory_device_routes(adapter->machine, candidate);
+        (void)x86_core_base_machine_remove_memory_device_routes(adapter->machine, candidate);
         nxvm_hardware_chips_video_destroy(candidate);
         return status;
     }
@@ -388,9 +388,9 @@ void nxvm_hardware_board_base_vadp_finalize(nxvm_hardware_board_base_vadp *adapt
     if (adapter == LIB_NULL) return;
     nxvm_hardware_board_base_pic_irq_source_deassert(adapter->irq_source);
     if (adapter->machine != LIB_NULL)
-        (void)x86_core_machine_remove_port_routes(adapter->machine, adapter);
+        (void)x86_core_base_machine_remove_port_routes(adapter->machine, adapter);
     if (adapter->configured)
-        (void)x86_core_machine_remove_memory_device_routes(adapter->machine, adapter->chip);
+        (void)x86_core_base_machine_remove_memory_device_routes(adapter->machine, adapter->chip);
     nxvm_hardware_chips_video_destroy(adapter->chip);
     lib_memory_set(adapter, 0u, sizeof(*adapter));
 }
@@ -398,7 +398,7 @@ void nxvm_hardware_board_base_vadp_finalize(nxvm_hardware_board_base_vadp *adapt
 static lib_status nxvm_hardware_board_base_read_backing(void *context, lib_u32 address,
     lib_u8 *destination, lib_size bytes)
 {
-    return x86_core_machine_memory_inspect(context, address, destination, bytes);
+    return x86_core_base_machine_memory_inspect(context, address, destination, bytes);
 }
 
 lib_status nxvm_hardware_board_base_vadp_observe_bus(const nxvm_hardware_board_base_vadp *adapter,

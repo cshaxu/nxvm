@@ -67,7 +67,7 @@ struct nxvm_hardware_board_base_keyboard_binding {
 
 struct nxvm_hardware_board_base_state {
     /* Execution is Core-owned; this handle is borrowed until finalization. */
-    x86_core_machine *core;
+    x86_core_base_machine_context *core;
     nxvm_hardware_board_base_timing_declaration timing_declarations[
         NXVM_HARDWARE_BOARD_BASE_TIMING_CAPABILITY_COUNT];
     lib_bool timing_declarations_copied;
@@ -96,13 +96,13 @@ struct nxvm_hardware_board_base_state {
     lib_u8 speaker_lines;
     nxvm_hardware_board_base_absent_memory absent_memory[NXVM_HARDWARE_BOARD_BASE_ABSENT_MEMORY_WINDOW_COUNT];
     nxvm_hardware_board_base_vadp *shared_vadp;
-    x86_core_machine_clock_domain dma_clock;
+    x86_core_base_machine_clock_domain dma_clock;
     lib_bool dma_clock_explicit;
-    x86_core_machine_clock_domain pit_clock;
-    x86_core_machine_clock_domain auxiliary_pit_clock;
-    x86_core_machine_clock_domain rtc_clock;
-    x86_core_machine_clock_domain vadp_clock;
-    x86_core_machine_clock_domain kbc_clock;
+    x86_core_base_machine_clock_domain pit_clock;
+    x86_core_base_machine_clock_domain auxiliary_pit_clock;
+    x86_core_base_machine_clock_domain rtc_clock;
+    x86_core_base_machine_clock_domain vadp_clock;
+    x86_core_base_machine_clock_domain kbc_clock;
     lib_bool kbc_input_port_configured;
     lib_u8 kbc_input_port;
     lib_bool kbc_reset_system_flag_configured;
@@ -140,10 +140,10 @@ lib_status nxvm_hardware_board_base_configure_hdc(nxvm_hardware_board_base_state
 void nxvm_hardware_board_base_reset_devices(void *owner);
 /* Board owns projection/preflight; no candidate exists before it succeeds. */
 lib_status nxvm_hardware_board_base_prepare_executor(
-    const nxvm_hardware_board_base_config *config, x86_core_machine_executor_config *out_executor);
+    const nxvm_hardware_board_base_config *config, x86_core_base_machine_executor_config *out_executor);
 lib_i32 nxvm_hardware_board_base_clock_plan_is_valid(const nxvm_hardware_board_base_clock_plan *plan);
 lib_i32 nxvm_hardware_board_base_config_is_valid(const nxvm_hardware_board_base_config *config);
-lib_status nxvm_hardware_board_base_attach_machine(x86_core_machine *machine,
+lib_status nxvm_hardware_board_base_attach_machine(x86_core_base_machine_context *machine,
     const nxvm_hardware_board_base_config *config, nxvm_hardware_board_base_state **out_board);
 void nxvm_hardware_board_base_finalize_devices(void *owner);
 lib_bool nxvm_hardware_board_base_shutdown_resets(void *owner);
@@ -151,7 +151,7 @@ lib_status nxvm_hardware_board_base_initialize_clocks(nxvm_hardware_board_base_s
     const nxvm_hardware_board_base_clock_plan *plan);
 void nxvm_hardware_board_base_reset_clocks(void *owner);
 void nxvm_hardware_board_base_deadline_observe(void *owner, lib_u64 now,
-    x86_core_machine_attachment_deadline_observation *out_observation);
+    x86_core_base_machine_attachment_deadline_observation *out_observation);
 lib_bool nxvm_hardware_board_base_refresh_request(void *owner, lib_u8 *out_address);
 void nxvm_hardware_board_base_refresh_complete(void *owner);
 lib_bool nxvm_hardware_board_base_cpu_hold_asserted(void *owner);
@@ -170,7 +170,7 @@ void nxvm_hardware_board_base_refresh_nmi(void *owner);
 void nxvm_hardware_board_base_speaker_timer_output(void *owner, lib_u8 asserted);
 void nxvm_hardware_board_base_speaker_set_gate(nxvm_hardware_board_base_state *board, lib_u8 value);
 lib_status nxvm_hardware_board_base_plan_validate(const nxvm_hardware_board_base_plan *plan);
-lib_status nxvm_hardware_board_base_plan_apply_topology(x86_core_machine *machine,
+lib_status nxvm_hardware_board_base_plan_apply_topology(x86_core_base_machine_context *machine,
     nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_plan *plan);
 

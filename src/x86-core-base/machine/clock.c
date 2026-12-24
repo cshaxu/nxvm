@@ -2,11 +2,11 @@
 
 #include "x86-core-base/machine/clock_interface.h"
 
-static const x86_core_machine_clock_ratio x86_core_machine_clock_identity = {
+static const x86_core_base_machine_clock_ratio x86_core_base_machine_clock_identity = {
     1u, 1u, 0u
 };
 
-lib_i32 x86_core_machine_clock_ratio_is_valid(const x86_core_machine_clock_ratio *ratio)
+lib_i32 x86_core_base_machine_clock_ratio_is_valid(const x86_core_base_machine_clock_ratio *ratio)
 {
     if (ratio == LIB_NULL) return 0;
     if (ratio->numerator == 0u && ratio->denominator == 0u &&
@@ -15,29 +15,29 @@ lib_i32 x86_core_machine_clock_ratio_is_valid(const x86_core_machine_clock_ratio
         ratio->reset_phase < ratio->denominator;
 }
 
-lib_status x86_core_machine_clock_domain_initialize(x86_core_machine_clock_domain *domain,
-    const x86_core_machine_clock_ratio *ratio)
+lib_status x86_core_base_machine_clock_domain_initialize(x86_core_base_machine_clock_domain *domain,
+    const x86_core_base_machine_clock_ratio *ratio)
 {
-    const x86_core_machine_clock_ratio *resolved = ratio;
+    const x86_core_base_machine_clock_ratio *resolved = ratio;
 
-    if (domain == LIB_NULL || !x86_core_machine_clock_ratio_is_valid(ratio)) {
+    if (domain == LIB_NULL || !x86_core_base_machine_clock_ratio_is_valid(ratio)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (ratio->numerator == 0u) resolved = &x86_core_machine_clock_identity;
+    if (ratio->numerator == 0u) resolved = &x86_core_base_machine_clock_identity;
     domain->numerator = resolved->numerator;
     domain->denominator = resolved->denominator;
     domain->reset_phase = resolved->reset_phase;
-    x86_core_machine_clock_domain_reset(domain);
+    x86_core_base_machine_clock_domain_reset(domain);
     return LIB_STATUS_OK;
 }
 
-void x86_core_machine_clock_domain_reset(x86_core_machine_clock_domain *domain)
+void x86_core_base_machine_clock_domain_reset(x86_core_base_machine_clock_domain *domain)
 {
     if (domain == LIB_NULL) return;
     domain->phase = domain->reset_phase;
 }
 
-lib_u64 x86_core_machine_clock_domain_advance(x86_core_machine_clock_domain *domain,
+lib_u64 x86_core_base_machine_clock_domain_advance(x86_core_base_machine_clock_domain *domain,
     lib_u64 elapsed_ticks)
 {
     lib_u64 ticks;
@@ -78,8 +78,8 @@ lib_u64 x86_core_machine_clock_domain_advance(x86_core_machine_clock_domain *dom
     return converted;
 }
 
-lib_status x86_core_machine_clock_domain_source_ticks_until(
-    const x86_core_machine_clock_domain *domain, lib_u64 delivered_ticks,
+lib_status x86_core_base_machine_clock_domain_source_ticks_until(
+    const x86_core_base_machine_clock_domain *domain, lib_u64 delivered_ticks,
     lib_u64 *out_source_ticks)
 {
     lib_u64 required;
@@ -109,33 +109,33 @@ lib_status x86_core_machine_clock_domain_source_ticks_until(
     return LIB_STATUS_OK;
 }
 
-x86_core_machine_time_observation x86_core_machine_clock_observe(
-    x86_core_machine_time_axis axis, lib_u64 elapsed,
-    x86_core_machine_attachment_deadline_observation deadline)
+x86_core_base_machine_time_observation x86_core_base_machine_clock_observe(
+    x86_core_base_machine_time_axis axis, lib_u64 elapsed,
+    x86_core_base_machine_attachment_deadline_observation deadline)
 {
-    x86_core_machine_time_observation observation = {
+    x86_core_base_machine_time_observation observation = {
         .elapsed_ticks = elapsed,
-        .progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_IDLE};
-    if (axis.kind == X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
-        axis.kind == X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL) {
+        .progress_disposition = X86_CORE_BASE_MACHINE_TIME_PROGRESS_IDLE};
+    if (axis.kind == X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
+        axis.kind == X86_CORE_BASE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL) {
         observation.pacing_ticks_per_second = axis.ticks_per_second;
         observation.pacing_time_available = LIB_TRUE;
     }
-    if (axis.kind == X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL) {
+    if (axis.kind == X86_CORE_BASE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL) {
         observation.physical_ticks_per_second = axis.ticks_per_second;
         observation.physical_time_available = LIB_TRUE;
     }
     if (deadline.immediate_due) {
-        observation.progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_IMMEDIATE;
+        observation.progress_disposition = X86_CORE_BASE_MACHINE_TIME_PROGRESS_IMMEDIATE;
         return observation;
     }
     if (deadline.l1_compatibility) {
         /* An unsourced owner may change before an unrelated deadline. */
-        observation.progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_L1_COMPATIBILITY;
+        observation.progress_disposition = X86_CORE_BASE_MACHINE_TIME_PROGRESS_L1_COMPATIBILITY;
         return observation;
     }
     if (deadline.source_ticks != 0u) {
-        observation.progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_DEADLINE;
+        observation.progress_disposition = X86_CORE_BASE_MACHINE_TIME_PROGRESS_DEADLINE;
         if (!deadline.fast_advance_blocked &&
             deadline.source_ticks <= LIB_UINT64_MAX - elapsed) {
             observation.next_deadline_tick = elapsed + deadline.source_ticks;

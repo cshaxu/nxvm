@@ -34,7 +34,7 @@ struct nxvm_hardware_board_xt_ppi_keyboard {
 
 lib_status nxvm_hardware_board_xt_ppi_keyboard_initialize(
     nxvm_hardware_board_xt_ppi_keyboard *keyboard,
-    const nxvm_hardware_board_xt_ppi_keyboard_config *config, x86_core_machine *machine);
+    const nxvm_hardware_board_xt_ppi_keyboard_config *config, x86_core_base_machine_context *machine);
 void nxvm_hardware_board_xt_ppi_keyboard_finalize(nxvm_hardware_board_xt_ppi_keyboard *keyboard);
 
 #endif

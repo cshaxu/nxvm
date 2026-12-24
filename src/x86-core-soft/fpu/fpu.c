@@ -10,19 +10,19 @@
 #define X86_FPU_STATUS_ES 0x0080u
 #define X86_FPU_STATUS_TOP 0x3800u
 
-static lib_u8 x86_fpu_physical_index(const x86_fpu *fpu,
+static lib_u8 x86_fpu_physical_index(const x86_core_base_machine_fpu *fpu,
     lib_u8 logical_index)
 {
     return (lib_u8)((fpu->top + logical_index) & 7u);
 }
 
-static void x86_fpu_sync_top(x86_fpu *fpu)
+static void x86_fpu_sync_top(x86_core_base_machine_fpu *fpu)
 {
     fpu->status_word = (lib_u16)((fpu->status_word & ~X86_FPU_STATUS_TOP) |
         ((lib_u16)fpu->top << 11u));
 }
 
-static void x86_fpu_raise(x86_fpu *fpu,
+static void x86_fpu_raise(x86_core_base_machine_fpu *fpu,
     lib_u16 status_bits, lib_u16 mask_bits)
 {
     fpu->status_word = (lib_u16)(fpu->status_word | status_bits);
@@ -32,37 +32,37 @@ static void x86_fpu_raise(x86_fpu *fpu,
     }
 }
 
-static lib_i32 x86_fpu_push(x86_fpu *fpu,
+static lib_i32 x86_fpu_push(x86_core_base_machine_fpu *fpu,
     const x86_fpu_value *value)
 {
     lib_u8 index = (lib_u8)((fpu->top + 7u) & 7u);
 
-    if (fpu->tags[index] != X86_FPU_TAG_EMPTY) {
+    if (fpu->tags[index] != X86_CORE_BASE_FPU_TAG_EMPTY) {
         x86_fpu_raise(fpu, X86_FPU_STATUS_IE |
             X86_FPU_STATUS_SF, X86_FPU_STATUS_IE);
         return 0;
     }
     fpu->top = index;
     fpu->registers[index] = *value;
-    fpu->tags[index] = X86_FPU_TAG_VALID;
+    fpu->tags[index] = X86_CORE_BASE_FPU_TAG_VALID;
     x86_fpu_sync_top(fpu);
     return 1;
 }
 
-static lib_i32 x86_fpu_st(const x86_fpu *fpu, lib_u8 logical,
+static lib_i32 x86_fpu_st(const x86_core_base_machine_fpu *fpu, lib_u8 logical,
     x86_fpu_value *out_value, lib_u8 *out_physical)
 {
     lib_u8 index;
 
     if (logical >= 8u) return 0;
     index = x86_fpu_physical_index(fpu, logical);
-    if (fpu->tags[index] == X86_FPU_TAG_EMPTY) return 0;
+    if (fpu->tags[index] == X86_CORE_BASE_FPU_TAG_EMPTY) return 0;
     if (out_value != LIB_NULL) *out_value = fpu->registers[index];
     if (out_physical != LIB_NULL) *out_physical = index;
     return 1;
 }
 
-static void x86_fpu_stack_fault(x86_fpu *fpu)
+static void x86_fpu_stack_fault(x86_core_base_machine_fpu *fpu)
 {
     x86_fpu_raise(fpu, X86_FPU_STATUS_IE |
         X86_FPU_STATUS_SF, X86_FPU_STATUS_IE);
@@ -189,7 +189,7 @@ static lib_i32 x86_fpu_multiply(const x86_fpu_value *left,
     return 1;
 }
 
-static lib_i32 x86_fpu_divide(x86_fpu *fpu,
+static lib_i32 x86_fpu_divide(x86_core_base_machine_fpu *fpu,
     const x86_fpu_value *left, const x86_fpu_value *right,
     x86_fpu_value *out_value)
 {
@@ -225,13 +225,13 @@ static lib_i32 x86_fpu_divide(x86_fpu *fpu,
     return 1;
 }
 
-lib_status x86_fpu_create(x86_fpu_profile profile, x86_fpu **out_fpu)
+lib_status x86_fpu_create(x86_core_base_fpu_profile profile, x86_core_base_machine_fpu **out_fpu)
 {
-    x86_fpu *fpu;
+    x86_core_base_machine_fpu *fpu;
 
     if (out_fpu == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_fpu = LIB_NULL;
-    if (profile < X86_FPU_PROFILE_NONE || profile > X86_FPU_PROFILE_80387) {
+    if (profile < X86_CORE_BASE_FPU_PROFILE_NONE || profile > X86_CORE_BASE_FPU_PROFILE_80387) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     fpu = lib_allocate_zero(1u, sizeof(*fpu));
@@ -242,17 +242,17 @@ lib_status x86_fpu_create(x86_fpu_profile profile, x86_fpu **out_fpu)
     return LIB_STATUS_OK;
 }
 
-void x86_fpu_destroy(x86_fpu *fpu)
+void x86_fpu_destroy(x86_core_base_machine_fpu *fpu)
 {
     lib_release(fpu);
 }
 
-x86_fpu_profile x86_fpu_get_profile(const x86_fpu *fpu)
+x86_core_base_fpu_profile x86_fpu_get_profile(const x86_core_base_machine_fpu *fpu)
 {
-    return fpu == LIB_NULL ? X86_FPU_PROFILE_NONE : fpu->profile;
+    return fpu == LIB_NULL ? X86_CORE_BASE_FPU_PROFILE_NONE : fpu->profile;
 }
 
-void x86_fpu_reset(x86_fpu *fpu)
+void x86_fpu_reset(x86_core_base_machine_fpu *fpu)
 {
     lib_u8 index;
 
@@ -267,7 +267,7 @@ void x86_fpu_reset(x86_fpu *fpu)
     fpu->operation_ticks_max = 0u;
     fpu->completion_remaining_ticks = 0u;
     for (index = 0u; index < 8u; ++index) {
-        fpu->tags[index] = X86_FPU_TAG_EMPTY;
+        fpu->tags[index] = X86_CORE_BASE_FPU_TAG_EMPTY;
         fpu->registers[index].kind = X86_FPU_VALUE_ZERO;
         fpu->registers[index].negative = LIB_FALSE;
         fpu->registers[index].exponent = 0;
@@ -280,7 +280,7 @@ x86_fpu_operation_metadata x86_fpu_operation_metadata_get(
     lib_u8 escape_opcode, lib_u8 modrm)
 {
     x86_fpu_operation_metadata metadata = {
-        X86_FPU_PROFILE_8087,
+        X86_CORE_BASE_FPU_PROFILE_8087,
         X86_FPU_OPERATION_UNSUPPORTED, 0};
     lib_u8 mod = (lib_u8)(modrm >> 6u);
     lib_u8 reg = (lib_u8)((modrm >> 3u) & 7u);
@@ -308,12 +308,12 @@ x86_fpu_operation_metadata x86_fpu_operation_metadata_get(
 
 
 static lib_u32 x86_fpu_external_l2_ticks(
-    x86_fpu_profile profile, x86_fpu_operation operation)
+    x86_core_base_fpu_profile profile, x86_fpu_operation operation)
 {
     /* Intel's 80287 table supplies typical/range values; the 8087 and 80387
      * selections are corroborated by the same operation classes in 86Box.
      * These are intentionally L2 model choices on the existing Core axis. */
-    if (profile == X86_FPU_PROFILE_80387) {
+    if (profile == X86_CORE_BASE_FPU_PROFILE_80387) {
         switch (operation) {
         case X86_FPU_OPERATION_FNINIT: return 33u;
         case X86_FPU_OPERATION_FLD_M32: return 14u;
@@ -339,20 +339,20 @@ static lib_u32 x86_fpu_external_l2_ticks(
     }
 }
 
-void x86_fpu_begin_command(x86_fpu *fpu,
+void x86_fpu_begin_command(x86_core_base_machine_fpu *fpu,
     lib_u8 escape_opcode, lib_u8 modrm)
 {
     x86_fpu_operation_metadata metadata =
         x86_fpu_operation_metadata_get(escape_opcode, modrm);
 
-    if (fpu == LIB_NULL || fpu->profile == X86_FPU_PROFILE_NONE) return;
+    if (fpu == LIB_NULL || fpu->profile == X86_CORE_BASE_FPU_PROFILE_NONE) return;
     fpu->last_escape_opcode = escape_opcode;
     fpu->last_escape_modrm = modrm;
     fpu->operation_ticks_min = 0u;
     fpu->operation_ticks_max = 0u;
     fpu->completion_remaining_ticks = x86_fpu_external_l2_ticks(
         fpu->profile, metadata.operation);
-    if (fpu->profile != X86_FPU_PROFILE_80387) return;
+    if (fpu->profile != X86_CORE_BASE_FPU_PROFILE_80387) return;
     switch (metadata.operation) {
     case X86_FPU_OPERATION_FNINIT:
         fpu->operation_ticks_min = fpu->operation_ticks_max = 33u;
@@ -384,21 +384,21 @@ void x86_fpu_begin_command(x86_fpu *fpu,
 }
 
 x86_fpu_escape_action x86_fpu_escape_dispatch(
-    const x86_fpu *fpu,
+    const x86_core_base_machine_fpu *fpu,
     lib_u8 escape_opcode, lib_u8 modrm)
 {
     if (escape_opcode < 0xd8u || escape_opcode > 0xdfu) {
         return X86_FPU_ESCAPE_UNSUPPORTED;
     }
-    if (fpu == LIB_NULL || fpu->profile == X86_FPU_PROFILE_NONE) {
+    if (fpu == LIB_NULL || fpu->profile == X86_CORE_BASE_FPU_PROFILE_NONE) {
         return X86_FPU_ESCAPE_CONSUME_NONE;
     }
-    return fpu->profile == X86_FPU_PROFILE_8087 &&
+    return fpu->profile == X86_CORE_BASE_FPU_PROFILE_8087 &&
         x86_fpu_operation_metadata_get(escape_opcode, modrm).valid ?
         X86_FPU_ESCAPE_EXECUTE_8087 : X86_FPU_ESCAPE_HANDOFF;
 }
 
-void x86_fpu_advance(x86_fpu *fpu,
+void x86_fpu_advance(x86_core_base_machine_fpu *fpu,
     lib_u64 elapsed_ticks)
 {
     if (fpu == LIB_NULL || elapsed_ticks == 0u || fpu->completion_remaining_ticks == 0u) return;
@@ -409,7 +409,7 @@ void x86_fpu_advance(x86_fpu *fpu,
     }
 }
 
-lib_status x86_fpu_ticks_until_completion(const x86_fpu *fpu,
+lib_status x86_fpu_ticks_until_completion(const x86_core_base_machine_fpu *fpu,
     lib_u64 *out_ticks)
 {
     if (fpu == LIB_NULL || out_ticks == LIB_NULL ||
@@ -420,8 +420,8 @@ lib_status x86_fpu_ticks_until_completion(const x86_fpu *fpu,
     return LIB_STATUS_OK;
 }
 
-void x86_fpu_get_state(const x86_fpu *fpu,
-    x86_fpu_state *out_state)
+void x86_fpu_get_state(const x86_core_base_machine_fpu *fpu,
+    x86_core_base_fpu_state *out_state)
 {
     lib_u8 index;
 
@@ -433,7 +433,7 @@ void x86_fpu_get_state(const x86_fpu *fpu,
     for (index = 0u; index < 8u; ++index) out_state->tags[index] = fpu->tags[index];
 }
 
-x86_fpu_execute_result x86_fpu_load_m32(x86_fpu *fpu,
+x86_fpu_execute_result x86_fpu_load_m32(x86_core_base_machine_fpu *fpu,
     lib_u32 bits)
 {
     x86_fpu_value value;
@@ -445,7 +445,7 @@ x86_fpu_execute_result x86_fpu_load_m32(x86_fpu *fpu,
     return X86_FPU_EXECUTE_COMPLETED;
 }
 
-x86_fpu_execute_result x86_fpu_store_m32(x86_fpu *fpu,
+x86_fpu_execute_result x86_fpu_store_m32(x86_core_base_machine_fpu *fpu,
     lib_u32 *out_bits)
 {
     x86_fpu_value value;
@@ -460,13 +460,13 @@ x86_fpu_execute_result x86_fpu_store_m32(x86_fpu *fpu,
     if (!x86_fpu_encode_m32(&value, out_bits)) {
         return X86_FPU_EXECUTE_UNSUPPORTED;
     }
-    fpu->tags[index] = X86_FPU_TAG_EMPTY;
+    fpu->tags[index] = X86_CORE_BASE_FPU_TAG_EMPTY;
     fpu->top = (lib_u8)((fpu->top + 1u) & 7u);
     x86_fpu_sync_top(fpu);
     return X86_FPU_EXECUTE_COMPLETED;
 }
 
-void x86_fpu_load_control_word(x86_fpu *fpu,
+void x86_fpu_load_control_word(x86_core_base_machine_fpu *fpu,
     lib_u16 control_word)
 {
     if (fpu == LIB_NULL) return;
@@ -479,7 +479,7 @@ void x86_fpu_load_control_word(x86_fpu *fpu,
     }
 }
 
-x86_fpu_execute_result x86_fpu_binary_st0_sti(x86_fpu *fpu,
+x86_fpu_execute_result x86_fpu_binary_st0_sti(x86_core_base_machine_fpu *fpu,
     x86_fpu_operation operation, lib_u8 index)
 {
     x86_fpu_value left;
@@ -508,7 +508,7 @@ x86_fpu_execute_result x86_fpu_binary_st0_sti(x86_fpu *fpu,
     return X86_FPU_EXECUTE_COMPLETED;
 }
 
-lib_u8 x86_fpu_wait_pending(const x86_fpu *fpu)
+lib_u8 x86_fpu_wait_pending(const x86_core_base_machine_fpu *fpu)
 {
     return fpu != LIB_NULL && fpu->pending_unmasked_exception;
 }

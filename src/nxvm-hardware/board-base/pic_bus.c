@@ -3,7 +3,7 @@
 #include "nxvm-hardware/board-base/pic_bus.h"
 #include "nxvm-hardware/board-base/io_apic.h"
 
-lib_status nxvm_hardware_board_base_io_apic_install(nxvm_hardware_board_base_pic_bus *master, x86_core_machine *machine)
+lib_status nxvm_hardware_board_base_io_apic_install(nxvm_hardware_board_base_pic_bus *master, x86_core_base_machine_context *machine)
 {
     /* The bus owns cleanup even if route registration fails. */
     return nxvm_hardware_board_base_io_apic_create(&master->io, machine);
@@ -85,10 +85,10 @@ static lib_status nxvm_hardware_board_base_pic_bus_write(void *owner, lib_u16 po
 }
 
 lib_status nxvm_hardware_board_base_pic_initialize(nxvm_hardware_board_base_pic_bus **out_master,
-    nxvm_hardware_board_base_pic_bus **out_slave, x86_core_machine *machine,
+    nxvm_hardware_board_base_pic_bus **out_slave, x86_core_base_machine_context *machine,
     nxvm_hardware_board_base_pic_topology topology)
 {
-    x86_core_machine_port_route routes[4];
+    x86_core_base_machine_port_route routes[4];
     lib_status status;
     lib_u8 index;
     lib_u8 count;
@@ -115,10 +115,10 @@ lib_status nxvm_hardware_board_base_pic_initialize(nxvm_hardware_board_base_pic_
     for (index = 0u; index < count; ++index) {
         nxvm_hardware_board_base_pic_bus *bus = index < 2u ? master : slave;
         lib_u16 address = (lib_u16)((index < 2u ? 0x20u : 0xa0u) + (index & 1u));
-        routes[index] = (x86_core_machine_port_route) {address, nxvm_hardware_board_base_pic_bus_read,
+        routes[index] = (x86_core_base_machine_port_route) {address, nxvm_hardware_board_base_pic_bus_read,
             nxvm_hardware_board_base_pic_bus_write, bus, LIB_FALSE, 0u};
     }
-    status = x86_core_machine_install_port_routes(machine, routes, count);
+    status = x86_core_base_machine_install_port_routes(machine, routes, count);
     if (status != LIB_STATUS_OK) {
         nxvm_hardware_board_base_pic_finalize(master, slave);
         return status;

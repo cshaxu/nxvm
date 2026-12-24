@@ -12,7 +12,7 @@
 lib_status nxvm_machine_runtime_get_information(const nxvm_machine_runtime_instance *session,
     nxvm_machine_runtime_information *out_information)
 {
-    x86_core_cpu_profile cpu_profile;
+    x86_core_base_cpu_profile cpu_profile;
     const nxvm_machine_runtime_fault_outcome *fault;
     lib_size memory_bytes = 0u;
     lib_status status;
@@ -20,15 +20,15 @@ lib_status nxvm_machine_runtime_get_information(const nxvm_machine_runtime_insta
     if (session == LIB_NULL || out_information == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (session->x86_core_machine == LIB_NULL) return LIB_STATUS_INVALID_STATE;
-    status = x86_core_machine_get_memory_bytes(session->x86_core_machine, &memory_bytes);
+    if (session->x86_core_base_machine_context == LIB_NULL) return LIB_STATUS_INVALID_STATE;
+    status = x86_core_base_machine_get_memory_bytes(session->x86_core_base_machine_context, &memory_bytes);
     if (status != LIB_STATUS_OK) return status;
     const lib_bool service = session->construction.core_config.retirement_time_contract ==
-        X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
-    if (service && session->construction.configured_cpu != X86_CORE_CPU_PROFILE_DEFAULT) {
+        X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
+    if (service && session->construction.configured_cpu != X86_CORE_BASE_CPU_PROFILE_DEFAULT) {
         cpu_profile = session->construction.configured_cpu;
     } else {
-        status = x86_core_machine_get_cpu_profile(session->x86_core_machine, &cpu_profile);
+        status = x86_core_base_machine_get_cpu_profile(session->x86_core_base_machine_context, &cpu_profile);
         if (status != LIB_STATUS_OK) return status;
     }
     lib_memory_set(out_information, 0, sizeof(*out_information));

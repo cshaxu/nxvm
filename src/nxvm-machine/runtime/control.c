@@ -30,7 +30,7 @@ static lib_status nxvm_machine_runtime_control_reset_machine(nxvm_machine_runtim
 
     if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     nxvm_machine_runtime_debug_reset(&machine->debug);
-    status = x86_core_machine_reset(machine->x86_core_machine);
+    status = x86_core_base_machine_reset(machine->x86_core_base_machine_context);
     if (status != LIB_STATUS_OK) {
         nxvm_machine_runtime_control_stop(&machine->control);
     } else {
@@ -42,10 +42,10 @@ static lib_status nxvm_machine_runtime_control_reset_machine(nxvm_machine_runtim
 static void nxvm_machine_runtime_control_refresh_machine_debug(
     nxvm_machine_runtime_instance *machine)
 {
-    x86_core_cpu_debug_instruction_observation observation;
+    x86_core_base_cpu_debug_instruction_observation observation;
 
-    if (machine == LIB_NULL || x86_core_machine_debug_capture_instruction_observation(
-            machine->x86_core_machine, &observation) != LIB_STATUS_OK) return;
+    if (machine == LIB_NULL || x86_core_base_machine_debug_capture_instruction_observation(
+            machine->x86_core_base_machine_context, &observation) != LIB_STATUS_OK) return;
     nxvm_machine_runtime_debug_refresh(&machine->debug, &observation);
 }
 
@@ -54,7 +54,7 @@ void nxvm_machine_runtime_control_start(nxvm_machine_runtime_control_state *cont
 
     if (control == LIB_NULL) return;
     machine = control->machine;
-    if (machine == LIB_NULL || machine->x86_core_machine == LIB_NULL) return;
+    if (machine == LIB_NULL || machine->x86_core_base_machine_context == LIB_NULL) return;
     nxvm_machine_runtime_executor_state_start(&control->state);
     nxvm_machine_runtime_runner_run(machine);
 }
@@ -79,8 +79,8 @@ void nxvm_machine_runtime_control_stop(nxvm_machine_runtime_control_state *contr
 
     if (control == LIB_NULL) return;
     machine = control->machine;
-    if (machine != LIB_NULL && machine->x86_core_machine != LIB_NULL) {
-        x86_core_machine_request_stop(machine->x86_core_machine);
+    if (machine != LIB_NULL && machine->x86_core_base_machine_context != LIB_NULL) {
+        x86_core_base_machine_request_stop(machine->x86_core_base_machine_context);
     }
     nxvm_machine_runtime_executor_state_stop(&control->state);
 }

@@ -65,25 +65,25 @@ static lib_status nxvm_hardware_board_base_pit_write_3(void *owner, lib_u16 addr
     return nxvm_hardware_chips_pit825x_write_register(owner, 3u, (lib_u8)value);
 }
 
-lib_status nxvm_hardware_board_base_pit_install_ports(x86_core_machine *machine,
+lib_status nxvm_hardware_board_base_pit_install_ports(x86_core_base_machine_context *machine,
     nxvm_hardware_chips_pit825x_device *device, lib_u16 base_port)
 {
-    const x86_core_machine_port_read_provider readers[4] = {
+    const x86_core_base_machine_port_read_provider readers[4] = {
         nxvm_hardware_board_base_pit_read_0, nxvm_hardware_board_base_pit_read_1, nxvm_hardware_board_base_pit_read_2, LIB_NULL
     };
-    const x86_core_machine_port_write_provider writers[4] = {
+    const x86_core_base_machine_port_write_provider writers[4] = {
         nxvm_hardware_board_base_pit_write_0, nxvm_hardware_board_base_pit_write_1, nxvm_hardware_board_base_pit_write_2, nxvm_hardware_board_base_pit_write_3
     };
-    x86_core_machine_port_route routes[4];
+    x86_core_base_machine_port_route routes[4];
     lib_u8 index;
 
     if (machine == LIB_NULL || device == LIB_NULL || base_port > 0xfffcu)
         return LIB_STATUS_INVALID_ARGUMENT;
     for (index = 0u; index < 4u; ++index) {
-        routes[index] = (x86_core_machine_port_route) {
+        routes[index] = (x86_core_base_machine_port_route) {
             (lib_u16)(base_port + index), readers[index], writers[index],
             device, LIB_FALSE, 0u
         };
     }
-    return x86_core_machine_install_port_routes(machine, routes, 4u);
+    return x86_core_base_machine_install_port_routes(machine, routes, 4u);
 }

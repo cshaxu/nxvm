@@ -4,7 +4,7 @@
 #include "x86-core-base/machine/port_interface.h"
 
 struct nxvm_hardware_board_at_parity {
-    x86_core_machine *core;
+    x86_core_base_machine_context *core;
     nxvm_hardware_chips_pit825x_device *pit;
     nxvm_hardware_board_at_planar_parity_config config;
     nxvm_hardware_board_at_speaker_lines speaker;
@@ -18,13 +18,13 @@ void nxvm_hardware_board_at_parity_refresh_nmi(nxvm_hardware_board_at_parity *pa
 {
     if (parity != LIB_NULL && parity->config.memory_bytes != 0u &&
         parity->latched && (parity->port_b & 0x04u) != 0u &&
-        !parity->nmi_signaled && x86_core_machine_signal_nmi(parity->core))
+        !parity->nmi_signaled && x86_core_base_machine_signal_nmi(parity->core))
         parity->nmi_signaled = LIB_TRUE;
 }
 
 lib_status nxvm_hardware_board_at_parity_report_fault(nxvm_hardware_board_at_parity *parity)
 {
-    if (parity == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(parity->core) ||
+    if (parity == LIB_NULL || !x86_core_base_machine_mutable_operation_is_allowed(parity->core) ||
         parity->config.memory_bytes == 0u) return LIB_STATUS_INVALID_STATE;
     parity->latched = LIB_TRUE;
     nxvm_hardware_board_at_parity_refresh_nmi(parity);
@@ -82,23 +82,23 @@ void nxvm_hardware_board_at_parity_reset(nxvm_hardware_board_at_parity *parity)
 void nxvm_hardware_board_at_parity_destroy(nxvm_hardware_board_at_parity *parity)
 {
     if (parity == LIB_NULL) return;
-    (void)x86_core_machine_remove_port_routes(parity->core, parity);
+    (void)x86_core_base_machine_remove_port_routes(parity->core, parity);
     if (parity->config.memory_bytes != 0u)
-        (void)x86_core_machine_remove_memory_device_routes(parity->core, parity);
+        (void)x86_core_base_machine_remove_memory_device_routes(parity->core, parity);
     lib_release(parity);
 }
 
-lib_status nxvm_hardware_board_at_parity_create(x86_core_machine *machine, nxvm_hardware_chips_pit825x_device *pit,
+lib_status nxvm_hardware_board_at_parity_create(x86_core_base_machine_context *machine, nxvm_hardware_chips_pit825x_device *pit,
     const nxvm_hardware_board_at_planar_parity_config *config,
     nxvm_hardware_board_at_speaker_lines speaker, void *speaker_context,
     nxvm_hardware_board_at_parity **out_parity)
 {
     nxvm_hardware_board_at_parity *parity;
-    x86_core_machine_port_route route;
+    x86_core_base_machine_port_route route;
     lib_status status;
     if (out_parity == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_parity = LIB_NULL;
-    if (machine == LIB_NULL || !x86_core_machine_configuration_is_open(machine))
+    if (machine == LIB_NULL || !x86_core_base_machine_configuration_is_open(machine))
         return LIB_STATUS_INVALID_STATE;
     if (pit == LIB_NULL || config == LIB_NULL || config->port != 0x61u ||
         (config->refresh_status_source != NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1 &&
@@ -113,24 +113,24 @@ lib_status nxvm_hardware_board_at_parity_create(x86_core_machine *machine, nxvm_
     parity->speaker = speaker;
     parity->speaker_context = speaker_context;
     if (config->memory_bytes != 0u) {
-        const x86_core_machine_memory_parity_config memory = {
+        const x86_core_base_machine_memory_parity_config memory = {
             config->memory_bytes, nxvm_hardware_board_at_parity_memory_fault
         };
-        status = x86_core_machine_install_memory_device_routes(machine, LIB_NULL, 0u,
+        status = x86_core_base_machine_install_memory_device_routes(machine, LIB_NULL, 0u,
             LIB_NULL, &memory, parity);
         if (status != LIB_STATUS_OK) {
             lib_release(parity);
             return status;
         }
     }
-    route = (x86_core_machine_port_route) {
+    route = (x86_core_base_machine_port_route) {
         .address = config->port, .read = nxvm_hardware_board_at_parity_port_read,
         .write = nxvm_hardware_board_at_parity_port_write, .owner = parity
     };
-    status = x86_core_machine_install_port_routes(machine, &route, 1u);
+    status = x86_core_base_machine_install_port_routes(machine, &route, 1u);
     if (status != LIB_STATUS_OK) {
         if (config->memory_bytes != 0u) {
-            lib_status rollback = x86_core_machine_remove_memory_device_routes(machine, parity);
+            lib_status rollback = x86_core_base_machine_remove_memory_device_routes(machine, parity);
             if (rollback != LIB_STATUS_OK) status = rollback;
         }
         lib_release(parity);

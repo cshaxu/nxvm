@@ -13,12 +13,12 @@ lib_i32 x86_core_cpu_timing_add_ticks(lib_u64 *value,
 }
 
 lib_u32 x86_core_cpu_instruction_prefix_count(
-    const x86_core_cpu_execution_context *context, const t_cpuins_data *data)
+    const x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data)
 {
     lib_u32 count = 0u;
 
     if (context == LIB_NULL || data == LIB_NULL ||
-        (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
+        (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_V30 &&
          !(data->oldcpu.data.eflags & X86_CPU_NEC_PSW_MD))) return 0u;
     while (count < sizeof(data->opcodes) && count < data->oplen &&
         x86_core_cpu_instruction_is_prefix(data->opcodes[count], context->cpu_profile)) {
@@ -489,7 +489,7 @@ static const x86_core_cpu_source_repeat_timing_entry
 #define X86_CORE_CPU_80386_JCC_TAKEN_TICKS 7u
 #define X86_CORE_CPU_SOURCE_UNALLOCATED_TICKS 1u
 
-static void x86_core_cpu_source_timing_mark_unallocated(x86_core_cpu_execution_context *context,
+static void x86_core_cpu_source_timing_mark_unallocated(x86_core_base_machine_cpu_execution_context *context,
     lib_u64 *out_ticks)
 {
     if (context != LIB_NULL) context->timing_result.source_timing_unallocated = LIB_TRUE;
@@ -530,7 +530,7 @@ static const x86_core_cpu_legacy_source_timing_contract
     X86_CORE_CPU_80186_JCC_TAKEN_TICKS
 };
 
-static lib_u64 x86_core_cpu_source_timing_lookup(x86_core_cpu_execution_context *context,
+static lib_u64 x86_core_cpu_source_timing_lookup(x86_core_base_machine_cpu_execution_context *context,
     const lib_u8 *ledger, x86_core_cpu_source_timing_form form)
 {
     /* Zero-filled entries have no source-backed timing. */
@@ -543,14 +543,14 @@ static lib_u64 x86_core_cpu_source_timing_lookup(x86_core_cpu_execution_context 
 }
 
 static lib_u64 x86_core_cpu_80386_source_timing_lookup(
-    x86_core_cpu_execution_context *context, x86_core_cpu_source_timing_form form)
+    x86_core_base_machine_cpu_execution_context *context, x86_core_cpu_source_timing_form form)
 {
     return x86_core_cpu_source_timing_lookup(context,
         x86_core_cpu_80386_source_timing_ledger, form);
 }
 
 static lib_u64 x86_core_cpu_80286_source_timing_lookup(
-    x86_core_cpu_execution_context *context, x86_core_cpu_source_timing_form form);
+    x86_core_base_machine_cpu_execution_context *context, x86_core_cpu_source_timing_form form);
 static x86_core_cpu_source_timing_form x86_core_cpu_string_io_form(lib_u8 opcode)
 {
     /* Bit zero selects operand width. Zero marks an unrelated opcode. */
@@ -585,16 +585,16 @@ static x86_core_cpu_source_transfer_plan
     x86_core_cpu_source_timing_string_transfer_plan(
         const t_cpuins_data *data, x86_core_cpu_source_timing_form form, lib_u32 prefixes);
 static lib_bool x86_core_cpu_source_timing_repeat_continuing(
-    const x86_core_cpu_execution_context *context, const t_cpuins_data *data,
+    const x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data,
     lib_u32 prefixes)
 {
     if (!context->source_repeat_active) return LIB_FALSE;
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_V30) {
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_V30) {
         if (context->source_repeat_nec_prefix_bytes != data->nec_prefix_bytes ||
             context->source_repeat_nec_segment != data->roverds ||
             context->source_repeat_nec_lock_prefix != data->nec_lock_prefix)
             return LIB_FALSE;
-    } else if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
+    } else if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80486SX) {
         const lib_u32 bytes = prefixes + 1u;
 
         if (bytes > sizeof(context->source_repeat_bytes) ||
@@ -604,7 +604,7 @@ static lib_bool x86_core_cpu_source_timing_repeat_continuing(
     }
     return context->source_repeat_cs == data->oldcpu.data.cs.selector &&
         context->source_repeat_eip == data->oldcpu.data.eip &&
-        context->source_repeat_opcode == (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 ?
+        context->source_repeat_opcode == (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_V30 ?
             data->nec_opcode : data->opcodes[prefixes]) &&
         context->source_repeat_prefix == (lib_u8)data->prefix_rep &&
         context->source_repeat_operand_size ==
@@ -614,7 +614,7 @@ static lib_bool x86_core_cpu_source_timing_repeat_continuing(
 }
 
 static lib_u64 x86_core_cpu_source_timing_repeat_string(
-    x86_core_cpu_execution_context *context, const t_cpuins_data *data,
+    x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data,
     const x86_core_cpu_source_repeat_timing_entry *entry, x86_core_cpu_source_timing_form form,
     const x86_core_cpu_source_transfer_plan *transfer_plan, lib_u32 prefixes);
 
@@ -623,7 +623,7 @@ static lib_i32 x86_core_cpu_80386_timing_uses_permission_map(
 {
     lib_u32 iopl;
 
-    if ((data->oldcpu.data.cr0 & VCPU_CR0_PE) == 0u) return 0;
+    if ((data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u) return 0;
     iopl = (data->oldcpu.data.eflags & VCPU_EFLAGS_IOPL) >> 12u;
     return (data->oldcpu.data.eflags & VCPU_EFLAGS_VM) != 0u ||
         data->oldcpu.data.cs.dpl > iopl;
@@ -631,18 +631,18 @@ static lib_i32 x86_core_cpu_80386_timing_uses_permission_map(
 
 static const x86_core_cpu_source_repeat_timing_entry
     *x86_core_cpu_source_repeat_timing_ledger_for_profile(
-        x86_core_cpu_profile profile)
+        x86_core_base_cpu_profile profile)
 {
     switch (profile) {
-    case X86_CORE_CPU_PROFILE_8086:
-    case X86_CORE_CPU_PROFILE_8088:
+    case X86_CORE_BASE_CPU_PROFILE_8086:
+    case X86_CORE_BASE_CPU_PROFILE_8088:
         return x86_core_cpu_8086_source_repeat_timing_ledger;
-    case X86_CORE_CPU_PROFILE_80186:
+    case X86_CORE_BASE_CPU_PROFILE_80186:
         return x86_core_cpu_80186_source_repeat_timing_ledger;
-    case X86_CORE_CPU_PROFILE_80286:
+    case X86_CORE_BASE_CPU_PROFILE_80286:
         return x86_core_cpu_80286_source_repeat_timing_ledger;
-    case X86_CORE_CPU_PROFILE_AM386SXLV:
-    case X86_CORE_CPU_PROFILE_80386:
+    case X86_CORE_BASE_CPU_PROFILE_AM386SXLV:
+    case X86_CORE_BASE_CPU_PROFILE_80386:
         return x86_core_cpu_80386_source_repeat_timing_ledger;
     default:
         return LIB_NULL;
@@ -658,19 +658,19 @@ static lib_i32 x86_core_cpu_80386_source_string_port_entry(
     if (data == LIB_NULL || out_entry == LIB_NULL) return 0;
     permission = x86_core_cpu_80386_timing_uses_permission_map(data);
     if (form == X86_CORE_CPU_SOURCE_TIMING_STRING_INS) {
-        out_entry->primitive_ticks = (data->oldcpu.data.cr0 & VCPU_CR0_PE) == 0u ?
+        out_entry->primitive_ticks = (data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u ?
             15u : permission ? 29u : 9u;
         out_entry->repeat_setup_ticks =
-            (data->oldcpu.data.cr0 & VCPU_CR0_PE) == 0u ? 13u :
+            (data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u ? 13u :
             permission ? 27u : 7u;
         out_entry->repeat_iteration_ticks = 6u;
         return 1;
     }
     if (form == X86_CORE_CPU_SOURCE_TIMING_STRING_OUTS) {
-        out_entry->primitive_ticks = (data->oldcpu.data.cr0 & VCPU_CR0_PE) == 0u ?
+        out_entry->primitive_ticks = (data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u ?
             12u : permission ? 26u : 6u;
         out_entry->repeat_setup_ticks =
-            (data->oldcpu.data.cr0 & VCPU_CR0_PE) == 0u ? 12u :
+            (data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u ? 12u :
             permission ? 26u : 6u;
         out_entry->repeat_iteration_ticks = 5u;
         return 1;
@@ -679,7 +679,7 @@ static lib_i32 x86_core_cpu_80386_source_string_port_entry(
 }
 
 lib_i32 x86_core_cpu_string_io_source_instruction_cost(
-    x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
+    x86_core_base_machine_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
 {
     const t_cpuins_data *data;
     const x86_core_cpu_source_repeat_timing_entry *ledger;
@@ -717,7 +717,7 @@ lib_i32 x86_core_cpu_string_io_source_instruction_cost(
             return 0;
         }
         x86_core_cpu_source_transfer_plan transfer_plan = {0};
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
             transfer_plan = x86_core_cpu_source_timing_string_transfer_plan(data,
                 form, prefixes);
             if (!transfer_plan.complete) {
@@ -733,7 +733,7 @@ lib_i32 x86_core_cpu_string_io_source_instruction_cost(
     if (form == X86_CORE_CPU_SOURCE_TIMING_FORM_COUNT ||
         data->prefix_rep != PREFIX_REP_NONE) return 0;
     if (cpu_profile_has_386_semantics(context->cpu_profile)) {
-        if ((data->oldcpu.data.cr0 & VCPU_CR0_PE) != 0u) {
+        if ((data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) != 0u) {
             /* The classifier has already resolved the real-mode port form. */
             static const x86_core_cpu_source_timing_form protected_ports[][2] = {
                 {X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE_PROTECTED,
@@ -751,24 +751,24 @@ lib_i32 x86_core_cpu_string_io_source_instruction_cost(
         *out_ticks = x86_core_cpu_80386_source_timing_lookup(context, form);
         return 1;
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_8086) {
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8086) {
         *out_ticks = x86_core_cpu_source_timing_lookup(context,
             x86_core_cpu_8086_source_timing_ledger, form);
         return 1;
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
         *out_ticks = x86_core_cpu_source_timing_lookup(context,
             x86_core_cpu_8086_source_timing_ledger, form);
         return x86_core_cpu_timing_add_ticks(out_ticks,
             (lib_u64)(opcode & 1u) *
                 X86_CORE_CPU_8086_ODD_WORD_TICKS);
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80186) {
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186) {
         *out_ticks = x86_core_cpu_source_timing_lookup(context,
             x86_core_cpu_80186_source_timing_ledger, form);
         return 1;
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286) {
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286) {
         *out_ticks = x86_core_cpu_80286_source_timing_lookup(context, form);
         return 1;
     }
@@ -823,7 +823,7 @@ static x86_core_cpu_source_transfer_plan
 }
 
 static lib_u64 x86_core_cpu_source_timing_string_modifiers(
-    const x86_core_cpu_execution_context *context, const t_cpuins_data *data,
+    const x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data,
     x86_core_cpu_source_timing_form form,
     const x86_core_cpu_source_transfer_plan *transfer_plan)
 {
@@ -837,10 +837,10 @@ static lib_u64 x86_core_cpu_source_timing_string_modifiers(
     lib_u64 odd_word_ticks;
 
     if (context == LIB_NULL || data == LIB_NULL ||
-        (context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
-         context->cpu_profile != X86_CORE_CPU_PROFILE_8088 &&
-         context->cpu_profile != X86_CORE_CPU_PROFILE_80186 &&
-         context->cpu_profile != X86_CORE_CPU_PROFILE_80286)) return 0u;
+        (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086 &&
+         context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8088 &&
+         context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186 &&
+         context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80286)) return 0u;
     for (index = 0u; index < data->oplen; ++index) {
         switch (data->opcodes[index]) {
         case 0x26u: case 0x2eu: case 0x36u: case 0x3eu:
@@ -859,16 +859,16 @@ static lib_u64 x86_core_cpu_source_timing_string_modifiers(
         form == X86_CORE_CPU_SOURCE_TIMING_STRING_LODS)) {
         modifiers += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
         if (transfer_plan == LIB_NULL || !transfer_plan->complete ||
             context->timing_result.repeat_phase ==
-            X86_CORE_CPU_RETIREMENT_REPEAT_ZERO_COUNT) return modifiers;
+            X86_CORE_BASE_CPU_RETIREMENT_REPEAT_ZERO_COUNT) return modifiers;
         return modifiers + (lib_u64)transfer_plan->word_transfers *
             X86_CORE_CPU_8086_ODD_WORD_TICKS;
     }
     word = (opcode & 1u) != 0u;
     if (!word || context->timing_result.repeat_phase ==
-        X86_CORE_CPU_RETIREMENT_REPEAT_ZERO_COUNT) return modifiers;
+        X86_CORE_BASE_CPU_RETIREMENT_REPEAT_ZERO_COUNT) return modifiers;
     source_transfer = form == X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS ||
         form == X86_CORE_CPU_SOURCE_TIMING_STRING_CMPS ||
         form == X86_CORE_CPU_SOURCE_TIMING_STRING_LODS ||
@@ -878,7 +878,7 @@ static lib_u64 x86_core_cpu_source_timing_string_modifiers(
         form == X86_CORE_CPU_SOURCE_TIMING_STRING_STOS ||
         form == X86_CORE_CPU_SOURCE_TIMING_STRING_SCAS ||
         form == X86_CORE_CPU_SOURCE_TIMING_STRING_INS;
-    odd_word_ticks = context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ?
+    odd_word_ticks = context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 ?
         X86_CORE_CPU_80286_ODD_WORD_TICKS : X86_CORE_CPU_8086_ODD_WORD_TICKS;
     if (source_transfer && (data->oldcpu.data.si & 1u) != 0u) {
         modifiers += odd_word_ticks;
@@ -890,7 +890,7 @@ static lib_u64 x86_core_cpu_source_timing_string_modifiers(
 }
 
 void x86_core_cpu_source_timing_record_repeat(
-    x86_core_cpu_execution_context *context, const t_cpuins_data *data, lib_u32 prefixes)
+    x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data, lib_u32 prefixes)
 {
     const lib_bool operand_size = data->oldcpu.data.cs.seg.exec.defsize !=
         (data->prefix_oprsize != LIB_FALSE);
@@ -899,7 +899,7 @@ void x86_core_cpu_source_timing_record_repeat(
 
     if (data->prefix_rep == PREFIX_REP_NONE) {
         context->timing_result.repeat_phase =
-            X86_CORE_CPU_RETIREMENT_REPEAT_PRIMITIVE;
+            X86_CORE_BASE_CPU_RETIREMENT_REPEAT_PRIMITIVE;
         context->source_repeat_active = LIB_FALSE;
         return;
     }
@@ -908,32 +908,32 @@ void x86_core_cpu_source_timing_record_repeat(
         context->cpu->data.eip == data->oldcpu.data.eip;
     const lib_bool continuing = x86_core_cpu_source_timing_repeat_continuing(
         context, data, prefixes);
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80486SX)
         context->instructions->data.timing_repeat_previous_misses = continuing ?
             context->source_repeat_data_misses : 0u;
     context->timing_result.repeat_phase = count == 0u ?
-        X86_CORE_CPU_RETIREMENT_REPEAT_ZERO_COUNT : continuing ?
-        X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION :
-        X86_CORE_CPU_RETIREMENT_REPEAT_FIRST;
+        X86_CORE_BASE_CPU_RETIREMENT_REPEAT_ZERO_COUNT : continuing ?
+        X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION :
+        X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST;
     context->source_repeat_active = will_repeat;
     if (context->source_repeat_active) {
         context->source_repeat_cs = data->oldcpu.data.cs.selector;
         context->source_repeat_eip = data->oldcpu.data.eip;
-        context->source_repeat_opcode = context->cpu_profile == X86_CORE_CPU_PROFILE_V30 ?
+        context->source_repeat_opcode = context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_V30 ?
             data->nec_opcode : data->opcodes[prefixes];
         context->source_repeat_prefix = (lib_u8)data->prefix_rep;
         context->source_repeat_operand_size = operand_size;
         context->source_repeat_address_size = address_size;
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_V30) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_V30) {
             context->source_repeat_nec_prefix_bytes = data->nec_prefix_bytes;
             context->source_repeat_nec_segment = data->roverds;
             context->source_repeat_nec_lock_prefix = data->nec_lock_prefix;
-        } else if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
+        } else if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80486SX) {
             context->source_repeat_byte_count = (lib_u8)(prefixes + 1u);
             lib_memory_copy(context->source_repeat_bytes, data->opcodes,
                 context->source_repeat_byte_count);
         }
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80486SX) {
             context->source_repeat_data_misses = data->access_timing.data_misses -
                 data->access_timing.tss_field_misses;
         }
@@ -941,7 +941,7 @@ void x86_core_cpu_source_timing_record_repeat(
 }
 
 static lib_u64 x86_core_cpu_source_timing_repeat_string(
-    x86_core_cpu_execution_context *context, const t_cpuins_data *data,
+    x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data,
     const x86_core_cpu_source_repeat_timing_entry *entry, x86_core_cpu_source_timing_form form,
     const x86_core_cpu_source_transfer_plan *transfer_plan, lib_u32 prefixes)
 {
@@ -950,9 +950,9 @@ static lib_u64 x86_core_cpu_source_timing_repeat_string(
     if (context == LIB_NULL || data == LIB_NULL || entry == LIB_NULL) return 0u;
     x86_core_cpu_source_timing_record_repeat(context, data, prefixes);
     switch (context->timing_result.repeat_phase) {
-    case X86_CORE_CPU_RETIREMENT_REPEAT_PRIMITIVE: ticks = entry->primitive_ticks; break;
-    case X86_CORE_CPU_RETIREMENT_REPEAT_ZERO_COUNT: ticks = entry->repeat_setup_ticks; break;
-    case X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION: ticks = entry->repeat_iteration_ticks; break;
+    case X86_CORE_BASE_CPU_RETIREMENT_REPEAT_PRIMITIVE: ticks = entry->primitive_ticks; break;
+    case X86_CORE_BASE_CPU_RETIREMENT_REPEAT_ZERO_COUNT: ticks = entry->repeat_setup_ticks; break;
+    case X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION: ticks = entry->repeat_iteration_ticks; break;
     default: ticks = entry->repeat_setup_ticks + entry->repeat_iteration_ticks; break;
     }
     return ticks + x86_core_cpu_source_timing_string_modifiers(context, data,
@@ -1401,10 +1401,10 @@ static lib_u64 x86_core_cpu_8086_group3_model_cost(
 }
 
 static lib_i32 x86_core_cpu_control_stack_short_branch_taken(
-    const t_cpuins_data *data, const x86_core_cpu_execution_context *context,
+    const t_cpuins_data *data, const x86_core_base_machine_cpu_execution_context *context,
     lib_u32 prefixes, lib_i32 *out_taken);
 
-static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_execution_context *context,
+static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_base_machine_cpu_execution_context *context,
     lib_u64 *out_ticks,
     const x86_core_cpu_legacy_source_timing_contract *contract, lib_u32 prefixes)
 {
@@ -1447,7 +1447,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
         return 1;
     case 0xf8u:
         if (prefixes != 0u && !legacy.lock) break;
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_8086) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8086) {
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_FLAG;
             *out_ticks = 2u;
             return 1;
@@ -1469,7 +1469,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
             (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u) +
             ((opcode == 0x89u || opcode == 0x8bu) ?
                 x86_core_cpu_8086_timing_odd_word(data) : 0u);
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_80186) {
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186) {
             *out_ticks += x86_core_cpu_8086_timing_effective_address(data,
                 prefixes);
         }
@@ -1484,11 +1484,11 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
                 x86_core_cpu_8086_timing_odd_word(data) : 0u);
         return 1;
     case 0x8cu:
-        if ((context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
-             context->cpu_profile != X86_CORE_CPU_PROFILE_80186) ||
+        if ((context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086 &&
+             context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186) ||
             prefixes + 1u >= data->oplen ||
             ((data->opcodes[prefixes + 1u] >> 3u) & 7u) > 3u) break;
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80186) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186) {
             context->timing_result.form_id =
                 X86_CORE_CPU_SOURCE_TIMING_MOV_SREG_STORE_MEMORY;
             *out_ticks = data->flagMem ? 9u +
@@ -1509,12 +1509,12 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
             (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
         return 1;
     case 0x8eu:
-        if ((context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
-             context->cpu_profile != X86_CORE_CPU_PROFILE_80186) ||
+        if ((context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086 &&
+             context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186) ||
             prefixes + 1u >= data->oplen ||
             ((data->opcodes[prefixes + 1u] >> 3u) & 7u) == 1u ||
             ((data->opcodes[prefixes + 1u] >> 3u) & 7u) > 3u) break;
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80186) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186) {
             context->timing_result.form_id =
                 X86_CORE_CPU_SOURCE_TIMING_MOV_SREG_LOAD_MEMORY;
             *out_ticks = data->flagMem ? 11u +
@@ -1535,10 +1535,10 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
             (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
         return 1;
     case 0xc4u: case 0xc5u:
-        if ((context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
-             context->cpu_profile != X86_CORE_CPU_PROFILE_80186) ||
+        if ((context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086 &&
+             context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186) ||
             !data->flagMem) break;
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80186) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186) {
             context->timing_result.form_id =
                 X86_CORE_CPU_SOURCE_TIMING_8086_LOAD_POINTER;
             *out_ticks = 18u + (lib_u64)2u *
@@ -1553,7 +1553,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
             (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
         return 1;
     case 0xcau: case 0xcbu:
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_8086) break;
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086) break;
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_RET_FAR;
         *out_ticks = opcode == 0xcau ? 17u : 18u;
         return 1;
@@ -1561,12 +1561,12 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
     case 0xd2u: case 0xd3u: {
         lib_u8 count;
 
-        if ((context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
-             context->cpu_profile != X86_CORE_CPU_PROFILE_80186) ||
+        if ((context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086 &&
+             context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186) ||
             prefixes + 1u >= data->oplen ||
             ((data->opcodes[prefixes + 1u] >> 3u) & 7u) == 6u) break;
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_GROUP2;
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80186) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186) {
             count = (opcode == 0xd0u || opcode == 0xd1u) ? 1u :
                 (opcode == 0xd2u || opcode == 0xd3u) ?
                 (X86_CPU_MASK_U8(data->oldcpu.data.cx) & 0x1fu) :
@@ -1599,65 +1599,65 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
         return 1;
     }
     case 0x06u: case 0x0eu: case 0x16u: case 0x1eu:
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_80186) break;
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086 &&
+            context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186) break;
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_PUSH_REGISTER;
-        *out_ticks = context->cpu_profile == X86_CORE_CPU_PROFILE_80186 ?
+        *out_ticks = context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186 ?
             9u : 10u;
         return 1;
     /* 0F is POP CS only on the 8086.  It is the 0F escape on later
      * processors, so keep this source rule in the 8086 profile branch. */
     case 0x07u: case 0x17u: case 0x1fu:
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_80186) break;
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086 &&
+            context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186) break;
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_POP_REGISTER;
         *out_ticks = 8u;
         return 1;
     case 0x0fu:
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_8086) break;
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086) break;
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_POP_REGISTER;
         *out_ticks = 8u;
         return 1;
     case 0xf5u: case 0xf9u: case 0xfau: case 0xfbu: case 0xfcu:
     case 0xfdu:
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_80186) break;
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086 &&
+            context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186) break;
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_FLAG;
         *out_ticks = 2u;
         return 1;
     case 0x9eu: case 0x9fu:
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_80186) break;
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086 &&
+            context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186) break;
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_FLAG;
-        *out_ticks = context->cpu_profile == X86_CORE_CPU_PROFILE_80186 ?
+        *out_ticks = context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186 ?
             (opcode == 0x9eu ? 3u : 2u) : 4u;
         return 1;
     case 0x9bu:
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_80186) break;
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086 &&
+            context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186) break;
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_WAIT;
-        *out_ticks = context->cpu_profile == X86_CORE_CPU_PROFILE_80186 ?
+        *out_ticks = context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186 ?
             6u : 3u;
         return 1;
     case 0xd7u:
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_80186) break;
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086 &&
+            context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186) break;
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_XLAT;
-        *out_ticks = 11u + (context->cpu_profile == X86_CORE_CPU_PROFILE_8086 &&
+        *out_ticks = 11u + (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8086 &&
             legacy.segment_override ?
             X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
         return 1;
     default:
-        if ((context->cpu_profile == X86_CORE_CPU_PROFILE_8086 ||
-             context->cpu_profile == X86_CORE_CPU_PROFILE_80186) &&
+        if ((context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8086 ||
+             context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186) &&
             opcode >= 0xd8u && opcode <= 0xdfu) {
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_ESC;
-            *out_ticks = context->cpu_profile == X86_CORE_CPU_PROFILE_80186 ?
+            *out_ticks = context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186 ?
                 (data->flagMem ? 6u : 2u) : data->flagMem ? 8u +
                 x86_core_cpu_8086_timing_effective_address(data, prefixes) +
                 x86_core_cpu_8086_timing_odd_word(data) : 2u;
             if (data->flagMem && legacy.segment_override &&
-                context->cpu_profile == X86_CORE_CPU_PROFILE_8086) {
+                context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8086) {
                 *out_ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
             }
             return 1;
@@ -1674,14 +1674,14 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
     return 1;
 }
 
-lib_i32 x86_core_cpu_8086_source_instruction_cost(x86_core_cpu_execution_context *context,
+lib_i32 x86_core_cpu_8086_source_instruction_cost(x86_core_base_machine_cpu_execution_context *context,
     lib_u64 *out_ticks, lib_u32 prefixes)
 {
     return x86_core_cpu_legacy_source_instruction_cost(context, out_ticks,
         &x86_core_cpu_8086_source_timing_contract, prefixes);
 }
 
-lib_i32 x86_core_cpu_80186_source_instruction_cost(x86_core_cpu_execution_context *context,
+lib_i32 x86_core_cpu_80186_source_instruction_cost(x86_core_base_machine_cpu_execution_context *context,
     lib_u64 *out_ticks, lib_u32 prefixes)
 {
     return x86_core_cpu_legacy_source_instruction_cost(context, out_ticks,
@@ -1689,7 +1689,7 @@ lib_i32 x86_core_cpu_80186_source_instruction_cost(x86_core_cpu_execution_contex
 }
 
 static lib_u64 x86_core_cpu_80286_source_timing_lookup(
-    x86_core_cpu_execution_context *context, x86_core_cpu_source_timing_form form)
+    x86_core_base_machine_cpu_execution_context *context, x86_core_cpu_source_timing_form form)
 {
     return x86_core_cpu_source_timing_lookup(context,
         x86_core_cpu_80286_source_timing_ledger, form);
@@ -1731,12 +1731,12 @@ static lib_u8 x86_core_cpu_80286_group2_count(
 }
 
 static lib_i32 x86_core_cpu_80286_system_source_instruction_cost(
-    x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes);
+    x86_core_base_machine_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes);
 static lib_i32 x86_core_cpu_control_stack_is_protected(
     const t_cpuins_data *data);
 
 lib_i32 x86_core_cpu_primary_source_instruction_cost(
-    x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
+    x86_core_base_machine_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
 {
     const t_cpuins_data *data;
     x86_core_cpu_primary_timing_shape shape;
@@ -1761,7 +1761,7 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
     opcode = data->opcodes[prefixes];
     /* The 8088 fixed-cost rows remain owned here when LOCK prefixes a valid
      * instruction.  The selector owns LOCK's separate two-clock term. */
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
         switch (opcode) {
         case 0x90u:
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_NOP;
@@ -1819,12 +1819,12 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
             break;
         }
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 &&
         opcode == 0x0fu && !legacy.lock) {
         return x86_core_cpu_80286_system_source_instruction_cost(context,
             out_ticks, prefixes);
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 && prefixes == 0u &&
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 && prefixes == 0u &&
         opcode >= 0x70u && opcode <= 0x7fu) {
         lib_i32 taken;
 
@@ -1834,12 +1834,12 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
             X86_CORE_CPU_80286_JCC_NOT_TAKEN_TICKS;
         return 1;
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 && prefixes == 0u &&
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 && prefixes == 0u &&
         opcode == 0x63u && x86_core_cpu_control_stack_is_protected(data)) {
         *out_ticks = data->flagMem ? 11u : 10u;
         return 1;
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 && prefixes == 0u &&
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 && prefixes == 0u &&
         opcode >= 0xa0u && opcode <= 0xa3u) {
         *out_ticks = (opcode == 0xa0u || opcode == 0xa1u) ? 5u : 3u;
         if ((opcode & 1u) != 0u) {
@@ -1847,7 +1847,7 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         }
         return 1;
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 && prefixes == 0u &&
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 && prefixes == 0u &&
         opcode >= 0xd8u && opcode <= 0xdfu) {
         *out_ticks = 1u;
         return 1;
@@ -1878,7 +1878,7 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
             break;
         }
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 &&
         (prefixes == 0u || legacy.segment_override) && !legacy.lock) {
         switch (opcode) {
         case 0x90u: *out_ticks = 3u; return 1;
@@ -1893,7 +1893,7 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         }
     }
     memory = x86_core_cpu_source_timing_modrm_is_memory(data, prefixes);
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 && prefixes == 0u &&
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 && prefixes == 0u &&
         (opcode == 0xd0u || opcode == 0xd1u || opcode == 0xd2u ||
             opcode == 0xd3u || opcode == 0xc0u || opcode == 0xc1u) &&
         prefixes + 1u < data->oplen &&
@@ -1909,12 +1909,12 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         *out_ticks = ticks;
         return 1;
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 &&
         (opcode == 0x8cu || opcode == 0x8eu) && prefixes + 1u < data->oplen &&
         ((data->opcodes[prefixes + 1u] >> 3u) & 7u) <= 3u &&
         (opcode != 0x8eu || ((data->opcodes[prefixes + 1u] >> 3u) & 7u) != 1u)) {
         if (opcode == 0x8cu) ticks = memory ? 3u : 2u;
-        else if ((data->oldcpu.data.cr0 & VCPU_CR0_PE) != 0u &&
+        else if ((data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) != 0u &&
             (data->oldcpu.data.eflags & VCPU_EFLAGS_VM) == 0u) {
             ticks = memory ? 19u : 17u;
         } else ticks = memory ? 5u : 2u;
@@ -1923,14 +1923,14 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         *out_ticks = ticks;
         return 1;
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 &&
         (opcode == 0xc4u || opcode == 0xc5u) && data->flagMem) {
         *out_ticks = (x86_core_cpu_control_stack_is_protected(data) ? 21u : 7u) +
             x86_core_cpu_80286_timing_effective_address(data, prefixes) +
             2u * x86_core_cpu_80286_timing_odd_word(data);
         return 1;
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
         lib_u8 extension = prefixes + 1u < data->oplen ?
             (data->opcodes[prefixes + 1u] >> 3u) & 7u : 8u;
 
@@ -1998,8 +1998,8 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         x86_core_cpu_source_timing_primary_word_transfers(&shape);
 
     switch (context->cpu_profile) {
-    case X86_CORE_CPU_PROFILE_8086:
-    case X86_CORE_CPU_PROFILE_8088:
+    case X86_CORE_BASE_CPU_PROFILE_8086:
+    case X86_CORE_BASE_CPU_PROFILE_8088:
         switch (shape.form) {
         case X86_CORE_CPU_SOURCE_TIMING_ALU_ADD_RM_REGISTER:
         case X86_CORE_CPU_SOURCE_TIMING_ALU_SUB_RM_REGISTER:
@@ -2089,7 +2089,7 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
                 shape.memory, data->opr1, data->opr2);
             if (ticks == 0u) return 0;
             context->timing_result.retirement_origin =
-                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;
+                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;
             break;
         default:
             return 0;
@@ -2097,13 +2097,13 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         if (shape.memory) {
             ticks += x86_core_cpu_8086_timing_effective_address(data, prefixes);
             ticks += (lib_u64)transfers *
-                (context->cpu_profile == X86_CORE_CPU_PROFILE_8088 ?
+                (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088 ?
                 X86_CORE_CPU_8086_ODD_WORD_TICKS :
                 x86_core_cpu_8086_timing_odd_word(data));
             if (legacy.segment_override) ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
         }
         break;
-    case X86_CORE_CPU_PROFILE_80186:
+    case X86_CORE_BASE_CPU_PROFILE_80186:
         switch (shape.form) {
         case X86_CORE_CPU_SOURCE_TIMING_ALU_ADD_RM_REGISTER:
         case X86_CORE_CPU_SOURCE_TIMING_ALU_ADD_REGISTER_RM:
@@ -2182,7 +2182,7 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         default:
             if (!x86_core_cpu_80186_dynamic_cost(opcode, &shape, &ticks)) return 0;
             context->timing_result.retirement_origin =
-                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;
+                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;
             break;
         }
         /* Table 2-9 excludes EA work but assumes even word transfers.
@@ -2194,12 +2194,12 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         }
         /* Dynamic 80186 timing carries no primary ledger form. */
         if (context->timing_result.retirement_origin ==
-                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC) {
+                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC) {
             *out_ticks = ticks;
             return 1;
         }
         break;
-    case X86_CORE_CPU_PROFILE_80286:
+    case X86_CORE_BASE_CPU_PROFILE_80286:
         switch (shape.form) {
         case X86_CORE_CPU_SOURCE_TIMING_ALU_ADD_RM_REGISTER:
         case X86_CORE_CPU_SOURCE_TIMING_ALU_ADD_REGISTER_RM:
@@ -2306,8 +2306,8 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
                 x86_core_cpu_80286_timing_odd_word(data);
         }
         break;
-    case X86_CORE_CPU_PROFILE_AM386SXLV:
-    case X86_CORE_CPU_PROFILE_80386:
+    case X86_CORE_BASE_CPU_PROFILE_AM386SXLV:
+    case X86_CORE_BASE_CPU_PROFILE_80386:
         switch (shape.form) {
         case X86_CORE_CPU_SOURCE_TIMING_ALU_ADD_RM_REGISTER:
             ticks = shape.memory ? 7u : 2u;
@@ -2424,21 +2424,21 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
  * No handler owns a clock; paths needing a gate, privilege change, task switch
  * or exception delivery deliberately remain outside this classifier. */
 static lib_u64 x86_core_cpu_control_stack_source_lookup(
-    x86_core_cpu_execution_context *context, x86_core_cpu_source_timing_form form)
+    x86_core_base_machine_cpu_execution_context *context, x86_core_cpu_source_timing_form form)
 {
     if (context == LIB_NULL) return X86_CORE_CPU_SOURCE_UNALLOCATED_TICKS;
     switch (context->cpu_profile) {
-    case X86_CORE_CPU_PROFILE_8086:
-    case X86_CORE_CPU_PROFILE_8088:
+    case X86_CORE_BASE_CPU_PROFILE_8086:
+    case X86_CORE_BASE_CPU_PROFILE_8088:
         return x86_core_cpu_source_timing_lookup(context,
             x86_core_cpu_8086_source_timing_ledger, form);
-    case X86_CORE_CPU_PROFILE_80186:
+    case X86_CORE_BASE_CPU_PROFILE_80186:
         return x86_core_cpu_source_timing_lookup(context,
             x86_core_cpu_80186_source_timing_ledger, form);
-    case X86_CORE_CPU_PROFILE_80286:
+    case X86_CORE_BASE_CPU_PROFILE_80286:
         return x86_core_cpu_80286_source_timing_lookup(context, form);
-    case X86_CORE_CPU_PROFILE_AM386SXLV:
-    case X86_CORE_CPU_PROFILE_80386:
+    case X86_CORE_BASE_CPU_PROFILE_AM386SXLV:
+    case X86_CORE_BASE_CPU_PROFILE_80386:
         return x86_core_cpu_80386_source_timing_lookup(context, form);
     default:
         return X86_CORE_CPU_SOURCE_UNALLOCATED_TICKS;
@@ -2448,17 +2448,17 @@ static lib_u64 x86_core_cpu_control_stack_source_lookup(
 static lib_i32 x86_core_cpu_control_stack_is_protected(
     const t_cpuins_data *data)
 {
-    return data != LIB_NULL && (data->oldcpu.data.cr0 & VCPU_CR0_PE) != 0u &&
+    return data != LIB_NULL && (data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) != 0u &&
         (data->oldcpu.data.eflags & VCPU_EFLAGS_VM) == 0u;
 }
 
-static lib_i32 x86_core_cpu_control_stack_next_term(x86_core_cpu_execution_context *context,
+static lib_i32 x86_core_cpu_control_stack_next_term(x86_core_base_machine_cpu_execution_context *context,
     lib_u64 *out_ticks)
 {
     x86_core_cpu_instruction_lexeme lexeme;
 
     if (context == LIB_NULL || out_ticks == LIB_NULL) return 0;
-    if (context->cpu_profile != X86_CORE_CPU_PROFILE_80286 &&
+    if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80286 &&
         !cpu_profile_has_386_semantics(context->cpu_profile)) {
         *out_ticks = 0u;
         return 1;
@@ -2469,17 +2469,17 @@ static lib_i32 x86_core_cpu_control_stack_next_term(x86_core_cpu_execution_conte
          * retaining the transfer's source-backed base without claiming L3. */
         *out_ticks = 1u;
         context->timing_result.retirement_origin =
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL;
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL;
         return 1;
     }
-    *out_ticks = context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ?
+    *out_ticks = context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 ?
         lexeme.byte_count : lexeme.component_count;
     context->completed_observation.next_lexeme_components = lexeme.component_count;
     return 1;
 }
 
 static lib_i32 x86_core_cpu_control_stack_prefixes_are_source_backed(
-    const x86_core_cpu_execution_context *context, const t_cpuins_data *data,
+    const x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data,
     lib_u32 prefixes)
 {
     if (context == LIB_NULL || data == LIB_NULL) return 0;
@@ -2492,7 +2492,7 @@ static lib_i32 x86_core_cpu_control_stack_prefixes_are_source_backed(
     return legacy.segment_override || legacy.lock;
 }
 
-static lib_i32 x86_core_cpu_control_stack_add_next_term(x86_core_cpu_execution_context *context,
+static lib_i32 x86_core_cpu_control_stack_add_next_term(x86_core_base_machine_cpu_execution_context *context,
     lib_u64 base_ticks, lib_u64 *out_ticks)
 {
     lib_u64 next_ticks;
@@ -2507,28 +2507,28 @@ static lib_i32 x86_core_cpu_control_stack_add_next_term(x86_core_cpu_execution_c
 }
 
 static lib_u64 x86_core_cpu_control_stack_memory_additions(
-    const x86_core_cpu_execution_context *context, const t_cpuins_data *data,
+    const x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data,
     lib_u32 prefixes, lib_u8 word_transfers)
 {
     lib_u64 ticks = 0u;
 
     if (context == LIB_NULL || data == LIB_NULL) return 0u;
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_8086 ||
-        context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8086 ||
+        context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
         ticks = x86_core_cpu_8086_timing_effective_address(data, prefixes) +
-            (context->cpu_profile == X86_CORE_CPU_PROFILE_8086 ?
+            (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8086 ?
                 (lib_u64)word_transfers *
                     x86_core_cpu_8086_timing_odd_word(data) : 0u);
         if (x86_core_cpu_8086_timing_prefixes(data, prefixes).segment_override) {
             ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
         }
-    } else if (context->cpu_profile == X86_CORE_CPU_PROFILE_80186) {
+    } else if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186) {
         ticks = (lib_u64)word_transfers *
             x86_core_cpu_8086_timing_odd_word(data);
         if (x86_core_cpu_8086_timing_prefixes(data, prefixes).segment_override) {
             ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
         }
-    } else if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286) {
+    } else if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286) {
         ticks = x86_core_cpu_80286_timing_effective_address(data, prefixes) +
             (lib_u64)word_transfers *
                 x86_core_cpu_80286_timing_odd_word(data);
@@ -2591,7 +2591,7 @@ static x86_core_cpu_source_transfer_plan
     return plan;
 }
 
-static lib_i32 x86_core_cpu_control_stack_source_result(x86_core_cpu_execution_context *context,
+static lib_i32 x86_core_cpu_control_stack_source_result(x86_core_base_machine_cpu_execution_context *context,
     x86_core_cpu_source_timing_form form, lib_u64 additions,
     lib_i32 include_next_term, lib_u64 *out_ticks)
 {
@@ -2602,7 +2602,7 @@ static lib_i32 x86_core_cpu_control_stack_source_result(x86_core_cpu_execution_c
     ticks = x86_core_cpu_control_stack_source_lookup(context, form);
     if (ticks == X86_CORE_CPU_SOURCE_UNALLOCATED_TICKS ||
         !x86_core_cpu_timing_add_ticks(&ticks, additions)) return 0;
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
         transfer_plan = x86_core_cpu_8088_control_stack_transfer_plan(form);
         if (!transfer_plan.complete || !x86_core_cpu_timing_add_ticks(&ticks,
                 (lib_u64)transfer_plan.word_transfers *
@@ -2650,7 +2650,7 @@ static lib_i32 x86_core_cpu_control_stack_direct_target_is_gate(
 }
 
 static lib_i32 x86_core_cpu_control_stack_direct_call_gate_parameters(
-    x86_core_cpu_execution_context *context, const t_cpuins_data *data, lib_u32 prefixes,
+    x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data, lib_u32 prefixes,
     lib_u8 *out_parameters)
 {
     lib_u16 selector;
@@ -2672,11 +2672,11 @@ static lib_i32 x86_core_cpu_control_stack_direct_call_gate_parameters(
         cpu_profile_external_address(context->cpu_profile,
             table_base + (selector & VCPU_SELECTOR_IDX) + 4u),
         out_parameters, 1u, x86_core_cpu_effective_memory_provenance(
-            context, X86_CORE_CPU_MEMORY_ACCESS_DATA),
+            context, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA),
         LIB_TRUE, LIB_FALSE, 0u) == LIB_STATUS_OK;
 }
 
-static lib_i32 x86_core_cpu_control_stack_call_gate_parameters(x86_core_cpu_execution_context *context,
+static lib_i32 x86_core_cpu_control_stack_call_gate_parameters(x86_core_base_machine_cpu_execution_context *context,
     lib_u16 selector, lib_u8 *out_parameters)
 {
     lib_u32 table_base;
@@ -2689,11 +2689,11 @@ static lib_i32 x86_core_cpu_control_stack_call_gate_parameters(x86_core_cpu_exec
         cpu_profile_external_address(context->cpu_profile,
             table_base + (selector & VCPU_SELECTOR_IDX) + 4u),
         out_parameters, 1u, x86_core_cpu_effective_memory_provenance(
-            context, X86_CORE_CPU_MEMORY_ACCESS_DATA),
+            context, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA),
         LIB_TRUE, LIB_FALSE, 0u) == LIB_STATUS_OK;
 }
 
-static lib_i32 x86_core_cpu_control_stack_selector_is_task_gate(x86_core_cpu_execution_context *context,
+static lib_i32 x86_core_cpu_control_stack_selector_is_task_gate(x86_core_base_machine_cpu_execution_context *context,
     lib_u16 selector)
 {
     lib_u32 table_base;
@@ -2707,20 +2707,20 @@ static lib_i32 x86_core_cpu_control_stack_selector_is_task_gate(x86_core_cpu_exe
             cpu_profile_external_address(context->cpu_profile,
             table_base + (selector & VCPU_SELECTOR_IDX) + 5u),
             &access, 1u, x86_core_cpu_effective_memory_provenance(
-                context, X86_CORE_CPU_MEMORY_ACCESS_DATA),
+                context, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA),
             LIB_TRUE, LIB_FALSE, 0u) != LIB_STATUS_OK) return 0;
     return (access & 0x0fu) == VCPU_DESC_SYS_TYPE_TASKGATE;
 }
 
 static lib_i32 x86_core_cpu_control_stack_short_branch_taken(
-    const t_cpuins_data *data, const x86_core_cpu_execution_context *context,
+    const t_cpuins_data *data, const x86_core_base_machine_cpu_execution_context *context,
     lib_u32 prefixes, lib_i32 *out_taken)
 {
     lib_u8 opcode;
 
     if (data == LIB_NULL || context == LIB_NULL || out_taken == LIB_NULL ||
-        (context->cpu_profile != X86_CORE_CPU_PROFILE_V30 && prefixes >= data->oplen)) return 0;
-    opcode = context->cpu_profile == X86_CORE_CPU_PROFILE_V30 ?
+        (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_V30 && prefixes >= data->oplen)) return 0;
+    opcode = context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_V30 ?
         data->nec_opcode : data->opcodes[prefixes];
     if (opcode >= 0x70u && opcode <= 0x7fu) {
         *out_taken = x86_core_base_cpu_control_condition(data->oldcpu.data.eflags, opcode);
@@ -2734,12 +2734,12 @@ static lib_i32 x86_core_cpu_control_stack_short_branch_taken(
 }
 
 lib_bool x86_core_cpu_timing_branch_taken(
-    const x86_core_cpu_execution_context *context, lib_u32 opcode_index, lib_bool *out_taken)
+    const x86_core_base_machine_cpu_execution_context *context, lib_u32 opcode_index, lib_bool *out_taken)
 {
     if (context == LIB_NULL || context->instructions == LIB_NULL || out_taken == LIB_NULL)
         return LIB_FALSE;
     const t_cpuins_data *data = &context->instructions->data;
-    const lib_bool nec = context->cpu_profile == X86_CORE_CPU_PROFILE_V30;
+    const lib_bool nec = context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_V30;
     if (!nec && opcode_index >= data->oplen) return LIB_FALSE;
     const lib_u8 opcode = nec ? data->nec_opcode : data->opcodes[opcode_index];
     const lib_u8 next = nec ? (opcode == 0x0fu ? data->nec_suffix : data->nec_modrm) :
@@ -2762,7 +2762,7 @@ lib_bool x86_core_cpu_timing_branch_taken(
 /* CALL/JMP task clocks are ts, not ts+m (386 DX PRM 17-40/17-86).
  * Columns select new 286, new 386 protected, or new 386 virtual-8086 task. */
 static lib_u64 x86_core_cpu_80386_task_transfer_ticks(
-    const x86_core_cpu_execution_context *context, const t_cpuins_data *data,
+    const x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data,
     lib_bool task_gate)
 {
     static const lib_u16 clocks[2][3][2] = {
@@ -2779,7 +2779,7 @@ static lib_u64 x86_core_cpu_80386_task_transfer_ticks(
 }
 
 lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
-    x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
+    x86_core_base_machine_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
 {
     const t_cpuins_data *data;
     lib_u8 opcode;
@@ -2796,7 +2796,7 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
     }
     opcode = data->opcodes[prefixes];
 
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088 &&
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088 &&
         opcode >= 0x70u && opcode <= 0x7fu) {
         lib_i32 taken;
 
@@ -2809,22 +2809,22 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
 
     switch (opcode) {
     case 0x06u: case 0x0eu: case 0x16u: case 0x1eu:
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_PUSH_REGISTER;
             *out_ticks = 14u;
             return 1;
         }
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_80286 &&
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80286 &&
             !cpu_profile_has_386_semantics(context->cpu_profile)) return 0;
         *out_ticks = x86_core_cpu_control_stack_source_lookup(context,
             X86_CORE_CPU_SOURCE_TIMING_PUSH_REGISTER);
         return 1;
     case 0x07u: case 0x0fu: case 0x17u: case 0x1fu:
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
             return x86_core_cpu_control_stack_source_result(context,
                 X86_CORE_CPU_SOURCE_TIMING_POP_REGISTER, 0u, 0, out_ticks);
         }
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_80286 &&
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80286 &&
             !cpu_profile_has_386_semantics(context->cpu_profile)) {
             return 0;
         }
@@ -2864,11 +2864,11 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
         return cpu_profile_has_186_integer(context->cpu_profile);
     case 0x62u:
         if (!x86_core_cpu_source_timing_modrm_is_memory(data, prefixes)) return 0;
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286) {
             *out_ticks = 13u;
             return 1;
         }
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_80186) return 0;
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186) return 0;
         *out_ticks = x86_core_cpu_control_stack_source_lookup(context,
             X86_CORE_CPU_SOURCE_TIMING_BOUND);
         return 1;
@@ -2904,9 +2904,9 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
             *out_ticks = x86_core_cpu_control_stack_source_lookup(context,
                 X86_CORE_CPU_SOURCE_TIMING_ENTER_LEVEL_ONE);
         } else {
-            ticks = context->cpu_profile == X86_CORE_CPU_PROFILE_80186 ?
+            ticks = context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186 ?
                 22u + 16u * (extension - 1u) :
-                context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ?
+                context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 ?
                 12u + 4u * extension : 15u + 4u * (extension - 1u);
             /* ENTER's level-N row is a documented formula derived from the
              * level-one family; retain its concrete form identity rather than
@@ -2923,7 +2923,7 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
     case 0xe0u: case 0xe1u: case 0xe2u: case 0xe3u: {
         lib_i32 taken;
 
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_8086) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8086) {
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_LOOP;
         }
         if (cpu_profile_has_386_semantics(context->cpu_profile)) {
@@ -2936,43 +2936,43 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
         }
         if (!x86_core_cpu_control_stack_short_branch_taken(data, context,
                 prefixes, &taken)) return 0;
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_JCC;
         }
         if (opcode == 0xe3u) {
             *out_ticks = !taken ?
-                (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ? 4u :
-                    context->cpu_profile == X86_CORE_CPU_PROFILE_80186 ? 5u :
-                    6u) : (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ?
-                    8u : context->cpu_profile == X86_CORE_CPU_PROFILE_80186 ?
+                (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 ? 4u :
+                    context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186 ? 5u :
+                    6u) : (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 ?
+                    8u : context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186 ?
                     16u : 18u);
         } else {
             if (opcode == 0xe2u) {
                 *out_ticks = taken ? (context->cpu_profile ==
-                    X86_CORE_CPU_PROFILE_80286 ? 8u :
-                    context->cpu_profile == X86_CORE_CPU_PROFILE_80186 ? 16u :
+                    X86_CORE_BASE_CPU_PROFILE_80286 ? 8u :
+                    context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186 ? 16u :
                     17u) : (context->cpu_profile ==
-                    X86_CORE_CPU_PROFILE_80286 ? 4u : 5u);
+                    X86_CORE_BASE_CPU_PROFILE_80286 ? 4u : 5u);
             } else if (opcode == 0xe1u) {
                 *out_ticks = taken ? (context->cpu_profile ==
-                    X86_CORE_CPU_PROFILE_80286 ? 8u :
-                    context->cpu_profile == X86_CORE_CPU_PROFILE_80186 ? 16u :
+                    X86_CORE_BASE_CPU_PROFILE_80286 ? 8u :
+                    context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186 ? 16u :
                     18u) : (context->cpu_profile ==
-                    X86_CORE_CPU_PROFILE_80286 ? 4u : 6u);
+                    X86_CORE_BASE_CPU_PROFILE_80286 ? 4u : 6u);
             } else {
                 *out_ticks = taken ? (context->cpu_profile ==
-                    X86_CORE_CPU_PROFILE_80286 ? 8u :
-                    context->cpu_profile == X86_CORE_CPU_PROFILE_80186 ? 16u :
+                    X86_CORE_BASE_CPU_PROFILE_80286 ? 8u :
+                    context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186 ? 16u :
                     19u) : (context->cpu_profile ==
-                    X86_CORE_CPU_PROFILE_80286 ? 4u :
-                    context->cpu_profile == X86_CORE_CPU_PROFILE_80186 ? 6u :
+                    X86_CORE_BASE_CPU_PROFILE_80286 ? 4u :
+                    context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186 ? 6u :
                     5u);
             }
         }
         return 1;
     }
     case 0xf4u:
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
             return x86_core_cpu_control_stack_source_result(context,
                 X86_CORE_CPU_SOURCE_TIMING_HLT, 0u, 0, out_ticks);
         }
@@ -2985,10 +2985,10 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
 
     /* Only the remaining transfers need privilege or task-switch details. */
     const lib_i32 protected_mode = x86_core_cpu_control_stack_is_protected(data);
-    const lib_i32 protected_execution = (data->oldcpu.data.cr0 & VCPU_CR0_PE) != 0u;
+    const lib_i32 protected_execution = (data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) != 0u;
     const lib_i32 same_privilege = !protected_execution ||
         (protected_mode && data->oldcpu.data.cs.dpl == context->cpu->data.cs.dpl);
-    const lib_bool supports_tasks = context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ||
+    const lib_bool supports_tasks = context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 ||
         cpu_profile_has_386_semantics(context->cpu_profile);
     const lib_bool task_switch = supports_tasks && protected_execution &&
         data->oldcpu.data.tr.selector != context->cpu->data.tr.selector;
@@ -3028,7 +3028,7 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
             return x86_core_cpu_control_stack_add_next_term(context,
                 *out_ticks, out_ticks);
         }
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 &&
             protected_mode && same_privilege) {
             *out_ticks = 26u;
             return x86_core_cpu_control_stack_add_next_term(context,
@@ -3071,7 +3071,7 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
             return x86_core_cpu_control_stack_add_next_term(context,
                 *out_ticks, out_ticks);
         }
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 &&
             protected_mode && same_privilege) {
             *out_ticks = 23u;
             return x86_core_cpu_control_stack_add_next_term(context,
@@ -3092,11 +3092,11 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
             X86_CORE_CPU_SOURCE_TIMING_RET_FAR_IMMEDIATE :
             X86_CORE_CPU_SOURCE_TIMING_RET_FAR;
 
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_8088 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_80186 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_80286 &&
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8088 &&
+            context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186 &&
+            context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80286 &&
             !cpu_profile_has_386_semantics(context->cpu_profile)) return 0;
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 &&
             protected_mode) {
             *out_ticks = same_privilege ? 25u : 55u;
             return x86_core_cpu_control_stack_add_next_term(context,
@@ -3116,7 +3116,7 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
             form, 0u, 1, out_ticks);
     }
     case 0xccu: case 0xcdu:
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
             return x86_core_cpu_control_stack_source_result(context,
                 opcode == 0xccu || (prefixes + 1u < data->oplen &&
                 data->opcodes[prefixes + 1u] == 3u) ?
@@ -3135,7 +3135,7 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
             return x86_core_cpu_control_stack_add_next_term(context,
                 *out_ticks, out_ticks);
         }
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 &&
             protected_mode) {
             *out_ticks = same_privilege ? 40u : 78u;
             return x86_core_cpu_control_stack_add_next_term(context,
@@ -3155,11 +3155,11 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
         *out_ticks = x86_core_cpu_control_stack_source_lookup(context,
             opcode == 0xccu ? X86_CORE_CPU_SOURCE_TIMING_INT3 :
             X86_CORE_CPU_SOURCE_TIMING_INT_IMMEDIATE);
-        return context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ?
+        return context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 ?
             x86_core_cpu_control_stack_add_next_term(context, *out_ticks,
                 out_ticks) : 1;
     case 0xceu:
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_INTO;
             if ((data->oldcpu.data.eflags & VCPU_EFLAGS_OF) == 0u) {
                 *out_ticks = 4u;
@@ -3171,13 +3171,13 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
         if (cpu_profile_has_386_semantics(context->cpu_profile)) {
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_INTO;
         }
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_8086) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8086) {
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_INTO;
         }
         if ((data->oldcpu.data.eflags & VCPU_EFLAGS_OF) == 0u) {
-            *out_ticks = context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ||
+            *out_ticks = context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 ||
                 cpu_profile_has_386_semantics(context->cpu_profile) ? 3u : 4u;
-            return context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ?
+            return context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 ?
                 x86_core_cpu_control_stack_add_next_term(context, *out_ticks,
                     out_ticks) : 1;
         }
@@ -3194,17 +3194,17 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
         if (!same_privilege || protected_mode) return 0;
         if (cpu_profile_has_386_semantics(context->cpu_profile)) {
             *out_ticks = 35u;
-        } else if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286) {
+        } else if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286) {
             *out_ticks = 24u;
         } else {
-            *out_ticks = context->cpu_profile == X86_CORE_CPU_PROFILE_80186 ?
+            *out_ticks = context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186 ?
                 48u : 53u;
         }
-        return context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ?
+        return context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 ?
             x86_core_cpu_control_stack_add_next_term(context, *out_ticks,
                 out_ticks) : 1;
     case 0xcfu:
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
             return x86_core_cpu_control_stack_source_result(context,
                 X86_CORE_CPU_SOURCE_TIMING_IRET, 0u, 0, out_ticks);
         }
@@ -3219,7 +3219,7 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
             return x86_core_cpu_control_stack_add_next_term(context,
                 *out_ticks, out_ticks);
         }
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
+        if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 &&
             protected_mode) {
             *out_ticks = same_privilege ? 31u : 55u;
             return x86_core_cpu_control_stack_add_next_term(context,
@@ -3243,7 +3243,7 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
         if (!same_privilege || protected_mode) return 0;
         *out_ticks = x86_core_cpu_control_stack_source_lookup(context,
             X86_CORE_CPU_SOURCE_TIMING_IRET);
-        return context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ?
+        return context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 ?
             x86_core_cpu_control_stack_add_next_term(context, *out_ticks,
                 out_ticks) : 1;
     case 0xffu:
@@ -3298,7 +3298,7 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
                 return x86_core_cpu_control_stack_add_next_term(context,
                     *out_ticks, out_ticks);
             }
-            if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
+            if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286 &&
                 protected_mode) {
                 *out_ticks = extension == 3u ? 29u : 26u;
             } else if (cpu_profile_has_386_semantics(context->cpu_profile) &&
@@ -3313,7 +3313,7 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
                     protected_mode ? X86_CORE_CPU_SOURCE_TIMING_JMP_FAR_MEMORY_PROTECTED :
                     X86_CORE_CPU_SOURCE_TIMING_JMP_FAR_MEMORY);
             }
-            if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
+            if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8088) {
                 return x86_core_cpu_control_stack_source_result(context,
                     extension == 3u ? X86_CORE_CPU_SOURCE_TIMING_CALL_FAR_MEMORY :
                     X86_CORE_CPU_SOURCE_TIMING_JMP_FAR_MEMORY,
@@ -3367,7 +3367,7 @@ static lib_u64 x86_core_cpu_source_timing_ceiling_log2(
 /* Intel 80386 PRM, IMUL/MUL timing tables: use the underlined optimizing
  * multiplier only.  `crm` and `cimm` are decoder-owned values captured during
  * the real execution; this timing path never rereads a register or memory. */
-lib_i32 x86_core_cpu_80386_dynamic_multiply_cost(x86_core_cpu_execution_context *context,
+lib_i32 x86_core_cpu_80386_dynamic_multiply_cost(x86_core_base_machine_cpu_execution_context *context,
     lib_u64 *out_ticks, lib_u32 prefixes)
 {
     const t_cpuins_data *data;
@@ -3441,7 +3441,7 @@ lib_i32 x86_core_cpu_80386_dynamic_multiply_cost(x86_core_cpu_execution_context 
  * both helpers consume the decoder's completed operand capture after the one
  * successful-retirement publisher, never a handler-local timing decision. */
 lib_i32 x86_core_cpu_80386_secondary_source_instruction_cost(
-    x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
+    x86_core_base_machine_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
 {
     const t_cpuins_data *data;
     lib_u8 opcode;
@@ -3460,7 +3460,7 @@ lib_i32 x86_core_cpu_80386_secondary_source_instruction_cost(
     opcode = data->opcodes[prefixes];
     if (opcode != 0x0fu) return 0;
     secondary = data->opcodes[prefixes + 1u];
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_AM386SXLV) {
+    if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_AM386SXLV) {
         /* RES3 transfers are charged as events. UMOV borrows ordinary MOV
          * execution costs. Neither row claims physical SXLV timing. */
         if (secondary == 0x07u) {
@@ -3555,7 +3555,7 @@ lib_i32 x86_core_cpu_80386_secondary_source_instruction_cost(
  * source row at the sole publisher: handlers, decoder, and delivery owners do
  * not acquire a second clock policy. */
 lib_i32 x86_core_cpu_80386_privileged_source_instruction_cost(
-    x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
+    x86_core_base_machine_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
 {
     const t_cpuins_data *data;
     lib_u8 opcode;
@@ -3728,7 +3728,7 @@ lib_i32 x86_core_cpu_80386_privileged_source_instruction_cost(
     }
 }
 
-static lib_i32 x86_core_cpu_80286_system_source_instruction_cost(x86_core_cpu_execution_context *context,
+static lib_i32 x86_core_cpu_80286_system_source_instruction_cost(x86_core_base_machine_cpu_execution_context *context,
     lib_u64 *out_ticks, lib_u32 prefixes)
 {
     const t_cpuins_data *data = &context->instructions->data;
@@ -3863,7 +3863,7 @@ static lib_i32 x86_core_cpu_80286_system_source_instruction_cost(x86_core_cpu_ex
     }
 }
 
-lib_i32 x86_core_cpu_80286_source_instruction_cost(x86_core_cpu_execution_context *context,
+lib_i32 x86_core_cpu_80286_source_instruction_cost(x86_core_base_machine_cpu_execution_context *context,
     lib_u64 *out_ticks, lib_u32 prefixes)
 {
     const t_cpuins_data *data;
@@ -3879,7 +3879,7 @@ lib_i32 x86_core_cpu_80286_source_instruction_cost(x86_core_cpu_execution_contex
     return 1;
 }
 
-lib_i32 x86_core_cpu_80386_source_instruction_cost(x86_core_cpu_execution_context *context,
+lib_i32 x86_core_cpu_80386_source_instruction_cost(x86_core_base_machine_cpu_execution_context *context,
     lib_u64 *out_ticks, lib_u32 prefixes)
 {
     const t_cpuins_data *data = &context->instructions->data;
@@ -4026,7 +4026,7 @@ lib_i32 x86_core_cpu_80386_source_instruction_cost(x86_core_cpu_execution_contex
             X86_CORE_CPU_SOURCE_TIMING_MOV_MOFFS_WRITE);
         return 1;
     case 0xf1u:
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_AM386SXLV) break;
+        if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_AM386SXLV) break;
         /* Nominal instruction cost. SMI entry owns the image transfer. */
         *out_ticks = 2u;
         return 1;
@@ -4044,21 +4044,21 @@ lib_i32 x86_core_cpu_80386_source_instruction_cost(x86_core_cpu_execution_contex
 }
 
 lib_u64 x86_core_cpu_timing_maximum_ticks(
-    x86_core_cpu_profile profile,
-    const x86_core_cpu_instruction_timing *timing)
+    x86_core_base_cpu_profile profile,
+    const x86_core_base_cpu_instruction_timing *timing)
 {
     switch (profile) {
-    case X86_CORE_CPU_PROFILE_8086:
+    case X86_CORE_BASE_CPU_PROFILE_8086:
         return X86_CORE_CPU_8086_SOURCE_MAXIMUM_TICKS;
-    case X86_CORE_CPU_PROFILE_80186:
+    case X86_CORE_BASE_CPU_PROFILE_80186:
         return X86_CORE_CPU_80186_SOURCE_MAXIMUM_TICKS;
-    case X86_CORE_CPU_PROFILE_80286:
+    case X86_CORE_BASE_CPU_PROFILE_80286:
         return X86_CORE_CPU_80286_SOURCE_MAXIMUM_TICKS;
-    case X86_CORE_CPU_PROFILE_AM386SXLV:
-    case X86_CORE_CPU_PROFILE_80386:
+    case X86_CORE_BASE_CPU_PROFILE_AM386SXLV:
+    case X86_CORE_BASE_CPU_PROFILE_80386:
         return X86_CORE_CPU_80386_SOURCE_MAXIMUM_TICKS;
-    case X86_CORE_CPU_PROFILE_80486SX:
-    case X86_CORE_CPU_PROFILE_V30:
+    case X86_CORE_BASE_CPU_PROFILE_80486SX:
+    case X86_CORE_BASE_CPU_PROFILE_V30:
         return 0u;
     default:
         break;
@@ -4070,11 +4070,11 @@ lib_u64 x86_core_cpu_timing_maximum_ticks(
         timing->io_surcharge + timing->rep_iteration_surcharge;
 }
 
-lib_i32 x86_core_cpu_compatibility_instruction_cost(x86_core_cpu_execution_context *context,
+lib_i32 x86_core_cpu_compatibility_instruction_cost(x86_core_base_machine_cpu_execution_context *context,
     lib_u64 *out_ticks, lib_u32 prefixes)
 {
     const t_cpuins_data *data = &context->instructions->data;
-    const x86_core_cpu_instruction_timing *timing =
+    const x86_core_base_cpu_instruction_timing *timing =
         &context->instruction_timing;
     lib_u8 opcode;
     lib_u64 ticks = timing->base_ticks;
@@ -4116,7 +4116,7 @@ lib_i32 x86_core_cpu_compatibility_instruction_cost(x86_core_cpu_execution_conte
     return 1;
 }
 
-lib_i32 x86_core_cpu_80486_source_instruction_cost(x86_core_cpu_execution_context *context,
+lib_i32 x86_core_cpu_80486_source_instruction_cost(x86_core_base_machine_cpu_execution_context *context,
     lib_u64 *out_ticks, lib_u32 prefixes)
 {
     x86_core_cpu_source_timing_form form;
@@ -4126,7 +4126,7 @@ lib_i32 x86_core_cpu_80486_source_instruction_cost(x86_core_cpu_execution_contex
 
     if (context == LIB_NULL || out_ticks == LIB_NULL || context->instructions == LIB_NULL ||
         context->cpu == LIB_NULL ||
-        context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX) return 0;
+        context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80486SX) return 0;
     data = &context->instructions->data;
     if (prefixes >= data->oplen) return 0;
     if (x86_core_cpu_source_timing_string_form(data->opcodes[prefixes], &form)) {
@@ -4144,26 +4144,26 @@ lib_i32 x86_core_cpu_80486_source_instruction_cost(x86_core_cpu_execution_contex
     context->timing_result.form_id = data->opcodes[prefixes] == 0x0fu ?
         0x100u + data->opcodes[prefixes + 1u] : data->opcodes[prefixes];
     context->timing_result.retirement_origin = !original || memory_model || decode_model || bus_model ?
-        X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL :
-        X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_80486_SOURCE;
+        X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL :
+        X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80486_SOURCE;
     context->timing_result.formula_inputs =
-        (data->timing_cache_used ? X86_CORE_CPU_TIMING_INPUT_CACHE : 0u) |
-        (data->timing_fetch_bus_ticks != 0u ? X86_CORE_CPU_TIMING_INPUT_FETCH : 0u) |
-        (memory != 0u ? X86_CORE_CPU_TIMING_INPUT_MEMORY : 0u) |
+        (data->timing_cache_used ? X86_CORE_BASE_CPU_TIMING_INPUT_CACHE : 0u) |
+        (data->timing_fetch_bus_ticks != 0u ? X86_CORE_BASE_CPU_TIMING_INPUT_FETCH : 0u) |
+        (memory != 0u ? X86_CORE_BASE_CPU_TIMING_INPUT_MEMORY : 0u) |
         (data->access_timing.tlb_walks[0] != 0u || data->access_timing.tlb_walks[1] != 0u ||
             data->access_timing.tlb_walks[2] != 0u || data->access_timing.tlb_updates != 0u ?
-            X86_CORE_CPU_TIMING_INPUT_TRANSLATION : 0u) |
-        (decode != 0u ? X86_CORE_CPU_TIMING_INPUT_DECODE : 0u) |
+            X86_CORE_BASE_CPU_TIMING_INPUT_TRANSLATION : 0u) |
+        (decode != 0u ? X86_CORE_BASE_CPU_TIMING_INPUT_DECODE : 0u) |
         (data->access_timing.bus_service_ticks != 0u || data->access_timing.bus_wait_ticks != 0u ||
             data->access_timing.bus_stall_ticks != 0u || data->access_timing.bus_invalidation_ticks != 0u ?
-            X86_CORE_CPU_TIMING_INPUT_BUS : 0u);
+            X86_CORE_BASE_CPU_TIMING_INPUT_BUS : 0u);
     *out_ticks = ticks;
     return 1;
 }
 
 /* E-13: TS depends on the incoming TSS/mode, not the outgoing task. */
 static lib_u64 x86_core_cpu_80486_nominal_task_cost(
-    const x86_core_cpu_execution_context *context)
+    const x86_core_base_machine_cpu_execution_context *context)
 {
     const t_cpu_data *incoming = &context->instruction_task_checkpoint.data;
 
@@ -4174,12 +4174,12 @@ static lib_u64 x86_core_cpu_80486_nominal_task_cost(
 /* E-8/E-9. The executing route captures the actual gate class and copied
  * parameter count; timing never rereads a potentially changed descriptor. */
 static lib_u64 x86_core_cpu_80486_nominal_far_cost(
-    const x86_core_cpu_execution_context *context,
+    const x86_core_base_machine_cpu_execution_context *context,
     const t_cpuins_data *data, lib_bool call, lib_bool indirect)
 {
     const lib_u8 gate = data->timing_transfer_type;
 
-    if ((data->oldcpu.data.cr0 & VCPU_CR0_PE) == 0u ||
+    if ((data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u ||
         (data->oldcpu.data.eflags & VCPU_EFLAGS_VM) != 0u)
         return call ? (indirect ? 17u : 18u) : (indirect ? 13u : 17u);
     if (context->instruction_task_switched)
@@ -4198,7 +4198,7 @@ static lib_u64 x86_core_cpu_80486_nominal_far_cost(
 /* E-13 setup precedes the separate E-14 INT subtotal. Read the original
  * faulting opcode before entry; the handler must not become the timing key. */
 lib_u64 x86_core_cpu_80486_exception_setup_cost(
-    const x86_core_cpu_execution_context *context, lib_u8 vector)
+    const x86_core_base_machine_cpu_execution_context *context, lib_u8 vector)
 {
     const t_cpuins_data *data = &context->instructions->data;
     const lib_u32 prefixes = x86_core_cpu_instruction_prefix_count(context, data);
@@ -4226,12 +4226,12 @@ lib_u64 x86_core_cpu_80486_exception_setup_cost(
 
 /* E-14's INT value; instruction-specific setup is a separate E-13 term. */
 static lib_u64 x86_core_cpu_80486_nominal_interrupt_entry_cost(
-    const x86_core_cpu_execution_context *context,
+    const x86_core_base_machine_cpu_execution_context *context,
     lib_u32 entry_cr0, lib_u32 entry_flags, lib_u8 entry_cpl, lib_bool task_entry)
 {
     if (task_entry)
         return 37u + x86_core_cpu_80486_nominal_task_cost(context);
-    if ((entry_cr0 & VCPU_CR0_PE) == 0u) return 26u;
+    if ((entry_cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u) return 26u;
     if ((entry_flags & VCPU_EFLAGS_VM) != 0u)
         return (context->cpu->data.eflags & VCPU_EFLAGS_VM) != 0u ? 26u : 82u;
     return entry_cpl == context->cpu->data.cs.dpl ? 44u : 71u;
@@ -4241,14 +4241,14 @@ static lib_u64 x86_core_cpu_80486_nominal_interrupt_entry_cost(
  * approximate and assume a silicon image footprint. The full admitted image
  * and serialized service envelope therefore retain an explicit L2 grade. */
 lib_bool x86_core_cpu_80486_smm_cost(
-    const x86_core_cpu_execution_context *context, lib_bool entry,
+    const x86_core_base_machine_cpu_execution_context *context, lib_bool entry,
     lib_bool complete, lib_u64 prefix_service, lib_u64 *out_ticks)
 {
     const t_cpuins_data *data;
     lib_u64 service, ticks;
 
     if (context == LIB_NULL || context->instructions == LIB_NULL || out_ticks == LIB_NULL ||
-        context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX || context->bus_timing.invalid)
+        context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80486SX || context->bus_timing.invalid)
         return LIB_FALSE;
     data = &context->instructions->data;
     if (data->timing_external_wait_overflow ||
@@ -4270,7 +4270,7 @@ lib_bool x86_core_cpu_80486_smm_cost(
 /* E-15: real, protected without/with I/O permission checks, then VM86.
  * Columns are IN imm/DX, OUT imm/DX, string primitive, REP IN/OUT setup. */
 static lib_u64 x86_core_cpu_80486_nominal_io_cost(
-    const x86_core_cpu_execution_context *context,
+    const x86_core_base_machine_cpu_execution_context *context,
     const t_cpuins_data *data, lib_u8 opcode)
 {
     static const lib_u8 clocks[4][7] = {
@@ -4279,7 +4279,7 @@ static lib_u64 x86_core_cpu_80486_nominal_io_cost(
         {29u, 28u, 31u, 30u, 32u, 30u, 31u},
         {27u, 27u, 29u, 29u, 30u, 29u, 30u}
     };
-    const lib_u8 mode = (data->oldcpu.data.cr0 & VCPU_CR0_PE) == 0u ? 0u :
+    const lib_u8 mode = (data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u ? 0u :
         (data->oldcpu.data.eflags & VCPU_EFLAGS_VM) != 0u ? 3u :
         data->oldcpu.data.cs.dpl <=
             ((data->oldcpu.data.eflags & VCPU_EFLAGS_IOPL) >> 12u) ? 1u : 2u;
@@ -4294,7 +4294,7 @@ static lib_u64 x86_core_cpu_80486_nominal_io_cost(
     const lib_u64 iteration = output ? 5u : 8u;
 
     if (count == 0u) return clocks[mode][output ? 6u : 5u];
-    return iteration + (context->timing_result.repeat_phase == X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION ?
+    return iteration + (context->timing_result.repeat_phase == X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION ?
         0u : clocks[mode][output ? 6u : 5u]);
 }
 
@@ -4319,7 +4319,7 @@ static lib_bool x86_core_cpu_80486_push_pop_opcode(lib_u16 opcode)
 /* Prefix costs are per decoded macroinstruction. The selected REP owner must
  * not charge these again for a continuation of that same instruction. */
 lib_bool x86_core_cpu_80486_decode_penalty(
-    const x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_bool *out_modeled, lib_u32 prefixes)
+    const x86_core_base_machine_cpu_execution_context *context, lib_u64 *out_ticks, lib_bool *out_modeled, lib_u32 prefixes)
 {
     const t_cpuins_data *data;
     lib_u8 opcode, repeats = 0u;
@@ -4329,7 +4329,7 @@ lib_bool x86_core_cpu_80486_decode_penalty(
 
     if (context == LIB_NULL || out_ticks == LIB_NULL ||
         context->instructions == LIB_NULL || context->cpu == LIB_NULL ||
-        context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX ||
+        context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80486SX ||
         context->instruction_fault_delivered || context->stop_requested)
         return LIB_FALSE;
     data = &context->instructions->data;
@@ -4349,7 +4349,7 @@ lib_bool x86_core_cpu_80486_decode_penalty(
             !x86_core_cpu_source_timing_string_repeat_is_defined(string_form, data->prefix_rep);
         ticks += repeats - (lib_u64)string;
     }
-    if (context->timing_result.repeat_phase == X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION) {
+    if (context->timing_result.repeat_phase == X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION) {
         *out_ticks = 0u;
         if (out_modeled != LIB_NULL) *out_modeled = modeled;
         return LIB_TRUE;
@@ -4377,7 +4377,7 @@ lib_bool x86_core_cpu_80486_decode_penalty(
 /* E-10/E-14 notes 17--20 and E-15 note 3. The previous missing-line fact
  * belongs to the validated macroinstruction, not a second cache/debt queue. */
 static lib_bool x86_core_cpu_80486_repeat_cache_penalty(
-    const x86_core_cpu_execution_context *context,
+    const x86_core_base_machine_cpu_execution_context *context,
     x86_core_cpu_source_timing_form form, lib_u64 *out_ticks, lib_bool *out_modeled)
 {
     const t_cpuins_data *data = &context->instructions->data;
@@ -4409,7 +4409,7 @@ static lib_bool x86_core_cpu_80486_repeat_cache_penalty(
      * the weights retain the published first/second-operation schedule. */
     *out_modeled = permission != 0u || (deferred != 0u && previous != 0u) ||
         misses > reads || (form == X86_CORE_CPU_SOURCE_TIMING_STRING_CMPS && reads == 1u) ||
-        (misses != 0u && (data->oldcpu.data.cr0 & VCPU_CR0_CD) != 0u);
+        (misses != 0u && (data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_CD) != 0u);
     return LIB_TRUE;
 }
 
@@ -4432,12 +4432,12 @@ static lib_bool x86_core_cpu_80486_interrupt_cache_penalty(
     *out_ticks = (gate ? (real ? 2u : 3u) + 5u * (gate - 1u) : 0u) +
         (tss ? 8u + 5u * (tss - 1u) : 0u);
     *out_modeled = (data->access_timing.data_misses != 0u && !cold) ||
-        (data->access_timing.data_misses != 0u && (data->oldcpu.data.cr0 & VCPU_CR0_CD) != 0u);
+        (data->access_timing.data_misses != 0u && (data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_CD) != 0u);
     return LIB_TRUE;
 }
 
 static lib_bool x86_core_cpu_80486_task_cache_penalty(
-    const x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_bool *out_modeled)
+    const x86_core_base_machine_cpu_execution_context *context, lib_u64 *out_ticks, lib_bool *out_modeled)
 {
     const t_cpuins_data *data = &context->instructions->data;
     const lib_bool task32 = context->instruction_task_checkpoint.data.tr.sys.type !=
@@ -4464,7 +4464,7 @@ static lib_bool x86_core_cpu_80486_task_cache_penalty(
 }
 
 static lib_bool x86_core_cpu_80486_operand_cache_penalty(
-    const x86_core_cpu_execution_context *context, lib_u32 prefixes,
+    const x86_core_base_machine_cpu_execution_context *context, lib_u32 prefixes,
     lib_u64 *out_ticks, lib_bool *out_modeled)
 {
     const t_cpuins_data *data = &context->instructions->data;
@@ -4510,7 +4510,7 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
         return LIB_TRUE;
     }
     if (opcode == 0xccu || opcode == 0xcdu || opcode == 0xceu) {
-        const lib_bool real = (data->oldcpu.data.cr0 & VCPU_CR0_PE) == 0u ||
+        const lib_bool real = (data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u ||
             (context->cpu->data.eflags & VCPU_EFLAGS_VM) != 0u;
         const lib_bool inner = !real &&
             ((data->oldcpu.data.eflags & VCPU_EFLAGS_VM) != 0u ||
@@ -4574,7 +4574,7 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
     case 0xecu: case 0xedu: case 0xeeu: case 0xefu:
         if (data->access_timing.locked_reads != 0u ||
             reads == 0u || misses < reads) return LIB_FALSE;
-        if ((data->oldcpu.data.cr0 & VCPU_CR0_PE) != 0u &&
+        if ((data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) != 0u &&
             ((data->oldcpu.data.eflags & VCPU_EFLAGS_VM) != 0u ||
              data->oldcpu.data.cs.dpl > ((data->oldcpu.data.eflags & VCPU_EFLAGS_IOPL) >> 12u))) {
             /* E-15 has no separate permission-cache column. Keep this
@@ -4825,7 +4825,7 @@ static lib_bool x86_core_cpu_80486_access_penalty(const t_cpuins_data *data,
 
 /* Intel 1992 PRM Appendix E.2--E-15: source rows and qualified access models. */
 lib_bool x86_core_cpu_80486_memory_penalty(
-    const x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_bool *out_modeled, lib_u32 prefixes)
+    const x86_core_base_machine_cpu_execution_context *context, lib_u64 *out_ticks, lib_bool *out_modeled, lib_u32 prefixes)
 {
     const t_cpuins_data *data;
     lib_u64 ticks, operand;
@@ -4833,7 +4833,7 @@ lib_bool x86_core_cpu_80486_memory_penalty(
 
     if (context == LIB_NULL || out_ticks == LIB_NULL ||
         context->instructions == LIB_NULL || context->cpu == LIB_NULL ||
-        context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX ||
+        context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80486SX ||
         context->instruction_fault_delivered || context->stop_requested)
         return LIB_FALSE;
     data = &context->instructions->data;
@@ -4857,7 +4857,7 @@ lib_bool x86_core_cpu_80486_memory_penalty(
 /* Entry counters are scoped by the executor; there is no decoded opcode and
  * no instruction-wide exception/stop gate at this internal calculation seam. */
 lib_u64 x86_core_cpu_80486_interrupt_entry_cost(
-    const x86_core_cpu_execution_context *context,
+    const x86_core_base_machine_cpu_execution_context *context,
     lib_u32 entry_cr0, lib_u32 entry_flags, lib_u8 entry_cpl, lib_bool task_entry)
 {
     const t_cpuins_data *data = &context->instructions->data;
@@ -4865,7 +4865,7 @@ lib_u64 x86_core_cpu_80486_interrupt_entry_cost(
         entry_cr0, entry_flags, entry_cpl, task_entry);
     lib_u64 access, operand;
     lib_bool modeled;
-    const lib_bool real = (entry_cr0 & VCPU_CR0_PE) == 0u ||
+    const lib_bool real = (entry_cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u ||
         (context->cpu->data.eflags & VCPU_EFLAGS_VM) != 0u;
     const lib_bool inner = !real && ((entry_flags & VCPU_EFLAGS_VM) != 0u ||
         entry_cpl > context->cpu->data.cs.dpl);
@@ -4883,14 +4883,14 @@ lib_u64 x86_core_cpu_80486_interrupt_entry_cost(
  * not hardware-exact
  * cache-hit rows. Keep access/prefix costs and result qualification separate. */
 lib_bool x86_core_cpu_80486_l2_instruction_cost(
-    const x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
+    const x86_core_base_machine_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
 {
     const t_cpuins_data *data;
     lib_u8 opcode, extension, bytes;
     lib_u64 multiplier, magnitude, scale, ticks;
 
     if (context == LIB_NULL || out_ticks == LIB_NULL || context->instructions == LIB_NULL ||
-        context->cpu == LIB_NULL || context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX ||
+        context->cpu == LIB_NULL || context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80486SX ||
         context->instruction_fault_delivered || context->stop_requested) return LIB_FALSE;
     data = &context->instructions->data;
     if (data->except != 0u) return LIB_FALSE;
@@ -4908,7 +4908,7 @@ lib_bool x86_core_cpu_80486_l2_instruction_cost(
          * model selects the upper endpoint for a successful WAIT only. */
         ticks = 3u;
     } else if (opcode >= 0xd8u && opcode <= 0xdfu &&
-        (data->oldcpu.data.cr0 & (VCPU_CR0_EM | VCPU_CR0_TS)) == 0u) {
+        (data->oldcpu.data.cr0 & (X86_CORE_BASE_VCPU_CR0_EM | X86_CORE_BASE_VCPU_CR0_TS)) == 0u) {
         /* No numeric device: use the one-clock no-op decode envelope as L2.
          * Actual stores, fetch, prefixes and waits keep their existing owners. */
         ticks = 1u;
@@ -4953,7 +4953,7 @@ lib_bool x86_core_cpu_80486_l2_instruction_cost(
  * separately specified prefix, access and event terms. Use the decoder's
  * completed operands; timing must not read guest memory a second time. */
 lib_bool x86_core_cpu_80486_nominal_instruction_cost(
-    const x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
+    const x86_core_base_machine_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
 {
     const t_cpuins_data *data;
     lib_u8 opcode, extension;
@@ -4962,7 +4962,7 @@ lib_bool x86_core_cpu_80486_nominal_instruction_cost(
 
     if (context == LIB_NULL || out_ticks == LIB_NULL ||
         context->instructions == LIB_NULL || context->cpu == LIB_NULL ||
-        context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX ||
+        context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80486SX ||
         context->instruction_fault_delivered || context->stop_requested)
         return LIB_FALSE;
     data = &context->instructions->data;
@@ -4972,7 +4972,7 @@ lib_bool x86_core_cpu_80486_nominal_instruction_cost(
     extension = prefixes + 1u < data->oplen ?
         (data->opcodes[prefixes + 1u] >> 3u) & 7u : 0u;
     memory = data->flagMem != 0u;
-    protected_mode = (data->oldcpu.data.cr0 & VCPU_CR0_PE) != 0u &&
+    protected_mode = (data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) != 0u &&
         (data->oldcpu.data.eflags & VCPU_EFLAGS_VM) == 0u;
 
     if (opcode <= 0x3du && (opcode & 7u) <= 5u) {
@@ -5074,7 +5074,7 @@ lib_bool x86_core_cpu_80486_nominal_instruction_cost(
                 data->prefix_addrsize;
             const lib_u32 count = address32 ? data->oldcpu.data.ecx : data->oldcpu.data.cx;
             const lib_bool continuing = context->timing_result.repeat_phase ==
-                X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION;
+                X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION;
 
             if (count == 0u) ticks = 5u;
             else if (opcode <= 0xa5u) ticks = continuing ? 3u : count == 1u ? 13u : 15u;

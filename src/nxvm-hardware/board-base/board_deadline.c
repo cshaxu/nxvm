@@ -11,13 +11,13 @@ static lib_bool nxvm_hardware_board_base_consider_relative(lib_u64 source_ticks,
     return LIB_FALSE;
 }
 
-static lib_bool nxvm_hardware_board_base_consider_clock(const x86_core_machine_clock_domain *clock,
+static lib_bool nxvm_hardware_board_base_consider_clock(const x86_core_base_machine_clock_domain *clock,
     lib_u64 device_ticks, lib_u64 *io_source_ticks)
 {
     lib_u64 source_ticks;
 
     if (device_ticks == 0u) return LIB_TRUE;
-    if (x86_core_machine_clock_domain_source_ticks_until(clock, device_ticks,
+    if (x86_core_base_machine_clock_domain_source_ticks_until(clock, device_ticks,
             &source_ticks) != LIB_STATUS_OK) return LIB_FALSE;
     return nxvm_hardware_board_base_consider_relative(source_ticks, io_source_ticks);
 }
@@ -30,7 +30,7 @@ static lib_bool nxvm_hardware_board_base_consider_absolute(lib_u64 now, lib_u64 
 }
 
 static void nxvm_hardware_board_base_consider_pit(nxvm_hardware_chips_pit825x_device *pit, lib_bool poll_refresh,
-    const x86_core_machine_clock_domain *clock, lib_u64 now,
+    const x86_core_base_machine_clock_domain *clock, lib_u64 now,
     lib_bool coherent, lib_u64 *projection, lib_u64 *io_source_ticks)
 {
     if (coherent && *projection > now) {
@@ -42,21 +42,21 @@ static void nxvm_hardware_board_base_consider_pit(nxvm_hardware_chips_pit825x_de
         nxvm_hardware_chips_pit825x_ticks_until_wake(pit, 1u, &device_ticks) :
         nxvm_hardware_chips_pit825x_ticks_until_next_output(pit, &device_ticks);
     if (next != LIB_STATUS_OK ||
-        x86_core_machine_clock_domain_source_ticks_until(clock, device_ticks,
+        x86_core_base_machine_clock_domain_source_ticks_until(clock, device_ticks,
             &source_ticks) != LIB_STATUS_OK) return;
     if (coherent && source_ticks <= LIB_UINT64_MAX - now) *projection = now + source_ticks;
     (void)nxvm_hardware_board_base_consider_relative(source_ticks, io_source_ticks);
 }
 
 void nxvm_hardware_board_base_deadline_observe(void *owner, lib_u64 now,
-    x86_core_machine_attachment_deadline_observation *out_observation)
+    x86_core_base_machine_attachment_deadline_observation *out_observation)
 {
     nxvm_hardware_board_base_state *board = owner;
     lib_u64 device_ticks;
     lib_u64 due_tick;
 
     if (out_observation == LIB_NULL) return;
-    *out_observation = (x86_core_machine_attachment_deadline_observation){0};
+    *out_observation = (x86_core_base_machine_attachment_deadline_observation){0};
     if (board == LIB_NULL) return;
     if (board->profile_binding.cpu_hold_asserted != LIB_NULL &&
         board->profile_binding.cpu_hold_asserted(board->profile_binding.context))

@@ -50,7 +50,7 @@ void nxvm_machine_runtime_pacing_reset(nxvm_machine_runtime_instance *session)
 }
 
 static lib_bool nxvm_machine_runtime_pacing_waits_at_least_millisecond(
-    const nxvm_machine_runtime_instance *session, const x86_core_machine_time_observation *observation,
+    const nxvm_machine_runtime_instance *session, const x86_core_base_machine_time_observation *observation,
     lib_u64 target_tick, lib_u64 host_units)
 {
     lib_u64 host_lead;
@@ -67,7 +67,7 @@ static lib_bool nxvm_machine_runtime_pacing_waits_at_least_millisecond(
 }
 
 static lib_bool nxvm_machine_runtime_pacing_target_due(nxvm_machine_runtime_instance *session,
-    const x86_core_machine_time_observation *observation,
+    const x86_core_base_machine_time_observation *observation,
     lib_u64 target_tick)
 {
     lib_u64 host_units;
@@ -118,13 +118,13 @@ static lib_bool nxvm_machine_runtime_pacing_target_due(nxvm_machine_runtime_inst
 
 lib_status nxvm_machine_runtime_pacing_wait(nxvm_machine_runtime_instance *session)
 {
-    x86_core_machine_time_observation observation;
+    x86_core_base_machine_time_observation observation;
 
-    if (session == LIB_NULL || session->x86_core_machine == LIB_NULL) {
+    if (session == LIB_NULL || session->x86_core_base_machine_context == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     if (session->speed != NXVM_MACHINE_RUNTIME_SPEED_STANDARD ||
-        x86_core_machine_capture_time_observation(session->x86_core_machine,
+        x86_core_base_machine_capture_time_observation(session->x86_core_base_machine_context,
             &observation) != LIB_STATUS_OK || !observation.pacing_time_available)
         return LIB_STATUS_OK;
     (void)nxvm_machine_runtime_pacing_target_due(session, &observation,
@@ -133,27 +133,27 @@ lib_status nxvm_machine_runtime_pacing_wait(nxvm_machine_runtime_instance *sessi
 }
 
 lib_status nxvm_machine_runtime_waiting_advance(nxvm_machine_runtime_instance *session,
-    const x86_core_machine_run_result *result, lib_bool *out_advanced)
+    const x86_core_base_machine_run_result *result, lib_bool *out_advanced)
 {
-    x86_core_machine_time_observation observation;
+    x86_core_base_machine_time_observation observation;
     lib_u8 advanced;
     lib_status status;
 
     if (session == LIB_NULL || result == LIB_NULL || out_advanced == LIB_NULL ||
-        session->x86_core_machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+        session->x86_core_base_machine_context == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_advanced = LIB_FALSE;
-    if (result->reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+    if (result->reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
         return LIB_STATUS_INVALID_STATE;
     }
     /* Stop can arrive after the runner's active check. It cancels remaining
      * HLT service; it is not a failed guest operation. */
     if (!nxvm_machine_runtime_control_is_running(&session->control)) return LIB_STATUS_OK;
-    status = x86_core_machine_capture_time_observation(session->x86_core_machine,
+    status = x86_core_base_machine_capture_time_observation(session->x86_core_base_machine_context,
         &observation);
     if (status != LIB_STATUS_OK) return status;
     if (!observation.next_deadline_valid) {
         if (observation.progress_disposition !=
-                X86_CORE_MACHINE_TIME_PROGRESS_L1_COMPATIBILITY) {
+                X86_CORE_BASE_MACHINE_TIME_PROGRESS_L1_COMPATIBILITY) {
             return LIB_STATUS_OK;
         }
         /* Standard may pace only completed Core progress.  This does not
@@ -162,7 +162,7 @@ lib_status nxvm_machine_runtime_waiting_advance(nxvm_machine_runtime_instance *s
         if (session->speed == NXVM_MACHINE_RUNTIME_SPEED_STANDARD &&
             !nxvm_machine_runtime_pacing_target_due(session, &observation,
                 observation.elapsed_ticks)) return LIB_STATUS_OK;
-        status = x86_core_machine_advance_l1_compatibility(session->x86_core_machine, &advanced);
+        status = x86_core_base_machine_advance_l1_compatibility(session->x86_core_base_machine_context, &advanced);
         if (status == LIB_STATUS_OK && advanced) *out_advanced = LIB_TRUE;
         return status;
     }
@@ -171,7 +171,7 @@ lib_status nxvm_machine_runtime_waiting_advance(nxvm_machine_runtime_instance *s
             observation.next_deadline_tick)) {
         return LIB_STATUS_OK;
     }
-    status = x86_core_machine_advance_to_next_deadline(session->x86_core_machine, &advanced);
+    status = x86_core_base_machine_advance_to_next_deadline(session->x86_core_base_machine_context, &advanced);
     if (status == LIB_STATUS_OK && advanced) *out_advanced = LIB_TRUE;
     return status;
 }

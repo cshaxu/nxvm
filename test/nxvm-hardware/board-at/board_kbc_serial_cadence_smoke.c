@@ -9,7 +9,7 @@ lib_i32 main(void)
 {
     static const lib_u8 bytes[] = { 0x1eu, 0x30u };
     nxvm_hardware_board_at_kbc *kbc = LIB_NULL;
-    x86_core_machine *port = nxvm_hardware_test_board_at_kbc_create(&kbc);
+    x86_core_base_machine_context *port = nxvm_hardware_test_board_at_kbc_create(&kbc);
     lib_i32 failed = 0;
     lib_u64 ticks = 0u;
 
@@ -39,7 +39,7 @@ lib_i32 main(void)
     nxvm_hardware_board_at_kbc_advance(kbc, 1u);
     failed |= (lib_u8)nxvm_hardware_test_board_at_kbc_port_read(port, 0x60u) != 0x3bu;
     nxvm_hardware_board_at_kbc_destroy(kbc);
-    x86_core_machine_destroy(port);
+    x86_core_base_machine_destroy(port);
     if (failed) return 1;
     lib_c_printf("KBC-SERIAL-CADENCE:OK\n");
     return 0;

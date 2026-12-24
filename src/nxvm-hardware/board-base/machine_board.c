@@ -59,12 +59,12 @@ static lib_status nxvm_hardware_board_base_write_smm_memory(void *owner, lib_u32
     return profile->write_smm_memory(profile->context, address, source, bytes);
 }
 
-static lib_u32 nxvm_hardware_board_base_reset_rom_alias(x86_core_cpu_profile profile);
+static lib_u32 nxvm_hardware_board_base_reset_rom_alias(x86_core_base_cpu_profile profile);
 
 lib_status nxvm_hardware_board_base_bind_profile(nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_profile_binding *binding)
 {
-    if (board == LIB_NULL || !x86_core_machine_configuration_is_open(board->core) ||
+    if (board == LIB_NULL || !x86_core_base_machine_configuration_is_open(board->core) ||
         board->profile_binding.context != LIB_NULL) return LIB_STATUS_INVALID_STATE;
     if (binding == LIB_NULL || binding->context == LIB_NULL ||
         binding->reset == LIB_NULL || binding->refresh_nmi == LIB_NULL ||
@@ -93,14 +93,14 @@ lib_status nxvm_hardware_board_base_bind_profile(nxvm_hardware_board_base_state 
  * Quotient/remainder conversion avoids overflow before the final ceiling. */
 static void nxvm_hardware_board_base_kbc_request_reset(void *owner)
 {
-    x86_core_machine *machine = owner;
+    x86_core_base_machine_context *machine = owner;
 
-    x86_core_machine_signal_processor_reset(machine);
+    x86_core_base_machine_signal_processor_reset(machine);
 }
 
 static lib_status nxvm_hardware_board_base_apply_a20(const nxvm_hardware_board_base_state *board)
 {
-    return x86_core_machine_signal_address_clear_mask(board->core,
+    return x86_core_base_machine_signal_address_clear_mask(board->core,
         board->keyboard_a20_enabled || (board->system_control & NXVM_HARDWARE_BOARD_BASE_A20_BIT) != 0u ?
             0u : NXVM_HARDWARE_BOARD_BASE_A20_ADDRESS_BIT);
 }
@@ -165,21 +165,21 @@ lib_i32 nxvm_hardware_board_base_config_is_valid(
 }
 
 lib_status nxvm_hardware_board_base_prepare_executor(
-    const nxvm_hardware_board_base_config *config, x86_core_machine_executor_config *out_executor)
+    const nxvm_hardware_board_base_config *config, x86_core_base_machine_executor_config *out_executor)
 {
     if (config == LIB_NULL || out_executor == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     const lib_bool host_service = config->retirement_time_contract ==
-        X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
-    const x86_core_machine_executor_config executor = {
+        X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
+    const x86_core_base_machine_executor_config executor = {
         .service_reset = config->service_reset,
         .service_poll_ticks = config->service_poll_ticks,
         .required_capabilities = config->required_capabilities |
-            (host_service ? X86_CORE_MACHINE_CAP_HOST_SERVICE : 0u),
+            (host_service ? X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE : 0u),
         .memory_bytes = config->memory_bytes == 0u ?
             NXVM_HARDWARE_BOARD_BASE_DEFAULT_MEMORY_BYTES : config->memory_bytes,
-        .cpu_profile = !host_service && config->cpu_profile == X86_CORE_CPU_PROFILE_DEFAULT ?
-            X86_CORE_CPU_PROFILE_80386 : config->cpu_profile,
+        .cpu_profile = !host_service && config->cpu_profile == X86_CORE_BASE_CPU_PROFILE_DEFAULT ?
+            X86_CORE_BASE_CPU_PROFILE_80386 : config->cpu_profile,
         .fpu_profile = config->fpu_profile,
         .cpu_80386_cr_mov_ignores_mod = config->cpu_80386_cr_mov_ignores_mod,
         .protected_data_reload_policy = config->protected_data_reload_policy,
@@ -201,7 +201,7 @@ lib_status nxvm_hardware_board_base_prepare_executor(
         .retirement_time_contract = config->retirement_time_contract,
         .retirement_qualification = config->retirement_qualification
     };
-    if (!x86_core_machine_neutral_config_is_valid(&executor) ||
+    if (!x86_core_base_machine_neutral_config_is_valid(&executor) ||
         !nxvm_hardware_board_base_config_is_valid(config))
         return LIB_STATUS_INVALID_ARGUMENT;
     *out_executor = executor;
@@ -209,11 +209,11 @@ lib_status nxvm_hardware_board_base_prepare_executor(
 }
 
 lib_status nxvm_hardware_board_base_create(const nxvm_hardware_board_base_config *config,
-    x86_core_machine **out_machine, nxvm_hardware_board_base_state **out_board)
+    x86_core_base_machine_context **out_machine, nxvm_hardware_board_base_state **out_board)
 {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     nxvm_hardware_board_base_state *board;
-    x86_core_machine_executor_config executor;
+    x86_core_base_machine_executor_config executor;
     lib_status status;
 
     if (out_board != LIB_NULL) *out_board = LIB_NULL;
@@ -221,7 +221,7 @@ lib_status nxvm_hardware_board_base_create(const nxvm_hardware_board_base_config
     *out_machine = LIB_NULL;
     status = nxvm_hardware_board_base_prepare_executor(config, &executor);
     if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_neutral_create(&executor, &machine);
+    status = x86_core_base_machine_neutral_create(&executor, &machine);
     if (status != LIB_STATUS_OK) return status;
     status = nxvm_hardware_board_base_attach_machine(machine, config, &board);
     if (status != LIB_STATUS_OK) return status;
@@ -233,33 +233,33 @@ lib_status nxvm_hardware_board_base_create(const nxvm_hardware_board_base_config
 static lib_status nxvm_hardware_board_base_install_platform(nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_config *config)
 {
-    x86_core_machine *machine = board->core;
+    x86_core_base_machine_context *machine = board->core;
     lib_size installed_bytes;
-    x86_core_cpu_profile cpu_profile = X86_CORE_CPU_PROFILE_DEFAULT;
+    x86_core_base_cpu_profile cpu_profile = X86_CORE_BASE_CPU_PROFILE_DEFAULT;
     lib_u32 reset_alias;
 
     /* Firmware-less fixtures may supply reset bytes from ordinary board RAM.
      * Firmware-backed machines install the reset-only ROM overlay later. */
-    if (x86_core_machine_get_memory_bytes(machine, &installed_bytes) != LIB_STATUS_OK ||
-        (config->retirement_time_contract != X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE &&
-         x86_core_machine_get_cpu_profile(machine, &cpu_profile) != LIB_STATUS_OK)) {
+    if (x86_core_base_machine_get_memory_bytes(machine, &installed_bytes) != LIB_STATUS_OK ||
+        (config->retirement_time_contract != X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE &&
+         x86_core_base_machine_get_cpu_profile(machine, &cpu_profile) != LIB_STATUS_OK)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     reset_alias = 0u;
     if (board->system_facade == NXVM_HARDWARE_BOARD_BASE_SYSTEM_FACADE_PC_AT) {
-        if (config->retirement_time_contract != X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE)
+        if (config->retirement_time_contract != X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE)
             reset_alias = nxvm_hardware_board_base_reset_rom_alias(cpu_profile);
         else
-            reset_alias = config->service_reset == X86_CORE_MACHINE_SERVICE_RESET_24 ?
+            reset_alias = config->service_reset == X86_CORE_BASE_MACHINE_SERVICE_RESET_24 ?
                 0x00ff0000u : 0xffff0000u;
     }
     board->reset_rom_alias = reset_alias;
     if (installed_bytes >= 0x00100000u && reset_alias != 0u) {
-        const x86_core_machine_memory_alias_config alias = {
+        const x86_core_base_machine_memory_alias_config alias = {
             reset_alias,
             0x000f0000u, 0x00010000u
         };
-        lib_status status = x86_core_machine_install_memory_aliases(machine,
+        lib_status status = x86_core_base_machine_install_memory_aliases(machine,
             &alias, 1u, LIB_FALSE);
         if (status != LIB_STATUS_OK) return status;
     }
@@ -286,14 +286,14 @@ static lib_status nxvm_hardware_board_base_create_keyboard(nxvm_hardware_board_b
 static lib_status nxvm_hardware_board_base_connect_controllers(nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_config *config)
 {
-    x86_core_machine *machine = board->core;
+    x86_core_base_machine_context *machine = board->core;
     lib_status status = nxvm_hardware_board_base_dma_initialize(&board->shared_dma,
         machine, board->dma_wiring.controller_count, config->dma_page_ports_plain_scratch);
     if (status != LIB_STATUS_OK) return status;
     status = nxvm_hardware_board_base_pic_initialize(&board->shared_pic_master,
         &board->shared_pic_slave, machine, config->pic_topology);
     if (status != LIB_STATUS_OK) return status;
-    if (config->required_capabilities & X86_CORE_MACHINE_CAP_LOCAL_APIC) {
+    if (config->required_capabilities & X86_CORE_BASE_MACHINE_CAP_LOCAL_APIC) {
         status = nxvm_hardware_board_base_io_apic_install(board->shared_pic_master, machine);
         if (status != LIB_STATUS_OK) return status;
     }
@@ -370,7 +370,7 @@ static lib_status nxvm_hardware_board_base_wire_keyboard(nxvm_hardware_board_bas
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_hardware_board_base_attach_machine(x86_core_machine *machine,
+lib_status nxvm_hardware_board_base_attach_machine(x86_core_base_machine_context *machine,
     const nxvm_hardware_board_base_config *config, nxvm_hardware_board_base_state **out_board)
 {
     nxvm_hardware_board_base_state *board;
@@ -385,8 +385,8 @@ lib_status nxvm_hardware_board_base_attach_machine(x86_core_machine *machine,
     }
     board->core = machine;
     board->requires_smm_window =
-        (config->required_capabilities & X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI) != 0u;
-    const x86_core_machine_attachment attachment = {
+        (config->required_capabilities & X86_CORE_BASE_MACHINE_CAP_SXLV_EXTERNAL_SMI) != 0u;
+    const x86_core_base_machine_attachment attachment = {
         .memory_admission = nxvm_hardware_board_base_memory_admission,
         .deadline = nxvm_hardware_board_base_deadline_observe,
         .refresh_request = nxvm_hardware_board_base_refresh_request,
@@ -412,7 +412,7 @@ lib_status nxvm_hardware_board_base_attach_machine(x86_core_machine *machine,
         .write_smm_memory = nxvm_hardware_board_base_write_smm_memory
     };
 
-    status = x86_core_machine_bind_attachment(machine, &attachment);
+    status = x86_core_base_machine_bind_attachment(machine, &attachment);
     if (status != LIB_STATUS_OK) {
         nxvm_hardware_board_base_finalize_devices(board);
         goto fail;
@@ -448,7 +448,7 @@ lib_status nxvm_hardware_board_base_attach_machine(x86_core_machine *machine,
     return LIB_STATUS_OK;
 
 fail:
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return status;
 }
 
@@ -467,11 +467,11 @@ lib_status nxvm_hardware_board_base_keyboard_receive_native_byte(nxvm_hardware_b
 lib_status nxvm_hardware_board_base_keyboard_get_native_scan_set(const nxvm_hardware_board_base_state *board,
     lib_u8 *out_scan_set)
 {
-    x86_core_machine_lifecycle lifecycle;
+    x86_core_base_machine_lifecycle lifecycle;
 
     if (board == LIB_NULL || out_scan_set == LIB_NULL ||
-        x86_core_machine_get_lifecycle(board->core, &lifecycle) != LIB_STATUS_OK ||
-        lifecycle == X86_CORE_MACHINE_INITIALIZED) {
+        x86_core_base_machine_get_lifecycle(board->core, &lifecycle) != LIB_STATUS_OK ||
+        lifecycle == X86_CORE_BASE_MACHINE_INITIALIZED) {
         return LIB_STATUS_INVALID_STATE;
     }
     if (board->keyboard_topology == NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_NONE) {
@@ -486,12 +486,12 @@ lib_status nxvm_hardware_board_base_keyboard_get_native_scan_set(const nxvm_hard
 lib_status nxvm_hardware_board_base_keyboard_receive_native_bytes(nxvm_hardware_board_base_state *board,
     const lib_u8 *native_bytes, lib_size count)
 {
-    x86_core_machine_lifecycle lifecycle;
+    x86_core_base_machine_lifecycle lifecycle;
 
-    if (board == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(board->core) ||
-        x86_core_machine_get_lifecycle(board->core, &lifecycle) != LIB_STATUS_OK ||
-        lifecycle == X86_CORE_MACHINE_INITIALIZED ||
-        lifecycle == X86_CORE_MACHINE_FAULTED) {
+    if (board == LIB_NULL || !x86_core_base_machine_mutable_operation_is_allowed(board->core) ||
+        x86_core_base_machine_get_lifecycle(board->core, &lifecycle) != LIB_STATUS_OK ||
+        lifecycle == X86_CORE_BASE_MACHINE_INITIALIZED ||
+        lifecycle == X86_CORE_BASE_MACHINE_FAULTED) {
         return LIB_STATUS_INVALID_STATE;
     }
     if (board->keyboard_topology == NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_NONE) {
@@ -508,13 +508,13 @@ lib_status nxvm_hardware_board_base_keyboard_receive_native_bytes(nxvm_hardware_
 lib_status nxvm_hardware_board_base_mouse_receive_relative(nxvm_hardware_board_base_state *board,
     lib_i16 delta_x, lib_i16 delta_y, lib_u8 buttons)
 {
-    x86_core_machine_lifecycle lifecycle;
+    x86_core_base_machine_lifecycle lifecycle;
 
-    if (board == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(board->core) ||
-        x86_core_machine_get_lifecycle(board->core, &lifecycle) != LIB_STATUS_OK ||
-        (lifecycle != X86_CORE_MACHINE_RUNNING &&
-        lifecycle != X86_CORE_MACHINE_PAUSED &&
-        lifecycle != X86_CORE_MACHINE_STOPPED)) {
+    if (board == LIB_NULL || !x86_core_base_machine_mutable_operation_is_allowed(board->core) ||
+        x86_core_base_machine_get_lifecycle(board->core, &lifecycle) != LIB_STATUS_OK ||
+        (lifecycle != X86_CORE_BASE_MACHINE_RUNNING &&
+        lifecycle != X86_CORE_BASE_MACHINE_PAUSED &&
+        lifecycle != X86_CORE_BASE_MACHINE_STOPPED)) {
         return LIB_STATUS_INVALID_STATE;
     }
     if (!nxvm_hardware_board_base_keyboard_is_8042(board->keyboard_topology))
@@ -522,18 +522,18 @@ lib_status nxvm_hardware_board_base_mouse_receive_relative(nxvm_hardware_board_b
     return nxvm_hardware_board_at_kbc_submit_aux_report(board->shared_kbc, delta_x, delta_y, buttons);
 }
 
-static lib_u32 nxvm_hardware_board_base_reset_rom_alias(x86_core_cpu_profile profile)
+static lib_u32 nxvm_hardware_board_base_reset_rom_alias(x86_core_base_cpu_profile profile)
 {
     switch (profile) {
-    case X86_CORE_CPU_PROFILE_80286:
+    case X86_CORE_BASE_CPU_PROFILE_80286:
         return 0x00ff0000u;
-    case X86_CORE_CPU_PROFILE_80386:
-    case X86_CORE_CPU_PROFILE_80486SX:
+    case X86_CORE_BASE_CPU_PROFILE_80386:
+    case X86_CORE_BASE_CPU_PROFILE_80486SX:
         return 0xffff0000u;
-    case X86_CORE_CPU_PROFILE_8086:
-    case X86_CORE_CPU_PROFILE_8088:
-    case X86_CORE_CPU_PROFILE_80186:
-    case X86_CORE_CPU_PROFILE_DEFAULT:
+    case X86_CORE_BASE_CPU_PROFILE_8086:
+    case X86_CORE_BASE_CPU_PROFILE_8088:
+    case X86_CORE_BASE_CPU_PROFILE_80186:
+    case X86_CORE_BASE_CPU_PROFILE_DEFAULT:
         return 0u;
     default:
         return 0u;
@@ -543,7 +543,7 @@ static lib_u32 nxvm_hardware_board_base_reset_rom_alias(x86_core_cpu_profile pro
 static lib_status nxvm_hardware_board_base_register_reset_rom_alias(void *owner)
 {
     nxvm_hardware_board_base_state *board = owner;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_u32 reset_alias;
 
     if (board == LIB_NULL || board->system_facade !=
@@ -553,11 +553,11 @@ static lib_status nxvm_hardware_board_base_register_reset_rom_alias(void *owner)
     /* Keep the established source/target presence widths and explicit high
      * ROM precedence. PC address selection belongs only to this board. */
     if (reset_alias == 0u ||
-        !x86_core_machine_immutable_rom_mapping_contains(machine, 0x000ffff0u, 15u) ||
-        x86_core_machine_immutable_rom_mapping_contains(machine, reset_alias + 0xfff0u, 16u)) {
+        !x86_core_base_machine_immutable_rom_mapping_contains(machine, 0x000ffff0u, 15u) ||
+        x86_core_base_machine_immutable_rom_mapping_contains(machine, reset_alias + 0xfff0u, 16u)) {
         return LIB_STATUS_OK;
     }
-    return x86_core_machine_register_immutable_rom_mapping_reset_window(machine,
+    return x86_core_base_machine_register_immutable_rom_mapping_reset_window(machine,
         0x000f0000u, reset_alias, 0x00010000u);
 }
 
@@ -586,7 +586,7 @@ lib_status nxvm_hardware_board_base_observe_a20(const nxvm_hardware_board_base_s
 
     if (board == LIB_NULL || out_enabled == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    status = x86_core_machine_observe_address_clear_mask(board->core, &clear_mask);
+    status = x86_core_base_machine_observe_address_clear_mask(board->core, &clear_mask);
     if (status == LIB_STATUS_OK)
         *out_enabled = (clear_mask & NXVM_HARDWARE_BOARD_BASE_A20_ADDRESS_BIT) == 0u;
     return status;
@@ -618,18 +618,18 @@ static lib_status nxvm_hardware_board_base_write_system_control(void *owner, lib
     if (status != LIB_STATUS_OK) return status;
     if ((board->system_control & NXVM_HARDWARE_BOARD_BASE_SYSTEM_RESET_BIT) != 0u &&
         (previous & NXVM_HARDWARE_BOARD_BASE_SYSTEM_RESET_BIT) == 0u)
-        x86_core_machine_signal_processor_reset(board->core);
+        x86_core_base_machine_signal_processor_reset(board->core);
     return LIB_STATUS_OK;
 }
 
 lib_status nxvm_hardware_board_base_register_system_control_port(nxvm_hardware_board_base_state *board)
 {
-    x86_core_machine_port_route route;
+    x86_core_base_machine_port_route route;
 
     if (board == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    route = (x86_core_machine_port_route) {0x0092u, nxvm_hardware_board_base_read_system_control,
+    route = (x86_core_base_machine_port_route) {0x0092u, nxvm_hardware_board_base_read_system_control,
         nxvm_hardware_board_base_write_system_control, board, LIB_FALSE, 0u};
-    return x86_core_machine_install_port_routes(board->core, &route, 1u);
+    return x86_core_base_machine_install_port_routes(board->core, &route, 1u);
 }
 
 static lib_bool nxvm_hardware_board_base_rtc_cmos_config_is_valid(
@@ -699,7 +699,7 @@ static lib_status nxvm_hardware_board_base_rtc_cmos_port_write(void *owner,
     (void)access_bytes;
     if (board == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (port == board->rtc_cmos_config.index_port) {
-        (void)x86_core_machine_set_nmi_mask(board->core,
+        (void)x86_core_base_machine_set_nmi_mask(board->core,
             (value & board->rtc_cmos_config.nmi_mask_bit) != 0u ?
             LIB_TRUE : LIB_FALSE);
         board->rtc_selected_register = (lib_u8)(value &
@@ -776,7 +776,7 @@ lib_status nxvm_hardware_board_base_construct_profile(nxvm_hardware_board_base_s
     nxvm_hardware_board_base_profile_binding binding = {0};
     lib_status status;
 
-    if (board == LIB_NULL || !x86_core_machine_configuration_is_open(board->core) ||
+    if (board == LIB_NULL || !x86_core_base_machine_configuration_is_open(board->core) ||
         board->profile_binding.context != LIB_NULL) return LIB_STATUS_INVALID_STATE;
     if (factory == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -965,7 +965,7 @@ static void nxvm_hardware_board_base_refresh_pit_output(void *owner, lib_u8 asse
         if (asserted) {
             if (board->profile_binding.refresh_request == LIB_NULL)
                 board->refresh_hold_pending = LIB_TRUE;
-            x86_core_machine_cpu_bus_refresh_pulse(board->core);
+            x86_core_base_machine_cpu_bus_refresh_pulse(board->core);
         }
         return;
     }
@@ -997,7 +997,7 @@ lib_status nxvm_hardware_board_base_configure_dma(nxvm_hardware_board_base_state
 {
     lib_status status;
 
-    if (board == LIB_NULL || !x86_core_machine_configuration_is_open(board->core) ||
+    if (board == LIB_NULL || !x86_core_base_machine_configuration_is_open(board->core) ||
         board->dma_configured) {
         return LIB_STATUS_INVALID_STATE;
     }
@@ -1049,11 +1049,11 @@ lib_status nxvm_hardware_board_base_configure_rtc_cmos(nxvm_hardware_board_base_
     const nxvm_hardware_board_base_rtc_cmos_config *config)
 {
     nxvm_hardware_chips_rtc146818_config rtc_config;
-    x86_core_machine_port_route routes[2];
+    x86_core_base_machine_port_route routes[2];
     lib_status status;
     lib_size index;
 
-    if (board == LIB_NULL || !x86_core_machine_configuration_is_open(board->core) ||
+    if (board == LIB_NULL || !x86_core_base_machine_configuration_is_open(board->core) ||
         board->rtc_cmos_configured) {
         return LIB_STATUS_INVALID_STATE;
     }
@@ -1070,16 +1070,16 @@ lib_status nxvm_hardware_board_base_configure_rtc_cmos(nxvm_hardware_board_base_
     status = nxvm_hardware_chips_rtc146818_create(&rtc_config, nxvm_hardware_board_base_rtc_irq_output,
         board->rtc_irq_source, &board->shared_rtc);
     if (status != LIB_STATUS_OK) return status;
-    routes[0] = (x86_core_machine_port_route) {
+    routes[0] = (x86_core_base_machine_port_route) {
         .address = config->index_port,
         .write = nxvm_hardware_board_base_rtc_cmos_port_write, .owner = board
     };
-    routes[1] = (x86_core_machine_port_route) {
+    routes[1] = (x86_core_base_machine_port_route) {
         .address = config->data_port,
         .read = nxvm_hardware_board_base_rtc_cmos_port_read,
         .write = nxvm_hardware_board_base_rtc_cmos_port_write, .owner = board
     };
-    status = x86_core_machine_install_port_routes(board->core, routes, 2u);
+    status = x86_core_base_machine_install_port_routes(board->core, routes, 2u);
     if (status != LIB_STATUS_OK) {
         nxvm_hardware_chips_rtc146818_destroy(board->shared_rtc);
         board->shared_rtc = LIB_NULL;
@@ -1180,7 +1180,7 @@ lib_status nxvm_hardware_board_base_configure_planar_parity(nxvm_hardware_board_
 {
     lib_status status;
 
-    if (board == LIB_NULL || !x86_core_machine_configuration_is_open(board->core) || board->planar_parity != LIB_NULL)
+    if (board == LIB_NULL || !x86_core_base_machine_configuration_is_open(board->core) || board->planar_parity != LIB_NULL)
         return LIB_STATUS_INVALID_STATE;
     status = nxvm_hardware_board_at_parity_create(board->core, board->shared_pit, config,
         nxvm_hardware_board_base_at_speaker_output, board, &board->planar_parity);
@@ -1228,15 +1228,15 @@ static lib_status nxvm_hardware_board_base_absent_memory_write(void *owner,
 
 static lib_status nxvm_hardware_board_base_absent_memory_query(void *owner,
     lib_u32 physical, lib_uptr bytes,
-    x86_core_machine_memory_access access)
+    x86_core_base_machine_memory_access access)
 {
     const nxvm_hardware_board_base_absent_memory *absent =
         (const nxvm_hardware_board_base_absent_memory *)owner;
 
     (void)physical;
     if (absent == LIB_NULL || !absent->configured || bytes == 0u ||
-        (access != X86_CORE_MACHINE_MEMORY_ACCESS_READ &&
-        access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE)) return LIB_STATUS_INTERNAL_ERROR;
+        (access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ &&
+        access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE)) return LIB_STATUS_INTERNAL_ERROR;
     return LIB_STATUS_OK;
 }
 
@@ -1301,11 +1301,11 @@ lib_status nxvm_hardware_board_base_configure_absent_memory(nxvm_hardware_board_
     const nxvm_hardware_board_base_absent_memory_config *config)
 {
     nxvm_hardware_board_base_absent_memory *absent;
-    x86_core_machine_memory_device_route route;
+    x86_core_base_machine_memory_device_route route;
     lib_status status;
     lib_uptr index;
 
-    if (board == LIB_NULL || !x86_core_machine_configuration_is_open(board->core)) return LIB_STATUS_INVALID_STATE;
+    if (board == LIB_NULL || !x86_core_base_machine_configuration_is_open(board->core)) return LIB_STATUS_INVALID_STATE;
     if (config == LIB_NULL || config->bytes == 0u ||
         (lib_u64)config->physical_start + config->bytes >
             (lib_u64)LIB_UINT32_MAX + 1u) {
@@ -1324,15 +1324,15 @@ lib_status nxvm_hardware_board_base_configure_absent_memory(nxvm_hardware_board_
     /* An unpopulated board window is a fallback, not an installed device:
      * a dynamically decoded video aperture may own part of the same physical
      * range while the remaining addresses still read as open bus. */
-    route = (x86_core_machine_memory_device_route) {
+    route = (x86_core_base_machine_memory_device_route) {
         .physical_start = config->physical_start,
         .bytes = config->bytes,
         .callbacks = {nxvm_hardware_board_base_absent_memory_read, nxvm_hardware_board_base_absent_memory_write,
             nxvm_hardware_board_base_absent_memory_query},
-        .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_FALLBACK,
+        .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_FALLBACK,
         .failure = LIB_NULL
     };
-    status = x86_core_machine_install_memory_device_routes(board->core, &route, 1u,
+    status = x86_core_base_machine_install_memory_device_routes(board->core, &route, 1u,
         LIB_NULL, LIB_NULL, absent);
     if (status != LIB_STATUS_OK) {
         lib_memory_set(absent, 0, sizeof(*absent));
@@ -1448,7 +1448,7 @@ lib_status nxvm_hardware_board_base_configure_fdc(nxvm_hardware_board_base_state
 {
     lib_status status;
 
-    if (board == LIB_NULL || !x86_core_machine_configuration_is_open(board->core) ||
+    if (board == LIB_NULL || !x86_core_base_machine_configuration_is_open(board->core) ||
         !board->dma_configured || board->fdc_configured) {
         return LIB_STATUS_INVALID_STATE;
     }
@@ -1477,15 +1477,15 @@ lib_status nxvm_hardware_board_base_configure_fdc(nxvm_hardware_board_base_state
 lib_status nxvm_hardware_board_base_configure_hdc(nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_hdc_topology *topology)
 {
-    const x86_core_machine_port_provider *provider;
-    x86_core_machine_port_route routes[10];
+    const x86_core_base_machine_port_provider *provider;
+    x86_core_base_machine_port_route routes[10];
     lib_u16 ports[9];
     lib_size port_count;
     lib_size index;
     lib_status status;
     lib_bool xebec;
 
-    if (board == LIB_NULL || !x86_core_machine_configuration_is_open(board->core) ||
+    if (board == LIB_NULL || !x86_core_base_machine_configuration_is_open(board->core) ||
         board->hdc_configured) {
         return LIB_STATUS_INVALID_STATE;
     }
@@ -1498,7 +1498,7 @@ lib_status nxvm_hardware_board_base_configure_hdc(nxvm_hardware_board_base_state
     if (provider == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
     port_count = nxvm_hardware_board_base_hdc_port_addresses(&topology->config, ports);
     for (index = 0u; index < port_count; ++index) {
-        routes[index] = (x86_core_machine_port_route) {ports[index],
+        routes[index] = (x86_core_base_machine_port_route) {ports[index],
             xebec && index == 3u ? LIB_NULL : provider->read,
             provider->write, board->hdc, LIB_FALSE, 0u};
     }
@@ -1508,19 +1508,19 @@ lib_status nxvm_hardware_board_base_configure_hdc(nxvm_hardware_board_base_state
         board->shared_pic_master,
         board->shared_pic_slave, &board->hdc_topology.config);
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_install_port_routes(board->core, routes, port_count);
+        status = x86_core_base_machine_install_port_routes(board->core, routes, port_count);
     const lib_bool burst = topology->config.protocol == NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_ATA_PIO &&
         topology->config.service.immediate_polled_read;
     if (status == LIB_STATUS_OK && (xebec || burst)) {
         if (burst)
-            status = x86_core_machine_bind_port_words(board->core,
+            status = x86_core_base_machine_bind_port_words(board->core,
                 topology->config.bus.task_file.data_port, board->hdc, nxvm_hardware_board_base_hdc_read_words);
         else
             status = nxvm_hardware_board_base_dma_bind_channel(board->shared_dma,
                 board->hdc_topology.config.bus.xebec.dma_channel,
                 topology->config.model->dma, board->hdc, &board->hdc_dma_request);
         if (status != LIB_STATUS_OK) {
-            lib_status rollback = x86_core_machine_remove_port_routes(board->core, board->hdc);
+            lib_status rollback = x86_core_base_machine_remove_port_routes(board->core, board->hdc);
 
             if (rollback != LIB_STATUS_OK) status = rollback;
         }

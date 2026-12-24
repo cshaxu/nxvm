@@ -137,7 +137,7 @@ static lib_status nxvm_hardware_board_base_dma_port_write(void *owner, lib_u16 p
 typedef struct nxvm_hardware_board_base_dma_cycle_context {
     nxvm_hardware_board_base_dma *controller;
     nxvm_hardware_board_base_latch *latch;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_bool word;
 } nxvm_hardware_board_base_dma_cycle_context;
 
@@ -197,9 +197,9 @@ static lib_status nxvm_hardware_board_base_dma_bus_cycle(void *owner, nxvm_hardw
     }
     if (word) page &= 0xfeu;
     physical = ((lib_u32)page << 16) + (word ? (lib_u32)address << 1 : address);
-    status = x86_core_machine_dma_memory_cycle(context->machine, physical, bytes,
-        channel, write ? X86_CORE_MACHINE_MEMORY_ACCESS_WRITE :
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ, &value,
+    status = x86_core_base_machine_dma_memory_cycle(context->machine, physical, bytes,
+        channel, write ? X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE :
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &value,
         kind == NXVM_HARDWARE_CHIPS_DMA8237_DEVICE_TO_MEMORY ? nxvm_hardware_board_base_dma_device_before_memory : LIB_NULL,
         kind == NXVM_HARDWARE_CHIPS_DMA8237_MEMORY_TO_DEVICE ? nxvm_hardware_board_base_dma_device_after_memory : LIB_NULL,
         context);
@@ -216,7 +216,7 @@ static void nxvm_hardware_board_base_dma_bus_terminal(void *owner, lib_u8 channe
 }
 
 static void nxvm_hardware_board_base_dma_bus_advance(nxvm_hardware_board_base_dma *dma, nxvm_hardware_board_base_latch *latch,
-    x86_core_machine *machine, lib_bool word)
+    x86_core_base_machine_context *machine, lib_bool word)
 {
     nxvm_hardware_board_base_dma_cycle_context context = { dma, latch, machine, word };
     nxvm_hardware_chips_dma8237_bus bus = { nxvm_hardware_board_base_dma_bus_cycle, nxvm_hardware_board_base_dma_bus_terminal, &context };
@@ -320,7 +320,7 @@ void nxvm_hardware_board_base_dma_request_terminate(nxvm_hardware_board_base_dma
 
 
 lib_status nxvm_hardware_board_base_dma_initialize(nxvm_hardware_board_base_dma_bus **out_bus,
-    x86_core_machine *machine, lib_u8 controller_count,
+    x86_core_base_machine_context *machine, lib_u8 controller_count,
     lib_bool page_ports_plain_scratch)
 {
     static const lib_u16 primary_page_ports[] = {
@@ -332,7 +332,7 @@ lib_status nxvm_hardware_board_base_dma_initialize(nxvm_hardware_board_base_dma_
     static const lib_u16 spare_page_ports[] = {
         0x0080, 0x0084, 0x0085, 0x0086, 0x0088, 0x008c, 0x008d, 0x008e
     };
-    x86_core_machine_port_route routes[48];
+    x86_core_base_machine_port_route routes[48];
     lib_size count = 0u;
     lib_uptr index;
     lib_status status;
@@ -368,13 +368,13 @@ lib_status nxvm_hardware_board_base_dma_initialize(nxvm_hardware_board_base_dma_
         return status;
     }
     for (index = 0; index < 0x10u; ++index) {
-        routes[count++] = (x86_core_machine_port_route) {(lib_u16)index,
+        routes[count++] = (x86_core_base_machine_port_route) {(lib_u16)index,
             index <= 8u || index == 13u ? nxvm_hardware_board_base_dma_port_read : LIB_NULL,
             nxvm_hardware_board_base_dma_port_write, primary, LIB_FALSE, 0u};
     }
     if (page_ports_plain_scratch) {
         for (index = 0u; index < 0x10u; ++index) {
-            routes[count++] = (x86_core_machine_port_route) {
+            routes[count++] = (x86_core_base_machine_port_route) {
                 (lib_u16)(0x0080u + index), nxvm_hardware_board_base_dma_port_read, nxvm_hardware_board_base_dma_port_write,
                 primary, LIB_FALSE, 0x0090u};
         }
@@ -382,31 +382,31 @@ lib_status nxvm_hardware_board_base_dma_initialize(nxvm_hardware_board_base_dma_
         for (index = 0; index < sizeof(primary_page_ports) /
                 sizeof(primary_page_ports[0]);
              ++index) {
-            routes[count++] = (x86_core_machine_port_route) {primary_page_ports[index],
+            routes[count++] = (x86_core_base_machine_port_route) {primary_page_ports[index],
                 nxvm_hardware_board_base_dma_port_read, nxvm_hardware_board_base_dma_port_write, primary, LIB_FALSE, 0x0090u};
         }
     }
     if (controller_count == 2u && !page_ports_plain_scratch) {
         for (index = 0; index < sizeof(spare_page_ports) /
             sizeof(spare_page_ports[0]); ++index) {
-            routes[count++] = (x86_core_machine_port_route) {spare_page_ports[index],
+            routes[count++] = (x86_core_base_machine_port_route) {spare_page_ports[index],
                 nxvm_hardware_board_base_dma_port_read, nxvm_hardware_board_base_dma_port_write, primary, LIB_FALSE, 0x0090u};
         }
         for (index = 0; index < sizeof(secondary_page_ports) /
                 sizeof(secondary_page_ports[0]); ++index) {
-            routes[count++] = (x86_core_machine_port_route) {secondary_page_ports[index],
+            routes[count++] = (x86_core_base_machine_port_route) {secondary_page_ports[index],
                 nxvm_hardware_board_base_dma_port_read, nxvm_hardware_board_base_dma_port_write, primary, LIB_FALSE, 0x0090u};
         }
     }
     if (controller_count == 2u) {
         for (index = 0u; index < 0x10u; ++index) {
-            routes[count++] = (x86_core_machine_port_route) {
+            routes[count++] = (x86_core_base_machine_port_route) {
                 (lib_u16)(0x00c0u + index * 2u),
                 index <= 8u || index == 13u ? nxvm_hardware_board_base_dma_port_read : LIB_NULL,
                 nxvm_hardware_board_base_dma_port_write, primary, LIB_FALSE, 0u};
         }
     }
-    status = x86_core_machine_install_port_routes(machine, routes, count);
+    status = x86_core_base_machine_install_port_routes(machine, routes, count);
     if (status != LIB_STATUS_OK) {
         nxvm_hardware_board_base_dma_finalize(bus);
     } else {
@@ -428,7 +428,7 @@ void nxvm_hardware_board_base_dma_reset(nxvm_hardware_board_base_dma_bus *bus)
 }
 
 static lib_bool nxvm_hardware_board_base_dma_advance_one(nxvm_hardware_board_base_latch *latch, nxvm_hardware_board_base_dma *primary,
-    nxvm_hardware_board_base_dma *secondary, x86_core_machine *machine)
+    nxvm_hardware_board_base_dma *secondary, x86_core_base_machine_context *machine)
 {
     if (secondary->device == LIB_NULL) {
         const nxvm_hardware_chips_dma8237_signals first = nxvm_hardware_chips_dma8237_get_signals(primary->device);
@@ -486,7 +486,7 @@ lib_bool nxvm_hardware_board_base_dma_has_pending_request(const nxvm_hardware_bo
 }
 
 void nxvm_hardware_board_base_dma_advance_transaction(nxvm_hardware_board_base_dma_bus *bus,
-    x86_core_machine *machine, lib_u64 elapsed_ticks)
+    x86_core_base_machine_context *machine, lib_u64 elapsed_ticks)
 {
     lib_u64 tick;
     if (bus == LIB_NULL || bus->primary.device == LIB_NULL || machine == LIB_NULL) return;

@@ -18,7 +18,7 @@ typedef struct nxvm_hardware_board_base_rom_alias {
 /* Configure-only: register copied regions, then aliases in declared order.
  * Stops on the first Core error; the existing construction transaction owns
  * rollback. Addresses, source bytes and alias selection belong to the App. */
-lib_status nxvm_hardware_board_base_rom_register(x86_core_machine_firmware_context *firmware,
+lib_status nxvm_hardware_board_base_rom_register(x86_core_base_machine_firmware_context *firmware,
     const nxvm_hardware_board_base_rom_region *regions, lib_size region_count,
     const nxvm_hardware_board_base_rom_alias *aliases, lib_size alias_count);
 

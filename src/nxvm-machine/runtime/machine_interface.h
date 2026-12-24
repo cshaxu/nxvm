@@ -19,8 +19,8 @@ typedef struct nxvm_machine_runtime_reset_vector {
 /* Copied monitor facts.  The product formats these facts; nxvm-machine/runtime never
  * writes monitor text or exposes its Core, media or control objects. */
 typedef struct nxvm_machine_runtime_information {
-    x86_core_cpu_profile cpu_profile;
-    x86_fpu_profile configured_fpu;
+    x86_core_base_cpu_profile cpu_profile;
+    x86_core_base_fpu_profile configured_fpu;
     lib_bool host_service;
     lib_size memory_bytes;
     lib_size floppy_image_bytes;

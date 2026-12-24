@@ -14,7 +14,7 @@ typedef struct whp_translation {
     lib_u64 pointer_value, directory_value, table_value;
     lib_u32 physical, linear;
     WHV_TRANSLATE_GVA_FLAGS access;
-    x86_core_region region;
+    x86_core_base_region region;
 } whp_translation;
 
 enum { STORE_IP = 8, STORE_FLAGS };
@@ -62,7 +62,7 @@ typedef struct whp_store {
     lib_u32 destination;
     enum { STORE_COPY, STORE_FILL, STORE_LATCH, STORE_SEQUENCE, STORE_MASK, STORE_SPILL, STORE_RELOAD, STORE_SCALAR, STORE_PAIR } kind;
     lib_bool pending_write, port, after_ins;
-    const x86_core_port_bus *bus;
+    const x86_core_base_port_bus *bus;
     lib_bool (*input_words)(void *owner, lib_u16 port, lib_u32 address, lib_u32 count);
     lib_u8 width, length;
     lib_u8 dest, value, index, counter, input;
@@ -90,7 +90,7 @@ lib_bool whp_store_input(whp_store *store, WHV_PARTITION_HANDLE partition, lib_u
 lib_status whp_store_flush(whp_store *store, WHV_PARTITION_HANDLE partition);
 void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event);
 lib_status whp_store_next(whp_store *store, WHV_PARTITION_HANDLE partition,
-    struct x86_core_memory_map *map, const x86_core_devices *devices,
+    struct x86_core_base_machine_memory_map *map, const x86_core_base_devices *devices,
     void *owner, lib_bool *completed);
 
 #endif

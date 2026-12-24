@@ -32,12 +32,12 @@ typedef struct nxvm_hardware_board_base_dma_channel_provider {
  * zero-reset read/write bytes, with the normal channel offsets also supplying
  * their respective DMA page addresses. */
 lib_status nxvm_hardware_board_base_dma_initialize(nxvm_hardware_board_base_dma_bus **out_bus,
-    x86_core_machine *machine, lib_u8 controller_count,
+    x86_core_base_machine_context *machine, lib_u8 controller_count,
     lib_bool page_ports_plain_scratch);
 void nxvm_hardware_board_base_dma_finalize(nxvm_hardware_board_base_dma_bus *bus);
 void nxvm_hardware_board_base_dma_reset(nxvm_hardware_board_base_dma_bus *bus);
 void nxvm_hardware_board_base_dma_advance_transaction(nxvm_hardware_board_base_dma_bus *bus,
-    x86_core_machine *machine, lib_u64 elapsed_ticks);
+    x86_core_base_machine_context *machine, lib_u64 elapsed_ticks);
 lib_bool nxvm_hardware_board_base_dma_has_pending_request(const nxvm_hardware_board_base_dma_bus *bus);
 lib_status nxvm_hardware_board_base_dma_bind_channel(nxvm_hardware_board_base_dma_bus *bus,
     lib_u8 channel, const nxvm_hardware_board_base_dma_channel_provider *provider,

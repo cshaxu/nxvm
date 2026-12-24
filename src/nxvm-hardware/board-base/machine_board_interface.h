@@ -42,14 +42,14 @@ lib_status nxvm_hardware_board_base_construct_profile(nxvm_hardware_board_base_s
 
 /* Ratios are relative to x86_core_machine elapsed ticks, not host time. */
 typedef struct nxvm_hardware_board_base_clock_plan {
-    x86_core_machine_clock_ratio dma;
-    x86_core_machine_clock_ratio pit;
+    x86_core_base_machine_clock_ratio dma;
+    x86_core_base_machine_clock_ratio pit;
     /* An optional second PIT chip is a distinct board clock consumer. */
-    x86_core_machine_clock_ratio auxiliary_pit;
-    x86_core_machine_clock_ratio rtc;
-    x86_core_machine_clock_ratio vadp;
-    x86_core_machine_clock_ratio kbc;
-    x86_core_machine_clock_ratio provider;
+    x86_core_base_machine_clock_ratio auxiliary_pit;
+    x86_core_base_machine_clock_ratio rtc;
+    x86_core_base_machine_clock_ratio vadp;
+    x86_core_base_machine_clock_ratio kbc;
+    x86_core_base_machine_clock_ratio provider;
 } nxvm_hardware_board_base_clock_plan;
 
 /* The product selects its keyboard controller once when it freezes the Core
@@ -86,17 +86,17 @@ typedef enum nxvm_hardware_board_base_a20_wrap_policy {
 
 typedef struct nxvm_hardware_board_base_config {
     lib_size memory_bytes;
-    x86_core_cpu_profile cpu_profile;
-    x86_fpu_profile fpu_profile;
+    x86_core_base_cpu_profile cpu_profile;
+    x86_core_base_fpu_profile fpu_profile;
     /* Original 80386 silicon accepts MOV CR ModR/M forms with MOD other
      * than 11b, using the r/m field as the general-register selector. */
     lib_u8 cpu_80386_cr_mov_ignores_mod;
-    x86_core_cpu_protected_data_reload_policy protected_data_reload_policy;
+    x86_core_base_cpu_protected_data_reload_policy protected_data_reload_policy;
     nxvm_hardware_board_base_a20_wrap_policy a20_wrap_policy;
     /* Compatibility base-cost shorthand when instruction_timing.base_ticks is 0. */
     lib_u32 ticks_per_instruction;
-    x86_core_cpu_instruction_timing instruction_timing;
-    x86_core_machine_transaction_contract transaction_contract;
+    x86_core_base_cpu_instruction_timing instruction_timing;
+    x86_core_base_machine_transaction_contract transaction_contract;
     nxvm_hardware_board_base_clock_plan clock_plan;
     /* Frozen shared system-PIT chip selection; zero preserves 8254 users. */
     nxvm_hardware_chips_pit825x_personality shared_pit_personality;
@@ -107,15 +107,15 @@ typedef struct nxvm_hardware_board_base_config {
     /* False retains ordinary PC DMA page registers at 80h--8Fh; true selects
      * a board-qualified independent scratch file for that entire range. */
     lib_bool dma_page_ports_plain_scratch;
-    x86_core_machine_time_axis time_axis;
+    x86_core_base_machine_time_axis time_axis;
     nxvm_hardware_board_base_pic_irq_timing pic_irq_timing;
-    x86_core_machine_l1_compatibility_policy l1_compatibility_policy;
+    x86_core_base_machine_l1_compatibility_policy l1_compatibility_policy;
     /* Physical mode refuses an unallocated successful retirement before it can
      * be published into a clock-domain plan. */
-    x86_core_machine_retirement_time_contract retirement_time_contract;
+    x86_core_base_machine_retirement_time_contract retirement_time_contract;
     /* Read synchronously by create and copied into Core-owned storage; the
      * caller retains no lifetime obligation after nxvm_hardware_board_base_create(). */
-    const x86_core_machine_retirement_qualification_descriptor *retirement_qualification;
+    const x86_core_base_machine_retirement_qualification_descriptor *retirement_qualification;
     lib_u32 kbc_typematic_initial_ticks;
     lib_u32 kbc_typematic_repeat_ticks;
     lib_u32 kbc_command_response_ticks;
@@ -156,7 +156,7 @@ typedef struct nxvm_hardware_board_base_config {
      * The facade retains its existing decode; both use one Board owner.
      * Functional L2 behavior does not assert physical reset-pulse timing. */
     lib_bool system_control_port_present;
-    x86_core_machine_service_reset service_reset;
+    x86_core_base_machine_service_reset service_reset;
     lib_u32 service_poll_ticks;
     lib_u32 required_capabilities;
 } nxvm_hardware_board_base_config;
@@ -274,7 +274,7 @@ typedef struct nxvm_hardware_board_base_plan nxvm_hardware_board_base_plan;
  * outputs clear on failure; construction has one allocation/cleanup owner. */
 lib_status nxvm_hardware_board_base_create(
     const nxvm_hardware_board_base_config *config,
-    x86_core_machine **out_machine, nxvm_hardware_board_base_state **out_board);
+    x86_core_base_machine_context **out_machine, nxvm_hardware_board_base_state **out_board);
 
 lib_status nxvm_hardware_board_base_observe_a20(const nxvm_hardware_board_base_state *board,
     lib_bool *out_enabled);
@@ -305,7 +305,7 @@ lib_status nxvm_hardware_board_base_plan_bind_profile_factory(nxvm_hardware_boar
 /* Both outputs publish only after complete construction. Board is borrowed:
  * x86_core_machine_destroy releases it through the installed attachment. */
 lib_status nxvm_hardware_board_base_create_from_plan(const nxvm_hardware_board_base_plan *plan,
-    x86_core_machine **out_machine, nxvm_hardware_board_base_state **out_board);
+    x86_core_base_machine_context **out_machine, nxvm_hardware_board_base_state **out_board);
 /* A serial byte received from the keyboard attached to this machine's 8042.
  * Product host adapters query the selected scan set before forming this
  * device-native stream. */

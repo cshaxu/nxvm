@@ -34,14 +34,14 @@ add_library(x86-core-machine STATIC ${x86_core_machine_sources} ${runtime_common
 target_include_directories(x86-core-machine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_link_libraries(x86-core-machine PUBLIC lib-types x86-core-base x86-core-soft-cpu x86-core-soft-fpu)
 target_compile_definitions(x86-core-machine PUBLIC
-    X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
+    X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
 
 add_library(x86-core-machine-observable STATIC EXCLUDE_FROM_ALL ${x86_core_machine_sources}
     $<TARGET_OBJECTS:x86-core-runtime-common>)
 target_include_directories(x86-core-machine-observable PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_link_libraries(x86-core-machine-observable PUBLIC lib-types x86-core-base x86-core-soft-cpu x86-core-soft-fpu)
 target_compile_definitions(x86-core-machine-observable PUBLIC
-    X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=1)
+    X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED=1)
 
 add_custom_target(x86-core-soft-verify
     COMMAND "${CMAKE_COMMAND}" -DCORPUS_ROOT=${CMAKE_CURRENT_SOURCE_DIR}

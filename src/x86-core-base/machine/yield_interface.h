@@ -11,7 +11,7 @@ extern "C" {
  * Yield at a safe boundary (STOP_BUDGET unless another stop wins).
  * Not a join. Does not reset the CPU or carry into the next run.
  * The owner must quiesce callers before destroying the Machine. */
-void x86_core_machine_yield_budget(x86_core_machine *machine);
+void x86_core_base_machine_yield_budget(x86_core_base_machine_context *machine);
 
 #ifdef __cplusplus
 }

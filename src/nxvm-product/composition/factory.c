@@ -51,7 +51,7 @@ static lib_status nxvm_product_composition_admit_execution(
             !request->service_poll_ticks && !request->strict_data_reload ?
             LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
     if (binding->name == LIB_NULL || lib_text_compare(binding->name, request->machine_name) ||
-        (binding->cpu != X86_CORE_CPU_PROFILE_DEFAULT && binding->cpu != request->cpu) ||
+        (binding->cpu != X86_CORE_BASE_CPU_PROFILE_DEFAULT && binding->cpu != request->cpu) ||
         (request->strict_data_reload && !binding->allow_strict_data_reload) ||
         binding->fpu != request->fpu ||
         construction->core_config.cpu_profile != request->cpu ||
@@ -133,7 +133,7 @@ static lib_status nxvm_product_composition_read_information(const void *context,
         .host_service = info.host_service,
         .strict_data_reload = execution != LIB_NULL && execution->strict_data_reload,
         .service_poll_ticks = execution != LIB_NULL ? execution->service_poll_ticks : 0u,
-        .cpu_name = x86_core_cpu_profile_name(info.cpu_profile),
+        .cpu_name = x86_core_base_cpu_profile_name(info.cpu_profile),
         .memory_bytes = info.memory_bytes,
         .floppy_image_bytes = info.floppy_image_bytes,
         .floppy_media_inserted = info.floppy_media_inserted,

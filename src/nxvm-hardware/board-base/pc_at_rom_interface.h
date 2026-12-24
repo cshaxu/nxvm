@@ -17,6 +17,6 @@ typedef struct nxvm_hardware_board_base_external_pc_at_rom_context {
     lib_size video_bytes;
 } nxvm_hardware_board_base_external_pc_at_rom_context;
 
-const x86_core_machine_firmware_provider *nxvm_hardware_board_base_external_pc_at_rom_provider(void);
+const x86_core_base_machine_firmware_provider *nxvm_hardware_board_base_external_pc_at_rom_provider(void);
 
 #endif

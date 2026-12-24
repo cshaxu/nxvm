@@ -57,7 +57,7 @@ typedef struct nxvm_hardware_board_base_profile_binding {
  * borrowed; a successfully bound Profile must release its routes and sinks
  * before the common board destroys these devices. */
 typedef struct nxvm_hardware_board_base_profile_services {
-    x86_core_machine *core;
+    x86_core_base_machine_context *core;
     nxvm_hardware_chips_pit825x_device *pit;
     nxvm_hardware_chips_pit825x_device *auxiliary_pit;
     void (*speaker)(void *context, lib_u8 lines);

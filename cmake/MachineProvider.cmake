@@ -4,7 +4,7 @@ add_library(x86-core-machine-api INTERFACE)
 target_link_libraries(x86-core-machine-api INTERFACE lib-types
     "$<IF:$<BOOL:$<TARGET_PROPERTY:X86_MACHINE_PROVIDER>>,$<TARGET_PROPERTY:X86_MACHINE_PROVIDER>,x86-core-machine>")
 target_compile_definitions(x86-core-machine-api INTERFACE
-    X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
+    X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
 
 function(x86_core_select_machine target provider)
     if(NOT TARGET "${provider}" OR NOT provider MATCHES "^(x86-core-machine|x86-core-whp)$")

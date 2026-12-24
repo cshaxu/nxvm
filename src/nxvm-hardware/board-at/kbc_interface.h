@@ -17,7 +17,7 @@ typedef nxvm_hardware_chips_kbc8042_command_extension_result (*nxvm_hardware_boa
  * stable opaque handle. Composition owns IRQ leases and supplies electrical
  * line/A20/reset sinks; their contexts outlive this adapter. Destroy only
  * after Core has stopped dispatching, including partial-construction teardown. */
-lib_status nxvm_hardware_board_at_kbc_create(x86_core_machine *machine, nxvm_hardware_board_at_kbc **out_controller);
+lib_status nxvm_hardware_board_at_kbc_create(x86_core_base_machine_context *machine, nxvm_hardware_board_at_kbc **out_controller);
 void nxvm_hardware_board_at_kbc_destroy(nxvm_hardware_board_at_kbc *controller);
 void nxvm_hardware_board_at_kbc_bind_core_services(nxvm_hardware_board_at_kbc *controller,
     nxvm_hardware_board_at_kbc_irq_line irq, void *irq_context,

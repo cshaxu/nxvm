@@ -26,13 +26,13 @@ static void nxvm_machine_runtime_runner_fail(nxvm_machine_runtime_instance *sess
 
 void nxvm_machine_runtime_runner_run(nxvm_machine_runtime_instance *session)
 {
-    x86_core_machine_run_budget budget;
-    x86_core_machine_run_result result;
+    x86_core_base_machine_run_budget budget;
+    x86_core_base_machine_run_result result;
     nxvm_machine_runtime_control_state *control;
 
-    if (session == LIB_NULL || session->x86_core_machine == LIB_NULL) return;
+    if (session == LIB_NULL || session->x86_core_base_machine_context == LIB_NULL) return;
     const lib_bool service = session->construction.core_config.retirement_time_contract ==
-        X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
+        X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
     control = &session->control;
     while (nxvm_machine_runtime_executor_state_is_active(&control->state)) {
         if (session->executor_callback != LIB_NULL)
@@ -87,11 +87,11 @@ void nxvm_machine_runtime_runner_run(nxvm_machine_runtime_instance *session)
             (budget.ticks == 0u || budget.ticks > session->construction.profile.output_tick_budget))
             budget.ticks = session->construction.profile.output_tick_budget;
         {
-            lib_status run_status = x86_core_machine_run(session->x86_core_machine,
+            lib_status run_status = x86_core_base_machine_run(session->x86_core_base_machine_context,
                 budget, &result);
 
             /* A rejected run need not publish a result. */
-            if (run_status != LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) {
+            if (run_status != LIB_STATUS_OK || result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) {
                 if (run_status == LIB_STATUS_INTERNAL_ERROR || run_status == LIB_STATUS_OK)
                     nxvm_machine_runtime_fault_capture(session, &result);
                 nxvm_machine_runtime_runner_fail(session);
@@ -99,7 +99,7 @@ void nxvm_machine_runtime_runner_run(nxvm_machine_runtime_instance *session)
             }
         }
         if (!service) nxvm_machine_runtime_control_refresh_debug(control);
-        if (result.reason == X86_CORE_MACHINE_STOP_PAUSED &&
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_PAUSED &&
             session->debug.observation_valid && session->debug.observation.watch_hit) {
             nxvm_machine_runtime_debug_complete_watchpoint(&session->debug);
             continue;
@@ -122,19 +122,19 @@ void nxvm_machine_runtime_runner_run(nxvm_machine_runtime_instance *session)
             nxvm_machine_runtime_runner_fail(session);
             continue;
         }
-        if (result.reason == X86_CORE_MACHINE_STOP_RESET_REQUESTED) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_RESET_REQUESTED) {
             /* Core reset the requested processor state before returning. */
             nxvm_machine_runtime_debug_reset(&session->debug);
         }
-        if (result.reason == X86_CORE_MACHINE_STOP_REQUESTED) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_REQUESTED) {
             nxvm_machine_runtime_control_stop(control);
         }
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             /* Architectural shutdown is a resident CPU state, not a normal
              * HLT wait and not a Core fault.  End this host run without
              * requesting product stop, so only CPU reset, a qualified NMI,
              * or an explicit board reset can release the chip state. */
-            if (result.detail == VCPUINS_EXCEPT_SHUTDOWN) {
+            if (result.detail == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN) {
                 nxvm_machine_runtime_control_end_run(control);
                 continue;
             }

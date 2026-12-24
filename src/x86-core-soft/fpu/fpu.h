@@ -17,12 +17,12 @@ typedef struct x86_fpu_value {
     lib_u32 significand;
 } x86_fpu_value;
 
-struct x86_fpu {
-    x86_fpu_profile profile;
+struct x86_core_base_machine_fpu {
+    x86_core_base_fpu_profile profile;
     lib_u16 control_word;
     lib_u16 status_word;
     lib_u8 top;
-    x86_fpu_tag tags[8];
+    x86_core_base_fpu_tag tags[8];
     x86_fpu_value registers[8];
     lib_u8 pending_unmasked_exception;
     lib_u8 last_escape_opcode;

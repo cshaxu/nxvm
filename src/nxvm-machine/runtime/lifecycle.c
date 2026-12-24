@@ -32,7 +32,7 @@ static void nxvm_machine_runtime_execution_provider_reset(void *context)
     nxvm_machine_runtime_devices_reset((nxvm_machine_runtime_instance *)context);
 }
 
-static const x86_core_machine_execution_provider nxvm_machine_runtime_execution_provider = {
+static const x86_core_base_machine_execution_provider nxvm_machine_runtime_execution_provider = {
     nxvm_machine_runtime_execution_provider_reset,
     LIB_NULL
 };
@@ -40,10 +40,10 @@ static const x86_core_machine_execution_provider nxvm_machine_runtime_execution_
 lib_status nxvm_machine_runtime_bind_execution_provider(nxvm_machine_runtime_instance *machine)
 {
     lib_status status;
-    const x86_core_machine_firmware_provider *firmware_provider;
+    const x86_core_base_machine_firmware_provider *firmware_provider;
     void *firmware_context;
 
-    if (machine == LIB_NULL || machine->x86_core_machine == LIB_NULL) {
+    if (machine == LIB_NULL || machine->x86_core_base_machine_context == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     firmware_provider = machine->construction.firmware_provider;
@@ -51,18 +51,18 @@ lib_status nxvm_machine_runtime_bind_execution_provider(nxvm_machine_runtime_ins
     if (firmware_provider == LIB_NULL || firmware_context == LIB_NULL) {
         return LIB_STATUS_INVALID_STATE;
     }
-    status = x86_core_machine_bind_firmware_provider(machine->x86_core_machine,
+    status = x86_core_base_machine_bind_firmware_provider(machine->x86_core_base_machine_context,
         firmware_provider, firmware_context);
     if (status != LIB_STATUS_OK) return status;
     if (machine->construction.profile.after_firmware != LIB_NULL) {
         status = machine->construction.profile.after_firmware(
-            machine->construction.profile.context, machine->x86_core_machine);
+            machine->construction.profile.context, machine->x86_core_base_machine_context);
         if (status != LIB_STATUS_OK) return status;
     }
-    status = x86_core_machine_bind_execution_provider(machine->x86_core_machine,
+    status = x86_core_base_machine_bind_execution_provider(machine->x86_core_base_machine_context,
         &nxvm_machine_runtime_execution_provider, machine);
     if (status != LIB_STATUS_OK) return status;
-    return x86_core_machine_freeze_execution_providers(machine->x86_core_machine);
+    return x86_core_base_machine_freeze_execution_providers(machine->x86_core_base_machine_context);
 }
 
 /* Common owns the sole host worker and lifecycle queue.  NXVM only adapts its

@@ -35,7 +35,7 @@ typedef void (*nxvm_hardware_board_xt_ppi_byte_released)(void *owner);
 lib_i32 nxvm_hardware_board_xt_ppi_keyboard_config_is_valid(
     const nxvm_hardware_board_xt_ppi_keyboard_config *config);
 lib_status nxvm_hardware_board_xt_ppi_keyboard_create(
-    const nxvm_hardware_board_xt_ppi_keyboard_config *config, x86_core_machine *machine,
+    const nxvm_hardware_board_xt_ppi_keyboard_config *config, x86_core_base_machine_context *machine,
     nxvm_hardware_board_xt_ppi_keyboard **out_keyboard);
 void nxvm_hardware_board_xt_ppi_keyboard_destroy(nxvm_hardware_board_xt_ppi_keyboard *keyboard);
 void nxvm_hardware_board_xt_ppi_keyboard_bind_irq(nxvm_hardware_board_xt_ppi_keyboard *keyboard,

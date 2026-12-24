@@ -2,7 +2,7 @@
 #include "lib/types/memory_interface.h"
 #include "nxvm-hardware/board-at/kbc.h"
 
-lib_status nxvm_hardware_board_at_kbc_create(x86_core_machine *machine, nxvm_hardware_board_at_kbc **out_controller)
+lib_status nxvm_hardware_board_at_kbc_create(x86_core_base_machine_context *machine, nxvm_hardware_board_at_kbc **out_controller)
 {
     nxvm_hardware_board_at_kbc *controller;
     lib_status status;
@@ -177,9 +177,9 @@ static lib_status nxvm_hardware_board_at_kbc_port_write(void *owner, lib_u16 add
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_hardware_board_at_kbc_initialize(nxvm_hardware_board_at_kbc *attachment, x86_core_machine *machine)
+lib_status nxvm_hardware_board_at_kbc_initialize(nxvm_hardware_board_at_kbc *attachment, x86_core_base_machine_context *machine)
 {
-    x86_core_machine_port_route routes[2];
+    x86_core_base_machine_port_route routes[2];
     lib_status status;
     const nxvm_hardware_chips_kbc8042_link link = {
         .keyboard_inputs = nxvm_hardware_board_at_kbc_keyboard_inputs,
@@ -207,11 +207,11 @@ lib_status nxvm_hardware_board_at_kbc_initialize(nxvm_hardware_board_at_kbc *att
         nxvm_hardware_board_at_kbc_finalize(attachment);
         return status;
     }
-    routes[0] = (x86_core_machine_port_route) {0x60u, nxvm_hardware_board_at_kbc_port_read,
+    routes[0] = (x86_core_base_machine_port_route) {0x60u, nxvm_hardware_board_at_kbc_port_read,
         nxvm_hardware_board_at_kbc_port_write, attachment, LIB_FALSE, 0u};
-    routes[1] = (x86_core_machine_port_route) {0x64u, nxvm_hardware_board_at_kbc_port_read,
+    routes[1] = (x86_core_base_machine_port_route) {0x64u, nxvm_hardware_board_at_kbc_port_read,
         nxvm_hardware_board_at_kbc_port_write, attachment, LIB_FALSE, 0u};
-    status = x86_core_machine_install_port_routes(machine, routes, 2u);
+    status = x86_core_base_machine_install_port_routes(machine, routes, 2u);
     if (status != LIB_STATUS_OK) nxvm_hardware_board_at_kbc_finalize(attachment);
     return status;
 }

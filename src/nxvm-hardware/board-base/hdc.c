@@ -310,9 +310,9 @@ void nxvm_hardware_board_base_hdc_clear_configuration(nxvm_hardware_board_base_h
     lib_memory_set(&hdc->connect, 0, sizeof(hdc->connect));
 }
 
-const x86_core_machine_port_provider *nxvm_hardware_board_base_hdc_port_provider(void)
+const x86_core_base_machine_port_provider *nxvm_hardware_board_base_hdc_port_provider(void)
 {
-    static const x86_core_machine_port_provider provider = {nxvm_hardware_board_base_hdc_port_read, nxvm_hardware_board_base_hdc_port_write};
+    static const x86_core_base_machine_port_provider provider = {nxvm_hardware_board_base_hdc_port_read, nxvm_hardware_board_base_hdc_port_write};
     return &provider;
 }
 

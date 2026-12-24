@@ -28,7 +28,7 @@ typedef enum nxvm_machine_runtime_profile_event {
 typedef struct nxvm_machine_runtime_profile_binding {
     void *context;
     lib_status (*configure)(void *context, nxvm_hardware_board_base_plan *plan);
-    lib_status (*after_firmware)(void *context, x86_core_machine *core);
+    lib_status (*after_firmware)(void *context, x86_core_base_machine_context *core);
     /* Runs on the owning worker before a cold reset. */
     lib_status (*before_reset)(void *context, nxvm_hardware_board_base_state *board);
     void (*notify)(void *context, nxvm_machine_runtime_profile_event event);
@@ -84,12 +84,12 @@ typedef struct nxvm_machine_runtime_construction {
      * Machine binds and freezes it in the existing board display slot. */
     nxvm_hardware_board_base_display_snapshot_provider display_snapshot_provider;
     void *display_snapshot_context;
-    const x86_core_machine_firmware_provider *firmware_provider;
+    const x86_core_base_machine_firmware_provider *firmware_provider;
     void *firmware_context;
     nxvm_machine_runtime_profile_binding profile;
     /* Retain the reviewed source identity separately from execution. */
-    x86_core_cpu_profile configured_cpu;
-    x86_fpu_profile configured_fpu;
+    x86_core_base_cpu_profile configured_cpu;
+    x86_core_base_fpu_profile configured_fpu;
 } nxvm_machine_runtime_construction;
 
 /* Resolve a reviewed host execution request before transferring ownership. */

@@ -52,13 +52,13 @@ typedef struct nxvm_hardware_board_base_pc_at_firmware_service {
 } nxvm_hardware_board_base_pc_at_firmware_service;
 
 typedef struct nxvm_hardware_board_base_pc_at_cpu_contract {
-    x86_core_cpu_profile cpu_profile;
-    x86_fpu_profile fpu_profile;
+    x86_core_base_cpu_profile cpu_profile;
+    x86_core_base_fpu_profile fpu_profile;
     lib_u32 ticks_per_instruction;
-    x86_core_cpu_instruction_timing instruction_timing;
-    x86_core_machine_transaction_contract transaction_contract;
+    x86_core_base_cpu_instruction_timing instruction_timing;
+    x86_core_base_machine_transaction_contract transaction_contract;
     nxvm_hardware_board_base_clock_plan clock_plan;
-    x86_core_machine_time_axis time_axis;
+    x86_core_base_machine_time_axis time_axis;
     nxvm_hardware_board_base_controller_timing_rules controller_timing_rules;
     nxvm_hardware_board_base_pic_irq_timing pic_irq_timing;
     lib_u32 kbc_typematic_initial_ticks;
@@ -70,13 +70,13 @@ typedef struct nxvm_hardware_board_base_pc_at_cpu_contract {
 typedef struct nxvm_hardware_board_base_pc_at_descriptor {
     const char *identity;
     lib_u32 compatibility_revision;
-    x86_core_cpu_profile cpu_profile;
-    x86_fpu_profile fpu_profile;
+    x86_core_base_cpu_profile cpu_profile;
+    x86_core_base_fpu_profile fpu_profile;
     lib_u32 ticks_per_instruction;
-    x86_core_cpu_instruction_timing instruction_timing;
-    x86_core_machine_transaction_contract transaction_contract;
+    x86_core_base_cpu_instruction_timing instruction_timing;
+    x86_core_base_machine_transaction_contract transaction_contract;
     nxvm_hardware_board_base_clock_plan clock_plan;
-    x86_core_machine_time_axis time_axis;
+    x86_core_base_machine_time_axis time_axis;
     nxvm_hardware_board_base_controller_timing_rules controller_timing_rules;
     nxvm_hardware_board_base_pic_irq_timing pic_irq_timing;
     lib_u32 kbc_typematic_initial_ticks;
@@ -150,13 +150,13 @@ typedef struct nxvm_hardware_board_base_pc_at_plan_snapshot {
 } nxvm_hardware_board_base_pc_at_plan_snapshot;
 
 lib_i32 nxvm_hardware_board_base_pc_at_cpu_profile_is_valid(
-    x86_core_cpu_profile profile);
+    x86_core_base_cpu_profile profile);
 lib_i32 nxvm_hardware_board_base_pc_at_fpu_profile_is_valid(
-    x86_fpu_profile profile);
+    x86_core_base_fpu_profile profile);
 lib_i32 nxvm_hardware_board_base_pc_at_cpu_contract_select(
     const nxvm_hardware_board_base_pc_at_descriptor *descriptor,
-    x86_core_cpu_profile requested_cpu,
-    x86_fpu_profile requested_fpu,
+    x86_core_base_cpu_profile requested_cpu,
+    x86_core_base_fpu_profile requested_fpu,
     nxvm_hardware_board_base_pc_at_cpu_contract *out_contract);
 lib_i32 nxvm_hardware_board_base_pc_at_core_config_materialize(
     const nxvm_hardware_board_base_pc_at_descriptor *descriptor,
@@ -169,7 +169,7 @@ lib_status nxvm_hardware_board_base_pc_at_topology_materialize(
     nxvm_hardware_board_base_plan_topology *out_topology);
 lib_status nxvm_hardware_board_base_pc_at_values_create(
     const nxvm_hardware_board_base_pc_at_descriptor *descriptor,
-    x86_core_cpu_profile cpu_profile, x86_fpu_profile fpu_profile,
+    x86_core_base_cpu_profile cpu_profile, x86_core_base_fpu_profile fpu_profile,
     nxvm_hardware_board_base_contract_values *out_values);
 lib_status nxvm_hardware_board_base_pc_at_snapshot_copy(
     nxvm_hardware_board_base_pc_at_plan_snapshot *out_profile,

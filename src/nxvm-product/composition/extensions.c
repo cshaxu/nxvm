@@ -90,7 +90,7 @@ static lib_bool nxvm_product_composition_standard_extension(void *context,
         if (information.service_poll_ticks)
             nxvm_product_composition_extension_append(out,
                 "Repeated input:    %u ticks per poll, up to %u ms deferred\r\n",
-                information.service_poll_ticks, X86_CORE_MACHINE_POLL_MAX_DEFERRED_MS);
+                information.service_poll_ticks, X86_CORE_BASE_MACHINE_POLL_MAX_DEFERRED_MS);
         if (information.fixed_disk_present)
             nxvm_product_composition_extension_append(out,
                 "Hard Disk Drive:   %u cylinders, %u bytes, %s\r\n",

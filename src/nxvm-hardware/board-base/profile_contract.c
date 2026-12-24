@@ -74,7 +74,7 @@ static lib_bool nxvm_hardware_board_base_contract_wiring_is_valid(const nxvm_har
 {
     return values->enabled_devices != 0u &&
         values->core.configuration.memory_bytes != 0u &&
-        values->core.configuration.cpu_profile != X86_CORE_CPU_PROFILE_DEFAULT &&
+        values->core.configuration.cpu_profile != X86_CORE_BASE_CPU_PROFILE_DEFAULT &&
         nxvm_hardware_board_base_contract_port_leaves_are_valid(values->port_leaves,
             values->port_leaf_count, values->enabled_devices) &&
         nxvm_hardware_board_base_contract_windows_are_valid(values->memory_windows,

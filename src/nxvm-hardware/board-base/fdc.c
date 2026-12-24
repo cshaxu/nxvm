@@ -23,7 +23,7 @@ lib_status nxvm_hardware_board_base_fdc_configure(nxvm_hardware_board_base_fdc *
     nxvm_hardware_board_base_fdc_dma_request_operation request_assert,
     nxvm_hardware_board_base_fdc_dma_request_operation request_deassert,
     void *request_owner, nxvm_hardware_board_base_pic_bus *pic_master,
-    nxvm_hardware_board_base_pic_bus *pic_slave, x86_core_machine *machine,
+    nxvm_hardware_board_base_pic_bus *pic_slave, x86_core_base_machine_context *machine,
     const nxvm_hardware_board_base_fdc_config *config,
     const nxvm_hardware_board_base_fdc_terminal_observation_provider *observation_provider)
 {
@@ -449,7 +449,7 @@ lib_status nxvm_hardware_board_base_fdc_connect(nxvm_hardware_board_base_fdc *fd
     nxvm_hardware_board_base_fdc_dma_request_operation dma_request_assert,
     nxvm_hardware_board_base_fdc_dma_request_operation dma_request_deassert,
     void *dma_request_owner, nxvm_hardware_board_base_pic_bus *pic_master, nxvm_hardware_board_base_pic_bus *pic_slave,
-    x86_core_machine *machine, const nxvm_hardware_board_base_fdc_config *config,
+    x86_core_base_machine_context *machine, const nxvm_hardware_board_base_fdc_config *config,
     const nxvm_hardware_board_base_fdc_terminal_observation_provider *observation_provider)
 {
     lib_status status;
@@ -480,7 +480,7 @@ lib_status nxvm_hardware_board_base_fdc_initialize(nxvm_hardware_board_base_fdc 
     lib_status status;
     nxvm_hardware_chips_fdc8272_connection connection;
     nxvm_hardware_chips_fdc8272_timing timing;
-    x86_core_machine_port_route routes[7];
+    x86_core_base_machine_port_route routes[7];
     lib_size route_count = 0u;
     if (fdc == LIB_NULL || fdc->connect.machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (fdc->chip != LIB_NULL) return LIB_STATUS_INVALID_STATE;
@@ -502,42 +502,42 @@ lib_status nxvm_hardware_board_base_fdc_initialize(nxvm_hardware_board_base_fdc 
     };
     status = nxvm_hardware_chips_fdc8272_create(fdc->connect.config.model, &connection, &timing, &fdc->chip);
     if (status != LIB_STATUS_OK) return status;
-    routes[route_count++] = (x86_core_machine_port_route) {
+    routes[route_count++] = (x86_core_base_machine_port_route) {
         .address = fdc->connect.config.status_port,
         .read = nxvm_hardware_board_base_fdc_port_read, .owner = fdc
     };
-    routes[route_count++] = (x86_core_machine_port_route) {
+    routes[route_count++] = (x86_core_base_machine_port_route) {
         .address = fdc->connect.config.data_port,
         .read = nxvm_hardware_board_base_fdc_port_read, .owner = fdc
     };
     if (fdc->connect.config.direction_port != 0u) {
-        routes[route_count++] = (x86_core_machine_port_route) {
+        routes[route_count++] = (x86_core_base_machine_port_route) {
             .address = fdc->connect.config.direction_port,
             .read = nxvm_hardware_board_base_fdc_port_read, .owner = fdc
         };
     }
     if (fdc->connect.config.diagnostic_port != 0u) {
-        routes[route_count++] = (x86_core_machine_port_route) {
+        routes[route_count++] = (x86_core_base_machine_port_route) {
             .address = fdc->connect.config.diagnostic_port,
             .read = nxvm_hardware_board_base_fdc_port_read, .owner = fdc
         };
     }
-    routes[route_count++] = (x86_core_machine_port_route) {
+    routes[route_count++] = (x86_core_base_machine_port_route) {
         .address = fdc->connect.config.dor_port,
         .read = fdc->connect.config.dor_readable ? nxvm_hardware_board_base_fdc_port_read : LIB_NULL,
         .write = nxvm_hardware_board_base_fdc_port_write, .owner = fdc
     };
-    routes[route_count++] = (x86_core_machine_port_route) {
+    routes[route_count++] = (x86_core_base_machine_port_route) {
         .address = fdc->connect.config.data_port,
         .write = nxvm_hardware_board_base_fdc_port_write, .owner = fdc
     };
     if (fdc->connect.config.control_port != 0u) {
-        routes[route_count++] = (x86_core_machine_port_route) {
+        routes[route_count++] = (x86_core_base_machine_port_route) {
             .address = fdc->connect.config.control_port,
             .write = nxvm_hardware_board_base_fdc_port_write, .owner = fdc
         };
     }
-    status = x86_core_machine_install_port_routes(fdc->connect.machine, routes, route_count);
+    status = x86_core_base_machine_install_port_routes(fdc->connect.machine, routes, route_count);
     if (status != LIB_STATUS_OK) {
         nxvm_hardware_chips_fdc8272_destroy(fdc->chip);
         fdc->chip = LIB_NULL;

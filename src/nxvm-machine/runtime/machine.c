@@ -222,7 +222,7 @@ lib_status nxvm_machine_runtime_storage_initialize(nxvm_machine_runtime_instance
     nxvm_hardware_board_base_plan_topology topology = {0};
     lib_status status;
 
-    if (machine == LIB_NULL || machine->x86_core_machine != LIB_NULL) {
+    if (machine == LIB_NULL || machine->x86_core_base_machine_context != LIB_NULL) {
         return LIB_STATUS_INVALID_STATE;
     }
     status = nxvm_hardware_board_base_plan_create(&machine->construction.core_config,
@@ -264,7 +264,7 @@ lib_status nxvm_machine_runtime_storage_initialize(nxvm_machine_runtime_instance
             machine->board_plan);
     if (status != LIB_STATUS_OK) goto fail;
     status = nxvm_hardware_board_base_create_from_plan(machine->board_plan,
-        &machine->x86_core_machine, &machine->board);
+        &machine->x86_core_base_machine_context, &machine->board);
     if (status == LIB_STATUS_OK && machine->construction.rtc_seed_present) {
         status = nxvm_hardware_board_base_restore_rtc(machine->board,
             machine->construction.rtc_seed, sizeof(machine->construction.rtc_seed));
@@ -285,9 +285,9 @@ fail:
 lib_status nxvm_machine_runtime_storage_finalize(nxvm_machine_runtime_instance *machine)
 {
     if (machine == LIB_NULL) return LIB_STATUS_OK;
-    lib_status status = x86_core_machine_destroy(machine->x86_core_machine);
+    lib_status status = x86_core_base_machine_destroy(machine->x86_core_base_machine_context);
     if (status != LIB_STATUS_OK) return status;
-    machine->x86_core_machine = LIB_NULL;
+    machine->x86_core_base_machine_context = LIB_NULL;
     if (machine->board_plan != LIB_NULL &&
         machine->construction.profile.notify != LIB_NULL)
         machine->construction.profile.notify(machine->construction.profile.context,
@@ -372,7 +372,7 @@ lib_status nxvm_machine_runtime_reconfigure_memory(nxvm_machine_runtime_instance
             session->executor) != EMULATOR_MACHINE_STOPPED)) {
         return LIB_STATUS_INVALID_STATE;
     }
-    status = x86_core_machine_reconfigure_memory(session->x86_core_machine, memory_bytes);
+    status = x86_core_base_machine_reconfigure_memory(session->x86_core_base_machine_context, memory_bytes);
     if (status != LIB_STATUS_OK) return status;
     nxvm_machine_runtime_debug_reset(&session->debug);
     return nxvm_machine_runtime_publish_display(session, LIB_TRUE);
@@ -422,12 +422,12 @@ lib_status nxvm_machine_runtime_capture_rtc(nxvm_machine_runtime_instance *sessi
 lib_status nxvm_machine_runtime_get_reset_vector(const nxvm_machine_runtime_instance *session,
     nxvm_machine_runtime_reset_vector *out_vector)
 {
-    x86_core_machine_observation observation;
+    x86_core_base_machine_observation observation;
     lib_status status;
 
     if (session == LIB_NULL || out_vector == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (session->x86_core_machine == LIB_NULL) return LIB_STATUS_INVALID_STATE;
-    status = x86_core_machine_capture_observation(session->x86_core_machine, &observation);
+    if (session->x86_core_base_machine_context == LIB_NULL) return LIB_STATUS_INVALID_STATE;
+    status = x86_core_base_machine_capture_observation(session->x86_core_base_machine_context, &observation);
     if (status != LIB_STATUS_OK) return status;
     out_vector->cs = observation.cpu.cs;
     out_vector->ip = (lib_u16)observation.cpu.eip;

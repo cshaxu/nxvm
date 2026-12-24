@@ -54,7 +54,7 @@ lib_status nxvm_hardware_board_base_install_timing_declarations(nxvm_hardware_bo
 {
     lib_size index;
 
-    if (board == LIB_NULL || !x86_core_machine_configuration_is_open(board->core) ||
+    if (board == LIB_NULL || !x86_core_base_machine_configuration_is_open(board->core) ||
         board->timing_declarations_copied) return LIB_STATUS_INVALID_STATE;
     if (nxvm_hardware_board_base_validate_timing_declarations(declarations, count) !=
             LIB_STATUS_OK) return LIB_STATUS_INVALID_ARGUMENT;
@@ -86,7 +86,7 @@ static lib_i32 nxvm_hardware_board_base_controller_timing_rule_is_valid(
 }
 
 static lib_i32 nxvm_hardware_board_base_clock_ratio_is_explicit(
-    const x86_core_machine_clock_ratio *ratio)
+    const x86_core_base_machine_clock_ratio *ratio)
 {
     return ratio != LIB_NULL && ratio->numerator != 0u &&
         ratio->denominator != 0u;
@@ -270,7 +270,7 @@ lib_status nxvm_hardware_board_base_plan_validate(const nxvm_hardware_board_base
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_hardware_board_base_plan_apply_topology(x86_core_machine *machine,
+lib_status nxvm_hardware_board_base_plan_apply_topology(x86_core_base_machine_context *machine,
     nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_plan *plan)
 {
@@ -284,7 +284,7 @@ lib_status nxvm_hardware_board_base_plan_apply_topology(x86_core_machine *machin
     if (machine == LIB_NULL || board == LIB_NULL || plan == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     topology = &plan->topology;
-    status = x86_core_machine_install_memory_aliases(machine, topology->memory_alias,
+    status = x86_core_base_machine_install_memory_aliases(machine, topology->memory_alias,
         topology->memory_alias_count, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
     for (index = 0u; index < topology->absent_memory_count; ++index) {
@@ -332,9 +332,9 @@ lib_status nxvm_hardware_board_base_plan_apply_topology(x86_core_machine *machin
 }
 
 lib_status nxvm_hardware_board_base_create_from_plan(const nxvm_hardware_board_base_plan *plan,
-    x86_core_machine **out_machine, nxvm_hardware_board_base_state **out_board)
+    x86_core_base_machine_context **out_machine, nxvm_hardware_board_base_state **out_board)
 {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     nxvm_hardware_board_base_state *board;
     lib_status status;
 
@@ -352,7 +352,7 @@ lib_status nxvm_hardware_board_base_create_from_plan(const nxvm_hardware_board_b
         status = nxvm_hardware_board_base_install_timing_declarations(board,
             plan->declarations, plan->declaration_count);
     if (status != LIB_STATUS_OK) {
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         return status;
     }
     board->controller_timing = plan->controller_timing;
@@ -488,11 +488,11 @@ lib_i32 nxvm_hardware_board_base_clock_plan_is_valid(
     const nxvm_hardware_board_base_clock_plan *plan)
 {
     return plan != LIB_NULL &&
-        x86_core_machine_clock_ratio_is_valid(&plan->dma) &&
-        x86_core_machine_clock_ratio_is_valid(&plan->pit) &&
-        x86_core_machine_clock_ratio_is_valid(&plan->auxiliary_pit) &&
-        x86_core_machine_clock_ratio_is_valid(&plan->rtc) &&
-        x86_core_machine_clock_ratio_is_valid(&plan->vadp) &&
-        x86_core_machine_clock_ratio_is_valid(&plan->kbc) &&
-        x86_core_machine_clock_ratio_is_valid(&plan->provider);
+        x86_core_base_machine_clock_ratio_is_valid(&plan->dma) &&
+        x86_core_base_machine_clock_ratio_is_valid(&plan->pit) &&
+        x86_core_base_machine_clock_ratio_is_valid(&plan->auxiliary_pit) &&
+        x86_core_base_machine_clock_ratio_is_valid(&plan->rtc) &&
+        x86_core_base_machine_clock_ratio_is_valid(&plan->vadp) &&
+        x86_core_base_machine_clock_ratio_is_valid(&plan->kbc) &&
+        x86_core_base_machine_clock_ratio_is_valid(&plan->provider);
 }

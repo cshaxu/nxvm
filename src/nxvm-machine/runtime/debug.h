@@ -32,14 +32,14 @@ typedef struct {
 
 typedef struct {
     nxvm_machine_runtime_debug_execution_plan plan;
-    x86_core_cpu_debug_instruction_observation observation;
+    x86_core_base_cpu_debug_instruction_observation observation;
     lib_bool observation_valid;
 } nxvm_machine_runtime_debug;
 
 void nxvm_machine_runtime_debug_initialize(nxvm_machine_runtime_debug *debug);
 void nxvm_machine_runtime_debug_reset(nxvm_machine_runtime_debug *debug);
 void nxvm_machine_runtime_debug_refresh(nxvm_machine_runtime_debug *debug,
-    const x86_core_cpu_debug_instruction_observation *observation);
+    const x86_core_base_cpu_debug_instruction_observation *observation);
 void nxvm_machine_runtime_debug_finalize(nxvm_machine_runtime_debug *debug);
 lib_status nxvm_machine_runtime_debug_set_execution_plan(nxvm_machine_runtime_debug *debug,
     const x86_debug_request *request);

@@ -31,7 +31,7 @@ struct nxvm_hardware_board_at_kbc {
     nxvm_hardware_board_at_kbc_connect connect;
 };
 
-lib_status nxvm_hardware_board_at_kbc_initialize(nxvm_hardware_board_at_kbc *controller, x86_core_machine *machine);
+lib_status nxvm_hardware_board_at_kbc_initialize(nxvm_hardware_board_at_kbc *controller, x86_core_base_machine_context *machine);
 void nxvm_hardware_board_at_kbc_finalize(nxvm_hardware_board_at_kbc *controller);
 
 #ifdef __cplusplus

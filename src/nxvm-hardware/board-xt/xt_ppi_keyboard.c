@@ -3,7 +3,7 @@
 #include "nxvm-hardware/board-xt/xt_ppi_keyboard.h"
 
 lib_status nxvm_hardware_board_xt_ppi_keyboard_create(
-    const nxvm_hardware_board_xt_ppi_keyboard_config *config, x86_core_machine *machine,
+    const nxvm_hardware_board_xt_ppi_keyboard_config *config, x86_core_base_machine_context *machine,
     nxvm_hardware_board_xt_ppi_keyboard **out_keyboard)
 {
     nxvm_hardware_board_xt_ppi_keyboard *keyboard;
@@ -188,9 +188,9 @@ lib_i32 nxvm_hardware_board_xt_ppi_keyboard_config_is_valid(
 
 lib_status nxvm_hardware_board_xt_ppi_keyboard_initialize(
     nxvm_hardware_board_xt_ppi_keyboard *keyboard,
-    const nxvm_hardware_board_xt_ppi_keyboard_config *config, x86_core_machine *machine)
+    const nxvm_hardware_board_xt_ppi_keyboard_config *config, x86_core_base_machine_context *machine)
 {
-    x86_core_machine_port_route routes[4];
+    x86_core_base_machine_port_route routes[4];
     lib_size index;
     lib_status status;
 
@@ -201,12 +201,12 @@ lib_status nxvm_hardware_board_xt_ppi_keyboard_initialize(
     status = nxvm_hardware_chips_ppi8255_create(&keyboard->ppi);
     if (status != LIB_STATUS_OK) return status;
     for (index = 0u; index < 4u; ++index) {
-        routes[index] = (x86_core_machine_port_route) {
+        routes[index] = (x86_core_base_machine_port_route) {
             (lib_u16)(config->port_a + index),
             nxvm_hardware_board_xt_ppi_keyboard_read,
             nxvm_hardware_board_xt_ppi_keyboard_write, keyboard, LIB_FALSE, 0u};
     }
-    status = x86_core_machine_install_port_routes(machine, routes, 4u);
+    status = x86_core_base_machine_install_port_routes(machine, routes, 4u);
     if (status != LIB_STATUS_OK) {
         nxvm_hardware_chips_ppi8255_destroy(keyboard->ppi);
         keyboard->ppi = LIB_NULL;

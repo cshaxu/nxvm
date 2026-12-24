@@ -20,22 +20,22 @@ nxvm_hardware_board_base_pc_at_firmware_services[13u] = {
 };
 
 lib_i32 nxvm_hardware_board_base_pc_at_cpu_profile_is_valid(
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
-    return profile == X86_CORE_CPU_PROFILE_8086 ||
-        profile == X86_CORE_CPU_PROFILE_80186 ||
-        profile == X86_CORE_CPU_PROFILE_80286 ||
-        profile == X86_CORE_CPU_PROFILE_80386 ||
-        profile == X86_CORE_CPU_PROFILE_80486SX;
+    return profile == X86_CORE_BASE_CPU_PROFILE_8086 ||
+        profile == X86_CORE_BASE_CPU_PROFILE_80186 ||
+        profile == X86_CORE_BASE_CPU_PROFILE_80286 ||
+        profile == X86_CORE_BASE_CPU_PROFILE_80386 ||
+        profile == X86_CORE_BASE_CPU_PROFILE_80486SX;
 }
 
 lib_i32 nxvm_hardware_board_base_pc_at_fpu_profile_is_valid(
-    x86_fpu_profile profile)
+    x86_core_base_fpu_profile profile)
 {
-    return profile == X86_FPU_PROFILE_NONE ||
-        profile == X86_FPU_PROFILE_8087 ||
-        profile == X86_FPU_PROFILE_80287 ||
-        profile == X86_FPU_PROFILE_80387;
+    return profile == X86_CORE_BASE_FPU_PROFILE_NONE ||
+        profile == X86_CORE_BASE_FPU_PROFILE_8087 ||
+        profile == X86_CORE_BASE_FPU_PROFILE_80287 ||
+        profile == X86_CORE_BASE_FPU_PROFILE_80387;
 }
 
 static lib_i32 nxvm_hardware_board_base_pc_at_fdc_bounce_is_valid(
@@ -50,13 +50,13 @@ static lib_i32 nxvm_hardware_board_base_pc_at_fdc_bounce_is_valid(
 
 lib_i32 nxvm_hardware_board_base_pc_at_cpu_contract_select(
     const nxvm_hardware_board_base_pc_at_descriptor *descriptor,
-    x86_core_cpu_profile requested_cpu,
-    x86_fpu_profile requested_fpu,
+    x86_core_base_cpu_profile requested_cpu,
+    x86_core_base_fpu_profile requested_fpu,
     nxvm_hardware_board_base_pc_at_cpu_contract *out_contract)
 {
     if (descriptor == LIB_NULL || out_contract == LIB_NULL ||
         !nxvm_hardware_board_base_pc_at_descriptor_is_valid(descriptor)) return 0;
-    if (requested_cpu == X86_CORE_CPU_PROFILE_DEFAULT) {
+    if (requested_cpu == X86_CORE_BASE_CPU_PROFILE_DEFAULT) {
         requested_cpu = descriptor->cpu_profile;
     }
     if (!nxvm_hardware_board_base_pc_at_cpu_profile_is_valid(requested_cpu) ||
@@ -99,7 +99,7 @@ lib_i32 nxvm_hardware_board_base_pc_at_core_config_materialize(
         .pic_topology = NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED,
         .dma_controller_count = NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
         .time_axis = contract->time_axis,
-        .l1_compatibility_policy = X86_CORE_MACHINE_L1_COMPATIBILITY_BOUNDED_PROGRESS,
+        .l1_compatibility_policy = X86_CORE_BASE_MACHINE_L1_COMPATIBILITY_BOUNDED_PROGRESS,
         .pic_irq_timing = contract->pic_irq_timing,
         .kbc_aux_absent = descriptor->kbc_aux_absent,
         .kbc_typematic_initial_ticks = contract->kbc_typematic_initial_ticks,
@@ -203,7 +203,7 @@ lib_status nxvm_hardware_board_base_pc_at_topology_materialize(
 
 lib_status nxvm_hardware_board_base_pc_at_values_create(
     const nxvm_hardware_board_base_pc_at_descriptor *descriptor,
-    x86_core_cpu_profile cpu_profile, x86_fpu_profile fpu_profile,
+    x86_core_base_cpu_profile cpu_profile, x86_core_base_fpu_profile fpu_profile,
     nxvm_hardware_board_base_contract_values *out_values)
 {
     nxvm_hardware_board_base_pc_at_cpu_contract contract;

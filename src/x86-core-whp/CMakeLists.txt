@@ -9,7 +9,7 @@ get_target_property(x86_core_runtime_sources x86-core-base X86_CORE_RUNTIME_SOUR
 add_library(x86-core-whp STATIC executor.c machine.c management.c scalar.c store.c sx.c ${x86_core_runtime_sources}
     $<TARGET_OBJECTS:x86-core-runtime-common>)
 target_compile_definitions(x86-core-whp PUBLIC
-    X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
+    X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
 if(TARGET x86-core-base-untrained)
     target_link_libraries(x86-core-whp PUBLIC x86-core-base-untrained)
 else()

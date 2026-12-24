@@ -35,7 +35,7 @@ typedef struct nxvm_hardware_board_base_display_config {
  * preserves the previous chip/routes on failure. Core outlives this handle;
  * destroy only after dispatch stops. Captures return copied values, never a
  * chip or framebuffer pointer. */
-lib_status nxvm_hardware_board_base_vadp_create(x86_core_machine *machine, nxvm_hardware_board_base_vadp **out_adapter);
+lib_status nxvm_hardware_board_base_vadp_create(x86_core_base_machine_context *machine, nxvm_hardware_board_base_vadp **out_adapter);
 /* Validate the complete board declaration before its routes are admitted. */
 lib_bool nxvm_hardware_board_base_vadp_config_is_valid(const nxvm_hardware_board_base_display_config *config);
 void nxvm_hardware_board_base_vadp_destroy(nxvm_hardware_board_base_vadp *adapter);

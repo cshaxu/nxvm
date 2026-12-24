@@ -11,13 +11,13 @@ void nxvm_machine_runtime_fault_clear(nxvm_machine_runtime_instance *session)
 }
 
 void nxvm_machine_runtime_fault_capture(nxvm_machine_runtime_instance *session,
-    const x86_core_machine_run_result *run)
+    const x86_core_base_machine_run_result *run)
 {
     if (session == LIB_NULL || run == LIB_NULL) return;
     nxvm_machine_runtime_fault_clear(session);
     session->fault_outcome.valid = LIB_TRUE;
     session->fault_outcome.run = *run;
-    (void)x86_core_machine_get_cpu_diagnostic(session->x86_core_machine,
+    (void)x86_core_base_machine_get_cpu_diagnostic(session->x86_core_base_machine_context,
         &session->fault_outcome.diagnostic);
 }
 

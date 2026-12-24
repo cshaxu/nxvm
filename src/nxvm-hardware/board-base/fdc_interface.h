@@ -24,7 +24,7 @@ lib_status nxvm_hardware_board_base_fdc_configure(nxvm_hardware_board_base_fdc *
     nxvm_hardware_board_base_fdc_dma_request_operation request_assert,
     nxvm_hardware_board_base_fdc_dma_request_operation request_deassert,
     void *request_owner, nxvm_hardware_board_base_pic_bus *pic_master,
-    nxvm_hardware_board_base_pic_bus *pic_slave, x86_core_machine *machine,
+    nxvm_hardware_board_base_pic_bus *pic_slave, x86_core_base_machine_context *machine,
     const nxvm_hardware_board_base_fdc_config *config,
     const nxvm_hardware_board_base_fdc_terminal_observation_provider *observation_provider);
 const nxvm_hardware_board_base_dma_channel_provider *nxvm_hardware_board_base_fdc_dma_provider(void);

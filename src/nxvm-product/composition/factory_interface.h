@@ -13,8 +13,8 @@
  * configuration and a nominal device time axis independent of host speed. */
 typedef struct nxvm_product_composition_execution {
     const char *machine_name;
-    x86_core_cpu_profile cpu;
-    x86_fpu_profile fpu;
+    x86_core_base_cpu_profile cpu;
+    x86_core_base_fpu_profile fpu;
     lib_u32 service_rate;
     lib_u32 service_poll_ticks;
     lib_u32 required_capabilities;
@@ -33,8 +33,8 @@ typedef struct nxvm_product_composition_machine_binding {
     const char *name;
     const nxvm_product_composition_execution *execution;
     lib_bool allow_strict_data_reload;
-    x86_core_cpu_profile cpu;
-    x86_fpu_profile fpu;
+    x86_core_base_cpu_profile cpu;
+    x86_core_base_fpu_profile fpu;
     /* Product-selected runner policy.  Standard remains the zero/default
      * value, so existing bindings retain their established behavior. */
     nxvm_machine_runtime_speed initial_speed;

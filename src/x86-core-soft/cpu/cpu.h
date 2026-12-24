@@ -45,71 +45,71 @@ extern "C" {
 #endif
 
 #define X86_CORE_CPU_DEVICE_CPU X86_CORE_CPU_DEVICE_NAME
-#define X86_CPU_DEFAULT_SMBASE X86_CORE_SX_RESET_BASE
+#define X86_CPU_DEFAULT_SMBASE X86_CORE_BASE_SX_RESET_BASE
 
 #define X86_CPU_NEC_PSW_MD 0x8000u
 
-static inline lib_bool cpu_profile_has_386_semantics(x86_core_cpu_profile profile)
+static inline lib_bool cpu_profile_has_386_semantics(x86_core_base_cpu_profile profile)
 {
-    return profile == X86_CORE_CPU_PROFILE_80386 ||
-        profile == X86_CORE_CPU_PROFILE_AM386SXLV;
+    return profile == X86_CORE_BASE_CPU_PROFILE_80386 ||
+        profile == X86_CORE_BASE_CPU_PROFILE_AM386SXLV;
 }
 
-static inline lib_u32 cpu_profile_external_address(x86_core_cpu_profile profile,
+static inline lib_u32 cpu_profile_external_address(x86_core_base_cpu_profile profile,
     lib_u32 physical)
 {
-    return profile == X86_CORE_CPU_PROFILE_AM386SXLV ? X86_CPU_MASK_U24(physical) : physical;
+    return profile == X86_CORE_BASE_CPU_PROFILE_AM386SXLV ? X86_CPU_MASK_U24(physical) : physical;
 }
 
 /* Family capabilities are not an ordering of the public profile enum. */
-static inline lib_bool cpu_profile_has_protected_architecture(x86_core_cpu_profile profile)
+static inline lib_bool cpu_profile_has_protected_architecture(x86_core_base_cpu_profile profile)
 {
-    return profile == X86_CORE_CPU_PROFILE_80286 ||
+    return profile == X86_CORE_BASE_CPU_PROFILE_80286 ||
         cpu_profile_has_386_semantics(profile) ||
-        profile == X86_CORE_CPU_PROFILE_80486SX;
+        profile == X86_CORE_BASE_CPU_PROFILE_80486SX;
 }
 
-static inline lib_bool cpu_profile_has_32bit_architecture(x86_core_cpu_profile profile)
+static inline lib_bool cpu_profile_has_32bit_architecture(x86_core_base_cpu_profile profile)
 {
     return cpu_profile_has_386_semantics(profile) ||
-        profile == X86_CORE_CPU_PROFILE_80486SX;
+        profile == X86_CORE_BASE_CPU_PROFILE_80486SX;
 }
 
-static inline lib_bool cpu_profile_has_186_integer(x86_core_cpu_profile profile)
+static inline lib_bool cpu_profile_has_186_integer(x86_core_base_cpu_profile profile)
 {
-    return profile == X86_CORE_CPU_PROFILE_80186 ||
-        profile == X86_CORE_CPU_PROFILE_V30 ||
+    return profile == X86_CORE_BASE_CPU_PROFILE_80186 ||
+        profile == X86_CORE_BASE_CPU_PROFILE_V30 ||
         cpu_profile_has_protected_architecture(profile);
 }
 
-static inline lib_bool cpu_profile_allows_minimum(x86_core_cpu_profile profile,
-    x86_core_cpu_profile minimum)
+static inline lib_bool cpu_profile_allows_minimum(x86_core_base_cpu_profile profile,
+    x86_core_base_cpu_profile minimum)
 {
     switch (minimum) {
-    case X86_CORE_CPU_PROFILE_8086:
+    case X86_CORE_BASE_CPU_PROFILE_8086:
         return x86_core_cpu_profile_has_8086_semantics(profile) ||
             cpu_profile_has_186_integer(profile);
-    case X86_CORE_CPU_PROFILE_80186:
+    case X86_CORE_BASE_CPU_PROFILE_80186:
         return cpu_profile_has_186_integer(profile);
-    case X86_CORE_CPU_PROFILE_80286:
+    case X86_CORE_BASE_CPU_PROFILE_80286:
         return cpu_profile_has_protected_architecture(profile);
-    case X86_CORE_CPU_PROFILE_AM386SXLV:
-        return profile == X86_CORE_CPU_PROFILE_AM386SXLV;
-    case X86_CORE_CPU_PROFILE_80386:
+    case X86_CORE_BASE_CPU_PROFILE_AM386SXLV:
+        return profile == X86_CORE_BASE_CPU_PROFILE_AM386SXLV;
+    case X86_CORE_BASE_CPU_PROFILE_80386:
         return cpu_profile_has_32bit_architecture(profile);
-    case X86_CORE_CPU_PROFILE_80486SX:
-        return profile == X86_CORE_CPU_PROFILE_80486SX;
-    case X86_CORE_CPU_PROFILE_V30:
-        return profile == X86_CORE_CPU_PROFILE_V30;
+    case X86_CORE_BASE_CPU_PROFILE_80486SX:
+        return profile == X86_CORE_BASE_CPU_PROFILE_80486SX;
+    case X86_CORE_BASE_CPU_PROFILE_V30:
+        return profile == X86_CORE_BASE_CPU_PROFILE_V30;
     default:
         return LIB_FALSE;
     }
 }
 
-static inline lib_u8 cpu_profile_prefetch_capacity(x86_core_cpu_profile profile)
+static inline lib_u8 cpu_profile_prefetch_capacity(x86_core_base_cpu_profile profile)
 {
-    if (profile == X86_CORE_CPU_PROFILE_8088) return 4u;
-    if (profile == X86_CORE_CPU_PROFILE_V30) return 6u;
+    if (profile == X86_CORE_BASE_CPU_PROFILE_8088) return 4u;
+    if (profile == X86_CORE_BASE_CPU_PROFILE_V30) return 6u;
     return 15u;
 }
 
@@ -259,25 +259,25 @@ typedef struct {
 #define VCPU_EFLAGS_VIP   0x00100000u
 #define VCPU_CR4_VME      0x00000001u
 
-static inline lib_u32 x86_core_cpu_eflags_reserved_mask(x86_core_cpu_profile profile)
+static inline lib_u32 x86_core_cpu_eflags_reserved_mask(x86_core_base_cpu_profile profile)
 {
-    return profile == X86_CORE_CPU_PROFILE_80486SX ?
+    return profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
         VCPU_EFLAGS_RESERVED & ~(VCPU_EFLAGS_AC | VCPU_EFLAGS_ID |
             VCPU_EFLAGS_VIF | VCPU_EFLAGS_VIP) : VCPU_EFLAGS_RESERVED;
 }
 
 static inline lib_u32 x86_core_cpu_eflags_normalize(
-    x86_core_cpu_profile profile, lib_u32 flags)
+    x86_core_base_cpu_profile profile, lib_u32 flags)
 {
-    if (profile == X86_CORE_CPU_PROFILE_80486SX)
+    if (profile == X86_CORE_BASE_CPU_PROFILE_80486SX)
         flags &= ~x86_core_cpu_eflags_reserved_mask(profile);
     return flags | 0x02u;
 }
 
 static inline lib_bool x86_core_cpu_cr4_value_valid(
-    x86_core_cpu_profile profile, lib_u32 value)
+    x86_core_base_cpu_profile profile, lib_u32 value)
 {
-    return profile == X86_CORE_CPU_PROFILE_80486SX &&
+    return profile == X86_CORE_BASE_CPU_PROFILE_80486SX &&
         (value & ~VCPU_CR4_VME) == 0u;
 }
 #define _GetEFLAGS_CF    (X86_CPU_BIT_IS_SET(cpu_state.data.eflags, VCPU_EFLAGS_CF))
@@ -329,9 +329,9 @@ static inline lib_bool x86_core_cpu_cr4_value_valid(
 #define _ClrEFLAGS_VM    (X86_CPU_BIT_CLEAR(cpu_state.data.eflags, VCPU_EFLAGS_VM))
 
 
-#define _GetCR0_PE (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, VCPU_CR0_PE))
-#define _GetCR0_PG (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, VCPU_CR0_PG))
-#define _SetCR0_TS (X86_CPU_BIT_SET(cpu_state.data.cr0, VCPU_CR0_TS))
+#define _GetCR0_PE (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, X86_CORE_BASE_VCPU_CR0_PE))
+#define _GetCR0_PG (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, X86_CORE_BASE_VCPU_CR0_PG))
+#define _SetCR0_TS (X86_CPU_BIT_SET(cpu_state.data.cr0, X86_CORE_BASE_VCPU_CR0_TS))
 
 #define _MakePageFaultErrorCode(p, wr, us) ((p) | ((wr) << 1) | ((us) << 2))
 
@@ -505,14 +505,14 @@ static inline lib_bool x86_core_cpu_cr4_value_valid(
     (((descriptor) & VCPU_DESC_GATE_OFFSET_0) | (((descriptor) & VCPU_DESC_GATE_OFFSET_1) >> 32))
 #define _GetDescCall_Count(descriptor)    (((descriptor) & VCPU_DESC_CALL_COUNT) >> 32)
 
-#define _GetCR0_PE (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, VCPU_CR0_PE))
-#define _GetCR0_MP (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, VCPU_CR0_MP))
-#define _GetCR0_EM (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, VCPU_CR0_EM))
-#define _GetCR0_TS (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, VCPU_CR0_TS))
-#define _GetCR0_ET (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, VCPU_CR0_ET))
-#define _GetCR0_PG (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, VCPU_CR0_PG))
-#define _SetCR0_TS (X86_CPU_BIT_SET(cpu_state.data.cr0, VCPU_CR0_TS))
-#define _ClrCR0_TS (X86_CPU_BIT_CLEAR(cpu_state.data.cr0, VCPU_CR0_TS))
+#define _GetCR0_PE (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, X86_CORE_BASE_VCPU_CR0_PE))
+#define _GetCR0_MP (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, X86_CORE_BASE_VCPU_CR0_MP))
+#define _GetCR0_EM (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, X86_CORE_BASE_VCPU_CR0_EM))
+#define _GetCR0_TS (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, X86_CORE_BASE_VCPU_CR0_TS))
+#define _GetCR0_ET (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, X86_CORE_BASE_VCPU_CR0_ET))
+#define _GetCR0_PG (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, X86_CORE_BASE_VCPU_CR0_PG))
+#define _SetCR0_TS (X86_CPU_BIT_SET(cpu_state.data.cr0, X86_CORE_BASE_VCPU_CR0_TS))
+#define _ClrCR0_TS (X86_CPU_BIT_CLEAR(cpu_state.data.cr0, X86_CORE_BASE_VCPU_CR0_TS))
 
 #define VCPU_CR3_BASE   0xfffff000
 #define VCPU_CR3_PWT    0x00000008u

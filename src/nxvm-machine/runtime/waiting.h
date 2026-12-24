@@ -7,7 +7,7 @@
 #include "nxvm-machine/runtime/machine_interface.h"
 
 lib_status nxvm_machine_runtime_waiting_advance(nxvm_machine_runtime_instance *session,
-    const x86_core_machine_run_result *result, lib_bool *out_advanced);
+    const x86_core_base_machine_run_result *result, lib_bool *out_advanced);
 lib_i32 nxvm_machine_runtime_pacing_ratio_compare(lib_u64 left_numerator,
     lib_u64 left_denominator, lib_u64 right_numerator,
     lib_u64 right_denominator);

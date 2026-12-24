@@ -23,7 +23,7 @@ struct nxvm_machine_runtime_instance {
     emulator_machine *executor;
     nxvm_hardware_board_base_plan *board_plan;
     nxvm_machine_runtime_construction construction;
-    x86_core_machine *x86_core_machine;
+    x86_core_base_machine_context *x86_core_base_machine_context;
     /* Borrowed from the sole Core attachment lifetime. */
     nxvm_hardware_board_base_state *board;
     nxvm_hardware_board_base_dma_request_binding fdc_dma_request;

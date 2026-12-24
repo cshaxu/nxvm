@@ -41,17 +41,17 @@
 #define NXVM_HARDWARE_BOARD_BASE_VADP_PORT_CGA_LIGHTPEN_LATCH_RESET 0x03dbu
 #define NXVM_HARDWARE_BOARD_BASE_VADP_PORT_CGA_LIGHTPEN_LATCH_SET 0x03dcu
 
-typedef struct x86_core_machine x86_core_machine;
+typedef struct x86_core_base_machine_context x86_core_base_machine_context;
 typedef struct nxvm_hardware_board_base_display_config nxvm_hardware_board_base_display_config;
 
 struct nxvm_hardware_board_base_vadp {
     nxvm_hardware_chips_video_device *chip;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_bool configured;
     lib_bool vga_present;
     nxvm_hardware_board_base_pic_irq_source *irq_source; /* Borrowed; PIC outlives VADP. */
 };
 
-lib_status nxvm_hardware_board_base_vadp_initialize(nxvm_hardware_board_base_vadp *adapter, x86_core_machine *machine);
+lib_status nxvm_hardware_board_base_vadp_initialize(nxvm_hardware_board_base_vadp *adapter, x86_core_base_machine_context *machine);
 void nxvm_hardware_board_base_vadp_finalize(nxvm_hardware_board_base_vadp *adapter);
 #endif

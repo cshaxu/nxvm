@@ -27,9 +27,9 @@ static void nxvm_hardware_board_base_xt_keyboard_released(void *owner)
 
 static lib_u8 nxvm_hardware_board_base_xt_ppi_request_nmi(void *owner)
 {
-    x86_core_machine *machine = (x86_core_machine *)owner;
+    x86_core_base_machine_context *machine = (x86_core_base_machine_context *)owner;
 
-    return x86_core_machine_signal_nmi(machine);
+    return x86_core_base_machine_signal_nmi(machine);
 }
 
 static void nxvm_hardware_board_base_xt_ppi_update_speaker(void *owner,
@@ -48,7 +48,7 @@ static lib_bool nxvm_hardware_board_base_xt_ppi_timer_output(void *owner)
 lib_status nxvm_hardware_board_base_set_xt_ppi_fault_input(nxvm_hardware_board_base_state *board,
     nxvm_hardware_board_xt_ppi_fault_input input, lib_i32 asserted)
 {
-    if (board == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(board->core) ||
+    if (board == LIB_NULL || !x86_core_base_machine_mutable_operation_is_allowed(board->core) ||
         board->keyboard_topology != NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI) {
         return LIB_STATUS_INVALID_STATE;
     }

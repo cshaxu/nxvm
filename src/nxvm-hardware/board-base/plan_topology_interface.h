@@ -11,7 +11,7 @@ struct nxvm_hardware_board_base_plan_topology {
     lib_u8 absent_memory_count;
     nxvm_hardware_board_base_absent_memory_config absent_memory[NXVM_HARDWARE_BOARD_BASE_ABSENT_MEMORY_WINDOW_COUNT];
     lib_u8 memory_alias_count;
-    x86_core_machine_memory_alias_config memory_alias[NXVM_HARDWARE_BOARD_BASE_MEMORY_ALIAS_COUNT];
+    x86_core_base_machine_memory_alias_config memory_alias[NXVM_HARDWARE_BOARD_BASE_MEMORY_ALIAS_COUNT];
     lib_u8 planar_parity_present;
     nxvm_hardware_board_at_planar_parity_config planar_parity;
     lib_u8 display_present;

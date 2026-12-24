@@ -29,7 +29,7 @@ void nxvm_hardware_board_base_hdc_bind_dma_request(nxvm_hardware_board_base_hdc 
         const nxvm_hardware_board_base_dma_request_binding *binding),
     void (*request_deassert)(void *owner,
         const nxvm_hardware_board_base_dma_request_binding *binding), void *owner);
-const x86_core_machine_port_provider *nxvm_hardware_board_base_hdc_port_provider(void);
+const x86_core_base_machine_port_provider *nxvm_hardware_board_base_hdc_port_provider(void);
 lib_status nxvm_hardware_board_base_hdc_service_ata_dma(nxvm_hardware_board_base_hdc *hdc, lib_u8 *staging, lib_size capacity,
     lib_status (*transfer)(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes),
     void *context, lib_bool *serviced);

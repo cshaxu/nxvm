@@ -44,7 +44,7 @@ foreach(path IN LISTS sources)
         message(FATAL_ERROR "Redundant CPU advancement branch: ${path}")
     endif()
     if(tokens MATCHES
-       "(cpu_profile|profile)[ \t\r\n]*(>=|<=|>|<)[ \t\r\n]*(X86_CORE_CPU_PROFILE_|metadata[.]minimum_cpu)")
+       "(cpu_profile|profile)[ \t\r\n]*(>=|<=|>|<)[ \t\r\n]*(X86_CORE_BASE_CPU_PROFILE_|metadata[.]minimum_cpu)")
         message(FATAL_ERROR "CPU profile ordinal is not a capability: ${path}")
     endif()
     if(tokens MATCHES "(^|[^A-Za-z0-9_])(NULL|memset|memcpy|memmove|memcmp|strlen|strcmp|calloc|malloc|realloc|free|snprintf|HANDLE|DWORD|LONG|HWND)([^A-Za-z0-9_]|$)")

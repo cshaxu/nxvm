@@ -15,7 +15,7 @@ void nxvm_machine_runtime_debug_reset(nxvm_machine_runtime_debug *debug)
 }
 
 void nxvm_machine_runtime_debug_refresh(nxvm_machine_runtime_debug *debug,
-    const x86_core_cpu_debug_instruction_observation *observation)
+    const x86_core_base_cpu_debug_instruction_observation *observation)
 {
     if (debug == LIB_NULL || observation == LIB_NULL) return;
     debug->observation = *observation;

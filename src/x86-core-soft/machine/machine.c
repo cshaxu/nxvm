@@ -5,19 +5,19 @@
 #include "x86-core-soft/machine/machine.h"
 #include "x86-core-soft/cpu/cpu_interface.h"
 
-lib_u32 x86_core_machine_linear_pc(const x86_core_machine *machine)
+lib_u32 x86_core_base_machine_linear_pc(const x86_core_base_machine_context *machine)
 {
     return x86_core_cpu_linear_pc(machine->executor_cpu_execution);
 }
 
 static lib_bool x86_core_machine_retirement_qualification_contains(
-    const x86_core_machine *machine)
+    const x86_core_base_machine_context *machine)
 {
-    const x86_core_machine_retirement_eligibility_key *key = &machine->retirement_eligibility_key;
+    const x86_core_base_machine_retirement_eligibility_key *key = &machine->retirement_eligibility_key;
 
     if (!machine->retirement_eligibility_key_valid) return LIB_FALSE;
     for (lib_size index = 0u; index < machine->retirement_qualification_count; ++index) {
-        const x86_core_machine_retirement_eligibility_key *candidate =
+        const x86_core_base_machine_retirement_eligibility_key *candidate =
             &machine->retirement_qualification[index];
         if (candidate->cpu_profile == key->cpu_profile &&
             candidate->timing_origin == key->timing_origin &&
@@ -42,16 +42,16 @@ static lib_bool x86_core_machine_retirement_qualification_contains(
     return LIB_FALSE;
 }
 
-lib_bool x86_core_machine_retirement_time_is_qualified(const x86_core_machine *machine)
+lib_bool x86_core_machine_retirement_time_is_qualified(const x86_core_base_machine_context *machine)
 {
-    return machine->retirement_time_contract != X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL ||
-        (machine->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL &&
+    return machine->retirement_time_contract != X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL ||
+        (machine->time_axis.kind == X86_CORE_BASE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL &&
          !x86_core_cpu_capture_timing(machine->executor_cpu_execution).
              source_timing_unallocated &&
          x86_core_machine_retirement_qualification_contains(machine));
 }
 
-static void x86_core_machine_begin_retirement_wait(x86_core_machine *machine,
+static void x86_core_machine_begin_retirement_wait(x86_core_base_machine_context *machine,
     lib_u64 wait_ticks, lib_u64 completion_ticks, lib_u64 source_ticks,
     lib_bool retires)
 {
@@ -64,50 +64,50 @@ static void x86_core_machine_begin_retirement_wait(x86_core_machine *machine,
 
 /* A board may consume shutdown through its one owned reset.  Otherwise Core
  * returns the established shutdown boundary without publishing more time. */
-static lib_bool x86_core_machine_finish_shutdown(x86_core_machine *machine,
-    x86_core_machine_run_result *result)
+static lib_bool x86_core_machine_finish_shutdown(x86_core_base_machine_context *machine,
+    x86_core_base_machine_run_result *result)
 {
     if (!x86_core_cpu_is_system_waiting(machine->executor_cpu_execution) &&
         machine->attachment.shutdown_reset != LIB_NULL &&
         machine->attachment.shutdown_reset(machine->attachment.context)) {
         return LIB_FALSE;
     }
-    result->detail = VCPUINS_EXCEPT_SHUTDOWN;
+    result->detail = X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN;
     return LIB_TRUE;
 }
 
-lib_status x86_core_machine_get_cpu_state(
-    const x86_core_machine *machine,
-    x86_core_cpu_state *out_state)
+lib_status x86_core_base_machine_get_cpu_state(
+    const x86_core_base_machine_context *machine,
+    x86_core_base_cpu_state *out_state)
 {
     if (machine == LIB_NULL || out_state == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
 
-    if (machine->lifecycle == X86_CORE_MACHINE_INITIALIZED ||
-        machine->lifecycle == X86_CORE_MACHINE_RUNNING) {
+    if (machine->lifecycle == X86_CORE_BASE_MACHINE_INITIALIZED ||
+        machine->lifecycle == X86_CORE_BASE_MACHINE_RUNNING) {
         return LIB_STATUS_INVALID_STATE;
     }
     x86_core_cpu_capture_state(machine->executor_cpu_execution, out_state);
     return LIB_STATUS_OK;
 }
 
-lib_u32 x86_core_machine_execution_capabilities(void)
+lib_u32 x86_core_base_machine_execution_capabilities(void)
 {
-    return X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET |
-        X86_CORE_MACHINE_CAP_RETIREMENT_OBSERVATION | X86_CORE_MACHINE_CAP_STOP_CLOCK;
+    return X86_CORE_BASE_MACHINE_CAP_INSTRUCTION_BUDGET |
+        X86_CORE_BASE_MACHINE_CAP_RETIREMENT_OBSERVATION | X86_CORE_BASE_MACHINE_CAP_STOP_CLOCK;
 }
 
-lib_bool x86_core_machine_supports_execution(const x86_core_machine_executor_config *config)
+lib_bool x86_core_base_machine_supports_execution(const x86_core_base_machine_executor_config *config)
 {
-    return !(config->required_capabilities & X86_CORE_MACHINE_CAP_STOP_CLOCK) ||
-        config->cpu_profile == X86_CORE_CPU_PROFILE_80486SX;
+    return !(config->required_capabilities & X86_CORE_BASE_MACHINE_CAP_STOP_CLOCK) ||
+        config->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80486SX;
 }
 
-lib_status x86_core_machine_initialize_processor(x86_core_machine *machine,
-    const x86_core_machine_executor_config *config)
+lib_status x86_core_base_machine_initialize_processor(x86_core_base_machine_context *machine,
+    const x86_core_base_machine_executor_config *config)
 {
-    x86_core_cpu_instruction_timing instruction_timing = config->instruction_timing;
+    x86_core_base_cpu_instruction_timing instruction_timing = config->instruction_timing;
 
     machine->invalidate_view = x86_core_cpu_execution_invalidate_memory_view;
     machine->invalidate_prefetch = x86_core_cpu_execution_invalidate_prefetch;
@@ -140,13 +140,13 @@ lib_status x86_core_machine_initialize_processor(x86_core_machine *machine,
     x86_core_cpu_execution_context_bind_fpu(
         machine->executor_cpu_execution, machine->fpu);
     {
-        lib_bool needed = X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED ||
+        lib_bool needed = X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED ||
             machine->transaction_contract.external_cycle_timing.page_bytes != 0u;
         /* Empty ranges have first > last. The zeroed machine supplies last. */
-        machine->wait_range[X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY].first = LIB_UINT32_MAX;
-        machine->wait_range[X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT].first = LIB_UINT32_MAX;
-        for (lib_size i = 0u; i < X86_CORE_MACHINE_EXTERNAL_ACCESS_WAIT_WINDOW_CAPACITY; ++i) {
-            const x86_core_machine_external_access_wait_window *window =
+        machine->wait_range[X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY].first = LIB_UINT32_MAX;
+        machine->wait_range[X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT].first = LIB_UINT32_MAX;
+        for (lib_size i = 0u; i < X86_CORE_BASE_MACHINE_EXTERNAL_ACCESS_WAIT_WINDOW_CAPACITY; ++i) {
+            const x86_core_base_machine_external_access_wait_window *window =
                 &machine->transaction_contract.external_access_wait_windows[i];
             if (window->wait_ticks == 0u) continue;
             needed = LIB_TRUE;
@@ -162,22 +162,22 @@ lib_status x86_core_machine_initialize_processor(x86_core_machine *machine,
     }
     x86_core_cpu_execution_context_bind_diagnostic_provider(
         machine->executor_cpu_execution,
-        machine->retirement_time_contract == X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL ?
+        machine->retirement_time_contract == X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL ?
             &x86_core_machine_cpu_diagnostic_provider :
             &x86_core_machine_cpu_fault_diagnostic_provider,
         machine);
     x86_core_cpu_state_initialize(machine->executor_cpu_execution);
-    machine->executor_port = x86_core_port_map_create();
+    machine->executor_port = x86_core_base_machine_port_map_create();
     if (machine->executor_port == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    machine->executor_memory = x86_core_memory_map_create(config->memory_bytes,
+    machine->executor_memory = x86_core_base_machine_memory_map_create(config->memory_bytes,
         config->address_decode, x86_core_machine_cpu_bus_snoop_write, machine);
     return machine->executor_memory == LIB_NULL ? LIB_STATUS_NO_MEMORY : LIB_STATUS_OK;
 }
 
 /* An 8042 reset pulse resets the processor only.  Preserve RAM, board state
  * and scheduled device work; discard only incomplete CPU execution state. */
-static lib_status x86_core_machine_processor_reset(x86_core_machine *machine,
-    x86_core_cpu_reset_kind kind, x86_core_machine_run_result *result)
+static lib_status x86_core_machine_processor_reset(x86_core_base_machine_context *machine,
+    x86_core_cpu_reset_kind kind, x86_core_base_machine_run_result *result)
 {
     lib_status status;
 
@@ -192,31 +192,31 @@ static lib_status x86_core_machine_processor_reset(x86_core_machine *machine,
     machine->cpu_retirement_completion_ticks = 0u;
     machine->cpu_retirement_source_ticks = 0u;
     machine->cpu_retirement_wait_retires = LIB_FALSE;
-    x86_core_machine_external_cycle_invalidate(&machine->transaction.external_cycle);
+    x86_core_base_machine_external_cycle_invalidate(&machine->transaction.external_cycle);
     machine->external_cycle_round_ticks = 0u;
     machine->bus_invalidation_cycles = 0u;
     machine->transaction.bus_invalidation_seen = LIB_FALSE;
     machine->external_cycle_round_overflow = LIB_FALSE;
     machine->retirement_eligibility_key_valid = LIB_FALSE;
     machine->fault_detail = 0u;
-    machine->lifecycle = X86_CORE_MACHINE_STOPPED;
-    result->reason = X86_CORE_MACHINE_STOP_RESET_REQUESTED;
-    result->linear_pc = x86_core_machine_linear_pc(machine);
+    machine->lifecycle = X86_CORE_BASE_MACHINE_STOPPED;
+    result->reason = X86_CORE_BASE_MACHINE_STOP_RESET_REQUESTED;
+    result->linear_pc = x86_core_base_machine_linear_pc(machine);
     return LIB_STATUS_OK;
 }
 
-static lib_status x86_core_machine_run_fault(x86_core_machine *machine, lib_u32 detail)
+static lib_status x86_core_machine_run_fault(x86_core_base_machine_context *machine, lib_u32 detail)
 {
     /* A publishing callback can already own the fault and its detail. */
-    if (machine->lifecycle == X86_CORE_MACHINE_FAULTED) return LIB_STATUS_INTERNAL_ERROR;
-    const lib_status status = x86_core_machine_report_fault(machine, detail);
+    if (machine->lifecycle == X86_CORE_BASE_MACHINE_FAULTED) return LIB_STATUS_INTERNAL_ERROR;
+    const lib_status status = x86_core_base_machine_report_fault(machine, detail);
     return status == LIB_STATUS_OK ? LIB_STATUS_INTERNAL_ERROR : status;
 }
 
 /* Source ticks describe the whole instruction. Only the unfinished ticks
  * advance the clock here. Any following event is a separate publication. */
-static lib_status x86_core_machine_retire(x86_core_machine *machine,
-    x86_core_machine_run_result *result, lib_u64 ticks)
+static lib_status x86_core_machine_retire(x86_core_base_machine_context *machine,
+    x86_core_base_machine_run_result *result, lib_u64 ticks)
 {
     if (machine->retirement_observation.provider.callback != LIB_NULL)
         x86_core_machine_retirement_observation_publish(machine,
@@ -226,8 +226,8 @@ static lib_status x86_core_machine_retire(x86_core_machine *machine,
 
     ++result->executed;
     result->ticks += ticks;
-    if (x86_core_machine_publish_elapsed_ticks(machine, ticks,
-            X86_CORE_MACHINE_TIME_PUBLICATION_CPU_RETIREMENT) != LIB_STATUS_OK) {
+    if (x86_core_base_machine_publish_elapsed_ticks(machine, ticks,
+            X86_CORE_BASE_MACHINE_TIME_PUBLICATION_CPU_RETIREMENT) != LIB_STATUS_OK) {
         if (machine->cpu_retirement_wait_pending) return LIB_STATUS_INTERNAL_ERROR;
         return x86_core_machine_run_fault(machine, 0x54494d45u);
     }
@@ -236,16 +236,16 @@ static lib_status x86_core_machine_retire(x86_core_machine *machine,
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_execute_budget(
-    x86_core_machine *machine,
-    x86_core_machine_run_budget budget,
-    x86_core_machine_run_result *result)
+lib_status x86_core_base_machine_execute_budget(
+    x86_core_base_machine_context *machine,
+    x86_core_base_machine_run_budget budget,
+    x86_core_base_machine_run_result *result)
 {
     if (lib_atomic_i32_load_explicit(&machine->stop_requested, LIB_MEMORY_ORDER_ACQUIRE)) {
-        return x86_core_machine_stop_run(machine, result);
+        return x86_core_base_machine_stop_run(machine, result);
     }
 
-    machine->lifecycle = X86_CORE_MACHINE_RUNNING;
+    machine->lifecycle = X86_CORE_BASE_MACHINE_RUNNING;
     {
         x86_core_cpu_timing_result timing_result = {0};
 
@@ -257,7 +257,7 @@ lib_status x86_core_machine_execute_budget(
                (budget.ticks == 0u || result->ticks < budget.ticks)) {
             const lib_bool cpu_fault_pending = machine->fault_detail != 0u;
 
-            if (machine->lifecycle == X86_CORE_MACHINE_FAULTED) {
+            if (machine->lifecycle == X86_CORE_BASE_MACHINE_FAULTED) {
                 return LIB_STATUS_INTERNAL_ERROR;
             }
             /* Only an explicit board binding converts shutdown to CPU reset. */
@@ -266,19 +266,19 @@ lib_status x86_core_machine_execute_budget(
                 machine->attachment.shutdown_reset(machine->attachment.context) &&
                 x86_core_cpu_execution_consume_shutdown_request(
                     machine->executor_cpu_execution)) {
-                machine->lifecycle = X86_CORE_MACHINE_PAUSED;
+                machine->lifecycle = X86_CORE_BASE_MACHINE_PAUSED;
                 return x86_core_machine_processor_reset(machine, X86_CORE_CPU_RESET_HARD, result);
             }
             if (x86_core_cpu_execution_consume_debug_pause_request(
                     machine->executor_cpu_execution)) {
-                return x86_core_machine_complete_run_boundary(machine, result,
-                    X86_CORE_MACHINE_STOP_PAUSED);
+                return x86_core_base_machine_complete_run_boundary(machine, result,
+                    X86_CORE_BASE_MACHINE_STOP_PAUSED);
             }
             if (lib_atomic_i32_load_explicit(&machine->stop_requested, LIB_MEMORY_ORDER_ACQUIRE) ||
                 (!cpu_fault_pending && x86_core_cpu_execution_consume_stop_request(
                     machine->executor_cpu_execution))) {
-                machine->lifecycle = X86_CORE_MACHINE_PAUSED;
-                return x86_core_machine_stop_run(machine, result);
+                machine->lifecycle = X86_CORE_BASE_MACHINE_PAUSED;
+                return x86_core_base_machine_stop_run(machine, result);
             }
             {
                 const x86_core_cpu_reset_kind reset =
@@ -288,7 +288,7 @@ lib_status x86_core_machine_execute_budget(
                     return x86_core_machine_processor_reset(machine, reset, result);
             }
             if (lib_atomic_i32_load_explicit(&machine->yield_budget, LIB_MEMORY_ORDER_ACQUIRE) && !machine->cpu_retirement_wait_pending) break;
-            const lib_u64 refresh = x86_core_machine_refresh_budget(machine,
+            const lib_u64 refresh = x86_core_base_machine_refresh_budget(machine,
                 budget.ticks == 0u ? 0u : budget.ticks - result->ticks);
             if (refresh != 0u) {
                 const lib_u64 ticks = refresh;
@@ -296,8 +296,8 @@ lib_status x86_core_machine_execute_budget(
                     LIB_UINT64_MAX - machine->elapsed_ticks < ticks) {
                     return x86_core_machine_run_fault(machine, 0x54494d45u);
                 }
-                if (x86_core_machine_publish_elapsed_ticks(machine, ticks,
-                        X86_CORE_MACHINE_TIME_PUBLICATION_DEADLINE) != LIB_STATUS_OK)
+                if (x86_core_base_machine_publish_elapsed_ticks(machine, ticks,
+                        X86_CORE_BASE_MACHINE_TIME_PUBLICATION_DEADLINE) != LIB_STATUS_OK)
                     return LIB_STATUS_INTERNAL_ERROR;
                 result->ticks += ticks;
                 result->elapsed_ticks = machine->elapsed_ticks;
@@ -316,16 +316,16 @@ lib_status x86_core_machine_execute_budget(
                 ++result->ticks;
                 /* HOLD and an unready bus stall the retirement countdown. */
                 if (!held) --machine->cpu_retirement_wait_ticks;
-                if (x86_core_machine_publish_elapsed_ticks(machine, 1u,
-                        X86_CORE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT) != LIB_STATUS_OK)
+                if (x86_core_base_machine_publish_elapsed_ticks(machine, 1u,
+                        X86_CORE_BASE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT) != LIB_STATUS_OK)
                     return LIB_STATUS_INTERNAL_ERROR;
                 result->elapsed_ticks = machine->elapsed_ticks;
                 if (held) continue;
-                if (machine->cpu_profile != X86_CORE_CPU_PROFILE_V30 &&
+                if (machine->cpu_profile != X86_CORE_BASE_CPU_PROFILE_V30 &&
                     machine->cpu_retirement_wait_retires &&
                     x86_core_cpu_is_halted(machine->executor_cpu_execution))
-                    return x86_core_machine_complete_run_boundary(machine, result,
-                        X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+                    return x86_core_base_machine_complete_run_boundary(machine, result,
+                        X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
                 if (machine->cpu_retirement_wait_ticks != 0u) continue;
             }
             if (machine->cpu_retirement_wait_pending) {
@@ -346,16 +346,16 @@ lib_status x86_core_machine_execute_budget(
                         result->ticks < budget.ticks) {
                         const lib_u64 ticks = budget.ticks - result->ticks;
 
-                        if (x86_core_machine_publish_elapsed_ticks(machine, ticks,
-                                X86_CORE_MACHINE_TIME_PUBLICATION_CPU_EXECUTION) != LIB_STATUS_OK) {
+                        if (x86_core_base_machine_publish_elapsed_ticks(machine, ticks,
+                                X86_CORE_BASE_MACHINE_TIME_PUBLICATION_CPU_EXECUTION) != LIB_STATUS_OK) {
                             return x86_core_machine_run_fault(machine, 0x54494d55u);
                         }
                         machine->cpu_retirement_completion_ticks -= ticks;
                         result->ticks += ticks;
                     }
-                    machine->lifecycle = X86_CORE_MACHINE_PAUSED;
-                    result->reason = X86_CORE_MACHINE_STOP_BUDGET;
-                    result->linear_pc = x86_core_machine_linear_pc(machine);
+                    machine->lifecycle = X86_CORE_BASE_MACHINE_PAUSED;
+                    result->reason = X86_CORE_BASE_MACHINE_STOP_BUDGET;
+                    result->linear_pc = x86_core_base_machine_linear_pc(machine);
                     result->elapsed_ticks = machine->elapsed_ticks;
                     return LIB_STATUS_OK;
                 }
@@ -366,8 +366,8 @@ lib_status x86_core_machine_execute_budget(
                         event_ticks = budget.ticks - result->ticks;
 
                     if (event_ticks != 0u) {
-                        if (x86_core_machine_publish_elapsed_ticks(machine, event_ticks,
-                                X86_CORE_MACHINE_TIME_PUBLICATION_CPU_EVENT) != LIB_STATUS_OK)
+                        if (x86_core_base_machine_publish_elapsed_ticks(machine, event_ticks,
+                                X86_CORE_BASE_MACHINE_TIME_PUBLICATION_CPU_EVENT) != LIB_STATUS_OK)
                             return LIB_STATUS_INTERNAL_ERROR;
                         result->ticks += event_ticks;
                         result->elapsed_ticks = machine->elapsed_ticks;
@@ -380,15 +380,15 @@ lib_status x86_core_machine_execute_budget(
                         return x86_core_machine_run_fault(machine, machine->fault_detail);
                     if (x86_core_cpu_is_shutdown(machine->executor_cpu_execution)) {
                         if (x86_core_machine_finish_shutdown(machine, result))
-                            return x86_core_machine_complete_run_boundary(machine, result,
-                                X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+                            return x86_core_base_machine_complete_run_boundary(machine, result,
+                                X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
                         continue;
                     }
-                    machine->lifecycle = X86_CORE_MACHINE_PAUSED;
+                    machine->lifecycle = X86_CORE_BASE_MACHINE_PAUSED;
                     result->reason = (x86_core_cpu_is_system_waiting(machine->executor_cpu_execution) ||
                         x86_core_cpu_execution_consume_wait_stall(machine->executor_cpu_execution)) ?
-                        X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT : X86_CORE_MACHINE_STOP_BUDGET;
-                    result->linear_pc = x86_core_machine_linear_pc(machine);
+                        X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT : X86_CORE_BASE_MACHINE_STOP_BUDGET;
+                    result->linear_pc = x86_core_base_machine_linear_pc(machine);
                     result->elapsed_ticks = machine->elapsed_ticks;
                     return LIB_STATUS_OK;
                 }
@@ -405,8 +405,8 @@ lib_status x86_core_machine_execute_budget(
             }
             if (budget.ticks != 0u && machine->maximum_instruction_ticks >
                 budget.ticks - result->ticks) {
-                return x86_core_machine_complete_run_boundary(machine, result,
-                    X86_CORE_MACHINE_STOP_BUDGET);
+                return x86_core_base_machine_complete_run_boundary(machine, result,
+                    X86_CORE_BASE_MACHINE_STOP_BUDGET);
             }
             {
                 lib_bool was_halted = x86_core_cpu_is_halted(
@@ -415,9 +415,9 @@ lib_status x86_core_machine_execute_budget(
                 machine->external_cycle_round_ticks = 0u;
                 /* A completed instruction round cannot inherit an undeclared
                  * external-cycle overlap into the next CPU refresh. */
-                x86_core_machine_external_cycle_invalidate(&machine->transaction.external_cycle);
+                x86_core_base_machine_external_cycle_invalidate(&machine->transaction.external_cycle);
                 x86_core_cpu_execution_refresh(machine->executor_cpu_execution);
-                if (machine->lifecycle == X86_CORE_MACHINE_FAULTED) {
+                if (machine->lifecycle == X86_CORE_BASE_MACHINE_FAULTED) {
                     return LIB_STATUS_INTERNAL_ERROR;
                 }
                 timing_result = x86_core_cpu_capture_timing(machine->executor_cpu_execution);
@@ -442,24 +442,24 @@ lib_status x86_core_machine_execute_budget(
                     if (machine->fault_detail != 0u)
                         return x86_core_machine_run_fault(machine, machine->fault_detail);
                     if (!x86_core_cpu_is_shutdown(machine->executor_cpu_execution)) {
-                        machine->lifecycle = X86_CORE_MACHINE_PAUSED;
-                        result->reason = X86_CORE_MACHINE_STOP_BUDGET;
-                        result->linear_pc = x86_core_machine_linear_pc(machine);
+                        machine->lifecycle = X86_CORE_BASE_MACHINE_PAUSED;
+                        result->reason = X86_CORE_BASE_MACHINE_STOP_BUDGET;
+                        result->linear_pc = x86_core_base_machine_linear_pc(machine);
                         result->elapsed_ticks = machine->elapsed_ticks;
                         return LIB_STATUS_OK;
                     }
                 }
                 if (x86_core_cpu_is_shutdown(machine->executor_cpu_execution)) {
                     if (x86_core_machine_finish_shutdown(machine, result))
-                        return x86_core_machine_complete_run_boundary(machine, result,
-                            X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+                        return x86_core_base_machine_complete_run_boundary(machine, result,
+                            X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
                     continue;
                 }
                 /* Neither a stalled WAIT nor a still-halted CPU retired. */
                 if (x86_core_cpu_execution_consume_wait_stall(machine->executor_cpu_execution) ||
                     (was_halted && x86_core_cpu_is_halted(machine->executor_cpu_execution))) {
-                    return x86_core_machine_complete_run_boundary(machine, result,
-                        X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+                    return x86_core_base_machine_complete_run_boundary(machine, result,
+                        X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
                 }
                 if (machine->fault_detail == 0u &&
                     machine->transaction_contract.cpu_prefetch_reservation_enabled &&
@@ -487,7 +487,7 @@ lib_status x86_core_machine_execute_budget(
                  * consume this copied identity. Deterministic machines with
                  * no observer are already qualified by their contract. */
                 if (machine->retirement_time_contract ==
-                        X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL ||
+                        X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL ||
                     machine->retirement_observation.provider.callback != LIB_NULL) {
                     x86_core_machine_retirement_observation_capture_eligibility_key(machine);
                 }
@@ -510,41 +510,41 @@ lib_status x86_core_machine_execute_budget(
 retirement_complete:
             if (x86_core_cpu_execution_consume_debug_pause_request(
                     machine->executor_cpu_execution)) {
-                return x86_core_machine_complete_run_boundary(machine, result,
-                    X86_CORE_MACHINE_STOP_PAUSED);
+                return x86_core_base_machine_complete_run_boundary(machine, result,
+                    X86_CORE_BASE_MACHINE_STOP_PAUSED);
             }
             if (x86_core_cpu_is_halted(machine->executor_cpu_execution) ||
                 x86_core_cpu_is_system_waiting(machine->executor_cpu_execution)) {
-                return x86_core_machine_complete_run_boundary(machine, result,
-                    X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+                return x86_core_base_machine_complete_run_boundary(machine, result,
+                    X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
             }
         }
-        return x86_core_machine_complete_run_boundary(machine, result,
-            X86_CORE_MACHINE_STOP_BUDGET);
+        return x86_core_base_machine_complete_run_boundary(machine, result,
+            X86_CORE_BASE_MACHINE_STOP_BUDGET);
     }
 }
 
-lib_bool x86_core_machine_signal_nmi(x86_core_machine *machine)
+lib_bool x86_core_base_machine_signal_nmi(x86_core_base_machine_context *machine)
 {
     return machine != LIB_NULL &&
         x86_core_cpu_request_nmi(machine->executor_cpu_execution);
 }
 
-void x86_core_machine_signal_processor_reset(x86_core_machine *machine)
+void x86_core_base_machine_signal_processor_reset(x86_core_base_machine_context *machine)
 {
     if (machine != LIB_NULL)
         x86_core_cpu_execution_request_reset(machine->executor_cpu_execution);
 }
 
-lib_status x86_core_machine_set_nmi(x86_core_machine *machine, lib_bool asserted)
+lib_status x86_core_base_machine_set_nmi(x86_core_base_machine_context *machine, lib_bool asserted)
 {
     if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     return x86_core_cpu_set_nmi(machine->executor_cpu_execution, asserted);
 }
 
-lib_status x86_core_machine_set_nmi_mask(x86_core_machine *machine, lib_i32 masked)
+lib_status x86_core_base_machine_set_nmi_mask(x86_core_base_machine_context *machine, lib_i32 masked)
 {
-    if (!x86_core_machine_mutable_operation_is_allowed(machine)) {
+    if (!x86_core_base_machine_mutable_operation_is_allowed(machine)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     x86_core_cpu_set_nmi_mask(machine->executor_cpu_execution,
@@ -555,7 +555,7 @@ lib_status x86_core_machine_set_nmi_mask(x86_core_machine *machine, lib_i32 mask
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_get_nmi_mask(const x86_core_machine *machine,
+lib_status x86_core_base_machine_get_nmi_mask(const x86_core_base_machine_context *machine,
     lib_i32 *out_masked)
 {
     if (machine == LIB_NULL || out_masked == LIB_NULL) {
@@ -565,30 +565,30 @@ lib_status x86_core_machine_get_nmi_mask(const x86_core_machine *machine,
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_reset_processor(x86_core_machine *machine)
+lib_status x86_core_base_machine_reset_processor(x86_core_base_machine_context *machine)
 {
     x86_core_cpu_state_reset(machine->executor_cpu_execution);
     x86_fpu_reset(machine->fpu);
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_quiesce_processor(x86_core_machine *machine)
+lib_status x86_core_base_machine_quiesce_processor(x86_core_base_machine_context *machine)
 {
     x86_core_cpu_execution_finalize(machine->executor_cpu_execution);
     return LIB_STATUS_OK;
 }
 
-void x86_core_machine_release_processor(x86_core_machine *machine)
+void x86_core_base_machine_release_processor(x86_core_base_machine_context *machine)
 {
     x86_core_cpu_destroy(machine->executor_cpu_execution);
     x86_fpu_destroy(machine->fpu);
 }
 
-lib_status x86_core_machine_bind_interrupt_source(x86_core_machine *machine,
-    const x86_core_machine_interrupt_source *source)
+lib_status x86_core_base_machine_bind_interrupt_source(x86_core_base_machine_context *machine,
+    const x86_core_base_machine_interrupt_source *source)
 {
     if (!machine || !source || !source->owner || !source->take || !source->eoi)
         return LIB_STATUS_INVALID_ARGUMENT;
-    if (!x86_core_machine_configuration_is_open(machine)) return LIB_STATUS_INVALID_STATE;
+    if (!x86_core_base_machine_configuration_is_open(machine)) return LIB_STATUS_INVALID_STATE;
     return LIB_STATUS_UNSUPPORTED;
 }
