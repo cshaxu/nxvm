@@ -158,3 +158,24 @@ published history and remove redundant argument quoting on future calls.
    Four documentation checks and remote verification passed.
 8. Preserve 50 entry/link bindings. Full subpath alignment follows by owner.
    Large pending S18. No Linux build or RunOS task change.
+
+## S5 graph and slot checks
+
+Shared P1 a53985487a. Preserve registration IDs, labels and scheduling.
+Use a distinct stable scratch key for WHP contract subsets only. The
+full, subset, full sequence proves separation and reuse and rejects
+changes to leased CTest inputs. Verify root target names for registered
+local receivers against Ninja in both widths, including an App negative.
+
+Standalone coverage passed. Small run-1f16fc3e-783b-4f9f-835d-43119d857460 failed
+because the new fixture reused a path from the standalone invocation.
+Bound the simulated route to a stable location and ran the fixture twice.
+Small run-52baa1ba-0676-476f-817f-572c889e96ff passed 1453 obligations in
+88.138 seconds. Build 8.496, tests 68.484. P2–P5 published 18 checked
+receivers through 818fd7cf83. Verified remote and clean tree.
+
+No product source, C control flow, runtime allocation or layer changes.
+The existing automation gate owns the target check. The existing coverage
+fixture exercises the lease boundary without duplicating test execution.
+No guest performance claim. Remaining S5 work includes historical smoke
+targets, selector consumers and helper names. No unrestricted acceptance.
