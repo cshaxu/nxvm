@@ -302,3 +302,34 @@ followed by owner-specific Windows releases and remote checks.
    elsewhere. Updated four manifests. Frozen upstream pairs unchanged.
 
 S7 Small complete. S8 covers Adapter and input consumers.
+
+## S8 Adapter audit
+
+From f0dbb6f34c. Shared 9576973f98, NXVM 15f42b5961 and RunOS
+consumer updates followed by verified owner releases.
+
+1. Clamp signed 32-bit deltas before narrowing and inverting Y. Avoid
+   negating the most negative 32-bit value. Traditional PC pays two
+   bounded checks per axis. No measured performance claim.
+2. Adapter production estimate 122 to 125 in eight to nine functions,
+   peak 35 in keyboard mapping. Moving the three-point motion helper
+   out of RunOS offsets that increase. Adapter test estimate stable at
+   176 in nine functions, peak 82 in the frame scenario.
+3. Coordinate conversion belongs to Adapter. Keep PS/2 encoding in
+   the device and disabled reporting policy in RunOS. Preserve the
+   public three-button result and null destination error.
+4. Removed RunOS motion helper. Six production files grew from 442 to
+   450 lines, RunOS lost seven lines. Tests grew by six. Keep both
+   snapshot admission before publication and direct conversion checks
+   because RunOS does not pass through the Machine cache.
+5. Changed only the necessary consumers. RunOS session idle at review.
+   No board or chip dependency on Adapter. No upstream diff.
+6. New signed limits and just-outside-16-bit cases failed on old mapping
+   and passed on repaired mapping. This reproduces the API defect only.
+   Retained keyboard sets, frame conversion and negative cases.
+7. Windows Small run-c6deb4e0-16b0-4bdb-8197-52a60b6b9a83 passed in
+   139.566 s including build 40.509 and tests 88.256. Integration at S18.
+8. Removed 20 source and 15 test Adapter inventory rows and one RunOS
+   helper. Require full path on Adapter. Updated five manifests.
+
+S8 Small complete. S9 covers boards and firmware.
