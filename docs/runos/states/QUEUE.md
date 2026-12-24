@@ -134,7 +134,7 @@ Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T
 
 ## M2 implementation
 
-[T32](../history/M2-T32-svga.md) reopened for [S6](CURRENT.md#active-packet) after S5.
+[T32](../history/M2-T32-svga.md) closed after [S6](../history/M2-T32-svga.md#s6-acceptance-and-eight-area-review).
 The ordered [M2 roadmap](../design/ROADMAP.md#m2--vista-and-windows-7)
 continues with shared storage controllers, optical boot and Vista installation.
 

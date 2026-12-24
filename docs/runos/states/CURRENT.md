@@ -98,30 +98,7 @@ verification required. Closed by this documentation change only.
 
 ## Status
 
-M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. [T31 host optical](../history/M2-T31-optical.md) closed after 5e99b81ac6. [T32 SVGA](../history/M2-T32-svga.md) delivered S5 after 027b1edc4f and reopened for S6.
-
-## Active packet
-
-### M2 T32 S6 Shared display receiver synchronization
-
-| Field | Brief |
-| --- | --- |
-| Identifier Mode | Corrective after S5 at a6608994bd, no successor admitted. |
-| Admission And Approval | Owner reopened T32 for the ten-tree import and the two waiting proposals. |
-| Objective | Audit SoftPC 61d562fa, import unchanged, reconcile all receivers and retain SVGA delivery. |
-| Non-goals | No storage implementation, guest driver, disk, Linux build or independent KVM policy changes. |
-| Reference Baseline | S5 and SoftPC f24801f8. |
-| Candidate Proposal | [Shared SVGA](../history/M2-T32-svga-proposal.md) with owner-directed receiver update. |
-| Files And ABI Surface | Ten shared trees, baseline, affected callers, checks, releases and RunOS planning records. |
-| Applicable Rules | RunOS reading set, source and media rules, shared architecture, coding, documentation and execution. |
-| Verification | Audit manifests, dependencies and ABI, integrated Windows Large once, RunOS integrations only. |
-| Expected Markers | Matching trees, passing affected checks and releases, correct frame and input delivery. |
-| Asset Needs | Preserve five local disks, use Overlay, keep 275 GiB free. |
-| Reporting Requirements | Scope, eight review gates, timing, size, evidence, remaining limits and remote. |
-| Stop Conditions | Drift, conflicting changes, missing coverage or unsafe asset use. |
-| Exit Criteria | Reconcile ten identities, receiver builds, publication and actual remote. |
-| Original Owner Request | Reopen T32, include planning drafts and audit and import the ten SoftPC trees. |
-| Similar-Issue Sweep | Trace all providers, input origins, console publications, window callbacks and checker dependencies. |
+M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. [T31 host optical](../history/M2-T31-optical.md) closed after 5e99b81ac6. [T32 SVGA](../history/M2-T32-svga.md) closed after [S6](../history/M2-T32-svga.md#s6-acceptance-and-eight-area-review) at technical baseline 0d39a3833f. No active task.
 
 ## Earlier deliveries
 
