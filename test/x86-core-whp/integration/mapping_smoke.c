@@ -75,16 +75,19 @@ static lib_status run(x86_core_executor *executor)
 
 int main(void)
 {
+    /* Keep a large direct RAM run beyond the moving provider hole. */
+    const lib_u32 bytes = 4u * 1024u * 1024u;
     /* Read both neighbors, store their sum at 7000h and halt. */
     const lib_u8 code[] = {0xa0,0xff,0x3f,0x02,0x06,0,0x60,0xa2,0,0x70,0xf4};
     const x86_core_machine_memory_device_route window = {
         0x4000u, 8192u, {read_window, write_window, query},
         X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL};
-    x86_core_memory_map *map = x86_core_memory_map_create(65536u,
+    x86_core_memory_map *map = x86_core_memory_map_create(bytes,
         (x86_core_machine_address_decode){0}, LIB_NULL, LIB_NULL);
     lib_test_assert(map != LIB_NULL);
     lib_u8 *ram = lib_uptr_to_pointer(x86_core_memory_map_storage(map).backing);
     lib_memory_copy(ram, code, sizeof(code));
+    ram[bytes - 1u] = 0x5au;
     ram[0x3fffu] = 12u;
     ram[0x6000u] = 17u;
     lib_test_assert(x86_core_memory_map_install(map, &window, 1u, LIB_NULL,
@@ -94,7 +97,7 @@ int main(void)
     x86_core_executor *executor;
     lib_test_assert(x86_core_executor_create(&plan, &executor) == LIB_STATUS_OK);
     lib_test_assert(run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
-    lib_test_assert(mapped == 65536u - window.bytes && unmapped == 0u);
+    lib_test_assert(mapped == bytes - window.bytes && unmapped == 0u);
 
     lib_u32 previous;
     lib_size size;
@@ -128,6 +131,7 @@ int main(void)
     ram[0x7000u] = 0u;
     lib_test_assert(run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
     lib_test_assert(mapped == window.bytes && unmapped == window.bytes);
+    lib_test_assert(ram[bytes - 1u] == 0x5au);
     lib_test_assert(x86_core_executor_destroy(executor) == LIB_STATUS_OK);
     x86_core_memory_map_destroy(map);
     return 0;

@@ -68,15 +68,39 @@ struct x86_core_executor {
     whp_store store;
 };
 
-static lib_status whp_map(WHV_PARTITION_HANDLE partition,
+/* Populate only newly mapped, ordinary RAM. An advisory failure leaves
+ * the successful mapping demand-paged. Older WHP hosts lack this export. */
+static void whp_populate(x86_core_executor *executor, const x86_core_region *region)
+{
+    if (!region->writable || region->parity_map || region->bytes < 2u * 1024u * 1024u)
+        return;
+    const x86_core_region ram = x86_core_memory_map_storage(executor->memory);
+    if (region->address + region->bytes > ram.bytes ||
+        region->backing != ram.backing + region->address) return;
+
+    const FARPROC entry = GetProcAddress(GetModuleHandleW(L"WinHvPlatform.dll"),
+        "WHvAdviseGpaRange");
+    if (!entry) return;
+    HRESULT (WINAPI *advise)(WHV_PARTITION_HANDLE, const WHV_MEMORY_RANGE_ENTRY *,
+        UINT32, WHV_ADVISE_GPA_RANGE_CODE, const void *, UINT32);
+    lib_memory_copy(&advise, &entry, sizeof(advise));
+    const WHV_MEMORY_RANGE_ENTRY range = {region->address, region->bytes};
+    const WHV_ADVISE_GPA_RANGE_POPULATE options = {.AccessType = WHvMemoryAccessWrite};
+    (void)advise(executor->partition, &range, 1u, WHvAdviseGpaRangeCodePopulate,
+        &options, sizeof(options));
+}
+
+static lib_status whp_map(x86_core_executor *executor,
     const x86_core_region *region)
 {
     WHV_MAP_GPA_RANGE_FLAGS flags = WHvMapGpaRangeFlagRead | WHvMapGpaRangeFlagExecute;
 
     if (region->parity_map != LIB_NULL) flags |= WHvMapGpaRangeFlagTrackDirtyPages;
     if (region->writable) flags |= WHvMapGpaRangeFlagWrite;
-    return FAILED(WHvMapGpaRange(partition, lib_uptr_to_pointer(region->backing),
-        region->address, region->bytes, flags)) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+    if (FAILED(WHvMapGpaRange(executor->partition, lib_uptr_to_pointer(region->backing),
+        region->address, region->bytes, flags))) return LIB_STATUS_IO_ERROR;
+    whp_populate(executor, region);
+    return LIB_STATUS_OK;
 }
 
 /* Consume the front of an old run only after its pages were withdrawn
@@ -156,7 +180,7 @@ static lib_status whp_update(x86_core_executor *executor, lib_size index,
         if (covered) {
             whp_consume(executor, next, part.bytes);
         } else {
-            const lib_status status = whp_map(executor->partition, &part);
+            const lib_status status = whp_map(executor, &part);
             if (status != LIB_STATUS_OK) return status;
         }
         x86_core_region *run = &executor->regions[index];
