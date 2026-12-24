@@ -150,7 +150,7 @@ T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened after S
 
 ## M2 active task
 
-T36 [Vista installation](../proposals/m2-vista.md) [S1](../history/M2-T36-vista.md) passed RTM installation and detached boot. Preserve SP2, recovery and default resolution qualification.
+T36 [Vista installation](../proposals/m2-vista.md) [S1](../history/M2-T36-vista.md) passed RTM installation and detached boot. S2 qualifies RunVBE and RunGuest on RTM. Preserve SP2, recovery and default resolution qualification.
 
 ## Later work
 

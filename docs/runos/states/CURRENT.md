@@ -111,6 +111,29 @@ WinPE command 0.703 s on release. T35 closed at S22 after acd0fd32aa. Vista load
 T35 reopened at S23. Delivered after 49edbd5cbf and paused for NXVM handoff.
 No active S. See T35 for remaining attribution limits and throughput gap.
 
+## Active packet
+
+### M2 T36 S2 Vista adaptive display
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S1 at 19b6dca264. |
+| Admission And Approval | Owner requests Vista drivers and automatic resolution on the visible desktop. |
+| Objective | Qualify RunVBE and RunGuest installation, resize and persistent login on Vista RTM x86. |
+| Non-goals | No SP2 claim, WDDM, other disk writes or activation. |
+| Reference Baseline | S1 inbox 800x600x32 and T612 S3 preview. |
+| Candidate Proposal | [Vista installation](../states/QUEUE.md). |
+| Files And ABI Surface | RunOS guest package and evidence. P1 admission, corrections if necessary, then results. No host ABI planned. |
+| Applicable Rules | Guide reading set, execution, documentation, architecture, coding, source policy and display firmware gates. |
+| Verification | Overlay first. Verify driver, Startup helper, arbitrary resize, maximize, restore, shutdown and persistent cold boot. Reuse unchanged product gates. |
+| Expected Markers | Real guest mode tracks committed window size and verified package files. |
+| Asset Needs | Only the approved Vista disk, add-on floppy and 275 GiB free on O. |
+| Reporting Requirements | Screens, mode dimensions, delays, build scope and limitations. |
+| Stop Conditions | Unapproved media, space, unknown driver origin or data loss risk. |
+| Exit Criteria | Record actual compatibility and remaining display limits. |
+| Original Owner Request | 继续啊 搞定驱动 自动分辨率 这些 |
+| Similar-Issue Sweep | Check notification permissions, session login and standard VGA fallback. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
