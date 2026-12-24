@@ -8,24 +8,23 @@
 
 /* Preserve the adapter's existing classification policy: recognized Core
  * statuses pass through; internal or unrecognized failures become IO_ERROR. */
-static lib_status nxvm_machine_debug_status_from_type(lib_status status)
+static lib_status nxvm_machine_runtime_debug_status_from_type(lib_status status)
 {
     switch (status) {
-    case LIB_STATUS_OK: return LIB_STATUS_OK;
-    case LIB_STATUS_INVALID_ARGUMENT: return LIB_STATUS_INVALID_ARGUMENT;
-    case LIB_STATUS_INVALID_STATE: return LIB_STATUS_INVALID_STATE;
-    case LIB_STATUS_UNSUPPORTED: return LIB_STATUS_UNSUPPORTED;
-    case LIB_STATUS_NO_MEMORY: return LIB_STATUS_NO_MEMORY;
-    case LIB_STATUS_INTERNAL_ERROR: return LIB_STATUS_IO_ERROR;
+    case LIB_STATUS_OK:
+    case LIB_STATUS_INVALID_ARGUMENT:
+    case LIB_STATUS_INVALID_STATE:
+    case LIB_STATUS_UNSUPPORTED:
+    case LIB_STATUS_NO_MEMORY:
+        return status;
     }
     return LIB_STATUS_IO_ERROR;
 }
 
-static lib_status nxvm_machine_debug_map_watch(
+static lib_status nxvm_machine_runtime_debug_map_watch(
     x86_debug_watch_kind source,
     x86_core_cpu_debug_watch_kind *out_target)
 {
-    if (out_target == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     switch (source) {
     case X86_DEBUG_WATCH_READ: *out_target = X86_CORE_CPU_DEBUG_WATCH_READ; return LIB_STATUS_OK;
     case X86_DEBUG_WATCH_WRITE: *out_target = X86_CORE_CPU_DEBUG_WATCH_WRITE; return LIB_STATUS_OK;
@@ -34,13 +33,11 @@ static lib_status nxvm_machine_debug_map_watch(
     }
 }
 
-static void nxvm_machine_debug_copy_observation(x86_debug_observation *out_observation,
+static void nxvm_machine_runtime_debug_copy_observation(x86_debug_observation *out_observation,
     const x86_core_cpu_debug_instruction_observation *source)
 {
     lib_u8 index;
 
-    if (out_observation == LIB_NULL || source == LIB_NULL) return;
-    lib_memory_set(out_observation, 0, sizeof(*out_observation));
     out_observation->count = source->memory_access_count;
     for (index = 0u; index < source->memory_access_count; ++index) {
         out_observation->accesses[index] = (x86_debug_memory_access) {
@@ -56,11 +53,10 @@ static void nxvm_machine_debug_copy_observation(x86_debug_observation *out_obser
     out_observation->watch_address = source->watch_address;
 }
 
-static void nxvm_machine_debug_copy_segment(
+static void nxvm_machine_runtime_debug_copy_segment(
     x86_debug_segment_snapshot *out_segment,
     const x86_core_cpu_debug_segment_snapshot *source)
 {
-    if (out_segment == LIB_NULL || source == LIB_NULL) return;
     *out_segment = (x86_debug_segment_snapshot) {
         .selector = source->selector, .base = source->base,
         .limit = source->limit, .dpl = source->dpl,
@@ -72,28 +68,25 @@ static void nxvm_machine_debug_copy_segment(
     };
 }
 
-static lib_status nxvm_machine_debug_capture_cpu(nxvm_machine *machine,
+static lib_status nxvm_machine_runtime_debug_capture_cpu(nxvm_machine_runtime_instance *machine,
     x86_debug_cpu_snapshot *out_snapshot)
 {
     x86_core_cpu_debug_cpu_snapshot state;
     lib_status status;
 
-    if (machine == LIB_NULL || out_snapshot == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
     status = x86_core_machine_debug_capture_cpu_snapshot(machine->x86_core_machine,
         X86_CORE_CPU_SNAPSHOT_CURRENT, &state);
-    if (status != LIB_STATUS_OK) return nxvm_machine_debug_status_from_type(status);
-    lib_memory_set(out_snapshot, 0, sizeof(*out_snapshot));
-    nxvm_machine_debug_copy_segment(&out_snapshot->es, &state.es);
-    nxvm_machine_debug_copy_segment(&out_snapshot->cs, &state.cs);
-    nxvm_machine_debug_copy_segment(&out_snapshot->ss, &state.ss);
-    nxvm_machine_debug_copy_segment(&out_snapshot->ds, &state.ds);
-    nxvm_machine_debug_copy_segment(&out_snapshot->fs, &state.fs);
-    nxvm_machine_debug_copy_segment(&out_snapshot->gs, &state.gs);
-    nxvm_machine_debug_copy_segment(&out_snapshot->tr, &state.tr);
-    nxvm_machine_debug_copy_segment(&out_snapshot->ldtr, &state.ldtr);
-    nxvm_machine_debug_copy_segment(&out_snapshot->gdtr, &state.gdtr);
-    nxvm_machine_debug_copy_segment(&out_snapshot->idtr, &state.idtr);
+    if (status != LIB_STATUS_OK) return nxvm_machine_runtime_debug_status_from_type(status);
+    nxvm_machine_runtime_debug_copy_segment(&out_snapshot->es, &state.es);
+    nxvm_machine_runtime_debug_copy_segment(&out_snapshot->cs, &state.cs);
+    nxvm_machine_runtime_debug_copy_segment(&out_snapshot->ss, &state.ss);
+    nxvm_machine_runtime_debug_copy_segment(&out_snapshot->ds, &state.ds);
+    nxvm_machine_runtime_debug_copy_segment(&out_snapshot->fs, &state.fs);
+    nxvm_machine_runtime_debug_copy_segment(&out_snapshot->gs, &state.gs);
+    nxvm_machine_runtime_debug_copy_segment(&out_snapshot->tr, &state.tr);
+    nxvm_machine_runtime_debug_copy_segment(&out_snapshot->ldtr, &state.ldtr);
+    nxvm_machine_runtime_debug_copy_segment(&out_snapshot->gdtr, &state.gdtr);
+    nxvm_machine_runtime_debug_copy_segment(&out_snapshot->idtr, &state.idtr);
     out_snapshot->cr0 = state.cr0;
     out_snapshot->cr2 = state.cr2;
     out_snapshot->cr3 = state.cr3;
@@ -101,14 +94,36 @@ static lib_status nxvm_machine_debug_capture_cpu(nxvm_machine *machine,
 }
 
 /* Each search start is an independent Core read, even for overlapping windows. */
-static lib_status debug_linear_access(void *context, lib_u32 address,
+static lib_status nxvm_machine_runtime_debug_linear_access(void *context, lib_u32 address,
     lib_u8 *data, lib_u8 size, lib_bool write)
 {
     return write ? x86_core_machine_debug_write_linear(context, address, data, size) :
         x86_core_machine_debug_read_linear(context, address, data, size);
 }
 
-static lib_status nxvm_machine_debug_execute_request(nxvm_machine *machine,
+static lib_status nxvm_machine_runtime_debug_transfer(nxvm_machine_runtime_instance *machine,
+    const x86_debug_request *request, x86_debug_response *out_result)
+{
+    lib_status status;
+    if (request->bytes == 0u) return LIB_STATUS_INVALID_ARGUMENT;
+    if (request->operation == X86_DEBUG_READ_LINEAR || request->operation == X86_DEBUG_WRITE_LINEAR) {
+        status = request->operation == X86_DEBUG_READ_LINEAR ?
+            x86_core_machine_debug_read_linear(machine->x86_core_machine, request->address,
+                out_result->data, request->bytes) :
+            x86_core_machine_debug_write_linear(machine->x86_core_machine, request->address,
+                request->data, request->bytes);
+    } else {
+        status = request->operation == X86_DEBUG_READ_REAL ?
+            x86_core_machine_debug_read_real(machine->x86_core_machine, request->segment,
+                request->offset, out_result->data, request->bytes) :
+            x86_core_machine_debug_write_real(machine->x86_core_machine, request->segment,
+                request->offset, request->data, request->bytes);
+    }
+    if (status == LIB_STATUS_OK) out_result->bytes = request->bytes;
+    return nxvm_machine_runtime_debug_status_from_type(status);
+}
+
+static lib_status nxvm_machine_runtime_debug_execute_request(nxvm_machine_runtime_instance *machine,
     const x86_debug_request *request, x86_debug_response *out_result)
 {
     x86_core_cpu_debug_register register_id;
@@ -116,8 +131,7 @@ static lib_status nxvm_machine_debug_execute_request(nxvm_machine *machine,
     lib_u32 value = 0u;
     lib_status status;
 
-    if (machine == LIB_NULL || request == LIB_NULL || out_result == LIB_NULL ||
-        request->bytes > X86_DEBUG_BYTES) return LIB_STATUS_INVALID_ARGUMENT;
+    if (request->bytes > X86_DEBUG_BYTES) return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_set(out_result, 0, sizeof(*out_result));
     switch (request->operation) {
     case X86_DEBUG_SEARCH_LINEAR:
@@ -125,119 +139,97 @@ static lib_status nxvm_machine_debug_execute_request(nxvm_machine *machine,
     case X86_DEBUG_COMPARE_LINEAR:
     case X86_DEBUG_MOVE_LINEAR:
     case X86_DEBUG_FILL_LINEAR:
-        status = x86_debug_linear_execute(debug_linear_access, machine->x86_core_machine,
+        status = x86_debug_linear_execute(nxvm_machine_runtime_debug_linear_access, machine->x86_core_machine,
             request, out_result);
-        return nxvm_machine_debug_status_from_type(status);
-    default:
-        break;
-    }
-    if (request->operation == X86_DEBUG_READ_REGISTER || request->operation == X86_DEBUG_WRITE_REGISTER) {
-        if (request->register_id >= X86_CORE_CPU_DEBUG_REGISTER_COUNT) return LIB_STATUS_INVALID_ARGUMENT;
+        return nxvm_machine_runtime_debug_status_from_type(status);
+    case X86_DEBUG_READ_REGISTER:
+    case X86_DEBUG_WRITE_REGISTER:
+        if (request->register_id >= X86_CORE_CPU_DEBUG_REGISTER_COUNT)
+            return LIB_STATUS_INVALID_ARGUMENT;
         register_id = (x86_core_cpu_debug_register)request->register_id;
-        if (request->operation == X86_DEBUG_READ_REGISTER) {
-            status = x86_core_machine_debug_read_register(machine->x86_core_machine,
-                register_id, &out_result->value);
-        } else {
-            status = x86_core_machine_debug_write_register(machine->x86_core_machine,
+        status = request->operation == X86_DEBUG_READ_REGISTER ?
+            x86_core_machine_debug_read_register(machine->x86_core_machine,
+                register_id, &out_result->value) :
+            x86_core_machine_debug_write_register(machine->x86_core_machine,
                 register_id, request->address);
-        }
-        if (status != LIB_STATUS_OK) return nxvm_machine_debug_status_from_type(status);
-        return LIB_STATUS_OK;
-    }
-    if (request->operation == X86_DEBUG_READ_LINEAR || request->operation == X86_DEBUG_WRITE_LINEAR) {
-        if (request->bytes == 0u) return LIB_STATUS_INVALID_ARGUMENT;
-        status = request->operation == X86_DEBUG_READ_LINEAR ?
-            x86_core_machine_debug_read_linear(machine->x86_core_machine, request->address,
-                out_result->data, request->bytes) :
-            x86_core_machine_debug_write_linear(machine->x86_core_machine, request->address,
-                request->data, request->bytes);
-        if (status != LIB_STATUS_OK) return nxvm_machine_debug_status_from_type(status);
-        out_result->bytes = request->bytes; return LIB_STATUS_OK;
-    }
-    if (request->operation == X86_DEBUG_READ_REAL || request->operation == X86_DEBUG_WRITE_REAL) {
-        if (request->bytes == 0u) return LIB_STATUS_INVALID_ARGUMENT;
-        status = request->operation == X86_DEBUG_READ_REAL ?
-            x86_core_machine_debug_read_real(machine->x86_core_machine, request->segment,
-                request->offset, out_result->data, request->bytes) :
-            x86_core_machine_debug_write_real(machine->x86_core_machine, request->segment,
-                request->offset, request->data, request->bytes);
-        if (status != LIB_STATUS_OK) return nxvm_machine_debug_status_from_type(status);
-        out_result->bytes = request->bytes; return LIB_STATUS_OK;
-    }
-    if (request->operation == X86_DEBUG_READ_PORT) {
-        status = x86_core_machine_debug_read_port(machine->x86_core_machine, request->port, &value);
-        if (status != LIB_STATUS_OK) return nxvm_machine_debug_status_from_type(status);
-        out_result->value = value; return LIB_STATUS_OK;
-    }
-    if (request->operation == X86_DEBUG_WRITE_PORT) {
-        status = x86_core_machine_debug_write_port(machine->x86_core_machine, request->port,
-            request->address);
-        return nxvm_machine_debug_status_from_type(status);
-    }
-    if (request->operation == X86_DEBUG_GET_CODE_DEFAULT_SIZE) {
+        break;
+    case X86_DEBUG_READ_LINEAR:
+    case X86_DEBUG_WRITE_LINEAR:
+    case X86_DEBUG_READ_REAL:
+    case X86_DEBUG_WRITE_REAL:
+        return nxvm_machine_runtime_debug_transfer(machine, request, out_result);
+    case X86_DEBUG_READ_PORT:
+        status = x86_core_machine_debug_read_port(machine->x86_core_machine,
+            request->port, &value);
+        if (status == LIB_STATUS_OK) out_result->value = value;
+        break;
+    case X86_DEBUG_WRITE_PORT:
+        status = x86_core_machine_debug_write_port(machine->x86_core_machine,
+            request->port, request->address);
+        break;
+    case X86_DEBUG_GET_CODE_DEFAULT_SIZE: {
         lib_i32 code_size;
         status = x86_core_machine_debug_get_code_default_size(machine->x86_core_machine,
             &code_size);
-        if (status != LIB_STATUS_OK) return nxvm_machine_debug_status_from_type(status);
-        out_result->value = (lib_u32)code_size; return LIB_STATUS_OK;
+        if (status == LIB_STATUS_OK) out_result->value = (lib_u32)code_size;
+        break;
     }
-    if (request->operation == X86_DEBUG_GET_CODE_BASE) {
+    case X86_DEBUG_GET_CODE_BASE:
         status = x86_core_machine_debug_get_code_base(machine->x86_core_machine,
             &out_result->value);
-        return nxvm_machine_debug_status_from_type(status);
-    }
-    if (request->operation == X86_DEBUG_GET_CPU_SNAPSHOT)
-        return nxvm_machine_debug_capture_cpu(machine, &out_result->cpu);
-    if (request->operation == X86_DEBUG_SET_WATCH || request->operation == X86_DEBUG_CLEAR_WATCH) {
-        if (nxvm_machine_debug_map_watch(request->watch_kind, &watch_kind) != LIB_STATUS_OK) return LIB_STATUS_INVALID_ARGUMENT;
-        status = request->operation == X86_DEBUG_SET_WATCH ?
-            x86_core_machine_debug_set_watchpoint(machine->x86_core_machine, watch_kind,
-                request->address) :
-            x86_core_machine_debug_clear_watchpoint(machine->x86_core_machine, watch_kind);
-        return nxvm_machine_debug_status_from_type(status);
-    }
-    if (request->operation == X86_DEBUG_GET_WATCH) {
-        lib_u8 enabled;
-
-        if (nxvm_machine_debug_map_watch(request->watch_kind, &watch_kind) != LIB_STATUS_OK) return LIB_STATUS_INVALID_ARGUMENT;
-        status = x86_core_machine_debug_get_watchpoint(machine->x86_core_machine, watch_kind,
-            &enabled, &out_result->value);
-        if (status != LIB_STATUS_OK) return nxvm_machine_debug_status_from_type(status);
-        out_result->enabled = enabled ? LIB_TRUE : LIB_FALSE;
-        return LIB_STATUS_OK;
-    }
-    if (request->operation == X86_DEBUG_SET_EXECUTION_PLAN) {
+        break;
+    case X86_DEBUG_GET_CPU_SNAPSHOT:
+        return nxvm_machine_runtime_debug_capture_cpu(machine, &out_result->cpu);
+    case X86_DEBUG_GET_WATCH:
+    case X86_DEBUG_SET_WATCH:
+    case X86_DEBUG_CLEAR_WATCH:
+        if (nxvm_machine_runtime_debug_map_watch(request->watch_kind, &watch_kind) != LIB_STATUS_OK)
+            return LIB_STATUS_INVALID_ARGUMENT;
+        if (request->operation == X86_DEBUG_GET_WATCH) {
+            lib_u8 enabled;
+            status = x86_core_machine_debug_get_watchpoint(machine->x86_core_machine,
+                watch_kind, &enabled, &out_result->value);
+            if (status == LIB_STATUS_OK) out_result->enabled = enabled ? LIB_TRUE : LIB_FALSE;
+        } else {
+            status = request->operation == X86_DEBUG_SET_WATCH ?
+                x86_core_machine_debug_set_watchpoint(machine->x86_core_machine,
+                    watch_kind, request->address) :
+                x86_core_machine_debug_clear_watchpoint(machine->x86_core_machine, watch_kind);
+        }
+        break;
+    case X86_DEBUG_SET_EXECUTION_PLAN:
         if (machine->construction.core_config.retirement_time_contract ==
                 X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE)
             return LIB_STATUS_UNSUPPORTED;
-        return nxvm_machine_debug_set_execution_plan(&machine->debug, request) ==
+        return nxvm_machine_runtime_debug_set_execution_plan(&machine->debug, request) ==
             LIB_STATUS_OK ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
-    }
-    if (request->operation == X86_DEBUG_CLEAR_EXECUTION_PLAN) {
-        nxvm_machine_debug_clear_execution_plan(&machine->debug);
+    case X86_DEBUG_CLEAR_EXECUTION_PLAN:
+        nxvm_machine_runtime_debug_clear_execution_plan(&machine->debug);
         return LIB_STATUS_OK;
-    }
-    if (request->operation == X86_DEBUG_GET_EXECUTION_RESULT) {
-        nxvm_machine_debug_stop_reason reason;
+    case X86_DEBUG_GET_EXECUTION_RESULT: {
+        nxvm_machine_runtime_debug_stop_reason reason;
         lib_u64 executed;
 
-        if (!nxvm_machine_debug_take_completion(&machine->debug, &reason,
+        if (!nxvm_machine_runtime_debug_take_completion(&machine->debug, &reason,
                 &executed)) return LIB_STATUS_OK;
         out_result->enabled = LIB_TRUE;
         out_result->value = executed > LIB_UINT32_MAX ? LIB_UINT32_MAX :
             (lib_u32)executed;
         if (machine->debug.observation_valid)
-            nxvm_machine_debug_copy_observation(&out_result->observation,
+            nxvm_machine_runtime_debug_copy_observation(&out_result->observation,
                 &machine->debug.observation);
-        return reason == NXVM_MACHINE_DEBUG_STOP_TRACE ||
-            reason == NXVM_MACHINE_DEBUG_STOP_BREAKPOINT ||
-            reason == NXVM_MACHINE_DEBUG_STOP_WATCHPOINT ? LIB_STATUS_OK :
+        return reason == NXVM_MACHINE_RUNTIME_DEBUG_STOP_TRACE ||
+            reason == NXVM_MACHINE_RUNTIME_DEBUG_STOP_BREAKPOINT ||
+            reason == NXVM_MACHINE_RUNTIME_DEBUG_STOP_WATCHPOINT ? LIB_STATUS_OK :
             LIB_STATUS_INVALID_STATE;
     }
-    return LIB_STATUS_INVALID_ARGUMENT;
+    default:
+        return LIB_STATUS_INVALID_ARGUMENT;
+    }
+    return nxvm_machine_runtime_debug_status_from_type(status);
 }
 
-lib_status nxvm_machine_debug_execute(void *context,
+lib_status nxvm_machine_runtime_debug_execute(void *context,
     const void *request, lib_size request_size,
     void *response, lib_size response_capacity, lib_size *response_size)
 {
@@ -245,10 +237,10 @@ lib_status nxvm_machine_debug_execute(void *context,
 
     if (response_size == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *response_size = 0u;
-    if (request == LIB_NULL || request_size != sizeof(x86_debug_request) ||
+    if (context == LIB_NULL || request == LIB_NULL || request_size != sizeof(x86_debug_request) ||
         response == LIB_NULL || response_capacity < sizeof(x86_debug_response))
         return LIB_STATUS_INVALID_ARGUMENT;
-    status = nxvm_machine_debug_execute_request(context, request, response);
+    status = nxvm_machine_runtime_debug_execute_request(context, request, response);
     if (status == LIB_STATUS_OK) *response_size = sizeof(x86_debug_response);
     return status;
 }

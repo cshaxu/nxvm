@@ -8,27 +8,27 @@ static lib_u32 nxvm_product_test_composition_releases;
 static lib_u32 nxvm_product_test_composition_creations;
 static lib_u32 nxvm_product_test_composition_descriptions;
 static lib_u32 nxvm_product_test_composition_attachments;
-static nxvm_machine_config nxvm_product_test_composition_observed;
-static nxvm_machine_speed nxvm_product_test_composition_speed;
+static nxvm_machine_runtime_config nxvm_product_test_composition_observed;
+static nxvm_machine_runtime_speed nxvm_product_test_composition_speed;
 static lib_status nxvm_product_test_composition_speed_status;
 static lib_u8 nxvm_product_test_composition_candidate;
 
 static void nxvm_product_test_composition_release_profile(void *context)
 { (void)context; ++nxvm_product_test_composition_releases; }
 
-static lib_status nxvm_product_test_composition_prepare(const nxvm_machine_config *config,
-    const nxvm_machine_assets *assets, nxvm_machine_construction *construction)
+static lib_status nxvm_product_test_composition_prepare(const nxvm_machine_runtime_config *config,
+    const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_construction *construction)
 {
     (void)assets;
     nxvm_product_test_composition_observed = *config;
     if (nxvm_product_test_composition_phase == 1u) return LIB_STATUS_UNSUPPORTED;
-    *construction = (nxvm_machine_construction){
+    *construction = (nxvm_machine_runtime_construction){
         .profile = {.context = &nxvm_product_test_composition_candidate, .release = nxvm_product_test_composition_release_profile}
     };
     return LIB_STATUS_OK;
 }
 
-static lib_status nxvm_product_test_composition_attach_context(void *context, nxvm_machine_construction *construction)
+static lib_status nxvm_product_test_composition_attach_context(void *context, nxvm_machine_runtime_construction *construction)
 {
     if (context != &nxvm_product_test_composition_attachments || construction->profile.context != &nxvm_product_test_composition_candidate)
         return LIB_STATUS_INTERNAL_ERROR;
@@ -36,8 +36,8 @@ static lib_status nxvm_product_test_composition_attach_context(void *context, nx
     return nxvm_product_test_composition_phase == 4u ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_create(const nxvm_machine_config *config,
-    const nxvm_machine_construction *construction, nxvm_machine **out_machine)
+lib_status nxvm_machine_runtime_create(const nxvm_machine_runtime_config *config,
+    const nxvm_machine_runtime_construction *construction, nxvm_machine_runtime_instance **out_machine)
 {
     ++nxvm_product_test_composition_creations;
     nxvm_product_test_composition_observed = *config;
@@ -46,20 +46,20 @@ lib_status nxvm_machine_create(const nxvm_machine_config *config,
         construction->profile.release(construction->profile.context);
         return LIB_STATUS_NO_MEMORY;
     }
-    *out_machine = (nxvm_machine *)&nxvm_product_test_composition_candidate;
+    *out_machine = (nxvm_machine_runtime_instance *)&nxvm_product_test_composition_candidate;
     return LIB_STATUS_OK;
 }
 
 static lib_bool nxvm_product_test_composition_reject_release;
 
-lib_status nxvm_machine_destroy(nxvm_machine *machine)
+lib_status nxvm_machine_runtime_destroy(nxvm_machine_runtime_instance *machine)
 {
     if (nxvm_product_test_composition_reject_release) return LIB_STATUS_IO_ERROR;
     if (machine != LIB_NULL) ++nxvm_product_test_composition_releases;
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_describe_emulator_driver(nxvm_machine *machine,
+lib_status nxvm_machine_runtime_describe_emulator_driver(nxvm_machine_runtime_instance *machine,
     emulator_machine_driver *driver)
 {
     (void)machine;
@@ -70,14 +70,14 @@ lib_status nxvm_machine_describe_emulator_driver(nxvm_machine *machine,
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_bind_emulator_machine(nxvm_machine *machine, emulator_machine *emulator)
+lib_status nxvm_machine_runtime_bind_emulator_machine(nxvm_machine_runtime_instance *machine, emulator_machine *emulator)
 { (void)machine; (void)emulator; return LIB_STATUS_OK; }
 
-lib_status nxvm_machine_get_information(const nxvm_machine *machine,
-    nxvm_machine_information *information)
+lib_status nxvm_machine_runtime_get_information(const nxvm_machine_runtime_instance *machine,
+    nxvm_machine_runtime_information *information)
 {
     (void)machine;
-    *information = (nxvm_machine_information){.cpu_profile = X86_CORE_CPU_PROFILE_80386,
+    *information = (nxvm_machine_runtime_information){.cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .memory_bytes = 1024u, .floppy_image_bytes = 360u, .floppy_media_inserted = LIB_TRUE,
         .fixed_disk_present = LIB_TRUE, .fixed_disk_cylinders = 40u,
         .fixed_disk_image_bytes = 4096u, .fixed_disk_media_connected = LIB_TRUE,
@@ -88,28 +88,28 @@ lib_status nxvm_machine_get_information(const nxvm_machine *machine,
 const char *x86_core_cpu_profile_name(x86_core_cpu_profile profile)
 { (void)profile; return "80386"; }
 
-lib_status nxvm_machine_get_speed(const nxvm_machine *machine, nxvm_machine_speed *out_speed)
+lib_status nxvm_machine_runtime_get_speed(const nxvm_machine_runtime_instance *machine, nxvm_machine_runtime_speed *out_speed)
 { (void)machine; if (nxvm_product_test_composition_speed_status != LIB_STATUS_OK) return nxvm_product_test_composition_speed_status;
   *out_speed = nxvm_product_test_composition_speed; return LIB_STATUS_OK; }
-lib_status nxvm_machine_set_speed(nxvm_machine *machine, nxvm_machine_speed value)
+lib_status nxvm_machine_runtime_set_speed(nxvm_machine_runtime_instance *machine, nxvm_machine_runtime_speed value)
 { (void)machine; if (nxvm_product_test_composition_speed_status != LIB_STATUS_OK) return nxvm_product_test_composition_speed_status;
   nxvm_product_test_composition_speed = value; return LIB_STATUS_OK; }
 
 lib_i32 main(void)
 {
     const nxvm_product_composition_machine_binding binding = {.name = "fixture", .cpu = X86_CORE_CPU_PROFILE_80386,
-        .initial_speed = NXVM_MACHINE_SPEED_TURBO,
-        .floppy_format = NXVM_MACHINE_FLOPPY_FORMAT_1200K, .bios_count = 2u, .prepare = nxvm_product_test_composition_prepare,
+        .initial_speed = NXVM_MACHINE_RUNTIME_SPEED_TURBO,
+        .floppy_format = NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1200K, .bios_count = 2u, .prepare = nxvm_product_test_composition_prepare,
         .context = &nxvm_product_test_composition_attachments, .attach_context = nxvm_product_test_composition_attach_context};
     nxvm_product_composition_request request = {.floppy = {"disk"},
         .floppy_count = 1u, .floppy_mode = {LIB_STORAGE_MEDIUM_READONLY},
         .fixed_disk = {"hard"}, .fixed_disk_count = 1u,
         .fixed_disk_mode = {LIB_STORAGE_MEDIUM_OVERLAY}, .memory_bytes = 1024u};
-    nxvm_machine_config config;
-    const nxvm_machine_config empty = {0};
+    nxvm_machine_runtime_config config;
+    const nxvm_machine_runtime_config empty = {0};
     nxvm_product_composition_machine machine;
     nxvm_product_composition_information info;
-    nxvm_machine_speed app_speed;
+    nxvm_machine_runtime_speed app_speed;
     ibmpc_product_extensions extensions;
     emulator_session_command_result result;
     const lib_status expected[] = {LIB_STATUS_OK, LIB_STATUS_UNSUPPORTED,
@@ -143,25 +143,25 @@ lib_i32 main(void)
         nxvm_product_test_composition_observed.fixed_disk_mode[0] != LIB_STORAGE_MEDIUM_OVERLAY) return 4;
     nxvm_product_test_composition_phase = 0u;
     if (nxvm_product_composition_compose_machine(&binding, &request, &machine) != LIB_STATUS_OK ||
-        nxvm_product_test_composition_speed != NXVM_MACHINE_SPEED_TURBO ||
+        nxvm_product_test_composition_speed != NXVM_MACHINE_RUNTIME_SPEED_TURBO ||
         machine.information(machine.context, machine.composition.machine, &info) != LIB_STATUS_OK ||
         info.machine_name != binding.name || lib_text_compare(info.cpu_name, "80386") != 0 ||
         info.memory_bytes != 1024u || info.fixed_disk_cylinders != 40u ||
         info.fixed_disk_image_bytes != 4096u || info.floppy_image_bytes != 360u ||
         !info.floppy_media_inserted || !info.fixed_disk_present ||
         !info.fixed_disk_media_connected || !info.external_firmware) return 5;
-    if (machine.set_speed(machine.composition.machine, NXVM_MACHINE_SPEED_TURBO) != LIB_STATUS_OK ||
-        nxvm_product_test_composition_speed != NXVM_MACHINE_SPEED_TURBO ||
+    if (machine.set_speed(machine.composition.machine, NXVM_MACHINE_RUNTIME_SPEED_TURBO) != LIB_STATUS_OK ||
+        nxvm_product_test_composition_speed != NXVM_MACHINE_RUNTIME_SPEED_TURBO ||
         machine.get_speed(machine.composition.machine, &app_speed) != LIB_STATUS_OK ||
-        app_speed != NXVM_MACHINE_SPEED_TURBO ||
-        machine.set_speed(machine.composition.machine, NXVM_MACHINE_SPEED_STANDARD) != LIB_STATUS_OK ||
-        nxvm_product_test_composition_speed != NXVM_MACHINE_SPEED_STANDARD) return 6;
+        app_speed != NXVM_MACHINE_RUNTIME_SPEED_TURBO ||
+        machine.set_speed(machine.composition.machine, NXVM_MACHINE_RUNTIME_SPEED_STANDARD) != LIB_STATUS_OK ||
+        nxvm_product_test_composition_speed != NXVM_MACHINE_RUNTIME_SPEED_STANDARD) return 6;
     nxvm_product_test_composition_speed_status = LIB_STATUS_INVALID_STATE;
-    app_speed = NXVM_MACHINE_SPEED_TURBO;
+    app_speed = NXVM_MACHINE_RUNTIME_SPEED_TURBO;
     if (machine.get_speed(machine.composition.machine, &app_speed) != nxvm_product_test_composition_speed_status ||
-        app_speed != NXVM_MACHINE_SPEED_TURBO ||
-        machine.set_speed(machine.composition.machine, NXVM_MACHINE_SPEED_TURBO) != nxvm_product_test_composition_speed_status ||
-        nxvm_product_test_composition_speed != NXVM_MACHINE_SPEED_STANDARD) return 8;
+        app_speed != NXVM_MACHINE_RUNTIME_SPEED_TURBO ||
+        machine.set_speed(machine.composition.machine, NXVM_MACHINE_RUNTIME_SPEED_TURBO) != nxvm_product_test_composition_speed_status ||
+        nxvm_product_test_composition_speed != NXVM_MACHINE_RUNTIME_SPEED_STANDARD) return 8;
     nxvm_product_test_composition_speed_status = LIB_STATUS_OK;
     if (nxvm_product_composition_configure_standard_extensions(&machine, &extensions) != LIB_STATUS_OK ||
         extensions.command.help.count != 4u ||
@@ -178,7 +178,7 @@ lib_i32 main(void)
         emulator_product_monitor_arguments arguments = {1u, values};
         if (!extensions.command.submit(extensions.command.context, LIB_NULL,
                 EMULATOR_SESSION_MACHINE_STOPPED, "SpEeD", &arguments, &result) ||
-            nxvm_product_test_composition_speed != NXVM_MACHINE_SPEED_TURBO) return 9;
+            nxvm_product_test_composition_speed != NXVM_MACHINE_RUNTIME_SPEED_TURBO) return 9;
         arguments.count = 2u;
         if (extensions.command.submit(extensions.command.context, LIB_NULL,
                 EMULATOR_SESSION_MACHINE_STOPPED, "speed", &arguments, &result)) return 10;

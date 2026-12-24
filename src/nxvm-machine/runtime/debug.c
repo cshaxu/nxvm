@@ -1,12 +1,12 @@
 #include "lib/types/memory_interface.h"
 #include "nxvm-machine/runtime/debug.h"
 
-void nxvm_machine_debug_initialize(t_debug *debug)
+void nxvm_machine_runtime_debug_initialize(nxvm_machine_runtime_debug *debug)
 {
     if (debug != LIB_NULL) lib_memory_set(debug, 0, sizeof(*debug));
 }
 
-void nxvm_machine_debug_reset(t_debug *debug)
+void nxvm_machine_runtime_debug_reset(nxvm_machine_runtime_debug *debug)
 {
     if (debug == LIB_NULL) return;
     lib_memory_set(&debug->plan, 0, sizeof(debug->plan));
@@ -14,7 +14,7 @@ void nxvm_machine_debug_reset(t_debug *debug)
     debug->observation_valid = LIB_FALSE;
 }
 
-void nxvm_machine_debug_refresh(t_debug *debug,
+void nxvm_machine_runtime_debug_refresh(nxvm_machine_runtime_debug *debug,
     const x86_core_cpu_debug_instruction_observation *observation)
 {
     if (debug == LIB_NULL || observation == LIB_NULL) return;
@@ -22,12 +22,12 @@ void nxvm_machine_debug_refresh(t_debug *debug,
     debug->observation_valid = LIB_TRUE;
 }
 
-void nxvm_machine_debug_finalize(t_debug *debug)
+void nxvm_machine_runtime_debug_finalize(nxvm_machine_runtime_debug *debug)
 {
     (void)debug;
 }
 
-lib_status nxvm_machine_debug_set_execution_plan(t_debug *debug,
+lib_status nxvm_machine_runtime_debug_set_execution_plan(nxvm_machine_runtime_debug *debug,
     const x86_debug_request *request)
 {
     if (debug == LIB_NULL || request == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -37,7 +37,7 @@ lib_status nxvm_machine_debug_set_execution_plan(t_debug *debug,
         return LIB_STATUS_INVALID_ARGUMENT;
     if (request->execution_kind == X86_DEBUG_EXECUTION_TRACE &&
         request->instruction_count == 0u) return LIB_STATUS_INVALID_ARGUMENT;
-    debug->plan = (t_debug_execution_plan) {
+    debug->plan = (nxvm_machine_runtime_debug_execution_plan) {
         .kind = request->execution_kind,
         .remaining = request->instruction_count,
         .breakpoint_linear = request->address
@@ -45,13 +45,13 @@ lib_status nxvm_machine_debug_set_execution_plan(t_debug *debug,
     return LIB_STATUS_OK;
 }
 
-void nxvm_machine_debug_clear_execution_plan(t_debug *debug)
+void nxvm_machine_runtime_debug_clear_execution_plan(nxvm_machine_runtime_debug *debug)
 {
     if (debug != LIB_NULL) lib_memory_set(&debug->plan, 0, sizeof(debug->plan));
 }
 
-lib_u64 nxvm_machine_debug_limit_instruction_budget(
-    const t_debug *debug, lib_u64 requested)
+lib_u64 nxvm_machine_runtime_debug_limit_instruction_budget(
+    const nxvm_machine_runtime_debug *debug, lib_u64 requested)
 {
     if (debug == LIB_NULL || requested == 0u) return requested;
     if (debug->plan.kind == X86_DEBUG_EXECUTION_TRACE &&
@@ -62,7 +62,7 @@ lib_u64 nxvm_machine_debug_limit_instruction_budget(
     return requested;
 }
 
-lib_bool nxvm_machine_debug_breakpoint_due(const t_debug *debug)
+lib_bool nxvm_machine_runtime_debug_breakpoint_due(const nxvm_machine_runtime_debug *debug)
 {
     if (debug == LIB_NULL || !debug->observation_valid ||
         (debug->plan.kind != X86_DEBUG_EXECUTION_BREAK_REAL &&
@@ -71,32 +71,32 @@ lib_bool nxvm_machine_debug_breakpoint_due(const t_debug *debug)
         debug->plan.breakpoint_linear;
 }
 
-void nxvm_machine_debug_complete_breakpoint(t_debug *debug)
+void nxvm_machine_runtime_debug_complete_breakpoint(nxvm_machine_runtime_debug *debug)
 {
     if (debug == LIB_NULL || (debug->plan.kind !=
         X86_DEBUG_EXECUTION_BREAK_REAL && debug->plan.kind !=
         X86_DEBUG_EXECUTION_BREAK_LINEAR)) return;
     debug->plan.completion_pending = LIB_TRUE;
-    debug->plan.completion_reason = NXVM_MACHINE_DEBUG_STOP_BREAKPOINT;
+    debug->plan.completion_reason = NXVM_MACHINE_RUNTIME_DEBUG_STOP_BREAKPOINT;
     debug->plan.completion_executed = debug->plan.executed;
     debug->plan.kind = X86_DEBUG_EXECUTION_NONE;
 }
 
-void nxvm_machine_debug_complete_watchpoint(t_debug *debug)
+void nxvm_machine_runtime_debug_complete_watchpoint(nxvm_machine_runtime_debug *debug)
 {
     lib_u64 executed;
 
     if (debug == LIB_NULL || !debug->observation_valid ||
         !debug->observation.watch_hit) return;
     executed = debug->plan.executed;
-    debug->plan = (t_debug_execution_plan) {
+    debug->plan = (nxvm_machine_runtime_debug_execution_plan) {
         .completion_pending = LIB_TRUE,
-        .completion_reason = NXVM_MACHINE_DEBUG_STOP_WATCHPOINT,
+        .completion_reason = NXVM_MACHINE_RUNTIME_DEBUG_STOP_WATCHPOINT,
         .completion_executed = executed
     };
 }
 
-void nxvm_machine_debug_complete_run(t_debug *debug, lib_u64 executed)
+void nxvm_machine_runtime_debug_complete_run(nxvm_machine_runtime_debug *debug, lib_u64 executed)
 {
     if (debug == LIB_NULL || executed == 0u) return;
     if (debug->plan.kind == X86_DEBUG_EXECUTION_BREAK_REAL ||
@@ -111,13 +111,13 @@ void nxvm_machine_debug_complete_run(t_debug *debug, lib_u64 executed)
         return;
     }
     debug->plan.completion_pending = LIB_TRUE;
-    debug->plan.completion_reason = NXVM_MACHINE_DEBUG_STOP_TRACE;
+    debug->plan.completion_reason = NXVM_MACHINE_RUNTIME_DEBUG_STOP_TRACE;
     debug->plan.completion_executed = debug->plan.executed;
     debug->plan.kind = X86_DEBUG_EXECUTION_NONE;
 }
 
-lib_bool nxvm_machine_debug_completion_pending(const t_debug *debug,
-    nxvm_machine_debug_stop_reason *out_reason)
+lib_bool nxvm_machine_runtime_debug_completion_pending(const nxvm_machine_runtime_debug *debug,
+    nxvm_machine_runtime_debug_stop_reason *out_reason)
 {
     if (debug == LIB_NULL || out_reason == LIB_NULL ||
         !debug->plan.completion_pending) return LIB_FALSE;
@@ -125,15 +125,15 @@ lib_bool nxvm_machine_debug_completion_pending(const t_debug *debug,
     return LIB_TRUE;
 }
 
-lib_bool nxvm_machine_debug_take_completion(t_debug *debug,
-    nxvm_machine_debug_stop_reason *out_reason, lib_u64 *out_executed)
+lib_bool nxvm_machine_runtime_debug_take_completion(nxvm_machine_runtime_debug *debug,
+    nxvm_machine_runtime_debug_stop_reason *out_reason, lib_u64 *out_executed)
 {
     if (debug == LIB_NULL || out_reason == LIB_NULL || out_executed == LIB_NULL ||
         !debug->plan.completion_pending) return LIB_FALSE;
     *out_reason = debug->plan.completion_reason;
     *out_executed = debug->plan.completion_executed;
     debug->plan.completion_pending = LIB_FALSE;
-    debug->plan.completion_reason = NXVM_MACHINE_DEBUG_STOP_NONE;
+    debug->plan.completion_reason = NXVM_MACHINE_RUNTIME_DEBUG_STOP_NONE;
     debug->plan.completion_executed = 0u;
     return LIB_TRUE;
 }

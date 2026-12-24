@@ -1,8 +1,8 @@
 #include "lib/types/memory_interface.h"
 #include "nxvm-machine/runtime/preparation_interface.h"
 
-lib_status nxvm_machine_asset_copy(lib_u8 *destination,
-    lib_size expected, nxvm_machine_asset_bytes source)
+lib_status nxvm_machine_runtime_asset_copy(lib_u8 *destination,
+    lib_size expected, nxvm_machine_runtime_asset_bytes source)
 {
     if (destination == LIB_NULL || source.data == LIB_NULL || source.bytes != expected) {
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -11,55 +11,55 @@ lib_status nxvm_machine_asset_copy(lib_u8 *destination,
     return LIB_STATUS_OK;
 }
 
-static lib_status nxvm_machine_prepare_text_glyphs(nxvm_machine_construction *candidate,
-    nxvm_machine_asset_bytes source)
+static lib_status nxvm_machine_runtime_prepare_text_glyphs(nxvm_machine_runtime_construction *candidate,
+    nxvm_machine_runtime_asset_bytes source)
 {
     lib_size character;
 
     if (source.data == LIB_NULL && source.bytes == 0u) return LIB_STATUS_OK;
-    if (source.data == LIB_NULL || source.bytes != NXVM_MACHINE_TEXT_CHARACTER_GENERATOR_BYTES) {
+    if (source.data == LIB_NULL || source.bytes != NXVM_MACHINE_RUNTIME_TEXT_CHARACTER_GENERATOR_BYTES) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     for (character = 0u; character < X86_VIDEO_TEXT_GLYPH_COUNT; ++character) {
         lib_memory_copy(&candidate->text_glyphs.bytes[character * X86_VIDEO_TEXT_GLYPH_DEFAULT_ROWS],
             &source.data[character * 8u], 8u);
         lib_memory_copy(&candidate->text_glyphs.bytes[character * X86_VIDEO_TEXT_GLYPH_DEFAULT_ROWS + 8u],
-            &source.data[NXVM_MACHINE_TEXT_GLYPH_ROW_PLANE_BYTES + character * 8u], 8u);
+            &source.data[NXVM_MACHINE_RUNTIME_TEXT_GLYPH_ROW_PLANE_BYTES + character * 8u], 8u);
     }
     candidate->text_glyphs.present = LIB_TRUE;
     return LIB_STATUS_OK;
 }
 
-static lib_status nxvm_machine_prepare_cmos(nxvm_machine_construction *candidate,
-    nxvm_machine_asset_bytes source)
+static lib_status nxvm_machine_runtime_prepare_cmos(nxvm_machine_runtime_construction *candidate,
+    nxvm_machine_runtime_asset_bytes source)
 {
     if (source.data == LIB_NULL && source.bytes == 0u) return LIB_STATUS_OK;
-    if (source.bytes != NXVM_MACHINE_CMOS_SEED_BYTES &&
-        source.bytes != NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES) {
+    if (source.bytes != NXVM_MACHINE_RUNTIME_CMOS_SEED_BYTES &&
+        source.bytes != NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (nxvm_machine_asset_copy(candidate->cmos_seed, source.bytes,
+    if (nxvm_machine_runtime_asset_copy(candidate->cmos_seed, source.bytes,
             source) != LIB_STATUS_OK) return LIB_STATUS_INVALID_ARGUMENT;
     candidate->cmos_seed_bytes = source.bytes;
     candidate->cmos_seed_present = LIB_TRUE;
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_floppy_select(const nxvm_machine_config *config,
+lib_status nxvm_machine_runtime_floppy_select(const nxvm_machine_runtime_config *config,
     nxvm_board_floppy_kind default_kind, lib_u32 allowed_kinds,
     nxvm_board_floppy_kind *out_media)
 {
-    const nxvm_machine_floppy_format format = config == LIB_NULL ?
-        NXVM_MACHINE_FLOPPY_FORMAT_PROFILE_DEFAULT : config->floppy_format;
+    const nxvm_machine_runtime_floppy_format format = config == LIB_NULL ?
+        NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_PROFILE_DEFAULT : config->floppy_format;
     nxvm_board_floppy_kind kind;
 
     if (out_media == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     switch (format) {
-    case NXVM_MACHINE_FLOPPY_FORMAT_PROFILE_DEFAULT: kind = default_kind; break;
-    case NXVM_MACHINE_FLOPPY_FORMAT_360K: kind = NXVM_BOARD_FLOPPY_525_360K; break;
-    case NXVM_MACHINE_FLOPPY_FORMAT_720K: kind = NXVM_BOARD_FLOPPY_35_720K; break;
-    case NXVM_MACHINE_FLOPPY_FORMAT_1200K: kind = NXVM_BOARD_FLOPPY_525_1200K; break;
-    case NXVM_MACHINE_FLOPPY_FORMAT_1440K: kind = NXVM_BOARD_FLOPPY_35_1440K; break;
+    case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_PROFILE_DEFAULT: kind = default_kind; break;
+    case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_360K: kind = NXVM_BOARD_FLOPPY_525_360K; break;
+    case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_720K: kind = NXVM_BOARD_FLOPPY_35_720K; break;
+    case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1200K: kind = NXVM_BOARD_FLOPPY_525_1200K; break;
+    case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1440K: kind = NXVM_BOARD_FLOPPY_35_1440K; break;
     default: return LIB_STATUS_INVALID_ARGUMENT;
     }
     if (kind < NXVM_BOARD_FLOPPY_35_1440K || kind > NXVM_BOARD_FLOPPY_35_720K ||
@@ -68,28 +68,28 @@ lib_status nxvm_machine_floppy_select(const nxvm_machine_config *config,
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_construction_begin(const nxvm_machine_config *config,
-    const nxvm_machine_assets *assets, nxvm_machine_construction *out_construction)
+lib_status nxvm_machine_runtime_construction_begin(const nxvm_machine_runtime_config *config,
+    const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_construction *out_construction)
 {
     if (out_construction == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_construction = (nxvm_machine_construction){0};
+    *out_construction = (nxvm_machine_runtime_construction){0};
     if (config == LIB_NULL || assets == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_construction_finish(nxvm_machine_construction *candidate,
-    const nxvm_machine_config *config, const nxvm_machine_assets *assets,
-    lib_status status, nxvm_machine_construction *out_construction)
+lib_status nxvm_machine_runtime_construction_finish(nxvm_machine_runtime_construction *candidate,
+    const nxvm_machine_runtime_config *config, const nxvm_machine_runtime_assets *assets,
+    lib_status status, nxvm_machine_runtime_construction *out_construction)
 {
-    if (out_construction != LIB_NULL) *out_construction = (nxvm_machine_construction){0};
+    if (out_construction != LIB_NULL) *out_construction = (nxvm_machine_runtime_construction){0};
     if (candidate == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (config == LIB_NULL || assets == LIB_NULL || out_construction == LIB_NULL) {
         status = LIB_STATUS_INVALID_ARGUMENT;
     }
     if (status == LIB_STATUS_OK)
-        status = nxvm_machine_prepare_cmos(candidate, assets->cmos_seed);
+        status = nxvm_machine_runtime_prepare_cmos(candidate, assets->cmos_seed);
     if (status == LIB_STATUS_OK)
-        status = nxvm_machine_prepare_text_glyphs(candidate, assets->font);
+        status = nxvm_machine_runtime_prepare_text_glyphs(candidate, assets->font);
     if (status == LIB_STATUS_OK && config->floppy_image[1u] != LIB_NULL &&
         candidate->floppy_slot_count < 2u) status = LIB_STATUS_INVALID_ARGUMENT;
     if (status != LIB_STATUS_OK) {
@@ -101,7 +101,7 @@ lib_status nxvm_machine_construction_finish(nxvm_machine_construction *candidate
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_require_service(nxvm_machine_construction *construction,
+lib_status nxvm_machine_runtime_require_service(nxvm_machine_runtime_construction *construction,
     lib_u32 service_rate, lib_u32 required_capabilities, lib_bool strict_data_reload,
     lib_u32 service_poll_ticks)
 {

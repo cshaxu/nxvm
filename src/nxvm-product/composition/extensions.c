@@ -29,7 +29,7 @@ static void nxvm_product_composition_extension_append(emulator_session_command_r
 static lib_bool nxvm_product_composition_extension_speed(const nxvm_product_composition_machine *app,
     const emulator_product_monitor_arguments *arguments, emulator_session_command_result *out)
 {
-    nxvm_machine_speed speed;
+    nxvm_machine_runtime_speed speed;
     void *target = app->composition.machine;
 
     if (arguments->count == 0u) {
@@ -39,9 +39,9 @@ static lib_bool nxvm_product_composition_extension_speed(const nxvm_product_comp
     } else {
         if (arguments->count != 1u) return LIB_FALSE;
         if (lib_base_text_ascii_equal(arguments->values[0], "standard"))
-            speed = NXVM_MACHINE_SPEED_STANDARD;
+            speed = NXVM_MACHINE_RUNTIME_SPEED_STANDARD;
         else if (lib_base_text_ascii_equal(arguments->values[0], "turbo"))
-            speed = NXVM_MACHINE_SPEED_TURBO;
+            speed = NXVM_MACHINE_RUNTIME_SPEED_TURBO;
         else return LIB_FALSE;
         if (target == LIB_NULL || app->set_speed == LIB_NULL ||
             app->set_speed(target, speed) != LIB_STATUS_OK) {
@@ -51,7 +51,7 @@ static lib_bool nxvm_product_composition_extension_speed(const nxvm_product_comp
         }
     }
     nxvm_product_composition_extension_append(out, "Speed: %s\r\n",
-        speed == NXVM_MACHINE_SPEED_TURBO ? "turbo" : "standard");
+        speed == NXVM_MACHINE_RUNTIME_SPEED_TURBO ? "turbo" : "standard");
     return LIB_TRUE;
 }
 

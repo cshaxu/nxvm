@@ -34,13 +34,21 @@
     "test/app-runos/storage/vhd.c function __wrap_fclose",
     "test/app-runos/storage/vhd.c function __wrap_fflush",
     "test/app-runos/storage/vhd.c function __wrap_fwrite",
-    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_bind_emulator_machine",
-    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_create",
-    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_describe_emulator_driver",
-    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_destroy",
-    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_get_information",
-    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_get_speed",
-    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_set_speed",
+    "test/nxvm-machine/media/close_failure_smoke.c macro lib_allocate_zero",
+    "test/nxvm-machine/media/close_failure_smoke.c macro lib_release",
+    "test/nxvm-machine/media/close_failure_smoke.c macro lib_storage_medium_destroy",
+    "test/nxvm-machine/media/close_failure_smoke.c macro lib_storage_medium_fill_at",
+    "test/nxvm-machine/media/close_failure_smoke.c macro lib_storage_medium_read_at",
+    "test/nxvm-machine/media/close_failure_smoke.c macro lib_storage_medium_write_at",
+    "test/nxvm-machine/runtime/support/runner_failure_fixture.c macro x86_core_machine_reset",
+    "test/nxvm-machine/runtime/support/runner_failure_fixture.c macro x86_core_machine_run",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_runtime_bind_emulator_machine",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_runtime_create",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_runtime_describe_emulator_driver",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_runtime_destroy",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_runtime_get_information",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_runtime_get_speed",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_runtime_set_speed",
     "test/nxvm-product/composition/factory_smoke.c function x86_core_cpu_profile_name",
     "test/nxvm-product/composition/ini_smoke.c function lib_base_process_executable_directory",
     "test/nxvm-product/composition/startup_smoke.c function ibmpc_product_run",
@@ -106,10 +114,6 @@
       2871,
       "7dcf0218f92c5a18f378817b7b76f20af1bbf66c0854c8c2f539f2d2a9ba5c73"
     ],
-    "src/nxvm-machine": [
-      9,
-      "4c44931d21ca45ea37d7ed387f689de0c3819634cda8de70c764a031e14e30c3"
-    ],
     "src/x86-core-base": [
       650,
       "c509ad898bfe7ebb4898dec530e98a9691a516a8557e00bc6b69dd8ebb7004ec"
@@ -157,10 +161,6 @@
     "test/nxvm-hardware": [
       2417,
       "e4d7008c4c8a29fc0945088656373ef9c8fc40102c26e0b295c62aec11d646ac"
-    ],
-    "test/nxvm-machine": [
-      263,
-      "713c3663bb1940d2063c7d87c6cb769075347fe363fcea3d13bbbf23b9ff1f3a"
     ],
     "test/x86-core-base": [
       68,

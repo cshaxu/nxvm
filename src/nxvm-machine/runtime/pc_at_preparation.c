@@ -4,11 +4,10 @@
 #include "nxvm-hardware/board-base/at_assembly_interface.h"
 #include "nxvm-hardware/board-base/pc_at_rom_interface.h"
 
-#define NXVM_BOARD_MEDIA_FDD_MEDIA_ID 1u
-#define NXVM_BOARD_MEDIA_HDD_MEDIA_ID 2u
+#include "nxvm-machine/media/media_interface.h"
 
-typedef struct nxvm_machine_pc_at_machine_plan {
-    nxvm_machine_construction construction;
+typedef struct nxvm_machine_runtime_pc_at_machine_plan {
+    nxvm_machine_runtime_construction construction;
     nxvm_board_pc_at_plan_snapshot profile;
     struct {
         lib_u8 image[NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES];
@@ -16,16 +15,16 @@ typedef struct nxvm_machine_pc_at_machine_plan {
         lib_size video_bytes;
         nxvm_board_external_pc_at_rom_context context;
     } firmware;
-} nxvm_machine_pc_at_machine_plan;
+} nxvm_machine_runtime_pc_at_machine_plan;
 
-static lib_status nxvm_machine_plan_pc_at_rom(nxvm_machine_pc_at_machine_plan *plan,
-    const nxvm_machine_config *config, const nxvm_machine_assets *assets)
+static lib_status nxvm_machine_runtime_plan_pc_at_rom(nxvm_machine_runtime_pc_at_machine_plan *plan,
+    const nxvm_machine_runtime_config *config, const nxvm_machine_runtime_assets *assets)
 {
     if (config->bios_count == 0u || config->bios_count > 2u) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     if (config->bios_count == 1u) {
-        if (nxvm_machine_asset_copy(plan->firmware.image,
+        if (nxvm_machine_runtime_asset_copy(plan->firmware.image,
                 NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES, assets->bios[0u]) != LIB_STATUS_OK) {
             return LIB_STATUS_INVALID_ARGUMENT;
         }
@@ -39,7 +38,7 @@ static lib_status nxvm_machine_plan_pc_at_rom(nxvm_machine_pc_at_machine_plan *p
     if (assets->video.data != LIB_NULL) {
         if (assets->video.bytes == 0u || assets->video.bytes >
             NXVM_BOARD_EXTERNAL_PC_AT_VIDEO_ROM_MAX_BYTES) return LIB_STATUS_INVALID_ARGUMENT;
-        if (nxvm_machine_asset_copy(plan->firmware.video, assets->video.bytes,
+        if (nxvm_machine_runtime_asset_copy(plan->firmware.video, assets->video.bytes,
             assets->video) != LIB_STATUS_OK) return LIB_STATUS_INVALID_ARGUMENT;
         plan->firmware.video_bytes = assets->video.bytes;
     } else if (assets->video.bytes != 0u) return LIB_STATUS_INVALID_ARGUMENT;
@@ -52,12 +51,12 @@ static lib_status nxvm_machine_plan_pc_at_rom(nxvm_machine_pc_at_machine_plan *p
     return LIB_STATUS_OK;
 }
 
-static lib_status nxvm_machine_pc_at_configure(void *context, nxvm_board_plan *core_plan)
+static lib_status nxvm_machine_runtime_pc_at_configure(void *context, nxvm_board_plan *core_plan)
 {
-    const nxvm_machine_pc_at_machine_plan *plan = context;
+    const nxvm_machine_runtime_pc_at_machine_plan *plan = context;
     const nxvm_board_pc_at_descriptor *profile;
     nxvm_board_fdc_drive_bindings drives = {
-        {NXVM_BOARD_MEDIA_FDD_MEDIA_ID, NXVM_BOARD_MEDIA_ID_INVALID,
+        {NXVM_MACHINE_MEDIA_FDD_ID, NXVM_BOARD_MEDIA_ID_INVALID,
             NXVM_BOARD_MEDIA_ID_INVALID, NXVM_BOARD_MEDIA_ID_INVALID}, 0x01u, 0x01u,
         {0u, 0u, 0u, 0u}, 0u, {0}
     };
@@ -94,24 +93,24 @@ static lib_status nxvm_machine_pc_at_configure(void *context, nxvm_board_plan *c
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     if (!profile->hdc_present) return LIB_STATUS_OK;
-    return nxvm_board_plan_configure_hdc(core_plan, NXVM_BOARD_MEDIA_HDD_MEDIA_ID,
+    return nxvm_board_plan_configure_hdc(core_plan, NXVM_MACHINE_MEDIA_HDD_ID,
         NXVM_BOARD_MEDIA_ID_INVALID, &profile->hdc);
 }
 
-lib_status nxvm_machine_pc_at_construction_create(const nxvm_machine_config *config,
-    const nxvm_machine_assets *assets, nxvm_machine_pc_at_profile_prepare prepare,
-    nxvm_machine_construction *out_construction)
+lib_status nxvm_machine_runtime_pc_at_construction_create(const nxvm_machine_runtime_config *config,
+    const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_pc_at_profile_prepare prepare,
+    nxvm_machine_runtime_construction *out_construction)
 {
-    nxvm_machine_pc_at_machine_plan *plan;
-    lib_status status = nxvm_machine_construction_begin(config, assets, out_construction);
+    nxvm_machine_runtime_pc_at_machine_plan *plan;
+    lib_status status = nxvm_machine_runtime_construction_begin(config, assets, out_construction);
 
     if (status != LIB_STATUS_OK) return status;
     if (prepare == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    plan = (nxvm_machine_pc_at_machine_plan *)lib_allocate_zero(1u, sizeof(*plan));
+    plan = (nxvm_machine_runtime_pc_at_machine_plan *)lib_allocate_zero(1u, sizeof(*plan));
     if (plan == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    plan->construction.profile = (nxvm_machine_profile_binding) {
+    plan->construction.profile = (nxvm_machine_runtime_profile_binding) {
         .context = plan,
-        .configure = nxvm_machine_pc_at_configure,
+        .configure = nxvm_machine_runtime_pc_at_configure,
         .release = lib_release};
     status = prepare(config, &plan->profile, &plan->construction);
     if (status == LIB_STATUS_OK) {
@@ -122,7 +121,7 @@ lib_status nxvm_machine_pc_at_construction_create(const nxvm_machine_config *con
         plan->construction.fixed_disk_slot_count = plan->profile.descriptor.hdc_present ? 1u : 0u;
         plan->construction.hdc_present = plan->profile.descriptor.hdc_present;
         plan->construction.memory_reconfigurable = LIB_TRUE;
-        status = nxvm_machine_plan_pc_at_rom(plan, config, assets);
+        status = nxvm_machine_runtime_plan_pc_at_rom(plan, config, assets);
     }
-    return nxvm_machine_construction_finish(&plan->construction, config, assets, status, out_construction);
+    return nxvm_machine_runtime_construction_finish(&plan->construction, config, assets, status, out_construction);
 }

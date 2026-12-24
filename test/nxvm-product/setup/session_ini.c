@@ -39,11 +39,11 @@ lib_i32 nxvm_product_test_setup_ini_session_assets_present(
 
 static lib_status nxvm_product_test_setup_ini_session_release(nxvm_product_test_setup_ini_session *session)
 {
-    lib_status status = vm_test_emulator_machine_release(session->session,
-        session->emulator_machine, &vm_test_publisher);
+    lib_status status = nxvm_machine_test_runtime_support_emulator_machine_release(session->session,
+        session->emulator_machine, &nxvm_machine_test_runtime_support_publisher);
     if (status != LIB_STATUS_OK) return status;
     session->emulator_machine = LIB_NULL;
-    status = nxvm_machine_destroy(session->session);
+    status = nxvm_machine_runtime_destroy(session->session);
     if (status == LIB_STATUS_OK) session->session = LIB_NULL;
     return status;
 }
@@ -88,9 +88,9 @@ lib_status nxvm_product_test_setup_ini_session_start(nxvm_product_test_setup_ini
     if (session == LIB_NULL || session->session == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (session->emulator_machine == LIB_NULL) {
         lib_atomic_u32_initialize(&session->paused_count, 0u);
-        if (nxvm_machine_describe_emulator_driver(session->session, &driver) != LIB_STATUS_OK ||
-            vm_test_emulator_machine_create(&driver, &vm_test_publisher, &session->emulator_machine) != LIB_STATUS_OK ||
-            nxvm_machine_bind_emulator_machine(session->session, session->emulator_machine) !=
+        if (nxvm_machine_runtime_describe_emulator_driver(session->session, &driver) != LIB_STATUS_OK ||
+            nxvm_machine_test_runtime_support_emulator_machine_create(&driver, &nxvm_machine_test_runtime_support_publisher, &session->emulator_machine) != LIB_STATUS_OK ||
+            nxvm_machine_runtime_bind_emulator_machine(session->session, session->emulator_machine) !=
                 LIB_STATUS_OK) return LIB_STATUS_INTERNAL_ERROR;
         emulator_machine_set_state_sink(session->emulator_machine,
             nxvm_product_test_setup_ini_session_state_fact, session);
@@ -217,7 +217,7 @@ lib_status nxvm_product_test_setup_ini_session_overlay_read(const nxvm_product_t
 {
     if (session == LIB_NULL || session->session == LIB_NULL ||
         out_bytes == LIB_NULL || out_count == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return test_nxvm_session_overlay_read(session->session, id, out_bytes, out_count);
+    return nxvm_machine_test_runtime_support_session_overlay_read(session->session, id, out_bytes, out_count);
 }
 
 lib_status nxvm_product_test_setup_ini_session_overlay_write(nxvm_product_test_setup_ini_session *session,
@@ -225,12 +225,12 @@ lib_status nxvm_product_test_setup_ini_session_overlay_write(nxvm_product_test_s
 {
     if (session == LIB_NULL || session->session == LIB_NULL || bytes == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    return test_nxvm_session_overlay_write(session->session, id, bytes, byte_count);
+    return nxvm_machine_test_runtime_support_session_overlay_write(session->session, id, bytes, byte_count);
 }
 
 void nxvm_product_test_setup_ini_session_close(nxvm_product_test_setup_ini_session *session)
 {
     if (session == LIB_NULL) return;
-    vm_test_require_release(nxvm_product_test_setup_ini_session_release(session));
+    nxvm_machine_test_runtime_support_require_release(nxvm_product_test_setup_ini_session_release(session));
     lib_memory_set(session, 0, sizeof(*session));
 }

@@ -153,7 +153,7 @@ static void nxvm_product_test_integration_dos_boot_trace_observe(void *opaque, c
     }
 }
 
-static lib_i32 nxvm_product_test_integration_dos_boot_text_has(const nxvm_test_dos_text *frame, const char *text)
+static lib_i32 nxvm_product_test_integration_dos_boot_text_has(const nxvm_machine_test_runtime_support_dos_text *frame, const char *text)
 {
     lib_size cell;
     const lib_size length = text == LIB_NULL ? 0u : lib_text_length(text);
@@ -166,7 +166,7 @@ static lib_i32 nxvm_product_test_integration_dos_boot_text_has(const nxvm_test_d
     return 0;
 }
 
-static lib_i32 nxvm_product_test_integration_dos_boot_terminal(const nxvm_test_dos_text *frame,
+static lib_i32 nxvm_product_test_integration_dos_boot_terminal(const nxvm_machine_test_runtime_support_dos_text *frame,
     const char **out_name)
 {
     lib_size cell;
@@ -189,12 +189,12 @@ static lib_i32 nxvm_product_test_integration_dos_boot_terminal(const nxvm_test_d
 }
 
 static lib_i32 nxvm_product_test_integration_dos_boot_post_reports_keyboard_failure(
-    const nxvm_test_dos_text *frame)
+    const nxvm_machine_test_runtime_support_dos_text *frame)
 {
     return frame != LIB_NULL && (nxvm_product_test_integration_dos_boot_text_has(frame, "301-Keyboard") || nxvm_product_test_integration_dos_boot_text_has(frame, "303-Keyboard"));
 }
 
-static void nxvm_product_test_integration_dos_boot_timeout_report(const nxvm_machine *session, const char *name,
+static void nxvm_product_test_integration_dos_boot_timeout_report(const nxvm_machine_runtime_instance *session, const char *name,
     const nxvm_product_test_integration_dos_boot_trace_probe *trace_probe)
 {
     nxvm_test_guest_display_frame frame;
@@ -213,9 +213,9 @@ static void nxvm_product_test_integration_dos_boot_timeout_report(const nxvm_mac
     lib_size index;
     lib_size row;
 
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     if (x86_core_machine_get_cpu_state(view.core, &cpu) == LIB_STATUS_OK) {
-        const nxvm_board_media_info floppy = test_nxvm_session_floppy_info(session);
+        const nxvm_board_media_info floppy = nxvm_machine_test_runtime_support_session_floppy_info(session);
         lib_c_printf("NXVM:INI-BOOT:%s:CPU:%04X:%08X:base=%08X:flags=%08X:halted=%u:FDD=%u:%ux%ux%u\n",
             name, cpu.cs, cpu.eip, cpu.cs_base, cpu.eflags, cpu.halted,
             floppy.present,
@@ -395,7 +395,7 @@ static void nxvm_product_test_integration_dos_boot_timeout_report(const nxvm_mac
         }
     }
     {
-        const lib_status status = test_nxvm_machine_capture_presentation(session, &frame);
+        const lib_status status = nxvm_machine_test_runtime_support_machine_capture_presentation(session, &frame);
         x86_video_snapshot snapshot;
         const lib_status capture = nxvm_board_capture_display_snapshot(
             view.board, &snapshot);
@@ -449,13 +449,13 @@ static lib_i32 nxvm_product_test_integration_dos_boot_timeout_parse(const char *
     return value != 0u;
 }
 
-static lib_i32 nxvm_product_test_integration_dos_boot_cmos_seed_matches(const nxvm_machine *session)
+static lib_i32 nxvm_product_test_integration_dos_boot_cmos_seed_matches(const nxvm_machine_runtime_instance *session)
 {
     lib_u8 index;
 
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     if (!view.construction->cmos_seed_present) return 1;
-    for (index = 0x0eu; index < NXVM_MACHINE_CMOS_SEED_BYTES; ++index) {
+    for (index = 0x0eu; index < NXVM_MACHINE_RUNTIME_CMOS_SEED_BYTES; ++index) {
         lib_u8 expected = view.construction->cmos_seed[index];
         lib_u32 actual;
 
@@ -474,7 +474,7 @@ static lib_i32 nxvm_product_test_integration_dos_boot_cmos_seed_matches(const nx
 int main(int argc, char **argv)
 {
     nxvm_product_test_setup_ini_session ini_session;
-    nxvm_machine *session;
+    nxvm_machine_runtime_instance *session;
     const char *terminal = LIB_NULL;
     lib_u32 timeout = NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TIMEOUT;
     ULONGLONG started;
@@ -505,7 +505,7 @@ int main(int argc, char **argv)
     }
     session = ini_session.session;
     if (trace_enabled) {
-        const test_nxvm_session_view view = test_nxvm_session_observe(session);
+        const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
         if (x86_core_machine_set_retirement_observation_provider(view.core,
                 &(x86_core_machine_retirement_observation_provider) {nxvm_product_test_integration_dos_boot_retirement_observe,
                     &trace_probe}) != LIB_STATUS_OK) goto done;
@@ -520,13 +520,13 @@ int main(int argc, char **argv)
         lib_c_fprintf(lib_c_stderr, "NXVM:INI-BOOT:%s:CMOS-SEED-MISMATCH\n", argv[2]);
         goto done;
     }
-    if (nxvm_machine_set_speed(session, standard_speed ? NXVM_MACHINE_SPEED_STANDARD :
-            NXVM_MACHINE_SPEED_TURBO) != LIB_STATUS_OK ||
+    if (nxvm_machine_runtime_set_speed(session, standard_speed ? NXVM_MACHINE_RUNTIME_SPEED_STANDARD :
+            NXVM_MACHINE_RUNTIME_SPEED_TURBO) != LIB_STATUS_OK ||
         nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK) goto done;
     started = GetTickCount64();
     while (GetTickCount64() - started < timeout) {
-        nxvm_test_dos_text frame;
-        if (test_nxvm_machine_capture_dos_text(session, &frame) == LIB_STATUS_OK) {
+        nxvm_machine_test_runtime_support_dos_text frame;
+        if (nxvm_machine_test_runtime_support_machine_capture_dos_text(session, &frame) == LIB_STATUS_OK) {
             if (nxvm_product_test_integration_dos_boot_post_reports_keyboard_failure(&frame)) keyboard_post_failure_seen = 1;
             if (nxvm_product_test_integration_dos_boot_terminal(&frame, &terminal)) break;
         }

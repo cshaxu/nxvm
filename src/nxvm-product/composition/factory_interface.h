@@ -37,24 +37,24 @@ typedef struct nxvm_product_composition_machine_binding {
     x86_fpu_profile fpu;
     /* Product-selected runner policy.  Standard remains the zero/default
      * value, so existing bindings retain their established behavior. */
-    nxvm_machine_speed initial_speed;
-    nxvm_machine_floppy_format floppy_format;
+    nxvm_machine_runtime_speed initial_speed;
+    nxvm_machine_runtime_floppy_format floppy_format;
     lib_size bios_count;
-    const nxvm_machine_assets *firmware;
-    lib_status (*prepare)(const nxvm_machine_config *config,
-        const nxvm_machine_assets *assets, nxvm_machine_construction *out_construction);
+    const nxvm_machine_runtime_assets *firmware;
+    lib_status (*prepare)(const nxvm_machine_runtime_config *config,
+        const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_construction *out_construction);
     /* Optional construction-stage borrow; context outlives Machine. On failure
      * the factory releases the prepared profile exactly once. */
-    lib_status (*attach_context)(void *context, nxvm_machine_construction *construction);
+    lib_status (*attach_context)(void *context, nxvm_machine_runtime_construction *construction);
     /* Called after worker shutdown and unbinding, before Machine destruction. */
-    lib_status (*save_configuration)(void *context, nxvm_machine *machine);
+    lib_status (*save_configuration)(void *context, nxvm_machine_runtime_instance *machine);
     /* Optional App-owned extensions; absent uses the standard PC commands. */
     lib_status (*configure_extensions)(void *context, nxvm_product_composition_machine *machine,
         ibmpc_product_extensions *out_extensions);
 } nxvm_product_composition_machine_binding;
 
 lib_status nxvm_product_composition_configure_machine(const nxvm_product_composition_machine_binding *binding,
-    const nxvm_product_composition_request *request, nxvm_machine_config *out_config);
+    const nxvm_product_composition_request *request, nxvm_machine_runtime_config *out_config);
 lib_status nxvm_product_composition_compose_machine(const nxvm_product_composition_machine_binding *binding,
     const nxvm_product_composition_request *request, nxvm_product_composition_machine *out_machine);
 lib_status nxvm_product_composition_configure_ui(const nxvm_product_composition_request *request,

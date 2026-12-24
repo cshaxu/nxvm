@@ -1,7 +1,7 @@
 /* Copyright 2012-2014 Neko. */
 
-#ifndef NXVM_MACHINE_FDD_PRIVATE_H
-#define NXVM_MACHINE_FDD_PRIVATE_H
+#ifndef NXVM_MACHINE_MEDIA_FDD_H
+#define NXVM_MACHINE_MEDIA_FDD_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -17,7 +17,7 @@ typedef struct {
     lib_u16 nhead;   /* configured number of heads */
     lib_u16 nsector; /* configured sectors per track */
     lib_u16 nbyte;   /* configured bytes per sector */
-} t_fdd_data;
+} nxvm_machine_media_fdd_data;
 
 typedef struct {
     lib_bool flagReadOnly;  /* write protect status */
@@ -26,17 +26,17 @@ typedef struct {
     lib_storage_medium *medium;      /* sole owner of file or overlay bytes */
     lib_u8 *address_marks; /* one Deleted-Data flag per logical sector */
     lib_u32 media_generation; /* advances on every insert/remove/create */
-} t_fdd_connect;
+} nxvm_machine_media_fdd_connect;
 
-struct t_fdd {
+struct nxvm_machine_media_fdd {
     nxvm_board_media_geometry geometry;
-    t_fdd_data data;
-    t_fdd_connect connect;
+    nxvm_machine_media_fdd_data data;
+    nxvm_machine_media_fdd_connect connect;
 };
 
-lib_status nxvm_machine_fdd_initialize_with_geometry(t_fdd *fdd,
+lib_status nxvm_machine_media_fdd_initialize_with_geometry(nxvm_machine_media_fdd *fdd,
     const nxvm_board_media_geometry *geometry);
-void nxvm_machine_fdd_finalize(t_fdd *fdd);
+void nxvm_machine_media_fdd_finalize(nxvm_machine_media_fdd *fdd);
 
 #ifdef __cplusplus
 }/*_EOCD_*/

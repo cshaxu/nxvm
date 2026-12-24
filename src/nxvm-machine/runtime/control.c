@@ -24,87 +24,87 @@
 
 #include "nxvm-machine/runtime/display.h"
 
-static lib_status nxvm_machine_control_reset_machine(nxvm_machine *machine)
+static lib_status nxvm_machine_runtime_control_reset_machine(nxvm_machine_runtime_instance *machine)
 {
     lib_status status;
 
     if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    nxvm_machine_debug_reset(&machine->debug);
+    nxvm_machine_runtime_debug_reset(&machine->debug);
     status = x86_core_machine_reset(machine->x86_core_machine);
     if (status != LIB_STATUS_OK) {
-        nxvm_machine_control_stop(&machine->control);
+        nxvm_machine_runtime_control_stop(&machine->control);
     } else {
-        nxvm_machine_fault_clear(machine);
+        nxvm_machine_runtime_fault_clear(machine);
     }
     return status;
 }
 
-static void nxvm_machine_control_refresh_machine_debug(
-    nxvm_machine *machine)
+static void nxvm_machine_runtime_control_refresh_machine_debug(
+    nxvm_machine_runtime_instance *machine)
 {
     x86_core_cpu_debug_instruction_observation observation;
 
     if (machine == LIB_NULL || x86_core_machine_debug_capture_instruction_observation(
             machine->x86_core_machine, &observation) != LIB_STATUS_OK) return;
-    nxvm_machine_debug_refresh(&machine->debug, &observation);
+    nxvm_machine_runtime_debug_refresh(&machine->debug, &observation);
 }
 
-void nxvm_machine_control_start(nxvm_machine_control_state *control) {
-    nxvm_machine *machine;
+void nxvm_machine_runtime_control_start(nxvm_machine_runtime_control_state *control) {
+    nxvm_machine_runtime_instance *machine;
 
     if (control == LIB_NULL) return;
     machine = control->machine;
     if (machine == LIB_NULL || machine->x86_core_machine == LIB_NULL) return;
-    nxvm_machine_executor_state_start(&control->state);
-    nxvm_machine_runner_run(machine);
+    nxvm_machine_runtime_executor_state_start(&control->state);
+    nxvm_machine_runtime_runner_run(machine);
 }
 
 /* Request reset at the bounded executor boundary. */
-lib_status nxvm_machine_control_reset(nxvm_machine_control_state *control) {
+lib_status nxvm_machine_runtime_control_reset(nxvm_machine_runtime_control_state *control) {
     if (control == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (nxvm_machine_executor_state_is_active(&control->state)) {
-        nxvm_machine_executor_state_request_reset(&control->state);
+    if (nxvm_machine_runtime_executor_state_is_active(&control->state)) {
+        nxvm_machine_runtime_executor_state_request_reset(&control->state);
         return LIB_STATUS_OK;
     } else {
-        lib_status status = nxvm_machine_control_reset_machine(control->machine);
+        lib_status status = nxvm_machine_runtime_control_reset_machine(control->machine);
 
-        (void)nxvm_machine_executor_state_take_reset(&control->state);
+        (void)nxvm_machine_runtime_executor_state_take_reset(&control->state);
         return status;
     }
 }
 
 /* Cancel bounded execution and any pending reset. */
-void nxvm_machine_control_stop(nxvm_machine_control_state *control)  {
-    nxvm_machine *machine;
+void nxvm_machine_runtime_control_stop(nxvm_machine_runtime_control_state *control)  {
+    nxvm_machine_runtime_instance *machine;
 
     if (control == LIB_NULL) return;
     machine = control->machine;
     if (machine != LIB_NULL && machine->x86_core_machine != LIB_NULL) {
         x86_core_machine_request_stop(machine->x86_core_machine);
     }
-    nxvm_machine_executor_state_stop(&control->state);
+    nxvm_machine_runtime_executor_state_stop(&control->state);
 }
 
-void nxvm_machine_control_end_run(nxvm_machine_control_state *control)
+void nxvm_machine_runtime_control_end_run(nxvm_machine_runtime_control_state *control)
 {
     if (control == LIB_NULL) return;
-    nxvm_machine_executor_state_stop(&control->state);
+    nxvm_machine_runtime_executor_state_stop(&control->state);
 }
 
-lib_status nxvm_machine_control_reset_at_boundary(nxvm_machine_control_state *control)
+lib_status nxvm_machine_runtime_control_reset_at_boundary(nxvm_machine_runtime_control_state *control)
 {
     return control == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT :
-        nxvm_machine_control_reset_machine(control->machine);
+        nxvm_machine_runtime_control_reset_machine(control->machine);
 }
 
-void nxvm_machine_control_refresh_debug(nxvm_machine_control_state *control)
+void nxvm_machine_runtime_control_refresh_debug(nxvm_machine_runtime_control_state *control)
 {
-    if (control != LIB_NULL) nxvm_machine_control_refresh_machine_debug(control->machine);
+    if (control != LIB_NULL) nxvm_machine_runtime_control_refresh_machine_debug(control->machine);
 }
 
 /* Initializes devices */
-lib_status nxvm_machine_control_initialize(nxvm_machine_control_state *control,
-    nxvm_machine *machine) {
+lib_status nxvm_machine_runtime_control_initialize(nxvm_machine_runtime_control_state *control,
+    nxvm_machine_runtime_instance *machine) {
     lib_status status;
 
     if (control == LIB_NULL || machine == LIB_NULL) {
@@ -114,27 +114,27 @@ lib_status nxvm_machine_control_initialize(nxvm_machine_control_state *control,
     lib_atomic_i32_initialize(&control->state.active, LIB_FALSE);
     lib_atomic_i32_initialize(&control->state.reset_requested, LIB_FALSE);
     control->machine = machine;
-    nxvm_machine_debug_initialize(&machine->debug);
-    status = nxvm_machine_devices_initialize_media(machine);
-    if (status == LIB_STATUS_OK) status = nxvm_machine_devices_bind_media(machine);
+    nxvm_machine_runtime_debug_initialize(&machine->debug);
+    status = nxvm_machine_runtime_devices_initialize_media(machine);
+    if (status == LIB_STATUS_OK) status = nxvm_machine_runtime_devices_bind_media(machine);
     if (status == LIB_STATUS_OK) {
-        status = nxvm_machine_bind_execution_provider(machine);
+        status = nxvm_machine_runtime_bind_execution_provider(machine);
     }
     if (status != LIB_STATUS_OK) {
-        nxvm_machine_control_stop(control);
+        nxvm_machine_runtime_control_stop(control);
     }
     return status;
 }
 
 /* Finalizes devices */
-void nxvm_machine_control_finalize(nxvm_machine_control_state *control,
-    nxvm_machine *machine) {
+void nxvm_machine_runtime_control_finalize(nxvm_machine_runtime_control_state *control,
+    nxvm_machine_runtime_instance *machine) {
     if (control == LIB_NULL || machine == LIB_NULL) return;
-    nxvm_machine_devices_finalize(machine);
-    nxvm_machine_debug_finalize(&machine->debug);
+    nxvm_machine_runtime_devices_finalize(machine);
+    nxvm_machine_runtime_debug_finalize(&machine->debug);
 }
 
-lib_bool nxvm_machine_control_is_running(const nxvm_machine_control_state *control)
+lib_bool nxvm_machine_runtime_control_is_running(const nxvm_machine_runtime_control_state *control)
 {
-    return control != LIB_NULL && nxvm_machine_executor_state_is_active(&control->state);
+    return control != LIB_NULL && nxvm_machine_runtime_executor_state_is_active(&control->state);
 }

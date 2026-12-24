@@ -1,17 +1,17 @@
 #include "session_checks_interface.h"
 #include "nxvm-machine/runtime/machine_private.h"
 
-test_board_plan_observation test_nxvm_session_capture_plan(const nxvm_machine *session)
+test_board_plan_observation nxvm_machine_test_runtime_support_session_capture_plan(const nxvm_machine_runtime_instance *session)
 {
     return test_board_capture_plan(session->nxvm_board_plan);
 }
 
-lib_bool test_nxvm_session_has_plan(const nxvm_machine *session)
+lib_bool nxvm_machine_test_runtime_support_session_has_plan(const nxvm_machine_runtime_instance *session)
 {
     return session->nxvm_board_plan != LIB_NULL;
 }
 
-lib_bool test_nxvm_session_plan_matches(const nxvm_machine *session,
+lib_bool nxvm_machine_test_runtime_support_session_plan_matches(const nxvm_machine_runtime_instance *session,
     const nxvm_board_config *expected,
     const nxvm_board_controller_timing_rules *controller_timing)
 {

@@ -30,8 +30,8 @@ typedef struct nxvm_product_composition_machine {
     lib_bool configuration_save_ready;
     lib_status (*information)(const void *context, const void *machine,
         nxvm_product_composition_information *out_info);
-    lib_status (*get_speed)(const void *machine, nxvm_machine_speed *out_speed);
-    lib_status (*set_speed)(void *machine, nxvm_machine_speed speed);
+    lib_status (*get_speed)(const void *machine, nxvm_machine_runtime_speed *out_speed);
+    lib_status (*set_speed)(void *machine, nxvm_machine_runtime_speed speed);
 } nxvm_product_composition_machine;
 
 #endif

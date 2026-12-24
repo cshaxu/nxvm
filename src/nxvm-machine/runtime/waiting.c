@@ -7,7 +7,7 @@
 #include "nxvm-machine/runtime/waiting.h"
 
 /* Compare positive rational values without cross multiplication overflow. */
-lib_i32 nxvm_machine_pacing_ratio_compare(lib_u64 left_numerator,
+lib_i32 nxvm_machine_runtime_pacing_ratio_compare(lib_u64 left_numerator,
     lib_u64 left_denominator, lib_u64 right_numerator,
     lib_u64 right_denominator)
 {
@@ -40,7 +40,7 @@ lib_i32 nxvm_machine_pacing_ratio_compare(lib_u64 left_numerator,
     }
 }
 
-void nxvm_machine_pacing_reset(nxvm_machine *session)
+void nxvm_machine_runtime_pacing_reset(nxvm_machine_runtime_instance *session)
 {
     if (session == LIB_NULL) return;
     session->pacing_origin_valid = LIB_FALSE;
@@ -49,8 +49,8 @@ void nxvm_machine_pacing_reset(nxvm_machine *session)
     session->pacing_core_origin_ticks = 0u;
 }
 
-static lib_bool nxvm_machine_pacing_waits_at_least_millisecond(
-    const nxvm_machine *session, const x86_core_machine_time_observation *observation,
+static lib_bool nxvm_machine_runtime_pacing_waits_at_least_millisecond(
+    const nxvm_machine_runtime_instance *session, const x86_core_machine_time_observation *observation,
     lib_u64 target_tick, lib_u64 host_units)
 {
     lib_u64 host_lead;
@@ -59,14 +59,14 @@ static lib_bool nxvm_machine_pacing_waits_at_least_millisecond(
         session->pacing_host_units_per_second < 1000u) return LIB_FALSE;
     host_lead = session->pacing_host_units_per_second / 1000u;
     if (host_units > LIB_UINT64_MAX - host_lead) return LIB_FALSE;
-    return nxvm_machine_pacing_ratio_compare(target_tick -
+    return nxvm_machine_runtime_pacing_ratio_compare(target_tick -
             session->pacing_core_origin_ticks,
             observation->pacing_ticks_per_second, host_units -
             session->pacing_host_origin_units + host_lead,
             session->pacing_host_units_per_second) > 0;
 }
 
-static lib_bool nxvm_machine_pacing_target_due(nxvm_machine *session,
+static lib_bool nxvm_machine_runtime_pacing_target_due(nxvm_machine_runtime_instance *session,
     const x86_core_machine_time_observation *observation,
     lib_u64 target_tick)
 {
@@ -76,10 +76,10 @@ static lib_bool nxvm_machine_pacing_target_due(nxvm_machine *session,
     if (session == LIB_NULL || observation == LIB_NULL ||
         !observation->pacing_time_available ||
         observation->pacing_ticks_per_second == 0u ||
-        session->speed != NXVM_MACHINE_SPEED_STANDARD) return LIB_TRUE;
+        session->speed != NXVM_MACHINE_RUNTIME_SPEED_STANDARD) return LIB_TRUE;
     if (lib_base_clock_monotonic_counter(&host_units,
             &host_units_per_second) != LIB_STATUS_OK || host_units_per_second == 0u) {
-        nxvm_machine_pacing_reset(session);
+        nxvm_machine_runtime_pacing_reset(session);
         return LIB_TRUE;
     }
     if (!session->pacing_origin_valid ||
@@ -91,15 +91,15 @@ static lib_bool nxvm_machine_pacing_target_due(nxvm_machine *session,
         session->pacing_core_origin_ticks = observation->elapsed_ticks;
         session->pacing_origin_valid = LIB_TRUE;
     }
-    while (nxvm_machine_pacing_ratio_compare(target_tick -
+    while (nxvm_machine_runtime_pacing_ratio_compare(target_tick -
             session->pacing_core_origin_ticks,
             observation->pacing_ticks_per_second, host_units -
             session->pacing_host_origin_units,
             session->pacing_host_units_per_second) > 0) {
-        if (!nxvm_machine_control_is_running(&session->control)) return LIB_FALSE;
+        if (!nxvm_machine_runtime_control_is_running(&session->control)) return LIB_FALSE;
         /* Keep the final sub-millisecond interval responsive without a
          * fixed 1 ms oversleep. Neither branch advances guest time. */
-        if (nxvm_machine_pacing_waits_at_least_millisecond(session, observation,
+        if (nxvm_machine_runtime_pacing_waits_at_least_millisecond(session, observation,
                 target_tick, host_units)) {
             lib_base_sync_sleep_milliseconds(1u);
         } else {
@@ -109,30 +109,30 @@ static lib_bool nxvm_machine_pacing_target_due(nxvm_machine *session,
                 &host_units_per_second) != LIB_STATUS_OK ||
             host_units_per_second != session->pacing_host_units_per_second ||
             host_units < session->pacing_host_origin_units) {
-            nxvm_machine_pacing_reset(session);
+            nxvm_machine_runtime_pacing_reset(session);
             return LIB_TRUE;
         }
     }
     return LIB_TRUE;
 }
 
-lib_status nxvm_machine_pacing_wait(nxvm_machine *session)
+lib_status nxvm_machine_runtime_pacing_wait(nxvm_machine_runtime_instance *session)
 {
     x86_core_machine_time_observation observation;
 
     if (session == LIB_NULL || session->x86_core_machine == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (session->speed != NXVM_MACHINE_SPEED_STANDARD ||
+    if (session->speed != NXVM_MACHINE_RUNTIME_SPEED_STANDARD ||
         x86_core_machine_capture_time_observation(session->x86_core_machine,
             &observation) != LIB_STATUS_OK || !observation.pacing_time_available)
         return LIB_STATUS_OK;
-    (void)nxvm_machine_pacing_target_due(session, &observation,
+    (void)nxvm_machine_runtime_pacing_target_due(session, &observation,
         observation.elapsed_ticks);
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_waiting_advance(nxvm_machine *session,
+lib_status nxvm_machine_runtime_waiting_advance(nxvm_machine_runtime_instance *session,
     const x86_core_machine_run_result *result, lib_bool *out_advanced)
 {
     x86_core_machine_time_observation observation;
@@ -147,7 +147,7 @@ lib_status nxvm_machine_waiting_advance(nxvm_machine *session,
     }
     /* Stop can arrive after the runner's active check. It cancels remaining
      * HLT service; it is not a failed guest operation. */
-    if (!nxvm_machine_control_is_running(&session->control)) return LIB_STATUS_OK;
+    if (!nxvm_machine_runtime_control_is_running(&session->control)) return LIB_STATUS_OK;
     status = x86_core_machine_capture_time_observation(session->x86_core_machine,
         &observation);
     if (status != LIB_STATUS_OK) return status;
@@ -159,15 +159,15 @@ lib_status nxvm_machine_waiting_advance(nxvm_machine *session,
         /* Standard may pace only completed Core progress.  This does not
          * request a guest duration; the following bounded quantum is wholly
          * selected and advanced by Core. */
-        if (session->speed == NXVM_MACHINE_SPEED_STANDARD &&
-            !nxvm_machine_pacing_target_due(session, &observation,
+        if (session->speed == NXVM_MACHINE_RUNTIME_SPEED_STANDARD &&
+            !nxvm_machine_runtime_pacing_target_due(session, &observation,
                 observation.elapsed_ticks)) return LIB_STATUS_OK;
         status = x86_core_machine_advance_l1_compatibility(session->x86_core_machine, &advanced);
         if (status == LIB_STATUS_OK && advanced) *out_advanced = LIB_TRUE;
         return status;
     }
-    if (session->speed == NXVM_MACHINE_SPEED_STANDARD &&
-        !nxvm_machine_pacing_target_due(session, &observation,
+    if (session->speed == NXVM_MACHINE_RUNTIME_SPEED_STANDARD &&
+        !nxvm_machine_runtime_pacing_target_due(session, &observation,
             observation.next_deadline_tick)) {
         return LIB_STATUS_OK;
     }

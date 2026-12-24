@@ -11,23 +11,23 @@
 #include "emulator_machine_fixture_interface.h"
 #include "session_cases_interface.h"
 
-static void vm_runner_completed_state(void *context,
+static void nxvm_machine_test_runtime_support_runner_completed_state(void *context,
     emulator_machine_state state, lib_u32 run_generation)
 {
     if (state != EMULATOR_MACHINE_RUNNING)
-        vm_test_emulator_machine_state_changed(context, state, run_generation);
+        nxvm_machine_test_runtime_support_emulator_machine_state_changed(context, state, run_generation);
 }
 
 /* Every caller has confirmed PAUSED. Check the original guest index as well
  * as its resolved publication colour; the fixture programs a nonstandard palette. */
-static lib_bool vm_runner_pixel_equals(const nxvm_machine *machine,
+static lib_bool nxvm_machine_test_runtime_support_runner_pixel_equals(const nxvm_machine_runtime_instance *machine,
     const kvm_types_window_frame_storage *frame, lib_size pixel, lib_u8 colour)
 {
     return machine->latest_snapshot.pixels[pixel] == colour &&
         frame->data.graphics->pixels[pixel] == machine->latest_snapshot.palette_rgb[colour];
 }
 
-static lib_bool vm_runner_debug_execute(nxvm_machine *machine,
+static lib_bool nxvm_machine_test_runtime_support_runner_debug_execute(nxvm_machine_runtime_instance *machine,
     const emulator_machine_debug_lease *lease, const x86_debug_request *request,
     x86_debug_response *response)
 {
@@ -38,33 +38,33 @@ static lib_bool vm_runner_debug_execute(nxvm_machine *machine,
         LIB_STATUS_OK && bytes == sizeof(*response);
 }
 
-typedef struct vm_runner_port_write {
+typedef struct nxvm_machine_test_runtime_support_runner_port_write {
     lib_u16 port;
     lib_u8 value;
-} vm_runner_port_write;
+} nxvm_machine_test_runtime_support_runner_port_write;
 
-static lib_bool vm_runner_program_ports(nxvm_machine *machine,
+static lib_bool nxvm_machine_test_runtime_support_runner_program_ports(nxvm_machine_runtime_instance *machine,
     const emulator_machine_debug_lease *lease,
-    const vm_runner_port_write *ports, lib_size count)
+    const nxvm_machine_test_runtime_support_runner_port_write *ports, lib_size count)
 {
     x86_debug_response response;
 
     for (lib_size index = 0u; index < count; ++index)
-        if (!vm_runner_debug_execute(machine, lease, &(x86_debug_request) {
+        if (!nxvm_machine_test_runtime_support_runner_debug_execute(machine, lease, &(x86_debug_request) {
                 .operation = X86_DEBUG_WRITE_PORT, .port = ports[index].port,
                 .bytes = 1u, .address = ports[index].value
             }, &response)) return LIB_FALSE;
     return LIB_TRUE;
 }
 
-static lib_bool vm_runner_step_and_pause(nxvm_machine *machine,
-    const vm_test_emulator_machine_state_waiter *waiter, lib_u32 instructions)
+static lib_bool nxvm_machine_test_runtime_support_runner_step_and_pause(nxvm_machine_runtime_instance *machine,
+    const nxvm_machine_test_runtime_support_emulator_machine_state_waiter *waiter, lib_u32 instructions)
 {
     emulator_machine_debug_lease lease;
     x86_debug_response response;
 
     if (emulator_machine_debug_acquire(machine->executor, &lease) != LIB_STATUS_OK ||
-        !vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+        !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
             .operation = X86_DEBUG_SET_EXECUTION_PLAN,
             .execution_kind = X86_DEBUG_EXECUTION_TRACE, .instruction_count = instructions
         }, &response) || lib_base_sync_event_reset(waiter->event) != LIB_STATUS_OK)
@@ -72,21 +72,21 @@ static lib_bool vm_runner_step_and_pause(nxvm_machine *machine,
     /* Expire only host presentation eligibility while the executor is paused;
      * the real runner must still decide whether any guest content changed. */
     machine->last_display_publish_milliseconds = 0u;
-    if (nxvm_machine_resume(machine) != LIB_STATUS_OK ||
+    if (nxvm_machine_runtime_resume(machine) != LIB_STATUS_OK ||
         lib_base_sync_event_wait(waiter->event, 2000u) != LIB_BASE_SYNC_WAIT_SIGNALED ||
         emulator_machine_state_get(machine->executor) != EMULATOR_MACHINE_PAUSED ||
         emulator_machine_debug_acquire(machine->executor, &lease) != LIB_STATUS_OK)
         return LIB_FALSE;
-    return vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+    return nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
         .operation = X86_DEBUG_GET_EXECUTION_RESULT
     }, &response) && response.enabled && response.value == instructions;
 }
 
-static lib_bool vm_runner_blink_cycle(nxvm_machine *machine,
-    const vm_test_emulator_machine_state_waiter *waiter,
+static lib_bool nxvm_machine_test_runtime_support_runner_blink_cycle(nxvm_machine_runtime_instance *machine,
+    const nxvm_machine_test_runtime_support_emulator_machine_state_waiter *waiter,
     kvm_types_window_frame_storage *frame, lib_u32 run_generation, lib_bool character)
 {
-    static const vm_runner_port_write ports[] = {
+    static const nxvm_machine_test_runtime_support_runner_port_write ports[] = {
         {0x03c4u, 3u}, {0x03c5u, 0u}, {0x03c4u, 2u}, {0x03c5u, 1u},
         {0x03d4u, 0u}, {0x03d5u, 6u}, {0x03d4u, 1u}, {0x03d5u, 0u},
         {0x03d4u, 6u}, {0x03d5u, 6u}, {0x03d4u, 7u}, {0x03d5u, 0x10u},
@@ -103,25 +103,25 @@ static lib_bool vm_runner_blink_cycle(nxvm_machine *machine,
     lib_u32 sequence;
 
     if (emulator_machine_debug_acquire(machine->executor, &lease) != LIB_STATUS_OK ||
-        !vm_runner_program_ports(machine, &lease, ports, sizeof(ports) / sizeof(ports[0])) ||
-        !vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+        !nxvm_machine_test_runtime_support_runner_program_ports(machine, &lease, ports, sizeof(ports) / sizeof(ports[0])) ||
+        !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
             .operation = X86_DEBUG_WRITE_LINEAR, .address = 0xa0000u,
             .bytes = 1u, .data = {'A'}
-        }, &response) || !vm_runner_debug_execute(machine, &lease,
+        }, &response) || !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease,
             &(x86_debug_request) {.operation = X86_DEBUG_READ_PORT,
                 .port = 0x03dau, .bytes = 1u}, &response) ||
-        !vm_runner_program_ports(machine, &lease, (const vm_runner_port_write[]) {
+        !nxvm_machine_test_runtime_support_runner_program_ports(machine, &lease, (const nxvm_machine_test_runtime_support_runner_port_write[]) {
             {0x03d4u, 0x0au}, {0x03d5u, character ? 31u : 0u},
             {0x03c0u, 0x30u}, {0x03c0u, character ? 8u : 0u},
             {0x03c4u, 2u}, {0x03c5u, 2u}
-        }, 6u) || !vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+        }, 6u) || !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
             .operation = X86_DEBUG_WRITE_LINEAR, .address = 0xa0000u,
             .bytes = 1u, .data = {character ? 0x92u : 2u}
-        }, &response) || !vm_runner_step_and_pause(machine, waiter, 4u) ||
-        !kvm_base_publisher_copy_published_frame(&vm_test_publisher, run_generation, frame))
+        }, &response) || !nxvm_machine_test_runtime_support_runner_step_and_pause(machine, waiter, 4u) ||
+        !kvm_base_publisher_copy_published_frame(&nxvm_machine_test_runtime_support_publisher, run_generation, frame))
         return LIB_FALSE;
     if (character ? !frame->frame.graphics || frame->data.graphics->width != 8u ||
-            frame->data.graphics->height != 2u || !vm_runner_pixel_equals(machine, frame, 0, 2u) :
+            frame->data.graphics->height != 2u || !nxvm_machine_test_runtime_support_runner_pixel_equals(machine, frame, 0, 2u) :
         frame->frame.graphics || !frame->data.text->cursor_phase)
         return LIB_FALSE;
     sequence = frame->frame.sequence;
@@ -129,17 +129,17 @@ static lib_bool vm_runner_blink_cycle(nxvm_machine *machine,
     for (lib_u16 segment = 0u; segment < 128u && !visible_again; ++segment) {
         lib_bool visible;
 
-        if (!kvm_base_publisher_copy_published_frame(&vm_test_publisher, run_generation, frame) ||
-            frame->frame.sequence != sequence || !vm_runner_step_and_pause(machine, waiter, 16u) ||
-            !kvm_base_publisher_copy_published_frame(&vm_test_publisher, run_generation, frame))
+        if (!kvm_base_publisher_copy_published_frame(&nxvm_machine_test_runtime_support_publisher, run_generation, frame) ||
+            frame->frame.sequence != sequence || !nxvm_machine_test_runtime_support_runner_step_and_pause(machine, waiter, 16u) ||
+            !kvm_base_publisher_copy_published_frame(&nxvm_machine_test_runtime_support_publisher, run_generation, frame))
             return LIB_FALSE;
         if (character ? !frame->frame.graphics || frame->data.graphics->width != 8u ||
-                frame->data.graphics->height != 2u || !vm_runner_pixel_equals(machine, frame, 1, 1u) :
+                frame->data.graphics->height != 2u || !nxvm_machine_test_runtime_support_runner_pixel_equals(machine, frame, 1, 1u) :
             frame->frame.graphics || frame->data.text->text_columns != 1u ||
                 frame->data.text->text_rows != 1u) return LIB_FALSE;
-        visible = character ? vm_runner_pixel_equals(machine, frame, 0, 2u) :
+        visible = character ? nxvm_machine_test_runtime_support_runner_pixel_equals(machine, frame, 0, 2u) :
             frame->data.text->cursor_phase;
-        if (character && !visible && !vm_runner_pixel_equals(machine, frame, 0, 1u)) return LIB_FALSE;
+        if (character && !visible && !nxvm_machine_test_runtime_support_runner_pixel_equals(machine, frame, 0, 1u)) return LIB_FALSE;
         if (!visible || hidden) {
             if ((!hidden || visible) && frame->frame.sequence == sequence) return LIB_FALSE;
             if (!visible) hidden = LIB_TRUE;
@@ -153,10 +153,10 @@ static lib_bool vm_runner_blink_cycle(nxvm_machine *machine,
     return hidden && visible_again;
 }
 
-static lib_bool vm_runner_bound_delivery(nxvm_machine *machine,
-    vm_test_emulator_machine_state_waiter *waiter)
+static lib_bool nxvm_machine_test_runtime_support_runner_bound_delivery(nxvm_machine_runtime_instance *machine,
+    nxvm_machine_test_runtime_support_emulator_machine_state_waiter *waiter)
 {
-    static const vm_runner_port_write graphics[] = {
+    static const nxvm_machine_test_runtime_support_runner_port_write graphics[] = {
         {0x03c4u, 0u}, {0x03c5u, 1u}, {0x03c4u, 1u}, {0x03c5u, 1u},
         {0x03c4u, 0u}, {0x03c5u, 3u},
         {0x03c4u, 4u}, {0x03c5u, 6u},
@@ -172,7 +172,7 @@ static lib_bool vm_runner_bound_delivery(nxvm_machine *machine,
         {0x03d4u, 0x17u}, {0x03d5u, 0xe3u},
         {0x03d4u, 0x18u}, {0x03d5u, 0xffu}
     };
-    static const vm_runner_port_write text[] = {
+    static const nxvm_machine_test_runtime_support_runner_port_write text[] = {
         {0x03d8u, 0x0du}, {0x03c2u, 3u},
         {0x03c4u, 4u}, {0x03c5u, 7u},
         {0x03c4u, 3u}, {0x03c5u, 4u},
@@ -199,55 +199,55 @@ static lib_bool vm_runner_bound_delivery(nxvm_machine *machine,
     lib_u32 run_generation;
 
     emulator_machine_set_state_sink(machine->executor,
-        vm_runner_completed_state, waiter);
+        nxvm_machine_test_runtime_support_runner_completed_state, waiter);
     if (lib_base_sync_event_reset(waiter->event) != LIB_STATUS_OK ||
         !emulator_machine_reset(machine->executor) ||
         lib_base_sync_event_wait(waiter->event, 2000u) != LIB_BASE_SYNC_WAIT_SIGNALED ||
         emulator_machine_state_get(machine->executor) != EMULATOR_MACHINE_PAUSED)
         return LIB_FALSE;
     run_generation = emulator_machine_run_generation(machine->executor);
-    if (kvm_base_publisher_copy_published_frame(&vm_test_publisher,
+    if (kvm_base_publisher_copy_published_frame(&nxvm_machine_test_runtime_support_publisher,
             run_generation, &published) ||
         emulator_machine_debug_acquire(machine->executor, &lease) != LIB_STATUS_OK ||
-        !vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+        !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
             .operation = X86_DEBUG_READ_PORT, .port = 0x03dau, .bytes = 1u
         }, &response)) return LIB_FALSE;
-    sequence = vm_test_publisher.published_frame_sequence;
-    if (!vm_runner_program_ports(machine, &lease, graphics,
+    sequence = nxvm_machine_test_runtime_support_publisher.published_frame_sequence;
+    if (!nxvm_machine_test_runtime_support_runner_program_ports(machine, &lease, graphics,
             sizeof(graphics) / sizeof(graphics[0]))) return LIB_FALSE;
-    if (!vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+    if (!nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
             .operation = X86_DEBUG_WRITE_LINEAR, .address = 0x500u,
             .bytes = 2u, .data = {0xebu, 0xfeu}
-        }, &response) || !vm_runner_debug_execute(machine, &lease,
+        }, &response) || !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease,
             &(x86_debug_request) {.operation = X86_DEBUG_WRITE_REGISTER,
                 .register_id = X86_DEBUG_CS, .address = 0u}, &response) ||
-        !vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+        !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
             .operation = X86_DEBUG_WRITE_REGISTER,
             .register_id = X86_DEBUG_EIP, .address = 0x500u
-        }, &response) || !vm_runner_debug_execute(machine, &lease,
+        }, &response) || !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease,
             &(x86_debug_request) {.operation = X86_DEBUG_WRITE_LINEAR,
                 .address = 0xa0000u, .bytes = 1u, .data = {0x80u}}, &response) ||
-!vm_runner_step_and_pause(machine, waiter, 4u) ||
-        !kvm_base_publisher_copy_published_frame(&vm_test_publisher,
+!nxvm_machine_test_runtime_support_runner_step_and_pause(machine, waiter, 4u) ||
+        !kvm_base_publisher_copy_published_frame(&nxvm_machine_test_runtime_support_publisher,
             run_generation, &published) || !published.frame.graphics ||
         published.data.graphics->width != 320u || published.data.graphics->height != 200u ||
-        !vm_runner_pixel_equals(machine, &published, 0, 15u) || published.frame.sequence != sequence + 1u)
+        !nxvm_machine_test_runtime_support_runner_pixel_equals(machine, &published, 0, 15u) || published.frame.sequence != sequence + 1u)
         return LIB_FALSE;
     sequence = published.frame.sequence;
-    if (!vm_runner_step_and_pause(machine, waiter, 4u) ||
-        vm_test_publisher.published_frame_sequence != sequence ||
-        !kvm_base_publisher_copy_published_frame(&vm_test_publisher,
+    if (!nxvm_machine_test_runtime_support_runner_step_and_pause(machine, waiter, 4u) ||
+        nxvm_machine_test_runtime_support_publisher.published_frame_sequence != sequence ||
+        !kvm_base_publisher_copy_published_frame(&nxvm_machine_test_runtime_support_publisher,
             run_generation, &published) || !published.frame.graphics || published.frame.sequence != sequence)
         return LIB_FALSE;
     if (emulator_machine_debug_acquire(machine->executor, &lease) != LIB_STATUS_OK ||
-        !vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+        !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
             .operation = X86_DEBUG_READ_PORT, .port = 0x03dau, .bytes = 1u
-        }, &response) || !vm_runner_program_ports(machine, &lease, text,
+        }, &response) || !nxvm_machine_test_runtime_support_runner_program_ports(machine, &lease, text,
             sizeof(text) / sizeof(text[0])) ||
-        !vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+        !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
             .operation = X86_DEBUG_WRITE_LINEAR, .address = 0xa0000u + 65u * 32u,
             .bytes = 1u, .data = {0x80u}
-        }, &response) || !vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+        }, &response) || !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
             .operation = X86_DEBUG_WRITE_LINEAR, .address = 0xa0000u + 8192u + 65u * 32u,
             .bytes = 1u, .data = {0x40u}
         }, &response)) return LIB_FALSE;
@@ -255,20 +255,20 @@ static lib_bool vm_runner_bound_delivery(nxvm_machine *machine,
         const lib_u8 first = plane == 0u ? 'A' : 0x17u;
         const lib_u8 last = plane == 0u ? 'A' : 0x2fu;
 
-        if (!vm_runner_program_ports(machine, &lease, (const vm_runner_port_write[]) {
+        if (!nxvm_machine_test_runtime_support_runner_program_ports(machine, &lease, (const nxvm_machine_test_runtime_support_runner_port_write[]) {
                 {0x03c4u, 2u}, {0x03c5u, (lib_u8)(1u << plane)} }, 2u) ||
-            !vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+            !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
                 .operation = X86_DEBUG_WRITE_LINEAR, .address = 0xa0000u,
                 .bytes = 1u, .data = {first}
-            }, &response) || !vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+            }, &response) || !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
                 .operation = X86_DEBUG_WRITE_LINEAR, .address = 0xa0000u + 3920u,
                 .bytes = 1u, .data = {last}
             }, &response)) return LIB_FALSE;
     }
-    if (!kvm_base_publisher_copy_published_frame(&vm_test_publisher,
+    if (!kvm_base_publisher_copy_published_frame(&nxvm_machine_test_runtime_support_publisher,
             run_generation, &published) || !published.frame.graphics || published.frame.sequence != sequence ||
-        !vm_runner_step_and_pause(machine, waiter, 4u) ||
-        !kvm_base_publisher_copy_published_frame(&vm_test_publisher, run_generation, &published) ||
+        !nxvm_machine_test_runtime_support_runner_step_and_pause(machine, waiter, 4u) ||
+        !kvm_base_publisher_copy_published_frame(&nxvm_machine_test_runtime_support_publisher, run_generation, &published) ||
         published.frame.graphics || published.frame.sequence != sequence + 1u ||
         published.data.text->text_columns != 80u || published.data.text->text_rows != 50u ||
         kvm_base_text_symbol(published.data.text->cells[0]) != KVM_TYPES_TEXT_GLYPH_BASE + 'A' ||
@@ -280,32 +280,32 @@ static lib_bool vm_runner_bound_delivery(nxvm_machine *machine,
         return LIB_FALSE;
     sequence = published.frame.sequence;
     if (emulator_machine_debug_acquire(machine->executor, &lease) != LIB_STATUS_OK ||
-        !vm_runner_program_ports(machine, &lease, (const vm_runner_port_write[]) {
+        !nxvm_machine_test_runtime_support_runner_program_ports(machine, &lease, (const nxvm_machine_test_runtime_support_runner_port_write[]) {
             {0x03c4u, 2u}, {0x03c5u, 4u} }, 2u) ||
-        !vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+        !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
             .operation = X86_DEBUG_WRITE_LINEAR, .address = 0xa0000u + 8192u + 65u * 32u,
             .bytes = 1u, .data = {0x20u}
-        }, &response) || !vm_runner_step_and_pause(machine, waiter, 4u) ||
-        !kvm_base_publisher_copy_published_frame(&vm_test_publisher, run_generation, &published) ||
+        }, &response) || !nxvm_machine_test_runtime_support_runner_step_and_pause(machine, waiter, 4u) ||
+        !kvm_base_publisher_copy_published_frame(&nxvm_machine_test_runtime_support_publisher, run_generation, &published) ||
         published.frame.sequence != sequence + 1u ||
         published.data.text->font->secondary[65u * 32u] != 0x20u) return LIB_FALSE;
     sequence = published.frame.sequence;
-    if (!vm_runner_step_and_pause(machine, waiter, 4u) ||
-        vm_test_publisher.published_frame_sequence != sequence)
+    if (!nxvm_machine_test_runtime_support_runner_step_and_pause(machine, waiter, 4u) ||
+        nxvm_machine_test_runtime_support_publisher.published_frame_sequence != sequence)
         return LIB_FALSE;
     if (emulator_machine_debug_acquire(machine->executor, &lease) != LIB_STATUS_OK ||
-        !vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+        !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
             .operation = X86_DEBUG_READ_PORT, .port = 0x03dau, .bytes = 1u
-        }, &response) || !vm_runner_program_ports(machine, &lease,
-            (const vm_runner_port_write[]) {
+        }, &response) || !nxvm_machine_test_runtime_support_runner_program_ports(machine, &lease,
+            (const nxvm_machine_test_runtime_support_runner_port_write[]) {
                 {0x03c4u, 0u}, {0x03c5u, 1u}, {0x03c4u, 1u}, {0x03c5u, 0u},
                 {0x03c4u, 0u}, {0x03c5u, 3u}, {0x03c0u, 0x33u}, {0x03c0u, 8u}
-            }, 8u) || !vm_runner_step_and_pause(machine, waiter, 4u) ||
-        !kvm_base_publisher_copy_published_frame(&vm_test_publisher, run_generation, &published) ||
+            }, 8u) || !nxvm_machine_test_runtime_support_runner_step_and_pause(machine, waiter, 4u) ||
+        !kvm_base_publisher_copy_published_frame(&nxvm_machine_test_runtime_support_publisher, run_generation, &published) ||
         !published.frame.graphics || published.data.graphics->width != 720u ||
-        published.data.graphics->height != 400u || !vm_runner_pixel_equals(machine, &published, 0, 7u) ||
-        !vm_runner_pixel_equals(machine, &published, 1, 1u) ||
-        !vm_runner_pixel_equals(machine, &published, 392u * 720u + 2u, 7u) ||
+        published.data.graphics->height != 400u || !nxvm_machine_test_runtime_support_runner_pixel_equals(machine, &published, 0, 7u) ||
+        !nxvm_machine_test_runtime_support_runner_pixel_equals(machine, &published, 1, 1u) ||
+        !nxvm_machine_test_runtime_support_runner_pixel_equals(machine, &published, 392u * 720u + 2u, 7u) ||
         published.frame.sequence != sequence + 1u) {
         lib_c_fprintf(lib_c_stderr, "RUNNER:PIXEL-TEXT:graphics=%u width=%u height=%u sequence=%u expected=%u first=%u second=%u last=%u\n",
             published.frame.graphics != LIB_NULL, published.data.graphics->width, published.data.graphics->height,
@@ -314,86 +314,86 @@ static lib_bool vm_runner_bound_delivery(nxvm_machine *machine,
         return LIB_FALSE;
     }
     sequence = published.frame.sequence;
-    if (!vm_runner_step_and_pause(machine, waiter, 4u) ||
-        vm_test_publisher.published_frame_sequence != sequence)
+    if (!nxvm_machine_test_runtime_support_runner_step_and_pause(machine, waiter, 4u) ||
+        nxvm_machine_test_runtime_support_publisher.published_frame_sequence != sequence)
         return LIB_FALSE;
     if (emulator_machine_debug_acquire(machine->executor, &lease) != LIB_STATUS_OK ||
-        !vm_runner_debug_execute(machine, &lease, &(x86_debug_request) {
+        !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease, &(x86_debug_request) {
             .operation = X86_DEBUG_READ_PORT, .port = 0x03dau, .bytes = 1u
-        }, &response) || !vm_runner_program_ports(machine, &lease,
-            (const vm_runner_port_write[]) {
+        }, &response) || !nxvm_machine_test_runtime_support_runner_program_ports(machine, &lease,
+            (const nxvm_machine_test_runtime_support_runner_port_write[]) {
                 {0x03c4u, 0u}, {0x03c5u, 1u}, {0x03c4u, 1u}, {0x03c5u, 1u},
                 {0x03c4u, 0u}, {0x03c5u, 3u}, {0x03c0u, 0x33u}, {0x03c0u, 0u},
                 {0x03d4u, 0x14u}, {0x03d5u, 1u}, {0x03c4u, 2u}, {0x03c5u, 2u}
-            }, 12u) || !vm_runner_debug_execute(machine, &lease,
+            }, 12u) || !nxvm_machine_test_runtime_support_runner_debug_execute(machine, &lease,
             &(x86_debug_request) {.operation = X86_DEBUG_WRITE_LINEAR,
                 .address = 0xa0000u, .bytes = 1u, .data = {1u}}, &response) ||
-        !vm_runner_step_and_pause(machine, waiter, 4u) ||
-        !kvm_base_publisher_copy_published_frame(&vm_test_publisher, run_generation, &published) ||
+        !nxvm_machine_test_runtime_support_runner_step_and_pause(machine, waiter, 4u) ||
+        !kvm_base_publisher_copy_published_frame(&nxvm_machine_test_runtime_support_publisher, run_generation, &published) ||
         !published.frame.graphics || published.data.graphics->width != 640u ||
-        published.data.graphics->height != 400u || !vm_runner_pixel_equals(machine, &published, 0, 1u) ||
-        !vm_runner_pixel_equals(machine, &published, 640u, 0u) || published.frame.sequence != sequence + 1u)
+        published.data.graphics->height != 400u || !nxvm_machine_test_runtime_support_runner_pixel_equals(machine, &published, 0, 1u) ||
+        !nxvm_machine_test_runtime_support_runner_pixel_equals(machine, &published, 640u, 0u) || published.frame.sequence != sequence + 1u)
         return LIB_FALSE;
     for (lib_u16 x = 0u; x < 8u; ++x)
-        if (!vm_runner_pixel_equals(machine, &published, 1280u + x, 1u)) return LIB_FALSE;
+        if (!nxvm_machine_test_runtime_support_runner_pixel_equals(machine, &published, 1280u + x, 1u)) return LIB_FALSE;
     sequence = published.frame.sequence;
-    if (!vm_runner_blink_cycle(machine, waiter, &published, run_generation, LIB_FALSE) ||
-        !vm_runner_blink_cycle(machine, waiter, &published, run_generation, LIB_TRUE))
+    if (!nxvm_machine_test_runtime_support_runner_blink_cycle(machine, waiter, &published, run_generation, LIB_FALSE) ||
+        !nxvm_machine_test_runtime_support_runner_blink_cycle(machine, waiter, &published, run_generation, LIB_TRUE))
         return LIB_FALSE;
     sequence = published.frame.sequence;
     if (lib_base_sync_event_reset(waiter->event) != LIB_STATUS_OK ||
         !emulator_machine_reset(machine->executor) ||
         lib_base_sync_event_wait(waiter->event, 2000u) != LIB_BASE_SYNC_WAIT_SIGNALED ||
         emulator_machine_state_get(machine->executor) != EMULATOR_MACHINE_PAUSED ||
-        kvm_base_publisher_copy_published_frame(&vm_test_publisher,
+        kvm_base_publisher_copy_published_frame(&nxvm_machine_test_runtime_support_publisher,
             run_generation, &published) ||
-        kvm_base_publisher_copy_published_frame(&vm_test_publisher,
+        kvm_base_publisher_copy_published_frame(&nxvm_machine_test_runtime_support_publisher,
             emulator_machine_run_generation(machine->executor), &published)) return LIB_FALSE;
-    return vm_test_publisher.published_frame_sequence == sequence;
+    return nxvm_machine_test_runtime_support_publisher.published_frame_sequence == sequence;
 }
 
-lib_i32 test_nxvm_check_runner_display_cadence(test_nxvm_session_factory *create)
+lib_i32 nxvm_machine_test_runtime_support_check_runner_display_cadence(nxvm_machine_test_runtime_support_session_factory *create)
 {
-    nxvm_machine *session = LIB_NULL;
-    vm_test_emulator_machine_state_waiter waiter = {0};
+    nxvm_machine_runtime_instance *session = LIB_NULL;
+    nxvm_machine_test_runtime_support_emulator_machine_state_waiter waiter = {0};
     static kvm_types_window_frame_storage frame;
     lib_bool produced;
     lib_i32 failed = 0;
 
     if (create(LIB_NULL, &session) != LIB_STATUS_OK ||
-        nxvm_machine_set_speed(session, NXVM_MACHINE_SPEED_TURBO) != LIB_STATUS_OK) {
+        nxvm_machine_runtime_set_speed(session, NXVM_MACHINE_RUNTIME_SPEED_TURBO) != LIB_STATUS_OK) {
         failed = 1;
         goto done;
     }
-    if (nxvm_machine_publish_display(session, LIB_TRUE) != LIB_STATUS_OK ||
-        nxvm_machine_copy_emulator_frame(session, &frame, &produced) != LIB_STATUS_OK ||
+    if (nxvm_machine_runtime_publish_display(session, LIB_TRUE) != LIB_STATUS_OK ||
+        nxvm_machine_runtime_copy_emulator_frame(session, &frame, &produced) != LIB_STATUS_OK ||
         produced ||
-        vm_test_emulator_machine_bind(session, &vm_test_publisher) != LIB_STATUS_OK ||
-        vm_test_emulator_machine_state_waiter_initialize(session, &waiter) !=
+        nxvm_machine_test_runtime_support_emulator_machine_bind(session, &nxvm_machine_test_runtime_support_publisher) != LIB_STATUS_OK ||
+        nxvm_machine_test_runtime_support_emulator_machine_state_waiter_initialize(session, &waiter) !=
             LIB_STATUS_OK ||
-        nxvm_machine_resume(session) != LIB_STATUS_OK ||
-        !vm_test_emulator_machine_wait_state(session, &waiter,
+        nxvm_machine_runtime_resume(session) != LIB_STATUS_OK ||
+        !nxvm_machine_test_runtime_support_emulator_machine_wait_state(session, &waiter,
             EMULATOR_MACHINE_RUNNING, 2000u) ||
-        nxvm_machine_request_pause(session) != LIB_STATUS_OK ||
-        !vm_test_emulator_machine_wait_state(session, &waiter,
+        nxvm_machine_runtime_request_pause(session) != LIB_STATUS_OK ||
+        !nxvm_machine_test_runtime_support_emulator_machine_wait_state(session, &waiter,
             EMULATOR_MACHINE_PAUSED, 2000u) ||
-        nxvm_machine_resume(session) != LIB_STATUS_OK ||
-        !vm_test_emulator_machine_wait_state(session, &waiter,
+        nxvm_machine_runtime_resume(session) != LIB_STATUS_OK ||
+        !nxvm_machine_test_runtime_support_emulator_machine_wait_state(session, &waiter,
             EMULATOR_MACHINE_RUNNING, 2000u) ||
-        nxvm_machine_request_pause(session) != LIB_STATUS_OK ||
-        !vm_test_emulator_machine_wait_state(session, &waiter,
+        nxvm_machine_runtime_request_pause(session) != LIB_STATUS_OK ||
+        !nxvm_machine_test_runtime_support_emulator_machine_wait_state(session, &waiter,
             EMULATOR_MACHINE_PAUSED, 2000u)) {
         failed = 1;
         goto done;
     }
-    failed |= !vm_runner_bound_delivery(session, &waiter);
+    failed |= !nxvm_machine_test_runtime_support_runner_bound_delivery(session, &waiter);
 done:
-    nxvm_machine_stop(session);
-    failed |= !vm_test_emulator_machine_wait_state(session, &waiter,
+    nxvm_machine_runtime_stop(session);
+    failed |= !nxvm_machine_test_runtime_support_emulator_machine_wait_state(session, &waiter,
         EMULATOR_MACHINE_STOPPED, 2000u);
-    vm_test_emulator_machine_unbind(session, &vm_test_publisher);
-    vm_test_emulator_machine_state_waiter_finalize(&waiter);
-    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    nxvm_machine_test_runtime_support_emulator_machine_unbind(session, &nxvm_machine_test_runtime_support_publisher);
+    nxvm_machine_test_runtime_support_emulator_machine_state_waiter_finalize(&waiter);
+    failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     if (failed) return 1;
     lib_c_printf("RUNNER-CADENCE:OK\nCOMPOSITION-RUNNER-CADENCE:OK\n");
     return 0;

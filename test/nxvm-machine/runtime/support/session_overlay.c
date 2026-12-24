@@ -2,7 +2,7 @@
 #include "session_checks_interface.h"
 #include "nxvm-machine/runtime/machine_private.h"
 
-lib_status test_nxvm_session_overlay_read(const nxvm_machine *machine,
+lib_status nxvm_machine_test_runtime_support_session_overlay_read(const nxvm_machine_runtime_instance *machine,
     nxvm_board_media_id id, void **out_bytes, lib_size *out_count)
 {
     nxvm_board_media_info info;
@@ -30,7 +30,7 @@ lib_status test_nxvm_session_overlay_read(const nxvm_machine *machine,
     return LIB_STATUS_OK;
 }
 
-lib_status test_nxvm_session_overlay_write(nxvm_machine *machine,
+lib_status nxvm_machine_test_runtime_support_session_overlay_write(nxvm_machine_runtime_instance *machine,
     nxvm_board_media_id id, const void *bytes, lib_size byte_count)
 {
     nxvm_board_media_result result;

@@ -8,18 +8,18 @@
 #include "nxvm-machine/runtime/waiting.h"
 #include "session_cases_interface.h"
 
-static lib_i32 verify_ratio_compare(void)
+static lib_i32 nxvm_machine_test_runtime_support_verify_ratio_compare(void)
 {
-    return nxvm_machine_pacing_ratio_compare(1u, 2u, 2u, 3u) >= 0 ||
-        nxvm_machine_pacing_ratio_compare(2u, 3u, 1u, 2u) <= 0 ||
-        nxvm_machine_pacing_ratio_compare(7u, 11u, 14u, 22u) != 0 ||
-        nxvm_machine_pacing_ratio_compare(LIB_UINT64_MAX - 1u, LIB_UINT64_MAX,
+    return nxvm_machine_runtime_pacing_ratio_compare(1u, 2u, 2u, 3u) >= 0 ||
+        nxvm_machine_runtime_pacing_ratio_compare(2u, 3u, 1u, 2u) <= 0 ||
+        nxvm_machine_runtime_pacing_ratio_compare(7u, 11u, 14u, 22u) != 0 ||
+        nxvm_machine_runtime_pacing_ratio_compare(LIB_UINT64_MAX - 1u, LIB_UINT64_MAX,
             LIB_UINT64_MAX - 2u, LIB_UINT64_MAX - 1u) <= 0 ||
-        nxvm_machine_pacing_ratio_compare(LIB_UINT64_MAX - 2u, LIB_UINT64_MAX - 1u,
+        nxvm_machine_runtime_pacing_ratio_compare(LIB_UINT64_MAX - 2u, LIB_UINT64_MAX - 1u,
             LIB_UINT64_MAX - 1u, LIB_UINT64_MAX) >= 0;
 }
 
-static lib_i32 verify_wait_speed(nxvm_machine *session, nxvm_machine_speed speed)
+static lib_i32 nxvm_machine_test_runtime_support_verify_wait_speed(nxvm_machine_runtime_instance *session, nxvm_machine_runtime_speed speed)
 {
     const x86_core_machine_run_result waiting = {
         .reason = X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT
@@ -29,7 +29,7 @@ static lib_i32 verify_wait_speed(nxvm_machine *session, nxvm_machine_speed speed
     x86_core_machine_time_observation observation;
     lib_bool advanced = LIB_FALSE;
 
-    if (nxvm_machine_set_speed(session, speed) != LIB_STATUS_OK ||
+    if (nxvm_machine_runtime_set_speed(session, speed) != LIB_STATUS_OK ||
         x86_core_machine_get_elapsed_ticks(session->x86_core_machine, &before) != LIB_STATUS_OK) {
         return 1;
     }
@@ -45,23 +45,23 @@ static lib_i32 verify_wait_speed(nxvm_machine *session, nxvm_machine_speed speed
     if (x86_core_machine_get_elapsed_ticks(session->x86_core_machine, &before) != LIB_STATUS_OK) {
         return 1;
     }
-    nxvm_machine_executor_state_start(&session->control.state);
-    if (nxvm_machine_waiting_advance(session, &waiting, &advanced) != LIB_STATUS_OK ||
+    nxvm_machine_runtime_executor_state_start(&session->control.state);
+    if (nxvm_machine_runtime_waiting_advance(session, &waiting, &advanced) != LIB_STATUS_OK ||
         !advanced || x86_core_machine_get_elapsed_ticks(session->x86_core_machine, &after) !=
             LIB_STATUS_OK || after <= before) {
-        nxvm_machine_executor_state_stop(&session->control.state);
+        nxvm_machine_runtime_executor_state_stop(&session->control.state);
         return 1;
     }
-    if (nxvm_machine_set_speed(session, NXVM_MACHINE_SPEED_STANDARD) != LIB_STATUS_INVALID_STATE) {
-        nxvm_machine_executor_state_stop(&session->control.state);
+    if (nxvm_machine_runtime_set_speed(session, NXVM_MACHINE_RUNTIME_SPEED_STANDARD) != LIB_STATUS_INVALID_STATE) {
+        nxvm_machine_runtime_executor_state_stop(&session->control.state);
         return 1;
     }
-    nxvm_machine_executor_state_stop(&session->control.state);
+    nxvm_machine_runtime_executor_state_stop(&session->control.state);
     /* Stop may arrive after the runner's active check but before HLT service.
      * Cancellation must neither advance guest time nor become a fault. */
     before = after;
     advanced = 1;
-    if (nxvm_machine_waiting_advance(session, &waiting, &advanced) != LIB_STATUS_OK ||
+    if (nxvm_machine_runtime_waiting_advance(session, &waiting, &advanced) != LIB_STATUS_OK ||
         advanced || x86_core_machine_get_elapsed_ticks(session->x86_core_machine, &after) !=
             LIB_STATUS_OK || after != before) {
         lib_c_printf("Stopped HLT service must succeed without advancing time\n");
@@ -70,22 +70,22 @@ static lib_i32 verify_wait_speed(nxvm_machine *session, nxvm_machine_speed speed
     return 0;
 }
 
-lib_i32 test_nxvm_check_machine_speed_policy(test_nxvm_session_factory *create)
+lib_i32 nxvm_machine_test_runtime_support_check_machine_speed_policy(nxvm_machine_test_runtime_support_session_factory *create)
 {
-    nxvm_machine *default_session = LIB_NULL;
-    nxvm_machine_speed speed;
+    nxvm_machine_runtime_instance *default_session = LIB_NULL;
+    nxvm_machine_runtime_speed speed;
     lib_i32 failed = 0;
 
     if (create(LIB_NULL, &default_session) != LIB_STATUS_OK) {
-        nxvm_machine_destroy(default_session);
+        nxvm_machine_runtime_destroy(default_session);
         return 1;
     }
-    failed |= nxvm_machine_get_speed(default_session, &speed) != LIB_STATUS_OK ||
-        speed != NXVM_MACHINE_SPEED_STANDARD;
-    failed |= verify_ratio_compare();
-    failed |= verify_wait_speed(default_session, NXVM_MACHINE_SPEED_STANDARD);
-    failed |= verify_wait_speed(default_session, NXVM_MACHINE_SPEED_TURBO);
-    failed |= nxvm_machine_destroy(default_session) != LIB_STATUS_OK;
+    failed |= nxvm_machine_runtime_get_speed(default_session, &speed) != LIB_STATUS_OK ||
+        speed != NXVM_MACHINE_RUNTIME_SPEED_STANDARD;
+    failed |= nxvm_machine_test_runtime_support_verify_ratio_compare();
+    failed |= nxvm_machine_test_runtime_support_verify_wait_speed(default_session, NXVM_MACHINE_RUNTIME_SPEED_STANDARD);
+    failed |= nxvm_machine_test_runtime_support_verify_wait_speed(default_session, NXVM_MACHINE_RUNTIME_SPEED_TURBO);
+    failed |= nxvm_machine_runtime_destroy(default_session) != LIB_STATUS_OK;
     if (failed) return 1;
     lib_c_printf("SESSION-SPEED-POLICY:OK\n");
     return 0;

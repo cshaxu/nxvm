@@ -9,11 +9,11 @@
 #include "nxvm-machine/runtime/control.h"
 #include "nxvm-machine/runtime/fault.h"
 
-lib_status nxvm_machine_get_information(const nxvm_machine *session,
-    nxvm_machine_information *out_information)
+lib_status nxvm_machine_runtime_get_information(const nxvm_machine_runtime_instance *session,
+    nxvm_machine_runtime_information *out_information)
 {
     x86_core_cpu_profile cpu_profile;
-    const nxvm_machine_fault_outcome *fault;
+    const nxvm_machine_runtime_fault_outcome *fault;
     lib_size memory_bytes = 0u;
     lib_status status;
 
@@ -38,22 +38,22 @@ lib_status nxvm_machine_get_information(const nxvm_machine *session,
         session->construction.core_config.fpu_profile;
     out_information->memory_bytes = memory_bytes;
     if (session->construction.floppy_slot_count != 0u) {
-        out_information->floppy_image_bytes = nxvm_machine_fdd_image_size(
+        out_information->floppy_image_bytes = nxvm_machine_media_fdd_image_size(
             session->floppy[0u]);
-        out_information->floppy_media_inserted = nxvm_machine_fdd_has_media(
+        out_information->floppy_media_inserted = nxvm_machine_media_fdd_has_media(
             session->floppy[0u]);
     }
     out_information->fixed_disk_present = session->construction.hdc_present;
     if (session->construction.hdc_present) {
-        out_information->fixed_disk_cylinders = nxvm_machine_hdd_cylinders(
+        out_information->fixed_disk_cylinders = nxvm_machine_media_hdd_cylinders(
             session->fixed_disk[0u]);
-        out_information->fixed_disk_image_bytes = nxvm_machine_hdd_image_size(
+        out_information->fixed_disk_image_bytes = nxvm_machine_media_hdd_image_size(
             session->fixed_disk[0u]);
-        out_information->fixed_disk_media_connected = nxvm_machine_hdd_has_media(
+        out_information->fixed_disk_media_connected = nxvm_machine_media_hdd_has_media(
             session->fixed_disk[0u]);
     }
     out_information->external_firmware = session->construction.firmware_provider != LIB_NULL;
-    out_information->active = nxvm_machine_executor_state_is_active(
+    out_information->active = nxvm_machine_runtime_executor_state_is_active(
         &session->control.state);
     fault = &session->fault_outcome;
     out_information->fault_valid = fault->valid;

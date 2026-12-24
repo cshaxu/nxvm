@@ -15,11 +15,11 @@
 #include "nxvm-hardware/adapter/keyboard_mapper_interface.h"
 #include "nxvm-hardware/adapter/mouse_mapper_interface.h"
 
-static lib_status nxvm_machine_insert_floppy_at(nxvm_machine *session, lib_size slot,
+static lib_status nxvm_machine_runtime_insert_floppy_at(nxvm_machine_runtime_instance *session, lib_size slot,
     const char *path, lib_storage_medium_mode mode);
-static lib_status nxvm_machine_remove_fdd_direct(nxvm_machine *session);
+static lib_status nxvm_machine_runtime_remove_fdd_direct(nxvm_machine_runtime_instance *session);
 
-static lib_status nxvm_machine_deliver_key(nxvm_machine *session,
+static lib_status nxvm_machine_runtime_deliver_key(nxvm_machine_runtime_instance *session,
     const kvm_types_input_event *event)
 {
     nxvm_adapter_keyboard_sequence sequence;
@@ -34,7 +34,7 @@ static lib_status nxvm_machine_deliver_key(nxvm_machine *session,
         sequence.bytes, sequence.count);
 }
 
-static lib_status nxvm_machine_deliver_mouse(nxvm_machine *session,
+static lib_status nxvm_machine_runtime_deliver_mouse(nxvm_machine_runtime_instance *session,
     lib_i16 delta_x, lib_i16 delta_y, lib_u8 buttons)
 {
     nxvm_adapter_mouse_report report;
@@ -46,7 +46,7 @@ static lib_status nxvm_machine_deliver_mouse(nxvm_machine *session,
         report.delta_x, report.delta_y, report.buttons);
 }
 
-lib_status nxvm_machine_deliver_emulator_input(nxvm_machine *session,
+lib_status nxvm_machine_runtime_deliver_emulator_input(nxvm_machine_runtime_instance *session,
     const kvm_types_input_event *event)
 {
     if (event == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -55,14 +55,14 @@ lib_status nxvm_machine_deliver_emulator_input(nxvm_machine *session,
         session->construction.profile.handle_input != LIB_NULL &&
         session->construction.profile.handle_input(session->construction.profile.context, event))
         return LIB_STATUS_OK;
-    if (event->type == KVM_TYPES_EVENT_KEY) return nxvm_machine_deliver_key(session, event);
-    if (event->type == KVM_TYPES_EVENT_MOUSE) return nxvm_machine_deliver_mouse(session,
+    if (event->type == KVM_TYPES_EVENT_KEY) return nxvm_machine_runtime_deliver_key(session, event);
+    if (event->type == KVM_TYPES_EVENT_MOUSE) return nxvm_machine_runtime_deliver_mouse(session,
         event->data.mouse.delta_x, event->data.mouse.delta_y,
         event->data.mouse.buttons);
     return LIB_STATUS_UNSUPPORTED;
 }
 
-lib_status nxvm_machine_copy_emulator_frame(nxvm_machine *machine,
+lib_status nxvm_machine_runtime_copy_emulator_frame(nxvm_machine_runtime_instance *machine,
     kvm_types_window_frame_storage *frame, lib_bool *produced)
 {
     lib_status status;
@@ -70,7 +70,7 @@ lib_status nxvm_machine_copy_emulator_frame(nxvm_machine *machine,
     if (machine == LIB_NULL || frame == LIB_NULL || produced == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     *produced = LIB_FALSE;
-    status = nxvm_machine_publish_display(machine, LIB_FALSE);
+    status = nxvm_machine_runtime_publish_display(machine, LIB_FALSE);
     if (status != LIB_STATUS_OK) return status;
     if (!machine->display_frame_pending) {
         return LIB_STATUS_OK;
@@ -83,7 +83,7 @@ lib_status nxvm_machine_copy_emulator_frame(nxvm_machine *machine,
     return LIB_STATUS_OK;
 }
 
-static lib_status nxvm_machine_copy_path(char *destination, lib_size capacity,
+static lib_status nxvm_machine_runtime_copy_path(char *destination, lib_size capacity,
     const char *source)
 {
     lib_size length;
@@ -97,7 +97,7 @@ static lib_status nxvm_machine_copy_path(char *destination, lib_size capacity,
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_apply_cmos_seed(const nxvm_machine *session,
+lib_status nxvm_machine_runtime_apply_cmos_seed(const nxvm_machine_runtime_instance *session,
     nxvm_board_plan_topology *topology)
 {
     lib_size index;
@@ -105,11 +105,11 @@ lib_status nxvm_machine_apply_cmos_seed(const nxvm_machine *session,
     if (session == LIB_NULL || topology == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (!session->construction.cmos_seed_present) return LIB_STATUS_OK;
     if (!topology->rtc_cmos_present) return LIB_STATUS_INVALID_STATE;
-    if (session->construction.cmos_seed_bytes != NXVM_MACHINE_CMOS_SEED_BYTES &&
-        session->construction.cmos_seed_bytes != NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES) {
+    if (session->construction.cmos_seed_bytes != NXVM_MACHINE_RUNTIME_CMOS_SEED_BYTES &&
+        session->construction.cmos_seed_bytes != NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES) {
         return LIB_STATUS_INVALID_STATE;
     }
-    if (session->construction.cmos_seed_bytes == NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES &&
+    if (session->construction.cmos_seed_bytes == NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES &&
         !topology->rtc_cmos.extended_registers) {
         return LIB_STATUS_INVALID_STATE;
     }
@@ -125,8 +125,8 @@ lib_status nxvm_machine_apply_cmos_seed(const nxvm_machine *session,
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_get_speed(const nxvm_machine *session,
-    nxvm_machine_speed *out_speed)
+lib_status nxvm_machine_runtime_get_speed(const nxvm_machine_runtime_instance *session,
+    nxvm_machine_runtime_speed *out_speed)
 {
     if (session == LIB_NULL || !session->active || out_speed == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -135,18 +135,18 @@ lib_status nxvm_machine_get_speed(const nxvm_machine *session,
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_set_speed(nxvm_machine *session, nxvm_machine_speed speed)
+lib_status nxvm_machine_runtime_set_speed(nxvm_machine_runtime_instance *session, nxvm_machine_runtime_speed speed)
 {
     if (session == LIB_NULL || !session->active ||
-        (speed != NXVM_MACHINE_SPEED_STANDARD && speed != NXVM_MACHINE_SPEED_TURBO)) {
+        (speed != NXVM_MACHINE_RUNTIME_SPEED_STANDARD && speed != NXVM_MACHINE_RUNTIME_SPEED_TURBO)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (nxvm_machine_control_is_running(&session->control)) return LIB_STATUS_INVALID_STATE;
+    if (nxvm_machine_runtime_control_is_running(&session->control)) return LIB_STATUS_INVALID_STATE;
     session->speed = speed;
     return LIB_STATUS_OK;
 }
 
-static lib_status nxvm_machine_insert_floppy_at(nxvm_machine *session, lib_size slot,
+static lib_status nxvm_machine_runtime_insert_floppy_at(nxvm_machine_runtime_instance *session, lib_size slot,
     const char *path, lib_storage_medium_mode mode)
 {
     char candidate[sizeof(session->floppy_image_path[0])];
@@ -154,48 +154,48 @@ static lib_status nxvm_machine_insert_floppy_at(nxvm_machine *session, lib_size 
 
     if (session == LIB_NULL || slot >= session->construction.floppy_slot_count)
         return LIB_STATUS_INVALID_ARGUMENT;
-    if (nxvm_machine_control_is_running(&session->control)) return LIB_STATUS_INVALID_STATE;
-    status = nxvm_machine_copy_path(candidate, sizeof(candidate), path);
+    if (nxvm_machine_runtime_control_is_running(&session->control)) return LIB_STATUS_INVALID_STATE;
+    status = nxvm_machine_runtime_copy_path(candidate, sizeof(candidate), path);
     if (status == LIB_STATUS_OK)
-        status = nxvm_machine_fdd_insert_for(session->floppy[slot], candidate, mode);
+        status = nxvm_machine_media_fdd_insert_for(session->floppy[slot], candidate, mode);
     if (status != LIB_STATUS_OK) return status;
     lib_memory_copy(session->floppy_image_path[slot], candidate,
         lib_text_length(candidate) + 1u);
     return LIB_STATUS_OK;
 }
 
-static lib_status nxvm_machine_remove_fdd_direct(nxvm_machine *session)
+static lib_status nxvm_machine_runtime_remove_fdd_direct(nxvm_machine_runtime_instance *session)
 {
     lib_status status;
 
     if (session == LIB_NULL || session->construction.floppy_slot_count == 0u)
         return LIB_STATUS_INVALID_ARGUMENT;
-    if (nxvm_machine_control_is_running(&session->control)) return LIB_STATUS_INVALID_STATE;
-    status = nxvm_machine_fdd_remove_for(session->floppy[0u]);
+    if (nxvm_machine_runtime_control_is_running(&session->control)) return LIB_STATUS_INVALID_STATE;
+    status = nxvm_machine_media_fdd_remove_for(session->floppy[0u]);
     if (status == LIB_STATUS_OK) session->floppy_image_path[0u][0] = '\0';
     return status;
 }
 
-lib_status nxvm_machine_set_emulator_media(nxvm_machine *session, const char *path,
+lib_status nxvm_machine_runtime_set_emulator_media(nxvm_machine_runtime_instance *session, const char *path,
     lib_storage_medium_mode mode)
 {
     if (session == LIB_NULL || !session->active) return LIB_STATUS_INVALID_STATE;
     if (session->construction.floppy_slot_count == 0u) return LIB_STATUS_UNSUPPORTED;
     if (path != LIB_NULL && path[0] != '\0')
-        return nxvm_machine_insert_floppy_at(session, 0u, path, mode);
-    return nxvm_machine_remove_fdd_direct(session);
+        return nxvm_machine_runtime_insert_floppy_at(session, 0u, path, mode);
+    return nxvm_machine_runtime_remove_fdd_direct(session);
 }
 
-lib_i32 nxvm_machine_insert_fdd(nxvm_machine *session, const char *path)
+lib_i32 nxvm_machine_runtime_insert_fdd(nxvm_machine_runtime_instance *session, const char *path)
 { return session != LIB_NULL && session->executor != LIB_NULL &&
     emulator_machine_set_removable_media(session->executor, path,
         LIB_STORAGE_MEDIUM_OVERLAY) ? 0 : -1; }
 
-lib_i32 nxvm_machine_eject_fdd(nxvm_machine *session)
+lib_i32 nxvm_machine_runtime_eject_fdd(nxvm_machine_runtime_instance *session)
 { return session != LIB_NULL && session->executor != LIB_NULL &&
     emulator_machine_set_removable_media(session->executor, LIB_NULL,
         LIB_STORAGE_MEDIUM_OVERLAY) ? 0 : -1; }
-static lib_status nxvm_machine_insert_hdd_at_startup(nxvm_machine *session,
+static lib_status nxvm_machine_runtime_insert_hdd_at_startup(nxvm_machine_runtime_instance *session,
     lib_size slot, const char *path, lib_storage_medium_mode mode)
 {
     char candidate[sizeof(session->fixed_disk_image_path[0u])];
@@ -203,12 +203,12 @@ static lib_status nxvm_machine_insert_hdd_at_startup(nxvm_machine *session,
 
     if (session == LIB_NULL || slot >= session->construction.fixed_disk_slot_count)
         return LIB_STATUS_INVALID_ARGUMENT;
-    status = nxvm_machine_copy_path(candidate, sizeof(candidate), path);
+    status = nxvm_machine_runtime_copy_path(candidate, sizeof(candidate), path);
     if (status == LIB_STATUS_OK)
-        status = nxvm_machine_hdd_insert(session->fixed_disk[slot], candidate, mode);
+        status = nxvm_machine_media_hdd_insert(session->fixed_disk[slot], candidate, mode);
     if (status != LIB_STATUS_OK) return status;
     if (slot == 0u && session->construction.fixed_geometry) {
-        status = nxvm_machine_hdd_set_geometry(session->fixed_disk[slot],
+        status = nxvm_machine_media_hdd_set_geometry(session->fixed_disk[slot],
             session->construction.cylinders, session->construction.heads,
             session->construction.sectors);
         if (status != LIB_STATUS_OK) return status;
@@ -217,7 +217,7 @@ static lib_status nxvm_machine_insert_hdd_at_startup(nxvm_machine *session,
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_storage_initialize(nxvm_machine *machine)
+lib_status nxvm_machine_runtime_storage_initialize(nxvm_machine_runtime_instance *machine)
 {
     nxvm_board_plan_topology topology = {0};
     lib_status status;
@@ -242,10 +242,10 @@ lib_status nxvm_machine_storage_initialize(nxvm_machine *machine)
             machine->construction.display_snapshot_provider);
         nxvm_board_display_provider_slot_freeze(machine->display_provider);
     } else {
-        nxvm_machine_bind_display(machine);
+        nxvm_machine_runtime_bind_display(machine);
     }
     topology = machine->construction.topology;
-    status = nxvm_machine_apply_cmos_seed(machine, &topology);
+    status = nxvm_machine_runtime_apply_cmos_seed(machine, &topology);
     if (status != LIB_STATUS_OK) goto fail;
     topology.display.text_glyphs = machine->construction.text_glyphs;
     status = nxvm_board_plan_set_topology(machine->nxvm_board_plan, &topology);
@@ -278,11 +278,11 @@ lib_status nxvm_machine_storage_initialize(nxvm_machine *machine)
     return LIB_STATUS_OK;
 
 fail:
-    nxvm_machine_storage_finalize(machine);
+    nxvm_machine_runtime_storage_finalize(machine);
     return status;
 }
 
-lib_status nxvm_machine_storage_finalize(nxvm_machine *machine)
+lib_status nxvm_machine_runtime_storage_finalize(nxvm_machine_runtime_instance *machine)
 {
     if (machine == LIB_NULL) return LIB_STATUS_OK;
     lib_status status = x86_core_machine_destroy(machine->x86_core_machine);
@@ -291,7 +291,7 @@ lib_status nxvm_machine_storage_finalize(nxvm_machine *machine)
     if (machine->nxvm_board_plan != LIB_NULL &&
         machine->construction.profile.notify != LIB_NULL)
         machine->construction.profile.notify(machine->construction.profile.context,
-            NXVM_MACHINE_PROFILE_BOARD_DETACHED);
+            NXVM_MACHINE_RUNTIME_PROFILE_BOARD_DETACHED);
     machine->board = LIB_NULL;
     nxvm_board_display_provider_slot_destroy(machine->display_provider);
     machine->display_provider = LIB_NULL;
@@ -302,16 +302,16 @@ lib_status nxvm_machine_storage_finalize(nxvm_machine *machine)
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_create(const nxvm_machine_config *config,
-    const nxvm_machine_construction *construction, nxvm_machine **out_session)
+lib_status nxvm_machine_runtime_create(const nxvm_machine_runtime_config *config,
+    const nxvm_machine_runtime_construction *construction, nxvm_machine_runtime_instance **out_session)
 {
-    nxvm_machine *session;
+    nxvm_machine_runtime_instance *session;
     lib_status status;
 
     if (out_session == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_session = LIB_NULL;
     if (config == LIB_NULL || construction == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    session = (nxvm_machine *)lib_allocate_zero(1u, sizeof(*session));
+    session = (nxvm_machine_runtime_instance *)lib_allocate_zero(1u, sizeof(*session));
     if (session == LIB_NULL) {
         if (construction->profile.release != LIB_NULL)
             construction->profile.release(construction->profile.context);
@@ -319,8 +319,8 @@ lib_status nxvm_machine_create(const nxvm_machine_config *config,
     }
     session->construction = *construction;
     status = LIB_STATUS_INVALID_ARGUMENT;
-    if (construction->floppy_slot_count > NXVM_MACHINE_FLOPPY_SLOT_COUNT ||
-        construction->fixed_disk_slot_count > NXVM_MACHINE_FIXED_DISK_SLOT_COUNT ||
+    if (construction->floppy_slot_count > NXVM_MACHINE_RUNTIME_FLOPPY_SLOT_COUNT ||
+        construction->fixed_disk_slot_count > NXVM_MACHINE_RUNTIME_FIXED_DISK_SLOT_COUNT ||
         (construction->hdc_present != (construction->fixed_disk_slot_count != 0u)) ||
         (construction->floppy_slot_count != 0u &&
          nxvm_board_floppy_geometry_get(construction->media_kind) == LIB_NULL) ||
@@ -332,37 +332,37 @@ lib_status nxvm_machine_create(const nxvm_machine_config *config,
         (config->fixed_disk_image[0u] != LIB_NULL && construction->fixed_disk_slot_count == 0u) ||
         (config->fixed_disk_image[1u] != LIB_NULL && construction->fixed_disk_slot_count < 2u)) goto fail;
     if (construction->fixed_disk_slot_count == 0u && config->create_hdd_cylinders != 0u) goto fail;
-    status = nxvm_machine_initialize(session);
+    status = nxvm_machine_runtime_initialize(session);
     if (status != LIB_STATUS_OK) goto fail;
     for (lib_size slot = 0u; slot < construction->floppy_slot_count; ++slot) {
         if (config->floppy_image[slot] == LIB_NULL) continue;
-        status = nxvm_machine_insert_floppy_at(session, slot,
+        status = nxvm_machine_runtime_insert_floppy_at(session, slot,
             config->floppy_image[slot], config->floppy_mode[slot]);
         if (status != LIB_STATUS_OK) goto fail;
     }
     for (lib_size slot = 0u; slot < construction->fixed_disk_slot_count; ++slot) {
         if (config->fixed_disk_image[slot] == LIB_NULL) continue;
-        status = nxvm_machine_insert_hdd_at_startup(session, slot,
+        status = nxvm_machine_runtime_insert_hdd_at_startup(session, slot,
             config->fixed_disk_image[slot], config->fixed_disk_mode[slot]);
         if (status != LIB_STATUS_OK) goto fail;
     }
     if (config->create_fdd && construction->floppy_slot_count != 0u)
-        nxvm_machine_fdd_create_for(session->floppy[0u]);
+        nxvm_machine_media_fdd_create_for(session->floppy[0u]);
     if (construction->fixed_disk_slot_count != 0u && config->create_hdd_cylinders != 0u) {
-        status = nxvm_machine_hdd_create(session->fixed_disk[0u], config->create_hdd_cylinders);
+        status = nxvm_machine_media_hdd_create(session->fixed_disk[0u], config->create_hdd_cylinders);
         if (status != LIB_STATUS_OK) goto fail;
     }
-    status = nxvm_machine_reset(session);
+    status = nxvm_machine_runtime_reset(session);
     if (status != LIB_STATUS_OK) goto fail;
     *out_session = session;
     return LIB_STATUS_OK;
 
 fail:
-    nxvm_machine_destroy(session);
+    nxvm_machine_runtime_destroy(session);
     return status;
 }
 
-lib_status nxvm_machine_reconfigure_memory(nxvm_machine *session,
+lib_status nxvm_machine_runtime_reconfigure_memory(nxvm_machine_runtime_instance *session,
     lib_size memory_bytes)
 {
     lib_status status;
@@ -374,14 +374,14 @@ lib_status nxvm_machine_reconfigure_memory(nxvm_machine *session,
     }
     status = x86_core_machine_reconfigure_memory(session->x86_core_machine, memory_bytes);
     if (status != LIB_STATUS_OK) return status;
-    nxvm_machine_debug_reset(&session->debug);
-    return nxvm_machine_publish_display(session, LIB_TRUE);
+    nxvm_machine_runtime_debug_reset(&session->debug);
+    return nxvm_machine_runtime_publish_display(session, LIB_TRUE);
 }
 
-lib_status nxvm_machine_destroy(nxvm_machine *session)
+lib_status nxvm_machine_runtime_destroy(nxvm_machine_runtime_instance *session)
 {
     if (session == LIB_NULL) return LIB_STATUS_OK;
-    lib_status status = nxvm_machine_finalize(session);
+    lib_status status = nxvm_machine_runtime_finalize(session);
     if (status != LIB_STATUS_OK) return status;
     if (session->construction.profile.release != LIB_NULL)
         session->construction.profile.release(session->construction.profile.context);
@@ -389,10 +389,10 @@ lib_status nxvm_machine_destroy(nxvm_machine *session)
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_capture_cmos(nxvm_machine *session,
+lib_status nxvm_machine_runtime_capture_cmos(nxvm_machine_runtime_instance *session,
     lib_u8 *bytes, lib_size byte_count)
 {
-    lib_u8 image[NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES] = {0};
+    lib_u8 image[NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES] = {0};
     lib_status status;
     lib_size expected;
 
@@ -401,7 +401,7 @@ lib_status nxvm_machine_capture_cmos(nxvm_machine *session,
         !session->construction.topology.rtc_cmos_present)
         return LIB_STATUS_INVALID_STATE;
     expected = session->construction.topology.rtc_cmos.extended_registers ?
-        NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES : NXVM_MACHINE_CMOS_SEED_BYTES;
+        NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES : NXVM_MACHINE_RUNTIME_CMOS_SEED_BYTES;
     if (byte_count != expected) return LIB_STATUS_INVALID_ARGUMENT;
     status = nxvm_board_capture_cmos(session->board, image + 0x0eu,
         expected - 0x0eu);
@@ -409,7 +409,7 @@ lib_status nxvm_machine_capture_cmos(nxvm_machine *session,
     return status;
 }
 
-lib_status nxvm_machine_capture_rtc(nxvm_machine *session,
+lib_status nxvm_machine_runtime_capture_rtc(nxvm_machine_runtime_instance *session,
     lib_u8 *bytes, lib_size byte_count)
 {
     if (session == LIB_NULL || bytes == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -419,8 +419,8 @@ lib_status nxvm_machine_capture_rtc(nxvm_machine *session,
     return nxvm_board_capture_rtc(session->board, bytes, byte_count);
 }
 
-lib_status nxvm_machine_get_reset_vector(const nxvm_machine *session,
-    nxvm_machine_reset_vector *out_vector)
+lib_status nxvm_machine_runtime_get_reset_vector(const nxvm_machine_runtime_instance *session,
+    nxvm_machine_runtime_reset_vector *out_vector)
 {
     x86_core_machine_observation observation;
     lib_status status;

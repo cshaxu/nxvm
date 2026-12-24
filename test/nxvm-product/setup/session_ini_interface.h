@@ -15,7 +15,7 @@ typedef lib_status (*nxvm_product_test_setup_ini_session_overlay_transform)(
 
 struct nxvm_product_test_setup_ini_session {
     nxvm_product_composition_request request;
-    nxvm_machine *session;
+    nxvm_machine_runtime_instance *session;
     emulator_machine *emulator_machine;
     lib_atomic_u32 paused_count;
     nxvm_product_test_setup_ini_session_overlay_transform transform;

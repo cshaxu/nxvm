@@ -4,20 +4,20 @@
 #include "lib/types/memory_interface.h"
 #include "nxvm-machine/media/fdd.h"
 
-static lib_bool nxvm_machine_fdd_geometry_is_valid(
+static lib_bool nxvm_machine_media_fdd_geometry_is_valid(
     const nxvm_board_media_geometry *geometry);
 
-lib_status nxvm_machine_fdd_allocate(const nxvm_board_media_geometry *geometry,
-    t_fdd **out_fdd)
+lib_status nxvm_machine_media_fdd_allocate(const nxvm_board_media_geometry *geometry,
+    nxvm_machine_media_fdd **out_fdd)
 {
-    t_fdd *candidate;
+    nxvm_machine_media_fdd *candidate;
 
     if (out_fdd == LIB_NULL || *out_fdd != LIB_NULL ||
-        !nxvm_machine_fdd_geometry_is_valid(geometry))
+        !nxvm_machine_media_fdd_geometry_is_valid(geometry))
         return LIB_STATUS_INVALID_ARGUMENT;
     candidate = lib_allocate_zero(1u, sizeof(*candidate));
     if (candidate == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    lib_status status = nxvm_machine_fdd_initialize_with_geometry(candidate, geometry);
+    lib_status status = nxvm_machine_media_fdd_initialize_with_geometry(candidate, geometry);
     if (status != LIB_STATUS_OK) {
         lib_release(candidate);
         return status;
@@ -26,18 +26,18 @@ lib_status nxvm_machine_fdd_allocate(const nxvm_board_media_geometry *geometry,
     return LIB_STATUS_OK;
 }
 
-void nxvm_machine_fdd_destroy(t_fdd **fdd)
+void nxvm_machine_media_fdd_destroy(nxvm_machine_media_fdd **fdd)
 {
     if (fdd == LIB_NULL || *fdd == LIB_NULL) return;
-    nxvm_machine_fdd_finalize(*fdd);
+    nxvm_machine_media_fdd_finalize(*fdd);
     lib_release(*fdd);
     *fdd = LIB_NULL;
 }
 
-static nxvm_board_media_result nxvm_machine_fdd_media_query(void *context,
+static nxvm_board_media_result nxvm_machine_media_fdd_media_query(void *context,
     nxvm_board_media_info *out_info)
 {
-    const t_fdd *fdd = (const t_fdd *)context;
+    const nxvm_machine_media_fdd *fdd = (const nxvm_machine_media_fdd *)context;
 
     if (fdd == LIB_NULL || out_info == LIB_NULL) return NXVM_BOARD_MEDIA_RESULT_PERMANENT;
     out_info->generation = fdd->connect.media_generation;
@@ -59,17 +59,17 @@ static nxvm_board_media_result nxvm_machine_fdd_media_query(void *context,
         NXVM_BOARD_MEDIA_RESULT_ABSENT;
 }
 
-static nxvm_board_media_result nxvm_machine_fdd_media_read(void *context,
+static nxvm_board_media_result nxvm_machine_media_fdd_media_read(void *context,
     lib_u64 offset, void *buffer, lib_u32 byte_count)
 {
-    const t_fdd *fdd = (const t_fdd *)context;
+    const nxvm_machine_media_fdd *fdd = (const nxvm_machine_media_fdd *)context;
     lib_size image_size;
 
     if (fdd == LIB_NULL || !fdd->connect.flagDiskExist)
         return NXVM_BOARD_MEDIA_RESULT_ABSENT;
     if (buffer == LIB_NULL || fdd->connect.medium == LIB_NULL)
         return NXVM_BOARD_MEDIA_RESULT_PERMANENT;
-    image_size = nxvm_machine_fdd_image_size(fdd);
+    image_size = nxvm_machine_media_fdd_image_size(fdd);
     if (offset > image_size || byte_count > image_size - offset)
         return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
     return lib_storage_medium_read_at(fdd->connect.medium, (lib_size)offset,
@@ -77,10 +77,10 @@ static nxvm_board_media_result nxvm_machine_fdd_media_read(void *context,
         NXVM_BOARD_MEDIA_RESULT_PERMANENT;
 }
 
-static nxvm_board_media_result nxvm_machine_fdd_media_write(void *context,
+static nxvm_board_media_result nxvm_machine_media_fdd_media_write(void *context,
     lib_u64 offset, const void *buffer, lib_u32 byte_count)
 {
-    t_fdd *fdd = (t_fdd *)context;
+    nxvm_machine_media_fdd *fdd = (nxvm_machine_media_fdd *)context;
     lib_size image_size;
 
     if (fdd == LIB_NULL || !fdd->connect.flagDiskExist)
@@ -88,7 +88,7 @@ static nxvm_board_media_result nxvm_machine_fdd_media_write(void *context,
     if (fdd->connect.flagReadOnly) return NXVM_BOARD_MEDIA_RESULT_READ_ONLY;
     if (buffer == LIB_NULL || fdd->connect.medium == LIB_NULL)
         return NXVM_BOARD_MEDIA_RESULT_PERMANENT;
-    image_size = nxvm_machine_fdd_image_size(fdd);
+    image_size = nxvm_machine_media_fdd_image_size(fdd);
     if (offset > image_size || byte_count > image_size - offset)
         return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
     return lib_storage_medium_write_at(fdd->connect.medium, (lib_size)offset,
@@ -96,10 +96,10 @@ static nxvm_board_media_result nxvm_machine_fdd_media_write(void *context,
         NXVM_BOARD_MEDIA_RESULT_PERMANENT;
 }
 
-static nxvm_board_media_result nxvm_machine_fdd_media_format(void *context,
+static nxvm_board_media_result nxvm_machine_media_fdd_media_format(void *context,
     lib_u64 logical_sector, lib_u32 sector_count, lib_u8 fill)
 {
-    t_fdd *fdd = (t_fdd *)context;
+    nxvm_machine_media_fdd *fdd = (nxvm_machine_media_fdd *)context;
     lib_u64 sector_total;
 
     if (fdd == LIB_NULL || !fdd->connect.flagDiskExist)
@@ -118,11 +118,11 @@ static nxvm_board_media_result nxvm_machine_fdd_media_format(void *context,
     return NXVM_BOARD_MEDIA_RESULT_OK;
 }
 
-static nxvm_board_media_result nxvm_machine_fdd_media_get_address_mark(
+static nxvm_board_media_result nxvm_machine_media_fdd_media_get_address_mark(
     void *context, lib_u64 logical_sector,
     nxvm_board_media_address_mark *out_mark)
 {
-    const t_fdd *fdd = (const t_fdd *)context;
+    const nxvm_machine_media_fdd *fdd = (const nxvm_machine_media_fdd *)context;
     lib_u64 sector_total;
 
     if (fdd == LIB_NULL || !fdd->connect.flagDiskExist)
@@ -136,11 +136,11 @@ static nxvm_board_media_result nxvm_machine_fdd_media_get_address_mark(
     return NXVM_BOARD_MEDIA_RESULT_OK;
 }
 
-static nxvm_board_media_result nxvm_machine_fdd_media_set_address_mark(
+static nxvm_board_media_result nxvm_machine_media_fdd_media_set_address_mark(
     void *context, lib_u64 logical_sector,
     nxvm_board_media_address_mark mark)
 {
-    t_fdd *fdd = (t_fdd *)context;
+    nxvm_machine_media_fdd *fdd = (nxvm_machine_media_fdd *)context;
     lib_u64 sector_total;
 
     if (fdd == LIB_NULL || !fdd->connect.flagDiskExist)
@@ -157,20 +157,20 @@ static nxvm_board_media_result nxvm_machine_fdd_media_set_address_mark(
     return NXVM_BOARD_MEDIA_RESULT_OK;
 }
 
-const nxvm_board_media_provider *nxvm_machine_fdd_media_provider(void)
+const nxvm_board_media_provider *nxvm_machine_media_fdd_media_provider(void)
 {
     static const nxvm_board_media_provider provider = {
-        .query = nxvm_machine_fdd_media_query,
-        .read_bytes = nxvm_machine_fdd_media_read,
-        .write_bytes = nxvm_machine_fdd_media_write,
-        .format_sectors = nxvm_machine_fdd_media_format,
-        .get_address_mark = nxvm_machine_fdd_media_get_address_mark,
-        .set_address_mark = nxvm_machine_fdd_media_set_address_mark,
+        .query = nxvm_machine_media_fdd_media_query,
+        .read_bytes = nxvm_machine_media_fdd_media_read,
+        .write_bytes = nxvm_machine_media_fdd_media_write,
+        .format_sectors = nxvm_machine_media_fdd_media_format,
+        .get_address_mark = nxvm_machine_media_fdd_media_get_address_mark,
+        .set_address_mark = nxvm_machine_media_fdd_media_set_address_mark,
     };
     return &provider;
 }
 
-static lib_bool nxvm_machine_fdd_geometry_is_valid(
+static lib_bool nxvm_machine_media_fdd_geometry_is_valid(
     const nxvm_board_media_geometry *geometry)
 {
     lib_size sector_count;
@@ -190,25 +190,25 @@ static lib_bool nxvm_machine_fdd_geometry_is_valid(
         geometry->bytes_per_sector <= LIB_SIZE_MAX / sector_count;
 }
 
-static void nxvm_machine_fdd_apply_geometry(t_fdd *fdd)
+static void nxvm_machine_media_fdd_apply_geometry(nxvm_machine_media_fdd *fdd)
 {
     fdd->data.ncyl = fdd->geometry.cylinders;
     fdd->data.nhead = fdd->geometry.heads;
     fdd->data.nsector = fdd->geometry.sectors_per_track;
     fdd->data.nbyte = fdd->geometry.bytes_per_sector;
 }
-lib_size nxvm_machine_fdd_image_size(const t_fdd *fdd)
+lib_size nxvm_machine_media_fdd_image_size(const nxvm_machine_media_fdd *fdd)
 {
     return (lib_size)fdd->data.nbyte * fdd->data.nsector * fdd->data.nhead *
         fdd->data.ncyl;
 }
 
-lib_bool nxvm_machine_fdd_has_media(const t_fdd *fdd)
+lib_bool nxvm_machine_media_fdd_has_media(const nxvm_machine_media_fdd *fdd)
 {
     return fdd != LIB_NULL && fdd->connect.flagDiskExist;
 }
 
-static lib_status nxvm_machine_fdd_install_medium(t_fdd *fdd,
+static lib_status nxvm_machine_media_fdd_install_medium(nxvm_machine_media_fdd *fdd,
     lib_storage_medium *candidate, lib_u8 *marks, lib_bool readonly)
 {
     lib_storage_medium *old_medium = LIB_NULL;
@@ -230,7 +230,7 @@ static lib_status nxvm_machine_fdd_install_medium(t_fdd *fdd,
     return status;
 }
 
-lib_status nxvm_machine_fdd_replace_bytes(t_fdd *fdd, const void *bytes,
+lib_status nxvm_machine_media_fdd_replace_bytes(nxvm_machine_media_fdd *fdd, const void *bytes,
     lib_size byte_count)
 {
     lib_storage_medium *candidate = LIB_NULL;
@@ -238,7 +238,7 @@ lib_status nxvm_machine_fdd_replace_bytes(t_fdd *fdd, const void *bytes,
     lib_status status;
 
     if (fdd == LIB_NULL || bytes == LIB_NULL ||
-        byte_count != nxvm_machine_fdd_image_size(fdd))
+        byte_count != nxvm_machine_media_fdd_image_size(fdd))
         return LIB_STATUS_INVALID_ARGUMENT;
     status = lib_storage_medium_create_overlay(bytes, byte_count, &candidate);
     if (status != LIB_STATUS_OK) return status;
@@ -248,45 +248,45 @@ lib_status nxvm_machine_fdd_replace_bytes(t_fdd *fdd, const void *bytes,
         lib_storage_medium_destroy(&candidate);
         return LIB_STATUS_NO_MEMORY;
     }
-    return nxvm_machine_fdd_install_medium(fdd, candidate, marks, LIB_FALSE);
+    return nxvm_machine_media_fdd_install_medium(fdd, candidate, marks, LIB_FALSE);
 }
 
-lib_status nxvm_machine_fdd_initialize_with_geometry(t_fdd *fdd,
+lib_status nxvm_machine_media_fdd_initialize_with_geometry(nxvm_machine_media_fdd *fdd,
     const nxvm_board_media_geometry *geometry)
 {
     lib_size sector_count;
     lib_status status;
 
-    if (fdd == LIB_NULL || !nxvm_machine_fdd_geometry_is_valid(geometry)) {
+    if (fdd == LIB_NULL || !nxvm_machine_media_fdd_geometry_is_valid(geometry)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     lib_memory_set((void *)fdd, 0u, sizeof(*fdd));
     fdd->geometry = *geometry;
-    nxvm_machine_fdd_reset(fdd);
+    nxvm_machine_media_fdd_reset(fdd);
     sector_count = (lib_size)fdd->data.ncyl * fdd->data.nhead *
         fdd->data.nsector;
-    status = lib_storage_medium_create_zero_overlay(nxvm_machine_fdd_image_size(fdd),
+    status = lib_storage_medium_create_zero_overlay(nxvm_machine_media_fdd_image_size(fdd),
         &fdd->connect.medium);
     if (status != LIB_STATUS_OK) return status;
     fdd->connect.address_marks = lib_allocate_zero(sector_count,
         sizeof(lib_u8));
     if (fdd->connect.medium == LIB_NULL || fdd->connect.address_marks ==
         LIB_NULL) {
-        nxvm_machine_fdd_finalize(fdd);
+        nxvm_machine_media_fdd_finalize(fdd);
         return LIB_STATUS_NO_MEMORY;
     }
     return LIB_STATUS_OK;
 }
 
-void nxvm_machine_fdd_reset(t_fdd *fdd)
+void nxvm_machine_media_fdd_reset(nxvm_machine_media_fdd *fdd)
 {
     if (fdd == LIB_NULL) return;
     lib_memory_set((void *)&fdd->data, 0u, sizeof(fdd->data));
-    nxvm_machine_fdd_apply_geometry(fdd);
+    nxvm_machine_media_fdd_apply_geometry(fdd);
 }
 
 
-void nxvm_machine_fdd_finalize(t_fdd *fdd)
+void nxvm_machine_media_fdd_finalize(nxvm_machine_media_fdd *fdd)
 {
     if (fdd != LIB_NULL) lib_storage_medium_destroy(&fdd->connect.medium);
     if (fdd != LIB_NULL && fdd->connect.address_marks)
@@ -294,7 +294,7 @@ void nxvm_machine_fdd_finalize(t_fdd *fdd)
     if (fdd != LIB_NULL) fdd->connect.address_marks = LIB_NULL;
 }
 
-void nxvm_machine_fdd_create_for(t_fdd *fdd)
+void nxvm_machine_media_fdd_create_for(nxvm_machine_media_fdd *fdd)
 {
     if (fdd != LIB_NULL && fdd->connect.medium != LIB_NULL &&
         fdd->connect.address_marks != LIB_NULL) {
@@ -303,7 +303,7 @@ void nxvm_machine_fdd_create_for(t_fdd *fdd)
     }
 }
 
-lib_status nxvm_machine_fdd_insert_for(t_fdd *fdd, const char *file_name,
+lib_status nxvm_machine_media_fdd_insert_for(nxvm_machine_media_fdd *fdd, const char *file_name,
     lib_storage_medium_mode mode)
 {
     lib_storage_medium *candidate = LIB_NULL;
@@ -314,7 +314,7 @@ lib_status nxvm_machine_fdd_insert_for(t_fdd *fdd, const char *file_name,
         return LIB_STATUS_INVALID_ARGUMENT;
     status = lib_storage_medium_open(file_name, mode, &candidate);
     if (status != LIB_STATUS_OK) return status;
-    if (lib_storage_medium_byte_count(candidate) != nxvm_machine_fdd_image_size(fdd)) {
+    if (lib_storage_medium_byte_count(candidate) != nxvm_machine_media_fdd_image_size(fdd)) {
         lib_storage_medium_destroy(&candidate);
         return LIB_STATUS_INVALID_ARGUMENT;
     }
@@ -324,11 +324,11 @@ lib_status nxvm_machine_fdd_insert_for(t_fdd *fdd, const char *file_name,
         lib_storage_medium_destroy(&candidate);
         return LIB_STATUS_NO_MEMORY;
     }
-    return nxvm_machine_fdd_install_medium(fdd, candidate, marks,
+    return nxvm_machine_media_fdd_install_medium(fdd, candidate, marks,
         mode == LIB_STORAGE_MEDIUM_READONLY);
 }
 
-lib_status nxvm_machine_fdd_remove_for(t_fdd *fdd)
+lib_status nxvm_machine_media_fdd_remove_for(nxvm_machine_media_fdd *fdd)
 {
     lib_status status;
 

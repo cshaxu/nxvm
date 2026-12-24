@@ -1,5 +1,5 @@
-#ifndef NXVM_MACHINE_INTERFACE_H
-#define NXVM_MACHINE_INTERFACE_H
+#ifndef NXVM_MACHINE_RUNTIME_MACHINE_INTERFACE_H
+#define NXVM_MACHINE_RUNTIME_MACHINE_INTERFACE_H
 #include "lib/types/scalar_interface.h"
 
 
@@ -9,16 +9,16 @@
 #include "lib/storage/medium_interface.h"
 #include "nxvm-machine/runtime/speed_interface.h"
 
-typedef struct nxvm_machine nxvm_machine;
+typedef struct nxvm_machine_runtime_instance nxvm_machine_runtime_instance;
 
-typedef struct nxvm_machine_reset_vector {
+typedef struct nxvm_machine_runtime_reset_vector {
     lib_u16 cs;
     lib_u16 ip;
-} nxvm_machine_reset_vector;
+} nxvm_machine_runtime_reset_vector;
 
 /* Copied monitor facts.  The product formats these facts; nxvm-machine/runtime never
  * writes monitor text or exposes its Core, media or control objects. */
-typedef struct nxvm_machine_information {
+typedef struct nxvm_machine_runtime_information {
     x86_core_cpu_profile cpu_profile;
     x86_fpu_profile configured_fpu;
     lib_bool host_service;
@@ -39,39 +39,39 @@ typedef struct nxvm_machine_information {
     lib_u32 fault_exception_code;
     lib_u16 fault_exception_cs;
     lib_u32 fault_exception_eip;
-} nxvm_machine_information;
+} nxvm_machine_runtime_information;
 
 /* With three non-LIB_NULL arguments, construction.profile ownership transfers
  * on entry, including failure. Missing arguments do not transfer ownership.
  * The output stays LIB_NULL until the full creation/reset transaction succeeds. */
-lib_status nxvm_machine_create(const nxvm_machine_config *config,
-    const nxvm_machine_construction *construction, nxvm_machine **out_session);
+lib_status nxvm_machine_runtime_create(const nxvm_machine_runtime_config *config,
+    const nxvm_machine_runtime_construction *construction, nxvm_machine_runtime_instance **out_session);
 /* A failed release retains the whole session for a destroy retry. */
-lib_status nxvm_machine_destroy(nxvm_machine *session);
+lib_status nxvm_machine_runtime_destroy(nxvm_machine_runtime_instance *session);
 /* nxvm-machine/runtime supplies this value-only driver; App composition owns the Common
  * machine it constructs from it. */
-lib_status nxvm_machine_describe_emulator_driver(nxvm_machine *session,
+lib_status nxvm_machine_runtime_describe_emulator_driver(nxvm_machine_runtime_instance *session,
     emulator_machine_driver *out_driver);
 /* App binds its Common owner before lifecycle requests.  Passing LIB_NULL revokes
  * that non-owning link during ordered teardown. */
-lib_status nxvm_machine_bind_emulator_machine(nxvm_machine *session,
+lib_status nxvm_machine_runtime_bind_emulator_machine(nxvm_machine_runtime_instance *session,
     emulator_machine *emulator_machine);
 /* Caller ensures quiescence; a bound Emulator machine is rejected. Bytes
  * 00h--0Dh are zero; the live RTC retains ownership of those registers. */
-lib_status nxvm_machine_capture_cmos(nxvm_machine *session,
+lib_status nxvm_machine_runtime_capture_cmos(nxvm_machine_runtime_instance *session,
     lib_u8 *bytes, lib_size byte_count);
 /* Capture RTC register values at the same unbound, quiescent boundary. */
-lib_status nxvm_machine_capture_rtc(nxvm_machine *session,
+lib_status nxvm_machine_runtime_capture_rtc(nxvm_machine_runtime_instance *session,
     lib_u8 *bytes, lib_size byte_count);
-lib_status nxvm_machine_reconfigure_memory(nxvm_machine *session,
+lib_status nxvm_machine_runtime_reconfigure_memory(nxvm_machine_runtime_instance *session,
     lib_size memory_bytes);
-lib_status nxvm_machine_get_speed(const nxvm_machine *session,
-    nxvm_machine_speed *out_speed);
-lib_status nxvm_machine_set_speed(nxvm_machine *session, nxvm_machine_speed speed);
-lib_i32 nxvm_machine_insert_fdd(nxvm_machine *session, const char *path);
-lib_i32 nxvm_machine_eject_fdd(nxvm_machine *session);
-lib_status nxvm_machine_get_reset_vector(const nxvm_machine *session,
-    nxvm_machine_reset_vector *out_vector);
-lib_status nxvm_machine_get_information(const nxvm_machine *session,
-    nxvm_machine_information *out_information);
+lib_status nxvm_machine_runtime_get_speed(const nxvm_machine_runtime_instance *session,
+    nxvm_machine_runtime_speed *out_speed);
+lib_status nxvm_machine_runtime_set_speed(nxvm_machine_runtime_instance *session, nxvm_machine_runtime_speed speed);
+lib_i32 nxvm_machine_runtime_insert_fdd(nxvm_machine_runtime_instance *session, const char *path);
+lib_i32 nxvm_machine_runtime_eject_fdd(nxvm_machine_runtime_instance *session);
+lib_status nxvm_machine_runtime_get_reset_vector(const nxvm_machine_runtime_instance *session,
+    nxvm_machine_runtime_reset_vector *out_vector);
+lib_status nxvm_machine_runtime_get_information(const nxvm_machine_runtime_instance *session,
+    nxvm_machine_runtime_information *out_information);
 #endif

@@ -4,7 +4,7 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "nxvm-machine/runtime/machine_interface.h"
 
-static lib_status configure(void *owner, x86_core_machine_firmware_context *firmware)
+static lib_status nxvm_machine_test_runtime_configure(void *owner, x86_core_machine_firmware_context *firmware)
 {
     /* Reset vector to F000:0000. Disable interrupts, then halt. */
     static const lib_u8 jump[] = {0xea, 0, 0, 0, 0xf0};
@@ -15,49 +15,49 @@ static lib_status configure(void *owner, x86_core_machine_firmware_context *firm
         0xf0000u, image, sizeof(image));
 }
 
-static lib_status reset(void *owner, x86_core_machine_firmware_context *firmware)
+static lib_status nxvm_machine_test_runtime_reset(void *owner, x86_core_machine_firmware_context *firmware)
 {
     (void)owner;
     return x86_core_machine_firmware_port_write(firmware, 0x92u, 2u);
 }
 
-typedef struct session_probe {
+typedef struct nxvm_machine_test_runtime_session_probe {
     x86_core_machine *core;
     lib_u32 releases;
-} session_probe;
+} nxvm_machine_test_runtime_session_probe;
 
-static lib_status after_firmware(void *owner, x86_core_machine *machine)
+static lib_status nxvm_machine_test_runtime_after_firmware(void *owner, x86_core_machine *machine)
 {
-    session_probe *test = owner;
+    nxvm_machine_test_runtime_session_probe *test = owner;
     test->core = machine;
     return LIB_STATUS_OK;
 }
 
-static void release(void *owner)
+static void nxvm_machine_test_runtime_release(void *owner)
 {
-    session_probe *test = owner;
+    nxvm_machine_test_runtime_session_probe *test = owner;
     ++test->releases;
 }
 
-static void session_contract(nxvm_board_config config, lib_u32 capability)
+static void nxvm_machine_test_runtime_session_contract(nxvm_board_config config, lib_u32 capability)
 {
-    session_probe test = {0};
-    const x86_core_machine_firmware_provider firmware = {configure, reset, LIB_NULL};
-    const nxvm_machine_config runtime = {0};
-    const nxvm_machine_construction construction = {
+    nxvm_machine_test_runtime_session_probe test = {0};
+    const x86_core_machine_firmware_provider firmware = {nxvm_machine_test_runtime_configure, nxvm_machine_test_runtime_reset, LIB_NULL};
+    const nxvm_machine_runtime_config runtime = {0};
+    const nxvm_machine_runtime_construction construction = {
         .core_config = config, .firmware_provider = &firmware, .firmware_context = &test,
-        .profile = {.after_firmware = after_firmware, .release = release, .context = &test}
+        .profile = {.after_firmware = nxvm_machine_test_runtime_after_firmware, .release = nxvm_machine_test_runtime_release, .context = &test}
     };
-    nxvm_machine *session = LIB_NULL;
-    lib_status status = nxvm_machine_create(&runtime, &construction, &session);
+    nxvm_machine_runtime_instance *session = LIB_NULL;
+    lib_status status = nxvm_machine_runtime_create(&runtime, &construction, &session);
     if (!(x86_core_machine_execution_capabilities() & capability)) {
         lib_test_assert(status == LIB_STATUS_UNSUPPORTED && session == LIB_NULL &&
             test.core == LIB_NULL && test.releases == 1u);
         return;
     }
     lib_test_assert(status == LIB_STATUS_OK && session != LIB_NULL && test.core != LIB_NULL);
-    nxvm_machine_information information = {0};
-    status = nxvm_machine_get_information(session, &information);
+    nxvm_machine_runtime_information information = {0};
+    status = nxvm_machine_runtime_get_information(session, &information);
     if (capability == X86_CORE_MACHINE_CAP_HOST_SERVICE) {
         /* An unlabelled service fixture has no configured CPU to report.
          * Explicit instruction budgets remain unavailable. */
@@ -70,25 +70,25 @@ static void session_contract(nxvm_board_config config, lib_u32 capability)
         lib_test_assert(status == LIB_STATUS_OK &&
             information.cpu_profile == X86_CORE_CPU_PROFILE_80386);
     }
-    lib_test_assert(nxvm_machine_destroy(session) == LIB_STATUS_OK && test.releases == 1u);
+    lib_test_assert(nxvm_machine_runtime_destroy(session) == LIB_STATUS_OK && test.releases == 1u);
 }
 
-static lib_status after_run(void *owner, x86_core_machine_firmware_context *firmware)
+static lib_status nxvm_machine_test_runtime_after_run(void *owner, x86_core_machine_firmware_context *firmware)
 {
     (void)firmware;
     return *(lib_status *)owner;
 }
 
-static void exercise(nxvm_board_config config, lib_u32 capability)
+static void nxvm_machine_test_runtime_exercise(nxvm_board_config config, lib_u32 capability)
 {
-    static const x86_core_machine_firmware_provider firmware = {configure, reset, after_run};
+    static const x86_core_machine_firmware_provider firmware = {nxvm_machine_test_runtime_configure, nxvm_machine_test_runtime_reset, nxvm_machine_test_runtime_after_run};
     lib_status completion = LIB_STATUS_OK;
     x86_core_machine *machine = LIB_NULL;
     nxvm_board_state *board = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_state cpu;
     lib_u32 mask;
-    session_contract(config, capability);
+    nxvm_machine_test_runtime_session_contract(config, capability);
     lib_status status = nxvm_board_create(&config, &machine, &board);
     if (!(x86_core_machine_execution_capabilities() & capability)) {
         lib_test_assert(status == LIB_STATUS_UNSUPPORTED && machine == LIB_NULL &&
@@ -134,7 +134,7 @@ static void exercise(nxvm_board_config config, lib_u32 capability)
     lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK);
 }
 
-static void check_service_profiles(nxvm_board_config source)
+static void nxvm_machine_test_runtime_check_service_profiles(nxvm_board_config source)
 {
     const lib_u32 service = X86_CORE_MACHINE_CAP_HOST_SERVICE;
     if (!(x86_core_machine_execution_capabilities() & service)) return;
@@ -142,8 +142,8 @@ static void check_service_profiles(nxvm_board_config source)
     const lib_u32 sxlv = service | X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI;
     source.cpu_profile = X86_CORE_CPU_PROFILE_AM386SXLV;
     source.time_axis.ticks_per_second = 20000000u;
-    nxvm_machine_construction prepared = {.core_config = source};
-    lib_test_assert(nxvm_machine_require_service(&prepared, 20000000u, sxlv,
+    nxvm_machine_runtime_construction prepared = {.core_config = source};
+    lib_test_assert(nxvm_machine_runtime_require_service(&prepared, 20000000u, sxlv,
         LIB_FALSE, 0u) == LIB_STATUS_OK);
     lib_test_assert(prepared.configured_cpu == source.cpu_profile &&
         prepared.core_config.required_capabilities == sxlv &&
@@ -155,8 +155,8 @@ static void check_service_profiles(nxvm_board_config source)
     source.time_axis.ticks_per_second = 33000000u;
     source.protected_data_reload_policy =
         X86_CORE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE_OR_REAL_ADDRESS;
-    prepared = (nxvm_machine_construction){.core_config = source};
-    lib_test_assert(nxvm_machine_require_service(&prepared, 33000000u, sx,
+    prepared = (nxvm_machine_runtime_construction){.core_config = source};
+    lib_test_assert(nxvm_machine_runtime_require_service(&prepared, 33000000u, sx,
         LIB_TRUE, 498u) == LIB_STATUS_OK);
     lib_test_assert(prepared.configured_cpu == source.cpu_profile &&
         prepared.core_config.required_capabilities == sx && prepared.core_config.service_poll_ticks == 498u &&
@@ -164,7 +164,7 @@ static void check_service_profiles(nxvm_board_config source)
         prepared.core_config.protected_data_reload_policy == X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT);
 }
 
-static void check_routing(nxvm_board_config config)
+static void nxvm_machine_test_runtime_check_routing(nxvm_board_config config)
 {
     if (!(x86_core_machine_execution_capabilities() & X86_CORE_MACHINE_CAP_LOCAL_APIC)) return;
     config.required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE | X86_CORE_MACHINE_CAP_LOCAL_APIC;
@@ -239,16 +239,16 @@ int main(void)
         .clock_plan.pit = {1u, 1u, 0u},
         .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 25000000u}
     };
-    check_service_profiles(config);
+    nxvm_machine_test_runtime_check_service_profiles(config);
     nxvm_board_config historical = config;
     historical.cpu_profile = X86_CORE_CPU_PROFILE_80386;
     historical.time_axis = (x86_core_machine_time_axis){0};
     historical.instruction_timing.base_ticks = 1u;
-    session_contract(historical, X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET);
-    exercise(config, X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET);
+    nxvm_machine_test_runtime_session_contract(historical, X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET);
+    nxvm_machine_test_runtime_exercise(config, X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET);
     config.retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
     config.ticks_per_instruction = 0u;
-    exercise(config, X86_CORE_MACHINE_CAP_HOST_SERVICE);
-    check_routing(config);
+    nxvm_machine_test_runtime_exercise(config, X86_CORE_MACHINE_CAP_HOST_SERVICE);
+    nxvm_machine_test_runtime_check_routing(config);
     return 0;
 }

@@ -19,7 +19,7 @@ foreach(role IN ITEMS BIOS_0 BIOS_1 VIDEO CMOS FONT)
     string(APPEND source "static const lib_u8 firmware_${role}[] = {\n${bytes}\n};\n\n")
     set(view_${role} "{firmware_${role}, sizeof(firmware_${role})}")
 endforeach()
-string(APPEND source "const nxvm_machine_assets vm_app_firmware = {\n"
+string(APPEND source "const nxvm_machine_runtime_assets vm_app_firmware = {\n"
     "    .bios = {${view_BIOS_0}, ${view_BIOS_1}},\n"
     "    .video = ${view_VIDEO},\n"
     "    .cmos_seed = ${view_CMOS},\n"

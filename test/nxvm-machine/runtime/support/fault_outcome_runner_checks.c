@@ -11,7 +11,7 @@
 #include "session_cases_interface.h"
 #include "nxvm-machine/runtime/machine_private.h"
 
-static lib_i32 vm_fault_outcome_prepare(nxvm_machine *session)
+static lib_i32 nxvm_machine_test_runtime_support_fault_outcome_prepare(nxvm_machine_runtime_instance *session)
 {
     /* REAL_UD_TERMINAL_GUEST_LIDT: LIDT [0100h] makes vector 6
        unavailable before the invalid opcode, without private CPU mutation. */
@@ -33,36 +33,36 @@ static lib_i32 vm_fault_outcome_prepare(nxvm_machine *session)
             sizeof(idtr)) == LIB_STATUS_OK;
 }
 
-lib_i32 test_nxvm_check_fault_outcome_runner(test_nxvm_session_factory *create)
+lib_i32 nxvm_machine_test_runtime_support_check_fault_outcome_runner(nxvm_machine_test_runtime_support_session_factory *create)
 {
-    nxvm_machine *session = LIB_NULL;
-    nxvm_machine_fault_outcome outcome;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
+    nxvm_machine_runtime_fault_outcome outcome;
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result run;
     x86_core_cpu_diagnostic diagnostic;
     x86_core_machine_lifecycle lifecycle;
 
     if (create(LIB_NULL, &session) != LIB_STATUS_OK ||
-        !vm_fault_outcome_prepare(session)) goto fail;
-    nxvm_machine_control_start(&session->control);
-    if (nxvm_machine_control_is_running(&session->control) ||
-        nxvm_machine_fault_get(session, &outcome) != 0 || outcome.valid ||
+        !nxvm_machine_test_runtime_support_fault_outcome_prepare(session)) goto fail;
+    nxvm_machine_runtime_control_start(&session->control);
+    if (nxvm_machine_runtime_control_is_running(&session->control) ||
+        nxvm_machine_runtime_fault_get(session, &outcome) != 0 || outcome.valid ||
         x86_core_machine_get_lifecycle(session->x86_core_machine, &lifecycle) !=
         LIB_STATUS_OK || lifecycle != X86_CORE_MACHINE_PAUSED ||
         x86_core_machine_run(session->x86_core_machine, budget, &run) != LIB_STATUS_OK ||
         run.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
         run.detail != VCPUINS_EXCEPT_SHUTDOWN) goto fail;
-    if (nxvm_machine_reset(session) != LIB_STATUS_OK ||
-        nxvm_machine_fault_get(session, &outcome) != 0 || outcome.valid ||
+    if (nxvm_machine_runtime_reset(session) != LIB_STATUS_OK ||
+        nxvm_machine_runtime_fault_get(session, &outcome) != 0 || outcome.valid ||
         x86_core_machine_get_lifecycle(session->x86_core_machine, &lifecycle) !=
         LIB_STATUS_OK || lifecycle != X86_CORE_MACHINE_STOPPED ||
         x86_core_machine_get_cpu_diagnostic(session->x86_core_machine, &diagnostic) !=
         LIB_STATUS_OK || diagnostic.first_fault.valid) goto fail;
-    if (nxvm_machine_destroy(session) != LIB_STATUS_OK) return 1;
+    if (nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK) return 1;
     lib_c_printf("FAULT-OUTCOME:OK\n");
     return 0;
 
 fail:
-    nxvm_machine_destroy(session);
+    nxvm_machine_runtime_destroy(session);
     return 1;
 }

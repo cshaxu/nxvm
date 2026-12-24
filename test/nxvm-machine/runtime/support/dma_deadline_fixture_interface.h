@@ -1,5 +1,5 @@
-#ifndef TEST_NXVM_MACHINE_DMA_DEADLINE_FIXTURE_H
-#define TEST_NXVM_MACHINE_DMA_DEADLINE_FIXTURE_H
+#ifndef NXVM_MACHINE_TEST_RUNTIME_SUPPORT_DMA_DEADLINE_FIXTURE_INTERFACE_H
+#define NXVM_MACHINE_TEST_RUNTIME_SUPPORT_DMA_DEADLINE_FIXTURE_INTERFACE_H
 
 #include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
@@ -8,10 +8,10 @@
 #include "nxvm-machine/runtime/machine_interface.h"
 #include "../../../nxvm-hardware/board-base/support/composition_fixture_interface.h"
 
-typedef lib_i32 test_nxvm_dma_deadline_configure(nxvm_board_config *out_configuration);
+typedef lib_i32 nxvm_machine_test_runtime_support_dma_deadline_configure(nxvm_board_config *out_configuration);
 
-static inline lib_i32 test_nxvm_dma_deadline_assert(const char *name,
-    test_nxvm_dma_deadline_configure *configure)
+static inline lib_i32 nxvm_machine_test_runtime_support_dma_deadline_assert(const char *name,
+    nxvm_machine_test_runtime_support_dma_deadline_configure *configure)
 {
     nxvm_board_config configuration = {0};
     nxvm_board_dma_wiring wiring = {0};

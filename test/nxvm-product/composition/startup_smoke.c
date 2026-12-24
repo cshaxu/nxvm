@@ -23,7 +23,7 @@ static lib_status nxvm_product_test_composition_configure_custom_extensions(void
     ++nxvm_product_test_composition_custom_extensions;
     return nxvm_product_composition_configure_standard_extensions(machine, extensions);
 }
-static lib_status nxvm_product_test_composition_save_configuration(void *context, nxvm_machine *machine)
+static lib_status nxvm_product_test_composition_save_configuration(void *context, nxvm_machine_runtime_instance *machine)
 {
     (void)context;
     nxvm_product_test_composition_valid = nxvm_product_test_composition_valid && (void *)machine == &nxvm_product_test_composition_candidate && nxvm_product_test_composition_unbinds == nxvm_product_test_composition_saves + 1u;

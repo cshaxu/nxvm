@@ -1,5 +1,5 @@
-#ifndef NXVM_MACHINE_CONSTRUCTION_INTERFACE_H
-#define NXVM_MACHINE_CONSTRUCTION_INTERFACE_H
+#ifndef NXVM_MACHINE_RUNTIME_CONSTRUCTION_INTERFACE_H
+#define NXVM_MACHINE_RUNTIME_CONSTRUCTION_INTERFACE_H
 
 #include "lib/types/scalar_interface.h"
 #include "lib/storage/medium_interface.h"
@@ -8,16 +8,16 @@
 #include "nxvm-hardware/board-base/floppy_interface.h"
 #include "x86-core-base/machine/firmware_interface.h"
 
-#define NXVM_MACHINE_FLOPPY_SLOT_COUNT 2u
-#define NXVM_MACHINE_FIXED_DISK_SLOT_COUNT 2u
-#define NXVM_MACHINE_CMOS_SEED_BYTES 64u
-#define NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES 128u
-#define NXVM_MACHINE_RTC_SEED_BYTES 14u
+#define NXVM_MACHINE_RUNTIME_FLOPPY_SLOT_COUNT 2u
+#define NXVM_MACHINE_RUNTIME_FIXED_DISK_SLOT_COUNT 2u
+#define NXVM_MACHINE_RUNTIME_CMOS_SEED_BYTES 64u
+#define NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES 128u
+#define NXVM_MACHINE_RUNTIME_RTC_SEED_BYTES 14u
 
-typedef enum nxvm_machine_profile_event {
-    NXVM_MACHINE_PROFILE_RESET_COMPLETED,
-    NXVM_MACHINE_PROFILE_BOARD_DETACHED
-} nxvm_machine_profile_event;
+typedef enum nxvm_machine_runtime_profile_event {
+    NXVM_MACHINE_RUNTIME_PROFILE_RESET_COMPLETED,
+    NXVM_MACHINE_RUNTIME_PROFILE_BOARD_DETACHED
+} nxvm_machine_runtime_profile_event;
 
 /* Frozen integration operations, not per-field configuration callbacks.
  * configure runs once before Core publication. after_firmware runs once after
@@ -25,13 +25,13 @@ typedef enum nxvm_machine_profile_event {
  * runs only after a successful full reset or after Core teardown. release
  * runs last, after Core routes, registries and media have ceased using the
  * context. */
-typedef struct nxvm_machine_profile_binding {
+typedef struct nxvm_machine_runtime_profile_binding {
     void *context;
     lib_status (*configure)(void *context, nxvm_board_plan *plan);
     lib_status (*after_firmware)(void *context, x86_core_machine *core);
     /* Runs on the owning worker before a cold reset. */
     lib_status (*before_reset)(void *context, nxvm_board_state *board);
-    void (*notify)(void *context, nxvm_machine_profile_event event);
+    void (*notify)(void *context, nxvm_machine_runtime_profile_event event);
     void (*release)(void *context);
     /* Optional physical input wiring, on the owning executor after publication.
      * True consumes the borrowed event; false retains normal delivery.
@@ -49,14 +49,14 @@ typedef struct nxvm_machine_profile_binding {
     void (*output_interrupt)(void *context);
     /* Optional per-quantum guest-time bound for a finite output buffer. */
     lib_u64 output_tick_budget;
-} nxvm_machine_profile_binding;
+} nxvm_machine_runtime_profile_binding;
 
 /* Prepared values are copied into the sole Machine owner. Firmware/context
  * pointers refer to the transferred Profile lifetime; there is no model ID.
  * CMOS supplies only configuration bytes beginning at 0Eh; Core owns live RTC
  * registers.  Classic boards accept 64 bytes, while an explicitly extended
  * board may accept the full 128-byte address space. */
-typedef struct nxvm_machine_construction {
+typedef struct nxvm_machine_runtime_construction {
     nxvm_board_config core_config;
     nxvm_board_controller_timing_rules timing_rules;
     nxvm_board_plan_topology topology;
@@ -73,11 +73,11 @@ typedef struct nxvm_machine_construction {
     lib_u16 cylinders;
     lib_u8 heads;
     lib_u8 sectors;
-    lib_u8 cmos_seed[NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES];
+    lib_u8 cmos_seed[NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES];
     lib_size cmos_seed_bytes;
     lib_bool cmos_seed_present;
     /* Optional RTC register image; distinct from configuration-only CMOS. */
-    lib_u8 rtc_seed[NXVM_MACHINE_RTC_SEED_BYTES];
+    lib_u8 rtc_seed[NXVM_MACHINE_RUNTIME_RTC_SEED_BYTES];
     lib_bool rtc_seed_present;
     x86_video_text_glyph_config text_glyphs;
     /* A non-VADP board supplies its one display snapshot source here.  The
@@ -86,14 +86,14 @@ typedef struct nxvm_machine_construction {
     void *display_snapshot_context;
     const x86_core_machine_firmware_provider *firmware_provider;
     void *firmware_context;
-    nxvm_machine_profile_binding profile;
+    nxvm_machine_runtime_profile_binding profile;
     /* Retain the reviewed source identity separately from execution. */
     x86_core_cpu_profile configured_cpu;
     x86_fpu_profile configured_fpu;
-} nxvm_machine_construction;
+} nxvm_machine_runtime_construction;
 
 /* Resolve a reviewed host execution request before transferring ownership. */
-lib_status nxvm_machine_require_service(nxvm_machine_construction *construction,
+lib_status nxvm_machine_runtime_require_service(nxvm_machine_runtime_construction *construction,
     lib_u32 service_rate, lib_u32 required_capabilities, lib_bool strict_data_reload,
     lib_u32 service_poll_ticks);
 

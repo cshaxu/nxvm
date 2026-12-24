@@ -10,19 +10,19 @@
 
 #include "nxvm-machine/runtime/machine_private.h"
 
-#define NXVM_MACHINE_DISPLAY_CADENCE_MILLISECONDS 16u
+#define NXVM_MACHINE_RUNTIME_DISPLAY_CADENCE_MILLISECONDS 16u
 
-static lib_status nxvm_machine_capture_display_snapshot(void *context,
+static lib_status nxvm_machine_runtime_capture_display_snapshot(void *context,
     x86_video_snapshot *out_snapshot)
 {
-    nxvm_machine *session = (nxvm_machine *)context;
+    nxvm_machine_runtime_instance *session = (nxvm_machine_runtime_instance *)context;
 
     if (session == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     return nxvm_board_capture_display_snapshot(session->board, out_snapshot);
 }
 
 /* Reserve the full snapshot only when the display needs a capture. */
-static lib_status nxvm_machine_publish_snapshot(nxvm_machine *machine,
+static lib_status nxvm_machine_runtime_publish_snapshot(nxvm_machine_runtime_instance *machine,
     lib_bool force)
 {
     x86_video_snapshot_observation observation = {0};
@@ -51,7 +51,7 @@ static lib_status nxvm_machine_publish_snapshot(nxvm_machine *machine,
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_machine_publish_display(nxvm_machine *machine,
+lib_status nxvm_machine_runtime_publish_display(nxvm_machine_runtime_instance *machine,
     lib_bool force)
 {
     x86_video_snapshot_observation observation;
@@ -61,7 +61,7 @@ lib_status nxvm_machine_publish_display(nxvm_machine *machine,
     if (lib_base_clock_milliseconds(&now) == LIB_STATUS_OK) {
         if (!force && now >= machine->last_display_publish_milliseconds &&
             now - machine->last_display_publish_milliseconds <
-                NXVM_MACHINE_DISPLAY_CADENCE_MILLISECONDS)
+                NXVM_MACHINE_RUNTIME_DISPLAY_CADENCE_MILLISECONDS)
             return LIB_STATUS_OK;
         machine->last_display_publish_milliseconds = now;
     }
@@ -71,12 +71,12 @@ lib_status nxvm_machine_publish_display(nxvm_machine *machine,
         !observation.capture_required) {
         return LIB_STATUS_OK;
     }
-    return nxvm_machine_publish_snapshot(machine, force);
+    return nxvm_machine_runtime_publish_snapshot(machine, force);
 }
 
-void nxvm_machine_bind_display(nxvm_machine *machine)
+void nxvm_machine_runtime_bind_display(nxvm_machine_runtime_instance *machine)
 {
     if (machine == LIB_NULL) return;
     nxvm_board_display_provider_slot_bind(machine->display_provider,
-        machine, nxvm_machine_capture_display_snapshot);
+        machine, nxvm_machine_runtime_capture_display_snapshot);
 }

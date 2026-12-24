@@ -51,10 +51,13 @@ function declaration(head, emit) {
 
 function violations(file, source, bindings) {
     const [root, owner] = file.split('/');
-    const path = owner === 'nxvm-product' ? file.split('/').slice(2, -1) : [];
+    const path = ['nxvm-product', 'nxvm-machine'].includes(owner) ? file.split('/').slice(2, -1) : [];
     const prefix = [owner, ...(root === 'test' ? ['test'] : []), ...path]
         .join('_').replaceAll('-', '_') + '_';
     const rows = [];
+    // Unwrap C linkage on migrated roots. Keep pending inventories stable.
+    if (path.length)
+        source = source.replace(/^\s*#ifdef\s+__cplusplus\s+(?:extern\s+"C"\s*\{|\})\s*#endif\b/gm, '');
     declarations(source, (kind, name) => {
         if (kind === 'function' && name === 'main') return;
         const key = [file, kind, name].join(' ');
@@ -96,6 +99,9 @@ function audit() {
     };
 }
 
+assert.equal(violations('src/nxvm-machine/media/demo.h',
+    '#ifdef __cplusplus\nextern "C" {\n#endif\ntypedef struct old old;\n#ifdef __cplusplus\n}\n#endif',
+    new Set()).length, 1);
 const productProbe = 'test/nxvm-product/composition/demo.c';
 assert.equal(violations(productProbe, 'int nxvm_product_test_demo;', new Set()).length, 1);
 assert.equal(violations(productProbe, 'int nxvm_product_test_composition_demo;', new Set()).length, 0);

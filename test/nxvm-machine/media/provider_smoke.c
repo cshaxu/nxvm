@@ -6,13 +6,13 @@
 #include "nxvm-machine/media/hdd.h"
 #include "lib/storage/file_interface.h"
 
-static const char vm_media_fdd_path[] = "vm-media-overlay-fdd.img";
-static const char vm_media_hdd_path[] = "vm-media-overlay-hdd.img";
-static const nxvm_board_media_geometry vm_media_fdd_geometry = {
+static const char nxvm_machine_test_media_fdd_path[] = "vm-media-overlay-fdd.img";
+static const char nxvm_machine_test_media_hdd_path[] = "vm-media-overlay-hdd.img";
+static const nxvm_board_media_geometry nxvm_machine_test_media_fdd_geometry = {
     2880u, 512u, 80u, 2u, 18u
 };
 
-static lib_i32 vm_media_write_file(const char *path, const void *bytes,
+static lib_i32 nxvm_machine_test_media_write_file(const char *path, const void *bytes,
     lib_size count)
 {
     lib_storage_file_writer *writer = LIB_NULL;
@@ -26,7 +26,7 @@ static lib_i32 vm_media_write_file(const char *path, const void *bytes,
     return failed;
 }
 
-static lib_i32 vm_media_read_first(const char *path, lib_u8 expected)
+static lib_i32 nxvm_machine_test_media_read_first(const char *path, lib_u8 expected)
 {
     lib_storage_file_reader *reader = LIB_NULL;
     lib_u8 value = 0u;
@@ -39,7 +39,7 @@ static lib_i32 vm_media_read_first(const char *path, lib_u8 expected)
     return failed;
 }
 
-static lib_i32 vm_media_fdd_marks_survive_reset(t_fdd *fdd,
+static lib_i32 nxvm_machine_test_media_fdd_marks_survive_reset(nxvm_machine_media_fdd *fdd,
     const nxvm_board_media_registry *registry)
 {
     nxvm_board_media_info before = {0}, after = {0};
@@ -52,7 +52,7 @@ static lib_i32 vm_media_fdd_marks_survive_reset(t_fdd *fdd,
         nxvm_board_media_set_address_mark(registry, 1u, 0u,
             NXVM_BOARD_MEDIA_ADDRESS_MARK_DELETED_DATA, &result) != LIB_STATUS_OK ||
         result != NXVM_BOARD_MEDIA_RESULT_OK) return LIB_TRUE;
-    nxvm_machine_fdd_reset(fdd);
+    nxvm_machine_media_fdd_reset(fdd);
     if (nxvm_board_media_query(registry, 1u, &after, &result) != LIB_STATUS_OK ||
         result != NXVM_BOARD_MEDIA_RESULT_OK || after.generation != before.generation ||
         nxvm_board_media_get_address_mark(registry, 1u, 0u, &mark, &result) != LIB_STATUS_OK ||
@@ -60,12 +60,12 @@ static lib_i32 vm_media_fdd_marks_survive_reset(t_fdd *fdd,
         nxvm_board_media_read_bytes(registry, 1u, 0u, &byte, 1u, &result) != LIB_STATUS_OK ||
         result != NXVM_BOARD_MEDIA_RESULT_OK || byte != 0x11u) return LIB_TRUE;
     /* A rejected replacement cannot erase the installed record metadata. */
-    if (nxvm_machine_fdd_insert_for(fdd, vm_media_hdd_path,
+    if (nxvm_machine_media_fdd_insert_for(fdd, nxvm_machine_test_media_hdd_path,
             LIB_STORAGE_MEDIUM_OVERLAY) != LIB_STATUS_INVALID_ARGUMENT ||
         nxvm_board_media_get_address_mark(registry, 1u, 0u, &mark, &result) != LIB_STATUS_OK ||
         result != NXVM_BOARD_MEDIA_RESULT_OK || mark != NXVM_BOARD_MEDIA_ADDRESS_MARK_DELETED_DATA)
         return LIB_TRUE;
-    if (nxvm_machine_fdd_insert_for(fdd, vm_media_fdd_path,
+    if (nxvm_machine_media_fdd_insert_for(fdd, nxvm_machine_test_media_fdd_path,
             LIB_STORAGE_MEDIUM_OVERLAY) != LIB_STATUS_OK ||
         nxvm_board_media_query(registry, 1u, &after, &result) != LIB_STATUS_OK ||
         result != NXVM_BOARD_MEDIA_RESULT_OK || after.generation != before.generation + 1u ||
@@ -75,7 +75,7 @@ static lib_i32 vm_media_fdd_marks_survive_reset(t_fdd *fdd,
     return LIB_FALSE;
 }
 
-static lib_bool vm_media_hdd_record_lifetime(t_hdd *hdd,
+static lib_bool nxvm_machine_test_media_hdd_record_lifetime(nxvm_machine_media_hdd *hdd,
     const nxvm_board_media_registry *registry)
 {
     nxvm_board_media_record record = {0}, observed = {0};
@@ -93,8 +93,8 @@ static lib_bool vm_media_hdd_record_lifetime(t_hdd *hdd,
     if (nxvm_board_media_write_record(registry, 2u, 0u, &record, &result) !=
             LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK)
         return LIB_TRUE;
-    nxvm_machine_hdd_reset(hdd);
-    if (nxvm_machine_hdd_insert(hdd, "missing-hdd-record-image.img",
+    nxvm_machine_media_hdd_reset(hdd);
+    if (nxvm_machine_media_hdd_insert(hdd, "missing-hdd-record-image.img",
             LIB_STORAGE_MEDIUM_OVERLAY) == LIB_STATUS_OK ||
         nxvm_board_media_read_record(registry, 2u, 0u, &observed, &result) !=
             LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK ||
@@ -117,7 +117,7 @@ static lib_bool vm_media_hdd_record_lifetime(t_hdd *hdd,
         return LIB_TRUE;
     if (nxvm_board_media_write_record(registry, 2u, 0u, &record, &result) !=
             LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK ||
-        nxvm_machine_hdd_replace_bytes(hdd, replacement, sizeof(replacement)) !=
+        nxvm_machine_media_hdd_replace_bytes(hdd, replacement, sizeof(replacement)) !=
             LIB_STATUS_OK ||
         nxvm_board_media_read_record(registry, 2u, 0u, &observed, &result) !=
             LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK ||
@@ -129,31 +129,31 @@ static lib_bool vm_media_hdd_record_lifetime(t_hdd *hdd,
     if (nxvm_board_media_read_record(registry, 2u, 2u, &observed, &result) !=
             LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE ||
         observed.data[0] != 0xabu || !observed.ecc_present ||
-        nxvm_machine_hdd_remove(hdd) != LIB_STATUS_OK ||
+        nxvm_machine_media_hdd_remove(hdd) != LIB_STATUS_OK ||
         nxvm_board_media_read_record(registry, 2u, 0u, &observed, &result) !=
             LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_ABSENT ||
         observed.data[0] != 0xabu || !observed.ecc_present)
         return LIB_TRUE;
-    if (nxvm_machine_hdd_insert(hdd, vm_media_hdd_path,
+    if (nxvm_machine_media_hdd_insert(hdd, nxvm_machine_test_media_hdd_path,
             LIB_STORAGE_MEDIUM_READONLY) != LIB_STATUS_OK ||
         nxvm_board_media_write_record(registry, 2u, 0u, &record, &result) !=
             LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_READ_ONLY ||
         nxvm_board_media_read_record(registry, 2u, 0u, &observed, &result) !=
             LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK ||
         observed.ecc_present || observed.data[0] != 0x22u ||
-        nxvm_machine_hdd_remove(hdd) != LIB_STATUS_OK)
+        nxvm_machine_media_hdd_remove(hdd) != LIB_STATUS_OK)
         return LIB_TRUE;
     /* Direct stores payload in the file, but ECC still belongs to the lease. */
     record.data[0] = 0x22u;
-    if (nxvm_machine_hdd_insert(hdd, vm_media_hdd_path,
+    if (nxvm_machine_media_hdd_insert(hdd, nxvm_machine_test_media_hdd_path,
             LIB_STORAGE_MEDIUM_DIRECT) != LIB_STATUS_OK ||
         nxvm_board_media_write_record(registry, 2u, 0u, &record, &result) !=
             LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK ||
         nxvm_board_media_read_record(registry, 2u, 0u, &observed, &result) !=
             LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK ||
         !observed.ecc_present || lib_memory_compare(observed.ecc, ecc, sizeof(ecc)) != 0 ||
-        nxvm_machine_hdd_remove(hdd) != LIB_STATUS_OK ||
-        nxvm_machine_hdd_insert(hdd, vm_media_hdd_path,
+        nxvm_machine_media_hdd_remove(hdd) != LIB_STATUS_OK ||
+        nxvm_machine_media_hdd_insert(hdd, nxvm_machine_test_media_hdd_path,
             LIB_STORAGE_MEDIUM_OVERLAY) != LIB_STATUS_OK ||
         nxvm_board_media_read_record(registry, 2u, 0u, &observed, &result) !=
             LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK || observed.ecc_present)
@@ -161,7 +161,7 @@ static lib_bool vm_media_hdd_record_lifetime(t_hdd *hdd,
     return LIB_FALSE;
 }
 
-static lib_bool vm_media_hdd_track_lifetime(t_hdd *hdd,
+static lib_bool nxvm_machine_test_media_hdd_track_lifetime(nxvm_machine_media_hdd *hdd,
     const nxvm_board_media_registry *registry)
 {
     nxvm_board_media_track track = {.sector_count = 2u, .ids = {1u, 0u},
@@ -185,7 +185,7 @@ static lib_bool vm_media_hdd_track_lifetime(t_hdd *hdd,
         nxvm_board_media_read_record(registry, 2u, 1u, &observed, &result) != LIB_STATUS_OK ||
         result != NXVM_BOARD_MEDIA_RESULT_OK || observed.ecc_present ||
         observed.data[0] != 0x77u) return LIB_TRUE;
-    nxvm_machine_hdd_reset(hdd);
+    nxvm_machine_media_hdd_reset(hdd);
     if (nxvm_board_media_write_bytes(registry, 2u, 0u, &byte, 1u, &result) != LIB_STATUS_OK ||
         result != NXVM_BOARD_MEDIA_RESULT_OK ||
         nxvm_board_media_read_record(registry, 2u, 0u, &observed, &result) != LIB_STATUS_OK ||
@@ -201,7 +201,7 @@ static lib_bool vm_media_hdd_track_lifetime(t_hdd *hdd,
     if (nxvm_board_media_format_track(registry, 2u, &track, &result) != LIB_STATUS_OK ||
         result != NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE) return LIB_TRUE;
     track.first_sector = 0u;
-    if (nxvm_machine_hdd_insert(hdd, "missing-track-replacement.img",
+    if (nxvm_machine_media_hdd_insert(hdd, "missing-track-replacement.img",
             LIB_STORAGE_MEDIUM_OVERLAY) == LIB_STATUS_OK ||
         nxvm_board_media_read_record(registry, 2u, 0u, &observed, &result) != LIB_STATUS_OK ||
         result != NXVM_BOARD_MEDIA_RESULT_BAD_TRACK) return LIB_TRUE;
@@ -212,11 +212,11 @@ static lib_bool vm_media_hdd_track_lifetime(t_hdd *hdd,
         result != NXVM_BOARD_MEDIA_RESULT_OK ||
         nxvm_board_media_read_record(registry, 2u, 0u, &observed, &result) != LIB_STATUS_OK ||
         result != NXVM_BOARD_MEDIA_RESULT_OK || observed.data[0] != 0x66u || observed.ecc_present ||
-        nxvm_machine_hdd_remove(hdd) != LIB_STATUS_OK || hdd->connect.tracks != LIB_NULL ||
-        nxvm_machine_hdd_insert(hdd, vm_media_hdd_path, LIB_STORAGE_MEDIUM_READONLY) != LIB_STATUS_OK ||
+        nxvm_machine_media_hdd_remove(hdd) != LIB_STATUS_OK || hdd->connect.tracks != LIB_NULL ||
+        nxvm_machine_media_hdd_insert(hdd, nxvm_machine_test_media_hdd_path, LIB_STORAGE_MEDIUM_READONLY) != LIB_STATUS_OK ||
         nxvm_board_media_format_track(registry, 2u, &track, &result) != LIB_STATUS_OK ||
         result != NXVM_BOARD_MEDIA_RESULT_READ_ONLY || hdd->connect.tracks != LIB_NULL ||
-        nxvm_machine_hdd_insert(hdd, vm_media_hdd_path, LIB_STORAGE_MEDIUM_OVERLAY) != LIB_STATUS_OK ||
+        nxvm_machine_media_hdd_insert(hdd, nxvm_machine_test_media_hdd_path, LIB_STORAGE_MEDIUM_OVERLAY) != LIB_STATUS_OK ||
         hdd->connect.tracks != LIB_NULL ||
         nxvm_board_media_read_record(registry, 2u, 0u, &observed, &result) != LIB_STATUS_OK ||
         result != NXVM_BOARD_MEDIA_RESULT_OK || observed.data[0] != 0x22u)
@@ -228,8 +228,8 @@ lib_i32 main(void)
 {
     static lib_u8 fdd_bytes[80u * 2u * 18u * 512u];
     static lib_u8 hdd_bytes[1024u];
-    t_fdd *fdd = LIB_NULL;
-    t_hdd *hdd = LIB_NULL;
+    nxvm_machine_media_fdd *fdd = LIB_NULL;
+    nxvm_machine_media_hdd *hdd = LIB_NULL;
     nxvm_board_media_registry *registry = LIB_NULL;
     nxvm_board_media_info hdd_info = {0};
     nxvm_board_media_result result;
@@ -238,49 +238,49 @@ lib_i32 main(void)
 
     fdd_bytes[0] = 0x11u;
     hdd_bytes[0] = 0x22u;
-    if (vm_media_write_file(vm_media_fdd_path, fdd_bytes, sizeof(fdd_bytes)) ||
-        vm_media_write_file(vm_media_hdd_path, hdd_bytes, sizeof(hdd_bytes))) failed = LIB_TRUE;
+    if (nxvm_machine_test_media_write_file(nxvm_machine_test_media_fdd_path, fdd_bytes, sizeof(fdd_bytes)) ||
+        nxvm_machine_test_media_write_file(nxvm_machine_test_media_hdd_path, hdd_bytes, sizeof(hdd_bytes))) failed = LIB_TRUE;
     /* Rejected construction never publishes an object; destroy accepts empty slots. */
-    nxvm_machine_fdd_destroy(&fdd);
-    nxvm_machine_hdd_destroy(&hdd);
-    if (nxvm_machine_fdd_allocate(LIB_NULL, &fdd) != LIB_STATUS_INVALID_ARGUMENT ||
-        fdd != LIB_NULL || nxvm_machine_hdd_allocate(LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT)
+    nxvm_machine_media_fdd_destroy(&fdd);
+    nxvm_machine_media_hdd_destroy(&hdd);
+    if (nxvm_machine_media_fdd_allocate(LIB_NULL, &fdd) != LIB_STATUS_INVALID_ARGUMENT ||
+        fdd != LIB_NULL || nxvm_machine_media_hdd_allocate(LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT)
         return 1;
-    if (nxvm_machine_fdd_allocate(&vm_media_fdd_geometry, &fdd) != LIB_STATUS_OK ||
-        nxvm_machine_hdd_allocate(&hdd) != LIB_STATUS_OK) {
-        nxvm_machine_fdd_destroy(&fdd);
-        nxvm_machine_hdd_destroy(&hdd);
+    if (nxvm_machine_media_fdd_allocate(&nxvm_machine_test_media_fdd_geometry, &fdd) != LIB_STATUS_OK ||
+        nxvm_machine_media_hdd_allocate(&hdd) != LIB_STATUS_OK) {
+        nxvm_machine_media_fdd_destroy(&fdd);
+        nxvm_machine_media_hdd_destroy(&hdd);
         return 1;
     }
     {
-        t_fdd *identity = fdd;
-        t_hdd *disk_identity = hdd;
-        if (nxvm_machine_fdd_allocate(&vm_media_fdd_geometry, &fdd) !=
+        nxvm_machine_media_fdd *identity = fdd;
+        nxvm_machine_media_hdd *disk_identity = hdd;
+        if (nxvm_machine_media_fdd_allocate(&nxvm_machine_test_media_fdd_geometry, &fdd) !=
                 LIB_STATUS_INVALID_ARGUMENT || fdd != identity ||
-            nxvm_machine_hdd_allocate(&hdd) != LIB_STATUS_INVALID_ARGUMENT ||
+            nxvm_machine_media_hdd_allocate(&hdd) != LIB_STATUS_INVALID_ARGUMENT ||
             hdd != disk_identity) failed = LIB_TRUE;
     }
-    if (nxvm_machine_fdd_has_media(fdd)) failed = LIB_TRUE;
-    nxvm_machine_fdd_create_for(fdd);
-    if (!nxvm_machine_fdd_has_media(fdd)) failed = LIB_TRUE;
-    if (!failed && (nxvm_machine_fdd_remove_for(fdd) != LIB_FALSE ||
-        nxvm_machine_hdd_create(hdd, 0u) != LIB_TRUE ||
-        nxvm_machine_hdd_create(hdd, 1u) != LIB_FALSE ||
-        !nxvm_machine_hdd_has_media(hdd) ||
-        nxvm_machine_hdd_remove(hdd) != LIB_FALSE ||
-        nxvm_machine_fdd_insert_for(fdd, vm_media_fdd_path,
+    if (nxvm_machine_media_fdd_has_media(fdd)) failed = LIB_TRUE;
+    nxvm_machine_media_fdd_create_for(fdd);
+    if (!nxvm_machine_media_fdd_has_media(fdd)) failed = LIB_TRUE;
+    if (!failed && (nxvm_machine_media_fdd_remove_for(fdd) != LIB_FALSE ||
+        nxvm_machine_media_hdd_create(hdd, 0u) != LIB_TRUE ||
+        nxvm_machine_media_hdd_create(hdd, 1u) != LIB_FALSE ||
+        !nxvm_machine_media_hdd_has_media(hdd) ||
+        nxvm_machine_media_hdd_remove(hdd) != LIB_FALSE ||
+        nxvm_machine_media_fdd_insert_for(fdd, nxvm_machine_test_media_fdd_path,
         LIB_STORAGE_MEDIUM_OVERLAY) != LIB_FALSE ||
-        nxvm_machine_hdd_insert(hdd, vm_media_hdd_path,
+        nxvm_machine_media_hdd_insert(hdd, nxvm_machine_test_media_hdd_path,
             LIB_STORAGE_MEDIUM_OVERLAY) != LIB_FALSE ||
         nxvm_board_media_registry_create(&registry) != LIB_STATUS_OK ||
         nxvm_board_media_registry_bind(registry, 1u, fdd,
-            nxvm_machine_fdd_media_provider()) != LIB_STATUS_OK ||
+            nxvm_machine_media_fdd_media_provider()) != LIB_STATUS_OK ||
         nxvm_board_media_registry_bind(registry, 2u, hdd,
-            nxvm_machine_hdd_media_provider()) != LIB_STATUS_OK ||
+            nxvm_machine_media_hdd_media_provider()) != LIB_STATUS_OK ||
         nxvm_board_media_registry_freeze(registry) != LIB_STATUS_OK ||
-        vm_media_fdd_marks_survive_reset(fdd, registry) ||
-        vm_media_hdd_record_lifetime(hdd, registry) ||
-        vm_media_hdd_track_lifetime(hdd, registry) ||
+        nxvm_machine_test_media_fdd_marks_survive_reset(fdd, registry) ||
+        nxvm_machine_test_media_hdd_record_lifetime(hdd, registry) ||
+        nxvm_machine_test_media_hdd_track_lifetime(hdd, registry) ||
         nxvm_board_media_query(registry, 2u, &hdd_info, &result) != LIB_STATUS_OK ||
         result != NXVM_BOARD_MEDIA_RESULT_OK ||
         (hdd_info.capabilities & (NXVM_BOARD_MEDIA_CAPABILITY_REMOVABLE |
@@ -293,17 +293,17 @@ lib_i32 main(void)
             &result) != LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK ||
         nxvm_board_media_write_bytes(registry, 2u, 0u, &value, 1u,
             &result) != LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK ||
-        nxvm_machine_fdd_remove_for(fdd) != LIB_FALSE ||
-        nxvm_machine_hdd_remove(hdd) != LIB_FALSE ||
-        vm_media_read_first(vm_media_fdd_path, 0x11u) ||
-        vm_media_read_first(vm_media_hdd_path, 0x22u))) failed = LIB_TRUE;
+        nxvm_machine_media_fdd_remove_for(fdd) != LIB_FALSE ||
+        nxvm_machine_media_hdd_remove(hdd) != LIB_FALSE ||
+        nxvm_machine_test_media_read_first(nxvm_machine_test_media_fdd_path, 0x11u) ||
+        nxvm_machine_test_media_read_first(nxvm_machine_test_media_hdd_path, 0x22u))) failed = LIB_TRUE;
     nxvm_board_media_registry_destroy(registry);
-    nxvm_machine_fdd_destroy(&fdd);
-    nxvm_machine_hdd_destroy(&hdd);
+    nxvm_machine_media_fdd_destroy(&fdd);
+    nxvm_machine_media_hdd_destroy(&hdd);
     if (fdd != LIB_NULL || hdd != LIB_NULL) failed = LIB_TRUE;
-    nxvm_machine_fdd_destroy(&fdd);
-    nxvm_machine_hdd_destroy(&hdd);
-    (void)lib_c_remove(vm_media_fdd_path);
-    (void)lib_c_remove(vm_media_hdd_path);
+    nxvm_machine_media_fdd_destroy(&fdd);
+    nxvm_machine_media_hdd_destroy(&hdd);
+    (void)lib_c_remove(nxvm_machine_test_media_fdd_path);
+    (void)lib_c_remove(nxvm_machine_test_media_hdd_path);
     return failed;
 }

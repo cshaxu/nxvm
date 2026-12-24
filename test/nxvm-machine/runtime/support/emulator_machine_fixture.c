@@ -2,39 +2,39 @@
 #include "nxvm-machine/runtime/machine_private.h"
 #include "lib/base/clock_interface.h"
 
-void vm_test_emulator_machine_state_changed(void *context,
+void nxvm_machine_test_runtime_support_emulator_machine_state_changed(void *context,
     emulator_machine_state state, lib_u32 run_generation)
 {
-    vm_test_emulator_machine_state_waiter *waiter = context;
+    nxvm_machine_test_runtime_support_emulator_machine_state_waiter *waiter = context;
 
     (void)state;
     (void)run_generation;
     if (waiter != LIB_NULL) (void)lib_base_sync_event_signal(waiter->event);
 }
 
-lib_status vm_test_emulator_machine_state_waiter_initialize(
-    nxvm_machine *machine, vm_test_emulator_machine_state_waiter *waiter)
+lib_status nxvm_machine_test_runtime_support_emulator_machine_state_waiter_initialize(
+    nxvm_machine_runtime_instance *machine, nxvm_machine_test_runtime_support_emulator_machine_state_waiter *waiter)
 {
     if (machine == LIB_NULL || machine->executor == LIB_NULL || waiter == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    *waiter = (vm_test_emulator_machine_state_waiter){0};
+    *waiter = (nxvm_machine_test_runtime_support_emulator_machine_state_waiter){0};
     if (lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &waiter->event) !=
             LIB_STATUS_OK) return LIB_STATUS_INTERNAL_ERROR;
     emulator_machine_set_state_sink(machine->executor,
-        vm_test_emulator_machine_state_changed, waiter);
+        nxvm_machine_test_runtime_support_emulator_machine_state_changed, waiter);
     return LIB_STATUS_OK;
 }
 
-void vm_test_emulator_machine_state_waiter_finalize(
-    vm_test_emulator_machine_state_waiter *waiter)
+void nxvm_machine_test_runtime_support_emulator_machine_state_waiter_finalize(
+    nxvm_machine_test_runtime_support_emulator_machine_state_waiter *waiter)
 {
     if (waiter == LIB_NULL) return;
     lib_base_sync_event_destroy(waiter->event);
     waiter->event = LIB_NULL;
 }
 
-lib_bool vm_test_emulator_machine_wait_state(const nxvm_machine *machine,
-    const vm_test_emulator_machine_state_waiter *waiter,
+lib_bool nxvm_machine_test_runtime_support_emulator_machine_wait_state(const nxvm_machine_runtime_instance *machine,
+    const nxvm_machine_test_runtime_support_emulator_machine_state_waiter *waiter,
     emulator_machine_state expected, lib_u32 timeout_milliseconds)
 {
     lib_u64 now;
@@ -61,9 +61,9 @@ lib_bool vm_test_emulator_machine_wait_state(const nxvm_machine *machine,
     }
 }
 
-kvm_base_publisher vm_test_publisher;
+kvm_base_publisher nxvm_machine_test_runtime_support_publisher;
 
-lib_status vm_test_emulator_machine_create(const emulator_machine_driver *driver,
+lib_status nxvm_machine_test_runtime_support_emulator_machine_create(const emulator_machine_driver *driver,
     kvm_base_publisher *publisher,
     emulator_machine **out)
 {
@@ -74,14 +74,14 @@ lib_status vm_test_emulator_machine_create(const emulator_machine_driver *driver
     return status;
 }
 
-lib_status vm_test_emulator_machine_bind(nxvm_machine *machine, kvm_base_publisher *publisher)
+lib_status nxvm_machine_test_runtime_support_emulator_machine_bind(nxvm_machine_runtime_instance *machine, kvm_base_publisher *publisher)
 {
     emulator_machine_driver driver;
     emulator_machine *emulator_machine = LIB_NULL;
 
-    if (nxvm_machine_describe_emulator_driver(machine, &driver) != LIB_STATUS_OK ||
-        vm_test_emulator_machine_create(&driver, publisher, &emulator_machine) != LIB_STATUS_OK ||
-        nxvm_machine_bind_emulator_machine(machine, emulator_machine) != LIB_STATUS_OK) {
+    if (nxvm_machine_runtime_describe_emulator_driver(machine, &driver) != LIB_STATUS_OK ||
+        nxvm_machine_test_runtime_support_emulator_machine_create(&driver, publisher, &emulator_machine) != LIB_STATUS_OK ||
+        nxvm_machine_runtime_bind_emulator_machine(machine, emulator_machine) != LIB_STATUS_OK) {
         if (emulator_machine && emulator_machine_destroy(emulator_machine) == LIB_STATUS_OK)
             kvm_base_publisher_dispose(publisher);
         return LIB_STATUS_INVALID_STATE;
@@ -89,8 +89,8 @@ lib_status vm_test_emulator_machine_bind(nxvm_machine *machine, kvm_base_publish
     return LIB_STATUS_OK;
 }
 
-void vm_test_emulator_machine_unbind(nxvm_machine *machine, kvm_base_publisher *publisher)
+void nxvm_machine_test_runtime_support_emulator_machine_unbind(nxvm_machine_runtime_instance *machine, kvm_base_publisher *publisher)
 {
     if (machine != LIB_NULL)
-        vm_test_require_release(vm_test_emulator_machine_release(machine, machine->executor, publisher));
+        nxvm_machine_test_runtime_support_require_release(nxvm_machine_test_runtime_support_emulator_machine_release(machine, machine->executor, publisher));
 }
