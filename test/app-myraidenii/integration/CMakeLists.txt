@@ -1,5 +1,5 @@
 add_executable(myraidenii-selected-set-startup-probe selected_set_startup_probe.c)
-target_link_libraries(myraidenii-selected-set-startup-probe PRIVATE myraidenii-machine)
+target_link_libraries(myraidenii-selected-set-startup-probe PRIVATE app-myraidenii-machine)
 
 # Owner-ROM execution is opt-in.  It is not a unit or default CTest case.
 add_custom_target(myraidenii-selected-set-startup-probe-build
