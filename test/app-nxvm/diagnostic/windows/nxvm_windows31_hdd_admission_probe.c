@@ -1,8 +1,8 @@
-#include "x86-nxvm/machine/media/media_interface.h"
-#include "../../../x86-nxvm/machine/support/session_checks_interface.h"
+#include "nxvm-machine/media/media_interface.h"
+#include "../../../nxvm-machine/runtime/support/session_checks_interface.h"
 #include "../../support/profile_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
-#include "../../../x86-nxvm/board-base/support/controller_fixture_interface.h"
+#include "nxvm-machine/runtime/machine_interface.h"
+#include "../../../nxvm-hardware/board-base/support/controller_fixture_interface.h"
 #include "lib/types/memory_interface.h"
 #include <stdio.h>
 
@@ -10,7 +10,7 @@
 
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
-#include "test/x86-nxvm/setup/session_ini_interface.h"
+#include "test/nxvm-product/setup/session_ini_interface.h"
 
 #define VM_WINDOWS31_HDD_ADMISSION_PROBE_FDD_BYTES (1440u * 1024u)
 #define VM_WINDOWS31_HDD_ADMISSION_PROBE_BUDGET 500000u
@@ -77,7 +77,7 @@ static lib_status vm_windows31_hdd_admission_probe_install_boot_overlay(
 
     (void)opaque;
     return ini_session != LIB_NULL && vm_windows31_hdd_admission_probe_build_fdd(&bytes, &count) &&
-        integration_ini_session_overlay_write(ini_session, X86_NXVM_MACHINE_MEDIA_FDD_ID,
+        integration_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
             bytes, count) == LIB_STATUS_OK ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
@@ -93,7 +93,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     integration_ini_session ini_session = {0};
     x86_core_machine_run_result result = {0};
     x86_core_cpu_state cpu = {0};
-    x86_nxvm_machine *session = LIB_NULL;
+    nxvm_machine *session = LIB_NULL;
     lib_u8 host_mbr[512] = {0};
     lib_u8 host_vbr[512] = {0};
     lib_u8 guest_mbr[512] = {0};
@@ -125,7 +125,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
     session = ini_session.session;
     if (session == LIB_NULL || integration_ini_session_overlay_read(&ini_session,
-            X86_NXVM_MACHINE_MEDIA_HDD_ID, (void **)&hdd_overlay, &hdd_overlay_count) !=
+            NXVM_MACHINE_MEDIA_HDD_ID, (void **)&hdd_overlay, &hdd_overlay_count) !=
             LIB_STATUS_OK || hdd_overlay_count < 1024u * 1024u) goto done;
     lib_memory_copy(host_mbr, hdd_overlay, sizeof(host_mbr));
     entry = host_mbr + 446u;
@@ -133,7 +133,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (lba == 0u || lba > (MAXDWORD / 512u) || (lib_size)lba * 512u +
             sizeof(host_vbr) > hdd_overlay_count) goto done;
     lib_memory_copy(host_vbr, hdd_overlay + (lib_size)lba * 512u, sizeof(host_vbr));
-    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    const test_nxvm_session_view view = test_nxvm_session_observe(session);
     if (x86_core_machine_debug_read_memory(view.core, 0x004cu, int13_vector,
             sizeof(int13_vector)) != LIB_STATUS_OK) goto done;
     for (instruction = 0u; instruction < VM_WINDOWS31_HDD_ADMISSION_PROBE_BUDGET; ++instruction) {
@@ -144,7 +144,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (test_x86_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
+            if (test_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) goto done;
         }
         if (values[10] != 0u && first_command_count == 0u) {
@@ -180,12 +180,12 @@ lib_i32 main(lib_i32 argc, char **argv)
                 sizeof(guest_vbr)) == 0;
 
 done:
-    if (session != LIB_NULL) (void)x86_core_machine_get_cpu_state(test_x86_nxvm_session_observe(session).core,
+    if (session != LIB_NULL) (void)x86_core_machine_get_cpu_state(test_nxvm_session_observe(session).core,
         &cpu);
     if (passed) {
         printf("NXVM:HDD-ADMISSION:OK lba=%u chs=%u/%u/%u spt=%u heads=%u "
             "ata_commands=%u\n", lba, cylinder, head, sector, sectors_per_track,
-            heads, test_board_hdc_observe(test_x86_nxvm_session_observe(session).board).command_count);
+            heads, test_board_hdc_observe(test_nxvm_session_observe(session).board).command_count);
     } else {
         fprintf(stderr,
             "NXVM:HDD-ADMISSION:FAIL done=%04X ah08=%04X/%04X/%04X/%04X "
@@ -194,16 +194,16 @@ done:
             values[3], values[4], values[5], values[6], values[7], lba, cylinder,
             head, sector, entry == LIB_NULL ? 0u : entry[4], (lib_u32)mbr_mismatch,
             (lib_u32)vbr_mismatch, int13_vector[1], int13_vector[0],
-            session == LIB_NULL ? 0u : (lib_u32)(test_x86_nxvm_session_observe(session).construction->firmware_provider != LIB_NULL), values[9],
+            session == LIB_NULL ? 0u : (lib_u32)(test_nxvm_session_observe(session).construction->firmware_provider != LIB_NULL), values[9],
             values[10], values[11], first_sector_number,
             first_cylinder_low, first_cylinder_high, first_drive_head, first_command_count,
             guest_mbr[0], guest_mbr[1], guest_mbr[2], guest_mbr[3],
             host_mbr[0], host_mbr[1], host_mbr[2], host_mbr[3], guest_vbr[0], guest_vbr[1],
             guest_vbr[2], guest_vbr[3], cpu.cs, cpu.eip, cpu.halted, (lib_u32)result.reason,
-            (lib_u32)(session == LIB_NULL ? 0u : test_board_hdc_observe(test_x86_nxvm_session_observe(session).board).phase),
-            (lib_u32)(session == LIB_NULL ? 0u : test_board_hdc_observe(test_x86_nxvm_session_observe(session).board).data_index),
-            session == LIB_NULL ? 0u : test_board_hdc_observe(test_x86_nxvm_session_observe(session).board).status,
-            session == LIB_NULL ? 0u : test_board_hdc_observe(test_x86_nxvm_session_observe(session).board).command_count);
+            (lib_u32)(session == LIB_NULL ? 0u : test_board_hdc_observe(test_nxvm_session_observe(session).board).phase),
+            (lib_u32)(session == LIB_NULL ? 0u : test_board_hdc_observe(test_nxvm_session_observe(session).board).data_index),
+            session == LIB_NULL ? 0u : test_board_hdc_observe(test_nxvm_session_observe(session).board).status,
+            session == LIB_NULL ? 0u : test_board_hdc_observe(test_nxvm_session_observe(session).board).command_count);
     }
     lib_release(hdd_overlay);
     integration_ini_session_close(&ini_session);

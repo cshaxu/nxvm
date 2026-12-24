@@ -2,9 +2,9 @@
 #define MYPC110_FIRMWARE_INTERFACE_H
 
 #include "lib/types/scalar_interface.h"
-#include "x86-nxvm/chips/vl82c420/vl82c420_interface.h"
+#include "nxvm-hardware/chips/vl82c420/vl82c420_interface.h"
 #include "x86-core-base/machine/firmware_interface.h"
-#include "x86-nxvm/board-base/board_profile_interface.h"
+#include "nxvm-hardware/board-base/board_profile_interface.h"
 
 #define MYPC110_FIRMWARE_BYTES (256u * 1024u)
 #define MYPC110_FIRMWARE_BANK_BYTES (64u * 1024u)
@@ -45,7 +45,7 @@ void mypc110_firmware_system_management_active(void *context, lib_bool active);
  * while the binding is live; a qualified edge requests retained CPU RESET. */
 lib_status mypc110_firmware_set_resume_button(mypc110_firmware *firmware,
     lib_bool asserted);
-lib_status mypc110_firmware_profile_create(const x86_nxvm_board_profile_services *services,
-    void *context, x86_nxvm_board_profile_binding *out_binding);
+lib_status mypc110_firmware_profile_create(const nxvm_board_profile_services *services,
+    void *context, nxvm_board_profile_binding *out_binding);
 
 #endif

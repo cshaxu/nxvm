@@ -1,15 +1,15 @@
-#include "../../x86-nxvm/machine/support/session_checks_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "../../nxvm-machine/runtime/support/session_checks_interface.h"
+#include "nxvm-machine/runtime/machine_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/file_interface.h"
-#include "../../x86-nxvm/board-base/support/controller_fixture_interface.h"
+#include "../../nxvm-hardware/board-base/support/controller_fixture_interface.h"
 #include <stdio.h>
 
-#include "x86-nxvm/board-base/pic_bus_interface.h"
+#include "nxvm-hardware/board-base/pic_bus_interface.h"
 #include "../support/rom/session_assets_interface.h"
 #include "lib/storage/file_interface.h"
 
-static lib_bool fdc_command(x86_nxvm_board_state *board, x86_core_machine *machine,
+static lib_bool fdc_command(nxvm_board_state *board, x86_core_machine *machine,
     const lib_u8 *bytes, lib_size count)
 {
     lib_size index;
@@ -20,7 +20,7 @@ static lib_bool fdc_command(x86_nxvm_board_state *board, x86_core_machine *machi
         test_board_fdc_advance_ticks(board, 1u);
 }
 
-static lib_bool fdc_read_result(x86_nxvm_board_state *board, x86_core_machine *machine, lib_u8 *result,
+static lib_bool fdc_read_result(nxvm_board_state *board, x86_core_machine *machine, lib_u8 *result,
     lib_size count)
 {
     lib_size index;
@@ -39,7 +39,7 @@ static lib_bool fdc_read_result(x86_nxvm_board_state *board, x86_core_machine *m
 
 lib_i32 main(void)
 {
-    x86_nxvm_machine *session = LIB_NULL;
+    nxvm_machine *session = LIB_NULL;
     x86_core_machine *machine;
     lib_u32 value;
     lib_u8 result[7];
@@ -61,9 +61,9 @@ lib_i32 main(void)
     const char *protected_path = "fdc-write-protect.img";
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || !test_x86_nxvm_session_active(session) ||
-        test_x86_nxvm_session_observe(session).core == LIB_NULL) goto done;
-    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+        session == LIB_NULL || !test_nxvm_session_active(session) ||
+        test_nxvm_session_observe(session).core == LIB_NULL) goto done;
+    const test_nxvm_session_view view = test_nxvm_session_observe(session);
     machine = view.core;
     /* The HLT-only fixture firmware does not perform BIOS PIC initialization. */
     if (x86_core_machine_bus_write(machine, 0x0020u, 0x11u) != LIB_STATUS_OK ||
@@ -82,7 +82,7 @@ lib_i32 main(void)
         !fdc_read_result(view.board, machine, result, sizeof(result)) ||
         (result[0] & TEST_FDC_ST0_ABNORMAL) == 0u) goto done;
 
-    test_x86_nxvm_session_create_floppy(session);
+    test_nxvm_session_create_floppy(session);
     stage = 3u;
     test_board_fdc_refresh(view.board);
     if (x86_core_machine_bus_read(machine, 0x03f7u, &value) != LIB_STATUS_OK ||
@@ -122,14 +122,14 @@ lib_i32 main(void)
         goto done;
     }
     writer = LIB_NULL;
-    if (test_x86_nxvm_session_insert_floppy(session, protected_path,
+    if (test_nxvm_session_insert_floppy(session, protected_path,
             LIB_STORAGE_MEDIUM_READONLY)) goto done;
     if (!fdc_command(view.board, machine, write_sector, sizeof(write_sector)) ||
         x86_core_machine_bus_write(machine, 0x03f5u, 0x5au) != LIB_STATUS_OK ||
         !fdc_read_result(view.board, machine, result, sizeof(result)) ||
         (result[1] & 0x02u) == 0u) goto done;
-    if (test_x86_nxvm_session_eject_floppy(session) ||
-        test_x86_nxvm_session_insert_floppy(session, protected_path,
+    if (test_nxvm_session_eject_floppy(session) ||
+        test_nxvm_session_insert_floppy(session, protected_path,
             LIB_STORAGE_MEDIUM_OVERLAY)) goto done;
 
     /* Reserved rate is rejected; restore this medium's 500-kbps rate. */
@@ -153,7 +153,7 @@ lib_i32 main(void)
     failed = 0;
 done:
     if (writer != LIB_NULL) (void)lib_storage_file_writer_close(&writer);
-    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
     (void)remove(protected_path);
     if (failed) {
         lib_c_printf("FDC-PORT:FAIL:%u\n", stage);

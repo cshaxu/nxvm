@@ -106,7 +106,7 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 | Non-goals | No A/B/C changes, master edits, sibling writes, live guest trials or Linux builds. |
 | Reference Baseline | nxvm-b-components at 28cb82cafb. |
 | Candidate Proposal | [T613](../proposals/m5-class-b.md) extended by the owner to four classes. |
-| Files And ABI Surface | Shared packages and gates, NXVM five Apps, cmake and docs, runos mechanical includes and links in this branch only. Preserve product behavior. |
+| Files And ABI Surface | Shared packages and gates, NXVM five Apps, cmake and docs, runos mechanical includes and links in this branch only. Include MyNES and MyRaidenII build references. Match every top-level target to its directory. Preserve product behavior. |
 | Applicable Rules | [Guide](../README.md), execution, coding, architecture, UI, documentation and RunOS guide. Pin all eighteen frozen trees. |
 | Verification | Windows dual width component tests and affected units, standalone graphs, header, negative and documentation gates. Large delivery requires coordinated integration. |
 | Expected Markers | Three manifests per side, no legacy package, no reverse edges, RunOS hardware only. |

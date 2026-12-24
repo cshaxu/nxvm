@@ -1,20 +1,20 @@
-#include "x86-nxvm/machine/machine_interface.h"
+#include "nxvm-machine/runtime/machine_interface.h"
 #include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
 
-#include "../../x86-nxvm/board-base/support/composition_fixture_interface.h"
-#include "../../x86-nxvm/board-base/support/kbc_state_fixture_interface.h"
-#include "x86-nxvm/board-base/machine_board_interface.h"
-#include "../../x86-nxvm/machine/support/session_checks_interface.h"
+#include "../../nxvm-hardware/board-base/support/composition_fixture_interface.h"
+#include "../../nxvm-hardware/board-base/support/kbc_state_fixture_interface.h"
+#include "nxvm-hardware/board-base/machine_board_interface.h"
+#include "../../nxvm-machine/runtime/support/session_checks_interface.h"
 #include "app-my5170/machine_config_interface.h"
 #include "../support/session_assets_interface.h"
 
 static lib_i32 vm_model_339_clock_contract_is_selected(void)
 {
-    const x86_nxvm_board_pc_at_descriptor *model_339 =
+    const nxvm_board_pc_at_descriptor *model_339 =
         vm_profile_ibm_5170_model_339_descriptor_get();
-    const x86_nxvm_machine_config config = {0};
-    x86_nxvm_machine *session = LIB_NULL;
+    const nxvm_machine_config config = {0};
+    nxvm_machine *session = LIB_NULL;
     x86_core_machine_time_observation time_observation;
     test_board_plan_observation plan;
     test_board_composition_observation board;
@@ -23,12 +23,12 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
     if (model_339 == LIB_NULL ||
         vm_test_ibm_5170_session_create(&config, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) {
-        x86_nxvm_machine_destroy(session);
+        nxvm_machine_destroy(session);
         return 1;
     }
 
-    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
-    plan = test_x86_nxvm_session_capture_plan(session);
+    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    plan = test_nxvm_session_capture_plan(session);
     board = test_board_capture_composition(view.board);
     failed = model_339->clock_plan.dma.numerator != 1u ||
         model_339->clock_plan.dma.denominator != 2u ||
@@ -51,7 +51,7 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
         plan.time_axis_kind !=
             X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
         plan.controller_timing.dma_service !=
-            X86_NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_DMA_SERVICE_PHASES ||
+            NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_DMA_SERVICE_PHASES ||
         board.dma_clock.numerator != 1u ||
         board.dma_clock.denominator != 2u ||
         board.pit_clock.numerator != 596591u ||
@@ -65,30 +65,30 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
         board.vadp_clock.reset_phase != 0u ||
         board.rtc_ticks_per_second != 32768u ||
         board.rtc_provenance !=
-            X86_NXVM_BOARD_RTC_TIMING_L3_SOURCE;
+            NXVM_BOARD_RTC_TIMING_L3_SOURCE;
     failed = failed || board.controller_timing.dma_clock !=
-        X86_NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK ||
+        NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK ||
         board.controller_timing.dma_service !=
-        X86_NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_DMA_SERVICE_PHASES ||
+        NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_DMA_SERVICE_PHASES ||
         board.controller_timing.pit_clock !=
-        X86_NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK ||
+        NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK ||
         board.controller_timing.rtc_clock !=
-        X86_NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK;
+        NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK;
     {
-        x86_nxvm_board_timing_disposition disposition;
+        nxvm_board_timing_disposition disposition;
 
-        failed = failed || x86_nxvm_board_get_timing_disposition(view.board,
-            X86_NXVM_BOARD_TIMING_CAPABILITY_CTRL_PIC, &disposition) != LIB_STATUS_OK ||
-            disposition != X86_NXVM_BOARD_TIMING_DISPOSITION_L2_FALLBACK;
-        failed = failed || x86_nxvm_board_get_timing_disposition(view.board,
-            X86_NXVM_BOARD_TIMING_CAPABILITY_CTRL_RTC_CMOS, &disposition) !=
-            LIB_STATUS_OK || disposition != X86_NXVM_BOARD_TIMING_DISPOSITION_L3_REQUIRED;
-        failed = failed || x86_nxvm_board_get_timing_disposition(view.board,
-            X86_NXVM_BOARD_TIMING_CAPABILITY_CTRL_DMA, &disposition) != LIB_STATUS_OK ||
-            disposition != X86_NXVM_BOARD_TIMING_DISPOSITION_L3_REQUIRED;
-        failed = failed || x86_nxvm_board_get_timing_disposition(view.board,
-            X86_NXVM_BOARD_TIMING_CAPABILITY_CTRL_PIT, &disposition) != LIB_STATUS_OK ||
-            disposition != X86_NXVM_BOARD_TIMING_DISPOSITION_L3_REQUIRED;
+        failed = failed || nxvm_board_get_timing_disposition(view.board,
+            NXVM_BOARD_TIMING_CAPABILITY_CTRL_PIC, &disposition) != LIB_STATUS_OK ||
+            disposition != NXVM_BOARD_TIMING_DISPOSITION_L2_FALLBACK;
+        failed = failed || nxvm_board_get_timing_disposition(view.board,
+            NXVM_BOARD_TIMING_CAPABILITY_CTRL_RTC_CMOS, &disposition) !=
+            LIB_STATUS_OK || disposition != NXVM_BOARD_TIMING_DISPOSITION_L3_REQUIRED;
+        failed = failed || nxvm_board_get_timing_disposition(view.board,
+            NXVM_BOARD_TIMING_CAPABILITY_CTRL_DMA, &disposition) != LIB_STATUS_OK ||
+            disposition != NXVM_BOARD_TIMING_DISPOSITION_L3_REQUIRED;
+        failed = failed || nxvm_board_get_timing_disposition(view.board,
+            NXVM_BOARD_TIMING_CAPABILITY_CTRL_PIT, &disposition) != LIB_STATUS_OK ||
+            disposition != NXVM_BOARD_TIMING_DISPOSITION_L3_REQUIRED;
     }
     failed = failed || plan.kbc_typematic_initial_ticks != 4000000u ||
         plan.kbc_typematic_repeat_ticks != 800000u ||
@@ -134,7 +134,7 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
         time_observation.pacing_ticks_per_second != 8000000u ||
         time_observation.physical_time_available ||
         time_observation.physical_ticks_per_second != 0u;
-    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
 

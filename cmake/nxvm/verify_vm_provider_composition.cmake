@@ -2,11 +2,11 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-set(session_dir "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine")
+set(session_dir "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime")
 set(devices "${session_dir}/machine_devices.c")
-set(firmware "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/pc_at_rom.c")
+set(firmware "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/pc_at_rom.c")
 set(info "${session_dir}/machine_info.c")
-set(factory "${PROJECT_SOURCE_DIR}/src/x86-nxvm/product/factory.c")
+set(factory "${PROJECT_SOURCE_DIR}/src/nxvm-product/composition/factory.c")
 
 foreach(file IN ITEMS "${devices}" "${firmware}" "${info}"
     "${factory}")

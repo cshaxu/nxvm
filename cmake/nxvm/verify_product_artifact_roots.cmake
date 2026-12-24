@@ -43,7 +43,7 @@ function(verify_product app stem)
     endif()
 endfunction()
 
-product_version(src/x86-nxvm/product/version.h pc_version)
+product_version(src/nxvm-product/composition/version.h pc_version)
 foreach(app IN ITEMS my5160 my5170 nxvm myob300)
     verify_product(${app} "${app}_${pc_version}")
 endforeach()
@@ -63,7 +63,7 @@ set(project_live_path_authorities
     ".gitignore"
     "cmake/nxvm/NxvmProduct.cmake"
     "cmake/PublishProduct.cmake"
-    "src/x86-nxvm/product/verify_artifact_optimized.cmake"
+    "src/nxvm-product/composition/verify_artifact_optimized.cmake"
     "cmake/nxvm/verify_integration_ini_boundary.cmake"
     "src/app-mynes/product/CMakeLists.txt"
     "tools/nxvm/README.md"

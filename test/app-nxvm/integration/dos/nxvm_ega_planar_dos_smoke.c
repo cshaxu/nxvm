@@ -1,14 +1,14 @@
-#include "x86-nxvm/machine/media/media_interface.h"
-#include "../../../x86-nxvm/machine/support/session_checks_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "nxvm-machine/media/media_interface.h"
+#include "../../../nxvm-machine/runtime/support/session_checks_interface.h"
+#include "nxvm-machine/runtime/machine_interface.h"
 #include "lib/types/memory_interface.h"
 #include <ctype.h>
 #include <stdio.h>
 
 #include <windows.h>
 
-#include "x86-nxvm/board-base/machine_board_interface.h"
-#include "test/x86-nxvm/setup/session_ini_interface.h"
+#include "nxvm-hardware/board-base/machine_board_interface.h"
+#include "test/nxvm-product/setup/session_ini_interface.h"
 
 #define VM_EGA_DOS_BOOT_BUDGET 6000000u
 #define VM_EGA_DOS_RUN_BUDGET 400000u
@@ -132,12 +132,12 @@ static lib_status vm_ega_dos_install_on_overlay(
 
     (void)opaque;
     if (ini_session == LIB_NULL || integration_ini_session_overlay_read(ini_session,
-            X86_NXVM_MACHINE_MEDIA_FDD_ID, (void **)&image, &image_size) != LIB_STATUS_OK ||
+            NXVM_MACHINE_MEDIA_FDD_ID, (void **)&image, &image_size) != LIB_STATUS_OK ||
         image_size > MAXDWORD) {
         return LIB_STATUS_INTERNAL_ERROR;
     }
     installed = vm_ega_dos_install_program(image, (DWORD)image_size) &&
-        integration_ini_session_overlay_write(ini_session, X86_NXVM_MACHINE_MEDIA_FDD_ID,
+        integration_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
             image, image_size) == LIB_STATUS_OK;
     lib_release(image);
     return installed ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
@@ -159,7 +159,7 @@ static lib_i32 vm_ega_dos_has_prompt(const x86_video_snapshot *snapshot)
     return 0;
 }
 
-static lib_i32 vm_ega_dos_run_until(x86_nxvm_machine *session, lib_u32 limit,
+static lib_i32 vm_ega_dos_run_until(nxvm_machine *session, lib_u32 limit,
     lib_i32 want_graphics)
 {
     x86_core_machine_run_budget budget = { 128u, 0u };
@@ -167,19 +167,19 @@ static lib_i32 vm_ega_dos_run_until(x86_nxvm_machine *session, lib_u32 limit,
     x86_video_snapshot snapshot;
     lib_u32 executed = 0u;
 
-    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    const test_nxvm_session_view view = test_nxvm_session_observe(session);
     while (executed < limit) {
         lib_status capture_status;
 
         if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
             result.reason == X86_CORE_MACHINE_STOP_FAULT) return 0;
-        capture_status = x86_nxvm_board_capture_display_snapshot(view.board, &snapshot);
+        capture_status = nxvm_board_capture_display_snapshot(view.board, &snapshot);
         if (capture_status != LIB_STATUS_OK && capture_status != LIB_STATUS_UNSUPPORTED)
             return 0;
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (test_x86_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
+            if (test_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) return 0;
         }
         if (capture_status == LIB_STATUS_OK && !want_graphics &&
@@ -205,7 +205,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         0x26u, 0x3eu, 0x5au };
 #endif
     integration_ini_session ini_session;
-    x86_nxvm_machine *session;
+    nxvm_machine *session;
     lib_size index;
     lib_i32 passed = 0;
 
@@ -216,7 +216,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     session = ini_session.session;
     if (!vm_ega_dos_run_until(session, VM_EGA_DOS_BOOT_BUDGET, 0)) goto done;
     for (index = 0u; index < sizeof(command); ++index) {
-        if (test_x86_nxvm_session_receive_key(session,
+        if (test_nxvm_session_receive_key(session,
                 command[index]) != LIB_STATUS_OK) goto done;
     }
     passed = vm_ega_dos_run_until(session, VM_EGA_DOS_RUN_BUDGET, 1);

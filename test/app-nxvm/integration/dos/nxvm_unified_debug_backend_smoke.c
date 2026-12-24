@@ -1,8 +1,8 @@
 #include "x86-debug/product/protocol_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "nxvm-machine/runtime/machine_interface.h"
 #include "lib/types/scalar_interface.h"
 #include <stdio.h>
-#include "test/x86-nxvm/setup/session_ini_interface.h"
+#include "test/nxvm-product/setup/session_ini_interface.h"
 
 static lib_i32 debug_trace_one(integration_ini_session *session)
 {

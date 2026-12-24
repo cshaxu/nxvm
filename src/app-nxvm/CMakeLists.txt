@@ -2,11 +2,11 @@
 set(NXVM_COMPOSITION_SOURCES
     src/app-nxvm/machine_plan.c
     src/app-nxvm/machine_config.c)
-add_library(nxvm-machine STATIC ${NXVM_COMPOSITION_SOURCES})
-target_include_directories(nxvm-machine PUBLIC "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(nxvm-machine PUBLIC x86-nxvm-machine x86-nxvm-board-base x86-core-machine-api)
+add_library(app-nxvm-machine STATIC ${NXVM_COMPOSITION_SOURCES})
+target_include_directories(app-nxvm-machine PUBLIC "${CMAKE_SOURCE_DIR}/src")
+target_link_libraries(app-nxvm-machine PUBLIC nxvm-machine nxvm-hardware-board-base x86-core-machine-api)
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(nxvm-machine PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(app-nxvm-machine PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 
 if(NXVM_PRODUCT_PROFILE STREQUAL "default-pc-at-80386-1440k-hdd")

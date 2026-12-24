@@ -1,7 +1,7 @@
 #ifndef MYPC110_PRODUCT_CONTEXT_H
 #define MYPC110_PRODUCT_CONTEXT_H
 
-#include "x86-nxvm/machine/construction_interface.h"
+#include "nxvm-machine/runtime/construction_interface.h"
 #include "app-mypc110/product_card.h"
 
 typedef struct mypc110_product_context {

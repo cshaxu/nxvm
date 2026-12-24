@@ -1,6 +1,6 @@
 #include "app-mypc110/product_binding_interface.h"
 #include "app-mypc110/product_context.h"
-#include "x86-nxvm/product/startup_interface.h"
+#include "nxvm-product/composition/startup_interface.h"
 
 #define APP_PRODUCT_INI_NAME "mypc110.ini"
 
@@ -11,9 +11,9 @@
 lib_i32 main(void)
 {
     mypc110_product_context context = {0};
-    x86_nxvm_product_machine_binding binding = vm_app_machine;
+    nxvm_product_machine_binding binding = vm_app_machine;
     mypc110_product_cards_initialize(&context.cards);
     binding.context = &context;
-    return x86_nxvm_product_run(MYPC110_PRODUCT_NAME, APP_PRODUCT_INI_NAME,
+    return nxvm_product_run(MYPC110_PRODUCT_NAME, APP_PRODUCT_INI_NAME,
         __DATE__ " " __TIME__, &binding);
 }

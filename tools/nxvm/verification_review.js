@@ -96,7 +96,7 @@ module.exports = function review(dir, evidence, readStep) {
                 throw new Error('Unexpected shared tree: ' + dir);
         }
         git('diff', '--exit-code', 'HEAD', '--', ...frozen.flatMap(paths));
-        for (const pkg of [...frozen, 'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'x86-nxvm']) {
+        for (const pkg of [...frozen, 'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'nxvm-hardware', 'nxvm-machine', 'nxvm-product']) {
             for (const directory of paths(pkg)) {
                 const result = verify(sources(directory), name => fs.readFileSync(path.join(root, directory, name)));
                 report.manifests.push({ directory, ...result });

@@ -11,9 +11,9 @@
 void mypc110_es488_reset(mypc110_es488 *device)
 {
     x86_core_machine *core;
-    x86_nxvm_board_dma_bus *dma;
-    x86_nxvm_board_dma_request_binding binding;
-    x86_nxvm_board_pic_irq_source *irq;
+    nxvm_board_dma_bus *dma;
+    nxvm_board_dma_request_binding binding;
+    nxvm_board_pic_irq_source *irq;
     lib_u64 reset_epoch;
     if (device == LIB_NULL) return;
     core = device->core;
@@ -21,8 +21,8 @@ void mypc110_es488_reset(mypc110_es488 *device)
     binding = device->dma_binding;
     irq = device->irq;
     reset_epoch = device->reset_epoch + 1u;
-    if (dma != LIB_NULL) x86_nxvm_board_dma_request_deassert(dma, &binding);
-    if (irq != LIB_NULL) x86_nxvm_board_pic_irq_source_deassert(irq);
+    if (dma != LIB_NULL) nxvm_board_dma_request_deassert(dma, &binding);
+    if (irq != LIB_NULL) nxvm_board_pic_irq_source_deassert(irq);
     *device = (mypc110_es488){0};
     device->core = core;
     device->dma = dma;
@@ -51,9 +51,9 @@ static void mypc110_es488_dma_write(void *owner, t_latch *value)
     device->sample_periods[index] = (lib_u16)device->period_ticks;
     ++device->sample_count;
     device->requested = LIB_FALSE;
-    x86_nxvm_board_dma_request_deassert(device->dma, &device->dma_binding);
+    nxvm_board_dma_request_deassert(device->dma, &device->dma_binding);
     if (--device->remaining == 0u) {
-        x86_nxvm_board_pic_irq_source_assert(device->irq);
+        nxvm_board_pic_irq_source_assert(device->irq);
         if (device->automatic) device->remaining = device->automatic_block_samples;
         else device->playing = LIB_FALSE;
     }
@@ -61,10 +61,10 @@ static void mypc110_es488_dma_write(void *owner, t_latch *value)
 }
 
 lib_status mypc110_es488_initialize(mypc110_es488 *device,
-    x86_core_machine *core, x86_nxvm_board_dma_bus *dma,
-    x86_nxvm_board_pic_bus *master, x86_nxvm_board_pic_bus *slave)
+    x86_core_machine *core, nxvm_board_dma_bus *dma,
+    nxvm_board_pic_bus *master, nxvm_board_pic_bus *slave)
 {
-    static const x86_nxvm_board_dma_channel_provider provider = {
+    static const nxvm_board_dma_channel_provider provider = {
         LIB_NULL, mypc110_es488_dma_write, LIB_NULL};
     lib_status status;
     if (device == LIB_NULL || core == LIB_NULL || dma == LIB_NULL || master == LIB_NULL)
@@ -72,9 +72,9 @@ lib_status mypc110_es488_initialize(mypc110_es488 *device,
     device->core = core;
     device->dma = dma;
     /* L1 startup resource assignment; PS2-configurable wiring is later work. */
-    status = x86_nxvm_board_pic_irq_source_bind(&device->irq, master, slave, 5u);
+    status = nxvm_board_pic_irq_source_bind(&device->irq, master, slave, 5u);
     if (status == LIB_STATUS_OK)
-        status = x86_nxvm_board_dma_bind_channel(dma, 1u, &provider, device,
+        status = nxvm_board_dma_bind_channel(dma, 1u, &provider, device,
             &device->dma_binding);
     if (status == LIB_STATUS_OK) mypc110_es488_reset(device);
     return status;
@@ -94,7 +94,7 @@ void mypc110_es488_advance(mypc110_es488 *device, lib_u64 tick)
     lib_u64 next;
     if (!mypc110_es488_next_deadline(device, &next) || tick < next) return;
     device->requested = LIB_TRUE;
-    x86_nxvm_board_dma_request_assert(device->dma, &device->dma_binding);
+    nxvm_board_dma_request_assert(device->dma, &device->dma_binding);
 }
 
 static lib_status mypc110_es488_read(void *owner, lib_u16 port,
@@ -112,7 +112,7 @@ static lib_status mypc110_es488_read(void *owner, lib_u16 port,
         *out_value = 0u; /* L1: DSP is ready to accept a command. */
         return LIB_STATUS_OK;
     case MYPC110_ES488_STATUS_PORT:
-        if (device->irq != LIB_NULL) x86_nxvm_board_pic_irq_source_deassert(device->irq);
+        if (device->irq != LIB_NULL) nxvm_board_pic_irq_source_deassert(device->irq);
         *out_value = device->response_index < device->response_count ? 0x80u : 0u;
         return LIB_STATUS_OK;
     default: return LIB_STATUS_UNSUPPORTED;
@@ -126,7 +126,7 @@ static lib_status mypc110_es488_begin(mypc110_es488 *device,
     lib_status status = x86_core_machine_get_callback_ticks(device->core, &now);
     if (status != LIB_STATUS_OK) return status;
     if (device->requested) {
-        x86_nxvm_board_dma_request_deassert(device->dma, &device->dma_binding);
+        nxvm_board_dma_request_deassert(device->dma, &device->dma_binding);
         device->requested = LIB_FALSE;
     }
     device->remaining = samples;
@@ -194,7 +194,7 @@ static lib_status mypc110_es488_write(void *owner, lib_u16 port,
     if (value == 0xd0u) {
         device->paused = LIB_TRUE;
         if (device->requested) {
-            x86_nxvm_board_dma_request_deassert(device->dma, &device->dma_binding);
+            nxvm_board_dma_request_deassert(device->dma, &device->dma_binding);
             device->requested = LIB_FALSE;
         }
         return LIB_STATUS_OK;

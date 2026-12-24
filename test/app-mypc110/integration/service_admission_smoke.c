@@ -11,7 +11,7 @@
 static mypc110_firmware *firmware;
 static lib_bool resume_boot;
 
-static x86_nxvm_machine_profile_binding profile;
+static nxvm_machine_profile_binding profile;
 static lib_u32 releases;
 
 static void release_profile(void *context)
@@ -21,8 +21,8 @@ static void release_profile(void *context)
     profile.release(context);
 }
 
-static lib_status prepare(const x86_nxvm_machine_config *config,
-    const x86_nxvm_machine_assets *assets, x86_nxvm_machine_construction *out)
+static lib_status prepare(const nxvm_machine_config *config,
+    const nxvm_machine_assets *assets, nxvm_machine_construction *out)
 {
     lib_status status = mypc110_machine_construction_create(config, assets, out);
     if (status != LIB_STATUS_OK) return status;
@@ -41,12 +41,12 @@ static lib_status prepare(const x86_nxvm_machine_config *config,
     return LIB_STATUS_OK;
 }
 
-static void reject(const x86_nxvm_product_machine_binding *binding)
+static void reject(const nxvm_product_machine_binding *binding)
 {
-    const x86_nxvm_product_request request = {.memory_bytes = 20u << 20};
-    x86_nxvm_product_machine machine = {.composition.machine = &releases};
+    const nxvm_product_request request = {.memory_bytes = 20u << 20};
+    nxvm_product_machine machine = {.composition.machine = &releases};
     releases = 0u;
-    lib_test_assert(x86_nxvm_product_compose_machine(binding, &request, &machine) ==
+    lib_test_assert(nxvm_product_compose_machine(binding, &request, &machine) ==
         LIB_STATUS_UNSUPPORTED && machine.composition.machine == LIB_NULL &&
         machine.composition.driver.context == LIB_NULL && releases == 1u);
 }
@@ -96,8 +96,8 @@ static void verify_resume(emulator_machine_driver *driver)
 int main(int argc, char **argv)
 {
     resume_boot = argc == 2 && lib_text_compare(argv[1], "--resume-boot") == 0;
-    x86_nxvm_product_machine_binding binding = vm_app_machine;
-    x86_nxvm_product_execution policy = *binding.execution;
+    nxvm_product_machine_binding binding = vm_app_machine;
+    nxvm_product_execution policy = *binding.execution;
     const lib_u32 required = X86_CORE_MACHINE_CAP_HOST_SERVICE |
         X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI | X86_CORE_MACHINE_CAP_STOP_CLOCK |
         X86_CORE_MACHINE_CAP_POLL_INTERVAL;
@@ -113,13 +113,13 @@ int main(int argc, char **argv)
         policy.strict_data_reload = LIB_TRUE;
     }
     lib_test_assert((x86_core_machine_execution_capabilities() & required) == required);
-    const x86_nxvm_product_request request = {.memory_bytes = 20u << 20};
+    const nxvm_product_request request = {.memory_bytes = 20u << 20};
     mypc110_product_context *product = test_product_initialize();
-    x86_nxvm_product_machine machine = {0};
-    x86_nxvm_product_information info = {0};
+    nxvm_product_machine machine = {0};
+    nxvm_product_information info = {0};
     binding.context = product;
     releases = 0u;
-    lib_test_assert(x86_nxvm_product_compose_machine(&binding, &request, &machine) ==
+    lib_test_assert(nxvm_product_compose_machine(&binding, &request, &machine) ==
         LIB_STATUS_OK && releases == 0u);
     lib_test_assert(machine.information(machine.context, machine.composition.machine, &info) ==
         LIB_STATUS_OK && info.host_service && info.strict_data_reload &&

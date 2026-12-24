@@ -23,7 +23,7 @@ function sources(directory, prefix = '') {
 
 function packagePath(value) {
     const key = path.relative(root, path.resolve(root, value)).replaceAll('\\', '/');
-    if (!/^(src|test)\/(x86-core-base|x86-core-soft|x86-nxvm)$/.test(key))
+    if (!/^(src|test)\/(x86-core-base|x86-core-soft|nxvm-hardware|nxvm-machine|nxvm-product)$/.test(key))
         throw new Error('Unreviewed package ' + key);
     return key;
 }
@@ -50,7 +50,7 @@ function workload(args, files) {
     const checker = script.replace(/^test\/lib\/support\//, 'test/');
     if (checker === 'test/verify_manifest.cmake' ||
         (directory.endsWith('/x86-core-soft') && script === 'src/x86-core-soft/verify_manifest.cmake') ||
-        (directory === 'src/x86-nxvm' && script === 'src/x86-nxvm/verify_manifest.cmake')) {
+        (/^src\/nxvm-(hardware|machine|product)$/.test(directory) && script === directory + '/verify_manifest.cmake')) {
         if (!names.includes('MANIFEST.sha256')) throw new Error('Missing manifest in ' + directory);
         add('MANIFEST.sha256', 'strings');
         for (const name of names) {
@@ -65,7 +65,7 @@ function workload(args, files) {
             if (!host.has(name)) add(name, 'strings');
         }
     } else if (script === directory + '/verify_corpus.cmake' &&
-               /^src\/(x86-core-soft|x86-nxvm)$/.test(directory)) {
+               /^src\/(x86-core-soft|nxvm-hardware|nxvm-machine|nxvm-product)$/.test(directory)) {
         walks = 2;
         for (const name of code) add(name, 'read');
         for (const name of names) {

@@ -3,17 +3,17 @@
 #include "app-myob300/ob300_board_interface.h"
 #include "lib/storage/medium_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
-#include "x86-nxvm/machine/media/media_interface.h"
-#include "x86-nxvm/machine/preparation_interface.h"
+#include "nxvm-machine/media/media_interface.h"
+#include "nxvm-machine/runtime/preparation_interface.h"
 
-static lib_status myob300_machine_configure(void *owner, x86_nxvm_board_plan *plan)
+static lib_status myob300_machine_configure(void *owner, nxvm_board_plan *plan)
 {
     /* System 1.0 ABA uses the primary ATA task file and IVT vector 76h. */
-    const x86_nxvm_board_hdc_config ata = {
-        .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO,
+    const nxvm_board_hdc_config ata = {
+        .protocol = NXVM_BOARD_HDC_PROTOCOL_ATA_PIO,
         .irq = 14u,
         .bus.task_file = {
-            X86_NXVM_BOARD_HDC_PRIMARY_PORTS,
+            NXVM_BOARD_HDC_PRIMARY_PORTS,
             .ata_power_on_cylinder_low = 0xaau,
             .ata_power_on_cylinder_high = 0x55u
         }
@@ -21,8 +21,8 @@ static lib_status myob300_machine_configure(void *owner, x86_nxvm_board_plan *pl
     lib_status status = myob300_board_configure(owner, plan);
 
     if (status != LIB_STATUS_OK) return status;
-    return x86_nxvm_board_plan_configure_hdc(plan, X86_NXVM_MACHINE_MEDIA_HDD_ID,
-        X86_NXVM_BOARD_MEDIA_ID_INVALID, &ata);
+    return nxvm_board_plan_configure_hdc(plan, NXVM_MACHINE_MEDIA_HDD_ID,
+        NXVM_BOARD_MEDIA_ID_INVALID, &ata);
 }
 
 static lib_bool myob300_machine_handle_input(void *owner, const kvm_types_input_event *event)
@@ -49,14 +49,14 @@ static void myob300_machine_release(void *owner)
     lib_release(setup);
 }
 
-lib_status myob300_machine_prepare(const x86_nxvm_machine_config *config,
-    const char *system_card_path, x86_nxvm_machine_construction *out)
+lib_status myob300_machine_prepare(const nxvm_machine_config *config,
+    const char *system_card_path, nxvm_machine_construction *out)
 {
-    const x86_nxvm_machine_assets assets = {0};
-    x86_nxvm_machine_construction candidate;
+    const nxvm_machine_assets assets = {0};
+    nxvm_machine_construction candidate;
     myob300_board_setup *setup;
     lib_storage_medium *card = LIB_NULL;
-    lib_status status = x86_nxvm_machine_construction_begin(config, &assets, out);
+    lib_status status = nxvm_machine_construction_begin(config, &assets, out);
 
     if (status != LIB_STATUS_OK) return status;
     if (system_card_path == LIB_NULL || system_card_path[0] == '\0' ||
@@ -81,7 +81,7 @@ lib_status myob300_machine_prepare(const x86_nxvm_machine_config *config,
         lib_status close_status = lib_storage_medium_destroy(&card);
         if (status == LIB_STATUS_OK) status = close_status;
     }
-    candidate = (x86_nxvm_machine_construction){
+    candidate = (nxvm_machine_construction){
         .core_config = myob300_board_configuration,
         .topology = myob300_board_topology,
         .fixed_disk_slot_count = 1u,
@@ -97,5 +97,5 @@ lib_status myob300_machine_prepare(const x86_nxvm_machine_config *config,
             .release = myob300_machine_release
         }
     };
-    return x86_nxvm_machine_construction_finish(&candidate, config, &assets, status, out);
+    return nxvm_machine_construction_finish(&candidate, config, &assets, status, out);
 }

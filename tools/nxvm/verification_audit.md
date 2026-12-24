@@ -30,7 +30,7 @@ may include machine-specific values.
   and x64-integration. Use bare step names or prefix each step with the
   directory basename and a hyphen, as in `s10/s10-x64-unit.log`.
 - Independent suites use bare `<width>-<package>` names for x86-core-base,
-  x86-core-soft and x86-nxvm, plus x86-core-whp on x64 only. Independent
+  x86-core-soft and nxvm-hardware, plus x86-core-whp on x64 only. Independent
   build durations are excluded from the package test sum.
 - Supply a .log plus .xml for tests, a .log for builds and exactly one
   .json or .receipt per step. JSON records include name, command arguments,

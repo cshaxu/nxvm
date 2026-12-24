@@ -31,7 +31,7 @@ static void mypc110_inking_start_packet(mypc110_inking *inking,
     inking->packet[2] = y & 0x7fu;
     inking->position = 0u;
     inking->pending = LIB_TRUE;
-    x86_nxvm_board_pic_irq_source_assert(inking->irq);
+    nxvm_board_pic_irq_source_assert(inking->irq);
 }
 
 static lib_status mypc110_inking_read(void *owner, lib_u16 port,
@@ -79,9 +79,9 @@ static lib_status mypc110_inking_write(void *owner, lib_u16 port,
     if ((inking->control & 0xfeu) != 0x38u) {
         inking->pending = LIB_FALSE;
         inking->waiting_count = 0u;
-        x86_nxvm_board_pic_irq_source_deassert(inking->irq);
+        nxvm_board_pic_irq_source_deassert(inking->irq);
     } else if (inking->pending && (previous & 1u) == 0u && (value & 1u) != 0u) {
-        x86_nxvm_board_pic_irq_source_deassert(inking->irq);
+        nxvm_board_pic_irq_source_deassert(inking->irq);
     } else if (inking->pending && (previous & 1u) != 0u && (value & 1u) == 0u) {
         ++inking->position;
         if (inking->position == 3u && inking->waiting_count != 0u) {
@@ -91,7 +91,7 @@ static lib_status mypc110_inking_write(void *owner, lib_u16 port,
                 inking->waiting[i] = inking->waiting[i + 1u];
             mypc110_inking_start_packet(inking, next.x, next.y, next.down);
         } else if (inking->position == 3u) inking->pending = LIB_FALSE;
-        else x86_nxvm_board_pic_irq_source_assert(inking->irq);
+        else nxvm_board_pic_irq_source_assert(inking->irq);
     }
     return LIB_STATUS_OK;
 }
@@ -99,7 +99,7 @@ static lib_status mypc110_inking_write(void *owner, lib_u16 port,
 void mypc110_inking_reset(mypc110_inking *inking)
 {
     if (inking == LIB_NULL) return;
-    x86_nxvm_board_pic_irq_source_deassert(inking->irq);
+    nxvm_board_pic_irq_source_deassert(inking->irq);
     inking->control = 0xc0u;
     inking->position = 0u;
     inking->pending = LIB_FALSE;
@@ -129,7 +129,7 @@ lib_status mypc110_inking_sample(mypc110_inking *inking,
         return LIB_STATUS_OK;
     }
     if (inking->configuration != LIB_NULL) {
-        status = x86_nxvm_board_pic_irq_source_bind(&inking->irq,
+        status = nxvm_board_pic_irq_source_bind(&inking->irq,
             inking->pic_master, inking->pic_slave, irq);
         if (status != LIB_STATUS_OK) return status;
     } else if (inking->irq == LIB_NULL) return LIB_STATUS_INVALID_STATE;

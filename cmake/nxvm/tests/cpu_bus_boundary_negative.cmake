@@ -10,32 +10,32 @@ set(cpu_files cpu.c cpu.h cpu_interface.h cpu_instructions.c cpu_instructions.h
 set(cpu_negative_files ${cpu_files})
 list(REMOVE_ITEM cpu_negative_files cpu_trace.h)
 set(paths src/x86-core-base/machine/runtime.c src/x86-core-whp/machine.c
-    src/x86-nxvm/machine/machine.c src/x86-core-soft/machine/machine.c
-    src/x86-core-soft/machine/cpu_bus.c src/x86-nxvm/board-base/board_advance.c
-    test/x86-nxvm/board-base/board_lea_smoke.c
-    test/x86-nxvm/board-base/board_gpr_mov_smoke.c
-    test/x86-nxvm/board-base/board_moffs_smoke.c
-    test/x86-nxvm/board-base/board_xchg_smoke.c
-    test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c
-    test/x86-nxvm/board-base/board_push_immediate_smoke.c
-    test/x86-nxvm/board-base/board_pusha_popa_smoke.c
-    test/x86-nxvm/board-base/board_enter_leave_smoke.c
-    test/x86-nxvm/board-base/composition/board_fs_gs_stack_smoke.c
-    test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c
-    test/x86-nxvm/board-base/composition/board_movx_smoke.c
-    test/x86-nxvm/board-base/board_les_lds_board_smoke.c
-    test/x86-nxvm/board-base/board_les_lds_smoke.c
-    test/x86-nxvm/board-base/board_lss_lfs_lgs_smoke.c
-    test/x86-nxvm/board-base/composition/board_segment_selector_smoke.c
-    test/x86-nxvm/board-base/board_sreg_mov_smoke.c
-    test/x86-nxvm/board-base/board_bit_scan_smoke.c
-    test/x86-nxvm/board-base/board_bit_test_smoke.c
-    test/x86-nxvm/board-base/board_double_shift_smoke.c
-    test/x86-nxvm/board-base/board_imul2_smoke.c
-    test/x86-nxvm/board-base/board_setcc_smoke.c
-    test/x86-nxvm/board-base/board_sign_extend_smoke.c
-    test/x86-nxvm/board-base/composition/board_operand_address_smoke.c
-    test/x86-nxvm/board-base/board_prefix_attributes_smoke.c)
+    src/nxvm-machine/runtime/machine.c src/x86-core-soft/machine/machine.c
+    src/x86-core-soft/machine/cpu_bus.c src/nxvm-hardware/board-base/board_advance.c
+    test/nxvm-hardware/board-base/board_lea_smoke.c
+    test/nxvm-hardware/board-base/board_gpr_mov_smoke.c
+    test/nxvm-hardware/board-base/board_moffs_smoke.c
+    test/nxvm-hardware/board-base/board_xchg_smoke.c
+    test/nxvm-hardware/board-base/board_gpr_push_pop_smoke.c
+    test/nxvm-hardware/board-base/board_push_immediate_smoke.c
+    test/nxvm-hardware/board-base/board_pusha_popa_smoke.c
+    test/nxvm-hardware/board-base/board_enter_leave_smoke.c
+    test/nxvm-hardware/board-base/composition/board_fs_gs_stack_smoke.c
+    test/nxvm-hardware/board-base/board_legacy_sreg_stack_smoke.c
+    test/nxvm-hardware/board-base/composition/board_movx_smoke.c
+    test/nxvm-hardware/board-base/board_les_lds_board_smoke.c
+    test/nxvm-hardware/board-base/board_les_lds_smoke.c
+    test/nxvm-hardware/board-base/board_lss_lfs_lgs_smoke.c
+    test/nxvm-hardware/board-base/composition/board_segment_selector_smoke.c
+    test/nxvm-hardware/board-base/board_sreg_mov_smoke.c
+    test/nxvm-hardware/board-base/board_bit_scan_smoke.c
+    test/nxvm-hardware/board-base/board_bit_test_smoke.c
+    test/nxvm-hardware/board-base/board_double_shift_smoke.c
+    test/nxvm-hardware/board-base/board_imul2_smoke.c
+    test/nxvm-hardware/board-base/board_setcc_smoke.c
+    test/nxvm-hardware/board-base/board_sign_extend_smoke.c
+    test/nxvm-hardware/board-base/composition/board_operand_address_smoke.c
+    test/nxvm-hardware/board-base/board_prefix_attributes_smoke.c)
 foreach(name IN LISTS cpu_files)
     list(APPEND paths "src/x86-core-soft/cpu/${name}")
 endforeach()
@@ -62,7 +62,7 @@ endif()
 # static gate still reads every CPU file, so this is an orthogonal matrix, not
 # a reduction in the dependencies the gate must reject.
 set(cpu_negative_tokens t_ram t_port core_machine_transaction
-    firmware_interrupt software_interrupt x86_nxvm_board_pic_scan_interrupt
+    firmware_interrupt software_interrupt nxvm_board_pic_scan_interrupt
     "#include \"x86-core-soft/machine/machine.h\""
     "#include \"outer/cpu_bus.h\"")
 list(LENGTH cpu_negative_files cpu_negative_file_count)
@@ -78,7 +78,7 @@ foreach(index RANGE 0 ${cpu_negative_last})
     file(READ "${path}" original)
     if(token MATCHES "^#include")
         set(expected "CPU imports outside its neutral boundary")
-    elseif(token MATCHES "^x86_nxvm_board_pic_")
+    elseif(token MATCHES "^nxvm_board_pic_")
         set(expected "CPU retains a concrete PIC dependency")
     else()
         set(expected "CPU retains a board or firmware dependency")
@@ -129,9 +129,9 @@ foreach(name IN LISTS board_test_negative_files)
     list(GET board_test_negative_tokens ${board_test_negative_index} injection)
     math(EXPR board_test_negative_index
         "(${board_test_negative_index} + 1) % 4")
-    set(path "${WORK}/test/x86-nxvm/board-base/${name}")
+    set(path "${WORK}/test/nxvm-hardware/board-base/${name}")
     if(NOT EXISTS "${path}")
-        set(path "${WORK}/test/x86-nxvm/board-base/composition/${name}")
+        set(path "${WORK}/test/nxvm-hardware/board-base/composition/${name}")
     endif()
     file(READ "${path}" original)
     write_negative("${path}" "${original}" "${injection}")

@@ -3,7 +3,7 @@
 #define MYPC110_DISPLAY_INTERFACE_H
 
 #include "x86-core-base/machine/machine_interface.h"
-#include "x86-nxvm/chips/ct-vga/ct_vga_interface.h"
+#include "nxvm-hardware/chips/ct-vga/ct_vga_interface.h"
 
 #define MYPC110_DISPLAY_MEMORY_START 0x000a0000u
 #define MYPC110_DISPLAY_MEMORY_BYTES 0x00020000u

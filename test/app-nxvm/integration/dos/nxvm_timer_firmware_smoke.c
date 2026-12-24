@@ -4,7 +4,7 @@
 #include <windows.h>
 
 #include "x86-debug/product/protocol_interface.h"
-#include "test/x86-nxvm/setup/session_ini_interface.h"
+#include "test/nxvm-product/setup/session_ini_interface.h"
 
 #define VM_TIMER_BDA_TICKS 0x046cu
 #define VM_TIMER_BDA_ROLLOVER 0x0470u

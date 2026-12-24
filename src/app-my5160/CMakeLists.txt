@@ -4,11 +4,11 @@ set(MY5160_MACHINE_SOURCES
     src/app-my5160/machine_config.c
     src/app-my5160/firmware_map.c
     src/app-my5160/machine_plan.c)
-add_library(my5160-machine STATIC ${MY5160_MACHINE_SOURCES})
-target_include_directories(my5160-machine PUBLIC "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(my5160-machine PUBLIC x86-nxvm-machine x86-nxvm-xt-binding x86-nxvm-xebec x86-nxvm-cga x86-nxvm-board-base x86-core-machine)
+add_library(app-my5160-machine STATIC ${MY5160_MACHINE_SOURCES})
+target_include_directories(app-my5160-machine PUBLIC "${CMAKE_SOURCE_DIR}/src")
+target_link_libraries(app-my5160-machine PUBLIC nxvm-machine nxvm-hardware-xt-binding nxvm-hardware-xebec nxvm-hardware-cga nxvm-hardware-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(my5160-machine PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(app-my5160-machine PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 
 macro(my5160_profile)

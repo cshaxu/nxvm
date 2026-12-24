@@ -19,7 +19,7 @@
 
 void myob300_mouse_reset(myob300_mouse *mouse)
 {
-    x86_nxvm_board_pic_irq_source_deassert(mouse->irq);
+    nxvm_board_pic_irq_source_deassert(mouse->irq);
     *mouse = (myob300_mouse){.irq = mouse->irq};
 }
 
@@ -37,7 +37,7 @@ static lib_status myob300_mouse_read(void *owner, lib_u16 port,
         *value = ((mouse->y & MYOB300_MOUSE_COUNTER_MASK) >> 8u) |
             ((mouse->buttons & LIB_MOUSE_BUTTON_LEFT) == 0u ? MYOB300_MOUSE_LEFT_RELEASED : 0u) |
             ((mouse->buttons & LIB_MOUSE_BUTTON_RIGHT) == 0u ? MYOB300_MOUSE_RIGHT_RELEASED : 0u);
-        x86_nxvm_board_pic_irq_source_deassert(mouse->irq);
+        nxvm_board_pic_irq_source_deassert(mouse->irq);
         break;
     default: return LIB_STATUS_UNSUPPORTED;
     }
@@ -52,16 +52,16 @@ static lib_status myob300_mouse_write(void *owner, lib_u16 port,
     if (access_bytes != 1u) return LIB_STATUS_UNSUPPORTED;
     if (port == MYOB300_MOUSE_PORT) {
         mouse->sensing = value != 0u;
-        x86_nxvm_board_pic_irq_source_deassert(mouse->irq);
+        nxvm_board_pic_irq_source_deassert(mouse->irq);
     } else {
         mouse->control = (lib_u8)value & (MYOB300_MOUSE_BUTTON_IRQ | MYOB300_MOUSE_MOTION_IRQ);
-        if (mouse->control == 0u) x86_nxvm_board_pic_irq_source_deassert(mouse->irq);
+        if (mouse->control == 0u) nxvm_board_pic_irq_source_deassert(mouse->irq);
     }
     return LIB_STATUS_OK;
 }
 
 lib_status myob300_mouse_install(myob300_mouse *mouse,
-    const x86_nxvm_board_profile_services *services)
+    const nxvm_board_profile_services *services)
 {
     const x86_core_machine_port_route routes[] = {
         {MYOB300_MOUSE_PORT, myob300_mouse_read, myob300_mouse_write, mouse, LIB_FALSE, 0u},
@@ -69,7 +69,7 @@ lib_status myob300_mouse_install(myob300_mouse *mouse,
         {MYOB300_MOUSE_PORT + 2u, myob300_mouse_read, LIB_NULL, mouse, LIB_FALSE, 0u},
         {MYOB300_MOUSE_PORT + 3u, myob300_mouse_read, myob300_mouse_write, mouse, LIB_FALSE, 0u}
     };
-    const lib_status status = x86_nxvm_board_pic_irq_source_bind(&mouse->irq,
+    const lib_status status = nxvm_board_pic_irq_source_bind(&mouse->irq,
         services->pic_master, services->pic_slave, MYOB300_MOUSE_IRQ);
 
     if (status != LIB_STATUS_OK) return status;
@@ -123,6 +123,6 @@ lib_bool myob300_mouse_receive(myob300_mouse *mouse, lib_i32 dx, lib_i32 dy, lib
     }
     mouse->buttons = next_buttons;
     if (mouse->sensing && (mouse->control & causes) != 0u)
-        x86_nxvm_board_pic_irq_source_assert(mouse->irq);
+        nxvm_board_pic_irq_source_assert(mouse->irq);
     return parts > 1 ? LIB_TRUE : LIB_FALSE;
 }

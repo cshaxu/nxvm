@@ -3,31 +3,31 @@
 #include "app-mypc110/product_context.h"
 #include "app-mypc110/pc110_cmos_interface.h"
 #include "app-mypc110/pc110_plan_interface.h"
-#include "x86-nxvm/product/startup_interface.h"
+#include "nxvm-product/composition/startup_interface.h"
 
 #ifndef MYPC110_MACHINE_KEY
 #error "MyPC110 build must select one fixed machine key."
 #endif
 
-static lib_status mypc110_prepare(const x86_nxvm_machine_config *config,
-    const x86_nxvm_machine_assets *assets, x86_nxvm_machine_construction *out)
+static lib_status mypc110_prepare(const nxvm_machine_config *config,
+    const nxvm_machine_assets *assets, nxvm_machine_construction *out)
 {
     lib_u8 path[1024];
-    lib_u8 image[X86_NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES];
-    x86_nxvm_machine_assets selected;
+    lib_u8 image[NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES];
+    nxvm_machine_assets selected;
     lib_bool present = LIB_FALSE;
     lib_status status;
 
     if (config == LIB_NULL || assets == LIB_NULL || out == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    *out = (x86_nxvm_machine_construction){0};
-    status = x86_nxvm_product_ini_executable_path(mypc110_cmos_name,
+    *out = (nxvm_machine_construction){0};
+    status = nxvm_product_ini_executable_path(mypc110_cmos_name,
         path, sizeof(path));
     if (status == LIB_STATUS_OK)
         status = mypc110_cmos_load((const char *)path, image, &present);
     if (status != LIB_STATUS_OK) return status;
     selected = *assets;
-    if (present) selected.cmos_seed = (x86_nxvm_machine_asset_bytes){image, sizeof(image)};
+    if (present) selected.cmos_seed = (nxvm_machine_asset_bytes){image, sizeof(image)};
     status = mypc110_machine_construction_create(config, &selected, out);
     if (status == LIB_STATUS_OK && present && image[0x0du] == 0x80u) {
         lib_memory_copy(out->rtc_seed, image, sizeof(out->rtc_seed));
@@ -47,12 +47,12 @@ static lib_bool mypc110_product_submit(void *context, emulator_machine *machine,
 }
 
 static lib_status mypc110_product_configure_extensions(void *context,
-    x86_nxvm_product_machine *machine, ibmpc_product_extensions *out)
+    nxvm_product_machine *machine, ibmpc_product_extensions *out)
 {
     mypc110_product_context *product = context;
     lib_status status;
     if (product == LIB_NULL || out == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = x86_nxvm_product_configure_standard_extensions(machine, &product->standard);
+    status = nxvm_product_configure_standard_extensions(machine, &product->standard);
     if (status != LIB_STATUS_OK) return status;
     if (product->standard.command.help.count + 2u > sizeof(product->help) / sizeof(product->help[0]))
         return LIB_STATUS_LIMIT_EXCEEDED;
@@ -68,13 +68,13 @@ static lib_status mypc110_product_configure_extensions(void *context,
     return LIB_STATUS_OK;
 }
 
-static lib_status mypc110_save_configuration(void *context, x86_nxvm_machine *machine)
+static lib_status mypc110_save_configuration(void *context, nxvm_machine *machine)
 {
     mypc110_product_context *product = context;
     lib_u8 path[1024];
     lib_status status;
     if (product == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = x86_nxvm_product_ini_executable_path(mypc110_cmos_name, path, sizeof(path));
+    status = nxvm_product_ini_executable_path(mypc110_cmos_name, path, sizeof(path));
     if (status == LIB_STATUS_OK) status = mypc110_cmos_save((const char *)path, machine);
     if (status != LIB_STATUS_OK) return status;
     status = mypc110_machine_close_audio(product);
@@ -83,17 +83,17 @@ static lib_status mypc110_save_configuration(void *context, x86_nxvm_machine *ma
     return status;
 }
 
-const x86_nxvm_product_machine_binding vm_app_machine = {
+const nxvm_product_machine_binding vm_app_machine = {
     .name = MYPC110_MACHINE_KEY,
-    .execution = &x86_nxvm_product_execution_request,
+    .execution = &nxvm_product_execution_request,
     .allow_strict_data_reload = LIB_TRUE,
     .cpu = X86_CORE_CPU_PROFILE_80486SX,
     .fpu = X86_FPU_PROFILE_NONE,
     /* The selected PC110 firmware performs long, intentional port-61 delay
      * loops during POST.  Reuse the existing non-pacing runner policy rather
      * than special-casing BIOS code; the user may still select standard. */
-    .initial_speed = X86_NXVM_MACHINE_SPEED_TURBO,
-    .floppy_format = X86_NXVM_MACHINE_FLOPPY_FORMAT_1440K,
+    .initial_speed = NXVM_MACHINE_SPEED_TURBO,
+    .floppy_format = NXVM_MACHINE_FLOPPY_FORMAT_1440K,
     .bios_count = 1u,
     .firmware = &vm_app_firmware,
     .prepare = mypc110_prepare,

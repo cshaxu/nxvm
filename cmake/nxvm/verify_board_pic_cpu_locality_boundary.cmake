@@ -5,11 +5,11 @@ endif()
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/cpu_bus.c" core)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/runtime.c" runtime)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-whp/machine.c" whp)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_advance.c" board)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" creation)
+file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/board_advance.c" board)
+file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board.c" creation)
 foreach(forbidden "machine->shared_pic_master" "machine->shared_pic_slave"
     "machine->board->shared_pic_master" "machine->board->shared_pic_slave"
-    "x86_nxvm_board_pic_scan_interrupt(" "x86_nxvm_board_pic_get_interrupt(")
+    "nxvm_board_pic_scan_interrupt(" "nxvm_board_pic_get_interrupt(")
     string(FIND "${core}${runtime}${whp}" "${forbidden}" position)
     if(NOT position LESS 0)
         message(FATAL_ERROR "CPU bus directly owns board PIC: ${forbidden}")
@@ -24,15 +24,15 @@ foreach(required ".interrupt_pending = x86_core_machine_cpu_bus_interrupt_pendin
         message(FATAL_ERROR "Core PIC/CPU locality lacks ${required}")
     endif()
 endforeach()
-foreach(required "x86_nxvm_board_pic_pending(" "x86_nxvm_board_pic_acknowledge("
-    "x86_nxvm_board_pic_scan_interrupt(" "x86_nxvm_board_pic_get_interrupt(")
+foreach(required "nxvm_board_pic_pending(" "nxvm_board_pic_acknowledge("
+    "nxvm_board_pic_scan_interrupt(" "nxvm_board_pic_get_interrupt(")
     string(FIND "${board}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Board PIC signal lacks ${required}")
     endif()
 endforeach()
-foreach(required ".interrupt_pending = x86_nxvm_board_pic_pending"
-    ".interrupt_acknowledge = x86_nxvm_board_pic_acknowledge")
+foreach(required ".interrupt_pending = nxvm_board_pic_pending"
+    ".interrupt_acknowledge = nxvm_board_pic_acknowledge")
     string(FIND "${creation}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Board PIC provider not bound: ${required}")
