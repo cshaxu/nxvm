@@ -193,7 +193,6 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_size cursor = 1u;
     lib_size index;
     lib_status status = LIB_STATUS_OK;
-    lib_storage_file_writer *writer = LIB_NULL;
 
     if (argc != 4) {
         lib_c_fprintf(lib_c_stderr,
@@ -222,14 +221,8 @@ lib_i32 main(lib_i32 argc, char **argv)
     for (index = 0u; status == LIB_STATUS_OK &&
         index < sizeof(posts) / sizeof(posts[0u]); ++index)
         status = bios_assemble(image, &cursor, BIOS_FLOPPY, argv[1u], posts[index]);
-    if (status == LIB_STATUS_OK) status = lib_storage_file_writer_open(argv[2u],
-        LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer);
-    if (status == LIB_STATUS_OK) status = lib_storage_file_writer_write(writer,
-        image, BIOS_BYTES);
-    if (writer != LIB_NULL) {
-        lib_status closed = lib_storage_file_writer_close(&writer);
-        if (status == LIB_STATUS_OK) status = closed;
-    }
+    if (status == LIB_STATUS_OK)
+        status = lib_storage_file_write_all(argv[2u], image, BIOS_BYTES);
     lib_release(image);
     return status == LIB_STATUS_OK ? 0 : 1;
 }

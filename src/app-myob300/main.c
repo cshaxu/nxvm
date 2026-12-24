@@ -44,7 +44,6 @@ static lib_status myob300_product_save_cmos(void *context, x86_nxvm_machine *mac
 {
     lib_u8 image[X86_NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES];
     lib_u8 path[EMULATOR_MACHINE_PATH_CAPACITY];
-    lib_storage_file_writer *file = LIB_NULL;
     lib_status status = x86_nxvm_machine_capture_cmos(machine, image, sizeof(image));
 
     (void)context;
@@ -53,13 +52,7 @@ static lib_status myob300_product_save_cmos(void *context, x86_nxvm_machine *mac
     if (status == LIB_STATUS_OK)
         status = x86_nxvm_product_ini_executable_path(MYOB300_CMOS_FILE, path, sizeof(path));
     if (status == LIB_STATUS_OK)
-        status = lib_storage_file_writer_open((const char *)path,
-            LIB_STORAGE_FILE_WRITER_TRUNCATE, &file);
-    if (status == LIB_STATUS_OK) status = lib_storage_file_writer_write(file, image, sizeof(image));
-    if (file != LIB_NULL) {
-        const lib_status close_status = lib_storage_file_writer_close(&file);
-        if (status == LIB_STATUS_OK) status = close_status;
-    }
+        status = lib_storage_file_write_all((const char *)path, image, sizeof(image));
     if (status != LIB_STATUS_OK)
         lib_c_fprintf(lib_c_stderr, "MyOB300 could not save %s.\n", MYOB300_CMOS_FILE);
     return status;
