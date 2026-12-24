@@ -3,7 +3,7 @@
 
 lib_i32 main(void)
 {
-    if (xt_construction_rollback()) return 1;
+    if (nxvm_hardware_test_board_xt_xt_construction_rollback()) return 1;
     lib_c_printf("XT-PPI-REGISTRATION:OK\n");
     return 0;
 }

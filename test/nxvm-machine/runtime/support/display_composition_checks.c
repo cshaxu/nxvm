@@ -15,7 +15,7 @@
 static void nxvm_machine_test_runtime_support_display_composition_port_write(nxvm_machine_runtime_instance *session, lib_u16 port,
     lib_u8 value)
 {
-    test_nxvm_machine_fixture_write_port(session->x86_core_machine, port, value);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(session->x86_core_machine, port, value);
 }
 
 static lib_i32 nxvm_machine_test_runtime_support_display_composition_capture(nxvm_machine_runtime_instance *session,
@@ -60,7 +60,7 @@ static lib_i32 nxvm_machine_test_runtime_support_display_composition_enable_plan
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03ceu, 6u);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03cfu, 0x05u);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c2u, 0x03u);
-    (void)test_nxvm_machine_fixture_read_bus(session->x86_core_machine, 0x03dau);
+    (void)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(session->x86_core_machine, 0x03dau);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c0u, 0x30u);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c0u, 0x01u);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03d4u, 0x01u);
@@ -145,12 +145,12 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
 
         nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c2u, 0x01u);
         for (lib_size color = 0u; color < sizeof(colors); ++color) {
-            (void)test_nxvm_machine_fixture_read_bus(session->x86_core_machine, 0x03dau);
+            (void)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(session->x86_core_machine, 0x03dau);
             nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c0u, 1u);
             nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c0u, colors[color]);
-            (void)test_nxvm_machine_fixture_read_bus(session->x86_core_machine, 0x03dau);
+            (void)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(session->x86_core_machine, 0x03dau);
             nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c0u, 0x20u);
-            (void)test_nxvm_machine_fixture_read_bus(session->x86_core_machine, 0x03dau);
+            (void)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(session->x86_core_machine, 0x03dau);
             failed |= !nxvm_machine_test_runtime_support_display_composition_capture(session, &frame, X86_VIDEO_KIND_TEXT) ||
                 frame.palette_rgb[1] != rgb[color] || frame.generation <= text_generation ||
                 session->latest_snapshot.palette_rgb[1] != rgb[color];

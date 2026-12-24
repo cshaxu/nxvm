@@ -67,7 +67,7 @@ static inline lib_i32 nxvm_machine_test_runtime_support_dma_deadline_assert(cons
     if (!failed && wiring.controller_count == 2u)
         failed = x86_core_machine_bus_write(machine, 0x00d4u, 0x00u) != LIB_STATUS_OK;
     if (!failed) {
-        test_board_dma_request_assert(board, &request);
+        nxvm_hardware_test_board_base_support_dma_request_assert(board, &request);
         status = x86_core_machine_capture_time_observation(machine, &observation);
         if (status != LIB_STATUS_OK || !observation.next_deadline_valid ||
             observation.progress_disposition != X86_CORE_MACHINE_TIME_PROGRESS_DEADLINE) {

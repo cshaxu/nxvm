@@ -268,14 +268,14 @@ static void nxvm_product_test_integration_dos_boot_timeout_report(const nxvm_mac
         }
         {
             x86_fdc_observation fdc;
-            if (test_board_fdc_capture(view.board, &fdc) == LIB_STATUS_OK)
+            if (nxvm_hardware_test_board_base_support_fdc_capture(view.board, &fdc) == LIB_STATUS_OK)
                 lib_c_printf("NXVM:INI-BOOT:%s:FDC:phase=%u:msr=%02X:cmd=%02X:st=%02X/%02X/%02X:remaining=%u:result=%u/%u:irq=%u:wire=%u:drq=%u\n",
                     name, (lib_u32)fdc.phase, (lib_u32)fdc.msr,
                     (lib_u32)fdc.command[0], (lib_u32)fdc.st0, (lib_u32)fdc.st1,
                     (lib_u32)fdc.st2, fdc.transfer_remaining,
                     (lib_u32)fdc.result_index, (lib_u32)fdc.result_length,
                     (lib_u32)fdc.irq,
-                    (lib_u32)test_board_fdc_irq_source_is_asserted(view.board),
+                    (lib_u32)nxvm_hardware_test_board_base_support_fdc_irq_source_is_asserted(view.board),
                     (lib_u32)fdc.drq);
         }
         if (trace_probe != LIB_NULL) {

@@ -1,11 +1,11 @@
-#ifndef TEST_AT_KBC_COMMAND_FIXTURE_H
-#define TEST_AT_KBC_COMMAND_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_AT_SUPPORT_COMMAND_FIXTURE_INTERFACE_H
+#define NXVM_HARDWARE_TEST_BOARD_AT_SUPPORT_COMMAND_FIXTURE_INTERFACE_H
 #include "nxvm-hardware/board-at/kbc_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 
 /* Fixture command replies use the production ports and configured deadline.
  * The bounded loop accommodates the profile's status-poll delivery contract. */
-static lib_i32 kbc_test_read_reply(nxvm_hardware_board_at_kbc *kbc, x86_core_machine *machine)
+static lib_i32 nxvm_hardware_test_board_at_support_kbc_test_read_reply(nxvm_hardware_board_at_kbc *kbc, x86_core_machine *machine)
 {
     lib_u8 attempt;
     for (attempt = 0u; attempt < 8u; ++attempt) {
@@ -23,12 +23,12 @@ static lib_i32 kbc_test_read_reply(nxvm_hardware_board_at_kbc *kbc, x86_core_mac
     return -1;
 }
 
-static lib_bool kbc_test_command_matches(nxvm_hardware_board_at_kbc *kbc, x86_core_machine *machine,
+static lib_bool nxvm_hardware_test_board_at_support_kbc_test_command_matches(nxvm_hardware_board_at_kbc *kbc, x86_core_machine *machine,
     lib_u8 command, lib_u8 mask, lib_u8 expected)
 {
     lib_i32 reply;
     if (x86_core_machine_bus_write(machine, 0x64u, command) != LIB_STATUS_OK) return LIB_FALSE;
-    reply = kbc_test_read_reply(kbc, machine);
+    reply = nxvm_hardware_test_board_at_support_kbc_test_read_reply(kbc, machine);
     return reply >= 0 && (reply & mask) == expected;
 }
 #endif

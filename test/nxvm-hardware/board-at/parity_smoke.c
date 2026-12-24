@@ -2,10 +2,10 @@
 #include "x86-core-base/machine/port_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
 
-static x86_core_machine_memory_parity_fault_observer registered_fault;
-static void *registered_owner;
+static x86_core_machine_memory_parity_fault_observer nxvm_hardware_test_board_at_registered_fault;
+static void *nxvm_hardware_test_board_at_registered_owner;
 
-static lib_status parity_install_memory(x86_core_machine *machine,
+static lib_status nxvm_hardware_test_board_at_parity_install_memory(x86_core_machine *machine,
     const x86_core_machine_memory_device_route *routes, lib_size count,
     const x86_core_machine_memory_watch *observer,
     const x86_core_machine_memory_parity_config *parity, void *owner)
@@ -14,23 +14,23 @@ static lib_status parity_install_memory(x86_core_machine *machine,
         machine, routes, count, observer, parity, owner);
 
     if (status == LIB_STATUS_OK && parity != LIB_NULL) {
-        registered_fault = parity->fault;
-        registered_owner = owner;
+        nxvm_hardware_test_board_at_registered_fault = parity->fault;
+        nxvm_hardware_test_board_at_registered_owner = owner;
     }
     return status;
 }
 
 /* Observe the adapter's real public registration, not Machine's storage. */
-#define x86_core_machine_install_memory_device_routes parity_install_memory
+#define x86_core_machine_install_memory_device_routes nxvm_hardware_test_board_at_parity_install_memory
 #include "nxvm-hardware/board-at/parity.c"
 #undef x86_core_machine_install_memory_device_routes
 
-static void speaker_lines(void *context, lib_u8 value)
+static void nxvm_hardware_test_board_at_speaker_lines(void *context, lib_u8 value)
 {
     *(lib_u8 *)context = value & 0x03u;
 }
 
-static lib_status conflict_read(void *context, lib_u16 port, lib_u64 tick,
+static lib_status nxvm_hardware_test_board_at_conflict_read(void *context, lib_u16 port, lib_u64 tick,
     lib_u32 *out_value)
 {
     (void)context;
@@ -40,7 +40,7 @@ static lib_status conflict_read(void *context, lib_u16 port, lib_u64 tick,
     return LIB_STATUS_OK;
 }
 
-static lib_i32 check_parity(lib_bool memory_present,
+static lib_i32 nxvm_hardware_test_board_at_check_parity(lib_bool memory_present,
     nxvm_hardware_board_at_planar_parity_refresh_status_source source)
 {
     const x86_core_machine_executor_config executor = {
@@ -60,19 +60,19 @@ static lib_i32 check_parity(lib_bool memory_present,
     lib_i32 failed = 1;
     lib_u8 conflict_owner = 0u;
     const x86_core_machine_port_route conflict = {
-        .address = 0x61u, .read = conflict_read, .owner = &conflict_owner
+        .address = 0x61u, .read = nxvm_hardware_test_board_at_conflict_read, .owner = &conflict_owner
     };
 
-    registered_fault = LIB_NULL;
-    registered_owner = LIB_NULL;
+    nxvm_hardware_test_board_at_registered_fault = LIB_NULL;
+    nxvm_hardware_test_board_at_registered_owner = LIB_NULL;
 
     if (x86_core_machine_neutral_create(&executor, &machine) != LIB_STATUS_OK ||
         x86_pit_create(X86_PIT_PERSONALITY_8254, &pit) != LIB_STATUS_OK ||
         x86_core_machine_install_port_routes(machine, &conflict, 1u) != LIB_STATUS_OK ||
-        nxvm_hardware_board_at_parity_create(machine, pit, &config, speaker_lines, &speaker,
+        nxvm_hardware_board_at_parity_create(machine, pit, &config, nxvm_hardware_test_board_at_speaker_lines, &speaker,
             &parity) != LIB_STATUS_INVALID_ARGUMENT || parity != LIB_NULL ||
         x86_core_machine_remove_port_routes(machine, &conflict_owner) != LIB_STATUS_OK ||
-        nxvm_hardware_board_at_parity_create(machine, pit, &config, speaker_lines, &speaker,
+        nxvm_hardware_board_at_parity_create(machine, pit, &config, nxvm_hardware_test_board_at_speaker_lines, &speaker,
             &parity) != LIB_STATUS_OK || speaker != 0u ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK) goto done;
@@ -91,11 +91,11 @@ static lib_i32 check_parity(lib_bool memory_present,
     nxvm_hardware_board_at_parity_observe(parity, &observation);
     if (observation.enabled || observation.latched || observation.nmi_signaled) goto done;
     if (memory_present) {
-        if (registered_fault == LIB_NULL || registered_owner != parity) goto done;
-        registered_fault(registered_owner, 0x1234u);
+        if (nxvm_hardware_test_board_at_registered_fault == LIB_NULL || nxvm_hardware_test_board_at_registered_owner != parity) goto done;
+        nxvm_hardware_test_board_at_registered_fault(nxvm_hardware_test_board_at_registered_owner, 0x1234u);
         nxvm_hardware_board_at_parity_observe(parity, &observation);
         if (!observation.latched || observation.nmi_signaled) goto done;
-    } else if (registered_fault != LIB_NULL || registered_owner != LIB_NULL) goto done;
+    } else if (nxvm_hardware_test_board_at_registered_fault != LIB_NULL || nxvm_hardware_test_board_at_registered_owner != LIB_NULL) goto done;
     nxvm_hardware_board_at_parity_reset(parity);
     nxvm_hardware_board_at_parity_observe(parity, &observation);
     if (speaker != 0u || observation.enabled != memory_present || observation.latched ||
@@ -109,7 +109,7 @@ done:
     return failed;
 }
 
-static lib_i32 check_port_read_tick(void)
+static lib_i32 nxvm_hardware_test_board_at_check_port_read_tick(void)
 {
     const x86_core_machine_executor_config executor = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_8086
@@ -152,10 +152,10 @@ done:
 
 lib_i32 main(void)
 {
-    lib_i32 failed = check_port_read_tick();
+    lib_i32 failed = nxvm_hardware_test_board_at_check_port_read_tick();
     for (lib_u8 present = 0u; present < 2u; ++present) {
-        failed |= check_parity(present, NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1);
-        failed |= check_parity(present, NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE);
+        failed |= nxvm_hardware_test_board_at_check_parity(present, NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1);
+        failed |= nxvm_hardware_test_board_at_check_parity(present, NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE);
     }
     return failed;
 }

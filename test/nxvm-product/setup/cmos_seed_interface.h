@@ -14,9 +14,9 @@ static lib_bool nxvm_product_test_setup_ini_session_cmos_matches(const char *dir
     if (nxvm_product_test_setup_ini_session_open(directory, file_name, &ini_session) !=
         LIB_STATUS_OK) return LIB_FALSE;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(ini_session.session);
-    test_nxvm_write_port_after_run(view.core,
+    nxvm_hardware_test_board_base_composition_write_port_after_run(view.core,
         0x0070u, index);
-    observed = (lib_u8)test_nxvm_read_port_after_run(
+    observed = (lib_u8)nxvm_hardware_test_board_base_composition_read_port_after_run(
         view.core, 0x0071u);
     nxvm_product_test_setup_ini_session_close(&ini_session);
     return observed == expected;

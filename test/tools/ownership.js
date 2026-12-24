@@ -53,11 +53,12 @@ function violations(file, source, bindings) {
     const [root, owner] = file.split('/');
     const migrated = ['nxvm-product', 'nxvm-machine'].includes(owner) ||
         (owner === 'nxvm-hardware' && (['adapter', 'firmware'].includes(file.split('/')[2]) ||
-            (root === 'src' && file.split('/')[2].startsWith('board-'))));
+            file.split('/')[2].startsWith('board-')));
     const path = migrated ? file.split('/').slice(2, -1) : [];
     const prefix = [owner, ...(root === 'test' ? ['test'] : []), ...path]
         .join('_').replaceAll('-', '_') + '_';
     const rows = [];
+    const consumed = new Set();
     // Unwrap C linkage on migrated roots. Keep pending inventories stable.
     if (path.length)
         source = source.replace(/^\s*#ifdef\s+__cplusplus\s+(?:extern\s+"C"\s*\{|\})\s*#endif\b/gm, '');
@@ -65,7 +66,10 @@ function violations(file, source, bindings) {
     declarations(source, (kind, name) => {
         if (kind === 'function' && name === 'main') return;
         const key = [file, kind, name].join(' ');
-        if (bindings.delete(key)) return;
+        if (bindings.delete(key) || (kind === 'macro' && consumed.has(key))) {
+            consumed.add(key);
+            return;
+        }
         const expected = ['macro', 'enum'].includes(kind) ? prefix.toUpperCase() : prefix;
         if (!name.startsWith(expected)) rows.push(key);
     });

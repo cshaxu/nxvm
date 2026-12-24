@@ -1,12 +1,12 @@
 # Included by the package's single CMake entry; no second project or graph.
-set(NXVM_BOARD_TEST_TARGETS)
+set(NXVM_HARDWARE_TEST_BOARD_TARGETS)
 set(NXVM_TEST_ROOT "${CMAKE_CURRENT_LIST_DIR}")
 
 add_executable(nxvm-hardware-test-board-base-profile-contract ${NXVM_TEST_ROOT}/board-base/profile_contract_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-profile-contract PRIVATE nxvm-hardware-board-support)
 add_test(NAME nxvm-hardware.board-base/profile_contract COMMAND nxvm-hardware-test-board-base-profile-contract)
 set_tests_properties(nxvm-hardware.board-base/profile_contract PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-profile-contract)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-profile-contract)
 lib_test_register(nxvm-hardware board-base/construction_helpers nxvm-hardware-board-support)
 lib_test_register(nxvm-hardware board-base/board_neutral_controller nxvm-hardware-board-base)
 lib_test_register(nxvm-hardware board-base/at_contract nxvm-hardware-board-support)
@@ -20,20 +20,20 @@ else()
 endif()
 add_test(NAME nxvm-hardware.board-base/rom_mapping COMMAND nxvm-hardware-test-board-base-rom-mapping)
 set_tests_properties(nxvm-hardware.board-base/rom_mapping PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-rom-mapping)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-rom-mapping)
 
 add_executable(nxvm-hardware-test-adapter-keyboard-mapper ${NXVM_TEST_ROOT}/adapter/keyboard_mapper_smoke.c)
 target_link_libraries(nxvm-hardware-test-adapter-keyboard-mapper PRIVATE
     nxvm-hardware-adapter nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.adapter/keyboard_mapper COMMAND nxvm-hardware-test-adapter-keyboard-mapper)
 set_tests_properties(nxvm-hardware.adapter/keyboard_mapper PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-adapter-keyboard-mapper)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-adapter-keyboard-mapper)
 lib_test_register(nxvm-hardware adapter/mouse_mapper nxvm-hardware-adapter)
 add_executable(nxvm-hardware-test-board-base-machine-provider-composition ${NXVM_TEST_ROOT}/board-base/machine_provider_composition_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-machine-provider-composition PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/machine_provider_composition COMMAND nxvm-hardware-test-board-base-machine-provider-composition)
 set_tests_properties(nxvm-hardware.board-base/machine_provider_composition PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-machine-provider-composition)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-machine-provider-composition)
 
 
 add_executable(nxvm-hardware-test-board-base-machine-arbitration ${NXVM_TEST_ROOT}/board-base/machine_arbitration_smoke.c)
@@ -41,14 +41,14 @@ target_link_libraries(nxvm-hardware-test-board-base-machine-arbitration PRIVATE
     nxvm-hardware-board-base-observable x86-core-machine-observable)
 add_test(NAME nxvm-hardware.board-base/machine_arbitration COMMAND nxvm-hardware-test-board-base-machine-arbitration)
 set_tests_properties(nxvm-hardware.board-base/machine_arbitration PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-machine-arbitration)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-machine-arbitration)
 
 add_executable(nxvm-hardware-test-board-base-composition-machine-reset-rom-alias
     ${NXVM_TEST_ROOT}/board-base/composition/machine_reset_rom_alias_smoke.c ${NXVM_TEST_ROOT}/board-base/absent_memory_fixture.c)
 target_link_libraries(nxvm-hardware-test-board-base-composition-machine-reset-rom-alias PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/composition/machine_reset_rom_alias COMMAND nxvm-hardware-test-board-base-composition-machine-reset-rom-alias)
 set_tests_properties(nxvm-hardware.board-base/composition/machine_reset_rom_alias PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-composition-machine-reset-rom-alias)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-composition-machine-reset-rom-alias)
 
 # Observe the real Core scheduler's outgoing CPU grant at its owning test.
 add_executable(nxvm-hardware-test-board-base-board-media-provider
@@ -56,7 +56,7 @@ add_executable(nxvm-hardware-test-board-base-board-media-provider
 target_link_libraries(nxvm-hardware-test-board-base-board-media-provider PRIVATE nxvm-hardware-board-support)
 add_test(NAME nxvm-hardware.board-base/board_media_provider COMMAND nxvm-hardware-test-board-base-board-media-provider)
 set_tests_properties(nxvm-hardware.board-base/board_media_provider PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-board-media-provider)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-board-media-provider)
 foreach(board_case IN ITEMS port-ownership debug-state control-state)
     string(REPLACE "-" "_" board_file "${board_case}")
     set(board_target "nxvm-hardware-test-board-base-machine-${board_case}-board")
@@ -64,59 +64,59 @@ foreach(board_case IN ITEMS port-ownership debug-state control-state)
     target_link_libraries(${board_target} PRIVATE nxvm-hardware-board-base x86-core-machine)
     add_test(NAME "nxvm-hardware.board-base/machine_${board_file}_board" COMMAND ${board_target})
     set_tests_properties("nxvm-hardware.board-base/machine_${board_file}_board" PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-    list(APPEND NXVM_BOARD_TEST_TARGETS ${board_target})
+    list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS ${board_target})
 endforeach()
 add_executable(nxvm-hardware-test-board-base-machine-cli-sti-interrupt ${NXVM_TEST_ROOT}/board-base/machine_cli_sti_interrupt_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-machine-cli-sti-interrupt PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/machine_cli_sti_interrupt COMMAND nxvm-hardware-test-board-base-machine-cli-sti-interrupt)
 set_tests_properties(nxvm-hardware.board-base/machine_cli_sti_interrupt PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-machine-cli-sti-interrupt)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-machine-cli-sti-interrupt)
 add_executable(nxvm-hardware-test-board-base-board-cli-sti-profiles ${NXVM_TEST_ROOT}/board-base/board_cli_sti_profiles_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-board-cli-sti-profiles PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/board_cli_sti_profiles COMMAND nxvm-hardware-test-board-base-board-cli-sti-profiles)
 set_tests_properties(nxvm-hardware.board-base/board_cli_sti_profiles PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-board-cli-sti-profiles)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-board-cli-sti-profiles)
 add_executable(nxvm-hardware-test-board-base-board-hlt-profiles ${NXVM_TEST_ROOT}/board-base/board_hlt_profiles_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-board-hlt-profiles PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/board_hlt_profiles COMMAND nxvm-hardware-test-board-base-board-hlt-profiles)
 set_tests_properties(nxvm-hardware.board-base/board_hlt_profiles PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-board-hlt-profiles)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-board-hlt-profiles)
 add_executable(nxvm-hardware-test-board-base-machine-interrupt-entry ${NXVM_TEST_ROOT}/board-base/machine_interrupt_entry_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-machine-interrupt-entry PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/machine_interrupt_entry COMMAND nxvm-hardware-test-board-base-machine-interrupt-entry)
 set_tests_properties(nxvm-hardware.board-base/machine_interrupt_entry PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-machine-interrupt-entry)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-machine-interrupt-entry)
 add_executable(nxvm-hardware-test-board-base-board-software-int-profiles ${NXVM_TEST_ROOT}/board-base/board_software_int_profiles_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-board-software-int-profiles PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/board_software_int_profiles COMMAND nxvm-hardware-test-board-base-board-software-int-profiles)
 set_tests_properties(nxvm-hardware.board-base/board_software_int_profiles PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-board-software-int-profiles)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-board-software-int-profiles)
 add_executable(nxvm-hardware-test-board-base-machine-vm86-delivery ${NXVM_TEST_ROOT}/board-base/machine_vm86_delivery_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-machine-vm86-delivery PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/machine_vm86_delivery COMMAND nxvm-hardware-test-board-base-machine-vm86-delivery)
 set_tests_properties(nxvm-hardware.board-base/machine_vm86_delivery PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-machine-vm86-delivery)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-machine-vm86-delivery)
 add_executable(nxvm-hardware-test-board-base-machine-hardware-delivery ${NXVM_TEST_ROOT}/board-base/machine_hardware_delivery_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-machine-hardware-delivery PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/machine_hardware_delivery COMMAND nxvm-hardware-test-board-base-machine-hardware-delivery)
 set_tests_properties(nxvm-hardware.board-base/machine_hardware_delivery PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-machine-hardware-delivery)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-machine-hardware-delivery)
 add_executable(nxvm-hardware-test-board-base-machine-vm86-lgdt-lidt ${NXVM_TEST_ROOT}/board-base/machine_vm86_lgdt_lidt_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-machine-vm86-lgdt-lidt PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/machine_vm86_lgdt_lidt COMMAND nxvm-hardware-test-board-base-machine-vm86-lgdt-lidt)
 set_tests_properties(nxvm-hardware.board-base/machine_vm86_lgdt_lidt PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-machine-vm86-lgdt-lidt)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-machine-vm86-lgdt-lidt)
 add_executable(nxvm-hardware-test-board-base-board-iret-profiles ${NXVM_TEST_ROOT}/board-base/board_iret_profiles_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-board-iret-profiles PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/board_iret_profiles COMMAND nxvm-hardware-test-board-base-board-iret-profiles)
 set_tests_properties(nxvm-hardware.board-base/board_iret_profiles PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-board-iret-profiles)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-board-iret-profiles)
 add_executable(nxvm-hardware-test-board-base-board-interrupt-return-composition
     ${NXVM_TEST_ROOT}/board-base/board_interrupt_return_composition_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-board-interrupt-return-composition PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/board_interrupt_return_composition COMMAND nxvm-hardware-test-board-base-board-interrupt-return-composition)
 set_tests_properties(nxvm-hardware.board-base/board_interrupt_return_composition PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-board-interrupt-return-composition)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-board-interrupt-return-composition)
 lib_test_register(nxvm-hardware board-base/display_provider nxvm-hardware-board-support)
 lib_test_register(nxvm-hardware board-base/board "nxvm-hardware-xt-binding;nxvm-hardware-board-base" x86-core-machine)
 lib_test_register(nxvm-hardware board-base/pit_ports nxvm-hardware-board-support x86-core-machine)
@@ -130,13 +130,13 @@ add_executable(nxvm-hardware-test-board-at-board-kbc-serial-cadence
 target_link_libraries(nxvm-hardware-test-board-at-board-kbc-serial-cadence PRIVATE nxvm-hardware-board-at x86-core-machine)
 add_test(NAME nxvm-hardware.board-at/board_kbc_serial_cadence COMMAND nxvm-hardware-test-board-at-board-kbc-serial-cadence)
 set_tests_properties(nxvm-hardware.board-at/board_kbc_serial_cadence PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-at-board-kbc-serial-cadence)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-at-board-kbc-serial-cadence)
 add_executable(nxvm-hardware-test-board-base-machine-rtc-storage ${NXVM_TEST_ROOT}/board-base/machine_rtc_storage_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-machine-rtc-storage PRIVATE
     nxvm-hardware-board-base-observable x86-core-machine-observable)
 add_test(NAME nxvm-hardware.board-base/machine_rtc_storage COMMAND nxvm-hardware-test-board-base-machine-rtc-storage)
 set_tests_properties(nxvm-hardware.board-base/machine_rtc_storage PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-machine-rtc-storage)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-machine-rtc-storage)
 
 add_executable(nxvm-hardware-test-board-base-machine-time
     ${NXVM_TEST_ROOT}/board-base/machine_time_smoke.c
@@ -144,7 +144,7 @@ add_executable(nxvm-hardware-test-board-base-machine-time
 target_link_libraries(nxvm-hardware-test-board-base-machine-time PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/machine_time COMMAND nxvm-hardware-test-board-base-machine-time)
 set_tests_properties(nxvm-hardware.board-base/machine_time PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-machine-time)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-machine-time)
 
 add_executable(nxvm-hardware-test-board-base-machine-competition
     ${NXVM_TEST_ROOT}/board-base/machine_competition_smoke.c
@@ -154,7 +154,7 @@ target_link_libraries(nxvm-hardware-test-board-base-machine-competition PRIVATE
     nxvm-hardware-board-base-observable x86-core-machine-observable)
 add_test(NAME nxvm-hardware.board-base/machine_competition COMMAND nxvm-hardware-test-board-base-machine-competition)
 set_tests_properties(nxvm-hardware.board-base/machine_competition PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-machine-competition)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-machine-competition)
 
 nxvm_hardware_test_suite(board-disk LINK nxvm-hardware-ata-dma nxvm-hardware-xebec nxvm-hardware-wd1003 nxvm-hardware-board-base x86-core-machine CASES
     board-base/board_hdc
@@ -235,34 +235,35 @@ foreach(pic_case IN ITEMS irq-lifecycle command-priority ocw3 lifecycle)
     target_link_libraries(${pic_target} PRIVATE nxvm-hardware-board-base x86-core-machine)
     add_test(NAME "nxvm-hardware.board-base/board_pic_${pic_file}" COMMAND ${pic_target})
     set_tests_properties("nxvm-hardware.board-base/board_pic_${pic_file}" PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-    list(APPEND NXVM_BOARD_TEST_TARGETS ${pic_target})
+    list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS ${pic_target})
 endforeach()
 
 add_executable(nxvm-hardware-test-board-base-board-pit-irq0 ${NXVM_TEST_ROOT}/board-base/board_pit_irq0_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-board-pit-irq0 PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/board_pit_irq0 COMMAND nxvm-hardware-test-board-base-board-pit-irq0)
 set_tests_properties(nxvm-hardware.board-base/board_pit_irq0 PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-board-pit-irq0)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-board-pit-irq0)
 
 add_executable(nxvm-hardware-test-board-base-board-dma-channel ${NXVM_TEST_ROOT}/board-base/board_dma_channel_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-board-dma-channel PRIVATE nxvm-hardware-board-support x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/board_dma_channel COMMAND nxvm-hardware-test-board-base-board-dma-channel)
 set_tests_properties(nxvm-hardware.board-base/board_dma_channel PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-board-dma-channel)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-board-dma-channel)
 
 add_executable(nxvm-hardware-test-board-base-machine-fpu-irq ${NXVM_TEST_ROOT}/board-base/machine_fpu_irq_smoke.c)
 target_link_libraries(nxvm-hardware-test-board-base-machine-fpu-irq PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/machine_fpu_irq COMMAND nxvm-hardware-test-board-base-machine-fpu-irq)
 set_tests_properties(nxvm-hardware.board-base/machine_fpu_irq PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-machine-fpu-irq)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-machine-fpu-irq)
 add_executable(nxvm-hardware-test-board-base-board-kbc-controller
     ${NXVM_TEST_ROOT}/board-base/board_kbc_controller_smoke.c
+    ${NXVM_TEST_ROOT}/board-at/support/state_fixture.c
     $<TARGET_OBJECTS:board-fixture-at-kbc>
     ${NXVM_TEST_ROOT}/board-base/kbc_cpu_irq_fixture.c)
 target_link_libraries(nxvm-hardware-test-board-base-board-kbc-controller PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/board_kbc_controller COMMAND nxvm-hardware-test-board-base-board-kbc-controller)
 set_tests_properties(nxvm-hardware.board-base/board_kbc_controller PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-board-kbc-controller)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-board-kbc-controller)
 
 add_executable(nxvm-hardware-test-board-base-board-xt-ppi-keyboard
     ${NXVM_TEST_ROOT}/board-base/board_xt_ppi_keyboard_smoke.c
@@ -270,7 +271,7 @@ add_executable(nxvm-hardware-test-board-base-board-xt-ppi-keyboard
 target_link_libraries(nxvm-hardware-test-board-base-board-xt-ppi-keyboard PRIVATE nxvm-hardware-xt-binding nxvm-hardware-board-base x86-core-machine)
 add_test(NAME nxvm-hardware.board-base/board_xt_ppi_keyboard COMMAND nxvm-hardware-test-board-base-board-xt-ppi-keyboard)
 set_tests_properties(nxvm-hardware.board-base/board_xt_ppi_keyboard PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-board-xt-ppi-keyboard)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-board-xt-ppi-keyboard)
 lib_test_register(nxvm-hardware board-xt/controller_registration nxvm-hardware-board-xt x86-core-machine)
 target_sources(nxvm-hardware-test-board-xt-controller-registration PRIVATE
     $<TARGET_OBJECTS:board-fixture-xt-kbc>)
@@ -283,7 +284,7 @@ add_test(NAME nxvm-hardware.board-base/machine_cpu_pic_lifecycle
     COMMAND nxvm-hardware-test-board-base-machine-cpu-pic-lifecycle)
 set_tests_properties(nxvm-hardware.board-base/machine_cpu_pic_lifecycle
     PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-machine-cpu-pic-lifecycle)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-machine-cpu-pic-lifecycle)
 
 add_executable(nxvm-hardware-test-board-base-machine-board-timing-qualification
     ${NXVM_TEST_ROOT}/board-base/machine_board_timing_qualification_smoke.c)
@@ -293,7 +294,7 @@ add_test(NAME nxvm-hardware.board-base/machine_board_timing_qualification
     COMMAND nxvm-hardware-test-board-base-machine-board-timing-qualification)
 set_tests_properties(nxvm-hardware.board-base/machine_board_timing_qualification
     PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-test-board-base-machine-board-timing-qualification)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS nxvm-hardware-test-board-base-machine-board-timing-qualification)
 
 # PC-composition cases formerly registered by the inner x86 suite.
 lib_test_register(nxvm-hardware board-base/composition/dma_route_rollback x86-core-machine nxvm-hardware-board-support)
@@ -329,7 +330,7 @@ foreach(core_case IN ITEMS
     target_link_libraries(${core_target} PRIVATE ${core_library})
     add_test(NAME "nxvm-hardware.${core_test}" COMMAND ${core_target})
     set_tests_properties("nxvm-hardware.${core_test}" PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-    list(APPEND NXVM_BOARD_TEST_TARGETS ${core_target})
+    list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS ${core_target})
 endforeach()
 target_link_libraries(nxvm-hardware-test-board-base-composition-machine-transaction PRIVATE x86-core-machine-observable)
 target_sources(nxvm-hardware-test-board-base-composition-machine-transaction PRIVATE
@@ -380,7 +381,7 @@ foreach(cpu_pic_case IN ITEMS idt-privilege outer-iret protected-far protected-d
     target_link_libraries(${cpu_pic_target} PRIVATE x86-core-soft-cpu nxvm-hardware-board-base x86-core-machine)
     add_test(NAME "nxvm-hardware.board-base/chips/cpu/machine_${cpu_pic_file}_pic_board" COMMAND ${cpu_pic_target})
     set_tests_properties("nxvm-hardware.board-base/chips/cpu/machine_${cpu_pic_file}_pic_board" PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
-    list(APPEND NXVM_BOARD_TEST_TARGETS ${cpu_pic_target})
+    list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS ${cpu_pic_target})
 endforeach()
 nxvm_hardware_test_suite(composition LINK nxvm-hardware-board-base x86-core-machine CASES
     board-base/composition/board_80286_protected_mode
@@ -404,8 +405,8 @@ nxvm_hardware_test_suite(composition LINK nxvm-hardware-board-base x86-core-mach
     board-base/composition/machine_fpu_escape
     board-base/composition/machine_protected_privilege_board
     board-base/composition/machine_task_switch32_paging)
-list(APPEND NXVM_BOARD_TEST_TARGETS ${SHARED_NXVM_HARDWARE_TEST_TARGETS})
-foreach(target IN LISTS NXVM_BOARD_TEST_TARGETS ITEMS nxvm-hardware-board-instruction-fixture)
+list(APPEND NXVM_HARDWARE_TEST_BOARD_TARGETS ${SHARED_NXVM_HARDWARE_TEST_TARGETS})
+foreach(target IN LISTS NXVM_HARDWARE_TEST_BOARD_TARGETS ITEMS nxvm-hardware-board-instruction-fixture)
     if(MSVC)
         target_compile_options(${target} PRIVATE /UNDEBUG)
     else()
@@ -413,7 +414,7 @@ foreach(target IN LISTS NXVM_BOARD_TEST_TARGETS ITEMS nxvm-hardware-board-instru
     endif()
 endforeach()
 target_link_libraries(nxvm-hardware-test-board-base-composition-port-assembly-core PRIVATE nxvm-hardware-xebec nxvm-hardware-wd1003)
-add_custom_target(nxvm-hardware-board-tests DEPENDS ${NXVM_BOARD_TEST_TARGETS})
+add_custom_target(nxvm-hardware-board-tests DEPENDS ${NXVM_HARDWARE_TEST_BOARD_TARGETS})
 
 test_fixture_object(board-fixture-at-kbc
     board-at/controller_fixture.c
