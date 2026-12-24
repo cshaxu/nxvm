@@ -98,6 +98,8 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 
 ### M5 T613 S1 Public class B
 
+P3 through P6 passed [branch verification](../history/M5-T613-class-b.md#s1-branch-verification). Large delivery remains open.
+
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Numeric M5 T613 S1 following closed T612 S3. |
