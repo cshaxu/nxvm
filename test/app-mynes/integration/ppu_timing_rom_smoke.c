@@ -65,7 +65,7 @@ static lib_u8 expected_bit(lib_u8 fine_x, lib_u32 x)
 static void prove_fine_x(lib_u8 fine_x)
 {
     machine_driver *driver = LIB_NULL;
-    static kvm_window_frame_storage frame;
+    static kvm_types_window_frame_storage frame;
     lib_u32 x;
 
     write_fixture(fine_x);

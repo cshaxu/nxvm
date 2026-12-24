@@ -9,7 +9,7 @@
 int main(void)
 {
     core_machine *machine = test_core_create_video_source();
-    kvm_window_frame_storage *actual = lib_allocate_zero(1u, sizeof(*actual));
+    kvm_types_window_frame_storage *actual = lib_allocate_zero(1u, sizeof(*actual));
     lib_bool produced;
     machine_driver driver = { .machine = machine };
     lib_u32 rgb[512];
@@ -46,7 +46,7 @@ int main(void)
         lib_test_assert(machine_driver_copy_frame(&driver, actual, &produced) == LIB_STATUS_OK);
         lib_test_assert(!produced);
     }
-    kvm_window_frame_release(actual);
+    kvm_base_window_frame_release(actual);
     lib_release(actual);
     lib_release(machine);
     return 0;

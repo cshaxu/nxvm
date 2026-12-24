@@ -10,7 +10,7 @@ static lib_bool frame_produced;
 
 static void check_output(machine_driver *driver, lib_u8 mapper, lib_bool text_output, lib_u32 slice)
 {
-    static kvm_window_frame_storage frame;
+    static kvm_types_window_frame_storage frame;
     const core_machine *machine = test_driver_core(driver);
 
     lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK);

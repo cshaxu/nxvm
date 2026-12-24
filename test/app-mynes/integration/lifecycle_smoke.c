@@ -14,14 +14,14 @@ static void note_state(void *context, emulator_machine_state state, lib_u32 gene
 {
     (void)generation;
     if (state == EMULATOR_MACHINE_RESET_COMPLETED)
-        lib_test_assert(base_sync_event_signal(context) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_event_signal(context) == LIB_STATUS_OK);
 }
 
-static void reset_and_wait(emulator_machine *machine, base_sync_event *completed)
+static void reset_and_wait(emulator_machine *machine, lib_base_sync_event *completed)
 {
-    lib_test_assert(base_sync_event_reset(completed) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_reset(completed) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_reset(machine));
-    lib_test_assert(base_sync_event_wait(completed, 1000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_base_sync_event_wait(completed, 1000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
 }
 
@@ -55,7 +55,7 @@ static void wait_for_state(emulator_machine *machine, emulator_machine_state exp
     lib_u32 attempt;
     for (attempt = 0u; attempt < 1000u; ++attempt) {
         if (emulator_machine_state_get(machine) == expected) return;
-        base_sync_sleep_milliseconds(1u);
+        lib_base_sync_sleep_milliseconds(1u);
     }
     lib_test_assert(0 && "machine did not reach its expected lifecycle state");
 }
@@ -82,7 +82,7 @@ int main(void)
     machine_driver *driver = 0;
     emulator_machine *machine = 0;
     emulator_machine_driver emulator_driver;
-    base_sync_event *reset_completed = 0;
+    lib_base_sync_event *reset_completed = 0;
     lib_u32 repetition;
 
     make_fixture(fixture);
@@ -95,10 +95,10 @@ int main(void)
     write_fixture("mynes-invalid-fixture.nes", invalid, sizeof(invalid));
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_make_driver(driver, &emulator_driver) == LIB_STATUS_OK);
-    kvm_publisher publisher;
-    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&emulator_driver, kvm_publisher_output(&publisher), &machine) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &reset_completed) == LIB_STATUS_OK);
+    kvm_base_publisher publisher;
+    lib_test_assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&emulator_driver, kvm_base_publisher_output(&publisher), &machine) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &reset_completed) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, note_state, reset_completed);
     lib_test_assert(emulator_machine_set_removable_media(machine, FIXTURE_PATH,
         LIB_STORAGE_MEDIUM_READONLY));
@@ -131,13 +131,13 @@ int main(void)
     observe(machine, response);
     lib_test_assert(response[13] == 0u);
     lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
-    base_sync_sleep_milliseconds(5u);
+    lib_base_sync_sleep_milliseconds(5u);
     lib_test_assert(emulator_machine_set_removable_media(machine, 0, LIB_STORAGE_MEDIUM_READONLY));
     lib_test_assert(!machine_driver_has_cartridge(driver));
     lib_test_assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
-    kvm_publisher_dispose(&publisher);
-    base_sync_event_destroy(reset_completed);
+    kvm_base_publisher_dispose(&publisher);
+    lib_base_sync_event_destroy(reset_completed);
     lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     return 0;
 }

@@ -85,9 +85,9 @@ static void write_fixture(void)
 static void prove_console(void)
 {
     machine_driver *driver = LIB_NULL;
-    static kvm_window_frame_storage frame;
-    kvm_input_event input = { .type = KVM_EVENT_KEY, .origin.identity = 2u };
-    kvm_text_cell idle;
+    static kvm_types_window_frame_storage frame;
+    kvm_types_input_event input = { .type = KVM_TYPES_EVENT_KEY, .origin.identity = 2u };
+    kvm_types_text_cell idle;
 
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { .text_output = LIB_TRUE }) ==
         LIB_STATUS_OK);
@@ -106,8 +106,8 @@ static void prove_console(void)
 int main(void)
 {
     machine_driver *driver = LIB_NULL;
-    static kvm_window_frame_storage frame;
-    kvm_input_event input = { .type = KVM_EVENT_KEY, .origin.identity = 1u };
+    static kvm_types_window_frame_storage frame;
+    kvm_types_input_event input = { .type = KVM_TYPES_EVENT_KEY, .origin.identity = 1u };
 
     write_fixture();
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);

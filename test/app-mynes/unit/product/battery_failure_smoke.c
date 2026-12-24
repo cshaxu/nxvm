@@ -44,9 +44,9 @@ int main(void)
     lib_test_assert(machine_driver_create(&composition->driver,
         &(machine_driver_options){0}) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_make_driver(composition->driver, &driver) == LIB_STATUS_OK);
-    kvm_publisher publisher;
-    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &machine) == LIB_STATUS_OK);
+    kvm_base_publisher publisher;
+    lib_test_assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, kvm_base_publisher_output(&publisher), &machine) == LIB_STATUS_OK);
     lib_test_assert(app_composition_bind_machine(composition, machine) == LIB_STATUS_OK);
     lib_memory_copy(composition->battery_path, "previous.sav", sizeof("previous.sav"));
 
@@ -61,7 +61,7 @@ int main(void)
     lib_test_assert(media_calls == 1u && composition->battery_path[0] == '\0');
     lib_test_assert(app_composition_bind_machine(composition, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
-    kvm_publisher_dispose(&publisher);
+    kvm_base_publisher_dispose(&publisher);
     lib_memory_copy(composition->battery_path, "final.sav", sizeof("final.sav"));
     save_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(app_composition_destroy_machine(composition) == LIB_STATUS_IO_ERROR);

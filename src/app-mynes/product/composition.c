@@ -185,11 +185,11 @@ static lib_status app_composition_configure(void *opaque,
             .handle_hotkey = app_command_handle_hotkey,
             .note_runtime = app_command_note_runtime}};
 
-    kvm_hotkey_registry hotkeys;
+    kvm_base_hotkey_registry hotkeys;
 
-    kvm_hotkey_registry_initialize(&hotkeys);
-    if (kvm_hotkey_registry_register(&hotkeys,
-        &(kvm_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
+    kvm_base_hotkey_registry_initialize(&hotkeys);
+    if (kvm_base_hotkey_registry_register(&hotkeys,
+        &(kvm_base_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
         return LIB_STATUS_INTERNAL_ERROR;
     if (emulator_product_monitor_format_window_titles("MyNES",
             (char *)composition->running_window_title,
@@ -200,7 +200,7 @@ static lib_status app_composition_configure(void *opaque,
             (char *)composition->graphics_console_status,
             sizeof(composition->graphics_console_status)) != LIB_STATUS_OK)
         return LIB_STATUS_LIMIT_EXCEEDED;
-    out_options->presentation = (emulator_presentation_options){
+    out_options->presentation = (emulator_session_presentation_options){
         .kvm = {.window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
         .running_window_title = (const char *)composition->running_window_title,
         .paused_window_title = (const char *)composition->paused_window_title,
@@ -220,7 +220,7 @@ lib_i32 app_composition_run(const app_startup_config *config, const char *build_
         return 1;
     if (machine_driver_create(&composition->driver, &(machine_driver_options){
                                                      .text_output = config->display ==
-                                                                    KVM_SESSION_CONSOLE,
+                                                                    KVM_TYPES_SESSION_CONSOLE,
                                                      .audio_enabled = LIB_TRUE}) != LIB_STATUS_OK)
     {
         lib_release(composition);

@@ -46,7 +46,7 @@ lib_bool app_config_load_text(const lib_u8 *text, lib_size text_length,
     const lib_u8 *cursor;
     const lib_u8 *limit;
     app_startup_config candidate = {
-        .display = KVM_SESSION_WINDOW,
+        .display = KVM_TYPES_SESSION_WINDOW,
         .console_control = LIB_TRUE};
 
     if (text == LIB_NULL || out_config == LIB_NULL) return LIB_FALSE;
@@ -89,9 +89,9 @@ lib_bool app_config_load_text(const lib_u8 *text, lib_size text_length,
                             sizeof(candidate.rom_path), value_start, value_end)) return LIB_FALSE;
                 } else if (app_config_equals(key_start, key_end, APP_CONFIG_TEXT("display"))) {
                     if (app_config_equals(value_start, value_end, APP_CONFIG_TEXT("window")))
-                        candidate.display = KVM_SESSION_WINDOW;
+                        candidate.display = KVM_TYPES_SESSION_WINDOW;
                     else if (app_config_equals(value_start, value_end, APP_CONFIG_TEXT("console")))
-                        candidate.display = KVM_SESSION_CONSOLE;
+                        candidate.display = KVM_TYPES_SESSION_CONSOLE;
                     else return LIB_FALSE;
                 } else if (app_config_equals(key_start, key_end,
                            APP_CONFIG_TEXT("console_control"))) {
@@ -113,7 +113,7 @@ static lib_bool app_config_path(lib_u8 *path)
 {
     lib_size length;
 
-    if (base_process_executable_directory((char *)path, APP_CONFIG_PATH_CAPACITY) != LIB_STATUS_OK)
+    if (lib_base_process_executable_directory((char *)path, APP_CONFIG_PATH_CAPACITY) != LIB_STATUS_OK)
         return LIB_FALSE;
     for (length = 0u; path[length] != 0u; ++length) { }
     if (length != 0u && path[length - 1u] != '/' && path[length - 1u] != '\\') {

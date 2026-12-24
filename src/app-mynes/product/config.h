@@ -8,7 +8,7 @@
 
 typedef struct app_startup_config {
     lib_u8 rom_path[APP_CONFIG_PATH_CAPACITY];
-    kvm_session_selection display;
+    kvm_types_session_selection display;
     lib_bool console_control;
 } app_startup_config;
 

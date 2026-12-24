@@ -55,7 +55,7 @@ static void machine_driver_reset_pacing(machine_driver *driver)
 {
     core_observation observation = { 0 };
     if (driver->turbo) return;
-    driver->pacing_ready = base_clock_milliseconds(&driver->pacing_origin_ms) == LIB_STATUS_OK;
+    driver->pacing_ready = lib_base_clock_milliseconds(&driver->pacing_origin_ms) == LIB_STATUS_OK;
     if (driver->machine == LIB_NULL ||
         core_machine_observe(driver->machine, &observation) != LIB_STATUS_OK)
         driver->pacing_origin_cycles = 0u;
@@ -75,7 +75,7 @@ static void machine_driver_pace(machine_driver *driver)
     due = driver->pacing_origin_ms + elapsed;
     for (;;) {
         lib_u64 wait;
-        if (base_clock_milliseconds(&now) != LIB_STATUS_OK) return;
+        if (lib_base_clock_milliseconds(&now) != LIB_STATUS_OK) return;
         if (now >= due) {
             if (now - due > MACHINE_DRIVER_PACING_LAG_REBASE_MS) {
                 driver->pacing_origin_ms = now;
@@ -86,7 +86,7 @@ static void machine_driver_pace(machine_driver *driver)
         if (lib_atomic_i32_load_explicit(&driver->stop_requested,
                 LIB_MEMORY_ORDER_SEQ_CST) != 0) return;
         wait = due - now;
-        base_sync_sleep_milliseconds((lib_u32)(wait > MACHINE_DRIVER_PACING_WAIT_MAXIMUM_MS ?
+        lib_base_sync_sleep_milliseconds((lib_u32)(wait > MACHINE_DRIVER_PACING_WAIT_MAXIMUM_MS ?
             MACHINE_DRIVER_PACING_WAIT_MAXIMUM_MS : wait));
     }
 }
@@ -191,14 +191,14 @@ enum {
     MACHINE_DRIVER_BINDING_RIGHT_D
 };
 
-static lib_u8 machine_driver_modifier_binding(const kvm_input_event *event,
+static lib_u8 machine_driver_modifier_binding(const kvm_types_input_event *event,
     lib_u16 scan_code, lib_u8 left, lib_u8 right, lib_u8 virtual)
 {
     if (event->data.key.scan_code != scan_code) return virtual;
     return (event->data.key.flags & LIB_KEY_FLAG_EXTENDED) != 0u ? right : left;
 }
 
-static lib_u8 machine_driver_binding_for_key(const kvm_input_event *event)
+static lib_u8 machine_driver_binding_for_key(const kvm_types_input_event *event)
 {
     /* KVM deliberately normalizes both physical sides of a modifier to one
      * neutral key.  A scan code distinguishes simultaneous physical sides
@@ -516,7 +516,7 @@ void machine_driver_set_executor_callback(void *context,
     driver->executor_context = callback_context;
 }
 
-void machine_driver_deliver_input(void *context, const kvm_input_event *event)
+void machine_driver_deliver_input(void *context, const kvm_types_input_event *event)
 {
     machine_driver *driver = context;
     lib_u8 binding;
@@ -524,7 +524,7 @@ void machine_driver_deliver_input(void *context, const kvm_input_event *event)
     lib_u32 source;
 
     if (driver == LIB_NULL || event == LIB_NULL || driver->machine == LIB_NULL) return;
-    if (event->type == KVM_EVENT_SOURCE_RETIRED) {
+    if (event->type == KVM_TYPES_EVENT_SOURCE_RETIRED) {
         source = machine_driver_find_source(driver, event->origin.identity);
         if (source == MACHINE_DRIVER_INPUT_SOURCE_CAPACITY) return;
         driver->input_source_identities[source] = 0u;
@@ -533,7 +533,7 @@ void machine_driver_deliver_input(void *context, const kvm_input_event *event)
         machine_driver_publish_buttons(driver);
         return;
     }
-    if (event->type != KVM_EVENT_KEY || lib_atomic_i32_load_explicit(
+    if (event->type != KVM_TYPES_EVENT_KEY || lib_atomic_i32_load_explicit(
             &driver->input_reset_requested, LIB_MEMORY_ORDER_SEQ_CST) != 0) return;
     if (!event->data.key.key) {
         if (!event->data.key.pressed) return;
@@ -559,7 +559,7 @@ void machine_driver_deliver_input(void *context, const kvm_input_event *event)
     machine_driver_publish_buttons(driver);
 }
 
-lib_status machine_driver_copy_frame(void *context, kvm_window_frame_storage *out_frame,
+lib_status machine_driver_copy_frame(void *context, kvm_types_window_frame_storage *out_frame,
     lib_bool *produced)
 {
     machine_driver *driver = context;
@@ -578,9 +578,9 @@ lib_status machine_driver_copy_frame(void *context, kvm_window_frame_storage *ou
     if (driver->text_output) {
         lib_u32 row;
         lib_u32 column;
-        status = kvm_window_frame_prepare_text(out_frame, 80u, 25u, 80u, LIB_FALSE);
+        status = kvm_base_window_frame_prepare_text(out_frame, 80u, 25u, 80u, LIB_FALSE);
         if (status != LIB_STATUS_OK) return status;
-        out_frame->data.text->cursor_mode = KVM_CURSOR_DISABLED;
+        out_frame->data.text->cursor_mode = KVM_TYPES_CURSOR_DISABLED;
         out_frame->data.text->font_height = 16u;
         lib_memory_copy(out_frame->data.text->text_palette, machine_driver_rgbi,
             sizeof(machine_driver_rgbi));
@@ -596,9 +596,9 @@ lib_status machine_driver_copy_frame(void *context, kvm_window_frame_storage *ou
             lib_u32 samples = 0u;
             lib_u32 source_y;
             lib_u32 source_x;
-            kvm_text_cell *cell = &out_frame->data.text->cells[row * 80u + column];
+            kvm_types_text_cell *cell = &out_frame->data.text->cells[row * 80u + column];
             if (column < 7u || column >= 73u) {
-                *cell = kvm_text_character(' ', 0u, KVM_TEXT_NARROW);
+                *cell = kvm_base_text_character(' ', 0u, KVM_TYPES_TEXT_NARROW);
                 continue;
             }
             source_x_begin = (column - 7u) * 256u / 66u;
@@ -617,18 +617,18 @@ lib_status machine_driver_copy_frame(void *context, kvm_window_frame_storage *ou
                 lib_u32 green = total_green / samples;
                 lib_u32 blue = total_blue / samples;
                 lib_u32 luminance = (77u * red + 150u * green + 29u * blue + 128u) >> 8u;
-                *cell = kvm_text_character(glyphs[luminance * 9u / 255u],
-                    machine_driver_nearest_rgbi((red << 16u) | (green << 8u) | blue), KVM_TEXT_NARROW);
+                *cell = kvm_base_text_character(glyphs[luminance * 9u / 255u],
+                    machine_driver_nearest_rgbi((red << 16u) | (green << 8u) | blue), KVM_TYPES_TEXT_NARROW);
             }
         }
         *produced = LIB_TRUE;
         driver->published_frame_revision = video.revision;
         return LIB_STATUS_OK;
     }
-    status = kvm_window_frame_prepare_graphics(out_frame, CORE_MACHINE_VIDEO_WIDTH,
+    status = kvm_base_window_frame_prepare_graphics(out_frame, CORE_MACHINE_VIDEO_WIDTH,
         CORE_MACHINE_VIDEO_HEIGHT, CORE_MACHINE_VIDEO_WIDTH);
     if (status != LIB_STATUS_OK) return status;
-    kvm_window_graphics_frame *image = out_frame->data.graphics;
+    kvm_types_window_graphics_frame *image = out_frame->data.graphics;
     for (index = 0u; index < CORE_MACHINE_VIDEO_SAMPLE_CAPACITY; ++index)
         image->pixels[index] = machine_driver_rgb(driver->video_samples[index]);
     *produced = LIB_TRUE;

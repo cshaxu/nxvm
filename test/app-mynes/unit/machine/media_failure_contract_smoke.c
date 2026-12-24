@@ -70,7 +70,7 @@ int main(void)
     core_observation observation;
     core_machine_battery cartridge;
     lib_size index;
-    static kvm_window_frame_storage frame;
+    static kvm_types_window_frame_storage frame;
 
     make_fixture();
     write_fixture();
@@ -79,7 +79,7 @@ int main(void)
     accepted = driver->machine;
     lib_test_assert(accepted != LIB_NULL);
     {
-        kvm_input_event input = { .type = KVM_EVENT_KEY };
+        kvm_types_input_event input = { .type = KVM_TYPES_EVENT_KEY };
         input.origin.identity = 101u;
         input.data.key.key = 'K'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
@@ -142,7 +142,7 @@ int main(void)
         machine_driver_deliver_input(driver, &input);
         test_core_latch_buttons(driver->machine);
         lib_test_assert(test_core_read_button(driver->machine) == 1u);
-        input.type = KVM_EVENT_SOURCE_RETIRED;
+        input.type = KVM_TYPES_EVENT_SOURCE_RETIRED;
         input.origin.identity = 202u;
         machine_driver_deliver_input(driver, &input);
         test_core_latch_buttons(driver->machine);
@@ -153,7 +153,7 @@ int main(void)
                 { 's', 0x20u }, { 'a', 0x40u }, { 'd', 0x80u },
                 { 'j', 0x02u }, { 'k', 0x01u }
             };
-            input = (kvm_input_event) { .type = KVM_EVENT_KEY, .data.key.pressed = LIB_TRUE };
+            input = (kvm_types_input_event) { .type = KVM_TYPES_EVENT_KEY, .data.key.pressed = LIB_TRUE };
             for (lib_u32 text_index = 0u;
                 text_index < sizeof(text_map) / sizeof(text_map[0]); ++text_index) {
                 input.data.key.scalar = text_map[text_index].scalar;
@@ -185,7 +185,7 @@ int main(void)
              * before testing each independent input. */
             test_core_latch_buttons(driver->machine);
             lib_test_assert(test_core_live_buttons(driver->machine) == 0u);
-            input = (kvm_input_event) { .type = KVM_EVENT_KEY, .origin.identity = 404u };
+            input = (kvm_types_input_event) { .type = KVM_TYPES_EVENT_KEY, .origin.identity = 404u };
             for (lib_u32 key_index = 0u;
                 key_index < sizeof(physical_map) / sizeof(physical_map[0]); ++key_index) {
                 input.data.key.key = physical_map[key_index].key;
@@ -199,10 +199,10 @@ int main(void)
                 lib_test_assert(test_core_latch_buttons(driver->machine) == physical_map[key_index].button);
                 lib_test_assert(test_core_live_buttons(driver->machine) == 0u);
             }
-            input.type = KVM_EVENT_SOURCE_RETIRED;
+            input.type = KVM_TYPES_EVENT_SOURCE_RETIRED;
             machine_driver_deliver_input(driver, &input);
         }
-        input.type = KVM_EVENT_KEY;
+        input.type = KVM_TYPES_EVENT_KEY;
         input.origin.identity = 101u;
         input.data.key.key = 'W'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
@@ -267,9 +267,9 @@ int main(void)
             sizeof(response), &response_size) == LIB_STATUS_OK && response_size == 12u);
         lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK &&
             frame_produced && frame.frame.graphics == LIB_NULL);
-        lib_test_assert(frame.data.text->cells[0] == kvm_text_character(' ', 0u, KVM_TEXT_NARROW) &&
-            frame.data.text->cells[7] == kvm_text_character('-', 8u, KVM_TEXT_NARROW) &&
-            frame.data.text->font == LIB_NULL && kvm_text_frame_validate(frame.data.text) == LIB_STATUS_OK);
+        lib_test_assert(frame.data.text->cells[0] == kvm_base_text_character(' ', 0u, KVM_TYPES_TEXT_NARROW) &&
+            frame.data.text->cells[7] == kvm_base_text_character('-', 8u, KVM_TYPES_TEXT_NARROW) &&
+            frame.data.text->font == LIB_NULL && kvm_base_text_frame_validate(frame.data.text) == LIB_STATUS_OK);
         request[8] = 2u;
         lib_test_assert(machine_driver_execute_debug(driver, request, sizeof(request), response,
             sizeof(response), &response_size) == LIB_STATUS_INVALID_ARGUMENT);

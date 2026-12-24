@@ -129,10 +129,10 @@ static void wait_for_machine_state(emulator_machine *machine,
 
 static void submit_line(native_console_fixture *fixture, const char *text)
 {
-    emulator_presentation_event event = {0};
+    emulator_session_presentation_event event = {0};
     lib_size length = lib_text_length(text);
     lib_test_assert(length < sizeof(event.value.line.text));
-    event.kind = EMULATOR_PRESENTATION_EVENT_MONITOR_LINE;
+    event.kind = EMULATOR_SESSION_PRESENTATION_EVENT_MONITOR_LINE;
     lib_memory_copy(event.value.line.text, text, length);
     event.value.line.length = (lib_u32)length;
     lib_test_assert(emulator_session_enqueue_presentation_event(fixture->session, &event));
@@ -187,7 +187,7 @@ static lib_bool image_differs(const console_image *left, const console_image *ri
 
 /* CONOUT$ binds at open time. Wait for raw input and a painted NES
    text surface (hidden cursor) before keeping the active buffer. */
-static HANDLE wait_for_frame(kvm_publisher *publisher, lib_u32 generation, HANDLE input, console_image *image)
+static HANDLE wait_for_frame(kvm_base_publisher *publisher, lib_u32 generation, HANDLE input, console_image *image)
 {
     DWORD started = GetTickCount();
     do
@@ -197,7 +197,7 @@ static HANDLE wait_for_frame(kvm_publisher *publisher, lib_u32 generation, HANDL
         lib_bool graphics;
         lib_test_assert(GetConsoleMode(input, &mode));
         if (!(mode & (ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT | ENABLE_PROCESSED_INPUT)) &&
-            kvm_publisher_read_presentation(publisher, generation, &sequence, &graphics) &&
+            kvm_base_publisher_read_presentation(publisher, generation, &sequence, &graphics) &&
             sequence != 0u && !graphics)
         {
             CONSOLE_CURSOR_INFO cursor;
@@ -248,7 +248,7 @@ int main(void)
     native_console_fixture fixture = {0};
     emulator_machine_driver driver;
     emulator_session_options session_options;
-    kvm_hotkey_registry hotkeys;
+    kvm_base_hotkey_registry hotkeys;
     console_image idle;
     HANDLE input;
     HANDLE output;
@@ -264,9 +264,9 @@ int main(void)
     lib_test_assert(machine_driver_create(&fixture.driver, &(machine_driver_options){
                                                    .text_output = LIB_TRUE}) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_make_driver(fixture.driver, &driver) == LIB_STATUS_OK);
-    kvm_publisher publisher;
-    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &fixture.machine) == LIB_STATUS_OK);
+    kvm_base_publisher publisher;
+    lib_test_assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, kvm_base_publisher_output(&publisher), &fixture.machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_set_removable_media(fixture.machine, FIXTURE_PATH,
                                               LIB_STORAGE_MEDIUM_READONLY));
     app_command_initialize(&fixture.command, fixture.machine, LIB_TRUE);
@@ -275,10 +275,10 @@ int main(void)
         .console_control = LIB_TRUE,
         .machine = fixture.machine,
         .command = {.context = &fixture.command, .open = app_command_open, .reject_line = app_command_reject_line, .submit_line = app_command_submit_line, .handle_hotkey = app_command_handle_hotkey, .note_runtime = app_command_note_runtime}};
-    kvm_hotkey_registry_initialize(&hotkeys);
-    lib_test_assert(kvm_hotkey_registry_register(&hotkeys,
-        &(kvm_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
-    session_options.presentation = (emulator_presentation_options){
+    kvm_base_hotkey_registry_initialize(&hotkeys);
+    lib_test_assert(kvm_base_hotkey_registry_register(&hotkeys,
+        &(kvm_base_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
+    session_options.presentation = (emulator_session_presentation_options){
         .publisher = &publisher,
         .kvm = {.window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
         .running_window_title = "MyNes native Console smoke (Running)",
@@ -314,7 +314,7 @@ int main(void)
     lib_test_assert(emulator_machine_shutdown(fixture.machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_session_destroy(fixture.session) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(fixture.machine) == LIB_STATUS_OK);
-    kvm_publisher_dispose(&publisher);
+    kvm_base_publisher_dispose(&publisher);
     lib_test_assert(machine_driver_destroy(fixture.driver) == LIB_STATUS_OK);
     CloseHandle(input);
     CloseHandle(output);

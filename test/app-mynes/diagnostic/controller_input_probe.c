@@ -5,7 +5,7 @@
 /* Explicit owner-ROM diagnostic, never an automatic CTest. No native window,
  * pacing, audio endpoint or saved-media mutation is involved. The bounded
  * output contains controller observations, not cartridge bytes. */
-static lib_bool deliver(void *context, const kvm_input_event *event)
+static lib_bool deliver(void *context, const kvm_types_input_event *event)
 {
     machine_driver_deliver_input(context, event);
     return LIB_TRUE;
@@ -20,7 +20,7 @@ static lib_status probe(const char *path, lib_bool character)
     lib_u32 reads = 0u, writes = 0u;
     lib_u64 previous_cycle = 0u;
     lib_bool injected = LIB_FALSE, released = LIB_FALSE;
-    kvm_input_event key = {.type = KVM_EVENT_KEY, .origin.identity = 1u,
+    kvm_types_input_event key = {.type = KVM_TYPES_EVENT_KEY, .origin.identity = 1u,
         .data.key = {.key = LIB_KEY_ENTER, .pressed = LIB_TRUE}};
 
     if (status != LIB_STATUS_OK) return status;
@@ -37,12 +37,12 @@ static lib_status probe(const char *path, lib_bool character)
 
         if (!injected && counters.frames >= 180u) {
             if (character) {
-                base_keyboard_decoder normalizer = {0};
-                const base_keyboard_record record = {
-                    .kind = BASE_KEYBOARD_CHARACTER, .utf16 = '\r',
+                lib_base_keyboard_decoder normalizer = {0};
+                const lib_base_keyboard_record record = {
+                    .kind = LIB_BASE_KEYBOARD_CHARACTER, .utf16 = '\r',
                     .repeat_count = 1u};
-                if (kvm_keyboard_submit_record(&normalizer,
-                        &record, deliver, driver) != BASE_KEYBOARD_EMITTED) {
+                if (kvm_base_keyboard_submit_record(&normalizer,
+                        &record, deliver, driver) != LIB_BASE_KEYBOARD_EMITTED) {
                     status = LIB_STATUS_INTERNAL_ERROR;
                     goto done;
                 }

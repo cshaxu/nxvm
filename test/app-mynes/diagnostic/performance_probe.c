@@ -28,7 +28,7 @@ static lib_status hash_state(void *context, const lib_u8 *bytes, lib_size count)
     return LIB_STATUS_OK;
 }
 
-static void hash_frame(lib_u64 *hash, const kvm_window_frame_storage *frame)
+static void hash_frame(lib_u64 *hash, const kvm_types_window_frame_storage *frame)
 {
     if (frame->frame.graphics) {
         hash_bytes(hash, frame->data.graphics->pixels,
@@ -46,7 +46,7 @@ static lib_status measure_round(const lib_u8 *rom, lib_size rom_size,
     lib_bool text, performance_result *result, lib_u64 *frequency)
 {
     core_machine *machine = LIB_NULL;
-    kvm_window_frame_storage *frame = LIB_NULL;
+    kvm_types_window_frame_storage *frame = LIB_NULL;
     machine_driver *driver = LIB_NULL;
     lib_status status;
     lib_u64 start_cycles = 0u, start_instructions = 0u;
@@ -65,7 +65,7 @@ static lib_status measure_round(const lib_u8 *rom, lib_size rom_size,
     frame = lib_allocate_zero(1u, sizeof(*frame));
     if (frame == LIB_NULL) { status = LIB_STATUS_NO_MEMORY; goto done; }
     driver = test_conversion_create(machine, text);
-    if (base_clock_monotonic_counter(&begin, frequency) != LIB_STATUS_OK) {
+    if (lib_base_clock_monotonic_counter(&begin, frequency) != LIB_STATUS_OK) {
         status = LIB_STATUS_IO_ERROR; goto done;
     }
 
@@ -87,11 +87,11 @@ static lib_status measure_round(const lib_u8 *rom, lib_size rom_size,
             core_run_result run = {0};
             lib_u16 count;
             if (++quanta > 1000u) { status = LIB_STATUS_LIMIT_EXCEEDED; goto done; }
-            if (base_clock_monotonic_counter(&begin, &rate) != LIB_STATUS_OK || rate != *frequency) {
+            if (lib_base_clock_monotonic_counter(&begin, &rate) != LIB_STATUS_OK || rate != *frequency) {
                 status = LIB_STATUS_IO_ERROR; goto done;
             }
             status = core_machine_run(machine, 256u, 1024u, &run);
-            if (base_clock_monotonic_counter(&end, &rate) != LIB_STATUS_OK || rate != *frequency ||
+            if (lib_base_clock_monotonic_counter(&end, &rate) != LIB_STATUS_OK || rate != *frequency ||
                     end < begin) { status = LIB_STATUS_IO_ERROR; goto done; }
             if (status != LIB_STATUS_OK || run.trap_valid) {
                 lib_c_fprintf(lib_c_stderr, "core trap at frame=%u pc=%04x reason=%u\n",
@@ -110,11 +110,11 @@ static lib_status measure_round(const lib_u8 *rom, lib_size rom_size,
             status = LIB_STATUS_INVALID_STATE; goto done;
         }
         if (!measured) continue;
-        if (base_clock_monotonic_counter(&begin, &rate) != LIB_STATUS_OK) {
+        if (lib_base_clock_monotonic_counter(&begin, &rate) != LIB_STATUS_OK) {
             status = LIB_STATUS_IO_ERROR; goto done;
         }
         status = machine_driver_copy_frame(driver, frame, &frame_produced);
-        if (base_clock_monotonic_counter(&end, &rate) != LIB_STATUS_OK || rate != *frequency ||
+        if (lib_base_clock_monotonic_counter(&end, &rate) != LIB_STATUS_OK || rate != *frequency ||
                 end < begin) { status = LIB_STATUS_IO_ERROR; goto done; }
         if (status != LIB_STATUS_OK || !frame_produced) {
             if (status == LIB_STATUS_OK) status = LIB_STATUS_INVALID_STATE;
@@ -137,7 +137,7 @@ done:
 static int measure_conversion(lib_bool text)
 {
     core_machine *machine = test_core_create_video_source();
-    kvm_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
+    kvm_types_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
     machine_driver *driver = LIB_NULL;
     if (machine == LIB_NULL || frame == LIB_NULL) {
         lib_release(machine); lib_release(frame); return 1;
@@ -155,13 +155,13 @@ static int measure_conversion(lib_bool text)
         for (lib_u32 round = 0u; round < PERF_ROUNDS; ++round) {
             lib_u64 begin, end, frequency, rate;
             lib_u64 hash = 14695981039346656037ull;
-            if (base_clock_monotonic_counter(&begin, &frequency) != LIB_STATUS_OK) goto failure;
+            if (lib_base_clock_monotonic_counter(&begin, &frequency) != LIB_STATUS_OK) goto failure;
             for (lib_u32 number = 0u; number < 240u; ++number) {
                 (void)test_core_begin_frame(machine);
                 if (machine_driver_copy_frame(driver, frame, &frame_produced) != LIB_STATUS_OK ||
                         !frame_produced) goto failure;
             }
-            if (base_clock_monotonic_counter(&end, &rate) != LIB_STATUS_OK || rate != frequency ||
+            if (lib_base_clock_monotonic_counter(&end, &rate) != LIB_STATUS_OK || rate != frequency ||
                     end < begin) goto failure;
             hash_frame(&hash, frame);
             if (round != 0u && hash != expected) goto failure;

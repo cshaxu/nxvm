@@ -23,7 +23,7 @@ typedef struct native_window_fixture
     app_command_context command;
     HANDLE session_thread;
     lib_i32 session_result;
-    base_sync_event *runtime_processed;
+    lib_base_sync_event *runtime_processed;
     lib_atomic_i32 expected_runtime;
     lib_atomic_i32 observed_runtime;
 } native_window_fixture;
@@ -145,7 +145,7 @@ static void note_runtime(void *opaque, emulator_session_machine_state prior,
         lib_atomic_i32_store_explicit(&fixture->expected_runtime,
                                       NATIVE_WINDOW_RUNTIME_NONE,
                                       LIB_MEMORY_ORDER_SEQ_CST);
-        lib_test_assert(base_sync_event_signal(fixture->runtime_processed) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_event_signal(fixture->runtime_processed) == LIB_STATUS_OK);
     }
 }
 
@@ -196,7 +196,7 @@ static void assert_no_window(void)
 static void expect_runtime(native_window_fixture *fixture,
                            emulator_session_machine_state expected)
 {
-    lib_test_assert(base_sync_event_reset(fixture->runtime_processed) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_reset(fixture->runtime_processed) == LIB_STATUS_OK);
     lib_atomic_i32_store_explicit(&fixture->expected_runtime, (lib_i32)expected,
                                   LIB_MEMORY_ORDER_SEQ_CST);
 }
@@ -205,8 +205,8 @@ static void wait_for_runtime(native_window_fixture *fixture,
                              emulator_session_machine_state expected,
                              emulator_machine_state machine_expected)
 {
-    lib_test_assert(base_sync_event_wait(fixture->runtime_processed, 3000u) ==
-           BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_base_sync_event_wait(fixture->runtime_processed, 3000u) ==
+           LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(lib_atomic_i32_load_explicit(&fixture->observed_runtime,
                                         LIB_MEMORY_ORDER_SEQ_CST) == (lib_i32)expected);
     lib_test_assert(emulator_machine_state_get(fixture->machine) == machine_expected);
@@ -270,10 +270,10 @@ static void wait_for_window_retirement(HWND window)
 
 static void submit_line(native_window_fixture *fixture, const char *text)
 {
-    emulator_presentation_event event = {0};
+    emulator_session_presentation_event event = {0};
     lib_size length = lib_text_length(text);
     lib_test_assert(length < sizeof(event.value.line.text));
-    event.kind = EMULATOR_PRESENTATION_EVENT_MONITOR_LINE;
+    event.kind = EMULATOR_SESSION_PRESENTATION_EVENT_MONITOR_LINE;
     lib_memory_copy(event.value.line.text, text, length);
     event.value.line.length = (lib_u32)length;
     lib_test_assert(emulator_session_enqueue_presentation_event(fixture->session, &event));
@@ -284,7 +284,7 @@ int main(void)
     native_window_fixture fixture = {0};
     emulator_machine_driver driver;
     emulator_session_options session_options;
-    kvm_hotkey_registry hotkeys;
+    kvm_base_hotkey_registry hotkeys;
     HWND window;
     COLORREF idle;
     COLORREF active;
@@ -292,13 +292,13 @@ int main(void)
     write_fixture();
     lib_test_assert(machine_driver_create(&fixture.driver, &(machine_driver_options){0}) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_make_driver(fixture.driver, &driver) == LIB_STATUS_OK);
-    kvm_publisher publisher;
-    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &fixture.machine) == LIB_STATUS_OK);
+    kvm_base_publisher publisher;
+    lib_test_assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, kvm_base_publisher_output(&publisher), &fixture.machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_set_removable_media(fixture.machine, FIXTURE_PATH,
                                               LIB_STORAGE_MEDIUM_READONLY));
     app_command_initialize(&fixture.command, fixture.machine, LIB_TRUE);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
+    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET,
                                   &fixture.runtime_processed) == LIB_STATUS_OK);
     lib_atomic_i32_initialize(&fixture.expected_runtime,
                               NATIVE_WINDOW_RUNTIME_NONE);
@@ -313,12 +313,13 @@ int main(void)
             .open = app_command_open,
             .reject_line = app_command_reject_line,
             .submit_line = app_command_submit_line,
+            .handle_window_close = app_command_handle_window_close,
             .handle_hotkey = app_command_handle_hotkey,
             .note_runtime = note_runtime}};
-    kvm_hotkey_registry_initialize(&hotkeys);
-    lib_test_assert(kvm_hotkey_registry_register(&hotkeys,
-        &(kvm_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
-    session_options.presentation = (emulator_presentation_options){
+    kvm_base_hotkey_registry_initialize(&hotkeys);
+    lib_test_assert(kvm_base_hotkey_registry_register(&hotkeys,
+        &(kvm_base_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
+    session_options.presentation = (emulator_session_presentation_options){
         .publisher = &publisher,
         .kvm = {.window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
         .running_window_title = "MyNes native smoke (Running)",
@@ -378,10 +379,10 @@ int main(void)
     CloseHandle(fixture.session_thread);
     lib_test_assert(emulator_machine_shutdown(fixture.machine) == LIB_STATUS_OK);
     native_window_runtime_observer = NULL;
-    base_sync_event_destroy(fixture.runtime_processed);
+    lib_base_sync_event_destroy(fixture.runtime_processed);
     lib_test_assert(emulator_session_destroy(fixture.session) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(fixture.machine) == LIB_STATUS_OK);
-    kvm_publisher_dispose(&publisher);
+    kvm_base_publisher_dispose(&publisher);
     lib_test_assert(machine_driver_destroy(fixture.driver) == LIB_STATUS_OK);
     return 0;
 }

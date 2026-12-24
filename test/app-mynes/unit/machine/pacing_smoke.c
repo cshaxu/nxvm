@@ -51,14 +51,14 @@ int main(void)
     machine_driver_set_heartbeat(driver, LIB_TRUE);
     lib_test_assert(core_machine_observe(driver->machine, &observation) == LIB_STATUS_OK);
     begin_cycles = observation.cycles;
-    lib_test_assert(base_clock_milliseconds(&begin) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_clock_milliseconds(&begin) == LIB_STATUS_OK);
     for (slice = 0u; slice < PACING_SLICES; ++slice) {
         /* A continuous wake stream models active host input/callback traffic.
          * It may shorten response latency, but cannot accelerate the guest. */
         machine_driver_request_wake(driver);
         lib_test_assert(machine_driver_run(driver));
     }
-    lib_test_assert(base_clock_milliseconds(&end) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_clock_milliseconds(&end) == LIB_STATUS_OK);
     lib_test_assert(core_machine_observe(driver->machine, &observation) == LIB_STATUS_OK);
     guest_milliseconds = (observation.cycles - begin_cycles) * 1000u /
         PACING_CPU_HZ;

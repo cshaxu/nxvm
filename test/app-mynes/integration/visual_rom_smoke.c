@@ -68,7 +68,7 @@ static void write_fixture(void)
     lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
 }
 
-static lib_u32 pixel_rgb(const kvm_window_frame_storage *frame, lib_u32 pixel)
+static lib_u32 pixel_rgb(const kvm_types_window_frame_storage *frame, lib_u32 pixel)
 {
     return frame->data.graphics->pixels[pixel];
 }
@@ -76,8 +76,8 @@ static lib_u32 pixel_rgb(const kvm_window_frame_storage *frame, lib_u32 pixel)
 static void prove_window(void)
 {
     machine_driver *driver = LIB_NULL;
-    static kvm_window_frame_storage frame;
-    kvm_input_event input = { .type = KVM_EVENT_KEY, .origin.identity = 1u };
+    static kvm_types_window_frame_storage frame;
+    kvm_types_input_event input = { .type = KVM_TYPES_EVENT_KEY, .origin.identity = 1u };
 
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
@@ -99,9 +99,9 @@ static void prove_window(void)
 static void prove_console(void)
 {
     machine_driver *driver = LIB_NULL;
-    static kvm_window_frame_storage frame;
-    kvm_input_event input = { .type = KVM_EVENT_KEY, .origin.identity = 2u };
-    kvm_text_cell idle;
+    static kvm_types_window_frame_storage frame;
+    kvm_types_input_event input = { .type = KVM_TYPES_EVENT_KEY, .origin.identity = 2u };
+    kvm_types_text_cell idle;
 
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { .text_output = LIB_TRUE }) ==
         LIB_STATUS_OK);
@@ -110,7 +110,7 @@ static void prove_console(void)
     lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK);
     lib_test_assert(frame_produced && !frame.frame.graphics);
     lib_test_assert(frame.data.text->text_columns == 80u && frame.data.text->text_rows == 25u);
-    lib_test_assert(kvm_text_symbol(frame.data.text->cells[0]) == ' ');
+    lib_test_assert(kvm_base_text_symbol(frame.data.text->cells[0]) == ' ');
     idle = frame.data.text->cells[7];
     input.data.key.key = 'K'; input.data.key.pressed = 1u;
     machine_driver_deliver_input(driver, &input);

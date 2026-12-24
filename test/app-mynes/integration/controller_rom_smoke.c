@@ -36,7 +36,7 @@ static void write_fixture(void)
 int main(void)
 {
     machine_driver *driver = LIB_NULL;
-    kvm_input_event input = { .type = KVM_EVENT_KEY, .origin.identity = 1u };
+    kvm_types_input_event input = { .type = KVM_TYPES_EVENT_KEY, .origin.identity = 1u };
     lib_u32 index;
     lib_u8 button;
 

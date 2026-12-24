@@ -35,7 +35,7 @@ static void wait_state(emulator_machine *machine, emulator_machine_state state)
 {
     for (lib_u32 i = 0u; i < 1000u; ++i) {
         if (emulator_machine_state_get(machine) == state) return;
-        base_sync_sleep_milliseconds(1u);
+        lib_base_sync_sleep_milliseconds(1u);
     }
     lib_test_assert(0 && "lifecycle did not complete");
 }
@@ -84,25 +84,25 @@ static lib_u64 cycles(emulator_machine *machine)
 }
 
 /* Compare the publication counter across stop and restore generations. */
-static lib_u32 publication_count(kvm_publisher *output)
+static lib_u32 publication_count(kvm_base_publisher *output)
 {
     lib_u32 count;
-    base_sync_mutex_lock(output->frame_lock);
+    lib_base_sync_mutex_lock(output->frame_lock);
     count = output->published_frame_sequence;
-    base_sync_mutex_unlock(output->frame_lock);
+    lib_base_sync_mutex_unlock(output->frame_lock);
     return count;
 }
 
-static void run_and_check(emulator_machine *machine, kvm_publisher *output, lib_bool pressed)
+static void run_and_check(emulator_machine *machine, kvm_base_publisher *output, lib_bool pressed)
 {
     lib_u64 before = cycles(machine);
     lib_u32 sequence;
-    kvm_input_event event = {0};
+    kvm_types_input_event event = {0};
     lib_u8 request[12] = {MACHINE_DEBUG_VERSION, 0, MACHINE_DEBUG_PEEK, 0, 4, 0, 0, 0, 0, 0, 1};
     lib_u8 response[17];
     lib_test_assert(emulator_machine_resume(machine));
     wait_state(machine, EMULATOR_MACHINE_RUNNING);
-    event.type = KVM_EVENT_KEY;
+    event.type = KVM_TYPES_EVENT_KEY;
     event.origin.identity = 1u;
     event.data.key.key = 'K';
     event.data.key.pressed = pressed;
@@ -110,7 +110,7 @@ static void run_and_check(emulator_machine *machine, kvm_publisher *output, lib_
     sequence = publication_count(output);
     for (lib_u32 i = 0u; i < 1000u; ++i) {
         if (publication_count(output) - sequence >= 2u) break;
-        base_sync_sleep_milliseconds(1u);
+        lib_base_sync_sleep_milliseconds(1u);
     }
     lib_test_assert(emulator_machine_pause(machine));
     wait_state(machine, EMULATOR_MACHINE_PAUSED);
@@ -131,9 +131,9 @@ int main(void)
         lib_u64 saved;
         lib_test_assert(machine_driver_create(&driver, &(machine_driver_options){.text_output = text != 0u}) == LIB_STATUS_OK);
         lib_test_assert(machine_driver_make_driver(driver, &binding) == LIB_STATUS_OK);
-        kvm_publisher publisher;
-        lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
-        lib_test_assert(emulator_machine_create(&binding, kvm_publisher_output(&publisher), &machine) == LIB_STATUS_OK);
+        kvm_base_publisher publisher;
+        lib_test_assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_create(&binding, kvm_base_publisher_output(&publisher), &machine) == LIB_STATUS_OK);
         lib_test_assert(emulator_machine_set_removable_media(machine, "mynes-snapshot.nes", LIB_STORAGE_MEDIUM_READONLY));
         lib_test_assert(emulator_machine_reset(machine));
         wait_state(machine, EMULATOR_MACHINE_PAUSED);
@@ -177,7 +177,7 @@ int main(void)
         run_and_check(machine, &publisher, LIB_FALSE);
         lib_test_assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
         lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
-        kvm_publisher_dispose(&publisher);
+        kvm_base_publisher_dispose(&publisher);
         lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     }
     return 0;

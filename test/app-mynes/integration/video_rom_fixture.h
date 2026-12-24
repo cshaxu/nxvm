@@ -37,7 +37,7 @@ static inline void run_fresh_frames(machine_driver *driver, lib_u32 count)
     lib_test_assert(test_core_read_counters(test_driver_core(driver)).frames >= revision);
 }
 
-static inline lib_u32 rgb_at(const kvm_window_frame_storage *frame, lib_u32 x, lib_u32 y)
+static inline lib_u32 rgb_at(const kvm_types_window_frame_storage *frame, lib_u32 x, lib_u32 y)
 {
     return frame->data.graphics->pixels[y * 256u + x];
 }
