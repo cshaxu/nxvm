@@ -12,7 +12,7 @@
 #define NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_CPU_PROTECTED_STACK_BASE 0x4000u
 
 typedef struct nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_fixture {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     nxvm_hardware_board_base_state *board;
 } nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_fixture;
 
@@ -42,11 +42,11 @@ static inline lib_bool nxvm_hardware_test_board_base_chips_cpu_support_protected
     };
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
 
     lib_memory_set(board, 0, sizeof(*board));
     if (data_layout) {
@@ -54,39 +54,39 @@ static inline lib_bool nxvm_hardware_test_board_base_chips_cpu_support_protected
         bootstrap[24] = 0x18u;
     }
     if (nxvm_hardware_board_base_create(&config, &board->machine, &board->board) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(board->machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(board->machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(board->machine, 0xffff0u, reset_jump,
+        x86_core_base_machine_freeze_execution_providers(board->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(board->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(board->machine, 0xffff0u, reset_jump,
             sizeof(reset_jump)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(board->machine, 0x100u, gdt_pointer,
+        x86_core_base_machine_memory_write(board->machine, 0x100u, gdt_pointer,
             sizeof(gdt_pointer)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(board->machine, 0x120u, idt_pointer,
+        x86_core_base_machine_memory_write(board->machine, 0x120u, idt_pointer,
             sizeof(idt_pointer)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(board->machine, 0x300u, gdt,
+        x86_core_base_machine_memory_write(board->machine, 0x300u, gdt,
             sizeof(gdt)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(board->machine, 0x700u, gate,
+        x86_core_base_machine_memory_write(board->machine, 0x700u, gate,
             sizeof(gate)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(board->machine, NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_CPU_PROTECTED_CODE_BASE + 0x100u,
+        x86_core_base_machine_memory_write(board->machine, NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_CPU_PROTECTED_CODE_BASE + 0x100u,
             &handler, sizeof(handler)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(board->machine, 0u, bootstrap,
+        x86_core_base_machine_memory_write(board->machine, 0u, bootstrap,
             sizeof(bootstrap)) != LIB_STATUS_OK ||
-        x86_core_machine_run(board->machine,
-            (x86_core_machine_run_budget){12u,0u}, &result) != LIB_STATUS_OK ||
-        result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
-        x86_core_machine_debug_capture_cpu_snapshot(board->machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+        x86_core_base_machine_run(board->machine,
+            (x86_core_base_machine_run_budget){12u,0u}, &result) != LIB_STATUS_OK ||
+        result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(board->machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 8u || snapshot.cs.base != NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_CPU_PROTECTED_CODE_BASE ||
         snapshot.ss.base != (data_layout ? NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_CPU_PROTECTED_STACK_BASE : NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_CPU_PROTECTED_DATA_BASE) ||
         snapshot.esp != 0x8000u || snapshot.eip != 0u ||
-        x86_core_machine_debug_write_register(board->machine,
-            X86_CORE_CPU_DEBUG_EFLAGS, 0x202u) != LIB_STATUS_OK) return LIB_FALSE;
+        x86_core_base_machine_debug_write_register(board->machine,
+            X86_CORE_BASE_CPU_DEBUG_EFLAGS, 0x202u) != LIB_STATUS_OK) return LIB_FALSE;
     nxvm_hardware_test_board_base_pic_program_vector(board->board->shared_pic_master, 0x20u);
     return LIB_TRUE;
 }
 
 static inline void nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_finalize(nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_fixture *board)
 {
-    x86_core_machine_destroy(board->machine);
+    x86_core_base_machine_destroy(board->machine);
 }
 
 static inline lib_bool nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_raise(nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_fixture *board)

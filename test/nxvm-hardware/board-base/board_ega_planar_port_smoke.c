@@ -4,28 +4,28 @@
 #include "nxvm-hardware/board-base/vadp.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 
-static lib_i32 nxvm_hardware_test_board_base_ega_planar_write(x86_core_machine *machine, lib_u32 physical,
+static lib_i32 nxvm_hardware_test_board_base_ega_planar_write(x86_core_base_machine_context *machine, lib_u32 physical,
     lib_u8 value)
 {
-    return x86_core_machine_memory_write(machine, physical,
+    return x86_core_base_machine_memory_write(machine, physical,
         &value, sizeof(value)) == LIB_STATUS_OK;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_ega_planar_read(x86_core_machine *machine, lib_u32 physical,
+static lib_i32 nxvm_hardware_test_board_base_ega_planar_read(x86_core_base_machine_context *machine, lib_u32 physical,
     lib_u8 *value)
 {
-    return x86_core_machine_memory_read(machine, physical,
+    return x86_core_base_machine_memory_read(machine, physical,
         value, sizeof(*value)) == LIB_STATUS_OK;
 }
 
-static void nxvm_hardware_test_board_base_ega_graphics_write(x86_core_machine *machine, lib_u8 index,
+static void nxvm_hardware_test_board_base_ega_graphics_write(x86_core_base_machine_context *machine, lib_u8 index,
     lib_u8 value)
 {
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03ceu, index);
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03cfu, value);
 }
 
-static void nxvm_hardware_test_board_base_ega_planar_select_mode_d(x86_core_machine *machine)
+static void nxvm_hardware_test_board_base_ega_planar_select_mode_d(x86_core_base_machine_context *machine)
 {
     (void)nxvm_hardware_test_board_base_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_STATUS);
     nxvm_hardware_test_board_base_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_ATTRIBUTE, 0x30u);
@@ -58,7 +58,7 @@ lib_i32 main(void)
             0x08u, 0x09u, 0x0au, 0x0bu, 0x0cu, 0x0du, 0x0eu, 0x0fu,
             0x00u, 0x00u, 0x0fu, 0x00u, 0x00u }
     };
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     nxvm_hardware_board_base_vadp vadp;
     lib_u8 value = 0u;
     lib_u8 status_first = 0u;
@@ -68,7 +68,7 @@ lib_i32 main(void)
     lib_u8 copied_pixel_zero;
     lib_u8 copied_pixel_two;
     lib_u32 copied_palette_fifteen;
-    x86_core_machine_memory_route route;
+    x86_core_base_machine_memory_route route;
     nxvm_hardware_chips_video_bus_observation bus;
     lib_i32 failed = 0;
     nxvm_hardware_board_base_display_config config = {
@@ -244,9 +244,9 @@ lib_i32 main(void)
     failed |= !nxvm_hardware_test_board_base_ega_planar_read(machine, 0x000a0005u, &value) ||
         value != 0u;
     nxvm_hardware_test_board_base_ega_graphics_write(machine, 5u, 0x04u);
-    failed |= x86_core_machine_memory_query(machine, 0x000a0005u, 1u,
-        X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
-        route != X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM ||
+    failed |= x86_core_base_machine_memory_query(machine, 0x000a0005u, 1u,
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
+        route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM ||
         nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
         snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ||
         snapshot.pixels[0] != 0u;
@@ -258,9 +258,9 @@ lib_i32 main(void)
         nxvm_hardware_board_base_vadp_observe_bus(&vadp, &bus) != LIB_STATUS_OK ||
         bus.sequencer_reset != 0x02u ||
         !nxvm_hardware_test_board_base_ega_planar_write(machine, 0x000a0000u, 0x00u) ||
-        x86_core_machine_memory_query(machine, 0x000a0000u, 1u,
-        X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
-        route != X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM ||
+        x86_core_base_machine_memory_query(machine, 0x000a0000u, 1u,
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
+        route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM ||
         nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
         snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ||
         snapshot.pixels[0] != 0u;
@@ -269,9 +269,9 @@ lib_i32 main(void)
         nxvm_hardware_board_base_vadp_observe_bus(&vadp, &bus) != LIB_STATUS_OK ||
         bus.sequencer_reset != 0x01u ||
         !nxvm_hardware_test_board_base_ega_planar_read(machine, 0x000a0000u, &value) ||
-        x86_core_machine_memory_query(machine, 0x000a0000u, 1u,
-        X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
-        route != X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM ||
+        x86_core_base_machine_memory_query(machine, 0x000a0000u, 1u,
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
+        route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM ||
         nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
         snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ||
         snapshot.pixels[0] != 0u;
@@ -280,9 +280,9 @@ lib_i32 main(void)
         nxvm_hardware_board_base_vadp_observe_bus(&vadp, &bus) != LIB_STATUS_OK ||
         bus.sequencer_reset != 0x03u ||
         !nxvm_hardware_test_board_base_ega_planar_read(machine, 0x000a0000u, &value) ||
-        value != 0xa5u || x86_core_machine_memory_query(machine,
-        0x000a0000u, 1u, X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route) !=
-        LIB_STATUS_OK || route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER;
+        value != 0xa5u || x86_core_base_machine_memory_query(machine,
+        0x000a0000u, 1u, X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &route) !=
+        LIB_STATUS_OK || route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER;
 
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03c4u, 2u);
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03c5u, 0x02u);
@@ -404,7 +404,7 @@ lib_i32 main(void)
     failed |= (nxvm_hardware_test_board_base_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_STATUS) & 0x30u) != 0u;
 
     nxvm_hardware_board_base_vadp_finalize(&vadp);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     if (failed) {
         lib_c_fprintf(lib_c_stderr, "EGA-PLANAR:PORT:FAIL\n");
         return 1;

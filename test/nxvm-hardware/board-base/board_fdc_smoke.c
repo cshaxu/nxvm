@@ -163,7 +163,7 @@ static void nxvm_hardware_test_board_base_fdc_wait_payload(nxvm_hardware_board_b
     lib_test_assert((nxvm_hardware_chips_fdc8272_read_status(fdc->chip) & NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_RQM) != 0u);
 }
 
-static void nxvm_hardware_test_board_base_fdc_submit(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
+static void nxvm_hardware_test_board_base_fdc_submit(nxvm_hardware_board_base_fdc *fdc, x86_core_base_machine_context *port,
     const lib_u8 *bytes, lib_size count)
 {
     lib_size index;
@@ -175,7 +175,7 @@ static void nxvm_hardware_test_board_base_fdc_submit(nxvm_hardware_board_base_fd
     nxvm_hardware_test_board_base_fdc_advance(fdc);
 }
 
-static lib_bool nxvm_hardware_test_board_base_fdc_command(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
+static lib_bool nxvm_hardware_test_board_base_fdc_command(nxvm_hardware_board_base_fdc *fdc, x86_core_base_machine_context *port,
     const lib_u8 *bytes, lib_size count)
 {
     nxvm_hardware_test_board_base_fdc_submit(fdc, port, bytes, count);
@@ -193,7 +193,7 @@ static nxvm_hardware_chips_fdc8272_observation nxvm_hardware_test_board_base_obs
     return value;
 }
 
-static void nxvm_hardware_test_board_base_fdc_write_dma2(x86_core_machine *port, lib_u16 address,
+static void nxvm_hardware_test_board_base_fdc_write_dma2(x86_core_base_machine_context *port, lib_u16 address,
     lib_u16 count)
 {
     nxvm_hardware_test_board_base_fdc_port_write(port, 0x000cu, 0u);
@@ -207,7 +207,7 @@ static void nxvm_hardware_test_board_base_fdc_write_dma2(x86_core_machine *port,
     nxvm_hardware_test_board_base_fdc_port_write(port, 0x00d4u, 0x00u);
 }
 
-static lib_i32 nxvm_hardware_test_board_base_fdc_read_result(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
+static lib_i32 nxvm_hardware_test_board_base_fdc_read_result(nxvm_hardware_board_base_fdc *fdc, x86_core_base_machine_context *port,
     lib_u8 *result, lib_size count)
 {
     lib_size index;
@@ -222,7 +222,7 @@ static lib_i32 nxvm_hardware_test_board_base_fdc_read_result(nxvm_hardware_board
 }
 
 static lib_i32 nxvm_hardware_test_board_base_fdc_service_limits(nxvm_hardware_board_base_fdc *fdc,
-    x86_core_machine *port, nxvm_hardware_board_base_state *board, nxvm_hardware_test_board_base_fdc_fixture_media *media)
+    x86_core_base_machine_context *port, nxvm_hardware_board_base_state *board, nxvm_hardware_test_board_base_fdc_fixture_media *media)
 {
     static const struct {
         lib_u8 rate;
@@ -332,11 +332,11 @@ static lib_i32 nxvm_hardware_test_board_base_fdc_service_limits(nxvm_hardware_bo
 
 /* S12 supersedes the S10 characterization: READY is a pin, whereas absent
  * media, motor and selection prevent a record from being delivered. */
-static lib_i32 nxvm_hardware_test_board_base_fdc_readiness_matrix(x86_core_machine *machine, nxvm_hardware_board_base_state *board,
+static lib_i32 nxvm_hardware_test_board_base_fdc_readiness_matrix(x86_core_base_machine_context *machine, nxvm_hardware_board_base_state *board,
     nxvm_hardware_test_board_base_fdc_fixture_media *media)
 {
     nxvm_hardware_board_base_fdc *fdc = board->fdc;
-    x86_core_machine *port = machine;
+    x86_core_base_machine_context *port = machine;
     static const struct {
         lib_u8 bytes[9];
         lib_u8 count;
@@ -449,7 +449,7 @@ static lib_i32 nxvm_hardware_test_board_base_fdc_readiness_matrix(x86_core_machi
 
 
 static lib_i32 nxvm_hardware_test_board_base_fdc_result_identity(nxvm_hardware_board_base_fdc *fdc,
-    x86_core_machine *port, nxvm_hardware_test_board_base_fdc_fixture_media *media)
+    x86_core_base_machine_context *port, nxvm_hardware_test_board_base_fdc_fixture_media *media)
 {
     const lib_bool saved_present = media->present;
     lib_i32 failed = 0;
@@ -474,11 +474,11 @@ static lib_i32 nxvm_hardware_test_board_base_fdc_result_identity(nxvm_hardware_b
 }
 
 
-static lib_i32 nxvm_hardware_test_board_base_fdc_write_terminal(x86_core_machine *machine, nxvm_hardware_board_base_state *board,
+static lib_i32 nxvm_hardware_test_board_base_fdc_write_terminal(x86_core_base_machine_context *machine, nxvm_hardware_board_base_state *board,
     nxvm_hardware_test_board_base_fdc_fixture_media *media)
 {
     nxvm_hardware_board_base_fdc *fdc = board->fdc;
-    x86_core_machine *port = machine;
+    x86_core_base_machine_context *port = machine;
     const nxvm_hardware_board_base_fdc_config saved_config = fdc->connect.config;
     enum { FINISH, RESET, MOTOR_OFF, WRITE_FAILURE };
     static const struct { lib_u16 length; lib_u8 action; } cases[] = {
@@ -489,7 +489,7 @@ static lib_i32 nxvm_hardware_test_board_base_fdc_write_terminal(x86_core_machine
     lib_i32 failed = 0;
 
     lib_memory_set(source, 0xa5u, sizeof(source));
-    failed |= x86_core_machine_memory_write(machine,
+    failed |= x86_core_base_machine_memory_write(machine,
         0x0600u, source, sizeof(source)) != LIB_STATUS_OK;
     fdc->connect.config.ready_mask = 0x0fu;
     fdc->drive_cylinder[0] = 0u;
@@ -571,12 +571,12 @@ static lib_i32 nxvm_hardware_test_board_base_fdc_write_terminal(x86_core_machine
     return failed;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_fdc_terminal_id(x86_core_machine *machine, nxvm_hardware_board_base_state *board,
+static lib_i32 nxvm_hardware_test_board_base_fdc_terminal_id(x86_core_base_machine_context *machine, nxvm_hardware_board_base_state *board,
     nxvm_hardware_test_board_base_fdc_fixture_media *media)
 {
     static const lib_u8 commands[] = {0x46u, 0x4cu, 0x45u, 0x49u};
     nxvm_hardware_board_base_fdc *fdc = board->fdc;
-    x86_core_machine *port = machine;
+    x86_core_base_machine_context *port = machine;
     const nxvm_hardware_board_base_fdc_config saved_config = fdc->connect.config;
     lib_i32 failed = 0;
 
@@ -631,7 +631,7 @@ static lib_i32 nxvm_hardware_test_board_base_fdc_terminal_id(x86_core_machine *m
     return failed;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_fdc_multi_track_dma(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_fdc_multi_track_dma(x86_core_base_machine_context *machine,
     nxvm_hardware_board_base_state *board, nxvm_hardware_test_board_base_fdc_fixture_media *media)
 {
     nxvm_hardware_board_base_fdc *fdc = board->fdc;
@@ -655,7 +655,7 @@ static lib_i32 nxvm_hardware_test_board_base_fdc_multi_track_dma(x86_core_machin
         media->marks[0] = media->marks[1] = NXVM_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DATA;
         lib_memory_set(bytes, writing ? 0x56u : 0u, 512u);
         lib_memory_set(bytes + 512u, writing ? 0x78u : 0u, 512u);
-        failed |= x86_core_machine_memory_write(machine, 0x0600u, bytes, sizeof(bytes)) != LIB_STATUS_OK;
+        failed |= x86_core_base_machine_memory_write(machine, 0x0600u, bytes, sizeof(bytes)) != LIB_STATUS_OK;
         nxvm_hardware_test_board_base_fdc_write_dma2(machine, 0x0600u, sizeof(bytes) - 1u);
         if (writing) nxvm_hardware_test_board_base_fdc_port_write(machine, 0x000bu, 0x4au);
         failed |= !nxvm_hardware_test_board_base_fdc_command(fdc, machine,
@@ -671,7 +671,7 @@ static lib_i32 nxvm_hardware_test_board_base_fdc_multi_track_dma(x86_core_machin
             result[3] != 1u || result[4] != 0u || result[5] != 1u ||
             media->read_count - reads != (writing ? 0u : 1024u) ||
             media->write_count - writes != (writing ? 1024u : 0u);
-        failed |= x86_core_machine_memory_read(machine, 0x0600u, bytes, sizeof(bytes)) != LIB_STATUS_OK;
+        failed |= x86_core_base_machine_memory_read(machine, 0x0600u, bytes, sizeof(bytes)) != LIB_STATUS_OK;
         for (lib_u16 byte = 0u; byte < sizeof(bytes); ++byte)
             failed |= (writing ? media->bytes[byte] : bytes[byte]) !=
                 (writing ? (byte < 512u ? 0x56u : 0x78u) : (byte < 512u ? 0x12u : 0x34u));
@@ -684,7 +684,7 @@ static lib_i32 nxvm_hardware_test_board_base_fdc_multi_track_dma(x86_core_machin
 }
 
 static lib_i32 nxvm_hardware_test_board_base_fdc_no_implied_seek(nxvm_hardware_board_base_fdc *fdc,
-    x86_core_machine *port, nxvm_hardware_test_board_base_fdc_fixture_media *media)
+    x86_core_base_machine_context *port, nxvm_hardware_test_board_base_fdc_fixture_media *media)
 {
     const lib_u8 commands[] = {0x46u, 0x45u, 0x4cu, 0x49u, 0x51u, 0x59u, 0x5du, 0x42u};
     const lib_u32 reads = media->read_count;
@@ -717,7 +717,7 @@ static lib_i32 nxvm_hardware_test_board_base_fdc_no_implied_seek(nxvm_hardware_b
     return failed;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_fdc_seek_pins(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port)
+static lib_i32 nxvm_hardware_test_board_base_fdc_seek_pins(nxvm_hardware_board_base_fdc *fdc, x86_core_base_machine_context *port)
 {
     const nxvm_hardware_board_base_fdc_drive_bindings saved_drives = fdc->connect.drives;
     const nxvm_hardware_board_base_fdc_config saved_config = fdc->connect.config;
@@ -828,8 +828,8 @@ lib_i32 main(void)
     static const lib_u8 format_id[] = {0x00u, 0x00u, 0x01u, 0x02u};
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_8086,
-        .fpu_profile = X86_FPU_PROFILE_NONE,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
         .ticks_per_instruction = 1u
     };
     const nxvm_hardware_board_base_fdc_config fdc_config = {
@@ -856,10 +856,10 @@ lib_i32 main(void)
     nxvm_hardware_board_base_media_registry *media = LIB_NULL;
     nxvm_hardware_board_base_dma_request_binding dma_request = {0};
     nxvm_hardware_board_base_fdc_topology topology = {0};
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     nxvm_hardware_board_base_fdc *fdc;
-    x86_core_machine *port;
+    x86_core_base_machine_context *port;
     lib_u8 result[7];
     lib_u8 scan_dma[512];
     lib_u64 ndma_gate_tick;
@@ -887,8 +887,8 @@ lib_i32 main(void)
             topology.dma_request = dma_request;
             topology.config = fdc_config;
             if (nxvm_hardware_board_base_configure_fdc(board, &topology) != LIB_STATUS_OK ||
-                x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-                x86_core_machine_reset(machine) != LIB_STATUS_OK) {
+                x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+                x86_core_base_machine_reset(machine) != LIB_STATUS_OK) {
                 failed |= 0x04;
             } else {
                 failed |= fdc->data.ccr != NXVM_HARDWARE_BOARD_BASE_VFDC_CCR_RATE_500;
@@ -1186,7 +1186,7 @@ lib_i32 main(void)
                     (const lib_u8[]){0x03u, 0xdfu, 0x02u}, 3u);
                 nxvm_hardware_test_board_base_fdc_port_write(port, fdc_config.control_port, 0u);
                 lib_memory_set(scan_dma, 0xa5u, sizeof(scan_dma));
-                failed |= x86_core_machine_memory_write(machine,
+                failed |= x86_core_base_machine_memory_write(machine,
                     0x0600u, scan_dma, sizeof(scan_dma)) != LIB_STATUS_OK;
                 nxvm_hardware_test_board_base_fdc_write_dma2(port, 0x0600u, 511u);
                 nxvm_hardware_test_board_base_fdc_port_write(port, 0x000bu, 0x4au);
@@ -1349,7 +1349,7 @@ lib_i32 main(void)
     if (!failed) failed |= nxvm_hardware_test_board_base_fdc_seek_pins(fdc, port);
     if (!failed) failed |= nxvm_hardware_test_board_base_fdc_multi_track_dma(machine, board, &fixture);
     if (!failed) failed |= nxvm_hardware_test_board_base_fdc_service_limits(fdc, port, board, &fixture);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_media_registry_destroy(media);
     if (failed) {
         lib_c_fprintf(lib_c_stderr, "8272A-SCAN:FAIL %x\n", failed);

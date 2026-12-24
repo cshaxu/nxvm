@@ -9,7 +9,7 @@
 #define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_OAS_DATA_ADDRESS 0x3000u
 
 typedef struct nxvm_hardware_test_board_base_composition_oas_machine {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
 } nxvm_hardware_test_board_base_composition_oas_machine;
 
 typedef struct nxvm_hardware_test_board_base_composition_oas_port_state {
@@ -44,33 +44,33 @@ static lib_status nxvm_hardware_test_board_base_composition_oas_port_write(void 
     return LIB_STATUS_OK;
 }
 
-static const x86_core_machine_port_provider nxvm_hardware_test_board_base_composition_oas_port_provider = {
+static const x86_core_base_machine_port_provider nxvm_hardware_test_board_base_composition_oas_port_provider = {
     nxvm_hardware_test_board_base_composition_oas_port_read, nxvm_hardware_test_board_base_composition_oas_port_write
 };
 
 static lib_i32 nxvm_hardware_test_board_base_composition_oas_write(nxvm_hardware_test_board_base_composition_oas_machine *state, lib_u32 address,
     const void *bytes, lib_size byte_count)
 {
-    return x86_core_machine_memory_write(state->machine, address,
+    return x86_core_base_machine_memory_write(state->machine, address,
         bytes, byte_count) == LIB_STATUS_OK;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_composition_oas_patch(nxvm_hardware_test_board_base_composition_oas_machine *state,
-    x86_core_cpu_debug_register register_id, lib_u32 value)
+    x86_core_base_cpu_debug_register register_id, lib_u32 value)
 {
-    x86_core_cpu_debug_register_patch patch = {0};
+    x86_core_base_cpu_debug_register_patch patch = {0};
 
-    patch.mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(register_id);
+    patch.mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(register_id);
     patch.values[register_id] = value;
-    return x86_core_machine_debug_patch_registers(state->machine, &patch) ==
+    return x86_core_base_machine_debug_patch_registers(state->machine, &patch) ==
         LIB_STATUS_OK;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_composition_oas_capture(nxvm_hardware_test_board_base_composition_oas_machine *state,
-    x86_core_cpu_debug_cpu_snapshot *out_cpu)
+    x86_core_base_cpu_debug_cpu_snapshot *out_cpu)
 {
-    return x86_core_machine_debug_capture_cpu_snapshot(state->machine,
-        X86_CORE_CPU_SNAPSHOT_CURRENT, out_cpu) == LIB_STATUS_OK;
+    return x86_core_base_machine_debug_capture_cpu_snapshot(state->machine,
+        X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, out_cpu) == LIB_STATUS_OK;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_composition_oas_prepare(nxvm_hardware_test_board_base_composition_oas_machine *state, nxvm_hardware_test_board_base_composition_oas_port_state *port,
@@ -78,15 +78,15 @@ static lib_i32 nxvm_hardware_test_board_base_composition_oas_prepare(nxvm_hardwa
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP)
     };
     const lib_u8 gdt_pointer[] = { 0x1fu,0,0,0x03u,0,0 };
     lib_u8 gdt[] = {
@@ -102,7 +102,7 @@ static lib_i32 nxvm_hardware_test_board_base_composition_oas_prepare(nxvm_hardwa
         0xb8u,0x18u,0x00u,0x8eu,0xd0u,
         0xbcu,0x00u,0x80u,0xeau,0x00u,0x00u,0x08u,0x00u
     };
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_run_result result = {0};
 
     lib_memory_set(state, 0, sizeof(*state));
     if (limited) {
@@ -112,11 +112,11 @@ static lib_i32 nxvm_hardware_test_board_base_composition_oas_prepare(nxvm_hardwa
         gdt[22u] = expand_down ? 0u : 0x40u;
     }
     if (nxvm_hardware_board_base_create(&config, &state->machine, LIB_NULL) != LIB_STATUS_OK ||
-        (port != LIB_NULL && x86_core_machine_install_port_provider(state->machine,
+        (port != LIB_NULL && x86_core_base_machine_install_port_provider(state->machine,
             0x00e0u, 0x00e0u, &nxvm_hardware_test_board_base_composition_oas_port_provider, port) != LIB_STATUS_OK) ||
-        x86_core_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(state->machine) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(state->machine, &entry) !=
+        x86_core_base_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(state->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(state->machine, &entry) !=
             LIB_STATUS_OK ||
         !nxvm_hardware_test_board_base_composition_oas_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_OAS_GDT_POINTER, gdt_pointer, sizeof(gdt_pointer)) ||
         !nxvm_hardware_test_board_base_composition_oas_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_OAS_GDT_ADDRESS, gdt, sizeof(gdt)) ||
@@ -124,9 +124,9 @@ static lib_i32 nxvm_hardware_test_board_base_composition_oas_prepare(nxvm_hardwa
         lib_c_fprintf(lib_c_stderr, "operand address board bootstrap setup failed\n");
         return 0;
     }
-    if (x86_core_machine_run(state->machine,
-            (x86_core_machine_run_budget){ 10u, 0u }, &result) != LIB_STATUS_OK ||
-        result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 10u) {
+    if (x86_core_base_machine_run(state->machine,
+            (x86_core_base_machine_run_budget){ 10u, 0u }, &result) != LIB_STATUS_OK ||
+        result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 10u) {
         lib_c_fprintf(lib_c_stderr, "operand address board bootstrap run failed reason=%u executed=%u\n",
             (unsigned)result.reason, (unsigned)result.executed);
         return 0;
@@ -135,26 +135,26 @@ static lib_i32 nxvm_hardware_test_board_base_composition_oas_prepare(nxvm_hardwa
 }
 
 static lib_i32 nxvm_hardware_test_board_base_composition_oas_run_halt(nxvm_hardware_test_board_base_composition_oas_machine *state, const lib_u8 *code,
-    lib_size code_size, x86_core_cpu_debug_cpu_snapshot *out_cpu)
+    lib_size code_size, x86_core_base_cpu_debug_cpu_snapshot *out_cpu)
 {
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_run_result result = {0};
 
     return nxvm_hardware_test_board_base_composition_oas_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_OAS_CODE_ADDRESS, code, code_size) &&
-        x86_core_machine_run(state->machine,
-            (x86_core_machine_run_budget){ 48u, 0u }, &result) == LIB_STATUS_OK &&
-        result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        x86_core_base_machine_run(state->machine,
+            (x86_core_base_machine_run_budget){ 48u, 0u }, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
         nxvm_hardware_test_board_base_composition_oas_capture(state, out_cpu);
 }
 
 static lib_i32 nxvm_hardware_test_board_base_composition_oas_run_gp(nxvm_hardware_test_board_base_composition_oas_machine *state, const lib_u8 *code,
-    lib_size code_size, x86_core_cpu_debug_cpu_snapshot *out_cpu)
+    lib_size code_size, x86_core_base_cpu_debug_cpu_snapshot *out_cpu)
 {
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_run_result result = {0};
     lib_status status;
 
     if (!nxvm_hardware_test_board_base_composition_oas_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_OAS_CODE_ADDRESS, code, code_size)) return 0;
-    status = x86_core_machine_run(state->machine,
-        (x86_core_machine_run_budget){ 16u, 0u }, &result);
+    status = x86_core_base_machine_run(state->machine,
+        (x86_core_base_machine_run_budget){ 16u, 0u }, &result);
     if (!nxvm_hardware_test_board_base_composition_oas_capture(state, out_cpu)) return 0;
     if (!nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(status, &result)) {
         lib_c_fprintf(lib_c_stderr, "operand address shutdown status=%u reason=%u detail=%08x eip=%08x\n",
@@ -178,18 +178,18 @@ static lib_i32 nxvm_hardware_test_board_base_composition_oas_test_fault_delivery
     lib_u8 form;
 
     for (form = 0u; form != 2u; ++form) {
-        x86_core_cpu_debug_cpu_snapshot after = {0};
+        x86_core_base_cpu_debug_cpu_snapshot after = {0};
         lib_i32 failed = !nxvm_hardware_test_board_base_composition_oas_prepare(&state, LIB_NULL, LIB_TRUE,
             form == 1u);
 
         if (!failed) {
-            failed |= !nxvm_hardware_test_board_base_composition_oas_patch(&state, X86_CORE_CPU_DEBUG_EAX,
+            failed |= !nxvm_hardware_test_board_base_composition_oas_patch(&state, X86_CORE_BASE_CPU_DEBUG_EAX,
                 form == 0u ? 0xaabbccddu : 0x11223344u) ||
                 !nxvm_hardware_test_board_base_composition_oas_run_gp(&state, codes[form], sizeof(invalid_data),
                     &after) ||
                 after.eax != (form == 0u ? 0xaabbccddu : 0x11223344u);
         }
-        x86_core_machine_destroy(state.machine);
+        x86_core_base_machine_destroy(state.machine);
         if (failed) {
             lib_c_fprintf(lib_c_stderr, "operand address fault form=%u failed\n",
                 (unsigned)form);
@@ -209,7 +209,7 @@ static lib_i32 nxvm_hardware_test_board_base_composition_oas_test_io_strings(voi
     lib_u8 destination[2] = {0};
     nxvm_hardware_test_board_base_composition_oas_port_state port = {0};
     nxvm_hardware_test_board_base_composition_oas_machine state;
-    x86_core_cpu_debug_cpu_snapshot after = {0};
+    x86_core_base_cpu_debug_cpu_snapshot after = {0};
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_oas_prepare(&state, &port, LIB_FALSE, LIB_FALSE);
 
     if (!failed) {
@@ -219,7 +219,7 @@ static lib_i32 nxvm_hardware_test_board_base_composition_oas_test_io_strings(voi
             port.reads || port.writes != 2u || port.last_write != 0x42u ||
             after.esi != 0x0102u || after.ecx != 0u;
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     if (failed) return 0;
 
     lib_memory_set(&port, 0, sizeof(port));
@@ -228,12 +228,12 @@ static lib_i32 nxvm_hardware_test_board_base_composition_oas_test_io_strings(voi
         failed |= !nxvm_hardware_test_board_base_composition_oas_run_halt(&state, insb, sizeof(insb), &after) ||
             port.reads != 2u || port.writes || after.edi != 0x0102u ||
             after.ecx != 0u ||
-            x86_core_machine_memory_read(state.machine,
+            x86_core_base_machine_memory_read(state.machine,
                 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_OAS_DATA_ADDRESS + 0x0100u, destination,
                 sizeof(destination)) != LIB_STATUS_OK ||
             destination[0] != 0x5au || destination[1] != 0x5au;
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return !failed;
 }
 

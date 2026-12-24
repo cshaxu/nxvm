@@ -9,24 +9,24 @@
 typedef struct nxvm_hardware_test_board_base_pic_ocw3_fixture {
     nxvm_hardware_board_base_pic_bus *master;
     nxvm_hardware_board_base_pic_bus *slave;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
 } nxvm_hardware_test_board_base_pic_ocw3_fixture;
 
 static void nxvm_hardware_test_board_base_pic_ocw3_initialize(nxvm_hardware_test_board_base_pic_ocw3_fixture *fixture,
     lib_u8 master_icw4)
 {
-    const x86_core_machine_executor_config config = {
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
+    const x86_core_base_machine_executor_config config = {
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
         .memory_bytes = (2u * 1024u * 1024u)
     };
     *fixture = (nxvm_hardware_test_board_base_pic_ocw3_fixture){0};
-    if (x86_core_machine_neutral_create(&config, &fixture->machine) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_neutral_create(&config, &fixture->machine) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_pic_initialize(&fixture->master, &fixture->slave, fixture->machine,
             NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(fixture->machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(fixture->machine) != LIB_STATUS_OK) {
+        x86_core_base_machine_freeze_execution_providers(fixture->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(fixture->machine) != LIB_STATUS_OK) {
         nxvm_hardware_board_base_pic_finalize(fixture->master, fixture->slave);
-        x86_core_machine_destroy(fixture->machine);
+        x86_core_base_machine_destroy(fixture->machine);
         lib_test_assert(LIB_FALSE);
     }
     nxvm_hardware_board_base_pic_reset(fixture->master, fixture->slave);
@@ -43,7 +43,7 @@ static void nxvm_hardware_test_board_base_pic_ocw3_initialize(nxvm_hardware_test
 static void nxvm_hardware_test_board_base_pic_ocw3_finalize(nxvm_hardware_test_board_base_pic_ocw3_fixture *fixture)
 {
     nxvm_hardware_board_base_pic_finalize(fixture->master, fixture->slave);
-    x86_core_machine_destroy(fixture->machine);
+    x86_core_base_machine_destroy(fixture->machine);
 }
 
 static void nxvm_hardware_test_board_base_pic_ocw3_raise(nxvm_hardware_test_board_base_pic_ocw3_fixture *fixture,

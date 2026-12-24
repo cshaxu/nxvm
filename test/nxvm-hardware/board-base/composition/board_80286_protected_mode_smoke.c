@@ -15,29 +15,29 @@
 #define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DATA_SELECTOR 0x0010u
 
 typedef struct nxvm_hardware_test_board_base_composition_protected_mode_machine {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_status reset_status;
 } nxvm_hardware_test_board_base_composition_protected_mode_machine;
 
-static lib_status nxvm_hardware_test_board_base_composition_protected_mode_set_entry(x86_core_machine *machine)
+static lib_status nxvm_hardware_test_board_base_composition_protected_mode_set_entry(x86_core_base_machine_context *machine)
 {
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP)
     };
-    return x86_core_machine_debug_patch_registers(machine, &entry);
+    return x86_core_base_machine_debug_patch_registers(machine, &entry);
 }
 
 static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_prepare(nxvm_hardware_test_board_base_composition_protected_mode_machine *state,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
 
     if (state == LIB_NULL) return 0;
@@ -46,14 +46,14 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_prepare(
     if (!nxvm_hardware_test_board_base_machine_fixture_bind_freeze_reset(state->machine,
             LIB_NULL, LIB_NULL) ||
         (state->reset_status = nxvm_hardware_test_board_base_composition_protected_mode_set_entry(state->machine)) != LIB_STATUS_OK) {
-        x86_core_machine_destroy(state->machine);
+        x86_core_base_machine_destroy(state->machine);
         state->machine = LIB_NULL;
         return 0;
     }
     return 1;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_install_gdt(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_install_gdt(x86_core_base_machine_context *machine,
     lib_u8 code_access, lib_u8 data_access)
 {
     static const lib_u8 gdt_pointer[] = {
@@ -67,13 +67,13 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_install_
 
     if (code_access != 0u) gdt[13u] = code_access;
     if (data_access != 0u) gdt[21u] = data_access;
-    return x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_POINTER_ADDRESS,
+    return x86_core_base_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_POINTER_ADDRESS,
         gdt_pointer, sizeof(gdt_pointer)) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_ADDRESS, gdt,
+        x86_core_base_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_ADDRESS, gdt,
             sizeof(gdt)) == LIB_STATUS_OK;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_install_tss_gdt(x86_core_machine *machine)
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_install_tss_gdt(x86_core_base_machine_context *machine)
 {
     static const lib_u8 gdt_pointer[] = {
         0x1fu, 0x00u, 0x00u, 0x03u, 0x00u, 0x00u
@@ -85,13 +85,13 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_install_
         0x00u, 0x00u, 0x00u, 0x35u, 0x00u, 0x81u, 0x00u, 0x00u
     };
 
-    return x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_POINTER_ADDRESS,
+    return x86_core_base_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_POINTER_ADDRESS,
         gdt_pointer, sizeof(gdt_pointer)) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_ADDRESS, gdt,
+        x86_core_base_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_ADDRESS, gdt,
             sizeof(gdt)) == LIB_STATUS_OK;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_install_idt(x86_core_machine *machine)
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_install_idt(x86_core_base_machine_context *machine)
 {
     static const lib_u8 idt_pointer[] = {
         0x67u, 0x00u, 0x00u, 0x04u, 0x00u, 0x00u
@@ -107,21 +107,21 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_install_
     idt[96u] = 0x20u;
     idt[98u] = 0x08u;
     idt[101u] = 0x86u;
-    return x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_POINTER_ADDRESS,
+    return x86_core_base_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_POINTER_ADDRESS,
         idt_pointer, sizeof(idt_pointer)) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_ADDRESS, idt,
+        x86_core_base_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_ADDRESS, idt,
             sizeof(idt)) == LIB_STATUS_OK;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_run(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_run(x86_core_base_machine_context *machine,
     const lib_u8 *real_code, lib_size real_code_size,
     const lib_u8 *protected_code, lib_size protected_code_size,
     lib_u8 code_access, lib_u8 data_access,
     lib_i32 expect_fault,
-    x86_core_machine_run_result *out_result,
-    x86_core_cpu_diagnostic *out_diagnostic)
+    x86_core_base_machine_run_result *out_result,
+    x86_core_base_cpu_diagnostic *out_diagnostic)
 {
-    x86_core_machine_run_budget budget = { 64u, 0u };
+    x86_core_base_machine_run_budget budget = { 64u, 0u };
     /* REAL_UD_TERMINAL_GUEST_LIDT: guest LIDT precedes measurement.
      * Rejected instructions have real handlers, not an unavailable-table oracle. */
     const lib_u8 load_idt[] = { 0x0fu, 0x01u, 0x1eu, 0x00u, 0x06u };
@@ -130,24 +130,24 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_run(x86_
     if (machine == LIB_NULL || out_result == LIB_NULL ||
         out_diagnostic == LIB_NULL) return 0;
     if (expect_fault) {
-        if (x86_core_machine_memory_write(machine, 0x0500u, load_idt,
+        if (x86_core_base_machine_memory_write(machine, 0x0500u, load_idt,
                 sizeof(load_idt)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x0600u, idtr,
+            x86_core_base_machine_memory_write(machine, 0x0600u, idtr,
                 sizeof(idtr)) != LIB_STATUS_OK ||
-            x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EIP,
+            x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_EIP,
                 0x0500u) != LIB_STATUS_OK ||
-            x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u},
+            x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u},
                 out_result) != LIB_STATUS_OK ||
-            out_result->reason != X86_CORE_MACHINE_STOP_BUDGET || out_result->executed != 1u ||
-            x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EIP,
+            out_result->reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || out_result->executed != 1u ||
+            x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_EIP,
                 0u) != LIB_STATUS_OK) return 0;
     }
 
     if (!nxvm_hardware_test_board_base_composition_protected_mode_install_gdt(machine,
             code_access, data_access) ||
-        x86_core_machine_memory_write(machine, 0u, real_code, real_code_size) !=
+        x86_core_base_machine_memory_write(machine, 0u, real_code, real_code_size) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_ADDRESS, protected_code,
+        x86_core_base_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_ADDRESS, protected_code,
             protected_code_size) != LIB_STATUS_OK) return 0;
     if (expect_fault) {
         const lib_u8 handler_descriptor[] = {0xffu,0xffu,0u,0u,0u,0x9au,0u,0u};
@@ -157,22 +157,22 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_run(x86_
         const lib_u8 gate[] = {0u,7u,0x18u,0u,0u,0x86u,0u,0u};
         const lib_u16 real_ud[] = {0x0700u,0u};
 
-        if (x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_POINTER_ADDRESS,
+        if (x86_core_base_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_POINTER_ADDRESS,
                 &gdt_limit, sizeof(gdt_limit)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_ADDRESS + 0x18u,
+            x86_core_base_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_ADDRESS + 0x18u,
                 handler_descriptor, sizeof(handler_descriptor)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x0700u, &handler,
+            x86_core_base_machine_memory_write(machine, 0x0700u, &handler,
                 sizeof(handler)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_ADDRESS + 6u * 4u,
+            x86_core_base_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_ADDRESS + 6u * 4u,
                 real_ud, sizeof(real_ud)) != LIB_STATUS_OK) return 0;
         for (lib_size index = 0u; index < sizeof(vectors); ++index)
-            if (x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_ADDRESS + vectors[index] * 8u,
+            if (x86_core_base_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_ADDRESS + vectors[index] * 8u,
                     gate, sizeof(gate)) != LIB_STATUS_OK) return 0;
     }
     if (nxvm_hardware_test_board_base_composition_machine_fixture_run_after_delivery(machine, budget, out_result) !=
             LIB_STATUS_OK ||
-        out_result->reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-        x86_core_machine_get_cpu_diagnostic(machine, out_diagnostic) !=
+        out_result->reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+        x86_core_base_machine_get_cpu_diagnostic(machine, out_diagnostic) !=
             LIB_STATUS_OK) return 0;
     return 1;
 }
@@ -201,14 +201,14 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_pos
         0xcbu
     };
     nxvm_hardware_test_board_base_composition_protected_mode_machine state;
-    x86_core_machine_run_result result;
-    x86_core_cpu_diagnostic diagnostic = {0};
-    x86_core_cpu_state cpu = {0};
-    x86_core_cpu_debug_cpu_snapshot after = {0};
+    x86_core_base_machine_run_result result;
+    x86_core_base_cpu_diagnostic diagnostic = {0};
+    x86_core_base_cpu_state cpu = {0};
+    x86_core_base_cpu_debug_cpu_snapshot after = {0};
     lib_u16 first = 0u;
     lib_u16 second = 0u;
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
-        X86_CORE_CPU_PROFILE_80286);
+        X86_CORE_BASE_CPU_PROFILE_80286);
 
     if (!failed) {
         lib_i32 ran = nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
@@ -217,13 +217,13 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_pos
         lib_i32 got_cpu = 0;
 
         failed |= !ran || diagnostic.first_fault.valid ||
-            x86_core_machine_memory_read(state.machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DATA_ADDRESS,
+            x86_core_base_machine_memory_read(state.machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DATA_ADDRESS,
                 &first, sizeof(first)) != LIB_STATUS_OK || first != 0x1234u ||
-            x86_core_machine_memory_read(state.machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DATA_ADDRESS + 2u,
+            x86_core_base_machine_memory_read(state.machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DATA_ADDRESS + 2u,
                 &second, sizeof(second)) != LIB_STATUS_OK || second != 0x5678u ||
-            !(got_cpu = x86_core_machine_get_cpu_state(state.machine, &cpu) == LIB_STATUS_OK) ||
-            x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-                X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
+            !(got_cpu = x86_core_base_machine_get_cpu_state(state.machine, &cpu) == LIB_STATUS_OK) ||
+            x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
             cpu.cs != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_SELECTOR ||
             cpu.cs_base != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_ADDRESS;
         if (failed) {
@@ -238,7 +238,7 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_pos
                 cpu.cs, cpu.cs_base);
         }
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -252,11 +252,11 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_inv
     };
     static const lib_u8 protected_code[] = { 0x90u };
     nxvm_hardware_test_board_base_composition_protected_mode_machine state;
-    x86_core_machine_run_result result;
-    x86_core_cpu_diagnostic diagnostic;
-    x86_core_cpu_debug_cpu_snapshot after = {0};
+    x86_core_base_machine_run_result result;
+    x86_core_base_cpu_diagnostic diagnostic;
+    x86_core_base_cpu_debug_cpu_snapshot after = {0};
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
-        X86_CORE_CPU_PROFILE_80286);
+        X86_CORE_BASE_CPU_PROFILE_80286);
 
     if (!failed) {
         failed |= !nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
@@ -264,14 +264,14 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_inv
             &diagnostic) || diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid ||
             diagnostic.last_delivered_exception.exception_mask !=
-                VCPUINS_EXCEPT_GP || diagnostic.last_delivered_exception.exception_code !=
-                0x28u || x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
+                X86_CORE_BASE_VCPUINS_EXCEPT_GP || diagnostic.last_delivered_exception.exception_code !=
+                0x28u || x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
             after.cs.selector != 0x18u || after.cs.base != 0u || after.eip != 0x0701u ||
             diagnostic.last_delivered_exception.point.cs != 0u ||
             diagnostic.last_delivered_exception.point.eip != 0x000bu;
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -285,10 +285,10 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_non
     };
     static const lib_u8 protected_code[] = { 0x90u };
     nxvm_hardware_test_board_base_composition_protected_mode_machine state;
-    x86_core_machine_run_result result;
-    x86_core_cpu_diagnostic diagnostic;
+    x86_core_base_machine_run_result result;
+    x86_core_base_cpu_diagnostic diagnostic;
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
-        X86_CORE_CPU_PROFILE_80286);
+        X86_CORE_BASE_CPU_PROFILE_80286);
 
     if (!failed) {
         failed |= !nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
@@ -296,10 +296,10 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_non
             &diagnostic) || diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid ||
             diagnostic.last_delivered_exception.exception_mask !=
-                VCPUINS_EXCEPT_NP || diagnostic.last_delivered_exception.exception_code !=
+                X86_CORE_BASE_VCPUINS_EXCEPT_NP || diagnostic.last_delivered_exception.exception_code !=
                 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_SELECTOR;
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -314,10 +314,10 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_non
     };
     static const lib_u8 protected_code[] = { 0x90u };
     nxvm_hardware_test_board_base_composition_protected_mode_machine state;
-    x86_core_machine_run_result result;
-    x86_core_cpu_diagnostic diagnostic;
+    x86_core_base_machine_run_result result;
+    x86_core_base_cpu_diagnostic diagnostic;
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
-        X86_CORE_CPU_PROFILE_80286);
+        X86_CORE_BASE_CPU_PROFILE_80286);
 
     if (!failed) {
         failed |= !nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
@@ -325,10 +325,10 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_non
             &diagnostic) || diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid ||
             diagnostic.last_delivered_exception.exception_mask !=
-                VCPUINS_EXCEPT_SS || diagnostic.last_delivered_exception.exception_code !=
+                X86_CORE_BASE_VCPUINS_EXCEPT_SS || diagnostic.last_delivered_exception.exception_code !=
                 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DATA_SELECTOR;
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -346,32 +346,32 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_802
         [32] = 0xf4u
     };
     nxvm_hardware_test_board_base_composition_protected_mode_machine state;
-    x86_core_machine_run_result result;
-    x86_core_cpu_diagnostic diagnostic;
-    x86_core_cpu_state cpu;
-    x86_core_cpu_debug_cpu_snapshot after = {0};
+    x86_core_base_machine_run_result result;
+    x86_core_base_cpu_diagnostic diagnostic;
+    x86_core_base_cpu_state cpu;
+    x86_core_base_cpu_debug_cpu_snapshot after = {0};
     lib_u16 frame[4] = {0u, 0u, 0u, 0u};
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
-        X86_CORE_CPU_PROFILE_80286);
+        X86_CORE_BASE_CPU_PROFILE_80286);
 
     if (!failed) {
         failed |= !nxvm_hardware_test_board_base_composition_protected_mode_install_idt(state.machine) ||
             !nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
             protected_code, sizeof(protected_code), 0u, 0x12u, 0, &result,
-            &diagnostic) || x86_core_machine_get_cpu_state(state.machine, &cpu) != LIB_STATUS_OK ||
-            x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-                X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
-            x86_core_machine_memory_read(state.machine, after.ss.base +
+            &diagnostic) || x86_core_base_machine_get_cpu_state(state.machine, &cpu) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_read(state.machine, after.ss.base +
             ((lib_u16)(after.esp)), frame, sizeof(frame)) !=
                 LIB_STATUS_OK || diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid ||
-            !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_SS)) != 0u) ||
+            !(((diagnostic.last_delivered_exception.exception_mask) & (X86_CORE_BASE_VCPUINS_EXCEPT_SS)) != 0u) ||
             diagnostic.last_delivered_exception.point.eip != 0x0013u ||
             cpu.cs != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_SELECTOR || cpu.eip != 0x00000021u ||
             frame[0] != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DATA_SELECTOR || frame[1] != 0x0013u ||
             frame[2] != 0x0000u || frame[3] != 0x0002u;
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -391,43 +391,43 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_802
         [48] = 0xf4u
     };
     nxvm_hardware_test_board_base_composition_protected_mode_machine state;
-    x86_core_machine_run_result result;
-    x86_core_cpu_diagnostic diagnostic;
-    x86_core_cpu_state cpu;
-    x86_core_cpu_debug_cpu_snapshot after = {0};
+    x86_core_base_machine_run_result result;
+    x86_core_base_cpu_diagnostic diagnostic;
+    x86_core_base_cpu_state cpu;
+    x86_core_base_cpu_debug_cpu_snapshot after = {0};
     lib_u16 frame[4] = {0u, 0u, 0u, 0u};
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
-        X86_CORE_CPU_PROFILE_80286);
+        X86_CORE_BASE_CPU_PROFILE_80286);
 
     if (!failed) {
         failed |= !nxvm_hardware_test_board_base_composition_protected_mode_install_idt(state.machine) ||
             !nxvm_hardware_test_board_base_composition_protected_mode_install_tss_gdt(state.machine) ||
-            x86_core_machine_memory_write(state.machine, 0u, real_code,
+            x86_core_base_machine_memory_write(state.machine, 0u, real_code,
             sizeof(real_code)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(state.machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_ADDRESS,
+            x86_core_base_machine_memory_write(state.machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_ADDRESS,
                 protected_code, sizeof(protected_code)) != LIB_STATUS_OK ||
-            x86_core_machine_debug_write_register(state.machine,
-            X86_CORE_CPU_DEBUG_EFLAGS, 0x0002u | X86_CORE_CPU_DEBUG_EFLAGS_NT) !=
+            x86_core_base_machine_debug_write_register(state.machine,
+            X86_CORE_BASE_CPU_DEBUG_EFLAGS, 0x0002u | X86_CORE_BASE_CPU_DEBUG_EFLAGS_NT) !=
                 LIB_STATUS_OK || nxvm_hardware_test_board_base_composition_machine_fixture_run_after_delivery(state.machine,
-            (x86_core_machine_run_budget){64u, 0u},
+            (x86_core_base_machine_run_budget){64u, 0u},
             &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-            x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
-                LIB_STATUS_OK || x86_core_machine_get_cpu_state(state.machine, &cpu) != LIB_STATUS_OK ||
-            x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-                X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
-            x86_core_machine_memory_read(state.machine, after.ss.base +
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+            x86_core_base_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
+                LIB_STATUS_OK || x86_core_base_machine_get_cpu_state(state.machine, &cpu) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_read(state.machine, after.ss.base +
             ((lib_u16)(after.esp)), frame, sizeof(frame)) !=
                 LIB_STATUS_OK || diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid ||
-            !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_TS)) != 0u) ||
+            !(((diagnostic.last_delivered_exception.exception_mask) & (X86_CORE_BASE_VCPUINS_EXCEPT_TS)) != 0u) ||
             diagnostic.last_delivered_exception.point.eip != 0x0006u ||
             cpu.cs != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_SELECTOR || cpu.eip != 0x00000031u ||
             frame[0] != 0x0000u || frame[1] != 0x0006u ||
             frame[2] != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_SELECTOR ||
-            frame[3] != (0x0002u | X86_CORE_CPU_DEBUG_EFLAGS_NT);
+            frame[3] != (0x0002u | X86_CORE_BASE_CPU_DEBUG_EFLAGS_NT);
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -446,17 +446,17 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_pro
         0xf4u
     };
     nxvm_hardware_test_board_base_composition_protected_mode_machine state;
-    x86_core_machine_run_result result;
-    x86_core_cpu_diagnostic diagnostic;
+    x86_core_base_machine_run_result result;
+    x86_core_base_cpu_diagnostic diagnostic;
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
-        X86_CORE_CPU_PROFILE_80286);
+        X86_CORE_BASE_CPU_PROFILE_80286);
 
     if (!failed) {
         failed |= !nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
             protected_code, sizeof(protected_code), 0u, 0u, 0, &result,
             &diagnostic) || diagnostic.first_fault.valid;
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -478,10 +478,10 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_con
         0xf4u
     };
     nxvm_hardware_test_board_base_composition_protected_mode_machine state;
-    x86_core_machine_run_result result;
-    x86_core_cpu_diagnostic diagnostic;
+    x86_core_base_machine_run_result result;
+    x86_core_base_cpu_diagnostic diagnostic;
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
-        X86_CORE_CPU_PROFILE_80286);
+        X86_CORE_BASE_CPU_PROFILE_80286);
 
     if (!failed) {
         failed |= !nxvm_hardware_test_board_base_composition_protected_mode_install_idt(state.machine) ||
@@ -489,7 +489,7 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_con
             protected_code, sizeof(protected_code), 0u, 0u, 0, &result,
             &diagnostic) || diagnostic.first_fault.valid;
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -498,19 +498,19 @@ static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_802
     static const lib_u8 real_code[] = { 0x0fu, 0x20u, 0xc0u };
     static const lib_u8 protected_code[] = { 0x90u };
     nxvm_hardware_test_board_base_composition_protected_mode_machine state;
-    x86_core_machine_run_result result;
-    x86_core_cpu_diagnostic diagnostic;
+    x86_core_base_machine_run_result result;
+    x86_core_base_cpu_diagnostic diagnostic;
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
-        X86_CORE_CPU_PROFILE_80286);
+        X86_CORE_BASE_CPU_PROFILE_80286);
 
     if (!failed) {
         failed |= !nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
             protected_code, sizeof(protected_code), 0u, 0u, 1, &result,
             &diagnostic) || diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid ||
-            diagnostic.last_delivered_exception.exception_mask != VCPUINS_EXCEPT_UD;
+            diagnostic.last_delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_UD;
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 

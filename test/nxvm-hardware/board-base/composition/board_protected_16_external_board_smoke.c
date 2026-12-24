@@ -7,11 +7,11 @@
 static lib_i32 nxvm_hardware_test_board_base_composition_s47_patch_eflags(nxvm_hardware_test_board_base_composition_support_protected_16_machine *state,
     lib_u32 eflags)
 {
-    x86_core_cpu_debug_register_patch patch = {0};
+    x86_core_base_cpu_debug_register_patch patch = {0};
 
-    patch.mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS);
-    patch.values[X86_CORE_CPU_DEBUG_EFLAGS] = eflags;
-    return x86_core_machine_debug_patch_registers(state->machine, &patch) ==
+    patch.mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EFLAGS);
+    patch.values[X86_CORE_BASE_CPU_DEBUG_EFLAGS] = eflags;
+    return x86_core_base_machine_debug_patch_registers(state->machine, &patch) ==
         LIB_STATUS_OK;
 }
 
@@ -25,14 +25,14 @@ static lib_i32 nxvm_hardware_test_board_base_composition_s47_install_handler(nxv
         NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE + offset, hlt, sizeof(hlt));
 }
 
-static lib_i32 nxvm_hardware_test_board_base_composition_s47_outer_software(x86_core_cpu_profile profile,
+static lib_i32 nxvm_hardware_test_board_base_composition_s47_outer_software(x86_core_base_cpu_profile profile,
     lib_u8 type)
 {
     static const lib_u8 interrupt[] = {0xcdu,NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_S47_VECTOR};
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
-    x86_core_cpu_diagnostic diagnostic = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_diagnostic diagnostic = {0};
     lib_u16 frame[5u] = {0};
     lib_status run_status = LIB_STATUS_OK;
     lib_i32 failed = !NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_PREPARE(&state, profile) ||
@@ -41,26 +41,26 @@ static lib_i32 nxvm_hardware_test_board_base_composition_s47_outer_software(x86_
     if (!failed) {
         failed = !nxvm_hardware_test_board_base_composition_s47_install_handler(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_S47_VECTOR, type, 3u,
             NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_S47_HANDLER) || !nxvm_hardware_test_board_base_composition_s47_patch_eflags(&state,
-            X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_IF | X86_CORE_CPU_DEBUG_EFLAGS_TF) ||
+            X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_TF) ||
             !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE + 0x0100u,
-                interrupt, sizeof(interrupt)) || (run_status = x86_core_machine_run(state.machine,
-                (x86_core_machine_run_budget){32u,0u}, &result)) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-            x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
+                interrupt, sizeof(interrupt)) || (run_status = x86_core_base_machine_run(state.machine,
+                (x86_core_base_machine_run_budget){32u,0u}, &result)) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+            x86_core_base_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK || diagnostic.first_fault.valid ||
             !nxvm_hardware_test_board_base_composition_support_protected_16_snapshot(&state, &snapshot) ||
             snapshot.cs.selector != 0x0008u || snapshot.cs.dpl != 0u ||
             snapshot.ss.selector != 0x0010u || snapshot.ss.dpl != 0u ||
             snapshot.eip != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_S47_HANDLER + 1u || snapshot.esp !=
                 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_STACK_TOP - sizeof(frame) ||
-            (snapshot.eflags & X86_CORE_CPU_DEBUG_EFLAGS_CF) == 0u ||
-            (snapshot.eflags & X86_CORE_CPU_DEBUG_EFLAGS_TF) != 0u ||
-            ((snapshot.eflags & X86_CORE_CPU_DEBUG_EFLAGS_IF) != 0u) !=
+            (snapshot.eflags & X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF) == 0u ||
+            (snapshot.eflags & X86_CORE_BASE_CPU_DEBUG_EFLAGS_TF) != 0u ||
+            ((snapshot.eflags & X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF) != 0u) !=
                 (type == NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_TRAP_GATE_16) ||
             !nxvm_hardware_test_board_base_composition_support_protected_16_read(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_STACK_TOP -
                 sizeof(frame), frame, sizeof(frame)) || frame[0] != 0x0102u ||
-            frame[1] != 0x001bu || frame[2] != (X86_CORE_CPU_DEBUG_EFLAGS_CF |
-                X86_CORE_CPU_DEBUG_EFLAGS_IF | X86_CORE_CPU_DEBUG_EFLAGS_TF) || frame[3] != 0x7000u ||
+            frame[1] != 0x001bu || frame[2] != (X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF |
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_TF) || frame[3] != 0x7000u ||
             frame[4] != 0x0023u;
     }
     if (failed) {
@@ -74,13 +74,13 @@ static lib_i32 nxvm_hardware_test_board_base_composition_s47_outer_software(x86_
     return !failed;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_composition_s47_outer_dpl_rejection(x86_core_cpu_profile profile)
+static lib_i32 nxvm_hardware_test_board_base_composition_s47_outer_dpl_rejection(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 interrupt[] = {0xcdu,NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_S47_VECTOR};
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_diagnostic diagnostic = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_diagnostic diagnostic = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed = !NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_PREPARE(&state, profile) ||
         !NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_ENTER_USER(&state, profile);
 
@@ -90,12 +90,12 @@ static lib_i32 nxvm_hardware_test_board_base_composition_s47_outer_dpl_rejection
             !nxvm_hardware_test_board_base_composition_s47_install_handler(&state, 0x0du,
                 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_INTERRUPT_GATE_16, 0u, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_S47_HANDLER + 0x0010u) ||
             !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE + 0x0100u,
-                interrupt, sizeof(interrupt)) || x86_core_machine_run(state.machine,
-                (x86_core_machine_run_budget){32u,0u}, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
-            x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
+                interrupt, sizeof(interrupt)) || x86_core_base_machine_run(state.machine,
+                (x86_core_base_machine_run_budget){32u,0u}, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
+            x86_core_base_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK || !diagnostic.last_delivered_exception.valid ||
-            diagnostic.last_delivered_exception.exception_mask != VCPUINS_EXCEPT_GP ||
+            diagnostic.last_delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP ||
             !nxvm_hardware_test_board_base_composition_support_protected_16_snapshot(&state, &snapshot) ||
             snapshot.cs.selector != 0x0008u || snapshot.eip !=
                 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_S47_HANDLER + 0x0010u;
@@ -106,12 +106,12 @@ static lib_i32 nxvm_hardware_test_board_base_composition_s47_outer_dpl_rejection
 
 /* The board is the only producer of this NMI.  The CPU test never reaches
  * into a CPU or PIC object to synthesize a delivery condition. */
-static lib_i32 nxvm_hardware_test_board_base_composition_s47_outer_nmi(x86_core_cpu_profile profile, lib_u8 type)
+static lib_i32 nxvm_hardware_test_board_base_composition_s47_outer_nmi(x86_core_base_cpu_profile profile, lib_u8 type)
 {
     static const lib_u8 nop[] = {0x90u};
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     nxvm_hardware_board_at_planar_parity_observation parity = {0};
     lib_u16 frame[5u] = {0};
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_support_protected_16_prepare_with_planar_parity(&state,
@@ -121,7 +121,7 @@ static lib_i32 nxvm_hardware_test_board_base_composition_s47_outer_nmi(x86_core_
     if (!failed) {
         failed = !nxvm_hardware_test_board_base_composition_s47_install_handler(&state, 0x02u, type, 0u,
             NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_S47_HANDLER) || !nxvm_hardware_test_board_base_composition_s47_patch_eflags(&state,
-            X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_IF) ||
+            X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF) ||
             !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE + 0x0100u,
                 nop, sizeof(nop));
     }
@@ -131,20 +131,20 @@ static lib_i32 nxvm_hardware_test_board_base_composition_s47_outer_nmi(x86_core_
             state.board, &parity) != LIB_STATUS_OK || !parity.nmi_signaled;
     }
     if (!failed) {
-        failed = x86_core_machine_run(state.machine, (x86_core_machine_run_budget){32u,0u},
+        failed = x86_core_base_machine_run(state.machine, (x86_core_base_machine_run_budget){32u,0u},
             &result) != LIB_STATUS_OK || result.reason !=
-            X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+            X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
             !nxvm_hardware_test_board_base_composition_support_protected_16_snapshot(&state, &snapshot) ||
             snapshot.cs.selector != 0x0008u || snapshot.ss.selector != 0x0010u ||
             snapshot.eip != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_S47_HANDLER + 1u || snapshot.esp !=
                 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_STACK_TOP - sizeof(frame) ||
-            (snapshot.eflags & X86_CORE_CPU_DEBUG_EFLAGS_CF) == 0u ||
-            ((snapshot.eflags & X86_CORE_CPU_DEBUG_EFLAGS_IF) != 0u) !=
+            (snapshot.eflags & X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF) == 0u ||
+            ((snapshot.eflags & X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF) != 0u) !=
                 (type == NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_TRAP_GATE_16) ||
             !nxvm_hardware_test_board_base_composition_support_protected_16_read(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_STACK_TOP -
                 sizeof(frame), frame, sizeof(frame)) || frame[0] != 0x0101u ||
-            frame[1] != 0x001bu || frame[2] != (X86_CORE_CPU_DEBUG_EFLAGS_CF |
-                X86_CORE_CPU_DEBUG_EFLAGS_IF) || frame[3] != 0x7000u || frame[4] != 0x0023u;
+            frame[1] != 0x001bu || frame[2] != (X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF |
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF) || frame[3] != 0x7000u || frame[4] != 0x0023u;
     }
     nxvm_hardware_test_board_base_composition_support_protected_16_destroy(&state);
     return !failed;
@@ -152,23 +152,23 @@ static lib_i32 nxvm_hardware_test_board_base_composition_s47_outer_nmi(x86_core_
 
 int main(void)
 {
-    if (!nxvm_hardware_test_board_base_composition_s47_outer_software(X86_CORE_CPU_PROFILE_80286,
+    if (!nxvm_hardware_test_board_base_composition_s47_outer_software(X86_CORE_BASE_CPU_PROFILE_80286,
             NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_INTERRUPT_GATE_16)) return 1;
-    if (!nxvm_hardware_test_board_base_composition_s47_outer_software(X86_CORE_CPU_PROFILE_80286,
+    if (!nxvm_hardware_test_board_base_composition_s47_outer_software(X86_CORE_BASE_CPU_PROFILE_80286,
             NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_TRAP_GATE_16)) return 2;
-    if (!nxvm_hardware_test_board_base_composition_s47_outer_software(X86_CORE_CPU_PROFILE_80386,
+    if (!nxvm_hardware_test_board_base_composition_s47_outer_software(X86_CORE_BASE_CPU_PROFILE_80386,
             NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_INTERRUPT_GATE_16)) return 3;
-    if (!nxvm_hardware_test_board_base_composition_s47_outer_software(X86_CORE_CPU_PROFILE_80386,
+    if (!nxvm_hardware_test_board_base_composition_s47_outer_software(X86_CORE_BASE_CPU_PROFILE_80386,
             NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_TRAP_GATE_16)) return 4;
-    if (!nxvm_hardware_test_board_base_composition_s47_outer_dpl_rejection(X86_CORE_CPU_PROFILE_80286)) return 5;
-    if (!nxvm_hardware_test_board_base_composition_s47_outer_dpl_rejection(X86_CORE_CPU_PROFILE_80386)) return 6;
-    if (!nxvm_hardware_test_board_base_composition_s47_outer_nmi(X86_CORE_CPU_PROFILE_80286,
+    if (!nxvm_hardware_test_board_base_composition_s47_outer_dpl_rejection(X86_CORE_BASE_CPU_PROFILE_80286)) return 5;
+    if (!nxvm_hardware_test_board_base_composition_s47_outer_dpl_rejection(X86_CORE_BASE_CPU_PROFILE_80386)) return 6;
+    if (!nxvm_hardware_test_board_base_composition_s47_outer_nmi(X86_CORE_BASE_CPU_PROFILE_80286,
             NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_INTERRUPT_GATE_16)) return 7;
-    if (!nxvm_hardware_test_board_base_composition_s47_outer_nmi(X86_CORE_CPU_PROFILE_80286,
+    if (!nxvm_hardware_test_board_base_composition_s47_outer_nmi(X86_CORE_BASE_CPU_PROFILE_80286,
             NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_TRAP_GATE_16)) return 8;
-    if (!nxvm_hardware_test_board_base_composition_s47_outer_nmi(X86_CORE_CPU_PROFILE_80386,
+    if (!nxvm_hardware_test_board_base_composition_s47_outer_nmi(X86_CORE_BASE_CPU_PROFILE_80386,
             NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_INTERRUPT_GATE_16)) return 9;
-    if (!nxvm_hardware_test_board_base_composition_s47_outer_nmi(X86_CORE_CPU_PROFILE_80386,
+    if (!nxvm_hardware_test_board_base_composition_s47_outer_nmi(X86_CORE_BASE_CPU_PROFILE_80386,
             NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_TRAP_GATE_16)) return 10;
     lib_c_printf("PROTECTED-16-EXTERNAL:OK\n");
     return 0;

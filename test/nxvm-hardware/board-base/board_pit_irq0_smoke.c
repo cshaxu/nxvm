@@ -10,7 +10,7 @@ typedef struct nxvm_hardware_test_board_base_pit_irq0_fixture {
     nxvm_hardware_board_base_pic_bus *master;
     nxvm_hardware_board_base_pic_bus *slave;
     nxvm_hardware_chips_pit825x_device *pit;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     nxvm_hardware_board_base_pic_irq_source *irq0;
 } nxvm_hardware_test_board_base_pit_irq0_fixture;
 
@@ -18,9 +18,9 @@ static void nxvm_hardware_test_board_base_pit_irq0_finalize(nxvm_hardware_test_b
 
 static lib_status nxvm_hardware_test_board_base_pit_irq0_initialize(nxvm_hardware_test_board_base_pit_irq0_fixture *fixture)
 {
-    const x86_core_machine_executor_config config = { .cpu_profile = X86_CORE_CPU_PROFILE_80386, .memory_bytes = (2u * 1024u * 1024u) };
+    const x86_core_base_machine_executor_config config = { .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386, .memory_bytes = (2u * 1024u * 1024u) };
     *fixture = (nxvm_hardware_test_board_base_pit_irq0_fixture){0};
-    lib_status status = x86_core_machine_neutral_create(&config, &fixture->machine);
+    lib_status status = x86_core_base_machine_neutral_create(&config, &fixture->machine);
     if (status != LIB_STATUS_OK) return status;
     status = nxvm_hardware_board_base_pic_initialize(&fixture->master, &fixture->slave, fixture->machine,
         NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED);
@@ -44,9 +44,9 @@ static lib_status nxvm_hardware_test_board_base_pit_irq0_initialize(nxvm_hardwar
             fixture->pit, 0x0040u);
     }
     if (status != LIB_STATUS_OK) goto failed;
-    status = x86_core_machine_freeze_execution_providers(fixture->machine);
+    status = x86_core_base_machine_freeze_execution_providers(fixture->machine);
     if (status != LIB_STATUS_OK) goto failed;
-    status = x86_core_machine_reset(fixture->machine);
+    status = x86_core_base_machine_reset(fixture->machine);
     if (status != LIB_STATUS_OK) goto failed;
     nxvm_hardware_chips_pit825x_reset(fixture->pit);
     nxvm_hardware_chips_pit825x_set_output(fixture->pit, 0u,
@@ -61,10 +61,10 @@ static void nxvm_hardware_test_board_base_pit_irq0_finalize(nxvm_hardware_test_b
 {
     nxvm_hardware_chips_pit825x_destroy(fixture->pit);
     nxvm_hardware_board_base_pic_finalize(fixture->master, fixture->slave);
-    x86_core_machine_destroy(fixture->machine);
+    x86_core_base_machine_destroy(fixture->machine);
 }
 
-static void nxvm_hardware_test_board_base_pit_irq0_program(x86_core_machine *port, lib_u8 control,
+static void nxvm_hardware_test_board_base_pit_irq0_program(x86_core_base_machine_context *port, lib_u8 control,
     lib_u16 count)
 {
     lib_u16 data_port = (lib_u16)(0x0040u +

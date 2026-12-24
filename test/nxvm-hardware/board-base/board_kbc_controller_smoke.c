@@ -7,7 +7,7 @@
 #include "kbc_controller_fixture.h"
 
 
-static lib_u8 nxvm_hardware_test_board_base_kbc_read_byte(x86_core_machine *port, lib_u16 port_id)
+static lib_u8 nxvm_hardware_test_board_base_kbc_read_byte(x86_core_base_machine_context *port, lib_u16 port_id)
 {
     return (lib_u8)nxvm_hardware_test_board_at_kbc_port_read(port, port_id);
 }
@@ -23,7 +23,7 @@ static void nxvm_hardware_test_board_base_signal_a20(void *context, lib_bool ena
 }
 
 
-void nxvm_hardware_test_board_base_kbc_initialize_pic(x86_core_machine *port)
+void nxvm_hardware_test_board_base_kbc_initialize_pic(x86_core_base_machine_context *port)
 {
     nxvm_hardware_test_board_at_kbc_port_write(port, 0x0020u, 0x11u);
     nxvm_hardware_test_board_at_kbc_port_write(port, 0x0021u, 0x08u);
@@ -42,7 +42,7 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_original_at_reply_irq(void)
     nxvm_hardware_board_at_kbc *kbc = LIB_NULL;
     nxvm_hardware_test_board_base_kbc_irq_wiring irq = {0};
     nxvm_hardware_board_base_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
-    x86_core_machine *machine = nxvm_hardware_test_board_at_kbc_create_executor();
+    x86_core_base_machine_context *machine = nxvm_hardware_test_board_at_kbc_create_executor();
     lib_i32 failed = 0;
     nxvm_hardware_board_base_pic_initialize(&master, &slave, machine, NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED);
     lib_test_assert(nxvm_hardware_board_at_kbc_create(machine, &kbc) == LIB_STATUS_OK);
@@ -62,7 +62,7 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_original_at_reply_irq(void)
     }
     nxvm_hardware_board_at_kbc_destroy(kbc);
     nxvm_hardware_board_base_pic_finalize(master, slave);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -72,8 +72,8 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_mixed_fifo_lifecycle(void)
     nxvm_hardware_test_board_base_kbc_irq_wiring irq = {0};
     nxvm_hardware_board_base_pic_bus *pic_master = LIB_NULL;
     nxvm_hardware_board_base_pic_bus *pic_slave = LIB_NULL;
-    x86_core_machine *machine = nxvm_hardware_test_board_at_kbc_create_executor();
-    x86_core_machine *port = machine;
+    x86_core_base_machine_context *machine = nxvm_hardware_test_board_at_kbc_create_executor();
+    x86_core_base_machine_context *port = machine;
     lib_i32 failed = 0;
 
     nxvm_hardware_board_base_pic_initialize(&pic_master, &pic_slave, machine, NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED);
@@ -134,7 +134,7 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_mixed_fifo_lifecycle(void)
     failed |= nxvm_hardware_board_base_pic_irq_source_is_asserted(irq.keyboard) || nxvm_hardware_board_base_pic_irq_source_is_asserted(irq.auxiliary);
 
     nxvm_hardware_board_base_pic_finalize(pic_master, pic_slave);
-    x86_core_machine_destroy(port);
+    x86_core_base_machine_destroy(port);
     return failed;
 }
 
@@ -149,7 +149,7 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_set2_translation(void)
     static const lib_u8 pause_set1[] = { 0xe1u, 0x1du, 0x45u,
         0xe1u, 0x9du, 0xc5u };
     nxvm_hardware_board_at_kbc *kbc = LIB_NULL;
-    x86_core_machine *port;
+    x86_core_base_machine_context *port;
     lib_u8 index;
     lib_i32 failed = 0;
 
@@ -197,7 +197,7 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_set2_translation(void)
         failed |= nxvm_hardware_test_board_base_kbc_read_byte(port, 0x0060u) != pause_set1[index];
     }
     nxvm_hardware_board_at_kbc_destroy(kbc);
-    x86_core_machine_destroy(port);
+    x86_core_base_machine_destroy(port);
     return failed;
 }
 
@@ -208,7 +208,7 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_set2_break_cancels_typematic(vo
     static const lib_u8 break_b[] = { 0xf0u, 0x32u };
     static const lib_u8 break_return[] = { 0xf0u, 0x5au };
     nxvm_hardware_board_at_kbc *kbc = LIB_NULL;
-    x86_core_machine *port;
+    x86_core_base_machine_context *port;
     lib_i32 failed = 0;
 
     port = nxvm_hardware_test_board_at_kbc_create(&kbc);
@@ -242,14 +242,14 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_set2_break_cancels_typematic(vo
     failed |= nxvm_hardware_board_at_kbc_submit_native_bytes(kbc, break_b,
         sizeof(break_b)) != LIB_STATUS_OK || nxvm_hardware_test_board_at_kbc_has_repeat(kbc);
     nxvm_hardware_board_at_kbc_destroy(kbc);
-    x86_core_machine_destroy(port);
+    x86_core_base_machine_destroy(port);
     return failed;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_kbc_self_test_flushes_keyboard_output(void)
 {
     nxvm_hardware_board_at_kbc *kbc = LIB_NULL;
-    x86_core_machine *port;
+    x86_core_base_machine_context *port;
     lib_i32 failed = 0;
 
     port = nxvm_hardware_test_board_at_kbc_create(&kbc);
@@ -259,14 +259,14 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_self_test_flushes_keyboard_outp
     failed |= (nxvm_hardware_test_board_base_kbc_read_byte(port, 0x64u) & NXVM_HARDWARE_TEST_BOARD_AT_KBC_STATUS_OBF) == 0u ||
         nxvm_hardware_test_board_base_kbc_read_byte(port, 0x0060u) != 0x55u;
     nxvm_hardware_board_at_kbc_destroy(kbc);
-    x86_core_machine_destroy(port);
+    x86_core_base_machine_destroy(port);
     return failed;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_kbc_bat_on_line_enable(void)
 {
     nxvm_hardware_board_at_kbc *kbc = LIB_NULL;
-    x86_core_machine *port;
+    x86_core_base_machine_context *port;
     lib_i32 failed = 0;
 
     port = nxvm_hardware_test_board_at_kbc_create(&kbc);
@@ -284,14 +284,14 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_bat_on_line_enable(void)
     failed |= (nxvm_hardware_test_board_base_kbc_read_byte(port, 0x0064u) & NXVM_HARDWARE_TEST_BOARD_AT_KBC_STATUS_OBF) == 0u;
     failed |= nxvm_hardware_test_board_base_kbc_read_byte(port, 0x0060u) != 0xaau;
     nxvm_hardware_board_at_kbc_destroy(kbc);
-    x86_core_machine_destroy(port);
+    x86_core_base_machine_destroy(port);
     return failed;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_kbc_controller_enable_is_not_a_second_bat(void)
 {
     nxvm_hardware_board_at_kbc *kbc = LIB_NULL;
-    x86_core_machine *port;
+    x86_core_base_machine_context *port;
     lib_i32 failed = 0;
 
     port = nxvm_hardware_test_board_at_kbc_create(&kbc);
@@ -305,14 +305,14 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_controller_enable_is_not_a_seco
     nxvm_hardware_test_board_at_kbc_port_write(port, 0x0064u, 0xaeu);
     failed |= (nxvm_hardware_test_board_base_kbc_read_byte(port, 0x0064u) & NXVM_HARDWARE_TEST_BOARD_AT_KBC_STATUS_OBF) != 0u;
     nxvm_hardware_board_at_kbc_destroy(kbc);
-    x86_core_machine_destroy(port);
+    x86_core_base_machine_destroy(port);
     return failed;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_kbc_self_test_enable_releases_bat(void)
 {
     nxvm_hardware_board_at_kbc *kbc = LIB_NULL;
-    x86_core_machine *port;
+    x86_core_base_machine_context *port;
     lib_i32 failed = 0;
 
     port = nxvm_hardware_test_board_at_kbc_create(&kbc);
@@ -321,7 +321,7 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_self_test_enable_releases_bat(v
     nxvm_hardware_test_board_at_kbc_port_write(port, 0x0064u, 0xaeu);
     failed |= nxvm_hardware_test_board_base_kbc_read_byte(port, 0x0060u) != 0xaau;
     nxvm_hardware_board_at_kbc_destroy(kbc);
-    x86_core_machine_destroy(port);
+    x86_core_base_machine_destroy(port);
     return failed;
 }
 
@@ -331,7 +331,7 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_self_test_enable_releases_bat(v
 static lib_i32 nxvm_hardware_test_board_base_kbc_reset_then_enable_has_one_bat(void)
 {
     nxvm_hardware_board_at_kbc *kbc = LIB_NULL;
-    x86_core_machine *port;
+    x86_core_base_machine_context *port;
     lib_i32 failed = 0;
 
     port = nxvm_hardware_test_board_at_kbc_create(&kbc);
@@ -343,7 +343,7 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_reset_then_enable_has_one_bat(v
     nxvm_hardware_test_board_at_kbc_port_write(port, 0x0064u, 0xaeu);
     failed |= (nxvm_hardware_test_board_base_kbc_read_byte(port, 0x0064u) & NXVM_HARDWARE_TEST_BOARD_AT_KBC_STATUS_OBF) != 0u;
     nxvm_hardware_board_at_kbc_destroy(kbc);
-    x86_core_machine_destroy(port);
+    x86_core_base_machine_destroy(port);
     return failed;
 }
 
@@ -355,7 +355,7 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_reset_then_enable_has_one_bat(v
 static lib_i32 nxvm_hardware_test_board_base_kbc_ibm_5170_post_contract(void)
 {
     nxvm_hardware_board_at_kbc *kbc = LIB_NULL;
-    x86_core_machine *port;
+    x86_core_base_machine_context *port;
     lib_i32 failed = 0;
 
     port = nxvm_hardware_test_board_at_kbc_create(&kbc);
@@ -394,7 +394,7 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_ibm_5170_post_contract(void)
         nxvm_hardware_test_board_base_kbc_read_byte(port, 0x0060u) != 0u;
 
     nxvm_hardware_board_at_kbc_destroy(kbc);
-    x86_core_machine_destroy(port);
+    x86_core_base_machine_destroy(port);
     return failed;
 }
 
@@ -403,7 +403,7 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_ibm_5170_post_contract(void)
 static lib_i32 nxvm_hardware_test_board_base_kbc_typematic_output_boundary(void)
 {
     nxvm_hardware_board_at_kbc *kbc = LIB_NULL;
-    x86_core_machine *port;
+    x86_core_base_machine_context *port;
     lib_i32 failed;
     lib_u8 lines, ack, interface_result;
 
@@ -438,7 +438,7 @@ static lib_i32 nxvm_hardware_test_board_base_kbc_typematic_output_boundary(void)
     if (failed) lib_c_fprintf(lib_c_stderr, "KBC output/inhibit replay: E0=%02X FF=%02X AB=%02X\n",
         (unsigned int)lines, (unsigned int)ack, (unsigned int)interface_result);
     nxvm_hardware_board_at_kbc_destroy(kbc);
-    x86_core_machine_destroy(port);
+    x86_core_base_machine_destroy(port);
     return failed;
 }
 
@@ -450,8 +450,8 @@ lib_i32 main(void)
     nxvm_hardware_board_base_pic_bus *pic_slave = LIB_NULL;
     lib_bool a20_enabled = LIB_FALSE;
     lib_u32 reset_pulses = 0u;
-    x86_core_machine *machine = nxvm_hardware_test_board_at_kbc_create_executor();
-    x86_core_machine *port = machine;
+    x86_core_base_machine_context *machine = nxvm_hardware_test_board_at_kbc_create_executor();
+    x86_core_base_machine_context *port = machine;
     lib_i32 failed = 0;
     lib_i32 mixed_failed;
     lib_i32 translation_failed;
@@ -779,7 +779,7 @@ lib_i32 main(void)
 
     nxvm_hardware_board_at_kbc_destroy(kbc);
     nxvm_hardware_board_base_pic_finalize(pic_master, pic_slave);
-    x86_core_machine_destroy(port);
+    x86_core_base_machine_destroy(port);
     if (failed) {
         lib_c_fprintf(lib_c_stderr,
             "KBC:FAIL:mixed=%d:translation=%d:self-flush=%d:typematic=%d:line-bat=%d:enable-bat=%d:self-enable-bat=%d:reset-enable-bat=%d:ibm-post=%d:cpu-irq1=%d\n",

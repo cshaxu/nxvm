@@ -4,17 +4,17 @@
 #include "nxvm-hardware/board-base/vadp.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 
-static lib_i32 nxvm_hardware_test_board_base_ega_controller_write(x86_core_machine *machine, lib_u32 physical,
+static lib_i32 nxvm_hardware_test_board_base_ega_controller_write(x86_core_base_machine_context *machine, lib_u32 physical,
     lib_u8 value)
 {
-    return x86_core_machine_memory_write(machine, physical,
+    return x86_core_base_machine_memory_write(machine, physical,
         &value, sizeof(value)) == LIB_STATUS_OK;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_ega_controller_read(x86_core_machine *machine, lib_u32 physical,
+static lib_i32 nxvm_hardware_test_board_base_ega_controller_read(x86_core_base_machine_context *machine, lib_u32 physical,
     lib_u8 *value)
 {
-    return x86_core_machine_memory_read(machine, physical,
+    return x86_core_base_machine_memory_read(machine, physical,
         value, sizeof(*value)) == LIB_STATUS_OK;
 }
 
@@ -30,7 +30,7 @@ lib_i32 main(void)
             0x08u, 0x09u, 0x0au, 0x0bu, 0x0cu, 0x0du, 0x0eu, 0x0fu,
             0x01u, 0x00u, 0x0fu, 0x00u, 0x00u }
     };
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     nxvm_hardware_board_base_vadp vadp;
     lib_u8 value = 0u;
     nxvm_hardware_chips_video_bus_observation bus;
@@ -131,11 +131,11 @@ lib_i32 main(void)
     if (failed) {
         lib_c_fprintf(lib_c_stderr, "EGA-CONTROLLER:FAIL\n");
         nxvm_hardware_board_base_vadp_finalize(&vadp);
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         return 1;
     }
     nxvm_hardware_board_base_vadp_finalize(&vadp);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     lib_c_printf("EGA-CONTROLLER:PORT:OK\n");
     lib_c_printf("COMMON-OWNER:OK\n");
     return 0;

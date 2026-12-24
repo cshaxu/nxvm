@@ -3,23 +3,23 @@
 
 static lib_size *nxvm_hardware_test_board_base_registration_attempts;
 
-static lib_status nxvm_hardware_test_board_base_absent_test_install_routes(x86_core_machine *machine,
-    const x86_core_machine_memory_device_route *routes, lib_size count,
-    const x86_core_machine_memory_watch *observer,
-    const x86_core_machine_memory_parity_config *parity, void *owner)
+static lib_status nxvm_hardware_test_board_base_absent_test_install_routes(x86_core_base_machine_context *machine,
+    const x86_core_base_machine_memory_device_route *routes, lib_size count,
+    const x86_core_base_machine_memory_watch *observer,
+    const x86_core_base_machine_memory_parity_config *parity, void *owner)
 {
     if (nxvm_hardware_test_board_base_registration_attempts != LIB_NULL) {
         ++*nxvm_hardware_test_board_base_registration_attempts;
         return LIB_STATUS_NO_MEMORY;
     }
-    return x86_core_machine_install_memory_device_routes(machine, routes, count,
+    return x86_core_base_machine_install_memory_device_routes(machine, routes, count,
         observer, parity, owner);
 }
 
 /* Exercise Board's real publication/rollback at its public Machine boundary. */
-#define x86_core_machine_install_memory_device_routes nxvm_hardware_test_board_base_absent_test_install_routes
+#define x86_core_base_machine_install_memory_device_routes nxvm_hardware_test_board_base_absent_test_install_routes
 #include "nxvm-hardware/board-base/machine_board.c"
-#undef x86_core_machine_install_memory_device_routes
+#undef x86_core_base_machine_install_memory_device_routes
 
 lib_status nxvm_hardware_test_board_base_absent_memory_registration_failure(nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_absent_memory_config *config, lib_size *out_attempts)

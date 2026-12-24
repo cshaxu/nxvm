@@ -35,8 +35,8 @@ static lib_i32 nxvm_hardware_test_board_base_composition_s48_write_call(nxvm_har
         0x0100u, call, sizeof(call));
 }
 
-static lib_i32 nxvm_hardware_test_board_base_composition_s48_snapshot_equal(const x86_core_cpu_debug_cpu_snapshot *before,
-    const x86_core_cpu_debug_cpu_snapshot *after)
+static lib_i32 nxvm_hardware_test_board_base_composition_s48_snapshot_equal(const x86_core_base_cpu_debug_cpu_snapshot *before,
+    const x86_core_base_cpu_debug_cpu_snapshot *after)
 {
     return before->cs.selector == after->cs.selector &&
         before->ss.selector == after->ss.selector && before->eip == after->eip &&
@@ -47,8 +47,8 @@ static lib_i32 nxvm_hardware_test_board_base_composition_s48_outer_parameter_cop
 {
     static const lib_u32 parameters[] = {0x11223344u,0x55667788u};
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_u32 frame[6u] = {0};
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_s48_prepare_user32(&state);
 
@@ -58,9 +58,9 @@ static lib_i32 nxvm_hardware_test_board_base_composition_s48_outer_parameter_cop
             !nxvm_hardware_test_board_base_composition_s48_write_call(&state) || (parameter_count != 0u &&
             !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, 0x7000u, parameters,
                 (lib_size)parameter_count * sizeof(parameters[0]))) ||
-            x86_core_machine_run(state.machine, (x86_core_machine_run_budget){32u,0u},
+            x86_core_base_machine_run(state.machine, (x86_core_base_machine_run_budget){32u,0u},
                 &result) != LIB_STATUS_OK || result.reason !=
-                X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+                X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
             !nxvm_hardware_test_board_base_composition_support_protected_16_snapshot(&state, &snapshot) ||
             snapshot.cs.selector != 0x0008u || snapshot.ss.selector != 0x0010u ||
             snapshot.eip != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_S48_TARGET + 1u || snapshot.esp !=
@@ -90,10 +90,10 @@ static lib_i32 nxvm_hardware_test_board_base_composition_s48_install_gp_handler(
 static lib_i32 nxvm_hardware_test_board_base_composition_s48_gate_rejection(lib_u8 gate_access, lib_u8 target_access)
 {
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_diagnostic diagnostic = {0};
-    x86_core_cpu_debug_cpu_snapshot before = {0};
-    x86_core_cpu_debug_cpu_snapshot after = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_diagnostic diagnostic = {0};
+    x86_core_base_cpu_debug_cpu_snapshot before = {0};
+    x86_core_base_cpu_debug_cpu_snapshot after = {0};
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_s48_prepare_user32(&state);
 
     if (!failed) {
@@ -101,12 +101,12 @@ static lib_i32 nxvm_hardware_test_board_base_composition_s48_gate_rejection(lib_
             target_access != 0u ? 0x0028u : 0x0008u) ||
             !nxvm_hardware_test_board_base_composition_s48_write_call(&state) || !nxvm_hardware_test_board_base_composition_s48_install_gp_handler(&state) ||
             !nxvm_hardware_test_board_base_composition_support_protected_16_snapshot(&state, &before) ||
-            x86_core_machine_run(state.machine, (x86_core_machine_run_budget){32u,0u},
+            x86_core_base_machine_run(state.machine, (x86_core_base_machine_run_budget){32u,0u},
                 &result) != LIB_STATUS_OK || result.reason !=
-                X86_CORE_MACHINE_STOP_BUDGET ||
-            x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
+                X86_CORE_BASE_MACHINE_STOP_BUDGET ||
+            x86_core_base_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK || !diagnostic.last_delivered_exception.valid ||
-            diagnostic.last_delivered_exception.exception_mask != VCPUINS_EXCEPT_GP ||
+            diagnostic.last_delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP ||
             !nxvm_hardware_test_board_base_composition_support_protected_16_snapshot(&state, &after) ||
             after.cs.selector != 0x0008u || after.eip != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_S48_GP_HANDLER ||
             nxvm_hardware_test_board_base_composition_s48_snapshot_equal(&before, &after);

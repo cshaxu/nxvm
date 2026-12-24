@@ -4,17 +4,17 @@
 #include "nxvm-hardware/board-base/vadp.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 
-static lib_i32 nxvm_hardware_test_board_base_cga_graphics_write_byte(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_cga_graphics_write_byte(x86_core_base_machine_context *machine,
     lib_u32 offset, lib_u8 value)
 {
-    return x86_core_machine_memory_write(machine,
+    return x86_core_base_machine_memory_write(machine,
         NXVM_HARDWARE_BOARD_BASE_VADP_VIDEO_BASE + offset, &value,
         sizeof(value)) == LIB_STATUS_OK;
 }
 
 lib_i32 main(void)
 {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     nxvm_hardware_board_base_vadp vadp;
     nxvm_hardware_chips_video_snapshot snapshot;
     nxvm_hardware_chips_video_snapshot_observation observation;
@@ -184,7 +184,7 @@ lib_i32 main(void)
         failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
             snapshot.characters[0] != 'B' || snapshot.attributes[0] != 0x77u ||
             !snapshot.buffer_changed;
-        failed |= x86_core_machine_memory_inspect(machine, NXVM_HARDWARE_BOARD_BASE_VADP_VIDEO_BASE + 1u,
+        failed |= x86_core_base_machine_memory_inspect(machine, NXVM_HARDWARE_BOARD_BASE_VADP_VIDEO_BASE + 1u,
             &attribute, 1u) != LIB_STATUS_OK || attribute != 0xfeu;
         nxvm_hardware_test_board_base_video_port_write(machine, 0x03d8u, 0x0du);
         failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
@@ -192,7 +192,7 @@ lib_i32 main(void)
     }
 
     nxvm_hardware_board_base_vadp_finalize(&vadp);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     if (failed) return 1;
     lib_c_printf("CGA:PORT:OK\n");
     return 0;

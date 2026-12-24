@@ -5,7 +5,7 @@
 
 lib_i32 main(void)
 {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     nxvm_hardware_board_base_vadp vadp;
     nxvm_hardware_chips_video_snapshot snapshot;
     lib_u8 pixel = 0xa0u;
@@ -14,12 +14,12 @@ lib_i32 main(void)
     machine = nxvm_hardware_test_board_base_video_create(&vadp);
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03d8u, 0x1au);
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03d9u, 0x0cu);
-    failed |= x86_core_machine_memory_write(machine,
+    failed |= x86_core_base_machine_memory_write(machine,
         NXVM_HARDWARE_BOARD_BASE_VADP_VIDEO_BASE, &pixel,
         sizeof(pixel)) != LIB_STATUS_OK;
     lib_memory_set(&snapshot, 0, sizeof(snapshot));
     pixel = 0x40u;
-    failed |= x86_core_machine_memory_write(machine,
+    failed |= x86_core_base_machine_memory_write(machine,
         NXVM_HARDWARE_BOARD_BASE_VADP_VIDEO_BASE + 0x2000u, &pixel,
         sizeof(pixel)) != LIB_STATUS_OK;
     failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
@@ -36,7 +36,7 @@ lib_i32 main(void)
     failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
         snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT;
     nxvm_hardware_board_base_vadp_finalize(&vadp);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     if (failed) return 1;
     lib_c_printf("CGA-640:PORT:OK\n");
     return 0;

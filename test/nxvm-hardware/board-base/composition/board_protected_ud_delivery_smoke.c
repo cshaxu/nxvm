@@ -13,34 +13,34 @@
 #define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_UD_HANDLER_OFFSET 0x0100u
 
 typedef struct nxvm_hardware_test_board_base_composition_ud_machine {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
 } nxvm_hardware_test_board_base_composition_ud_machine;
 
 static lib_i32 nxvm_hardware_test_board_base_composition_ud_prepare(nxvm_hardware_test_board_base_composition_ud_machine *state)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
 
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP)
     };
 
     if (state == LIB_NULL) return 0;
     lib_memory_set(state, 0, sizeof(*state));
     return nxvm_hardware_board_base_create(&config, &state->machine, LIB_NULL) == LIB_STATUS_OK &&
-        x86_core_machine_freeze_execution_providers(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_reset(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
+        x86_core_base_machine_freeze_execution_providers(state->machine) == LIB_STATUS_OK &&
+        x86_core_base_machine_reset(state->machine) == LIB_STATUS_OK &&
+        x86_core_base_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_composition_ud_gprs_same(const x86_core_cpu_debug_cpu_snapshot *before, const x86_core_cpu_debug_cpu_snapshot *after)
+static lib_i32 nxvm_hardware_test_board_base_composition_ud_gprs_same(const x86_core_base_cpu_debug_cpu_snapshot *before, const x86_core_base_cpu_debug_cpu_snapshot *after)
 {
     return before->eax == after->eax &&
         before->ecx == after->ecx &&
@@ -51,7 +51,7 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_gprs_same(const x86_
         before->edi == after->edi;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_composition_ud_data_sregs_same(const x86_core_cpu_debug_cpu_snapshot *before, const x86_core_cpu_debug_cpu_snapshot *after)
+static lib_i32 nxvm_hardware_test_board_base_composition_ud_data_sregs_same(const x86_core_base_cpu_debug_cpu_snapshot *before, const x86_core_base_cpu_debug_cpu_snapshot *after)
 {
     return lib_memory_compare(&before->es, &after->es,
             sizeof(before->es)) == 0 &&
@@ -65,10 +65,10 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_data_sregs_same(cons
             sizeof(before->gs)) == 0;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_composition_ud_delivered(const x86_core_cpu_diagnostic *diagnostic)
+static lib_i32 nxvm_hardware_test_board_base_composition_ud_delivered(const x86_core_base_cpu_diagnostic *diagnostic)
 {
     return !diagnostic->first_fault.valid &&
-        diagnostic->last_delivered_exception.valid && (((diagnostic->last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_UD)) != 0u) &&
+        diagnostic->last_delivered_exception.valid && (((diagnostic->last_delivered_exception.exception_mask) & (X86_CORE_BASE_VCPUINS_EXCEPT_UD)) != 0u) &&
         diagnostic->last_delivered_exception.exception_code == 0u;
 }
 
@@ -90,24 +90,24 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_boot_protected(nxvm_
         sizeof(gdt) - 1u, 0u, 0u, 3u, 0u, 0u,
         sizeof(idt) - 1u, 0u, 0u, 4u, 0u, 0u
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_FS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_GS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS),
-        .values = { [X86_CORE_CPU_DEBUG_CS] = 8u,
-            [X86_CORE_CPU_DEBUG_SS] = 0x10u, [X86_CORE_CPU_DEBUG_DS] = 0x10u,
-            [X86_CORE_CPU_DEBUG_ES] = 0x10u, [X86_CORE_CPU_DEBUG_FS] = 0x10u,
-            [X86_CORE_CPU_DEBUG_GS] = 0x10u, [X86_CORE_CPU_DEBUG_ESP] = 0x8000u,
-            [X86_CORE_CPU_DEBUG_EFLAGS] = X86_CORE_CPU_DEBUG_EFLAGS_CF |
-                X86_CORE_CPU_DEBUG_EFLAGS_IF | X86_CORE_CPU_DEBUG_EFLAGS_DF }
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_FS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_GS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EFLAGS),
+        .values = { [X86_CORE_BASE_CPU_DEBUG_CS] = 8u,
+            [X86_CORE_BASE_CPU_DEBUG_SS] = 0x10u, [X86_CORE_BASE_CPU_DEBUG_DS] = 0x10u,
+            [X86_CORE_BASE_CPU_DEBUG_ES] = 0x10u, [X86_CORE_BASE_CPU_DEBUG_FS] = 0x10u,
+            [X86_CORE_BASE_CPU_DEBUG_GS] = 0x10u, [X86_CORE_BASE_CPU_DEBUG_ESP] = 0x8000u,
+            [X86_CORE_BASE_CPU_DEBUG_EFLAGS] = X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF |
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_DF }
     };
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_run_result result = {0};
 
     if (!nxvm_hardware_test_board_base_composition_ud_prepare(state)) {
         return 0;
@@ -118,27 +118,27 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_boot_protected(nxvm_
         idt[6u * 8u + 2u] = 0x08u;
         idt[6u * 8u + 5u] = 0x8eu;
     }
-    if (x86_core_machine_memory_write(state->machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_UD_GDT_BASE, gdt,
+    if (x86_core_base_machine_memory_write(state->machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_UD_GDT_BASE, gdt,
             sizeof(gdt)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(state->machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_UD_IDT_BASE, idt,
+        x86_core_base_machine_memory_write(state->machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_UD_IDT_BASE, idt,
             sizeof(idt)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(state->machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_UD_CODE_BASE, code,
+        x86_core_base_machine_memory_write(state->machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_UD_CODE_BASE, code,
             bytes) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(state->machine,
+        x86_core_base_machine_memory_write(state->machine,
             NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_UD_CODE_BASE + NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_UD_HANDLER_OFFSET,
             (const lib_u8[]){ 0xf4u }, 1u) != LIB_STATUS_OK) {
         return 0;
     }
-    return x86_core_machine_memory_write(state->machine, 0u, setup,
+    return x86_core_base_machine_memory_write(state->machine, 0u, setup,
             sizeof(setup)) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(state->machine, 0x0500u, tables,
+        x86_core_base_machine_memory_write(state->machine, 0x0500u, tables,
             sizeof(tables)) == LIB_STATUS_OK &&
-        x86_core_machine_run(state->machine, (x86_core_machine_run_budget){2u, 0u},
+        x86_core_base_machine_run(state->machine, (x86_core_base_machine_run_budget){2u, 0u},
             &result) == LIB_STATUS_OK && result.executed == 2u &&
-        result.reason == X86_CORE_MACHINE_STOP_BUDGET &&
-        x86_core_machine_debug_write_register(state->machine, X86_CORE_CPU_DEBUG_CR0,
-            VCPU_CR0_PE) == LIB_STATUS_OK &&
-        x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
+        result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET &&
+        x86_core_base_machine_debug_write_register(state->machine, X86_CORE_BASE_CPU_DEBUG_CR0,
+            X86_CORE_BASE_VCPU_CR0_PE) == LIB_STATUS_OK &&
+        x86_core_base_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_composition_ud_protected_delivery(const lib_u8 *code,
@@ -146,42 +146,42 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_protected_delivery(c
 {
     lib_u32 frame[3u] = { 0u, 0u, 0u };
     nxvm_hardware_test_board_base_composition_ud_machine state;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_diagnostic diagnostic;
-    x86_core_cpu_debug_cpu_snapshot before = {0};
-    x86_core_cpu_debug_cpu_snapshot after = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_diagnostic diagnostic;
+    x86_core_base_cpu_debug_cpu_snapshot before = {0};
+    x86_core_base_cpu_debug_cpu_snapshot after = {0};
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_ud_boot_protected(&state, code, bytes, LIB_TRUE);
 
     if (!failed) {
-        failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
-            x86_core_machine_run(state.machine,
-            (x86_core_machine_run_budget){ 1u, 0u }, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
-            x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
+        failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
+            x86_core_base_machine_run(state.machine,
+            (x86_core_base_machine_run_budget){ 1u, 0u }, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
+            x86_core_base_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK ||
-            x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-                X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
             !nxvm_hardware_test_board_base_composition_ud_delivered(&diagnostic) ||
             after.eip != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_UD_HANDLER_OFFSET ||
             after.esp != before.esp - 12u ||
-            after.eflags != (before.eflags & ~X86_CORE_CPU_DEBUG_EFLAGS_IF) ||
+            after.eflags != (before.eflags & ~X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF) ||
             !nxvm_hardware_test_board_base_composition_ud_gprs_same(&before, &after) ||
             !nxvm_hardware_test_board_base_composition_ud_data_sregs_same(&before, &after) ||
-            x86_core_machine_debug_read_linear(state.machine,
+            x86_core_base_machine_debug_read_linear(state.machine,
                 after.ss.base + after.esp, frame, sizeof(frame)) != LIB_STATUS_OK || frame[0] != 0u ||
             frame[1] != before.cs.selector ||
             frame[2] != (before.eflags | 0x00010000u);
     }
     if (!failed) {
-        failed |= x86_core_machine_run(state.machine,
-            (x86_core_machine_run_budget){ 1u, 0u }, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-            x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-                X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
+        failed |= x86_core_base_machine_run(state.machine,
+            (x86_core_base_machine_run_budget){ 1u, 0u }, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+            x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
             after.eip != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_UD_HANDLER_OFFSET + 1u;
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return !failed;
 }
 
@@ -199,13 +199,13 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_metadata_and_lexeme(
     if (x86_core_cpu_instruction_metadata_get(
             X86_CORE_CPU_INSTRUCTION_0F, 0x25u, 0xc0u).valid ||
         x86_core_cpu_instruction_lexeme_scan(reserved, sizeof(reserved),
-            X86_CORE_CPU_PROFILE_80386, LIB_TRUE, &lexeme)) return 0;
+            X86_CORE_BASE_CPU_PROFILE_80386, LIB_TRUE, &lexeme)) return 0;
     for (index = 0u; index != sizeof(adjacent) / sizeof(adjacent[0]); ++index) {
         if (!x86_core_cpu_instruction_metadata_get(
                 X86_CORE_CPU_INSTRUCTION_0F, adjacent[index][1],
                 adjacent[index][2]).valid ||
             !x86_core_cpu_instruction_lexeme_scan(adjacent[index],
-                sizeof(adjacent[index]), X86_CORE_CPU_PROFILE_80386,
+                sizeof(adjacent[index]), X86_CORE_BASE_CPU_PROFILE_80386,
                 LIB_TRUE, &lexeme) || !lexeme.available) return 0;
     }
     return 1;
@@ -231,12 +231,12 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_lexeme_memory_form_r
 
     for (index = 0u; index != sizeof(invalid) / sizeof(invalid[0]); ++index) {
         if (x86_core_cpu_instruction_lexeme_scan(invalid[index],
-                sizeof(invalid[index]), X86_CORE_CPU_PROFILE_80386,
+                sizeof(invalid[index]), X86_CORE_BASE_CPU_PROFILE_80386,
                 LIB_TRUE, &lexeme)) return 0;
     }
     for (index = 0u; index != sizeof(valid) / sizeof(valid[0]); ++index) {
         if (!x86_core_cpu_instruction_lexeme_scan(valid[index],
-                sizeof(valid[index]), X86_CORE_CPU_PROFILE_80386,
+                sizeof(valid[index]), X86_CORE_BASE_CPU_PROFILE_80386,
                 LIB_TRUE, &lexeme) || !lexeme.available) return 0;
     }
     return 1;
@@ -257,20 +257,20 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_lexeme_primary_group
 
     for (index = 0u; index != sizeof(invalid) / sizeof(invalid[0]); ++index) {
         if (x86_core_cpu_instruction_lexeme_scan(invalid[index],
-                sizeof(invalid[index]), X86_CORE_CPU_PROFILE_80386,
+                sizeof(invalid[index]), X86_CORE_BASE_CPU_PROFILE_80386,
                 LIB_TRUE, &lexeme)) return 0;
     }
     for (index = 0u; index != sizeof(valid) / sizeof(valid[0]); ++index) {
         if (!x86_core_cpu_instruction_lexeme_scan(valid[index],
-                sizeof(valid[index]), X86_CORE_CPU_PROFILE_80386,
+                sizeof(valid[index]), X86_CORE_BASE_CPU_PROFILE_80386,
                 LIB_TRUE, &lexeme) || !lexeme.available) return 0;
     }
     if (!x86_core_cpu_instruction_lexeme_scan(
             (const lib_u8[]){ 0xc6u, 0xc0u, 0x12u }, 3u,
-            X86_CORE_CPU_PROFILE_80386, LIB_TRUE, &lexeme) ||
+            X86_CORE_BASE_CPU_PROFILE_80386, LIB_TRUE, &lexeme) ||
         !x86_core_cpu_instruction_lexeme_scan(
             (const lib_u8[]){ 0xc7u, 0xc0u, 0x78u, 0x56u, 0x34u, 0x12u },
-            6u, X86_CORE_CPU_PROFILE_80386, LIB_TRUE, &lexeme)) return 0;
+            6u, X86_CORE_BASE_CPU_PROFILE_80386, LIB_TRUE, &lexeme)) return 0;
     return 1;
 }
 static lib_i32 nxvm_hardware_test_board_base_composition_ud_lexeme_8086_pop_cs(void)
@@ -279,10 +279,10 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_lexeme_8086_pop_cs(v
     x86_core_cpu_instruction_lexeme lexeme;
 
     return x86_core_cpu_instruction_lexeme_scan(pop_cs, sizeof(pop_cs),
-        X86_CORE_CPU_PROFILE_8086, LIB_FALSE, &lexeme) && lexeme.available &&
+        X86_CORE_BASE_CPU_PROFILE_8086, LIB_FALSE, &lexeme) && lexeme.available &&
         lexeme.byte_count == 1u && lexeme.component_count == 1u &&
         !x86_core_cpu_instruction_lexeme_scan(pop_cs, sizeof(pop_cs),
-            X86_CORE_CPU_PROFILE_80186, LIB_FALSE, &lexeme);
+            X86_CORE_BASE_CPU_PROFILE_80186, LIB_FALSE, &lexeme);
 }
 static lib_i32 nxvm_hardware_test_board_base_composition_ud_primary_metadata_and_lexeme(void)
 {
@@ -292,23 +292,23 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_primary_metadata_and
         x86_core_cpu_instruction_metadata_get(
             X86_CORE_CPU_INSTRUCTION_PRIMARY, 0xf1u, 0u);
 
-    return metadata.valid && metadata.minimum_cpu == X86_CORE_CPU_PROFILE_80486SX &&
+    return metadata.valid && metadata.minimum_cpu == X86_CORE_BASE_CPU_PROFILE_80486SX &&
         !x86_core_cpu_instruction_lexeme_scan(
-        later, sizeof(later), X86_CORE_CPU_PROFILE_80386,
+        later, sizeof(later), X86_CORE_BASE_CPU_PROFILE_80386,
         LIB_TRUE, &lexeme);
 }
-static x86_core_cpu_profile nxvm_hardware_test_board_base_composition_ud_primary_expected_minimum(lib_u8 opcode)
+static x86_core_base_cpu_profile nxvm_hardware_test_board_base_composition_ud_primary_expected_minimum(lib_u8 opcode)
 {
-    if (opcode == 0xd6u || opcode == 0xf1u) return X86_CORE_CPU_PROFILE_80486SX;
+    if (opcode == 0xd6u || opcode == 0xf1u) return X86_CORE_BASE_CPU_PROFILE_80486SX;
     if ((opcode >= 0x60u && opcode <= 0x62u) || opcode == 0x68u ||
         opcode == 0x69u || opcode == 0x6au || opcode == 0x6bu ||
         (opcode >= 0x6cu && opcode <= 0x6fu) || opcode == 0xc0u ||
         opcode == 0xc1u || opcode == 0xc8u || opcode == 0xc9u)
-        return X86_CORE_CPU_PROFILE_80186;
-    if (opcode == 0x63u) return X86_CORE_CPU_PROFILE_80286;
+        return X86_CORE_BASE_CPU_PROFILE_80186;
+    if (opcode == 0x63u) return X86_CORE_BASE_CPU_PROFILE_80286;
     if (opcode >= 0x64u && opcode <= 0x67u)
-        return X86_CORE_CPU_PROFILE_80386;
-    return X86_CORE_CPU_PROFILE_8086;
+        return X86_CORE_BASE_CPU_PROFILE_80386;
+    return X86_CORE_BASE_CPU_PROFILE_8086;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_composition_ud_primary_metadata_matrix(void)
@@ -325,17 +325,17 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_primary_metadata_mat
     }
     return 1;
 }
-static x86_core_cpu_profile nxvm_hardware_test_board_base_composition_ud_0f_expected_minimum(lib_u8 opcode)
+static x86_core_base_cpu_profile nxvm_hardware_test_board_base_composition_ud_0f_expected_minimum(lib_u8 opcode)
 {
-    if (opcode == 0x07u) return X86_CORE_CPU_PROFILE_AM386SXLV;
+    if (opcode == 0x07u) return X86_CORE_BASE_CPU_PROFILE_AM386SXLV;
     if (opcode == 0x08u || opcode == 0x09u ||
         (opcode >= 0x10u && opcode <= 0x13u) ||
         opcode == 0xa2u || opcode == 0xaau || opcode == 0xb0u || opcode == 0xb1u ||
         opcode == 0xc0u || opcode == 0xc1u ||
         (opcode >= 0xc8u && opcode <= 0xcfu))
-        return X86_CORE_CPU_PROFILE_80486SX;
+        return X86_CORE_BASE_CPU_PROFILE_80486SX;
     if (opcode == 0x00u || opcode == 0x01u || opcode == 0x02u ||
-        opcode == 0x03u || opcode == 0x06u) return X86_CORE_CPU_PROFILE_80286;
+        opcode == 0x03u || opcode == 0x06u) return X86_CORE_BASE_CPU_PROFILE_80286;
     if ((opcode >= 0x20u && opcode <= 0x24u) || opcode == 0x26u ||
         (opcode >= 0x80u && opcode <= 0x8fu) ||
         (opcode >= 0x90u && opcode <= 0x9fu) || opcode == 0xa0u ||
@@ -344,8 +344,8 @@ static x86_core_cpu_profile nxvm_hardware_test_board_base_composition_ud_0f_expe
         opcode == 0xabu || opcode == 0xacu || opcode == 0xadu ||
         opcode == 0xafu || (opcode >= 0xb2u && opcode <= 0xb7u) ||
         (opcode >= 0xbbu && opcode <= 0xbfu))
-        return X86_CORE_CPU_PROFILE_80386;
-    return (x86_core_cpu_profile)0xffu;
+        return X86_CORE_BASE_CPU_PROFILE_80386;
+    return (x86_core_base_cpu_profile)0xffu;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_composition_ud_0f_metadata_matrix(void)
@@ -357,9 +357,9 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_0f_metadata_matrix(v
         x86_core_cpu_instruction_metadata metadata =
             x86_core_cpu_instruction_metadata_get(
                 X86_CORE_CPU_INSTRUCTION_0F, opcode, 0xc0u);
-        x86_core_cpu_profile expected = nxvm_hardware_test_board_base_composition_ud_0f_expected_minimum(opcode);
+        x86_core_base_cpu_profile expected = nxvm_hardware_test_board_base_composition_ud_0f_expected_minimum(opcode);
 
-        if ((expected == (x86_core_cpu_profile)0xffu) != (!metadata.valid) ||
+        if ((expected == (x86_core_base_cpu_profile)0xffu) != (!metadata.valid) ||
             (metadata.valid && metadata.minimum_cpu != expected)) {
             lib_c_fprintf(lib_c_stderr, "0F metadata: opcode=%02x expected=%u valid=%u actual=%u\n",
                 (lib_u32)opcode, (lib_u32)expected, (lib_u32)metadata.valid,
@@ -377,24 +377,24 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_protected_invalid_ga
 {
     static const lib_u8 code[] = { 0x0fu, 0x01u, 0xf8u };
     nxvm_hardware_test_board_base_composition_ud_machine state;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_debug_cpu_snapshot before = {0};
-    x86_core_cpu_debug_cpu_snapshot after = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_debug_cpu_snapshot before = {0};
+    x86_core_base_cpu_debug_cpu_snapshot after = {0};
     lib_i32 failed = !nxvm_hardware_test_board_base_composition_ud_boot_protected(&state, code, sizeof(code), LIB_FALSE);
 
     if (!failed) {
-        failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
-            !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(state.machine,
-            (x86_core_machine_run_budget){ 1u, 0u }, &result), &result) ||
-            x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-                X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
+        failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
+            !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_base_machine_run(state.machine,
+            (x86_core_base_machine_run_budget){ 1u, 0u }, &result), &result) ||
+            x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
             after.eip != before.eip || after.esp != before.esp ||
             after.eflags != before.eflags ||
             !nxvm_hardware_test_board_base_composition_ud_gprs_same(&before, &after) ||
             !nxvm_hardware_test_board_base_composition_ud_data_sregs_same(&before, &after);
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return !failed;
 }
 

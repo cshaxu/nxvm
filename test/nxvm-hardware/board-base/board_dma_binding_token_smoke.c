@@ -6,8 +6,8 @@
 
 static const nxvm_hardware_board_base_config nxvm_hardware_test_board_base_dma_binding_token_config = {
     .memory_bytes = (2u * 1024u * 1024u),
-    .cpu_profile = X86_CORE_CPU_PROFILE_8086,
-    .fpu_profile = X86_FPU_PROFILE_NONE,
+    .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086,
+    .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
     .ticks_per_instruction = 1u
 };
 
@@ -46,9 +46,9 @@ lib_i32 main(void)
     nxvm_hardware_board_base_dma_request_binding second_request = {0};
     nxvm_hardware_board_base_fdc_topology first_topology;
     nxvm_hardware_board_base_fdc_topology second_topology;
-    x86_core_machine *first = LIB_NULL;
+    x86_core_base_machine_context *first = LIB_NULL;
     nxvm_hardware_board_base_state *first_board = LIB_NULL;
-    x86_core_machine *second = LIB_NULL;
+    x86_core_base_machine_context *second = LIB_NULL;
     nxvm_hardware_board_base_state *second_board = LIB_NULL;
     lib_i32 failed = 0;
 
@@ -75,16 +75,16 @@ lib_i32 main(void)
             LIB_STATUS_INVALID_ARGUMENT ||
         nxvm_hardware_board_base_configure_fdc(first_board, &first_topology) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_configure_fdc(second_board, &second_topology) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(first) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(second) != LIB_STATUS_OK ||
-        x86_core_machine_reset(first) != LIB_STATUS_OK ||
-        x86_core_machine_reset(second) != LIB_STATUS_OK) {
+        x86_core_base_machine_freeze_execution_providers(first) != LIB_STATUS_OK ||
+        x86_core_base_machine_freeze_execution_providers(second) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(first) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(second) != LIB_STATUS_OK) {
         failed = 1;
     }
 
 done:
-    x86_core_machine_destroy(second);
-    x86_core_machine_destroy(first);
+    x86_core_base_machine_destroy(second);
+    x86_core_base_machine_destroy(first);
     nxvm_hardware_board_base_media_registry_destroy(media);
     if (failed) return 1;
     lib_c_printf("%s\n", "DMA-BINDING-TOKEN:OK");

@@ -19,8 +19,8 @@ int main(void)
     static const lib_u32 esp0 = 0x9000u;
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
     nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_debug_cpu_snapshot after = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_debug_cpu_snapshot after = {0};
     lib_bool failed = !NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_32_PREPARE(&state);
 
     if (!failed) {
@@ -35,10 +35,10 @@ int main(void)
                 &handler, sizeof(handler)) ||
             !nxvm_hardware_test_board_base_composition_support_protected_16_install_gate(&state, 0x30u, 0x100u, 8u,
                 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_INTERRUPT_GATE_32, 0u, LIB_TRUE) ||
-            x86_core_machine_debug_write_register(state.machine,
-                X86_CORE_CPU_DEBUG_EIP, 0u) != LIB_STATUS_OK ||
-            x86_core_machine_debug_write_register(state.machine,
-                X86_CORE_CPU_DEBUG_ESP, 0x8800u) != LIB_STATUS_OK;
+            x86_core_base_machine_debug_write_register(state.machine,
+                X86_CORE_BASE_CPU_DEBUG_EIP, 0u) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_write_register(state.machine,
+                X86_CORE_BASE_CPU_DEBUG_ESP, 0x8800u) != LIB_STATUS_OK;
     }
     if (!failed) {
         nxvm_hardware_test_board_base_pic_program_vector(state.board->shared_pic_master, 0x30u);
@@ -48,13 +48,13 @@ int main(void)
     }
     if (!failed) {
         nxvm_hardware_board_base_pic_irq_source_assert(irq);
-        failed = x86_core_machine_run(state.machine,
-                (x86_core_machine_run_budget){2u,0u}, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+        failed = x86_core_base_machine_run(state.machine,
+                (x86_core_base_machine_run_budget){2u,0u}, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
             !nxvm_hardware_test_board_base_composition_support_protected_16_snapshot(&state, &after) ||
             after.cs.selector != 0x0008u || after.cs.dpl != 0u ||
             after.ss.selector != 0x0010u || after.esp != 0x00008fecu ||
-            (after.eflags & X86_CORE_CPU_DEBUG_EFLAGS_IF) != 0u ||
+            (after.eflags & X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF) != 0u ||
             (nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0bu) & 1u) == 0u ||
             (nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0au) & 1u) != 0u;
         nxvm_hardware_board_base_pic_irq_source_deassert(irq);

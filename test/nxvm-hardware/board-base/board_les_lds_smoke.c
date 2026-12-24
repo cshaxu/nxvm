@@ -14,37 +14,37 @@ static lib_i32 nxvm_hardware_test_board_base_lld_test_source_fault_atomicity(voi
 
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
         nxvm_hardware_test_board_base_support_instruction state;
-        x86_core_machine_run_result result;
-        x86_core_cpu_debug_cpu_snapshot before;
-        x86_core_cpu_debug_cpu_snapshot after;
+        x86_core_base_machine_run_result result;
+        x86_core_base_cpu_debug_cpu_snapshot before;
+        x86_core_base_cpu_debug_cpu_snapshot after;
         lib_u8 code[] = { opcodes[opcode], 0x06u, 0x00u, 0x10u };
         lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare_far_load(&state);
 
         if (!failed) {
             const lib_u8 limit[] = {0x01u,0x10u};
-            failed |= x86_core_machine_memory_write(state.machine, 0x310u,
+            failed |= x86_core_base_machine_memory_write(state.machine, 0x310u,
                 limit, sizeof(limit)) != LIB_STATUS_OK;
-            failed |= x86_core_machine_debug_patch_registers(state.machine,
-                &(x86_core_cpu_debug_register_patch){
-                    .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-                        X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX) |
-                        X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-                        X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS),
-                    .values = { [X86_CORE_CPU_DEBUG_DS] = 0x10u,
-                        [X86_CORE_CPU_DEBUG_EAX] = 0x55557777u,
-                        [X86_CORE_CPU_DEBUG_ES] = 0x10u,
-                        [X86_CORE_CPU_DEBUG_EFLAGS] = 0x41u }
+            failed |= x86_core_base_machine_debug_patch_registers(state.machine,
+                &(x86_core_base_cpu_debug_register_patch){
+                    .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+                        X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EAX) |
+                        X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+                        X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EFLAGS),
+                    .values = { [X86_CORE_BASE_CPU_DEBUG_DS] = 0x10u,
+                        [X86_CORE_BASE_CPU_DEBUG_EAX] = 0x55557777u,
+                        [X86_CORE_BASE_CPU_DEBUG_ES] = 0x10u,
+                        [X86_CORE_BASE_CPU_DEBUG_EFLAGS] = 0x41u }
                 }) != LIB_STATUS_OK;
-            failed |= x86_core_machine_memory_write(state.machine, 0x2000u, code,
+            failed |= x86_core_base_machine_memory_write(state.machine, 0x2000u, code,
                     sizeof(code)) != LIB_STATUS_OK;
 
-            failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-                X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
-            failed |= !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(
-                    state.machine, (x86_core_machine_run_budget){ 1u, 0u }, &result),
+            failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
+            failed |= !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_base_machine_run(
+                    state.machine, (x86_core_base_machine_run_budget){ 1u, 0u }, &result),
                 &result);
-            failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-                X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK;
+            failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK;
             if (!failed) failed |= after.eip != before.eip ||
                 after.eax != before.eax ||
                 after.eflags != before.eflags ||
@@ -52,7 +52,7 @@ static lib_i32 nxvm_hardware_test_board_base_lld_test_source_fault_atomicity(voi
                     (opcode == 0u ? before.es.selector :
                         before.ds.selector);
         }
-        x86_core_machine_destroy(state.machine);
+        x86_core_base_machine_destroy(state.machine);
         if (failed)
             return 0;
     }
@@ -69,31 +69,31 @@ static lib_i32 nxvm_hardware_test_board_base_lld_test_irq_no_shadow(void)
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
         nxvm_hardware_test_board_base_support_instruction state;
         nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
-        x86_core_machine_run_result result;
-        x86_core_cpu_debug_cpu_snapshot after;
+        x86_core_base_machine_run_result result;
+        x86_core_base_cpu_debug_cpu_snapshot after;
         lib_u16 vector_offset = 0x0100u;
         lib_u16 vector_segment = 0u;
         lib_u16 frame_ip = 0u;
         lib_u8 code[] = { opcodes[opcode], 0x06u, 0x00u, 0x10u, 0x90u };
-        lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
+        lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
 
         if (!failed) {
-            failed |= x86_core_machine_memory_write(state.machine, 0x1000u, pointer,
+            failed |= x86_core_base_machine_memory_write(state.machine, 0x1000u, pointer,
                     sizeof(pointer)) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(state.machine, 0u, code,
+                x86_core_base_machine_memory_write(state.machine, 0u, code,
                     sizeof(code)) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(state.machine, 0x20u * 4u,
+                x86_core_base_machine_memory_write(state.machine, 0x20u * 4u,
                     &vector_offset, sizeof(vector_offset)) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(state.machine, 0x20u * 4u + 2u,
+                x86_core_base_machine_memory_write(state.machine, 0x20u * 4u + 2u,
                     &vector_segment, sizeof(vector_segment)) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(state.machine, 0x0100u, &hlt,
+                x86_core_base_machine_memory_write(state.machine, 0x0100u, &hlt,
                     sizeof(hlt)) != LIB_STATUS_OK;
         }
         if (!failed) {
-            failed |= x86_core_machine_debug_patch_registers(state.machine,
-                &(x86_core_cpu_debug_register_patch){
-                    .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS),
-                    .values = { [X86_CORE_CPU_DEBUG_EFLAGS] = 0x200u }
+            failed |= x86_core_base_machine_debug_patch_registers(state.machine,
+                &(x86_core_base_cpu_debug_register_patch){
+                    .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EFLAGS),
+                    .values = { [X86_CORE_BASE_CPU_DEBUG_EFLAGS] = 0x200u }
                 }) != LIB_STATUS_OK;
             lib_memory_set(&source, 0, sizeof(source));
             nxvm_hardware_test_board_base_pic_program_vector(state.board->shared_pic_master, 0x20u);
@@ -101,21 +101,21 @@ static lib_i32 nxvm_hardware_test_board_base_lld_test_irq_no_shadow(void)
                 state.board->shared_pic_master, state.board->shared_pic_slave,
                 0u);
             nxvm_hardware_board_base_pic_irq_source_assert(source);
-            failed |= x86_core_machine_run(state.machine,
-                    (x86_core_machine_run_budget){ 2u, 0u }, &result) !=
+            failed |= x86_core_base_machine_run(state.machine,
+                    (x86_core_base_machine_run_budget){ 2u, 0u }, &result) !=
                         LIB_STATUS_OK ||
-                result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
+                result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
             nxvm_hardware_board_base_pic_irq_source_deassert(source);
-            failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-                X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK;
-            if (!failed) failed |= x86_core_machine_memory_read(state.machine,
+            failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK;
+            if (!failed) failed |= x86_core_base_machine_memory_read(state.machine,
                     after.ss.base + (lib_u16)after.esp,
                     (void *)&frame_ip, sizeof(frame_ip)) !=
                         LIB_STATUS_OK || after.eip != 0x0101u ||
                 !(((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u) || (((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0au)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u))) != 0u) ||
                 frame_ip != 4u;
         }
-        x86_core_machine_destroy(state.machine);
+        x86_core_base_machine_destroy(state.machine);
         if (failed)
             return 0;
     }

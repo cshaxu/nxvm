@@ -60,7 +60,7 @@ static const nxvm_hardware_board_base_media_provider nxvm_hardware_test_board_ba
     .read_bytes = nxvm_hardware_test_board_base_fdc_change_read,
 };
 
-static void nxvm_hardware_test_board_base_fdc_change_command(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
+static void nxvm_hardware_test_board_base_fdc_change_command(nxvm_hardware_board_base_fdc *fdc, x86_core_base_machine_context *port,
     const lib_u8 *bytes, lib_size count)
 {
     lib_size index;
@@ -71,7 +71,7 @@ static void nxvm_hardware_test_board_base_fdc_change_command(nxvm_hardware_board
     nxvm_hardware_test_board_base_fdc_advance(fdc);
 }
 
-static lib_bool nxvm_hardware_test_board_base_fdc_change_ack_irq(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port)
+static lib_bool nxvm_hardware_test_board_base_fdc_change_ack_irq(nxvm_hardware_board_base_fdc *fdc, x86_core_base_machine_context *port)
 {
     if (!nxvm_hardware_test_board_base_fdc_finish_seeks(fdc)) return LIB_FALSE;
     nxvm_hardware_test_board_base_fdc_change_command(fdc, port, (const lib_u8[]){0x08u}, 1u);
@@ -80,7 +80,7 @@ static lib_bool nxvm_hardware_test_board_base_fdc_change_ack_irq(nxvm_hardware_b
     return LIB_TRUE;
 }
 
-static lib_bool nxvm_hardware_test_board_base_fdc_change_drain_reset(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port)
+static lib_bool nxvm_hardware_test_board_base_fdc_change_drain_reset(nxvm_hardware_board_base_fdc *fdc, x86_core_base_machine_context *port)
 {
     lib_u8 drive;
 
@@ -100,8 +100,8 @@ int main(void)
         0x02u, 0x01u, 0x1bu, 0xffu};
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_8086,
-        .fpu_profile = X86_FPU_PROFILE_NONE,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
         .ticks_per_instruction = 1u
     };
     const nxvm_hardware_board_base_fdc_config fdc_config = {
@@ -121,11 +121,11 @@ int main(void)
     nxvm_hardware_board_base_media_registry *media = LIB_NULL;
     nxvm_hardware_board_base_dma_request_binding dma_request = {0};
     nxvm_hardware_board_base_fdc_topology topology = {0};
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     nxvm_hardware_board_base_fdc *fdc;
     nxvm_hardware_board_base_dma_bus *dma;
-    x86_core_machine *port;
+    x86_core_base_machine_context *port;
     lib_u8 status;
     lib_i32 failed = 0;
     lib_i32 first_failure = 0;
@@ -151,14 +151,14 @@ int main(void)
             topology.dma_request = dma_request;
             topology.config = fdc_config;
             if (nxvm_hardware_board_base_configure_fdc(board, &topology) != LIB_STATUS_OK ||
-                x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-                (drive0.present = LIB_TRUE, x86_core_machine_reset(machine)) != LIB_STATUS_OK) {
+                x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+                (drive0.present = LIB_TRUE, x86_core_base_machine_reset(machine)) != LIB_STATUS_OK) {
                 failed = 1;
             } else {
                 nxvm_hardware_test_board_base_fdc_port_write(port, 0x03f2u, 0x1cu);
                 /* Legacy DOR writes do not install a read endpoint. */
                 lib_u32 dor = 0xa5u;
-                failed |= x86_core_machine_bus_read(port, 0x03f2u, &dor) !=
+                failed |= x86_core_base_machine_bus_read(port, 0x03f2u, &dor) !=
                     LIB_STATUS_UNSUPPORTED || dor != 0xa5u;
                 nxvm_hardware_test_board_base_fdc_change_require(&failed, &first_failure, 1,
                     (nxvm_hardware_test_board_base_fdc_port_read(port, 0x03f7u) & NXVM_HARDWARE_BOARD_BASE_VFDC_DIR_DC) != 0u);
@@ -283,7 +283,7 @@ int main(void)
             }
         }
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_media_registry_destroy(media);
     if (failed) {
         lib_c_fprintf(lib_c_stderr, "FDC-MEDIA-CHANGE:FAIL:step=%d\n",

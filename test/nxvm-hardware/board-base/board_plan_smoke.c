@@ -57,7 +57,7 @@ static lib_i32 nxvm_hardware_test_board_base_plan_handle_publication(void)
         .memory_bytes = (2u * 1024u * 1024u)
     };
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_i32 failed = 0;
 
@@ -68,22 +68,22 @@ static lib_i32 nxvm_hardware_test_board_base_plan_handle_publication(void)
         return 1;
     }
     failed |= board == LIB_NULL || board->core != machine;
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
 
-    machine = (x86_core_machine *)(lib_uptr)1u;
+    machine = (x86_core_base_machine_context *)(lib_uptr)1u;
     board = (nxvm_hardware_board_base_state *)(lib_uptr)1u;
     failed |= nxvm_hardware_board_base_create_from_plan(LIB_NULL, &machine, &board) !=
         LIB_STATUS_INVALID_ARGUMENT || machine != LIB_NULL || board != LIB_NULL;
     board = (nxvm_hardware_board_base_state *)(lib_uptr)1u;
     failed |= nxvm_hardware_board_base_create_from_plan(plan, LIB_NULL, &board) !=
         LIB_STATUS_INVALID_ARGUMENT || board != LIB_NULL;
-    machine = (x86_core_machine *)(lib_uptr)1u;
+    machine = (x86_core_base_machine_context *)(lib_uptr)1u;
     failed |= nxvm_hardware_board_base_create_from_plan(plan, &machine, LIB_NULL) !=
         LIB_STATUS_INVALID_ARGUMENT || machine != LIB_NULL;
     /* Valid plan, but topology application fails after attachment creation. */
     plan->topology.absent_memory_count = 1u;
     plan->topology.absent_memory[0].physical_start = 0x00100000u;
-    machine = (x86_core_machine *)(lib_uptr)1u;
+    machine = (x86_core_base_machine_context *)(lib_uptr)1u;
     board = (nxvm_hardware_board_base_state *)(lib_uptr)1u;
     failed |= nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) !=
         LIB_STATUS_INVALID_ARGUMENT || machine != LIB_NULL || board != LIB_NULL;
@@ -99,7 +99,7 @@ static lib_i32 nxvm_hardware_test_board_base_plan_default_and_copy(void)
         (2u * 1024u * 1024u) };
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
     nxvm_hardware_board_base_timing_declaration temporary;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     nxvm_hardware_board_base_timing_declaration declaration;
     nxvm_hardware_board_base_timing_disposition disposition;
@@ -134,7 +134,7 @@ static lib_i32 nxvm_hardware_test_board_base_plan_default_and_copy(void)
         NXVM_HARDWARE_BOARD_BASE_TIMING_CAPABILITY_TIME_LIFECYCLE, &declaration) !=
         LIB_STATUS_OK;
     failed |= !failed && declaration.seam != NXVM_HARDWARE_BOARD_BASE_TIMING_SEAM_LIFECYCLE;
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_plan_destroy(plan);
     return failed;
 }
@@ -142,7 +142,7 @@ static lib_i32 nxvm_hardware_test_board_base_plan_default_and_copy(void)
 static lib_i32 nxvm_hardware_test_board_base_plan_rejects_incomplete_or_unavailable(void)
 {
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
-    x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
+    x86_core_base_machine_context *machine = (x86_core_base_machine_context *)(lib_uptr)1u;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_size index;
     lib_i32 failed = 0;
@@ -180,7 +180,7 @@ static lib_i32 nxvm_hardware_test_board_base_plan_rejects_incomplete_or_unavaila
 
         nxvm_hardware_board_base_plan_destroy(plan);
         failed |= nxvm_hardware_board_base_plan_create(LIB_NULL, &plan) != LIB_STATUS_OK;
-        machine = (x86_core_machine *)(lib_uptr)1u;
+        machine = (x86_core_base_machine_context *)(lib_uptr)1u;
         plan->declarations[index].disposition =
             nxvm_hardware_test_board_base_plan_capability_is_non_guest_time(capability) ?
             NXVM_HARDWARE_BOARD_BASE_TIMING_DISPOSITION_L2_FALLBACK :
@@ -197,7 +197,7 @@ static lib_i32 nxvm_hardware_test_board_base_plan_rejects_topology_before_public
     nxvm_hardware_board_base_config configuration = { .memory_bytes =
         (2u * 1024u * 1024u) };
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
-    x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
+    x86_core_base_machine_context *machine = (x86_core_base_machine_context *)(lib_uptr)1u;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_i32 failed = 0;
 
@@ -220,7 +220,7 @@ static lib_i32 nxvm_hardware_test_board_base_plan_rejects_invalid_transaction_co
     nxvm_hardware_board_base_config configuration = { .memory_bytes =
         (2u * 1024u * 1024u) };
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
-    x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
+    x86_core_base_machine_context *machine = (x86_core_base_machine_context *)(lib_uptr)1u;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_i32 failed = 0;
 
@@ -245,13 +245,13 @@ static lib_i32 nxvm_hardware_test_board_base_plan_controller_timing_rules_are_co
         NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_L2_FALLBACK
     };
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     nxvm_hardware_board_base_timing_disposition disposition;
     lib_i32 failed = 0;
 
-    configuration.clock_plan.dma = (x86_core_machine_clock_ratio) {3u, 8u, 0u};
-    configuration.clock_plan.pit = (x86_core_machine_clock_ratio) {1193182u, 8000000u, 0u};
+    configuration.clock_plan.dma = (x86_core_base_machine_clock_ratio) {3u, 8u, 0u};
+    configuration.clock_plan.pit = (x86_core_base_machine_clock_ratio) {1193182u, 8000000u, 0u};
     failed |= nxvm_hardware_board_base_plan_create(&configuration, &plan) != LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_board_base_plan_set_controller_timing_rules(plan,
         &source_rules) != LIB_STATUS_OK;
@@ -268,7 +268,7 @@ static lib_i32 nxvm_hardware_test_board_base_plan_controller_timing_rules_are_co
     failed |= !failed && disposition != NXVM_HARDWARE_BOARD_BASE_TIMING_DISPOSITION_L3_REQUIRED;
     failed |= !failed && board->controller_timing.pit_clock !=
         NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK;
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_plan_destroy(plan);
     return failed;
 }
@@ -285,7 +285,7 @@ static lib_i32 nxvm_hardware_test_board_base_plan_rejects_invalid_controller_tim
         NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_L2_FALLBACK
     };
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
-    x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
+    x86_core_base_machine_context *machine = (x86_core_base_machine_context *)(lib_uptr)1u;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_i32 failed = 0;
 
@@ -295,13 +295,13 @@ static lib_i32 nxvm_hardware_test_board_base_plan_rejects_invalid_controller_tim
     failed |= !failed && (nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) !=
         LIB_STATUS_INVALID_ARGUMENT || machine != LIB_NULL);
     nxvm_hardware_board_base_plan_destroy(plan);
-    configuration.clock_plan.dma = (x86_core_machine_clock_ratio) {3u, 8u, 0u};
-    configuration.clock_plan.pit = (x86_core_machine_clock_ratio) {1u, 4u, 0u};
+    configuration.clock_plan.dma = (x86_core_base_machine_clock_ratio) {3u, 8u, 0u};
+    configuration.clock_plan.pit = (x86_core_base_machine_clock_ratio) {1u, 4u, 0u};
     failed |= nxvm_hardware_board_base_plan_create(&configuration, &plan) != LIB_STATUS_OK;
     rules.pic_visibility = NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK;
     failed |= !failed && nxvm_hardware_board_base_plan_set_controller_timing_rules(plan,
         &rules) != LIB_STATUS_OK;
-    machine = (x86_core_machine *)(lib_uptr)1u;
+    machine = (x86_core_base_machine_context *)(lib_uptr)1u;
     failed |= !failed && (nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) !=
         LIB_STATUS_INVALID_ARGUMENT || machine != LIB_NULL);
     nxvm_hardware_board_base_plan_destroy(plan);
@@ -310,7 +310,7 @@ static lib_i32 nxvm_hardware_test_board_base_plan_rejects_invalid_controller_tim
     failed |= nxvm_hardware_board_base_plan_create(&configuration, &plan) != LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_board_base_plan_set_controller_timing_rules(plan,
         &rules) != LIB_STATUS_OK;
-    machine = (x86_core_machine *)(lib_uptr)1u;
+    machine = (x86_core_base_machine_context *)(lib_uptr)1u;
     failed |= !failed && (nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) !=
         LIB_STATUS_INVALID_ARGUMENT || machine != LIB_NULL);
     nxvm_hardware_board_base_plan_destroy(plan);
@@ -321,13 +321,13 @@ static lib_i32 nxvm_hardware_test_board_base_plan_selects_single_controller_xt_b
 {
     nxvm_hardware_board_base_config configuration = {
         .memory_bytes = 256u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_8088,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8088,
         .pic_topology = NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_SINGLE,
         .dma_controller_count = 1u
     };
     nxvm_hardware_board_base_plan_topology topology = {0};
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_i32 failed = 0;
 
@@ -343,11 +343,11 @@ static lib_i32 nxvm_hardware_test_board_base_plan_selects_single_controller_xt_b
     failed |= !failed && nxvm_hardware_test_board_base_composition_plan_core_xt_routes(machine, LIB_FALSE);
     failed |= !failed && nxvm_hardware_board_base_get_fdc_dma_request_binding(board,
         &(nxvm_hardware_board_base_dma_request_binding) {0}) != LIB_STATUS_INVALID_STATE;
-    failed |= !failed && x86_core_machine_freeze_execution_providers(machine) !=
+    failed |= !failed && x86_core_base_machine_freeze_execution_providers(machine) !=
         LIB_STATUS_OK;
-    failed |= !failed && x86_core_machine_reset(machine) != LIB_STATUS_OK;
+    failed |= !failed && x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_test_board_base_composition_plan_core_xt_routes(machine, LIB_TRUE);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_plan_destroy(plan);
     return failed;
 }
@@ -359,14 +359,14 @@ static lib_i32 nxvm_hardware_test_board_base_plan_l2_pit_deadline_remains_schedu
         .clock_plan.pit = {1u, 1u, 0u}
     };
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_i32 failed = 0;
 
     failed |= nxvm_hardware_board_base_plan_create(&configuration, &plan) != LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) != LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_test_board_base_composition_plan_core_pit_deadline(machine, board);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_plan_destroy(plan);
     return failed;
 }
@@ -386,7 +386,7 @@ static lib_i32 nxvm_hardware_test_board_base_plan_source_dma_deadline_is_schedul
         .clock_plan.dma = {3u, 8u, 0u}
     };
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     nxvm_hardware_board_base_dma_request_binding binding = {0};
     lib_i32 failed = 0;
@@ -399,7 +399,7 @@ static lib_i32 nxvm_hardware_test_board_base_plan_source_dma_deadline_is_schedul
         LIB_NULL, &binding) != LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_test_board_base_composition_plan_core_dma_deadline(machine,
         board->shared_dma, &binding);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_plan_destroy(plan);
     return failed;
 }

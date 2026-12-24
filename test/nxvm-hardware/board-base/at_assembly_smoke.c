@@ -16,20 +16,20 @@ static void nxvm_hardware_test_board_base_descriptor_contracts(void)
     lib_memory_copy(leaves, nxvm_hardware_board_at_port_leaves, sizeof(leaves));
     lib_memory_copy(routes, nxvm_hardware_board_at_routes_without_aux, sizeof(routes));
     nxvm_hardware_board_base_pc_at_descriptor descriptor = {
-        .identity = "unit-at", .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .fpu_profile = X86_FPU_PROFILE_NONE, .ticks_per_instruction = 7u,
+        .identity = "unit-at", .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE, .ticks_per_instruction = 7u,
         .default_memory_bytes = 2u * 1024u * 1024u, .fdc_bounce_segment = 0x600u,
         .kbc_aux_absent = LIB_TRUE, .port_leaves = leaves, .port_leaf_count = NXVM_HARDWARE_BOARD_AT_PORT_LEAF_COUNT,
         .routes = routes, .route_count = 4u, .firmware_services = services,
         .firmware_service_count = 1u, .validate = nxvm_hardware_test_board_base_descriptor_validate
     };
-    const struct { x86_core_cpu_profile cpu; x86_fpu_profile fpu; } requests[] = {
-        {X86_CORE_CPU_PROFILE_DEFAULT, X86_FPU_PROFILE_NONE},
-        {X86_CORE_CPU_PROFILE_8086, X86_FPU_PROFILE_8087},
-        {X86_CORE_CPU_PROFILE_80186, X86_FPU_PROFILE_NONE},
-        {X86_CORE_CPU_PROFILE_80286, X86_FPU_PROFILE_80287},
-        {X86_CORE_CPU_PROFILE_80386, X86_FPU_PROFILE_80387},
-        {X86_CORE_CPU_PROFILE_80486SX, X86_FPU_PROFILE_NONE}
+    const struct { x86_core_base_cpu_profile cpu; x86_core_base_fpu_profile fpu; } requests[] = {
+        {X86_CORE_BASE_CPU_PROFILE_DEFAULT, X86_CORE_BASE_FPU_PROFILE_NONE},
+        {X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_FPU_PROFILE_8087},
+        {X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_FPU_PROFILE_NONE},
+        {X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_FPU_PROFILE_80287},
+        {X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_FPU_PROFILE_80387},
+        {X86_CORE_BASE_CPU_PROFILE_80486SX, X86_CORE_BASE_FPU_PROFILE_NONE}
     };
     nxvm_hardware_board_base_pc_at_cpu_contract contract = {0}, before;
     nxvm_hardware_board_base_config core;
@@ -38,7 +38,7 @@ static void nxvm_hardware_test_board_base_descriptor_contracts(void)
     for (lib_size i = 0u; i < sizeof(requests) / sizeof(requests[0]); ++i) {
         lib_test_assert(nxvm_hardware_board_base_pc_at_cpu_contract_select(&descriptor,
             requests[i].cpu, requests[i].fpu, &contract));
-        lib_test_assert(contract.cpu_profile == (requests[i].cpu == X86_CORE_CPU_PROFILE_DEFAULT ?
+        lib_test_assert(contract.cpu_profile == (requests[i].cpu == X86_CORE_BASE_CPU_PROFILE_DEFAULT ?
             descriptor.cpu_profile : requests[i].cpu) && contract.fpu_profile == requests[i].fpu &&
             contract.ticks_per_instruction == 7u);
         lib_test_assert(nxvm_hardware_board_base_pc_at_core_config_materialize(&descriptor, &contract, &core, &timing));
@@ -48,19 +48,19 @@ static void nxvm_hardware_test_board_base_descriptor_contracts(void)
     }
     lib_memory_copy(&before, &contract, sizeof(before));
     lib_test_assert(!nxvm_hardware_board_base_pc_at_cpu_contract_select(&descriptor,
-        X86_CORE_CPU_PROFILE_8088, X86_FPU_PROFILE_NONE, &contract));
+        X86_CORE_BASE_CPU_PROFILE_8088, X86_CORE_BASE_FPU_PROFILE_NONE, &contract));
     lib_test_assert(lib_memory_compare(&contract, &before, sizeof(before)) == 0);
     lib_test_assert(!nxvm_hardware_board_base_pc_at_cpu_contract_select(&descriptor,
-        X86_CORE_CPU_PROFILE_80386, (x86_fpu_profile)99u, &contract));
+        X86_CORE_BASE_CPU_PROFILE_80386, (x86_core_base_fpu_profile)99u, &contract));
     lib_test_assert(lib_memory_compare(&contract, &before, sizeof(before)) == 0);
     nxvm_hardware_test_board_base_reject_descriptor = LIB_TRUE;
     lib_test_assert(!nxvm_hardware_board_base_pc_at_cpu_contract_select(&descriptor,
-        X86_CORE_CPU_PROFILE_DEFAULT, X86_FPU_PROFILE_NONE, &contract));
+        X86_CORE_BASE_CPU_PROFILE_DEFAULT, X86_CORE_BASE_FPU_PROFILE_NONE, &contract));
     lib_test_assert(lib_memory_compare(&contract, &before, sizeof(before)) == 0);
     nxvm_hardware_test_board_base_reject_descriptor = LIB_FALSE;
     nxvm_hardware_board_base_pc_at_plan_snapshot snapshot = {0};
     lib_test_assert(nxvm_hardware_board_base_pc_at_values_create(&descriptor,
-        X86_CORE_CPU_PROFILE_DEFAULT, X86_FPU_PROFILE_NONE, &snapshot.values) == LIB_STATUS_OK);
+        X86_CORE_BASE_CPU_PROFILE_DEFAULT, X86_CORE_BASE_FPU_PROFILE_NONE, &snapshot.values) == LIB_STATUS_OK);
     lib_test_assert(nxvm_hardware_board_base_pc_at_snapshot_copy(&snapshot, &descriptor, "copied-at", 4u) == LIB_STATUS_OK);
     lib_test_assert(snapshot.descriptor.port_leaves == snapshot.port_leaves &&
         snapshot.descriptor.routes == snapshot.routes && snapshot.descriptor.firmware_services == snapshot.firmware_services);
@@ -85,7 +85,7 @@ static void nxvm_hardware_test_board_base_topology_values(void)
         topology.rtc_cmos.defaults[0].index = 0x30u;
         topology.rtc_cmos.defaults[0].value = 0x04u;
         topology.memory_alias_count = 1u;
-        topology.memory_alias[0] = (x86_core_machine_memory_alias_config) {0xfa0000u, 0xa0000u, 0x60000u};
+        topology.memory_alias[0] = (x86_core_base_machine_memory_alias_config) {0xfa0000u, 0xa0000u, 0x60000u};
         lib_test_assert(nxvm_hardware_board_base_at_topology_materialize(nxvm_hardware_board_at_port_leaves, NXVM_HARDWARE_BOARD_AT_PORT_LEAF_COUNT,
             nxvm_hardware_board_at_routes_without_aux, 4u, &topology) == LIB_STATUS_OK);
         lib_test_assert(topology.display_present && topology.rtc_cmos_present && topology.dma_present);

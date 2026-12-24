@@ -135,19 +135,19 @@ static const nxvm_hardware_board_base_media_provider nxvm_hardware_test_board_ba
     .write_record = nxvm_hardware_test_board_base_hdc_fixture_write_record,
 };
 
-static lib_i32 nxvm_hardware_test_board_base_hdc_write(x86_core_machine *machine, lib_u16 port,
+static lib_i32 nxvm_hardware_test_board_base_hdc_write(x86_core_base_machine_context *machine, lib_u16 port,
     lib_u32 value)
 {
-    return x86_core_machine_bus_write(machine, port, value) == LIB_STATUS_OK;
+    return x86_core_base_machine_bus_write(machine, port, value) == LIB_STATUS_OK;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_hdc_read(x86_core_machine *machine, lib_u16 port,
+static lib_i32 nxvm_hardware_test_board_base_hdc_read(x86_core_base_machine_context *machine, lib_u16 port,
     lib_u32 *out_value)
 {
-    return x86_core_machine_bus_read(machine, port, out_value) == LIB_STATUS_OK;
+    return x86_core_base_machine_bus_read(machine, port, out_value) == LIB_STATUS_OK;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_hdc_command(x86_core_machine *machine, nxvm_hardware_board_base_state *board,
+static lib_i32 nxvm_hardware_test_board_base_hdc_command(x86_core_base_machine_context *machine, nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_hdc_task_file_config *config, lib_u8 command)
 {
     if (!nxvm_hardware_test_board_base_hdc_write(machine, config->status_command_port, command)) return 0;
@@ -155,7 +155,7 @@ static lib_i32 nxvm_hardware_test_board_base_hdc_command(x86_core_machine *machi
     return 1;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_hdc_program_chs(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_hdc_program_chs(x86_core_base_machine_context *machine,
     const nxvm_hardware_board_base_hdc_task_file_config *config)
 {
     return nxvm_hardware_test_board_base_hdc_write(machine, config->sector_count_port, 1u) &&
@@ -165,7 +165,7 @@ static lib_i32 nxvm_hardware_test_board_base_hdc_program_chs(x86_core_machine *m
         nxvm_hardware_test_board_base_hdc_write(machine, config->drive_head_port, 0u);
 }
 
-static lib_i32 nxvm_hardware_test_board_base_hdc_drain(x86_core_machine *machine, nxvm_hardware_board_base_state *board,
+static lib_i32 nxvm_hardware_test_board_base_hdc_drain(x86_core_base_machine_context *machine, nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_hdc_task_file_config *config, lib_u16 *first_word)
 {
     lib_u32 word;
@@ -178,7 +178,7 @@ static lib_i32 nxvm_hardware_test_board_base_hdc_drain(x86_core_machine *machine
     return 1;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_hdc_drain_long(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_hdc_drain_long(x86_core_base_machine_context *machine,
     nxvm_hardware_board_base_state *board, const nxvm_hardware_board_base_hdc_task_file_config *config,
     lib_u16 *first_word)
 {
@@ -193,7 +193,7 @@ static lib_i32 nxvm_hardware_test_board_base_hdc_drain_long(x86_core_machine *ma
     return nxvm_hardware_test_board_base_hdc_observe(board->hdc).phase == NXVM_HARDWARE_CHIPS_HDC_PHASE_IDLE;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_hdc_fill(x86_core_machine *machine, nxvm_hardware_board_base_state *board,
+static lib_i32 nxvm_hardware_test_board_base_hdc_fill(x86_core_base_machine_context *machine, nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_hdc_task_file_config *config, lib_u16 first_word)
 {
     for (lib_u32 index = 0u; index < 256u; ++index) {
@@ -208,8 +208,8 @@ static lib_i32 nxvm_hardware_test_board_base_hdc_test_ibm_wd1003(void)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_8086,
-        .fpu_profile = X86_FPU_PROFILE_NONE,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
         .ticks_per_instruction = 1u
     };
     const nxvm_hardware_board_base_hdc_task_file_config hdc_config = {
@@ -231,7 +231,7 @@ static lib_i32 nxvm_hardware_test_board_base_hdc_test_ibm_wd1003(void)
     };
     nxvm_hardware_board_base_media_registry *registry = LIB_NULL;
     nxvm_hardware_board_base_hdc_topology topology = {0};
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_u32 status = 0u;
     lib_u16 word = 0u;
@@ -250,8 +250,8 @@ static lib_i32 nxvm_hardware_test_board_base_hdc_test_ibm_wd1003(void)
         topology.media_id = 1u;
             topology.config = hdc_plan;
         if (nxvm_hardware_board_base_configure_hdc(board, &topology) != LIB_STATUS_OK ||
-            x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-            x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
             nxvm_hardware_test_board_base_hdc_observe(board->hdc).error != NXVM_HARDWARE_CHIPS_HDC_ERROR_DIAGNOSTIC_OK ||
             !nxvm_hardware_test_board_base_hdc_program_chs(machine, &hdc_config) ||
             !nxvm_hardware_test_board_base_hdc_write(machine, hdc_config.drive_head_port, 0xa0u) ||
@@ -270,7 +270,7 @@ static lib_i32 nxvm_hardware_test_board_base_hdc_test_ibm_wd1003(void)
                 hdc_config.alternate_status_device_control_port, 0x08u) ||
             nxvm_hardware_test_board_base_hdc_observe(board->hdc).fixed_disk_register != 0x08u ||
             nxvm_hardware_test_board_base_hdc_observe(board->hdc).drive_head != 0xa0u ||
-            x86_core_machine_bus_read(machine, hdc_config.alternate_status_device_control_port,
+            x86_core_base_machine_bus_read(machine, hdc_config.alternate_status_device_control_port,
                 &status) != LIB_STATUS_UNSUPPORTED ||
             !nxvm_hardware_test_board_base_hdc_program_chs(machine, &hdc_config) ||
             !nxvm_hardware_test_board_base_hdc_command(machine, board, &hdc_config, 0x91u) ||
@@ -341,7 +341,7 @@ static lib_i32 nxvm_hardware_test_board_base_hdc_test_ibm_wd1003(void)
         nxvm_hardware_test_board_base_hdc_service(board->hdc);
         if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).phase != NXVM_HARDWARE_CHIPS_HDC_PHASE_IDLE) failed = 1;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_media_registry_destroy(registry);
     return failed;
 }
@@ -357,8 +357,8 @@ lib_i32 main(void)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_8086,
-        .fpu_profile = X86_FPU_PROFILE_NONE,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
         .ticks_per_instruction = 1u
     };
     const nxvm_hardware_board_base_hdc_task_file_config hdc_config = {
@@ -385,7 +385,7 @@ lib_i32 main(void)
     };
     nxvm_hardware_board_base_media_registry *registry = LIB_NULL;
     nxvm_hardware_board_base_hdc_topology topology = {0};
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     nxvm_hardware_board_base_hdc *hdc;
     lib_u32 status = 0u;
@@ -428,8 +428,8 @@ lib_i32 main(void)
             topology.config = hdc_plan;
             topology.slave_media_id = 2u;
             if (!failed && (nxvm_hardware_board_base_configure_hdc(board, &topology) != LIB_STATUS_OK ||
-                x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-                x86_core_machine_reset(machine) != LIB_STATUS_OK)) {
+                x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+                x86_core_base_machine_reset(machine) != LIB_STATUS_OK)) {
                 failed |= 0x04;
             } else {
                 if (nxvm_hardware_test_board_base_hdc_observe(hdc).error != 0x01u || nxvm_hardware_test_board_base_hdc_observe(hdc).sector_count != 1u ||
@@ -540,7 +540,7 @@ lib_i32 main(void)
             }
         }
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_media_registry_destroy(registry);
     failed |= nxvm_hardware_test_board_base_hdc_test_ibm_wd1003();
     if (failed) {

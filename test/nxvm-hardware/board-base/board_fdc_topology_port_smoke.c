@@ -48,7 +48,7 @@ static const nxvm_hardware_board_base_media_provider nxvm_hardware_test_board_ba
     .read_bytes = nxvm_hardware_test_board_base_fdc_topology_read,
 };
 
-static void nxvm_hardware_test_board_base_fdc_topology_command(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
+static void nxvm_hardware_test_board_base_fdc_topology_command(nxvm_hardware_board_base_fdc *fdc, x86_core_base_machine_context *port,
     const lib_u8 *bytes, lib_size count)
 {
     lib_size index;
@@ -60,7 +60,7 @@ static void nxvm_hardware_test_board_base_fdc_topology_command(nxvm_hardware_boa
     lib_test_assert(nxvm_hardware_test_board_base_fdc_finish_command_wait(fdc));
 }
 
-static lib_i32 nxvm_hardware_test_board_base_fdc_topology_result(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
+static lib_i32 nxvm_hardware_test_board_base_fdc_topology_result(nxvm_hardware_board_base_fdc *fdc, x86_core_base_machine_context *port,
     lib_u8 *result, lib_size count)
 {
     lib_size index;
@@ -72,7 +72,7 @@ static lib_i32 nxvm_hardware_test_board_base_fdc_topology_result(nxvm_hardware_b
     return (nxvm_hardware_test_board_base_fdc_port_read(port, 0x03f4u) & (NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_CB | NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_DIO)) == 0u;
 }
 
-static lib_i32 nxvm_hardware_test_board_base_fdc_topology_read_sector(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
+static lib_i32 nxvm_hardware_test_board_base_fdc_topology_read_sector(nxvm_hardware_board_base_fdc *fdc, x86_core_base_machine_context *port,
     lib_u8 unit, lib_u8 expected, lib_u8 *result)
 {
     const lib_u8 command[] = {0x66u, unit, 0u, 0u, 1u, 2u, 1u, 0x1bu, 0xffu};
@@ -95,8 +95,8 @@ int main(void)
     static const lib_u8 read_absent[] = {0xe6u, 2u, 0u, 0u, 1u, 2u, 1u, 0x1bu, 0xffu};
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_8086,
-        .fpu_profile = X86_FPU_PROFILE_NONE,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
         .ticks_per_instruction = 1u
     };
     const nxvm_hardware_board_base_fdc_config fdc_config = {
@@ -119,12 +119,12 @@ int main(void)
     nxvm_hardware_board_base_media_registry *media = LIB_NULL;
     nxvm_hardware_board_base_dma_request_binding dma_request = {0};
     nxvm_hardware_board_base_fdc_topology topology = {0};
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     nxvm_hardware_board_base_fdc *fdc = LIB_NULL;
     lib_u8 diagnostic_phase = 0u;
     lib_u8 reset_drive;
-    x86_core_machine *port = LIB_NULL;
+    x86_core_base_machine_context *port = LIB_NULL;
     lib_u8 result[7] = {0};
     lib_i32 failed = 0;
 
@@ -150,8 +150,8 @@ int main(void)
             topology.dma_request = dma_request;
             topology.config = fdc_config;
             if (nxvm_hardware_board_base_configure_fdc(board, &topology) != LIB_STATUS_OK ||
-                x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-                x86_core_machine_reset(machine) != LIB_STATUS_OK) {
+                x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+                x86_core_base_machine_reset(machine) != LIB_STATUS_OK) {
                 failed |= 0x04;
             } else {
                 failed |= fdc->data.ccr != NXVM_HARDWARE_BOARD_BASE_VFDC_CCR_RATE_250;
@@ -248,7 +248,7 @@ int main(void)
         if (nxvm_hardware_chips_fdc8272_capture(fdc->chip, &observation) == LIB_STATUS_OK)
             diagnostic_phase = observation.phase;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_media_registry_destroy(media);
     if (failed) {
         lib_c_fprintf(lib_c_stderr, "FDC-TOPOLOGY:FAIL:%x:reads=%u,%u:phase=%u\n",
