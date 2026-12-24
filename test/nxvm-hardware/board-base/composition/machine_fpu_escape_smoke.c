@@ -5,12 +5,12 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "../board_board_fixture_interface.h"
 
-typedef struct fpu_escape_machine {
+typedef struct nxvm_hardware_test_board_base_composition_fpu_escape_machine {
     x86_core_machine *machine;
-} fpu_escape_machine;
+} nxvm_hardware_test_board_base_composition_fpu_escape_machine;
 
-static lib_i32 prepare_machine(x86_fpu_profile fpu_profile,
-    lib_u32 cr0, fpu_escape_machine *state)
+static lib_i32 nxvm_hardware_test_board_base_composition_prepare_machine(x86_fpu_profile fpu_profile,
+    lib_u32 cr0, nxvm_hardware_test_board_base_composition_fpu_escape_machine *state)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -29,7 +29,7 @@ static lib_i32 prepare_machine(x86_fpu_profile fpu_profile,
     if (state == LIB_NULL) return 1;
     lib_memory_set(state, 0, sizeof(*state));
     if (nxvm_hardware_board_base_create(&config, &state->machine, LIB_NULL) != LIB_STATUS_OK) return 1;
-    if (!test_nxvm_machine_fixture_bind_freeze_reset(state->machine,
+    if (!nxvm_hardware_test_board_base_machine_fixture_bind_freeze_reset(state->machine,
             LIB_NULL, LIB_NULL) ||
         x86_core_machine_debug_patch_registers(state->machine, &entry) != LIB_STATUS_OK) {
         x86_core_machine_destroy(state->machine);
@@ -39,16 +39,16 @@ static lib_i32 prepare_machine(x86_fpu_profile fpu_profile,
     return 0;
 }
 
-static lib_i32 run_case(const lib_u8 *program, lib_size program_size,
+static lib_i32 nxvm_hardware_test_board_base_composition_run_case(const lib_u8 *program, lib_size program_size,
     x86_fpu_profile fpu_profile, lib_u32 cr0, lib_u32 expected_exception,
     lib_u32 expected_eip)
 {
-    fpu_escape_machine state;
+    nxvm_hardware_test_board_base_composition_fpu_escape_machine state;
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic;
     x86_core_cpu_state cpu;
-    lib_i32 failed = prepare_machine(fpu_profile, cr0, &state);
+    lib_i32 failed = nxvm_hardware_test_board_base_composition_prepare_machine(fpu_profile, cr0, &state);
 
     if (!failed) {
         failed |= x86_core_machine_memory_write(state.machine, 0u, program,
@@ -73,13 +73,13 @@ static lib_i32 run_case(const lib_u8 *program, lib_size program_size,
     return failed;
 }
 
-static lib_i32 run_nm_delivery_case(const lib_u8 *program,
+static lib_i32 nxvm_hardware_test_board_base_composition_run_nm_delivery_case(const lib_u8 *program,
     lib_size program_size, lib_u32 cr0)
 {
     static const lib_u8 handler[] = { 0x40u, 0xf4u };
     const lib_u16 handler_offset = 0x0100u;
     const lib_u16 handler_segment = 0u;
-    fpu_escape_machine state;
+    nxvm_hardware_test_board_base_composition_fpu_escape_machine state;
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic;
@@ -87,7 +87,7 @@ static lib_i32 run_nm_delivery_case(const lib_u8 *program,
     x86_core_cpu_debug_cpu_snapshot after = {0};
     lib_u16 frame[3] = { 0u, 0u, 0u };
     lib_u32 original_eax = 0u;
-    lib_i32 failed = prepare_machine(X86_FPU_PROFILE_NONE, cr0, &state);
+    lib_i32 failed = nxvm_hardware_test_board_base_composition_prepare_machine(X86_FPU_PROFILE_NONE, cr0, &state);
 
     if (!failed) {
         failed |= x86_core_machine_memory_write(state.machine, 0u, program,
@@ -142,16 +142,16 @@ lib_i32 main(void)
     static const lib_u8 fwait[] = { 0x9bu };
     lib_i32 failed = 0;
 
-    failed |= run_case(fninit, sizeof(fninit), X86_FPU_PROFILE_NONE,
+    failed |= nxvm_hardware_test_board_base_composition_run_case(fninit, sizeof(fninit), X86_FPU_PROFILE_NONE,
         0u, 0u, 2u);
-    failed |= run_case(memory_escape, sizeof(memory_escape),
+    failed |= nxvm_hardware_test_board_base_composition_run_case(memory_escape, sizeof(memory_escape),
         X86_FPU_PROFILE_NONE, 0u, 0u, 4u);
-    failed |= run_nm_delivery_case(fninit, sizeof(fninit), VCPU_CR0_EM);
-    failed |= run_case(fwait, sizeof(fwait), X86_FPU_PROFILE_NONE,
+    failed |= nxvm_hardware_test_board_base_composition_run_nm_delivery_case(fninit, sizeof(fninit), VCPU_CR0_EM);
+    failed |= nxvm_hardware_test_board_base_composition_run_case(fwait, sizeof(fwait), X86_FPU_PROFILE_NONE,
         VCPU_CR0_TS, 0u, 1u);
-    failed |= run_nm_delivery_case(fwait, sizeof(fwait),
+    failed |= nxvm_hardware_test_board_base_composition_run_nm_delivery_case(fwait, sizeof(fwait),
         VCPU_CR0_TS | VCPU_CR0_MP);
-    failed |= run_case(fninit, sizeof(fninit), X86_FPU_PROFILE_80387,
+    failed |= nxvm_hardware_test_board_base_composition_run_case(fninit, sizeof(fninit), X86_FPU_PROFILE_80387,
         0u, 0u, 2u);
     if (failed) return 1;
     lib_c_printf("FPU-ESC:OK\n");

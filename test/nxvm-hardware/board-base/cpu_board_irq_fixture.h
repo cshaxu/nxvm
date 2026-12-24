@@ -1,5 +1,5 @@
-#ifndef TEST_CPU_BOARD_IRQ_FIXTURE_H
-#define TEST_CPU_BOARD_IRQ_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_CPU_BOARD_IRQ_FIXTURE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_CPU_BOARD_IRQ_FIXTURE_H
 
 #include "lib/types/memory_interface.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
@@ -7,26 +7,26 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "pic_fixture.h"
 
-typedef struct test_cpu_board_irq_case {
+typedef struct nxvm_hardware_test_board_base_cpu_board_irq_case {
     lib_u8 code[2];
     lib_u32 eax;
     lib_u32 flags;
     lib_u16 stack_image;
     lib_bool write_stack_image;
     lib_u8 budget;
-} test_cpu_board_irq_case;
+} nxvm_hardware_test_board_base_cpu_board_irq_case;
 
-typedef struct test_cpu_board_irq_result {
+typedef struct nxvm_hardware_test_board_base_cpu_board_irq_result {
     x86_core_cpu_debug_cpu_snapshot before;
     x86_core_cpu_debug_cpu_snapshot after;
     lib_u16 frame_ip;
     lib_u8 isr;
     lib_u8 irr;
     lib_u16 stack_word;
-} test_cpu_board_irq_result;
+} nxvm_hardware_test_board_base_cpu_board_irq_result;
 
-static lib_i32 test_cpu_board_irq_run(const test_cpu_board_irq_case *entry,
-    test_cpu_board_irq_result *out)
+static lib_i32 nxvm_hardware_test_board_base_cpu_board_irq_run(const nxvm_hardware_test_board_base_cpu_board_irq_case *entry,
+    nxvm_hardware_test_board_base_cpu_board_irq_result *out)
 {
     static const lib_u8 hlt = 0xf4u;
     const nxvm_hardware_board_base_config config = {
@@ -89,7 +89,7 @@ static lib_i32 test_cpu_board_irq_run(const test_cpu_board_irq_case *entry,
                 LIB_STATUS_OK;
     }
     if (!failed) {
-        test_pic_program_vector(board->shared_pic_master, 0x20u);
+        nxvm_hardware_test_board_base_pic_program_vector(board->shared_pic_master, 0x20u);
         if (nxvm_hardware_board_base_pic_irq_source_bind(&irq,
                 board->shared_pic_master, board->shared_pic_slave, 0u) !=
                 LIB_STATUS_OK) { failed = 1; goto done; }
@@ -106,8 +106,8 @@ static lib_i32 test_cpu_board_irq_run(const test_cpu_board_irq_case *entry,
                 &out->frame_ip, sizeof(out->frame_ip)) != LIB_STATUS_OK;
         nxvm_hardware_board_base_pic_irq_source_deassert(irq);
         if (!failed) {
-            out->isr = test_pic_read(board->shared_pic_master, 0x0bu);
-            out->irr = test_pic_read(board->shared_pic_master, 0x0au);
+            out->isr = nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu);
+            out->irr = nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au);
             failed = x86_core_machine_debug_read_memory(machine, 0x7ffeu,
                 &out->stack_word, sizeof(out->stack_word)) != LIB_STATUS_OK;
         }

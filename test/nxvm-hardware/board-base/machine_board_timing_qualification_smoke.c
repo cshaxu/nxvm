@@ -5,22 +5,22 @@
 #include "board_board_fixture_interface.h"
 #include "lib/types/file_interface.h"
 
-typedef struct board_timing_reentry_probe {
+typedef struct nxvm_hardware_test_board_base_board_timing_reentry_probe {
     nxvm_hardware_board_base_state *board;
     const nxvm_hardware_board_base_timing_declaration *declarations;
-} board_timing_reentry_probe;
+} nxvm_hardware_test_board_base_board_timing_reentry_probe;
 
-static lib_status board_timing_reentry(void *opaque,
+static lib_status nxvm_hardware_test_board_base_board_timing_reentry(void *opaque,
     x86_core_machine_firmware_context *firmware)
 {
-    const board_timing_reentry_probe *probe = opaque;
+    const nxvm_hardware_test_board_base_board_timing_reentry_probe *probe = opaque;
     (void)firmware;
     return nxvm_hardware_board_base_install_timing_declarations(probe->board,
         probe->declarations, NXVM_HARDWARE_BOARD_BASE_TIMING_CAPABILITY_COUNT) ==
             LIB_STATUS_INVALID_STATE ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
-static lib_i32 board_timing_declarations(void)
+static lib_i32 nxvm_hardware_test_board_base_board_timing_declarations(void)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = NXVM_HARDWARE_BOARD_BASE_MINIMUM_MEMORY_BYTES,
@@ -40,9 +40,9 @@ static lib_i32 board_timing_declarations(void)
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     const x86_core_machine_firmware_provider firmware = {
-        board_timing_reentry, board_timing_reentry, LIB_NULL
+        nxvm_hardware_test_board_base_board_timing_reentry, nxvm_hardware_test_board_base_board_timing_reentry, LIB_NULL
     };
-    board_timing_reentry_probe reentry = {LIB_NULL, declarations};
+    nxvm_hardware_test_board_base_board_timing_reentry_probe reentry = {LIB_NULL, declarations};
     lib_i32 failed = 1;
     lib_size index;
 
@@ -108,7 +108,7 @@ done:
     return failed;
 }
 
-static lib_i32 board_default_and_memory_policy(void)
+static lib_i32 nxvm_hardware_test_board_base_board_default_and_memory_policy(void)
 {
     const nxvm_hardware_board_base_config config = {0};
     x86_core_machine_executor_config executor = {0};
@@ -140,7 +140,7 @@ done:
     return failed;
 }
 
-static lib_i32 board_address_decode_policy(void)
+static lib_i32 nxvm_hardware_test_board_base_board_address_decode_policy(void)
 {
     for (lib_u32 policy = 0u; policy < 2u; ++policy) {
         nxvm_hardware_board_base_config config = {
@@ -196,7 +196,7 @@ done:
     return 0;
 }
 
-static lib_i32 scheduler_board_timing_qualification(void)
+static lib_i32 nxvm_hardware_test_board_base_scheduler_board_timing_qualification(void)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = NXVM_HARDWARE_BOARD_BASE_MINIMUM_MEMORY_BYTES,
@@ -249,7 +249,7 @@ done:
     return failed;
 }
 
-static lib_i32 scheduler_kbc_deadline_routing(void)
+static lib_i32 nxvm_hardware_test_board_base_scheduler_kbc_deadline_routing(void)
 {
     static const lib_u8 native_bytes[] = {0x1cu, 0x32u};
     const nxvm_hardware_board_base_config config = {
@@ -296,7 +296,7 @@ done:
     return failed;
 }
 
-static lib_i32 scheduler_pic_relative_deadline(void)
+static lib_i32 nxvm_hardware_test_board_base_scheduler_pic_relative_deadline(void)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = NXVM_HARDWARE_BOARD_BASE_MINIMUM_MEMORY_BYTES,
@@ -351,7 +351,7 @@ done:
     return failed;
 }
 
-static lib_i32 scheduler_pic_cascade_refresh(void)
+static lib_i32 nxvm_hardware_test_board_base_scheduler_pic_cascade_refresh(void)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = NXVM_HARDWARE_BOARD_BASE_MINIMUM_MEMORY_BYTES
@@ -403,6 +403,6 @@ done:
 
 lib_i32 main(void)
 {
-    return board_timing_declarations() || board_default_and_memory_policy() || board_address_decode_policy() || scheduler_board_timing_qualification() || scheduler_kbc_deadline_routing() ||
-        scheduler_pic_relative_deadline() || scheduler_pic_cascade_refresh();
+    return nxvm_hardware_test_board_base_board_timing_declarations() || nxvm_hardware_test_board_base_board_default_and_memory_policy() || nxvm_hardware_test_board_base_board_address_decode_policy() || nxvm_hardware_test_board_base_scheduler_board_timing_qualification() || nxvm_hardware_test_board_base_scheduler_kbc_deadline_routing() ||
+        nxvm_hardware_test_board_base_scheduler_pic_relative_deadline() || nxvm_hardware_test_board_base_scheduler_pic_cascade_refresh();
 }

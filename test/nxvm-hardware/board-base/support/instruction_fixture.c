@@ -1,8 +1,8 @@
 #include "lib/types/memory_interface.h"
 #include "instruction_fixture.h"
 
-lib_bool test_board_instruction_prepare(
-    x86_core_cpu_profile profile, test_board_instruction *state)
+lib_bool nxvm_hardware_test_board_base_support_instruction_prepare(
+    x86_core_cpu_profile profile, nxvm_hardware_test_board_base_support_instruction *state)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -22,8 +22,8 @@ lib_bool test_board_instruction_prepare(
         x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
 }
 
-lib_status test_board_instruction_seed(
-    test_board_instruction *state, lib_u32 esp, lib_u32 eax)
+lib_status nxvm_hardware_test_board_base_support_instruction_seed(
+    nxvm_hardware_test_board_base_support_instruction *state, lib_u32 esp, lib_u32 eax)
 {
     const x86_core_cpu_debug_register_patch registers = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX) |
@@ -46,8 +46,8 @@ lib_status test_board_instruction_seed(
     return x86_core_machine_debug_patch_registers(state->machine, &registers);
 }
 
-static lib_bool test_board_instruction_enter_protected(
-    test_board_instruction *state, const lib_u8 *gdt, lib_size gdt_bytes)
+static lib_bool nxvm_hardware_test_board_base_support_instruction_enter_protected(
+    nxvm_hardware_test_board_base_support_instruction *state, const lib_u8 *gdt, lib_size gdt_bytes)
 {
     static const lib_u8 pointer[] = {0x1fu, 0u, 0u, 0x03u, 0u, 0u};
     static const lib_u8 bootstrap[] = {
@@ -68,7 +68,7 @@ static lib_bool test_board_instruction_enter_protected(
         result.reason == X86_CORE_MACHINE_STOP_BUDGET && result.executed == 10u;
 }
 
-lib_bool test_board_instruction_prepare_far_load(test_board_instruction *state)
+lib_bool nxvm_hardware_test_board_base_support_instruction_prepare_far_load(nxvm_hardware_test_board_base_support_instruction *state)
 {
     static const lib_u8 gdt[] = {
         0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
@@ -77,12 +77,12 @@ lib_bool test_board_instruction_prepare_far_load(test_board_instruction *state)
         0xffu, 0xffu, 0u, 0x40u, 0u, 0x92u, 0u, 0u
     };
 
-    return test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386, state) &&
-        test_board_instruction_enter_protected(state, gdt, sizeof(gdt));
+    return nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386, state) &&
+        nxvm_hardware_test_board_base_support_instruction_enter_protected(state, gdt, sizeof(gdt));
 }
 
-lib_bool test_board_instruction_boot_protected(
-    test_board_instruction *state, lib_u8 limit_segment,
+lib_bool nxvm_hardware_test_board_base_support_instruction_boot_protected(
+    nxvm_hardware_test_board_base_support_instruction *state, lib_u8 limit_segment,
     lib_u16 limit, lib_bool expdown)
 {
     lib_u8 gdt[] = {
@@ -104,7 +104,7 @@ lib_bool test_board_instruction_boot_protected(
 
     /* Prepare the original invalid-stack precondition at the paused boundary.
      * Executing MOV SS with that ESP would fault before the tested instruction. */
-    if (!test_board_instruction_enter_protected(state, gdt, sizeof(gdt)))
+    if (!nxvm_hardware_test_board_base_support_instruction_enter_protected(state, gdt, sizeof(gdt)))
         return LIB_FALSE;
     gdt[descriptor] = (lib_u8)limit;
     gdt[descriptor + 1u] = (lib_u8)(limit >> 8);
@@ -114,7 +114,7 @@ lib_bool test_board_instruction_boot_protected(
         x86_core_machine_debug_patch_registers(state->machine, &segment) == LIB_STATUS_OK;
 }
 
-lib_bool test_board_instruction_segments_same(
+lib_bool nxvm_hardware_test_board_base_support_instruction_segments_same(
     const x86_core_cpu_debug_cpu_snapshot *before,
     const x86_core_cpu_debug_cpu_snapshot *after)
 {

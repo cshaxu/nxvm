@@ -1,17 +1,17 @@
 #include "lib/types/test_interface.h"
-#ifndef TEST_NXVM_EMULATOR_FDC_FIXTURE_H
-#define TEST_NXVM_EMULATOR_FDC_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_FDC_FIXTURE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_FDC_FIXTURE_H
 #include "nxvm-hardware/board-base/fdc.h"
 #include "fdc_values.h"
 
-static inline void test_fdc_port_write(x86_core_machine *machine,
+static inline void nxvm_hardware_test_board_base_fdc_port_write(x86_core_machine *machine,
     lib_u16 port, lib_u32 value)
 {
     if (x86_core_machine_bus_write(machine, port, value) != LIB_STATUS_OK)
         lib_test_assert(LIB_FALSE);
 }
 
-static inline lib_u32 test_fdc_port_read(x86_core_machine *machine, lib_u16 port)
+static inline lib_u32 nxvm_hardware_test_board_base_fdc_port_read(x86_core_machine *machine, lib_u16 port)
 {
     lib_u32 value;
     if (x86_core_machine_bus_read(machine, port, &value) != LIB_STATUS_OK)
@@ -19,7 +19,7 @@ static inline lib_u32 test_fdc_port_read(x86_core_machine *machine, lib_u16 port
     return value;
 }
 
-static inline lib_bool test_fdc_advance_due(nxvm_hardware_board_base_fdc *fdc)
+static inline lib_bool nxvm_hardware_test_board_base_fdc_advance_due(nxvm_hardware_board_base_fdc *fdc)
 {
     lib_u64 due;
     if (nxvm_hardware_board_base_fdc_next_due_tick(fdc, &due) != LIB_STATUS_OK) return LIB_FALSE;
@@ -27,7 +27,7 @@ static inline lib_bool test_fdc_advance_due(nxvm_hardware_board_base_fdc *fdc)
     return LIB_TRUE;
 }
 
-static inline lib_bool test_fdc_advance_ticks(nxvm_hardware_board_base_fdc *fdc, lib_u64 ticks)
+static inline lib_bool nxvm_hardware_test_board_base_fdc_advance_ticks(nxvm_hardware_board_base_fdc *fdc, lib_u64 ticks)
 {
     x86_fdc_observation observation;
     if (x86_fdc_capture(fdc->chip, &observation) != LIB_STATUS_OK ||
@@ -36,23 +36,23 @@ static inline lib_bool test_fdc_advance_ticks(nxvm_hardware_board_base_fdc *fdc,
     return LIB_TRUE;
 }
 
-static inline void test_fdc_advance(nxvm_hardware_board_base_fdc *fdc)
+static inline void nxvm_hardware_test_board_base_fdc_advance(nxvm_hardware_board_base_fdc *fdc)
 {
-    if (!test_fdc_advance_ticks(fdc, 1u)) lib_test_assert(LIB_FALSE);
+    if (!nxvm_hardware_test_board_base_fdc_advance_ticks(fdc, 1u)) lib_test_assert(LIB_FALSE);
 }
 
-static inline lib_bool test_fdc_finish_seeks(nxvm_hardware_board_base_fdc *fdc)
+static inline lib_bool nxvm_hardware_test_board_base_fdc_finish_seeks(nxvm_hardware_board_base_fdc *fdc)
 {
     /* Bound the fixture, not the chip: four recalibrations need at most
      * 4*77 step events. Other fixtures may use individual deadlines instead. */
     for (lib_u32 event = 0u; event < 1024u; ++event) {
         if ((x86_fdc_read_status(fdc->chip) & 0x0fu) == 0u) return LIB_TRUE;
-        if (!test_fdc_advance_due(fdc)) return LIB_FALSE;
+        if (!nxvm_hardware_test_board_base_fdc_advance_due(fdc)) return LIB_FALSE;
     }
     return LIB_FALSE;
 }
 
-static inline lib_bool test_fdc_finish_command_wait(nxvm_hardware_board_base_fdc *fdc)
+static inline lib_bool nxvm_hardware_test_board_base_fdc_finish_command_wait(nxvm_hardware_board_base_fdc *fdc)
 {
     /* One active load plus at most four retained unload deadlines. Do not
      * service data bytes: a ready RQM/DRQ ends this command-entry wait. */
@@ -69,7 +69,7 @@ static inline lib_bool test_fdc_finish_command_wait(nxvm_hardware_board_base_fdc
     return LIB_FALSE;
 }
 
-static inline lib_bool test_fdc_interrupt_matches(const nxvm_hardware_board_base_fdc *fdc,
+static inline lib_bool nxvm_hardware_test_board_base_fdc_interrupt_matches(const nxvm_hardware_board_base_fdc *fdc,
     lib_bool asserted)
 {
     x86_fdc_observation observation;

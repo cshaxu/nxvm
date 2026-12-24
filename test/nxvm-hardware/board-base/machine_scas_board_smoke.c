@@ -3,7 +3,7 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "pic_fixture.h"
-static lib_i32 scas_protected_case(lib_bool repeated)
+static lib_i32 nxvm_hardware_test_board_base_scas_protected_case(lib_bool repeated)
 {
     static const lib_u8 single[] = {0xaeu};
     static const lib_u8 rep[] = {0xf3u, 0xaeu};
@@ -15,7 +15,7 @@ static lib_i32 scas_protected_case(lib_bool repeated)
     x86_core_cpu_diagnostic diagnostic = {0};
     x86_core_machine_run_result result = {0};
     lib_u8 image[] = {repeated ? 0x10u : 1u, 1u};
-    lib_i32 failed = !test_cpu_board_limit_prepare_exact(&machine,
+    lib_i32 failed = !nxvm_hardware_test_board_base_cpu_board_limit_prepare_exact(&machine,
         code, bytes, LIB_TRUE, repeated ? 0x10u : 0x0fu);
 
     if (!failed) {
@@ -52,7 +52,7 @@ static lib_i32 scas_protected_case(lib_bool repeated)
     return !failed;
 }
 
-static lib_i32 scas_irq_case(lib_bool repeated)
+static lib_i32 nxvm_hardware_test_board_base_scas_irq_case(lib_bool repeated)
 {
     static const lib_u8 single[] = {0xaeu, 0x90u};
     static const lib_u8 rep[] = {0xf3u, 0xaeu, 0x90u};
@@ -104,8 +104,8 @@ static lib_i32 scas_irq_case(lib_bool repeated)
                 sizeof(halt)) != LIB_STATUS_OK;
     }
     if (!failed) {
-        test_pic_program_vector(board->shared_pic_master, 0x20u);
-        test_pic_bind_source(&irq, board->shared_pic_master,
+        nxvm_hardware_test_board_base_pic_program_vector(board->shared_pic_master, 0x20u);
+        nxvm_hardware_test_board_base_pic_bind_source(&irq, board->shared_pic_master,
             board->shared_pic_slave, 0u);
         nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed = x86_core_machine_run(machine,
@@ -123,10 +123,10 @@ static lib_i32 scas_irq_case(lib_bool repeated)
                 frame_ip != (repeated ? 0u : 1u) ||
                 after.edi != 0x21u ||
                 (repeated && after.ecx != 0x11220002u) ||
-                !(test_pic_read(board->shared_pic_master, 0x0bu) &
-                    VPIC_ISR_IRQ(0u)) ||
-                (test_pic_read(board->shared_pic_master, 0x0au) &
-                    VPIC_IRR_IRQ(0u));
+                !(nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu) &
+                    NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u)) ||
+                (nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au) &
+                    NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u));
     }
     x86_core_machine_destroy(machine);
     return !failed;
@@ -134,9 +134,9 @@ static lib_i32 scas_irq_case(lib_bool repeated)
 
 lib_i32 main(void)
 {
-    if (!scas_protected_case(LIB_FALSE) ||
-        !scas_protected_case(LIB_TRUE) ||
-        !scas_irq_case(LIB_FALSE) || !scas_irq_case(LIB_TRUE)) {
+    if (!nxvm_hardware_test_board_base_scas_protected_case(LIB_FALSE) ||
+        !nxvm_hardware_test_board_base_scas_protected_case(LIB_TRUE) ||
+        !nxvm_hardware_test_board_base_scas_irq_case(LIB_FALSE) || !nxvm_hardware_test_board_base_scas_irq_case(LIB_TRUE)) {
         lib_c_printf("SCAS board fault/IRQ failed\n");
         return 1;
     }

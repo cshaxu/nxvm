@@ -2,7 +2,7 @@
 #include "nxvm-hardware/board-base/floppy_interface.h"
 #include "nxvm-hardware/board-base/rom_validation_interface.h"
 
-static lib_i32 floppy_contract(void)
+static lib_i32 nxvm_hardware_test_board_base_floppy_contract(void)
 {
     static const lib_u32 sectors[] = {2880u, 2400u, 720u, 1440u};
     static const lib_u8 cmos[] = {0x40u, 0x20u, 0x10u, 0x30u};
@@ -41,7 +41,7 @@ static lib_i32 floppy_contract(void)
         nxvm_hardware_board_base_floppy_channel_get((nxvm_hardware_board_base_floppy_kind)4u).sample != LIB_NULL;
 }
 
-static lib_i32 option_rom_contract(void)
+static lib_i32 nxvm_hardware_test_board_base_option_rom_contract(void)
 {
     lib_u8 bytes[512] = {0x55u, 0xaau, 1u};
     if (!nxvm_hardware_board_base_byob_option_rom_is_valid(bytes, sizeof(bytes), sizeof(bytes))) return 1;
@@ -58,7 +58,7 @@ static lib_i32 option_rom_contract(void)
     return nxvm_hardware_board_base_byob_option_rom_is_valid(bytes, sizeof(bytes), sizeof(bytes));
 }
 
-static lib_i32 interleave_contract(void)
+static lib_i32 nxvm_hardware_test_board_base_interleave_contract(void)
 {
     static lib_u8 even[32768u], odd[32768u], image[65536u];
     const lib_size sizes[] = {1u, 16384u, 32768u};
@@ -87,5 +87,5 @@ static lib_i32 interleave_contract(void)
 
 lib_i32 main(void)
 {
-    return floppy_contract() || option_rom_contract() || interleave_contract();
+    return nxvm_hardware_test_board_base_floppy_contract() || nxvm_hardware_test_board_base_option_rom_contract() || nxvm_hardware_test_board_base_interleave_contract();
 }

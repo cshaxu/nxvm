@@ -5,30 +5,30 @@
 #include "nxvm-hardware/board-base/media_interface.h"
 #include "nxvm-hardware/chips/rtc146818/rtc146818_interface.h"
 
-typedef struct mantle_fixture {
+typedef struct nxvm_hardware_test_board_base_mantle_fixture {
     x86_rtc *rtc;
     nxvm_hardware_board_base_media_registry *media;
     lib_u8 media_byte;
-} mantle_fixture;
+} nxvm_hardware_test_board_base_mantle_fixture;
 
-static void fixture_reset(void *context)
+static void nxvm_hardware_test_board_base_fixture_reset(void *context)
 {
-    mantle_fixture *fixture = (mantle_fixture *)context;
+    nxvm_hardware_test_board_base_mantle_fixture *fixture = (nxvm_hardware_test_board_base_mantle_fixture *)context;
     if (fixture != LIB_NULL) x86_rtc_reset(fixture->rtc);
 }
 
-static void fixture_advance(void *context, lib_u64 elapsed_ticks)
+static void nxvm_hardware_test_board_base_fixture_advance(void *context, lib_u64 elapsed_ticks)
 {
-    mantle_fixture *fixture = (mantle_fixture *)context;
+    nxvm_hardware_test_board_base_mantle_fixture *fixture = (nxvm_hardware_test_board_base_mantle_fixture *)context;
     if (fixture != LIB_NULL) x86_rtc_advance(fixture->rtc, elapsed_ticks);
 }
 
-static const x86_core_machine_execution_provider fixture_execution_provider = {
-    fixture_reset,
-    fixture_advance
+static const x86_core_machine_execution_provider nxvm_hardware_test_board_base_fixture_execution_provider = {
+    nxvm_hardware_test_board_base_fixture_reset,
+    nxvm_hardware_test_board_base_fixture_advance
 };
 
-static nxvm_hardware_board_base_media_result fixture_media_query(void *context,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_fixture_media_query(void *context,
     nxvm_hardware_board_base_media_info *out_info)
 {
     if (context == LIB_NULL || out_info == LIB_NULL) {
@@ -41,7 +41,7 @@ static nxvm_hardware_board_base_media_result fixture_media_query(void *context,
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_hardware_board_base_media_result fixture_media_read(void *context,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_fixture_media_read(void *context,
     lib_u64 offset, void *buffer, lib_u32 byte_count)
 {
     if (context == LIB_NULL || buffer == LIB_NULL || offset != 0u || byte_count != 1u) {
@@ -51,9 +51,9 @@ static nxvm_hardware_board_base_media_result fixture_media_read(void *context,
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static const nxvm_hardware_board_base_media_provider fixture_media_provider = {
-    .query = fixture_media_query,
-    .read_bytes = fixture_media_read,
+static const nxvm_hardware_board_base_media_provider nxvm_hardware_test_board_base_fixture_media_provider = {
+    .query = nxvm_hardware_test_board_base_fixture_media_query,
+    .read_bytes = nxvm_hardware_test_board_base_fixture_media_read,
 };
 
 lib_i32 main(void)
@@ -73,7 +73,7 @@ lib_i32 main(void)
     nxvm_hardware_board_base_media_info media_info;
     nxvm_hardware_board_base_media_result media_result;
     x86_core_machine *machine = LIB_NULL;
-    mantle_fixture fixture = { 0 };
+    nxvm_hardware_test_board_base_mantle_fixture fixture = { 0 };
     lib_i32 failed = 0;
 
     fixture.media_byte = 0xa5u;
@@ -83,9 +83,9 @@ lib_i32 main(void)
             LIB_STATUS_OK) failed |= 0x01;
     if (!failed) {
         if (x86_core_machine_bind_execution_provider(machine,
-            &fixture_execution_provider, &fixture) != LIB_STATUS_OK) failed |= 0x02;
+            &nxvm_hardware_test_board_base_fixture_execution_provider, &fixture) != LIB_STATUS_OK) failed |= 0x02;
         if (!failed && nxvm_hardware_board_base_media_registry_bind(fixture.media, 1u,
-            &fixture.media_byte, &fixture_media_provider) != LIB_STATUS_OK) failed |= 0x04;
+            &fixture.media_byte, &nxvm_hardware_test_board_base_fixture_media_provider) != LIB_STATUS_OK) failed |= 0x04;
         if (!failed && nxvm_hardware_board_base_media_registry_freeze(fixture.media) != LIB_STATUS_OK) failed |= 0x08;
         if (!failed && x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK) failed |= 0x10;
         if (!failed && x86_core_machine_reset(machine) != LIB_STATUS_OK) failed |= 0x20;

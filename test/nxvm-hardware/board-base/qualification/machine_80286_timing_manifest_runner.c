@@ -12,12 +12,12 @@
 #include "call_gate_recipe.h"
 
 
-#define TIMING_80286_MANIFEST_VECTOR 0x30u
-#define TIMING_80286_MANIFEST_HANDLER 0x100u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_VECTOR 0x30u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_HANDLER 0x100u
 
 /* Load a real table register before observing the target instruction.
  * Preserve the current code and GPRs; setup time is never rewound. */
-static lib_i32 timing_80286_manifest_load_table(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_load_table(x86_core_machine *machine,
     lib_bool idt, lib_u32 base, lib_u16 limit)
 {
     x86_core_cpu_debug_cpu_snapshot before;
@@ -51,7 +51,7 @@ static lib_i32 timing_80286_manifest_load_table(x86_core_machine *machine,
     return 1;
 }
 
-static lib_i32 timing_80286_manifest_prepare_gate(test_protected_16_machine *state)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare_gate(nxvm_hardware_test_board_base_composition_support_protected_16_machine *state)
 {
     const x86_core_cpu_debug_register_patch seed = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX) |
@@ -74,71 +74,71 @@ static lib_i32 timing_80286_manifest_prepare_gate(test_protected_16_machine *sta
                 X86_CORE_CPU_DEBUG_EFLAGS_IF | X86_CORE_CPU_DEBUG_EFLAGS_TF
         }
     };
-    return test_protected_16_prepare(state, X86_CORE_CPU_PROFILE_80286) &&
-        test_protected_16_install_gate(state, TIMING_80286_MANIFEST_VECTOR,
-            TIMING_80286_MANIFEST_HANDLER, 8u, 6u, 0u, LIB_TRUE) &&
+    return NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_PREPARE(state, X86_CORE_CPU_PROFILE_80286) &&
+        nxvm_hardware_test_board_base_composition_support_protected_16_install_gate(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_VECTOR,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_HANDLER, 8u, 6u, 0u, LIB_TRUE) &&
         x86_core_machine_debug_patch_registers(state->machine, &seed) == LIB_STATUS_OK;
 }
 
-#define TIMING_80286_MANIFEST_RESET_LINEAR 0x00fffff0u
-#define TIMING_80286_MANIFEST_RESET_PHYSICAL 0x000ffff0u
-#define TIMING_80286_MANIFEST_WINDOW_BYTES 16u
-#define TIMING_80286_MANIFEST_STACK_LINEAR 0x00001000u
-#define TIMING_80286_MANIFEST_STACK_BYTES 16u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_RESET_LINEAR 0x00fffff0u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_RESET_PHYSICAL 0x000ffff0u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_WINDOW_BYTES 16u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR 0x00001000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_BYTES 16u
 
 /* Incremental real-observation runner for the I286 manifest.  A partial
  * recipe set must never write the final result document: the result verifier
  * accepts every observed canonical key. */
-typedef struct timing_80286_manifest_record {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record {
     const char *key_id;
     const char *profile;
     const char *level;
     const char *source_rule;
     const char *context;
-} timing_80286_manifest_record;
+} nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record;
 
-typedef struct timing_80286_manifest_capture {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture {
     x86_core_machine_retirement_observation observation;
     lib_u32 count;
-} timing_80286_manifest_capture;
+} nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture;
 
-typedef struct timing_80286_manifest_recipe {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe {
     const char *key_id;
     lib_u8 program[16];
     lib_size bytes;
     lib_u64 ticks;
     x86_core_cpu_retirement_timing_origin origin;
-} timing_80286_manifest_recipe;
+} nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe;
 
-typedef struct timing_80286_manifest_control_recipe {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_80286_manifest_control_recipe {
     const char *key_id;
     lib_u8 opcode;
     lib_u32 eflags;
     lib_u64 ticks;
-} timing_80286_manifest_control_recipe;
+} nxvm_hardware_test_board_base_qualification_timing_80286_manifest_control_recipe;
 
-typedef struct timing_80286_manifest_repeat_recipe {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_80286_manifest_repeat_recipe {
     const char *key_id;
     lib_u8 prefix;
     lib_u8 opcode;
     lib_u64 first_ticks;
     lib_u64 continuation_ticks;
     lib_u64 zero_ticks;
-} timing_80286_manifest_repeat_recipe;
+} nxvm_hardware_test_board_base_qualification_timing_80286_manifest_repeat_recipe;
 
-static const timing_80286_manifest_record timing_80286_manifest_records[] = {
+static const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[] = {
 #include "cpu_timing_manifest_metadata_catalog.inc"
 };
 static lib_i32 timing_80286_manifest_observed[
-    sizeof(timing_80286_manifest_records) / sizeof(timing_80286_manifest_records[0])];
+    sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) / sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0])];
 static x86_core_machine_retirement_observation timing_80286_manifest_results[
-    sizeof(timing_80286_manifest_records) / sizeof(timing_80286_manifest_records[0])];
-static lib_i32 timing_80286_manifest_current_index = -1;
-static lib_i32 timing_80286_manifest_base_index = -1;
-static lib_i32 timing_80286_manifest_flags_active = 0;
-static lib_u32 timing_80286_manifest_eflags;
+    sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) / sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0])];
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_current_index = -1;
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_base_index = -1;
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_flags_active = 0;
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_eflags;
 
-static lib_status timing_80286_manifest_port_read(void *owner,
+static lib_status nxvm_hardware_test_board_base_qualification_timing_80286_manifest_port_read(void *owner,
     lib_u16 port, lib_u64 tick,
     lib_u32 *out_value)
 {
@@ -149,7 +149,7 @@ static lib_status timing_80286_manifest_port_read(void *owner,
     return LIB_STATUS_OK;
 }
 
-static lib_status timing_80286_manifest_port_write(void *owner,
+static lib_status nxvm_hardware_test_board_base_qualification_timing_80286_manifest_port_write(void *owner,
     lib_u16 port, lib_u8 access_bytes, lib_u32 value)
 {
     (void)access_bytes;
@@ -158,14 +158,14 @@ static lib_status timing_80286_manifest_port_write(void *owner,
         LIB_STATUS_INVALID_ARGUMENT;
 }
 
-static const x86_core_machine_port_provider timing_80286_manifest_ports = {
-    timing_80286_manifest_port_read, timing_80286_manifest_port_write
+static const x86_core_machine_port_provider nxvm_hardware_test_board_base_qualification_timing_80286_manifest_ports = {
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_port_read, nxvm_hardware_test_board_base_qualification_timing_80286_manifest_port_write
 };
 
-static lib_i32 timing_80286_manifest_key_has_prefix(const char *key,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(const char *key,
     const char *prefix);
 
-static lib_i32 timing_80286_manifest_is_dx_port(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_dx_port(const char *key_id)
 {
     return key_id != LIB_NULL && (lib_text_compare(key_id, "I286-IN-DX-B") == 0 ||
         lib_text_compare(key_id, "I286-IN-DX-W") == 0 ||
@@ -173,7 +173,7 @@ static lib_i32 timing_80286_manifest_is_dx_port(const char *key_id)
         lib_text_compare(key_id, "I286-OUT-DX-W") == 0);
 }
 
-static lib_i32 timing_80286_manifest_is_interrupt(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_interrupt(const char *key_id)
 {
     static const char *const keys[] = {
         "I286-INT3-REAL-NEXT-BYTE-1", "I286-INT3-REAL-NEXT-BYTE-2",
@@ -186,7 +186,7 @@ static lib_i32 timing_80286_manifest_is_interrupt(const char *key_id)
     lib_size index;
 
     if (key_id == LIB_NULL) return 0;
-    if (timing_80286_manifest_key_has_prefix(key_id, "I286-INTO-TAKEN")) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key_id, "I286-INTO-TAKEN")) {
         return 1;
     }
     for (index = 0u; index < sizeof(keys) / sizeof(keys[0]); ++index) {
@@ -195,7 +195,7 @@ static lib_i32 timing_80286_manifest_is_interrupt(const char *key_id)
     return 0;
 }
 
-static lib_i32 timing_80286_manifest_uses_stack(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_uses_stack(const char *key_id)
 {
     static const char *const stack_keys[] = {
         "I286-CALL-NEAR-DIRECT-NEXT-BYTE-1", "I286-CALL-NEAR-RM-SEGMENT",
@@ -225,14 +225,14 @@ static lib_i32 timing_80286_manifest_uses_stack(const char *key_id)
     return 0;
 }
 
-static lib_i32 timing_80286_manifest_uses_far_target(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_uses_far_target(const char *key_id)
 {
     return key_id != LIB_NULL && (lib_text_compare(key_id,
         "I286-JMP-FAR-REAL-NEXT-BYTE-2") == 0 || lib_text_compare(key_id,
         "I286-RET-NEAR-NEXT-BYTE-1") == 0);
 }
 
-static lib_i32 timing_80286_manifest_is_ret_near_next_byte(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_ret_near_next_byte(const char *key_id)
 {
     static const char *const keys[] = {
         "I286-RET-NEAR-NEXT-BYTE-1", "I286-RET-NEAR-NEXT-BYTE-2",
@@ -248,12 +248,12 @@ static lib_i32 timing_80286_manifest_is_ret_near_next_byte(const char *key_id)
     return 0;
 }
 
-static lib_i32 timing_80286_manifest_is_bound(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_bound(const char *key_id)
 {
     return key_id != LIB_NULL && lib_text_compare(key_id, "I286-BOUND") == 0;
 }
 
-static lib_i32 timing_80286_manifest_uses_odd_memory_operand(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_uses_odd_memory_operand(const char *key_id)
 {
     static const char *const keys[] = {
         "I286-MUL-M16-ODD-WORD", "I286-IMUL-M16-ODD-WORD",
@@ -287,7 +287,7 @@ static lib_i32 timing_80286_manifest_uses_odd_memory_operand(const char *key_id)
     return 0;
 }
 
-static lib_u16 timing_80286_manifest_control_cx(const char *key_id)
+static lib_u16 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_control_cx(const char *key_id)
 {
     if (key_id == LIB_NULL) return 2u;
     if (lib_text_compare(key_id, "I286-JCXZ-TAKEN") == 0) return 0u;
@@ -297,7 +297,7 @@ static lib_u16 timing_80286_manifest_control_cx(const char *key_id)
 }
 
 static x86_core_cpu_retirement_timing_origin
-timing_80286_manifest_control_origin(lib_u8 opcode)
+nxvm_hardware_test_board_base_qualification_timing_80286_manifest_control_origin(lib_u8 opcode)
 {
     if (opcode >= 0x70u && opcode <= 0x7fu) {
         return X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY;
@@ -307,78 +307,78 @@ timing_80286_manifest_control_origin(lib_u8 opcode)
         X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_80286_FALLBACK;
 }
 
-static lib_i32 timing_80286_manifest_is_i286(
-    const timing_80286_manifest_record *record)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record)
 {
     return record != LIB_NULL && record->key_id[0] == 'I' &&
         record->key_id[1] == '2' && record->key_id[2] == '8' &&
         record->key_id[3] == '6' && record->key_id[4] == '-';
 }
 
-static const timing_80286_manifest_record *timing_80286_manifest_find(
+static const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(
     const char *key_id)
 {
     lib_size index;
 
-    timing_80286_manifest_current_index = -1;
-    timing_80286_manifest_base_index = -1;
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (lib_text_compare(timing_80286_manifest_records[index].key_id, key_id) == 0) {
-            timing_80286_manifest_current_index = (lib_i32)index;
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_current_index = -1;
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_base_index = -1;
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (lib_text_compare(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index].key_id, key_id) == 0) {
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_current_index = (lib_i32)index;
             break;
         }
     }
-    if (timing_80286_manifest_current_index < 0) return LIB_NULL;
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        const char *base = timing_80286_manifest_records[index].key_id;
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_current_index < 0) return LIB_NULL;
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        const char *base = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index].key_id;
         lib_size length = 0u;
 
         while (base[length] != '\0' && key_id[length] == base[length]) ++length;
         if (base[length] == '\0' && lib_text_compare(key_id + length,
                 "-NEXT-BYTE-1") == 0) {
-            timing_80286_manifest_base_index = (lib_i32)index;
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_base_index = (lib_i32)index;
             break;
         }
     }
-    return &timing_80286_manifest_records[timing_80286_manifest_current_index];
+    return &nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[nxvm_hardware_test_board_base_qualification_timing_80286_manifest_current_index];
 }
 
-static void timing_80286_manifest_capture_retirement(void *opaque,
+static void nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture_retirement(void *opaque,
     const x86_core_machine_retirement_observation *observation)
 {
-    timing_80286_manifest_capture *capture =
-        (timing_80286_manifest_capture *)opaque;
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture *capture =
+        (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture *)opaque;
 
     if (capture == LIB_NULL || observation == LIB_NULL) return;
     if (capture->count == 0u) capture->observation = *observation;
-    if (timing_80286_manifest_current_index >= 0 &&
-        !timing_80286_manifest_observed[timing_80286_manifest_current_index]) {
-        timing_80286_manifest_results[timing_80286_manifest_current_index] =
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_current_index >= 0 &&
+        !timing_80286_manifest_observed[nxvm_hardware_test_board_base_qualification_timing_80286_manifest_current_index]) {
+        timing_80286_manifest_results[nxvm_hardware_test_board_base_qualification_timing_80286_manifest_current_index] =
             *observation;
-        timing_80286_manifest_observed[timing_80286_manifest_current_index] = 1;
+        timing_80286_manifest_observed[nxvm_hardware_test_board_base_qualification_timing_80286_manifest_current_index] = 1;
     }
-    if (timing_80286_manifest_base_index >= 0 &&
-        !timing_80286_manifest_observed[timing_80286_manifest_base_index]) {
-        timing_80286_manifest_results[timing_80286_manifest_base_index] =
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_base_index >= 0 &&
+        !timing_80286_manifest_observed[nxvm_hardware_test_board_base_qualification_timing_80286_manifest_base_index]) {
+        timing_80286_manifest_results[nxvm_hardware_test_board_base_qualification_timing_80286_manifest_base_index] =
             *observation;
-        timing_80286_manifest_observed[timing_80286_manifest_base_index] = 1;
+        timing_80286_manifest_observed[nxvm_hardware_test_board_base_qualification_timing_80286_manifest_base_index] = 1;
     }
-    timing_80286_manifest_current_index = -1;
-    timing_80286_manifest_base_index = -1;
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_current_index = -1;
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_base_index = -1;
     ++capture->count;
 }
 
-static lib_i32 timing_80286_manifest_results_complete(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_results_complete(void)
 {
     lib_size index;
     lib_size observed = 0u;
     lib_size expected = 0u;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (!timing_80286_manifest_is_i286(&timing_80286_manifest_records[index])) {
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (!nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index])) {
             continue;
         }
         ++expected;
@@ -388,14 +388,14 @@ static lib_i32 timing_80286_manifest_results_complete(void)
     return expected != 0u && observed == expected;
 }
 
-static lib_u32 timing_80286_manifest_observed_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_observed_count(void)
 {
     lib_size index;
     lib_u32 observed = 0u;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (timing_80286_manifest_is_i286(&timing_80286_manifest_records[index]) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index]) &&
             timing_80286_manifest_observed[index]) {
             ++observed;
         }
@@ -403,21 +403,21 @@ static lib_u32 timing_80286_manifest_observed_count(void)
     return observed;
 }
 
-static lib_u32 timing_80286_manifest_expected_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_expected_count(void)
 {
     lib_size index;
     lib_u32 expected = 0u;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (timing_80286_manifest_is_i286(&timing_80286_manifest_records[index])) {
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index])) {
             ++expected;
         }
     }
     return expected;
 }
 
-static lib_i32 timing_80286_manifest_key_has_prefix(const char *key,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(const char *key,
     const char *prefix)
 {
     lib_size index;
@@ -429,57 +429,57 @@ static lib_i32 timing_80286_manifest_key_has_prefix(const char *key,
     return 1;
 }
 
-static lib_i32 timing_80286_manifest_key_has_token(const char *key,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(const char *key,
     const char *token)
 {
     lib_size key_index;
 
     if (key == LIB_NULL || token == LIB_NULL || token[0] == '\0') return 0;
     for (key_index = 0u; key[key_index] != '\0'; ++key_index) {
-        if (timing_80286_manifest_key_has_prefix(key + key_index, token)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key + key_index, token)) return 1;
     }
     return 0;
 }
 
 /* Kept byte-for-byte aligned with the S1 partition's later-S boundaries. */
-static lib_i32 timing_80286_manifest_is_s3(
-    const timing_80286_manifest_record *record)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s3(
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record)
 {
     const char *key = record != LIB_NULL ? record->key_id : LIB_NULL;
 
-    if (!timing_80286_manifest_is_i286(record)) return 0;
-    if (timing_80286_manifest_key_has_prefix(key, "I286-STRING-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-REP-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-JCC-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-JCXZ-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-LOOP") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-INTO-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-CALL-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-RET-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-JMP-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-INT3-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-INT-IMM-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-INT-PM-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-INT-TASK") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-MOV-SREG-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-LEA-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-LDS-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-LES-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-SYSTEM-") ||
-        timing_80286_manifest_key_has_prefix(key, "I286-STACK-POP-SEG-")) {
+    if (!nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(record)) return 0;
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-STRING-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-REP-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-JCC-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-JCXZ-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-LOOP") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-INTO-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-CALL-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-RET-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-JMP-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-INT3-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-INT-IMM-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-INT-PM-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-INT-TASK") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-MOV-SREG-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-LEA-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-LDS-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-LES-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-SYSTEM-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-STACK-POP-SEG-")) {
         return 0;
     }
     return 1;
 }
 
-static lib_u32 timing_80286_manifest_s3_observed_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s3_observed_count(void)
 {
     lib_size index;
     lib_u32 observed = 0u;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (timing_80286_manifest_is_s3(&timing_80286_manifest_records[index]) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s3(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index]) &&
             timing_80286_manifest_observed[index]) {
             ++observed;
         }
@@ -487,114 +487,114 @@ static lib_u32 timing_80286_manifest_s3_observed_count(void)
     return observed;
 }
 
-static lib_u32 timing_80286_manifest_s3_expected_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s3_expected_count(void)
 {
     lib_size index;
     lib_u32 expected = 0u;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (timing_80286_manifest_is_s3(&timing_80286_manifest_records[index])) {
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s3(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index])) {
             ++expected;
         }
     }
     return expected;
 }
 
-static lib_i32 timing_80286_manifest_s3_results_complete(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s3_results_complete(void)
 {
     lib_size index;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        const timing_80286_manifest_record *record =
-            &timing_80286_manifest_records[index];
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record =
+            &nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index];
         const x86_core_machine_retirement_observation *observation =
             &timing_80286_manifest_results[index];
         lib_u32 required_inputs = 0u;
 
-        if (!timing_80286_manifest_is_s3(record)) continue;
+        if (!nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s3(record)) continue;
         if (!timing_80286_manifest_observed[index] ||
             observation->timing_disposition !=
                 X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED) return 0;
-        if (timing_80286_manifest_key_has_token(record->key_id, "-LOCK")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(record->key_id, "-LOCK")) {
             required_inputs |= X86_CORE_CPU_TIMING_INPUT_LOCK;
         }
-        if (timing_80286_manifest_key_has_token(record->key_id, "-SEGMENT")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(record->key_id, "-SEGMENT")) {
             required_inputs |= X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE;
         }
-        if (timing_80286_manifest_key_has_token(record->key_id, "-EA-BID")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(record->key_id, "-EA-BID")) {
             required_inputs |= X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS;
         }
-        if (timing_80286_manifest_key_has_token(record->key_id, "-ODD-WORD")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(record->key_id, "-ODD-WORD")) {
             required_inputs |= X86_CORE_CPU_TIMING_INPUT_ODD_WORD;
         }
         if ((observation->formula_inputs & required_inputs) != required_inputs) {
             return 0;
         }
     }
-    return timing_80286_manifest_s3_observed_count() ==
-        timing_80286_manifest_s3_expected_count();
+    return nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s3_observed_count() ==
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s3_expected_count();
 }
 
-static lib_i32 timing_80286_manifest_is_s4(
-    const timing_80286_manifest_record *record)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s4(
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record)
 {
     const char *key = record != LIB_NULL ? record->key_id : LIB_NULL;
 
-    return timing_80286_manifest_is_i286(record) &&
-        (timing_80286_manifest_key_has_prefix(key, "I286-STRING-") ||
-         timing_80286_manifest_key_has_prefix(key, "I286-REP-"));
+    return nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(record) &&
+        (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-STRING-") ||
+         nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-REP-"));
 }
 
-static lib_i32 timing_80286_manifest_is_s5(
-    const timing_80286_manifest_record *record)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s5(
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record)
 {
     const char *key = record != LIB_NULL ? record->key_id : LIB_NULL;
 
-    return timing_80286_manifest_is_i286(record) &&
-        (timing_80286_manifest_key_has_prefix(key, "I286-JCC-") ||
-         timing_80286_manifest_key_has_prefix(key, "I286-JCXZ-") ||
-         timing_80286_manifest_key_has_prefix(key, "I286-LOOP") ||
-         timing_80286_manifest_key_has_prefix(key, "I286-INTO-"));
+    return nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(record) &&
+        (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-JCC-") ||
+         nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-JCXZ-") ||
+         nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-LOOP") ||
+         nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-INTO-"));
 }
 
-static lib_i32 timing_80286_manifest_is_s6(
-    const timing_80286_manifest_record *record)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s6(
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record)
 {
     const char *key = record != LIB_NULL ? record->key_id : LIB_NULL;
 
-    return timing_80286_manifest_is_i286(record) &&
-        (timing_80286_manifest_key_has_prefix(key, "I286-CALL-") ||
-         timing_80286_manifest_key_has_prefix(key, "I286-RET-") ||
-         timing_80286_manifest_key_has_prefix(key, "I286-JMP-") ||
-         timing_80286_manifest_key_has_prefix(key, "I286-INT3-") ||
-         timing_80286_manifest_key_has_prefix(key, "I286-INT-IMM-") ||
-         timing_80286_manifest_key_has_prefix(key, "I286-INT-PM-") ||
-         timing_80286_manifest_key_has_prefix(key, "I286-INT-TASK"));
+    return nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(record) &&
+        (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-CALL-") ||
+         nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-RET-") ||
+         nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-JMP-") ||
+         nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-INT3-") ||
+         nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-INT-IMM-") ||
+         nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-INT-PM-") ||
+         nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(key, "I286-INT-TASK"));
 }
 
 /* S1 assigns every remaining 80286 manifest record to S7.  Expressing this
  * as the disjoint complement keeps the executable partition tied to the
  * earlier S3--S6 ownership predicates. */
-static lib_i32 timing_80286_manifest_is_s7(
-    const timing_80286_manifest_record *record)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s7(
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record)
 {
-    return timing_80286_manifest_is_i286(record) &&
-        !timing_80286_manifest_is_s3(record) &&
-        !timing_80286_manifest_is_s4(record) &&
-        !timing_80286_manifest_is_s5(record) &&
-        !timing_80286_manifest_is_s6(record);
+    return nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(record) &&
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s3(record) &&
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s4(record) &&
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s5(record) &&
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s6(record);
 }
 
-static lib_u32 timing_80286_manifest_s5_observed_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s5_observed_count(void)
 {
     lib_size index;
     lib_u32 observed = 0u;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (timing_80286_manifest_is_s5(&timing_80286_manifest_records[index]) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s5(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index]) &&
             timing_80286_manifest_observed[index]) {
             ++observed;
         }
@@ -602,14 +602,14 @@ static lib_u32 timing_80286_manifest_s5_observed_count(void)
     return observed;
 }
 
-static lib_u32 timing_80286_manifest_s6_observed_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s6_observed_count(void)
 {
     lib_size index;
     lib_u32 observed = 0u;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (timing_80286_manifest_is_s6(&timing_80286_manifest_records[index]) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s6(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index]) &&
             timing_80286_manifest_observed[index]) {
             ++observed;
         }
@@ -617,14 +617,14 @@ static lib_u32 timing_80286_manifest_s6_observed_count(void)
     return observed;
 }
 
-static lib_u32 timing_80286_manifest_s7_observed_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s7_observed_count(void)
 {
     lib_size index;
     lib_u32 observed = 0u;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (timing_80286_manifest_is_s7(&timing_80286_manifest_records[index]) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s7(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index]) &&
             timing_80286_manifest_observed[index]) {
             ++observed;
         }
@@ -632,42 +632,42 @@ static lib_u32 timing_80286_manifest_s7_observed_count(void)
     return observed;
 }
 
-static lib_u32 timing_80286_manifest_s5_expected_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s5_expected_count(void)
 {
     lib_size index;
     lib_u32 expected = 0u;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (timing_80286_manifest_is_s5(&timing_80286_manifest_records[index])) {
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s5(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index])) {
             ++expected;
         }
     }
     return expected;
 }
 
-static lib_i32 timing_80286_manifest_s5_results_complete(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s5_results_complete(void)
 {
     lib_size index;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        const timing_80286_manifest_record *record =
-            &timing_80286_manifest_records[index];
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record =
+            &nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index];
         const x86_core_machine_retirement_observation *observation =
             &timing_80286_manifest_results[index];
         x86_core_cpu_retirement_timing_origin origin;
         lib_u32 required_inputs = 0u;
 
-        if (!timing_80286_manifest_is_s5(record)) continue;
-        origin = timing_80286_manifest_key_has_prefix(record->key_id,
+        if (!nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s5(record)) continue;
+        origin = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(record->key_id,
             "I286-JCC-") ? X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY :
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK;
         if (!timing_80286_manifest_observed[index] ||
             observation->timing_origin != origin ||
             observation->timing_disposition !=
                 X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED) return 0;
-        if (timing_80286_manifest_key_has_token(record->key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(record->key_id,
                 "-NEXT-BYTE")) {
             required_inputs |= X86_CORE_CPU_TIMING_INPUT_CONTROL;
         }
@@ -675,89 +675,89 @@ static lib_i32 timing_80286_manifest_s5_results_complete(void)
             return 0;
         }
     }
-    return timing_80286_manifest_s5_observed_count() ==
-        timing_80286_manifest_s5_expected_count();
+    return nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s5_observed_count() ==
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s5_expected_count();
 }
 
-static lib_u32 timing_80286_manifest_s6_expected_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s6_expected_count(void)
 {
     lib_size index;
     lib_u32 expected = 0u;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (timing_80286_manifest_is_s6(&timing_80286_manifest_records[index])) {
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s6(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index])) {
             ++expected;
         }
     }
     return expected;
 }
 
-static lib_u32 timing_80286_manifest_s7_expected_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s7_expected_count(void)
 {
     lib_size index;
     lib_u32 expected = 0u;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (timing_80286_manifest_is_s7(&timing_80286_manifest_records[index])) {
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s7(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index])) {
             ++expected;
         }
     }
     return expected;
 }
 
-static lib_i32 timing_80286_manifest_s6_results_complete(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s6_results_complete(void)
 {
     lib_size index;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        const timing_80286_manifest_record *record =
-            &timing_80286_manifest_records[index];
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record =
+            &nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index];
         const x86_core_machine_retirement_observation *observation =
             &timing_80286_manifest_results[index];
         lib_u32 required_inputs = 0u;
 
-        if (!timing_80286_manifest_is_s6(record)) continue;
+        if (!nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s6(record)) continue;
         if (!timing_80286_manifest_observed[index] ||
             observation->timing_origin !=
                 X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
             observation->timing_disposition !=
                 X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED) return 0;
-        if (timing_80286_manifest_key_has_token(record->key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(record->key_id,
                 "-NEXT-BYTE")) {
             required_inputs |= X86_CORE_CPU_TIMING_INPUT_CONTROL;
         }
-        if (timing_80286_manifest_key_has_token(record->key_id, "-EA-BID")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(record->key_id, "-EA-BID")) {
             required_inputs |= X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS;
         }
-        if (timing_80286_manifest_key_has_token(record->key_id, "-SEGMENT")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(record->key_id, "-SEGMENT")) {
             required_inputs |= X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE;
         }
         if ((observation->formula_inputs & required_inputs) != required_inputs) {
             return 0;
         }
     }
-    return timing_80286_manifest_s6_observed_count() ==
-        timing_80286_manifest_s6_expected_count();
+    return nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s6_observed_count() ==
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s6_expected_count();
 }
 
-static lib_i32 timing_80286_manifest_s7_results_complete(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s7_results_complete(void)
 {
     lib_size index;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        const timing_80286_manifest_record *record =
-            &timing_80286_manifest_records[index];
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record =
+            &nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index];
         const x86_core_machine_retirement_observation *observation =
             &timing_80286_manifest_results[index];
         x86_core_cpu_retirement_timing_origin origin;
         lib_u32 required_inputs = 0u;
 
-        if (!timing_80286_manifest_is_s7(record)) continue;
-        origin = timing_80286_manifest_key_has_prefix(record->key_id,
+        if (!nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s7(record)) continue;
+        origin = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(record->key_id,
             "I286-STACK-POP-SEG-") ?
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK :
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY;
@@ -765,31 +765,31 @@ static lib_i32 timing_80286_manifest_s7_results_complete(void)
             observation->timing_origin != origin ||
             observation->timing_disposition !=
                 X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED) return 0;
-        if (timing_80286_manifest_key_has_token(record->key_id, "-EA-BID")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(record->key_id, "-EA-BID")) {
             required_inputs |= X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS;
         }
-        if (timing_80286_manifest_key_has_token(record->key_id, "-SEGMENT")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(record->key_id, "-SEGMENT")) {
             required_inputs |= X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE;
         }
-        if (timing_80286_manifest_key_has_token(record->key_id, "-ODD-WORD")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(record->key_id, "-ODD-WORD")) {
             required_inputs |= X86_CORE_CPU_TIMING_INPUT_ODD_WORD;
         }
         if ((observation->formula_inputs & required_inputs) != required_inputs) {
             return 0;
         }
     }
-    return timing_80286_manifest_s7_observed_count() ==
-        timing_80286_manifest_s7_expected_count();
+    return nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s7_observed_count() ==
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s7_expected_count();
 }
 
-static lib_u32 timing_80286_manifest_s4_observed_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s4_observed_count(void)
 {
     lib_size index;
     lib_u32 observed = 0u;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (timing_80286_manifest_is_s4(&timing_80286_manifest_records[index]) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s4(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index]) &&
             timing_80286_manifest_observed[index]) {
             ++observed;
         }
@@ -797,44 +797,44 @@ static lib_u32 timing_80286_manifest_s4_observed_count(void)
     return observed;
 }
 
-static lib_u32 timing_80286_manifest_s4_expected_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s4_expected_count(void)
 {
     lib_size index;
     lib_u32 expected = 0u;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        if (timing_80286_manifest_is_s4(&timing_80286_manifest_records[index])) {
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s4(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index])) {
             ++expected;
         }
     }
     return expected;
 }
 
-static lib_i32 timing_80286_manifest_s4_results_complete(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s4_results_complete(void)
 {
     lib_size index;
 
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        const timing_80286_manifest_record *record =
-            &timing_80286_manifest_records[index];
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record =
+            &nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index];
         const x86_core_machine_retirement_observation *observation =
             &timing_80286_manifest_results[index];
         lib_u32 required_inputs = 0u;
 
-        if (!timing_80286_manifest_is_s4(record)) continue;
+        if (!nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s4(record)) continue;
         if (!timing_80286_manifest_observed[index] ||
             observation->timing_origin !=
                 X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO ||
             observation->timing_disposition !=
                 X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED) return 0;
-        if (timing_80286_manifest_key_has_prefix(record->key_id, "I286-REP-")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_prefix(record->key_id, "I286-REP-")) {
             required_inputs |= X86_CORE_CPU_TIMING_INPUT_REPEAT |
                 X86_CORE_CPU_TIMING_INPUT_REPEAT_PHASE;
         }
-        if (timing_80286_manifest_key_has_token(record->key_id, "-ODD-WORD") &&
-            !timing_80286_manifest_key_has_token(record->key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(record->key_id, "-ODD-WORD") &&
+            !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(record->key_id,
                 "-REP-PHASE-ZERO")) {
             required_inputs |= X86_CORE_CPU_TIMING_INPUT_ODD_WORD;
         }
@@ -842,14 +842,14 @@ static lib_i32 timing_80286_manifest_s4_results_complete(void)
             return 0;
         }
     }
-    return timing_80286_manifest_s4_observed_count() ==
-        timing_80286_manifest_s4_expected_count();
+    return nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s4_observed_count() ==
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s4_expected_count();
 }
 
 /* This writer is intentionally unavailable to a partial or pre-S8 runner.
  * S3--S7 may add real recipes, but only the final closure packet can publish
  * the all-key artifact after every canonical record was observed. */
-static lib_i32 timing_80286_manifest_write_results(const char *path,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_results(const char *path,
     lib_i32 final_results_authorized)
 {
     lib_c_file *file;
@@ -858,7 +858,7 @@ static lib_i32 timing_80286_manifest_write_results(const char *path,
     lib_i32 failed;
 
     if (path == LIB_NULL || !final_results_authorized ||
-        !timing_80286_manifest_results_complete()) return 1;
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_results_complete()) return 1;
     file = lib_c_fopen(path, "wb");
     if (file == LIB_NULL) return 1;
     if (lib_c_fprintf(file, "{\n  \"schema\": \"nxvm.cpu-timing-results.v1\",\n"
@@ -866,14 +866,14 @@ static lib_i32 timing_80286_manifest_write_results(const char *path,
         lib_c_fclose(file);
         return 1;
     }
-    for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-            sizeof(timing_80286_manifest_records[0]); ++index) {
-        const timing_80286_manifest_record *record =
-            &timing_80286_manifest_records[index];
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+        const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record =
+            &nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index];
         const x86_core_machine_retirement_observation *observation =
             &timing_80286_manifest_results[index];
 
-        if (!timing_80286_manifest_is_i286(record)) continue;
+        if (!nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(record)) continue;
         if ((written != 0u && lib_c_fprintf(file, ",\n") < 0) ||
             lib_c_fprintf(file, "    {\"key_id\":\"%s\","
                 "\"profile\":\"%s\",\"level\":\"%s\","
@@ -896,19 +896,19 @@ static lib_i32 timing_80286_manifest_write_results(const char *path,
     failed = lib_c_fprintf(file, "\n  ]\n}\n") < 0;
     if (lib_c_fclose(file) != 0) failed = 1;
     if (failed) return 1;
-    return written == timing_80286_manifest_expected_count() ? 0 : 1;
+    return written == nxvm_hardware_test_board_base_qualification_timing_80286_manifest_expected_count() ? 0 : 1;
 }
 
-static void timing_80286_manifest_execution_reset(void *opaque)
+static void nxvm_hardware_test_board_base_qualification_timing_80286_manifest_execution_reset(void *opaque)
 {
     (void)opaque;
 }
 
-static const x86_core_machine_execution_provider timing_80286_manifest_execution = {
-    timing_80286_manifest_execution_reset, LIB_NULL
+static const x86_core_machine_execution_provider nxvm_hardware_test_board_base_qualification_timing_80286_manifest_execution = {
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_execution_reset, LIB_NULL
 };
 
-static lib_status timing_80286_manifest_copy_ds_to_es(x86_core_machine *machine)
+static lib_status nxvm_hardware_test_board_base_qualification_timing_80286_manifest_copy_ds_to_es(x86_core_machine *machine)
 {
     lib_u32 selector;
     const lib_status status = x86_core_machine_debug_read_register(machine,
@@ -919,7 +919,7 @@ static lib_status timing_80286_manifest_copy_ds_to_es(x86_core_machine *machine)
             selector);
 }
 
-static lib_status timing_80286_manifest_write_word(x86_core_machine *machine,
+static lib_status nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(x86_core_machine *machine,
     x86_core_cpu_debug_register register_id, lib_u16 value)
 {
     lib_u32 previous;
@@ -931,8 +931,8 @@ static lib_status timing_80286_manifest_write_word(x86_core_machine *machine,
             (previous & 0xffff0000u) | value);
 }
 
-static lib_i32 timing_80286_manifest_prepare(x86_core_machine **out_machine,
-    timing_80286_manifest_capture *capture,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(x86_core_machine **out_machine,
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture *capture,
     const char *key_id, const lib_u8 *program, lib_size bytes)
 {
     const nxvm_hardware_board_base_config config = {
@@ -941,7 +941,7 @@ static lib_i32 timing_80286_manifest_prepare(x86_core_machine **out_machine,
         .instruction_timing = { 29u, 7u, 31u, 37u, 41u, 43u }
     };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80286_manifest_capture_retirement, capture
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture_retirement, capture
     };
     x86_core_machine *machine = LIB_NULL;
     lib_status status;
@@ -953,24 +953,24 @@ static lib_i32 timing_80286_manifest_prepare(x86_core_machine **out_machine,
     if (status == LIB_STATUS_OK && machine == LIB_NULL)
         status = LIB_STATUS_INVALID_ARGUMENT;
     if (status == LIB_STATUS_OK) status =
-        test_nxvm_machine_fixture_register_reset_mapping(machine,
-            TIMING_80286_MANIFEST_RESET_LINEAR,
-            TIMING_80286_MANIFEST_RESET_PHYSICAL,
-            TIMING_80286_MANIFEST_WINDOW_BYTES);
+        nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_RESET_LINEAR,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_RESET_PHYSICAL,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_WINDOW_BYTES);
     if (status == LIB_STATUS_OK) status = x86_core_machine_install_port_provider(
-        machine, 0x00e0u, 0x00e0u, &timing_80286_manifest_ports, LIB_NULL);
+        machine, 0x00e0u, 0x00e0u, &nxvm_hardware_test_board_base_qualification_timing_80286_manifest_ports, LIB_NULL);
     if (status == LIB_STATUS_OK) status = x86_core_machine_bind_execution_provider(
-        machine, &timing_80286_manifest_execution, LIB_NULL);
+        machine, &nxvm_hardware_test_board_base_qualification_timing_80286_manifest_execution, LIB_NULL);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(machine);
     if (status == LIB_STATUS_OK) status = x86_core_machine_reset(machine);
     if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine,
-        TIMING_80286_MANIFEST_RESET_PHYSICAL, program, bytes);
-    if (status == LIB_STATUS_OK && timing_80286_manifest_is_interrupt(key_id)) {
+        NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_RESET_PHYSICAL, program, bytes);
+    if (status == LIB_STATUS_OK && nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_interrupt(key_id)) {
         const lib_u16 handler[] = { 0xfff5u, 0xf000u };
         const lib_u8 handler_code[] = { 0x00u, 0xc0u };
 
-        if (status == LIB_STATUS_OK) status = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, TIMING_80286_MANIFEST_STACK_LINEAR +
-            TIMING_80286_MANIFEST_STACK_BYTES);
+        if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR +
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_BYTES);
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 3u * 4u, handler,
             sizeof(handler));
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine,
@@ -988,40 +988,40 @@ static lib_i32 timing_80286_manifest_prepare(x86_core_machine **out_machine,
         if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EDX, 0u);
         if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EBP, 0x0800u);
         if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_ESI, 0x0800u);
-        if (timing_80286_manifest_is_dx_port(key_id)) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_dx_port(key_id)) {
             if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EDX, 0x00e0u);
         }
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1000u, &operand,
             sizeof(operand));
         if (status == LIB_STATUS_OK &&
-            timing_80286_manifest_uses_odd_memory_operand(key_id)) {
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_uses_odd_memory_operand(key_id)) {
             if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1001u, &operand,
                 sizeof(operand));
         }
     }
-    if (status == LIB_STATUS_OK && timing_80286_manifest_is_bound(key_id)) {
+    if (status == LIB_STATUS_OK && nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_bound(key_id)) {
         const lib_u16 bounds[] = { 0u, 2u };
 
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1000u, bounds,
             sizeof(bounds));
     }
-    if (status == LIB_STATUS_OK && timing_80286_manifest_uses_stack(key_id)) {
-        if (status == LIB_STATUS_OK) status = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, TIMING_80286_MANIFEST_STACK_LINEAR +
-            TIMING_80286_MANIFEST_STACK_BYTES);
+    if (status == LIB_STATUS_OK && nxvm_hardware_test_board_base_qualification_timing_80286_manifest_uses_stack(key_id)) {
+        if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR +
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_BYTES);
     }
     if (status == LIB_STATUS_OK &&
-        timing_80286_manifest_is_ret_near_next_byte(key_id)) {
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_ret_near_next_byte(key_id)) {
         const lib_u16 return_ip = 0xfff5u;
 
-        if (status == LIB_STATUS_OK) status = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, TIMING_80286_MANIFEST_STACK_LINEAR);
+        if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR);
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine,
-            TIMING_80286_MANIFEST_STACK_LINEAR, &return_ip, sizeof(return_ip));
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR, &return_ip, sizeof(return_ip));
     }
     if (status == LIB_STATUS_OK && lib_text_compare(key_id,
             "I286-STACK-LEAVE") == 0) {
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EBP, TIMING_80286_MANIFEST_STACK_LINEAR);
+        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EBP, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR);
     }
-    if (status == LIB_STATUS_OK && timing_80286_manifest_uses_far_target(key_id)) {
+    if (status == LIB_STATUS_OK && nxvm_hardware_test_board_base_qualification_timing_80286_manifest_uses_far_target(key_id)) {
         static const lib_u8 one_byte_target[] = { 0x90u };
         static const lib_u8 two_byte_target[] = { 0x00u, 0xc0u };
         const void *target_code = lib_text_compare(key_id,
@@ -1033,8 +1033,8 @@ static lib_i32 timing_80286_manifest_prepare(x86_core_machine **out_machine,
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x000ffff5u, target_code,
             target_bytes);
     }
-    if (status == LIB_STATUS_OK && timing_80286_manifest_flags_active) {
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EFLAGS, timing_80286_manifest_eflags);
+    if (status == LIB_STATUS_OK && nxvm_hardware_test_board_base_qualification_timing_80286_manifest_flags_active) {
+        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EFLAGS, nxvm_hardware_test_board_base_qualification_timing_80286_manifest_eflags);
     }
     if (status == LIB_STATUS_OK && (lib_text_compare(key_id, "I286-XLAT") == 0 ||
             lib_text_compare(key_id, "I286-XLAT-SEGMENT") == 0)) {
@@ -1057,8 +1057,8 @@ static lib_i32 timing_80286_manifest_prepare(x86_core_machine **out_machine,
 /* System descriptor instructions must execute after the 80286's protected
  * transition.  Bootstrap runs without the observer; the observer therefore
  * records only the canonical target retirement. */
-static lib_i32 timing_80286_manifest_prepare_protected_system(
-    x86_core_machine **out_machine, timing_80286_manifest_capture *capture,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare_protected_system(
+    x86_core_machine **out_machine, nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture *capture,
     const char *key_id, const lib_u8 *program, lib_size bytes)
 {
     static const lib_u8 gdt_pointer[] = { 0x37u, 0u, 0u, 0x03u,
@@ -1084,7 +1084,7 @@ static lib_i32 timing_80286_manifest_prepare_protected_system(
         .instruction_timing = { 29u, 7u, 31u, 37u, 41u, 43u }
     };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80286_manifest_capture_retirement, capture
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture_retirement, capture
     };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
@@ -1098,9 +1098,9 @@ static lib_i32 timing_80286_manifest_prepare_protected_system(
     if (status == LIB_STATUS_OK && machine == LIB_NULL)
         status = LIB_STATUS_INVALID_ARGUMENT;
     if (status == LIB_STATUS_OK) status = x86_core_machine_install_port_provider(
-        machine, 0x00e0u, 0x00e0u, &timing_80286_manifest_ports, LIB_NULL);
+        machine, 0x00e0u, 0x00e0u, &nxvm_hardware_test_board_base_qualification_timing_80286_manifest_ports, LIB_NULL);
     if (status == LIB_STATUS_OK) status = x86_core_machine_bind_execution_provider(
-        machine, &timing_80286_manifest_execution, LIB_NULL);
+        machine, &nxvm_hardware_test_board_base_qualification_timing_80286_manifest_execution, LIB_NULL);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(machine);
     if (status == LIB_STATUS_OK) status = x86_core_machine_reset(machine);
     if (status == LIB_STATUS_OK) {
@@ -1194,7 +1194,7 @@ static lib_i32 timing_80286_manifest_prepare_protected_system(
             "I286-STACK-POP-SEG-PM") == 0) {
         const lib_u16 selector = 0x0010u;
 
-        if (status == LIB_STATUS_OK) status = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u);
+        if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u);
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x4000u, &selector,
             sizeof(selector));
     }
@@ -1203,7 +1203,7 @@ static lib_i32 timing_80286_manifest_prepare_protected_system(
         const lib_u16 return_frame[] = { 0x0010u, 0x0008u };
         const lib_u8 target[] = { 0x00u, 0xc0u };
 
-        if (status == LIB_STATUS_OK) status = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u);
+        if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u);
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x4000u, return_frame,
             sizeof(return_frame));
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine,
@@ -1214,7 +1214,7 @@ static lib_i32 timing_80286_manifest_prepare_protected_system(
         const lib_u16 return_frame[] = { 0x0010u, 0x0008u, 0x0002u };
         const lib_u8 target[] = { 0x00u, 0xc0u };
 
-        if (status == LIB_STATUS_OK) status = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u);
+        if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u);
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x4000u, return_frame,
             sizeof(return_frame));
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine,
@@ -1224,7 +1224,7 @@ static lib_i32 timing_80286_manifest_prepare_protected_system(
             "I286-CALL-FAR-DIRECT-PM-NEXT-BYTE-2") == 0) {
         const lib_u8 target[] = { 0x00u, 0xc0u };
 
-        if (status == LIB_STATUS_OK) status = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u);
+        if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u);
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x2010u, target,
             sizeof(target));
     }
@@ -1244,7 +1244,7 @@ static lib_i32 timing_80286_manifest_prepare_protected_system(
         const lib_u16 pointer[] = { 0x0010u, 0x0008u };
         const lib_u8 target[] = { 0x00u, 0xc0u };
 
-        if (status == LIB_STATUS_OK) status = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u);
+        if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u);
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x4000u, pointer,
             sizeof(pointer));
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine,
@@ -1266,21 +1266,21 @@ static lib_i32 timing_80286_manifest_prepare_protected_system(
     return 1;
 }
 
-static lib_i32 timing_80286_manifest_run(
-    const timing_80286_manifest_recipe *recipe)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run(
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe *recipe)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
-    const timing_80286_manifest_record *record;
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record;
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     lib_i32 failed;
 
     if (recipe == LIB_NULL) return 1;
-    record = timing_80286_manifest_find(recipe->key_id);
-    failed = record == LIB_NULL || !timing_80286_manifest_is_i286(record) ||
+    record = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(recipe->key_id);
+    failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(record) ||
         lib_text_compare(record->profile, "80286") != 0 ||
-        !timing_80286_manifest_prepare(&machine, &capture, recipe->key_id,
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, recipe->key_id,
             recipe->program, recipe->bytes);
     if (!failed) {
         failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
@@ -1302,8 +1302,8 @@ static lib_i32 timing_80286_manifest_run(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_repeat_step(x86_core_machine *machine,
-    timing_80286_manifest_capture *capture, const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_repeat_step(x86_core_machine *machine,
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture *capture, const char *key_id,
     x86_core_cpu_retirement_repeat_phase expected_phase,
     lib_u64 expected_ticks, lib_u32 required_inputs)
 {
@@ -1311,7 +1311,7 @@ static lib_i32 timing_80286_manifest_run_repeat_step(x86_core_machine *machine,
     x86_core_machine_run_result run = { 0 };
 
     if (machine == LIB_NULL || capture == LIB_NULL || key_id == LIB_NULL ||
-        timing_80286_manifest_find(key_id) == LIB_NULL) return 1;
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL) return 1;
     capture->count = 0u;
     lib_memory_set(&capture->observation, 0, sizeof(capture->observation));
     return x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
@@ -1330,8 +1330,8 @@ static lib_i32 timing_80286_manifest_run_repeat_step(x86_core_machine *machine,
              X86_CORE_CPU_TIMING_INPUT_REPEAT_PHASE | required_inputs);
 }
 
-static lib_i32 timing_80286_manifest_run_repeat_recipe(
-    const timing_80286_manifest_repeat_recipe *recipe, lib_i32 odd_word)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_repeat_recipe(
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_repeat_recipe *recipe, lib_i32 odd_word)
 {
     lib_u8 program[2] = { 0u, 0u };
     const lib_u16 source = 1u;
@@ -1339,7 +1339,7 @@ static lib_i32 timing_80286_manifest_run_repeat_recipe(
     char first_key[96];
     char continuation_key[96];
     char zero_key[96];
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine *machine = LIB_NULL;
     lib_u32 required_inputs = odd_word ?
         X86_CORE_CPU_TIMING_INPUT_ODD_WORD : 0u;
@@ -1360,16 +1360,16 @@ static lib_i32 timing_80286_manifest_run_repeat_recipe(
             odd_word ? "-ODD-WORD" : "") < 0 ||
         lib_c_snprintf(zero_key, sizeof(zero_key), "%s%s-REP-PHASE-ZERO",
             recipe->key_id, odd_word ? "-ODD-WORD" : "") < 0) return 1;
-    failed = !timing_80286_manifest_prepare(&machine, &capture, first_key,
+    failed = !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, first_key,
         program, sizeof(program));
     if (!failed) {
-        failed = timing_80286_manifest_copy_ds_to_es(machine) != LIB_STATUS_OK;
-        if (!failed) failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESI, source_odd ? 0x1001u : 0x1000u) != LIB_STATUS_OK;
-        if (!failed) failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_EDI, source_odd ? 0x1100u :
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_copy_ds_to_es(machine) != LIB_STATUS_OK;
+        if (!failed) failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESI, source_odd ? 0x1001u : 0x1000u) != LIB_STATUS_OK;
+        if (!failed) failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_EDI, source_odd ? 0x1100u :
             odd_word ? 0x1101u : 0x1100u) != LIB_STATUS_OK;
-        if (!failed) failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_EAX, 1u) != LIB_STATUS_OK;
+        if (!failed) failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_EAX, 1u) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EDX, 0x00e0u) != LIB_STATUS_OK;
-        if (!failed) failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 2u) != LIB_STATUS_OK;
+        if (!failed) failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 2u) != LIB_STATUS_OK;
         destination = recipe->prefix == 0xf3u ? source : 0u;
         if (!failed) failed = x86_core_machine_memory_write(machine, source_odd ? 0x1001u : 0x1000u,
             &source, sizeof(source)) != LIB_STATUS_OK ||
@@ -1378,7 +1378,7 @@ static lib_i32 timing_80286_manifest_run_repeat_recipe(
                 sizeof(destination)) != LIB_STATUS_OK;
     }
     if (!failed) {
-        failed = timing_80286_manifest_run_repeat_step(machine, &capture,
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_repeat_step(machine, &capture,
             first_key, X86_CORE_CPU_RETIREMENT_REPEAT_FIRST,
             recipe->first_ticks + odd_ticks, required_inputs);
         if (failed) lib_c_printf("I286-REP-DETAIL:%s:expected=%llu:observed=%llu:phase=%u:inputs=%u\n",
@@ -1387,7 +1387,7 @@ static lib_i32 timing_80286_manifest_run_repeat_recipe(
             (lib_u32)capture.observation.repeat_phase,
             capture.observation.formula_inputs);
         if (!failed) {
-            failed = timing_80286_manifest_run_repeat_step(machine, &capture,
+            failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_repeat_step(machine, &capture,
                 continuation_key, X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION,
                 recipe->continuation_ticks + odd_ticks, required_inputs);
             if (failed) lib_c_printf("I286-REP-DETAIL:%s:expected=%llu:observed=%llu:phase=%u:inputs=%u\n",
@@ -1399,12 +1399,12 @@ static lib_i32 timing_80286_manifest_run_repeat_recipe(
     }
     x86_core_machine_destroy(machine);
     machine = LIB_NULL;
-    if (!failed) failed = !timing_80286_manifest_prepare(&machine, &capture,
+    if (!failed) failed = !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture,
         zero_key, program, sizeof(program));
     if (!failed) {
         failed = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EDX, 0x00e0u) != LIB_STATUS_OK;
-        if (!failed) failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 0u) != LIB_STATUS_OK;
-        if (!failed) failed = timing_80286_manifest_run_repeat_step(machine, &capture, zero_key,
+        if (!failed) failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 0u) != LIB_STATUS_OK;
+        if (!failed) failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_repeat_step(machine, &capture, zero_key,
             X86_CORE_CPU_RETIREMENT_REPEAT_ZERO_COUNT, recipe->zero_ticks,
             0u);
     }
@@ -1412,12 +1412,12 @@ static lib_i32 timing_80286_manifest_run_repeat_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_string_recipe(
-    const timing_80286_manifest_recipe *recipe, lib_i32 odd_word)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_string_recipe(
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe *recipe, lib_i32 odd_word)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u16 value = 1u;
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -1432,15 +1432,15 @@ static lib_i32 timing_80286_manifest_run_string_recipe(
     source_odd = odd_word && (recipe->program[0] == 0xa5u ||
         recipe->program[0] == 0xa7u || recipe->program[0] == 0xadu ||
         recipe->program[0] == 0x6fu);
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, key_id,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, key_id,
             recipe->program, recipe->bytes);
     if (!failed) {
-        failed = timing_80286_manifest_copy_ds_to_es(machine) != LIB_STATUS_OK;
-        if (!failed) failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESI, source_odd ? 0x1001u : 0x1000u) != LIB_STATUS_OK;
-        if (!failed) failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_EDI, source_odd ? 0x1100u :
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_copy_ds_to_es(machine) != LIB_STATUS_OK;
+        if (!failed) failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESI, source_odd ? 0x1001u : 0x1000u) != LIB_STATUS_OK;
+        if (!failed) failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_EDI, source_odd ? 0x1100u :
             odd_word ? 0x1101u : 0x1100u) != LIB_STATUS_OK;
-        if (!failed) failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_EAX, value) != LIB_STATUS_OK;
+        if (!failed) failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_EAX, value) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EDX, 0x00e0u) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_memory_write(machine, source_odd ? 0x1001u : 0x1000u,
             &value, sizeof(value)) != LIB_STATUS_OK || x86_core_machine_memory_write(
@@ -1466,17 +1466,17 @@ static lib_i32 timing_80286_manifest_run_string_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_hlt_recipe(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_hlt_recipe(void)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0xf4u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     lib_i32 failed;
 
-    failed = timing_80286_manifest_find("I286-HLT") == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, "I286-HLT",
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find("I286-HLT") == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, "I286-HLT",
             program, sizeof(program));
     if (!failed) {
         failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
@@ -1495,15 +1495,15 @@ static lib_i32 timing_80286_manifest_run_hlt_recipe(void)
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_lock_ea_recipe(
-    const timing_80286_manifest_recipe *base_recipe)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_lock_ea_recipe(
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe *base_recipe)
 {
-    timing_80286_manifest_recipe recipe;
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe recipe;
     char key_id[96];
 
     if (base_recipe == LIB_NULL || base_recipe->bytes < 5u ||
         lib_c_snprintf(key_id, sizeof(key_id), "%s-EA-BID", base_recipe->key_id) < 0 ||
-        timing_80286_manifest_find(key_id) == LIB_NULL) return 1;
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL) return 1;
     recipe = *base_recipe;
     /* All LOCK base recipes are direct disp16 memory forms.  Re-select the
      * same reg/extension with 16-bit [BP+SI+disp16] addressing at 0x1000. */
@@ -1512,17 +1512,17 @@ static lib_i32 timing_80286_manifest_run_lock_ea_recipe(
     recipe.program[4] = 0u;
     recipe.key_id = key_id;
     recipe.ticks += 1u;
-    return timing_80286_manifest_run(&recipe);
+    return nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run(&recipe);
 }
 
-static lib_i32 timing_80286_manifest_run_repeat_base_recipe(
-    const timing_80286_manifest_repeat_recipe *recipe, lib_i32 odd_word)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_repeat_base_recipe(
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_repeat_recipe *recipe, lib_i32 odd_word)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
     lib_u8 program[2];
     const lib_u16 value = 1u;
     char key_id[96];
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     lib_i32 source_odd;
@@ -1534,17 +1534,17 @@ static lib_i32 timing_80286_manifest_run_repeat_base_recipe(
     program[1] = recipe->opcode;
     source_odd = odd_word && (recipe->opcode == 0xa5u || recipe->opcode == 0xa7u ||
         recipe->opcode == 0xadu || recipe->opcode == 0x6fu);
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, key_id,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, key_id,
             program, sizeof(program));
     if (!failed) {
-        failed = timing_80286_manifest_copy_ds_to_es(machine) != LIB_STATUS_OK;
-        if (!failed) failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESI, source_odd ? 0x1001u : 0x1000u) != LIB_STATUS_OK;
-        if (!failed) failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_EDI, source_odd ? 0x1100u :
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_copy_ds_to_es(machine) != LIB_STATUS_OK;
+        if (!failed) failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESI, source_odd ? 0x1001u : 0x1000u) != LIB_STATUS_OK;
+        if (!failed) failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_EDI, source_odd ? 0x1100u :
             odd_word ? 0x1101u : 0x1100u) != LIB_STATUS_OK;
-        if (!failed) failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_EAX, value) != LIB_STATUS_OK;
+        if (!failed) failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_EAX, value) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EDX, 0x00e0u) != LIB_STATUS_OK;
-        if (!failed) failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 1u) != LIB_STATUS_OK;
+        if (!failed) failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 1u) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_memory_write(machine, source_odd ? 0x1001u : 0x1000u,
             &value, sizeof(value)) != LIB_STATUS_OK ||
             x86_core_machine_memory_write(machine, source_odd ? 0x1100u :
@@ -1572,7 +1572,7 @@ static lib_i32 timing_80286_manifest_run_repeat_base_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_jmp_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_jmp_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -1584,7 +1584,7 @@ static lib_i32 timing_80286_manifest_run_jmp_next_byte_recipe(
         { 0xc6u,0x06u,0u,0x10u,1u,0u },
         { 0xc7u,0x06u,0u,0x10u,1u,0u }
     };
-    timing_80286_manifest_recipe recipe = {
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe recipe = {
         LIB_NULL, { 0xebu, 0u, 0u, 0u, 0u, 0u, 0u, 0u }, 0u, 0u,
         X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK
     };
@@ -1600,10 +1600,10 @@ static lib_i32 timing_80286_manifest_run_jmp_next_byte_recipe(
     for (index = 0u; index < next_bytes; ++index) {
         recipe.program[index + 2u] = target[next_bytes][index];
     }
-    return timing_80286_manifest_run(&recipe);
+    return nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run(&recipe);
 }
 
-static lib_i32 timing_80286_manifest_run_call_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_call_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -1615,7 +1615,7 @@ static lib_i32 timing_80286_manifest_run_call_next_byte_recipe(
         { 0xc6u,0x06u,0u,0x10u,1u,0u },
         { 0xc7u,0x06u,0u,0x10u,1u,0u }
     };
-    timing_80286_manifest_recipe recipe = {
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe recipe = {
         LIB_NULL, { 0xe8u, 0u, 0u, 0u, 0u, 0u, 0u, 0u }, 0u, 0u,
         X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK
     };
@@ -1632,10 +1632,10 @@ static lib_i32 timing_80286_manifest_run_call_next_byte_recipe(
     for (index = 0u; index < next_bytes; ++index) {
         recipe.program[index + 3u] = target[next_bytes][index];
     }
-    return timing_80286_manifest_run(&recipe);
+    return nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run(&recipe);
 }
 
-static lib_i32 timing_80286_manifest_run_ret_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_ret_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -1649,7 +1649,7 @@ static lib_i32 timing_80286_manifest_run_ret_next_byte_recipe(
     };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0xc3u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -1658,8 +1658,8 @@ static lib_i32 timing_80286_manifest_run_ret_next_byte_recipe(
     if (next_bytes == 0u || next_bytes >= sizeof(target) / sizeof(target[0]) ||
         lib_c_snprintf(key_id, sizeof(key_id), "I286-RET-NEAR-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, key_id,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, key_id,
             program, sizeof(program));
     if (!failed) failed = x86_core_machine_memory_write(machine, 0x000ffff5u,
         target[next_bytes], next_bytes) != LIB_STATUS_OK;
@@ -1677,7 +1677,7 @@ static lib_i32 timing_80286_manifest_run_ret_next_byte_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_far_jmp_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_far_jmp_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -1691,7 +1691,7 @@ static lib_i32 timing_80286_manifest_run_far_jmp_next_byte_recipe(
     };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0xeau, 0xf5u, 0xffu, 0u, 0xf0u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -1701,8 +1701,8 @@ static lib_i32 timing_80286_manifest_run_far_jmp_next_byte_recipe(
         lib_c_snprintf(key_id, sizeof(key_id),
             "I286-JMP-FAR-REAL-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, key_id,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, key_id,
             program, sizeof(program));
     if (!failed) failed = x86_core_machine_memory_write(machine, 0x000ffff5u,
         target[next_bytes], next_bytes) != LIB_STATUS_OK;
@@ -1720,7 +1720,7 @@ static lib_i32 timing_80286_manifest_run_far_jmp_next_byte_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_ret_imm_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_ret_imm_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -1735,7 +1735,7 @@ static lib_i32 timing_80286_manifest_run_ret_imm_next_byte_recipe(
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0xc2u, 0u, 0u };
     const lib_u16 return_ip = 0xfff5u;
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -1744,12 +1744,12 @@ static lib_i32 timing_80286_manifest_run_ret_imm_next_byte_recipe(
     if (next_bytes == 0u || next_bytes >= sizeof(target) / sizeof(target[0]) ||
         lib_c_snprintf(key_id, sizeof(key_id), "I286-RET-NEAR-IMM-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, key_id,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, key_id,
             program, sizeof(program));
     if (!failed) {
-        failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, TIMING_80286_MANIFEST_STACK_LINEAR) != LIB_STATUS_OK;
-        if (!failed) failed = x86_core_machine_memory_write(machine, TIMING_80286_MANIFEST_STACK_LINEAR,
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR) != LIB_STATUS_OK;
+        if (!failed) failed = x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR,
             &return_ip, sizeof(return_ip)) != LIB_STATUS_OK ||
             x86_core_machine_memory_write(machine, 0x000ffff5u, target[next_bytes],
                 next_bytes) != LIB_STATUS_OK;
@@ -1768,7 +1768,7 @@ static lib_i32 timing_80286_manifest_run_ret_imm_next_byte_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_interrupt_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_interrupt_next_byte_recipe(
     lib_i32 immediate, lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -1786,7 +1786,7 @@ static lib_i32 timing_80286_manifest_run_interrupt_next_byte_recipe(
     const lib_u8 *program = immediate ? immediate_program : int3_program;
     lib_size program_bytes = immediate ? sizeof(immediate_program) :
         sizeof(int3_program);
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -1796,8 +1796,8 @@ static lib_i32 timing_80286_manifest_run_interrupt_next_byte_recipe(
         lib_c_snprintf(key_id, sizeof(key_id), "I286-%s-NEXT-BYTE-%u",
             immediate ? "INT-IMM-REAL" : "INT3-REAL",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, key_id,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, key_id,
             program, program_bytes);
     if (!failed) failed = x86_core_machine_memory_write(machine, 0x000ffff5u,
         target[next_bytes], next_bytes) != LIB_STATUS_OK;
@@ -1815,7 +1815,7 @@ static lib_i32 timing_80286_manifest_run_interrupt_next_byte_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_into_next_byte_recipe(lib_i32 taken,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_into_next_byte_recipe(lib_i32 taken,
     lib_u8 next_bytes, const char *key_id)
 {
     static const lib_u8 target[][6] = {
@@ -1829,7 +1829,7 @@ static lib_i32 timing_80286_manifest_run_into_next_byte_recipe(lib_i32 taken,
     };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     lib_u8 program[7] = { 0xceu };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     lib_i32 failed;
@@ -1844,10 +1844,10 @@ static lib_i32 timing_80286_manifest_run_into_next_byte_recipe(lib_i32 taken,
             program[1u + index] = target[next_bytes][index];
         }
     }
-    timing_80286_manifest_eflags = taken ? X86_CORE_CPU_DEBUG_EFLAGS_OF : 0u;
-    timing_80286_manifest_flags_active = 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, key_id,
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_eflags = taken ? X86_CORE_CPU_DEBUG_EFLAGS_OF : 0u;
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_flags_active = 1;
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, key_id,
             program, taken ? 1u : 1u + next_bytes);
     if (!failed && taken) failed = x86_core_machine_memory_write(machine, 0x000ffff5u,
         target[next_bytes], next_bytes) != LIB_STATUS_OK;
@@ -1872,12 +1872,12 @@ static lib_i32 timing_80286_manifest_run_into_next_byte_recipe(lib_i32 taken,
             (lib_u32)capture.observation.timing_origin,
             (lib_u32)capture.observation.timing_disposition);
     }
-    timing_80286_manifest_flags_active = 0;
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_flags_active = 0;
     x86_core_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_indirect_jmp_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_indirect_jmp_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -1892,7 +1892,7 @@ static lib_i32 timing_80286_manifest_run_indirect_jmp_next_byte_recipe(
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0xffu, 0x26u, 0u, 0x10u };
     const lib_u16 target_ip = 0xfff5u;
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -1901,8 +1901,8 @@ static lib_i32 timing_80286_manifest_run_indirect_jmp_next_byte_recipe(
     if (next_bytes == 0u || next_bytes >= sizeof(target) / sizeof(target[0]) ||
         lib_c_snprintf(key_id, sizeof(key_id), "I286-JMP-RM-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, key_id,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, key_id,
             program, sizeof(program));
     if (!failed) failed = x86_core_machine_memory_write(machine, 0x1000u,
         &target_ip, sizeof(target_ip)) != LIB_STATUS_OK ||
@@ -1922,7 +1922,7 @@ static lib_i32 timing_80286_manifest_run_indirect_jmp_next_byte_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_indirect_call_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_indirect_call_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -1937,7 +1937,7 @@ static lib_i32 timing_80286_manifest_run_indirect_call_next_byte_recipe(
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0xffu, 0x16u, 0u, 0x10u };
     const lib_u16 target_ip = 0xfff5u;
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -1946,12 +1946,12 @@ static lib_i32 timing_80286_manifest_run_indirect_call_next_byte_recipe(
     if (next_bytes == 0u || next_bytes >= sizeof(target) / sizeof(target[0]) ||
         lib_c_snprintf(key_id, sizeof(key_id), "I286-CALL-NEAR-RM-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, key_id,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, key_id,
             program, sizeof(program));
     if (!failed) {
-        failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, TIMING_80286_MANIFEST_STACK_LINEAR +
-            TIMING_80286_MANIFEST_STACK_BYTES) != LIB_STATUS_OK;
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR +
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_BYTES) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_memory_write(machine, 0x1000u, &target_ip,
             sizeof(target_ip)) != LIB_STATUS_OK || x86_core_machine_memory_write(machine,
             0x000ffff5u, target[next_bytes], next_bytes) != LIB_STATUS_OK;
@@ -1970,7 +1970,7 @@ static lib_i32 timing_80286_manifest_run_indirect_call_next_byte_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_far_call_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_far_call_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -1984,7 +1984,7 @@ static lib_i32 timing_80286_manifest_run_far_call_next_byte_recipe(
     };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0x9au, 0xf5u, 0xffu, 0u, 0xf0u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -1994,12 +1994,12 @@ static lib_i32 timing_80286_manifest_run_far_call_next_byte_recipe(
         lib_c_snprintf(key_id, sizeof(key_id),
             "I286-CALL-FAR-DIRECT-REAL-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, key_id,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, key_id,
             program, sizeof(program));
     if (!failed) {
-        failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, TIMING_80286_MANIFEST_STACK_LINEAR +
-            TIMING_80286_MANIFEST_STACK_BYTES) != LIB_STATUS_OK;
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR +
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_BYTES) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_memory_write(machine, 0x000ffff5u,
             target[next_bytes], next_bytes) != LIB_STATUS_OK;
     }
@@ -2017,7 +2017,7 @@ static lib_i32 timing_80286_manifest_run_far_call_next_byte_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_far_indirect_call_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_far_indirect_call_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -2032,7 +2032,7 @@ static lib_i32 timing_80286_manifest_run_far_indirect_call_next_byte_recipe(
     const lib_u8 far_pointer[] = { 0xf5u, 0xffu, 0u, 0xf0u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0xffu, 0x1eu, 0u, 0x10u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -2042,12 +2042,12 @@ static lib_i32 timing_80286_manifest_run_far_indirect_call_next_byte_recipe(
         lib_c_snprintf(key_id, sizeof(key_id),
             "I286-CALL-FAR-M-REAL-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, key_id,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, key_id,
             program, sizeof(program));
     if (!failed) {
-        failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, TIMING_80286_MANIFEST_STACK_LINEAR +
-            TIMING_80286_MANIFEST_STACK_BYTES) != LIB_STATUS_OK;
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR +
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_BYTES) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_memory_write(machine, 0x1000u, far_pointer,
             sizeof(far_pointer)) != LIB_STATUS_OK || x86_core_machine_memory_write(machine,
             0x000ffff5u, target[next_bytes], next_bytes) != LIB_STATUS_OK;
@@ -2066,7 +2066,7 @@ static lib_i32 timing_80286_manifest_run_far_indirect_call_next_byte_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_far_ret_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_far_ret_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -2081,7 +2081,7 @@ static lib_i32 timing_80286_manifest_run_far_ret_next_byte_recipe(
     const lib_u16 return_frame[] = { 0xfff5u, 0xf000u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0xcbu };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -2091,13 +2091,13 @@ static lib_i32 timing_80286_manifest_run_far_ret_next_byte_recipe(
         lib_c_snprintf(key_id, sizeof(key_id),
             "I286-RET-FAR-SAME-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, key_id,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, key_id,
             program, sizeof(program));
     if (!failed) {
-        failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, TIMING_80286_MANIFEST_STACK_LINEAR) != LIB_STATUS_OK;
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_memory_write(machine,
-            TIMING_80286_MANIFEST_STACK_LINEAR, return_frame,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR, return_frame,
             sizeof(return_frame)) != LIB_STATUS_OK || x86_core_machine_memory_write(machine,
             0x000ffff5u, target[next_bytes], next_bytes) != LIB_STATUS_OK;
     }
@@ -2115,7 +2115,7 @@ static lib_i32 timing_80286_manifest_run_far_ret_next_byte_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_iret_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_iret_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -2130,7 +2130,7 @@ static lib_i32 timing_80286_manifest_run_iret_next_byte_recipe(
     const lib_u16 return_frame[] = { 0xfff5u, 0xf000u, 0x0002u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0xcfu };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -2140,13 +2140,13 @@ static lib_i32 timing_80286_manifest_run_iret_next_byte_recipe(
         lib_c_snprintf(key_id, sizeof(key_id),
             "I286-RET-IRET-NORMAL-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare(&machine, &capture, key_id,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, key_id,
             program, sizeof(program));
     if (!failed) {
-        failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, TIMING_80286_MANIFEST_STACK_LINEAR) != LIB_STATUS_OK;
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_memory_write(machine,
-            TIMING_80286_MANIFEST_STACK_LINEAR, return_frame,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_STACK_LINEAR, return_frame,
             sizeof(return_frame)) != LIB_STATUS_OK || x86_core_machine_memory_write(machine,
             0x000ffff5u, target[next_bytes], next_bytes) != LIB_STATUS_OK;
     }
@@ -2164,7 +2164,7 @@ static lib_i32 timing_80286_manifest_run_iret_next_byte_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_protected_far_memory_call_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_far_memory_call_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -2179,7 +2179,7 @@ static lib_i32 timing_80286_manifest_run_protected_far_memory_call_next_byte_rec
     const lib_u16 pointer[] = { 0x0010u, 0x0008u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0xffu,0x1eu,0u,0x10u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -2189,11 +2189,11 @@ static lib_i32 timing_80286_manifest_run_protected_far_memory_call_next_byte_rec
         lib_c_snprintf(key_id, sizeof(key_id),
             "I286-CALL-FAR-M-PM-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare_protected_system(&machine, &capture,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare_protected_system(&machine, &capture,
             key_id, program, sizeof(program));
     if (!failed) {
-        failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u) != LIB_STATUS_OK;
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_memory_write(machine, 0x4000u, pointer,
             sizeof(pointer)) != LIB_STATUS_OK || x86_core_machine_memory_write(machine,
             0x2010u, target[next_bytes], next_bytes) != LIB_STATUS_OK;
@@ -2212,7 +2212,7 @@ static lib_i32 timing_80286_manifest_run_protected_far_memory_call_next_byte_rec
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_protected_far_call_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_far_call_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -2226,7 +2226,7 @@ static lib_i32 timing_80286_manifest_run_protected_far_call_next_byte_recipe(
     };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0x9au,0x10u,0u,0x08u,0u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -2236,11 +2236,11 @@ static lib_i32 timing_80286_manifest_run_protected_far_call_next_byte_recipe(
         lib_c_snprintf(key_id, sizeof(key_id),
             "I286-CALL-FAR-DIRECT-PM-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare_protected_system(&machine, &capture,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare_protected_system(&machine, &capture,
             key_id, program, sizeof(program));
     if (!failed) {
-        failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u) != LIB_STATUS_OK;
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_memory_write(machine, 0x2010u,
             target[next_bytes], next_bytes) != LIB_STATUS_OK;
     }
@@ -2258,7 +2258,7 @@ static lib_i32 timing_80286_manifest_run_protected_far_call_next_byte_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_protected_far_memory_jmp_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_far_memory_jmp_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -2273,7 +2273,7 @@ static lib_i32 timing_80286_manifest_run_protected_far_memory_jmp_next_byte_reci
     const lib_u16 pointer[] = { 0x0010u, 0x0008u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0xffu,0x2eu,0u,0x10u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -2283,8 +2283,8 @@ static lib_i32 timing_80286_manifest_run_protected_far_memory_jmp_next_byte_reci
         lib_c_snprintf(key_id, sizeof(key_id),
             "I286-JMP-FAR-PM-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare_protected_system(&machine, &capture,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare_protected_system(&machine, &capture,
             key_id, program, sizeof(program));
     if (!failed) {
         failed = x86_core_machine_memory_write(machine, 0x4000u, pointer,
@@ -2305,7 +2305,7 @@ static lib_i32 timing_80286_manifest_run_protected_far_memory_jmp_next_byte_reci
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_protected_far_ret_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_far_ret_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -2320,7 +2320,7 @@ static lib_i32 timing_80286_manifest_run_protected_far_ret_next_byte_recipe(
     const lib_u16 return_frame[] = { 0x0010u, 0x0008u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0xcbu };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -2330,11 +2330,11 @@ static lib_i32 timing_80286_manifest_run_protected_far_ret_next_byte_recipe(
         lib_c_snprintf(key_id, sizeof(key_id),
             "I286-RET-FAR-SAME-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare_protected_system(&machine, &capture,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare_protected_system(&machine, &capture,
             key_id, program, sizeof(program));
     if (!failed) {
-        failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u) != LIB_STATUS_OK;
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_memory_write(machine, 0x4000u, return_frame,
             sizeof(return_frame)) != LIB_STATUS_OK || x86_core_machine_memory_write(machine,
             0x2010u, target[next_bytes], next_bytes) != LIB_STATUS_OK;
@@ -2353,7 +2353,7 @@ static lib_i32 timing_80286_manifest_run_protected_far_ret_next_byte_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_protected_iret_next_byte_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_iret_next_byte_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -2368,7 +2368,7 @@ static lib_i32 timing_80286_manifest_run_protected_iret_next_byte_recipe(
     const lib_u16 return_frame[] = { 0x0010u, 0x0008u, 0x0002u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 program[] = { 0xcfu };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     char key_id[96];
@@ -2378,11 +2378,11 @@ static lib_i32 timing_80286_manifest_run_protected_iret_next_byte_recipe(
         lib_c_snprintf(key_id, sizeof(key_id),
             "I286-RET-IRET-NORMAL-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare_protected_system(&machine, &capture,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare_protected_system(&machine, &capture,
             key_id, program, sizeof(program));
     if (!failed) {
-        failed = timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u) != LIB_STATUS_OK;
+        failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_memory_write(machine, 0x4000u, return_frame,
             sizeof(return_frame)) != LIB_STATUS_OK || x86_core_machine_memory_write(machine,
             0x2010u, target[next_bytes], next_bytes) != LIB_STATUS_OK;
@@ -2401,7 +2401,7 @@ static lib_i32 timing_80286_manifest_run_protected_iret_next_byte_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_protected_outer_ret_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_outer_ret_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -2416,13 +2416,13 @@ static lib_i32 timing_80286_manifest_run_protected_outer_ret_recipe(
     static const lib_u8 retf[] = { 0xcbu };
     static const lib_u16 frame[] = { 0x0010u,0x001bu,0x4000u,0x0023u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider capture_provider = {
-        timing_80286_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture_retirement, &capture
     };
-    const timing_80286_manifest_record *record;
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record;
     x86_core_machine_run_result run = { 0 };
-    test_protected_16_machine state = { 0 };
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = { 0 };
     lib_i32 failed;
 
     char key_id[96];
@@ -2430,17 +2430,17 @@ static lib_i32 timing_80286_manifest_run_protected_outer_ret_recipe(
     if (next_bytes == 0u || next_bytes >= sizeof(target) / sizeof(target[0]) ||
         lib_c_snprintf(key_id, sizeof(key_id), "I286-RET-FAR-LESS-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    record = timing_80286_manifest_find(key_id);
-    failed = record == LIB_NULL || !timing_80286_manifest_is_i286(record) ||
-        !timing_80286_manifest_prepare_gate(&state);
+    record = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id);
+    failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(record) ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare_gate(&state);
     if (!failed) {
-        failed = !test_protected_16_write(&state, TEST_PROTECTED_16_GDT_BASE + 32u, user_data,
-            sizeof(user_data)) || !test_protected_16_write(&state, TEST_PROTECTED_16_CODE_BASE, retf,
-            sizeof(retf)) || !test_protected_16_write(&state, TEST_PROTECTED_16_CODE_BASE + 0x10u,
-            target[next_bytes], next_bytes) || !test_protected_16_write(&state, TEST_PROTECTED_16_STACK_TOP,
+        failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_GDT_BASE + 32u, user_data,
+            sizeof(user_data)) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE, retf,
+            sizeof(retf)) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE + 0x10u,
+            target[next_bytes], next_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_STACK_TOP,
             frame, sizeof(frame));
-        if (!failed) failed = !timing_80286_manifest_load_table(state.machine,
-            LIB_FALSE, TEST_PROTECTED_16_GDT_BASE, 39u);
+        if (!failed) failed = !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_load_table(state.machine,
+            LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_GDT_BASE, 39u);
         if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
             X86_CORE_CPU_DEBUG_ESP, 0x12348000u) != LIB_STATUS_OK ||
             x86_core_machine_debug_write_register(state.machine,
@@ -2462,7 +2462,7 @@ static lib_i32 timing_80286_manifest_run_protected_outer_ret_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_protected_outer_iret_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_outer_iret_recipe(
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -2478,13 +2478,13 @@ static lib_i32 timing_80286_manifest_run_protected_outer_iret_recipe(
         0x0010u,0x001bu,X86_CORE_CPU_DEBUG_EFLAGS_CF,0x4000u,0x0023u
     };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80286_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture_retirement, &capture
     };
-    const timing_80286_manifest_record *record;
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record;
     x86_core_machine_run_result run = { 0 };
-    test_protected_16_machine state = { 0 };
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = { 0 };
     lib_i32 failed;
 
     char key_id[96];
@@ -2493,17 +2493,17 @@ static lib_i32 timing_80286_manifest_run_protected_outer_iret_recipe(
         lib_c_snprintf(key_id, sizeof(key_id),
             "I286-RET-IRET-PRIVILEGE-NEXT-BYTE-%u",
             (lib_u32)next_bytes) < 0) return 1;
-    record = timing_80286_manifest_find(key_id);
-    failed = record == LIB_NULL || !timing_80286_manifest_is_i286(record) ||
-        !timing_80286_manifest_prepare_gate(&state);
+    record = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id);
+    failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(record) ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare_gate(&state);
     if (!failed) {
-        failed = !test_protected_16_write(&state, TEST_PROTECTED_16_GDT_BASE + 32u, user_data,
-            sizeof(user_data)) || !test_protected_16_write(&state, TEST_PROTECTED_16_CODE_BASE, iret,
-            sizeof(iret)) || !test_protected_16_write(&state, TEST_PROTECTED_16_CODE_BASE + 0x10u,
-            target[next_bytes], next_bytes) || !test_protected_16_write(&state, TEST_PROTECTED_16_STACK_TOP,
+        failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_GDT_BASE + 32u, user_data,
+            sizeof(user_data)) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE, iret,
+            sizeof(iret)) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE + 0x10u,
+            target[next_bytes], next_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_STACK_TOP,
             frame, sizeof(frame));
-        if (!failed) failed = !timing_80286_manifest_load_table(state.machine,
-            LIB_FALSE, TEST_PROTECTED_16_GDT_BASE, 39u);
+        if (!failed) failed = !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_load_table(state.machine,
+            LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_GDT_BASE, 39u);
         if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
             X86_CORE_CPU_DEBUG_ESP, 0x12348000u) != LIB_STATUS_OK ||
             x86_core_machine_debug_write_register(state.machine,
@@ -2525,8 +2525,8 @@ static lib_i32 timing_80286_manifest_run_protected_outer_iret_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_task_transfer_recipe(
-    task_switch_case task_case, const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_task_transfer_recipe(
+    nxvm_hardware_test_board_base_qualification_task_switch_case task_case, const char *key_id,
     lib_u8 next_bytes, lib_u64 base_ticks)
 {
     static const lib_u8 target[][6] = {
@@ -2536,13 +2536,13 @@ static lib_i32 timing_80286_manifest_run_task_transfer_recipe(
         { 0xc7u,0x06u,0u,0x10u,1u,0u }
     };
     const x86_core_machine_run_budget step = { 1u, 0u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80286_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
     x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
-    task_switch_fixture fixture = { 0 };
+    nxvm_hardware_test_board_base_qualification_task_switch_fixture fixture = { 0 };
     lib_i32 failed;
     lib_u32 steps;
     static const lib_u8 idt_task_gate[] = {
@@ -2552,16 +2552,16 @@ static lib_i32 timing_80286_manifest_run_task_transfer_recipe(
     if (next_bytes == 0u || next_bytes >= sizeof(target) / sizeof(target[0])) {
         return 1;
     }
-    failed = !task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80286) ||
-        !task_switch_install(&fixture, task_case);
-    if (!failed && task_case == TASK_SWITCH_CASE_IDT_TASK_GATE) {
-        failed = !write_bytes(fixture.machine, IDT_BASE + 3u * 8u,
+    failed = !nxvm_hardware_test_board_base_qualification_task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80286) ||
+        !nxvm_hardware_test_board_base_qualification_task_switch_install(&fixture, task_case);
+    if (!failed && task_case == NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_IDT_TASK_GATE) {
+        failed = !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_IDT_BASE + 3u * 8u,
             idt_task_gate, sizeof(idt_task_gate));
-        if (!failed) failed = !timing_80286_manifest_load_table(
-            fixture.machine, LIB_TRUE, IDT_BASE, 0x001fu);
+        if (!failed) failed = !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_load_table(
+            fixture.machine, LIB_TRUE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_IDT_BASE, 0x001fu);
     }
     if (!failed) failed = x86_core_machine_memory_write(fixture.machine,
-        KERNEL_BASE + 0x100u, target[next_bytes], next_bytes) != LIB_STATUS_OK;
+        NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_KERNEL_BASE + 0x100u, target[next_bytes], next_bytes) != LIB_STATUS_OK;
     if (!failed) failed = x86_core_machine_debug_capture_cpu_snapshot(fixture.machine,
         X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK;
     for (steps = 0u; !failed && steps < 32u &&
@@ -2574,7 +2574,7 @@ static lib_i32 timing_80286_manifest_run_task_transfer_recipe(
     if (!failed && (snapshot.cs.selector != 0x0008u ||
             snapshot.eip != 3u)) failed = 1;
     if (!failed && key_id != LIB_NULL) failed =
-        timing_80286_manifest_find(key_id) == LIB_NULL ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
         x86_core_machine_set_retirement_observation_provider(fixture.machine,
             &provider) != LIB_STATUS_OK;
     if (!failed) failed = x86_core_machine_run(fixture.machine, step, &run) !=
@@ -2602,7 +2602,7 @@ static lib_i32 timing_80286_manifest_run_task_transfer_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_call_gate_recipe(const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_call_gate_recipe(const char *key_id,
     lib_u8 opcode, lib_i32 same_privilege, lib_u8 next_bytes,
     lib_u64 base_ticks)
 {
@@ -2614,13 +2614,13 @@ static lib_i32 timing_80286_manifest_run_call_gate_recipe(const char *key_id,
     lib_u8 transfer[] = { 0u,0u,0u,0x33u,0u };
     const lib_u8 target_selector[] = { 0x1bu,0u };
     const x86_core_machine_run_budget step = { 1u, 0u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80286_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
     x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
-    call_gate_machine state = { 0 };
+    nxvm_hardware_test_board_base_qualification_call_gate_machine state = { 0 };
     lib_u32 steps;
     lib_i32 failed;
 
@@ -2629,8 +2629,8 @@ static lib_i32 timing_80286_manifest_run_call_gate_recipe(const char *key_id,
         return 1;
     }
     transfer[0] = opcode;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !call_gate_prepare(&state) || !call_gate_install(&state);
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_call_gate_prepare(&state) || !nxvm_hardware_test_board_base_qualification_call_gate_install(&state);
     if (!failed) failed = x86_core_machine_debug_capture_cpu_snapshot(state.machine,
         X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK;
     for (steps = 0u; !failed && steps < 48u &&
@@ -2642,11 +2642,11 @@ static lib_i32 timing_80286_manifest_run_call_gate_recipe(const char *key_id,
     }
     if (!failed && (snapshot.cs.selector != 0x001bu ||
             snapshot.eip != 0u)) failed = 1;
-    if (!failed && same_privilege) failed = !call_gate_write(&state,
-        CALL_GATE_GDT_BASE + 48u + 2u, target_selector, sizeof(target_selector));
-    if (!failed) failed = !call_gate_write(&state, CALL_GATE_USER_CODE_BASE,
-        transfer, sizeof(transfer)) || !call_gate_write(&state,
-        (same_privilege ? CALL_GATE_USER_CODE_BASE : CALL_GATE_KERNEL_BASE) + 0x100u,
+    if (!failed && same_privilege) failed = !nxvm_hardware_test_board_base_qualification_call_gate_write(&state,
+        NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_GDT_BASE + 48u + 2u, target_selector, sizeof(target_selector));
+    if (!failed) failed = !nxvm_hardware_test_board_base_qualification_call_gate_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_USER_CODE_BASE,
+        transfer, sizeof(transfer)) || !nxvm_hardware_test_board_base_qualification_call_gate_write(&state,
+        (same_privilege ? NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_USER_CODE_BASE : NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_KERNEL_BASE) + 0x100u,
         target[next_bytes], next_bytes) ||
         x86_core_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
@@ -2667,7 +2667,7 @@ static lib_i32 timing_80286_manifest_run_call_gate_recipe(const char *key_id,
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_protected_int_same_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_int_same_recipe(
     const char *key_id, lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -2675,23 +2675,23 @@ static lib_i32 timing_80286_manifest_run_protected_int_same_recipe(
         {0x80u,0xc0u,1u,0,0,0},{0xc6u,0x46u,0,1u,0,0},
         {0xc6u,6u,0,0x10u,1u,0},{0xc7u,6u,0,0x10u,1u,0}
     };
-    const lib_u8 interrupt[] = { 0xcdu,TIMING_80286_MANIFEST_VECTOR };
+    const lib_u8 interrupt[] = { 0xcdu,NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_VECTOR };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80286_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
     x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
-    test_protected_16_machine state = { 0 };
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = { 0 };
     lib_i32 failed;
 
     if (key_id == LIB_NULL || next_bytes == 0u ||
         next_bytes >= sizeof(target) / sizeof(target[0])) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !timing_80286_manifest_prepare_gate(&state);
-    if (!failed) failed = !test_protected_16_write(&state, TEST_PROTECTED_16_CODE_BASE, interrupt,
-        sizeof(interrupt)) || !test_protected_16_write(&state, TEST_PROTECTED_16_CODE_BASE + TIMING_80286_MANIFEST_HANDLER,
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare_gate(&state);
+    if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE, interrupt,
+        sizeof(interrupt)) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE + NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_HANDLER,
         target[next_bytes], next_bytes) ||
         x86_core_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
@@ -2706,12 +2706,12 @@ static lib_i32 timing_80286_manifest_run_protected_int_same_recipe(
         x86_core_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 0x0008u ||
-        snapshot.eip != TIMING_80286_MANIFEST_HANDLER;
+        snapshot.eip != NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80286_MANIFEST_HANDLER;
     x86_core_machine_destroy(state.machine);
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_protected_int_more_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_int_more_recipe(
     const char *key_id, lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -2722,13 +2722,13 @@ static lib_i32 timing_80286_manifest_run_protected_int_more_recipe(
     lib_u8 gate[8u] = { 0u };
     const lib_u8 interrupt[] = { 0xcdu,0x60u };
     const x86_core_machine_run_budget step = { 1u, 0u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80286_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
     x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
-    call_gate_machine state = { 0 };
+    nxvm_hardware_test_board_base_qualification_call_gate_machine state = { 0 };
     lib_u32 steps;
     lib_i32 failed;
 
@@ -2738,9 +2738,9 @@ static lib_i32 timing_80286_manifest_run_protected_int_more_recipe(
     gate[1] = 1u;
     gate[2] = 8u;
     gate[5] = 0xe6u;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !call_gate_prepare(&state) || !call_gate_install(&state);
-    if (!failed) failed = !timing_80286_manifest_load_table(
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_call_gate_prepare(&state) || !nxvm_hardware_test_board_base_qualification_call_gate_install(&state);
+    if (!failed) failed = !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_load_table(
         state.machine, LIB_TRUE, 0x0400u, 0x0307u);
     if (!failed) failed = x86_core_machine_debug_capture_cpu_snapshot(state.machine,
         X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK;
@@ -2753,10 +2753,10 @@ static lib_i32 timing_80286_manifest_run_protected_int_more_recipe(
     }
     if (!failed && (snapshot.cs.selector != 0x001bu ||
             snapshot.eip != 0u)) failed = 1;
-    if (!failed) failed = !call_gate_write(&state, 0x0400u + 0x60u * 8u, gate,
-        sizeof(gate)) || !call_gate_write(&state, CALL_GATE_USER_CODE_BASE,
-        interrupt, sizeof(interrupt)) || !call_gate_write(&state,
-        CALL_GATE_KERNEL_BASE + 0x100u, target[next_bytes], next_bytes);
+    if (!failed) failed = !nxvm_hardware_test_board_base_qualification_call_gate_write(&state, 0x0400u + 0x60u * 8u, gate,
+        sizeof(gate)) || !nxvm_hardware_test_board_base_qualification_call_gate_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_USER_CODE_BASE,
+        interrupt, sizeof(interrupt)) || !nxvm_hardware_test_board_base_qualification_call_gate_write(&state,
+        NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_KERNEL_BASE + 0x100u, target[next_bytes], next_bytes);
     if (!failed) {
         failed = x86_core_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
@@ -2777,7 +2777,7 @@ static lib_i32 timing_80286_manifest_run_protected_int_more_recipe(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_task_iret_recipe(const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_task_iret_recipe(const char *key_id,
     lib_u8 next_bytes)
 {
     static const lib_u8 target[][6] = {
@@ -2787,21 +2787,21 @@ static lib_i32 timing_80286_manifest_run_task_iret_recipe(const char *key_id,
     };
     const lib_u8 iret[] = { 0xcfu };
     const x86_core_machine_run_budget step = { 1u, 0u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80286_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
     x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
-    task_switch_fixture fixture = { 0 };
+    nxvm_hardware_test_board_base_qualification_task_switch_fixture fixture = { 0 };
     lib_u32 steps;
     lib_i32 failed;
 
     if (key_id == LIB_NULL || next_bytes == 0u ||
         next_bytes >= sizeof(target) / sizeof(target[0])) return 1;
-    failed = timing_80286_manifest_find(key_id) == LIB_NULL ||
-        !task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80286) ||
-        !task_switch_install(&fixture, TASK_SWITCH_CASE_NESTED_RETURN);
+    failed = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80286) ||
+        !nxvm_hardware_test_board_base_qualification_task_switch_install(&fixture, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_NESTED_RETURN);
     if (!failed) failed = x86_core_machine_debug_capture_cpu_snapshot(fixture.machine,
         X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK;
     for (steps = 0u; !failed && steps < 32u &&
@@ -2813,8 +2813,8 @@ static lib_i32 timing_80286_manifest_run_task_iret_recipe(const char *key_id,
     }
     if (!failed && (snapshot.tr.selector != 0x0030u ||
             snapshot.eip != 0x0100u)) failed = 1;
-    if (!failed) failed = !write_bytes(fixture.machine, KERNEL_BASE + 0x100u,
-        iret, sizeof(iret)) || !write_bytes(fixture.machine, KERNEL_BASE + 8u,
+    if (!failed) failed = !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_KERNEL_BASE + 0x100u,
+        iret, sizeof(iret)) || !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_KERNEL_BASE + 8u,
         target[next_bytes], next_bytes) ||
         x86_core_machine_set_retirement_observation_provider(fixture.machine,
             &provider) != LIB_STATUS_OK;
@@ -2840,21 +2840,21 @@ static lib_i32 timing_80286_manifest_run_task_iret_recipe(const char *key_id,
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_protected_system(
-    const timing_80286_manifest_recipe *recipe)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_system(
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe *recipe)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
-    const timing_80286_manifest_record *record;
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record;
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     lib_i32 failed;
 
     if (recipe == LIB_NULL) return 1;
-    record = timing_80286_manifest_find(recipe->key_id);
-    failed = record == LIB_NULL || !timing_80286_manifest_is_i286(record) ||
+    record = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(recipe->key_id);
+    failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(record) ||
         lib_text_compare(record->profile, "80286") != 0 ||
-        !timing_80286_manifest_prepare_protected_system(&machine, &capture,
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare_protected_system(&machine, &capture,
             recipe->key_id, recipe->program, recipe->bytes);
     if (!failed) {
         failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
@@ -2876,13 +2876,13 @@ static lib_i32 timing_80286_manifest_run_protected_system(
     return failed;
 }
 
-static lib_i32 timing_80286_manifest_run_control(
-    const timing_80286_manifest_control_recipe *recipe)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_control(
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_control_recipe *recipe)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
     lib_u8 program[3];
-    timing_80286_manifest_capture capture = { { 0 }, 0u };
-    const timing_80286_manifest_record *record;
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_capture capture = { { 0 }, 0u };
+    const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_record *record;
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     lib_i32 failed;
@@ -2894,15 +2894,15 @@ static lib_i32 timing_80286_manifest_run_control(
      * fall-through; the selector classifies the post-execution EIP. */
     program[1] = 0x01u;
     program[2] = 0x90u;
-    timing_80286_manifest_eflags = recipe->eflags;
-    timing_80286_manifest_flags_active = 1;
-    record = timing_80286_manifest_find(recipe->key_id);
-    failed = record == LIB_NULL || !timing_80286_manifest_is_i286(record) ||
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_eflags = recipe->eflags;
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_flags_active = 1;
+    record = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_find(recipe->key_id);
+    failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_i286(record) ||
         lib_text_compare(record->profile, "80286") != 0 ||
-        !timing_80286_manifest_prepare(&machine, &capture, recipe->key_id,
+        !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_prepare(&machine, &capture, recipe->key_id,
             program, sizeof(program));
     if (!failed) {
-        failed = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_ECX, timing_80286_manifest_control_cx(
+        failed = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_ECX, nxvm_hardware_test_board_base_qualification_timing_80286_manifest_control_cx(
             recipe->key_id)) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
             run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
@@ -2912,10 +2912,10 @@ static lib_i32 timing_80286_manifest_run_control(
                 X86_CORE_CPU_DEBUG_EIP, &eip) != LIB_STATUS_OK ||
             eip !=
                 (recipe->opcode == 0xceu ? 0xfff5u :
-                timing_80286_manifest_key_has_token(recipe->key_id, "-TAKEN") ?
+                nxvm_hardware_test_board_base_qualification_timing_80286_manifest_key_has_token(recipe->key_id, "-TAKEN") ?
                     0xfff3u : 0xfff2u) ||
             capture.observation.timing_origin !=
-                timing_80286_manifest_control_origin(recipe->opcode) ||
+                nxvm_hardware_test_board_base_qualification_timing_80286_manifest_control_origin(recipe->opcode) ||
             capture.observation.timing_disposition !=
                 X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED;
     }
@@ -2927,13 +2927,13 @@ static lib_i32 timing_80286_manifest_run_control(
             (lib_u32)capture.observation.timing_disposition);
     }
     x86_core_machine_destroy(machine);
-    timing_80286_manifest_flags_active = 0;
+    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_flags_active = 0;
     return failed;
 }
 
 lib_i32 main(void)
 {
-    static const timing_80286_manifest_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe recipes[] = {
         { "I286-ADJ-AAA", { 0x37u }, 1u, 3u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I286-ADJ-AAS", { 0x3fu }, 1u, 3u,
@@ -3254,7 +3254,7 @@ lib_i32 main(void)
         { "I286-BOUND", { 0x62u, 0x06u, 0x00u, 0x10u }, 4u, 13u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK }
     };
-    static const timing_80286_manifest_control_recipe control_recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_control_recipe control_recipes[] = {
         { "I286-JCC-JO-TAKEN", 0x70u, X86_CORE_CPU_DEBUG_EFLAGS_OF, 7u },
         { "I286-JCC-JO-NOT", 0x70u, 0u, 3u },
         { "I286-JCC-JNO-TAKEN", 0x71u, 0u, 7u },
@@ -3297,7 +3297,7 @@ lib_i32 main(void)
         { "I286-LOOPNE-NOT", 0xe0u, X86_CORE_CPU_DEBUG_EFLAGS_ZF, 4u },
         { "I286-INTO-TAKEN-NEXT-BYTE-2", 0xceu, X86_CORE_CPU_DEBUG_EFLAGS_OF, 26u }
     };
-    static const timing_80286_manifest_recipe protected_system_recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe protected_system_recipes[] = {
         { "I286-MOV-SREG-LOAD-PM", { 0x8eu, 0x1eu, 0u, 0x10u }, 4u, 19u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I286-MOV-SREG-LOAD-PM-ODD-WORD", { 0x8eu, 0x1eu, 1u, 0x10u }, 4u, 21u,
@@ -3434,7 +3434,7 @@ lib_i32 main(void)
         { "I286-ARPL", { 0x63u, 0xc8u }, 2u, 10u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY }
     };
-    static const timing_80286_manifest_recipe segment_recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe segment_recipes[] = {
         { "I286-ALU-ADD-RM-SEGMENT", { 0x26u, 0x02u, 0x06u, 0u, 0x10u }, 5u, 7u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I286-ALU-ADD-MR-SEGMENT", { 0x26u, 0x00u, 0x0eu, 0u, 0x10u }, 5u, 7u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I286-ALU-ADD-RMI-SEGMENT", { 0x26u, 0x80u, 0x06u, 0u, 0x10u, 1u }, 6u, 7u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
@@ -3495,7 +3495,7 @@ lib_i32 main(void)
         { "I286-CALL-NEAR-RM-EA-BID", { 0xffu, 0x92u, 0u, 0u }, 4u, 14u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK },
         { "I286-JMP-RM-EA-BID", { 0xffu, 0xa2u, 0u, 0u }, 4u, 14u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK }
     };
-    static const timing_80286_manifest_recipe ea_recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe ea_recipes[] = {
         { "I286-ALU-ADD-RM-EA-BID", { 0x02u, 0x82u, 0u, 0u }, 4u, 8u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I286-ALU-ADD-MR-EA-BID", { 0x00u, 0x8au, 0u, 0u }, 4u, 8u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I286-ALU-ADD-RMI-EA-BID", { 0x80u, 0x82u, 0u, 0u, 1u }, 5u, 8u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
@@ -3545,7 +3545,7 @@ lib_i32 main(void)
         { "I286-LDS-M-REAL-EA-BID", { 0xc5u, 0x82u, 0u, 0u }, 4u, 8u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I286-LES-M-REAL-EA-BID", { 0xc4u, 0x82u, 0u, 0u }, 4u, 8u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY }
     };
-    static const timing_80286_manifest_recipe odd_word_recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe odd_word_recipes[] = {
         { "I286-IMUL-IMM-IMM16-M-ODD-WORD",
             { 0x69u, 0x06u, 1u, 0x10u, 1u, 0u }, 6u, 26u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
@@ -3560,7 +3560,7 @@ lib_i32 main(void)
         { "I286-MOV-MOFFS-W-ODD-WORD", { 0xa3u, 1u, 0x10u }, 3u, 5u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY }
     };
-    static const timing_80286_manifest_recipe ea_odd_word_recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe ea_odd_word_recipes[] = {
         { "I286-MUL-M16-EA-BID-ODD-WORD", { 0xf7u, 0xa2u, 1u, 0u }, 4u, 27u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I286-IMUL-M16-EA-BID-ODD-WORD", { 0xf7u, 0xaau, 1u, 0u }, 4u, 27u,
@@ -3594,7 +3594,7 @@ lib_i32 main(void)
         { "I286-STACK-POP-M-EA-BID-ODD-WORD", { 0x8fu, 0x82u, 1u, 0u }, 4u, 8u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK }
     };
-    static const timing_80286_manifest_repeat_recipe repeat_recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_repeat_recipe repeat_recipes[] = {
         { "I286-REP-MOVS-B", 0xf3u, 0xa4u, 9u, 4u, 5u },
         { "I286-REP-MOVS-W", 0xf3u, 0xa5u, 9u, 4u, 5u },
         { "I286-REP-CMPS-REPE-B", 0xf3u, 0xa6u, 14u, 9u, 5u },
@@ -3614,7 +3614,7 @@ lib_i32 main(void)
         { "I286-REP-OUTS-B", 0xf3u, 0x6eu, 9u, 4u, 5u },
         { "I286-REP-OUTS-W", 0xf3u, 0x6fu, 9u, 4u, 5u }
     };
-    static const timing_80286_manifest_recipe string_recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe string_recipes[] = {
         { "I286-STRING-MOVS-B", { 0xa4u }, 1u, 5u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO },
         { "I286-STRING-MOVS-W", { 0xa5u }, 1u, 5u,
@@ -3644,7 +3644,7 @@ lib_i32 main(void)
         { "I286-STRING-OUTS-W", { 0x6fu }, 1u, 5u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO }
     };
-    static const timing_80286_manifest_recipe lock_recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_80286_manifest_recipe lock_recipes[] = {
         { "I286-ALU-ADD-MR-LOCK", { 0xf0u, 0x00u, 0x0eu, 0u, 0x10u }, 5u, 7u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I286-ALU-OR-MR-LOCK", { 0xf0u, 0x08u, 0x0eu, 0u, 0x10u }, 5u, 7u,
@@ -3687,7 +3687,7 @@ lib_i32 main(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_80286_manifest_run(&recipes[index])) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run(&recipes[index])) {
             lib_c_printf("I286-MANIFEST-RECIPE:FAIL:%s\n",
                 recipes[index].key_id);
             return 1;
@@ -3695,14 +3695,14 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(control_recipes) / sizeof(control_recipes[0]);
         ++index) {
-        if (timing_80286_manifest_run_control(&control_recipes[index])) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_control(&control_recipes[index])) {
             lib_c_printf("I286-CONTROL-RECIPE:FAIL:%s\n",
                 control_recipes[index].key_id);
             return 1;
         }
     }
     for (index = 2u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_jmp_next_byte_recipe((lib_u8)index)) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_jmp_next_byte_recipe((lib_u8)index)) {
             lib_c_printf("I286-JMP-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
             return 1;
@@ -3710,7 +3710,7 @@ lib_i32 main(void)
     }
     for (index = 1u; index <= 6u; ++index) {
         if (index == 2u) continue;
-        if (timing_80286_manifest_run_far_jmp_next_byte_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_far_jmp_next_byte_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-FAR-JMP-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3718,7 +3718,7 @@ lib_i32 main(void)
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_far_indirect_call_next_byte_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_far_indirect_call_next_byte_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-FAR-INDIRECT-CALL-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3726,7 +3726,7 @@ lib_i32 main(void)
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_far_ret_next_byte_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_far_ret_next_byte_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-FAR-RET-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3734,7 +3734,7 @@ lib_i32 main(void)
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_iret_next_byte_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_iret_next_byte_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-IRET-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3742,7 +3742,7 @@ lib_i32 main(void)
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_far_call_next_byte_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_far_call_next_byte_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-FAR-CALL-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3750,7 +3750,7 @@ lib_i32 main(void)
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_ret_imm_next_byte_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_ret_imm_next_byte_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-RET-IMM-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3758,7 +3758,7 @@ lib_i32 main(void)
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_indirect_call_next_byte_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_indirect_call_next_byte_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-INDIRECT-CALL-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3766,7 +3766,7 @@ lib_i32 main(void)
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_indirect_jmp_next_byte_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_indirect_jmp_next_byte_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-INDIRECT-JMP-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3781,30 +3781,30 @@ lib_i32 main(void)
                 "I286-INTO-TAKEN-NEXT-BYTE-%u", (lib_u32)index) < 0 ||
             lib_c_snprintf(not_key, sizeof(not_key),
                 "I286-INTO-NOT-NEXT-BYTE-%u", (lib_u32)index) < 0 ||
-            (index != 2u && timing_80286_manifest_run_into_next_byte_recipe(1,
+            (index != 2u && nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_into_next_byte_recipe(1,
                 (lib_u8)index, taken_key)) ||
-            timing_80286_manifest_run_into_next_byte_recipe(0,
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_into_next_byte_recipe(0,
                 (lib_u8)index, not_key)) {
             lib_c_printf("I286-INTO-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
             return 1;
         }
     }
-    if (timing_80286_manifest_run_into_next_byte_recipe(1, 1u,
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_into_next_byte_recipe(1, 1u,
             "I286-INTO-TAKEN")) {
         lib_c_printf("I286-INTO-BASE-RECIPE:FAIL\n");
         return 1;
     }
-    if (timing_80286_manifest_run_into_next_byte_recipe(0, 1u,
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_into_next_byte_recipe(0, 1u,
             "I286-INTO-NOT")) {
         lib_c_printf("I286-INTO-NOT-BASE-RECIPE:FAIL\n");
         return 1;
     }
     for (index = 1u; index <= 6u; ++index) {
         if (index == 2u) continue;
-        if (timing_80286_manifest_run_interrupt_next_byte_recipe(0,
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_interrupt_next_byte_recipe(0,
                 (lib_u8)index) ||
-            timing_80286_manifest_run_interrupt_next_byte_recipe(1,
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_interrupt_next_byte_recipe(1,
                 (lib_u8)index)) {
             lib_c_printf("I286-INT-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3812,21 +3812,21 @@ lib_i32 main(void)
         }
     }
     for (index = 2u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_ret_next_byte_recipe((lib_u8)index)) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_ret_next_byte_recipe((lib_u8)index)) {
             lib_c_printf("I286-RET-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
             return 1;
         }
     }
     for (index = 2u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_call_next_byte_recipe((lib_u8)index)) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_call_next_byte_recipe((lib_u8)index)) {
             lib_c_printf("I286-CALL-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
             return 1;
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_protected_far_memory_call_next_byte_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_far_memory_call_next_byte_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-PROTECTED-FAR-MEMORY-CALL-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3834,7 +3834,7 @@ lib_i32 main(void)
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_protected_far_call_next_byte_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_far_call_next_byte_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-PROTECTED-FAR-CALL-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3842,7 +3842,7 @@ lib_i32 main(void)
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_protected_far_memory_jmp_next_byte_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_far_memory_jmp_next_byte_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-PROTECTED-FAR-MEMORY-JMP-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3850,7 +3850,7 @@ lib_i32 main(void)
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_protected_far_ret_next_byte_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_far_ret_next_byte_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-PROTECTED-FAR-RET-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3858,7 +3858,7 @@ lib_i32 main(void)
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_protected_iret_next_byte_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_iret_next_byte_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-PROTECTED-IRET-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3866,7 +3866,7 @@ lib_i32 main(void)
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_protected_outer_ret_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_outer_ret_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-PROTECTED-OUTER-RET-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3874,7 +3874,7 @@ lib_i32 main(void)
         }
     }
     for (index = 1u; index <= 6u; ++index) {
-        if (timing_80286_manifest_run_protected_outer_iret_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_outer_iret_recipe(
                 (lib_u8)index)) {
             lib_c_printf("I286-PROTECTED-OUTER-IRET-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
@@ -3889,23 +3889,23 @@ lib_i32 main(void)
                 "I286-CALL-TASK-NEXT-BYTE-%u", (lib_u32)index) < 0 ||
             lib_c_snprintf(jmp_key, sizeof(jmp_key),
                 "I286-JMP-TASK-NEXT-BYTE-%u", (lib_u32)index) < 0 ||
-            timing_80286_manifest_run_task_transfer_recipe(
-                TASK_SWITCH_CASE_CALL_SUCCESS, call_key, (lib_u8)index,
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_task_transfer_recipe(
+                NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_CALL_SUCCESS, call_key, (lib_u8)index,
                 177u) ||
-            timing_80286_manifest_run_task_transfer_recipe(
-                TASK_SWITCH_CASE_SUCCESS, jmp_key, (lib_u8)index,
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_task_transfer_recipe(
+                NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_SUCCESS, jmp_key, (lib_u8)index,
                 175u)) {
             lib_c_printf("I286-TASK-NEXT-BYTE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
             return 1;
         }
     }
-    if (timing_80286_manifest_run_task_transfer_recipe(
-            TASK_SWITCH_CASE_CALL_SUCCESS, "I286-CALL-TASK", 1u, 177u) ||
-        timing_80286_manifest_run_task_transfer_recipe(
-            TASK_SWITCH_CASE_SUCCESS, "I286-JMP-TASK", 1u, 175u) ||
-        timing_80286_manifest_run_task_transfer_recipe(
-            TASK_SWITCH_CASE_TASK_GATE_SUCCESS, LIB_NULL, 1u, 182u)) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_task_transfer_recipe(
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_CALL_SUCCESS, "I286-CALL-TASK", 1u, 177u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_task_transfer_recipe(
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_SUCCESS, "I286-JMP-TASK", 1u, 175u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_task_transfer_recipe(
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_TASK_GATE_SUCCESS, LIB_NULL, 1u, 182u)) {
         lib_c_printf("I286-TASK-BASE-RECIPE:FAIL\n");
         return 1;
     }
@@ -3915,14 +3915,14 @@ lib_i32 main(void)
         if (lib_c_snprintf(call_key, sizeof(call_key),
                 "I286-CALL-GATE-MORE-NEXT-BYTE-%u",
                 (lib_u32)index) < 0 ||
-            timing_80286_manifest_run_call_gate_recipe(call_key, 0x9au,
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_call_gate_recipe(call_key, 0x9au,
                 LIB_FALSE, (lib_u8)index, 82u)) {
             lib_c_printf("I286-MORE-GATE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
             return 1;
         }
     }
-    if (timing_80286_manifest_run_call_gate_recipe("I286-CALL-GATE-MORE",
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_call_gate_recipe("I286-CALL-GATE-MORE",
             0x9au, LIB_FALSE, 1u, 82u)) {
         lib_c_printf("I286-MORE-GATE-BASE-RECIPE:FAIL\n");
         return 1;
@@ -3935,18 +3935,18 @@ lib_i32 main(void)
                 "I286-CALL-GATE-SAME-NEXT-BYTE-%u", (lib_u32)index) <
                 0 || lib_c_snprintf(jmp_key, sizeof(jmp_key),
                 "I286-JMP-GATE-NEXT-BYTE-%u", (lib_u32)index) < 0 ||
-            timing_80286_manifest_run_call_gate_recipe(call_key, 0x9au,
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_call_gate_recipe(call_key, 0x9au,
                 LIB_TRUE, (lib_u8)index, 41u) ||
-            timing_80286_manifest_run_call_gate_recipe(jmp_key, 0xeau,
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_call_gate_recipe(jmp_key, 0xeau,
                 LIB_TRUE, (lib_u8)index, 38u)) {
             lib_c_printf("I286-SAME-GATE-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
             return 1;
         }
     }
-    if (timing_80286_manifest_run_call_gate_recipe("I286-CALL-GATE-SAME",
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_call_gate_recipe("I286-CALL-GATE-SAME",
             0x9au, LIB_TRUE, 1u, 41u) ||
-        timing_80286_manifest_run_call_gate_recipe("I286-JMP-GATE", 0xeau,
+        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_call_gate_recipe("I286-JMP-GATE", 0xeau,
             LIB_TRUE, 1u, 38u)) {
         lib_c_printf("I286-SAME-GATE-BASE-RECIPE:FAIL\n");
         return 1;
@@ -3959,17 +3959,17 @@ lib_i32 main(void)
                 "I286-INT-PM-SAME-NEXT-BYTE-%u", (lib_u32)index) < 0 ||
             lib_c_snprintf(more_key, sizeof(more_key),
                 "I286-INT-PM-MORE-NEXT-BYTE-%u", (lib_u32)index) < 0 ||
-            timing_80286_manifest_run_protected_int_same_recipe(same_key,
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_int_same_recipe(same_key,
                 (lib_u8)index) ||
-            timing_80286_manifest_run_protected_int_more_recipe(more_key,
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_int_more_recipe(more_key,
                 (lib_u8)index)) {
             lib_c_printf("I286-PROTECTED-INT-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
             return 1;
         }
     }
-    if (timing_80286_manifest_run_protected_int_same_recipe("I286-INT-PM-SAME",
-            1u) || timing_80286_manifest_run_protected_int_more_recipe(
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_int_same_recipe("I286-INT-PM-SAME",
+            1u) || nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_int_more_recipe(
             "I286-INT-PM-MORE", 1u)) {
         lib_c_printf("I286-PROTECTED-INT-BASE-RECIPE:FAIL\n");
         return 1;
@@ -3979,16 +3979,16 @@ lib_i32 main(void)
 
         if (lib_c_snprintf(key_id, sizeof(key_id),
                 "I286-INT-TASK-NEXT-BYTE-%u", (lib_u32)index) < 0 ||
-            timing_80286_manifest_run_task_transfer_recipe(
-                TASK_SWITCH_CASE_IDT_TASK_GATE, key_id, (lib_u8)index,
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_task_transfer_recipe(
+                NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_IDT_TASK_GATE, key_id, (lib_u8)index,
                 167u)) {
             lib_c_printf("I286-INT-TASK-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
             return 1;
         }
     }
-    if (timing_80286_manifest_run_task_transfer_recipe(
-            TASK_SWITCH_CASE_IDT_TASK_GATE, "I286-INT-TASK", 1u, 167u)) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_task_transfer_recipe(
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_IDT_TASK_GATE, "I286-INT-TASK", 1u, 167u)) {
         lib_c_printf("I286-INT-TASK-BASE-RECIPE:FAIL\n");
         return 1;
     }
@@ -3997,20 +3997,20 @@ lib_i32 main(void)
 
         if (lib_c_snprintf(key_id, sizeof(key_id),
                 "I286-RET-IRET-TASK-NEXT-BYTE-%u", (lib_u32)index) <
-                0 || timing_80286_manifest_run_task_iret_recipe(key_id,
+                0 || nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_task_iret_recipe(key_id,
                 (lib_u8)index)) {
             lib_c_printf("I286-IRET-TASK-RECIPE:FAIL:%u\n",
                 (lib_u32)index);
             return 1;
         }
     }
-    if (timing_80286_manifest_run_task_iret_recipe("I286-RET-IRET-TASK", 1u)) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_task_iret_recipe("I286-RET-IRET-TASK", 1u)) {
         lib_c_printf("I286-IRET-TASK-BASE-RECIPE:FAIL\n");
         return 1;
     }
     for (index = 0u; index < sizeof(protected_system_recipes) /
         sizeof(protected_system_recipes[0]); ++index) {
-        if (timing_80286_manifest_run_protected_system(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_protected_system(
                 &protected_system_recipes[index])) {
             lib_c_printf("I286-PROTECTED-RECIPE:FAIL:%s\n",
                 protected_system_recipes[index].key_id);
@@ -4019,14 +4019,14 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(segment_recipes) / sizeof(segment_recipes[0]);
         ++index) {
-        if (timing_80286_manifest_run(&segment_recipes[index])) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run(&segment_recipes[index])) {
             lib_c_printf("I286-SEGMENT-RECIPE:FAIL:%s\n",
                 segment_recipes[index].key_id);
             return 1;
         }
     }
     for (index = 0u; index < sizeof(ea_recipes) / sizeof(ea_recipes[0]); ++index) {
-        if (timing_80286_manifest_run(&ea_recipes[index])) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run(&ea_recipes[index])) {
             lib_c_printf("I286-EA-RECIPE:FAIL:%s\n",
                 ea_recipes[index].key_id);
             return 1;
@@ -4034,7 +4034,7 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(odd_word_recipes) /
         sizeof(odd_word_recipes[0]); ++index) {
-        if (timing_80286_manifest_run(&odd_word_recipes[index])) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run(&odd_word_recipes[index])) {
             lib_c_printf("I286-ODD-WORD-RECIPE:FAIL:%s\n",
                 odd_word_recipes[index].key_id);
             return 1;
@@ -4042,7 +4042,7 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(ea_odd_word_recipes) /
         sizeof(ea_odd_word_recipes[0]); ++index) {
-        if (timing_80286_manifest_run(&ea_odd_word_recipes[index])) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run(&ea_odd_word_recipes[index])) {
             lib_c_printf("I286-EA-ODD-WORD-RECIPE:FAIL:%s\n",
                 ea_odd_word_recipes[index].key_id);
             return 1;
@@ -4050,43 +4050,43 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(string_recipes) / sizeof(string_recipes[0]);
         ++index) {
-        if (timing_80286_manifest_run_string_recipe(&string_recipes[index], 0)) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_string_recipe(&string_recipes[index], 0)) {
             lib_c_printf("I286-STRING-RECIPE:FAIL:%s\n",
                 string_recipes[index].key_id);
             return 1;
         }
         if ((string_recipes[index].program[0] & 1u) != 0u &&
-            timing_80286_manifest_run_string_recipe(&string_recipes[index], 1)) {
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_string_recipe(&string_recipes[index], 1)) {
             lib_c_printf("I286-STRING-ODD-RECIPE:FAIL:%s\n",
                 string_recipes[index].key_id);
             return 1;
         }
     }
-    if (timing_80286_manifest_run_hlt_recipe()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_hlt_recipe()) {
         lib_c_printf("I286-HLT-RECIPE:FAIL\n");
         return 1;
     }
     for (index = 0u; index < sizeof(repeat_recipes) / sizeof(repeat_recipes[0]);
         ++index) {
-        if (timing_80286_manifest_run_repeat_recipe(&repeat_recipes[index], 0)) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_repeat_recipe(&repeat_recipes[index], 0)) {
             lib_c_printf("I286-REP-RECIPE:FAIL:%s\n",
                 repeat_recipes[index].key_id);
             return 1;
         }
         if ((repeat_recipes[index].opcode & 1u) != 0u &&
-            timing_80286_manifest_run_repeat_recipe(&repeat_recipes[index], 1)) {
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_repeat_recipe(&repeat_recipes[index], 1)) {
             lib_c_printf("I286-REP-ODD-RECIPE:FAIL:%s\n",
                 repeat_recipes[index].key_id);
             return 1;
         }
         if ((repeat_recipes[index].opcode & 1u) != 0u &&
-            timing_80286_manifest_run_repeat_base_recipe(
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_repeat_base_recipe(
                 &repeat_recipes[index], 1)) {
             lib_c_printf("I286-REP-ODD-BASE-RECIPE:FAIL:%s\n",
                 repeat_recipes[index].key_id);
             return 1;
         }
-        if (timing_80286_manifest_run_repeat_base_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_repeat_base_recipe(
                 &repeat_recipes[index], 0)) {
             lib_c_printf("I286-REP-BASE-RECIPE:FAIL:%s\n",
                 repeat_recipes[index].key_id);
@@ -4095,7 +4095,7 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(lock_recipes) / sizeof(lock_recipes[0]);
         ++index) {
-        if (timing_80286_manifest_run(&lock_recipes[index])) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run(&lock_recipes[index])) {
             lib_c_printf("I286-LOCK-RECIPE:FAIL:%s\n",
                 lock_recipes[index].key_id);
             return 1;
@@ -4103,7 +4103,7 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(lock_recipes) / sizeof(lock_recipes[0]);
         ++index) {
-        if (timing_80286_manifest_run_lock_ea_recipe(&lock_recipes[index])) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_run_lock_ea_recipe(&lock_recipes[index])) {
             lib_c_printf("I286-LOCK-EA-RECIPE:FAIL:%s\n",
                 lock_recipes[index].key_id);
             return 1;
@@ -4126,83 +4126,83 @@ lib_i32 main(void)
             27u +
             2u * sizeof(lock_recipes) / sizeof(lock_recipes[0]));
 
-        const lib_u32 captured = timing_80286_manifest_observed_count();
+        const lib_u32 captured = nxvm_hardware_test_board_base_qualification_timing_80286_manifest_observed_count();
         const lib_u32 s3_captured =
-            timing_80286_manifest_s3_observed_count();
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s3_observed_count();
         const lib_u32 s4_captured =
-            timing_80286_manifest_s4_observed_count();
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s4_observed_count();
         const lib_u32 s5_captured =
-            timing_80286_manifest_s5_observed_count();
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s5_observed_count();
         const lib_u32 s6_captured =
-            timing_80286_manifest_s6_observed_count();
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s6_observed_count();
         const lib_u32 s7_captured =
-            timing_80286_manifest_s7_observed_count();
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s7_observed_count();
 
-        if (captured > probes || !timing_80286_manifest_results_complete() ||
-            !timing_80286_manifest_s3_results_complete() ||
-            !timing_80286_manifest_s4_results_complete() ||
-            !timing_80286_manifest_s5_results_complete() ||
-            !timing_80286_manifest_s6_results_complete() ||
-            !timing_80286_manifest_s7_results_complete()) {
+        if (captured > probes || !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_results_complete() ||
+            !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s3_results_complete() ||
+            !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s4_results_complete() ||
+            !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s5_results_complete() ||
+            !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s6_results_complete() ||
+            !nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s7_results_complete()) {
             lib_c_printf("I286-GATE-DETAIL:captured=%u:probes=%u:s3=%u:s4=%u:s5=%u:s6=%u:s7=%u:s7expected=%u\n",
                 captured, probes, s3_captured, s4_captured, s5_captured,
                 s6_captured, s7_captured,
-                timing_80286_manifest_s7_expected_count());
-            for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-                    sizeof(timing_80286_manifest_records[0]); ++index) {
-                if (timing_80286_manifest_is_s7(
-                        &timing_80286_manifest_records[index]) &&
+                nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s7_expected_count());
+            for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+                    sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+                if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s7(
+                        &nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index]) &&
                     !timing_80286_manifest_observed[index]) {
                     lib_c_printf("I286-SYSTEM-MISSING:%s\n",
-                        timing_80286_manifest_records[index].key_id);
+                        nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index].key_id);
                 }
             }
             return 1;
         }
-        if (timing_80286_manifest_write_results(
+        if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_write_results(
                 PROJECT_TEST_80286_RESULTS_PATH, 1) != 0) {
             return 1;
         }
         lib_c_printf("I286-RESULT-PRODUCER:PASS:observed=%u:canonical=%u\n",
-            captured, timing_80286_manifest_expected_count());
+            captured, nxvm_hardware_test_board_base_qualification_timing_80286_manifest_expected_count());
         lib_c_printf("I286-RESULT-CLOSURE:PASS:canonical=%u\n",
-            timing_80286_manifest_expected_count());
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_expected_count());
         lib_c_printf("I286-NONCONTROL-OBSERVED:%u\n", s3_captured);
         lib_c_printf("I286-NONCONTROL-COVERAGE:PASS:canonical=%u\n",
-            timing_80286_manifest_s3_expected_count());
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s3_expected_count());
         lib_c_printf("I286-MEMORY-INPUTS:PASS\n");
         lib_c_printf("I286-STRING-OBSERVED:%u\n", s4_captured);
         lib_c_printf("I286-STRING-COVERAGE:PASS:canonical=%u\n",
-            timing_80286_manifest_s4_expected_count());
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s4_expected_count());
         lib_c_printf("I286-REPEAT-INPUTS:PASS\n");
         lib_c_printf("I286-CONDITIONAL-OBSERVED:%u\n", s5_captured);
         lib_c_printf("I286-CONDITIONAL-COVERAGE:PASS:canonical=%u\n",
-            timing_80286_manifest_s5_expected_count());
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s5_expected_count());
         lib_c_printf("I286-OUTCOME-NEXT-BYTE:PASS\n");
         lib_c_printf("I286-TRANSFER-OBSERVED:%u:canonical=%u\n",
-            s6_captured, timing_80286_manifest_s6_expected_count());
+            s6_captured, nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s6_expected_count());
         lib_c_printf("I286-TRANSFER-COVERAGE:PASS:canonical=%u\n",
-            timing_80286_manifest_s6_expected_count());
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s6_expected_count());
         lib_c_printf("I286-PROTECTED-PATHS:PASS\n");
         lib_c_printf("I286-SYSTEM-OBSERVED:%u:canonical=%u\n",
-            s7_captured, timing_80286_manifest_s7_expected_count());
+            s7_captured, nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s7_expected_count());
         lib_c_printf("I286-SYSTEM-COVERAGE:PASS:canonical=%u\n",
-            timing_80286_manifest_s7_expected_count());
+            nxvm_hardware_test_board_base_qualification_timing_80286_manifest_s7_expected_count());
         lib_c_printf("I286-SEGMENT-DESCRIPTOR-PATHS:PASS\n");
-        for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-                sizeof(timing_80286_manifest_records[0]); ++index) {
-            if (timing_80286_manifest_is_s6(&timing_80286_manifest_records[index]) &&
+        for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+                sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+            if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s6(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index]) &&
                 !timing_80286_manifest_observed[index]) {
                 lib_c_printf("I286-TRANSFER-MISSING:%s\n",
-                    timing_80286_manifest_records[index].key_id);
+                    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index].key_id);
             }
         }
-        for (index = 0u; index < sizeof(timing_80286_manifest_records) /
-                sizeof(timing_80286_manifest_records[0]); ++index) {
-            if (timing_80286_manifest_is_s7(&timing_80286_manifest_records[index]) &&
+        for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records) /
+                sizeof(nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[0]); ++index) {
+            if (nxvm_hardware_test_board_base_qualification_timing_80286_manifest_is_s7(&nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index]) &&
                 !timing_80286_manifest_observed[index]) {
                 lib_c_printf("I286-SYSTEM-MISSING:%s\n",
-                    timing_80286_manifest_records[index].key_id);
+                    nxvm_hardware_test_board_base_qualification_timing_80286_manifest_records[index].key_id);
             }
         }
         lib_c_printf("I286-MANIFEST-FOUNDATION:PASS:observed=%u\n",

@@ -7,13 +7,13 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 /* REAL_UD_TERMINAL_IVT_REJECT: vector 6 is deliberately unreadable. */
 
-typedef struct control_board_reset_context {
+typedef struct nxvm_hardware_test_board_base_control_board_reset_context {
     x86_core_machine *machine;
     nxvm_hardware_board_base_state *board;
-} control_board_reset_context;
+} nxvm_hardware_test_board_base_control_board_reset_context;
 
-static lib_i32 control_board_create(x86_core_cpu_profile profile,
-    lib_bool cpu_80386_cr_mov_ignores_mod, control_board_reset_context *context,
+static lib_i32 nxvm_hardware_test_board_base_control_board_create(x86_core_cpu_profile profile,
+    lib_bool cpu_80386_cr_mov_ignores_mod, nxvm_hardware_test_board_base_control_board_reset_context *context,
     x86_core_machine **out_machine)
 {
     const nxvm_hardware_board_base_config config = {
@@ -34,7 +34,7 @@ static lib_i32 control_board_create(x86_core_cpu_profile profile,
     lib_memory_set(context, 0, sizeof(*context));
     return nxvm_hardware_board_base_create(&config, &context->machine, &context->board) ==
             LIB_STATUS_OK &&
-        test_board_exception_block_vector(context->machine, 6u, context) ==
+        nxvm_hardware_test_board_base_composition_exception_block_vector(context->machine, 6u, context) ==
             LIB_STATUS_OK &&
         x86_core_machine_freeze_execution_providers(context->machine) == LIB_STATUS_OK &&
         x86_core_machine_reset(context->machine) == LIB_STATUS_OK &&
@@ -42,14 +42,14 @@ static lib_i32 control_board_create(x86_core_cpu_profile profile,
         ((*out_machine = context->machine) != LIB_NULL);
 }
 
-static lib_i32 control_board_fault(x86_core_cpu_profile profile,
+static lib_i32 nxvm_hardware_test_board_base_control_board_fault(x86_core_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u32 exception)
 {
     x86_core_machine *machine = LIB_NULL;
-    control_board_reset_context context;
+    nxvm_hardware_test_board_base_control_board_reset_context context;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_diagnostic diagnostic = {0};
-    lib_i32 failed = !control_board_create(profile, LIB_FALSE, &context,
+    lib_i32 failed = !nxvm_hardware_test_board_base_control_board_create(profile, LIB_FALSE, &context,
         &machine);
 
     if (!failed)
@@ -69,7 +69,7 @@ static lib_i32 control_board_fault(x86_core_cpu_profile profile,
     return !failed;
 }
 
-static lib_i32 control_board_profile_and_lock(void)
+static lib_i32 nxvm_hardware_test_board_base_control_board_profile_and_lock(void)
 {
     static const lib_u8 clts[] = {0x0fu,0x06u};
     static const lib_u8 clts_attributes[][4] = {
@@ -103,32 +103,32 @@ static lib_i32 control_board_profile_and_lock(void)
 
     lib_size profile, form;
 
-    if (!control_board_fault(X86_CORE_CPU_PROFILE_80186, clts,
+    if (!nxvm_hardware_test_board_base_control_board_fault(X86_CORE_CPU_PROFILE_80186, clts,
             sizeof(clts), VCPUINS_EXCEPT_UD)) {
         lib_c_printf("control board legacy\n");
         return 0;
     }
     for (profile = 0u; profile != 3u; ++profile)
         for (form = 0u; form != 3u; ++form)
-            if (!control_board_fault(legacy[profile], clts_attributes[form],
+            if (!nxvm_hardware_test_board_base_control_board_fault(legacy[profile], clts_attributes[form],
                     clts_attribute_bytes[form], VCPUINS_EXCEPT_UD)) return 0;
     for (profile = 0u; profile != 3u; ++profile)
         for (form = 0u; form != 6u; ++form)
-            if (!control_board_fault(legacy[profile], msw_attributes[form],
+            if (!nxvm_hardware_test_board_base_control_board_fault(legacy[profile], msw_attributes[form],
                     msw_attribute_bytes[form], VCPUINS_EXCEPT_UD)) return 0;
-    if (!control_board_fault(X86_CORE_CPU_PROFILE_80386, lock_clts,
+    if (!nxvm_hardware_test_board_base_control_board_fault(X86_CORE_CPU_PROFILE_80386, lock_clts,
             sizeof(lock_clts), VCPUINS_EXCEPT_UD)) {
         lib_c_printf("control board lock-clts\n");
         return 0;
     }
     for (form = 0u; form != 8u; ++form)
-        if (!control_board_fault(X86_CORE_CPU_PROFILE_80386,
+        if (!nxvm_hardware_test_board_base_control_board_fault(X86_CORE_CPU_PROFILE_80386,
                 lock_msw[form], lock_msw_bytes[form], VCPUINS_EXCEPT_UD))
             return 0;
     return 1;
 }
 
-static lib_i32 control_board_irq(void)
+static lib_i32 nxvm_hardware_test_board_base_control_board_irq(void)
 {
     static const lib_u8 clts[] = {0x0fu,0x06u,0x90u};
     static const lib_u8 smsw[] = {0x0fu,0x01u,0xe0u,0x90u};
@@ -155,12 +155,12 @@ static lib_i32 control_board_irq(void)
             }
         };
         x86_core_machine *machine = LIB_NULL;
-        control_board_reset_context context;
+        nxvm_hardware_test_board_base_control_board_reset_context context;
         nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result = {0};
         x86_core_cpu_debug_cpu_snapshot after = {0};
         lib_u16 frame_ip = 0u;
-        lib_i32 failed = !control_board_create(X86_CORE_CPU_PROFILE_80386,
+        lib_i32 failed = !nxvm_hardware_test_board_base_control_board_create(X86_CORE_CPU_PROFILE_80386,
             LIB_FALSE, &context, &machine);
 
         if (!failed)
@@ -171,8 +171,8 @@ static lib_i32 control_board_irq(void)
                     machine, 0x100u, &handler, sizeof(handler)) != LIB_STATUS_OK ||
                 x86_core_machine_debug_patch_registers(machine, &patch) != LIB_STATUS_OK;
         if (!failed) {
-            test_pic_program_vector(context.board->shared_pic_master, 0x20u);
-            test_pic_bind_source(&source, context.board->shared_pic_master,
+            nxvm_hardware_test_board_base_pic_program_vector(context.board->shared_pic_master, 0x20u);
+            nxvm_hardware_test_board_base_pic_bind_source(&source, context.board->shared_pic_master,
                 context.board->shared_pic_slave, 0u);
             nxvm_hardware_board_base_pic_irq_source_assert(source);
             failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){2u,0u},
@@ -185,8 +185,8 @@ static lib_i32 control_board_irq(void)
         if (!failed)
             failed = result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
                 after.eip != 0x0101u || (after.eflags & X86_CORE_CPU_DEBUG_EFLAGS_IF) != 0u ||
-                (test_pic_read(context.board->shared_pic_master, 0x0bu) &
-                VPIC_ISR_IRQ(0u)) == 0u || (operation == 0u &&
+                (nxvm_hardware_test_board_base_pic_read(context.board->shared_pic_master, 0x0bu) &
+                NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u)) == 0u || (operation == 0u &&
                 (after.cr0 & VCPU_CR0_TS) != 0u) || (operation == 1u &&
                 (after.eax & 0xffffu) != 0u) || (operation == 2u &&
                 (after.cr0 & 0x0fu) != 0x0cu) || frame_ip != return_ip[operation];
@@ -196,7 +196,7 @@ static lib_i32 control_board_irq(void)
     return 1;
 }
 
-static lib_i32 control_board_early_80386_mov_cr(void)
+static lib_i32 nxvm_hardware_test_board_base_control_board_early_80386_mov_cr(void)
 {
     static const lib_u8 read[] = {0x66u,0x0fu,0x20u,0x80u,0xf4u};
     static const lib_u8 write[] = {0x66u,0x0fu,0x22u,0x80u,0xf4u};
@@ -219,10 +219,10 @@ static lib_i32 control_board_early_80386_mov_cr(void)
 
     for (index = 0u; index != 2u; ++index) {
         x86_core_machine *machine = LIB_NULL;
-        control_board_reset_context context;
+        nxvm_hardware_test_board_base_control_board_reset_context context;
         x86_core_machine_run_result result = {0};
         x86_core_cpu_debug_cpu_snapshot after = {0};
-        lib_i32 failed = !control_board_create(X86_CORE_CPU_PROFILE_80386,
+        lib_i32 failed = !nxvm_hardware_test_board_base_control_board_create(X86_CORE_CPU_PROFILE_80386,
             LIB_TRUE, &context, &machine);
 
         if (!failed)
@@ -244,15 +244,15 @@ static lib_i32 control_board_early_80386_mov_cr(void)
 
 int main(void)
 {
-    if (!control_board_profile_and_lock()) {
+    if (!nxvm_hardware_test_board_base_control_board_profile_and_lock()) {
         lib_c_printf("control-state-board stage=profile-lock\n");
         return 1;
     }
-    if (!control_board_irq()) {
+    if (!nxvm_hardware_test_board_base_control_board_irq()) {
         lib_c_printf("control-state-board stage=irq\n");
         return 1;
     }
-    if (!control_board_early_80386_mov_cr()) {
+    if (!nxvm_hardware_test_board_base_control_board_early_80386_mov_cr()) {
         lib_c_printf("control-state-board stage=early-80386-mov-cr\n");
         return 1;
     }

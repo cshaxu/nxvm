@@ -5,7 +5,7 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "nxvm-hardware/chips/rtc146818/rtc146818_interface.h"
 
-static lib_u8 machine_explicit_time_second(x86_core_machine *machine)
+static lib_u8 nxvm_hardware_test_board_base_composition_machine_explicit_time_second(x86_core_machine *machine)
 {
     lib_u32 value = 0u;
 
@@ -15,7 +15,7 @@ static lib_u8 machine_explicit_time_second(x86_core_machine *machine)
     return (lib_u8)value;
 }
 
-static lib_i32 machine_explicit_time_prepare(x86_core_machine **out_machine,
+static lib_i32 nxvm_hardware_test_board_base_composition_machine_explicit_time_prepare(x86_core_machine **out_machine,
     nxvm_hardware_board_base_state **out_board)
 {
     const nxvm_hardware_board_base_config config = {
@@ -48,7 +48,7 @@ static lib_i32 machine_explicit_time_prepare(x86_core_machine **out_machine,
 
 /* A real 1-Hz RTC supplies each deadline; the test does not publish ticks or
  * install another time provider merely to advance the Board's devices. */
-static lib_i32 machine_explicit_time_advance_seconds(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_composition_machine_explicit_time_advance_seconds(x86_core_machine *machine,
     lib_u32 seconds)
 {
     /* RESET clears interrupt enables, not calendar phase. Program the guest
@@ -71,7 +71,7 @@ static lib_i32 machine_explicit_time_advance_seconds(x86_core_machine *machine,
     return 0;
 }
 
-static lib_i32 machine_explicit_time_rejects_unstarted_lifecycle(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_machine_explicit_time_rejects_unstarted_lifecycle(void)
 {
     const nxvm_hardware_board_base_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80286
@@ -99,8 +99,8 @@ lib_i32 main(void)
     lib_u8 second_before_explicit_time = 0u;
     lib_i32 failed = 0;
 
-    if (machine_explicit_time_rejects_unstarted_lifecycle() ||
-        !machine_explicit_time_prepare(&machine, &board) ||
+    if (nxvm_hardware_test_board_base_composition_machine_explicit_time_rejects_unstarted_lifecycle() ||
+        !nxvm_hardware_test_board_base_composition_machine_explicit_time_prepare(&machine, &board) ||
         x86_core_machine_memory_write(machine, 0x00fffff0u, &halt, sizeof(halt)) !=
             LIB_STATUS_OK ||
         x86_core_machine_run(machine, budget, &first) != LIB_STATUS_OK ||
@@ -110,22 +110,22 @@ lib_i32 main(void)
         x86_core_machine_destroy(machine);
         return 1;
     }
-    second_before_explicit_time = machine_explicit_time_second(machine);
+    second_before_explicit_time = nxvm_hardware_test_board_base_composition_machine_explicit_time_second(machine);
 
     failed |= second.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
         second.executed != 0u || second.ticks != 0u ||
         second.elapsed_ticks != first.elapsed_ticks ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
         elapsed != first.elapsed_ticks;
-    failed |= machine_explicit_time_advance_seconds(machine, 5u) ||
+    failed |= nxvm_hardware_test_board_base_composition_machine_explicit_time_advance_seconds(machine, 5u) ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
         elapsed != first.elapsed_ticks + 5u ||
-        machine_explicit_time_second(machine) != second_before_explicit_time + 5u;
+        nxvm_hardware_test_board_base_composition_machine_explicit_time_second(machine) != second_before_explicit_time + 5u;
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
-        elapsed != 0u || machine_explicit_time_second(machine) !=
+        elapsed != 0u || nxvm_hardware_test_board_base_composition_machine_explicit_time_second(machine) !=
             second_before_explicit_time + 5u ||
-        machine_explicit_time_advance_seconds(machine, 1u) ||
+        nxvm_hardware_test_board_base_composition_machine_explicit_time_advance_seconds(machine, 1u) ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
         elapsed != 1u;
 

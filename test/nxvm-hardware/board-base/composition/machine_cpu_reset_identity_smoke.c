@@ -14,9 +14,9 @@ lib_i32 main(void)
     if (failed || machine == LIB_NULL) return 1;
     failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
-    failed |= test_cpu_pic_binding_after_reset(machine);
+    failed |= nxvm_hardware_test_board_base_cpu_pic_binding_after_reset(machine);
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
-    failed |= test_cpu_pic_binding_after_reset(machine);
+    failed |= nxvm_hardware_test_board_base_cpu_pic_binding_after_reset(machine);
 
     x86_core_machine_destroy(machine);
     if (failed != 0) return 1;

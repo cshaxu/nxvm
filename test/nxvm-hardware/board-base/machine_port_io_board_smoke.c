@@ -3,7 +3,7 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "pic_fixture.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
-typedef struct port_io_board_probe {
+typedef struct nxvm_hardware_test_board_base_port_io_board_probe {
     lib_u32 input;
     lib_u32 last_write;
     lib_u16 last_port;
@@ -11,12 +11,12 @@ typedef struct port_io_board_probe {
     lib_u32 writes;
     lib_bool fail;
     lib_u64 read_tick;
-} port_io_board_probe;
+} nxvm_hardware_test_board_base_port_io_board_probe;
 
-static lib_status port_io_board_read(void *opaque, lib_u16 port, lib_u64 tick,
+static lib_status nxvm_hardware_test_board_base_port_io_board_read(void *opaque, lib_u16 port, lib_u64 tick,
     lib_u32 *value)
 {
-    port_io_board_probe *probe = (port_io_board_probe *)opaque;
+    nxvm_hardware_test_board_base_port_io_board_probe *probe = (nxvm_hardware_test_board_base_port_io_board_probe *)opaque;
 
     if (probe->fail) return LIB_STATUS_INVALID_ARGUMENT;
     ++probe->reads;
@@ -26,10 +26,10 @@ static lib_status port_io_board_read(void *opaque, lib_u16 port, lib_u64 tick,
     return LIB_STATUS_OK;
 }
 
-static lib_status port_io_board_write(void *opaque, lib_u16 port,
+static lib_status nxvm_hardware_test_board_base_port_io_board_write(void *opaque, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
-    port_io_board_probe *probe = (port_io_board_probe *)opaque;
+    nxvm_hardware_test_board_base_port_io_board_probe *probe = (nxvm_hardware_test_board_base_port_io_board_probe *)opaque;
 
     (void)access_bytes;
     if (probe->fail) return LIB_STATUS_INVALID_ARGUMENT;
@@ -39,8 +39,8 @@ static lib_status port_io_board_write(void *opaque, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-static lib_i32 port_io_board_prepare(x86_core_machine **out_machine,
-    port_io_board_probe *probe, x86_core_cpu_profile profile,
+static lib_i32 nxvm_hardware_test_board_base_port_io_board_prepare(x86_core_machine **out_machine,
+    nxvm_hardware_test_board_base_port_io_board_probe *probe, x86_core_cpu_profile profile,
     nxvm_hardware_board_base_state **out_board)
 {
     const nxvm_hardware_board_base_config config = {
@@ -49,7 +49,7 @@ static lib_i32 port_io_board_prepare(x86_core_machine **out_machine,
         .fpu_profile = X86_FPU_PROFILE_NONE
     };
     const x86_core_machine_port_provider provider = {
-        port_io_board_read, port_io_board_write
+        nxvm_hardware_test_board_base_port_io_board_read, nxvm_hardware_test_board_base_port_io_board_write
     };
     const x86_core_cpu_debug_register_patch patch = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
@@ -88,18 +88,18 @@ static lib_i32 port_io_board_prepare(x86_core_machine **out_machine,
     return 1;
 }
 
-static lib_i32 port_io_board_provider_failure(
+static lib_i32 nxvm_hardware_test_board_base_port_io_board_provider_failure(
     x86_core_cpu_profile profile, lib_bool input)
 {
     static const lib_u8 in_code[] = {0xe4u,0x5au};
     static const lib_u8 out_code[] = {0xe7u,0x5au};
     const lib_u8 *code = input ? in_code : out_code;
-    port_io_board_probe probe = {0};
+    nxvm_hardware_test_board_base_port_io_board_probe probe = {0};
     x86_core_machine *machine = LIB_NULL;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_diagnostic diagnostic = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
-    lib_i32 failed = !port_io_board_prepare(&machine, &probe, profile, LIB_NULL);
+    lib_i32 failed = !nxvm_hardware_test_board_base_port_io_board_prepare(&machine, &probe, profile, LIB_NULL);
 
     probe.fail = LIB_TRUE;
     if (!failed)
@@ -121,21 +121,21 @@ static lib_i32 port_io_board_provider_failure(
     return !failed;
 }
 
-static lib_i32 port_io_board_irq(lib_bool input)
+static lib_i32 nxvm_hardware_test_board_base_port_io_board_irq(lib_bool input)
 {
     static const lib_u8 in_code[] = {0xe4u,0x5au,0x90u};
     static const lib_u8 out_code[] = {0xeeu,0x90u};
     static const lib_u8 halt = 0xf4u;
     const lib_u8 *code = input ? in_code : out_code;
     lib_u8 bytes = input ? sizeof(in_code) : sizeof(out_code);
-    port_io_board_probe probe = {0};
+    nxvm_hardware_test_board_base_port_io_board_probe probe = {0};
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
     lib_u16 offset = 0x100u, segment = 0u, frame_ip = 0xffffu;
-    lib_i32 failed = !port_io_board_prepare(&machine, &probe,
+    lib_i32 failed = !nxvm_hardware_test_board_base_port_io_board_prepare(&machine, &probe,
         X86_CORE_CPU_PROFILE_80386, &board);
 
     probe.input = 0x11223344u;
@@ -149,8 +149,8 @@ static lib_i32 port_io_board_irq(lib_bool input)
             x86_core_machine_memory_write(machine, 0x100u, &halt,
                 sizeof(halt)) != LIB_STATUS_OK;
     if (!failed) {
-        test_pic_program_vector(board->shared_pic_master, 0x20u);
-        test_pic_bind_source(&irq, board->shared_pic_master,
+        nxvm_hardware_test_board_base_pic_program_vector(board->shared_pic_master, 0x20u);
+        nxvm_hardware_test_board_base_pic_bind_source(&irq, board->shared_pic_master,
             board->shared_pic_slave, 0u);
         nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){2u,0u},
@@ -171,22 +171,22 @@ static lib_i32 port_io_board_irq(lib_bool input)
             probe.writes != (input ? 0u : 1u) ||
             probe.last_port != (input ? 0x005au : 0x00e0u) ||
             (!input && probe.last_write != 0xb2u) ||
-            !(test_pic_read(board->shared_pic_master, 0x0bu) &
-                VPIC_ISR_IRQ(0u)) ||
-            (test_pic_read(board->shared_pic_master, 0x0au) &
-                VPIC_IRR_IRQ(0u));
+            !(nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu) &
+                NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u)) ||
+            (nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au) &
+                NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u));
     x86_core_machine_destroy(machine);
     return !failed;
 }
 
-static lib_i32 port_io_board_time(x86_core_cpu_profile profile)
+static lib_i32 nxvm_hardware_test_board_base_port_io_board_time(x86_core_cpu_profile profile)
 {
     const lib_u8 code[] = {0x90u, 0xe4u, 0x5au};
-    port_io_board_probe probe = {0};
+    nxvm_hardware_test_board_base_port_io_board_probe probe = {0};
     x86_core_machine *machine = LIB_NULL;
     x86_core_machine_run_result result = {0};
     x86_core_machine_time_observation time = {0};
-    lib_i32 failed = !port_io_board_prepare(&machine, &probe, profile, LIB_NULL);
+    lib_i32 failed = !nxvm_hardware_test_board_base_port_io_board_prepare(&machine, &probe, profile, LIB_NULL);
 
     if (!failed)
         failed = x86_core_machine_memory_write(machine, 0u, code, sizeof(code)) !=
@@ -204,17 +204,17 @@ static lib_i32 port_io_board_time(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    if (!port_io_board_provider_failure(X86_CORE_CPU_PROFILE_8086,
+    if (!nxvm_hardware_test_board_base_port_io_board_provider_failure(X86_CORE_CPU_PROFILE_8086,
             LIB_TRUE) ||
-        !port_io_board_provider_failure(X86_CORE_CPU_PROFILE_8086,
+        !nxvm_hardware_test_board_base_port_io_board_provider_failure(X86_CORE_CPU_PROFILE_8086,
             LIB_FALSE) ||
-        !port_io_board_provider_failure(X86_CORE_CPU_PROFILE_80386,
+        !nxvm_hardware_test_board_base_port_io_board_provider_failure(X86_CORE_CPU_PROFILE_80386,
             LIB_TRUE) ||
-        !port_io_board_provider_failure(X86_CORE_CPU_PROFILE_80386,
+        !nxvm_hardware_test_board_base_port_io_board_provider_failure(X86_CORE_CPU_PROFILE_80386,
             LIB_FALSE) ||
-        !port_io_board_irq(LIB_TRUE) || !port_io_board_irq(LIB_FALSE) ||
-        !port_io_board_time(X86_CORE_CPU_PROFILE_8086) ||
-        !port_io_board_time(X86_CORE_CPU_PROFILE_80386)) {
+        !nxvm_hardware_test_board_base_port_io_board_irq(LIB_TRUE) || !nxvm_hardware_test_board_base_port_io_board_irq(LIB_FALSE) ||
+        !nxvm_hardware_test_board_base_port_io_board_time(X86_CORE_CPU_PROFILE_8086) ||
+        !nxvm_hardware_test_board_base_port_io_board_time(X86_CORE_CPU_PROFILE_80386)) {
         lib_c_printf("Scalar port I/O board delivery failed\n");
         return 1;
     }

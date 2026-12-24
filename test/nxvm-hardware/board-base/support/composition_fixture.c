@@ -4,7 +4,7 @@
 #include "../pic_fixture.h"
 #include "../../board-at/support/command_fixture_interface.h"
 
-lib_bool test_board_plan_timing_matches(const nxvm_hardware_board_base_plan *plan,
+lib_bool nxvm_hardware_test_board_base_support_plan_timing_matches(const nxvm_hardware_board_base_plan *plan,
     const nxvm_hardware_board_base_config *expected,
     const nxvm_hardware_board_base_controller_timing_rules *controller_timing)
 {
@@ -26,16 +26,16 @@ lib_bool test_board_plan_timing_matches(const nxvm_hardware_board_base_plan *pla
             sizeof(plan->controller_timing)) == 0;
 }
 
-lib_bool test_board_instances_are_distinct(const nxvm_hardware_board_base_state *first,
+lib_bool nxvm_hardware_test_board_base_support_instances_are_distinct(const nxvm_hardware_board_base_state *first,
     const nxvm_hardware_board_base_state *second)
 {
     return first->shared_rtc != second->shared_rtc &&
         first->fdc != second->fdc && first->hdc != second->hdc;
 }
 
-test_board_plan_observation test_board_capture_plan(const nxvm_hardware_board_base_plan *plan)
+nxvm_hardware_test_board_base_support_plan_observation nxvm_hardware_test_board_base_support_capture_plan(const nxvm_hardware_board_base_plan *plan)
 {
-    return (test_board_plan_observation) {
+    return (nxvm_hardware_test_board_base_support_plan_observation) {
         .memory_bytes = plan->configuration.memory_bytes,
         .cpu_profile = plan->configuration.cpu_profile,
         .fpu_profile = plan->configuration.fpu_profile,
@@ -50,10 +50,10 @@ test_board_plan_observation test_board_capture_plan(const nxvm_hardware_board_ba
     };
 }
 
-test_board_composition_observation test_board_capture_composition(
+nxvm_hardware_test_board_base_support_composition_observation nxvm_hardware_test_board_base_support_capture_composition(
     const nxvm_hardware_board_base_state *board)
 {
-    return (test_board_composition_observation) {
+    return (nxvm_hardware_test_board_base_support_composition_observation) {
         .fdc = board->fdc_topology.config,
         .hdc = board->hdc_topology.config,
         .rtc_irq = board->rtc_cmos_config.irq,
@@ -77,14 +77,14 @@ test_board_composition_observation test_board_capture_composition(
     };
 }
 
-lib_status test_board_dma_duplicate_bind(nxvm_hardware_board_base_state *board, lib_u8 channel,
+lib_status nxvm_hardware_test_board_base_support_dma_duplicate_bind(nxvm_hardware_board_base_state *board, lib_u8 channel,
     const nxvm_hardware_board_base_dma_channel_provider *provider, nxvm_hardware_board_base_dma_request_binding *request)
 {
     return nxvm_hardware_board_base_dma_bind_channel(board->shared_dma, channel,
         provider, request, request);
 }
 
-lib_status test_board_dma_bind_channel(nxvm_hardware_board_base_state *board, lib_u8 channel,
+lib_status nxvm_hardware_test_board_base_support_dma_bind_channel(nxvm_hardware_board_base_state *board, lib_u8 channel,
     const nxvm_hardware_board_base_dma_channel_provider *provider, void *context,
     nxvm_hardware_board_base_dma_request_binding *request)
 {
@@ -92,60 +92,60 @@ lib_status test_board_dma_bind_channel(nxvm_hardware_board_base_state *board, li
         provider, context, request);
 }
 
-lib_bool test_board_dma_has_pending_request(const nxvm_hardware_board_base_state *board)
+lib_bool nxvm_hardware_test_board_base_support_dma_has_pending_request(const nxvm_hardware_board_base_state *board)
 {
     return nxvm_hardware_board_base_dma_has_pending_request(board->shared_dma);
 }
 
-void test_board_dma_request_assert(nxvm_hardware_board_base_state *board,
+void nxvm_hardware_test_board_base_support_dma_request_assert(nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_dma_request_binding *request)
 {
     nxvm_hardware_board_base_dma_request_assert(board->shared_dma, request);
 }
 
-void test_board_pit_advance(nxvm_hardware_board_base_state *board, lib_u64 ticks)
+void nxvm_hardware_test_board_base_support_pit_advance(nxvm_hardware_board_base_state *board, lib_u64 ticks)
 {
     x86_pit_advance(board->shared_pit, ticks);
 }
 
-lib_bool test_board_pic_source_matches(nxvm_hardware_board_base_state *board,
-    test_board_pic_source source, lib_u8 irq)
+lib_bool nxvm_hardware_test_board_base_support_pic_source_matches(nxvm_hardware_board_base_state *board,
+    nxvm_hardware_test_board_base_support_pic_source source, lib_u8 irq)
 {
-    nxvm_hardware_board_base_pic_irq_source *line = source == TEST_BOARD_PIT_IRQ0 ?
-        board->shared_pit_irq0_source : (source == TEST_BOARD_KEYBOARD_IRQ1 ?
+    nxvm_hardware_board_base_pic_irq_source *line = source == NXVM_HARDWARE_TEST_BOARD_BASE_SUPPORT_PIT_IRQ0 ?
+        board->shared_pit_irq0_source : (source == NXVM_HARDWARE_TEST_BOARD_BASE_SUPPORT_KEYBOARD_IRQ1 ?
         board->keyboard_irq1_source : board->keyboard_irq12_source);
-    return test_pic_source_route(board->shared_pic_master,
+    return nxvm_hardware_test_board_base_pic_source_route(board->shared_pic_master,
         board->shared_pic_slave, line, irq);
 }
 
-lib_bool test_board_kbc_command_matches(nxvm_hardware_board_base_state *board,
+lib_bool nxvm_hardware_test_board_base_support_kbc_command_matches(nxvm_hardware_board_base_state *board,
     x86_core_machine *machine, lib_u8 command, lib_u8 mask, lib_u8 expected)
 {
-    return kbc_test_command_matches(board->shared_kbc, machine, command, mask, expected);
+    return nxvm_hardware_test_board_at_support_kbc_test_command_matches(board->shared_kbc, machine, command, mask, expected);
 }
 
-lib_i32 test_board_kbc_read_reply(nxvm_hardware_board_base_state *board, x86_core_machine *machine)
+lib_i32 nxvm_hardware_test_board_base_support_kbc_read_reply(nxvm_hardware_board_base_state *board, x86_core_machine *machine)
 {
-    return kbc_test_read_reply(board->shared_kbc, machine);
+    return nxvm_hardware_test_board_at_support_kbc_test_read_reply(board->shared_kbc, machine);
 }
 
-lib_status test_board_kbc_submit_native_byte(nxvm_hardware_board_base_state *board, lib_u8 byte)
+lib_status nxvm_hardware_test_board_base_support_kbc_submit_native_byte(nxvm_hardware_board_base_state *board, lib_u8 byte)
 {
     return nxvm_hardware_board_at_kbc_submit_native_byte(board->shared_kbc, byte);
 }
 
-lib_status test_board_kbc_ticks_until_event(const nxvm_hardware_board_base_state *board,
+lib_status nxvm_hardware_test_board_base_support_kbc_ticks_until_event(const nxvm_hardware_board_base_state *board,
     lib_u64 *ticks)
 {
     return nxvm_hardware_board_at_kbc_ticks_until_event(board->shared_kbc, ticks);
 }
 
-void test_board_kbc_advance(nxvm_hardware_board_base_state *board, lib_u64 ticks)
+void nxvm_hardware_test_board_base_support_kbc_advance(nxvm_hardware_board_base_state *board, lib_u64 ticks)
 {
     nxvm_hardware_board_at_kbc_advance(board->shared_kbc, ticks);
 }
 
-lib_i32 test_board_pic_unmask_delay_matches(nxvm_hardware_board_base_state *board,
+lib_i32 nxvm_hardware_test_board_base_support_pic_unmask_delay_matches(nxvm_hardware_board_base_state *board,
     lib_u64 expected_ticks)
 {
     nxvm_hardware_board_base_pic_bus *bus = board->shared_pic_master;

@@ -1,10 +1,10 @@
-#ifndef TEST_CPU_PIC_LIFECYCLE_FIXTURE_H
-#define TEST_CPU_PIC_LIFECYCLE_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_CPU_PIC_LIFECYCLE_FIXTURE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_CPU_PIC_LIFECYCLE_FIXTURE_H
 
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-static inline lib_i32 test_cpu_pic_binding_after_reset(x86_core_machine *machine)
+static inline lib_i32 nxvm_hardware_test_board_base_cpu_pic_binding_after_reset(x86_core_machine *machine)
 {
     const lib_u8 program[] = { 0xb0u, 0x0au, 0xe6u, 0x20u, 0xe4u, 0x20u, 0xf4u };
     const x86_core_cpu_debug_register_patch entry = {

@@ -1,9 +1,9 @@
 #include "lib/types/scalar_interface.h"
 #include "nxvm-hardware/board-base/profile_contract_interface.h"
 
-static const lib_u32 vm_profile_contract_ids[] = {7u};
+static const lib_u32 nxvm_hardware_test_board_base_vm_profile_contract_ids[] = {7u};
 
-static nxvm_hardware_board_base_contract_values vm_profile_contract_values_create(void)
+static nxvm_hardware_board_base_contract_values nxvm_hardware_test_board_base_vm_profile_contract_values_create(void)
 {
     nxvm_hardware_board_base_contract_values values = {0};
 
@@ -26,47 +26,47 @@ static nxvm_hardware_board_base_contract_values vm_profile_contract_values_creat
     return values;
 }
 
-static lib_i32 vm_profile_contract_accepts_direct_values(void)
+static lib_i32 nxvm_hardware_test_board_base_vm_profile_contract_accepts_direct_values(void)
 {
-    const nxvm_hardware_board_base_contract_catalog catalog = {vm_profile_contract_ids,
-        sizeof(vm_profile_contract_ids) / sizeof(vm_profile_contract_ids[0])};
-    const nxvm_hardware_board_base_contract_values values = vm_profile_contract_values_create();
+    const nxvm_hardware_board_base_contract_catalog catalog = {nxvm_hardware_test_board_base_vm_profile_contract_ids,
+        sizeof(nxvm_hardware_test_board_base_vm_profile_contract_ids) / sizeof(nxvm_hardware_test_board_base_vm_profile_contract_ids[0])};
+    const nxvm_hardware_board_base_contract_values values = nxvm_hardware_test_board_base_vm_profile_contract_values_create();
 
     return nxvm_hardware_board_base_contract_validate(&values, &catalog, 1u) != LIB_STATUS_OK;
 }
 
-static lib_i32 vm_profile_contract_rejects_invalid_values(void)
+static lib_i32 nxvm_hardware_test_board_base_vm_profile_contract_rejects_invalid_values(void)
 {
-    const nxvm_hardware_board_base_contract_catalog catalog = {vm_profile_contract_ids,
-        sizeof(vm_profile_contract_ids) / sizeof(vm_profile_contract_ids[0])};
-    nxvm_hardware_board_base_contract_values values = vm_profile_contract_values_create();
+    const nxvm_hardware_board_base_contract_catalog catalog = {nxvm_hardware_test_board_base_vm_profile_contract_ids,
+        sizeof(nxvm_hardware_test_board_base_vm_profile_contract_ids) / sizeof(nxvm_hardware_test_board_base_vm_profile_contract_ids[0])};
+    nxvm_hardware_board_base_contract_values values = nxvm_hardware_test_board_base_vm_profile_contract_values_create();
 
     values.port_leaves[0].device = 2u;
     if (nxvm_hardware_board_base_contract_validate(&values, &catalog, 1u) == LIB_STATUS_OK) return 1;
-    values = vm_profile_contract_values_create();
+    values = nxvm_hardware_test_board_base_vm_profile_contract_values_create();
     values.irq_route_count = NXVM_HARDWARE_BOARD_BASE_CONTRACT_ROUTE_CAPACITY + 1u;
     if (nxvm_hardware_board_base_contract_validate(&values, &catalog, 1u) == LIB_STATUS_OK) return 1;
-    values = vm_profile_contract_values_create();
+    values = nxvm_hardware_test_board_base_vm_profile_contract_values_create();
     values.port_leaves[1] = values.port_leaves[0];
     values.port_leaf_count = 2u;
     if (nxvm_hardware_board_base_contract_validate(&values, &catalog, 1u) == LIB_STATUS_OK) return 1;
-    values = vm_profile_contract_values_create();
+    values = nxvm_hardware_test_board_base_vm_profile_contract_values_create();
     values.irq_routes[1] = values.irq_routes[0];
     values.irq_route_count = 2u;
     if (nxvm_hardware_board_base_contract_validate(&values, &catalog, 1u) == LIB_STATUS_OK) return 1;
-    values = vm_profile_contract_values_create();
+    values = nxvm_hardware_test_board_base_vm_profile_contract_values_create();
     values.memory_windows[1] = (nxvm_hardware_board_base_contract_window) {0x80u, 0x17fu, 1u};
     values.memory_window_count = 2u;
     if (nxvm_hardware_board_base_contract_validate(&values, &catalog, 1u) == LIB_STATUS_OK) return 1;
-    values = vm_profile_contract_values_create();
+    values = nxvm_hardware_test_board_base_vm_profile_contract_values_create();
     values.core.id = 0u;
     if (nxvm_hardware_board_base_contract_validate(&values, &catalog, 1u) == LIB_STATUS_OK) return 1;
-    values = vm_profile_contract_values_create();
+    values = nxvm_hardware_test_board_base_vm_profile_contract_values_create();
     return nxvm_hardware_board_base_contract_validate(&values, &catalog, 2u) == LIB_STATUS_OK;
 }
 
 lib_i32 main(void)
 {
-    return vm_profile_contract_accepts_direct_values() ||
-        vm_profile_contract_rejects_invalid_values();
+    return nxvm_hardware_test_board_base_vm_profile_contract_accepts_direct_values() ||
+        nxvm_hardware_test_board_base_vm_profile_contract_rejects_invalid_values();
 }

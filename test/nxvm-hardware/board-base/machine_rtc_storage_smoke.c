@@ -4,15 +4,15 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "board_board_fixture_interface.h"
 
-typedef struct readiness_trace_probe {
+typedef struct nxvm_hardware_test_board_base_readiness_trace_probe {
     x86_core_machine_trace_event events[40];
     lib_u32 count;
-} readiness_trace_probe;
+} nxvm_hardware_test_board_base_readiness_trace_probe;
 
-static void readiness_trace(void *opaque,
+static void nxvm_hardware_test_board_base_readiness_trace(void *opaque,
     const x86_core_machine_trace_event *event)
 {
-    readiness_trace_probe *probe = (readiness_trace_probe *)opaque;
+    nxvm_hardware_test_board_base_readiness_trace_probe *probe = (nxvm_hardware_test_board_base_readiness_trace_probe *)opaque;
 
     if (probe != LIB_NULL && probe->count <
         sizeof(probe->events) / sizeof(probe->events[0])) {
@@ -20,7 +20,7 @@ static void readiness_trace(void *opaque,
     }
 }
 
-static lib_i32 readiness_expect_rtc(const readiness_trace_probe *probe)
+static lib_i32 nxvm_hardware_test_board_base_readiness_expect_rtc(const nxvm_hardware_test_board_base_readiness_trace_probe *probe)
 {
     lib_u32 index;
     lib_u8 found = LIB_FALSE;
@@ -38,7 +38,7 @@ static lib_i32 readiness_expect_rtc(const readiness_trace_probe *probe)
     return !found;
 }
 
-static lib_i32 readiness_has_event(const readiness_trace_probe *probe,
+static lib_i32 nxvm_hardware_test_board_base_readiness_has_event(const nxvm_hardware_test_board_base_readiness_trace_probe *probe,
     lib_u32 type)
 {
     lib_u32 index;
@@ -58,8 +58,8 @@ lib_i32 main(void)
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     lib_u64 observation;
-    readiness_trace_probe probe = { { { 0 } }, 0u };
-    x86_core_machine_trace_provider trace = { readiness_trace, &probe };
+    nxvm_hardware_test_board_base_readiness_trace_probe probe = { { { 0 } }, 0u };
+    x86_core_machine_trace_provider trace = { nxvm_hardware_test_board_base_readiness_trace, &probe };
     const lib_u8 nop = 0x90u;
     lib_i32 failed = 0;
 
@@ -76,7 +76,7 @@ lib_i32 main(void)
     failed |= nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_board_base_configure_rtc_cmos(board, &rtc_config) !=
         LIB_STATUS_OK;
-    failed |= !failed && test_nxvm_machine_fixture_register_reset_mapping(machine,
+    failed |= !failed && nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
         0x00fffff0u, 0x000ffff0u, 16u) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_freeze_execution_providers(machine) !=
         LIB_STATUS_OK;
@@ -98,8 +98,8 @@ lib_i32 main(void)
         &observation) != LIB_STATUS_OK;
     failed |= !failed && (observation != 3u);
     failed |= !failed && (probe.count < 5u ||
-        !readiness_has_event(&probe, X86_CORE_MACHINE_TRACE_CPU_RETIRE) ||
-        readiness_expect_rtc(&probe) ||
+        !nxvm_hardware_test_board_base_readiness_has_event(&probe, X86_CORE_MACHINE_TRACE_CPU_RETIRE) ||
+        nxvm_hardware_test_board_base_readiness_expect_rtc(&probe) ||
         probe.events[probe.count - 1u].type != X86_CORE_MACHINE_TRACE_RUN_BOUNDARY);
     failed |= !failed && x86_core_machine_reset(machine) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_get_elapsed_ticks(machine,

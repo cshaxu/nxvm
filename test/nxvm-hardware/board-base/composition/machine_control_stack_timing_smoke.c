@@ -4,43 +4,43 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "../board_board_fixture_interface.h"
 
-#define CONTROL_STACK_TIMING_RESET_LINEAR 0xfffffff0u
-#define CONTROL_STACK_TIMING_RESET_PHYSICAL 0x000ffff0u
-#define CONTROL_STACK_TIMING_WINDOW_BYTES 16u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_RESET_LINEAR 0xfffffff0u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_RESET_PHYSICAL 0x000ffff0u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_WINDOW_BYTES 16u
 
-typedef struct control_stack_timing_timing_state {
+typedef struct nxvm_hardware_test_board_base_composition_control_stack_timing_timing_state {
     lib_u64 advanced_ticks;
-} control_stack_timing_timing_state;
+} nxvm_hardware_test_board_base_composition_control_stack_timing_timing_state;
 
-typedef lib_i32 (*control_stack_timing_setup)(x86_core_machine *machine, void *opaque);
+typedef lib_i32 (*nxvm_hardware_test_board_base_composition_control_stack_timing_setup)(x86_core_machine *machine, void *opaque);
 
-typedef struct control_stack_timing_interrupt_setup {
+typedef struct nxvm_hardware_test_board_base_composition_control_stack_timing_interrupt_setup {
     lib_u8 vector;
     lib_i32 set_overflow;
-} control_stack_timing_interrupt_setup;
+} nxvm_hardware_test_board_base_composition_control_stack_timing_interrupt_setup;
 
-static void control_stack_timing_timing_reset(void *opaque)
+static void nxvm_hardware_test_board_base_composition_control_stack_timing_timing_reset(void *opaque)
 {
-    control_stack_timing_timing_state *state = (control_stack_timing_timing_state *)opaque;
+    nxvm_hardware_test_board_base_composition_control_stack_timing_timing_state *state = (nxvm_hardware_test_board_base_composition_control_stack_timing_timing_state *)opaque;
 
     if (state != LIB_NULL) state->advanced_ticks = 0u;
 }
 
-static void control_stack_timing_timing_advance(void *opaque,
+static void nxvm_hardware_test_board_base_composition_control_stack_timing_timing_advance(void *opaque,
     lib_u64 elapsed_ticks)
 {
-    control_stack_timing_timing_state *state = (control_stack_timing_timing_state *)opaque;
+    nxvm_hardware_test_board_base_composition_control_stack_timing_timing_state *state = (nxvm_hardware_test_board_base_composition_control_stack_timing_timing_state *)opaque;
 
     if (state != LIB_NULL) state->advanced_ticks += elapsed_ticks;
 }
 
-static const x86_core_machine_execution_provider control_stack_timing_timing_provider = {
-    control_stack_timing_timing_reset,
-    control_stack_timing_timing_advance
+static const x86_core_machine_execution_provider nxvm_hardware_test_board_base_composition_control_stack_timing_timing_provider = {
+    nxvm_hardware_test_board_base_composition_control_stack_timing_timing_reset,
+    nxvm_hardware_test_board_base_composition_control_stack_timing_timing_advance
 };
 
-static lib_i32 control_stack_timing_prepare(x86_core_cpu_profile profile,
-    x86_core_machine **out_machine, control_stack_timing_timing_state *state)
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_prepare(x86_core_cpu_profile profile,
+    x86_core_machine **out_machine, nxvm_hardware_test_board_base_composition_control_stack_timing_timing_state *state)
 {
     const nxvm_hardware_board_base_config config = { .cpu_profile = profile };
     x86_core_machine *machine = LIB_NULL;
@@ -48,13 +48,13 @@ static lib_i32 control_stack_timing_prepare(x86_core_cpu_profile profile,
     if (out_machine == LIB_NULL || state == LIB_NULL ||
         nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
         machine == LIB_NULL ||
-        test_nxvm_machine_fixture_register_reset_mapping(machine,
-            CONTROL_STACK_TIMING_RESET_LINEAR, CONTROL_STACK_TIMING_RESET_PHYSICAL,
-            CONTROL_STACK_TIMING_WINDOW_BYTES) != LIB_STATUS_OK ||
-        test_nxvm_machine_fixture_register_reset_mapping(machine, 0x00001000u,
-            0x00001000u, CONTROL_STACK_TIMING_WINDOW_BYTES) != LIB_STATUS_OK ||
-        !test_nxvm_machine_fixture_bind_freeze_reset(machine,
-            &control_stack_timing_timing_provider, state)) {
+        nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
+            NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_RESET_LINEAR, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_RESET_PHYSICAL,
+            NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_WINDOW_BYTES) != LIB_STATUS_OK ||
+        nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine, 0x00001000u,
+            0x00001000u, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_WINDOW_BYTES) != LIB_STATUS_OK ||
+        !nxvm_hardware_test_board_base_machine_fixture_bind_freeze_reset(machine,
+            &nxvm_hardware_test_board_base_composition_control_stack_timing_timing_provider, state)) {
         x86_core_machine_destroy(machine);
         return 0;
     }
@@ -62,10 +62,10 @@ static lib_i32 control_stack_timing_prepare(x86_core_cpu_profile profile,
     return 1;
 }
 
-static lib_i32 control_stack_timing_run(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_run(x86_core_machine *machine,
     const lib_u8 *program, lib_size program_bytes,
-    lib_u64 expected_ticks, control_stack_timing_timing_state *state,
-    control_stack_timing_setup setup, void *opaque)
+    lib_u64 expected_ticks, nxvm_hardware_test_board_base_composition_control_stack_timing_timing_state *state,
+    nxvm_hardware_test_board_base_composition_control_stack_timing_setup setup, void *opaque)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
@@ -83,7 +83,7 @@ static lib_i32 control_stack_timing_run(x86_core_machine *machine,
         (profile >= X86_CORE_CPU_PROFILE_80286 ||
             x86_core_machine_debug_patch_registers(machine, &entry) == LIB_STATUS_OK) &&
         (setup == LIB_NULL || setup(machine, opaque)) &&
-        x86_core_machine_memory_write(machine, CONTROL_STACK_TIMING_RESET_LINEAR, program,
+        x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_RESET_LINEAR, program,
             program_bytes) == LIB_STATUS_OK &&
         x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
         result.reason == X86_CORE_MACHINE_STOP_BUDGET && result.executed == 1u &&
@@ -91,7 +91,7 @@ static lib_i32 control_stack_timing_run(x86_core_machine *machine,
         state->advanced_ticks == expected_ticks;
 }
 
-static lib_i32 control_stack_timing_write_word(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_write_word(x86_core_machine *machine,
     x86_core_cpu_debug_register register_id, lib_u16 value)
 {
     lib_u32 previous;
@@ -101,7 +101,7 @@ static lib_i32 control_stack_timing_write_word(x86_core_machine *machine,
             (previous & 0xffff0000u) | value) == LIB_STATUS_OK;
 }
 
-static lib_i32 control_stack_timing_word_matches(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(x86_core_machine *machine,
     x86_core_cpu_debug_register register_id, lib_u16 expected)
 {
     lib_u32 value;
@@ -110,34 +110,34 @@ static lib_i32 control_stack_timing_word_matches(x86_core_machine *machine,
         (lib_u16)value == expected;
 }
 
-static lib_i32 control_stack_timing_seed_pop(x86_core_machine *machine, void *opaque)
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_seed_pop(x86_core_machine *machine, void *opaque)
 {
     const lib_u16 value = 0x1234u;
 
     (void)opaque;
     if (machine == LIB_NULL) return 0;
-    if (!control_stack_timing_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u)) return 0;
+    if (!nxvm_hardware_test_board_base_composition_control_stack_timing_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1000u)) return 0;
     return x86_core_machine_memory_write(machine, 0x1000u, &value, sizeof(value)) ==
         LIB_STATUS_OK;
 }
 
-static lib_i32 control_stack_timing_seed_loop_not_taken(x86_core_machine *machine, void *opaque)
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_seed_loop_not_taken(x86_core_machine *machine, void *opaque)
 {
     (void)opaque;
     if (machine == LIB_NULL) return 0;
-    if (!control_stack_timing_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 1u)) return 0;
+    if (!nxvm_hardware_test_board_base_composition_control_stack_timing_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 1u)) return 0;
     return 1;
 }
 
-static lib_i32 control_stack_timing_seed_transfer(x86_core_machine *machine, void *opaque)
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_seed_transfer(x86_core_machine *machine, void *opaque)
 {
     const lib_u16 target = 0xfff5u;
     const lib_u8 nop = 0x90u;
 
     (void)opaque;
     if (machine == LIB_NULL) return 0;
-    if (!control_stack_timing_write_word(machine, X86_CORE_CPU_DEBUG_EAX, target)) return 0;
-    if (!control_stack_timing_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1020u)) return 0;
+    if (!nxvm_hardware_test_board_base_composition_control_stack_timing_write_word(machine, X86_CORE_CPU_DEBUG_EAX, target)) return 0;
+    if (!nxvm_hardware_test_board_base_composition_control_stack_timing_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1020u)) return 0;
     return x86_core_machine_memory_write(machine, 0x1000u, &target,
         sizeof(target)) == LIB_STATUS_OK &&
         x86_core_machine_memory_write(machine, 0x000ffff5u, &nop, sizeof(nop)) ==
@@ -145,10 +145,10 @@ static lib_i32 control_stack_timing_seed_transfer(x86_core_machine *machine, voi
             sizeof(target)) == LIB_STATUS_OK;
 }
 
-static lib_i32 control_stack_timing_seed_interrupt(x86_core_machine *machine, void *opaque)
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_seed_interrupt(x86_core_machine *machine, void *opaque)
 {
-    const control_stack_timing_interrupt_setup *setup =
-        (const control_stack_timing_interrupt_setup *)opaque;
+    const nxvm_hardware_test_board_base_composition_control_stack_timing_interrupt_setup *setup =
+        (const nxvm_hardware_test_board_base_composition_control_stack_timing_interrupt_setup *)opaque;
     const lib_u16 offset = 0xfff5u;
     const lib_u16 segment = 0xf000u;
     const lib_u8 nop = 0x90u;
@@ -173,21 +173,21 @@ static lib_i32 control_stack_timing_seed_interrupt(x86_core_machine *machine, vo
             sizeof(nop)) == LIB_STATUS_OK;
 }
 
-static lib_i32 control_stack_timing_seed_iret(x86_core_machine *machine, void *opaque)
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_seed_iret(x86_core_machine *machine, void *opaque)
 {
     const lib_u16 frame[] = { 0xfff5u, 0xf000u, 0x0002u };
     const lib_u8 nop = 0x90u;
 
     (void)opaque;
     if (machine == LIB_NULL) return 0;
-    if (!control_stack_timing_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1020u)) return 0;
+    if (!nxvm_hardware_test_board_base_composition_control_stack_timing_write_word(machine, X86_CORE_CPU_DEBUG_ESP, 0x1020u)) return 0;
     return x86_core_machine_memory_write(machine, 0x1020u, frame,
         sizeof(frame)) == LIB_STATUS_OK &&
         x86_core_machine_memory_write(machine, 0x000ffff5u, &nop,
             sizeof(nop)) == LIB_STATUS_OK;
 }
 
-static lib_i32 control_stack_timing_test_profile_rows(x86_core_cpu_profile profile,
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_test_profile_rows(x86_core_cpu_profile profile,
     lib_u64 call_ticks, lib_u64 jmp_ticks,
     lib_u64 push_ticks, lib_u64 pop_ticks,
     lib_u64 loop_ticks, lib_u64 jcxz_ticks,
@@ -204,44 +204,44 @@ static lib_i32 control_stack_timing_test_profile_rows(x86_core_cpu_profile profi
     static const lib_u8 loop_not_taken[] = { 0xe2u, 0x00u, 0x90u };
     static const lib_u8 jcxz_not_taken[] = { 0xe3u, 0x00u, 0x90u };
     static const lib_u8 hlt[] = { 0xf4u };
-    control_stack_timing_timing_state state = { 0u };
+    nxvm_hardware_test_board_base_composition_control_stack_timing_timing_state state = { 0u };
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = !control_stack_timing_prepare(profile, &machine, &state);
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_control_stack_timing_prepare(profile, &machine, &state);
 
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, call_near, sizeof(call_near),
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, call_near, sizeof(call_near),
             call_ticks, &state, LIB_NULL, LIB_NULL) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, jmp_near, sizeof(jmp_near), jmp_ticks,
-            &state, LIB_NULL, LIB_NULL) || !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff3u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, jmp_near, sizeof(jmp_near), jmp_ticks,
+            &state, LIB_NULL, LIB_NULL) || !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff3u);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, push_register, sizeof(push_register),
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, push_register, sizeof(push_register),
             push_ticks, &state, LIB_NULL, LIB_NULL);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, pop_register, sizeof(pop_register),
-            pop_ticks, &state, control_stack_timing_seed_pop, LIB_NULL) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EAX, 0x1234u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, pop_register, sizeof(pop_register),
+            pop_ticks, &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_pop, LIB_NULL) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EAX, 0x1234u);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, loop_not_taken, sizeof(loop_not_taken),
-            loop_ticks, &state, control_stack_timing_seed_loop_not_taken, LIB_NULL) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_ECX, 0u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, loop_not_taken, sizeof(loop_not_taken),
+            loop_ticks, &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_loop_not_taken, LIB_NULL) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_ECX, 0u);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, jcxz_not_taken,
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, jcxz_not_taken,
             sizeof(jcxz_not_taken), jcxz_ticks, &state,
-            control_stack_timing_seed_loop_not_taken, LIB_NULL);
+            nxvm_hardware_test_board_base_composition_control_stack_timing_seed_loop_not_taken, LIB_NULL);
     }
     if (!failed) {
         const x86_core_machine_run_budget budget = { 1u, 0u };
         x86_core_machine_run_result result;
 
         failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, CONTROL_STACK_TIMING_RESET_LINEAR, hlt,
+            x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_RESET_LINEAR, hlt,
                 sizeof(hlt)) != LIB_STATUS_OK ||
             x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
@@ -251,7 +251,7 @@ static lib_i32 control_stack_timing_test_profile_rows(x86_core_cpu_profile profi
     return failed;
 }
 
-static lib_i32 control_stack_timing_test_80186_stack_rows(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_test_80186_stack_rows(void)
 {
     static const lib_u8 pusha[] = { 0x60u };
     static const lib_u8 popa[] = { 0x61u };
@@ -271,18 +271,18 @@ static lib_i32 control_stack_timing_test_80186_stack_rows(void)
     lib_u32 index;
 
     for (index = 0u; index < sizeof(profiles) / sizeof(profiles[0u]); ++index) {
-        control_stack_timing_timing_state state = { 0u };
+        nxvm_hardware_test_board_base_composition_control_stack_timing_timing_state state = { 0u };
         x86_core_machine *machine = LIB_NULL;
-        lib_i32 failed = !control_stack_timing_prepare(profiles[index], &machine, &state);
+        lib_i32 failed = !nxvm_hardware_test_board_base_composition_control_stack_timing_prepare(profiles[index], &machine, &state);
 
         if (!failed) {
-            failed |= !control_stack_timing_run(machine, pusha, sizeof(pusha),
+            failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, pusha, sizeof(pusha),
                 pusha_ticks[index], &state, LIB_NULL, LIB_NULL) ||
-                !control_stack_timing_run(machine, popa, sizeof(popa), popa_ticks[index],
+                !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, popa, sizeof(popa), popa_ticks[index],
                     &state, LIB_NULL, LIB_NULL) ||
-                !control_stack_timing_run(machine, enter_zero, sizeof(enter_zero),
+                !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, enter_zero, sizeof(enter_zero),
                     enter_ticks[index], &state, LIB_NULL, LIB_NULL) ||
-                !control_stack_timing_run(machine, leave, sizeof(leave), leave_ticks[index],
+                !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, leave, sizeof(leave), leave_ticks[index],
                     &state, LIB_NULL, LIB_NULL);
         }
         x86_core_machine_destroy(machine);
@@ -291,7 +291,7 @@ static lib_i32 control_stack_timing_test_80186_stack_rows(void)
     return 0;
 }
 
-static lib_i32 control_stack_timing_test_transfer_shapes(x86_core_cpu_profile profile,
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_test_transfer_shapes(x86_core_cpu_profile profile,
     lib_u64 call_register_ticks, lib_u64 call_memory_ticks,
     lib_u64 jmp_register_ticks, lib_u64 jmp_memory_ticks,
     lib_u64 ret_ticks, lib_u64 push_memory_ticks,
@@ -312,49 +312,49 @@ static lib_i32 control_stack_timing_test_transfer_shapes(x86_core_cpu_profile pr
     static const lib_u8 pop_memory[] = {
         0x8fu, 0x06u, 0x00u, 0x10u
     };
-    control_stack_timing_timing_state state = { 0u };
+    nxvm_hardware_test_board_base_composition_control_stack_timing_timing_state state = { 0u };
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = !control_stack_timing_prepare(profile, &machine, &state);
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_control_stack_timing_prepare(profile, &machine, &state);
 
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, call_register, sizeof(call_register),
-            call_register_ticks, &state, control_stack_timing_seed_transfer, LIB_NULL) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, call_register, sizeof(call_register),
+            call_register_ticks, &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_transfer, LIB_NULL) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, call_memory, sizeof(call_memory),
-            call_memory_ticks, &state, control_stack_timing_seed_transfer, LIB_NULL) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, call_memory, sizeof(call_memory),
+            call_memory_ticks, &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_transfer, LIB_NULL) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, jmp_register, sizeof(jmp_register),
-            jmp_register_ticks, &state, control_stack_timing_seed_transfer, LIB_NULL) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, jmp_register, sizeof(jmp_register),
+            jmp_register_ticks, &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_transfer, LIB_NULL) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, jmp_memory, sizeof(jmp_memory),
-            jmp_memory_ticks, &state, control_stack_timing_seed_transfer, LIB_NULL) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, jmp_memory, sizeof(jmp_memory),
+            jmp_memory_ticks, &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_transfer, LIB_NULL) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, ret_near, sizeof(ret_near), ret_ticks,
-            &state, control_stack_timing_seed_transfer, LIB_NULL) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, ret_near, sizeof(ret_near), ret_ticks,
+            &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_transfer, LIB_NULL) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, push_memory, sizeof(push_memory),
-            push_memory_ticks, &state, control_stack_timing_seed_transfer, LIB_NULL);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, push_memory, sizeof(push_memory),
+            push_memory_ticks, &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_transfer, LIB_NULL);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, pop_memory, sizeof(pop_memory),
-            pop_memory_ticks, &state, control_stack_timing_seed_transfer, LIB_NULL) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff4u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, pop_memory, sizeof(pop_memory),
+            pop_memory_ticks, &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_transfer, LIB_NULL) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff4u);
     }
     x86_core_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 control_stack_timing_test_far_direct(x86_core_cpu_profile profile,
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_test_far_direct(x86_core_cpu_profile profile,
     lib_u64 call_ticks, lib_u64 jmp_ticks)
 {
     static const lib_u8 call_far[] = {
@@ -363,27 +363,27 @@ static lib_i32 control_stack_timing_test_far_direct(x86_core_cpu_profile profile
     static const lib_u8 jmp_far[] = {
         0xeau, 0xf5u, 0xffu, 0x00u, 0xf0u
     };
-    control_stack_timing_timing_state state = { 0u };
+    nxvm_hardware_test_board_base_composition_control_stack_timing_timing_state state = { 0u };
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = !control_stack_timing_prepare(profile, &machine, &state);
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_control_stack_timing_prepare(profile, &machine, &state);
 
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, call_far, sizeof(call_far), call_ticks,
-            &state, control_stack_timing_seed_transfer, LIB_NULL) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_CS, 0xf000u) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, call_far, sizeof(call_far), call_ticks,
+            &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_transfer, LIB_NULL) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_CS, 0xf000u) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, jmp_far, sizeof(jmp_far), jmp_ticks,
-            &state, control_stack_timing_seed_transfer, LIB_NULL) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_CS, 0xf000u) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, jmp_far, sizeof(jmp_far), jmp_ticks,
+            &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_transfer, LIB_NULL) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_CS, 0xf000u) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
     }
     x86_core_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 control_stack_timing_test_real_interrupt_rows(x86_core_cpu_profile profile,
+static lib_i32 nxvm_hardware_test_board_base_composition_control_stack_timing_test_real_interrupt_rows(x86_core_cpu_profile profile,
     lib_u64 int_ticks, lib_u64 into_clear_ticks,
     lib_u64 int3_ticks, lib_u64 into_taken_ticks,
     lib_u64 iret_ticks)
@@ -393,41 +393,41 @@ static lib_i32 control_stack_timing_test_real_interrupt_rows(x86_core_cpu_profil
     static const lib_u8 into_clear[] = { 0xceu };
     static const lib_u8 into_taken[] = { 0xceu };
     static const lib_u8 iret[] = { 0xcfu };
-    static const control_stack_timing_interrupt_setup int_setup = { 0x20u, 0 };
-    static const control_stack_timing_interrupt_setup int3_setup = { 0x03u, 0 };
-    static const control_stack_timing_interrupt_setup into_setup = { 0x04u, 1 };
-    control_stack_timing_timing_state state = { 0u };
+    static const nxvm_hardware_test_board_base_composition_control_stack_timing_interrupt_setup int_setup = { 0x20u, 0 };
+    static const nxvm_hardware_test_board_base_composition_control_stack_timing_interrupt_setup int3_setup = { 0x03u, 0 };
+    static const nxvm_hardware_test_board_base_composition_control_stack_timing_interrupt_setup into_setup = { 0x04u, 1 };
+    nxvm_hardware_test_board_base_composition_control_stack_timing_timing_state state = { 0u };
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = !control_stack_timing_prepare(profile, &machine, &state);
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_control_stack_timing_prepare(profile, &machine, &state);
 
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, int_immediate, sizeof(int_immediate),
-            int_ticks, &state, control_stack_timing_seed_interrupt, (void *)&int_setup) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_CS, 0xf000u) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, int_immediate, sizeof(int_immediate),
+            int_ticks, &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_interrupt, (void *)&int_setup) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_CS, 0xf000u) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, int3, sizeof(int3), int3_ticks, &state,
-            control_stack_timing_seed_interrupt, (void *)&int3_setup) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_CS, 0xf000u) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, int3, sizeof(int3), int3_ticks, &state,
+            nxvm_hardware_test_board_base_composition_control_stack_timing_seed_interrupt, (void *)&int3_setup) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_CS, 0xf000u) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, into_clear, sizeof(into_clear),
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, into_clear, sizeof(into_clear),
             into_clear_ticks, &state, LIB_NULL, LIB_NULL);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, into_taken, sizeof(into_taken),
-            into_taken_ticks, &state, control_stack_timing_seed_interrupt,
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, into_taken, sizeof(into_taken),
+            into_taken_ticks, &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_interrupt,
             (void *)&into_setup) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_CS, 0xf000u) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_CS, 0xf000u) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
     }
     if (!failed) {
-        failed |= !control_stack_timing_run(machine, iret, sizeof(iret), iret_ticks,
-            &state, control_stack_timing_seed_iret, LIB_NULL) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_CS, 0xf000u) ||
-            !control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
+        failed |= !nxvm_hardware_test_board_base_composition_control_stack_timing_run(machine, iret, sizeof(iret), iret_ticks,
+            &state, nxvm_hardware_test_board_base_composition_control_stack_timing_seed_iret, LIB_NULL) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_CS, 0xf000u) ||
+            !nxvm_hardware_test_board_base_composition_control_stack_timing_word_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xfff5u);
     }
     x86_core_machine_destroy(machine);
     return failed;
@@ -438,42 +438,42 @@ lib_i32 main(lib_i32 argc, char **argv)
     (void)argc;
     (void)argv;
 
-    if (control_stack_timing_test_profile_rows(X86_CORE_CPU_PROFILE_8086,
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_profile_rows(X86_CORE_CPU_PROFILE_8086,
             19u, 15u, 11u, 8u, 5u, 6u, 2u)) return 1;
-    if (control_stack_timing_test_profile_rows(X86_CORE_CPU_PROFILE_80186,
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_profile_rows(X86_CORE_CPU_PROFILE_80186,
             15u, 14u, 10u, 10u, 5u, 5u, 2u)) return 2;
-    if (control_stack_timing_test_profile_rows(X86_CORE_CPU_PROFILE_80286,
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_profile_rows(X86_CORE_CPU_PROFILE_80286,
             8u, 8u, 3u, 5u, 4u, 4u, 2u)) return 3;
-    if (control_stack_timing_test_profile_rows(X86_CORE_CPU_PROFILE_80386,
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_profile_rows(X86_CORE_CPU_PROFILE_80386,
             8u, 8u, 2u, 4u, 12u, 6u, 5u)) return 4;
-    if (control_stack_timing_test_80186_stack_rows()) return 5;
-    if (control_stack_timing_test_transfer_shapes(X86_CORE_CPU_PROFILE_8086,
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_80186_stack_rows()) return 5;
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_transfer_shapes(X86_CORE_CPU_PROFILE_8086,
             16u, 27u, 11u, 24u, 8u, 22u, 23u)) return 6;
-    if (control_stack_timing_test_transfer_shapes(X86_CORE_CPU_PROFILE_80186,
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_transfer_shapes(X86_CORE_CPU_PROFILE_80186,
             13u, 19u, 11u, 17u, 16u, 16u, 20u)) return 7;
-    if (control_stack_timing_test_transfer_shapes(X86_CORE_CPU_PROFILE_80286,
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_transfer_shapes(X86_CORE_CPU_PROFILE_80286,
             8u, 12u, 8u, 12u, 12u, 5u, 5u)) return 8;
-    if (control_stack_timing_test_transfer_shapes(X86_CORE_CPU_PROFILE_80386,
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_transfer_shapes(X86_CORE_CPU_PROFILE_80386,
             8u, 11u, 8u, 11u, 11u, 5u, 5u)) return 9;
-    if (control_stack_timing_test_far_direct(X86_CORE_CPU_PROFILE_8086, 28u, 15u)) {
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_far_direct(X86_CORE_CPU_PROFILE_8086, 28u, 15u)) {
         return 10;
     }
-    if (control_stack_timing_test_far_direct(X86_CORE_CPU_PROFILE_80186, 23u, 14u)) {
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_far_direct(X86_CORE_CPU_PROFILE_80186, 23u, 14u)) {
         return 11;
     }
-    if (control_stack_timing_test_far_direct(X86_CORE_CPU_PROFILE_80286, 14u, 12u)) {
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_far_direct(X86_CORE_CPU_PROFILE_80286, 14u, 12u)) {
         return 12;
     }
-    if (control_stack_timing_test_far_direct(X86_CORE_CPU_PROFILE_80386, 18u, 13u)) {
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_far_direct(X86_CORE_CPU_PROFILE_80386, 18u, 13u)) {
         return 13;
     }
-    if (control_stack_timing_test_real_interrupt_rows(X86_CORE_CPU_PROFILE_8086,
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_real_interrupt_rows(X86_CORE_CPU_PROFILE_8086,
             51u, 4u, 52u, 53u, 24u)) return 14;
-    if (control_stack_timing_test_real_interrupt_rows(X86_CORE_CPU_PROFILE_80186,
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_real_interrupt_rows(X86_CORE_CPU_PROFILE_80186,
             47u, 4u, 45u, 48u, 28u)) return 15;
-    if (control_stack_timing_test_real_interrupt_rows(X86_CORE_CPU_PROFILE_80286,
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_real_interrupt_rows(X86_CORE_CPU_PROFILE_80286,
             24u, 5u, 24u, 25u, 18u)) return 16;
-    if (control_stack_timing_test_real_interrupt_rows(X86_CORE_CPU_PROFILE_80386,
+    if (nxvm_hardware_test_board_base_composition_control_stack_timing_test_real_interrupt_rows(X86_CORE_CPU_PROFILE_80386,
             37u, 3u, 33u, 35u, 22u)) return 17;
     lib_c_printf("CONTROL-STACK-TIMING:OK\n");
     return 0;

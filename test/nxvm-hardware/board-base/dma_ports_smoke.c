@@ -1,18 +1,18 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "nxvm-hardware/board-base/dma_bus_interface.h"
 
-static void capture_byte(void *owner, nxvm_hardware_board_base_latch *value)
+static void nxvm_hardware_test_board_base_capture_byte(void *owner, nxvm_hardware_board_base_latch *value)
 {
     *(lib_u8 *)owner = value->data.byte;
 }
 
-static lib_i32 check_bus(lib_u8 controllers, lib_bool page_ports_plain_scratch)
+static lib_i32 nxvm_hardware_test_board_base_check_bus(lib_u8 controllers, lib_bool page_ports_plain_scratch)
 {
     const x86_core_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
         .cpu_profile = X86_CORE_CPU_PROFILE_8086
     };
-    const nxvm_hardware_board_base_dma_channel_provider provider = {LIB_NULL, capture_byte, LIB_NULL};
+    const nxvm_hardware_board_base_dma_channel_provider provider = {LIB_NULL, nxvm_hardware_test_board_base_capture_byte, LIB_NULL};
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_dma_bus *bus = LIB_NULL;
     nxvm_hardware_board_base_dma_request_binding request = {0};
@@ -105,6 +105,6 @@ done:
 
 lib_i32 main(void)
 {
-    return check_bus(1u, LIB_FALSE) | check_bus(2u, LIB_FALSE) |
-        check_bus(2u, LIB_TRUE);
+    return nxvm_hardware_test_board_base_check_bus(1u, LIB_FALSE) | nxvm_hardware_test_board_base_check_bus(2u, LIB_FALSE) |
+        nxvm_hardware_test_board_base_check_bus(2u, LIB_TRUE);
 }

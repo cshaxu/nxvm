@@ -3,7 +3,7 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "pic_fixture.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
-static lib_i32 bound_board_create(x86_core_machine **out_machine,
+static lib_i32 nxvm_hardware_test_board_base_bound_board_create(x86_core_machine **out_machine,
     x86_core_cpu_profile profile,
     nxvm_hardware_board_base_state **out_board)
 {
@@ -25,7 +25,7 @@ static lib_i32 bound_board_create(x86_core_machine **out_machine,
     return 1;
 }
 
-static lib_i32 bound_board_entry(x86_core_machine *machine, lib_u32 eax)
+static lib_i32 nxvm_hardware_test_board_base_bound_board_entry(x86_core_machine *machine, lib_u32 eax)
 {
     const x86_core_cpu_debug_register_patch patch = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
@@ -43,7 +43,7 @@ static lib_i32 bound_board_entry(x86_core_machine *machine, lib_u32 eax)
     return x86_core_machine_debug_patch_registers(machine, &patch) == LIB_STATUS_OK;
 }
 
-static lib_i32 bound_board_real_br(x86_core_cpu_profile profile,
+static lib_i32 nxvm_hardware_test_board_base_bound_board_real_br(x86_core_cpu_profile profile,
     lib_u16 ax)
 {
     static const lib_u8 code[] = {0x62u,0x06u,0x00u,0x04u};
@@ -55,10 +55,10 @@ static lib_i32 bound_board_real_br(x86_core_cpu_profile profile,
     x86_core_cpu_diagnostic diagnostic = {0};
     x86_core_cpu_debug_cpu_snapshot before = {0}, after = {0};
     lib_u16 frame[3] = {0};
-    lib_i32 failed = !bound_board_create(&machine, profile, LIB_NULL);
+    lib_i32 failed = !nxvm_hardware_test_board_base_bound_board_create(&machine, profile, LIB_NULL);
 
     if (!failed)
-        failed = !bound_board_entry(machine, 0xa1a10000u | ax) ||
+        failed = !nxvm_hardware_test_board_base_bound_board_entry(machine, 0xa1a10000u | ax) ||
             x86_core_machine_memory_write(machine, 0u, code,
                 sizeof(code)) != LIB_STATUS_OK ||
             x86_core_machine_memory_write(machine, 0x0400u, pair,
@@ -98,7 +98,7 @@ static lib_i32 bound_board_real_br(x86_core_cpu_profile profile,
     return !failed;
 }
 
-static lib_i32 bound_board_boot_protected(x86_core_machine **out_machine,
+static lib_i32 nxvm_hardware_test_board_base_bound_board_boot_protected(x86_core_machine **out_machine,
     const lib_u8 *code, lib_size bytes, lib_u16 ds_limit,
     lib_u16 ss_limit)
 {
@@ -141,8 +141,8 @@ static lib_i32 bound_board_boot_protected(x86_core_machine **out_machine,
     idt[13u * 8u + 1u] = 0x01u;
     idt[13u * 8u + 2u] = 0x08u;
     idt[13u * 8u + 5u] = 0x86u;
-    if (!bound_board_create(&machine, X86_CORE_CPU_PROFILE_80386, LIB_NULL) ||
-        !bound_board_entry(machine, 1u) ||
+    if (!nxvm_hardware_test_board_base_bound_board_create(&machine, X86_CORE_CPU_PROFILE_80386, LIB_NULL) ||
+        !nxvm_hardware_test_board_base_bound_board_entry(machine, 1u) ||
         (ss_limit != 0xffffu && x86_core_machine_debug_patch_registers(machine,
             &bootstrap_sp) != LIB_STATUS_OK) ||
         x86_core_machine_memory_write(machine, 0x0100u, gdtr,
@@ -172,7 +172,7 @@ static lib_i32 bound_board_boot_protected(x86_core_machine **out_machine,
     return 1;
 }
 
-static lib_i32 bound_board_protected_fault(lib_u8 fault,
+static lib_i32 nxvm_hardware_test_board_base_bound_board_protected_fault(lib_u8 fault,
     lib_u16 ds_limit, lib_u16 ss_limit)
 {
     static const lib_u8 code[] = {0x62u,0x06u,0x00u,0x04u};
@@ -188,7 +188,7 @@ static lib_i32 bound_board_protected_fault(lib_u8 fault,
     lib_u16 frame[4] = {0};
     lib_u16 observed[2] = {0};
     lib_status run_status = LIB_STATUS_OK;
-    lib_i32 failed = !bound_board_boot_protected(&machine, program,
+    lib_i32 failed = !nxvm_hardware_test_board_base_bound_board_boot_protected(&machine, program,
         bytes, ds_limit, ss_limit);
     const x86_core_cpu_debug_register_patch patch = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX),
@@ -239,7 +239,7 @@ static lib_i32 bound_board_protected_fault(lib_u8 fault,
                 frame[3] != (lib_u16)before.eflags;
     }
     if (!failed && fault == 2u)
-        failed = !test_nxvm_machine_fixture_shutdown_wait(run_status, &result) ||
+        failed = !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(run_status, &result) ||
             after.eip != before.eip || after.eax != before.eax;
     if (!failed && fault != 2u)
         failed = x86_core_machine_run(machine,
@@ -252,7 +252,7 @@ static lib_i32 bound_board_protected_fault(lib_u8 fault,
     return !failed;
 }
 
-static lib_i32 bound_board_irq(void)
+static lib_i32 nxvm_hardware_test_board_base_bound_board_irq(void)
 {
     static const lib_u8 code[] = {0x62u,0x06u,0x00u,0x04u,0x90u};
     const lib_i16 pair[] = {-2,2};
@@ -264,7 +264,7 @@ static lib_i32 bound_board_irq(void)
     x86_core_machine_run_result result = {0};
     x86_core_cpu_debug_cpu_snapshot before = {0}, after = {0};
     lib_u16 frame[3] = {0};
-    lib_i32 failed = !bound_board_create(&machine,
+    lib_i32 failed = !nxvm_hardware_test_board_base_bound_board_create(&machine,
         X86_CORE_CPU_PROFILE_80386, &board);
     const x86_core_cpu_debug_register_patch flags = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS),
@@ -272,7 +272,7 @@ static lib_i32 bound_board_irq(void)
     };
 
     if (!failed)
-        failed = !bound_board_entry(machine, 0xa1a10001u) ||
+        failed = !nxvm_hardware_test_board_base_bound_board_entry(machine, 0xa1a10001u) ||
             x86_core_machine_debug_patch_registers(machine, &flags) !=
                 LIB_STATUS_OK ||
             x86_core_machine_memory_write(machine, 0u, code,
@@ -286,8 +286,8 @@ static lib_i32 bound_board_irq(void)
             x86_core_machine_debug_capture_cpu_snapshot(machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
     if (!failed) {
-        test_pic_program_vector(board->shared_pic_master, 0x20u);
-        test_pic_bind_source(&source, board->shared_pic_master,
+        nxvm_hardware_test_board_base_pic_program_vector(board->shared_pic_master, 0x20u);
+        nxvm_hardware_test_board_base_pic_bind_source(&source, board->shared_pic_master,
             board->shared_pic_slave, 0u);
         nxvm_hardware_board_base_pic_irq_source_assert(source);
         failed = x86_core_machine_run(machine,
@@ -307,24 +307,24 @@ static lib_i32 bound_board_irq(void)
             after.esi != before.esi || after.edi != before.edi ||
             frame[0] != 4u || frame[1] != 0u ||
             frame[2] != ((lib_u16)before.eflags | 0x0002u) ||
-            !(test_pic_read(board->shared_pic_master, 0x0bu) &
-                VPIC_ISR_IRQ(0u)) ||
-            (test_pic_read(board->shared_pic_master, 0x0au) &
-                VPIC_IRR_IRQ(0u));
+            !(nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu) &
+                NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u)) ||
+            (nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au) &
+                NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u));
     x86_core_machine_destroy(machine);
     return !failed;
 }
 
 lib_i32 main(void)
 {
-    lib_i32 real186 = bound_board_real_br(X86_CORE_CPU_PROFILE_80186, 3u);
-    lib_i32 real286 = bound_board_real_br(X86_CORE_CPU_PROFILE_80286, 3u);
-    lib_i32 real386 = bound_board_real_br(X86_CORE_CPU_PROFILE_80386, 3u);
-    lib_i32 lower = bound_board_real_br(X86_CORE_CPU_PROFILE_80386, 0xfffdu);
-    lib_i32 br = bound_board_protected_fault(0u, 0xffffu, 0xffffu);
-    lib_i32 gp = bound_board_protected_fault(1u, 0x0401u, 0xffffu);
-    lib_i32 ss = bound_board_protected_fault(2u, 0xffffu, 0x0401u);
-    lib_i32 irq = bound_board_irq();
+    lib_i32 real186 = nxvm_hardware_test_board_base_bound_board_real_br(X86_CORE_CPU_PROFILE_80186, 3u);
+    lib_i32 real286 = nxvm_hardware_test_board_base_bound_board_real_br(X86_CORE_CPU_PROFILE_80286, 3u);
+    lib_i32 real386 = nxvm_hardware_test_board_base_bound_board_real_br(X86_CORE_CPU_PROFILE_80386, 3u);
+    lib_i32 lower = nxvm_hardware_test_board_base_bound_board_real_br(X86_CORE_CPU_PROFILE_80386, 0xfffdu);
+    lib_i32 br = nxvm_hardware_test_board_base_bound_board_protected_fault(0u, 0xffffu, 0xffffu);
+    lib_i32 gp = nxvm_hardware_test_board_base_bound_board_protected_fault(1u, 0x0401u, 0xffffu);
+    lib_i32 ss = nxvm_hardware_test_board_base_bound_board_protected_fault(2u, 0xffffu, 0x0401u);
+    lib_i32 irq = nxvm_hardware_test_board_base_bound_board_irq();
 
     if (!real186 || !real286 || !real386 || !lower || !br || !gp || !ss || !irq) {
         lib_c_fprintf(lib_c_stderr, "BOUND board failed real186=%d real286=%d real386=%d lower=%d br=%d gp=%d ss=%d irq=%d\n",

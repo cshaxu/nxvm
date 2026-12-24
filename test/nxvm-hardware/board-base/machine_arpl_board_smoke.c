@@ -4,7 +4,7 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "pic_fixture.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
-static lib_i32 arpl_board_prepare(x86_core_machine **out_machine,
+static lib_i32 nxvm_hardware_test_board_base_arpl_board_prepare(x86_core_machine **out_machine,
     x86_core_cpu_profile profile, const lib_u8 *code, lib_size bytes,
     lib_u16 ds_limit,
     nxvm_hardware_board_base_state **out_board)
@@ -96,7 +96,7 @@ static lib_i32 arpl_board_prepare(x86_core_machine **out_machine,
     return 1;
 }
 
-static lib_i32 arpl_board_memory_prefix(void)
+static lib_i32 nxvm_hardware_test_board_base_arpl_board_memory_prefix(void)
 {
     static const lib_u8 code[] = {
         0xb9u,0x03u,0x00u,0x26u,0x63u,0x0eu,0x00u,0x04u,0xf4u
@@ -105,7 +105,7 @@ static lib_i32 arpl_board_memory_prefix(void)
     x86_core_machine_run_result result = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
     lib_u16 value = 1u;
-    lib_i32 failed = !arpl_board_prepare(&machine,
+    lib_i32 failed = !nxvm_hardware_test_board_base_arpl_board_prepare(&machine,
         X86_CORE_CPU_PROFILE_80286, code, sizeof(code), 0xffffu, LIB_NULL);
 
     if (!failed)
@@ -124,7 +124,7 @@ static lib_i32 arpl_board_memory_prefix(void)
     return !failed;
 }
 
-static lib_i32 arpl_board_limit(void)
+static lib_i32 nxvm_hardware_test_board_base_arpl_board_limit(void)
 {
     static const lib_u8 code[] = {0xb9u,0x03u,0x00u,
         0x63u,0x0eu,0x00u,0x04u};
@@ -136,7 +136,7 @@ static lib_i32 arpl_board_limit(void)
     x86_core_cpu_debug_cpu_snapshot before = {0}, after = {0};
     lib_u16 observed = 0u, observed_adjacent = 0u;
     lib_u16 frame[4] = {0};
-    lib_i32 failed = !arpl_board_prepare(&machine,
+    lib_i32 failed = !nxvm_hardware_test_board_base_arpl_board_prepare(&machine,
         X86_CORE_CPU_PROFILE_80386, code, sizeof(code), 0x000fu, LIB_NULL);
 
     if (!failed)
@@ -146,7 +146,7 @@ static lib_i32 arpl_board_limit(void)
                 sizeof(adjacent)) != LIB_STATUS_OK ||
             x86_core_machine_debug_capture_cpu_snapshot(machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
-            test_nxvm_machine_fixture_run_after_delivery(machine,
+            nxvm_hardware_test_board_base_composition_machine_fixture_run_after_delivery(machine,
                 (x86_core_machine_run_budget){64u,0u},
                 &result) != LIB_STATUS_OK ||
             x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) !=
@@ -185,7 +185,7 @@ static lib_i32 arpl_board_limit(void)
     return !failed;
 }
 
-static lib_i32 arpl_board_irq(void)
+static lib_i32 nxvm_hardware_test_board_base_arpl_board_irq(void)
 {
     static const lib_u8 code[] = {0xfbu,0x63u,0xc8u,0x90u};
     lib_u8 change;
@@ -200,7 +200,7 @@ static lib_i32 arpl_board_irq(void)
         x86_core_cpu_debug_register_patch patch = {0};
         lib_u8 gate[8] = {0};
         lib_u32 frame[3] = {0};
-        lib_i32 failed = !arpl_board_prepare(&machine,
+        lib_i32 failed = !nxvm_hardware_test_board_base_arpl_board_prepare(&machine,
             X86_CORE_CPU_PROFILE_80386, code, sizeof(code), 0xffffu, &board);
 
         gate[1u] = 0x01u;
@@ -222,8 +222,8 @@ static lib_i32 arpl_board_irq(void)
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
         if (!failed) {
-            test_pic_program_vector(board->shared_pic_master, 0x20u);
-            test_pic_bind_source(&source,
+            nxvm_hardware_test_board_base_pic_program_vector(board->shared_pic_master, 0x20u);
+            nxvm_hardware_test_board_base_pic_bind_source(&source,
                 board->shared_pic_master, board->shared_pic_slave, 0u);
             nxvm_hardware_board_base_pic_irq_source_assert(source);
             failed = x86_core_machine_run(machine,
@@ -261,10 +261,10 @@ static lib_i32 arpl_board_irq(void)
                     sizeof(before.fs)) != 0 ||
                 lib_memory_compare(&before.gs, &after.gs,
                     sizeof(before.gs)) != 0 ||
-                !(test_pic_read(board->shared_pic_master, 0x0bu) &
-                    VPIC_ISR_IRQ(0u)) ||
-                (test_pic_read(board->shared_pic_master, 0x0au) &
-                    VPIC_IRR_IRQ(0u)) ||
+                !(nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu) &
+                    NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u)) ||
+                (nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au) &
+                    NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u)) ||
                 frame[0u] != 3u ||
                 !!(frame[2u] & X86_CORE_CPU_DEBUG_EFLAGS_ZF) != change ||
                 (frame[2u] & ~X86_CORE_CPU_DEBUG_EFLAGS_ZF) !=
@@ -277,9 +277,9 @@ static lib_i32 arpl_board_irq(void)
 
 lib_i32 main(void)
 {
-    lib_i32 memory = arpl_board_memory_prefix();
-    lib_i32 limit = arpl_board_limit();
-    lib_i32 irq = arpl_board_irq();
+    lib_i32 memory = nxvm_hardware_test_board_base_arpl_board_memory_prefix();
+    lib_i32 limit = nxvm_hardware_test_board_base_arpl_board_limit();
+    lib_i32 irq = nxvm_hardware_test_board_base_arpl_board_irq();
 
     if (!memory || !limit || !irq) {
         lib_c_fprintf(lib_c_stderr, "ARPL board failed memory=%d limit=%d irq=%d\n",

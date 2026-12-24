@@ -4,18 +4,18 @@
 #include "board_board_fixture_interface.h"
 #include "pic_fixture.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
-typedef struct port_strings_board_probe {
+typedef struct nxvm_hardware_test_board_base_port_strings_board_probe {
     lib_u32 input;
     lib_u32 reads;
     lib_u32 writes;
     lib_u32 last_write;
-} port_strings_board_probe;
+} nxvm_hardware_test_board_base_port_strings_board_probe;
 
-static lib_status port_strings_board_read(void *opaque, lib_u16 port, lib_u64 tick,
+static lib_status nxvm_hardware_test_board_base_port_strings_board_read(void *opaque, lib_u16 port, lib_u64 tick,
     lib_u32 *value)
 {
     (void)tick;
-    port_strings_board_probe *probe = (port_strings_board_probe *)opaque;
+    nxvm_hardware_test_board_base_port_strings_board_probe *probe = (nxvm_hardware_test_board_base_port_strings_board_probe *)opaque;
 
     if (port != 0x00e0u) return LIB_STATUS_INVALID_ARGUMENT;
     ++probe->reads;
@@ -23,10 +23,10 @@ static lib_status port_strings_board_read(void *opaque, lib_u16 port, lib_u64 ti
     return LIB_STATUS_OK;
 }
 
-static lib_status port_strings_board_write(void *opaque, lib_u16 port,
+static lib_status nxvm_hardware_test_board_base_port_strings_board_write(void *opaque, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
-    port_strings_board_probe *probe = (port_strings_board_probe *)opaque;
+    nxvm_hardware_test_board_base_port_strings_board_probe *probe = (nxvm_hardware_test_board_base_port_strings_board_probe *)opaque;
 
     (void)access_bytes;
     if (port != 0x00e0u) return LIB_STATUS_INVALID_ARGUMENT;
@@ -35,8 +35,8 @@ static lib_status port_strings_board_write(void *opaque, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-static lib_i32 port_strings_board_prepare(x86_core_machine **out_machine,
-    port_strings_board_probe *probe,
+static lib_i32 nxvm_hardware_test_board_base_port_strings_board_prepare(x86_core_machine **out_machine,
+    nxvm_hardware_test_board_base_port_strings_board_probe *probe,
     nxvm_hardware_board_base_state **out_board)
 {
     const nxvm_hardware_board_base_config config = {
@@ -45,7 +45,7 @@ static lib_i32 port_strings_board_prepare(x86_core_machine **out_machine,
         .fpu_profile = X86_FPU_PROFILE_NONE
     };
     const x86_core_machine_port_provider provider = {
-        port_strings_board_read, port_strings_board_write
+        nxvm_hardware_test_board_base_port_strings_board_read, nxvm_hardware_test_board_base_port_strings_board_write
     };
     const x86_core_cpu_debug_register_patch patch = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
@@ -88,7 +88,7 @@ static lib_i32 port_strings_board_prepare(x86_core_machine **out_machine,
     return 1;
 }
 
-static lib_i32 port_strings_board_irq(lib_bool input, lib_bool repeat)
+static lib_i32 nxvm_hardware_test_board_base_port_strings_board_irq(lib_bool input, lib_bool repeat)
 {
     static const lib_u8 ins[] = {0x6cu,0x90u};
     static const lib_u8 outs[] = {0x6eu,0x90u};
@@ -99,7 +99,7 @@ static lib_i32 port_strings_board_irq(lib_bool input, lib_bool repeat)
         (input ? ins : outs);
     lib_u8 bytes = repeat ? 3u : 2u;
     const lib_u8 source[] = {0x5au,0x6bu,0x7cu};
-    port_strings_board_probe probe = {0};
+    nxvm_hardware_test_board_base_port_strings_board_probe probe = {0};
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
@@ -107,7 +107,7 @@ static lib_i32 port_strings_board_irq(lib_bool input, lib_bool repeat)
     x86_core_cpu_debug_cpu_snapshot after = {0};
     lib_u16 offset = 0x100u, segment = 0u, frame_ip = 0xffffu;
     lib_u8 observed = 0u;
-    lib_i32 failed = !port_strings_board_prepare(&machine, &probe, &board);
+    lib_i32 failed = !nxvm_hardware_test_board_base_port_strings_board_prepare(&machine, &probe, &board);
 
     probe.input = source[0];
     if (!failed)
@@ -121,8 +121,8 @@ static lib_i32 port_strings_board_irq(lib_bool input, lib_bool repeat)
                 sizeof(hlt)) != LIB_STATUS_OK ||
             x86_core_machine_memory_write(machine, 0u, code, bytes) != LIB_STATUS_OK;
     if (!failed) {
-        test_pic_program_vector(board->shared_pic_master, 0x20u);
-        test_pic_bind_source(&irq, board->shared_pic_master,
+        nxvm_hardware_test_board_base_pic_program_vector(board->shared_pic_master, 0x20u);
+        nxvm_hardware_test_board_base_pic_bind_source(&irq, board->shared_pic_master,
             board->shared_pic_slave, 0u);
         nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed = x86_core_machine_run(machine,
@@ -149,15 +149,15 @@ static lib_i32 port_strings_board_irq(lib_bool input, lib_bool repeat)
             probe.writes != (input ? 0u : 1u) ||
             (!input && probe.last_write != source[0]) ||
             observed != source[0] ||
-            !(test_pic_read(board->shared_pic_master, 0x0bu) &
-                VPIC_ISR_IRQ(0u)) ||
-            (test_pic_read(board->shared_pic_master, 0x0au) &
-                VPIC_IRR_IRQ(0u));
+            !(nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu) &
+                NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u)) ||
+            (nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au) &
+                NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u));
     x86_core_machine_destroy(machine);
     return !failed;
 }
 
-static lib_i32 port_strings_board_protected(lib_bool input, lib_bool repeat)
+static lib_i32 nxvm_hardware_test_board_base_port_strings_board_protected(lib_bool input, lib_bool repeat)
 {
     static const lib_u8 pointer[] = {0x27u,0,0,0x03u,0,0};
     static const lib_u8 bootstrap[] = {
@@ -180,14 +180,14 @@ static lib_i32 port_strings_board_protected(lib_bool input, lib_bool repeat)
     };
     const lib_u8 source[] = {0x5au,0x6bu};
     const lib_u8 destination[] = {0xa5u,0xb6u};
-    port_strings_board_probe probe = {0};
+    nxvm_hardware_test_board_base_port_strings_board_probe probe = {0};
     x86_core_machine *machine = LIB_NULL;
     x86_core_cpu_debug_register_patch entry = {0};
     x86_core_cpu_debug_register_patch patch = {0};
     x86_core_cpu_diagnostic diagnostic = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
     x86_core_machine_run_result result = {0};
-    lib_i32 failed = !port_strings_board_prepare(&machine, &probe, LIB_NULL);
+    lib_i32 failed = !nxvm_hardware_test_board_base_port_strings_board_prepare(&machine, &probe, LIB_NULL);
 
     gdt[input ? 24u : 16u] = repeat ? 0x10u : 0x0fu;
     gdt[input ? 25u : 17u] = 0u;
@@ -231,7 +231,7 @@ static lib_i32 port_strings_board_protected(lib_bool input, lib_bool repeat)
                 sizeof(destination)) != LIB_STATUS_OK;
     }
     if (!failed) {
-        failed = !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(
+        failed = !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(
             machine, (x86_core_machine_run_budget){repeat ? 2u : 1u,0u},
             &result), &result) ||
             x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
@@ -256,16 +256,16 @@ static lib_i32 port_strings_board_protected(lib_bool input, lib_bool repeat)
 
 lib_i32 main(void)
 {
-#define CHECK(call) do { if (!(call)) { lib_c_printf("Failed: %s\n", #call); return 1; } } while (0)
-    CHECK(port_strings_board_irq(LIB_TRUE, LIB_FALSE));
-    CHECK(port_strings_board_irq(LIB_FALSE, LIB_FALSE));
-    CHECK(port_strings_board_irq(LIB_TRUE, LIB_TRUE));
-    CHECK(port_strings_board_irq(LIB_FALSE, LIB_TRUE));
-    CHECK(port_strings_board_protected(LIB_TRUE, LIB_FALSE));
-    CHECK(port_strings_board_protected(LIB_FALSE, LIB_FALSE));
-    CHECK(port_strings_board_protected(LIB_TRUE, LIB_TRUE));
-    CHECK(port_strings_board_protected(LIB_FALSE, LIB_TRUE));
-#undef CHECK
+#define NXVM_HARDWARE_TEST_BOARD_BASE_CHECK(call) do { if (!(call)) { lib_c_printf("Failed: %s\n", #call); return 1; } } while (0)
+    NXVM_HARDWARE_TEST_BOARD_BASE_CHECK(nxvm_hardware_test_board_base_port_strings_board_irq(LIB_TRUE, LIB_FALSE));
+    NXVM_HARDWARE_TEST_BOARD_BASE_CHECK(nxvm_hardware_test_board_base_port_strings_board_irq(LIB_FALSE, LIB_FALSE));
+    NXVM_HARDWARE_TEST_BOARD_BASE_CHECK(nxvm_hardware_test_board_base_port_strings_board_irq(LIB_TRUE, LIB_TRUE));
+    NXVM_HARDWARE_TEST_BOARD_BASE_CHECK(nxvm_hardware_test_board_base_port_strings_board_irq(LIB_FALSE, LIB_TRUE));
+    NXVM_HARDWARE_TEST_BOARD_BASE_CHECK(nxvm_hardware_test_board_base_port_strings_board_protected(LIB_TRUE, LIB_FALSE));
+    NXVM_HARDWARE_TEST_BOARD_BASE_CHECK(nxvm_hardware_test_board_base_port_strings_board_protected(LIB_FALSE, LIB_FALSE));
+    NXVM_HARDWARE_TEST_BOARD_BASE_CHECK(nxvm_hardware_test_board_base_port_strings_board_protected(LIB_TRUE, LIB_TRUE));
+    NXVM_HARDWARE_TEST_BOARD_BASE_CHECK(nxvm_hardware_test_board_base_port_strings_board_protected(LIB_FALSE, LIB_TRUE));
+#undef NXVM_HARDWARE_TEST_BOARD_BASE_CHECK
     lib_c_printf("PORT-STRINGS-BOARD:OK\n");
     return 0;
 }

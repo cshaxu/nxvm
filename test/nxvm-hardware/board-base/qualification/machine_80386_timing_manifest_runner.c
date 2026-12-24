@@ -8,24 +8,24 @@
 #include "../board_board_fixture_interface.h"
 #include "../composition/support/protected_16_bootstrap_fixture.h"
 
-#define S3_GDT_BASE 0x0300u
-#define S3_CODE_BASE 0x2000u
-#define S3_STACK_TOP 0x8000u
-#define S3_VECTOR 0x30u
-#define S3_HANDLER 0x0100u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE 0x0300u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE 0x2000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP 0x8000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_VECTOR 0x30u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER 0x0100u
 
 #include "protected_task_recipe.h"
 
-#define TIMING_80386_MANIFEST_RESET_LINEAR 0xfffffff0u
-#define TIMING_80386_MANIFEST_RESET_PHYSICAL 0x000ffff0u
-#define TIMING_80386_MANIFEST_WINDOW_BYTES 16u
-#define TIMING_80386_MANIFEST_REAL_LINEAR 0x00000000u
-#define TIMING_80386_MANIFEST_REAL_BYTES 0x00002000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_LINEAR 0xfffffff0u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_PHYSICAL 0x000ffff0u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_WINDOW_BYTES 16u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_REAL_LINEAR 0x00000000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_REAL_BYTES 0x00002000u
 
 /* S2 owns capture and final-emission containment, not any later form family.
  * S3--S7 add recipes; this runner never treats an absent recipe as a result. */
 /* Execute a table load during preparation, retaining code, flags and source time. */
-static lib_i32 timing_80386_manifest_load_table(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(x86_core_machine *machine,
     lib_bool idt, lib_u32 base, lib_u16 limit)
 {
     x86_core_cpu_debug_cpu_snapshot before;
@@ -60,7 +60,7 @@ static lib_i32 timing_80386_manifest_load_table(x86_core_machine *machine,
     return 1;
 }
 
-static lib_i32 timing_80386_manifest_prepare_gate(test_protected_16_machine *state,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(nxvm_hardware_test_board_base_composition_support_protected_16_machine *state,
     x86_core_cpu_profile profile,
     lib_u8 gate_type, lib_u8 gate_dpl, lib_bool present)
 {
@@ -87,64 +87,64 @@ static lib_i32 timing_80386_manifest_prepare_gate(test_protected_16_machine *sta
         }
     };
 
-    if (!test_protected_16_prepare(state, profile)) return 0;
-    if (!timing_80386_manifest_load_table(state->machine, LIB_FALSE, S3_GDT_BASE, 31u) ||
-        !test_protected_16_install_gate(state, S3_VECTOR, S3_HANDLER, 8u,
+    if (!NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_PREPARE(state, profile)) return 0;
+    if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state->machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 31u) ||
+        !nxvm_hardware_test_board_base_composition_support_protected_16_install_gate(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_VECTOR, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER, 8u,
             gate_type, gate_dpl, present) ||
-        !test_protected_16_write(state, S3_CODE_BASE + S3_HANDLER, &halt, sizeof(halt)) ||
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER, &halt, sizeof(halt)) ||
         x86_core_machine_debug_patch_registers(state->machine, &seed) != LIB_STATUS_OK) {
-        test_protected_16_destroy(state);
+        nxvm_hardware_test_board_base_composition_support_protected_16_destroy(state);
         return 0;
     }
     return 1;
 }
 
-typedef struct timing_80386_manifest_record {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record {
     const char *key_id;
     const char *profile;
     const char *level;
     const char *source_rule;
     const char *context;
-} timing_80386_manifest_record;
+} nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record;
 
-typedef struct timing_80386_manifest_capture {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture {
     x86_core_machine_retirement_observation observation;
     lib_u32 count;
-} timing_80386_manifest_capture;
+} nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture;
 
 /* Chapter 17 explicitly directs ESC clock accounting to the selected 80287
  * or 80387 data sheet. Observe the issued command and remaining L2 completion
  * interval, not a scalar CPU source_ticks value. Chip-local range assertions
  * belong to the independent FPU contract test. */
-typedef struct timing_80386_manifest_esc_handoff {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc_handoff {
     lib_i32 verified;
     lib_u8 opcode;
     lib_u8 modrm;
     lib_u64 remaining_ticks;
-} timing_80386_manifest_esc_handoff;
+} nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc_handoff;
 
-static const timing_80386_manifest_record timing_80386_manifest_records[] = {
+static const nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[] = {
 #include "cpu_timing_manifest_metadata_catalog.inc"
 };
 static lib_i32 timing_80386_manifest_observed[
-    sizeof(timing_80386_manifest_records) / sizeof(timing_80386_manifest_records[0])];
+    sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) / sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0])];
 static x86_core_machine_retirement_observation timing_80386_manifest_results[
-    sizeof(timing_80386_manifest_records) / sizeof(timing_80386_manifest_records[0])];
-static lib_i32 timing_80386_manifest_current_index = -1;
-static timing_80386_manifest_esc_handoff timing_80386_manifest_esc;
+    sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) / sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0])];
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_current_index = -1;
+static nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc_handoff nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc;
 
-typedef struct timing_80386_manifest_port_state {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_state {
     lib_u32 reads;
     lib_u32 writes;
-} timing_80386_manifest_port_state;
+} nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_state;
 
-static lib_status timing_80386_manifest_port_read(void *opaque,
+static lib_status nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_read(void *opaque,
     lib_u16 port, lib_u64 tick,
     lib_u32 *out_value)
 {
     (void)tick;
-    timing_80386_manifest_port_state *state =
-        (timing_80386_manifest_port_state *)opaque;
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_state *state =
+        (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_state *)opaque;
 
     if (state == LIB_NULL || out_value == LIB_NULL || port != 0x00e0u) {
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -154,11 +154,11 @@ static lib_status timing_80386_manifest_port_read(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static lib_status timing_80386_manifest_port_write(void *opaque,
+static lib_status nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_write(void *opaque,
     lib_u16 port, lib_u8 access_bytes, lib_u32 value)
 {
-    timing_80386_manifest_port_state *state =
-        (timing_80386_manifest_port_state *)opaque;
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_state *state =
+        (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_state *)opaque;
 
     (void)access_bytes;
     if (state == LIB_NULL || port != 0x00e0u) {
@@ -169,43 +169,43 @@ static lib_status timing_80386_manifest_port_write(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static const x86_core_machine_port_provider timing_80386_manifest_ports = {
-    timing_80386_manifest_port_read, timing_80386_manifest_port_write
+static const x86_core_machine_port_provider nxvm_hardware_test_board_base_qualification_timing_80386_manifest_ports = {
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_read, nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_write
 };
 
-static void timing_80386_manifest_execution_reset(void *opaque)
+static void nxvm_hardware_test_board_base_qualification_timing_80386_manifest_execution_reset(void *opaque)
 {
     (void)opaque;
 }
 
-static const x86_core_machine_execution_provider timing_80386_manifest_execution = {
-    timing_80386_manifest_execution_reset, LIB_NULL
+static const x86_core_machine_execution_provider nxvm_hardware_test_board_base_qualification_timing_80386_manifest_execution = {
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_execution_reset, LIB_NULL
 };
 
-static lib_i32 timing_80386_manifest_is_i386(
-    const timing_80386_manifest_record *record)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(
+    const nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record *record)
 {
     return record != LIB_NULL && lib_text_compare(record->profile, "80386DX") == 0;
 }
 
-static const timing_80386_manifest_record *timing_80386_manifest_find(
+static const nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record *nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(
     const char *key_id)
 {
     lib_size index;
 
-    timing_80386_manifest_current_index = -1;
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_current_index = -1;
     if (key_id == LIB_NULL) return LIB_NULL;
-    for (index = 0u; index < sizeof(timing_80386_manifest_records) /
-            sizeof(timing_80386_manifest_records[0]); ++index) {
-        if (lib_text_compare(timing_80386_manifest_records[index].key_id, key_id) == 0) {
-            timing_80386_manifest_current_index = (lib_i32)index;
-            return &timing_80386_manifest_records[index];
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0]); ++index) {
+        if (lib_text_compare(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index].key_id, key_id) == 0) {
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_current_index = (lib_i32)index;
+            return &nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index];
         }
     }
     return LIB_NULL;
 }
 
-static lib_i32 timing_80386_manifest_key_has_suffix(const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(const char *key_id,
     const char *suffix)
 {
     lib_size index;
@@ -217,7 +217,7 @@ static lib_i32 timing_80386_manifest_key_has_suffix(const char *key_id,
     return 0;
 }
 
-static lib_i32 timing_80386_manifest_key_has_prefix(const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(const char *key_id,
     const char *prefix)
 {
     lib_size index;
@@ -229,300 +229,300 @@ static lib_i32 timing_80386_manifest_key_has_prefix(const char *key_id,
     return 1;
 }
 
-static lib_i32 timing_80386_manifest_key_is_s3(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s3(const char *key_id)
 {
     if (key_id == LIB_NULL) return 0;
     /* The 80386 manual delegates ESC execution clocks to the selected MCP;
      * S3 verifies its CPU/FPU handoff separately instead of inventing a
      * scalar observation for this manifest key. */
     if (lib_text_compare(key_id, "I386-ESC") == 0) return 0;
-    if (timing_80386_manifest_key_has_prefix(key_id, "I386-STRING-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-REP-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-IN-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-OUT-")) return 0;
-    if (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-INTO-NOT-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-STACK-") ||
-        ((timing_80386_manifest_key_has_prefix(key_id, "I386-CALL-") ||
-          timing_80386_manifest_key_has_prefix(key_id, "I386-JMP-") ||
-          timing_80386_manifest_key_has_prefix(key_id, "I386-RET-")) &&
-         (timing_80386_manifest_key_has_suffix(key_id, "-NEAR") ||
-          timing_80386_manifest_key_has_suffix(key_id, "-FAR-REAL"))) ||
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-STRING-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-REP-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-IN-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-OUT-")) return 0;
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-INTO-NOT-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-STACK-") ||
+        ((nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-CALL-") ||
+          nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JMP-") ||
+          nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-RET-")) &&
+         (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-NEAR") ||
+          nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-FAR-REAL"))) ||
         lib_text_compare(key_id, "I386-INT3-REAL") == 0 ||
         lib_text_compare(key_id, "I386-INT-IMM-REAL") == 0 ||
         lib_text_compare(key_id, "I386-INTO-REAL") == 0) return 0;
-    if (timing_80386_manifest_key_has_prefix(key_id, "I386-CALL-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-JMP-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-RET-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-IRET-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-INT3-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-INT-IMM-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-INTO-")) return 0;
-    if (timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-SREG") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-LDS") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-LES") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-LFS") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-LGS") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-LSS") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-R32-CR") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-R32-DR") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-R32-TR") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-CR") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-DR") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-TR") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-ARPL-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-SYSTEM-")) return 0;
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-CALL-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JMP-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-RET-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-IRET-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-INT3-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-INT-IMM-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-INTO-")) return 0;
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-SREG") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-LDS") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-LES") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-LFS") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-LGS") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-LSS") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-R32-CR") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-R32-DR") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-R32-TR") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-CR") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-DR") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-TR") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-ARPL-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-SYSTEM-")) return 0;
     return 1;
 }
 
-static lib_i32 timing_80386_manifest_key_is_s4(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s4(const char *key_id)
 {
-    return key_id != LIB_NULL && (timing_80386_manifest_key_has_prefix(key_id,
-        "I386-STRING-") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-REP-") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-IN-") || timing_80386_manifest_key_has_prefix(key_id, "I386-OUT-"));
+    return key_id != LIB_NULL && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-STRING-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-REP-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-IN-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-OUT-"));
 }
 
-static lib_i32 timing_80386_manifest_key_is_s5(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s5(const char *key_id)
 {
-    return key_id != LIB_NULL && (timing_80386_manifest_key_has_prefix(key_id,
-        "I386-STACK-") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-JCC-") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-CALL-NEAR-") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-CALL-FAR-REAL-") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-JMP-NEAR-") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-JMP-FAR-REAL-") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-RET-NEAR") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-RET-FAR-REAL") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-IRET-REAL") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-INT3-REAL") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-INT-IMM-REAL") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-INTO-REAL") || timing_80386_manifest_key_has_prefix(key_id,
+    return key_id != LIB_NULL && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-STACK-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-JCC-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-CALL-NEAR-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-CALL-FAR-REAL-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-JMP-NEAR-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-JMP-FAR-REAL-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-RET-NEAR") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-RET-FAR-REAL") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-IRET-REAL") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-INT3-REAL") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-INT-IMM-REAL") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-INTO-REAL") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
         "I386-INTO-NOT"));
 }
 
 /* S6 owns every non-real control transfer which reaches the protected-mode,
  * virtual-8086, gate, or task state machines.  Keep the partition explicit:
  * an S6 absence is diagnostic evidence, never silently absorbed by S3/S5. */
-static lib_i32 timing_80386_manifest_key_is_s6(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s6(const char *key_id)
 {
     if (key_id == LIB_NULL) return 0;
-    return timing_80386_manifest_key_has_prefix(key_id, "I386-CALL-FAR-PM-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-CALL-GATE-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-CALL-TASK-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-JMP-FAR-PM-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-JMP-GATE-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-JMP-TASK-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-RET-FAR-PM-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-IRET-PM-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-IRET-TASK") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-INT3-PM-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-INT3-VM86-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-INT3-TASK") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-INT-IMM-PM-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-INT-IMM-VM86-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-INT-IMM-TASK") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-INTO-PM-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-INTO-VM86-") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-INTO-TASK");
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-CALL-FAR-PM-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-CALL-GATE-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-CALL-TASK-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JMP-FAR-PM-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JMP-GATE-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JMP-TASK-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-RET-FAR-PM-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-IRET-PM-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-IRET-TASK") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-INT3-PM-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-INT3-VM86-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-INT3-TASK") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-INT-IMM-PM-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-INT-IMM-VM86-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-INT-IMM-TASK") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-INTO-PM-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-INTO-VM86-") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-INTO-TASK");
 }
 
-static lib_i32 timing_80386_manifest_key_is_s7(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s7(const char *key_id)
 {
-    return key_id != LIB_NULL && (timing_80386_manifest_key_has_prefix(key_id,
-        "I386-MOV-SREG") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-MOV-LDS") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-MOV-LES") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-MOV-LFS") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-MOV-LGS") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-MOV-LSS") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-MOV-R32-CR") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-MOV-R32-DR") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-MOV-R32-TR") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-MOV-CR") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-MOV-DR") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-MOV-TR") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-ARPL-") || timing_80386_manifest_key_has_prefix(key_id,
+    return key_id != LIB_NULL && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-MOV-SREG") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-MOV-LDS") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-MOV-LES") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-MOV-LFS") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-MOV-LGS") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-MOV-LSS") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-MOV-R32-CR") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-MOV-R32-DR") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-MOV-R32-TR") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-MOV-CR") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-MOV-DR") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-MOV-TR") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-ARPL-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
         "I386-SYSTEM-"));
 }
 
-static void timing_80386_manifest_capture_retirement(void *opaque,
+static void nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement(void *opaque,
     const x86_core_machine_retirement_observation *observation)
 {
-    timing_80386_manifest_capture *capture =
-        (timing_80386_manifest_capture *)opaque;
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture *capture =
+        (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture *)opaque;
 
     if (capture == LIB_NULL || observation == LIB_NULL) return;
     if (capture->count == 0u) capture->observation = *observation;
-    if (timing_80386_manifest_current_index >= 0 &&
-        !timing_80386_manifest_observed[timing_80386_manifest_current_index]) {
-        timing_80386_manifest_results[timing_80386_manifest_current_index] =
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_current_index >= 0 &&
+        !timing_80386_manifest_observed[nxvm_hardware_test_board_base_qualification_timing_80386_manifest_current_index]) {
+        timing_80386_manifest_results[nxvm_hardware_test_board_base_qualification_timing_80386_manifest_current_index] =
             *observation;
-        timing_80386_manifest_observed[timing_80386_manifest_current_index] = 1;
+        timing_80386_manifest_observed[nxvm_hardware_test_board_base_qualification_timing_80386_manifest_current_index] = 1;
     }
-    timing_80386_manifest_current_index = -1;
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_current_index = -1;
     ++capture->count;
 }
 
-static lib_u32 timing_80386_manifest_expected_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_expected_count(void)
 {
     lib_size index;
     lib_u32 expected = 0u;
 
-    for (index = 0u; index < sizeof(timing_80386_manifest_records) /
-            sizeof(timing_80386_manifest_records[0]); ++index) {
-        if (timing_80386_manifest_is_i386(&timing_80386_manifest_records[index])) {
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(&nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index])) {
             ++expected;
         }
     }
     return expected;
 }
 
-static lib_u32 timing_80386_manifest_observed_count(void)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_observed_count(void)
 {
     lib_size index;
     lib_u32 observed = 0u;
 
-    for (index = 0u; index < sizeof(timing_80386_manifest_records) /
-            sizeof(timing_80386_manifest_records[0]); ++index) {
-        if (timing_80386_manifest_is_i386(&timing_80386_manifest_records[index]) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(&nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index]) &&
             timing_80386_manifest_observed[index]) ++observed;
     }
     return observed;
 }
 
-static lib_i32 timing_80386_manifest_is_esc(
-    const timing_80386_manifest_record *record)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_esc(
+    const nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record *record)
 {
-    return timing_80386_manifest_is_i386(record) &&
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(record) &&
         lib_text_compare(record->key_id, "I386-ESC") == 0;
 }
 
-static lib_u32 timing_80386_manifest_s3_count(lib_i32 observed_only)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s3_count(lib_i32 observed_only)
 {
     lib_size index;
     lib_u32 count = 0u;
 
-    for (index = 0u; index < sizeof(timing_80386_manifest_records) /
-            sizeof(timing_80386_manifest_records[0]); ++index) {
-        if (timing_80386_manifest_is_i386(&timing_80386_manifest_records[index]) &&
-            timing_80386_manifest_key_is_s3(
-                timing_80386_manifest_records[index].key_id) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(&nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index]) &&
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s3(
+                nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index].key_id) &&
             (!observed_only || timing_80386_manifest_observed[index])) ++count;
     }
     return count;
 }
 
-static lib_u32 timing_80386_manifest_s4_count(lib_i32 observed_only)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s4_count(lib_i32 observed_only)
 {
     lib_size index;
     lib_u32 count = 0u;
 
-    for (index = 0u; index < sizeof(timing_80386_manifest_records) /
-            sizeof(timing_80386_manifest_records[0]); ++index) {
-        if (timing_80386_manifest_is_i386(&timing_80386_manifest_records[index]) &&
-            timing_80386_manifest_key_is_s4(timing_80386_manifest_records[index].key_id) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(&nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index]) &&
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s4(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index].key_id) &&
             (!observed_only || timing_80386_manifest_observed[index])) ++count;
     }
     return count;
 }
 
-static lib_u32 timing_80386_manifest_s5_count(lib_i32 observed_only)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s5_count(lib_i32 observed_only)
 {
     lib_size index;
     lib_u32 count = 0u;
 
-    for (index = 0u; index < sizeof(timing_80386_manifest_records) /
-            sizeof(timing_80386_manifest_records[0]); ++index) {
-        if (timing_80386_manifest_is_i386(&timing_80386_manifest_records[index]) &&
-            timing_80386_manifest_key_is_s5(timing_80386_manifest_records[index].key_id) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(&nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index]) &&
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s5(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index].key_id) &&
             (!observed_only || timing_80386_manifest_observed[index])) ++count;
     }
     return count;
 }
 
-static lib_u32 timing_80386_manifest_s6_count(lib_i32 observed_only)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s6_count(lib_i32 observed_only)
 {
     lib_size index;
     lib_u32 count = 0u;
 
-    for (index = 0u; index < sizeof(timing_80386_manifest_records) /
-            sizeof(timing_80386_manifest_records[0]); ++index) {
-        if (timing_80386_manifest_is_i386(&timing_80386_manifest_records[index]) &&
-            timing_80386_manifest_key_is_s6(timing_80386_manifest_records[index].key_id) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(&nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index]) &&
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s6(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index].key_id) &&
             (!observed_only || timing_80386_manifest_observed[index])) ++count;
     }
     return count;
 }
 
-static lib_u32 timing_80386_manifest_s7_count(lib_i32 observed_only)
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s7_count(lib_i32 observed_only)
 {
     lib_size index; lib_u32 count = 0u;
-    for (index = 0u; index < sizeof(timing_80386_manifest_records) /
-            sizeof(timing_80386_manifest_records[0]); ++index) {
-        if (timing_80386_manifest_is_i386(&timing_80386_manifest_records[index]) &&
-            timing_80386_manifest_key_is_s7(timing_80386_manifest_records[index].key_id) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(&nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index]) &&
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s7(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index].key_id) &&
             (!observed_only || timing_80386_manifest_observed[index])) ++count;
     }
     return count;
 }
 
-static void timing_80386_manifest_print_missing_s3(void)
+static void nxvm_hardware_test_board_base_qualification_timing_80386_manifest_print_missing_s3(void)
 {
     lib_size index;
 
-    for (index = 0u; index < sizeof(timing_80386_manifest_records) /
-            sizeof(timing_80386_manifest_records[0]); ++index) {
-        if (timing_80386_manifest_is_i386(&timing_80386_manifest_records[index]) &&
-            timing_80386_manifest_key_is_s3(
-                timing_80386_manifest_records[index].key_id) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(&nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index]) &&
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s3(
+                nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index].key_id) &&
             !timing_80386_manifest_observed[index]) {
             lib_c_printf("I386-NONCONTROL-MISSING:%s\n",
-                timing_80386_manifest_records[index].key_id);
+                nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index].key_id);
         }
     }
 }
 
-static void timing_80386_manifest_print_missing_s6(void)
+static void nxvm_hardware_test_board_base_qualification_timing_80386_manifest_print_missing_s6(void)
 {
     lib_size index;
 
-    for (index = 0u; index < sizeof(timing_80386_manifest_records) /
-            sizeof(timing_80386_manifest_records[0]); ++index) {
-        if (timing_80386_manifest_is_i386(&timing_80386_manifest_records[index]) &&
-            timing_80386_manifest_key_is_s6(
-                timing_80386_manifest_records[index].key_id) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(&nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index]) &&
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s6(
+                nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index].key_id) &&
             !timing_80386_manifest_observed[index]) {
             lib_c_printf("I386-PROTECTED-MISSING:%s\n",
-                timing_80386_manifest_records[index].key_id);
+                nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index].key_id);
         }
     }
 }
 
-static void timing_80386_manifest_print_missing_s7(void)
+static void nxvm_hardware_test_board_base_qualification_timing_80386_manifest_print_missing_s7(void)
 {
     lib_size index;
-    for (index = 0u; index < sizeof(timing_80386_manifest_records) /
-            sizeof(timing_80386_manifest_records[0]); ++index) {
-        if (timing_80386_manifest_is_i386(&timing_80386_manifest_records[index]) &&
-            timing_80386_manifest_key_is_s7(timing_80386_manifest_records[index].key_id) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(&nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index]) &&
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s7(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index].key_id) &&
             !timing_80386_manifest_observed[index]) lib_c_printf(
                 "I386-PROTECTED-SYSTEM-MISSING:%s\n",
-                timing_80386_manifest_records[index].key_id);
+                nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index].key_id);
     }
 }
 
-static lib_i32 timing_80386_manifest_results_complete(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_results_complete(void)
 {
-    return timing_80386_manifest_expected_count() != 0u &&
-        timing_80386_manifest_observed_count() + 1u ==
-            timing_80386_manifest_expected_count() &&
-        timing_80386_manifest_esc.verified;
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_expected_count() != 0u &&
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_observed_count() + 1u ==
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_expected_count() &&
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc.verified;
 }
 
 /* The completeness check precedes any file operation.  Later S units may use
  * this writer only after supplying a real observation for every I386 key. */
-static lib_i32 timing_80386_manifest_write_results(const char *path,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_write_results(const char *path,
     lib_i32 final_results_authorized)
 {
     lib_c_file *file;
@@ -531,7 +531,7 @@ static lib_i32 timing_80386_manifest_write_results(const char *path,
     lib_i32 failed;
 
     if (path == LIB_NULL || !final_results_authorized ||
-        !timing_80386_manifest_results_complete()) return 1;
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_results_complete()) return 1;
     file = lib_c_fopen(path, "wb");
     if (file == LIB_NULL || lib_c_fprintf(file,
             "{\n  \"schema\": \"nxvm.cpu-timing-results.v1\",\n"
@@ -539,15 +539,15 @@ static lib_i32 timing_80386_manifest_write_results(const char *path,
         if (file != LIB_NULL) lib_c_fclose(file);
         return 1;
     }
-    for (index = 0u; index < sizeof(timing_80386_manifest_records) /
-            sizeof(timing_80386_manifest_records[0]); ++index) {
-        const timing_80386_manifest_record *record =
-            &timing_80386_manifest_records[index];
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0]); ++index) {
+        const nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record *record =
+            &nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index];
         const x86_core_machine_retirement_observation *observation =
             &timing_80386_manifest_results[index];
 
-        if (!timing_80386_manifest_is_i386(record) ||
-            timing_80386_manifest_is_esc(record)) continue;
+        if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(record) ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_esc(record)) continue;
         if ((written != 0u && lib_c_fprintf(file, ",\n") < 0) ||
             lib_c_fprintf(file, "    {\"key_id\":\"%s\","
                 "\"profile\":\"%s\",\"level\":\"%s\","
@@ -577,8 +577,8 @@ static lib_i32 timing_80386_manifest_write_results(const char *path,
             "\"escape_opcode\":%u,\"escape_modrm\":%u,"
             "\"coprocessor_remaining_ticks\":%llu,"
             "\"handoff_kind\":\"CPU_FPU_COMMAND\",\"passed\":true}",
-            timing_80386_manifest_esc.opcode, timing_80386_manifest_esc.modrm,
-            timing_80386_manifest_esc.remaining_ticks) < 0) {
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc.opcode, nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc.modrm,
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc.remaining_ticks) < 0) {
         lib_c_fclose(file);
         return 1;
     }
@@ -586,23 +586,23 @@ static lib_i32 timing_80386_manifest_write_results(const char *path,
     failed = lib_c_fprintf(file, "\n  ]\n}\n") < 0;
     if (lib_c_fclose(file) != 0) failed = 1;
     if (failed) return 1;
-    return written == timing_80386_manifest_expected_count() ? 0 : 1;
+    return written == nxvm_hardware_test_board_base_qualification_timing_80386_manifest_expected_count() ? 0 : 1;
 }
 
-static lib_i32 timing_80386_manifest_run_recipe(const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(const char *key_id,
     const lib_u8 *program, lib_size program_bytes);
 
-static lib_i32 timing_80386_manifest_key_is_s5_real_control(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s5_real_control(const char *key_id)
 {
-    return key_id != LIB_NULL && (timing_80386_manifest_key_has_prefix(key_id,
-        "I386-STACK-") || timing_80386_manifest_key_has_prefix(key_id,
-        "I386-JCC-") || timing_80386_manifest_key_has_suffix(key_id, "-NEAR-REL") ||
-        timing_80386_manifest_key_has_suffix(key_id, "-NEAR-R") ||
-        timing_80386_manifest_key_has_suffix(key_id, "-NEAR-M") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-CALL-FAR-REAL") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-JMP-FAR-REAL") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-RET-NEAR") ||
-        timing_80386_manifest_key_has_prefix(key_id, "I386-RET-FAR-REAL") ||
+    return key_id != LIB_NULL && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-STACK-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-JCC-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-NEAR-REL") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-NEAR-R") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-NEAR-M") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-CALL-FAR-REAL") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JMP-FAR-REAL") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-RET-NEAR") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-RET-FAR-REAL") ||
         lib_text_compare(key_id, "I386-IRET-REAL") == 0 ||
         lib_text_compare(key_id, "I386-INT3-REAL") == 0 ||
         lib_text_compare(key_id, "I386-INT-IMM-REAL") == 0 ||
@@ -610,15 +610,15 @@ static lib_i32 timing_80386_manifest_key_is_s5_real_control(const char *key_id)
         lib_text_compare(key_id, "I386-INTO-NOT") == 0);
 }
 
-static lib_status timing_80386_manifest_prepare_recipe_machine(
+static lib_status nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_recipe_machine(
     x86_core_machine *machine, const char *key_id, const lib_u8 *program,
     lib_size program_bytes, lib_bool allow_repeat_continuation)
 {
     lib_status status;
 
-    status = x86_core_machine_memory_write(machine, TIMING_80386_MANIFEST_RESET_PHYSICAL,
+    status = x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_PHYSICAL,
         program, program_bytes);
-    if (status == LIB_STATUS_OK && timing_80386_manifest_key_has_prefix(key_id,
+    if (status == LIB_STATUS_OK && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
             "I386-XLAT")) {
         static const lib_u8 xlat_value[] = { 0x5au };
 
@@ -633,9 +633,9 @@ static lib_status timing_80386_manifest_prepare_recipe_machine(
         (key_id[6] == 'U' || key_id[6] == 'I')) {
         lib_u32 multiplier = 2u;
 
-        if (timing_80386_manifest_key_has_suffix(key_id, "-MULTIPLIER-ZERO")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-MULTIPLIER-ZERO")) {
             multiplier = 0u;
-        } else if (timing_80386_manifest_key_has_suffix(key_id,
+        } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id,
                 "-MULTIPLIER-HIGH")) {
             multiplier = 0x8000u;
         }
@@ -673,18 +673,18 @@ static lib_status timing_80386_manifest_prepare_recipe_machine(
         status = x86_core_machine_debug_write_register(machine,
             X86_CORE_CPU_DEBUG_ECX, 1u);
     }
-    if (status == LIB_STATUS_OK && (timing_80386_manifest_key_has_prefix(key_id,
-            "I386-IN-") || timing_80386_manifest_key_has_prefix(key_id,
-            "I386-OUT-") || timing_80386_manifest_key_has_prefix(key_id,
-            "I386-STRING-INS") || timing_80386_manifest_key_has_prefix(key_id,
-            "I386-STRING-OUTS") || timing_80386_manifest_key_has_prefix(key_id,
-            "I386-REP-INS") || timing_80386_manifest_key_has_prefix(key_id,
+    if (status == LIB_STATUS_OK && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+            "I386-IN-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+            "I386-OUT-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+            "I386-STRING-INS") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+            "I386-STRING-OUTS") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+            "I386-REP-INS") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
             "I386-REP-OUTS"))) {
         status = x86_core_machine_debug_write_register(machine,
             X86_CORE_CPU_DEBUG_EDX, 0x00e0u);
     }
-    if (status == LIB_STATUS_OK && (timing_80386_manifest_key_has_prefix(key_id,
-            "I386-STRING-") || timing_80386_manifest_key_has_prefix(key_id,
+    if (status == LIB_STATUS_OK && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+            "I386-STRING-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
             "I386-REP-"))) {
         static const lib_u32 string_input = 0x11223344u;
 
@@ -693,25 +693,25 @@ static lib_status timing_80386_manifest_prepare_recipe_machine(
         if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
             X86_CORE_CPU_DEBUG_EDI, 0x1100u);
         if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ECX, timing_80386_manifest_key_has_prefix(
+            X86_CORE_CPU_DEBUG_ECX, nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(
             key_id, "I386-REP-") ? 1u : 0u);
-        if (timing_80386_manifest_key_has_suffix(key_id, "-REP-PHASE-ZERO")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-REP-PHASE-ZERO")) {
             if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
                 X86_CORE_CPU_DEBUG_ECX, 0u);
-        } else if (allow_repeat_continuation && timing_80386_manifest_key_has_suffix(key_id,
+        } else if (allow_repeat_continuation && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id,
                 "-REP-PHASE-CONTINUE")) {
             if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
                 X86_CORE_CPU_DEBUG_ECX, 2u);
         }
         if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1000u, &string_input,
             sizeof(string_input));
-        if (status == LIB_STATUS_OK && (timing_80386_manifest_key_has_prefix(key_id,
-                "I386-REP-CMPS-REPE") || timing_80386_manifest_key_has_prefix(key_id,
+        if (status == LIB_STATUS_OK && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+                "I386-REP-CMPS-REPE") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
                 "I386-REP-SCAS-"))) {
             if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1100u, &string_input,
                 sizeof(string_input));
         }
-        if (timing_80386_manifest_key_has_prefix(key_id, "I386-REP-SCAS-REPE")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-REP-SCAS-REPE")) {
             if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
                 X86_CORE_CPU_DEBUG_EAX, string_input);
         }
@@ -719,7 +719,7 @@ static lib_status timing_80386_manifest_prepare_recipe_machine(
     return status;
 }
 
-static lib_i32 timing_80386_manifest_run_size_contexts(const char *base_key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(const char *base_key_id,
     const lib_u8 *program, lib_size program_bytes)
 {
     char key_id[96];
@@ -732,10 +732,10 @@ static lib_i32 timing_80386_manifest_run_size_contexts(const char *base_key_id,
         lib_c_snprintf(key_id, sizeof(key_id), "%s-SIZE16", base_key_id) < 0) {
         return 1;
     }
-    if (timing_80386_manifest_find(key_id) != LIB_NULL &&
-        timing_80386_manifest_run_recipe(key_id, program, program_bytes)) return 1;
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) != LIB_NULL &&
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, program_bytes)) return 1;
     if (lib_c_snprintf(key_id, sizeof(key_id), "%s-SIZE32", base_key_id) < 0 ||
-        timing_80386_manifest_find(key_id) == LIB_NULL) return 0;
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL) return 0;
     size32_program[output_index++] = 0x67u;
     for (input_index = 0u; input_index < program_bytes; ++input_index) {
         if (input_index + 2u < program_bytes &&
@@ -771,13 +771,13 @@ static lib_i32 timing_80386_manifest_run_size_contexts(const char *base_key_id,
             }
         }
     }
-    return timing_80386_manifest_run_recipe(key_id, size32_program, output_index);
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, size32_program, output_index);
 }
 
-static void timing_80386_manifest_capture_esc(void *context,
+static void nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_esc(void *context,
     const x86_core_machine_trace_event *event)
 {
-    timing_80386_manifest_esc_handoff *handoff = context;
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc_handoff *handoff = context;
 
     if (event->type != X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT ||
         (event->detail & 0xffffu) !=
@@ -788,7 +788,7 @@ static void timing_80386_manifest_capture_esc(void *context,
     handoff->modrm = (lib_u8)event->value;
 }
 
-static lib_i32 timing_80386_manifest_verify_esc_handoff(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_verify_esc_handoff(void)
 {
     static const lib_u8 fadd[] = { 0xd8u, 0xc0u };
     const x86_core_machine_executor_config config = {
@@ -798,24 +798,24 @@ static lib_i32 timing_80386_manifest_verify_esc_handoff(void)
     };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
-    timing_80386_manifest_esc_handoff handoff = {0};
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc_handoff handoff = {0};
     const x86_core_machine_trace_provider trace = {
-        timing_80386_manifest_capture_esc, &handoff
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_esc, &handoff
     };
     x86_core_machine_time_observation observation = {0};
     lib_u64 remaining_ticks = 0u;
     lib_status status = x86_core_machine_neutral_create(&config, &machine);
     lib_i32 failed = status != LIB_STATUS_OK || machine == LIB_NULL;
 
-    if (!failed) status = test_nxvm_machine_fixture_register_reset_mapping(machine,
-        TIMING_80386_MANIFEST_RESET_LINEAR, TIMING_80386_MANIFEST_RESET_PHYSICAL,
-        TIMING_80386_MANIFEST_WINDOW_BYTES);
+    if (!failed) status = nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
+        NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_LINEAR, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_PHYSICAL,
+        NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_WINDOW_BYTES);
     if (!failed && status == LIB_STATUS_OK) status = x86_core_machine_bind_execution_provider(
-        machine, &timing_80386_manifest_execution, LIB_NULL);
+        machine, &nxvm_hardware_test_board_base_qualification_timing_80386_manifest_execution, LIB_NULL);
     if (!failed && status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(machine);
     if (!failed && status == LIB_STATUS_OK) status = x86_core_machine_reset(machine);
     if (!failed && status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine,
-        TIMING_80386_MANIFEST_RESET_PHYSICAL, fadd, sizeof(fadd));
+        NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_PHYSICAL, fadd, sizeof(fadd));
     if (!failed && status == LIB_STATUS_OK) status = x86_core_machine_set_trace_provider(
         machine, &trace);
     if (!failed && status == LIB_STATUS_OK) status = x86_core_machine_run(machine,
@@ -830,14 +830,14 @@ static lib_i32 timing_80386_manifest_verify_esc_handoff(void)
         handoff.verified != 1 || handoff.opcode != fadd[0] ||
         handoff.modrm != fadd[1] ||
         remaining_ticks == 0u || remaining_ticks > 19u;
-    if (!failed) timing_80386_manifest_esc = (timing_80386_manifest_esc_handoff) {
+    if (!failed) nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc = (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc_handoff) {
         1, fadd[0], fadd[1], remaining_ticks
     };
     x86_core_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_run_recipe(const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(const char *key_id,
     const lib_u8 *program, lib_size program_bytes)
 {
     const nxvm_hardware_board_base_config config = {
@@ -846,20 +846,20 @@ static lib_i32 timing_80386_manifest_run_recipe(const char *key_id,
         .instruction_timing = { 29u, 7u, 31u, 37u, 41u, 43u }
     };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, LIB_NULL
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, LIB_NULL
     };
     x86_core_machine_retirement_observation_provider active_provider = provider;
     const x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result run = { 0 };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const timing_80386_manifest_record *record;
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
+    const nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record *record;
     x86_core_machine *machine = LIB_NULL;
-    timing_80386_manifest_port_state port_state = { 0u, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_state port_state = { 0u, 0u };
     lib_status status;
     lib_i32 halt_recipe;
 
-    record = timing_80386_manifest_find(key_id);
-    if (record == LIB_NULL || !timing_80386_manifest_is_i386(record) ||
+    record = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id);
+    if (record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(record) ||
         program == LIB_NULL || program_bytes == 0u) return 1;
     halt_recipe = lib_text_compare(key_id, "I386-HLT") == 0;
     active_provider.context = &capture;
@@ -867,72 +867,72 @@ static lib_i32 timing_80386_manifest_run_recipe(const char *key_id,
     if (status == LIB_STATUS_OK && machine == LIB_NULL)
         status = LIB_STATUS_INVALID_ARGUMENT;
     if (status == LIB_STATUS_OK) status =
-        test_nxvm_machine_fixture_register_reset_mapping(machine,
-            TIMING_80386_MANIFEST_RESET_LINEAR,
-            TIMING_80386_MANIFEST_RESET_PHYSICAL,
-            TIMING_80386_MANIFEST_WINDOW_BYTES);
-    if (status == LIB_STATUS_OK && timing_80386_manifest_key_is_s5_real_control(key_id)) {
-        status = test_nxvm_machine_fixture_register_reset_mapping(machine,
-            TIMING_80386_MANIFEST_REAL_LINEAR,
-            TIMING_80386_MANIFEST_REAL_LINEAR,
-            TIMING_80386_MANIFEST_REAL_BYTES);
+        nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_LINEAR,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_PHYSICAL,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_WINDOW_BYTES);
+    if (status == LIB_STATUS_OK && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s5_real_control(key_id)) {
+        status = nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_REAL_LINEAR,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_REAL_LINEAR,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_REAL_BYTES);
     }
     if (status == LIB_STATUS_OK) status = x86_core_machine_bind_execution_provider(
-        machine, &timing_80386_manifest_execution, LIB_NULL);
+        machine, &nxvm_hardware_test_board_base_qualification_timing_80386_manifest_execution, LIB_NULL);
     if (status == LIB_STATUS_OK) status = x86_core_machine_install_port_provider(
-        machine, 0x00e0u, 0x00e0u, &timing_80386_manifest_ports, &port_state);
+        machine, 0x00e0u, 0x00e0u, &nxvm_hardware_test_board_base_qualification_timing_80386_manifest_ports, &port_state);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(machine);
     if (status == LIB_STATUS_OK) status = x86_core_machine_reset(machine);
-    if (status == LIB_STATUS_OK) status = timing_80386_manifest_prepare_recipe_machine(
+    if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_recipe_machine(
         machine, key_id, program, program_bytes, LIB_FALSE);
-    if (status == LIB_STATUS_OK && timing_80386_manifest_key_has_prefix(key_id,
+    if (status == LIB_STATUS_OK && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
             "I386-JCC-")) {
         lib_u32 flags = 0u;
-        lib_i32 taken = timing_80386_manifest_key_has_suffix(key_id, "-TAKEN");
+        lib_i32 taken = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-TAKEN");
 
-        if (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JO-")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JO-")) {
             flags = taken ? X86_CORE_CPU_DEBUG_EFLAGS_OF : 0u;
-        } else if (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JNO-")) {
+        } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JNO-")) {
             flags = taken ? 0u : X86_CORE_CPU_DEBUG_EFLAGS_OF;
-        } else if (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JB-") ||
-            timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JAE-") ||
-            timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JBE-") ||
-            timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JA-")) {
-            flags = (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JB-") ||
-                timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JBE-")) == taken ?
+        } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JB-") ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JAE-") ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JBE-") ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JA-")) {
+            flags = (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JB-") ||
+                nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JBE-")) == taken ?
                 X86_CORE_CPU_DEBUG_EFLAGS_CF : 0u;
-        } else if (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JE-") ||
-            timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JNE-") ||
-            timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JLE-") ||
-            timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JG-")) {
-            flags = (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JE-") ||
-                timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JLE-")) == taken ?
+        } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JE-") ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JNE-") ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JLE-") ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JG-")) {
+            flags = (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JE-") ||
+                nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JLE-")) == taken ?
                 X86_CORE_CPU_DEBUG_EFLAGS_ZF : 0u;
-        } else if (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JS-") ||
-            timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JNS-") ||
-            timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JL-")) {
-            flags = (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JS-") ||
-                timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JL-")) == taken ?
+        } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JS-") ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JNS-") ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JL-")) {
+            flags = (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JS-") ||
+                nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JL-")) == taken ?
                 X86_CORE_CPU_DEBUG_EFLAGS_SF : 0u;
-        } else if (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JP-") ||
-            timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JNP-")) {
-            flags = (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JP-")) == taken ?
+        } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JP-") ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JNP-")) {
+            flags = (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JP-")) == taken ?
                 X86_CORE_CPU_DEBUG_EFLAGS_PF : 0u;
         }
         status = x86_core_machine_debug_write_register(machine,
             X86_CORE_CPU_DEBUG_EFLAGS, flags);
-        if (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JCXZ-")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JCXZ-")) {
             if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
                 X86_CORE_CPU_DEBUG_ECX, taken ? 0u : 1u);
-        } else if (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JECXZ-")) {
+        } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JECXZ-")) {
             if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
                 X86_CORE_CPU_DEBUG_ECX, taken ? 0u : 1u);
-        } else if (timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-LOOP")) {
+        } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-LOOP")) {
             if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
                 X86_CORE_CPU_DEBUG_ECX, taken ? 2u : 1u);
         }
         if (status == LIB_STATUS_OK && taken &&
-            timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-LOOPE-")) {
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-LOOPE-")) {
             status = x86_core_machine_debug_write_register(machine,
                 X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_ZF);
         }
@@ -953,9 +953,9 @@ static lib_i32 timing_80386_manifest_run_recipe(const char *key_id,
             X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED ||
         capture.observation.timing_origin ==
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
-        (timing_80386_manifest_key_has_suffix(key_id, "-REP-PHASE-FIRST") &&
+        (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-REP-PHASE-FIRST") &&
          capture.observation.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_FIRST) ||
-        (timing_80386_manifest_key_has_suffix(key_id, "-REP-PHASE-ZERO") &&
+        (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-REP-PHASE-ZERO") &&
          capture.observation.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_ZERO_COUNT)) {
         lib_c_printf("I386-RECIPE-DETAIL:%s:status=%d:reason=%d:executed=%llu:capture=%u:disposition=%d:form=%u:origin=%d\n",
             key_id, status, run.reason, run.executed, capture.count,
@@ -973,26 +973,26 @@ static lib_i32 timing_80386_manifest_run_recipe(const char *key_id,
  * rather than borrowing a 80286 runner.  The fixture supplies a frozen
  * protected-mode machine; this wrapper supplies the legal data segments and
  * captures exactly one 80386 retirement. */
-static lib_i32 timing_80386_manifest_run_s7_protected_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe(
     const char *key_id, const lib_u8 *program, lib_size program_bytes,
     const void *operand, lib_size operand_bytes, lib_u64 expected_ticks)
 {
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, LIB_NULL
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, LIB_NULL
     };
     x86_core_machine_retirement_observation_provider active_provider = provider;
     const x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result run = { 0 };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const timing_80386_manifest_record *record;
-    test_protected_16_machine state = {0};
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
+    const nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record *record;
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
     lib_status status = LIB_STATUS_OK;
     lib_i32 failed = 1;
 
-    record = timing_80386_manifest_find(key_id);
-    if (record == LIB_NULL || !timing_80386_manifest_is_i386(record) ||
+    record = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id);
+    if (record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(record) ||
         program == LIB_NULL || program_bytes == 0u) return 1;
-    if (!timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+    if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE)) return 1;
     status = x86_core_machine_debug_write_register(state.machine,
         X86_CORE_CPU_DEBUG_DS, 0x0010u);
@@ -1005,57 +1005,57 @@ static lib_i32 timing_80386_manifest_run_s7_protected_recipe(
     if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
         X86_CORE_CPU_DEBUG_EAX, 1u);
     if (status == LIB_STATUS_OK &&
-        timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-CR3-R32")) {
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-CR3-R32")) {
         status = x86_core_machine_debug_write_register(state.machine,
             X86_CORE_CPU_DEBUG_EAX, 0x00001000u);
     }
     if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
         X86_CORE_CPU_DEBUG_ECX, 0x0010u);
     if (status != LIB_STATUS_OK) goto cleanup;
-    if (timing_80386_manifest_key_has_prefix(key_id, "I386-SYSTEM-LLDT")) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-SYSTEM-LLDT")) {
         static const lib_u8 ldt_descriptor[] = {
             0x17u,0u,0u,0x09u,0u,0x82u,0u,0u
         };
 
-        if (!timing_80386_manifest_load_table(state.machine, LIB_FALSE, S3_GDT_BASE, 0x002fu)) {
+        if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 0x002fu)) {
             goto cleanup;
         }
         if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
             X86_CORE_CPU_DEBUG_ECX, 0x0018u);
-        if (status != LIB_STATUS_OK || !test_protected_16_write(&state, S3_GDT_BASE + 0x18u, ldt_descriptor,
+        if (status != LIB_STATUS_OK || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 0x18u, ldt_descriptor,
                 sizeof(ldt_descriptor))) {
             goto cleanup;
         }
     }
-    if (timing_80386_manifest_key_has_prefix(key_id, "I386-SYSTEM-LTR")) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-SYSTEM-LTR")) {
         static const lib_u8 tss_descriptor[] = {
             0x67u,0u,0u,0x06u,0u,0x89u,0u,0u
         };
 
-        if (!timing_80386_manifest_load_table(state.machine, LIB_FALSE, S3_GDT_BASE, 0x002fu)) {
+        if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 0x002fu)) {
             goto cleanup;
         }
         if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
             X86_CORE_CPU_DEBUG_ECX, 0x0020u);
-        if (status != LIB_STATUS_OK || !test_protected_16_write(&state, S3_GDT_BASE + 0x20u, tss_descriptor,
+        if (status != LIB_STATUS_OK || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 0x20u, tss_descriptor,
                 sizeof(tss_descriptor))) {
             goto cleanup;
         }
     }
-    if (timing_80386_manifest_key_has_prefix(key_id, "I386-SYSTEM-STR")) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-SYSTEM-STR")) {
         static const lib_u8 tss_descriptor[] = {
             0x67u,0u,0u,0x06u,0u,0x89u,0u,0u
         };
         static const lib_u8 ltr[] = { 0x0fu,0x00u,0xd9u };
         x86_core_machine_run_result precondition = { 0 };
 
-        if (!timing_80386_manifest_load_table(state.machine, LIB_FALSE, S3_GDT_BASE, 0x002fu)) {
+        if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 0x002fu)) {
             goto cleanup;
         }
         if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
             X86_CORE_CPU_DEBUG_ECX, 0x0020u);
-        if (status != LIB_STATUS_OK || !test_protected_16_write(&state, S3_GDT_BASE + 0x20u, tss_descriptor,
-                sizeof(tss_descriptor)) || !test_protected_16_write(&state, S3_CODE_BASE,
+        if (status != LIB_STATUS_OK || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 0x20u, tss_descriptor,
+                sizeof(tss_descriptor)) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE,
                 ltr, sizeof(ltr)) || x86_core_machine_run(state.machine,
                 (x86_core_machine_run_budget){ 1u,0u }, &precondition) != LIB_STATUS_OK ||
             precondition.reason != X86_CORE_MACHINE_STOP_BUDGET ||
@@ -1065,11 +1065,11 @@ static lib_i32 timing_80386_manifest_run_s7_protected_recipe(
         if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
             X86_CORE_CPU_DEBUG_EIP, 0u);
     }
-    if (status != LIB_STATUS_OK || !test_protected_16_write(&state, S3_CODE_BASE, program, program_bytes)) {
+    if (status != LIB_STATUS_OK || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program, program_bytes)) {
         goto cleanup;
     }
     if (operand != LIB_NULL && operand_bytes != 0u &&
-        !test_protected_16_write(&state, 0x1000u, operand, operand_bytes)) {
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, 0x1000u, operand, operand_bytes)) {
         goto cleanup;
     }
     active_provider.context = &capture;
@@ -1092,7 +1092,7 @@ cleanup:
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_run_s7_arpl_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_arpl_recipes(void)
 {
     static const lib_u8 arpl_r[] = { 0x63u, 0xc8u };
     static const lib_u8 arpl_m[] = { 0x63u, 0x0eu, 0u, 0x10u };
@@ -1101,15 +1101,15 @@ static lib_i32 timing_80386_manifest_run_s7_arpl_recipes(void)
     };
     static const lib_u16 selector = 0x0001u;
 
-    return timing_80386_manifest_run_s7_protected_recipe("I386-ARPL-R",
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-ARPL-R",
             arpl_r, sizeof(arpl_r), LIB_NULL, 0u, 20u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-ARPL-M",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-ARPL-M",
             arpl_m, sizeof(arpl_m), &selector, sizeof(selector), 21u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-ARPL-M-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-ARPL-M-SEGMENT",
             arpl_m_segment, sizeof(arpl_m_segment), &selector, sizeof(selector), 21u);
 }
 
-static lib_i32 timing_80386_manifest_run_s7_lar_lsl_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_lar_lsl_recipes(void)
 {
     static const lib_u8 lar_r16[] = { 0x0fu, 0x02u, 0xc1u };
     static const lib_u8 lar_m16[] = { 0x0fu, 0x02u, 0x06u, 0u, 0x10u };
@@ -1137,36 +1137,36 @@ static lib_i32 timing_80386_manifest_run_s7_lar_lsl_recipes(void)
     };
     static const lib_u16 selector = 0x0010u;
 
-    return timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LAR-R16",
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LAR-R16",
             lar_r16, sizeof(lar_r16), LIB_NULL, 0u, 15u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LAR-M16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LAR-M16",
             lar_m16, sizeof(lar_m16), &selector, sizeof(selector), 16u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LAR-R32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LAR-R32",
             lar_r32, sizeof(lar_r32), LIB_NULL, 0u, 15u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LAR-M32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LAR-M32",
             lar_m32, sizeof(lar_m32), &selector, sizeof(selector), 16u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LAR-M16-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LAR-M16-SEGMENT",
             lar_m16_segment, sizeof(lar_m16_segment), &selector, sizeof(selector), 16u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LAR-M32-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LAR-M32-SEGMENT",
             lar_m32_segment, sizeof(lar_m32_segment), &selector, sizeof(selector), 16u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LSL-R16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LSL-R16",
             lsl_r16, sizeof(lsl_r16), LIB_NULL, 0u, 21u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LSL-M16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LSL-M16",
             lsl_m16, sizeof(lsl_m16), &selector, sizeof(selector), 22u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LSL-R32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LSL-R32",
             lsl_r32, sizeof(lsl_r32), LIB_NULL, 0u, 21u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LSL-M32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LSL-M32",
             lsl_m32, sizeof(lsl_m32), &selector, sizeof(selector), 22u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LSL-M16-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LSL-M16-SEGMENT",
             lsl_m16_segment, sizeof(lsl_m16_segment), &selector, sizeof(selector), 22u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LSL-M32-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LSL-M32-SEGMENT",
             lsl_m32_segment, sizeof(lsl_m32_segment), &selector, sizeof(selector), 22u);
 }
 
 /* The descriptor-query receiver owns the CPU-level page-granular value
  * semantics.  Keep its two timing rows here, in the sole board-timing
  * runner, so the retired mixed fixture cannot create a second board path. */
-static lib_i32 timing_80386_manifest_run_s7_lsl_granularity_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_lsl_granularity_recipes(void)
 {
     static const lib_u8 lsl_register[] = { 0x0fu,0x03u,0xc8u };
     static const lib_u8 lsl_memory[] = { 0x0fu,0x03u,0x0eu,0u,0x10u };
@@ -1176,7 +1176,7 @@ static lib_i32 timing_80386_manifest_run_s7_lsl_granularity_recipes(void)
     static const lib_u16 selectors[] = { 0x0010u,0x0020u,0x0010u,0x0020u };
     static const lib_u64 expected_ticks[] = { 21u,25u,22u,26u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, LIB_NULL
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, LIB_NULL
     };
     lib_u8 index;
 
@@ -1186,12 +1186,12 @@ static lib_i32 timing_80386_manifest_run_s7_lsl_granularity_recipes(void)
         const lib_size program_bytes = index < 2u ? sizeof(lsl_register) :
             sizeof(lsl_memory);
         x86_core_machine_run_result run = { 0 };
-        timing_80386_manifest_capture capture = { { 0 }, 0u };
-        test_protected_16_machine state = {0};
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
         lib_status status = LIB_STATUS_OK;
         lib_i32 failed = 1;
 
-        if (!timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
                 6u, 0u, LIB_TRUE)) return 1;
         if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
             X86_CORE_CPU_DEBUG_DS, 0x0010u);
@@ -1203,13 +1203,13 @@ static lib_i32 timing_80386_manifest_run_s7_lsl_granularity_recipes(void)
             X86_CORE_CPU_DEBUG_EAX, selectors[index]);
         if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
             X86_CORE_CPU_DEBUG_ECX, 0u);
-        if (status != LIB_STATUS_OK || !timing_80386_manifest_load_table(state.machine, LIB_FALSE, S3_GDT_BASE, 0x0027u)) {
+        if (status != LIB_STATUS_OK || !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 0x0027u)) {
             goto cleanup;
         }
-        if (!test_protected_16_write(&state, S3_GDT_BASE + 0x20u, page_descriptor,
+        if (!nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 0x20u, page_descriptor,
                 sizeof(page_descriptor)) ||
-            !test_protected_16_write(&state, S3_CODE_BASE, program, program_bytes) ||
-            (index >= 2u && !test_protected_16_write(&state, 0x1000u, &selectors[index],
+            !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program, program_bytes) ||
+            (index >= 2u && !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, 0x1000u, &selectors[index],
                 sizeof(selectors[index])))) {
             goto cleanup;
         }
@@ -1232,7 +1232,7 @@ cleanup:
     return 0;
 }
 
-static lib_i32 timing_80386_manifest_run_s7_verify_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_verify_recipes(void)
 {
     static const lib_u8 verr_r[] = { 0x0fu, 0x00u, 0xe1u };
     static const lib_u8 verr_m[] = { 0x0fu, 0x00u, 0x26u, 0u, 0x10u };
@@ -1246,29 +1246,29 @@ static lib_i32 timing_80386_manifest_run_s7_verify_recipes(void)
     };
     static const lib_u16 selector = 0x0010u;
 
-    return timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-VERR-R",
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-VERR-R",
             verr_r, sizeof(verr_r), LIB_NULL, 0u, 10u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-VERR-M",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-VERR-M",
             verr_m, sizeof(verr_m), &selector, sizeof(selector), 11u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-VERR-M-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-VERR-M-SEGMENT",
             verr_m_segment, sizeof(verr_m_segment), &selector, sizeof(selector), 11u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-VERW-R",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-VERW-R",
             verw_r, sizeof(verw_r), LIB_NULL, 0u, 15u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-VERW-M",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-VERW-M",
             verw_m, sizeof(verw_m), &selector, sizeof(selector), 16u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-VERW-M-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-VERW-M-SEGMENT",
             verw_m_segment, sizeof(verw_m_segment), &selector, sizeof(selector), 16u);
 }
 
-static lib_i32 timing_80386_manifest_run_s7_clts_recipe(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_clts_recipe(void)
 {
     static const lib_u8 clts[] = { 0x0fu, 0x06u };
 
-    return timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-CLTS",
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-CLTS",
         clts, sizeof(clts), LIB_NULL, 0u, 6u);
 }
 
-static lib_i32 timing_80386_manifest_run_s7_descriptor_table_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_descriptor_table_recipes(void)
 {
     static const char *const names[] = { "LGDT", "LIDT", "SGDT", "SIDT" };
     static const lib_u8 extensions[] = { 2u, 3u, 0u, 1u };
@@ -1296,14 +1296,14 @@ static lib_i32 timing_80386_manifest_run_s7_descriptor_table_recipes(void)
             if (lib_c_snprintf(key_id, sizeof(key_id), "I386-SYSTEM-%s-M%s%s",
                     names[index], size32 ? "32" : "16",
                     segment ? "-SEGMENT" : "") < 0 ||
-                timing_80386_manifest_run_s7_protected_recipe(key_id, program, bytes,
+                nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe(key_id, program, bytes,
                     table_pointer, sizeof(table_pointer), ticks)) return 1;
         }
     }
     return 0;
 }
 
-static lib_i32 timing_80386_manifest_run_s7_smsw_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_smsw_recipes(void)
 {
     static const lib_u8 smsw_r[] = { 0x0fu, 0x01u, 0xe1u };
     static const lib_u8 smsw_m[] = { 0x0fu, 0x01u, 0x26u, 0u, 0x10u };
@@ -1311,15 +1311,15 @@ static lib_i32 timing_80386_manifest_run_s7_smsw_recipes(void)
         0x26u, 0x0fu, 0x01u, 0x26u, 0u, 0x10u
     };
 
-    return timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-SMSW-R",
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-SMSW-R",
             smsw_r, sizeof(smsw_r), LIB_NULL, 0u, 2u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-SMSW-M",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-SMSW-M",
             smsw_m, sizeof(smsw_m), LIB_NULL, 0u, 2u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-SMSW-M-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-SMSW-M-SEGMENT",
             smsw_m_segment, sizeof(smsw_m_segment), LIB_NULL, 0u, 2u);
 }
 
-static lib_i32 timing_80386_manifest_run_s7_control_register_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_control_register_recipes(void)
 {
     static const char *const read_keys[] = {
         "I386-MOV-R32-CR0", "I386-MOV-R32-CR2", "I386-MOV-R32-CR3"
@@ -1338,15 +1338,15 @@ static lib_i32 timing_80386_manifest_run_s7_control_register_recipes(void)
         lib_u64 write_ticks = registers[index] == 0u ? 11u :
             (registers[index] == 2u ? 4u : 5u);
 
-        if (timing_80386_manifest_run_s7_protected_recipe(read_keys[index], read,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe(read_keys[index], read,
                 sizeof(read), LIB_NULL, 0u, 6u) ||
-            timing_80386_manifest_run_s7_protected_recipe(write_keys[index], write,
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe(write_keys[index], write,
                 sizeof(write), LIB_NULL, 0u, write_ticks)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_80386_manifest_run_s7_debug_test_register_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_debug_test_register_recipes(void)
 {
     static const char *const keys[] = {
         "I386-MOV-R32-DR0-3", "I386-MOV-R32-DR6-7",
@@ -1364,13 +1364,13 @@ static lib_i32 timing_80386_manifest_run_s7_debug_test_register_recipes(void)
         const lib_u8 program[] = { 0x0fu, secondary[index],
             (lib_u8)(0xc0u | registers[index] << 3u) };
 
-        if (timing_80386_manifest_run_s7_protected_recipe(keys[index], program,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe(keys[index], program,
                 sizeof(program), LIB_NULL, 0u, ticks[index])) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_80386_manifest_run_s7_special_register_size_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_special_register_size_contexts(void)
 {
     static const char *const bases[] = {
         "I386-MOV-R32-CR0", "I386-MOV-R32-CR2", "I386-MOV-R32-CR3",
@@ -1398,16 +1398,16 @@ static lib_i32 timing_80386_manifest_run_s7_special_register_size_contexts(void)
                     size32 ? "32" : "16") < 0) return 1;
             if (size32) {
                 const lib_u8 prefixed[] = { 0x66u, program[0], program[1], program[2] };
-                if (timing_80386_manifest_run_s7_protected_recipe(key_id, prefixed,
+                if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe(key_id, prefixed,
                         sizeof(prefixed), LIB_NULL, 0u, ticks[index])) return 1;
-            } else if (timing_80386_manifest_run_s7_protected_recipe(key_id, program,
+            } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe(key_id, program,
                     sizeof(program), LIB_NULL, 0u, ticks[index])) return 1;
         }
     }
     return 0;
 }
 
-static lib_i32 timing_80386_manifest_run_s7_lmsw_sldt_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_lmsw_sldt_recipes(void)
 {
     static const lib_u8 lmsw_r[] = { 0x0fu, 0x01u, 0xf0u };
     static const lib_u8 lmsw_m[] = { 0x0fu, 0x01u, 0x36u, 0u, 0x10u };
@@ -1421,21 +1421,21 @@ static lib_i32 timing_80386_manifest_run_s7_lmsw_sldt_recipes(void)
     };
     static const lib_u16 msw = 1u;
 
-    return timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LMSW-R",
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LMSW-R",
             lmsw_r, sizeof(lmsw_r), LIB_NULL, 0u, 11u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LMSW-M",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LMSW-M",
             lmsw_m, sizeof(lmsw_m), &msw, sizeof(msw), 14u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LMSW-M-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LMSW-M-SEGMENT",
             lmsw_m_segment, sizeof(lmsw_m_segment), &msw, sizeof(msw), 14u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-SLDT-R",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-SLDT-R",
             sldt_r, sizeof(sldt_r), LIB_NULL, 0u, 2u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-SLDT-M",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-SLDT-M",
             sldt_m, sizeof(sldt_m), LIB_NULL, 0u, 2u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-SLDT-M-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-SLDT-M-SEGMENT",
             sldt_m_segment, sizeof(sldt_m_segment), LIB_NULL, 0u, 2u);
 }
 
-static lib_i32 timing_80386_manifest_run_s7_pointer_size_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_pointer_size_recipes(void)
 {
     static const char *const keys[] = {
         "I386-MOV-LDS", "I386-MOV-LES", "I386-MOV-LFS", "I386-MOV-LGS", "I386-MOV-LSS"
@@ -1473,16 +1473,16 @@ static lib_i32 timing_80386_manifest_run_s7_pointer_size_recipes(void)
         program32[bytes32++] = 0u;
         program32[bytes32++] = 0x10u;
         if (lib_c_snprintf(key_id, sizeof(key_id), "%s-SIZE16", keys[index]) < 0 ||
-            timing_80386_manifest_run_s7_protected_recipe(key_id, program16,
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe(key_id, program16,
                 bytes16, pointer16, sizeof(pointer16), ticks16)) return 1;
         if (lib_c_snprintf(key_id, sizeof(key_id), "%s-SIZE32", keys[index]) < 0 ||
-            timing_80386_manifest_run_s7_protected_recipe(key_id, program32,
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe(key_id, program32,
                 bytes32, pointer32, sizeof(pointer32), ticks32)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_80386_manifest_run_s7_lldt_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_lldt_recipes(void)
 {
     static const lib_u8 lldt_r[] = { 0x0fu, 0x00u, 0xd1u };
     static const lib_u8 lldt_m[] = { 0x0fu, 0x00u, 0x16u, 0u, 0x10u };
@@ -1491,15 +1491,15 @@ static lib_i32 timing_80386_manifest_run_s7_lldt_recipes(void)
     };
     static const lib_u16 selector = 0x0018u;
 
-    return timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LLDT-R",
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LLDT-R",
             lldt_r, sizeof(lldt_r), LIB_NULL, 0u, 20u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LLDT-M",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LLDT-M",
             lldt_m, sizeof(lldt_m), &selector, sizeof(selector), 24u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LLDT-M-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LLDT-M-SEGMENT",
             lldt_m_segment, sizeof(lldt_m_segment), &selector, sizeof(selector), 24u);
 }
 
-static lib_i32 timing_80386_manifest_run_s7_ltr_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_ltr_recipes(void)
 {
     static const lib_u8 ltr_r[] = { 0x0fu, 0x00u, 0xd9u };
     static const lib_u8 ltr_m[] = { 0x0fu, 0x00u, 0x1eu, 0u, 0x10u };
@@ -1508,15 +1508,15 @@ static lib_i32 timing_80386_manifest_run_s7_ltr_recipes(void)
     };
     static const lib_u16 selector = 0x0020u;
 
-    return timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LTR-R",
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LTR-R",
             ltr_r, sizeof(ltr_r), LIB_NULL, 0u, 23u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LTR-M",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LTR-M",
             ltr_m, sizeof(ltr_m), &selector, sizeof(selector), 27u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LTR-M-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-LTR-M-SEGMENT",
             ltr_m_segment, sizeof(ltr_m_segment), &selector, sizeof(selector), 27u);
 }
 
-static lib_i32 timing_80386_manifest_run_s7_str_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_str_recipes(void)
 {
     static const lib_u8 str_r[] = { 0x0fu, 0x00u, 0xc9u };
     static const lib_u8 str_m[] = { 0x0fu, 0x00u, 0x0eu, 0u, 0x10u };
@@ -1524,15 +1524,15 @@ static lib_i32 timing_80386_manifest_run_s7_str_recipes(void)
         0x26u, 0x0fu, 0x00u, 0x0eu, 0u, 0x10u
     };
 
-    return timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-STR-R",
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-STR-R",
             str_r, sizeof(str_r), LIB_NULL, 0u, 23u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-STR-M",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-STR-M",
             str_m, sizeof(str_m), LIB_NULL, 0u, 27u) ||
-        timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-STR-M-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_protected_recipe("I386-SYSTEM-STR-M-SEGMENT",
             str_m_segment, sizeof(str_m_segment), LIB_NULL, 0u, 27u);
 }
 
-static lib_i32 timing_80386_manifest_run_s4_base_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s4_base_recipes(void)
 {
     static const char *const io_names[] = { "IN", "OUT" };
     static const char *const ports[] = { "IMM", "DX" };
@@ -1560,7 +1560,7 @@ static lib_i32 timing_80386_manifest_run_s4_base_recipes(void)
         if (port == 0u) program[bytes++] = 0xe0u;
         if (lib_c_snprintf(key_id, sizeof(key_id), "I386-%s-%s-%s", io_names[io],
                 ports[port], widths[width]) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, program, bytes)) return 1;
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, bytes)) return 1;
     }
     for (string = 0u; string < 7u; ++string) for (width = 0u; width < 3u; ++width) {
         char key_id[48];
@@ -1573,7 +1573,7 @@ static lib_i32 timing_80386_manifest_run_s4_base_recipes(void)
         program[bytes++] = opcode;
         if (lib_c_snprintf(key_id, sizeof(key_id), "I386-STRING-%s-%s",
                 string_names[string], widths[width]) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, program, bytes)) return 1;
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, bytes)) return 1;
     }
     for (string = 0u; string < 9u; ++string) for (width = 0u; width < 3u; ++width) {
         char key_id[56];
@@ -1588,66 +1588,66 @@ static lib_i32 timing_80386_manifest_run_s4_base_recipes(void)
         program[bytes++] = (lib_u8)(base + (width == 0u ? 0u : 1u));
         if (lib_c_snprintf(key_id, sizeof(key_id), "I386-REP-%s-%s",
                 rep_names[string], widths[width]) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, program, bytes)) return 1;
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, bytes)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_80386_manifest_run_s4_repeat_continuation(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s4_repeat_continuation(
     const char *key_id, const lib_u8 *program, lib_size program_bytes)
 {
     const nxvm_hardware_board_base_config config = { .cpu_profile = X86_CORE_CPU_PROFILE_80386 };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, LIB_NULL
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, LIB_NULL
     };
     x86_core_machine_retirement_observation_provider active_provider = provider;
     const x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result run = { 0 };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
-    timing_80386_manifest_port_state port_state = { 0u, 0u };
-    const timing_80386_manifest_record *record;
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_state port_state = { 0u, 0u };
+    const nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record *record;
     x86_core_machine *machine = LIB_NULL;
     lib_status status;
 
-    record = timing_80386_manifest_find(key_id);
-    if (record == LIB_NULL || !timing_80386_manifest_is_i386(record) ||
+    record = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id);
+    if (record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(record) ||
         program == LIB_NULL || program_bytes == 0u) return 1;
     active_provider.context = &capture;
     status = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL);
     if (status == LIB_STATUS_OK && machine == LIB_NULL)
         status = LIB_STATUS_INVALID_ARGUMENT;
-    if (status == LIB_STATUS_OK) status = test_nxvm_machine_fixture_register_reset_mapping(
-        machine, TIMING_80386_MANIFEST_RESET_LINEAR,
-        TIMING_80386_MANIFEST_RESET_PHYSICAL, TIMING_80386_MANIFEST_WINDOW_BYTES);
+    if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(
+        machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_LINEAR,
+        NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_PHYSICAL, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_WINDOW_BYTES);
     if (status == LIB_STATUS_OK) status = x86_core_machine_bind_execution_provider(
-        machine, &timing_80386_manifest_execution, LIB_NULL);
+        machine, &nxvm_hardware_test_board_base_qualification_timing_80386_manifest_execution, LIB_NULL);
     if (status == LIB_STATUS_OK) status = x86_core_machine_install_port_provider(machine,
-        0x00e0u, 0x00e0u, &timing_80386_manifest_ports, &port_state);
+        0x00e0u, 0x00e0u, &nxvm_hardware_test_board_base_qualification_timing_80386_manifest_ports, &port_state);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(machine);
     if (status == LIB_STATUS_OK) status = x86_core_machine_reset(machine);
-    if (status == LIB_STATUS_OK) status = timing_80386_manifest_prepare_recipe_machine(
+    if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_recipe_machine(
         machine, key_id, program, program_bytes, LIB_TRUE);
-    if (status == LIB_STATUS_OK && timing_80386_manifest_key_is_s5_real_control(key_id)) {
+    if (status == LIB_STATUS_OK && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s5_real_control(key_id)) {
         const lib_u16 return_frame[] = { 0xfff5u, 0xf000u, 0x0002u };
         const lib_u16 handler[] = { 0xfff5u, 0xf000u };
 
         status = x86_core_machine_debug_write_register(machine,
             X86_CORE_CPU_DEBUG_ESP, 0x00001000u);
-        if (status == LIB_STATUS_OK && (timing_80386_manifest_key_has_prefix(key_id, "I386-RET-") ||
+        if (status == LIB_STATUS_OK && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-RET-") ||
             lib_text_compare(key_id, "I386-IRET-REAL") == 0)) {
             status = x86_core_machine_memory_write(machine, 0x1000u, return_frame,
                 sizeof(return_frame));
         }
-        if (status == LIB_STATUS_OK && (timing_80386_manifest_key_has_prefix(key_id,
+        if (status == LIB_STATUS_OK && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
                 "I386-INT") || lib_text_compare(key_id, "I386-INTO-REAL") == 0)) {
             status = x86_core_machine_memory_write(machine, 3u * 4u, handler,
                 sizeof(handler));
             if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine,
                 0x60u * 4u, handler, sizeof(handler));
         }
-        if (status == LIB_STATUS_OK && (timing_80386_manifest_key_has_suffix(key_id,
-                "-NEAR-M") || timing_80386_manifest_key_has_prefix(key_id,
-                "I386-CALL-FAR-REAL-M") || timing_80386_manifest_key_has_prefix(key_id,
+        if (status == LIB_STATUS_OK && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id,
+                "-NEAR-M") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+                "I386-CALL-FAR-REAL-M") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
                 "I386-JMP-FAR-REAL-M"))) {
             const lib_u16 indirect_target[] = { 0xfff5u, 0xf000u };
 
@@ -1660,7 +1660,7 @@ static lib_i32 timing_80386_manifest_run_s4_repeat_continuation(
 
     /* The first iteration establishes the CPU-owned repeat identity.  It is
      * deliberately unrecorded: the continuation key must capture iteration two. */
-    timing_80386_manifest_current_index = -1;
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_current_index = -1;
     if (status == LIB_STATUS_OK) status = x86_core_machine_run(machine, budget, &run);
     if (status != LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
         run.executed != 1u || capture.count != 1u ||
@@ -1671,7 +1671,7 @@ static lib_i32 timing_80386_manifest_run_s4_repeat_continuation(
         return 1;
     }
     capture.count = 0u;
-    timing_80386_manifest_find(key_id);
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id);
     status = x86_core_machine_run(machine, budget, &run);
     if (status != LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
         run.executed != 1u || capture.count != 1u ||
@@ -1690,7 +1690,7 @@ static lib_i32 timing_80386_manifest_run_s4_repeat_continuation(
     return 0;
 }
 
-static lib_i32 timing_80386_manifest_run_s4_context_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s4_context_recipes(void)
 {
     static const char *const widths[] = { "B", "W", "D" };
     static const char *const primitive_names[] = { "MOVS", "CMPS", "LODS" };
@@ -1711,7 +1711,7 @@ static lib_i32 timing_80386_manifest_run_s4_context_recipes(void)
         program[bytes++] = opcode;
         if (lib_c_snprintf(key_id, sizeof(key_id), "I386-STRING-%s-%s-SEGMENT",
                 primitive_names[name], widths[width]) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, program, bytes)) return 1;
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, bytes)) return 1;
     }
     for (name = 0u; name < 4u; ++name) for (width = 0u; width < 3u; ++width) {
         char key_id[72];
@@ -1724,7 +1724,7 @@ static lib_i32 timing_80386_manifest_run_s4_context_recipes(void)
         program[bytes++] = (lib_u8)(base + (width == 0u ? 0u : 1u));
         if (lib_c_snprintf(key_id, sizeof(key_id), "I386-REP-%s-%s-SEGMENT",
                 rep_names[name], widths[width]) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, program, bytes)) return 1;
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, bytes)) return 1;
     }
     for (name = 0u; name < 9u; ++name) for (width = 0u; width < 3u; ++width)
     for (phase = 0u; phase < 3u; ++phase) {
@@ -1740,14 +1740,14 @@ static lib_i32 timing_80386_manifest_run_s4_context_recipes(void)
         program[bytes++] = (lib_u8)(base + (width == 0u ? 0u : 1u));
         if (lib_c_snprintf(key_id, sizeof(key_id), "I386-REP-%s-%s-REP-PHASE-%s",
                 all_rep_names[name], widths[width], phase_names[phase]) < 0 ||
-            (phase == 1u ? timing_80386_manifest_run_s4_repeat_continuation(
-                key_id, program, bytes) : timing_80386_manifest_run_recipe(
+            (phase == 1u ? nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s4_repeat_continuation(
+                key_id, program, bytes) : nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(
                 key_id, program, bytes))) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_80386_manifest_run_s5_real_base_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s5_real_base_recipes(void)
 {
     static const struct {
         const char *key_id;
@@ -1796,15 +1796,15 @@ static lib_i32 timing_80386_manifest_run_s5_real_base_recipes(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_80386_manifest_run_recipe(recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(recipes[index].key_id,
                 recipes[index].bytes, recipes[index].count) ||
-            timing_80386_manifest_run_size_contexts(recipes[index].key_id,
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(recipes[index].key_id,
                 recipes[index].bytes, recipes[index].count)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_80386_manifest_run_s5_branch_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s5_branch_recipes(void)
 {
     static const char *const names[] = { "JO", "JNO", "JB", "JAE", "JE", "JNE",
         "JBE", "JA", "JS", "JNS", "JP", "JNP", "JL", "JGE", "JLE", "JG" };
@@ -1816,8 +1816,8 @@ static lib_i32 timing_80386_manifest_run_s5_branch_recipes(void)
         const lib_u8 program[] = { (lib_u8)(0x70u + name), 0u };
 
         if (lib_c_snprintf(key_id, sizeof(key_id), "I386-JCC-%s-%s", names[name],
-                outcomes[outcome]) < 0 || timing_80386_manifest_run_recipe(key_id,
-                program, sizeof(program)) || timing_80386_manifest_run_size_contexts(
+                outcomes[outcome]) < 0 || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id,
+                program, sizeof(program)) || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(
                 key_id, program, sizeof(program))) return 1;
     }
     for (name = 0u; name < 2u; ++name) {
@@ -1830,59 +1830,59 @@ static lib_i32 timing_80386_manifest_run_s5_branch_recipes(void)
         const char *outcome_name = outcomes[name];
 
         if (lib_c_snprintf(key_id, sizeof(key_id), "I386-JCC-JCXZ-%s", outcome_name) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, jcxz, sizeof(jcxz)) ||
-            timing_80386_manifest_run_size_contexts(key_id, jcxz, sizeof(jcxz)) ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, jcxz, sizeof(jcxz)) ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(key_id, jcxz, sizeof(jcxz)) ||
             lib_c_snprintf(key_id, sizeof(key_id), "I386-JCC-JECXZ-%s", outcome_name) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, jecxz, sizeof(jecxz)) ||
-            timing_80386_manifest_run_size_contexts(key_id, jecxz, sizeof(jecxz)) ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, jecxz, sizeof(jecxz)) ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(key_id, jecxz, sizeof(jecxz)) ||
             lib_c_snprintf(key_id, sizeof(key_id), "I386-JCC-LOOP-%s", outcome_name) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, loop, sizeof(loop)) ||
-            timing_80386_manifest_run_size_contexts(key_id, loop, sizeof(loop)) ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, loop, sizeof(loop)) ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(key_id, loop, sizeof(loop)) ||
             lib_c_snprintf(key_id, sizeof(key_id), "I386-JCC-LOOPE-%s", outcome_name) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, loope, sizeof(loope)) ||
-            timing_80386_manifest_run_size_contexts(key_id, loope, sizeof(loope)) ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, loope, sizeof(loope)) ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(key_id, loope, sizeof(loope)) ||
             lib_c_snprintf(key_id, sizeof(key_id), "I386-JCC-LOOPNE-%s", outcome_name) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, loopne, sizeof(loopne)) ||
-            timing_80386_manifest_run_size_contexts(key_id, loopne, sizeof(loopne))) return 1;
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, loopne, sizeof(loopne)) ||
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(key_id, loopne, sizeof(loopne))) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_80386_manifest_run_s5_segment_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s5_segment_recipes(void)
 {
     static const lib_u8 push_memory[] = { 0x26u, 0xffu, 0x36u, 0u, 0x10u };
     static const lib_u8 pop_memory[] = { 0x26u, 0x8fu, 0x06u, 0u, 0x10u };
 
-    return timing_80386_manifest_run_recipe("I386-STACK-PUSH-M-SEGMENT",
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe("I386-STACK-PUSH-M-SEGMENT",
         push_memory, sizeof(push_memory)) ||
-        timing_80386_manifest_run_recipe("I386-STACK-POP-M-SEGMENT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe("I386-STACK-POP-M-SEGMENT",
             pop_memory, sizeof(pop_memory));
 }
 
-static lib_i32 timing_80386_manifest_run_s6_direct_recipe(const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe(const char *key_id,
     const lib_u8 *program, lib_size program_bytes,
     lib_u64 expected_ticks)
 {
     static const lib_u8 target[] = { 0x90u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
     lib_status run_status = LIB_STATUS_OK;
-    test_protected_16_machine state = {0};
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     lib_u8 gate[8u] = { 0x10u,0u,0x08u,0u,0u,0u,0u,0u };
-    lib_i32 call_gate = timing_80386_manifest_key_has_prefix(key_id,
-        "I386-CALL-GATE-") || timing_80386_manifest_key_has_prefix(key_id,
+    lib_i32 call_gate = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-CALL-GATE-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
             "I386-JMP-GATE-");
-    lib_i32 gate32 = timing_80386_manifest_key_has_suffix(key_id, "-SIZE32");
+    lib_i32 gate32 = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-SIZE32");
     lib_i32 failed;
 
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
-        timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE);
     if (!failed) {
         lib_u32 selector;
@@ -1897,11 +1897,11 @@ static lib_i32 timing_80386_manifest_run_s6_direct_recipe(const char *key_id,
     if (!failed && call_gate) {
         gate[5] = (lib_u8)(0x80u | (gate32 ?
             12u : 4u));
-        failed = !timing_80386_manifest_load_table(state.machine, LIB_FALSE, S3_GDT_BASE, 55u);
+        failed = !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 55u);
     }
-    if (!failed) failed = (call_gate && !test_protected_16_write(&state, S3_GDT_BASE + 48u,
-        gate, sizeof(gate))) || !test_protected_16_write(&state, S3_CODE_BASE, program,
-        program_bytes) || !test_protected_16_write(&state, S3_CODE_BASE + 0x10u, target,
+    if (!failed) failed = (call_gate && !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 48u,
+        gate, sizeof(gate))) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
+        program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x10u, target,
             sizeof(target)) || x86_core_machine_set_retirement_observation_provider(
                 state.machine, &provider) != LIB_STATUS_OK;
     if (!failed) run_status = x86_core_machine_run(state.machine, budget, &run);
@@ -1925,31 +1925,31 @@ static lib_i32 timing_80386_manifest_run_s6_direct_recipe(const char *key_id,
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_run_s6_memory_recipe(const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_memory_recipe(const char *key_id,
     const lib_u8 *program, lib_size program_bytes,
     const void *pointer, lib_size pointer_bytes, lib_u64 expected_ticks)
 {
     static const lib_u8 target[] = { 0x90u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
     lib_status run_status = LIB_STATUS_OK;
-    test_protected_16_machine state = {0};
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     lib_u8 gate[8u] = { 0x10u,0u,0x08u,0u,0u,0u,0u,0u };
-    lib_i32 call_gate = timing_80386_manifest_key_has_prefix(key_id,
-        "I386-CALL-GATE-") || timing_80386_manifest_key_has_prefix(key_id,
+    lib_i32 call_gate = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+        "I386-CALL-GATE-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
             "I386-JMP-GATE-");
-    lib_i32 gate32 = timing_80386_manifest_key_has_suffix(key_id, "-SIZE32");
+    lib_i32 gate32 = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-SIZE32");
     lib_i32 failed;
 
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
         pointer == LIB_NULL || pointer_bytes == 0u ||
-        timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE);
     if (!failed) {
         lib_u32 selector;
@@ -1964,12 +1964,12 @@ static lib_i32 timing_80386_manifest_run_s6_memory_recipe(const char *key_id,
     if (!failed && call_gate) {
         gate[5] = (lib_u8)(0x80u | (gate32 ?
             12u : 4u));
-        failed = !timing_80386_manifest_load_table(state.machine, LIB_FALSE, S3_GDT_BASE, 55u);
+        failed = !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 55u);
     }
-    if (!failed) failed = (call_gate && !test_protected_16_write(&state, S3_GDT_BASE + 48u,
-        gate, sizeof(gate))) || !test_protected_16_write(&state, S3_CODE_BASE, program,
-        program_bytes) || !test_protected_16_write(&state, 0x4000u, pointer, pointer_bytes) ||
-        !test_protected_16_write(&state, S3_CODE_BASE + 0x10u, target, sizeof(target)) ||
+    if (!failed) failed = (call_gate && !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 48u,
+        gate, sizeof(gate))) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
+        program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, 0x4000u, pointer, pointer_bytes) ||
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x10u, target, sizeof(target)) ||
         x86_core_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
     if (!failed) run_status = x86_core_machine_run(state.machine, budget, &run);
@@ -1993,31 +1993,31 @@ static lib_i32 timing_80386_manifest_run_s6_memory_recipe(const char *key_id,
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_run_s6_return_recipe(const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_return_recipe(const char *key_id,
     const lib_u8 *program, lib_size program_bytes, const void *frame,
     lib_size frame_bytes, lib_u64 expected_ticks)
 {
     static const lib_u8 target[] = { 0x90u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
-    test_protected_16_machine state = {0};
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed;
 
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
         frame == LIB_NULL || frame_bytes == 0u ||
-        timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE);
     if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
         X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
-    if (!failed) failed = !test_protected_16_write(&state, S3_CODE_BASE, program,
-        program_bytes) || !test_protected_16_write(&state, S3_STACK_TOP, frame, frame_bytes) ||
-        !test_protected_16_write(&state, S3_CODE_BASE + 0x10u, target, sizeof(target)) ||
+    if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
+        program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP, frame, frame_bytes) ||
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x10u, target, sizeof(target)) ||
         x86_core_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
     if (!failed) failed = x86_core_machine_run(state.machine, budget, &run) !=
@@ -2040,31 +2040,31 @@ static lib_i32 timing_80386_manifest_run_s6_return_recipe(const char *key_id,
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_run_s6_interrupt_recipe(const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_interrupt_recipe(const char *key_id,
     lib_u8 vector, const lib_u8 *program, lib_size program_bytes)
 {
     static const lib_u8 target[] = { 0x90u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
-    test_protected_16_machine state = {0};
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed;
 
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
-        timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE);
     if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
         X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF |
         (vector == 4u ? X86_CORE_CPU_DEBUG_EFLAGS_OF : 0u)) != LIB_STATUS_OK;
-    if (!failed && vector != S3_VECTOR) failed = !test_protected_16_install_gate(&state, vector, S3_HANDLER,
+    if (!failed && vector != NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_VECTOR) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_install_gate(&state, vector, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER,
         0x0008u, 6u, 0u, LIB_TRUE);
-    if (!failed) failed = !test_protected_16_write(&state, S3_CODE_BASE, program,
-        program_bytes) || !test_protected_16_write(&state, S3_CODE_BASE + S3_HANDLER, target,
+    if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
+        program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER, target,
             sizeof(target)) || x86_core_machine_set_retirement_observation_provider(
                 state.machine, &provider) != LIB_STATUS_OK;
     if (!failed) failed = x86_core_machine_run(state.machine, budget, &run) !=
@@ -2078,7 +2078,7 @@ static lib_i32 timing_80386_manifest_run_s6_interrupt_recipe(const char *key_id,
         x86_core_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 0x0008u ||
-        snapshot.eip != S3_HANDLER;
+        snapshot.eip != NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER;
     if (failed) lib_c_printf("I386-PROTECTED-INTERRUPT-DETAIL:%s:run=%llu:source=%llu:count=%u:cs=%04x:eip=%08x\n",
         key_id != LIB_NULL ? key_id : "(null)", run.ticks, capture.observation.source_ticks, capture.count,
         snapshot.cs.selector,
@@ -2088,23 +2088,23 @@ static lib_i32 timing_80386_manifest_run_s6_interrupt_recipe(const char *key_id,
 }
 
 /* LTR owns the busy transition; IRET owns CPL and stack-cache publication. */
-static lib_i32 timing_80386_manifest_enter_user(test_protected_16_machine *state)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_enter_user(nxvm_hardware_test_board_base_composition_support_protected_16_machine *state)
 {
     x86_core_cpu_debug_cpu_snapshot before;
     const lib_u8 bootstrap[] = {0xb8u,0x28u,0u,0x0fu,0x00u,0xd8u,0xcfu};
-    const lib_u16 frame[] = {0u,0x001bu,2u,S3_STACK_TOP,0x0023u};
+    const lib_u16 frame[] = {0u,0x001bu,2u,NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP,0x0023u};
     x86_core_machine_run_result run = {0};
     x86_core_cpu_debug_cpu_snapshot after;
 
     if (x86_core_machine_debug_capture_cpu_snapshot(state->machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
-        !test_protected_16_write(state, S3_CODE_BASE, bootstrap, sizeof(bootstrap)) ||
-        !test_protected_16_write(state, S3_STACK_TOP - sizeof(frame), frame, sizeof(frame)) ||
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, bootstrap, sizeof(bootstrap)) ||
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP - sizeof(frame), frame, sizeof(frame)) ||
         x86_core_machine_debug_write_register(state->machine, X86_CORE_CPU_DEBUG_EFLAGS,
             before.eflags & ~(X86_CORE_CPU_DEBUG_EFLAGS_TF |
                 X86_CORE_CPU_DEBUG_EFLAGS_IF)) != LIB_STATUS_OK ||
         x86_core_machine_debug_write_register(state->machine, X86_CORE_CPU_DEBUG_ESP,
-            S3_STACK_TOP - sizeof(frame)) != LIB_STATUS_OK ||
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP - sizeof(frame)) != LIB_STATUS_OK ||
         x86_core_machine_run(state->machine, (x86_core_machine_run_budget){3u,0u}, &run) !=
             LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
         run.executed != 3u ||
@@ -2116,11 +2116,11 @@ static lib_i32 timing_80386_manifest_enter_user(test_protected_16_machine *state
             X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK) return 0;
     return after.cs.selector == 0x001bu && after.cs.dpl == 3u &&
         after.ss.selector == 0x0023u && after.ss.dpl == 3u &&
-        after.eip == 0u && after.esp == S3_STACK_TOP &&
+        after.eip == 0u && after.esp == NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP &&
         after.tr.selector == 0x0028u && after.tr.base == 0x0500u;
 }
 
-static lib_i32 timing_80386_manifest_prepare_outer_call_gate(test_protected_16_machine *state,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_outer_call_gate(nxvm_hardware_test_board_base_composition_support_protected_16_machine *state,
     lib_u8 parameters, lib_u8 gate32)
 {
     static const lib_u8 user_data[] = {
@@ -2130,9 +2130,9 @@ static lib_i32 timing_80386_manifest_prepare_outer_call_gate(test_protected_16_m
     lib_u8 tss_descriptor[8u] = { 0u };
     lib_u8 gate[8u] = { 0u };
 
-    if (!timing_80386_manifest_prepare_gate(state, X86_CORE_CPU_PROFILE_80386,
+    if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(state, X86_CORE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE) ||
-        !test_protected_16_write(state, S3_GDT_BASE + 32u, user_data,
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 32u, user_data,
             sizeof(user_data))) return 0;
     tss[4u] = 0u;
     tss[5u] = 0x70u;
@@ -2147,44 +2147,44 @@ static lib_i32 timing_80386_manifest_prepare_outer_call_gate(test_protected_16_m
     gate[4] = parameters;
     gate[5] = (lib_u8)(0xe0u | (gate32 ?
         12u : 4u));
-    if (!timing_80386_manifest_load_table(state->machine, LIB_FALSE, S3_GDT_BASE, 55u)) return 0;
-    if (!test_protected_16_write(state, 0x0500u, tss, sizeof(tss)) ||
-        !test_protected_16_write(state, S3_GDT_BASE + 40u, tss_descriptor,
-            sizeof(tss_descriptor)) || !test_protected_16_write(state, S3_GDT_BASE + 48u,
+    if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state->machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 55u)) return 0;
+    if (!nxvm_hardware_test_board_base_composition_support_protected_16_write(state, 0x0500u, tss, sizeof(tss)) ||
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 40u, tss_descriptor,
+            sizeof(tss_descriptor)) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 48u,
                 gate, sizeof(gate))) return 0;
-    return timing_80386_manifest_enter_user(state) &&
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_enter_user(state) &&
         x86_core_machine_debug_write_register(state->machine, X86_CORE_CPU_DEBUG_DS,
             0x0023u) == LIB_STATUS_OK;
 }
 
-static lib_i32 timing_80386_manifest_run_s6_outer_call_gate_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_recipe(
     const char *key_id, const lib_u8 *program, lib_size program_bytes,
     lib_u8 parameters, lib_u64 expected_ticks)
 {
     static const lib_u8 target[] = { 0x90u };
     static const lib_u32 arguments[] = { 0x12345678u,0x9abcdef0u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
     lib_status run_status = LIB_STATUS_OK;
-    test_protected_16_machine state = {0};
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed;
 
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
-        parameters > 2u || timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !timing_80386_manifest_prepare_outer_call_gate(&state, parameters,
-            timing_80386_manifest_key_has_suffix(key_id, "-SIZE32"));
+        parameters > 2u || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_outer_call_gate(&state, parameters,
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-SIZE32"));
     if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
         X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
-    if (!failed) failed = !test_protected_16_write(&state, S3_CODE_BASE, program,
-        program_bytes) || (parameters != 0u && !test_protected_16_write(&state,
-            S3_STACK_TOP, arguments, parameters * sizeof(arguments[0]))) ||
-        !test_protected_16_write(&state,
-                S3_CODE_BASE + 0x100u, target, sizeof(target)) ||
+    if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
+        program_bytes) || (parameters != 0u && !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP, arguments, parameters * sizeof(arguments[0]))) ||
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state,
+                NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x100u, target, sizeof(target)) ||
         x86_core_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
     if (!failed) run_status = x86_core_machine_run(state.machine, budget, &run);
@@ -2210,7 +2210,7 @@ static lib_i32 timing_80386_manifest_run_s6_outer_call_gate_recipe(
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
     const char *key_id, const lib_u8 *program, lib_size program_bytes,
     const void *pointer, lib_size pointer_bytes, lib_u8 parameters,
     lib_u64 expected_ticks)
@@ -2218,27 +2218,27 @@ static lib_i32 timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
     static const lib_u8 target[] = { 0x90u };
     static const lib_u32 arguments[] = { 0x12345678u,0x9abcdef0u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
-    test_protected_16_machine state = {0};
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed;
 
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
         pointer == LIB_NULL || pointer_bytes == 0u || parameters > 2u ||
-        timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !timing_80386_manifest_prepare_outer_call_gate(&state, parameters,
-            timing_80386_manifest_key_has_suffix(key_id, "-SIZE32"));
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_outer_call_gate(&state, parameters,
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-SIZE32"));
     if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
         X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
-    if (!failed) failed = !test_protected_16_write(&state, S3_CODE_BASE, program,
-        program_bytes) || !test_protected_16_write(&state, 0x4000u, pointer, pointer_bytes) ||
-        (parameters != 0u && !test_protected_16_write(&state, S3_STACK_TOP, arguments,
-            parameters * sizeof(arguments[0]))) || !test_protected_16_write(&state,
-                S3_CODE_BASE + 0x100u, target, sizeof(target)) ||
+    if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
+        program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, 0x4000u, pointer, pointer_bytes) ||
+        (parameters != 0u && !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP, arguments,
+            parameters * sizeof(arguments[0]))) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state,
+                NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x100u, target, sizeof(target)) ||
         x86_core_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
     if (!failed) failed = x86_core_machine_run(state.machine, budget, &run) !=
@@ -2263,7 +2263,7 @@ static lib_i32 timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_prepare_inner_interrupt(test_protected_16_machine *state,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_inner_interrupt(nxvm_hardware_test_board_base_composition_support_protected_16_machine *state,
     lib_u8 vector)
 {
     static const lib_u8 user_data[] = { 0xffu,0xffu,0,0,0,0xf2u,0,0 };
@@ -2271,42 +2271,42 @@ static lib_i32 timing_80386_manifest_prepare_inner_interrupt(test_protected_16_m
     lib_u8 descriptor[8u] = { 7u,0u,0u,5u,0u,
         0x80u | 1u,0u,0u };
 
-    if (!timing_80386_manifest_prepare_gate(state, X86_CORE_CPU_PROFILE_80386,
+    if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(state, X86_CORE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE) ||
-        !test_protected_16_write(state, S3_GDT_BASE + 32u, user_data, sizeof(user_data)) ||
-        !test_protected_16_install_gate(state, vector, S3_HANDLER, 0x0008u,
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 32u, user_data, sizeof(user_data)) ||
+        !nxvm_hardware_test_board_base_composition_support_protected_16_install_gate(state, vector, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER, 0x0008u,
             6u, 3u, LIB_TRUE)) return 0;
     tss[2u] = 0u;
     tss[3u] = 0x70u;
     tss[4u] = 0x10u;
-    if (!test_protected_16_write(state, 0x0500u, tss, sizeof(tss)) || !test_protected_16_write(
-            state, S3_GDT_BASE + 40u, descriptor, sizeof(descriptor))) return 0;
-    return timing_80386_manifest_load_table(state->machine, LIB_FALSE, S3_GDT_BASE, 47u) &&
-        timing_80386_manifest_enter_user(state);
+    if (!nxvm_hardware_test_board_base_composition_support_protected_16_write(state, 0x0500u, tss, sizeof(tss)) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(
+            state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 40u, descriptor, sizeof(descriptor))) return 0;
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state->machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 47u) &&
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_enter_user(state);
 }
 
-static lib_i32 timing_80386_manifest_run_s6_inner_interrupt_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_inner_interrupt_recipe(
     const char *key_id, lib_u8 vector, const lib_u8 *program,
     lib_size program_bytes)
 {
     static const lib_u8 target[] = { 0x90u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
-    test_protected_16_machine state = {0};
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
-        timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !timing_80386_manifest_prepare_inner_interrupt(&state, vector);
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_inner_interrupt(&state, vector);
 
     if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
         X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF |
         (vector == 4u ? X86_CORE_CPU_DEBUG_EFLAGS_OF : 0u)) != LIB_STATUS_OK;
-    if (!failed) failed = !test_protected_16_write(&state, S3_CODE_BASE, program,
-        program_bytes) || !test_protected_16_write(&state, S3_CODE_BASE + S3_HANDLER,
+    if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
+        program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER,
             target, sizeof(target)) || x86_core_machine_set_retirement_observation_provider(
                 state.machine, &provider) != LIB_STATUS_OK;
     if (!failed) failed = x86_core_machine_run(state.machine, budget, &run) !=
@@ -2318,7 +2318,7 @@ static lib_i32 timing_80386_manifest_run_s6_inner_interrupt_recipe(
         x86_core_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 0x0008u ||
-        snapshot.eip != S3_HANDLER;
+        snapshot.eip != NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER;
     if (failed) lib_c_printf("I386-PROTECTED-INNER-INTERRUPT-DETAIL:%s:run=%llu:source=%llu:count=%u:cs=%04x:eip=%08x\n",
         key_id != LIB_NULL ? key_id : "(null)", run.ticks, capture.observation.source_ticks, capture.count,
         snapshot.cs.selector,
@@ -2327,20 +2327,20 @@ static lib_i32 timing_80386_manifest_run_s6_inner_interrupt_recipe(
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_run_s6_task_recipe(const char *key_id,
-    task_switch_case test_case, lib_u32 bootstrap_instructions,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe(const char *key_id,
+    nxvm_hardware_test_board_base_qualification_task_switch_case test_case, lib_u32 bootstrap_instructions,
     lib_u8 task_gate_jump, lib_u8 task_gate_memory,
     lib_u8 memory_call, lib_u64 expected_ticks)
 {
     const x86_core_machine_run_budget bootstrap_budget = { bootstrap_instructions, 0u };
     const x86_core_machine_run_budget task_budget = { 1u, 0u };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result bootstrap = { 0 };
     x86_core_machine_run_result run = { 0 };
-    task_switch_fixture fixture = {0};
+    nxvm_hardware_test_board_base_qualification_task_switch_fixture fixture = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     static const lib_u8 jmp_far = 0xeau;
     static const lib_u8 task_gate_selector[] = { 0x38u,0u };
@@ -2351,26 +2351,26 @@ static lib_i32 timing_80386_manifest_run_s6_task_recipe(const char *key_id,
     static const lib_u8 jmp_task_gate32[] = {
         0x66u,0xeau,0u,0u,0u,0u,0x38u,0u
     };
-    lib_i32 failed = key_id == LIB_NULL || timing_80386_manifest_find(key_id) ==
-        LIB_NULL || !task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80386) ||
-        !task_switch_install(&fixture, test_case);
+    lib_i32 failed = key_id == LIB_NULL || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) ==
+        LIB_NULL || !nxvm_hardware_test_board_base_qualification_task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80386) ||
+        !nxvm_hardware_test_board_base_qualification_task_switch_install(&fixture, test_case);
 
-    if (!failed && task_gate_jump) failed = !write_bytes(fixture.machine,
-        KERNEL_BASE + 3u, &jmp_far, sizeof(jmp_far));
-    if (!failed && task_gate_memory) failed = !write_bytes(fixture.machine,
-        test_case == TASK_SWITCH_CASE_INDIRECT_OPERAND32_SUCCESS ? 0x5204u :
+    if (!failed && task_gate_jump) failed = !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine,
+        NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_KERNEL_BASE + 3u, &jmp_far, sizeof(jmp_far));
+    if (!failed && task_gate_memory) failed = !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine,
+        test_case == NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_INDIRECT_OPERAND32_SUCCESS ? 0x5204u :
         0x5202u, task_gate_selector, sizeof(task_gate_selector));
-    if (!failed && memory_call) failed = !write_bytes(fixture.machine,
-        KERNEL_BASE + (test_case == TASK_SWITCH_CASE_INDIRECT_OPERAND32_SUCCESS ?
+    if (!failed && memory_call) failed = !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine,
+        NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_KERNEL_BASE + (test_case == NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_INDIRECT_OPERAND32_SUCCESS ?
             5u : 4u), &call_far_memory, sizeof(call_far_memory));
-    if (!failed && timing_80386_manifest_key_has_prefix(key_id,
-            "I386-CALL-TASK-DIRECT") && timing_80386_manifest_key_has_suffix(
-                key_id, "-SIZE32")) failed = !write_bytes(fixture.machine,
-            KERNEL_BASE + 3u, call_far32, sizeof(call_far32));
-    if (!failed && timing_80386_manifest_key_has_prefix(key_id,
-            "I386-JMP-TASK-GATE-DIRECT") && timing_80386_manifest_key_has_suffix(
-                key_id, "-SIZE32")) failed = !write_bytes(fixture.machine,
-            KERNEL_BASE + 3u, jmp_task_gate32, sizeof(jmp_task_gate32));
+    if (!failed && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+            "I386-CALL-TASK-DIRECT") && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(
+                key_id, "-SIZE32")) failed = !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_KERNEL_BASE + 3u, call_far32, sizeof(call_far32));
+    if (!failed && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
+            "I386-JMP-TASK-GATE-DIRECT") && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(
+                key_id, "-SIZE32")) failed = !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_KERNEL_BASE + 3u, jmp_task_gate32, sizeof(jmp_task_gate32));
     if (!failed) failed = x86_core_machine_run(fixture.machine, bootstrap_budget,
         &bootstrap) != LIB_STATUS_OK || bootstrap.reason != X86_CORE_MACHINE_STOP_BUDGET ||
         bootstrap.executed != bootstrap_budget.instructions ||
@@ -2394,28 +2394,28 @@ static lib_i32 timing_80386_manifest_run_s6_task_recipe(const char *key_id,
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_run_s6_iret_task_recipe(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_iret_task_recipe(const char *key_id)
 {
     static const lib_u8 iret16[] = { 0xcfu };
     static const lib_u8 iret32[] = { 0x66u,0xcfu };
     const x86_core_machine_run_budget bootstrap_budget = { 12u, 0u };
     const x86_core_machine_run_budget one_instruction = { 1u, 0u };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result bootstrap = { 0 };
     x86_core_machine_run_result enter_task = { 0 };
     x86_core_machine_run_result run = { 0 };
-    task_switch_fixture fixture = {0};
+    nxvm_hardware_test_board_base_qualification_task_switch_fixture fixture = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     const lib_u8 *iret = key_id != LIB_NULL &&
-        timing_80386_manifest_key_has_suffix(key_id, "-SIZE32") ? iret32 : iret16;
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-SIZE32") ? iret32 : iret16;
     lib_size iret_bytes = iret == iret32 ? sizeof(iret32) : sizeof(iret16);
-    lib_i32 failed = key_id == LIB_NULL || timing_80386_manifest_find(key_id) ==
+    lib_i32 failed = key_id == LIB_NULL || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) ==
         LIB_NULL ||
-        !task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80386) ||
-        !task_switch_install(&fixture, TASK_SWITCH_CASE_NESTED_RETURN);
+        !nxvm_hardware_test_board_base_qualification_task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80386) ||
+        !nxvm_hardware_test_board_base_qualification_task_switch_install(&fixture, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_NESTED_RETURN);
 
     if (!failed) failed = x86_core_machine_run(fixture.machine, bootstrap_budget,
         &bootstrap) != LIB_STATUS_OK || bootstrap.reason != X86_CORE_MACHINE_STOP_BUDGET ||
@@ -2426,7 +2426,7 @@ static lib_i32 timing_80386_manifest_run_s6_iret_task_recipe(const char *key_id)
             X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.tr.selector !=
             0x0030u || !(((snapshot.eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_NT)) != 0u);
-    if (!failed) failed = !write_bytes(fixture.machine, KERNEL_BASE + 0x100u,
+    if (!failed) failed = !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_KERNEL_BASE + 0x100u,
         iret, iret_bytes) || x86_core_machine_set_retirement_observation_provider(
             fixture.machine, &provider) != LIB_STATUS_OK;
     if (!failed) failed = x86_core_machine_run(fixture.machine, one_instruction, &run) !=
@@ -2445,7 +2445,7 @@ static lib_i32 timing_80386_manifest_run_s6_iret_task_recipe(const char *key_id)
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_run_s6_task_interrupt_recipe(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_interrupt_recipe(
     const char *key_id, lib_u8 vector, const lib_u8 *program,
     lib_size program_bytes, lib_u8 overflow)
 {
@@ -2454,29 +2454,29 @@ static lib_i32 timing_80386_manifest_run_s6_task_interrupt_recipe(
     };
     const x86_core_machine_run_budget bootstrap_budget = { 10u, 0u };
     const x86_core_machine_run_budget one_instruction = { 1u, 0u };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result bootstrap = { 0 };
     x86_core_machine_run_result run = { 0 };
-    task_switch_fixture fixture = {0};
+    nxvm_hardware_test_board_base_qualification_task_switch_fixture fixture = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
-        timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80386) ||
-        !task_switch_install(&fixture, TASK_SWITCH_CASE_IDT_TASK_GATE);
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80386) ||
+        !nxvm_hardware_test_board_base_qualification_task_switch_install(&fixture, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_IDT_TASK_GATE);
 
-    if (!failed) failed = !write_bytes(fixture.machine, IDT_BASE +
+    if (!failed) failed = !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_IDT_BASE +
         (lib_u32)vector * 8u, task_gate, sizeof(task_gate)) ||
-        !write_bytes(fixture.machine, KERNEL_BASE + 3u, program, program_bytes);
+        !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_KERNEL_BASE + 3u, program, program_bytes);
     if (!failed) {
         failed = x86_core_machine_run(fixture.machine, bootstrap_budget, &bootstrap) !=
             LIB_STATUS_OK || bootstrap.reason != X86_CORE_MACHINE_STOP_BUDGET ||
             bootstrap.executed != bootstrap_budget.instructions;
     }
-    if (!failed) failed = !timing_80386_manifest_load_table(fixture.machine,
-        LIB_TRUE, IDT_BASE, (lib_u16)((lib_u16)vector * 8u + 7u));
+    if (!failed) failed = !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(fixture.machine,
+        LIB_TRUE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_IDT_BASE, (lib_u16)((lib_u16)vector * 8u + 7u));
     if (!failed && overflow) {
         lib_u32 flags;
 
@@ -2505,7 +2505,7 @@ static lib_i32 timing_80386_manifest_run_s6_task_interrupt_recipe(
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_run_s6_vm86_interrupt_recipe(const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_vm86_interrupt_recipe(const char *key_id,
     lib_u8 vector, const lib_u8 *code, lib_size code_bytes)
 {
     static const lib_u8 target[] = { 0x90u };
@@ -2513,25 +2513,25 @@ static lib_i32 timing_80386_manifest_run_s6_vm86_interrupt_recipe(const char *ke
     lib_u8 tss_descriptor[8u] = { 15u,0u,0u,5u,0u,
         0x80u | 9u,0u,0u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
-    test_protected_16_machine state = {0};
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed = key_id == LIB_NULL || code == LIB_NULL || code_bytes == 0u ||
-        timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
             14u, 3u, LIB_TRUE) ||
-        !test_protected_16_install_gate(&state, vector, S3_HANDLER, 0x0008u, 14u,
+        !nxvm_hardware_test_board_base_composition_support_protected_16_install_gate(&state, vector, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER, 0x0008u, 14u,
             3u, LIB_TRUE);
 
     tss[4u] = 0u;
     tss[5u] = 0x70u;
     tss[8u] = 0x10u;
-    if (!failed) failed = !test_protected_16_write(&state, 0x0500u, tss, sizeof(tss)) ||
-        !test_protected_16_write(&state, S3_GDT_BASE + 40u, tss_descriptor,
+    if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, 0x0500u, tss, sizeof(tss)) ||
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 40u, tss_descriptor,
             sizeof(tss_descriptor));
     if (!failed) {
         x86_core_cpu_debug_cpu_snapshot before;
@@ -2540,10 +2540,10 @@ static lib_i32 timing_80386_manifest_run_s6_vm86_interrupt_recipe(const char *ke
 
         failed = x86_core_machine_debug_capture_cpu_snapshot(state.machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
-            !timing_80386_manifest_load_table(state.machine, LIB_FALSE, S3_GDT_BASE, 47u) ||
+            !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 47u) ||
             x86_core_machine_debug_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
                 X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
-        if (!failed) failed = !test_protected_16_write(&state, S3_CODE_BASE, ltr, sizeof(ltr)) ||
+        if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, ltr, sizeof(ltr)) ||
             x86_core_machine_run(state.machine, (x86_core_machine_run_budget){2u,0u},
                 &preparation) != LIB_STATUS_OK ||
             preparation.reason != X86_CORE_MACHINE_STOP_BUDGET || preparation.executed != 2u;
@@ -2563,8 +2563,8 @@ static lib_i32 timing_80386_manifest_run_s6_vm86_interrupt_recipe(const char *ke
             x86_core_machine_debug_write_register(state.machine, X86_CORE_CPU_DEBUG_SS,
                 0u) != LIB_STATUS_OK;
     }
-    if (!failed) failed = !test_protected_16_write(&state, S3_CODE_BASE, code, code_bytes) ||
-        !test_protected_16_write(&state, S3_CODE_BASE + S3_HANDLER, target, sizeof(target)) ||
+    if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, code, code_bytes) ||
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER, target, sizeof(target)) ||
         x86_core_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
     if (!failed) failed = x86_core_machine_run(state.machine, budget, &run) !=
@@ -2576,7 +2576,7 @@ static lib_i32 timing_80386_manifest_run_s6_vm86_interrupt_recipe(const char *ke
         x86_core_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 0x0008u ||
-        snapshot.eip != S3_HANDLER;
+        snapshot.eip != NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER;
     if (failed) lib_c_printf("I386-VM86-INTERRUPT-DETAIL:%s:run=%llu:source=%llu:count=%u:cs=%04x:eip=%08x\n",
         key_id != LIB_NULL ? key_id : "(null)", run.ticks, capture.observation.source_ticks, capture.count,
         snapshot.cs.selector,
@@ -2585,7 +2585,7 @@ static lib_i32 timing_80386_manifest_run_s6_vm86_interrupt_recipe(const char *ke
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_run_s6_iret_vm86_recipe(const char *key_id)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_iret_vm86_recipe(const char *key_id)
 {
     static const lib_u8 iret[] = { 0x66u,0xcfu };
     static const lib_u8 target[] = { 0x90u };
@@ -2593,23 +2593,23 @@ static lib_i32 timing_80386_manifest_run_s6_iret_vm86_recipe(const char *key_id)
         0x10u,0x0200u,X86_CORE_CPU_DEBUG_EFLAGS_VM | 0x3000u,0x8000u,0u,0u,0u,0u,0u
     };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
-    test_protected_16_machine state = {0};
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
-    lib_i32 failed = key_id == LIB_NULL || timing_80386_manifest_find(key_id) ==
+    lib_i32 failed = key_id == LIB_NULL || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) ==
         LIB_NULL ||
-        !timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE);
 
     if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
         X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
-    if (!failed) failed = !test_protected_16_write(&state, S3_CODE_BASE, iret, sizeof(iret)) ||
-        !test_protected_16_write(&state, S3_STACK_TOP, frame, sizeof(frame)) ||
-        !test_protected_16_write(&state, S3_CODE_BASE + 0x10u, target, sizeof(target)) ||
+    if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, iret, sizeof(iret)) ||
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP, frame, sizeof(frame)) ||
+        !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x10u, target, sizeof(target)) ||
         x86_core_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
     if (!failed) failed = x86_core_machine_run(state.machine, budget, &run) !=
@@ -2622,7 +2622,7 @@ static lib_i32 timing_80386_manifest_run_s6_iret_vm86_recipe(const char *key_id)
             X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         (snapshot.eflags & X86_CORE_CPU_DEBUG_EFLAGS_VM) == 0u ||
         snapshot.cs.selector != 0x0200u ||
-        snapshot.cs.base != S3_CODE_BASE ||
+        snapshot.cs.base != NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE ||
         snapshot.eip != 0x10u;
     if (failed) lib_c_printf("I386-IRET-VM86-DETAIL:%s:run=%llu:source=%llu:count=%u:cs=%04x:base=%08x:eip=%08x:eflags=%08x\n",
         key_id != LIB_NULL ? key_id : "(null)", run.ticks, capture.observation.source_ticks, capture.count,
@@ -2634,36 +2634,36 @@ static lib_i32 timing_80386_manifest_run_s6_iret_vm86_recipe(const char *key_id)
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_run_s6_outer_return_recipe(const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_return_recipe(const char *key_id,
     const lib_u8 *program, lib_size program_bytes, const void *frame,
     lib_size frame_bytes, lib_u64 expected_ticks)
 {
     static const lib_u8 user_data[] = { 0xffu,0xffu,0,0,0,0xf2u,0,0 };
     static const lib_u8 target[] = { 0x90u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_80386_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_80386_manifest_capture_retirement, &capture
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
     x86_core_machine_run_result run = { 0 };
-    test_protected_16_machine state = {0};
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed;
 
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
         frame == LIB_NULL || frame_bytes == 0u ||
-        timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE);
     if (!failed) {
         failed = x86_core_machine_debug_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
                 X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK ||
-            !timing_80386_manifest_load_table(state.machine, LIB_FALSE, S3_GDT_BASE, 39u);
+            !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 39u);
     }
-    if (!failed) failed = !test_protected_16_write(&state, S3_GDT_BASE + 32u, user_data,
-        sizeof(user_data)) || !test_protected_16_write(&state, S3_CODE_BASE, program,
-            program_bytes) || !test_protected_16_write(&state, S3_STACK_TOP, frame,
-                frame_bytes) || !test_protected_16_write(&state, S3_CODE_BASE + 0x10u,
+    if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 32u, user_data,
+        sizeof(user_data)) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
+            program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP, frame,
+                frame_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x10u,
                     target, sizeof(target)) ||
         x86_core_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
@@ -2689,7 +2689,7 @@ static lib_i32 timing_80386_manifest_run_s6_outer_return_recipe(const char *key_
     return failed;
 }
 
-static lib_i32 timing_80386_manifest_run_s6_direct_recipes(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipes(void)
 {
     static const lib_u8 call16[] = { 0x9au,0x10u,0u,0x08u,0u };
     static const lib_u8 call32[] = {
@@ -2722,226 +2722,226 @@ static lib_i32 timing_80386_manifest_run_s6_direct_recipes(void)
         0x00000010u,0x0000001bu,X86_CORE_CPU_DEBUG_EFLAGS_CF,0x00004000u,0x00000023u
     };
 
-    return timing_80386_manifest_run_s6_direct_recipe("I386-CALL-FAR-PM-DIRECT",
+    return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe("I386-CALL-FAR-PM-DIRECT",
         call16, sizeof(call16), 35u) ||
-        timing_80386_manifest_run_s6_direct_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe(
             "I386-CALL-FAR-PM-DIRECT-SIZE16", call16, sizeof(call16), 35u) ||
-        timing_80386_manifest_run_s6_direct_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe(
             "I386-CALL-FAR-PM-DIRECT-SIZE32", call32, sizeof(call32), 35u) ||
-        timing_80386_manifest_run_s6_direct_recipe("I386-JMP-FAR-PM-DIRECT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe("I386-JMP-FAR-PM-DIRECT",
             jmp16, sizeof(jmp16), 28u) ||
-        timing_80386_manifest_run_s6_direct_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe(
             "I386-JMP-FAR-PM-DIRECT-SIZE16", jmp16, sizeof(jmp16), 28u) ||
-        timing_80386_manifest_run_s6_direct_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe(
             "I386-JMP-FAR-PM-DIRECT-SIZE32", jmp32, sizeof(jmp32), 28u) ||
-        timing_80386_manifest_run_s6_memory_recipe("I386-CALL-FAR-PM-M",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_memory_recipe("I386-CALL-FAR-PM-M",
             call_memory16, sizeof(call_memory16), pointer16, sizeof(pointer16), 39u) ||
-        timing_80386_manifest_run_s6_memory_recipe("I386-CALL-FAR-PM-M-SIZE16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_memory_recipe("I386-CALL-FAR-PM-M-SIZE16",
             call_memory16, sizeof(call_memory16), pointer16, sizeof(pointer16), 39u) ||
-        timing_80386_manifest_run_s6_memory_recipe("I386-CALL-FAR-PM-M-SIZE32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_memory_recipe("I386-CALL-FAR-PM-M-SIZE32",
             call_memory32, sizeof(call_memory32), pointer32, sizeof(pointer32), 39u) ||
-        timing_80386_manifest_run_s6_memory_recipe("I386-JMP-FAR-PM-M",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_memory_recipe("I386-JMP-FAR-PM-M",
             jmp_memory16, sizeof(jmp_memory16), pointer16, sizeof(pointer16), 32u) ||
-        timing_80386_manifest_run_s6_memory_recipe("I386-JMP-FAR-PM-M-SIZE16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_memory_recipe("I386-JMP-FAR-PM-M-SIZE16",
             jmp_memory16, sizeof(jmp_memory16), pointer16, sizeof(pointer16), 32u) ||
-        timing_80386_manifest_run_s6_memory_recipe("I386-JMP-FAR-PM-M-SIZE32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_memory_recipe("I386-JMP-FAR-PM-M-SIZE32",
             jmp_memory32, sizeof(jmp_memory32), pointer32, sizeof(pointer32), 32u) ||
-        timing_80386_manifest_run_s6_return_recipe("I386-RET-FAR-PM-SAME",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_return_recipe("I386-RET-FAR-PM-SAME",
             (const lib_u8[]){ 0xcbu }, 1u, ret_frame, sizeof(ret_frame), 33u) ||
-        timing_80386_manifest_run_s6_return_recipe("I386-RET-FAR-PM-SAME-SIZE16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_return_recipe("I386-RET-FAR-PM-SAME-SIZE16",
             (const lib_u8[]){ 0xcbu }, 1u, ret_frame, sizeof(ret_frame), 33u) ||
-        timing_80386_manifest_run_s6_return_recipe("I386-RET-FAR-PM-SAME-IMM",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_return_recipe("I386-RET-FAR-PM-SAME-IMM",
             (const lib_u8[]){ 0xcau,0u,0u }, 3u, ret_frame, sizeof(ret_frame), 33u) ||
-        timing_80386_manifest_run_s6_return_recipe("I386-RET-FAR-PM-SAME-IMM-SIZE16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_return_recipe("I386-RET-FAR-PM-SAME-IMM-SIZE16",
             (const lib_u8[]){ 0xcau,0u,0u }, 3u, ret_frame, sizeof(ret_frame), 33u) ||
-        timing_80386_manifest_run_s6_return_recipe("I386-IRET-PM-SAME",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_return_recipe("I386-IRET-PM-SAME",
             (const lib_u8[]){ 0xcfu }, 1u, iret_frame, sizeof(iret_frame), 38u) ||
-        timing_80386_manifest_run_s6_return_recipe("I386-IRET-PM-SAME-SIZE16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_return_recipe("I386-IRET-PM-SAME-SIZE16",
             (const lib_u8[]){ 0xcfu }, 1u, iret_frame, sizeof(iret_frame), 38u) ||
-        timing_80386_manifest_run_s6_return_recipe("I386-RET-FAR-PM-SAME-SIZE32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_return_recipe("I386-RET-FAR-PM-SAME-SIZE32",
             (const lib_u8[]){ 0x66u,0xcbu }, 2u, ret_frame32,
             sizeof(ret_frame32), 33u) ||
-        timing_80386_manifest_run_s6_return_recipe("I386-RET-FAR-PM-SAME-IMM-SIZE32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_return_recipe("I386-RET-FAR-PM-SAME-IMM-SIZE32",
             (const lib_u8[]){ 0x66u,0xcau,0u,0u }, 4u, ret_frame32,
             sizeof(ret_frame32), 33u) ||
-        timing_80386_manifest_run_s6_return_recipe("I386-IRET-PM-SAME-SIZE32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_return_recipe("I386-IRET-PM-SAME-SIZE32",
             (const lib_u8[]){ 0x66u,0xcfu }, 2u, iret_frame32,
             sizeof(iret_frame32), 38u) ||
-        timing_80386_manifest_run_s6_interrupt_recipe("I386-INT3-PM-SAME", 3u,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_interrupt_recipe("I386-INT3-PM-SAME", 3u,
             (const lib_u8[]){ 0xccu }, 1u) ||
-        timing_80386_manifest_run_s6_interrupt_recipe("I386-INT-IMM-PM-SAME",
-            S3_VECTOR, (const lib_u8[]){ 0xcdu,S3_VECTOR }, 2u) ||
-        timing_80386_manifest_run_s6_interrupt_recipe("I386-INTO-PM-SAME", 4u,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_interrupt_recipe("I386-INT-IMM-PM-SAME",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_VECTOR, (const lib_u8[]){ 0xcdu,NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_VECTOR }, 2u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_interrupt_recipe("I386-INTO-PM-SAME", 4u,
             (const lib_u8[]){ 0xceu }, 1u) ||
-        timing_80386_manifest_run_s6_outer_return_recipe("I386-RET-FAR-PM-OUTER",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_return_recipe("I386-RET-FAR-PM-OUTER",
             (const lib_u8[]){ 0xcbu }, 1u, ret_outer_frame,
             sizeof(ret_outer_frame), 69u) ||
-        timing_80386_manifest_run_s6_outer_return_recipe("I386-RET-FAR-PM-OUTER-IMM",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_return_recipe("I386-RET-FAR-PM-OUTER-IMM",
             (const lib_u8[]){ 0xcau,0u,0u }, 3u, ret_outer_frame,
             sizeof(ret_outer_frame), 69u) ||
-        timing_80386_manifest_run_s6_outer_return_recipe("I386-IRET-PM-OUTER",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_return_recipe("I386-IRET-PM-OUTER",
             (const lib_u8[]){ 0xcfu }, 1u, iret_outer_frame,
             sizeof(iret_outer_frame), 82u) ||
-        timing_80386_manifest_run_s6_outer_return_recipe("I386-RET-FAR-PM-OUTER-SIZE16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_return_recipe("I386-RET-FAR-PM-OUTER-SIZE16",
             (const lib_u8[]){ 0xcbu }, 1u, ret_outer_frame,
             sizeof(ret_outer_frame), 69u) ||
-        timing_80386_manifest_run_s6_outer_return_recipe("I386-RET-FAR-PM-OUTER-IMM-SIZE16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_return_recipe("I386-RET-FAR-PM-OUTER-IMM-SIZE16",
             (const lib_u8[]){ 0xcau,0u,0u }, 3u, ret_outer_frame,
             sizeof(ret_outer_frame), 69u) ||
-        timing_80386_manifest_run_s6_outer_return_recipe("I386-IRET-PM-OUTER-SIZE16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_return_recipe("I386-IRET-PM-OUTER-SIZE16",
             (const lib_u8[]){ 0xcfu }, 1u, iret_outer_frame,
             sizeof(iret_outer_frame), 82u) ||
-        timing_80386_manifest_run_s6_outer_return_recipe("I386-RET-FAR-PM-OUTER-SIZE32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_return_recipe("I386-RET-FAR-PM-OUTER-SIZE32",
             (const lib_u8[]){ 0x66u,0xcbu }, 2u, ret_outer_frame32,
             sizeof(ret_outer_frame32), 69u) ||
-        timing_80386_manifest_run_s6_outer_return_recipe("I386-RET-FAR-PM-OUTER-IMM-SIZE32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_return_recipe("I386-RET-FAR-PM-OUTER-IMM-SIZE32",
             (const lib_u8[]){ 0x66u,0xcau,0u,0u }, 4u, ret_outer_frame32,
             sizeof(ret_outer_frame32), 69u) ||
-        timing_80386_manifest_run_s6_outer_return_recipe("I386-IRET-PM-OUTER-SIZE32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_return_recipe("I386-IRET-PM-OUTER-SIZE32",
             (const lib_u8[]){ 0x66u,0xcfu }, 2u, iret_outer_frame32,
             sizeof(iret_outer_frame32), 82u) ||
-        timing_80386_manifest_run_s6_direct_recipe("I386-CALL-GATE-SAME-DIRECT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe("I386-CALL-GATE-SAME-DIRECT",
             (const lib_u8[]){ 0x9au,0u,0u,0x30u,0u }, 5u, 53u) ||
-        timing_80386_manifest_run_s6_direct_recipe("I386-JMP-GATE-SAME-DIRECT",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe("I386-JMP-GATE-SAME-DIRECT",
             (const lib_u8[]){ 0xeau,0u,0u,0x30u,0u }, 5u, 46u) ||
-        timing_80386_manifest_run_s6_memory_recipe("I386-CALL-GATE-SAME-M",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_memory_recipe("I386-CALL-GATE-SAME-M",
             call_memory16, sizeof(call_memory16),
             (const lib_u8[]){ 0u,0u,0x30u,0u }, 4u, 57u) ||
-        timing_80386_manifest_run_s6_memory_recipe("I386-JMP-GATE-SAME-M",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_memory_recipe("I386-JMP-GATE-SAME-M",
             jmp_memory16, sizeof(jmp_memory16),
             (const lib_u8[]){ 0u,0u,0x30u,0u }, 4u, 50u) ||
-        timing_80386_manifest_run_s6_direct_recipe("I386-CALL-GATE-SAME-DIRECT-SIZE16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe("I386-CALL-GATE-SAME-DIRECT-SIZE16",
             (const lib_u8[]){ 0x9au,0u,0u,0x30u,0u }, 5u, 53u) ||
-        timing_80386_manifest_run_s6_direct_recipe("I386-CALL-GATE-SAME-DIRECT-SIZE32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe("I386-CALL-GATE-SAME-DIRECT-SIZE32",
             (const lib_u8[]){ 0x66u,0x9au,0u,0u,0u,0u,0x30u,0u }, 8u, 53u) ||
-        timing_80386_manifest_run_s6_memory_recipe("I386-CALL-GATE-SAME-M-SIZE16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_memory_recipe("I386-CALL-GATE-SAME-M-SIZE16",
             call_memory16, sizeof(call_memory16),
             (const lib_u8[]){ 0u,0u,0x30u,0u }, 4u, 57u) ||
-        timing_80386_manifest_run_s6_memory_recipe("I386-CALL-GATE-SAME-M-SIZE32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_memory_recipe("I386-CALL-GATE-SAME-M-SIZE32",
             call_memory32, sizeof(call_memory32),
             (const lib_u8[]){ 0u,0u,0u,0u,0x30u,0u }, 6u, 57u) ||
-        timing_80386_manifest_run_s6_direct_recipe("I386-JMP-GATE-SAME-DIRECT-SIZE16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe("I386-JMP-GATE-SAME-DIRECT-SIZE16",
             (const lib_u8[]){ 0xeau,0u,0u,0x30u,0u }, 5u, 46u) ||
-        timing_80386_manifest_run_s6_direct_recipe("I386-JMP-GATE-SAME-DIRECT-SIZE32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe("I386-JMP-GATE-SAME-DIRECT-SIZE32",
             (const lib_u8[]){ 0x66u,0xeau,0u,0u,0u,0u,0x30u,0u }, 8u, 46u) ||
-        timing_80386_manifest_run_s6_memory_recipe("I386-JMP-GATE-SAME-M-SIZE16",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_memory_recipe("I386-JMP-GATE-SAME-M-SIZE16",
             jmp_memory16, sizeof(jmp_memory16),
             (const lib_u8[]){ 0u,0u,0x30u,0u }, 4u, 50u) ||
-        timing_80386_manifest_run_s6_memory_recipe("I386-JMP-GATE-SAME-M-SIZE32",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_memory_recipe("I386-JMP-GATE-SAME-M-SIZE32",
             jmp_memory32, sizeof(jmp_memory32),
             (const lib_u8[]){ 0u,0u,0u,0u,0x30u,0u }, 6u, 50u) ||
-        timing_80386_manifest_run_s6_outer_call_gate_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_recipe(
             "I386-CALL-GATE-MORE0-DIRECT",
             (const lib_u8[]){ 0x9au,0u,0u,0x33u,0u }, 5u, 0u, 87u) ||
-        timing_80386_manifest_run_s6_outer_call_gate_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_recipe(
             "I386-CALL-GATE-MOREP-DIRECT",
             (const lib_u8[]){ 0x9au,0u,0u,0x33u,0u }, 5u, 2u, 103u) ||
-        timing_80386_manifest_run_s6_outer_call_gate_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_recipe(
             "I386-CALL-GATE-MORE0-DIRECT-SIZE16",
             (const lib_u8[]){ 0x9au,0u,0u,0x33u,0u }, 5u, 0u, 87u) ||
-        timing_80386_manifest_run_s6_outer_call_gate_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_recipe(
             "I386-CALL-GATE-MORE0-DIRECT-SIZE32",
             (const lib_u8[]){ 0x66u,0x9au,0u,0u,0u,0u,0x33u,0u }, 8u,
             0u, 87u) ||
-        timing_80386_manifest_run_s6_outer_call_gate_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_recipe(
             "I386-CALL-GATE-MOREP-DIRECT-SIZE16",
             (const lib_u8[]){ 0x9au,0u,0u,0x33u,0u }, 5u, 2u, 103u) ||
-        timing_80386_manifest_run_s6_outer_call_gate_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_recipe(
             "I386-CALL-GATE-MOREP-DIRECT-SIZE32",
             (const lib_u8[]){ 0x66u,0x9au,0u,0u,0u,0u,0x33u,0u }, 8u,
             2u, 103u) ||
-        timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
             "I386-CALL-GATE-MORE0-M",
             (const lib_u8[]){ 0xffu,0x1eu,0u,0x40u }, 4u,
             (const lib_u8[]){ 0u,0u,0x33u,0u }, 4u, 0u, 91u) ||
-        timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
             "I386-CALL-GATE-MOREP-M",
             (const lib_u8[]){ 0xffu,0x1eu,0u,0x40u }, 4u,
             (const lib_u8[]){ 0u,0u,0x33u,0u }, 4u, 2u, 107u) ||
-        timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
             "I386-CALL-GATE-MORE0-M-SIZE16",
             (const lib_u8[]){ 0xffu,0x1eu,0u,0x40u }, 4u,
             (const lib_u8[]){ 0u,0u,0x33u,0u }, 4u, 0u, 91u) ||
-        timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
             "I386-CALL-GATE-MORE0-M-SIZE32",
             (const lib_u8[]){ 0x66u,0xffu,0x1eu,0u,0x40u }, 5u,
             (const lib_u8[]){ 0u,0u,0u,0u,0x33u,0u }, 6u, 0u, 91u) ||
-        timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
             "I386-CALL-GATE-MOREP-M-SIZE16",
             (const lib_u8[]){ 0xffu,0x1eu,0u,0x40u }, 4u,
             (const lib_u8[]){ 0u,0u,0x33u,0u }, 4u, 2u, 107u) ||
-        timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_outer_call_gate_memory_recipe(
             "I386-CALL-GATE-MOREP-M-SIZE32",
             (const lib_u8[]){ 0x66u,0xffu,0x1eu,0u,0x40u }, 5u,
             (const lib_u8[]){ 0u,0u,0u,0u,0x33u,0u }, 6u, 2u, 107u) ||
-        timing_80386_manifest_run_s6_inner_interrupt_recipe("I386-INT3-PM-INNER",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_inner_interrupt_recipe("I386-INT3-PM-INNER",
             3u, (const lib_u8[]){ 0xccu }, 1u) ||
-        timing_80386_manifest_run_s6_inner_interrupt_recipe("I386-INT-IMM-PM-INNER",
-            S3_VECTOR, (const lib_u8[]){ 0xcdu,S3_VECTOR }, 2u) ||
-        timing_80386_manifest_run_s6_inner_interrupt_recipe("I386-INTO-PM-INNER",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_inner_interrupt_recipe("I386-INT-IMM-PM-INNER",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_VECTOR, (const lib_u8[]){ 0xcdu,NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_VECTOR }, 2u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_inner_interrupt_recipe("I386-INTO-PM-INNER",
             4u, (const lib_u8[]){ 0xceu }, 1u) ||
-        timing_80386_manifest_run_s6_task_interrupt_recipe("I386-INT3-TASK",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_interrupt_recipe("I386-INT3-TASK",
             3u, (const lib_u8[]){ 0xccu }, 1u, LIB_FALSE) ||
-        timing_80386_manifest_run_s6_task_interrupt_recipe("I386-INT-IMM-TASK",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_interrupt_recipe("I386-INT-IMM-TASK",
             3u, (const lib_u8[]){ 0xcdu,3u }, 2u, LIB_FALSE) ||
-        timing_80386_manifest_run_s6_task_interrupt_recipe("I386-INTO-TASK",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_interrupt_recipe("I386-INTO-TASK",
             4u, (const lib_u8[]){ 0xceu }, 1u, LIB_TRUE) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-TSS-DIRECT",
-            TASK_SWITCH_CASE_SUCCESS, 10u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 285u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-DIRECT",
-            TASK_SWITCH_CASE_CALL_SUCCESS, 10u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 285u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-TSS-M",
-            TASK_SWITCH_CASE_INDIRECT_SUCCESS, 12u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 290u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-GATE-DIRECT",
-            TASK_SWITCH_CASE_TASK_GATE_SUCCESS, 10u, LIB_TRUE, LIB_FALSE, LIB_FALSE, 294u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-GATE-DIRECT-SIZE16",
-            TASK_SWITCH_CASE_TASK_GATE_SUCCESS, 10u, LIB_TRUE, LIB_FALSE, LIB_FALSE, 294u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-GATE-DIRECT-SIZE32",
-            TASK_SWITCH_CASE_TASK_GATE_SUCCESS, 10u, LIB_TRUE, LIB_FALSE, LIB_FALSE, 294u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-DIRECT",
-            TASK_SWITCH_CASE_TASK_GATE_SUCCESS, 10u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 294u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-GATE-M",
-            TASK_SWITCH_CASE_INDIRECT_SUCCESS, 12u, LIB_FALSE, LIB_TRUE, LIB_FALSE, 299u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-TSS-DIRECT-SIZE16",
-            TASK_SWITCH_CASE_SUCCESS, 10u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 285u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-TSS-DIRECT-SIZE32",
-            TASK_SWITCH_CASE_OPERAND32_SUCCESS, 10u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 285u) ||
-        timing_80386_manifest_run_s6_iret_task_recipe("I386-IRET-TASK") ||
-        timing_80386_manifest_run_s6_iret_task_recipe("I386-IRET-TASK-SIZE16") ||
-        timing_80386_manifest_run_s6_iret_task_recipe("I386-IRET-TASK-SIZE32") ||
-        timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-TSS-M-SIZE16",
-            TASK_SWITCH_CASE_INDIRECT_SUCCESS, 12u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 290u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-TSS-M-SIZE32",
-            TASK_SWITCH_CASE_INDIRECT_OPERAND32_SUCCESS, 12u, LIB_FALSE,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-TSS-DIRECT",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_SUCCESS, 10u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 285u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-DIRECT",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_CALL_SUCCESS, 10u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 285u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-TSS-M",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_INDIRECT_SUCCESS, 12u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 290u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-GATE-DIRECT",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_TASK_GATE_SUCCESS, 10u, LIB_TRUE, LIB_FALSE, LIB_FALSE, 294u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-GATE-DIRECT-SIZE16",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_TASK_GATE_SUCCESS, 10u, LIB_TRUE, LIB_FALSE, LIB_FALSE, 294u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-GATE-DIRECT-SIZE32",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_TASK_GATE_SUCCESS, 10u, LIB_TRUE, LIB_FALSE, LIB_FALSE, 294u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-DIRECT",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_TASK_GATE_SUCCESS, 10u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 294u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-GATE-M",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_INDIRECT_SUCCESS, 12u, LIB_FALSE, LIB_TRUE, LIB_FALSE, 299u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-TSS-DIRECT-SIZE16",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_SUCCESS, 10u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 285u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-TSS-DIRECT-SIZE32",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_OPERAND32_SUCCESS, 10u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 285u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_iret_task_recipe("I386-IRET-TASK") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_iret_task_recipe("I386-IRET-TASK-SIZE16") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_iret_task_recipe("I386-IRET-TASK-SIZE32") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-TSS-M-SIZE16",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_INDIRECT_SUCCESS, 12u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 290u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-TSS-M-SIZE32",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_INDIRECT_OPERAND32_SUCCESS, 12u, LIB_FALSE,
             LIB_FALSE, LIB_FALSE, 290u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-GATE-M-SIZE16",
-            TASK_SWITCH_CASE_INDIRECT_SUCCESS, 12u, LIB_FALSE, LIB_TRUE, LIB_FALSE, 299u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-GATE-M-SIZE32",
-            TASK_SWITCH_CASE_INDIRECT_OPERAND32_SUCCESS, 12u, LIB_FALSE,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-GATE-M-SIZE16",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_INDIRECT_SUCCESS, 12u, LIB_FALSE, LIB_TRUE, LIB_FALSE, 299u) ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-JMP-TASK-GATE-M-SIZE32",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_INDIRECT_OPERAND32_SUCCESS, 12u, LIB_FALSE,
             LIB_TRUE, LIB_FALSE, 299u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-M",
-            TASK_SWITCH_CASE_INDIRECT_SUCCESS, 12u, LIB_FALSE, LIB_FALSE,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-M",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_INDIRECT_SUCCESS, 12u, LIB_FALSE, LIB_FALSE,
             LIB_TRUE, 290u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-DIRECT-SIZE16",
-            TASK_SWITCH_CASE_CALL_SUCCESS, 10u, LIB_FALSE, LIB_FALSE,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-DIRECT-SIZE16",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_CALL_SUCCESS, 10u, LIB_FALSE, LIB_FALSE,
             LIB_FALSE, 285u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-DIRECT-SIZE32",
-            TASK_SWITCH_CASE_CALL_SUCCESS, 10u, LIB_FALSE, LIB_FALSE,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-DIRECT-SIZE32",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_CALL_SUCCESS, 10u, LIB_FALSE, LIB_FALSE,
             LIB_FALSE, 285u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-M-SIZE16",
-            TASK_SWITCH_CASE_INDIRECT_SUCCESS, 12u, LIB_FALSE, LIB_FALSE,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-M-SIZE16",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_INDIRECT_SUCCESS, 12u, LIB_FALSE, LIB_FALSE,
             LIB_TRUE, 290u) ||
-        timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-M-SIZE32",
-            TASK_SWITCH_CASE_INDIRECT_OPERAND32_SUCCESS, 12u, LIB_FALSE,
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_task_recipe("I386-CALL-TASK-M-SIZE32",
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_INDIRECT_OPERAND32_SUCCESS, 12u, LIB_FALSE,
             LIB_FALSE, LIB_TRUE, 290u) ||
-        timing_80386_manifest_run_s6_vm86_interrupt_recipe("I386-INT3-VM86-INNER",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_vm86_interrupt_recipe("I386-INT3-VM86-INNER",
             3u, (const lib_u8[]){ 0xccu }, 1u) ||
-        timing_80386_manifest_run_s6_vm86_interrupt_recipe("I386-INT-IMM-VM86-INNER",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_vm86_interrupt_recipe("I386-INT-IMM-VM86-INNER",
             3u, (const lib_u8[]){ 0xcdu,3u }, 2u) ||
-        timing_80386_manifest_run_s6_vm86_interrupt_recipe("I386-INTO-VM86-INNER",
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_vm86_interrupt_recipe("I386-INTO-VM86-INNER",
             4u, (const lib_u8[]){ 0xceu }, 1u) ||
-        timing_80386_manifest_run_s6_iret_vm86_recipe("I386-IRET-PM-VM86") ||
-        timing_80386_manifest_run_s6_iret_vm86_recipe(
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_iret_vm86_recipe("I386-IRET-PM-VM86") ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_iret_vm86_recipe(
             "I386-IRET-PM-VM86-SIZE32");
 }
 
@@ -3241,28 +3241,28 @@ lib_i32 main(void)
     };
     lib_size index;
 
-    if (timing_80386_manifest_expected_count() != 1413u) return 1;
-    if (timing_80386_manifest_run_recipe("I386-FLAG-NOP", nop, sizeof(nop))) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_expected_count() != 1413u) return 1;
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe("I386-FLAG-NOP", nop, sizeof(nop))) {
         lib_c_printf("I386-RECIPE-FAIL:I386-FLAG-NOP\n");
         return 1;
     }
-    if (timing_80386_manifest_run_recipe("I386-XLAT", xlat, sizeof(xlat))) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe("I386-XLAT", xlat, sizeof(xlat))) {
         lib_c_printf("I386-RECIPE-FAIL:I386-XLAT\n");
         return 1;
     }
-    if (timing_80386_manifest_run_size_contexts("I386-XLAT", xlat,
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts("I386-XLAT", xlat,
             sizeof(xlat))) {
         lib_c_printf("I386-SIZE-RECIPE-FAIL:I386-XLAT\n");
         return 1;
     }
-    if (timing_80386_manifest_run_recipe("I386-WAIT",
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe("I386-WAIT",
             (const lib_u8[]){ 0x9bu }, 1u)) {
         lib_c_printf("I386-RECIPE-FAIL:I386-WAIT\n");
         return 1;
     }
     for (index = 0u; index < sizeof(flag_recipes) / sizeof(flag_recipes[0]);
         ++index) {
-        if (timing_80386_manifest_run_recipe(flag_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(flag_recipes[index].key_id,
                 &flag_recipes[index].opcode, 1u)) {
             lib_c_printf("I386-RECIPE-FAIL:%s\n",
                 flag_recipes[index].key_id);
@@ -3271,7 +3271,7 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(adjust_recipes) /
             sizeof(adjust_recipes[0]); ++index) {
-        if (timing_80386_manifest_run_recipe(adjust_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(adjust_recipes[index].key_id,
                 adjust_recipes[index].bytes, adjust_recipes[index].byte_count)) {
             lib_c_printf("I386-RECIPE-FAIL:%s\n",
                 adjust_recipes[index].key_id);
@@ -3280,13 +3280,13 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(mov_recipes) / sizeof(mov_recipes[0]);
         ++index) {
-        if (timing_80386_manifest_run_recipe(mov_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(mov_recipes[index].key_id,
                 mov_recipes[index].bytes, mov_recipes[index].byte_count)) {
             lib_c_printf("I386-RECIPE-FAIL:%s\n",
                 mov_recipes[index].key_id);
             return 1;
         }
-        if (timing_80386_manifest_run_size_contexts(mov_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(mov_recipes[index].key_id,
                 mov_recipes[index].bytes, mov_recipes[index].byte_count)) {
             lib_c_printf("I386-SIZE-RECIPE-FAIL:%s\n",
                 mov_recipes[index].key_id);
@@ -3295,7 +3295,7 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(mov_extended_recipes) /
             sizeof(mov_extended_recipes[0]); ++index) {
-        if (timing_80386_manifest_run_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(
                 mov_extended_recipes[index].key_id,
                 mov_extended_recipes[index].bytes,
                 mov_extended_recipes[index].byte_count)) {
@@ -3303,7 +3303,7 @@ lib_i32 main(void)
                 mov_extended_recipes[index].key_id);
             return 1;
         }
-        if (index < 10u && timing_80386_manifest_run_size_contexts(
+        if (index < 10u && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(
                 mov_extended_recipes[index].key_id,
                 mov_extended_recipes[index].bytes,
                 mov_extended_recipes[index].byte_count)) {
@@ -3314,13 +3314,13 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(alu_recipes) / sizeof(alu_recipes[0]);
         ++index) {
-        if (timing_80386_manifest_run_recipe(alu_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(alu_recipes[index].key_id,
                 alu_recipes[index].bytes, sizeof(alu_recipes[index].bytes))) {
             lib_c_printf("I386-RECIPE-FAIL:%s\n",
                 alu_recipes[index].key_id);
             return 1;
         }
-        if (timing_80386_manifest_run_size_contexts(alu_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(alu_recipes[index].key_id,
                 alu_recipes[index].bytes, sizeof(alu_recipes[index].bytes))) {
             lib_c_printf("I386-SIZE-RECIPE-FAIL:%s\n",
                 alu_recipes[index].key_id);
@@ -3329,13 +3329,13 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(test_recipes) / sizeof(test_recipes[0]);
         ++index) {
-        if (timing_80386_manifest_run_recipe(test_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(test_recipes[index].key_id,
                 test_recipes[index].bytes, test_recipes[index].byte_count)) {
             lib_c_printf("I386-RECIPE-FAIL:%s\n",
                 test_recipes[index].key_id);
             return 1;
         }
-        if (timing_80386_manifest_run_size_contexts(test_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(test_recipes[index].key_id,
                 test_recipes[index].bytes, test_recipes[index].byte_count)) {
             lib_c_printf("I386-SIZE-RECIPE-FAIL:%s\n",
                 test_recipes[index].key_id);
@@ -3376,11 +3376,11 @@ lib_i32 main(void)
                 program[program_bytes++] = 1u;
                 program[program_bytes++] = 0u;
             }
-            if (timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
+            if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
                 lib_c_printf("I386-RECIPE-FAIL:%s\n", key_id);
                 return 1;
             }
-            if (timing_80386_manifest_run_size_contexts(key_id, program,
+            if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(key_id, program,
                     program_bytes)) {
                 lib_c_printf("I386-SIZE-RECIPE-FAIL:%s\n", key_id);
                 return 1;
@@ -3389,13 +3389,13 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(unary_recipes) /
             sizeof(unary_recipes[0]); ++index) {
-        if (timing_80386_manifest_run_recipe(unary_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(unary_recipes[index].key_id,
                 unary_recipes[index].bytes, unary_recipes[index].byte_count)) {
             lib_c_printf("I386-RECIPE-FAIL:%s\n",
                 unary_recipes[index].key_id);
             return 1;
         }
-        if (timing_80386_manifest_run_size_contexts(unary_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(unary_recipes[index].key_id,
                 unary_recipes[index].bytes, unary_recipes[index].byte_count)) {
             lib_c_printf("I386-SIZE-RECIPE-FAIL:%s\n",
                 unary_recipes[index].key_id);
@@ -3404,7 +3404,7 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(unary_memory_recipes) /
             sizeof(unary_memory_recipes[0]); ++index) {
-        if (timing_80386_manifest_run_recipe(
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(
                 unary_memory_recipes[index].key_id,
                 unary_memory_recipes[index].bytes,
                 sizeof(unary_memory_recipes[index].bytes))) {
@@ -3412,7 +3412,7 @@ lib_i32 main(void)
                 unary_memory_recipes[index].key_id);
             return 1;
         }
-        if (timing_80386_manifest_run_size_contexts(
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(
                 unary_memory_recipes[index].key_id,
                 unary_memory_recipes[index].bytes,
                 sizeof(unary_memory_recipes[index].bytes))) {
@@ -3423,14 +3423,14 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(multiply_recipes) /
             sizeof(multiply_recipes[0]); ++index) {
-        if (timing_80386_manifest_run_recipe(multiply_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(multiply_recipes[index].key_id,
                 multiply_recipes[index].bytes,
                 multiply_recipes[index].byte_count)) {
             lib_c_printf("I386-RECIPE-FAIL:%s\n",
                 multiply_recipes[index].key_id);
             return 1;
         }
-        if (timing_80386_manifest_run_size_contexts(
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(
                 multiply_recipes[index].key_id, multiply_recipes[index].bytes,
                 multiply_recipes[index].byte_count)) {
             lib_c_printf("I386-SIZE-RECIPE-FAIL:%s\n",
@@ -3451,7 +3451,7 @@ lib_i32 main(void)
 
             if (lib_c_snprintf(key_id, sizeof(key_id), "%s-MULTIPLIER-%s",
                     multiply_recipes[index].key_id, kinds[kind_index]) < 0 ||
-                timing_80386_manifest_run_recipe(key_id,
+                nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id,
                     multiply_recipes[index].bytes,
                     multiply_recipes[index].byte_count)) {
                 lib_c_printf("I386-MULTIPLIER-RECIPE-FAIL:%s\n",
@@ -3472,7 +3472,7 @@ lib_i32 main(void)
             divide_recipes[index].byte_count);
         if (lib_c_snprintf(key_id, sizeof(key_id), "%s-SEGMENT",
                 divide_recipes[index].key_id) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, program,
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program,
                 divide_recipes[index].byte_count + 1u)) {
             lib_c_printf("I386-SEGMENT-RECIPE-FAIL:%s\n", key_id);
             return 1;
@@ -3489,7 +3489,7 @@ lib_i32 main(void)
             bit_scan_recipes[index].byte_count);
         if (lib_c_snprintf(key_id, sizeof(key_id), "%s-SEGMENT",
                 bit_scan_recipes[index].key_id) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, program,
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program,
                 bit_scan_recipes[index].byte_count + 1u)) {
             lib_c_printf("I386-SEGMENT-RECIPE-FAIL:%s\n", key_id);
             return 1;
@@ -3505,7 +3505,7 @@ lib_i32 main(void)
             bound_recipes[index].byte_count);
         if (lib_c_snprintf(key_id, sizeof(key_id), "%s-SEGMENT",
                 bound_recipes[index].key_id) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, program,
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program,
                 bound_recipes[index].byte_count + 1u)) {
             lib_c_printf("I386-SEGMENT-RECIPE-FAIL:%s\n", key_id);
             return 1;
@@ -3513,14 +3513,14 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(divide_recipes) /
             sizeof(divide_recipes[0]); ++index) {
-        if (timing_80386_manifest_run_recipe(divide_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(divide_recipes[index].key_id,
                 divide_recipes[index].bytes,
                 divide_recipes[index].byte_count)) {
             lib_c_printf("I386-RECIPE-FAIL:%s\n",
                 divide_recipes[index].key_id);
             return 1;
         }
-        if (timing_80386_manifest_run_size_contexts(divide_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(divide_recipes[index].key_id,
                 divide_recipes[index].bytes, divide_recipes[index].byte_count)) {
             lib_c_printf("I386-SIZE-RECIPE-FAIL:%s\n",
                 divide_recipes[index].key_id);
@@ -3529,13 +3529,13 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(bound_recipes) /
             sizeof(bound_recipes[0]); ++index) {
-        if (timing_80386_manifest_run_recipe(bound_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(bound_recipes[index].key_id,
                 bound_recipes[index].bytes, bound_recipes[index].byte_count)) {
             lib_c_printf("I386-RECIPE-FAIL:%s\n",
                 bound_recipes[index].key_id);
             return 1;
         }
-        if (timing_80386_manifest_run_size_contexts(bound_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(bound_recipes[index].key_id,
                 bound_recipes[index].bytes, bound_recipes[index].byte_count)) {
             lib_c_printf("I386-SIZE-RECIPE-FAIL:%s\n",
                 bound_recipes[index].key_id);
@@ -3544,14 +3544,14 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(bit_scan_recipes) /
             sizeof(bit_scan_recipes[0]); ++index) {
-        if (timing_80386_manifest_run_recipe(bit_scan_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(bit_scan_recipes[index].key_id,
                 bit_scan_recipes[index].bytes,
                 bit_scan_recipes[index].byte_count)) {
             lib_c_printf("I386-RECIPE-FAIL:%s\n",
                 bit_scan_recipes[index].key_id);
             return 1;
         }
-        if (timing_80386_manifest_run_size_contexts(
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(
                 bit_scan_recipes[index].key_id, bit_scan_recipes[index].bytes,
                 bit_scan_recipes[index].byte_count)) {
             lib_c_printf("I386-SIZE-RECIPE-FAIL:%s\n",
@@ -3590,11 +3590,11 @@ lib_i32 main(void)
                 program[program_bytes++] = 0x10u;
             }
             if (bit_forms[form_index].immediate) program[program_bytes++] = 1u;
-            if (timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
+            if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
                 lib_c_printf("I386-RECIPE-FAIL:%s\n", key_id);
                 return 1;
             }
-            if (timing_80386_manifest_run_size_contexts(key_id, program,
+            if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(key_id, program,
                     program_bytes)) {
                 lib_c_printf("I386-SIZE-RECIPE-FAIL:%s\n", key_id);
                 return 1;
@@ -3607,7 +3607,7 @@ lib_i32 main(void)
                 if (lib_c_snprintf(key_id, sizeof(key_id), "I386-%s-%s-SEGMENT",
                         bit_operations[index].op,
                         bit_forms[form_index].form) < 0 ||
-                    timing_80386_manifest_run_recipe(key_id, segment_program,
+                    nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, segment_program,
                         program_bytes + 1u)) {
                     lib_c_printf("I386-SEGMENT-RECIPE-FAIL:%s\n",
                         key_id);
@@ -3636,11 +3636,11 @@ lib_i32 main(void)
                 double_shift_operations[index].immediate_opcode;
             program[program_bytes++] = 0xc1u;
             if (!double_shift_forms[form_index].cl_count) program[program_bytes++] = 1u;
-            if (timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
+            if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
                 lib_c_printf("I386-RECIPE-FAIL:%s\n", key_id);
                 return 1;
             }
-            if (timing_80386_manifest_run_size_contexts(key_id, program,
+            if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(key_id, program,
                     program_bytes)) {
                 lib_c_printf("I386-SIZE-RECIPE-FAIL:%s\n", key_id);
                 return 1;
@@ -3655,7 +3655,7 @@ lib_i32 main(void)
             program[program_bytes++] = 0x00u;
             program[program_bytes++] = 0x10u;
             if (!double_shift_forms[form_index].cl_count) program[program_bytes++] = 1u;
-            if (timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
+            if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
                 lib_c_printf("I386-MEMORY-RECIPE-FAIL:%s\n", key_id);
                 return 1;
             }
@@ -3673,7 +3673,7 @@ lib_i32 main(void)
             program[program_bytes++] = 0x00u;
             program[program_bytes++] = 0x10u;
             if (!double_shift_forms[form_index].cl_count) program[program_bytes++] = 1u;
-            if (timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
+            if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
                 lib_c_printf("I386-SEGMENT-RECIPE-FAIL:%s\n", key_id);
                 return 1;
             }
@@ -3681,25 +3681,25 @@ lib_i32 main(void)
     }
     for (index = 0u; index < sizeof(setcc_recipes) / sizeof(setcc_recipes[0]);
         ++index) {
-        if (timing_80386_manifest_run_recipe(setcc_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(setcc_recipes[index].key_id,
                 setcc_recipes[index].bytes, setcc_recipes[index].byte_count)) {
             lib_c_printf("I386-RECIPE-FAIL:%s\n",
                 setcc_recipes[index].key_id);
             return 1;
         }
     }
-    if (timing_80386_manifest_run_recipe("I386-HLT", hlt, sizeof(hlt))) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe("I386-HLT", hlt, sizeof(hlt))) {
         lib_c_printf("I386-RECIPE-FAIL:I386-HLT\n");
         return 1;
     }
-    if (timing_80386_manifest_run_recipe("I386-XLAT-SEGMENT",
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe("I386-XLAT-SEGMENT",
             (const lib_u8[]){ 0x26u, 0xd7u }, 2u)) {
         lib_c_printf("I386-SEGMENT-RECIPE-FAIL:I386-XLAT-SEGMENT\n");
         return 1;
     }
     for (index = 0u; index < sizeof(mov_segment_recipes) /
             sizeof(mov_segment_recipes[0]); ++index) {
-        if (timing_80386_manifest_run_recipe(mov_segment_recipes[index].key_id,
+        if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(mov_segment_recipes[index].key_id,
                 mov_segment_recipes[index].bytes,
                 mov_segment_recipes[index].byte_count)) {
             lib_c_printf("I386-SEGMENT-RECIPE-FAIL:%s\n",
@@ -3719,14 +3719,14 @@ lib_i32 main(void)
 
         if (lib_c_snprintf(key_id, sizeof(key_id), "I386-ALU-%s-MR-LOCK",
                 lock_alu_operations[index].op) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, mr_program,
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, mr_program,
                 sizeof(mr_program))) {
             lib_c_printf("I386-LOCK-RECIPE-FAIL:%s\n", key_id);
             return 1;
         }
         if (lib_c_snprintf(key_id, sizeof(key_id), "I386-ALU-%s-RMI-LOCK",
                 lock_alu_operations[index].op) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, rmi_program,
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, rmi_program,
                 sizeof(rmi_program))) {
             lib_c_printf("I386-LOCK-RECIPE-FAIL:%s\n", key_id);
             return 1;
@@ -3740,7 +3740,7 @@ lib_i32 main(void)
 
         if (lib_c_snprintf(key_id, sizeof(key_id), "I386-%s-M-LOCK",
                 lock_unary_operations[index].op) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, program, sizeof(program))) {
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, sizeof(program))) {
             lib_c_printf("I386-LOCK-RECIPE-FAIL:%s\n", key_id);
             return 1;
         }
@@ -3766,7 +3766,7 @@ lib_i32 main(void)
             multiply_recipes[index].byte_count);
         if (lib_c_snprintf(key_id, sizeof(key_id), "%s-SEGMENT",
                 multiply_recipes[index].key_id) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, program,
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program,
                 multiply_recipes[index].byte_count + 1u)) {
             lib_c_printf("I386-SEGMENT-RECIPE-FAIL:%s\n", key_id);
             return 1;
@@ -3815,7 +3815,7 @@ lib_i32 main(void)
                 program[program_bytes++] = 1u;
                 program[program_bytes++] = 0u;
             }
-            if (timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
+            if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
                 lib_c_printf("I386-SEGMENT-RECIPE-FAIL:%s\n", key_id);
                 return 1;
             }
@@ -3829,7 +3829,7 @@ lib_i32 main(void)
 
         if (lib_c_snprintf(key_id, sizeof(key_id), "I386-%s-M-SEGMENT",
                 lock_unary_operations[index].op) < 0 ||
-            timing_80386_manifest_run_recipe(key_id, program, sizeof(program))) {
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, sizeof(program))) {
             lib_c_printf("I386-SEGMENT-RECIPE-FAIL:%s\n", key_id);
             return 1;
         }
@@ -3852,11 +3852,11 @@ lib_i32 main(void)
             program[program_bytes++] = (lib_u8)(0xc0u |
                 (group2_operations[index].extension << 3u));
             if (group2_forms[form_index].has_immediate) program[program_bytes++] = 1u;
-            if (timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
+            if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
                 lib_c_printf("I386-RECIPE-FAIL:%s\n", key_id);
                 return 1;
             }
-            if (timing_80386_manifest_run_size_contexts(key_id, program,
+            if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_size_contexts(key_id, program,
                     program_bytes)) {
                 lib_c_printf("I386-SIZE-RECIPE-FAIL:%s\n", key_id);
                 return 1;
@@ -3869,7 +3869,7 @@ lib_i32 main(void)
             program[program_bytes++] = 0x00u;
             program[program_bytes++] = 0x10u;
             if (group2_forms[form_index].has_immediate) program[program_bytes++] = 1u;
-            if (timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
+            if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
                 lib_c_printf("I386-MEMORY-RECIPE-FAIL:%s\n", key_id);
                 return 1;
             }
@@ -3885,111 +3885,111 @@ lib_i32 main(void)
             program[program_bytes++] = 0x00u;
             program[program_bytes++] = 0x10u;
             if (group2_forms[form_index].has_immediate) program[program_bytes++] = 1u;
-            if (timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
+            if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_recipe(key_id, program, program_bytes)) {
                 lib_c_printf("I386-SEGMENT-RECIPE-FAIL:%s\n", key_id);
                 return 1;
             }
         }
     }
-    if (timing_80386_manifest_run_s4_base_recipes()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s4_base_recipes()) {
         lib_c_printf("I386-STRING-IO-BASE-RECIPE-FAIL\n");
         return 1;
     }
-    if (timing_80386_manifest_run_s4_context_recipes() ||
-        timing_80386_manifest_s4_count(0) != 162u ||
-        timing_80386_manifest_s4_count(1) != 162u) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s4_context_recipes() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s4_count(0) != 162u ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s4_count(1) != 162u) {
         lib_c_printf("I386-STRING-IO-CONTEXT-RECIPE-FAIL\n");
         return 1;
     }
-    if (timing_80386_manifest_run_s5_real_base_recipes()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s5_real_base_recipes()) {
         lib_c_printf("I386-REAL-CONTROL-BASE-RECIPE-FAIL\n");
         return 1;
     }
-    if (timing_80386_manifest_run_s5_branch_recipes()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s5_branch_recipes()) {
         lib_c_printf("I386-BRANCH-RECIPE-FAIL\n");
         return 1;
     }
-    if (timing_80386_manifest_run_s5_segment_recipes()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s5_segment_recipes()) {
         lib_c_printf("I386-SEGMENT-RECIPE-FAIL\n");
         return 1;
     }
-    if (timing_80386_manifest_run_s6_direct_recipes()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipes()) {
         lib_c_printf("I386-PROTECTED-DIRECT-RECIPE-FAIL\n");
         return 1;
     }
-    if (timing_80386_manifest_run_s7_arpl_recipes() ||
-        timing_80386_manifest_run_s7_lar_lsl_recipes() ||
-        timing_80386_manifest_run_s7_lsl_granularity_recipes() ||
-        timing_80386_manifest_run_s7_verify_recipes() ||
-        timing_80386_manifest_run_s7_clts_recipe() ||
-        timing_80386_manifest_run_s7_descriptor_table_recipes() ||
-        timing_80386_manifest_run_s7_smsw_recipes() ||
-        timing_80386_manifest_run_s7_control_register_recipes() ||
-        timing_80386_manifest_run_s7_debug_test_register_recipes() ||
-        timing_80386_manifest_run_s7_special_register_size_contexts() ||
-        timing_80386_manifest_run_s7_lmsw_sldt_recipes() ||
-        timing_80386_manifest_run_s7_pointer_size_recipes() ||
-        timing_80386_manifest_run_s7_lldt_recipes() ||
-        timing_80386_manifest_run_s7_ltr_recipes() ||
-        timing_80386_manifest_run_s7_str_recipes()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_arpl_recipes() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_lar_lsl_recipes() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_lsl_granularity_recipes() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_verify_recipes() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_clts_recipe() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_descriptor_table_recipes() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_smsw_recipes() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_control_register_recipes() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_debug_test_register_recipes() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_special_register_size_contexts() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_lmsw_sldt_recipes() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_pointer_size_recipes() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_lldt_recipes() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_ltr_recipes() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s7_str_recipes()) {
         lib_c_printf("I386-PROTECTED-SYSTEM-RECIPE-FAIL\n");
         return 1;
     }
-    if (timing_80386_manifest_s5_count(0) != 234u ||
-        timing_80386_manifest_s5_count(1) != 234u) {
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s5_count(0) != 234u ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s5_count(1) != 234u) {
         lib_c_printf("I386-ORDINARY-CONTROL-COVERAGE-FAIL:observed=%u:canonical=%u\n",
-            timing_80386_manifest_s5_count(1), timing_80386_manifest_s5_count(0));
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s5_count(1), nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s5_count(0));
         return 1;
     }
-    if (timing_80386_manifest_verify_esc_handoff() ||
-        timing_80386_manifest_s3_count(0) != 809u ||
-        timing_80386_manifest_observed_count() == 0u ||
-        timing_80386_manifest_write_results(
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_verify_esc_handoff() ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s3_count(0) != 809u ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_observed_count() == 0u ||
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_write_results(
             PROJECT_TEST_80386_RESULTS_PATH, 1) != 0) {
         lib_c_printf("I386-POSTCHECK-FAIL:canonical=%u:observed=%u:total=%u\n",
-            timing_80386_manifest_s3_count(0), timing_80386_manifest_s3_count(1),
-            timing_80386_manifest_observed_count());
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s3_count(0), nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s3_count(1),
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_observed_count());
         return 1;
     }
     lib_c_printf("I386-RESULT-PRODUCER:PASS:observed=%u:canonical=%u\n",
-        timing_80386_manifest_observed_count(),
-        timing_80386_manifest_expected_count());
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_observed_count(),
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_expected_count());
     lib_c_printf("I386-RESULT-CLOSURE:PASS:canonical=%u:cpu=1412:mcp=1\n",
-        timing_80386_manifest_expected_count());
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_expected_count());
     lib_c_printf("I386-NONCONTROL-COVERAGE:observed=%u:canonical=%u\n",
-        timing_80386_manifest_s3_count(1), timing_80386_manifest_s3_count(0));
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s3_count(1), nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s3_count(0));
     lib_c_printf("I386-STRING-IO-OBSERVED:%u\n",
-        timing_80386_manifest_s4_count(1));
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s4_count(1));
     lib_c_printf("I386-STRING-IO-COVERAGE:PASS:canonical=%u\n",
-        timing_80386_manifest_s4_count(0));
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s4_count(0));
     lib_c_printf("I386-STRING-IO-INPUTS:PASS\n");
     lib_c_printf("I386-ORDINARY-CONTROL-OBSERVED:%u\n",
-        timing_80386_manifest_s5_count(1));
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s5_count(1));
     lib_c_printf("I386-ORDINARY-CONTROL-COVERAGE:PASS:canonical=%u\n",
-        timing_80386_manifest_s5_count(0));
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s5_count(0));
     lib_c_printf("I386-ORDINARY-CONTROL-INPUTS:PASS\n");
     lib_c_printf("I386-PROTECTED-CONTROL-OBSERVED:%u:canonical=%u\n",
-        timing_80386_manifest_s6_count(1), timing_80386_manifest_s6_count(0));
-    if (timing_80386_manifest_s6_count(1) ==
-        timing_80386_manifest_s6_count(0)) {
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s6_count(1), nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s6_count(0));
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s6_count(1) ==
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s6_count(0)) {
         lib_c_printf("I386-PROTECTED-CONTROL-COVERAGE:PASS:canonical=%u\n",
-            timing_80386_manifest_s6_count(0));
+            nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s6_count(0));
     } else {
-        timing_80386_manifest_print_missing_s6();
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_print_missing_s6();
     }
     lib_c_printf("I386-PROTECTED-SYSTEM-OBSERVED:%u:canonical=%u\n",
-        timing_80386_manifest_s7_count(1), timing_80386_manifest_s7_count(0));
-    if (timing_80386_manifest_s7_count(1) != timing_80386_manifest_s7_count(0))
-        timing_80386_manifest_print_missing_s7();
-    if (timing_80386_manifest_s3_count(1) ==
-        timing_80386_manifest_s3_count(0)) {
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s7_count(1), nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s7_count(0));
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s7_count(1) != nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s7_count(0))
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_print_missing_s7();
+    if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s3_count(1) ==
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_s3_count(0)) {
         lib_c_printf("I386-NONCONTROL-OBSERVED:809\n");
         lib_c_printf("I386-NONCONTROL-COVERAGE:PASS:canonical=809\n");
         lib_c_printf("I386-MEMORY-INPUTS:PASS\n");
         lib_c_printf("I386-ESC-HANDOFF:PASS\n");
         lib_c_printf("X87-ESC-HANDOFF:PASS\n");
     } else {
-        timing_80386_manifest_print_missing_s3();
+        nxvm_hardware_test_board_base_qualification_timing_80386_manifest_print_missing_s3();
     }
     return 0;
 }

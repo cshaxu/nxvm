@@ -1,6 +1,6 @@
 #include "planar_parity_fixture.h"
 
-lib_i32 test_planar_parity_memory_fault(x86_core_machine *machine,
+lib_i32 nxvm_hardware_test_board_base_composition_planar_parity_memory_fault(x86_core_machine *machine,
     nxvm_hardware_board_base_state *board)
 {
     lib_u8 written = 0x5au;
@@ -16,16 +16,16 @@ lib_i32 test_planar_parity_memory_fault(x86_core_machine *machine,
     return failed;
 }
 
-static void ignored_parity_fault(void *owner, lib_u32 physical)
+static void nxvm_hardware_test_board_base_composition_ignored_parity_fault(void *owner, lib_u32 physical)
 {
     (void)owner;
     (void)physical;
 }
 
-lib_i32 test_planar_parity_memory_binding(x86_core_machine *machine,
+lib_i32 nxvm_hardware_test_board_base_composition_planar_parity_memory_binding(x86_core_machine *machine,
     const void *expected)
 {
-    const x86_core_machine_memory_parity_config probe = {1u, ignored_parity_fault};
+    const x86_core_machine_memory_parity_config probe = {1u, nxvm_hardware_test_board_base_composition_ignored_parity_fault};
     lib_u8 owner = 0u;
 
     if (expected != LIB_NULL &&
@@ -40,7 +40,7 @@ lib_i32 test_planar_parity_memory_binding(x86_core_machine *machine,
         x86_core_machine_remove_memory_device_routes(machine, &owner) != LIB_STATUS_OK;
 }
 
-lib_i32 test_planar_parity_unbound_reconfigure(void)
+lib_i32 nxvm_hardware_test_board_base_composition_planar_parity_unbound_reconfigure(void)
 {
     nxvm_hardware_board_base_config config = {0};
     x86_core_machine *machine = LIB_NULL;

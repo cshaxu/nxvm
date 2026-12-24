@@ -13,7 +13,7 @@ lib_i32 main(void)
     x86_core_machine *machine = LIB_NULL;
     x86_core_machine_attachment expected;
     lib_bool failed;
-    if (test_board_binding_create(&config, &machine, &expected) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_board_base_binding_create(&config, &machine, &expected) != LIB_STATUS_OK) return 1;
     failed = expected.context == LIB_NULL || expected.context == machine;
     x86_core_machine_destroy(machine);
     if (failed) return 1;

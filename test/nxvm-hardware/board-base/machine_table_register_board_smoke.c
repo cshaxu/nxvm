@@ -4,7 +4,7 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "pic_fixture.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
-static lib_i32 table_register_board_create(x86_core_machine **out_machine,
+static lib_i32 nxvm_hardware_test_board_base_table_register_board_create(x86_core_machine **out_machine,
     nxvm_hardware_board_base_state **out_board)
 {
     const nxvm_hardware_board_base_config config = {
@@ -26,7 +26,7 @@ static lib_i32 table_register_board_create(x86_core_machine **out_machine,
     return 1;
 }
 
-static lib_i32 table_register_board_case(const lib_u8 *opcode,
+static lib_i32 nxvm_hardware_test_board_base_table_register_board_case(const lib_u8 *opcode,
     lib_u8 opcode_bytes, lib_bool lidt)
 {
     static const lib_u16 irq_vector[] = {0x0100u, 0u};
@@ -51,7 +51,7 @@ static lib_i32 table_register_board_case(const lib_u8 *opcode,
     x86_core_machine_run_result result = {0};
     x86_core_cpu_diagnostic diagnostic = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
-    lib_i32 failed = !table_register_board_create(&machine, &board);
+    lib_i32 failed = !nxvm_hardware_test_board_base_table_register_board_create(&machine, &board);
 
     lib_memory_copy(program, opcode, opcode_bytes);
     program[opcode_bytes] = 0x90u;
@@ -70,8 +70,8 @@ static lib_i32 table_register_board_case(const lib_u8 *opcode,
             x86_core_machine_memory_write(machine, 0x0100u, &handler,
                 sizeof(handler)) != LIB_STATUS_OK;
     if (!failed) {
-        test_pic_program_vector(board->shared_pic_master, 0x20u);
-        test_pic_bind_source(&source, board->shared_pic_master,
+        nxvm_hardware_test_board_base_pic_program_vector(board->shared_pic_master, 0x20u);
+        nxvm_hardware_test_board_base_pic_bind_source(&source, board->shared_pic_master,
             board->shared_pic_slave, 0u);
         nxvm_hardware_board_base_pic_irq_source_assert(source);
         failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){2u,0u},
@@ -84,9 +84,9 @@ static lib_i32 table_register_board_case(const lib_u8 *opcode,
     if (!failed)
         failed = diagnostic.first_fault.valid || result.reason !=
             X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT || after.eip != 0x0101u ||
-            !(test_pic_read(board->shared_pic_master, 0x0bu) &
-                VPIC_ISR_IRQ(0u)) ||
-            (test_pic_read(board->shared_pic_master, 0x0au) & VPIC_IRR_IRQ(0u));
+            !(nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu) &
+                NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u)) ||
+            (nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au) & NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u));
     if (!failed && !lidt)
         failed = result.executed != 2u;
     x86_core_machine_destroy(machine);
@@ -95,7 +95,7 @@ static lib_i32 table_register_board_case(const lib_u8 *opcode,
 
 /* LTR m16 consumes a board-provided descriptor.  Keep that wiring here,
  * rather than manufacturing a GDT inside the CPU-only instruction fixture. */
-static lib_i32 table_register_board_ltr_memory(void)
+static lib_i32 nxvm_hardware_test_board_base_table_register_board_ltr_memory(void)
 {
     static const lib_u8 gdt_pointer[] = {0x27u,0u,0u,0x03u,0u,0u};
     static const lib_u8 gdt[] = {
@@ -163,7 +163,7 @@ static lib_i32 table_register_board_ltr_memory(void)
 
 /* Segment selection is board-visible execution context.  Set SS/ES through
  * guest instructions, then prove LGDT/LIDT consume the routed memory image. */
-static lib_i32 table_register_board_segment_sources(void)
+static lib_i32 nxvm_hardware_test_board_base_table_register_board_segment_sources(void)
 {
     static const lib_u8 ss_code[] = {
         0xb8u,0x40u,0,0x8eu,0xd0u,0xbdu,0x20u,0,
@@ -194,7 +194,7 @@ static lib_i32 table_register_board_segment_sources(void)
             x86_core_machine *machine = LIB_NULL;
             x86_core_machine_run_result result = {0};
             x86_core_cpu_debug_cpu_snapshot after = {0};
-            lib_i32 failed = !table_register_board_create(&machine, LIB_NULL);
+            lib_i32 failed = !nxvm_hardware_test_board_base_table_register_board_create(&machine, LIB_NULL);
 
             lib_memory_copy(program, codes[form], code_bytes[form]);
             program[form == 0u ? 10u : 8u] |= operation << 3u;
@@ -222,7 +222,7 @@ static lib_i32 table_register_board_segment_sources(void)
 
 /* A table image which crosses the DS limit must fault before either table
  * register is committed.  The #GP gate is part of the board contract. */
-static lib_i32 table_register_board_source_limit(void)
+static lib_i32 nxvm_hardware_test_board_base_table_register_board_source_limit(void)
 {
     static const lib_u8 gdt_pointer[] = {0x1fu,0,0,0x03u,0,0};
     static const lib_u8 idt_pointer[] = {0x07u,0x01u,0,0x04u,0,0};
@@ -305,7 +305,7 @@ static lib_i32 table_register_board_source_limit(void)
                     sizeof(source)) != LIB_STATUS_OK ||
                 x86_core_machine_memory_write(machine, 0x400eu, guard,
                     sizeof(guard)) != LIB_STATUS_OK ||
-                test_nxvm_machine_fixture_run_after_delivery(machine,
+                nxvm_hardware_test_board_base_composition_machine_fixture_run_after_delivery(machine,
                     (x86_core_machine_run_budget){64u,0u}, &result) != LIB_STATUS_OK ||
                 x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) !=
                     LIB_STATUS_OK ||
@@ -335,7 +335,7 @@ static lib_i32 table_register_board_source_limit(void)
 
 /* This is the complete DOS discriminator, not a helper-level assertion:
  * 80286 stores FF in SGDT's sixth byte while 80386 preserves the high byte. */
-static lib_i32 table_register_board_dos_sgdt_discriminator(void)
+static lib_i32 nxvm_hardware_test_board_base_table_register_board_dos_sgdt_discriminator(void)
 {
     static const lib_u8 code[] = {
         0x9cu,0x58u,0x25u,0,0xf0u,0x3du,0,0xf0u,0x75u,0,
@@ -398,7 +398,7 @@ static lib_i32 table_register_board_dos_sgdt_discriminator(void)
 
 /* The consumer selector is loaded by the guest after LGDT.  No test-side
  * register patch may stand in for the instruction sequence under test. */
-static lib_i32 table_register_board_lgdt_consumer(void)
+static lib_i32 nxvm_hardware_test_board_base_table_register_board_lgdt_consumer(void)
 {
     static const lib_u8 gdt_pointer[] = {0x1fu,0,0,0x03u,0,0};
     static const lib_u8 idt_pointer[] = {0x07u,0x01u,0,0x04u,0,0};
@@ -484,7 +484,7 @@ static lib_i32 table_register_board_lgdt_consumer(void)
 
 /* Establish user CPL through the real outer IRET path.  The user instruction
  * must fault through the ring-0 #GP gate; debug never manufactures CPL 3. */
-static lib_i32 table_register_board_cpl_reject(void)
+static lib_i32 nxvm_hardware_test_board_base_table_register_board_cpl_reject(void)
 {
     static const lib_u8 gdt_pointer[] = {0x2fu,0,0,0x03u,0,0};
     static const lib_u8 idt_pointer[] = {0x07u,0x01u,0,0x04u,0,0};
@@ -567,7 +567,7 @@ static lib_i32 table_register_board_cpl_reject(void)
                     sizeof(handler)) != LIB_STATUS_OK ||
                 x86_core_machine_memory_write(machine, 0x0600u, source,
                     sizeof(source)) != LIB_STATUS_OK ||
-                test_nxvm_machine_fixture_run_after_delivery(machine,
+                nxvm_hardware_test_board_base_composition_machine_fixture_run_after_delivery(machine,
                     (x86_core_machine_run_budget){64u,0u}, &result) != LIB_STATUS_OK ||
                 x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) !=
                     LIB_STATUS_OK || x86_core_machine_debug_capture_cpu_snapshot(machine,
@@ -594,16 +594,16 @@ lib_i32 main(void)
     static const lib_u8 lgdt[] = {0x0fu,0x01u,0x16u,0x00u,0x02u};
     static const lib_u8 lidt[] = {0x0fu,0x01u,0x1eu,0x00u,0x02u};
 
-    lib_i32 a = table_register_board_case(sgdt, sizeof(sgdt), LIB_FALSE);
-    lib_i32 b = table_register_board_case(sidt, sizeof(sidt), LIB_FALSE);
-    lib_i32 c = table_register_board_case(lgdt, sizeof(lgdt), LIB_FALSE);
-    lib_i32 d = table_register_board_case(lidt, sizeof(lidt), LIB_TRUE);
-    lib_i32 e = table_register_board_ltr_memory();
-    lib_i32 f = table_register_board_segment_sources();
-    lib_i32 g = table_register_board_source_limit();
-    lib_i32 h = table_register_board_dos_sgdt_discriminator();
-    lib_i32 i = table_register_board_lgdt_consumer();
-    lib_i32 j = table_register_board_cpl_reject();
+    lib_i32 a = nxvm_hardware_test_board_base_table_register_board_case(sgdt, sizeof(sgdt), LIB_FALSE);
+    lib_i32 b = nxvm_hardware_test_board_base_table_register_board_case(sidt, sizeof(sidt), LIB_FALSE);
+    lib_i32 c = nxvm_hardware_test_board_base_table_register_board_case(lgdt, sizeof(lgdt), LIB_FALSE);
+    lib_i32 d = nxvm_hardware_test_board_base_table_register_board_case(lidt, sizeof(lidt), LIB_TRUE);
+    lib_i32 e = nxvm_hardware_test_board_base_table_register_board_ltr_memory();
+    lib_i32 f = nxvm_hardware_test_board_base_table_register_board_segment_sources();
+    lib_i32 g = nxvm_hardware_test_board_base_table_register_board_source_limit();
+    lib_i32 h = nxvm_hardware_test_board_base_table_register_board_dos_sgdt_discriminator();
+    lib_i32 i = nxvm_hardware_test_board_base_table_register_board_lgdt_consumer();
+    lib_i32 j = nxvm_hardware_test_board_base_table_register_board_cpl_reject();
 
     if (!a || !b || !c || !d || !e || !f || !g || !h || !i || !j) {
         lib_c_fprintf(lib_c_stderr, "table-register board failed sgdt=%d sidt=%d lgdt=%d lidt=%d ltr=%d segments=%d limit=%d dos=%d consumer=%d cpl=%d\n",

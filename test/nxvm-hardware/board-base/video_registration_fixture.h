@@ -1,18 +1,18 @@
-#ifndef TEST_VIDEO_REGISTRATION_FIXTURE_H
-#define TEST_VIDEO_REGISTRATION_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_VIDEO_REGISTRATION_FIXTURE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_VIDEO_REGISTRATION_FIXTURE_H
 #include "nxvm-hardware/board-base/vadp_interface.h"
 
 /* Serialized test assertions at the video owner; Core remains opaque here. */
-lib_i32 test_video_registration_initialize(nxvm_hardware_board_base_vadp *adapter,
+lib_i32 nxvm_hardware_test_board_base_video_registration_initialize(nxvm_hardware_board_base_vadp *adapter,
     x86_core_machine *machine, lib_status expected);
-void test_video_registration_finalize(nxvm_hardware_board_base_vadp *adapter);
-lib_bool test_video_registration_unconfigured(const nxvm_hardware_board_base_vadp *adapter);
-lib_i32 test_video_registration_configure_rollback(nxvm_hardware_board_base_vadp *adapter,
+void nxvm_hardware_test_board_base_video_registration_finalize(nxvm_hardware_board_base_vadp *adapter);
+lib_bool nxvm_hardware_test_board_base_video_registration_unconfigured(const nxvm_hardware_board_base_vadp *adapter);
+lib_i32 nxvm_hardware_test_board_base_video_registration_configure_rollback(nxvm_hardware_board_base_vadp *adapter,
     const nxvm_hardware_board_base_display_config *config, lib_status expected);
-lib_i32 test_video_registration_initial_failure(nxvm_hardware_board_base_vadp *adapter,
+lib_i32 nxvm_hardware_test_board_base_video_registration_initial_failure(nxvm_hardware_board_base_vadp *adapter,
     x86_core_machine *machine);
-lib_i32 test_video_registration_dependency_failure(nxvm_hardware_board_base_vadp *adapter,
+lib_i32 nxvm_hardware_test_board_base_video_registration_dependency_failure(nxvm_hardware_board_base_vadp *adapter,
     const nxvm_hardware_board_base_display_config *config, lib_bool reject_memory,
     lib_size port_count);
-lib_i32 test_video_registration_routes(nxvm_hardware_board_base_vadp *adapter);
+lib_i32 nxvm_hardware_test_board_base_video_registration_routes(nxvm_hardware_board_base_vadp *adapter);
 #endif

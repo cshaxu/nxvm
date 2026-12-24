@@ -1,5 +1,5 @@
-#ifndef TEST_BOARD_QUALIFICATION_CALL_GATE_RECIPE_H
-#define TEST_BOARD_QUALIFICATION_CALL_GATE_RECIPE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_RECIPE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_RECIPE_H
 #include "lib/types/memory_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
@@ -7,18 +7,18 @@
 
 /* Finite guest descriptor/program setup for the manual-ledger recipes.
  * These public-only inputs do not include another package's unit program. */
-#define CALL_GATE_GDT_POINTER 0x0100u
-#define CALL_GATE_GDT_BASE 0x0300u
-#define CALL_GATE_TSS_BASE 0x0600u
-#define CALL_GATE_KERNEL_BASE 0x2000u
-#define CALL_GATE_USER_CODE_BASE 0x4000u
-#define CALL_GATE_USER_DATA_BASE 0x5000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_GDT_POINTER 0x0100u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_GDT_BASE 0x0300u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_TSS_BASE 0x0600u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_KERNEL_BASE 0x2000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_USER_CODE_BASE 0x4000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_USER_DATA_BASE 0x5000u
 
-typedef struct call_gate_machine {
+typedef struct nxvm_hardware_test_board_base_qualification_call_gate_machine {
     x86_core_machine *machine;
-} call_gate_machine;
+} nxvm_hardware_test_board_base_qualification_call_gate_machine;
 
-static lib_i32 call_gate_prepare(call_gate_machine *state)
+static lib_i32 nxvm_hardware_test_board_base_qualification_call_gate_prepare(nxvm_hardware_test_board_base_qualification_call_gate_machine *state)
 {
     const x86_core_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -46,14 +46,14 @@ static lib_i32 call_gate_prepare(call_gate_machine *state)
     return 1;
 }
 
-static lib_i32 call_gate_write(call_gate_machine *machine, lib_u32 address,
+static lib_i32 nxvm_hardware_test_board_base_qualification_call_gate_write(nxvm_hardware_test_board_base_qualification_call_gate_machine *machine, lib_u32 address,
     const lib_u8 *bytes, lib_size count)
 {
     return x86_core_machine_memory_write(machine->machine, address, bytes, count) ==
         LIB_STATUS_OK;
 }
 
-static lib_i32 call_gate_install(call_gate_machine *state)
+static lib_i32 nxvm_hardware_test_board_base_qualification_call_gate_install(nxvm_hardware_test_board_base_qualification_call_gate_machine *state)
 {
     static const lib_u8 gdt_pointer[] = {
         0x37u,0x00u,0x00u,0x03u,0x00u,0x00u
@@ -94,19 +94,19 @@ static lib_i32 call_gate_install(call_gate_machine *state)
     const lib_u16 sp0 = 0x9000u;
     const lib_u16 ss0 = 0x0010u;
 
-    return call_gate_write(state, CALL_GATE_GDT_POINTER, gdt_pointer,
+    return nxvm_hardware_test_board_base_qualification_call_gate_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_GDT_POINTER, gdt_pointer,
             sizeof(gdt_pointer)) &&
-        call_gate_write(state, CALL_GATE_GDT_BASE, gdt, sizeof(gdt)) &&
-        call_gate_write(state, CALL_GATE_TSS_BASE + 2u, (const lib_u8 *)&sp0,
+        nxvm_hardware_test_board_base_qualification_call_gate_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_GDT_BASE, gdt, sizeof(gdt)) &&
+        nxvm_hardware_test_board_base_qualification_call_gate_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_TSS_BASE + 2u, (const lib_u8 *)&sp0,
             sizeof(sp0)) &&
-        call_gate_write(state, CALL_GATE_TSS_BASE + 4u, (const lib_u8 *)&ss0,
+        nxvm_hardware_test_board_base_qualification_call_gate_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_TSS_BASE + 4u, (const lib_u8 *)&ss0,
             sizeof(ss0)) &&
-        call_gate_write(state, 0u, real_code, sizeof(real_code)) &&
-        call_gate_write(state, CALL_GATE_KERNEL_BASE, kernel_code,
+        nxvm_hardware_test_board_base_qualification_call_gate_write(state, 0u, real_code, sizeof(real_code)) &&
+        nxvm_hardware_test_board_base_qualification_call_gate_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_KERNEL_BASE, kernel_code,
             sizeof(kernel_code)) &&
-        call_gate_write(state, CALL_GATE_KERNEL_BASE + 0x100u, gate_target,
+        nxvm_hardware_test_board_base_qualification_call_gate_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_KERNEL_BASE + 0x100u, gate_target,
             sizeof(gate_target)) &&
-        call_gate_write(state, CALL_GATE_USER_CODE_BASE, user_code,
+        nxvm_hardware_test_board_base_qualification_call_gate_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_USER_CODE_BASE, user_code,
             sizeof(user_code));
 }
 #endif

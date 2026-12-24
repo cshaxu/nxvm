@@ -2,16 +2,16 @@
 #include "bus_fixture_interface.h"
 #include "../board_binding_fixture_interface.h"
 
-lib_i32 test_plan_board_device_failures(const nxvm_hardware_board_base_config *configuration)
+lib_i32 nxvm_hardware_test_board_base_composition_plan_board_device_failures(const nxvm_hardware_board_base_config *configuration)
 {
     lib_i32 failed = 0;
 
     for (lib_u32 dependency = 1u; dependency <= 3u; ++dependency)
-        failed |= test_board_device_failure(configuration, dependency);
+        failed |= nxvm_hardware_test_board_base_device_failure(configuration, dependency);
     return failed;
 }
 
-lib_i32 test_plan_core_xt_routes(x86_core_machine *machine, lib_bool after_reset)
+lib_i32 nxvm_hardware_test_board_base_composition_plan_core_xt_routes(x86_core_machine *machine, lib_bool after_reset)
 {
     if (after_reset) {
         lib_u32 value = 0u;
@@ -33,13 +33,13 @@ lib_i32 test_plan_core_xt_routes(x86_core_machine *machine, lib_bool after_reset
     /* Public construction conflicts prove routing before reset. A probe of an
      * unused endpoint is revoked immediately; no existing route is removed. */
     for (lib_size index = 0u; index < sizeof(routes) / sizeof(routes[0]); ++index) {
-        failed |= test_nxvm_machine_fixture_expect_port(machine, routes[index].port,
+        failed |= nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, routes[index].port,
             routes[index].write, routes[index].installed);
     }
     return failed;
 }
 
-lib_i32 test_plan_core_pit_deadline(x86_core_machine *machine,
+lib_i32 nxvm_hardware_test_board_base_composition_plan_core_pit_deadline(x86_core_machine *machine,
     nxvm_hardware_board_base_state *board)
 {
     x86_core_machine_time_observation observation;
@@ -68,7 +68,7 @@ lib_i32 test_plan_core_pit_deadline(x86_core_machine *machine,
     return failed;
 }
 
-lib_i32 test_plan_core_dma_deadline(x86_core_machine *machine,
+lib_i32 nxvm_hardware_test_board_base_composition_plan_core_dma_deadline(x86_core_machine *machine,
     nxvm_hardware_board_base_dma_bus *dma, const nxvm_hardware_board_base_dma_request_binding *binding)
 {
     x86_core_machine_time_observation observation;

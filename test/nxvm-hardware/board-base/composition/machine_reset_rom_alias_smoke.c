@@ -5,7 +5,7 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "../absent_memory_fixture.h"
 
-static lib_status reset_rom_configure(void *opaque,
+static lib_status nxvm_hardware_test_board_base_composition_reset_rom_configure(void *opaque,
     x86_core_machine_firmware_context *firmware)
 {
     static const lib_u8 halt[] = {0xf4u};
@@ -22,7 +22,7 @@ static lib_status reset_rom_configure(void *opaque,
         reset_jump, sizeof(reset_jump));
 }
 
-static lib_status reset_rom_reset(void *opaque,
+static lib_status nxvm_hardware_test_board_base_composition_reset_rom_reset(void *opaque,
     x86_core_machine_firmware_context *firmware)
 {
     (void)opaque;
@@ -30,11 +30,11 @@ static lib_status reset_rom_reset(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static const x86_core_machine_firmware_provider reset_rom_provider = {
-    reset_rom_configure, reset_rom_reset, LIB_NULL
+static const x86_core_machine_firmware_provider nxvm_hardware_test_board_base_composition_reset_rom_provider = {
+    nxvm_hardware_test_board_base_composition_reset_rom_configure, nxvm_hardware_test_board_base_composition_reset_rom_reset, LIB_NULL
 };
 
-static lib_i32 reset_rom_run(x86_core_cpu_profile profile)
+static lib_i32 nxvm_hardware_test_board_base_composition_reset_rom_run(x86_core_cpu_profile profile)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = 0x00100000u,
@@ -56,7 +56,7 @@ static lib_i32 reset_rom_run(x86_core_cpu_profile profile)
     failed |= !failed && nxvm_hardware_board_base_configure_absent_memory(board,
         &absent_memory) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_bind_firmware_provider(machine,
-        &reset_rom_provider, LIB_NULL) != LIB_STATUS_OK;
+        &nxvm_hardware_test_board_base_composition_reset_rom_provider, LIB_NULL) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_freeze_execution_providers(machine) !=
         LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_reset(machine) != LIB_STATUS_OK;
@@ -75,7 +75,7 @@ static lib_i32 reset_rom_run(x86_core_cpu_profile profile)
     return failed;
 }
 
-static lib_i32 absent_fallback_run(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_absent_fallback_run(void)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -92,13 +92,13 @@ static lib_i32 absent_fallback_run(void)
     lib_i32 failed = 0;
 
     if (nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK) return 1;
-    failed |= test_board_absent_memory_registration_failure(board, &absent,
+    failed |= nxvm_hardware_test_board_base_absent_memory_registration_failure(board, &absent,
         &attempts) != LIB_STATUS_NO_MEMORY || attempts != 1u ||
-        test_board_absent_memory_is_configured(board) ||
+        nxvm_hardware_test_board_base_absent_memory_is_configured(board) ||
         x86_core_machine_memory_inspect(machine, absent.physical_start,
             &byte, 1u) != LIB_STATUS_OK || byte != 0u;
     failed |= nxvm_hardware_board_base_configure_absent_memory(board, &absent) !=
-        LIB_STATUS_OK || !test_board_absent_memory_is_configured(board);
+        LIB_STATUS_OK || !nxvm_hardware_test_board_base_absent_memory_is_configured(board);
     failed |= x86_core_machine_register_immutable_rom_mapping(machine,
         absent.physical_start, &rom_byte, 1u) != LIB_STATUS_OK;
     failed |= x86_core_machine_memory_inspect(machine,
@@ -112,7 +112,7 @@ static lib_i32 absent_fallback_run(void)
     return failed;
 }
 
-static lib_status policy_configure(void *opaque,
+static lib_status nxvm_hardware_test_board_base_composition_policy_configure(void *opaque,
     x86_core_machine_firmware_context *firmware)
 {
     static const lib_u8 source[16] = {0xeau};
@@ -129,14 +129,14 @@ static lib_status policy_configure(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static lib_i32 reset_rom_policy(lib_u32 mode)
+static lib_i32 nxvm_hardware_test_board_base_composition_reset_rom_policy(lib_u32 mode)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386
     };
     const x86_core_machine_firmware_provider provider = {
-        policy_configure, reset_rom_reset, LIB_NULL
+        nxvm_hardware_test_board_base_composition_policy_configure, nxvm_hardware_test_board_base_composition_reset_rom_reset, LIB_NULL
     };
     x86_core_machine *machine = LIB_NULL;
     lib_i32 failed = 1;
@@ -162,7 +162,7 @@ done:
     return failed;
 }
 
-static lib_i32 reset_alias_without_rom(x86_core_cpu_profile profile)
+static lib_i32 nxvm_hardware_test_board_base_composition_reset_alias_without_rom(x86_core_cpu_profile profile)
 {
     static const lib_u8 halt[] = { 0xf4u };
     const nxvm_hardware_board_base_config config = {
@@ -190,13 +190,13 @@ static lib_i32 reset_alias_without_rom(x86_core_cpu_profile profile)
 lib_i32 main(void)
 {
     for (lib_u32 mode = 0u; mode < 4u; ++mode) {
-        if (reset_rom_policy(mode)) return 1;
+        if (nxvm_hardware_test_board_base_composition_reset_rom_policy(mode)) return 1;
     }
-    if (reset_rom_run(X86_CORE_CPU_PROFILE_80286) ||
-        reset_rom_run(X86_CORE_CPU_PROFILE_80386) ||
-        reset_rom_run(X86_CORE_CPU_PROFILE_80486SX) ||
-        absent_fallback_run() || reset_alias_without_rom(X86_CORE_CPU_PROFILE_80386) ||
-        reset_alias_without_rom(X86_CORE_CPU_PROFILE_80486SX)) return 1;
+    if (nxvm_hardware_test_board_base_composition_reset_rom_run(X86_CORE_CPU_PROFILE_80286) ||
+        nxvm_hardware_test_board_base_composition_reset_rom_run(X86_CORE_CPU_PROFILE_80386) ||
+        nxvm_hardware_test_board_base_composition_reset_rom_run(X86_CORE_CPU_PROFILE_80486SX) ||
+        nxvm_hardware_test_board_base_composition_absent_fallback_run() || nxvm_hardware_test_board_base_composition_reset_alias_without_rom(X86_CORE_CPU_PROFILE_80386) ||
+        nxvm_hardware_test_board_base_composition_reset_alias_without_rom(X86_CORE_CPU_PROFILE_80486SX)) return 1;
     lib_c_printf("%s\n", "RESET-ROM-ALIAS:OK");
     return 0;
 }

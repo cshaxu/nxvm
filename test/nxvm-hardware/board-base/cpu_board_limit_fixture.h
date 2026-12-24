@@ -1,11 +1,11 @@
-#ifndef TEST_CPU_BOARD_LIMIT_FIXTURE_H
-#define TEST_CPU_BOARD_LIMIT_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_CPU_BOARD_LIMIT_FIXTURE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_CPU_BOARD_LIMIT_FIXTURE_H
 
 #include "board_board_fixture_interface.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 
 /* Board-owned descriptor loading and fault delivery, not a CPU cache edit. */
-static lib_i32 test_cpu_board_limit_prepare_exact(x86_core_machine **out_machine,
+static lib_i32 nxvm_hardware_test_board_base_cpu_board_limit_prepare_exact(x86_core_machine **out_machine,
     const lib_u8 *code, lib_size bytes, lib_bool writable, lib_u16 ds_limit)
 {
     const nxvm_hardware_board_base_config config = {
@@ -60,11 +60,11 @@ static lib_i32 test_cpu_board_limit_prepare_exact(x86_core_machine **out_machine
     return 1;
 }
 
-static inline lib_i32 test_cpu_board_limit_prepare(x86_core_machine **out_machine,
+static inline lib_i32 nxvm_hardware_test_board_base_cpu_board_limit_prepare(x86_core_machine **out_machine,
     const lib_u8 *code, lib_size bytes, lib_bool writable,
     lib_bool out_of_limit)
 {
-    return test_cpu_board_limit_prepare_exact(out_machine, code, bytes,
+    return nxvm_hardware_test_board_base_cpu_board_limit_prepare_exact(out_machine, code, bytes,
         writable, out_of_limit ? 0x000fu : 0xffffu);
 }
 

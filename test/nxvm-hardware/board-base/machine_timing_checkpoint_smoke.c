@@ -3,9 +3,9 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "board_board_fixture_interface.h"
 
-#define CHECKPOINTS 16u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_CHECKPOINTS 16u
 
-static lib_i32 timing_checkpoint_run(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_timing_checkpoint_run(x86_core_machine *machine,
     const lib_u8 *program, lib_u8 *statuses)
 {
     x86_core_machine_run_budget budget = { 1u, 0u };
@@ -13,12 +13,12 @@ static lib_i32 timing_checkpoint_run(x86_core_machine *machine,
     lib_u32 index;
 
     if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0xfffffff0u, program, CHECKPOINTS) !=
+        x86_core_machine_memory_write(machine, 0xfffffff0u, program, NXVM_HARDWARE_TEST_BOARD_BASE_CHECKPOINTS) !=
             LIB_STATUS_OK) {
         lib_c_fprintf(lib_c_stderr, "setup failed\n");
         return 1;
     }
-    for (index = 0u; index < CHECKPOINTS; ++index) {
+    for (index = 0u; index < NXVM_HARDWARE_TEST_BOARD_BASE_CHECKPOINTS; ++index) {
         lib_u64 ticks = 3u;
         lib_u64 elapsed = (lib_u64)(index + 1u) * 3u;
 
@@ -32,7 +32,7 @@ static lib_i32 timing_checkpoint_run(x86_core_machine *machine,
                 (unsigned long long)result.elapsed_ticks);
             return 1;
         }
-        statuses[index] = test_nxvm_machine_fixture_read_port(machine, 0x03dau);
+        statuses[index] = nxvm_hardware_test_board_base_composition_machine_fixture_read_port(machine, 0x03dau);
     }
     return 0;
 }
@@ -41,19 +41,19 @@ lib_i32 main(void)
 {
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_config config = { 0 };
-    lib_u8 program[CHECKPOINTS];
-    lib_u8 first[CHECKPOINTS];
-    lib_u8 second[CHECKPOINTS];
+    lib_u8 program[NXVM_HARDWARE_TEST_BOARD_BASE_CHECKPOINTS];
+    lib_u8 first[NXVM_HARDWARE_TEST_BOARD_BASE_CHECKPOINTS];
+    lib_u8 second[NXVM_HARDWARE_TEST_BOARD_BASE_CHECKPOINTS];
     lib_i32 failed = 0;
 
     config.cpu_profile = X86_CORE_CPU_PROFILE_80286;
     lib_memory_set(program, 0x90, sizeof(program));
     failed |= nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
-    failed |= test_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
-        0x000ffff0u, CHECKPOINTS) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
+        0x000ffff0u, NXVM_HARDWARE_TEST_BOARD_BASE_CHECKPOINTS) != LIB_STATUS_OK;
     failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
-    failed |= timing_checkpoint_run(machine, program, first);
-    failed |= timing_checkpoint_run(machine, program, second);
+    failed |= nxvm_hardware_test_board_base_timing_checkpoint_run(machine, program, first);
+    failed |= nxvm_hardware_test_board_base_timing_checkpoint_run(machine, program, second);
     failed |= lib_memory_compare(first, second, sizeof(first)) != 0;
 
     if (failed) {

@@ -1,10 +1,10 @@
-#ifndef TEST_BOARD_EXCEPTION_FIXTURE_H
-#define TEST_BOARD_EXCEPTION_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_EXCEPTION_FIXTURE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_EXCEPTION_FIXTURE_H
 #include "x86-core-base/machine/memory_interface.h"
 
 /* Board negative cases deliberately deny the real IVT fetch; they do not
  * borrow the shared execution package's test implementation. */
-static inline lib_status test_board_exception_read(void *owner, lib_u32 physical,
+static inline lib_status nxvm_hardware_test_board_base_composition_exception_read(void *owner, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
     (void)owner;
@@ -15,7 +15,7 @@ static inline lib_status test_board_exception_read(void *owner, lib_u32 physical
     return LIB_STATUS_IO_ERROR;
 }
 
-static inline lib_status test_board_exception_write(void *owner, lib_u32 physical,
+static inline lib_status nxvm_hardware_test_board_base_composition_exception_write(void *owner, lib_u32 physical,
     lib_uptr source, lib_uptr bytes)
 {
     (void)owner;
@@ -25,7 +25,7 @@ static inline lib_status test_board_exception_write(void *owner, lib_u32 physica
     return LIB_STATUS_IO_ERROR;
 }
 
-static inline lib_status test_board_exception_query(void *owner, lib_u32 physical,
+static inline lib_status nxvm_hardware_test_board_base_composition_exception_query(void *owner, lib_u32 physical,
     lib_uptr bytes, x86_core_machine_memory_access access)
 {
     (void)owner;
@@ -35,13 +35,13 @@ static inline lib_status test_board_exception_query(void *owner, lib_u32 physica
     return LIB_STATUS_OK;
 }
 
-static inline lib_status test_board_exception_block_vector(x86_core_machine *machine,
+static inline lib_status nxvm_hardware_test_board_base_composition_exception_block_vector(x86_core_machine *machine,
     lib_u8 vector, void *owner)
 {
     const x86_core_machine_memory_device_route route = {
         .physical_start = (lib_u32)vector * 4u, .bytes = 4u,
-        .callbacks = {test_board_exception_read, test_board_exception_write,
-            test_board_exception_query},
+        .callbacks = {nxvm_hardware_test_board_base_composition_exception_read, nxvm_hardware_test_board_base_composition_exception_write,
+            nxvm_hardware_test_board_base_composition_exception_query},
         .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY,
         .failure = LIB_NULL
     };

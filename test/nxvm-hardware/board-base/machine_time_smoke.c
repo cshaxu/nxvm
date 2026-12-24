@@ -5,7 +5,7 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "board_board_fixture_interface.h"
 
-static lib_i32 machine_time_rejects(const nxvm_hardware_board_base_config *config)
+static lib_i32 nxvm_hardware_test_board_base_machine_time_rejects(const nxvm_hardware_board_base_config *config)
 {
     /* This non-owned sentinel proves that rejection clears the output. */
     x86_core_machine *sentinel = (x86_core_machine *)config;
@@ -36,23 +36,23 @@ lib_i32 main(void)
     {
         nxvm_hardware_board_base_config invalid = config;
         invalid.time_axis.ticks_per_second = 0u;
-        if (machine_time_rejects(&invalid)) goto done;
+        if (nxvm_hardware_test_board_base_machine_time_rejects(&invalid)) goto done;
         invalid = config;
         invalid.time_axis.kind = (x86_core_machine_time_axis_kind)3;
-        if (machine_time_rejects(&invalid)) goto done;
+        if (nxvm_hardware_test_board_base_machine_time_rejects(&invalid)) goto done;
         invalid = config;
         invalid.time_axis = (x86_core_machine_time_axis) {
             X86_CORE_MACHINE_TIME_AXIS_UNQUALIFIED, 0u };
         invalid.retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL;
-        if (machine_time_rejects(&invalid)) goto done;
+        if (nxvm_hardware_test_board_base_machine_time_rejects(&invalid)) goto done;
         invalid = config;
         invalid.time_axis = (x86_core_machine_time_axis) {
             X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 8000000u };
         invalid.retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL;
-        if (machine_time_rejects(&invalid)) goto done;
+        if (nxvm_hardware_test_board_base_machine_time_rejects(&invalid)) goto done;
     }
     if (nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
-        machine == LIB_NULL || test_nxvm_machine_fixture_register_reset_mapping(machine,
+        machine == LIB_NULL || nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
         0xfffffff0u, 0x000ffff0u, 16u) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||

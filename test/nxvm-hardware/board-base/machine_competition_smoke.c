@@ -9,33 +9,33 @@
 #include "x86-core-base/machine/trace_interface.h"
 #include "board_board_fixture_interface.h"
 
-typedef struct competition_probe {
+typedef struct nxvm_hardware_test_board_base_competition_probe {
     x86_core_machine_trace_event events[256];
     lib_u32 count;
-} competition_probe;
+} nxvm_hardware_test_board_base_competition_probe;
 
-typedef struct competition_dma_source {
+typedef struct nxvm_hardware_test_board_base_competition_dma_source {
     lib_u8 value;
-} competition_dma_source;
+} nxvm_hardware_test_board_base_competition_dma_source;
 
-static void competition_trace(void *opaque,
+static void nxvm_hardware_test_board_base_competition_trace(void *opaque,
     const x86_core_machine_trace_event *event)
 {
-    competition_probe *probe = (competition_probe *)opaque;
+    nxvm_hardware_test_board_base_competition_probe *probe = (nxvm_hardware_test_board_base_competition_probe *)opaque;
 
     if (probe != LIB_NULL && probe->count < 256u) {
         probe->events[probe->count++] = *event;
     }
 }
 
-static void competition_dma_read(void *opaque, nxvm_hardware_board_base_latch *latch)
+static void nxvm_hardware_test_board_base_competition_dma_read(void *opaque, nxvm_hardware_board_base_latch *latch)
 {
-    competition_dma_source *source = (competition_dma_source *)opaque;
+    nxvm_hardware_test_board_base_competition_dma_source *source = (nxvm_hardware_test_board_base_competition_dma_source *)opaque;
 
     if (source != LIB_NULL && latch != LIB_NULL) latch->data.byte = source->value;
 }
 
-static lib_i32 competition_find_event(const competition_probe *probe,
+static lib_i32 nxvm_hardware_test_board_base_competition_find_event(const nxvm_hardware_test_board_base_competition_probe *probe,
     lib_u32 type, lib_u32 *out_index)
 {
     lib_u32 index;
@@ -50,7 +50,7 @@ static lib_i32 competition_find_event(const competition_probe *probe,
     return 0;
 }
 
-static lib_i32 competition_find_transaction(const competition_probe *probe,
+static lib_i32 nxvm_hardware_test_board_base_competition_find_transaction(const nxvm_hardware_test_board_base_competition_probe *probe,
     lib_u32 phase, x86_core_machine_transaction_owner owner,
     x86_core_machine_transaction_kind kind, lib_u32 *out_index)
 {
@@ -69,28 +69,28 @@ static lib_i32 competition_find_transaction(const competition_probe *probe,
     return 0;
 }
 
-static void competition_program_dma_channel2(x86_core_machine *machine)
+static void nxvm_hardware_test_board_base_competition_program_dma_channel2(x86_core_machine *machine)
 {
-    test_nxvm_machine_fixture_write_port(machine, 0x000cu, 0u);
-    test_nxvm_machine_fixture_write_port(machine, 0x0004u, 0x34u);
-    test_nxvm_machine_fixture_write_port(machine, 0x0004u, 0x12u);
-    test_nxvm_machine_fixture_write_port(machine, 0x0005u, 0u);
-    test_nxvm_machine_fixture_write_port(machine, 0x0005u, 0u);
-    test_nxvm_machine_fixture_write_port(machine, 0x0081u, 1u);
-    test_nxvm_machine_fixture_write_port(machine, 0x000bu, 0x46u);
-    test_nxvm_machine_fixture_write_port(machine, 0x000au, 0x02u);
-    test_nxvm_machine_fixture_write_port(machine, 0x00d4u, 0u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(machine, 0x000cu, 0u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(machine, 0x0004u, 0x34u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(machine, 0x0004u, 0x12u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(machine, 0x0005u, 0u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(machine, 0x0005u, 0u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(machine, 0x0081u, 1u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(machine, 0x000bu, 0x46u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(machine, 0x000au, 0x02u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(machine, 0x00d4u, 0u);
 }
 
-static lib_i32 competition_dma_wait_contract(void)
+static lib_i32 nxvm_hardware_test_board_base_competition_dma_wait_contract(void)
 {
     static const nxvm_hardware_board_base_dma_channel_provider provider = {
-        competition_dma_read, LIB_NULL, LIB_NULL };
+        nxvm_hardware_test_board_base_competition_dma_read, LIB_NULL, LIB_NULL };
     nxvm_hardware_board_base_config config = {0};
     nxvm_hardware_board_base_dma_request_binding binding = {0};
-    competition_dma_source source = {0xa5u};
-    competition_probe probe = {{{0}}, 0u};
-    const x86_core_machine_trace_provider trace = {competition_trace, &probe};
+    nxvm_hardware_test_board_base_competition_dma_source source = {0xa5u};
+    nxvm_hardware_test_board_base_competition_probe probe = {{{0}}, 0u};
+    const x86_core_machine_trace_provider trace = {nxvm_hardware_test_board_base_competition_trace, &probe};
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_u8 value = 0u;
@@ -104,15 +104,15 @@ static lib_i32 competition_dma_wait_contract(void)
     config.transaction_contract.dma_cycle_bus_ready_gate_enabled = LIB_TRUE;
     config.l1_compatibility_policy = X86_CORE_MACHINE_L1_COMPATIBILITY_BOUNDED_PROGRESS;
     failed = failed || nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
-    failed = failed || test_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
+    failed = failed || nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
         0x000ffff0u, 16u) != LIB_STATUS_OK;
-    failed = failed || test_board_dma_bind_channel(board, 2u,
+    failed = failed || nxvm_hardware_test_board_base_support_dma_bind_channel(board, 2u,
         &provider, &source, &binding) != LIB_STATUS_OK;
     failed = failed || x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed = failed || x86_core_machine_reset(machine) != LIB_STATUS_OK;
     failed = failed || x86_core_machine_memory_write(machine, 0x11234u, &value, 1u) != LIB_STATUS_OK;
-    if (!failed) competition_program_dma_channel2(machine);
-    if (!failed) test_board_dma_request_assert(board, &binding);
+    if (!failed) nxvm_hardware_test_board_base_competition_program_dma_channel2(machine);
+    if (!failed) nxvm_hardware_test_board_base_support_dma_request_assert(board, &binding);
     failed = failed || x86_core_machine_set_dma_bus_ready(machine, 0) != LIB_STATUS_OK;
     failed = failed || x86_core_machine_advance_l1_compatibility(machine, &advanced) != LIB_STATUS_OK ||
         !advanced;
@@ -123,7 +123,7 @@ static lib_i32 competition_dma_wait_contract(void)
         x86_core_machine_set_trace_provider(machine, &trace) != LIB_STATUS_OK ||
         x86_core_machine_advance_l1_compatibility(machine, &advanced) != LIB_STATUS_OK || !advanced;
     failed = failed || x86_core_machine_memory_read(machine, 0x11234u, &value, 1u) != LIB_STATUS_OK ||
-        value != 0xa5u || !competition_find_transaction(&probe,
+        value != 0xa5u || !nxvm_hardware_test_board_base_competition_find_transaction(&probe,
             X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT, X86_CORE_MACHINE_TRANSACTION_OWNER_DMA,
             X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, &dma_commit) ||
         probe.events[dma_commit].elapsed_ticks <= ready_tick + 1u ||
@@ -132,7 +132,7 @@ static lib_i32 competition_dma_wait_contract(void)
     x86_core_machine_destroy(machine);
     return !failed;
 }
-static lib_i32 competition_at_refresh_contract(void)
+static lib_i32 nxvm_hardware_test_board_base_competition_at_refresh_contract(void)
 {
     const nxvm_hardware_board_base_dma_wiring wiring = {
         .fdc_channel = NXVM_HARDWARE_BOARD_BASE_DMA_FDC_CHANNEL_UNBOUND,
@@ -144,13 +144,13 @@ static lib_i32 competition_at_refresh_contract(void)
         .refresh_status_source = NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1
     };
     static const nxvm_hardware_board_base_dma_channel_provider provider = {
-        competition_dma_read, LIB_NULL, LIB_NULL };
+        nxvm_hardware_test_board_base_competition_dma_read, LIB_NULL, LIB_NULL };
     nxvm_hardware_board_base_config config = {0};
     nxvm_hardware_board_base_dma_request_binding binding = {0};
     nxvm_hardware_board_base_dma_request_binding fdc_request = {0};
-    competition_dma_source source = {0xa5u};
-    competition_probe probe = {{{0}}, 0u};
-    const x86_core_machine_trace_provider trace = {competition_trace, &probe};
+    nxvm_hardware_test_board_base_competition_dma_source source = {0xa5u};
+    nxvm_hardware_test_board_base_competition_probe probe = {{{0}}, 0u};
+    const x86_core_machine_trace_provider trace = {nxvm_hardware_test_board_base_competition_trace, &probe};
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_u32 refresh_begin = 0u;
@@ -167,9 +167,9 @@ static lib_i32 competition_at_refresh_contract(void)
     failed = nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_configure_planar_parity(board, &port_b) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_configure_dma(board, &wiring, &fdc_request) != LIB_STATUS_OK ||
-        test_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
+        nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
             0x000ffff0u, 16u) != LIB_STATUS_OK ||
-        test_board_dma_bind_channel(board, 2u, &provider, &source, &binding) != LIB_STATUS_OK ||
+        nxvm_hardware_test_board_base_support_dma_bind_channel(board, 2u, &provider, &source, &binding) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_run(machine, (x86_core_machine_run_budget){0u, 8u}, &result) != LIB_STATUS_OK ||
@@ -180,38 +180,38 @@ static lib_i32 competition_at_refresh_contract(void)
         x86_core_machine_bus_write(machine, 0x0041u, 0u) != LIB_STATUS_OK;
     if (!failed) x86_pit_advance(board->shared_pit, 2u);
     failed = failed || x86_core_machine_set_trace_provider(machine, &trace) != LIB_STATUS_OK;
-    if (!failed) competition_program_dma_channel2(machine);
-    if (!failed) test_board_dma_request_assert(board, &binding);
+    if (!failed) nxvm_hardware_test_board_base_competition_program_dma_channel2(machine);
+    if (!failed) nxvm_hardware_test_board_base_support_dma_request_assert(board, &binding);
     failed = failed || x86_core_machine_run(machine,
         (x86_core_machine_run_budget){0u, 7u}, &result) != LIB_STATUS_OK ||
         result.executed != 0u || result.ticks != 7u ||
         x86_core_machine_memory_read(machine, 0x11234u, &value, 1u) != LIB_STATUS_OK || value != 0u ||
-        competition_find_transaction(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN,
+        nxvm_hardware_test_board_base_competition_find_transaction(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN,
             X86_CORE_MACHINE_TRANSACTION_OWNER_DMA,
             X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, &dma_begin) ||
-        competition_find_transaction(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT,
+        nxvm_hardware_test_board_base_competition_find_transaction(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT,
             X86_CORE_MACHINE_TRANSACTION_OWNER_REFRESH,
             X86_CORE_MACHINE_TRANSACTION_REFRESH_MEMORY_CYCLE, &refresh_commit) ||
         x86_core_machine_run(machine, (x86_core_machine_run_budget){0u, 1u}, &result) != LIB_STATUS_OK ||
         result.executed != 0u || result.ticks != 1u ||
         x86_core_machine_memory_read(machine, 0x11234u, &value, 1u) != LIB_STATUS_OK || value != 0u ||
-        !competition_find_transaction(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN,
+        !nxvm_hardware_test_board_base_competition_find_transaction(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN,
             X86_CORE_MACHINE_TRANSACTION_OWNER_REFRESH,
             X86_CORE_MACHINE_TRANSACTION_REFRESH_MEMORY_CYCLE, &refresh_begin) ||
-        !competition_find_transaction(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT,
+        !nxvm_hardware_test_board_base_competition_find_transaction(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT,
             X86_CORE_MACHINE_TRANSACTION_OWNER_REFRESH,
             X86_CORE_MACHINE_TRANSACTION_REFRESH_MEMORY_CYCLE, &refresh_commit) ||
         probe.events[refresh_commit].elapsed_ticks -
             probe.events[refresh_begin].elapsed_ticks != 8u ||
         x86_core_machine_advance_l1_compatibility(machine, &advanced) != LIB_STATUS_OK || !advanced ||
         x86_core_machine_memory_read(machine, 0x11234u, &value, 1u) != LIB_STATUS_OK || value != 0xa5u ||
-        !competition_find_transaction(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN,
+        !nxvm_hardware_test_board_base_competition_find_transaction(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN,
             X86_CORE_MACHINE_TRANSACTION_OWNER_DMA,
             X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, &dma_begin) || dma_begin <= refresh_commit;
     if (!failed) {
         lib_u32 dma_commit = 0u;
 
-        failed = !competition_find_transaction(&probe,
+        failed = !nxvm_hardware_test_board_base_competition_find_transaction(&probe,
             X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT, X86_CORE_MACHINE_TRANSACTION_OWNER_DMA,
             X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, &dma_commit) ||
             probe.events[dma_commit].elapsed_ticks > probe.events[refresh_commit].elapsed_ticks + 9u;
@@ -227,7 +227,7 @@ static lib_i32 competition_at_refresh_contract(void)
 lib_i32 main(void)
 {
     static const nxvm_hardware_board_base_dma_channel_provider dma_provider = {
-        competition_dma_read, LIB_NULL, LIB_NULL
+        nxvm_hardware_test_board_base_competition_dma_read, LIB_NULL, LIB_NULL
     };
     const lib_u8 nop = 0x90u;
     x86_core_machine *machine = LIB_NULL;
@@ -237,8 +237,8 @@ lib_i32 main(void)
     nxvm_hardware_board_base_dma_request_binding binding = {0};
     x86_core_machine_run_budget budget = {1u, 0u};
     x86_core_machine_run_result result;
-    competition_probe probe = {{{0}}, 0u};
-    competition_dma_source source = {0xa5u};
+    nxvm_hardware_test_board_base_competition_probe probe = {{{0}}, 0u};
+    nxvm_hardware_test_board_base_competition_dma_source source = {0xa5u};
     lib_u8 byte = 0u;
     lib_u8 advanced = LIB_FALSE;
     lib_u32 cpu_begin = 0u;
@@ -257,20 +257,20 @@ lib_i32 main(void)
     lib_i32 failed = 0;
 
     config.cpu_profile = X86_CORE_CPU_PROFILE_80386;
-    trace.callback = competition_trace;
+    trace.callback = nxvm_hardware_test_board_base_competition_trace;
     config.l1_compatibility_policy = X86_CORE_MACHINE_L1_COMPATIBILITY_BOUNDED_PROGRESS;
     trace.context = &probe;
     failed = failed || nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
-    failed = failed || test_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
+    failed = failed || nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
         0x000ffff0u, 16u) != LIB_STATUS_OK;
-    failed = failed || test_board_dma_bind_channel(board, 2u,
+    failed = failed || nxvm_hardware_test_board_base_support_dma_bind_channel(board, 2u,
         &dma_provider, &source, &binding) != LIB_STATUS_OK;
     failed = failed || x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed = failed || x86_core_machine_reset(machine) != LIB_STATUS_OK;
     failed = failed || x86_core_machine_memory_write(machine, 0xfffffff0u, &nop, 1u) !=
         LIB_STATUS_OK;
-    if (!failed) competition_program_dma_channel2(machine);
-    if (!failed) test_board_dma_request_assert(board, &binding);
+    if (!failed) nxvm_hardware_test_board_base_competition_program_dma_channel2(machine);
+    if (!failed) nxvm_hardware_test_board_base_support_dma_request_assert(board, &binding);
     failed = failed || x86_core_machine_set_trace_provider(machine, &trace) != LIB_STATUS_OK;
     failed = failed || x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK;
     failed = failed || result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
@@ -279,40 +279,40 @@ lib_i32 main(void)
         !advanced;
     failed = failed || x86_core_machine_memory_read(machine, 0x11234u, &byte, 1u) !=
         LIB_STATUS_OK || byte != 0xa5u;
-    failed = failed || !competition_find_transaction(&probe,
+    failed = failed || !nxvm_hardware_test_board_base_competition_find_transaction(&probe,
         X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN,
         X86_CORE_MACHINE_TRANSACTION_OWNER_CPU,
         X86_CORE_MACHINE_TRANSACTION_CPU_MEMORY_READ, &cpu_begin);
-    failed = failed || !competition_find_transaction(&probe,
+    failed = failed || !nxvm_hardware_test_board_base_competition_find_transaction(&probe,
         X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT,
         X86_CORE_MACHINE_TRANSACTION_OWNER_CPU,
         X86_CORE_MACHINE_TRANSACTION_CPU_MEMORY_READ, &cpu_commit);
-    failed = failed || !competition_find_event(&probe, X86_CORE_MACHINE_TRACE_CPU_RETIRE,
+    failed = failed || !nxvm_hardware_test_board_base_competition_find_event(&probe, X86_CORE_MACHINE_TRACE_CPU_RETIRE,
         &cpu_retire);
-    failed = failed || !competition_find_transaction(&probe,
+    failed = failed || !nxvm_hardware_test_board_base_competition_find_transaction(&probe,
         X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN,
         X86_CORE_MACHINE_TRANSACTION_OWNER_DMA,
         X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, &dma_begin);
-    failed = failed || !competition_find_transaction(&probe,
+    failed = failed || !nxvm_hardware_test_board_base_competition_find_transaction(&probe,
         X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT,
         X86_CORE_MACHINE_TRANSACTION_OWNER_DMA,
         X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, &dma_commit);
     failed = failed || probe.events[dma_commit].elapsed_ticks > 11u;
-    failed = failed || !competition_find_event(&probe, X86_CORE_MACHINE_TRACE_DMA_ADVANCE,
+    failed = failed || !nxvm_hardware_test_board_base_competition_find_event(&probe, X86_CORE_MACHINE_TRACE_DMA_ADVANCE,
         &dma_advance);
-    failed = failed || !competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_PIT_ADVANCE,
+    failed = failed || !nxvm_hardware_test_board_base_competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_PIT_ADVANCE,
         &pit_advance);
-    failed = failed || !competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_PIC_REFRESH,
+    failed = failed || !nxvm_hardware_test_board_base_competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_PIC_REFRESH,
         &pic_refresh);
-    failed = failed || competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_FDC_ADVANCE,
+    failed = failed || nxvm_hardware_test_board_base_competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_FDC_ADVANCE,
         &fdc_advance);
-    failed = failed || competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_HDC_ADVANCE,
+    failed = failed || nxvm_hardware_test_board_base_competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_HDC_ADVANCE,
         &hdc_advance);
-    failed = failed || !competition_find_event(&probe,
+    failed = failed || !nxvm_hardware_test_board_base_competition_find_event(&probe,
         X86_CORE_MACHINE_TRACE_TRANSACTION_HOLD_REQUEST, &hold_request);
-    failed = failed || !competition_find_event(&probe,
+    failed = failed || !nxvm_hardware_test_board_base_competition_find_event(&probe,
         X86_CORE_MACHINE_TRACE_TRANSACTION_HOLD_ACKNOWLEDGE, &hold_acknowledge);
-    failed = failed || !competition_find_event(&probe,
+    failed = failed || !nxvm_hardware_test_board_base_competition_find_event(&probe,
         X86_CORE_MACHINE_TRACE_TRANSACTION_HOLD_RELEASE, &hold_release);
     failed = failed || cpu_begin >= cpu_commit || cpu_commit >= cpu_retire ||
         cpu_retire >= dma_begin || dma_begin >= dma_commit ||
@@ -320,8 +320,8 @@ lib_i32 main(void)
     failed = failed || x86_core_machine_reset(machine) != LIB_STATUS_OK;
 
     x86_core_machine_destroy(machine);
-    failed = failed || !competition_dma_wait_contract();
-    failed = failed || !competition_at_refresh_contract();
+    failed = failed || !nxvm_hardware_test_board_base_competition_dma_wait_contract();
+    failed = failed || !nxvm_hardware_test_board_base_competition_at_refresh_contract();
     if (failed) return 1;
     lib_c_printf("COMPETITION:OK\n");
     lib_c_printf("DMA-NO-WAIT:OK\n");

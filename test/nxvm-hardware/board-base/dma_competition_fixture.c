@@ -1,7 +1,7 @@
 #include "dma_competition_fixture.h"
 #include "nxvm-hardware/board-base/machine_board_state.h"
 
-lib_status test_dma_competition_program_channel2(x86_core_machine *machine)
+lib_status nxvm_hardware_test_board_base_dma_competition_program_channel2(x86_core_machine *machine)
 {
     const struct {lib_u16 port; lib_u8 value;} program[] = {
         {0xcu, 0u}, {0x4u, 0x34u}, {0x4u, 0x12u},
@@ -17,7 +17,7 @@ lib_status test_dma_competition_program_channel2(x86_core_machine *machine)
     return LIB_STATUS_OK;
 }
 
-lib_status test_dma_competition_create(const nxvm_hardware_board_base_config *config,
+lib_status nxvm_hardware_test_board_base_dma_competition_create(const nxvm_hardware_board_base_config *config,
     const nxvm_hardware_board_base_dma_channel_provider *provider, void *source,
     x86_core_machine **out_machine, nxvm_hardware_board_base_dma_bus **out_dma,
     nxvm_hardware_board_base_dma_request_binding *out_binding)

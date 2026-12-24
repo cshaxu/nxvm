@@ -1,16 +1,16 @@
 #include "lib/types/test_interface.h"
-#ifndef TEST_NXVM_EMULATOR_HDC_FIXTURE_H
-#define TEST_NXVM_EMULATOR_HDC_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_HDC_FIXTURE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_HDC_FIXTURE_H
 #include "nxvm-hardware/board-base/hdc.h"
 
-static inline void test_hdc_port_write(x86_core_machine *machine,
+static inline void nxvm_hardware_test_board_base_hdc_port_write(x86_core_machine *machine,
     lib_u16 port, lib_u32 value)
 {
     if (x86_core_machine_bus_write(machine, port, value) != LIB_STATUS_OK)
         lib_test_assert(LIB_FALSE);
 }
 
-static inline lib_u32 test_hdc_port_read(x86_core_machine *machine, lib_u16 port)
+static inline lib_u32 nxvm_hardware_test_board_base_hdc_port_read(x86_core_machine *machine, lib_u16 port)
 {
     lib_u32 value;
     if (x86_core_machine_bus_read(machine, port, &value) != LIB_STATUS_OK)
@@ -18,7 +18,7 @@ static inline lib_u32 test_hdc_port_read(x86_core_machine *machine, lib_u16 port
     return value;
 }
 
-static inline x86_hdc_observation hdc_observe(const nxvm_hardware_board_base_hdc *hdc)
+static inline x86_hdc_observation nxvm_hardware_test_board_base_hdc_observe(const nxvm_hardware_board_base_hdc *hdc)
 {
     x86_hdc_observation result = {0};
     if (hdc != LIB_NULL)
@@ -26,7 +26,7 @@ static inline x86_hdc_observation hdc_observe(const nxvm_hardware_board_base_hdc
     return result;
 }
 
-static inline void hdc_service(nxvm_hardware_board_base_hdc *hdc)
+static inline void nxvm_hardware_test_board_base_hdc_service(nxvm_hardware_board_base_hdc *hdc)
 {
     lib_u64 due;
     if (nxvm_hardware_board_base_hdc_next_due_tick(hdc, &due) == LIB_STATUS_OK)

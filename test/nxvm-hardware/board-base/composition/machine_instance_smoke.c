@@ -5,33 +5,33 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "../executor_fixture.h"
 
-typedef struct port_fixture {
+typedef struct nxvm_hardware_test_board_base_composition_port_fixture {
     lib_u16 last_port;
     lib_u32 value;
     x86_core_machine *machine;
     lib_status running_mask_status;
     lib_u32 running_clear_mask;
-} port_fixture;
+} nxvm_hardware_test_board_base_composition_port_fixture;
 
-static lib_status port_read(
+static lib_status nxvm_hardware_test_board_base_composition_port_read(
     void *owner,
     lib_u16 port, lib_u64 tick,
     lib_u32 *out_value)
 {
     (void)tick;
-    port_fixture *fixture = (port_fixture *)owner;
+    nxvm_hardware_test_board_base_composition_port_fixture *fixture = (nxvm_hardware_test_board_base_composition_port_fixture *)owner;
 
     fixture->last_port = port;
     *out_value = fixture->value;
     return LIB_STATUS_OK;
 }
 
-static lib_status port_write(
+static lib_status nxvm_hardware_test_board_base_composition_port_write(
     void *owner,
     lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
-    port_fixture *fixture = (port_fixture *)owner;
+    nxvm_hardware_test_board_base_composition_port_fixture *fixture = (nxvm_hardware_test_board_base_composition_port_fixture *)owner;
 
     (void)access_bytes;
     fixture->last_port = port;
@@ -51,7 +51,7 @@ static lib_status port_write(
     return LIB_STATUS_OK;
 }
 
-static lib_i32 expect_status(lib_status actual, lib_status expected)
+static lib_i32 nxvm_hardware_test_board_base_composition_expect_status(lib_status actual, lib_status expected)
 {
     return actual == expected ? 0 : 1;
 }
@@ -61,9 +61,9 @@ lib_i32 main(void)
     x86_core_machine *first = LIB_NULL;
     x86_core_machine *second = LIB_NULL;
     x86_core_cpu_state cpu;
-    x86_core_machine_port_provider ops = { port_read, port_write };
-    port_fixture first_port = {0};
-    port_fixture second_port = {0};
+    x86_core_machine_port_provider ops = { nxvm_hardware_test_board_base_composition_port_read, nxvm_hardware_test_board_base_composition_port_write };
+    nxvm_hardware_test_board_base_composition_port_fixture first_port = {0};
+    nxvm_hardware_test_board_base_composition_port_fixture second_port = {0};
     const lib_u8 program[] = {
         0xb0u, 0xd1u, 0xe6u, 0x64u, /* KBC output-port command */
         0xb0u, 0x03u, 0xe6u, 0x60u, /* Enable A20 through KBC */
@@ -89,64 +89,64 @@ lib_i32 main(void)
     lib_u32 clear_mask;
     lib_i32 result = 0;
 
-    result |= expect_status(test_board_create_executor(
+    result |= nxvm_hardware_test_board_base_composition_expect_status(nxvm_hardware_test_board_base_create_executor(
                                 (2u * 1024u * 1024u), &first),
                             LIB_STATUS_OK);
-    result |= expect_status(test_board_create_executor(
+    result |= nxvm_hardware_test_board_base_composition_expect_status(nxvm_hardware_test_board_base_create_executor(
                                 (2u * 1024u * 1024u), &second),
                             LIB_STATUS_OK);
-    result |= expect_status(x86_core_machine_install_port_provider(
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_install_port_provider(
                                 first, 0x1234u, 0x1234u, &ops, &first_port),
                             LIB_STATUS_OK);
-    result |= expect_status(x86_core_machine_install_port_provider(
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_install_port_provider(
                                 second, 0x1234u, 0x1234u, &ops, &second_port),
                             LIB_STATUS_OK);
-    result |= expect_status(x86_core_machine_freeze_execution_providers(first),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_freeze_execution_providers(first),
                             LIB_STATUS_OK);
-    result |= expect_status(x86_core_machine_freeze_execution_providers(second),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_freeze_execution_providers(second),
                             LIB_STATUS_OK);
-    result |= expect_status(x86_core_machine_reset(first), LIB_STATUS_OK);
-    result |= expect_status(x86_core_machine_reset(second), LIB_STATUS_OK);
-    result |= expect_status(x86_core_machine_get_cpu_state(first, &cpu),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_reset(first), LIB_STATUS_OK);
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_reset(second), LIB_STATUS_OK);
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_get_cpu_state(first, &cpu),
                             LIB_STATUS_OK);
     result |= cpu.cs != 0xf000u || cpu.cs_base != 0xffff0000u ||
               cpu.eip != 0x0000fff0u || cpu.eflags != 0x00000002u;
 
     value = 0x11u;
-    result |= expect_status(x86_core_machine_memory_write(first, 0u, &value, 1u),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_memory_write(first, 0u, &value, 1u),
                             LIB_STATUS_OK);
-    result |= expect_status(x86_core_machine_set_address_clear_mask(first, 0u), LIB_STATUS_OK);
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_set_address_clear_mask(first, 0u), LIB_STATUS_OK);
     value = 0x22u;
-    result |= expect_status(x86_core_machine_memory_write(first, 0x100000u, &value, 1u),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_memory_write(first, 0x100000u, &value, 1u),
                             LIB_STATUS_OK);
     value = 0u;
-    result |= expect_status(x86_core_machine_memory_read(first, 0x100000u, &value, 1u),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_memory_read(first, 0x100000u, &value, 1u),
                             LIB_STATUS_OK);
     result |= value != 0x22u;
-    result |= expect_status(x86_core_machine_set_address_clear_mask(first, 0x00100000u), LIB_STATUS_OK);
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_set_address_clear_mask(first, 0x00100000u), LIB_STATUS_OK);
     value = 0u;
-    result |= expect_status(x86_core_machine_memory_read(first, 0x100000u, &value, 1u),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_memory_read(first, 0x100000u, &value, 1u),
                             LIB_STATUS_OK);
     result |= value != 0x11u;
-    result |= expect_status(x86_core_machine_bus_read(first, 0x0092u, &port_value),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_bus_read(first, 0x0092u, &port_value),
                             LIB_STATUS_OK);
     result |= port_value != 0u;
-    result |= expect_status(x86_core_machine_bus_write(first, 0x0092u, 0x02u),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_bus_write(first, 0x0092u, 0x02u),
                             LIB_STATUS_OK);
-    result |= expect_status(x86_core_machine_bus_read(first, 0x0092u, &port_value),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_bus_read(first, 0x0092u, &port_value),
                             LIB_STATUS_OK);
     result |= port_value != 0x02u;
     value = 0u;
-    result |= expect_status(x86_core_machine_memory_read(first, 0x100000u, &value, 1u),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_memory_read(first, 0x100000u, &value, 1u),
                             LIB_STATUS_OK);
     result |= value != 0x22u;
-    result |= expect_status(x86_core_machine_bus_read(second, 0x0092u, &port_value),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_bus_read(second, 0x0092u, &port_value),
                             LIB_STATUS_OK);
     result |= port_value != 0u;
-    result |= expect_status(x86_core_machine_bus_write(first, 0x0092u, 0u),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_bus_write(first, 0x0092u, 0u),
                             LIB_STATUS_OK);
     value = 0u;
-    result |= expect_status(x86_core_machine_memory_read(first, 0x100000u, &value, 1u),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_memory_read(first, 0x100000u, &value, 1u),
                             LIB_STATUS_OK);
     result |= value != 0x11u;
 
@@ -161,17 +161,17 @@ lib_i32 main(void)
         first_port.running_clear_mask != 0u ||
         x86_core_machine_memory_read(first, 0x200u, &value, 1u) != LIB_STATUS_OK ||
         value != 0x00u;
-    result |= expect_status(x86_core_machine_observe_address_clear_mask(first, &clear_mask), LIB_STATUS_OK);
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_observe_address_clear_mask(first, &clear_mask), LIB_STATUS_OK);
     result |= clear_mask != 0x00100000u;
 
     value = 0xffu;
-    result |= expect_status(x86_core_machine_memory_read(second, 0u, &value, 1u),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_memory_read(second, 0u, &value, 1u),
                             LIB_STATUS_OK);
     result |= value != 0u;
 
-    result |= expect_status(x86_core_machine_bus_write(first, 0x1234u, 0xa5a5u),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_bus_write(first, 0x1234u, 0xa5a5u),
                             LIB_STATUS_OK);
-    result |= expect_status(x86_core_machine_bus_read(first, 0x1234u, &port_value),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_bus_read(first, 0x1234u, &port_value),
                             LIB_STATUS_OK);
     result |= port_value != 0xa5a5u || first_port.last_port != 0x1234u ||
               second_port.value != 0u;
@@ -231,11 +231,11 @@ lib_i32 main(void)
         run.executed != 4u;
     lib_test_assert(result == 0);
 
-    result |= expect_status(x86_core_machine_reset(first), LIB_STATUS_OK);
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_reset(first), LIB_STATUS_OK);
     result |= x86_core_machine_bus_read(first, 0x92u, &port_value) != LIB_STATUS_OK ||
         port_value != 0u;
     value = 0xffu;
-    result |= expect_status(x86_core_machine_memory_read(first, 0u, &value, 1u),
+    result |= nxvm_hardware_test_board_base_composition_expect_status(x86_core_machine_memory_read(first, 0u, &value, 1u),
                             LIB_STATUS_OK);
     result |= value != 0u;
 

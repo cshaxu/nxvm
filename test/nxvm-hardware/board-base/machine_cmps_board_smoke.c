@@ -4,10 +4,10 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "pic_fixture.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
-#define CMPS_FLAGS (X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_PF | X86_CORE_CPU_DEBUG_EFLAGS_AF | \
+#define NXVM_HARDWARE_TEST_BOARD_BASE_CMPS_FLAGS (X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_PF | X86_CORE_CPU_DEBUG_EFLAGS_AF | \
     X86_CORE_CPU_DEBUG_EFLAGS_ZF | X86_CORE_CPU_DEBUG_EFLAGS_SF | X86_CORE_CPU_DEBUG_EFLAGS_OF)
 
-static lib_i32 cmps_prepare_protected(x86_core_machine **out_machine,
+static lib_i32 nxvm_hardware_test_board_base_cmps_prepare_protected(x86_core_machine **out_machine,
     const lib_u8 *code, lib_u8 bytes, lib_u16 ds_limit, lib_u16 es_limit)
 {
     const nxvm_hardware_board_base_config config = {
@@ -65,7 +65,7 @@ static lib_i32 cmps_prepare_protected(x86_core_machine **out_machine,
     return 1;
 }
 
-static lib_i32 cmps_protected_case(lib_bool source_fault,
+static lib_i32 nxvm_hardware_test_board_base_cmps_protected_case(lib_bool source_fault,
     lib_bool repeated)
 {
     static const lib_u8 single[] = {0xa6u};
@@ -82,7 +82,7 @@ static lib_i32 cmps_protected_case(lib_bool source_fault,
         repeated ? 0x10u : 0x0fu;
     lib_u16 es_limit = repeated && source_fault ? 0xffffu :
         repeated ? 0x10u : 0x0fu;
-    lib_i32 failed = !cmps_prepare_protected(&machine, code, bytes,
+    lib_i32 failed = !nxvm_hardware_test_board_base_cmps_prepare_protected(&machine, code, bytes,
         ds_limit, es_limit);
 
     if (!failed) {
@@ -127,7 +127,7 @@ static lib_i32 cmps_protected_case(lib_bool source_fault,
     return !failed;
 }
 
-static lib_i32 cmps_irq_case(lib_bool repeated)
+static lib_i32 nxvm_hardware_test_board_base_cmps_irq_case(lib_bool repeated)
 {
     static const lib_u8 single[] = {0xa6u, 0x90u};
     static const lib_u8 rep[] = {0xf3u, 0xa6u, 0x90u};
@@ -188,8 +188,8 @@ static lib_i32 cmps_irq_case(lib_bool repeated)
                 sizeof(halt)) != LIB_STATUS_OK;
     }
     if (!failed) {
-        test_pic_program_vector(board->shared_pic_master, 0x20u);
-        test_pic_bind_source(&irq, board->shared_pic_master,
+        nxvm_hardware_test_board_base_pic_program_vector(board->shared_pic_master, 0x20u);
+        nxvm_hardware_test_board_base_pic_bind_source(&irq, board->shared_pic_master,
             board->shared_pic_slave, 0u);
         nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed = x86_core_machine_run(machine,
@@ -211,14 +211,14 @@ static lib_i32 cmps_irq_case(lib_bool repeated)
                 frame_ip != (repeated ? 0u : 1u) ||
                 after.esi != 0x11u || after.edi != 0x21u ||
                 after.ecx != (repeated ? 0x11220002u : 0x11220003u) ||
-                (after.eflags & CMPS_FLAGS) !=
+                (after.eflags & NXVM_HARDWARE_TEST_BOARD_BASE_CMPS_FLAGS) !=
                     (X86_CORE_CPU_DEBUG_EFLAGS_PF | X86_CORE_CPU_DEBUG_EFLAGS_ZF) ||
                 lib_memory_compare(observed_left, left, sizeof(left)) != 0 ||
                 lib_memory_compare(observed_right, right, sizeof(right)) != 0 ||
-                !(test_pic_read(board->shared_pic_master, 0x0bu) &
-                    VPIC_ISR_IRQ(0u)) ||
-                (test_pic_read(board->shared_pic_master, 0x0au) &
-                    VPIC_IRR_IRQ(0u));
+                !(nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu) &
+                    NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u)) ||
+                (nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au) &
+                    NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u));
     }
     x86_core_machine_destroy(machine);
     return !failed;
@@ -226,11 +226,11 @@ static lib_i32 cmps_irq_case(lib_bool repeated)
 
 lib_i32 main(void)
 {
-    if (!cmps_protected_case(LIB_TRUE, LIB_FALSE) ||
-        !cmps_protected_case(LIB_FALSE, LIB_FALSE) ||
-        !cmps_protected_case(LIB_TRUE, LIB_TRUE) ||
-        !cmps_protected_case(LIB_FALSE, LIB_TRUE) ||
-        !cmps_irq_case(LIB_FALSE) || !cmps_irq_case(LIB_TRUE)) {
+    if (!nxvm_hardware_test_board_base_cmps_protected_case(LIB_TRUE, LIB_FALSE) ||
+        !nxvm_hardware_test_board_base_cmps_protected_case(LIB_FALSE, LIB_FALSE) ||
+        !nxvm_hardware_test_board_base_cmps_protected_case(LIB_TRUE, LIB_TRUE) ||
+        !nxvm_hardware_test_board_base_cmps_protected_case(LIB_FALSE, LIB_TRUE) ||
+        !nxvm_hardware_test_board_base_cmps_irq_case(LIB_FALSE) || !nxvm_hardware_test_board_base_cmps_irq_case(LIB_TRUE)) {
         lib_c_printf("CMPS board fault/IRQ failed\n");
         return 1;
     }

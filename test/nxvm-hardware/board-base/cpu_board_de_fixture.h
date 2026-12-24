@@ -1,20 +1,20 @@
-#ifndef TEST_CPU_BOARD_DE_FIXTURE_H
-#define TEST_CPU_BOARD_DE_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_CPU_BOARD_DE_FIXTURE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_CPU_BOARD_DE_FIXTURE_H
 
 #include "lib/types/scalar_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 
-typedef struct test_cpu_board_de_case {
+typedef struct nxvm_hardware_test_board_base_cpu_board_de_case {
     lib_u8 code[3];
     lib_u8 bytes;
     lib_u32 eax;
     lib_u32 edx;
     lib_u32 ecx;
     lib_u32 flags;
-} test_cpu_board_de_case;
+} nxvm_hardware_test_board_base_cpu_board_de_case;
 
-static lib_i32 test_cpu_board_de_delivery(const test_cpu_board_de_case *entry)
+static lib_i32 nxvm_hardware_test_board_base_cpu_board_de_delivery(const nxvm_hardware_test_board_base_cpu_board_de_case *entry)
 {
     static const lib_u8 handler[] = {0xf4u};
     const lib_u16 handler_offset = 0x0100u;

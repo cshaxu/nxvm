@@ -7,59 +7,59 @@
 #include "x86-core-base/machine/retirement_observation_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-#define TIMING_MANIFEST_RESET_LINEAR 0x000ffff0u
-#define TIMING_MANIFEST_RESET_PHYSICAL 0x000ffff0u
-#define TIMING_MANIFEST_WINDOW_BYTES 16u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_RESET_LINEAR 0x000ffff0u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_RESET_PHYSICAL 0x000ffff0u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_WINDOW_BYTES 16u
 
-#ifndef PROJECT_TEST_TIMING_MANIFEST_CPU_PROFILE
-#define PROJECT_TEST_TIMING_MANIFEST_CPU_PROFILE X86_CORE_CPU_PROFILE_8086
-#define PROJECT_TEST_TIMING_MANIFEST_PROFILE_NAME "8086"
-#define PROJECT_TEST_TIMING_MANIFEST_KEY_PREFIX "I86-"
-#define PROJECT_TEST_TIMING_MANIFEST_RESULTS_PATH PROJECT_TEST_8086_RESULTS_PATH
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_CPU_PROFILE
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_CPU_PROFILE X86_CORE_CPU_PROFILE_8086
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME "8086"
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_KEY_PREFIX "I86-"
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_RESULTS_PATH PROJECT_TEST_8086_RESULTS_PATH
 #endif
 
-#ifndef PROJECT_TEST_TIMING_MANIFEST_DECODER_INVENTORY_PATH
-#define PROJECT_TEST_TIMING_MANIFEST_DECODER_INVENTORY_PATH \
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_DECODER_INVENTORY_PATH
+#define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_DECODER_INVENTORY_PATH \
     PROJECT_TEST_8086_DECODER_INVENTORY_PATH
 #endif
 
 /* This runner is deliberately not a passing CTest target until every I86 key
  * has a real recipe. Its generated metadata prevents handwritten provenance
  * from drifting from the approved timing manifest. */
-typedef struct timing_manifest_record {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_manifest_record {
     const char *key_id;
     const char *profile;
     const char *level;
     const char *source_rule;
     const char *context;
-} timing_manifest_record;
+} nxvm_hardware_test_board_base_qualification_timing_manifest_record;
 
-typedef struct timing_manifest_capture {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_manifest_capture {
     x86_core_machine_retirement_observation observation;
     lib_u32 count;
-} timing_manifest_capture;
+} nxvm_hardware_test_board_base_qualification_timing_manifest_capture;
 
-typedef struct timing_manifest_recipe {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_manifest_recipe {
     const char *key_id;
     lib_u8 program[8];
     lib_u8 program_bytes;
     lib_u64 expected_ticks;
     x86_core_cpu_retirement_timing_origin expected_origin;
-} timing_manifest_recipe;
+} nxvm_hardware_test_board_base_qualification_timing_manifest_recipe;
 
-static lib_i32 timing_manifest_text_contains(const char *text,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(const char *text,
     const char *needle);
 
-static void timing_manifest_execution_reset(void *opaque)
+static void nxvm_hardware_test_board_base_qualification_timing_manifest_execution_reset(void *opaque)
 {
     (void)opaque;
 }
 
-static const x86_core_machine_execution_provider timing_manifest_execution_provider = {
-    timing_manifest_execution_reset, LIB_NULL
+static const x86_core_machine_execution_provider nxvm_hardware_test_board_base_qualification_timing_manifest_execution_provider = {
+    nxvm_hardware_test_board_base_qualification_timing_manifest_execution_reset, LIB_NULL
 };
 
-static lib_status timing_manifest_port_read(void *owner, lib_u16 port, lib_u64 tick,
+static lib_status nxvm_hardware_test_board_base_qualification_timing_manifest_port_read(void *owner, lib_u16 port, lib_u64 tick,
     lib_u32 *out_value)
 {
     (void)tick;
@@ -69,7 +69,7 @@ static lib_status timing_manifest_port_read(void *owner, lib_u16 port, lib_u64 t
     return LIB_STATUS_OK;
 }
 
-static lib_status timing_manifest_port_write(void *owner, lib_u16 port,
+static lib_status nxvm_hardware_test_board_base_qualification_timing_manifest_port_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
     (void)access_bytes;
@@ -78,25 +78,25 @@ static lib_status timing_manifest_port_write(void *owner, lib_u16 port,
         LIB_STATUS_INVALID_ARGUMENT;
 }
 
-static const x86_core_machine_port_provider timing_manifest_port_provider = {
-    timing_manifest_port_read, timing_manifest_port_write
+static const x86_core_machine_port_provider nxvm_hardware_test_board_base_qualification_timing_manifest_port_provider = {
+    nxvm_hardware_test_board_base_qualification_timing_manifest_port_read, nxvm_hardware_test_board_base_qualification_timing_manifest_port_write
 };
 
-static const timing_manifest_record timing_manifest_records[] = {
+static const nxvm_hardware_test_board_base_qualification_timing_manifest_record nxvm_hardware_test_board_base_qualification_timing_manifest_records[] = {
 #include "cpu_timing_manifest_metadata_catalog.inc"
 };
-_Static_assert(sizeof(timing_manifest_records) /
-    sizeof(timing_manifest_records[0]) == 4906u,
+_Static_assert(sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records) /
+    sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records[0]) == 4906u,
     "CPU timing canonical manifest count drifted");
-static lib_i32 timing_manifest_covered[sizeof(timing_manifest_records) /
-    sizeof(timing_manifest_records[0])];
+static lib_i32 timing_manifest_covered[sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records) /
+    sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records[0])];
 static x86_core_machine_retirement_observation timing_manifest_results[
-    sizeof(timing_manifest_records) / sizeof(timing_manifest_records[0])];
-static lib_i32 timing_manifest_observed[sizeof(timing_manifest_records) /
-    sizeof(timing_manifest_records[0])];
-static lib_i32 timing_manifest_current_index = -1;
+    sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records) / sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records[0])];
+static lib_i32 timing_manifest_observed[sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records) /
+    sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records[0])];
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_current_index = -1;
 
-static lib_i32 timing_manifest_has_prefix(const char *text, const char *prefix)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_has_prefix(const char *text, const char *prefix)
 {
     lib_size index = 0u;
 
@@ -108,18 +108,18 @@ static lib_i32 timing_manifest_has_prefix(const char *text, const char *prefix)
     return 1;
 }
 
-static lib_i32 timing_manifest_is_active(const timing_manifest_record *record)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record)
 {
-    return record != LIB_NULL && timing_manifest_has_prefix(record->key_id,
-        PROJECT_TEST_TIMING_MANIFEST_KEY_PREFIX);
+    return record != LIB_NULL && nxvm_hardware_test_board_base_qualification_timing_manifest_has_prefix(record->key_id,
+        NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_KEY_PREFIX);
 }
 
 /* Table 2-21 charges the 8088 for every word transfer, independent of the
  * address parity that differentiates the 8086 rows. */
-static lib_u32 timing_manifest_required_inputs_for_profile(
+static lib_u32 nxvm_hardware_test_board_base_qualification_timing_manifest_required_inputs_for_profile(
     lib_u32 inputs)
 {
-    return PROJECT_TEST_TIMING_MANIFEST_CPU_PROFILE ==
+    return NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_CPU_PROFILE ==
         X86_CORE_CPU_PROFILE_8088 ?
         inputs & ~X86_CORE_CPU_TIMING_INPUT_ODD_WORD : inputs;
 }
@@ -129,95 +129,95 @@ static lib_u32 timing_manifest_required_inputs_for_profile(
  * each form's word-transfer plan.  That plan is verified by the dedicated
  * 8088 result contract; this shared executor must not duplicate it beside
  * the sole Core timing owner. */
-static lib_i32 timing_manifest_ticks_match(lib_u64 actual,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(lib_u64 actual,
     lib_u64 expected)
 {
-    return PROJECT_TEST_TIMING_MANIFEST_CPU_PROFILE ==
+    return NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_CPU_PROFILE ==
         X86_CORE_CPU_PROFILE_8088 || actual == expected;
 }
 
-static lib_i32 timing_manifest_origin_match(
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(
     x86_core_cpu_retirement_timing_origin actual,
     x86_core_cpu_retirement_timing_origin expected)
 {
-    return PROJECT_TEST_TIMING_MANIFEST_CPU_PROFILE ==
+    return NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_CPU_PROFILE ==
         X86_CORE_CPU_PROFILE_8088 ? actual !=
         X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED : actual == expected;
 }
 
-static lib_i32 timing_manifest_requires_classified(
-    const timing_manifest_record *record)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_requires_classified(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record)
 {
     return record != LIB_NULL;
 }
 
-static lib_i32 timing_manifest_disposition_matches(
-    const timing_manifest_record *record,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_disposition_matches(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record,
     x86_core_machine_retirement_timing_disposition disposition)
 {
-    return disposition == (timing_manifest_requires_classified(record) ?
+    return disposition == (nxvm_hardware_test_board_base_qualification_timing_manifest_requires_classified(record) ?
         X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED :
         X86_CORE_MACHINE_RETIREMENT_TIMING_SOURCE_UNALLOCATED);
 }
 
-static const timing_manifest_record *timing_manifest_find(const char *key_id)
+static const nxvm_hardware_test_board_base_qualification_timing_manifest_record *nxvm_hardware_test_board_base_qualification_timing_manifest_find(const char *key_id)
 {
     char active_key[160];
     lib_size index;
 
-    timing_manifest_current_index = -1;
+    nxvm_hardware_test_board_base_qualification_timing_manifest_current_index = -1;
     if (key_id == LIB_NULL) return LIB_NULL;
-    if (!timing_manifest_has_prefix(key_id, "I86-") ||
+    if (!nxvm_hardware_test_board_base_qualification_timing_manifest_has_prefix(key_id, "I86-") ||
         lib_c_snprintf(active_key, sizeof(active_key), "%s%s",
-            PROJECT_TEST_TIMING_MANIFEST_KEY_PREFIX, key_id + 4u) < 0) {
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_KEY_PREFIX, key_id + 4u) < 0) {
         return LIB_NULL;
     }
-    for (index = 0u; index < sizeof(timing_manifest_records) /
-            sizeof(timing_manifest_records[0]); ++index) {
-        const timing_manifest_record *record = &timing_manifest_records[index];
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records[0]); ++index) {
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = &nxvm_hardware_test_board_base_qualification_timing_manifest_records[index];
 
         if (lib_text_compare(record->key_id, active_key) == 0) {
             timing_manifest_covered[index] = 1;
-            timing_manifest_current_index = (lib_i32)index;
+            nxvm_hardware_test_board_base_qualification_timing_manifest_current_index = (lib_i32)index;
             return record;
         }
     }
     return LIB_NULL;
 }
 
-static void timing_manifest_capture_retirement(void *opaque,
+static void nxvm_hardware_test_board_base_qualification_timing_manifest_capture_retirement(void *opaque,
     const x86_core_machine_retirement_observation *observation)
 {
-    timing_manifest_capture *capture = (timing_manifest_capture *)opaque;
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture *capture = (nxvm_hardware_test_board_base_qualification_timing_manifest_capture *)opaque;
 
     if (capture == LIB_NULL || observation == LIB_NULL) return;
     if (capture->count == 0u) capture->observation = *observation;
-    if (timing_manifest_current_index >= 0 &&
-            (!timing_manifest_observed[timing_manifest_current_index] ||
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_current_index >= 0 &&
+            (!timing_manifest_observed[nxvm_hardware_test_board_base_qualification_timing_manifest_current_index] ||
              (observation->formula_inputs & timing_manifest_results[
-                 timing_manifest_current_index].formula_inputs) ==
-                 timing_manifest_results[timing_manifest_current_index].formula_inputs)) {
-        timing_manifest_results[timing_manifest_current_index] = *observation;
-        timing_manifest_observed[timing_manifest_current_index] = 1;
+                 nxvm_hardware_test_board_base_qualification_timing_manifest_current_index].formula_inputs) ==
+                 timing_manifest_results[nxvm_hardware_test_board_base_qualification_timing_manifest_current_index].formula_inputs)) {
+        timing_manifest_results[nxvm_hardware_test_board_base_qualification_timing_manifest_current_index] = *observation;
+        timing_manifest_observed[nxvm_hardware_test_board_base_qualification_timing_manifest_current_index] = 1;
     }
     /* A record selection applies to exactly one real retirement.  Leaving it
      * live let later semantic-only probes overwrite an unrelated result row. */
-    timing_manifest_current_index = -1;
+    nxvm_hardware_test_board_base_qualification_timing_manifest_current_index = -1;
     ++capture->count;
 }
 
-static lib_i32 timing_manifest_prepare(x86_core_machine **out_machine,
-    timing_manifest_capture *capture, const lib_u8 *program,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(x86_core_machine **out_machine,
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture *capture, const lib_u8 *program,
     lib_size program_bytes)
 {
     const x86_core_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
-        .cpu_profile = PROJECT_TEST_TIMING_MANIFEST_CPU_PROFILE,
+        .cpu_profile = NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_CPU_PROFILE,
         .ticks_per_instruction = 29u,
         .instruction_timing = { 29u, 7u, 31u, 37u, 41u, 43u }
     };
     const x86_core_machine_retirement_observation_provider provider = {
-        timing_manifest_capture_retirement, capture
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture_retirement, capture
     };
     x86_core_machine *machine = LIB_NULL;
     lib_status status = LIB_STATUS_OK;
@@ -228,18 +228,18 @@ static lib_i32 timing_manifest_prepare(x86_core_machine **out_machine,
     if (status == LIB_STATUS_OK && machine == LIB_NULL) return 0;
     if (status == LIB_STATUS_OK) {
         const x86_core_machine_memory_alias_config alias = {
-            TIMING_MANIFEST_RESET_LINEAR, TIMING_MANIFEST_RESET_PHYSICAL,
-            TIMING_MANIFEST_WINDOW_BYTES
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_RESET_LINEAR, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_RESET_PHYSICAL,
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_WINDOW_BYTES
         };
         status = x86_core_machine_install_memory_aliases(machine, &alias, 1u, LIB_FALSE);
     }
     if (status == LIB_STATUS_OK) {
         status = x86_core_machine_install_port_provider(machine, 0x00e0u, 0x00e0u,
-            &timing_manifest_port_provider, LIB_NULL);
+            &nxvm_hardware_test_board_base_qualification_timing_manifest_port_provider, LIB_NULL);
     }
     if (status == LIB_STATUS_OK) {
         status = x86_core_machine_bind_execution_provider(machine,
-            &timing_manifest_execution_provider, LIB_NULL);
+            &nxvm_hardware_test_board_base_qualification_timing_manifest_execution_provider, LIB_NULL);
     }
     if (status == LIB_STATUS_OK) {
         status = x86_core_machine_freeze_execution_providers(machine);
@@ -261,7 +261,7 @@ static lib_i32 timing_manifest_prepare(x86_core_machine **out_machine,
         status = x86_core_machine_set_address_clear_mask(machine, 0u);
     }
     if (status == LIB_STATUS_OK) {
-        status = x86_core_machine_memory_write(machine, TIMING_MANIFEST_RESET_LINEAR,
+        status = x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_RESET_LINEAR,
             program, program_bytes);
     }
     if (status == LIB_STATUS_OK) {
@@ -276,7 +276,7 @@ static lib_i32 timing_manifest_prepare(x86_core_machine **out_machine,
 }
 
 /* Historical word seeds preserve the upper half of the register. */
-static lib_status timing_manifest_seed_word(x86_core_machine *machine,
+static lib_status nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(x86_core_machine *machine,
     x86_core_cpu_debug_register register_id, lib_u16 value)
 {
     lib_u32 previous = 0u;
@@ -290,7 +290,7 @@ static lib_status timing_manifest_seed_word(x86_core_machine *machine,
     return status;
 }
 
-static lib_status timing_manifest_seed_es_from_ds(x86_core_machine *machine)
+static lib_status nxvm_hardware_test_board_base_qualification_timing_manifest_seed_es_from_ds(x86_core_machine *machine)
 {
     lib_u32 selector = 0u;
     lib_status status = x86_core_machine_debug_read_register(machine,
@@ -306,8 +306,8 @@ static lib_status timing_manifest_seed_es_from_ds(x86_core_machine *machine)
 /* Each S1 base instruction gains one 8086 LOCK context.  Callers invoke this
  * after proving their unprefixed recipe so the companion is a second real
  * retirement, never a synthesized result. */
-static lib_i32 timing_manifest_run_lock_companion(
-    const timing_manifest_record *base_record, const char *base_key,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_lock_companion(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_record *base_record, const char *base_key,
     const lib_u8 *program, lib_u8 program_bytes,
     lib_u64 expected_ticks,
     x86_core_cpu_retirement_timing_origin expected_origin,
@@ -318,9 +318,9 @@ static lib_i32 timing_manifest_run_lock_companion(
     const x86_core_machine_run_budget budget = { 1u, 0u };
     char key[160];
     lib_u8 locked_program[9];
-    timing_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
-    const timing_manifest_record *record;
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record;
     x86_core_machine *machine = LIB_NULL;
     lib_i32 failed;
 
@@ -330,30 +330,30 @@ static lib_i32 timing_manifest_run_lock_companion(
         lib_c_snprintf(key, sizeof(key), "%s-LOCK", base_key) < 0) return 1;
     locked_program[0] = 0xf0u;
     lib_memory_copy(locked_program + 1u, program, program_bytes);
-    record = timing_manifest_find(key);
+    record = nxvm_hardware_test_board_base_qualification_timing_manifest_find(key);
     if (record == LIB_NULL) return 0;
-    failed = !timing_manifest_prepare(&machine, &capture, locked_program,
+    failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, locked_program,
         program_bytes + 1u);
     if (!failed) {
         failed = x86_core_machine_debug_write_register(machine,
                 X86_CORE_CPU_DEBUG_EFLAGS, initial_eflags) != LIB_STATUS_OK ||
-            timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ECX,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ECX,
                 initial_cx) != LIB_STATUS_OK ||
-            timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EDX,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EDX,
                 initial_dx) != LIB_STATUS_OK;
     }
     if (!failed) {
         failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
             run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-            !timing_manifest_ticks_match(run.ticks, expected_ticks + 2u) || capture.count != 1u ||
-            !timing_manifest_ticks_match(capture.observation.source_ticks, expected_ticks + 2u) ||
-            !timing_manifest_disposition_matches(record,
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, expected_ticks + 2u) || capture.count != 1u ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(capture.observation.source_ticks, expected_ticks + 2u) ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_disposition_matches(record,
                 capture.observation.timing_disposition) ||
-            !timing_manifest_origin_match(capture.observation.timing_origin, expected_origin) ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, expected_origin) ||
             (capture.observation.formula_inputs &
-                timing_manifest_required_inputs_for_profile(
+                nxvm_hardware_test_board_base_qualification_timing_manifest_required_inputs_for_profile(
                     required_formula_inputs | X86_CORE_CPU_TIMING_INPUT_LOCK)) !=
-                timing_manifest_required_inputs_for_profile(
+                nxvm_hardware_test_board_base_qualification_timing_manifest_required_inputs_for_profile(
                     required_formula_inputs | X86_CORE_CPU_TIMING_INPUT_LOCK) ||
             capture.observation.control_outcome != expected_control_outcome;
     }
@@ -368,22 +368,22 @@ static lib_i32 timing_manifest_run_lock_companion(
     return failed;
 }
 
-static lib_i32 timing_manifest_run_exact_recipe_with_inputs_and_formula(
-    const timing_manifest_recipe *recipe, lib_u32 initial_eflags,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_inputs_and_formula(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe *recipe, lib_u32 initial_eflags,
     lib_u16 initial_cx, lib_u16 initial_dx,
     lib_u32 required_formula_inputs,
     x86_core_machine_retirement_control_outcome expected_control_outcome)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    const timing_manifest_record *record = recipe == LIB_NULL ? LIB_NULL :
-        timing_manifest_find(recipe->key_id);
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = recipe == LIB_NULL ? LIB_NULL :
+        nxvm_hardware_test_board_base_qualification_timing_manifest_find(recipe->key_id);
     x86_core_machine_run_result run = { 0 };
-    timing_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 prepared = recipe != LIB_NULL && timing_manifest_prepare(&machine,
+    lib_i32 prepared = recipe != LIB_NULL && nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine,
         &capture, recipe->program, recipe->program_bytes);
-    lib_i32 failed = record == LIB_NULL || !timing_manifest_is_active(record) ||
-        lib_text_compare(record->profile, PROJECT_TEST_TIMING_MANIFEST_PROFILE_NAME) != 0 ||
+    lib_i32 failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record) ||
+        lib_text_compare(record->profile, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME) != 0 ||
         lib_text_compare(record->level, "L3") != 0 ||
         record->source_rule[0] == '\0' ||
         !prepared;
@@ -391,9 +391,9 @@ static lib_i32 timing_manifest_run_exact_recipe_with_inputs_and_formula(
     if (!failed) {
         failed = x86_core_machine_debug_write_register(machine,
                 X86_CORE_CPU_DEBUG_EFLAGS, initial_eflags) != LIB_STATUS_OK ||
-            timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ECX,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ECX,
                 initial_cx) != LIB_STATUS_OK ||
-            timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EDX,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EDX,
                 initial_dx) != LIB_STATUS_OK;
     }
     if (!failed) {
@@ -401,22 +401,22 @@ static lib_i32 timing_manifest_run_exact_recipe_with_inputs_and_formula(
 
         failed |= status != LIB_STATUS_OK ||
             run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-            !timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
-            capture.observation.cpu_profile != PROJECT_TEST_TIMING_MANIFEST_CPU_PROFILE ||
-            !timing_manifest_ticks_match(capture.observation.source_ticks, recipe->expected_ticks) ||
-            !timing_manifest_disposition_matches(record,
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
+            capture.observation.cpu_profile != NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_CPU_PROFILE ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(capture.observation.source_ticks, recipe->expected_ticks) ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_disposition_matches(record,
                 capture.observation.timing_disposition) ||
-            !timing_manifest_origin_match(capture.observation.timing_origin, recipe->expected_origin) ||
-            (timing_manifest_requires_classified(record) &&
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, recipe->expected_origin) ||
+            (nxvm_hardware_test_board_base_qualification_timing_manifest_requires_classified(record) &&
                 (capture.observation.source_timing_form_id ==
                     X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED ||
                  capture.observation.timing_key_id ==
                     X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED)) ||
-            (timing_manifest_required_inputs_for_profile(required_formula_inputs) != 0u &&
+            (nxvm_hardware_test_board_base_qualification_timing_manifest_required_inputs_for_profile(required_formula_inputs) != 0u &&
                 (capture.observation.formula_inputs &
-                    timing_manifest_required_inputs_for_profile(
+                    nxvm_hardware_test_board_base_qualification_timing_manifest_required_inputs_for_profile(
                         required_formula_inputs)) !=
-                    timing_manifest_required_inputs_for_profile(
+                    nxvm_hardware_test_board_base_qualification_timing_manifest_required_inputs_for_profile(
                         required_formula_inputs)) ||
             capture.observation.control_outcome !=
                 expected_control_outcome;
@@ -432,7 +432,7 @@ static lib_i32 timing_manifest_run_exact_recipe_with_inputs_and_formula(
         lib_c_printf("I86-MANIFEST-RECIPE:FAIL:%s\n",
             recipe == LIB_NULL ? "<null>" : recipe->key_id);
     }
-    if (!failed && timing_manifest_run_lock_companion(record, recipe->key_id,
+    if (!failed && nxvm_hardware_test_board_base_qualification_timing_manifest_run_lock_companion(record, recipe->key_id,
             recipe->program, recipe->program_bytes, recipe->expected_ticks,
             recipe->expected_origin, initial_eflags, initial_cx, initial_dx,
             required_formula_inputs, expected_control_outcome)) {
@@ -442,32 +442,32 @@ static lib_i32 timing_manifest_run_exact_recipe_with_inputs_and_formula(
     return failed;
 }
 
-static lib_i32 timing_manifest_run_exact_recipe_with_inputs(
-    const timing_manifest_recipe *recipe, lib_u32 initial_eflags,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_inputs(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe *recipe, lib_u32 initial_eflags,
     lib_u16 initial_cx, lib_u16 initial_dx,
     x86_core_machine_retirement_control_outcome expected_control_outcome)
 {
-    return timing_manifest_run_exact_recipe_with_inputs_and_formula(recipe,
+    return nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_inputs_and_formula(recipe,
         initial_eflags, initial_cx, initial_dx, 0u, expected_control_outcome);
 }
 
-static lib_i32 timing_manifest_run_exact_recipe_with_control(
-    const timing_manifest_recipe *recipe, lib_u32 initial_eflags,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_control(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe *recipe, lib_u32 initial_eflags,
     lib_u16 initial_cx,
     x86_core_machine_retirement_control_outcome expected_control_outcome)
 {
-    return timing_manifest_run_exact_recipe_with_inputs(recipe, initial_eflags,
+    return nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_inputs(recipe, initial_eflags,
         initial_cx, 0u, expected_control_outcome);
 }
 
-static lib_i32 timing_manifest_run_exact_recipe(
-    const timing_manifest_recipe *recipe)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe *recipe)
 {
-    return timing_manifest_run_exact_recipe_with_control(recipe, 0u, 0u,
+    return nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_control(recipe, 0u, 0u,
         X86_CORE_MACHINE_RETIREMENT_CONTROL_NONE);
 }
 
-typedef struct timing_manifest_memory_recipe {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe {
     const char *key_id;
     lib_u8 program[9];
     lib_u8 program_bytes;
@@ -479,9 +479,9 @@ typedef struct timing_manifest_memory_recipe {
     lib_u16 expected_ax;
     lib_u16 expected_cx;
     lib_u16 expected_memory_value;
-} timing_manifest_memory_recipe;
+} nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe;
 
-static lib_i32 timing_manifest_lock_key_for_context(const timing_manifest_record *record,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_lock_key_for_context(const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record,
     const char *base_key, char *out_key, lib_size out_size)
 {
     static const char segment[] = "-SEGMENT";
@@ -490,7 +490,7 @@ static lib_i32 timing_manifest_lock_key_for_context(const timing_manifest_record
     lib_size base_length;
 
     if (record == LIB_NULL || base_key == LIB_NULL || out_key == LIB_NULL ||
-        timing_manifest_text_contains(record->context, "LOCK")) return 0;
+        nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->context, "LOCK")) return 0;
     if (lib_text_compare(record->context, "BASE") == 0) {
         return lib_c_snprintf(out_key, out_size, "%s-LOCK", base_key) >= 0;
     }
@@ -513,14 +513,14 @@ static lib_i32 timing_manifest_lock_key_for_context(const timing_manifest_record
     return 0;
 }
 
-static lib_i32 timing_manifest_run_l3_memory_recipe_with_inputs_internal(
-    const timing_manifest_memory_recipe *recipe, lib_u32 extra_required_inputs,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs_internal(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe *recipe, lib_u32 extra_required_inputs,
     lib_i32 run_lock_companion)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    const timing_manifest_record *record = recipe == LIB_NULL ? LIB_NULL :
-        timing_manifest_find(recipe->key_id);
-    timing_manifest_capture capture = { { 0 }, 0u };
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = recipe == LIB_NULL ? LIB_NULL :
+        nxvm_hardware_test_board_base_qualification_timing_manifest_find(recipe->key_id);
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     lib_u16 memory_value = 0u;
@@ -530,10 +530,10 @@ static lib_i32 timing_manifest_run_l3_memory_recipe_with_inputs_internal(
     lib_u8 opcode = recipe == LIB_NULL ? 0u : recipe->program[0];
     lib_u8 opcode_index = 0u;
     lib_u32 memory_linear = 0u;
-    lib_i32 failed = record == LIB_NULL || !timing_manifest_is_active(record) ||
-        lib_text_compare(record->profile, PROJECT_TEST_TIMING_MANIFEST_PROFILE_NAME) != 0 ||
+    lib_i32 failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record) ||
+        lib_text_compare(record->profile, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME) != 0 ||
         lib_text_compare(record->level, "L3") != 0 || record->source_rule[0] == '\0' ||
-        !timing_manifest_prepare(&machine, &capture, recipe->program,
+        !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, recipe->program,
             recipe->program_bytes);
 
     while (recipe != LIB_NULL && opcode_index < recipe->program_bytes) {
@@ -558,28 +558,28 @@ static lib_i32 timing_manifest_run_l3_memory_recipe_with_inputs_internal(
         (lib_u32)recipe->program[opcode_index + 2u] |
             ((lib_u32)recipe->program[opcode_index + 3u] << 8u);
     if (!failed) {
-        failed = timing_manifest_seed_es_from_ds(machine) != LIB_STATUS_OK ||
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_es_from_ds(machine) != LIB_STATUS_OK ||
             x86_core_machine_memory_write(machine, memory_linear, &recipe->memory_value,
             sizeof(recipe->memory_value)) != LIB_STATUS_OK;
     }
     if (!failed) {
-        failed = timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EAX,
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EAX,
                 recipe->initial_ax) != LIB_STATUS_OK ||
-            timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ECX,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ECX,
                 recipe->initial_cx) != LIB_STATUS_OK;
     }
     if (!failed) {
         failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
             run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-            !timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
-            !timing_manifest_ticks_match(capture.observation.source_ticks, recipe->expected_ticks) ||
-            !timing_manifest_disposition_matches(record,
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(capture.observation.source_ticks, recipe->expected_ticks) ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_disposition_matches(record,
                 capture.observation.timing_disposition) ||
-            !timing_manifest_origin_match(capture.observation.timing_origin, recipe->expected_origin) ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, recipe->expected_origin) ||
             (capture.observation.formula_inputs &
-                timing_manifest_required_inputs_for_profile(
+                nxvm_hardware_test_board_base_qualification_timing_manifest_required_inputs_for_profile(
                     required_inputs | extra_required_inputs)) !=
-                timing_manifest_required_inputs_for_profile(
+                nxvm_hardware_test_board_base_qualification_timing_manifest_required_inputs_for_profile(
                     required_inputs | extra_required_inputs) ||
             x86_core_machine_debug_read_register(machine, X86_CORE_CPU_DEBUG_EAX,
                 &ax) != LIB_STATUS_OK || (lib_u16)ax != recipe->expected_ax ||
@@ -600,13 +600,13 @@ static lib_i32 timing_manifest_run_l3_memory_recipe_with_inputs_internal(
     }
     x86_core_machine_destroy(machine);
     if (!failed && run_lock_companion && record != LIB_NULL &&
-        !timing_manifest_text_contains(record->context, "LOCK")) {
-        timing_manifest_memory_recipe locked = *recipe;
+        !nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->context, "LOCK")) {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe locked = *recipe;
         char key[160];
         lib_size index;
 
         if (locked.program_bytes >= sizeof(locked.program) ||
-            !timing_manifest_lock_key_for_context(record, recipe->key_id, key,
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_lock_key_for_context(record, recipe->key_id, key,
                 sizeof(key))) {
             return 1;
         }
@@ -617,30 +617,30 @@ static lib_i32 timing_manifest_run_l3_memory_recipe_with_inputs_internal(
         ++locked.program_bytes;
         locked.expected_ticks += 2u;
         locked.key_id = key;
-        return timing_manifest_run_l3_memory_recipe_with_inputs_internal(&locked,
+        return nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs_internal(&locked,
             extra_required_inputs, 0);
     }
     return failed;
 }
 
-static lib_i32 timing_manifest_run_l3_memory_recipe_with_inputs(
-    const timing_manifest_memory_recipe *recipe, lib_u32 extra_required_inputs)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe *recipe, lib_u32 extra_required_inputs)
 {
-    return timing_manifest_run_l3_memory_recipe_with_inputs_internal(recipe,
+    return nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs_internal(recipe,
         extra_required_inputs, 1);
 }
 
-static lib_i32 timing_manifest_run_l3_memory_recipe(
-    const timing_manifest_memory_recipe *recipe)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe *recipe)
 {
-    return timing_manifest_run_l3_memory_recipe_with_inputs(recipe, 0u);
+    return nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(recipe, 0u);
 }
 
-static lib_i32 timing_manifest_run_lock_memory_context(
-    const timing_manifest_memory_recipe *base_recipe, const char *key_id,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_lock_memory_context(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe *base_recipe, const char *key_id,
     lib_i32 segment_override, lib_i32 odd_word)
 {
-    timing_manifest_memory_recipe recipe = *base_recipe;
+    nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipe = *base_recipe;
     lib_size index;
     lib_size address_index;
 
@@ -658,30 +658,30 @@ static lib_i32 timing_manifest_run_lock_memory_context(
         recipe.program[address_index] = 1u;
         recipe.expected_ticks += 8u;
     }
-    return timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+    return nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
         odd_word ? X86_CORE_CPU_TIMING_INPUT_ODD_WORD : 0u);
 }
 
-typedef struct timing_manifest_string_recipe {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_manifest_string_recipe {
     const char *key_id;
     lib_u8 opcode;
     lib_u64 expected_ticks;
-} timing_manifest_string_recipe;
+} nxvm_hardware_test_board_base_qualification_timing_manifest_string_recipe;
 
-static lib_i32 timing_manifest_run_string_primitive_with_prefix_internal(
-    const timing_manifest_string_recipe *recipe, lib_u8 prefix,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_string_primitive_with_prefix_internal(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_string_recipe *recipe, lib_u8 prefix,
     lib_i32 odd_addresses, lib_u32 extra_required_inputs,
     lib_i32 run_lock_companion, lib_i32 lock_prefix)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    const timing_manifest_record *record = recipe == LIB_NULL ? LIB_NULL :
-        timing_manifest_find(recipe->key_id);
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = recipe == LIB_NULL ? LIB_NULL :
+        nxvm_hardware_test_board_base_qualification_timing_manifest_find(recipe->key_id);
     const lib_u16 source_word = 0x5aa5u;
     lib_u16 destination_word = 0u;
     lib_u32 ax = 0u;
     lib_u32 si = 0u;
     lib_u32 di = 0u;
-    timing_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_machine *machine = LIB_NULL;
     lib_u8 program[3];
@@ -692,39 +692,39 @@ static lib_i32 timing_manifest_run_string_primitive_with_prefix_internal(
     if (lock_prefix) program[program_bytes++] = 0xf0u;
     if (prefix != 0u) program[program_bytes++] = prefix;
     program[program_bytes++] = recipe == LIB_NULL ? 0u : recipe->opcode;
-    lib_i32 failed = record == LIB_NULL || !timing_manifest_is_active(record) ||
-        lib_text_compare(record->profile, PROJECT_TEST_TIMING_MANIFEST_PROFILE_NAME) != 0 ||
+    lib_i32 failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record) ||
+        lib_text_compare(record->profile, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME) != 0 ||
         lib_text_compare(record->level, "L3") != 0 || record->source_rule[0] == '\0' ||
-        !timing_manifest_prepare(&machine, &capture, program, program_bytes);
+        !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, program, program_bytes);
 
     if (!failed) {
-        failed = timing_manifest_seed_es_from_ds(machine) != LIB_STATUS_OK ||
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_es_from_ds(machine) != LIB_STATUS_OK ||
             x86_core_machine_memory_write(machine, source_linear, &source_word,
             sizeof(source_word)) != LIB_STATUS_OK;
     }
     if (!failed) {
-        failed = timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ESI,
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ESI,
                 (lib_u16)source_linear) != LIB_STATUS_OK ||
-            timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EDI,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EDI,
                 (lib_u16)destination_linear) != LIB_STATUS_OK ||
-            timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EAX,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EAX,
                 0x1234u) != LIB_STATUS_OK;
     }
     if (!failed) {
         failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
             run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-            !timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
-            !timing_manifest_ticks_match(capture.observation.source_ticks, recipe->expected_ticks) ||
-            !timing_manifest_disposition_matches(record,
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(capture.observation.source_ticks, recipe->expected_ticks) ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_disposition_matches(record,
                 capture.observation.timing_disposition) ||
-            !timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO) ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO) ||
             capture.observation.repeat_phase !=
                 X86_CORE_CPU_RETIREMENT_REPEAT_PRIMITIVE ||
             (capture.observation.formula_inputs &
                 X86_CORE_CPU_TIMING_INPUT_REPEAT) != 0u;
         failed |= (capture.observation.formula_inputs &
-            timing_manifest_required_inputs_for_profile(extra_required_inputs)) !=
-            timing_manifest_required_inputs_for_profile(extra_required_inputs);
+            nxvm_hardware_test_board_base_qualification_timing_manifest_required_inputs_for_profile(extra_required_inputs)) !=
+            nxvm_hardware_test_board_base_qualification_timing_manifest_required_inputs_for_profile(extra_required_inputs);
         if (!failed && (recipe->opcode == 0xa4u || recipe->opcode == 0xa5u ||
             recipe->opcode == 0xaau || recipe->opcode == 0xabu)) {
             failed = x86_core_machine_memory_read(machine, destination_linear,
@@ -771,39 +771,39 @@ static lib_i32 timing_manifest_run_string_primitive_with_prefix_internal(
     }
     x86_core_machine_destroy(machine);
     if (!failed && run_lock_companion && record != LIB_NULL &&
-        !timing_manifest_text_contains(record->context, "LOCK")) {
-        timing_manifest_string_recipe locked = *recipe;
+        !nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->context, "LOCK")) {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_string_recipe locked = *recipe;
         char key[160];
 
-        if (!timing_manifest_lock_key_for_context(record, recipe->key_id, key,
+        if (!nxvm_hardware_test_board_base_qualification_timing_manifest_lock_key_for_context(record, recipe->key_id, key,
                 sizeof(key))) {
             return 1;
         }
         locked.key_id = key;
         locked.expected_ticks += 2u;
-        return timing_manifest_run_string_primitive_with_prefix_internal(&locked,
+        return nxvm_hardware_test_board_base_qualification_timing_manifest_run_string_primitive_with_prefix_internal(&locked,
             prefix, odd_addresses,
             extra_required_inputs | X86_CORE_CPU_TIMING_INPUT_LOCK, 0, 1);
     }
     return failed;
 }
 
-static lib_i32 timing_manifest_run_string_primitive_with_prefix(
-    const timing_manifest_string_recipe *recipe, lib_u8 prefix,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_string_primitive_with_prefix(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_string_recipe *recipe, lib_u8 prefix,
     lib_i32 odd_addresses, lib_u32 extra_required_inputs)
 {
-    return timing_manifest_run_string_primitive_with_prefix_internal(recipe, prefix,
+    return nxvm_hardware_test_board_base_qualification_timing_manifest_run_string_primitive_with_prefix_internal(recipe, prefix,
         odd_addresses, extra_required_inputs, 1, 0);
 }
 
-static lib_i32 timing_manifest_run_string_primitive(
-    const timing_manifest_string_recipe *recipe)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_string_primitive(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_string_recipe *recipe)
 {
-    return timing_manifest_run_string_primitive_with_prefix(recipe, 0u, 0,
+    return nxvm_hardware_test_board_base_qualification_timing_manifest_run_string_primitive_with_prefix(recipe, 0u, 0,
         0u);
 }
 
-typedef struct timing_manifest_repeat_recipe {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_manifest_repeat_recipe {
     const char *key_id;
     lib_u8 prefix;
     lib_u8 opcode;
@@ -813,10 +813,10 @@ typedef struct timing_manifest_repeat_recipe {
     lib_u8 segment_prefix;
     lib_i32 odd_addresses;
     lib_u32 required_formula_inputs;
-} timing_manifest_repeat_recipe;
+} nxvm_hardware_test_board_base_qualification_timing_manifest_repeat_recipe;
 
-static lib_i32 timing_manifest_run_repeat_step(x86_core_machine *machine,
-    timing_manifest_capture *capture, const timing_manifest_repeat_recipe *recipe,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_repeat_step(x86_core_machine *machine,
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture *capture, const nxvm_hardware_test_board_base_qualification_timing_manifest_repeat_recipe *recipe,
     x86_core_cpu_retirement_repeat_phase expected_phase,
     lib_u64 expected_ticks)
 {
@@ -829,11 +829,11 @@ static lib_i32 timing_manifest_run_repeat_step(x86_core_machine *machine,
     lib_memory_set(&capture->observation, 0, sizeof(capture->observation));
     failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
         run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-        !timing_manifest_ticks_match(run.ticks, expected_ticks) || capture->count != 1u ||
-        !timing_manifest_ticks_match(capture->observation.source_ticks, expected_ticks) ||
+        !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, expected_ticks) || capture->count != 1u ||
+        !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(capture->observation.source_ticks, expected_ticks) ||
         capture->observation.timing_disposition !=
             X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        !timing_manifest_origin_match(capture->observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO) ||
+        !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture->observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO) ||
         capture->observation.repeat_phase != expected_phase ||
         (capture->observation.formula_inputs &
             (X86_CORE_CPU_TIMING_INPUT_REPEAT |
@@ -848,37 +848,37 @@ static lib_i32 timing_manifest_run_repeat_step(x86_core_machine *machine,
     return failed;
 }
 
-static lib_i32 timing_manifest_run_repeat_recipe(
-    const timing_manifest_repeat_recipe *recipe)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_repeat_recipe(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_repeat_recipe *recipe)
 {
-    const timing_manifest_record *record = recipe == LIB_NULL ? LIB_NULL :
-        timing_manifest_find(recipe->key_id);
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = recipe == LIB_NULL ? LIB_NULL :
+        nxvm_hardware_test_board_base_qualification_timing_manifest_find(recipe->key_id);
     lib_u8 program[4];
     lib_size program_bytes;
     const lib_u16 source_word = 0x5aa5u;
     lib_u16 destination_word = 0u;
-    timing_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine *machine = LIB_NULL;
     lib_u32 required_formula_inputs;
     lib_i32 failed;
 
     if (recipe == LIB_NULL) return 1;
-    required_formula_inputs = timing_manifest_required_inputs_for_profile(
+    required_formula_inputs = nxvm_hardware_test_board_base_qualification_timing_manifest_required_inputs_for_profile(
         recipe->required_formula_inputs);
     program_bytes = 0u;
-    if (timing_manifest_text_contains(recipe->key_id, "-LOCK")) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(recipe->key_id, "-LOCK")) {
         program[program_bytes++] = 0xf0u;
     }
     if (recipe->segment_prefix != 0u) program[program_bytes++] = recipe->segment_prefix;
     program[program_bytes++] = recipe->prefix;
     program[program_bytes++] = recipe->opcode;
-    failed = record == LIB_NULL || !timing_manifest_is_active(record) ||
-        lib_text_compare(record->profile, PROJECT_TEST_TIMING_MANIFEST_PROFILE_NAME) != 0 ||
+    failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record) ||
+        lib_text_compare(record->profile, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME) != 0 ||
         lib_text_compare(record->level, "L3") != 0 || record->source_rule[0] == '\0' ||
-        !timing_manifest_prepare(&machine, &capture, program, program_bytes);
+        !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, program, program_bytes);
 
     if (!failed) {
-        failed = timing_manifest_seed_es_from_ds(machine) != LIB_STATUS_OK ||
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_es_from_ds(machine) != LIB_STATUS_OK ||
             x86_core_machine_memory_write(machine, recipe->odd_addresses ? 0x1001u :
             0x1000u, &source_word,
             sizeof(source_word)) != LIB_STATUS_OK;
@@ -896,19 +896,19 @@ static lib_i32 timing_manifest_run_repeat_recipe(
             sizeof(destination_word)) != LIB_STATUS_OK;
     }
     if (!failed) {
-        failed = timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ESI,
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ESI,
                 recipe->odd_addresses ? 0x1001u : 0x1000u) != LIB_STATUS_OK ||
-            timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EDI,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EDI,
                 recipe->odd_addresses ? 0x1101u : 0x1100u) != LIB_STATUS_OK ||
-            timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EAX,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EAX,
                 0x1234u) != LIB_STATUS_OK ||
-            timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ECX,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ECX,
                 2u) != LIB_STATUS_OK;
     }
     if (!failed) {
-        failed = timing_manifest_run_repeat_step(machine, &capture, recipe,
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_run_repeat_step(machine, &capture, recipe,
             X86_CORE_CPU_RETIREMENT_REPEAT_FIRST, recipe->first_ticks) ||
-            timing_manifest_run_repeat_step(machine, &capture, recipe,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_run_repeat_step(machine, &capture, recipe,
             X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION,
                 recipe->continuation_ticks) ||
             (capture.observation.formula_inputs & required_formula_inputs) !=
@@ -918,14 +918,14 @@ static lib_i32 timing_manifest_run_repeat_recipe(
     machine = LIB_NULL;
     if (!failed) {
         capture.count = 0u;
-        failed = !timing_manifest_prepare(&machine, &capture, program, program_bytes);
+        failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, program, program_bytes);
     }
     if (!failed) {
-        failed = timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ECX,
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_ECX,
                 0u) != LIB_STATUS_OK;
     }
     if (!failed) {
-        failed = timing_manifest_run_repeat_step(machine, &capture, recipe,
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_run_repeat_step(machine, &capture, recipe,
             X86_CORE_CPU_RETIREMENT_REPEAT_ZERO_COUNT, recipe->zero_ticks);
     }
     if (failed) {
@@ -938,9 +938,9 @@ static lib_i32 timing_manifest_run_repeat_recipe(
 /* This is only a scanner smoke: an opcode without ModRM is intentionally
  * accepted once for each filler byte, so its count is not an instruction-form
  * cardinality and must never be used as a closure denominator. */
-static lib_i32 timing_manifest_probe_decoder_lexeme_candidates(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_decoder_lexeme_candidates(void)
 {
-    const char *const path = PROJECT_TEST_TIMING_MANIFEST_DECODER_INVENTORY_PATH;
+    const char *const path = NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_DECODER_INVENTORY_PATH;
     lib_u16 opcode;
     lib_u16 modrm;
     lib_u32 accepted = 0u;
@@ -1000,7 +1000,7 @@ static lib_i32 timing_manifest_probe_decoder_lexeme_candidates(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_decoder_form_rejections(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_decoder_form_rejections(void)
 {
     static const lib_u8 invalid_forms[][2] = {
         { 0xd0u, 0xf0u }, { 0x8cu, 0xe0u }, { 0x8eu, 0xc8u }
@@ -1025,21 +1025,21 @@ static lib_i32 timing_manifest_probe_decoder_form_rejections(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_xlat_function(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_xlat_function(void)
 {
     static const lib_u8 program[] = { 0xd7u };
-    const timing_manifest_record *record = timing_manifest_find("I86-XLAT");
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = nxvm_hardware_test_board_base_qualification_timing_manifest_find("I86-XLAT");
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 expected_value = 0xa5u;
-    timing_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = record == LIB_NULL || !timing_manifest_prepare(&machine,
+    lib_i32 failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine,
         &capture, program, sizeof(program));
 
     if (!failed) {
-        failed = timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EBX,
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine, X86_CORE_CPU_DEBUG_EBX,
                 0x0010u) != LIB_STATUS_OK ||
             x86_core_machine_debug_capture_cpu_snapshot(machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
@@ -1051,31 +1051,31 @@ static lib_i32 timing_manifest_probe_xlat_function(void)
             x86_core_machine_debug_capture_cpu_snapshot(machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
             run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-            !timing_manifest_ticks_match(run.ticks, 11u) || capture.count != 1u ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, 11u) || capture.count != 1u ||
             (lib_u8)snapshot.eax != expected_value ||
-            !timing_manifest_ticks_match(capture.observation.source_ticks, 11u) ||
-            !timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY);
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(capture.observation.source_ticks, 11u) ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY);
     }
     if (failed) lib_c_printf("I86-MANIFEST-RECIPE:FAIL:I86-XLAT-FUNCTION\n");
     x86_core_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 timing_manifest_probe_pop_cs_function(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_pop_cs_function(void)
 {
     static const lib_u8 program[] = { 0x0fu };
     static const lib_u8 new_cs[] = { 0x34u, 0x12u };
-    const timing_manifest_record *record = timing_manifest_find("I86-POP-SEG-CS");
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = nxvm_hardware_test_board_base_qualification_timing_manifest_find("I86-POP-SEG-CS");
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = record == LIB_NULL || !timing_manifest_prepare(&machine,
+    lib_i32 failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine,
         &capture, program, sizeof(program));
 
     if (!failed) {
-        failed = timing_manifest_seed_word(machine,
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                 X86_CORE_CPU_DEBUG_ESP, 0x0200u) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_debug_capture_cpu_snapshot(machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
@@ -1086,12 +1086,12 @@ static lib_i32 timing_manifest_probe_pop_cs_function(void)
             x86_core_machine_debug_capture_cpu_snapshot(machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
             run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-            !timing_manifest_ticks_match(run.ticks, 8u) || capture.count != 1u ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, 8u) || capture.count != 1u ||
             snapshot.cs.selector != 0x1234u ||
             snapshot.cs.base != 0x12340u ||
             (lib_u16)snapshot.esp != 0x0202u ||
-            !timing_manifest_ticks_match(capture.observation.source_ticks, 8u) ||
-            !timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY);
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(capture.observation.source_ticks, 8u) ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY);
     }
     if (failed) lib_c_printf("I86-MANIFEST-RECIPE:FAIL:I86-POP-SEG-CS-FUNCTION\n");
     x86_core_machine_destroy(machine);
@@ -1101,7 +1101,7 @@ static lib_i32 timing_manifest_probe_pop_cs_function(void)
 /* Functional predicates are deliberately separate from the timing recipes:
  * a classified retirement alone cannot establish the 8086 architectural
  * result. These are the first semantic family checks in the S5 runner. */
-static lib_i32 timing_manifest_probe_alu_function(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_alu_function(void)
 {
     typedef struct timing_manifest_alu_function_recipe {
         lib_u8 program[2];
@@ -1125,19 +1125,19 @@ static lib_i32 timing_manifest_probe_alu_function(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        timing_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
         const lib_u32 observed_mask = X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_ZF |
             X86_CORE_CPU_DEBUG_EFLAGS_SF;
-        lib_i32 failed = !timing_manifest_prepare(&machine, &capture,
+        lib_i32 failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture,
             recipes[index].program, sizeof(recipes[index].program));
 
         if (!failed) {
-            failed = timing_manifest_seed_word(machine,
+            failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EAX, recipes[index].ax) != LIB_STATUS_OK ||
-                timing_manifest_seed_word(machine,
+                nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EBX, recipes[index].bx) != LIB_STATUS_OK ||
                 x86_core_machine_debug_write_register(machine,
                     X86_CORE_CPU_DEBUG_EFLAGS, recipes[index].eflags) != LIB_STATUS_OK;
@@ -1158,7 +1158,7 @@ static lib_i32 timing_manifest_probe_alu_function(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_adjustment_function(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_adjustment_function(void)
 {
     typedef struct timing_manifest_adjustment_function_recipe {
         lib_u8 program[2];
@@ -1187,15 +1187,15 @@ static lib_i32 timing_manifest_probe_adjustment_function(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        timing_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
-        lib_i32 failed = !timing_manifest_prepare(&machine, &capture,
+        lib_i32 failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture,
             recipes[index].program, recipes[index].bytes);
 
         if (!failed) {
-            failed = timing_manifest_seed_word(machine,
+            failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EAX, recipes[index].ax) != LIB_STATUS_OK;
             if (!failed) failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
@@ -1215,7 +1215,7 @@ static lib_i32 timing_manifest_probe_adjustment_function(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_data_stack_function(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_data_stack_function(void)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 mov[] = { 0xb8u, 0x34u, 0x12u };
@@ -1223,12 +1223,12 @@ static lib_i32 timing_manifest_probe_data_stack_function(void)
     const lib_u8 push[] = { 0x50u };
     const lib_u8 pop[] = { 0x5bu };
     const lib_u16 pushed = 0x4a3cu;
-    timing_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
     x86_core_machine *machine = LIB_NULL;
     lib_u16 observed = 0u;
-    lib_i32 failed = !timing_manifest_prepare(&machine, &capture, mov, sizeof(mov));
+    lib_i32 failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, mov, sizeof(mov));
 
     if (!failed) {
         failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
@@ -1238,10 +1238,10 @@ static lib_i32 timing_manifest_probe_data_stack_function(void)
     }
     x86_core_machine_destroy(machine);
     machine = LIB_NULL;
-    if (!failed && timing_manifest_prepare(&machine, &capture, xchg, sizeof(xchg))) {
-        failed = timing_manifest_seed_word(machine,
+    if (!failed && nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, xchg, sizeof(xchg))) {
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                 X86_CORE_CPU_DEBUG_EAX, 0x1234u) != LIB_STATUS_OK ||
-            timing_manifest_seed_word(machine,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                 X86_CORE_CPU_DEBUG_EBX, 0x5678u) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
             x86_core_machine_debug_capture_cpu_snapshot(machine,
@@ -1251,10 +1251,10 @@ static lib_i32 timing_manifest_probe_data_stack_function(void)
     } else if (!failed) failed = 1;
     x86_core_machine_destroy(machine);
     machine = LIB_NULL;
-    if (!failed && timing_manifest_prepare(&machine, &capture, push, sizeof(push))) {
-        failed = timing_manifest_seed_word(machine,
+    if (!failed && nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, push, sizeof(push))) {
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                 X86_CORE_CPU_DEBUG_EAX, pushed) != LIB_STATUS_OK ||
-            timing_manifest_seed_word(machine,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                 X86_CORE_CPU_DEBUG_ESP, 0x8000u) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
             x86_core_machine_debug_capture_cpu_snapshot(machine,
@@ -1265,8 +1265,8 @@ static lib_i32 timing_manifest_probe_data_stack_function(void)
     } else if (!failed) failed = 1;
     x86_core_machine_destroy(machine);
     machine = LIB_NULL;
-    if (!failed && timing_manifest_prepare(&machine, &capture, pop, sizeof(pop))) {
-        failed = timing_manifest_seed_word(machine,
+    if (!failed && nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, pop, sizeof(pop))) {
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                 X86_CORE_CPU_DEBUG_ESP, 0x8000u) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_memory_write(machine, 0x8000u, &pushed, sizeof(pushed)) !=
                 LIB_STATUS_OK || x86_core_machine_run(machine, budget, &run) !=
@@ -1280,7 +1280,7 @@ static lib_i32 timing_manifest_probe_data_stack_function(void)
     return failed;
 }
 
-static lib_i32 timing_manifest_probe_group3_function(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group3_function(void)
 {
     typedef struct timing_manifest_group3_function_recipe {
         lib_u8 program[2];
@@ -1303,19 +1303,19 @@ static lib_i32 timing_manifest_probe_group3_function(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        timing_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
-        lib_i32 failed = !timing_manifest_prepare(&machine, &capture,
+        lib_i32 failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture,
             recipes[index].program, sizeof(recipes[index].program));
 
         if (!failed) {
-            failed = timing_manifest_seed_word(machine,
+            failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EAX, recipes[index].ax) != LIB_STATUS_OK ||
-                timing_manifest_seed_word(machine,
+                nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EBX, recipes[index].bx) != LIB_STATUS_OK ||
-                timing_manifest_seed_word(machine,
+                nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EDX, recipes[index].program[0] == 0xf7u &&
                 recipes[index].program[1] == 0xfbu ? 0xffffu : 0u) != LIB_STATUS_OK;
             if (!failed) failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
@@ -1334,7 +1334,7 @@ static lib_i32 timing_manifest_probe_group3_function(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_branch_function(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_branch_function(void)
 {
     typedef struct timing_manifest_branch_function_recipe {
         lib_u8 program[2];
@@ -1354,15 +1354,15 @@ static lib_i32 timing_manifest_probe_branch_function(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        timing_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
-        lib_i32 failed = !timing_manifest_prepare(&machine, &capture,
+        lib_i32 failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture,
             recipes[index].program, sizeof(recipes[index].program));
 
         if (!failed) {
-            failed = timing_manifest_seed_word(machine,
+            failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_ECX, recipes[index].cx) != LIB_STATUS_OK ||
                 x86_core_machine_debug_write_register(machine,
                     X86_CORE_CPU_DEBUG_EFLAGS, recipes[index].eflags) != LIB_STATUS_OK;
@@ -1385,7 +1385,7 @@ static lib_i32 timing_manifest_probe_branch_function(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_flag_function(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_flag_function(void)
 {
     typedef struct timing_manifest_flag_function_recipe {
         lib_u8 opcode;
@@ -1407,11 +1407,11 @@ static lib_i32 timing_manifest_probe_flag_function(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        timing_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
-        lib_i32 failed = !timing_manifest_prepare(&machine, &capture,
+        lib_i32 failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture,
             &recipes[index].opcode, 1u);
 
         if (!failed) {
@@ -1432,7 +1432,7 @@ static lib_i32 timing_manifest_probe_flag_function(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_compare_function(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_compare_function(void)
 {
     typedef struct timing_manifest_compare_function_recipe {
         lib_u8 program[2];
@@ -1451,17 +1451,17 @@ static lib_i32 timing_manifest_probe_compare_function(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        timing_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
-        lib_i32 failed = !timing_manifest_prepare(&machine, &capture,
+        lib_i32 failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture,
             recipes[index].program, sizeof(recipes[index].program));
 
         if (!failed) {
-            failed = timing_manifest_seed_word(machine,
+            failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EAX, recipes[index].ax) != LIB_STATUS_OK ||
-                timing_manifest_seed_word(machine,
+                nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EBX, recipes[index].bx) != LIB_STATUS_OK;
             if (!failed) failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
@@ -1476,7 +1476,7 @@ static lib_i32 timing_manifest_probe_compare_function(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_unary_function(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_unary_function(void)
 {
     typedef struct timing_manifest_unary_function_recipe {
         lib_u8 program[2];
@@ -1497,15 +1497,15 @@ static lib_i32 timing_manifest_probe_unary_function(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        timing_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
-        lib_i32 failed = !timing_manifest_prepare(&machine, &capture,
+        lib_i32 failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture,
             recipes[index].program, recipes[index].program[1] == 0u ? 1u : 2u);
 
         if (!failed) {
-            failed = timing_manifest_seed_word(machine,
+            failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EAX, recipes[index].ax) != LIB_STATUS_OK ||
                 x86_core_machine_debug_write_register(machine,
                     X86_CORE_CPU_DEBUG_EFLAGS, recipes[index].initial_flags) != LIB_STATUS_OK;
@@ -1521,21 +1521,21 @@ static lib_i32 timing_manifest_probe_unary_function(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_lahf_sahf_function(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_lahf_sahf_function(void)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u8 lahf = 0x9fu;
     const lib_u8 sahf = 0x9eu;
     const lib_u32 flags = X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_PF |
         X86_CORE_CPU_DEBUG_EFLAGS_AF | X86_CORE_CPU_DEBUG_EFLAGS_ZF | X86_CORE_CPU_DEBUG_EFLAGS_SF;
-    timing_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = !timing_manifest_prepare(&machine, &capture, &lahf, 1u);
+    lib_i32 failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, &lahf, 1u);
 
     if (!failed) {
-        failed = timing_manifest_seed_word(machine,
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                 X86_CORE_CPU_DEBUG_EAX, 0x1200u) != LIB_STATUS_OK ||
             x86_core_machine_debug_write_register(machine,
                 X86_CORE_CPU_DEBUG_EFLAGS, flags) != LIB_STATUS_OK;
@@ -1546,8 +1546,8 @@ static lib_i32 timing_manifest_probe_lahf_sahf_function(void)
     }
     x86_core_machine_destroy(machine);
     machine = LIB_NULL;
-    if (!failed && timing_manifest_prepare(&machine, &capture, &sahf, 1u)) {
-        failed = timing_manifest_seed_word(machine,
+    if (!failed && nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, &sahf, 1u)) {
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                 X86_CORE_CPU_DEBUG_EAX, 0xd700u) != LIB_STATUS_OK;
         if (!failed) failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
             x86_core_machine_debug_capture_cpu_snapshot(machine,
@@ -1561,9 +1561,9 @@ static lib_i32 timing_manifest_probe_lahf_sahf_function(void)
 /* LOCK is an 8086 prefix, not an RMW-form whitelist.  These representatives
  * deliberately cross the legacy, primary, control-stack and string owners;
  * each must retire once with the documented two-clock additive term. */
-static lib_i32 timing_manifest_probe_general_lock_prefix(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_general_lock_prefix(void)
 {
-    static const timing_manifest_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipes[] = {
         { "LOCK-NOP", { 0xf0u, 0x90u }, 2u, 5u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "LOCK-MOV-RI", { 0xf0u, 0xb8u, 0x34u, 0x12u }, 4u, 6u,
@@ -1580,24 +1580,24 @@ static lib_i32 timing_manifest_probe_general_lock_prefix(void)
      * surface.  Table 2-21's 8088 row is verified through source-backed
      * memory-form entries, so these 8086-only representatives do not become
      * accidental 8088 timing claims. */
-    if (PROJECT_TEST_TIMING_MANIFEST_CPU_PROFILE ==
+    if (NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_CPU_PROFILE ==
         X86_CORE_CPU_PROFILE_8088) return 0;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        timing_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_machine *machine = LIB_NULL;
-        lib_i32 failed = !timing_manifest_prepare(&machine, &capture,
+        lib_i32 failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture,
             recipes[index].program, recipes[index].program_bytes);
 
         if (!failed) {
             failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
                 run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-                !timing_manifest_ticks_match(run.ticks, recipes[index].expected_ticks) || capture.count != 1u ||
-                !timing_manifest_ticks_match(capture.observation.source_ticks, recipes[index].expected_ticks) ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, recipes[index].expected_ticks) || capture.count != 1u ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(capture.observation.source_ticks, recipes[index].expected_ticks) ||
                 capture.observation.timing_disposition !=
                     X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-                !timing_manifest_origin_match(capture.observation.timing_origin, recipes[index].expected_origin) ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, recipes[index].expected_origin) ||
                 (capture.observation.formula_inputs &
                     X86_CORE_CPU_TIMING_INPUT_LOCK) == 0u;
         }
@@ -1611,9 +1611,9 @@ static lib_i32 timing_manifest_probe_general_lock_prefix(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_adjustments(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_adjustments(void)
 {
-    static const timing_manifest_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipes[] = {
         { "I86-ADJ-AAA", { 0x37u, 0u }, 1u, 4u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I86-ADJ-AAS", { 0x3fu, 0u }, 1u, 4u,
@@ -1656,37 +1656,37 @@ static lib_i32 timing_manifest_probe_adjustments(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_exact_recipe(&recipes[index])) {
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(&recipes[index])) {
             lib_c_printf("I86-MANIFEST-PROBE:FAIL:%s\n",
                 recipes[index].key_id);
             return 1;
         }
     }
     {
-        static const timing_manifest_recipe segment_recipe = {
+        static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe segment_recipe = {
             "I86-XLAT-SEGMENT", { 0x26u, 0xd7u }, 2u, 13u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY
         };
-        static const timing_manifest_recipe locked_segment_recipe = {
+        static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe locked_segment_recipe = {
             "I86-XLAT-LOCK-SEGMENT", { 0xf0u, 0x26u, 0xd7u }, 3u, 15u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY
         };
 
-        if (timing_manifest_run_exact_recipe_with_inputs_and_formula(
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_inputs_and_formula(
                 &segment_recipe, 0u, 0u, 0u,
                 X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE,
                 X86_CORE_MACHINE_RETIREMENT_CONTROL_NONE)) return 1;
-        if (timing_manifest_run_exact_recipe_with_inputs_and_formula(
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_inputs_and_formula(
                 &locked_segment_recipe, 0u, 0u, 0u,
                 X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE |
                 X86_CORE_CPU_TIMING_INPUT_LOCK,
                 X86_CORE_MACHINE_RETIREMENT_CONTROL_NONE)) return 1;
     }
-    if (timing_manifest_probe_xlat_function()) return 1;
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_xlat_function()) return 1;
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_alu_register_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_alu_register_forms(void)
 {
     static const char *const rr_keys[] = {
         "I86-ALU-ADD-RR", "I86-ALU-OR-RR", "I86-ALU-ADC-RR",
@@ -1709,12 +1709,12 @@ static lib_i32 timing_manifest_probe_alu_register_forms(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(bases) / sizeof(bases[0]); ++index) {
-        timing_manifest_recipe recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipe = {
             rr_keys[index], { (lib_u8)(bases[index] + 3u), 0xc1u }, 2u,
             3u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY
         };
 
-        if (timing_manifest_run_exact_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(&recipe)) return 1;
         recipe.key_id = ri_keys[index];
         recipe.program[0] = 0x81u;
         recipe.program[1] = (lib_u8)(0xc0u | (index << 3u));
@@ -1722,20 +1722,20 @@ static lib_i32 timing_manifest_probe_alu_register_forms(void)
         recipe.program[3] = 0u;
         recipe.program_bytes = 4u;
         recipe.expected_ticks = 4u;
-        if (timing_manifest_run_exact_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(&recipe)) return 1;
         recipe.key_id = ai_keys[index];
         recipe.program[0] = (lib_u8)(bases[index] + 5u);
         recipe.program[1] = 0x01u;
         recipe.program[2] = 0u;
         recipe.program_bytes = 3u;
-        if (timing_manifest_run_exact_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(&recipe)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_compare_and_test_register_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_compare_and_test_register_forms(void)
 {
-    static const timing_manifest_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipes[] = {
         { "I86-CMP-RR", { 0x3bu, 0xc1u }, 2u, 3u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I86-CMP-RI", { 0x81u, 0xf8u, 0x01u, 0u }, 4u, 4u,
@@ -1753,15 +1753,15 @@ static lib_i32 timing_manifest_probe_compare_and_test_register_forms(void)
         lib_size index;
 
         for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-            if (timing_manifest_run_exact_recipe(&recipes[index])) return 1;
+            if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(&recipes[index])) return 1;
         }
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_register_data_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_register_data_forms(void)
 {
-    static const timing_manifest_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipes[] = {
         { "I86-INC-R16", { 0x40u, 0u }, 1u, 2u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I86-INC-R8", { 0xfeu, 0xc0u }, 2u, 3u,
@@ -1786,14 +1786,14 @@ static lib_i32 timing_manifest_probe_register_data_forms(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_exact_recipe(&recipes[index])) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(&recipes[index])) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_stack_register_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_stack_register_forms(void)
 {
-    static const timing_manifest_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipes[] = {
         { "I86-PUSH-R", { 0x50u, 0u }, 1u, 11u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK },
         { "I86-PUSH-SEG-ES", { 0x06u, 0u }, 1u, 10u,
@@ -1822,12 +1822,12 @@ static lib_i32 timing_manifest_probe_stack_register_forms(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_exact_recipe(&recipes[index])) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(&recipes[index])) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_conditional_branches(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_conditional_branches(void)
 {
     static const char *const taken_keys[] = {
         "I86-JCC-JO-TAKEN", "I86-JCC-JNO-TAKEN", "I86-JCC-JB-TAKEN",
@@ -1860,26 +1860,26 @@ static lib_i32 timing_manifest_probe_conditional_branches(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(taken_keys) / sizeof(taken_keys[0]); ++index) {
-        timing_manifest_recipe recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipe = {
             taken_keys[index], { (lib_u8)(0x70u + index), 0x01u },
             2u, 16u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY
         };
 
-        if (timing_manifest_run_exact_recipe_with_control(&recipe,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_control(&recipe,
                 taken_flags[index], 0u,
                 X86_CORE_MACHINE_RETIREMENT_CONTROL_TAKEN)) return 1;
         recipe.key_id = not_keys[index];
         recipe.expected_ticks = 4u;
-        if (timing_manifest_run_exact_recipe_with_control(&recipe,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_control(&recipe,
                 not_flags[index], 0u,
                 X86_CORE_MACHINE_RETIREMENT_CONTROL_FALLTHROUGH)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_counted_branches(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_counted_branches(void)
 {
-    static const timing_manifest_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipes[] = {
         { "I86-JCXZ-TAKEN", { 0xe3u, 0x01u }, 2u, 18u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK },
         { "I86-JCXZ-NOT", { 0xe3u, 0x01u }, 2u, 6u,
@@ -1916,15 +1916,15 @@ static lib_i32 timing_manifest_probe_counted_branches(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_exact_recipe_with_control(&recipes[index],
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_control(&recipes[index],
                 flags[index], cx[index], outcomes[index])) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_wait_and_escape(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_wait_and_escape(void)
 {
-    static const timing_manifest_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipes[] = {
         { "I86-WAIT", { 0x9bu, 0u }, 1u, 3u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I86-ESC-R", { 0xd8u, 0xc0u }, 2u, 2u,
@@ -1933,14 +1933,14 @@ static lib_i32 timing_manifest_probe_wait_and_escape(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_exact_recipe(&recipes[index])) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(&recipes[index])) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_escape_memory_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_escape_memory_forms(void)
 {
-    static const timing_manifest_memory_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipes[] = {
         { "I86-ESC-M", { 0xd8u, 0x06u, 0u, 0x10u }, 4u, 14u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 0u, 0u, 0u, 0u, 0u },
@@ -1949,16 +1949,16 @@ static lib_i32 timing_manifest_probe_escape_memory_forms(void)
             0u, 0u, 0u, 0u, 0u, 0u }
     };
 
-    return timing_manifest_run_l3_memory_recipe_with_inputs(&recipes[0],
+    return nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipes[0],
         X86_CORE_CPU_TIMING_INPUT_MODRM |
         X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS) ||
-        timing_manifest_run_l3_memory_recipe_with_inputs(&recipes[1],
+        nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipes[1],
             X86_CORE_CPU_TIMING_INPUT_MODRM |
             X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS |
             X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE);
 }
 
-static lib_i32 timing_manifest_probe_group2_register_one(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group2_register_one(void)
 {
     static const char *const keys[] = {
         "I86-ROL-R1", "I86-ROR-R1", "I86-RCL-R1", "I86-RCR-R1",
@@ -1968,18 +1968,18 @@ static lib_i32 timing_manifest_probe_group2_register_one(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(keys) / sizeof(keys[0]); ++index) {
-        timing_manifest_recipe recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipe = {
             keys[index], { 0xd1u, (lib_u8)(0xc0u |
                 (extensions[index] << 3u)) },
             2u, 2u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY
         };
 
-        if (timing_manifest_run_exact_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(&recipe)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_group2_register_cl(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group2_register_cl(void)
 {
     static const char *const keys[] = {
         "I86-ROL-RCL", "I86-ROR-RCL", "I86-RCL-RCL", "I86-RCR-RCL",
@@ -1989,21 +1989,21 @@ static lib_i32 timing_manifest_probe_group2_register_cl(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(keys) / sizeof(keys[0]); ++index) {
-        timing_manifest_recipe recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipe = {
             keys[index], { 0xd3u, (lib_u8)(0xc0u |
                 (extensions[index] << 3u)) }, 2u, 12u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY
         };
 
-        if (timing_manifest_run_exact_recipe_with_control(&recipe, 0u, 1u,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_control(&recipe, 0u, 1u,
                 X86_CORE_MACHINE_RETIREMENT_CONTROL_NONE)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_immediate_port_io(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_immediate_port_io(void)
 {
-    static const timing_manifest_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipes[] = {
         { "I86-IN-IMM", { 0xe4u, 0xe0u }, 2u, 10u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO },
         { "I86-OUT-IMM", { 0xe6u, 0xe0u }, 2u, 10u,
@@ -2012,14 +2012,14 @@ static lib_i32 timing_manifest_probe_immediate_port_io(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_exact_recipe(&recipes[index])) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(&recipes[index])) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_dx_port_io(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_dx_port_io(void)
 {
-    static const timing_manifest_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipes[] = {
         { "I86-IN-DX", { 0xecu, 0u }, 1u, 8u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO },
         { "I86-OUT-DX", { 0xeeu, 0u }, 1u, 8u,
@@ -2028,31 +2028,31 @@ static lib_i32 timing_manifest_probe_dx_port_io(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_exact_recipe_with_inputs(&recipes[index], 0u,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_inputs(&recipes[index], 0u,
                 0u, 0x00e0u, X86_CORE_MACHINE_RETIREMENT_CONTROL_NONE)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_near_control_transfers(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_near_control_transfers(void)
 {
-    static const timing_manifest_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipes[] = {
         { "I86-CALL-NEAR", { 0xe8u, 0u, 0u }, 3u, 19u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK },
         { "I86-JMP-NEAR", { 0xe9u, 0u, 0u }, 3u, 15u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK }
     };
-    return timing_manifest_run_exact_recipe(&recipes[0]) ||
-        timing_manifest_run_exact_recipe_with_control(&recipes[1], 0u, 0u,
+    return nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(&recipes[0]) ||
+        nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_control(&recipes[1], 0u, 0u,
             X86_CORE_MACHINE_RETIREMENT_CONTROL_TAKEN);
 }
 
 /* Group 3 is deliberately a named L2 model, not an L3 value.  Keep its
  * verification separate so this runner can require the ledger's exact model
  * identity and still exercise the instruction's arithmetic result. */
-static lib_i32 timing_manifest_probe_group3_l2(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group3_l2(void)
 {
-    static const timing_manifest_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipes[] = {
         { "I86-MUL-R8", { 0xf6u, 0xe3u }, 2u, 71u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC },
         { "I86-MUL-R16", { 0xf7u, 0xe3u }, 2u, 119u,
@@ -2086,10 +2086,10 @@ static lib_i32 timing_manifest_probe_group3_l2(void)
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]) +
             sizeof(memory_keys) / sizeof(memory_keys[0]); ++index) {
-        timing_manifest_recipe recipe;
-        const timing_manifest_record *record;
+        nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipe;
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record;
         const x86_core_machine_run_budget budget = { 1u, 0u };
-        timing_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
@@ -2113,12 +2113,12 @@ static lib_i32 timing_manifest_probe_group3_l2(void)
         } else {
             recipe = recipes[index];
         }
-        record = timing_manifest_find(recipe.key_id);
-        failed = record == LIB_NULL || !timing_manifest_is_active(record) ||
-            lib_text_compare(record->profile, PROJECT_TEST_TIMING_MANIFEST_PROFILE_NAME) != 0 ||
+        record = nxvm_hardware_test_board_base_qualification_timing_manifest_find(recipe.key_id);
+        failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record) ||
+            lib_text_compare(record->profile, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME) != 0 ||
             lib_text_compare(record->level, "L2:G3") != 0 ||
             lib_text_compare(record->source_rule, "S1:L2-86BOX-8086-G3 bounds") != 0 ||
-            !timing_manifest_prepare(&machine, &capture, recipe.program,
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, recipe.program,
                 recipe.program_bytes);
         if (!failed && memory_operand) {
             failed = x86_core_machine_memory_write(machine, 0x1000u,
@@ -2127,24 +2127,24 @@ static lib_i32 timing_manifest_probe_group3_l2(void)
                 sizeof(operand16) : sizeof(operand8)) != LIB_STATUS_OK;
         }
         if (!failed) {
-            failed = timing_manifest_seed_word(machine,
+            failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EAX, 2u) != LIB_STATUS_OK ||
-                timing_manifest_seed_word(machine,
+                nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EBX, 3u) != LIB_STATUS_OK ||
-                timing_manifest_seed_word(machine,
+                nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EDX, 0u) != LIB_STATUS_OK;
             if (!failed && division) {
-                failed = timing_manifest_seed_word(machine,
+                failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                         X86_CORE_CPU_DEBUG_EAX, 6u) != LIB_STATUS_OK;
             }
             if (!failed) failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
                 run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-                !timing_manifest_ticks_match(run.ticks, recipe.expected_ticks) || capture.count != 1u ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, recipe.expected_ticks) || capture.count != 1u ||
                 (lib_u16)snapshot.eax != (division ? 2u : 6u) ||
-                !timing_manifest_ticks_match(capture.observation.source_ticks, recipe.expected_ticks) ||
-                !timing_manifest_origin_match(capture.observation.timing_origin, recipe.expected_origin) ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(capture.observation.source_ticks, recipe.expected_ticks) ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, recipe.expected_origin) ||
                 (capture.observation.formula_inputs &
                     X86_CORE_CPU_TIMING_INPUT_GROUP3_OPERAND) == 0u ||
                 (memory_operand && (capture.observation.formula_inputs &
@@ -2168,11 +2168,11 @@ static lib_i32 timing_manifest_probe_group3_l2(void)
      * companions with the same operands rather than borrowing an L3 helper. */
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]) +
             sizeof(memory_keys) / sizeof(memory_keys[0]); ++index) {
-        timing_manifest_recipe recipe;
+        nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipe;
         char key[160];
-        const timing_manifest_record *record;
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record;
         const x86_core_machine_run_budget budget = { 1u, 0u };
-        timing_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
@@ -2210,11 +2210,11 @@ static lib_i32 timing_manifest_probe_group3_l2(void)
         ++recipe.program_bytes;
         recipe.expected_ticks += 2u;
         recipe.key_id = key;
-        record = timing_manifest_find(recipe.key_id);
-        failed = record == LIB_NULL || !timing_manifest_is_active(record) ||
-            lib_text_compare(record->profile, PROJECT_TEST_TIMING_MANIFEST_PROFILE_NAME) != 0 ||
+        record = nxvm_hardware_test_board_base_qualification_timing_manifest_find(recipe.key_id);
+        failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record) ||
+            lib_text_compare(record->profile, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME) != 0 ||
             lib_text_compare(record->level, "L2:G3") != 0 ||
-            !timing_manifest_prepare(&machine, &capture, recipe.program,
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, recipe.program,
                 recipe.program_bytes);
         if (!failed && memory_operand) {
             failed = x86_core_machine_memory_write(machine, 0x1000u,
@@ -2223,20 +2223,20 @@ static lib_i32 timing_manifest_probe_group3_l2(void)
                 sizeof(operand16) : sizeof(operand8)) != LIB_STATUS_OK;
         }
         if (!failed) {
-            failed = timing_manifest_seed_word(machine,
+            failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EAX, division ? 6u : 2u) != LIB_STATUS_OK ||
-                timing_manifest_seed_word(machine,
+                nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EBX, 3u) != LIB_STATUS_OK ||
-                timing_manifest_seed_word(machine,
+                nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EDX, 0u) != LIB_STATUS_OK;
             if (!failed) failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
                 run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-                !timing_manifest_ticks_match(run.ticks, recipe.expected_ticks) || capture.count != 1u ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, recipe.expected_ticks) || capture.count != 1u ||
                 (lib_u16)snapshot.eax != (division ? 2u : 6u) ||
-                !timing_manifest_ticks_match(capture.observation.source_ticks, recipe.expected_ticks) ||
-                !timing_manifest_origin_match(capture.observation.timing_origin, recipe.expected_origin) ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(capture.observation.source_ticks, recipe.expected_ticks) ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, recipe.expected_origin) ||
                 (capture.observation.formula_inputs &
                     (X86_CORE_CPU_TIMING_INPUT_GROUP3_OPERAND |
                      X86_CORE_CPU_TIMING_INPUT_LOCK)) !=
@@ -2252,7 +2252,7 @@ static lib_i32 timing_manifest_probe_group3_l2(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_group3_memory_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group3_memory_contexts(void)
 {
     typedef struct timing_manifest_group3_context_recipe {
         const char *key_id;
@@ -2309,9 +2309,9 @@ static lib_i32 timing_manifest_probe_group3_memory_contexts(void)
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
         const timing_manifest_group3_context_recipe *recipe = &recipes[index];
-        const timing_manifest_record *record = timing_manifest_find(recipe->key_id);
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = nxvm_hardware_test_board_base_qualification_timing_manifest_find(recipe->key_id);
         lib_u8 program[] = { 0xf6u, 0x06u, 0u, 0x10u, 0u };
-        timing_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
@@ -2325,10 +2325,10 @@ static lib_i32 timing_manifest_probe_group3_memory_contexts(void)
             program[4] = program[3]; program[3] = program[2]; program[2] = program[1];
             program[1] = program[0]; program[0] = recipe->prefix;
         }
-        failed = record == LIB_NULL || !timing_manifest_is_active(record) ||
-            lib_text_compare(record->profile, PROJECT_TEST_TIMING_MANIFEST_PROFILE_NAME) != 0 ||
+        failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record) ||
+            lib_text_compare(record->profile, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME) != 0 ||
             lib_text_compare(record->level, "L2:G3") != 0 || record->source_rule[0] == '\0' ||
-            !timing_manifest_prepare(&machine, &capture, program,
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, program,
                 recipe->prefix == 0u ? 4u : 5u);
         if (!failed) {
             failed = x86_core_machine_memory_write(machine, recipe->address,
@@ -2336,17 +2336,17 @@ static lib_i32 timing_manifest_probe_group3_memory_contexts(void)
                 recipe->word ? sizeof(operand16) : sizeof(operand8)) != LIB_STATUS_OK;
         }
         if (!failed) {
-            failed = timing_manifest_seed_word(machine,
+            failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EAX, recipe->division ? 6u : 2u) != LIB_STATUS_OK ||
-                timing_manifest_seed_word(machine,
+                nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_EDX, 0u) != LIB_STATUS_OK;
             if (!failed) failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
                 run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-                !timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
                 (lib_u16)snapshot.eax != (recipe->division ? 2u : 6u) ||
-                !timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC) ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC) ||
                 (capture.observation.formula_inputs &
                     (X86_CORE_CPU_TIMING_INPUT_GROUP3_OPERAND |
                      X86_CORE_CPU_TIMING_INPUT_MODRM |
@@ -2364,17 +2364,17 @@ static lib_i32 timing_manifest_probe_group3_memory_contexts(void)
         }
         x86_core_machine_destroy(machine);
         {
-            const timing_manifest_record *base_record =
-                timing_manifest_find(recipe->key_id);
+            const nxvm_hardware_test_board_base_qualification_timing_manifest_record *base_record =
+                nxvm_hardware_test_board_base_qualification_timing_manifest_find(recipe->key_id);
             char key[160];
             lib_u8 locked_program[6];
             lib_u8 locked_bytes = 0u;
-            timing_manifest_capture locked_capture = { { 0 }, 0u };
+            nxvm_hardware_test_board_base_qualification_timing_manifest_capture locked_capture = { { 0 }, 0u };
             x86_core_machine_run_result locked_run = { 0 };
             x86_core_cpu_debug_cpu_snapshot locked_snapshot = { 0 };
             x86_core_machine *locked_machine = LIB_NULL;
             lib_i32 locked_failed = base_record == LIB_NULL ||
-                !timing_manifest_lock_key_for_context(base_record, recipe->key_id,
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_lock_key_for_context(base_record, recipe->key_id,
                     key, sizeof(key));
 
             if (!locked_failed) {
@@ -2385,8 +2385,8 @@ static lib_i32 timing_manifest_probe_group3_memory_contexts(void)
                     (recipe->extension << 3u));
                 locked_program[locked_bytes++] = ((lib_u8)(recipe->address));
                 locked_program[locked_bytes++] = ((lib_u8)(recipe->address >> 8u));
-                locked_failed = timing_manifest_find(key) == LIB_NULL ||
-                    !timing_manifest_prepare(&locked_machine,
+                locked_failed = nxvm_hardware_test_board_base_qualification_timing_manifest_find(key) == LIB_NULL ||
+                    !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&locked_machine,
                     &locked_capture, locked_program, locked_bytes);
             }
             if (!locked_failed) {
@@ -2396,9 +2396,9 @@ static lib_i32 timing_manifest_probe_group3_memory_contexts(void)
                     sizeof(operand8)) != LIB_STATUS_OK;
             }
             if (!locked_failed) {
-                locked_failed = timing_manifest_seed_word(locked_machine,
+                locked_failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(locked_machine,
                         X86_CORE_CPU_DEBUG_EAX, recipe->division ? 6u : 2u) != LIB_STATUS_OK ||
-                    timing_manifest_seed_word(locked_machine,
+                    nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(locked_machine,
                         X86_CORE_CPU_DEBUG_EDX, 0u) != LIB_STATUS_OK;
                 if (!locked_failed) locked_failed = x86_core_machine_run(locked_machine, budget, &locked_run) !=
                         LIB_STATUS_OK ||
@@ -2406,12 +2406,12 @@ static lib_i32 timing_manifest_probe_group3_memory_contexts(void)
                         X86_CORE_CPU_SNAPSHOT_CURRENT, &locked_snapshot) != LIB_STATUS_OK ||
                     locked_run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
                     locked_run.executed != 1u ||
-                    !timing_manifest_ticks_match(locked_run.ticks,
+                    !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(locked_run.ticks,
                         recipe->expected_ticks + 2u) ||
                     locked_capture.count != 1u ||
                     (lib_u16)locked_snapshot.eax !=
                         (recipe->division ? 2u : 6u) ||
-                    !timing_manifest_origin_match(locked_capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC) ||
+                    !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(locked_capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC) ||
                     (locked_capture.observation.formula_inputs &
                         (X86_CORE_CPU_TIMING_INPUT_GROUP3_OPERAND |
                          X86_CORE_CPU_TIMING_INPUT_MODRM |
@@ -2434,7 +2434,7 @@ static lib_i32 timing_manifest_probe_group3_memory_contexts(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_alu_memory_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_alu_memory_forms(void)
 {
     static const char *const rm_keys[] = {
         "I86-ALU-ADD-RM", "I86-ALU-OR-RM", "I86-ALU-ADC-RM",
@@ -2463,20 +2463,20 @@ static lib_i32 timing_manifest_probe_alu_memory_forms(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(bases) / sizeof(bases[0]); ++index) {
-        timing_manifest_memory_recipe recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipe = {
             rm_keys[index], { (lib_u8)(bases[index] + 3u), 0x0eu,
                 0x00u, 0x10u }, 4u, 15u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 1u, 2u, 0u, expected_rm[index], 2u
         };
 
-        if (timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
         recipe.key_id = mr_keys[index];
         recipe.program[0] = (lib_u8)(bases[index] + 1u);
         recipe.expected_ticks = 22u;
         recipe.expected_cx = 1u;
         recipe.expected_memory_value = expected_mr[index];
-        if (timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
         recipe.key_id = mi_keys[index];
         recipe.program[0] = 0x81u;
         recipe.program[1] = (lib_u8)(0x06u | (index << 3u));
@@ -2487,14 +2487,14 @@ static lib_i32 timing_manifest_probe_alu_memory_forms(void)
         recipe.program_bytes = 6u;
         recipe.expected_ticks = 23u;
         recipe.expected_memory_value = expected_mr[index];
-        if (timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_primary_memory_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_primary_memory_forms(void)
 {
-    static const timing_manifest_memory_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipes[] = {
         { "I86-CMP-RM", { 0x3bu, 0x0eu, 0u, 0x10u }, 4u, 15u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 1u, 2u, 0u, 1u, 2u },
@@ -2570,7 +2570,7 @@ static lib_i32 timing_manifest_probe_primary_memory_forms(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_l3_memory_recipe(&recipes[index])) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&recipes[index])) return 1;
     }
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
         const char *const keys[] = { segment_keys[index], odd_keys[index],
@@ -2578,7 +2578,7 @@ static lib_i32 timing_manifest_probe_primary_memory_forms(void)
         lib_size context;
 
         for (context = 0u; context < sizeof(keys) / sizeof(keys[0]); ++context) {
-            timing_manifest_memory_recipe recipe;
+            nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipe;
             lib_u8 opcode_index;
             lib_u8 address_index;
             lib_i32 segment = context == 0u || context == 2u;
@@ -2608,14 +2608,14 @@ static lib_i32 timing_manifest_probe_primary_memory_forms(void)
                 recipe.program[address_index] = 1u;
                 recipe.program[address_index + 1u] = 0x10u;
             }
-            if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+            if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
                     odd ? X86_CORE_CPU_TIMING_INPUT_ODD_WORD : 0u)) return 1;
         }
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_alu_segment_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_alu_segment_contexts(void)
 {
     static const char *const rm_keys[] = {
         "I86-ALU-ADD-RM-SEGMENT", "I86-ALU-OR-RM-SEGMENT",
@@ -2647,20 +2647,20 @@ static lib_i32 timing_manifest_probe_alu_segment_contexts(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(bases) / sizeof(bases[0]); ++index) {
-        timing_manifest_memory_recipe recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipe = {
             rm_keys[index], { 0x26u, (lib_u8)(bases[index] + 3u),
                 0x0eu, 0x00u, 0x10u }, 5u, 17u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 1u, 2u, 0u, expected_rm[index], 2u
         };
 
-        if (timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
         recipe.key_id = mr_keys[index];
         recipe.program[1] = (lib_u8)(bases[index] + 1u);
         recipe.expected_ticks = 24u;
         recipe.expected_cx = 1u;
         recipe.expected_memory_value = expected_mr[index];
-        if (timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
         recipe.key_id = mi_keys[index];
         recipe.program[1] = 0x81u;
         recipe.program[2] = (lib_u8)(0x06u | (index << 3u));
@@ -2671,12 +2671,12 @@ static lib_i32 timing_manifest_probe_alu_segment_contexts(void)
         recipe.program_bytes = 7u;
         recipe.expected_ticks = 25u;
         recipe.expected_memory_value = expected_mr[index];
-        if (timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_alu_odd_word_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_alu_odd_word_contexts(void)
 {
     static const char *const rm_keys[] = {
         "I86-ALU-ADD-RM-ODD-WORD", "I86-ALU-OR-RM-ODD-WORD",
@@ -2708,21 +2708,21 @@ static lib_i32 timing_manifest_probe_alu_odd_word_contexts(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(bases) / sizeof(bases[0]); ++index) {
-        timing_manifest_memory_recipe recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipe = {
             rm_keys[index], { (lib_u8)(bases[index] + 3u), 0x0eu,
                 0x01u, 0x10u }, 4u, 19u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 1u, 2u, 0u, expected_rm[index], 2u
         };
 
-        if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
                 X86_CORE_CPU_TIMING_INPUT_ODD_WORD)) return 1;
         recipe.key_id = mr_keys[index];
         recipe.program[0] = (lib_u8)(bases[index] + 1u);
         recipe.expected_ticks = 30u;
         recipe.expected_cx = 1u;
         recipe.expected_memory_value = expected_mr[index];
-        if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
                 X86_CORE_CPU_TIMING_INPUT_ODD_WORD)) return 1;
         recipe.key_id = mi_keys[index];
         recipe.program[0] = 0x81u;
@@ -2734,13 +2734,13 @@ static lib_i32 timing_manifest_probe_alu_odd_word_contexts(void)
         recipe.program_bytes = 6u;
         recipe.expected_ticks = 31u;
         recipe.expected_memory_value = expected_mr[index];
-        if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
                 X86_CORE_CPU_TIMING_INPUT_ODD_WORD)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_lock_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_lock_contexts(void)
 {
     static const char *const mr_keys[] = {
         "I86-ALU-ADD-MR-LOCK", "I86-ALU-OR-MR-LOCK",
@@ -2804,7 +2804,7 @@ static lib_i32 timing_manifest_probe_lock_contexts(void)
     static const lib_u16 expected_mr[] = {
         3u, 3u, 3u, 1u, 0u, 1u, 3u
     };
-    static const timing_manifest_memory_recipe scalar_recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe scalar_recipes[] = {
         { "I86-INC-M-LOCK", { 0xf0u, 0xffu, 0x06u, 0u, 0x10u }, 5u, 23u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 0u, 2u, 0u, 0u, 3u },
@@ -2824,14 +2824,14 @@ static lib_i32 timing_manifest_probe_lock_contexts(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(bases) / sizeof(bases[0]); ++index) {
-        timing_manifest_memory_recipe recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipe = {
             mr_keys[index], { 0xf0u, (lib_u8)(bases[index] + 1u),
                 0x0eu, 0x00u, 0x10u }, 5u, 24u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 1u, 2u, 0u, 1u, expected_mr[index]
         };
 
-        if (timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
         recipe.key_id = mi_keys[index];
         recipe.program[1] = 0x81u;
         recipe.program[2] = (lib_u8)(0x06u | (index << 3u));
@@ -2842,20 +2842,20 @@ static lib_i32 timing_manifest_probe_lock_contexts(void)
         recipe.program_bytes = 7u;
         recipe.expected_ticks = 25u;
         recipe.expected_memory_value = expected_mr[index];
-        if (timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
     }
     for (index = 0u; index < sizeof(scalar_recipes) / sizeof(scalar_recipes[0]);
             ++index) {
-        if (timing_manifest_run_l3_memory_recipe(&scalar_recipes[index])) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&scalar_recipes[index])) return 1;
     }
     for (index = 0u; index < sizeof(bases) / sizeof(bases[0]); ++index) {
-        timing_manifest_memory_recipe mr_recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe mr_recipe = {
             mr_keys[index], { 0xf0u, (lib_u8)(bases[index] + 1u),
                 0x0eu, 0u, 0x10u }, 5u, 24u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 1u, 2u, 0u, 1u, expected_mr[index]
         };
-        timing_manifest_memory_recipe mi_recipe = mr_recipe;
+        nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe mi_recipe = mr_recipe;
         lib_size context;
 
         mi_recipe.program[1] = 0x81u;
@@ -2869,10 +2869,10 @@ static lib_i32 timing_manifest_probe_lock_contexts(void)
             lib_i32 segment_override = context == 0u || context == 2u;
             lib_i32 odd_word = context == 1u || context == 2u;
 
-            if (timing_manifest_run_lock_memory_context(&mr_recipe,
+            if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_lock_memory_context(&mr_recipe,
                     mr_context_keys[context][index], segment_override,
                     odd_word)) return 1;
-            if (timing_manifest_run_lock_memory_context(&mi_recipe,
+            if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_lock_memory_context(&mi_recipe,
                     mi_context_keys[context][index], segment_override,
                     odd_word)) return 1;
         }
@@ -2884,7 +2884,7 @@ static lib_i32 timing_manifest_probe_lock_contexts(void)
             lib_i32 segment_override = context == 0u || context == 2u;
             lib_i32 odd_word = context == 1u || context == 2u;
 
-            if (timing_manifest_run_lock_memory_context(&scalar_recipes[index],
+            if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_lock_memory_context(&scalar_recipes[index],
                     scalar_context_keys[context][index], segment_override,
                     odd_word)) return 1;
         }
@@ -2892,7 +2892,7 @@ static lib_i32 timing_manifest_probe_lock_contexts(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_alu_segment_odd_word_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_alu_segment_odd_word_contexts(void)
 {
     static const char *const rm_keys[] = {
         "I86-ALU-ADD-RM-SEGMENT-ODD-WORD",
@@ -2933,21 +2933,21 @@ static lib_i32 timing_manifest_probe_alu_segment_odd_word_contexts(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(bases) / sizeof(bases[0]); ++index) {
-        timing_manifest_memory_recipe recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipe = {
             rm_keys[index], { 0x26u, (lib_u8)(bases[index] + 3u),
                 0x0eu, 0x01u, 0x10u }, 5u, 21u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 1u, 2u, 0u, expected_rm[index], 2u
         };
 
-        if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
                 X86_CORE_CPU_TIMING_INPUT_ODD_WORD)) return 1;
         recipe.key_id = mr_keys[index];
         recipe.program[1] = (lib_u8)(bases[index] + 1u);
         recipe.expected_ticks = 32u;
         recipe.expected_cx = 1u;
         recipe.expected_memory_value = expected_mr[index];
-        if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
                 X86_CORE_CPU_TIMING_INPUT_ODD_WORD)) return 1;
         recipe.key_id = mi_keys[index];
         recipe.program[1] = 0x81u;
@@ -2959,13 +2959,13 @@ static lib_i32 timing_manifest_probe_alu_segment_odd_word_contexts(void)
         recipe.program_bytes = 7u;
         recipe.expected_ticks = 33u;
         recipe.expected_memory_value = expected_mr[index];
-        if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
                 X86_CORE_CPU_TIMING_INPUT_ODD_WORD)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_group2_memory_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group2_memory_forms(void)
 {
     static const char *const one_keys[] = {
         "I86-ROL-M1", "I86-ROR-M1", "I86-RCL-M1", "I86-RCR-M1",
@@ -2985,26 +2985,26 @@ static lib_i32 timing_manifest_probe_group2_memory_forms(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(extensions) / sizeof(extensions[0]); ++index) {
-        timing_manifest_memory_recipe recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipe = {
             one_keys[index], { 0xd1u, (lib_u8)(0x06u |
                 (extensions[index] << 3u)), 0u, 0x10u }, 4u, 21u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 0u, 2u, 0u, 0u, one_results[index]
         };
 
-        if (timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
         recipe.key_id = cl_keys[index];
         recipe.program[0] = 0xd3u;
         recipe.expected_ticks = 34u;
         recipe.initial_cx = 2u;
         recipe.expected_cx = 2u;
         recipe.expected_memory_value = cl_results[index];
-        if (timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_group2_segment_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group2_segment_contexts(void)
 {
     static const char *const one_keys[] = {
         "I86-ROL-M1-SEGMENT", "I86-ROR-M1-SEGMENT",
@@ -3028,26 +3028,26 @@ static lib_i32 timing_manifest_probe_group2_segment_contexts(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(extensions) / sizeof(extensions[0]); ++index) {
-        timing_manifest_memory_recipe recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipe = {
             one_keys[index], { 0x26u, 0xd1u, (lib_u8)(0x06u |
                 (extensions[index] << 3u)), 0u, 0x10u }, 5u, 23u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 0u, 2u, 0u, 0u, one_results[index]
         };
 
-        if (timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
         recipe.key_id = cl_keys[index];
         recipe.program[1] = 0xd3u;
         recipe.expected_ticks = 36u;
         recipe.initial_cx = 2u;
         recipe.expected_cx = 2u;
         recipe.expected_memory_value = cl_results[index];
-        if (timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&recipe)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_group2_odd_word_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group2_odd_word_contexts(void)
 {
     static const char *const one_keys[] = {
         "I86-ROL-M1-ODD-WORD", "I86-ROR-M1-ODD-WORD",
@@ -3071,14 +3071,14 @@ static lib_i32 timing_manifest_probe_group2_odd_word_contexts(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(extensions) / sizeof(extensions[0]); ++index) {
-        timing_manifest_memory_recipe recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipe = {
             one_keys[index], { 0xd1u, (lib_u8)(0x06u |
                 (extensions[index] << 3u)), 1u, 0x10u }, 4u, 29u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 0u, 2u, 0u, 0u, one_results[index]
         };
 
-        if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
                 X86_CORE_CPU_TIMING_INPUT_ODD_WORD)) return 1;
         recipe.key_id = cl_keys[index];
         recipe.program[0] = 0xd3u;
@@ -3086,13 +3086,13 @@ static lib_i32 timing_manifest_probe_group2_odd_word_contexts(void)
         recipe.initial_cx = 2u;
         recipe.expected_cx = 2u;
         recipe.expected_memory_value = cl_results[index];
-        if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
                 X86_CORE_CPU_TIMING_INPUT_ODD_WORD)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_group2_segment_odd_word_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group2_segment_odd_word_contexts(void)
 {
     static const char *const one_keys[] = {
         "I86-ROL-M1-SEGMENT-ODD-WORD", "I86-ROR-M1-SEGMENT-ODD-WORD",
@@ -3116,14 +3116,14 @@ static lib_i32 timing_manifest_probe_group2_segment_odd_word_contexts(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(extensions) / sizeof(extensions[0]); ++index) {
-        timing_manifest_memory_recipe recipe = {
+        nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipe = {
             one_keys[index], { 0x26u, 0xd1u, (lib_u8)(0x06u |
                 (extensions[index] << 3u)), 1u, 0x10u }, 5u, 31u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 0u, 2u, 0u, 0u, one_results[index]
         };
 
-        if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
                 X86_CORE_CPU_TIMING_INPUT_ODD_WORD)) return 1;
         recipe.key_id = cl_keys[index];
         recipe.program[1] = 0xd3u;
@@ -3131,15 +3131,15 @@ static lib_i32 timing_manifest_probe_group2_segment_odd_word_contexts(void)
         recipe.initial_cx = 2u;
         recipe.expected_cx = 2u;
         recipe.expected_memory_value = cl_results[index];
-        if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
                 X86_CORE_CPU_TIMING_INPUT_ODD_WORD)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_string_primitives(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_string_primitives(void)
 {
-    static const timing_manifest_string_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_string_recipe recipes[] = {
         { "I86-STRING-MOVS-B-NONE", 0xa4u, 18u },
         { "I86-STRING-MOVS-W-NONE", 0xa5u, 18u },
         { "I86-STRING-CMPS-B-NONE", 0xa6u, 22u },
@@ -3154,14 +3154,14 @@ static lib_i32 timing_manifest_probe_string_primitives(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_string_primitive(&recipes[index])) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_string_primitive(&recipes[index])) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_repeat_base_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_repeat_base_forms(void)
 {
-    static const timing_manifest_repeat_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_repeat_recipe recipes[] = {
         { "I86-REP-MOVS-B", 0xf3u, 0xa4u, 26u, 17u, 9u, 0u, 0, 0u },
         { "I86-REP-MOVS-W", 0xf3u, 0xa5u, 26u, 17u, 9u, 0u, 0, 0u },
         { "I86-REP-CMPS-REPE-B", 0xf3u, 0xa6u, 31u, 22u, 9u, 0u, 0, 0u },
@@ -3180,12 +3180,12 @@ static lib_i32 timing_manifest_probe_repeat_base_forms(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_repeat_recipe(&recipes[index])) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_repeat_recipe(&recipes[index])) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_text_contains(const char *text, const char *needle)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(const char *text, const char *needle)
 {
     lib_size offset;
     lib_size index;
@@ -3199,54 +3199,54 @@ static lib_i32 timing_manifest_text_contains(const char *text, const char *needl
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_repeat_manifest_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_repeat_manifest_contexts(void)
 {
     lib_size index;
 
-    for (index = 0u; index < sizeof(timing_manifest_records) /
-            sizeof(timing_manifest_records[0]); ++index) {
-        const timing_manifest_record *record = &timing_manifest_records[index];
-        timing_manifest_repeat_recipe recipe = { 0 };
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records[0]); ++index) {
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = &nxvm_hardware_test_board_base_qualification_timing_manifest_records[index];
+        nxvm_hardware_test_board_base_qualification_timing_manifest_repeat_recipe recipe = { 0 };
         lib_u64 odd_addition = 0u;
         lib_i32 segment;
         lib_i32 odd;
 
-        if (!timing_manifest_text_contains(record->key_id, "I86-REP-")) continue;
+        if (!nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "I86-REP-")) continue;
         recipe.key_id = record->key_id;
-        recipe.prefix = timing_manifest_text_contains(record->key_id, "REPNE") ?
+        recipe.prefix = nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "REPNE") ?
             0xf2u : 0xf3u;
-        if (timing_manifest_text_contains(record->key_id, "MOVS-B")) {
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "MOVS-B")) {
             recipe.opcode = 0xa4u; recipe.first_ticks = 26u;
             recipe.continuation_ticks = 17u; recipe.zero_ticks = 9u;
-        } else if (timing_manifest_text_contains(record->key_id, "MOVS-W")) {
+        } else if (nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "MOVS-W")) {
             recipe.opcode = 0xa5u; recipe.first_ticks = 26u;
             recipe.continuation_ticks = 17u; recipe.zero_ticks = 9u; odd_addition = 8u;
-        } else if (timing_manifest_text_contains(record->key_id, "CMPS-REPE-B") ||
-                timing_manifest_text_contains(record->key_id, "CMPS-REPNE-B")) {
+        } else if (nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "CMPS-REPE-B") ||
+                nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "CMPS-REPNE-B")) {
             recipe.opcode = 0xa6u; recipe.first_ticks = 31u;
             recipe.continuation_ticks = 22u; recipe.zero_ticks = 9u;
-        } else if (timing_manifest_text_contains(record->key_id, "CMPS-REPE-W") ||
-                timing_manifest_text_contains(record->key_id, "CMPS-REPNE-W")) {
+        } else if (nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "CMPS-REPE-W") ||
+                nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "CMPS-REPNE-W")) {
             recipe.opcode = 0xa7u; recipe.first_ticks = 31u;
             recipe.continuation_ticks = 22u; recipe.zero_ticks = 9u; odd_addition = 8u;
-        } else if (timing_manifest_text_contains(record->key_id, "STOS-B")) {
+        } else if (nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "STOS-B")) {
             recipe.opcode = 0xaau; recipe.first_ticks = 19u;
             recipe.continuation_ticks = 10u; recipe.zero_ticks = 9u;
-        } else if (timing_manifest_text_contains(record->key_id, "STOS-W")) {
+        } else if (nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "STOS-W")) {
             recipe.opcode = 0xabu; recipe.first_ticks = 19u;
             recipe.continuation_ticks = 10u; recipe.zero_ticks = 9u; odd_addition = 4u;
-        } else if (timing_manifest_text_contains(record->key_id, "LODS-B")) {
+        } else if (nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "LODS-B")) {
             recipe.opcode = 0xacu; recipe.first_ticks = 22u;
             recipe.continuation_ticks = 13u; recipe.zero_ticks = 9u;
-        } else if (timing_manifest_text_contains(record->key_id, "LODS-W")) {
+        } else if (nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "LODS-W")) {
             recipe.opcode = 0xadu; recipe.first_ticks = 22u;
             recipe.continuation_ticks = 13u; recipe.zero_ticks = 9u; odd_addition = 4u;
-        } else if (timing_manifest_text_contains(record->key_id, "SCAS-REPE-B") ||
-                timing_manifest_text_contains(record->key_id, "SCAS-REPNE-B")) {
+        } else if (nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "SCAS-REPE-B") ||
+                nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "SCAS-REPNE-B")) {
             recipe.opcode = 0xaeu; recipe.first_ticks = 24u;
             recipe.continuation_ticks = 15u; recipe.zero_ticks = 9u;
-        } else if (timing_manifest_text_contains(record->key_id, "SCAS-REPE-W") ||
-                timing_manifest_text_contains(record->key_id, "SCAS-REPNE-W")) {
+        } else if (nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "SCAS-REPE-W") ||
+                nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "SCAS-REPNE-W")) {
             recipe.opcode = 0xafu; recipe.first_ticks = 24u;
             recipe.continuation_ticks = 15u; recipe.zero_ticks = 9u; odd_addition = 4u;
         } else {
@@ -3254,9 +3254,9 @@ static lib_i32 timing_manifest_probe_repeat_manifest_contexts(void)
                 record->key_id);
             return 1;
         }
-        segment = timing_manifest_text_contains(record->key_id, "-SEGMENT");
-        odd = timing_manifest_text_contains(record->key_id, "-ODD-WORD");
-        if (timing_manifest_text_contains(record->key_id, "-LOCK")) {
+        segment = nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "-SEGMENT");
+        odd = nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "-ODD-WORD");
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(record->key_id, "-LOCK")) {
             recipe.first_ticks += 2u;
             recipe.continuation_ticks += 2u;
             recipe.zero_ticks += 2u;
@@ -3276,14 +3276,14 @@ static lib_i32 timing_manifest_probe_repeat_manifest_contexts(void)
             recipe.continuation_ticks += odd_addition;
             recipe.required_formula_inputs |= X86_CORE_CPU_TIMING_INPUT_ODD_WORD;
         }
-        if (timing_manifest_run_repeat_recipe(&recipe)) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_repeat_recipe(&recipe)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_string_segment_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_string_segment_contexts(void)
 {
-    static const timing_manifest_string_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_string_recipe recipes[] = {
         { "I86-STRING-MOVS-B-NONE-SEGMENT", 0xa4u, 20u },
         { "I86-STRING-MOVS-W-NONE-SEGMENT", 0xa5u, 20u },
         { "I86-STRING-CMPS-B-NONE-SEGMENT", 0xa6u, 24u },
@@ -3294,15 +3294,15 @@ static lib_i32 timing_manifest_probe_string_segment_contexts(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_string_primitive_with_prefix(&recipes[index],
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_string_primitive_with_prefix(&recipes[index],
                 0x26u, 0, X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_string_odd_word_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_string_odd_word_contexts(void)
 {
-    static const timing_manifest_string_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_string_recipe recipes[] = {
         { "I86-STRING-MOVS-W-NONE-ODD-WORD", 0xa5u, 26u },
         { "I86-STRING-CMPS-W-NONE-ODD-WORD", 0xa7u, 30u },
         { "I86-STRING-STOS-W-NONE-ODD-WORD", 0xabu, 15u },
@@ -3312,15 +3312,15 @@ static lib_i32 timing_manifest_probe_string_odd_word_contexts(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_string_primitive_with_prefix(&recipes[index],
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_string_primitive_with_prefix(&recipes[index],
                 0u, 1, X86_CORE_CPU_TIMING_INPUT_ODD_WORD)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_string_segment_odd_word_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_string_segment_odd_word_contexts(void)
 {
-    static const timing_manifest_string_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_string_recipe recipes[] = {
         { "I86-STRING-MOVS-W-NONE-SEGMENT-ODD-WORD", 0xa5u, 28u },
         { "I86-STRING-CMPS-W-NONE-SEGMENT-ODD-WORD", 0xa7u, 32u },
         { "I86-STRING-LODS-W-NONE-SEGMENT-ODD-WORD", 0xadu, 18u }
@@ -3328,14 +3328,14 @@ static lib_i32 timing_manifest_probe_string_segment_odd_word_contexts(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_string_primitive_with_prefix(&recipes[index],
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_string_primitive_with_prefix(&recipes[index],
                 0x26u, 1, X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE |
                 X86_CORE_CPU_TIMING_INPUT_ODD_WORD)) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_pointer_load_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_pointer_load_forms(void)
 {
     typedef struct timing_manifest_pointer_recipe {
         const char *key_id;
@@ -3424,22 +3424,22 @@ static lib_i32 timing_manifest_probe_pointer_load_forms(void)
     lib_size index;
 
     {
-        const timing_manifest_record *record = timing_manifest_find("I86-LEA-M");
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = nxvm_hardware_test_board_base_qualification_timing_manifest_find("I86-LEA-M");
         const lib_u8 program[] = { 0x8du, 0x1eu, 0u, 0x10u };
-        timing_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
         lib_i32 failed = record == LIB_NULL || lib_text_compare(record->level, "L3") != 0 ||
-            !timing_manifest_prepare(&machine, &capture, program, sizeof(program));
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, program, sizeof(program));
 
         if (!failed) {
             failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
                 run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-                !timing_manifest_ticks_match(run.ticks, 8u) || capture.count != 1u ||
-                !timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, 8u) || capture.count != 1u ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
                 (capture.observation.formula_inputs &
                     (X86_CORE_CPU_TIMING_INPUT_MODRM |
                      X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS)) !=
@@ -3455,23 +3455,23 @@ static lib_i32 timing_manifest_probe_pointer_load_forms(void)
         x86_core_machine_destroy(machine);
     }
     {
-        const timing_manifest_memory_recipe recipe = {
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipe = {
             "I86-LEA-M-LOCK", { 0xf0u, 0x8du, 0x1eu, 0u, 0x10u }, 5u, 10u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 0u, 0u, 0u, 0u, 0u
         };
-        if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
                 X86_CORE_CPU_TIMING_INPUT_LOCK)) return 1;
     }
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
         const timing_manifest_pointer_recipe *recipe = &recipes[index];
-        const timing_manifest_record *record = timing_manifest_find(recipe->key_id);
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = nxvm_hardware_test_board_base_qualification_timing_manifest_find(recipe->key_id);
         lib_u8 program[] = { recipe->opcode, 0x1eu,
             ((lib_u8)(recipe->pointer_address)),
             ((lib_u8)(recipe->pointer_address >> 8u)), 0u, 0u };
         lib_size program_bytes = 4u;
-        timing_manifest_capture capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
@@ -3489,9 +3489,9 @@ static lib_i32 timing_manifest_probe_pointer_load_forms(void)
             program[2] = program[1]; program[1] = program[0]; program[0] = 0xf0u;
         }
         failed = record == LIB_NULL || lib_text_compare(record->level, "L3") != 0 ||
-            !timing_manifest_prepare(&machine, &capture, program,
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, program,
                 recipe->prefix == 0u ? program_bytes :
-                    (timing_manifest_text_contains(recipe->key_id, "-LOCK-SEGMENT") ?
+                    (nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(recipe->key_id, "-LOCK-SEGMENT") ?
                         program_bytes + 2u : program_bytes + 1u));
         if (!failed) {
             failed = x86_core_machine_memory_write(machine, recipe->pointer_address, pointer,
@@ -3502,8 +3502,8 @@ static lib_i32 timing_manifest_probe_pointer_load_forms(void)
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
                 run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-                !timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
-                !timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
                 (capture.observation.formula_inputs & recipe->required_formula_inputs) !=
                     recipe->required_formula_inputs ||
                 (lib_u16)snapshot.ebx != 0x2000u ||
@@ -3522,15 +3522,15 @@ static lib_i32 timing_manifest_probe_pointer_load_forms(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_segment_mov_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_segment_mov_forms(void)
 {
-    static const timing_manifest_recipe register_recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe register_recipes[] = {
         { "I86-MOV-SREG-TO-R", { 0x8cu, 0xc0u }, 2u, 2u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY },
         { "I86-MOV-SREG-FROM-R", { 0x8eu, 0xc0u }, 2u, 2u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY }
     };
-    static const timing_manifest_memory_recipe memory_recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe memory_recipes[] = {
         { "I86-MOV-SREG-TO-M", { 0x8cu, 0x06u, 0u, 0x10u }, 4u, 15u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 0u, 0u, 0u, 0u, 0u },
@@ -3548,11 +3548,11 @@ static lib_i32 timing_manifest_probe_segment_mov_forms(void)
 
     for (index = 0u; index < sizeof(register_recipes) / sizeof(register_recipes[0]);
             ++index) {
-        if (timing_manifest_run_exact_recipe(&register_recipes[index])) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(&register_recipes[index])) return 1;
     }
     for (index = 0u; index < sizeof(memory_recipes) / sizeof(memory_recipes[0]);
             ++index) {
-        if (timing_manifest_run_l3_memory_recipe(&memory_recipes[index])) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe(&memory_recipes[index])) return 1;
     }
     for (index = 0u; index < 3u; ++index) {
         lib_i32 segment_override = index == 0u || index == 2u;
@@ -3561,7 +3561,7 @@ static lib_i32 timing_manifest_probe_segment_mov_forms(void)
 
         for (recipe_index = 0u; recipe_index < sizeof(memory_recipes) /
                 sizeof(memory_recipes[0]); ++recipe_index) {
-            timing_manifest_memory_recipe recipe = memory_recipes[recipe_index];
+            nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipe = memory_recipes[recipe_index];
             lib_size byte_index;
 
             recipe.key_id = context_keys[index][recipe_index];
@@ -3578,28 +3578,28 @@ static lib_i32 timing_manifest_probe_segment_mov_forms(void)
                 recipe.program[segment_override ? 3u : 2u] = 1u;
                 recipe.expected_ticks += 4u;
             }
-            if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
+            if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipe,
                     odd_word ? X86_CORE_CPU_TIMING_INPUT_ODD_WORD : 0u)) return 1;
         }
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_far_direct_control_transfers(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_far_direct_control_transfers(void)
 {
-    static const timing_manifest_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_recipe recipes[] = {
         { "I86-CALL-FAR", { 0x9au, 0u, 0u, 0u, 0u }, 5u, 28u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK },
         { "I86-JMP-FAR", { 0xeau, 0u, 0u, 0u, 0u }, 5u, 15u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK }
     };
 
-    return timing_manifest_run_exact_recipe(&recipes[0]) ||
-        timing_manifest_run_exact_recipe_with_control(&recipes[1], 0u, 0u,
+    return nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe(&recipes[0]) ||
+        nxvm_hardware_test_board_base_qualification_timing_manifest_run_exact_recipe_with_control(&recipes[1], 0u, 0u,
             X86_CORE_MACHINE_RETIREMENT_CONTROL_TAKEN);
 }
 
-typedef struct timing_manifest_indirect_control_recipe {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_manifest_indirect_control_recipe {
     const char *key_id;
     lib_u8 program[8];
     lib_u8 program_bytes;
@@ -3610,9 +3610,9 @@ typedef struct timing_manifest_indirect_control_recipe {
     lib_u16 pointer_address;
     lib_i32 pointer_is_far;
     lib_u32 required_formula_inputs;
-} timing_manifest_indirect_control_recipe;
+} nxvm_hardware_test_board_base_qualification_timing_manifest_indirect_control_recipe;
 
-static lib_i32 timing_manifest_write_word(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_write_word(x86_core_machine *machine,
     lib_u32 address, lib_u16 value)
 {
     lib_u8 bytes[2];
@@ -3623,31 +3623,31 @@ static lib_i32 timing_manifest_write_word(x86_core_machine *machine,
         LIB_STATUS_OK;
 }
 
-static lib_i32 timing_manifest_run_indirect_control_recipe(
-    const timing_manifest_indirect_control_recipe *recipe)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_run_indirect_control_recipe(
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_indirect_control_recipe *recipe)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    const timing_manifest_record *record = recipe == LIB_NULL ? LIB_NULL :
-        timing_manifest_find(recipe->key_id);
-    timing_manifest_capture capture = { { 0 }, 0u };
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = recipe == LIB_NULL ? LIB_NULL :
+        nxvm_hardware_test_board_base_qualification_timing_manifest_find(recipe->key_id);
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
     x86_core_machine *machine = LIB_NULL;
     lib_i32 failed = recipe == LIB_NULL || record == LIB_NULL ||
-        !timing_manifest_is_active(record) || lib_text_compare(record->level, "L3") != 0 ||
-        !timing_manifest_prepare(&machine, &capture, recipe->program,
+        !nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record) || lib_text_compare(record->level, "L3") != 0 ||
+        !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, recipe->program,
             recipe->program_bytes);
 
     if (!failed) {
-        failed = timing_manifest_seed_word(machine,
+        failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                 X86_CORE_CPU_DEBUG_EAX, recipe->target_ip) != LIB_STATUS_OK ||
-            timing_manifest_seed_word(machine,
+            nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                 X86_CORE_CPU_DEBUG_ESP, 0x8000u) != LIB_STATUS_OK;
         if (!failed && recipe->pointer_address != 0u) {
-            failed = !timing_manifest_write_word(machine, recipe->pointer_address,
+            failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_write_word(machine, recipe->pointer_address,
                 recipe->target_ip);
             if (!failed && recipe->pointer_is_far) {
-                failed = !timing_manifest_write_word(machine,
+                failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_write_word(machine,
                     recipe->pointer_address + 2u, recipe->target_cs);
             }
         }
@@ -3657,10 +3657,10 @@ static lib_i32 timing_manifest_run_indirect_control_recipe(
             x86_core_machine_debug_capture_cpu_snapshot(machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
             run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-            !timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
             capture.observation.timing_disposition !=
                 X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-            !timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
             capture.observation.source_timing_form_id ==
                 X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED ||
             capture.observation.timing_key_id ==
@@ -3689,9 +3689,9 @@ static lib_i32 timing_manifest_run_indirect_control_recipe(
     return failed;
 }
 
-static lib_i32 timing_manifest_probe_indirect_control_transfers(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_indirect_control_transfers(void)
 {
-    static const timing_manifest_indirect_control_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_indirect_control_recipe recipes[] = {
         { "I86-CALL-RM16", { 0xffu, 0xd0u }, 2u, 16u, 0x0200u, 0u, 0x7ffeu,
             0u, 0, 0u },
         { "I86-CALL-M1616", { 0xffu, 0x1eu, 0u, 0x10u }, 4u, 43u,
@@ -3772,18 +3772,18 @@ static lib_i32 timing_manifest_probe_indirect_control_transfers(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_indirect_control_recipe(&recipes[index])) return 1;
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_indirect_control_recipe(&recipes[index])) return 1;
         {
-            timing_manifest_indirect_control_recipe locked = recipes[index];
-            const timing_manifest_record *base_record =
-                timing_manifest_find(locked.key_id);
+            nxvm_hardware_test_board_base_qualification_timing_manifest_indirect_control_recipe locked = recipes[index];
+            const nxvm_hardware_test_board_base_qualification_timing_manifest_record *base_record =
+                nxvm_hardware_test_board_base_qualification_timing_manifest_find(locked.key_id);
             char key[160];
             lib_size byte_index;
 
             if (base_record != LIB_NULL &&
-                !timing_manifest_text_contains(base_record->context, "LOCK")) {
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_text_contains(base_record->context, "LOCK")) {
                 if (locked.program_bytes >= sizeof(locked.program) ||
-                    !timing_manifest_lock_key_for_context(base_record, locked.key_id,
+                    !nxvm_hardware_test_board_base_qualification_timing_manifest_lock_key_for_context(base_record, locked.key_id,
                         key, sizeof(key))) return 1;
                 for (byte_index = locked.program_bytes; byte_index != 0u;
                         --byte_index) {
@@ -3794,14 +3794,14 @@ static lib_i32 timing_manifest_probe_indirect_control_transfers(void)
                 locked.expected_ticks += 2u;
                 locked.required_formula_inputs |= X86_CORE_CPU_TIMING_INPUT_LOCK;
                 locked.key_id = key;
-                if (timing_manifest_run_indirect_control_recipe(&locked)) return 1;
+                if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_indirect_control_recipe(&locked)) return 1;
             }
         }
     }
     return 0;
 }
 
-typedef struct timing_manifest_return_recipe {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_manifest_return_recipe {
     const char *key_id;
     lib_u8 program[4];
     lib_u8 program_bytes;
@@ -3812,11 +3812,11 @@ typedef struct timing_manifest_return_recipe {
     lib_u16 frame_words[3];
     lib_u8 frame_word_count;
     x86_core_cpu_retirement_timing_origin expected_origin;
-} timing_manifest_return_recipe;
+} nxvm_hardware_test_board_base_qualification_timing_manifest_return_recipe;
 
-static lib_i32 timing_manifest_probe_return_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_return_forms(void)
 {
-    static const timing_manifest_return_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_return_recipe recipes[] = {
         { "I86-RET-NEAR", { 0xc3u }, 1u, 8u, 0x0200u, 0u, 0x8002u,
             { 0x0200u, 0u, 0u }, 1u,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK },
@@ -3852,24 +3852,24 @@ static lib_i32 timing_manifest_probe_return_forms(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        const timing_manifest_return_recipe *recipe = &recipes[index];
-        const timing_manifest_record *record = timing_manifest_find(recipe->key_id);
-        timing_manifest_capture capture = { { 0 }, 0u };
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_return_recipe *recipe = &recipes[index];
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = nxvm_hardware_test_board_base_qualification_timing_manifest_find(recipe->key_id);
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
         lib_u8 word_index;
-        lib_i32 failed = record == LIB_NULL || !timing_manifest_is_active(record) ||
+        lib_i32 failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record) ||
             lib_text_compare(record->level, "L3") != 0 ||
-            !timing_manifest_prepare(&machine, &capture, recipe->program,
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, recipe->program,
                 recipe->program_bytes);
 
         if (!failed) {
-            failed = timing_manifest_seed_word(machine,
+            failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_ESP, 0x8000u) != LIB_STATUS_OK;
             for (word_index = 0u; !failed && word_index < recipe->frame_word_count;
                     ++word_index) {
-                failed = !timing_manifest_write_word(machine,
+                failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_write_word(machine,
                     0x8000u + (lib_u32)word_index * 2u,
                     recipe->frame_words[word_index]);
             }
@@ -3879,10 +3879,10 @@ static lib_i32 timing_manifest_probe_return_forms(void)
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
                 run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-                !timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
                 capture.observation.timing_disposition !=
                     X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-                !timing_manifest_origin_match(capture.observation.timing_origin, recipe->expected_origin) ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, recipe->expected_origin) ||
                 capture.observation.source_timing_form_id ==
                     X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED ||
                 capture.observation.timing_key_id ==
@@ -3909,7 +3909,7 @@ static lib_i32 timing_manifest_probe_return_forms(void)
     return 0;
 }
 
-typedef struct timing_manifest_interrupt_recipe {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_manifest_interrupt_recipe {
     const char *key_id;
     lib_u8 program[3];
     lib_u8 program_bytes;
@@ -3918,11 +3918,11 @@ typedef struct timing_manifest_interrupt_recipe {
     lib_u64 expected_ticks;
     lib_u16 expected_ip;
     lib_u16 expected_sp;
-} timing_manifest_interrupt_recipe;
+} nxvm_hardware_test_board_base_qualification_timing_manifest_interrupt_recipe;
 
-static lib_i32 timing_manifest_probe_software_interrupt_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_software_interrupt_forms(void)
 {
-    static const timing_manifest_interrupt_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_interrupt_recipe recipes[] = {
         { "I86-INT3", { 0xccu, 0u }, 1u, 0u, 3u, 52u, 0x0200u, 0x7ffau },
         { "I86-INT-IMM", { 0xcdu, 4u }, 2u, 0u, 4u, 51u, 0x0200u, 0x7ffau },
         { "I86-INTO-TAKEN", { 0xceu, 0u }, 1u, X86_CORE_CPU_DEBUG_EFLAGS_OF, 4u, 53u,
@@ -3941,26 +3941,26 @@ static lib_i32 timing_manifest_probe_software_interrupt_forms(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        const timing_manifest_interrupt_recipe *recipe = &recipes[index];
-        const timing_manifest_record *record = timing_manifest_find(recipe->key_id);
-        timing_manifest_capture capture = { { 0 }, 0u };
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_interrupt_recipe *recipe = &recipes[index];
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = nxvm_hardware_test_board_base_qualification_timing_manifest_find(recipe->key_id);
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
-        lib_i32 failed = record == LIB_NULL || !timing_manifest_is_active(record) ||
+        lib_i32 failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record) ||
             lib_text_compare(record->level, "L3") != 0 ||
-            !timing_manifest_prepare(&machine, &capture, recipe->program,
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, recipe->program,
                 recipe->program_bytes);
 
         if (!failed) {
-            failed = timing_manifest_seed_word(machine,
+            failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_ESP, 0x8000u) != LIB_STATUS_OK ||
                 x86_core_machine_debug_write_register(machine,
                     X86_CORE_CPU_DEBUG_EFLAGS, recipe->initial_eflags) != LIB_STATUS_OK;
             if (!failed && recipe->vector != 0u) {
-                failed = !timing_manifest_write_word(machine,
+                failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_write_word(machine,
                     (lib_u32)recipe->vector * 4u, recipe->expected_ip) ||
-                    !timing_manifest_write_word(machine,
+                    !nxvm_hardware_test_board_base_qualification_timing_manifest_write_word(machine,
                         (lib_u32)recipe->vector * 4u + 2u, 0xf000u);
             }
         }
@@ -3969,10 +3969,10 @@ static lib_i32 timing_manifest_probe_software_interrupt_forms(void)
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
                 run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-                !timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
                 capture.observation.timing_disposition !=
                     X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-                !timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
                 capture.observation.source_timing_form_id ==
                     X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED ||
                 capture.observation.timing_key_id ==
@@ -4000,7 +4000,7 @@ static lib_i32 timing_manifest_probe_software_interrupt_forms(void)
     return 0;
 }
 
-typedef struct timing_manifest_memory_stack_recipe {
+typedef struct nxvm_hardware_test_board_base_qualification_timing_manifest_memory_stack_recipe {
     const char *key_id;
     lib_u8 program[6];
     lib_u8 program_bytes;
@@ -4008,11 +4008,11 @@ typedef struct timing_manifest_memory_stack_recipe {
     lib_u64 expected_ticks;
     lib_i32 push;
     lib_u32 required_formula_inputs;
-} timing_manifest_memory_stack_recipe;
+} nxvm_hardware_test_board_base_qualification_timing_manifest_memory_stack_recipe;
 
-static lib_i32 timing_manifest_probe_memory_stack_forms(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_memory_stack_forms(void)
 {
-    static const timing_manifest_memory_stack_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_memory_stack_recipe recipes[] = {
         { "I86-PUSH-M", { 0xffu, 0x36u, 0u, 0x10u }, 4u, 0x1000u, 22u, 1,
             X86_CORE_CPU_TIMING_INPUT_MODRM |
             X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS },
@@ -4091,22 +4091,22 @@ static lib_i32 timing_manifest_probe_memory_stack_forms(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        const timing_manifest_memory_stack_recipe *recipe = &recipes[index];
-        const timing_manifest_record *record = timing_manifest_find(recipe->key_id);
-        timing_manifest_capture capture = { { 0 }, 0u };
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_memory_stack_recipe *recipe = &recipes[index];
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = nxvm_hardware_test_board_base_qualification_timing_manifest_find(recipe->key_id);
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
         x86_core_machine_run_result run = { 0 };
         x86_core_cpu_debug_cpu_snapshot snapshot = { 0 };
         x86_core_machine *machine = LIB_NULL;
         lib_u16 observed = 0u;
-        lib_i32 failed = record == LIB_NULL || !timing_manifest_is_active(record) ||
+        lib_i32 failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record) ||
             lib_text_compare(record->level, "L3") != 0 ||
-            !timing_manifest_prepare(&machine, &capture, recipe->program,
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, recipe->program,
                 recipe->program_bytes);
 
         if (!failed) {
-            failed = timing_manifest_seed_word(machine,
+            failed = nxvm_hardware_test_board_base_qualification_timing_manifest_seed_word(machine,
                     X86_CORE_CPU_DEBUG_ESP, 0x8000u) != LIB_STATUS_OK;
-            if (!failed) failed = !timing_manifest_write_word(machine,
+            if (!failed) failed = !nxvm_hardware_test_board_base_qualification_timing_manifest_write_word(machine,
                 recipe->push ? recipe->memory_address : 0x8000u, transfer_word);
         }
         if (!failed) {
@@ -4114,10 +4114,10 @@ static lib_i32 timing_manifest_probe_memory_stack_forms(void)
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
                 run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
-                !timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, recipe->expected_ticks) || capture.count != 1u ||
                 capture.observation.timing_disposition !=
                     X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-                !timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
                 (capture.observation.formula_inputs & recipe->required_formula_inputs) !=
                     recipe->required_formula_inputs ||
                 (lib_u16)snapshot.esp != (recipe->push ? 0x7ffeu : 0x8002u) ||
@@ -4136,52 +4136,52 @@ static lib_i32 timing_manifest_probe_memory_stack_forms(void)
     return 0;
 }
 
-static lib_i32 timing_manifest_probe_hlt(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_hlt(void)
 {
-    const timing_manifest_record *record = timing_manifest_find("I86-FLAG-HLT");
+    const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = nxvm_hardware_test_board_base_qualification_timing_manifest_find("I86-FLAG-HLT");
     const lib_u8 program[] = { 0xf4u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
-    timing_manifest_capture capture = { { 0 }, 0u };
+    nxvm_hardware_test_board_base_qualification_timing_manifest_capture capture = { { 0 }, 0u };
     x86_core_machine_run_result run = { 0 };
     x86_core_cpu_state cpu = {0};
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = record == LIB_NULL || !timing_manifest_is_active(record) ||
+    lib_i32 failed = record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record) ||
         lib_text_compare(record->level, "L3") != 0 ||
-        !timing_manifest_prepare(&machine, &capture, program, sizeof(program));
+        !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&machine, &capture, program, sizeof(program));
 
     if (!failed) {
         failed = x86_core_machine_run(machine, budget, &run) != LIB_STATUS_OK ||
             run.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-            run.executed != 1u || !timing_manifest_ticks_match(run.ticks, 2u) || capture.count != 1u ||
+            run.executed != 1u || !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(run.ticks, 2u) || capture.count != 1u ||
             capture.observation.timing_disposition !=
                 X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-            !timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
             x86_core_machine_debug_read_cpu(machine, &cpu) != LIB_STATUS_OK || !cpu.halted;
     }
     if (failed) lib_c_printf("I86-MANIFEST-RECIPE:FAIL:I86-FLAG-HLT\n");
     x86_core_machine_destroy(machine);
     if (failed) return 1;
     {
-        const timing_manifest_record *locked_record =
-            timing_manifest_find("I86-FLAG-HLT-LOCK");
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_record *locked_record =
+            nxvm_hardware_test_board_base_qualification_timing_manifest_find("I86-FLAG-HLT-LOCK");
         const lib_u8 locked_program[] = { 0xf0u, 0xf4u };
-        timing_manifest_capture locked_capture = { { 0 }, 0u };
+        nxvm_hardware_test_board_base_qualification_timing_manifest_capture locked_capture = { { 0 }, 0u };
         x86_core_machine_run_result locked_run = { 0 };
         x86_core_cpu_state locked_cpu = {0};
         x86_core_machine *locked_machine = LIB_NULL;
         lib_i32 locked_failed = locked_record == LIB_NULL ||
-            !timing_manifest_prepare(&locked_machine, &locked_capture,
+            !nxvm_hardware_test_board_base_qualification_timing_manifest_prepare(&locked_machine, &locked_capture,
                 locked_program, sizeof(locked_program));
 
         if (!locked_failed) {
             locked_failed = x86_core_machine_run(locked_machine, budget, &locked_run) !=
                     LIB_STATUS_OK ||
                 locked_run.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-                locked_run.executed != 1u || !timing_manifest_ticks_match(locked_run.ticks, 4u) ||
+                locked_run.executed != 1u || !nxvm_hardware_test_board_base_qualification_timing_manifest_ticks_match(locked_run.ticks, 4u) ||
                 locked_capture.count != 1u ||
                 locked_capture.observation.timing_disposition !=
                     X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-                !timing_manifest_origin_match(locked_capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
+                !nxvm_hardware_test_board_base_qualification_timing_manifest_origin_match(locked_capture.observation.timing_origin, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
                 (locked_capture.observation.formula_inputs &
                     X86_CORE_CPU_TIMING_INPUT_LOCK) == 0u ||
                 x86_core_machine_debug_read_cpu(locked_machine, &locked_cpu) != LIB_STATUS_OK ||
@@ -4195,9 +4195,9 @@ static lib_i32 timing_manifest_probe_hlt(void)
     }
 }
 
-static lib_i32 timing_manifest_probe_xchg_memory_contexts(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe_xchg_memory_contexts(void)
 {
-    static const timing_manifest_memory_recipe recipes[] = {
+    static const nxvm_hardware_test_board_base_qualification_timing_manifest_memory_recipe recipes[] = {
         { "I86-XCHG-MR-SEGMENT", { 0x26u, 0x87u, 0x0eu, 0u, 0x10u }, 5u,
             25u, X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
             0u, 1u, 2u, 0u, 2u, 1u },
@@ -4234,15 +4234,15 @@ static lib_i32 timing_manifest_probe_xchg_memory_contexts(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        if (timing_manifest_run_l3_memory_recipe_with_inputs(&recipes[index],
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_run_l3_memory_recipe_with_inputs(&recipes[index],
                 required_inputs[index])) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_manifest_write_results(void)
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_write_results(void)
 {
-    const char *const path = PROJECT_TEST_TIMING_MANIFEST_RESULTS_PATH;
+    const char *const path = NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_RESULTS_PATH;
     lib_c_file *file = lib_c_fopen(path, "wb");
     lib_size index;
     lib_size written = 0u;
@@ -4251,17 +4251,17 @@ static lib_i32 timing_manifest_write_results(void)
     if (file == LIB_NULL) return 1;
     if (lib_c_fprintf(file, "{\n  \"schema\": \"nxvm.cpu-timing-results.v1\",\n"
             "  \"profile\": \"%s\",\n  \"results\": [\n",
-            PROJECT_TEST_TIMING_MANIFEST_PROFILE_NAME) < 0) {
+            NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME) < 0) {
         lib_c_fclose(file);
         return 1;
     }
-    for (index = 0u; index < sizeof(timing_manifest_records) /
-            sizeof(timing_manifest_records[0]); ++index) {
-        const timing_manifest_record *record = &timing_manifest_records[index];
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records[0]); ++index) {
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = &nxvm_hardware_test_board_base_qualification_timing_manifest_records[index];
         const x86_core_machine_retirement_observation *observation =
             &timing_manifest_results[index];
 
-        if (!timing_manifest_is_active(record)) continue;
+        if (!nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record)) continue;
         if (!timing_manifest_observed[index]) {
             lib_c_fclose(file);
             return 1;
@@ -4297,197 +4297,197 @@ lib_i32 main(void)
     lib_size i86_count = 0u;
     lib_size covered_count = 0u;
 
-    for (index = 0u; index < sizeof(timing_manifest_records) /
-            sizeof(timing_manifest_records[0]); ++index) {
-        const timing_manifest_record *record = &timing_manifest_records[index];
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records[0]); ++index) {
+        const nxvm_hardware_test_board_base_qualification_timing_manifest_record *record = &nxvm_hardware_test_board_base_qualification_timing_manifest_records[index];
 
-        if (!timing_manifest_is_active(record)) continue;
-        if (lib_text_compare(record->profile, PROJECT_TEST_TIMING_MANIFEST_PROFILE_NAME) != 0 ||
+        if (!nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(record)) continue;
+        if (lib_text_compare(record->profile, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME) != 0 ||
             record->level[0] == '\0' || record->source_rule[0] == '\0' ||
             record->context[0] == '\0') return 1;
         ++i86_count;
     }
-    if (i86_count != 1053u || timing_manifest_probe_decoder_lexeme_candidates() ||
-            timing_manifest_probe_decoder_form_rejections() ||
-            timing_manifest_probe_pop_cs_function() ||
-            timing_manifest_probe_alu_function() ||
-            timing_manifest_probe_adjustment_function() ||
-            timing_manifest_probe_data_stack_function() ||
-            timing_manifest_probe_group3_function() ||
-            timing_manifest_probe_branch_function() ||
-            timing_manifest_probe_flag_function() ||
-            timing_manifest_probe_compare_function() ||
-            timing_manifest_probe_unary_function() ||
-            timing_manifest_probe_lahf_sahf_function() ||
-            timing_manifest_probe_general_lock_prefix() ||
-            timing_manifest_probe_adjustments()) return 1;
-    if (timing_manifest_probe_alu_register_forms()) {
+    if (i86_count != 1053u || nxvm_hardware_test_board_base_qualification_timing_manifest_probe_decoder_lexeme_candidates() ||
+            nxvm_hardware_test_board_base_qualification_timing_manifest_probe_decoder_form_rejections() ||
+            nxvm_hardware_test_board_base_qualification_timing_manifest_probe_pop_cs_function() ||
+            nxvm_hardware_test_board_base_qualification_timing_manifest_probe_alu_function() ||
+            nxvm_hardware_test_board_base_qualification_timing_manifest_probe_adjustment_function() ||
+            nxvm_hardware_test_board_base_qualification_timing_manifest_probe_data_stack_function() ||
+            nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group3_function() ||
+            nxvm_hardware_test_board_base_qualification_timing_manifest_probe_branch_function() ||
+            nxvm_hardware_test_board_base_qualification_timing_manifest_probe_flag_function() ||
+            nxvm_hardware_test_board_base_qualification_timing_manifest_probe_compare_function() ||
+            nxvm_hardware_test_board_base_qualification_timing_manifest_probe_unary_function() ||
+            nxvm_hardware_test_board_base_qualification_timing_manifest_probe_lahf_sahf_function() ||
+            nxvm_hardware_test_board_base_qualification_timing_manifest_probe_general_lock_prefix() ||
+            nxvm_hardware_test_board_base_qualification_timing_manifest_probe_adjustments()) return 1;
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_alu_register_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:ALU-REGISTER\n");
         return 1;
     }
-    if (timing_manifest_probe_compare_and_test_register_forms()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_compare_and_test_register_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:CMP-TEST-REGISTER\n");
         return 1;
     }
-    if (timing_manifest_probe_register_data_forms()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_register_data_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:REGISTER-DATA\n");
         return 1;
     }
-    if (timing_manifest_probe_stack_register_forms()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_stack_register_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:STACK-REGISTER\n");
         return 1;
     }
-    if (timing_manifest_probe_conditional_branches()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_conditional_branches()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:JCC\n");
         return 1;
     }
-    if (timing_manifest_probe_counted_branches()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_counted_branches()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:LOOP\n");
         return 1;
     }
-    if (timing_manifest_probe_wait_and_escape()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_wait_and_escape()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:WAIT-ESC\n");
         return 1;
     }
-    if (timing_manifest_probe_escape_memory_forms()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_escape_memory_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:ESC-MEMORY\n");
         return 1;
     }
-    if (timing_manifest_probe_group2_register_one()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group2_register_one()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:GROUP2-R1\n");
         return 1;
     }
-    if (timing_manifest_probe_group2_register_cl()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group2_register_cl()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:GROUP2-RCL\n");
         return 1;
     }
-    if (timing_manifest_probe_immediate_port_io()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_immediate_port_io()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:PORT-IMM\n");
         return 1;
     }
-    if (timing_manifest_probe_dx_port_io()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_dx_port_io()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:PORT-DX\n");
         return 1;
     }
-    if (timing_manifest_probe_near_control_transfers()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_near_control_transfers()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:NEAR-CONTROL\n");
         return 1;
     }
-    if (timing_manifest_probe_group3_l2()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group3_l2()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:GROUP3-L2\n");
         return 1;
     }
-    if (timing_manifest_probe_group3_memory_contexts()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group3_memory_contexts()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:GROUP3-CONTEXT\n");
         return 1;
     }
-    if (timing_manifest_probe_alu_memory_forms()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_alu_memory_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:ALU-MEMORY\n");
         return 1;
     }
-    if (timing_manifest_probe_primary_memory_forms()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_primary_memory_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:PRIMARY-MEMORY\n");
         return 1;
     }
-    if (timing_manifest_probe_alu_segment_contexts()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_alu_segment_contexts()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:ALU-SEGMENT\n");
         return 1;
     }
-    if (timing_manifest_probe_alu_odd_word_contexts()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_alu_odd_word_contexts()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:ALU-ODD-WORD\n");
         return 1;
     }
-    if (timing_manifest_probe_lock_contexts()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_lock_contexts()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:LOCK\n");
         return 1;
     }
-    if (timing_manifest_probe_alu_segment_odd_word_contexts()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_alu_segment_odd_word_contexts()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:ALU-SEGMENT-ODD-WORD\n");
         return 1;
     }
-    if (timing_manifest_probe_group2_memory_forms()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group2_memory_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:GROUP2-MEMORY\n");
         return 1;
     }
-    if (timing_manifest_probe_group2_segment_contexts()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group2_segment_contexts()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:GROUP2-SEGMENT\n");
         return 1;
     }
-    if (timing_manifest_probe_group2_odd_word_contexts()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group2_odd_word_contexts()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:GROUP2-ODD-WORD\n");
         return 1;
     }
-    if (timing_manifest_probe_group2_segment_odd_word_contexts()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_group2_segment_odd_word_contexts()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:GROUP2-SEGMENT-ODD\n");
         return 1;
     }
-    if (timing_manifest_probe_string_primitives()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_string_primitives()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:STRING-PRIMITIVE\n");
         return 1;
     }
-    if (timing_manifest_probe_repeat_base_forms()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_repeat_base_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:REP-BASE\n");
         return 1;
     }
-    if (timing_manifest_probe_repeat_manifest_contexts()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_repeat_manifest_contexts()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:REP-CONTEXT\n");
         return 1;
     }
-    if (timing_manifest_probe_string_segment_contexts()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_string_segment_contexts()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:STRING-SEGMENT\n");
         return 1;
     }
-    if (timing_manifest_probe_string_odd_word_contexts()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_string_odd_word_contexts()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:STRING-ODD-WORD\n");
         return 1;
     }
-    if (timing_manifest_probe_string_segment_odd_word_contexts()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_string_segment_odd_word_contexts()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:STRING-SEGMENT-ODD\n");
         return 1;
     }
-    if (timing_manifest_probe_pointer_load_forms()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_pointer_load_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:POINTER-LOAD\n");
         return 1;
     }
-    if (timing_manifest_probe_segment_mov_forms()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_segment_mov_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:MOV-SREG\n");
         return 1;
     }
-    if (timing_manifest_probe_far_direct_control_transfers()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_far_direct_control_transfers()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:FAR-DIRECT\n");
         return 1;
     }
-    if (timing_manifest_probe_indirect_control_transfers()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_indirect_control_transfers()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:INDIRECT-CONTROL\n");
         return 1;
     }
-    if (timing_manifest_probe_return_forms()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_return_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:RETURN\n");
         return 1;
     }
-    if (timing_manifest_probe_software_interrupt_forms()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_software_interrupt_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:SOFTWARE-INT\n");
         return 1;
     }
-    if (timing_manifest_probe_memory_stack_forms()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_memory_stack_forms()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:MEMORY-STACK\n");
         return 1;
     }
-    if (timing_manifest_probe_hlt()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_hlt()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:HLT\n");
         return 1;
     }
-    if (timing_manifest_probe_xchg_memory_contexts()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_probe_xchg_memory_contexts()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:XCHG-CONTEXT\n");
         return 1;
     }
-    for (index = 0u; index < sizeof(timing_manifest_records) /
-            sizeof(timing_manifest_records[0]); ++index) {
-        if (timing_manifest_is_active(&timing_manifest_records[index]) &&
+    for (index = 0u; index < sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records) /
+            sizeof(nxvm_hardware_test_board_base_qualification_timing_manifest_records[0]); ++index) {
+        if (nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(&nxvm_hardware_test_board_base_qualification_timing_manifest_records[index]) &&
                 timing_manifest_covered[index]) ++covered_count;
-        else if (timing_manifest_is_active(&timing_manifest_records[index])) {
+        else if (nxvm_hardware_test_board_base_qualification_timing_manifest_is_active(&nxvm_hardware_test_board_base_qualification_timing_manifest_records[index])) {
             lib_c_printf("I86-MANIFEST-MISSING:%s\n",
-                timing_manifest_records[index].key_id);
+                nxvm_hardware_test_board_base_qualification_timing_manifest_records[index].key_id);
         }
     }
     if (covered_count != i86_count) {
@@ -4495,7 +4495,7 @@ lib_i32 main(void)
             (unsigned long long)covered_count, (unsigned long long)i86_count);
         return 1;
     }
-    if (timing_manifest_write_results()) {
+    if (nxvm_hardware_test_board_base_qualification_timing_manifest_write_results()) {
         lib_c_printf("I86-MANIFEST-PROBE:FAIL:RESULTS\n");
         return 1;
     }

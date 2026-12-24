@@ -6,7 +6,7 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "nxvm-hardware/board-base/media_interface.h"
 
-static lib_i32 port_probe_prepare_real_mode(x86_core_machine *machine)
+static lib_i32 nxvm_hardware_test_board_base_port_probe_prepare_real_mode(x86_core_machine *machine)
 {
     const x86_core_cpu_debug_register_patch entry = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
@@ -19,20 +19,20 @@ static lib_i32 port_probe_prepare_real_mode(x86_core_machine *machine)
     return x86_core_machine_debug_patch_registers(machine, &entry) == LIB_STATUS_OK;
 }
 
-typedef struct nxvm_test_port_probe_state {
+typedef struct nxvm_hardware_test_board_base_port_probe_state {
     lib_u32 reads;
     lib_u32 writes;
     lib_u32 last_write;
     lib_status read_status;
     lib_status write_status;
-} nxvm_test_port_probe_state;
+} nxvm_hardware_test_board_base_port_probe_state;
 
-static lib_status nxvm_test_port_probe_read(void *owner, lib_u16 port, lib_u64 tick,
+static lib_status nxvm_hardware_test_board_base_port_probe_read(void *owner, lib_u16 port, lib_u64 tick,
     lib_u32 *out_value)
 {
     (void)tick;
-    nxvm_test_port_probe_state *state =
-        (nxvm_test_port_probe_state *)owner;
+    nxvm_hardware_test_board_base_port_probe_state *state =
+        (nxvm_hardware_test_board_base_port_probe_state *)owner;
 
     if (state == LIB_NULL || out_value == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -43,11 +43,11 @@ static lib_status nxvm_test_port_probe_read(void *owner, lib_u16 port, lib_u64 t
     return LIB_STATUS_OK;
 }
 
-static lib_status nxvm_test_port_probe_write(void *owner, lib_u16 port,
+static lib_status nxvm_hardware_test_board_base_port_probe_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
-    nxvm_test_port_probe_state *state =
-        (nxvm_test_port_probe_state *)owner;
+    nxvm_hardware_test_board_base_port_probe_state *state =
+        (nxvm_hardware_test_board_base_port_probe_state *)owner;
 
     (void)access_bytes;
     if (state == LIB_NULL || (port != 0x00e0u && port != 0x03f2u)) {
@@ -59,8 +59,8 @@ static lib_status nxvm_test_port_probe_write(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-static lib_i32 nxvm_test_port_probe_prepare(x86_core_machine **out_machine,
-    nxvm_test_port_probe_state *port_state)
+static lib_i32 nxvm_hardware_test_board_base_port_probe_prepare(x86_core_machine **out_machine,
+    nxvm_hardware_test_board_base_port_probe_state *port_state)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -69,7 +69,7 @@ static lib_i32 nxvm_test_port_probe_prepare(x86_core_machine **out_machine,
         .ticks_per_instruction = 1u
     };
     const x86_core_machine_port_provider provider = {
-        nxvm_test_port_probe_read, nxvm_test_port_probe_write
+        nxvm_hardware_test_board_base_port_probe_read, nxvm_hardware_test_board_base_port_probe_write
     };
     x86_core_machine *machine = LIB_NULL;
     lib_i32 failed = out_machine == LIB_NULL || port_state == LIB_NULL;
@@ -96,7 +96,7 @@ static lib_i32 nxvm_test_port_probe_prepare(x86_core_machine **out_machine,
     return 0;
 }
 
-static lib_i32 nxvm_test_port_probe_fdc_read_is_independent(void)
+static lib_i32 nxvm_hardware_test_board_base_port_probe_fdc_read_is_independent(void)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -105,7 +105,7 @@ static lib_i32 nxvm_test_port_probe_fdc_read_is_independent(void)
         .ticks_per_instruction = 1u
     };
     const x86_core_machine_port_provider read_provider = {
-        nxvm_test_port_probe_read, LIB_NULL
+        nxvm_hardware_test_board_base_port_probe_read, LIB_NULL
     };
     const nxvm_hardware_board_base_dma_wiring dma_wiring = { .fdc_channel = 2u,
         .controller_count = NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
@@ -122,7 +122,7 @@ static lib_i32 nxvm_test_port_probe_fdc_read_is_independent(void)
             .control_port = 0x03f7u, .irq = 6u, .dma_channel = 2u
         }
     };
-    nxvm_test_port_probe_state state = {0u, 0u, 0u, LIB_STATUS_OK,
+    nxvm_hardware_test_board_base_port_probe_state state = {0u, 0u, 0u, LIB_STATUS_OK,
         LIB_STATUS_OK};
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
@@ -152,7 +152,7 @@ static lib_i32 nxvm_test_port_probe_fdc_read_is_independent(void)
     return failed;
 }
 
-static lib_i32 nxvm_test_port_probe_fdc_write_conflict_is_retained(void)
+static lib_i32 nxvm_hardware_test_board_base_port_probe_fdc_write_conflict_is_retained(void)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -161,7 +161,7 @@ static lib_i32 nxvm_test_port_probe_fdc_write_conflict_is_retained(void)
         .ticks_per_instruction = 1u
     };
     const x86_core_machine_port_provider write_provider = {
-        LIB_NULL, nxvm_test_port_probe_write
+        LIB_NULL, nxvm_hardware_test_board_base_port_probe_write
     };
     const nxvm_hardware_board_base_dma_wiring dma_wiring = { .fdc_channel = 2u,
         .controller_count = NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
@@ -178,7 +178,7 @@ static lib_i32 nxvm_test_port_probe_fdc_write_conflict_is_retained(void)
             .control_port = 0x03f7u, .irq = 6u, .dma_channel = 2u
         }
     };
-    nxvm_test_port_probe_state state = {0u, 0u, 0u, LIB_STATUS_OK,
+    nxvm_hardware_test_board_base_port_probe_state state = {0u, 0u, 0u, LIB_STATUS_OK,
         LIB_STATUS_OK};
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
@@ -209,20 +209,20 @@ lib_i32 main(void)
         0xb0u, 0x5au, 0xe6u, 0xe0u, 0xe4u, 0xe0u, 0xf4u
     };
     static const lib_u8 failing_program[] = {0xb0u, 0x6cu, 0xe6u, 0xe0u};
-    nxvm_test_port_probe_state port_state = {0u, 0u, 0u, LIB_STATUS_OK,
+    nxvm_hardware_test_board_base_port_probe_state port_state = {0u, 0u, 0u, LIB_STATUS_OK,
         LIB_STATUS_OK};
     x86_core_machine_run_budget budget = {16u, 0u};
     x86_core_machine_run_result result;
     x86_core_machine *machine = LIB_NULL;
     lib_u32 value = 0u;
-    lib_i32 failed = nxvm_test_port_probe_prepare(&machine, &port_state);
+    lib_i32 failed = nxvm_hardware_test_board_base_port_probe_prepare(&machine, &port_state);
 
     if (!failed) {
         failed |= x86_core_machine_bus_write(machine, 0x00e0u, 0x33u) !=
                 LIB_STATUS_OK ||
             x86_core_machine_bus_read(machine, 0x00e0u, &value) != LIB_STATUS_OK ||
             value != 0xa5u ||
-            !port_probe_prepare_real_mode(machine) ||
+            !nxvm_hardware_test_board_base_port_probe_prepare_real_mode(machine) ||
             x86_core_machine_memory_write(machine, 0u, program, sizeof(program)) !=
                 LIB_STATUS_OK ||
             x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
@@ -238,7 +238,7 @@ lib_i32 main(void)
                 LIB_STATUS_OK || value != 0xa5u;
         port_state.write_status = LIB_STATUS_INTERNAL_ERROR;
         failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-            !port_probe_prepare_real_mode(machine) ||
+            !nxvm_hardware_test_board_base_port_probe_prepare_real_mode(machine) ||
             x86_core_machine_memory_write(machine, 0u, failing_program,
                 sizeof(failing_program)) != LIB_STATUS_OK ||
             x86_core_machine_run(machine, budget, &result) != LIB_STATUS_INTERNAL_ERROR;
@@ -252,8 +252,8 @@ lib_i32 main(void)
         }
     }
     x86_core_machine_destroy(machine);
-    failed |= nxvm_test_port_probe_fdc_read_is_independent();
-    failed |= nxvm_test_port_probe_fdc_write_conflict_is_retained();
+    failed |= nxvm_hardware_test_board_base_port_probe_fdc_read_is_independent();
+    failed |= nxvm_hardware_test_board_base_port_probe_fdc_write_conflict_is_retained();
     if (failed) {
         lib_c_fprintf(lib_c_stderr,
             "PORT-OWNERSHIP:FAIL reads=%u writes=%u\n",

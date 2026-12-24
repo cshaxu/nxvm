@@ -3,7 +3,7 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "pic_fixture.h"
-static lib_i32 stos_protected_case(lib_u8 form)
+static lib_i32 nxvm_hardware_test_board_base_stos_protected_case(lib_u8 form)
 {
     static const lib_u8 codes[][2] = {
         {0xaau, 0u}, {0x66u, 0xabu}, {0xf3u, 0xaau}
@@ -16,7 +16,7 @@ static lib_i32 stos_protected_case(lib_u8 form)
     lib_u32 image = 0xa5a5a5a5u;
     lib_u8 width = form == 1u ? 4u : 1u;
     lib_u8 bytes = form == 0u ? 1u : 2u;
-    lib_i32 failed = !test_cpu_board_limit_prepare_exact(&machine,
+    lib_i32 failed = !nxvm_hardware_test_board_base_cpu_board_limit_prepare_exact(&machine,
         codes[form], bytes, LIB_TRUE, form == 2u ? 0x10u : 0x0fu);
 
     if (!failed) {
@@ -50,7 +50,7 @@ static lib_i32 stos_protected_case(lib_u8 form)
     return !failed;
 }
 
-static lib_i32 stos_irq_case(lib_bool repeated, lib_u8 width)
+static lib_i32 nxvm_hardware_test_board_base_stos_irq_case(lib_bool repeated, lib_u8 width)
 {
     static const lib_u8 halt = 0xf4u;
     const nxvm_hardware_board_base_config config = {
@@ -105,8 +105,8 @@ static lib_i32 stos_irq_case(lib_bool repeated, lib_u8 width)
                 sizeof(halt)) != LIB_STATUS_OK;
     }
     if (!failed) {
-        test_pic_program_vector(board->shared_pic_master, 0x20u);
-        test_pic_bind_source(&irq, board->shared_pic_master,
+        nxvm_hardware_test_board_base_pic_program_vector(board->shared_pic_master, 0x20u);
+        nxvm_hardware_test_board_base_pic_bind_source(&irq, board->shared_pic_master,
             board->shared_pic_slave, 0u);
         nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed = x86_core_machine_run(machine,
@@ -128,10 +128,10 @@ static lib_i32 stos_irq_case(lib_bool repeated, lib_u8 width)
                 image[0] != 0x44u ||
                 (!repeated && width == 2u && image[1] != 0x33u) ||
                 (repeated && (image[1] != 0xa5u || image[2] != 0xa5u)) ||
-                !(test_pic_read(board->shared_pic_master, 0x0bu) &
-                    VPIC_ISR_IRQ(0u)) ||
-                (test_pic_read(board->shared_pic_master, 0x0au) &
-                    VPIC_IRR_IRQ(0u));
+                !(nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu) &
+                    NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u)) ||
+                (nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au) &
+                    NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u));
     }
     x86_core_machine_destroy(machine);
     return !failed;
@@ -139,11 +139,11 @@ static lib_i32 stos_irq_case(lib_bool repeated, lib_u8 width)
 
 lib_i32 main(void)
 {
-    if (!stos_protected_case(0u) || !stos_protected_case(1u) ||
-        !stos_protected_case(2u) ||
-        !stos_irq_case(LIB_FALSE, 1u) ||
-        !stos_irq_case(LIB_FALSE, 2u) ||
-        !stos_irq_case(LIB_TRUE, 1u)) {
+    if (!nxvm_hardware_test_board_base_stos_protected_case(0u) || !nxvm_hardware_test_board_base_stos_protected_case(1u) ||
+        !nxvm_hardware_test_board_base_stos_protected_case(2u) ||
+        !nxvm_hardware_test_board_base_stos_irq_case(LIB_FALSE, 1u) ||
+        !nxvm_hardware_test_board_base_stos_irq_case(LIB_FALSE, 2u) ||
+        !nxvm_hardware_test_board_base_stos_irq_case(LIB_TRUE, 1u)) {
         lib_c_printf("STOS board fault/IRQ failed\n");
         return 1;
     }

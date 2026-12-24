@@ -4,15 +4,15 @@
 #include "pic_fixture.h"
 #include "nxvm-hardware/board-base/machine_board_state.h"
 
-typedef struct nxvm_test_kbc_cpu_fixture {
+typedef struct nxvm_hardware_test_board_base_kbc_cpu_fixture {
     x86_core_machine *machine;
     nxvm_hardware_board_base_state *board;
     lib_status reset_status;
-} nxvm_test_kbc_cpu_fixture;
+} nxvm_hardware_test_board_base_kbc_cpu_fixture;
 
-static void nxvm_test_kbc_cpu_reset(void *opaque)
+static void nxvm_hardware_test_board_base_kbc_cpu_reset(void *opaque)
 {
-    nxvm_test_kbc_cpu_fixture *fixture = opaque;
+    nxvm_hardware_test_board_base_kbc_cpu_fixture *fixture = opaque;
     const x86_core_cpu_debug_register_patch entry = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
             X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
@@ -29,7 +29,7 @@ static void nxvm_test_kbc_cpu_reset(void *opaque)
 /* Keep the POST-relevant path owner-local: a real CPU issues FFh, reads its
  * synchronous FAh, then receives the queued AAh through IRQ1 after STI's
  * architectural interrupt shadow. */
-lib_i32 test_kbc_board_cpu_reset_irq1(void)
+lib_i32 nxvm_hardware_test_board_base_kbc_board_cpu_reset_irq1(void)
 {
     static const lib_u8 code[] = {
         0xb0u, 0xffu, 0xe6u, 0x60u, 0xe4u, 0x60u, 0xfbu, 0x90u
@@ -41,7 +41,7 @@ lib_i32 test_kbc_board_cpu_reset_irq1(void)
         .fpu_profile = X86_FPU_PROFILE_NONE,
         .shared_pit_personality = X86_PIT_PERSONALITY_8253
     };
-    nxvm_test_kbc_cpu_fixture fixture = {0};
+    nxvm_hardware_test_board_base_kbc_cpu_fixture fixture = {0};
     x86_core_machine_run_result result;
     x86_core_cpu_state cpu;
     lib_u16 offset = 0x0100u;
@@ -52,12 +52,12 @@ lib_i32 test_kbc_board_cpu_reset_irq1(void)
         x86_core_machine_reset(fixture.machine) != LIB_STATUS_OK;
 
     if (!failed) {
-        nxvm_test_kbc_cpu_reset(&fixture);
+        nxvm_hardware_test_board_base_kbc_cpu_reset(&fixture);
         failed |= fixture.reset_status != LIB_STATUS_OK;
     }
 
     if (!failed) {
-        test_kbc_initialize_pic(fixture.machine);
+        nxvm_hardware_test_board_base_kbc_initialize_pic(fixture.machine);
         failed |= x86_core_machine_bus_write(fixture.machine, 0x0021u, 0xfdu) != LIB_STATUS_OK;
         failed |= x86_core_machine_memory_write(fixture.machine, 0u, code, sizeof(code)) !=
                 LIB_STATUS_OK ||
@@ -73,8 +73,8 @@ lib_i32 test_kbc_board_cpu_reset_irq1(void)
                 &result) != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
             x86_core_machine_get_cpu_state(fixture.machine, &cpu) != LIB_STATUS_OK ||
             cpu.eip != 6u ||
-            test_kbc_bat_ready(fixture.board->shared_kbc) ||
-            (test_nxvm_machine_fixture_read_port(fixture.machine, 0x64u) & 0x01u) == 0u ||
+            nxvm_hardware_test_board_at_kbc_bat_ready(fixture.board->shared_kbc) ||
+            (nxvm_hardware_test_board_base_composition_machine_fixture_read_port(fixture.machine, 0x64u) & 0x01u) == 0u ||
             !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.board->keyboard_irq1_source);
     }
     if (!failed) {
@@ -82,10 +82,10 @@ lib_i32 test_kbc_board_cpu_reset_irq1(void)
                 &result) != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
             x86_core_machine_get_cpu_state(fixture.machine, &cpu) != LIB_STATUS_OK ||
             cpu.eip != offset ||
-            !test_pic_bit_is_set(test_pic_read(fixture.board->shared_pic_master, 0x0bu),
-                VPIC_ISR_IRQ(1u)) ||
-            test_nxvm_machine_fixture_read_port(fixture.machine, 0x60u) != 0xaau ||
-            (test_nxvm_machine_fixture_read_port(fixture.machine, 0x64u) & 0x01u) != 0u;
+            !nxvm_hardware_test_board_base_pic_bit_is_set(nxvm_hardware_test_board_base_pic_read(fixture.board->shared_pic_master, 0x0bu),
+                NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(1u)) ||
+            nxvm_hardware_test_board_base_composition_machine_fixture_read_port(fixture.machine, 0x60u) != 0xaau ||
+            (nxvm_hardware_test_board_base_composition_machine_fixture_read_port(fixture.machine, 0x64u) & 0x01u) != 0u;
     }
     x86_core_machine_destroy(fixture.machine);
     return failed;

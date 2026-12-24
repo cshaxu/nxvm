@@ -1,7 +1,7 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "nxvm-hardware/board-base/pit_bus_interface.h"
 
-static lib_i32 check_ports(x86_pit_personality personality, lib_u16 base)
+static lib_i32 nxvm_hardware_test_board_base_check_ports(x86_pit_personality personality, lib_u16 base)
 {
     const x86_core_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
@@ -67,8 +67,8 @@ lib_i32 main(void)
     const lib_u16 bases[] = {0x0040u, 0x0049u, 0xfffcu};
     lib_i32 failed = 0;
     for (lib_size index = 0u; index < sizeof(bases) / sizeof(bases[0]); ++index) {
-        failed |= check_ports(X86_PIT_PERSONALITY_8253, bases[index]);
-        failed |= check_ports(X86_PIT_PERSONALITY_8254, bases[index]);
+        failed |= nxvm_hardware_test_board_base_check_ports(X86_PIT_PERSONALITY_8253, bases[index]);
+        failed |= nxvm_hardware_test_board_base_check_ports(X86_PIT_PERSONALITY_8254, bases[index]);
     }
     return failed;
 }

@@ -17,22 +17,22 @@ _Static_assert(X86_CORE_MACHINE_TRACE_DMA_ADVANCE == 8 &&
     X86_CORE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_OVERLAP_DECLARE == 28,
     "split trace owners must preserve diagnostic event identities");
 
-typedef struct arbitration_trace_probe {
+typedef struct nxvm_hardware_test_board_base_arbitration_trace_probe {
     x86_core_machine_trace_event events[64];
     lib_u32 count;
-} arbitration_trace_probe;
+} nxvm_hardware_test_board_base_arbitration_trace_probe;
 
-static void arbitration_trace(void *opaque,
+static void nxvm_hardware_test_board_base_arbitration_trace(void *opaque,
     const x86_core_machine_trace_event *event)
 {
-    arbitration_trace_probe *probe = (arbitration_trace_probe *)opaque;
+    nxvm_hardware_test_board_base_arbitration_trace_probe *probe = (nxvm_hardware_test_board_base_arbitration_trace_probe *)opaque;
 
     if (probe != LIB_NULL && probe->count < 64u) {
         probe->events[probe->count++] = *event;
     }
 }
 
-static lib_i32 arbitration_expect_chain(const arbitration_trace_probe *probe)
+static lib_i32 nxvm_hardware_test_board_base_arbitration_expect_chain(const nxvm_hardware_test_board_base_arbitration_trace_probe *probe)
 {
     static const lib_u32 expected[] = {
         X86_CORE_MACHINE_TRACE_DMA_ADVANCE,
@@ -69,7 +69,7 @@ static lib_i32 arbitration_expect_chain(const arbitration_trace_probe *probe)
     return groups != 1u || phase != 0u;
 }
 
-static lib_i32 arbitration_has_cpu_retire(const arbitration_trace_probe *probe)
+static lib_i32 nxvm_hardware_test_board_base_arbitration_has_cpu_retire(const nxvm_hardware_test_board_base_arbitration_trace_probe *probe)
 {
     lib_u32 index;
 
@@ -86,14 +86,14 @@ lib_i32 main(void)
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     lib_u64 observation;
-    arbitration_trace_probe probe = { { { 0 } }, 0u };
-    x86_core_machine_trace_provider trace = { arbitration_trace, &probe };
+    nxvm_hardware_test_board_base_arbitration_trace_probe probe = { { { 0 } }, 0u };
+    x86_core_machine_trace_provider trace = { nxvm_hardware_test_board_base_arbitration_trace, &probe };
     const lib_u8 nop = 0x90u;
     lib_i32 failed = 0;
 
     config.ticks_per_instruction = 3u;
     failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
-    failed = failed || test_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
+    failed = failed || nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
         0x000ffff0u, 16u) != LIB_STATUS_OK;
     failed = failed || x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed = failed || x86_core_machine_reset(machine) != LIB_STATUS_OK;
@@ -106,8 +106,8 @@ lib_i32 main(void)
     failed = failed || x86_core_machine_get_elapsed_ticks(machine, &observation) !=
         LIB_STATUS_OK;
     failed = failed || observation != 3u;
-    failed = failed || probe.count < 5u || !arbitration_has_cpu_retire(&probe) ||
-        arbitration_expect_chain(&probe) ||
+    failed = failed || probe.count < 5u || !nxvm_hardware_test_board_base_arbitration_has_cpu_retire(&probe) ||
+        nxvm_hardware_test_board_base_arbitration_expect_chain(&probe) ||
         probe.events[probe.count - 1u].type != X86_CORE_MACHINE_TRACE_RUN_BOUNDARY;
     failed = failed || x86_core_machine_reset(machine) != LIB_STATUS_OK;
     failed = failed || x86_core_machine_get_elapsed_ticks(machine, &observation) !=

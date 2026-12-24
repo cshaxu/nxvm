@@ -4,23 +4,23 @@
 #include "nxvm-hardware/board-base/dma_bus_interface.h"
 #include "../dma_competition_fixture.h"
 
-typedef struct dma_transaction_probe {
+typedef struct nxvm_hardware_test_board_base_composition_dma_transaction_probe {
     lib_u32 begins;
     lib_u32 commits;
     lib_u32 cancels;
     lib_bool wrong_transfer;
-} dma_transaction_probe;
+} nxvm_hardware_test_board_base_composition_dma_transaction_probe;
 
-static void transaction_dma_read(void *owner, nxvm_hardware_board_base_latch *latch)
+static void nxvm_hardware_test_board_base_composition_transaction_dma_read(void *owner, nxvm_hardware_board_base_latch *latch)
 {
     if (owner != LIB_NULL && latch != LIB_NULL)
         latch->data.byte = *(const lib_u8 *)owner;
 }
 
-static void transaction_dma_trace(void *owner,
+static void nxvm_hardware_test_board_base_composition_transaction_dma_trace(void *owner,
     const x86_core_machine_trace_event *event)
 {
-    dma_transaction_probe *probe = owner;
+    nxvm_hardware_test_board_base_composition_dma_transaction_probe *probe = owner;
 
     if (event->type == X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN)
         ++probe->begins;
@@ -42,23 +42,23 @@ lib_i32 main(void)
         .cpu_profile = X86_CORE_CPU_PROFILE_80386
     };
     const nxvm_hardware_board_base_dma_channel_provider provider = {
-        transaction_dma_read, LIB_NULL, LIB_NULL
+        nxvm_hardware_test_board_base_composition_transaction_dma_read, LIB_NULL, LIB_NULL
     };
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_dma_bus *dma = LIB_NULL;
     nxvm_hardware_board_base_dma_request_binding binding = {0};
-    dma_transaction_probe probe = {0};
-    const x86_core_machine_trace_provider trace = {transaction_dma_trace, &probe};
+    nxvm_hardware_test_board_base_composition_dma_transaction_probe probe = {0};
+    const x86_core_machine_trace_provider trace = {nxvm_hardware_test_board_base_composition_transaction_dma_trace, &probe};
     lib_u8 source = 0xa5u;
     lib_u8 byte = 0u;
     lib_u16 next_value = 0x66u;
     lib_i32 failed = 1;
 
-    if (test_dma_competition_create(&config, &provider, &source,
+    if (nxvm_hardware_test_board_base_dma_competition_create(&config, &provider, &source,
             &machine, &dma, &binding) != LIB_STATUS_OK) return 1;
     if (x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        test_dma_competition_program_channel2(machine) != LIB_STATUS_OK ||
+        nxvm_hardware_test_board_base_dma_competition_program_channel2(machine) != LIB_STATUS_OK ||
         x86_core_machine_set_trace_provider(machine, &trace) != LIB_STATUS_OK) goto done;
     nxvm_hardware_board_base_dma_request_assert(dma, &binding);
     /* Normal 8237A service selects the channel, then completes S1..S4.

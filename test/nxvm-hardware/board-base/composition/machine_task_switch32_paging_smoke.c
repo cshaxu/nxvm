@@ -4,33 +4,33 @@
 #include "x86-core-base/machine/entry_plan_interface.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 
-#define GDT_POINTER 0x0100u
-#define GDT_BASE 0x0300u
-#define IDT_BASE 0x0400u
-#define TASK_B_BASE 0x0700u
-#define KERNEL_BASE 0x2000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_POINTER 0x0100u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_BASE 0x0300u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_BASE 0x0400u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_TASK_B_BASE 0x0700u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_KERNEL_BASE 0x2000u
 
-typedef struct task_tss32_selector { lib_u16 selector, reserved; } task_tss32_selector;
-typedef struct task_tss32_state {
+typedef struct nxvm_hardware_test_board_base_composition_task_tss32_selector { lib_u16 selector, reserved; } nxvm_hardware_test_board_base_composition_task_tss32_selector;
+typedef struct nxvm_hardware_test_board_base_composition_task_tss32_state {
     lib_u32 cr3, eip, eflags, eax, ecx, edx, ebx, esp, ebp, esi, edi;
-    task_tss32_selector es, cs, ss, ds, fs, gs, ldtr;
-} task_tss32_state;
-_Static_assert(sizeof(task_tss32_state) == 0x48u,
+    nxvm_hardware_test_board_base_composition_task_tss32_selector es, cs, ss, ds, fs, gs, ldtr;
+} nxvm_hardware_test_board_base_composition_task_tss32_state;
+_Static_assert(sizeof(nxvm_hardware_test_board_base_composition_task_tss32_state) == 0x48u,
     "The 80386 TSS saved-state span is architecturally fixed.");
 
-static lib_i32 write_bytes(x86_core_machine *machine, lib_u32 physical,
+static lib_i32 nxvm_hardware_test_board_base_composition_write_bytes(x86_core_machine *machine, lib_u32 physical,
     const void *bytes, lib_size byte_count)
 {
     return x86_core_machine_memory_write(machine, physical, bytes, byte_count) ==
         LIB_STATUS_OK;
 }
 
-static lib_i32 write_u32(x86_core_machine *machine, lib_u32 physical, lib_u32 value)
+static lib_i32 nxvm_hardware_test_board_base_composition_write_u32(x86_core_machine *machine, lib_u32 physical, lib_u32 value)
 {
-    return write_bytes(machine, physical, &value, sizeof(value));
+    return nxvm_hardware_test_board_base_composition_write_bytes(machine, physical, &value, sizeof(value));
 }
 
-static lib_i32 prepare(x86_core_machine **out_machine,
+static lib_i32 nxvm_hardware_test_board_base_composition_prepare(x86_core_machine **out_machine,
     nxvm_hardware_board_base_state **out_board)
 {
     const nxvm_hardware_board_base_config config = {
@@ -53,18 +53,18 @@ static lib_i32 prepare(x86_core_machine **out_machine,
         x86_core_machine_apply_entry_plan(*out_machine, &plan) == LIB_STATUS_OK;
 }
 
-static lib_i32 install_pages(x86_core_machine *machine, lib_bool fault_case)
+static lib_i32 nxvm_hardware_test_board_base_composition_install_pages(x86_core_machine *machine, lib_bool fault_case)
 {
     lib_u32 page;
     for (page = 0u; page < 12u; ++page) {
         if (fault_case && page == 7u) continue;
-        if (!write_u32(machine, 0xa000u + page * 4u, page * 0x1000u | 0x003u))
+        if (!nxvm_hardware_test_board_base_composition_write_u32(machine, 0xa000u + page * 4u, page * 0x1000u | 0x003u))
             return 0;
     }
-    return write_u32(machine, 0x1000u, 0xa003u);
+    return nxvm_hardware_test_board_base_composition_write_u32(machine, 0x1000u, 0xa003u);
 }
 
-static lib_i32 install(x86_core_machine *machine, lib_bool fault_case,
+static lib_i32 nxvm_hardware_test_board_base_composition_install(x86_core_machine *machine, lib_bool fault_case,
     lib_bool pending_irq, lib_bool nested)
 {
     static const lib_u8 gdt_pointer[] = { 0x47u,0u,0u,0x03u,0u,0u };
@@ -102,7 +102,7 @@ static lib_i32 install(x86_core_machine *machine, lib_bool fault_case,
         0xff,0,0, fault_case ? 0x70u : 0x07u,0,0x89,0,0,
         0,0,0x30u,0,0x85u,0,0
     };
-    const task_tss32_state target = {
+    const nxvm_hardware_test_board_base_composition_task_tss32_state target = {
         .cr3 = fault_case ? 0x1000u : 0x4000u, .eip = 0x100u,
         .eflags = pending_irq ? 0x202u : 0x2u, .eax = 0xa1a12222u, .ecx = 0xc1c13333u,
         .edx = 0xd1d14444u, .ebx = 0xb1b15555u, .esp = 0x8000u,
@@ -115,28 +115,28 @@ static lib_i32 install(x86_core_machine *machine, lib_bool fault_case,
     const lib_size source_bytes = pending_irq ? (nested ? sizeof(source_irq_call) :
         sizeof(source_irq_jmp)) : (fault_case ? sizeof(source_fault) : sizeof(source_success));
 
-    if (!write_bytes(machine, GDT_POINTER, gdt_pointer, sizeof(gdt_pointer)) ||
-        !write_bytes(machine, GDT_BASE, gdt, sizeof(gdt)) ||
-        !write_bytes(machine, 0x0600u, (const lib_u8[44]){0}, 44u) ||
-        !write_bytes(machine, 0x0180u, idtr, sizeof(idtr)) ||
-        !write_bytes(machine, 0u, bootstrap, sizeof(bootstrap)) ||
-        !write_bytes(machine, KERNEL_BASE, source, source_bytes) ||
-        !write_bytes(machine, (fault_case ? 0x7000u : TASK_B_BASE) + 0x1cu,
-        &target, sizeof(target)) || !install_pages(machine, fault_case)) return 0;
-    if (fault_case) return write_bytes(machine, IDT_BASE + 14u * 8u, fault_gate,
-        sizeof(fault_gate)) && write_bytes(machine, KERNEL_BASE + 0x180u,
+    if (!nxvm_hardware_test_board_base_composition_write_bytes(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_POINTER, gdt_pointer, sizeof(gdt_pointer)) ||
+        !nxvm_hardware_test_board_base_composition_write_bytes(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_BASE, gdt, sizeof(gdt)) ||
+        !nxvm_hardware_test_board_base_composition_write_bytes(machine, 0x0600u, (const lib_u8[44]){0}, 44u) ||
+        !nxvm_hardware_test_board_base_composition_write_bytes(machine, 0x0180u, idtr, sizeof(idtr)) ||
+        !nxvm_hardware_test_board_base_composition_write_bytes(machine, 0u, bootstrap, sizeof(bootstrap)) ||
+        !nxvm_hardware_test_board_base_composition_write_bytes(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_KERNEL_BASE, source, source_bytes) ||
+        !nxvm_hardware_test_board_base_composition_write_bytes(machine, (fault_case ? 0x7000u : NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_TASK_B_BASE) + 0x1cu,
+        &target, sizeof(target)) || !nxvm_hardware_test_board_base_composition_install_pages(machine, fault_case)) return 0;
+    if (fault_case) return nxvm_hardware_test_board_base_composition_write_bytes(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_BASE + 14u * 8u, fault_gate,
+        sizeof(fault_gate)) && nxvm_hardware_test_board_base_composition_write_bytes(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_KERNEL_BASE + 0x180u,
         halt, sizeof(halt));
-    if (pending_irq) return write_bytes(machine, IDT_BASE + 0x21u * 8u, irq_gate,
-        sizeof(irq_gate)) && write_bytes(machine, KERNEL_BASE + 0x180u,
+    if (pending_irq) return nxvm_hardware_test_board_base_composition_write_bytes(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_BASE + 0x21u * 8u, irq_gate,
+        sizeof(irq_gate)) && nxvm_hardware_test_board_base_composition_write_bytes(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_KERNEL_BASE + 0x180u,
         halt, sizeof(halt));
     /* Incoming descriptor loads use the new directory, including the GDT. */
-    return write_u32(machine, 0x4000u, 0xc003u) &&
-        write_u32(machine, 0xc000u, 0x0003u) &&
-        write_u32(machine, 0xc000u + 2u * 4u, 0xb003u) &&
-        write_bytes(machine, 0xb100u, target_code, sizeof(target_code));
+    return nxvm_hardware_test_board_base_composition_write_u32(machine, 0x4000u, 0xc003u) &&
+        nxvm_hardware_test_board_base_composition_write_u32(machine, 0xc000u, 0x0003u) &&
+        nxvm_hardware_test_board_base_composition_write_u32(machine, 0xc000u + 2u * 4u, 0xb003u) &&
+        nxvm_hardware_test_board_base_composition_write_bytes(machine, 0xb100u, target_code, sizeof(target_code));
 }
 
-static lib_i32 run_until_waiting_for_interrupt(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_composition_run_until_waiting_for_interrupt(x86_core_machine *machine,
     x86_core_machine_run_result *out_result)
 {
     lib_u32 round;
@@ -151,7 +151,7 @@ static lib_i32 run_until_waiting_for_interrupt(x86_core_machine *machine,
     return 0;
 }
 
-static lib_i32 run_case(lib_bool fault_case, lib_bool pending_irq, lib_bool nested)
+static lib_i32 nxvm_hardware_test_board_base_composition_run_case(lib_bool fault_case, lib_bool pending_irq, lib_bool nested)
 {
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
@@ -160,9 +160,9 @@ static lib_i32 run_case(lib_bool fault_case, lib_bool pending_irq, lib_bool nest
     x86_core_cpu_debug_cpu_snapshot cpu = {0};
     lib_i32 failed = 1;
 
-    if (!prepare(&machine, &board) || !install(machine, fault_case, pending_irq, nested) ||
+    if (!nxvm_hardware_test_board_base_composition_prepare(&machine, &board) || !nxvm_hardware_test_board_base_composition_install(machine, fault_case, pending_irq, nested) ||
         (pending_irq && nxvm_hardware_board_base_keyboard_receive_native_byte(board, 0x1eu) !=
-        LIB_STATUS_OK) || !run_until_waiting_for_interrupt(machine, &result) ||
+        LIB_STATUS_OK) || !nxvm_hardware_test_board_base_composition_run_until_waiting_for_interrupt(machine, &result) ||
         x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
         x86_core_machine_debug_capture_cpu_snapshot(machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK) goto done;
@@ -182,10 +182,10 @@ done:
 
 int main(void)
 {
-    if (run_case(LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
-        run_case(LIB_TRUE, LIB_FALSE, LIB_FALSE) ||
-        run_case(LIB_FALSE, LIB_TRUE, LIB_FALSE) ||
-        run_case(LIB_FALSE, LIB_TRUE, LIB_TRUE)) return 1;
+    if (nxvm_hardware_test_board_base_composition_run_case(LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
+        nxvm_hardware_test_board_base_composition_run_case(LIB_TRUE, LIB_FALSE, LIB_FALSE) ||
+        nxvm_hardware_test_board_base_composition_run_case(LIB_FALSE, LIB_TRUE, LIB_FALSE) ||
+        nxvm_hardware_test_board_base_composition_run_case(LIB_FALSE, LIB_TRUE, LIB_TRUE)) return 1;
     lib_c_printf("%s\n", "TASK32-PAGING:OK");
     lib_c_printf("%s\n", "TASK32-PENDING-IRQ:OK");
     return 0;

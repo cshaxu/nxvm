@@ -16,7 +16,7 @@ lib_i32 main(void)
     if (failed || machine == LIB_NULL) return 1;
     failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
-    failed |= test_cpu_pic_binding_after_reset(machine);
+    failed |= nxvm_hardware_test_board_base_cpu_pic_binding_after_reset(machine);
     if (machine != LIB_NULL) {
         for (lib_u8 irq = 0u; irq < 16u; ++irq) {
             nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
@@ -28,9 +28,9 @@ lib_i32 main(void)
         }
     }
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
-    failed |= test_cpu_pic_binding_after_reset(machine);
-    failed |= machine == LIB_NULL || test_pic_read(board->shared_pic_master, 0x0au) != 0u ||
-        test_pic_read(board->shared_pic_slave, 0x0au) != 0u;
+    failed |= nxvm_hardware_test_board_base_cpu_pic_binding_after_reset(machine);
+    failed |= machine == LIB_NULL || nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au) != 0u ||
+        nxvm_hardware_test_board_base_pic_read(board->shared_pic_slave, 0x0au) != 0u;
 
     x86_core_machine_destroy(machine);
     if (failed != 0) return 1;

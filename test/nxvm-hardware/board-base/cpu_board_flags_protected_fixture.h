@@ -1,24 +1,24 @@
-#ifndef TEST_CPU_BOARD_FLAGS_PROTECTED_FIXTURE_H
-#define TEST_CPU_BOARD_FLAGS_PROTECTED_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_CPU_BOARD_FLAGS_PROTECTED_FIXTURE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_CPU_BOARD_FLAGS_PROTECTED_FIXTURE_H
 
 #include "lib/types/memory_interface.h"
 #include "cpu_board_limit_fixture.h"
 
-typedef struct test_cpu_board_flags_protected_result {
+typedef struct nxvm_hardware_test_board_base_cpu_board_flags_protected_result {
     x86_core_cpu_debug_cpu_snapshot before;
     x86_core_cpu_debug_cpu_snapshot after;
     x86_core_cpu_diagnostic diagnostic;
-} test_cpu_board_flags_protected_result;
+} nxvm_hardware_test_board_base_cpu_board_flags_protected_result;
 
-static lib_i32 test_cpu_board_flags_protected_run(const lib_u8 *code,
+static lib_i32 nxvm_hardware_test_board_base_cpu_board_flags_protected_run(const lib_u8 *code,
     lib_size bytes, lib_u32 eax, lib_u32 flags,
-    test_cpu_board_flags_protected_result *out)
+    nxvm_hardware_test_board_base_cpu_board_flags_protected_result *out)
 {
     x86_core_machine *machine = LIB_NULL;
     x86_core_cpu_debug_register_patch patch = {0};
     x86_core_machine_run_result result = {0};
     lib_i32 failed = out == LIB_NULL ||
-        !test_cpu_board_limit_prepare(&machine, code, bytes, LIB_TRUE,
+        !nxvm_hardware_test_board_base_cpu_board_limit_prepare(&machine, code, bytes, LIB_TRUE,
             LIB_FALSE);
 
     if (!failed) {

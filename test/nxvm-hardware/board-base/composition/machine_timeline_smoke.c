@@ -6,15 +6,15 @@
 
 
 #if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
-typedef struct timeline_trace_probe {
+typedef struct nxvm_hardware_test_board_base_composition_timeline_trace_probe {
     x86_core_machine_trace_event events[40];
     lib_u32 count;
-} timeline_trace_probe;
+} nxvm_hardware_test_board_base_composition_timeline_trace_probe;
 
-static void timeline_trace(void *opaque,
+static void nxvm_hardware_test_board_base_composition_timeline_trace(void *opaque,
     const x86_core_machine_trace_event *event)
 {
-    timeline_trace_probe *probe = (timeline_trace_probe *)opaque;
+    nxvm_hardware_test_board_base_composition_timeline_trace_probe *probe = (nxvm_hardware_test_board_base_composition_timeline_trace_probe *)opaque;
 
     if (probe != LIB_NULL && probe->count <
         sizeof(probe->events) / sizeof(probe->events[0])) {
@@ -22,8 +22,8 @@ static void timeline_trace(void *opaque,
     }
 }
 
-static const x86_core_machine_trace_event *timeline_find_trace_event(
-    const timeline_trace_probe *probe, lib_u32 type)
+static const x86_core_machine_trace_event *nxvm_hardware_test_board_base_composition_timeline_find_trace_event(
+    const nxvm_hardware_test_board_base_composition_timeline_trace_probe *probe, lib_u32 type)
 {
     lib_u32 index;
 
@@ -34,7 +34,7 @@ static const x86_core_machine_trace_event *timeline_find_trace_event(
 }
 #endif
 
-static lib_i32 timeline_machine_contract(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_timeline_machine_contract(void)
 {
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_config config = { 0 };
@@ -45,8 +45,8 @@ static lib_i32 timeline_machine_contract(void)
         0x00fffff0u, 0x000ffff0u, 16u
     };
 #if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
-    x86_core_machine_trace_provider trace = { timeline_trace, LIB_NULL };
-    timeline_trace_probe trace_probe = { { { 0 } }, 0u };
+    x86_core_machine_trace_provider trace = { nxvm_hardware_test_board_base_composition_timeline_trace, LIB_NULL };
+    nxvm_hardware_test_board_base_composition_timeline_trace_probe trace_probe = { { { 0 } }, 0u };
 #endif
     const lib_u8 nop = 0x90u;
     lib_i32 failed = 0;
@@ -74,15 +74,15 @@ static lib_i32 timeline_machine_contract(void)
      * ordering contract below remains a Debug-only observation. */
 #if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
     {
-        const x86_core_machine_trace_event *retire = timeline_find_trace_event(
+        const x86_core_machine_trace_event *retire = nxvm_hardware_test_board_base_composition_timeline_find_trace_event(
             &trace_probe, X86_CORE_MACHINE_TRACE_CPU_RETIRE);
-        const x86_core_machine_trace_event *dma = timeline_find_trace_event(
+        const x86_core_machine_trace_event *dma = nxvm_hardware_test_board_base_composition_timeline_find_trace_event(
             &trace_probe, X86_CORE_MACHINE_TRACE_DMA_ADVANCE);
-        const x86_core_machine_trace_event *pit = timeline_find_trace_event(
+        const x86_core_machine_trace_event *pit = nxvm_hardware_test_board_base_composition_timeline_find_trace_event(
             &trace_probe, NXVM_HARDWARE_BOARD_BASE_TRACE_PIT_ADVANCE);
-        const x86_core_machine_trace_event *pic = timeline_find_trace_event(
+        const x86_core_machine_trace_event *pic = nxvm_hardware_test_board_base_composition_timeline_find_trace_event(
             &trace_probe, NXVM_HARDWARE_BOARD_BASE_TRACE_PIC_REFRESH);
-        const x86_core_machine_trace_event *boundary = timeline_find_trace_event(
+        const x86_core_machine_trace_event *boundary = nxvm_hardware_test_board_base_composition_timeline_find_trace_event(
             &trace_probe, X86_CORE_MACHINE_TRACE_RUN_BOUNDARY);
 
         failed |= retire == LIB_NULL || dma == LIB_NULL || pit == LIB_NULL ||
@@ -101,7 +101,7 @@ static lib_i32 timeline_machine_contract(void)
 
 lib_i32 main(void)
 {
-    if (timeline_machine_contract()) return 1;
+    if (nxvm_hardware_test_board_base_composition_timeline_machine_contract()) return 1;
     lib_c_printf("TIMELINE:OK\n");
     return 0;
 }

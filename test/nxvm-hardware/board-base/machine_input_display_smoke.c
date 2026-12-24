@@ -5,15 +5,15 @@
 #include "x86-core-base/machine/trace_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-typedef struct input_display_trace_probe {
+typedef struct nxvm_hardware_test_board_base_input_display_trace_probe {
     x86_core_machine_trace_event events[40];
     lib_u32 count;
-} input_display_trace_probe;
+} nxvm_hardware_test_board_base_input_display_trace_probe;
 
-static void input_display_trace(void *opaque,
+static void nxvm_hardware_test_board_base_input_display_trace(void *opaque,
     const x86_core_machine_trace_event *event)
 {
-    input_display_trace_probe *probe = (input_display_trace_probe *)opaque;
+    nxvm_hardware_test_board_base_input_display_trace_probe *probe = (nxvm_hardware_test_board_base_input_display_trace_probe *)opaque;
 
     if (probe != LIB_NULL && probe->count <
         sizeof(probe->events) / sizeof(probe->events[0])) {
@@ -21,8 +21,8 @@ static void input_display_trace(void *opaque,
     }
 }
 
-static const x86_core_machine_trace_event *input_display_find_event(
-    const input_display_trace_probe *probe, lib_u32 type)
+static const x86_core_machine_trace_event *nxvm_hardware_test_board_base_input_display_find_event(
+    const nxvm_hardware_test_board_base_input_display_trace_probe *probe, lib_u32 type)
 {
     lib_u32 index;
 
@@ -32,7 +32,7 @@ static const x86_core_machine_trace_event *input_display_find_event(
     return LIB_NULL;
 }
 
-typedef struct input_display_guard_probe {
+typedef struct nxvm_hardware_test_board_base_input_display_guard_probe {
     x86_core_machine *machine;
     nxvm_hardware_board_base_state *board;
     x86_video_snapshot *snapshot;
@@ -40,9 +40,9 @@ typedef struct input_display_guard_probe {
     lib_u32 running_calls;
     lib_u32 firmware_calls;
     lib_bool check_firmware;
-} input_display_guard_probe;
+} nxvm_hardware_test_board_base_input_display_guard_probe;
 
-static lib_i32 input_display_guards_at(input_display_guard_probe *probe,
+static lib_i32 nxvm_hardware_test_board_base_input_display_guards_at(nxvm_hardware_test_board_base_input_display_guard_probe *probe,
     x86_core_machine_lifecycle expected)
 {
     const lib_bool input = expected != X86_CORE_MACHINE_INITIALIZED &&
@@ -87,20 +87,20 @@ static lib_i32 input_display_guards_at(input_display_guard_probe *probe,
             LIB_STATUS_INVALID_ARGUMENT;
 }
 
-static lib_status input_display_guard_running(void *owner, lib_u16 port,
+static lib_status nxvm_hardware_test_board_base_input_display_guard_running(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
-    input_display_guard_probe *probe = owner;
+    nxvm_hardware_test_board_base_input_display_guard_probe *probe = owner;
 
     (void)access_bytes;
     (void)port;
     (void)value;
     ++probe->running_calls;
-    return input_display_guards_at(probe, X86_CORE_MACHINE_RUNNING) ?
+    return nxvm_hardware_test_board_base_input_display_guards_at(probe, X86_CORE_MACHINE_RUNNING) ?
         LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK;
 }
 
-static lib_status input_display_guard_configure(void *owner,
+static lib_status nxvm_hardware_test_board_base_input_display_guard_configure(void *owner,
     x86_core_machine_firmware_context *firmware)
 {
     (void)owner;
@@ -108,10 +108,10 @@ static lib_status input_display_guard_configure(void *owner,
     return LIB_STATUS_OK;
 }
 
-static lib_status input_display_guard_reset(void *owner,
+static lib_status nxvm_hardware_test_board_base_input_display_guard_reset(void *owner,
     x86_core_machine_firmware_context *firmware)
 {
-    input_display_guard_probe *probe = owner;
+    nxvm_hardware_test_board_base_input_display_guard_probe *probe = owner;
     const lib_u8 native = 0x1eu;
     x86_core_machine_lifecycle lifecycle;
     x86_video_snapshot_observation observation;
@@ -135,7 +135,7 @@ static lib_status input_display_guard_reset(void *owner,
     return LIB_STATUS_OK;
 }
 
-static lib_i32 input_display_lifecycle_guards(nxvm_hardware_board_base_keyboard_topology topology)
+static lib_i32 nxvm_hardware_test_board_base_input_display_lifecycle_guards(nxvm_hardware_board_base_keyboard_topology topology)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -144,9 +144,9 @@ static lib_i32 input_display_lifecycle_guards(nxvm_hardware_board_base_keyboard_
         .keyboard_settings = &(const nxvm_hardware_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0x0du, 0x02u}
     };
     const x86_core_machine_firmware_provider firmware = {
-        input_display_guard_configure, input_display_guard_reset, LIB_NULL
+        nxvm_hardware_test_board_base_input_display_guard_configure, nxvm_hardware_test_board_base_input_display_guard_reset, LIB_NULL
     };
-    const x86_core_machine_port_provider ports = {LIB_NULL, input_display_guard_running};
+    const x86_core_machine_port_provider ports = {LIB_NULL, nxvm_hardware_test_board_base_input_display_guard_running};
     const x86_core_cpu_debug_register_patch entry = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
             X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
@@ -155,26 +155,26 @@ static lib_i32 input_display_lifecycle_guards(nxvm_hardware_board_base_keyboard_
             [X86_CORE_CPU_DEBUG_EDX] = 0x1234u}
     };
     const lib_u8 out_dx = 0xeeu, nop = 0x90u;
-    input_display_guard_probe probe = {.topology = topology};
+    nxvm_hardware_test_board_base_input_display_guard_probe probe = {.topology = topology};
     x86_core_machine_run_result result;
     lib_i32 failed = 1;
 
     probe.snapshot = lib_allocate(sizeof(*probe.snapshot));
     if (probe.snapshot == LIB_NULL ||
         nxvm_hardware_board_base_create(&config, &probe.machine, &probe.board) != LIB_STATUS_OK ||
-        input_display_guards_at(&probe, X86_CORE_MACHINE_INITIALIZED) ||
+        nxvm_hardware_test_board_base_input_display_guards_at(&probe, X86_CORE_MACHINE_INITIALIZED) ||
         x86_core_machine_install_port_provider(probe.machine, 0x1234u, 0x1234u,
             &ports, &probe) != LIB_STATUS_OK ||
         x86_core_machine_bind_firmware_provider(probe.machine, &firmware, &probe) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(probe.machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(probe.machine) != LIB_STATUS_OK ||
-        input_display_guards_at(&probe, X86_CORE_MACHINE_STOPPED) ||
+        nxvm_hardware_test_board_base_input_display_guards_at(&probe, X86_CORE_MACHINE_STOPPED) ||
         x86_core_machine_debug_patch_registers(probe.machine, &entry) != LIB_STATUS_OK ||
         x86_core_machine_memory_write(probe.machine, 0x200u, &out_dx, 1u) != LIB_STATUS_OK ||
         x86_core_machine_run(probe.machine, (x86_core_machine_run_budget){1u, 0u},
             &result) != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
         result.executed != 1u || probe.running_calls != 1u ||
-        input_display_guards_at(&probe, X86_CORE_MACHINE_PAUSED)) goto done;
+        nxvm_hardware_test_board_base_input_display_guards_at(&probe, X86_CORE_MACHINE_PAUSED)) goto done;
     /* Reset from a genuine paused boundary invokes the real firmware guard. */
     probe.check_firmware = LIB_TRUE;
     if (x86_core_machine_reset(probe.machine) != LIB_STATUS_OK || probe.firmware_calls != 1u ||
@@ -186,7 +186,7 @@ static lib_i32 input_display_lifecycle_guards(nxvm_hardware_board_base_keyboard_
             LIB_FALSE) != (topology == NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI ?
                 LIB_STATUS_OK : LIB_STATUS_INVALID_STATE) ||
         x86_core_machine_report_fault(probe.machine, 0x1234u) != LIB_STATUS_OK ||
-        input_display_guards_at(&probe, X86_CORE_MACHINE_FAULTED)) goto done;
+        nxvm_hardware_test_board_base_input_display_guards_at(&probe, X86_CORE_MACHINE_FAULTED)) goto done;
     failed = 0;
 done:
     x86_core_machine_destroy(probe.machine);
@@ -201,16 +201,16 @@ lib_i32 main(void)
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     lib_u64 observation;
-    input_display_trace_probe probe = { { { 0 } }, 0u };
-    x86_core_machine_trace_provider trace = { input_display_trace, &probe };
+    nxvm_hardware_test_board_base_input_display_trace_probe probe = { { { 0 } }, 0u };
+    x86_core_machine_trace_provider trace = { nxvm_hardware_test_board_base_input_display_trace, &probe };
     const lib_u8 nop = 0x90u;
     const x86_core_machine_memory_alias_config reset_alias = {
         0x00fffff0u, 0x000ffff0u, 16u
     };
     lib_i32 failed = 0;
 
-    failed |= input_display_lifecycle_guards(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI);
-    failed |= input_display_lifecycle_guards(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042);
+    failed |= nxvm_hardware_test_board_base_input_display_lifecycle_guards(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI);
+    failed |= nxvm_hardware_test_board_base_input_display_lifecycle_guards(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042);
     config.ticks_per_instruction = 1u;
     config.cpu_profile = X86_CORE_CPU_PROFILE_80286;
     failed |= nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
@@ -230,17 +230,17 @@ lib_i32 main(void)
         &observation) != LIB_STATUS_OK;
     failed |= !failed && (observation != 3u);
     {
-        const x86_core_machine_trace_event *retire = input_display_find_event(&probe,
+        const x86_core_machine_trace_event *retire = nxvm_hardware_test_board_base_input_display_find_event(&probe,
             X86_CORE_MACHINE_TRACE_CPU_RETIRE);
-        const x86_core_machine_trace_event *fdc = input_display_find_event(&probe,
+        const x86_core_machine_trace_event *fdc = nxvm_hardware_test_board_base_input_display_find_event(&probe,
             NXVM_HARDWARE_BOARD_BASE_TRACE_FDC_ADVANCE);
-        const x86_core_machine_trace_event *hdc = input_display_find_event(&probe,
+        const x86_core_machine_trace_event *hdc = nxvm_hardware_test_board_base_input_display_find_event(&probe,
             NXVM_HARDWARE_BOARD_BASE_TRACE_HDC_ADVANCE);
-        const x86_core_machine_trace_event *kbc = input_display_find_event(&probe,
+        const x86_core_machine_trace_event *kbc = nxvm_hardware_test_board_base_input_display_find_event(&probe,
             NXVM_HARDWARE_BOARD_BASE_TRACE_KBC_ADVANCE);
-        const x86_core_machine_trace_event *vadp = input_display_find_event(&probe,
+        const x86_core_machine_trace_event *vadp = nxvm_hardware_test_board_base_input_display_find_event(&probe,
             NXVM_HARDWARE_BOARD_BASE_TRACE_VADP_ADVANCE);
-        const x86_core_machine_trace_event *boundary = input_display_find_event(&probe,
+        const x86_core_machine_trace_event *boundary = nxvm_hardware_test_board_base_input_display_find_event(&probe,
             X86_CORE_MACHINE_TRACE_RUN_BOUNDARY);
 
         failed |= !failed && (retire == LIB_NULL || fdc != LIB_NULL ||

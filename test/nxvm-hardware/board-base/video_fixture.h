@@ -1,13 +1,13 @@
 #include "lib/types/test_interface.h"
-#ifndef TEST_NXVM_EMULATOR_VIDEO_FIXTURE_H
-#define TEST_NXVM_EMULATOR_VIDEO_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_VIDEO_FIXTURE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_VIDEO_FIXTURE_H
 #include "lib/types/scalar_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "nxvm-hardware/board-base/vadp.h"
 
 /* Compose the real adapter with opaque Core. Configuration stays open until
  * the first guest-visible operation; no private executor storage is borrowed. */
-static inline x86_core_machine *test_video_create(nxvm_hardware_board_base_vadp *adapter)
+static inline x86_core_machine *nxvm_hardware_test_board_base_video_create(nxvm_hardware_board_base_vadp *adapter)
 {
     const x86_core_machine_executor_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
@@ -20,41 +20,41 @@ static inline x86_core_machine *test_video_create(nxvm_hardware_board_base_vadp 
     return machine;
 }
 
-static inline void test_video_ready(x86_core_machine *machine)
+static inline void nxvm_hardware_test_board_base_video_ready(x86_core_machine *machine)
 {
     if (x86_core_machine_configuration_is_open(machine) &&
         (x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
          x86_core_machine_reset(machine) != LIB_STATUS_OK)) lib_test_assert(LIB_FALSE);
 }
 
-static inline lib_u32 test_video_port_read(x86_core_machine *machine, lib_u16 port)
+static inline lib_u32 nxvm_hardware_test_board_base_video_port_read(x86_core_machine *machine, lib_u16 port)
 {
     lib_u32 value = 0u;
-    test_video_ready(machine);
+    nxvm_hardware_test_board_base_video_ready(machine);
     if (x86_core_machine_bus_read(machine, port, &value) != LIB_STATUS_OK)
         lib_test_assert(LIB_FALSE);
     return value;
 }
 
-static inline void test_video_port_write(x86_core_machine *machine,
+static inline void nxvm_hardware_test_board_base_video_port_write(x86_core_machine *machine,
     lib_u16 port, lib_u32 value)
 {
-    test_video_ready(machine);
+    nxvm_hardware_test_board_base_video_ready(machine);
     if (x86_core_machine_bus_write(machine, port, value) != LIB_STATUS_OK)
         lib_test_assert(LIB_FALSE);
 }
 
-static inline lib_bool test_video_port_read_is_unsupported(x86_core_machine *machine,
+static inline lib_bool nxvm_hardware_test_board_base_video_port_read_is_unsupported(x86_core_machine *machine,
     lib_u16 port)
 {
     lib_u32 value = 0xa5u;
 
-    test_video_ready(machine);
+    nxvm_hardware_test_board_base_video_ready(machine);
     return x86_core_machine_bus_read(machine, port, &value) == LIB_STATUS_UNSUPPORTED &&
         value == 0xa5u;
 }
 
-static inline lib_status test_video_probe_read(void *owner, lib_u16 port,
+static inline lib_status nxvm_hardware_test_board_base_video_probe_read(void *owner, lib_u16 port,
     lib_u64 tick, lib_u32 *value)
 {
     (void)owner; (void)port; (void)tick;
@@ -62,7 +62,7 @@ static inline lib_status test_video_probe_read(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-static inline lib_status test_video_probe_write(void *owner, lib_u16 port,
+static inline lib_status nxvm_hardware_test_board_base_video_probe_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
     (void)access_bytes;
@@ -72,13 +72,13 @@ static inline lib_status test_video_probe_write(void *owner, lib_u16 port,
 
 /* Before freeze, exclusive registration proves directional ownership without
  * touching a device register. A successful unused probe removes its own route. */
-static inline lib_bool test_video_port_is_owned(x86_core_machine *machine,
+static inline lib_bool nxvm_hardware_test_board_base_video_port_is_owned(x86_core_machine *machine,
     lib_u16 port, lib_bool write)
 {
     lib_u8 owner = 0u;
     const x86_core_machine_port_provider provider = {
-        .read = write ? LIB_NULL : test_video_probe_read,
-        .write = write ? test_video_probe_write : LIB_NULL
+        .read = write ? LIB_NULL : nxvm_hardware_test_board_base_video_probe_read,
+        .write = write ? nxvm_hardware_test_board_base_video_probe_write : LIB_NULL
     };
     lib_status status;
     if (!x86_core_machine_configuration_is_open(machine)) lib_test_assert(LIB_FALSE);

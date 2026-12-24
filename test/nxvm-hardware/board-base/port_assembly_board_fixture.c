@@ -5,51 +5,51 @@
 #include "nxvm-hardware/chips/fdc8272/fdc8272_interface.h"
 #include "nxvm-hardware/chips/hdc/hdc_interface.h"
 
-static lib_bool reject_ports;
-static lib_bool port_rejection_reached;
-static lib_size submitted_ports;
+static lib_bool nxvm_hardware_test_board_base_port_rejection_pending;
+static lib_bool nxvm_hardware_test_board_base_port_rejection_reached;
+static lib_size nxvm_hardware_test_board_base_submitted_ports;
 
-void test_port_assembly_reject_ports(lib_bool reject)
+void nxvm_hardware_test_board_base_port_assembly_reject_ports(lib_bool reject)
 {
-    reject_ports = reject;
-    port_rejection_reached = LIB_FALSE;
-    submitted_ports = 0u;
-    test_board_reject_ports(reject);
+    nxvm_hardware_test_board_base_port_rejection_pending = reject;
+    nxvm_hardware_test_board_base_port_rejection_reached = LIB_FALSE;
+    nxvm_hardware_test_board_base_submitted_ports = 0u;
+    nxvm_hardware_test_board_base_reject_ports(reject);
 }
 
-lib_bool test_port_assembly_ports_rejected(lib_size count)
+lib_bool nxvm_hardware_test_board_base_port_assembly_ports_rejected(lib_size count)
 {
-    return (port_rejection_reached && submitted_ports == count) ||
-        test_board_ports_rejected(count);
+    return (nxvm_hardware_test_board_base_port_rejection_reached && nxvm_hardware_test_board_base_submitted_ports == count) ||
+        nxvm_hardware_test_board_base_ports_rejected(count);
 }
 
-lib_size test_port_assembly_submitted_port_count(void)
+lib_size nxvm_hardware_test_board_base_port_assembly_submitted_port_count(void)
 {
-    return submitted_ports + test_board_submitted_port_count();
+    return nxvm_hardware_test_board_base_submitted_ports + nxvm_hardware_test_board_base_submitted_port_count();
 }
 
-static lib_status port_assembly_install_ports(x86_core_machine *machine,
+static lib_status nxvm_hardware_test_board_base_port_assembly_install_ports(x86_core_machine *machine,
     const x86_core_machine_port_route *routes, lib_size count)
 {
-    submitted_ports = count;
-    if (reject_ports) {
-        port_rejection_reached = LIB_TRUE;
+    nxvm_hardware_test_board_base_submitted_ports = count;
+    if (nxvm_hardware_test_board_base_port_rejection_pending) {
+        nxvm_hardware_test_board_base_port_rejection_reached = LIB_TRUE;
         return LIB_STATUS_NO_MEMORY;
     }
     return x86_core_machine_install_port_routes(machine, routes, count);
 }
 
 /* Reject the owned adapter's public publication call, not private Core nodes. */
-#define x86_core_machine_install_port_routes port_assembly_install_ports
+#define x86_core_machine_install_port_routes nxvm_hardware_test_board_base_port_assembly_install_ports
 #include "nxvm-hardware/board-base/pit_bus.c"
 #include "nxvm-hardware/board-base/pic_bus.c"
 #undef x86_core_machine_install_port_routes
 
-static lib_bool fail_fdc_create;
-static lib_status port_assembly_create_fdc(x86_fdc_model model, const x86_fdc_connection *connection,
+static lib_bool nxvm_hardware_test_board_base_fail_fdc_create;
+static lib_status nxvm_hardware_test_board_base_port_assembly_create_fdc(x86_fdc_model model, const x86_fdc_connection *connection,
     const x86_fdc_timing *timing, x86_fdc **out_fdc)
 {
-    if (fail_fdc_create) {
+    if (nxvm_hardware_test_board_base_fail_fdc_create) {
         *out_fdc = LIB_NULL;
         return LIB_STATUS_NO_MEMORY;
     }
@@ -57,30 +57,30 @@ static lib_status port_assembly_create_fdc(x86_fdc_model model, const x86_fdc_co
 }
 
 /* Inject a failed dependency at the adapter's existing create boundary. */
-#define x86_fdc_create port_assembly_create_fdc
-#define x86_core_machine_install_port_routes port_assembly_install_ports
+#define x86_fdc_create nxvm_hardware_test_board_base_port_assembly_create_fdc
+#define x86_core_machine_install_port_routes nxvm_hardware_test_board_base_port_assembly_install_ports
 #include "nxvm-hardware/board-base/fdc.c"
 #undef x86_core_machine_install_port_routes
 #undef x86_fdc_create
 
-static lib_bool fail_hdc_create;
-static lib_status port_assembly_create_hdc(const x86_hdc_config *config,
+static lib_bool nxvm_hardware_test_board_base_fail_hdc_create;
+static lib_status nxvm_hardware_test_board_base_port_assembly_create_hdc(const x86_hdc_config *config,
     const x86_hdc_connection *connection, x86_hdc **out_hdc)
 {
-    if (fail_hdc_create) {
+    if (nxvm_hardware_test_board_base_fail_hdc_create) {
         *out_hdc = LIB_NULL;
         return LIB_STATUS_NO_MEMORY;
     }
     return x86_hdc_create(config, connection, out_hdc);
 }
 
-#define x86_hdc_create port_assembly_create_hdc
-#define x86_core_machine_install_port_routes port_assembly_install_ports
+#define x86_hdc_create nxvm_hardware_test_board_base_port_assembly_create_hdc
+#define x86_core_machine_install_port_routes nxvm_hardware_test_board_base_port_assembly_install_ports
 #include "nxvm-hardware/board-base/hdc.c"
 #undef x86_core_machine_install_port_routes
 #undef x86_hdc_create
 
-test_port_assembly_board_observation test_port_assembly_board_capture(
+nxvm_hardware_test_board_base_port_assembly_board_observation nxvm_hardware_test_board_base_port_assembly_board_capture(
     const nxvm_hardware_board_base_state *board)
 {
     const nxvm_hardware_board_base_fdc fdc_zero = {0};
@@ -88,7 +88,7 @@ test_port_assembly_board_observation test_port_assembly_board_capture(
     const nxvm_hardware_board_base_hdc hdc_zero = {0};
     const nxvm_hardware_board_base_hdc_topology hdc_topology_zero = {0};
     const nxvm_hardware_board_base_rtc_cmos_config rtc_zero = {0};
-    const test_port_assembly_board_observation observed = {
+    const nxvm_hardware_test_board_base_port_assembly_board_observation observed = {
         .fdc_configured = board->fdc_configured != 0u,
         .fdc_zero = lib_memory_compare(board->fdc, &fdc_zero,
             sizeof(fdc_zero)) == 0,
@@ -110,7 +110,7 @@ test_port_assembly_board_observation test_port_assembly_board_capture(
     return observed;
 }
 
-lib_status test_port_assembly_fdc_setup(nxvm_hardware_board_base_state *board,
+lib_status nxvm_hardware_test_board_base_port_assembly_fdc_setup(nxvm_hardware_board_base_state *board,
     nxvm_hardware_board_base_dma_bus **out_dma, nxvm_hardware_board_base_dma_request_binding *out_request)
 {
     const nxvm_hardware_board_base_dma_wiring wiring = {.fdc_channel = 2u,
@@ -121,7 +121,7 @@ lib_status test_port_assembly_fdc_setup(nxvm_hardware_board_base_state *board,
     return status;
 }
 
-lib_status test_port_assembly_fdc_try(nxvm_hardware_board_base_state *board,
+lib_status nxvm_hardware_test_board_base_port_assembly_fdc_try(nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_media_registry *media,
     const nxvm_hardware_board_base_dma_request_binding *request, lib_bool fail_chip)
 {
@@ -135,13 +135,13 @@ lib_status test_port_assembly_fdc_try(nxvm_hardware_board_base_state *board,
             .control_port = 0x03f7u, .diagnostic_port = 0x03f0u,
             .irq = 6u, .dma_channel = 2u}
     };
-    fail_fdc_create = fail_chip;
+    nxvm_hardware_test_board_base_fail_fdc_create = fail_chip;
     const lib_status status = nxvm_hardware_board_base_configure_fdc(board, &topology);
-    fail_fdc_create = LIB_FALSE;
+    nxvm_hardware_test_board_base_fail_fdc_create = LIB_FALSE;
     return status;
 }
 
-lib_status test_port_assembly_hdc_setup(nxvm_hardware_board_base_state *board,
+lib_status nxvm_hardware_test_board_base_port_assembly_hdc_setup(nxvm_hardware_board_base_state *board,
     nxvm_hardware_board_base_hdc_protocol protocol,
     nxvm_hardware_board_base_dma_bus **out_dma)
 {
@@ -160,7 +160,7 @@ lib_status test_port_assembly_hdc_setup(nxvm_hardware_board_base_state *board,
     return LIB_STATUS_OK;
 }
 
-lib_status test_port_assembly_hdc_try(nxvm_hardware_board_base_state *board,
+lib_status nxvm_hardware_test_board_base_port_assembly_hdc_try(nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_media_registry *media, nxvm_hardware_board_base_hdc_protocol protocol,
     lib_bool fail_chip)
 {
@@ -188,13 +188,13 @@ lib_status test_port_assembly_hdc_try(nxvm_hardware_board_base_state *board,
                 NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_BYTES_PER_SECTOR, NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_CYLINDERS,
                 NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_HEADS, NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_SECTORS_PER_TRACK}};
     }
-    fail_hdc_create = fail_chip;
+    nxvm_hardware_test_board_base_fail_hdc_create = fail_chip;
     const lib_status status = nxvm_hardware_board_base_configure_hdc(board, &topology);
-    fail_hdc_create = LIB_FALSE;
+    nxvm_hardware_test_board_base_fail_hdc_create = LIB_FALSE;
     return status;
 }
 
-lib_i32 test_port_assembly_refresh_count(nxvm_hardware_board_base_state *board)
+lib_i32 nxvm_hardware_test_board_base_port_assembly_refresh_count(nxvm_hardware_board_base_state *board)
 {
     x86_pit *pit = board->shared_pit;
     lib_u8 low = 0u, high = 0u;

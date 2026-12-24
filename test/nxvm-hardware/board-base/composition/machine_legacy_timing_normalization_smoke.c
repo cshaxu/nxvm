@@ -4,56 +4,56 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "../board_board_fixture_interface.h"
 
-#define LEGACY_TIMING_NORMALIZATION_RESET_LINEAR 0xfffffff0u
-#define LEGACY_TIMING_NORMALIZATION_RESET_PHYSICAL 0x000ffff0u
-#define LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR 0x00001000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_RESET_LINEAR 0xfffffff0u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_RESET_PHYSICAL 0x000ffff0u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR 0x00001000u
 
-typedef struct legacy_timing_normalization_state {
+typedef struct nxvm_hardware_test_board_base_composition_legacy_timing_normalization_state {
     lib_u64 advanced_ticks;
-} legacy_timing_normalization_state;
+} nxvm_hardware_test_board_base_composition_legacy_timing_normalization_state;
 
-typedef struct legacy_timing_normalization_case {
+typedef struct nxvm_hardware_test_board_base_composition_legacy_timing_normalization_case {
     x86_core_cpu_profile profile;
     const lib_u8 *program;
     lib_size program_bytes;
     lib_u64 ticks;
     lib_i32 memory;
-} legacy_timing_normalization_case;
+} nxvm_hardware_test_board_base_composition_legacy_timing_normalization_case;
 
-static void legacy_timing_normalization_reset(void *opaque)
+static void nxvm_hardware_test_board_base_composition_legacy_timing_normalization_reset(void *opaque)
 {
-    legacy_timing_normalization_state *state = (legacy_timing_normalization_state *)opaque;
+    nxvm_hardware_test_board_base_composition_legacy_timing_normalization_state *state = (nxvm_hardware_test_board_base_composition_legacy_timing_normalization_state *)opaque;
 
     if (state != LIB_NULL) state->advanced_ticks = 0u;
 }
 
-static void legacy_timing_normalization_advance(void *opaque, lib_u64 ticks)
+static void nxvm_hardware_test_board_base_composition_legacy_timing_normalization_advance(void *opaque, lib_u64 ticks)
 {
-    legacy_timing_normalization_state *state = (legacy_timing_normalization_state *)opaque;
+    nxvm_hardware_test_board_base_composition_legacy_timing_normalization_state *state = (nxvm_hardware_test_board_base_composition_legacy_timing_normalization_state *)opaque;
 
     if (state != LIB_NULL) state->advanced_ticks += ticks;
 }
 
-static const x86_core_machine_execution_provider legacy_timing_normalization_provider = {
-    legacy_timing_normalization_reset, legacy_timing_normalization_advance
+static const x86_core_machine_execution_provider nxvm_hardware_test_board_base_composition_legacy_timing_normalization_provider = {
+    nxvm_hardware_test_board_base_composition_legacy_timing_normalization_reset, nxvm_hardware_test_board_base_composition_legacy_timing_normalization_advance
 };
 
-static lib_i32 legacy_timing_normalization_prepare(x86_core_cpu_profile profile,
-    x86_core_machine **out_machine, legacy_timing_normalization_state *state)
+static lib_i32 nxvm_hardware_test_board_base_composition_legacy_timing_normalization_prepare(x86_core_cpu_profile profile,
+    x86_core_machine **out_machine, nxvm_hardware_test_board_base_composition_legacy_timing_normalization_state *state)
 {
     const nxvm_hardware_board_base_config config = { .cpu_profile = profile };
     x86_core_machine *machine = LIB_NULL;
 
     if (out_machine == LIB_NULL || state == LIB_NULL ||
         nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
-        test_nxvm_machine_fixture_register_reset_mapping(machine,
-            LEGACY_TIMING_NORMALIZATION_RESET_LINEAR, LEGACY_TIMING_NORMALIZATION_RESET_PHYSICAL, 16u) !=
+        nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
+            NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_RESET_LINEAR, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_RESET_PHYSICAL, 16u) !=
             LIB_STATUS_OK ||
-        test_nxvm_machine_fixture_register_reset_mapping(machine,
-            LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR, LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR, 64u) !=
+        nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
+            NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR, 64u) !=
             LIB_STATUS_OK ||
-        !test_nxvm_machine_fixture_bind_freeze_reset(machine,
-            &legacy_timing_normalization_provider, state)) {
+        !nxvm_hardware_test_board_base_machine_fixture_bind_freeze_reset(machine,
+            &nxvm_hardware_test_board_base_composition_legacy_timing_normalization_provider, state)) {
         x86_core_machine_destroy(machine);
         return 0;
     }
@@ -61,26 +61,26 @@ static lib_i32 legacy_timing_normalization_prepare(x86_core_cpu_profile profile,
     return 1;
 }
 
-static lib_i32 legacy_timing_normalization_run_case(const legacy_timing_normalization_case *test_case)
+static lib_i32 nxvm_hardware_test_board_base_composition_legacy_timing_normalization_run_case(const nxvm_hardware_test_board_base_composition_legacy_timing_normalization_case *test_case)
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
     const lib_u16 operand = 2u;
     x86_core_machine_run_result result = {0};
-    legacy_timing_normalization_state state = { 0u };
+    nxvm_hardware_test_board_base_composition_legacy_timing_normalization_state state = { 0u };
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = test_case == LIB_NULL || !legacy_timing_normalization_prepare(test_case->profile,
+    lib_i32 failed = test_case == LIB_NULL || !nxvm_hardware_test_board_base_composition_legacy_timing_normalization_prepare(test_case->profile,
         &machine, &state) || x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, LEGACY_TIMING_NORMALIZATION_RESET_LINEAR,
+        x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_RESET_LINEAR,
             test_case->program, test_case->program_bytes) != LIB_STATUS_OK;
 
     if (!failed) {
-        test_nxvm_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EAX, 2u);
-        test_nxvm_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 2u);
-        test_nxvm_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EDX, 0u);
+        nxvm_hardware_test_board_base_composition_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EAX, 2u);
+        nxvm_hardware_test_board_base_composition_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 2u);
+        nxvm_hardware_test_board_base_composition_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EDX, 0u);
         failed |= test_case->memory && x86_core_machine_memory_write(machine,
-            LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR, &operand, sizeof(operand)) != LIB_STATUS_OK;
+            NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR, &operand, sizeof(operand)) != LIB_STATUS_OK;
         failed |= test_case->memory && x86_core_machine_memory_write(machine,
-            LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR + 1u, &operand, sizeof(operand)) !=
+            NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR + 1u, &operand, sizeof(operand)) !=
             LIB_STATUS_OK;
     }
     if (!failed) {
@@ -101,7 +101,7 @@ static lib_i32 legacy_timing_normalization_run_case(const legacy_timing_normaliz
     return failed;
 }
 
-static lib_i32 legacy_timing_normalization_test_8086(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_legacy_timing_normalization_test_8086(void)
 {
     static const lib_u8 mul_byte_register[] = { 0xf6u, 0xe1u };
     static const lib_u8 mul_word_register[] = { 0xf7u, 0xe1u };
@@ -119,7 +119,7 @@ static lib_i32 legacy_timing_normalization_test_8086(void)
     static const lib_u8 imul_word_memory[] = {
         0xf7u, 0x2eu, 0x00u, 0x10u
     };
-    static const legacy_timing_normalization_case cases[] = {
+    static const nxvm_hardware_test_board_base_composition_legacy_timing_normalization_case cases[] = {
         { X86_CORE_CPU_PROFILE_8086, mul_byte_register,
             sizeof(mul_byte_register), 71u, LIB_FALSE },
         { X86_CORE_CPU_PROFILE_8086, mul_word_register,
@@ -140,12 +140,12 @@ static lib_i32 legacy_timing_normalization_test_8086(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-        if (legacy_timing_normalization_run_case(&cases[index])) return 1;
+        if (nxvm_hardware_test_board_base_composition_legacy_timing_normalization_run_case(&cases[index])) return 1;
     }
     return 0;
 }
 
-static lib_i32 legacy_timing_normalization_test_80186(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_legacy_timing_normalization_test_80186(void)
 {
     static const lib_u8 mul_byte_register[] = { 0xf6u, 0xe1u };
     static const lib_u8 mul_word_register[] = { 0xf7u, 0xe1u };
@@ -182,7 +182,7 @@ static lib_i32 legacy_timing_normalization_test_80186(void)
     static const lib_u8 imul_immediate16_memory_segment[] = {
         0x26u, 0x69u, 0x0eu, 0x00u, 0x10u, 0x02u, 0x00u
     };
-    static const legacy_timing_normalization_case cases[] = {
+    static const nxvm_hardware_test_board_base_composition_legacy_timing_normalization_case cases[] = {
         { X86_CORE_CPU_PROFILE_80186, mul_byte_register,
             sizeof(mul_byte_register), 27u, LIB_FALSE },
         { X86_CORE_CPU_PROFILE_80186, mul_word_register,
@@ -221,32 +221,32 @@ static lib_i32 legacy_timing_normalization_test_80186(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-        if (legacy_timing_normalization_run_case(&cases[index])) return 1;
+        if (nxvm_hardware_test_board_base_composition_legacy_timing_normalization_run_case(&cases[index])) return 1;
     }
     return 0;
 }
 
-static lib_i32 legacy_timing_normalization_test_fault_nonpublication(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_legacy_timing_normalization_test_fault_nonpublication(void)
 {
     static const lib_u8 divide_by_zero[] = { 0xf7u, 0xf1u };
     static const lib_u8 handler[] = { 0xf4u };
     static const lib_u16 vector[] = { 0x0100u, 0x0000u };
     const x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
-    legacy_timing_normalization_state state = { 0u };
+    nxvm_hardware_test_board_base_composition_legacy_timing_normalization_state state = { 0u };
     x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = !legacy_timing_normalization_prepare(X86_CORE_CPU_PROFILE_80186,
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_legacy_timing_normalization_prepare(X86_CORE_CPU_PROFILE_80186,
         &machine, &state) || x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, LEGACY_TIMING_NORMALIZATION_RESET_LINEAR,
+        x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_RESET_LINEAR,
             divide_by_zero, sizeof(divide_by_zero)) != LIB_STATUS_OK ||
         x86_core_machine_memory_write(machine, 0u, vector, sizeof(vector)) !=
             LIB_STATUS_OK || x86_core_machine_memory_write(machine, 0x0100u,
             handler, sizeof(handler)) != LIB_STATUS_OK;
 
     if (!failed) {
-        test_nxvm_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EAX, 2u);
-        test_nxvm_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EDX, 0u);
-        test_nxvm_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 0u);
+        nxvm_hardware_test_board_base_composition_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EAX, 2u);
+        nxvm_hardware_test_board_base_composition_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EDX, 0u);
+        nxvm_hardware_test_board_base_composition_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 0u);
         {
             lib_status status = x86_core_machine_run(machine, budget, &result);
 
@@ -254,13 +254,13 @@ static lib_i32 legacy_timing_normalization_test_fault_nonpublication(void)
                 result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
                 result.executed != 0u || result.ticks != 0u ||
                 result.elapsed_ticks != 0u || state.advanced_ticks != 0u ||
-                test_nxvm_machine_fixture_read_register(machine, X86_CORE_CPU_DEBUG_EIP) != 0x0100u;
+                nxvm_hardware_test_board_base_composition_machine_fixture_read_register(machine, X86_CORE_CPU_DEBUG_EIP) != 0x0100u;
             status = x86_core_machine_run(machine, budget, &result);
             failed |= status != LIB_STATUS_OK ||
                 result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
                 result.executed != 1u || result.ticks != 2u ||
                 result.elapsed_ticks != 2u || state.advanced_ticks != 2u ||
-                test_nxvm_machine_fixture_read_register(machine, X86_CORE_CPU_DEBUG_EIP) != 0x0101u;
+                nxvm_hardware_test_board_base_composition_machine_fixture_read_register(machine, X86_CORE_CPU_DEBUG_EIP) != 0x0101u;
         }
     }
     x86_core_machine_destroy(machine);
@@ -269,9 +269,9 @@ static lib_i32 legacy_timing_normalization_test_fault_nonpublication(void)
 
 lib_i32 main(void)
 {
-    if (legacy_timing_normalization_test_8086()) return 1;
-    if (legacy_timing_normalization_test_80186()) return 2;
-    if (legacy_timing_normalization_test_fault_nonpublication()) return 3;
+    if (nxvm_hardware_test_board_base_composition_legacy_timing_normalization_test_8086()) return 1;
+    if (nxvm_hardware_test_board_base_composition_legacy_timing_normalization_test_80186()) return 2;
+    if (nxvm_hardware_test_board_base_composition_legacy_timing_normalization_test_fault_nonpublication()) return 3;
     lib_c_printf("LEGACY-TIMING-NORMALIZATION:OK\n");
     return 0;
 }
