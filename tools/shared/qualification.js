@@ -154,7 +154,7 @@ function ownerTrees(id, graph, targets, layers = []) {
         const key = profiles[id.slice(4)] ? id : id + '.' + receiver;
         const tree = contract ? path.join(graph.tree, 'owners', receiver) : path.join(graph.tree, '.inventory', receiver);
         const files = leaves.map(([, leaf]) => path.resolve(graph.tree, leaf).replaceAll('\\', '/'));
-        result.push([key, { id, tree, root: graph.tree, receiver, files,
+        result.push([key, { id, tree, scratch: contract ? key + '-contract' : key, root: graph.tree, receiver, files,
             count: leaves.reduce((n, row) => n + Number(row[2]), 0) }]);
     }
     return result;
@@ -347,10 +347,10 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     try {
         const work = session ? requests.filter(r => session.needs(r)) : requests;
         await schedule(work, jobs, async request => {
-            const { tree } = trees.get(request.id);
+            const { tree, scratch } = trees.get(request.id);
             const row = session ? session.retry(request) : request;
             try {
-                await require('./workspace.js').batch(dir, request, work =>
+                await require('./workspace.js').batch(dir, { ...request, id: scratch }, work =>
                     batch(work, { ...row, dir, supervisor, tree, ctest }, registrations, trees.get(request.id)));
             } catch (error) {
                 session?.failed(request);

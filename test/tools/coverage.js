@@ -44,7 +44,7 @@ for (const bad of [[], [real, real], [entry('a')], [entry('a', 'unit', 'integrat
 const fs = require('node:fs');
 const path = require('node:path');
 const { executeBatch } = require('../../tools/shared/coverage.js');
-const { privateRoot } = require('../../tools/shared/qualification.js');
+const { privateRoot, ownerTrees } = require('../../tools/shared/qualification.js');
 const { cmake, ctest } = require('../../tools/shared/cmake.js');
 
 // A root and a nested registration from one graph run concurrently.
@@ -102,6 +102,25 @@ async function isolatedWriters() {
     const leaf = path.join(graph, 'nested');
     try {
         await slots(dir);
+        fs.mkdirSync(graph);
+        fs.writeFileSync(path.join(graph, 'registrations.txt'),
+            'x86-core-soft|owners/x86-core-soft|1\nx86-core-soft|test/x86-core-soft|2\n');
+        const receiver = 'x86-core-soft';
+        const roots = [];
+        for (const layers of [[], ['x86-core-whp'], []]) {
+            const [[key, plan]] = ownerTrees('x64-default', { tree: graph }, [receiver], layers);
+            assert.equal(key, 'x64-default.x86-core-soft');
+            assert.equal(plan.count, layers.length ? 1 : 3);
+            const request = { id: plan.scratch, owner: 'contract-mode', slot: 0, task: 'mode' };
+            await require('../../tools/shared/workspace.js').batch(dir, request, root => {
+                // The test harness itself can run under different CTest slots.
+                const route = path.relative(graph, plan.tree);
+                roots.push(privateRoot(root, 0, path.resolve(__dirname, route)));
+                assert.throws(() => privateRoot(root, 0, other), /Unexpected CTest input/);
+            });
+        }
+        assert.notEqual(roots[0], roots[1]);
+        assert.equal(roots[0], roots[2]);
         fs.mkdirSync(leaf, { recursive: true });
         fs.mkdirSync(other);
         for (const [name, cwd] of [['top', graph], ['child', leaf], ['other', other]]) {
