@@ -104,7 +104,7 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 | Admission And Approval | Owner requests main-tree import and complete consumer cutover. Suspend S2 Large pending joint acceptance. |
 | Objective | Import five SoftPC source and test pairs unchanged. Retire the separate utility pair. |
 | Non-goals | No upstream edits, guest trials, Linux artifacts or release replacement. |
-| Reference Baseline | SoftPC 52dc86bd and NXVM 533dd65f0c. |
+| Reference Baseline | SoftPC b482d1c2 supersedes 52dc86bd. NXVM 533dd65f0c. |
 | Candidate Proposal | [T613](../proposals/m5-class-b.md) extended to follow upstream consolidation. |
 | Files And ABI Surface | Shared trees, D manifests and gates, PC, NES and Raiden bindings, build and test selection, pins and docs. |
 | Applicable Rules | Product guides, source policy, architecture, coding, execution and documentation rules. |
@@ -116,6 +116,8 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 | Exit Criteria | Verified receivers and coordinated Large acceptance. |
 | Original Owner Request | Import latest ten shared directories on master and switch all consumers. |
 | Similar-Issue Sweep | Source, tests, build targets, dependencies, ownership, checkers, manifests and pins. |
+
+[S3 import verified](../history/M5-T613-class-b.md#s3-ten-tree-import) through P7 2931d0e650. Large acceptance pending.
 
 ### M5 T613 S2 Class D split
 

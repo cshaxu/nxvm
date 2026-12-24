@@ -108,3 +108,31 @@ for 215, 14 and 9 obligations per width. Both RunOS link probes selected.
 
 No Linux build, guest trials, integration runs, deployment or master
 changes. The branch remains open pending coordinated Large acceptance.
+
+## S3 ten-tree import
+
+P1 5dc6d6044e admitted the import against 533dd65f0c. The upstream
+advanced from 52dc86bd to b482d1c2c94dda83a551715b32e58d74811e16d3.
+Shared P2 040b13755a imported all ten trees and removed the utility pair.
+P3 8fc58f6a1a pins their Git tree IDs and adapts PC checks. P4 99fce7a7d2,
+P5 c2d576f050 and P6 c9dcecf190 adapt NES, Raiden and RunOS. P7 2931d0e650
+records the tested boundary fixtures. No upstream workspace dependency.
+
+Lib INI owns lexical records. PC, NES and Raiden own field policies.
+Only NES selects Emulator Snapshot. RunOS links neither. The local
+CPU and board packages use renamed Lib targets and registration helpers.
+The two stale-name negative probes remain byte-identical to upstream.
+No forwarding aliases or duplicate parsing implementations.
+
+The first run stopped on a stale CPU contract CTest slot. Preserved the
+unleased old input in run-2ded1766-0329-4005-848e-beb164f2acfc.
+Updating the owner-specific edge checker during the next build invalidated
+run-38ad493d-4089-4218-8b0f-7c20f90f6485. Reran with stable inputs.
+Windows tools/test.cmd unit passed in run-48dc9de6-4181-43d4-bfd1-1111e07bff67
+in 137.894 seconds. 1415 unit and 38 check obligations, 1364 XML cases,
+no failures or skips. Both widths executed lib.ini/ini and
+emulator.snapshot/snapshot. Verified the new target graph, receiver links,
+header policy, boundary probes and all ten shared tree hashes.
+
+No Linux artifacts, guest installation, integration suite or deployment.
+Large acceptance remains pending coordination with RunOS.
