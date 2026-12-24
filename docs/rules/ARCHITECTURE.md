@@ -28,7 +28,7 @@ The concrete component and composition map belongs to the selected product's
 ## Peer ownership
 
 For the ten synchronized trees the order from inner to outer is Lib,
-KVM, Emulator, x86-debug, x86-ibmpc, then the consuming App. Order
+KVM, Emulator, x86-debug, ibmpc-product, then the consuming App. Order
 constrains direction. Each edge also requires a declared dependency.
 Keep the separate Core and Board graph in each product map.
 

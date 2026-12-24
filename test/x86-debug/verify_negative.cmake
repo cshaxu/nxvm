@@ -65,16 +65,29 @@ reject_source("void f(void) { fclose(0); }" "function/macro bypasses Types")
 reject_source("${raw} value;" "Raw scalar ${raw}")
 reject_source("#include \"lib/types/private.h\"" "Private dependency")
 
-# The assembler leaf must configure without any other implementation tree.
+# Build and run the assembler leaf with only its type headers.
 set(probe "${PROBE_ROOT}/xasm32-only")
 file(MAKE_DIRECTORY "${probe}/x86-debug")
 configure_file("${CORPUS_ROOT}/CMakeLists.txt" "${probe}/x86-debug/CMakeLists.txt" COPYONLY)
 file(COPY "${CORPUS_ROOT}/xasm32" DESTINATION "${probe}/x86-debug")
+file(COPY "${CORPUS_ROOT}/../lib/types" DESTINATION "${probe}/lib")
+file(WRITE "${probe}/assembler.c" [=[
+#if __has_include("x86-debug/product/debug_interface.h")
+#error "Assembler can see the excluded debugger"
+#endif
+]=])
+file(READ "${CMAKE_CURRENT_LIST_DIR}/xasm32/xasm32_smoke.c" driver)
+file(APPEND "${probe}/assembler.c" "${driver}")
 file(WRITE "${probe}/CMakeLists.txt" [=[
 cmake_minimum_required(VERSION 3.23)
 project(xasm32-only C)
+set(CMAKE_C_STANDARD 11)
+enable_testing()
 set(X86_DEBUG_BUILD_PRODUCT OFF)
 add_subdirectory(x86-debug)
+add_executable(assembler assembler.c)
+target_link_libraries(assembler PRIVATE x86-debug-xasm32)
+add_test(NAME assembler COMMAND assembler)
 get_target_property(links x86-debug-xasm32 INTERFACE_LINK_LIBRARIES)
 if(TARGET x86-debug-product OR TARGET emulator-machine OR links)
     message(FATAL_ERROR "xasm32 must configure independently")
@@ -82,6 +95,10 @@ endif()
 ]=])
 execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"
     -B "${probe}/build" "-DCMAKE_C_COMPILER=${compiler}" COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${probe}/build" --parallel 2
+    COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${probe}/build"
+    --output-on-failure --no-tests=error COMMAND_ERROR_IS_FATAL ANY)
 
 # Exercise the real registration hook in a disposable standalone configure.
 file(WRITE "${PROBE_ROOT}/links.cmake" [=[

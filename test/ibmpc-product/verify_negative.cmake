@@ -70,21 +70,45 @@ reject_source("void f(void) { fclose(0); }" "function/macro bypasses Types")
 reject_source("${raw} value;" "Raw scalar ${raw}")
 reject_source("#include \"lib/types/private.h\"" "Private dependency")
 
-# Configure only the leaf, with no Command, Entry or Debugger source tree.
+# Keep the injected queue oracle and independently link the real Machine.
 set(probe "${PROBE_ROOT}/hotkey-only")
 file(MAKE_DIRECTORY "${probe}/ibmpc-product")
 foreach(path IN ITEMS CMakeLists.txt hotkey.c hotkey_interface.h)
     configure_file("${CORPUS_ROOT}/${path}" "${probe}/ibmpc-product/${path}" COPYONLY)
 endforeach()
+file(COPY "${CORPUS_ROOT}/../lib" DESTINATION "${probe}")
+file(COPY "${CORPUS_ROOT}/../kvm/types" DESTINATION "${probe}/kvm")
+file(COPY "${CORPUS_ROOT}/../emulator/machine" DESTINATION "${probe}/emulator")
+file(COPY "${CORPUS_ROOT}/../emulator/session/result_interface.h" DESTINATION "${probe}/emulator/session")
+file(WRITE "${probe}/actual.c" [=[
+#include "ibmpc-product/hotkey_interface.h"
+#if __has_include("x86-debug/product/debug_interface.h") || __has_include("ibmpc-product/entry_interface.h")
+#error "Hotkey can see the excluded product"
+#endif
+int main(void)
+{
+    emulator_session_command_result result;
+    return !ibmpc_product_hotkey_handle(LIB_NULL, EMULATOR_SESSION_MACHINE_PAUSED,
+        (const lib_u8 *)"send-alt-tab", &result);
+}
+]=])
 file(WRITE "${probe}/CMakeLists.txt" [=[
 cmake_minimum_required(VERSION 3.23)
 project(hotkey-only C)
-add_subdirectory("${root}/../lib" lib EXCLUDE_FROM_ALL)
-add_library(emulator-machine INTERFACE)
+set(CMAKE_C_STANDARD 11)
+enable_testing()
+add_subdirectory(lib EXCLUDE_FROM_ALL)
+add_library(kvm-types INTERFACE)
+target_link_libraries(kvm-types INTERFACE types)
+add_subdirectory(emulator/machine)
 set(IBMPC_PRODUCT_BUILD_COMMAND OFF)
 add_subdirectory(ibmpc-product)
 add_executable(chords "${driver}")
-target_link_libraries(chords PRIVATE ibmpc-product-hotkey)
+add_executable(actual actual.c)
+foreach(target IN ITEMS chords actual)
+    target_link_libraries(${target} PRIVATE ibmpc-product-hotkey)
+    add_test(NAME ${target} COMMAND ${target})
+endforeach()
 get_target_property(links ibmpc-product-hotkey INTERFACE_LINK_LIBRARIES)
 if(TARGET ibmpc-product-command OR TARGET ibmpc-product-entry OR TARGET x86-debug-product OR
         NOT links STREQUAL "emulator-machine;types")
@@ -92,10 +116,12 @@ if(TARGET ibmpc-product-command OR TARGET ibmpc-product-entry OR TARGET x86-debu
 endif()
 ]=])
 execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"
-    -B "${probe}/build" "-DCMAKE_C_COMPILER=${compiler}" "-Droot=${CORPUS_ROOT}"
+    -B "${probe}/build" "-DCMAKE_C_COMPILER=${compiler}"
     "-Ddriver=${CMAKE_CURRENT_LIST_DIR}/hotkey_smoke.c" COMMAND_ERROR_IS_FATAL ANY)
-execute_process(COMMAND "${CMAKE_COMMAND}" --build "${probe}/build" --target chords
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${probe}/build" --target chords actual --parallel 2
     COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${probe}/build"
+    --output-on-failure --no-tests=error COMMAND_ERROR_IS_FATAL ANY)
 
 set(probe "${PROBE_ROOT}/policy")
 file(MAKE_DIRECTORY "${probe}")
