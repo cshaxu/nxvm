@@ -2,14 +2,14 @@
 #include "lib/types/os_input_interface.h"
 #include "lib/types/os_scalar_interface.h"
 
-static lib_u16 base_keyboard_resolve_scan(lib_u16 virtual_key)
+static lib_u16 lib_base_win32_keyboard_resolve_scan(lib_u16 virtual_key)
 {
     return (lib_u16)lib_win32_map_virtual_key((lib_win32_uint)virtual_key, LIB_WIN32_MAPVK_VK_TO_VSC);
 }
 
 /* Layout interpretation belongs to the Base native input adapter.  types exposes
  * only raw key-state and scan-code queries. */
-lib_bool base_keyboard_platform_map_scalar(lib_u32 scalar,
+lib_bool lib_base_keyboard_platform_map_scalar(lib_u32 scalar,
     lib_u16 *out_raw_key, lib_u8 *out_modifiers)
 {
     lib_win32_key_state mapped;
@@ -31,7 +31,7 @@ lib_bool base_keyboard_platform_map_scalar(lib_u32 scalar,
 
 /* Native values stop at this adapter boundary.  This component decides how
  * they become neutral key identities. */
-static lib_u32 base_keyboard_key(lib_u16 virtual_key)
+static lib_u32 lib_base_win32_keyboard_key(lib_u16 virtual_key)
 {
     static const lib_u32 keys[] = {
         [LIB_WIN32_KEY_SPACE] = ' ',
@@ -96,11 +96,11 @@ static lib_u32 base_keyboard_key(lib_u16 virtual_key)
     return virtual_key < sizeof(keys) / sizeof(keys[0]) ? keys[virtual_key] : 0u;
 }
 
-lib_bool base_keyboard_platform_transition(lib_u16 scan, lib_u16 raw_key,
+lib_bool lib_base_keyboard_platform_transition(lib_u16 scan, lib_u16 raw_key,
     lib_u16 *out_scan, lib_u32 *out_key)
 {
-    if (scan == 0u) scan = base_keyboard_resolve_scan(raw_key);
+    if (scan == 0u) scan = lib_base_win32_keyboard_resolve_scan(raw_key);
     *out_scan = scan & 0xffu;
-    *out_key = base_keyboard_key(raw_key);
+    *out_key = lib_base_win32_keyboard_key(raw_key);
     return scan != 0u && *out_key != 0u;
 }

@@ -16,8 +16,8 @@ static inline lib_console *emulator_control_console(const emulator_control *cont
 { return control->monitor; }
 
 lib_status emulator_control_write(emulator_control *control, const char *text);
-lib_status emulator_control_request_line(emulator_control *control, console_broker *broker);
-lib_status emulator_control_cancel_line(emulator_control *control, console_broker *broker,
+lib_status emulator_control_request_line(emulator_control *control, lib_console_broker *broker);
+lib_status emulator_control_cancel_line(emulator_control *control, lib_console_broker *broker,
     lib_bool *out_completed);
 
 #endif

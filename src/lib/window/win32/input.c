@@ -2,7 +2,7 @@
 #include "lib/types/os_input_interface.h"
 #include "lib/types/input_interface.h"
 
-lib_u8 win32_window_modifiers_from_key_state(void)
+lib_u8 lib_window_win32_modifiers_from_key_state(void)
 {
     lib_u8 modifiers = 0u;
 
@@ -15,7 +15,7 @@ lib_u8 win32_window_modifiers_from_key_state(void)
     return modifiers;
 }
 
-lib_u8 win32_window_keyboard_flags_from_lparam(lib_u64 message_lparam)
+lib_u8 lib_window_win32_keyboard_flags_from_lparam(lib_u64 message_lparam)
 {
     return (message_lparam & 0x01000000u) != 0u ? LIB_KEY_FLAG_EXTENDED : 0u;
 }

@@ -12,7 +12,7 @@ lib_status lib_console_backend_create(lib_console_backend **out_backend)
     *out_backend = LIB_NULL;
     backend = lib_allocate_zero(1u, sizeof(*backend));
     if (backend == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    status = base_sync_mutex_create(&backend->output_lock);
+    status = lib_base_sync_mutex_create(&backend->output_lock);
     if (status != LIB_STATUS_OK) goto release;
     backend->input = lib_win32_create_file_a("CONIN$", LIB_WIN32_GENERIC_READ | LIB_WIN32_GENERIC_WRITE,
         LIB_WIN32_FILE_SHARE_READ | LIB_WIN32_FILE_SHARE_WRITE, LIB_NULL, LIB_WIN32_OPEN_EXISTING, 0, LIB_NULL);
@@ -32,7 +32,7 @@ lib_status lib_console_backend_create(lib_console_backend **out_backend)
     *out_backend = backend;
     return LIB_STATUS_OK;
 release:
-    base_sync_mutex_destroy(backend->output_lock);
+    lib_base_sync_mutex_destroy(backend->output_lock);
     lib_release(backend);
     return status;
 }
@@ -45,7 +45,7 @@ lib_status lib_console_backend_destroy(lib_console_backend *backend)
      * the alternate buffer, including failure during initial raw activation. */
     if (backend->raw_output != LIB_NULL) {
         if (backend->output != backend->cooked_output) {
-            status = lib_console_select_output(backend, backend->cooked_output);
+            status = lib_console_win32_select_output(backend, backend->cooked_output);
         }
         if (!lib_win32_close_handle(backend->raw_output) && status == LIB_STATUS_OK)
             status = LIB_STATUS_IO_ERROR;
@@ -59,7 +59,7 @@ lib_status lib_console_backend_destroy(lib_console_backend *backend)
     if (backend->cooked_output != LIB_WIN32_INVALID_HANDLE_VALUE &&
         !lib_win32_close_handle(backend->cooked_output) && status == LIB_STATUS_OK)
         status = LIB_STATUS_IO_ERROR;
-    base_sync_mutex_destroy(backend->output_lock);
+    lib_base_sync_mutex_destroy(backend->output_lock);
     lib_release(backend->cells);
     lib_release(backend);
     return status;
@@ -75,7 +75,7 @@ void lib_console_request_focus(void)
     (void)lib_win32_set_focus(window);
 }
 
-static lib_status lib_console_prepare_output(lib_console_backend *backend,
+static lib_status lib_console_win32_prepare_output(lib_console_backend *backend,
     lib_console_mode mode)
 {
     lib_win32_dword flags;
@@ -101,7 +101,7 @@ lib_status lib_console_backend_prepare(lib_console_backend *backend,
     if (backend->input == LIB_WIN32_INVALID_HANDLE_VALUE ||
         backend->output == LIB_WIN32_INVALID_HANDLE_VALUE ||
         !lib_win32_get_console_mode(backend->input, &ignored)) return LIB_STATUS_IO_ERROR;
-    return lib_console_prepare_output(backend, mode);
+    return lib_console_win32_prepare_output(backend, mode);
 }
 
 
@@ -112,7 +112,7 @@ lib_status lib_console_backend_activate(lib_console_backend *backend,
     lib_win32_dword configured;
     lib_win32_handle output;
     lib_status status;
-    status = lib_console_prepare_output(backend, mode);
+    status = lib_console_win32_prepare_output(backend, mode);
     if (status != LIB_STATUS_OK) return status;
     output = mode == LIB_CONSOLE_RAW_EVENTS ? backend->raw_output : backend->cooked_output;
     configured = backend->original_mode;
@@ -137,7 +137,7 @@ lib_status lib_console_backend_activate(lib_console_backend *backend,
     /* The broker's output gate covers selection and reader startup. A failed
      * activation is rolled back through this same path, not a second restore
      * implementation. Same-mode replacements leave the display untouched. */
-    status = lib_console_select_output(backend, output);
+    status = lib_console_win32_select_output(backend, output);
     if (status != LIB_STATUS_OK) return status;
     backend->stop_event = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     if (backend->stop_event == LIB_NULL) return LIB_STATUS_NO_MEMORY;
@@ -150,7 +150,7 @@ lib_status lib_console_backend_activate(lib_console_backend *backend,
     backend->previous_columns = 0u;
     backend->previous_rows = 0u;
     if (start_reader) {
-        if (lib_console_start_reader(backend) != LIB_STATUS_OK) {
+        if (lib_console_win32_start_reader(backend) != LIB_STATUS_OK) {
             lib_win32_close_handle(backend->stop_event);
             backend->stop_event = LIB_NULL;
             backend->console = LIB_NULL;
@@ -165,7 +165,7 @@ lib_status lib_console_backend_deactivate(lib_console_backend *backend,
 {
     lib_status status;
 
-    status = lib_console_retire_reader(backend);
+    status = lib_console_win32_retire_reader(backend);
     /* The retired reader was the sole owner of input.  Discard its cancelled
        read fragment and any synthetic wake before a replacement reader can
        claim the Console. */

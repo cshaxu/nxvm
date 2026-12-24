@@ -7,7 +7,7 @@
 _Static_assert(_Generic(((lib_console_text_frame *)0)->cursor_visible, lib_bool: 1, default: 0), "cursor visibility boolean");
 
 
-typedef struct console_probe {
+typedef struct lib_console_test_probe {
     const lib_console_event *source;
     lib_console_event event;
     lib_u32 events;
@@ -16,22 +16,22 @@ typedef struct console_probe {
     lib_u32 frames;
     lib_status frame_status;
     lib_u32 columns;
-} console_probe;
+} lib_console_test_probe;
 
-static void console_probe_event(void *context, const lib_console_event *event)
+static void lib_console_test_probe_event(void *context, const lib_console_event *event)
 {
-    console_probe *probe = (console_probe *)context;
+    lib_console_test_probe *probe = (lib_console_test_probe *)context;
     lib_test_assert(event == probe->source);
     probe->event = *event;
     ++probe->events;
 }
 
-static lib_status console_probe_output(void *context,
+static lib_status lib_console_test_probe_output(void *context,
     lib_console *source, lib_u32 generation, const char *text,
     lib_size length)
 {
     lib_test_assert(source && generation);
-    console_probe *probe = (console_probe *)context;
+    lib_console_test_probe *probe = (lib_console_test_probe *)context;
     if (length >= sizeof(probe->output)) return LIB_STATUS_LIMIT_EXCEEDED;
     lib_memory_copy(probe->output, text, length);
     probe->output[length] = '\0';
@@ -39,17 +39,17 @@ static lib_status console_probe_output(void *context,
     return LIB_STATUS_OK;
 }
 
-static lib_status console_probe_frame(void *context,
+static lib_status lib_console_test_probe_frame(void *context,
     lib_console *source, lib_u32 generation, const lib_console_text_frame *frame)
 {
     lib_test_assert(source && generation);
-    console_probe *probe = (console_probe *)context;
+    lib_console_test_probe *probe = (lib_console_test_probe *)context;
     lib_test_assert(frame->columns == probe->columns && frame->stride == 80u && frame->rows == 25u);
     ++probe->frames;
     return probe->frame_status;
 }
 
-static void check_projection(void)
+static void lib_console_test_check_projection(void)
 {
     lib_console_cell tail;
     const lib_u32 scalars[] = { 0x4e2du, 0x10000u, 0x1f600u, 0x10ffffu };
@@ -66,16 +66,16 @@ static void check_projection(void)
 
 int main(void)
 {
-    check_projection();
+    lib_console_test_check_projection();
     lib_console *console = LIB_NULL;
     lib_console_event event = { 0 };
-    console_probe probe = { .source = &event, .columns = 80u };
-    console_probe next = { .columns = 80u };
+    lib_console_test_probe probe = { .source = &event, .columns = 80u };
+    lib_console_test_probe next = { .columns = 80u };
     lib_console_cell cells[2000] = {0};
     lib_console_text_frame frame = { .columns = 80u, .rows = 25u, .stride = 80u,
         .capacity = 2000u, .cells = cells };
     lib_console_output_binding binding = {
-        console_probe_output, console_probe_frame, &probe, 1u
+        lib_console_test_probe_output, lib_console_test_probe_frame, &probe, 1u
     };
 
     lib_test_assert(lib_console_create(&console) == LIB_STATUS_OK);
@@ -84,7 +84,7 @@ int main(void)
     lib_console_release(console);
     lib_test_assert(lib_console_write_text(console, "x", 1u) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(lib_console_write_text(console, LIB_NULL, 0u) == LIB_STATUS_OK);
-    lib_console_set_event_sink(console, console_probe_event, &probe);
+    lib_console_set_event_sink(console, lib_console_test_probe_event, &probe);
     event.kind = LIB_CONSOLE_EVENT_RAW_KEY;
     event.binding_generation = 7u;
     event.value.raw_key.virtual_key = 'P';
@@ -171,7 +171,7 @@ int main(void)
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_IO_ERROR);
     next.frame_status = LIB_STATUS_OK;
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_OK);
-    binding.text = console_probe_output;
+    binding.text = lib_console_test_probe_output;
     binding.frame = LIB_NULL;
     lib_console_set_output_binding(console, &binding);
     lib_test_assert(lib_console_write_text(console, "x", 1u) == LIB_STATUS_OK);

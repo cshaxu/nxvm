@@ -7,34 +7,34 @@ void kvm_console_receive_event(void *context,
     const lib_console_event *event)
 {
     kvm_console *console = (kvm_console *)context;
-    kvm_input_event input = { 0 };
+    kvm_types_input_event input = { 0 };
 
     if (lib_atomic_i32_load_explicit(&console->base.stopping, LIB_MEMORY_ORDER_ACQUIRE))
         return;
     if (event->kind == LIB_CONSOLE_EVENT_INPUT_RESET) {
-        console->keyboard = (base_keyboard_decoder){0};
+        console->keyboard = (lib_base_keyboard_decoder){0};
         if (console->previous_mouse_valid) {
-            input.type = KVM_EVENT_MOUSE;
+            input.type = KVM_TYPES_EVENT_MOUSE;
             input.data.mouse.relative = LIB_TRUE;
-            (void)kvm_component_emit(&console->base, &input);
+            (void)kvm_base_component_emit(&console->base, &input);
         }
-        if (!kvm_component_reset_input(&console->base)) return;
+        if (!kvm_base_component_reset_input(&console->base)) return;
         console->previous_mouse_valid = LIB_FALSE;
     } else if (event->kind == LIB_CONSOLE_EVENT_ACTIVATED ||
             event->kind == LIB_CONSOLE_EVENT_REDRAW) {
-        kvm_component_mailboxes_redraw_frame(&console->base.mailboxes);
-        lib_status status = kvm_component_mailboxes_notify(&console->base.mailboxes);
-        if (status != LIB_STATUS_OK) kvm_component_fail(&console->base, status);
+        kvm_base_component_mailboxes_redraw_frame(&console->base.mailboxes);
+        lib_status status = kvm_base_component_mailboxes_notify(&console->base.mailboxes);
+        if (status != LIB_STATUS_OK) kvm_base_component_fail(&console->base, status);
     } else if (event->kind == LIB_CONSOLE_EVENT_IO_FAILURE) {
-        kvm_component_fail(&console->base, LIB_STATUS_IO_ERROR);
+        kvm_base_component_fail(&console->base, LIB_STATUS_IO_ERROR);
     } else if (event->kind == LIB_CONSOLE_EVENT_RAW_KEY) {
-        input.type = KVM_EVENT_KEY;
-        base_keyboard_decode_console(&console->keyboard, &event->value.raw_key, &input.data.key);
-        (void)kvm_component_emit(&console->base, &input);
+        input.type = KVM_TYPES_EVENT_KEY;
+        lib_base_keyboard_decode_console(&console->keyboard, &event->value.raw_key, &input.data.key);
+        (void)kvm_base_component_emit(&console->base, &input);
     } else if (event->kind == LIB_CONSOLE_EVENT_RAW_MOUSE) {
         const lib_console_raw_mouse *mouse = &event->value.raw_mouse;
 
-        input.type = KVM_EVENT_MOUSE;
+        input.type = KVM_TYPES_EVENT_MOUSE;
         input.data.mouse.relative = LIB_TRUE;
         if (console->previous_mouse_valid) {
             input.data.mouse.delta_x = (mouse->column - console->previous_mouse_x) * 8;
@@ -50,36 +50,36 @@ void kvm_console_receive_event(void *context,
         input.data.mouse.wheel_y = mouse->wheel_y;
         input.data.mouse.buttons = mouse->buttons;
         input.data.mouse.double_click = mouse->double_click;
-        (void)kvm_component_emit(&console->base, &input);
+        (void)kvm_base_component_emit(&console->base, &input);
     }
 }
 
-static lib_bool kvm_console_has_underline(const kvm_text_frame *text)
+static lib_bool kvm_console_has_underline(const kvm_types_text_frame *text)
 {
-    lib_u32 height = text->font_height ? text->font_height : KVM_TEXT_FONT_DEFAULT_HEIGHT;
+    lib_u32 height = text->font_height ? text->font_height : KVM_TYPES_TEXT_FONT_DEFAULT_HEIGHT;
     return text->underline_row < height;
 }
 
-static lib_console_cell kvm_console_project(const kvm_text_font *font, kvm_text_cell cell,
+static lib_console_cell kvm_console_project(const kvm_types_text_font *font, kvm_types_text_cell cell,
     lib_bool has_underline, lib_console_cell *tail)
 {
-    lib_u32 symbol = kvm_text_symbol(cell);
-    lib_u32 attribute = kvm_text_attribute(cell);
-    if (symbol >= KVM_TEXT_GLYPH_BASE) {
-        lib_u32 glyph = symbol - KVM_TEXT_GLYPH_BASE;
+    lib_u32 symbol = kvm_base_text_symbol(cell);
+    lib_u32 attribute = kvm_base_text_attribute(cell);
+    if (symbol >= KVM_TYPES_TEXT_GLYPH_BASE) {
+        lib_u32 glyph = symbol - KVM_TYPES_TEXT_GLYPH_BASE;
         symbol = (glyph < 256u ? font->characters.primary : font->characters.secondary)[glyph & 255u];
-    } else if (kvm_text_width(cell) == KVM_TEXT_TAIL) {
+    } else if (kvm_base_text_width(cell) == KVM_TYPES_TEXT_TAIL) {
         return *tail;
     }
     return lib_console_project_cell(symbol, (lib_u8)attribute, has_underline && (attribute & 0x100u),
-        kvm_text_width(cell) == KVM_TEXT_WIDE ? tail : LIB_NULL);
+        kvm_base_text_width(cell) == KVM_TYPES_TEXT_WIDE ? tail : LIB_NULL);
 }
 
 lib_status kvm_console_publish_text_frame(kvm_console *console,
-    const kvm_text_frame *text, const kvm_text_frame *previous)
+    const kvm_types_text_frame *text, const kvm_types_text_frame *previous)
 {
     lib_console_text_frame text_frame = { 0 };
-    kvm_text_cursor_span spans[2];
+    kvm_types_text_cursor_span spans[2];
     lib_bool has_underline = kvm_console_has_underline(text);
     lib_size count = (lib_size)text->text_columns * text->text_rows;
 
@@ -115,7 +115,7 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
     text_frame.cursor_column = text->cursor_column;
     text_frame.cursor_row = text->cursor_row;
     /* Native Console owns blinking; source phase cannot be reproduced exactly. */
-    text_frame.cursor_visible = kvm_text_cursor_shape(text,
+    text_frame.cursor_visible = kvm_base_text_cursor_shape(text,
         &text_frame.font_height, spans) != 0u;
     /* The native cursor uses the first span and an inverted full-cell range. */
     if (text_frame.cursor_visible) {
@@ -134,37 +134,37 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
 static void kvm_console_consume_frame(kvm_console *console, lib_status *latest)
 {
     const void *previous;
-    const kvm_text_frame *frame =
-        kvm_component_mailboxes_take_frame(&console->base.mailboxes, &previous);
+    const kvm_types_text_frame *frame =
+        kvm_base_component_mailboxes_take_frame(&console->base.mailboxes, &previous);
     if (frame == LIB_NULL) return;
 
     *latest = kvm_console_publish_text_frame(console, frame, previous);
     /* Retain a skipped frame for redraw when this Console becomes current. */
     lib_bool retained = *latest == LIB_STATUS_OK || *latest == LIB_STATUS_INVALID_STATE;
-    kvm_component_mailboxes_finish_frame(&console->base.mailboxes, retained);
-    if (!retained) kvm_component_fail(&console->base, *latest);
+    kvm_base_component_mailboxes_finish_frame(&console->base.mailboxes, retained);
+    if (!retained) kvm_base_component_fail(&console->base, *latest);
 }
 
-static void kvm_console_run(void *context, const base_sync_task *task)
+static void kvm_console_run(void *context, const lib_base_sync_task *task)
 {
     kvm_console *console = context;
     lib_status latest = LIB_STATUS_OK;
     while (lib_atomic_i32_load_explicit(&console->base.stopping,
         LIB_MEMORY_ORDER_ACQUIRE) == 0) {
-        kvm_component_control control;
-        base_sync_wait_result wake = base_sync_wait_any(&console->base.mailboxes.wake,
+        kvm_base_component_control control;
+        lib_base_sync_wait_result wake = lib_base_sync_wait_any(&console->base.mailboxes.wake,
             1u, task, LIB_UINT32_MAX, LIB_NULL);
-        if (wake != BASE_SYNC_WAIT_SIGNALED && wake != BASE_SYNC_WAIT_CANCELLED) {
-            kvm_component_fail(&console->base, LIB_STATUS_IO_ERROR);
+        if (wake != LIB_BASE_SYNC_WAIT_SIGNALED && wake != LIB_BASE_SYNC_WAIT_CANCELLED) {
+            kvm_base_component_fail(&console->base, LIB_STATUS_IO_ERROR);
             break;
         }
-        while (kvm_component_take_control(&console->base, &control)) {
-            if (control.kind != KVM_COMPONENT_CONTROL_REQUEST_ACK) {
-                kvm_component_fail(&console->base, LIB_STATUS_INVALID_ARGUMENT);
+        while (kvm_base_component_take_control(&console->base, &control)) {
+            if (control.kind != KVM_BASE_COMPONENT_CONTROL_REQUEST_ACK) {
+                kvm_base_component_fail(&console->base, LIB_STATUS_INVALID_ARGUMENT);
                 goto done;
             }
             kvm_console_consume_frame(console, &latest);
-            kvm_component_acknowledge(&console->base, latest);
+            kvm_base_component_acknowledge(&console->base, latest);
         }
         if (!lib_atomic_i32_load_explicit(&console->base.stopping, LIB_MEMORY_ORDER_ACQUIRE))
             kvm_console_consume_frame(console, &latest);
@@ -174,7 +174,7 @@ done:
      * failed wake. Retirement is the final input fact from this source. */
     lib_atomic_i32_store_explicit(&console->base.stopping, 1, LIB_MEMORY_ORDER_RELEASE);
     lib_console_set_event_sink(console->logical_console, LIB_NULL, LIB_NULL);
-    kvm_component_retire(&console->base, LIB_STATUS_OK);
+    kvm_base_component_retire(&console->base, LIB_STATUS_OK);
 }
 
 lib_status kvm_console_worker_start(kvm_console *console)
@@ -182,7 +182,7 @@ lib_status kvm_console_worker_start(kvm_console *console)
     lib_status status;
     /* Install before launch so even immediate worker failure detaches last. */
     lib_console_set_event_sink(console->logical_console, kvm_console_receive_event, console);
-    status = base_sync_task_create(kvm_console_run, console, &console->worker);
+    status = lib_base_sync_task_create(kvm_console_run, console, &console->worker);
     if (status != LIB_STATUS_OK)
         lib_console_set_event_sink(console->logical_console, LIB_NULL, LIB_NULL);
     return status;
@@ -192,8 +192,8 @@ lib_status kvm_console_worker_join(kvm_console *console)
 {
     /* Destruction closes admission. A separate terminal wake covers failed notification.
      * If the wake fails only an already finished worker may be reclaimed. */
-    lib_status status = base_sync_task_request_cancel(console->worker);
-    lib_status joined = base_sync_task_reap(console->worker, status == LIB_STATUS_OK);
+    lib_status status = lib_base_sync_task_request_cancel(console->worker);
+    lib_status joined = lib_base_sync_task_reap(console->worker, status == LIB_STATUS_OK);
     if (joined == LIB_STATUS_INTERNAL_ERROR)
         lib_process_exit_immediate(LIB_STATUS_INTERNAL_ERROR);
     return status == LIB_STATUS_OK ? joined : status;

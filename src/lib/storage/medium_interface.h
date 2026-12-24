@@ -3,15 +3,10 @@
 
 #include "lib/types/scalar_interface.h"
 #include "lib/base/sha256_interface.h"
+#include "lib/storage/mode_interface.h"
 
 /* File paths use NUL-terminated UTF-8, including on POSIX (non-UTF-8 names are
  * unsupported). Malformed UTF-8 is INVALID_ARGUMENT. Medium bytes are binary. */
-
-typedef enum lib_storage_medium_mode {
-    LIB_STORAGE_MEDIUM_DIRECT,
-    LIB_STORAGE_MEDIUM_READONLY,
-    LIB_STORAGE_MEDIUM_OVERLAY
-} lib_storage_medium_mode;
 
 typedef struct lib_storage_medium lib_storage_medium;
 
@@ -34,7 +29,7 @@ lib_status lib_storage_medium_destroy(lib_storage_medium **medium);
 typedef lib_status (*lib_storage_changed_page)(void *context, lib_size offset,
     const lib_u8 *bytes, lib_size count);
 lib_status lib_storage_medium_base_sha256(const lib_storage_medium *medium,
-    lib_storage_changed_page visit, void *context, lib_u8 out_digest[BASE_SHA256_BYTES]);
+    lib_storage_changed_page visit, void *context, lib_u8 out_digest[LIB_BASE_SHA256_BYTES]);
 
 lib_size lib_storage_medium_byte_count(const lib_storage_medium *medium);
 lib_status lib_storage_medium_read_at(const lib_storage_medium *medium,

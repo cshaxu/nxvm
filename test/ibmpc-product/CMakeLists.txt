@@ -1,0 +1,78 @@
+cmake_minimum_required(VERSION 3.23)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    project(shared-test-ibmpc-product LANGUAGES C)
+    enable_testing()
+endif()
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(-Wall -Wextra -Wpedantic -Werror)
+endif()
+get_filename_component(CORPUS_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../src/ibmpc-product" ABSOLUTE)
+if(NOT TARGET ibmpc-product)
+    add_subdirectory("${CORPUS_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/ibmpc-product")
+endif()
+include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
+
+add_test(NAME ibmpc-product.test-boundaries COMMAND "${CMAKE_COMMAND}"
+    "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=ibmpc-product"
+    "-DTEST_SOURCE_ROOT=${CORPUS_ROOT}"
+    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_test_boundaries.cmake")
+set_tests_properties(ibmpc-product.test-boundaries PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
+set(SHARED_IBMPC_PRODUCT_TEST_TARGETS)
+
+shared_register_test(ibmpc-product hotkey ibmpc-product-hotkey)
+shared_register_test(ibmpc-product debug_result ibmpc-product-command)
+shared_register_test(ibmpc-product entry ibmpc-product-entry)
+shared_register_test(ibmpc-product command ibmpc-product)
+
+add_test(NAME ibmpc-product.corpus COMMAND "${CMAKE_COMMAND}"
+    "-DCORPUS_ROOT=${CORPUS_ROOT}" -P "${CORPUS_ROOT}/verify_corpus.cmake")
+set_tests_properties(ibmpc-product.corpus PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
+add_test(NAME ibmpc-product.corpus-negative COMMAND "${CMAKE_COMMAND}"
+    "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/corpus-negative"
+    "-Dcompiler=${CMAKE_C_COMPILER}" -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
+set_tests_properties(ibmpc-product.corpus-negative PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
+add_test(NAME ibmpc-product.test-manifest COMMAND "${CMAKE_COMMAND}"
+    "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
+    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
+set_tests_properties(ibmpc-product.test-manifest PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
+add_test(NAME ibmpc-product.test-types-boundary COMMAND "${CMAKE_COMMAND}"
+    "-DTEST_ROOTS=${CMAKE_CURRENT_SOURCE_DIR}"
+    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_types_boundary.cmake")
+set_tests_properties(ibmpc-product.test-types-boundary PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
+add_test(NAME ibmpc-product.manifest COMMAND "${CMAKE_COMMAND}"
+    "-DCORPUS_ROOT=${CORPUS_ROOT}"
+    -P "${CORPUS_ROOT}/verify_manifest.cmake")
+set_tests_properties(ibmpc-product.manifest PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
+include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_links.cmake")
+set(providers ${library_components})
+foreach(package IN ITEMS kvm emulator x86-debug)
+    include("${shared_sources}/${package}/component_dependencies.cmake")
+    foreach(component IN LISTS components)
+        list(APPEND providers "${package}-${component}")
+    endforeach()
+endforeach()
+include("${CORPUS_ROOT}/component_dependencies.cmake")
+
+function(ibmpc-product_check_unit_links target)
+    set(leaves ${providers} ibmpc-product ibmpc-product-entry
+        ibmpc-product-command ibmpc-product-hotkey)
+    shared_unit_links(ibmpc-product "${target}" "${components}" "" "${leaves}")
+    foreach(real IN LISTS unit_links)
+        if(real IN_LIST library_components)
+            set(provider "lib/${real}")
+        elseif(real IN_LIST providers)
+            string(REGEX REPLACE "^(x86-debug|emulator|kvm)-" "\\1/" provider "${real}")
+        else()
+            continue()
+        endif()
+        foreach(owner IN LISTS unit_owners)
+            check_edge("${owner}" "${provider}")
+        endforeach()
+    endforeach()
+endfunction()
+shared_verify_test_registration(ibmpc-product)
+
+add_custom_target(shared-ibmpc-product-tests DEPENDS ${SHARED_IBMPC_PRODUCT_TEST_TARGETS})

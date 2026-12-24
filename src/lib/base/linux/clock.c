@@ -3,7 +3,7 @@
 #include "lib/base/clock_interface.h"
 #include "lib/types/os_clock_interface.h"
 
-lib_status base_clock_monotonic_counter(lib_u64 *out_units,
+lib_status lib_base_clock_monotonic_counter(lib_u64 *out_units,
     lib_u64 *out_units_per_second)
 {
     lib_linux_timespec value;

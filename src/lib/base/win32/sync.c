@@ -4,12 +4,12 @@
 
 #include "lib/types/os_sync_interface.h"
 
-struct base_sync_event { lib_win32_handle handle; };
-struct base_sync_mutex { lib_win32_critical_section gate; };
+struct lib_base_sync_event { lib_win32_handle handle; };
+struct lib_base_sync_mutex { lib_win32_critical_section gate; };
 
-lib_status base_sync_mutex_create(base_sync_mutex **out_mutex)
+lib_status lib_base_sync_mutex_create(lib_base_sync_mutex **out_mutex)
 {
-    base_sync_mutex *mutex;
+    lib_base_sync_mutex *mutex;
     *out_mutex = LIB_NULL;
     mutex = lib_allocate(sizeof(*mutex));
     if (mutex == LIB_NULL) return LIB_STATUS_NO_MEMORY;
@@ -21,38 +21,38 @@ lib_status base_sync_mutex_create(base_sync_mutex **out_mutex)
     return LIB_STATUS_OK;
 }
 
-void base_sync_mutex_destroy(base_sync_mutex *mutex)
+void lib_base_sync_mutex_destroy(lib_base_sync_mutex *mutex)
 {
     if (mutex == LIB_NULL) return;
     lib_win32_delete_critical_section(&mutex->gate);
     lib_release(mutex);
 }
 
-void base_sync_mutex_lock(base_sync_mutex *mutex)
+void lib_base_sync_mutex_lock(lib_base_sync_mutex *mutex)
 { lib_win32_enter_critical_section(&mutex->gate); }
-void base_sync_mutex_unlock(base_sync_mutex *mutex)
+void lib_base_sync_mutex_unlock(lib_base_sync_mutex *mutex)
 { lib_win32_leave_critical_section(&mutex->gate); }
 
-struct base_sync_win32_task {
-    base_sync_task task;
+struct lib_base_win32_sync_task {
+    lib_base_sync_task task;
     lib_win32_handle thread;
 };
 
-static lib_win32_dword LIB_WIN32_WINAPI base_sync_platform_main(lib_win32_lpvoid opaque)
+static lib_win32_dword LIB_WIN32_WINAPI lib_base_win32_sync_main(lib_win32_lpvoid opaque)
 {
-    struct base_sync_win32_task *state = opaque;
+    struct lib_base_win32_sync_task *state = opaque;
     state->task.entry(state->task.context, &state->task);
     return 0u;
 }
 
-void base_sync_sleep_milliseconds(lib_u32 milliseconds)
+void lib_base_sync_sleep_milliseconds(lib_u32 milliseconds)
 { lib_win32_sleep((lib_win32_dword)milliseconds); }
-void base_sync_yield(void) { lib_win32_sleep(0u); }
+void lib_base_sync_yield(void) { lib_win32_sleep(0u); }
 
-lib_status base_sync_platform_event_create(lib_bool manual_reset,
-    base_sync_event **out_event)
+lib_status lib_base_sync_platform_event_create(lib_bool manual_reset,
+    lib_base_sync_event **out_event)
 {
-    base_sync_event *event;
+    lib_base_sync_event *event;
     event = lib_allocate_zero(1u, sizeof(*event));
     if (event == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     event->handle = lib_win32_create_event_a(LIB_NULL, manual_reset, LIB_WIN32_FALSE, LIB_NULL);
@@ -61,19 +61,19 @@ lib_status base_sync_platform_event_create(lib_bool manual_reset,
     return LIB_STATUS_OK;
 }
 
-void base_sync_event_destroy(base_sync_event *event)
+void lib_base_sync_event_destroy(lib_base_sync_event *event)
 {
     if (event == LIB_NULL) return;
     (void)lib_win32_close_handle(event->handle);
     lib_release(event);
 }
-lib_status base_sync_event_signal(base_sync_event *event)
+lib_status lib_base_sync_event_signal(lib_base_sync_event *event)
 { return lib_win32_set_event(event->handle) ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR; }
-lib_status base_sync_event_reset(base_sync_event *event)
+lib_status lib_base_sync_event_reset(lib_base_sync_event *event)
 { return lib_win32_reset_event(event->handle) ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR; }
 
-base_sync_wait_result base_sync_platform_event_wait_many(
-    base_sync_event *const *events, lib_u32 event_count,
+lib_base_sync_wait_result lib_base_sync_platform_event_wait_many(
+    lib_base_sync_event *const *events, lib_u32 event_count,
     lib_u32 timeout_milliseconds, lib_u32 *out_event_index)
 {
     lib_win32_handle handles[LIB_WIN32_MAXIMUM_WAIT_OBJECTS];
@@ -87,34 +87,34 @@ base_sync_wait_result base_sync_platform_event_wait_many(
         (lib_win32_dword)timeout_milliseconds);
     if (result < LIB_WIN32_WAIT_OBJECT_0 + event_count) {
         *out_event_index = result - LIB_WIN32_WAIT_OBJECT_0;
-        return BASE_SYNC_WAIT_SIGNALED;
+        return LIB_BASE_SYNC_WAIT_SIGNALED;
     }
-    return result == LIB_WIN32_WAIT_TIMEOUT ? BASE_SYNC_WAIT_TIMED_OUT : BASE_SYNC_WAIT_FAULT;
+    return result == LIB_WIN32_WAIT_TIMEOUT ? LIB_BASE_SYNC_WAIT_TIMED_OUT : LIB_BASE_SYNC_WAIT_FAULT;
 }
 
-lib_status base_sync_platform_task_create(base_sync_task_entry entry,
-    void *context, base_sync_event *cancellation, base_sync_task **out_task)
+lib_status lib_base_sync_platform_task_create(lib_base_sync_task_entry entry,
+    void *context, lib_base_sync_event *cancellation, lib_base_sync_task **out_task)
 {
-    struct base_sync_win32_task *task;
+    struct lib_base_win32_sync_task *task;
     task = lib_allocate_zero(1u, sizeof(*task));
     if (task == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     task->task.entry = entry; task->task.context = context;
     task->task.cancellation = cancellation;
-    task->thread = lib_win32_create_thread(LIB_NULL, 0u, base_sync_platform_main, task, 0u, LIB_NULL);
+    task->thread = lib_win32_create_thread(LIB_NULL, 0u, lib_base_win32_sync_main, task, 0u, LIB_NULL);
     if (task->thread == LIB_NULL) { lib_release(task); return LIB_STATUS_IO_ERROR; }
     *out_task = &task->task;
     return LIB_STATUS_OK;
 }
 
-lib_status base_sync_platform_task_join(base_sync_task *task, lib_bool wait)
+lib_status lib_base_sync_platform_task_join(lib_base_sync_task *task, lib_bool wait)
 {
-    struct base_sync_win32_task *state = (struct base_sync_win32_task *)task;
+    struct lib_base_win32_sync_task *state = (struct lib_base_win32_sync_task *)task;
     return lib_win32_wait_for_single_object(state->thread, wait ? LIB_WIN32_INFINITE : 0u) ==
         LIB_WIN32_WAIT_OBJECT_0 ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
-lib_status base_sync_platform_task_destroy(base_sync_task *task)
+lib_status lib_base_sync_platform_task_destroy(lib_base_sync_task *task)
 {
-    struct base_sync_win32_task *state = (struct base_sync_win32_task *)task;
+    struct lib_base_win32_sync_task *state = (struct lib_base_win32_sync_task *)task;
     lib_bool closed = lib_win32_close_handle(state->thread);
     lib_release(state);
     return closed ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;

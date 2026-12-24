@@ -29,7 +29,7 @@ struct lib_console_backend {
      * it without confusing an in-flight line with a thread that is merely
      * returning from its callback. */
     volatile lib_win32_long cooked_line_pending;
-    base_sync_mutex *output_lock;
+    lib_base_sync_mutex *output_lock;
     lib_win32_dword original_mode;
     lib_console *console;
     lib_console_mode mode;
@@ -45,9 +45,9 @@ struct lib_console_backend {
     lib_size cell_count;
 };
 
-lib_status lib_console_start_reader(lib_console_backend *backend);
-lib_status lib_console_retire_reader(lib_console_backend *backend);
-lib_status lib_console_select_output(lib_console_backend *backend,
+lib_status lib_console_win32_start_reader(lib_console_backend *backend);
+lib_status lib_console_win32_retire_reader(lib_console_backend *backend);
+lib_status lib_console_win32_select_output(lib_console_backend *backend,
     lib_win32_handle output);
 
 #endif

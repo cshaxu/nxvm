@@ -53,6 +53,8 @@ int main(void)
     check_failed_result(command, &result);
     lib_test_assert(cancellations == 2u);
     lib_test_assert(x86_debug_submit_line(command, LIB_NULL, &result) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(x86_debug_observe_machine(LIB_NULL, X86_DEBUG_MACHINE_PAUSED,
+        LIB_STATUS_OK, &result) == LIB_STATUS_INVALID_ARGUMENT);
     check_failed_result(command, &result); /* Invalid input leaves the result untouched. */
     lib_test_assert(cancellations == 2u);
     fail_allocation = LIB_FALSE;
@@ -75,8 +77,16 @@ int main(void)
     fail_allocation = LIB_FALSE;
     lib_test_assert(x86_debug_submit_line(command, "", &result) == LIB_STATUS_OK);
     lib_test_assert(lib_text_compare(result.text, "") == 0 && lib_text_compare(result.prompt, "-") == 0);
-    /* A maximum-length line cannot fill the 256-pointer table, including the
-       split command prefix and trailing sentinel. Parsing stays original. */
+    char line[X86_DEBUG_LINE_CAPACITY + 1u];
+    for (lib_size i = 0; i < X86_DEBUG_LINE_CAPACITY; ++i)
+        line[i] = i % 2u ? ' ' : '?';
+    line[255] = '\0';
+    lib_test_assert(x86_debug_submit_line(command, line, &result) == LIB_STATUS_OK);
+    lib_test_assert(command->argument_count == 128u && command->arguments[128] == LIB_NULL);
+    line[255] = ' ';
+    line[256] = '\0';
+    lib_test_assert(x86_debug_submit_line(command, line, &result) == LIB_STATUS_OK);
+    lib_test_assert(!lib_text_compare(result.text, "Debug command is too long."));
     command->command_buffer[0] = 'x';
     command->command_buffer[1] = '0';
     for (lib_u32 i = 2u; i < sizeof(command->command_buffer) - 1u; ++i)
@@ -84,8 +94,6 @@ int main(void)
     command->command_buffer[255] = '\0';
     parse(command);
     lib_test_assert(command->argument_count == 128u && command->arguments[128] == LIB_NULL);
-    lib_test_assert(X86_DEBUG_ARGUMENT_CAPACITY == 256u);
-    lib_test_assert(sizeof(command->arguments) == X86_DEBUG_ARGUMENT_CAPACITY * sizeof(char *));
     lib_test_assert(x86_debug_submit_line(command, "v", &result) == LIB_STATUS_OK);
     x86_debug_close(command);
     x86_debug_close(command);

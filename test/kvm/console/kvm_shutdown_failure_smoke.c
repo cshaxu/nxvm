@@ -1,148 +1,148 @@
 #include "../fixtures/console_frame_interface.h"
-static kvm_frame_exchange *frames;
+static kvm_base_frame_exchange *kvm_console_test_frames;
 #include "lib/types/test_interface.h"
 #include "kvm/console/console.h"
 #include "lib/console/binding_interface.h"
 #include "../../lib/fixtures/lifetime_interface.h"
 
-static base_sync_event *asleep;
-static base_sync_event *held_worker;
-static lib_status start_failure;
-static lib_u32 attempts, retired, failures, joins;
-static lib_status reject_notify(void *context)
+static lib_base_sync_event *kvm_console_test_asleep;
+static lib_base_sync_event *kvm_console_test_held_worker;
+static lib_status kvm_console_test_start_failure;
+static lib_u32 kvm_console_test_attempts, kvm_console_test_retired, kvm_console_test_failures, kvm_console_test_joins;
+static lib_status kvm_console_test_reject_notify(void *context)
 {
     lib_test_assert(context != LIB_NULL);
-    ++attempts;
+    ++kvm_console_test_attempts;
     return LIB_STATUS_IO_ERROR;
 }
-static lib_status start_worker(base_sync_task_entry entry, void *context, base_sync_task **task)
+static lib_status kvm_console_test_start_worker(lib_base_sync_task_entry entry, void *context, lib_base_sync_task **task)
 {
-    return start_failure != LIB_STATUS_OK ? start_failure : base_sync_task_create(entry, context, task);
+    return kvm_console_test_start_failure != LIB_STATUS_OK ? kvm_console_test_start_failure : lib_base_sync_task_create(entry, context, task);
 }
-static base_sync_wait_result observed_wait_any(base_sync_event *const *events,
-    lib_u32 count, const base_sync_task *task, lib_u32 timeout, lib_u32 *index)
+static lib_base_sync_wait_result kvm_console_test_observed_wait_any(lib_base_sync_event *const *events,
+    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *index)
 {
-    if (held_worker != LIB_NULL && lifetime_fault > 2u)
-        (void)base_sync_event_wait(held_worker, LIB_UINT32_MAX);
-    if (asleep) base_sync_event_signal(asleep);
-    return base_sync_wait_any(events, count, task, timeout, index);
+    if (kvm_console_test_held_worker != LIB_NULL && lib_fixtures_test_lifetime_fault > 2u)
+        (void)lib_base_sync_event_wait(kvm_console_test_held_worker, LIB_UINT32_MAX);
+    if (kvm_console_test_asleep) lib_base_sync_event_signal(kvm_console_test_asleep);
+    return lib_base_sync_wait_any(events, count, task, timeout, index);
 }
-static lib_status bounded_join(base_sync_task *task, lib_bool wait)
+static lib_status kvm_console_test_bounded_join(lib_base_sync_task *task, lib_bool wait)
 {
-    lib_test_assert(wait == (lifetime_fault != 1u && lifetime_fault != 3u));
-    ++joins;
-    if (lifetime_fault == 2u || lifetime_fault == 4u) return LIB_STATUS_INTERNAL_ERROR;
-    lib_status status = base_sync_task_reap(task, wait);
-    return lifetime_fault == 5u && status == LIB_STATUS_OK ? LIB_STATUS_IO_ERROR : status;
+    lib_test_assert(wait == (lib_fixtures_test_lifetime_fault != 1u && lib_fixtures_test_lifetime_fault != 3u));
+    ++kvm_console_test_joins;
+    if (lib_fixtures_test_lifetime_fault == 2u || lib_fixtures_test_lifetime_fault == 4u) return LIB_STATUS_INTERNAL_ERROR;
+    lib_status status = lib_base_sync_task_reap(task, wait);
+    return lib_fixtures_test_lifetime_fault == 5u && status == LIB_STATUS_OK ? LIB_STATUS_IO_ERROR : status;
 }
-static lib_status terminal_signal(base_sync_task *task)
+static lib_status kvm_console_test_terminal_signal(lib_base_sync_task *task)
 {
-    if (lifetime_fault == 1u || lifetime_fault == 3u) return LIB_STATUS_IO_ERROR;
-    return base_sync_task_request_cancel(task);
+    if (lib_fixtures_test_lifetime_fault == 1u || lib_fixtures_test_lifetime_fault == 3u) return LIB_STATUS_IO_ERROR;
+    return lib_base_sync_task_request_cancel(task);
 }
-#define base_sync_task_create start_worker
-#define base_sync_task_reap bounded_join
-#define base_sync_task_request_cancel terminal_signal
-#define base_sync_wait_any observed_wait_any
+#define lib_base_sync_task_create kvm_console_test_start_worker
+#define lib_base_sync_task_reap kvm_console_test_bounded_join
+#define lib_base_sync_task_request_cancel kvm_console_test_terminal_signal
+#define lib_base_sync_wait_any kvm_console_test_observed_wait_any
 #include "kvm/console/worker.c"
-#undef base_sync_task_request_cancel
-#undef base_sync_task_create
-#undef base_sync_task_reap
-#undef base_sync_wait_any
+#undef lib_base_sync_task_request_cancel
+#undef lib_base_sync_task_create
+#undef lib_base_sync_task_reap
+#undef lib_base_sync_wait_any
 
-static lib_bool input(void *p,const kvm_input_event *e)
-{ (void)p; lib_test_assert(e->type==KVM_EVENT_SOURCE_RETIRED); ++retired; return LIB_TRUE; }
-static void failure(void *p,lib_u64 id,lib_status s)
-{ (void)p; lib_test_assert(id && s==LIB_STATUS_IO_ERROR); ++failures; }
+static lib_bool kvm_console_test_input(void *p,const kvm_types_input_event *e)
+{ (void)p; lib_test_assert(e->type==KVM_TYPES_EVENT_SOURCE_RETIRED); ++kvm_console_test_retired; return LIB_TRUE; }
+static void kvm_console_test_failure(void *p,lib_u64 id,lib_status s)
+{ (void)p; lib_test_assert(id && s==LIB_STATUS_IO_ERROR); ++kvm_console_test_failures; }
 int main(int argc, char **argv)
 {
     if (argc == 2) {
-        lifetime_fault = (lib_u32)(argv[1][0] - '0');
-        lib_test_assert(lib_test_at_exit(unexpected_cleanup) == 0);
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &held_worker) == LIB_STATUS_OK);
-        if (lifetime_fault <= 2u) lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &asleep) == LIB_STATUS_OK);
+        lib_fixtures_test_lifetime_fault = (lib_u32)(argv[1][0] - '0');
+        lib_test_assert(lib_test_at_exit(lib_fixtures_test_unexpected_cleanup) == 0);
+        lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &kvm_console_test_held_worker) == LIB_STATUS_OK);
+        if (lib_fixtures_test_lifetime_fault <= 2u) lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &kvm_console_test_asleep) == LIB_STATUS_OK);
         kvm_console_options o = {0};
-        kvm_component_delivery callbacks = { .input_sink = input, .failure_sink = failure };
+        kvm_base_component_delivery callbacks = { .input_sink = kvm_console_test_input, .failure_sink = kvm_console_test_failure };
         kvm_console *c = LIB_NULL;
         (void)kvm_console_create(&o, &callbacks, &c);
-        if (lifetime_fault <= 2u) lib_test_assert(base_sync_event_wait(asleep, 3000) == BASE_SYNC_WAIT_SIGNALED);
+        if (lib_fixtures_test_lifetime_fault <= 2u) lib_test_assert(lib_base_sync_event_wait(kvm_console_test_asleep, 3000) == LIB_BASE_SYNC_WAIT_SIGNALED);
         (void)kvm_console_destroy(c);
         return 90; /* The parent rejects an ordinary return as well as a crash. */
     }
-    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_text_frame),
-        kvm_console_frame_retire, &frames) == LIB_STATUS_OK);
-    lib_test_assert(kvm_console_publish_frame(LIB_NULL, frames) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_types_text_frame),
+        kvm_base_console_frame_retire, &kvm_console_test_frames) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_publish_frame(LIB_NULL, kvm_console_test_frames) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_console_destroy(LIB_NULL) == LIB_STATUS_OK);
 
     for(lib_u32 mode=0;mode<4;++mode) {
         kvm_console_options o = {0};
-        kvm_component_delivery callbacks = {0}; kvm_console *c=LIB_NULL;
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &asleep) == LIB_STATUS_OK);
-        attempts=retired=failures=joins=0;
-        callbacks.input_sink=input; callbacks.failure_sink=failure;
+        kvm_base_component_delivery callbacks = {0}; kvm_console *c=LIB_NULL;
+        lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &kvm_console_test_asleep) == LIB_STATUS_OK);
+        kvm_console_test_attempts=kvm_console_test_retired=kvm_console_test_failures=kvm_console_test_joins=0;
+        callbacks.input_sink=kvm_console_test_input; callbacks.failure_sink=kvm_console_test_failure;
         lib_test_assert(kvm_console_create(&o, &callbacks, &c)==LIB_STATUS_OK);
-        lib_test_assert(base_sync_event_wait(asleep,3000)==BASE_SYNC_WAIT_SIGNALED);
-        c->base.mailboxes.notify = reject_notify;
-        if(mode==0) lib_test_assert(kvm_component_request_stop(&c->base)==LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_event_wait(kvm_console_test_asleep,3000)==LIB_BASE_SYNC_WAIT_SIGNALED);
+        c->base.mailboxes.notify = kvm_console_test_reject_notify;
+        if(mode==0) lib_test_assert(kvm_base_component_request_stop(&c->base)==LIB_STATUS_OK);
         if(mode==1) {
-            kvm_component_control title={.kind=42u};
-            lib_test_assert(kvm_component_enqueue_control(&c->base,&title)==LIB_STATUS_OK);
+            kvm_base_component_control title={.kind=42u};
+            lib_test_assert(kvm_base_component_enqueue_control(&c->base,&title)==LIB_STATUS_OK);
         }
         if(mode==2) {
-            kvm_text_frame frame={0};
-            lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
-            lib_test_assert(test_console_frame(c, frames,&frame)==LIB_STATUS_OK);
-            kvm_console_frame_release(&frame);
+            kvm_types_text_frame frame={0};
+            lib_test_assert(kvm_base_console_frame_prepare(&frame, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
+            lib_test_assert(kvm_fixtures_test_console_frame(c, kvm_console_test_frames,&frame)==LIB_STATUS_OK);
+            kvm_base_console_frame_release(&frame);
         }
         if(mode==3) {
             lib_console_event activated={.kind=LIB_CONSOLE_EVENT_ACTIVATED,.binding_generation=1};
             lib_console_set_generation(c->logical_console,1);
             lib_test_assert(lib_console_deliver_event(c->logical_console,&activated)==LIB_STATUS_OK);
         }
-        lib_test_assert(attempts==2 && c->base.stopping && !retired);
+        lib_test_assert(kvm_console_test_attempts==2 && c->base.stopping && !kvm_console_test_retired);
         /* The dedicated terminal wake is independent of failed ordinary
          * notification, so destroy waits for real retirement and frees once. */
         lib_test_assert(kvm_console_destroy(c)==LIB_STATUS_OK);
-        lib_test_assert(joins==1 && retired==1 && failures==1);
-        base_sync_event_destroy(asleep);
+        lib_test_assert(kvm_console_test_joins==1 && kvm_console_test_retired==1 && kvm_console_test_failures==1);
+        lib_base_sync_event_destroy(kvm_console_test_asleep);
     }
     {
         kvm_console_options o = {0};
-        kvm_component_delivery callbacks = { .input_sink = input, .failure_sink = failure };
+        kvm_base_component_delivery callbacks = { .input_sink = kvm_console_test_input, .failure_sink = kvm_console_test_failure };
         kvm_console *c = LIB_NULL;
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &asleep) == LIB_STATUS_OK);
-        lib_test_assert(asleep != LIB_NULL);
+        lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &kvm_console_test_asleep) == LIB_STATUS_OK);
+        lib_test_assert(kvm_console_test_asleep != LIB_NULL);
         const lib_status errors[] = { LIB_STATUS_IO_ERROR, LIB_STATUS_NO_MEMORY };
-        attempts = retired = failures = joins = 0u;
+        kvm_console_test_attempts = kvm_console_test_retired = kvm_console_test_failures = kvm_console_test_joins = 0u;
         for (lib_size i = 0; i < sizeof(errors) / sizeof(errors[0]); ++i) {
-            start_failure = errors[i];
-            lib_test_assert(kvm_console_create(&o, &callbacks, &c) == start_failure && c == LIB_NULL);
-            lib_test_assert(joins == 0u && retired == 0u && failures == 0u);
+            kvm_console_test_start_failure = errors[i];
+            lib_test_assert(kvm_console_create(&o, &callbacks, &c) == kvm_console_test_start_failure && c == LIB_NULL);
+            lib_test_assert(kvm_console_test_joins == 0u && kvm_console_test_retired == 0u && kvm_console_test_failures == 0u);
         }
-        start_failure = LIB_STATUS_OK;
-        base_sync_event_destroy(asleep);
+        kvm_console_test_start_failure = LIB_STATUS_OK;
+        lib_base_sync_event_destroy(kvm_console_test_asleep);
     }
     {
         kvm_console_options o = {0};
-        kvm_component_delivery callbacks = { .input_sink = input, .failure_sink = failure };
+        kvm_base_component_delivery callbacks = { .input_sink = kvm_console_test_input, .failure_sink = kvm_console_test_failure };
         kvm_console *c = LIB_NULL;
-        lifetime_fault = 5u;
-        asleep = LIB_NULL;
+        lib_fixtures_test_lifetime_fault = 5u;
+        kvm_console_test_asleep = LIB_NULL;
         lib_test_assert(kvm_console_create(&o, &callbacks, &c) == LIB_STATUS_OK);
         lib_test_assert(kvm_console_destroy(c) == LIB_STATUS_IO_ERROR);
-        lifetime_fault = 0u;
+        lib_fixtures_test_lifetime_fault = 0u;
     }
     {
         kvm_console_options o = {0};
-        kvm_component_delivery callbacks = { .input_sink = input, .failure_sink = failure };
+        kvm_base_component_delivery callbacks = { .input_sink = kvm_console_test_input, .failure_sink = kvm_console_test_failure };
         kvm_console *c = LIB_NULL;
         lib_test_assert(kvm_console_create(&o, &callbacks, &c) == LIB_STATUS_OK);
-        lib_test_assert(kvm_component_request_stop(&c->base) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_task_join(c->worker) == LIB_STATUS_OK);
-        lifetime_fault = 1u; /* Failed wake after known exit is safe, not fatal. */
+        lib_test_assert(kvm_base_component_request_stop(&c->base) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_task_join(c->worker) == LIB_STATUS_OK);
+        lib_fixtures_test_lifetime_fault = 1u; /* Failed wake after known exit is safe, not fatal. */
         lib_test_assert(kvm_console_destroy(c) == LIB_STATUS_IO_ERROR);
-        lifetime_fault = 0u;
+        lib_fixtures_test_lifetime_fault = 0u;
     }
-    kvm_frame_exchange_destroy(frames);
+    kvm_base_frame_exchange_destroy(kvm_console_test_frames);
     return 0;
 }

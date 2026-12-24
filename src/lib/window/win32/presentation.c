@@ -1,7 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/window/win32/presentation.h"
 
-lib_status win32_window_destroy_surface(lib_win32_surface *surface)
+lib_status lib_window_win32_destroy_surface(lib_window_win32_surface *surface)
 {
     lib_status status = LIB_STATUS_OK;
     /* Deleting the owned DC releases its selection, not the owned bitmap.
@@ -27,15 +27,15 @@ lib_status win32_window_destroy_surface(lib_win32_surface *surface)
     return status;
 }
 
-static lib_bool win32_window_ensure_surface(lib_win32_hwnd window,
-    lib_win32_surface *surface, lib_u32 width, lib_u32 height)
+static lib_bool lib_window_win32_ensure_surface(lib_win32_hwnd window,
+    lib_window_win32_surface *surface, lib_u32 width, lib_u32 height)
 {
     lib_win32_bitmapinfo info;
     lib_win32_hdc dc;
 
     if (surface->dc != LIB_NULL && surface->width == width &&
         surface->height == height) return LIB_TRUE;
-    if (win32_window_destroy_surface(surface) != LIB_STATUS_OK) return LIB_FALSE;
+    if (lib_window_win32_destroy_surface(surface) != LIB_STATUS_OK) return LIB_FALSE;
     dc = lib_win32_get_dc(window);
     if (dc == LIB_NULL) return LIB_FALSE;
     surface->dc = lib_win32_create_compatible_dc(dc);
@@ -52,13 +52,13 @@ static lib_bool win32_window_ensure_surface(lib_win32_hwnd window,
     if (!lib_win32_release_dc(window, dc)) return LIB_FALSE;
     if (surface->dc == LIB_NULL || surface->bitmap == LIB_NULL ||
         surface->pixels == LIB_NULL) {
-        win32_window_destroy_surface(surface);
+        lib_window_win32_destroy_surface(surface);
         return LIB_FALSE;
     }
     surface->previous_bitmap = lib_win32_select_object(surface->dc,
         surface->bitmap);
     if (surface->previous_bitmap == LIB_NULL) {
-        win32_window_destroy_surface(surface);
+        lib_window_win32_destroy_surface(surface);
         return LIB_FALSE;
     }
     surface->width = width;
@@ -74,8 +74,8 @@ static lib_bool win32_window_ensure_surface(lib_win32_hwnd window,
 const lib_u32 *lib_window_raster(lib_window *context,
     const lib_u32 *scalars, const lib_u32 *edges, lib_u32 count, lib_u32 height)
 {
-    lib_win32_surface *strip = &context->masks;
-    if (!win32_window_ensure_surface(context->window, strip, LIB_WINDOW_MASK_WIDTH, height))
+    lib_window_win32_surface *strip = &context->masks;
+    if (!lib_window_win32_ensure_surface(context->window, strip, LIB_WINDOW_MASK_WIDTH, height))
         return LIB_NULL;
     if (!strip->font) {
         strip->font = lib_win32_create_font_w((lib_i32)height, 0, 0, 0, 0, 0, 0, 0,
@@ -102,13 +102,13 @@ lib_bool lib_window_surface(lib_window *context, lib_u32 width, lib_u32 height,
     lib_bool *out_resized)
 {
     *out_resized = width != context->surface.width || height != context->surface.height;
-    return win32_window_ensure_surface(context->window, &context->surface, width, height);
+    return lib_window_win32_ensure_surface(context->window, &context->surface, width, height);
 }
 
 lib_u32 *lib_window_pixels(lib_window *context, lib_u32 width, lib_u32 height,
     lib_bool **out_valid)
 {
-    lib_win32_surface *surface = &context->surface;
+    lib_window_win32_surface *surface = &context->surface;
     *out_valid = &surface->valid;
     return surface->width == width && surface->height == height ? surface->pixels : LIB_NULL;
 }
@@ -132,14 +132,14 @@ void lib_window_begin_sizing(lib_window *context, const lib_window_rect *display
 lib_bool lib_window_damage(lib_window *context, const lib_window_rect *rect)
 {
     lib_win32_rect target;
-    if (rect) lib_win32_rect_store(&target, rect);
+    if (rect) lib_window_win32_rect_store(&target, rect);
     if (lib_win32_invalidate_rect(context->window, rect ? &target : LIB_NULL, LIB_WIN32_FALSE))
         return LIB_TRUE;
     context->callbacks->failure(context->context, LIB_STATUS_IO_ERROR);
     return LIB_FALSE;
 }
 
-static lib_bool win32_window_paint(lib_window *context,
+static lib_bool lib_window_win32_paint(lib_window *context,
     lib_win32_hdc dc)
 {
     lib_window_paint paint;
@@ -163,17 +163,17 @@ static lib_bool win32_window_paint(lib_window *context,
         (lib_i32)context->surface.width, (lib_i32)context->surface.height, LIB_WIN32_SRCCOPY)) return LIB_FALSE;
     for (lib_u32 i = 0u; i < paint.count; ++i) {
         lib_win32_rect cursor;
-        lib_win32_rect_store(&cursor, &paint.invert[i]);
+        lib_window_win32_rect_store(&cursor, &paint.invert[i]);
         if (!lib_win32_invert_rect(dc, &cursor)) return LIB_FALSE;
     }
     return LIB_TRUE;
 }
 
-void win32_window_present(lib_win32_hwnd window, lib_window *context)
+void lib_window_win32_present(lib_win32_hwnd window, lib_window *context)
 {
     lib_win32_paintstruct paint;
     lib_win32_hdc dc = lib_win32_begin_paint(window, &paint);
-    lib_i32 painted = dc != LIB_NULL && win32_window_paint(context, dc);
+    lib_i32 painted = dc != LIB_NULL && lib_window_win32_paint(context, dc);
     /* End the paint transaction even if drawing failed. */
     if (dc != LIB_NULL && !lib_win32_end_paint(window, &paint)) painted = 0;
     if (!painted) context->callbacks->failure(context->context, LIB_STATUS_IO_ERROR);

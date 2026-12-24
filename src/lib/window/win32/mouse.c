@@ -5,7 +5,7 @@
 #include "lib/window/win32/context.h"
 
 /* Raw mouse registration is process-wide. Never replace an existing consumer. */
-static lib_status mouse_registration(lib_win32_raw_input_device *mouse)
+static lib_status lib_window_win32_mouse_registration(lib_win32_raw_input_device *mouse)
 {
     lib_win32_uint count = 0u, received;
     lib_win32_raw_input_device *devices;
@@ -26,13 +26,13 @@ static lib_status mouse_registration(lib_win32_raw_input_device *mouse)
 }
 
 /* Serialize only registry operations, never message-producing focus/capture. */
-static lib_status mouse_bind(lib_win32_hwnd window, lib_bool acquire)
+static lib_status lib_window_win32_mouse_bind(lib_win32_hwnd window, lib_bool acquire)
 {
     static lib_win32_srwlock lock = LIB_WIN32_SRWLOCK_INIT;
     lib_win32_raw_input_device binding;
     lib_status status;
     lib_win32_acquire_srwlock_exclusive(&lock);
-    status = mouse_registration(&binding);
+    status = lib_window_win32_mouse_registration(&binding);
     if (status == LIB_STATUS_OK) {
         if (acquire && binding.usUsage == 2u) status = LIB_STATUS_INVALID_STATE;
         else if (acquire || (binding.usUsage == 2u && binding.hwndTarget == window)) {
@@ -46,13 +46,13 @@ static lib_status mouse_bind(lib_win32_hwnd window, lib_bool acquire)
     return status;
 }
 
-static lib_bool same_bounds(const lib_win32_rect *a, const lib_win32_rect *b)
+static lib_bool lib_window_win32_same_bounds(const lib_win32_rect *a, const lib_win32_rect *b)
 {
     return a->left == b->left && a->top == b->top &&
         a->right == b->right && a->bottom == b->bottom;
 }
 
-lib_status lib_win32_mouse_release(lib_win32_mouse *mouse)
+lib_status lib_window_win32_mouse_release(lib_window_win32_mouse *mouse)
 {
     lib_status status = LIB_STATUS_OK;
     lib_win32_rect clipped;
@@ -61,19 +61,19 @@ lib_status lib_win32_mouse_release(lib_win32_mouse *mouse)
     mouse->captured = LIB_FALSE;
     /* Do not remove another window's replacement clipping rectangle. */
     if (!lib_win32_get_clip_cursor(&clipped) ||
-        (same_bounds(&clipped, &mouse->bounds) && !lib_win32_clip_cursor(LIB_NULL)))
+        (lib_window_win32_same_bounds(&clipped, &mouse->bounds) && !lib_win32_clip_cursor(LIB_NULL)))
         status = LIB_STATUS_IO_ERROR;
     if (lib_win32_get_capture() == mouse->window && !lib_win32_release_capture())
         status = LIB_STATUS_IO_ERROR;
     /* Finish native cleanup before another Lib Window can acquire the slot. */
-    lib_status binding_status = mouse_bind(mouse->window, LIB_FALSE);
+    lib_status binding_status = lib_window_win32_mouse_bind(mouse->window, LIB_FALSE);
     if (status == LIB_STATUS_OK) status = binding_status;
     mouse->window = LIB_NULL;
     lib_win32_set_cursor(lib_win32_load_cursor_a(LIB_NULL, LIB_WIN32_IDC_ARROW));
     return status;
 }
 
-lib_bool lib_win32_mouse_refresh_bounds(lib_win32_mouse *mouse)
+lib_bool lib_window_win32_mouse_refresh_bounds(lib_window_win32_mouse *mouse)
 {
     lib_win32_rect client, bounds;
     lib_win32_point upper_left, lower_right;
@@ -96,34 +96,34 @@ lib_bool lib_win32_mouse_refresh_bounds(lib_win32_mouse *mouse)
     return LIB_TRUE;
 }
 
-lib_status lib_win32_mouse_capture(lib_win32_mouse *mouse,
+lib_status lib_window_win32_mouse_capture(lib_window_win32_mouse *mouse,
     lib_win32_hwnd window)
 {
     lib_status status;
     if (window == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (mouse->captured) return LIB_STATUS_INVALID_STATE;
-    status = mouse_bind(window, LIB_TRUE);
+    status = lib_window_win32_mouse_bind(window, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
     lib_win32_set_focus(window);
     if (lib_win32_get_focus() == window) lib_win32_set_capture(window);
     if (lib_win32_get_focus() != window || lib_win32_get_capture() != window) {
         lib_bool released = lib_win32_get_capture() != window ||
             lib_win32_release_capture();
-        status = mouse_bind(window, LIB_FALSE);
+        status = lib_window_win32_mouse_bind(window, LIB_FALSE);
         if (!released) return LIB_STATUS_IO_ERROR;
         return status == LIB_STATUS_OK ? LIB_STATUS_INVALID_STATE : status;
     }
     mouse->window = window;
     mouse->captured = LIB_TRUE;
     /* Keep legacy clicks/keyboard; only raw records supply captured motion. */
-    if (!lib_win32_mouse_refresh_bounds(mouse)) {
-        (void)lib_win32_mouse_release(mouse);
+    if (!lib_window_win32_mouse_refresh_bounds(mouse)) {
+        (void)lib_window_win32_mouse_release(mouse);
         return LIB_STATUS_IO_ERROR;
     }
     return LIB_STATUS_OK;
 }
 
-lib_bool lib_win32_mouse_move(lib_win32_mouse *mouse, lib_window *context,
+lib_bool lib_window_win32_mouse_move(lib_window_win32_mouse *mouse, lib_window *context,
     lib_win32_lparam record)
 {
     lib_win32_raw_input input;
@@ -133,7 +133,7 @@ lib_bool lib_win32_mouse_move(lib_win32_mouse *mouse, lib_window *context,
     lib_i32 width = 0, height = 0;
     if (!mouse->captured || lib_win32_get_capture() != mouse->window ||
         !lib_win32_get_clip_cursor(&clipped) ||
-        !same_bounds(&clipped, &mouse->bounds)) return LIB_FALSE;
+        !lib_window_win32_same_bounds(&clipped, &mouse->bounds)) return LIB_FALSE;
     received = lib_win32_get_raw_input_data((lib_win32_hraw_input)record,
         LIB_WIN32_RID_INPUT, &input, &size, sizeof(lib_win32_raw_input_header));
     if (received == (lib_win32_uint)-1 || received < sizeof(input.header)) return LIB_FALSE;

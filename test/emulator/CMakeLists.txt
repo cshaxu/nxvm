@@ -46,7 +46,7 @@ shared_register_test(emulator session/presentation kvm-session base console-brok
 shared_register_test(emulator control/control emulator-control)
 shared_register_test(emulator product/composition types)
 target_compile_definitions(emulator-test-product-composition PRIVATE
-    printf=emulator_product_composition_smoke_printf)
+    printf=emulator_product_test_composition_smoke_printf)
 shared_register_test(emulator product/monitor emulator-product)
 shared_register_test(emulator product/machine emulator-machine kvm-base)
 target_sources(emulator-test-product-machine PRIVATE product/machine_fixture.c)

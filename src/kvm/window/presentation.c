@@ -46,17 +46,17 @@ lib_bool kvm_window_prepare_paint(void *opaque, lib_window_paint *paint)
     return LIB_TRUE;
 }
 
-lib_bool kvm_window_present(kvm_window_state *state, const kvm_window_frame *incoming,
-    const kvm_window_frame *displayed)
+lib_bool kvm_window_present(kvm_window_state *state, const kvm_types_window_frame *incoming,
+    const kvm_types_window_frame *displayed)
 {
     lib_u32 width, height;
     lib_bool resized, *valid;
     if (!kvm_window_frame_size(incoming, &width, &height)) {
-        kvm_component_fail(&state->component->base, LIB_STATUS_UNSUPPORTED);
+        kvm_base_component_fail(&state->component->base, LIB_STATUS_UNSUPPORTED);
         return LIB_FALSE;
     }
     if (!lib_window_surface(state->window, width, height, &resized)) {
-        kvm_component_fail(&state->component->base, LIB_STATUS_IO_ERROR);
+        kvm_base_component_fail(&state->component->base, LIB_STATUS_IO_ERROR);
         return LIB_FALSE;
     }
     kvm_window_resize_client(state, LIB_TRUE);
@@ -69,7 +69,7 @@ lib_bool kvm_window_present(kvm_window_state *state, const kvm_window_frame *inc
     lib_window_rect changed, display, target;
     lib_bool drawn = kvm_window_render_frame(incoming, pixels, width, height, valid, &changed, state->window);
     if (!*valid) {
-        kvm_component_fail(&state->component->base, LIB_STATUS_IO_ERROR);
+        kvm_base_component_fail(&state->component->base, LIB_STATUS_IO_ERROR);
         return LIB_FALSE;
     }
     if (!drawn || !kvm_window_display_rect(state, &display)) return LIB_TRUE;

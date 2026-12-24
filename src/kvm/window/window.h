@@ -16,7 +16,7 @@ enum {
 };
 
 _Static_assert(KVM_WINDOW_TITLE_CAPACITY <= LIB_WINDOW_TITLE_CAPACITY &&
-    KVM_WINDOW_TITLE_CAPACITY <= KVM_COMPONENT_CONTROL_PAYLOAD_CAPACITY,
+    KVM_WINDOW_TITLE_CAPACITY <= KVM_BASE_COMPONENT_CONTROL_PAYLOAD_CAPACITY,
     "Window title must fit the copied control payload");
 
 typedef struct kvm_window_mode {
@@ -37,33 +37,33 @@ typedef struct kvm_window_state {
     kvm_window_layout layout;
     lib_u32 scale_pixels;
     lib_u32 scale_source;
-    base_keyboard_decoder keyboard_normalizer;
+    lib_base_keyboard_decoder keyboard_normalizer;
     kvm_window_motion motion;
     lib_u32 mouse_buttons;
     lib_i64 pending_mouse_dx;
     lib_i64 pending_mouse_dy;
     lib_bool mouse_delivery_posted;
-    const kvm_window_frame *frame;
+    const kvm_types_window_frame *frame;
     kvm_window_mode mode;
     lib_bool cursor_blink_visible;
     lib_u32 cursor_blink_due;
 } kvm_window_state;
 
 struct kvm_window {
-    kvm_component base;
+    kvm_base_component base;
     char initial_title[KVM_WINDOW_TITLE_CAPACITY];
     lib_bool initial_frozen;
     lib_bool keep_mouse_capture_on_unfocus;
-    kvm_window_content_policy content_policy;
+    kvm_types_window_content_policy content_policy;
     /* Protected by control_lock. Never notify while holding it. */
-    kvm_window_viewport viewport;
+    kvm_types_window_viewport viewport;
     lib_bool viewport_pending;
     kvm_window_state worker;
 };
 
 static inline lib_bool kvm_window_adaptive(const kvm_window *window, kvm_window_mode mode)
 {
-    return mode.fullscreen || window->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE;
+    return mode.fullscreen || window->content_policy == KVM_TYPES_WINDOW_CONTENT_ADAPTIVE;
 }
 
 static inline lib_bool kvm_window_keep_capture_on_unfocus(const kvm_window *window, kvm_window_mode mode)

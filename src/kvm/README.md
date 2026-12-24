@@ -53,7 +53,7 @@ actual host clipping bounds, not an assumed full client rectangle.
   Window derives changed regions by comparing complete frames with its RGB
   surface on consumption; no producer damage or merge callback crosses Base.
   Console reads characters from the same pinned text, never graphics pixels.
-- Both leaves accept FIFO acknowledgement requests. Match `KVM_EVENT_ACK`
+- Both leaves accept FIFO acknowledgement requests. Match `KVM_TYPES_EVENT_ACK`
   by source and request order. The barrier covers earlier controls and the
   latest pending frame, without waiting for physical paint. An idle barrier
   can succeed. A skipped Console frame reports `LIB_STATUS_INVALID_STATE`
@@ -71,7 +71,7 @@ actual host clipping bounds, not an assumed full client rectangle.
 - A worker drains control records in FIFO order before it considers the latest
   frame. On normal close it drains accepted controls including barriers.
   On fault it aborts the drain. At exit it retires native
-  input/output, emits exactly one `KVM_EVENT_SOURCE_RETIRED`, and exits.
+  input/output, emits exactly one `KVM_TYPES_EVENT_SOURCE_RETIRED`, and exits.
   Post-start Window failures use that same cleanup path, reporting the fault;
   a failure before native preparation completes emits no retirement.
   A failure signalling readiness after activation retires the live source
@@ -89,12 +89,12 @@ Broker replacement holds its transaction lock through old output-sink cleanup;
 the backend output lock is released first so in-flight writes can complete.
 
 Each component receives a process-wide monotonic, never-reused
-`origin.identity`. Every `kvm_input_event` carries the leaf kind in `origin.source`
+`origin.identity`. Every `kvm_types_input_event` carries the leaf kind in `origin.source`
 and this identity through a shared delivery contract. The identity remains
-unambiguous when component storage is reused. `KVM_EVENT_SOURCE_RETIRED`
+unambiguous when component storage is reused. `KVM_TYPES_EVENT_SOURCE_RETIRED`
 ends the source lifetime and lets the application clear its pressed keys.
 Products injecting keys directly use zero origin (synthetic, identity zero).
-Frame publication takes a kvm_frame_publication value. Pass the actual frame
+Frame publication takes a kvm_session_frame_publication value. Pass the actual frame
 kind and raw Console grant. A displayed Window can also show text.
 
 Default mailbox waits reuse a Base auto-reset
@@ -121,7 +121,7 @@ Prepare failure never changes a held frame. Producers must not shallow-copy
 owning storage and must release standalone diagnostic copies explicitly.
 Window bitmap fonts use two copied banks of 256 fixed 32-byte glyph slots.
 The active glyph height is 1--32; zero uses the KVM Types-owned
-`KVM_TEXT_FONT_DEFAULT_HEIGHT` (16), also consumed by Console.
+`KVM_TYPES_TEXT_FONT_DEFAULT_HEIGHT` (16), also consumed by Console.
 Glyph slot stride is always 32, independent of active height. Producers pad
 unused rows; the renderer reads only the active rows. Only Window reads the bitmaps.
 Use with_font for a banked VGA or mixed frame. Direct scalars need only

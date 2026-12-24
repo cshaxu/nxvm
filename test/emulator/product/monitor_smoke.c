@@ -4,36 +4,36 @@
 #include "lib/types/file_interface.h"
 #include "lib/types/test_interface.h"
 
-static lib_u32 fixed_calls[EMULATOR_PRODUCT_MONITOR_COMMAND_EXIT + 1u];
-static lib_u32 extension_calls;
-static emulator_product_monitor_command last_fixed_command;
-static char last_fixed_arguments[1024];
-static lib_size last_fixed_count;
+static lib_u32 emulator_product_test_fixed_calls[EMULATOR_PRODUCT_MONITOR_COMMAND_EXIT + 1u];
+static lib_u32 emulator_product_test_extension_calls;
+static emulator_product_monitor_command emulator_product_test_last_fixed_command;
+static char emulator_product_test_last_fixed_arguments[1024];
+static lib_size emulator_product_test_last_fixed_count;
 
-static lib_bool submit_fixed(void *opaque, emulator_product_monitor_command command,
+static lib_bool emulator_product_test_submit_fixed(void *opaque, emulator_product_monitor_command command,
                              emulator_session_machine_state state, const emulator_product_monitor_arguments *arguments,
                              emulator_session_command_result *out)
 {
     (void)opaque;
     (void)state;
-    ++fixed_calls[command];
-    last_fixed_command = command;
-    last_fixed_count = arguments->count;
-    lib_c_snprintf(last_fixed_arguments, sizeof(last_fixed_arguments), "%s",
+    ++emulator_product_test_fixed_calls[command];
+    emulator_product_test_last_fixed_command = command;
+    emulator_product_test_last_fixed_count = arguments->count;
+    lib_c_snprintf(emulator_product_test_last_fixed_arguments, sizeof(emulator_product_test_last_fixed_arguments), "%s",
         arguments->count != 0u ? arguments->values[0] : "");
     out->request = command == EMULATOR_PRODUCT_MONITOR_COMMAND_START ? EMULATOR_SESSION_REQUEST_START : EMULATOR_SESSION_REQUEST_NONE;
     return LIB_TRUE;
 }
 
-static lib_bool submit_extension(void *opaque, emulator_session_machine_state state,
+static lib_bool emulator_product_test_submit_extension(void *opaque, emulator_session_machine_state state,
                                  const char *name, const emulator_product_monitor_arguments *arguments,
                                  emulator_session_command_result *out)
 {
     (void)opaque;
     (void)state;
-    ++extension_calls;
+    ++emulator_product_test_extension_calls;
     if (lib_text_compare(name, "capture") == 0)
-        return submit_fixed(opaque, EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE, state, arguments, out);
+        return emulator_product_test_submit_fixed(opaque, EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE, state, arguments, out);
     if (lib_text_compare(name, "media") != 0 || arguments->count != 2u ||
         lib_text_compare(arguments->values[0], "attach") != 0 ||
         lib_text_compare(arguments->values[1], "disk.img") != 0)
@@ -43,10 +43,10 @@ static lib_bool submit_extension(void *opaque, emulator_session_machine_state st
     return LIB_TRUE;
 }
 
-static void command_parse(void)
+static void emulator_product_test_command_parse(void)
 {
     const emulator_product_monitor_provider provider = {
-        .submit_fixed = submit_fixed, .submit_extension = submit_extension};
+        .submit_fixed = emulator_product_test_submit_fixed, .submit_extension = emulator_product_test_submit_extension};
     const char *tails[] = { " word", "  \t\"O:\\\xe6\xb5\x8b space\\file\" \t", " \"\"", " one two" };
     const char *expected[] = { "word", "O:\\\xe6\xb5\x8b space\\file", "", "one" };
     const char *invalid[] = { "save \"open", "capture \"abc\"def", "start bad\"quote", "exit \"open" };
@@ -57,26 +57,26 @@ static void command_parse(void)
             lib_c_snprintf(line, sizeof(line), "%s%s", extension ? "capture" : "SaVe", tails[i]);
             emulator_product_monitor_provider_submit_line((void *)&provider,
                 EMULATOR_SESSION_MACHINE_PAUSED, line, &result);
-            lib_test_assert(last_fixed_count == (i == 3u ? 2u : 1u));
-            lib_test_assert(lib_text_compare(last_fixed_arguments, expected[i]) == 0);
+            lib_test_assert(emulator_product_test_last_fixed_count == (i == 3u ? 2u : 1u));
+            lib_test_assert(lib_text_compare(emulator_product_test_last_fixed_arguments, expected[i]) == 0);
         }
     }
-    lib_u32 fixed_before = fixed_calls[EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE];
-    lib_u32 extension_before = extension_calls;
+    lib_u32 fixed_before = emulator_product_test_fixed_calls[EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE];
+    lib_u32 extension_before = emulator_product_test_extension_calls;
     for (lib_size i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
         emulator_product_monitor_provider_submit_line((void *)&provider,
             EMULATOR_SESSION_MACHINE_PAUSED, invalid[i], &result);
         lib_test_assert(lib_text_compare(result.text, "Invalid command syntax.\r\n") == 0);
         lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_NONE && !result.exit_requested);
     }
-    lib_test_assert(fixed_calls[EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE] == fixed_before &&
-        extension_calls == extension_before);
+    lib_test_assert(emulator_product_test_fixed_calls[EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE] == fixed_before &&
+        emulator_product_test_extension_calls == extension_before);
     lib_memory_copy(line, "save ", 5u);
     for (lib_size i = 5u; i < 1023u; ++i) line[i] = i % 2u ? 'a' : ' ';
     line[1023] = '\0';
     emulator_product_monitor_provider_submit_line((void *)&provider,
         EMULATOR_SESSION_MACHINE_PAUSED, line, &result);
-    lib_test_assert(last_fixed_count == 509u && lib_text_compare(last_fixed_arguments, "a") == 0);
+    lib_test_assert(emulator_product_test_last_fixed_count == 509u && lib_text_compare(emulator_product_test_last_fixed_arguments, "a") == 0);
     lib_memory_set(line, 'a', sizeof(line) - 1u);
     line[sizeof(line) - 1u] = '\0';
     emulator_product_monitor_provider_submit_line((void *)&provider,
@@ -91,7 +91,7 @@ static void command_parse(void)
         !result.arm_prompt && result.prompt[0] == '\0');
 }
 
-static void text_format(void)
+static void emulator_product_test_text_format(void)
 {
     static const emulator_product_help_row extensions[] = {
         {"disk attach <file>", "attach a test disk"},
@@ -144,7 +144,7 @@ static void text_format(void)
     lib_test_assert(lib_text_find_substring(text, "While the machine is running:") != LIB_NULL);
 }
 
-static void window_format_boundaries(void)
+static void emulator_product_test_window_format_boundaries(void)
 {
     static const char *names[] = {"", "A much longer machine name for boundary testing"};
     static const emulator_product_help_row row = {"Ctrl+Alt+P", "pause or resume"};
@@ -196,7 +196,7 @@ static void window_format_boundaries(void)
                                                                   (emulator_product_help_map){LIB_NULL, 1u}, text, sizeof(text)) == LIB_STATUS_INVALID_ARGUMENT);
 }
 
-static void provider_contract(void)
+static void emulator_product_test_provider_contract(void)
 {
     static const emulator_product_help_row extensions[] = {
         {"media attach <file>", "attach test media"}};
@@ -234,8 +234,8 @@ static void provider_contract(void)
     const emulator_product_monitor_provider provider = {
         .extension_commands = {extensions, sizeof(extensions) / sizeof(extensions[0])},
         .hotkeys = {hotkeys, sizeof(hotkeys) / sizeof(hotkeys[0])},
-        .submit_fixed = submit_fixed,
-        .submit_extension = submit_extension};
+        .submit_fixed = emulator_product_test_submit_fixed,
+        .submit_extension = emulator_product_test_submit_extension};
     emulator_session_command_result result;
     lib_size index;
     char invalid_line[64];
@@ -256,15 +256,15 @@ static void provider_contract(void)
     {
         emulator_product_monitor_provider_submit_line((void *)&provider,
                                                       EMULATOR_SESSION_MACHINE_STOPPED, provider_commands[index].line, &result);
-        lib_test_assert(last_fixed_command == provider_commands[index].command &&
-                        last_fixed_arguments[0] == '\0' && fixed_calls[last_fixed_command] == 1u &&
-                        extension_calls == 0u);
+        lib_test_assert(emulator_product_test_last_fixed_command == provider_commands[index].command &&
+                        emulator_product_test_last_fixed_arguments[0] == '\0' && emulator_product_test_fixed_calls[emulator_product_test_last_fixed_command] == 1u &&
+                        emulator_product_test_extension_calls == 0u);
         lib_test_assert(lib_c_snprintf(invalid_line, sizeof(invalid_line), "%s unexpected",
                                        provider_commands[index].line) >= 0);
         emulator_product_monitor_provider_submit_line((void *)&provider,
                                                       EMULATOR_SESSION_MACHINE_STOPPED, invalid_line, &result);
         lib_test_assert(lib_text_compare(result.text, "Unknown command.\r\n") == 0 &&
-                        extension_calls == 0u);
+                        emulator_product_test_extension_calls == 0u);
     }
     for (index = 0u; index < sizeof(lifecycle_commands) /
                                  sizeof(lifecycle_commands[0]);
@@ -273,21 +273,21 @@ static void provider_contract(void)
         emulator_product_monitor_provider_submit_line((void *)&provider,
                                                       lifecycle_commands[index].state, lifecycle_commands[index].line, &result);
         lib_test_assert(result.request == lifecycle_commands[index].request &&
-                        !result.arm_prompt && extension_calls == 0u);
+                        !result.arm_prompt && emulator_product_test_extension_calls == 0u);
     }
     emulator_product_monitor_provider_submit_line((void *)&provider,
                                                   EMULATOR_SESSION_MACHINE_STOPPED, "save state.bin", &result);
-    lib_test_assert(last_fixed_command == EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE &&
-                    lib_text_compare(last_fixed_arguments, "state.bin") == 0 && extension_calls == 0u);
+    lib_test_assert(emulator_product_test_last_fixed_command == EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE &&
+                    lib_text_compare(emulator_product_test_last_fixed_arguments, "state.bin") == 0 && emulator_product_test_extension_calls == 0u);
     emulator_product_monitor_provider_submit_line((void *)&provider,
                                                   EMULATOR_SESSION_MACHINE_STOPPED, "load state.bin", &result);
-    lib_test_assert(last_fixed_command == EMULATOR_PRODUCT_MONITOR_COMMAND_LOAD &&
-                    lib_text_compare(last_fixed_arguments, "state.bin") == 0 && extension_calls == 0u);
+    lib_test_assert(emulator_product_test_last_fixed_command == EMULATOR_PRODUCT_MONITOR_COMMAND_LOAD &&
+                    lib_text_compare(emulator_product_test_last_fixed_arguments, "state.bin") == 0 && emulator_product_test_extension_calls == 0u);
     emulator_product_monitor_provider_submit_line((void *)&provider,
                                                   EMULATOR_SESSION_MACHINE_ERROR, "debug", &result);
-    lib_test_assert(last_fixed_command == EMULATOR_PRODUCT_MONITOR_COMMAND_DEBUG &&
-                    fixed_calls[EMULATOR_PRODUCT_MONITOR_COMMAND_DEBUG] == 2u &&
-                    lib_text_compare(last_fixed_arguments, "") == 0 && extension_calls == 0u);
+    lib_test_assert(emulator_product_test_last_fixed_command == EMULATOR_PRODUCT_MONITOR_COMMAND_DEBUG &&
+                    emulator_product_test_fixed_calls[EMULATOR_PRODUCT_MONITOR_COMMAND_DEBUG] == 2u &&
+                    lib_text_compare(emulator_product_test_last_fixed_arguments, "") == 0 && emulator_product_test_extension_calls == 0u);
     for (index = 0u; index < sizeof(lifecycle_commands) /
                                  sizeof(lifecycle_commands[0]);
          ++index)
@@ -296,7 +296,7 @@ static void provider_contract(void)
                                                       EMULATOR_SESSION_MACHINE_ERROR, lifecycle_commands[index].line, &result);
         lib_test_assert(lib_text_compare(result.text,
                                          "Machine has failed; exit and restart the program.\r\n") == 0 &&
-                        fixed_calls[lifecycle_commands[index].command] == 0u);
+                        emulator_product_test_fixed_calls[lifecycle_commands[index].command] == 0u);
     }
     emulator_product_monitor_provider_submit_line((void *)&provider,
                                                   EMULATOR_SESSION_MACHINE_ERROR, "save state.bin", &result);
@@ -309,25 +309,25 @@ static void provider_contract(void)
     emulator_product_monitor_provider_submit_line((void *)&provider,
                                                   EMULATOR_SESSION_MACHINE_STOPPED, "media attach disk.img", &result);
     lib_test_assert(lib_text_compare(result.text, "Media attached.\r\n") == 0 &&
-                    extension_calls == 1u && lib_text_compare(result.prompt, EMULATOR_SESSION_MONITOR_PROMPT) == 0);
+                    emulator_product_test_extension_calls == 1u && lib_text_compare(result.prompt, EMULATOR_SESSION_MONITOR_PROMPT) == 0);
     emulator_product_monitor_provider_submit_line((void *)&provider,
                                                   EMULATOR_SESSION_MACHINE_ERROR, "media attach disk.img", &result);
     lib_test_assert(lib_text_compare(result.text, "Media attached.\r\n") == 0 &&
-                    extension_calls == 2u && lib_text_compare(result.prompt, EMULATOR_SESSION_MONITOR_PROMPT) == 0);
+                    emulator_product_test_extension_calls == 2u && lib_text_compare(result.prompt, EMULATOR_SESSION_MONITOR_PROMPT) == 0);
     emulator_product_monitor_provider_submit_line((void *)&provider,
                                                   EMULATOR_SESSION_MACHINE_STOPPED, "help unexpected", &result);
     lib_test_assert(lib_text_compare(result.text, "Unknown command.\r\n") == 0 &&
-                    extension_calls == 2u);
+                    emulator_product_test_extension_calls == 2u);
     emulator_product_monitor_provider_submit_line((void *)&provider,
                                                   EMULATOR_SESSION_MACHINE_STOPPED, "exit", &result);
     lib_test_assert(result.exit_requested && !result.arm_prompt);
     emulator_product_monitor_provider_submit_line((void *)&provider,
                                                   EMULATOR_SESSION_MACHINE_STOPPED, "exit unexpected", &result);
     lib_test_assert(lib_text_compare(result.text, "Unknown command.\r\n") == 0 &&
-                    extension_calls == 2u);
+                    emulator_product_test_extension_calls == 2u);
 }
 
-static void unavailable_fixed_commands(void)
+static void emulator_product_test_unavailable_fixed_commands(void)
 {
     static const char *lines[] = {"save state.bin", "load state.bin", "debug"};
     const emulator_product_monitor_provider provider = {0};
@@ -343,7 +343,7 @@ static void unavailable_fixed_commands(void)
     }
 }
 
-static void fixed_argument_contract(void)
+static void emulator_product_test_fixed_argument_contract(void)
 {
     const char *words[] = {"start", "reset", "stop", "pause", "resume",
                            "load", "save", "debug", "help", "exit"};
@@ -361,7 +361,7 @@ static void fixed_argument_contract(void)
     }
 }
 
-static lib_status reject_start(void *context, emulator_product_monitor_command command,
+static lib_status emulator_product_test_reject_start(void *context, emulator_product_monitor_command command,
     emulator_session_command_result *result)
 {
     lib_test_assert(command == EMULATOR_PRODUCT_MONITOR_COMMAND_START);
@@ -372,9 +372,9 @@ static lib_status reject_start(void *context, emulator_product_monitor_command c
     return LIB_STATUS_INVALID_STATE;
 }
 
-static void lifecycle_contract(void)
+static void emulator_product_test_lifecycle_contract(void)
 {
-    emulator_product_monitor_provider provider = { .lifecycle_preflight = reject_start };
+    emulator_product_monitor_provider provider = { .lifecycle_preflight = emulator_product_test_reject_start };
     emulator_session_command_result result;
 
     lib_test_assert(emulator_product_monitor_request_lifecycle(&provider,
@@ -423,12 +423,12 @@ static void lifecycle_contract(void)
 
 int main(void)
 {
-    text_format();
-    window_format_boundaries();
-    provider_contract();
-    unavailable_fixed_commands();
-    fixed_argument_contract();
-    lifecycle_contract();
-    command_parse();
+    emulator_product_test_text_format();
+    emulator_product_test_window_format_boundaries();
+    emulator_product_test_provider_contract();
+    emulator_product_test_unavailable_fixed_commands();
+    emulator_product_test_fixed_argument_contract();
+    emulator_product_test_lifecycle_contract();
+    emulator_product_test_command_parse();
     return 0;
 }

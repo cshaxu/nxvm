@@ -31,7 +31,7 @@ static void scan_map(lib_u8 *code, lib_bool mode, lib_size at)
         lib_status status = x86_debug_xasm32_disassemble(code, 15u, mode, text, sizeof(text),
             &text_bytes, &code_bytes);
         lib_test_assert(status == LIB_STATUS_UNSUPPORTED || (status == LIB_STATUS_OK &&
-            code_bytes > 0u && code_bytes <= 15u && text_bytes == lib_text_length(text)));
+            code_bytes > at && code_bytes <= 15u && text_bytes > 0u && text_bytes == lib_text_length(text)));
     }
 }
 
@@ -61,6 +61,26 @@ int main(void)
         check_decode(code, mode, LIB_TRUE);
         code[0] = 0xf1; /* No implemented handler: reject, never call LIB_NULL. */
         check_decode(code, mode, LIB_FALSE);
+        static const lib_u8 unsupported[] = { 0x09, 0x30, 0x32, 0xa2, 0xaa, 0xff };
+        code[0] = 0x66;
+        code[1] = 0xf1;
+        check_decode(code, mode, LIB_FALSE);
+        code[0] = 0x0f;
+        for (lib_size i = 0; i < sizeof(unsupported); ++i) {
+            code[1] = unsupported[i];
+            check_decode(code, mode, LIB_FALSE);
+        }
+        static const lib_u8 call[] = { 0x9a, 0x78, 0x56, 0x34, 0x12, 0xbc, 0x9a };
+        lib_memory_set(code, 0x2e, 9u);
+        if (!mode) code[0] = 0x66;
+        lib_memory_copy(code + 9, call, 6u);
+        check_decode(code, mode, LIB_FALSE);
+        lib_memory_copy(code + 8, call, sizeof(call));
+        char text[32];
+        lib_size text_bytes, code_bytes;
+        lib_test_assert(x86_debug_xasm32_disassemble(code, 15u, mode, text, sizeof(text),
+            &text_bytes, &code_bytes) == LIB_STATUS_OK && code_bytes == 15u &&
+            !lib_text_compare(text, "CALL    9ABC:12345678"));
         for (lib_size t = 0; t < sizeof(tails) / sizeof(tails[0]); ++t) {
             lib_size length = tails[t].length;
             /* Address-size override makes SIB/disp32 meaningful in 16-bit mode. */

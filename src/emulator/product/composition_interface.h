@@ -18,6 +18,9 @@ typedef struct emulator_product_definition {
     const char *build_timestamp;
     emulator_product_machine machine;
     emulator_product_configure configure;
+    /* Paired with each configure attempt, including partial failure. Release
+     * command bindings after dispatch ends and before Machine shutdown. */
+    void (*unconfigure)(void *context);
     void *context;
 } emulator_product_definition;
 

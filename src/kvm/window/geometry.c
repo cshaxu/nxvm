@@ -84,15 +84,15 @@ lib_bool kvm_window_fit_aspect_size(lib_i32 available_width, lib_i32 available_h
     return LIB_TRUE;
 }
 
-lib_u32 kvm_window_cursor_rects(const kvm_window_frame *frame, const lib_window_rect *display,
+lib_u32 kvm_window_cursor_rects(const kvm_types_window_frame *frame, const lib_window_rect *display,
     lib_window_rect cursors[2])
 {
     lib_i32 width, height, cell_top, cell_bottom;
     lib_u32 font_height, count, written = 0u;
-    kvm_text_cursor_span spans[2];
+    kvm_types_text_cursor_span spans[2];
     if (frame == LIB_NULL || frame->text == LIB_NULL || frame->graphics)
         return 0u;
-    count = kvm_text_cursor_shape(frame->text, &font_height, spans);
+    count = kvm_base_text_cursor_shape(frame->text, &font_height, spans);
     if (!count) return 0u;
     width = display->right - display->left;
     height = display->bottom - display->top;
@@ -116,7 +116,7 @@ lib_u32 kvm_window_cursor_rects(const kvm_window_frame *frame, const lib_window_
     return written;
 }
 
-lib_bool kvm_window_cursor_rect(const kvm_window_frame *frame, const lib_window_rect *display,
+lib_bool kvm_window_cursor_rect(const kvm_types_window_frame *frame, const lib_window_rect *display,
     lib_window_rect *cursor)
 {
     lib_window_rect spans[2];

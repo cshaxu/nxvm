@@ -53,10 +53,6 @@ static inline lib_status xasm32_append_text(char *destination,
  * behavior.  They do not collect, print, or retain a development trace. */
 #define XASM32_TRACE_ERROR flagError
 #define XASM32_TRACE_SET_ERROR (flagError = LIB_TRUE)
-#define XASM32_TRACE_CALL_BEGIN(name)
-#define XASM32_TRACE_BLOCK_BEGIN(name)
-#define XASM32_TRACE_CALL_END
-#define XASM32_TRACE_BLOCK_END
 #define XASM32_TRACE_CHECK_RETURN(expression) \
     do { (expression); if (XASM32_TRACE_ERROR) return; } while (0)
 #define XASM32_TRACE_CHECK_RETURN_ZERO(expression) \

@@ -9,7 +9,7 @@
  * and the broker fails closed instead of hanging the control thread. */
 #define LIB_CONSOLE_READER_RETIRE_TIMEOUT_MS 2000u
 
-static lib_status lib_console_emit_key(lib_console_backend *backend,
+static lib_status lib_console_win32_emit_key(lib_console_backend *backend,
     const lib_win32_key_event_record *key)
 {
     const lib_key_record record = {
@@ -23,7 +23,7 @@ static lib_status lib_console_emit_key(lib_console_backend *backend,
     return lib_console_key(backend->console, backend->generation, &record);
 }
 
-static lib_status lib_console_emit_mouse(lib_console_backend *backend,
+static lib_status lib_console_win32_emit_mouse(lib_console_backend *backend,
     const lib_win32_mouse_event_record *mouse)
 {
     lib_console_raw_mouse input;
@@ -39,7 +39,7 @@ static lib_status lib_console_emit_mouse(lib_console_backend *backend,
     return lib_console_mouse(backend->console, backend->generation, input);
 }
 
-static void lib_console_reader_failed(lib_console_backend *backend)
+static void lib_console_win32_reader_failed(lib_console_backend *backend)
 {
     if (lib_win32_wait_for_single_object(backend->stop_event, 0u) == LIB_WIN32_WAIT_OBJECT_0)
         return;
@@ -49,7 +49,7 @@ static void lib_console_reader_failed(lib_console_backend *backend)
     lib_console_failure(backend->console, backend->generation);
 }
 
-static void lib_console_deliver_line(lib_console_backend *backend,
+static void lib_console_win32_deliver_line(lib_console_backend *backend,
     lib_console_input_line *line)
 {
     lib_console_event event = { 0 };
@@ -66,10 +66,10 @@ static void lib_console_deliver_line(lib_console_backend *backend,
     lib_win32_interlocked_exchange(&backend->cooked_line_pending, 0);
     if (lib_console_finish_line(backend->console, backend->generation,
             &event, line->rejected) != LIB_STATUS_OK)
-        lib_console_reader_failed(backend);
+        lib_console_win32_reader_failed(backend);
 }
 
-static void lib_console_read_line(lib_console_backend *backend)
+static void lib_console_win32_read_line(lib_console_backend *backend)
 {
     lib_win32_wchar text[LIB_CONSOLE_LINE_CAPACITY];
     lib_console_input_line line;
@@ -82,17 +82,17 @@ static void lib_console_read_line(lib_console_backend *backend)
             if (lib_win32_wait_for_single_object(backend->stop_event, 0u) !=
                     LIB_WIN32_WAIT_OBJECT_0)
                 lib_win32_interlocked_exchange(&backend->cooked_line_pending, 0);
-            lib_console_reader_failed(backend);
+            lib_console_win32_reader_failed(backend);
             return;
         }
     } while (!lib_console_append_line(&line, text, read));
     /* Retire only after draining the native line, including its tail. */
     if (lib_win32_wait_for_single_object(backend->stop_event, 0u) == LIB_WIN32_WAIT_OBJECT_0)
         return;
-    lib_console_deliver_line(backend, &line);
+    lib_console_win32_deliver_line(backend, &line);
 }
 
-static void lib_console_read_raw(lib_console_backend *backend)
+static void lib_console_win32_read_raw(lib_console_backend *backend)
 {
     lib_win32_handle waits[2] = { backend->stop_event, backend->input };
     while (lib_win32_wait_for_multiple_objects(2u, waits, LIB_WIN32_FALSE,
@@ -101,9 +101,9 @@ static void lib_console_read_raw(lib_console_backend *backend)
         lib_win32_dword read = 0u;
         if (!lib_win32_read_console_input_w(backend->input, &record, 1u, &read)) break;
         if (read == 0u) continue;
-        if (record.EventType == LIB_WIN32_KEY_EVENT && lib_console_emit_key(backend,
+        if (record.EventType == LIB_WIN32_KEY_EVENT && lib_console_win32_emit_key(backend,
                 &record.Event.KeyEvent) != LIB_STATUS_OK) break;
-        if (record.EventType == LIB_WIN32_MOUSE_EVENT && lib_console_emit_mouse(backend,
+        if (record.EventType == LIB_WIN32_MOUSE_EVENT && lib_console_win32_emit_mouse(backend,
                 &record.Event.MouseEvent) != LIB_STATUS_OK) break;
         if (record.EventType == LIB_WIN32_WINDOW_BUFFER_SIZE_EVENT &&
             !lib_atomic_i32_exchange_explicit(&backend->redraw_pending, 1, LIB_MEMORY_ORDER_RELAXED))
@@ -112,25 +112,25 @@ static void lib_console_read_raw(lib_console_backend *backend)
             !record.Event.FocusEvent.bSetFocus &&
             lib_console_reset(backend->console, backend->generation) != LIB_STATUS_OK) break;
     }
-    lib_console_reader_failed(backend);
+    lib_console_win32_reader_failed(backend);
 }
 
-static lib_win32_dword LIB_WIN32_WINAPI lib_console_reader(void *context)
+static lib_win32_dword LIB_WIN32_WINAPI lib_console_win32_reader(void *context)
 {
     lib_console_backend *backend = (lib_console_backend *)context;
     if (backend->mode == LIB_CONSOLE_COOKED_LINES)
-        lib_console_read_line(backend);
+        lib_console_win32_read_line(backend);
     else
-        lib_console_read_raw(backend);
+        lib_console_win32_read_raw(backend);
     return 0u;
 }
 
-lib_status lib_console_start_reader(lib_console_backend *backend)
+lib_status lib_console_win32_start_reader(lib_console_backend *backend)
 {
     backend->reader_status = LIB_STATUS_OK;
     if (backend->mode == LIB_CONSOLE_COOKED_LINES)
         lib_win32_interlocked_exchange(&backend->cooked_line_pending, 1);
-    backend->reader = lib_win32_create_thread(LIB_NULL, 0u, lib_console_reader,
+    backend->reader = lib_win32_create_thread(LIB_NULL, 0u, lib_console_win32_reader,
         backend, 0u, LIB_NULL);
     if (backend->reader == LIB_NULL) {
         lib_win32_interlocked_exchange(&backend->cooked_line_pending, 0);
@@ -154,10 +154,10 @@ lib_status lib_console_backend_request_cooked_line(
         if (!lib_win32_close_handle(backend->reader)) return LIB_STATUS_IO_ERROR;
         backend->reader = LIB_NULL;
     }
-    return lib_console_start_reader(backend);
+    return lib_console_win32_start_reader(backend);
 }
 
-lib_status lib_console_retire_reader(lib_console_backend *backend)
+lib_status lib_console_win32_retire_reader(lib_console_backend *backend)
 {
     lib_win32_dword completed;
     lib_status status;
@@ -201,7 +201,7 @@ lib_status lib_console_backend_cancel_cooked_line(lib_console_backend *backend,
         *out_completed = LIB_TRUE;
         return LIB_STATUS_OK;
     }
-    status = lib_console_retire_reader(backend);
+    status = lib_console_win32_retire_reader(backend);
     if (status != LIB_STATUS_OK) return status;
     /* Only inspect completion after join: cancellation may race a successful
      * event delivery. A committed line is not an abandoned editing fragment. */

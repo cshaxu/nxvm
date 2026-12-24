@@ -1,7 +1,7 @@
 #ifndef EMULATOR_PRODUCT_MONITOR_INTERFACE_H
 #define EMULATOR_PRODUCT_MONITOR_INTERFACE_H
 
-#include "emulator/session/session_interface.h"
+#include "emulator/session/result_interface.h"
 #include "lib/types/scalar_interface.h"
 
 /* Apps provide content only. Keys and descriptions must not include a line

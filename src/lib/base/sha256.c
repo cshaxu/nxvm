@@ -1,17 +1,17 @@
 #include "lib/types/memory_interface.h"
 #include "lib/base/sha256_interface.h"
 
-struct base_sha256 {
+struct lib_base_sha256 {
     lib_u32 h[8];
     lib_u64 bytes;
     lib_u8 block[64];
     lib_u32 used;
 };
 
-static lib_u32 rotate(lib_u32 n, lib_u32 bits)
+static lib_u32 lib_base_sha256_rotate(lib_u32 n, lib_u32 bits)
 { return (n >> bits) | (n << (32u - bits)); }
 
-static void hash_block(base_sha256 *hash)
+static void lib_base_sha256_hash_block(lib_base_sha256 *hash)
 {
     static const lib_u32 k[64] = {
         0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
@@ -32,15 +32,15 @@ static void hash_block(base_sha256 *hash)
     }
     for (; i < 64; ++i) {
         lib_u32 x = w[i-15], y = w[i-2];
-        w[i] = w[i-16] + (rotate(x,7)^rotate(x,18)^(x>>3)) +
-            w[i-7] + (rotate(y,17)^rotate(y,19)^(y>>10));
+        w[i] = w[i-16] + (lib_base_sha256_rotate(x,7)^lib_base_sha256_rotate(x,18)^(x>>3)) +
+            w[i-7] + (lib_base_sha256_rotate(y,17)^lib_base_sha256_rotate(y,19)^(y>>10));
     }
     a=hash->h[0]; b=hash->h[1]; c=hash->h[2]; d=hash->h[3];
     e=hash->h[4]; f=hash->h[5]; g=hash->h[6]; h=hash->h[7];
     for (i = 0; i < 64; ++i) {
-        lib_u32 t1 = h + (rotate(e,6)^rotate(e,11)^rotate(e,25)) +
+        lib_u32 t1 = h + (lib_base_sha256_rotate(e,6)^lib_base_sha256_rotate(e,11)^lib_base_sha256_rotate(e,25)) +
             ((e&f)^((~e)&g)) + k[i] + w[i];
-        lib_u32 t2 = (rotate(a,2)^rotate(a,13)^rotate(a,22)) +
+        lib_u32 t2 = (lib_base_sha256_rotate(a,2)^lib_base_sha256_rotate(a,13)^lib_base_sha256_rotate(a,22)) +
             ((a&b)^(a&c)^(b&c));
         h=g; g=f; f=e; e=d+t1; d=c; c=b; b=a; a=t1+t2;
     }
@@ -48,18 +48,18 @@ static void hash_block(base_sha256 *hash)
     hash->h[4]+=e; hash->h[5]+=f; hash->h[6]+=g; hash->h[7]+=h;
 }
 
-lib_status base_sha256_create(base_sha256 **out_hash)
+lib_status lib_base_sha256_create(lib_base_sha256 **out_hash)
 {
     *out_hash = LIB_NULL;
-    base_sha256 *hash = lib_allocate(sizeof(*hash));
+    lib_base_sha256 *hash = lib_allocate(sizeof(*hash));
     if (hash == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    *hash = (base_sha256){{0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+    *hash = (lib_base_sha256){{0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
         0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19},0,{0},0};
     *out_hash = hash;
     return LIB_STATUS_OK;
 }
 
-lib_status base_sha256_update(base_sha256 *hash, const lib_u8 *bytes, lib_size count)
+lib_status lib_base_sha256_update(lib_base_sha256 *hash, const lib_u8 *bytes, lib_size count)
 {
     hash->bytes += count;
     while (count != 0) {
@@ -67,30 +67,30 @@ lib_status base_sha256_update(base_sha256 *hash, const lib_u8 *bytes, lib_size c
         if (n > count) n = count;
         lib_memory_copy(hash->block + hash->used, bytes, n);
         hash->used += (lib_u32)n; bytes += n; count -= n;
-        if (hash->used == 64) { hash_block(hash); hash->used = 0; }
+        if (hash->used == 64) { lib_base_sha256_hash_block(hash); hash->used = 0; }
     }
     return LIB_STATUS_OK;
 }
 
-static void hash_end(base_sha256 *h, lib_u8 digest[32])
+static void lib_base_sha256_hash_end(lib_base_sha256 *h, lib_u8 digest[32])
 {
     lib_u64 bits = h->bytes * 8u;
     lib_u32 i;
     h->block[h->used++] = 0x80;
     if (h->used > 56) {
         lib_memory_set(h->block + h->used, 0, 64u - h->used);
-        hash_block(h); h->used = 0;
+        lib_base_sha256_hash_block(h); h->used = 0;
     }
     lib_memory_set(h->block + h->used, 0, 56u - h->used);
     for (i=0; i<8; ++i) h->block[63u-i] = (lib_u8)(bits >> (i*8u));
-    hash_block(h);
+    lib_base_sha256_hash_block(h);
     for (i=0; i<32; ++i)
         digest[i] = (lib_u8)(h->h[i/4] >> (24u-(i%4)*8u));
 }
 
-lib_status base_sha256_finish(base_sha256 *hash, lib_u8 out_digest[BASE_SHA256_BYTES])
+lib_status lib_base_sha256_finish(lib_base_sha256 *hash, lib_u8 out_digest[LIB_BASE_SHA256_BYTES])
 {
-    if (out_digest) hash_end(hash, out_digest);
+    if (out_digest) lib_base_sha256_hash_end(hash, out_digest);
     lib_release(hash);
     return LIB_STATUS_OK;
 }

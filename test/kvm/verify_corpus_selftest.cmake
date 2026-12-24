@@ -117,16 +117,16 @@ foreach(leaf IN ITEMS window console)
     set(input_probe "${fixture}/${leaf}/input_probe.c")
     file(WRITE "${input_probe}" "void probe(void) { myKVM_EVENT_TEXT(0); kvm_keyboard_submit_utf16_2(0); }\n")
     check_layout("")
-    foreach(call IN ITEMS KVM_EVENT_TEXT KVM_EVENT_KEY_RECORD kvm_console_keyboard_delivery
+    foreach(call IN ITEMS KVM_TYPES_EVENT_TEXT kvm_base_keyboard_submit_transition KVM_EVENT_TEXT KVM_EVENT_KEY_RECORD kvm_console_keyboard_delivery
             KVM_CONSOLE_KEYBOARD_RECORD KVM_CONSOLE_KEYBOARD_NORMALIZED kvm_keyboard_submit_input
             kvm_keyboard_submit_transition kvm_keyboard_submit_utf16
-            base_keyboard_platform_transition kvm_keyboard_note_recovered_key)
+            lib_base_keyboard_platform_transition kvm_keyboard_note_recovered_key)
         foreach(invocation IN ITEMS "${call}(0)" "${call}\n\t(0)")
             file(WRITE "${input_probe}" "void probe(void) { ${invocation}; }\n")
             check_layout("Obsolete keyboard entry restored|UTF-16 helper is input.c-local|Native keyboard decoding belongs to Base|KVM leaf bypasses shared keyboard record entry")
         endforeach()
     endforeach()
-    file(WRITE "${input_probe}" "void probe(void) { kvm_keyboard_submit_record(0); }\n")
+    file(WRITE "${input_probe}" "void probe(void) { kvm_base_keyboard_submit_record(0); }\n")
     check_layout("")
     file(REMOVE "${input_probe}")
 endforeach()
@@ -182,7 +182,7 @@ foreach(leaf IN ITEMS window console)
 endforeach()
 
 set(dispatch "case LIB_WINDOW_TIMER: kvm_window_advance_cursor_blink(context);")
-file(WRITE "${fixture}/window/worker.c" "/* base_sync_event_wait */\n")
+file(WRITE "${fixture}/window/worker.c" "/* lib_base_sync_event_wait */\n")
 file(WRITE "${fixture}/window/presentation.c" "void kvm_window_advance_cursor_blink(void *context) {}\n")
 file(WRITE "${fixture}/window/events.c" "${dispatch}\n/* ${dispatch} */\n")
 check_layout("")

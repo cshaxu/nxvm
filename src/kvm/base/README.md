@@ -9,8 +9,8 @@ with `on_release` consumes the chord on make and emits once on its trigger
 break even if the modifiers were released first. Discarding the source also
 discards pending triggers. No identifier has special meaning to the matcher.
 
-`kvm_text_frame` contains the common text fields with explicit row stride and cell capacity.
-Each four-byte `kvm_text_cell` packs a scalar or banked glyph reference,
+`kvm_types_text_frame` contains the common text fields with explicit row stride and cell capacity.
+Each four-byte `kvm_types_text_cell` packs a scalar or banked glyph reference,
 foreground/background palette indices, underline and width. The optional
 font stores both bitmap banks and their character maps. Visible cells and
 maps are validated before publication. Only the producer interprets device

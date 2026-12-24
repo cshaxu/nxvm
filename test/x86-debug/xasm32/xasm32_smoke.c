@@ -3,7 +3,7 @@
 #include "lib/types/test_interface.h"
 #include "x86-debug/xasm32/xasm32_interface.h"
 
-/* Golden digest captured before the dispatch-table relocation. Hash bytes and
+/* Golden digest includes far CALL length and unsupported opcode rejection. Hash bytes and
  * lengths, never pointer values or host-width representations. */
 static lib_u32 dispatch_digest(void)
 {
@@ -51,7 +51,21 @@ int main(void)
     lib_size statement_length;
     lib_size paragraph_length;
 
-    if (dispatch_digest() != 0x70f241beu) return 19;
+    static const lib_u8 far_call[] = { 0x9a, 0x78, 0x56, 0x34, 0x12, 0xbc, 0x9a };
+    for (lib_i32 mode = 0; mode <= 1; ++mode) {
+        for (lib_size prefix = 0; prefix <= 1; ++prefix) {
+            lib_bool wide = mode != (lib_i32)prefix;
+            lib_memory_set(code, 0x90, sizeof(code));
+            if (prefix) code[0] = 0x66;
+            lib_memory_copy(code + prefix, far_call, wide ? 7u : 5u);
+            if (x86_debug_xasm32_disassemble(code, sizeof(code), mode, statement,
+                    sizeof(statement), &statement_length, &length) != LIB_STATUS_OK ||
+                length != prefix + (wide ? 7u : 5u) || code[length] != 0x90 ||
+                lib_text_compare(statement, wide ? "CALL    9ABC:12345678" : "CALL    1234:5678"))
+                return 21;
+        }
+    }
+    if (dispatch_digest() != 0x98a69630u) return 19;
 
     if (x86_debug_xasm32_assemble("nop", 3u, LIB_TRUE, code, sizeof(code),
         &length) != LIB_STATUS_OK || length != 1u || code[0] != 0x90u) return 11;

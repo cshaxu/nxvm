@@ -22,7 +22,7 @@ foreach(contract IN LISTS library_headers)
     endif()
 endforeach()
 # Focus is a direct platform implementation, with no root-layer operation.
-list(FILTER service_api INCLUDE REGEX "^(lib_(audio|console|storage)|console_broker)_")
+list(FILTER service_api INCLUDE REGEX "^lib_(audio|console|storage)_")
 list(REMOVE_ITEM service_api lib_console_request_focus lib_console_bound)
 list(FILTER service_api EXCLUDE REGEX "^lib_console_backend_")
 list(JOIN service_api "|" service_api)
@@ -49,8 +49,8 @@ function(check_platform_owner path local_source code)
         "(KVM_|kvm_)|(pending_mouse_d[xy]|cursor_blink_due|viewport_pending)([^A-Za-z0-9_]|$)"
         "LIB_CONSOLE_EVENT_|(lib_console_(deliver_event|set_event_sink)|restore_cooked_request)([^A-Za-z0-9_]|$)"
         "LIB_STORAGE_MEDIUM_|lib_storage_medium_"
-        "lib_audio_midi_output_|(audio_midi_short_pack|audio_midi_sysex_validate)([^A-Za-z0-9_]|$)"
-        "AUDIO_PCM_STREAM_CONTROL_|lib_audio_pcm_stream_[a-z_]+[ \t\r\n]*[(]|audio_pcm_stream_platform_set_gain([^A-Za-z0-9_]|$)")
+        "lib_audio_midi_output_|(lib_audio_midi_short_pack|lib_audio_midi_sysex_validate)([^A-Za-z0-9_]|$)"
+        "LIB_AUDIO_PCM_STREAM_CONTROL_|lib_audio_pcm_stream_[a-z_]+[ \t\r\n]*[(]|lib_audio_pcm_platform_stream_set_gain([^A-Za-z0-9_]|$)")
     if(path MATCHES "^window/")
         list(APPEND root_only "(mode|motion|frozen|fullscreen|frame|layout|scale_source|scale_pixels|keyboard_normalizer|cursor_blink_visible|mouse_buttons|mouse_delivery_posted)([^a-zA-Z0-9_]|$)")
     elseif(path MATCHES "^console/")

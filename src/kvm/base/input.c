@@ -1,11 +1,11 @@
 #include "kvm/base/input_interface.h"
 
-base_keyboard_result kvm_keyboard_submit_record(base_keyboard_decoder *state,
-    const base_keyboard_record *record, kvm_input_sink sink, void *context)
+lib_base_keyboard_result kvm_base_keyboard_submit_record(lib_base_keyboard_decoder *state,
+    const lib_base_keyboard_record *record, kvm_types_input_sink sink, void *context)
 {
-    kvm_input_event event = { .type = KVM_EVENT_KEY };
-    if (sink == LIB_NULL) return BASE_KEYBOARD_REJECTED;
-    base_keyboard_result result = base_keyboard_decode(state, record, &event.data.key);
-    if (result != BASE_KEYBOARD_EMITTED) return result;
-    return sink(context, &event) ? BASE_KEYBOARD_EMITTED : BASE_KEYBOARD_REJECTED;
+    kvm_types_input_event event = { .type = KVM_TYPES_EVENT_KEY };
+    if (sink == LIB_NULL) return LIB_BASE_KEYBOARD_REJECTED;
+    lib_base_keyboard_result result = lib_base_keyboard_decode(state, record, &event.data.key);
+    if (result != LIB_BASE_KEYBOARD_EMITTED) return result;
+    return sink(context, &event) ? LIB_BASE_KEYBOARD_EMITTED : LIB_BASE_KEYBOARD_REJECTED;
 }

@@ -7,7 +7,7 @@
 
 #include "lib/storage/file.h"
 
-static lib_status storage_file_path(const char *path, lib_win32_wchar **out_path)
+static lib_status lib_storage_win32_file_path(const char *path, lib_win32_wchar **out_path)
 {
     lib_i32 count = lib_win32_multi_byte_to_wide_char(LIB_WIN32_CP_UTF8,
         LIB_WIN32_MB_ERR_INVALID_CHARS, path, -1, LIB_NULL, 0);
@@ -23,7 +23,7 @@ static lib_status storage_file_path(const char *path, lib_win32_wchar **out_path
     return LIB_STATUS_OK;
 }
 
-lib_status storage_file_platform_open(const char *path, lib_bool readwrite,
+lib_status lib_storage_file_platform_open(const char *path, lib_bool readwrite,
     lib_storage_file *out_file)
 {
     lib_win32_handle handle;
@@ -35,7 +35,7 @@ lib_status storage_file_platform_open(const char *path, lib_bool readwrite,
     lib_win32_dword share = readwrite ? 0u : LIB_WIN32_FILE_SHARE_READ;
 
     out_file->stream = LIB_NULL;
-    status = storage_file_path(path, &wide);
+    status = lib_storage_win32_file_path(path, &wide);
     if (status != LIB_STATUS_OK) return status;
     handle = lib_win32_create_file_w(wide, access_flags, share, LIB_NULL, LIB_WIN32_OPEN_EXISTING,
         LIB_WIN32_FILE_ATTRIBUTE_NORMAL, LIB_NULL);
@@ -56,22 +56,22 @@ lib_status storage_file_platform_open(const char *path, lib_bool readwrite,
     return LIB_STATUS_OK;
 }
 
-lib_status storage_file_platform_writer_open(const char *path, lib_bool append,
+lib_status lib_storage_file_platform_writer_open(const char *path, lib_bool append,
     lib_storage_file *out_file)
 {
     lib_win32_wchar *wide;
     lib_status status;
     out_file->stream = LIB_NULL;
-    status = storage_file_path(path, &wide);
+    status = lib_storage_win32_file_path(path, &wide);
     if (status != LIB_STATUS_OK) return status;
     out_file->stream = lib_win32_wfopen(wide, append ? L"ab" : L"wb");
     lib_release(wide);
     return out_file->stream != LIB_NULL ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
 
-lib_status storage_file_platform_seek(const lib_storage_file *file, lib_i64 offset,
+lib_status lib_storage_file_platform_seek(const lib_storage_file *file, lib_i64 offset,
     lib_i32 origin)
 { return lib_win32_fseeki64(file->stream, offset, origin) == 0 ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR; }
 
-lib_i64 storage_file_platform_tell(const lib_storage_file *file)
+lib_i64 lib_storage_file_platform_tell(const lib_storage_file *file)
 { return lib_win32_ftelli64(file->stream); }

@@ -1,0 +1,44 @@
+cmake_minimum_required(VERSION 3.23)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    project(shared-ibmpc-product LANGUAGES C)
+endif()
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(-Wall -Wextra -Wpedantic -Werror)
+endif()
+if(NOT TARGET types)
+    add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../lib" "${CMAKE_CURRENT_BINARY_DIR}/lib")
+endif()
+if(NOT TARGET emulator-machine)
+    add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../emulator" "${CMAKE_CURRENT_BINARY_DIR}/emulator")
+endif()
+
+add_library(ibmpc-product-hotkey STATIC hotkey.c)
+target_include_directories(ibmpc-product-hotkey PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_link_libraries(ibmpc-product-hotkey PUBLIC emulator-machine types)
+
+option(IBMPC_PRODUCT_BUILD_COMMAND "Build PC Command and its composed Entry" ON)
+if(NOT IBMPC_PRODUCT_BUILD_COMMAND)
+    return()
+endif()
+if(NOT TARGET x86-debug-product)
+    add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../x86-debug" "${CMAKE_CURRENT_BINARY_DIR}/x86-debug")
+endif()
+add_library(ibmpc-product-command STATIC command.c)
+target_include_directories(ibmpc-product-command PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_link_libraries(ibmpc-product-command PUBLIC emulator-product emulator-session x86-debug-product types)
+add_library(ibmpc-product-entry STATIC entry.c hotkey_policy.c)
+target_include_directories(ibmpc-product-entry PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_link_libraries(ibmpc-product-entry PUBLIC emulator-product types kvm-base
+    ibmpc-product-command ibmpc-product-hotkey)
+add_library(ibmpc-product INTERFACE)
+target_link_libraries(ibmpc-product INTERFACE ibmpc-product-entry)
+
+add_custom_target(ibmpc-product-verify
+    COMMAND "${CMAKE_COMMAND}" -DCORPUS_ROOT=${CMAKE_CURRENT_SOURCE_DIR}
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_manifest.cmake"
+    COMMAND "${CMAKE_COMMAND}" -DCORPUS_ROOT=${CMAKE_CURRENT_SOURCE_DIR}
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_corpus.cmake"
+    VERBATIM)

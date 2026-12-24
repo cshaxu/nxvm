@@ -8,7 +8,7 @@
  * queue dependency: callers feed copied completion facts and consume derived
  * presentation actions. */
 typedef struct emulator_session_state {
-    const kvm_session_selection *selection;
+    const kvm_types_session_selection *selection;
     lib_bool console_control;
     emulator_session_machine_state runtime_actual;
     lib_bool frame_actual;
@@ -18,7 +18,7 @@ typedef struct emulator_session_state {
     emulator_session_console_actual current_console_actual;
     /* A requested effect is not an actual fact.  Until its completion is
      * returned on the control FIFO, no second transition may be emitted. */
-    kvm_surface_action in_flight;
+    kvm_session_surface_action in_flight;
     /* Paused presentation retains only an already existing Window.  This is
        set by Window close and by stopped-to-paused state restoration, where
        no Window existed to retain.  A later RUNNING completion clears it. */
@@ -37,7 +37,7 @@ static inline lib_bool emulator_session_frame_is_newer(lib_u32 sequence, lib_u32
 }
 
 void emulator_session_state_initialize(emulator_session_state *state,
-    const kvm_session_selection *selection, lib_bool console_control);
+    const kvm_types_session_selection *selection, lib_bool console_control);
 void emulator_session_state_note_window_close(emulator_session_state *state);
 /* Records one public runtime completion.  RESET_COMPLETED is normalized to
  * PAUSED only for presentation; its distinct completion identity is passed to
@@ -51,8 +51,8 @@ void emulator_session_state_note_vm_console(emulator_session_state *state, lib_b
 void emulator_session_state_note_current_console(emulator_session_state *state,
     lib_bool vm_console_current);
 kvm_session_route emulator_session_state_desired(const emulator_session_state *state);
-kvm_surface_action emulator_session_state_next_action(const emulator_session_state *state);
-kvm_surface_action emulator_session_state_take_action(emulator_session_state *state);
+kvm_session_surface_action emulator_session_state_next_action(const emulator_session_state *state);
+kvm_session_surface_action emulator_session_state_take_action(emulator_session_state *state);
 lib_bool emulator_session_state_monitor_is_current(const emulator_session_state *state);
 lib_bool emulator_session_state_frame_targets_ready(const emulator_session_state *state);
 

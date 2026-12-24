@@ -3,7 +3,7 @@
 
 #include "lib/types/input_interface.h"
 
-static inline lib_u8 kvm_hotkey_modifier_bit(lib_key key)
+static inline lib_u8 kvm_base_hotkey_modifier_bit(lib_key key)
 {
     if (key == LIB_KEY_CONTROL) return LIB_KEY_MODIFIER_CONTROL;
     if (key == LIB_KEY_ALT) return LIB_KEY_MODIFIER_ALT;

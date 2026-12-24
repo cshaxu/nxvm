@@ -8,7 +8,7 @@ struct kvm_session {
     kvm_window *window;
     kvm_console *console;
     kvm_session_options options;
-    kvm_publisher *publisher;
+    kvm_base_publisher *publisher;
     lib_u32 window_delivered_frame_sequence;
     lib_u32 console_delivered_frame_sequence;
 };
@@ -37,22 +37,22 @@ lib_status kvm_session_create_console(kvm_session *kvm)
     return kvm_console_create(&kvm->options.console, &kvm->options.delivery, &kvm->console);
 }
 
-const kvm_session_selection *kvm_session_get_selection(const kvm_session *kvm)
+const kvm_types_session_selection *kvm_session_get_selection(const kvm_session *kvm)
 {
     return &kvm->options.display;
 }
 
 lib_status kvm_session_handle_hotkey(kvm_session *kvm,
-    const kvm_input_event *event, lib_bool *out_handled)
+    const kvm_types_input_event *event, lib_bool *out_handled)
 {
     kvm_session_action action = kvm_session_classify_hotkey(event->data.hotkey.identifier);
-    *out_handled = action != KVM_ACTION_UNHANDLED;
+    *out_handled = action != KVM_SESSION_ACTION_UNHANDLED;
     switch (action) {
-    case KVM_ACTION_INTERFACE:
-        kvm->options.display = kvm->options.display == KVM_SESSION_CONSOLE ?
-            KVM_SESSION_WINDOW : KVM_SESSION_CONSOLE;
+    case KVM_SESSION_ACTION_INTERFACE:
+        kvm->options.display = kvm->options.display == KVM_TYPES_SESSION_CONSOLE ?
+            KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE;
         break;
-    case KVM_ACTION_FULLSCREEN:
+    case KVM_SESSION_ACTION_FULLSCREEN:
         if (kvm->window && event->origin.identity == kvm_window_source_identity(kvm->window)) {
             lib_bool requested = !kvm->options.full_screen;
             lib_status status = kvm_window_set_fullscreen(kvm->window, requested);
@@ -60,9 +60,9 @@ lib_status kvm_session_handle_hotkey(kvm_session *kvm,
             return status;
         }
         break;
-    case KVM_ACTION_RELEASE_MOUSE:
+    case KVM_SESSION_ACTION_RELEASE_MOUSE:
         return kvm_session_release_window_mouse(kvm);
-    case KVM_ACTION_UNHANDLED:
+    case KVM_SESSION_ACTION_UNHANDLED:
         break;
     }
     return LIB_STATUS_OK;
@@ -108,28 +108,28 @@ lib_status kvm_session_set_frozen(kvm_session *kvm, lib_bool frozen)
     return kvm->window ? kvm_window_set_frozen(kvm->window, frozen) : LIB_STATUS_OK;
 }
 
-lib_status kvm_session_request_ack(kvm_session *kvm, kvm_session_selection target)
+lib_status kvm_session_request_ack(kvm_session *kvm, kvm_types_session_selection target)
 {
-    if (target == KVM_SESSION_WINDOW && kvm->window) return kvm_window_request_ack(kvm->window);
-    if (target == KVM_SESSION_CONSOLE && kvm->console) return kvm_console_request_ack(kvm->console);
+    if (target == KVM_TYPES_SESSION_WINDOW && kvm->window) return kvm_window_request_ack(kvm->window);
+    if (target == KVM_TYPES_SESSION_CONSOLE && kvm->console) return kvm_console_request_ack(kvm->console);
     return LIB_STATUS_INVALID_STATE;
 }
 
-lib_status kvm_session_bind_publisher(kvm_session *kvm, kvm_publisher *publisher)
+lib_status kvm_session_bind_publisher(kvm_session *kvm, kvm_base_publisher *publisher)
 {
     if (kvm->window || kvm->console) return LIB_STATUS_INVALID_STATE;
     kvm->publisher = publisher;
     return LIB_STATUS_OK;
 }
 
-lib_status kvm_session_publish_frame(kvm_session *kvm, kvm_frame_publication frame)
+lib_status kvm_session_publish_frame(kvm_session *kvm, kvm_session_frame_publication frame)
 {
     lib_status status;
     if (!kvm->publisher) return LIB_STATUS_INVALID_ARGUMENT;
     kvm_session_route route = kvm_session_route_for(kvm->options.display,
         KVM_SESSION_ACTIVE, LIB_TRUE, frame.graphics);
     if (frame.console_current && kvm->console) {
-        lib_u32 sequence = kvm_publisher_console_sequence(kvm->publisher);
+        lib_u32 sequence = kvm_base_publisher_console_sequence(kvm->publisher);
         if (sequence && kvm->console_delivered_frame_sequence != sequence) {
             status = kvm_console_publish_frame(kvm->console, kvm->publisher->console_frames);
             if (status != LIB_STATUS_OK) return status;
@@ -146,7 +146,7 @@ lib_status kvm_session_publish_frame(kvm_session *kvm, kvm_frame_publication fra
 }
 
 lib_bool kvm_session_take_viewport(kvm_session *kvm, lib_u64 source_identity,
-    kvm_window_viewport *out_viewport)
+    kvm_types_window_viewport *out_viewport)
 {
     return kvm_window_take_viewport(kvm->window, source_identity, out_viewport);
 }

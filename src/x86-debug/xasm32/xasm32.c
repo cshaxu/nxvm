@@ -77,9 +77,9 @@ lib_status x86_debug_xasm32_disassemble(const lib_u8 *code, lib_size code_bytes,
         out_code_bytes == LIB_NULL ||
         code_bytes < X86_DEBUG_XASM32_MAX_CODE_BYTES || statement_capacity == 0u ||
         (flag32 != LIB_FALSE && flag32 != LIB_TRUE)) return LIB_STATUS_INVALID_ARGUMENT;
-    decoded_bytes = dasm32(local_statement, (lib_u8 *)code, flag32);
-    statement_bytes = lib_text_length(local_statement);
+    decoded_bytes = dasm32(local_statement, code, flag32);
     if (decoded_bytes == 0u) return LIB_STATUS_UNSUPPORTED;
+    statement_bytes = lib_text_length(local_statement);
     if (statement_bytes >= statement_capacity) return LIB_STATUS_LIMIT_EXCEEDED;
     lib_memory_copy(out_statement, local_statement, statement_bytes + 1u);
     *out_statement_bytes = statement_bytes;

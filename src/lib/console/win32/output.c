@@ -5,12 +5,12 @@
 #include "lib/types/os_window_interface.h"
 #include "lib/types/os_text_interface.h"
 
-static lib_win32_colorref lib_console_colorref_from_rgb(lib_u32 rgb)
+static lib_win32_colorref lib_console_win32_colorref_from_rgb(lib_u32 rgb)
 {
     return lib_win32_rgb((rgb >> 16u) & 0xffu, (rgb >> 8u) & 0xffu, rgb & 0xffu);
 }
 
-static lib_bool lib_console_fit_viewport(lib_win32_small_rect *viewport,
+static lib_bool lib_console_win32_fit_viewport(lib_win32_small_rect *viewport,
     const lib_win32_small_rect *target, lib_win32_coord buffer,
     lib_win32_coord maximum)
 {
@@ -37,7 +37,7 @@ static lib_bool lib_console_fit_viewport(lib_win32_small_rect *viewport,
  * inclusive cell rectangle through its dedicated native operation. The
  * backing buffer is independent from the visible viewport: a narrow desktop
  * may be unable to expose all of an otherwise valid saved buffer. */
-static lib_status lib_console_apply_display(lib_win32_handle output,
+static lib_status lib_console_win32_apply_display(lib_win32_handle output,
     const lib_win32_console_screen_buffer_infoex *source, lib_bool restore_cursor)
 {
     lib_win32_console_screen_buffer_infoex display = *source;
@@ -45,7 +45,7 @@ static lib_status lib_console_apply_display(lib_win32_handle output,
     lib_win32_small_rect temporary, viewport;
 
     if (!lib_win32_get_console_screen_buffer_info(output, &current) ||
-        !lib_console_fit_viewport(&temporary, &source->srWindow,
+        !lib_console_win32_fit_viewport(&temporary, &source->srWindow,
             display.dwSize, current.dwMaximumWindowSize)) return LIB_STATUS_IO_ERROR;
     display.srWindow = temporary;
     /* This metadata setter takes exclusive right/bottom endpoints. */
@@ -67,7 +67,7 @@ static lib_status lib_console_apply_display(lib_win32_handle output,
      * rectangle from the saved target after cursor movement and the new
      * backing buffer are active. */
     if (!lib_win32_get_console_screen_buffer_info(output, &current) ||
-        !lib_console_fit_viewport(&viewport, &source->srWindow,
+        !lib_console_win32_fit_viewport(&viewport, &source->srWindow,
             current.dwSize, current.dwMaximumWindowSize) ||
         !lib_win32_set_console_window_info(output, LIB_WIN32_TRUE, &viewport))
         return LIB_STATUS_IO_ERROR;
@@ -81,7 +81,7 @@ static lib_status lib_console_apply_display(lib_win32_handle output,
     return LIB_STATUS_OK;
 }
 
-static lib_bool lib_console_ensure_text_surface(lib_console_backend *backend,
+static lib_bool lib_console_win32_ensure_text_surface(lib_console_backend *backend,
     lib_u32 columns, lib_u32 rows, lib_win32_coord *cursor)
 {
     lib_win32_handle output = backend->output;
@@ -117,7 +117,7 @@ static lib_bool lib_console_ensure_text_surface(lib_console_backend *backend,
     return info.dwSize.X >= required.X && info.dwSize.Y >= required.Y;
 }
 
-lib_status lib_console_select_output(lib_console_backend *backend,
+lib_status lib_console_win32_select_output(lib_console_backend *backend,
     lib_win32_handle output)
 {
     lib_win32_console_screen_buffer_infoex *previous, *next;
@@ -139,7 +139,7 @@ lib_status lib_console_select_output(lib_console_backend *backend,
         /* Cooked owns native history and cursor. Raw restores metadata here;
          * its retained complete frame establishes capacity, cells and cursor
          * after all potentially destructive native geometry operations. */
-        lib_status status = lib_console_apply_display(output, next,
+        lib_status status = lib_console_win32_apply_display(output, next,
             output == backend->cooked_output);
         if (status != LIB_STATUS_OK)
             return status == LIB_STATUS_UNSUPPORTED ? LIB_STATUS_IO_ERROR : status;
@@ -150,12 +150,12 @@ lib_status lib_console_select_output(lib_console_backend *backend,
 
 void lib_console_backend_lock_output(lib_console_backend *backend)
 {
-    base_sync_mutex_lock(backend->output_lock);
+    lib_base_sync_mutex_lock(backend->output_lock);
 }
 
 void lib_console_backend_unlock_output(lib_console_backend *backend)
 {
-    base_sync_mutex_unlock(backend->output_lock);
+    lib_base_sync_mutex_unlock(backend->output_lock);
 }
 
 lib_status lib_console_backend_write_bound(void *context,
@@ -193,7 +193,7 @@ lib_status lib_console_backend_write_bound(void *context,
     return status;
 }
 
-static lib_status lib_console_prepare_surface_locked(lib_console_backend *backend,
+static lib_status lib_console_win32_prepare_surface_locked(lib_console_backend *backend,
     const lib_console_text_frame *frame, lib_win32_coord *cursor)
 {
     if (lib_memory_compare(frame->palette, backend->previous_palette,
@@ -208,9 +208,9 @@ static lib_status lib_console_prepare_surface_locked(lib_console_backend *backen
              * even when the final backing dimensions are restored. */
             backend->previous_columns = backend->previous_rows = 0u;
             for (index = 0u; index < 16u; ++index)
-                info.ColorTable[index] = lib_console_colorref_from_rgb(
+                info.ColorTable[index] = lib_console_win32_colorref_from_rgb(
                     frame->palette[index]);
-            lib_status status = lib_console_apply_display(backend->output, &info,
+            lib_status status = lib_console_win32_apply_display(backend->output, &info,
                 LIB_FALSE);
             if (status == LIB_STATUS_OK)
                 lib_memory_copy(backend->previous_palette, frame->palette,
@@ -222,12 +222,12 @@ static lib_status lib_console_prepare_surface_locked(lib_console_backend *backen
     }
     /* Palette application can also change native buffer/viewport geometry.
      * Establish the write surface after that operation, never before it. */
-    if (!lib_console_ensure_text_surface(backend, frame->columns, frame->rows, cursor))
+    if (!lib_console_win32_ensure_text_surface(backend, frame->columns, frame->rows, cursor))
         return LIB_STATUS_IO_ERROR;
     return LIB_STATUS_OK;
 }
 
-static lib_status lib_console_write_cells_locked(lib_console_backend *backend,
+static lib_status lib_console_win32_write_cells_locked(lib_console_backend *backend,
     const lib_console_text_frame *frame)
 {
     lib_win32_coord size = { 0, 0 };
@@ -286,7 +286,7 @@ static lib_status lib_console_write_cells_locked(lib_console_backend *backend,
     return LIB_STATUS_OK;
 }
 
-static lib_status lib_console_write_cursor_locked(lib_console_backend *backend,
+static lib_status lib_console_win32_write_cursor_locked(lib_console_backend *backend,
     const lib_console_text_frame *frame, lib_win32_coord current)
 {
     lib_win32_coord position = { 0, 0 };
@@ -308,21 +308,21 @@ static lib_status lib_console_write_cursor_locked(lib_console_backend *backend,
     return LIB_STATUS_OK;
 }
 
-static lib_status lib_console_write_text_frame_locked(lib_console_backend *backend,
+static lib_status lib_console_win32_write_text_frame_locked(lib_console_backend *backend,
     const lib_console_text_frame *frame)
 {
     lib_win32_coord cursor;
     /* Consume before querying geometry so a racing resize requests another pass. */
     if (lib_atomic_i32_exchange_explicit(&backend->redraw_pending, 0, LIB_MEMORY_ORDER_RELAXED))
         backend->previous_columns = backend->previous_rows = 0u;
-    lib_status status = lib_console_prepare_surface_locked(backend, frame, &cursor);
+    lib_status status = lib_console_win32_prepare_surface_locked(backend, frame, &cursor);
     if (status != LIB_STATUS_OK) return status;
     if (!frame->cells_unchanged || backend->previous_columns != frame->columns ||
         backend->previous_rows != frame->rows) {
-        status = lib_console_write_cells_locked(backend, frame);
+        status = lib_console_win32_write_cells_locked(backend, frame);
         if (status != LIB_STATUS_OK) return status;
     }
-    status = lib_console_write_cursor_locked(backend, frame, cursor);
+    status = lib_console_win32_write_cursor_locked(backend, frame, cursor);
     if (status != LIB_STATUS_OK) return status;
     /* Reuse refers to a fully successful output, including its cursor. */
     backend->previous_columns = frame->columns;
@@ -345,7 +345,7 @@ lib_status lib_console_backend_write_text_frame_bound(void *context,
         return LIB_STATUS_UNSUPPORTED;
     lib_console_backend_lock_output(backend);
     if (lib_console_bound(backend->console, backend->generation, expected_console, expected_generation))
-        status = lib_console_write_text_frame_locked(backend, frame);
+        status = lib_console_win32_write_text_frame_locked(backend, frame);
     lib_console_backend_unlock_output(backend);
     return status;
 }

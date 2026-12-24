@@ -9,12 +9,10 @@ include("${CMAKE_CURRENT_LIST_DIR}/component_dependencies.cmake")
 
 function(component_for_target target out_component)
     if(target STREQUAL "types" OR target STREQUAL "base" OR target STREQUAL "console" OR
-       target STREQUAL "console-broker" OR target STREQUAL "storage" OR
-       target STREQUAL "kvm-base" OR target STREQUAL "kvm-window" OR target STREQUAL "kvm-console")
+       target STREQUAL "console-broker" OR target STREQUAL "storage")
         set(${out_component} "lib/${target}" PARENT_SCOPE)
-    elseif(target MATCHES "^emulator-(machine|session|control|kvm|product)$")
-        string(REGEX REPLACE "^emulator-" "emulator/" component "${target}")
-        set(${out_component} "${component}" PARENT_SCOPE)
+    elseif(target MATCHES "^(emulator|kvm)-([a-z]+)$")
+        set(${out_component} "${CMAKE_MATCH_1}/${CMAKE_MATCH_2}" PARENT_SCOPE)
     elseif(target STREQUAL "x86-debug-xasm32")
         set(${out_component} "x86-debug/xasm32" PARENT_SCOPE)
     elseif(target STREQUAL "x86-debug-product")

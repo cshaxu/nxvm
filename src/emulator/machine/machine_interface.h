@@ -3,7 +3,7 @@
 
 #include "kvm/types/event_interface.h"
 #include "kvm/types/frame_interface.h"
-#include "lib/storage/medium_interface.h"
+#include "lib/storage/mode_interface.h"
 #include "lib/types/scalar_interface.h"
 
 #define EMULATOR_MACHINE_PATH_CAPACITY 1024u
@@ -70,7 +70,7 @@ typedef struct emulator_machine_driver {
     void (*set_heartbeat)(void *context, lib_bool enabled);
     void (*set_executor_callback)(void *context,
         emulator_machine_executor_callback callback, void *callback_context);
-    void (*deliver_input)(void *context, const kvm_input_event *event);
+    void (*deliver_input)(void *context, const kvm_types_input_event *event);
     /* produced means a complete frame is ready for publication. Machine does
      * not compare content: dirty/readiness policy belongs solely to the driver,
      * which may always produce when it has no update signal.
@@ -80,7 +80,7 @@ typedef struct emulator_machine_driver {
      * publish staging and terminates through the existing ERROR fact.
      * Text is shared by both leaves. Graphics targets Window only.
      * Do not retain writable pointers after returning. */
-    kvm_frame_fill copy_frame;
+    kvm_types_frame_fill copy_frame;
     lib_bool (*set_removable_media)(void *context, const char *path,
         lib_storage_medium_mode mode);
     /* Register both read hooks or neither. Write is independently optional.
@@ -97,12 +97,12 @@ typedef struct emulator_machine_driver {
     void (*cancel_debug)(void *context);
     /* Optional product-owned observation after a complete frame has been
      * published. It must not call machine lifecycle APIs. */
-    void (*frame_published)(void *context, const kvm_window_frame *frame);
+    void (*frame_published)(void *context, const kvm_types_window_frame *frame);
     void *context;
 } emulator_machine_driver;
 
 lib_status emulator_machine_create(const emulator_machine_driver *driver,
-    kvm_frame_output output, emulator_machine **out_machine);
+    kvm_types_frame_output output, emulator_machine **out_machine);
 void emulator_machine_set_state_sink(emulator_machine *machine,
     emulator_machine_state_sink sink, void *context);
 void emulator_machine_set_frame_sink(emulator_machine *machine,
@@ -132,7 +132,7 @@ emulator_machine_state emulator_machine_state_get(const emulator_machine *machin
  * PAUSED freezes pending input. Genuine resume delivers it in FIFO order;
  * pending host input is not part of the driver's saved machine state. */
 lib_status emulator_machine_enqueue_input(emulator_machine *machine,
-    const kvm_input_event *event);
+    const kvm_types_input_event *event);
 lib_u32 emulator_machine_run_generation(const emulator_machine *machine);
 lib_status emulator_machine_debug_acquire(emulator_machine *machine,
     emulator_machine_debug_lease *out_lease);

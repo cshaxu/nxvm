@@ -102,10 +102,8 @@ if(WIN32)
     shared_register_test(lib audio/pcm/stream types base FAULT_COUNT 1)
     shared_register_test(lib console/win32/console_cancel console FAULT_COUNT 4)
 endif()
-
-add_test(NAME lib.types-layout
-        COMMAND "${CMAKE_COMMAND}" -DLIBRARY_ROOT:PATH=${LIB_ROOT}
-            -P "${LIB_ROOT}/verify_types_layout.cmake")
+shared_positive_check(lib.types-layout lib "-DLIBRARY_ROOT:PATH=${LIB_ROOT}"
+    -P "${LIB_ROOT}/verify_types_layout.cmake")
 add_test(NAME lib.test-manifest
     COMMAND "${CMAKE_COMMAND}" -DTEST_ROOT:PATH=${CMAKE_CURRENT_SOURCE_DIR}
         -P "${CMAKE_CURRENT_LIST_DIR}/support/verify_manifest.cmake")
@@ -115,9 +113,8 @@ add_test(NAME lib.manifest
     add_test(NAME lib.linux-build-contract
         COMMAND "${CMAKE_COMMAND}" -DLIBRARY_CMAKE:FILEPATH=${LIB_ROOT}/CMakeLists.txt
             -P "${LIB_ROOT}/verify_linux_build_contract.cmake")
-    add_test(NAME lib.component-dag
-        COMMAND "${CMAKE_COMMAND}" -DLIBRARY_ROOT:PATH=${LIB_ROOT}
-            -P "${LIB_ROOT}/verify_component_dependencies.cmake")
+shared_positive_check(lib.component-dag lib "-DLIBRARY_ROOT:PATH=${LIB_ROOT}"
+    -P "${LIB_ROOT}/verify_component_dependencies.cmake")
 function(lib_reject_dependency name fixture expected)
     add_test(NAME lib.${name}
         COMMAND "${CMAKE_COMMAND}"
@@ -147,10 +144,8 @@ set_tests_properties(
     lib.test-boundaries
     lib.test-boundaries-selftest
     lib.test-registration
-    lib.types-layout
     lib.manifest
     lib.linux-build-contract
-    lib.component-dag
     lib.component-dag-forbidden-include
     lib.component-dag-relative-include
     lib.component-dag-unknown-include

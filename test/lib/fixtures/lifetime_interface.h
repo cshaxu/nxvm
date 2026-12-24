@@ -2,13 +2,13 @@
 #include "lib/types/test_interface.h"
 #include "lib/types/file_interface.h"
 
-static lib_u32 lifetime_fault;
-static void unexpected_cleanup(void)
+static lib_u32 lib_fixtures_test_lifetime_fault;
+static void lib_fixtures_test_unexpected_cleanup(void)
 {
     lib_c_printf("unexpected cleanup\n");
     lib_c_fflush(lib_c_stdout);
 }
-static void fatal_exit(lib_i32 status)
+static void lib_fixtures_test_fatal_exit(lib_i32 status)
 {
     lib_test_assert(status == LIB_STATUS_INTERNAL_ERROR);
     lib_c_printf("fatal lifetime boundary\n");
@@ -16,4 +16,4 @@ static void fatal_exit(lib_i32 status)
     lib_process_exit_immediate(status);
 }
 #undef lib_process_exit_immediate
-#define lib_process_exit_immediate fatal_exit
+#define lib_process_exit_immediate lib_fixtures_test_fatal_exit

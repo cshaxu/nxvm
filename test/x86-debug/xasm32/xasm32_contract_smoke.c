@@ -11,18 +11,24 @@ static lib_bool assembly_writes_are_bounded(void)
     const lib_u8 widths[] = {1u, 2u, 4u};
     for (lib_size w = 0; w < sizeof(widths); ++w) {
         for (lib_u8 position = 0; position <= 15u; ++position) {
-            lib_u8 before[15];
+            lib_u8 expected[15];
             lib_memory_set(&context, 0, sizeof(context));
             lib_memory_set(acode, 0xa5, sizeof(acode));
-            lib_memory_copy(before, acode, sizeof(before));
+            lib_memory_set(expected, 0xa5, sizeof(expected));
             iop = position;
             if (widths[w] == 1u) _c_setbyte(aasmContext, 0x12);
             if (widths[w] == 2u) _c_setword(aasmContext, 0x1234);
             if (widths[w] == 4u) _c_setdword(aasmContext, 0x12345678);
             if (position + widths[w] > 15u) {
-                if (!flagError || iop != position ||
-                    lib_memory_compare(before, acode, sizeof(before))) return LIB_FALSE;
-            } else if (flagError || iop != position + widths[w]) return LIB_FALSE;
+                if (!flagError || iop != position) return LIB_FALSE;
+            } else {
+                static const lib_u8 bytes[][4] = {
+                    {0x12}, {0x34, 0x12}, {0x78, 0x56, 0x34, 0x12}
+                };
+                if (flagError || iop != position + widths[w]) return LIB_FALSE;
+                lib_memory_copy(expected + position, bytes[w], widths[w]);
+            }
+            if (lib_memory_compare(expected, acode, sizeof(expected))) return LIB_FALSE;
         }
     }
     return LIB_TRUE;
@@ -109,6 +115,7 @@ int main(void)
 
     {
         const char *invalid[] = {
+            "nop\n?", "?\nnop", "x\t\nnop", "nop\nx ; comment",
             "jmp short $(missing)",
             "$(same):\nnop\n$(same):",
             "bad short $(target)\n$(target):"

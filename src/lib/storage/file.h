@@ -14,13 +14,13 @@ typedef struct lib_storage_file {
  * empty. Common close consumes the stream, never the enclosing storage.
  * Readonly opens share; a readwrite open excludes other cooperating opens.
  * Linux uses advisory flock locks tied to each open file description. */
-lib_status storage_file_platform_open(const char *path, lib_bool readwrite,
+lib_status lib_storage_file_platform_open(const char *path, lib_bool readwrite,
     lib_storage_file *out_file);
-lib_status storage_file_platform_writer_open(const char *path, lib_bool append,
+lib_status lib_storage_file_platform_writer_open(const char *path, lib_bool append,
     lib_storage_file *out_file);
-lib_status storage_file_platform_seek(const lib_storage_file *file,
+lib_status lib_storage_file_platform_seek(const lib_storage_file *file,
     lib_i64 offset, lib_i32 origin);
-lib_i64 storage_file_platform_tell(const lib_storage_file *file);
+lib_i64 lib_storage_file_platform_tell(const lib_storage_file *file);
 
 lib_status lib_storage_file_read_exact(const lib_storage_file *file, lib_size byte_count,
     void *out_bytes);

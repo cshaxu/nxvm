@@ -39,8 +39,9 @@ for an unsupported backend, or making both platforms' source bodies identical.
 | Storage | Binary writer, positions, UTF-8 paths, lock/mode and close contracts | Both file probes test open mode, invalid encoding and failed-acquisition cleanup. Linux additionally checks flock via file_lock; Windows sharing is selected in file and exercised by common storage tests. |
 | PCM | Shared FIFO, progress, cancellation and lifetime with a fake backend | Both stream probes execute their actual backend: Windows exercises native queue/initialization/failure; Linux proves public create rejects with UNSUPPORTED/null and checks stub output counts. |
 | MIDI | Short/SysEx validation, capacity, cancellation with a fake backend | Both output probes execute their actual backend: Windows has native ownership/failure cases; Linux rejects acquisition and cannot send messages. |
-| Console | Logical events, output and blocking gates | No platform directories; native I/O belongs to the broker. |
-| Console broker | Binding and failed create | Both console probes exercise native boundary contracts. Windows owns screen/input/reader behavior; Linux proves acquisition/output/activation rejection and cancellation output. |
+| Console | Logical events, output and blocking gates | Windows covers native screen I/O, reader cancellation and focus. Linux probes verify unsupported operations and cancellation output. |
+| Console broker | Binding, failed creation, input isolation and ownership transfer | The display fixture exercises real Console transitions through the KVM integration driver. |
+| Window | Native fixtures for KVM tests | Windows probes model input, capture, presentation and worker retirement. The KVM layer checks policy. |
 
 Unit directories follow src/lib ownership: types, base, console,
 console-broker, window, storage and audio/{pcm,midi}. Tests use only their owner and its inward production dependencies;
@@ -62,7 +63,7 @@ every terminal host or interactive product scenario.
 
 ## Complete shared suite
 
-Copy only `lib`, `kvm`, `emulator`, `x86-debug` and `x86-ibmpc` under both
+Copy only `lib`, `kvm`, `emulator`, `x86-debug` and `ibmpc-product` under both
 `src/` and `test/`. Run from the new repository root with a desktop and
 native audio available for the integration cases.
 

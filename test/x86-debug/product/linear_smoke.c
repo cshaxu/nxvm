@@ -162,8 +162,28 @@ int main(void)
     lib_test_assert(transfers == 3 && reads == 18 && debug->dump_linear == 0x30);
     lib_test_assert(lib_text_find_substring(result.text, "L00000020  43 "));
 
+    lib_test_assert(lib_text_find_substring(submit("xd 1234 xyz"), "Error") && debug->dump_linear == 0x30);
+    submit("e 100");
+    submit("'A'");
+    lib_test_assert(memory[0x100] == 'A' && reads == 0 && writes == 1);
+    submit("xe 101");
+    submit("'Z'");
+    lib_test_assert(memory[0x101] == 'Z' && reads == 0 && writes == 1);
+    submit("xe 101");
+    submit("");
+    lib_test_assert(!reads && !writes);
+    submit("xa 100");
+    submit("");
+    lib_test_assert(lib_text_find_substring(submit("xa z"), "Error") && debug->assemble_linear == 0x100);
+    short_response = LIB_TRUE;
+    lib_u16 cursor = debug->dump_offset;
+    lib_test_assert(lib_text_compare(submit("d"), "Debug machine access failed.") == 0 &&
+        reads == 1u && debug->dump_offset == cursor);
+    short_response = LIB_FALSE;
+
     lib_memory_set(memory, 0x90, sizeof(memory)); /* One-byte NOPs. */
     submit("xu 0 100"); lib_test_assert(reads == 256 && debug->unassemble_linear == 256);
+    lib_test_assert(lib_text_find_substring(submit("xu 42 z"), "Error") && debug->unassemble_linear == 256);
     submit("xu 0 0"); lib_test_assert(reads == 0);
     submit("xu 0"); lib_test_assert(reads == 16);
     submit("xu"); lib_test_assert(reads == 10);

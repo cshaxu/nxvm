@@ -126,7 +126,7 @@ foreach(path IN LISTS library_sources)
         endif()
         check_atomic_dependency("${path}" "${library_body_${path}}")
         if(NOT path MATCHES "^base/" AND
-           body MATCHES "(^|[^A-Za-z0-9_])base_keyboard_platform_[A-Za-z0-9_]+[ \t\r\n]*\\(")
+           body MATCHES "(^|[^A-Za-z0-9_])lib_base_keyboard_platform_[A-Za-z0-9_]+[ \t\r\n]*\\(")
             shared_reject("Native keyboard decoding belongs to Base: ${path}")
         endif()
         if(path MATCHES "^(window|console)/win32/" AND

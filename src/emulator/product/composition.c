@@ -4,7 +4,7 @@
 #include "emulator/product/composition_interface.h"
 
 typedef struct emulator_product {
-    kvm_publisher publisher;
+    kvm_base_publisher publisher;
     emulator_product_machine machine;
     emulator_machine *emulator_machine;
     emulator_session *session;
@@ -37,7 +37,7 @@ static lib_status emulator_product_create(const emulator_product_machine *machin
     *out_product = LIB_NULL;
     product = lib_allocate_zero(1u, sizeof(*product));
     if (product == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    lib_status status = kvm_publisher_initialize(&product->publisher);
+    lib_status status = kvm_base_publisher_initialize(&product->publisher);
     if (status != LIB_STATUS_OK) {
         lib_release(product);
         return status;
@@ -67,7 +67,7 @@ static lib_status emulator_product_destroy(emulator_product *product)
     shutdown_status = product->machine.destroy(product->machine.machine);
     if (shutdown_status != LIB_STATUS_OK)
         return shutdown_status;
-    kvm_publisher_dispose(&product->publisher);
+    kvm_base_publisher_dispose(&product->publisher);
     lib_release(product);
     return session_status;
 }
@@ -76,7 +76,7 @@ static lib_status emulator_product_compose_machine(emulator_product *product)
 {
     emulator_machine *emulator_machine;
     lib_status status = emulator_machine_create(&product->machine.driver,
-        kvm_publisher_output(&product->publisher), &emulator_machine);
+        kvm_base_publisher_output(&product->publisher), &emulator_machine);
     if (status != LIB_STATUS_OK) return status;
     status = product->machine.bind(product->machine.machine, emulator_machine);
     if (status != LIB_STATUS_OK) {
@@ -126,13 +126,16 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
     lib_c_printf("%s\n\nBuilt on %s\n\n", definition->banner, definition->build_timestamp);
     status = emulator_product_create(&definition->machine, &product);
     if (status == LIB_STATUS_OK) status = emulator_product_compose_machine(product);
-    if (status == LIB_STATUS_OK)
+    if (status == LIB_STATUS_OK) {
         status = definition->configure(definition->context,
             product->emulator_machine, &session_options);
-    if (status == LIB_STATUS_OK)
-        status = emulator_product_compose_session(product, &session_options);
-    if (status == LIB_STATUS_OK && !emulator_session_run(product->session))
-        status = LIB_STATUS_INTERNAL_ERROR;
+        if (status == LIB_STATUS_OK)
+            status = emulator_product_compose_session(product, &session_options);
+        if (status == LIB_STATUS_OK && !emulator_session_run(product->session))
+            status = LIB_STATUS_INTERNAL_ERROR;
+        if (definition->unconfigure != LIB_NULL)
+            definition->unconfigure(definition->context);
+    }
     if (product != LIB_NULL)
         destroy_status = emulator_product_destroy(product);
     else

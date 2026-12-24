@@ -3,9 +3,9 @@
 
 #include "lib/window/win32/context.h"
 
-#define WIN32_WINDOW_CURSOR_TIMER 1u
+#define LIB_WINDOW_WIN32_CURSOR_TIMER 1u
 
-lib_status win32_window_destroy_surface(lib_win32_surface *surface);
-void win32_window_present(lib_win32_hwnd window, lib_window *context);
+lib_status lib_window_win32_destroy_surface(lib_window_win32_surface *surface);
+void lib_window_win32_present(lib_win32_hwnd window, lib_window *context);
 
 #endif

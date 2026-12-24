@@ -15,14 +15,14 @@ typedef struct kvm_window kvm_window;
  * Drag and minimize defer new reports but preserve pending bounds.
  * Freeze withdraws them. A stale source consumes nothing. */
 lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
-    kvm_window_viewport *out_viewport);
+    kvm_types_window_viewport *out_viewport);
 
 typedef struct kvm_window_options {
-    kvm_component_options component;
+    kvm_base_component_options component;
     /* Windowed default releases on focus loss. Fullscreen always retains unless capture is lost. */
     lib_bool keep_mouse_capture_on_unfocus;
     /* Immutable. Zero selects Scale. Adaptive uses native pixels. */
-    kvm_window_content_policy content_policy;
+    kvm_types_window_content_policy content_policy;
 } kvm_window_options;
 
 /* initial_title is copied at creation. It must be NUL-terminated UTF-8
@@ -36,14 +36,14 @@ typedef struct kvm_window_options {
  * On failure *out_window remains NULL. A live worker that cannot be joined is
  * an internal fatal failure: the process exits without returning a half object. */
 lib_status kvm_window_create(const kvm_window_options *options,
-    const kvm_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **out_window);
+    const kvm_base_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **out_window);
 /* Notify after committing a validated Window frame. Both standalone and shared
- * publishers use kvm_window_frame_storage. Payloads remain slot-owned and
+ * publishers use kvm_types_window_frame_storage. Payloads remain slot-owned and
  * immutable until retirement. The exchange is fixed for this Window lifetime
  * and outlives the destroy call, including a cleanup-error return.
  * Notification never copies a frame or creates another pending owner. */
-lib_status kvm_window_publish_frame(kvm_window *window, kvm_frame_exchange *frames);
-/* Same checked destruction contract as kvm_component_destroy. */
+lib_status kvm_window_publish_frame(kvm_window *window, kvm_base_frame_exchange *frames);
+/* Same checked destruction contract as kvm_base_component_destroy. */
 lib_status kvm_window_destroy(kvm_window *window);
 /* Same UTF-8/capacity contract as initial_title; accepted native failures
  * report through the existing component failure sink. */
@@ -59,7 +59,7 @@ lib_u64 kvm_window_source_identity(const kvm_window *window);
  * Leaving restores window placement and the original content policy. */
 lib_status kvm_window_set_fullscreen(kvm_window *window, lib_bool fullscreen);
 /* Enqueue a FIFO acknowledgement. After prior controls and consumption of
- * the latest pending frame, the input sink receives KVM_EVENT_ACK.
+ * the latest pending frame, the input sink receives KVM_TYPES_EVENT_ACK.
  * This does not wait for paint. Frames may coalesce. Match requests in
  * order and stop waiting on failure or retirement. */
 lib_status kvm_window_request_ack(kvm_window *window);

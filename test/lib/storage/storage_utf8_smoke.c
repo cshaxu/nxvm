@@ -35,7 +35,7 @@ int main(void)
         lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
     }
     /* Native-name oracle: a symmetric mis-encoding in read/write cannot pass. */
-    lib_test_check_utf8_file(path);
+    lib_storage_test_check_utf8_file(path);
     /* Decoder enumeration belongs to Base; these exercise each Storage entry. */
     static const char *invalid[] = { "\x80", "\xc2" };
     for (lib_size i = 0u; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {

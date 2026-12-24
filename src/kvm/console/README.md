@@ -10,7 +10,7 @@ Actual I/O failures remain errors. Exact scanline output belongs to Window.
 `kvm-console` depends on `types`, `base`, `console`, and `kvm-base` only. It owns one raw Console lifecycle,
 creates its logical Console object, and publishes copied text frames through
 that object. It never opens, registers, or renders native Console I/O.
-Console consumes an immutable `kvm_text_frame` through its exchange reader.
+Console consumes an immutable `kvm_types_text_frame` through its exchange reader.
 A publisher shares text with Window and provides a status page for graphics. The worker owns
 the taken pointer through output, retaining the previous displayed pointer
 until successful finish. The last successful input remains held while idle.

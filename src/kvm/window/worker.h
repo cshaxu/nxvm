@@ -21,9 +21,9 @@ static inline lib_bool kvm_window_accepts_content(const kvm_window_state *state)
 void kvm_window_initialize(kvm_window_state *state, kvm_window *component);
 lib_status kvm_window_worker_prepare(void *opaque, lib_bool *out_activate);
 extern const lib_window_callbacks kvm_window_events;
-base_keyboard_result kvm_window_key(void *opaque, const base_keyboard_record *record);
+lib_base_keyboard_result kvm_window_key(void *opaque, const lib_base_keyboard_record *record);
 lib_bool kvm_window_consume_mailboxes(kvm_window_state *state);
-lib_bool kvm_window_emit_normalized(void *opaque, const kvm_input_event *event);
+lib_bool kvm_window_emit_normalized(void *opaque, const kvm_types_input_event *event);
 void kvm_window_request_close(kvm_window_state *state);
 void kvm_window_report_viewport(kvm_window_state *state);
 lib_bool kvm_window_reset_input(kvm_window_state *state);

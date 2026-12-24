@@ -1,23 +1,23 @@
 #include "kvm/window/presentation.h"
 
-static lib_bool running(void *context)
+static lib_bool kvm_window_events_running(void *context)
 {
     return kvm_window_running(context);
 }
 
-static void failure(void *context, lib_status status)
+static void kvm_window_events_failure(void *context, lib_status status)
 {
     kvm_window_state *state = context;
-    kvm_component_fail(&state->component->base, status);
+    kvm_base_component_fail(&state->component->base, status);
 }
 
-static void retire(void *context, lib_status status)
+static void kvm_window_events_retire(void *context, lib_status status)
 {
     kvm_window_state *state = context;
-    kvm_component_retire(&state->component->base, status);
+    kvm_base_component_retire(&state->component->base, status);
 }
 
-static void handle_signal(void *context, lib_window_signal signal)
+static void kvm_window_events_handle_signal(void *context, lib_window_signal signal)
 {
     switch (signal) {
     case LIB_WINDOW_WAKE: (void)kvm_window_consume_mailboxes(context); break;
@@ -32,7 +32,7 @@ static void handle_signal(void *context, lib_window_signal signal)
     }
 }
 
-static void motion(void *context, lib_bool absolute, lib_i32 x, lib_i32 y)
+static void kvm_window_events_motion(void *context, lib_bool absolute, lib_i32 x, lib_i32 y)
 {
     kvm_window_state *state = context;
     if (!kvm_window_accepts_content(state)) return;
@@ -51,13 +51,13 @@ static void motion(void *context, lib_bool absolute, lib_i32 x, lib_i32 y)
         kvm_window_flush_mouse(state);
 }
 
-static lib_bool initial_bounds(const lib_window_rect *work, lib_window_rect *out)
+static lib_bool kvm_window_events_initial_bounds(const lib_window_rect *work, lib_window_rect *out)
 {
     *out = (lib_window_rect){ 0, 0, KVM_WINDOW_DEFAULT_WIDTH, KVM_WINDOW_DEFAULT_HEIGHT };
     return kvm_window_fit_outer_rect(work, out->right, out->bottom, out);
 }
 
-static lib_status sizing(void *context, lib_window_edge edge, lib_window_rect *outer)
+static lib_status kvm_window_events_sizing(void *context, lib_window_edge edge, lib_window_rect *outer)
 {
     kvm_window_state *state = context;
     if (!kvm_window_constrains_sizing(state)) {
@@ -77,19 +77,19 @@ static lib_status sizing(void *context, lib_window_edge edge, lib_window_rect *o
 }
 
 const lib_window_callbacks kvm_window_events = {
-    .running = running,
+    .running = kvm_window_events_running,
     .prepare = kvm_window_worker_prepare,
-    .failure = failure,
-    .retire = retire,
-    .signal = handle_signal,
+    .failure = kvm_window_events_failure,
+    .retire = kvm_window_events_retire,
+    .signal = kvm_window_events_handle_signal,
     .key = kvm_window_key,
     .button = kvm_window_button,
     .wheel = kvm_window_wheel,
-    .pointer_motion = motion,
+    .pointer_motion = kvm_window_events_motion,
     .paint = kvm_window_prepare_paint,
-    .initial_bounds = initial_bounds,
+    .initial_bounds = kvm_window_events_initial_bounds,
     .zoom = kvm_window_zoom,
-    .sizing = sizing,
+    .sizing = kvm_window_events_sizing,
     .end_move = kvm_window_end_move
 };
 

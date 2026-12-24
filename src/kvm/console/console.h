@@ -6,10 +6,10 @@
 #include "kvm/base/input_interface.h"
 
 struct kvm_console {
-    kvm_component base;
+    kvm_base_component base;
     lib_console *logical_console;
-    base_keyboard_decoder keyboard;
-    base_sync_task *worker;
+    lib_base_keyboard_decoder keyboard;
+    lib_base_sync_task *worker;
     lib_console_cell *mapped_cells; /* Worker-owned native-independent output conversion. */
     lib_size mapped_count;
     lib_i32 previous_mouse_x, previous_mouse_y;
@@ -17,7 +17,7 @@ struct kvm_console {
 };
 
 lib_status kvm_console_publish_text_frame(kvm_console *console,
-    const kvm_text_frame *text, const kvm_text_frame *previous);
+    const kvm_types_text_frame *text, const kvm_types_text_frame *previous);
 
 void kvm_console_receive_event(void *context, const lib_console_event *event);
 

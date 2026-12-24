@@ -7,8 +7,8 @@
 #define EMULATOR_MACHINE_INPUT_QUEUE_CAPACITY 256u
 
 typedef struct emulator_machine_input_queue {
-    base_sync_mutex *lock;
-    kvm_input_event entries[EMULATOR_MACHINE_INPUT_QUEUE_CAPACITY];
+    lib_base_sync_mutex *lock;
+    kvm_types_input_event entries[EMULATOR_MACHINE_INPUT_QUEUE_CAPACITY];
     lib_size head;
     lib_size tail;
     lib_bool accepting;
@@ -22,9 +22,9 @@ void emulator_machine_input_queue_dispose(emulator_machine_input_queue *queue);
  * accepted records for executor delivery, rather than discarding them. */
 void emulator_machine_input_queue_admit(emulator_machine_input_queue *queue, lib_bool accepting);
 lib_status emulator_machine_input_queue_push(emulator_machine_input_queue *queue,
-    const kvm_input_event *event);
+    const kvm_types_input_event *event);
 lib_bool emulator_machine_input_queue_pop(emulator_machine_input_queue *queue,
-    kvm_input_event *event);
+    kvm_types_input_event *event);
 lib_bool emulator_machine_input_queue_pending(emulator_machine_input_queue *queue);
 /* Close admission and discard the previous run in one critical section. */
 void emulator_machine_input_queue_clear(emulator_machine_input_queue *queue);

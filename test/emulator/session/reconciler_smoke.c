@@ -2,7 +2,7 @@
 #include "emulator/session/presentation_state.h"
 
 
-static void check_close_lifetime(kvm_session_selection display, lib_i32 control,
+static void emulator_session_test_check_close_lifetime(kvm_types_session_selection display, lib_i32 control,
     lib_i32 restart)
 {
     emulator_session_state state;
@@ -40,35 +40,35 @@ int main(void)
 
     for (control = 0; control != 2; ++control)
         for (restart = 0; restart != 2; ++restart) {
-            check_close_lifetime(KVM_SESSION_CONSOLE, control, restart);
-            check_close_lifetime(KVM_SESSION_WINDOW, control, restart);
+            emulator_session_test_check_close_lifetime(KVM_TYPES_SESSION_CONSOLE, control, restart);
+            emulator_session_test_check_close_lifetime(KVM_TYPES_SESSION_WINDOW, control, restart);
         }
 
-    emulator_session_state_initialize(&state, &(kvm_session_selection){ KVM_SESSION_CONSOLE }, 1);
+    emulator_session_state_initialize(&state, &(kvm_types_session_selection){ KVM_TYPES_SESSION_CONSOLE }, 1);
     emulator_session_state_note_runtime(&state, EMULATOR_SESSION_MACHINE_RUNNING);
     /* Text-to-graphics ordering is covered by control_state_matrix. */
     emulator_session_state_note_frame(&state, 5u, 1);
     lib_test_assert(emulator_session_state_take_action(&state) ==
-        KVM_SURFACE_CREATE_WINDOW);
+        KVM_SESSION_SURFACE_CREATE_WINDOW);
     emulator_session_state_note_window(&state, 1);
 
     /* Pause is a completed runtime fact.  It retains this graphics Window
        but keeps monitor current; Window close only changes presentation. */
     emulator_session_state_note_runtime(&state, EMULATOR_SESSION_MACHINE_PAUSED);
-    lib_test_assert(emulator_session_state_next_action(&state) == KVM_SURFACE_NONE);
+    lib_test_assert(emulator_session_state_next_action(&state) == KVM_SESSION_SURFACE_NONE);
     emulator_session_state_note_window_close(&state);
     lib_test_assert(emulator_session_state_take_action(&state) ==
-        KVM_SURFACE_DESTROY_WINDOW);
+        KVM_SESSION_SURFACE_DESTROY_WINDOW);
     emulator_session_state_note_window(&state, 0);
-    lib_test_assert(emulator_session_state_next_action(&state) == KVM_SURFACE_NONE);
+    lib_test_assert(emulator_session_state_next_action(&state) == KVM_SESSION_SURFACE_NONE);
 
     /* Stopped clears the previous route; a later running fact cannot inherit
        an old Window until runtime has supplied a new completed frame. */
     emulator_session_state_note_runtime(&state, EMULATOR_SESSION_MACHINE_STOPPED);
     emulator_session_state_note_runtime(&state, EMULATOR_SESSION_MACHINE_RUNNING);
-    lib_test_assert(emulator_session_state_next_action(&state) == KVM_SURFACE_NONE);
+    lib_test_assert(emulator_session_state_next_action(&state) == KVM_SESSION_SURFACE_NONE);
     emulator_session_state_note_frame(&state, 6u, 0);
     lib_test_assert(emulator_session_state_take_action(&state) ==
-        KVM_SURFACE_CREATE_CONSOLE);
+        KVM_SESSION_SURFACE_CREATE_CONSOLE);
     return 0;
 }

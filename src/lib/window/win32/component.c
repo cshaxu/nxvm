@@ -20,16 +20,16 @@ lib_bool lib_window_title(lib_window *context, const char *title)
         LIB_WINDOW_TITLE_CAPACITY) != 0 && lib_win32_set_window_text_w(window, wide);
 }
 
-#define WIN32_WINDOW_WAKE (LIB_WIN32_WM_APP + 1u)
-#define WIN32_WINDOW_MOTION (LIB_WIN32_WM_APP + 2u)
+#define LIB_WINDOW_WIN32_WAKE (LIB_WIN32_WM_APP + 1u)
+#define LIB_WINDOW_WIN32_MOTION (LIB_WIN32_WM_APP + 2u)
 
-static lib_window *win32_window_context(lib_win32_hwnd window)
+static lib_window *lib_window_win32_context(lib_win32_hwnd window)
 {
     return (lib_window *)
         lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWLP_USERDATA);
 }
 
-static lib_win32_hcursor win32_window_create_transparent_cursor(void)
+static lib_win32_hcursor lib_window_win32_create_transparent_cursor(void)
 {
     lib_u8 and_mask[32u * 4u];
     lib_u8 xor_mask[32u * 4u];
@@ -43,7 +43,7 @@ static lib_win32_hcursor win32_window_create_transparent_cursor(void)
         and_mask, xor_mask);
 }
 
-static void win32_window_set_client_cursor(
+static void lib_window_win32_set_client_cursor(
     const lib_window *context, lib_bool captured)
 {
     if (captured && context->transparent_cursor != LIB_NULL)
@@ -64,32 +64,32 @@ lib_bool lib_window_viewport(lib_window *context, lib_u32 *out_width,
     return LIB_TRUE;
 }
 
-static base_keyboard_result win32_window_transition(lib_window *context,
+static lib_base_keyboard_result lib_window_win32_transition(lib_window *context,
     lib_win32_wparam key, lib_win32_lparam lparam, lib_bool released)
 {
-    if (!context->callbacks->running(context->context)) return BASE_KEYBOARD_REJECTED;
-    base_keyboard_record record = {
-        BASE_KEYBOARD_TRANSITION, (lib_u16)((lparam >> 16) & 0xffu),
+    if (!context->callbacks->running(context->context)) return LIB_BASE_KEYBOARD_REJECTED;
+    lib_base_keyboard_record record = {
+        LIB_BASE_KEYBOARD_TRANSITION, (lib_u16)((lparam >> 16) & 0xffu),
         (lib_u16)key, 0u,
-        win32_window_keyboard_flags_from_lparam((lib_u64)lparam),
-        win32_window_modifiers_from_key_state(), !released, (lib_u16)lparam };
+        lib_window_win32_keyboard_flags_from_lparam((lib_u64)lparam),
+        lib_window_win32_modifiers_from_key_state(), !released, (lib_u16)lparam };
     return context->callbacks->key(context->context, &record);
 }
 
 lib_bool lib_window_post_motion(lib_window *context)
 {
-    return lib_win32_post_message_a(context->window, WIN32_WINDOW_MOTION, 0u, 0);
+    return lib_win32_post_message_a(context->window, LIB_WINDOW_WIN32_MOTION, 0u, 0);
 }
 
 lib_status lib_window_release(lib_window *context)
 {
-    return lib_win32_mouse_release(&context->mouse);
+    return lib_window_win32_mouse_release(&context->mouse);
 }
 
 lib_status lib_window_capture(lib_window *context)
 {
-    lib_status status = lib_win32_mouse_capture(&context->mouse, context->window);
-    if (status == LIB_STATUS_OK) win32_window_set_client_cursor(context, 1);
+    lib_status status = lib_window_win32_mouse_capture(&context->mouse, context->window);
+    if (status == LIB_STATUS_OK) lib_window_win32_set_client_cursor(context, 1);
     return status;
 }
 
@@ -110,8 +110,8 @@ lib_bool lib_window_focus(lib_window *context)
 lib_bool lib_window_timer(lib_window *context, lib_u32 interval)
 {
     lib_win32_hwnd window = context->window;
-    return interval ? lib_win32_set_timer(window, WIN32_WINDOW_CURSOR_TIMER, interval, LIB_NULL) != 0 :
-        lib_win32_kill_timer(window, WIN32_WINDOW_CURSOR_TIMER) != 0;
+    return interval ? lib_win32_set_timer(window, LIB_WINDOW_WIN32_CURSOR_TIMER, interval, LIB_NULL) != 0 :
+        lib_win32_kill_timer(window, LIB_WINDOW_WIN32_CURSOR_TIMER) != 0;
 }
 
 lib_status lib_window_notify(void *opaque)
@@ -123,19 +123,19 @@ lib_status lib_window_notify(void *opaque)
      * Unlike posted messages this does not consume the posted-message quota.
      * Same-thread delivery can reenter; the sole consumer below guards it. */
     if (lib_win32_send_notify_message_w(context->window,
-            WIN32_WINDOW_WAKE, 0, 0)) return LIB_STATUS_OK;
+            LIB_WINDOW_WIN32_WAKE, 0, 0)) return LIB_STATUS_OK;
     lib_win32_interlocked_exchange(&context->notification_pending, 0);
     return LIB_STATUS_IO_ERROR;
 }
 
-static void win32_window_update_clip(lib_window *context)
+static void lib_window_win32_update_clip(lib_window *context)
 {
     context->callbacks->signal(context->context, LIB_WINDOW_ORIGIN_CHANGED);
-    if (!lib_win32_mouse_refresh_bounds(&context->mouse))
+    if (!lib_window_win32_mouse_refresh_bounds(&context->mouse))
         context->callbacks->signal(context->context, LIB_WINDOW_CAPTURE_LOST);
 }
 
-static void win32_window_dispatch_wake(lib_win32_hwnd window, lib_window *context)
+static void lib_window_win32_dispatch_wake(lib_win32_hwnd window, lib_window *context)
 {
     context->notified = LIB_TRUE;
     if (context->consuming) return;
@@ -151,7 +151,7 @@ static void win32_window_dispatch_wake(lib_win32_hwnd window, lib_window *contex
     context->consuming = LIB_FALSE;
 }
 
-static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
+static lib_win32_lresult lib_window_win32_management(lib_win32_hwnd window,
     lib_window *context, lib_win32_uint message,
     lib_win32_wparam wparam, lib_win32_lparam lparam)
 {
@@ -167,7 +167,7 @@ static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
     case LIB_WIN32_WM_SIZE:
         lib_window_measure(context);
         context->callbacks->signal(context->context, LIB_WINDOW_RESIZE);
-        win32_window_update_clip(context);
+        lib_window_win32_update_clip(context);
         (void)lib_window_damage(context, LIB_NULL);
         return 0;
     case LIB_WIN32_WM_ENTERSIZEMOVE:
@@ -180,7 +180,7 @@ static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
         context->geometry.sizing = LIB_FALSE;
         return 0;
     case LIB_WIN32_WM_MOVE:
-        win32_window_update_clip(context);
+        lib_window_win32_update_clip(context);
         return 0;
     case LIB_WIN32_WM_NCLBUTTONDBLCLK:
         if (wparam == LIB_WIN32_HTCAPTION && context->callbacks->zoom(context->context, LIB_TRUE)) return 0;
@@ -190,7 +190,7 @@ static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
             context->callbacks->zoom(context->context, LIB_FALSE)) return 0;
         break;
     case LIB_WIN32_WM_SIZING:
-        if (!lib_win32_constrain_sizing(context, wparam, (lib_win32_rect *)lparam)) break;
+        if (!lib_window_win32_constrain_sizing(context, wparam, (lib_win32_rect *)lparam)) break;
         return LIB_WIN32_TRUE;
     case LIB_WIN32_WM_KILLFOCUS:
         context->callbacks->signal(context->context, LIB_WINDOW_FOCUS_LOST);
@@ -210,7 +210,7 @@ static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
     return lib_win32_def_window_proc_w(window, message, wparam, lparam);
 }
 
-static lib_win32_lresult win32_window_pointer(lib_win32_hwnd window,
+static lib_win32_lresult lib_window_win32_pointer(lib_win32_hwnd window,
     lib_window *context, lib_win32_uint message,
     lib_win32_wparam wparam, lib_win32_lparam lparam)
 {
@@ -256,7 +256,7 @@ static lib_win32_lresult win32_window_pointer(lib_win32_hwnd window,
     }
 }
 
-static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd window, lib_win32_uint message,
+static lib_win32_lresult LIB_WIN32_CALLBACK lib_window_win32_proc(lib_win32_hwnd window, lib_win32_uint message,
     lib_win32_wparam wparam, lib_win32_lparam lparam)
 {
     lib_window *context;
@@ -265,29 +265,29 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         lib_win32_createstructw *create = (lib_win32_createstructw *)lparam;
         lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWLP_USERDATA, (lib_win32_long_ptr)create->lpCreateParams);
         context = create->lpCreateParams;
-        if (win32_window_context(window) != context) return LIB_WIN32_FALSE;
+        if (lib_window_win32_context(window) != context) return LIB_WIN32_FALSE;
         context->window = window;
     } else {
-        context = win32_window_context(window);
+        context = lib_window_win32_context(window);
     }
     if (context == LIB_NULL) return lib_win32_def_window_proc_w(window, message, wparam, lparam);
     if (message >= LIB_WIN32_WM_LBUTTONDOWN && message <= LIB_WIN32_WM_MOUSEHWHEEL)
-        return win32_window_pointer(window, context, message, wparam, lparam);
+        return lib_window_win32_pointer(window, context, message, wparam, lparam);
     switch (message) {
     case LIB_WIN32_WM_TIMER:
-        if (wparam == WIN32_WINDOW_CURSOR_TIMER) {
+        if (wparam == LIB_WINDOW_WIN32_CURSOR_TIMER) {
             context->callbacks->signal(context->context, LIB_WINDOW_TIMER);
             return 0;
         }
         break;
-    case WIN32_WINDOW_WAKE:
-        win32_window_dispatch_wake(window, context);
+    case LIB_WINDOW_WIN32_WAKE:
+        lib_window_win32_dispatch_wake(window, context);
         return 0;
-    case WIN32_WINDOW_MOTION:
+    case LIB_WINDOW_WIN32_MOTION:
         context->callbacks->signal(context->context, LIB_WINDOW_FLUSH_MOTION);
         return 0;
     case LIB_WIN32_WM_PAINT:
-        win32_window_present(window, context);
+        lib_window_win32_present(window, context);
         return 0;
     case LIB_WIN32_WM_CAPTURECHANGED:
         context->callbacks->signal(context->context, LIB_WINDOW_CAPTURE_LOST);
@@ -296,7 +296,7 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         return 1;
     case LIB_WIN32_WM_KEYDOWN:
     case LIB_WIN32_WM_SYSKEYDOWN:
-        if (win32_window_transition(context, wparam, lparam, LIB_FALSE) == BASE_KEYBOARD_UNMAPPED) {
+        if (lib_window_win32_transition(context, wparam, lparam, LIB_FALSE) == LIB_BASE_KEYBOARD_UNMAPPED) {
             lib_win32_msg native = { 0 };
             native.hwnd = window; native.message = message;
             native.wParam = wparam; native.lParam = lparam;
@@ -307,19 +307,19 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         return 0;
     case LIB_WIN32_WM_KEYUP:
     case LIB_WIN32_WM_SYSKEYUP:
-        (void)win32_window_transition(context, wparam, lparam, LIB_TRUE);
+        (void)lib_window_win32_transition(context, wparam, lparam, LIB_TRUE);
         return 0;
     case LIB_WIN32_WM_CHAR:
     case LIB_WIN32_WM_SYSCHAR:
         if (context->callbacks->running(context->context)) {
-            base_keyboard_record record = {
-                BASE_KEYBOARD_CHARACTER, (lib_u16)((lparam >> 16) & 0xffu),
+            lib_base_keyboard_record record = {
+                LIB_BASE_KEYBOARD_CHARACTER, (lib_u16)((lparam >> 16) & 0xffu),
                 0u, (lib_u16)wparam, 0u, 0u, LIB_TRUE, (lib_u16)lparam };
             (void)context->callbacks->key(context->context, &record);
         }
         return 0;
     case LIB_WIN32_WM_INPUT:
-        if (context->mouse.captured && !lib_win32_mouse_move(&context->mouse, context, lparam))
+        if (context->mouse.captured && !lib_window_win32_mouse_move(&context->mouse, context, lparam))
             context->callbacks->signal(context->context, LIB_WINDOW_CAPTURE_LOST);
         /* Foreground raw input requires default processing for OS cleanup. */
         break;
@@ -328,25 +328,25 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         return 0;
     case LIB_WIN32_WM_SETCURSOR:
         if (lib_win32_loword(lparam) == LIB_WIN32_HTCLIENT) {
-            win32_window_set_client_cursor(context,
+            lib_window_win32_set_client_cursor(context,
                 context->mouse.captured);
             return LIB_WIN32_TRUE;
         }
         break;
     default:
-        return win32_window_management(window, context, message, wparam, lparam);
+        return lib_window_win32_management(window, context, message, wparam, lparam);
     }
     return lib_win32_def_window_proc_w(window, message, wparam, lparam);
 }
 
-static lib_status win32_window_destroy(lib_window *context)
+static lib_status lib_window_win32_destroy(lib_window *context)
 {
     lib_win32_hwnd window = context->window;
     lib_status status = LIB_STATUS_OK;
     if (window != LIB_NULL && lib_win32_is_window(window) && !lib_win32_destroy_window(window))
         status = LIB_STATUS_IO_ERROR;
-    if (win32_window_destroy_surface(&context->masks) != LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
-    if (win32_window_destroy_surface(&context->surface) != LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
+    if (lib_window_win32_destroy_surface(&context->masks) != LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
+    if (lib_window_win32_destroy_surface(&context->surface) != LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
     if (context->transparent_cursor != LIB_NULL) {
         if (lib_win32_destroy_cursor(context->transparent_cursor)) context->transparent_cursor = LIB_NULL;
         else status = LIB_STATUS_IO_ERROR;
@@ -354,17 +354,17 @@ static lib_status win32_window_destroy(lib_window *context)
     return status;
 }
 
-typedef struct win32_window_state {
+typedef struct lib_window_win32_state {
     lib_window context;
     lib_win32_handle worker;
     lib_win32_handle ready;
     lib_win32_handle stop;
     lib_status startup_status;
-} win32_window_state;
+} lib_window_win32_state;
 
-static lib_win32_dword LIB_WIN32_WINAPI win32_window_worker(void *opaque)
+static lib_win32_dword LIB_WIN32_WINAPI lib_window_win32_worker(void *opaque)
 {
-    win32_window_state *state = opaque;
+    lib_window_win32_state *state = opaque;
     lib_window *context = &state->context;
     lib_win32_wndclassw klass;
     lib_win32_msg message;
@@ -377,7 +377,7 @@ static lib_win32_dword LIB_WIN32_WINAPI win32_window_worker(void *opaque)
 
     lib_win32_zero_memory(&klass, sizeof(klass));
     klass.style = LIB_WIN32_CS_DBLCLKS;
-    klass.lpfnWndProc = win32_window_proc;
+    klass.lpfnWndProc = lib_window_win32_proc;
     klass.hInstance = lib_win32_get_module_handle_a(LIB_NULL);
     /* Client cursor selection is explicit in WM_SETCURSOR.  A class arrow
        would be restored by Windows (and, in practice, an RDP client) as the
@@ -398,21 +398,21 @@ static lib_win32_dword LIB_WIN32_WINAPI win32_window_worker(void *opaque)
             lib_win32_get_module_handle_a("user32.dll"), "GetDpiForWindow");
         context->get_dpi = dpi.call;
     }
-    win32_window_initial_bounds(context->callbacks, &initial_left, &initial_top, &initial_width,
+    lib_window_win32_initial_bounds(context->callbacks, &initial_left, &initial_top, &initial_width,
         &initial_height);
     window = lib_win32_create_window_ex_w(0, klass.lpszClassName, L"",
         LIB_WIN32_WS_OVERLAPPEDWINDOW, initial_left, initial_top,
         initial_width, initial_height,
         LIB_NULL, LIB_NULL, klass.hInstance, context);
     if (window == LIB_NULL) goto startup_failed;
-    context->transparent_cursor = win32_window_create_transparent_cursor();
+    context->transparent_cursor = lib_window_win32_create_transparent_cursor();
     state->startup_status = context->transparent_cursor ?
         context->callbacks->prepare(context->context, &activate) : LIB_STATUS_IO_ERROR;
     if (state->startup_status != LIB_STATUS_OK) {
-        (void)win32_window_destroy(context);
+        (void)lib_window_win32_destroy(context);
         goto startup_failed;
     }
-    lib_win32_send_message_a(window, WIN32_WINDOW_WAKE, 0, 0);
+    lib_win32_send_message_a(window, LIB_WINDOW_WIN32_WAKE, 0, 0);
     lib_win32_show_window(window, LIB_WIN32_SW_SHOWNA);
     lib_win32_update_window(window);
     if (activate) (void)lib_window_focus(context);
@@ -425,7 +425,7 @@ static lib_win32_dword LIB_WIN32_WINAPI win32_window_worker(void *opaque)
             1u, &state->stop, LIB_WIN32_FALSE,
             LIB_WIN32_INFINITE, LIB_WIN32_QS_ALLINPUT);
         if (wait == LIB_WIN32_WAIT_OBJECT_0) {
-            win32_window_dispatch_wake(window, context);
+            lib_window_win32_dispatch_wake(window, context);
             break;
         }
         if (wait == LIB_WIN32_WAIT_FAILED) {
@@ -442,7 +442,7 @@ static lib_win32_dword LIB_WIN32_WINAPI win32_window_worker(void *opaque)
     }
     if (!lib_win32_is_window(window)) context->callbacks->failure(context->context, LIB_STATUS_IO_ERROR);
     context->callbacks->signal(context->context, LIB_WINDOW_CAPTURE_LOST);
-    lib_status cleanup = win32_window_destroy(context);
+    lib_status cleanup = lib_window_win32_destroy(context);
     context->callbacks->retire(context->context, cleanup);
     return (lib_win32_dword)cleanup;
 
@@ -454,7 +454,7 @@ startup_failed:
 lib_status lib_window_start(const lib_window_callbacks *callbacks, void *context,
     lib_window **out_window)
 {
-    win32_window_state *state;
+    lib_window_win32_state *state;
     lib_status startup_status;
     lib_win32_handle completion[2];
     lib_win32_dword wait;
@@ -473,7 +473,7 @@ lib_status lib_window_start(const lib_window_callbacks *callbacks, void *context
         lib_release(state); return LIB_STATUS_IO_ERROR;
     }
     *out_window = &state->context;
-    state->worker = lib_win32_create_thread(LIB_NULL, 0u, win32_window_worker, state, 0u, LIB_NULL);
+    state->worker = lib_win32_create_thread(LIB_NULL, 0u, lib_window_win32_worker, state, 0u, LIB_NULL);
     if (state->worker == LIB_NULL) {
         *out_window = LIB_NULL;
         lib_win32_close_handle(state->ready);
@@ -495,7 +495,7 @@ lib_status lib_window_start(const lib_window_callbacks *callbacks, void *context
 
 lib_status lib_window_join(lib_window *window)
 {
-    win32_window_state *state = (win32_window_state *)window;
+    lib_window_win32_state *state = (lib_window_win32_state *)window;
     lib_win32_dword result = LIB_STATUS_OK;
     /* Destruction closes admission. This terminal wake exits the native
      * message wait even if the ordinary notification failed. */

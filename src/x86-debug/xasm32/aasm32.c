@@ -751,7 +751,6 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
     lib_bool flagend = LIB_FALSE;
     t_aasm_token token = TOKEN_NULL;
     t_aasm_scan_state state = STATE_START;
-    XASM32_TRACE_CALL_BEGIN("gettoken");
     tokimm8 = 0x00;
     tokimm16 = 0x0000;
     tokimm32 = 0x00000000;
@@ -759,7 +758,6 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
         tokptr = str;
     if (!tokptr)
     {
-        XASM32_TRACE_CALL_END;
         return token;
     }
     do
@@ -767,7 +765,6 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
         switch (state)
         {
         case STATE_START:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_START)");
             switch (tokch)
             {
             case '[':
@@ -886,7 +883,6 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_NUM1:
         case STATE_NUM2:
@@ -931,7 +927,6 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
             break;
         }
         case STATE_A:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_A)");
             switch (tokch)
             {
             case '0':
@@ -1012,10 +1007,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_B:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_B)");
             switch (tokch)
             {
             case '0':
@@ -1102,10 +1095,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_C:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_C)");
             switch (tokch)
             {
             case '0':
@@ -1192,10 +1183,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_D:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_D)");
             switch (tokch)
             {
             case '0':
@@ -1288,10 +1277,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_E:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_E)");
             switch (tokch)
             {
             case '0':
@@ -1366,10 +1353,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_F:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_F)");
             switch (tokch)
             {
             case '0':
@@ -1444,10 +1429,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_G:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_G)");
             switch (tokch)
             {
             case 's':
@@ -1458,10 +1441,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_N:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_N)");
             switch (tokch)
             {
             case 'e':
@@ -1472,10 +1453,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_P:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_P)");
             switch (tokch)
             {
             case 't':
@@ -1486,10 +1465,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_S:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_S)");
             switch (tokch)
             {
             case 'i':
@@ -1509,10 +1486,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_T:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_T)");
             switch (tokch)
             {
             case 'r':
@@ -1523,10 +1498,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_W:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_W)");
             switch (tokch)
             {
             case 'o':
@@ -1537,10 +1510,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_BY:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_BY)");
             switch (tokch)
             {
             case 't':
@@ -1551,10 +1522,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_CR:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_CR)");
             switch (tokch)
             {
             case '0':
@@ -1571,10 +1540,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_DR:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_DR)");
             switch (tokch)
             {
             case '0':
@@ -1600,10 +1567,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_DW:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_DW)");
             switch (tokch)
             {
             case 'o':
@@ -1614,10 +1579,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_EA:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_EA)");
             switch (tokch)
             {
             case 'x':
@@ -1629,10 +1592,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 take(TOKEN_IMM8);
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_EB:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_EB)");
             switch (tokch)
             {
             case 'p':
@@ -1647,10 +1608,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 take(TOKEN_IMM8);
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_EC:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_EC)");
             switch (tokch)
             {
             case 'x':
@@ -1662,10 +1621,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 take(TOKEN_IMM8);
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_ED:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_ED)");
             switch (tokch)
             {
             case 'i':
@@ -1680,10 +1637,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 take(TOKEN_IMM8);
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_ES:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_ES)");
             switch (tokch)
             {
             case 'i':
@@ -1697,10 +1652,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 take(TOKEN_ES);
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_FA:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_FA)");
             switch (tokch)
             {
             case '0':
@@ -1776,10 +1729,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 take(TOKEN_IMM8);
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_NE:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_NE)");
             switch (tokch)
             {
             case 'a':
@@ -1790,10 +1741,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_PT:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_PT)");
             switch (tokch)
             {
             case 'r':
@@ -1804,10 +1753,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_SH:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_SH)");
             switch (tokch)
             {
             case 'o':
@@ -1818,10 +1765,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_TR:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_TR)");
             switch (tokch)
             {
             case '6':
@@ -1835,10 +1780,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_WO:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_WO)");
             switch (tokch)
             {
             case 'r':
@@ -1849,10 +1792,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_BYT:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_BYT)");
             switch (tokch)
             {
             case 'e':
@@ -1863,10 +1804,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_DWO:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_DWO)");
             switch (tokch)
             {
             case 'r':
@@ -1877,10 +1816,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_NEA:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_NEA)");
             switch (tokch)
             {
             case 'r':
@@ -1891,10 +1828,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_SHO:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_SHO)");
             switch (tokch)
             {
             case 'r':
@@ -1905,10 +1840,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_WOR:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_WOR)");
             switch (tokch)
             {
             case 'd':
@@ -1919,10 +1852,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_DWOR:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_DWOR)");
             switch (tokch)
             {
             case 'd':
@@ -1933,10 +1864,8 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case STATE_SHOR:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_SHOR)");
             switch (tokch)
             {
             case 't':
@@ -1947,26 +1876,20 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
                 _sert_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         default:
-            XASM32_TRACE_BLOCK_BEGIN("state(default)");
             tokptr--;
             _sert_;
-            XASM32_TRACE_BLOCK_END;
             break;
         }
         tokptr++;
     } while (!flagend);
-    XASM32_TRACE_CALL_END;
     return token;
 }
 static void matchtoken(aasm32_context *aasmContext, t_aasm_token token)
 {
-    XASM32_TRACE_CALL_BEGIN("matchtoken");
     if (gettoken(aasmContext, LIB_NULL) != token)
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 
 /* assembly compiler: parser / grammar */
@@ -1977,7 +1900,6 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
     lib_u8 bx, bp, si, di, neg, al;
     lib_u8 eax, ecx, edx, ebx, esp, ebp, esi, edi;
     lib_u8 ieax, iecx, iedx, iebx, iebp, iesi, iedi;
-    XASM32_TRACE_CALL_BEGIN("parsearg_mem");
     lib_memory_set((void *)(&info), 0x00, sizeof(t_aasm_oprinfo));
     bx = bp = si = di = neg = al = 0;
     eax = ecx = edx = ebx = esp = ebp = esi = edi = 0;
@@ -1991,7 +1913,6 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
     _chrf(token = gettoken(aasmContext, LIB_NULL));
     if (token == TOKEN_COLON)
     {
-        XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_COLON");
         switch (oldtoken)
         {
         case TOKEN_ES:
@@ -2016,11 +1937,9 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
             _serf_;
             break;
         }
-        XASM32_TRACE_BLOCK_END;
     }
     else if (token == TOKEN_NULL || token == TOKEN_END)
     {
-        XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_NULL/TOKEN_END)");
         switch (oldtoken)
         {
         case TOKEN_ES:
@@ -2057,8 +1976,6 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
             _serf_;
             break;
         }
-        XASM32_TRACE_BLOCK_END;
-        XASM32_TRACE_CALL_END;
         return info;
     }
     else
@@ -2072,13 +1989,11 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
         case TOKEN_PLUS:
             break;
         case TOKEN_MINUS:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_MINUS)");
             _chrf(token = gettoken(aasmContext, LIB_NULL));
             neg = 1;
             switch (token)
             {
             case TOKEN_IMM8:
-                XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_IMM8)");
                 if (info.mod != MOD_M)
                     _serf_;
                 if (tokimm8 > 0x80)
@@ -2089,10 +2004,8 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                     info.disp8 = tokimm8;
                     info.mod = MOD_M_DISP8;
                 }
-                XASM32_TRACE_BLOCK_END;
                 break;
             case TOKEN_IMM16:
-                XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_IMM16)");
                 if (info.mod != MOD_M)
                     _serf_;
                 if (tokimm16 > 0xff80)
@@ -2103,10 +2016,8 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                     info.disp16 = tokimm16;
                     info.mod = MOD_M_DISP16;
                 }
-                XASM32_TRACE_BLOCK_END;
                 break;
             case TOKEN_IMM32:
-                XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_IMM32)");
                 if (info.mod != MOD_M)
                     _serf_;
                 if (tokimm32 > 0xffffff80)
@@ -2117,89 +2028,68 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                     info.disp32 = tokimm32;
                     info.mod = MOD_M_DISP32;
                 }
-                XASM32_TRACE_BLOCK_END;
                 break;
             default:
                 _serf_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_BX:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_BX)");
             if (bx)
                 _serf_;
             else
                 bx = 1;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_SI:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_SI)");
             if (si)
                 _serf_;
             else
                 si = 1;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_BP:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_BP)");
             if (bp)
                 _serf_;
             else
                 bp = 1;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_DI:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_DI)");
             if (di)
                 _serf_;
             else
                 di = 1;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_AL:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_AL)");
             if (al)
                 _serf_;
             else
                 al = 1;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_IMM8:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_IMM8)");
             if (info.mod != MOD_M)
                 _serf_;
             info.mod = MOD_M_DISP8;
             info.disp8 = tokimm8;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_IMM16:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_IMM16)");
             if (info.mod != MOD_M)
                 _serf_;
             info.mod = MOD_M_DISP16;
             info.disp16 = tokimm16;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_IMM32:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_IMM32)");
             if (info.mod != MOD_M)
                 _serf_;
             info.mod = MOD_M_DISP32;
             info.disp32 = tokimm32;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_EAX:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_EAX)");
             _chrf(token = gettoken(aasmContext, LIB_NULL));
             if (token == TOKEN_TIMES)
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_TIMES)");
                 if (ieax)
                     _serf_;
                 else
                 {
-                    XASM32_TRACE_BLOCK_BEGIN("!ieax");
                     ieax = 1;
                     _chrf(token = gettoken(aasmContext, LIB_NULL));
                     if (token != TOKEN_IMM8)
@@ -2210,13 +2100,10 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                         info.sib.index = R32_EAX;
                         _chrf(token = gettoken(aasmContext, LIB_NULL));
                     }
-                    XASM32_TRACE_BLOCK_END;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
             else
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_!TIMES)");
                 if (eax)
                     _serf_;
                 else
@@ -2224,22 +2111,17 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                     eax = 1;
                     info.sib.base = R32_EAX;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
-            XASM32_TRACE_BLOCK_END;
             continue;
             break;
         case TOKEN_ECX:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_ECX)");
             _chrf(token = gettoken(aasmContext, LIB_NULL));
             if (token == TOKEN_TIMES)
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_TIMES)");
                 if (iecx)
                     _serf_;
                 else
                 {
-                    XASM32_TRACE_BLOCK_BEGIN("!iecx");
                     iecx = 1;
                     _chrf(token = gettoken(aasmContext, LIB_NULL));
                     if (token != TOKEN_IMM8)
@@ -2250,13 +2132,10 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                         info.sib.index = R32_ECX;
                         _chrf(token = gettoken(aasmContext, LIB_NULL));
                     }
-                    XASM32_TRACE_BLOCK_END;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
             else
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(!TOKEN_TIMES)");
                 if (ecx)
                     _serf_;
                 else
@@ -2264,22 +2143,17 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                     ecx = 1;
                     info.sib.base = R32_ECX;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
-            XASM32_TRACE_BLOCK_END;
             continue;
             break;
         case TOKEN_EDX:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_EDX)");
             _chrf(token = gettoken(aasmContext, LIB_NULL));
             if (token == TOKEN_TIMES)
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_TIMES)");
                 if (iedx)
                     _serf_;
                 else
                 {
-                    XASM32_TRACE_BLOCK_BEGIN("!iedx");
                     iedx = 1;
                     _chrf(token = gettoken(aasmContext, LIB_NULL));
                     if (token != TOKEN_IMM8)
@@ -2290,13 +2164,10 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                         info.sib.index = R32_EDX;
                         _chrf(token = gettoken(aasmContext, LIB_NULL));
                     }
-                    XASM32_TRACE_BLOCK_END;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
             else
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(!TOKEN_TIMES)");
                 if (edx)
                     _serf_;
                 else
@@ -2304,22 +2175,17 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                     edx = 1;
                     info.sib.base = R32_EDX;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
-            XASM32_TRACE_BLOCK_END;
             continue;
             break;
         case TOKEN_EBX:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_EBX)");
             _chrf(token = gettoken(aasmContext, LIB_NULL));
             if (token == TOKEN_TIMES)
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_TIMES)");
                 if (iebx)
                     _serf_;
                 else
                 {
-                    XASM32_TRACE_BLOCK_BEGIN("!iebx");
                     iebx = 1;
                     _chrf(token = gettoken(aasmContext, LIB_NULL));
                     if (token != TOKEN_IMM8)
@@ -2330,13 +2196,10 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                         info.sib.index = R32_EBX;
                         _chrf(token = gettoken(aasmContext, LIB_NULL));
                     }
-                    XASM32_TRACE_BLOCK_END;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
             else
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(!TOKEN_TIMES)");
                 if (ebx)
                     _serf_;
                 else
@@ -2344,19 +2207,15 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                     ebx = 1;
                     info.sib.base = R32_EBX;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
-            XASM32_TRACE_BLOCK_END;
             continue;
             break;
         case TOKEN_ESP:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_ESP)");
             _chrf(token = gettoken(aasmContext, LIB_NULL));
             if (token == TOKEN_TIMES)
                 _serf_;
             else
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(!TOKEN_TIMES)");
                 if (esp)
                     _serf_;
                 else
@@ -2364,22 +2223,17 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                     esp = 1;
                     info.sib.base = R32_ESP;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
-            XASM32_TRACE_BLOCK_END;
             continue;
             break;
         case TOKEN_EBP:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_EBP)");
             _chrf(token = gettoken(aasmContext, LIB_NULL));
             if (token == TOKEN_TIMES)
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_TIMES)");
                 if (iebp)
                     _serf_;
                 else
                 {
-                    XASM32_TRACE_BLOCK_BEGIN("!iebp");
                     iebx = 1;
                     _chrf(token = gettoken(aasmContext, LIB_NULL));
                     if (token != TOKEN_IMM8)
@@ -2390,13 +2244,10 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                         info.sib.index = R32_EBP;
                         _chrf(token = gettoken(aasmContext, LIB_NULL));
                     }
-                    XASM32_TRACE_BLOCK_END;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
             else
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(!TOKEN_TIMES)");
                 if (ebp)
                     _serf_;
                 else
@@ -2404,22 +2255,17 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                     ebp = 1;
                     info.sib.base = R32_EBP;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
-            XASM32_TRACE_BLOCK_END;
             continue;
             break;
         case TOKEN_ESI:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_ESI)");
             _chrf(token = gettoken(aasmContext, LIB_NULL));
             if (token == TOKEN_TIMES)
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_TIMES)");
                 if (iesi)
                     _serf_;
                 else
                 {
-                    XASM32_TRACE_BLOCK_BEGIN("!iesi");
                     iesi = 1;
                     _chrf(token = gettoken(aasmContext, LIB_NULL));
                     if (token != TOKEN_IMM8)
@@ -2430,13 +2276,10 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                         info.sib.index = R32_ESI;
                         _chrf(token = gettoken(aasmContext, LIB_NULL));
                     }
-                    XASM32_TRACE_BLOCK_END;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
             else
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(!TOKEN_TIMES)");
                 if (esi)
                     _serf_;
                 else
@@ -2444,22 +2287,17 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                     esi = 1;
                     info.sib.base = R32_ESI;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
-            XASM32_TRACE_BLOCK_END;
             continue;
             break;
         case TOKEN_EDI:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_EDI)");
             _chrf(token = gettoken(aasmContext, LIB_NULL));
             if (token == TOKEN_TIMES)
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_TIMES)");
                 if (iedi)
                     _serf_;
                 else
                 {
-                    XASM32_TRACE_BLOCK_BEGIN("!iedi");
                     iedi = 1;
                     _chrf(token = gettoken(aasmContext, LIB_NULL));
                     if (token != TOKEN_IMM8)
@@ -2470,13 +2308,10 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                         info.sib.index = R32_EDI;
                         _chrf(token = gettoken(aasmContext, LIB_NULL));
                     }
-                    XASM32_TRACE_BLOCK_END;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
             else
             {
-                XASM32_TRACE_BLOCK_BEGIN("token(!TOKEN_TIMES)");
                 if (edi)
                     _serf_;
                 else
@@ -2484,9 +2319,7 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                     edi = 1;
                     info.sib.base = R32_EDI;
                 }
-                XASM32_TRACE_BLOCK_END;
             }
-            XASM32_TRACE_BLOCK_END;
             continue;
             break;
         default:
@@ -2501,7 +2334,6 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
 
     if (al)
     {
-        XASM32_TRACE_BLOCK_BEGIN("al");
         if (bp || si || di || eax || ecx || edx || esp || ebp || esi || edi ||
             ieax || iecx || iedx || iebx || iebp || iesi || iedi || info.mod != MOD_M)
             _serf_;
@@ -2515,26 +2347,21 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
         }
         else
             _serf_;
-        XASM32_TRACE_BLOCK_END;
     }
     else
     {
         if (bx || bp || si || di || info.mod == MOD_M_DISP16)
         {
-            XASM32_TRACE_BLOCK_BEGIN("16-bit Addressing");
             if (!bx && !si && !bp && !di)
             {
-                XASM32_TRACE_BLOCK_BEGIN("[DISP16]");
                 info.mem = MEM_BP;
                 if (info.mod == MOD_M_DISP16)
                     info.mod = MOD_M;
                 else
                     _serf_;
-                XASM32_TRACE_BLOCK_END;
             }
             else
             {
-                XASM32_TRACE_BLOCK_BEGIN("bx/bp/si/di");
                 if (bx && si && !bp && !di)
                     info.mem = MEM_BX_SI;
                 else if (bx && !si && !bp && di)
@@ -2560,17 +2387,13 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                     info.mem = MEM_DI;
                 else
                     _serf_;
-                XASM32_TRACE_BLOCK_END;
             }
-            XASM32_TRACE_BLOCK_END;
         }
         else if (eax || ecx || edx || ebx || esp || ebp || esi || edi ||
                  ieax || iecx || iedx || iebx || iebp || iesi || iedi || info.mod == MOD_M_DISP32)
         {
-            XASM32_TRACE_BLOCK_BEGIN("32-bit Addressing");
             if (!eax && !ecx && !edx && !ebx && !esp && !ebp && !esi && !edi)
             {
-                XASM32_TRACE_BLOCK_BEGIN("!base");
                 if (info.mod == MOD_M_DISP32)
                 {
                     info.mod = MOD_M;
@@ -2581,11 +2404,9 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                 }
                 else
                     _serf_;
-                XASM32_TRACE_BLOCK_END;
             }
             else
             {
-                XASM32_TRACE_BLOCK_BEGIN("base");
                 if (esp || ieax || iecx || iedx || iebx || iebp || iesi || iedi)
                 {
                     info.mem = MEM_SIB;
@@ -2606,9 +2427,7 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
                     info.mem = MEM_EDI;
                 else
                     _serf_;
-                XASM32_TRACE_BLOCK_END;
             }
-            XASM32_TRACE_BLOCK_END;
         }
         else
             _serf_;
@@ -2665,31 +2484,25 @@ static t_aasm_oprinfo parsearg_mem(aasm32_context *aasmContext, t_aasm_token tok
         break;
     }
     info.type = XASM32_OPERAND_M;
-    XASM32_TRACE_CALL_END;
     return info;
 }
 static t_aasm_oprinfo parsearg_imm(aasm32_context *aasmContext, t_aasm_token token)
 {
     t_aasm_oprinfo info;
-    XASM32_TRACE_CALL_BEGIN("parsearg_imm");
 
     lib_memory_set((void *)(&info), 0x00, sizeof(t_aasm_oprinfo));
 
     if (token == TOKEN_PLUS)
     {
-        XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_PLUS)");
         info.imms = 1;
         info.immn = 0;
         _chrf(token = gettoken(aasmContext, LIB_NULL));
-        XASM32_TRACE_BLOCK_END;
     }
     else if (token == TOKEN_MINUS)
     {
-        XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_MINUS)");
         info.imms = 1;
         info.immn = 1;
         _chrf(token = gettoken(aasmContext, LIB_NULL));
-        XASM32_TRACE_BLOCK_END;
     }
 
     if (token == TOKEN_IMM8)
@@ -2722,7 +2535,6 @@ static t_aasm_oprinfo parsearg_imm(aasm32_context *aasmContext, t_aasm_token tok
     _chrf(token = gettoken(aasmContext, LIB_NULL));
     if (token == TOKEN_COLON)
     {
-        XASM32_TRACE_BLOCK_BEGIN("token(!TOKEN_END)");
         if (info.imms)
             _serf_;
         if (info.type == XASM32_OPERAND_I16)
@@ -2746,23 +2558,19 @@ static t_aasm_oprinfo parsearg_imm(aasm32_context *aasmContext, t_aasm_token tok
         }
         else
             _serf_;
-        XASM32_TRACE_BLOCK_END;
     }
     else if (token != TOKEN_END)
         _serf_;
-    XASM32_TRACE_CALL_END;
     return info;
 }
 static t_aasm_oprinfo parsearg(aasm32_context *aasmContext, char *arg)
 {
     t_aasm_token token;
     t_aasm_oprinfo info;
-    XASM32_TRACE_CALL_BEGIN("parsearg");
     lib_memory_set((void *)(&info), 0x00, sizeof(t_aasm_oprinfo));
     if (!arg || !arg[0])
     {
         info.type = XASM32_OPERAND_NONE;
-        XASM32_TRACE_CALL_END;
         return info;
     }
     _chrf(token = gettoken(aasmContext, arg));
@@ -2773,33 +2581,27 @@ static t_aasm_oprinfo parsearg(aasm32_context *aasmContext, char *arg)
         info.type = XASM32_OPERAND_NONE;
         break;
     case TOKEN_BYTE:
-        XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_BYTE)");
         _chrf(token = gettoken(aasmContext, LIB_NULL));
         if (token == TOKEN_PTR)
             _chrf(token = gettoken(aasmContext, LIB_NULL));
         _chrf(info = parsearg_mem(aasmContext, token));
         info.type = XASM32_OPERAND_M8;
-        XASM32_TRACE_BLOCK_END;
         break;
     case TOKEN_WORD:
-        XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_WORD)");
         _chrf(token = gettoken(aasmContext, LIB_NULL));
         if (token == TOKEN_PTR)
             _chrf(token = gettoken(aasmContext, LIB_NULL));
         _chrf(info = parsearg_mem(aasmContext, token));
         info.type = XASM32_OPERAND_M16;
         info.ptr = PTR_NEAR;
-        XASM32_TRACE_BLOCK_END;
         break;
     case TOKEN_DWORD:
-        XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_DWORD)");
         _chrf(token = gettoken(aasmContext, LIB_NULL));
         if (token == TOKEN_PTR)
             _chrf(token = gettoken(aasmContext, LIB_NULL));
         _chrf(info = parsearg_mem(aasmContext, token));
         info.type = XASM32_OPERAND_M32;
         info.ptr = PTR_FAR;
-        XASM32_TRACE_BLOCK_END;
         break;
     case TOKEN_AL:
         info.type = XASM32_OPERAND_R8;
@@ -2943,16 +2745,13 @@ static t_aasm_oprinfo parsearg(aasm32_context *aasmContext, char *arg)
     case TOKEN_DS:
     case TOKEN_FS:
     case TOKEN_GS:
-        XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_SREGs)");
         _chrf(info = parsearg_mem(aasmContext, token));
-        XASM32_TRACE_BLOCK_END;
         break;
     case TOKEN_PLUS:
     case TOKEN_MINUS:
     case TOKEN_IMM8:
     case TOKEN_IMM16:
     case TOKEN_IMM32:
-        XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_IMMs)");
         _chrf(info = parsearg_imm(aasmContext, token));
         if (info.type == XASM32_OPERAND_I16_16)
             info.ptr = PTR_FAR;
@@ -2960,58 +2759,46 @@ static t_aasm_oprinfo parsearg(aasm32_context *aasmContext, char *arg)
             info.ptr = PTR_FAR;
         else
             info.ptr = PTR_NONE;
-        XASM32_TRACE_BLOCK_END;
         break;
     case TOKEN_SHORT:
-        XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_SHORT)");
         _chrf(token = gettoken(aasmContext, LIB_NULL));
         if (token == TOKEN_PTR)
             _chrf(token = gettoken(aasmContext, LIB_NULL));
         if (token == TOKEN_PLUS || token == TOKEN_MINUS)
         {
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_SIGNs)");
             _chrf(info = parsearg_imm(aasmContext, token));
             if (info.type != XASM32_OPERAND_I8)
                 _serf_;
-            XASM32_TRACE_BLOCK_END;
         }
         else
             _serf_;
         info.ptr = PTR_SHORT;
-        XASM32_TRACE_BLOCK_END;
         break;
     case TOKEN_NEAR:
-        XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_NEAR)");
         _chrf(token = gettoken(aasmContext, LIB_NULL));
         if (token == TOKEN_PTR)
             _chrf(token = gettoken(aasmContext, LIB_NULL));
         switch (token)
         {
         case TOKEN_WORD:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_WORD)");
             _chrf(token = gettoken(aasmContext, LIB_NULL));
             if (token == TOKEN_PTR)
                 _chrf(token = gettoken(aasmContext, LIB_NULL));
             _chrf(info = parsearg_mem(aasmContext, token));
             info.type = XASM32_OPERAND_M16;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_DWORD:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_DWORD)");
             _chrf(token = gettoken(aasmContext, LIB_NULL));
             if (token == TOKEN_PTR)
                 _chrf(token = gettoken(aasmContext, LIB_NULL));
             _chrf(info = parsearg_mem(aasmContext, token));
             info.type = XASM32_OPERAND_M32;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_PLUS:
         case TOKEN_MINUS:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_PLUS/TOKEN_MINUS)");
             _chrf(info = parsearg_imm(aasmContext, token));
             if (info.type != XASM32_OPERAND_I16 && info.type != XASM32_OPERAND_I32)
                 _serf_;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_ES:
         case TOKEN_CS:
@@ -3019,52 +2806,42 @@ static t_aasm_oprinfo parsearg(aasm32_context *aasmContext, char *arg)
         case TOKEN_DS:
         case TOKEN_FS:
         case TOKEN_GS:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_SREGs)");
             _chrf(info = parsearg_mem(aasmContext, token));
             if (info.type != XASM32_OPERAND_M)
                 _serf_;
-            XASM32_TRACE_BLOCK_END;
             break;
         default:
             _serf_;
             break;
         }
         info.ptr = PTR_NEAR;
-        XASM32_TRACE_BLOCK_END;
         break;
     case TOKEN_FAR:
-        XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_FAR)");
         _chrf(token = gettoken(aasmContext, LIB_NULL));
         if (token == TOKEN_PTR)
             _chrf(token = gettoken(aasmContext, LIB_NULL));
         switch (token)
         {
         case TOKEN_WORD:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_WORD)");
             _chrf(token = gettoken(aasmContext, LIB_NULL));
             if (token == TOKEN_PTR)
                 _chrf(token = gettoken(aasmContext, LIB_NULL));
             _chrf(info = parsearg_mem(aasmContext, token));
             info.type = XASM32_OPERAND_M16;
             info.ptr = PTR_FAR;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_DWORD:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_DWORD)");
             _chrf(token = gettoken(aasmContext, LIB_NULL));
             if (token == TOKEN_PTR)
                 _chrf(token = gettoken(aasmContext, LIB_NULL));
             _chrf(info = parsearg_mem(aasmContext, token));
             info.type = XASM32_OPERAND_M32;
             info.ptr = PTR_FAR;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_IMM16:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_IMM16)");
             _chrf(info = parsearg_imm(aasmContext, token));
             if (info.type != XASM32_OPERAND_I16_16 && info.type != XASM32_OPERAND_I16_32)
                 _serf_;
-            XASM32_TRACE_BLOCK_END;
             break;
         case TOKEN_ES:
         case TOKEN_CS:
@@ -3072,18 +2849,15 @@ static t_aasm_oprinfo parsearg(aasm32_context *aasmContext, char *arg)
         case TOKEN_DS:
         case TOKEN_FS:
         case TOKEN_GS:
-            XASM32_TRACE_BLOCK_BEGIN("token(TOKEN_SREGs)");
             _chrf(info = parsearg_mem(aasmContext, token));
             if (info.type != XASM32_OPERAND_M)
                 _serf_;
-            XASM32_TRACE_BLOCK_END;
             break;
         default:
             _serf_;
             break;
         }
         info.ptr = PTR_FAR;
-        XASM32_TRACE_BLOCK_END;
         break;
     case TOKEN_CR0:
         info.type = XASM32_OPERAND_CREG;
@@ -3133,7 +2907,6 @@ static t_aasm_oprinfo parsearg(aasm32_context *aasmContext, char *arg)
         _serf_;
         break;
     }
-    XASM32_TRACE_CALL_END;
     return info;
 }
 /* assembly compiler: code generator */
@@ -3157,28 +2930,21 @@ static void _c_setdword(aasm32_context *aasmContext, lib_u32 dword)
 }
 static void _c_imm8(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("_c_imm8");
     XASM32_TRACE_CHECK_RETURN(_c_setbyte(aasmContext, byte));
-    XASM32_TRACE_CALL_END;
 }
 static void _c_imm16(aasm32_context *aasmContext, lib_u16 word)
 {
-    XASM32_TRACE_CALL_BEGIN("_c_imm16");
     XASM32_TRACE_CHECK_RETURN(_c_setword(aasmContext, word));
-    XASM32_TRACE_CALL_END;
 }
 static void _c_imm32(aasm32_context *aasmContext, lib_u32 dword)
 {
-    XASM32_TRACE_CALL_BEGIN("_c_imm32");
     XASM32_TRACE_CHECK_RETURN(_c_setdword(aasmContext, dword));
-    XASM32_TRACE_CALL_END;
 }
 static void _c_modrm(aasm32_context *aasmContext, t_aasm_oprinfo rminfo, lib_u8 reg)
 {
     lib_u8 sibval;
     lib_u8 modrmval = (reg << 3);
 
-    XASM32_TRACE_CALL_BEGIN("_c_rminfo");
 
     switch (rminfo.mem)
     {
@@ -3190,7 +2956,6 @@ static void _c_modrm(aasm32_context *aasmContext, t_aasm_oprinfo rminfo, lib_u8 
     case MEM_DI:
     case MEM_BP:
     case MEM_BX:
-        XASM32_TRACE_BLOCK_BEGIN("16-bit Addressing");
         _SetAddressSize(2);
         switch (rminfo.mod)
         {
@@ -3220,7 +2985,6 @@ static void _c_modrm(aasm32_context *aasmContext, t_aasm_oprinfo rminfo, lib_u8 
             _c_setword(aasmContext, rminfo.disp16);
             break;
         case MOD_R:
-            XASM32_TRACE_BLOCK_BEGIN("mod(MOD_R)");
             modrmval |= (3 << 6);
             switch (rminfo.type)
             {
@@ -3240,13 +3004,11 @@ static void _c_modrm(aasm32_context *aasmContext, t_aasm_oprinfo rminfo, lib_u8 
                 _ser_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         default:
             _ser_;
             break;
         }
-        XASM32_TRACE_BLOCK_END;
         break;
     case MEM_EAX:
     case MEM_ECX:
@@ -3256,7 +3018,6 @@ static void _c_modrm(aasm32_context *aasmContext, t_aasm_oprinfo rminfo, lib_u8 
     case MEM_EBP:
     case MEM_ESI:
     case MEM_EDI:
-        XASM32_TRACE_BLOCK_BEGIN("32-bit Addressing");
         _SetAddressSize(4);
         switch (rminfo.mod)
         {
@@ -3385,7 +3146,6 @@ static void _c_modrm(aasm32_context *aasmContext, t_aasm_oprinfo rminfo, lib_u8 
             _c_setdword(aasmContext, rminfo.disp32);
             break;
         case MOD_R:
-            XASM32_TRACE_BLOCK_BEGIN("mod(MOD_R)");
             modrmval |= (3 << 6);
             switch (rminfo.type)
             {
@@ -3405,1265 +3165,929 @@ static void _c_modrm(aasm32_context *aasmContext, t_aasm_oprinfo rminfo, lib_u8 
                 _ser_;
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
             break;
         default:
             _ser_;
             break;
         }
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 
 /* concrete instructions */
 static void ADD_RM8_R8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("ADD_RM8_R8");
     _c_setbyte(aasmContext, 0x00);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void ADD_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("ADD_RM32_R32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x01);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void ADD_R8_RM8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("ADD_R8_RM8");
     _c_setbyte(aasmContext, 0x02);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void ADD_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("ADD_R32_RM32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x03);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void ADD_AL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("ADD_AL_I8");
     _c_setbyte(aasmContext, 0x04);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void ADD_EAX_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("ADD_EAX_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x05);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_ES(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_ES");
     _c_setbyte(aasmContext, 0x06);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_ES(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_ES");
     _c_setbyte(aasmContext, 0x07);
-    XASM32_TRACE_CALL_END;
 }
 static void OR_RM8_R8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("OR_RM8_R8");
     _c_setbyte(aasmContext, 0x08);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void OR_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("OR_RM32_R32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x09);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void OR_R8_RM8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("OR_R8_RM8");
     _c_setbyte(aasmContext, 0x0a);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void OR_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("OR_R32_RM32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x0b);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void OR_AL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("OR_AL_I8");
     _c_setbyte(aasmContext, 0x0c);
     _c_imm8(aasmContext, aopri2.imm8);
-    XASM32_TRACE_CALL_END;
 }
 static void OR_EAX_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("OR_EAX_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x0d);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_CS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_CS");
     _c_setbyte(aasmContext, 0x0e);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_CS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_CS");
     _c_setbyte(aasmContext, 0x0f);
-    XASM32_TRACE_CALL_END;
 }
 static void INS_0F(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_0F");
     _c_setbyte(aasmContext, 0x0f);
-    XASM32_TRACE_CALL_END;
 }
 static void ADC_RM8_R8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("ADC_RM8_R8");
     _c_setbyte(aasmContext, 0x10);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void ADC_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("ADC_RM32_R32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x11);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void ADC_R8_RM8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("ADC_R8_RM8");
     _c_setbyte(aasmContext, 0x12);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void ADC_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("ADC_R32_RM32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x13);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void ADC_AL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("ADC_AL_I8");
     _c_setbyte(aasmContext, 0x14);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void ADC_EAX_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("ADC_EAX_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x15);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_SS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_SS");
     _c_setbyte(aasmContext, 0x16);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_SS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_SS");
     _c_setbyte(aasmContext, 0x17);
-    XASM32_TRACE_CALL_END;
 }
 static void SBB_RM8_R8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("SBB_RM8_R8");
     _c_setbyte(aasmContext, 0x18);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void SBB_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("SBB_RM32_R32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x19);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void SBB_R8_RM8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("SBB_R8_RM8");
     _c_setbyte(aasmContext, 0x1a);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void SBB_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("SBB_R32_RM32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x1b);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void SBB_AL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("SBB_AL_I8");
     _c_setbyte(aasmContext, 0x1c);
     _c_imm8(aasmContext, aopri2.imm8);
-    XASM32_TRACE_CALL_END;
 }
 static void SBB_EAX_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("SBB_EAX_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x1d);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_DS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_DS");
     _c_setbyte(aasmContext, 0x1e);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_DS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_DS");
     _c_setbyte(aasmContext, 0x1f);
-    XASM32_TRACE_CALL_END;
 }
 static void AND_RM8_R8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("AND_RM8_R8");
     _c_setbyte(aasmContext, 0x20);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void AND_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("AND_RM32_R32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x21);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void AND_R8_RM8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("AND_R8_RM8");
     _c_setbyte(aasmContext, 0x22);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void AND_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("AND_R32_RM32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x23);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void AND_AL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("AND_AL_I8");
     _c_setbyte(aasmContext, 0x24);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void AND_EAX_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("AND_EAX_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x25);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void PREFIX_ES(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PREFIX_ES");
     if (ARG_NONE)
         aoprig.flages = LIB_TRUE;
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void DAA(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("DAA");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0x27);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SUB_RM8_R8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("SUB_RM8_R8");
     _c_setbyte(aasmContext, 0x28);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void SUB_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("SUB_RM32_R32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x29);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void SUB_R8_RM8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("SUB_R8_RM8");
     _c_setbyte(aasmContext, 0x2a);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void SUB_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("SUB_R32_RM32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x2b);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void SUB_AL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("SUB_AL_I8");
     _c_setbyte(aasmContext, 0x2c);
     _c_imm8(aasmContext, aopri2.imm8);
-    XASM32_TRACE_CALL_END;
 }
 static void SUB_EAX_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("SUB_EAX_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x2d);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void PREFIX_CS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PREFIX_CS");
     if (ARG_NONE)
         aoprig.flagcs = LIB_TRUE;
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void DAS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("DAS");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0x2f);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void XOR_RM8_R8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("XOR_RM8_R8");
     _c_setbyte(aasmContext, 0x30);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void XOR_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("XOR_RM32_R32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x31);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void XOR_R8_RM8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("XOR_R8_RM8");
     _c_setbyte(aasmContext, 0x32);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void XOR_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("XOR_R32_RM32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x33);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void XOR_AL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("XOR_AL_I8");
     _c_setbyte(aasmContext, 0x34);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void XOR_EAX_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("XOR_EAX_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x35);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void PREFIX_SS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PREFIX_SS");
     if (ARG_NONE)
         aoprig.flagss = LIB_TRUE;
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void AAA(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("AAA");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0x37);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void CMP_RM8_R8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("CMP_RM8_R8");
     _c_setbyte(aasmContext, 0x38);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void CMP_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("CMP_RM32_R32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x39);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void CMP_R8_RM8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("CMP_R8_RM8");
     _c_setbyte(aasmContext, 0x3a);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void CMP_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("CMP_R32_RM32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x3b);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void CMP_AL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("CMP_AL_I8");
     _c_setbyte(aasmContext, 0x3c);
     _c_imm8(aasmContext, aopri2.imm8);
-    XASM32_TRACE_CALL_END;
 }
 static void CMP_EAX_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("CMP_EAX_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x3d);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void PREFIX_DS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PREFIX_DS");
     if (ARG_NONE)
         aoprig.flagds = LIB_TRUE;
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void AAS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("AAS");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0x3f);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void INC_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INC_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x40);
-    XASM32_TRACE_CALL_END;
 }
 static void INC_ECX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INC_ECX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x41);
-    XASM32_TRACE_CALL_END;
 }
 static void INC_EDX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INC_EDX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x42);
-    XASM32_TRACE_CALL_END;
 }
 static void INC_EBX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INC_EBX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x43);
-    XASM32_TRACE_CALL_END;
 }
 static void INC_ESP(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INC_ESP");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x44);
-    XASM32_TRACE_CALL_END;
 }
 static void INC_EBP(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INC_EBP");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x45);
-    XASM32_TRACE_CALL_END;
 }
 static void INC_ESI(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INC_ESI");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x46);
-    XASM32_TRACE_CALL_END;
 }
 static void INC_EDI(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INC_EDI");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x47);
-    XASM32_TRACE_CALL_END;
 }
 static void DEC_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("DEC_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x48);
-    XASM32_TRACE_CALL_END;
 }
 static void DEC_ECX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("DEC_ECX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x49);
-    XASM32_TRACE_CALL_END;
 }
 static void DEC_EDX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("DEC_EDX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x4a);
-    XASM32_TRACE_CALL_END;
 }
 static void DEC_EBX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("DEC_EBX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x4b);
-    XASM32_TRACE_CALL_END;
 }
 static void DEC_ESP(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("DEC_ESP");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x4c);
-    XASM32_TRACE_CALL_END;
 }
 static void DEC_EBP(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("DEC_EBP");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x4d);
-    XASM32_TRACE_CALL_END;
 }
 static void DEC_ESI(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("DEC_ESI");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x4e);
-    XASM32_TRACE_CALL_END;
 }
 static void DEC_EDI(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("DEC_EDI");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x4f);
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x50);
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_ECX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_ECX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x51);
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_EDX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_EDX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x52);
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_EBX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_EBX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x53);
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_ESP(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_ESP");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x54);
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_EBP(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_EBP");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x55);
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_ESI(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_ESI");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x56);
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_EDI(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_EDI");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x57);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x58);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_ECX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_ECX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x59);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_EDX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_EDX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x5a);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_EBX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_EBX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x5b);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_ESP(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_ESP");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x5c);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_EBP(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_EBP");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x5d);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_ESI(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_ESI");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x5e);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_EDI(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_EDI");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x5f);
-    XASM32_TRACE_CALL_END;
 }
 static void PUSHA(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSHA");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x60);
-    XASM32_TRACE_CALL_END;
 }
 static void POPA(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("POPA");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x61);
-    XASM32_TRACE_CALL_END;
 }
 
 static void BOUND_R32_M32_32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("BOUND_R32_M32_32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x62);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void ARPL_RM16_R16(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("ARPL_RM16_R16");
     if (ARG_RM16_R16)
     {
-        XASM32_TRACE_BLOCK_BEGIN("ARG_RM16_R16");
         _c_setbyte(aasmContext, 0x63);
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg16));
-        XASM32_TRACE_BLOCK_END;
     }
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void PREFIX_FS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PREFIX_FS");
     if (ARG_NONE)
         aoprig.flagfs = LIB_TRUE;
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void PREFIX_GS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PREFIX_GS");
     if (ARG_NONE)
         aoprig.flaggs = LIB_TRUE;
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void PREFIX_OprSize(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PREFIX_OprSize");
     if (ARG_NONE)
         prefix_oprsizeg = 1;
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void PREFIX_AddrSize(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PREFIX_AddrSize");
     if (ARG_NONE)
         prefix_addrsizeg = 1;
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x68);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri1.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri1.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void IMUL_R32_RM32_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("IMUL_R32_RM32_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x69);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri3.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri3.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
     ;
 }
 static void PUSH_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_I8");
     _c_setbyte(aasmContext, 0x6a);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri1.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void IMUL_R32_RM32_I8(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("IMUL_R32_RM32_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x6b);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
         XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri3.imm8));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
         XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri3.imm8));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
     ;
 }
 static void INSB(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("INSB");
     _c_setbyte(aasmContext, 0x6c);
     rinfo = LIB_NULL;
     if (ARG_NONE)
@@ -4674,18 +4098,15 @@ static void INSB(aasm32_context *aasmContext)
         _SetAddressSize(4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void INSW(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INSW");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x6d);
     rinfo = LIB_NULL;
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         if (ARG_NONE)
             ;
         else if (ARG_ESDI16_DX)
@@ -4694,10 +4115,8 @@ static void INSW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         if (ARG_NONE)
             ;
         else if (ARG_ESDI32_DX)
@@ -4706,17 +4125,14 @@ static void INSW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void OUTSB(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("OUTSB");
     _c_setbyte(aasmContext, 0x6e);
     rinfo = &aopri1;
     if (rinfo->flagds)
@@ -4729,11 +4145,9 @@ static void OUTSB(aasm32_context *aasmContext)
         _SetAddressSize(4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void OUTSW(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("OUTSW");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x6f);
     rinfo = &aopri1;
@@ -4742,7 +4156,6 @@ static void OUTSW(aasm32_context *aasmContext, lib_u8 byte)
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         if (ARG_NONE)
             rinfo = LIB_NULL;
         else if (ARG_DX_DSSI16)
@@ -4751,10 +4164,8 @@ static void OUTSW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         if (ARG_NONE)
             rinfo = LIB_NULL;
         else if (ARG_DX_DSSI32)
@@ -4763,456 +4174,337 @@ static void OUTSW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void INS_80(aasm32_context *aasmContext, lib_u8 rid)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_80");
     _c_setbyte(aasmContext, 0x80);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void INS_81(aasm32_context *aasmContext, lib_u8 rid, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_81");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x81);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void INS_83(aasm32_context *aasmContext, lib_u8 rid, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_83");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x83);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void TEST_RM8_R8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("TEST_RM8_R8");
     _c_setbyte(aasmContext, 0x84);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void TEST_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("TEST_RM32_R32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x85);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void XCHG_RM8_R8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("XCHG_RM8_R8");
     _c_setbyte(aasmContext, 0x86);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void XCHG_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("XCHG_RM32_R32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x87);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_RM8_R8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_RM8_R8");
     _c_setbyte(aasmContext, 0x88);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_RM32_R32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x89);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_R8_RM8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_RM8_R8");
     _c_setbyte(aasmContext, 0x8a);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg8));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_R32_RM32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x8b);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_RM16_SREG(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_RM16_SREG");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x8c);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, aopri2.sreg));
-    XASM32_TRACE_CALL_END;
 }
 static void LEA_R32_M32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("LEA_R32_M32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x8d);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_SREG_RM16(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_SREG_RM16");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x8e);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.sreg));
-    XASM32_TRACE_CALL_END;
 }
 static void INS_8F(aasm32_context *aasmContext, lib_u8 rid, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_8F");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x8f);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
-    XASM32_TRACE_CALL_END;
 }
 static void NOP(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("NOP");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0x90);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void XCHG_EAX_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("XCHG_EAX_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x90);
-    XASM32_TRACE_CALL_END;
 }
 static void XCHG_ECX_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("XCHG_ECX_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x91);
-    XASM32_TRACE_CALL_END;
 }
 static void XCHG_EDX_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("XCHG_EDX_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x92);
-    XASM32_TRACE_CALL_END;
 }
 static void XCHG_EBX_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("XCHG_EBX_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x93);
-    XASM32_TRACE_CALL_END;
 }
 static void XCHG_ESP_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("XCHG_ESP_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x94);
-    XASM32_TRACE_CALL_END;
 }
 static void XCHG_EBP_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("XCHG_EBP_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x95);
-    XASM32_TRACE_CALL_END;
 }
 static void XCHG_ESI_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("XCHG_ESI_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x96);
-    XASM32_TRACE_CALL_END;
 }
 static void XCHG_EDI_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("XCHG_EDI_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x97);
-    XASM32_TRACE_CALL_END;
 }
 static void CBW(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("CBW");
     _SetOperandSize(byte);
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0x98);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void CWD(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("CWD");
     _SetOperandSize(byte);
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0x99);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void CALL_PTR16_32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("CALL_PTR16_32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x9a);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, (lib_u16)aopri1.reip));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, (lib_u32)aopri1.reip));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
     XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri1.rcs));
-    XASM32_TRACE_CALL_END;
 }
 static void WAIT(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("WAIT");
     _c_setbyte(aasmContext, 0x9b);
-    XASM32_TRACE_CALL_END;
 }
 static void PUSHF(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSHF");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x9c);
-    XASM32_TRACE_CALL_END;
 }
 static void POPF(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("POPF");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0x9d);
-    XASM32_TRACE_CALL_END;
 }
 static void SAHF(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("SAHF");
     _c_setbyte(aasmContext, 0x9e);
-    XASM32_TRACE_CALL_END;
 }
 static void LAHF(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("LAHF");
     _c_setbyte(aasmContext, 0x9f);
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_AL_MOFFS8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_AL_MOFFS8");
     _c_setbyte(aasmContext, 0xa0);
     if (aopri2.mem == MEM_BP)
     {
-        XASM32_TRACE_BLOCK_BEGIN("16-bit Addressing");
         _SetAddressSize(2);
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.disp16));
-        XASM32_TRACE_BLOCK_END;
     }
     else if (aopri2.mem == MEM_EBP)
     {
-        XASM32_TRACE_BLOCK_BEGIN("32-bit Addressing");
         _SetAddressSize(4);
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.disp32));
-        XASM32_TRACE_BLOCK_END;
     }
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_EAX_MOFFS32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_EAX_MOFFS32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xa1);
     if (aopri2.mem == MEM_BP)
     {
-        XASM32_TRACE_BLOCK_BEGIN("16-bit Addressing");
         _SetAddressSize(2);
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.disp16));
-        XASM32_TRACE_BLOCK_END;
     }
     else if (aopri2.mem == MEM_EBP)
     {
-        XASM32_TRACE_BLOCK_BEGIN("32-bit Addressing");
         _SetAddressSize(4);
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.disp32));
-        XASM32_TRACE_BLOCK_END;
     }
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_MOFFS8_AL(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_MOFFS8_AL");
     _c_setbyte(aasmContext, 0xa2);
     if (aopri1.mem == MEM_BP)
     {
-        XASM32_TRACE_BLOCK_BEGIN("16-bit Addressing");
         _SetAddressSize(2);
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri1.disp16));
-        XASM32_TRACE_BLOCK_END;
     }
     else if (aopri1.mem == MEM_EBP)
     {
-        XASM32_TRACE_BLOCK_BEGIN("32-bit Addressing");
         _SetAddressSize(4);
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri1.disp32));
-        XASM32_TRACE_BLOCK_END;
     }
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_MOFFS32_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_MOFFS32_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xa3);
     if (aopri1.mem == MEM_BP)
     {
-        XASM32_TRACE_BLOCK_BEGIN("16-bit Addressing");
         _SetAddressSize(2);
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri1.disp16));
-        XASM32_TRACE_BLOCK_END;
     }
     else if (aopri1.mem == MEM_EBP)
     {
-        XASM32_TRACE_BLOCK_BEGIN("32-bit Addressing");
         _SetAddressSize(4);
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri1.disp32));
-        XASM32_TRACE_BLOCK_END;
     }
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void MOVSB(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOVSB");
     _c_setbyte(aasmContext, 0xa4);
     rinfo = &aopri2;
     if (rinfo->flagds)
@@ -5225,11 +4517,9 @@ static void MOVSB(aasm32_context *aasmContext)
         _SetAddressSize(4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void MOVSW(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOVSW");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xa5);
     rinfo = &aopri2;
@@ -5238,7 +4528,6 @@ static void MOVSW(aasm32_context *aasmContext, lib_u8 byte)
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         if (ARG_NONE)
             rinfo = LIB_NULL;
         else if (ARG_ESDI16_DSSI16)
@@ -5247,10 +4536,8 @@ static void MOVSW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         if (ARG_NONE)
             rinfo = LIB_NULL;
         else if (ARG_ESDI32_DSSI32)
@@ -5259,17 +4546,14 @@ static void MOVSW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void CMPSB(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("CMPSB");
     _c_setbyte(aasmContext, 0xa6);
     rinfo = &aopri1;
     if (rinfo->flagds)
@@ -5282,11 +4566,9 @@ static void CMPSB(aasm32_context *aasmContext)
         _SetAddressSize(4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void CMPSW(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("CMPSW");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xa7);
     rinfo = &aopri1;
@@ -5295,7 +4577,6 @@ static void CMPSW(aasm32_context *aasmContext, lib_u8 byte)
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         if (ARG_NONE)
             rinfo = LIB_NULL;
         else if (ARG_DSSI16_ESDI16)
@@ -5304,10 +4585,8 @@ static void CMPSW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         if (ARG_NONE)
             rinfo = LIB_NULL;
         else if (ARG_DSSI32_ESDI32)
@@ -5316,47 +4595,36 @@ static void CMPSW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void TEST_AL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("TEST_AL_I8");
     _c_setbyte(aasmContext, 0xa8);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void TEST_EAX_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("TEST_EAX_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xa9);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void STOSB(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("STOSB");
     _c_setbyte(aasmContext, 0xaa);
     rinfo = LIB_NULL;
     if (ARG_NONE)
@@ -5367,18 +4635,15 @@ static void STOSB(aasm32_context *aasmContext)
         _SetAddressSize(4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void STOSW(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("STOSW");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xab);
     rinfo = LIB_NULL;
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         if (ARG_NONE)
             ;
         else if (ARG_ESDI16)
@@ -5387,10 +4652,8 @@ static void STOSW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         if (ARG_NONE)
             ;
         else if (ARG_ESDI32)
@@ -5399,17 +4662,14 @@ static void STOSW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void LODSB(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("LODSB");
     _c_setbyte(aasmContext, 0xac);
     rinfo = &aopri1;
     if (rinfo->flagds)
@@ -5422,11 +4682,9 @@ static void LODSB(aasm32_context *aasmContext)
         _SetAddressSize(4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LODSW(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("LODSW");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xad);
     rinfo = &aopri1;
@@ -5435,7 +4693,6 @@ static void LODSW(aasm32_context *aasmContext, lib_u8 byte)
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         if (ARG_NONE)
             rinfo = LIB_NULL;
         else if (ARG_DSSI16)
@@ -5444,10 +4701,8 @@ static void LODSW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         if (ARG_NONE)
             rinfo = LIB_NULL;
         else if (ARG_DSSI32)
@@ -5456,17 +4711,14 @@ static void LODSW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void SCASB(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("SCASB");
     _c_setbyte(aasmContext, 0xae);
     rinfo = LIB_NULL;
     if (ARG_NONE)
@@ -5477,18 +4729,15 @@ static void SCASB(aasm32_context *aasmContext)
         _SetAddressSize(4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SCASW(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("SCASW");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xaf);
     rinfo = LIB_NULL;
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         if (ARG_NONE)
             ;
         else if (ARG_ESDI16)
@@ -5497,10 +4746,8 @@ static void SCASW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         if (ARG_NONE)
             ;
         else if (ARG_ESDI32)
@@ -5509,493 +4756,362 @@ static void SCASW(aasm32_context *aasmContext, lib_u8 byte)
             _SetAddressSize(4);
         else
             _ser_;
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_AL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_AL_I8");
     _c_setbyte(aasmContext, 0xb0);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_CL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_CL_I8");
     _c_setbyte(aasmContext, 0xb1);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_DL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_DL_I8");
     _c_setbyte(aasmContext, 0xb2);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_BL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_BL_I8");
     _c_setbyte(aasmContext, 0xb3);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_AH_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_AH_I8");
     _c_setbyte(aasmContext, 0xb4);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_CH_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_CH_I8");
     _c_setbyte(aasmContext, 0xb5);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_DH_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_DH_I8");
     _c_setbyte(aasmContext, 0xb6);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_BH_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_BH_I8");
     _c_setbyte(aasmContext, 0xb7);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_EAX_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_EAX_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xb8);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_ECX_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_ECX_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xb9);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_EDX_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_EDX_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xba);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_EBX_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_EBX_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xbb);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_ESP_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_ESP_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xbc);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_EBP_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_EBP_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xbd);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_ESI_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_ESI_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xbe);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_EDI_I32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_EDI_I32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xbf);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void INS_C0(aasm32_context *aasmContext, lib_u8 rid)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_C0");
     _c_setbyte(aasmContext, 0xc0);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void INS_C1(aasm32_context *aasmContext, lib_u8 rid, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_C1");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xc1);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void RET_I16(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("RET_I16");
     _c_setbyte(aasmContext, 0xc2);
     XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri1.imm16));
-    XASM32_TRACE_CALL_END;
 }
 static void RET_(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("RET");
     _c_setbyte(aasmContext, 0xc3);
-    XASM32_TRACE_CALL_END;
 }
 static void LES_R32_M16_32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("LES_R32_M16_32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xc4);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void LDS_R32_M16_32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("LDS_R32_M16_32");
     _c_setbyte(aasmContext, 0xc5);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void INS_C6(aasm32_context *aasmContext, lib_u8 rid)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_C6");
     _c_setbyte(aasmContext, 0xc6);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void INS_C7(aasm32_context *aasmContext, lib_u8 rid, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_C7");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xc7);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void ENTER(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("ENTER");
     if (ARG_I16_I8)
     {
-        XASM32_TRACE_BLOCK_BEGIN("ARG_I16_I8");
         _c_setbyte(aasmContext, 0xc8);
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri1.imm16));
         XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-        XASM32_TRACE_BLOCK_END;
     }
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LEAVE(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("LEAVE");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0xc9);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void RETF_I16(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("RETF_I16");
     _c_setbyte(aasmContext, 0xca);
     XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri1.imm16));
-    XASM32_TRACE_CALL_END;
 }
 static void RETF_(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("RETF_");
     _c_setbyte(aasmContext, 0xcb);
-    XASM32_TRACE_CALL_END;
 }
 static void INT_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("INT_I8");
     _c_setbyte(aasmContext, 0xcd);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri1.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void INTO(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("INTO");
     _c_setbyte(aasmContext, 0xcd);
-    XASM32_TRACE_CALL_END;
 }
 static void IRET(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("IRET");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xcf);
-    XASM32_TRACE_CALL_END;
 }
 static void INS_D0(aasm32_context *aasmContext, lib_u8 rid)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_DO");
     _c_setbyte(aasmContext, 0xd0);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
-    XASM32_TRACE_CALL_END;
 }
 static void INS_D1(aasm32_context *aasmContext, lib_u8 rid, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_D1");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xd1);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
-    XASM32_TRACE_CALL_END;
 }
 static void INS_D2(aasm32_context *aasmContext, lib_u8 rid)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_D2");
     _c_setbyte(aasmContext, 0xd2);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
-    XASM32_TRACE_CALL_END;
 }
 static void INS_D3(aasm32_context *aasmContext, lib_u8 rid, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_D3");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xd3);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
-    XASM32_TRACE_CALL_END;
 }
 static void AAM(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("AAM");
     if (ARG_NONE)
     {
-        XASM32_TRACE_BLOCK_BEGIN("ARG_NONE");
         _c_setbyte(aasmContext, 0xd4);
         XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, 0x0a));
-        XASM32_TRACE_BLOCK_END;
     }
     else if (ARG_I8)
     {
-        XASM32_TRACE_BLOCK_BEGIN("ARG_I8");
         _c_setbyte(aasmContext, 0xd4);
         XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri1.imm8));
-        XASM32_TRACE_BLOCK_END;
     }
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void AAD(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("AAD");
     if (ARG_NONE)
     {
-        XASM32_TRACE_BLOCK_BEGIN("ARG_NONE");
         _c_setbyte(aasmContext, 0xd5);
         XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, 0x0a));
-        XASM32_TRACE_BLOCK_END;
     }
     else if (ARG_I8)
     {
-        XASM32_TRACE_BLOCK_BEGIN("ARG_I8");
         _c_setbyte(aasmContext, 0xd5);
         XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri1.imm8));
-        XASM32_TRACE_BLOCK_END;
     }
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void XLATB(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("XLATB");
     rinfo = &aopri1;
     if (rinfo->flagds)
         rinfo->flagds = LIB_FALSE;
@@ -6010,411 +5126,309 @@ static void XLATB(aasm32_context *aasmContext)
     }
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void IN_AL_I8(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("IN_AL_I8");
     _c_setbyte(aasmContext, 0xe4);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void IN_EAX_I8(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("IN_AL_I8");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xe5);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void OUT_I8_AL(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("OUT_I8_AL");
     _c_setbyte(aasmContext, 0xe6);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri1.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void OUT_I8_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
     (void)byte;
-    XASM32_TRACE_CALL_BEGIN("OUT_I8_EAX");
     _c_setbyte(aasmContext, 0xe7);
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri1.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void CALL_REL32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("CALL_REL32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xe8);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri1.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri1.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void JMP_REL32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("JMP_REL32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xe9);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri1.imm16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri1.imm32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void JMP_PTR16_32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("JMP_PTR16_32");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xea);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, (lib_u16)aopri1.reip));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, (lib_u32)aopri1.reip));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
     XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri1.rcs));
-    XASM32_TRACE_CALL_END;
 }
 static void IN_AL_DX(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("IN_AL_DX");
     _c_setbyte(aasmContext, 0xec);
-    XASM32_TRACE_CALL_END;
 }
 static void IN_EAX_DX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("IN_EAX_DX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xed);
-    XASM32_TRACE_CALL_END;
 }
 static void OUT_DX_AL(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("OUT_DX_AL");
     _c_setbyte(aasmContext, 0xee);
-    XASM32_TRACE_CALL_END;
 }
 static void OUT_DX_EAX(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("OUT_DX_EAX");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xef);
-    XASM32_TRACE_CALL_END;
 }
 static void PREFIX_LOCK(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PREFIX_LOCK");
     if (ARG_NONE)
         prefix_lock = 1;
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void PREFIX_REPNZ(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PREFIX_REPNZ");
     if (ARG_NONE)
         prefix_repnz = 1;
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void PREFIX_REPZ(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PREFIX_REPZ");
     if (ARG_NONE)
         prefix_repz = 1;
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void HLT(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("HLT");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0xf4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void CMC(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("CMC");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0xf5);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void INS_F6(aasm32_context *aasmContext, lib_u8 rid)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_F6");
     _c_setbyte(aasmContext, 0xf6);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
     if (!rid)
         XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void INS_F7(aasm32_context *aasmContext, lib_u8 rid, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_F7");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xf7);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
     if (!rid)
     {
-        XASM32_TRACE_BLOCK_BEGIN("!rid");
         switch (byte)
         {
         case 2:
-            XASM32_TRACE_BLOCK_BEGIN("byte(2)");
             XASM32_TRACE_CHECK_RETURN(_c_imm16(aasmContext, aopri2.imm16));
-            XASM32_TRACE_BLOCK_END;
             break;
         case 4:
-            XASM32_TRACE_BLOCK_BEGIN("byte(4)");
             XASM32_TRACE_CHECK_RETURN(_c_imm32(aasmContext, aopri2.imm32));
-            XASM32_TRACE_BLOCK_END;
             break;
         default:
             _ser_;
             break;
         }
-        XASM32_TRACE_BLOCK_END;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void CLC(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("CLC");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0xf8);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void STC(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("STC");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0xf9);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void CLI(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("CLI");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0xfa);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void STI(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("STI");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0xfb);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void CLD(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("CLD");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0xfc);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void STD(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("STD");
     if (ARG_NONE)
         _c_setbyte(aasmContext, 0xfd);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void INS_FE(aasm32_context *aasmContext, lib_u8 rid)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_FE");
     _c_setbyte(aasmContext, 0xfe);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
-    XASM32_TRACE_CALL_END;
 }
 static void INS_FF(aasm32_context *aasmContext, lib_u8 rid, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_FF");
     _SetOperandSize(byte);
     _c_setbyte(aasmContext, 0xff);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
-    XASM32_TRACE_CALL_END;
 }
 /* concrete extended instructions */
 static void INS_0F_00(aasm32_context *aasmContext, lib_u8 rid, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_0F_00");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0x00);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
-    XASM32_TRACE_CALL_END;
 }
 static void INS_0F_01(aasm32_context *aasmContext, lib_u8 rid, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_0F_01");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0x01);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
-    XASM32_TRACE_CALL_END;
 }
 static void LAR_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("LAR_R32_RM32");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0x02);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void LSL_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("LSL_R32_RM32");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0x03);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void CLTS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("CLTS");
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0x06);
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_R32_CR(aasm32_context *aasmContext, lib_u8 crid)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_R32_CR");
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0x20);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, crid));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_R32_DR(aasm32_context *aasmContext, lib_u8 drid)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_R32_DR");
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0x21);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, drid));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_CR_R32(aasm32_context *aasmContext, lib_u8 crid)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_CR_R32");
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0x22);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, crid));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_DR_R32(aasm32_context *aasmContext, lib_u8 drid)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_DR_R32");
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0x23);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, drid));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_R32_TR(aasm32_context *aasmContext, lib_u8 trid)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_R32_TR");
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0x24);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, trid));
-    XASM32_TRACE_CALL_END;
 }
 static void MOV_TR_R32(aasm32_context *aasmContext, lib_u8 trid)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV_TR_R32");
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0x26);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, trid));
-    XASM32_TRACE_CALL_END;
 }
 static void SETCC_RM8(aasm32_context *aasmContext, lib_u8 opcode)
 {
-    XASM32_TRACE_CALL_BEGIN("SETCC_RM8");
     if (ARG_RM8)
     {
         INS_0F(aasmContext);
@@ -6423,25 +5437,19 @@ static void SETCC_RM8(aasm32_context *aasmContext, lib_u8 opcode)
     }
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_FS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_FS");
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xa0);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_FS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_FS");
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xa1);
-    XASM32_TRACE_CALL_END;
 }
 static void BT_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("BT_RM32_R32");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xa3);
@@ -6457,11 +5465,9 @@ static void BT_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void SHLD_RM32_R32_I8(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("SHLD_RM32_R32_I8");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xa4);
@@ -6478,11 +5484,9 @@ static void SHLD_RM32_R32_I8(aasm32_context *aasmContext, lib_u8 byte)
         break;
     }
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri3.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void SHLD_RM32_R32_CL(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("SHLD_RM32_R32_CL");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xa5);
@@ -6498,25 +5502,19 @@ static void SHLD_RM32_R32_CL(aasm32_context *aasmContext, lib_u8 byte)
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void PUSH_GS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH_GS");
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xa8);
-    XASM32_TRACE_CALL_END;
 }
 static void POP_GS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("POP_GS");
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xa9);
-    XASM32_TRACE_CALL_END;
 }
 static void BTS_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("BTS_RM32_R32");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xab);
@@ -6532,11 +5530,9 @@ static void BTS_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void SHRD_RM32_R32_I8(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("SHRD_RM32_R32_I8");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xac);
@@ -6553,11 +5549,9 @@ static void SHRD_RM32_R32_I8(aasm32_context *aasmContext, lib_u8 byte)
         break;
     }
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri3.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void SHRD_RM32_R32_CL(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("SHRD_RM32_R32_CL");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xad);
@@ -6573,11 +5567,9 @@ static void SHRD_RM32_R32_CL(aasm32_context *aasmContext, lib_u8 byte)
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void IMUL_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("IMUL_R32_RM32");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xab);
@@ -6593,35 +5585,27 @@ static void IMUL_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void LSS_R32_M16_32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("LSS_R32_M16_32");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xb2);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void BTR_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("BTR_RM32_R32");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xb3);
@@ -6637,101 +5621,77 @@ static void BTR_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void LFS_R32_M16_32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("LFS_R32_M16_32");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xb4);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void LGS_R32_M16_32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("LGS_R32_M16_32");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xb5);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOVZX_R32_RM8(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOVZX_R32_RM8");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xb6);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOVZX_R32_RM16(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOVZX_R32_RM16");
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xb7);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-    XASM32_TRACE_CALL_END;
 }
 static void INS_0F_BA(aasm32_context *aasmContext, lib_u8 rid, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("INS_0F_BA");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xba);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri1, rid));
     XASM32_TRACE_CHECK_RETURN(_c_imm8(aasmContext, aopri2.imm8));
-    XASM32_TRACE_CALL_END;
 }
 static void BTC_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("BTC_RM32_R32");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xbb);
@@ -6747,93 +5707,71 @@ static void BTC_RM32_R32(aasm32_context *aasmContext, lib_u8 byte)
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void BSF_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("BSF_R32_RM32");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xbc);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void BSR_R32_RM32(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("BSR_R32_RM32");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xbd);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOVSX_R32_RM8(aasm32_context *aasmContext, lib_u8 byte)
 {
-    XASM32_TRACE_CALL_BEGIN("MOVSX_R32_RM8");
     _SetOperandSize(byte);
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xbe);
     switch (byte)
     {
     case 2:
-        XASM32_TRACE_BLOCK_BEGIN("byte(2)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg16));
-        XASM32_TRACE_BLOCK_END;
         break;
     case 4:
-        XASM32_TRACE_BLOCK_BEGIN("byte(4)");
         XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-        XASM32_TRACE_BLOCK_END;
         break;
     default:
         _ser_;
         break;
     }
-    XASM32_TRACE_CALL_END;
 }
 static void MOVSX_R32_RM16(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOVSX_R32_RM16");
     INS_0F(aasmContext);
     _c_setbyte(aasmContext, 0xbf);
     XASM32_TRACE_CHECK_RETURN(_c_modrm(aasmContext, aopri2, aopri1.reg32));
-    XASM32_TRACE_CALL_END;
 }
 
 /* abstract instructions */
 static void PUSH(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("PUSH");
     if (ARG_ES)
         PUSH_ES(aasmContext);
     else if (ARG_CS)
@@ -6890,11 +5828,9 @@ static void PUSH(aasm32_context *aasmContext)
         PUSH_I32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void POP(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("POP");
     if (ARG_ES)
         POP_ES(aasmContext);
     else if (ARG_CS)
@@ -6945,12 +5881,10 @@ static void POP(aasm32_context *aasmContext)
         INS_8F(aasmContext, 0x00, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void ADD(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x00;
-    XASM32_TRACE_CALL_BEGIN("ADD");
     if (ARG_AL_I8)
         ADD_AL_I8(aasmContext);
     else if (ARG_AX_I16)
@@ -7017,12 +5951,10 @@ static void ADD(aasm32_context *aasmContext)
         ADD_RM32_R32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void OR(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x01;
-    XASM32_TRACE_CALL_BEGIN("OR");
     if (ARG_AL_I8)
         OR_AL_I8(aasmContext);
     else if (ARG_AX_I16)
@@ -7089,12 +6021,10 @@ static void OR(aasm32_context *aasmContext)
         OR_RM32_R32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void ADC(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x02;
-    XASM32_TRACE_CALL_BEGIN("ADC");
     if (ARG_AL_I8)
         ADC_AL_I8(aasmContext);
     else if (ARG_AX_I16)
@@ -7161,12 +6091,10 @@ static void ADC(aasm32_context *aasmContext)
         ADC_RM32_R32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SBB(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x03;
-    XASM32_TRACE_CALL_BEGIN("SBB");
     if (ARG_AL_I8)
         SBB_AL_I8(aasmContext);
     else if (ARG_AX_I16)
@@ -7233,12 +6161,10 @@ static void SBB(aasm32_context *aasmContext)
         SBB_RM32_R32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void AND(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x04;
-    XASM32_TRACE_CALL_BEGIN("AND");
     if (ARG_AL_I8)
         AND_AL_I8(aasmContext);
     else if (ARG_AX_I16)
@@ -7305,12 +6231,10 @@ static void AND(aasm32_context *aasmContext)
         AND_RM32_R32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SUB(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x05;
-    XASM32_TRACE_CALL_BEGIN("SUB");
     if (ARG_AL_I8)
         SUB_AL_I8(aasmContext);
     else if (ARG_AX_I16)
@@ -7377,12 +6301,10 @@ static void SUB(aasm32_context *aasmContext)
         SUB_RM32_R32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void XOR(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x06;
-    XASM32_TRACE_CALL_BEGIN("XOR");
     if (ARG_AL_I8)
         XOR_AL_I8(aasmContext);
     else if (ARG_AX_I16)
@@ -7449,12 +6371,10 @@ static void XOR(aasm32_context *aasmContext)
         XOR_RM32_R32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void CMP(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x07;
-    XASM32_TRACE_CALL_BEGIN("CMP");
     if (ARG_AL_I8)
         CMP_AL_I8(aasmContext);
     else if (ARG_AX_I16)
@@ -7521,11 +6441,9 @@ static void CMP(aasm32_context *aasmContext)
         CMP_RM32_R32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void INC(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("INC");
     if (ARG_AX)
         INC_EAX(aasmContext, 2);
     else if (ARG_CX)
@@ -7566,11 +6484,9 @@ static void INC(aasm32_context *aasmContext)
         INS_FF(aasmContext, 0x00, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void DEC(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("DEC");
     if (ARG_AX)
         DEC_EAX(aasmContext, 2);
     else if (ARG_CX)
@@ -7611,22 +6527,18 @@ static void DEC(aasm32_context *aasmContext)
         INS_FF(aasmContext, 0x01, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void BOUND(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("BOUND");
     if (ARG_R16_M16)
         BOUND_R32_M32_32(aasmContext, 2);
     else if (ARG_R32_M32)
         BOUND_R32_M32_32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void IMUL(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("IMUL");
     if (ARG_RM8s)
         INS_F6(aasmContext, 0x05);
     else if (ARG_RM16s)
@@ -7647,11 +6559,9 @@ static void IMUL(aasm32_context *aasmContext)
         IMUL_R32_RM32_I32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void INS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("INS");
     if (ARG_ESDI8s_DX || ARG_ESEDI8s_DX)
         INSB(aasmContext);
     else if (ARG_ESDI16s_DX || ARG_ESEDI16s_DX)
@@ -7660,11 +6570,9 @@ static void INS(aasm32_context *aasmContext)
         INSW(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void OUTS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("OUTS");
     if (ARG_DX_DSSI8s || ARG_DX_DSESI8s)
         OUTSB(aasmContext);
     else if (ARG_DX_DSSI16s || ARG_DX_DSESI16s)
@@ -7673,11 +6581,9 @@ static void OUTS(aasm32_context *aasmContext)
         OUTSW(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void JCC_REL(aasm32_context *aasmContext, lib_u8 opcode)
 {
-    XASM32_TRACE_CALL_BEGIN("JCC_REL");
     if (ARG_PNONE_I8s || ARG_SHORT_I8s)
     {
         _c_setbyte(aasmContext, opcode);
@@ -7699,11 +6605,9 @@ static void JCC_REL(aasm32_context *aasmContext, lib_u8 opcode)
     }
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void TEST(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("TEST");
     if (ARG_AL_I8)
         TEST_AL_I8(aasmContext);
     else if (ARG_AX_I16)
@@ -7724,11 +6628,9 @@ static void TEST(aasm32_context *aasmContext)
         INS_F7(aasmContext, 0x00, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void XCHG(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("XCHG");
     if (ARG_AX_AX)
         XCHG_EAX_EAX(aasmContext, 2);
     else if (ARG_CX_AX)
@@ -7769,11 +6671,9 @@ static void XCHG(aasm32_context *aasmContext)
         XCHG_RM32_R32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void MOV(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOV");
     if (ARG_AL_I8)
         MOV_AL_I8(aasmContext);
     else if (ARG_CL_I8)
@@ -7906,22 +6806,18 @@ static void MOV(aasm32_context *aasmContext)
         MOV_TR_R32(aasmContext, 7);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LEA(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("LEA");
     if (ARG_R16_M16)
         LEA_R32_M32(aasmContext, 2);
     else if (ARG_R32_M32)
         LEA_R32_M32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void CALL(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("CALL");
     if (ARG_FAR_I16_16)
         CALL_PTR16_32(aasmContext, 2);
     else if (ARG_FAR_I16_32)
@@ -7940,11 +6836,9 @@ static void CALL(aasm32_context *aasmContext)
         INS_FF(aasmContext, 0x03, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void MOVS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOVS");
     if (ARG_ESDI8s_DSSI8s || ARG_ESEDI8s_DSESI8s)
         MOVSB(aasmContext);
     else if (ARG_ESDI16s_DSSI16s || ARG_ESEDI16s_DSESI16s)
@@ -7953,11 +6847,9 @@ static void MOVS(aasm32_context *aasmContext)
         MOVSW(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void CMPS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("CMPS");
     if (ARG_DSSI8s_ESDI8s || ARG_DSESI8s_ESEDI8s)
         CMPSB(aasmContext);
     else if (ARG_DSSI16s_ESDI16s || ARG_DSESI16s_ESEDI16s)
@@ -7966,11 +6858,9 @@ static void CMPS(aasm32_context *aasmContext)
         CMPSW(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void STOS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("STOS");
     if (ARG_ESDI8s || ARG_ESEDI8s)
         STOSB(aasmContext);
     else if (ARG_ESDI16s || ARG_ESEDI16s)
@@ -7979,11 +6869,9 @@ static void STOS(aasm32_context *aasmContext)
         STOSW(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LODS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("LODS");
     if (ARG_DSSI8s || ARG_DSESI8s)
         LODSB(aasmContext);
     else if (ARG_DSSI16s || ARG_DSESI16s)
@@ -7992,11 +6880,9 @@ static void LODS(aasm32_context *aasmContext)
         LODSW(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SCAS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("SCAS");
     if (ARG_ESDI8s || ARG_ESEDI8s)
         SCASB(aasmContext);
     else if (ARG_ESDI16s || ARG_ESEDI16s)
@@ -8005,74 +6891,60 @@ static void SCAS(aasm32_context *aasmContext)
         SCASW(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void RET(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("RET");
     if (ARG_I16u)
         RET_I16(aasmContext);
     else if (ARG_NONE)
         RET_(aasmContext);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LES(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("LES");
     if (ARG_R16_M16)
         LES_R32_M16_32(aasmContext, 2);
     else if (ARG_R32_M32)
         LES_R32_M16_32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LDS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("LDS");
     if (ARG_R16_M16)
         LDS_R32_M16_32(aasmContext, 2);
     else if (ARG_R32_M32)
         LDS_R32_M16_32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void RETF(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("RETF");
     if (ARG_I16u)
         RETF_I16(aasmContext);
     else if (ARG_NONE)
         RETF_(aasmContext);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void INT(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("INT");
     if (ARG_I8)
         INT_I8(aasmContext);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void XLAT(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("XLAT");
     if (ARG_DSBXAL8 || ARG_DSEBXAL8)
         XLATB(aasmContext);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void ROL(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x00;
-    XASM32_TRACE_CALL_BEGIN("ROL");
     if (ARG_RM8_I8 && aopri2.imm8 == 1)
         INS_D0(aasmContext, rid);
     else if (ARG_RM16_I8 && aopri2.imm8 == 1)
@@ -8093,12 +6965,10 @@ static void ROL(aasm32_context *aasmContext)
         INS_C1(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void ROR(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x01;
-    XASM32_TRACE_CALL_BEGIN("ROR");
     if (ARG_RM8_I8 && aopri2.imm8 == 1)
         INS_D0(aasmContext, rid);
     else if (ARG_RM16_I8 && aopri2.imm8 == 1)
@@ -8119,12 +6989,10 @@ static void ROR(aasm32_context *aasmContext)
         INS_C1(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void RCL(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x02;
-    XASM32_TRACE_CALL_BEGIN("RCL");
     if (ARG_RM8_I8 && aopri2.imm8 == 1)
         INS_D0(aasmContext, rid);
     else if (ARG_RM16_I8 && aopri2.imm8 == 1)
@@ -8145,12 +7013,10 @@ static void RCL(aasm32_context *aasmContext)
         INS_C1(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void RCR(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x03;
-    XASM32_TRACE_CALL_BEGIN("IN");
     if (ARG_RM8_I8 && aopri2.imm8 == 1)
         INS_D0(aasmContext, rid);
     else if (ARG_RM16_I8 && aopri2.imm8 == 1)
@@ -8171,12 +7037,10 @@ static void RCR(aasm32_context *aasmContext)
         INS_C1(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SHL(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x04;
-    XASM32_TRACE_CALL_BEGIN("SHL");
     if (ARG_RM8_I8 && aopri2.imm8 == 1)
         INS_D0(aasmContext, rid);
     else if (ARG_RM16_I8 && aopri2.imm8 == 1)
@@ -8197,12 +7061,10 @@ static void SHL(aasm32_context *aasmContext)
         INS_C1(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SHR(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x05;
-    XASM32_TRACE_CALL_BEGIN("SHR");
     if (ARG_RM8_I8 && aopri2.imm8 == 1)
         INS_D0(aasmContext, rid);
     else if (ARG_RM16_I8 && aopri2.imm8 == 1)
@@ -8223,12 +7085,10 @@ static void SHR(aasm32_context *aasmContext)
         INS_C1(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SAL(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x04;
-    XASM32_TRACE_CALL_BEGIN("SAL");
     if (ARG_RM8_I8 && aopri2.imm8 == 1)
         INS_D0(aasmContext, rid);
     else if (ARG_RM16_I8 && aopri2.imm8 == 1)
@@ -8249,12 +7109,10 @@ static void SAL(aasm32_context *aasmContext)
         INS_C1(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SAR(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x07;
-    XASM32_TRACE_CALL_BEGIN("SAR");
     if (ARG_RM8_I8 && aopri2.imm8 == 1)
         INS_D0(aasmContext, rid);
     else if (ARG_RM16_I8 && aopri2.imm8 == 1)
@@ -8275,11 +7133,9 @@ static void SAR(aasm32_context *aasmContext)
         INS_C1(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void IN(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("IN");
     if (ARG_AL_I8u)
         IN_AL_I8(aasmContext);
     else if (ARG_AX_I8u)
@@ -8294,11 +7150,9 @@ static void IN(aasm32_context *aasmContext)
         IN_EAX_DX(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void OUT(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("OUT");
     if (ARG_I8u_AL)
         OUT_I8_AL(aasmContext);
     else if (ARG_I8u_AX)
@@ -8313,11 +7167,9 @@ static void OUT(aasm32_context *aasmContext)
         OUT_DX_EAX(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void NOT(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("NOT");
     if (ARG_RM8s)
         INS_F6(aasmContext, 0x02);
     else if (ARG_RM16s)
@@ -8326,11 +7178,9 @@ static void NOT(aasm32_context *aasmContext)
         INS_F7(aasmContext, 0x02, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void NEG(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("NEG");
     if (ARG_RM8s)
         INS_F6(aasmContext, 0x03);
     else if (ARG_RM16s)
@@ -8339,11 +7189,9 @@ static void NEG(aasm32_context *aasmContext)
         INS_F7(aasmContext, 0x03, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void MUL(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MUL");
     if (ARG_RM8s)
         INS_F6(aasmContext, 0x04);
     else if (ARG_RM16s)
@@ -8352,11 +7200,9 @@ static void MUL(aasm32_context *aasmContext)
         INS_F7(aasmContext, 0x04, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void DIV(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("DIV");
     if (ARG_RM8s)
         INS_F6(aasmContext, 0x06);
     else if (ARG_RM16s)
@@ -8365,11 +7211,9 @@ static void DIV(aasm32_context *aasmContext)
         INS_F7(aasmContext, 0x06, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void IDIV(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("IDIV");
     if (ARG_RM8s)
         INS_F6(aasmContext, 0x07);
     else if (ARG_RM16s)
@@ -8378,11 +7222,9 @@ static void IDIV(aasm32_context *aasmContext)
         INS_F7(aasmContext, 0x07, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void JMP(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("JMP");
     if (ARG_FAR_I16_16)
         JMP_PTR16_32(aasmContext, 2);
     else if (ARG_FAR_I16_32)
@@ -8403,169 +7245,139 @@ static void JMP(aasm32_context *aasmContext)
         INS_FF(aasmContext, 0x05, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 /* abstract extended instructions */
 static void SLDT(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x00;
-    XASM32_TRACE_CALL_BEGIN("SLDT");
     if (ARG_RM16)
         INS_0F_00(aasmContext, rid, 2);
     else if (ARG_R32)
         INS_0F_00(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void STR(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x01;
-    XASM32_TRACE_CALL_BEGIN("STR");
     if (ARG_RM16)
         INS_0F_00(aasmContext, rid, 2);
     else if (ARG_R32)
         INS_0F_00(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LLDT(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x02;
-    XASM32_TRACE_CALL_BEGIN("LLDT");
     if (ARG_RM16)
         INS_0F_00(aasmContext, rid, 0);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LTR(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x03;
-    XASM32_TRACE_CALL_BEGIN("LTR");
     if (ARG_RM16)
         INS_0F_00(aasmContext, rid, 0);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void VERR(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x04;
-    XASM32_TRACE_CALL_BEGIN("VERR");
     if (ARG_RM16)
         INS_0F_00(aasmContext, rid, 0);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void VERW(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x05;
-    XASM32_TRACE_CALL_BEGIN("VERW");
     if (ARG_RM16)
         INS_0F_00(aasmContext, rid, 0);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SGDT(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x00;
-    XASM32_TRACE_CALL_BEGIN("SGDT");
     if (ARG_M16s)
         INS_0F_01(aasmContext, rid, 2);
     else if (ARG_M32s)
         INS_0F_01(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SIDT(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x01;
-    XASM32_TRACE_CALL_BEGIN("SIDT");
     if (ARG_M16s)
         INS_0F_01(aasmContext, rid, 2);
     else if (ARG_M32s)
         INS_0F_01(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LGDT(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x02;
-    XASM32_TRACE_CALL_BEGIN("SIDT");
     if (ARG_M16s)
         INS_0F_01(aasmContext, rid, 2);
     else if (ARG_M32)
         INS_0F_01(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LIDT(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x03;
-    XASM32_TRACE_CALL_BEGIN("LIDT");
     if (ARG_M16s)
         INS_0F_01(aasmContext, rid, 2);
     else if (ARG_M32)
         INS_0F_01(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SMSW(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x04;
-    XASM32_TRACE_CALL_BEGIN("SMSW");
     if (ARG_RM16)
         INS_0F_01(aasmContext, rid, 2);
     else if (ARG_R32)
         INS_0F_01(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LMSW(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x06;
-    XASM32_TRACE_CALL_BEGIN("LMSW");
     if (ARG_RM16)
         INS_0F_01(aasmContext, rid, 0);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LAR(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("LAR");
     if (ARG_R16_RM16)
         LAR_R32_RM32(aasmContext, 2);
     else if (ARG_R32_RM32)
         LAR_R32_RM32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LSL(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("LSL");
     if (ARG_R16_RM16)
         LSL_R32_RM32(aasmContext, 2);
     else if (ARG_R32_RM32)
         LSL_R32_RM32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void BT(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x04;
-    XASM32_TRACE_CALL_BEGIN("BT");
     if (ARG_RM16_R16)
         BT_RM32_R32(aasmContext, 2);
     else if (ARG_RM32_R32)
@@ -8576,11 +7388,9 @@ static void BT(aasm32_context *aasmContext)
         INS_0F_BA(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SHLD(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("SHLD");
     if (ARG_RM16_R16_I8)
         SHLD_RM32_R32_I8(aasmContext, 2);
     if (ARG_RM16_R16_CL)
@@ -8591,12 +7401,10 @@ static void SHLD(aasm32_context *aasmContext)
         SHLD_RM32_R32_CL(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void BTS(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x05;
-    XASM32_TRACE_CALL_BEGIN("BTS");
     if (ARG_RM16_R16)
         BTS_RM32_R32(aasmContext, 2);
     else if (ARG_RM32_R32)
@@ -8607,11 +7415,9 @@ static void BTS(aasm32_context *aasmContext)
         INS_0F_BA(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void SHRD(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("SHRD");
     if (ARG_RM16_R16_I8)
         SHRD_RM32_R32_I8(aasmContext, 2);
     if (ARG_RM16_R16_CL)
@@ -8622,23 +7428,19 @@ static void SHRD(aasm32_context *aasmContext)
         SHRD_RM32_R32_CL(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LSS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("LSS");
     if (ARG_R16_M16)
         LSS_R32_M16_32(aasmContext, 2);
     else if (ARG_R32_M32)
         LSS_R32_M16_32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void BTR(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x06;
-    XASM32_TRACE_CALL_BEGIN("BTR");
     if (ARG_RM16_R16)
         BTR_RM32_R32(aasmContext, 2);
     else if (ARG_RM32_R32)
@@ -8649,33 +7451,27 @@ static void BTR(aasm32_context *aasmContext)
         INS_0F_BA(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LFS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("LFS");
     if (ARG_R16_M16)
         LFS_R32_M16_32(aasmContext, 2);
     else if (ARG_R32_M32)
         LFS_R32_M16_32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void LGS(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("LGS");
     if (ARG_R16_M16)
         LGS_R32_M16_32(aasmContext, 2);
     else if (ARG_R32_M32)
         LGS_R32_M16_32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void MOVZX(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOVZX");
     if (ARG_R16_RM8s)
         MOVZX_R32_RM8(aasmContext, 2);
     else if (ARG_R32_RM8s)
@@ -8684,12 +7480,10 @@ static void MOVZX(aasm32_context *aasmContext)
         MOVZX_R32_RM16(aasmContext);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void BTC(aasm32_context *aasmContext)
 {
     lib_u8 rid = 0x07;
-    XASM32_TRACE_CALL_BEGIN("BTC");
     if (ARG_RM16_R16)
         BTC_RM32_R32(aasmContext, 2);
     else if (ARG_RM32_R32)
@@ -8700,33 +7494,27 @@ static void BTC(aasm32_context *aasmContext)
         INS_0F_BA(aasmContext, rid, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void BSF(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("BSF");
     if (ARG_R16_RM16)
         BSF_R32_RM32(aasmContext, 2);
     else if (ARG_R32_RM32)
         BSF_R32_RM32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void BSR(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("BSR");
     if (ARG_R16_RM16)
         BSR_R32_RM32(aasmContext, 2);
     else if (ARG_R32_RM32)
         BSR_R32_RM32(aasmContext, 4);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 static void MOVSX(aasm32_context *aasmContext)
 {
-    XASM32_TRACE_CALL_BEGIN("MOVSX");
     if (ARG_R16_RM8s)
         MOVSX_R32_RM8(aasmContext, 2);
     else if (ARG_R32_RM8s)
@@ -8735,7 +7523,6 @@ static void MOVSX(aasm32_context *aasmContext)
         MOVSX_R32_RM16(aasmContext);
     else
         _ser_;
-    XASM32_TRACE_CALL_END;
 }
 
 /* main routines */
@@ -9189,7 +7976,6 @@ lib_u8 aasm32(const char *stmt, lib_u8 *rcode, lib_bool flag32)
 typedef struct
 {
     char stmt[0x100];
-    lib_u32 stmt_id;
     lib_u8 code_array[15];
     lib_u8 code_len;
     lib_bool flag_is_label;
@@ -9399,24 +8185,14 @@ static lib_status aasm32x_execute(aasm32_context *aasmContext,
     {
         if (is_end(aasmContext, stmt[i]))
         {
+            while (j && is_space(aasmContext, instr[k].stmt[j - 1]))
+                j--;
             if (j)
             {
-                j--;
-                if (j)
-                {
-                    while (is_space(aasmContext, instr[k].stmt[j]))
-                    {
-                        j--;
-                    }
-                    if (j)
-                    {
-                        instr[k].stmt[j + 1] = 0;
-                        xasm32_string_lower(instr[k].stmt);
-                        instr[k].stmt_id = (lib_u32)k;
-                        j = 0;
-                        k++;
-                    }
-                }
+                instr[k].stmt[j] = 0;
+                xasm32_string_lower(instr[k].stmt);
+                j = 0;
+                k++;
             }
             while (stmt[i] && stmt[i] != '\n')
             {
@@ -9472,16 +8248,7 @@ static lib_status aasm32x_execute(aasm32_context *aasmContext,
         {
             instr[i].code_len = aasm32_execute(aasmContext, instr[i].stmt, instr[i].code_array, flag32);
         }
-        if (flagError)
-        {
-            lib_release((void *)instr);
-            return LIB_STATUS_UNSUPPORTED;
-        }
-        if (!instr[i].code_len)
-        {
-            flagError = LIB_TRUE;
-        }
-        if (flagError)
+        if (flagError || !instr[i].code_len)
         {
             lib_release((void *)instr);
             return LIB_STATUS_UNSUPPORTED;
@@ -9507,9 +8274,6 @@ static lib_status aasm32x_execute(aasm32_context *aasmContext,
                     else
                     {
                         offset = 0;
-                        /* for (k = j + 1;k < i;++k) {
-                            offset += instr[k].code_len;
-                        }*/
                         for (k = j + 1; k <= i; ++k)
                         {
                             offset += instr[k].code_len;

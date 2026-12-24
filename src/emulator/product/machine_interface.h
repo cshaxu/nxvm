@@ -3,7 +3,7 @@
 
 #include "lib/types/scalar_interface.h"
 #include "emulator/machine/machine_interface.h"
-#include "emulator/session/session_interface.h"
+#include "emulator/session/result_interface.h"
 
 /* An App composes this opaque machine lifetime before entering Emulator
  * Product. The neutral shell neither reads configuration nor constructs the

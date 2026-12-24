@@ -9,7 +9,7 @@ function(shared_includes file output)
     endif()
     # Include address-taking and aliases, not only direct calls.
     string(REGEX REPLACE "\\\\\r?\n" "" source "${source}")
-    if(source MATCHES "lib_console_write_text_frame|kvm_frame_exchange_publish")
+    if(source MATCHES "lib_console_write_text_frame|kvm_base_frame_exchange_publish")
         shared_c_tokens(tokens "${source}")
         if(tokens MATCHES "(^|[^A-Za-z0-9_])lib_console_write_text_frame([^A-Za-z0-9_]|$)" AND
            NOT file MATCHES "^src/lib/console/console([.]c|_interface[.]h)$" AND
@@ -17,7 +17,7 @@ function(shared_includes file output)
            NOT file MATCHES "^test/lib/(console|console-broker)/.+[.]c$")
             shared_reject("Unauthorized Console frame writer: ${file}")
         endif()
-        if(tokens MATCHES "(^|[^A-Za-z0-9_])kvm_frame_exchange_publish([^A-Za-z0-9_]|$)" AND
+        if(tokens MATCHES "(^|[^A-Za-z0-9_])kvm_base_frame_exchange_publish([^A-Za-z0-9_]|$)" AND
            (NOT DEFINED shared_publisher OR NOT file MATCHES "${shared_publisher}") AND
            (NOT DEFINED shared_publication_test OR NOT file MATCHES "${shared_publication_test}"))
             shared_reject("Untyped frame publication: ${file}")

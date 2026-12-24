@@ -317,24 +317,24 @@ file(REMOVE "${contract}")
 include("${LIBRARY_ROOT}/verify_platform.cmake")
 foreach(host IN ITEMS win32 linux)
     set(path "window/${host}/policy.h")
-    file(WRITE "${fixture}/${path}" "/* KVM_EVENT_HOTKEY */ const char *s = \"KVM_WINDOW_CONTENT_SCALE\";\n")
+    file(WRITE "${fixture}/${path}" "/* KVM_TYPES_EVENT_HOTKEY */ const char *s = \"KVM_TYPES_WINDOW_CONTENT_SCALE\";\n")
     check_layout("")
     file(WRITE "${fixture}/${path}" "int value = KVM_WINDOW_CON\\\nTROL_SET_FULLSCREEN;\n")
     check_layout("Service policy in native provider")
     file(REMOVE "${fixture}/${path}")
     shared_verify("" check_platform_owner "${path}" "${host}/policy.h" "pending_mouse_dx2 cursor_blink_due_extra myviewport_pending")
-    foreach(policy IN ITEMS kvm_window_motion kvm_window_take_viewport kvm_component_retire
-            kvm_component_mailboxes_select_notify "state->logic.mode.fullscreen" "state->frozen"
+    foreach(policy IN ITEMS kvm_window_motion kvm_window_take_viewport kvm_base_component_retire
+            kvm_base_component_mailboxes_select_notify "state->logic.mode.fullscreen" "state->frozen"
             "context->logic.scale_pixels" "state->motion" "state->keyboard_normalizer" "state->mode"
             "state->frame" kvm_window_remember_scale kvm_window_adaptive kvm_window_render_frame
-            kvm_window_cursor_visible kvm_window_keep_capture_on_unfocus KVM_CURSOR_HOST KVM_EVENT_WINDOW_CLOSE
-            kvm_component_mailboxes_finish_frame pending_mouse_dx cursor_blink_due viewport_pending
-            KVM_WINDOW_CONTROL_SET_FROZEN KVM_WINDOW_CONTROL_SET_FULLSCREEN KVM_EVENT_ACK
-            kvm_component_mailboxes_take_control kvm_window_should_capture lib_console_set_event_sink
+            kvm_window_cursor_visible kvm_window_keep_capture_on_unfocus KVM_TYPES_CURSOR_HOST KVM_TYPES_EVENT_WINDOW_CLOSE
+            kvm_base_component_mailboxes_finish_frame pending_mouse_dx cursor_blink_due viewport_pending
+            KVM_WINDOW_CONTROL_SET_FROZEN KVM_WINDOW_CONTROL_SET_FULLSCREEN KVM_TYPES_EVENT_ACK
+            kvm_base_component_mailboxes_take_control kvm_window_should_capture lib_console_set_event_sink
             kvm_console_worker_start LIB_CONSOLE_EVENT_REJECTED_LINE lib_console_deliver_event
-            restore_cooked_request "lib_audio_pcm_stream_set_gain()" audio_pcm_stream_platform_set_gain
-            lib_audio_midi_output_send_short audio_midi_short_pack KVM_WINDOW_CONTENT_SCALE
-            KVM_HOTKEY_PAUSE KVM_EVENT_HOTKEY AUDIO_PCM_STREAM_CONTROL_CLEAR LIB_STORAGE_MEDIUM_DIRECT)
+            restore_cooked_request "lib_audio_pcm_stream_set_gain()" lib_audio_pcm_platform_stream_set_gain
+            lib_audio_midi_output_send_short lib_audio_midi_short_pack KVM_TYPES_WINDOW_CONTENT_SCALE
+            KVM_HOTKEY_PAUSE KVM_TYPES_EVENT_HOTKEY LIB_AUDIO_PCM_STREAM_CONTROL_CLEAR LIB_STORAGE_MEDIUM_DIRECT)
         shared_verify("Service policy in native provider" check_platform_owner
             "${path}" "${host}/policy.h" "${policy}")
     endforeach()
@@ -342,18 +342,18 @@ foreach(host IN ITEMS win32 linux)
 endforeach()
 
 set(service "${fixture}/console-broker/future_interface.h")
-file(WRITE "${service}" "lib_status console_broker_future(void);\n")
+file(WRITE "${service}" "lib_status lib_console_broker_future(void);\n")
 foreach(host IN ITEMS win32 linux)
     set(probe "${fixture}/console/${host}/policy.h")
     file(WRITE "${probe}" "#include \"lib/console/backend_interface.h\"\n"
         "#include \"lib/console/${host}/backend.h\"\n"
-        "/* console_broker_future() */\nconst char *s = \"console_broker_future\";\n")
+        "/* lib_console_broker_future() */\nconst char *s = \"lib_console_broker_future\";\n")
     check_layout("")
     foreach(header IN ITEMS console/state.h console/future_interface.h base/clock_interface.h)
         file(WRITE "${probe}" "#include \"lib/${header}\"\n")
         check_layout("Unexpected platform contract")
     endforeach()
-    foreach(use IN ITEMS "console_broker_future()" "&console_broker_future" "#define alias console_broker_future")
+    foreach(use IN ITEMS "lib_console_broker_future()" "&lib_console_broker_future" "#define alias lib_console_broker_future")
         file(WRITE "${probe}" "${use}\n")
         check_layout("Service policy in native provider")
     endforeach()
@@ -408,5 +408,5 @@ file(WRITE "${clock}" "${wrong}")
 shared_verify("Base signature mismatch for linux" base_sources "${fixture}/base" win32 unused)
 file(WRITE "${clock}" "${original}")
 file(APPEND "${fixture}/base/clock.c"
-    "lib_status base_probe(void) { return base_sync_platform_task_join(task); }\n")
+    "lib_status base_probe(void) { return lib_base_sync_platform_task_join(task); }\n")
 shared_verify("Pure Base platform forwarder" base_sources "${fixture}/base" win32 unused)

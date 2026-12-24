@@ -4,14 +4,14 @@
 #include "lib/types/os_process_interface.h"
 #include "lib/types/os_text_interface.h"
 
-static lib_bool base_process_separator(char ch)
+static lib_bool lib_base_win32_process_separator(char ch)
 {
     return ch == '/' || ch == '\\';
 }
 
-static lib_bool base_process_root(const char *path, const char *separator)
+static lib_bool lib_base_win32_process_root(const char *path, const char *separator)
 {
-    if (path[0] != path[1] || !base_process_separator(path[0]))
+    if (path[0] != path[1] || !lib_base_win32_process_separator(path[0]))
         return separator == path || (path[1] == ':' && separator == path + 2);
 
     /* UNC roots include server and share. Extended drives use ? and drive. */
@@ -22,21 +22,21 @@ static lib_bool base_process_root(const char *path, const char *separator)
     else path += 2;
     lib_u32 parts = 0u;
     for (; path < separator; ++path)
-        parts += base_process_separator(*path);
+        parts += lib_base_win32_process_separator(*path);
     return parts < 2u;
 }
 
-static lib_status base_process_directory(char *path, lib_i32 bytes)
+static lib_status lib_base_win32_process_directory(char *path, lib_i32 bytes)
 {
     char *end = path + bytes - 1;
-    while (end > path && !base_process_separator(end[-1])) --end;
+    while (end > path && !lib_base_win32_process_separator(end[-1])) --end;
     if (end == path) return LIB_STATUS_IO_ERROR;
-    if (!base_process_root(path, end - 1)) --end;
+    if (!lib_base_win32_process_root(path, end - 1)) --end;
     *end = '\0';
     return LIB_STATUS_OK;
 }
 
-lib_status base_process_executable_directory(char *out_directory, lib_size capacity)
+lib_status lib_base_process_executable_directory(char *out_directory, lib_size capacity)
 {
     lib_win32_dword length;
     lib_win32_wchar *path;
@@ -53,7 +53,7 @@ lib_status base_process_executable_directory(char *out_directory, lib_size capac
         bytes = lib_win32_wide_char_to_multi_byte(LIB_WIN32_CP_UTF8,
             LIB_WIN32_WC_ERR_INVALID_CHARS, path, (lib_i32)length + 1, out_directory,
             (lib_i32)capacity, LIB_NULL, LIB_NULL);
-        if (bytes > 0) status = base_process_directory(out_directory, bytes);
+        if (bytes > 0) status = lib_base_win32_process_directory(out_directory, bytes);
         else {
             bytes = lib_win32_wide_char_to_multi_byte(LIB_WIN32_CP_UTF8,
                 LIB_WIN32_WC_ERR_INVALID_CHARS, path, -1, LIB_NULL, 0, LIB_NULL, LIB_NULL);

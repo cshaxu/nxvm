@@ -40,7 +40,7 @@ typedef struct lib_window_callbacks {
     void (*failure)(void *context, lib_status status);
     void (*retire)(void *context, lib_status status);
     void (*signal)(void *context, lib_window_signal signal);
-    base_keyboard_result (*key)(void *context, const base_keyboard_record *record);
+    lib_base_keyboard_result (*key)(void *context, const lib_base_keyboard_record *record);
     void (*button)(void *context, lib_bool captured, lib_u32 button,
         lib_bool pressed, lib_bool double_click);
     void (*wheel)(void *context, lib_bool captured, lib_i32 x, lib_i32 y);

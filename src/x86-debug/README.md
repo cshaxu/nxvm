@@ -3,7 +3,10 @@
 Standalone CMake projects are `shared-x86-debug` (source) and `shared-test-x86-debug` (tests).
 
 Owns the x86 debugger in `product/` and assembler/disassembler in `xasm32/`.
-Uses Lib and Emulator with its KVM prerequisite; no board, firmware or machine-product configuration.
+The full build uses Lib and Emulator with its KVM prerequisite.
+For an assembler-only build, set `X86_DEBUG_BUILD_PRODUCT=OFF` and build
+`x86-debug-xasm32`. Only this CMake entry, `xasm32/` and the sibling
+`lib/types/` headers are required.
 The DOS DEBUG-style grammar and injected CPU protocol retain their behavior.
 
 `N` accepts a bare filename or one quoted string, decoded by the existing DEBUG

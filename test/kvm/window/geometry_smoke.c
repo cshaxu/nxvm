@@ -2,7 +2,7 @@
 #include "kvm/window/geometry.h"
 
 
-static void assert_inside(const lib_window_rect *inner, const lib_window_rect *outer)
+static void kvm_window_test_assert_inside(const lib_window_rect *inner, const lib_window_rect *outer)
 {
     lib_test_assert(inner->left >= outer->left);
     lib_test_assert(inner->top >= outer->top);
@@ -10,7 +10,7 @@ static void assert_inside(const lib_window_rect *inner, const lib_window_rect *o
     lib_test_assert(inner->bottom <= outer->bottom);
 }
 
-static void check_stable_fit(void)
+static void kvm_window_test_check_stable_fit(void)
 {
     static const lib_u32 sizes[][2] = {
         {640,480}, {720,400}, {1920,1080}, {480,640}, {1,4096}, {4096,1},
@@ -44,7 +44,7 @@ static void check_stable_fit(void)
     }
 }
 
-static void check_resize_edges(void)
+static void kvm_window_test_check_resize_edges(void)
 {
     for (lib_u32 edge=LIB_WINDOW_EDGE_LEFT;edge<=LIB_WINDOW_EDGE_BOTTOMRIGHT;++edge) {
         lib_window_rect r={10,20,826,749};
@@ -60,14 +60,14 @@ static void check_resize_edges(void)
     }
 }
 
-static void check_cursor_geometry(void)
+static void kvm_window_test_check_cursor_geometry(void)
 {
-    kvm_window_frame_storage text = {0};
+    kvm_types_window_frame_storage text = {0};
     lib_window_rect display = {0, 0, 640, 410}, cursor;
-    lib_test_assert(kvm_window_frame_prepare_text(&text, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
-    kvm_text_frame *base = text.data.text;
-    base->cursor_mode = KVM_CURSOR_HOST;
-    base->cursor[0] = (kvm_text_cursor_span){14u, 2u};
+    lib_test_assert(kvm_base_window_frame_prepare_text(&text, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
+    kvm_types_text_frame *base = text.data.text;
+    base->cursor_mode = KVM_TYPES_CURSOR_HOST;
+    base->cursor[0] = (kvm_types_text_cursor_span){14u, 2u};
     const lib_u32 heights[] = {16u, 0u};
     for (lib_size i = 0; i < sizeof(heights) / sizeof(heights[0]); ++i) {
         base->font_height = heights[i];
@@ -85,14 +85,14 @@ static void check_cursor_geometry(void)
     base->cursor_row = 0;
     display = (lib_window_rect){10, 20, 18, 36};
     for (lib_u32 top = 0; top < 16; ++top) {
-        base->cursor[0] = (kvm_text_cursor_span){top, 1u};
+        base->cursor[0] = (kvm_types_text_cursor_span){top, 1u};
         lib_test_assert(kvm_window_cursor_rect(&text.frame, &display, &cursor));
         lib_test_assert(cursor.top == 20 + (lib_i32)top && cursor.bottom == 21 + (lib_i32)top);
     }
     display.bottom = 52;
     const struct {
         lib_u32 font_height;
-        kvm_text_cursor_span span;
+        kvm_types_text_cursor_span span;
         lib_i32 top, bottom;
     } scaled[] = {
         {16u, {4u, 4u}, 28, 36},
@@ -100,7 +100,7 @@ static void check_cursor_geometry(void)
         {16u, {0u, LIB_UINT32_MAX}, 20, 52},
         {0u, {0u, LIB_UINT32_MAX}, 20, 52}
     };
-    base->cursor[0] = (kvm_text_cursor_span){16u, 241u};
+    base->cursor[0] = (kvm_types_text_cursor_span){16u, 241u};
     lib_test_assert(!kvm_window_cursor_rect(&text.frame, &display, &cursor));
     for (lib_size i = 0; i < sizeof(scaled) / sizeof(scaled[0]); ++i) {
         base->font_height = scaled[i].font_height;
@@ -109,8 +109,8 @@ static void check_cursor_geometry(void)
         lib_test_assert(cursor.top == scaled[i].top && cursor.bottom == scaled[i].bottom);
     }
     lib_window_rect spans[2];
-    base->cursor[0] = (kvm_text_cursor_span){12u, 4u};
-    base->cursor[1] = (kvm_text_cursor_span){0u, 2u};
+    base->cursor[0] = (kvm_types_text_cursor_span){12u, 4u};
+    base->cursor[1] = (kvm_types_text_cursor_span){0u, 2u};
     display = (lib_window_rect){0, 0, 8, 16};
     lib_test_assert(kvm_window_cursor_rects(&text.frame, &display, spans) == 2u);
     lib_test_assert(spans[0].top == 0 && spans[0].bottom == 2 &&
@@ -118,16 +118,16 @@ static void check_cursor_geometry(void)
     display.bottom = 1;
     lib_test_assert(kvm_window_cursor_rects(&text.frame, &display, spans) == 1u);
     lib_test_assert(spans[0].top == 0 && spans[0].bottom == 1);
-    kvm_window_frame_release(&text);
+    kvm_base_window_frame_release(&text);
 }
 
 int main(void)
 {
-    check_cursor_geometry();
+    kvm_window_test_check_cursor_geometry();
     lib_window_rect work_area = { 0, 0, 1920, 1080 };
     lib_window_rect fitted;
-    check_stable_fit();
-    check_resize_edges();
+    kvm_window_test_check_stable_fit();
+    kvm_window_test_check_resize_edges();
     {
         lib_window_rect source = {50000, 60000, 70000, 80000};
         lib_window_rect display = {10, 20, 100010, 100020}, mapped;
@@ -139,14 +139,14 @@ int main(void)
     lib_test_assert(kvm_window_fit_outer_rect(&work_area, 680, 560, &fitted));
     lib_test_assert(fitted.right - fitted.left == 680);
     lib_test_assert(fitted.bottom - fitted.top == 560);
-    assert_inside(&fitted, &work_area);
+    kvm_window_test_assert_inside(&fitted, &work_area);
 
     work_area.right = 600;
     work_area.bottom = 900;
     lib_test_assert(kvm_window_fit_outer_rect(&work_area, 680, 560, &fitted));
     lib_test_assert(fitted.right - fitted.left == 600);
     lib_test_assert(fitted.bottom - fitted.top == 495);
-    assert_inside(&fitted, &work_area);
+    kvm_window_test_assert_inside(&fitted, &work_area);
 
     work_area.left = 100;
     work_area.top = 50;
@@ -155,7 +155,7 @@ int main(void)
     lib_test_assert(kvm_window_fit_outer_rect(&work_area, 680, 560, &fitted));
     lib_test_assert(fitted.right - fitted.left == 486);
     lib_test_assert(fitted.bottom - fitted.top == 400);
-    assert_inside(&fitted, &work_area);
+    kvm_window_test_assert_inside(&fitted, &work_area);
 
     work_area.left = 0;
     work_area.top = 0;

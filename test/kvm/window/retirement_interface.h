@@ -1,12 +1,12 @@
-#ifndef KVM_TEST_WINDOW_RETIREMENT_INTERFACE_H
-#define KVM_TEST_WINDOW_RETIREMENT_INTERFACE_H
+#ifndef KVM_WINDOW_TEST_RETIREMENT_INTERFACE_H
+#define KVM_WINDOW_TEST_RETIREMENT_INTERFACE_H
 
 #include "kvm/window/window_interface.h"
 
-kvm_window *test_window_start(lib_i32 fault, kvm_frame_exchange *exchange);
-void test_window_retire(kvm_window *window);
-void test_window_closed(void);
-void test_delayed_destroy(void);
-void test_window_text_raster(void);
+kvm_window *kvm_window_test_start(lib_i32 fault, kvm_base_frame_exchange *exchange);
+void kvm_window_test_retire(kvm_window *window);
+void kvm_window_test_closed(void);
+void kvm_window_test_delayed_destroy(void);
+void kvm_window_test_text_raster(void);
 
 #endif

@@ -44,12 +44,12 @@ lib_status lib_storage_file_flush(lib_storage_file *file)
 lib_status lib_storage_file_open_sized(const char *path, lib_bool readwrite,
     lib_size maximum, lib_storage_file *out_file, lib_size *out_byte_count)
 {
-    lib_status status = storage_file_platform_open(path, readwrite, out_file);
+    lib_status status = lib_storage_file_platform_open(path, readwrite, out_file);
     if (status != LIB_STATUS_OK) return status;
-    if (storage_file_platform_seek(out_file, 0, LIB_SEEK_END) != LIB_STATUS_OK)
+    if (lib_storage_file_platform_seek(out_file, 0, LIB_SEEK_END) != LIB_STATUS_OK)
         return LIB_STATUS_IO_ERROR;
-    lib_i64 length = storage_file_platform_tell(out_file);
-    if (length < 0 || storage_file_platform_seek(out_file, 0, LIB_SEEK_SET) != LIB_STATUS_OK)
+    lib_i64 length = lib_storage_file_platform_tell(out_file);
+    if (length < 0 || lib_storage_file_platform_seek(out_file, 0, LIB_SEEK_SET) != LIB_STATUS_OK)
         return LIB_STATUS_IO_ERROR;
     if ((lib_u64)length > maximum) return LIB_STATUS_LIMIT_EXCEEDED;
     *out_byte_count = (lib_size)length;
@@ -96,7 +96,7 @@ lib_status lib_storage_file_reader_open(const char *path,
     if (path == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     reader = lib_allocate(sizeof(*reader));
     if (reader == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    status = storage_file_platform_open(path, LIB_FALSE, &reader->file);
+    status = lib_storage_file_platform_open(path, LIB_FALSE, &reader->file);
     if (status != LIB_STATUS_OK) {
         lib_release(reader);
         return status;
@@ -137,7 +137,7 @@ lib_status lib_storage_file_writer_open(const char *path,
         mode > LIB_STORAGE_FILE_WRITER_APPEND) return LIB_STATUS_INVALID_ARGUMENT;
     writer = lib_allocate(sizeof(*writer));
     if (writer == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    status = storage_file_platform_writer_open(path,
+    status = lib_storage_file_platform_writer_open(path,
         mode == LIB_STORAGE_FILE_WRITER_APPEND, &writer->file);
     if (status != LIB_STATUS_OK) {
         lib_release(writer);

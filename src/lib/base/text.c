@@ -1,7 +1,7 @@
 #include "lib/types/text_interface.h"
 #include "lib/base/text_interface.h"
 
-lib_bool base_text_utf8_valid_bytes(const char *text, lib_size length)
+lib_bool lib_base_text_utf8_valid_bytes(const char *text, lib_size length)
 {
     const lib_u8 *next = (const lib_u8 *)text;
     if (next == LIB_NULL) return length == 0u;
@@ -30,7 +30,7 @@ lib_bool base_text_utf8_valid_bytes(const char *text, lib_size length)
     return LIB_TRUE;
 }
 
-lib_bool base_text_utf8_valid(const char *text)
+lib_bool lib_base_text_utf8_valid(const char *text)
 {
-    return text != LIB_NULL && base_text_utf8_valid_bytes(text, lib_text_length(text));
+    return text != LIB_NULL && lib_base_text_utf8_valid_bytes(text, lib_text_length(text));
 }

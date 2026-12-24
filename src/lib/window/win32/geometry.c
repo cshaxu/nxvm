@@ -11,13 +11,13 @@ lib_bool lib_window_bounds(lib_window *context, lib_window_rect *out_client,
     if (window == LIB_NULL ||
         !lib_win32_get_window_rect(window, &outer) || !lib_win32_get_client_rect(window, &client))
         return LIB_FALSE;
-    if (out_client) *out_client = lib_win32_rect_value(&client);
+    if (out_client) *out_client = lib_window_win32_rect_value(&client);
     *out_border_width = (outer.right - outer.left) - (client.right - client.left);
     *out_border_height = (outer.bottom - outer.top) - (client.bottom - client.top);
     return *out_border_width >= 0 && *out_border_height >= 0;
 }
 
-lib_window_snap lib_win32_snap_state(lib_win32_hwnd window)
+lib_window_snap lib_window_win32_snap_state(lib_win32_hwnd window)
 {
     /* The explicit maximize command is handled separately. Native maximization
        here is the shell's top snap; arranged (non-maximized) is a side snap. */
@@ -42,14 +42,14 @@ lib_bool lib_window_get_snap(lib_window *context, lib_window_snap *out_snap)
 {
     lib_win32_hwnd window = context->window;
     if (lib_win32_is_iconic(window)) return LIB_FALSE;
-    *out_snap = lib_win32_snap_state(window);
+    *out_snap = lib_window_win32_snap_state(window);
     return LIB_TRUE;
 }
 
 void lib_window_restore(lib_window *context)
 {
     lib_win32_hwnd window = context->window;
-    if (lib_win32_snap_state(window) != LIB_WINDOW_SNAP_NONE)
+    if (lib_window_win32_snap_state(window) != LIB_WINDOW_SNAP_NONE)
         lib_win32_show_window(window, LIB_WIN32_SW_RESTORE);
 }
 
@@ -59,7 +59,7 @@ lib_bool lib_window_work_area(lib_window *context, lib_window_rect *out_work)
     lib_win32_monitorinfo info = { .cbSize = sizeof(info) };
     lib_win32_hmonitor monitor = lib_win32_monitor_from_window(window, LIB_WIN32_MONITOR_DEFAULTTONEAREST);
     if (!monitor || !lib_win32_get_monitor_info_a(monitor, &info)) return LIB_FALSE;
-    *out_work = lib_win32_rect_value(&info.rcWork);
+    *out_work = lib_window_win32_rect_value(&info.rcWork);
     return LIB_TRUE;
 }
 
@@ -86,7 +86,7 @@ lib_bool lib_window_border(lib_window *context, lib_i32 width, lib_i32 height,
     return LIB_TRUE;
 }
 
-lib_bool lib_win32_constrain_sizing(lib_window *context, lib_win32_wparam edge,
+lib_bool lib_window_win32_constrain_sizing(lib_window *context, lib_win32_wparam edge,
     lib_win32_rect *outer)
 {
     static const lib_window_edge edges[] = {
@@ -103,12 +103,12 @@ lib_bool lib_win32_constrain_sizing(lib_window *context, lib_win32_wparam edge,
     /* Snap restoration can send 9 instead of an edge. */
     lib_window_edge side = edge >= LIB_WIN32_WMSZ_LEFT && edge <= LIB_WIN32_WMSZ_BOTTOMRIGHT
         ? edges[edge] : LIB_WINDOW_EDGE_UNKNOWN;
-    if (outer) value = lib_win32_rect_value(outer);
+    if (outer) value = lib_window_win32_rect_value(outer);
     lib_status status = context->callbacks->sizing(context->context, side, outer ? &value : LIB_NULL);
     if (status == LIB_STATUS_UNSUPPORTED) return LIB_FALSE;
     if (status != LIB_STATUS_OK) context->callbacks->failure(context->context, status);
     else {
-        if (outer) lib_win32_rect_store(outer, &value);
+        if (outer) lib_window_win32_rect_store(outer, &value);
         context->geometry.sizing = LIB_TRUE;
     }
     return LIB_TRUE;
@@ -125,7 +125,7 @@ void lib_window_measure(lib_window *context)
     context->geometry.client_height = client.bottom - client.top;
 }
 
-static lib_bool win32_window_enter_fullscreen(lib_win32_hwnd window, lib_window *context)
+static lib_bool lib_window_win32_enter_fullscreen(lib_win32_hwnd window, lib_window *context)
 {
     lib_win32_monitorinfo info = { .cbSize = sizeof(info) };
     lib_win32_hmonitor monitor = lib_win32_monitor_from_window(window, LIB_WIN32_MONITOR_DEFAULTTONEAREST);
@@ -142,7 +142,7 @@ static lib_bool win32_window_enter_fullscreen(lib_win32_hwnd window, lib_window 
         LIB_WIN32_SWP_FRAMECHANGED | LIB_WIN32_SWP_NOACTIVATE);
 }
 
-static lib_bool win32_window_leave_fullscreen(lib_win32_hwnd window, lib_window *context)
+static lib_bool lib_window_win32_leave_fullscreen(lib_win32_hwnd window, lib_window *context)
 {
     lib_win32_long_ptr style = lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE);
     if (!lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE,
@@ -160,13 +160,13 @@ lib_bool lib_window_set_fullscreen(lib_window *context, lib_bool enabled)
     /* Native placement sends synchronous size messages. Report only settled bounds. */
     lib_bool moving = context->geometry.moving;
     context->geometry.moving = LIB_TRUE;
-    lib_bool ok = enabled ? win32_window_enter_fullscreen(window, context) :
-        win32_window_leave_fullscreen(window, context);
+    lib_bool ok = enabled ? lib_window_win32_enter_fullscreen(window, context) :
+        lib_window_win32_leave_fullscreen(window, context);
     context->geometry.moving = moving;
     return ok;
 }
 
-void win32_window_initial_bounds(const lib_window_callbacks *callbacks,
+void lib_window_win32_initial_bounds(const lib_window_callbacks *callbacks,
     lib_i32 *left, lib_i32 *top, lib_i32 *width,
     lib_i32 *height)
 {
@@ -180,7 +180,7 @@ void win32_window_initial_bounds(const lib_window_callbacks *callbacks,
     lib_win32_zero_memory(&monitor_info, sizeof(monitor_info));
     monitor_info.cbSize = sizeof(monitor_info);
     if (monitor && lib_win32_get_monitor_info_a(monitor, &monitor_info))
-        work = lib_win32_rect_value(&monitor_info.rcWork);
+        work = lib_window_win32_rect_value(&monitor_info.rcWork);
     lib_bool positioned = callbacks->initial_bounds(&work, &fitted);
     *left = positioned ? fitted.left : LIB_WIN32_CW_USEDEFAULT;
     *top = positioned ? fitted.top : 0;

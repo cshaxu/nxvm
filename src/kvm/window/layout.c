@@ -5,7 +5,7 @@ lib_bool kvm_window_constrains_sizing(const kvm_window_state *state)
     return !kvm_window_adaptive(state->component, state->mode);
 }
 
-static void remember_scale(kvm_window_state *state, lib_bool initial)
+static void kvm_window_layout_remember_scale(kvm_window_state *state, lib_bool initial)
 {
     lib_window_metrics m = lib_window_get_metrics(state->window);
     if (m.client_width <= 0 || m.client_height <= 0 || !m.width) return;
@@ -19,7 +19,7 @@ void kvm_window_end_move(void *opaque, lib_bool sizing)
 {
     kvm_window_state *state = opaque;
     if (kvm_window_constrains_sizing(state)) {
-        if (sizing) remember_scale(state, LIB_FALSE);
+        if (sizing) kvm_window_layout_remember_scale(state, LIB_FALSE);
         return;
     }
     if (sizing) (void)lib_window_damage(state->window, LIB_NULL);
@@ -63,12 +63,12 @@ void kvm_window_size_changed(kvm_window_state *state)
     layout->correcting_aspect = LIB_TRUE;
     lib_status status = kvm_window_enforce_aspect(state, m.width, m.height, previous);
     layout->correcting_aspect = LIB_FALSE;
-    if (status != LIB_STATUS_OK) kvm_component_fail(&state->component->base, status);
+    if (status != LIB_STATUS_OK) kvm_base_component_fail(&state->component->base, status);
     if (previous != LIB_WINDOW_SNAP_NONE && layout->snap == LIB_WINDOW_SNAP_NONE)
-        remember_scale(state, LIB_FALSE);
+        kvm_window_layout_remember_scale(state, LIB_FALSE);
 }
 
-static lib_bool scaled_size(lib_u32 *width, lib_u32 *height, lib_u32 pixels, lib_u32 source)
+static lib_bool kvm_window_layout_scaled_size(lib_u32 *width, lib_u32 *height, lib_u32 pixels, lib_u32 source)
 {
     lib_u64 w = ((lib_u64)*width * pixels + source / 2u) / source;
     lib_u64 h = ((lib_u64)*height * pixels + source / 2u) / source;
@@ -90,15 +90,15 @@ void kvm_window_resize_client(kvm_window_state *state, lib_bool automatic)
         /* Use the snapped region without changing the saved user scale. */
         lib_bool snapped = layout->snap != LIB_WINDOW_SNAP_NONE && m.client_width > 0 &&
             layout->client_surface_width != 0u;
-        if (!scaled_size(&width, &height, snapped ? (lib_u32)m.client_width : state->scale_pixels,
+        if (!kvm_window_layout_scaled_size(&width, &height, snapped ? (lib_u32)m.client_width : state->scale_pixels,
                 snapped ? layout->client_surface_width : state->scale_source)) {
-            kvm_component_fail(&state->component->base, LIB_STATUS_UNSUPPORTED);
+            kvm_base_component_fail(&state->component->base, LIB_STATUS_UNSUPPORTED);
             return;
         }
     }
     lib_i32 dw, dh, w = (lib_i32)width, h = (lib_i32)height;
     if (!lib_window_border(state->window, w, h, &dw, &dh)) {
-        kvm_component_fail(&state->component->base, LIB_STATUS_IO_ERROR);
+        kvm_base_component_fail(&state->component->base, LIB_STATUS_IO_ERROR);
         return;
     }
     lib_window_rect work;
@@ -108,18 +108,18 @@ void kvm_window_resize_client(kvm_window_state *state, lib_bool automatic)
     lib_status status = lib_window_place(state->window, w + dw, h + dh, LIB_NULL);
     layout->correcting_aspect = LIB_FALSE;
     if (status != LIB_STATUS_OK) {
-        kvm_component_fail(&state->component->base, status);
+        kvm_base_component_fail(&state->component->base, status);
         return;
     }
     layout->client_surface_width = m.width;
     layout->client_surface_height = m.height;
     if (initial || !automatic) {
         lib_window_measure(state->window);
-        remember_scale(state, initial && automatic);
+        kvm_window_layout_remember_scale(state, initial && automatic);
     }
 }
 
-static lib_status maximize(kvm_window_state *state, lib_window_metrics m)
+static lib_status kvm_window_layout_maximize(kvm_window_state *state, lib_window_metrics m)
 {
     lib_window_rect work;
     lib_i32 dw, dh, w, h;
@@ -142,15 +142,15 @@ lib_bool kvm_window_zoom(void *opaque, lib_bool natural)
     layout->snap = LIB_WINDOW_SNAP_NONE;
     layout->correcting_aspect = LIB_TRUE;
     lib_window_restore(state->window);
-    lib_status status = natural ? LIB_STATUS_OK : maximize(state, m);
+    lib_status status = natural ? LIB_STATUS_OK : kvm_window_layout_maximize(state, m);
     layout->correcting_aspect = LIB_FALSE;
     if (natural) {
         layout->client_surface_width = layout->client_surface_height = 0u;
         kvm_window_resize_client(state, LIB_FALSE);
     } else {
         lib_window_measure(state->window);
-        if (status == LIB_STATUS_OK) remember_scale(state, LIB_FALSE);
-        else kvm_component_fail(&state->component->base, status);
+        if (status == LIB_STATUS_OK) kvm_window_layout_remember_scale(state, LIB_FALSE);
+        else kvm_base_component_fail(&state->component->base, status);
     }
     return LIB_TRUE;
 }

@@ -1,30 +1,30 @@
-#ifndef BASE_TEST_KEYBOARD_CHARACTER_INTERFACE_H
-#define BASE_TEST_KEYBOARD_CHARACTER_INTERFACE_H
+#ifndef LIB_BASE_TEST_KEYBOARD_CHARACTER_INTERFACE_H
+#define LIB_BASE_TEST_KEYBOARD_CHARACTER_INTERFACE_H
 
 #include "lib/types/test_interface.h"
 #include "lib/base/input_adapter_interface.h"
 
-static void check_keyboard_characters(base_keyboard_decoder decoder)
+static void lib_base_test_check_keyboard_characters(lib_base_keyboard_decoder decoder)
 {
     lib_key_event input;
-    base_keyboard_record record = { .kind = BASE_KEYBOARD_CHARACTER, .utf16 = 0xd83d, .repeat_count = 1 };
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_CONSUMED);
+    lib_base_keyboard_record record = { .kind = LIB_BASE_KEYBOARD_CHARACTER, .utf16 = 0xd83d, .repeat_count = 1 };
+    lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_CONSUMED);
     lib_test_assert(!input.scalar);
     record.utf16=0xde00;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
+    lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_EMITTED);
     lib_test_assert(input.scalar==0x1f600);
     record.utf16=0xdc00;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_REJECTED);
+    lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_REJECTED);
     record.utf16=0xd800;
     for (lib_u32 i=0;i<3;++i) {
-        lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_CONSUMED);
+        lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_CONSUMED);
         lib_test_assert(decoder.pending_high_surrogate==0xd800 && !input.scalar);
     }
     record.utf16='a';
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
+    lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_EMITTED);
     lib_test_assert(input.scalar=='a');
     record.utf16=0x4e00;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);
+    lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_EMITTED);
     lib_test_assert(input.scalar==0x4e00);
     lib_test_assert(decoder.pending_high_surrogate==0);
     /* Repetition belongs to the complete scalar, not individual UTF-16 units. */
@@ -42,13 +42,13 @@ static void check_keyboard_characters(base_keyboard_decoder decoder)
         {{0xd800,'a'},{2,2},2,1,2,'a'}
     };
     for(lib_size n=0;n<sizeof(cases)/sizeof(cases[0]);++n) {
-        decoder=(base_keyboard_decoder){0};
+        decoder=(lib_base_keyboard_decoder){0};
         lib_u32 characters=0, repeats=0;
         for(lib_u32 i=0;i<cases[n].length;++i) {
-            record=(base_keyboard_record){.kind=BASE_KEYBOARD_CHARACTER,
+            record=(lib_base_keyboard_record){.kind=LIB_BASE_KEYBOARD_CHARACTER,
                 .utf16=cases[n].units[i],.repeat_count=cases[n].repeats[i]};
-            base_keyboard_result result=base_keyboard_decode(&decoder,&record,&input);
-            if(result==BASE_KEYBOARD_EMITTED) {
+            lib_base_keyboard_result result=lib_base_keyboard_decode(&decoder,&record,&input);
+            if(result==LIB_BASE_KEYBOARD_EMITTED) {
                 lib_test_assert(input.scalar==cases[n].scalar);
                 ++characters; repeats+=input.repeat_count ? input.repeat_count : 1u;
             }

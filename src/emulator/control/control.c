@@ -33,13 +33,13 @@ lib_status emulator_control_write(emulator_control *control, const char *text)
     return used ? lib_console_write_text(control->monitor, chunk, used) : LIB_STATUS_OK;
 }
 
-lib_status emulator_control_request_line(emulator_control *control, console_broker *broker)
+lib_status emulator_control_request_line(emulator_control *control, lib_console_broker *broker)
 {
-    return console_broker_request_cooked_line(broker, control->monitor);
+    return lib_console_broker_request_cooked_line(broker, control->monitor);
 }
 
-lib_status emulator_control_cancel_line(emulator_control *control, console_broker *broker,
+lib_status emulator_control_cancel_line(emulator_control *control, lib_console_broker *broker,
     lib_bool *out_completed)
 {
-    return console_broker_cancel_cooked_line(broker, control->monitor, out_completed);
+    return lib_console_broker_cancel_cooked_line(broker, control->monitor, out_completed);
 }
