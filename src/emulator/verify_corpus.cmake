@@ -70,8 +70,9 @@ foreach(path IN LISTS paths)
             shared_reject("Session results require only scalars: ${header}")
         endif()
         if(path MATCHES "^product/(machine|monitor)_interface[.]h$" AND
-           header MATCHES "^emulator/session/" AND NOT header STREQUAL "emulator/session/result_interface.h")
-            shared_reject("Product value contracts use Session results: ${header}")
+           header MATCHES "^emulator/session/" AND
+           NOT (path STREQUAL "product/monitor_interface.h" AND header STREQUAL "emulator/session/result_interface.h"))
+            shared_reject("Forbidden Session dependency in Product value contract: ${header}")
         endif()
         if(header MATCHES "^(emulator|kvm|lib)/([^/]+)/(.+)$")
             set(corpus "${CMAKE_MATCH_1}")

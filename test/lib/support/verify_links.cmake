@@ -7,7 +7,7 @@ foreach(fixture IN ITEMS capture keyboard retirement desktop)
 endforeach()
 
 function(shared_unit_owner package path)
-    if(package STREQUAL "ibmpc-product" AND NOT path MATCHES "/")
+    if(package MATCHES "^(ibmpc-product|app-utils)$" AND NOT path MATCHES "/")
         set(owner "${package}")
     else()
         library_source_owner("${path}" owner unused)

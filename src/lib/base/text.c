@@ -34,3 +34,18 @@ lib_bool lib_base_text_utf8_valid(const char *text)
 {
     return text != LIB_NULL && lib_base_text_utf8_valid_bytes(text, lib_text_length(text));
 }
+
+static char lib_base_text_fold(char value)
+{
+    return value >= 'A' && value <= 'Z' ? (char)(value + ('a' - 'A')) : value;
+}
+
+lib_bool lib_base_text_ascii_equal(const char *left, const char *right)
+{
+    while (lib_base_text_fold(*left) == lib_base_text_fold(*right)) {
+        if (!*left) return LIB_TRUE;
+        ++left;
+        ++right;
+    }
+    return LIB_FALSE;
+}

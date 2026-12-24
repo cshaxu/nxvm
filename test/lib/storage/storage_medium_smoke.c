@@ -288,6 +288,16 @@ int main(void)
     const char *path = "storage-medium.bin";
     lib_storage_medium *medium = LIB_NULL;
     lib_storage_test_medium_modes(path);
+    lib_storage_medium_mode selected = LIB_STORAGE_MEDIUM_DIRECT;
+    lib_test_assert(!lib_storage_mode_parse("OVERLAY", LIB_FALSE, &selected));
+    lib_test_assert(selected == LIB_STORAGE_MEDIUM_DIRECT);
+    lib_test_assert(lib_storage_mode_parse("Overlay", LIB_TRUE, &selected));
+    lib_test_assert(selected == LIB_STORAGE_MEDIUM_OVERLAY);
+    lib_test_assert(lib_storage_mode_parse("readonly", LIB_FALSE, &selected));
+    lib_test_assert(selected == LIB_STORAGE_MEDIUM_READONLY);
+    lib_test_assert(lib_storage_mode_parse("direct", LIB_FALSE, &selected));
+    lib_test_assert(selected == LIB_STORAGE_MEDIUM_DIRECT);
+    lib_test_assert(!lib_storage_mode_parse("ro", LIB_TRUE, &selected));
     lib_storage_test_medium_lifetime(path);
     lib_storage_test_medium_lock_modes(path);
     lib_storage_test_medium_replace(path);

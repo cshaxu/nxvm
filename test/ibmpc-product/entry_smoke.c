@@ -13,6 +13,7 @@ static lib_u32 destroyed;
 static lib_u32 disposed, title_calls, status_calls;
 static lib_u32 extension_calls, provider_calls;
 static const char *received_banner;
+static const emulator_product_machine *expected_machine;
 static const emulator_product_help_row fixture_hotkey = {"Ctrl+Alt+W", "fixture hotkey"};
 
 static lib_status fixture_bind(void *machine, emulator_machine *emulator)
@@ -29,11 +30,11 @@ static lib_status fixture_destroy(void *machine)
     return LIB_STATUS_OK;
 }
 
-static lib_status fixture_extensions(emulator_product_machine *machine,
+static lib_status fixture_extensions(const emulator_product_machine *machine,
     ibmpc_product_extensions *extensions)
 {
     ++extension_calls;
-    if (machine->machine != &fixture || failure == 5u) return LIB_STATUS_INVALID_ARGUMENT;
+    if (machine != expected_machine || machine->machine != &fixture || failure == 5u) return LIB_STATUS_INVALID_ARGUMENT;
     extensions->command.context = &fixture;
     extensions->hotkey.context = &fixture;
     return LIB_STATUS_OK;
@@ -77,30 +78,6 @@ lib_status ibmpc_product_command_initialize(ibmpc_product_command_context *comma
     return LIB_STATUS_OK;
 }
 
-static emulator_session_machine_state app_mapping(void *context, emulator_machine_state state)
-{
-    (void)context;
-    (void)state;
-    return EMULATOR_SESSION_MACHINE_ERROR;
-}
-
-static lib_bool pc_mapping(const emulator_product_machine *machine)
-{
-    static const emulator_session_machine_state expected[] = {
-        [EMULATOR_MACHINE_STOPPED] = EMULATOR_SESSION_MACHINE_STOPPED,
-        [EMULATOR_MACHINE_STARTING] = EMULATOR_SESSION_MACHINE_INIT,
-        [EMULATOR_MACHINE_RUNNING] = EMULATOR_SESSION_MACHINE_RUNNING,
-        [EMULATOR_MACHINE_PAUSED] = EMULATOR_SESSION_MACHINE_PAUSED,
-        [EMULATOR_MACHINE_ERROR] = EMULATOR_SESSION_MACHINE_ERROR,
-        [EMULATOR_MACHINE_RESET_COMPLETED] = EMULATOR_SESSION_MACHINE_RESET_COMPLETED
-    };
-    if (!machine->map_state || machine->state_context) return LIB_FALSE;
-    for (lib_size i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i)
-        if (machine->map_state(machine->state_context, (emulator_machine_state)i) != expected[i])
-            return LIB_FALSE;
-    return LIB_TRUE;
-}
-
 lib_i32 emulator_product_run(const emulator_product_definition *definition)
 {
     lib_status status;
@@ -110,7 +87,8 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
 
     if (definition == LIB_NULL || !definition->configure || !definition->unconfigure) return 2;
     if (lib_text_compare(definition->build_timestamp, "fixture") != 0) return 1;
-    if (!pc_mapping(&definition->machine)) return 1;
+    if (definition->machine.machine != &fixture || definition->machine.bind != fixture_bind ||
+        definition->machine.destroy != fixture_destroy) return 1;
     received_banner = definition->banner;
     ++created;
     if (failure == 1u) {
@@ -143,7 +121,7 @@ lib_i32 main(void)
         .banner = "PC",
         .build_timestamp = "fixture",
         .machine = {.machine = &fixture, .bind = fixture_bind,
-            .destroy = fixture_destroy, .map_state = app_mapping, .state_context = &fixture},
+            .destroy = fixture_destroy},
         .ui = {.console_control = LIB_TRUE, .kvm = {
             .window = {.keep_mouse_capture_on_unfocus = LIB_TRUE,
                 .content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE},
@@ -153,6 +131,7 @@ lib_i32 main(void)
     ibmpc_product_definition invalid = definition;
     lib_u32 index;
 
+    expected_machine = &definition.machine;
     invalid.banner = LIB_NULL;
     if (ibmpc_product_run(LIB_NULL) != 1 || ibmpc_product_run(&invalid) != 1) return 1;
     for (index = 0u; index <= 8u; ++index) {

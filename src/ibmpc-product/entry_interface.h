@@ -20,8 +20,9 @@ lib_status ibmpc_product_initialize(ibmpc_product_context *product,
     emulator_session_command_provider *provider);
 void ibmpc_product_dispose(ibmpc_product_context *product);
 
+/* Borrow the App's descriptor only for this call. */
 typedef lib_status (*ibmpc_product_extensions_configure)(
-    emulator_product_machine *machine,
+    const emulator_product_machine *machine,
     ibmpc_product_extensions *out_extensions);
 
 /* Both App-composed values are transferred to Product. It does not receive an
@@ -30,7 +31,6 @@ typedef struct ibmpc_product_definition {
     const char *name;
     const char *banner;
     const char *build_timestamp;
-    /* PC Product supplies map_state and state_context on its own copy. */
     emulator_product_machine machine;
     ibmpc_product_ui_options ui;
     ibmpc_product_extensions_configure configure_extensions;

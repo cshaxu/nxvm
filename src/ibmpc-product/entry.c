@@ -8,27 +8,11 @@
 
 typedef struct ibmpc_product_run_context {
     const ibmpc_product_definition *definition;
-    emulator_product_machine machine;
     ibmpc_product_context product;
     char running_title[IBMPC_PRODUCT_WINDOW_TEXT_CAPACITY];
     char paused_title[IBMPC_PRODUCT_WINDOW_TEXT_CAPACITY];
     char graphics_status[EMULATOR_SESSION_TEXT_CAPACITY];
 } ibmpc_product_run_context;
-
-static emulator_session_machine_state ibmpc_product_map_state(void *context,
-    emulator_machine_state state)
-{
-    static const emulator_session_machine_state states[] = {
-        [EMULATOR_MACHINE_STOPPED] = EMULATOR_SESSION_MACHINE_STOPPED,
-        [EMULATOR_MACHINE_STARTING] = EMULATOR_SESSION_MACHINE_INIT,
-        [EMULATOR_MACHINE_RUNNING] = EMULATOR_SESSION_MACHINE_RUNNING,
-        [EMULATOR_MACHINE_PAUSED] = EMULATOR_SESSION_MACHINE_PAUSED,
-        [EMULATOR_MACHINE_ERROR] = EMULATOR_SESSION_MACHINE_ERROR,
-        [EMULATOR_MACHINE_RESET_COMPLETED] = EMULATOR_SESSION_MACHINE_RESET_COMPLETED
-    };
-    (void)context;
-    return states[state];
-}
 
 static emulator_session_request ibmpc_product_close(void *context)
 {
@@ -85,8 +69,8 @@ static lib_status ibmpc_product_configure(void *opaque,
     lib_status status;
 
     if (context->definition->configure_extensions != LIB_NULL) {
-        status = context->definition->configure_extensions(&context->machine,
-            &extensions);
+        status = context->definition->configure_extensions(
+            &context->definition->machine, &extensions);
         if (status != LIB_STATUS_OK) return status;
     }
     status = ibmpc_product_initialize(&context->product,
@@ -123,13 +107,10 @@ lib_i32 ibmpc_product_run(const ibmpc_product_definition *definition)
     if (definition == LIB_NULL || definition->name == LIB_NULL ||
         definition->banner == LIB_NULL) return 1;
     context.definition = definition;
-    context.machine = definition->machine;
-    context.machine.map_state = ibmpc_product_map_state;
-    context.machine.state_context = LIB_NULL;
     return emulator_product_run(&(emulator_product_definition){
         .banner = definition->banner,
         .build_timestamp = definition->build_timestamp,
-        .machine = context.machine,
+        .machine = definition->machine,
         .configure = ibmpc_product_configure,
         .unconfigure = ibmpc_product_unconfigure,
         .context = &context});

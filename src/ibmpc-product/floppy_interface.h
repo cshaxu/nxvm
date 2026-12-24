@@ -1,0 +1,9 @@
+#ifndef IBMPC_PRODUCT_FLOPPY_INTERFACE_H
+#define IBMPC_PRODUCT_FLOPPY_INTERFACE_H
+
+#include "ibmpc-product/extensions_interface.h"
+
+/* Copy into the product's command extensions only for machines with drive A. */
+extern const ibmpc_product_command_extensions ibmpc_product_floppy;
+
+#endif

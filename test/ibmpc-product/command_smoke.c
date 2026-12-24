@@ -137,8 +137,12 @@ static lib_i32 check_optional_extensions(const ibmpc_product_extensions *extensi
         "load \"state file.bin\"", &result);
     if (lib_text_find_substring(result.text, "Feature not implemented.") == LIB_NULL ||
         !result.arm_prompt) return 15;
+    provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED,
+        "floppy eject", &result);
+    if (lib_text_find_substring(result.text, "Unknown command.") == LIB_NULL) return 36;
     provider.open(provider.context, &result);
-    if (lib_text_find_substring(result.text, "Ctrl+Alt+W") != LIB_NULL ||
+    if (lib_text_find_substring(result.text, "floppy") != LIB_NULL ||
+        lib_text_find_substring(result.text, "Ctrl+Alt+W") != LIB_NULL ||
         lib_text_find_substring(result.text, "Ctrl+Alt+O") != LIB_NULL) return 19;
     ibmpc_product_dispose(&unsupported);
     return 0;

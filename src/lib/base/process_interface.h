@@ -10,4 +10,10 @@
  * POSIX non-UTF-8 filenames are not supported. Use the output only on success. */
 lib_status lib_base_process_executable_directory(char *out_directory, lib_size capacity);
 
+/* Input strings are NUL-terminated UTF-8 and separate from the output.
+ * Resolve operates in place on a path already fitting capacity. Empty and
+ * rooted names pass through. Both separator styles are accepted. */
+lib_status lib_base_process_adjacent(char *path, lib_size capacity, const char *name);
+lib_bool lib_base_process_resolve(char *path, lib_size capacity, const char *anchor);
+
 #endif

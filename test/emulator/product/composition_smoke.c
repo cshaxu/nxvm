@@ -40,7 +40,7 @@ typedef struct emulator_product_test_composition_fixture {
     lib_status session_destroy_status;
     lib_status machine_destroy_status;
     emulator_machine_state initial_state;
-    lib_u32 mapped;
+    lib_u32 completions;
 } emulator_product_test_composition_fixture;
 
 static emulator_product_test_composition_fixture emulator_product_test_fixture;
@@ -122,19 +122,8 @@ static lib_status emulator_product_test_bind(void *opaque, emulator_machine *emu
     return LIB_STATUS_OK;
 }
 
-static emulator_session_machine_state emulator_product_test_map_state(void *context, emulator_machine_state state)
-{
-    lib_test_assert(context == &emulator_product_test_fixture && emulator_product_test_fixture.machine.bound);
-    ++emulator_product_test_fixture.mapped;
-    if (state == EMULATOR_MACHINE_STOPPED) return EMULATOR_SESSION_MACHINE_STOPPED;
-    lib_test_assert(state == EMULATOR_MACHINE_PAUSED);
-    /* A distinct result proves the product mapping reaches Session. */
-    return EMULATOR_SESSION_MACHINE_RESET_COMPLETED;
-}
-
 static const emulator_product_machine emulator_product_test_composition_machine = {
-    .machine = &emulator_product_test_fixture.machine, .bind = emulator_product_test_bind, .destroy = emulator_product_test_destroy,
-    .map_state = emulator_product_test_map_state, .state_context = &emulator_product_test_fixture
+    .machine = &emulator_product_test_fixture.machine, .bind = emulator_product_test_bind, .destroy = emulator_product_test_destroy
 };
 
 lib_status emulator_machine_create(const emulator_machine_driver *driver,
@@ -173,7 +162,8 @@ void emulator_machine_set_state_sink(emulator_machine *machine,
 {
     lib_test_assert(machine == emulator_product_test_fixture.machine.bound);
     emulator_product_test_fixture.state_context = context;
-    sink(context, EMULATOR_MACHINE_PAUSED, 17u);
+    for (lib_u32 i = 0; i <= EMULATOR_MACHINE_RESET_COMPLETED; ++i)
+        sink(context, (emulator_machine_state)i, 17u + i);
 }
 
 void emulator_machine_set_frame_sink(emulator_machine *machine,
@@ -214,8 +204,15 @@ lib_status emulator_session_destroy(emulator_session *session)
 lib_bool emulator_session_enqueue_runtime_completed(emulator_session *session,
     emulator_session_machine_state state, lib_u32 generation)
 {
+    static const emulator_session_machine_state expected[] = {
+        EMULATOR_SESSION_MACHINE_STOPPED, EMULATOR_SESSION_MACHINE_INIT,
+        EMULATOR_SESSION_MACHINE_RUNNING, EMULATOR_SESSION_MACHINE_PAUSED,
+        EMULATOR_SESSION_MACHINE_ERROR, EMULATOR_SESSION_MACHINE_RESET_COMPLETED
+    };
+    lib_u32 index = emulator_product_test_fixture.completions++;
     lib_test_assert(session == &emulator_product_test_fixture.session && session->live);
-    lib_test_assert(state == EMULATOR_SESSION_MACHINE_RESET_COMPLETED && generation == 17u);
+    lib_test_assert(index < sizeof(expected) / sizeof(expected[0]));
+    lib_test_assert(state == expected[index] && generation == 17u + index);
     return LIB_TRUE;
 }
 
@@ -425,9 +422,9 @@ static lib_i32 emulator_product_test_composition_run_formats_app_opening(void)
 
     emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE);
     emulator_product_test_opening[0] = '\0';
-    definition.machine.map_state = LIB_NULL;
+    definition.machine.bind = LIB_NULL;
     lib_test_assert(emulator_product_run(&definition) != 0 && !emulator_product_test_opening[0] && emulator_product_test_fixture.machine.live);
-    definition.machine.map_state = emulator_product_test_map_state;
+    definition.machine.bind = emulator_product_test_bind;
     definition.context = &emulator_product_test_fixture;
     definition.unconfigure = emulator_product_test_composition_unconfigure;
     const emulator_product_test_composition_failure failures[] = {EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_MACHINE_BIND,
@@ -443,7 +440,8 @@ static lib_i32 emulator_product_test_composition_run_formats_app_opening(void)
     emulator_product_test_check_public_teardown(&definition, LIB_TRUE);
     definition.unconfigure = LIB_NULL;
     emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE);
-    if (emulator_product_run(&definition) != 0 || emulator_product_test_fixture.mapped != 2u || !emulator_product_test_composition_fixture_clean())
+    if (emulator_product_run(&definition) != 0 || emulator_product_test_fixture.completions != 6u ||
+        !emulator_product_test_composition_fixture_clean())
         return 0;
     return lib_text_compare(emulator_product_test_opening,
         "Fixture Emulator\nCopyright (C) 2026 Fixture.\n\nBuilt on Jan  1 2026 12:34:56\n\n") == 0;

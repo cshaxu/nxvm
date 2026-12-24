@@ -56,7 +56,7 @@ lib_status lib_storage_file_open_sized(const char *path, lib_bool readwrite,
     return LIB_STATUS_OK;
 }
 
-lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
+static lib_status lib_storage_file_read_buffer(const char *path, lib_size maximum, lib_bool text,
     void **out_bytes, lib_size *out_byte_count)
 {
     lib_storage_file file = { 0 };
@@ -70,7 +70,7 @@ lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
         return LIB_STATUS_INVALID_ARGUMENT;
     status = lib_storage_file_open_sized(path, LIB_FALSE, maximum, &file, &length);
     if (status == LIB_STATUS_OK) {
-        bytes = lib_allocate(length == 0u ? 1u : length);
+        bytes = lib_allocate(text || !length ? length + 1u : length);
         status = bytes == LIB_NULL ? LIB_STATUS_NO_MEMORY :
             lib_storage_file_read_exact(&file, length, bytes);
     }
@@ -80,9 +80,46 @@ lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
         lib_release(bytes);
         return status;
     }
+    if (text) ((char *)bytes)[length] = '\0';
     *out_bytes = bytes;
     *out_byte_count = length;
     return LIB_STATUS_OK;
+}
+
+lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
+    void **out_bytes, lib_size *out_byte_count)
+{
+    return lib_storage_file_read_buffer(path, maximum, LIB_FALSE, out_bytes, out_byte_count);
+}
+
+lib_status lib_storage_file_read_text(const char *path, lib_size maximum, char **out_text)
+{
+    void *bytes;
+    lib_size length;
+    lib_status status;
+    if (out_text == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    *out_text = LIB_NULL;
+    if (maximum == LIB_SIZE_MAX) --maximum;
+    status = lib_storage_file_read_buffer(path, maximum, LIB_TRUE, &bytes, &length);
+    if (status != LIB_STATUS_OK) return status;
+    if (lib_memory_find(bytes, 0, length)) {
+        lib_release(bytes);
+        return LIB_STATUS_INVALID_ARGUMENT;
+    }
+    *out_text = bytes;
+    return LIB_STATUS_OK;
+}
+
+lib_status lib_storage_file_write_all(const char *path, const void *bytes, lib_size count)
+{
+    lib_storage_file file = { 0 };
+    lib_status status, closed;
+    if (!path || (!bytes && count)) return LIB_STATUS_INVALID_ARGUMENT;
+    status = lib_storage_file_platform_writer_open(path, LIB_FALSE, &file);
+    if (status != LIB_STATUS_OK) return status;
+    if (count) status = lib_storage_file_write_exact(&file, bytes, count, LIB_NULL);
+    closed = lib_storage_file_close(&file);
+    return status == LIB_STATUS_OK ? closed : status;
 }
 
 lib_status lib_storage_file_reader_open(const char *path,

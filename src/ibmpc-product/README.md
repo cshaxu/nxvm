@@ -9,11 +9,18 @@ routing. Hotkey owns PC chords, help and guest key sequences. Link
 for guest key sequences without linking the PC registration policy,
 Monitor, Command or x86-debug. Set
 `IBMPC_PRODUCT_BUILD_COMMAND=OFF` before adding the source directory when
-only Hotkey is needed. This requires Lib, KVM and Emulator but no x86-debug
+only Hotkey is needed. Add `IBMPC_PRODUCT_BUILD_FLOPPY=ON` to expose Floppy alongside it. This requires Lib, KVM and Emulator but no x86-debug
 source tree. Full products keep the default ON and configure the command
 and hotkey branches of ibmpc_product_extensions independently.
 Use extensions_interface.h for extension configuration and ui_interface.h
 for startup display options. Neither exposes the debugger context.
+
+For a product with drive A, explicitly link `ibmpc-product-floppy` and copy
+`ibmpc_product_floppy` from `ibmpc-product/floppy_interface.h` into the command
+extensions before assigning any snapshot callback. Products with additional
+commands can delegate to its submit callback and include its help rows.
+This optional target is excluded from the default build and never linked
+by Entry, Command or Hotkey. The Machine driver owns media changes.
 
 Emulator Product remains the sole neutral
 composition/session lifetime owner. App supplies a composed machine and optional

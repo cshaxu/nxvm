@@ -19,6 +19,10 @@ typedef enum lib_storage_file_writer_mode {
 /* Failure clears each supplied output, including on invalid arguments. */
 lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
     void **out_bytes, lib_size *out_byte_count);
+/* Owned NUL-terminated bytes. Embedded NUL is invalid. No decoding. */
+lib_status lib_storage_file_read_text(const char *path, lib_size maximum, char **out_text);
+/* Replace the file, including truncation for empty input. No rollback. */
+lib_status lib_storage_file_write_all(const char *path, const void *bytes, lib_size count);
 lib_status lib_storage_file_reader_open(const char *path,
     lib_storage_file_reader **out_reader);
 lib_status lib_storage_file_reader_read(lib_storage_file_reader *reader,

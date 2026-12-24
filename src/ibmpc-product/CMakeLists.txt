@@ -20,9 +20,16 @@ target_include_directories(ibmpc-product-hotkey PUBLIC ${CMAKE_CURRENT_SOURCE_DI
 target_link_libraries(ibmpc-product-hotkey PUBLIC emulator-machine types)
 
 option(IBMPC_PRODUCT_BUILD_COMMAND "Build PC Command and its composed Entry" ON)
+option(IBMPC_PRODUCT_BUILD_FLOPPY "Expose standalone Floppy without Command" OFF)
+if(IBMPC_PRODUCT_BUILD_COMMAND OR IBMPC_PRODUCT_BUILD_FLOPPY)
+    add_library(ibmpc-product-floppy STATIC EXCLUDE_FROM_ALL floppy.c)
+    target_include_directories(ibmpc-product-floppy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+    target_link_libraries(ibmpc-product-floppy PUBLIC emulator-machine PRIVATE storage base types)
+endif()
 if(NOT IBMPC_PRODUCT_BUILD_COMMAND)
     return()
 endif()
+
 if(NOT TARGET x86-debug-product)
     add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../x86-debug" "${CMAKE_CURRENT_BINARY_DIR}/x86-debug")
 endif()

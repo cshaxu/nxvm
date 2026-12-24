@@ -18,5 +18,11 @@ int main(void)
     lib_test_assert(lib_base_text_utf8_valid_bytes(LIB_NULL,0u));
     lib_test_assert(!lib_base_text_utf8_valid_bytes(LIB_NULL,1u));
     lib_test_assert(lib_base_text_utf8_valid_bytes("\0x",2u));
+    lib_test_assert(lib_base_text_ascii_equal("", ""));
+    lib_test_assert(lib_base_text_ascii_equal("dIrEcT9", "DiReCt9"));
+    lib_test_assert(!lib_base_text_ascii_equal("dir", "direct"));
+    lib_test_assert(!lib_base_text_ascii_equal("direct", "dir"));
+    lib_test_assert(!lib_base_text_ascii_equal("[", "{"));
+    lib_test_assert(!lib_base_text_ascii_equal("\xc3\x84", "\xc3\xa4"));
     return 0;
 }

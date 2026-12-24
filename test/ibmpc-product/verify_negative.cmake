@@ -13,6 +13,8 @@ function(expect_rejected suffix appended)
         message(FATAL_ERROR "ibmpc-product dependency gate accepted ${suffix}: ${error}")
     endif()
 endfunction()
+expect_rejected("floppy-debug" "target_link_libraries(ibmpc-product-floppy PRIVATE x86-debug-product)")
+expect_rejected("implicit-floppy" "target_link_libraries(ibmpc-product-entry PUBLIC ibmpc-product-floppy)")
 expect_rejected("session" "target_link_libraries(ibmpc-product INTERFACE kvm-session)")
 expect_rejected("base" "target_link_libraries(ibmpc-product INTERFACE base)")
 expect_rejected("command" "target_link_libraries(ibmpc-product-command PRIVATE ibmpc-product-hotkey)")
@@ -125,7 +127,8 @@ execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${probe}/build"
 
 set(probe "${PROBE_ROOT}/policy")
 file(MAKE_DIRECTORY "${probe}")
-foreach(pair IN ITEMS "hotkey.c entry_interface.h" "hotkey_interface.h command_interface.h"
+foreach(pair IN ITEMS "floppy.c entry_interface.h" "command.c floppy_interface.h"
+        "hotkey.c entry_interface.h" "hotkey_interface.h command_interface.h"
         "hotkey_policy.c command_interface.h" "extensions_interface.h entry_interface.h"
         "ui_interface.h command_interface.h" "command.c entry_interface.h" "command_interface.h hotkey_interface.h")
     string(REPLACE " " ";" fields "${pair}")

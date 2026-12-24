@@ -10,13 +10,22 @@ typedef struct emulator_product {
     emulator_session *session;
 } emulator_product;
 
+static const emulator_session_machine_state emulator_product_session_states[] = {
+    [EMULATOR_MACHINE_STOPPED] = EMULATOR_SESSION_MACHINE_STOPPED,
+    [EMULATOR_MACHINE_STARTING] = EMULATOR_SESSION_MACHINE_INIT,
+    [EMULATOR_MACHINE_RUNNING] = EMULATOR_SESSION_MACHINE_RUNNING,
+    [EMULATOR_MACHINE_PAUSED] = EMULATOR_SESSION_MACHINE_PAUSED,
+    [EMULATOR_MACHINE_ERROR] = EMULATOR_SESSION_MACHINE_ERROR,
+    [EMULATOR_MACHINE_RESET_COMPLETED] = EMULATOR_SESSION_MACHINE_RESET_COMPLETED
+};
+
 static void emulator_product_machine_state_completed(void *context,
     emulator_machine_state state, lib_u32 run_generation)
 {
     emulator_product *product = context;
 
     (void)emulator_session_enqueue_runtime_completed(product->session,
-        product->machine.map_state(product->machine.state_context, state), run_generation);
+        emulator_product_session_states[state], run_generation);
 }
 
 static void emulator_product_machine_frame_published(void *context, lib_u32 sequence,
@@ -99,7 +108,7 @@ static lib_status emulator_product_compose_session(emulator_product *product,
     emulator_machine_state state = emulator_machine_state_get(machine);
     if (state != EMULATOR_MACHINE_STOPPED) return LIB_STATUS_INVALID_STATE;
     options->machine = machine;
-    options->initial_state = product->machine.map_state(product->machine.state_context, state);
+    options->initial_state = emulator_product_session_states[state];
     options->presentation.publisher = &product->publisher;
     lib_status status = emulator_session_create(options, &product->session);
     if (status != LIB_STATUS_OK) return status;
@@ -120,7 +129,6 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
         definition->machine.machine == LIB_NULL ||
         definition->machine.bind == LIB_NULL ||
         definition->machine.destroy == LIB_NULL ||
-        definition->machine.map_state == LIB_NULL ||
         definition->configure == LIB_NULL)
         return 1;
     lib_c_printf("%s\n\nBuilt on %s\n\n", definition->banner, definition->build_timestamp);

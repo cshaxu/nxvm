@@ -63,7 +63,7 @@ every terminal host or interactive product scenario.
 
 ## Complete shared suite
 
-Copy only `lib`, `kvm`, `emulator`, `x86-debug` and `ibmpc-product` under both
+Copy only `lib`, `kvm`, `emulator`, `x86-debug`, `ibmpc-product` and `app-utils` under both
 `src/` and `test/`. Run from the new repository root with a desktop and
 native audio available for the integration cases.
 
@@ -74,4 +74,4 @@ ctest --test-dir build/shared --parallel 8 --no-tests=error --output-on-failure
 ```
 
 The support directory owns registration and verification scripts. Its
-standalone project composes the five suites without an application target.
+standalone project composes the six suites without an application target.

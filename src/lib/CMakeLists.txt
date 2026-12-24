@@ -46,7 +46,7 @@ target_include_directories(types INTERFACE "${native_root}")
 
 include("${CMAKE_CURRENT_LIST_DIR}/base_sources.cmake")
 base_sources("${CMAKE_CURRENT_LIST_DIR}/base" "${lib_platform}" platform_sources)
-add_library(base STATIC base/sync.c base/clock.c base/input.c base/text.c ${platform_sources})
+add_library(base STATIC base/sync.c base/clock.c base/input.c base/process.c base/text.c ${platform_sources})
 if(WIN32)
     target_link_libraries(base PRIVATE user32 bcrypt)
 endif()
@@ -89,7 +89,7 @@ if(LIB_CONSOLE_ONLY)
     return()
 endif()
 
-add_library(storage STATIC storage/file.c storage/medium.c storage/${lib_platform}/file.c)
+add_library(storage STATIC storage/mode.c storage/file.c storage/medium.c storage/${lib_platform}/file.c)
 library_root(storage)
 target_link_libraries(storage PUBLIC types base)
 

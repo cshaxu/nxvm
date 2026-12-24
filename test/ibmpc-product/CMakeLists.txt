@@ -22,6 +22,7 @@ add_test(NAME ibmpc-product.test-boundaries COMMAND "${CMAKE_COMMAND}"
 set_tests_properties(ibmpc-product.test-boundaries PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
 set(SHARED_IBMPC_PRODUCT_TEST_TARGETS)
 
+shared_register_test(ibmpc-product floppy ibmpc-product-floppy)
 shared_register_test(ibmpc-product hotkey ibmpc-product-hotkey)
 shared_register_test(ibmpc-product debug_result ibmpc-product-command)
 shared_register_test(ibmpc-product entry ibmpc-product-entry)
@@ -58,7 +59,7 @@ include("${CORPUS_ROOT}/component_dependencies.cmake")
 
 function(ibmpc-product_check_unit_links target)
     set(leaves ${providers} ibmpc-product ibmpc-product-entry
-        ibmpc-product-command ibmpc-product-hotkey)
+        ibmpc-product-command ibmpc-product-hotkey ibmpc-product-floppy)
     shared_unit_links(ibmpc-product "${target}" "${components}" "" "${leaves}")
     foreach(real IN LISTS unit_links)
         if(real IN_LIST library_components)
