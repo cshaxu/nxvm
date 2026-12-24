@@ -2,7 +2,8 @@ cmake_minimum_required(VERSION 3.23)
 if(NOT DEFINED CORPUS_ROOT)
     set(CORPUS_ROOT "${CMAKE_CURRENT_LIST_DIR}")
 endif()
-set(components board-base board-at board-xt machine product)
+set(edges_firmware/vbe lib/types)
+set(components firmware/vbe board-base board-at board-xt machine product)
 
 
 set(edges_board-at lib/types x86-core-base/machine x86-nxvm/chips/kbc8042
@@ -19,7 +20,7 @@ set(edges_machine x86-nxvm/machine-media x86-nxvm/machine-conversion lib/types l
     x86-core-base/machine x86-debug/product x86-nxvm/board-base x86-nxvm/chips/video)
 set(edges_product emulator/product lib/types lib/base lib/storage
     x86-ibmpc/product x86-nxvm/machine)
-foreach(chip IN ITEMS vl82c420 pit825x rtc146818 pic8259 dma8237 fdc8272 hdc video ct-vga
+foreach(chip IN ITEMS vl82c420 pit825x rtc146818 pic8259 dma8237 fdc8272 hdc video svga ct-vga
         rb5c396 uart16550 ps2mouse keyboard ppi8255 xtkeyboard kbc8042)
     list(APPEND components "chips/${chip}")
     set(edges_chips/${chip} lib/types)
@@ -78,7 +79,7 @@ foreach(path IN LISTS paths)
     if(NOT path MATCHES "\\.[ch]$")
         continue()
     endif()
-    if(NOT path MATCHES "^(chips/[^/]+|board-base|board-at|board-xt|machine|product)/([^/]+\\.[ch]|media/[^/]+\\.[ch])$")
+    if(NOT path MATCHES "^(chips/[^/]+|firmware/vbe|board-base|board-at|board-xt|machine|product)/([^/]+\\.[ch]|media/[^/]+\\.[ch])$")
         message(FATAL_ERROR "Noncanonical x86-nxvm source path: ${path}")
     endif()
     set(owner "${CMAKE_MATCH_1}")
@@ -104,7 +105,7 @@ foreach(path IN LISTS paths)
     string(REGEX MATCHALL "#[ \t]*include[ \t]*[<\"][^>\"]+[>\"]" includes "${source}")
     foreach(include IN LISTS includes)
         string(REGEX REPLACE ".*[<\"]([^>\"]+)[>\"]" "\\1" header "${include}")
-        if(NOT header MATCHES "^(x86-nxvm/(chips/[^/]+|board-base|board-at|board-xt|machine|product)|x86-(core-base|debug|ibmpc)/[^/]+|emulator/[^/]+|kvm/[^/]+|lib/[^/]+)/([^/]+\\.h|media/[^/]+\\.h)$")
+        if(NOT header MATCHES "^(x86-nxvm/(chips/[^/]+|firmware/vbe|board-base|board-at|board-xt|machine|product)|x86-(core-base|debug|ibmpc)/[^/]+|emulator/[^/]+|kvm/[^/]+|lib/[^/]+)/([^/]+\\.h|media/[^/]+\\.h)$")
             message(FATAL_ERROR "Noncanonical x86-nxvm include: ${header}")
         endif()
         get_filename_component(dependency "${header}" DIRECTORY)

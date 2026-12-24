@@ -17,6 +17,8 @@ endif()
 
 get_filename_component(X86_NXVM_SOURCE_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 
+include("${CMAKE_CURRENT_LIST_DIR}/firmware/vbe/build.cmake")
+
 function(x86_nxvm_add_chip target source)
     add_library(${target} STATIC ${source})
     target_include_directories(${target} PUBLIC ${X86_NXVM_SOURCE_ROOT})
@@ -30,6 +32,7 @@ x86_nxvm_add_chip(x86-nxvm-chip-pic8259 chips/pic8259/pic.c)
 x86_nxvm_add_chip(x86-nxvm-chip-dma8237 chips/dma8237/dma.c)
 x86_nxvm_add_chip(x86-nxvm-chip-fdc8272 chips/fdc8272/fdc.c)
 x86_nxvm_add_chip(x86-nxvm-chip-hdc chips/hdc/hdc.c)
+x86_nxvm_add_chip(x86-nxvm-chip-svga chips/svga/svga.c)
 x86_nxvm_add_chip(x86-nxvm-chip-video chips/video/video.c)
 x86_nxvm_add_chip(x86-nxvm-chip-ct-vga chips/ct-vga/ct_vga.c)
 target_link_libraries(x86-nxvm-chip-ct-vga PUBLIC x86-nxvm-chip-video)

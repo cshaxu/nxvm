@@ -41,6 +41,12 @@ nxvm_suite(hdc LINK x86-nxvm-ata-dma x86-nxvm-xebec x86-nxvm-wd1003 x86-nxvm-chi
     chips/hdc/hdc_contract
     chips/hdc/hdc_taskfile)
 shared_register_test(x86-nxvm chips/hdc/hdc_allocation "x86-nxvm-xebec;x86-nxvm-wd1003;x86-nxvm-chip-hdc")
+x86_nxvm_vbe(x86-nxvm-vbe-fixture "${CMAKE_CURRENT_SOURCE_DIR}/firmware/vbe/fixture.inc")
+nxvm_suite(vbe LINK x86-nxvm-chip-svga x86-core-machine CASES firmware/vbe/boot)
+target_sources(x86-nxvm-suite-vbe PRIVATE $<TARGET_OBJECTS:x86-nxvm-vbe-fixture>)
+
+nxvm_suite(svga LINK x86-nxvm-chip-svga CASES chips/svga/registers)
+
 nxvm_suite(video LINK x86-nxvm-cga x86-nxvm-chip-video CASES
     chips/video/video_contract
     chips/video/video_inspection
