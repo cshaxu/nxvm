@@ -51,7 +51,8 @@ static void handoff(void)
 static void viewport(void)
 {
     runos_heartbeat clock = {0};
-    lib_test_assert(!runos_viewport_ready(&clock, LIB_TRUE));
+    lib_test_assert(runos_viewport_ready(&clock, LIB_TRUE));
+    lib_test_assert(!runos_viewport_ready(&clock, LIB_FALSE));
     clock.wait_us = 10000u;
     clock.target_ticks = X86_SVGA_FRAME_NS - 1500100u;
     lib_test_assert(runos_frame_wait_us(&clock) == 1501u);
@@ -62,7 +63,8 @@ static void viewport(void)
     lib_test_assert(!runos_viewport_ready(&clock, LIB_TRUE));
     lib_test_assert(!runos_viewport_ready(&clock, LIB_FALSE));
     clock.target_ticks += X86_SVGA_FRAME_NS;
-    lib_test_assert(!runos_viewport_ready(&clock, LIB_TRUE));
+    lib_test_assert(runos_frame_wait_us(&clock) == clock.wait_us);
+    lib_test_assert(runos_viewport_ready(&clock, LIB_TRUE));
 }
 
 static void pacing(void)

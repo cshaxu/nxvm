@@ -3,7 +3,7 @@ Signature="$Windows NT$"
 Class=Display
 ClassGUID={4D36E968-E325-11CE-BFC1-08002BE10318}
 Provider=%Vendor%
-DriverVer=12/22/2026,5.1.0.0
+DriverVer=12/24/2026,5.2.0.0
 
 [Manufacturer]
 %Vendor%=RunOS

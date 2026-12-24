@@ -15,7 +15,7 @@ typedef struct adapter {
     PHYSICAL_ADDRESS pixels;
     PULONG hint;
     ULONG capacity;
-    BOOLEAN coherent;
+    BOOLEAN coherent, text_ready;
     PVOID surface;
     ULONG views, preferred, current, count, standard;
     VIDEO_MODE_INFORMATION modes[limit + 2];
@@ -204,6 +204,23 @@ static BOOLEAN NTAPI reset(PVOID context, ULONG cols, ULONG rows)
     return FALSE;
 }
 
+/* RunOS scanout overlays an independent VGA. After the first BIOS
+ * reset, dropping a linear mode reveals the same text plane. Recheck
+ * the BIOS mode in case a legacy client has taken over in between. */
+static VP_STATUS reset_display(adapter *card)
+{
+    if (card->hint && card->text_ready && VideoPortReadPortUlong(card->hint)) {
+        VIDEO_X86_BIOS_ARGUMENTS query = {.Eax = 0x0f00};
+        if (!VideoPortInt10(card, &query) && (USHORT)query.Eax == 0x5003) {
+            VideoPortWritePortUlong(card->hint, 0);
+            return NO_ERROR;
+        }
+    }
+    VIDEO_X86_BIOS_ARGUMENTS text = {.Eax = 3};
+    card->text_ready = !VideoPortInt10(card, &text);
+    return card->text_ready ? NO_ERROR : ERROR_INVALID_FUNCTION;
+}
+
 static VP_STATUS map_pixels(adapter *card, PVIDEO_REQUEST_PACKET request)
 {
     VIDEO_MODE_INFORMATION *modes = card->modes;
@@ -308,9 +325,7 @@ static VP_STATUS dispatch(adapter *card, PVIDEO_REQUEST_PACKET request)
         }
         return NO_ERROR;
     case IOCTL_VIDEO_RESET_DEVICE:
-        VIDEO_X86_BIOS_ARGUMENTS text = {.Eax = 3};
-        if (VideoPortInt10(card, &text)) return ERROR_INVALID_FUNCTION;
-        return NO_ERROR;
+        return reset_display(card);
     default:
         return ERROR_INVALID_FUNCTION;
     }

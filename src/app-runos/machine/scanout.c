@@ -16,18 +16,12 @@ lib_bool runos_vga_transition(runos_heartbeat *clock, lib_status capture)
     return clock->target_ticks < clock->vga_retry;
 }
 
-/* NT5 enumerates a volatile mode before applying it. Fold requests
- * arriving within one frame into the latest size without postponing
- * the deadline on every change. No additional timer or guest polling. */
+/* The window commits a size at the end of a drag. Notify immediately,
+ * then fold a burst into one trailing update per frame. */
 lib_bool runos_viewport_ready(runos_heartbeat *clock, lib_bool changed)
 {
-    if (!changed) {
-        clock->viewport_due = 0;
-        return LIB_FALSE;
-    }
-    if (!clock->viewport_due) clock->viewport_due = clock->target_ticks + X86_SVGA_FRAME_NS;
-    if (clock->target_ticks < clock->viewport_due) return LIB_FALSE;
-    clock->viewport_due = 0;
+    if (!changed || clock->target_ticks < clock->viewport_due) return LIB_FALSE;
+    clock->viewport_due = clock->target_ticks + X86_SVGA_FRAME_NS;
     return LIB_TRUE;
 }
 
@@ -58,7 +52,7 @@ lib_bool runos_frame_due(runos_heartbeat *clock, lib_u32 period)
 lib_u32 runos_frame_wait_us(const runos_heartbeat *clock)
 {
     lib_u64 next = clock->target_ticks + clock->wait_us * 1000u;
-    if (clock->viewport_due && clock->viewport_due < next) next = clock->viewport_due;
+    if (clock->viewport_due > clock->target_ticks && clock->viewport_due < next) next = clock->viewport_due;
     const lib_bool key = clock->target_ticks < clock->key_until;
     if (key && clock->next_key_frame < next) next = clock->next_key_frame;
     if ((key || clock->motion_frames) && clock->next_video < next) next = clock->next_video;

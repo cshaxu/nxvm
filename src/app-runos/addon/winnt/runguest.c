@@ -66,6 +66,25 @@ static DWORD bootstrap(HKEY key, HANDLE changed, DWORD *size)
     return ERROR_SUCCESS;
 }
 
+/* A thread using User32 must remain dispatchable during display changes
+ * and logoff. Sent messages must not extend the single login retry. */
+static DWORD wait_update(const HANDLE events[3], BOOL retry)
+{
+    DWORD start = retry ? GetTickCount() : 0;
+    DWORD timeout = retry ? 2000 : INFINITE;
+    for (;;) {
+        DWORD event = MsgWaitForMultipleObjectsEx(3, events, timeout, QS_SENDMESSAGE, MWMO_INPUTAVAILABLE);
+        if (event != WAIT_OBJECT_0 + 3) return event;
+        MSG msg;
+        PeekMessageW(&msg, NULL, 0, 0, PM_NOREMOVE);
+        if (retry) {
+            DWORD elapsed = GetTickCount() - start;
+            if (elapsed >= 2000) return WaitForMultipleObjects(3, events, FALSE, 0);
+            timeout = 2000 - elapsed;
+        }
+    }
+}
+
 /* Drain already queued sizes, leaving one read armed across the mode
  * change. The registry remains available to older display drivers. */
 static DWORD follow(HKEY key, HANDLE slot, HANDLE stop)
@@ -91,7 +110,7 @@ static DWORD follow(HKEY key, HANDLE slot, HANDLE stop)
             BOOL retry = login && result == DISP_CHANGE_FAILED;
             login = FALSE;
             if (result && !retry) OutputDebugStringW(L"RunGuest: mode change failed\n");
-            DWORD event = WaitForMultipleObjects(3, events, FALSE, retry ? 2000 : INFINITE);
+            DWORD event = wait_update(events, retry);
             if (event == WAIT_TIMEOUT) continue;
             if (event == WAIT_OBJECT_0 + 2) break;
             if (event == WAIT_OBJECT_0 + 1) {
