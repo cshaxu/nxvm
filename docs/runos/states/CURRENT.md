@@ -160,6 +160,9 @@ and device startup before repeating performance measurements.
 | Original Owner Request | Isolate software execution improvements and decisions in a separate worktree. |
 | Similar-Issue Sweep | Check collisions, reset, productive prefixes, tail failures and retry. |
 
+[S6 local evidence](../history/M2-T36-vista.md#s6-isolated-whp-continuation-evidence)
+records the tested candidate. Integration and release remain with the main worktree.
+
 ## Earlier deliveries
 
 | Task | Disposition |

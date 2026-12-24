@@ -310,3 +310,66 @@ before changing execution policy.
 No production or test code delta. Retained previous qualification.
 Observer and captures discarded after normal exit. Final scratch cleanup
 7634761 bytes, slot verified empty, O free 286.70 GiB. S3 to S5 open.
+
+## S6 isolated WHP continuation evidence
+
+Local branch based on d50abd0661. Admission f84e29d13b and Shared
+454a353582. S3 through S5 remain open. No publication or merge here.
+
+One normal visible Vista Overlay cold boot reached the Ultimate desktop
+with RunVBE. WM_CLOSE led to normal exit 0. Use the existing fine trace
+at 2ec5c65123 and the same process-age cutoff (24.813 s). Both sample
+instruction detail one in 32 probe calls and time translations inline.
+The older coarse 4468 ms interval is a different observation. Do not
+subtract these measurements from it or infer taskbar or shutdown parity.
+
+| Counter | Existing diagnostic | S6 diagnostic |
+| --- | ---: | ---: |
+| Continuation including empty gate, ms | 3392.133 | 2732.238 |
+| WHP translations | 341352 | 179374 |
+| Translation time, ms | 1986.311 | 1431.084 |
+| Register time, ms | 38.709 | 35.631 |
+| Device time, ms | 99.028 | 94.091 |
+| Attempted scalar steps | 14436189 | 11879592 |
+| Failed probes, overlapping ms | 21258 / 907.823 | 10551 / 394.183 |
+| Completed continuations | 674028 | 615116 |
+| Native exits | 489031 | 501402 |
+| VP interval / post-exit interval, ms | 16144 / 7435 | 17632 / 5833 |
+
+At 608h IP 81bb41c0 failures fell from 12043 to 2690 and walks
+from 108175 to 24870. IDE status IP 81bb41aa at C022h then C122h
+hashes to the same set 11. It now gives expensive work back to WHP
+(40292 to 536 continuations). IDE IP 81bb4230 retained 77412 transfers
+in 9736 exits against 78182 in 9810. Group by observed origin and IP,
+not the old fixed DMA counter. IDE origins C02x then C12x and 1F0-1F7
+at 81bb prefixes had 67523 then 106125 exits and 4204.5 then 3600.0 ms
+combined VP and post intervals. These intervals include guest execution.
+
+### S6 scope review
+
+1. Aggregate probe cost per completed continuation fell from 5.03 to
+   4.44 us. Mean translation rose from 5.82 to 7.98 us and the IDE
+   long chain rose from 668 to 955 ms. The PCI CF8 chain also slowed.
+   Different request counts, ports and host costs limit attribution.
+   No claim of cheaper individual WHP calls or faster end-to-end boot.
+2. Manual C branch counts per coding rules for changed functions follow.
+   translate new 2, prove 17 to 15, select_origin new 5, whp_store_observe
+   42 to 40, scalar_transfer 65 to 66, price_grant 5 unchanged,
+   whp_store_next 48 to 49, x86_core_executor_reset 7 unchanged.
+   Production decisions across them 178 to 181. Selection needs a second
+   way and failed work must be counted within a fresh grant. Tests
+   immediate_ports 23 to 25 and port_budget 30 to 32 cover retry and cost.
+3. Private store owns both ways and counts. Executor resets hints.
+4. Production C and header +49/-27, test C +7/-1. Both permission
+   attempts share a counted translation. No extra permission cache.
+5. No include, link, callback or public ABI change. No port-specific policy.
+6. Windows x64 Release WHP CTest 11/11 once in 2.82 s, including contract,
+   store, mapping, cleanup and deadline. Manifests 11 and 10 entries match.
+7. Initial configuration lacked optional headless tool and profile root.
+   Scoped out unrelated headless products, supplied existing test profiles
+   and ignored firmware inputs before compiling. Waited for Ninja before
+   boot. Removed 3164599 scratch bytes, verified empty slot and removed
+   local firmware inputs. O free 283.44 GiB. Retain isolated Ninja cache.
+8. Legacy reuse, PAE permissions, real-mode budgets, Machine arbitration
+   and fallback remain with their original owners. The two-way policy
+   affects speculation only. Main retains the joint release gate.
