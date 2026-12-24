@@ -96,6 +96,27 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 
 ## Active packet
 
+### M5 T613 S3 SoftPC ten-tree refresh
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Numeric continuation after S2 P8 533dd65f0c. |
+| Admission And Approval | Owner requests main-tree import and complete consumer cutover. Suspend S2 Large pending joint acceptance. |
+| Objective | Import five SoftPC source and test pairs unchanged. Retire the separate utility pair. |
+| Non-goals | No upstream edits, guest trials, Linux artifacts or release replacement. |
+| Reference Baseline | SoftPC 52dc86bd and NXVM 533dd65f0c. |
+| Candidate Proposal | [T613](../proposals/m5-class-b.md) extended to follow upstream consolidation. |
+| Files And ABI Surface | Shared trees, D manifests and gates, PC, NES and Raiden bindings, build and test selection, pins and docs. |
+| Applicable Rules | Product guides, source policy, architecture, coding, execution and documentation rules. |
+| Verification | Ten Git trees, header and DAG probes, Windows x86 and x64 unit plans, documentation and remote review. |
+| Expected Markers | Lib INI and Emulator Snapshot targets, no stale utility links or copied code. |
+| Asset Needs | Local Windows test fixtures only. |
+| Reporting Requirements | Record baseline, changes, negative results, checks and exclusions. |
+| Stop Conditions | Conflicting edits, tree drift or failed checks block acceptance. |
+| Exit Criteria | Verified receivers and coordinated Large acceptance. |
+| Original Owner Request | Import latest ten shared directories on master and switch all consumers. |
+| Similar-Issue Sweep | Source, tests, build targets, dependencies, ownership, checkers, manifests and pins. |
+
 ### M5 T613 S2 Class D split
 
 | Field | Required record |
