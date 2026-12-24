@@ -54,6 +54,7 @@ void check_optical_window(void)
     }
     /* The file does not support a media probe. Losing the device
      * must release both the active handle and any prefetched data. */
+    runos_optical_begin_probe(&drive);
     drive.letter = 'D';
     lib_bool changed;
     lib_test_assert(!source.probe(&drive, &changed) && changed);

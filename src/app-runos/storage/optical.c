@@ -5,50 +5,51 @@
 
 #define WINDOW_SECTORS 512u
 
+typedef struct optical_request {
+    OVERLAPPED io;
+    lib_bool pending;
+} optical_request;
+
 struct runos_optical_window {
-    /* Keep the device buffer at the aligned allocation base. */
     lib_u8 data[WINDOW_SECTORS * X86_CD_SECTOR];
     HANDLE reader;
-    OVERLAPPED io;
-    enum { IDLE_WINDOW, READING_WINDOW, VERIFYING_MEDIA } pending;
+    optical_request read, probe;
     DWORD change;
 };
 
-/* One outstanding read on a separate file object. The volume handle
- * remains synchronous for generation checks and exact demand reads. */
-static lib_bool finish_io(struct runos_optical_window *window, lib_bool cancel, DWORD *bytes)
+/* A verify can overlap the last read. Each operation owns its event so
+ * completion of one cannot release a wait on the other. */
+static lib_bool finish_io(HANDLE reader, optical_request *request, lib_bool cancel, DWORD *bytes)
 {
-    if (cancel) CancelIoEx(window->reader, &window->io);
-    window->pending = IDLE_WINDOW;
-    return GetOverlappedResult(window->reader, &window->io, bytes, TRUE);
+    if (cancel) CancelIoEx(reader, &request->io);
+    request->pending = LIB_FALSE;
+    return GetOverlappedResult(reader, &request->io, bytes, TRUE);
 }
 
-/* A post can start verification before DMA is legal. Its service boundary
- * consumes or drains that check, including non-media commands. */
 void runos_optical_begin_probe(runos_optical *drive)
 {
     struct runos_optical_window *window = drive->window;
-    if (!window || window->reader == LIB_WIN32_INVALID_HANDLE_VALUE || window->pending) return;
-    window->io = (OVERLAPPED){0};
+    if (!window || !window->probe.io.hEvent || window->probe.pending) return;
     DWORD bytes;
-    if (DeviceIoControl(window->reader, IOCTL_STORAGE_CHECK_VERIFY, LIB_NULL, 0,
-            &window->change, sizeof(window->change), &bytes, &window->io) ||
-        GetLastError() == ERROR_IO_PENDING)
-        window->pending = VERIFYING_MEDIA;
+    window->probe.io = (OVERLAPPED){.hEvent = window->probe.io.hEvent};
+    window->probe.pending = DeviceIoControl(window->reader, IOCTL_STORAGE_CHECK_VERIFY,
+        LIB_NULL, 0, &window->change, sizeof(window->change), &bytes, &window->probe.io) ||
+        GetLastError() == ERROR_IO_PENDING;
 }
 
 void runos_optical_end_probe(runos_optical *drive)
 {
+    struct runos_optical_window *window = drive->window;
     DWORD bytes;
-    if (drive->window && drive->window->pending == VERIFYING_MEDIA)
-        finish_io(drive->window, LIB_TRUE, &bytes);
+    if (window && window->probe.pending)
+        finish_io(window->reader, &window->probe, LIB_TRUE, &bytes);
 }
 
 static lib_bool verify_medium(runos_optical *drive, DWORD *change, DWORD *bytes)
 {
     struct runos_optical_window *window = drive->window;
-    if (window && window->pending == VERIFYING_MEDIA) {
-        if (!finish_io(window, LIB_FALSE, bytes)) return LIB_FALSE;
+    if (window && window->probe.pending) {
+        if (!finish_io(window->reader, &window->probe, LIB_FALSE, bytes)) return LIB_FALSE;
         *change = window->change;
         return LIB_TRUE;
     }
@@ -61,7 +62,10 @@ static void discard_window(runos_optical *drive)
     struct runos_optical_window *window = drive->window;
     if (window && window->reader != LIB_WIN32_INVALID_HANDLE_VALUE) {
         DWORD bytes;
-        if (window->pending) finish_io(window, LIB_TRUE, &bytes);
+        runos_optical_end_probe(drive);
+        if (window->read.pending) finish_io(window->reader, &window->read, LIB_TRUE, &bytes);
+        if (window->probe.io.hEvent) CloseHandle(window->probe.io.hEvent);
+        if (window->read.io.hEvent) CloseHandle(window->read.io.hEvent);
         CloseHandle(window->reader);
     }
     lib_release(window);
@@ -72,11 +76,11 @@ static void discard_window(runos_optical *drive)
 static void prefetch(struct runos_optical_window *window, lib_u32 lba)
 {
     const lib_u64 offset = (lib_u64)lba * X86_CD_SECTOR;
-    window->io = (OVERLAPPED){.Offset = (DWORD)offset, .OffsetHigh = (DWORD)(offset >> 32)};
+    window->read.io = (OVERLAPPED){.Offset = (DWORD)offset,
+        .OffsetHigh = (DWORD)(offset >> 32), .hEvent = window->read.io.hEvent};
     DWORD actual;
-    if (ReadFile(window->reader, window->data, sizeof(window->data),
-        &actual, &window->io) || GetLastError() == ERROR_IO_PENDING)
-        window->pending = READING_WINDOW;
+    window->read.pending = ReadFile(window->reader, window->data, sizeof(window->data),
+        &actual, &window->read.io) || GetLastError() == ERROR_IO_PENDING;
 }
 
 void runos_optical_close(runos_optical *drive)
@@ -219,7 +223,12 @@ static void fill_window(runos_optical *drive, lib_u32 lba, lib_u32 count)
         if (!window) return;
         window->reader = ReOpenFile(drive->handle, LIB_WIN32_GENERIC_READ,
             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_FLAG_OVERLAPPED);
-        window->pending = IDLE_WINDOW;
+        window->read = window->probe = (optical_request){0};
+        if (window->reader != LIB_WIN32_INVALID_HANDLE_VALUE) {
+            window->read.io.hEvent = CreateEventW(LIB_NULL, TRUE, FALSE, LIB_NULL);
+            if (window->read.io.hEvent)
+                window->probe.io.hEvent = CreateEventW(LIB_NULL, TRUE, FALSE, LIB_NULL);
+        }
         drive->window = window;
     }
     /* Account for one equal demand read at the start of a stream.
@@ -238,9 +247,9 @@ static lib_bool read_blocks(void *context, lib_u32 lba, lib_u32 count, lib_u8 *b
     const lib_bool sequential = drive->next && lba == drive->next;
     struct runos_optical_window *window = drive->window;
     drive->next = lba + count;
-    if (window && window->pending == READING_WINDOW) {
+    if (window && window->read.pending) {
         DWORD actual;
-        if (!finish_io(window, !sequential, &actual) || !sequential || actual != sizeof(window->data))
+        if (!finish_io(window->reader, &window->read, !sequential, &actual) || !sequential || actual != sizeof(window->data))
             return read_device(drive->handle, lba, count, bytes);
         drive->end = lba + WINDOW_SECTORS;
     }

@@ -25,6 +25,15 @@ static void flush_trace(void)
     lib_c_fflush(lib_c_stdout);
     trace_used = 0;
 }
+
+/* A pause or reset can park the VP between two debug port bytes.
+ * Complete that fragment before the next monitor or POST record. */
+static void finish_trace(void)
+{
+    if (trace_used) trace_line[trace_used++] = '\n';
+    flush_trace();
+}
+
 static const lib_u8 bios_hash[] = {
     0xfc, 0x6d, 0x2e, 0xa8, 0x88, 0x86, 0x2e, 0x6b,
     0x26, 0xd5, 0x3f, 0xb8, 0x77, 0xab, 0x71, 0x23,
@@ -75,7 +84,7 @@ static lib_status configure(void *context, x86_core_machine_firmware_context *fi
 
 static lib_status reset(void *context, x86_core_machine_firmware_context *firmware)
 {
-    flush_trace();
+    finish_trace();
     runos_fwcfg_reset();
     /* The full SeaBIOS image executes 32-bit POST code in the low
      * shadow before relocating and loading the VGA option ROM. */
@@ -161,7 +170,7 @@ lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bo
 lib_status runos_firmware_report(x86_core_machine *core, lib_u64 ticks)
 {
     (void)ticks;
-    flush_trace();
+    finish_trace();
     /* Observe the BIOS Data Area after the worker has parked. */
     lib_u16 keyboard[18];
     lib_status status = x86_core_machine_memory_read(core, 0x41au, keyboard, sizeof(keyboard));
