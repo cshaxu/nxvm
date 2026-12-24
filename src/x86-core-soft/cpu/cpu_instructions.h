@@ -402,7 +402,7 @@ void x86_core_cpu_execution_invalidate_tlb(
     x86_core_cpu_execution_context *context);
 static inline lib_bool x86_core_cpu_instruction_is_prefix(lib_u8 opcode, x86_core_cpu_profile profile)
 {
-    return x86_decode_prefix(opcode, cpu_profile_has_32bit_architecture(profile),
+    return x86_core_base_cpu_decode_prefix(opcode, cpu_profile_has_32bit_architecture(profile),
         profile == X86_CORE_CPU_PROFILE_V30);
 }
 lib_u32 x86_core_cpu_instruction_prefix_count(

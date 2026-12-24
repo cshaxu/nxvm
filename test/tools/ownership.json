@@ -150,8 +150,8 @@
       "677164404bd7cdedd5ffb92fba5f4c584df6a4e9c3d7f72e8c7a851cd72f552d"
     ],
     "src/x86-core-base": [
-      650,
-      "c509ad898bfe7ebb4898dec530e98a9691a516a8557e00bc6b69dd8ebb7004ec"
+      566,
+      "9991c792a452ae4dceef58e4ac684536ba85156bd1d002206897bd636366b9c9"
     ],
     "src/x86-core-soft": [
       1475,
@@ -194,8 +194,8 @@
       "8a9a568acfb1a50994ea478ed2e32568b298f8d0267b7a04e8898ef2baf521fa"
     ],
     "test/x86-core-base": [
-      68,
-      "376e1e9a53b1152b534293467b1c54b379d1cc3188f440812350f2130074a03b"
+      63,
+      "e5f6bc3012c8f5ea6c2f74008879a534fc735aa67636d462ec069a447aa79781"
     ],
     "test/x86-core-soft": [
       3142,

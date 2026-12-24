@@ -957,7 +957,7 @@ static void _kma_prepare_physical_linear(x86_core_cpu_execution_context *context
     *translation = (t_kma_linear_translation) {.tlb_way = X86_CPU_TLB_WAYS};
     translation->linear = linear;
     translation->vpl = vpl;
-    if (x86_address_offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte))
+    if (x86_core_base_cpu_address_offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte))
         CPU_TRACE_IMPOSSIBLE_RETURN;
     if (!_IsPaging)
     {
@@ -986,14 +986,14 @@ static void _kma_prepare_physical_linear(x86_core_cpu_execution_context *context
          * Dirty bit through the ordinary walk, not a stored host pointer. */
         if (!write || (entry->attributes & 0x40u) != 0u)
         {
-            translation->physical = entry->physical + x86_address_offset(linear);
+            translation->physical = entry->physical + x86_core_base_cpu_address_offset(linear);
             translation->attributes = entry->attributes;
             translation->paging = LIB_TRUE;
             translation->tlb_way = way;
             return;
         }
     }
-    ppde = x86_address_directory(cpu_state.data.cr3, linear);
+    ppde = x86_core_base_cpu_address_directory(cpu_state.data.cr3, linear);
     CPU_TRACE_CHECK_RETURN(_kma_read_physical(context, ppde, X86_CPU_REFERENCE_OF(cpde), 4, X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ, cpu_state.data.cr3));
     if (!_IsPageEntryPresent(cpde))
     {
@@ -1035,7 +1035,7 @@ static void _kma_prepare_physical_linear(x86_core_cpu_execution_context *context
             return;
         }
     }
-    ppte = x86_address_table(cpde, linear);
+    ppte = x86_core_base_cpu_address_table(cpde, linear);
     CPU_TRACE_CHECK_RETURN(_kma_read_physical(context, ppte, X86_CPU_REFERENCE_OF(cpte), 4, X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ, cpde));
     if (!_IsPageEntryPresent(cpte))
     {
@@ -1059,7 +1059,7 @@ static void _kma_prepare_physical_linear(x86_core_cpu_execution_context *context
             return;
         }
     }
-    translation->physical = x86_address_physical(cpte, linear, 4095u);
+    translation->physical = x86_core_base_cpu_address_physical(cpte, linear, 4095u);
     translation->ppde = ppde;
     translation->ppte = ppte;
     translation->cpde = cpde;
@@ -1091,7 +1091,7 @@ static void _kma_commit_physical_linear(x86_core_cpu_execution_context *context,
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
         (translation->cpte & required) != required) {
         CPU_TRACE_CHECK_RETURN(_kma_update_page_entry(context, translation, LIB_FALSE, write));
-        translation->physical = x86_address_physical(translation->cpte, translation->linear, 4095u);
+        translation->physical = x86_core_base_cpu_address_physical(translation->cpte, translation->linear, 4095u);
         translation->attributes = (translation->cpte & 0x58u) |
             ((translation->cpde & translation->cpte) & 6u);
     } else if (context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX) {
@@ -1316,7 +1316,7 @@ __attribute__((noinline))
 static void _kma_transfer_cross_page(x86_core_cpu_execution_context *context,
     lib_u32 linear, lib_uptr buffer, lib_u8 bytes, lib_u8 vpl, lib_bool write)
 {
-    const lib_u8 first = _GetPageSize - x86_address_offset(linear);
+    const lib_u8 first = _GetPageSize - x86_core_base_cpu_address_offset(linear);
     const lib_u8 second = bytes - first;
     lib_u32 physical1 = linear, physical2 = linear + first;
     lib_u32 attributes1 = 0u, attributes2 = 0u;
@@ -1351,7 +1351,7 @@ static void _kma_transfer_cross_page(x86_core_cpu_execution_context *context,
 static void _kma_read_linear(x86_core_cpu_execution_context *context, lib_u32 linear, lib_uptr rdata, lib_u8 byte, lib_u8 vpl)
 {
     const lib_u32 misses = instruction_state.data.access_timing.data_misses;
-    if (x86_address_offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte)) {
+    if (x86_core_base_cpu_address_offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte)) {
         CPU_TRACE_CHECK_RETURN(_kma_transfer_cross_page(context, linear, rdata,
             byte, vpl, LIB_FALSE));
     } else {
@@ -1373,7 +1373,7 @@ static void _kma_read_linear(x86_core_cpu_execution_context *context, lib_u32 li
 /* write content to logical */
 static void _kma_write_linear(x86_core_cpu_execution_context *context, lib_u32 linear, lib_uptr rdata, lib_u8 byte, lib_u8 vpl)
 {
-    if (x86_address_offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte)) {
+    if (x86_core_base_cpu_address_offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte)) {
         CPU_TRACE_CHECK_RETURN(_kma_transfer_cross_page(context, linear, rdata,
             byte, vpl, LIB_TRUE));
     } else {
@@ -1455,9 +1455,9 @@ static void _kma_write_logical(x86_core_cpu_execution_context *context, t_cpu_da
 static void _kma_test_linear(x86_core_cpu_execution_context *context, lib_u32 linear, lib_u8 byte, lib_u8 write, lib_u8 vpl)
 {
     lib_u8 byte1, byte2;
-    if (x86_address_offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte))
+    if (x86_core_base_cpu_address_offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte))
     {
-        byte1 = _GetPageSize - x86_address_offset(linear);
+        byte1 = _GetPageSize - x86_core_base_cpu_address_offset(linear);
         byte2 = byte - byte1;
         {
             t_kma_linear_translation translation1, translation2;
@@ -2270,13 +2270,13 @@ static void _s_test_ss_push(x86_core_cpu_execution_context *context, lib_u8 byte
         if (cpu_profile_has_protected_architecture(context->cpu_profile) &&
             cpu_state.data.sp && cpu_state.data.sp < byte)
             CPU_TRACE_CHECK_RETURN(_SetExcept_SS(0));
-        CPU_TRACE_CHECK_RETURN(_m_test_access(context, &cpu_state.data.ss, x86_address_add(cpu_state.data.sp, 0u - byte, 16u), byte, 1));
+        CPU_TRACE_CHECK_RETURN(_m_test_access(context, &cpu_state.data.ss, x86_core_base_cpu_address_add(cpu_state.data.sp, 0u - byte, 16u), byte, 1));
         break;
     case 4:
         if (cpu_profile_has_protected_architecture(context->cpu_profile) &&
             cpu_state.data.esp && cpu_state.data.esp < byte)
             CPU_TRACE_CHECK_RETURN(_SetExcept_SS(0));
-        CPU_TRACE_CHECK_RETURN(_m_test_access(context, &cpu_state.data.ss, x86_address_add(cpu_state.data.esp, 0u - byte, 32u), byte, 1));
+        CPU_TRACE_CHECK_RETURN(_m_test_access(context, &cpu_state.data.ss, x86_core_base_cpu_address_add(cpu_state.data.esp, 0u - byte, 32u), byte, 1));
         break;
     default:
         CPU_TRACE_IMPOSSIBLE_RETURN;
@@ -2289,7 +2289,7 @@ static void _s_test_ss_frame(x86_core_cpu_execution_context *context,
     lib_u8 width, lib_u16 elements, lib_u16 allocation, lib_bool write)
 {
     const lib_u8 bits = _GetStackSize == 2 ? 16u : 32u;
-    lib_u32 stack = x86_data_field(cpu_state.data.esp, 0u, bits);
+    lib_u32 stack = x86_core_base_cpu_data_field(cpu_state.data.esp, 0u, bits);
     lib_u16 index;
 
     for (index = 0u; index < elements; ++index)
@@ -2298,17 +2298,17 @@ static void _s_test_ss_frame(x86_core_cpu_execution_context *context,
         {
             if (_IsProtected && stack && stack < width)
                 CPU_TRACE_CHECK_RETURN(_SetExcept_SS(0));
-            stack = x86_address_add(stack, 0u - width, bits);
+            stack = x86_core_base_cpu_address_add(stack, 0u - width, bits);
         }
         CPU_TRACE_CHECK_RETURN(_m_test_logical(context, &cpu_state.data.ss,
             stack, width, write));
-        if (!write) stack = x86_address_add(stack, width, bits);
+        if (!write) stack = x86_core_base_cpu_address_add(stack, width, bits);
     }
     if (_IsProtected && allocation)
     {
         if (stack && stack < allocation)
             CPU_TRACE_CHECK_RETURN(_SetExcept_SS(0));
-        stack = x86_address_add(stack, 0u - allocation, bits);
+        stack = x86_core_base_cpu_address_add(stack, 0u - allocation, bits);
         CPU_TRACE_CHECK_RETURN(_m_test_logical(context, &cpu_state.data.ss,
             stack, 0u, LIB_TRUE));
     }
@@ -2324,7 +2324,7 @@ static void _s_test_stack_frame_16(x86_core_cpu_execution_context *context,
     {
         if (sp && sp < 2u)
             CPU_TRACE_CHECK_RETURN(_SetExcept_SS(0));
-        sp = x86_address_add(sp, 0u - 2u, 16u);
+        sp = x86_core_base_cpu_address_add(sp, 0u - 2u, 16u);
         CPU_TRACE_CHECK_RETURN(_kma_test_access(context, stack, sp, 2u, 1,
             cpl, 1));
     }
@@ -2340,14 +2340,14 @@ static void _s_test_stack_frame_32(x86_core_cpu_execution_context *context,
         if (stack->seg.data.big) {
             if (esp && esp < 4u)
                 CPU_TRACE_CHECK_RETURN(_SetExcept_SS(0));
-            esp = x86_address_add(esp, 0u - 4u, 32u);
+            esp = x86_core_base_cpu_address_add(esp, 0u - 4u, 32u);
         }
         else {
             lib_u16 sp = X86_CPU_MASK_U16(esp);
 
             if (sp && sp < 4u)
                 CPU_TRACE_CHECK_RETURN(_SetExcept_SS(0));
-            esp = x86_address_add(sp, 0u - 4u, 16u);
+            esp = x86_core_base_cpu_address_add(sp, 0u - 4u, 16u);
         }
         CPU_TRACE_CHECK_RETURN(_kma_test_access(context, stack, esp, 4u, 1,
             cpl, 1));
@@ -2378,7 +2378,7 @@ static void _s_test_ss_iret_pop_286(x86_core_cpu_execution_context *context)
      * documented boundary rules through the general frame preflight. */
     for (offset = 0u; offset < 6u; offset += 2u) {
         CPU_TRACE_CHECK_RETURN(_m_test_access(context, &cpu_state.data.ss,
-            x86_address_add(cpu_state.data.sp, offset, 16u), 2u, 0));
+            x86_core_base_cpu_address_add(cpu_state.data.sp, offset, 16u), 2u, 0));
     }
 }
 static void _s_peek_ss_pop(x86_core_cpu_execution_context *context,
@@ -2392,7 +2392,7 @@ static void _s_peek_ss_pop(x86_core_cpu_execution_context *context,
         cesp = X86_CPU_MASK_U16(cpu_state.data.sp + offset);
         break;
     case 4:
-        cesp = x86_address_add(cpu_state.data.esp, offset, 32u);
+        cesp = x86_core_base_cpu_address_add(cpu_state.data.esp, offset, 32u);
         break;
     default:
         CPU_TRACE_IMPOSSIBLE_RETURN;
@@ -2766,38 +2766,38 @@ static void _kdf_modrm_with_mod_quirk(x86_core_cpu_execution_context *context, l
     /* The normal architecture requires MOD=11 for MOV CR. Selected original
      * 80386 silicon instead takes only the r/m register bits: no effective
      * address, SIB, displacement, or memory operation is decoded. */
-    if (!ignore_mod && x86_decode_mod(modrm) != 3u) {
+    if (!ignore_mod && x86_core_base_cpu_decode_mod(modrm) != 3u) {
         const lib_u8 width = _GetAddressSize;
-        if (x86_decode_sib(modrm, width)) {
+        if (x86_core_base_cpu_decode_sib(modrm, width)) {
             CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(sib), 1u));
         }
-        const x86_decode_ea ea = x86_decode_address(modrm, sib, width);
+        const x86_core_base_cpu_decode_ea ea = x86_core_base_cpu_decode_address(modrm, sib, width);
         if (ea.displacement) {
             CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(displacement), ea.displacement));
         }
-        const lib_u32 base = ea.base == X86_DECODE_NONE ? 0u :
+        const lib_u32 base = ea.base == X86_CORE_BASE_CPU_DECODE_NONE ? 0u :
             *(const lib_u32 *)_kdf_gpr(&cpu_state.data, ea.base, 4u);
-        const lib_u32 index = ea.index == X86_DECODE_NONE ? 0u :
+        const lib_u32 index = ea.index == X86_CORE_BASE_CPU_DECODE_NONE ? 0u :
             *(const lib_u32 *)_kdf_gpr(&cpu_state.data, ea.index, 4u);
-        instruction_state.data.mrm.offset = x86_decode_offset(ea, base, index, displacement, width);
+        instruction_state.data.mrm.offset = x86_core_base_cpu_decode_offset(ea, base, index, displacement, width);
         instruction_state.data.mrm.rsreg = ea.base == 4u || ea.base == 5u ?
             instruction_state.data.roverss : instruction_state.data.roverds;
         if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
-            instruction_state.data.timing_ea_indexed = ea.index != X86_DECODE_NONE;
+            instruction_state.data.timing_ea_indexed = ea.index != X86_CORE_BASE_CPU_DECODE_NONE;
             instruction_state.data.timing_ea_displacement = ea.displacement != 0u;
-            instruction_state.data.timing_ea_base_mask = ea.base == X86_DECODE_NONE ?
+            instruction_state.data.timing_ea_base_mask = ea.base == X86_CORE_BASE_CPU_DECODE_NONE ?
                 0u : (lib_u8)(1u << ea.base);
         }
     }
-    if (ignore_mod || x86_decode_mod(modrm) == 3u) {
+    if (ignore_mod || x86_core_base_cpu_decode_mod(modrm) == 3u) {
         instruction_state.data.flagMem = LIB_FALSE;
-        CPU_TRACE_CHECK_RETURN(_kdf_modrm_register(context, x86_decode_rm(modrm), rmbyte,
+        CPU_TRACE_CHECK_RETURN(_kdf_modrm_register(context, x86_core_base_cpu_decode_rm(modrm), rmbyte,
             &instruction_state.data.rrm, &instruction_state.data.crm));
     }
     if (regbyte == 0u) {
-        instruction_state.data.cr = x86_decode_reg(modrm);
+        instruction_state.data.cr = x86_core_base_cpu_decode_reg(modrm);
     } else {
-        CPU_TRACE_CHECK_RETURN(_kdf_modrm_register(context, x86_decode_reg(modrm), regbyte,
+        CPU_TRACE_CHECK_RETURN(_kdf_modrm_register(context, x86_core_base_cpu_decode_reg(modrm), regbyte,
             &instruction_state.data.rr, &instruction_state.data.cr));
     }
 }
@@ -2898,7 +2898,7 @@ static void _d_modrm_table_memory(x86_core_cpu_execution_context *context,
     lib_u8 modrm)
 {
     /* Reject a register form before the six-byte memory operand is decoded. */
-    if (x86_decode_mod(modrm) == 3)
+    if (x86_core_base_cpu_decode_mod(modrm) == 3)
         CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
     CPU_TRACE_CHECK_RETURN(_d_modrm_ea(context, 0, 6));
 }
@@ -2953,13 +2953,13 @@ static void _kec_push(x86_core_cpu_execution_context *context, lib_uptr rdata, l
         if (cpu_profile_has_protected_architecture(context->cpu_profile) &&
             cpu_state.data.sp && cpu_state.data.sp < byte)
             CPU_TRACE_CHECK_RETURN(_SetExcept_SS(0));
-        cesp = x86_address_add(cpu_state.data.sp, 0u - byte, 16u);
+        cesp = x86_core_base_cpu_address_add(cpu_state.data.sp, 0u - byte, 16u);
         break;
     case 4:
         if (cpu_profile_has_protected_architecture(context->cpu_profile) &&
             cpu_state.data.esp && cpu_state.data.esp < byte)
             CPU_TRACE_CHECK_RETURN(_SetExcept_SS(0));
-        cesp = x86_address_add(cpu_state.data.esp, 0u - byte, 32u);
+        cesp = x86_core_base_cpu_address_add(cpu_state.data.esp, 0u - byte, 32u);
         break;
     default:
         CPU_TRACE_IMPOSSIBLE_RETURN;
@@ -2969,10 +2969,10 @@ static void _kec_push(x86_core_cpu_execution_context *context, lib_uptr rdata, l
     switch (_GetStackSize)
     {
     case 2:
-        _WriteGPR16(sp) = x86_address_add(cpu_state.data.sp, 0u - byte, 16u);
+        _WriteGPR16(sp) = x86_core_base_cpu_address_add(cpu_state.data.sp, 0u - byte, 16u);
         break;
     case 4:
-        _WriteGPR32(esp) = x86_address_add(cpu_state.data.esp, 0u - byte, 32u);
+        _WriteGPR32(esp) = x86_core_base_cpu_address_add(cpu_state.data.esp, 0u - byte, 32u);
         break;
     default:
         CPU_TRACE_IMPOSSIBLE_RETURN;
@@ -3000,10 +3000,10 @@ static void _kec_pop(x86_core_cpu_execution_context *context, lib_uptr rdata, li
         switch (_GetStackSize)
         {
         case 2:
-            _WriteGPR16(sp) = x86_address_add(cpu_state.data.sp, byte, 16u);
+            _WriteGPR16(sp) = x86_core_base_cpu_address_add(cpu_state.data.sp, byte, 16u);
             break;
         case 4:
-            _WriteGPR32(esp) = x86_address_add(cpu_state.data.esp, byte, 32u);
+            _WriteGPR32(esp) = x86_core_base_cpu_address_add(cpu_state.data.esp, byte, 32u);
             break;
         default:
             CPU_TRACE_IMPOSSIBLE_RETURN;
@@ -3131,10 +3131,10 @@ static void _kec_ret_far(x86_core_cpu_execution_context *context, lib_u32 newcs,
     switch (_GetStackSize)
     {
     case 2:
-        _WriteGPR16(sp) = x86_address_add(cpu_state.data.sp, parambyte, 16u);
+        _WriteGPR16(sp) = x86_core_base_cpu_address_add(cpu_state.data.sp, parambyte, 16u);
         break;
     case 4:
-        _WriteGPR32(esp) = x86_address_add(cpu_state.data.esp, parambyte, 32u);
+        _WriteGPR32(esp) = x86_core_base_cpu_address_add(cpu_state.data.esp, parambyte, 32u);
         break;
     default:
         CPU_TRACE_IMPOSSIBLE_RETURN;
@@ -3162,10 +3162,10 @@ static void _kec_ret_near(x86_core_cpu_execution_context *context, lib_u16 param
     switch (_GetStackSize)
     {
     case 2:
-        _WriteGPR16(sp) = x86_address_add(cpu_state.data.sp, parambyte, 16u);
+        _WriteGPR16(sp) = x86_core_base_cpu_address_add(cpu_state.data.sp, parambyte, 16u);
         break;
     case 4:
-        _WriteGPR32(esp) = x86_address_add(cpu_state.data.esp, parambyte, 32u);
+        _WriteGPR32(esp) = x86_core_base_cpu_address_add(cpu_state.data.esp, parambyte, 32u);
         break;
     default:
         CPU_TRACE_IMPOSSIBLE_RETURN;
@@ -4047,9 +4047,9 @@ static void _ser_ret_far_outer(x86_core_cpu_execution_context *context,
         X86_CPU_REFERENCE_OF(code_desc)));
     cpu_state.data.ss = newss_cache;
     if (newss_cache.seg.data.big)
-        _WriteGPR32(esp) = x86_address_add(newesp, parambyte, 32u);
+        _WriteGPR32(esp) = x86_core_base_cpu_address_add(newesp, parambyte, 32u);
     else
-        _WriteGPR16(sp) = x86_address_add(newesp, parambyte, 16u);
+        _WriteGPR16(sp) = x86_core_base_cpu_address_add(newesp, parambyte, 16u);
     _MakeCPL(target_cpl);
     cpu_state.data.cs = newcs_cache;
     cpu_state.data.eip = neweip;
@@ -5306,10 +5306,10 @@ static void _ser_iret_protected_same(x86_core_cpu_execution_context *context,
     switch (_GetStackSize)
     {
     case 2:
-        _WriteGPR16(sp) = x86_address_add(cpu_state.data.sp, byte * 3u, 16u);
+        _WriteGPR16(sp) = x86_core_base_cpu_address_add(cpu_state.data.sp, byte * 3u, 16u);
         break;
     case 4:
-        _WriteGPR32(esp) = x86_address_add(cpu_state.data.esp, byte * 3u, 32u);
+        _WriteGPR32(esp) = x86_core_base_cpu_address_add(cpu_state.data.esp, byte * 3u, 32u);
         break;
     default:
         CPU_TRACE_IMPOSSIBLE_RETURN;
@@ -5570,7 +5570,7 @@ static void _e_jcc(x86_core_cpu_execution_context *context, lib_u32 csrc, lib_u8
     {
         if (byte != 1u && byte != 2u && byte != 4u)
             CPU_TRACE_CHECK_RETURN(_SetExcept_CE(byte));
-        const lib_u32 neweip = x86_control_relative(cpu_state.data.eip, csrc,
+        const lib_u32 neweip = x86_core_base_cpu_control_relative(cpu_state.data.eip, csrc,
             byte * 8u, 32u);
         CPU_TRACE_CHECK_RETURN(_kec_jmp_near(context, neweip, _GetOperandSize));
     }
@@ -5655,10 +5655,10 @@ static void _e_pop_sreg(x86_core_cpu_execution_context *context,
     switch (_GetStackSize)
     {
     case 2:
-        _WriteGPR16(sp) = x86_address_add(cpu_state.data.sp, byte, 16u);
+        _WriteGPR16(sp) = x86_core_base_cpu_address_add(cpu_state.data.sp, byte, 16u);
         break;
     case 4:
-        _WriteGPR32(esp) = x86_address_add(cpu_state.data.esp, byte, 32u);
+        _WriteGPR32(esp) = x86_core_base_cpu_address_add(cpu_state.data.esp, byte, 32u);
         break;
     default:
         CPU_TRACE_IMPOSSIBLE_RETURN;
@@ -5672,7 +5672,7 @@ static void _e_pop_sreg(x86_core_cpu_execution_context *context,
 static void _e_loopcc(x86_core_cpu_execution_context *context, lib_u8 opcode)
 {
     const lib_bool wide = _GetAddressSize == 4;
-    const x86_control_loop_result loop = x86_control_loop(cpu_state.data.ecx,
+    const x86_core_base_cpu_control_loop_result loop = x86_core_base_cpu_control_loop(cpu_state.data.ecx,
         wide ? 32u : 16u, cpu_state.data.eflags, opcode);
 
     /* Commit the count only after a taken target passes the near-jump checks. */
@@ -5759,9 +5759,9 @@ static void _e_ret_far(x86_core_cpu_execution_context *context, lib_u16 parambyt
 }
 
 /* arithmetic unit */
-_Static_assert(VCPU_EFLAGS_CF == X86_ALU_CF && VCPU_EFLAGS_PF == X86_ALU_PF &&
-    VCPU_EFLAGS_AF == X86_ALU_AF && VCPU_EFLAGS_ZF == X86_ALU_ZF &&
-    VCPU_EFLAGS_SF == X86_ALU_SF && VCPU_EFLAGS_OF == X86_ALU_OF,
+_Static_assert(VCPU_EFLAGS_CF == X86_CORE_BASE_CPU_ALU_CF && VCPU_EFLAGS_PF == X86_CORE_BASE_CPU_ALU_PF &&
+    VCPU_EFLAGS_AF == X86_CORE_BASE_CPU_ALU_AF && VCPU_EFLAGS_ZF == X86_CORE_BASE_CPU_ALU_ZF &&
+    VCPU_EFLAGS_SF == X86_CORE_BASE_CPU_ALU_SF && VCPU_EFLAGS_OF == X86_CORE_BASE_CPU_ALU_OF,
     "ALU and CPU flag positions must agree");
 
 static void _alu_flags(x86_core_cpu_execution_context *context, lib_u32 mask, lib_u32 flags)
@@ -5771,15 +5771,15 @@ static void _alu_flags(x86_core_cpu_execution_context *context, lib_u32 mask, li
 
 static void _alu_szp(x86_core_cpu_execution_context *context)
 {
-    _alu_flags(context, X86_ALU_SZP, x86_alu_szp((lib_u32)instruction_state.data.result,
+    _alu_flags(context, X86_CORE_BASE_CPU_ALU_SZP, x86_core_base_cpu_alu_szp((lib_u32)instruction_state.data.result,
         instruction_state.data.bit));
 }
 
 static lib_u32 _compare_operands(x86_core_cpu_execution_context *context)
 {
     const lib_u8 bit = instruction_state.data.bit;
-    const lib_u32 mask = x86_alu_mask(bit);
-    const x86_alu_result out = x86_alu_arithmetic(
+    const lib_u32 mask = x86_core_base_cpu_alu_mask(bit);
+    const x86_core_base_cpu_alu_result out = x86_core_base_cpu_alu_arithmetic(
         (lib_u32)instruction_state.data.opr1 & mask,
         (lib_u32)instruction_state.data.opr2 & mask, 0u, bit, LIB_TRUE);
     instruction_state.data.result = out.value;
@@ -5793,11 +5793,11 @@ static void _kas_move_index(x86_core_cpu_execution_context *context, lib_u8 byte
         instruction_state.data.timing_ea_base_mask |= (flagsi ? 0x40u : 0u) | (flagdi ? 0x80u : 0u);
     const lib_bool backward = _GetEFLAGS_DF != 0u;
     if (_GetAddressSize == 2) {
-        if (flagdi) _WriteGPR16(di) = (lib_u16)x86_string_index(cpu_state.data.di, byte, 16u, backward);
-        if (flagsi) _WriteGPR16(si) = (lib_u16)x86_string_index(cpu_state.data.si, byte, 16u, backward);
+        if (flagdi) _WriteGPR16(di) = (lib_u16)x86_core_base_cpu_string_index(cpu_state.data.di, byte, 16u, backward);
+        if (flagsi) _WriteGPR16(si) = (lib_u16)x86_core_base_cpu_string_index(cpu_state.data.si, byte, 16u, backward);
     } else {
-        if (flagdi) _WriteGPR32(edi) = x86_string_index(cpu_state.data.edi, byte, 32u, backward);
-        if (flagsi) _WriteGPR32(esi) = x86_string_index(cpu_state.data.esi, byte, 32u, backward);
+        if (flagdi) _WriteGPR32(edi) = x86_core_base_cpu_string_index(cpu_state.data.edi, byte, 32u, backward);
+        if (flagsi) _WriteGPR32(esi) = x86_core_base_cpu_string_index(cpu_state.data.esi, byte, 32u, backward);
     }
 }
 
@@ -5807,14 +5807,14 @@ static lib_u8 _alu_operands(x86_core_cpu_execution_context *context, lib_u64 des
     lib_u64 src, lib_u8 bit, t_cpuins_data_arithtype family)
 {
     if (bit == 12u || bit == 20u) {
-        src = (lib_u64)x86_data_signed((lib_u32)src, 8u);
+        src = (lib_u64)x86_core_base_cpu_data_signed((lib_u32)src, 8u);
         bit = bit == 12u ? 16u : 32u;
     }
     if (bit != 8u && bit != 16u && bit != 32u) {
         _SetExcept_CE(bit);
         return 0u;
     }
-    const lib_u32 mask = x86_alu_mask(bit);
+    const lib_u32 mask = x86_core_base_cpu_alu_mask(bit);
     const lib_u32 a = (lib_u32)dest & mask;
     const lib_u32 b = (lib_u32)src & mask;
     instruction_state.data.bit = bit;
@@ -5824,7 +5824,7 @@ static lib_u8 _alu_operands(x86_core_cpu_execution_context *context, lib_u64 des
     return bit;
 }
 
-static void _alu_commit(x86_core_cpu_execution_context *context, x86_alu_result out,
+static void _alu_commit(x86_core_cpu_execution_context *context, x86_core_base_cpu_alu_result out,
     lib_u32 written)
 {
     instruction_state.data.result = out.value;
@@ -5835,48 +5835,48 @@ static void _a_add(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u6
 {
     bit = _alu_operands(context, dest, src, bit, ADD8);
     if (!bit) return;
-    _alu_commit(context, x86_alu_arithmetic((lib_u32)instruction_state.data.opr1,
-        (lib_u32)instruction_state.data.opr2, 0u, bit, LIB_FALSE), X86_ALU_ALL);
+    _alu_commit(context, x86_core_base_cpu_alu_arithmetic((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, 0u, bit, LIB_FALSE), X86_CORE_BASE_CPU_ALU_ALL);
 }
 
 static void _a_adc(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
 {
     bit = _alu_operands(context, dest, src, bit, ADC8);
     if (!bit) return;
-    _alu_commit(context, x86_alu_arithmetic((lib_u32)instruction_state.data.opr1,
-        (lib_u32)instruction_state.data.opr2, _GetEFLAGS_CF, bit, LIB_FALSE), X86_ALU_ALL);
+    _alu_commit(context, x86_core_base_cpu_alu_arithmetic((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, _GetEFLAGS_CF, bit, LIB_FALSE), X86_CORE_BASE_CPU_ALU_ALL);
 }
 
 static void _a_sub(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
 {
     bit = _alu_operands(context, dest, src, bit, SUB8);
     if (!bit) return;
-    _alu_commit(context, x86_alu_arithmetic((lib_u32)instruction_state.data.opr1,
-        (lib_u32)instruction_state.data.opr2, 0u, bit, LIB_TRUE), X86_ALU_ALL);
+    _alu_commit(context, x86_core_base_cpu_alu_arithmetic((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, 0u, bit, LIB_TRUE), X86_CORE_BASE_CPU_ALU_ALL);
 }
 
 static void _a_sbb(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
 {
     bit = _alu_operands(context, dest, src, bit, SBB8);
     if (!bit) return;
-    _alu_commit(context, x86_alu_arithmetic((lib_u32)instruction_state.data.opr1,
-        (lib_u32)instruction_state.data.opr2, _GetEFLAGS_CF, bit, LIB_TRUE), X86_ALU_ALL);
+    _alu_commit(context, x86_core_base_cpu_alu_arithmetic((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, _GetEFLAGS_CF, bit, LIB_TRUE), X86_CORE_BASE_CPU_ALU_ALL);
 }
 
 static void _a_cmp(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
 {
     bit = _alu_operands(context, dest, src, bit, CMP8);
     if (!bit) return;
-    _alu_commit(context, x86_alu_arithmetic((lib_u32)instruction_state.data.opr1,
-        (lib_u32)instruction_state.data.opr2, 0u, bit, LIB_TRUE), X86_ALU_ALL);
+    _alu_commit(context, x86_core_base_cpu_alu_arithmetic((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, 0u, bit, LIB_TRUE), X86_CORE_BASE_CPU_ALU_ALL);
 }
 
 static void _a_and(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
 {
     bit = _alu_operands(context, dest, src, bit, AND8);
     if (!bit) return;
-    _alu_commit(context, x86_alu_and((lib_u32)instruction_state.data.opr1,
-        (lib_u32)instruction_state.data.opr2, bit), X86_ALU_LOGIC);
+    _alu_commit(context, x86_core_base_cpu_alu_and((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, bit), X86_CORE_BASE_CPU_ALU_LOGIC);
     instruction_state.data.udf |= VCPU_EFLAGS_AF;
 }
 
@@ -5884,8 +5884,8 @@ static void _a_test(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u
 {
     bit = _alu_operands(context, dest, src, bit, TEST8);
     if (!bit) return;
-    _alu_commit(context, x86_alu_and((lib_u32)instruction_state.data.opr1,
-        (lib_u32)instruction_state.data.opr2, bit), X86_ALU_LOGIC);
+    _alu_commit(context, x86_core_base_cpu_alu_and((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, bit), X86_CORE_BASE_CPU_ALU_LOGIC);
     instruction_state.data.udf |= VCPU_EFLAGS_AF;
 }
 
@@ -5893,8 +5893,8 @@ static void _a_or(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64
 {
     bit = _alu_operands(context, dest, src, bit, OR8);
     if (!bit) return;
-    _alu_commit(context, x86_alu_or((lib_u32)instruction_state.data.opr1,
-        (lib_u32)instruction_state.data.opr2, bit), X86_ALU_LOGIC);
+    _alu_commit(context, x86_core_base_cpu_alu_or((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, bit), X86_CORE_BASE_CPU_ALU_LOGIC);
     instruction_state.data.udf |= VCPU_EFLAGS_AF;
 }
 
@@ -5902,30 +5902,30 @@ static void _a_xor(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u6
 {
     bit = _alu_operands(context, dest, src, bit, XOR8);
     if (!bit) return;
-    _alu_commit(context, x86_alu_xor((lib_u32)instruction_state.data.opr1,
-        (lib_u32)instruction_state.data.opr2, bit), X86_ALU_LOGIC);
+    _alu_commit(context, x86_core_base_cpu_alu_xor((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, bit), X86_CORE_BASE_CPU_ALU_LOGIC);
     instruction_state.data.udf |= VCPU_EFLAGS_AF;
 }
 
 static void _a_inc(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u8 bit)
 {
     bit = _alu_operands(context, dest, 1u, bit, ADD8);
-    if (bit) _alu_commit(context, x86_alu_step((lib_u32)instruction_state.data.opr1,
-        bit, LIB_FALSE), X86_ALU_STEP);
+    if (bit) _alu_commit(context, x86_core_base_cpu_alu_step((lib_u32)instruction_state.data.opr1,
+        bit, LIB_FALSE), X86_CORE_BASE_CPU_ALU_STEP);
 }
 
 static void _a_dec(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u8 bit)
 {
     bit = _alu_operands(context, dest, 1u, bit, SUB8);
-    if (bit) _alu_commit(context, x86_alu_step((lib_u32)instruction_state.data.opr1,
-        bit, LIB_TRUE), X86_ALU_STEP);
+    if (bit) _alu_commit(context, x86_core_base_cpu_alu_step((lib_u32)instruction_state.data.opr1,
+        bit, LIB_TRUE), X86_CORE_BASE_CPU_ALU_STEP);
 }
 
 static void _a_not(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u8 bit)
 {
     if (!_alu_operands(context, dest, 0u, bit, ARITHTYPE_NULL)) return;
     instruction_state.data.type = ARITHTYPE_NULL;
-    instruction_state.data.result = x86_alu_not((lib_u32)instruction_state.data.opr1, bit);
+    instruction_state.data.result = x86_core_base_cpu_alu_not((lib_u32)instruction_state.data.opr1, bit);
 }
 
 static void _a_neg(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u8 bit)
@@ -5943,13 +5943,13 @@ static void _full_product(x86_core_cpu_execution_context *context,
     lib_u64 src, lib_u8 bit, lib_bool is_signed)
 {
     if (bit != 8u && bit != 16u && bit != 32u) CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
-    const lib_u32 mask = x86_alu_mask(bit);
+    const lib_u32 mask = x86_core_base_cpu_alu_mask(bit);
     const lib_u32 a = cpu_state.data.eax & mask;
     const lib_u32 b = (lib_u32)src & mask;
     instruction_state.data.bit = bit;
     instruction_state.data.opr1 = a;
     instruction_state.data.opr2 = b;
-    const x86_alu_product product = x86_alu_multiply(a, b, bit, is_signed);
+    const x86_core_base_cpu_alu_product product = x86_core_base_cpu_alu_multiply(a, b, bit, is_signed);
     if (bit == 8u) {
         _WriteGPR16(ax) = (lib_u16)product.value;
     } else if (bit == 16u) {
@@ -5961,7 +5961,7 @@ static void _full_product(x86_core_cpu_execution_context *context,
     }
     _product_flags(context, product.overflow);
     instruction_state.data.result = product.value;
-    instruction_state.data.udf |= X86_ALU_SZP | VCPU_EFLAGS_AF;
+    instruction_state.data.udf |= X86_CORE_BASE_CPU_ALU_SZP | VCPU_EFLAGS_AF;
 }
 
 static void _a_mul(x86_core_cpu_execution_context *context, lib_u64 src, lib_u8 bit)
@@ -5984,11 +5984,11 @@ static void _divide_pair(x86_core_cpu_execution_context *context,
     case 32: dividend = ((lib_u64)cpu_state.data.edx << 32u) | cpu_state.data.eax; break;
     default: CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit)); return;
     }
-    const lib_u32 divisor = (lib_u32)src & x86_alu_mask(bit);
+    const lib_u32 divisor = (lib_u32)src & x86_core_base_cpu_alu_mask(bit);
     instruction_state.data.bit = bit;
     instruction_state.data.opr1 = dividend;
     instruction_state.data.opr2 = divisor;
-    const x86_alu_division out = x86_alu_divide(dividend, divisor, bit, is_signed);
+    const x86_core_base_cpu_alu_division out = x86_core_base_cpu_alu_divide(dividend, divisor, bit, is_signed);
     if (!out.valid || (is_signed && context->cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
             bit != 32u && out.quotient == (1u << (bit - 1u)))) {
         CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
@@ -6003,7 +6003,7 @@ static void _divide_pair(x86_core_cpu_execution_context *context,
         _WriteGPR32(edx) = out.remainder;
     }
     instruction_state.data.result = ((lib_u64)out.remainder << bit) | out.quotient;
-    instruction_state.data.udf |= X86_ALU_ALL;
+    instruction_state.data.udf |= X86_CORE_BASE_CPU_ALU_ALL;
 }
 
 static void _a_div(x86_core_cpu_execution_context *context, lib_u64 src, lib_u8 bit)
@@ -6018,8 +6018,8 @@ static void _a_idiv(x86_core_cpu_execution_context *context, lib_u64 src, lib_u8
 
 static void _short_product(x86_core_cpu_execution_context *context, lib_u8 bit)
 {
-    const lib_u32 mask = x86_alu_mask(bit);
-    const x86_alu_product product = x86_alu_multiply(
+    const lib_u32 mask = x86_core_base_cpu_alu_mask(bit);
+    const x86_core_base_cpu_alu_product product = x86_core_base_cpu_alu_multiply(
         (lib_u32)instruction_state.data.opr1 & mask,
         (lib_u32)instruction_state.data.opr2 & mask, bit, LIB_TRUE);
     instruction_state.data.bit = bit;
@@ -6036,7 +6036,7 @@ static void _a_imul3(x86_core_cpu_execution_context *context,
     instruction_state.data.opr1 = bit == 16u ? (lib_i16)a : (lib_i32)a;
     instruction_state.data.opr2 = narrow ? (lib_i8)b : bit == 16u ? (lib_i16)b : (lib_i32)b;
     _short_product(context, bit);
-    instruction_state.data.udf |= X86_ALU_SZP | VCPU_EFLAGS_AF;
+    instruction_state.data.udf |= X86_CORE_BASE_CPU_ALU_SZP | VCPU_EFLAGS_AF;
 }
 
 static void _a_imul2(x86_core_cpu_execution_context *context,
@@ -6044,8 +6044,8 @@ static void _a_imul2(x86_core_cpu_execution_context *context,
 {
     if (bit != 16u && bit != 32u) CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
     _new_code_path_;
-    instruction_state.data.opr1 = (lib_u32)a & x86_alu_mask(bit);
-    instruction_state.data.opr2 = (lib_u32)b & x86_alu_mask(bit);
+    instruction_state.data.opr1 = (lib_u32)a & x86_core_base_cpu_alu_mask(bit);
+    instruction_state.data.opr2 = (lib_u32)b & x86_core_base_cpu_alu_mask(bit);
     _short_product(context, bit);
 }
 
@@ -6057,7 +6057,7 @@ static lib_u8 _a_shift_rotate_count(x86_core_cpu_execution_context *context,
         (lib_u8)(csrc & 0x1fu);
 }
 static void _shift_commit(x86_core_cpu_execution_context *context,
-    x86_alu_result out, lib_u8 count, lib_u32 mask)
+    x86_core_base_cpu_alu_result out, lib_u8 count, lib_u32 mask)
 {
     instruction_state.data.result = out.value;
     if (count == 1u) mask |= VCPU_EFLAGS_OF;
@@ -6074,7 +6074,7 @@ static void _a_rotate(x86_core_cpu_execution_context *context, lib_u64 cdest,
     }
     const lib_u8 count = extended && bit == 32u ? (lib_u8)(csrc & 31u) :
         _a_shift_rotate_count(context, csrc);
-    const lib_u32 value = (lib_u32)cdest & x86_alu_mask(bit);
+    const lib_u32 value = (lib_u32)cdest & x86_core_base_cpu_alu_mask(bit);
     instruction_state.data.bit = bit;
     instruction_state.data.opr1 = value;
     instruction_state.data.opr2 = count;
@@ -6082,8 +6082,8 @@ static void _a_rotate(x86_core_cpu_execution_context *context, lib_u64 cdest,
         instruction_state.data.result = value;
         return;
     }
-    _shift_commit(context, x86_alu_rotate(value, bit, count, right, extended,
-        _GetEFLAGS_CF), count, X86_ALU_CF);
+    _shift_commit(context, x86_core_base_cpu_alu_rotate(value, bit, count, right, extended,
+        _GetEFLAGS_CF), count, X86_CORE_BASE_CPU_ALU_CF);
 }
 
 static void _a_rol(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 csrc, lib_u8 bit)
@@ -6107,43 +6107,43 @@ static void _a_rcr(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u
 }
 
 static void _a_shift(x86_core_cpu_execution_context *context, lib_u64 cdest,
-    lib_u8 csrc, lib_u8 bit, x86_alu_direction kind)
+    lib_u8 csrc, lib_u8 bit, x86_core_base_cpu_alu_direction kind)
 {
     const lib_u8 count = _a_shift_rotate_count(context, csrc);
 
     instruction_state.data.opr2 = count;
-    if (kind != X86_ALU_ARITHMETIC && count >= bit &&
+    if (kind != X86_CORE_BASE_CPU_ALU_ARITHMETIC && count >= bit &&
         context->cpu_profile != X86_CORE_CPU_PROFILE_V30)
         instruction_state.data.udf |= VCPU_EFLAGS_CF;
     if (bit != 8u && bit != 16u && bit != 32u) {
         _SetExcept_CE(bit);
         return;
     }
-    const lib_u32 value = (lib_u32)cdest & x86_alu_mask(bit);
+    const lib_u32 value = (lib_u32)cdest & x86_core_base_cpu_alu_mask(bit);
     instruction_state.data.bit = bit;
     instruction_state.data.opr1 = value;
     if (!count) {
         instruction_state.data.result = value;
         return;
     }
-    _shift_commit(context, x86_alu_shift(value, bit, count, kind),
-        count, X86_ALU_CF | X86_ALU_SZP);
+    _shift_commit(context, x86_core_base_cpu_alu_shift(value, bit, count, kind),
+        count, X86_CORE_BASE_CPU_ALU_CF | X86_CORE_BASE_CPU_ALU_SZP);
     instruction_state.data.udf |= VCPU_EFLAGS_AF;
 }
 
 static void _a_shl(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 csrc, lib_u8 bit)
 {
-    _a_shift(context, cdest, csrc, bit, X86_ALU_LEFT);
+    _a_shift(context, cdest, csrc, bit, X86_CORE_BASE_CPU_ALU_LEFT);
 }
 
 static void _a_shr(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 csrc, lib_u8 bit)
 {
-    _a_shift(context, cdest, csrc, bit, X86_ALU_RIGHT);
+    _a_shift(context, cdest, csrc, bit, X86_CORE_BASE_CPU_ALU_RIGHT);
 }
 
 static void _a_sar(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 csrc, lib_u8 bit)
 {
-    _a_shift(context, cdest, csrc, bit, X86_ALU_ARITHMETIC);
+    _a_shift(context, cdest, csrc, bit, X86_CORE_BASE_CPU_ALU_ARITHMETIC);
 }
 
 static void _p_ins(x86_core_cpu_execution_context *context, lib_u8 byte)
@@ -6410,7 +6410,7 @@ static void _a_cmps(x86_core_cpu_execution_context *context, lib_u8 bit)
         CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
         break;
     }
-    CPU_TRACE_CHECK_RETURN(_alu_flags(context, X86_ALU_ALL, comparison));
+    CPU_TRACE_CHECK_RETURN(_alu_flags(context, X86_CORE_BASE_CPU_ALU_ALL, comparison));
 }
 static void _a_scas(x86_core_cpu_execution_context *context, lib_u8 bit)
 {
@@ -6460,7 +6460,7 @@ static void _a_scas(x86_core_cpu_execution_context *context, lib_u8 bit)
         CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
         break;
     }
-    CPU_TRACE_CHECK_RETURN(_alu_flags(context, X86_ALU_ALL, comparison));
+    CPU_TRACE_CHECK_RETURN(_alu_flags(context, X86_CORE_BASE_CPU_ALU_ALL, comparison));
 }
 #define _adv CPU_TRACE_CHECK_RETURN(_kdf_skip(context, 1))
 
@@ -6472,8 +6472,8 @@ static lib_bool _kdf_is_comparison_string(lib_u8 opcode)
 static lib_bool _e_compare_repeat_continues(x86_core_cpu_execution_context *context)
 {
     switch (instruction_state.data.prefix_rep) {
-    case PREFIX_REP_REPZ: return x86_string_match(cpu_state.data.eflags, LIB_TRUE);
-    case PREFIX_REP_REPZNZ: return x86_string_match(cpu_state.data.eflags, LIB_FALSE);
+    case PREFIX_REP_REPZ: return x86_core_base_cpu_string_match(cpu_state.data.eflags, LIB_TRUE);
+    case PREFIX_REP_REPZNZ: return x86_core_base_cpu_string_match(cpu_state.data.eflags, LIB_FALSE);
     case PREFIX_REP_REPC: return _GetEFLAGS_CF != 0u;
     case PREFIX_REP_REPNC: return _GetEFLAGS_CF == 0u;
     default:
@@ -6551,10 +6551,10 @@ static lib_u8 x86_core_cpu_instruction_lexeme_scan_with_options(
     *out_lexeme = (x86_core_cpu_instruction_lexeme){0};
     if (!bytes || !cpu_profile_allows_minimum(profile, X86_CORE_CPU_PROFILE_8086) ||
         (profile == X86_CORE_CPU_PROFILE_V30 && code_32)) return LIB_FALSE;
-    x86_decode_instruction d;
+    x86_core_base_cpu_decode_instruction d;
     const lib_bool modern = cpu_profile_has_32bit_architecture(profile);
     const lib_bool v30 = profile == X86_CORE_CPU_PROFILE_V30;
-    if (!x86_decode_head(&d, bytes, available_bytes, code_32, modern, v30,
+    if (!x86_core_base_cpu_decode_head(&d, bytes, available_bytes, code_32, modern, v30,
             !x86_core_cpu_profile_has_8086_semantics(profile))) return LIB_FALSE;
     const lib_u8 opcode = d.opcode;
     const lib_bool nec = d.extended && v30;
@@ -6573,7 +6573,7 @@ static lib_u8 x86_core_cpu_instruction_lexeme_scan_with_options(
         format == X86_CPU_NEC_FORMAT_REGISTER_IMMEDIATE || format == X86_CPU_NEC_FORMAT_VECTOR;
     const lib_bool register_only = d.extended && cpu_80386_cr_mov_ignores_mod &&
         (opcode == 0x20u || opcode == 0x22u);
-    if (!x86_decode_body(&d, bytes, available_bytes, register_only, nec || escape, mod, literal))
+    if (!x86_core_base_cpu_decode_body(&d, bytes, available_bytes, register_only, nec || escape, mod, literal))
         return LIB_FALSE;
     const lib_u8 modrm = d.operand.modrm;
     if (!nec && !_kdf_modrm_form_valid(opcode, d.extended, modrm,
@@ -9050,7 +9050,7 @@ static void POPA(x86_core_cpu_execution_context *context)
             CPU_TRACE_CHECK_RETURN(_kec_pop(context, X86_CPU_REFERENCE_OF(cpu_state.data.bp), 2));
             /* NEC POPR lists seven transfers; the saved-SP slot is not read. */
             if (context->cpu_profile == X86_CORE_CPU_PROFILE_V30)
-                _WriteGPR16(sp) = x86_address_add(cpu_state.data.sp, 2u, 16u);
+                _WriteGPR16(sp) = x86_core_base_cpu_address_add(cpu_state.data.sp, 2u, 16u);
             else
                 CPU_TRACE_CHECK_RETURN(_kec_pop(context, X86_CPU_REFERENCE_OF(cesp), 2));
             CPU_TRACE_CHECK_RETURN(_kec_pop(context, X86_CPU_REFERENCE_OF(cpu_state.data.bx), 2));
@@ -9086,7 +9086,7 @@ static void BOUND_R16_M16_16(x86_core_cpu_execution_context *context)
         _adv;
         CPU_TRACE_CHECK_RETURN(_s_read_cs(context, cpu_state.data.eip,
             X86_CPU_REFERENCE_OF(modrm), 1));
-        if (x86_decode_mod(modrm) == 3)
+        if (x86_core_base_cpu_decode_mod(modrm) == 3)
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
         CPU_TRACE_CHECK_RETURN(_d_modrm(context, _GetOperandSize, _GetOperandSize * 2));
         switch (_GetOperandSize)
@@ -9229,7 +9229,7 @@ static void PUSH_I8(x86_core_cpu_execution_context *context)
         if (instruction_state.data.flagLock)
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
         CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-        instruction_state.data.cimm = x86_data_signed(instruction_state.data.cimm, 8u);
+        instruction_state.data.cimm = x86_core_base_cpu_data_signed(instruction_state.data.cimm, 8u);
         CPU_TRACE_CHECK_RETURN(_e_push(context, X86_CPU_REFERENCE_OF(instruction_state.data.cimm), _GetOperandSize));
     }
     else
@@ -9258,10 +9258,10 @@ static void IMUL_R32_RM32_I8(x86_core_cpu_execution_context *context)
             CPU_TRACE_CHECK_RETURN(transfer(context, width)); \
         } else if (wide ? cpu_state.data.ecx : cpu_state.data.cx) { \
             CPU_TRACE_CHECK_RETURN(transfer(context, width)); \
-            const lib_u32 remaining = x86_string_remaining(cpu_state.data.ecx, wide ? 32u : 16u); \
+            const lib_u32 remaining = x86_core_base_cpu_string_remaining(cpu_state.data.ecx, wide ? 32u : 16u); \
             if (wide) _WriteGPR32(ecx) = remaining; \
             else _WriteGPR16(cx) = (lib_u16)remaining; \
-            if (x86_string_repeat(remaining, (repeat_condition))) \
+            if (x86_core_base_cpu_string_repeat(remaining, (repeat_condition))) \
                 instruction_state.data.flagInsLoop = LIB_TRUE; \
         } \
     } while (0)
@@ -9284,22 +9284,22 @@ X86_CORE_CPU_DEFINE_PORT_STRING(OUTSW, _p_outs, _GetOperandSize)
 /* One flag expression per condition. Expand at the original dispatch
  * sites so the operand width and the condition stay compile-time choices. */
 #define X86_CORE_CPU_CONDITIONS(emit, form) \
-    emit(O, form, x86_control_condition(cpu_state.data.eflags, 0u)) \
-    emit(NO, form, x86_control_condition(cpu_state.data.eflags, 1u)) \
-    emit(C, form, x86_control_condition(cpu_state.data.eflags, 2u)) \
-    emit(NC, form, x86_control_condition(cpu_state.data.eflags, 3u)) \
-    emit(Z, form, x86_control_condition(cpu_state.data.eflags, 4u)) \
-    emit(NZ, form, x86_control_condition(cpu_state.data.eflags, 5u)) \
-    emit(NA, form, x86_control_condition(cpu_state.data.eflags, 6u)) \
-    emit(A, form, x86_control_condition(cpu_state.data.eflags, 7u)) \
-    emit(S, form, x86_control_condition(cpu_state.data.eflags, 8u)) \
-    emit(NS, form, x86_control_condition(cpu_state.data.eflags, 9u)) \
-    emit(P, form, x86_control_condition(cpu_state.data.eflags, 10u)) \
-    emit(NP, form, x86_control_condition(cpu_state.data.eflags, 11u)) \
-    emit(L, form, x86_control_condition(cpu_state.data.eflags, 12u)) \
-    emit(NL, form, x86_control_condition(cpu_state.data.eflags, 13u)) \
-    emit(NG, form, x86_control_condition(cpu_state.data.eflags, 14u)) \
-    emit(G, form, x86_control_condition(cpu_state.data.eflags, 15u))
+    emit(O, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 0u)) \
+    emit(NO, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 1u)) \
+    emit(C, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 2u)) \
+    emit(NC, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 3u)) \
+    emit(Z, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 4u)) \
+    emit(NZ, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 5u)) \
+    emit(NA, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 6u)) \
+    emit(A, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 7u)) \
+    emit(S, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 8u)) \
+    emit(NS, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 9u)) \
+    emit(P, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 10u)) \
+    emit(NP, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 11u)) \
+    emit(L, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 12u)) \
+    emit(NL, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 13u)) \
+    emit(NG, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 14u)) \
+    emit(G, form, x86_core_base_cpu_control_condition(cpu_state.data.eflags, 15u))
 
 #define X86_CORE_CPU_DEFINE_JCC(name, form, condition) \
 static void J##name##_REL##form(x86_core_cpu_execution_context *context) \
@@ -9757,7 +9757,7 @@ static void INS_8F(x86_core_cpu_execution_context *context)
             X86_CPU_REFERENCE_OF(modrm), 1));
         if (instruction_state.data.flagLock)
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        switch (x86_decode_reg(modrm))
+        switch (x86_core_base_cpu_decode_reg(modrm))
         {
         case 0: /* POP_RM32 */
             CPU_TRACE_CHECK_RETURN(_kec_pop(context,
@@ -9787,7 +9787,7 @@ static void INS_8F(x86_core_cpu_execution_context *context)
             X86_CPU_REFERENCE_OF(modrm), 1));
         if (instruction_state.data.flagLock)
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        switch (x86_decode_reg(modrm))
+        switch (x86_core_base_cpu_decode_reg(modrm))
         {
         case 0: /* POP_RM16 */
             CPU_TRACE_CHECK_RETURN(_kec_pop(context,
@@ -10046,10 +10046,10 @@ static void CBW(x86_core_cpu_execution_context *context)
         switch (_GetOperandSize)
         {
         case 2:
-            _WriteGPR16(ax) = x86_data_signed(cpu_state.data.al, 8u);
+            _WriteGPR16(ax) = x86_core_base_cpu_data_signed(cpu_state.data.al, 8u);
             break;
         case 4:
-            _WriteGPR32(eax) = x86_data_signed(cpu_state.data.ax, 16u);
+            _WriteGPR32(eax) = x86_core_base_cpu_data_signed(cpu_state.data.ax, 16u);
             break;
         default:
             CPU_TRACE_IMPOSSIBLE_RETURN;
@@ -10059,7 +10059,7 @@ static void CBW(x86_core_cpu_execution_context *context)
     else
     {
         _adv;
-        _WriteGPR16(ax) = x86_data_signed(cpu_state.data.al, 8u);
+        _WriteGPR16(ax) = x86_core_base_cpu_data_signed(cpu_state.data.al, 8u);
     }
 }
 static void CWD(x86_core_cpu_execution_context *context)
@@ -10070,10 +10070,10 @@ static void CWD(x86_core_cpu_execution_context *context)
         switch (_GetOperandSize)
         {
         case 2:
-            _WriteGPR16(dx) = x86_data_high_sign(cpu_state.data.ax, 16u);
+            _WriteGPR16(dx) = x86_core_base_cpu_data_high_sign(cpu_state.data.ax, 16u);
             break;
         case 4:
-            _WriteGPR32(edx) = x86_data_high_sign(cpu_state.data.eax, 32u);
+            _WriteGPR32(edx) = x86_core_base_cpu_data_high_sign(cpu_state.data.eax, 32u);
             break;
         default:
             CPU_TRACE_IMPOSSIBLE_RETURN;
@@ -10083,7 +10083,7 @@ static void CWD(x86_core_cpu_execution_context *context)
     else
     {
         _adv;
-        _WriteGPR16(dx) = x86_data_high_sign(cpu_state.data.ax, 16u);
+        _WriteGPR16(dx) = x86_core_base_cpu_data_high_sign(cpu_state.data.ax, 16u);
     }
 }
 static void CALL_PTR16_32(x86_core_cpu_execution_context *context)
@@ -10259,8 +10259,8 @@ static void POPF(x86_core_cpu_execution_context *context)
                     (_GetEFLAGS_VIP && (ceflags & VCPU_EFLAGS_IF)))
                     CPU_TRACE_CHECK_RETURN(_SetExcept_GP(0));
                 mask |= 0xffff0000u | VCPU_EFLAGS_IOPL | VCPU_EFLAGS_IF;
-                if (_GetStackSize == 2u) _WriteGPR16(sp) = x86_address_add(cpu_state.data.sp, 2u, 16u);
-                else _WriteGPR32(esp) = x86_address_add(cpu_state.data.esp, 2u, 32u);
+                if (_GetStackSize == 2u) _WriteGPR16(sp) = x86_core_base_cpu_address_add(cpu_state.data.sp, 2u, 16u);
+                else _WriteGPR32(esp) = x86_core_base_cpu_address_add(cpu_state.data.esp, 2u, 32u);
                 X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_VIF,
                     (ceflags & VCPU_EFLAGS_IF) != 0u);
             }
@@ -10290,12 +10290,12 @@ static void POPF(x86_core_cpu_execution_context *context)
 static void SAHF(x86_core_cpu_execution_context *context)
 {
     _adv;
-    cpu_state.data.eflags = x86_data_sahf(cpu_state.data.eflags, cpu_state.data.ah);
+    cpu_state.data.eflags = x86_core_base_cpu_data_sahf(cpu_state.data.eflags, cpu_state.data.ah);
 }
 static void LAHF(x86_core_cpu_execution_context *context)
 {
     _adv;
-    _WriteGPR8(ah) = x86_data_lahf(cpu_state.data.flags);
+    _WriteGPR8(ah) = x86_core_base_cpu_data_lahf(cpu_state.data.flags);
 }
 static void MOV_AL_MOFFS8(x86_core_cpu_execution_context *context)
 {
@@ -10991,12 +10991,12 @@ static void ENTER(x86_core_cpu_execution_context *context)
                 switch (_GetOperandSize)
                 {
                 case 2:
-                    _WriteGPR16(bp) = x86_address_add(cpu_state.data.bp, 0u - 2, 16u);
+                    _WriteGPR16(bp) = x86_core_base_cpu_address_add(cpu_state.data.bp, 0u - 2, 16u);
                     CPU_TRACE_CHECK_RETURN(_s_read_ss(context, cpu_state.data.bp, X86_CPU_REFERENCE_OF(data), 2));
                     CPU_TRACE_CHECK_RETURN(_e_push(context, X86_CPU_REFERENCE_OF(data), 2));
                     break;
                 case 4:
-                    _WriteGPR32(ebp) = x86_address_add(cpu_state.data.ebp, 0u - 4, 32u);
+                    _WriteGPR32(ebp) = x86_core_base_cpu_address_add(cpu_state.data.ebp, 0u - 4, 32u);
                     CPU_TRACE_CHECK_RETURN(_s_read_ss(context, cpu_state.data.ebp, X86_CPU_REFERENCE_OF(data), 4));
                     CPU_TRACE_CHECK_RETURN(_e_push(context, X86_CPU_REFERENCE_OF(data), 4));
                     break;
@@ -11033,10 +11033,10 @@ static void ENTER(x86_core_cpu_execution_context *context)
         switch (_GetStackSize)
         {
         case 2:
-            _WriteGPR16(sp) = x86_address_add(cpu_state.data.sp, 0u - size, 16u);
+            _WriteGPR16(sp) = x86_core_base_cpu_address_add(cpu_state.data.sp, 0u - size, 16u);
             break;
         case 4:
-            _WriteGPR32(esp) = x86_address_add(cpu_state.data.esp, 0u - size, 32u);
+            _WriteGPR32(esp) = x86_core_base_cpu_address_add(cpu_state.data.esp, 0u - size, 32u);
             break;
         default:
             CPU_TRACE_IMPOSSIBLE_RETURN;
@@ -11458,7 +11458,7 @@ static void AAD(x86_core_cpu_execution_context *context)
 static void SALC(x86_core_cpu_execution_context *context)
 {
     _adv;
-    _WriteGPR8(al) = x86_data_salc(cpu_state.data.eflags);
+    _WriteGPR8(al) = x86_core_base_cpu_data_salc(cpu_state.data.eflags);
 }
 static void XLAT(x86_core_cpu_execution_context *context)
 {
@@ -11468,10 +11468,10 @@ static void XLAT(x86_core_cpu_execution_context *context)
         switch (_GetAddressSize)
         {
         case 2:
-            CPU_TRACE_CHECK_RETURN(_m_read_logical(context, instruction_state.data.roverds, x86_address_add(cpu_state.data.bx, cpu_state.data.al, 16u), X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
+            CPU_TRACE_CHECK_RETURN(_m_read_logical(context, instruction_state.data.roverds, x86_core_base_cpu_address_add(cpu_state.data.bx, cpu_state.data.al, 16u), X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
             break;
         case 4:
-            CPU_TRACE_CHECK_RETURN(_m_read_logical(context, instruction_state.data.roverds, x86_address_add(cpu_state.data.ebx, cpu_state.data.al, 32u), X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
+            CPU_TRACE_CHECK_RETURN(_m_read_logical(context, instruction_state.data.roverds, x86_core_base_cpu_address_add(cpu_state.data.ebx, cpu_state.data.al, 32u), X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
             break;
         default:
             CPU_TRACE_IMPOSSIBLE_RETURN;
@@ -11481,7 +11481,7 @@ static void XLAT(x86_core_cpu_execution_context *context)
     else
     {
         _adv;
-        CPU_TRACE_CHECK_RETURN(_m_read_logical(context, instruction_state.data.roverds, x86_address_add(cpu_state.data.bx, cpu_state.data.al, 16u), X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
+        CPU_TRACE_CHECK_RETURN(_m_read_logical(context, instruction_state.data.roverds, x86_core_base_cpu_address_add(cpu_state.data.bx, cpu_state.data.al, 16u), X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
     }
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
         instruction_state.data.timing_ea_base_mask |= 8u;
@@ -11506,7 +11506,7 @@ static void JCXZ_REL8(x86_core_cpu_execution_context *context)
     CPU_TRACE_CHECK_RETURN(_d_opcode_imm(context, 1));
     const lib_bool wide = cpu_profile_has_32bit_architecture(context->cpu_profile) &&
         _GetAddressSize == 4;
-    const x86_control_loop_result loop = x86_control_loop(cpu_state.data.ecx,
+    const x86_core_base_cpu_control_loop_result loop = x86_core_base_cpu_control_loop(cpu_state.data.ecx,
         wide ? 32u : 16u, cpu_state.data.eflags, 0xe3u);
     _e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, loop.taken);
 }
@@ -11581,12 +11581,12 @@ static void CALL_REL32(x86_core_cpu_execution_context *context)
         {
         case 2:
             CPU_TRACE_CHECK_RETURN(_d_imm(context, 2));
-            CPU_TRACE_CHECK_RETURN(_e_call_near(context, x86_control_relative(cpu_state.data.ip, (lib_u32)instruction_state.data.cimm, 16u, 16u), 2));
+            CPU_TRACE_CHECK_RETURN(_e_call_near(context, x86_core_base_cpu_control_relative(cpu_state.data.ip, (lib_u32)instruction_state.data.cimm, 16u, 16u), 2));
             break;
         case 4:
             _new_code_path_;
             CPU_TRACE_CHECK_RETURN(_d_imm(context, 4));
-            CPU_TRACE_CHECK_RETURN(_e_call_near(context, x86_control_relative(cpu_state.data.eip, (lib_u32)instruction_state.data.cimm, 32u, 32u), 4));
+            CPU_TRACE_CHECK_RETURN(_e_call_near(context, x86_core_base_cpu_control_relative(cpu_state.data.eip, (lib_u32)instruction_state.data.cimm, 32u, 32u), 4));
             break;
         default:
             CPU_TRACE_CHECK_RETURN(_SetExcept_CE(_GetOperandSize));
@@ -11597,7 +11597,7 @@ static void CALL_REL32(x86_core_cpu_execution_context *context)
     {
         _adv;
         CPU_TRACE_CHECK_RETURN(_d_imm(context, 2));
-        CPU_TRACE_CHECK_RETURN(_e_call_near(context, x86_control_relative(cpu_state.data.ip, (lib_u32)instruction_state.data.cimm, 16u, 16u), 2));
+        CPU_TRACE_CHECK_RETURN(_e_call_near(context, x86_core_base_cpu_control_relative(cpu_state.data.ip, (lib_u32)instruction_state.data.cimm, 16u, 16u), 2));
     }
 }
 static void JMP_REL32(x86_core_cpu_execution_context *context)
@@ -11755,7 +11755,7 @@ static void PREFIX_LOCK(x86_core_cpu_execution_context *context)
         case 0xfe:
             CPU_TRACE_CHECK_RETURN(_s_read_cs(context, ceip,
                 X86_CPU_REFERENCE_OF(modrm), 1));
-            if (x86_decode_reg(modrm) <= 1u)
+            if (x86_core_base_cpu_decode_reg(modrm) <= 1u)
                 instruction_state.data.flagLock = LIB_TRUE;
             else
                 CPU_TRACE_CHECK_RETURN(_SetExcept_UD(0));
@@ -11764,7 +11764,7 @@ static void PREFIX_LOCK(x86_core_cpu_execution_context *context)
         case 0x81:
         case 0x83:
             CPU_TRACE_CHECK_RETURN(_s_read_cs(context, ceip, X86_CPU_REFERENCE_OF(modrm), 1));
-            if (x86_decode_reg(modrm) != 7)
+            if (x86_core_base_cpu_decode_reg(modrm) != 7)
                 instruction_state.data.flagLock = LIB_TRUE;
             else
             {
@@ -11787,7 +11787,7 @@ static void PREFIX_LOCK(x86_core_cpu_execution_context *context)
             case 0xba:
                 CPU_TRACE_CHECK_RETURN(_s_read_cs(context, ceip + 1u,
                     X86_CPU_REFERENCE_OF(modrm), 1));
-                if (x86_decode_reg(modrm) >= 5u)
+                if (x86_core_base_cpu_decode_reg(modrm) >= 5u)
                     instruction_state.data.flagLock = LIB_TRUE;
                 else
                     CPU_TRACE_CHECK_RETURN(_SetExcept_UD(0));
@@ -11801,7 +11801,7 @@ static void PREFIX_LOCK(x86_core_cpu_execution_context *context)
         case 0xf7:
             CPU_TRACE_CHECK_RETURN(_s_read_cs(context, ceip,
                 X86_CPU_REFERENCE_OF(modrm), 1));
-            if (x86_decode_reg(modrm) == 2u || x86_decode_reg(modrm) == 3u)
+            if (x86_core_base_cpu_decode_reg(modrm) == 2u || x86_core_base_cpu_decode_reg(modrm) == 3u)
                 instruction_state.data.flagLock = LIB_TRUE;
             else
                 CPU_TRACE_CHECK_RETURN(_SetExcept_UD(0));
@@ -11809,7 +11809,7 @@ static void PREFIX_LOCK(x86_core_cpu_execution_context *context)
         case 0xff:
             CPU_TRACE_CHECK_RETURN(_s_read_cs(context, ceip,
                 X86_CPU_REFERENCE_OF(modrm), 1));
-            if (x86_decode_reg(modrm) <= 1u)
+            if (x86_core_base_cpu_decode_reg(modrm) <= 1u)
                 instruction_state.data.flagLock = LIB_TRUE;
             else
                 CPU_TRACE_CHECK_RETURN(_SetExcept_UD(0));
@@ -12143,7 +12143,7 @@ static void INS_FF(x86_core_cpu_execution_context *context)
     {
         _adv;
         CPU_TRACE_CHECK_RETURN(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(modrm), 1));
-        switch (x86_decode_reg(modrm))
+        switch (x86_core_base_cpu_decode_reg(modrm))
         {
         case 0: /* INC_RM32 */
             CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, _GetOperandSize));
@@ -12222,7 +12222,7 @@ static void INS_FF(x86_core_cpu_execution_context *context)
     {
         _adv;
         CPU_TRACE_CHECK_RETURN(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(modrm), 1));
-        switch (x86_decode_reg(modrm))
+        switch (x86_core_base_cpu_decode_reg(modrm))
         {
         case 0: /* INC_RM16 */
             CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 2));
@@ -12454,8 +12454,8 @@ static void _d_bit_rmimm(x86_core_cpu_execution_context *context, lib_u8 regbyte
     const lib_u32 index = (lib_u32)(regbyte ? instruction_state.data.cr :
         instruction_state.data.cimm);
     if (instruction_state.data.flagMem && regbyte)
-        instruction_state.data.mrm.offset += x86_address_bit_delta(index, bits);
-    CPU_TRACE_CHECK_RETURN(instruction_state.data.cimm = x86_address_bit_mask(index, bits));
+        instruction_state.data.mrm.offset += x86_core_base_cpu_address_bit_delta(index, bits);
+    CPU_TRACE_CHECK_RETURN(instruction_state.data.cimm = x86_core_base_cpu_address_bit_mask(index, bits));
     /* Bit-string displacement is part of EA formation, not operand-span wrap. */
     if (instruction_state.data.flagMem && _GetAddressSize == 2)
         instruction_state.data.mrm.offset =
@@ -12473,38 +12473,38 @@ static void _a_bscc(x86_core_cpu_execution_context *context, lib_u64 csrc, lib_u
         _SetEFLAGS_ZF;
     } else {
         _ClrEFLAGS_ZF;
-        instruction_state.data.result = x86_alu_scan(value, forward);
+        instruction_state.data.result = x86_core_base_cpu_alu_scan(value, forward);
     }
 }
 
 static void _alu_bit_operand(x86_core_cpu_execution_context *context, lib_u64 dest,
-    lib_u32 mask, lib_u8 bit, x86_alu_bit_action action)
+    lib_u32 mask, lib_u8 bit, x86_core_base_cpu_alu_bit_action action)
 {
     if (bit != 16u && bit != 32u) CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
-    const lib_u32 value = (lib_u32)dest & x86_alu_mask(bit);
+    const lib_u32 value = (lib_u32)dest & x86_core_base_cpu_alu_mask(bit);
     instruction_state.data.opr1 = value;
     instruction_state.data.opr2 = mask;
-    _alu_commit(context, x86_alu_bit(value, mask, action), X86_ALU_CF);
+    _alu_commit(context, x86_core_base_cpu_alu_bit(value, mask, action), X86_CORE_BASE_CPU_ALU_CF);
 }
 
 static void _a_bt(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u32 mask, lib_u8 bit)
 {
-    _alu_bit_operand(context, dest, mask, bit, X86_ALU_TEST_BIT);
+    _alu_bit_operand(context, dest, mask, bit, X86_CORE_BASE_CPU_ALU_TEST_BIT);
 }
 
 static void _a_btc(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u32 mask, lib_u8 bit)
 {
-    _alu_bit_operand(context, dest, mask, bit, X86_ALU_COMPLEMENT_BIT);
+    _alu_bit_operand(context, dest, mask, bit, X86_CORE_BASE_CPU_ALU_COMPLEMENT_BIT);
 }
 
 static void _a_btr(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u32 mask, lib_u8 bit)
 {
-    _alu_bit_operand(context, dest, mask, bit, X86_ALU_RESET_BIT);
+    _alu_bit_operand(context, dest, mask, bit, X86_CORE_BASE_CPU_ALU_RESET_BIT);
 }
 
 static void _a_bts(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u32 mask, lib_u8 bit)
 {
-    _alu_bit_operand(context, dest, mask, bit, X86_ALU_SET_BIT);
+    _alu_bit_operand(context, dest, mask, bit, X86_CORE_BASE_CPU_ALU_SET_BIT);
 }
 
 static void _double_shift(x86_core_cpu_execution_context *context, lib_u64 dest,
@@ -12513,18 +12513,18 @@ static void _double_shift(x86_core_cpu_execution_context *context, lib_u64 dest,
     count &= 31u;
     if (!count) return;
     if (bit != 16u && bit != 32u) CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
-    const lib_u32 a = (lib_u32)dest & x86_alu_mask(bit);
-    const lib_u32 b = (lib_u32)src & x86_alu_mask(bit);
+    const lib_u32 a = (lib_u32)dest & x86_core_base_cpu_alu_mask(bit);
+    const lib_u32 b = (lib_u32)src & x86_core_base_cpu_alu_mask(bit);
     instruction_state.data.bit = bit;
     instruction_state.data.opr1 = a;
     instruction_state.data.opr2 = b;
-    if (count >= bit) instruction_state.data.udf |= X86_ALU_ALL;
+    if (count >= bit) instruction_state.data.udf |= X86_CORE_BASE_CPU_ALU_ALL;
     if (count > bit) {
         instruction_state.data.result = a;
         return;
     }
-    _shift_commit(context, x86_alu_double_shift(a, b, bit, count, right),
-        count, X86_ALU_CF | X86_ALU_SZP);
+    _shift_commit(context, x86_core_base_cpu_alu_double_shift(a, b, bit, count, right),
+        count, X86_CORE_BASE_CPU_ALU_CF | X86_CORE_BASE_CPU_ALU_SZP);
     instruction_state.data.udf |= VCPU_EFLAGS_AF;
 }
 
@@ -12556,7 +12556,7 @@ static void INS_0F_00(x86_core_cpu_execution_context *context)
     if (_IsProtected)
     {
         CPU_TRACE_CHECK_RETURN(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(modrm), 1));
-        switch (x86_decode_reg(modrm))
+        switch (x86_core_base_cpu_decode_reg(modrm))
         {
         case 0: /* SLDT_RM16 */
             CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 2));
@@ -12661,7 +12661,7 @@ static void INS_0F_01(x86_core_cpu_execution_context *context)
     lib_u32 base;
     _adv;
     CPU_TRACE_CHECK_RETURN(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(modrm), 1));
-    switch (x86_decode_reg(modrm))
+    switch (x86_core_base_cpu_decode_reg(modrm))
     {
     case 0: /* SGDT_M32_16 */
         CPU_TRACE_CHECK_RETURN(_d_modrm_table_memory(context, modrm));
@@ -12730,7 +12730,7 @@ static void INS_0F_01(x86_core_cpu_execution_context *context)
         break;
     case 7: /* INVLPG_M */
         if (context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX ||
-            x86_decode_mod(modrm) == 3u)
+            x86_core_base_cpu_decode_mod(modrm) == 3u)
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
         if (_GetCPL)
             CPU_TRACE_CHECK_RETURN(_SetExcept_GP(0));
@@ -13210,7 +13210,7 @@ static void BSWAP_R32(x86_core_cpu_execution_context *context)
     case 7: reg = &cpu_state.data.edi; break;
     default: CPU_TRACE_IMPOSSIBLE_RETURN; break;
     }
-    value = x86_data_swap32(*reg);
+    value = x86_core_base_cpu_data_swap32(*reg);
     CPU_TRACE_CHECK_RETURN(_kma_write_ref(context, (lib_uptr)reg,
         X86_CPU_REFERENCE_OF(value), sizeof(value)));
 }
@@ -13887,7 +13887,7 @@ static void MOVZX_R32_RM8(x86_core_cpu_execution_context *context)
     _adv;
     CPU_TRACE_CHECK_RETURN(_d_modrm(context, _GetOperandSize, 1));
     CPU_TRACE_CHECK_RETURN(_m_read_rm(context, 1));
-    instruction_state.data.crm = x86_data_field(instruction_state.data.crm, 0u, 8u);
+    instruction_state.data.crm = x86_core_base_cpu_data_field(instruction_state.data.crm, 0u, 8u);
     CPU_TRACE_CHECK_RETURN(_kma_write_ref(context, instruction_state.data.rr, X86_CPU_REFERENCE_OF(instruction_state.data.crm), _GetOperandSize));
 }
 static void MOVZX_R32_RM16(x86_core_cpu_execution_context *context)
@@ -13895,7 +13895,7 @@ static void MOVZX_R32_RM16(x86_core_cpu_execution_context *context)
     _adv;
     CPU_TRACE_CHECK_RETURN(_d_modrm(context, _GetOperandSize, 2));
     CPU_TRACE_CHECK_RETURN(_m_read_rm(context, 2));
-    instruction_state.data.crm = x86_data_field(instruction_state.data.crm, 0u, 16u);
+    instruction_state.data.crm = x86_core_base_cpu_data_field(instruction_state.data.crm, 0u, 16u);
     CPU_TRACE_CHECK_RETURN(_kma_write_ref(context, instruction_state.data.rr, X86_CPU_REFERENCE_OF(instruction_state.data.crm), _GetOperandSize));
 }
 static void INS_0F_BA(x86_core_cpu_execution_context *context)
@@ -13977,7 +13977,7 @@ static void MOVSX_R32_RM8(x86_core_cpu_execution_context *context)
     _adv;
     CPU_TRACE_CHECK_RETURN(_d_modrm(context, _GetOperandSize, 1));
     CPU_TRACE_CHECK_RETURN(_m_read_rm(context, 1));
-    instruction_state.data.crm = x86_data_signed(instruction_state.data.crm, 8u);
+    instruction_state.data.crm = x86_core_base_cpu_data_signed(instruction_state.data.crm, 8u);
     CPU_TRACE_CHECK_RETURN(_kma_write_ref(context, instruction_state.data.rr, X86_CPU_REFERENCE_OF(instruction_state.data.crm), _GetOperandSize));
 }
 static void MOVSX_R32_RM16(x86_core_cpu_execution_context *context)
@@ -13985,7 +13985,7 @@ static void MOVSX_R32_RM16(x86_core_cpu_execution_context *context)
     _adv;
     CPU_TRACE_CHECK_RETURN(_d_modrm(context, _GetOperandSize, 2));
     CPU_TRACE_CHECK_RETURN(_m_read_rm(context, 2));
-    instruction_state.data.crm = x86_data_signed(instruction_state.data.crm, 16u);
+    instruction_state.data.crm = x86_core_base_cpu_data_signed(instruction_state.data.crm, 16u);
     CPU_TRACE_CHECK_RETURN(_kma_write_ref(context, instruction_state.data.rr, X86_CPU_REFERENCE_OF(instruction_state.data.crm), _GetOperandSize));
 }
 
@@ -14003,7 +14003,7 @@ static void ExecPrefetch(x86_core_cpu_execution_context *context, lib_u8 availab
 {
     if (available == 0u) {
         lib_u8 prefetch_bytes = context->prefetch_capacity;
-        lib_u32 page_bytes = _GetPageSize - x86_address_offset(instruction_state.data.linear);
+        lib_u32 page_bytes = _GetPageSize - x86_core_base_cpu_address_offset(instruction_state.data.linear);
 
         x86_core_cpu_execution_invalidate_prefetch(context);
         if (prefetch_bytes > page_bytes) prefetch_bytes = (lib_u8)page_bytes;
@@ -15318,7 +15318,7 @@ static void ExecIns(x86_core_cpu_execution_context *context)
                 break;
             }
             if (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
-                (_kdf_is_nec_escape(context->cpu_profile, opcode) || x86_decode_modrm_present(opcode, LIB_FALSE))) {
+                (_kdf_is_nec_escape(context->cpu_profile, opcode) || x86_core_base_cpu_decode_modrm_present(opcode, LIB_FALSE))) {
                 lib_u8 modrm;
                 _s_read_cs(context,
                     cpu_state.data.eip + 1u, X86_CPU_REFERENCE_OF(modrm), 1);

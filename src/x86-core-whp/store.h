@@ -34,7 +34,7 @@ typedef struct whp_origin {
 /* Only syntax survives a VP entry. Never retain a fetched operand. */
 typedef struct whp_layout {
     lib_u64 bytes;
-    x86_decode_instruction shape;
+    x86_core_base_cpu_decode_instruction shape;
     lib_bool real;
 } whp_layout;
 

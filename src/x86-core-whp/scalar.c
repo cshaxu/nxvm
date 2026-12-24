@@ -7,7 +7,7 @@
 
 lib_u32 whp_scalar_field(lib_u32 value, lib_bool high, lib_u8 bytes)
 {
-    return x86_data_field(value, high ? 8u : 0u, bytes * 8u);
+    return x86_core_base_cpu_data_field(value, high ? 8u : 0u, bytes * 8u);
 }
 
 static lib_u32 read_reg(const WHV_REGISTER_VALUE *v, lib_u8 reg, lib_u8 bytes)
@@ -20,14 +20,14 @@ void whp_scalar_write(WHV_REGISTER_VALUE *v, lib_u8 reg, lib_u8 bytes, lib_u32 v
 {
     const lib_bool high = bytes == 1u && reg >= 4u;
     const lib_u8 index = high ? reg - 4u : reg;
-    const lib_u32 mask = x86_alu_mask(bytes * 8u);
+    const lib_u32 mask = x86_core_base_cpu_alu_mask(bytes * 8u);
     const lib_u8 shift = high ? 8u : 0u;
     v[index].Reg64 = (v[index].Reg32 & ~(mask << shift)) | ((value & mask) << shift);
 }
 
 static lib_u32 component(const WHV_REGISTER_VALUE *v, lib_u8 code)
 {
-    return code == X86_DECODE_NONE ? 0u : v[code].Reg32;
+    return code == X86_CORE_BASE_CPU_DECODE_NONE ? 0u : v[code].Reg32;
 }
 
 static lib_u32 calculate(WHV_REGISTER_VALUE *v, lib_u8 operation,
@@ -35,15 +35,15 @@ static lib_u32 calculate(WHV_REGISTER_VALUE *v, lib_u8 operation,
 {
     const lib_u8 bits = bytes * 8u;
     const lib_u32 carry = operation == 2u || operation == 3u ? v[FLAGS].Reg32 & 1u : 0u;
-    x86_alu_result result;
+    x86_core_base_cpu_alu_result result;
     switch (operation) {
-    case 1u: result = x86_alu_or(a, source, bits); break;
+    case 1u: result = x86_core_base_cpu_alu_or(a, source, bits); break;
     case 4u:
-    case 8u: result = x86_alu_and(a, source, bits); break;
-    case 6u: result = x86_alu_xor(a, source, bits); break;
-    default: result = x86_alu_arithmetic(a, source, carry, bits, operation >= 3u); break;
+    case 8u: result = x86_core_base_cpu_alu_and(a, source, bits); break;
+    case 6u: result = x86_core_base_cpu_alu_xor(a, source, bits); break;
+    default: result = x86_core_base_cpu_alu_arithmetic(a, source, carry, bits, operation >= 3u); break;
     }
-    v[FLAGS].Reg64 = (v[FLAGS].Reg32 & ~X86_ALU_ALL) | result.flags;
+    v[FLAGS].Reg64 = (v[FLAGS].Reg32 & ~X86_CORE_BASE_CPU_ALU_ALL) | result.flags;
     return result.value;
 }
 
@@ -54,7 +54,7 @@ static void arithmetic(WHV_REGISTER_VALUE *v, lib_u8 operation,
     if (operation < 7u) whp_scalar_write(v, reg, bytes, value);
 }
 
-typedef x86_decode_instruction instruction;
+typedef x86_core_base_cpu_decode_instruction instruction;
 
 static lib_u32 literal(const lib_u8 *code, lib_u8 size)
 {
@@ -77,13 +77,13 @@ static lib_bool wide_op(WHV_REGISTER_VALUE *v, lib_u8 field, lib_u8 bytes, lib_u
     const lib_u32 low = read_reg(v, 0u, bytes);
     const lib_bool sign = (field & 1u) != 0u;
     if (field < 6u) {
-        const x86_alu_product product = x86_alu_multiply(low, source, bits, sign);
-        flags(v, X86_ALU_CF | X86_ALU_OF, product.overflow ? X86_ALU_CF | X86_ALU_OF : 0u);
+        const x86_core_base_cpu_alu_product product = x86_core_base_cpu_alu_multiply(low, source, bits, sign);
+        flags(v, X86_CORE_BASE_CPU_ALU_CF | X86_CORE_BASE_CPU_ALU_OF, product.overflow ? X86_CORE_BASE_CPU_ALU_CF | X86_CORE_BASE_CPU_ALU_OF : 0u);
         whp_scalar_write(v, 0u, bytes, (lib_u32)product.value);
         whp_scalar_write(v, high, bytes, (lib_u32)(product.value >> bits));
     } else {
         const lib_u64 dividend = ((lib_u64)read_reg(v, high, bytes) << bits) | low;
-        const x86_alu_division result = x86_alu_divide(dividend, source, bits, sign);
+        const x86_core_base_cpu_alu_division result = x86_core_base_cpu_alu_divide(dividend, source, bits, sign);
         if (!result.valid) return LIB_FALSE;
         whp_scalar_write(v, 0u, bytes, result.quotient);
         whp_scalar_write(v, high, bytes, result.remainder);
@@ -101,12 +101,12 @@ static lib_bool shift(WHV_REGISTER_VALUE *v, lib_u8 field, lib_u8 reg, lib_u8 by
     if (count >= bits && field >= 4u && !(v[CR0].Reg32 & 1u)) return LIB_FALSE;
     /* Counts at or above the width use the shared deterministic
      * policy for architecturally undefined carry and overflow. */
-    const x86_alu_direction direction = field == 4u ? X86_ALU_LEFT :
-        field == 5u ? X86_ALU_RIGHT : X86_ALU_ARITHMETIC;
-    const x86_alu_result out = field < 4u ?
-        x86_alu_rotate(value, bits, count, field & 1u, field >= 2u, v[FLAGS].Reg32 & 1u) :
-        x86_alu_shift(value, bits, count, direction);
-    flags(v, field < 4u ? X86_ALU_CF | X86_ALU_OF : X86_ALU_ALL, out.flags);
+    const x86_core_base_cpu_alu_direction direction = field == 4u ? X86_CORE_BASE_CPU_ALU_LEFT :
+        field == 5u ? X86_CORE_BASE_CPU_ALU_RIGHT : X86_CORE_BASE_CPU_ALU_ARITHMETIC;
+    const x86_core_base_cpu_alu_result out = field < 4u ?
+        x86_core_base_cpu_alu_rotate(value, bits, count, field & 1u, field >= 2u, v[FLAGS].Reg32 & 1u) :
+        x86_core_base_cpu_alu_shift(value, bits, count, direction);
+    flags(v, field < 4u ? X86_CORE_BASE_CPU_ALU_CF | X86_CORE_BASE_CPU_ALU_OF : X86_CORE_BASE_CPU_ALU_ALL, out.flags);
     whp_scalar_write(v, reg, bytes, out.value);
     return LIB_TRUE;
 }
@@ -125,17 +125,17 @@ static lib_bool reg_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u8 field,
         return LIB_TRUE;
     case 0xf6u: case 0xf7u:
         if (field >= 4u) return wide_op(v, field, bytes, value);
-        if (field == 2u) whp_scalar_write(v, rm, bytes, x86_alu_not(value, bits));
+        if (field == 2u) whp_scalar_write(v, rm, bytes, x86_core_base_cpu_alu_not(value, bits));
         else if (!field) arithmetic(v, 8u, rm, bytes, imm);
         else if (field == 3u) {
-            const x86_alu_result neg = x86_alu_arithmetic(0u, value, 0u, bits, LIB_TRUE);
-            flags(v, X86_ALU_ALL, neg.flags);
+            const x86_core_base_cpu_alu_result neg = x86_core_base_cpu_alu_arithmetic(0u, value, 0u, bits, LIB_TRUE);
+            flags(v, X86_CORE_BASE_CPU_ALU_ALL, neg.flags);
             whp_scalar_write(v, rm, bytes, neg.value);
         } else return LIB_FALSE;
         return LIB_TRUE;
     default:
         if (op >= 0x40u || (op & 7u) > 3u) return LIB_FALSE;
-        arithmetic(v, x86_decode_reg(op), op & 2u ? field : rm, bytes,
+        arithmetic(v, x86_core_base_cpu_decode_reg(op), op & 2u ? field : rm, bytes,
             read_reg(v, op & 2u ? rm : field, bytes));
         return LIB_TRUE;
     }
@@ -144,30 +144,30 @@ static lib_bool reg_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u8 field,
 static void signed_product(WHV_REGISTER_VALUE *v, lib_u8 reg, lib_u8 bytes,
     lib_u32 left, lib_u32 right)
 {
-    const x86_alu_product product = x86_alu_multiply(left, right, bytes * 8u, LIB_TRUE);
-    flags(v, X86_ALU_CF | X86_ALU_OF, product.overflow ? X86_ALU_CF | X86_ALU_OF : 0u);
+    const x86_core_base_cpu_alu_product product = x86_core_base_cpu_alu_multiply(left, right, bytes * 8u, LIB_TRUE);
+    flags(v, X86_CORE_BASE_CPU_ALU_CF | X86_CORE_BASE_CPU_ALU_OF, product.overflow ? X86_CORE_BASE_CPU_ALU_CF | X86_CORE_BASE_CPU_ALU_OF : 0u);
     whp_scalar_write(v, reg, bytes, (lib_u32)product.value);
 }
 
 static lib_bool extended_reg(WHV_REGISTER_VALUE *v, const instruction *d, lib_u32 imm)
 {
     const lib_u8 op = d->opcode, bytes = d->wide, bits = bytes * 8u;
-    const lib_u8 rm = x86_decode_rm(d->operand.modrm), reg = x86_decode_reg(d->operand.modrm);
+    const lib_u8 rm = x86_core_base_cpu_decode_rm(d->operand.modrm), reg = x86_core_base_cpu_decode_reg(d->operand.modrm);
     const lib_u32 value = read_reg(v, rm, bytes);
     if ((op & 0xf0u) == 0x90u) {
-        whp_scalar_write(v, rm, 1u, x86_control_condition(v[FLAGS].Reg32, op));
+        whp_scalar_write(v, rm, 1u, x86_core_base_cpu_control_condition(v[FLAGS].Reg32, op));
     } else if (op >= 0xc8u && op <= 0xcfu && bytes == 4u) {
-        v[op & 7u].Reg64 = x86_data_swap32(v[op & 7u].Reg32);
+        v[op & 7u].Reg64 = x86_core_base_cpu_data_swap32(v[op & 7u].Reg32);
     } else if (op == 0xbcu || op == 0xbdu) {
-        flags(v, X86_ALU_ZF, value ? 0u : X86_ALU_ZF);
-        if (value) whp_scalar_write(v, reg, bytes, x86_alu_scan(value, op == 0xbcu));
+        flags(v, X86_CORE_BASE_CPU_ALU_ZF, value ? 0u : X86_CORE_BASE_CPU_ALU_ZF);
+        if (value) whp_scalar_write(v, reg, bytes, x86_core_base_cpu_alu_scan(value, op == 0xbcu));
     } else if ((op & 0xf6u) == 0xa4u) {
         const lib_u8 count = (op & 1u ? v[1].Reg8 : imm) & 31u;
         if (!count) return LIB_TRUE;
         if (count >= bits) return LIB_FALSE;
-        const x86_alu_result out = x86_alu_double_shift(value, read_reg(v, reg, bytes),
+        const x86_core_base_cpu_alu_result out = x86_core_base_cpu_alu_double_shift(value, read_reg(v, reg, bytes),
             bits, count, (op & 8u) != 0u);
-        flags(v, X86_ALU_ALL, out.flags);
+        flags(v, X86_CORE_BASE_CPU_ALU_ALL, out.flags);
         whp_scalar_write(v, rm, bytes, out.value);
     } else if (op == 0xafu) {
         signed_product(v, reg, bytes, read_reg(v, reg, bytes), value);
@@ -182,14 +182,14 @@ static lib_bool implicit(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u8 wide)
     /* Grants require CPL 0 outside VM86. STI needs an IRQ shadow. */
     case 0xfau: v[FLAGS].Reg64 &= ~0x200ull; break;
     case 0x98u:
-        whp_scalar_write(v, 0u, wide, (lib_u32)x86_data_signed(v[0].Reg32, wide * 4u));
+        whp_scalar_write(v, 0u, wide, (lib_u32)x86_core_base_cpu_data_signed(v[0].Reg32, wide * 4u));
         break;
     case 0x99u:
-        whp_scalar_write(v, 2u, wide, x86_data_high_sign(v[0].Reg32, wide * 8u));
+        whp_scalar_write(v, 2u, wide, x86_core_base_cpu_data_high_sign(v[0].Reg32, wide * 8u));
         break;
-    case 0x9eu: v[FLAGS].Reg64 = x86_data_sahf(v[FLAGS].Reg32, (lib_u8)read_reg(v, 4u, 1u)); break;
-    case 0x9fu: whp_scalar_write(v, 4u, 1u, x86_data_lahf(v[FLAGS].Reg32)); break;
-    case 0xd6u: v[0].Reg8 = x86_data_salc(v[FLAGS].Reg32); break;
+    case 0x9eu: v[FLAGS].Reg64 = x86_core_base_cpu_data_sahf(v[FLAGS].Reg32, (lib_u8)read_reg(v, 4u, 1u)); break;
+    case 0x9fu: whp_scalar_write(v, 4u, 1u, x86_core_base_cpu_data_lahf(v[FLAGS].Reg32)); break;
+    case 0xd6u: v[0].Reg8 = x86_core_base_cpu_data_salc(v[FLAGS].Reg32); break;
     default: return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -227,12 +227,12 @@ lib_u32 whp_scalar_modify(WHV_REGISTER_VALUE *v, const whp_operand *op, lib_u32 
     if (op->action == OPERAND_ALU || op->action == OPERAND_LOCK_OR)
         return calculate(v, op->reg, value, op->bytes, op->value);
     if (op->action == OPERAND_STEP) {
-        const x86_alu_result step = x86_alu_step(value, op->bytes * 8u, op->value != 0u);
-        flags(v, X86_ALU_STEP, step.flags);
+        const x86_core_base_cpu_alu_result step = x86_core_base_cpu_alu_step(value, op->bytes * 8u, op->value != 0u);
+        flags(v, X86_CORE_BASE_CPU_ALU_STEP, step.flags);
         return step.value;
     }
-    const x86_alu_result bit = x86_alu_bit(value, op->mask, (x86_alu_bit_action)op->value);
-    flags(v, X86_ALU_CF, bit.flags);
+    const x86_core_base_cpu_alu_result bit = x86_core_base_cpu_alu_bit(value, op->mask, (x86_core_base_cpu_alu_bit_action)op->value);
+    flags(v, X86_CORE_BASE_CPU_ALU_CF, bit.flags);
     return bit.value;
 }
 
@@ -255,7 +255,7 @@ lib_bool whp_scalar_result(WHV_REGISTER_VALUE *v, whp_operand *op, lib_u32 value
         v[op->reg].Segment.Base = (lib_u16)value * 16u;
     } else if (op->action == OPERAND_ZERO_EXTEND || op->action == OPERAND_SIGN_EXTEND) {
         if (op->action == OPERAND_SIGN_EXTEND)
-            value = (lib_u32)x86_data_signed(value, op->bytes * 8u);
+            value = (lib_u32)x86_core_base_cpu_data_signed(value, op->bytes * 8u);
         whp_scalar_write(v, op->reg, op->result_bytes, value);
     } else if (op->action == OPERAND_BRANCH) v[IP].Reg64 = value;
     else if (op->action == OPERAND_REG_ALU)
@@ -265,9 +265,9 @@ lib_bool whp_scalar_result(WHV_REGISTER_VALUE *v, whp_operand *op, lib_u32 value
     else if (op->action == OPERAND_CMP_IMM)
         (void)calculate(v, 7u, value, op->bytes, op->value);
     else if (op->action == OPERAND_COMPARE) {
-        const x86_alu_result out = x86_alu_arithmetic(op->mask, value, 0u, op->bytes * 8u, LIB_TRUE);
-        flags(v, X86_ALU_ALL, out.flags);
-        if (op->repeat && x86_string_match(out.flags, op->repeat == 0xf3u))
+        const x86_core_base_cpu_alu_result out = x86_core_base_cpu_alu_arithmetic(op->mask, value, 0u, op->bytes * 8u, LIB_TRUE);
+        flags(v, X86_CORE_BASE_CPU_ALU_ALL, out.flags);
+        if (op->repeat && x86_core_base_cpu_string_match(out.flags, op->repeat == 0xf3u))
             v[IP].Reg64 = op->start;
     } else if (op->action == OPERAND_BIT) {
         (void)whp_scalar_modify(v, op, value);
@@ -278,20 +278,20 @@ lib_bool whp_scalar_result(WHV_REGISTER_VALUE *v, whp_operand *op, lib_u32 value
 static lib_bool bit_op(WHV_REGISTER_VALUE *v, const instruction *d,
     lib_u32 imm, lib_u32 *offset, whp_operand *out)
 {
-    const lib_u8 reg = x86_decode_reg(d->operand.modrm);
+    const lib_u8 reg = x86_core_base_cpu_decode_reg(d->operand.modrm);
     const lib_bool constant = d->opcode == 0xbau;
     if (constant && reg < 4u) return LIB_FALSE;
     const lib_u32 index = constant ? imm : read_reg(v, reg, d->wide);
     const lib_u8 action = constant ? reg & 3u : (d->opcode >> 3u) & 3u;
-    static const x86_alu_bit_action actions[] = {
-        X86_ALU_TEST_BIT, X86_ALU_SET_BIT, X86_ALU_RESET_BIT, X86_ALU_COMPLEMENT_BIT
+    static const x86_core_base_cpu_alu_bit_action actions[] = {
+        X86_CORE_BASE_CPU_ALU_TEST_BIT, X86_CORE_BASE_CPU_ALU_SET_BIT, X86_CORE_BASE_CPU_ALU_RESET_BIT, X86_CORE_BASE_CPU_ALU_COMPLEMENT_BIT
     };
     out->action = OPERAND_BIT;
     out->value = actions[action];
-    out->mask = x86_address_bit_mask(index, d->wide * 8u);
+    out->mask = x86_core_base_cpu_address_bit_mask(index, d->wide * 8u);
     out->write = action != 0u;
-    if (!constant) *offset = x86_address_add(*offset,
-        x86_address_bit_delta(index, d->wide * 8u), d->address * 8u);
+    if (!constant) *offset = x86_core_base_cpu_address_add(*offset,
+        x86_core_base_cpu_address_bit_delta(index, d->wide * 8u), d->address * 8u);
     return LIB_TRUE;
 }
 
@@ -299,12 +299,12 @@ static lib_bool operand_op(WHV_REGISTER_VALUE *v, const instruction *d, const li
     lib_u32 imm, whp_operand *out)
 {
     const lib_u8 op = d->opcode, m = d->operand.modrm;
-    const lib_u8 field = x86_decode_reg(m), rm = x86_decode_rm(m);
-    const lib_bool memory = x86_decode_mod(m) != 3u;
+    const lib_u8 field = x86_core_base_cpu_decode_reg(m), rm = x86_core_base_cpu_decode_rm(m);
+    const lib_bool memory = x86_core_base_cpu_decode_mod(m) != 3u;
     const lib_bool exchange_add = d->extended && (op & 0xfeu) == 0xc0u;
     const lib_u8 width = (d->extended && !exchange_add) || (op & 1u) ? d->wide : 1u;
-    const x86_decode_ea ea = d->operand.ea;
-    lib_u32 offset = x86_decode_offset(ea, component(v, ea.base), component(v, ea.index),
+    const x86_core_base_cpu_decode_ea ea = d->operand.ea;
+    lib_u32 offset = x86_core_base_cpu_decode_offset(ea, component(v, ea.base), component(v, ea.index),
         literal(code + d->displacement_at, ea.displacement), d->address);
     /* These instructions share register and ordinary RAM sources. A
      * speculative memory read must not acknowledge a device. */
@@ -364,7 +364,7 @@ static lib_bool operand_op(WHV_REGISTER_VALUE *v, const instruction *d, const li
             return LIB_TRUE;
         }
     } else if (op == 0x80u || op == 0x81u || op == 0x83u) {
-        if (op == 0x83u) imm = (lib_u32)x86_data_signed(imm, 8u) & x86_alu_mask(width * 8u);
+        if (op == 0x83u) imm = (lib_u32)x86_core_base_cpu_data_signed(imm, 8u) & x86_core_base_cpu_alu_mask(width * 8u);
         if (!memory) {
             arithmetic(v, field, rm, width, imm);
             return LIB_TRUE;
@@ -382,17 +382,17 @@ static lib_bool operand_op(WHV_REGISTER_VALUE *v, const instruction *d, const li
         out->action = OPERAND_REG_ALU;
         out->value = 8u;
     } else if (memory && op < 0x40u && (op & 6u) == 0u) {
-        out->reg = x86_decode_reg(op);
+        out->reg = x86_core_base_cpu_decode_reg(op);
         out->write = out->reg != 7u;
         out->action = out->write ? OPERAND_ALU : OPERAND_CMP_IMM;
         out->value = read_reg(v, field, width);
     } else if (memory && op < 0x40u && (op & 6u) == 2u) {
         out->action = OPERAND_REG_ALU;
         out->reg = field;
-        out->value = x86_decode_reg(op);
+        out->value = x86_core_base_cpu_decode_reg(op);
     } else if (!memory && (op == 0x69u || op == 0x6bu)) {
         signed_product(v, field, width, read_reg(v, rm, width),
-            op == 0x6bu ? (lib_u32)x86_data_signed(imm, 8u) : imm);
+            op == 0x6bu ? (lib_u32)x86_core_base_cpu_data_signed(imm, 8u) : imm);
         return LIB_TRUE;
     } else if (op == 0x8du && memory) {
         whp_scalar_write(v, field, width, offset);
@@ -446,19 +446,19 @@ static lib_bool string_op(WHV_REGISTER_VALUE *v, const instruction *d, lib_u32 s
     if (source) {
         const lib_u32 index = read_reg(v, 6u, d->address);
         if (!linear(v, d->segment, LIB_FALSE, index, bytes, &from)) return LIB_FALSE;
-        whp_scalar_write(v, 6u, d->address, x86_string_index(index, bytes, d->address * 8u, backward));
+        whp_scalar_write(v, 6u, d->address, x86_core_base_cpu_string_index(index, bytes, d->address * 8u, backward));
     }
     if (target) {
         const lib_u32 index = read_reg(v, 7u, d->address);
         if (!linear(v, 0x26u, LIB_FALSE, index, bytes, &out->address)) return LIB_FALSE;
-        whp_scalar_write(v, 7u, d->address, x86_string_index(index, bytes, d->address * 8u, backward));
+        whp_scalar_write(v, 7u, d->address, x86_core_base_cpu_string_index(index, bytes, d->address * 8u, backward));
     } else out->address = from;
     if (d->repeat) {
         const lib_u32 count = read_reg(v, 1u, d->address);
         if (!count) return LIB_FALSE;
-        const lib_u32 left = x86_string_remaining(count, d->address * 8u);
+        const lib_u32 left = x86_core_base_cpu_string_remaining(count, d->address * 8u);
         whp_scalar_write(v, 1u, d->address, left);
-        if (x86_string_repeat(left, LIB_TRUE)) {
+        if (x86_core_base_cpu_string_repeat(left, LIB_TRUE)) {
             if (compare) out->repeat = d->repeat;
             else v[IP].Reg64 = start;
         }
@@ -480,12 +480,12 @@ static lib_bool branch(WHV_REGISTER_VALUE *v, const instruction *d, lib_u32 delt
     if (d->wide != (real ? 2u : 4u)) return LIB_FALSE;
     lib_bool take;
     if (!d->extended && op >= 0xe0u && op <= 0xe3u) {
-        const x86_control_loop_result loop = x86_control_loop(v[1].Reg32,
+        const x86_core_base_cpu_control_loop_result loop = x86_core_base_cpu_control_loop(v[1].Reg32,
             d->address * 8u, v[FLAGS].Reg32, op);
         whp_scalar_write(v, 1u, d->address, loop.count);
         take = loop.taken;
-    } else take = op == 0xebu || op == 0xe9u || x86_control_condition(v[FLAGS].Reg32, op);
-    if (take) v[IP].Reg64 = x86_control_relative(v[IP].Reg32, delta,
+    } else take = op == 0xebu || op == 0xe9u || x86_core_base_cpu_control_condition(v[FLAGS].Reg32, op);
+    if (take) v[IP].Reg64 = x86_core_base_cpu_control_relative(v[IP].Reg32, delta,
         d->immediate * 8u, d->wide * 8u);
     return LIB_TRUE;
 }
@@ -515,9 +515,9 @@ static lib_bool stack_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u32 imm,
         out->write = LIB_TRUE;
         if (op == 0xe8u) {
             out->value = v[IP].Reg32;
-            v[IP].Reg64 = x86_control_relative(out->value, imm, width * 8u, width * 8u);
+            v[IP].Reg64 = x86_core_base_cpu_control_relative(out->value, imm, width * 8u, width * 8u);
         } else if (op == 0x9cu) out->value = v[FLAGS].Reg32 & ~0x30000u;
-        else if (op == 0x6au) out->value = (lib_u32)x86_data_signed(imm, 8u);
+        else if (op == 0x6au) out->value = (lib_u32)x86_core_base_cpu_data_signed(imm, 8u);
         else out->value = op == 0x68u ? imm : v[op & 7u].Reg32;
         out->address = v[4].Reg32 - width;
         if (real) v[4].Reg16 = (lib_u16)out->address;
@@ -550,13 +550,13 @@ static lib_bool primary(WHV_REGISTER_VALUE *v, const instruction *d, lib_u32 imm
     }
     if ((op & 0xf0u) == 0x40u) {
         const lib_u8 reg = op & 7u;
-        const x86_alu_result result = x86_alu_step(read_reg(v, reg, wide), wide * 8u, op >= 0x48u);
+        const x86_core_base_cpu_alu_result result = x86_core_base_cpu_alu_step(read_reg(v, reg, wide), wide * 8u, op >= 0x48u);
         whp_scalar_write(v, reg, wide, result.value);
-        flags(v, X86_ALU_STEP, result.flags);
+        flags(v, X86_CORE_BASE_CPU_ALU_STEP, result.flags);
     } else if ((op & 0xf0u) == 0xb0u)
         whp_scalar_write(v, op & 7u, op >= 0xb8u ? wide : 1u, imm);
     else if ((op & 0xc6u) == 4u || (op & 0xfeu) == 0xa8u)
-        arithmetic(v, op >= 0xa8u ? 8u : x86_decode_reg(op), 0u, bytes, imm);
+        arithmetic(v, op >= 0xa8u ? 8u : x86_core_base_cpu_decode_reg(op), 0u, bytes, imm);
     else if (stack_op(v, op, imm, wide, out))
         return LIB_TRUE;
     else return implicit(v, op, wide);
@@ -584,8 +584,8 @@ static const instruction *layout(whp_store *s, const lib_u8 *code, lib_u32 avail
             }
         }
     }
-    if (!x86_decode_head(d, code, available, !real, LIB_TRUE, LIB_FALSE, LIB_TRUE) ||
-        !x86_decode_body(d, code, available, LIB_FALSE, LIB_FALSE, LIB_FALSE, 0u))
+    if (!x86_core_base_cpu_decode_head(d, code, available, !real, LIB_TRUE, LIB_FALSE, LIB_TRUE) ||
+        !x86_core_base_cpu_decode_body(d, code, available, LIB_FALSE, LIB_FALSE, LIB_FALSE, 0u))
         return LIB_NULL;
     if (available >= sizeof(bytes) && d->length <= sizeof(bytes)) {
         *recent ^= 1u;

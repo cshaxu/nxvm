@@ -2723,12 +2723,12 @@ static lib_i32 x86_core_cpu_control_stack_short_branch_taken(
     opcode = context->cpu_profile == X86_CORE_CPU_PROFILE_V30 ?
         data->nec_opcode : data->opcodes[prefixes];
     if (opcode >= 0x70u && opcode <= 0x7fu) {
-        *out_taken = x86_control_condition(data->oldcpu.data.eflags, opcode);
+        *out_taken = x86_core_base_cpu_control_condition(data->oldcpu.data.eflags, opcode);
         return 1;
     }
     if (opcode < 0xe0u || opcode > 0xe3u) return 0;
     const lib_bool address32 = data->oldcpu.data.cs.seg.exec.defsize != data->prefix_addrsize;
-    *out_taken = x86_control_loop(data->oldcpu.data.ecx, address32 ? 32u : 16u,
+    *out_taken = x86_core_base_cpu_control_loop(data->oldcpu.data.ecx, address32 ? 32u : 16u,
         data->oldcpu.data.eflags, opcode).taken;
     return 1;
 }
@@ -2751,7 +2751,7 @@ lib_bool x86_core_cpu_timing_branch_taken(
         if (!x86_core_cpu_control_stack_short_branch_taken(data, context, opcode_index, &taken))
             return LIB_FALSE;
     } else if (opcode == 0x0fu && next >= 0x80u && next <= 0x8fu) {
-        taken = x86_control_condition(data->oldcpu.data.eflags, next);
+        taken = x86_core_base_cpu_control_condition(data->oldcpu.data.eflags, next);
     } else if (opcode == 0xe9u || opcode == 0xeau || opcode == 0xebu ||
         (opcode == 0xffu && extension >= 2u && extension <= 5u)) taken = LIB_TRUE;
     else return LIB_FALSE;
@@ -3484,7 +3484,7 @@ lib_i32 x86_core_cpu_80386_secondary_source_instruction_cost(
         lib_i32 taken;
 
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_JCC;
-        taken = x86_control_condition(data->oldcpu.data.eflags, secondary);
+        taken = x86_core_base_cpu_control_condition(data->oldcpu.data.eflags, secondary);
         if (!taken) {
             *out_ticks = X86_CORE_CPU_80386_JCC_NOT_TAKEN_TICKS;
             return 1;
@@ -4990,7 +4990,7 @@ lib_bool x86_core_cpu_80486_nominal_instruction_cost(
     } else if (opcode >= 0x70u && opcode <= 0x7fu) {
         lib_i32 taken;
 
-        taken = x86_control_condition(data->oldcpu.data.eflags, opcode);
+        taken = x86_core_base_cpu_control_condition(data->oldcpu.data.eflags, opcode);
         ticks = taken ? 3u : 1u;
     } else switch (opcode) {
     case 0x06u: case 0x0eu: case 0x16u: case 0x1eu:
@@ -5144,7 +5144,7 @@ lib_bool x86_core_cpu_80486_nominal_instruction_cost(
     case 0xe0u: case 0xe1u: case 0xe2u: case 0xe3u: {
         const lib_bool address32 = data->oldcpu.data.cs.seg.exec.defsize !=
             data->prefix_addrsize;
-        const lib_bool taken = x86_control_loop(data->oldcpu.data.ecx,
+        const lib_bool taken = x86_core_base_cpu_control_loop(data->oldcpu.data.ecx,
             address32 ? 32u : 16u, data->oldcpu.data.eflags, opcode).taken;
         if (opcode == 0xe3u) ticks = taken ? 8u : 5u;
         else ticks = taken ? (opcode == 0xe2u ? 7u : 9u) : 6u;
@@ -5208,7 +5208,7 @@ lib_bool x86_core_cpu_80486_nominal_instruction_cost(
         else if (secondary >= 0x80u && secondary <= 0x9fu) {
             lib_i32 taken;
 
-            taken = x86_control_condition(data->oldcpu.data.eflags, secondary);
+            taken = x86_core_base_cpu_control_condition(data->oldcpu.data.eflags, secondary);
             ticks = secondary < 0x90u ? (taken ? 3u : 1u) :
                 memory ? (taken ? 3u : 4u) : (taken ? 4u : 3u);
         }
