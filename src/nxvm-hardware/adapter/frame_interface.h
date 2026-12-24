@@ -1,0 +1,16 @@
+#ifndef NXVM_ADAPTER_FRAME_INTERFACE_H
+#define NXVM_ADAPTER_FRAME_INTERFACE_H
+#include "lib/types/scalar_interface.h"
+
+
+#include "kvm/base/window_frame_interface.h"
+#include "nxvm-hardware/chips/video/video_values_interface.h"
+
+/* Pure copied-snapshot conversion; the adapter supplies its presentation
+ * sequence. Failure preserves the destination. No capture or guest mutation. */
+lib_status nxvm_adapter_frame_from_display(
+    const x86_video_snapshot *source, lib_u64 sequence,
+    kvm_types_window_frame_storage *destination);
+
+lib_status nxvm_adapter_frame_validate_source(const x86_video_snapshot *source);
+#endif

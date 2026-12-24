@@ -5,7 +5,7 @@ const path = require('node:path');
 const { hash } = require('./publication.js');
 const { apps } = require('./layers.js');
 const packages = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'app-utils',
-    'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'x86-nxvm'];
+    'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'nxvm-hardware', 'nxvm-machine', 'nxvm-product'];
 const profiles = { xt: 'my5160', at: 'my5170', runos: 'runos' };
 
 function owner(id, name, labels) {
@@ -13,7 +13,7 @@ function owner(id, name, labels) {
     if (Object.hasOwn(profiles, key)) return profiles[key];
     if (packages.includes(key)) return key;
     if (name === 'repository.myob300-desktop-data') return 'myob300';
-    if (name === 'integration.x86-nxvm-board-contract-whp') return 'x86-nxvm';
+    if (name === 'integration.nxvm-machine-board-contract-whp') return 'nxvm-machine';
     if (name.startsWith('integration.')) return 'nxvm';
     if (labels.includes('nxvm-whp')) return 'nxvm';
     if (labels.includes('repository')) return 'repository';
@@ -54,9 +54,9 @@ const sources = new Set([
     'x86-core-base.src-manifest', 'x86-core-soft.source-manifest',
     'lib.linux-build-contract', 'lib.component-dag', 'kvm.naming',
     'emulator.test-boundaries', 'x86-debug.test-boundaries', 'ibmpc-product.test-boundaries',
-    'emulator.corpus', 'x86-debug.corpus', 'ibmpc-product.corpus', 'x86-nxvm.corpus', 'x86-core-soft.corpus',
+    'emulator.corpus', 'x86-debug.corpus', 'ibmpc-product.corpus', 'nxvm-machine.corpus', 'nxvm-product.corpus', 'nxvm-hardware.corpus', 'x86-core-soft.corpus',
     'x86-core-base.src-ownership', 'x86-core-base.test-ownership', 'x86-core-soft.test-ownership',
-    'x86-nxvm.test-ownership', 'x86-nxvm.app-test-support-boundary',
+    'nxvm-hardware.test-ownership', 'nxvm-hardware.app-test-support-boundary',
     'x86-core-soft.cpu/address-span-boundary', 'x86-core-soft.cpu/decode-admission-boundary',
     'x86-core-soft.cpu/host-arithmetic-boundary', 'x86-core-soft.cpu/stack-frame-boundary',
     'x86-core-soft.machine/chip-boundary'
@@ -77,10 +77,10 @@ const fixtureDirs = new Map([
 
 const workDirs = new Map([
     ['unit.nxvm-firmware-embedding', 'test/nxvm-firmware-embedding'],
-    ['x86-nxvm.cpu-bus-boundary-negative', 'cpu-bus-boundary-negative'],
+    ['nxvm-hardware.cpu-bus-boundary-negative', 'cpu-bus-boundary-negative'],
     ['unit.fdc-boundary-negative', 'fdc-boundary-negative'],
-    ['x86-nxvm.test-route-partition-negative', 'route-partition-probe'],
-    ['x86-nxvm.dependency-dag-negative', 'dependency-dag-negative']
+    ['nxvm-hardware.test-route-partition-negative', 'route-partition-probe'],
+    ['nxvm-hardware.dependency-dag-negative', 'dependency-dag-negative']
 ]);
 const probeDirs = new Map([
     ['ibmpc-product.corpus-negative', 'corpus-negative'],
@@ -88,7 +88,7 @@ const probeDirs = new Map([
     ['x86-core-soft.cpu/stack-frame-verifier-negative', 'stack-frame-negative'],
     ['emulator.verifier-negative', 'verifier-probe'],
     ['x86-debug.corpus-negative', 'corpus-negative'],
-    ['x86-nxvm.verifier-negative', 'verifier-probe'],
+    ['nxvm-hardware.verifier-negative', 'verifier-probe'],
     ['x86-core-soft.verifier-negative', 'verifier-probe']
 ]);
 

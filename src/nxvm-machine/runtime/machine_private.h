@@ -1,0 +1,69 @@
+#include "lib/types/scalar_interface.h"
+#ifndef NXVM_MACHINE_H
+#define NXVM_MACHINE_H
+
+#include "nxvm-machine/runtime/machine_interface.h"
+
+#include "nxvm-hardware/board-base/machine_board_interface.h"
+#include "nxvm-hardware/board-base/media_interface.h"
+#include "nxvm-hardware/board-base/display_interface.h"
+#include "lib/base/sync_interface.h"
+#include "nxvm-machine/runtime/control.h"
+#include "nxvm-machine/runtime/fault.h"
+#include "nxvm-machine/runtime/lifecycle.h"
+#include "nxvm-machine/runtime/debug.h"
+#include "nxvm-machine/media/fdd_interface.h"
+#include "nxvm-machine/media/hdd_interface.h"
+#include "emulator/machine/machine_interface.h"
+#include "nxvm-hardware/board-base/floppy_interface.h"
+
+struct nxvm_machine {
+    lib_bool active;
+    /* Non-owning composition link. */
+    emulator_machine *executor;
+    nxvm_board_plan *nxvm_board_plan;
+    nxvm_machine_construction construction;
+    x86_core_machine *x86_core_machine;
+    /* Borrowed from the sole Core attachment lifetime. */
+    nxvm_board_state *board;
+    nxvm_board_dma_request_binding fdc_dma_request;
+    t_fdd *floppy[NXVM_MACHINE_FLOPPY_SLOT_COUNT];
+    t_hdd *fixed_disk[NXVM_MACHINE_FIXED_DISK_SLOT_COUNT];
+    t_debug debug;
+    nxvm_board_media_registry *media_registry;
+    nxvm_board_display_provider_slot *display_provider;
+    emulator_machine_executor_callback executor_callback;
+    void *executor_callback_context;
+    x86_video_snapshot latest_snapshot;
+    lib_bool display_frame_pending;
+    lib_u64 display_generation;
+    lib_u64 display_snapshot_generation;
+    lib_bool display_snapshot_generation_valid;
+    lib_u64 last_display_publish_milliseconds;
+    x86_video_kind display_kind;
+    nxvm_machine_fault_outcome fault_outcome;
+    /* The bounded runner owns this single fact for the existing Common
+     * boolean driver result.  It distinguishes an abnormal executor unwind
+     * from an ordinary product stop without inventing a second Core fault. */
+    lib_bool runner_failed;
+    nxvm_machine_control_state control;
+    nxvm_machine_speed speed;
+    lib_u64 pacing_host_origin_units;
+    lib_u64 pacing_host_units_per_second;
+    lib_u64 pacing_core_origin_ticks;
+    lib_bool pacing_origin_valid;
+    char floppy_image_path[NXVM_MACHINE_FLOPPY_SLOT_COUNT][1024];
+    char fixed_disk_image_path[NXVM_MACHINE_FIXED_DISK_SLOT_COUNT][1024];
+};
+
+lib_status nxvm_machine_storage_initialize(nxvm_machine *machine);
+lib_status nxvm_machine_apply_cmos_seed(const nxvm_machine *session,
+    nxvm_board_plan_topology *topology);
+lib_status nxvm_machine_storage_finalize(nxvm_machine *machine);
+lib_status nxvm_machine_deliver_emulator_input(nxvm_machine *machine,
+    const kvm_types_input_event *event);
+lib_status nxvm_machine_copy_emulator_frame(nxvm_machine *machine,
+    kvm_types_window_frame_storage *frame, lib_bool *produced);
+lib_status nxvm_machine_set_emulator_media(nxvm_machine *machine, const char *path,
+    lib_storage_medium_mode mode);
+#endif

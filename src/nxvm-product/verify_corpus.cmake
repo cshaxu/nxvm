@@ -1,0 +1,5 @@
+if(NOT DEFINED CORPUS_ROOT)
+    set(CORPUS_ROOT "${CMAKE_CURRENT_LIST_DIR}")
+endif()
+set(NXVM_CHECK_PACKAGE nxvm-product)
+include("${CMAKE_CURRENT_LIST_DIR}/../nxvm-hardware/verify_corpus.cmake")

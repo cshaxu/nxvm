@@ -5,15 +5,17 @@
 // through the package graph.
 const consumers = {
     lib: ['kvm', 'x86-core-base'],
-    kvm: ['emulator', 'x86-nxvm'],
-    'app-utils': ['x86-nxvm', 'mynes', 'myraidenii'],
+    kvm: ['emulator', 'nxvm-hardware'],
+    'app-utils': ['nxvm-product', 'mynes', 'myraidenii'],
     emulator: ['app-utils', 'x86-debug', 'mynes', 'myraidenii'],
-    'x86-debug': ['ibmpc-product'],
-    'ibmpc-product': ['x86-nxvm'],
+    'x86-debug': ['ibmpc-product', 'nxvm-machine'],
+    'ibmpc-product': ['nxvm-product', 'runos'],
     'x86-core-base': ['x86-core-soft', 'x86-core-whp'],
-    'x86-core-soft': ['x86-nxvm', 'myraidenii'],
+    'x86-core-soft': ['nxvm-hardware', 'myraidenii'],
     'x86-core-whp': ['nxvm', 'myob300', 'mypc110', 'runos'],
-    'x86-nxvm': ['nxvm', 'my5160', 'my5170', 'myob300', 'mypc110', 'runos']
+    'nxvm-hardware': ['nxvm-machine', 'runos'],
+    'nxvm-machine': ['nxvm-product'],
+    'nxvm-product': ['nxvm', 'my5160', 'my5170', 'myob300', 'mypc110']
 };
 const apps = new Set(Object.values(consumers).flat().filter(k => !Object.hasOwn(consumers, k)));
 
@@ -71,15 +73,15 @@ const hardware = [
 
 function changes(files) {
     const paths = files.filter(file => !file.startsWith('docs/') &&
-        file !== 'src/x86-nxvm/MANIFEST.sha256');
+        file !== 'src/nxvm-hardware/MANIFEST.sha256');
     const apps = new Set();
     for (const path of paths) {
-        if (!path.startsWith('src/x86-nxvm/')) return selection(roots(files));
-        const match = hardware.find(([pattern]) => pattern.test(path.slice('src/x86-nxvm/'.length)));
+        if (!path.startsWith('src/nxvm-hardware/')) return selection(roots(files));
+        const match = hardware.find(([pattern]) => pattern.test(path.slice('src/nxvm-hardware/'.length)));
         if (!match) return selection(roots(files));
         for (const app of match[1]) apps.add(app);
     }
-    return apps.size ? { layers: ['x86-nxvm', ...apps] } : selection(roots(files));
+    return apps.size ? { layers: ['nxvm-hardware', ...apps] } : selection(roots(files));
 }
 
 const affected = files => changes(files).layers;

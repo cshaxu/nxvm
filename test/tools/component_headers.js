@@ -15,7 +15,9 @@ function owner(file) {
     case 'app-mynes':
     case 'app-myraidenii':
         return layer + '/' + (part === 'unit' ? sub : part);
-    case 'x86-nxvm':
+    case 'nxvm-machine':
+    case 'nxvm-product':
+    case 'nxvm-hardware':
         return layer + '/' + (part === 'chips' ? sub : part);
     case 'x86-core-soft':
     case 'kvm':
@@ -83,7 +85,7 @@ function verify(file, target) {
     if (!target.endsWith('_interface.h')) throw Error('private import');
     if (to === 'app-utils') {
         if (target === 'src/app-utils/ini_interface.h' &&
-            ['x86-nxvm/product', 'app-mynes/product', 'app-myraidenii/product'].includes(from)) return;
+            ['nxvm-product/composition', 'app-mynes/product', 'app-myraidenii/product'].includes(from)) return;
         if (target === 'src/app-utils/snapshot_interface.h' && from === 'app-mynes/product') return;
         throw Error('unauthorized utility');
     }
@@ -120,7 +122,7 @@ function check(files, file, source) {
         if (!target) {
             if (match[2] && !name.startsWith('.') && !/^(src|test|app-|lib|emulator|x86-)/.test(name)) continue;
             if (file === 'test/app-runos/integration/firmware/check.c' && name === 'memory_rom.h') continue;
-            if (/^test\/x86-nxvm\/board-base\/qualification\/machine_(8086|80186|80286|80386)_timing_manifest_runner\.c$/.test(file) &&
+            if (/^test\/nxvm-hardware\/board-base\/qualification\/machine_(8086|80186|80286|80386)_timing_manifest_runner\.c$/.test(file) &&
                 name === 'cpu_timing_manifest_metadata_catalog.inc') continue;
             throw Error('unknown include ' + name);
         }
@@ -149,15 +151,15 @@ for (const file of files) {
     }
 }
 
-assert.throws(() => verify('src/x86-nxvm/machine/fake.c',
+assert.throws(() => verify('src/nxvm-machine/runtime/fake.c',
     'src/x86-core-base/machine/runtime_interface.h'), /outside backend/);
 assert.throws(() => verify('src/x86-core-soft/machine/machine.h',
     'src/x86-core-base/machine/transaction_interface.h'), /outside backend/);
 
-verify('src/x86-nxvm/product/ini.c', 'src/app-utils/ini_interface.h');
-assert.throws(() => verify('src/x86-nxvm/machine/machine.c',
+verify('src/nxvm-product/composition/ini.c', 'src/app-utils/ini_interface.h');
+assert.throws(() => verify('src/nxvm-machine/runtime/machine.c',
     'src/app-utils/ini_interface.h'), /unauthorized utility/);
-assert.throws(() => verify('src/x86-nxvm/product/ini.c',
+assert.throws(() => verify('src/nxvm-product/composition/ini.c',
     'src/app-utils/snapshot_interface.h'), /unauthorized utility/);
 assert.throws(() => verify('src/ibmpc-product/command.c',
     'src/app-utils/ini_interface.h'), /unauthorized utility/);

@@ -25,7 +25,7 @@ async function readInput(file) {
 
 // Only these runtime test inputs have audited consumers. A rename,
 // new file, or anything outside this list still changes the build key.
-const leaf = /^test\/(?:tools\/(?:(?:owners|coverage|partial|impact|application|handoff|publication)\.js|verify_automation\.cmake)|(?:x86-core-(?:base|soft|whp)|x86-nxvm)\/MANIFEST\.sha256)$/;
+const leaf = /^test\/(?:tools\/(?:(?:owners|coverage|partial|impact|application|handoff|publication)\.js|verify_automation\.cmake)|(?:x86-core-(?:base|soft|whp)|nxvm-hardware|nxvm-machine|nxvm-product)\/MANIFEST\.sha256)$/;
 
 function testInputs(row, leaves) {
     if (row.owner === 'repository' || row.group === 'checks') {
