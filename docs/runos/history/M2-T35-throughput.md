@@ -997,3 +997,5 @@ Mount holders exited. Verified empty T35 slot after removing 14908010
 bytes. Retired settled publication duplicates only, preserving caches,
 receipts, journals and user media. Free space sampled 275.87 GiB after
 cleanup. S22 closes T35 with recorded challenge misses. No new T admitted.
+
+S23 reopens S22 at owner direction. The slower recovery command remains unexplained pending attribution.

@@ -144,9 +144,9 @@ continues with Vista installation pending separate admission.
 
 [T34 optical boot](../history/M2-T34-boot.md) closed.
 
-## M2 completed optical work
+## M2 active task
 
-T35 [guest optical throughput](../history/M2-T35-throughput.md) closed at S22. Vista loader 214.44 MiB/s. Keep the missed 500 MiB/s challenge and slower Vista recovery command visible.
+T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened at S23 after S22 for forensic timing and corrective work. Vista loader 214.44 MiB/s. Keep the missed 500 MiB/s challenge and slower Vista recovery command visible.
 
 ## Later work
 
