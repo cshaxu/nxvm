@@ -5,7 +5,7 @@
 
 typedef struct nxvm_hardware_test_firmware_vbe_adapter {
     lib_u32 selector, identity;
-    x86_svga chip;
+    nxvm_hardware_chips_svga_device chip;
 } nxvm_hardware_test_firmware_vbe_adapter;
 
 static lib_status nxvm_hardware_test_firmware_vbe_read_io(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *out)
@@ -13,7 +13,7 @@ static lib_status nxvm_hardware_test_firmware_vbe_read_io(void *owner, lib_u16 p
     nxvm_hardware_test_firmware_vbe_adapter *card = owner;
     (void)tick;
     if (port == 0xcf8) *out = card->selector;
-    else if (port == 0xc000) *out = x86_svga_read(&card->chip, 0);
+    else if (port == 0xc000) *out = nxvm_hardware_chips_svga_read(&card->chip, 0);
     else switch (card->selector) {
         case 0x80002800: *out = card->identity; break;
         case 0x80002804: *out = 3; break;
@@ -28,13 +28,13 @@ static lib_status nxvm_hardware_test_firmware_vbe_write_io(void *owner, lib_u16 
 {
     nxvm_hardware_test_firmware_vbe_adapter *card = owner;
     if (port == 0xcf8) card->selector = value;
-    if (port == 0xc000) x86_svga_write(&card->chip, 0, bytes, value);
+    if (port == 0xc000) nxvm_hardware_chips_svga_write(&card->chip, 0, bytes, value);
     return LIB_STATUS_OK;
 }
 
 static void nxvm_hardware_test_firmware_vbe_exercise(lib_u32 identity)
 {
-    static lib_u32 pixels[X86_SVGA_BYTES / 4];
+    static lib_u32 pixels[NXVM_HARDWARE_CHIPS_SVGA_BYTES / 4];
     nxvm_hardware_test_firmware_vbe_adapter card = {.identity = identity, .chip = {.pixels = pixels}};
     const x86_core_machine_executor_config config = {
         .memory_bytes = 0x200000u, .cpu_profile = X86_CORE_CPU_PROFILE_80386,
@@ -72,7 +72,7 @@ static void nxvm_hardware_test_firmware_vbe_exercise(lib_u32 identity)
     if (identity == 0x00101234) {
         lib_test_assert((vector >> 16) == 0xc000);
         lib_test_assert(x86_core_machine_memory_read(core, 0x500, &result, 2) == LIB_STATUS_OK && result == 0x4f);
-        lib_test_assert(x86_svga_read(&card.chip, 0) == (32u << 24 | 600u << 12 | 800u));
+        lib_test_assert(nxvm_hardware_chips_svga_read(&card.chip, 0) == (32u << 24 | 600u << 12 | 800u));
     } else lib_test_assert(!vector);
     lib_test_assert(x86_core_machine_destroy(core) == LIB_STATUS_OK);
 }

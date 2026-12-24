@@ -15,16 +15,16 @@ static lib_status receive_packet(void *context, const lib_u8 packet[3])
     return probe->result;
 }
 
-static lib_bool reply_is(x86_ps2_mouse *mouse, lib_u8 value,
+static lib_bool reply_is(nxvm_hardware_chips_ps2mouse_device *mouse, lib_u8 value,
     lib_u8 count, lib_u8 first, lib_u8 second, lib_u8 third, lib_u8 fourth)
 {
     const lib_u8 expected[] = { first, second, third, fourth };
-    x86_ps2_mouse_reply reply;
-    return x86_ps2_mouse_write(mouse, value, &reply) == LIB_STATUS_OK &&
+    nxvm_hardware_chips_ps2mouse_reply reply;
+    return nxvm_hardware_chips_ps2mouse_write(mouse, value, &reply) == LIB_STATUS_OK &&
         reply.count == count && lib_memory_compare(reply.bytes, expected, count) == 0;
 }
 
-static lib_bool commands(x86_ps2_mouse *mouse)
+static lib_bool commands(nxvm_hardware_chips_ps2mouse_device *mouse)
 {
     lib_u16 value;
     lib_bool failed = LIB_FALSE;
@@ -34,7 +34,7 @@ static lib_bool commands(x86_ps2_mouse *mouse)
         lib_u8 second = 0u;
         lib_u8 third = 0u;
         lib_u8 fourth = 0u;
-        x86_ps2_mouse_reset(mouse);
+        nxvm_hardware_chips_ps2mouse_reset(mouse);
         switch (value) {
         case 0xffu: count = 3u; second = 0xaau; break;
         case 0xf2u: count = 2u; break;
@@ -48,7 +48,7 @@ static lib_bool commands(x86_ps2_mouse *mouse)
         const lib_bool valid_rate = value == 10u || value == 20u ||
             value == 40u || value == 60u || value == 80u ||
             value == 100u || value == 200u;
-        x86_ps2_mouse_reset(mouse);
+        nxvm_hardware_chips_ps2mouse_reset(mouse);
         failed |= !reply_is(mouse, 0xf3u, 1u, 0xfau, 0u, 0u, 0u);
         failed |= !reply_is(mouse, (lib_u8)value, 1u,
             valid_rate ? 0xfau : 0xfeu, 0u, 0u, 0u);
@@ -64,7 +64,7 @@ static lib_bool commands(x86_ps2_mouse *mouse)
     return failed;
 }
 
-static lib_bool reports(x86_ps2_mouse *mouse)
+static lib_bool reports(nxvm_hardware_chips_ps2mouse_device *mouse)
 {
     static const struct {
         lib_i16 delta;
@@ -96,9 +96,9 @@ static lib_bool reports(x86_ps2_mouse *mouse)
                     (cases[x].overflow ? 0x40u : 0u) |
                     (cases[y].overflow ? 0x80u : 0u));
                 probe.calls = 0u;
-                x86_ps2_mouse_reset(mouse);
+                nxvm_hardware_chips_ps2mouse_reset(mouse);
                 failed |= !reply_is(mouse, 0xf4u, 1u, 0xfau, 0u, 0u, 0u);
-                failed |= x86_ps2_mouse_report(mouse, cases[x].delta,
+                failed |= nxvm_hardware_chips_ps2mouse_report(mouse, cases[x].delta,
                     cases[y].delta, (lib_u8)(buttons | 0xf8u), receive_packet,
                     &probe) != LIB_STATUS_OK;
                 if (cases[x].delta == 0 && cases[y].delta == 0 && buttons == 0u) {
@@ -115,52 +115,52 @@ static lib_bool reports(x86_ps2_mouse *mouse)
     return failed;
 }
 
-static lib_bool failure_and_reset(x86_ps2_mouse *mouse)
+static lib_bool failure_and_reset(nxvm_hardware_chips_ps2mouse_device *mouse)
 {
     packet_probe probe = { { 0u }, 0u, LIB_STATUS_INVALID_STATE };
-    x86_ps2_mouse_reply reply;
+    nxvm_hardware_chips_ps2mouse_reply reply;
     lib_bool failed = LIB_FALSE;
-    x86_ps2_mouse_reset(mouse);
-    failed |= x86_ps2_mouse_write(mouse, 0xf4u, LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT;
-    failed |= x86_ps2_mouse_report(mouse, 1, 1, 0u, receive_packet,
+    nxvm_hardware_chips_ps2mouse_reset(mouse);
+    failed |= nxvm_hardware_chips_ps2mouse_write(mouse, 0xf4u, LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT;
+    failed |= nxvm_hardware_chips_ps2mouse_report(mouse, 1, 1, 0u, receive_packet,
         &probe) != LIB_STATUS_INVALID_STATE || probe.calls != 0u;
     failed |= !reply_is(mouse, 0xf4u, 1u, 0xfau, 0u, 0u, 0u);
-    failed |= x86_ps2_mouse_report(mouse, 1, 1, 1u, receive_packet,
+    failed |= nxvm_hardware_chips_ps2mouse_report(mouse, 1, 1, 1u, receive_packet,
         &probe) != LIB_STATUS_INVALID_STATE || probe.calls != 1u;
     failed |= !reply_is(mouse, 0xe9u, 4u, 0xfau, 0x20u, 2u, 100u);
-    failed |= x86_ps2_mouse_report(mouse, 0, 0, 0u, receive_packet,
+    failed |= nxvm_hardware_chips_ps2mouse_report(mouse, 0, 0, 0u, receive_packet,
         &probe) != LIB_STATUS_OK || probe.calls != 1u;
     probe.result = LIB_STATUS_OK;
-    failed |= x86_ps2_mouse_report(mouse, 0, 0, 1u, receive_packet,
+    failed |= nxvm_hardware_chips_ps2mouse_report(mouse, 0, 0, 1u, receive_packet,
         &probe) != LIB_STATUS_OK || probe.calls != 2u;
-    failed |= x86_ps2_mouse_report(mouse, 0, 0, 1u, receive_packet,
+    failed |= nxvm_hardware_chips_ps2mouse_report(mouse, 0, 0, 1u, receive_packet,
         &probe) != LIB_STATUS_OK || probe.calls != 2u;
     failed |= !reply_is(mouse, 0xe9u, 4u, 0xfau, 0x21u, 2u, 100u);
     failed |= !reply_is(mouse, 0xf3u, 1u, 0xfau, 0u, 0u, 0u);
-    x86_ps2_mouse_reset(mouse);
+    nxvm_hardware_chips_ps2mouse_reset(mouse);
     failed |= !reply_is(mouse, 0xe9u, 4u, 0xfau, 0u, 2u, 100u);
     failed |= !reply_is(mouse, 0xe8u, 1u, 0xfau, 0u, 0u, 0u);
-    x86_ps2_mouse_reset(mouse);
+    nxvm_hardware_chips_ps2mouse_reset(mouse);
     failed |= !reply_is(mouse, 0xe9u, 4u, 0xfau, 0u, 2u, 100u);
-    failed |= x86_ps2_mouse_write(LIB_NULL, 0xf4u, &reply) != LIB_STATUS_INVALID_ARGUMENT;
-    failed |= x86_ps2_mouse_report(mouse, 0, 0, 0u, LIB_NULL, LIB_NULL) !=
+    failed |= nxvm_hardware_chips_ps2mouse_write(LIB_NULL, 0xf4u, &reply) != LIB_STATUS_INVALID_ARGUMENT;
+    failed |= nxvm_hardware_chips_ps2mouse_report(mouse, 0, 0, 0u, LIB_NULL, LIB_NULL) !=
         LIB_STATUS_INVALID_ARGUMENT;
-    failed |= x86_ps2_mouse_report(LIB_NULL, 0, 0, 0u, receive_packet, &probe) !=
+    failed |= nxvm_hardware_chips_ps2mouse_report(LIB_NULL, 0, 0, 0u, receive_packet, &probe) !=
         LIB_STATUS_INVALID_ARGUMENT;
     return failed;
 }
 
 int main(void)
 {
-    x86_ps2_mouse *mouse = LIB_NULL;
+    nxvm_hardware_chips_ps2mouse_device *mouse = LIB_NULL;
     lib_bool failed;
-    if (x86_ps2_mouse_create(LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT ||
-        x86_ps2_mouse_create(&mouse) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_chips_ps2mouse_create(LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT ||
+        nxvm_hardware_chips_ps2mouse_create(&mouse) != LIB_STATUS_OK) return 1;
     failed = commands(mouse);
     failed |= reports(mouse);
     failed |= failure_and_reset(mouse);
-    x86_ps2_mouse_destroy(mouse);
-    x86_ps2_mouse_reset(LIB_NULL);
-    x86_ps2_mouse_destroy(LIB_NULL);
+    nxvm_hardware_chips_ps2mouse_destroy(mouse);
+    nxvm_hardware_chips_ps2mouse_reset(LIB_NULL);
+    nxvm_hardware_chips_ps2mouse_destroy(LIB_NULL);
     return failed ? 1 : 0;
 }

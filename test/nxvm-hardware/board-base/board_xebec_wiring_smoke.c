@@ -251,7 +251,7 @@ lib_i32 main(void)
             nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
             for (index = 0u; index < sizeof(dcb); ++index)
                 nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, dcb[index]);
-            if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_PENDING_COMMAND ||
+            if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != NXVM_HARDWARE_CHIPS_HDC_XEBEC_PHASE_PENDING_COMMAND ||
                 nxvm_hardware_board_base_hdc_next_due_tick(board->hdc, &due_tick) != LIB_STATUS_OK ||
                 due_tick != nxvm_hardware_test_board_base_hdc_observe(board->hdc).elapsed_ticks + 250u ||
                 nxvm_hardware_board_base_hdc_irq_pending(board->hdc)) failed |= 0x80;
@@ -272,7 +272,7 @@ lib_i32 main(void)
                     nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, read_dcb[index]);
                 nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 if (dma_provider == LIB_NULL || dma_provider->read_device == LIB_NULL ||
-                    nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_DMA_READ ||
+                    nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != NXVM_HARDWARE_CHIPS_HDC_XEBEC_PHASE_DMA_READ ||
                     (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) == 0u)
                     failed |= 0x100;
                 if (failed) goto cleanup;
@@ -283,7 +283,7 @@ lib_i32 main(void)
                     LIB_STATUS_OK || dma_bytes[0] != 0u || dma_bytes[511] != 0xffu ||
                     dma_bytes[512] != 0xa5u || dma_bytes[1023] != 0xa5u))
                     failed |= 0x200;
-                if (!failed && (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_RESPONSE ||
+                if (!failed && (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != NXVM_HARDWARE_CHIPS_HDC_XEBEC_PHASE_RESPONSE ||
                     (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
                     nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 0u)) failed |= 0x400;
             }
@@ -293,7 +293,7 @@ lib_i32 main(void)
                     nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, read_dcb[index]);
                 nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 dma_provider->terminal_count(board->hdc, &(nxvm_hardware_board_base_latch){0});
-                if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_RESPONSE ||
+                if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != NXVM_HARDWARE_CHIPS_HDC_XEBEC_PHASE_RESPONSE ||
                     (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
                     nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 0x02u) failed |= 0x800;
             }
@@ -311,13 +311,13 @@ lib_i32 main(void)
                     nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, write_dcb[index]);
                 nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 if (dma_provider == LIB_NULL || dma_provider->write_device == LIB_NULL ||
-                    nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_DMA_WRITE ||
+                    nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != NXVM_HARDWARE_CHIPS_HDC_XEBEC_PHASE_DMA_WRITE ||
                     (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) == 0u)
                     failed |= 0x2000;
                 if (failed) goto cleanup;
                 nxvm_hardware_test_board_base_dma_transfers(board->shared_dma,
                     machine, machine, sizeof(dma_bytes), 1u);
-                if (!failed && (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_RESPONSE ||
+                if (!failed && (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != NXVM_HARDWARE_CHIPS_HDC_XEBEC_PHASE_RESPONSE ||
                     nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 0u ||
                     (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
                     media.bytes[0] != 0xffu || media.bytes[511] != 0u)) failed |= 0x4000;
@@ -358,7 +358,7 @@ lib_i32 main(void)
                 for (index = 0u; index < sizeof(read_dcb); ++index)
                     nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, read_dcb[index]);
                 nxvm_hardware_test_board_base_hdc_service(board->hdc);
-                if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_DMA_READ ||
+                if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != NXVM_HARDWARE_CHIPS_HDC_XEBEC_PHASE_DMA_READ ||
                     (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u) {
                     failed |= 0x20000;
                 }
@@ -458,7 +458,7 @@ lib_i32 main(void)
                 nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(initialize_dcb); ++index)
                     nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, initialize_dcb[index]);
-                if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_INITIALIZE) failed |= 0x40000;
+                if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != NXVM_HARDWARE_CHIPS_HDC_XEBEC_PHASE_INITIALIZE) failed |= 0x40000;
                 if (failed) goto cleanup;
                 for (index = 0u; index < sizeof(parameters); ++index)
                     nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, parameters[index]);
@@ -485,7 +485,7 @@ lib_i32 main(void)
                 nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0321u, 0u);
                 if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_dcb_count != 0u ||
                     nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_mask != 0u ||
-                    nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_IDLE) failed |= 0x100000;
+                    nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != NXVM_HARDWARE_CHIPS_HDC_XEBEC_PHASE_IDLE) failed |= 0x100000;
                 nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0323u, 2u);
                 nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(diagnostic); ++index)

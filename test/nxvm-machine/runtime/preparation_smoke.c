@@ -110,7 +110,7 @@ static void nxvm_machine_test_runtime_finishing(void)
     lib_test_assert(published.cmos_seed_present && published.text_glyphs.present);
     lib_test_assert(published.cmos_seed_bytes == sizeof(seed));
     lib_test_assert(lib_memory_compare(published.cmos_seed, seed, sizeof(seed)) == 0);
-    for (lib_size character = 0u; character < X86_VIDEO_TEXT_GLYPH_COUNT; ++character) {
+    for (lib_size character = 0u; character < NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_COUNT; ++character) {
         lib_test_assert(lib_memory_compare(&published.text_glyphs.bytes[character * 16u],
             &font[character * 8u], 8u) == 0);
         lib_test_assert(lib_memory_compare(&published.text_glyphs.bytes[character * 16u + 8u],

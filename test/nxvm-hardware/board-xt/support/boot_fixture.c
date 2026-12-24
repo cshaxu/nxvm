@@ -2,9 +2,9 @@
 #include "nxvm-hardware/board-xt/xt_ppi_keyboard.h"
 
 lib_status nxvm_hardware_test_board_xt_support_xt_boot_ppi_output(const nxvm_hardware_board_xt_ppi_keyboard *keyboard,
-    lib_u8 selector, x86_ppi8255_pins *pins)
+    lib_u8 selector, nxvm_hardware_chips_ppi8255_pins *pins)
 {
-    return x86_ppi8255_output(keyboard->ppi, selector, pins);
+    return nxvm_hardware_chips_ppi8255_output(keyboard->ppi, selector, pins);
 }
 
 lib_bool nxvm_hardware_test_board_xt_support_xt_boot_byte_ready(const nxvm_hardware_board_xt_ppi_keyboard *keyboard)

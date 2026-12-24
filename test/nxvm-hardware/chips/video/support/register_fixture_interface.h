@@ -11,7 +11,7 @@ typedef struct test_video_registers {
     lib_u8 crtc[25];
 } test_video_registers;
 
-lib_u32 test_video_raster_phase(const x86_video *chip);
-lib_bool test_video_capture_registers(const x86_video *chip, test_video_registers *registers);
+lib_u32 test_video_raster_phase(const nxvm_hardware_chips_video_device *chip);
+lib_bool test_video_capture_registers(const nxvm_hardware_chips_video_device *chip, test_video_registers *registers);
 
 #endif

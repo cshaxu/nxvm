@@ -89,10 +89,10 @@ lib_bool nxvm_machine_test_runtime_support_session_mount_disk(nxvm_machine_runti
 lib_bool nxvm_machine_test_runtime_support_session_publish_text(nxvm_machine_runtime_instance *session, lib_u16 columns,
     lib_u16 rows, lib_u8 height, lib_u8 cursor_top, lib_u8 cursor_bottom)
 {
-    const x86_video_snapshot *snapshot = &session->latest_snapshot;
+    const nxvm_hardware_chips_video_snapshot *snapshot = &session->latest_snapshot;
 
     return nxvm_machine_runtime_publish_display(session, LIB_TRUE) == LIB_STATUS_OK &&
-        snapshot->kind == X86_VIDEO_KIND_TEXT && snapshot->cursor_enabled &&
+        snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT && snapshot->cursor_enabled &&
         snapshot->text_glyph_height == height && snapshot->columns == columns &&
         snapshot->rows == rows && snapshot->cursor_top == cursor_top &&
         snapshot->cursor_bottom == cursor_bottom;

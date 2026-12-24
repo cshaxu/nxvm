@@ -6,7 +6,7 @@ typedef struct nxvm_hardware_test_board_base_capture_fixture {
     lib_status status;
 } nxvm_hardware_test_board_base_capture_fixture;
 
-static lib_status nxvm_hardware_test_board_base_capture(void *context, x86_video_snapshot *snapshot)
+static lib_status nxvm_hardware_test_board_base_capture(void *context, nxvm_hardware_chips_video_snapshot *snapshot)
 {
     const nxvm_hardware_test_board_base_capture_fixture *fixture = context;
 
@@ -18,7 +18,7 @@ static lib_status nxvm_hardware_test_board_base_capture(void *context, x86_video
 lib_i32 main(void)
 {
     nxvm_hardware_board_base_display_provider_slot *slot = LIB_NULL;
-    x86_video_snapshot *snapshot;
+    nxvm_hardware_chips_video_snapshot *snapshot;
     nxvm_hardware_test_board_base_capture_fixture first = {7u, LIB_STATUS_OK};
     nxvm_hardware_test_board_base_capture_fixture replacement = {9u, LIB_STATUS_OK};
     lib_i32 failed = 0;

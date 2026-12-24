@@ -107,13 +107,13 @@ void nxvm_hardware_test_board_base_video_registration_finalize(nxvm_hardware_boa
 lib_bool nxvm_hardware_test_board_base_video_registration_unconfigured(const nxvm_hardware_board_base_vadp *adapter)
 {
     return !adapter->configured &&
-        !x86_video_ega_aperture_contains(adapter->chip, 0xa0000u, 1u);
+        !nxvm_hardware_chips_video_ega_aperture_contains(adapter->chip, 0xa0000u, 1u);
 }
 
 lib_i32 nxvm_hardware_test_board_base_video_registration_configure_rollback(nxvm_hardware_board_base_vadp *adapter,
     const nxvm_hardware_board_base_display_config *config, lib_status expected)
 {
-    x86_video *original = adapter->chip;
+    nxvm_hardware_chips_video_device *original = adapter->chip;
     const lib_status status = nxvm_hardware_board_base_vadp_configure(adapter, config);
 
     return status != expected || adapter->chip != original;

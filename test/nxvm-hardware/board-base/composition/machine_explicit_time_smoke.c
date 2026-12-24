@@ -53,9 +53,9 @@ static lib_i32 nxvm_hardware_test_board_base_composition_machine_explicit_time_a
 {
     /* RESET clears interrupt enables, not calendar phase. Program the guest
      * register through the same ports before requesting the next update. */
-    if (x86_core_machine_bus_write(machine, 0x70u, X86_RTC_REG_B) != LIB_STATUS_OK ||
+    if (x86_core_machine_bus_write(machine, 0x70u, NXVM_HARDWARE_CHIPS_RTC146818_REG_B) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(machine, 0x71u,
-            X86_RTC_REG_B_UIE | X86_RTC_REG_B_24H) != LIB_STATUS_OK) return 1;
+            NXVM_HARDWARE_CHIPS_RTC146818_REG_B_UIE | NXVM_HARDWARE_CHIPS_RTC146818_REG_B_24H) != LIB_STATUS_OK) return 1;
     for (lib_u32 index = 0u; index < seconds; ++index) {
         lib_u8 advanced = LIB_FALSE;
         lib_u64 before = 0u, after = 0u;

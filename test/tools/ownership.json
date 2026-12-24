@@ -59,9 +59,9 @@
     "test/nxvm-hardware/board-base/composition/dma_route_rollback_smoke.c macro x86_core_machine_install_port_routes",
     "test/nxvm-hardware/board-base/machine_hardware_delivery_smoke.c macro main",
     "test/nxvm-hardware/board-base/machine_vm86_lgdt_lidt_smoke.c macro main",
+    "test/nxvm-hardware/board-base/port_assembly_board_fixture.c macro nxvm_hardware_chips_fdc8272_create",
+    "test/nxvm-hardware/board-base/port_assembly_board_fixture.c macro nxvm_hardware_chips_hdc_create",
     "test/nxvm-hardware/board-base/port_assembly_board_fixture.c macro x86_core_machine_install_port_routes",
-    "test/nxvm-hardware/board-base/port_assembly_board_fixture.c macro x86_fdc_create",
-    "test/nxvm-hardware/board-base/port_assembly_board_fixture.c macro x86_hdc_create",
     "test/nxvm-hardware/board-base/rom_mapping_smoke.c function x86_core_machine_firmware_register_immutable_rom",
     "test/nxvm-hardware/board-base/rom_mapping_smoke.c function x86_core_machine_firmware_register_immutable_rom_alias",
     "test/nxvm-hardware/board-base/rom_mapping_smoke.c tag x86_core_machine_firmware_context",
@@ -144,10 +144,6 @@
     "src/app-runos": [
       594,
       "677164404bd7cdedd5ffb92fba5f4c584df6a4e9c3d7f72e8c7a851cd72f552d"
-    ],
-    "src/nxvm-hardware": [
-      1780,
-      "ba2f74b124fd86e1e98bb649c4ffdc3085ef4a57b545ee11535a6e3d1405c0db"
     ],
     "src/x86-core-base": [
       650,

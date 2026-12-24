@@ -35,7 +35,7 @@ static const x86_core_machine_trace_event *nxvm_hardware_test_board_base_input_d
 typedef struct nxvm_hardware_test_board_base_input_display_guard_probe {
     x86_core_machine *machine;
     nxvm_hardware_board_base_state *board;
-    x86_video_snapshot *snapshot;
+    nxvm_hardware_chips_video_snapshot *snapshot;
     nxvm_hardware_board_base_keyboard_topology topology;
     lib_u32 running_calls;
     lib_u32 firmware_calls;
@@ -52,7 +52,7 @@ static lib_i32 nxvm_hardware_test_board_base_input_display_guards_at(nxvm_hardwa
     const lib_u8 native = 0x1eu;
     nxvm_hardware_board_base_state *board = probe->board;
     x86_core_machine_lifecycle actual;
-    x86_video_snapshot_observation observation;
+    nxvm_hardware_chips_video_snapshot_observation observation;
     lib_u8 scan_set = 0u;
     lib_status capture;
 
@@ -114,7 +114,7 @@ static lib_status nxvm_hardware_test_board_base_input_display_guard_reset(void *
     nxvm_hardware_test_board_base_input_display_guard_probe *probe = owner;
     const lib_u8 native = 0x1eu;
     x86_core_machine_lifecycle lifecycle;
-    x86_video_snapshot_observation observation;
+    nxvm_hardware_chips_video_snapshot_observation observation;
     lib_u8 scan_set = 0u;
 
     (void)firmware;

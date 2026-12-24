@@ -84,16 +84,16 @@ lib_i32 main(void)
     failed |= !failed && x86_core_machine_memory_write(machine, 0x00fffff0u, &nop,
         sizeof(nop)) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0070u,
-        X86_RTC_REG_B) != LIB_STATUS_OK;
+        NXVM_HARDWARE_CHIPS_RTC146818_REG_B) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0071u,
-        X86_RTC_REG_B_24H | X86_RTC_REG_B_UIE) !=
+        NXVM_HARDWARE_CHIPS_RTC146818_REG_B_24H | NXVM_HARDWARE_CHIPS_RTC146818_REG_B_UIE) !=
         LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_set_trace_provider(machine, &trace) !=
         LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK;
     failed |= !failed && (result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
         result.elapsed_ticks != 3u ||
-        x86_rtc_read_register(board->shared_rtc, X86_RTC_SECOND) != 3u);
+        nxvm_hardware_chips_rtc146818_read_register(board->shared_rtc, NXVM_HARDWARE_CHIPS_RTC146818_SECOND) != 3u);
     failed |= !failed && x86_core_machine_get_elapsed_ticks(machine,
         &observation) != LIB_STATUS_OK;
     failed |= !failed && (observation != 3u);

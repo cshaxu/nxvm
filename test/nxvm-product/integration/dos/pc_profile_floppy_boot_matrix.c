@@ -267,7 +267,7 @@ static void nxvm_product_test_integration_dos_boot_timeout_report(const nxvm_mac
                 lib_c_printf("NXVM:INI-BOOT:%s:A20=%u\n", name, (unsigned int)a20);
         }
         {
-            x86_fdc_observation fdc;
+            nxvm_hardware_chips_fdc8272_observation fdc;
             if (nxvm_hardware_test_board_base_support_fdc_capture(view.board, &fdc) == LIB_STATUS_OK)
                 lib_c_printf("NXVM:INI-BOOT:%s:FDC:phase=%u:msr=%02X:cmd=%02X:st=%02X/%02X/%02X:remaining=%u:result=%u/%u:irq=%u:wire=%u:drq=%u\n",
                     name, (lib_u32)fdc.phase, (lib_u32)fdc.msr,
@@ -396,7 +396,7 @@ static void nxvm_product_test_integration_dos_boot_timeout_report(const nxvm_mac
     }
     {
         const lib_status status = nxvm_machine_test_runtime_support_machine_capture_presentation(session, &frame);
-        x86_video_snapshot snapshot;
+        nxvm_hardware_chips_video_snapshot snapshot;
         const lib_status capture = nxvm_hardware_board_base_capture_display_snapshot(
             view.board, &snapshot);
         lib_c_printf("NXVM:INI-BOOT:%s:DISPLAY:published-status=%u:kind=%u:core-status=%u:kind=%u\n",

@@ -235,7 +235,7 @@ int main(void)
 {
     nxvm_hardware_board_base_config config = {
         .memory_bytes = 0x200000u, .ticks_per_instruction = 1u,
-        .shared_pit_personality = X86_PIT_PERSONALITY_8254,
+        .shared_pit_personality = NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254,
         .clock_plan.pit = {1u, 1u, 0u},
         .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 25000000u}
     };

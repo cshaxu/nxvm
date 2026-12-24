@@ -66,9 +66,9 @@ lib_bool nxvm_hardware_test_board_base_support_fdc_interrupt_matches(const nxvm_
 }
 
 lib_status nxvm_hardware_test_board_base_support_fdc_capture(const nxvm_hardware_board_base_state *board,
-    x86_fdc_observation *observation)
+    nxvm_hardware_chips_fdc8272_observation *observation)
 {
-    return x86_fdc_capture(board->fdc->chip, observation);
+    return nxvm_hardware_chips_fdc8272_capture(board->fdc->chip, observation);
 }
 
 lib_u8 nxvm_hardware_test_board_base_support_controller_scan_interrupt(nxvm_hardware_board_base_state *board)
@@ -87,7 +87,7 @@ void nxvm_hardware_test_board_base_support_hdc_service(nxvm_hardware_board_base_
     nxvm_hardware_test_board_base_hdc_service(board->hdc);
 }
 
-x86_hdc_observation nxvm_hardware_test_board_base_support_hdc_observe(const nxvm_hardware_board_base_state *board)
+nxvm_hardware_chips_hdc_observation nxvm_hardware_test_board_base_support_hdc_observe(const nxvm_hardware_board_base_state *board)
 {
     return nxvm_hardware_test_board_base_hdc_observe(board->hdc);
 }

@@ -4,7 +4,7 @@
 
 /* The complete board links without any App, firmware or media inputs. */
 static lib_i32 nxvm_hardware_test_board_base_check_board(nxvm_hardware_board_base_keyboard_topology keyboard,
-    x86_pit_personality pit)
+    nxvm_hardware_chips_pit825x_personality pit)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -47,8 +47,8 @@ done:
 
 lib_i32 main(void)
 {
-    return nxvm_hardware_test_board_base_check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042, X86_PIT_PERSONALITY_8254) |
-        nxvm_hardware_test_board_base_check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042, X86_PIT_PERSONALITY_8253) |
-        nxvm_hardware_test_board_base_check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI, X86_PIT_PERSONALITY_8254) |
-        nxvm_hardware_test_board_base_check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI, X86_PIT_PERSONALITY_8253);
+    return nxvm_hardware_test_board_base_check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042, NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254) |
+        nxvm_hardware_test_board_base_check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042, NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8253) |
+        nxvm_hardware_test_board_base_check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI, NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254) |
+        nxvm_hardware_test_board_base_check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI, NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8253);
 }

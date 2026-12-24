@@ -8,7 +8,7 @@
 #include "../../board-xt/support/boot_fixture_interface.h"
 
 lib_status nxvm_hardware_test_board_base_support_boot_video(const nxvm_hardware_board_base_state *board,
-    x86_video_bus_observation *observation)
+    nxvm_hardware_chips_video_bus_observation *observation)
 {
     return nxvm_hardware_board_base_vadp_observe_bus(board->shared_vadp, observation);
 }
@@ -16,7 +16,7 @@ lib_status nxvm_hardware_test_board_base_support_boot_video(const nxvm_hardware_
 lib_u8 nxvm_hardware_test_board_base_support_boot_pit_output(const nxvm_hardware_board_base_state *board,
     lib_u8 channel)
 {
-    return x86_pit_get_output(board->shared_pit, channel);
+    return nxvm_hardware_chips_pit825x_get_output(board->shared_pit, channel);
 }
 
 lib_u8 nxvm_hardware_test_board_base_support_boot_fdc_dor(const nxvm_hardware_board_base_state *board)
@@ -30,7 +30,7 @@ void nxvm_hardware_test_board_base_support_boot_bind_fdc_observer(nxvm_hardware_
     board->fdc->connect.observation_provider = *provider;
 }
 
-x86_dma_signals nxvm_hardware_test_board_base_support_boot_dma_signals(const nxvm_hardware_board_base_state *board,
+nxvm_hardware_chips_dma8237_signals nxvm_hardware_test_board_base_support_boot_dma_signals(const nxvm_hardware_board_base_state *board,
     lib_u8 controller)
 {
     return nxvm_hardware_board_base_dma_get_signals(board->shared_dma, controller);
@@ -53,7 +53,7 @@ lib_status nxvm_hardware_test_board_base_support_boot_keyboard_repeat(const nxvm
 }
 
 lib_status nxvm_hardware_test_board_base_support_boot_ppi_output(const nxvm_hardware_board_base_state *board,
-    lib_u8 selector, x86_ppi8255_pins *pins)
+    lib_u8 selector, nxvm_hardware_chips_ppi8255_pins *pins)
 {
     return nxvm_hardware_test_board_xt_support_xt_boot_ppi_output(board->xt_ppi_keyboard, selector, pins);
 }
@@ -61,7 +61,7 @@ lib_status nxvm_hardware_test_board_base_support_boot_ppi_output(const nxvm_hard
 lib_status nxvm_hardware_test_board_base_support_boot_xt_keyboard_event(const nxvm_hardware_board_base_state *board,
     lib_u64 *ticks)
 {
-    return x86_xt_keyboard_ticks_until_event(board->xt_keyboard, ticks);
+    return nxvm_hardware_chips_xtkeyboard_ticks_until_event(board->xt_keyboard, ticks);
 }
 
 lib_bool nxvm_hardware_test_board_base_support_boot_xt_byte_ready(const nxvm_hardware_board_base_state *board)

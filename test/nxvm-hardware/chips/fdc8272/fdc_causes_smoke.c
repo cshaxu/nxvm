@@ -12,7 +12,7 @@ static lib_bool seek_command(fixture *state, const lib_u8 *bytes, lib_size count
 
 static lib_i32 ready_edges(fixture *state)
 {
-    x86_fdc *fdc = state->chip;
+    nxvm_hardware_chips_fdc8272_device *fdc = state->chip;
     const lib_u8 saved_ready = state->ready_mask;
     const lib_bool saved_present = state->present;
     lib_u8 result[7];
@@ -21,38 +21,38 @@ static lib_i32 ready_edges(fixture *state)
     state->ready_mask = 0x0fu;
     fixture_arm(state);
     state->now = fdc->data.reset_due_tick;
-    x86_fdc_advance_at(fdc, state->now);
+    nxvm_hardware_chips_fdc8272_advance_at(fdc, state->now);
     for (lib_u8 drive = 0u; drive < 4u; ++drive) {
         failed |= !seek_command(state, (const lib_u8[]){0x08u}, 1u);
         failed |= !fixture_result(state, result, 2u);
     }
     failed |= !seek_command(state, (const lib_u8[]){0x03u, 0xdfu, 0x02u}, 3u);
     state->present = LIB_FALSE;
-    x86_fdc_poll_ready(fdc);
+    nxvm_hardware_chips_fdc8272_poll_ready(fdc);
     failed |= state->irq;
     state->present = LIB_TRUE;
-    x86_fdc_poll_ready(fdc);
+    nxvm_hardware_chips_fdc8272_poll_ready(fdc);
     failed |= state->irq;
 
     /* Inject electrical transitions independently from media in this fixture.
      * Production's selected IBM boards keep READY tied high. */
     state->ready_mask = 0x0eu;
-    x86_fdc_refresh(fdc);
+    nxvm_hardware_chips_fdc8272_refresh(fdc);
     failed |= state->irq;
-    x86_fdc_poll_ready(fdc);
+    nxvm_hardware_chips_fdc8272_poll_ready(fdc);
     failed |= !state->irq;
     failed |= !seek_command(state, (const lib_u8[]){0x08u}, 1u);
     failed |= !fixture_result(state, result, 2u) ||
         result[0] != 0xc8u || state->irq;
     state->ready_mask = 0x0fu;
-    x86_fdc_poll_ready(fdc);
+    nxvm_hardware_chips_fdc8272_poll_ready(fdc);
     failed |= !state->irq;
     failed |= !seek_command(state, (const lib_u8[]){0x08u}, 1u);
     failed |= !fixture_result(state, result, 2u) ||
         result[0] != 0xc0u || state->irq;
     /* All four causes survive unrelated ST3 reads and retain their own PCN. */
     state->ready_mask = 0u;
-    x86_fdc_poll_ready(fdc);
+    nxvm_hardware_chips_fdc8272_poll_ready(fdc);
     failed |= !seek_command(state, (const lib_u8[]){0x4au, 0u}, 2u);
     failed |= !fixture_result(state, result, 7u) ||
         result[0] != 0x48u || !state->irq;
@@ -68,7 +68,7 @@ static lib_i32 ready_edges(fixture *state)
     }
     /* SEEK completion must not overwrite already observed READY changes. */
     state->ready_mask = 0x0fu;
-    x86_fdc_poll_ready(fdc);
+    nxvm_hardware_chips_fdc8272_poll_ready(fdc);
     failed |= !seek_command(state, (const lib_u8[]){0x0fu, 0u, 3u}, 3u);
     failed |= !seek_command(state, (const lib_u8[]){0x08u}, 1u);
     failed |= !fixture_result(state, result, 2u) ||
@@ -81,21 +81,21 @@ static lib_i32 ready_edges(fixture *state)
     failed |= state->irq;
     state->ready_mask = saved_ready;
     state->present = saved_present;
-    x86_fdc_reset(fdc);
+    nxvm_hardware_chips_fdc8272_reset(fdc);
     if (failed) lib_c_fprintf(lib_c_stderr, "FDC READY edge/medium independence failed\n");
     return failed;
 }
 
 static lib_i32 seek_ownership(fixture *state)
 {
-    x86_fdc *fdc = state->chip;
+    nxvm_hardware_chips_fdc8272_device *fdc = state->chip;
     lib_u8 result[2];
     lib_i32 failed = 0;
 
     /* Use absent mechanics to distinguish SEEK from RECALIBRATE under the
        existing model. READY/Track0 qualification is a separate cutover gate. */
     state->track_zero_missing = LIB_TRUE;
-    for (lib_u8 drive = 0u; drive < X86_FDC_DRIVE_COUNT; ++drive) {
+    for (lib_u8 drive = 0u; drive < NXVM_HARDWARE_CHIPS_FDC8272_DRIVE_COUNT; ++drive) {
         for (lib_u8 recalibrate = 0u; recalibrate < 2u; ++recalibrate) {
             fixture_arm(state);
             failed |= !seek_command(state, (const lib_u8[]){0x03u, 0xdfu, 0x02u}, 3u);
@@ -122,17 +122,17 @@ static lib_i32 seek_ownership(fixture *state)
        recalibration requires 77 pulses, not SEEK's four PCN steps. */
     fixture_arm(state);
     failed |= !seek_command(state, (const lib_u8[]){0x03u, 0xdfu, 0x02u}, 3u);
-    for (lib_u8 drive = 0u; drive < X86_FDC_DRIVE_COUNT; ++drive) {
+    for (lib_u8 drive = 0u; drive < NXVM_HARDWARE_CHIPS_FDC8272_DRIVE_COUNT; ++drive) {
         failed |= !seek_command(state, (const lib_u8[]){0x0fu, drive, 4u}, 3u);
         failed |= !seek_command(state, (const lib_u8[]){0x08u}, 1u);
         failed |= !fixture_result(state, result, 2u);
     }
-    for (lib_u8 drive = 0u; drive < X86_FDC_DRIVE_COUNT; ++drive) {
+    for (lib_u8 drive = 0u; drive < NXVM_HARDWARE_CHIPS_FDC8272_DRIVE_COUNT; ++drive) {
         const lib_u8 command[] = {(drive & 1u) ? 0x07u : 0x0fu, drive, 8u};
         fixture_command(state, command, (drive & 1u) ? 2u : 3u);
     }
     failed |= !fixture_finish_seeks(state);
-    for (lib_u8 index = 0u; index < X86_FDC_DRIVE_COUNT; ++index) {
+    for (lib_u8 index = 0u; index < NXVM_HARDWARE_CHIPS_FDC8272_DRIVE_COUNT; ++index) {
         const lib_u8 drive = (const lib_u8[]){0u, 2u, 1u, 3u}[index];
         fixture_command(state, (const lib_u8[]){0x08u}, 1u);
         failed |= !fixture_result(state, result, 2u) ||
@@ -141,14 +141,14 @@ static lib_i32 seek_ownership(fixture *state)
     }
 
     /* A second command cannot replace the same unit's active operation. */
-    for (lib_u8 drive = 0u; drive < X86_FDC_DRIVE_COUNT; ++drive) {
+    for (lib_u8 drive = 0u; drive < NXVM_HARDWARE_CHIPS_FDC8272_DRIVE_COUNT; ++drive) {
         lib_u64 due;
         fixture_arm(state);
         failed |= !seek_command(state, (const lib_u8[]){0x03u, 0xdfu, 0x02u}, 3u);
         fixture_command(state, (const lib_u8[]){0x0fu, drive, 3u}, 3u);
         due = fdc->data.seek_due_tick[drive];
         fixture_command(state, (const lib_u8[]){0x0fu, drive, 7u}, 3u);
-        if (fdc->data.phase != x86_fdc_PHASE_RESULT ||
+        if (fdc->data.phase != NXVM_HARDWARE_CHIPS_FDC8272_PHASE_RESULT ||
             fdc->data.seek_due_tick[drive] != due ||
             fdc->data.seek_target[drive] != 3u ||
             !fixture_result(state, result, 1u) ||
@@ -163,14 +163,14 @@ static lib_i32 seek_ownership(fixture *state)
        out-of-bounds append as part of the negative control. */
     fixture_arm(state);
     failed |= !seek_command(state, (const lib_u8[]){0x03u, 0xdfu, 0x02u}, 3u);
-    for (lib_u8 drive = 0u; drive < X86_FDC_DRIVE_COUNT; ++drive) {
+    for (lib_u8 drive = 0u; drive < NXVM_HARDWARE_CHIPS_FDC8272_DRIVE_COUNT; ++drive) {
         fixture_command(state, (const lib_u8[]){0x0fu, drive, 1u}, 3u);
     }
     state->now = fdc->data.seek_due_tick[3u];
-    x86_fdc_advance_at(fdc, state->now);
-    failed |= fdc->data.seek_result_count != X86_FDC_DRIVE_COUNT;
+    nxvm_hardware_chips_fdc8272_advance_at(fdc, state->now);
+    failed |= fdc->data.seek_result_count != NXVM_HARDWARE_CHIPS_FDC8272_DRIVE_COUNT;
     fixture_command(state, (const lib_u8[]){0x0fu, 0u, 2u}, 3u);
-    if (fdc->data.phase != x86_fdc_PHASE_RESULT ||
+    if (fdc->data.phase != NXVM_HARDWARE_CHIPS_FDC8272_PHASE_RESULT ||
         (fdc->data.seek_pending_mask & (1u << 0u)) ||
         !fixture_result(state, result, 1u) || result[0] != 0x80u) {
         lib_c_fprintf(lib_c_stderr, "FDC accepted fifth undrained seek completion\n");
@@ -188,25 +188,25 @@ static lib_i32 seek_ownership(fixture *state)
             fixture_command(state, command, blocked[index][1]);
             failed |= !fixture_result(state, result, 1u) ||
                 result[0] != 0x80u ||
-                fdc->data.seek_result_count != X86_FDC_DRIVE_COUNT;
+                fdc->data.seek_result_count != NXVM_HARDWARE_CHIPS_FDC8272_DRIVE_COUNT;
         }
-        for (lib_u8 drive = 0u; drive < X86_FDC_DRIVE_COUNT; ++drive) {
+        for (lib_u8 drive = 0u; drive < NXVM_HARDWARE_CHIPS_FDC8272_DRIVE_COUNT; ++drive) {
             fixture_command(state, (const lib_u8[]){0x08u}, 1u);
             failed |= !fixture_result(state, result, 2u) ||
                 result[0] != (0x20u | drive) || result[1] != 1u;
         }
         failed |= fdc->data.seek_result_count != 0u;
     }
-    x86_fdc_reset(fdc);
+    nxvm_hardware_chips_fdc8272_reset(fdc);
     failed |= fdc->data.seek_result_count != 0u || state->irq;
-    for (lib_u8 drive = 0u; drive < X86_FDC_DRIVE_COUNT; ++drive)
+    for (lib_u8 drive = 0u; drive < NXVM_HARDWARE_CHIPS_FDC8272_DRIVE_COUNT; ++drive)
         failed |= (fdc->data.seek_pending_mask & (1u << drive));
     return failed;
 }
 
 static lib_i32 specify_reset(fixture *state)
 {
-    x86_fdc *fdc = state->chip;
+    nxvm_hardware_chips_fdc8272_device *fdc = state->chip;
     lib_i32 failed = 0;
 
     fixture_arm(state);
@@ -214,12 +214,12 @@ static lib_i32 specify_reset(fixture *state)
     /* Reset retains the complete last Specify command, including ND. */
     failed |= fdc->data.srt != 0x0du || fdc->data.hut != 0x0fu ||
         fdc->data.hlt != 0x01u || !fdc->data.flagNDMA;
-    x86_fdc_set_reset(fdc, LIB_FALSE);
+    nxvm_hardware_chips_fdc8272_set_reset(fdc, LIB_FALSE);
     failed |= fdc->data.srt != 0x0du || fdc->data.hut != 0x0fu ||
         fdc->data.hlt != 0x01u || !fdc->data.flagNDMA;
-    x86_fdc_set_reset(fdc, LIB_TRUE);
+    nxvm_hardware_chips_fdc8272_set_reset(fdc, LIB_TRUE);
     state->now = fdc->data.reset_due_tick;
-    x86_fdc_advance_at(fdc, state->now);
+    nxvm_hardware_chips_fdc8272_advance_at(fdc, state->now);
     failed |= fdc->data.srt != 0x0du || fdc->data.hut != 0x0fu ||
         fdc->data.hlt != 0x01u || !fdc->data.flagNDMA;
     if (failed) lib_c_fprintf(lib_c_stderr, "FDC SPECIFY reset retention failed\n");
@@ -230,11 +230,11 @@ static lib_i32 seek_cadence(void)
 {
     fixture local = {.present = LIB_TRUE, .ready_mask = 0x0fu};
     fixture *state = &local;
-    const x86_fdc_timing timing = {.reset_ticks = 0u, .step_numerator = 8000u, .step_denominator = 1u, .fm_byte_ticks = 248u, .mfm_byte_ticks = 120u};
+    const nxvm_hardware_chips_fdc8272_timing timing = {.reset_ticks = 0u, .step_numerator = 8000u, .step_denominator = 1u, .fm_byte_ticks = 248u, .mfm_byte_ticks = 120u};
     lib_u8 result[2];
     lib_i32 failed = 0;
     if (fixture_create(state, &timing) != LIB_STATUS_OK) return 1;
-    x86_fdc *fdc = state->chip;
+    nxvm_hardware_chips_fdc8272_device *fdc = state->chip;
 
     /* A fresh local axis avoids the old mixed fixture's backward time jump.
      * Only reset latency is zero here; each step retains the 24000-tick oracle. */
@@ -248,43 +248,43 @@ static lib_i32 seek_cadence(void)
     failed |= !(fdc->data.seek_pending_mask & (1u << 0u)) || fdc->data.pcn[0u] != 0u ||
         state->irq || fdc->data.seek_due_tick[0u] != 24100u;
     state->now = 72099u;
-    x86_fdc_advance_at(fdc, state->now);
+    nxvm_hardware_chips_fdc8272_advance_at(fdc, state->now);
     failed |= !(fdc->data.seek_pending_mask & (1u << 0u)) || state->irq || fdc->data.pcn[0u] != 2u;
     state->now = 72100u;
-    x86_fdc_advance_at(fdc, state->now);
+    nxvm_hardware_chips_fdc8272_advance_at(fdc, state->now);
     failed |= fdc->data.pcn[0u] != 3u || !state->irq;
     /* Drain without advancing time; the second pair begins at 72101/72102. */
-    x86_fdc_write_data(fdc, 0x08u);
-    x86_fdc_advance_at(fdc, state->now);
-    x86_fdc_read_data(fdc, &result[0]);
-    x86_fdc_read_data(fdc, &result[1]);
+    nxvm_hardware_chips_fdc8272_write_data(fdc, 0x08u);
+    nxvm_hardware_chips_fdc8272_advance_at(fdc, state->now);
+    nxvm_hardware_chips_fdc8272_read_data(fdc, &result[0]);
+    nxvm_hardware_chips_fdc8272_read_data(fdc, &result[1]);
     failed |= result[0] != 0x20u || result[1] != 3u || state->irq;
 
     fixture_command(state, (const lib_u8[]){0x0fu, 0u, 7u}, 3u);
     fixture_command(state, (const lib_u8[]){0x0fu, 1u, 1u}, 3u);
     failed |= !(fdc->data.seek_pending_mask & (1u << 0u)) || !(fdc->data.seek_pending_mask & (1u << 1u)) ||
-        (x86_fdc_read_status(fdc) & 3u) != 3u;
+        (nxvm_hardware_chips_fdc8272_read_status(fdc) & 3u) != 3u;
     state->now = 96102u;
-    x86_fdc_advance_at(fdc, state->now);
+    nxvm_hardware_chips_fdc8272_advance_at(fdc, state->now);
     failed |= (fdc->data.seek_pending_mask & (1u << 1u)) || !(fdc->data.seek_pending_mask & (1u << 0u)) || !state->irq;
     fixture_command(state, (const lib_u8[]){0x08u}, 1u);
     failed |= !fixture_result(state, result, 2u) ||
         (result[0] & 3u) != 1u || result[1] != 1u;
     state->now = 168101u;
-    x86_fdc_advance_at(fdc, state->now);
+    nxvm_hardware_chips_fdc8272_advance_at(fdc, state->now);
     fixture_command(state, (const lib_u8[]){0x08u}, 1u);
     failed |= !fixture_result(state, result, 2u) ||
         (result[0] & 3u) != 0u || result[1] != 7u;
     /* Each drive owns its own MSR bit, including drives 2 and 3. */
     fixture_arm(state);
-    for (lib_u8 drive = 0u; drive < X86_FDC_DRIVE_COUNT; ++drive) {
+    for (lib_u8 drive = 0u; drive < NXVM_HARDWARE_CHIPS_FDC8272_DRIVE_COUNT; ++drive) {
         fixture_command(state, (const lib_u8[]){0x0fu, drive, 20u}, 3u);
-        failed |= (x86_fdc_read_status(fdc) & 0x0fu) != (lib_u8)((1u << (drive + 1u)) - 1u);
+        failed |= (nxvm_hardware_chips_fdc8272_read_status(fdc) & 0x0fu) != (lib_u8)((1u << (drive + 1u)) - 1u);
     }
     fixture_arm(state);
-    failed |= (x86_fdc_read_status(fdc) & 0x0fu) != 0u;
+    failed |= (nxvm_hardware_chips_fdc8272_read_status(fdc) & 0x0fu) != 0u;
     if (failed) lib_c_fprintf(lib_c_stderr, "FDC step cadence/parallel seek failed\n");
-    x86_fdc_destroy(fdc);
+    nxvm_hardware_chips_fdc8272_destroy(fdc);
     return failed;
 }
 
@@ -327,7 +327,7 @@ static lib_i32 ndma_byte_interrupts(void)
 
     for (lib_size row = 0u; row < sizeof(commands); ++row) {
         fixture state = {.present = LIB_TRUE, .ready_mask = 0x0fu};
-        const x86_fdc_timing timing = {.reset_ticks = 0u, .step_numerator = 1u, .step_denominator = 1u, .fm_byte_ticks = 31u, .mfm_byte_ticks = 15u};
+        const nxvm_hardware_chips_fdc8272_timing timing = {.reset_ticks = 0u, .step_numerator = 1u, .step_denominator = 1u, .fm_byte_ticks = 31u, .mfm_byte_ticks = 15u};
         lib_u8 byte = 0xa5u;
         if (fixture_create(&state, &timing) != LIB_STATUS_OK) return 1;
         fixture_arm(&state);
@@ -338,26 +338,26 @@ static lib_i32 ndma_byte_interrupts(void)
             fixture_command(&state, (const lib_u8[]){commands[row], 0u, 0u, 0u,
                 1u, 2u, 1u, 0x1bu, 1u}, 9u);
         failed |= !state.irq || state.drq ||
-            (x86_fdc_read_status(state.chip) & 0x80u) == 0u;
-        if (commands[row] == 0x46u) x86_fdc_read_data(state.chip, &byte);
-        else x86_fdc_write_data(state.chip, 0u);
+            (nxvm_hardware_chips_fdc8272_read_status(state.chip) & 0x80u) == 0u;
+        if (commands[row] == 0x46u) nxvm_hardware_chips_fdc8272_read_data(state.chip, &byte);
+        else nxvm_hardware_chips_fdc8272_write_data(state.chip, 0u);
         failed |= state.irq || state.drq ||
-            x86_fdc_read_status(state.chip) !=
+            nxvm_hardware_chips_fdc8272_read_status(state.chip) !=
                 (commands[row] == 0x46u ? 0x70u : 0x30u);
         /* An early data access cannot acknowledge or consume the next byte. */
         const lib_u16 offset = state.chip->data.byte_offset;
-        if (commands[row] == 0x46u) x86_fdc_read_data(state.chip, &byte);
-        else x86_fdc_write_data(state.chip, 0u);
+        if (commands[row] == 0x46u) nxvm_hardware_chips_fdc8272_read_data(state.chip, &byte);
+        else nxvm_hardware_chips_fdc8272_write_data(state.chip, 0u);
         failed |= state.chip->data.byte_offset != offset || state.irq;
         state.now = state.chip->data.next_ndma_byte_tick - 1u;
-        x86_fdc_advance_at(state.chip, state.now);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, state.now);
         failed |= state.irq;
         advance(&state);
         failed |= !state.irq || state.drq ||
-            (x86_fdc_read_status(state.chip) & 0x80u) == 0u;
-        x86_fdc_reset(state.chip);
+            (nxvm_hardware_chips_fdc8272_read_status(state.chip) & 0x80u) == 0u;
+        nxvm_hardware_chips_fdc8272_reset(state.chip);
         failed |= state.irq || state.drq;
-        x86_fdc_destroy(state.chip);
+        nxvm_hardware_chips_fdc8272_destroy(state.chip);
         if (failed) {
             lib_c_fprintf(lib_c_stderr, "FDC NDMA byte interrupt command=%02x\n", commands[row]);
             return 1;
@@ -371,49 +371,49 @@ static lib_i32 deadline_boundaries(void)
     lib_i32 failed = 0;
     for (lib_u8 row = 0u; row < 4u; ++row) {
         fixture state = {.present = LIB_TRUE, .ready_mask = 0x0fu};
-        const x86_fdc_timing timing = {.reset_ticks = 5u, .step_numerator = 5u, .step_denominator = 1u, .fm_byte_ticks = 5u, .mfm_byte_ticks = 5u};
+        const nxvm_hardware_chips_fdc8272_timing timing = {.reset_ticks = 5u, .step_numerator = 5u, .step_denominator = 1u, .fm_byte_ticks = 5u, .mfm_byte_ticks = 5u};
         lib_u64 due = 0u;
         lib_u8 byte = 0u;
         if (fixture_create(&state, &timing) != LIB_STATUS_OK) return 1;
         fixture_arm(&state);
-        x86_fdc_advance_at(state.chip, 10u);
-        x86_fdc_advance_at(state.chip, 9u);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, 10u);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, 9u);
         failed |= state.chip->data.elapsed_ticks != 10u;
         if (row == 0u) {
-            x86_fdc_set_reset(state.chip, LIB_FALSE);
-            x86_fdc_advance_at(state.chip, LIB_UINT64_MAX - 2u);
-            x86_fdc_set_reset(state.chip, LIB_TRUE);
+            nxvm_hardware_chips_fdc8272_set_reset(state.chip, LIB_FALSE);
+            nxvm_hardware_chips_fdc8272_advance_at(state.chip, LIB_UINT64_MAX - 2u);
+            nxvm_hardware_chips_fdc8272_set_reset(state.chip, LIB_TRUE);
         } else {
             /* Drain reset completion before isolating seek or byte cadence. */
             for (lib_u8 drive = 0u; drive < 4u; ++drive) {
-                x86_fdc_write_data(state.chip, 8u);
-                x86_fdc_advance_at(state.chip, 10u);
-                x86_fdc_read_data(state.chip, &byte);
-                x86_fdc_read_data(state.chip, &byte);
+                nxvm_hardware_chips_fdc8272_write_data(state.chip, 8u);
+                nxvm_hardware_chips_fdc8272_advance_at(state.chip, 10u);
+                nxvm_hardware_chips_fdc8272_read_data(state.chip, &byte);
+                nxvm_hardware_chips_fdc8272_read_data(state.chip, &byte);
             }
-            x86_fdc_write_data(state.chip, 3u);
-            x86_fdc_write_data(state.chip, 0xf0u);
-            x86_fdc_write_data(state.chip, row == 3u ? 1u : 0u);
-            x86_fdc_advance_at(state.chip, 10u);
-            x86_fdc_advance_at(state.chip, LIB_UINT64_MAX - 2u);
+            nxvm_hardware_chips_fdc8272_write_data(state.chip, 3u);
+            nxvm_hardware_chips_fdc8272_write_data(state.chip, 0xf0u);
+            nxvm_hardware_chips_fdc8272_write_data(state.chip, row == 3u ? 1u : 0u);
+            nxvm_hardware_chips_fdc8272_advance_at(state.chip, 10u);
+            nxvm_hardware_chips_fdc8272_advance_at(state.chip, LIB_UINT64_MAX - 2u);
             const lib_u8 seek[] = {0x0fu, 0u, 2u};
             const lib_u8 read[] = {0x46u, 0u, 0u, 0u, 1u, 2u, 1u, 0x1bu, 1u};
             for (lib_size i = 0u; i < (row == 1u ? sizeof(seek) : sizeof(read)); ++i)
-                x86_fdc_write_data(state.chip, row == 1u ? seek[i] : read[i]);
-            x86_fdc_advance_at(state.chip, LIB_UINT64_MAX - 2u);
-            if (row == 2u) x86_fdc_dma_read(state.chip, &byte);
-            if (row == 3u) x86_fdc_read_data(state.chip, &byte);
+                nxvm_hardware_chips_fdc8272_write_data(state.chip, row == 1u ? seek[i] : read[i]);
+            nxvm_hardware_chips_fdc8272_advance_at(state.chip, LIB_UINT64_MAX - 2u);
+            if (row == 2u) nxvm_hardware_chips_fdc8272_dma_read(state.chip, &byte);
+            if (row == 3u) nxvm_hardware_chips_fdc8272_read_data(state.chip, &byte);
         }
-        failed |= x86_fdc_next_due_tick(state.chip, &due) != LIB_STATUS_OK ||
+        failed |= nxvm_hardware_chips_fdc8272_next_due_tick(state.chip, &due) != LIB_STATUS_OK ||
             due != LIB_UINT64_MAX;
-        x86_fdc_advance_at(state.chip, LIB_UINT64_MAX - 1u);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, LIB_UINT64_MAX - 1u);
         failed |= row == 0u ? state.irq :
             (row == 1u ? state.step_count[0] != 0u : (row == 2u ? state.drq : state.irq));
-        x86_fdc_advance_at(state.chip, LIB_UINT64_MAX);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, LIB_UINT64_MAX);
         failed |= row == 1u ? state.step_count[0] != 2u :
             (row == 2u ? !state.drq : !state.irq);
-        failed |= x86_fdc_next_due_tick(state.chip, &due) != LIB_STATUS_INVALID_STATE;
-        x86_fdc_destroy(state.chip);
+        failed |= nxvm_hardware_chips_fdc8272_next_due_tick(state.chip, &due) != LIB_STATUS_INVALID_STATE;
+        nxvm_hardware_chips_fdc8272_destroy(state.chip);
     }
     if (failed) lib_c_fprintf(lib_c_stderr, "FDC deadline boundary failed\n");
     return failed;
@@ -424,7 +424,7 @@ static lib_i32 head_timers(void)
     lib_i32 failed = 0;
     for (lib_u8 ndma = 0u; ndma < 2u; ++ndma) {
         fixture state = {.present = LIB_TRUE, .ready_mask = 0x0fu};
-        const x86_fdc_timing timing = {.reset_ticks = 0u, .step_numerator = 3u, .step_denominator = 2u, .fm_byte_ticks = 0u, .mfm_byte_ticks = 0u};
+        const nxvm_hardware_chips_fdc8272_timing timing = {.reset_ticks = 0u, .step_numerator = 3u, .step_denominator = 2u, .fm_byte_ticks = 0u, .mfm_byte_ticks = 0u};
         const lib_u8 command[] = {0x46u, 0u, 0u, 0u, 1u, 2u, 1u, 0x1bu, 1u};
         lib_u8 result[7], byte = 0u;
         lib_u64 due, origin;
@@ -433,74 +433,74 @@ static lib_i32 head_timers(void)
         fixture_command(&state, (const lib_u8[]){3u, 0xd2u, (lib_u8)(6u | ndma)}, 3u);
         origin = ++state.now;
         for (lib_size i = 0u; i < sizeof(command); ++i)
-            x86_fdc_write_data(state.chip, command[i]);
-        x86_fdc_advance_at(state.chip, state.now);
-        failed |= state.chip->data.phase != x86_fdc_PHASE_HEAD_LOAD ||
+            nxvm_hardware_chips_fdc8272_write_data(state.chip, command[i]);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, state.now);
+        failed |= state.chip->data.phase != NXVM_HARDWARE_CHIPS_FDC8272_PHASE_HEAD_LOAD ||
             state.drq || state.irq || state.read_count != 0u ||
-            x86_fdc_read_status(state.chip) != 0x10u ||
-            x86_fdc_next_due_tick(state.chip, &due) != LIB_STATUS_OK || due != origin + 9u;
+            nxvm_hardware_chips_fdc8272_read_status(state.chip) != 0x10u ||
+            nxvm_hardware_chips_fdc8272_next_due_tick(state.chip, &due) != LIB_STATUS_OK || due != origin + 9u;
         state.now = due - 1u;
-        x86_fdc_advance_at(state.chip, state.now);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, state.now);
         failed |= state.drq || state.irq || state.read_count != 0u;
         advance(&state);
-        failed |= state.chip->data.phase != x86_fdc_PHASE_EXECUTION_READ ||
+        failed |= state.chip->data.phase != NXVM_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_READ ||
             (ndma ? !state.irq || state.drq : !state.drq || state.irq);
-        if (ndma) x86_fdc_read_data(state.chip, &byte);
-        else x86_fdc_dma_read(state.chip, &byte);
-        x86_fdc_terminal_count(state.chip);
+        if (ndma) nxvm_hardware_chips_fdc8272_read_data(state.chip, &byte);
+        else nxvm_hardware_chips_fdc8272_dma_read(state.chip, &byte);
+        nxvm_hardware_chips_fdc8272_terminal_count(state.chip);
         due = state.now + 48u;
         failed |= state.chip->data.head_unload_due_tick[0] != due ||
             !fixture_result(&state, result, 7u);
         /* Another unit cannot borrow the first unit's loaded head. */
         for (lib_size i = 0u; i < sizeof(command); ++i)
-            x86_fdc_write_data(state.chip, i == 1u ? 1u : command[i]);
+            nxvm_hardware_chips_fdc8272_write_data(state.chip, i == 1u ? 1u : command[i]);
         advance(&state);
-        failed |= state.chip->data.phase != x86_fdc_PHASE_HEAD_LOAD ||
+        failed |= state.chip->data.phase != NXVM_HARDWARE_CHIPS_FDC8272_PHASE_HEAD_LOAD ||
             state.chip->data.selected_drive != 1u;
         state.now = state.chip->data.head_load_due_tick;
-        x86_fdc_advance_at(state.chip, state.now);
-        x86_fdc_terminal_count(state.chip);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, state.now);
+        nxvm_hardware_chips_fdc8272_terminal_count(state.chip);
         failed |= !fixture_result(&state, result, 7u);
         /* The selected unit stays loaded throughout HUT: no second HLT. */
         fixture_command(&state, command, sizeof(command));
-        failed |= state.chip->data.phase != x86_fdc_PHASE_EXECUTION_READ;
-        x86_fdc_terminal_count(state.chip);
+        failed |= state.chip->data.phase != NXVM_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_READ;
+        nxvm_hardware_chips_fdc8272_terminal_count(state.chip);
         due = state.chip->data.head_unload_due_tick[0];
         failed |= !fixture_result(&state, result, 7u);
         state.now = due - 1u;
-        x86_fdc_advance_at(state.chip, state.now);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, state.now);
         failed |= (state.chip->data.head_loaded_mask & 1u) == 0u;
         advance(&state);
         failed |= (state.chip->data.head_loaded_mask & 1u) != 0u;
         for (lib_size i = 0u; i < sizeof(command); ++i)
-            x86_fdc_write_data(state.chip, command[i]);
+            nxvm_hardware_chips_fdc8272_write_data(state.chip, command[i]);
         advance(&state);
-        failed |= state.chip->data.phase != x86_fdc_PHASE_HEAD_LOAD;
-        x86_fdc_reset(state.chip);
+        failed |= state.chip->data.phase != NXVM_HARDWARE_CHIPS_FDC8272_PHASE_HEAD_LOAD;
+        nxvm_hardware_chips_fdc8272_reset(state.chip);
         failed |= state.chip->data.head_loaded_mask != 0u ||
             state.chip->data.head_unload_mask != 0u ||
             state.chip->data.hlt != 3u || state.chip->data.hut != 2u;
         fixture_arm(&state);
         state.now = LIB_UINT64_MAX - 2u;
-        x86_fdc_advance_at(state.chip, state.now);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, state.now);
         for (lib_size i = 0u; i < sizeof(command); ++i)
-            x86_fdc_write_data(state.chip, command[i]);
-        x86_fdc_advance_at(state.chip, state.now);
-        failed |= x86_fdc_next_due_tick(state.chip, &due) != LIB_STATUS_OK ||
+            nxvm_hardware_chips_fdc8272_write_data(state.chip, command[i]);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, state.now);
+        failed |= nxvm_hardware_chips_fdc8272_next_due_tick(state.chip, &due) != LIB_STATUS_OK ||
             due != LIB_UINT64_MAX;
-        x86_fdc_advance_at(state.chip, LIB_UINT64_MAX - 1u);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, LIB_UINT64_MAX - 1u);
         failed |= state.drq || state.irq;
-        x86_fdc_advance_at(state.chip, LIB_UINT64_MAX);
-        failed |= state.chip->data.phase != x86_fdc_PHASE_EXECUTION_READ;
-        x86_fdc_terminal_count(state.chip);
-        x86_fdc_advance_at(state.chip, LIB_UINT64_MAX);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, LIB_UINT64_MAX);
+        failed |= state.chip->data.phase != NXVM_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_READ;
+        nxvm_hardware_chips_fdc8272_terminal_count(state.chip);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, LIB_UINT64_MAX);
         failed |= state.chip->data.head_loaded_mask != 0u ||
             state.chip->data.head_unload_mask != 0u;
-        x86_fdc_destroy(state.chip);
+        nxvm_hardware_chips_fdc8272_destroy(state.chip);
     }
     {
         fixture state = {.present = LIB_TRUE, .ready_mask = 0x0fu};
-        const x86_fdc_timing timing = {.reset_ticks = 0u, .step_numerator = 3u, .step_denominator = 2u, .fm_byte_ticks = 0u, .mfm_byte_ticks = 0u};
+        const nxvm_hardware_chips_fdc8272_timing timing = {.reset_ticks = 0u, .step_numerator = 3u, .step_denominator = 2u, .fm_byte_ticks = 0u, .mfm_byte_ticks = 0u};
         const lib_u8 command[] = {0x4au, 0u};
         lib_u8 result[7];
         lib_u64 due;
@@ -508,14 +508,14 @@ static lib_i32 head_timers(void)
         fixture_arm(&state);
         fixture_command(&state, (const lib_u8[]){3u, 0xd2u, 6u}, 3u);
         for (lib_size i = 0u; i < sizeof(command); ++i)
-            x86_fdc_write_data(state.chip, command[i]);
+            nxvm_hardware_chips_fdc8272_write_data(state.chip, command[i]);
         advance(&state);
-        failed |= state.chip->data.phase != x86_fdc_PHASE_HEAD_LOAD ||
+        failed |= state.chip->data.phase != NXVM_HARDWARE_CHIPS_FDC8272_PHASE_HEAD_LOAD ||
             state.irq || state.drq ||
-            x86_fdc_next_due_tick(state.chip, &due) != LIB_STATUS_OK ||
+            nxvm_hardware_chips_fdc8272_next_due_tick(state.chip, &due) != LIB_STATUS_OK ||
             due != state.now + 9u;
         state.now = due - 1u;
-        x86_fdc_advance_at(state.chip, state.now);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, state.now);
         failed |= state.irq || state.drq;
         advance(&state);
         due = state.now + 48u;
@@ -526,14 +526,14 @@ static lib_i32 head_timers(void)
             result[5] != 1u || result[6] != 2u;
         /* Read ID reuses a loaded head and restarts HUT at its own completion. */
         fixture_command(&state, command, sizeof(command));
-        failed |= state.chip->data.phase != x86_fdc_PHASE_RESULT ||
+        failed |= state.chip->data.phase != NXVM_HARDWARE_CHIPS_FDC8272_PHASE_RESULT ||
             state.chip->data.head_unload_due_tick[0] != state.now + 48u ||
             !fixture_result(&state, result, 7u);
-        x86_fdc_destroy(state.chip);
+        nxvm_hardware_chips_fdc8272_destroy(state.chip);
     }
     for (lib_u8 ndma = 0u; ndma < 2u; ++ndma) {
         fixture state = {.present = LIB_TRUE, .ready_mask = 0x0fu};
-        const x86_fdc_timing timing = {.reset_ticks = 0u, .step_numerator = 3u, .step_denominator = 2u, .fm_byte_ticks = 0u, .mfm_byte_ticks = 0u};
+        const nxvm_hardware_chips_fdc8272_timing timing = {.reset_ticks = 0u, .step_numerator = 3u, .step_denominator = 2u, .fm_byte_ticks = 0u, .mfm_byte_ticks = 0u};
         const lib_u8 command[] = {0x4du, 0u, 2u, 1u, 0x1bu, 0xa5u};
         const lib_u8 id[] = {0u, 0u, 1u, 2u};
         lib_u8 result[7];
@@ -542,46 +542,46 @@ static lib_i32 head_timers(void)
         fixture_arm(&state);
         fixture_command(&state, (const lib_u8[]){3u, 0xd2u, (lib_u8)(6u | ndma)}, 3u);
         for (lib_size i = 0u; i < sizeof(command); ++i)
-            x86_fdc_write_data(state.chip, command[i]);
+            nxvm_hardware_chips_fdc8272_write_data(state.chip, command[i]);
         advance(&state);
-        failed |= state.chip->data.phase != x86_fdc_PHASE_HEAD_LOAD ||
+        failed |= state.chip->data.phase != NXVM_HARDWARE_CHIPS_FDC8272_PHASE_HEAD_LOAD ||
             state.irq || state.drq || state.bytes[0] != 0u ||
-            x86_fdc_next_due_tick(state.chip, &due) != LIB_STATUS_OK ||
+            nxvm_hardware_chips_fdc8272_next_due_tick(state.chip, &due) != LIB_STATUS_OK ||
             due != state.now + 9u;
         state.now = due - 1u;
-        x86_fdc_advance_at(state.chip, state.now);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, state.now);
         failed |= state.irq || state.drq;
         advance(&state);
-        failed |= state.chip->data.phase != x86_fdc_PHASE_EXECUTION_FORMAT ||
+        failed |= state.chip->data.phase != NXVM_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_FORMAT ||
             (ndma ? !state.irq || state.drq : !state.drq || state.irq);
         for (lib_size i = 0u; i < sizeof(id); ++i) {
-            if (ndma) x86_fdc_write_data(state.chip, id[i]);
-            else x86_fdc_dma_write(state.chip, id[i]);
+            if (ndma) nxvm_hardware_chips_fdc8272_write_data(state.chip, id[i]);
+            else nxvm_hardware_chips_fdc8272_dma_write(state.chip, id[i]);
         }
         failed |= state.chip->data.head_unload_due_tick[0] != state.now + 48u ||
             state.bytes[0] != 0xa5u || state.bytes[511] != 0xa5u ||
             !fixture_result(&state, result, 7u) ||
             result[0] != 0u || result[1] != 0u || result[2] != 0u || result[5] != 2u;
-        x86_fdc_destroy(state.chip);
+        nxvm_hardware_chips_fdc8272_destroy(state.chip);
     }
     {
         fixture state = {.present = LIB_TRUE, .ready_mask = 0x0fu};
-        const x86_fdc_timing timing = {.reset_ticks = 0u, .step_numerator = LIB_UINT64_MAX / 16u, .step_denominator = LIB_UINT64_MAX, .fm_byte_ticks = 0u, .mfm_byte_ticks = 0u};
+        const nxvm_hardware_chips_fdc8272_timing timing = {.reset_ticks = 0u, .step_numerator = LIB_UINT64_MAX / 16u, .step_denominator = LIB_UINT64_MAX, .fm_byte_ticks = 0u, .mfm_byte_ticks = 0u};
         const lib_u8 command[] = {0x46u, 0u, 0u, 0u, 1u, 2u, 1u, 0x1bu, 1u};
         lib_u64 due;
         if (fixture_create(&state, &timing) != LIB_STATUS_OK) return 1;
         fixture_arm(&state);
         fixture_command(&state, (const lib_u8[]){3u, 0xdfu, 0xfeu}, 3u);
         for (lib_size i = 0u; i < sizeof(command); ++i)
-            x86_fdc_write_data(state.chip, command[i]);
+            nxvm_hardware_chips_fdc8272_write_data(state.chip, command[i]);
         advance(&state);
-        failed |= x86_fdc_next_due_tick(state.chip, &due) != LIB_STATUS_OK ||
+        failed |= nxvm_hardware_chips_fdc8272_next_due_tick(state.chip, &due) != LIB_STATUS_OK ||
             due != state.now + 16u;
         state.now = due;
-        x86_fdc_advance_at(state.chip, state.now);
-        x86_fdc_terminal_count(state.chip);
+        nxvm_hardware_chips_fdc8272_advance_at(state.chip, state.now);
+        nxvm_hardware_chips_fdc8272_terminal_count(state.chip);
         failed |= state.chip->data.head_unload_due_tick[0] != state.now + 15u;
-        x86_fdc_destroy(state.chip);
+        nxvm_hardware_chips_fdc8272_destroy(state.chip);
     }
     if (failed) lib_c_fprintf(lib_c_stderr, "FDC head load/unload timing failed\n");
     return failed;
@@ -590,7 +590,7 @@ static lib_i32 head_timers(void)
 static lib_i32 service_deadlines(void)
 {
     static const lib_u8 commands[] = {6u, 12u, 5u, 9u, 17u, 25u, 29u, 2u, 13u};
-    const x86_fdc_timing timing = {
+    const nxvm_hardware_chips_fdc8272_timing timing = {
         .step_numerator = 1u, .step_denominator = 1u,
         .fm_byte_ticks = 32u, .mfm_byte_ticks = 16u,
         .fm_read_service_ticks = 27u, .mfm_read_service_ticks = 13u,
@@ -625,39 +625,39 @@ static lib_i32 service_deadlines(void)
                         (const lib_u8[]){opcode, 0u, 0u, 0u, 1u, 2u, 1u, 0x1bu, 1u}, 9u);
                 due = state.now + service;
                 failed |= !state.chip->data.service_pending ||
-                    x86_fdc_next_due_tick(state.chip, &state.now) != LIB_STATUS_OK ||
+                    nxvm_hardware_chips_fdc8272_next_due_tick(state.chip, &state.now) != LIB_STATUS_OK ||
                     state.now != due;
                 state.now = due - 1u;
-                x86_fdc_advance_at(state.chip, state.now);
+                nxvm_hardware_chips_fdc8272_advance_at(state.chip, state.now);
                 /* Polling MSR is not data service and cannot renew the limit. */
                 for (lib_u8 poll = 0u; poll < 4u; ++poll)
-                    (void)x86_fdc_read_status(state.chip);
+                    (void)nxvm_hardware_chips_fdc8272_read_status(state.chip);
                 failed |= state.chip->data.service_due_tick != due ||
                     !state.chip->data.service_pending;
                 if (action == 1u) {
                     if (reading) {
-                        if (ndma) x86_fdc_read_data(state.chip, &byte);
-                        else x86_fdc_dma_read(state.chip, &byte);
+                        if (ndma) nxvm_hardware_chips_fdc8272_read_data(state.chip, &byte);
+                        else nxvm_hardware_chips_fdc8272_dma_read(state.chip, &byte);
                         failed |= byte != 0x5au;
                     } else {
-                        if (ndma) x86_fdc_write_data(state.chip, byte);
-                        else x86_fdc_dma_write(state.chip, byte);
+                        if (ndma) nxvm_hardware_chips_fdc8272_write_data(state.chip, byte);
+                        else nxvm_hardware_chips_fdc8272_dma_write(state.chip, byte);
                     }
                     failed |= state.chip->data.service_pending;
-                    failed |= x86_fdc_next_due_tick(state.chip, &state.now) != LIB_STATUS_OK;
-                    x86_fdc_advance_at(state.chip, state.now);
+                    failed |= nxvm_hardware_chips_fdc8272_next_due_tick(state.chip, &state.now) != LIB_STATUS_OK;
+                    nxvm_hardware_chips_fdc8272_advance_at(state.chip, state.now);
                     due = state.now + service;
                     failed |= !state.chip->data.service_pending ||
                         state.chip->data.service_due_tick != due;
                 } else if (action == 2u) {
-                    x86_fdc_terminal_count(state.chip);
+                    nxvm_hardware_chips_fdc8272_terminal_count(state.chip);
                     failed |= state.chip->data.service_pending;
                 } else if (action == 3u) {
-                    x86_fdc_reset(state.chip);
+                    nxvm_hardware_chips_fdc8272_reset(state.chip);
                     failed |= state.chip->data.service_pending;
                 }
                 state.now = due;
-                x86_fdc_advance_at(state.chip, state.now);
+                nxvm_hardware_chips_fdc8272_advance_at(state.chip, state.now);
                 if (action != 3u) {
                     failed |= !fixture_result(&state, result, 7u) ||
                         result[0] != (action == 2u ? 0u : 0x40u) ||
@@ -670,7 +670,7 @@ static lib_i32 service_deadlines(void)
                     (action == 1u && writing && commands[command] != 13u ? 0xa5u : 0x5au);
                 for (lib_size index = 1u; index < sizeof(state.bytes); ++index)
                     failed |= state.bytes[index] != 0x5au;
-                x86_fdc_destroy(state.chip);
+                nxvm_hardware_chips_fdc8272_destroy(state.chip);
             }
         }
     }
@@ -681,7 +681,7 @@ static lib_i32 service_deadlines(void)
 int main(void)
 {
     fixture state = {.present = LIB_TRUE, .ready_mask = 0x0fu};
-    const x86_fdc_timing timing = {.reset_ticks = 8192u, .step_numerator = 8000u, .step_denominator = 1u, .fm_byte_ticks = 248u, .mfm_byte_ticks = 120u};
+    const nxvm_hardware_chips_fdc8272_timing timing = {.reset_ticks = 8192u, .step_numerator = 8000u, .step_denominator = 1u, .fm_byte_ticks = 248u, .mfm_byte_ticks = 120u};
     if (fixture_create(&state, &timing) != LIB_STATUS_OK) return 1;
     lib_i32 failed = ready_edges(&state);
     failed |= seek_ownership(&state);
@@ -692,6 +692,6 @@ int main(void)
     failed |= deadline_boundaries();
     failed |= head_timers();
     failed |= service_deadlines();
-    x86_fdc_destroy(state.chip);
+    nxvm_hardware_chips_fdc8272_destroy(state.chip);
     return failed != 0;
 }

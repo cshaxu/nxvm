@@ -9,20 +9,20 @@
 /* Diagnostic operations do not clock, reset or perform guest I/O. The
  * component owner reads its actual handles; callers receive copied values. */
 lib_status nxvm_hardware_test_board_base_support_boot_video(const nxvm_hardware_board_base_state *board,
-    x86_video_bus_observation *observation);
+    nxvm_hardware_chips_video_bus_observation *observation);
 lib_u8 nxvm_hardware_test_board_base_support_boot_pit_output(const nxvm_hardware_board_base_state *board,
     lib_u8 channel);
 lib_u8 nxvm_hardware_test_board_base_support_boot_fdc_dor(const nxvm_hardware_board_base_state *board);
 void nxvm_hardware_test_board_base_support_boot_bind_fdc_observer(nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_fdc_terminal_observation_provider *provider);
-x86_dma_signals nxvm_hardware_test_board_base_support_boot_dma_signals(const nxvm_hardware_board_base_state *board,
+nxvm_hardware_chips_dma8237_signals nxvm_hardware_test_board_base_support_boot_dma_signals(const nxvm_hardware_board_base_state *board,
     lib_u8 controller);
 lib_bool nxvm_hardware_test_board_base_support_boot_bat_ready(const nxvm_hardware_board_base_state *board);
 lib_bool nxvm_hardware_test_board_base_support_boot_keyboard_irq(const nxvm_hardware_board_base_state *board);
 lib_status nxvm_hardware_test_board_base_support_boot_keyboard_repeat(const nxvm_hardware_board_base_state *board,
     lib_u64 *ticks);
 lib_status nxvm_hardware_test_board_base_support_boot_ppi_output(const nxvm_hardware_board_base_state *board,
-    lib_u8 selector, x86_ppi8255_pins *pins);
+    lib_u8 selector, nxvm_hardware_chips_ppi8255_pins *pins);
 lib_status nxvm_hardware_test_board_base_support_boot_xt_keyboard_event(const nxvm_hardware_board_base_state *board,
     lib_u64 *ticks);
 lib_bool nxvm_hardware_test_board_base_support_boot_xt_byte_ready(const nxvm_hardware_board_base_state *board);

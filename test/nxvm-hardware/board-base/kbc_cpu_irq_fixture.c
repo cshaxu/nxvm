@@ -39,7 +39,7 @@ lib_i32 nxvm_hardware_test_board_base_kbc_board_cpu_reset_irq1(void)
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80286,
         .fpu_profile = X86_FPU_PROFILE_NONE,
-        .shared_pit_personality = X86_PIT_PERSONALITY_8253
+        .shared_pit_personality = NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8253
     };
     nxvm_hardware_test_board_base_kbc_cpu_fixture fixture = {0};
     x86_core_machine_run_result result;

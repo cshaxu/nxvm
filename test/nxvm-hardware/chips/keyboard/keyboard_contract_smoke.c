@@ -2,7 +2,7 @@
 #include "../support/keyboard_interface.h"
 
 typedef struct keyboard_probe {
-    x86_keyboard *keyboard;
+    nxvm_hardware_chips_keyboard_device *keyboard;
     lib_u8 bytes[3];
     lib_u8 count;
     lib_u32 resets;
@@ -11,22 +11,22 @@ typedef struct keyboard_probe {
     lib_u8 repeat_bytes[8];
     lib_size repeat_count;
     lib_status repeat_status;
-    x86_keyboard_signals at_reply;
+    nxvm_hardware_chips_keyboard_signals at_reply;
     lib_u32 resets_at_reply;
 } keyboard_probe;
 
-static lib_status admit_byte(x86_keyboard *keyboard, lib_u8 byte)
+static lib_status admit_byte(nxvm_hardware_chips_keyboard_device *keyboard, lib_u8 byte)
 {
     lib_u8 output;
     lib_size count;
-    return x86_keyboard_admit(keyboard, &byte, 1u, &output, 1u, &count);
+    return nxvm_hardware_chips_keyboard_admit(keyboard, &byte, 1u, &output, 1u, &count);
 }
 
 static void receive_reply(void *context, const lib_u8 *bytes, lib_u8 count)
 {
     keyboard_probe *probe = context;
     probe->count = count;
-    probe->at_reply = x86_keyboard_get_signals(probe->keyboard);
+    probe->at_reply = nxvm_hardware_chips_keyboard_get_signals(probe->keyboard);
     probe->resets_at_reply = probe->resets;
     if (count <= sizeof(probe->bytes)) {
         lib_memory_copy(probe->bytes, bytes, count);
@@ -51,20 +51,20 @@ static lib_status receive_repeat(void *context, const lib_u8 *bytes, lib_size co
     return LIB_STATUS_OK;
 }
 
-static lib_bool reply_is(x86_keyboard *keyboard, lib_u8 command,
-    const x86_keyboard_link *link, lib_u8 count,
+static lib_bool reply_is(nxvm_hardware_chips_keyboard_device *keyboard, lib_u8 command,
+    const nxvm_hardware_chips_keyboard_link *link, lib_u8 count,
     lib_u8 first, lib_u8 second, lib_u8 third)
 {
     keyboard_probe *probe = link->context;
     const lib_u8 expected[3] = { first, second, third };
     probe->count = 0u;
-    x86_keyboard_write(keyboard, command, link);
+    nxvm_hardware_chips_keyboard_write(keyboard, command, link);
     return probe->count == count &&
         lib_memory_compare(probe->bytes, expected, count) == 0;
 }
 
-static lib_bool command_matrix(x86_keyboard *keyboard,
-    const x86_keyboard_link *link)
+static lib_bool command_matrix(nxvm_hardware_chips_keyboard_device *keyboard,
+    const nxvm_hardware_chips_keyboard_link *link)
 {
     lib_u16 value;
     lib_bool failed = LIB_FALSE;
@@ -74,7 +74,7 @@ static lib_bool command_matrix(x86_keyboard *keyboard,
         lib_u8 first = 0xfau;
         lib_u8 second = 0u;
         lib_u8 third = 0u;
-        x86_keyboard_reset(keyboard);
+        nxvm_hardware_chips_keyboard_reset(keyboard);
         switch (value) {
         case 0xedu: case 0xf0u: case 0xf3u: case 0xf4u: case 0xf5u:
         case 0xf6u: case 0xf7u: case 0xf8u: case 0xf9u: case 0xfau:
@@ -89,21 +89,21 @@ static lib_bool command_matrix(x86_keyboard *keyboard,
     }
     /* Reserved options retain the model; ED--FF instead begin commands. */
     for (value = 0u; value < 0xedu; ++value) {
-        x86_keyboard_reset(keyboard);
+        nxvm_hardware_chips_keyboard_reset(keyboard);
         failed |= !reply_is(keyboard, 0xedu, link, 1u, 0xfau, 0u, 0u);
         failed |= !reply_is(keyboard, (lib_u8)value, link, 1u, 0xfau, 0u, 0u);
-        failed |= x86_keyboard_get_signals(keyboard).leds != (value & 7u);
+        failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).leds != (value & 7u);
         failed |= !reply_is(keyboard, 0xf0u, link, 1u, 0xfau, 0u, 0u);
         failed |= !reply_is(keyboard, (lib_u8)value, link,
             value == 0u ? 2u : 1u, value <= 3u ? 0xfau : 0xfeu, 2u, 0u);
-        failed |= x86_keyboard_get_signals(keyboard).scan_set !=
+        failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).scan_set !=
             (value >= 1u && value <= 3u ? value : 2u);
     }
     return failed;
 }
 
-static lib_bool repeat_matrix(x86_keyboard *keyboard,
-    const x86_keyboard_link *link)
+static lib_bool repeat_matrix(nxvm_hardware_chips_keyboard_device *keyboard,
+    const nxvm_hardware_chips_keyboard_link *link)
 {
     keyboard_probe *probe = link->context;
     lib_u16 value;
@@ -111,85 +111,85 @@ static lib_bool repeat_matrix(x86_keyboard *keyboard,
     for (value = 0u; value < 0xedu; ++value) {
         const lib_u64 initial = 120u * (1u + ((value >> 5u) & 3u));
         const lib_u64 interval = 2u * ((8u + (value & 7u)) << ((value >> 3u) & 3u));
-        x86_keyboard_reset(keyboard);
-        x86_keyboard_set_typematic_timing(keyboard, 240u, 48u);
+        nxvm_hardware_chips_keyboard_reset(keyboard);
+        nxvm_hardware_chips_keyboard_set_typematic_timing(keyboard, 240u, 48u);
         failed |= !reply_is(keyboard, 0xf3u, link, 1u, 0xfau, 0u, 0u);
         failed |= !reply_is(keyboard, (lib_u8)value, link, 1u, 0xfau, 0u, 0u);
         failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
         failed |= !repeat_due_in(keyboard, initial);
         probe->repeats = 0u;
-        failed |= x86_keyboard_advance(keyboard, initial - 1u, receive_repeat, probe);
+        failed |= nxvm_hardware_chips_keyboard_advance(keyboard, initial - 1u, receive_repeat, probe);
         failed |= probe->repeats != 0u;
-        failed |= !x86_keyboard_advance(keyboard, 1u, receive_repeat, probe);
+        failed |= !nxvm_hardware_chips_keyboard_advance(keyboard, 1u, receive_repeat, probe);
         failed |= probe->repeats != 1u || probe->repeated != 0x1cu;
         failed |= !repeat_due_in(keyboard, interval);
-        failed |= !x86_keyboard_advance(keyboard, interval * 3u + 1u, receive_repeat, probe);
+        failed |= !nxvm_hardware_chips_keyboard_advance(keyboard, interval * 3u + 1u, receive_repeat, probe);
         failed |= probe->repeats != 4u;
         failed |= !repeat_due_in(keyboard, interval - 1u);
         failed |= admit_byte(keyboard, 0xf0u) != LIB_STATUS_OK;
         failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
-        failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
-        failed |= x86_keyboard_advance(keyboard, 10000u, receive_repeat, probe);
+        failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 0u;
+        failed |= nxvm_hardware_chips_keyboard_advance(keyboard, 10000u, receive_repeat, probe);
     }
     return failed;
 }
 
-static lib_bool lifecycle(x86_keyboard *keyboard, const x86_keyboard_link *link)
+static lib_bool lifecycle(nxvm_hardware_chips_keyboard_device *keyboard, const nxvm_hardware_chips_keyboard_link *link)
 {
     keyboard_probe *probe = link->context;
     lib_bool failed = LIB_FALSE;
-    x86_keyboard_reset(keyboard);
-    failed |= !x86_keyboard_start(keyboard) || x86_keyboard_start(keyboard);
-    failed |= !x86_keyboard_get_signals(keyboard).bat_ready;
-    failed |= !x86_keyboard_take_bat(keyboard) || x86_keyboard_take_bat(keyboard);
+    nxvm_hardware_chips_keyboard_reset(keyboard);
+    failed |= !nxvm_hardware_chips_keyboard_start(keyboard) || nxvm_hardware_chips_keyboard_start(keyboard);
+    failed |= !nxvm_hardware_chips_keyboard_get_signals(keyboard).bat_ready;
+    failed |= !nxvm_hardware_chips_keyboard_take_bat(keyboard) || nxvm_hardware_chips_keyboard_take_bat(keyboard);
     failed |= !reply_is(keyboard, 0xffu, link, 1u, 0xfau, 0u, 0u);
-    failed |= !x86_keyboard_take_bat(keyboard) || x86_keyboard_start(keyboard);
+    failed |= !nxvm_hardware_chips_keyboard_take_bat(keyboard) || nxvm_hardware_chips_keyboard_start(keyboard);
     failed |= !reply_is(keyboard, 0xf5u, link, 1u, 0xfau, 0u, 0u);
-    failed |= x86_keyboard_get_signals(keyboard).scanning;
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning;
     failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_INVALID_STATE;
     failed |= !reply_is(keyboard, 0xf6u, link, 1u, 0xfau, 0u, 0u);
-    failed |= !x86_keyboard_get_signals(keyboard).scanning;
+    failed |= !nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning;
     failed |= !reply_is(keyboard, 0xf4u, link, 1u, 0xfau, 0u, 0u);
-    failed |= !x86_keyboard_get_signals(keyboard).scanning;
+    failed |= !nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning;
     failed |= !reply_is(keyboard, 0xedu, link, 1u, 0xfau, 0u, 0u);
-    x86_keyboard_cancel_parameter(keyboard);
+    nxvm_hardware_chips_keyboard_cancel_parameter(keyboard);
     failed |= !reply_is(keyboard, 0xeeu, link, 1u, 0xeeu, 0u, 0u);
-    failed |= x86_keyboard_get_signals(keyboard).leds != 0u;
-    x86_keyboard_note_output(keyboard, 0x9cu);
-    x86_keyboard_note_output(keyboard, 0xfeu);
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).leds != 0u;
+    nxvm_hardware_chips_keyboard_note_output(keyboard, 0x9cu);
+    nxvm_hardware_chips_keyboard_note_output(keyboard, 0xfeu);
     failed |= !reply_is(keyboard, 0xfeu, link, 1u, 0x9cu, 0u, 0u);
-    x86_keyboard_set_typematic_timing(keyboard, 240u, 48u);
-    x86_keyboard_reset(keyboard);
+    nxvm_hardware_chips_keyboard_set_typematic_timing(keyboard, 240u, 48u);
+    nxvm_hardware_chips_keyboard_reset(keyboard);
     failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
     failed |= !repeat_due_in(keyboard, 240u);
     failed |= !reply_is(keyboard, 0xf0u, link, 1u, 0xfau, 0u, 0u);
     failed |= !reply_is(keyboard, 1u, link, 1u, 0xfau, 0u, 0u);
     failed |= admit_byte(keyboard, 0x30u) != LIB_STATUS_OK;
     probe->repeats = 0u;
-    failed |= !x86_keyboard_advance(keyboard, 240u, receive_repeat, probe);
+    failed |= !nxvm_hardware_chips_keyboard_advance(keyboard, 240u, receive_repeat, probe);
     failed |= probe->repeats != 1u || probe->repeated != 0x30u;
     failed |= admit_byte(keyboard, 0xb0u) != LIB_STATUS_OK;
-    failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 0u;
     return failed;
 }
 
-static lib_bool command_order(x86_keyboard *keyboard, const x86_keyboard_link *link)
+static lib_bool command_order(nxvm_hardware_chips_keyboard_device *keyboard, const nxvm_hardware_chips_keyboard_link *link)
 {
     keyboard_probe *probe = link->context;
     lib_bool failed = LIB_FALSE;
     lib_u32 resets;
     lib_u8 leds;
-    x86_keyboard_reset(keyboard);
+    nxvm_hardware_chips_keyboard_reset(keyboard);
     failed |= !reply_is(keyboard, 0xf5u, link, 1u, 0xfau, 0u, 0u);
     resets = probe->resets;
     failed |= probe->at_reply.scanning || probe->resets_at_reply != resets;
     failed |= !reply_is(keyboard, 0xffu, link, 1u, 0xfau, 0u, 0u);
     failed |= probe->at_reply.scanning || probe->at_reply.bat_ready ||
         probe->resets_at_reply != resets;
-    failed |= !x86_keyboard_get_signals(keyboard).scanning ||
-        !x86_keyboard_get_signals(keyboard).bat_ready || probe->resets != resets + 1u;
-    x86_keyboard_clear_bat(keyboard);
-    failed |= x86_keyboard_take_bat(keyboard);
+    failed |= !nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning ||
+        !nxvm_hardware_chips_keyboard_get_signals(keyboard).bat_ready || probe->resets != resets + 1u;
+    nxvm_hardware_chips_keyboard_clear_bat(keyboard);
+    failed |= nxvm_hardware_chips_keyboard_take_bat(keyboard);
     failed |= !reply_is(keyboard, 0xedu, link, 1u, 0xfau, 0u, 0u);
     failed |= !reply_is(keyboard, 7u, link, 1u, 0xfau, 0u, 0u);
     resets = probe->resets;
@@ -197,28 +197,28 @@ static lib_bool command_order(x86_keyboard *keyboard, const x86_keyboard_link *l
     failed |= probe->at_reply.leds != 7u || probe->at_reply.scan_set != 2u ||
         probe->resets_at_reply != resets + 1u;
     failed |= !reply_is(keyboard, 0xf5u, link, 1u, 0xfau, 0u, 0u);
-    failed |= x86_keyboard_get_signals(keyboard).leds != 7u ||
-        x86_keyboard_get_signals(keyboard).scanning;
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).leds != 7u ||
+        nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning;
     failed |= !reply_is(keyboard, 0xf6u, link, 1u, 0xfau, 0u, 0u);
-    failed |= x86_keyboard_get_signals(keyboard).leds != 7u ||
-        !x86_keyboard_get_signals(keyboard).scanning;
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).leds != 7u ||
+        !nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning;
     failed |= !reply_is(keyboard, 0xffu, link, 1u, 0xfau, 0u, 0u);
-    failed |= x86_keyboard_get_signals(keyboard).leds != 0u;
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).leds != 0u;
     for (leds = 0u; leds < 8u; ++leds) {
         failed |= !reply_is(keyboard, 0xedu, link, 1u, 0xfau, 0u, 0u);
         failed |= !reply_is(keyboard, leds, link, 1u, 0xfau, 0u, 0u);
         failed |= !reply_is(keyboard, 0xf5u, link, 1u, 0xfau, 0u, 0u);
-        failed |= x86_keyboard_get_signals(keyboard).leds != leds ||
-            x86_keyboard_get_signals(keyboard).scanning;
+        failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).leds != leds ||
+            nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning;
         failed |= !reply_is(keyboard, 0xf6u, link, 1u, 0xfau, 0u, 0u);
-        failed |= x86_keyboard_get_signals(keyboard).leds != leds ||
-            !x86_keyboard_get_signals(keyboard).scanning;
+        failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).leds != leds ||
+            !nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning;
     }
     return failed;
 }
 
-static lib_bool parameter_scanning(x86_keyboard *keyboard,
-    const x86_keyboard_link *link)
+static lib_bool parameter_scanning(nxvm_hardware_chips_keyboard_device *keyboard,
+    const nxvm_hardware_chips_keyboard_link *link)
 {
     static const lib_u8 parameters[] = { 0xedu, 0xf0u, 0xf3u };
     keyboard_probe *probe = link->context;
@@ -228,34 +228,34 @@ static lib_bool parameter_scanning(x86_keyboard *keyboard,
     lib_size command;
     for (enabled = 0u; enabled < 2u; ++enabled) {
         for (parameter = 0u; parameter < sizeof(parameters); ++parameter) {
-            x86_keyboard_reset(keyboard);
-            x86_keyboard_set_typematic_timing(keyboard, 240u, 48u);
+            nxvm_hardware_chips_keyboard_reset(keyboard);
+            nxvm_hardware_chips_keyboard_set_typematic_timing(keyboard, 240u, 48u);
             if (enabled == 0u) {
                 failed |= !reply_is(keyboard, 0xf5u, link, 1u, 0xfau, 0u, 0u);
             } else failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
             failed |= !reply_is(keyboard, parameters[parameter], link, 1u, 0xfau, 0u, 0u);
-            failed |= x86_keyboard_get_signals(keyboard).scanning;
+            failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning;
             failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_INVALID_STATE;
             probe->repeats = 0u;
-            failed |= x86_keyboard_advance(keyboard, 10000u, receive_repeat, probe);
+            failed |= nxvm_hardware_chips_keyboard_advance(keyboard, 10000u, receive_repeat, probe);
             failed |= probe->repeats != 0u;
-            failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
+            failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 0u;
             failed |= !reply_is(keyboard, 1u, link, 1u, 0xfau, 0u, 0u);
-            failed |= x86_keyboard_get_signals(keyboard).scanning != (enabled != 0u);
+            failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning != (enabled != 0u);
             if (parameters[parameter] == 0xf0u) {
-                failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
+                failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 0u;
             }
             failed |= !reply_is(keyboard, parameters[parameter], link, 1u, 0xfau, 0u, 0u);
-            x86_keyboard_cancel_parameter(keyboard);
-            failed |= x86_keyboard_get_signals(keyboard).scanning != (enabled != 0u);
+            nxvm_hardware_chips_keyboard_cancel_parameter(keyboard);
+            failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning != (enabled != 0u);
             for (command = 0xedu; command <= 0xffu; ++command) {
                 lib_u8 expected[3];
                 lib_u8 count = 0u;
-                x86_keyboard_signals signals = { 0 };
+                nxvm_hardware_chips_keyboard_signals signals = { 0 };
                 lib_u8 pass;
                 /* Interrupted dispatch must match the same command at idle. */
                 for (pass = 0u; pass < 2u; ++pass) {
-                    x86_keyboard_reset(keyboard);
+                    nxvm_hardware_chips_keyboard_reset(keyboard);
                     failed |= !reply_is(keyboard, 0xedu, link, 1u, 0xfau, 0u, 0u);
                     failed |= !reply_is(keyboard, 7u, link, 1u, 0xfau, 0u, 0u);
                     if (enabled == 0u) {
@@ -264,13 +264,13 @@ static lib_bool parameter_scanning(x86_keyboard *keyboard,
                     if (pass != 0u) {
                         failed |= !reply_is(keyboard, parameters[parameter], link, 1u, 0xfau, 0u, 0u);
                     }
-                    x86_keyboard_write(keyboard, (lib_u8)command, link);
+                    nxvm_hardware_chips_keyboard_write(keyboard, (lib_u8)command, link);
                     if (pass == 0u) {
                         count = probe->count;
                         lib_memory_copy(expected, probe->bytes, count);
-                        signals = x86_keyboard_get_signals(keyboard);
+                        signals = nxvm_hardware_chips_keyboard_get_signals(keyboard);
                     } else {
-                        const x86_keyboard_signals actual = x86_keyboard_get_signals(keyboard);
+                        const nxvm_hardware_chips_keyboard_signals actual = nxvm_hardware_chips_keyboard_get_signals(keyboard);
                         failed |= probe->count != count ||
                             lib_memory_compare(probe->bytes, expected, count) != 0;
                         failed |= actual.leds != signals.leds ||
@@ -283,8 +283,8 @@ static lib_bool parameter_scanning(x86_keyboard *keyboard,
     return failed;
 }
 
-static lib_bool sequence_admission(x86_keyboard *keyboard,
-    const x86_keyboard_link *link)
+static lib_bool sequence_admission(nxvm_hardware_chips_keyboard_device *keyboard,
+    const nxvm_hardware_chips_keyboard_link *link)
 {
     keyboard_probe *probe = link->context;
     lib_bool failed = LIB_FALSE;
@@ -298,81 +298,81 @@ static lib_bool sequence_admission(x86_keyboard *keyboard,
         const lib_u8 plain_break[] = { set == 1u ? 0xc8u : 0xf0u, 0x75u };
         const lib_u8 extended_break[] = { 0xe0u,
             set == 1u ? 0xc8u : 0xf0u, 0x75u };
-        x86_keyboard_reset(keyboard);
-        x86_keyboard_set_typematic_timing(keyboard, 100u, 24u);
+        nxvm_hardware_chips_keyboard_reset(keyboard);
+        nxvm_hardware_chips_keyboard_set_typematic_timing(keyboard, 100u, 24u);
         failed |= !reply_is(keyboard, 0xf0u, link, 1u, 0xfau, 0u, 0u);
         failed |= !reply_is(keyboard, set, link, 1u, 0xfau, 0u, 0u);
-        failed |= x86_keyboard_admit(keyboard, make, sizeof(make), output,
+        failed |= nxvm_hardware_chips_keyboard_admit(keyboard, make, sizeof(make), output,
             sizeof(output), &count) != LIB_STATUS_OK || count != sizeof(make);
         failed |= lib_memory_compare(output, make, sizeof(make)) != 0;
-        failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 2u;
-        failed |= x86_keyboard_advance(keyboard, 25u, receive_repeat, probe);
-        failed |= x86_keyboard_admit(keyboard, make, sizeof(make), output,
+        failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 2u;
+        failed |= nxvm_hardware_chips_keyboard_advance(keyboard, 25u, receive_repeat, probe);
+        failed |= nxvm_hardware_chips_keyboard_admit(keyboard, make, sizeof(make), output,
             1u, &count) != LIB_STATUS_NO_MEMORY || count != 0u;
         failed |= !repeat_due_in(keyboard, 75u);
-        failed |= x86_keyboard_admit(keyboard, plain_break, set == 1u ? 1u : 2u,
+        failed |= nxvm_hardware_chips_keyboard_admit(keyboard, plain_break, set == 1u ? 1u : 2u,
             output, sizeof(output), &count) != LIB_STATUS_OK;
-        failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 2u;
+        failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 2u;
         probe->repeat_status = LIB_STATUS_NO_MEMORY;
-        failed |= x86_keyboard_advance(keyboard, 75u, receive_repeat, probe);
+        failed |= nxvm_hardware_chips_keyboard_advance(keyboard, 75u, receive_repeat, probe);
         failed |= !repeat_due_in(keyboard, 0u);
         probe->repeat_status = LIB_STATUS_OK;
-        failed |= !x86_keyboard_advance(keyboard, 0u, receive_repeat, probe);
+        failed |= !nxvm_hardware_chips_keyboard_advance(keyboard, 0u, receive_repeat, probe);
         failed |= probe->repeat_count != 2u ||
             lib_memory_compare(probe->repeat_bytes, make, sizeof(make)) != 0;
         failed |= !repeat_due_in(keyboard, 24u);
-        failed |= x86_keyboard_admit(keyboard, extended_break, set == 1u ? 2u : 3u,
+        failed |= nxvm_hardware_chips_keyboard_admit(keyboard, extended_break, set == 1u ? 2u : 3u,
             output, sizeof(output), &count) != LIB_STATUS_OK;
-        failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
+        failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 0u;
     }
-    x86_keyboard_reset(keyboard);
+    nxvm_hardware_chips_keyboard_reset(keyboard);
     failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
-    failed |= x86_keyboard_admit(keyboard, pause, sizeof(pause), output,
+    failed |= nxvm_hardware_chips_keyboard_admit(keyboard, pause, sizeof(pause), output,
         sizeof(output), &count) != LIB_STATUS_OK || count != sizeof(pause);
-    failed |= !x86_keyboard_advance(keyboard, 100u, receive_repeat, probe);
+    failed |= !nxvm_hardware_chips_keyboard_advance(keyboard, 100u, receive_repeat, probe);
     failed |= probe->repeat_count != 1u || probe->repeated != 0x1cu;
-    failed |= x86_keyboard_admit(keyboard, invalid, sizeof(invalid), output,
+    failed |= nxvm_hardware_chips_keyboard_admit(keyboard, invalid, sizeof(invalid), output,
         sizeof(output), &count) != LIB_STATUS_INVALID_ARGUMENT || count != 0u;
     failed |= !repeat_due_in(keyboard, 24u);
     /* A rejected suffix must not consume the previously accepted prefix. */
     failed |= admit_byte(keyboard, 0xe0u) != LIB_STATUS_OK;
-    failed |= x86_keyboard_admit(keyboard, invalid + 1u, 2u, output,
+    failed |= nxvm_hardware_chips_keyboard_admit(keyboard, invalid + 1u, 2u, output,
         sizeof(output), &count) != LIB_STATUS_INVALID_ARGUMENT || count != 0u;
     failed |= admit_byte(keyboard, 0x75u) != LIB_STATUS_OK;
-    failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 2u;
-    x86_keyboard_set_typematic_timing(keyboard, 0u, 0u);
-    failed |= x86_keyboard_advance(keyboard, 10000u, receive_repeat, probe);
-    failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 2u;
+    nxvm_hardware_chips_keyboard_set_typematic_timing(keyboard, 0u, 0u);
+    failed |= nxvm_hardware_chips_keyboard_advance(keyboard, 10000u, receive_repeat, probe);
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 0u;
     /* A rate option can round a small caller-configured period to zero. */
-    x86_keyboard_set_typematic_timing(keyboard, 100u, 1u);
+    nxvm_hardware_chips_keyboard_set_typematic_timing(keyboard, 100u, 1u);
     failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
     failed |= !reply_is(keyboard, 0xf3u, link, 1u, 0xfau, 0u, 0u);
     failed |= !reply_is(keyboard, 0u, link, 1u, 0xfau, 0u, 0u);
-    failed |= x86_keyboard_advance(keyboard, 10000u, receive_repeat, probe);
-    failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
+    failed |= nxvm_hardware_chips_keyboard_advance(keyboard, 10000u, receive_repeat, probe);
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 0u;
     return failed;
 }
 
-static lib_bool enable_clears_prefix(x86_keyboard *keyboard,
-    const x86_keyboard_link *link)
+static lib_bool enable_clears_prefix(nxvm_hardware_chips_keyboard_device *keyboard,
+    const nxvm_hardware_chips_keyboard_link *link)
 {
     keyboard_probe *probe = link->context;
     lib_bool failed = LIB_FALSE;
     lib_u32 resets;
-    x86_keyboard_reset(keyboard);
-    x86_keyboard_set_typematic_timing(keyboard, 100u, 24u);
+    nxvm_hardware_chips_keyboard_reset(keyboard);
+    nxvm_hardware_chips_keyboard_set_typematic_timing(keyboard, 100u, 24u);
     failed |= admit_byte(keyboard, 0xe0u) != LIB_STATUS_OK;
     resets = probe->resets;
     failed |= !reply_is(keyboard, 0xf4u, link, 1u, 0xfau, 0u, 0u);
     failed |= probe->resets_at_reply != resets + 1u;
     failed |= admit_byte(keyboard, 0x75u) != LIB_STATUS_OK;
-    failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 1u;
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 1u;
     failed |= !repeat_due_in(keyboard, 100u);
     failed |= admit_byte(keyboard, 0xf0u) != LIB_STATUS_OK;
     failed |= !reply_is(keyboard, 0xf4u, link, 1u, 0xfau, 0u, 0u);
-    failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 0u;
     failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
-    failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 1u;
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 1u;
     return failed;
 }
 
@@ -401,8 +401,8 @@ static lib_u8 set3_source_type(lib_u8 code)
     return 0u;
 }
 
-static lib_bool set3_key_contract(x86_keyboard *keyboard,
-    const x86_keyboard_link *link, lib_u8 code, lib_u8 type)
+static lib_bool set3_key_contract(nxvm_hardware_chips_keyboard_device *keyboard,
+    const nxvm_hardware_chips_keyboard_link *link, lib_u8 code, lib_u8 type)
 {
     keyboard_probe *probe = link->context;
     const lib_u8 released[] = { 0xf0u, code };
@@ -411,24 +411,24 @@ static lib_bool set3_key_contract(x86_keyboard *keyboard,
     lib_bool failed = LIB_FALSE;
     probe->repeat_status = LIB_STATUS_OK;
     probe->repeats = 0u;
-    failed |= x86_keyboard_admit(keyboard, &code, 1u, output, sizeof(output), &count) !=
+    failed |= nxvm_hardware_chips_keyboard_admit(keyboard, &code, 1u, output, sizeof(output), &count) !=
         LIB_STATUS_OK || count != 1u || output[0] != code;
-    failed |= x86_keyboard_advance(keyboard, 100u, receive_repeat, probe) != ((type & 4u) != 0u);
+    failed |= nxvm_hardware_chips_keyboard_advance(keyboard, 100u, receive_repeat, probe) != ((type & 4u) != 0u);
     failed |= probe->repeats != ((type & 4u) != 0u ? 1u : 0u);
     if ((type & 4u) != 0u)
         failed |= probe->repeat_count != 1u || probe->repeat_bytes[0] != code;
     output[0] = output[1] = 0xa5u;
-    failed |= x86_keyboard_admit(keyboard, released, sizeof(released), output,
+    failed |= nxvm_hardware_chips_keyboard_admit(keyboard, released, sizeof(released), output,
         (type & 2u) != 0u ? sizeof(output) : 0u, &count) != LIB_STATUS_OK;
     if ((type & 2u) != 0u) {
         failed |= count != 2u || lib_memory_compare(output, released, sizeof(released)) != 0;
     } else failed |= count != 0u || output[0] != 0xa5u || output[1] != 0xa5u;
-    failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).repeat_bytes != 0u;
     return failed;
 }
 
-static lib_bool set3_key_types(x86_keyboard *keyboard,
-    const x86_keyboard_link *link)
+static lib_bool set3_key_types(nxvm_hardware_chips_keyboard_device *keyboard,
+    const nxvm_hardware_chips_keyboard_link *link)
 {
     static const lib_u8 commands[] = { 0u, 0xf7u, 0xf8u, 0xf9u, 0xfau };
     static const lib_u8 types[] = { 0u, 5u, 3u, 1u, 7u };
@@ -439,8 +439,8 @@ static lib_bool set3_key_types(x86_keyboard *keyboard,
         if (source_type == 0u) continue;
         ++keys;
         for (lib_size mode = 0u; mode < sizeof(commands); ++mode) {
-            x86_keyboard_reset(keyboard);
-            x86_keyboard_set_typematic_timing(keyboard, 100u, 24u);
+            nxvm_hardware_chips_keyboard_reset(keyboard);
+            nxvm_hardware_chips_keyboard_set_typematic_timing(keyboard, 100u, 24u);
             failed |= !reply_is(keyboard, 0xf0u, link, 1u, 0xfau, 0u, 0u);
             failed |= !reply_is(keyboard, 3u, link, 1u, 0xfau, 0u, 0u);
             if (commands[mode] != 0u)
@@ -449,13 +449,13 @@ static lib_bool set3_key_types(x86_keyboard *keyboard,
                 mode == 0u ? source_type : types[mode]);
         }
         for (lib_u8 mode = 0u; mode < 3u; ++mode) {
-            x86_keyboard_reset(keyboard);
-            x86_keyboard_set_typematic_timing(keyboard, 100u, 24u);
+            nxvm_hardware_chips_keyboard_reset(keyboard);
+            nxvm_hardware_chips_keyboard_set_typematic_timing(keyboard, 100u, 24u);
             failed |= !reply_is(keyboard, 0xf0u, link, 1u, 0xfau, 0u, 0u);
             failed |= !reply_is(keyboard, 3u, link, 1u, 0xfau, 0u, 0u);
             failed |= !reply_is(keyboard, (lib_u8)(0xfbu + mode), link, 1u, 0xfau, 0u, 0u);
             failed |= !reply_is(keyboard, (lib_u8)code, link, 1u, 0xfau, 0u, 0u);
-            failed |= x86_keyboard_get_signals(keyboard).scanning;
+            failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning;
             failed |= !reply_is(keyboard, 0xf4u, link, 1u, 0xfau, 0u, 0u);
             failed |= set3_key_contract(keyboard, link, (lib_u8)code, types[mode + 1u]);
         }
@@ -464,35 +464,35 @@ static lib_bool set3_key_types(x86_keyboard *keyboard,
     return failed;
 }
 
-static lib_bool set3_capacity_and_reset(x86_keyboard *keyboard,
-    const x86_keyboard_link *link)
+static lib_bool set3_capacity_and_reset(nxvm_hardware_chips_keyboard_device *keyboard,
+    const nxvm_hardware_chips_keyboard_link *link)
 {
     const lib_u8 released[] = { 0xf0u, 0x1cu };
     const lib_u8 malformed[] = { 0xf0u, 0xf0u };
     lib_u8 output[4];
     lib_size count;
     lib_bool failed = LIB_FALSE;
-    x86_keyboard_reset(keyboard);
-    x86_keyboard_set_typematic_timing(keyboard, 100u, 24u);
+    nxvm_hardware_chips_keyboard_reset(keyboard);
+    nxvm_hardware_chips_keyboard_set_typematic_timing(keyboard, 100u, 24u);
     failed |= !reply_is(keyboard, 0xf0u, link, 1u, 0xfau, 0u, 0u);
     failed |= !reply_is(keyboard, 3u, link, 1u, 0xfau, 0u, 0u);
     failed |= !reply_is(keyboard, 0xfau, link, 1u, 0xfau, 0u, 0u);
-    failed |= x86_keyboard_admit(keyboard, released + 1u, 1u, output, 1u, &count) != LIB_STATUS_OK;
-    failed |= x86_keyboard_admit(keyboard, released, 2u, output, 1u, &count) !=
+    failed |= nxvm_hardware_chips_keyboard_admit(keyboard, released + 1u, 1u, output, 1u, &count) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_chips_keyboard_admit(keyboard, released, 2u, output, 1u, &count) !=
         LIB_STATUS_NO_MEMORY || count != 0u;
     failed |= !repeat_due_in(keyboard, 100u);
-    failed |= x86_keyboard_admit(keyboard, released, 1u, output, 0u, &count) !=
+    failed |= nxvm_hardware_chips_keyboard_admit(keyboard, released, 1u, output, 0u, &count) !=
         LIB_STATUS_OK || count != 0u;
-    failed |= x86_keyboard_admit(keyboard, released + 1u, 1u, output, 1u, &count) !=
+    failed |= nxvm_hardware_chips_keyboard_admit(keyboard, released + 1u, 1u, output, 1u, &count) !=
         LIB_STATUS_NO_MEMORY || count != 0u;
-    failed |= x86_keyboard_admit(keyboard, released + 1u, 1u, output, 2u, &count) !=
+    failed |= nxvm_hardware_chips_keyboard_admit(keyboard, released + 1u, 1u, output, 2u, &count) !=
         LIB_STATUS_OK || count != 2u || lib_memory_compare(output, released, 2u) != 0;
-    failed |= x86_keyboard_admit(keyboard, malformed, 2u, output, sizeof(output), &count) !=
+    failed |= nxvm_hardware_chips_keyboard_admit(keyboard, malformed, 2u, output, sizeof(output), &count) !=
         LIB_STATUS_INVALID_ARGUMENT || count != 0u;
-    failed |= x86_keyboard_admit(keyboard, released + 1u, 1u, output, 1u, &count) !=
+    failed |= nxvm_hardware_chips_keyboard_admit(keyboard, released + 1u, 1u, output, 1u, &count) !=
         LIB_STATUS_OK || count != 1u || output[0] != 0x1cu;
     failed |= !reply_is(keyboard, 0xf6u, link, 1u, 0xfau, 0u, 0u);
-    failed |= x86_keyboard_get_signals(keyboard).scan_set != 2u;
+    failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).scan_set != 2u;
     failed |= !reply_is(keyboard, 0xf0u, link, 1u, 0xfau, 0u, 0u);
     failed |= !reply_is(keyboard, 3u, link, 1u, 0xfau, 0u, 0u);
     failed |= !reply_is(keyboard, 0xf0u, link, 1u, 0xfau, 0u, 0u);
@@ -503,15 +503,15 @@ static lib_bool set3_capacity_and_reset(x86_keyboard *keyboard,
         if (set3_source_type((lib_u8)code) != 0u) continue;
         failed |= !reply_is(keyboard, 0xfcu, link, 1u, 0xfau, 0u, 0u);
         failed |= !reply_is(keyboard, (lib_u8)code, link, 1u, 0xfeu, 0u, 0u);
-        failed |= x86_keyboard_get_signals(keyboard).scanning;
-        x86_keyboard_cancel_parameter(keyboard);
+        failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning;
+        nxvm_hardware_chips_keyboard_cancel_parameter(keyboard);
         failed |= !reply_is(keyboard, 0xf4u, link, 1u, 0xfau, 0u, 0u);
     }
     return failed;
 }
 
-static lib_bool set3_legacy_and_transactions(x86_keyboard *keyboard,
-    const x86_keyboard_link *link)
+static lib_bool set3_legacy_and_transactions(nxvm_hardware_chips_keyboard_device *keyboard,
+    const nxvm_hardware_chips_keyboard_link *link)
 {
     lib_bool failed = LIB_FALSE;
     lib_u8 output[2];
@@ -519,12 +519,12 @@ static lib_bool set3_legacy_and_transactions(x86_keyboard *keyboard,
     for (lib_u8 set = 1u; set <= 2u; ++set) {
         const lib_u8 make = set == 1u ? 0x1eu : 0x1cu;
         for (lib_u8 command = 0xf7u; command <= 0xfau; ++command) {
-            x86_keyboard_reset(keyboard);
-            x86_keyboard_set_typematic_timing(keyboard, 100u, 24u);
+            nxvm_hardware_chips_keyboard_reset(keyboard);
+            nxvm_hardware_chips_keyboard_set_typematic_timing(keyboard, 100u, 24u);
             failed |= !reply_is(keyboard, 0xf0u, link, 1u, 0xfau, 0u, 0u);
             failed |= !reply_is(keyboard, set, link, 1u, 0xfau, 0u, 0u);
             failed |= !reply_is(keyboard, command, link, 1u, 0xfau, 0u, 0u);
-            failed |= x86_keyboard_admit(keyboard, &make, 1u, output, sizeof(output), &count) !=
+            failed |= nxvm_hardware_chips_keyboard_admit(keyboard, &make, 1u, output, sizeof(output), &count) !=
                 LIB_STATUS_OK || count != 1u || output[0] != make;
             /* Set-3 key types do not remove native Set-1/Set-2 typematic. */
             failed |= !repeat_due_in(keyboard, 100u);
@@ -535,24 +535,24 @@ static lib_bool set3_legacy_and_transactions(x86_keyboard *keyboard,
         }
     }
     for (lib_u8 command = 0xf7u; command <= 0xfau; ++command) {
-        x86_keyboard_reset(keyboard);
+        nxvm_hardware_chips_keyboard_reset(keyboard);
         failed |= !reply_is(keyboard, 0xf5u, link, 1u, 0xfau, 0u, 0u);
         failed |= !reply_is(keyboard, command, link, 1u, 0xfau, 0u, 0u);
-        failed |= x86_keyboard_get_signals(keyboard).scanning;
+        failed |= nxvm_hardware_chips_keyboard_get_signals(keyboard).scanning;
     }
     for (lib_u8 parameter = 0xfbu; parameter <= 0xfdu; ++parameter) {
         for (lib_u16 command = 0xedu; command <= 0xffu; ++command) {
             keyboard_probe *probe = link->context;
             lib_u8 expected[3];
             lib_u8 count = 0u;
-            x86_keyboard_signals expected_signals = {0};
+            nxvm_hardware_chips_keyboard_signals expected_signals = {0};
             for (lib_u8 interrupted = 0u; interrupted < 2u; ++interrupted) {
-                x86_keyboard_reset(keyboard);
+                nxvm_hardware_chips_keyboard_reset(keyboard);
                 failed |= !reply_is(keyboard, 0xf5u, link, 1u, 0xfau, 0u, 0u);
                 if (interrupted != 0u)
                     failed |= !reply_is(keyboard, parameter, link, 1u, 0xfau, 0u, 0u);
-                x86_keyboard_write(keyboard, (lib_u8)command, link);
-                const x86_keyboard_signals signals = x86_keyboard_get_signals(keyboard);
+                nxvm_hardware_chips_keyboard_write(keyboard, (lib_u8)command, link);
+                const nxvm_hardware_chips_keyboard_signals signals = nxvm_hardware_chips_keyboard_get_signals(keyboard);
                 if (interrupted == 0u) {
                     count = probe->count;
                     lib_memory_copy(expected, probe->bytes, count);
@@ -569,11 +569,11 @@ static lib_bool set3_legacy_and_transactions(x86_keyboard *keyboard,
 
 int main(void)
 {
-    x86_keyboard *keyboard = LIB_NULL;
+    nxvm_hardware_chips_keyboard_device *keyboard = LIB_NULL;
     keyboard_probe probe = { 0 };
-    const x86_keyboard_link link = { receive_reply, reset_stream, &probe };
+    const nxvm_hardware_chips_keyboard_link link = { receive_reply, reset_stream, &probe };
     lib_bool failed;
-    if (x86_keyboard_create(&keyboard) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_chips_keyboard_create(&keyboard) != LIB_STATUS_OK) return 1;
     probe.keyboard = keyboard;
     failed = command_matrix(keyboard, &link);
     failed |= repeat_matrix(keyboard, &link);
@@ -585,6 +585,6 @@ int main(void)
     failed |= set3_key_types(keyboard, &link);
     failed |= set3_capacity_and_reset(keyboard, &link);
     failed |= set3_legacy_and_transactions(keyboard, &link);
-    x86_keyboard_destroy(keyboard);
+    nxvm_hardware_chips_keyboard_destroy(keyboard);
     return failed ? 1 : 0;
 }

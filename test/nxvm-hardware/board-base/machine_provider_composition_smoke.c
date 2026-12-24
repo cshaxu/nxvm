@@ -6,7 +6,7 @@
 #include "nxvm-hardware/chips/rtc146818/rtc146818_interface.h"
 
 typedef struct nxvm_hardware_test_board_base_mantle_fixture {
-    x86_rtc *rtc;
+    nxvm_hardware_chips_rtc146818_device *rtc;
     nxvm_hardware_board_base_media_registry *media;
     lib_u8 media_byte;
 } nxvm_hardware_test_board_base_mantle_fixture;
@@ -14,13 +14,13 @@ typedef struct nxvm_hardware_test_board_base_mantle_fixture {
 static void nxvm_hardware_test_board_base_fixture_reset(void *context)
 {
     nxvm_hardware_test_board_base_mantle_fixture *fixture = (nxvm_hardware_test_board_base_mantle_fixture *)context;
-    if (fixture != LIB_NULL) x86_rtc_reset(fixture->rtc);
+    if (fixture != LIB_NULL) nxvm_hardware_chips_rtc146818_reset(fixture->rtc);
 }
 
 static void nxvm_hardware_test_board_base_fixture_advance(void *context, lib_u64 elapsed_ticks)
 {
     nxvm_hardware_test_board_base_mantle_fixture *fixture = (nxvm_hardware_test_board_base_mantle_fixture *)context;
-    if (fixture != LIB_NULL) x86_rtc_advance(fixture->rtc, elapsed_ticks);
+    if (fixture != LIB_NULL) nxvm_hardware_chips_rtc146818_advance(fixture->rtc, elapsed_ticks);
 }
 
 static const x86_core_machine_execution_provider nxvm_hardware_test_board_base_fixture_execution_provider = {
@@ -65,7 +65,7 @@ lib_i32 main(void)
         .fpu_profile = X86_FPU_PROFILE_NONE,
         .ticks_per_instruction = 1u
     };
-    const x86_rtc_config rtc_config = {1u, 0u, 0u, LIB_FALSE};
+    const nxvm_hardware_chips_rtc146818_config rtc_config = {1u, 0u, 0u, LIB_FALSE};
     const x86_core_machine_entry_plan_preload preload = { 0x0200u, halt, sizeof(halt) };
     x86_core_machine_entry_plan plan = { 0 };
     x86_core_machine_run_budget budget = { 1u, 0u };
@@ -79,7 +79,7 @@ lib_i32 main(void)
     fixture.media_byte = 0xa5u;
     if (nxvm_hardware_board_base_media_registry_create(&fixture.media) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
-        x86_rtc_create(&rtc_config, LIB_NULL, LIB_NULL, &fixture.rtc) !=
+        nxvm_hardware_chips_rtc146818_create(&rtc_config, LIB_NULL, LIB_NULL, &fixture.rtc) !=
             LIB_STATUS_OK) failed |= 0x01;
     if (!failed) {
         if (x86_core_machine_bind_execution_provider(machine,
@@ -106,7 +106,7 @@ lib_i32 main(void)
             !media_info.present)) failed |= 0x100;
     }
     x86_core_machine_destroy(machine);
-    x86_rtc_destroy(fixture.rtc);
+    nxvm_hardware_chips_rtc146818_destroy(fixture.rtc);
     nxvm_hardware_board_base_media_registry_destroy(fixture.media);
     if (failed) {
         lib_c_printf("mantle shape failed=%x reason=%u\n", failed, result.reason);

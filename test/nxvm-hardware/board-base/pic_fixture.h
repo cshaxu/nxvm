@@ -51,7 +51,7 @@ static inline void nxvm_hardware_test_board_base_pic_program_vector(nxvm_hardwar
 /* Copied register observation; guest poll reads still use the Core bus. */
 static inline lib_u8 nxvm_hardware_test_board_base_pic_read(nxvm_hardware_board_base_pic_bus *bus, lib_u8 selector)
 {
-    x86_pic_register_state state = {0};
+    nxvm_hardware_chips_pic8259_register_state state = {0};
     if (nxvm_hardware_board_base_pic_capture_registers(bus, &state) != LIB_STATUS_OK)
         lib_test_assert(LIB_FALSE);
     return selector == 1u ? state.imr : (selector == 0x0bu ? state.isr : state.irr);
@@ -61,7 +61,7 @@ static inline lib_u8 nxvm_hardware_test_board_base_pic_read(nxvm_hardware_board_
 static inline lib_bool nxvm_hardware_test_board_base_pic_source_route(nxvm_hardware_board_base_pic_bus *master,
     nxvm_hardware_board_base_pic_bus *slave, nxvm_hardware_board_base_pic_irq_source *source, lib_u8 irq)
 {
-    x86_pic_register_state state = {0};
+    nxvm_hardware_chips_pic8259_register_state state = {0};
     nxvm_hardware_board_base_pic_irq_source_deassert(source);
     nxvm_hardware_board_base_pic_reset(master, slave);
     nxvm_hardware_test_board_base_pic_program_vector(master, 8u);

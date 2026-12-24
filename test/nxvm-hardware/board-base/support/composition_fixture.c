@@ -105,7 +105,7 @@ void nxvm_hardware_test_board_base_support_dma_request_assert(nxvm_hardware_boar
 
 void nxvm_hardware_test_board_base_support_pit_advance(nxvm_hardware_board_base_state *board, lib_u64 ticks)
 {
-    x86_pit_advance(board->shared_pit, ticks);
+    nxvm_hardware_chips_pit825x_advance(board->shared_pit, ticks);
 }
 
 lib_bool nxvm_hardware_test_board_base_support_pic_source_matches(nxvm_hardware_board_base_state *board,

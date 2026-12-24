@@ -46,39 +46,39 @@ static lib_status nxvm_hardware_test_board_base_port_assembly_install_ports(x86_
 #undef x86_core_machine_install_port_routes
 
 static lib_bool nxvm_hardware_test_board_base_fail_fdc_create;
-static lib_status nxvm_hardware_test_board_base_port_assembly_create_fdc(x86_fdc_model model, const x86_fdc_connection *connection,
-    const x86_fdc_timing *timing, x86_fdc **out_fdc)
+static lib_status nxvm_hardware_test_board_base_port_assembly_create_fdc(nxvm_hardware_chips_fdc8272_model model, const nxvm_hardware_chips_fdc8272_connection *connection,
+    const nxvm_hardware_chips_fdc8272_timing *timing, nxvm_hardware_chips_fdc8272_device **out_fdc)
 {
     if (nxvm_hardware_test_board_base_fail_fdc_create) {
         *out_fdc = LIB_NULL;
         return LIB_STATUS_NO_MEMORY;
     }
-    return x86_fdc_create(model, connection, timing, out_fdc);
+    return nxvm_hardware_chips_fdc8272_create(model, connection, timing, out_fdc);
 }
 
 /* Inject a failed dependency at the adapter's existing create boundary. */
-#define x86_fdc_create nxvm_hardware_test_board_base_port_assembly_create_fdc
+#define nxvm_hardware_chips_fdc8272_create nxvm_hardware_test_board_base_port_assembly_create_fdc
 #define x86_core_machine_install_port_routes nxvm_hardware_test_board_base_port_assembly_install_ports
 #include "nxvm-hardware/board-base/fdc.c"
 #undef x86_core_machine_install_port_routes
-#undef x86_fdc_create
+#undef nxvm_hardware_chips_fdc8272_create
 
 static lib_bool nxvm_hardware_test_board_base_fail_hdc_create;
-static lib_status nxvm_hardware_test_board_base_port_assembly_create_hdc(const x86_hdc_config *config,
-    const x86_hdc_connection *connection, x86_hdc **out_hdc)
+static lib_status nxvm_hardware_test_board_base_port_assembly_create_hdc(const nxvm_hardware_chips_hdc_config *config,
+    const nxvm_hardware_chips_hdc_connection *connection, nxvm_hardware_chips_hdc_device **out_hdc)
 {
     if (nxvm_hardware_test_board_base_fail_hdc_create) {
         *out_hdc = LIB_NULL;
         return LIB_STATUS_NO_MEMORY;
     }
-    return x86_hdc_create(config, connection, out_hdc);
+    return nxvm_hardware_chips_hdc_create(config, connection, out_hdc);
 }
 
-#define x86_hdc_create nxvm_hardware_test_board_base_port_assembly_create_hdc
+#define nxvm_hardware_chips_hdc_create nxvm_hardware_test_board_base_port_assembly_create_hdc
 #define x86_core_machine_install_port_routes nxvm_hardware_test_board_base_port_assembly_install_ports
 #include "nxvm-hardware/board-base/hdc.c"
 #undef x86_core_machine_install_port_routes
-#undef x86_hdc_create
+#undef nxvm_hardware_chips_hdc_create
 
 nxvm_hardware_test_board_base_port_assembly_board_observation nxvm_hardware_test_board_base_port_assembly_board_capture(
     const nxvm_hardware_board_base_state *board)
@@ -196,13 +196,13 @@ lib_status nxvm_hardware_test_board_base_port_assembly_hdc_try(nxvm_hardware_boa
 
 lib_i32 nxvm_hardware_test_board_base_port_assembly_refresh_count(nxvm_hardware_board_base_state *board)
 {
-    x86_pit *pit = board->shared_pit;
+    nxvm_hardware_chips_pit825x_device *pit = board->shared_pit;
     lib_u8 low = 0u, high = 0u;
 
     /* The reload becomes observable on the next input-clock cycle. */
-    x86_pit_advance(pit, 1u);
-    return x86_pit_write_register(pit, 3u, 0x40u) != LIB_STATUS_OK ||
-        x86_pit_read_counter(pit, 1u, &low) != LIB_STATUS_OK ||
-        x86_pit_read_counter(pit, 1u, &high) != LIB_STATUS_OK ||
+    nxvm_hardware_chips_pit825x_advance(pit, 1u);
+    return nxvm_hardware_chips_pit825x_write_register(pit, 3u, 0x40u) != LIB_STATUS_OK ||
+        nxvm_hardware_chips_pit825x_read_counter(pit, 1u, &low) != LIB_STATUS_OK ||
+        nxvm_hardware_chips_pit825x_read_counter(pit, 1u, &high) != LIB_STATUS_OK ||
         low != 18u || high != 0u;
 }

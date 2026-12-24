@@ -21,7 +21,7 @@ static void signal_level(void *context, lib_bool asserted)
 static void check_ecc_model(lib_u32 polynomial, lib_u8 limit,
     const lib_u32 expected[5])
 {
-    x86_hdc_record record = {0}, original, damaged;
+    nxvm_hardware_chips_hdc_record record = {0}, original, damaged;
     lib_u8 burst;
     for (lib_u32 vector = 0u; vector < 5u; ++vector) {
         lib_memory_set(&record, 0, sizeof(record));
@@ -30,12 +30,12 @@ static void check_ecc_model(lib_u32 polynomial, lib_u8 limit,
                 vector == 2u ? (lib_u8)byte :
                 vector == 3u && byte == 0u ? 0x80u :
                 vector == 4u && byte == 511u ? 1u : 0u;
-        x86_hdc_ecc_encode(&record, polynomial);
+        nxvm_hardware_chips_hdc_ecc_encode(&record, polynomial);
         for (lib_u32 byte = 0u; byte < 4u; ++byte)
             lib_test_assert(record.ecc[byte] == (lib_u8)(expected[vector] >>
                 (24u - 8u * byte)));
         lib_test_assert(record.ecc_present &&
-            x86_hdc_ecc_remainder(&record, polynomial, LIB_TRUE) == 0u);
+            nxvm_hardware_chips_hdc_ecc_remainder(&record, polynomial, LIB_TRUE) == 0u);
     }
     original = record;
     for (lib_u32 position = 0u; position < 4128u; ++position) {
@@ -44,9 +44,9 @@ static void check_ecc_model(lib_u32 polynomial, lib_u8 limit,
         if (byte < 512u) record.data[byte] ^= (lib_u8)(1u << (position & 7u));
         else record.ecc[byte - 512u] ^= (lib_u8)(1u << (position & 7u));
         damaged = record;
-        lib_test_assert(!x86_hdc_ecc_check(&record, polynomial, 0u, &burst) &&
+        lib_test_assert(!nxvm_hardware_chips_hdc_ecc_check(&record, polynomial, 0u, &burst) &&
             burst == 0u && lib_memory_compare(&record, &damaged, sizeof(record)) == 0);
-        lib_test_assert(x86_hdc_ecc_check(&record, polynomial, limit, &burst) &&
+        lib_test_assert(nxvm_hardware_chips_hdc_ecc_check(&record, polynomial, limit, &burst) &&
             burst == 1u && lib_memory_compare(&record, &original, sizeof(record)) == 0);
     }
     const lib_u32 positions[] = {0u, 31u, 32u, 4096u, 4128u - limit};
@@ -58,14 +58,14 @@ static void check_ecc_model(lib_u32 polynomial, lib_u8 limit,
             if (byte < 512u) record.data[byte] ^= (lib_u8)(1u << (position & 7u));
             else record.ecc[byte - 512u] ^= (lib_u8)(1u << (position & 7u));
         }
-        lib_test_assert(x86_hdc_ecc_check(&record, polynomial, limit, &burst) &&
+        lib_test_assert(nxvm_hardware_chips_hdc_ecc_check(&record, polynomial, limit, &burst) &&
             burst == limit && lib_memory_compare(&record, &original, sizeof(record)) == 0);
     }
     record = original;
     for (lib_u32 bit = 0u; bit <= limit; ++bit)
         record.ecc[3u - bit / 8u] ^= (lib_u8)(1u << (bit & 7u));
     damaged = record;
-    lib_test_assert(!x86_hdc_ecc_check(&record, polynomial, limit, &burst) &&
+    lib_test_assert(!nxvm_hardware_chips_hdc_ecc_check(&record, polynomial, limit, &burst) &&
         lib_memory_compare(&record, &damaged, sizeof(record)) == 0);
 }
 
@@ -76,29 +76,29 @@ lib_i32 main(void)
         (const lib_u32[5]){0u, 0x64fff4d8u, 0x3b404e21u, 0xd6800eb4u, 0x00a00805u});
     check_ecc_model(0x140a0445u, 5u,
         (const lib_u32[5]){0u, 0x0830d99du, 0x3fd4534cu, 0x062db771u, 0x140a0445u});
-    const x86_hdc_connection connection = {.irq = signal_level, .drq = signal_level};
-    for (lib_u32 protocol = X86_HDC_PROTOCOL_ATA_PIO;
-        protocol <= X86_HDC_PROTOCOL_XEBEC_XT; ++protocol) {
-        x86_hdc_config config = {.protocol = (x86_hdc_protocol)protocol,
-        .extension = protocol == X86_HDC_PROTOCOL_XEBEC_XT ? &x86_hdc_xebec :
-            protocol == X86_HDC_PROTOCOL_IBM_WD1003_ST506 ? &x86_hdc_wd1003 : LIB_NULL};
-        x86_hdc *hdc = (x86_hdc *)&config;
+    const nxvm_hardware_chips_hdc_connection connection = {.irq = signal_level, .drq = signal_level};
+    for (lib_u32 protocol = NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO;
+        protocol <= NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT; ++protocol) {
+        nxvm_hardware_chips_hdc_config config = {.protocol = (nxvm_hardware_chips_hdc_protocol)protocol,
+        .extension = protocol == NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT ? &nxvm_hardware_chips_hdc_xebec :
+            protocol == NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506 ? &nxvm_hardware_chips_hdc_wd1003 : LIB_NULL};
+        nxvm_hardware_chips_hdc_device *hdc = (nxvm_hardware_chips_hdc_device *)&config;
         fail_allocation = LIB_TRUE;
         attempts = signals = 0u;
-        lib_test_assert(x86_hdc_create(&config, &connection, &hdc) == LIB_STATUS_NO_MEMORY);
+        lib_test_assert(nxvm_hardware_chips_hdc_create(&config, &connection, &hdc) == LIB_STATUS_NO_MEMORY);
         lib_test_assert(hdc == LIB_NULL && attempts == 1u && signals == 0u &&
             live_allocations == 0u);
         fail_allocation = LIB_FALSE;
-        lib_test_assert(x86_hdc_create(&config, &connection, &hdc) == LIB_STATUS_OK);
+        lib_test_assert(nxvm_hardware_chips_hdc_create(&config, &connection, &hdc) == LIB_STATUS_OK);
         lib_test_assert(hdc != LIB_NULL && live_allocations == 1u);
-        x86_hdc_destroy(hdc);
+        nxvm_hardware_chips_hdc_destroy(hdc);
         lib_test_assert(live_allocations == 0u);
     }
-    x86_hdc_config invalid = {.protocol = (x86_hdc_protocol)99};
-    x86_hdc *hdc = (x86_hdc *)&invalid;
+    nxvm_hardware_chips_hdc_config invalid = {.protocol = (nxvm_hardware_chips_hdc_protocol)99};
+    nxvm_hardware_chips_hdc_device *hdc = (nxvm_hardware_chips_hdc_device *)&invalid;
     attempts = signals = 0u;
-    lib_test_assert(x86_hdc_create(&invalid, &connection, &hdc) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(nxvm_hardware_chips_hdc_create(&invalid, &connection, &hdc) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(hdc == LIB_NULL && attempts == 0u && signals == 0u);
-    x86_hdc_destroy(LIB_NULL);
+    nxvm_hardware_chips_hdc_destroy(LIB_NULL);
     return 0;
 }

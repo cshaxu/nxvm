@@ -114,7 +114,7 @@ lib_i32 nxvm_hardware_test_board_base_video_registration_routes(nxvm_hardware_bo
     const nxvm_hardware_board_base_display_config config = {
         .text_timing = {3u, 2u, 1u},
         .ega_present = LIB_TRUE,
-        .ega_personality = X86_VIDEO_EGA_PERSONALITY_GENERIC,
+        .ega_personality = NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC,
         .ega_sequencer = {NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE,
             NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BYTES,
             0x03u, 0x00u, 0x0fu, 0x02u, LIB_TRUE}

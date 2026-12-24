@@ -144,7 +144,7 @@ static nxvm_machine_runtime_construction nxvm_machine_test_runtime_prepare(nxvm_
         .core_config = {
             .memory_bytes = (2u * 1024u * 1024u),
             .keyboard_topology = NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042,
-            .shared_pit_personality = X86_PIT_PERSONALITY_8254
+            .shared_pit_personality = NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254
         },
         .topology = {
             .dma_present = LIB_TRUE,

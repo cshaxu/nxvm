@@ -33,7 +33,7 @@ static lib_i32 nxvm_hardware_test_board_base_cli_sti_prepare(x86_core_cpu_profil
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile,
         .fpu_profile = X86_FPU_PROFILE_NONE,
-        .shared_pit_personality = X86_PIT_PERSONALITY_8253,
+        .shared_pit_personality = NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8253,
         .clock_plan = { .pit = {1u, 4u, 0u} }
     };
     lib_memory_set(state, 0, sizeof(*state));

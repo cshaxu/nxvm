@@ -10,7 +10,7 @@ typedef struct nxvm_hardware_test_board_base_rtc_cmos_fixture {
     x86_core_machine *machine;
     nxvm_hardware_board_base_pic_bus *master;
     nxvm_hardware_board_base_pic_bus *slave;
-    x86_rtc *rtc;
+    nxvm_hardware_chips_rtc146818_device *rtc;
     nxvm_hardware_board_base_pic_irq_source *irq_source;
 } nxvm_hardware_test_board_base_rtc_cmos_fixture;
 
@@ -37,7 +37,7 @@ static void nxvm_hardware_test_board_base_rtc_cmos_output(void *context, lib_boo
 
 static void nxvm_hardware_test_board_base_rtc_cmos_finalize(nxvm_hardware_test_board_base_rtc_cmos_fixture *fixture)
 {
-    x86_rtc_destroy(fixture->rtc);
+    nxvm_hardware_chips_rtc146818_destroy(fixture->rtc);
     nxvm_hardware_board_base_pic_finalize(fixture->master, fixture->slave);
     x86_core_machine_destroy(fixture->machine);
 }
@@ -48,7 +48,7 @@ static lib_status nxvm_hardware_test_board_base_rtc_cmos_initialize(nxvm_hardwar
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .memory_bytes = (2u * 1024u * 1024u)
     };
-    x86_rtc_config config = {4u, 0u, 0u, LIB_FALSE};
+    nxvm_hardware_chips_rtc146818_config config = {4u, 0u, 0u, LIB_FALSE};
     lib_status status;
 
     lib_memory_set(fixture, 0, sizeof(*fixture));
@@ -66,7 +66,7 @@ static lib_status nxvm_hardware_test_board_base_rtc_cmos_initialize(nxvm_hardwar
             fixture->master, fixture->slave, 8u);
     }
     if (status == LIB_STATUS_OK)
-        status = x86_rtc_create(&config, nxvm_hardware_test_board_base_rtc_cmos_output,
+        status = nxvm_hardware_chips_rtc146818_create(&config, nxvm_hardware_test_board_base_rtc_cmos_output,
             fixture->irq_source, &fixture->rtc);
     if (status != LIB_STATUS_OK) nxvm_hardware_test_board_base_rtc_cmos_finalize(fixture);
     return status;
@@ -79,44 +79,44 @@ static lib_i32 nxvm_hardware_test_board_base_rtc_cmos_test_events_and_irq8(void)
     lib_i32 failed = 0;
 
     if (nxvm_hardware_test_board_base_rtc_cmos_initialize(&fixture) != LIB_STATUS_OK) return 1;
-    x86_rtc_write_register(fixture.rtc, X86_RTC_SECOND_ALARM, 0xc0u);
-    x86_rtc_write_register(fixture.rtc, X86_RTC_MINUTE_ALARM, 0xc0u);
-    x86_rtc_write_register(fixture.rtc, X86_RTC_HOUR_ALARM, 0xc0u);
-    x86_rtc_write_register(fixture.rtc, X86_RTC_REG_B,
-        X86_RTC_REG_B_24H);
-    x86_rtc_advance(fixture.rtc, 4u);
-    flags = x86_rtc_read_register(fixture.rtc, X86_RTC_REG_C);
-    failed |= (flags & (X86_RTC_REG_C_PF | X86_RTC_REG_C_AF |
-        X86_RTC_REG_C_UF)) != (X86_RTC_REG_C_PF |
-        X86_RTC_REG_C_AF | X86_RTC_REG_C_UF) ||
-        (flags & X86_RTC_REG_C_IRQF) != 0u || nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq_source);
-    x86_rtc_advance(fixture.rtc, 4u);
-    x86_rtc_write_register(fixture.rtc, X86_RTC_REG_B,
-        X86_RTC_REG_B_24H | X86_RTC_REG_B_PIE |
-        X86_RTC_REG_B_AIE | X86_RTC_REG_B_UIE);
+    nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_SECOND_ALARM, 0xc0u);
+    nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_MINUTE_ALARM, 0xc0u);
+    nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_HOUR_ALARM, 0xc0u);
+    nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B,
+        NXVM_HARDWARE_CHIPS_RTC146818_REG_B_24H);
+    nxvm_hardware_chips_rtc146818_advance(fixture.rtc, 4u);
+    flags = nxvm_hardware_chips_rtc146818_read_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_C);
+    failed |= (flags & (NXVM_HARDWARE_CHIPS_RTC146818_REG_C_PF | NXVM_HARDWARE_CHIPS_RTC146818_REG_C_AF |
+        NXVM_HARDWARE_CHIPS_RTC146818_REG_C_UF)) != (NXVM_HARDWARE_CHIPS_RTC146818_REG_C_PF |
+        NXVM_HARDWARE_CHIPS_RTC146818_REG_C_AF | NXVM_HARDWARE_CHIPS_RTC146818_REG_C_UF) ||
+        (flags & NXVM_HARDWARE_CHIPS_RTC146818_REG_C_IRQF) != 0u || nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq_source);
+    nxvm_hardware_chips_rtc146818_advance(fixture.rtc, 4u);
+    nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B,
+        NXVM_HARDWARE_CHIPS_RTC146818_REG_B_24H | NXVM_HARDWARE_CHIPS_RTC146818_REG_B_PIE |
+        NXVM_HARDWARE_CHIPS_RTC146818_REG_B_AIE | NXVM_HARDWARE_CHIPS_RTC146818_REG_B_UIE);
     nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
     failed |= !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq_source) ||
         nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x70u;
-    flags = x86_rtc_read_register(fixture.rtc, X86_RTC_REG_C);
-    failed |= (flags & (X86_RTC_REG_C_IRQF | X86_RTC_REG_C_PF |
-        X86_RTC_REG_C_AF | X86_RTC_REG_C_UF)) !=
-        (X86_RTC_REG_C_IRQF | X86_RTC_REG_C_PF |
-        X86_RTC_REG_C_AF | X86_RTC_REG_C_UF) ||
+    flags = nxvm_hardware_chips_rtc146818_read_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_C);
+    failed |= (flags & (NXVM_HARDWARE_CHIPS_RTC146818_REG_C_IRQF | NXVM_HARDWARE_CHIPS_RTC146818_REG_C_PF |
+        NXVM_HARDWARE_CHIPS_RTC146818_REG_C_AF | NXVM_HARDWARE_CHIPS_RTC146818_REG_C_UF)) !=
+        (NXVM_HARDWARE_CHIPS_RTC146818_REG_C_IRQF | NXVM_HARDWARE_CHIPS_RTC146818_REG_C_PF |
+        NXVM_HARDWARE_CHIPS_RTC146818_REG_C_AF | NXVM_HARDWARE_CHIPS_RTC146818_REG_C_UF) ||
         nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq_source);
     failed |= x86_core_machine_bus_write(fixture.machine, 0x00a0u, 0x20u) != LIB_STATUS_OK;
     failed |= x86_core_machine_bus_write(fixture.machine, 0x0020u, 0x20u) != LIB_STATUS_OK;
-    x86_rtc_advance(fixture.rtc, 4u);
-    x86_rtc_write_register(fixture.rtc, X86_RTC_REG_B,
-        X86_RTC_REG_B_24H);
-    flags = x86_rtc_read_register(fixture.rtc, X86_RTC_REG_C);
-    failed |= (flags & (X86_RTC_REG_C_PF | X86_RTC_REG_C_AF |
-        X86_RTC_REG_C_UF)) == 0u || (flags & X86_RTC_REG_C_IRQF) != 0u ||
+    nxvm_hardware_chips_rtc146818_advance(fixture.rtc, 4u);
+    nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B,
+        NXVM_HARDWARE_CHIPS_RTC146818_REG_B_24H);
+    flags = nxvm_hardware_chips_rtc146818_read_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_C);
+    failed |= (flags & (NXVM_HARDWARE_CHIPS_RTC146818_REG_C_PF | NXVM_HARDWARE_CHIPS_RTC146818_REG_C_AF |
+        NXVM_HARDWARE_CHIPS_RTC146818_REG_C_UF)) == 0u || (flags & NXVM_HARDWARE_CHIPS_RTC146818_REG_C_IRQF) != 0u ||
         nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq_source);
-    x86_rtc_advance(fixture.rtc, 4u);
-    x86_rtc_write_register(fixture.rtc, X86_RTC_REG_B,
-        X86_RTC_REG_B_24H | X86_RTC_REG_B_UIE);
+    nxvm_hardware_chips_rtc146818_advance(fixture.rtc, 4u);
+    nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B,
+        NXVM_HARDWARE_CHIPS_RTC146818_REG_B_24H | NXVM_HARDWARE_CHIPS_RTC146818_REG_B_UIE);
     failed |= !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq_source);
-    x86_rtc_destroy(fixture.rtc);
+    nxvm_hardware_chips_rtc146818_destroy(fixture.rtc);
     fixture.rtc = LIB_NULL;
     failed |= nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq_source);
     nxvm_hardware_test_board_base_rtc_cmos_finalize(&fixture);
@@ -130,10 +130,10 @@ static lib_i32 nxvm_hardware_test_board_base_rtc_cmos_test_cmos_adapter(lib_bool
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_u32 value = 0u;
-    lib_u8 cmos[X86_RTC_REGISTER_COUNT - (X86_RTC_REG_D + 1u)] = {0};
-    lib_u8 rtc[X86_RTC_REG_D + 1u] = {0};
-    const lib_size cmos_count = (extended ? X86_RTC_REGISTER_COUNT :
-        X86_RTC_DEFAULT_REGISTER_COUNT) - (X86_RTC_REG_D + 1u);
+    lib_u8 cmos[NXVM_HARDWARE_CHIPS_RTC146818_REGISTER_COUNT - (NXVM_HARDWARE_CHIPS_RTC146818_REG_D + 1u)] = {0};
+    lib_u8 rtc[NXVM_HARDWARE_CHIPS_RTC146818_REG_D + 1u] = {0};
+    const lib_size cmos_count = (extended ? NXVM_HARDWARE_CHIPS_RTC146818_REGISTER_COUNT :
+        NXVM_HARDWARE_CHIPS_RTC146818_DEFAULT_REGISTER_COUNT) - (NXVM_HARDWARE_CHIPS_RTC146818_REG_D + 1u);
     lib_i32 masked = 0;
     lib_i32 failed = 0;
 
@@ -203,10 +203,10 @@ static lib_i32 nxvm_hardware_test_board_base_rtc_cmos_test_cmos_adapter(lib_bool
     if (!failed && (nxvm_hardware_board_base_capture_cmos(board, cmos, cmos_count - 1u) !=
             LIB_STATUS_INVALID_ARGUMENT ||
         nxvm_hardware_board_base_capture_cmos(board, cmos, cmos_count) != LIB_STATUS_OK ||
-        cmos[0x3bu - (X86_RTC_REG_D + 1u)] != (extended ? 0x55u : 0xaau) ||
-        (extended && cmos[0x7fu - (X86_RTC_REG_D + 1u)] != 0xa5u))) failed = 1;
+        cmos[0x3bu - (NXVM_HARDWARE_CHIPS_RTC146818_REG_D + 1u)] != (extended ? 0x55u : 0xaau) ||
+        (extended && cmos[0x7fu - (NXVM_HARDWARE_CHIPS_RTC146818_REG_D + 1u)] != 0xa5u))) failed = 1;
     if (!failed) {
-        const lib_size offset = 0x3bu - (X86_RTC_REG_D + 1u);
+        const lib_size offset = 0x3bu - (NXVM_HARDWARE_CHIPS_RTC146818_REG_D + 1u);
         const lib_u8 original = cmos[offset];
         cmos[offset] = 0x33u;
         if (nxvm_hardware_board_base_restore_cmos(board, cmos, cmos_count - 1u) !=
@@ -222,20 +222,20 @@ static lib_i32 nxvm_hardware_test_board_base_rtc_cmos_test_cmos_adapter(lib_bool
             failed = 1;
     }
     if (!failed) {
-        rtc[X86_RTC_REG_B] = X86_RTC_REG_B_DM; /* Binary, 12-hour mode. */
-        rtc[X86_RTC_HOUR] = 0x83u;
-        rtc[X86_RTC_DAY_WEEK] = 2u;
-        rtc[X86_RTC_DAY_MONTH] = 28u;
-        rtc[X86_RTC_MONTH] = 10u;
-        rtc[X86_RTC_YEAR] = 24u;
-        rtc[X86_RTC_REG_A] = 0x26u;
+        rtc[NXVM_HARDWARE_CHIPS_RTC146818_REG_B] = NXVM_HARDWARE_CHIPS_RTC146818_REG_B_DM; /* Binary, 12-hour mode. */
+        rtc[NXVM_HARDWARE_CHIPS_RTC146818_HOUR] = 0x83u;
+        rtc[NXVM_HARDWARE_CHIPS_RTC146818_DAY_WEEK] = 2u;
+        rtc[NXVM_HARDWARE_CHIPS_RTC146818_DAY_MONTH] = 28u;
+        rtc[NXVM_HARDWARE_CHIPS_RTC146818_MONTH] = 10u;
+        rtc[NXVM_HARDWARE_CHIPS_RTC146818_YEAR] = 24u;
+        rtc[NXVM_HARDWARE_CHIPS_RTC146818_REG_A] = 0x26u;
         if (nxvm_hardware_board_base_restore_rtc(board, rtc, sizeof(rtc) - 1u) !=
                 LIB_STATUS_INVALID_ARGUMENT ||
             nxvm_hardware_board_base_restore_rtc(board, rtc, sizeof(rtc)) != LIB_STATUS_OK ||
             nxvm_hardware_board_base_capture_rtc(board, rtc, sizeof(rtc)) != LIB_STATUS_OK ||
-            rtc[X86_RTC_HOUR] != 0x83u || rtc[X86_RTC_YEAR] != 24u ||
-            rtc[X86_RTC_REG_B] != X86_RTC_REG_B_DM ||
-            rtc[X86_RTC_REG_C] != 0u || rtc[X86_RTC_REG_D] != X86_RTC_REG_D_VRT)
+            rtc[NXVM_HARDWARE_CHIPS_RTC146818_HOUR] != 0x83u || rtc[NXVM_HARDWARE_CHIPS_RTC146818_YEAR] != 24u ||
+            rtc[NXVM_HARDWARE_CHIPS_RTC146818_REG_B] != NXVM_HARDWARE_CHIPS_RTC146818_REG_B_DM ||
+            rtc[NXVM_HARDWARE_CHIPS_RTC146818_REG_C] != 0u || rtc[NXVM_HARDWARE_CHIPS_RTC146818_REG_D] != NXVM_HARDWARE_CHIPS_RTC146818_REG_D_VRT)
             failed = 1;
     }
     x86_core_machine_destroy(machine);

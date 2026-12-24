@@ -183,9 +183,9 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_pit_transaction(
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_8086
     };
     x86_core_machine *machine = LIB_NULL;
-    x86_pit *pit = LIB_NULL;
+    nxvm_hardware_chips_pit825x_device *pit = LIB_NULL;
     lib_i32 failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
-        x86_pit_create(X86_PIT_PERSONALITY_8254, &pit) != LIB_STATUS_OK;
+        nxvm_hardware_chips_pit825x_create(NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254, &pit) != LIB_STATUS_OK;
 
     if (!failed) {
         nxvm_hardware_test_board_base_port_assembly_reject_ports(LIB_TRUE);
@@ -193,7 +193,7 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_pit_transaction(
             LIB_STATUS_NO_MEMORY || !nxvm_hardware_test_board_base_port_assembly_ports_rejected(4u);
         nxvm_hardware_test_board_base_port_assembly_reject_ports(LIB_FALSE);
         /* Failed publication does not destroy the caller-owned chip. */
-        failed |= x86_pit_write_register(pit, 3u, 0x34u) != LIB_STATUS_OK;
+        failed |= nxvm_hardware_chips_pit825x_write_register(pit, 3u, 0x34u) != LIB_STATUS_OK;
         for (lib_u16 port = 0x48u; port <= 0x4bu; ++port)
             failed |= nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, port, LIB_FALSE, LIB_FALSE) ||
                 nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, port, LIB_TRUE, LIB_FALSE);
@@ -206,7 +206,7 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_pit_transaction(
             failed |= nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, port, LIB_FALSE, LIB_FALSE) ||
                 nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, port, LIB_TRUE, LIB_FALSE);
     }
-    x86_pit_destroy(pit);
+    nxvm_hardware_chips_pit825x_destroy(pit);
     x86_core_machine_destroy(machine);
     return failed;
 }

@@ -178,7 +178,7 @@ static lib_i32 nxvm_hardware_test_board_base_competition_at_refresh_contract(voi
         x86_core_machine_bus_write(machine, 0x0043u, 0x70u) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(machine, 0x0041u, 1u) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(machine, 0x0041u, 0u) != LIB_STATUS_OK;
-    if (!failed) x86_pit_advance(board->shared_pit, 2u);
+    if (!failed) nxvm_hardware_chips_pit825x_advance(board->shared_pit, 2u);
     failed = failed || x86_core_machine_set_trace_provider(machine, &trace) != LIB_STATUS_OK;
     if (!failed) nxvm_hardware_test_board_base_competition_program_dma_channel2(machine);
     if (!failed) nxvm_hardware_test_board_base_support_dma_request_assert(board, &binding);

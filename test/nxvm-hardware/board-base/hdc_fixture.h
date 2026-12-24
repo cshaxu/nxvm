@@ -18,11 +18,11 @@ static inline lib_u32 nxvm_hardware_test_board_base_hdc_port_read(x86_core_machi
     return value;
 }
 
-static inline x86_hdc_observation nxvm_hardware_test_board_base_hdc_observe(const nxvm_hardware_board_base_hdc *hdc)
+static inline nxvm_hardware_chips_hdc_observation nxvm_hardware_test_board_base_hdc_observe(const nxvm_hardware_board_base_hdc *hdc)
 {
-    x86_hdc_observation result = {0};
+    nxvm_hardware_chips_hdc_observation result = {0};
     if (hdc != LIB_NULL)
-        (void)x86_hdc_capture(hdc->chip, &result);
+        (void)nxvm_hardware_chips_hdc_capture(hdc->chip, &result);
     return result;
 }
 
