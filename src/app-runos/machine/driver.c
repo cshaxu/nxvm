@@ -242,8 +242,7 @@ static lib_bool run(void *context)
     if (settled != LIB_STATUS_OK) return failed(engine, "settle", settled, LIB_NULL);
     if (runos_ide_service(&engine->ide, engine->board)) engine->halted = LIB_FALSE;
     runos_scsi *scsi = engine->scsi;
-    if (scsi && (scsi->lsi ? x86_mpt_service(scsi->mpt) : x86_scsi_service(scsi->chip)))
-        engine->halted = LIB_FALSE;
+    if (scsi && runos_scsi_service(scsi)) engine->halted = LIB_FALSE;
     if (engine->usb && runos_ohci_service(engine->usb, engine->clock.target_ticks))
         engine->halted = LIB_FALSE;
     engine->callback(engine->callback_context);

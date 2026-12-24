@@ -29,6 +29,8 @@ typedef struct runos_optical {
 lib_u32 runos_optical_letters(void);
 lib_bool runos_optical_probe(runos_optical *drive, char letter);
 lib_size runos_optical_discover(runos_optical *drives, lib_size capacity, lib_bool usb);
+void runos_optical_begin_probe(runos_optical *drive);
+void runos_optical_end_probe(runos_optical *drive);
 void runos_optical_close(runos_optical *drive);
 x86_optical runos_optical_source(runos_optical *drive);
 

@@ -23,17 +23,28 @@ static lib_bool dma(void *context, lib_u32 address, void *data, lib_size bytes,
 static void yield(void *context)
 {
     runos_optical_pci *endpoint = context;
+    if (endpoint->single_target) runos_optical_begin_probe(endpoint->single_target);
     x86_core_machine_yield_budget(endpoint->bus->core);
 }
 
 x86_optical_bus runos_optical_bus_bind(runos_optical_pci *endpoint, runos_pci_bus *bus)
 {
     endpoint->bus = bus;
+    endpoint->single_target = LIB_NULL;
     return (x86_optical_bus){level, dma, yield, endpoint};
+}
+
+lib_bool runos_scsi_service(runos_scsi *s)
+{
+    if (!s->lsi) return x86_scsi_service(s->chip);
+    const lib_bool serviced = x86_mpt_service(s->mpt);
+    if (s->endpoint.single_target) runos_optical_end_probe(s->endpoint.single_target);
+    return serviced;
 }
 
 void runos_scsi_reset(runos_scsi *s)
 {
+    if (s->endpoint.single_target) runos_optical_end_probe(s->endpoint.single_target);
     if (s->lsi) x86_mpt_reset(s->mpt);
     else x86_scsi_reset(s->chip);
 }
@@ -81,6 +92,7 @@ static lib_status install_mpt(runos_scsi *s, runos_pci_bus *bus, const x86_optic
 {
     s->mpt = x86_mpt_create(runos_optical_bus_bind(&s->endpoint, bus), drives, s->units);
     if (!s->mpt) return LIB_STATUS_NO_MEMORY;
+    if (s->units == 1u) s->endpoint.single_target = s->drives;
     s->endpoint.pci = (runos_pci_function){
         .identity = 0x00301000u, .class_revision = 0x01000001u,
         .interrupt = bus->power->scsi_irq, .wired_irq = RUNOS_SCSI_IRQ,

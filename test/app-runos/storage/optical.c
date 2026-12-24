@@ -26,10 +26,18 @@ void check_optical_window(void)
     lib_test_assert(source.read(&drive, 1, 1, block) && block[0] == 1);
     lib_test_assert(drive.end > 2);
     lib_test_assert(source.read(&drive, 2, 1, block) && block[0] == 2);
+    /* A non-media command must not leave a probe for the next read.
+     * Nor can a probe displace an outstanding prefetch. */
+    runos_optical_begin_probe(&drive);
+    runos_optical_end_probe(&drive);
     for (unsigned i = 3; i < 1100; ++i) {
         lib_test_assert(source.read(&drive, i, 1, block));
         lib_test_assert(block[0] == (lib_u8)i && block[1] == (lib_u8)(i >> 8));
-        if (i == 511) lib_test_assert(!drive.end);
+        if (i == 511) {
+            lib_test_assert(!drive.end);
+            runos_optical_begin_probe(&drive);
+            runos_optical_end_probe(&drive);
+        }
         if (i == 512) lib_test_assert(drive.end == 1024);
     }
     lib_test_assert(!source.read(&drive, 1100, 1, block));

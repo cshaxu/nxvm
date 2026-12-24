@@ -10,25 +10,58 @@ struct runos_optical_window {
     lib_u8 data[WINDOW_SECTORS * X86_CD_SECTOR];
     HANDLE reader;
     OVERLAPPED io;
-    lib_bool pending;
+    enum { IDLE_WINDOW, READING_WINDOW, VERIFYING_MEDIA } pending;
+    DWORD change;
 };
 
 /* One outstanding read on a separate file object. The volume handle
  * remains synchronous for generation checks and exact demand reads. */
-static lib_bool finish_window(struct runos_optical_window *window, lib_bool cancel)
+static lib_bool finish_io(struct runos_optical_window *window, lib_bool cancel, DWORD *bytes)
 {
-    DWORD actual;
     if (cancel) CancelIoEx(window->reader, &window->io);
-    window->pending = LIB_FALSE;
-    return GetOverlappedResult(window->reader, &window->io, &actual, TRUE) &&
-        actual == sizeof(window->data);
+    window->pending = IDLE_WINDOW;
+    return GetOverlappedResult(window->reader, &window->io, bytes, TRUE);
+}
+
+/* A post can start verification before DMA is legal. Its service boundary
+ * consumes or drains that check, including non-media commands. */
+void runos_optical_begin_probe(runos_optical *drive)
+{
+    struct runos_optical_window *window = drive->window;
+    if (!window || window->reader == LIB_WIN32_INVALID_HANDLE_VALUE || window->pending) return;
+    window->io = (OVERLAPPED){0};
+    DWORD bytes;
+    if (DeviceIoControl(window->reader, IOCTL_STORAGE_CHECK_VERIFY, LIB_NULL, 0,
+            &window->change, sizeof(window->change), &bytes, &window->io) ||
+        GetLastError() == ERROR_IO_PENDING)
+        window->pending = VERIFYING_MEDIA;
+}
+
+void runos_optical_end_probe(runos_optical *drive)
+{
+    DWORD bytes;
+    if (drive->window && drive->window->pending == VERIFYING_MEDIA)
+        finish_io(drive->window, LIB_TRUE, &bytes);
+}
+
+static lib_bool verify_medium(runos_optical *drive, DWORD *change, DWORD *bytes)
+{
+    struct runos_optical_window *window = drive->window;
+    if (window && window->pending == VERIFYING_MEDIA) {
+        if (!finish_io(window, LIB_FALSE, bytes)) return LIB_FALSE;
+        *change = window->change;
+        return LIB_TRUE;
+    }
+    return DeviceIoControl(drive->handle, IOCTL_STORAGE_CHECK_VERIFY, LIB_NULL, 0,
+        change, sizeof(*change), bytes, LIB_NULL);
 }
 
 static void discard_window(runos_optical *drive)
 {
     struct runos_optical_window *window = drive->window;
     if (window && window->reader != LIB_WIN32_INVALID_HANDLE_VALUE) {
-        if (window->pending) finish_window(window, LIB_TRUE);
+        DWORD bytes;
+        if (window->pending) finish_io(window, LIB_TRUE, &bytes);
         CloseHandle(window->reader);
     }
     lib_release(window);
@@ -41,8 +74,9 @@ static void prefetch(struct runos_optical_window *window, lib_u32 lba)
     const lib_u64 offset = (lib_u64)lba * X86_CD_SECTOR;
     window->io = (OVERLAPPED){.Offset = (DWORD)offset, .OffsetHigh = (DWORD)(offset >> 32)};
     DWORD actual;
-    window->pending = ReadFile(window->reader, window->data, sizeof(window->data),
-        &actual, &window->io) || GetLastError() == ERROR_IO_PENDING;
+    if (ReadFile(window->reader, window->data, sizeof(window->data),
+        &actual, &window->io) || GetLastError() == ERROR_IO_PENDING)
+        window->pending = READING_WINDOW;
 }
 
 void runos_optical_close(runos_optical *drive)
@@ -85,8 +119,7 @@ static void runos_optical_refresh(runos_optical *drive)
     GET_LENGTH_INFORMATION size;
     DWORD bytes, change = 0;
     /* CHECK_VERIFY2 can succeed with no count on a mounted DVD. */
-    if (!DeviceIoControl(drive->handle, IOCTL_STORAGE_CHECK_VERIFY, LIB_NULL, 0,
-            &change, sizeof(change), &bytes, LIB_NULL)) {
+    if (!verify_medium(drive, &change, &bytes)) {
         runos_optical_close(drive);
         return;
     }
@@ -186,7 +219,7 @@ static void fill_window(runos_optical *drive, lib_u32 lba, lib_u32 count)
         if (!window) return;
         window->reader = ReOpenFile(drive->handle, LIB_WIN32_GENERIC_READ,
             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_FLAG_OVERLAPPED);
-        window->pending = LIB_FALSE;
+        window->pending = IDLE_WINDOW;
         drive->window = window;
     }
     /* Account for one equal demand read at the start of a stream.
@@ -205,8 +238,9 @@ static lib_bool read_blocks(void *context, lib_u32 lba, lib_u32 count, lib_u8 *b
     const lib_bool sequential = drive->next && lba == drive->next;
     struct runos_optical_window *window = drive->window;
     drive->next = lba + count;
-    if (window && window->pending) {
-        if (!finish_window(window, !sequential) || !sequential)
+    if (window && window->pending == READING_WINDOW) {
+        DWORD actual;
+        if (!finish_io(window, !sequential, &actual) || !sequential || actual != sizeof(window->data))
             return read_device(drive->handle, lba, count, bytes);
         drive->end = lba + WINDOW_SECTORS;
     }

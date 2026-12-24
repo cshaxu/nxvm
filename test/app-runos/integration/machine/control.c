@@ -200,7 +200,7 @@ static void check_scsi(runos_engine *engine)
     lib_test_assert(bar->ports.write(bar->owner, 0x44, 4, 36) == LIB_STATUS_OK);
     lib_test_assert(bar->ports.write(bar->owner, 0x48, 4, 0x3000) == LIB_STATUS_OK);
     lib_test_assert(bar->ports.write(bar->owner, 0x40, 4, 0x83) == LIB_STATUS_OK);
-    lib_test_assert(x86_scsi_service(s.chip) && !x86_scsi_service(s.chip));
+    lib_test_assert(runos_scsi_service(&s) && !runos_scsi_service(&s));
     lib_u8 data[36];
     lib_test_assert(x86_core_machine_memory_read(engine->core, 0x3000, data, sizeof(data)) == LIB_STATUS_OK);
     lib_test_assert(data[0] == 5 && data[16] == 'D');

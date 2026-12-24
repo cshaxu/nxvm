@@ -7,6 +7,7 @@
 typedef struct runos_optical_pci {
     runos_pci_bus *bus;
     runos_pci_function pci;
+    runos_optical *single_target;
 } runos_optical_pci;
 
 typedef struct runos_scsi {
@@ -19,6 +20,7 @@ typedef struct runos_scsi {
 } runos_scsi;
 
 x86_optical_bus runos_optical_bus_bind(runos_optical_pci *endpoint, runos_pci_bus *bus);
+lib_bool runos_scsi_service(runos_scsi *s);
 void runos_scsi_reset(runos_scsi *s);
 lib_status runos_scsi_install(runos_scsi *s, runos_pci_bus *bus);
 
