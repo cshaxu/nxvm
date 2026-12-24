@@ -142,9 +142,9 @@ continues with optical boot and Vista installation.
 
 [T33 shared optical devices](../history/M2-T33-storage.md) closed.
 
-## M2 waiting tasks
+## M2 active task
 
-1. [Transparent optical boot and handoff](../proposals/m2-optical-boot.md) after shared storage. Implement `boot_sequence` and preserve ATAPI, AMD PCscsi and OHCI device identity from POST through native driver takeover, independent of VHD state. Follow the remaining roadmap in order.
+T34 [Transparent optical boot and handoff](../proposals/m2-optical-boot.md) after shared storage. Implement `boot_sequence` and preserve ATAPI, AMD PCscsi and OHCI device identity from POST through native driver takeover, independent of VHD state. Follow the remaining roadmap in order.
 
 ## Later work
 
