@@ -86,7 +86,24 @@ gates, RunOS check and diff checked for this rules-only change.
 
 ## Active packet
 
-None.
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Governance M5 Td S211 after S210. P1 admission, P2 comparative design and review. |
+| Admission And Approval | Owner approved independent read-only architecture research with parallel helpers and necessary task documents. |
+| Objective | Determine actual distribution units, platform boundaries and consumer closures. Compare 10, 11 and 12 packages. |
+| Non-goals | No implementation, moves, build, import, numeric T, release or policy change. |
+| Reference Baseline | NXVM 266a79d3ff, SoftPC fd1b90e6 and NTVDM64 c331f0eced read-only. |
+| Candidate Proposal | Evaluate hardware with optional conversion and separate PC composition. Publish under proposals for owner review only. |
+| Files And ABI Surface | NXVM Current and proposal only. Inspect eight Apps, nine public roots, fixtures and peers. No ABI change. |
+| Applicable Rules | [Execution](../../rules/EXECUTION.md), [coding](../../rules/CODING.md), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM guide, design and source policy. |
+| Verification | Compare source, target visibility, existing Windows graph and binary evidence. Four documentation gates, RunOS governance, LF, diff and remote. |
+| Expected Markers | Separate measured, derived and unproven claims. Eight review areas, consumer and file matrices, migration choices and remaining decisions. |
+| Asset Needs | Read existing local build records only. No guest assets. |
+| Reporting Requirements | Independent coordinator cross-check of adapter, board and App research. Include estimates and limitations. |
+| Stop Conditions | Conflicting edits, unsupported conclusions, failed documentation gates or unavailable proof for a claimed result. |
+| Exit Criteria | Reviewed proposal, verified documentation delivery. Await owner approval for implementation. |
+| Original Owner Request | Audit public boundaries, proposed names, distribution and alternatives before any migration. |
+| Similar-Issue Sweep | Compare both peer trees, every PC layer, host isolation, App policy, source and test gates. |
 
 ## Status
 
