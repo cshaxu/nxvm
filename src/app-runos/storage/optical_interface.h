@@ -23,7 +23,7 @@ typedef struct runos_optical {
     lib_bool counted;
     lib_u32 next;
     lib_u32 end;
-    lib_u8 *window;
+    struct runos_optical_window *window;
 } runos_optical;
 
 lib_u32 runos_optical_letters(void);

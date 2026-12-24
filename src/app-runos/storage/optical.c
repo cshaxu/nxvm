@@ -3,19 +3,52 @@
 #include "lib/types/memory_interface.h"
 #include <winioctl.h>
 
-#define WINDOW_SECTORS 256u
+#define WINDOW_SECTORS 512u
+
+struct runos_optical_window {
+    /* Keep the device buffer at the aligned allocation base. */
+    lib_u8 data[WINDOW_SECTORS * X86_CD_SECTOR];
+    HANDLE reader;
+    OVERLAPPED io;
+    lib_bool pending;
+};
+
+/* One outstanding read on a separate file object. The volume handle
+ * remains synchronous for generation checks and exact demand reads. */
+static lib_bool finish_window(struct runos_optical_window *window, lib_bool cancel)
+{
+    DWORD actual;
+    if (cancel) CancelIoEx(window->reader, &window->io);
+    window->pending = LIB_FALSE;
+    return GetOverlappedResult(window->reader, &window->io, &actual, TRUE) &&
+        actual == sizeof(window->data);
+}
 
 static void discard_window(runos_optical *drive)
 {
-    lib_release(drive->window);
+    struct runos_optical_window *window = drive->window;
+    if (window && window->reader != LIB_WIN32_INVALID_HANDLE_VALUE) {
+        if (window->pending) finish_window(window, LIB_TRUE);
+        CloseHandle(window->reader);
+    }
+    lib_release(window);
     drive->window = LIB_NULL;
     drive->next = drive->end = 0;
 }
 
+static void prefetch(struct runos_optical_window *window, lib_u32 lba)
+{
+    const lib_u64 offset = (lib_u64)lba * X86_CD_SECTOR;
+    window->io = (OVERLAPPED){.Offset = (DWORD)offset, .OffsetHigh = (DWORD)(offset >> 32)};
+    DWORD actual;
+    window->pending = ReadFile(window->reader, window->data, sizeof(window->data),
+        &actual, &window->io) || GetLastError() == ERROR_IO_PENDING;
+}
+
 void runos_optical_close(runos_optical *drive)
 {
-    if (drive->handle) CloseHandle(drive->handle);
     discard_window(drive);
+    if (drive->handle) CloseHandle(drive->handle);
     drive->handle = LIB_NULL;
     drive->sectors = 0;
 }
@@ -136,41 +169,64 @@ lib_size runos_optical_discover(runos_optical *drives, lib_size capacity, lib_bo
     return count;
 }
 
-static lib_bool read_device(runos_optical *drive, lib_u32 lba, lib_u32 count, lib_u8 *bytes)
+static lib_bool read_device(HANDLE handle, lib_u32 lba, lib_u32 count, lib_u8 *bytes)
 {
     LARGE_INTEGER offset;
     offset.QuadPart = (LONGLONG)lba * X86_CD_SECTOR;
     DWORD actual, length = count * X86_CD_SECTOR;
-    return SetFilePointerEx(drive->handle, offset, LIB_NULL, FILE_BEGIN) &&
-        ReadFile(drive->handle, bytes, length, &actual, LIB_NULL) && actual == length;
+    return SetFilePointerEx(handle, offset, LIB_NULL, FILE_BEGIN) &&
+        ReadFile(handle, bytes, length, &actual, LIB_NULL) && actual == length;
 }
 
-/* Only the next contiguous request may consume verified data. Random
- * reads go straight to the device. A failed lookahead never changes
- * the outcome of a shorter, valid transfer. */
+static void fill_window(runos_optical *drive, lib_u32 lba, lib_u32 count)
+{
+    struct runos_optical_window *window = drive->window;
+    if (!window) {
+        window = lib_allocate(sizeof(*window));
+        if (!window) return;
+        window->reader = ReOpenFile(drive->handle, LIB_WIN32_GENERIC_READ,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_FLAG_OVERLAPPED);
+        window->pending = LIB_FALSE;
+        drive->window = window;
+    }
+    /* Account for one equal demand read at the start of a stream.
+     * Keep the unread suffix at its normal offset in the window. */
+    const lib_u32 lead = count <= WINDOW_SECTORS / 2 ? count : 0;
+    if (read_device(drive->handle, lba, WINDOW_SECTORS - lead,
+            window->data + lead * X86_CD_SECTOR))
+        drive->end = lba + WINDOW_SECTORS - lead;
+}
+
 static lib_bool read_blocks(void *context, lib_u32 lba, lib_u32 count, lib_u8 *bytes)
 {
     runos_optical *drive = context;
-    if (!drive->counted) return read_device(drive, lba, count, bytes);
+    if (!drive->counted) return read_device(drive->handle, lba, count, bytes);
 
     const lib_bool sequential = drive->next && lba == drive->next;
+    struct runos_optical_window *window = drive->window;
     drive->next = lba + count;
-    if (sequential && drive->next <= drive->end) {
-        lib_memory_copy(bytes, drive->window + (WINDOW_SECTORS - (drive->end - lba)) * X86_CD_SECTOR,
-            count * X86_CD_SECTOR);
-        return LIB_TRUE;
+    if (window && window->pending) {
+        if (!finish_window(window, !sequential) || !sequential)
+            return read_device(drive->handle, lba, count, bytes);
+        drive->end = lba + WINDOW_SECTORS;
+    }
+    if (!sequential || drive->next > drive->end) {
+        drive->end = 0;
+        if (sequential && count < WINDOW_SECTORS && drive->sectors - lba >= WINDOW_SECTORS)
+            fill_window(drive, lba, count);
+        if (!drive->end) return read_device(drive->handle, lba, count, bytes);
+        window = drive->window;
     }
 
-    drive->end = 0;
-    if (sequential && count < WINDOW_SECTORS && drive->sectors - lba >= WINDOW_SECTORS) {
-        if (!drive->window) drive->window = lib_allocate(WINDOW_SECTORS * X86_CD_SECTOR);
-        if (drive->window && read_device(drive, lba, WINDOW_SECTORS, drive->window)) {
-            drive->end = lba + WINDOW_SECTORS;
-            lib_memory_copy(bytes, drive->window, count * X86_CD_SECTOR);
-            return LIB_TRUE;
-        }
+    const lib_u32 offset = WINDOW_SECTORS - (drive->end - lba);
+    lib_memory_copy(bytes, window->data + offset * X86_CD_SECTOR, count * X86_CD_SECTOR);
+    /* Submit only after consuming the last byte of this window. */
+    if (window->reader != LIB_WIN32_INVALID_HANDLE_VALUE && drive->end == drive->next &&
+        drive->sectors - drive->next >= WINDOW_SECTORS) {
+        drive->end = 0;
+        prefetch(window, drive->next);
     }
-    return read_device(drive, lba, count, bytes);
+    return LIB_TRUE;
 }
 
 static lib_u32 probe(void *context, lib_bool *changed)

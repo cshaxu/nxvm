@@ -8,25 +8,42 @@
 void check_optical_window(void)
 {
     HANDLE file = lib_win32_create_file_a("optical-window.tmp",
-        LIB_WIN32_GENERIC_READ | LIB_WIN32_GENERIC_WRITE, 0, LIB_NULL,
+        LIB_WIN32_GENERIC_READ | LIB_WIN32_GENERIC_WRITE,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, LIB_NULL,
         CREATE_NEW, FILE_FLAG_DELETE_ON_CLOSE, LIB_NULL);
     lib_test_assert(file != LIB_WIN32_INVALID_HANDLE_VALUE);
     lib_u8 block[X86_CD_SECTOR];
-    for (unsigned i = 0; i < 300; ++i) {
+    for (unsigned i = 0; i < 1100; ++i) {
         DWORD written;
         lib_memory_set(block, (int)i, sizeof(block));
+        block[1] = (lib_u8)(i >> 8);
         lib_test_assert(WriteFile(file, block, sizeof(block), &written, LIB_NULL));
         lib_test_assert(written == sizeof(block));
     }
-    runos_optical drive = {.handle = file, .sectors = 600, .counted = LIB_TRUE};
+    runos_optical drive = {.handle = file, .sectors = 1600, .counted = LIB_TRUE};
     x86_optical source = runos_optical_source(&drive);
     lib_test_assert(source.read(&drive, 0, 1, block) && block[0] == 0);
     lib_test_assert(source.read(&drive, 1, 1, block) && block[0] == 1);
     lib_test_assert(drive.end > 2);
     lib_test_assert(source.read(&drive, 2, 1, block) && block[0] == 2);
-    lib_test_assert(source.read(&drive, 298, 1, block) && block[0] == 42);
-    lib_test_assert(source.read(&drive, 299, 1, block) && block[0] == 43);
-    lib_test_assert(!source.read(&drive, 300, 1, block));
+    for (unsigned i = 3; i < 1100; ++i) {
+        lib_test_assert(source.read(&drive, i, 1, block));
+        lib_test_assert(block[0] == (lib_u8)i && block[1] == (lib_u8)(i >> 8));
+        if (i == 511) lib_test_assert(!drive.end);
+        if (i == 512) lib_test_assert(drive.end == 1024);
+    }
+    lib_test_assert(!source.read(&drive, 1100, 1, block));
+
+    /* Seek away from the first pending read, then lose the device
+     * with another in flight. Neither result may cross the boundary. */
+    lib_u8 chunk[32 * X86_CD_SECTOR];
+    for (unsigned pass = 0; pass < 2; ++pass) {
+        for (unsigned i = 0; i < 512; i += 32) {
+            lib_test_assert(source.read(&drive, i, 32, chunk));
+            lib_test_assert(chunk[0] == (lib_u8)i && chunk[sizeof(chunk) - 1] == (lib_u8)(i + 31));
+        }
+        lib_test_assert(!drive.end);
+    }
     /* The file does not support a media probe. Losing the device
      * must release both the active handle and any prefetched data. */
     drive.letter = 'D';
