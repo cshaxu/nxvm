@@ -437,7 +437,7 @@ static const struct {
 
 static void test_display(x86_core_machine *core, myob300_board_setup *setup)
 {
-    static x86_video_snapshot snapshot;
+    static nxvm_hardware_chips_video_snapshot snapshot;
     myob300_board_setup unbound = {0};
     /* Exercise the firmware's word access to the extension index/data pair. */
     const lib_u8 program[] = {

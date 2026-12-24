@@ -7,7 +7,7 @@
 static void mypc110_uart_refresh_irq(mypc110_uart *uart)
 {
     if (uart->irq == LIB_NULL) return;
-    if (x86_uart16550_irq(uart->chip) && x86_uart16550_out2(uart->chip))
+    if (nxvm_hardware_chips_uart16550_irq(uart->chip) && nxvm_hardware_chips_uart16550_out2(uart->chip))
         nxvm_hardware_board_base_pic_irq_source_assert(uart->irq);
     else nxvm_hardware_board_base_pic_irq_source_deassert(uart->irq);
 }
@@ -19,7 +19,7 @@ static lib_status mypc110_uart_read(void *owner, lib_u16 port,
     (void)tick;
     if (uart == LIB_NULL || uart->chip == LIB_NULL || out_value == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    *out_value = x86_uart16550_read(uart->chip, (lib_u8)(port - MYPC110_UART_BASE));
+    *out_value = nxvm_hardware_chips_uart16550_read(uart->chip, (lib_u8)(port - MYPC110_UART_BASE));
     mypc110_uart_refresh_irq(uart);
     return LIB_STATUS_OK;
 }
@@ -31,7 +31,7 @@ static lib_status mypc110_uart_write(void *owner, lib_u16 port,
     (void)access_bytes;
     if (uart == LIB_NULL || uart->chip == LIB_NULL || value > 0xffu)
         return LIB_STATUS_INVALID_ARGUMENT;
-    x86_uart16550_write(uart->chip, (lib_u8)(port - MYPC110_UART_BASE), (lib_u8)value);
+    nxvm_hardware_chips_uart16550_write(uart->chip, (lib_u8)(port - MYPC110_UART_BASE), (lib_u8)value);
     mypc110_uart_refresh_irq(uart);
     return LIB_STATUS_OK;
 }
@@ -39,14 +39,14 @@ static lib_status mypc110_uart_write(void *owner, lib_u16 port,
 lib_status mypc110_uart_create(mypc110_uart *uart)
 {
     if (uart == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return x86_uart16550_create(MYPC110_CPU_CLOCK_HZ,
+    return nxvm_hardware_chips_uart16550_create(MYPC110_CPU_CLOCK_HZ,
         MYPC110_UART_INPUT_CLOCK_HZ, &uart->chip);
 }
 
 void mypc110_uart_destroy(mypc110_uart *uart)
 {
     if (uart == LIB_NULL) return;
-    x86_uart16550_destroy(uart->chip);
+    nxvm_hardware_chips_uart16550_destroy(uart->chip);
     uart->chip = LIB_NULL;
 }
 
@@ -71,13 +71,13 @@ lib_status mypc110_uart_install_routes(x86_core_machine *machine, mypc110_uart *
 void mypc110_uart_reset(mypc110_uart *uart)
 {
     if (uart == LIB_NULL) return;
-    x86_uart16550_reset(uart->chip);
+    nxvm_hardware_chips_uart16550_reset(uart->chip);
     mypc110_uart_refresh_irq(uart);
 }
 
 void mypc110_uart_advance(mypc110_uart *uart, lib_u64 ticks)
 {
     if (uart == LIB_NULL) return;
-    x86_uart16550_advance(uart->chip, ticks);
+    nxvm_hardware_chips_uart16550_advance(uart->chip, ticks);
     mypc110_uart_refresh_irq(uart);
 }

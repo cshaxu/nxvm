@@ -114,7 +114,7 @@ lib_i32 main(void)
     mypc110_firmware firmware = {0};
     mypc110_firmware unmatched = {0};
     x86_core_machine *machine = LIB_NULL;
-    x86_vl82c420 *chip = LIB_NULL;
+    nxvm_hardware_chips_vl82c420_device *chip = LIB_NULL;
     lib_u32 value = 0u;
     lib_bool failed = LIB_FALSE;
 
@@ -136,7 +136,7 @@ lib_i32 main(void)
         mypc110_firmware_create(bios, sizeof(bios) - 1u, &firmware) !=
             LIB_STATUS_INVALID_ARGUMENT ||
         mypc110_firmware_create(bios, sizeof(bios), &firmware) != LIB_STATUS_OK ||
-        x86_vl82c420_create(&chip) != LIB_STATUS_OK ||
+        nxvm_hardware_chips_vl82c420_create(&chip) != LIB_STATUS_OK ||
         mypc110_config_initialize_cold_image(chip) != LIB_STATUS_OK ||
         x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         x86_core_machine_bind_firmware_provider(machine,
@@ -272,6 +272,6 @@ lib_i32 main(void)
     }
     x86_core_machine_destroy(machine);
     mypc110_firmware_destroy(&firmware);
-    x86_vl82c420_destroy(chip);
+    nxvm_hardware_chips_vl82c420_destroy(chip);
     return failed ? 1 : 0;
 }

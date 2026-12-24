@@ -91,20 +91,20 @@ static int check_selected_wiring(void)
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_80486SX};
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
-    x86_vl82c420 *chip = LIB_NULL;
+    nxvm_hardware_chips_vl82c420_device *chip = LIB_NULL;
     mypc110_inking inking = {0};
     lib_u32 value = 0u;
     lib_bool failed = LIB_FALSE;
     failed |= x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
     if (!failed) failed |= nxvm_hardware_board_base_pic_initialize(&master, &slave, machine,
         NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
-        x86_vl82c420_create(&chip) != LIB_STATUS_OK;
+        nxvm_hardware_chips_vl82c420_create(&chip) != LIB_STATUS_OK;
     if (!failed) {
         inking.configuration = chip;
         inking.pic_master = master;
         inking.pic_slave = slave;
-        failed |= x86_vl82c420_select(chip, X86_VL82C420_BANK_SCAMP, 0x16u) != LIB_STATUS_OK ||
-            x86_vl82c420_write_selected(chip, X86_VL82C420_BANK_SCAMP, 0xa1u) != LIB_STATUS_OK ||
+        failed |= nxvm_hardware_chips_vl82c420_select(chip, NXVM_HARDWARE_CHIPS_VL82C420_BANK_SCAMP, 0x16u) != LIB_STATUS_OK ||
+            nxvm_hardware_chips_vl82c420_write_selected(chip, NXVM_HARDWARE_CHIPS_VL82C420_BANK_SCAMP, 0xa1u) != LIB_STATUS_OK ||
             mypc110_inking_install_routes(machine, &inking, 0x15e0u) != LIB_STATUS_OK ||
             x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
             x86_core_machine_reset(machine) != LIB_STATUS_OK ||
@@ -126,7 +126,7 @@ static int check_selected_wiring(void)
         mypc110_inking_reset(&inking);
         failed |= x86_core_machine_bus_write(machine, 0xa0u, 0x20u) != LIB_STATUS_OK ||
             x86_core_machine_bus_write(machine, 0x20u, 0x20u) != LIB_STATUS_OK ||
-            x86_vl82c420_write_selected(chip, X86_VL82C420_BANK_SCAMP, 0xe2u) != LIB_STATUS_OK ||
+            nxvm_hardware_chips_vl82c420_write_selected(chip, NXVM_HARDWARE_CHIPS_VL82C420_BANK_SCAMP, 0xe2u) != LIB_STATUS_OK ||
             x86_core_machine_bus_read(machine, 0x15e2u, &value) != LIB_STATUS_OK || value != 0xffu ||
             x86_core_machine_bus_read(machine, 0x25e2u, &value) != LIB_STATUS_OK || value != 0xc0u ||
             x86_core_machine_bus_write(machine, 0x25e2u, 0x38u) != LIB_STATUS_OK ||
@@ -135,11 +135,11 @@ static int check_selected_wiring(void)
             nxvm_hardware_board_base_pic_get_interrupt(master, slave) != 0x0du;
         mypc110_inking_reset(&inking);
         failed |= x86_core_machine_bus_write(machine, 0x25e2u, 0x38u) != LIB_STATUS_OK ||
-            x86_vl82c420_write_selected(chip, X86_VL82C420_BANK_SCAMP, 0x22u) != LIB_STATUS_OK ||
+            nxvm_hardware_chips_vl82c420_write_selected(chip, NXVM_HARDWARE_CHIPS_VL82C420_BANK_SCAMP, 0x22u) != LIB_STATUS_OK ||
             x86_core_machine_bus_read(machine, 0x25e2u, &value) != LIB_STATUS_OK || value != 0xffu ||
             mypc110_inking_sample(&inking, 1u, 2u, LIB_TRUE) != LIB_STATUS_INVALID_STATE;
     }
-    x86_vl82c420_destroy(chip);
+    nxvm_hardware_chips_vl82c420_destroy(chip);
     nxvm_hardware_board_base_pic_finalize(master, slave);
     x86_core_machine_destroy(machine);
     return failed ? 1 : 0;

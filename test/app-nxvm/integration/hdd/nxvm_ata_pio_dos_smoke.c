@@ -62,7 +62,7 @@ static lib_i32 vm_ata253_set_nien(vm_ata253_program *program, lib_i32 enabled)
 {
     return vm_ata253_put(program, 0xbau) && vm_ata253_word(program, 0x03f6u) &&
         vm_ata253_put(program, 0xb0u) &&
-        vm_ata253_put(program, enabled ? X86_HDC_DEVICE_CONTROL_NIEN : 0u) &&
+        vm_ata253_put(program, enabled ? NXVM_HARDWARE_CHIPS_HDC_DEVICE_CONTROL_NIEN : 0u) &&
         vm_ata253_put(program, 0xeeu);
 }
 
@@ -77,9 +77,9 @@ static lib_i32 vm_ata253_wait_drq(vm_ata253_program *program)
 {
     return vm_ata253_put(program, 0xbau) && vm_ata253_word(program, 0x01f7u) &&
         vm_ata253_put(program, 0xecu) && vm_ata253_put(program, 0xa8u) &&
-        vm_ata253_put(program, X86_HDC_STATUS_BSY) && vm_ata253_put(program, 0x75u) &&
+        vm_ata253_put(program, NXVM_HARDWARE_CHIPS_HDC_STATUS_BSY) && vm_ata253_put(program, 0x75u) &&
         vm_ata253_put(program, 0xfbu) && vm_ata253_put(program, 0xa8u) &&
-        vm_ata253_put(program, X86_HDC_STATUS_DRQ) && vm_ata253_put(program, 0x74u) &&
+        vm_ata253_put(program, NXVM_HARDWARE_CHIPS_HDC_STATUS_DRQ) && vm_ata253_put(program, 0x74u) &&
         vm_ata253_put(program, 0xf7u);
 }
 
@@ -87,9 +87,9 @@ static lib_i32 vm_ata253_wait_ready(vm_ata253_program *program)
 {
     return vm_ata253_put(program, 0xbau) && vm_ata253_word(program, 0x01f7u) &&
         vm_ata253_put(program, 0xecu) && vm_ata253_put(program, 0xa8u) &&
-        vm_ata253_put(program, X86_HDC_STATUS_BSY) && vm_ata253_put(program, 0x75u) &&
+        vm_ata253_put(program, NXVM_HARDWARE_CHIPS_HDC_STATUS_BSY) && vm_ata253_put(program, 0x75u) &&
         vm_ata253_put(program, 0xfbu) && vm_ata253_put(program, 0xa8u) &&
-        vm_ata253_put(program, X86_HDC_STATUS_DRQ) && vm_ata253_put(program, 0x75u) &&
+        vm_ata253_put(program, NXVM_HARDWARE_CHIPS_HDC_STATUS_DRQ) && vm_ata253_put(program, 0x75u) &&
         vm_ata253_put(program, 0xf7u);
 }
 
@@ -274,11 +274,11 @@ static lib_i32 vm_ata253_install(lib_u8 *image, DWORD image_size)
     return 1;
 }
 
-static lib_i32 vm_ata253_has_prompt(const x86_video_snapshot *snapshot)
+static lib_i32 vm_ata253_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
 {
     lib_size cell;
 
-    if (snapshot == LIB_NULL || snapshot->kind != X86_VIDEO_KIND_TEXT) return 0;
+    if (snapshot == LIB_NULL || snapshot->kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) return 0;
     for (cell = 0u; cell + 3u < 80u * 25u; ++cell) {
         if (isalpha(snapshot->characters[cell]) &&
             snapshot->characters[cell + 1u] == ':' &&
@@ -293,7 +293,7 @@ static lib_i32 vm_ata253_run_until(nxvm_machine_runtime_instance *session, lib_u
 {
     const x86_core_machine_run_budget budget = { 128u, 0u };
     x86_core_machine_run_result result;
-    x86_video_snapshot snapshot;
+    nxvm_hardware_chips_video_snapshot snapshot;
     lib_u32 executed = 0u;
 
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
@@ -310,7 +310,7 @@ static lib_i32 vm_ata253_run_until(nxvm_machine_runtime_instance *session, lib_u
             if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) return 0;
         }
-        if (capture_status == LIB_STATUS_OK && (marker != 0u ? snapshot.kind == X86_VIDEO_KIND_TEXT &&
+        if (capture_status == LIB_STATUS_OK && (marker != 0u ? snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
                 snapshot.characters[VM_ATA253_MARKER_CELL] == marker :
             vm_ata253_has_prompt(&snapshot))) return 1;
         executed += budget.instructions;

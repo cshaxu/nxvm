@@ -17,7 +17,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/pc_at_profile_inte
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/at_assembly.c" assembly_source)
 
 foreach(forbidden IN ITEMS "machine->board->shared_rtc"
-    "machine->board->rtc_selected_register" "x86_rtc_advance(")
+    "machine->board->rtc_selected_register" "nxvm_hardware_chips_rtc146818_advance(")
     string(FIND "${scheduler_source}" "${forbidden}" position)
     if(NOT position EQUAL -1)
         message(FATAL_ERROR "Core scheduler directly owns board RTC: ${forbidden}")
@@ -32,8 +32,8 @@ foreach(forbidden IN ITEMS "time(" "localtime(" "GetSystemTime"
     endif()
 endforeach()
 
-foreach(required IN ITEMS "x86_rtc_advance" "rtc->output("
-    "X86_RTC_REG_C_IRQF" "X86_RTC_REG_C_UF" "X86_RTC_REG_C_PF")
+foreach(required IN ITEMS "nxvm_hardware_chips_rtc146818_advance" "rtc->output("
+    "NXVM_HARDWARE_CHIPS_RTC146818_REG_C_IRQF" "NXVM_HARDWARE_CHIPS_RTC146818_REG_C_UF" "NXVM_HARDWARE_CHIPS_RTC146818_REG_C_PF")
     string(FIND "${rtc_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "CMOS RTC state/IRQ contract is incomplete: ${required}")
@@ -42,7 +42,7 @@ endforeach()
 
 foreach(required IN ITEMS "nxvm_hardware_board_base_pic_irq_source_assert"
     "nxvm_hardware_board_base_pic_irq_source_deassert" "rtc_selected_register"
-    "x86_rtc_create" "x86_core_machine_install_port_routes")
+    "nxvm_hardware_chips_rtc146818_create" "x86_core_machine_install_port_routes")
     string(FIND "${board_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "CMOS RTC board binding is incomplete: ${required}")
@@ -74,7 +74,7 @@ foreach(forbidden IN ITEMS "app-nxvm/" "core_machine_pic" "selected_register"
     endif()
 endforeach()
 
-string(FIND "${advance_source}" "x86_rtc_advance" machine_advance_position)
+string(FIND "${advance_source}" "nxvm_hardware_chips_rtc146818_advance" machine_advance_position)
 string(FIND "${board_source}" "nxvm_hardware_board_base_configure_rtc_cmos"
     machine_binding_position)
 string(FIND "${devices_source}" "core_machine_rtc_" device_position)

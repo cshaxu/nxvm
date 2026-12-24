@@ -13,8 +13,8 @@ static lib_status mypc110_inking_selection(const mypc110_inking *inking,
         *out_irq = 0u;
         return LIB_STATUS_OK;
     }
-    status = x86_vl82c420_read_register(inking->configuration,
-        X86_VL82C420_BANK_SCAMP, 0x16u, &value);
+    status = nxvm_hardware_chips_vl82c420_read_register(inking->configuration,
+        NXVM_HARDWARE_CHIPS_VL82C420_BANK_SCAMP, 0x16u, &value);
     if (status != LIB_STATUS_OK) return status;
     if ((value & 0x80u) == 0u) return LIB_STATUS_INVALID_STATE;
     *out_base = (lib_u16)(0x05e0u + (value & 3u) * 0x1000u);

@@ -4,6 +4,6 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "nxvm-hardware/chips/ct-vga/ct_vga_interface.h"
 
-lib_status myob300_display_install(x86_core_machine *core, x86_ct_vga *chip);
+lib_status myob300_display_install(x86_core_machine *core, nxvm_hardware_chips_ct_vga_device *chip);
 
 #endif

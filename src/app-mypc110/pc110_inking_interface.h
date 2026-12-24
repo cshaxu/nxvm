@@ -16,7 +16,7 @@ typedef struct mypc110_inking {
     nxvm_hardware_board_base_pic_irq_source *irq;
     nxvm_hardware_board_base_pic_bus *pic_master;
     nxvm_hardware_board_base_pic_bus *pic_slave;
-    x86_vl82c420 *configuration;
+    nxvm_hardware_chips_vl82c420_device *configuration;
     lib_u16 base;
     lib_u8 control;
     lib_u8 packet[3];

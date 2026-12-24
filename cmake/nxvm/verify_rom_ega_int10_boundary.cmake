@@ -9,8 +9,8 @@ if(display_source MATCHES "ega_planar_vram|executor_memory|core_machine_vadp")
     message(FATAL_ERROR "composition bypasses copied VADP frames")
 endif()
 foreach(required IN ITEMS
-    "x86_video_ega_planar_write"
-    "x86_video_capture_ega_planar_snapshot")
+    "nxvm_hardware_chips_video_ega_planar_write"
+    "nxvm_hardware_chips_video_capture_ega_planar_snapshot")
     string(FIND "${vadp_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "requires the retained VADP owner: ${required}")

@@ -40,7 +40,7 @@ struct myob300_board {
     lib_u8 power_cmos[MYOB300_POWER_CMOS_END - MYOB300_POWER_CMOS_BASE];
     myob300_mouse mouse;
     lib_u64 mouse_ticks;
-    x86_ct_vga *display;
+    nxvm_hardware_chips_ct_vga_device *display;
     lib_u8 parallel_data;
 };
 
@@ -54,7 +54,7 @@ const nxvm_hardware_board_base_config myob300_board_configuration = {
         .pit = {MYOB300_PIT_INPUT_HZ, MYOB300_CPU_CLOCK_HZ, 0u},
         .rtc = {MYOB300_RTC_INPUT_HZ, MYOB300_CPU_CLOCK_HZ, 0u}
     },
-    .shared_pit_personality = X86_PIT_PERSONALITY_8254,
+    .shared_pit_personality = NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254,
     .pic_topology = NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED,
     .dma_controller_count = NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
     .keyboard_topology = NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042,
@@ -80,7 +80,7 @@ static void myob300_board_reset(void *owner, nxvm_hardware_board_base_reset_phas
         board->power_binding = MYOB300_POWER_BINDING_UP;
         myob300_mouse_reset(&board->mouse);
         board->mouse_ticks = 0u;
-        x86_ct_vga_reset(board->display);
+        nxvm_hardware_chips_ct_vga_reset(board->display);
         board->parallel_data = 0u;
         lib_memory_set(board->management_memory, 0, sizeof(board->management_memory));
     }
@@ -339,7 +339,7 @@ static void myob300_board_advance(void *owner, lib_u64 ticks, lib_u64 due_tick)
     myob300_board_receive_mouse(board, 0, 0, board->mouse.buttons);
 }
 
-lib_status myob300_board_capture_display(void *owner, x86_video_snapshot *out_snapshot)
+lib_status myob300_board_capture_display(void *owner, nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
     const myob300_board_setup *setup = owner;
     lib_u64 ticks;
@@ -353,13 +353,13 @@ lib_status myob300_board_capture_display(void *owner, x86_video_snapshot *out_sn
     /* L2 nominal panel rate on the existing guest time axis. */
     vsync = (ticks / MYOB300_CPU_CLOCK_HZ) * MYOB300_PANEL_DEFAULT_VSYNC_HZ +
         (ticks % MYOB300_CPU_CLOCK_HZ) * MYOB300_PANEL_DEFAULT_VSYNC_HZ / MYOB300_CPU_CLOCK_HZ;
-    return x86_ct_vga_capture_snapshot(setup->profile->display, vsync, out_snapshot);
+    return nxvm_hardware_chips_ct_vga_capture_snapshot(setup->profile->display, vsync, out_snapshot);
 }
 
 static void myob300_board_finalize(void *owner)
 {
     myob300_board *board = owner;
-    x86_ct_vga_destroy(board->display);
+    nxvm_hardware_chips_ct_vga_destroy(board->display);
     lib_release(board->allocation);
 }
 
@@ -393,7 +393,7 @@ static lib_status myob300_board_bind(
                 MYOB300_SYSTEM_ROM_BASE, MYOB300_SYSTEM_ROM_RESET_ALIAS,
                 MYOB300_CARD_RESET_BYTES);
     }
-    if (status == LIB_STATUS_OK) status = x86_ct_vga_create(X86_CT_VGA_65510, &board->display);
+    if (status == LIB_STATUS_OK) status = nxvm_hardware_chips_ct_vga_create(NXVM_HARDWARE_CHIPS_CT_VGA_65510, &board->display);
     if (status == LIB_STATUS_OK) status = myob300_chipset_install(&board->chipset, services);
     if (status != LIB_STATUS_OK) goto release;
     status = myob300_mouse_install(&board->mouse, services);

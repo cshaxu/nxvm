@@ -24,8 +24,8 @@ endforeach()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/machine_devices.c"
     machine_devices)
-foreach(forbidden "x86_rtc_create" "x86_rtc_reset"
-        "x86_rtc_advance" "x86_rtc_destroy")
+foreach(forbidden "nxvm_hardware_chips_rtc146818_create" "nxvm_hardware_chips_rtc146818_reset"
+        "nxvm_hardware_chips_rtc146818_advance" "nxvm_hardware_chips_rtc146818_destroy")
     string(FIND "${machine_devices}" "${forbidden}" position)
     if(NOT position EQUAL -1)
         message(FATAL_ERROR "VM device composition retains RTC state access: ${forbidden}")

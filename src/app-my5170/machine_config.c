@@ -72,7 +72,7 @@ static const nxvm_hardware_board_base_pc_at_descriptor ibm_5170_model_339_descri
     NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE,
     64u,
     LIB_FALSE,
-    &x86_video_cga_aperture,
+    &nxvm_hardware_chips_video_cga_aperture,
     LIB_TRUE,
     NXVM_HARDWARE_BOARD_BASE_PC_AT_FIRMWARE_SLOT_IBM_5170_REV3_ABSTRACT,
     LIB_FALSE,

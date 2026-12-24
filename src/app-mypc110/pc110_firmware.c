@@ -46,8 +46,8 @@ static lib_status mypc110_firmware_decode(const mypc110_firmware *firmware,
         return LIB_STATUS_UNSUPPORTED;
     if (firmware->configuration_chip == LIB_NULL) return LIB_STATUS_INVALID_STATE;
     *out_offset = physical - MYPC110_VIDEO_PHYSICAL_START;
-    status = x86_vl82c420_read_register(firmware->configuration_chip,
-        X86_VL82C420_BANK_ECED, (lib_u8)(0x0fu + (*out_offset >> 16u)), &field);
+    status = nxvm_hardware_chips_vl82c420_read_register(firmware->configuration_chip,
+        NXVM_HARDWARE_CHIPS_VL82C420_BANK_ECED, (lib_u8)(0x0fu + (*out_offset >> 16u)), &field);
     if (status != LIB_STATUS_OK) return status;
     field = (field >> (2u * ((physical >> 14u) & 3u))) & 3u;
     *out_internal = (field & (access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ?
@@ -56,8 +56,8 @@ static lib_status mypc110_firmware_decode(const mypc110_firmware *firmware,
     if (*out_internal) return LIB_STATUS_OK;
     if (physical >= 0x000f0000u) *out_flash = LIB_TRUE;
     else if (physical >= 0x000e0000u) {
-        status = x86_vl82c420_read_register(firmware->configuration_chip,
-            X86_VL82C420_BANK_ECED, 0x0cu, &romset);
+        status = nxvm_hardware_chips_vl82c420_read_register(firmware->configuration_chip,
+            NXVM_HARDWARE_CHIPS_VL82C420_BANK_ECED, 0x0cu, &romset);
         if (status != LIB_STATUS_OK) return status;
         *out_flash = (romset & 0x30u) == 0u;
     } else if (physical >= 0x000d0000u) {
@@ -177,10 +177,10 @@ static lib_bool mypc110_firmware_cache_probe(void *owner, lib_u32 physical,
         mypc110_firmware_decode(firmware, physical,
             X86_CORE_MACHINE_MEMORY_ACCESS_READ, &offset, &internal, &flash) != LIB_STATUS_OK || !internal)
         return LIB_FALSE;
-    if (x86_vl82c420_read_register(firmware->configuration_chip,
-            X86_VL82C420_BANK_ECED, 0x07u, &misc) != LIB_STATUS_OK || (misc & 0x08u) == 0u ||
-        x86_vl82c420_read_register(firmware->configuration_chip,
-            X86_VL82C420_BANK_ECED, (lib_u8)(0x15u + ((physical - MYPC110_VIDEO_PHYSICAL_START) >> 16u)),
+    if (nxvm_hardware_chips_vl82c420_read_register(firmware->configuration_chip,
+            NXVM_HARDWARE_CHIPS_VL82C420_BANK_ECED, 0x07u, &misc) != LIB_STATUS_OK || (misc & 0x08u) == 0u ||
+        nxvm_hardware_chips_vl82c420_read_register(firmware->configuration_chip,
+            NXVM_HARDWARE_CHIPS_VL82C420_BANK_ECED, (lib_u8)(0x15u + ((physical - MYPC110_VIDEO_PHYSICAL_START) >> 16u)),
             &cacheable) != LIB_STATUS_OK) return LIB_FALSE;
     shift = 2u * ((physical >> 14u) & 3u);
     return (cacheable & (2u << shift)) != 0u;
@@ -222,7 +222,7 @@ static lib_status mypc110_firmware_reset(void *opaque,
     binding->cpu_unlock_step = 0u;
     binding->planar_control = 0u;
     binding->cpu_power_mode = 0u;
-    x86_vl82c420_reset_protocol(binding->configuration_chip);
+    nxvm_hardware_chips_vl82c420_reset_protocol(binding->configuration_chip);
     return LIB_STATUS_OK;
 }
 

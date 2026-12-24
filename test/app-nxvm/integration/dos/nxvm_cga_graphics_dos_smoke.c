@@ -118,11 +118,11 @@ static lib_status vm_cga_dos_install_on_overlay(nxvm_product_test_setup_ini_sess
     return installed ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
-static lib_i32 vm_cga_dos_has_prompt(const x86_video_snapshot *snapshot)
+static lib_i32 vm_cga_dos_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
 {
     lib_size cell;
 
-    if (snapshot == LIB_NULL || snapshot->kind != X86_VIDEO_KIND_TEXT) {
+    if (snapshot == LIB_NULL || snapshot->kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) {
         return 0;
     }
     for (cell = 0u; cell + 3u < 80u * 25u; ++cell) {
@@ -139,7 +139,7 @@ static lib_i32 vm_cga_dos_run_until(nxvm_machine_runtime_instance *session, lib_
 {
     x86_core_machine_run_budget budget = { 128u, 0u };
     x86_core_machine_run_result result;
-    x86_video_snapshot snapshot = {0};
+    nxvm_hardware_chips_video_snapshot snapshot = {0};
     lib_u32 executed = 0u;
 
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
@@ -160,7 +160,7 @@ static lib_i32 vm_cga_dos_run_until(nxvm_machine_runtime_instance *session, lib_
             printf("CGA DOS prompt: instruction budget used=%u\n", executed);
             return 1;
         }
-        if (capture_status == LIB_STATUS_OK && want_graphics && snapshot.kind == X86_VIDEO_KIND_CGA_320X200X4 &&
+        if (capture_status == LIB_STATUS_OK && want_graphics && snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_320X200X4 &&
             snapshot.pixels[0] == 0u && snapshot.pixels[1] == 1u &&
             snapshot.pixels[2] == 2u && snapshot.pixels[3] == 3u &&
             snapshot.pixels[320u] == 3u && snapshot.pixels[321u] == 2u &&
@@ -169,7 +169,7 @@ static lib_i32 vm_cga_dos_run_until(nxvm_machine_runtime_instance *session, lib_
     }
     fprintf(stderr, "CGA DOS budget exhausted: stage=%s instructions=%u\n",
         want_graphics ? "program" : "boot", executed);
-    if (snapshot.kind == X86_VIDEO_KIND_TEXT) {
+    if (snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) {
         lib_size cell;
         for (cell = 0u; cell < 2000u; ++cell) {
             fputc(snapshot.characters[cell] ? snapshot.characters[cell] : ' ', stderr);

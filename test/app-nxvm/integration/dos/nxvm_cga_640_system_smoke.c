@@ -46,7 +46,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     nxvm_product_test_setup_ini_session ini_session;
     const x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
-    x86_video_snapshot snapshot;
+    nxvm_hardware_chips_video_snapshot snapshot;
     nxvm_machine_runtime_instance *session;
     lib_u8 mode = 0u;
     lib_u32 instruction;
@@ -72,7 +72,7 @@ lib_i32 main(lib_i32 argc, char **argv)
                     LIB_STATUS_OK || !advanced) goto done;
         }
         if (capture_status != LIB_STATUS_OK) continue;
-        if (snapshot.kind == X86_VIDEO_KIND_CGA_640X200X2 &&
+        if (snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_640X200X2 &&
             snapshot.pixels[0] == 1u && snapshot.pixels[1] == 0u &&
             snapshot.pixels[2] == 1u && snapshot.pixels[640u] == 0u &&
             snapshot.pixels[641u] == 1u && snapshot.palette_rgb[0] == 0u &&
@@ -81,7 +81,7 @@ lib_i32 main(lib_i32 argc, char **argv)
                 sizeof(mode)) == LIB_STATUS_OK && mode == 0x06u) {
             saw_cga = 1;
         }
-        if (saw_cga && snapshot.kind == X86_VIDEO_KIND_TEXT &&
+        if (saw_cga && snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
             x86_core_machine_memory_read(view.core, 0x0449u, &mode,
                 sizeof(mode)) == LIB_STATUS_OK && mode == 0x03u) {
             saw_text = 1;

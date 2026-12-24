@@ -294,9 +294,9 @@ static lib_bool mypc110_test_display_reset(emulator_machine_driver *driver)
     lib_u8 value = 0x60u;
 
     if (!mypc110_test_route_writes(driver, setup, sizeof(setup) / sizeof(setup[0])) ||
-        !mypc110_test_port(driver, LIB_TRUE, X86_CT_VGA_EXTENSION_INDEX_PORT, &value)) goto done;
+        !mypc110_test_port(driver, LIB_TRUE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_INDEX_PORT, &value)) goto done;
     value = 0x81u;
-    if (!mypc110_test_port(driver, LIB_TRUE, X86_CT_VGA_EXTENSION_DATA_PORT, &value)) goto done;
+    if (!mypc110_test_port(driver, LIB_TRUE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_DATA_PORT, &value)) goto done;
     lib_base_sync_sleep_milliseconds(20u); /* Existing display publication cadence. */
     if (driver->copy_frame(driver->context, &frame, &produced) != LIB_STATUS_OK ||
         !produced || frame.frame.text == LIB_NULL ||
@@ -308,8 +308,8 @@ static lib_bool mypc110_test_display_reset(emulator_machine_driver *driver)
         frame.frame.text->text_columns != 80u || frame.frame.text->text_rows != 25u)
         goto done;
     value = 0x60u;
-    if (!mypc110_test_port(driver, LIB_TRUE, X86_CT_VGA_EXTENSION_INDEX_PORT, &value) ||
-        !mypc110_test_port(driver, LIB_FALSE, X86_CT_VGA_EXTENSION_DATA_PORT, &value)) goto done;
+    if (!mypc110_test_port(driver, LIB_TRUE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_INDEX_PORT, &value) ||
+        !mypc110_test_port(driver, LIB_FALSE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_DATA_PORT, &value)) goto done;
     ok = value == 0x83u;
 done:
     kvm_base_window_frame_release(&frame);
@@ -319,7 +319,7 @@ done:
 static lib_bool mypc110_test_product_routes(emulator_machine_driver *driver,
     const nxvm_machine_runtime_construction *construction)
 {
-    static x86_video_snapshot snapshot;
+    static nxvm_hardware_chips_video_snapshot snapshot;
     static const lib_u16 text_setup[][2] = {
         {0x03ceu, 8u}, {0x03cfu, 0xffu}, {0x03ceu, 5u}, {0x03cfu, 0x10u},
         {0x03c4u, 2u}, {0x03c5u, 3u}, {0x03ceu, 6u}, {0x03cfu, 0x0eu},
@@ -383,9 +383,9 @@ static lib_bool mypc110_test_product_routes(emulator_machine_driver *driver,
         return LIB_FALSE;
 
     value = 0u;
-    if (!mypc110_test_port(driver, LIB_TRUE, X86_CT_VGA_EXTENSION_INDEX_PORT, &value) ||
-        !mypc110_test_port(driver, LIB_FALSE, X86_CT_VGA_EXTENSION_DATA_PORT, &value) ||
-        value != X86_CT_VGA_65535_CHIP_VERSION ||
+    if (!mypc110_test_port(driver, LIB_TRUE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_INDEX_PORT, &value) ||
+        !mypc110_test_port(driver, LIB_FALSE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_DATA_PORT, &value) ||
+        value != NXVM_HARDWARE_CHIPS_CT_VGA_65535_CHIP_VERSION ||
         !mypc110_test_route_writes(driver, text_setup, sizeof(text_setup) / sizeof(text_setup[0])))
         return LIB_FALSE;
     value = 0x5au;
@@ -398,7 +398,7 @@ static lib_bool mypc110_test_product_routes(emulator_machine_driver *driver,
     value = 0x5au;
     return mypc110_test_memory(driver, LIB_TRUE, 0x000a0000u, &value) &&
         construction->display_snapshot_provider(construction->display_snapshot_context, &snapshot) ==
-            LIB_STATUS_OK && snapshot.kind == X86_VIDEO_KIND_VGA_PLANAR16 &&
+            LIB_STATUS_OK && snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_PLANAR16 &&
         snapshot.pixel_width == 640u && snapshot.pixel_height == 480u && snapshot.pixels[1] == 15u &&
         mypc110_test_display_reset(driver);
 }
@@ -590,7 +590,7 @@ int main(int argc, char **argv)
         !construction.topology.fdc_present || !construction.topology.dma_present ||
         construction.topology.fdc.ready_mask != 0x0fu ||
         !construction.topology.fdc.dor_readable ||
-        construction.topology.fdc.model != X86_FDC_MODEL_SMC_FDC37C665IR ||
+        construction.topology.fdc.model != NXVM_HARDWARE_CHIPS_FDC8272_MODEL_SMC_FDC37C665IR ||
         construction.topology.fdc_drives.double_sided_mask != 0x0fu ||
         construction.topology.fdc_drives.installed_mask != 0u)
         failed = 9;

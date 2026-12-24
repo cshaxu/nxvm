@@ -13,7 +13,7 @@ static lib_status myob300_display_port_read(void *owner, lib_u16 port,
     lib_status status;
 
     (void)tick;
-    status = x86_ct_vga_vga_read(owner, myob300_display_vga_port(port), &value);
+    status = nxvm_hardware_chips_ct_vga_vga_read(owner, myob300_display_vga_port(port), &value);
     if (status == LIB_STATUS_OK) *out_value = value;
     return status;
 }
@@ -22,29 +22,29 @@ static lib_status myob300_display_port_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
     if (access_bytes != 1u) return LIB_STATUS_UNSUPPORTED;
-    return x86_ct_vga_vga_write(owner, myob300_display_vga_port(port), (lib_u8)value);
+    return nxvm_hardware_chips_ct_vga_vga_write(owner, myob300_display_vga_port(port), (lib_u8)value);
 }
 
 static lib_status myob300_display_memory_query(void *owner, lib_u32 physical,
     lib_uptr bytes, x86_core_machine_memory_access access)
 {
-    return x86_ct_vga_memory_query(owner, physical, bytes,
+    return nxvm_hardware_chips_ct_vga_memory_query(owner, physical, bytes,
         access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE);
 }
 
 static lib_status myob300_display_memory_read(void *owner, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
-    return x86_ct_vga_memory_read(owner, physical, (void *)destination, bytes, observe_only);
+    return nxvm_hardware_chips_ct_vga_memory_read(owner, physical, (void *)destination, bytes, observe_only);
 }
 
 static lib_status myob300_display_memory_write(void *owner, lib_u32 physical,
     lib_uptr source, lib_uptr bytes)
 {
-    return x86_ct_vga_memory_write(owner, physical, (const void *)source, bytes);
+    return nxvm_hardware_chips_ct_vga_memory_write(owner, physical, (const void *)source, bytes);
 }
 
-lib_status myob300_display_install(x86_core_machine *core, x86_ct_vga *chip)
+lib_status myob300_display_install(x86_core_machine *core, nxvm_hardware_chips_ct_vga_device *chip)
 {
     static const struct {
         lib_u16 port;
@@ -56,8 +56,8 @@ lib_status myob300_display_install(x86_core_machine *core, x86_ct_vga *chip)
         {0x03c6u, 0u}, {0x03c7u, 0u}, {0x03c8u, 0u}, {0x03c9u, 0u},
         {0x03ccu, 0u}, {0x03ceu, 0x03d0u}, {0x03cfu, 0u},
         {0x03d4u, 0x03d6u}, {0x03d5u, 0u},
-        {X86_CT_VGA_EXTENSION_INDEX_PORT, X86_CT_VGA_EXTENSION_DATA_PORT + 1u},
-        {X86_CT_VGA_EXTENSION_DATA_PORT, 0u}, {0x03dau, 0u}
+        {NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_INDEX_PORT, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_DATA_PORT + 1u},
+        {NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_DATA_PORT, 0u}, {0x03dau, 0u}
     };
     x86_core_machine_port_route ports[sizeof(decode) / sizeof(decode[0])];
     const x86_core_machine_memory_device_route memory = {

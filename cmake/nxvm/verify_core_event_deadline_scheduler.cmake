@@ -68,9 +68,9 @@ endforeach()
 # The individual calls remain deliberately visible: this is a bounded
 # ownership check, not a generic scheduler framework.
 foreach(required IN ITEMS "nxvm_hardware_board_base_dma_advance_transaction"
-    "x86_pit_advance" "nxvm_hardware_board_base_pic_refresh_pending"
+    "nxvm_hardware_chips_pit825x_advance" "nxvm_hardware_board_base_pic_refresh_pending"
     "nxvm_hardware_board_base_fdc_advance_at" "nxvm_hardware_board_base_hdc_advance_at"
-    "x86_rtc_advance" "nxvm_hardware_board_at_kbc_advance"
+    "nxvm_hardware_chips_rtc146818_advance" "nxvm_hardware_board_at_kbc_advance"
     "board->keyboard_binding->advance" "nxvm_hardware_board_base_vadp_advance")
     string(FIND "${scheduler_source}${board_advance_source}" "${required}" position)
     if(position EQUAL -1)

@@ -13,7 +13,7 @@ foreach(forbidden "machine->pit_clock" "machine->auxiliary_pit_clock"
     "machine->board->shared_pit" "machine->board->auxiliary_pit"
     "machine->shared_pic_master" "machine->shared_pic_slave"
     "machine->board->shared_pic_master" "machine->board->shared_pic_slave"
-    "x86_pit_advance(" "nxvm_hardware_board_base_pic_refresh(")
+    "nxvm_hardware_chips_pit825x_advance(" "nxvm_hardware_board_base_pic_refresh(")
     string(FIND "${core}" "${forbidden}" position)
     if(NOT position LESS 0)
         message(FATAL_ERROR "Core scheduler directly owns board PIT/PIC: ${forbidden}")
@@ -29,7 +29,7 @@ foreach(required "attachment.before_internal_advance(machine->attachment.context
 endforeach()
 foreach(required "nxvm_hardware_board_base_before_internal_advance("
     "x86_core_machine_clock_domain_advance(&board->pit_clock"
-    "&board->auxiliary_pit_clock" "x86_pit_advance("
+    "&board->auxiliary_pit_clock" "nxvm_hardware_chips_pit825x_advance("
     "NXVM_HARDWARE_BOARD_BASE_TRACE_PIT_ADVANCE" "nxvm_hardware_board_base_pic_refresh_pending("
     "NXVM_HARDWARE_BOARD_BASE_TRACE_PIC_REFRESH")
     string(FIND "${board}" "${required}" position)

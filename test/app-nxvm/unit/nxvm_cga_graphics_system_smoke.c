@@ -44,7 +44,7 @@ lib_i32 main(void)
         .preload_count = 1u};
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
-    x86_video_snapshot snapshot;
+    nxvm_hardware_chips_video_snapshot snapshot;
     nxvm_machine_runtime_instance *session = LIB_NULL;
     nxvm_machine_runtime_construction construction;
     nxvm_machine_runtime_assets assets;
@@ -55,7 +55,7 @@ lib_i32 main(void)
     vm_test_default_pc_at_assets(&assets, rom);
     if (vm_profile_machine_plan_create_default(&config, &assets, &construction) != LIB_STATUS_OK) goto done;
     /* This instruction receiver needs a CGA board, not the default EGA card. */
-    construction.topology.display.cga_memory = &x86_video_cga_aperture;
+    construction.topology.display.cga_memory = &nxvm_hardware_chips_video_cga_aperture;
     construction.topology.display.ega_present = LIB_FALSE;
     construction.topology.display.vertical_irq = 0u;
     if (nxvm_machine_runtime_create(&config, &construction, &session) != LIB_STATUS_OK ||
@@ -70,7 +70,7 @@ lib_i32 main(void)
         }
         if (nxvm_hardware_board_base_capture_display_snapshot(view.board,
                 &snapshot) != LIB_STATUS_OK) goto done;
-        if (snapshot.kind != X86_VIDEO_KIND_CGA_320X200X4) {
+        if (snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_320X200X4) {
             continue;
         }
         if (snapshot.pixels[0] == 0u && snapshot.pixels[1] == 1u &&

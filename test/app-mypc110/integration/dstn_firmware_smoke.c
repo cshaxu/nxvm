@@ -12,7 +12,7 @@ static lib_bool check_dstn_read_routes(void)
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_80486SX};
     mypc110_firmware dstn = {0};
     x86_core_machine *machine = LIB_NULL;
-    x86_vl82c420 *chip = LIB_NULL;
+    nxvm_hardware_chips_vl82c420_device *chip = LIB_NULL;
     lib_bool ok = LIB_FALSE;
     const lib_size sample = 0x20af6u;
     lib_u8 value;
@@ -24,7 +24,7 @@ static lib_bool check_dstn_read_routes(void)
 
     if (mypc110_firmware_create(vm_app_firmware.bios[0].data,
             MYPC110_FIRMWARE_BYTES, &dstn) != LIB_STATUS_OK ||
-        x86_vl82c420_create(&chip) != LIB_STATUS_OK ||
+        nxvm_hardware_chips_vl82c420_create(&chip) != LIB_STATUS_OK ||
         mypc110_config_initialize_cold_image(chip) != LIB_STATUS_OK ||
         x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         x86_core_machine_bind_firmware_provider(machine,
@@ -72,7 +72,7 @@ static lib_bool check_dstn_read_routes(void)
     ok = LIB_TRUE;
 done:
     x86_core_machine_destroy(machine);
-    x86_vl82c420_destroy(chip);
+    nxvm_hardware_chips_vl82c420_destroy(chip);
     mypc110_firmware_destroy(&dstn);
     return ok;
 }

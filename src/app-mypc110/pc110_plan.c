@@ -35,10 +35,10 @@ typedef struct mypc110_machine_plan {
     mypc110_audio audio;
     mypc110_inking inking;
     mypc110_uart uart;
-    x86_vl82c420 *configuration_chip;
-    x86_ct_vga *display_controller;
+    nxvm_hardware_chips_vl82c420_device *configuration_chip;
+    nxvm_hardware_chips_ct_vga_device *display_controller;
     x86_core_machine *core;
-    x86_rb5c396 *pcic_controller;
+    nxvm_hardware_chips_rb5c396_device *pcic_controller;
     mypc110_pcic pcic;
     mypc110_product_context *product;
     lib_i32 pen_x, pen_y;
@@ -142,7 +142,7 @@ static const nxvm_hardware_board_base_config mypc110_machine_configuration = {
         .auxiliary_pit = {1u, 1u, 0u},
         .rtc = {MYPC110_RTC_INPUT_HZ, MYPC110_CPU_CLOCK_HZ, 0u},
         .vadp = {1u, 1u, 0u}, .kbc = {1u, 1u, 0u}, .provider = {1u, 1u, 0u}},
-    .shared_pit_personality = X86_PIT_PERSONALITY_8254,
+    .shared_pit_personality = NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254,
     .pic_topology = NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED,
     .dma_controller_count = NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
     .dma_page_ports_plain_scratch = LIB_TRUE,
@@ -180,7 +180,7 @@ static const nxvm_hardware_board_base_plan_topology mypc110_machine_topology = {
         .dma_channel = 2u,
         .ready_mask = 0x0fu,
         .dor_readable = LIB_TRUE,
-        .model = X86_FDC_MODEL_SMC_FDC37C665IR,
+        .model = NXVM_HARDWARE_CHIPS_FDC8272_MODEL_SMC_FDC37C665IR,
         .clock_ticks_per_second = MYPC110_CPU_CLOCK_HZ},
     .fdc_drives = {.double_sided_mask = 0x0fu},
     /* The admitted BIOS probes the first 64 KiB beyond installed RAM to find
@@ -228,7 +228,7 @@ static const nxvm_hardware_board_base_hdc_config mypc110_machine_hdc = {
         .lba28_supported = LIB_TRUE}};
 
 static lib_status mypc110_machine_capture_display(void *context,
-    x86_video_snapshot *out_snapshot)
+    nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
     mypc110_machine_plan *plan = context;
     lib_u64 ticks;
@@ -237,7 +237,7 @@ static lib_status mypc110_machine_capture_display(void *context,
     if (plan == LIB_NULL || plan->core == LIB_NULL) return LIB_STATUS_INVALID_STATE;
     status = x86_core_machine_get_elapsed_ticks(plan->core, &ticks);
     if (status != LIB_STATUS_OK) return status;
-    return x86_ct_vga_capture_snapshot(plan->display_controller,
+    return nxvm_hardware_chips_ct_vga_capture_snapshot(plan->display_controller,
         ticks / (MYPC110_CPU_CLOCK_HZ / MYPC110_VSYNC_HZ), out_snapshot);
 }
 
@@ -249,7 +249,7 @@ static void mypc110_machine_profile_reset(void *opaque,
     mypc110_machine_plan *plan = opaque;
 
     if (plan != LIB_NULL && phase == NXVM_HARDWARE_BOARD_BASE_RESET_BEFORE_DEVICES) {
-        x86_ct_vga_reset(plan->display_controller);
+        nxvm_hardware_chips_ct_vga_reset(plan->display_controller);
         mypc110_pcic_reset(&plan->pcic);
         mypc110_inking_reset(&plan->inking);
         mypc110_es488_reset(&plan->es488);
@@ -275,7 +275,7 @@ static lib_bool mypc110_machine_profile_next_deadline(void *opaque,
     lib_u64 audio_tick, uart_ticks;
     if (plan == LIB_NULL || out_tick == LIB_NULL) return LIB_FALSE;
     valid = mypc110_es488_next_deadline(&plan->es488, out_tick);
-    if (x86_uart16550_next_event(plan->uart.chip, &uart_ticks) &&
+    if (nxvm_hardware_chips_uart16550_next_event(plan->uart.chip, &uart_ticks) &&
         uart_ticks <= LIB_UINT64_MAX - now &&
         (!valid || now + uart_ticks < *out_tick)) {
         *out_tick = now + uart_ticks;
@@ -297,7 +297,7 @@ static void mypc110_machine_profile_advance(void *opaque,
     if (plan != LIB_NULL) {
         lib_u64 uart_ticks;
         mypc110_es488_advance(&plan->es488, due_tick);
-        if (x86_uart16550_next_event(plan->uart.chip, &uart_ticks))
+        if (nxvm_hardware_chips_uart16550_next_event(plan->uart.chip, &uart_ticks))
             mypc110_uart_advance(&plan->uart, source_ticks);
     }
 }
@@ -393,9 +393,9 @@ static void mypc110_machine_release(void *opaque)
     if (mypc110_audio_close(&plan->audio) != LIB_STATUS_OK) return;
     if (plan->product != LIB_NULL) plan->product->plan = LIB_NULL;
     mypc110_uart_destroy(&plan->uart);
-    x86_ct_vga_destroy(plan->display_controller);
-    x86_rb5c396_destroy(plan->pcic_controller);
-    x86_vl82c420_destroy(plan->configuration_chip);
+    nxvm_hardware_chips_ct_vga_destroy(plan->display_controller);
+    nxvm_hardware_chips_rb5c396_destroy(plan->pcic_controller);
+    nxvm_hardware_chips_vl82c420_destroy(plan->configuration_chip);
     mypc110_firmware_destroy(&plan->firmware);
     lib_release(plan);
 }
@@ -494,12 +494,12 @@ lib_status mypc110_machine_construction_create(const nxvm_machine_runtime_config
         &plan->firmware);
     if (status == LIB_STATUS_OK)
         status = mypc110_font_rom_create(assets->font.data, assets->font.bytes, &plan->font);
-    if (status == LIB_STATUS_OK) status = x86_vl82c420_create(&plan->configuration_chip);
+    if (status == LIB_STATUS_OK) status = nxvm_hardware_chips_vl82c420_create(&plan->configuration_chip);
     if (status == LIB_STATUS_OK)
         status = mypc110_config_initialize_cold_image(plan->configuration_chip);
     if (status == LIB_STATUS_OK)
-        status = x86_ct_vga_create(X86_CT_VGA_65535, &plan->display_controller);
-    if (status == LIB_STATUS_OK) status = x86_rb5c396_create(&plan->pcic_controller);
+        status = nxvm_hardware_chips_ct_vga_create(NXVM_HARDWARE_CHIPS_CT_VGA_65535, &plan->display_controller);
+    if (status == LIB_STATUS_OK) status = nxvm_hardware_chips_rb5c396_create(&plan->pcic_controller);
     if (status == LIB_STATUS_OK) status = mypc110_uart_create(&plan->uart);
     candidate = (nxvm_machine_runtime_construction) {
         .core_config = mypc110_machine_configuration,

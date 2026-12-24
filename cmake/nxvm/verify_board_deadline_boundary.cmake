@@ -14,10 +14,10 @@ endif()
 string(SUBSTRING "${core}" 0 ${advance_start} core_observation)
 
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/xt_binding.c" xt)
-if(core MATCHES "x86_xt_keyboard_ticks_until_event" OR NOT xt MATCHES "x86_xt_keyboard_ticks_until_event")
+if(core MATCHES "nxvm_hardware_chips_xtkeyboard_ticks_until_event" OR NOT xt MATCHES "nxvm_hardware_chips_xtkeyboard_ticks_until_event")
     message(FATAL_ERROR "XT deadline must be bound outside Core")
 endif()
-foreach(query "x86_pit_ticks_until_next_output(" "x86_rtc_ticks_until_irq("
+foreach(query "nxvm_hardware_chips_pit825x_ticks_until_next_output(" "nxvm_hardware_chips_rtc146818_ticks_until_irq("
     "nxvm_hardware_board_base_dma_has_pending_request(" "nxvm_hardware_board_base_fdc_next_due_tick("
     "nxvm_hardware_board_base_hdc_next_due_tick(" "nxvm_hardware_board_at_kbc_ticks_until_event("
     "nxvm_hardware_board_base_pic_ticks_until_event("

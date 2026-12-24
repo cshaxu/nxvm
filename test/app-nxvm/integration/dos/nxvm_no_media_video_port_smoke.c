@@ -11,7 +11,7 @@
 #define VM_NO_MEDIA_TEXT_CELLS (80u * 25u)
 
 static lib_i32 vm_no_media_snapshot_has_text(
-    const x86_video_snapshot *snapshot, const char *text)
+    const nxvm_hardware_chips_video_snapshot *snapshot, const char *text)
 {
     lib_size cell;
     lib_size character;
@@ -43,7 +43,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     x86_core_machine_observation observation;
-    x86_video_snapshot snapshot;
+    nxvm_hardware_chips_video_snapshot snapshot;
     lib_u8 opcode[2];
     lib_u8 functions[256] = {0};
     lib_u16 cursor;

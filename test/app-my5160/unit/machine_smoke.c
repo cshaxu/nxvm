@@ -64,7 +64,7 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
         profile.values.core.configuration.fpu_profile !=
             X86_FPU_PROFILE_NONE ||
         profile.values.core.configuration.shared_pit_personality !=
-            X86_PIT_PERSONALITY_8253 ||
+            NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8253 ||
         profile.values.core.configuration.pic_topology !=
             NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_SINGLE ||
         profile.values.core.configuration.dma_controller_count != 1u ||
@@ -136,7 +136,7 @@ static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
     nxvm_hardware_board_base_state *board = LIB_NULL;
     nxvm_hardware_board_base_dma_request_binding binding = {0};
     nxvm_hardware_board_base_media_registry *media = LIB_NULL;
-    x86_video_snapshot snapshot = {0};
+    nxvm_hardware_chips_video_snapshot snapshot = {0};
     nxvm_hardware_test_board_base_support_composition_observation composition;
     const lib_u8 cells[] = { 'X', 0x1fu };
     lib_u8 open_bus_byte = 0u;
@@ -190,7 +190,7 @@ static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
         x86_core_machine_bus_write(machine, 0x03d8u, 0x0du) != LIB_STATUS_OK ||
         x86_core_machine_memory_write(machine, 0x000b8000u, cells, sizeof(cells)) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_capture_display_snapshot(board, &snapshot) != LIB_STATUS_OK ||
-        snapshot.kind != X86_VIDEO_KIND_TEXT ||
+        snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT ||
         snapshot.characters[0] != 'X' || snapshot.attributes[0] != 0x1fu) goto done;
     failed = 0;
 done:

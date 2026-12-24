@@ -43,7 +43,7 @@ static lib_i32 vm_model_339_selected_contract(void)
     nxvm_hardware_board_at_planar_parity_observation parity;
     nxvm_hardware_board_base_speaker_observation speaker;
     x86_core_machine_memory_route memory_route;
-    x86_video_snapshot snapshot;
+    nxvm_hardware_chips_video_snapshot snapshot;
     nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_size memory_bytes = 0u;
     lib_u8 before = 0u;
@@ -76,9 +76,9 @@ static lib_i32 vm_model_339_selected_contract(void)
     failed |= (nxvm_hardware_board_base_capture_display_snapshot(view.board,
         &snapshot) != LIB_STATUS_OK || !snapshot.text_glyphs_present ||
         snapshot.text_glyphs['A' *
-        X86_VIDEO_TEXT_GLYPH_ROWS] != 0x81u ||
+        NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS] != 0x81u ||
         snapshot.text_glyphs['A' *
-        X86_VIDEO_TEXT_GLYPH_ROWS + 8u] != 0x42u) ? 0x2000 : 0;
+        NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS + 8u] != 0x42u) ? 0x2000 : 0;
     const x86_core_machine_transaction_contract *transaction = &executor.transaction_contract;
     failed |= (transaction->cpu_cycle_bus_ready_gate_enabled ||
         transaction->cpu_prefetch_reservation_enabled ||

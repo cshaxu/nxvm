@@ -26,7 +26,7 @@ static lib_status vm_profile_xt_5160_268_values_create(
     values.core.configuration.cpu_profile = X86_CORE_CPU_PROFILE_8088;
     values.core.configuration.fpu_profile = X86_FPU_PROFILE_NONE;
     values.core.configuration.shared_pit_personality =
-        X86_PIT_PERSONALITY_8253;
+        NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8253;
     values.core.configuration.pic_topology =
         NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_SINGLE;
     values.core.configuration.dma_controller_count = 1u;
@@ -100,7 +100,7 @@ lib_status vm_profile_xt_5160_268_plan_create(
     out_profile->topology.display_present = LIB_TRUE;
     out_profile->topology.display = (nxvm_hardware_board_base_display_config) {
         .text_timing = {48u, 8u, 8u},
-        .cga_memory = &x86_video_cga_aperture,
+        .cga_memory = &nxvm_hardware_chips_video_cga_aperture,
         .ports = {0u, 0u, 0u, 0u, 0u, 0u, 0x03d4u, 0x03dau}
     };
     out_profile->topology.dma_present = LIB_TRUE;
@@ -116,7 +116,7 @@ lib_status vm_profile_xt_5160_268_plan_create(
         nxvm_hardware_board_base_floppy_channel_get(NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_360K);
     out_profile->topology.fdc = (nxvm_hardware_board_base_fdc_config) {0x03f2u, 0x03f4u,
         0x03f5u, 0u, 0u, 6u, 2u, 0x0fu,
-        4772727u, 0u, 0u, LIB_FALSE, 0u, LIB_FALSE, X86_FDC_MODEL_8272A};
+        4772727u, 0u, 0u, LIB_FALSE, 0u, LIB_FALSE, NXVM_HARDWARE_CHIPS_FDC8272_MODEL_8272A};
     out_profile->topology.hdc_present = LIB_TRUE;
     out_profile->topology.hdc_media_id = VM_PROFILE_XT_5160_268_HDD_MEDIA_ID;
     out_profile->topology.hdc_slave_media_id = NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID;

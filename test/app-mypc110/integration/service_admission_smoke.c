@@ -59,14 +59,14 @@ static void verify_resume(emulator_machine_driver *driver)
     for (lib_u32 i = 0; i < 30000u; ++i) {
         lib_test_assert(x86_core_machine_run(machine, slice, &result) == LIB_STATUS_OK);
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
-            x86_vl82c420_suspend_refresh_enabled(firmware->configuration_chip)) break;
+            nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(firmware->configuration_chip)) break;
     }
     lib_c_printf("PC110 suspend pc=%08x ticks=%llu\n", result.linear_pc,
         (unsigned long long)result.elapsed_ticks);
     lib_c_fflush(lib_c_stdout);
     lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
         result.linear_pc == 0x39333u && firmware->smram_active &&
-        x86_vl82c420_suspend_refresh_enabled(firmware->configuration_chip));
+        nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(firmware->configuration_chip));
     lib_u8 saved[X86_CORE_SX_IMAGE_BYTES];
     const lib_u8 *image = firmware->shadow + MYPC110_FIRMWARE_BYTES +
         X86_CORE_SX_ENTRY + X86_CORE_SX_IMAGE_OFFSET;
@@ -79,7 +79,7 @@ static void verify_resume(emulator_machine_driver *driver)
     driver->deliver_input(driver->context, &key);
     key.data.key.pressed = LIB_FALSE;
     driver->deliver_input(driver->context, &key);
-    lib_test_assert(!x86_vl82c420_suspend_refresh_enabled(firmware->configuration_chip));
+    lib_test_assert(!nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(firmware->configuration_chip));
     /* Stop at each service boundary to observe the first return from SMM. */
     const x86_core_machine_run_budget step = {.ticks = 1u};
     for (lib_u32 i = 0; i < 100000u; ++i) {

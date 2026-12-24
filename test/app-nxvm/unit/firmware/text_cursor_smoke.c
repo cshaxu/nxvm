@@ -10,13 +10,13 @@
 #include "nxvm-hardware/adapter/frame_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-static lib_bool default_firmware_text_geometry(const x86_video_snapshot *snapshot)
+static lib_bool default_firmware_text_geometry(const nxvm_hardware_chips_video_snapshot *snapshot)
 {
     kvm_types_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
     lib_bool passed;
 
     if (frame == LIB_NULL) return LIB_FALSE;
-    passed = snapshot->kind == X86_VIDEO_KIND_TEXT && snapshot->columns == 80u &&
+    passed = snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT && snapshot->columns == 80u &&
         snapshot->rows == 25u && snapshot->text_cell_height == 16u &&
         snapshot->text_glyph_height == 16u && snapshot->cursor_top == 14u &&
         snapshot->cursor_bottom == 15u && snapshot->text_glyphs_present &&
@@ -24,10 +24,10 @@ static lib_bool default_firmware_text_geometry(const x86_video_snapshot *snapsho
         !frame->frame.graphics && frame->data.text->font_height == 16u &&
         frame->data.text->text_columns * 8u == 640u &&
         frame->data.text->text_rows * frame->data.text->font_height == 400u;
-    for (lib_size row = 0u; passed && row < X86_VIDEO_TEXT_GLYPH_ROWS; ++row) {
+    for (lib_size row = 0u; passed && row < NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS; ++row) {
         const lib_u8 expected = row < 8u ? 0x55u : row < 16u ? 0x33u : 0u;
 
-        passed = snapshot->text_glyphs[(lib_size)'A' * X86_VIDEO_TEXT_GLYPH_ROWS + row] ==
+        passed = snapshot->text_glyphs[(lib_size)'A' * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS + row] ==
             expected && frame->data.text->font->primary[(lib_size)'A' * KVM_TYPES_WINDOW_FONT_HEIGHT + row] ==
             expected;
     }
@@ -49,7 +49,7 @@ static lib_bool default_firmware_initializes_text_cursor(nxvm_machine_runtime_in
     const nxvm_machine_test_runtime_support_session_view machine_view = nxvm_machine_test_runtime_support_session_observe(machine);
     for (lib_u32 instruction = 0u; instruction < 100000u; ++instruction) {
         x86_core_machine_run_result run = {0};
-        x86_video_snapshot snapshot;
+        nxvm_hardware_chips_video_snapshot snapshot;
         lib_status captured;
 
         if (x86_core_machine_run(machine_view.core,
@@ -61,7 +61,7 @@ static lib_bool default_firmware_initializes_text_cursor(nxvm_machine_runtime_in
         /* A mode setter programs multiple registers before its frame is ready. */
         if (captured == LIB_STATUS_UNSUPPORTED) continue;
         if (captured != LIB_STATUS_OK) return LIB_FALSE;
-        if (snapshot.kind == X86_VIDEO_KIND_TEXT &&
+        if (snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
             snapshot.text_cell_height == 16u && snapshot.cursor_visible &&
             snapshot.cursor_top == 14u && snapshot.cursor_bottom == 15u) {
             return default_firmware_text_geometry(&snapshot) &&
@@ -106,14 +106,14 @@ static lib_bool default_firmware_initializes_video_modes(nxvm_machine_runtime_in
 {
     static const struct {
         lib_u8 mode;
-        x86_video_kind kind;
+        nxvm_hardware_chips_video_kind kind;
         lib_u16 width;
         lib_u16 height;
     } modes[] = {
-        {0x0du, X86_VIDEO_KIND_EGA_320X200X16, 320u, 200u},
-        {0x0eu, X86_VIDEO_KIND_EGA_640X200X16, 640u, 200u},
-        {0x10u, X86_VIDEO_KIND_EGA_640X350X16, 640u, 350u},
-        {0x03u, X86_VIDEO_KIND_TEXT, 0u, 0u}
+        {0x0du, NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16, 320u, 200u},
+        {0x0eu, NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_640X200X16, 640u, 200u},
+        {0x10u, NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_640X350X16, 640u, 350u},
+        {0x03u, NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT, 0u, 0u}
     };
     const x86_core_cpu_debug_register_patch entry = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
@@ -137,11 +137,11 @@ static lib_bool default_firmware_initializes_video_modes(nxvm_machine_runtime_in
         const lib_u8 dirty_registers[] = {8u, 9u, 12u, 13u, 0x17u, 0x18u};
         const lib_u32 expected_registers[] = {
             modes[index].mode, 0x2468u, 0x369cu, 0x1357u, 0x7000u};
-        x86_video_snapshot snapshot;
+        nxvm_hardware_chips_video_snapshot snapshot;
         lib_bool returned = LIB_FALSE;
 
-        if (modes[index].kind == X86_VIDEO_KIND_TEXT &&
-            x86_core_machine_memory_write(core, 0xa0000u + (lib_u32)'A' * X86_VIDEO_TEXT_GLYPH_ROWS,
+        if (modes[index].kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
+            x86_core_machine_memory_write(core, 0xa0000u + (lib_u32)'A' * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS,
                 &(lib_u8){0u}, 1u) != LIB_STATUS_OK) return LIB_FALSE;
         for (lib_size dirty = 0u; dirty < sizeof(dirty_registers); ++dirty)
             if (x86_core_machine_bus_write(core, 0x3d4u, dirty_registers[dirty]) != LIB_STATUS_OK ||
@@ -172,7 +172,7 @@ static lib_bool default_firmware_initializes_video_modes(nxvm_machine_runtime_in
             if (x86_core_machine_debug_read_register(core, (x86_core_cpu_debug_register)reg, &value) !=
                     LIB_STATUS_OK || value != expected_registers[reg]) return LIB_FALSE;
         }
-        if (modes[index].kind == X86_VIDEO_KIND_TEXT) {
+        if (modes[index].kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) {
             const lib_u8 first[] = {'A', 0x1fu, 'B', 0x2eu};
             const lib_u8 second[] = {'C', 0x3du};
 
@@ -182,22 +182,22 @@ static lib_bool default_firmware_initializes_video_modes(nxvm_machine_runtime_in
                 x86_core_machine_memory_write(core, 0xb8000u + 24u * 160u, first, sizeof(first)) !=
                     LIB_STATUS_OK || !default_firmware_text_bda(core) ||
                 nxvm_hardware_board_base_capture_display_snapshot(machine_view.board, &snapshot) != LIB_STATUS_OK ||
-                snapshot.kind != X86_VIDEO_KIND_TEXT || snapshot.columns != 80u ||
+                snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT || snapshot.columns != 80u ||
                 snapshot.rows != 25u || !default_firmware_text_geometry(&snapshot) ||
                 snapshot.characters[0] != 'A' ||
                 snapshot.characters[1] != 'B' || snapshot.characters[80] != 'C' ||
                 snapshot.characters[24u * 80u] != 'A' ||
                 snapshot.attributes[0] != 0x1fu || snapshot.attributes[1] != 0x2eu ||
                 snapshot.attributes[80] != 0x3du || !snapshot.text_glyphs_present ||
-                snapshot.text_glyphs[(lib_size)'A' * X86_VIDEO_TEXT_GLYPH_ROWS] != 0x55u ||
-                snapshot.text_glyphs[(lib_size)'A' * X86_VIDEO_TEXT_GLYPH_ROWS + 8u] != 0x33u) {
+                snapshot.text_glyphs[(lib_size)'A' * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS] != 0x55u ||
+                snapshot.text_glyphs[(lib_size)'A' * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS + 8u] != 0x33u) {
                 lib_c_fprintf(lib_c_stderr,
                     "Text restore: kind %u, %ux%u, cells %02x/%02x/%02x, attributes %02x/%02x/%02x, glyph %02x/%02x\n",
                     (lib_u32)snapshot.kind, snapshot.columns, snapshot.rows,
                     snapshot.characters[0], snapshot.characters[1], snapshot.characters[80],
                     snapshot.attributes[0], snapshot.attributes[1], snapshot.attributes[80],
-                    snapshot.text_glyphs[(lib_size)'A' * X86_VIDEO_TEXT_GLYPH_ROWS],
-                    snapshot.text_glyphs[(lib_size)'A' * X86_VIDEO_TEXT_GLYPH_ROWS + 8u]);
+                    snapshot.text_glyphs[(lib_size)'A' * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS],
+                    snapshot.text_glyphs[(lib_size)'A' * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS + 8u]);
                 return LIB_FALSE;
             }
             if (!default_firmware_raster_runs(core, modes[index].mode)) return LIB_FALSE;

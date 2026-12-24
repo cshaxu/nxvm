@@ -248,11 +248,11 @@ static lib_status vm_mouse_dos_install_on_overlay(
     return installed ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
-static lib_i32 vm_mouse_dos_has_prompt(const x86_video_snapshot *snapshot)
+static lib_i32 vm_mouse_dos_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
 {
     lib_size cell;
 
-    if (snapshot == LIB_NULL || snapshot->kind != X86_VIDEO_KIND_TEXT) return 0;
+    if (snapshot == LIB_NULL || snapshot->kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) return 0;
     for (cell = 0u; cell + 3u < 80u * 25u; ++cell) {
         if (isalpha(snapshot->characters[cell]) &&
             snapshot->characters[cell + 1u] == ':' &&
@@ -267,7 +267,7 @@ static lib_i32 vm_mouse_dos_run_until(nxvm_machine_runtime_instance *session, li
 {
     x86_core_machine_run_budget budget = { 128u, 0u };
     x86_core_machine_run_result result;
-    x86_video_snapshot snapshot;
+    nxvm_hardware_chips_video_snapshot snapshot;
     lib_u32 executed = 0u;
 
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
@@ -285,7 +285,7 @@ static lib_i32 vm_mouse_dos_run_until(nxvm_machine_runtime_instance *session, li
                 !advanced) return 0;
         }
         if (capture_status == LIB_STATUS_OK && (wanted == 0u ? vm_mouse_dos_has_prompt(&snapshot) :
-            snapshot.kind == X86_VIDEO_KIND_TEXT &&
+            snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
             snapshot.characters[VM_MOUSE_DOS_MARKER_CELL] == wanted)) return 1;
         executed += budget.instructions;
     }
@@ -325,7 +325,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine_runtime_instance *session;
     x86_core_machine_observation observation;
-    x86_video_snapshot snapshot;
+    nxvm_hardware_chips_video_snapshot snapshot;
     static const lib_u8 expected[] = {
         0xfau, 0xaau, 0x00u, 0xfau, 0x00u, 0xfau,
         0xfau, 0xfau, 0xfau, 0xfau, 0xfau, 0x20u, 0x03u, 200u,
@@ -367,16 +367,16 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
     if (!vm_mouse_dos_run_until_packet(session, bytes_address, expected) ||
         nxvm_hardware_board_base_capture_display_snapshot(view.board, &snapshot) !=
-            LIB_STATUS_OK || snapshot.kind != X86_VIDEO_KIND_TEXT ||
+            LIB_STATUS_OK || snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT ||
         snapshot.characters[VM_MOUSE_DOS_MARKER_CELL] == 'O') goto done;
     stage = 6;
     passed = vm_mouse_dos_run_until(session, VM_MOUSE_DOS_RUN_BUDGET, 'O');
     if (!passed && session != LIB_NULL) {
-        x86_video_snapshot snapshot;
+        nxvm_hardware_chips_video_snapshot snapshot;
 
         if (nxvm_hardware_board_base_capture_display_snapshot(view.board,
                 &snapshot) == LIB_STATUS_OK &&
-            snapshot.kind == X86_VIDEO_KIND_TEXT) {
+            snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) {
             fprintf(stderr, "NXVM:MOUSE-DRIVER:MARKER=%02X\n",
                 snapshot.characters[VM_MOUSE_DOS_MARKER_CELL]);
         }

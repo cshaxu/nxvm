@@ -6,7 +6,7 @@
 #include "nxvm-hardware/chips/uart16550/uart16550_interface.h"
 
 typedef struct mypc110_uart {
-    x86_uart16550 *chip;
+    nxvm_hardware_chips_uart16550_device *chip;
     nxvm_hardware_board_base_pic_irq_source *irq;
 } mypc110_uart;
 

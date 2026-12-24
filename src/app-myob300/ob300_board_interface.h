@@ -24,7 +24,7 @@ typedef struct myob300_board_setup {
 
 lib_status myob300_board_configure(void *owner, nxvm_hardware_board_base_plan *plan);
 /* Display provider takes the same setup as the firmware callbacks. */
-lib_status myob300_board_capture_display(void *owner, x86_video_snapshot *out_snapshot);
+lib_status myob300_board_capture_display(void *owner, nxvm_hardware_chips_video_snapshot *out_snapshot);
 lib_status myob300_board_set_matrix_key(myob300_board *board, lib_u8 row,
     lib_u8 column, lib_bool pressed);
 void myob300_board_set_power_key(myob300_board *board, lib_bool pressed);

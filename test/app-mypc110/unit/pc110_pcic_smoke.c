@@ -4,8 +4,8 @@
 
 static lib_bool write_register(x86_core_machine *machine, lib_u8 index, lib_u8 value)
 {
-    return x86_core_machine_bus_write(machine, X86_RB5C396_INDEX_PORT, index) == LIB_STATUS_OK &&
-        x86_core_machine_bus_write(machine, X86_RB5C396_DATA_PORT, value) == LIB_STATUS_OK;
+    return x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, index) == LIB_STATUS_OK &&
+        x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, value) == LIB_STATUS_OK;
 }
 
 static lib_status lower_read(void *owner, lib_u32 physical, lib_uptr destination,
@@ -30,24 +30,24 @@ static lib_status lower_query(void *owner, lib_u32 physical, lib_uptr bytes,
     return LIB_STATUS_OK;
 }
 
-static lib_bool suspend_machine(x86_vl82c420 *chip)
+static lib_bool suspend_machine(nxvm_hardware_chips_vl82c420_device *chip)
 {
-    x86_vl82c420_observe_unlock_read(chip, X86_VL82C420_UNLOCK_READ_FC23);
-    x86_vl82c420_observe_unlock_read(chip, X86_VL82C420_UNLOCK_READ_F023);
-    x86_vl82c420_observe_unlock_read(chip, X86_VL82C420_UNLOCK_READ_C023);
-    x86_vl82c420_observe_unlock_read(chip, X86_VL82C420_UNLOCK_READ_0023);
-    return x86_vl82c420_select(chip, X86_VL82C420_BANK_BLOCK2, 0xffu) == LIB_STATUS_OK &&
-        x86_vl82c420_write_selected(chip, X86_VL82C420_BANK_BLOCK2, 0x82u) == LIB_STATUS_OK &&
-        x86_vl82c420_suspend_refresh_enabled(chip);
+    nxvm_hardware_chips_vl82c420_observe_unlock_read(chip, NXVM_HARDWARE_CHIPS_VL82C420_UNLOCK_READ_FC23);
+    nxvm_hardware_chips_vl82c420_observe_unlock_read(chip, NXVM_HARDWARE_CHIPS_VL82C420_UNLOCK_READ_F023);
+    nxvm_hardware_chips_vl82c420_observe_unlock_read(chip, NXVM_HARDWARE_CHIPS_VL82C420_UNLOCK_READ_C023);
+    nxvm_hardware_chips_vl82c420_observe_unlock_read(chip, NXVM_HARDWARE_CHIPS_VL82C420_UNLOCK_READ_0023);
+    return nxvm_hardware_chips_vl82c420_select(chip, NXVM_HARDWARE_CHIPS_VL82C420_BANK_BLOCK2, 0xffu) == LIB_STATUS_OK &&
+        nxvm_hardware_chips_vl82c420_write_selected(chip, NXVM_HARDWARE_CHIPS_VL82C420_BANK_BLOCK2, 0x82u) == LIB_STATUS_OK &&
+        nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(chip);
 }
 
 static int wake_smoke(x86_core_machine *machine, mypc110_pcic *pcic)
 {
-    x86_vl82c420 *chip = LIB_NULL;
+    nxvm_hardware_chips_vl82c420_device *chip = LIB_NULL;
     mypc110_firmware firmware = {0};
-    x86_rb5c396_slot_inputs input = {0};
+    nxvm_hardware_chips_rb5c396_slot_inputs input = {0};
     lib_u32 value = 0u;
-    int failed = x86_vl82c420_create(&chip) != LIB_STATUS_OK;
+    int failed = nxvm_hardware_chips_vl82c420_create(&chip) != LIB_STATUS_OK;
     if (failed) return 1;
     firmware.machine = machine;
     firmware.configuration_chip = chip;
@@ -55,40 +55,40 @@ static int wake_smoke(x86_core_machine *machine, mypc110_pcic *pcic)
     mypc110_pcic_reset(pcic);
     failed |= mypc110_pcic_set_slot_inputs(pcic, 0u, &input) != LIB_STATUS_OK ||
         !write_register(machine, 4u, 0u) ||
-        x86_core_machine_bus_read(machine, X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
+        x86_core_machine_bus_read(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
         !write_register(machine, 5u, 8u) || !write_register(machine, 0x16u, 0x10u) ||
         !suspend_machine(chip);
     input.card_present = LIB_TRUE;
     failed |= mypc110_pcic_set_slot_inputs(pcic, 0u, &input) != LIB_STATUS_OK ||
-        x86_vl82c420_suspend_refresh_enabled(chip);
+        nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(chip);
     /* A held card indication must not hide a later independent F12 edge. */
     failed |= !suspend_machine(chip) ||
         mypc110_pcic_set_resume_button(pcic, LIB_TRUE) != LIB_STATUS_OK ||
-        x86_vl82c420_suspend_refresh_enabled(chip) ||
+        nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(chip) ||
         mypc110_pcic_set_resume_button(pcic, LIB_FALSE) != LIB_STATUS_OK ||
         !suspend_machine(chip) || !write_register(machine, 4u, 0u) ||
-        x86_core_machine_bus_read(machine, X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
-        !x86_vl82c420_suspend_refresh_enabled(chip);
+        x86_core_machine_bus_read(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
+        !nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(chip);
     input.card_present = LIB_FALSE;
     failed |= mypc110_pcic_set_slot_inputs(pcic, 0u, &input) != LIB_STATUS_OK ||
-        x86_vl82c420_suspend_refresh_enabled(chip) || !write_register(machine, 4u, 0u) ||
-        x86_core_machine_bus_read(machine, X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
+        nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(chip) || !write_register(machine, 4u, 0u) ||
+        x86_core_machine_bus_read(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
         mypc110_pcic_set_resume_button(pcic, LIB_TRUE) != LIB_STATUS_OK ||
         !suspend_machine(chip);
     input.card_present = LIB_TRUE;
     failed |= mypc110_pcic_set_slot_inputs(pcic, 0u, &input) != LIB_STATUS_OK ||
-        x86_vl82c420_suspend_refresh_enabled(chip) ||
+        nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(chip) ||
         mypc110_pcic_set_resume_button(pcic, LIB_FALSE) != LIB_STATUS_OK;
     pcic->firmware = LIB_NULL;
     pcic->resume_button = LIB_FALSE;
-    x86_vl82c420_destroy(chip);
+    nxvm_hardware_chips_vl82c420_destroy(chip);
     return failed;
 }
 
 static int status_pic_smoke(x86_core_machine *machine, mypc110_pcic *pcic,
     nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave)
 {
-    x86_rb5c396_slot_inputs input = {.card_present = LIB_TRUE,
+    nxvm_hardware_chips_rb5c396_slot_inputs input = {.card_present = LIB_TRUE,
         .battery_detect_1 = LIB_TRUE, .battery_detect_2 = LIB_TRUE};
     lib_u32 value = 0u;
     int failed = x86_core_machine_bus_write(machine, 0x20u, 0x11u) != LIB_STATUS_OK ||
@@ -98,12 +98,12 @@ static int status_pic_smoke(x86_core_machine *machine, mypc110_pcic *pcic,
         !write_register(machine, 5u, 0x54u) ||
         mypc110_pcic_set_slot_inputs(pcic, 0u, &input) != LIB_STATUS_OK ||
         !write_register(machine, 4u, 0u) ||
-        x86_core_machine_bus_read(machine, X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK || value != 8u;
+        x86_core_machine_bus_read(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK || value != 8u;
     input.ready = LIB_TRUE;
     if (!failed) failed = mypc110_pcic_set_slot_inputs(pcic, 0u, &input) != LIB_STATUS_OK ||
         !nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic->irq[0]) ||
         nxvm_hardware_board_base_pic_get_interrupt(master, slave) != 0x0du ||
-        x86_core_machine_bus_read(machine, X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK || value != 4u ||
+        x86_core_machine_bus_read(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK || value != 4u ||
         nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic->irq[0]);
     input.io_irq_asserted = LIB_TRUE;
     input.io_status_asserted = LIB_TRUE;
@@ -121,7 +121,7 @@ static int status_pic_smoke(x86_core_machine *machine, mypc110_pcic *pcic,
         x86_core_machine_bus_write(machine, 0x20u, 0x20u) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_pic_get_interrupt(master, slave) != 0x0du ||
         !write_register(machine, 4u, 0u) ||
-        x86_core_machine_bus_read(machine, X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK || value != 1u ||
+        x86_core_machine_bus_read(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK || value != 1u ||
         nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic->irq[0]) ||
         !nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic->io_irq[0]);
     input.io_status_asserted = LIB_FALSE;
@@ -133,7 +133,7 @@ static int status_pic_smoke(x86_core_machine *machine, mypc110_pcic *pcic,
         !nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic->irq[0]) ||
         !nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic->io_irq[0]) ||
         !write_register(machine, 4u, 0u) ||
-        x86_core_machine_bus_read(machine, X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK || value != 1u ||
+        x86_core_machine_bus_read(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK || value != 1u ||
         nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic->irq[0]) ||
         !nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic->io_irq[0]);
     input.io_irq_asserted = LIB_FALSE;
@@ -186,8 +186,8 @@ static int memory_card_smoke(x86_core_machine *machine, mypc110_pcic *pcic, lib_
     failed |= x86_core_machine_memory_write(machine, 0xc0000u, &data, 1u) != LIB_STATUS_OK ||
         lib_storage_medium_read_at(attribute, 0u, 1u, &actual) != LIB_STATUS_OK || actual != 0x33u;
     {
-        const x86_rb5c396_slot_inputs absent = {0};
-        const x86_rb5c396_slot_inputs present = {.card_present = LIB_TRUE, .ready = LIB_TRUE};
+        const nxvm_hardware_chips_rb5c396_slot_inputs absent = {0};
+        const nxvm_hardware_chips_rb5c396_slot_inputs present = {.card_present = LIB_TRUE, .ready = LIB_TRUE};
         failed |= mypc110_pcic_set_slot_inputs(pcic, 0u, &absent) != LIB_STATUS_OK ||
             pcic->range_bytes != 0u ||
             x86_core_machine_memory_read(machine, 0xc0000u, &actual, 1u) != LIB_STATUS_OK ||
@@ -226,7 +226,7 @@ int main(void)
     const x86_core_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u, .cpu_profile = X86_CORE_CPU_PROFILE_80486SX};
     x86_core_machine *machine = LIB_NULL;
-    x86_rb5c396 *controller = LIB_NULL;
+    nxvm_hardware_chips_rb5c396_device *controller = LIB_NULL;
     nxvm_hardware_board_base_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
     mypc110_pcic pcic = {0};
     lib_u8 lower[8192] = {0};
@@ -234,12 +234,12 @@ int main(void)
         0xc0000u, sizeof(lower), {lower_read, lower_write, lower_query},
         X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL};
     lib_u32 value = 0u;
-    const x86_rb5c396_slot_inputs present = {.card_present = LIB_TRUE};
-    const x86_rb5c396_slot_inputs absent = {0};
+    const nxvm_hardware_chips_rb5c396_slot_inputs present = {.card_present = LIB_TRUE};
+    const nxvm_hardware_chips_rb5c396_slot_inputs absent = {0};
     int result = 0;
 
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
-        x86_rb5c396_create(&controller) != LIB_STATUS_OK ||
+        nxvm_hardware_chips_rb5c396_create(&controller) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_pic_initialize(&master, &slave, machine,
             NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
         mypc110_pcic_initialize(&pcic, controller, master, slave) != LIB_STATUS_OK ||
@@ -248,28 +248,28 @@ int main(void)
             LIB_NULL, LIB_NULL, lower) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK) result = 1;
-    else if (x86_core_machine_bus_write(machine, X86_RB5C396_INDEX_PORT, 0u) !=
+    else if (x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, 0u) !=
             LIB_STATUS_OK || x86_core_machine_bus_read(machine,
-            X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
-            value != X86_RB5C396_IDENTIFICATION_VALUE) result = 2;
-    else if (x86_core_machine_bus_write(machine, X86_RB5C396_INDEX_PORT, 0x7au) !=
+            NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
+            value != NXVM_HARDWARE_CHIPS_RB5C396_IDENTIFICATION_VALUE) result = 2;
+    else if (x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, 0x7au) !=
             LIB_STATUS_OK || x86_core_machine_bus_read(machine,
-            X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
-            value != X86_RB5C396_CHIP_IDENTIFICATION_VALUE) result = 3;
-    else if (x86_core_machine_bus_write(machine, X86_RB5C396_DATA_PORT, 0x55u) !=
+            NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
+            value != NXVM_HARDWARE_CHIPS_RB5C396_CHIP_IDENTIFICATION_VALUE) result = 3;
+    else if (x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, 0x55u) !=
             LIB_STATUS_OK || x86_core_machine_bus_read(machine,
-            X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
-            value != X86_RB5C396_CHIP_IDENTIFICATION_VALUE) result = 4;
-    else if (x86_core_machine_bus_write(machine, X86_RB5C396_INDEX_PORT, 0x18u) !=
+            NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
+            value != NXVM_HARDWARE_CHIPS_RB5C396_CHIP_IDENTIFICATION_VALUE) result = 4;
+    else if (x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, 0x18u) !=
             LIB_STATUS_OK || x86_core_machine_bus_write(machine,
-            X86_RB5C396_DATA_PORT, 0x5au) != LIB_STATUS_OK ||
-            x86_core_machine_bus_read(machine, X86_RB5C396_DATA_PORT, &value) !=
+            NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, 0x5au) != LIB_STATUS_OK ||
+            x86_core_machine_bus_read(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) !=
             LIB_STATUS_OK || value != 0x5au) result = 5;
     else if (mypc110_pcic_set_slot_inputs(&pcic, 0u, &present) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(machine, X86_RB5C396_INDEX_PORT, 0x04u) !=
+            x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, 0x04u) !=
             LIB_STATUS_OK || x86_core_machine_bus_read(machine,
-            X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK || value != 0x08u ||
-            x86_core_machine_bus_read(machine, X86_RB5C396_DATA_PORT, &value) !=
+            NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK || value != 0x08u ||
+            x86_core_machine_bus_read(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) !=
             LIB_STATUS_OK || value != 0u) result = 6;
     else if (x86_core_machine_bus_write(machine, 0x20u, 0x11u) != LIB_STATUS_OK ||
             x86_core_machine_bus_write(machine, 0x21u, 0x08u) != LIB_STATUS_OK ||
@@ -279,41 +279,41 @@ int main(void)
             x86_core_machine_bus_write(machine, 0xa1u, 0x70u) != LIB_STATUS_OK ||
             x86_core_machine_bus_write(machine, 0xa1u, 0x02u) != LIB_STATUS_OK ||
             x86_core_machine_bus_write(machine, 0xa1u, 0x01u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(machine, X86_RB5C396_INDEX_PORT, 0x05u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(machine, X86_RB5C396_DATA_PORT, 0x58u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, 0x05u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, 0x58u) != LIB_STATUS_OK ||
             mypc110_pcic_set_slot_inputs(&pcic, 0u, &absent) != LIB_STATUS_OK ||
             !nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic.irq[0]) ||
             nxvm_hardware_board_base_pic_get_interrupt(master, slave) != 0x0du ||
-            x86_core_machine_bus_write(machine, X86_RB5C396_INDEX_PORT, 0x04u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_read(machine, X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, 0x04u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_read(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
             value != 0x08u || nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic.irq[0])) result = 7;
     else if (x86_core_machine_bus_write(machine, 0x20u, 0x20u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(machine, X86_RB5C396_INDEX_PORT, 0x45u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(machine, X86_RB5C396_DATA_PORT, 0x58u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, 0x45u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, 0x58u) != LIB_STATUS_OK ||
             mypc110_pcic_set_slot_inputs(&pcic, 0u, &present) != LIB_STATUS_OK ||
             mypc110_pcic_set_slot_inputs(&pcic, 1u, &present) != LIB_STATUS_OK ||
             !nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic.irq[0]) ||
             !nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic.irq[1]) ||
             nxvm_hardware_board_base_pic_get_interrupt(master, slave) != 0x0du ||
-            x86_core_machine_bus_write(machine, X86_RB5C396_INDEX_PORT, 0x04u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_read(machine, X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, 0x04u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_read(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
             value != 0x08u || nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic.irq[0]) ||
             !nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic.irq[1]) ||
-            x86_core_machine_bus_write(machine, X86_RB5C396_INDEX_PORT, 0x44u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_read(machine, X86_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, 0x44u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_read(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, &value) != LIB_STATUS_OK ||
             value != 0x08u || nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic.irq[1])) result = 8;
     else if (x86_core_machine_bus_write(machine, 0x20u, 0x20u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(machine, X86_RB5C396_INDEX_PORT, 0x05u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(machine, X86_RB5C396_DATA_PORT, 0xa8u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, 0x05u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, 0xa8u) != LIB_STATUS_OK ||
             mypc110_pcic_set_slot_inputs(&pcic, 0u, &absent) != LIB_STATUS_OK ||
             pcic.selected_irq[0] != 10u ||
             nxvm_hardware_board_base_pic_get_interrupt(master, slave) != 0x72u ||
-            x86_core_machine_bus_write(machine, X86_RB5C396_DATA_PORT, 0x58u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, 0x58u) != LIB_STATUS_OK ||
             pcic.selected_irq[0] != 5u ||
             !nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic.irq[0]) ||
-            x86_core_machine_bus_write(machine, X86_RB5C396_DATA_PORT, 0u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, 0u) != LIB_STATUS_OK ||
             nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic.irq[0])) result = 9;
-    else if (x86_core_machine_bus_write(machine, X86_RB5C396_DATA_PORT, 0x58u) != LIB_STATUS_OK ||
+    else if (x86_core_machine_bus_write(machine, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, 0x58u) != LIB_STATUS_OK ||
             !nxvm_hardware_board_base_pic_irq_source_is_asserted(pcic.irq[0])) result = 10;
     if (result == 0 && memory_card_smoke(machine, &pcic, lower)) result = 12;
     mypc110_pcic_reset(&pcic);
@@ -322,7 +322,7 @@ int main(void)
     if (result == 0 && status_pic_smoke(machine, &pcic, master, slave)) result = 13;
     if (result == 0 && wake_smoke(machine, &pcic)) result = 14;
     nxvm_hardware_board_base_pic_finalize(master, slave);
-    x86_rb5c396_destroy(controller);
+    nxvm_hardware_chips_rb5c396_destroy(controller);
     x86_core_machine_destroy(machine);
     return result;
 }

@@ -135,10 +135,10 @@ static lib_status vm_fdc242_install_on_overlay(
     return installed ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
-static lib_i32 vm_fdc242_has_prompt(const x86_video_snapshot *snapshot)
+static lib_i32 vm_fdc242_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
 {
     lib_size index;
-    if (snapshot == LIB_NULL || snapshot->kind != X86_VIDEO_KIND_TEXT) return 0;
+    if (snapshot == LIB_NULL || snapshot->kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) return 0;
     for (index = 0u; index + 3u < 2000u; ++index) {
         if (isalpha(snapshot->characters[index]) && snapshot->characters[index + 1u] == ':' &&
             snapshot->characters[index + 2u] == '\\' && snapshot->characters[index + 3u] == '>') return 1;
@@ -150,7 +150,7 @@ static lib_i32 vm_fdc242_run_until(nxvm_machine_runtime_instance *session, lib_u
     lib_u32 quantum, lib_i32 require_marker)
 {
     x86_core_machine_run_budget budget = {quantum, 0u}; x86_core_machine_run_result result;
-    x86_video_snapshot snapshot; lib_u32 used = 0u;
+    nxvm_hardware_chips_video_snapshot snapshot; lib_u32 used = 0u;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     while (used < limit) {
             lib_bool advanced = LIB_FALSE;
@@ -172,7 +172,7 @@ static lib_i32 vm_fdc242_run_until(nxvm_machine_runtime_instance *session, lib_u
             if (capture_status == LIB_STATUS_UNSUPPORTED) continue;
             if (capture_status != LIB_STATUS_OK) return 0;
         }
-        if (require_marker ? snapshot.kind == X86_VIDEO_KIND_TEXT &&
+        if (require_marker ? snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
                 snapshot.characters[VM_FDC242_MARKER_CELL] == 'F' &&
                 snapshot.characters[VM_FDC242_MARKER_CELL + 1u] == 'D' &&
                 snapshot.characters[VM_FDC242_MARKER_CELL + 2u] == 'C' :

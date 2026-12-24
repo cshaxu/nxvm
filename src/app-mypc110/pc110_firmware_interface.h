@@ -24,7 +24,7 @@ typedef struct mypc110_firmware {
     void *bios_allocation;
     lib_u8 *shadow;
     void *shadow_allocation;
-    x86_vl82c420 *configuration_chip;
+    nxvm_hardware_chips_vl82c420_device *configuration_chip;
     mypc110_inking *inking;
     x86_core_machine *machine;
     lib_u8 cpu_unlock_step;

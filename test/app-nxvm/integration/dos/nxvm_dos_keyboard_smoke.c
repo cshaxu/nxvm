@@ -95,7 +95,7 @@ static lib_i32 vm_dos_keyboard_has_edit_menu(const nxvm_machine_runtime_instance
 
 static lib_i32 vm_dos_keyboard_verify_text_frame(nxvm_machine_runtime_instance *session)
 {
-    x86_video_snapshot frame;
+    nxvm_hardware_chips_video_snapshot frame;
     lib_u8 text[TEXT_VIDEO_CELLS * 2u];
     lib_size cell;
     lib_size title_cell = TEXT_VIDEO_CELLS;
@@ -112,7 +112,7 @@ static lib_i32 vm_dos_keyboard_verify_text_frame(nxvm_machine_runtime_instance *
         printf("edit display: paused frame unavailable\n");
         return 0;
     }
-    if (frame.kind != X86_VIDEO_KIND_TEXT || frame.columns != 80u ||
+    if (frame.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT || frame.columns != 80u ||
         frame.rows != 25u) {
         printf("edit display: kind=%u columns=%u rows=%u\n", frame.kind,
             frame.columns, frame.rows);

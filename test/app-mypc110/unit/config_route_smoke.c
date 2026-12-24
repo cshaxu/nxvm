@@ -48,7 +48,7 @@ int main(void)
         .memory_bytes = 1024u * 1024u, .cpu_profile = X86_CORE_CPU_PROFILE_80486SX
     };
     x86_core_machine *machine = LIB_NULL;
-    x86_vl82c420 *chip = LIB_NULL;
+    nxvm_hardware_chips_vl82c420_device *chip = LIB_NULL;
     nxvm_hardware_board_base_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
     mypc110_firmware firmware = {0};
     mypc110_inking inking = {0};
@@ -74,7 +74,7 @@ int main(void)
             NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_pic_irq_source_bind(&inking.irq, master, slave, 10u) != LIB_STATUS_OK ||
         mypc110_firmware_create(bios, sizeof(bios), &firmware) != LIB_STATUS_OK ||
-        x86_vl82c420_create(&chip) != LIB_STATUS_OK ||
+        nxvm_hardware_chips_vl82c420_create(&chip) != LIB_STATUS_OK ||
         mypc110_config_initialize_cold_image(chip) != LIB_STATUS_OK ||
         mypc110_config_install_routes(machine, &firmware, chip) != LIB_STATUS_INVALID_STATE ||
         firmware.configuration_chip != LIB_NULL ||
@@ -302,14 +302,14 @@ int main(void)
         for (lib_u8 instruction = 0u; !failed && instruction < 13u; ++instruction)
             failed |= x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u}, &result) !=
                 LIB_STATUS_OK || result.executed != 1u;
-        failed |= !failed && (firmware.smram_active || x86_vl82c420_smi_asserted(chip) ||
+        failed |= !failed && (firmware.smram_active || nxvm_hardware_chips_vl82c420_smi_asserted(chip) ||
             x86_core_machine_debug_capture_cpu_snapshot(machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
             after.eip != before.eip || after.cs.base != before.cs.base ||
             after.eax != before.eax || after.edx != before.edx ||
             x86_core_machine_memory_read(machine, 0x30000u, &byte, 1u) != LIB_STATUS_OK || byte != 0xccu ||
             x86_core_machine_reset(machine) != LIB_STATUS_OK || firmware.memory_control != 0u ||
-            firmware.smram_active || x86_vl82c420_smi_asserted(chip) ||
+            firmware.smram_active || nxvm_hardware_chips_vl82c420_smi_asserted(chip) ||
             !config_route_execute(machine, unlock, sizeof(unlock), 5u) ||
             x86_core_machine_bus_write(machine, 0x22u, 0x0au) != LIB_STATUS_OK ||
             x86_core_machine_bus_write(machine, 0x302u, 8u) != LIB_STATUS_OK ||
@@ -358,7 +358,7 @@ int main(void)
                 LIB_STATUS_OK ||
             x86_core_machine_bus_write(machine, 0x25u, 0x82u) != LIB_STATUS_OK ||
             x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-            x86_vl82c420_suspend_refresh_enabled(chip));
+            nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(chip));
     }
     if (machine != LIB_NULL && chip != LIB_NULL) {
         failed |= x86_core_machine_remove_port_routes(machine, &firmware) != LIB_STATUS_OK ||
@@ -367,6 +367,6 @@ int main(void)
     nxvm_hardware_board_base_pic_finalize(master, slave);
     x86_core_machine_destroy(machine);
     mypc110_firmware_destroy(&firmware);
-    x86_vl82c420_destroy(chip);
+    nxvm_hardware_chips_vl82c420_destroy(chip);
     return failed ? 1 : 0;
 }

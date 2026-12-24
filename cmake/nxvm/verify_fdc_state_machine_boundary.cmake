@@ -44,7 +44,7 @@ foreach(required IN ITEMS "nxvm_hardware_board_base_configure_fdc"
     endif()
 endforeach()
 
-foreach(required IN ITEMS "x86_fdc_create" "x86_fdc_destroy" "nxvm_hardware_board_base_media_query"
+foreach(required IN ITEMS "nxvm_hardware_chips_fdc8272_create" "nxvm_hardware_chips_fdc8272_destroy" "nxvm_hardware_board_base_media_query"
     "nxvm_hardware_board_base_media_read_bytes" "nxvm_hardware_board_base_media_write_bytes"
     "nxvm_hardware_board_base_media_format_sectors" "fdc->connect.dma_request_assert"
     "nxvm_hardware_board_base_pic_irq_source_assert")
@@ -76,8 +76,8 @@ if(fdc_board MATCHES "executor_port|port_checkpoint|core_machine_port_registrati
     message(FATAL_ERROR "FDC board construction bypasses the Core route batch")
 endif()
 
-foreach(required IN ITEMS "x86_fdc_PHASE_COMMAND" "x86_fdc_PHASE_RESULT"
-    "x86_fdc_next_due_tick" "x86_fdc_poll_ready" "x86_fdc_transfer_byte")
+foreach(required IN ITEMS "NXVM_HARDWARE_CHIPS_FDC8272_PHASE_COMMAND" "NXVM_HARDWARE_CHIPS_FDC8272_PHASE_RESULT"
+    "nxvm_hardware_chips_fdc8272_next_due_tick" "nxvm_hardware_chips_fdc8272_poll_ready" "nxvm_hardware_chips_fdc8272_transfer_byte")
     string(FIND "${chip_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "Shared FDC mechanism missing: ${required}")
@@ -90,7 +90,7 @@ foreach(forbidden IN ITEMS "app-nxvm" "x86-core-soft/machine/" "x86-core-base/ma
         message(FATAL_ERROR "Shared FDC retains board ownership: ${forbidden}")
     endif()
 endforeach()
-if(chip_interface MATCHES "struct[ \t\r\n]+x86_fdc[ \t\r\n]*\\{")
+if(chip_interface MATCHES "struct[ \t\r\n]+nxvm_hardware_chips_fdc8272_device[ \t\r\n]*\\{")
     message(FATAL_ERROR "Shared FDC public layout is not opaque")
 endif()
 file(GLOB_RECURSE app_sources "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.c"

@@ -12,7 +12,7 @@
 #define VM_DOS_VIDEO_DISPLAY_OBSERVATION_QUANTUM 256u
 #define VM_DOS_VIDEO_TEXT_CELLS (80u * 25u)
 
-static lib_i32 vm_dos_video_has_prompt(const x86_video_snapshot *snapshot)
+static lib_i32 vm_dos_video_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
 {
     lib_size cell;
 
@@ -33,7 +33,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result = {0};
     x86_core_machine_observation observation;
-    x86_video_snapshot snapshot;
+    nxvm_hardware_chips_video_snapshot snapshot;
     lib_u32 eax;
     lib_u8 opcode[2];
     lib_u8 functions[256] = {0};

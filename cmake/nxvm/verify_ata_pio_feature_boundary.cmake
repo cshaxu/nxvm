@@ -38,10 +38,10 @@ foreach(forbidden IN ITEMS "core_machine_memory_" "vm_profile_default_firmware"
     endif()
 endforeach()
 
-foreach(required IN ITEMS "x86_hdc_resolve_sector"
-    "x86_hdc_lba" "x86_hdc_selected_master"
-    "X86_HDC_DEVICE_CONTROL_NIEN" "X86_HDC_DEVICE_CONTROL_SRST"
-    "x86_hdc_clear_irq" "hdc->connect.query" "hdc->connect.read"
+foreach(required IN ITEMS "nxvm_hardware_chips_hdc_resolve_sector"
+    "nxvm_hardware_chips_hdc_lba" "nxvm_hardware_chips_hdc_selected_master"
+    "NXVM_HARDWARE_CHIPS_HDC_DEVICE_CONTROL_NIEN" "NXVM_HARDWARE_CHIPS_HDC_DEVICE_CONTROL_SRST"
+    "nxvm_hardware_chips_hdc_clear_irq" "hdc->connect.query" "hdc->connect.read"
     "hdc->connect.write")
     string(FIND "${hdc_source}" "${required}" position)
     if(position EQUAL -1)
@@ -50,8 +50,8 @@ foreach(required IN ITEMS "x86_hdc_resolve_sector"
 endforeach()
 
 foreach(required IN ITEMS "nxvm_hardware_board_base_pic_irq_source_assert" "nxvm_hardware_board_base_media_query"
-    "nxvm_hardware_board_base_media_read_record" "nxvm_hardware_board_base_media_write_record" "x86_hdc_create"
-    "x86_hdc_destroy" "x86_hdc_read" "x86_hdc_write")
+    "nxvm_hardware_board_base_media_read_record" "nxvm_hardware_board_base_media_write_record" "nxvm_hardware_chips_hdc_create"
+    "nxvm_hardware_chips_hdc_destroy" "nxvm_hardware_chips_hdc_read" "nxvm_hardware_chips_hdc_write")
     string(FIND "${hdc_adapter}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "HDC board attachment is incomplete: ${required}")

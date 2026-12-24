@@ -1450,11 +1450,11 @@ int main(int argc, char **argv)
 
             ++wait_count;
             if (cold_boot_checkpoint &&
-                x86_vl82c420_suspend_refresh_enabled(power_firmware->configuration_chip))
+                nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(power_firmware->configuration_chip))
                 break;
             if (power_checkpoint && (!button_sent ||
                 (setup_resume_checkpoint && setup_reset_completed && !setup_wake_sent)) &&
-                x86_vl82c420_suspend_refresh_enabled(power_firmware->configuration_chip)) {
+                nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(power_firmware->configuration_chip)) {
                 const lib_u32 suspended_pc = result.linear_pc;
                 const lib_bool post_setup_wake = button_sent;
                 status = x86_core_machine_run(view.core,
@@ -1481,7 +1481,7 @@ int main(int argc, char **argv)
                     power_driver.deliver_input(power_driver.context, &key);
                     key.data.key.pressed = LIB_FALSE;
                     power_driver.deliver_input(power_driver.context, &key);
-                    if (x86_vl82c420_suspend_refresh_enabled(power_firmware->configuration_chip))
+                    if (nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(power_firmware->configuration_chip))
                         status = LIB_STATUS_INVALID_STATE;
                 }
                 button_sent = status == LIB_STATUS_OK;
@@ -1754,7 +1754,7 @@ int main(int argc, char **argv)
     }
     if (setup_resume_checkpoint && machine != LIB_NULL) {
         if (os_key_checkpoint && construction.display_snapshot_context != LIB_NULL) {
-            x86_ct_vga *display = (x86_ct_vga *)construction.display_snapshot_context;
+            nxvm_hardware_chips_ct_vga_device *display = (nxvm_hardware_chips_ct_vga_device *)construction.display_snapshot_context;
             const lib_u16 index_ports[] = {0x03d4u, 0x03ceu, 0x03c4u};
             const lib_u16 data_ports[] = {0x03d5u, 0x03cfu, 0x03c5u};
             const lib_u8 counts[] = {25u, 9u, 5u};
@@ -1762,9 +1762,9 @@ int main(int argc, char **argv)
                 lib_c_printf("PC110:OS:video-bank=%u", bank);
                 for (lib_u32 i = 0u; i < counts[bank]; ++i) {
                     lib_u8 value = 0u;
-                    lib_status read_status = x86_ct_vga_vga_write(display, index_ports[bank], (lib_u8)i);
+                    lib_status read_status = nxvm_hardware_chips_ct_vga_vga_write(display, index_ports[bank], (lib_u8)i);
                     if (read_status == LIB_STATUS_OK)
-                        read_status = x86_ct_vga_vga_read(display, data_ports[bank], &value);
+                        read_status = nxvm_hardware_chips_ct_vga_vga_read(display, data_ports[bank], &value);
                     lib_c_printf(" %02x/%d", value, read_status);
                 }
                 lib_c_printf("\n");

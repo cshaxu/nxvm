@@ -65,9 +65,9 @@ file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/display.c" display_sou
 
 foreach(required IN ITEMS "nxvm_hardware_board_base_display_config"
     "nxvm_hardware_board_base_configure_display" "nxvm_hardware_board_base_display_ports_are_vadp"
-    "x86_video_configure_text_timing"
-    "x86_video_configure_ega_sequencer"
-    "x86_video_configure_ega_controllers")
+    "nxvm_hardware_chips_video_configure_text_timing"
+    "nxvm_hardware_chips_video_configure_ega_sequencer"
+    "nxvm_hardware_chips_video_configure_ega_controllers")
     string(FIND "${core_source}" "${required}" core_position)
     string(FIND "${core_header}" "${required}" header_position)
     if(core_position EQUAL -1 AND header_position EQUAL -1)
@@ -86,7 +86,7 @@ if(display_present_position EQUAL -1 OR configure_display_position EQUAL -1)
 endif()
 
 foreach(forbidden IN ITEMS "core_machine_profile_binding_configure_"
-    "core_machine_vadp_configure_" "x86_video_configure_" "x86_core_machine_install_port_provider")
+    "core_machine_vadp_configure_" "nxvm_hardware_chips_video_configure_" "x86_core_machine_install_port_provider")
     foreach(vm_source IN ITEMS
         "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/machine.c"
         "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/display.c")
