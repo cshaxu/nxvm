@@ -1163,7 +1163,28 @@ static void x86_core_whp_test_port_budget(x86_core_base_machine_memory_map *map,
     x86_core_whp_test_completions = 0u;
     x86_core_whp_store_observe(&s, &event);
     lib_test_assert(!x86_core_whp_test_next(&s, map) && !x86_core_whp_test_transfers && x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg32 == 0x201u);
-    if (!real) lib_test_assert(s.steps == limit && s.walks == 1u);
+    if (!real) {
+        /* Repeated long probes consume work without committing IN.
+         * Saturate below PAIR_HINT and retry even at the maximum delay. */
+        const lib_u16 delays[] = {127u,255u,511u,1023u,2047u,4095u,4095u};
+        for (lib_u32 i = 0; i < sizeof(delays) / sizeof(delays[0]); ++i) {
+            if (i) lib_test_assert(!x86_core_whp_test_next(&s, map));
+            lib_test_assert(s.steps == limit && s.walks == 1u && s.delay[s.site] == delays[i]);
+            for (lib_u32 j = 0; j < delays[i]; ++j) {
+                x86_core_whp_store_observe(&s, &event);
+                lib_test_assert(!s.remaining);
+            }
+            x86_core_whp_store_observe(&s, &event);
+            lib_test_assert(s.remaining && !x86_core_whp_test_transfers && x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg32 == 0x201u);
+        }
+        ram[0x201u] = 0xecu;
+        ram[0x202u] = 0xf4u;
+        lib_test_assert(x86_core_whp_test_next(&s, map) && !x86_core_whp_test_next(&s, map));
+        lib_test_assert(!s.origin[s.site].penalty && x86_core_whp_test_transfers == 1u && x86_core_whp_test_completions == 1u);
+        x86_core_whp_test_transfers = x86_core_whp_test_completions = 0u;
+        x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 = 0x201u;
+        ram[0x201u] = ram[0x202u] = 0x90u;
+    }
     ram[0x200u + limit] = 0xecu;
     s = (x86_core_whp_store){.bus = &bus};
     x86_core_whp_store_observe(&s, &event);

@@ -27,7 +27,8 @@ typedef struct x86_core_whp_access_proof {
 typedef struct x86_core_whp_origin {
     lib_u32 ip, costly_ip;
     lib_u16 port, costly_remaining;
-    lib_u8 cooldown, penalty;
+    lib_u16 penalty;
+    lib_u8 cooldown;
     lib_bool productive;
 } x86_core_whp_origin;
 
@@ -51,7 +52,8 @@ typedef struct x86_core_whp_store {
     x86_core_whp_proof_pair proofs[64];
     lib_u32 remaining;
     /* Lossy site hints select probes only. Never reuse bytes or mappings. */
-    lib_u8 defer_probe, defer_port, delay[128], recent[64], tail_delay[64];
+    lib_u16 defer_probe, defer_port, delay[128];
+    lib_u8 recent[64], tail_delay[64];
     x86_core_whp_origin origin[128];
     lib_u32 tail_ip[64], tail_accumulator[64];
     lib_u8 site;

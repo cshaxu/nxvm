@@ -11,7 +11,7 @@
  * A native transfer seeds at most 1023 owner-controlled continuations.
  * Each additional transfer returns to Machine before the next iteration. */
 enum {
-    X86_CORE_WHP_PAIR_HINT = 255, X86_CORE_WHP_STORE_LIMIT = 1023, X86_CORE_WHP_PAGE_MASK = 4095,
+    X86_CORE_WHP_PAIR_HINT = 65535, X86_CORE_WHP_STORE_LIMIT = 1023, X86_CORE_WHP_PAGE_MASK = 4095,
     X86_CORE_WHP_PAGE_ACCESSED_PRESENT = 0x21, X86_CORE_WHP_PAGE_LARGE = 0x80, X86_CORE_WHP_PAGE_DIRTY = 0x40,
     X86_CORE_WHP_FLAG_TRACE_RESUME_VM = 0x30100
 };
@@ -213,7 +213,7 @@ static lib_bool x86_core_whp_memory_candidate(const WHV_MEMORY_ACCESS_CONTEXT *m
 
 /* Independent of optional lookahead bytes. A collision can only change
  * when to try the next grant. REP and memory have separate histories. */
-static lib_u8 *x86_core_whp_probe_delay(x86_core_whp_store *s)
+static lib_u16 *x86_core_whp_probe_delay(x86_core_whp_store *s)
 {
     if (!s->port) return &s->defer_probe;
     return s->scalar_port || s->real_dx ? &s->delay[s->site] : &s->defer_port;
@@ -289,7 +289,7 @@ void x86_core_whp_store_observe(x86_core_whp_store *store, const WHV_RUN_VP_EXIT
     }
     /* Back off expensive VP state reads after a failed continuation,
      * never device transfers. A mode change can only delay speculation. */
-    lib_u8 *delay = x86_core_whp_probe_delay(store);
+    lib_u16 *delay = x86_core_whp_probe_delay(store);
     if ((!store->real || store->real_dx) && *delay && *delay != X86_CORE_WHP_PAIR_HINT) {
         --*delay;
         return;
@@ -1315,21 +1315,24 @@ static lib_bool x86_core_whp_costly_tail(x86_core_whp_origin *origin, lib_u32 ip
     return LIB_TRUE;
 }
 
-/* PAE requires a fresh proof even for the initial code page. Price
- * roughly 64 local steps as one walk. Learn only at the end of a
- * productive grant. Allow two walk units per saved round trip,
- * including the state read and failed probe of the next native exit. */
+/* One walk is about 64 local steps. Allow three walks per two saved
+ * exits. A failed first probe saves no exit: keep the normal delay
+ * for cheap misses and space out repeated expensive PAE misses. */
 static void x86_core_whp_price_grant(x86_core_whp_store *s, lib_u32 done)
 {
-    if (!(s->registers[X86_CORE_WHP_CR4].Reg32 & 0x20u) || *x86_core_whp_probe_delay(s) == X86_CORE_WHP_PAIR_HINT) return;
     x86_core_whp_origin *origin = &s->origin[s->site];
+    if (!done) *x86_core_whp_probe_delay(s) = s->real_dx ? 3u : 127u;
+    if (!s->scalar_port || !(s->registers[X86_CORE_WHP_CR4].Reg32 & 0x20u) || *x86_core_whp_probe_delay(s) == X86_CORE_WHP_PAIR_HINT)
+        return;
     const lib_u32 cost = s->walks + s->steps / 64u;
-    if (cost <= 2u * done) {
+    if (done ? 2u * cost <= 3u * done : cost <= 2u) {
         origin->penalty = 0u;
         return;
     }
-    if (origin->penalty < 127u)
-        origin->penalty = (lib_u8)(2u * origin->penalty + 1u);
+    const lib_u16 limit = done ? 127u : 4095u;
+    if (!done && origin->penalty < 127u) origin->penalty = 127u;
+    else if (origin->penalty < limit) origin->penalty = (lib_u16)(2u * origin->penalty + 1u);
+    else origin->penalty = limit;
     *x86_core_whp_probe_delay(s) = origin->penalty;
 }
 
@@ -1378,7 +1381,7 @@ lib_status x86_core_whp_store_next(x86_core_whp_store *store, WHV_PARTITION_HAND
             if (store->scalar_port && origin->productive)
                 origin->productive = LIB_FALSE;
             else
-                *x86_core_whp_probe_delay(store) = store->real_dx ? 3u : 127u;
+                x86_core_whp_price_grant(store, 0u);
         } else {
             const lib_u32 ip = store->code_base + store->committed[X86_CORE_WHP_IP].Reg32;
             const lib_u32 slot = (ip ^ (ip >> 6u) ^ store->site) & 63u;
