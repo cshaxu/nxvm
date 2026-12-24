@@ -81,7 +81,7 @@ target_include_directories(pc-product-ini-identity-smoke PRIVATE
 # archives. The product entry and its per-build banner stay on product links.
 add_library(nxvm-test-ini INTERFACE)
 target_link_libraries(nxvm-test-ini INTERFACE
-    "$<TARGET_FILE:x86-nxvm-product>" x86-nxvm-machine storage base ibmpc-product-floppy)
+    "$<TARGET_FILE:x86-nxvm-product>" x86-nxvm-machine storage base ibmpc-product-floppy app-utils-ini)
 target_link_libraries(pc-product-ini-identity-smoke PRIVATE nxvm-test-ini)
 target_compile_definitions(pc-product-ini-identity-smoke PRIVATE
     PC_TEST_INI_5160="my5160.ini"

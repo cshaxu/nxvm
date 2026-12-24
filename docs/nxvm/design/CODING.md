@@ -55,13 +55,13 @@ x86-nxvm/board-base/pc_at_profile and pc_at_rom. Machine's pc_at_preparation own
 one allocated AT candidate and ROM preparation; each App supplies its fixed
 choices and validator. No mixed default/5170 compile guards remain.
 Shared PC Debug routing and hotkeys live in `src/ibmpc-product`; reusable
-Debug CLI and assembly tools live in `src/x86-debug`. Neutral Machine/Session/UI composition, fixed monitor
+Debug CLI, linear memory operations and assembly tools live in `src/x86-debug`. Neutral Machine/Session/UI composition, fixed monitor
 command grammar and help/startup framing live in `src/emulator/product` and
 `test/emulator/product`. `x86-nxvm/product`
-contains the NXVM-family INI, Machine adapter and extensions used by the six
+contains the PC field schema, Machine adapter and extensions used by the five
 NXVM Apps; it is not an IBM PC Product dependency. Shared process entry consumes
 App-provided identity/banner and already composed machine/UI values; X86 NXVM Product owns
-the INI loader and factory. The
+the INI loader and factory. App Utils owns INI syntax. The
 former `app-nxvm/devices` implementation is removed. Shared board mechanisms
 live in the flat `x86-nxvm/board-*` receivers. Current records delivery
 acceptance, not this layout.

@@ -52,14 +52,14 @@ verification and acceptance; the task history retains the cutover sequence.
   `Machine error.`. Apps may reject an otherwise valid lifecycle request for a
   real prerequisite, but do not reinterpret lifecycle states or wording. It
   owns completed-state translation and receives a constructed driver with
-  bounded bind and destroy callbacks. Apps own INI grammar,
+  bounded bind and destroy callbacks. App Utils owns INI syntax. Apps own field meanings,
   path construction, identity, board, CPU, firmware or App extension.
 - `ibmpc-product` owns the shared x86/IBM-PC Console, Debug, hotkey and optional floppy
   implementation that supplies Emulator Product capabilities.  It is a SoftPC
   and NXVM shared component, not a `x86-nxvm/product` member and not a dependency
   of MyNES.  The shared PC Machine adapter lives in `x86-nxvm/machine`.
-- `x86-nxvm/product` owns the five NXVM Apps' common INI grammar, path construction,
-  fixed-factory adaptation, `INFO`/`SPEED` extensions, floppy presentation and NXVM
+- `x86-nxvm/product` owns the five NXVM Apps' common INI schema, path construction,
+  fixed-factory adaptation, `INFO`/`SPEED` extensions, drive A extension registration and NXVM
   identity. It is a private NXVM-family component, not an IBM PC or SoftPC
   dependency.
 - Each flat PC App consumes the shared PC identity/version and supplies its
@@ -221,7 +221,7 @@ build-selected profile + compiled immutable firmware + App INI options
 ```
 
 Profile owns hardware constraints and firmware asset resolution; X86 NXVM Product
-owns the one INI grammar and INI-directory-relative runtime-media path
+owns the PC field schema and INI-directory-relative runtime-media path
 resolution before it supplies one copied request to shared Product; Core owns
 generic structural/state invariants. These are distinct checks, not copies of
 one board rule in all three layers. Share constants or construction helpers
@@ -333,9 +333,11 @@ from an unimplemented hook. Never maintain a shadow interpreter.
 ### Execution policy and growth boundaries
 
 Use the [four-component review](../etc/evidence/t595-s6.md) for the
-current implementation. Preserve the [pinned SoftPC baseline](../../../tools/nxvm/shared_baseline.json) for both
+current implementation. Preserve the [pinned shared baseline](../../../tools/nxvm/shared_baseline.json) for both
 src and test under lib, kvm, emulator, x86-debug, ibmpc-product and app-utils, including
-build inputs and manifests. Neither copying these mechanisms nor
+build inputs and manifests. T613 keeps the upstream Lib, KVM and Emulator
+trees unchanged and pins the three class B pairs to the reviewed NXVM revision
+until SoftPC adopts the same changes. Neither copying these mechanisms nor
 redirecting generated code is an extension point. If a public seam
 cannot carry a demonstrated workload, record the failing operation,
 affected owners, measured impact and alternatives for separate review.
