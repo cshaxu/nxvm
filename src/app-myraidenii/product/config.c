@@ -1,4 +1,4 @@
-#include "app-utils/ini_interface.h"
+#include "lib/ini/ini_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "app-myraidenii/product/config_interface.h"
@@ -58,10 +58,10 @@ lib_bool myraidenii_product_config_load_text(char *text,
         .console_control = LIB_TRUE};
 
     if (text == LIB_NULL || out_config == LIB_NULL) return LIB_FALSE;
-    app_utils_ini_kind kind;
-    while ((kind = app_utils_ini_next(&text, &key, &value)) != APP_UTILS_INI_END) {
+    lib_ini_kind kind;
+    while ((kind = lib_ini_next(&text, &key, &value)) != LIB_INI_END) {
         myraidenii_machine_image image;
-        if (kind != APP_UTILS_INI_PAIR) return LIB_FALSE;
+        if (kind != LIB_INI_PAIR) return LIB_FALSE;
         if (myraidenii_product_config_image(key, &image)) {
             lib_size length = lib_text_length(value);
             if (candidate.image_paths[image][0] || !length ||

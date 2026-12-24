@@ -1,6 +1,6 @@
 add_library(app-myraidenii-core STATIC board.c cop.c graphics.c sound.c sprite.c sprite_buffer.c video.c)
 target_include_directories(app-myraidenii-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../..")
-target_link_libraries(app-myraidenii-core PUBLIC types x86-core-machine)
+target_link_libraries(app-myraidenii-core PUBLIC lib-types x86-core-machine)
 if(UNIX)
     target_link_libraries(app-myraidenii-core PRIVATE m)
 endif()

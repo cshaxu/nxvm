@@ -1,7 +1,7 @@
 add_library(app-myraidenii-product STATIC config.c composition.c)
 target_include_directories(app-myraidenii-product PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../..")
-target_link_libraries(app-myraidenii-product PUBLIC audio-pcm base emulator-product app-myraidenii-machine
-    storage types PRIVATE app-utils-ini)
+target_link_libraries(app-myraidenii-product PUBLIC lib-audio-pcm lib-base emulator-product app-myraidenii-machine
+    lib-storage lib-types PRIVATE lib-ini)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(app-myraidenii-product PRIVATE -Wall -Wextra -Wpedantic -Werror)
 elseif(MSVC)

@@ -10,7 +10,7 @@ add_executable(myraidenii-selected-set-product-console-smoke
     $<TARGET_OBJECTS:pc-fixture-console>)
 target_include_directories(myraidenii-selected-set-product-console-smoke PRIVATE
     "${CMAKE_CURRENT_LIST_DIR}/../../..")
-target_link_libraries(myraidenii-selected-set-product-console-smoke PRIVATE types base)
+target_link_libraries(myraidenii-selected-set-product-console-smoke PRIVATE lib-types lib-base)
 
 add_custom_target(myraidenii-selected-set-product-console-smoke-build
     DEPENDS myraidenii-selected-set-product-console-smoke)
