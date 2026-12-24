@@ -136,7 +136,7 @@ Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T
 
 [T32](../history/M2-T32-svga.md) closed after [S6](../history/M2-T32-svga.md#s6-acceptance-and-eight-area-review).
 The ordered [M2 roadmap](../design/ROADMAP.md#m2--vista-and-windows-7)
-continues with Vista installation.
+continues with optical correction before Vista installation.
 
 [SVGA delivery](../history/M2-T32-svga.md) and [proposal](../history/M2-T32-svga-proposal.md).
 
@@ -144,7 +144,9 @@ continues with Vista installation.
 
 [T34 optical boot](../history/M2-T34-boot.md) closed.
 
-[T35 optical throughput](../history/M2-T35-throughput.md) closed.
+## M2 active task
+
+T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened at S5. S6 loader, S7 native WinPE attribution, S8 measured I/O changes and S9 joint acceptance. Keep Vista Setup visible. Target under one second for Vista boot.wim reads.
 
 ## Later work
 
