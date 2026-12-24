@@ -19,10 +19,10 @@ typedef struct myraidenii_product_config {
     lib_bool console_control;
 } myraidenii_product_config;
 
-/* Parses MyRaidenII's fixed adjacent INI grammar. Every runtime image role is
+/* Consumes a mutable NUL-terminated buffer in place. Parses MyRaidenII's fixed adjacent INI grammar. Every runtime image role is
  * required; file opening, relative-path resolution and content validation are
  * deliberately deferred to the composition transaction. */
-lib_bool myraidenii_product_config_load_text(const lib_u8 *text, lib_size text_length,
+lib_bool myraidenii_product_config_load_text(char *text,
     myraidenii_product_config *out_config);
 lib_status myraidenii_product_config_load(lib_i32 argc, char **argv,
     myraidenii_product_config *out_config);
