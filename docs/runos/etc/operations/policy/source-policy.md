@@ -9,7 +9,7 @@ state from Git. Identify test media by edition and digest where available.
 ## Local test disks
 
 RunOS execution rule for manual trials, automated checks and recovery:
-keep exactly these five persistent VHDs under the local RunOS media root.
+keep these five protected persistent VHDs under the local RunOS media root.
 Bind the ignored assets/runos/media directory junction to the owner's
 existing five-disk directory once. Use mklink /J from CMD. Keep the
 absolute host path local. Test inputs and recovery use this one root.
@@ -23,7 +23,9 @@ Only the preview, local INI and firmware stay beside the junction.
 | winxp_setup.vhd | DOS 6.22 and XP setup source only, 4 GiB |
 | winxp_installed.vhd | Installed Windows XP SP3, 4 GiB |
 
-Keep both setup disks uninstalled. Use Overlay for trials. Only persist
+Keep both setup disks uninstalled. T36 owner exception: one additional vista.vhd under this root only, 15 GiB fixed, Direct during installation and persistence checks. Preserve the other five. No duplicate, backup or host attachment.
+
+Use Overlay for trials. Only persist
 verified, authorized changes in place on the intended installed disk.
 Use Direct for approved driver or hardware support updates to the installed
 sample. Shut down normally and refresh its pinned digest where applicable.
@@ -41,5 +43,5 @@ Stop allocations before projected use breaches the floor. Tests needing
 modified DOS payloads, destructive writes or synthetic disk layouts use
 only private, short-lived .test-* directories inside assets/runos/media.
 After process exit, including failure, timeout or cancellation, remove
-owned fixtures and verify only the five named disks remain. Follow
+owned fixtures and verify only the five named disks and the authorized Vista experiment remain. Follow
 [round cleanup](../../../../rules/EXECUTION.md#build-tree-hygiene).

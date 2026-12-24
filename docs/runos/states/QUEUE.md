@@ -148,6 +148,10 @@ continues with Vista installation next by owner direction.
 
 T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened after S22. Closed on S23 evidence after T612 S3. Vista command 402.37 ms, Windows 7 command 521.99 ms. Vista loader 214.44 MiB/s. Keep the missed 500 MiB/s challenge and slower Vista recovery command visible.
 
+## M2 active task
+
+T36 [Vista installation](../proposals/m2-vista.md) S1 uses the available x86 DVD for install bring-up. Preserve the separate SP2 qualification requirement.
+
 ## Later work
 
 Keep early NT, host integration and Win9x qualification in their separate roadmap scopes.
