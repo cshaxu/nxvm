@@ -4,7 +4,7 @@
 
 static kvm_types_window_frame_storage previous;
 
-static void verify_row(kvm_base_frame_exchange *frames, const x86_svga_raster *view,
+static void verify_row(kvm_base_frame_exchange *frames, const nxvm_hardware_chips_svga_raster *view,
     const lib_u32 expected[4])
 {
     lib_bool produced;
@@ -21,17 +21,17 @@ static void formats(kvm_base_frame_exchange *frames)
 {
     const lib_u32 colors[] = {0x112233u, 0xabcdefu, 0x123456u, 0xffffffu};
     const lib_u32 indexed[] = {0x03020100u};
-    x86_svga_raster view = {indexed, colors, 4u, 1u, 4u, 8u};
+    nxvm_hardware_chips_svga_raster view = {indexed, colors, 4u, 1u, 4u, 8u};
     verify_row(frames, &view, colors);
     const lib_u32 rgb16[] = {0x07e0f800u, 0xffff001fu};
-    view = (x86_svga_raster){rgb16, LIB_NULL, 4u, 1u, 4u, 16u};
+    view = (nxvm_hardware_chips_svga_raster){rgb16, LIB_NULL, 4u, 1u, 4u, 16u};
     verify_row(frames, &view, (lib_u32[]){0xff0000u, 0x00ff00u, 0xffu, 0xffffffu});
 }
 
 static void packed_colors(kvm_base_frame_exchange *frames)
 {
     static lib_u32 pixels[258u * 256u / 2u];
-    const x86_svga_raster view = {pixels, LIB_NULL, 257u, 256u, 258u, 16u};
+    const nxvm_hardware_chips_svga_raster view = {pixels, LIB_NULL, 257u, 256u, 258u, 16u};
     for (unsigned i = 0; i < 258u * 256u; ++i) {
         const lib_u16 color = (lib_u16)(i / 258u * 256u + i % 258u);
         lib_memory_copy((lib_u8 *)pixels + 2u * i, &color, 2u);
@@ -55,7 +55,7 @@ static void packed_colors(kvm_base_frame_exchange *frames)
 static void sparse_rows(kvm_base_frame_exchange *frames)
 {
     lib_u32 pixels[18] = {1u, 0u, 0u, 0u, 0u, 0u, 2u, 0u, 0u, 0u, 0u, 0u, 3u};
-    const x86_svga_raster view = {pixels, LIB_NULL, 5u, 3u, 6u, 32u};
+    const nxvm_hardware_chips_svga_raster view = {pixels, LIB_NULL, 5u, 3u, 6u, 32u};
     lib_bool produced;
     for (unsigned n = 0; n < 3u; ++n) {
         pixels[6u * n + 4u] = 0xff000004u;

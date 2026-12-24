@@ -84,7 +84,7 @@ lib_bool runos_frame_due(runos_heartbeat *clock, lib_u32 period);
 lib_u32 runos_frame_wait_us(const runos_heartbeat *clock);
 lib_bool runos_vga_transition(runos_heartbeat *clock, lib_status capture);
 lib_status runos_scanout(kvm_types_window_frame_storage *previous, kvm_types_window_frame_storage *writer,
-    const x86_svga_raster *view, lib_bool *produced);
+    const nxvm_hardware_chips_svga_raster *view, lib_bool *produced);
 lib_status runos_capture(void *context, kvm_types_window_frame_storage *window,
     lib_bool *produced);
 void runos_print_frame(void *context, const kvm_types_window_frame *frame);

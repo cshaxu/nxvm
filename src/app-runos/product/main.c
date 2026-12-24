@@ -115,11 +115,11 @@ static lib_status start(const char *path, const runos_config *config, runos_pres
     static runos_atapi optical;
     static runos_scsi scsi;
     scsi.lsi = config->controller == RUNOS_SCSI_LSI;
-    runos_optical devices[2 + X86_SCSI_TARGETS];
-    lib_size count = runos_optical_discover(devices, 2 + X86_SCSI_TARGETS, acpi);
+    runos_optical devices[2 + NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS];
+    lib_size count = runos_optical_discover(devices, 2 + NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS, acpi);
     for (lib_size i = 0; i < count; ++i) {
         runos_optical item = devices[i];
-        if (acpi && item.bus == RUNOS_OPTICAL_SCSI && scsi.units < X86_SCSI_TARGETS)
+        if (acpi && item.bus == RUNOS_OPTICAL_SCSI && scsi.units < NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS)
             scsi.drives[scsi.units++] = item;
         else if (optical.units < 2) optical.drives[optical.units++] = item;
         else runos_optical_close(&item);
@@ -154,9 +154,9 @@ static lib_status start(const char *path, const runos_config *config, runos_pres
         if (machine) return cleanup;
         if (cleanup != LIB_STATUS_OK) status = cleanup;
     }
-    x86_mpt_destroy(scsi.mpt);
-    x86_scsi_destroy(scsi.chip);
-    x86_atapi_destroy(optical.chip);
+    nxvm_hardware_chips_optical_mpt_destroy(scsi.mpt);
+    nxvm_hardware_chips_optical_scsi_destroy(scsi.chip);
+    nxvm_hardware_chips_optical_atapi_destroy(optical.chip);
     for (lib_size i = 0; i < optical.units; ++i) runos_optical_close(&optical.drives[i]);
     for (lib_size i = 0; i < scsi.units; ++i) runos_optical_close(&scsi.drives[i]);
     if (media) nxvm_hardware_board_base_media_registry_destroy(media);

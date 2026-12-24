@@ -5,14 +5,14 @@
 
 void runos_ohci_reset(runos_ohci *hc)
 {
-    x86_ohci_reset(hc->chip);
+    nxvm_hardware_chips_optical_ohci_reset(hc->chip);
     hc->scan = 0;
 }
 
 void runos_ohci_close(runos_ohci *hc)
 {
-    x86_ohci_destroy(hc->chip);
-    for (unsigned i = 0; i < X86_USB_PORTS; ++i)
+    nxvm_hardware_chips_optical_ohci_destroy(hc->chip);
+    for (unsigned i = 0; i < NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS; ++i)
         runos_optical_close(&hc->drives[i]);
 }
 
@@ -43,24 +43,24 @@ static void scan(runos_ohci *hc)
         runos_optical_close(drive);
         drive->letter = 0;
     }
-    for (unsigned i = 0; i < X86_USB_PORTS; ++i) {
+    for (unsigned i = 0; i < NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS; ++i) {
         runos_optical *drive = &hc->drives[i];
         if (!drive->letter || retain(drive, found, count)) continue;
-        x86_ohci_connect(hc->chip, i, LIB_NULL);
+        nxvm_hardware_chips_optical_ohci_connect(hc->chip, i, LIB_NULL);
         runos_optical_close(drive);
         drive->letter = 0;
     }
     unsigned port = 0;
     for (lib_size i = 0; i < count; ++i) {
         if (!found[i].letter) continue;
-        while (port < X86_USB_PORTS && hc->drives[port].letter) ++port;
-        if (port == X86_USB_PORTS) {
+        while (port < NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS && hc->drives[port].letter) ++port;
+        if (port == NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS) {
             runos_optical_close(&found[i]);
             continue;
         }
         hc->drives[port] = found[i];
-        x86_optical source = runos_optical_source(&hc->drives[port]);
-        x86_ohci_connect(hc->chip, port, &source);
+        nxvm_hardware_chips_optical_device source = runos_optical_source(&hc->drives[port]);
+        nxvm_hardware_chips_optical_ohci_connect(hc->chip, port, &source);
     }
 }
 
@@ -70,7 +70,7 @@ lib_bool runos_ohci_service(runos_ohci *hc, lib_u64 ticks)
         scan(hc);
         hc->scan = ticks + 500000000u;
     }
-    return x86_ohci_service(hc->chip, ticks, (hc->endpoint.pci.command & 4u) != 0);
+    return nxvm_hardware_chips_optical_ohci_service(hc->chip, ticks, (hc->endpoint.pci.command & 4u) != 0);
 }
 
 static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
@@ -87,7 +87,7 @@ static lib_status read_mmio(void *owner, lib_u32 address, lib_uptr dest,
     (void)observe;
     const runos_ohci *hc = owner;
     unsigned index = (address & 4095u) / 4;
-    lib_u32 value = x86_ohci_read(hc->chip, index);
+    lib_u32 value = nxvm_hardware_chips_optical_ohci_read(hc->chip, index);
     lib_memory_copy(lib_uptr_to_pointer(dest), (lib_u8 *)&value + (address & 3u), bytes);
     return LIB_STATUS_OK;
 }
@@ -98,7 +98,7 @@ static lib_status write_mmio(void *owner, lib_u32 address, lib_uptr source, lib_
     unsigned index = (address & 4095u) / 4;
     lib_u32 value = 0;
     lib_memory_copy((lib_u8 *)&value + (address & 3u), lib_uptr_to_pointer(source), bytes);
-    x86_ohci_write(hc->chip, index, value);
+    nxvm_hardware_chips_optical_ohci_write(hc->chip, index, value);
     return LIB_STATUS_OK;
 }
 
@@ -109,7 +109,7 @@ lib_status runos_ohci_install(runos_pci_bus *bus, runos_ohci *hc)
         .interrupt = bus->power->usb_irq, .wired_irq = RUNOS_USB_IRQ,
         .master_capable = LIB_TRUE, .bars = {{.bytes = 4096, .owner = hc}}
     };
-    hc->chip = x86_ohci_create(runos_optical_bus_bind(&hc->endpoint, bus), 0x00065255u);
+    hc->chip = nxvm_hardware_chips_optical_ohci_create(runos_optical_bus_bind(&hc->endpoint, bus), 0x00065255u);
     if (!hc->chip) return LIB_STATUS_NO_MEMORY;
     scan(hc);
     bus->slots[5] = &hc->endpoint.pci;

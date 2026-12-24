@@ -196,7 +196,7 @@ lib_status runos_session(x86_core_machine **core, nxvm_hardware_board_base_state
     /* The one process-owned engine must outlive even a failed join. */
     static runos_engine engine;
     static runos_ohci usb;
-    static _Alignas(4096) lib_u32 pixels[X86_SVGA_BYTES / sizeof(lib_u32)];
+    static _Alignas(4096) lib_u32 pixels[NXVM_HARDWARE_CHIPS_SVGA_BYTES / sizeof(lib_u32)];
     engine.core = *core;
     engine.board = board;
     engine.ide.cd = cd;

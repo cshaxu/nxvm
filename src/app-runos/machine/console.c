@@ -8,10 +8,10 @@
 /* SeaVGABIOS mode 3 drives nine dots per cell, including the line graphics
  * extension. Publish the actual 720x400 indexed raster through normal VGA
  * frame conversion. Console continues to consume the original cells. */
-static void mode3_pixels(x86_video_snapshot *screen)
+static void mode3_pixels(nxvm_hardware_chips_video_snapshot *screen)
 {
     const lib_u8 *font = runos_vga_font16();
-    screen->kind = X86_VIDEO_KIND_TEXT_PIXELS;
+    screen->kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS;
     screen->pixel_width = screen->columns * 9u;
     screen->pixel_height = screen->rows * 16u;
     lib_u8 *dot = screen->pixels;
@@ -21,7 +21,7 @@ static void mode3_pixels(x86_video_snapshot *screen)
         const lib_bool cursor = screen->cursor_visible && row == screen->cursor_y &&
             scan >= screen->cursor_top && scan <= screen->cursor_bottom;
         for (lib_u32 x = 0; x < screen->columns; ++x) {
-            const lib_u32 cell = row * X86_VIDEO_MAX_COLUMNS + x;
+            const lib_u32 cell = row * NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS + x;
             const lib_u8 glyph = screen->characters[cell], attr = screen->attributes[cell];
             const lib_u8 bits = font[glyph * 16u + scan];
             lib_u32 dots = bits << 1u;
@@ -35,7 +35,7 @@ static void mode3_pixels(x86_video_snapshot *screen)
 
 static lib_bool indexed_current(runos_engine *engine, lib_bool window)
 {
-    x86_video_snapshot_observation observation;
+    nxvm_hardware_chips_video_snapshot_observation observation;
     return engine->indexed_window == window &&
         nxvm_hardware_board_base_observe_display_snapshot(engine->board, LIB_TRUE,
             engine->indexed_generation, &observation) == LIB_STATUS_OK &&
@@ -44,7 +44,7 @@ static lib_bool indexed_current(runos_engine *engine, lib_bool window)
 
 static void remember_indexed(runos_engine *engine, lib_bool view)
 {
-    x86_video_snapshot_observation observation;
+    nxvm_hardware_chips_video_snapshot_observation observation;
     if (nxvm_hardware_board_base_observe_display_snapshot(engine->board, LIB_FALSE, 0u,
             &observation) != LIB_STATUS_OK || !observation.generation_reliable) return;
     engine->indexed_frame = LIB_TRUE;
@@ -56,8 +56,8 @@ static lib_status frame_error(runos_engine *engine, const char *stage, lib_statu
 {
     (void)lib_c_snprintf(engine->failure, sizeof(engine->failure),
         "%s status %d mode %08X pitch %u origin %u after linear %d",
-        stage, status, x86_svga_read(&engine->display.chip, 0), x86_svga_read(&engine->display.chip, 4),
-        x86_svga_read(&engine->display.chip, 8), engine->linear_presented);
+        stage, status, nxvm_hardware_chips_svga_read(&engine->display.chip, 0), nxvm_hardware_chips_svga_read(&engine->display.chip, 4),
+        nxvm_hardware_chips_svga_read(&engine->display.chip, 8), engine->linear_presented);
     return status;
 }
 
@@ -65,13 +65,13 @@ static lib_status frame_error(runos_engine *engine, const char *stage, lib_statu
 lib_status runos_capture(void *context, kvm_types_window_frame_storage *window,
     lib_bool *produced)
 {
-    static x86_video_snapshot snapshot;
+    static nxvm_hardware_chips_video_snapshot snapshot;
     runos_engine *engine = context;
     *produced = LIB_FALSE;
     const lib_bool retrace = engine->clock.target_ticks >= engine->clock.next_video;
     if (!runos_frame_due(&engine->clock, engine->display.chip.period)) return LIB_STATUS_OK;
-    if (retrace) x86_svga_retrace(&engine->display.chip);
-    x86_svga_raster raster;
+    if (retrace) nxvm_hardware_chips_svga_retrace(&engine->display.chip);
+    nxvm_hardware_chips_svga_raster raster;
     if (engine->host && runos_display_raster(&engine->display, &raster)) {
         engine->clock.vga_retry = 0;
         engine->indexed_frame = LIB_FALSE;
@@ -96,16 +96,16 @@ lib_status runos_capture(void *context, kvm_types_window_frame_storage *window,
     lib_status status = nxvm_hardware_board_base_capture_display_snapshot(engine->board, &snapshot);
     if (runos_vga_transition(&engine->clock, status)) return LIB_STATUS_OK;
     if (status != LIB_STATUS_OK) return frame_error(engine, "VGA snapshot", status);
-    const lib_bool pixels = engine->host && snapshot.kind == X86_VIDEO_KIND_TEXT &&
+    const lib_bool pixels = engine->host && snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
         snapshot.columns == 80u && snapshot.rows == 25u && view;
     if (!refresh && !engine->linear_presented && pixels == engine->window_presented && !snapshot.buffer_changed && !(engine->host && snapshot.cursor_changed))
         return LIB_STATUS_OK;
-    if (!engine->host && snapshot.kind != X86_VIDEO_KIND_TEXT) return LIB_STATUS_OK;
+    if (!engine->host && snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) return LIB_STATUS_OK;
     if (pixels) mode3_pixels(&snapshot);
     status = nxvm_hardware_adapter_frame_from_display(&snapshot, 0u, window);
     if (status == LIB_STATUS_OK) {
-        if (engine->host && (snapshot.kind == X86_VIDEO_KIND_VGA_PLANAR16 ||
-                snapshot.kind == X86_VIDEO_KIND_VGA_320X200X256))
+        if (engine->host && (snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_PLANAR16 ||
+                snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_320X200X256))
             remember_indexed(engine, view);
         engine->window_presented = pixels;
         if (engine->linear_presented) kvm_base_window_frame_release(&engine->previous);
@@ -122,7 +122,7 @@ void runos_print_frame(void *context, const kvm_types_window_frame *frame)
     if (!frame->text) return; /* The pipe reports text, never graphics. */
     const kvm_types_text_frame *text = frame->text;
     for (lib_u32 i = 0; i < text->text_rows; ++i) {
-        char line[X86_VIDEO_MAX_COLUMNS + 1u];
+        char line[NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS + 1u];
         lib_u32 count = 0;
         for (lib_u32 j = 0; j < text->text_columns; ++j) {
             const lib_u8 value = (lib_u8)kvm_base_text_symbol(text->cells[i * text->stride + j]);

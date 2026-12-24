@@ -12,7 +12,7 @@ void check_optical_window(void)
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, LIB_NULL,
         CREATE_NEW, FILE_FLAG_DELETE_ON_CLOSE, LIB_NULL);
     lib_test_assert(file != LIB_WIN32_INVALID_HANDLE_VALUE);
-    lib_u8 block[X86_CD_SECTOR];
+    lib_u8 block[NXVM_HARDWARE_CHIPS_OPTICAL_CD_SECTOR];
     for (unsigned i = 0; i < 1100; ++i) {
         DWORD written;
         lib_memory_set(block, (int)i, sizeof(block));
@@ -21,7 +21,7 @@ void check_optical_window(void)
         lib_test_assert(written == sizeof(block));
     }
     runos_optical drive = {.handle = file, .sectors = 1600, .counted = LIB_TRUE};
-    x86_optical source = runos_optical_source(&drive);
+    nxvm_hardware_chips_optical_device source = runos_optical_source(&drive);
     lib_test_assert(source.read(&drive, 0, 1, block) && block[0] == 0);
     lib_test_assert(source.read(&drive, 1, 1, block) && block[0] == 1);
     lib_test_assert(drive.end > 2);
@@ -44,7 +44,7 @@ void check_optical_window(void)
 
     /* Seek away from the first pending read, then lose the device
      * with another in flight. Neither result may cross the boundary. */
-    lib_u8 chunk[32 * X86_CD_SECTOR];
+    lib_u8 chunk[32 * NXVM_HARDWARE_CHIPS_OPTICAL_CD_SECTOR];
     for (unsigned pass = 0; pass < 2; ++pass) {
         for (unsigned i = 0; i < 512; i += 32) {
             lib_test_assert(source.read(&drive, i, 32, chunk));

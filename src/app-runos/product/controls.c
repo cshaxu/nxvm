@@ -47,8 +47,8 @@ static void note_viewport(void *context, const kvm_types_window_viewport *viewpo
 {
     const emulator_product_monitor_provider *monitor = context;
     runos_engine *engine = monitor->context;
-    const lib_u32 width = viewport->width > X86_SVGA_WIDTH ? X86_SVGA_WIDTH : viewport->width;
-    const lib_u32 height = viewport->height > X86_SVGA_HEIGHT ? X86_SVGA_HEIGHT : viewport->height;
+    const lib_u32 width = viewport->width > NXVM_HARDWARE_CHIPS_SVGA_WIDTH ? NXVM_HARDWARE_CHIPS_SVGA_WIDTH : viewport->width;
+    const lib_u32 height = viewport->height > NXVM_HARDWARE_CHIPS_SVGA_HEIGHT ? NXVM_HARDWARE_CHIPS_SVGA_HEIGHT : viewport->height;
     if (width && height)
         runos_request_viewport(engine, width | (height << 16) | 0x80000000u);
 }

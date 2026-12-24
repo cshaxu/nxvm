@@ -117,7 +117,7 @@ static lib_status debug_write(void *context, lib_u16 port, lib_u8 width, lib_u32
  * No non-optical USB or floppy media are currently attached. */
 static lib_status install_boot_order(const runos_boot_targets *targets)
 {
-    static char paths[48 * (3 + X86_SCSI_TARGETS + X86_USB_PORTS)];
+    static char paths[48 * (3 + NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS + NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS)];
     lib_size used = 0;
     for (unsigned i = 0; i < RUNOS_BOOT_CLASSES; ++i) {
         const runos_boot_class kind = targets->order.sequence[i];
@@ -132,7 +132,7 @@ static lib_status install_boot_order(const runos_boot_targets *targets)
             used += lib_c_snprintf(paths + used, sizeof(paths) - used,
                 "/pci@i0cf8/scsi@6/channel@0/disk@%x,0\n", n);
         if (targets->ohci)
-            for (unsigned n = 1; n <= X86_USB_PORTS; ++n)
+            for (unsigned n = 1; n <= NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS; ++n)
                 used += lib_c_snprintf(paths + used, sizeof(paths) - used,
                     "/pci@i0cf8/usb@5/storage@%x/channel@0/disk@0,0\n", n);
     }

@@ -5,7 +5,7 @@
 
 #define COM1 0x3f8u
 
-static x86_uart16550 *uart;
+static nxvm_hardware_chips_uart16550_device *uart;
 static lib_u64 last_tick;
 static lib_bool pending;
 static lib_u8 byte_sent;
@@ -16,7 +16,7 @@ static lib_size received;
 
 static void advance_serial(lib_u64 tick)
 {
-    x86_uart16550_advance(uart, tick - last_tick);
+    nxvm_hardware_chips_uart16550_advance(uart, tick - last_tick);
     last_tick = tick;
 }
 
@@ -24,7 +24,7 @@ static lib_status serial_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *
 {
     (void)owner;
     advance_serial(tick);
-    *value = x86_uart16550_read(uart, (lib_u8)(port - COM1));
+    *value = nxvm_hardware_chips_uart16550_read(uart, (lib_u8)(port - COM1));
     /* The diagnostic polls TEMT after every byte. Observe its LSR read
      * without an extra, potentially destructive status read. */
     if (pending && port == COM1 + 5u && (*value & 0x40u)) {
@@ -46,20 +46,20 @@ static lib_status serial_write(void *owner, lib_u16 port, lib_u8 width, lib_u32 
     if (width != 1u) return LIB_STATUS_UNSUPPORTED;
     advance_serial(tick);
     /* Offset zero selects the divisor under DLAB. Loopback stays internal. */
-    if (port == COM1 && !(x86_uart16550_read(uart, 3u) & 0x80u) &&
-        !(x86_uart16550_read(uart, 4u) & 0x10u)) {
+    if (port == COM1 && !(nxvm_hardware_chips_uart16550_read(uart, 3u) & 0x80u) &&
+        !(nxvm_hardware_chips_uart16550_read(uart, 4u) & 0x10u)) {
         if (pending) return LIB_STATUS_UNSUPPORTED;
         byte_sent = (lib_u8)value;
         pending = LIB_TRUE;
     }
-    x86_uart16550_write(uart, (lib_u8)(port - COM1), (lib_u8)value);
+    nxvm_hardware_chips_uart16550_write(uart, (lib_u8)(port - COM1), (lib_u8)value);
     return LIB_STATUS_OK;
 }
 
 lib_status runos_serial_install(x86_core_machine *core)
 {
     static const x86_core_machine_port_provider ports = {serial_read, serial_write};
-    lib_status status = x86_uart16550_create(
+    lib_status status = nxvm_hardware_chips_uart16550_create(
         (lib_u32)runos_profile.time_axis.ticks_per_second, 1843200u, &uart);
     if (status != LIB_STATUS_OK) return status;
     status = x86_core_machine_install_port_provider(core, COM1, COM1 + 7u, &ports, core);
@@ -70,7 +70,7 @@ lib_status runos_serial_install(x86_core_machine *core)
 void runos_serial_reset(lib_bool acpi)
 {
     expected = acpi ? acpi_map : legacy_map;
-    x86_uart16550_reset(uart);
+    nxvm_hardware_chips_uart16550_reset(uart);
     last_tick = 0u;
     received = 0u;
     pending = LIB_FALSE;
@@ -83,6 +83,6 @@ lib_bool runos_serial_complete(void)
 
 void runos_serial_destroy(void)
 {
-    x86_uart16550_destroy(uart);
+    nxvm_hardware_chips_uart16550_destroy(uart);
     uart = LIB_NULL;
 }

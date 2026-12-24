@@ -32,16 +32,16 @@ static void configure_kit(nxvm_hardware_board_base_plan_topology *topology, nxvm
 static lib_status seed_clock(nxvm_hardware_board_base_state *board, const runos_calendar *local)
 {
     /* Preserve alarms and the power-on 24-hour BCD control registers. */
-    lib_u8 rtc[X86_RTC_REG_D + 1u];
+    lib_u8 rtc[NXVM_HARDWARE_CHIPS_RTC146818_REG_D + 1u];
     lib_status status = nxvm_hardware_board_base_capture_rtc(board, rtc, sizeof(rtc));
     if (status != LIB_STATUS_OK) return status;
-    rtc[X86_RTC_SECOND] = packed_bcd(local->second);
-    rtc[X86_RTC_MINUTE] = packed_bcd(local->minute);
-    rtc[X86_RTC_HOUR] = packed_bcd(local->hour);
-    rtc[X86_RTC_DAY_WEEK] = packed_bcd(local->weekday);
-    rtc[X86_RTC_DAY_MONTH] = packed_bcd(local->day);
-    rtc[X86_RTC_MONTH] = packed_bcd(local->month);
-    rtc[X86_RTC_YEAR] = packed_bcd(local->year % 100u);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_SECOND] = packed_bcd(local->second);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_MINUTE] = packed_bcd(local->minute);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_HOUR] = packed_bcd(local->hour);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_DAY_WEEK] = packed_bcd(local->weekday);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_DAY_MONTH] = packed_bcd(local->day);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_MONTH] = packed_bcd(local->month);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_YEAR] = packed_bcd(local->year % 100u);
     return nxvm_hardware_board_base_restore_rtc(board, rtc, sizeof(rtc));
 }
 
@@ -65,7 +65,7 @@ lib_status runos_pc_create(x86_core_machine **out, nxvm_hardware_board_base_stat
             .direction_port = 0x3f7u, .control_port = 0x3f7u,
             .irq = RUNOS_FDC_IRQ, .dma_channel = RUNOS_FDC_DMA,
             .ready_mask = 0x0fu, .dor_readable = LIB_TRUE,
-            .model = X86_FDC_MODEL_SMC_FDC37C665IR,
+            .model = NXVM_HARDWARE_CHIPS_FDC8272_MODEL_SMC_FDC37C665IR,
             .clock_ticks_per_second = RUNOS_TICKS_PER_SECOND
         },
         .dma_present = LIB_TRUE,

@@ -158,21 +158,21 @@ static void observe_slice(void *context)
 static lib_u8 read_cd(runos_atapi *cd, lib_u16 port)
 {
     lib_u32 data;
-    lib_test_assert(x86_atapi_read(cd->chip, port, 0, &data) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_hardware_chips_optical_atapi_read(cd->chip, port, 0, &data) == LIB_STATUS_OK);
     return (lib_u8)data;
 }
 
 static void inquiry(runos_atapi *cd, lib_bool dma)
 {
-    x86_atapi_write(cd->chip, 0x171, 1, dma);
-    x86_atapi_write(cd->chip, 0x174, 1, 16);
-    x86_atapi_write(cd->chip, 0x175, 1, 0);
-    x86_atapi_write(cd->chip, 0x177, 1, 0xa0);
+    nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x171, 1, dma);
+    nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x174, 1, 16);
+    nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x175, 1, 0);
+    nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x177, 1, 0xa0);
     lib_test_assert(read_cd(cd, 0x172) == 1 && read_cd(cd, 0x177) == 0x48);
-    x86_atapi_write(cd->chip, 0x170, 2, 0x12);
-    x86_atapi_write(cd->chip, 0x170, 2, 0);
-    x86_atapi_write(cd->chip, 0x170, 2, 36);
-    for (int i = 0; i < 3; ++i) x86_atapi_write(cd->chip, 0x170, 2, 0);
+    nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x170, 2, 0x12);
+    nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x170, 2, 0);
+    nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x170, 2, 36);
+    for (int i = 0; i < 3; ++i) nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x170, 2, 0);
 }
 
 static lib_u8 scsi_byte(runos_pci_bar *bar, lib_u16 offset)
@@ -212,8 +212,8 @@ static void check_scsi(runos_engine *engine)
     lib_test_assert(bar->ports.write(bar->owner, 16, 1, 7) == LIB_STATUS_OK);
     lib_test_assert(bar->ports.write(bar->owner, 12, 1, 0x41) == LIB_STATUS_OK);
     lib_test_assert(scsi_byte(bar, 20) == 0x20);
-    x86_scsi_reset(s.chip);
-    x86_scsi_destroy(s.chip);
+    nxvm_hardware_chips_optical_scsi_reset(s.chip);
+    nxvm_hardware_chips_optical_scsi_destroy(s.chip);
 }
 
 static void check_optical(runos_engine *engine)
@@ -230,7 +230,7 @@ static void check_optical(runos_engine *engine)
             lib_test_assert(read_cd(cd, 0x174) == (i == 32 ? 4 : 16));
         }
         lib_u32 word;
-        lib_test_assert(x86_atapi_read(cd->chip, 0x170, 0, &word) == LIB_STATUS_OK);
+        lib_test_assert(nxvm_hardware_chips_optical_atapi_read(cd->chip, 0x170, 0, &word) == LIB_STATUS_OK);
         pio[i] = (lib_u8)word;
         pio[i+1] = (lib_u8)(word >> 8);
     }
@@ -252,19 +252,19 @@ static void check_optical(runos_engine *engine)
     lib_test_assert(!lib_memory_compare(pio, dma, sizeof(pio)));
     lib_test_assert(engine->ide.secondary.status == 0x24 && read_cd(cd, 0x177) == 0x40);
 
-    x86_atapi_write(cd->chip, 0x177, 1, 0xa0);
-    for (int i = 0; i < 6; ++i) x86_atapi_write(cd->chip, 0x170, 2, 0);
+    nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x177, 1, 0xa0);
+    for (int i = 0; i < 6; ++i) nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x170, 2, 0);
     lib_test_assert(read_cd(cd, 0x177) == 0x41);
-    x86_atapi_write(cd->chip, 0x171, 1, 0);
-    x86_atapi_write(cd->chip, 0x174, 1, 18);
-    x86_atapi_write(cd->chip, 0x177, 1, 0xa0);
+    nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x171, 1, 0);
+    nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x174, 1, 18);
+    nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x177, 1, 0xa0);
     for (int i = 0; i < 6; ++i)
-        x86_atapi_write(cd->chip, 0x170, 2, i == 0 ? 3 : i == 2 ? 18 : 0);
+        nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x170, 2, i == 0 ? 3 : i == 2 ? 18 : 0);
     for (int i = 0; i < 6; ++i) (void)read_cd(cd, 0x170);
     lib_test_assert(read_cd(cd, 0x170) == 0x3a);
-    x86_atapi_write(cd->chip, 0x376, 1, 4);
-    x86_atapi_write(cd->chip, 0x376, 1, 0);
-    lib_test_assert(read_cd(cd, 0x175) == 0xeb && !x86_atapi_dma(cd->chip, LIB_NULL));
+    nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x376, 1, 4);
+    nxvm_hardware_chips_optical_atapi_write(cd->chip, 0x376, 1, 0);
+    lib_test_assert(read_cd(cd, 0x175) == 0xeb && !nxvm_hardware_chips_optical_atapi_dma(cd->chip, LIB_NULL));
 }
 
 static void check_button(runos_engine *engine, const emulator_machine_driver *driver)
@@ -346,7 +346,7 @@ static void exercise(lib_bool halt, lib_bool audit)
         check_scsi(&engine);
         check_button(&engine, &driver);
         engine.power = LIB_NULL;
-        x86_atapi_destroy(engine.ide.cd->chip);
+        nxvm_hardware_chips_optical_atapi_destroy(engine.ide.cd->chip);
         engine.ide.cd = LIB_NULL;
         device.finalize(&power);
         nxvm_hardware_board_base_pic_finalize(services.pic_master, services.pic_slave);

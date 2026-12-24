@@ -36,7 +36,7 @@ static void set_command(runos_ide *ide, runos_ide_channel *channel, lib_u8 value
         if (channel == &ide->primary) {
             ide->cancel = LIB_TRUE;
             ide->write_phase = RUNOS_WRITE_IDLE;
-        } else if (x86_atapi_dma(ide->cd->chip, LIB_NULL)) x86_atapi_complete(ide->cd->chip, LIB_FALSE);
+        } else if (nxvm_hardware_chips_optical_atapi_dma(ide->cd->chip, LIB_NULL)) nxvm_hardware_chips_optical_atapi_complete(ide->cd->chip, LIB_FALSE);
     }
     channel->command = value & (IDE_START | IDE_TO_MEMORY);
 }
@@ -86,10 +86,10 @@ lib_status runos_ide_attach(x86_core_machine *core, runos_pci_bus *bus, runos_id
 {
     if (ide->cd) {
         runos_atapi *cd = ide->cd;
-        x86_optical drives[2];
+        nxvm_hardware_chips_optical_device drives[2];
         for (lib_size i = 0; i < cd->units; ++i)
             drives[i] = runos_optical_source(&cd->drives[i]);
-        cd->chip = x86_atapi_create(drives, cd->units,
+        cd->chip = nxvm_hardware_chips_optical_atapi_create(drives, cd->units,
             "RunOS DVD-ROM                           ", packet_irq, cd->irq);
         if (!cd->chip) return LIB_STATUS_NO_MEMORY;
     }
@@ -98,8 +98,8 @@ lib_status runos_ide_attach(x86_core_machine *core, runos_pci_bus *bus, runos_id
         secondary[i] = (x86_core_machine_port_route){
             .address = i == 8u ? 0x376u : (lib_u16)(0x170u + i),
             .owner = ide->cd ? (void *)ide->cd->chip : (void *)ide,
-            .read = ide->cd ? x86_atapi_read : floating_bus,
-            .write = ide->cd ? x86_atapi_write : LIB_NULL
+            .read = ide->cd ? nxvm_hardware_chips_optical_atapi_read : floating_bus,
+            .write = ide->cd ? nxvm_hardware_chips_optical_atapi_write : LIB_NULL
         };
     lib_status status = x86_core_machine_install_port_routes(core, secondary, 9u);
     if (status != LIB_STATUS_OK) return status;
@@ -124,7 +124,7 @@ void runos_ide_reset(runos_ide *ide)
     *ide = (runos_ide){.bus = ide->bus, .cd = ide->cd, .primary.status = IDE_MASTER};
     if (ide->cd) {
         ide->secondary.status = ide->cd->units == 2 ? 0x60 : IDE_MASTER;
-        x86_atapi_reset(ide->cd->chip);
+        nxvm_hardware_chips_optical_atapi_reset(ide->cd->chip);
     }
 }
 
@@ -149,14 +149,14 @@ lib_bool runos_ide_service(runos_ide *ide, nxvm_hardware_board_base_state *board
 {
     lib_u8 *data;
     const lib_u32 length = (ide->secondary.status & IDE_ACTIVE)
-        ? x86_atapi_dma(ide->cd->chip, &data) : 0;
+        ? nxvm_hardware_chips_optical_atapi_dma(ide->cd->chip, &data) : 0;
     if (length) {
         const runos_pci_function *controller = &ide->bus->fixed[1];
         lib_bool ok = (ide->secondary.command & IDE_TO_MEMORY) && controller->bars[4].enabled &&
             runos_ide_transfer(ide->bus, controller, ide->secondary.table, data, length,
                 X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) == LIB_STATUS_OK;
         ide->secondary.status = (ide->secondary.status & ~IDE_ACTIVE) | IDE_INTERRUPT | (ok ? 0 : IDE_ERROR);
-        x86_atapi_complete(ide->cd->chip, ok);
+        nxvm_hardware_chips_optical_atapi_complete(ide->cd->chip, ok);
         return LIB_TRUE;
     }
     /* One executor per process, zero EXT count requests 65536 sectors. */

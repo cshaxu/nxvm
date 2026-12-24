@@ -21,7 +21,7 @@ lib_bool runos_vga_transition(runos_heartbeat *clock, lib_status capture)
 lib_bool runos_viewport_ready(runos_heartbeat *clock, lib_bool changed)
 {
     if (!changed || clock->target_ticks < clock->viewport_due) return LIB_FALSE;
-    clock->viewport_due = clock->target_ticks + X86_SVGA_FRAME_NS;
+    clock->viewport_due = clock->target_ticks + NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS;
     return LIB_TRUE;
 }
 
@@ -60,7 +60,7 @@ lib_u32 runos_frame_wait_us(const runos_heartbeat *clock)
     return (lib_u32)((next - clock->target_ticks + 999u) / 1000u);
 }
 
-static lib_u32 rgb565(const x86_svga_raster *view, lib_size index)
+static lib_u32 rgb565(const nxvm_hardware_chips_svga_raster *view, lib_size index)
 {
     lib_u16 v;
     lib_memory_copy(&v, (const lib_u8 *)view->pixels + index * 2u, 2u);
@@ -71,7 +71,7 @@ static lib_u32 rgb565(const x86_svga_raster *view, lib_size index)
 /* x64 SSE2. For 5-bit channels 255/31 = 8 + 7/31, for 6-bit
  * 255/63 = 4 + 1/21. Rounded-up Q16 fractions give the exact floor
  * over each finite input range. Compare or write the same eight pixels. */
-static lib_bool packed_row(const x86_svga_raster *view, lib_size start,
+static lib_bool packed_row(const nxvm_hardware_chips_svga_raster *view, lib_size start,
     const lib_u32 *previous, lib_u32 *output)
 {
     const lib_u8 *data = (const lib_u8 *)view->pixels + start * 2u;
@@ -108,7 +108,7 @@ static lib_bool packed_row(const x86_svga_raster *view, lib_size start,
     return LIB_TRUE;
 }
 
-static lib_bool same_row(const x86_svga_raster *view, lib_size y, const lib_u32 *row)
+static lib_bool same_row(const nxvm_hardware_chips_svga_raster *view, lib_size y, const lib_u32 *row)
 {
     const lib_size start = y * view->stride;
     if (view->palette) {
@@ -125,7 +125,7 @@ static lib_bool same_row(const x86_svga_raster *view, lib_size y, const lib_u32 
 }
 
 lib_status runos_scanout(kvm_types_window_frame_storage *previous, kvm_types_window_frame_storage *writer,
-    const x86_svga_raster *view, lib_bool *produced)
+    const nxvm_hardware_chips_svga_raster *view, lib_bool *produced)
 {
     *produced = LIB_FALSE;
     const kvm_types_window_graphics_frame *image = previous->frame.graphics;

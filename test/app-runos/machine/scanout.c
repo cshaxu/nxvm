@@ -15,18 +15,18 @@ static lib_bool runos_frame_current(kvm_base_frame_exchange *frames, const kvm_t
     return kvm_base_frame_exchange_observe_latest(frames, match_indexed, &candidate) && candidate;
 }
 
-static lib_u32 pixels[X86_SVGA_WIDTH * X86_SVGA_HEIGHT];
+static lib_u32 pixels[NXVM_HARDWARE_CHIPS_SVGA_WIDTH * NXVM_HARDWARE_CHIPS_SVGA_HEIGHT];
 
 static void capture(kvm_base_frame_exchange *frames, lib_bool expected)
 {
     lib_bool produced;
     kvm_types_window_frame_storage *writer = kvm_base_frame_exchange_writer(frames);
-    const x86_svga_raster raster = {pixels, LIB_NULL, X86_SVGA_WIDTH, X86_SVGA_HEIGHT, X86_SVGA_WIDTH, 32u};
+    const nxvm_hardware_chips_svga_raster raster = {pixels, LIB_NULL, NXVM_HARDWARE_CHIPS_SVGA_WIDTH, NXVM_HARDWARE_CHIPS_SVGA_HEIGHT, NXVM_HARDWARE_CHIPS_SVGA_WIDTH, 32u};
     lib_test_assert(runos_scanout(&previous, writer, &raster, &produced) == LIB_STATUS_OK);
     lib_test_assert(produced == expected);
     if (!produced) return;
     lib_test_assert(kvm_base_window_frame_validate(&writer->frame) == LIB_STATUS_OK);
-    for (lib_size i = 0; i < X86_SVGA_WIDTH * X86_SVGA_HEIGHT; ++i)
+    for (lib_size i = 0; i < NXVM_HARDWARE_CHIPS_SVGA_WIDTH * NXVM_HARDWARE_CHIPS_SVGA_HEIGHT; ++i)
         lib_test_assert(writer->frame.graphics->pixels[i] == (pixels[i] & 0xffffffu));
     lib_test_assert(!runos_frame_current(frames, writer));
     kvm_base_frame_exchange_publish(frames);
@@ -36,12 +36,12 @@ static void capture(kvm_base_frame_exchange *frames, lib_bool expected)
 static void handoff(void)
 {
     runos_heartbeat clock = {0};
-    lib_test_assert(runos_frame_due(&clock, X86_SVGA_FRAME_NS));
+    lib_test_assert(runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS));
     lib_test_assert(runos_vga_transition(&clock, LIB_STATUS_UNSUPPORTED));
-    clock.target_ticks = X86_SVGA_FRAME_NS - 1u;
+    clock.target_ticks = NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS - 1u;
     lib_test_assert(runos_vga_transition(&clock, LIB_STATUS_UNSUPPORTED));
     ++clock.target_ticks;
-    lib_test_assert(runos_frame_due(&clock, X86_SVGA_FRAME_NS));
+    lib_test_assert(runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS));
     lib_test_assert(!runos_vga_transition(&clock, LIB_STATUS_UNSUPPORTED));
     lib_test_assert(!runos_vga_transition(&clock, LIB_STATUS_OK));
     lib_test_assert(runos_vga_transition(&clock, LIB_STATUS_UNSUPPORTED));
@@ -54,15 +54,15 @@ static void viewport(void)
     lib_test_assert(runos_viewport_ready(&clock, LIB_TRUE));
     lib_test_assert(!runos_viewport_ready(&clock, LIB_FALSE));
     clock.wait_us = 10000u;
-    clock.target_ticks = X86_SVGA_FRAME_NS - 1500100u;
+    clock.target_ticks = NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS - 1500100u;
     lib_test_assert(runos_frame_wait_us(&clock) == 1501u);
-    clock.target_ticks = X86_SVGA_FRAME_NS - 1u;
+    clock.target_ticks = NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS - 1u;
     lib_test_assert(!runos_viewport_ready(&clock, LIB_TRUE));
     ++clock.target_ticks;
     lib_test_assert(runos_viewport_ready(&clock, LIB_TRUE));
     lib_test_assert(!runos_viewport_ready(&clock, LIB_TRUE));
     lib_test_assert(!runos_viewport_ready(&clock, LIB_FALSE));
-    clock.target_ticks += X86_SVGA_FRAME_NS;
+    clock.target_ticks += NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS;
     lib_test_assert(runos_frame_wait_us(&clock) == clock.wait_us);
     lib_test_assert(runos_viewport_ready(&clock, LIB_TRUE));
 }
@@ -70,40 +70,40 @@ static void viewport(void)
 static void pacing(void)
 {
     runos_heartbeat clock = {.wait_us = 10000u};
-    lib_test_assert(runos_frame_due(&clock, X86_SVGA_FRAME_NS));
+    lib_test_assert(runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS));
     clock.target_ticks = 15000000u;
-    lib_test_assert(!runos_frame_due(&clock, X86_SVGA_FRAME_NS) && runos_frame_wait_us(&clock) == 10000u);
+    lib_test_assert(!runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && runos_frame_wait_us(&clock) == 10000u);
     clock.motion_frames = 2u;
     lib_test_assert(runos_frame_wait_us(&clock) == 1667u);
     clock.wait_us = 1000u;
     lib_test_assert(runos_frame_wait_us(&clock) == 1000u);
     clock.target_ticks = 20000000u;
-    lib_test_assert(runos_frame_due(&clock, X86_SVGA_FRAME_NS) && clock.next_video == 33333334u);
+    lib_test_assert(runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && clock.next_video == 33333334u);
     clock.target_ticks = 99000000u;
-    lib_test_assert(runos_frame_due(&clock, X86_SVGA_FRAME_NS) && clock.next_video == 100000002u);
-    lib_test_assert(!runos_frame_due(&clock, X86_SVGA_FRAME_NS) && !clock.motion_frames);
+    lib_test_assert(runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && clock.next_video == 100000002u);
+    lib_test_assert(!runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && !clock.motion_frames);
 }
 
 static void keyboard_pacing(void)
 {
     runos_heartbeat clock = {.wait_us = 10000u};
-    lib_test_assert(runos_frame_due(&clock, X86_SVGA_FRAME_NS));
+    lib_test_assert(runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS));
     runos_key_activity(&clock);
     lib_test_assert(clock.wait_us == 1000u);
     clock.wait_us = 10000u;
     clock.target_ticks = 3000000u;
     runos_key_activity(&clock);
-    lib_test_assert(!runos_frame_due(&clock, X86_SVGA_FRAME_NS) && runos_frame_wait_us(&clock) == 1000u);
+    lib_test_assert(!runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && runos_frame_wait_us(&clock) == 1000u);
     clock.wait_us = 10000u; /* Device deadline after the serial edge. */
     clock.target_ticks = 4000000u;
-    lib_test_assert(runos_frame_due(&clock, X86_SVGA_FRAME_NS) && !runos_frame_due(&clock, X86_SVGA_FRAME_NS));
+    lib_test_assert(runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && !runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS));
     lib_test_assert(clock.next_video == 16666667u && runos_frame_wait_us(&clock) == 4000u);
     clock.target_ticks = 16666667u;
-    lib_test_assert(runos_frame_due(&clock, X86_SVGA_FRAME_NS) && clock.next_video == 33333334u);
+    lib_test_assert(runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && clock.next_video == 33333334u);
     clock.target_ticks = 35000000u;
-    lib_test_assert(runos_frame_due(&clock, X86_SVGA_FRAME_NS) && runos_frame_wait_us(&clock) == 10000u);
+    lib_test_assert(runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && runos_frame_wait_us(&clock) == 10000u);
     clock.target_ticks = 40000000u;
-    lib_test_assert(!runos_frame_due(&clock, X86_SVGA_FRAME_NS));
+    lib_test_assert(!runos_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS));
 }
 
 int main(void)
@@ -123,9 +123,9 @@ int main(void)
     lib_test_assert(held);
     pixels[0] = 0xff123456u;
     capture(frames, LIB_TRUE);
-    pixels[X86_SVGA_WIDTH * X86_SVGA_HEIGHT - 1] = 1u;
+    pixels[NXVM_HARDWARE_CHIPS_SVGA_WIDTH * NXVM_HARDWARE_CHIPS_SVGA_HEIGHT - 1] = 1u;
     capture(frames, LIB_TRUE);
-    pixels[X86_SVGA_WIDTH] = 0x80ff00u;
+    pixels[NXVM_HARDWARE_CHIPS_SVGA_WIDTH] = 0x80ff00u;
     capture(frames, LIB_TRUE);
     lib_test_assert(held->frame.graphics->pixels[0] == 0u);
     kvm_base_frame_exchange_finish(frames, LIB_TRUE);
@@ -137,7 +137,7 @@ int main(void)
     kvm_base_window_frame_release(&previous);
     lib_test_assert(!runos_frame_current(frames, latest));
     capture(frames, LIB_TRUE);
-    for (lib_size i = 0; i < X86_SVGA_WIDTH * X86_SVGA_HEIGHT; ++i)
+    for (lib_size i = 0; i < NXVM_HARDWARE_CHIPS_SVGA_WIDTH * NXVM_HARDWARE_CHIPS_SVGA_HEIGHT; ++i)
         pixels[i] = 0xffffffu;
     capture(frames, LIB_TRUE);
     kvm_base_window_frame_release(&previous);

@@ -81,7 +81,7 @@ static lib_bool failed(runos_engine *engine, const char *stage, int status,
     (void)lib_c_snprintf(engine->failure, sizeof(engine->failure),
         "%s status %d VP %d detail %08X linear %08X BAR0 %08X/%d mode %08X armed %d IDE %02X faults %u clock %d",
         stage, status, vp ? (int)vp->reason : 0, vp ? vp->detail : 0u, vp ? vp->linear_pc : 0u,
-        display->pci.bars[0].base, display->pci.bars[0].enabled, x86_svga_read(&display->chip, 0),
+        display->pci.bars[0].base, display->pci.bars[0].enabled, nxvm_hardware_chips_svga_read(&display->chip, 0),
         display->armed, engine->ide.primary.status, engine->ide.faults, engine->clock.status);
     return LIB_FALSE;
 }

@@ -32,6 +32,6 @@ lib_size runos_optical_discover(runos_optical *drives, lib_size capacity, lib_bo
 void runos_optical_begin_probe(runos_optical *drive);
 void runos_optical_end_probe(runos_optical *drive);
 void runos_optical_close(runos_optical *drive);
-x86_optical runos_optical_source(runos_optical *drive);
+nxvm_hardware_chips_optical_device runos_optical_source(runos_optical *drive);
 
 #endif

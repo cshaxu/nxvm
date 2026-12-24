@@ -7,7 +7,7 @@
 /* A disconnected PC serial and printer port. The board profile owns
  * the clock and reset. No host device is opened. */
 typedef struct runos_ports {
-    x86_uart16550 *uart;
+    nxvm_hardware_chips_uart16550_device *uart;
     nxvm_hardware_board_base_pic_irq_source *irq;
     lib_u64 remaining;
     lib_bool active;

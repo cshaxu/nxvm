@@ -27,17 +27,17 @@ static void yield(void *context)
     x86_core_machine_yield_budget(endpoint->bus->core);
 }
 
-x86_optical_bus runos_optical_bus_bind(runos_optical_pci *endpoint, runos_pci_bus *bus)
+nxvm_hardware_chips_optical_bus runos_optical_bus_bind(runos_optical_pci *endpoint, runos_pci_bus *bus)
 {
     endpoint->bus = bus;
     endpoint->single_target = LIB_NULL;
-    return (x86_optical_bus){level, dma, yield, endpoint};
+    return (nxvm_hardware_chips_optical_bus){level, dma, yield, endpoint};
 }
 
 lib_bool runos_scsi_service(runos_scsi *s)
 {
-    if (!s->lsi) return x86_scsi_service(s->chip);
-    const lib_bool serviced = x86_mpt_service(s->mpt);
+    if (!s->lsi) return nxvm_hardware_chips_optical_scsi_service(s->chip);
+    const lib_bool serviced = nxvm_hardware_chips_optical_mpt_service(s->mpt);
     if (s->endpoint.single_target) runos_optical_end_probe(s->endpoint.single_target);
     return serviced;
 }
@@ -45,20 +45,20 @@ lib_bool runos_scsi_service(runos_scsi *s)
 void runos_scsi_reset(runos_scsi *s)
 {
     if (s->endpoint.single_target) runos_optical_end_probe(s->endpoint.single_target);
-    if (s->lsi) x86_mpt_reset(s->mpt);
-    else x86_scsi_reset(s->chip);
+    if (s->lsi) nxvm_hardware_chips_optical_mpt_reset(s->mpt);
+    else nxvm_hardware_chips_optical_scsi_reset(s->chip);
 }
 
 static lib_status in32(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
     (void)tick;
-    *value = x86_mpt_read(owner, port & 255u);
+    *value = nxvm_hardware_chips_optical_mpt_read(owner, port & 255u);
     return LIB_STATUS_OK;
 }
 
 static lib_status out32(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
-    if (bytes == 4) x86_mpt_write(owner, port & 255u, value);
+    if (bytes == 4) nxvm_hardware_chips_optical_mpt_write(owner, port & 255u, value);
     return LIB_STATUS_OK;
 }
 
@@ -74,7 +74,7 @@ static lib_status read32(void *owner, lib_u32 address, lib_uptr dest, lib_uptr b
 {
     (void)bytes;
     if (observe) return LIB_STATUS_UNSUPPORTED;
-    lib_u32 value = x86_mpt_read(owner, address & 0xfffu);
+    lib_u32 value = nxvm_hardware_chips_optical_mpt_read(owner, address & 0xfffu);
     lib_memory_copy(lib_uptr_to_pointer(dest), &value, 4);
     return LIB_STATUS_OK;
 }
@@ -84,13 +84,13 @@ static lib_status write32(void *owner, lib_u32 address, lib_uptr source, lib_upt
     (void)bytes;
     lib_u32 value;
     lib_memory_copy(&value, lib_uptr_to_pointer(source), 4);
-    x86_mpt_write(owner, address & 0xfffu, value);
+    nxvm_hardware_chips_optical_mpt_write(owner, address & 0xfffu, value);
     return LIB_STATUS_OK;
 }
 
-static lib_status install_mpt(runos_scsi *s, runos_pci_bus *bus, const x86_optical *drives)
+static lib_status install_mpt(runos_scsi *s, runos_pci_bus *bus, const nxvm_hardware_chips_optical_device *drives)
 {
-    s->mpt = x86_mpt_create(runos_optical_bus_bind(&s->endpoint, bus), drives, s->units);
+    s->mpt = nxvm_hardware_chips_optical_mpt_create(runos_optical_bus_bind(&s->endpoint, bus), drives, s->units);
     if (!s->mpt) return LIB_STATUS_NO_MEMORY;
     if (s->units == 1u) s->endpoint.single_target = s->drives;
     s->endpoint.pci = (runos_pci_function){
@@ -115,7 +115,7 @@ static lib_status install_mpt(runos_scsi *s, runos_pci_bus *bus, const x86_optic
 
 lib_status runos_scsi_install(runos_scsi *s, runos_pci_bus *bus)
 {
-    x86_optical drives[X86_SCSI_TARGETS];
+    nxvm_hardware_chips_optical_device drives[NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS];
     for (lib_size i = 0; i < s->units; ++i)
         drives[i] = runos_optical_source(&s->drives[i]);
     if (s->lsi) return install_mpt(s, bus, drives);
@@ -125,10 +125,10 @@ lib_status runos_scsi_install(runos_scsi *s, runos_pci_bus *bus)
         .interrupt = bus->power->scsi_irq, .wired_irq = RUNOS_SCSI_IRQ,
         .master_capable = LIB_TRUE, .bars = {{
             .bytes = 128, .io = LIB_TRUE,
-            .ports = {.read = x86_scsi_read, .write = x86_scsi_write}
+            .ports = {.read = nxvm_hardware_chips_optical_scsi_read, .write = nxvm_hardware_chips_optical_scsi_write}
         }}
     };
-    s->chip = x86_scsi_create(runos_optical_bus_bind(&s->endpoint, bus), drives, s->units);
+    s->chip = nxvm_hardware_chips_optical_scsi_create(runos_optical_bus_bind(&s->endpoint, bus), drives, s->units);
     if (!s->chip) return LIB_STATUS_NO_MEMORY;
     pci->bars[0].owner = s->chip;
     bus->slots[6] = pci;

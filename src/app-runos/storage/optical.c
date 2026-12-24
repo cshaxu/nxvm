@@ -11,7 +11,7 @@ typedef struct optical_request {
 } optical_request;
 
 struct runos_optical_window {
-    lib_u8 data[WINDOW_SECTORS * X86_CD_SECTOR];
+    lib_u8 data[WINDOW_SECTORS * NXVM_HARDWARE_CHIPS_OPTICAL_CD_SECTOR];
     HANDLE reader;
     optical_request read, probe;
     DWORD change;
@@ -75,7 +75,7 @@ static void discard_window(runos_optical *drive)
 
 static void prefetch(struct runos_optical_window *window, lib_u32 lba)
 {
-    const lib_u64 offset = (lib_u64)lba * X86_CD_SECTOR;
+    const lib_u64 offset = (lib_u64)lba * NXVM_HARDWARE_CHIPS_OPTICAL_CD_SECTOR;
     window->read.io = (OVERLAPPED){.Offset = (DWORD)offset,
         .OffsetHigh = (DWORD)(offset >> 32), .hEvent = window->read.io.hEvent};
     DWORD actual;
@@ -133,11 +133,11 @@ static void runos_optical_refresh(runos_optical *drive)
     drive->counted = counted;
     if (!DeviceIoControl(drive->handle, IOCTL_DISK_GET_LENGTH_INFO, LIB_NULL, 0,
             &size, sizeof(size), &bytes, LIB_NULL) ||
-        size.Length.QuadPart <= 0 || size.Length.QuadPart / X86_CD_SECTOR > LIB_UINT32_MAX) {
+        size.Length.QuadPart <= 0 || size.Length.QuadPart / NXVM_HARDWARE_CHIPS_OPTICAL_CD_SECTOR > LIB_UINT32_MAX) {
         runos_optical_close(drive);
         return;
     }
-    drive->sectors = (lib_u32)(size.Length.QuadPart / X86_CD_SECTOR);
+    drive->sectors = (lib_u32)(size.Length.QuadPart / NXVM_HARDWARE_CHIPS_OPTICAL_CD_SECTOR);
     drive->generation = change;
 }
 
@@ -209,8 +209,8 @@ lib_size runos_optical_discover(runos_optical *drives, lib_size capacity, lib_bo
 static lib_bool read_device(HANDLE handle, lib_u32 lba, lib_u32 count, lib_u8 *bytes)
 {
     LARGE_INTEGER offset;
-    offset.QuadPart = (LONGLONG)lba * X86_CD_SECTOR;
-    DWORD actual, length = count * X86_CD_SECTOR;
+    offset.QuadPart = (LONGLONG)lba * NXVM_HARDWARE_CHIPS_OPTICAL_CD_SECTOR;
+    DWORD actual, length = count * NXVM_HARDWARE_CHIPS_OPTICAL_CD_SECTOR;
     return SetFilePointerEx(handle, offset, LIB_NULL, FILE_BEGIN) &&
         ReadFile(handle, bytes, length, &actual, LIB_NULL) && actual == length;
 }
@@ -235,7 +235,7 @@ static void fill_window(runos_optical *drive, lib_u32 lba, lib_u32 count)
      * Keep the unread suffix at its normal offset in the window. */
     const lib_u32 lead = count <= WINDOW_SECTORS / 2 ? count : 0;
     if (read_device(drive->handle, lba, WINDOW_SECTORS - lead,
-            window->data + lead * X86_CD_SECTOR))
+            window->data + lead * NXVM_HARDWARE_CHIPS_OPTICAL_CD_SECTOR))
         drive->end = lba + WINDOW_SECTORS - lead;
 }
 
@@ -262,7 +262,7 @@ static lib_bool read_blocks(void *context, lib_u32 lba, lib_u32 count, lib_u8 *b
     }
 
     const lib_u32 offset = WINDOW_SECTORS - (drive->end - lba);
-    lib_memory_copy(bytes, window->data + offset * X86_CD_SECTOR, count * X86_CD_SECTOR);
+    lib_memory_copy(bytes, window->data + offset * NXVM_HARDWARE_CHIPS_OPTICAL_CD_SECTOR, count * NXVM_HARDWARE_CHIPS_OPTICAL_CD_SECTOR);
     /* Submit only after consuming the last byte of this window. */
     if (window->reader != LIB_WIN32_INVALID_HANDLE_VALUE && drive->end == drive->next &&
         drive->sectors - drive->next >= WINDOW_SECTORS) {
@@ -281,7 +281,7 @@ static lib_u32 probe(void *context, lib_bool *changed)
     return drive->sectors;
 }
 
-x86_optical runos_optical_source(runos_optical *drive)
+nxvm_hardware_chips_optical_device runos_optical_source(runos_optical *drive)
 {
-    return (x86_optical){probe, read_blocks, "RunOS   DVD-ROM         1.00", drive};
+    return (nxvm_hardware_chips_optical_device){probe, read_blocks, "RunOS   DVD-ROM         1.00", drive};
 }

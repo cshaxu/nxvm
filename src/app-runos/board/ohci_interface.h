@@ -5,10 +5,10 @@
 
 typedef struct runos_ohci {
     runos_optical_pci endpoint;
-    x86_ohci *chip;
-    runos_optical drives[X86_USB_PORTS];
+    nxvm_hardware_chips_optical_ohci *chip;
+    runos_optical drives[NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS];
     lib_u64 scan;
-    runos_optical *fixed[2 + X86_SCSI_TARGETS];
+    runos_optical *fixed[2 + NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS];
     lib_size fixed_count;
     lib_u32 letters;
 } runos_ohci;
