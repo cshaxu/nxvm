@@ -32,6 +32,13 @@ static void check_media(void)
 {
     static x86_mmc cmd;
     x86_disc unit = {0};
+    cmd.cdb[0] = 0xa0;
+    cmd.cdb[9] = 16;
+    lib_test_assert(x86_mmc_execute(&cmd, &unit, &source));
+    lib_test_assert(cmd.length == 16 && cmd.data[3] == 8 && !cmd.data[8]);
+    cmd.cdb[2] = 1;
+    lib_test_assert(x86_mmc_execute(&cmd, &unit, &source) && cmd.length == 8);
+    lib_memory_set(cmd.cdb, 0, sizeof(cmd.cdb));
     disc.sectors = 3;
     lib_test_assert(x86_mmc_execute(&cmd, &unit, &source));
     disc.changed = LIB_TRUE;
@@ -106,6 +113,96 @@ static void level(void *context, lib_bool asserted)
     *(lib_bool *)context = asserted;
 }
 
+static lib_u32 ram[256];
+
+static lib_bool memory(void *context, lib_u32 address, void *data, lib_size bytes, lib_bool write)
+{
+    (void)context;
+    if (address > sizeof(ram) || bytes > sizeof(ram) - address) return LIB_FALSE;
+    lib_u8 *p = (lib_u8 *)ram + address;
+    if (write) lib_memory_copy(p, data, bytes);
+    else lib_memory_copy(data, p, bytes);
+    return LIB_TRUE;
+}
+
+static void wake(void *context)
+{
+    (void)context;
+}
+
+static void check_mpt(void)
+{
+    lib_bool irq = LIB_FALSE;
+    x86_optical_bus bus = {level, memory, wake, &irq};
+    x86_mpt *m = x86_mpt_create(bus, &source, 1);
+    lib_test_assert(m && x86_mpt_read(m, 0) == 0x10000000);
+    x86_mpt_write(m, 0, 0x42060000);
+    x86_mpt_write(m, 0, 0x02000002);
+    x86_mpt_write(m, 0, 0x10800);
+    x86_mpt_write(m, 0, 0);
+    x86_mpt_write(m, 0, 64);
+    x86_mpt_write(m, 0, 0);
+    x86_mpt_write(m, 0, 0);
+    for (unsigned i = 0; i < 10; ++i) {
+        lib_u32 value = x86_mpt_read(m, 0);
+        if (i == 1) lib_test_assert((value & 0xffff) == 0x205);
+        x86_mpt_write(m, 0x30, 0);
+    }
+    lib_test_assert(x86_mpt_read(m, 0x30) == 1);
+    x86_mpt_write(m, 0x30, 0);
+    x86_mpt_write(m, 0x34, 0);
+    /* Windows 7 reads and updates IOC Page 1 before scanning the SPI bus. */
+    lib_u32 *q = ram + 1;
+    q[0] = 0x04000002;
+    q[5] = 0x01010000;
+    q[7] = 0xd5000010;
+    q[8] = 256;
+    ram[65] = 0x10;
+    x86_mpt_write(m, 0x44, 768);
+    x86_mpt_write(m, 0x40, 4);
+    lib_test_assert(x86_mpt_service(m) && ram[195] == 0);
+    lib_test_assert(x86_mpt_read(m, 0x44) == 0x80000180u);
+    ram[65] = 0;
+    q[0] = 0x04000001;
+    q[7] = 0xd1000010;
+    x86_mpt_write(m, 0x44, 768);
+    x86_mpt_write(m, 0x40, 4);
+    lib_test_assert(x86_mpt_service(m) && ram[65] == 0x10);
+    lib_test_assert(x86_mpt_read(m, 0x44) == 0x80000180u);
+    q[5] = 0x09000000;
+    q[7] = 0xd100004c;
+    x86_mpt_write(m, 0x44, 768);
+    x86_mpt_write(m, 0x40, 4);
+    lib_test_assert(x86_mpt_service(m) && ram[64] == 0x09001300);
+    lib_test_assert(x86_mpt_read(m, 0x44) == 0x80000180u);
+    lib_test_assert(x86_mpt_read(m, 0x44) == LIB_UINT32_MAX && !irq);
+    lib_memory_set(q, 0, 128);
+    q[1] = 6;
+    q[2] = 37;
+    q[6] = 0x12;
+    q[7] = 36;
+    q[10] = 36;
+    q[12] = 0x10000008;
+    q[13] = 256;
+    q[14] = 0xd100001c;
+    q[15] = 512;
+    x86_mpt_write(m, 0x40, 4);
+    lib_test_assert(!irq && x86_mpt_service(m) && irq);
+    lib_test_assert((ram[64] & 255u) == 5 && ram[128] == 0x74736554);
+    lib_test_assert(x86_mpt_read(m, 0x44) == 37);
+    lib_test_assert(x86_mpt_read(m, 0x44) == LIB_UINT32_MAX && !irq);
+    q[0] = 1;
+    x86_mpt_write(m, 0x44, 768);
+    x86_mpt_write(m, 0x40, 4);
+    lib_test_assert(x86_mpt_service(m) && irq);
+    lib_test_assert(x86_mpt_read(m, 0x44) == 0x80000180u);
+    lib_test_assert(ram[195] == 0x00430800);
+    x86_mpt_write(m, 0x40, 4);
+    x86_mpt_reset(m);
+    lib_test_assert(!irq && !x86_mpt_service(m));
+    x86_mpt_destroy(m);
+}
+
 static void check_hub(void)
 {
     lib_bool pending = LIB_FALSE;
@@ -133,5 +230,6 @@ lib_i32 main(void)
     check_usb_disc();
     check_media();
     check_hub();
+    check_mpt();
     return 0;
 }

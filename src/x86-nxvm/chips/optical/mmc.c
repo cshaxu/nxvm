@@ -133,6 +133,13 @@ lib_bool x86_mmc_execute(x86_mmc *cd, x86_disc *unit, const x86_optical *drive)
         p[12] = unit->asc;
         unit->key = unit->asc = 0;
         return reply(cd, 18, c[4]);
+    case 0xa0: { /* REPORT LUNS. One ordinary LUN, address zero. */
+        lib_u32 limit = number(c + 6);
+        if (limit < 16 || c[2] > 2) return check(unit, 5, 0x24);
+        if (c[2] == 1) return reply(cd, 8, limit); /* No well-known LUNs. */
+        p[3] = 8;
+        return reply(cd, 16, limit);
+    }
     case 0x12: /* INQUIRY */
         if (c[1] & 1u) return check(unit, 5, 0x24);
         p[0] = 5;

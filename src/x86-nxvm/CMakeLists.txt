@@ -34,7 +34,7 @@ x86_nxvm_add_chip(x86-nxvm-chip-fdc8272 chips/fdc8272/fdc.c)
 x86_nxvm_add_chip(x86-nxvm-chip-hdc chips/hdc/hdc.c)
 x86_nxvm_add_chip(x86-nxvm-chip-optical chips/optical/mmc.c)
 target_sources(x86-nxvm-chip-optical PRIVATE chips/optical/atapi.c
-    chips/optical/scsi.c chips/optical/ohci.c chips/optical/usb_disc.c)
+    chips/optical/scsi.c chips/optical/mpt.c chips/optical/ohci.c chips/optical/usb_disc.c)
 x86_nxvm_add_chip(x86-nxvm-chip-svga chips/svga/svga.c)
 x86_nxvm_add_chip(x86-nxvm-chip-video chips/video/video.c)
 x86_nxvm_add_chip(x86-nxvm-chip-ct-vga chips/ct-vga/ct_vga.c)

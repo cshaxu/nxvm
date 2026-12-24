@@ -53,6 +53,15 @@ lib_bool x86_scsi_service(x86_scsi *s);
 lib_status x86_scsi_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value);
 lib_status x86_scsi_write(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value);
 
+/* LSI 53C1030 SPI. Both BARs expose the same dword registers. */
+typedef struct x86_mpt x86_mpt;
+x86_mpt *x86_mpt_create(x86_optical_bus bus, const x86_optical *drives, lib_size count);
+void x86_mpt_destroy(x86_mpt *m);
+lib_bool x86_mpt_service(x86_mpt *m);
+void x86_mpt_reset(x86_mpt *m);
+lib_u32 x86_mpt_read(x86_mpt *m, lib_u32 offset);
+void x86_mpt_write(x86_mpt *m, lib_u32 offset, lib_u32 value);
+
 typedef struct x86_ohci x86_ohci;
 
 /* USB identity packs VID in the low word and PID in the high word.
