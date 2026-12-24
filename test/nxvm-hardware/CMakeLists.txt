@@ -18,36 +18,36 @@ set(SHARED_NXVM_HARDWARE_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/../register.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/suite.cmake")
 lib_test_register(nxvm-hardware adapter/frame nxvm-hardware-adapter)
-nxvm_suite(pit825x LINK nxvm-hardware-chip-pit825x CASES
+nxvm_hardware_test_suite(pit825x LINK nxvm-hardware-chip-pit825x CASES
     chips/pit825x/pit_8253
     chips/pit825x/pit_readback
     chips/pit825x/pit_waveform
     chips/pit825x/pit_contract)
-nxvm_suite(rtc146818 LINK nxvm-hardware-chip-rtc146818 CASES
+nxvm_hardware_test_suite(rtc146818 LINK nxvm-hardware-chip-rtc146818 CASES
     chips/rtc146818/rtc_calendar
     chips/rtc146818/rtc_contract)
 lib_test_register(nxvm-hardware chips/vl82c420/vl82c420_config nxvm-hardware-chip-vl82c420)
-nxvm_suite(pic8259 LINK nxvm-hardware-chip-pic8259 CASES
+nxvm_hardware_test_suite(pic8259 LINK nxvm-hardware-chip-pic8259 CASES
     chips/pic8259/pic_contract
     chips/pic8259/pic_commands)
 lib_test_register(nxvm-hardware chips/dma8237/dma_contract nxvm-hardware-chip-dma8237)
-nxvm_suite(fdc8272 LINK nxvm-hardware-chip-fdc8272 CASES
+nxvm_hardware_test_suite(fdc8272 LINK nxvm-hardware-chip-fdc8272 CASES
     chips/fdc8272/fdc_contract
     chips/fdc8272/fdc_records
     chips/fdc8272/fdc_causes)
 lib_test_register(nxvm-hardware chips/fdc8272/fdc_allocation nxvm-hardware-chip-fdc8272)
-nxvm_suite(hdc LINK nxvm-hardware-ata-dma nxvm-hardware-xebec nxvm-hardware-wd1003 nxvm-hardware-chip-hdc CASES
+nxvm_hardware_test_suite(hdc LINK nxvm-hardware-ata-dma nxvm-hardware-xebec nxvm-hardware-wd1003 nxvm-hardware-chip-hdc CASES
     chips/hdc/hdc_contract
     chips/hdc/hdc_taskfile)
 lib_test_register(nxvm-hardware chips/hdc/hdc_allocation "nxvm-hardware-xebec;nxvm-hardware-wd1003;nxvm-hardware-chip-hdc")
 nxvm_vbe(nxvm-hardware-vbe-fixture "${CMAKE_CURRENT_SOURCE_DIR}/firmware/vbe/fixture.inc")
-nxvm_suite(vbe LINK nxvm-hardware-chip-svga x86-core-machine CASES firmware/vbe/boot)
+nxvm_hardware_test_suite(vbe LINK nxvm-hardware-chip-svga x86-core-machine CASES firmware/vbe/boot)
 target_sources(nxvm-hardware-suite-vbe PRIVATE $<TARGET_OBJECTS:nxvm-hardware-vbe-fixture>)
 
-nxvm_suite(optical LINK nxvm-hardware-chip-optical CASES chips/optical/transport)
-nxvm_suite(svga LINK nxvm-hardware-chip-svga CASES chips/svga/registers)
+nxvm_hardware_test_suite(optical LINK nxvm-hardware-chip-optical CASES chips/optical/transport)
+nxvm_hardware_test_suite(svga LINK nxvm-hardware-chip-svga CASES chips/svga/registers)
 
-nxvm_suite(video LINK nxvm-hardware-cga nxvm-hardware-chip-video CASES
+nxvm_hardware_test_suite(video LINK nxvm-hardware-cga nxvm-hardware-chip-video CASES
     chips/video/video_contract
     chips/video/video_inspection
     chips/video/video_allocation

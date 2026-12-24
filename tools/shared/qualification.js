@@ -12,7 +12,7 @@ const { hash } = require('./publication.js');
 // These integrations consume native binaries under the App or Board label.
 // The remaining product tests use the software variant.
 const nativeTests = new Map([
-    ['integration.nxvm-machine-board-contract-whp', 'x86-core-whp'],
+    ['nxvm-machine.integration/backend_contract_whp', 'x86-core-whp'],
     ['integration.vm-service-lifecycle-smoke', 'nxvm'],
     ['integration.vm-service-int13-pio-smoke', 'nxvm'],
     ['integration.nxvm-linear-hardware', 'nxvm'],
@@ -55,7 +55,7 @@ function graphs(dir, rows, component, layers) {
                 const native = nativeTests.get(name);
                 if (native === 'x86-core-whp') return layers.includes(native) || layers.includes('nxvm-machine');
                 if (native) return variants.some(row => row.whp && row.app === native);
-                if (name === 'x86-core-soft.links/nxvm-machine-board-contract' && layers.includes('x86-core-whp')) return true;
+                if (name === 'x86-core-soft.links/nxvm-machine-test-runtime-backend-contract-soft' && layers.includes('x86-core-whp')) return true;
                 return selected.some(layer => labels.includes(layer) ||
                     owns(layer, id.slice(0, 3), name, labels));
             };

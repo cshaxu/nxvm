@@ -11,7 +11,7 @@ function owns(app, arch, name, labels) {
     if (['my5160', 'my5170'].includes(app))
         return arch === 'x64' && (name.startsWith('integration.') || name === app + '.integration/setup');
     if (app === 'nxvm' && name.startsWith('integration.'))
-        return name !== 'integration.nxvm-machine-board-contract-whp';
+        return name !== 'nxvm-machine.integration/backend_contract_whp';
     return labels.includes(app) || labels.includes('app-' + app) ||
         (app === 'nxvm' && labels.includes('nxvm-whp'));
 }

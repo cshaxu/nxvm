@@ -13,7 +13,7 @@ function owner(id, name, labels) {
     if (Object.hasOwn(profiles, key)) return profiles[key];
     if (packages.includes(key)) return key;
     if (name === 'repository.myob300-desktop-data') return 'myob300';
-    if (name === 'integration.nxvm-machine-board-contract-whp') return 'nxvm-machine';
+    if (name === 'nxvm-machine.integration/backend_contract_whp') return 'nxvm-machine';
     if (name.startsWith('integration.')) return 'nxvm';
     if (labels.includes('nxvm-whp')) return 'nxvm';
     if (labels.includes('repository')) return 'repository';

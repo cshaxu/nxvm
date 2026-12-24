@@ -44,7 +44,7 @@ function declaration(head, emit) {
     const type = /\btypedef\b/.test(left);
     const pointer = left.match(/\(\s*\*\s*(\w+)\s*\)/);
     const fn = left.match(/^([\w\s*]+?\s|\w[\w\s]*\*)\s*(\w+)\s*\(/);
-    const name = fn?.[2] || pointer?.[1] || left.match(/[\s*](\w+)\s*(?:\[[^\]]*\]\s*)*$/)?.[1];
+    const name = (type && pointer?.[1]) || fn?.[2] || pointer?.[1] || left.match(/[\s*](\w+)\s*(?:\[[^\]]*\]\s*)*$/)?.[1];
     if (name && !/^(struct|enum|union)\s+\w+$/.test(left))
         emit(type ? 'type' : fn ? 'function' : 'object', name);
 }
@@ -104,4 +104,5 @@ assert.equal(violations(probe, sample, new Set(['src/app-demo/demo.c function ol
 assert.equal(violations(probe, '#define BAD 1\ntypedef enum bad { FIRST, NEXT } old_t;\nextern int x;', new Set()).length, 6);
 assert.equal(violations(probe, 'int app_demo_bad(void);', new Set()).length, 1);
 assert.equal(violations(probe, '/* int bad(void); */ int main(void) {}', new Set()).length, 0);
+assert.deepEqual(violations(probe, 'typedef lib_status (*callback)(int);', new Set()), [probe + ' type callback']);
 module.exports = { audit, violations, fingerprint };

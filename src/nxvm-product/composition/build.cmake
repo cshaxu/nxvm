@@ -1,7 +1,7 @@
 # Fixed identity, source and firmware roles are supplied by the consuming App.
 include_guard(GLOBAL)
 
-function(ibmpc_embed_firmware target output BIOS_0 BIOS_1 VIDEO CMOS FONT)
+function(nxvm_product_embed_firmware target output BIOS_0 BIOS_1 VIDEO CMOS FONT)
     set(inputs)
     set(arguments)
     foreach(role IN ITEMS BIOS_0 BIOS_1 VIDEO CMOS FONT)
@@ -20,7 +20,7 @@ function(ibmpc_embed_firmware target output BIOS_0 BIOS_1 VIDEO CMOS FONT)
     target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../..")
 endfunction()
 
-function(ibmpc_add_product target entry architecture)
+function(nxvm_product_add_product target entry architecture)
     if(NOT architecture MATCHES "^(x64|x86)$")
         message(FATAL_ERROR "PC product architecture must be x64 or x86")
     endif()

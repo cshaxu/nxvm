@@ -9,7 +9,7 @@ for (const app of apps) {
     assert.deepEqual(apps.filter(a => owns(a, 'x64', name, labels)), [app]);
 }
 assert(owns('nxvm', 'x64', 'nxvm-whp.integration/window', ['integration', 'nxvm-whp']));
-assert(!owns('nxvm', 'x64', 'integration.nxvm-machine-board-contract-whp', ['integration', 'nxvm-machine']));
+assert(!owns('nxvm', 'x64', 'nxvm-machine.integration/backend_contract_whp', ['integration', 'nxvm-machine']));
 assert(owns('my5170', 'x64', 'integration.session-ini-status-smoke', ['integration', 'nxvm-product']));
 assert(!owns('my5170', 'x86', 'integration.session-ini-status-smoke', ['integration', 'nxvm-product']));
 assert(owns('runos', 'x64', 'x86-core-whp.links/app-runos', ['unit', 'x86-core-whp']));

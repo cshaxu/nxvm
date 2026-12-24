@@ -6,7 +6,7 @@ get_filename_component(PROBE_ROOT "${PROBE_ROOT}" ABSOLUTE)
 file(MAKE_DIRECTORY "${PROBE_ROOT}/cpu")
 file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "")
 set(probe "${PROBE_ROOT}/cpu/probe.c")
-function(expect_rejected source marker)
+function(x86_core_soft_test_expect_rejected source marker)
     file(WRITE "${probe}" "${source}")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${PROBE_ROOT}"
         -P "${CORPUS_ROOT}/verify_corpus.cmake" RESULT_VARIABLE result
@@ -16,36 +16,36 @@ function(expect_rejected source marker)
         message(FATAL_ERROR "Expected ${marker}: ${output}${error}")
     endif()
 endfunction()
-expect_rejected("#include \"outer/probe_interface.h\"\n" "Forbidden x86-core-soft include")
-expect_rejected("void *p = malloc(1);\n" "Raw CRT/platform")
-expect_rejected("void *p = NULL;\n" "Raw CRT/platform")
-expect_rejected("void probe(void) { if (context->cpu_profile >= X86_CORE_CPU_PROFILE_80386) { _adv; } else { _adv; } }\n"
+x86_core_soft_test_expect_rejected("#include \"outer/probe_interface.h\"\n" "Forbidden x86-core-soft include")
+x86_core_soft_test_expect_rejected("void *p = malloc(1);\n" "Raw CRT/platform")
+x86_core_soft_test_expect_rejected("void *p = NULL;\n" "Raw CRT/platform")
+x86_core_soft_test_expect_rejected("void probe(void) { if (context->cpu_profile >= X86_CORE_CPU_PROFILE_80386) { _adv; } else { _adv; } }\n"
     "Redundant CPU advancement branch")
-expect_rejected("void probe(void) { if (profile >= X86_CORE_CPU_PROFILE_80386) return; }\n"
+x86_core_soft_test_expect_rejected("void probe(void) { if (profile >= X86_CORE_CPU_PROFILE_80386) return; }\n"
     "CPU profile ordinal is not a capability")
-expect_rejected("#include \"x86-core-base/machine/machine_interface.h\"\n"
+x86_core_soft_test_expect_rejected("#include \"x86-core-base/machine/machine_interface.h\"\n"
     "CPU/FPU cannot depend on Machine")
-expect_rejected("#include \"x86-core-soft/fpu/fpu.h\"\n" "Private chip header")
+x86_core_soft_test_expect_rejected("#include \"x86-core-soft/fpu/fpu.h\"\n" "Private chip header")
 file(MAKE_DIRECTORY "${PROBE_ROOT}/machine")
 set(probe "${PROBE_ROOT}/machine/probe.c")
-expect_rejected("#include \"x86-core-soft/cpu/cpu.h\"\n" "Private chip header")
+x86_core_soft_test_expect_rejected("#include \"x86-core-soft/cpu/cpu.h\"\n" "Private chip header")
 file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "target_link_libraries(x86-core-soft-cpu PRIVATE app-probe)\n")
-expect_rejected("" "Forbidden x86-core-soft build dependency")
+x86_core_soft_test_expect_rejected("" "Forbidden x86-core-soft build dependency")
 foreach(link IN ITEMS
         "target_link_libraries(x86-core-soft-fpu PRIVATE x86-core-soft-cpu)"
         "TARGET_LINK_LIBRARIES(x86-core-soft-cpu PRIVATE base)")
     file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "${link}\n")
-    expect_rejected("" "Forbidden x86-core-soft build dependency")
+    x86_core_soft_test_expect_rejected("" "Forbidden x86-core-soft build dependency")
 endforeach()
 file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "include(nested.cmake)\n")
 file(WRITE "${PROBE_ROOT}/nested.cmake" "target_link_libraries(x86-core-soft-cpu PRIVATE lib-storage)\n")
-expect_rejected("" "Forbidden x86-core-soft build dependency")
+x86_core_soft_test_expect_rejected("" "Forbidden x86-core-soft build dependency")
 foreach(build IN ITEMS
         "LINK_LIBRARIES(storage)"
         "set_property(TARGET x86-core-soft-cpu APPEND PROPERTY LINK_LIBRARIES\n storage)"
         "set_target_properties(x86-core-soft-cpu PROPERTIES INTERFACE_LINK_LIBRARIES\n storage)")
     file(WRITE "${PROBE_ROOT}/nested.cmake" "${build}\n")
-    expect_rejected("" "Use explicit x86-core-soft target_link_libraries")
+    x86_core_soft_test_expect_rejected("" "Use explicit x86-core-soft target_link_libraries")
 endforeach()
 file(REMOVE "${PROBE_ROOT}/nested.cmake")
 file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "")

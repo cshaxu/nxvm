@@ -17,7 +17,7 @@ endif()
 foreach(app IN LISTS apps)
     if(app IN_LIST WHP_ONLY AND NOT app STREQUAL "runos")
         if(app STREQUAL "nxvm")
-            list(APPEND tests nxvm-machine-board-contract nxvm-linear-hardware
+            list(APPEND tests nxvm-machine-test-runtime-backend-contract-soft nxvm-linear-hardware
                 vm-service-lifecycle-smoke vm-service-int13-pio-smoke)
         elseif(app STREQUAL "mypc110")
             list(APPEND tests mypc110-service-admission mypc110-cmos-product-smoke)
