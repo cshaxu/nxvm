@@ -69,7 +69,7 @@ static lib_status mypc110_machine_apply_cards(mypc110_machine_plan *plan)
     return LIB_STATUS_OK;
 }
 
-static lib_status mypc110_machine_before_reset(void *opaque, nxvm_board_state *board)
+static lib_status mypc110_machine_before_reset(void *opaque, nxvm_hardware_board_base_state *board)
 {
     mypc110_machine_plan *plan = opaque;
     lib_status status;
@@ -128,7 +128,7 @@ lib_status mypc110_machine_close_audio(mypc110_product_context *context)
     return plan != LIB_NULL ? mypc110_audio_close(&plan->audio) : LIB_STATUS_OK;
 }
 
-static const nxvm_board_config mypc110_machine_configuration = {
+static const nxvm_hardware_board_base_config mypc110_machine_configuration = {
     .memory_bytes = 20u * 1024u * 1024u,
     .cpu_profile = X86_CORE_CPU_PROFILE_80486SX,
     .fpu_profile = X86_FPU_PROFILE_NONE,
@@ -143,10 +143,10 @@ static const nxvm_board_config mypc110_machine_configuration = {
         .rtc = {MYPC110_RTC_INPUT_HZ, MYPC110_CPU_CLOCK_HZ, 0u},
         .vadp = {1u, 1u, 0u}, .kbc = {1u, 1u, 0u}, .provider = {1u, 1u, 0u}},
     .shared_pit_personality = X86_PIT_PERSONALITY_8254,
-    .pic_topology = NXVM_BOARD_PIC_TOPOLOGY_CASCADED,
-    .dma_controller_count = NXVM_BOARD_DMA_CONTROLLER_COUNT,
+    .pic_topology = NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED,
+    .dma_controller_count = NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
     .dma_page_ports_plain_scratch = LIB_TRUE,
-    .keyboard_topology = NXVM_BOARD_KEYBOARD_TOPOLOGY_8042,
+    .keyboard_topology = NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042,
     /* Let completed-write polling precede ACK, without requiring a guest
      * status read to release an IRQ-driven reply. */
     .kbc_command_response_ticks = MYPC110_KBC_COMMAND_RESPONSE_TICKS,
@@ -154,8 +154,8 @@ static const nxvm_board_config mypc110_machine_configuration = {
     .kbc_reset_output_port = 0x03u,
     .kbc_reset_command_byte_configured = 1u,
     .kbc_reset_command_byte = 0x65u,
-    .display_topology = NXVM_BOARD_DISPLAY_TOPOLOGY_NONE,
-    .system_facade = NXVM_BOARD_SYSTEM_FACADE_NONE,
+    .display_topology = NXVM_HARDWARE_BOARD_BASE_DISPLAY_TOPOLOGY_NONE,
+    .system_facade = NXVM_HARDWARE_BOARD_BASE_SYSTEM_FACADE_NONE,
     .system_control_port_present = LIB_TRUE
 };
 
@@ -163,10 +163,10 @@ static const nxvm_board_config mypc110_machine_configuration = {
  * 70h/71h pair and routes its interrupt through IRQ8.  This is board decode,
  * not a PC/AT facade.  Board applies the selected external configuration
  * defaults while the DSTN BIOS remains their ordinary consumer and writer. */
-static const nxvm_board_plan_topology mypc110_machine_topology = {
+static const nxvm_hardware_board_base_plan_topology mypc110_machine_topology = {
     .dma_present = LIB_TRUE,
-    .dma = {2u, NXVM_BOARD_DMA_CONTROLLER_COUNT,
-        NXVM_BOARD_DMA_CASCADE_CHANNEL},
+    .dma = {2u, NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
+        NXVM_HARDWARE_BOARD_BASE_DMA_CASCADE_CHANNEL},
     /* L2 U22 standard-compatible FDC view, independent of the absent dock
      * drive. SMC Table 19 fixes the legacy ST3 READY/TS positions high. */
     .fdc_present = LIB_TRUE,
@@ -196,10 +196,10 @@ static const nxvm_board_plan_topology mypc110_machine_topology = {
      * Zero memory bytes deliberately excludes PC/AT parity-memory behavior. */
     .planar_parity_present = LIB_TRUE,
     .planar_parity = {
-        .port = NXVM_BOARD_PC_AT_PORT_B,
+        .port = NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B,
         .memory_bytes = 0u,
         .refresh_status_source =
-            NXVM_BOARD_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE,
+            NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE,
         .refresh_status_toggle_ticks = MYPC110_REFRESH_SOURCE_TICKS},
     .rtc_cmos_present = LIB_TRUE,
     .rtc_cmos = {
@@ -211,7 +211,7 @@ static const nxvm_board_plan_topology mypc110_machine_topology = {
          * upper CMOS bytes; do not alias them onto classic RTC registers. */
         .extended_registers = LIB_TRUE,
         .ticks_per_second = 32768u,
-        .timing = {8u, 65u, NXVM_BOARD_RTC_TIMING_L3_SOURCE}}
+        .timing = {8u, 65u, NXVM_HARDWARE_BOARD_BASE_RTC_TIMING_L3_SOURCE}}
 };
 
 /* PC110's internal CF/PC-Card storage reaches a standard ATA task file at
@@ -220,11 +220,11 @@ static const nxvm_board_plan_topology mypc110_machine_topology = {
  * interface, not a BIOS policy or inserted medium. No source gives an ATA
  * service duration on the Core tick axis, so zero retains the existing
  * immediate-owner model rather than inventing a mechanical time. */
-static const nxvm_board_hdc_config mypc110_machine_hdc = {
-    .protocol = NXVM_BOARD_HDC_PROTOCOL_ATA_PIO,
+static const nxvm_hardware_board_base_hdc_config mypc110_machine_hdc = {
+    .protocol = NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_ATA_PIO,
     .irq = 14u,
     .bus.task_file = {
-        NXVM_BOARD_HDC_PRIMARY_PORTS,
+        NXVM_HARDWARE_BOARD_BASE_HDC_PRIMARY_PORTS,
         .lba28_supported = LIB_TRUE}};
 
 static lib_status mypc110_machine_capture_display(void *context,
@@ -244,11 +244,11 @@ static lib_status mypc110_machine_capture_display(void *context,
 /* The board owns reset ordering.  PCIC state is controller-local, while the
  * physical socket levels remain owned by the App's slot-input contract. */
 static void mypc110_machine_profile_reset(void *opaque,
-    nxvm_board_reset_phase phase)
+    nxvm_hardware_board_base_reset_phase phase)
 {
     mypc110_machine_plan *plan = opaque;
 
-    if (plan != LIB_NULL && phase == NXVM_BOARD_RESET_BEFORE_DEVICES) {
+    if (plan != LIB_NULL && phase == NXVM_HARDWARE_BOARD_BASE_RESET_BEFORE_DEVICES) {
         x86_ct_vga_reset(plan->display_controller);
         mypc110_pcic_reset(&plan->pcic);
         mypc110_inking_reset(&plan->inking);
@@ -303,8 +303,8 @@ static void mypc110_machine_profile_advance(void *opaque,
 }
 
 static lib_status mypc110_machine_profile_create(
-    const nxvm_board_profile_services *services, void *opaque,
-    nxvm_board_profile_binding *out_binding)
+    const nxvm_hardware_board_base_profile_services *services, void *opaque,
+    nxvm_hardware_board_base_profile_binding *out_binding)
 {
     mypc110_machine_plan *plan = opaque;
     lib_status status;
@@ -336,15 +336,15 @@ static lib_status mypc110_machine_profile_create(
 }
 
 static lib_status mypc110_machine_configure(void *opaque,
-    nxvm_board_plan *board_plan)
+    nxvm_hardware_board_base_plan *board_plan)
 {
     mypc110_machine_plan *plan = opaque;
     lib_status status;
 
-    status = nxvm_board_plan_bind_profile_factory(board_plan,
+    status = nxvm_hardware_board_base_plan_bind_profile_factory(board_plan,
         mypc110_machine_profile_create, plan);
     if (status == LIB_STATUS_OK) {
-        status = nxvm_board_plan_configure_hdc(board_plan,
+        status = nxvm_hardware_board_base_plan_configure_hdc(board_plan,
             NXVM_MACHINE_MEDIA_HDD_ID, NXVM_MACHINE_MEDIA_HDD_SECONDARY_ID,
             &mypc110_machine_hdc);
     }
@@ -504,8 +504,8 @@ lib_status mypc110_machine_construction_create(const nxvm_machine_runtime_config
     candidate = (nxvm_machine_runtime_construction) {
         .core_config = mypc110_machine_configuration,
         .topology = mypc110_machine_topology,
-        .floppy_kind = NXVM_BOARD_FLOPPY_35_1440K,
-        .media_kind = NXVM_BOARD_FLOPPY_35_1440K,
+        .floppy_kind = NXVM_HARDWARE_BOARD_BASE_FLOPPY_35_1440K,
+        .media_kind = NXVM_HARDWARE_BOARD_BASE_FLOPPY_35_1440K,
         .floppy_slot_count = 0u,
         .fixed_disk_slot_count = 2u,
         .hdc_present = LIB_TRUE,

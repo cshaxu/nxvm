@@ -48,7 +48,7 @@ lib_i32 main(void)
     nxvm_machine_runtime_instance *session = LIB_NULL;
     nxvm_machine_runtime_construction construction;
     nxvm_machine_runtime_assets assets;
-    lib_u8 rom[NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES];
+    lib_u8 rom[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_BYTES];
     lib_u32 instruction;
     lib_i32 passed = 0;
 
@@ -68,7 +68,7 @@ lib_i32 main(void)
                 LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) {
             goto done;
         }
-        if (nxvm_board_capture_display_snapshot(view.board,
+        if (nxvm_hardware_board_base_capture_display_snapshot(view.board,
                 &snapshot) != LIB_STATUS_OK) goto done;
         if (snapshot.kind != X86_VIDEO_KIND_CGA_320X200X4) {
             continue;

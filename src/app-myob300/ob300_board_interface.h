@@ -6,8 +6,8 @@
 #include "kvm/types/event_interface.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 
-extern const nxvm_board_config myob300_board_configuration;
-extern const nxvm_board_plan_topology myob300_board_topology;
+extern const nxvm_hardware_board_base_config myob300_board_configuration;
+extern const nxvm_hardware_board_base_plan_topology myob300_board_topology;
 extern const x86_core_machine_firmware_provider myob300_board_firmware;
 
 typedef struct myob300_board myob300_board;
@@ -22,7 +22,7 @@ typedef struct myob300_board_setup {
     myob300_board *profile;
 } myob300_board_setup;
 
-lib_status myob300_board_configure(void *owner, nxvm_board_plan *plan);
+lib_status myob300_board_configure(void *owner, nxvm_hardware_board_base_plan *plan);
 /* Display provider takes the same setup as the firmware callbacks. */
 lib_status myob300_board_capture_display(void *owner, x86_video_snapshot *out_snapshot);
 lib_status myob300_board_set_matrix_key(myob300_board *board, lib_u8 row,

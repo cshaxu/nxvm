@@ -18,9 +18,9 @@ if(core MATCHES "x86_xt_keyboard_ticks_until_event" OR NOT xt MATCHES "x86_xt_ke
     message(FATAL_ERROR "XT deadline must be bound outside Core")
 endif()
 foreach(query "x86_pit_ticks_until_next_output(" "x86_rtc_ticks_until_irq("
-    "nxvm_board_dma_has_pending_request(" "nxvm_board_fdc_next_due_tick("
-    "nxvm_board_hdc_next_due_tick(" "nxvm_board_kbc_ticks_until_event("
-    "nxvm_board_pic_ticks_until_event("
+    "nxvm_hardware_board_base_dma_has_pending_request(" "nxvm_hardware_board_base_fdc_next_due_tick("
+    "nxvm_hardware_board_base_hdc_next_due_tick(" "nxvm_hardware_board_at_kbc_ticks_until_event("
+    "nxvm_hardware_board_base_pic_ticks_until_event("
     "board->keyboard_binding->deadline(")
     string(FIND "${core_observation}" "${query}" core_position)
     string(FIND "${board}" "${query}" board_position)
@@ -35,7 +35,7 @@ foreach(required "x86_core_machine_publish_elapsed_ticks(" "machine->attachment.
         message(FATAL_ERROR "Core deadline composition lacks ${required}")
     endif()
 endforeach()
-string(FIND "${creation}" "nxvm_board_deadline_observe" binding)
+string(FIND "${creation}" "nxvm_hardware_board_base_deadline_observe" binding)
 if(binding LESS 0)
     message(FATAL_ERROR "Board deadline provider is not bound at construction")
 endif()

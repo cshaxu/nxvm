@@ -27,10 +27,10 @@ lib_i32 main(void)
         x86_core_machine_debug_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03c4u, 4u) != LIB_STATUS_OK || x86_core_machine_debug_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03c5u, 0xffu) != LIB_STATUS_OK ||
         x86_core_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03c5u, &port_value) != LIB_STATUS_UNSUPPORTED || port_value != 0u ||
         x86_core_machine_memory_write(nxvm_machine_test_runtime_support_session_observe(session).core,
-        NXVM_BOARD_VADP_EGA_APERTURE_BASE, &aperture_value,
+        NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, &aperture_value,
         sizeof(aperture_value)) != LIB_STATUS_OK ||
         x86_core_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core,
-        NXVM_BOARD_VADP_EGA_APERTURE_BASE, &read_value,
+        NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, &read_value,
         sizeof(read_value)) != LIB_STATUS_OK || read_value != aperture_value;
 
 done:

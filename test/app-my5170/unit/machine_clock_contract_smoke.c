@@ -11,7 +11,7 @@
 
 static lib_i32 vm_model_339_clock_contract_is_selected(void)
 {
-    const nxvm_board_pc_at_descriptor *model_339 =
+    const nxvm_hardware_board_base_pc_at_descriptor *model_339 =
         vm_profile_ibm_5170_model_339_descriptor_get();
     const nxvm_machine_runtime_config config = {0};
     nxvm_machine_runtime_instance *session = LIB_NULL;
@@ -51,7 +51,7 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
         plan.time_axis_kind !=
             X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
         plan.controller_timing.dma_service !=
-            NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_DMA_SERVICE_PHASES ||
+            NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_SOURCE_DMA_SERVICE_PHASES ||
         board.dma_clock.numerator != 1u ||
         board.dma_clock.denominator != 2u ||
         board.pit_clock.numerator != 596591u ||
@@ -65,30 +65,30 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
         board.vadp_clock.reset_phase != 0u ||
         board.rtc_ticks_per_second != 32768u ||
         board.rtc_provenance !=
-            NXVM_BOARD_RTC_TIMING_L3_SOURCE;
+            NXVM_HARDWARE_BOARD_BASE_RTC_TIMING_L3_SOURCE;
     failed = failed || board.controller_timing.dma_clock !=
-        NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK ||
+        NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK ||
         board.controller_timing.dma_service !=
-        NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_DMA_SERVICE_PHASES ||
+        NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_SOURCE_DMA_SERVICE_PHASES ||
         board.controller_timing.pit_clock !=
-        NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK ||
+        NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK ||
         board.controller_timing.rtc_clock !=
-        NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK;
+        NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK;
     {
-        nxvm_board_timing_disposition disposition;
+        nxvm_hardware_board_base_timing_disposition disposition;
 
-        failed = failed || nxvm_board_get_timing_disposition(view.board,
-            NXVM_BOARD_TIMING_CAPABILITY_CTRL_PIC, &disposition) != LIB_STATUS_OK ||
-            disposition != NXVM_BOARD_TIMING_DISPOSITION_L2_FALLBACK;
-        failed = failed || nxvm_board_get_timing_disposition(view.board,
-            NXVM_BOARD_TIMING_CAPABILITY_CTRL_RTC_CMOS, &disposition) !=
-            LIB_STATUS_OK || disposition != NXVM_BOARD_TIMING_DISPOSITION_L3_REQUIRED;
-        failed = failed || nxvm_board_get_timing_disposition(view.board,
-            NXVM_BOARD_TIMING_CAPABILITY_CTRL_DMA, &disposition) != LIB_STATUS_OK ||
-            disposition != NXVM_BOARD_TIMING_DISPOSITION_L3_REQUIRED;
-        failed = failed || nxvm_board_get_timing_disposition(view.board,
-            NXVM_BOARD_TIMING_CAPABILITY_CTRL_PIT, &disposition) != LIB_STATUS_OK ||
-            disposition != NXVM_BOARD_TIMING_DISPOSITION_L3_REQUIRED;
+        failed = failed || nxvm_hardware_board_base_get_timing_disposition(view.board,
+            NXVM_HARDWARE_BOARD_BASE_TIMING_CAPABILITY_CTRL_PIC, &disposition) != LIB_STATUS_OK ||
+            disposition != NXVM_HARDWARE_BOARD_BASE_TIMING_DISPOSITION_L2_FALLBACK;
+        failed = failed || nxvm_hardware_board_base_get_timing_disposition(view.board,
+            NXVM_HARDWARE_BOARD_BASE_TIMING_CAPABILITY_CTRL_RTC_CMOS, &disposition) !=
+            LIB_STATUS_OK || disposition != NXVM_HARDWARE_BOARD_BASE_TIMING_DISPOSITION_L3_REQUIRED;
+        failed = failed || nxvm_hardware_board_base_get_timing_disposition(view.board,
+            NXVM_HARDWARE_BOARD_BASE_TIMING_CAPABILITY_CTRL_DMA, &disposition) != LIB_STATUS_OK ||
+            disposition != NXVM_HARDWARE_BOARD_BASE_TIMING_DISPOSITION_L3_REQUIRED;
+        failed = failed || nxvm_hardware_board_base_get_timing_disposition(view.board,
+            NXVM_HARDWARE_BOARD_BASE_TIMING_CAPABILITY_CTRL_PIT, &disposition) != LIB_STATUS_OK ||
+            disposition != NXVM_HARDWARE_BOARD_BASE_TIMING_DISPOSITION_L3_REQUIRED;
     }
     failed = failed || plan.kbc_typematic_initial_ticks != 4000000u ||
         plan.kbc_typematic_repeat_ticks != 800000u ||

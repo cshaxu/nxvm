@@ -20,8 +20,8 @@ endif()
 if(core_fixture MATCHES "#include[ \t]+\"vm/")
     message(FATAL_ERROR "Core ATA fixture retains VM vocabulary")
 endif()
-foreach(required IN ITEMS "nxvm_board_configure_hdc"
-    "nxvm_board_hdc_topology" "CORE-HDC-MEDIA:OK")
+foreach(required IN ITEMS "nxvm_hardware_board_base_configure_hdc"
+    "nxvm_hardware_board_base_hdc_topology" "CORE-HDC-MEDIA:OK")
     string(FIND "${core_fixture}" "${required}" fixture_position)
     if(fixture_position EQUAL -1)
         message(FATAL_ERROR "Core ATA fixture is incomplete: ${required}")
@@ -49,8 +49,8 @@ foreach(required IN ITEMS "x86_hdc_resolve_sector"
     endif()
 endforeach()
 
-foreach(required IN ITEMS "nxvm_board_pic_irq_source_assert" "nxvm_board_media_query"
-    "nxvm_board_media_read_record" "nxvm_board_media_write_record" "x86_hdc_create"
+foreach(required IN ITEMS "nxvm_hardware_board_base_pic_irq_source_assert" "nxvm_hardware_board_base_media_query"
+    "nxvm_hardware_board_base_media_read_record" "nxvm_hardware_board_base_media_write_record" "x86_hdc_create"
     "x86_hdc_destroy" "x86_hdc_read" "x86_hdc_write")
     string(FIND "${hdc_adapter}" "${required}" position)
     if(position EQUAL -1)
@@ -66,15 +66,15 @@ foreach(forbidden IN ITEMS "x86_hdc_load_lba_sector"
     endif()
 endforeach()
 
-foreach(required IN ITEMS "nxvm_board_hdc_config hdc"
-    "NXVM_BOARD_HDC_PROTOCOL_ATA_PIO" "lba28_supported")
+foreach(required IN ITEMS "nxvm_hardware_board_base_hdc_config hdc"
+    "NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_ATA_PIO" "lba28_supported")
     string(FIND "${profile_header}${profile_source}" "${required}" profile_position)
     if(profile_position EQUAL -1)
         message(FATAL_ERROR "ATA PIO personality declaration is incomplete: ${required}")
     endif()
 endforeach()
 
-string(FIND "${plan_source}" "nxvm_board_plan_configure_hdc" lba_mapping_position)
+string(FIND "${plan_source}" "nxvm_hardware_board_base_plan_configure_hdc" lba_mapping_position)
 if(lba_mapping_position EQUAL -1)
     message(FATAL_ERROR "ATA PIO composition omits the Core plan personality")
 endif()
@@ -83,7 +83,7 @@ if(lba_mapping_position EQUAL -1)
     message(FATAL_ERROR "ATA PIO plan omits the copied profile personality")
 endif()
 
-foreach(required IN ITEMS "descriptor->hdc.protocol == NXVM_BOARD_HDC_PROTOCOL_ATA_PIO"
+foreach(required IN ITEMS "descriptor->hdc.protocol == NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_ATA_PIO"
     "descriptor->hdc.bus.task_file.lba28_supported")
     string(FIND "${profile_source}" "${required}" profile_policy_position)
     if(profile_policy_position EQUAL -1)

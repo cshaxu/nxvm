@@ -46,9 +46,9 @@ static lib_i32 verify_default_constructor_output_contract(void)
 }
 
 static lib_i32 profile_timing_is_materialized(const nxvm_machine_runtime_instance *session,
-    const nxvm_board_pc_at_descriptor *profile)
+    const nxvm_hardware_board_base_pc_at_descriptor *profile)
 {
-    nxvm_board_config expected = {0};
+    nxvm_hardware_board_base_config expected = {0};
     if (profile == LIB_NULL) return LIB_FALSE;
     expected.ticks_per_instruction = profile->ticks_per_instruction;
     lib_memory_copy(&expected.instruction_timing, &profile->instruction_timing,
@@ -86,7 +86,7 @@ static lib_i32 session_core_config_is_applied(const nxvm_machine_runtime_instanc
 }
 
 static lib_i32 verify_create_materialization(
-    const nxvm_board_pc_at_descriptor *profile)
+    const nxvm_hardware_board_base_pc_at_descriptor *profile)
 {
     const nxvm_machine_runtime_config overrides = {
         .memory_bytes = 32u * 1024u * 1024u,
@@ -132,7 +132,7 @@ done:
 }
 
 static lib_i32 verify_invalid_media_slot(
-    const nxvm_board_pc_at_descriptor *profile)
+    const nxvm_hardware_board_base_pc_at_descriptor *profile)
 {
     const nxvm_machine_runtime_config config = {
         .memory_bytes = profile->default_memory_bytes,
@@ -164,7 +164,7 @@ static lib_i32 verify_recovery(void)
 
 lib_i32 main(void)
 {
-    const nxvm_board_pc_at_descriptor *profile =
+    const nxvm_hardware_board_base_pc_at_descriptor *profile =
         vm_profile_default_pc_at_descriptor_get();
     if (profile == LIB_NULL || verify_create_materialization(profile) != 0 ||
         verify_invalid_media_slot(profile) != 0 ||

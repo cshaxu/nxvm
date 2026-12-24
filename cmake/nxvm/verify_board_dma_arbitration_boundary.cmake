@@ -12,7 +12,7 @@ foreach(forbidden "machine->dma_clock" "machine->board->dma_clock"
     "machine->shared_dma_secondary" "machine->shared_dma_latch"
     "machine->board->shared_dma_primary" "machine->board->shared_dma_secondary"
     "machine->board->shared_dma_latch"
-    "nxvm_board_dma_has_pending_request(" "nxvm_board_dma_advance_transaction(")
+    "nxvm_hardware_board_base_dma_has_pending_request(" "nxvm_hardware_board_base_dma_advance_transaction(")
     string(FIND "${core}" "${forbidden}" position)
     if(NOT position LESS 0)
         message(FATAL_ERROR "Core scheduler directly owns board DMA: ${forbidden}")
@@ -29,17 +29,17 @@ foreach(required "attachment.dma_ticks(machine->attachment.context, source_ticks
         message(FATAL_ERROR "Core DMA arbitration lacks ${required}")
     endif()
 endforeach()
-foreach(required "nxvm_board_dma_ticks(" "nxvm_board_dma_request("
-    "nxvm_board_dma_advance(" "x86_core_machine_clock_domain_advance(&board->dma_clock"
-    "nxvm_board_dma_has_pending_request(" "nxvm_board_dma_advance_transaction(")
+foreach(required "nxvm_hardware_board_base_dma_ticks(" "nxvm_hardware_board_base_dma_request("
+    "nxvm_hardware_board_base_dma_advance(" "x86_core_machine_clock_domain_advance(&board->dma_clock"
+    "nxvm_hardware_board_base_dma_has_pending_request(" "nxvm_hardware_board_base_dma_advance_transaction(")
     string(FIND "${board}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Board DMA effect lacks ${required}")
     endif()
 endforeach()
-foreach(required ".dma_ticks = nxvm_board_dma_ticks"
-    ".dma_request = nxvm_board_dma_request"
-    ".dma_advance = nxvm_board_dma_advance")
+foreach(required ".dma_ticks = nxvm_hardware_board_base_dma_ticks"
+    ".dma_request = nxvm_hardware_board_base_dma_request"
+    ".dma_advance = nxvm_hardware_board_base_dma_advance")
     string(FIND "${creation}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Board DMA provider not bound: ${required}")

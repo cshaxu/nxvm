@@ -1352,7 +1352,7 @@ int main(int argc, char **argv)
             if (status != LIB_STATUS_OK) break;
             if (os_pointer_phase == 0u) {
                 if (os_ps2_checkpoint) {
-                    status = nxvm_board_mouse_receive_relative(view.board, 40, -20, 0u);
+                    status = nxvm_hardware_board_base_mouse_receive_relative(view.board, 40, -20, 0u);
                     if (status != LIB_STATUS_OK) break;
                 } else {
                     const kvm_types_input_event motion = {.type = KVM_TYPES_EVENT_MOUSE,

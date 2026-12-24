@@ -194,7 +194,7 @@ foreach(instruction IN ITEMS enter_leave gpr_mov gpr_push_pop legacy_sreg_stack
     file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${receiver}" content)
     if(NOT content MATCHES "support/instruction_fixture[.]h" OR
        NOT content MATCHES "test_board_instruction_prepare[ \t\r\n]*\\(" OR
-       content MATCHES "nxvm_board_create[ \t\r\n]*\\(")
+       content MATCHES "nxvm_hardware_board_base_create[ \t\r\n]*\\(")
         message(FATAL_ERROR "Board instruction fixture no longer shared: ${receiver}")
     endif()
     list(REMOVE_ITEM project_fixture_shapes_constructor_sources "${receiver}")
@@ -371,7 +371,7 @@ set(project_fixture_shapes_direct_sources)
 foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_machine_sources)
     file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_source}"
         project_fixture_shapes_content)
-    if(project_fixture_shapes_content MATCHES "(x86_core_machine_neutral_create|nxvm_board_create)[ \t\r\n]*\\(")
+    if(project_fixture_shapes_content MATCHES "(x86_core_machine_neutral_create|nxvm_hardware_board_base_create)[ \t\r\n]*\\(")
         list(APPEND project_fixture_shapes_direct_sources "${project_fixture_shapes_source}")
     endif()
 endforeach()
@@ -400,7 +400,7 @@ set(project_fixture_shapes_limit_helper
     "test/nxvm-hardware/board-base/cpu_board_limit_fixture.h")
 file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_limit_helper}"
     project_fixture_shapes_limit_helper_content)
-foreach(operation nxvm_board_create x86_core_machine_freeze_execution_providers
+foreach(operation nxvm_hardware_board_base_create x86_core_machine_freeze_execution_providers
         x86_core_machine_reset x86_core_machine_debug_patch_registers)
     if(NOT project_fixture_shapes_limit_helper_content MATCHES "${operation}[ \t\r\n]*\\(")
         message(FATAL_ERROR "Fixture-shape public limit helper omits ${operation}.")
@@ -411,7 +411,7 @@ foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_public_lim
         project_fixture_shapes_content)
     if(NOT project_fixture_shapes_content MATCHES "cpu_board_limit_fixture[.]h" OR
         NOT project_fixture_shapes_content MATCHES "test_cpu_board_limit_prepare[ \t\r\n]*\\(" OR
-        project_fixture_shapes_content MATCHES "nxvm_board_create[ \t\r\n]*\\(")
+        project_fixture_shapes_content MATCHES "nxvm_hardware_board_base_create[ \t\r\n]*\\(")
         message(FATAL_ERROR "Fixture-shape public limit fixture is not uniquely shared: ${project_fixture_shapes_source}")
     endif()
 endforeach()
@@ -429,7 +429,7 @@ foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_protected_
     file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_source}"
         project_fixture_shapes_content)
     if(NOT project_fixture_shapes_content MATCHES "support/protected_16_bootstrap_fixture[.]h" OR
-        project_fixture_shapes_content MATCHES "nxvm_board_create[ \\t\\r\\n]*\\(")
+        project_fixture_shapes_content MATCHES "nxvm_hardware_board_base_create[ \\t\\r\\n]*\\(")
         message(FATAL_ERROR "Fixture-shape protected bootstrap is not uniquely shared: ${project_fixture_shapes_source}")
     endif()
 endforeach()

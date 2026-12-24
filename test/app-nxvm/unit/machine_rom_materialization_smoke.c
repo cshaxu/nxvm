@@ -9,7 +9,7 @@
 
 int main(void)
 {
-    lib_u8 image[NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES] = {0};
+    lib_u8 image[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_BYTES] = {0};
     const nxvm_machine_runtime_config config = {
         .bios_count = 1u
     };
@@ -22,7 +22,7 @@ int main(void)
 
     image[0u] = 0x56u;
     image[1u] = 0x78u;
-    image[NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES - 16u] = 0xf4u;
+    image[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_BYTES - 16u] = 0xf4u;
     assets.bios[0u] = (nxvm_machine_runtime_asset_bytes) { image, sizeof(image) };
     failed = vm_test_machine_create_from_assets(&config, &assets, &session) !=
             LIB_STATUS_OK || session == LIB_NULL ||

@@ -13,7 +13,7 @@ foreach(forbidden "machine->pit_clock" "machine->auxiliary_pit_clock"
     "machine->board->shared_pit" "machine->board->auxiliary_pit"
     "machine->shared_pic_master" "machine->shared_pic_slave"
     "machine->board->shared_pic_master" "machine->board->shared_pic_slave"
-    "x86_pit_advance(" "nxvm_board_pic_refresh(")
+    "x86_pit_advance(" "nxvm_hardware_board_base_pic_refresh(")
     string(FIND "${core}" "${forbidden}" position)
     if(NOT position LESS 0)
         message(FATAL_ERROR "Core scheduler directly owns board PIT/PIC: ${forbidden}")
@@ -27,18 +27,18 @@ foreach(required "attachment.before_internal_advance(machine->attachment.context
         message(FATAL_ERROR "Core PIT/PIC phase lacks ${required}")
     endif()
 endforeach()
-foreach(required "nxvm_board_before_internal_advance("
+foreach(required "nxvm_hardware_board_base_before_internal_advance("
     "x86_core_machine_clock_domain_advance(&board->pit_clock"
     "&board->auxiliary_pit_clock" "x86_pit_advance("
-    "NXVM_BOARD_TRACE_PIT_ADVANCE" "nxvm_board_pic_refresh_pending("
-    "NXVM_BOARD_TRACE_PIC_REFRESH")
+    "NXVM_HARDWARE_BOARD_BASE_TRACE_PIT_ADVANCE" "nxvm_hardware_board_base_pic_refresh_pending("
+    "NXVM_HARDWARE_BOARD_BASE_TRACE_PIC_REFRESH")
     string(FIND "${board}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Board PIT/PIC tail lacks ${required}")
     endif()
 endforeach()
-foreach(required ".before_internal_advance = nxvm_board_before_internal_advance"
-    ".after_internal_advance = nxvm_board_after_internal_advance")
+foreach(required ".before_internal_advance = nxvm_hardware_board_base_before_internal_advance"
+    ".after_internal_advance = nxvm_hardware_board_base_after_internal_advance")
     string(FIND "${creation}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Board PIT/PIC provider not bound: ${required}")

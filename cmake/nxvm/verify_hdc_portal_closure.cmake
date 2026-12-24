@@ -17,7 +17,7 @@ endforeach()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/pc_at_preparation.c"
     profile_plan)
-foreach(required "nxvm_board_plan_configure_hdc")
+foreach(required "nxvm_hardware_board_base_plan_configure_hdc")
     string(FIND "${profile_plan}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "HDC plan submission missing: ${required}")
@@ -25,7 +25,7 @@ foreach(required "nxvm_board_plan_configure_hdc")
 endforeach()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_plan.c" machine_plan)
-foreach(required "nxvm_board_configure_hdc")
+foreach(required "nxvm_hardware_board_base_configure_hdc")
     string(FIND "${machine_plan}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "HDC Core plan application missing: ${required}")

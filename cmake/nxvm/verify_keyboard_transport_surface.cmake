@@ -14,8 +14,8 @@ file(READ "${PROJECT_SOURCE_DIR}/test/nxvm-machine/runtime/support/guest_input.c
 file(READ "${PROJECT_SOURCE_DIR}/test/app-nxvm/unit/nxvm_keyboard_host_ingress_smoke.c"
     input_smoke_source)
 
-foreach(instance IN ITEMS "t_kbc[ \t]+\\*[ \t]*shared_kbc;"
-    "nxvm_board_xt_ppi_keyboard[ \t]+\\*[ \t]*xt_ppi_keyboard;")
+foreach(instance IN ITEMS "nxvm_hardware_board_at_kbc[ \t]+\\*[ \t]*shared_kbc;"
+    "nxvm_hardware_board_xt_ppi_keyboard[ \t]+\\*[ \t]*xt_ppi_keyboard;")
     if(machine_header MATCHES "${instance}" OR NOT board_header MATCHES "${instance}")
         message(FATAL_ERROR "Keyboard instances must have one board owner")
     endif()

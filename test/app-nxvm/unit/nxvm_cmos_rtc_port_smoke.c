@@ -57,7 +57,7 @@ static lib_i32 default_at_cmos_seed_is_loaded(void)
     seed[0x2eu] = ((lib_u8)(checksum >> 8u));
     seed[0x2fu] = ((lib_u8)(checksum));
     vm_test_default_pc_at_assets(&assets,
-        (lib_u8[NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES]) {0});
+        (lib_u8[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_BYTES]) {0});
     /* The helper's ROM array must outlive composition only; session copies it. */
     assets.cmos_seed = (nxvm_machine_runtime_asset_bytes) { seed, sizeof(seed) };
     config.bios_count = 1u;
@@ -140,9 +140,9 @@ lib_i32 main(void)
     test_nxvm_machine_fixture_write_port(core, 0x00a0u, 0x20u);
     test_nxvm_machine_fixture_write_port(core, 0x0020u, 0x20u);
 
-    cmos_write(core, NXVM_BOARD_RTC_EQUIPMENT, 0x5au);
+    cmos_write(core, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT, 0x5au);
     test_board_cmos_reset(view.board);
-    if (cmos_read(core, NXVM_BOARD_RTC_EQUIPMENT) != 0x5au) failed |= 0x2000;
+    if (cmos_read(core, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT) != 0x5au) failed |= 0x2000;
     if (cmos_read(core, X86_RTC_SECOND) != 0x59u) failed |= 0x4000;
 
     failed |= default_at_cmos_seed_is_loaded();

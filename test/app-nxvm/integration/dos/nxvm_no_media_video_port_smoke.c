@@ -88,7 +88,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
     if (x86_core_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x0450u, &cursor,
             sizeof(cursor)) != LIB_STATUS_OK ||
-        nxvm_board_capture_display_snapshot(nxvm_machine_test_runtime_support_session_observe(session).board, &snapshot) !=
+        nxvm_hardware_board_base_capture_display_snapshot(nxvm_machine_test_runtime_support_session_observe(session).board, &snapshot) !=
             LIB_STATUS_OK || cursor != 0x0600u || !snapshot.cursor_visible ||
         snapshot.cursor_x != 0u || snapshot.cursor_y != 6u ||
         int10_count == 0u || f2_count != 0u ||

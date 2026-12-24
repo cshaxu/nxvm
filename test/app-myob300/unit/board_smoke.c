@@ -158,7 +158,7 @@ static void configure_pic(x86_core_machine *core)
         write_port(core, pic_initialization[index].port, pic_initialization[index].value);
 }
 
-static void test_support_devices(x86_core_machine *core, nxvm_board_state *board)
+static void test_support_devices(x86_core_machine *core, nxvm_hardware_board_base_state *board)
 {
     lib_bool enabled = LIB_FALSE;
     lib_u32 value;
@@ -193,28 +193,28 @@ static void test_support_devices(x86_core_machine *core, nxvm_board_state *board
     write_port(core, 0x70u, 0x78u);
     expect_port(core, 0x71u, 0x5cu);
 
-    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
+    lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
     write_port(core, 0x92u, 2u);
-    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
+    lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
     write_port(core, 0x92u, 0u);
-    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
+    lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
 
     expect_port(core, 0xeeu, 0xffu);
     expect_port(core, 0x92u, 2u);
-    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
+    lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
     write_port(core, 0xeeu, 0xffu);
     expect_port(core, 0x92u, 0u);
-    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
+    lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
 
     write_port(core, 0x64u, 0xd1u);
     write_port(core, 0x60u, 3u);
     expect_port(core, 0xeeu, 0xffu);
     write_port(core, 0xeeu, 0u);
     expect_port(core, 0x92u, 0u);
-    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
+    lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
     write_port(core, 0x64u, 0xd1u);
     write_port(core, 0x60u, 1u);
-    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
+    lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
 
     write_indexed(core, 0xecu, 0xedu, 0x14u, 0x80u);
     lib_test_assert(x86_core_machine_bus_read(core, 0xeeu, &value) == LIB_STATUS_UNSUPPORTED);
@@ -313,7 +313,7 @@ static void expect_input(x86_core_machine *core, lib_u32 address, lib_u8 expecte
     lib_test_assert(actual == expected);
 }
 
-static void test_input(x86_core_machine *core, nxvm_board_state *board,
+static void test_input(x86_core_machine *core, nxvm_hardware_board_base_state *board,
     myob300_board *profile)
 {
     const lib_u8 keyboard_vector[] = {0x00u, 0x03u, 0u, 0u};
@@ -361,7 +361,7 @@ static void test_input(x86_core_machine *core, nxvm_board_state *board,
     write_port(core, 0xfbu, 0u);
     write_indexed(core, 0xecu, 0xedu, 0x13u, 0x81u);
     expect_port(core, 0xedu, 0x85u);
-    lib_test_assert(nxvm_board_keyboard_receive_native_byte(board, 0x1cu) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_hardware_board_base_keyboard_receive_native_byte(board, 0x1cu) == LIB_STATUS_OK);
     expect_input(core, 0x500u, 0x1cu);
     expect_port(core, 0xedu, 0x05u);
 
@@ -370,7 +370,7 @@ static void test_input(x86_core_machine *core, nxvm_board_state *board,
     lib_u64 alt_make_ticks, alt_break_ticks;
     write_port(core, 0x64u, 0x60u);
     write_port(core, 0x60u, 0x43u);
-    lib_test_assert(nxvm_board_keyboard_receive_native_bytes(board, alt_tap,
+    lib_test_assert(nxvm_hardware_board_base_keyboard_receive_native_bytes(board, alt_tap,
         sizeof(alt_tap)) == LIB_STATUS_OK);
     expect_input(core, 0x500u, 0x38u);
     lib_test_assert(x86_core_machine_get_elapsed_ticks(core, &alt_make_ticks) == LIB_STATUS_OK);
@@ -381,7 +381,7 @@ static void test_input(x86_core_machine *core, nxvm_board_state *board,
     write_port(core, 0x64u, 0xd4u);
     write_port(core, 0x60u, 0xf4u);
     expect_input(core, 0x501u, 0xfau);
-    lib_test_assert(nxvm_board_mouse_receive_relative(board, 5, 3, 1u) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_hardware_board_base_mouse_receive_relative(board, 5, 3, 1u) == LIB_STATUS_OK);
     expect_input(core, 0x501u, 0x09u);
     expect_input(core, 0x501u, 0x05u);
     expect_input(core, 0x501u, 0x03u);
@@ -865,8 +865,8 @@ int main(void)
         0x3cu, 0x5au, 0x75u, 0x0cu, 0xb8u, 0x00u, 0x90u, 0x8eu, 0xd8u,
         0xc6u, 0x06u, 0x45u, 0x23u, 0x7eu, 0x0fu, 0x07u, 0xf4u
     };
-    nxvm_board_plan *plan = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_plan *plan = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     x86_core_machine *core = LIB_NULL;
     x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_DEFAULT;
     myob300_board_setup setup = {
@@ -899,11 +899,11 @@ int main(void)
     image[0x800100u] = 0xb8u;
     image[0x800101u] = 0x34u;
     image[0x800102u] = 0x12u;
-    lib_test_assert(nxvm_board_plan_create(&myob300_board_configuration, &plan) == LIB_STATUS_OK);
-    lib_test_assert(nxvm_board_plan_set_topology(plan, &myob300_board_topology) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_hardware_board_base_plan_create(&myob300_board_configuration, &plan) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_hardware_board_base_plan_set_topology(plan, &myob300_board_topology) == LIB_STATUS_OK);
     lib_test_assert(myob300_board_configure(&setup, plan) == LIB_STATUS_OK);
-    lib_test_assert(nxvm_board_create_from_plan(plan, &core, &board) == LIB_STATUS_OK);
-    nxvm_board_plan_destroy(plan);
+    lib_test_assert(nxvm_hardware_board_base_create_from_plan(plan, &core, &board) == LIB_STATUS_OK);
+    nxvm_hardware_board_base_plan_destroy(plan);
     lib_test_assert(x86_core_machine_get_cpu_profile(core, &profile) == LIB_STATUS_OK &&
         profile == X86_CORE_CPU_PROFILE_AM386SXLV);
     lib_test_assert(x86_core_machine_get_memory_bytes(core, &memory) == LIB_STATUS_OK &&

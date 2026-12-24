@@ -9,8 +9,8 @@ file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board_stat
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" scheduler_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_scheduler)
 string(APPEND scheduler_source "\n${shared_scheduler}")
-if(machine_header MATCHES "t_vadp[ \t]+\\*?[ \t]*shared_vadp;" OR
-    NOT board_header MATCHES "t_vadp[ \t]+\\*shared_vadp;" OR
+if(machine_header MATCHES "nxvm_hardware_board_base_vadp[ \t]+\\*?[ \t]*shared_vadp;" OR
+    NOT board_header MATCHES "nxvm_hardware_board_base_vadp[ \t]+\\*shared_vadp;" OR
     scheduler_source MATCHES "board->shared_vadp")
     message(FATAL_ERROR "VADP instance must have one board owner")
 endif()
@@ -21,7 +21,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/machine_interface.h" 
 foreach(operation IN ITEMS capture_display_snapshot observe_display_snapshot configure_display)
     foreach(source IN ITEMS core_display_source core_header)
         if(NOT "${${source}}" MATCHES
-            "nxvm_board_${operation}\\(const nxvm_board_state \\*board,|nxvm_board_${operation}\\(nxvm_board_state \\*board,")
+            "nxvm_hardware_board_base_${operation}\\(const nxvm_hardware_board_base_state \\*board,|nxvm_hardware_board_base_${operation}\\(nxvm_hardware_board_base_state \\*board,")
             message(FATAL_ERROR "Display operation must receive the actual board: ${operation}")
         endif()
     endforeach()
@@ -33,8 +33,8 @@ if(core_display_source MATCHES "app-nxvm/devices/machine\\.h|->board|x86_core_ma
     machine_header MATCHES "x86_core_machine_configuration_is_open\\(")
     message(FATAL_ERROR "Display must use sole public Core guards without private-state recovery")
 endif()
-if(NOT core_plan_source MATCHES "nxvm_board_configure_display\\(board," OR
-    NOT core_plan_source MATCHES "nxvm_board_plan_apply_topology\\(machine, board, plan\\)" OR
+if(NOT core_plan_source MATCHES "nxvm_hardware_board_base_configure_display\\(board," OR
+    NOT core_plan_source MATCHES "nxvm_hardware_board_base_plan_apply_topology\\(machine, board, plan\\)" OR
     core_plan_source MATCHES "->board")
     message(FATAL_ERROR "Topology must consume the constructed board rather than recover private state")
 endif()
@@ -63,8 +63,8 @@ file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/pc_at_profile.c"
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/lifecycle.c" lifecycle_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/display.c" display_source)
 
-foreach(required IN ITEMS "nxvm_board_display_config"
-    "nxvm_board_configure_display" "nxvm_board_display_ports_are_vadp"
+foreach(required IN ITEMS "nxvm_hardware_board_base_display_config"
+    "nxvm_hardware_board_base_configure_display" "nxvm_hardware_board_base_display_ports_are_vadp"
     "x86_video_configure_text_timing"
     "x86_video_configure_ega_sequencer"
     "x86_video_configure_ega_controllers")
@@ -75,12 +75,12 @@ foreach(required IN ITEMS "nxvm_board_display_config"
     endif()
 endforeach()
 
-string(FIND "${profile_source}" "topology.display = (nxvm_board_display_config)" position)
+string(FIND "${profile_source}" "topology.display = (nxvm_hardware_board_base_display_config)" position)
 if(position EQUAL -1)
     message(FATAL_ERROR "profile resolver does not publish display configuration in the Core plan")
 endif()
 string(FIND "${core_source}" "topology->display_present" display_present_position)
-string(FIND "${core_source}" "nxvm_board_configure_display(" configure_display_position)
+string(FIND "${core_source}" "nxvm_hardware_board_base_configure_display(" configure_display_position)
 if(display_present_position EQUAL -1 OR configure_display_position EQUAL -1)
     message(FATAL_ERROR "Core does not materialize the display plan")
 endif()

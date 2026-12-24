@@ -99,15 +99,15 @@ static lib_bool mypc110_test_es488_dma(void)
         {0x22cu, 0xd1u}, {0x22cu, 0x40u}, {0x22cu, 156u},
         {0x22cu, 0x14u}, {0x22cu, 1u}, {0x22cu, 0u}};
     x86_core_machine *core = LIB_NULL;
-    nxvm_board_dma_bus *dma = LIB_NULL;
-    nxvm_board_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
+    nxvm_hardware_board_base_dma_bus *dma = LIB_NULL;
+    nxvm_hardware_board_base_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
     mypc110_es488 device = {0};
     lib_bool result = LIB_FALSE;
     lib_u32 value = 0u;
     if (x86_core_machine_neutral_create(&config, &core) != LIB_STATUS_OK ||
-        nxvm_board_dma_initialize(&dma, core, 2u, LIB_TRUE) != LIB_STATUS_OK ||
-        nxvm_board_pic_initialize(&master, &slave, core,
-            NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_dma_initialize(&dma, core, 2u, LIB_TRUE) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_pic_initialize(&master, &slave, core,
+            NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
         mypc110_es488_initialize(&device, core, dma, master, slave) != LIB_STATUS_OK ||
         mypc110_es488_install_routes(core, &device) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(core) != LIB_STATUS_OK ||
@@ -118,22 +118,22 @@ static lib_bool mypc110_test_es488_dma(void)
         if (x86_core_machine_bus_write(core, program[i][0], program[i][1]) != LIB_STATUS_OK)
             goto done;
     mypc110_es488_advance(&device, device.next_tick);
-    nxvm_board_dma_advance_transaction(dma, core, 16u);
+    nxvm_hardware_board_base_dma_advance_transaction(dma, core, 16u);
     if (x86_core_machine_bus_write(core, 0x22cu, 0xd0u) != LIB_STATUS_OK)
         goto done;
     mypc110_es488_advance(&device, device.next_tick);
-    if (nxvm_board_dma_has_pending_request(dma) || device.sample_count != 1u ||
+    if (nxvm_hardware_board_base_dma_has_pending_request(dma) || device.sample_count != 1u ||
         x86_core_machine_bus_write(core, 0x22cu, 0xd3u) != LIB_STATUS_OK) goto done;
     device.next_tick = 1u; /* A paused deadline is not a resume-time backlog. */
     if (x86_core_machine_bus_write(core, 0x22cu, 0xd4u) != LIB_STATUS_OK) goto done;
     if (device.next_tick != device.period_ticks) goto done;
     mypc110_es488_advance(&device, device.next_tick);
-    nxvm_board_dma_advance_transaction(dma, core, 16u);
+    nxvm_hardware_board_base_dma_advance_transaction(dma, core, 16u);
     if (device.sample_count != 2u || device.samples[0] != bytes[0] ||
         device.samples[1] != 0x80u || device.playing ||
-        !nxvm_board_pic_irq_source_is_asserted(device.irq) ||
+        !nxvm_hardware_board_base_pic_irq_source_is_asserted(device.irq) ||
         x86_core_machine_bus_read(core, 0x22eu, &value) != LIB_STATUS_OK ||
-        nxvm_board_pic_irq_source_is_asserted(device.irq)) goto done;
+        nxvm_hardware_board_base_pic_irq_source_is_asserted(device.irq)) goto done;
     {
         static const lib_u16 automatic[][2] = {
             {0x0cu, 0u}, {0x02u, 0x00u}, {0x02u, 0x10u},
@@ -141,31 +141,31 @@ static lib_bool mypc110_test_es488_dma(void)
             {0x0bu, 0x59u}, {0x0au, 0x01u}, {0xd6u, 0xc0u}, {0xd4u, 0u},
             {0x22cu, 0xd1u}, {0x22cu, 0x40u}, {0x22cu, 156u},
             {0x22cu, 0x48u}, {0x22cu, 1u}, {0x22cu, 0u}, {0x22cu, 0x1cu}};
-        nxvm_board_dma_reset(dma);
+        nxvm_hardware_board_base_dma_reset(dma);
         mypc110_es488_reset(&device);
         for (lib_size i = 0u; i < sizeof(automatic) / sizeof(automatic[0]); ++i)
             if (x86_core_machine_bus_write(core, automatic[i][0], automatic[i][1]) !=
                 LIB_STATUS_OK) goto done;
         for (lib_u8 i = 0u; i < 6u; ++i) {
             mypc110_es488_advance(&device, device.next_tick);
-            nxvm_board_dma_advance_transaction(dma, core, 16u);
+            nxvm_hardware_board_base_dma_advance_transaction(dma, core, 16u);
             if (device.sample_count != i + 1u || device.samples[i] != bytes[i % 2u])
                 goto done;
             if (i == 4u && x86_core_machine_bus_write(core, 0x22cu, 0xdau) != LIB_STATUS_OK)
                 goto done;
             if ((i & 1u) != 0u) {
-                if (!nxvm_board_pic_irq_source_is_asserted(device.irq) ||
+                if (!nxvm_hardware_board_base_pic_irq_source_is_asserted(device.irq) ||
                     (i < 5u && (!device.playing || device.remaining != 2u)) ||
                     (i == 5u && device.playing) ||
                     x86_core_machine_bus_read(core, 0x22eu, &value) != LIB_STATUS_OK ||
-                    nxvm_board_pic_irq_source_is_asserted(device.irq)) goto done;
+                    nxvm_hardware_board_base_pic_irq_source_is_asserted(device.irq)) goto done;
             }
         }
     }
     result = LIB_TRUE;
 done:
-    nxvm_board_dma_finalize(dma);
-    nxvm_board_pic_finalize(master, slave);
+    nxvm_hardware_board_base_dma_finalize(dma);
+    nxvm_hardware_board_base_pic_finalize(master, slave);
     x86_core_machine_destroy(core);
     return result;
 }
@@ -578,7 +578,7 @@ int main(int argc, char **argv)
     if (mypc110_machine_construction_create(&config, &assets, &construction) != LIB_STATUS_OK)
         failed = 1;
     else if (construction.topology.planar_parity.refresh_status_source !=
-            NXVM_BOARD_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE ||
+            NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE ||
         construction.topology.planar_parity.memory_bytes != 0u ||
         construction.core_config.kbc_command_response_ticks != MYPC110_KBC_COMMAND_RESPONSE_TICKS ||
         construction.core_config.kbc_command_response_status_polls != 0u ||

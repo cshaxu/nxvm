@@ -13,9 +13,9 @@ typedef struct mypc110_inking_point {
 /* L2 bounded receiver: consecutive motion samples coalesce, while pen
  * transitions stay ordered until the guest acknowledges the packet. */
 typedef struct mypc110_inking {
-    nxvm_board_pic_irq_source *irq;
-    nxvm_board_pic_bus *pic_master;
-    nxvm_board_pic_bus *pic_slave;
+    nxvm_hardware_board_base_pic_irq_source *irq;
+    nxvm_hardware_board_base_pic_bus *pic_master;
+    nxvm_hardware_board_base_pic_bus *pic_slave;
     x86_vl82c420 *configuration;
     lib_u16 base;
     lib_u8 control;

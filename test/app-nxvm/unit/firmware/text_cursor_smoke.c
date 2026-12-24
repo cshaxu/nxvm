@@ -57,7 +57,7 @@ static lib_bool default_firmware_initializes_text_cursor(nxvm_machine_runtime_in
                 LIB_STATUS_OK || run.reason == X86_CORE_MACHINE_STOP_FAULT) {
             return LIB_FALSE;
         }
-        captured = nxvm_board_capture_display_snapshot(machine_view.board, &snapshot);
+        captured = nxvm_hardware_board_base_capture_display_snapshot(machine_view.board, &snapshot);
         /* A mode setter programs multiple registers before its frame is ready. */
         if (captured == LIB_STATUS_UNSUPPORTED) continue;
         if (captured != LIB_STATUS_OK) return LIB_FALSE;
@@ -181,7 +181,7 @@ static lib_bool default_firmware_initializes_video_modes(nxvm_machine_runtime_in
                     LIB_STATUS_OK ||
                 x86_core_machine_memory_write(core, 0xb8000u + 24u * 160u, first, sizeof(first)) !=
                     LIB_STATUS_OK || !default_firmware_text_bda(core) ||
-                nxvm_board_capture_display_snapshot(machine_view.board, &snapshot) != LIB_STATUS_OK ||
+                nxvm_hardware_board_base_capture_display_snapshot(machine_view.board, &snapshot) != LIB_STATUS_OK ||
                 snapshot.kind != X86_VIDEO_KIND_TEXT || snapshot.columns != 80u ||
                 snapshot.rows != 25u || !default_firmware_text_geometry(&snapshot) ||
                 snapshot.characters[0] != 'A' ||
@@ -206,7 +206,7 @@ static lib_bool default_firmware_initializes_video_modes(nxvm_machine_runtime_in
         if (x86_core_machine_memory_write(core, 0xa0000u, &(lib_u8){0x80u}, 1u) !=
                 LIB_STATUS_OK || x86_core_machine_memory_write(core,
                 0xa0000u + modes[index].width / 8u, &(lib_u8){0x40u}, 1u) != LIB_STATUS_OK ||
-            nxvm_board_capture_display_snapshot(machine_view.board, &snapshot) != LIB_STATUS_OK ||
+            nxvm_hardware_board_base_capture_display_snapshot(machine_view.board, &snapshot) != LIB_STATUS_OK ||
             snapshot.kind != modes[index].kind || snapshot.pixel_width != modes[index].width ||
             snapshot.pixel_height != modes[index].height || snapshot.pixels[0] != 15u ||
             snapshot.pixels[modes[index].width + 1u] != 15u ||

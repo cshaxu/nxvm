@@ -348,7 +348,7 @@ void mypc110_firmware_system_management_active(void *context, lib_bool active)
  * shutdown is later observed.  The admitted BIOS's first reset is the normal
  * 8042 FEh command; this binding makes no contrary firmware claim. */
 static void mypc110_firmware_profile_reset(void *context,
-    nxvm_board_reset_phase phase)
+    nxvm_hardware_board_base_reset_phase phase)
 {
     (void)context;
     (void)phase;
@@ -387,12 +387,12 @@ static void mypc110_firmware_profile_finalize(void *context)
 }
 
 lib_status mypc110_firmware_profile_create(
-    const nxvm_board_profile_services *services, void *context,
-    nxvm_board_profile_binding *out_binding)
+    const nxvm_hardware_board_base_profile_services *services, void *context,
+    nxvm_hardware_board_base_profile_binding *out_binding)
 {
     if (services == LIB_NULL || services->core == LIB_NULL || context == LIB_NULL ||
         out_binding == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_binding = (nxvm_board_profile_binding) {
+    *out_binding = (nxvm_hardware_board_base_profile_binding) {
         .context = context,
         .reset = mypc110_firmware_profile_reset,
         .refresh_nmi = mypc110_firmware_profile_refresh_nmi,

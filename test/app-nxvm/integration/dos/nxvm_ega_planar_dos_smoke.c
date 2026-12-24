@@ -173,7 +173,7 @@ static lib_i32 vm_ega_dos_run_until(nxvm_machine_runtime_instance *session, lib_
 
         if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
             result.reason == X86_CORE_MACHINE_STOP_FAULT) return 0;
-        capture_status = nxvm_board_capture_display_snapshot(view.board, &snapshot);
+        capture_status = nxvm_hardware_board_base_capture_display_snapshot(view.board, &snapshot);
         if (capture_status != LIB_STATUS_OK && capture_status != LIB_STATUS_UNSUPPORTED)
             return 0;
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {

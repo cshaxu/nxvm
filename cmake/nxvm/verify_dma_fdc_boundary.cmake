@@ -10,7 +10,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/machine_routes.c" cor
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board.c" board_source)
 
 foreach(forbidden IN ITEMS "dma_primary" "dma_secondary" "dma_latch"
-    "nxvm_board_dma_set_drq" "core_machine_memory_")
+    "nxvm_hardware_board_base_dma_set_drq" "core_machine_memory_")
     string(FIND "${fdc_header}" "${forbidden}" header_position)
     string(FIND "${fdc_source}" "${forbidden}" source_position)
     if(NOT header_position EQUAL -1 OR NOT source_position EQUAL -1)
@@ -18,11 +18,11 @@ foreach(forbidden IN ITEMS "dma_primary" "dma_secondary" "dma_latch"
     endif()
 endforeach()
 
-string(FIND "${fdc_header}" "nxvm_board_dma_request_binding" binding_position)
+string(FIND "${fdc_header}" "nxvm_hardware_board_base_dma_request_binding" binding_position)
 string(FIND "${fdc_source}" "fdc->connect.dma_request_assert" assert_position)
-string(FIND "${board_source}" "nxvm_board_configure_dma" composition_position)
-string(FIND "${board_source}" "nxvm_board_dma_bind_channel" binding_owner_position)
-string(FIND "${devices_source}" "nxvm_board_dma_bind_channel" vm_binding_position)
+string(FIND "${board_source}" "nxvm_hardware_board_base_configure_dma" composition_position)
+string(FIND "${board_source}" "nxvm_hardware_board_base_dma_bind_channel" binding_owner_position)
+string(FIND "${devices_source}" "nxvm_hardware_board_base_dma_bind_channel" vm_binding_position)
 string(FIND "${dma_source}" "x86_core_machine_dma_memory_cycle" cycle_position)
 string(FIND "${core_memory_source}" "x86_core_machine_memory_write_physical" write_position)
 string(FIND "${core_memory_source}" "x86_core_machine_memory_read_physical" read_position)

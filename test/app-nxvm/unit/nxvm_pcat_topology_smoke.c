@@ -11,14 +11,14 @@
 #include "../support/rom/session_assets_interface.h"
 
 static lib_i32 pcat_topology_registry_matches_profile(
-    const nxvm_board_pc_at_descriptor *profile)
+    const nxvm_hardware_board_base_pc_at_descriptor *profile)
 {
     nxvm_machine_runtime_instance *session = LIB_NULL;
-    const nxvm_board_at_route *pit_route;
-    const nxvm_board_at_route *keyboard_route;
-    const nxvm_board_at_route *aux_route;
-    const nxvm_board_at_route *cmos_route;
-    const nxvm_board_at_route *fdc_route;
+    const nxvm_hardware_board_at_route *pit_route;
+    const nxvm_hardware_board_at_route *keyboard_route;
+    const nxvm_hardware_board_at_route *aux_route;
+    const nxvm_hardware_board_at_route *cmos_route;
+    const nxvm_hardware_board_at_route *fdc_route;
     test_board_composition_observation board;
     lib_size index;
     lib_i32 failed = 0;
@@ -31,23 +31,23 @@ static lib_i32 pcat_topology_registry_matches_profile(
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     board = test_board_capture_composition(view.board);
     for (index = 0u; index < profile->port_leaf_count; ++index) {
-        const nxvm_board_at_port_leaf *leaf =
+        const nxvm_hardware_board_at_port_leaf *leaf =
             &profile->port_leaves[index];
 
         failed |= test_nxvm_port_accepts_read(view.core, leaf->port) != leaf->read ||
             test_nxvm_port_accepts_write(view.core, leaf->port) != leaf->write;
     }
     failed |= x86_core_machine_reset(view.core) != LIB_STATUS_OK;
-    pit_route = nxvm_board_at_route_find(profile->routes, profile->route_count,
-        NXVM_BOARD_AT_ROUTE_PIT_IRQ0);
-    keyboard_route = nxvm_board_at_route_find(profile->routes, profile->route_count,
-        NXVM_BOARD_AT_ROUTE_KBC_KEYBOARD_IRQ1);
-    aux_route = nxvm_board_at_route_find(profile->routes, profile->route_count,
-        NXVM_BOARD_AT_ROUTE_KBC_AUX_IRQ12);
-    cmos_route = nxvm_board_at_route_find(profile->routes, profile->route_count,
-        NXVM_BOARD_AT_ROUTE_CMOS_IRQ8);
-    fdc_route = nxvm_board_at_route_find(profile->routes, profile->route_count,
-        NXVM_BOARD_AT_ROUTE_FDC_IRQ6_DMA2);
+    pit_route = nxvm_hardware_board_at_route_find(profile->routes, profile->route_count,
+        NXVM_HARDWARE_BOARD_AT_ROUTE_PIT_IRQ0);
+    keyboard_route = nxvm_hardware_board_at_route_find(profile->routes, profile->route_count,
+        NXVM_HARDWARE_BOARD_AT_ROUTE_KBC_KEYBOARD_IRQ1);
+    aux_route = nxvm_hardware_board_at_route_find(profile->routes, profile->route_count,
+        NXVM_HARDWARE_BOARD_AT_ROUTE_KBC_AUX_IRQ12);
+    cmos_route = nxvm_hardware_board_at_route_find(profile->routes, profile->route_count,
+        NXVM_HARDWARE_BOARD_AT_ROUTE_CMOS_IRQ8);
+    fdc_route = nxvm_hardware_board_at_route_find(profile->routes, profile->route_count,
+        NXVM_HARDWARE_BOARD_AT_ROUTE_FDC_IRQ6_DMA2);
     failed |= pit_route == LIB_NULL || keyboard_route == LIB_NULL || aux_route == LIB_NULL ||
         cmos_route == LIB_NULL || fdc_route == LIB_NULL ||
         !test_board_pic_source_matches(view.board, TEST_BOARD_PIT_IRQ0, pit_route->irq) ||
@@ -79,25 +79,25 @@ static lib_i32 pcat_topology_registry_matches_profile(
 }
 
 static lib_i32 pcat_topology_routes_are_explicit(
-    const nxvm_board_pc_at_descriptor *profile)
+    const nxvm_hardware_board_base_pc_at_descriptor *profile)
 {
-    static const nxvm_board_at_route expected[] = {
-        { NXVM_BOARD_AT_ROUTE_PIT_IRQ0, 0u,
-            NXVM_BOARD_AT_NO_DMA_CHANNEL },
-        { NXVM_BOARD_AT_ROUTE_KBC_KEYBOARD_IRQ1, 1u,
-            NXVM_BOARD_AT_NO_DMA_CHANNEL },
-        { NXVM_BOARD_AT_ROUTE_KBC_AUX_IRQ12, 12u,
-            NXVM_BOARD_AT_NO_DMA_CHANNEL },
-        { NXVM_BOARD_AT_ROUTE_CMOS_IRQ8, 8u,
-            NXVM_BOARD_AT_NO_DMA_CHANNEL },
-        { NXVM_BOARD_AT_ROUTE_FDC_IRQ6_DMA2, 6u, 2u }
+    static const nxvm_hardware_board_at_route expected[] = {
+        { NXVM_HARDWARE_BOARD_AT_ROUTE_PIT_IRQ0, 0u,
+            NXVM_HARDWARE_BOARD_AT_NO_DMA_CHANNEL },
+        { NXVM_HARDWARE_BOARD_AT_ROUTE_KBC_KEYBOARD_IRQ1, 1u,
+            NXVM_HARDWARE_BOARD_AT_NO_DMA_CHANNEL },
+        { NXVM_HARDWARE_BOARD_AT_ROUTE_KBC_AUX_IRQ12, 12u,
+            NXVM_HARDWARE_BOARD_AT_NO_DMA_CHANNEL },
+        { NXVM_HARDWARE_BOARD_AT_ROUTE_CMOS_IRQ8, 8u,
+            NXVM_HARDWARE_BOARD_AT_NO_DMA_CHANNEL },
+        { NXVM_HARDWARE_BOARD_AT_ROUTE_FDC_IRQ6_DMA2, 6u, 2u }
     };
     lib_size index;
 
     if (profile->route_count != sizeof(expected) / sizeof(expected[0])) return 1;
     for (index = 0u; index < profile->route_count; ++index) {
-        const nxvm_board_at_route *route =
-            nxvm_board_at_route_find(profile->routes, profile->route_count, expected[index].source);
+        const nxvm_hardware_board_at_route *route =
+            nxvm_hardware_board_at_route_find(profile->routes, profile->route_count, expected[index].source);
 
         if (route == LIB_NULL || lib_memory_compare(route, &expected[index],
                 sizeof(*route)) != 0) return 1;
@@ -106,10 +106,10 @@ static lib_i32 pcat_topology_routes_are_explicit(
 }
 
 static lib_i32 pcat_topology_rejects_before_registration(
-    const nxvm_board_pc_at_descriptor *source)
+    const nxvm_hardware_board_base_pc_at_descriptor *source)
 {
-    nxvm_board_pc_at_descriptor invalid = *source;
-    nxvm_board_at_port_leaf leaves[96];
+    nxvm_hardware_board_base_pc_at_descriptor invalid = *source;
+    nxvm_hardware_board_at_port_leaf leaves[96];
 
     if (source->port_leaf_count > sizeof(leaves) / sizeof(leaves[0])) return 1;
     lib_memory_copy(leaves, source->port_leaves,
@@ -118,15 +118,15 @@ static lib_i32 pcat_topology_rejects_before_registration(
     invalid.port_leaves = leaves;
     /* Profile now owns construction validation; Machine accepts only a
      * frozen plan and cannot be fed a second descriptor route. */
-    return nxvm_board_pc_at_descriptor_is_valid(&invalid) ? 1 : 0;
+    return nxvm_hardware_board_base_pc_at_descriptor_is_valid(&invalid) ? 1 : 0;
 }
 
 lib_i32 main(void)
 {
-    const nxvm_board_pc_at_descriptor *profile =
+    const nxvm_hardware_board_base_pc_at_descriptor *profile =
         vm_profile_default_pc_at_descriptor_get();
 
-    if (profile == LIB_NULL || !nxvm_board_pc_at_descriptor_is_valid(profile) ||
+    if (profile == LIB_NULL || !nxvm_hardware_board_base_pc_at_descriptor_is_valid(profile) ||
         pcat_topology_registry_matches_profile(profile) != 0 ||
         pcat_topology_routes_are_explicit(profile) != 0 ||
         pcat_topology_rejects_before_registration(profile) != 0) {

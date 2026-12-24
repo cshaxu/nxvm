@@ -9,7 +9,7 @@
 #include "../support/rom/session_assets_interface.h"
 
 static lib_bool sessions_are_isolated(x86_core_machine *first, x86_core_machine *second,
-    nxvm_board_state *first_board, nxvm_board_state *second_board)
+    nxvm_hardware_board_base_state *first_board, nxvm_hardware_board_base_state *second_board)
 {
     const lib_u8 values[] = { 0x11u, 0x22u };
     x86_core_machine *machines[] = { first, second };

@@ -9,7 +9,7 @@
 #include "../support/rom/session_assets_interface.h"
 #include "lib/storage/file_interface.h"
 
-static lib_bool fdc_command(nxvm_board_state *board, x86_core_machine *machine,
+static lib_bool fdc_command(nxvm_hardware_board_base_state *board, x86_core_machine *machine,
     const lib_u8 *bytes, lib_size count)
 {
     lib_size index;
@@ -20,7 +20,7 @@ static lib_bool fdc_command(nxvm_board_state *board, x86_core_machine *machine,
         test_board_fdc_advance_ticks(board, 1u);
 }
 
-static lib_bool fdc_read_result(nxvm_board_state *board, x86_core_machine *machine, lib_u8 *result,
+static lib_bool fdc_read_result(nxvm_hardware_board_base_state *board, x86_core_machine *machine, lib_u8 *result,
     lib_size count)
 {
     lib_size index;

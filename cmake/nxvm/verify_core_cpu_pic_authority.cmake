@@ -40,8 +40,8 @@ foreach(token IN ITEMS
     endif()
 endforeach()
 foreach(token IN ITEMS
-    "nxvm_board_pic_scan_interrupt(board->shared_pic_master,"
-    "nxvm_board_pic_get_interrupt(board->shared_pic_master,"
+    "nxvm_hardware_board_base_pic_scan_interrupt(board->shared_pic_master,"
+    "nxvm_hardware_board_base_pic_get_interrupt(board->shared_pic_master,"
     "board->shared_pic_slave)")
     string(FIND "${board_source}" "${token}" position)
     if(position EQUAL -1)
@@ -51,7 +51,7 @@ endforeach()
 foreach(cpu_file cpu.c cpu.h cpu_interface.h cpu_instructions.c cpu_instructions.h
         cpu_timing.c cpu_timing.h cpu_timing_model.c cpu_trace.h)
     file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/cpu/${cpu_file}" contents)
-    if(contents MATCHES "core_machine_pic_|nxvm_board_pic_|shared_pic_|bind_pic|pic8259/")
+    if(contents MATCHES "core_machine_pic_|nxvm_hardware_board_base_pic_|shared_pic_|bind_pic|pic8259/")
         message(FATAL_ERROR "CPU retains a concrete PIC dependency: ${cpu_file}")
     endif()
     foreach(forbidden_dependency IN ITEMS t_ram t_port core_machine_transaction

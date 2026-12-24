@@ -13,9 +13,9 @@ typedef struct mypc110_es488 {
     lib_u8 response_count;
     lib_u8 response_index;
     x86_core_machine *core;
-    nxvm_board_dma_bus *dma;
-    nxvm_board_dma_request_binding dma_binding;
-    nxvm_board_pic_irq_source *irq;
+    nxvm_hardware_board_base_dma_bus *dma;
+    nxvm_hardware_board_base_dma_request_binding dma_binding;
+    nxvm_hardware_board_base_pic_irq_source *irq;
     lib_u64 reset_epoch;
     lib_u64 next_tick;
     lib_u32 period_ticks;
@@ -37,8 +37,8 @@ typedef struct mypc110_es488 {
 } mypc110_es488;
 
 lib_status mypc110_es488_initialize(mypc110_es488 *device,
-    x86_core_machine *core, nxvm_board_dma_bus *dma,
-    nxvm_board_pic_bus *master, nxvm_board_pic_bus *slave);
+    x86_core_machine *core, nxvm_hardware_board_base_dma_bus *dma,
+    nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave);
 void mypc110_es488_reset(mypc110_es488 *device);
 lib_bool mypc110_es488_next_deadline(mypc110_es488 *device, lib_u64 *out_tick);
 void mypc110_es488_advance(mypc110_es488 *device, lib_u64 tick);

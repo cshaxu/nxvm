@@ -276,7 +276,7 @@ static lib_i32 vm_mouse_dos_run_until(nxvm_machine_runtime_instance *session, li
 
         if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
             result.reason == X86_CORE_MACHINE_STOP_FAULT) return 0;
-        capture_status = nxvm_board_capture_display_snapshot(view.board, &snapshot);
+        capture_status = nxvm_hardware_board_base_capture_display_snapshot(view.board, &snapshot);
         if (capture_status != LIB_STATUS_OK && capture_status != LIB_STATUS_UNSUPPORTED) return 0;
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
@@ -366,7 +366,7 @@ lib_i32 main(lib_i32 argc, char **argv)
             LIB_STATUS_OK) goto done;
     }
     if (!vm_mouse_dos_run_until_packet(session, bytes_address, expected) ||
-        nxvm_board_capture_display_snapshot(view.board, &snapshot) !=
+        nxvm_hardware_board_base_capture_display_snapshot(view.board, &snapshot) !=
             LIB_STATUS_OK || snapshot.kind != X86_VIDEO_KIND_TEXT ||
         snapshot.characters[VM_MOUSE_DOS_MARKER_CELL] == 'O') goto done;
     stage = 6;
@@ -374,7 +374,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (!passed && session != LIB_NULL) {
         x86_video_snapshot snapshot;
 
-        if (nxvm_board_capture_display_snapshot(view.board,
+        if (nxvm_hardware_board_base_capture_display_snapshot(view.board,
                 &snapshot) == LIB_STATUS_OK &&
             snapshot.kind == X86_VIDEO_KIND_TEXT) {
             fprintf(stderr, "NXVM:MOUSE-DRIVER:MARKER=%02X\n",

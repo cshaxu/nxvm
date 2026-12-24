@@ -45,7 +45,7 @@ void mypc110_firmware_system_management_active(void *context, lib_bool active);
  * while the binding is live; a qualified edge requests retained CPU RESET. */
 lib_status mypc110_firmware_set_resume_button(mypc110_firmware *firmware,
     lib_bool asserted);
-lib_status mypc110_firmware_profile_create(const nxvm_board_profile_services *services,
-    void *context, nxvm_board_profile_binding *out_binding);
+lib_status mypc110_firmware_profile_create(const nxvm_hardware_board_base_profile_services *services,
+    void *context, nxvm_hardware_board_base_profile_binding *out_binding);
 
 #endif

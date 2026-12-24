@@ -36,18 +36,18 @@ foreach(source_text IN ITEMS "${fdc_source}" "${fdc_header}" "${core_fixture}")
     endif()
 endforeach()
 
-foreach(required IN ITEMS "nxvm_board_configure_fdc"
-    "nxvm_board_configure_dma" "CORE-FDC-MEDIA:OK")
+foreach(required IN ITEMS "nxvm_hardware_board_base_configure_fdc"
+    "nxvm_hardware_board_base_configure_dma" "CORE-FDC-MEDIA:OK")
     string(FIND "${core_fixture}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "Core FDC fixture is incomplete: ${required}")
     endif()
 endforeach()
 
-foreach(required IN ITEMS "x86_fdc_create" "x86_fdc_destroy" "nxvm_board_media_query"
-    "nxvm_board_media_read_bytes" "nxvm_board_media_write_bytes"
-    "nxvm_board_media_format_sectors" "fdc->connect.dma_request_assert"
-    "nxvm_board_pic_irq_source_assert")
+foreach(required IN ITEMS "x86_fdc_create" "x86_fdc_destroy" "nxvm_hardware_board_base_media_query"
+    "nxvm_hardware_board_base_media_read_bytes" "nxvm_hardware_board_base_media_write_bytes"
+    "nxvm_hardware_board_base_media_format_sectors" "fdc->connect.dma_request_assert"
+    "nxvm_hardware_board_base_pic_irq_source_assert")
     string(FIND "${fdc_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "FDC state-machine contract is incomplete: ${required}")
@@ -65,8 +65,8 @@ string(FIND "${fdc_source}" "x86_core_machine_install_port_routes" position)
 if(position EQUAL -1)
     message(FATAL_ERROR "FDC must publish one Core-owned port route batch")
 endif()
-string(FIND "${board_source}" "lib_status nxvm_board_configure_fdc(" fdc_start)
-string(FIND "${board_source}" "lib_status nxvm_board_configure_hdc(" fdc_end)
+string(FIND "${board_source}" "lib_status nxvm_hardware_board_base_configure_fdc(" fdc_start)
+string(FIND "${board_source}" "lib_status nxvm_hardware_board_base_configure_hdc(" fdc_end)
 if(fdc_start LESS 0 OR fdc_end LESS fdc_start)
     message(FATAL_ERROR "FDC board construction range is missing")
 endif()
@@ -118,7 +118,7 @@ foreach(path IN LISTS app_sources)
         message(FATAL_ERROR "NXVM crosses the opaque FDC boundary: ${path}")
     endif()
 endforeach()
-string(FIND "${board_deadline_source}" "nxvm_board_fdc_next_due_tick" position)
+string(FIND "${board_deadline_source}" "nxvm_hardware_board_base_fdc_next_due_tick" position)
 if(position EQUAL -1)
     message(FATAL_ERROR "Board deadline observation must consume the FDC chip contract")
 endif()

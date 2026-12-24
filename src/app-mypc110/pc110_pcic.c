@@ -104,16 +104,16 @@ static lib_status mypc110_pcic_memory_write(void *owner, lib_u32 physical,
 }
 
 static lib_status mypc110_pcic_drive_irq(mypc110_pcic *pcic,
-    nxvm_board_pic_irq_source **source, lib_u8 *current, lib_u8 selected)
+    nxvm_hardware_board_base_pic_irq_source **source, lib_u8 *current, lib_u8 selected)
 {
     lib_status status;
     if (selected == *current) return LIB_STATUS_OK;
-    nxvm_board_pic_irq_source_deassert(*source);
+    nxvm_hardware_board_base_pic_irq_source_deassert(*source);
     if (selected != 0u) {
-        status = nxvm_board_pic_irq_source_bind(source,
+        status = nxvm_hardware_board_base_pic_irq_source_bind(source,
             pcic->master, pcic->slave, selected);
         if (status != LIB_STATUS_OK) return status;
-        nxvm_board_pic_irq_source_assert(*source);
+        nxvm_hardware_board_base_pic_irq_source_assert(*source);
     }
     *current = selected;
     return LIB_STATUS_OK;
@@ -161,16 +161,16 @@ lib_status mypc110_pcic_set_resume_button(mypc110_pcic *pcic, lib_bool asserted)
 }
 
 lib_status mypc110_pcic_initialize(mypc110_pcic *pcic, x86_rb5c396 *controller,
-    nxvm_board_pic_bus *master, nxvm_board_pic_bus *slave)
+    nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave)
 {
     lib_status status;
     if (pcic == LIB_NULL || controller == LIB_NULL || master == LIB_NULL || slave == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     *pcic = (mypc110_pcic){.controller = controller, .master = master, .slave = slave};
     for (lib_u8 slot = 0u; slot < X86_RB5C396_SLOT_COUNT; ++slot) {
-        status = nxvm_board_pic_irq_source_bind(&pcic->irq[slot], master, slave, 3u);
+        status = nxvm_hardware_board_base_pic_irq_source_bind(&pcic->irq[slot], master, slave, 3u);
         if (status != LIB_STATUS_OK) return status;
-        status = nxvm_board_pic_irq_source_bind(&pcic->io_irq[slot], master, slave, 3u);
+        status = nxvm_hardware_board_base_pic_irq_source_bind(&pcic->io_irq[slot], master, slave, 3u);
         if (status != LIB_STATUS_OK) return status;
     }
     return mypc110_pcic_refresh(pcic);
@@ -210,8 +210,8 @@ void mypc110_pcic_reset(mypc110_pcic *pcic)
     lib_status status;
     if (pcic == LIB_NULL) return;
     for (lib_u8 slot = 0u; slot < X86_RB5C396_SLOT_COUNT; ++slot) {
-        nxvm_board_pic_irq_source_deassert(pcic->irq[slot]);
-        nxvm_board_pic_irq_source_deassert(pcic->io_irq[slot]);
+        nxvm_hardware_board_base_pic_irq_source_deassert(pcic->irq[slot]);
+        nxvm_hardware_board_base_pic_irq_source_deassert(pcic->io_irq[slot]);
         pcic->selected_irq[slot] = 0u;
         pcic->selected_io_irq[slot] = 0u;
     }

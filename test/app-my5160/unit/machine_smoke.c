@@ -22,22 +22,22 @@ static lib_status vm_xt_test_create(const nxvm_machine_runtime_config *config,
         nxvm_machine_runtime_create(config, &construction, out_machine) : status;
 }
 
-static nxvm_board_media_result vm_xt_5160_268_fdd_query(void *context,
-    nxvm_board_media_info *out_info)
+static nxvm_hardware_board_base_media_result vm_xt_5160_268_fdd_query(void *context,
+    nxvm_hardware_board_base_media_info *out_info)
 {
     (void)context;
-    if (out_info == LIB_NULL) return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
+    if (out_info == LIB_NULL) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
     lib_memory_set(out_info, 0u, sizeof(*out_info));
     out_info->generation = 1u;
-    out_info->capabilities = NXVM_BOARD_MEDIA_CAPABILITY_REMOVABLE |
-        NXVM_BOARD_MEDIA_CAPABILITY_GEOMETRY_KNOWN;
+    out_info->capabilities = NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_REMOVABLE |
+        NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_GEOMETRY_KNOWN;
     out_info->present = LIB_TRUE;
-    out_info->geometry = (nxvm_board_media_geometry) {
+    out_info->geometry = (nxvm_hardware_board_base_media_geometry) {
         720u, 512u, 40u, 2u, 9u};
-    return NXVM_BOARD_MEDIA_RESULT_OK;
+    return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static const nxvm_board_media_provider vm_xt_5160_268_fdd_provider = {
+static const nxvm_hardware_board_base_media_provider vm_xt_5160_268_fdd_provider = {
     .query = vm_xt_5160_268_fdd_query,
 };
 
@@ -66,13 +66,13 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
         profile.values.core.configuration.shared_pit_personality !=
             X86_PIT_PERSONALITY_8253 ||
         profile.values.core.configuration.pic_topology !=
-            NXVM_BOARD_PIC_TOPOLOGY_SINGLE ||
+            NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_SINGLE ||
         profile.values.core.configuration.dma_controller_count != 1u ||
         profile.values.core.configuration.keyboard_topology !=
-            NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI ||
-        ((const nxvm_board_xt_ppi_keyboard_config *)profile.values.core.configuration.keyboard_settings)->port_a != 0x0060u ||
-        ((const nxvm_board_xt_ppi_keyboard_config *)profile.values.core.configuration.keyboard_settings)->control_port != 0x0063u ||
-        ((const nxvm_board_xt_ppi_keyboard_config *)profile.values.core.configuration.keyboard_settings)->irq != 1u ||
+            NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI ||
+        ((const nxvm_hardware_board_xt_ppi_keyboard_config *)profile.values.core.configuration.keyboard_settings)->port_a != 0x0060u ||
+        ((const nxvm_hardware_board_xt_ppi_keyboard_config *)profile.values.core.configuration.keyboard_settings)->control_port != 0x0063u ||
+        ((const nxvm_hardware_board_xt_ppi_keyboard_config *)profile.values.core.configuration.keyboard_settings)->irq != 1u ||
         profile.values.core.configuration.clock_plan.pit.numerator != 1u ||
         profile.values.core.configuration.clock_plan.pit.denominator != 4u ||
         profile.values.core.configuration.clock_plan.pit.reset_phase != 0u ||
@@ -93,8 +93,8 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
         profile.topology.dma.fdc_channel != 2u ||
         profile.topology.rtc_cmos_present || !profile.topology.hdc_present ||
         profile.topology.hdc_media_id != VM_PROFILE_XT_5160_268_HDD_MEDIA_ID ||
-        profile.topology.hdc_slave_media_id != NXVM_BOARD_MEDIA_ID_INVALID ||
-        profile.topology.hdc.protocol != NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT ||
+        profile.topology.hdc_slave_media_id != NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID ||
+        profile.topology.hdc.protocol != NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_XEBEC_XT ||
         profile.topology.hdc.irq != 5u ||
         profile.topology.hdc.service.command_ticks != 250u ||
         profile.topology.hdc.service.next_sector_ticks != 0u ||
@@ -104,20 +104,20 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
         profile.topology.hdc.bus.xebec.dma_irq_mask_port != 0x0323u ||
         profile.topology.hdc.bus.xebec.dma_channel != 3u ||
         profile.topology.hdc.bus.xebec.drive_type !=
-            NXVM_BOARD_XEBEC_DRIVE_TYPE_2 ||
+            NXVM_HARDWARE_BOARD_BASE_XEBEC_DRIVE_TYPE_2 ||
         profile.topology.hdc.bus.xebec.expected_media_geometry.logical_sector_count !=
-            NXVM_BOARD_XEBEC_TYPE_2_LOGICAL_SECTOR_COUNT ||
+            NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_LOGICAL_SECTOR_COUNT ||
         profile.topology.hdc.bus.xebec.expected_media_geometry.bytes_per_sector !=
-            NXVM_BOARD_XEBEC_TYPE_2_BYTES_PER_SECTOR ||
+            NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_BYTES_PER_SECTOR ||
         profile.topology.hdc.bus.xebec.expected_media_geometry.cylinders !=
-            NXVM_BOARD_XEBEC_TYPE_2_CYLINDERS ||
+            NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_CYLINDERS ||
         profile.topology.hdc.bus.xebec.expected_media_geometry.heads !=
-            NXVM_BOARD_XEBEC_TYPE_2_HEADS ||
+            NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_HEADS ||
         profile.topology.hdc.bus.xebec.expected_media_geometry.sectors_per_track !=
-            NXVM_BOARD_XEBEC_TYPE_2_SECTORS_PER_TRACK) return 1;
+            NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_SECTORS_PER_TRACK) return 1;
     if (profile.topology.fdc_drives.media_id[0] !=
             VM_PROFILE_XT_5160_268_FDD_MEDIA_ID ||
-        profile.topology.fdc_drives.media_id[1] != NXVM_BOARD_MEDIA_ID_INVALID ||
+        profile.topology.fdc_drives.media_id[1] != NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID ||
         profile.topology.fdc.dor_port != 0x03f2u ||
         profile.topology.fdc.status_port != 0x03f4u ||
         profile.topology.fdc.data_port != 0x03f5u ||
@@ -131,11 +131,11 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
 static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
 {
     vm_profile_xt_5160_268_plan_snapshot profile;
-    nxvm_board_plan *plan = LIB_NULL;
+    nxvm_hardware_board_base_plan *plan = LIB_NULL;
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    nxvm_board_dma_request_binding binding = {0};
-    nxvm_board_media_registry *media = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    nxvm_hardware_board_base_dma_request_binding binding = {0};
+    nxvm_hardware_board_base_media_registry *media = LIB_NULL;
     x86_video_snapshot snapshot = {0};
     test_board_composition_observation composition;
     const lib_u8 cells[] = { 'X', 0x1fu };
@@ -143,17 +143,17 @@ static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
     lib_i32 failed = 1;
 
     if (vm_profile_xt_5160_268_plan_create(&profile, LIB_FALSE) != LIB_STATUS_OK ||
-        nxvm_board_plan_create(&profile.values.core.configuration, &plan) != LIB_STATUS_OK ||
-        plan == LIB_NULL || nxvm_board_media_registry_create(&media) != LIB_STATUS_OK ||
-        media == LIB_NULL || nxvm_board_media_registry_bind(media,
+        nxvm_hardware_board_base_plan_create(&profile.values.core.configuration, &plan) != LIB_STATUS_OK ||
+        plan == LIB_NULL || nxvm_hardware_board_base_media_registry_create(&media) != LIB_STATUS_OK ||
+        media == LIB_NULL || nxvm_hardware_board_base_media_registry_bind(media,
         VM_PROFILE_XT_5160_268_FDD_MEDIA_ID, LIB_NULL,
         &vm_xt_5160_268_fdd_provider) != LIB_STATUS_OK ||
-        nxvm_board_media_registry_freeze(media) != LIB_STATUS_OK ||
-        nxvm_board_plan_bind_media_registry(plan, media) != LIB_STATUS_OK ||
-        nxvm_board_plan_set_topology(plan, &profile.topology) != LIB_STATUS_OK ||
-        nxvm_board_create_from_plan(plan, &machine, &board) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_media_registry_freeze(media) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_plan_bind_media_registry(plan, media) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_plan_set_topology(plan, &profile.topology) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) != LIB_STATUS_OK ||
         machine == LIB_NULL || board == LIB_NULL ||
-        nxvm_board_get_fdc_dma_request_binding(board, &binding) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_get_fdc_dma_request_binding(board, &binding) != LIB_STATUS_OK ||
         binding.core_token == 0u || binding.channel != 2u) goto done;
     composition = test_board_capture_composition(board);
     if (composition.fdc.irq != 6u || composition.fdc.dma_channel != 2u ||
@@ -171,9 +171,9 @@ static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
         test_nxvm_machine_fixture_expect_port(machine, 0x03dau, LIB_FALSE, LIB_TRUE) ||
         test_nxvm_machine_fixture_expect_port(machine, 0x03c0u, LIB_FALSE, LIB_FALSE) ||
         !composition.hdc_configured ||
-        composition.hdc.protocol != NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT ||
+        composition.hdc.protocol != NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_XEBEC_XT ||
         composition.hdc.bus.xebec.drive_type !=
-            NXVM_BOARD_XEBEC_DRIVE_TYPE_2 ||
+            NXVM_HARDWARE_BOARD_BASE_XEBEC_DRIVE_TYPE_2 ||
         test_nxvm_machine_fixture_expect_port(machine, 0x0320u, LIB_FALSE, LIB_TRUE) ||
         test_nxvm_machine_fixture_expect_port(machine, 0x0320u, LIB_TRUE, LIB_TRUE) ||
         test_nxvm_machine_fixture_expect_port(machine, 0x0321u, LIB_FALSE, LIB_TRUE) ||
@@ -189,14 +189,14 @@ static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
         open_bus_byte != 0xffu ||
         x86_core_machine_bus_write(machine, 0x03d8u, 0x0du) != LIB_STATUS_OK ||
         x86_core_machine_memory_write(machine, 0x000b8000u, cells, sizeof(cells)) != LIB_STATUS_OK ||
-        nxvm_board_capture_display_snapshot(board, &snapshot) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_capture_display_snapshot(board, &snapshot) != LIB_STATUS_OK ||
         snapshot.kind != X86_VIDEO_KIND_TEXT ||
         snapshot.characters[0] != 'X' || snapshot.attributes[0] != 0x1fu) goto done;
     failed = 0;
 done:
     x86_core_machine_destroy(machine);
-    nxvm_board_media_registry_destroy(media);
-    nxvm_board_plan_destroy(plan);
+    nxvm_hardware_board_base_media_registry_destroy(media);
+    nxvm_hardware_board_base_plan_destroy(plan);
     return failed;
 }
 

@@ -1,7 +1,7 @@
 #include "app-my5160/machine_config.h"
 #include "../../nxvm-machine/runtime/support/dma_deadline_fixture_interface.h"
 
-static lib_i32 configure(nxvm_board_config *out_configuration)
+static lib_i32 configure(nxvm_hardware_board_base_config *out_configuration)
 {
     vm_profile_xt_5160_268_plan_snapshot profile;
 

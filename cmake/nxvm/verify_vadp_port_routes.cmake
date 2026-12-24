@@ -7,9 +7,9 @@ file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/vadp.h" header)
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/CMakeLists.txt" targets)
 file(READ "${PROJECT_SOURCE_DIR}/cmake/nxvm/NxvmProduct.cmake" app_targets)
 
-foreach(required "append_ports(routes, 0u, cga_ports"
-    "append_ports(routes, route_count, generic_ports"
-    "route_count = append_ports(routes, route_count, vga_ports"
+foreach(required "nxvm_hardware_board_base_append_ports(routes, 0u, nxvm_hardware_board_base_cga_ports"
+    "nxvm_hardware_board_base_append_ports(routes, route_count, nxvm_hardware_board_base_generic_ports"
+    "route_count = nxvm_hardware_board_base_append_ports(routes, route_count, nxvm_hardware_board_base_vga_ports"
     "x86_core_machine_install_port_routes(machine, routes"
     "x86_core_machine_install_port_routes(adapter->machine, routes, route_count)"
     "x86_core_machine_remove_port_routes(adapter->machine, adapter)")

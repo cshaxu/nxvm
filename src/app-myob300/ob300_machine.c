@@ -6,14 +6,14 @@
 #include "nxvm-machine/media/media_interface.h"
 #include "nxvm-machine/runtime/preparation_interface.h"
 
-static lib_status myob300_machine_configure(void *owner, nxvm_board_plan *plan)
+static lib_status myob300_machine_configure(void *owner, nxvm_hardware_board_base_plan *plan)
 {
     /* System 1.0 ABA uses the primary ATA task file and IVT vector 76h. */
-    const nxvm_board_hdc_config ata = {
-        .protocol = NXVM_BOARD_HDC_PROTOCOL_ATA_PIO,
+    const nxvm_hardware_board_base_hdc_config ata = {
+        .protocol = NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_ATA_PIO,
         .irq = 14u,
         .bus.task_file = {
-            NXVM_BOARD_HDC_PRIMARY_PORTS,
+            NXVM_HARDWARE_BOARD_BASE_HDC_PRIMARY_PORTS,
             .ata_power_on_cylinder_low = 0xaau,
             .ata_power_on_cylinder_high = 0x55u
         }
@@ -21,8 +21,8 @@ static lib_status myob300_machine_configure(void *owner, nxvm_board_plan *plan)
     lib_status status = myob300_board_configure(owner, plan);
 
     if (status != LIB_STATUS_OK) return status;
-    return nxvm_board_plan_configure_hdc(plan, NXVM_MACHINE_MEDIA_HDD_ID,
-        NXVM_BOARD_MEDIA_ID_INVALID, &ata);
+    return nxvm_hardware_board_base_plan_configure_hdc(plan, NXVM_MACHINE_MEDIA_HDD_ID,
+        NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID, &ata);
 }
 
 static lib_bool myob300_machine_handle_input(void *owner, const kvm_types_input_event *event)

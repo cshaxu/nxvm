@@ -15,10 +15,10 @@ typedef struct vm_profile_default_at_request {
     lib_u8 floppy_cmos_type;
 } vm_profile_default_at_request;
 
-const nxvm_board_pc_at_descriptor *
+const nxvm_hardware_board_base_pc_at_descriptor *
 vm_profile_default_pc_at_descriptor_get(void);
 lib_status vm_profile_default_at_plan_create(
     const vm_profile_default_at_request *request,
-    nxvm_board_pc_at_plan_snapshot *out_profile);
+    nxvm_hardware_board_base_pc_at_plan_snapshot *out_profile);
 
 #endif

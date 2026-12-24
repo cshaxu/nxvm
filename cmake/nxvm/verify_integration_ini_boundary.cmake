@@ -29,7 +29,7 @@ foreach(source IN LISTS integration_sources)
 endforeach()
 file(READ "${PROJECT_SOURCE_DIR}/test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c" probe)
 if(NOT probe MATCHES "test_console_open\\(&child, argv\\[1\\], argv\\[2\\]\\)" OR
-   probe MATCHES "nxvm_(board|machine_runtime)_create[ \t\r\n]*\\(|nxvm_product_test_setup_ini_session_")
+   probe MATCHES "nxvm_(hardware_board_base|machine_runtime)_create[ \t\r\n]*\\(|nxvm_product_test_setup_ini_session_")
     message(FATAL_ERROR "Deployed probe must launch the real product beside its INI.")
 endif()
 file(GLOB_RECURSE unit_sources

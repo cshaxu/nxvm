@@ -34,7 +34,7 @@ static lib_bool vm_fdc_read_track_write_dma2(x86_core_machine *machine)
         x86_core_machine_bus_write(machine, 0x00d4u, 0x00u) == LIB_STATUS_OK;
 }
 
-static lib_bool vm_fdc_read_track_command(nxvm_board_state *board, x86_core_machine *machine,
+static lib_bool vm_fdc_read_track_command(nxvm_hardware_board_base_state *board, x86_core_machine *machine,
     const lib_u8 *bytes, lib_size count)
 {
     lib_size index;
@@ -96,7 +96,7 @@ lib_i32 main(void)
     for (index = 0u; index < sizeof(expected); ++index) {
         expected[index] = (lib_u8)((index * 17u) ^ (index >> 4u));
         if (nxvm_machine_test_runtime_support_session_write_floppy(session,
-                index, &expected[index], 1u) != NXVM_BOARD_MEDIA_RESULT_OK) {
+                index, &expected[index], 1u) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) {
             goto done;
         }
     }

@@ -4,17 +4,17 @@
 #include "nxvm-machine/runtime/preparation_interface.h"
 
 static lib_status vm_profile_prepare_5170(const nxvm_machine_runtime_config *config,
-    nxvm_board_pc_at_plan_snapshot *profile,
+    nxvm_hardware_board_base_pc_at_plan_snapshot *profile,
     nxvm_machine_runtime_construction *construction)
 {
-    if (nxvm_machine_runtime_floppy_select(config, NXVM_BOARD_FLOPPY_525_1200K,
-            (1u << NXVM_BOARD_FLOPPY_525_1200K) | (1u << NXVM_BOARD_FLOPPY_525_360K),
+    if (nxvm_machine_runtime_floppy_select(config, NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_1200K,
+            (1u << NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_1200K) | (1u << NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_360K),
             &construction->media_kind) != LIB_STATUS_OK ||
         vm_profile_ibm_5170_plan_create_memory(config->memory_bytes,
             profile) != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    construction->floppy_kind = NXVM_BOARD_FLOPPY_525_1200K;
+    construction->floppy_kind = NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_1200K;
     return LIB_STATUS_OK;
 }
 

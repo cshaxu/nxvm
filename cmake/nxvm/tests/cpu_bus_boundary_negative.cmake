@@ -62,7 +62,7 @@ endif()
 # static gate still reads every CPU file, so this is an orthogonal matrix, not
 # a reduction in the dependencies the gate must reject.
 set(cpu_negative_tokens t_ram t_port core_machine_transaction
-    firmware_interrupt software_interrupt nxvm_board_pic_scan_interrupt
+    firmware_interrupt software_interrupt nxvm_hardware_board_base_pic_scan_interrupt
     "#include \"x86-core-soft/machine/machine.h\""
     "#include \"outer/cpu_bus.h\"")
 list(LENGTH cpu_negative_files cpu_negative_file_count)
@@ -78,7 +78,7 @@ foreach(index RANGE 0 ${cpu_negative_last})
     file(READ "${path}" original)
     if(token MATCHES "^#include")
         set(expected "CPU imports outside its neutral boundary")
-    elseif(token MATCHES "^nxvm_board_pic_")
+    elseif(token MATCHES "^nxvm_hardware_board_base_pic_")
         set(expected "CPU retains a concrete PIC dependency")
     else()
         set(expected "CPU retains a board or firmware dependency")

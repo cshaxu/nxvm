@@ -13,8 +13,8 @@
 #define VM_PROFILE_XT_5160_268_XEBEC_ROM_PHYSICAL_START 0x000c8000u
 
 typedef struct vm_profile_xt_5160_268_plan_snapshot {
-    nxvm_board_contract_values values;
-    nxvm_board_plan_topology topology;
+    nxvm_hardware_board_base_contract_values values;
+    nxvm_hardware_board_base_plan_topology topology;
 } vm_profile_xt_5160_268_plan_snapshot;
 
 lib_status vm_profile_xt_5160_268_plan_create(

@@ -30,7 +30,7 @@ static lib_i32 vm_default_pc_at_fdd_format_is_valid(
         session == LIB_NULL) goto done;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     observed_type = test_board_cmos_read_register(view.board,
-        NXVM_BOARD_RTC_TYPE_DISK_FLOPPY);
+        NXVM_HARDWARE_BOARD_BASE_RTC_TYPE_DISK_FLOPPY);
     if (nxvm_machine_test_runtime_support_session_floppy_info(session).geometry.cylinders != cylinders || nxvm_machine_test_runtime_support_session_floppy_info(session).geometry.heads != 2u ||
         nxvm_machine_test_runtime_support_session_floppy_info(session).geometry.sectors_per_track != sectors || nxvm_machine_test_runtime_support_session_floppy_info(session).geometry.bytes_per_sector != 512u ||
         observed_type != cmos_type) {
@@ -160,9 +160,9 @@ lib_i32 main(void)
         nxvm_machine_runtime_destroy(session);
         return 1;
     }
-    if (test_board_cmos_read_register(nxvm_machine_test_runtime_support_session_observe(session).board, NXVM_BOARD_RTC_EQUIPMENT) !=
-            0x21u || test_board_cmos_read_register(nxvm_machine_test_runtime_support_session_observe(session).board, NXVM_BOARD_RTC_BASEMEM_LSB) != 0x7fu ||
-        test_board_cmos_read_register(nxvm_machine_test_runtime_support_session_observe(session).board, NXVM_BOARD_RTC_BASEMEM_MSB) != 0x02u) {
+    if (test_board_cmos_read_register(nxvm_machine_test_runtime_support_session_observe(session).board, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT) !=
+            0x21u || test_board_cmos_read_register(nxvm_machine_test_runtime_support_session_observe(session).board, NXVM_HARDWARE_BOARD_BASE_RTC_BASEMEM_LSB) != 0x7fu ||
+        test_board_cmos_read_register(nxvm_machine_test_runtime_support_session_observe(session).board, NXVM_HARDWARE_BOARD_BASE_RTC_BASEMEM_MSB) != 0x02u) {
         nxvm_machine_runtime_destroy(session);
         return 1;
     }

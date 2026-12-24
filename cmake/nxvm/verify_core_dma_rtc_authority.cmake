@@ -19,9 +19,9 @@ file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/lifecycle.c"
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/machine_devices.c"
     devices_source)
 
-foreach(required IN ITEMS "nxvm_board_configure_dma"
-    "nxvm_board_configure_rtc_cmos" "nxvm_board_rtc_cmos_port_read"
-    "x86_rtc_advance" "nxvm_board_dma_bind_channel")
+foreach(required IN ITEMS "nxvm_hardware_board_base_configure_dma"
+    "nxvm_hardware_board_base_configure_rtc_cmos" "nxvm_hardware_board_base_rtc_cmos_port_read"
+    "x86_rtc_advance" "nxvm_hardware_board_base_dma_bind_channel")
     string(FIND "${core_source}" "${required}" source_position)
     string(FIND "${core_header}" "${required}" header_position)
     if(source_position EQUAL -1 AND header_position EQUAL -1)
@@ -29,23 +29,23 @@ foreach(required IN ITEMS "nxvm_board_configure_dma"
     endif()
 endforeach()
 
-string(FIND "${profile_source}" "nxvm_board_at_topology_materialize" position)
+string(FIND "${profile_source}" "nxvm_hardware_board_base_at_topology_materialize" position)
 if(position EQUAL -1)
     message(FATAL_ERROR "profile resolver bypasses shared AT materialization")
 endif()
-foreach(required IN ITEMS "result.dma = (nxvm_board_dma_wiring)"
+foreach(required IN ITEMS "result.dma = (nxvm_hardware_board_base_dma_wiring)"
     "result.dma_present = LIB_TRUE" "result.rtc_cmos_present = LIB_TRUE")
     string(FIND "${assembly_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "shared AT materialization is incomplete: ${required}")
     endif()
 endforeach()
-string(FIND "${profile_source}" "topology.rtc_cmos = (nxvm_board_rtc_cmos_config)" position)
+string(FIND "${profile_source}" "topology.rtc_cmos = (nxvm_hardware_board_base_rtc_cmos_config)" position)
 if(position EQUAL -1)
     message(FATAL_ERROR "profile resolver does not publish RTC/CMOS wiring in the Core plan")
 endif()
-foreach(required IN ITEMS "topology->dma_present && (status = nxvm_board_configure_dma("
-    "topology->rtc_cmos_present && (status = nxvm_board_configure_rtc_cmos(")
+foreach(required IN ITEMS "topology->dma_present && (status = nxvm_hardware_board_base_configure_dma("
+    "topology->rtc_cmos_present && (status = nxvm_hardware_board_base_configure_rtc_cmos(")
     string(FIND "${core_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "Core plan materialization is incomplete: ${required}")
@@ -54,7 +54,7 @@ endforeach()
 
 foreach(vm_source IN ITEMS "${machine_source}" "${lifecycle_source}")
     foreach(forbidden IN ITEMS "core_machine_configuration_shared_dma_"
-        "nxvm_board_dma_bind_channel" "x86_rtc_create"
+        "nxvm_hardware_board_base_dma_bind_channel" "x86_rtc_create"
         "x86_rtc_reset" "x86_rtc_advance"
         "x86_rtc_destroy" "x86_rtc_read_register" "x86_rtc_write_register"
         "x86_core_machine_set_nmi_mask" "x86_core_machine_install_port_provider")
@@ -66,7 +66,7 @@ foreach(vm_source IN ITEMS "${machine_source}" "${lifecycle_source}")
 endforeach()
 
 foreach(forbidden IN ITEMS "core_machine_configuration_shared_dma_"
-    "nxvm_board_dma_bind_channel" "x86_rtc_create"
+    "nxvm_hardware_board_base_dma_bind_channel" "x86_rtc_create"
     "x86_rtc_reset" "x86_rtc_advance"
     "x86_rtc_destroy" "x86_rtc_read_register" "x86_rtc_write_register"
     "x86_core_machine_set_nmi_mask" "x86_core_machine_install_port_provider")
@@ -80,9 +80,9 @@ file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board_stat
 foreach(operation IN ITEMS configure_dma get_fdc_dma_request_binding
     configure_rtc_cmos configure_fdc configure_hdc)
     if(NOT core_board_source MATCHES
-            "nxvm_board_${operation}\\(const nxvm_board_state \\*board,|nxvm_board_${operation}\\(nxvm_board_state \\*board," OR
+            "nxvm_hardware_board_base_${operation}\\(const nxvm_hardware_board_base_state \\*board,|nxvm_hardware_board_base_${operation}\\(nxvm_hardware_board_base_state \\*board," OR
        NOT "${core_header}${board_header}" MATCHES
-            "nxvm_board_${operation}\\(const nxvm_board_state \\*board,|nxvm_board_${operation}\\(nxvm_board_state \\*board,")
+            "nxvm_hardware_board_base_${operation}\\(const nxvm_hardware_board_base_state \\*board,|nxvm_hardware_board_base_${operation}\\(nxvm_hardware_board_base_state \\*board,")
         message(FATAL_ERROR "Controller operation must receive the actual board: ${operation}")
     endif()
 endforeach()
@@ -90,7 +90,7 @@ foreach(operation IN ITEMS rtc_cmos_port_read rtc_cmos_port_write
     fdc_dma_request_assert fdc_dma_request_deassert
     hdc_dma_request_assert hdc_dma_request_deassert refresh_pit_output
     configure_dma get_fdc_dma_request_binding configure_rtc_cmos configure_fdc configure_hdc)
-    string(REGEX MATCH "(static )?(lib_status|void) nxvm_board_${operation}\\([^;]*\\)[ \t\r\n]*\\{" declaration "${core_board_source}")
+    string(REGEX MATCH "(static )?(lib_status|void) nxvm_hardware_board_base_${operation}\\([^;]*\\)[ \t\r\n]*\\{" declaration "${core_board_source}")
     if(declaration STREQUAL "")
         message(FATAL_ERROR "Controller definition is missing: ${operation}")
     endif()
@@ -110,17 +110,17 @@ foreach(operation IN ITEMS rtc_cmos_port_read rtc_cmos_port_write
     endif()
 endforeach()
 foreach(required IN ITEMS
-    "nxvm_board_refresh_pit_output, board);"
-    "nxvm_board_fdc_dma_request_deassert, board,"
+    "nxvm_hardware_board_base_refresh_pit_output, board);"
+    "nxvm_hardware_board_base_fdc_dma_request_deassert, board,"
     "board->core, &board->fdc_topology.config,"
-    "nxvm_board_hdc_dma_request_assert, nxvm_board_hdc_dma_request_deassert,\n            board);"
-    ".write = nxvm_board_rtc_cmos_port_write, .owner = board")
+    "nxvm_hardware_board_base_hdc_dma_request_assert, nxvm_hardware_board_base_hdc_dma_request_deassert,\n            board);"
+    ".write = nxvm_hardware_board_base_rtc_cmos_port_write, .owner = board")
     string(FIND "${core_board_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "Controller registration has the wrong owner: ${required}")
     endif()
 endforeach()
-string(REGEX MATCHALL "nxvm_board_refresh_pit_output, board\\)" refresh_bindings
+string(REGEX MATCHALL "nxvm_hardware_board_base_refresh_pit_output, board\\)" refresh_bindings
     "${core_board_source}")
 list(LENGTH refresh_bindings refresh_binding_count)
 if(NOT refresh_binding_count EQUAL 2)

@@ -3,9 +3,9 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
 endif()
 
 set(project_collaborator_plan_contracts
-    "src/nxvm-hardware/board-base/media_interface.h|nxvm_board_media_registry"
-    "src/nxvm-hardware/board-base/display_interface.h|nxvm_board_display_provider_slot"
-    "src/nxvm-hardware/board-base/machine_board_interface.h|nxvm_board_plan")
+    "src/nxvm-hardware/board-base/media_interface.h|nxvm_hardware_board_base_media_registry"
+    "src/nxvm-hardware/board-base/display_interface.h|nxvm_hardware_board_base_display_provider_slot"
+    "src/nxvm-hardware/board-base/machine_board_interface.h|nxvm_hardware_board_base_plan")
 
 foreach(project_collaborator_plan_contract IN LISTS project_collaborator_plan_contracts)
     string(REPLACE "|" ";" project_collaborator_plan_parts "${project_collaborator_plan_contract}")
@@ -26,8 +26,8 @@ file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board_inte
     project_collaborator_plan_machine_contract)
 foreach(project_collaborator_plan_retired
         "core_machine_plan_memory_device"
-        "nxvm_board_fdc_topology"
-        "nxvm_board_hdc_topology")
+        "nxvm_hardware_board_base_fdc_topology"
+        "nxvm_hardware_board_base_hdc_topology")
     if(project_collaborator_plan_machine_contract MATCHES "${project_collaborator_plan_retired}")
         message(FATAL_ERROR "public plan retains ${project_collaborator_plan_retired}")
     endif()

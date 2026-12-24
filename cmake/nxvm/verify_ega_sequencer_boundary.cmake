@@ -20,10 +20,10 @@ if(memory_source MATCHES "EGA_APERTURE|SEQUENCER|VADP")
 endif()
 
 foreach(required IN ITEMS
-    "NXVM_BOARD_AT_DEVICE_VADP_SEQUENCER"
+    "NXVM_HARDWARE_BOARD_AT_DEVICE_VADP_SEQUENCER"
     "0x03c4u"
     "0x03c5u"
-    "NXVM_BOARD_VADP_EGA_APERTURE_BASE")
+    "NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE")
     set(source_text "${profile_definition}\n${at_wiring}")
     string(FIND "${source_text}" "${required}" position)
     if(position EQUAL -1)
@@ -31,14 +31,14 @@ foreach(required IN ITEMS
     endif()
 endforeach()
 
-string(FIND "${profile_source}" "topology.display = (nxvm_board_display_config)" position)
+string(FIND "${profile_source}" "topology.display = (nxvm_hardware_board_base_display_config)" position)
 if(position EQUAL -1)
     message(FATAL_ERROR "profile resolver does not publish its display plan")
 endif()
 string(FIND "${machine_plan_source}" "topology->display_present" display_present_position)
-string(FIND "${machine_display_source}" "nxvm_board_configure_display(" configure_display_position)
+string(FIND "${machine_display_source}" "nxvm_hardware_board_base_configure_display(" configure_display_position)
 if(display_present_position EQUAL -1 OR configure_display_position EQUAL -1)
-    message(FATAL_ERROR "Core plan materialization is missing nxvm_board_configure_display")
+    message(FATAL_ERROR "Core plan materialization is missing nxvm_hardware_board_base_configure_display")
 endif()
 
 message("EGA-SEQUENCER:BOUNDARY:OK")

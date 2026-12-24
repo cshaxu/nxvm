@@ -19,11 +19,11 @@
 static lib_u32 vm_hdc_hdd_boot_partition_lba(const nxvm_machine_runtime_instance *session)
 {
     lib_u8 entry[4];
-    nxvm_board_media_result result;
+    nxvm_hardware_board_base_media_result result;
 
     if (session == LIB_NULL || nxvm_machine_test_runtime_support_session_read_disk(session, VM_HDC_HDD_PARTITION_TABLE_OFFSET +
         VM_HDC_HDD_PARTITION_LBA_OFFSET, entry, sizeof(entry), &result) !=
-        LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK) return 0u;
+        LIB_STATUS_OK || result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) return 0u;
     return (lib_u32)entry[0u] | ((lib_u32)entry[1u] << 8u) |
         ((lib_u32)entry[2u] << 16u) | ((lib_u32)entry[3u] << 24u);
 }
@@ -33,7 +33,7 @@ static lib_i32 vm_hdc_hdd_boot_matches_partition_vbr(const nxvm_machine_runtime_
     lib_u8 boot_sector[VM_HDC_HDD_BOOT_BYTES];
     lib_u32 partition_lba;
     lib_u8 image[11];
-    nxvm_board_media_result result;
+    nxvm_hardware_board_base_media_result result;
     lib_size index;
 
     if (session == LIB_NULL || nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL ||
@@ -46,7 +46,7 @@ static lib_i32 vm_hdc_hdd_boot_matches_partition_vbr(const nxvm_machine_runtime_
     if (partition_lba == 0u) return 0;
     if (nxvm_machine_test_runtime_support_session_read_disk(session,
         (lib_size)partition_lba * VM_HDC_HDD_BOOT_BYTES, image, sizeof(image),
-        &result) != LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK) return 0;
+        &result) != LIB_STATUS_OK || result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) return 0;
     /* The VBR is already executing when this boundary is observed. Its BPB
        contains boot-time writable fields, so compare its stable identity. */
     for (index = 0u; index < 11u; ++index) {
@@ -119,7 +119,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (!loaded) {
         lib_u8 bytes[16] = {0};
         lib_u8 image_bytes[4] = {0};
-        nxvm_board_media_result image_result;
+        nxvm_hardware_board_base_media_result image_result;
 
         (void)x86_core_machine_debug_read_memory(view.core,
             VM_HDC_HDD_BOOT_ADDRESS, bytes, sizeof(bytes));

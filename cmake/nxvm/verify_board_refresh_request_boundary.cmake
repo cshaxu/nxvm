@@ -16,7 +16,7 @@ foreach(required "x86_core_machine_transaction_hold_request("
         message(FATAL_ERROR "Core refresh transaction lacks ${required}")
     endif()
 endforeach()
-foreach(required "nxvm_board_refresh_request(" "nxvm_board_refresh_complete("
+foreach(required "nxvm_hardware_board_base_refresh_request(" "nxvm_hardware_board_base_refresh_complete("
     "board->profile_binding.refresh_request(board->profile_binding.context, out_address)"
     "board->profile_binding.refresh_complete(board->profile_binding.context)")
     string(FIND "${board}" "${required}" position)
@@ -24,7 +24,7 @@ foreach(required "nxvm_board_refresh_request(" "nxvm_board_refresh_complete("
         message(FATAL_ERROR "Board refresh completion lacks ${required}")
     endif()
 endforeach()
-foreach(binding "nxvm_board_refresh_request" "nxvm_board_refresh_complete")
+foreach(binding "nxvm_hardware_board_base_refresh_request" "nxvm_hardware_board_base_refresh_complete")
     string(FIND "${board}" "${binding}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Board refresh provider not bound: ${binding}")

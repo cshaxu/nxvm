@@ -28,7 +28,7 @@ static lib_i32 vm_hdc_read(x86_core_machine *machine, lib_u16 port, lib_u32 *val
     return x86_core_machine_bus_read(machine, port, value) == LIB_STATUS_OK;
 }
 
-static lib_i32 vm_hdc_complete_command(nxvm_board_state *board)
+static lib_i32 vm_hdc_complete_command(nxvm_hardware_board_base_state *board)
 {
     if (board == LIB_NULL) return 0;
     test_board_hdc_service(board);
@@ -62,7 +62,7 @@ static lib_i32 vm_hdc_program_lba(nxvm_machine_runtime_instance *session, lib_u3
 }
 
 static lib_i32 vm_hdc_drain_data(x86_core_machine *machine,
-    nxvm_board_state *board, lib_u16 *first_word)
+    nxvm_hardware_board_base_state *board, lib_u16 *first_word)
 {
     lib_size index;
     lib_u32 value;
@@ -76,7 +76,7 @@ static lib_i32 vm_hdc_drain_data(x86_core_machine *machine,
 }
 
 static lib_i32 vm_hdc_fill_data(x86_core_machine *machine,
-    nxvm_board_state *board, lib_u16 first_word)
+    nxvm_hardware_board_base_state *board, lib_u16 first_word)
 {
     lib_size index;
 
@@ -90,13 +90,13 @@ static lib_i32 vm_hdc_fill_data(x86_core_machine *machine,
 
 static lib_i32 vm_hdc_profile_contract_is_valid(void)
 {
-    const nxvm_board_pc_at_descriptor *profile =
+    const nxvm_hardware_board_base_pc_at_descriptor *profile =
         vm_profile_default_pc_at_descriptor_get();
-    const nxvm_board_hdc_config *hdc;
+    const nxvm_hardware_board_base_hdc_config *hdc;
 
     if (profile == LIB_NULL) return 0;
     hdc = &profile->hdc;
-    return hdc->protocol == NXVM_BOARD_HDC_PROTOCOL_ATA_PIO &&
+    return hdc->protocol == NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_ATA_PIO &&
         hdc->bus.task_file.data_port == HDC_DATA_PORT &&
         hdc->bus.task_file.error_features_port == HDC_ERROR_PORT &&
         hdc->bus.task_file.sector_count_port == HDC_SECTOR_COUNT_PORT &&
@@ -154,8 +154,8 @@ lib_i32 main(void)
     nxvm_machine_runtime_config config = {0};
     nxvm_machine_runtime_instance *session = LIB_NULL;
     nxvm_machine_runtime_instance *no_media = LIB_NULL;
-    nxvm_board_media_info media_info = {0};
-    nxvm_board_media_result media_result = {0};
+    nxvm_hardware_board_base_media_info media_info = {0};
+    nxvm_hardware_board_base_media_result media_result = {0};
     lib_u32 value;
     lib_u32 invalid_lba;
     lib_u16 word = 0u;
@@ -170,7 +170,7 @@ lib_i32 main(void)
         nxvm_machine_test_runtime_support_session_disk_info(session).geometry.sectors_per_track;
     if (nxvm_machine_test_runtime_support_session_query_disk(session,
             &media_info, &media_result) != LIB_STATUS_OK ||
-        media_result != NXVM_BOARD_MEDIA_RESULT_OK || !media_info.present ||
+        media_result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK || !media_info.present ||
         media_info.geometry.cylinders != 2u ||
         !test_board_hdc_binding_is_present(view.board) ||
         !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0xecu) ||

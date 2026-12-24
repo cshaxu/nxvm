@@ -10,10 +10,10 @@
 
 typedef struct mypc110_pcic {
     x86_rb5c396 *controller;
-    nxvm_board_pic_bus *master;
-    nxvm_board_pic_bus *slave;
-    nxvm_board_pic_irq_source *irq[X86_RB5C396_SLOT_COUNT];
-    nxvm_board_pic_irq_source *io_irq[X86_RB5C396_SLOT_COUNT];
+    nxvm_hardware_board_base_pic_bus *master;
+    nxvm_hardware_board_base_pic_bus *slave;
+    nxvm_hardware_board_base_pic_irq_source *irq[X86_RB5C396_SLOT_COUNT];
+    nxvm_hardware_board_base_pic_irq_source *io_irq[X86_RB5C396_SLOT_COUNT];
     lib_u8 selected_irq[X86_RB5C396_SLOT_COUNT];
     lib_u8 selected_io_irq[X86_RB5C396_SLOT_COUNT];
     mypc110_firmware *firmware;
@@ -28,7 +28,7 @@ typedef struct mypc110_pcic {
 } mypc110_pcic;
 
 lib_status mypc110_pcic_initialize(mypc110_pcic *pcic, x86_rb5c396 *controller,
-    nxvm_board_pic_bus *master, nxvm_board_pic_bus *slave);
+    nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave);
 lib_status mypc110_pcic_set_slot_inputs(mypc110_pcic *pcic, lib_u8 slot,
     const x86_rb5c396_slot_inputs *inputs);
 lib_status mypc110_pcic_set_resume_button(mypc110_pcic *pcic, lib_bool asserted);

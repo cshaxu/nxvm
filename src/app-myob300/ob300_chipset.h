@@ -14,8 +14,8 @@
 typedef struct myob300_chipset {
     lib_u8 ab_shadow[MYOB300_CHIPSET_AB_SHADOW_BYTES];
     x86_core_machine *core;
-    nxvm_board_pic_bus *pic_master;
-    nxvm_board_pic_bus *pic_slave;
+    nxvm_hardware_board_base_pic_bus *pic_master;
+    nxvm_hardware_board_base_pic_bus *pic_slave;
     lib_status (*set_fast_a20)(void *context, lib_bool enabled);
     void *fast_a20_context;
     myob300_card card;
@@ -35,7 +35,7 @@ typedef struct myob300_chipset {
 
 /* The board retains chip storage until Core releases its routes. */
 lib_status myob300_chipset_install(myob300_chipset *chipset,
-    const nxvm_board_profile_services *services);
+    const nxvm_hardware_board_base_profile_services *services);
 void myob300_chipset_reset(myob300_chipset *chipset);
 
 #endif

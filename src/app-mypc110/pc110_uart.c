@@ -8,8 +8,8 @@ static void mypc110_uart_refresh_irq(mypc110_uart *uart)
 {
     if (uart->irq == LIB_NULL) return;
     if (x86_uart16550_irq(uart->chip) && x86_uart16550_out2(uart->chip))
-        nxvm_board_pic_irq_source_assert(uart->irq);
-    else nxvm_board_pic_irq_source_deassert(uart->irq);
+        nxvm_hardware_board_base_pic_irq_source_assert(uart->irq);
+    else nxvm_hardware_board_base_pic_irq_source_deassert(uart->irq);
 }
 
 static lib_status mypc110_uart_read(void *owner, lib_u16 port,
@@ -51,10 +51,10 @@ void mypc110_uart_destroy(mypc110_uart *uart)
 }
 
 lib_status mypc110_uart_bind_irq(mypc110_uart *uart,
-    nxvm_board_pic_bus *master, nxvm_board_pic_bus *slave)
+    nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave)
 {
     if (uart == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return nxvm_board_pic_irq_source_bind(&uart->irq, master, slave, 4u);
+    return nxvm_hardware_board_base_pic_irq_source_bind(&uart->irq, master, slave, 4u);
 }
 
 lib_status mypc110_uart_install_routes(x86_core_machine *machine, mypc110_uart *uart)

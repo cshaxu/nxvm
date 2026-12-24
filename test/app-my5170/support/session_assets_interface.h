@@ -7,15 +7,15 @@
 #include "nxvm-machine/runtime/machine_interface.h"
 
 static inline void vm_test_ibm_5170_assets(nxvm_machine_runtime_assets *assets,
-    lib_u8 even[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES],
-    lib_u8 odd[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES])
+    lib_u8 even[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES],
+    lib_u8 odd[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES])
 {
-    lib_memory_set(even, 0xff, NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES);
-    lib_memory_set(odd, 0xff, NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES);
-    even[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES - 8u] = 0xf4u;
+    lib_memory_set(even, 0xff, NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES);
+    lib_memory_set(odd, 0xff, NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES);
+    even[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES - 8u] = 0xf4u;
     *assets = (nxvm_machine_runtime_assets) { .bios = {
-        { even, NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES },
-        { odd, NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES }
+        { even, NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES },
+        { odd, NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES }
     } };
 }
 
@@ -34,8 +34,8 @@ static inline lib_status vm_test_create_5170_from_assets(const nxvm_machine_runt
 static inline lib_status vm_test_ibm_5170_session_create(
     const nxvm_machine_runtime_config *requested, nxvm_machine_runtime_instance **out_session)
 {
-    lib_u8 even[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
-    lib_u8 odd[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
+    lib_u8 even[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
+    lib_u8 odd[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
     nxvm_machine_runtime_assets assets;
     nxvm_machine_runtime_config config = *requested;
 

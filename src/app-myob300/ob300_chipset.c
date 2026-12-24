@@ -137,7 +137,7 @@ static lib_status myob300_chipset_read_data(myob300_chipset *chipset, lib_u32 *o
         /* SCAMP II wakes on IRQ. Observe the asserted PIC output before
          * the BIOS acknowledges it, including when the CPU masks IRQ. */
         if ((chipset->sleep_control & MYOB300_CHIPSET_SLEEP_REQUESTED) != 0u &&
-            nxvm_board_pic_scan_interrupt(chipset->pic_master, chipset->pic_slave))
+            nxvm_hardware_board_base_pic_scan_interrupt(chipset->pic_master, chipset->pic_slave))
             chipset->sleep_control &= (lib_u8)~MYOB300_CHIPSET_SLEEP_REQUESTED;
         *out_value = chipset->sleep_control | MYOB300_CHIPSET_SLEEP_PIN_HIGH;
         break;
@@ -279,7 +279,7 @@ static lib_status myob300_chipset_write(void *owner, lib_u16 port,
 }
 
 lib_status myob300_chipset_install(myob300_chipset *chipset,
-    const nxvm_board_profile_services *services)
+    const nxvm_hardware_board_base_profile_services *services)
 {
     x86_core_machine *core = services->core;
     const x86_core_machine_port_route routes[] = {

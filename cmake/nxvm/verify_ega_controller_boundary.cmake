@@ -18,8 +18,8 @@ if(memory_source MATCHES "GRAPHICS_REGISTER|ATTRIBUTE_REGISTER|VADP_PORT")
 endif()
 
 foreach(required IN ITEMS
-    "NXVM_BOARD_AT_DEVICE_VADP_GRAPHICS"
-    "NXVM_BOARD_AT_DEVICE_VADP_ATTRIBUTE"
+    "NXVM_HARDWARE_BOARD_AT_DEVICE_VADP_GRAPHICS"
+    "NXVM_HARDWARE_BOARD_AT_DEVICE_VADP_ATTRIBUTE"
     "0x03ceu"
     "0x03cfu"
     "0x03c0u")
@@ -33,19 +33,19 @@ endforeach()
 # EGA indexed controls are write-only on this board.  Attribute-data reads
 # remain a chip capability for VGA, but the EGA board intentionally does not
 # register a 03C1 read direction.
-string(FIND "${at_wiring}" "{ NXVM_BOARD_AT_DEVICE_VADP_ATTRIBUTE, 0x03c1u" attribute_read_position)
+string(FIND "${at_wiring}" "{ NXVM_HARDWARE_BOARD_AT_DEVICE_VADP_ATTRIBUTE, 0x03c1u" attribute_read_position)
 if(NOT attribute_read_position EQUAL -1)
     message(FATAL_ERROR "EGA board must not register an attribute-data read route")
 endif()
 
-string(FIND "${profile_source}" "topology.display = (nxvm_board_display_config)" position)
+string(FIND "${profile_source}" "topology.display = (nxvm_hardware_board_base_display_config)" position)
 if(position EQUAL -1)
     message(FATAL_ERROR "profile resolver does not publish its display plan")
 endif()
 string(FIND "${machine_plan_source}" "topology->display_present" display_present_position)
-string(FIND "${machine_display_source}" "nxvm_board_configure_display(" configure_display_position)
+string(FIND "${machine_display_source}" "nxvm_hardware_board_base_configure_display(" configure_display_position)
 if(display_present_position EQUAL -1 OR configure_display_position EQUAL -1)
-    message(FATAL_ERROR "Core plan materialization is missing nxvm_board_configure_display")
+    message(FATAL_ERROR "Core plan materialization is missing nxvm_hardware_board_base_configure_display")
 endif()
 
 message("EGA-CONTROLLER:BOUNDARY:OK")

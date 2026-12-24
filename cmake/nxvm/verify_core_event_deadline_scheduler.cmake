@@ -26,7 +26,7 @@ set(core_source "${machine_source}${scheduler_source}${board_deadline_source}${b
 
 foreach(forbidden IN ITEMS "core_machine_arbitration_tick"
     "core_machine_readiness_tick" "core_machine_peripheral_tick"
-    "core_machine_kbc_refresh(t_kbc" "x86_core_machine_timeline_")
+    "core_machine_kbc_refresh(nxvm_hardware_board_at_kbc" "x86_core_machine_timeline_")
     string(FIND "${core_source}" "${forbidden}" position)
     if(NOT position EQUAL -1)
         message(FATAL_ERROR "retains periodic scheduler route: ${forbidden}")
@@ -57,7 +57,7 @@ endforeach()
 
 foreach(required IN ITEMS "x86_core_machine_publish_elapsed_ticks"
     "x86_core_machine_capture_time_observation_private" "x86_core_machine_select_deadline"
-    "nxvm_board_fdc_next_due_tick" "nxvm_board_kbc_ticks_until_event")
+    "nxvm_hardware_board_base_fdc_next_due_tick" "nxvm_hardware_board_at_kbc_ticks_until_event")
     string(FIND "${core_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "lacks Core deadline scheduler seam: ${required}")
@@ -67,11 +67,11 @@ endforeach()
 # Every migrated controller is advanced only by the one Core settlement owner.
 # The individual calls remain deliberately visible: this is a bounded
 # ownership check, not a generic scheduler framework.
-foreach(required IN ITEMS "nxvm_board_dma_advance_transaction"
-    "x86_pit_advance" "nxvm_board_pic_refresh_pending"
-    "nxvm_board_fdc_advance_at" "nxvm_board_hdc_advance_at"
-    "x86_rtc_advance" "nxvm_board_kbc_advance"
-    "board->keyboard_binding->advance" "nxvm_board_vadp_advance")
+foreach(required IN ITEMS "nxvm_hardware_board_base_dma_advance_transaction"
+    "x86_pit_advance" "nxvm_hardware_board_base_pic_refresh_pending"
+    "nxvm_hardware_board_base_fdc_advance_at" "nxvm_hardware_board_base_hdc_advance_at"
+    "x86_rtc_advance" "nxvm_hardware_board_at_kbc_advance"
+    "board->keyboard_binding->advance" "nxvm_hardware_board_base_vadp_advance")
     string(FIND "${scheduler_source}${board_advance_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "lacks scheduler-owned controller migration: ${required}")

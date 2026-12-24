@@ -27,9 +27,9 @@ endforeach()
 
 foreach(required "x86_core_machine_signal_address_clear_mask(board->core"
     "x86_core_machine_observe_address_clear_mask(board->core"
-    "nxvm_board_apply_a20(board)"
+    "nxvm_hardware_board_base_apply_a20(board)"
     "*out_value = board->system_control"
-    "nxvm_board_kbc_signal_a20"
+    "nxvm_hardware_board_base_kbc_signal_a20"
     "X86_CORE_MACHINE_MEMORY_PROVIDER_FALLBACK"
     "x86_core_machine_install_memory_device_routes(board->core, &route, 1u")
     string(FIND "${board}" "${required}" position)

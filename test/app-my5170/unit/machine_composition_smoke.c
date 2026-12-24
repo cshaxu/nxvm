@@ -19,8 +19,8 @@
 static lib_status vm_test_create_5170(const nxvm_machine_runtime_config *config,
     nxvm_machine_runtime_instance **out_session)
 {
-    lib_u8 even[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
-    lib_u8 odd[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
+    lib_u8 even[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
+    lib_u8 odd[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
     lib_u8 font[NXVM_MACHINE_RUNTIME_TEXT_CHARACTER_GENERATOR_BYTES] = {0};
     nxvm_machine_runtime_assets assets;
 
@@ -33,15 +33,15 @@ static lib_status vm_test_create_5170(const nxvm_machine_runtime_config *config,
 
 static lib_i32 vm_model_339_selected_contract(void)
 {
-    const nxvm_board_pc_at_descriptor *profile =
+    const nxvm_hardware_board_base_pc_at_descriptor *profile =
         vm_profile_ibm_5170_model_339_descriptor_get();
     const nxvm_machine_runtime_config config = {
         .bios_count = 2u
     };
     test_board_composition_observation board;
     x86_core_cpu_profile cpu_profile;
-    nxvm_board_planar_parity_observation parity;
-    nxvm_board_speaker_observation speaker;
+    nxvm_hardware_board_at_planar_parity_observation parity;
+    nxvm_hardware_board_base_speaker_observation speaker;
     x86_core_machine_memory_route memory_route;
     x86_video_snapshot snapshot;
     nxvm_machine_runtime_instance *session = LIB_NULL;
@@ -54,16 +54,16 @@ static lib_i32 vm_model_339_selected_contract(void)
     lib_size constructor_count = 0u;
 
     test_board_observe_constructor(&executor, &constructor_count);
-    if (profile == LIB_NULL || !nxvm_board_pc_at_descriptor_is_valid(profile) ||
+    if (profile == LIB_NULL || !nxvm_hardware_board_base_pc_at_descriptor_is_valid(profile) ||
         !profile->hdc_present || !profile->planar_parity_present ||
         !profile->monochrome_aperture_absent || profile->diskette_drive_a_field_upgrade ||
         profile->clock_plan.pit.numerator != 596591u ||
         profile->clock_plan.pit.denominator != 4000000u ||
         profile->pic_irq_timing.unmask_delivery_ticks[1u] != 120u ||
         profile->cmos.floppy_type != 0x20u || profile->cmos.fixed_disk_type != 0x30u ||
-        nxvm_board_at_port_leaf_find(profile->port_leaves, profile->port_leaf_count,
-        nxvm_board_pc_at_enabled_devices(profile),
-            NXVM_BOARD_AT_DEVICE_HDC, 0x01f0u) == LIB_NULL ||
+        nxvm_hardware_board_at_port_leaf_find(profile->port_leaves, profile->port_leaf_count,
+        nxvm_hardware_board_base_pc_at_enabled_devices(profile),
+            NXVM_HARDWARE_BOARD_AT_DEVICE_HDC, 0x01f0u) == LIB_NULL ||
         vm_test_create_5170(&config, &session) != LIB_STATUS_OK || session == LIB_NULL) {
         test_board_observe_constructor(LIB_NULL, LIB_NULL);
         nxvm_machine_runtime_destroy(session);
@@ -73,7 +73,7 @@ static lib_i32 vm_model_339_selected_contract(void)
     failed |= constructor_count != 1u;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     board = test_board_capture_composition(view.board);
-    failed |= (nxvm_board_capture_display_snapshot(view.board,
+    failed |= (nxvm_hardware_board_base_capture_display_snapshot(view.board,
         &snapshot) != LIB_STATUS_OK || !snapshot.text_glyphs_present ||
         snapshot.text_glyphs['A' *
         X86_VIDEO_TEXT_GLYPH_ROWS] != 0x81u ||
@@ -88,8 +88,8 @@ static lib_i32 vm_model_339_selected_contract(void)
         transaction->external_cycle_timing.overlap_policy !=
             X86_CORE_MACHINE_EXTERNAL_CYCLE_OVERLAP_DISABLED ||
         transaction->external_access_wait_windows[0].wait_ticks != 0u) ? 0x0002 : 0;
-    failed |= (x86_core_machine_bus_write(view.core, NXVM_BOARD_PC_AT_PORT_B,
-        0x02u) != LIB_STATUS_OK || nxvm_board_get_speaker_observation(
+    failed |= (x86_core_machine_bus_write(view.core, NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B,
+        0x02u) != LIB_STATUS_OK || nxvm_hardware_board_base_get_speaker_observation(
         view.board, &speaker) != LIB_STATUS_OK || !speaker.configured ||
         speaker.timer_gate || !speaker.data_enabled || speaker.output != speaker.timer_output) ? 0x0004 : 0;
     failed |= (x86_core_machine_get_cpu_profile(view.core, &cpu_profile) !=
@@ -103,7 +103,7 @@ static lib_i32 vm_model_339_selected_contract(void)
         !test_nxvm_a20_is_enabled(view.core)) ? 0x0011 : 0;
     failed |= (x86_core_machine_get_memory_bytes(view.core, &memory_bytes) !=
         LIB_STATUS_OK || memory_bytes != 512u * 1024u) ? 0x0020 : 0;
-    failed |= (nxvm_board_get_planar_parity_observation(view.board,
+    failed |= (nxvm_hardware_board_base_get_planar_parity_observation(view.board,
         &parity) != LIB_STATUS_OK || !parity.configured) ? 0x0040 : 0;
     failed |= x86_core_machine_set_address_clear_mask(view.core, 0u) != LIB_STATUS_OK ? 0x0080 : 0;
     failed |= (x86_core_machine_memory_query(view.core, 0x00100003u, 1u,
@@ -145,7 +145,7 @@ static lib_i32 vm_model_339_floppy_contract(void)
     lib_i32 failed = vm_test_create_5170(&native, &session) != LIB_STATUS_OK ||
         session == LIB_NULL ||
         nxvm_machine_test_runtime_support_session_observe(session).construction->floppy_kind !=
-            NXVM_BOARD_FLOPPY_525_1200K ||
+            NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_1200K ||
         !nxvm_machine_test_runtime_support_session_fdd_matches(session, 80u, 2u, 15u);
 
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
@@ -155,8 +155,8 @@ static lib_i32 vm_model_339_floppy_contract(void)
     } else {
         const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
 
-        failed |= view.construction->floppy_kind != NXVM_BOARD_FLOPPY_525_1200K ||
-            view.construction->media_kind != NXVM_BOARD_FLOPPY_525_360K ||
+        failed |= view.construction->floppy_kind != NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_1200K ||
+            view.construction->media_kind != NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_360K ||
             !nxvm_machine_test_runtime_support_session_fdd_matches(session, 40u, 2u, 9u) ||
             test_board_capture_composition(view.board).drive_cylinders != 80u;
     }
@@ -284,8 +284,8 @@ static lib_i32 vm_model_339_dma_page_word_io_is_converted(void)
 
 static lib_i32 vm_model_339_external_rom_route(void)
 {
-    lib_u8 even[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
-    lib_u8 odd[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
+    lib_u8 even[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
+    lib_u8 odd[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
     lib_u8 video[512] = {0x55u, 0xaau, 1u};
     nxvm_machine_runtime_assets assets;
     const nxvm_machine_runtime_config config = {

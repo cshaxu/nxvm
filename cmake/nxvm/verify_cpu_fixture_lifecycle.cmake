@@ -98,7 +98,7 @@ set(project_cpu_fixture_lifecycle_descriptor_query_fixture_sources
 
 file(READ "${PROJECT_CPU_FIXTURE_LIFECYCLE_SOURCE_DIR}/test/nxvm-hardware/board-base/cpu_board_limit_fixture.h"
     project_cpu_fixture_lifecycle_limit_helper)
-foreach(operation nxvm_board_create x86_core_machine_freeze_execution_providers
+foreach(operation nxvm_hardware_board_base_create x86_core_machine_freeze_execution_providers
         x86_core_machine_reset x86_core_machine_debug_patch_registers)
     if(NOT project_cpu_fixture_lifecycle_limit_helper MATCHES "${operation}[ \t\r\n]*\\(")
         message(FATAL_ERROR "Public board limit helper misses ${operation}.")
@@ -153,7 +153,7 @@ function(project_cpu_fixture_lifecycle_require_shared_lifecycle source)
                 file(READ "${PROJECT_CPU_FIXTURE_LIFECYCLE_SOURCE_DIR}/test/nxvm-hardware/board-base/support/instruction_fixture.c" setup)
                 string(APPEND content "\n${setup}")
             endif()
-            set(project_cpu_fixture_lifecycle_constructor nxvm_board_create)
+            set(project_cpu_fixture_lifecycle_constructor nxvm_hardware_board_base_create)
             if(source STREQUAL "test/x86-core-soft/machine/machine_protected_iret_smoke.c")
                 set(project_cpu_fixture_lifecycle_constructor x86_core_machine_neutral_create)
             endif()

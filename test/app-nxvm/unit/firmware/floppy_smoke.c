@@ -13,40 +13,40 @@ typedef struct disk {
     lib_bool readonly;
 } disk;
 
-static nxvm_board_media_result query(void *context, nxvm_board_media_info *info)
+static nxvm_hardware_board_base_media_result query(void *context, nxvm_hardware_board_base_media_info *info)
 {
     disk *media = context;
-    *info = (nxvm_board_media_info) {
+    *info = (nxvm_hardware_board_base_media_info) {
         .present = media->present, .generation = 1u,
-        .capabilities = NXVM_BOARD_MEDIA_CAPABILITY_GEOMETRY_KNOWN |
-            NXVM_BOARD_MEDIA_CAPABILITY_ADDRESS_MARKS |
-            (media->readonly ? NXVM_BOARD_MEDIA_CAPABILITY_READ_ONLY : 0u),
+        .capabilities = NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_GEOMETRY_KNOWN |
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_ADDRESS_MARKS |
+            (media->readonly ? NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_READ_ONLY : 0u),
         .geometry = {2880u, 512u, 80u, 2u, 18u}
     };
-    return NXVM_BOARD_MEDIA_RESULT_OK;
+    return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_board_media_result read_bytes(void *context, lib_u64 offset,
+static nxvm_hardware_board_base_media_result read_bytes(void *context, lib_u64 offset,
     void *buffer, lib_u32 count)
 {
     disk *media = context;
-    if (!media->present) return NXVM_BOARD_MEDIA_RESULT_ABSENT;
+    if (!media->present) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     if (offset > sizeof(media->bytes) || count > sizeof(media->bytes) - offset)
-        return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
     lib_memory_copy(buffer, media->bytes + (lib_size)offset, count);
-    return NXVM_BOARD_MEDIA_RESULT_OK;
+    return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_board_media_result write_bytes(void *context, lib_u64 offset,
+static nxvm_hardware_board_base_media_result write_bytes(void *context, lib_u64 offset,
     const void *buffer, lib_u32 count)
 {
     disk *media = context;
-    if (media->readonly) return NXVM_BOARD_MEDIA_RESULT_READ_ONLY;
-    if (!media->present) return NXVM_BOARD_MEDIA_RESULT_ABSENT;
+    if (media->readonly) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_READ_ONLY;
+    if (!media->present) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     if (offset > sizeof(media->bytes) || count > sizeof(media->bytes) - offset)
-        return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
     lib_memory_copy(media->bytes + (lib_size)offset, buffer, count);
-    return NXVM_BOARD_MEDIA_RESULT_OK;
+    return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
 static void word(lib_u8 *bytes, lib_size *offset, lib_u16 value)
@@ -55,23 +55,23 @@ static void word(lib_u8 *bytes, lib_size *offset, lib_u16 value)
     bytes[(*offset)++] = (lib_u8)(value >> 8u);
 }
 
-static nxvm_board_media_result set_mark(void *context, lib_u64 sector,
-    nxvm_board_media_address_mark mark)
+static nxvm_hardware_board_base_media_result set_mark(void *context, lib_u64 sector,
+    nxvm_hardware_board_base_media_address_mark mark)
 {
     disk *media = context;
-    if (media->readonly) return NXVM_BOARD_MEDIA_RESULT_READ_ONLY;
-    if (sector >= 2880u) return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
-    return mark == NXVM_BOARD_MEDIA_ADDRESS_MARK_DATA ?
-        NXVM_BOARD_MEDIA_RESULT_OK : NXVM_BOARD_MEDIA_RESULT_UNSUPPORTED;
+    if (media->readonly) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_READ_ONLY;
+    if (sector >= 2880u) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
+    return mark == NXVM_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DATA ?
+        NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK : NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_UNSUPPORTED;
 }
 
-static nxvm_board_media_result get_mark(void *context, lib_u64 sector,
-    nxvm_board_media_address_mark *mark)
+static nxvm_hardware_board_base_media_result get_mark(void *context, lib_u64 sector,
+    nxvm_hardware_board_base_media_address_mark *mark)
 {
     (void)context;
-    if (sector >= 2880u) return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
-    *mark = NXVM_BOARD_MEDIA_ADDRESS_MARK_DATA;
-    return NXVM_BOARD_MEDIA_RESULT_OK;
+    if (sector >= 2880u) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
+    *mark = NXVM_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DATA;
+    return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
 static void instruction(lib_u8 *bytes, lib_size *offset, lib_u8 opcode, lib_u16 value)
@@ -135,17 +135,17 @@ static lib_bool run_to(x86_core_machine *machine, lib_u32 pc, lib_u32 limit, lib
 static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
     lib_bool readonly, lib_bool absent, lib_bool recalibrate)
 {
-    const nxvm_board_media_provider provider = {
+    const nxvm_hardware_board_base_media_provider provider = {
         .query = query, .read_bytes = read_bytes, .write_bytes = write_bytes,
         .set_address_mark = set_mark, .get_address_mark = get_mark
     };
     nxvm_machine_runtime_config config = {.bios_count = 1u};
     nxvm_machine_runtime_construction profile = {0};
-    nxvm_board_plan *plan = LIB_NULL;
-    nxvm_board_media_registry *registry = LIB_NULL;
-    nxvm_board_display_provider_slot *display = LIB_NULL;
+    nxvm_hardware_board_base_plan *plan = LIB_NULL;
+    nxvm_hardware_board_base_media_registry *registry = LIB_NULL;
+    nxvm_hardware_board_base_display_provider_slot *display = LIB_NULL;
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     disk *media = lib_allocate_zero(1u, sizeof(*media));
     disk *empty = lib_allocate_zero(1u, sizeof(*empty));
     lib_u8 payload[1024], actual[1024];
@@ -181,22 +181,22 @@ static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
     if (offset > 510u) goto done;
     media->bytes[510u] = 0x55u; media->bytes[511u] = 0xaau;
     if (vm_profile_machine_plan_create_default(&config, &vm_app_firmware, &profile) != LIB_STATUS_OK ||
-        nxvm_board_plan_create(&profile.core_config, &plan) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_plan_create(&profile.core_config, &plan) != LIB_STATUS_OK ||
         plan == LIB_NULL ||
-        nxvm_board_plan_set_controller_timing_rules(plan,
+        nxvm_hardware_board_base_plan_set_controller_timing_rules(plan,
             &profile.timing_rules) != LIB_STATUS_OK ||
-        nxvm_board_plan_set_topology(plan, &profile.topology) != LIB_STATUS_OK ||
-        nxvm_board_media_registry_create(&registry) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_plan_set_topology(plan, &profile.topology) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_media_registry_create(&registry) != LIB_STATUS_OK ||
         registry == LIB_NULL ||
-        nxvm_board_media_registry_bind(registry, 1u, media, &provider) != LIB_STATUS_OK ||
-        nxvm_board_media_registry_bind(registry, 2u, empty, &provider) != LIB_STATUS_OK ||
-        nxvm_board_media_registry_freeze(registry) != LIB_STATUS_OK ||
-        nxvm_board_display_provider_slot_create(&display) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_media_registry_bind(registry, 1u, media, &provider) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_media_registry_bind(registry, 2u, empty, &provider) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_media_registry_freeze(registry) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_display_provider_slot_create(&display) != LIB_STATUS_OK ||
         display == LIB_NULL ||
-        nxvm_board_plan_bind_display_provider(plan, display) != LIB_STATUS_OK ||
-        nxvm_board_plan_bind_media_registry(plan, registry) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_plan_bind_display_provider(plan, display) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_plan_bind_media_registry(plan, registry) != LIB_STATUS_OK ||
         profile.profile.configure(profile.profile.context, plan) != LIB_STATUS_OK ||
-        nxvm_board_create_from_plan(plan, &machine, &board) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) != LIB_STATUS_OK ||
         machine == LIB_NULL || board == LIB_NULL ||
         x86_core_machine_bind_firmware_provider(machine,
             profile.firmware_provider,
@@ -248,9 +248,9 @@ done:
     if (!ok) lib_c_fprintf(lib_c_stderr, "BIOS floppy AX=%04x CX=%04x DX=%04x: result=%04x flags=%04x\n",
         ax, cx, dx, result[0], result[7]);
     x86_core_machine_destroy(machine);
-    nxvm_board_display_provider_slot_destroy(display);
-    nxvm_board_media_registry_destroy(registry);
-    nxvm_board_plan_destroy(plan);
+    nxvm_hardware_board_base_display_provider_slot_destroy(display);
+    nxvm_hardware_board_base_media_registry_destroy(registry);
+    nxvm_hardware_board_base_plan_destroy(plan);
     if (profile.profile.release != LIB_NULL) profile.profile.release(profile.profile.context);
     lib_release(empty); lib_release(media);
     return ok;

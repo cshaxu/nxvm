@@ -167,7 +167,7 @@ static lib_i32 vm_fdc242_run_until(nxvm_machine_runtime_instance *session, lib_u
         if (used < limit && used % VM_FDC242_DISPLAY_OBSERVATION_QUANTUM != 0u)
             continue;
         {
-            lib_status capture_status = nxvm_board_capture_display_snapshot(
+            lib_status capture_status = nxvm_hardware_board_base_capture_display_snapshot(
                 view.board, &snapshot);
             if (capture_status == LIB_STATUS_UNSUPPORTED) continue;
             if (capture_status != LIB_STATUS_OK) return 0;
@@ -202,7 +202,7 @@ static lib_i32 vm_fdc242_run_case(nxvm_product_test_setup_ini_session *ini_sessi
     nxvm_machine_test_runtime_support_session_start_executor(session);
     if (!vm_fdc242_run_until(session, VM_FDC242_BOOT_BUDGET, quantum, 0u)) goto done;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    for (index = 0u; index < sizeof(command); ++index) if (nxvm_board_keyboard_receive_native_byte(
+    for (index = 0u; index < sizeof(command); ++index) if (nxvm_hardware_board_base_keyboard_receive_native_byte(
         view.board, command[index]) != LIB_STATUS_OK) goto done;
     if (!vm_fdc242_run_until(session, VM_FDC242_RUN_BUDGET, quantum, 1) ||
         x86_core_machine_memory_read(view.core, VM_FDC242_DMA_ADDRESS,

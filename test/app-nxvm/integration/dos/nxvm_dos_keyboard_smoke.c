@@ -108,7 +108,7 @@ static lib_i32 vm_dos_keyboard_verify_text_frame(nxvm_machine_runtime_instance *
     }
     /* Paused inspection compares frozen Core values. The published UI frame
      * may precede pause by one cadence; observers cannot enter its producer. */
-    if (nxvm_board_capture_display_snapshot(nxvm_machine_test_runtime_support_session_observe(session).board, &frame) != LIB_STATUS_OK) {
+    if (nxvm_hardware_board_base_capture_display_snapshot(nxvm_machine_test_runtime_support_session_observe(session).board, &frame) != LIB_STATUS_OK) {
         printf("edit display: paused frame unavailable\n");
         return 0;
     }
@@ -161,7 +161,7 @@ static void vm_dos_keyboard_report_failure(const nxvm_machine_runtime_instance *
         &video_mode, sizeof(video_mode));
     (void)x86_core_machine_debug_read_memory(view.core,
         state->cs_base + state->eip, instructions, sizeof(instructions));
-    (void)nxvm_board_keyboard_get_native_scan_set(view.board,
+    (void)nxvm_hardware_board_base_keyboard_get_native_scan_set(view.board,
         &scan_set);
     printf("keyboard smoke timed out: BDA head=%04x tail=%04x\n", head, tail);
     if (nxvm_machine_test_runtime_support_machine_capture_dos_text(session, &frame) == LIB_STATUS_OK) {

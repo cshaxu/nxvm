@@ -42,7 +42,7 @@ string(FIND "${lifecycle_source}" "vm_machine_execution_provider_advance_time"
 string(FIND "${devices_source}" "x86_rtc_advance" cmos_position)
 string(FIND "${machine_source}" "x86_rtc_advance" rtc_position)
 string(FIND "${machine_source}" "rtc_cmos_configured" rtc_configured_position)
-string(FIND "${profile_header}" "nxvm_board_clock_plan" profile_position)
+string(FIND "${profile_header}" "nxvm_hardware_board_base_clock_plan" profile_position)
 if(provider_position EQUAL -1 OR NOT lifecycle_position EQUAL -1 OR
     NOT cmos_position EQUAL -1 OR
     rtc_position EQUAL -1 OR rtc_configured_position EQUAL -1 OR

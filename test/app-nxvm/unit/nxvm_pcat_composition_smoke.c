@@ -64,13 +64,13 @@ static lib_i32 vm_pcat_composition_reset_rearms_selected_machine(
 
 lib_i32 main(void)
 {
-    const nxvm_board_pc_at_descriptor *profile =
+    const nxvm_hardware_board_base_pc_at_descriptor *profile =
         vm_profile_default_pc_at_descriptor_get();
     nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_i32 failed;
 
     if (profile == LIB_NULL ||
-        !nxvm_board_pc_at_descriptor_is_valid(profile) ||
+        !nxvm_hardware_board_base_pc_at_descriptor_is_valid(profile) ||
         vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) {
         nxvm_machine_runtime_destroy(session);
