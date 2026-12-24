@@ -269,3 +269,36 @@ then reviewed Windows candidates by owner. Checked the remote at each push.
    guards and verified both manifests and the frozen upstream pairs.
 
 S6 Small complete. S7 covers Machine runtime, media and test consumers.
+
+## S7 Machine audit
+
+From a0042dd0cf. P1 Shared 82c60528a0, P2 NXVM 17d9efa935,
+followed by owner-specific Windows releases and remote checks.
+
+1. Clear the response once at the request boundary. Avoid repeated
+   watch conversion and checks of non-null private subobjects. No timing
+   claim. Retain observation, lease and failure status semantics.
+2. Same branch estimate over 37 production files fell from 960 to 950,
+   160 to 161 functions. Dispatch peak 51 to 41 including operation
+   labels. All 26 debug constants retained. In 32 test files the total
+   rose from 1245 to 1249, 150 functions. The peak 97 is a sequential
+   runner delivery scenario with distinct intermediate assertions.
+3. Runtime owns execution and Media owns disk types and identifiers.
+   Both use the same primary IDs. Keep board media provider contracts.
+4. Removed five unused constants, two repeated IDs and duplicate response
+   clearing. Production 3768 to 3750 lines. Tests 4026 to 4035.
+5. Updated generator, five App consumers, Product, fixtures and boundary
+   checks. Preserved eight exact injection macros and Product substitutes.
+6. Debug mapping passed with null context, zero transfer and zero
+   failure length checks. Kept all existing smoke drivers and strict
+   compilation rows (393). No integration execution in Small.
+7. f6fe4095 exposed the firmware generator. ac0cb971 exposed the stale
+   keyboard fixture selector. Fixed both. Keyboard gate then passed.
+   Windows Small run-22c770b4-119c-4f25-92fb-a50a6498ef17 passed in
+   159.813 s with build 37.913 and tests 109.833.
+8. Enforced paths on runtime, support and media declarations. Unwrapped
+   C linkage blocks on migrated roots and verified a hidden typedef
+   negative. Retired both Machine inventories without accepting drift
+   elsewhere. Updated four manifests. Frozen upstream pairs unchanged.
+
+S7 Small complete. S8 covers Adapter and input consumers.
