@@ -80,73 +80,73 @@ static lib_status nxvm_machine_test_media_close_failure_destroy(lib_storage_medi
 
 static lib_bool nxvm_machine_test_media_record_failures(nxvm_machine_media_hdd *hdd)
 {
-    const nxvm_board_media_provider *provider = nxvm_machine_media_hdd_media_provider();
-    nxvm_board_media_record record = {.data = {0x5au},
+    const nxvm_hardware_board_base_media_provider *provider = nxvm_machine_media_hdd_media_provider();
+    nxvm_hardware_board_base_media_record record = {.data = {0x5au},
         .ecc = {1u, 2u, 3u, 4u}, .ecc_present = LIB_TRUE};
-    nxvm_board_media_record observed = {0};
+    nxvm_hardware_board_base_media_record observed = {0};
     lib_u32 live = nxvm_machine_test_media_live_allocations;
     lib_u32 writes = nxvm_machine_test_media_write_calls;
 
     nxvm_machine_test_media_allocation_failure_pending = LIB_TRUE;
-    if (provider->write_record(hdd, 0u, &record) != NXVM_BOARD_MEDIA_RESULT_TRANSIENT ||
+    if (provider->write_record(hdd, 0u, &record) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_TRANSIENT ||
         nxvm_machine_test_media_live_allocations != live || nxvm_machine_test_media_write_calls != writes)
         return LIB_TRUE;
     nxvm_machine_test_media_allocation_failure_pending = LIB_FALSE;
-    if (provider->write_record(hdd, 0u, &record) != NXVM_BOARD_MEDIA_RESULT_OK ||
+    if (provider->write_record(hdd, 0u, &record) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
         nxvm_machine_test_media_live_allocations != live + 1u) return LIB_TRUE;
     record.data[0] = 0x42u;
     record.ecc[0] = 0xabu;
     nxvm_machine_test_media_write_failure_pending = LIB_TRUE;
-    if (provider->write_record(hdd, 0u, &record) != NXVM_BOARD_MEDIA_RESULT_PERMANENT ||
+    if (provider->write_record(hdd, 0u, &record) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT ||
         nxvm_machine_test_media_live_allocations != live + 1u) return LIB_TRUE;
     nxvm_machine_test_media_write_failure_pending = LIB_FALSE;
-    if (provider->read_record(hdd, 0u, &observed) != NXVM_BOARD_MEDIA_RESULT_OK ||
+    if (provider->read_record(hdd, 0u, &observed) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
         observed.data[0] != 0x5au || !observed.ecc_present || observed.ecc[0] != 1u)
         return LIB_TRUE;
     /* Ordinary writes with no ECC must also preserve old facts on failure. */
     record.ecc_present = LIB_FALSE;
     nxvm_machine_test_media_write_failure_pending = LIB_TRUE;
-    if (provider->write_record(hdd, 0u, &record) != NXVM_BOARD_MEDIA_RESULT_PERMANENT ||
+    if (provider->write_record(hdd, 0u, &record) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT ||
         nxvm_machine_test_media_live_allocations != live + 1u) return LIB_TRUE;
     nxvm_machine_test_media_write_failure_pending = LIB_FALSE;
-    if (provider->read_record(hdd, 0u, &observed) != NXVM_BOARD_MEDIA_RESULT_OK ||
+    if (provider->read_record(hdd, 0u, &observed) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
         observed.data[0] != 0x5au || !observed.ecc_present || observed.ecc[0] != 1u)
         return LIB_TRUE;
     observed.data[0] = 0x55u;
     observed.ecc[0] = 0x66u;
     nxvm_machine_test_media_read_failure_pending = LIB_TRUE;
-    if (provider->read_record(hdd, 0u, &observed) != NXVM_BOARD_MEDIA_RESULT_PERMANENT ||
+    if (provider->read_record(hdd, 0u, &observed) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT ||
         observed.data[0] != 0x55u || observed.ecc[0] != 0x66u || !observed.ecc_present)
         return LIB_TRUE;
     nxvm_machine_test_media_read_failure_pending = LIB_FALSE;
     {
-        nxvm_board_media_track track = {.sector_count = 1u};
+        nxvm_hardware_board_base_media_track track = {.sector_count = 1u};
         nxvm_machine_media_hdd_track *installed;
         const lib_u32 before = nxvm_machine_test_media_live_allocations;
         const lib_u32 before_writes = nxvm_machine_test_media_write_calls;
 
         nxvm_machine_test_media_allocation_failure_pending = LIB_TRUE;
-        if (provider->format_track(hdd, &track) != NXVM_BOARD_MEDIA_RESULT_TRANSIENT ||
+        if (provider->format_track(hdd, &track) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_TRANSIENT ||
             nxvm_machine_test_media_live_allocations != before || hdd->connect.tracks != LIB_NULL ||
             nxvm_machine_test_media_write_calls != before_writes) return LIB_TRUE;
         nxvm_machine_test_media_allocation_failure_pending = LIB_FALSE;
-        if (provider->format_track(hdd, &track) != NXVM_BOARD_MEDIA_RESULT_OK ||
+        if (provider->format_track(hdd, &track) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
             nxvm_machine_test_media_live_allocations != before) return LIB_TRUE;
         /* Format consumes the old tag; install a new record before fill failure. */
         record.data[0] = 0x5au;
         record.ecc[0] = 1u;
         record.ecc_present = LIB_TRUE;
-        if (provider->write_record(hdd, 0u, &record) != NXVM_BOARD_MEDIA_RESULT_OK ||
+        if (provider->write_record(hdd, 0u, &record) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
             nxvm_machine_test_media_live_allocations != before + 1u) return LIB_TRUE;
         installed = hdd->connect.tracks;
         track.bad[0] = LIB_TRUE;
         track.fill_payload = LIB_TRUE;
         nxvm_machine_test_media_write_failure_pending = LIB_TRUE;
-        if (provider->format_track(hdd, &track) != NXVM_BOARD_MEDIA_RESULT_PERMANENT ||
+        if (provider->format_track(hdd, &track) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT ||
             nxvm_machine_test_media_live_allocations != before + 1u || hdd->connect.tracks != installed ||
             hdd->connect.tracks->format.bad[0]) return LIB_TRUE;
         nxvm_machine_test_media_write_failure_pending = LIB_FALSE;
-        if (provider->read_record(hdd, 0u, &observed) != NXVM_BOARD_MEDIA_RESULT_OK ||
+        if (provider->read_record(hdd, 0u, &observed) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
             observed.data[0] != 0x5au || !observed.ecc_present || observed.ecc[0] != 1u)
             return LIB_TRUE;
     }
@@ -155,7 +155,7 @@ static lib_bool nxvm_machine_test_media_record_failures(nxvm_machine_media_hdd *
 
 int main(void)
 {
-    static const nxvm_board_media_geometry fdd_geometry = {
+    static const nxvm_hardware_board_base_media_geometry fdd_geometry = {
         1u, 512u, 1u, 1u, 1u
     };
     static const lib_u8 fdd_bytes[512] = { 0xa5u };
@@ -179,20 +179,20 @@ int main(void)
             sizeof(replacement_fdd_bytes)) != LIB_STATUS_IO_ERROR ||
         !nxvm_machine_media_fdd_has_media(&fdd) ||
         nxvm_machine_media_fdd_media_provider()->read_bytes(&fdd, 0u, &byte, 1u) !=
-            NXVM_BOARD_MEDIA_RESULT_OK ||
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
         byte != replacement_fdd_bytes[0u]) return 1;
     nxvm_machine_test_media_close_failure_pending = LIB_TRUE;
     if (nxvm_machine_media_hdd_replace_bytes(&hdd, replacement_hdd_bytes,
             sizeof(replacement_hdd_bytes)) != LIB_STATUS_IO_ERROR ||
         !nxvm_machine_media_hdd_has_media(&hdd) ||
         nxvm_machine_media_hdd_media_provider()->read_bytes(&hdd, 0u, &byte, 1u) !=
-            NXVM_BOARD_MEDIA_RESULT_OK || byte != replacement_hdd_bytes[0u]) return 1;
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK || byte != replacement_hdd_bytes[0u]) return 1;
     if (hdd.connect.records != LIB_NULL || hdd.connect.tracks != LIB_NULL) return 1;
     {
-        nxvm_board_media_record record = {.ecc = {4u, 3u, 2u, 1u},
+        nxvm_hardware_board_base_media_record record = {.ecc = {4u, 3u, 2u, 1u},
             .ecc_present = LIB_TRUE};
         if (nxvm_machine_media_hdd_media_provider()->write_record(&hdd, 0u, &record) !=
-                NXVM_BOARD_MEDIA_RESULT_OK) return 1;
+                NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) return 1;
     }
 
     nxvm_machine_test_media_close_failure_pending = LIB_TRUE;

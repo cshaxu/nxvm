@@ -3,7 +3,7 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "nxvm-hardware/board-base/vadp.h"
 
-static lib_bool board_consider_relative(lib_u64 source_ticks, lib_u64 *io_source_ticks)
+static lib_bool nxvm_hardware_board_base_consider_relative(lib_u64 source_ticks, lib_u64 *io_source_ticks)
 {
     if (source_ticks == 0u) return LIB_TRUE;
     if (*io_source_ticks == 0u || source_ticks < *io_source_ticks)
@@ -11,7 +11,7 @@ static lib_bool board_consider_relative(lib_u64 source_ticks, lib_u64 *io_source
     return LIB_FALSE;
 }
 
-static lib_bool board_consider_clock(const x86_core_machine_clock_domain *clock,
+static lib_bool nxvm_hardware_board_base_consider_clock(const x86_core_machine_clock_domain *clock,
     lib_u64 device_ticks, lib_u64 *io_source_ticks)
 {
     lib_u64 source_ticks;
@@ -19,22 +19,22 @@ static lib_bool board_consider_clock(const x86_core_machine_clock_domain *clock,
     if (device_ticks == 0u) return LIB_TRUE;
     if (x86_core_machine_clock_domain_source_ticks_until(clock, device_ticks,
             &source_ticks) != LIB_STATUS_OK) return LIB_FALSE;
-    return board_consider_relative(source_ticks, io_source_ticks);
+    return nxvm_hardware_board_base_consider_relative(source_ticks, io_source_ticks);
 }
 
-static lib_bool board_consider_absolute(lib_u64 now, lib_u64 due_tick,
+static lib_bool nxvm_hardware_board_base_consider_absolute(lib_u64 now, lib_u64 due_tick,
     lib_u64 *io_source_ticks)
 {
     if (due_tick <= now) return LIB_TRUE;
-    return board_consider_relative(due_tick - now, io_source_ticks);
+    return nxvm_hardware_board_base_consider_relative(due_tick - now, io_source_ticks);
 }
 
-static void board_consider_pit(x86_pit *pit, lib_bool poll_refresh,
+static void nxvm_hardware_board_base_consider_pit(x86_pit *pit, lib_bool poll_refresh,
     const x86_core_machine_clock_domain *clock, lib_u64 now,
     lib_bool coherent, lib_u64 *projection, lib_u64 *io_source_ticks)
 {
     if (coherent && *projection > now) {
-        (void)board_consider_relative(*projection - now, io_source_ticks);
+        (void)nxvm_hardware_board_base_consider_relative(*projection - now, io_source_ticks);
         return;
     }
     lib_u64 device_ticks, source_ticks;
@@ -45,13 +45,13 @@ static void board_consider_pit(x86_pit *pit, lib_bool poll_refresh,
         x86_core_machine_clock_domain_source_ticks_until(clock, device_ticks,
             &source_ticks) != LIB_STATUS_OK) return;
     if (coherent && source_ticks <= LIB_UINT64_MAX - now) *projection = now + source_ticks;
-    (void)board_consider_relative(source_ticks, io_source_ticks);
+    (void)nxvm_hardware_board_base_consider_relative(source_ticks, io_source_ticks);
 }
 
-void nxvm_board_deadline_observe(void *owner, lib_u64 now,
+void nxvm_hardware_board_base_deadline_observe(void *owner, lib_u64 now,
     x86_core_machine_attachment_deadline_observation *out_observation)
 {
-    nxvm_board_state *board = owner;
+    nxvm_hardware_board_base_state *board = owner;
     lib_u64 device_ticks;
     lib_u64 due_tick;
 
@@ -61,7 +61,7 @@ void nxvm_board_deadline_observe(void *owner, lib_u64 now,
     if (board->profile_binding.cpu_hold_asserted != LIB_NULL &&
         board->profile_binding.cpu_hold_asserted(board->profile_binding.context))
         out_observation->source_ticks = 1u;
-    const lib_bool dma_pending = nxvm_board_dma_has_pending_request(board->shared_dma);
+    const lib_bool dma_pending = nxvm_hardware_board_base_dma_has_pending_request(board->shared_dma);
     const lib_bool dma_qualified = board->timing_declarations_copied && board->dma_clock_explicit;
     if (dma_pending && !dma_qualified) {
         out_observation->l1_compatibility = LIB_TRUE;
@@ -71,7 +71,7 @@ void nxvm_board_deadline_observe(void *owner, lib_u64 now,
     if (board->timing_declarations_copied) {
         if (board->shared_vadp != LIB_NULL &&
             x86_video_ticks_until_event(board->shared_vadp->chip, &device_ticks) ==
-                LIB_STATUS_OK && board_consider_clock(&board->vadp_clock,
+                LIB_STATUS_OK && nxvm_hardware_board_base_consider_clock(&board->vadp_clock,
                     device_ticks, &out_observation->source_ticks))
             out_observation->immediate_due = LIB_TRUE;
 
@@ -80,54 +80,54 @@ void nxvm_board_deadline_observe(void *owner, lib_u64 now,
         const lib_bool coherent = board->pit_advanced_through_tick == now && now != LIB_UINT64_MAX;
         const lib_bool poll_refresh = board->dma_configured &&
             board->dma_wiring.refresh_disconnected && !board->profile_binding.owns_refresh_output;
-        board_consider_pit(board->shared_pit, poll_refresh, &board->pit_clock, now,
+        nxvm_hardware_board_base_consider_pit(board->shared_pit, poll_refresh, &board->pit_clock, now,
             coherent, &board->pit_projected_due[0], &out_observation->source_ticks);
         if (board->auxiliary_pit != LIB_NULL)
-            board_consider_pit(board->auxiliary_pit, LIB_FALSE, &board->auxiliary_pit_clock, now,
+            nxvm_hardware_board_base_consider_pit(board->auxiliary_pit, LIB_FALSE, &board->auxiliary_pit_clock, now,
                 coherent, &board->pit_projected_due[1], &out_observation->source_ticks);
 
         if (board->rtc_cmos_configured &&
             x86_rtc_ticks_until_irq(board->shared_rtc, &device_ticks) ==
-                LIB_STATUS_OK && board_consider_clock(&board->rtc_clock,
+                LIB_STATUS_OK && nxvm_hardware_board_base_consider_clock(&board->rtc_clock,
                     device_ticks, &out_observation->source_ticks))
             out_observation->immediate_due = LIB_TRUE;
     }
     if (dma_pending && dma_qualified &&
-        board_consider_clock(&board->dma_clock, 1u,
+        nxvm_hardware_board_base_consider_clock(&board->dma_clock, 1u,
             &out_observation->source_ticks))
         out_observation->immediate_due = LIB_TRUE;
     if (board->fdc_configured &&
-        nxvm_board_fdc_next_due_tick(board->fdc, &due_tick) ==
+        nxvm_hardware_board_base_fdc_next_due_tick(board->fdc, &due_tick) ==
         LIB_STATUS_OK) {
         if (due_tick <= now) out_observation->fast_advance_blocked = LIB_TRUE;
-        if (board_consider_absolute(now, due_tick,
+        if (nxvm_hardware_board_base_consider_absolute(now, due_tick,
                 &out_observation->source_ticks))
             out_observation->immediate_due = LIB_TRUE;
     }
-    if (nxvm_board_hdc_next_due_tick(board->hdc, &due_tick) ==
-        LIB_STATUS_OK && board_consider_absolute(now, due_tick,
+    if (nxvm_hardware_board_base_hdc_next_due_tick(board->hdc, &due_tick) ==
+        LIB_STATUS_OK && nxvm_hardware_board_base_consider_absolute(now, due_tick,
             &out_observation->source_ticks))
         out_observation->immediate_due = LIB_TRUE;
     if (board->profile_binding.next_deadline != LIB_NULL &&
         board->profile_binding.next_deadline(board->profile_binding.context, now, &due_tick) &&
-        board_consider_absolute(now, due_tick,
+        nxvm_hardware_board_base_consider_absolute(now, due_tick,
             &out_observation->source_ticks))
         out_observation->immediate_due = LIB_TRUE;
     if (board->shared_kbc != LIB_NULL &&
-        nxvm_board_kbc_ticks_until_event(board->shared_kbc,
+        nxvm_hardware_board_at_kbc_ticks_until_event(board->shared_kbc,
             &device_ticks) == LIB_STATUS_OK &&
-        board_consider_clock(&board->kbc_clock, device_ticks,
+        nxvm_hardware_board_base_consider_clock(&board->kbc_clock, device_ticks,
             &out_observation->source_ticks))
         out_observation->immediate_due = LIB_TRUE;
-    if (nxvm_board_pic_ticks_until_event(board->shared_pic_master,
+    if (nxvm_hardware_board_base_pic_ticks_until_event(board->shared_pic_master,
             board->shared_pic_slave, &device_ticks) == LIB_STATUS_OK &&
-        board_consider_relative(device_ticks,
+        nxvm_hardware_board_base_consider_relative(device_ticks,
             &out_observation->source_ticks))
         out_observation->immediate_due = LIB_TRUE;
-    if (board->keyboard_topology == NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI &&
+    if (board->keyboard_topology == NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI &&
         board->keyboard_binding->deadline(board->xt_keyboard,
             &device_ticks) == LIB_STATUS_OK) {
-        if (board_consider_relative(device_ticks, &out_observation->source_ticks))
+        if (nxvm_hardware_board_base_consider_relative(device_ticks, &out_observation->source_ticks))
             out_observation->immediate_due = LIB_TRUE;
     }
 }

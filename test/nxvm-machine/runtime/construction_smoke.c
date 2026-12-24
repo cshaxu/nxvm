@@ -30,22 +30,22 @@ typedef struct nxvm_machine_test_runtime_construction_probe {
     lib_bool ata;
 } nxvm_machine_test_runtime_construction_probe;
 
-static lib_status nxvm_machine_test_runtime_configure_plan(void *context, nxvm_board_plan *plan)
+static lib_status nxvm_machine_test_runtime_configure_plan(void *context, nxvm_hardware_board_base_plan *plan)
 {
     nxvm_machine_test_runtime_construction_probe *probe = context;
 
     lib_test_assert(plan != LIB_NULL && !probe->released);
     ++probe->configure_count;
     if (probe->ata) {
-        const nxvm_board_hdc_config config = {
-            .protocol = NXVM_BOARD_HDC_PROTOCOL_ATA_PIO,
+        const nxvm_hardware_board_base_hdc_config config = {
+            .protocol = NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_ATA_PIO,
             .irq = 14u,
             .bus.task_file = {.data_port = 0x1f0u, .error_features_port = 0x1f1u,
                 .sector_count_port = 0x1f2u, .sector_number_port = 0x1f3u,
                 .cylinder_low_port = 0x1f4u, .cylinder_high_port = 0x1f5u,
                 .drive_head_port = 0x1f6u, .status_command_port = 0x1f7u,
                 .alternate_status_device_control_port = 0x3f6u}};
-        return nxvm_board_plan_configure_hdc(plan, NXVM_MACHINE_MEDIA_HDD_ID,
+        return nxvm_hardware_board_base_plan_configure_hdc(plan, NXVM_MACHINE_MEDIA_HDD_ID,
             NXVM_MACHINE_MEDIA_HDD_SECONDARY_ID, &config);
     }
     return probe->configure_status;
@@ -89,7 +89,7 @@ static lib_status nxvm_machine_test_runtime_reset_firmware(void *context,
     return probe->reset_status;
 }
 
-static lib_status nxvm_machine_test_runtime_before_reset(void *context, nxvm_board_state *board)
+static lib_status nxvm_machine_test_runtime_before_reset(void *context, nxvm_hardware_board_base_state *board)
 {
     nxvm_machine_test_runtime_construction_probe *probe = context;
     lib_test_assert(board != LIB_NULL && !probe->released);
@@ -143,13 +143,13 @@ static nxvm_machine_runtime_construction nxvm_machine_test_runtime_prepare(nxvm_
     nxvm_machine_runtime_construction value = {
         .core_config = {
             .memory_bytes = (2u * 1024u * 1024u),
-            .keyboard_topology = NXVM_BOARD_KEYBOARD_TOPOLOGY_8042,
+            .keyboard_topology = NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042,
             .shared_pit_personality = X86_PIT_PERSONALITY_8254
         },
         .topology = {
             .dma_present = LIB_TRUE,
-            .dma = {2u, NXVM_BOARD_DMA_CONTROLLER_COUNT,
-                NXVM_BOARD_DMA_CASCADE_CHANNEL},
+            .dma = {2u, NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
+                NXVM_HARDWARE_BOARD_BASE_DMA_CASCADE_CHANNEL},
             .fdc_present = LIB_TRUE,
             .fdc_drives = {
                 .media_id = {NXVM_MACHINE_MEDIA_FDD_ID},
@@ -206,8 +206,8 @@ static void nxvm_machine_test_runtime_check_floppy_lifecycle(void)
     nxvm_machine_runtime_instance *machine = LIB_NULL;
     emulator_machine *executor = LIB_NULL;
     emulator_machine_driver driver;
-    nxvm_board_media_info before, after;
-    const nxvm_board_media_provider *media = nxvm_machine_media_fdd_media_provider();
+    nxvm_hardware_board_base_media_info before, after;
+    const nxvm_hardware_board_base_media_provider *media = nxvm_machine_media_fdd_media_provider();
     lib_test_assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
     for (lib_size remaining = 1440u * 1024u; remaining != 0u; remaining -= sizeof(zeroes))
         lib_test_assert(lib_storage_file_writer_write(writer, zeroes, sizeof(zeroes)) == LIB_STATUS_OK);
@@ -218,21 +218,21 @@ static void nxvm_machine_test_runtime_check_floppy_lifecycle(void)
     lib_test_assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_create(&driver, kvm_base_publisher_output(&publisher), &executor) == LIB_STATUS_OK);
     lib_test_assert(nxvm_machine_runtime_bind_emulator_machine(machine, executor) == LIB_STATUS_OK);
-    lib_test_assert(media->query(machine->floppy[0u], &before) == NXVM_BOARD_MEDIA_RESULT_OK);
+    lib_test_assert(media->query(machine->floppy[0u], &before) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK);
     lib_test_assert(nxvm_machine_runtime_insert_fdd(machine, path) == 0);
-    lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_BOARD_MEDIA_RESULT_OK &&
+    lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
         after.generation == before.generation + 1u && machine->floppy_image_path[0u][0] != '\0');
     before = after;
     nxvm_machine_runtime_executor_state_start(&machine->control.state);
     lib_test_assert(nxvm_machine_runtime_insert_fdd(machine, path) != 0);
-    lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_BOARD_MEDIA_RESULT_OK &&
+    lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
         after.generation == before.generation && machine->floppy_image_path[0u][0] != '\0');
     lib_test_assert(nxvm_machine_runtime_eject_fdd(machine) != 0);
-    lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_BOARD_MEDIA_RESULT_OK &&
+    lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
         after.generation == before.generation && machine->floppy_image_path[0u][0] != '\0');
     nxvm_machine_runtime_executor_state_stop(&machine->control.state);
     lib_test_assert(nxvm_machine_runtime_eject_fdd(machine) == 0);
-    lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_BOARD_MEDIA_RESULT_ABSENT &&
+    lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT &&
         !after.present && machine->floppy_image_path[0u][0] == '\0');
     lib_test_assert(emulator_machine_shutdown(executor) == LIB_STATUS_OK);
     lib_test_assert(nxvm_machine_runtime_bind_emulator_machine(machine, LIB_NULL) == LIB_STATUS_OK);
@@ -245,7 +245,7 @@ static void nxvm_machine_test_runtime_check_floppy_lifecycle(void)
 static void nxvm_machine_test_runtime_check_partial_media_cleanup(void)
 {
     nxvm_machine_runtime_instance partial = {0};
-    const nxvm_board_media_geometry geometry = {2880u, 512u, 80u, 2u, 18u};
+    const nxvm_hardware_board_base_media_geometry geometry = {2880u, 512u, 80u, 2u, 18u};
 
     lib_test_assert(nxvm_machine_media_fdd_allocate(&geometry, &partial.floppy[0u]) ==
         LIB_STATUS_OK);
@@ -267,8 +267,8 @@ static void nxvm_machine_test_runtime_check_fixed_disk_slot_contract(void)
     const nxvm_machine_runtime_config second_on_single = {
         .fixed_disk_image = {LIB_NULL, "second.img"}};
     nxvm_machine_runtime_instance *machine = LIB_NULL;
-    nxvm_board_media_info information = {0};
-    nxvm_board_media_result result = NXVM_BOARD_MEDIA_RESULT_PERMANENT;
+    nxvm_hardware_board_base_media_info information = {0};
+    nxvm_hardware_board_base_media_result result = NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
     lib_u8 sector[512u] = {0x34u, 0x12u};
     lib_u32 value = 0u;
     x86_core_machine_run_result run = {0};
@@ -277,12 +277,12 @@ static void nxvm_machine_test_runtime_check_fixed_disk_slot_contract(void)
     construction.fixed_disk_slot_count = 2u;
     lib_test_assert(nxvm_machine_runtime_create(&empty, &construction, &machine) == LIB_STATUS_OK);
     lib_test_assert(machine->fixed_disk[0u] != LIB_NULL && machine->fixed_disk[1u] != LIB_NULL);
-    lib_test_assert(nxvm_board_media_query(machine->media_registry,
+    lib_test_assert(nxvm_hardware_board_base_media_query(machine->media_registry,
         NXVM_MACHINE_MEDIA_HDD_ID, &information, &result) == LIB_STATUS_OK &&
-        result == NXVM_BOARD_MEDIA_RESULT_ABSENT);
-    lib_test_assert(nxvm_board_media_query(machine->media_registry,
+        result == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT);
+    lib_test_assert(nxvm_hardware_board_base_media_query(machine->media_registry,
         NXVM_MACHINE_MEDIA_HDD_SECONDARY_ID, &information, &result) == LIB_STATUS_OK &&
-        result == NXVM_BOARD_MEDIA_RESULT_ABSENT);
+        result == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT);
     /* The master is absent; the secondary media is an in-memory overlay. */
     lib_test_assert(nxvm_machine_media_hdd_replace_bytes(machine->fixed_disk[1u],
         sector, sizeof(sector)) == LIB_STATUS_OK);
@@ -303,15 +303,15 @@ static void nxvm_machine_test_runtime_check_fixed_disk_slot_contract(void)
     /* Cold reset retains both the disk owner and dirty overlay contents. */
     emulator_machine_driver driver;
     nxvm_machine_media_hdd *disk = machine->fixed_disk[1u];
-    const nxvm_board_media_provider *provider = nxvm_machine_media_hdd_media_provider();
+    const nxvm_hardware_board_base_media_provider *provider = nxvm_machine_media_hdd_media_provider();
     sector[0u] = 0xabu;
     lib_test_assert(provider->write_bytes(disk, 0u, sector, sizeof(sector)) ==
-        NXVM_BOARD_MEDIA_RESULT_OK);
+        NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK);
     lib_test_assert(nxvm_machine_runtime_describe_emulator_driver(machine, &driver) == LIB_STATUS_OK &&
         driver.reset(driver.context) && machine->fixed_disk[1u] == disk);
     sector[0u] = 0u;
     lib_test_assert(provider->read_bytes(disk, 0u, sector, sizeof(sector)) ==
-        NXVM_BOARD_MEDIA_RESULT_OK && sector[0u] == 0xabu);
+        NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK && sector[0u] == 0xabu);
     lib_test_assert(nxvm_machine_runtime_destroy(machine) == LIB_STATUS_OK);
     lib_test_assert(probe.released && probe.release_count == 1u);
 
@@ -345,7 +345,7 @@ static void nxvm_machine_test_runtime_check_no_floppy_media_contract(void)
 static void nxvm_machine_test_runtime_check_cmos_seed_decode_contract(void)
 {
     nxvm_machine_runtime_instance machine = {0};
-    nxvm_board_plan_topology topology = {.rtc_cmos_present = LIB_TRUE};
+    nxvm_hardware_board_base_plan_topology topology = {.rtc_cmos_present = LIB_TRUE};
 
     machine.construction.cmos_seed_present = LIB_TRUE;
     machine.construction.cmos_seed_bytes = NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES;
@@ -515,7 +515,7 @@ lib_i32 main(void)
     lib_test_assert(machine == LIB_NULL && probe.release_count == 1u);
     probe = (nxvm_machine_test_runtime_construction_probe) {0};
     construction = nxvm_machine_test_runtime_prepare(&probe);
-    construction.media_kind = (nxvm_board_floppy_kind)99;
+    construction.media_kind = (nxvm_hardware_board_base_floppy_kind)99;
     lib_test_assert(nxvm_machine_runtime_create(&runtime, &construction, &machine) ==
         LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(machine == LIB_NULL && probe.release_count == 1u);

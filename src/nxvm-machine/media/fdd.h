@@ -29,13 +29,13 @@ typedef struct {
 } nxvm_machine_media_fdd_connect;
 
 struct nxvm_machine_media_fdd {
-    nxvm_board_media_geometry geometry;
+    nxvm_hardware_board_base_media_geometry geometry;
     nxvm_machine_media_fdd_data data;
     nxvm_machine_media_fdd_connect connect;
 };
 
 lib_status nxvm_machine_media_fdd_initialize_with_geometry(nxvm_machine_media_fdd *fdd,
-    const nxvm_board_media_geometry *geometry);
+    const nxvm_hardware_board_base_media_geometry *geometry);
 void nxvm_machine_media_fdd_finalize(nxvm_machine_media_fdd *fdd);
 
 #ifdef __cplusplus

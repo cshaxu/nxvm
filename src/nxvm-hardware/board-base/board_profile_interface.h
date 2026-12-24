@@ -1,5 +1,5 @@
-#ifndef NXVM_BOARD_PROFILE_INTERFACE_H
-#define NXVM_BOARD_PROFILE_INTERFACE_H
+#ifndef NXVM_HARDWARE_BOARD_BASE_PROFILE_INTERFACE_H
+#define NXVM_HARDWARE_BOARD_BASE_PROFILE_INTERFACE_H
 
 #include "lib/types/scalar_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
@@ -9,27 +9,27 @@
 #include "nxvm-hardware/board-base/dma_bus_interface.h"
 
 /* Existing serialized board reset boundaries, in execution order. */
-typedef enum nxvm_board_reset_phase {
-    NXVM_BOARD_RESET_BEFORE_DEVICES,
-    NXVM_BOARD_RESET_PORT_LATCHES,
-    NXVM_BOARD_RESET_AFTER_PIT,
-    NXVM_BOARD_RESET_FINAL_REFRESH
-} nxvm_board_reset_phase;
+typedef enum nxvm_hardware_board_base_reset_phase {
+    NXVM_HARDWARE_BOARD_BASE_RESET_BEFORE_DEVICES,
+    NXVM_HARDWARE_BOARD_BASE_RESET_PORT_LATCHES,
+    NXVM_HARDWARE_BOARD_BASE_RESET_AFTER_PIT,
+    NXVM_HARDWARE_BOARD_BASE_RESET_FINAL_REFRESH
+} nxvm_hardware_board_base_reset_phase;
 
 /* One frozen board-specific attachment, never a device registry. Composition
  * transfers its lifetime only after successful construction. Core remains
  * the sole clock/route owner; callbacks neither run a worker nor advance time.
  * finalize runs before borrowed board devices are destroyed. */
-typedef struct nxvm_board_profile_binding {
+typedef struct nxvm_hardware_board_base_profile_binding {
     void *context;
-    void (*reset)(void *context, nxvm_board_reset_phase phase);
+    void (*reset)(void *context, nxvm_hardware_board_base_reset_phase phase);
     void (*refresh_nmi)(void *context);
     lib_bool (*refresh_request)(void *context, lib_u8 *out_address);
     void (*refresh_complete)(void *context);
     /* An asserted profile hold withholds CPU retirement while the existing
      * scheduler continues clock and DMA ownership. */
     lib_bool (*cpu_hold_asserted)(void *context);
-    nxvm_board_kbc_command_extension kbc_command_extension;
+    nxvm_hardware_board_at_kbc_command_extension kbc_command_extension;
     /* Optional next observable due tick on the existing Core time axis. */
     lib_bool (*next_deadline)(void *context, lib_u64 now, lib_u64 *out_tick);
     void (*finalize)(void *context);
@@ -51,30 +51,30 @@ typedef struct nxvm_board_profile_binding {
     lib_u8 *(*rtc_cmos_override)(void *context, lib_u8 index);
     /* Same lifetime and plain-memory restrictions as the Machine attachment. */
     lib_status (*smm_window)(void *context, lib_u32 base, lib_u8 **data, lib_size *bytes);
-} nxvm_board_profile_binding;
+} nxvm_hardware_board_base_profile_binding;
 
 /* Scoped construction inputs, not a runtime board getter. Handles are
  * borrowed; a successfully bound Profile must release its routes and sinks
  * before the common board destroys these devices. */
-typedef struct nxvm_board_profile_services {
+typedef struct nxvm_hardware_board_base_profile_services {
     x86_core_machine *core;
     x86_pit *pit;
     x86_pit *auxiliary_pit;
     void (*speaker)(void *context, lib_u8 lines);
     void *speaker_context;
     /* Borrowed PIC endpoints; IRQ sources remain owned by the board. */
-    nxvm_board_pic_bus *pic_master;
-    nxvm_board_pic_bus *pic_slave;
-    nxvm_board_dma_bus *dma;
+    nxvm_hardware_board_base_pic_bus *pic_master;
+    nxvm_hardware_board_base_pic_bus *pic_slave;
+    nxvm_hardware_board_base_dma_bus *dma;
     /* Update only Port A's fast A20 latch; the board combines it with KBC A20. */
     lib_status (*set_fast_a20)(void *context, lib_bool enabled);
     void *fast_a20_context;
-} nxvm_board_profile_services;
+} nxvm_hardware_board_base_profile_services;
 
 /* On failure leave out_binding empty and release the unpublished candidate.
  * The context is used only for construction, never retained by the board. */
-typedef lib_status (*nxvm_board_profile_factory)(
-    const nxvm_board_profile_services *services, void *context,
-    nxvm_board_profile_binding *out_binding);
+typedef lib_status (*nxvm_hardware_board_base_profile_factory)(
+    const nxvm_hardware_board_base_profile_services *services, void *context,
+    nxvm_hardware_board_base_profile_binding *out_binding);
 
 #endif

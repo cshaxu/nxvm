@@ -213,7 +213,7 @@ lib_status nxvm_product_test_setup_ini_session_open_with_overlay_transform(const
 }
 
 lib_status nxvm_product_test_setup_ini_session_overlay_read(const nxvm_product_test_setup_ini_session *session,
-    nxvm_board_media_id id, void **out_bytes, lib_size *out_count)
+    nxvm_hardware_board_base_media_id id, void **out_bytes, lib_size *out_count)
 {
     if (session == LIB_NULL || session->session == LIB_NULL ||
         out_bytes == LIB_NULL || out_count == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -221,7 +221,7 @@ lib_status nxvm_product_test_setup_ini_session_overlay_read(const nxvm_product_t
 }
 
 lib_status nxvm_product_test_setup_ini_session_overlay_write(nxvm_product_test_setup_ini_session *session,
-    nxvm_board_media_id id, const void *bytes, lib_size byte_count)
+    nxvm_hardware_board_base_media_id id, const void *bytes, lib_size byte_count)
 {
     if (session == LIB_NULL || session->session == LIB_NULL || bytes == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;

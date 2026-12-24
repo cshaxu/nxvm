@@ -189,7 +189,7 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03d5u, 0u);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03d4u, 0x12u);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03d5u, 199u);
-    failed |= nxvm_board_observe_display_snapshot(session->board, LIB_TRUE,
+    failed |= nxvm_hardware_board_base_observe_display_snapshot(session->board, LIB_TRUE,
         0u, &observation) != LIB_STATUS_OK ||
         !observation.generation_reliable || !observation.capture_required;
 
@@ -218,7 +218,7 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
 
     failed |= !nxvm_machine_test_runtime_support_display_composition_enable_planar(session) ||
         x86_core_machine_memory_write(session->x86_core_machine,
-            NXVM_BOARD_VADP_EGA_APERTURE_BASE, &ega_pixel,
+            NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, &ega_pixel,
             sizeof(ega_pixel)) != LIB_STATUS_OK ||
         !nxvm_machine_test_runtime_support_display_composition_capture(session, &frame,
             X86_VIDEO_KIND_EGA_320X200X16) ||
@@ -249,7 +249,7 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
     failed |= !nxvm_machine_test_runtime_support_display_composition_delivery(session);
     ega_snapshot_generation = session->display_snapshot_generation;
     failed |= !session->display_snapshot_generation_valid ||
-        nxvm_board_observe_display_snapshot(session->board, LIB_TRUE,
+        nxvm_hardware_board_base_observe_display_snapshot(session->board, LIB_TRUE,
             ega_snapshot_generation, &observation) != LIB_STATUS_OK ||
         !observation.generation_reliable || observation.capture_required ||
         observation.generation != ega_snapshot_generation;
@@ -261,9 +261,9 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
         session->display_snapshot_generation != ega_snapshot_generation;
     ega_pixel = 0x5au;
     failed |= x86_core_machine_memory_write(session->x86_core_machine,
-        NXVM_BOARD_VADP_EGA_APERTURE_BASE, &ega_pixel,
+        NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, &ega_pixel,
         sizeof(ega_pixel)) != LIB_STATUS_OK ||
-        nxvm_board_observe_display_snapshot(session->board, LIB_TRUE,
+        nxvm_hardware_board_base_observe_display_snapshot(session->board, LIB_TRUE,
             ega_snapshot_generation, &observation) != LIB_STATUS_OK ||
         !observation.generation_reliable || !observation.capture_required ||
         observation.generation == ega_snapshot_generation;
@@ -278,9 +278,9 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
     /* A pitch-only change must traverse the real Machine publication path,
      * not merely a direct chip capture or a forced redraw. */
     failed |= x86_core_machine_memory_write(session->x86_core_machine,
-        NXVM_BOARD_VADP_EGA_APERTURE_BASE + 2u, &(lib_u8){0x40u}, 1u) != LIB_STATUS_OK ||
+        NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE + 2u, &(lib_u8){0x40u}, 1u) != LIB_STATUS_OK ||
         x86_core_machine_memory_write(session->x86_core_machine,
-        NXVM_BOARD_VADP_EGA_APERTURE_BASE + 40u, &(lib_u8){0x20u}, 1u) != LIB_STATUS_OK;
+        NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE + 40u, &(lib_u8){0x20u}, 1u) != LIB_STATUS_OK;
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03d4u, 0x13u);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03d5u, 1u);
     session->last_display_publish_milliseconds = 0u;
@@ -302,7 +302,7 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
     nxvm_machine_runtime_reset(session);
     failed |= x86_core_machine_get_elapsed_ticks(session->x86_core_machine,
         &timeline) != LIB_STATUS_OK || timeline != 0u ||
-        nxvm_board_capture_display_snapshot(session->board, &snapshot) !=
+        nxvm_hardware_board_base_capture_display_snapshot(session->board, &snapshot) !=
             LIB_STATUS_UNSUPPORTED;
     /* Reset discards programmed geometry; a fresh port program restores text. */
     nxvm_machine_test_runtime_support_display_composition_enable_text(session, 25u);

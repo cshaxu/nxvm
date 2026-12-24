@@ -32,9 +32,9 @@ lib_status nxvm_product_test_setup_ini_session_open_with_overlay_transform(const
     const char *file_name, nxvm_product_test_setup_ini_session_overlay_transform transform,
     void *opaque, nxvm_product_test_setup_ini_session *out_session);
 lib_status nxvm_product_test_setup_ini_session_overlay_read(const nxvm_product_test_setup_ini_session *session,
-    nxvm_board_media_id id, void **out_bytes, lib_size *out_count);
+    nxvm_hardware_board_base_media_id id, void **out_bytes, lib_size *out_count);
 lib_status nxvm_product_test_setup_ini_session_overlay_write(nxvm_product_test_setup_ini_session *session,
-    nxvm_board_media_id id, const void *bytes, lib_size byte_count);
+    nxvm_hardware_board_base_media_id id, const void *bytes, lib_size byte_count);
 lib_status nxvm_product_test_setup_ini_session_restart(nxvm_product_test_setup_ini_session *session);
 /* Integration uses the same composed Common executor as the product whenever
  * a test drives a running guest.  Direct Core loops remain for owner-local

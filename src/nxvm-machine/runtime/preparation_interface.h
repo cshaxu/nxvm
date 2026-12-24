@@ -18,9 +18,9 @@ lib_status nxvm_machine_runtime_asset_copy(lib_u8 *destination, lib_size expecte
     nxvm_machine_runtime_asset_bytes source);
 
 /* Eligibility is a copied App policy, not inferred from a default kind.
- * Each bit is 1u << nxvm_board_floppy_kind. PROFILE_DEFAULT uses default_kind. */
+ * Each bit is 1u << nxvm_hardware_board_base_floppy_kind. PROFILE_DEFAULT uses default_kind. */
 lib_status nxvm_machine_runtime_floppy_select(const nxvm_machine_runtime_config *config,
-    nxvm_board_floppy_kind default_kind, lib_u32 allowed_kinds,
-    nxvm_board_floppy_kind *out_media);
+    nxvm_hardware_board_base_floppy_kind default_kind, lib_u32 allowed_kinds,
+    nxvm_hardware_board_base_floppy_kind *out_media);
 
 #endif

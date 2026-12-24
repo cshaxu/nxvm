@@ -7,7 +7,7 @@
 /* App supplies the board snapshot, drive kind and media kind. It retains neither
  * pointer. Machine derives the construction fields and owns the ROM copies. */
 typedef lib_status (*nxvm_machine_runtime_pc_at_profile_prepare)(const nxvm_machine_runtime_config *config,
-    nxvm_board_pc_at_plan_snapshot *profile,
+    nxvm_hardware_board_base_pc_at_plan_snapshot *profile,
     nxvm_machine_runtime_construction *construction);
 lib_status nxvm_machine_runtime_pc_at_construction_create(const nxvm_machine_runtime_config *config,
     const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_pc_at_profile_prepare prepare,

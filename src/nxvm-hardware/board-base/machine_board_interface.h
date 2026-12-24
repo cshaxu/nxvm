@@ -1,5 +1,5 @@
-#ifndef NXVM_BOARD_INTERFACE_H
-#define NXVM_BOARD_INTERFACE_H
+#ifndef NXVM_HARDWARE_BOARD_BASE_INTERFACE_H
+#define NXVM_HARDWARE_BOARD_BASE_INTERFACE_H
 
 #include "x86-core-base/machine/machine_interface.h"
 #include "nxvm-hardware/board-base/timing_interface.h"
@@ -15,33 +15,33 @@
 extern "C" {
 #endif
 
-typedef struct nxvm_board_state nxvm_board_state;
+typedef struct nxvm_hardware_board_base_state nxvm_hardware_board_base_state;
 #include "nxvm-hardware/board-base/board_profile_interface.h"
 
-#define NXVM_BOARD_DEFAULT_MEMORY_BYTES (16u * 1024u * 1024u)
+#define NXVM_HARDWARE_BOARD_BASE_DEFAULT_MEMORY_BYTES (16u * 1024u * 1024u)
 /* Stopped PC RAM replacement limits, not allocator or construction minima. */
-#define NXVM_BOARD_MINIMUM_MEMORY_BYTES (2u * 1024u * 1024u)
-#define NXVM_BOARD_MAXIMUM_MEMORY_BYTES (64u * 1024u * 1024u)
+#define NXVM_HARDWARE_BOARD_BASE_MINIMUM_MEMORY_BYTES (2u * 1024u * 1024u)
+#define NXVM_HARDWARE_BOARD_BASE_MAXIMUM_MEMORY_BYTES (64u * 1024u * 1024u)
 
 /* Construction-only lifetime transfer; rejects replacement and incomplete
  * bindings. On failure the caller still owns the Profile object. */
-lib_status nxvm_board_bind_profile(nxvm_board_state *board,
-    const nxvm_board_profile_binding *binding);
-lib_status nxvm_board_construct_profile(nxvm_board_state *board,
-    nxvm_board_profile_factory factory, void *context);
+lib_status nxvm_hardware_board_base_bind_profile(nxvm_hardware_board_base_state *board,
+    const nxvm_hardware_board_base_profile_binding *binding);
+lib_status nxvm_hardware_board_base_construct_profile(nxvm_hardware_board_base_state *board,
+    nxvm_hardware_board_base_profile_factory factory, void *context);
 
-#define NXVM_BOARD_RTC_TYPE_DISK_FLOPPY 0x10u
-#define NXVM_BOARD_RTC_TYPE_DISK_FIXED 0x12u
-#define NXVM_BOARD_RTC_EQUIPMENT 0x14u
-#define NXVM_BOARD_RTC_BASEMEM_LSB 0x15u
-#define NXVM_BOARD_RTC_BASEMEM_MSB 0x16u
-#define NXVM_BOARD_RTC_EXTMEM_LSB 0x17u
-#define NXVM_BOARD_RTC_EXTMEM_MSB 0x18u
-#define NXVM_BOARD_RTC_TYPE_DISK_FIXED_EXTENDED_0 0x19u
-#define NXVM_BOARD_PC_AT_PORT_B 0x0061u
+#define NXVM_HARDWARE_BOARD_BASE_RTC_TYPE_DISK_FLOPPY 0x10u
+#define NXVM_HARDWARE_BOARD_BASE_RTC_TYPE_DISK_FIXED 0x12u
+#define NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT 0x14u
+#define NXVM_HARDWARE_BOARD_BASE_RTC_BASEMEM_LSB 0x15u
+#define NXVM_HARDWARE_BOARD_BASE_RTC_BASEMEM_MSB 0x16u
+#define NXVM_HARDWARE_BOARD_BASE_RTC_EXTMEM_LSB 0x17u
+#define NXVM_HARDWARE_BOARD_BASE_RTC_EXTMEM_MSB 0x18u
+#define NXVM_HARDWARE_BOARD_BASE_RTC_TYPE_DISK_FIXED_EXTENDED_0 0x19u
+#define NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B 0x0061u
 
 /* Ratios are relative to x86_core_machine elapsed ticks, not host time. */
-typedef struct nxvm_board_clock_plan {
+typedef struct nxvm_hardware_board_base_clock_plan {
     x86_core_machine_clock_ratio dma;
     x86_core_machine_clock_ratio pit;
     /* An optional second PIT chip is a distinct board clock consumer. */
@@ -50,41 +50,41 @@ typedef struct nxvm_board_clock_plan {
     x86_core_machine_clock_ratio vadp;
     x86_core_machine_clock_ratio kbc;
     x86_core_machine_clock_ratio provider;
-} nxvm_board_clock_plan;
+} nxvm_hardware_board_base_clock_plan;
 
 /* The product selects its keyboard controller once when it freezes the Core
  * configuration.  XT PPI is the IBM 5160 system-board attachment, not a
  * keyboard-only variant of the PC/AT 8042. */
-typedef enum nxvm_board_keyboard_topology {
-    NXVM_BOARD_KEYBOARD_TOPOLOGY_8042 = 0,
-    NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI = 1,
+typedef enum nxvm_hardware_board_base_keyboard_topology {
+    NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042 = 0,
+    NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI = 1,
     /* The board owns no keyboard endpoint; a product receiver may attach one. */
-    NXVM_BOARD_KEYBOARD_TOPOLOGY_NONE = 2,
+    NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_NONE = 2,
     /* An 8042-style serial transport without PC/AT output-port wiring. */
-    NXVM_BOARD_KEYBOARD_TOPOLOGY_8042_NEUTRAL = 3
-} nxvm_board_keyboard_topology;
+    NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042_NEUTRAL = 3
+} nxvm_hardware_board_base_keyboard_topology;
 
 /* Zero keeps the existing PC video default for all existing board inputs. */
-typedef enum nxvm_board_display_topology {
-    NXVM_BOARD_DISPLAY_TOPOLOGY_VADP = 0,
-    NXVM_BOARD_DISPLAY_TOPOLOGY_NONE = 1
-} nxvm_board_display_topology;
+typedef enum nxvm_hardware_board_base_display_topology {
+    NXVM_HARDWARE_BOARD_BASE_DISPLAY_TOPOLOGY_VADP = 0,
+    NXVM_HARDWARE_BOARD_BASE_DISPLAY_TOPOLOGY_NONE = 1
+} nxvm_hardware_board_base_display_topology;
 
 /* The legacy facade groups only the forced PC/AT port-92 and reset-alias
  * policy.  It does not describe an actual chipset. */
-typedef enum nxvm_board_system_facade {
-    NXVM_BOARD_SYSTEM_FACADE_PC_AT = 0,
-    NXVM_BOARD_SYSTEM_FACADE_NONE = 1
-} nxvm_board_system_facade;
+typedef enum nxvm_hardware_board_base_system_facade {
+    NXVM_HARDWARE_BOARD_BASE_SYSTEM_FACADE_PC_AT = 0,
+    NXVM_HARDWARE_BOARD_BASE_SYSTEM_FACADE_NONE = 1
+} nxvm_hardware_board_base_system_facade;
 
-typedef struct nxvm_board_keyboard_binding nxvm_board_keyboard_binding;
+typedef struct nxvm_hardware_board_base_keyboard_binding nxvm_hardware_board_base_keyboard_binding;
 
-typedef enum nxvm_board_a20_wrap_policy {
-    NXVM_BOARD_A20_WRAP_GLOBAL_MASK = 0,
-    NXVM_BOARD_A20_WRAP_FIRST_TO_SECOND_MIB = 1
-} nxvm_board_a20_wrap_policy;
+typedef enum nxvm_hardware_board_base_a20_wrap_policy {
+    NXVM_HARDWARE_BOARD_BASE_A20_WRAP_GLOBAL_MASK = 0,
+    NXVM_HARDWARE_BOARD_BASE_A20_WRAP_FIRST_TO_SECOND_MIB = 1
+} nxvm_hardware_board_base_a20_wrap_policy;
 
-typedef struct nxvm_board_config {
+typedef struct nxvm_hardware_board_base_config {
     lib_size memory_bytes;
     x86_core_cpu_profile cpu_profile;
     x86_fpu_profile fpu_profile;
@@ -92,15 +92,15 @@ typedef struct nxvm_board_config {
      * than 11b, using the r/m field as the general-register selector. */
     lib_u8 cpu_80386_cr_mov_ignores_mod;
     x86_core_cpu_protected_data_reload_policy protected_data_reload_policy;
-    nxvm_board_a20_wrap_policy a20_wrap_policy;
+    nxvm_hardware_board_base_a20_wrap_policy a20_wrap_policy;
     /* Compatibility base-cost shorthand when instruction_timing.base_ticks is 0. */
     lib_u32 ticks_per_instruction;
     x86_core_cpu_instruction_timing instruction_timing;
     x86_core_machine_transaction_contract transaction_contract;
-    nxvm_board_clock_plan clock_plan;
+    nxvm_hardware_board_base_clock_plan clock_plan;
     /* Frozen shared system-PIT chip selection; zero preserves 8254 users. */
     x86_pit_personality shared_pit_personality;
-    nxvm_board_pic_topology pic_topology;
+    nxvm_hardware_board_base_pic_topology pic_topology;
     /* Product profiles select one or two controllers explicitly.  Zero is
      * retained only for direct Core fixture compatibility and resolves to two. */
     lib_u8 dma_controller_count;
@@ -108,13 +108,13 @@ typedef struct nxvm_board_config {
      * a board-qualified independent scratch file for that entire range. */
     lib_bool dma_page_ports_plain_scratch;
     x86_core_machine_time_axis time_axis;
-    nxvm_board_pic_irq_timing pic_irq_timing;
+    nxvm_hardware_board_base_pic_irq_timing pic_irq_timing;
     x86_core_machine_l1_compatibility_policy l1_compatibility_policy;
     /* Physical mode refuses an unallocated successful retirement before it can
      * be published into a clock-domain plan. */
     x86_core_machine_retirement_time_contract retirement_time_contract;
     /* Read synchronously by create and copied into Core-owned storage; the
-     * caller retains no lifetime obligation after nxvm_board_create(). */
+     * caller retains no lifetime obligation after nxvm_hardware_board_base_create(). */
     const x86_core_machine_retirement_qualification_descriptor *retirement_qualification;
     lib_u32 kbc_typematic_initial_ticks;
     lib_u32 kbc_typematic_repeat_ticks;
@@ -146,11 +146,11 @@ typedef struct nxvm_board_config {
     lib_bool kbc_retain_output_read;
     lib_u8 kbc_reset_command_byte_configured;
     lib_u8 kbc_reset_command_byte;
-    nxvm_board_keyboard_topology keyboard_topology;
-    nxvm_board_display_topology display_topology;
-    nxvm_board_system_facade system_facade;
+    nxvm_hardware_board_base_keyboard_topology keyboard_topology;
+    nxvm_hardware_board_base_display_topology display_topology;
+    nxvm_hardware_board_base_system_facade system_facade;
     /* Immutable attachment settings must outlive plan assembly. */
-    const nxvm_board_keyboard_binding *keyboard_binding;
+    const nxvm_hardware_board_base_keyboard_binding *keyboard_binding;
     const void *keyboard_settings;
     /* Select the existing 92h A20/reset port without the PC/AT facade.
      * The facade retains its existing decode; both use one Board owner.
@@ -159,58 +159,58 @@ typedef struct nxvm_board_config {
     x86_core_machine_service_reset service_reset;
     lib_u32 service_poll_ticks;
     lib_u32 required_capabilities;
-} nxvm_board_config;
+} nxvm_hardware_board_base_config;
 
 /* Construction-plan qualifications consume copied Core values. They are not
  * runtime controller setters; profile provenance remains outside Core. */
-typedef enum nxvm_board_controller_timing_rule {
-    NXVM_BOARD_CONTROLLER_TIMING_RULE_L2_FALLBACK = 0,
-    NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK,
-    NXVM_BOARD_CONTROLLER_TIMING_RULE_SOURCE_DMA_SERVICE_PHASES
-} nxvm_board_controller_timing_rule;
+typedef enum nxvm_hardware_board_base_controller_timing_rule {
+    NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_L2_FALLBACK = 0,
+    NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK,
+    NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_SOURCE_DMA_SERVICE_PHASES
+} nxvm_hardware_board_base_controller_timing_rule;
 
-typedef struct nxvm_board_controller_timing_rules {
-    nxvm_board_controller_timing_rule pic_visibility;
-    nxvm_board_controller_timing_rule dma_clock;
-    nxvm_board_controller_timing_rule dma_service;
-    nxvm_board_controller_timing_rule pit_clock;
-    nxvm_board_controller_timing_rule rtc_clock;
-} nxvm_board_controller_timing_rules;
+typedef struct nxvm_hardware_board_base_controller_timing_rules {
+    nxvm_hardware_board_base_controller_timing_rule pic_visibility;
+    nxvm_hardware_board_base_controller_timing_rule dma_clock;
+    nxvm_hardware_board_base_controller_timing_rule dma_service;
+    nxvm_hardware_board_base_controller_timing_rule pit_clock;
+    nxvm_hardware_board_base_controller_timing_rule rtc_clock;
+} nxvm_hardware_board_base_controller_timing_rules;
 
 #include "nxvm-hardware/board-base/vadp_interface.h"
 
-#define NXVM_BOARD_RTC_DEFAULT_COUNT 6u
+#define NXVM_HARDWARE_BOARD_BASE_RTC_DEFAULT_COUNT 6u
 /* A board seed contributes the MC146818 NVRAM window 0Eh--3Fh. Calendar and
  * status registers remain RTC-chip-owned. */
-#define NXVM_BOARD_RTC_DEFAULT_CAPACITY 114u
+#define NXVM_HARDWARE_BOARD_BASE_RTC_DEFAULT_CAPACITY 114u
 
 /* Board composition supplies a copied RTC phase scale.  L3 means the values
  * are a direct selected-board conversion; L2 means a board ratio estimate.
  * Core consumes ticks only and never receives a host clock or callback. */
-typedef enum nxvm_board_rtc_timing_provenance {
-    NXVM_BOARD_RTC_TIMING_L2_RATIO = 0,
-    NXVM_BOARD_RTC_TIMING_L3_SOURCE = 1
-} nxvm_board_rtc_timing_provenance;
+typedef enum nxvm_hardware_board_base_rtc_timing_provenance {
+    NXVM_HARDWARE_BOARD_BASE_RTC_TIMING_L2_RATIO = 0,
+    NXVM_HARDWARE_BOARD_BASE_RTC_TIMING_L3_SOURCE = 1
+} nxvm_hardware_board_base_rtc_timing_provenance;
 
-typedef struct nxvm_board_rtc_timing_plan {
+typedef struct nxvm_hardware_board_base_rtc_timing_plan {
     lib_u32 uip_lead_ticks;
     lib_u32 update_ticks;
-    nxvm_board_rtc_timing_provenance provenance;
-} nxvm_board_rtc_timing_plan;
+    nxvm_hardware_board_base_rtc_timing_provenance provenance;
+} nxvm_hardware_board_base_rtc_timing_plan;
 
-typedef struct nxvm_board_rtc_default_byte {
+typedef struct nxvm_hardware_board_base_rtc_default_byte {
     lib_u8 index;
     lib_u8 value;
-} nxvm_board_rtc_default_byte;
+} nxvm_hardware_board_base_rtc_default_byte;
 
-typedef struct nxvm_board_rtc_cmos_config {
+typedef struct nxvm_hardware_board_base_rtc_cmos_config {
     lib_u16 index_port;
     lib_u16 data_port;
     lib_u8 irq;
     lib_u8 nmi_mask_bit;
     lib_u32 ticks_per_second;
-    nxvm_board_rtc_timing_plan timing;
-    nxvm_board_rtc_default_byte defaults[NXVM_BOARD_RTC_DEFAULT_CAPACITY];
+    nxvm_hardware_board_base_rtc_timing_plan timing;
+    nxvm_hardware_board_base_rtc_default_byte defaults[NXVM_HARDWARE_BOARD_BASE_RTC_DEFAULT_CAPACITY];
     lib_size default_count;
     /* Unit-only synthetic board defaults may ask Board to derive the AT
      * configuration checksum.  A session-provided board seed owns its
@@ -218,7 +218,7 @@ typedef struct nxvm_board_rtc_cmos_config {
     lib_u8 derive_configuration_checksum;
     /* False preserves the classic six-bit CMOS address decode. */
     lib_bool extended_registers;
-} nxvm_board_rtc_cmos_config;
+} nxvm_hardware_board_base_rtc_cmos_config;
 
 #include "nxvm-hardware/board-at/parity_interface.h"
 
@@ -227,102 +227,102 @@ typedef struct nxvm_board_rtc_cmos_config {
 
 /* Copied logical speaker-line state. Board owns speaker wiring and PIT sampling;
  * host audio is a separate, optional consumer. */
-typedef struct nxvm_board_speaker_observation {
+typedef struct nxvm_hardware_board_base_speaker_observation {
     lib_i32 configured;
     lib_i32 timer_gate;
     lib_i32 data_enabled;
     lib_i32 timer_output;
     lib_i32 output;
-} nxvm_board_speaker_observation;
+} nxvm_hardware_board_base_speaker_observation;
 
 /* A profile-selected, bounded unpopulated memory window. Reads return the
  * declared fallback byte and writes are deliberately discarded; it never adds
  * installed RAM. This is for board models, not a generic memory default. */
-typedef struct nxvm_board_absent_memory_config {
+typedef struct nxvm_hardware_board_base_absent_memory_config {
     lib_u32 physical_start;
     lib_size bytes;
     lib_u8 read_value;
-} nxvm_board_absent_memory_config;
+} nxvm_hardware_board_base_absent_memory_config;
 
-#define NXVM_BOARD_ABSENT_MEMORY_WINDOW_COUNT 4u
+#define NXVM_HARDWARE_BOARD_BASE_ABSENT_MEMORY_WINDOW_COUNT 4u
 
-#define NXVM_BOARD_MEMORY_ALIAS_COUNT 4u
+#define NXVM_HARDWARE_BOARD_BASE_MEMORY_ALIAS_COUNT 4u
 
-#define NXVM_BOARD_DMA_CONTROLLER_COUNT 2u
-#define NXVM_BOARD_DMA_CASCADE_CHANNEL 4u
-#define NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND 0xffu
+#define NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT 2u
+#define NXVM_HARDWARE_BOARD_BASE_DMA_CASCADE_CHANNEL 4u
+#define NXVM_HARDWARE_BOARD_BASE_DMA_FDC_CHANNEL_UNBOUND 0xffu
 
 /* The plan selects the controller/refresh topology independently of an FDC.
  * When present, fdc_channel selects the Board DMA bus's FDC request binding; the
  * unbound value leaves that later device route absent. */
-typedef struct nxvm_board_dma_wiring {
+typedef struct nxvm_hardware_board_base_dma_wiring {
     lib_u8 fdc_channel;
     lib_u8 controller_count;
     lib_u8 cascade_channel;
     /* Leave OUT1 readable but disconnected from the memory bus.
      * Zero retains AT HOLD or channel-zero DMA according to wiring. */
     lib_u8 refresh_disconnected;
-} nxvm_board_dma_wiring;
+} nxvm_hardware_board_base_dma_wiring;
 
-typedef struct nxvm_board_plan_topology nxvm_board_plan_topology;
-typedef struct nxvm_board_fdc_drive_bindings nxvm_board_fdc_drive_bindings;
-typedef struct nxvm_board_fdc_config nxvm_board_fdc_config;
-typedef struct nxvm_board_hdc_config nxvm_board_hdc_config;
-typedef struct nxvm_board_plan nxvm_board_plan;
+typedef struct nxvm_hardware_board_base_plan_topology nxvm_hardware_board_base_plan_topology;
+typedef struct nxvm_hardware_board_base_fdc_drive_bindings nxvm_hardware_board_base_fdc_drive_bindings;
+typedef struct nxvm_hardware_board_base_fdc_config nxvm_hardware_board_base_fdc_config;
+typedef struct nxvm_hardware_board_base_hdc_config nxvm_hardware_board_base_hdc_config;
+typedef struct nxvm_hardware_board_base_plan nxvm_hardware_board_base_plan;
 
 /* Optional board output is borrowed until x86_core_machine_destroy. Supplied
  * outputs clear on failure; construction has one allocation/cleanup owner. */
-lib_status nxvm_board_create(
-    const nxvm_board_config *config,
-    x86_core_machine **out_machine, nxvm_board_state **out_board);
+lib_status nxvm_hardware_board_base_create(
+    const nxvm_hardware_board_base_config *config,
+    x86_core_machine **out_machine, nxvm_hardware_board_base_state **out_board);
 
-lib_status nxvm_board_observe_a20(const nxvm_board_state *board,
+lib_status nxvm_hardware_board_base_observe_a20(const nxvm_hardware_board_base_state *board,
     lib_bool *out_enabled);
 
-lib_status nxvm_board_plan_create(const nxvm_board_config *configuration,
-    nxvm_board_plan **out_plan);
-void nxvm_board_plan_destroy(nxvm_board_plan *plan);
-lib_status nxvm_board_plan_set_topology(nxvm_board_plan *plan,
-    const nxvm_board_plan_topology *topology);
-lib_status nxvm_board_plan_set_controller_timing_rules(nxvm_board_plan *plan,
-    const nxvm_board_controller_timing_rules *rules);
-lib_status nxvm_board_plan_bind_media_registry(nxvm_board_plan *plan,
-    const nxvm_board_media_registry *registry);
-lib_status nxvm_board_plan_bind_display_provider(nxvm_board_plan *plan,
-    nxvm_board_display_provider_slot *provider);
-lib_status nxvm_board_plan_bind_fdc_terminal_observation(nxvm_board_plan *plan,
-    nxvm_board_fdc_terminal_observation_provider provider);
-lib_status nxvm_board_plan_configure_fdc(nxvm_board_plan *plan,
-    const nxvm_board_fdc_drive_bindings *drives,
-    const nxvm_board_fdc_config *config);
-lib_status nxvm_board_plan_configure_hdc(nxvm_board_plan *plan,
-    nxvm_board_media_id media_id, nxvm_board_media_id slave_media_id,
-    const nxvm_board_hdc_config *config);
+lib_status nxvm_hardware_board_base_plan_create(const nxvm_hardware_board_base_config *configuration,
+    nxvm_hardware_board_base_plan **out_plan);
+void nxvm_hardware_board_base_plan_destroy(nxvm_hardware_board_base_plan *plan);
+lib_status nxvm_hardware_board_base_plan_set_topology(nxvm_hardware_board_base_plan *plan,
+    const nxvm_hardware_board_base_plan_topology *topology);
+lib_status nxvm_hardware_board_base_plan_set_controller_timing_rules(nxvm_hardware_board_base_plan *plan,
+    const nxvm_hardware_board_base_controller_timing_rules *rules);
+lib_status nxvm_hardware_board_base_plan_bind_media_registry(nxvm_hardware_board_base_plan *plan,
+    const nxvm_hardware_board_base_media_registry *registry);
+lib_status nxvm_hardware_board_base_plan_bind_display_provider(nxvm_hardware_board_base_plan *plan,
+    nxvm_hardware_board_base_display_provider_slot *provider);
+lib_status nxvm_hardware_board_base_plan_bind_fdc_terminal_observation(nxvm_hardware_board_base_plan *plan,
+    nxvm_hardware_board_base_fdc_terminal_observation_provider provider);
+lib_status nxvm_hardware_board_base_plan_configure_fdc(nxvm_hardware_board_base_plan *plan,
+    const nxvm_hardware_board_base_fdc_drive_bindings *drives,
+    const nxvm_hardware_board_base_fdc_config *config);
+lib_status nxvm_hardware_board_base_plan_configure_hdc(nxvm_hardware_board_base_plan *plan,
+    nxvm_hardware_board_base_media_id media_id, nxvm_hardware_board_base_media_id slave_media_id,
+    const nxvm_hardware_board_base_hdc_config *config);
 /* Context is borrowed until create_from_plan returns, not kept by the board.
  * A construction output in that context is not usable before full success. */
-lib_status nxvm_board_plan_bind_profile_factory(nxvm_board_plan *plan,
-    nxvm_board_profile_factory factory, void *context);
+lib_status nxvm_hardware_board_base_plan_bind_profile_factory(nxvm_hardware_board_base_plan *plan,
+    nxvm_hardware_board_base_profile_factory factory, void *context);
 /* Both outputs publish only after complete construction. Board is borrowed:
  * x86_core_machine_destroy releases it through the installed attachment. */
-lib_status nxvm_board_create_from_plan(const nxvm_board_plan *plan,
-    x86_core_machine **out_machine, nxvm_board_state **out_board);
+lib_status nxvm_hardware_board_base_create_from_plan(const nxvm_hardware_board_base_plan *plan,
+    x86_core_machine **out_machine, nxvm_hardware_board_base_state **out_board);
 /* A serial byte received from the keyboard attached to this machine's 8042.
  * Product host adapters query the selected scan set before forming this
  * device-native stream. */
-typedef enum nxvm_board_keyboard_scan_set {
-    NXVM_BOARD_KEYBOARD_SCAN_SET_1 = 1u,
-    NXVM_BOARD_KEYBOARD_SCAN_SET_2 = 2u,
-    NXVM_BOARD_KEYBOARD_SCAN_SET_3 = 3u
-} nxvm_board_keyboard_scan_set;
+typedef enum nxvm_hardware_board_base_keyboard_scan_set {
+    NXVM_HARDWARE_BOARD_BASE_KEYBOARD_SCAN_SET_1 = 1u,
+    NXVM_HARDWARE_BOARD_BASE_KEYBOARD_SCAN_SET_2 = 2u,
+    NXVM_HARDWARE_BOARD_BASE_KEYBOARD_SCAN_SET_3 = 3u
+} nxvm_hardware_board_base_keyboard_scan_set;
 
-lib_status nxvm_board_keyboard_get_native_scan_set(const nxvm_board_state *board,
+lib_status nxvm_hardware_board_base_keyboard_get_native_scan_set(const nxvm_hardware_board_base_state *board,
     lib_u8 *out_scan_set);
-lib_status nxvm_board_keyboard_receive_native_byte(nxvm_board_state *board,
+lib_status nxvm_hardware_board_base_keyboard_receive_native_byte(nxvm_hardware_board_base_state *board,
     lib_u8 native_byte);
-lib_status nxvm_board_keyboard_receive_native_bytes(nxvm_board_state *board,
+lib_status nxvm_hardware_board_base_keyboard_receive_native_bytes(nxvm_hardware_board_base_state *board,
     const lib_u8 *native_bytes, lib_size count);
 /* A relative report received from the machine's attached pointing device. */
-lib_status nxvm_board_mouse_receive_relative(nxvm_board_state *board,
+lib_status nxvm_hardware_board_base_mouse_receive_relative(nxvm_hardware_board_base_state *board,
     lib_i16 delta_x, lib_i16 delta_y, lib_u8 buttons);
 
 /* Executor-only after leaving the CPU. An enabled controller with a
@@ -331,54 +331,54 @@ lib_status nxvm_board_mouse_receive_relative(nxvm_board_state *board,
  * writes. Never re-enter the controller or retain staging. No request
  * returns OK with serviced false. A claimed request always ends with
  * ATA status and one interrupt request, including a failed bus transfer. */
-lib_status nxvm_board_service_ata_dma(nxvm_board_state *board, lib_u8 *staging, lib_size capacity,
+lib_status nxvm_hardware_board_base_service_ata_dma(nxvm_hardware_board_base_state *board, lib_u8 *staging, lib_size capacity,
     lib_status (*transfer)(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes),
     void *context, lib_bool *serviced);
 /* Machine owner only, during device programming. Lend 64 KiB at
  * A0000 until the next change or reset. NULL restores legacy decode. */
-void nxvm_board_set_vga_window(nxvm_board_state *board, lib_u8 *window);
+void nxvm_hardware_board_base_set_vga_window(nxvm_hardware_board_base_state *board, lib_u8 *window);
 
 /* Paused or stopped. Extended indexed scanout shares the physical VGA DAC. */
-lib_status nxvm_board_copy_vga_palette(const nxvm_board_state *board,
+lib_status nxvm_hardware_board_base_copy_vga_palette(const nxvm_hardware_board_base_state *board,
     lib_u32 rgb[X86_VIDEO_PALETTE_ENTRIES]);
-lib_status nxvm_board_capture_display_snapshot(const nxvm_board_state *board,
+lib_status nxvm_hardware_board_base_capture_display_snapshot(const nxvm_hardware_board_base_state *board,
     x86_video_snapshot *out_snapshot);
-lib_status nxvm_board_observe_display_snapshot(const nxvm_board_state *board,
+lib_status nxvm_hardware_board_base_observe_display_snapshot(const nxvm_hardware_board_base_state *board,
     lib_u8 acknowledged_generation_valid,
     lib_u64 acknowledged_generation,
     x86_video_snapshot_observation *out_observation);
 
-lib_status nxvm_board_configure_display(nxvm_board_state *board,
-    const nxvm_board_display_config *config);
-lib_status nxvm_board_configure_dma(nxvm_board_state *board,
-    const nxvm_board_dma_wiring *wiring,
-    nxvm_board_dma_request_binding *out_fdc_request);
-lib_status nxvm_board_get_fdc_dma_request_binding(const nxvm_board_state *board,
-    nxvm_board_dma_request_binding *out_binding);
-lib_status nxvm_board_configure_rtc_cmos(nxvm_board_state *board,
-    const nxvm_board_rtc_cmos_config *config);
+lib_status nxvm_hardware_board_base_configure_display(nxvm_hardware_board_base_state *board,
+    const nxvm_hardware_board_base_display_config *config);
+lib_status nxvm_hardware_board_base_configure_dma(nxvm_hardware_board_base_state *board,
+    const nxvm_hardware_board_base_dma_wiring *wiring,
+    nxvm_hardware_board_base_dma_request_binding *out_fdc_request);
+lib_status nxvm_hardware_board_base_get_fdc_dma_request_binding(const nxvm_hardware_board_base_state *board,
+    nxvm_hardware_board_base_dma_request_binding *out_binding);
+lib_status nxvm_hardware_board_base_configure_rtc_cmos(nxvm_hardware_board_base_state *board,
+    const nxvm_hardware_board_base_rtc_cmos_config *config);
 /* Capture CMOS RAM 0Eh onward after the machine executor is quiescent.
  * The caller supplies exactly 50 or 114 bytes for the configured RTC. */
-lib_status nxvm_board_capture_cmos(nxvm_board_state *board,
+lib_status nxvm_hardware_board_base_capture_cmos(nxvm_hardware_board_base_state *board,
     lib_u8 *bytes, lib_size byte_count);
 /* Restore the same configuration range at the caller-owned quiescent boundary.
  * An invalid size is rejected before any register is changed. */
-lib_status nxvm_board_restore_cmos(nxvm_board_state *board,
+lib_status nxvm_hardware_board_base_restore_cmos(nxvm_hardware_board_base_state *board,
     const lib_u8 *bytes, lib_size byte_count);
 /* Caller owns the quiescent boundary. Register C is never read or restored. */
-lib_status nxvm_board_capture_rtc(nxvm_board_state *board, lib_u8 *bytes,
+lib_status nxvm_hardware_board_base_capture_rtc(nxvm_hardware_board_base_state *board, lib_u8 *bytes,
     lib_size byte_count);
-lib_status nxvm_board_restore_rtc(nxvm_board_state *board, const lib_u8 *bytes,
+lib_status nxvm_hardware_board_base_restore_rtc(nxvm_hardware_board_base_state *board, const lib_u8 *bytes,
     lib_size byte_count);
-lib_status nxvm_board_configure_planar_parity(nxvm_board_state *board,
-    const nxvm_board_planar_parity_config *config);
-lib_status nxvm_board_configure_absent_memory(nxvm_board_state *board,
-    const nxvm_board_absent_memory_config *config);
-lib_status nxvm_board_report_planar_parity_fault(nxvm_board_state *board);
-lib_status nxvm_board_get_planar_parity_observation(const nxvm_board_state *board,
-    nxvm_board_planar_parity_observation *out_observation);
-lib_status nxvm_board_get_speaker_observation(const nxvm_board_state *board,
-    nxvm_board_speaker_observation *out_observation);
+lib_status nxvm_hardware_board_base_configure_planar_parity(nxvm_hardware_board_base_state *board,
+    const nxvm_hardware_board_at_planar_parity_config *config);
+lib_status nxvm_hardware_board_base_configure_absent_memory(nxvm_hardware_board_base_state *board,
+    const nxvm_hardware_board_base_absent_memory_config *config);
+lib_status nxvm_hardware_board_base_report_planar_parity_fault(nxvm_hardware_board_base_state *board);
+lib_status nxvm_hardware_board_base_get_planar_parity_observation(const nxvm_hardware_board_base_state *board,
+    nxvm_hardware_board_at_planar_parity_observation *out_observation);
+lib_status nxvm_hardware_board_base_get_speaker_observation(const nxvm_hardware_board_base_state *board,
+    nxvm_hardware_board_base_speaker_observation *out_observation);
 
 #ifdef __cplusplus
 }

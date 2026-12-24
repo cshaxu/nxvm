@@ -3,6 +3,7 @@
     "src/app-myob300/host_service.c object nxvm_product_composition_execution_request",
     "src/app-mypc110/host_service.c object nxvm_product_composition_execution_request",
     "src/app-nxvm/host_service.c object nxvm_product_composition_execution_request",
+    "src/nxvm-hardware/board-base/vadp.h type x86_core_machine",
     "test/app-mynes/diagnostic/performance_process.c function wmain",
     "test/app-myob300/integration/desktop_native.c function wmain",
     "test/app-mypc110/integration/product_composition_smoke.c function __real_lib_audio_pcm_stream_create",
@@ -34,6 +35,11 @@
     "test/app-runos/storage/vhd.c function __wrap_fclose",
     "test/app-runos/storage/vhd.c function __wrap_fflush",
     "test/app-runos/storage/vhd.c function __wrap_fwrite",
+    "test/nxvm-hardware/board-base/board_binding_fixture.c macro nxvm_hardware_board_at_kbc_create",
+    "test/nxvm-hardware/board-base/board_binding_fixture.c macro nxvm_hardware_board_base_dma_initialize",
+    "test/nxvm-hardware/board-base/board_binding_fixture.c macro nxvm_hardware_board_base_pic_initialize",
+    "test/nxvm-hardware/board-base/board_binding_fixture.c macro nxvm_hardware_board_base_pit_install_ports",
+    "test/nxvm-hardware/board-base/board_binding_fixture.c macro nxvm_hardware_board_base_vadp_create",
     "test/nxvm-machine/media/close_failure_smoke.c macro lib_allocate_zero",
     "test/nxvm-machine/media/close_failure_smoke.c macro lib_release",
     "test/nxvm-machine/media/close_failure_smoke.c macro lib_storage_medium_destroy",
@@ -111,8 +117,8 @@
       "677164404bd7cdedd5ffb92fba5f4c584df6a4e9c3d7f72e8c7a851cd72f552d"
     ],
     "src/nxvm-hardware": [
-      2849,
-      "fc22a5e6558ba6f74568c2d6e8e6de002f4310c27770cd1d4181bd8c26afd679"
+      1780,
+      "ba2f74b124fd86e1e98bb649c4ffdc3085ef4a57b545ee11535a6e3d1405c0db"
     ],
     "src/x86-core-base": [
       650,
@@ -159,8 +165,8 @@
       "8a9a568acfb1a50994ea478ed2e32568b298f8d0267b7a04e8898ef2baf521fa"
     ],
     "test/nxvm-hardware": [
-      2397,
-      "1a5d2b17872c4167415bbbc2b4df4b813fbbe383697f5fcaa1c3c07c31450905"
+      2392,
+      "f740d4f9b0ecfc2ed4744160c04a4d01a803f5ffd5d225e5e73f8caa87f30d41"
     ],
     "test/x86-core-base": [
       68,

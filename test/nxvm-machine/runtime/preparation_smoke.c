@@ -6,37 +6,37 @@
 
 static lib_status nxvm_machine_test_runtime_at_prepare_status;
 static lib_u32 nxvm_machine_test_runtime_at_prepare_calls;
-static lib_i32 nxvm_machine_test_runtime_accept_at_descriptor(const nxvm_board_pc_at_descriptor *descriptor)
+static lib_i32 nxvm_machine_test_runtime_accept_at_descriptor(const nxvm_hardware_board_base_pc_at_descriptor *descriptor)
 { return descriptor != LIB_NULL; }
 static lib_status nxvm_machine_test_runtime_prepare_at_candidate(const nxvm_machine_runtime_config *config,
-    nxvm_board_pc_at_plan_snapshot *profile, nxvm_machine_runtime_construction *construction)
+    nxvm_hardware_board_base_pc_at_plan_snapshot *profile, nxvm_machine_runtime_construction *construction)
 {
     ++nxvm_machine_test_runtime_at_prepare_calls;
     lib_test_assert(config != LIB_NULL && profile != LIB_NULL && construction->profile.release != LIB_NULL);
-    construction->floppy_kind = construction->media_kind = NXVM_BOARD_FLOPPY_35_1440K;
+    construction->floppy_kind = construction->media_kind = NXVM_HARDWARE_BOARD_BASE_FLOPPY_35_1440K;
     if (nxvm_machine_test_runtime_at_prepare_status != LIB_STATUS_OK) return nxvm_machine_test_runtime_at_prepare_status;
-    const nxvm_board_pc_at_descriptor descriptor = {
+    const nxvm_hardware_board_base_pc_at_descriptor descriptor = {
         .identity = "preparation-at", .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .ticks_per_instruction = 1u, .default_memory_bytes = (2u * 1024u * 1024u),
         .fdc_bounce_segment = 0x600u, .kbc_aux_absent = LIB_TRUE,
-        .port_leaves = nxvm_board_at_port_leaves, .port_leaf_count = NXVM_BOARD_AT_PORT_LEAF_COUNT,
-        .routes = nxvm_board_at_routes_without_aux, .route_count = 4u,
-        .firmware_services = nxvm_board_pc_at_firmware_services, .firmware_service_count = 13u,
+        .port_leaves = nxvm_hardware_board_at_port_leaves, .port_leaf_count = NXVM_HARDWARE_BOARD_AT_PORT_LEAF_COUNT,
+        .routes = nxvm_hardware_board_at_routes_without_aux, .route_count = 4u,
+        .firmware_services = nxvm_hardware_board_base_pc_at_firmware_services, .firmware_service_count = 13u,
         .cmos = {.floppy_type = 0x40u}, .fdc_installed_mask = 1u, .fdc_double_sided_mask = 1u,
         .fdc_cylinder_count = {80u}, .fdc_ready_mask = 1u, .validate = nxvm_machine_test_runtime_accept_at_descriptor
     };
-    lib_status status = nxvm_board_pc_at_values_create(&descriptor,
+    lib_status status = nxvm_hardware_board_base_pc_at_values_create(&descriptor,
         X86_CORE_CPU_PROFILE_DEFAULT, X86_FPU_PROFILE_NONE, &profile->values);
-    if (status == LIB_STATUS_OK) status = nxvm_board_pc_at_snapshot_copy(profile, &descriptor,
+    if (status == LIB_STATUS_OK) status = nxvm_hardware_board_base_pc_at_snapshot_copy(profile, &descriptor,
         descriptor.identity, 0x40u);
     return status;
 }
 
 static void nxvm_machine_test_runtime_pc_at_preparation_contract(void)
 {
-    static lib_u8 bios[NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES];
-    static lib_u8 low[NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES / 2u];
-    static lib_u8 high[NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES / 2u];
+    static lib_u8 bios[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_BYTES];
+    static lib_u8 low[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_BYTES / 2u];
+    static lib_u8 high[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_BYTES / 2u];
     const nxvm_machine_runtime_config single = {.bios_count = 1u};
     nxvm_machine_runtime_assets assets = {.bios = {{bios, sizeof(bios)}}};
     nxvm_machine_runtime_construction candidate = {0};
@@ -53,19 +53,19 @@ static void nxvm_machine_test_runtime_pc_at_preparation_contract(void)
     lib_test_assert(nxvm_machine_runtime_pc_at_construction_create(&single, &assets, nxvm_machine_test_runtime_prepare_at_candidate, &candidate) == LIB_STATUS_OK);
     lib_test_assert(candidate.core_config.memory_bytes == 2u * 1024u * 1024u &&
         candidate.memory_reconfigurable && candidate.floppy_slot_count == 1u &&
-        candidate.floppy_kind == NXVM_BOARD_FLOPPY_35_1440K &&
+        candidate.floppy_kind == NXVM_HARDWARE_BOARD_BASE_FLOPPY_35_1440K &&
         !candidate.hdc_present && candidate.fixed_disk_slot_count == 0u);
-    const nxvm_board_external_pc_at_rom_context *rom = candidate.firmware_context;
+    const nxvm_hardware_board_base_external_pc_at_rom_context *rom = candidate.firmware_context;
     lib_test_assert(rom != LIB_NULL && rom->image != bios && lib_memory_compare(rom->image, bios, sizeof(bios)) == 0);
     bios[17] ^= 0xffu;
-    lib_test_assert(rom->image[17] == 17u && candidate.firmware_provider == nxvm_board_external_pc_at_rom_provider());
+    lib_test_assert(rom->image[17] == 17u && candidate.firmware_provider == nxvm_hardware_board_base_external_pc_at_rom_provider());
     candidate.profile.release(candidate.profile.context);
     for (lib_size i = 0u; i < sizeof(low); ++i) { low[i] = 0x12u; high[i] = 0x34u; }
     const nxvm_machine_runtime_config split = {.bios_count = 2u};
     assets = (nxvm_machine_runtime_assets){.bios = {{low, sizeof(low)}, {high, sizeof(high)}}};
     lib_test_assert(nxvm_machine_runtime_pc_at_construction_create(&split, &assets, nxvm_machine_test_runtime_prepare_at_candidate, &candidate) == LIB_STATUS_OK);
     rom = candidate.firmware_context;
-    for (lib_size i = 0u; i < NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES; ++i)
+    for (lib_size i = 0u; i < NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_BYTES; ++i)
         lib_test_assert(rom->image[i] == (i % 2u == 0u ? 0x12u : 0x34u));
     candidate.profile.release(candidate.profile.context);
     lib_test_assert(nxvm_machine_test_runtime_at_prepare_calls == 4u);
@@ -201,32 +201,32 @@ static void nxvm_machine_test_runtime_failures(void)
 
 static void nxvm_machine_test_runtime_floppy_policy(void)
 {
-    const nxvm_board_floppy_kind kinds[] = {NXVM_BOARD_FLOPPY_35_1440K,
-        NXVM_BOARD_FLOPPY_525_1200K, NXVM_BOARD_FLOPPY_525_360K, NXVM_BOARD_FLOPPY_35_720K};
+    const nxvm_hardware_board_base_floppy_kind kinds[] = {NXVM_HARDWARE_BOARD_BASE_FLOPPY_35_1440K,
+        NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_1200K, NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_360K, NXVM_HARDWARE_BOARD_BASE_FLOPPY_35_720K};
     const nxvm_machine_runtime_floppy_format formats[] = {NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1440K,
         NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1200K, NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_360K, NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_720K};
-    const lib_u32 masks[] = {15u, (1u << NXVM_BOARD_FLOPPY_525_1200K) |
-        (1u << NXVM_BOARD_FLOPPY_525_360K), 1u << NXVM_BOARD_FLOPPY_525_360K};
-    const nxvm_board_floppy_kind defaults[] = {NXVM_BOARD_FLOPPY_35_1440K,
-        NXVM_BOARD_FLOPPY_525_1200K, NXVM_BOARD_FLOPPY_525_360K};
+    const lib_u32 masks[] = {15u, (1u << NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_1200K) |
+        (1u << NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_360K), 1u << NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_360K};
+    const nxvm_hardware_board_base_floppy_kind defaults[] = {NXVM_HARDWARE_BOARD_BASE_FLOPPY_35_1440K,
+        NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_1200K, NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_360K};
 
     for (lib_size policy = 0u; policy < (sizeof(masks) / sizeof(masks[0u])); ++policy) {
-        nxvm_board_floppy_kind selected;
+        nxvm_hardware_board_base_floppy_kind selected;
         lib_test_assert(nxvm_machine_runtime_floppy_select(LIB_NULL, defaults[policy], masks[policy],
             &selected) == LIB_STATUS_OK && selected == defaults[policy]);
         for (lib_size index = 0u; index < (sizeof(kinds) / sizeof(kinds[0u])); ++index) {
             const nxvm_machine_runtime_config config = {.floppy_format = formats[index]};
             const lib_bool eligible = (masks[policy] & (1u << kinds[index])) != 0u;
-            selected = (nxvm_board_floppy_kind)99;
+            selected = (nxvm_hardware_board_base_floppy_kind)99;
             lib_test_assert(nxvm_machine_runtime_floppy_select(&config, defaults[policy], masks[policy], &selected) ==
                 (eligible ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT));
-            lib_test_assert(selected == (eligible ? kinds[index] : (nxvm_board_floppy_kind)99));
+            lib_test_assert(selected == (eligible ? kinds[index] : (nxvm_hardware_board_base_floppy_kind)99));
         }
     }
     const nxvm_machine_runtime_config invalid = {.floppy_format = (nxvm_machine_runtime_floppy_format)99};
-    nxvm_board_floppy_kind selected;
+    nxvm_hardware_board_base_floppy_kind selected;
     lib_test_assert(nxvm_machine_runtime_floppy_select(&invalid, kinds[0], 15u, &selected) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(nxvm_machine_runtime_floppy_select(LIB_NULL, (nxvm_board_floppy_kind)99, 15u, &selected) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(nxvm_machine_runtime_floppy_select(LIB_NULL, (nxvm_hardware_board_base_floppy_kind)99, 15u, &selected) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(nxvm_machine_runtime_floppy_select(LIB_NULL, kinds[0], 0u, &selected) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(nxvm_machine_runtime_floppy_select(LIB_NULL, kinds[0], 15u, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
 }

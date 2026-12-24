@@ -153,11 +153,11 @@ lib_status nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     out_sequence->count = 0u;
-    if (native_scan_set < NXVM_BOARD_KEYBOARD_SCAN_SET_1 ||
-        native_scan_set > NXVM_BOARD_KEYBOARD_SCAN_SET_3) {
+    if (native_scan_set < NXVM_HARDWARE_BOARD_BASE_KEYBOARD_SCAN_SET_1 ||
+        native_scan_set > NXVM_HARDWARE_BOARD_BASE_KEYBOARD_SCAN_SET_3) {
         return LIB_STATUS_UNSUPPORTED;
     }
-    if (native_scan_set == NXVM_BOARD_KEYBOARD_SCAN_SET_3 &&
+    if (native_scan_set == NXVM_HARDWARE_BOARD_BASE_KEYBOARD_SCAN_SET_3 &&
         (event->data.key.key == LIB_KEY_PAUSE ||
          event->data.key.key == LIB_KEY_PRINT_SCREEN)) {
         scan_code = event->data.key.key == LIB_KEY_PAUSE ? 0x62u : 0x57u;
@@ -167,7 +167,7 @@ lib_status nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(
     }
     if (event->data.key.key == LIB_KEY_PAUSE) {
         if (!event->data.key.pressed) return LIB_STATUS_OK;
-        if (native_scan_set == NXVM_BOARD_KEYBOARD_SCAN_SET_1) {
+        if (native_scan_set == NXVM_HARDWARE_BOARD_BASE_KEYBOARD_SCAN_SET_1) {
             static const lib_u8 pause_set1[] = {
                 0xe1u, 0x1du, 0x45u, 0xe1u, 0x9du, 0xc5u
             };
@@ -192,7 +192,7 @@ lib_status nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(
         scan_code = nxvm_hardware_adapter_keyboard_map_kvm_key(event->data.key.key);
         if (scan_code == 0u) return LIB_STATUS_UNSUPPORTED;
     }
-    if (native_scan_set == NXVM_BOARD_KEYBOARD_SCAN_SET_1) {
+    if (native_scan_set == NXVM_HARDWARE_BOARD_BASE_KEYBOARD_SCAN_SET_1) {
         if (!event->data.key.pressed) scan_code |= 0x80u;
         if ((event->data.key.flags & LIB_KEY_FLAG_EXTENDED) != 0u) {
             out_sequence->bytes[out_sequence->count++] = 0xe0u;
@@ -200,7 +200,7 @@ lib_status nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(
         out_sequence->bytes[out_sequence->count++] = scan_code;
         return LIB_STATUS_OK;
     }
-    if (native_scan_set == NXVM_BOARD_KEYBOARD_SCAN_SET_3) {
+    if (native_scan_set == NXVM_HARDWARE_BOARD_BASE_KEYBOARD_SCAN_SET_3) {
         scan_code = nxvm_hardware_adapter_keyboard_set1_to_set3(scan_code,
             (event->data.key.flags & LIB_KEY_FLAG_EXTENDED) != 0u);
         if (scan_code == 0u) return LIB_STATUS_UNSUPPORTED;

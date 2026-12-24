@@ -1,7 +1,7 @@
 #include "lib/types/scalar_interface.h"
 #include "nxvm-hardware/board-base/rom_validation_interface.h"
 
-lib_status nxvm_board_rom_interleave(lib_u8 *destination, lib_size destination_bytes,
+lib_status nxvm_hardware_board_base_rom_interleave(lib_u8 *destination, lib_size destination_bytes,
     const lib_u8 *even, lib_size even_bytes, const lib_u8 *odd, lib_size odd_bytes)
 {
     if (destination == LIB_NULL || even == LIB_NULL || odd == LIB_NULL ||
@@ -14,7 +14,7 @@ lib_status nxvm_board_rom_interleave(lib_u8 *destination, lib_size destination_b
     return LIB_STATUS_OK;
 }
 
-lib_i32 nxvm_board_byob_option_rom_is_valid(const lib_u8 *bytes,
+lib_i32 nxvm_hardware_board_base_byob_option_rom_is_valid(const lib_u8 *bytes,
     lib_size byte_count, lib_size maximum_bytes)
 {
     lib_u8 checksum = 0u;

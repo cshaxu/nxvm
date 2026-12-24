@@ -1,19 +1,19 @@
 #include "nxvm-hardware/board-base/at_assembly_interface.h"
 #include "nxvm-hardware/board-base/plan_topology_interface.h"
 
-lib_status nxvm_board_at_topology_materialize(const nxvm_board_at_port_leaf *leaves,
-    lib_size leaf_count, const nxvm_board_at_route *routes, lib_size route_count,
-    nxvm_board_plan_topology *topology)
+lib_status nxvm_hardware_board_base_at_topology_materialize(const nxvm_hardware_board_at_port_leaf *leaves,
+    lib_size leaf_count, const nxvm_hardware_board_at_route *routes, lib_size route_count,
+    nxvm_hardware_board_base_plan_topology *topology)
 {
-    const nxvm_board_at_device_role roles[] = { NXVM_BOARD_AT_DEVICE_VADP_ATTRIBUTE,
-        NXVM_BOARD_AT_DEVICE_VADP_SEQUENCER, NXVM_BOARD_AT_DEVICE_VADP_GRAPHICS,
-        NXVM_BOARD_AT_DEVICE_VADP, NXVM_BOARD_AT_DEVICE_CMOS };
+    const nxvm_hardware_board_at_device_role roles[] = { NXVM_HARDWARE_BOARD_AT_DEVICE_VADP_ATTRIBUTE,
+        NXVM_HARDWARE_BOARD_AT_DEVICE_VADP_SEQUENCER, NXVM_HARDWARE_BOARD_AT_DEVICE_VADP_GRAPHICS,
+        NXVM_HARDWARE_BOARD_AT_DEVICE_VADP, NXVM_HARDWARE_BOARD_AT_DEVICE_CMOS };
     const lib_size ordinals[] = {0u, 1u, 1u, 4u, 1u};
-    const nxvm_board_at_port_leaf *first[5u];
-    const nxvm_board_at_port_leaf *last[5u];
-    const nxvm_board_at_route *rtc = nxvm_board_at_route_find(routes, route_count, NXVM_BOARD_AT_ROUTE_CMOS_IRQ8);
-    const nxvm_board_at_route *fdc = nxvm_board_at_route_find(routes, route_count, NXVM_BOARD_AT_ROUTE_FDC_IRQ6_DMA2);
-    nxvm_board_plan_topology result;
+    const nxvm_hardware_board_at_port_leaf *first[5u];
+    const nxvm_hardware_board_at_port_leaf *last[5u];
+    const nxvm_hardware_board_at_route *rtc = nxvm_hardware_board_at_route_find(routes, route_count, NXVM_HARDWARE_BOARD_AT_ROUTE_CMOS_IRQ8);
+    const nxvm_hardware_board_at_route *fdc = nxvm_hardware_board_at_route_find(routes, route_count, NXVM_HARDWARE_BOARD_AT_ROUTE_FDC_IRQ6_DMA2);
+    nxvm_hardware_board_base_plan_topology result;
 
     if (topology == LIB_NULL || rtc == LIB_NULL || fdc == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -23,15 +23,15 @@ lib_status nxvm_board_at_topology_materialize(const nxvm_board_at_port_leaf *lea
             first[index] = last[index] = LIB_NULL;
             continue;
         }
-        first[index] = nxvm_board_at_port_leaf_at(leaves, leaf_count, NXVM_BOARD_AT_DEVICE_MASK_ALL,
+        first[index] = nxvm_hardware_board_at_port_leaf_at(leaves, leaf_count, NXVM_HARDWARE_BOARD_AT_DEVICE_MASK_ALL,
             roles[index], 0u);
-        last[index] = nxvm_board_at_port_leaf_at(leaves, leaf_count, NXVM_BOARD_AT_DEVICE_MASK_ALL,
+        last[index] = nxvm_hardware_board_at_port_leaf_at(leaves, leaf_count, NXVM_HARDWARE_BOARD_AT_DEVICE_MASK_ALL,
             roles[index], ordinals[index]);
         if ((index >= 3u || result.display.ega_present) &&
             (first[index] == LIB_NULL || last[index] == LIB_NULL))
             return LIB_STATUS_INVALID_ARGUMENT;
     }
-    result.display.ports = (nxvm_board_display_port_topology) {
+    result.display.ports = (nxvm_hardware_board_base_display_port_topology) {
         first[0] == LIB_NULL ? 0u : first[0]->port,
         /* Adjacent read-data address is part of the range, not an EGA route. */
         first[0] == LIB_NULL ? 0u : (lib_u16)(first[0]->port + 1u),
@@ -45,27 +45,27 @@ lib_status nxvm_board_at_topology_materialize(const nxvm_board_at_port_leaf *lea
     result.rtc_cmos.data_port = last[4]->port;
     result.rtc_cmos.irq = rtc->irq;
     result.rtc_cmos_present = LIB_TRUE;
-    result.dma = (nxvm_board_dma_wiring) {
-        .fdc_channel = fdc->dma_channel, .controller_count = NXVM_BOARD_DMA_CONTROLLER_COUNT,
-        .cascade_channel = NXVM_BOARD_DMA_CASCADE_CHANNEL};
+    result.dma = (nxvm_hardware_board_base_dma_wiring) {
+        .fdc_channel = fdc->dma_channel, .controller_count = NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
+        .cascade_channel = NXVM_HARDWARE_BOARD_BASE_DMA_CASCADE_CHANNEL};
     result.dma_present = LIB_TRUE;
     *topology = result;
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_board_at_fdc_materialize(const nxvm_board_at_port_leaf *leaves,
-    lib_size leaf_count, const nxvm_board_at_route *routes, lib_size route_count,
-    nxvm_board_fdc_config *fdc)
+lib_status nxvm_hardware_board_base_at_fdc_materialize(const nxvm_hardware_board_at_port_leaf *leaves,
+    lib_size leaf_count, const nxvm_hardware_board_at_route *routes, lib_size route_count,
+    nxvm_hardware_board_base_fdc_config *fdc)
 {
-    const nxvm_board_at_port_leaf *ports[4u];
-    const nxvm_board_at_route *route = nxvm_board_at_route_find(routes, route_count,
-        NXVM_BOARD_AT_ROUTE_FDC_IRQ6_DMA2);
-    nxvm_board_fdc_config result;
+    const nxvm_hardware_board_at_port_leaf *ports[4u];
+    const nxvm_hardware_board_at_route *route = nxvm_hardware_board_at_route_find(routes, route_count,
+        NXVM_HARDWARE_BOARD_AT_ROUTE_FDC_IRQ6_DMA2);
+    nxvm_hardware_board_base_fdc_config result;
 
     if (fdc == LIB_NULL || route == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     for (lib_size index = 0u; index < 4u; ++index) {
-        ports[index] = nxvm_board_at_port_leaf_at(leaves, leaf_count, NXVM_BOARD_AT_DEVICE_MASK_ALL,
-            NXVM_BOARD_AT_DEVICE_FDC, index);
+        ports[index] = nxvm_hardware_board_at_port_leaf_at(leaves, leaf_count, NXVM_HARDWARE_BOARD_AT_DEVICE_MASK_ALL,
+            NXVM_HARDWARE_BOARD_AT_DEVICE_FDC, index);
         if (ports[index] == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     }
     result = *fdc;

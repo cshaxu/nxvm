@@ -27,10 +27,10 @@ typedef enum nxvm_machine_runtime_profile_event {
  * context. */
 typedef struct nxvm_machine_runtime_profile_binding {
     void *context;
-    lib_status (*configure)(void *context, nxvm_board_plan *plan);
+    lib_status (*configure)(void *context, nxvm_hardware_board_base_plan *plan);
     lib_status (*after_firmware)(void *context, x86_core_machine *core);
     /* Runs on the owning worker before a cold reset. */
-    lib_status (*before_reset)(void *context, nxvm_board_state *board);
+    lib_status (*before_reset)(void *context, nxvm_hardware_board_base_state *board);
     void (*notify)(void *context, nxvm_machine_runtime_profile_event event);
     void (*release)(void *context);
     /* Optional physical input wiring, on the owning executor after publication.
@@ -57,11 +57,11 @@ typedef struct nxvm_machine_runtime_profile_binding {
  * registers.  Classic boards accept 64 bytes, while an explicitly extended
  * board may accept the full 128-byte address space. */
 typedef struct nxvm_machine_runtime_construction {
-    nxvm_board_config core_config;
-    nxvm_board_controller_timing_rules timing_rules;
-    nxvm_board_plan_topology topology;
-    nxvm_board_floppy_kind floppy_kind;
-    nxvm_board_floppy_kind media_kind;
+    nxvm_hardware_board_base_config core_config;
+    nxvm_hardware_board_base_controller_timing_rules timing_rules;
+    nxvm_hardware_board_base_plan_topology topology;
+    nxvm_hardware_board_base_floppy_kind floppy_kind;
+    nxvm_hardware_board_base_floppy_kind media_kind;
     lib_u8 floppy_slot_count;
     /* Physical fixed-disk units exposed by the selected board/HDC topology.
      * Config may name two slots, but it cannot create a slave unit that the
@@ -82,7 +82,7 @@ typedef struct nxvm_machine_runtime_construction {
     x86_video_text_glyph_config text_glyphs;
     /* A non-VADP board supplies its one display snapshot source here.  The
      * Machine binds and freezes it in the existing board display slot. */
-    nxvm_board_display_snapshot_provider display_snapshot_provider;
+    nxvm_hardware_board_base_display_snapshot_provider display_snapshot_provider;
     void *display_snapshot_context;
     const x86_core_machine_firmware_provider *firmware_provider;
     void *firmware_context;

@@ -25,12 +25,12 @@ static lib_status nxvm_machine_runtime_deliver_key(nxvm_machine_runtime_instance
     nxvm_hardware_adapter_keyboard_sequence sequence;
     lib_u8 native_scan_set;
 
-    if (nxvm_board_keyboard_get_native_scan_set(session->board, &native_scan_set) !=
+    if (nxvm_hardware_board_base_keyboard_get_native_scan_set(session->board, &native_scan_set) !=
             LIB_STATUS_OK ||
         nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(event, native_scan_set,
             &sequence) != LIB_STATUS_OK)
         return LIB_STATUS_OK;
-    return nxvm_board_keyboard_receive_native_bytes(session->board,
+    return nxvm_hardware_board_base_keyboard_receive_native_bytes(session->board,
         sequence.bytes, sequence.count);
 }
 
@@ -42,7 +42,7 @@ static lib_status nxvm_machine_runtime_deliver_mouse(nxvm_machine_runtime_instan
     if (nxvm_hardware_adapter_mouse_map_host_relative(delta_x, delta_y, buttons, &report) !=
             LIB_STATUS_OK)
         return LIB_STATUS_OK;
-    return nxvm_board_mouse_receive_relative(session->board,
+    return nxvm_hardware_board_base_mouse_receive_relative(session->board,
         report.delta_x, report.delta_y, report.buttons);
 }
 
@@ -98,7 +98,7 @@ static lib_status nxvm_machine_runtime_copy_path(char *destination, lib_size cap
 }
 
 lib_status nxvm_machine_runtime_apply_cmos_seed(const nxvm_machine_runtime_instance *session,
-    nxvm_board_plan_topology *topology)
+    nxvm_hardware_board_base_plan_topology *topology)
 {
     lib_size index;
 
@@ -117,7 +117,7 @@ lib_status nxvm_machine_runtime_apply_cmos_seed(const nxvm_machine_runtime_insta
      * copy only writable configuration bytes from 0Eh onward.  It is the sole
      * owner of board configuration, including the firmware checksum. */
     for (index = 0u; index < session->construction.cmos_seed_bytes - 0x0eu; ++index) {
-        topology->rtc_cmos.defaults[index] = (nxvm_board_rtc_default_byte) {
+        topology->rtc_cmos.defaults[index] = (nxvm_hardware_board_base_rtc_default_byte) {
             (lib_u8)(0x0eu + index), session->construction.cmos_seed[0x0eu + index] };
     }
     topology->rtc_cmos.default_count = session->construction.cmos_seed_bytes - 0x0eu;
@@ -219,28 +219,28 @@ static lib_status nxvm_machine_runtime_insert_hdd_at_startup(nxvm_machine_runtim
 
 lib_status nxvm_machine_runtime_storage_initialize(nxvm_machine_runtime_instance *machine)
 {
-    nxvm_board_plan_topology topology = {0};
+    nxvm_hardware_board_base_plan_topology topology = {0};
     lib_status status;
 
     if (machine == LIB_NULL || machine->x86_core_machine != LIB_NULL) {
         return LIB_STATUS_INVALID_STATE;
     }
-    status = nxvm_board_plan_create(&machine->construction.core_config,
-        &machine->nxvm_board_plan);
+    status = nxvm_hardware_board_base_plan_create(&machine->construction.core_config,
+        &machine->board_plan);
     if (status != LIB_STATUS_OK) return status;
-    status = nxvm_board_plan_set_controller_timing_rules(
-        machine->nxvm_board_plan,
+    status = nxvm_hardware_board_base_plan_set_controller_timing_rules(
+        machine->board_plan,
         &machine->construction.timing_rules);
     if (status != LIB_STATUS_OK) goto fail;
-    status = nxvm_board_media_registry_create(&machine->media_registry);
+    status = nxvm_hardware_board_base_media_registry_create(&machine->media_registry);
     if (status != LIB_STATUS_OK) goto fail;
-    status = nxvm_board_display_provider_slot_create(&machine->display_provider);
+    status = nxvm_hardware_board_base_display_provider_slot_create(&machine->display_provider);
     if (status != LIB_STATUS_OK) goto fail;
     if (machine->construction.display_snapshot_provider != LIB_NULL) {
-        nxvm_board_display_provider_slot_bind(machine->display_provider,
+        nxvm_hardware_board_base_display_provider_slot_bind(machine->display_provider,
             machine->construction.display_snapshot_context,
             machine->construction.display_snapshot_provider);
-        nxvm_board_display_provider_slot_freeze(machine->display_provider);
+        nxvm_hardware_board_base_display_provider_slot_freeze(machine->display_provider);
     } else {
         nxvm_machine_runtime_bind_display(machine);
     }
@@ -248,29 +248,29 @@ lib_status nxvm_machine_runtime_storage_initialize(nxvm_machine_runtime_instance
     status = nxvm_machine_runtime_apply_cmos_seed(machine, &topology);
     if (status != LIB_STATUS_OK) goto fail;
     topology.display.text_glyphs = machine->construction.text_glyphs;
-    status = nxvm_board_plan_set_topology(machine->nxvm_board_plan, &topology);
+    status = nxvm_hardware_board_base_plan_set_topology(machine->board_plan, &topology);
     if (status == LIB_STATUS_OK && (machine->construction.floppy_slot_count != 0u ||
         machine->construction.hdc_present)) {
-        status = nxvm_board_plan_bind_media_registry(machine->nxvm_board_plan,
+        status = nxvm_hardware_board_base_plan_bind_media_registry(machine->board_plan,
             machine->media_registry);
     }
     if (status == LIB_STATUS_OK) {
-        status = nxvm_board_plan_bind_display_provider(machine->nxvm_board_plan,
+        status = nxvm_hardware_board_base_plan_bind_display_provider(machine->board_plan,
             machine->display_provider);
     }
     if (status != LIB_STATUS_OK) goto fail;
     status = machine->construction.profile.configure == LIB_NULL ? LIB_STATUS_OK :
         machine->construction.profile.configure(machine->construction.profile.context,
-            machine->nxvm_board_plan);
+            machine->board_plan);
     if (status != LIB_STATUS_OK) goto fail;
-    status = nxvm_board_create_from_plan(machine->nxvm_board_plan,
+    status = nxvm_hardware_board_base_create_from_plan(machine->board_plan,
         &machine->x86_core_machine, &machine->board);
     if (status == LIB_STATUS_OK && machine->construction.rtc_seed_present) {
-        status = nxvm_board_restore_rtc(machine->board,
+        status = nxvm_hardware_board_base_restore_rtc(machine->board,
             machine->construction.rtc_seed, sizeof(machine->construction.rtc_seed));
     }
     if (status == LIB_STATUS_OK && machine->construction.floppy_slot_count != 0u) {
-        status = nxvm_board_get_fdc_dma_request_binding(machine->board,
+        status = nxvm_hardware_board_base_get_fdc_dma_request_binding(machine->board,
             &machine->fdc_dma_request);
     }
     if (status != LIB_STATUS_OK) goto fail;
@@ -288,17 +288,17 @@ lib_status nxvm_machine_runtime_storage_finalize(nxvm_machine_runtime_instance *
     lib_status status = x86_core_machine_destroy(machine->x86_core_machine);
     if (status != LIB_STATUS_OK) return status;
     machine->x86_core_machine = LIB_NULL;
-    if (machine->nxvm_board_plan != LIB_NULL &&
+    if (machine->board_plan != LIB_NULL &&
         machine->construction.profile.notify != LIB_NULL)
         machine->construction.profile.notify(machine->construction.profile.context,
             NXVM_MACHINE_RUNTIME_PROFILE_BOARD_DETACHED);
     machine->board = LIB_NULL;
-    nxvm_board_display_provider_slot_destroy(machine->display_provider);
+    nxvm_hardware_board_base_display_provider_slot_destroy(machine->display_provider);
     machine->display_provider = LIB_NULL;
-    nxvm_board_media_registry_destroy(machine->media_registry);
+    nxvm_hardware_board_base_media_registry_destroy(machine->media_registry);
     machine->media_registry = LIB_NULL;
-    nxvm_board_plan_destroy(machine->nxvm_board_plan);
-    machine->nxvm_board_plan = LIB_NULL;
+    nxvm_hardware_board_base_plan_destroy(machine->board_plan);
+    machine->board_plan = LIB_NULL;
     return LIB_STATUS_OK;
 }
 
@@ -323,7 +323,7 @@ lib_status nxvm_machine_runtime_create(const nxvm_machine_runtime_config *config
         construction->fixed_disk_slot_count > NXVM_MACHINE_RUNTIME_FIXED_DISK_SLOT_COUNT ||
         (construction->hdc_present != (construction->fixed_disk_slot_count != 0u)) ||
         (construction->floppy_slot_count != 0u &&
-         nxvm_board_floppy_geometry_get(construction->media_kind) == LIB_NULL) ||
+         nxvm_hardware_board_base_floppy_geometry_get(construction->media_kind) == LIB_NULL) ||
         (config->floppy_image[0u] != LIB_NULL && construction->floppy_slot_count == 0u) ||
         (construction->fixed_geometry && (!construction->hdc_present ||
             construction->cylinders == 0u || construction->heads == 0u ||
@@ -403,7 +403,7 @@ lib_status nxvm_machine_runtime_capture_cmos(nxvm_machine_runtime_instance *sess
     expected = session->construction.topology.rtc_cmos.extended_registers ?
         NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES : NXVM_MACHINE_RUNTIME_CMOS_SEED_BYTES;
     if (byte_count != expected) return LIB_STATUS_INVALID_ARGUMENT;
-    status = nxvm_board_capture_cmos(session->board, image + 0x0eu,
+    status = nxvm_hardware_board_base_capture_cmos(session->board, image + 0x0eu,
         expected - 0x0eu);
     if (status == LIB_STATUS_OK) lib_memory_copy(bytes, image, expected);
     return status;
@@ -416,7 +416,7 @@ lib_status nxvm_machine_runtime_capture_rtc(nxvm_machine_runtime_instance *sessi
     if (session->executor != LIB_NULL || session->board == LIB_NULL ||
         !session->construction.topology.rtc_cmos_present)
         return LIB_STATUS_INVALID_STATE;
-    return nxvm_board_capture_rtc(session->board, bytes, byte_count);
+    return nxvm_hardware_board_base_capture_rtc(session->board, bytes, byte_count);
 }
 
 lib_status nxvm_machine_runtime_get_reset_vector(const nxvm_machine_runtime_instance *session,

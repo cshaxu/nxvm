@@ -215,7 +215,7 @@ static void nxvm_product_test_integration_dos_boot_timeout_report(const nxvm_mac
 
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     if (x86_core_machine_get_cpu_state(view.core, &cpu) == LIB_STATUS_OK) {
-        const nxvm_board_media_info floppy = nxvm_machine_test_runtime_support_session_floppy_info(session);
+        const nxvm_hardware_board_base_media_info floppy = nxvm_machine_test_runtime_support_session_floppy_info(session);
         lib_c_printf("NXVM:INI-BOOT:%s:CPU:%04X:%08X:base=%08X:flags=%08X:halted=%u:FDD=%u:%ux%ux%u\n",
             name, cpu.cs, cpu.eip, cpu.cs_base, cpu.eflags, cpu.halted,
             floppy.present,
@@ -263,7 +263,7 @@ static void nxvm_product_test_integration_dos_boot_timeout_report(const nxvm_mac
         }
         {
             lib_bool a20;
-            if (nxvm_board_observe_a20(view.board, &a20) == LIB_STATUS_OK)
+            if (nxvm_hardware_board_base_observe_a20(view.board, &a20) == LIB_STATUS_OK)
                 lib_c_printf("NXVM:INI-BOOT:%s:A20=%u\n", name, (unsigned int)a20);
         }
         {
@@ -397,7 +397,7 @@ static void nxvm_product_test_integration_dos_boot_timeout_report(const nxvm_mac
     {
         const lib_status status = nxvm_machine_test_runtime_support_machine_capture_presentation(session, &frame);
         x86_video_snapshot snapshot;
-        const lib_status capture = nxvm_board_capture_display_snapshot(
+        const lib_status capture = nxvm_hardware_board_base_capture_display_snapshot(
             view.board, &snapshot);
         lib_c_printf("NXVM:INI-BOOT:%s:DISPLAY:published-status=%u:kind=%u:core-status=%u:kind=%u\n",
             name, (lib_u32)status, status == LIB_STATUS_OK ? (lib_u32)frame.kind : 0u,

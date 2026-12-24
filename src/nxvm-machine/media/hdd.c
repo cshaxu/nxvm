@@ -59,17 +59,17 @@ void nxvm_machine_media_hdd_destroy(nxvm_machine_media_hdd **hdd)
     *hdd = LIB_NULL;
 }
 
-static nxvm_board_media_result nxvm_machine_media_hdd_media_query(void *context,
-    nxvm_board_media_info *out_info)
+static nxvm_hardware_board_base_media_result nxvm_machine_media_hdd_media_query(void *context,
+    nxvm_hardware_board_base_media_info *out_info)
 {
     const nxvm_machine_media_hdd *hdd = (const nxvm_machine_media_hdd *)context;
 
-    if (hdd == LIB_NULL || out_info == LIB_NULL) return NXVM_BOARD_MEDIA_RESULT_PERMANENT;
+    if (hdd == LIB_NULL || out_info == LIB_NULL) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
     out_info->generation = hdd->connect.media_generation;
-    out_info->capabilities = NXVM_BOARD_MEDIA_CAPABILITY_GEOMETRY_KNOWN |
-        NXVM_BOARD_MEDIA_CAPABILITY_FORMATTABLE;
+    out_info->capabilities = NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_GEOMETRY_KNOWN |
+        NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_FORMATTABLE;
     if (hdd->connect.flagReadOnly)
-        out_info->capabilities |= NXVM_BOARD_MEDIA_CAPABILITY_READ_ONLY;
+        out_info->capabilities |= NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_READ_ONLY;
     out_info->present = hdd->connect.flagDiskExist;
     out_info->geometry.logical_sector_count = hdd->connect.virtual_byte_count /
         hdd->data.nbyte;
@@ -77,30 +77,30 @@ static nxvm_board_media_result nxvm_machine_media_hdd_media_query(void *context,
     out_info->geometry.cylinders = hdd->data.ncyl;
     out_info->geometry.heads = hdd->data.nhead;
     out_info->geometry.sectors_per_track = hdd->data.nsector;
-    return out_info->present ? NXVM_BOARD_MEDIA_RESULT_OK :
-        NXVM_BOARD_MEDIA_RESULT_ABSENT;
+    return out_info->present ? NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK :
+        NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
 }
 
-static nxvm_board_media_result nxvm_machine_media_hdd_media_read(void *context,
+static nxvm_hardware_board_base_media_result nxvm_machine_media_hdd_media_read(void *context,
     lib_u64 offset, void *buffer, lib_u32 byte_count)
 {
     const nxvm_machine_media_hdd *hdd = (const nxvm_machine_media_hdd *)context;
     lib_size image_size;
 
     if (hdd == LIB_NULL || !hdd->connect.flagDiskExist)
-        return NXVM_BOARD_MEDIA_RESULT_ABSENT;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     image_size = hdd->connect.virtual_byte_count;
     if (offset > image_size || byte_count > image_size - offset)
-        return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
-    if (byte_count == 0u) return NXVM_BOARD_MEDIA_RESULT_OK;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
+    if (byte_count == 0u) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
     if (buffer == LIB_NULL || hdd->connect.medium == LIB_NULL)
-        return NXVM_BOARD_MEDIA_RESULT_PERMANENT;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
     return lib_storage_medium_read_at(hdd->connect.medium, (lib_size)offset,
-        byte_count, buffer) == LIB_STATUS_OK ? NXVM_BOARD_MEDIA_RESULT_OK :
-        NXVM_BOARD_MEDIA_RESULT_PERMANENT;
+        byte_count, buffer) == LIB_STATUS_OK ? NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK :
+        NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
 }
 
-static nxvm_board_media_result nxvm_machine_media_hdd_media_write(void *context,
+static nxvm_hardware_board_base_media_result nxvm_machine_media_hdd_media_write(void *context,
     lib_u64 offset, const void *buffer, lib_u32 byte_count)
 {
     nxvm_machine_media_hdd *hdd = (nxvm_machine_media_hdd *)context;
@@ -108,19 +108,19 @@ static nxvm_board_media_result nxvm_machine_media_hdd_media_write(void *context,
     lib_status status;
 
     if (hdd == LIB_NULL || !hdd->connect.flagDiskExist)
-        return NXVM_BOARD_MEDIA_RESULT_ABSENT;
-    if (hdd->connect.flagReadOnly) return NXVM_BOARD_MEDIA_RESULT_READ_ONLY;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
+    if (hdd->connect.flagReadOnly) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_READ_ONLY;
     image_size = hdd->connect.virtual_byte_count;
     if (offset > image_size || byte_count > image_size - offset)
-        return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
-    if (byte_count == 0u) return NXVM_BOARD_MEDIA_RESULT_OK;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
+    if (byte_count == 0u) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
     if (buffer == LIB_NULL || hdd->connect.medium == LIB_NULL)
-        return NXVM_BOARD_MEDIA_RESULT_PERMANENT;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
     status = lib_storage_medium_write_at(hdd->connect.medium, (lib_size)offset,
         buffer, byte_count);
-    if (status != LIB_STATUS_OK) return NXVM_BOARD_MEDIA_RESULT_PERMANENT;
+    if (status != LIB_STATUS_OK) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
     nxvm_machine_media_hdd_invalidate_records(hdd, offset, byte_count);
-    return NXVM_BOARD_MEDIA_RESULT_OK;
+    return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
 static lib_bool nxvm_machine_media_hdd_sector_is_bad(const nxvm_machine_media_hdd *hdd, lib_u64 sector)
@@ -137,22 +137,22 @@ static lib_bool nxvm_machine_media_hdd_sector_is_bad(const nxvm_machine_media_hd
     return LIB_FALSE;
 }
 
-static nxvm_board_media_result nxvm_machine_media_hdd_media_read_record(void *context,
-    lib_u64 sector, nxvm_board_media_record *out_record)
+static nxvm_hardware_board_base_media_result nxvm_machine_media_hdd_media_read_record(void *context,
+    lib_u64 sector, nxvm_hardware_board_base_media_record *out_record)
 {
     nxvm_machine_media_hdd *hdd = context;
-    nxvm_board_media_record candidate = {0};
-    nxvm_board_media_result result;
+    nxvm_hardware_board_base_media_record candidate = {0};
+    nxvm_hardware_board_base_media_result result;
     const nxvm_machine_media_hdd_ecc_record *record;
 
     if (hdd == LIB_NULL || !hdd->connect.flagDiskExist)
-        return NXVM_BOARD_MEDIA_RESULT_ABSENT;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     if (sector >= hdd->connect.virtual_byte_count / 512u)
-        return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
-    if (out_record == LIB_NULL) return NXVM_BOARD_MEDIA_RESULT_PERMANENT;
-    if (nxvm_machine_media_hdd_sector_is_bad(hdd, sector)) return NXVM_BOARD_MEDIA_RESULT_BAD_TRACK;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
+    if (out_record == LIB_NULL) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
+    if (nxvm_machine_media_hdd_sector_is_bad(hdd, sector)) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_BAD_TRACK;
     result = nxvm_machine_media_hdd_media_read(hdd, sector * 512u, candidate.data, 512u);
-    if (result != NXVM_BOARD_MEDIA_RESULT_OK) return result;
+    if (result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) return result;
     for (record = hdd->connect.records; record != LIB_NULL; record = record->next) {
         if (record->sector != sector) continue;
         lib_memory_copy(candidate.ecc, record->ecc, sizeof(candidate.ecc));
@@ -160,31 +160,31 @@ static nxvm_board_media_result nxvm_machine_media_hdd_media_read_record(void *co
         break;
     }
     *out_record = candidate;
-    return NXVM_BOARD_MEDIA_RESULT_OK;
+    return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_board_media_result nxvm_machine_media_hdd_media_write_record(void *context,
-    lib_u64 sector, const nxvm_board_media_record *record)
+static nxvm_hardware_board_base_media_result nxvm_machine_media_hdd_media_write_record(void *context,
+    lib_u64 sector, const nxvm_hardware_board_base_media_record *record)
 {
     nxvm_machine_media_hdd *hdd = context;
     nxvm_machine_media_hdd_ecc_record *candidate = LIB_NULL;
-    nxvm_board_media_result result;
+    nxvm_hardware_board_base_media_result result;
 
     if (hdd == LIB_NULL || !hdd->connect.flagDiskExist)
-        return NXVM_BOARD_MEDIA_RESULT_ABSENT;
-    if (hdd->connect.flagReadOnly) return NXVM_BOARD_MEDIA_RESULT_READ_ONLY;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
+    if (hdd->connect.flagReadOnly) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_READ_ONLY;
     if (sector >= hdd->connect.virtual_byte_count / 512u)
-        return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
-    if (record == LIB_NULL) return NXVM_BOARD_MEDIA_RESULT_PERMANENT;
-    if (nxvm_machine_media_hdd_sector_is_bad(hdd, sector)) return NXVM_BOARD_MEDIA_RESULT_BAD_TRACK;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
+    if (record == LIB_NULL) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
+    if (nxvm_machine_media_hdd_sector_is_bad(hdd, sector)) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_BAD_TRACK;
     if (record->ecc_present) {
         candidate = lib_allocate_zero(1u, sizeof(*candidate));
-        if (candidate == LIB_NULL) return NXVM_BOARD_MEDIA_RESULT_TRANSIENT;
+        if (candidate == LIB_NULL) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_TRANSIENT;
         candidate->sector = sector;
         lib_memory_copy(candidate->ecc, record->ecc, sizeof(candidate->ecc));
     }
     result = nxvm_machine_media_hdd_media_write(hdd, sector * 512u, record->data, 512u);
-    if (result != NXVM_BOARD_MEDIA_RESULT_OK) {
+    if (result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) {
         lib_release(candidate);
         return result;
     }
@@ -192,57 +192,57 @@ static nxvm_board_media_result nxvm_machine_media_hdd_media_write_record(void *c
         candidate->next = hdd->connect.records;
         hdd->connect.records = candidate;
     }
-    return NXVM_BOARD_MEDIA_RESULT_OK;
+    return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_board_media_result nxvm_machine_media_hdd_media_format(void *context,
+static nxvm_hardware_board_base_media_result nxvm_machine_media_hdd_media_format(void *context,
     lib_u64 logical_sector, lib_u32 sector_count, lib_u8 fill)
 {
     nxvm_machine_media_hdd *hdd = (nxvm_machine_media_hdd *)context;
     lib_u64 sector_total;
 
     if (hdd == LIB_NULL || !hdd->connect.flagDiskExist)
-        return NXVM_BOARD_MEDIA_RESULT_ABSENT;
-    if (hdd->connect.flagReadOnly) return NXVM_BOARD_MEDIA_RESULT_READ_ONLY;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
+    if (hdd->connect.flagReadOnly) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_READ_ONLY;
     if (hdd->connect.medium == LIB_NULL)
-        return NXVM_BOARD_MEDIA_RESULT_PERMANENT;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
     sector_total = hdd->connect.virtual_byte_count / hdd->data.nbyte;
     if (logical_sector >= sector_total || sector_count > sector_total - logical_sector)
-        return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
     if (lib_storage_medium_fill_at(hdd->connect.medium,
         (lib_size)(logical_sector * hdd->data.nbyte),
         (lib_size)sector_count * hdd->data.nbyte, fill) != LIB_STATUS_OK)
-        return NXVM_BOARD_MEDIA_RESULT_PERMANENT;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
     if (sector_count != 0u)
         nxvm_machine_media_hdd_invalidate_records(hdd, logical_sector * hdd->data.nbyte,
             (lib_u64)sector_count * hdd->data.nbyte);
     ++hdd->connect.media_generation;
-    return NXVM_BOARD_MEDIA_RESULT_OK;
+    return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_board_media_result nxvm_machine_media_hdd_media_format_track(void *context,
-    const nxvm_board_media_track *format)
+static nxvm_hardware_board_base_media_result nxvm_machine_media_hdd_media_format_track(void *context,
+    const nxvm_hardware_board_base_media_track *format)
 {
     nxvm_machine_media_hdd *hdd = context;
     nxvm_machine_media_hdd_track *candidate;
     nxvm_machine_media_hdd_track **slot;
-    nxvm_board_media_result result;
+    nxvm_hardware_board_base_media_result result;
 
     if (hdd == LIB_NULL || !hdd->connect.flagDiskExist)
-        return NXVM_BOARD_MEDIA_RESULT_ABSENT;
-    if (hdd->connect.flagReadOnly) return NXVM_BOARD_MEDIA_RESULT_READ_ONLY;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
+    if (hdd->connect.flagReadOnly) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_READ_ONLY;
     if (format == LIB_NULL || format->sector_count == 0u ||
         format->sector_count > sizeof(format->ids) ||
         format->first_sector >= hdd->connect.virtual_byte_count / 512u ||
         format->sector_count > hdd->connect.virtual_byte_count / 512u - format->first_sector)
-        return NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
+        return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
     candidate = lib_allocate_zero(1u, sizeof(*candidate));
-    if (candidate == LIB_NULL) return NXVM_BOARD_MEDIA_RESULT_TRANSIENT;
+    if (candidate == LIB_NULL) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_TRANSIENT;
     candidate->format = *format;
     if (format->fill_payload) {
         result = nxvm_machine_media_hdd_media_format(hdd, format->first_sector,
             format->sector_count, format->fill);
-        if (result != NXVM_BOARD_MEDIA_RESULT_OK) {
+        if (result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) {
             lib_release(candidate);
             return result;
         }
@@ -262,12 +262,12 @@ static nxvm_board_media_result nxvm_machine_media_hdd_media_format_track(void *c
     }
     candidate->next = hdd->connect.tracks;
     hdd->connect.tracks = candidate;
-    return NXVM_BOARD_MEDIA_RESULT_OK;
+    return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-const nxvm_board_media_provider *nxvm_machine_media_hdd_media_provider(void)
+const nxvm_hardware_board_base_media_provider *nxvm_machine_media_hdd_media_provider(void)
 {
-    static const nxvm_board_media_provider provider = {
+    static const nxvm_hardware_board_base_media_provider provider = {
         .query = nxvm_machine_media_hdd_media_query,
         .read_bytes = nxvm_machine_media_hdd_media_read,
         .write_bytes = nxvm_machine_media_hdd_media_write,

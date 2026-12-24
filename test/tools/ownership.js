@@ -52,7 +52,8 @@ function declaration(head, emit) {
 function violations(file, source, bindings) {
     const [root, owner] = file.split('/');
     const migrated = ['nxvm-product', 'nxvm-machine'].includes(owner) ||
-        (owner === 'nxvm-hardware' && ['adapter', 'firmware'].includes(file.split('/')[2]));
+        (owner === 'nxvm-hardware' && (['adapter', 'firmware'].includes(file.split('/')[2]) ||
+            (root === 'src' && file.split('/')[2].startsWith('board-'))));
     const path = migrated ? file.split('/').slice(2, -1) : [];
     const prefix = [owner, ...(root === 'test' ? ['test'] : []), ...path]
         .join('_').replaceAll('-', '_') + '_';
@@ -60,6 +61,7 @@ function violations(file, source, bindings) {
     // Unwrap C linkage on migrated roots. Keep pending inventories stable.
     if (path.length)
         source = source.replace(/^\s*#ifdef\s+__cplusplus\s+(?:extern\s+"C"\s*\{|\})\s*#endif\b/gm, '');
+    if (migrated) source = source.replace(/^\s*_Static_assert\s*\([^;]*;/gm, '');
     declarations(source, (kind, name) => {
         if (kind === 'function' && name === 'main') return;
         const key = [file, kind, name].join(' ');
@@ -104,6 +106,9 @@ function audit() {
 assert.equal(violations('src/nxvm-machine/media/demo.h',
     '#ifdef __cplusplus\nextern "C" {\n#endif\ntypedef struct old old;\n#ifdef __cplusplus\n}\n#endif',
     new Set()).length, 1);
+assert.deepEqual(violations('src/nxvm-machine/media/demo.h',
+    '_Static_assert(A + 1u == B, "size");\nint old;', new Set()),
+    ['src/nxvm-machine/media/demo.h object old']);
 const productProbe = 'test/nxvm-product/composition/demo.c';
 assert.equal(violations(productProbe, 'int nxvm_product_test_demo;', new Set()).length, 1);
 assert.equal(violations(productProbe, 'int nxvm_product_test_composition_demo;', new Set()).length, 0);

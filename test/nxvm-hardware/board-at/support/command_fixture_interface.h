@@ -5,7 +5,7 @@
 
 /* Fixture command replies use the production ports and configured deadline.
  * The bounded loop accommodates the profile's status-poll delivery contract. */
-static lib_i32 kbc_test_read_reply(t_kbc *kbc, x86_core_machine *machine)
+static lib_i32 kbc_test_read_reply(nxvm_hardware_board_at_kbc *kbc, x86_core_machine *machine)
 {
     lib_u8 attempt;
     for (attempt = 0u; attempt < 8u; ++attempt) {
@@ -16,14 +16,14 @@ static lib_i32 kbc_test_read_reply(t_kbc *kbc, x86_core_machine *machine)
             if (x86_core_machine_bus_read(machine, 0x60u, &value) != LIB_STATUS_OK) return -1;
             return (lib_u8)value;
         }
-        if (nxvm_board_kbc_ticks_until_event(kbc, &ticks) == LIB_STATUS_OK) {
-            nxvm_board_kbc_advance(kbc, ticks);
+        if (nxvm_hardware_board_at_kbc_ticks_until_event(kbc, &ticks) == LIB_STATUS_OK) {
+            nxvm_hardware_board_at_kbc_advance(kbc, ticks);
         }
     }
     return -1;
 }
 
-static lib_bool kbc_test_command_matches(t_kbc *kbc, x86_core_machine *machine,
+static lib_bool kbc_test_command_matches(nxvm_hardware_board_at_kbc *kbc, x86_core_machine *machine,
     lib_u8 command, lib_u8 mask, lib_u8 expected)
 {
     lib_i32 reply;

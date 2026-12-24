@@ -27,7 +27,7 @@ typedef struct nxvm_machine_media_hdd_ecc_record {
 } nxvm_machine_media_hdd_ecc_record;
 
 typedef struct nxvm_machine_media_hdd_track {
-    nxvm_board_media_track format;
+    nxvm_hardware_board_base_media_track format;
     struct nxvm_machine_media_hdd_track *next;
 } nxvm_machine_media_hdd_track;
 

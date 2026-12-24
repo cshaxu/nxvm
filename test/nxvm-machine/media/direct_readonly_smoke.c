@@ -8,7 +8,7 @@
 static const char nxvm_machine_test_media_direct_fdd_path[] = "vm_media_direct_fdd.img";
 static const char nxvm_machine_test_media_direct_hdd_path[] = "vm_media_direct_hdd.img";
 static lib_u8 nxvm_machine_test_media_direct_fdd_bytes[80u * 2u * 18u * 512u];
-static const nxvm_board_media_geometry nxvm_machine_test_media_direct_fdd_geometry = {
+static const nxvm_hardware_board_base_media_geometry nxvm_machine_test_media_direct_fdd_geometry = {
     2880u, 512u, 80u, 2u, 18u
 };
 
@@ -61,15 +61,15 @@ lib_i32 main(void)
     if (nxvm_machine_media_fdd_insert_for(&fdd, nxvm_machine_test_media_direct_fdd_path,
             LIB_STORAGE_MEDIUM_READONLY) != LIB_FALSE ||
         !fdd.connect.flagReadOnly || nxvm_machine_media_fdd_media_provider()->read_bytes(&fdd, 0u,
-            &byte, 1u) != NXVM_BOARD_MEDIA_RESULT_OK || byte != 0xa5u ||
+            &byte, 1u) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK || byte != 0xa5u ||
         nxvm_machine_media_fdd_media_provider()->write_bytes(&fdd, 0u, &byte, 1u) !=
-            NXVM_BOARD_MEDIA_RESULT_READ_ONLY ||
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_READ_ONLY ||
         nxvm_machine_media_hdd_insert(&hdd, nxvm_machine_test_media_direct_hdd_path,
             LIB_STORAGE_MEDIUM_READONLY) != LIB_FALSE ||
         !hdd.connect.flagReadOnly || nxvm_machine_media_hdd_media_provider()->write_bytes(&hdd,
-            0u, &byte, 1u) != NXVM_BOARD_MEDIA_RESULT_READ_ONLY ||
+            0u, &byte, 1u) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_READ_ONLY ||
         nxvm_machine_media_hdd_media_provider()->read_bytes(&hdd, 0u, &byte, 1u) !=
-            NXVM_BOARD_MEDIA_RESULT_OK || byte != 0x5au) {
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK || byte != 0x5au) {
         failed = 1;
     }
     /* Failed candidates preserve the installed medium and its protection. */
@@ -86,11 +86,11 @@ lib_i32 main(void)
             sizeof(nxvm_machine_test_media_direct_fdd_bytes)) != LIB_STATUS_OK ||
         fdd.connect.flagReadOnly ||
         nxvm_machine_media_fdd_media_provider()->write_bytes(&fdd, 0u, &direct_value, 1u) !=
-            NXVM_BOARD_MEDIA_RESULT_OK ||
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
         nxvm_machine_media_hdd_replace_bytes(&hdd, hdd_bytes, sizeof(hdd_bytes)) != LIB_STATUS_OK ||
         hdd.connect.flagReadOnly ||
         nxvm_machine_media_hdd_media_provider()->write_bytes(&hdd, 0u, &direct_value, 1u) !=
-            NXVM_BOARD_MEDIA_RESULT_OK)) failed = 1;
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK)) failed = 1;
     if (!failed && (nxvm_machine_media_hdd_insert(&hdd, nxvm_machine_test_media_direct_hdd_path,
             LIB_STORAGE_MEDIUM_READONLY) != LIB_STATUS_OK ||
         nxvm_machine_media_hdd_set_geometry(&hdd, 1u, 1u, 1u) != LIB_STATUS_OK ||
@@ -98,7 +98,7 @@ lib_i32 main(void)
         hdd.connect.flagReadOnly ||
         hdd.data.nhead != 16u || hdd.data.nsector != 63u ||
         nxvm_machine_media_hdd_media_provider()->write_bytes(&hdd, 0u, &direct_value, 1u) !=
-            NXVM_BOARD_MEDIA_RESULT_OK)) failed = 1;
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK)) failed = 1;
 #if !LIB_UPTR_IS_64_BIT
     if (!failed && (nxvm_machine_media_hdd_create(&hdd, 8323u) != LIB_STATUS_LIMIT_EXCEEDED ||
         nxvm_machine_media_hdd_image_size(&hdd) != 16u * 63u * 512u)) failed = 1;
@@ -108,11 +108,11 @@ lib_i32 main(void)
     if (!failed && (nxvm_machine_media_fdd_insert_for(&fdd, nxvm_machine_test_media_direct_fdd_path,
             LIB_STORAGE_MEDIUM_DIRECT) != LIB_FALSE ||
         nxvm_machine_media_fdd_media_provider()->write_bytes(&fdd, 0u, &direct_value, 1u) !=
-            NXVM_BOARD_MEDIA_RESULT_OK ||
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
         nxvm_machine_media_hdd_insert(&hdd, nxvm_machine_test_media_direct_hdd_path,
             LIB_STORAGE_MEDIUM_DIRECT) != LIB_FALSE ||
         nxvm_machine_media_hdd_media_provider()->write_bytes(&hdd, 0u, &direct_value,
-            1u) != NXVM_BOARD_MEDIA_RESULT_OK ||
+            1u) != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
         nxvm_machine_media_fdd_remove_for(&fdd) != LIB_FALSE ||
         nxvm_machine_media_hdd_remove(&hdd) != LIB_FALSE ||
         nxvm_machine_test_media_direct_read_first(nxvm_machine_test_media_direct_fdd_path, direct_value) ||

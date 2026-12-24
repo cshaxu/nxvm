@@ -1,6 +1,6 @@
 #include "nxvm-hardware/board-base/pit_bus_interface.h"
 
-static lib_status pit_read_counter(void *owner, lib_u8 counter,
+static lib_status nxvm_hardware_board_base_pit_read_counter(void *owner, lib_u8 counter,
     lib_u32 *out_value)
 {
     lib_u8 value = 0u;
@@ -12,28 +12,28 @@ static lib_status pit_read_counter(void *owner, lib_u8 counter,
     return status;
 }
 
-static lib_status pit_read_0(void *owner, lib_u16 address, lib_u64 tick,
+static lib_status nxvm_hardware_board_base_pit_read_0(void *owner, lib_u16 address, lib_u64 tick,
     lib_u32 *out_value)
 {
     (void)address; (void)tick;
-    return pit_read_counter(owner, 0u, out_value);
+    return nxvm_hardware_board_base_pit_read_counter(owner, 0u, out_value);
 }
 
-static lib_status pit_read_1(void *owner, lib_u16 address, lib_u64 tick,
+static lib_status nxvm_hardware_board_base_pit_read_1(void *owner, lib_u16 address, lib_u64 tick,
     lib_u32 *out_value)
 {
     (void)address; (void)tick;
-    return pit_read_counter(owner, 1u, out_value);
+    return nxvm_hardware_board_base_pit_read_counter(owner, 1u, out_value);
 }
 
-static lib_status pit_read_2(void *owner, lib_u16 address, lib_u64 tick,
+static lib_status nxvm_hardware_board_base_pit_read_2(void *owner, lib_u16 address, lib_u64 tick,
     lib_u32 *out_value)
 {
     (void)address; (void)tick;
-    return pit_read_counter(owner, 2u, out_value);
+    return nxvm_hardware_board_base_pit_read_counter(owner, 2u, out_value);
 }
 
-static lib_status pit_write_0(void *owner, lib_u16 address,
+static lib_status nxvm_hardware_board_base_pit_write_0(void *owner, lib_u16 address,
     lib_u8 access_bytes, lib_u32 value)
 {
     (void)access_bytes;
@@ -41,7 +41,7 @@ static lib_status pit_write_0(void *owner, lib_u16 address,
     return x86_pit_write_register(owner, 0u, (lib_u8)value);
 }
 
-static lib_status pit_write_1(void *owner, lib_u16 address,
+static lib_status nxvm_hardware_board_base_pit_write_1(void *owner, lib_u16 address,
     lib_u8 access_bytes, lib_u32 value)
 {
     (void)access_bytes;
@@ -49,7 +49,7 @@ static lib_status pit_write_1(void *owner, lib_u16 address,
     return x86_pit_write_register(owner, 1u, (lib_u8)value);
 }
 
-static lib_status pit_write_2(void *owner, lib_u16 address,
+static lib_status nxvm_hardware_board_base_pit_write_2(void *owner, lib_u16 address,
     lib_u8 access_bytes, lib_u32 value)
 {
     (void)access_bytes;
@@ -57,7 +57,7 @@ static lib_status pit_write_2(void *owner, lib_u16 address,
     return x86_pit_write_register(owner, 2u, (lib_u8)value);
 }
 
-static lib_status pit_write_3(void *owner, lib_u16 address,
+static lib_status nxvm_hardware_board_base_pit_write_3(void *owner, lib_u16 address,
     lib_u8 access_bytes, lib_u32 value)
 {
     (void)access_bytes;
@@ -65,14 +65,14 @@ static lib_status pit_write_3(void *owner, lib_u16 address,
     return x86_pit_write_register(owner, 3u, (lib_u8)value);
 }
 
-lib_status nxvm_board_pit_install_ports(x86_core_machine *machine,
+lib_status nxvm_hardware_board_base_pit_install_ports(x86_core_machine *machine,
     x86_pit *device, lib_u16 base_port)
 {
     const x86_core_machine_port_read_provider readers[4] = {
-        pit_read_0, pit_read_1, pit_read_2, LIB_NULL
+        nxvm_hardware_board_base_pit_read_0, nxvm_hardware_board_base_pit_read_1, nxvm_hardware_board_base_pit_read_2, LIB_NULL
     };
     const x86_core_machine_port_write_provider writers[4] = {
-        pit_write_0, pit_write_1, pit_write_2, pit_write_3
+        nxvm_hardware_board_base_pit_write_0, nxvm_hardware_board_base_pit_write_1, nxvm_hardware_board_base_pit_write_2, nxvm_hardware_board_base_pit_write_3
     };
     x86_core_machine_port_route routes[4];
     lib_u8 index;

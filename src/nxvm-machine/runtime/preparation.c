@@ -46,23 +46,23 @@ static lib_status nxvm_machine_runtime_prepare_cmos(nxvm_machine_runtime_constru
 }
 
 lib_status nxvm_machine_runtime_floppy_select(const nxvm_machine_runtime_config *config,
-    nxvm_board_floppy_kind default_kind, lib_u32 allowed_kinds,
-    nxvm_board_floppy_kind *out_media)
+    nxvm_hardware_board_base_floppy_kind default_kind, lib_u32 allowed_kinds,
+    nxvm_hardware_board_base_floppy_kind *out_media)
 {
     const nxvm_machine_runtime_floppy_format format = config == LIB_NULL ?
         NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_PROFILE_DEFAULT : config->floppy_format;
-    nxvm_board_floppy_kind kind;
+    nxvm_hardware_board_base_floppy_kind kind;
 
     if (out_media == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     switch (format) {
     case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_PROFILE_DEFAULT: kind = default_kind; break;
-    case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_360K: kind = NXVM_BOARD_FLOPPY_525_360K; break;
-    case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_720K: kind = NXVM_BOARD_FLOPPY_35_720K; break;
-    case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1200K: kind = NXVM_BOARD_FLOPPY_525_1200K; break;
-    case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1440K: kind = NXVM_BOARD_FLOPPY_35_1440K; break;
+    case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_360K: kind = NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_360K; break;
+    case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_720K: kind = NXVM_HARDWARE_BOARD_BASE_FLOPPY_35_720K; break;
+    case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1200K: kind = NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_1200K; break;
+    case NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1440K: kind = NXVM_HARDWARE_BOARD_BASE_FLOPPY_35_1440K; break;
     default: return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (kind < NXVM_BOARD_FLOPPY_35_1440K || kind > NXVM_BOARD_FLOPPY_35_720K ||
+    if (kind < NXVM_HARDWARE_BOARD_BASE_FLOPPY_35_1440K || kind > NXVM_HARDWARE_BOARD_BASE_FLOPPY_35_720K ||
         (allowed_kinds & (1u << kind)) == 0u) return LIB_STATUS_INVALID_ARGUMENT;
     *out_media = kind;
     return LIB_STATUS_OK;
@@ -106,7 +106,7 @@ lib_status nxvm_machine_runtime_require_service(nxvm_machine_runtime_constructio
     lib_u32 service_poll_ticks)
 {
     if (construction == LIB_NULL || service_rate == 0u) return LIB_STATUS_INVALID_ARGUMENT;
-    nxvm_board_config *config = &construction->core_config;
+    nxvm_hardware_board_base_config *config = &construction->core_config;
     const x86_core_cpu_instruction_timing *cost = &config->instruction_timing;
     /* The service clock is an explicit execution choice independent of
      * the configured CPU, firmware and nominal board rate. */

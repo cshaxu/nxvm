@@ -1,12 +1,12 @@
 #include "boot_fixture_interface.h"
 #include "nxvm-hardware/board-at/kbc.h"
 
-lib_bool test_at_boot_bat_ready(const t_kbc *kbc)
+lib_bool test_at_boot_bat_ready(const nxvm_hardware_board_at_kbc *kbc)
 {
     return x86_keyboard_get_signals(kbc->connect.keyboard).bat_ready;
 }
 
-lib_status test_at_boot_keyboard_repeat(const t_kbc *kbc, lib_u64 *ticks)
+lib_status test_at_boot_keyboard_repeat(const nxvm_hardware_board_at_kbc *kbc, lib_u64 *ticks)
 {
     const x86_keyboard_signals signals = x86_keyboard_get_signals(kbc->connect.keyboard);
 

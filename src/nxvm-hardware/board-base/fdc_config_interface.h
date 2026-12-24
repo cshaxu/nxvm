@@ -1,13 +1,13 @@
-#ifndef NXVM_BOARD_FDC_CONFIG_INTERFACE_H
-#define NXVM_BOARD_FDC_CONFIG_INTERFACE_H
+#ifndef NXVM_HARDWARE_BOARD_BASE_FDC_CONFIG_INTERFACE_H
+#define NXVM_HARDWARE_BOARD_BASE_FDC_CONFIG_INTERFACE_H
 #include "lib/types/scalar_interface.h"
 #include "nxvm-hardware/chips/fdc8272/fdc8272_interface.h"
 #include "nxvm-hardware/board-base/media_interface.h"
 #include "nxvm-hardware/board-base/dma_bus_interface.h"
 
-#define NXVM_BOARD_FDC_DRIVE_COUNT 4u
+#define NXVM_HARDWARE_BOARD_BASE_FDC_DRIVE_COUNT 4u
 
-typedef struct nxvm_board_fdc_config {
+typedef struct nxvm_hardware_board_base_fdc_config {
     lib_u16 dor_port;
     lib_u16 status_port;
     lib_u16 data_port;
@@ -35,24 +35,24 @@ typedef struct nxvm_board_fdc_config {
      * False retains the legacy write-only endpoint. */
     lib_bool dor_readable;
     x86_fdc_model model;
-} nxvm_board_fdc_config;
+} nxvm_hardware_board_base_fdc_config;
 
 /* Flat-media recording is a drive/board contract, not an 8272A identity rule.
  * The borrowed immutable context outlives the controller. A synchronous sample
  * must not re-enter it. False means no readable/formattable track at this
  * rate/position; only the controller chooses command status and completion. */
-typedef lib_bool (*nxvm_board_fdc_channel_sample)(const void *context,
-    lib_u8 drive, const nxvm_board_media_geometry *geometry,
+typedef lib_bool (*nxvm_hardware_board_base_fdc_channel_sample)(const void *context,
+    lib_u8 drive, const nxvm_hardware_board_base_media_geometry *geometry,
     lib_u16 physical_cylinder, lib_u32 rate_bps, lib_bool mfm,
     lib_u16 *out_cylinder);
 
-typedef struct nxvm_board_fdc_channel_provider {
-    nxvm_board_fdc_channel_sample sample;
+typedef struct nxvm_hardware_board_base_fdc_channel_provider {
+    nxvm_hardware_board_base_fdc_channel_sample sample;
     const void *context;
-} nxvm_board_fdc_channel_provider;
+} nxvm_hardware_board_base_fdc_channel_provider;
 
-typedef struct nxvm_board_fdc_drive_bindings {
-    nxvm_board_media_id media_id[NXVM_BOARD_FDC_DRIVE_COUNT];
+typedef struct nxvm_hardware_board_base_fdc_drive_bindings {
+    nxvm_hardware_board_base_media_id media_id[NXVM_HARDWARE_BOARD_BASE_FDC_DRIVE_COUNT];
     /* Physical units are not inferred from inserted media.  The 8272A status
      * input can observe an installed but empty drive. */
     lib_u8 installed_mask;
@@ -60,12 +60,12 @@ typedef struct nxvm_board_fdc_drive_bindings {
     lib_u8 double_sided_mask;
     /* A profile may declare the mechanical cylinder count independently of
      * a mounted medium.  Zero retains the controller's unbounded fallback. */
-    lib_u16 cylinder_count[NXVM_BOARD_FDC_DRIVE_COUNT];
+    lib_u16 cylinder_count[NXVM_HARDWARE_BOARD_BASE_FDC_DRIVE_COUNT];
     /* Board wiring may invert a drive's raw Track 0 input before it reaches
      * the controller.  Unset preserves the 8272A's ordinary active-high ST3
      * representation. */
     lib_u8 track_zero_active_low_mask;
-    nxvm_board_fdc_channel_provider channel;
-} nxvm_board_fdc_drive_bindings;
+    nxvm_hardware_board_base_fdc_channel_provider channel;
+} nxvm_hardware_board_base_fdc_drive_bindings;
 
 #endif

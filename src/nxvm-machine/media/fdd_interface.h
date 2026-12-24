@@ -18,7 +18,7 @@ lib_bool nxvm_machine_media_fdd_has_media(const nxvm_machine_media_fdd *fdd);
 /* Caller owns the opaque object; provider contexts borrow it until destruction.
  * Allocate into an empty slot. Failure leaves that slot unchanged.
  * Calls are serialized by the stopped/paused Machine owner. */
-lib_status nxvm_machine_media_fdd_allocate(const nxvm_board_media_geometry *geometry,
+lib_status nxvm_machine_media_fdd_allocate(const nxvm_hardware_board_base_media_geometry *geometry,
     nxvm_machine_media_fdd **out_fdd);
 void nxvm_machine_media_fdd_destroy(nxvm_machine_media_fdd **fdd);
 void nxvm_machine_media_fdd_reset(nxvm_machine_media_fdd *fdd);
@@ -28,7 +28,7 @@ lib_status nxvm_machine_media_fdd_replace_bytes(nxvm_machine_media_fdd *fdd, con
 lib_status nxvm_machine_media_fdd_insert_for(nxvm_machine_media_fdd *fdd, const char *file_name,
     lib_storage_medium_mode mode);
 lib_status nxvm_machine_media_fdd_remove_for(nxvm_machine_media_fdd *fdd);
-const nxvm_board_media_provider *nxvm_machine_media_fdd_media_provider(void);
+const nxvm_hardware_board_base_media_provider *nxvm_machine_media_fdd_media_provider(void);
 
 #ifdef __cplusplus
 }

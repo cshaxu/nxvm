@@ -39,7 +39,7 @@ static void nxvm_machine_test_runtime_release(void *owner)
     ++test->releases;
 }
 
-static void nxvm_machine_test_runtime_session_contract(nxvm_board_config config, lib_u32 capability)
+static void nxvm_machine_test_runtime_session_contract(nxvm_hardware_board_base_config config, lib_u32 capability)
 {
     nxvm_machine_test_runtime_session_probe test = {0};
     const x86_core_machine_firmware_provider firmware = {nxvm_machine_test_runtime_configure, nxvm_machine_test_runtime_reset, LIB_NULL};
@@ -79,17 +79,17 @@ static lib_status nxvm_machine_test_runtime_after_run(void *owner, x86_core_mach
     return *(lib_status *)owner;
 }
 
-static void nxvm_machine_test_runtime_exercise(nxvm_board_config config, lib_u32 capability)
+static void nxvm_machine_test_runtime_exercise(nxvm_hardware_board_base_config config, lib_u32 capability)
 {
     static const x86_core_machine_firmware_provider firmware = {nxvm_machine_test_runtime_configure, nxvm_machine_test_runtime_reset, nxvm_machine_test_runtime_after_run};
     lib_status completion = LIB_STATUS_OK;
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_state cpu;
     lib_u32 mask;
     nxvm_machine_test_runtime_session_contract(config, capability);
-    lib_status status = nxvm_board_create(&config, &machine, &board);
+    lib_status status = nxvm_hardware_board_base_create(&config, &machine, &board);
     if (!(x86_core_machine_execution_capabilities() & capability)) {
         lib_test_assert(status == LIB_STATUS_UNSUPPORTED && machine == LIB_NULL &&
             board == LIB_NULL);
@@ -134,7 +134,7 @@ static void nxvm_machine_test_runtime_exercise(nxvm_board_config config, lib_u32
     lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK);
 }
 
-static void nxvm_machine_test_runtime_check_service_profiles(nxvm_board_config source)
+static void nxvm_machine_test_runtime_check_service_profiles(nxvm_hardware_board_base_config source)
 {
     const lib_u32 service = X86_CORE_MACHINE_CAP_HOST_SERVICE;
     if (!(x86_core_machine_execution_capabilities() & service)) return;
@@ -164,13 +164,13 @@ static void nxvm_machine_test_runtime_check_service_profiles(nxvm_board_config s
         prepared.core_config.protected_data_reload_policy == X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT);
 }
 
-static void nxvm_machine_test_runtime_check_routing(nxvm_board_config config)
+static void nxvm_machine_test_runtime_check_routing(nxvm_hardware_board_base_config config)
 {
     if (!(x86_core_machine_execution_capabilities() & X86_CORE_MACHINE_CAP_LOCAL_APIC)) return;
     config.required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE | X86_CORE_MACHINE_CAP_LOCAL_APIC;
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    lib_test_assert(nxvm_board_create(&config, &machine, &board) == LIB_STATUS_OK);
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    lib_test_assert(nxvm_hardware_board_base_create(&config, &machine, &board) == LIB_STATUS_OK);
     lib_u8 image[4096] = {0};
     const lib_u8 jump[] = {0xea, 0x00, 0x01, 0x00, 0x00};
     lib_memory_copy(image + 0xff0u, jump, sizeof(jump));
@@ -233,14 +233,14 @@ static void nxvm_machine_test_runtime_check_routing(nxvm_board_config config)
 
 int main(void)
 {
-    nxvm_board_config config = {
+    nxvm_hardware_board_base_config config = {
         .memory_bytes = 0x200000u, .ticks_per_instruction = 1u,
         .shared_pit_personality = X86_PIT_PERSONALITY_8254,
         .clock_plan.pit = {1u, 1u, 0u},
         .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 25000000u}
     };
     nxvm_machine_test_runtime_check_service_profiles(config);
-    nxvm_board_config historical = config;
+    nxvm_hardware_board_base_config historical = config;
     historical.cpu_profile = X86_CORE_CPU_PROFILE_80386;
     historical.time_axis = (x86_core_machine_time_axis){0};
     historical.instruction_timing.base_ticks = 1u;

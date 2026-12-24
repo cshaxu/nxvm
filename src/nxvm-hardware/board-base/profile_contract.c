@@ -2,8 +2,8 @@
 #include "nxvm-hardware/board-base/profile_contract_interface.h"
 #include "nxvm-hardware/board-base/at_contract_interface.h"
 
-static lib_i32 nxvm_board_contract_catalog_contains(
-    const nxvm_board_contract_catalog *catalog, lib_u32 id)
+static lib_i32 nxvm_hardware_board_base_contract_catalog_contains(
+    const nxvm_hardware_board_base_contract_catalog *catalog, lib_u32 id)
 {
     lib_size first;
 
@@ -14,8 +14,8 @@ static lib_i32 nxvm_board_contract_catalog_contains(
     return 0;
 }
 
-static lib_i32 nxvm_board_contract_windows_are_valid(
-    const nxvm_board_contract_window *windows, lib_size count, lib_size capacity,
+static lib_i32 nxvm_hardware_board_base_contract_windows_are_valid(
+    const nxvm_hardware_board_base_contract_window *windows, lib_size count, lib_size capacity,
     lib_u32 enabled_devices)
 {
     lib_size first;
@@ -33,14 +33,14 @@ static lib_i32 nxvm_board_contract_windows_are_valid(
     return 1;
 }
 
-static lib_i32 nxvm_board_contract_port_leaves_are_valid(
-    const nxvm_board_contract_port_leaf *leaves, lib_size count,
+static lib_i32 nxvm_hardware_board_base_contract_port_leaves_are_valid(
+    const nxvm_hardware_board_base_contract_port_leaf *leaves, lib_size count,
     lib_u32 enabled_devices)
 {
     lib_size first;
     lib_size second;
 
-    if (count > NXVM_BOARD_CONTRACT_PORT_LEAF_CAPACITY) return 0;
+    if (count > NXVM_HARDWARE_BOARD_BASE_CONTRACT_PORT_LEAF_CAPACITY) return 0;
     for (first = 0u; first < count; ++first) {
         if (leaves[first].device == 0u ||
             (leaves[first].device & ~enabled_devices) != 0u ||
@@ -52,8 +52,8 @@ static lib_i32 nxvm_board_contract_port_leaves_are_valid(
     return 1;
 }
 
-static lib_i32 nxvm_board_contract_routes_are_valid(
-    const nxvm_board_contract_route *routes, lib_size count, lib_size capacity,
+static lib_i32 nxvm_hardware_board_base_contract_routes_are_valid(
+    const nxvm_hardware_board_base_contract_route *routes, lib_size count, lib_size capacity,
     lib_u32 enabled_devices)
 {
     lib_size first;
@@ -70,91 +70,91 @@ static lib_i32 nxvm_board_contract_routes_are_valid(
     return 1;
 }
 
-static lib_bool nxvm_board_contract_wiring_is_valid(const nxvm_board_contract_values *values)
+static lib_bool nxvm_hardware_board_base_contract_wiring_is_valid(const nxvm_hardware_board_base_contract_values *values)
 {
     return values->enabled_devices != 0u &&
         values->core.configuration.memory_bytes != 0u &&
         values->core.configuration.cpu_profile != X86_CORE_CPU_PROFILE_DEFAULT &&
-        nxvm_board_contract_port_leaves_are_valid(values->port_leaves,
+        nxvm_hardware_board_base_contract_port_leaves_are_valid(values->port_leaves,
             values->port_leaf_count, values->enabled_devices) &&
-        nxvm_board_contract_windows_are_valid(values->memory_windows,
-            values->memory_window_count, NXVM_BOARD_CONTRACT_MEMORY_WINDOW_CAPACITY,
+        nxvm_hardware_board_base_contract_windows_are_valid(values->memory_windows,
+            values->memory_window_count, NXVM_HARDWARE_BOARD_BASE_CONTRACT_MEMORY_WINDOW_CAPACITY,
             values->enabled_devices) &&
-        nxvm_board_contract_routes_are_valid(values->irq_routes,
-            values->irq_route_count, NXVM_BOARD_CONTRACT_ROUTE_CAPACITY,
+        nxvm_hardware_board_base_contract_routes_are_valid(values->irq_routes,
+            values->irq_route_count, NXVM_HARDWARE_BOARD_BASE_CONTRACT_ROUTE_CAPACITY,
             values->enabled_devices) &&
-        nxvm_board_contract_routes_are_valid(values->drq_routes,
-            values->drq_route_count, NXVM_BOARD_CONTRACT_ROUTE_CAPACITY,
+        nxvm_hardware_board_base_contract_routes_are_valid(values->drq_routes,
+            values->drq_route_count, NXVM_HARDWARE_BOARD_BASE_CONTRACT_ROUTE_CAPACITY,
             values->enabled_devices);
 }
 
-static lib_status nxvm_board_at_route_device(nxvm_board_at_route_source source, nxvm_board_at_device_role *out_device)
+static lib_status nxvm_hardware_board_base_at_route_device(nxvm_hardware_board_at_route_source source, nxvm_hardware_board_at_device_role *out_device)
 {
     switch (source) {
-    case NXVM_BOARD_AT_ROUTE_PIT_IRQ0: *out_device = NXVM_BOARD_AT_DEVICE_PIT; break;
-    case NXVM_BOARD_AT_ROUTE_KBC_KEYBOARD_IRQ1:
-    case NXVM_BOARD_AT_ROUTE_KBC_AUX_IRQ12: *out_device = NXVM_BOARD_AT_DEVICE_KBC; break;
-    case NXVM_BOARD_AT_ROUTE_CMOS_IRQ8: *out_device = NXVM_BOARD_AT_DEVICE_CMOS; break;
-    case NXVM_BOARD_AT_ROUTE_FDC_IRQ6_DMA2: *out_device = NXVM_BOARD_AT_DEVICE_FDC; break;
+    case NXVM_HARDWARE_BOARD_AT_ROUTE_PIT_IRQ0: *out_device = NXVM_HARDWARE_BOARD_AT_DEVICE_PIT; break;
+    case NXVM_HARDWARE_BOARD_AT_ROUTE_KBC_KEYBOARD_IRQ1:
+    case NXVM_HARDWARE_BOARD_AT_ROUTE_KBC_AUX_IRQ12: *out_device = NXVM_HARDWARE_BOARD_AT_DEVICE_KBC; break;
+    case NXVM_HARDWARE_BOARD_AT_ROUTE_CMOS_IRQ8: *out_device = NXVM_HARDWARE_BOARD_AT_DEVICE_CMOS; break;
+    case NXVM_HARDWARE_BOARD_AT_ROUTE_FDC_IRQ6_DMA2: *out_device = NXVM_HARDWARE_BOARD_AT_DEVICE_FDC; break;
     default: return LIB_STATUS_INVALID_ARGUMENT;
     }
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_board_at_contract_materialize(const nxvm_board_contract_core_input *core,
-    const nxvm_board_at_port_leaf *leaves, lib_size leaf_count,
-    const nxvm_board_at_route *routes, lib_size route_count, lib_u32 enabled_devices,
-    lib_bool cga_vram_present, nxvm_board_contract_values *out_values)
+lib_status nxvm_hardware_board_base_at_contract_materialize(const nxvm_hardware_board_base_contract_core_input *core,
+    const nxvm_hardware_board_at_port_leaf *leaves, lib_size leaf_count,
+    const nxvm_hardware_board_at_route *routes, lib_size route_count, lib_u32 enabled_devices,
+    lib_bool cga_vram_present, nxvm_hardware_board_base_contract_values *out_values)
 {
-    nxvm_board_contract_values values = {0};
+    nxvm_hardware_board_base_contract_values values = {0};
 
     if (out_values == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_values = (nxvm_board_contract_values){0};
+    *out_values = (nxvm_hardware_board_base_contract_values){0};
     if (core == LIB_NULL || leaves == LIB_NULL || routes == LIB_NULL ||
-        leaf_count > NXVM_BOARD_CONTRACT_PORT_LEAF_CAPACITY ||
-        route_count > NXVM_BOARD_CONTRACT_ROUTE_CAPACITY ||
-        (enabled_devices >> (NXVM_BOARD_AT_DEVICE_BOARD + 1u)) != 0u) return LIB_STATUS_INVALID_ARGUMENT;
+        leaf_count > NXVM_HARDWARE_BOARD_BASE_CONTRACT_PORT_LEAF_CAPACITY ||
+        route_count > NXVM_HARDWARE_BOARD_BASE_CONTRACT_ROUTE_CAPACITY ||
+        (enabled_devices >> (NXVM_HARDWARE_BOARD_AT_DEVICE_BOARD + 1u)) != 0u) return LIB_STATUS_INVALID_ARGUMENT;
     values.core = *core;
-    for (lib_size role = 0u; role <= NXVM_BOARD_AT_DEVICE_BOARD; ++role) {
+    for (lib_size role = 0u; role <= NXVM_HARDWARE_BOARD_AT_DEVICE_BOARD; ++role) {
         for (lib_size index = 0u; index < leaf_count; ++index) {
-            const nxvm_board_at_port_leaf *leaf = &leaves[index];
-            if (leaf->device < NXVM_BOARD_AT_DEVICE_PIC || leaf->device > NXVM_BOARD_AT_DEVICE_BOARD)
+            const nxvm_hardware_board_at_port_leaf *leaf = &leaves[index];
+            if (leaf->device < NXVM_HARDWARE_BOARD_AT_DEVICE_PIC || leaf->device > NXVM_HARDWARE_BOARD_AT_DEVICE_BOARD)
                 return LIB_STATUS_INVALID_ARGUMENT;
             if ((lib_size)leaf->device != role || (enabled_devices & (1u << role)) == 0u) continue;
             values.enabled_devices |= 1u << role;
-            values.port_leaves[values.port_leaf_count++] = (nxvm_board_contract_port_leaf) {
+            values.port_leaves[values.port_leaf_count++] = (nxvm_hardware_board_base_contract_port_leaf) {
                 1u << role, leaf->port, leaf->read, leaf->write};
         }
     }
     if (cga_vram_present) {
-        values.memory_windows[0] = (nxvm_board_contract_window) {
-            0x000b8000u, 0x000bffffu, 1u << NXVM_BOARD_AT_DEVICE_VADP};
+        values.memory_windows[0] = (nxvm_hardware_board_base_contract_window) {
+            0x000b8000u, 0x000bffffu, 1u << NXVM_HARDWARE_BOARD_AT_DEVICE_VADP};
         values.memory_window_count = 1u;
     }
     for (lib_size index = 0u; index < route_count; ++index) {
-        const nxvm_board_at_route *route = &routes[index];
-        nxvm_board_at_device_role role;
-        if (nxvm_board_at_route_device(route->source, &role) != LIB_STATUS_OK)
+        const nxvm_hardware_board_at_route *route = &routes[index];
+        nxvm_hardware_board_at_device_role role;
+        if (nxvm_hardware_board_base_at_route_device(route->source, &role) != LIB_STATUS_OK)
             return LIB_STATUS_INVALID_ARGUMENT;
         const lib_u32 device = 1u << role;
-        values.irq_routes[values.irq_route_count++] = (nxvm_board_contract_route){device, route->irq};
-        if (route->dma_channel != NXVM_BOARD_AT_NO_DMA_CHANNEL)
-            values.drq_routes[values.drq_route_count++] = (nxvm_board_contract_route){device, route->dma_channel};
+        values.irq_routes[values.irq_route_count++] = (nxvm_hardware_board_base_contract_route){device, route->irq};
+        if (route->dma_channel != NXVM_HARDWARE_BOARD_AT_NO_DMA_CHANNEL)
+            values.drq_routes[values.drq_route_count++] = (nxvm_hardware_board_base_contract_route){device, route->dma_channel};
     }
-    if (!nxvm_board_contract_wiring_is_valid(&values)) return LIB_STATUS_INVALID_ARGUMENT;
+    if (!nxvm_hardware_board_base_contract_wiring_is_valid(&values)) return LIB_STATUS_INVALID_ARGUMENT;
     *out_values = values;
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_board_contract_validate(const nxvm_board_contract_values *values,
-    const nxvm_board_contract_catalog *catalog, lib_u32 requested_options)
+lib_status nxvm_hardware_board_base_contract_validate(const nxvm_hardware_board_base_contract_values *values,
+    const nxvm_hardware_board_base_contract_catalog *catalog, lib_u32 requested_options)
 {
-    if (values == LIB_NULL || catalog == LIB_NULL || !nxvm_board_contract_wiring_is_valid(values) ||
-        (values->firmware_policy != NXVM_BOARD_CONTRACT_FIRMWARE_POLICY_BUILTIN &&
-         values->firmware_policy != NXVM_BOARD_CONTRACT_FIRMWARE_POLICY_BYOB) ||
-        (values->media_policy != NXVM_BOARD_CONTRACT_MEDIA_POLICY_NONE &&
-         values->media_policy != NXVM_BOARD_CONTRACT_MEDIA_POLICY_SESSION) ||
-        !nxvm_board_contract_catalog_contains(catalog, values->core.id) ||
+    if (values == LIB_NULL || catalog == LIB_NULL || !nxvm_hardware_board_base_contract_wiring_is_valid(values) ||
+        (values->firmware_policy != NXVM_HARDWARE_BOARD_BASE_CONTRACT_FIRMWARE_POLICY_BUILTIN &&
+         values->firmware_policy != NXVM_HARDWARE_BOARD_BASE_CONTRACT_FIRMWARE_POLICY_BYOB) ||
+        (values->media_policy != NXVM_HARDWARE_BOARD_BASE_CONTRACT_MEDIA_POLICY_NONE &&
+         values->media_policy != NXVM_HARDWARE_BOARD_BASE_CONTRACT_MEDIA_POLICY_SESSION) ||
+        !nxvm_hardware_board_base_contract_catalog_contains(catalog, values->core.id) ||
         (requested_options & ~values->allowed_session_options) != 0u) return LIB_STATUS_INVALID_ARGUMENT;
     return LIB_STATUS_OK;
 }

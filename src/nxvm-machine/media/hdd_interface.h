@@ -29,7 +29,7 @@ lib_status nxvm_machine_media_hdd_insert(nxvm_machine_media_hdd *hdd, const char
 lib_status nxvm_machine_media_hdd_set_geometry(nxvm_machine_media_hdd *hdd, lib_u32 cylinders,
     lib_u16 heads, lib_u16 sectors_per_track);
 lib_status nxvm_machine_media_hdd_remove(nxvm_machine_media_hdd *hdd);
-const nxvm_board_media_provider *nxvm_machine_media_hdd_media_provider(void);
+const nxvm_hardware_board_base_media_provider *nxvm_machine_media_hdd_media_provider(void);
 
 #ifdef __cplusplus
 }

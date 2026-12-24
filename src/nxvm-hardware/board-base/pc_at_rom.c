@@ -7,30 +7,30 @@
 #include "nxvm-hardware/board-base/rom_validation_interface.h"
 #include "nxvm-hardware/board-base/rom_mapping_interface.h"
 
-static lib_status nxvm_board_external_pc_at_rom_configure(void *opaque,
+static lib_status nxvm_hardware_board_base_external_pc_at_rom_configure(void *opaque,
     x86_core_machine_firmware_context *firmware)
 {
-    const nxvm_board_external_pc_at_rom_context *context = opaque;
+    const nxvm_hardware_board_base_external_pc_at_rom_context *context = opaque;
 
-    nxvm_board_rom_region regions[2u];
+    nxvm_hardware_board_base_rom_region regions[2u];
     lib_size count = 1u;
 
     if (context == LIB_NULL || context->image == LIB_NULL ||
         (context->video == LIB_NULL && context->video_bytes != 0u) ||
-        (context->video != LIB_NULL && !nxvm_board_byob_option_rom_is_valid(
+        (context->video != LIB_NULL && !nxvm_hardware_board_base_byob_option_rom_is_valid(
             context->video, context->video_bytes,
-            NXVM_BOARD_EXTERNAL_PC_AT_VIDEO_ROM_MAX_BYTES))) {
+            NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_VIDEO_ROM_MAX_BYTES))) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    regions[0] = (nxvm_board_rom_region) {0x000f0000u,
-        context->image, NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES};
+    regions[0] = (nxvm_hardware_board_base_rom_region) {0x000f0000u,
+        context->image, NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_BYTES};
     if (context->video != LIB_NULL)
-        regions[count++] = (nxvm_board_rom_region) {0x000c0000u,
+        regions[count++] = (nxvm_hardware_board_base_rom_region) {0x000c0000u,
             context->video, context->video_bytes};
-    return nxvm_board_rom_register(firmware, regions, count, LIB_NULL, 0u);
+    return nxvm_hardware_board_base_rom_register(firmware, regions, count, LIB_NULL, 0u);
 }
 
-static lib_status nxvm_board_external_pc_at_rom_reset(void *opaque,
+static lib_status nxvm_hardware_board_base_external_pc_at_rom_reset(void *opaque,
     x86_core_machine_firmware_context *firmware)
 {
     (void)opaque;
@@ -38,12 +38,12 @@ static lib_status nxvm_board_external_pc_at_rom_reset(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static const x86_core_machine_firmware_provider nxvm_board_external_pc_at_rom = {
-    nxvm_board_external_pc_at_rom_configure, nxvm_board_external_pc_at_rom_reset,
+static const x86_core_machine_firmware_provider nxvm_hardware_board_base_external_pc_at_rom = {
+    nxvm_hardware_board_base_external_pc_at_rom_configure, nxvm_hardware_board_base_external_pc_at_rom_reset,
     LIB_NULL
 };
 
-const x86_core_machine_firmware_provider *nxvm_board_external_pc_at_rom_provider(void)
+const x86_core_machine_firmware_provider *nxvm_hardware_board_base_external_pc_at_rom_provider(void)
 {
-    return &nxvm_board_external_pc_at_rom;
+    return &nxvm_hardware_board_base_external_pc_at_rom;
 }

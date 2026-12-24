@@ -41,20 +41,20 @@ static lib_status conflict_read(void *context, lib_u16 port, lib_u64 tick,
 }
 
 static lib_i32 check_parity(lib_bool memory_present,
-    nxvm_board_planar_parity_refresh_status_source source)
+    nxvm_hardware_board_at_planar_parity_refresh_status_source source)
 {
     const x86_core_machine_executor_config executor = {
         .memory_bytes = 2u * 1024u * 1024u,
         .cpu_profile = X86_CORE_CPU_PROFILE_8086
     };
-    const nxvm_board_planar_parity_config config = {
+    const nxvm_hardware_board_at_planar_parity_config config = {
         .port = 0x61u, .memory_bytes = memory_present ? 0x10000u : 0u,
         .refresh_status_source = source, .refresh_status_toggle_ticks = 8u
     };
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_at_parity *parity = LIB_NULL;
+    nxvm_hardware_board_at_parity *parity = LIB_NULL;
     x86_pit *pit = LIB_NULL;
-    nxvm_board_planar_parity_observation observation;
+    nxvm_hardware_board_at_planar_parity_observation observation;
     lib_u8 speaker = 0xffu;
     lib_u32 value = 0u;
     lib_i32 failed = 1;
@@ -69,41 +69,41 @@ static lib_i32 check_parity(lib_bool memory_present,
     if (x86_core_machine_neutral_create(&executor, &machine) != LIB_STATUS_OK ||
         x86_pit_create(X86_PIT_PERSONALITY_8254, &pit) != LIB_STATUS_OK ||
         x86_core_machine_install_port_routes(machine, &conflict, 1u) != LIB_STATUS_OK ||
-        nxvm_board_at_parity_create(machine, pit, &config, speaker_lines, &speaker,
+        nxvm_hardware_board_at_parity_create(machine, pit, &config, speaker_lines, &speaker,
             &parity) != LIB_STATUS_INVALID_ARGUMENT || parity != LIB_NULL ||
         x86_core_machine_remove_port_routes(machine, &conflict_owner) != LIB_STATUS_OK ||
-        nxvm_board_at_parity_create(machine, pit, &config, speaker_lines, &speaker,
+        nxvm_hardware_board_at_parity_create(machine, pit, &config, speaker_lines, &speaker,
             &parity) != LIB_STATUS_OK || speaker != 0u ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK) goto done;
-    nxvm_board_at_parity_observe(parity, &observation);
+    nxvm_hardware_board_at_parity_observe(parity, &observation);
     if (observation.configured != memory_present || observation.enabled != memory_present ||
         observation.latched || observation.nmi_signaled ||
         x86_core_machine_bus_write(machine, 0x61u, 0x07u) != LIB_STATUS_OK ||
         speaker != 0x03u ||
         x86_core_machine_bus_read(machine, 0x61u, &value) != LIB_STATUS_OK ||
         (value & 0x0fu) != 0x07u ||
-        nxvm_board_at_parity_report_fault(parity) !=
+        nxvm_hardware_board_at_parity_report_fault(parity) !=
             (memory_present ? LIB_STATUS_OK : LIB_STATUS_INVALID_STATE)) goto done;
-    nxvm_board_at_parity_observe(parity, &observation);
+    nxvm_hardware_board_at_parity_observe(parity, &observation);
     if (observation.latched != memory_present ||
         x86_core_machine_bus_write(machine, 0x61u, 0x03u) != LIB_STATUS_OK) goto done;
-    nxvm_board_at_parity_observe(parity, &observation);
+    nxvm_hardware_board_at_parity_observe(parity, &observation);
     if (observation.enabled || observation.latched || observation.nmi_signaled) goto done;
     if (memory_present) {
         if (registered_fault == LIB_NULL || registered_owner != parity) goto done;
         registered_fault(registered_owner, 0x1234u);
-        nxvm_board_at_parity_observe(parity, &observation);
+        nxvm_hardware_board_at_parity_observe(parity, &observation);
         if (!observation.latched || observation.nmi_signaled) goto done;
     } else if (registered_fault != LIB_NULL || registered_owner != LIB_NULL) goto done;
-    nxvm_board_at_parity_reset(parity);
-    nxvm_board_at_parity_observe(parity, &observation);
+    nxvm_hardware_board_at_parity_reset(parity);
+    nxvm_hardware_board_at_parity_observe(parity, &observation);
     if (speaker != 0u || observation.enabled != memory_present || observation.latched ||
         x86_core_machine_bus_read(machine, 0x61u, &value) != LIB_STATUS_OK ||
         (value & 0x0fu) != 0x04u) goto done;
     failed = 0;
 done:
-    nxvm_board_at_parity_destroy(parity);
+    nxvm_hardware_board_at_parity_destroy(parity);
     x86_core_machine_destroy(machine);
     x86_pit_destroy(pit);
     return failed;
@@ -114,22 +114,22 @@ static lib_i32 check_port_read_tick(void)
     const x86_core_machine_executor_config executor = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_8086
     };
-    const nxvm_board_planar_parity_config config = {
+    const nxvm_hardware_board_at_planar_parity_config config = {
         .port = 0x61u,
-        .refresh_status_source = NXVM_BOARD_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE,
+        .refresh_status_source = NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE,
         .refresh_status_toggle_ticks = 64u
     };
     const lib_u64 ticks[] = {0u, 63u, 64u, 65u, 127u, 128u, 129u,
         0x100000040ull};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_at_parity *parity = LIB_NULL;
+    nxvm_hardware_board_at_parity *parity = LIB_NULL;
     x86_pit *pit = LIB_NULL;
     lib_u64 elapsed = 0u;
     lib_i32 failed = 1;
 
     if (x86_core_machine_neutral_create(&executor, &machine) != LIB_STATUS_OK ||
         x86_pit_create(X86_PIT_PERSONALITY_8254, &pit) != LIB_STATUS_OK ||
-        nxvm_board_at_parity_create(machine, pit, &config, LIB_NULL, LIB_NULL,
+        nxvm_hardware_board_at_parity_create(machine, pit, &config, LIB_NULL, LIB_NULL,
             &parity) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK) goto done;
@@ -137,14 +137,14 @@ static lib_i32 check_port_read_tick(void)
     for (lib_size index = 0u; index < sizeof(ticks) / sizeof(ticks[0]); ++index) {
         lib_u32 value = 0u;
         /* The real endpoint uses the supplied bus tick, not Machine time. */
-        failed |= parity_port_read(parity, config.port, ticks[index], &value) !=
+        failed |= nxvm_hardware_board_at_parity_port_read(parity, config.port, ticks[index], &value) !=
             LIB_STATUS_OK || (value & 0x10u) !=
                 (((ticks[index] / 64u) & 1u) ? 0x10u : 0u) ||
             x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
             elapsed != 0u;
     }
 done:
-    nxvm_board_at_parity_destroy(parity);
+    nxvm_hardware_board_at_parity_destroy(parity);
     x86_core_machine_destroy(machine);
     x86_pit_destroy(pit);
     return failed;
@@ -154,8 +154,8 @@ lib_i32 main(void)
 {
     lib_i32 failed = check_port_read_tick();
     for (lib_u8 present = 0u; present < 2u; ++present) {
-        failed |= check_parity(present, NXVM_BOARD_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1);
-        failed |= check_parity(present, NXVM_BOARD_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE);
+        failed |= check_parity(present, NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1);
+        failed |= check_parity(present, NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE);
     }
     return failed;
 }

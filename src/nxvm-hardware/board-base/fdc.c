@@ -3,138 +3,138 @@
 #include "lib/types/memory_interface.h"
 #include "nxvm-hardware/board-base/fdc.h"
 
-lib_status nxvm_board_fdc_create(nxvm_board_fdc **out_fdc)
+lib_status nxvm_hardware_board_base_fdc_create(nxvm_hardware_board_base_fdc **out_fdc)
 {
     if (out_fdc == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_fdc = lib_allocate_zero(1u, sizeof(**out_fdc));
     return *out_fdc == LIB_NULL ? LIB_STATUS_NO_MEMORY : LIB_STATUS_OK;
 }
 
-void nxvm_board_fdc_destroy(nxvm_board_fdc *fdc)
+void nxvm_hardware_board_base_fdc_destroy(nxvm_hardware_board_base_fdc *fdc)
 {
-    nxvm_board_fdc_finalize(fdc);
+    nxvm_hardware_board_base_fdc_finalize(fdc);
     lib_release(fdc);
 }
 
-lib_status nxvm_board_fdc_configure(nxvm_board_fdc *fdc,
-    const nxvm_board_media_registry *media_registry,
-    const nxvm_board_fdc_drive_bindings *drives,
-    const nxvm_board_dma_request_binding *dma_request,
-    nxvm_board_fdc_dma_request_operation request_assert,
-    nxvm_board_fdc_dma_request_operation request_deassert,
-    void *request_owner, nxvm_board_pic_bus *pic_master,
-    nxvm_board_pic_bus *pic_slave, x86_core_machine *machine,
-    const nxvm_board_fdc_config *config,
-    const nxvm_board_fdc_terminal_observation_provider *observation_provider)
+lib_status nxvm_hardware_board_base_fdc_configure(nxvm_hardware_board_base_fdc *fdc,
+    const nxvm_hardware_board_base_media_registry *media_registry,
+    const nxvm_hardware_board_base_fdc_drive_bindings *drives,
+    const nxvm_hardware_board_base_dma_request_binding *dma_request,
+    nxvm_hardware_board_base_fdc_dma_request_operation request_assert,
+    nxvm_hardware_board_base_fdc_dma_request_operation request_deassert,
+    void *request_owner, nxvm_hardware_board_base_pic_bus *pic_master,
+    nxvm_hardware_board_base_pic_bus *pic_slave, x86_core_machine *machine,
+    const nxvm_hardware_board_base_fdc_config *config,
+    const nxvm_hardware_board_base_fdc_terminal_observation_provider *observation_provider)
 {
     lib_status status;
     if (fdc == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (fdc->chip != LIB_NULL) return LIB_STATUS_INVALID_STATE;
-    status = nxvm_board_fdc_connect(fdc, media_registry, drives, dma_request,
+    status = nxvm_hardware_board_base_fdc_connect(fdc, media_registry, drives, dma_request,
         request_assert, request_deassert, request_owner, pic_master, pic_slave,
         machine, config, observation_provider);
-    if (status == LIB_STATUS_OK) status = nxvm_board_fdc_initialize(fdc);
-    if (status != LIB_STATUS_OK) nxvm_board_fdc_finalize(fdc);
+    if (status == LIB_STATUS_OK) status = nxvm_hardware_board_base_fdc_initialize(fdc);
+    if (status != LIB_STATUS_OK) nxvm_hardware_board_base_fdc_finalize(fdc);
     return status;
 }
 
-static nxvm_board_media_id nxvm_board_fdc_drive_media_id(
-    const nxvm_board_fdc *fdc, lib_u8 drive)
+static nxvm_hardware_board_base_media_id nxvm_hardware_board_base_fdc_drive_media_id(
+    const nxvm_hardware_board_base_fdc *fdc, lib_u8 drive)
 {
-    return fdc == LIB_NULL || drive >= NXVM_BOARD_FDC_DRIVE_COUNT ?
-        NXVM_BOARD_MEDIA_ID_INVALID :
+    return fdc == LIB_NULL || drive >= NXVM_HARDWARE_BOARD_BASE_FDC_DRIVE_COUNT ?
+        NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID :
         fdc->connect.drives.media_id[drive];
 }
 
-static lib_i32 nxvm_board_fdc_drive_media_query(const nxvm_board_fdc *fdc,
-    lib_u8 drive, nxvm_board_media_info *out_info,
-    nxvm_board_media_result *out_result)
+static lib_i32 nxvm_hardware_board_base_fdc_drive_media_query(const nxvm_hardware_board_base_fdc *fdc,
+    lib_u8 drive, nxvm_hardware_board_base_media_info *out_info,
+    nxvm_hardware_board_base_media_result *out_result)
 {
-    nxvm_board_media_id media_id = nxvm_board_fdc_drive_media_id(fdc, drive);
+    nxvm_hardware_board_base_media_id media_id = nxvm_hardware_board_base_fdc_drive_media_id(fdc, drive);
 
     return fdc != LIB_NULL && fdc->connect.media_registry != LIB_NULL &&
-        media_id != NXVM_BOARD_MEDIA_ID_INVALID &&
-        nxvm_board_media_query(fdc->connect.media_registry, media_id, out_info,
+        media_id != NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID &&
+        nxvm_hardware_board_base_media_query(fdc->connect.media_registry, media_id, out_info,
             out_result) == LIB_STATUS_OK;
 }
 
-static lib_i32 nxvm_board_fdc_drive_media_ready(const nxvm_board_fdc *fdc,
+static lib_i32 nxvm_hardware_board_base_fdc_drive_media_ready(const nxvm_hardware_board_base_fdc *fdc,
     lib_u8 drive)
 {
-    nxvm_board_media_info info;
-    nxvm_board_media_result result;
+    nxvm_hardware_board_base_media_info info;
+    nxvm_hardware_board_base_media_result result;
 
-    return nxvm_board_fdc_drive_media_query(fdc, drive, &info, &result) &&
-        result == NXVM_BOARD_MEDIA_RESULT_OK && info.present;
+    return nxvm_hardware_board_base_fdc_drive_media_query(fdc, drive, &info, &result) &&
+        result == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK && info.present;
 }
 
-static void nxvm_board_fdc_update_dir(nxvm_board_fdc *fdc)
+static void nxvm_hardware_board_base_fdc_update_dir(nxvm_hardware_board_base_fdc *fdc)
 {
     lib_u8 drive;
 
     if (fdc == LIB_NULL) return;
-    drive = fdc->data.dor & VFDC_DOR_DS;
+    drive = fdc->data.dor & NXVM_HARDWARE_BOARD_BASE_VFDC_DOR_DS;
     /* Disk Change is a signal from an installed mechanical unit.  An empty
      * fitted drive asserts it; an unpopulated select line cannot. */
-    if ((fdc->data.dor & VFDC_DOR_ME(drive)) != 0u &&
+    if ((fdc->data.dor & NXVM_HARDWARE_BOARD_BASE_VFDC_DOR_ME(drive)) != 0u &&
         (fdc->connect.drives.installed_mask & (1u << drive)) != 0u &&
         (fdc->data.media_changed[drive] ||
-         !nxvm_board_fdc_drive_media_ready(fdc, drive))) {
-        fdc->data.dir |= VFDC_DIR_DC;
+         !nxvm_hardware_board_base_fdc_drive_media_ready(fdc, drive))) {
+        fdc->data.dir |= NXVM_HARDWARE_BOARD_BASE_VFDC_DIR_DC;
     } else {
-        fdc->data.dir &= (lib_u8)~VFDC_DIR_DC;
+        fdc->data.dir &= (lib_u8)~NXVM_HARDWARE_BOARD_BASE_VFDC_DIR_DC;
     }
 }
 
-static void nxvm_board_fdc_observe_drive(nxvm_board_fdc *fdc,
+static void nxvm_hardware_board_base_fdc_observe_drive(nxvm_hardware_board_base_fdc *fdc,
     lib_u8 drive)
 {
-    nxvm_board_media_info info;
-    nxvm_board_media_result result;
+    nxvm_hardware_board_base_media_info info;
+    nxvm_hardware_board_base_media_result result;
 
-    if (!nxvm_board_fdc_drive_media_query(fdc, drive, &info, &result)) return;
+    if (!nxvm_hardware_board_base_fdc_drive_media_query(fdc, drive, &info, &result)) return;
     fdc->data.observed_media_generation[drive] = info.generation;
     fdc->data.media_changed[drive] = LIB_FALSE;
-    nxvm_board_fdc_update_dir(fdc);
+    nxvm_hardware_board_base_fdc_update_dir(fdc);
 }
 
-static void nxvm_board_fdc_observe_all_drives(nxvm_board_fdc *fdc)
+static void nxvm_hardware_board_base_fdc_observe_all_drives(nxvm_hardware_board_base_fdc *fdc)
 {
     lib_u8 drive;
 
-    for (drive = 0u; drive < NXVM_BOARD_FDC_DRIVE_COUNT; ++drive) {
-        nxvm_board_fdc_observe_drive(fdc, drive);
+    for (drive = 0u; drive < NXVM_HARDWARE_BOARD_BASE_FDC_DRIVE_COUNT; ++drive) {
+        nxvm_hardware_board_base_fdc_observe_drive(fdc, drive);
     }
 }
 
 
-static x86_fdc_pins nxvm_board_fdc_sample(void *context, lib_u8 unit)
+static x86_fdc_pins nxvm_hardware_board_base_fdc_sample(void *context, lib_u8 unit)
 {
-    const nxvm_board_fdc *fdc = context;
-    const lib_u8 drive = fdc->data.dor & VFDC_DOR_DS;
-    nxvm_board_media_info info = {0};
-    nxvm_board_media_result result = NXVM_BOARD_MEDIA_RESULT_ABSENT;
-    lib_bool media_ok = nxvm_board_fdc_drive_media_query(fdc, unit, &info, &result) &&
-        result == NXVM_BOARD_MEDIA_RESULT_OK;
+    const nxvm_hardware_board_base_fdc *fdc = context;
+    const lib_u8 drive = fdc->data.dor & NXVM_HARDWARE_BOARD_BASE_VFDC_DOR_DS;
+    nxvm_hardware_board_base_media_info info = {0};
+    nxvm_hardware_board_base_media_result result = NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
+    lib_bool media_ok = nxvm_hardware_board_base_fdc_drive_media_query(fdc, unit, &info, &result) &&
+        result == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
     return (x86_fdc_pins) {
         .ready = (fdc->connect.config.ready_mask & (1u << unit)) != 0u,
         .track_zero = (fdc->connect.drives.installed_mask & (1u << drive)) != 0u &&
             ((fdc->drive_cylinder[drive] == 0u) !=
             ((fdc->connect.drives.track_zero_active_low_mask & (1u << drive)) != 0u)),
         .write_protected = media_ok &&
-            (info.capabilities & NXVM_BOARD_MEDIA_CAPABILITY_READ_ONLY) != 0u,
+            (info.capabilities & NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_READ_ONLY) != 0u,
         .two_sided = (fdc->connect.drives.double_sided_mask & (1u << unit)) != 0u,
-        .data_available = unit == drive && (fdc->data.dor & VFDC_DOR_NRS) != 0u &&
-            (fdc->data.dor & VFDC_DOR_ME(drive)) != 0u &&
+        .data_available = unit == drive && (fdc->data.dor & NXVM_HARDWARE_BOARD_BASE_VFDC_DOR_NRS) != 0u &&
+            (fdc->data.dor & NXVM_HARDWARE_BOARD_BASE_VFDC_DOR_ME(drive)) != 0u &&
             (fdc->connect.drives.installed_mask & (1u << drive)) != 0u &&
             media_ok && info.present
     };
 }
 
-static void nxvm_board_fdc_step(void *context, lib_u8 unit, lib_bool outward)
+static void nxvm_hardware_board_base_fdc_step(void *context, lib_u8 unit, lib_bool outward)
 {
-    nxvm_board_fdc *fdc = context;
-    const lib_u8 drive = fdc->data.dor & VFDC_DOR_DS;
+    nxvm_hardware_board_base_fdc *fdc = context;
+    const lib_u8 drive = fdc->data.dor & NXVM_HARDWARE_BOARD_BASE_VFDC_DOR_DS;
     const lib_u16 count = fdc->connect.drives.cylinder_count[drive];
     (void)unit;
     if ((fdc->connect.drives.installed_mask & (1u << drive)) == 0u) return;
@@ -143,28 +143,28 @@ static void nxvm_board_fdc_step(void *context, lib_u8 unit, lib_bool outward)
     } else if (fdc->drive_cylinder[drive] < (count == 0u ? 255u : count - 1u)) {
         ++fdc->drive_cylinder[drive];
     }
-    nxvm_board_fdc_observe_drive(fdc, drive);
+    nxvm_hardware_board_base_fdc_observe_drive(fdc, drive);
 }
 
-static lib_u32 nxvm_board_fdc_recording_rate(const nxvm_board_fdc *fdc)
+static lib_u32 nxvm_hardware_board_base_fdc_recording_rate(const nxvm_hardware_board_base_fdc *fdc)
 {
     static const lib_u32 rates[] = {500000u, 300000u, 250000u};
     const lib_u8 rate = fdc->connect.config.control_port == 0u ?
-        VFDC_CCR_RATE_250 : fdc->data.ccr;
+        NXVM_HARDWARE_BOARD_BASE_VFDC_CCR_RATE_250 : fdc->data.ccr;
     return rate < sizeof(rates) / sizeof(rates[0]) ? rates[rate] : 0u;
 }
 
-static lib_bool nxvm_board_fdc_track(void *context, lib_u8 unit, lib_bool mfm,
+static lib_bool nxvm_hardware_board_base_fdc_track(void *context, lib_u8 unit, lib_bool mfm,
     x86_fdc_track *out_track)
 {
-    const nxvm_board_fdc *fdc = context;
-    const lib_u8 drive = fdc->data.dor & VFDC_DOR_DS;
-    const lib_u32 rate = nxvm_board_fdc_recording_rate(fdc);
-    nxvm_board_media_info info = {0};
-    nxvm_board_media_result result = NXVM_BOARD_MEDIA_RESULT_ABSENT;
+    const nxvm_hardware_board_base_fdc *fdc = context;
+    const lib_u8 drive = fdc->data.dor & NXVM_HARDWARE_BOARD_BASE_VFDC_DOR_DS;
+    const lib_u32 rate = nxvm_hardware_board_base_fdc_recording_rate(fdc);
+    nxvm_hardware_board_base_media_info info = {0};
+    nxvm_hardware_board_base_media_result result = NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     *out_track = (x86_fdc_track) {.cylinder = fdc->drive_cylinder[drive]};
-    if (!nxvm_board_fdc_drive_media_query(fdc, unit, &info, &result) ||
-        result != NXVM_BOARD_MEDIA_RESULT_OK ||
+    if (!nxvm_hardware_board_base_fdc_drive_media_query(fdc, unit, &info, &result) ||
+        result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
         info.geometry.cylinders > 65535u || info.geometry.heads > 65535u ||
         info.geometry.sectors_per_track > 65535u || info.geometry.bytes_per_sector > 65535u)
         return LIB_FALSE;
@@ -181,27 +181,27 @@ static lib_bool nxvm_board_fdc_track(void *context, lib_u8 unit, lib_bool mfm,
     return LIB_TRUE;
 }
 
-static x86_fdc_record_result nxvm_board_fdc_record_result(lib_status status,
-    nxvm_board_media_result result)
+static x86_fdc_record_result nxvm_hardware_board_base_fdc_record_result(lib_status status,
+    nxvm_hardware_board_base_media_result result)
 {
     if (status != LIB_STATUS_OK) return X86_FDC_RECORD_FAILURE;
     switch (result) {
-    case NXVM_BOARD_MEDIA_RESULT_OK: return X86_FDC_RECORD_OK;
-    case NXVM_BOARD_MEDIA_RESULT_READ_ONLY: return X86_FDC_RECORD_PROTECTED;
-    case NXVM_BOARD_MEDIA_RESULT_ABSENT:
-    case NXVM_BOARD_MEDIA_RESULT_CHANGED:
-    case NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE: return X86_FDC_RECORD_ABSENT;
+    case NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK: return X86_FDC_RECORD_OK;
+    case NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_READ_ONLY: return X86_FDC_RECORD_PROTECTED;
+    case NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT:
+    case NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_CHANGED:
+    case NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE: return X86_FDC_RECORD_ABSENT;
     default: return X86_FDC_RECORD_FAILURE;
     }
 }
 
-static lib_bool nxvm_board_fdc_record_offset(const nxvm_board_fdc *fdc,
-    lib_u8 unit, const x86_fdc_record *record, nxvm_board_media_info *info,
+static lib_bool nxvm_hardware_board_base_fdc_record_offset(const nxvm_hardware_board_base_fdc *fdc,
+    lib_u8 unit, const x86_fdc_record *record, nxvm_hardware_board_base_media_info *info,
     lib_u64 *out_offset)
 {
-    nxvm_board_media_result result = NXVM_BOARD_MEDIA_RESULT_ABSENT;
-    if (!nxvm_board_fdc_drive_media_query(fdc, unit, info, &result) ||
-        result != NXVM_BOARD_MEDIA_RESULT_OK || record->head >= info->geometry.heads ||
+    nxvm_hardware_board_base_media_result result = NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
+    if (!nxvm_hardware_board_base_fdc_drive_media_query(fdc, unit, info, &result) ||
+        result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK || record->head >= info->geometry.heads ||
         record->cylinder >= info->geometry.cylinders || record->sector == 0u ||
         record->sector > info->geometry.sectors_per_track ||
         info->geometry.bytes_per_sector != 512u || record->offset >= 512u) return LIB_FALSE;
@@ -211,109 +211,109 @@ static lib_bool nxvm_board_fdc_record_offset(const nxvm_board_fdc *fdc,
     return LIB_TRUE;
 }
 
-static x86_fdc_record_result nxvm_board_fdc_record_read(void *context, lib_u8 unit,
+static x86_fdc_record_result nxvm_hardware_board_base_fdc_record_read(void *context, lib_u8 unit,
     const x86_fdc_record *record, lib_u8 *out_byte)
 {
-    nxvm_board_fdc *fdc = context;
-    nxvm_board_media_info info;
-    nxvm_board_media_result result = NXVM_BOARD_MEDIA_RESULT_ABSENT;
+    nxvm_hardware_board_base_fdc *fdc = context;
+    nxvm_hardware_board_base_media_info info;
+    nxvm_hardware_board_base_media_result result = NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     lib_u64 offset;
     lib_status status;
-    if (!nxvm_board_fdc_record_offset(fdc, unit, record, &info, &offset))
+    if (!nxvm_hardware_board_base_fdc_record_offset(fdc, unit, record, &info, &offset))
         return X86_FDC_RECORD_ABSENT;
-    status = nxvm_board_media_read_bytes(fdc->connect.media_registry,
-        nxvm_board_fdc_drive_media_id(fdc, unit), offset, out_byte, 1u, &result);
-    return nxvm_board_fdc_record_result(status, result);
+    status = nxvm_hardware_board_base_media_read_bytes(fdc->connect.media_registry,
+        nxvm_hardware_board_base_fdc_drive_media_id(fdc, unit), offset, out_byte, 1u, &result);
+    return nxvm_hardware_board_base_fdc_record_result(status, result);
 }
 
-static x86_fdc_record_result nxvm_board_fdc_record_write(void *context, lib_u8 unit,
+static x86_fdc_record_result nxvm_hardware_board_base_fdc_record_write(void *context, lib_u8 unit,
     const x86_fdc_record *record, lib_u8 byte)
 {
-    nxvm_board_fdc *fdc = context;
-    nxvm_board_media_info info;
-    nxvm_board_media_result result = NXVM_BOARD_MEDIA_RESULT_ABSENT;
+    nxvm_hardware_board_base_fdc *fdc = context;
+    nxvm_hardware_board_base_media_info info;
+    nxvm_hardware_board_base_media_result result = NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     lib_u64 offset;
     lib_status status;
-    if (!nxvm_board_fdc_record_offset(fdc, unit, record, &info, &offset))
+    if (!nxvm_hardware_board_base_fdc_record_offset(fdc, unit, record, &info, &offset))
         return X86_FDC_RECORD_ABSENT;
-    status = nxvm_board_media_write_bytes(fdc->connect.media_registry,
-        nxvm_board_fdc_drive_media_id(fdc, unit), offset, &byte, 1u, &result);
-    return nxvm_board_fdc_record_result(status, result);
+    status = nxvm_hardware_board_base_media_write_bytes(fdc->connect.media_registry,
+        nxvm_hardware_board_base_fdc_drive_media_id(fdc, unit), offset, &byte, 1u, &result);
+    return nxvm_hardware_board_base_fdc_record_result(status, result);
 }
 
-static x86_fdc_record_result nxvm_board_fdc_mark_read(void *context, lib_u8 unit,
+static x86_fdc_record_result nxvm_hardware_board_base_fdc_mark_read(void *context, lib_u8 unit,
     const x86_fdc_record *record, lib_bool *out_deleted)
 {
-    nxvm_board_fdc *fdc = context;
-    nxvm_board_media_info info;
-    nxvm_board_media_result result = NXVM_BOARD_MEDIA_RESULT_ABSENT;
-    nxvm_board_media_address_mark mark = NXVM_BOARD_MEDIA_ADDRESS_MARK_DATA;
+    nxvm_hardware_board_base_fdc *fdc = context;
+    nxvm_hardware_board_base_media_info info;
+    nxvm_hardware_board_base_media_result result = NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
+    nxvm_hardware_board_base_media_address_mark mark = NXVM_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DATA;
     lib_u64 offset;
     lib_status status = LIB_STATUS_OK;
     *out_deleted = LIB_FALSE;
-    if (!nxvm_board_fdc_record_offset(fdc, unit, record, &info, &offset))
+    if (!nxvm_hardware_board_base_fdc_record_offset(fdc, unit, record, &info, &offset))
         return X86_FDC_RECORD_ABSENT;
-    if ((info.capabilities & NXVM_BOARD_MEDIA_CAPABILITY_ADDRESS_MARKS) == 0u)
+    if ((info.capabilities & NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_ADDRESS_MARKS) == 0u)
         return X86_FDC_RECORD_OK;
-    status = nxvm_board_media_get_address_mark(fdc->connect.media_registry,
-        nxvm_board_fdc_drive_media_id(fdc, unit), offset / 512u, &mark, &result);
-    *out_deleted = mark == NXVM_BOARD_MEDIA_ADDRESS_MARK_DELETED_DATA;
-    return nxvm_board_fdc_record_result(status, result);
+    status = nxvm_hardware_board_base_media_get_address_mark(fdc->connect.media_registry,
+        nxvm_hardware_board_base_fdc_drive_media_id(fdc, unit), offset / 512u, &mark, &result);
+    *out_deleted = mark == NXVM_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DELETED_DATA;
+    return nxvm_hardware_board_base_fdc_record_result(status, result);
 }
 
-static x86_fdc_record_result nxvm_board_fdc_mark_write(void *context, lib_u8 unit,
+static x86_fdc_record_result nxvm_hardware_board_base_fdc_mark_write(void *context, lib_u8 unit,
     const x86_fdc_record *record, lib_bool deleted)
 {
-    nxvm_board_fdc *fdc = context;
-    nxvm_board_media_info info;
-    nxvm_board_media_result result = NXVM_BOARD_MEDIA_RESULT_ABSENT;
+    nxvm_hardware_board_base_fdc *fdc = context;
+    nxvm_hardware_board_base_media_info info;
+    nxvm_hardware_board_base_media_result result = NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     lib_u64 offset;
     lib_status status;
-    if (!nxvm_board_fdc_record_offset(fdc, unit, record, &info, &offset))
+    if (!nxvm_hardware_board_base_fdc_record_offset(fdc, unit, record, &info, &offset))
         return X86_FDC_RECORD_ABSENT;
-    status = nxvm_board_media_set_address_mark(fdc->connect.media_registry,
-        nxvm_board_fdc_drive_media_id(fdc, unit), offset / 512u,
-        deleted ? NXVM_BOARD_MEDIA_ADDRESS_MARK_DELETED_DATA :
-            NXVM_BOARD_MEDIA_ADDRESS_MARK_DATA, &result);
-    return nxvm_board_fdc_record_result(status, result);
+    status = nxvm_hardware_board_base_media_set_address_mark(fdc->connect.media_registry,
+        nxvm_hardware_board_base_fdc_drive_media_id(fdc, unit), offset / 512u,
+        deleted ? NXVM_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DELETED_DATA :
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DATA, &result);
+    return nxvm_hardware_board_base_fdc_record_result(status, result);
 }
 
-static x86_fdc_record_result nxvm_board_fdc_record_format(void *context, lib_u8 unit,
+static x86_fdc_record_result nxvm_hardware_board_base_fdc_record_format(void *context, lib_u8 unit,
     const x86_fdc_record *record, lib_u8 fill)
 {
-    nxvm_board_fdc *fdc = context;
-    nxvm_board_media_info info;
-    nxvm_board_media_result result = NXVM_BOARD_MEDIA_RESULT_ABSENT;
+    nxvm_hardware_board_base_fdc *fdc = context;
+    nxvm_hardware_board_base_media_info info;
+    nxvm_hardware_board_base_media_result result = NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     lib_u64 offset;
     lib_status status;
-    if (!nxvm_board_fdc_record_offset(fdc, unit, record, &info, &offset))
+    if (!nxvm_hardware_board_base_fdc_record_offset(fdc, unit, record, &info, &offset))
         return X86_FDC_RECORD_ABSENT;
-    status = nxvm_board_media_format_sectors(fdc->connect.media_registry,
-        nxvm_board_fdc_drive_media_id(fdc, unit), offset / 512u, 1u, fill, &result);
-    return nxvm_board_fdc_record_result(status, result);
+    status = nxvm_hardware_board_base_media_format_sectors(fdc->connect.media_registry,
+        nxvm_hardware_board_base_fdc_drive_media_id(fdc, unit), offset / 512u, 1u, fill, &result);
+    return nxvm_hardware_board_base_fdc_record_result(status, result);
 }
 
-static void nxvm_board_fdc_irq(void *context, lib_bool asserted)
+static void nxvm_hardware_board_base_fdc_irq(void *context, lib_bool asserted)
 {
-    nxvm_board_fdc *fdc = context;
-    asserted = asserted && (fdc->data.dor & VFDC_DOR_ENRQ) != 0u;
-    if (asserted) nxvm_board_pic_irq_source_assert(fdc->connect.irq_source);
-    else nxvm_board_pic_irq_source_deassert(fdc->connect.irq_source);
+    nxvm_hardware_board_base_fdc *fdc = context;
+    asserted = asserted && (fdc->data.dor & NXVM_HARDWARE_BOARD_BASE_VFDC_DOR_ENRQ) != 0u;
+    if (asserted) nxvm_hardware_board_base_pic_irq_source_assert(fdc->connect.irq_source);
+    else nxvm_hardware_board_base_pic_irq_source_deassert(fdc->connect.irq_source);
 }
 
-static void nxvm_board_fdc_drq(void *context, lib_bool asserted)
+static void nxvm_hardware_board_base_fdc_drq(void *context, lib_bool asserted)
 {
-    nxvm_board_fdc *fdc = context;
-    asserted = asserted && (fdc->data.dor & VFDC_DOR_ENRQ) != 0u;
-    nxvm_board_fdc_dma_request_operation operation = asserted ?
+    nxvm_hardware_board_base_fdc *fdc = context;
+    asserted = asserted && (fdc->data.dor & NXVM_HARDWARE_BOARD_BASE_VFDC_DOR_ENRQ) != 0u;
+    nxvm_hardware_board_base_fdc_dma_request_operation operation = asserted ?
         fdc->connect.dma_request_assert : fdc->connect.dma_request_deassert;
     if (operation != LIB_NULL) operation(fdc->connect.dma_request_owner, &fdc->connect.dma_request);
 }
 
-static void nxvm_board_fdc_terminal(void *context, const x86_fdc_terminal *result)
+static void nxvm_hardware_board_base_fdc_terminal(void *context, const x86_fdc_terminal *result)
 {
-    nxvm_board_fdc *fdc = context;
-    nxvm_board_fdc_terminal_observation observation = {
+    nxvm_hardware_board_base_fdc *fdc = context;
+    nxvm_hardware_board_base_fdc_terminal_observation observation = {
         .sequence = ++fdc->connect.observation_sequence, .command = result->command,
         .drive = result->drive, .successful = result->successful
     };
@@ -323,7 +323,7 @@ static void nxvm_board_fdc_terminal(void *context, const x86_fdc_terminal *resul
             &observation);
 }
 
-static lib_u64 nxvm_board_fdc_duration(const nxvm_board_fdc *fdc, lib_u64 microseconds)
+static lib_u64 nxvm_hardware_board_base_fdc_duration(const nxvm_hardware_board_base_fdc *fdc, lib_u64 microseconds)
 {
     lib_u64 frequency = fdc->connect.config.clock_ticks_per_second;
     lib_u64 scaled;
@@ -332,11 +332,11 @@ static lib_u64 nxvm_board_fdc_duration(const nxvm_board_fdc *fdc, lib_u64 micros
     return scaled / 1000000u + (scaled % 1000000u != 0u);
 }
 
-static lib_u64 nxvm_board_fdc_rate_duration(const nxvm_board_fdc *fdc,
+static lib_u64 nxvm_hardware_board_base_fdc_rate_duration(const nxvm_hardware_board_base_fdc *fdc,
     lib_u64 microseconds)
 {
     const lib_u64 frequency = fdc->connect.config.clock_ticks_per_second;
-    const lib_u64 denominator = 2u * (lib_u64)nxvm_board_fdc_recording_rate(fdc);
+    const lib_u64 denominator = 2u * (lib_u64)nxvm_hardware_board_base_fdc_recording_rate(fdc);
     lib_u64 scaled;
 
     /* Datasheet durations refer to 500 kbit/s. Convert the selected rate
@@ -347,53 +347,53 @@ static lib_u64 nxvm_board_fdc_rate_duration(const nxvm_board_fdc *fdc,
     return scaled / denominator + (scaled % denominator != 0u);
 }
 
-static x86_fdc_timing nxvm_board_fdc_timing(const nxvm_board_fdc *fdc)
+static x86_fdc_timing nxvm_hardware_board_base_fdc_timing(const nxvm_hardware_board_base_fdc *fdc)
 {
     return (x86_fdc_timing) {
-        .reset_ticks = nxvm_board_fdc_duration(fdc, 1024u),
+        .reset_ticks = nxvm_hardware_board_base_fdc_duration(fdc, 1024u),
         .step_numerator = fdc->connect.config.clock_ticks_per_second,
         .step_denominator = 1000u,
-        .fm_byte_ticks = nxvm_board_fdc_rate_duration(fdc, 32u),
-        .mfm_byte_ticks = nxvm_board_fdc_rate_duration(fdc, 16u),
-        .fm_read_service_ticks = nxvm_board_fdc_rate_duration(fdc, 27u),
-        .mfm_read_service_ticks = nxvm_board_fdc_rate_duration(fdc, 13u),
-        .fm_write_service_ticks = nxvm_board_fdc_rate_duration(fdc, 31u),
-        .mfm_write_service_ticks = nxvm_board_fdc_rate_duration(fdc, 15u)
+        .fm_byte_ticks = nxvm_hardware_board_base_fdc_rate_duration(fdc, 32u),
+        .mfm_byte_ticks = nxvm_hardware_board_base_fdc_rate_duration(fdc, 16u),
+        .fm_read_service_ticks = nxvm_hardware_board_base_fdc_rate_duration(fdc, 27u),
+        .mfm_read_service_ticks = nxvm_hardware_board_base_fdc_rate_duration(fdc, 13u),
+        .fm_write_service_ticks = nxvm_hardware_board_base_fdc_rate_duration(fdc, 31u),
+        .mfm_write_service_ticks = nxvm_hardware_board_base_fdc_rate_duration(fdc, 15u)
     };
 }
 
-static void nxvm_board_fdc_dma_read(void *owner, t_latch *latch)
+static void nxvm_hardware_board_base_fdc_dma_read(void *owner, nxvm_hardware_board_base_latch *latch)
 {
-    nxvm_board_fdc *fdc = owner;
+    nxvm_hardware_board_base_fdc *fdc = owner;
     x86_fdc_dma_read(fdc->chip, &latch->data.byte);
 }
 
-static void nxvm_board_fdc_dma_write(void *owner, t_latch *latch)
+static void nxvm_hardware_board_base_fdc_dma_write(void *owner, nxvm_hardware_board_base_latch *latch)
 {
-    nxvm_board_fdc *fdc = owner;
+    nxvm_hardware_board_base_fdc *fdc = owner;
     x86_fdc_dma_write(fdc->chip, latch->data.byte);
 }
 
-static void nxvm_board_fdc_dma_terminal(void *owner, t_latch *latch)
+static void nxvm_hardware_board_base_fdc_dma_terminal(void *owner, nxvm_hardware_board_base_latch *latch)
 {
-    nxvm_board_fdc *fdc = owner;
+    nxvm_hardware_board_base_fdc *fdc = owner;
     (void)latch;
     x86_fdc_terminal_count(fdc->chip);
 }
 
-const nxvm_board_dma_channel_provider *nxvm_board_fdc_dma_provider(void)
+const nxvm_hardware_board_base_dma_channel_provider *nxvm_hardware_board_base_fdc_dma_provider(void)
 {
-    static const nxvm_board_dma_channel_provider provider = {
-        nxvm_board_fdc_dma_read, nxvm_board_fdc_dma_write, nxvm_board_fdc_dma_terminal
+    static const nxvm_hardware_board_base_dma_channel_provider provider = {
+        nxvm_hardware_board_base_fdc_dma_read, nxvm_hardware_board_base_fdc_dma_write, nxvm_hardware_board_base_fdc_dma_terminal
     };
     return &provider;
 }
 
-static lib_status nxvm_board_fdc_port_read(void *owner, lib_u16 id, lib_u64 tick,
+static lib_status nxvm_hardware_board_base_fdc_port_read(void *owner, lib_u16 id, lib_u64 tick,
     lib_u32 *out_value)
 {
     (void)tick;
-    nxvm_board_fdc *fdc = owner;
+    nxvm_hardware_board_base_fdc *fdc = owner;
     lib_u8 value;
 
     if (fdc == LIB_NULL || out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -406,7 +406,7 @@ static lib_status nxvm_board_fdc_port_read(void *owner, lib_u16 id, lib_u64 tick
         x86_fdc_read_data(fdc->chip, &value);
     } else if (id == fdc->connect.config.direction_port) {
         /* Media change is sampled only when the guest observes DIR. */
-        nxvm_board_fdc_refresh(fdc);
+        nxvm_hardware_board_base_fdc_refresh(fdc);
         value = fdc->data.dir;
     } else if (id == fdc->connect.config.diagnostic_port) {
         value = fdc->connect.config.diagnostic_read_value;
@@ -417,24 +417,24 @@ static lib_status nxvm_board_fdc_port_read(void *owner, lib_u16 id, lib_u64 tick
     return LIB_STATUS_OK;
 }
 
-static lib_status nxvm_board_fdc_port_write(void *owner, lib_u16 id,
+static lib_status nxvm_hardware_board_base_fdc_port_write(void *owner, lib_u16 id,
     lib_u8 access_bytes, lib_u32 value)
 {
-    nxvm_board_fdc *fdc = owner;
+    nxvm_hardware_board_base_fdc *fdc = owner;
 
     (void)access_bytes;
     if (fdc == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (id == fdc->connect.config.dor_port) {
         fdc->data.dor = (lib_u8)value;
-        x86_fdc_set_reset(fdc->chip, (fdc->data.dor & VFDC_DOR_NRS) != 0u);
-        nxvm_board_fdc_update_dir(fdc);
+        x86_fdc_set_reset(fdc->chip, (fdc->data.dor & NXVM_HARDWARE_BOARD_BASE_VFDC_DOR_NRS) != 0u);
+        nxvm_hardware_board_base_fdc_update_dir(fdc);
         x86_fdc_refresh(fdc->chip);
     } else if (id == fdc->connect.config.data_port) {
         x86_fdc_write_data(fdc->chip, (lib_u8)value);
     } else if (id == fdc->connect.config.control_port) {
         x86_fdc_timing timing;
-        fdc->data.ccr = (lib_u8)value & VFDC_CCR_RATE_MASK;
-        timing = nxvm_board_fdc_timing(fdc);
+        fdc->data.ccr = (lib_u8)value & NXVM_HARDWARE_BOARD_BASE_VFDC_CCR_RATE_MASK;
+        timing = nxvm_hardware_board_base_fdc_timing(fdc);
         (void)x86_fdc_set_timing(fdc->chip, &timing);
     } else {
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -442,23 +442,23 @@ static lib_status nxvm_board_fdc_port_write(void *owner, lib_u16 id,
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_board_fdc_connect(nxvm_board_fdc *fdc,
-    const nxvm_board_media_registry *media_registry,
-    const nxvm_board_fdc_drive_bindings *drives,
-    const nxvm_board_dma_request_binding *dma_request,
-    nxvm_board_fdc_dma_request_operation dma_request_assert,
-    nxvm_board_fdc_dma_request_operation dma_request_deassert,
-    void *dma_request_owner, nxvm_board_pic_bus *pic_master, nxvm_board_pic_bus *pic_slave,
-    x86_core_machine *machine, const nxvm_board_fdc_config *config,
-    const nxvm_board_fdc_terminal_observation_provider *observation_provider)
+lib_status nxvm_hardware_board_base_fdc_connect(nxvm_hardware_board_base_fdc *fdc,
+    const nxvm_hardware_board_base_media_registry *media_registry,
+    const nxvm_hardware_board_base_fdc_drive_bindings *drives,
+    const nxvm_hardware_board_base_dma_request_binding *dma_request,
+    nxvm_hardware_board_base_fdc_dma_request_operation dma_request_assert,
+    nxvm_hardware_board_base_fdc_dma_request_operation dma_request_deassert,
+    void *dma_request_owner, nxvm_hardware_board_base_pic_bus *pic_master, nxvm_hardware_board_base_pic_bus *pic_slave,
+    x86_core_machine *machine, const nxvm_hardware_board_base_fdc_config *config,
+    const nxvm_hardware_board_base_fdc_terminal_observation_provider *observation_provider)
 {
     lib_status status;
     if (fdc == LIB_NULL || drives == LIB_NULL || dma_request == LIB_NULL ||
         dma_request_assert == LIB_NULL || dma_request_deassert == LIB_NULL ||
         dma_request_owner == LIB_NULL || config == LIB_NULL ||
-        (config->initial_ccr_configured && config->initial_ccr > VFDC_CCR_RATE_MASK))
+        (config->initial_ccr_configured && config->initial_ccr > NXVM_HARDWARE_BOARD_BASE_VFDC_CCR_RATE_MASK))
         return LIB_STATUS_INVALID_ARGUMENT;
-    status = nxvm_board_pic_irq_source_bind(&fdc->connect.irq_source,
+    status = nxvm_hardware_board_base_pic_irq_source_bind(&fdc->connect.irq_source,
         pic_master, pic_slave, config->irq);
     if (status != LIB_STATUS_OK) return status;
     fdc->connect.media_registry = media_registry;
@@ -475,7 +475,7 @@ lib_status nxvm_board_fdc_connect(nxvm_board_fdc *fdc,
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_board_fdc_initialize(nxvm_board_fdc *fdc)
+lib_status nxvm_hardware_board_base_fdc_initialize(nxvm_hardware_board_base_fdc *fdc)
 {
     lib_status status;
     x86_fdc_connection connection;
@@ -487,54 +487,54 @@ lib_status nxvm_board_fdc_initialize(nxvm_board_fdc *fdc)
     lib_memory_set(fdc->drive_cylinder, 0u, sizeof(fdc->drive_cylinder));
     lib_memory_set(&fdc->data, 0u, sizeof(fdc->data));
     fdc->data.ccr = fdc->connect.config.initial_ccr_configured ?
-        fdc->connect.config.initial_ccr : VFDC_CCR_RATE_250;
-    nxvm_board_fdc_observe_all_drives(fdc);
+        fdc->connect.config.initial_ccr : NXVM_HARDWARE_BOARD_BASE_VFDC_CCR_RATE_250;
+    nxvm_hardware_board_base_fdc_observe_all_drives(fdc);
     fdc->data.initial_media_baseline_pending = LIB_TRUE;
-    nxvm_board_fdc_update_dir(fdc);
-    timing = nxvm_board_fdc_timing(fdc);
+    nxvm_hardware_board_base_fdc_update_dir(fdc);
+    timing = nxvm_hardware_board_base_fdc_timing(fdc);
     connection = (x86_fdc_connection) {
-        .sample = nxvm_board_fdc_sample, .step = nxvm_board_fdc_step,
-        .track = nxvm_board_fdc_track, .read = nxvm_board_fdc_record_read,
-        .write = nxvm_board_fdc_record_write, .read_mark = nxvm_board_fdc_mark_read,
-        .write_mark = nxvm_board_fdc_mark_write, .format = nxvm_board_fdc_record_format,
-        .irq = nxvm_board_fdc_irq, .drq = nxvm_board_fdc_drq,
-        .terminal = nxvm_board_fdc_terminal, .context = fdc
+        .sample = nxvm_hardware_board_base_fdc_sample, .step = nxvm_hardware_board_base_fdc_step,
+        .track = nxvm_hardware_board_base_fdc_track, .read = nxvm_hardware_board_base_fdc_record_read,
+        .write = nxvm_hardware_board_base_fdc_record_write, .read_mark = nxvm_hardware_board_base_fdc_mark_read,
+        .write_mark = nxvm_hardware_board_base_fdc_mark_write, .format = nxvm_hardware_board_base_fdc_record_format,
+        .irq = nxvm_hardware_board_base_fdc_irq, .drq = nxvm_hardware_board_base_fdc_drq,
+        .terminal = nxvm_hardware_board_base_fdc_terminal, .context = fdc
     };
     status = x86_fdc_create(fdc->connect.config.model, &connection, &timing, &fdc->chip);
     if (status != LIB_STATUS_OK) return status;
     routes[route_count++] = (x86_core_machine_port_route) {
         .address = fdc->connect.config.status_port,
-        .read = nxvm_board_fdc_port_read, .owner = fdc
+        .read = nxvm_hardware_board_base_fdc_port_read, .owner = fdc
     };
     routes[route_count++] = (x86_core_machine_port_route) {
         .address = fdc->connect.config.data_port,
-        .read = nxvm_board_fdc_port_read, .owner = fdc
+        .read = nxvm_hardware_board_base_fdc_port_read, .owner = fdc
     };
     if (fdc->connect.config.direction_port != 0u) {
         routes[route_count++] = (x86_core_machine_port_route) {
             .address = fdc->connect.config.direction_port,
-            .read = nxvm_board_fdc_port_read, .owner = fdc
+            .read = nxvm_hardware_board_base_fdc_port_read, .owner = fdc
         };
     }
     if (fdc->connect.config.diagnostic_port != 0u) {
         routes[route_count++] = (x86_core_machine_port_route) {
             .address = fdc->connect.config.diagnostic_port,
-            .read = nxvm_board_fdc_port_read, .owner = fdc
+            .read = nxvm_hardware_board_base_fdc_port_read, .owner = fdc
         };
     }
     routes[route_count++] = (x86_core_machine_port_route) {
         .address = fdc->connect.config.dor_port,
-        .read = fdc->connect.config.dor_readable ? nxvm_board_fdc_port_read : LIB_NULL,
-        .write = nxvm_board_fdc_port_write, .owner = fdc
+        .read = fdc->connect.config.dor_readable ? nxvm_hardware_board_base_fdc_port_read : LIB_NULL,
+        .write = nxvm_hardware_board_base_fdc_port_write, .owner = fdc
     };
     routes[route_count++] = (x86_core_machine_port_route) {
         .address = fdc->connect.config.data_port,
-        .write = nxvm_board_fdc_port_write, .owner = fdc
+        .write = nxvm_hardware_board_base_fdc_port_write, .owner = fdc
     };
     if (fdc->connect.config.control_port != 0u) {
         routes[route_count++] = (x86_core_machine_port_route) {
             .address = fdc->connect.config.control_port,
-            .write = nxvm_board_fdc_port_write, .owner = fdc
+            .write = nxvm_hardware_board_base_fdc_port_write, .owner = fdc
         };
     }
     status = x86_core_machine_install_port_routes(fdc->connect.machine, routes, route_count);
@@ -544,7 +544,7 @@ lib_status nxvm_board_fdc_initialize(nxvm_board_fdc *fdc)
     }
     return status;
 }
-void nxvm_board_fdc_reset(nxvm_board_fdc *fdc)
+void nxvm_hardware_board_base_fdc_reset(nxvm_hardware_board_base_fdc *fdc)
 {
     if (fdc == LIB_NULL) return;
     x86_fdc_reset(fdc->chip);
@@ -552,37 +552,37 @@ void nxvm_board_fdc_reset(nxvm_board_fdc *fdc)
     fdc->data.dir = 0u;
     lib_memory_set(fdc->data.media_changed, 0u, sizeof(fdc->data.media_changed));
     if (fdc->data.initial_media_baseline_pending) {
-        nxvm_board_fdc_observe_all_drives(fdc);
+        nxvm_hardware_board_base_fdc_observe_all_drives(fdc);
         fdc->data.initial_media_baseline_pending = LIB_FALSE;
     }
 }
 
-void nxvm_board_fdc_advance_at(nxvm_board_fdc *fdc, lib_u64 elapsed_ticks)
+void nxvm_hardware_board_base_fdc_advance_at(nxvm_hardware_board_base_fdc *fdc, lib_u64 elapsed_ticks)
 {
     if (fdc != LIB_NULL) x86_fdc_advance_at(fdc->chip, elapsed_ticks);
 }
 
-lib_status nxvm_board_fdc_next_due_tick(const nxvm_board_fdc *fdc, lib_u64 *out_due_tick)
+lib_status nxvm_hardware_board_base_fdc_next_due_tick(const nxvm_hardware_board_base_fdc *fdc, lib_u64 *out_due_tick)
 {
     return fdc == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT :
         x86_fdc_next_due_tick(fdc->chip, out_due_tick);
 }
 
-void nxvm_board_fdc_refresh(nxvm_board_fdc *fdc)
+void nxvm_hardware_board_base_fdc_refresh(nxvm_hardware_board_base_fdc *fdc)
 {
     if (fdc == LIB_NULL) return;
-    for (lib_u8 drive = 0u; drive < NXVM_BOARD_FDC_DRIVE_COUNT; ++drive) {
-        nxvm_board_media_info info;
-        nxvm_board_media_result result;
-        if (nxvm_board_fdc_drive_media_query(fdc, drive, &info, &result) &&
+    for (lib_u8 drive = 0u; drive < NXVM_HARDWARE_BOARD_BASE_FDC_DRIVE_COUNT; ++drive) {
+        nxvm_hardware_board_base_media_info info;
+        nxvm_hardware_board_base_media_result result;
+        if (nxvm_hardware_board_base_fdc_drive_media_query(fdc, drive, &info, &result) &&
             fdc->data.observed_media_generation[drive] != info.generation)
             fdc->data.media_changed[drive] = LIB_TRUE;
     }
     x86_fdc_poll_ready(fdc->chip);
-    nxvm_board_fdc_update_dir(fdc);
+    nxvm_hardware_board_base_fdc_update_dir(fdc);
 }
 
-void nxvm_board_fdc_finalize(nxvm_board_fdc *fdc)
+void nxvm_hardware_board_base_fdc_finalize(nxvm_hardware_board_base_fdc *fdc)
 {
     if (fdc == LIB_NULL) return;
     x86_fdc_destroy(fdc->chip);

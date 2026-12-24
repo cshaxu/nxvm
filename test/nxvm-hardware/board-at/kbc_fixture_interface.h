@@ -27,10 +27,10 @@ static inline x86_core_machine *test_kbc_create_executor(void)
     return machine;
 }
 
-static inline x86_core_machine *test_kbc_create(t_kbc **adapter)
+static inline x86_core_machine *test_kbc_create(nxvm_hardware_board_at_kbc **adapter)
 {
     x86_core_machine *machine = test_kbc_create_executor();
-    if (nxvm_board_kbc_create(machine, adapter) != LIB_STATUS_OK)
+    if (nxvm_hardware_board_at_kbc_create(machine, adapter) != LIB_STATUS_OK)
         lib_test_assert(LIB_FALSE);
     return machine;
 }

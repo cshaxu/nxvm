@@ -15,7 +15,7 @@ static lib_status keyboard_repeat(void *context, const lib_u8 *bytes, lib_size c
     return LIB_STATUS_OK;
 }
 
-lib_i32 test_keyboard_repeat_cadence(t_kbc *kbc, lib_u64 initial_ticks,
+lib_i32 test_keyboard_repeat_cadence(nxvm_hardware_board_at_kbc *kbc, lib_u64 initial_ticks,
     lib_u64 repeat_ticks)
 {
     x86_keyboard *keyboard = kbc->connect.keyboard;
@@ -36,12 +36,12 @@ lib_i32 test_keyboard_repeat_cadence(t_kbc *kbc, lib_u64 initial_ticks,
     return failed;
 }
 
-lib_bool test_kbc_aux_enabled(const t_kbc *kbc)
+lib_bool test_kbc_aux_enabled(const nxvm_hardware_board_at_kbc *kbc)
 {
     return x86_kbc8042_aux_enabled(kbc->chip);
 }
 
-lib_bool test_keyboard_scanning(const t_kbc *kbc)
+lib_bool test_keyboard_scanning(const nxvm_hardware_board_at_kbc *kbc)
 {
     return x86_keyboard_get_signals(kbc->connect.keyboard).scanning;
 }

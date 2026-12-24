@@ -21,17 +21,17 @@ struct nxvm_machine_runtime_instance {
     lib_bool active;
     /* Non-owning composition link. */
     emulator_machine *executor;
-    nxvm_board_plan *nxvm_board_plan;
+    nxvm_hardware_board_base_plan *board_plan;
     nxvm_machine_runtime_construction construction;
     x86_core_machine *x86_core_machine;
     /* Borrowed from the sole Core attachment lifetime. */
-    nxvm_board_state *board;
-    nxvm_board_dma_request_binding fdc_dma_request;
+    nxvm_hardware_board_base_state *board;
+    nxvm_hardware_board_base_dma_request_binding fdc_dma_request;
     nxvm_machine_media_fdd *floppy[NXVM_MACHINE_RUNTIME_FLOPPY_SLOT_COUNT];
     nxvm_machine_media_hdd *fixed_disk[NXVM_MACHINE_RUNTIME_FIXED_DISK_SLOT_COUNT];
     nxvm_machine_runtime_debug debug;
-    nxvm_board_media_registry *media_registry;
-    nxvm_board_display_provider_slot *display_provider;
+    nxvm_hardware_board_base_media_registry *media_registry;
+    nxvm_hardware_board_base_display_provider_slot *display_provider;
     emulator_machine_executor_callback executor_callback;
     void *executor_callback_context;
     x86_video_snapshot latest_snapshot;
@@ -58,7 +58,7 @@ struct nxvm_machine_runtime_instance {
 
 lib_status nxvm_machine_runtime_storage_initialize(nxvm_machine_runtime_instance *machine);
 lib_status nxvm_machine_runtime_apply_cmos_seed(const nxvm_machine_runtime_instance *session,
-    nxvm_board_plan_topology *topology);
+    nxvm_hardware_board_base_plan_topology *topology);
 lib_status nxvm_machine_runtime_storage_finalize(nxvm_machine_runtime_instance *machine);
 lib_status nxvm_machine_runtime_deliver_emulator_input(nxvm_machine_runtime_instance *machine,
     const kvm_types_input_event *event);

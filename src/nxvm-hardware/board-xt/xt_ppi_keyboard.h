@@ -1,5 +1,5 @@
-#ifndef NXVM_BOARD_XT_PPI_KEYBOARD_H
-#define NXVM_BOARD_XT_PPI_KEYBOARD_H
+#ifndef NXVM_HARDWARE_BOARD_XT_PPI_KEYBOARD_H
+#define NXVM_HARDWARE_BOARD_XT_PPI_KEYBOARD_H
 #include "lib/types/scalar_interface.h"
 
 #include "nxvm-hardware/board-xt/xt_ppi_keyboard_interface.h"
@@ -9,9 +9,9 @@
 /* This owner models the selected IBM XT 8255A Mode-0 board attachment.  It is
  * intentionally not a generic 8255 abstraction: unselected Mode-1/2 board
  * wiring would otherwise become invented guest behavior. */
-struct nxvm_board_xt_ppi_keyboard {
-    nxvm_board_xt_ppi_keyboard_config config;
-    nxvm_board_xt_ppi_irq_line irq;
+struct nxvm_hardware_board_xt_ppi_keyboard {
+    nxvm_hardware_board_xt_ppi_keyboard_config config;
+    nxvm_hardware_board_xt_ppi_irq_line irq;
     void *irq_owner;
     x86_ppi8255 *ppi;
     lib_u8 current_byte;
@@ -20,21 +20,21 @@ struct nxvm_board_xt_ppi_keyboard {
     lib_bool io_check_asserted;
     lib_bool ram_parity_asserted;
     lib_bool nmi_signaled;
-    nxvm_board_xt_ppi_nmi_request nmi_request;
+    nxvm_hardware_board_xt_ppi_nmi_request nmi_request;
     void *nmi_owner;
-    nxvm_board_xt_ppi_speaker_update speaker_update;
+    nxvm_hardware_board_xt_ppi_speaker_update speaker_update;
     void *speaker_owner;
     lib_bool (*timer_output)(void *owner);
     void *timer_output_owner;
-    nxvm_board_xt_ppi_line_observer line_observer;
+    nxvm_hardware_board_xt_ppi_line_observer line_observer;
     void *line_observer_owner;
-    nxvm_board_xt_ppi_byte_released byte_released;
+    nxvm_hardware_board_xt_ppi_byte_released byte_released;
     void *byte_released_owner;
 };
 
-lib_status nxvm_board_xt_ppi_keyboard_initialize(
-    nxvm_board_xt_ppi_keyboard *keyboard,
-    const nxvm_board_xt_ppi_keyboard_config *config, x86_core_machine *machine);
-void nxvm_board_xt_ppi_keyboard_finalize(nxvm_board_xt_ppi_keyboard *keyboard);
+lib_status nxvm_hardware_board_xt_ppi_keyboard_initialize(
+    nxvm_hardware_board_xt_ppi_keyboard *keyboard,
+    const nxvm_hardware_board_xt_ppi_keyboard_config *config, x86_core_machine *machine);
+void nxvm_hardware_board_xt_ppi_keyboard_finalize(nxvm_hardware_board_xt_ppi_keyboard *keyboard);
 
 #endif

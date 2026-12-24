@@ -18,7 +18,7 @@ nxvm_machine_test_runtime_support_session_view nxvm_machine_test_runtime_support
 lib_bool nxvm_machine_test_runtime_support_session_fdd_matches(const nxvm_machine_runtime_instance *session,
     lib_u32 cylinders, lib_u32 heads, lib_u32 sectors)
 {
-    const nxvm_board_media_info info = nxvm_machine_test_runtime_support_fdd_info(session->floppy[0]);
+    const nxvm_hardware_board_base_media_info info = nxvm_machine_test_runtime_support_fdd_info(session->floppy[0]);
 
     return info.geometry.cylinders == cylinders && info.geometry.heads == heads &&
         info.geometry.sectors_per_track == sectors;
@@ -58,25 +58,25 @@ lib_size nxvm_machine_test_runtime_support_session_floppy_size(const nxvm_machin
     return nxvm_machine_media_fdd_image_size(session->floppy[0]);
 }
 
-nxvm_board_media_info nxvm_machine_test_runtime_support_session_floppy_info(const nxvm_machine_runtime_instance *session)
+nxvm_hardware_board_base_media_info nxvm_machine_test_runtime_support_session_floppy_info(const nxvm_machine_runtime_instance *session)
 {
     return nxvm_machine_test_runtime_support_fdd_info(session->floppy[0]);
 }
 
 lib_bool nxvm_machine_test_runtime_support_session_query_floppy(const nxvm_machine_runtime_instance *session,
-    nxvm_board_media_info *info)
+    nxvm_hardware_board_base_media_info *info)
 {
-    nxvm_board_media_result result;
+    nxvm_hardware_board_base_media_result result;
 
-    return nxvm_board_media_query(session->media_registry, NXVM_MACHINE_MEDIA_FDD_ID,
-        info, &result) == LIB_STATUS_OK && result == NXVM_BOARD_MEDIA_RESULT_OK;
+    return nxvm_hardware_board_base_media_query(session->media_registry, NXVM_MACHINE_MEDIA_FDD_ID,
+        info, &result) == LIB_STATUS_OK && result == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
 lib_bool nxvm_machine_test_runtime_support_session_mount_disk(nxvm_machine_runtime_instance *session, const void *image,
     lib_size bytes, lib_u32 cylinders, lib_u16 heads, lib_u16 sectors)
 {
     nxvm_machine_media_hdd *disk = session->fixed_disk[0];
-    nxvm_board_media_info info;
+    nxvm_hardware_board_base_media_info info;
 
     if (nxvm_machine_media_hdd_replace_bytes(disk, image, bytes) != LIB_STATUS_OK ||
             nxvm_machine_media_hdd_set_geometry(disk, cylinders, heads, sectors) != LIB_STATUS_OK)
@@ -146,7 +146,7 @@ void nxvm_machine_test_runtime_support_session_stop(nxvm_machine_runtime_instanc
 
 lib_status nxvm_machine_test_runtime_support_session_receive_key(const nxvm_machine_runtime_instance *session, lib_u8 value)
 {
-    return nxvm_board_keyboard_receive_native_byte(session->board, value);
+    return nxvm_hardware_board_base_keyboard_receive_native_byte(session->board, value);
 }
 
 lib_bool nxvm_machine_test_runtime_support_session_initialize_once(nxvm_machine_runtime_instance *session)
@@ -180,29 +180,29 @@ lib_status nxvm_machine_test_runtime_support_session_insert_floppy(nxvm_machine_
     return nxvm_machine_media_fdd_insert_for(session->floppy[0], file_name, mode);
 }
 
-nxvm_board_media_result nxvm_machine_test_runtime_support_session_write_floppy(nxvm_machine_runtime_instance *session,
+nxvm_hardware_board_base_media_result nxvm_machine_test_runtime_support_session_write_floppy(nxvm_machine_runtime_instance *session,
     lib_u64 offset, const void *buffer, lib_u32 bytes)
 {
     return nxvm_machine_media_fdd_media_provider()->write_bytes(session->floppy[0],
         offset, buffer, bytes);
 }
 
-nxvm_board_media_info nxvm_machine_test_runtime_support_session_disk_info(const nxvm_machine_runtime_instance *session)
+nxvm_hardware_board_base_media_info nxvm_machine_test_runtime_support_session_disk_info(const nxvm_machine_runtime_instance *session)
 {
     return nxvm_machine_test_runtime_support_hdd_info(session->fixed_disk[0]);
 }
 
 lib_status nxvm_machine_test_runtime_support_session_query_disk(const nxvm_machine_runtime_instance *session,
-    nxvm_board_media_info *info, nxvm_board_media_result *result)
+    nxvm_hardware_board_base_media_info *info, nxvm_hardware_board_base_media_result *result)
 {
-    return nxvm_board_media_query(session->media_registry, NXVM_MACHINE_MEDIA_HDD_ID,
+    return nxvm_hardware_board_base_media_query(session->media_registry, NXVM_MACHINE_MEDIA_HDD_ID,
         info, result);
 }
 
 lib_status nxvm_machine_test_runtime_support_session_read_disk(const nxvm_machine_runtime_instance *session,
-    lib_u64 offset, void *buffer, lib_u32 bytes, nxvm_board_media_result *result)
+    lib_u64 offset, void *buffer, lib_u32 bytes, nxvm_hardware_board_base_media_result *result)
 {
-    return nxvm_board_media_read_bytes(session->media_registry,
+    return nxvm_hardware_board_base_media_read_bytes(session->media_registry,
         NXVM_MACHINE_MEDIA_HDD_ID, offset, buffer, bytes, result);
 }
 

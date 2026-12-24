@@ -1,5 +1,5 @@
-#ifndef NXVM_BOARD_PIT_BUS_INTERFACE_H
-#define NXVM_BOARD_PIT_BUS_INTERFACE_H
+#ifndef NXVM_HARDWARE_BOARD_BASE_PIT_BUS_INTERFACE_H
+#define NXVM_HARDWARE_BOARD_BASE_PIT_BUS_INTERFACE_H
 #include "nxvm-hardware/chips/pit825x/pit825x_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 
@@ -8,6 +8,6 @@
  * and remove its owner routes or destroy the whole Core before reusing them.
  * Serialized Core attachment finalization may destroy the chip immediately
  * before Core discards its routes; no dispatch runs during that teardown. */
-lib_status nxvm_board_pit_install_ports(x86_core_machine *machine,
+lib_status nxvm_hardware_board_base_pit_install_ports(x86_core_machine *machine,
     x86_pit *device, lib_u16 base_port);
 #endif

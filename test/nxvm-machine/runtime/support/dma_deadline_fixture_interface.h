@@ -8,18 +8,18 @@
 #include "nxvm-machine/runtime/machine_interface.h"
 #include "../../../nxvm-hardware/board-base/support/composition_fixture_interface.h"
 
-typedef lib_i32 nxvm_machine_test_runtime_support_dma_deadline_configure(nxvm_board_config *out_configuration);
+typedef lib_i32 nxvm_machine_test_runtime_support_dma_deadline_configure(nxvm_hardware_board_base_config *out_configuration);
 
 static inline lib_i32 nxvm_machine_test_runtime_support_dma_deadline_assert(const char *name,
     nxvm_machine_test_runtime_support_dma_deadline_configure *configure)
 {
-    nxvm_board_config configuration = {0};
-    nxvm_board_dma_wiring wiring = {0};
-    nxvm_board_dma_request_binding request = {0};
+    nxvm_hardware_board_base_config configuration = {0};
+    nxvm_hardware_board_base_dma_wiring wiring = {0};
+    nxvm_hardware_board_base_dma_request_binding request = {0};
     x86_core_machine_time_observation observation;
-    nxvm_board_plan *plan = LIB_NULL;
+    nxvm_hardware_board_base_plan *plan = LIB_NULL;
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_status status;
     lib_i32 failed = 0;
 
@@ -29,20 +29,20 @@ static inline lib_i32 nxvm_machine_test_runtime_support_dma_deadline_assert(cons
     wiring.fdc_channel = 2u;
     wiring.controller_count = configuration.dma_controller_count;
     wiring.cascade_channel = configuration.dma_controller_count == 1u ? 0u :
-        NXVM_BOARD_DMA_CASCADE_CHANNEL;
-    status = nxvm_board_plan_create(&configuration, &plan);
+        NXVM_HARDWARE_BOARD_BASE_DMA_CASCADE_CHANNEL;
+    status = nxvm_hardware_board_base_plan_create(&configuration, &plan);
     if (status != LIB_STATUS_OK || plan == LIB_NULL) {
         lib_c_printf("%s: plan create status %d\n", name, status);
         failed = 1;
         goto done;
     }
-    status = nxvm_board_create_from_plan(plan, &machine, &board);
+    status = nxvm_hardware_board_base_create_from_plan(plan, &machine, &board);
     if (status != LIB_STATUS_OK || machine == LIB_NULL || board == LIB_NULL) {
         lib_c_printf("%s: core create status %d\n", name, status);
         failed = 1;
     }
     if (!failed) {
-        status = nxvm_board_configure_dma(board, &wiring, &request);
+        status = nxvm_hardware_board_base_configure_dma(board, &wiring, &request);
         if (status != LIB_STATUS_OK || request.core_token == 0u) {
             lib_c_printf("%s: DMA configuration status %d\n", name, status);
             failed = 1;
@@ -80,7 +80,7 @@ static inline lib_i32 nxvm_machine_test_runtime_support_dma_deadline_assert(cons
     }
 done:
     failed |= x86_core_machine_destroy(machine) != LIB_STATUS_OK;
-    nxvm_board_plan_destroy(plan);
+    nxvm_hardware_board_base_plan_destroy(plan);
     return failed;
 }
 

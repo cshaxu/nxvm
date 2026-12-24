@@ -1,8 +1,8 @@
 #include "nxvm-hardware/board-base/rom_mapping_interface.h"
 
-lib_status nxvm_board_rom_register(x86_core_machine_firmware_context *firmware,
-    const nxvm_board_rom_region *regions, lib_size region_count,
-    const nxvm_board_rom_alias *aliases, lib_size alias_count)
+lib_status nxvm_hardware_board_base_rom_register(x86_core_machine_firmware_context *firmware,
+    const nxvm_hardware_board_base_rom_region *regions, lib_size region_count,
+    const nxvm_hardware_board_base_rom_alias *aliases, lib_size alias_count)
 {
     lib_status status;
 

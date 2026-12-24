@@ -25,35 +25,35 @@ static lib_status xt_sentinel_read(void *owner, lib_u16 address, lib_u64 tick,
     return LIB_STATUS_OK;
 }
 
-lib_status test_xt_ppi_initialize(nxvm_board_xt_ppi_keyboard *keyboard,
-    const nxvm_board_xt_ppi_keyboard_config *config, x86_core_machine *machine)
+lib_status test_xt_ppi_initialize(nxvm_hardware_board_xt_ppi_keyboard *keyboard,
+    const nxvm_hardware_board_xt_ppi_keyboard_config *config, x86_core_machine *machine)
 {
-    return nxvm_board_xt_ppi_keyboard_initialize(keyboard, config, machine);
+    return nxvm_hardware_board_xt_ppi_keyboard_initialize(keyboard, config, machine);
 }
 
-void test_xt_ppi_finalize(nxvm_board_xt_ppi_keyboard *keyboard)
+void test_xt_ppi_finalize(nxvm_hardware_board_xt_ppi_keyboard *keyboard)
 {
-    nxvm_board_xt_ppi_keyboard_finalize(keyboard);
+    nxvm_hardware_board_xt_ppi_keyboard_finalize(keyboard);
 }
 
-lib_bool test_xt_ppi_unpublished(const nxvm_board_xt_ppi_keyboard *keyboard)
+lib_bool test_xt_ppi_unpublished(const nxvm_hardware_board_xt_ppi_keyboard *keyboard)
 {
     return keyboard->ppi == LIB_NULL;
 }
 
-lib_bool test_xt_ppi_expect_byte_ready(const nxvm_board_xt_ppi_keyboard *keyboard,
+lib_bool test_xt_ppi_expect_byte_ready(const nxvm_hardware_board_xt_ppi_keyboard *keyboard,
     lib_bool expected)
 {
     return keyboard->byte_ready != expected;
 }
 
-lib_bool test_xt_ppi_expect_irq1(const nxvm_board_xt_ppi_keyboard *keyboard,
+lib_bool test_xt_ppi_expect_irq1(const nxvm_hardware_board_xt_ppi_keyboard *keyboard,
     lib_bool expected)
 {
     return keyboard->irq1_asserted != expected;
 }
 
-lib_bool test_xt_ppi_expect_nmi(const nxvm_board_xt_ppi_keyboard *keyboard,
+lib_bool test_xt_ppi_expect_nmi(const nxvm_hardware_board_xt_ppi_keyboard *keyboard,
     lib_bool expected)
 {
     return keyboard->nmi_signaled != expected;
@@ -61,13 +61,13 @@ lib_bool test_xt_ppi_expect_nmi(const nxvm_board_xt_ppi_keyboard *keyboard,
 
 lib_bool xt_construction_rollback(void)
 {
-    const nxvm_board_xt_ppi_keyboard_config config = {
+    const nxvm_hardware_board_xt_ppi_keyboard_config config = {
         0x60u, 0x61u, 0x62u, 0x63u, 1u, 0u, 0u};
     const x86_core_machine_executor_config executor = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_8086
     };
     const x86_core_machine_port_provider sentinel = {xt_sentinel_read, LIB_NULL};
-    nxvm_board_xt_ppi_keyboard keyboard = {0};
+    nxvm_hardware_board_xt_ppi_keyboard keyboard = {0};
     x86_core_machine *machine = LIB_NULL;
     lib_u32 value = 0u;
     lib_bool failed = LIB_FALSE;
