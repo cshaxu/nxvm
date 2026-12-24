@@ -93,39 +93,16 @@ static lib_bool app_composition_set_media(void *opaque, const char *path)
     return LIB_TRUE;
 }
 
-static emulator_session_machine_state app_composition_map_state(void *context,
-                                                                emulator_machine_state state)
+static void app_composition_note_runtime(void *opaque, emulator_session_machine_state prior,
+    emulator_session_machine_state completed, emulator_session_command_result *result)
 {
-    app_composition *composition = context;
-    emulator_session_machine_state session_state = EMULATOR_SESSION_MACHINE_ERROR;
-
-    if (composition == LIB_NULL)
-        return session_state;
-
-    switch (state)
-    {
-    case EMULATOR_MACHINE_STOPPED:
-        session_state = EMULATOR_SESSION_MACHINE_STOPPED;
-        break;
-    case EMULATOR_MACHINE_RUNNING:
-        session_state = EMULATOR_SESSION_MACHINE_RUNNING;
-        break;
-    case EMULATOR_MACHINE_PAUSED:
-        session_state = EMULATOR_SESSION_MACHINE_PAUSED;
-        break;
-    case EMULATOR_MACHINE_RESET_COMPLETED:
-        session_state = EMULATOR_SESSION_MACHINE_RESET_COMPLETED;
-        break;
-    case EMULATOR_MACHINE_STARTING:
-        session_state = EMULATOR_SESSION_MACHINE_INIT;
-        break;
-    case EMULATOR_MACHINE_ERROR:
-        break;
-    }
-    if (state == EMULATOR_MACHINE_PAUSED || state == EMULATOR_MACHINE_STOPPED ||
-        state == EMULATOR_MACHINE_ERROR)
+    app_command_context *command = opaque;
+    app_composition *composition = command->media_context;
+    if (completed == EMULATOR_SESSION_MACHINE_PAUSED ||
+        completed == EMULATOR_SESSION_MACHINE_STOPPED ||
+        completed == EMULATOR_SESSION_MACHINE_ERROR)
         machine_driver_request_input_reset(composition->driver);
-    return session_state;
+    app_command_note_runtime(command, prior, completed, result);
 }
 
 static lib_status app_composition_destroy_machine(void *opaque)
@@ -172,6 +149,8 @@ static lib_status app_composition_configure(void *opaque,
     composition->command.speed_context = composition->driver;
     composition->command.get_turbo = machine_driver_get_turbo;
     composition->command.set_turbo = machine_driver_set_turbo;
+    /* Session omits the initial STOPPED notification. */
+    machine_driver_request_input_reset(composition->driver);
     composition->command.media_context = composition;
     composition->command.set_media = app_composition_set_media;
     *out_options = (emulator_session_options){
@@ -183,7 +162,7 @@ static lib_status app_composition_configure(void *opaque,
             .submit_line = app_command_submit_line,
             .handle_window_close = app_command_handle_window_close,
             .handle_hotkey = app_command_handle_hotkey,
-            .note_runtime = app_command_note_runtime}};
+            .note_runtime = app_composition_note_runtime}};
 
     kvm_base_hotkey_registry hotkeys;
 
@@ -245,9 +224,7 @@ lib_i32 app_composition_run(const app_startup_config *config, const char *build_
             .machine = composition,
             .driver = emulator_driver,
             .bind = app_composition_bind_machine,
-            .destroy = app_composition_destroy_machine,
-            .state_context = composition,
-            .map_state = app_composition_map_state},
+            .destroy = app_composition_destroy_machine},
         .context = composition,
         .configure = app_composition_configure});
 }

@@ -83,19 +83,11 @@ lib_status machine_driver_save_battery_ram(machine_driver *driver, const char *p
     machine_battery_write_u32(bytes + 16u, (lib_u32)battery.byte_count);
     lib_memory_copy(bytes + MACHINE_BATTERY_SAVE_HEADER_BYTES, battery.bytes,
         battery.byte_count);
-    {
-        lib_storage_file_writer *writer = LIB_NULL;
-        status = lib_storage_file_writer_open(path,
-            LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer);
-        if (status == LIB_STATUS_OK)
-            status = lib_storage_file_writer_write(writer, bytes,
-                MACHINE_BATTERY_SAVE_HEADER_BYTES + battery.byte_count);
-        if (writer != LIB_NULL && lib_storage_file_writer_close(&writer) != LIB_STATUS_OK &&
-            status == LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
-        if (status == LIB_STATUS_OK)
-            status = core_machine_battery_mark_clean(driver->machine);
-        return status;
-    }
+    status = lib_storage_file_write_all(path, bytes,
+        MACHINE_BATTERY_SAVE_HEADER_BYTES + battery.byte_count);
+    if (status == LIB_STATUS_OK)
+        status = core_machine_battery_mark_clean(driver->machine);
+    return status;
 }
 
 lib_status machine_driver_load_battery_ram(machine_driver *driver, const char *path)

@@ -12,9 +12,9 @@ typedef struct app_startup_config {
     lib_bool console_control;
 } app_startup_config;
 
-/* Parses the contents of MyNes's fixed startup file.  This is public for
+/* Consumes a mutable NUL-terminated buffer in place. Parses the contents of MyNes's fixed startup file.  This is public for
  * focused App tests; normal startup obtains the bytes from mynes.ini. */
-lib_bool app_config_load_text(const lib_u8 *text, lib_size text_length,
+lib_bool app_config_load_text(char *text,
     app_startup_config *out_config);
 lib_bool app_config_parse(lib_i32 argc, char **argv, app_startup_config *out_config);
 

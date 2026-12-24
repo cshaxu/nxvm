@@ -1,3 +1,4 @@
+#include "lib/base/text_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "product/command_interface.h"
@@ -6,7 +7,7 @@
 #include "core/opcode_interface.h"
 #include "emulator/product/monitor_interface.h"
 #include "lib/types/file_interface.h"
-#include "lib/storage/file_interface.h"
+#include "app-utils/snapshot_interface.h"
 
 #define APP_COMMAND_PATH_CAPACITY 1024u
 
@@ -238,19 +239,6 @@ static void app_command_set_debug_prompt(emulator_session_command_result *out_re
     out_result->prompt[1] = '\0';
 }
 
-static lib_status app_command_snapshot_write(void *opaque, const lib_u8 *bytes,
-                                             lib_size count)
-{
-    return lib_storage_file_writer_write((lib_storage_file_writer *)opaque,
-                                         bytes, count);
-}
-
-static lib_status app_command_snapshot_read(void *opaque, lib_u8 *bytes,
-                                            lib_size count)
-{
-    return lib_storage_file_reader_read((lib_storage_file_reader *)opaque, count, bytes);
-}
-
 static void app_command_complete_snapshot(app_command_context *context,
                                           app_command_snapshot_result pending, lib_status status, lib_bool was_paused,
                                           emulator_session_command_result *out_result)
@@ -273,17 +261,9 @@ static void app_command_complete_snapshot(app_command_context *context,
 static void app_command_save_snapshot(app_command_context *context, const char *path,
                                       emulator_session_command_result *out_result)
 {
-    lib_storage_file_writer *writer = LIB_NULL;
     lib_bool was_paused = emulator_machine_state_get(context->machine) ==
                           EMULATOR_MACHINE_PAUSED;
-    lib_status status = lib_storage_file_writer_open(path,
-                                                     LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer);
-    if (status == LIB_STATUS_OK)
-        status = emulator_machine_read_state(context->machine,
-                                           &(emulator_machine_state_writer){app_command_snapshot_write, writer});
-    if (writer != LIB_NULL && lib_storage_file_writer_close(&writer) != LIB_STATUS_OK &&
-        status == LIB_STATUS_OK)
-        status = LIB_STATUS_IO_ERROR;
+    lib_status status = app_utils_snapshot_save(context->machine, path);
     app_command_complete_snapshot(context, APP_COMMAND_SNAPSHOT_SAVED, status,
                                   was_paused, out_result);
 }
@@ -291,14 +271,7 @@ static void app_command_save_snapshot(app_command_context *context, const char *
 static void app_command_load_snapshot(app_command_context *context, const char *path,
                                       emulator_session_command_result *out_result)
 {
-    lib_storage_file_reader *reader = LIB_NULL;
-    lib_status status = lib_storage_file_reader_open(path, &reader);
-    if (status == LIB_STATUS_OK)
-        status = emulator_machine_write_state(context->machine,
-                                            &(emulator_machine_state_reader){app_command_snapshot_read, reader});
-    if (reader != LIB_NULL && lib_storage_file_reader_close(&reader) != LIB_STATUS_OK &&
-        status == LIB_STATUS_OK)
-        status = LIB_STATUS_IO_ERROR;
+    lib_status status = app_utils_snapshot_load(context->machine, path);
     app_command_complete_snapshot(context, APP_COMMAND_SNAPSHOT_LOADED, status,
                                   LIB_FALSE, out_result);
 }
@@ -323,7 +296,7 @@ static void app_command_message(char *target, lib_size target_capacity,
     target[length] = '\0';
 }
 
-static const char *app_command_match(const char *line, const char *lowercase)
+static const char *app_command_after(const char *line, const char *lowercase)
 {
     while (*lowercase != '\0')
     {
@@ -335,19 +308,7 @@ static const char *app_command_match(const char *line, const char *lowercase)
         ++line;
         ++lowercase;
     }
-    return line;
-}
-
-static lib_bool app_command_equal(const char *line, const char *word)
-{
-    const char *rest = app_command_match(line, word);
-    return rest != LIB_NULL && *rest == '\0';
-}
-
-static const char *app_command_after(const char *line, const char *prefix)
-{
-    const char *rest = app_command_match(line, prefix);
-    return rest != LIB_NULL && *rest != '\0' ? rest : LIB_NULL;
+    return *line ? line : LIB_NULL;
 }
 
 static void app_command_regs(app_command_context *context,
@@ -672,7 +633,7 @@ static void app_command_debug_submit(app_command_context *context,
 {
     const char *path = LIB_NULL;
 
-    if (app_command_end(arguments) || app_command_equal(arguments, "help"))
+    if (app_command_end(arguments) || lib_base_text_ascii_equal(arguments, "help"))
     {
         app_command_result(out_result, (const char *)app_command_debug_help);
     }
@@ -680,11 +641,11 @@ static void app_command_debug_submit(app_command_context *context,
     {
         app_command_result(out_result, "Pause with a cartridge before debugging.\n");
     }
-    else if (app_command_equal(arguments, "r") || app_command_equal(arguments, "regs"))
+    else if (lib_base_text_ascii_equal(arguments, "r") || lib_base_text_ascii_equal(arguments, "regs"))
     {
         app_command_regs(context, out_result);
     }
-    else if (app_command_equal(arguments, "d") ||
+    else if (lib_base_text_ascii_equal(arguments, "d") ||
              (path = app_command_after(arguments, "d ")) != LIB_NULL ||
              (path = app_command_after(arguments, "mem ")) != LIB_NULL)
     {
@@ -700,9 +661,9 @@ static void app_command_debug_submit(app_command_context *context,
     {
         app_command_disasm(context, path, out_result);
     }
-    else if (app_command_equal(arguments, "t") ||
+    else if (lib_base_text_ascii_equal(arguments, "t") ||
              (path = app_command_after(arguments, "t ")) != LIB_NULL ||
-             app_command_equal(arguments, "step") ||
+             lib_base_text_ascii_equal(arguments, "step") ||
              (path = app_command_after(arguments, "step ")) != LIB_NULL)
     {
         app_command_step(context, path == LIB_NULL ? "" : path, out_result);
@@ -717,11 +678,11 @@ static void app_command_debug_submit(app_command_context *context,
     {
         app_command_break_set(context, path, LIB_FALSE, out_result);
     }
-    else if (app_command_equal(arguments, "bl") || app_command_equal(arguments, "breaks"))
+    else if (lib_base_text_ascii_equal(arguments, "bl") || lib_base_text_ascii_equal(arguments, "breaks"))
     {
         app_command_break_list(context, out_result);
     }
-    else if (app_command_equal(arguments, "z") || app_command_equal(arguments, "reset"))
+    else if (lib_base_text_ascii_equal(arguments, "z") || lib_base_text_ascii_equal(arguments, "reset"))
     {
         lib_u8 request[8] = {0};
         lib_u8 response[64];
@@ -781,8 +742,8 @@ static lib_bool app_command_speed(app_command_context *context,
     if (arguments->count != 0u) {
         lib_bool turbo;
         if (arguments->count != 1u) return LIB_FALSE;
-        turbo = app_command_equal(arguments->values[0], "turbo");
-        if (!turbo && !app_command_equal(arguments->values[0], "standard")) return LIB_FALSE;
+        turbo = lib_base_text_ascii_equal(arguments->values[0], "turbo");
+        if (!turbo && !lib_base_text_ascii_equal(arguments->values[0], "standard")) return LIB_FALSE;
         if (state != EMULATOR_SESSION_MACHINE_STOPPED && state != EMULATOR_SESSION_MACHINE_PAUSED) {
             app_command_result(out_result, "Cannot change speed while session is running.\n");
             return LIB_TRUE;
@@ -804,10 +765,10 @@ static lib_bool app_command_submit_extension(void *opaque,
 
     app_command_result(out_result, LIB_NULL);
     if (context == LIB_NULL || name == LIB_NULL || arguments == LIB_NULL) return LIB_FALSE;
-    if (app_command_equal(name, "speed"))
+    if (lib_base_text_ascii_equal(name, "speed"))
         return app_command_speed(context, state, arguments, out_result);
-    if (!app_command_equal(name, "rom")) return LIB_FALSE;
-    if (arguments->count != 0u && app_command_equal(arguments->values[0], "insert"))
+    if (!lib_base_text_ascii_equal(name, "rom")) return LIB_FALSE;
+    if (arguments->count != 0u && lib_base_text_ascii_equal(arguments->values[0], "insert"))
     {
         if (arguments->count != 2u || !app_command_copy_path(arguments->values[1], media_path,
                                     sizeof(media_path)))
@@ -830,7 +791,7 @@ static lib_bool app_command_submit_extension(void *opaque,
         }
         return LIB_TRUE;
     }
-    else if (arguments->count == 1u && app_command_equal(arguments->values[0], "eject"))
+    else if (arguments->count == 1u && lib_base_text_ascii_equal(arguments->values[0], "eject"))
     {
         if (state != EMULATOR_SESSION_MACHINE_STOPPED && state != EMULATOR_SESSION_MACHINE_PAUSED)
         {
@@ -855,7 +816,7 @@ static lib_bool app_command_submit_extension(void *opaque,
         }
         return LIB_TRUE;
     }
-    else if (arguments->count != 0u && app_command_equal(arguments->values[0], "eject"))
+    else if (arguments->count != 0u && lib_base_text_ascii_equal(arguments->values[0], "eject"))
     {
         app_command_result(out_result, "rom eject accepts no arguments.\n");
         return LIB_TRUE;

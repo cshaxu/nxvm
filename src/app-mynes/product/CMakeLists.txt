@@ -3,7 +3,7 @@ add_library(mynes-app STATIC
     command.c)
 target_include_directories(mynes-app PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(mynes-app PUBLIC emulator-machine emulator-session emulator-product
-    mynes-core-protocol storage base)
+    mynes-core-protocol storage base PRIVATE app-utils-snapshot app-utils-ini)
 mynes_enable_strict_warnings(mynes-app)
 
 add_library(mynes-app-composition STATIC composition.c)
