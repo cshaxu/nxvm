@@ -139,6 +139,27 @@ P2 bbd6be47ae delivered the viewport and message changes.
 failed XP parity. S3 through S5 remain open. Trace guest service waits
 and device startup before repeating performance measurements.
 
+### M2 T36 S6 WHP continuation cost
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation, isolated side worktree at d50abd0661. S3 through S5 remain open. |
+| Admission And Approval | Owner requested local implementation and validation for later main integration. |
+| Objective | Separate competing scalar histories and price actual page walks and failed execution. |
+| Non-goals | No release overwrite, guest change, control run or XP parity claim. |
+| Reference Baseline | Vista Overlay trace with 3392.133 ms in continuation and 341352 translations. |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private WHP store and matching tests. P1 admission, P2 Shared, P3 evidence. |
+| Applicable Rules | Same reading set and safety gates as S3 through S5. |
+| Verification | Targeted Windows WHP tests and one visible Vista Overlay diagnostic. Joint release gate remains with main. |
+| Expected Markers | Independent histories, bounded retry, real desktop and normal exit. |
+| Asset Needs | Existing Vista disk, Overlay only. Keep 275 GiB free. |
+| Reporting Requirements | Count software work, walks, failures, throughput and eight checks. |
+| Stop Conditions | Interference, unsafe writes, functional failures or unexplained regression. |
+| Exit Criteria | Preserve transfer semantics and show lower wasted work with measured evidence. |
+| Original Owner Request | Isolate software execution improvements and decisions in a separate worktree. |
+| Similar-Issue Sweep | Check collisions, reset, productive prefixes, tail failures and retry. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
