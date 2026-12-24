@@ -102,7 +102,7 @@ lib_status runos_capture(void *context, kvm_types_window_frame_storage *window,
         return LIB_STATUS_OK;
     if (!engine->host && snapshot.kind != X86_VIDEO_KIND_TEXT) return LIB_STATUS_OK;
     if (pixels) mode3_pixels(&snapshot);
-    status = nxvm_adapter_frame_from_display(&snapshot, 0u, window);
+    status = nxvm_hardware_adapter_frame_from_display(&snapshot, 0u, window);
     if (status == LIB_STATUS_OK) {
         if (engine->host && (snapshot.kind == X86_VIDEO_KIND_VGA_PLANAR16 ||
                 snapshot.kind == X86_VIDEO_KIND_VGA_320X200X256))
