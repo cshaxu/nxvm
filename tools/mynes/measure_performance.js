@@ -90,9 +90,9 @@ function measure(values) {
     check(/^CMAKE_BUILD_TYPE:[^=]+=Release\r?$/m.test(cache) && /^REPOSITORY_BUILD_NXVM:[^=]+=OFF\r?$/m.test(cache),
         'Use an optimized MyNES-only cache, not a mixed or Debug baseline');
     const executable = values['probe-executable'] ? withinBuild(fs.realpathSync(values['probe-executable'])) :
-        path.join(build, 'test-app-mynes-diagnostic/mynes-performance-probe.exe');
+        path.join(build, 'test-app-mynes-diagnostic/app-mynes-test-diagnostic-performance-probe.exe');
     const processProbe = values['process-probe'] ? withinBuild(fs.realpathSync(values['process-probe'])) :
-        path.join(build, 'test-app-mynes-diagnostic/mynes-performance-process.exe');
+        path.join(build, 'test-app-mynes-diagnostic/app-mynes-test-diagnostic-performance-process.exe');
     check(fs.statSync(executable).isFile() && fs.statSync(processProbe).isFile(), 'Build the performance diagnostic targets first');
     const lookup = spawnSync(require('../shared/cmake.js').cmake, ['-DHEADLESS_RUN_PRINT_PATH=ON', '-P', path.join(root, 'tools/shared/headless_run.cmake')],
         {encoding:'utf8', windowsHide:true, timeout:30000});
