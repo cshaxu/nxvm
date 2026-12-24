@@ -16,7 +16,7 @@
 #define TEXT_VIDEO_CELLS (80u * 25u)
 #define DOS_PROMPT_TIMEOUT_MILLISECONDS 5000u
 
-static lib_i32 has_dos_prompt(const nxvm_machine *session);
+static lib_i32 has_dos_prompt(const nxvm_machine_runtime_instance *session);
 
 static void dump_first_fault(x86_core_machine *machine)
 {
@@ -41,7 +41,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     DWORD elapsed;
     lib_i32 prompt_seen = 0;
     nxvm_product_test_setup_ini_session ini_session;
-    nxvm_machine *session;
+    nxvm_machine_runtime_instance *session;
     lib_i32 turbo = 0;
 
     if ((argc != 3 && argc != 4) || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
@@ -49,7 +49,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     session = ini_session.session;
     turbo = argc == 4;
     if ((turbo && lib_text_compare(argv[3], "turbo")) ||
-        (turbo && nxvm_machine_set_speed(session, NXVM_MACHINE_SPEED_TURBO) != LIB_STATUS_OK)) {
+        (turbo && nxvm_machine_runtime_set_speed(session, NXVM_MACHINE_RUNTIME_SPEED_TURBO) != LIB_STATUS_OK)) {
         goto fail;
     }
     if (nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
@@ -65,7 +65,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         goto fail;
     if (!prompt_seen) prompt_seen = has_dos_prompt(session);
     if (!prompt_seen) {
-        dump_first_fault(test_nxvm_session_observe(session).core);
+        dump_first_fault(nxvm_machine_test_runtime_support_session_observe(session).core);
         fprintf(stderr, "%s", "NXVM:DOS-PROMPT:TIMEOUT\n");
         goto fail;
     }
@@ -74,17 +74,17 @@ lib_i32 main(lib_i32 argc, char **argv)
     return 0;
 
 fail:
-    if (session != LIB_NULL) dump_first_fault(test_nxvm_session_observe(session).core);
+    if (session != LIB_NULL) dump_first_fault(nxvm_machine_test_runtime_support_session_observe(session).core);
     nxvm_product_test_setup_ini_session_close(&ini_session);
     return 1;
 }
-static lib_i32 has_dos_prompt(const nxvm_machine *session)
+static lib_i32 has_dos_prompt(const nxvm_machine_runtime_instance *session)
 {
-    nxvm_test_dos_text frame;
+    nxvm_machine_test_runtime_support_dos_text frame;
     lib_size cell;
 
     if (session == LIB_NULL) return 0;
-    if (test_nxvm_machine_capture_dos_text(session, &frame) != LIB_STATUS_OK) return 0;
+    if (nxvm_machine_test_runtime_support_machine_capture_dos_text(session, &frame) != LIB_STATUS_OK) return 0;
     for (cell = 0u; cell + 3u < TEXT_VIDEO_CELLS; ++cell) {
         const lib_u8 drive = frame.characters[cell];
         if (isalpha((lib_u8)drive) && frame.characters[cell + 1u] == ':' &&

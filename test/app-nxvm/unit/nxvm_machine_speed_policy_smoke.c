@@ -3,5 +3,5 @@
 
 lib_i32 main(void)
 {
-    return test_nxvm_check_machine_speed_policy(vm_test_default_pc_at_session_create);
+    return nxvm_machine_test_runtime_support_check_machine_speed_policy(vm_test_default_pc_at_session_create);
 }

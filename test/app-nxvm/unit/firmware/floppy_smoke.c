@@ -139,8 +139,8 @@ static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
         .query = query, .read_bytes = read_bytes, .write_bytes = write_bytes,
         .set_address_mark = set_mark, .get_address_mark = get_mark
     };
-    nxvm_machine_config config = {.bios_count = 1u};
-    nxvm_machine_construction profile = {0};
+    nxvm_machine_runtime_config config = {.bios_count = 1u};
+    nxvm_machine_runtime_construction profile = {0};
     nxvm_board_plan *plan = LIB_NULL;
     nxvm_board_media_registry *registry = LIB_NULL;
     nxvm_board_display_provider_slot *display = LIB_NULL;

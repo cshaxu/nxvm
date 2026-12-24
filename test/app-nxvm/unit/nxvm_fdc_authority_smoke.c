@@ -9,20 +9,20 @@
 
 lib_i32 main(void)
 {
-    nxvm_machine *session;
-    const nxvm_machine *machine;
+    nxvm_machine_runtime_instance *session;
+    const nxvm_machine_runtime_instance *machine;
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) return 1;
     machine = session;
     if (machine == LIB_NULL ||
-        !test_nxvm_session_has_registry(machine) ||
-        !test_board_fdc_binding_matches(test_nxvm_session_observe(machine).board, test_nxvm_session_observe(machine).core,
+        !nxvm_machine_test_runtime_support_session_has_registry(machine) ||
+        !test_board_fdc_binding_matches(nxvm_machine_test_runtime_support_session_observe(machine).board, nxvm_machine_test_runtime_support_session_observe(machine).core,
             NXVM_MACHINE_MEDIA_FDD_ID, 2u)) {
-        nxvm_machine_destroy(session);
+        nxvm_machine_runtime_destroy(session);
         return 1;
     }
-    if (nxvm_machine_destroy(session) != LIB_STATUS_OK) return 1;
+    if (nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK) return 1;
     puts("FDC-DMA-BINDING:OK");
     puts("FDC-TOPOLOGY:VM:OK");
     return 0;

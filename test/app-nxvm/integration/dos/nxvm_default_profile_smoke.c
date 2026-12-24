@@ -8,22 +8,22 @@
 static lib_i32 verify(const char *directory, const char *file_name)
 {
     nxvm_product_test_setup_ini_session ini_session;
-    nxvm_machine_reset_vector vector;
-    nxvm_machine *session;
+    nxvm_machine_runtime_reset_vector vector;
+    nxvm_machine_runtime_instance *session;
 
     if (nxvm_product_test_setup_ini_session_open(directory, file_name, &ini_session) != LIB_STATUS_OK) {
         return -1;
     }
     session = ini_session.session;
     if (
-        test_nxvm_session_running(session)) {
+        nxvm_machine_test_runtime_support_session_running(session)) {
         nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;
     }
-    (void)test_nxvm_session_reset(session);
-    if (test_nxvm_session_eject_floppy(session) ||
-        test_nxvm_session_eject_disk(session) ||
-        nxvm_machine_get_reset_vector(session, &vector) != LIB_STATUS_OK ||
+    (void)nxvm_machine_test_runtime_support_session_reset(session);
+    if (nxvm_machine_test_runtime_support_session_eject_floppy(session) ||
+        nxvm_machine_test_runtime_support_session_eject_disk(session) ||
+        nxvm_machine_runtime_get_reset_vector(session, &vector) != LIB_STATUS_OK ||
         vector.cs != 0xf000u || vector.ip != 0xfff0u) {
         nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;

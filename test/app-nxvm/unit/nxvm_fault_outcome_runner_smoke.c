@@ -3,5 +3,5 @@
 
 lib_i32 main(void)
 {
-    return test_nxvm_check_fault_outcome_runner(vm_test_default_pc_at_session_create);
+    return nxvm_machine_test_runtime_support_check_fault_outcome_runner(vm_test_default_pc_at_session_create);
 }

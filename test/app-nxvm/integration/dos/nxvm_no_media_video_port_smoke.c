@@ -33,13 +33,13 @@ static lib_status vm_no_media_fixture(nxvm_product_test_setup_ini_session *ini_s
     void *opaque)
 {
     (void)opaque;
-    return test_nxvm_session_eject_all(ini_session->session);
+    return nxvm_machine_test_runtime_support_session_eject_all(ini_session->session);
 }
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
     nxvm_product_test_setup_ini_session ini_session;
-    nxvm_machine *session;
+    nxvm_machine_runtime_instance *session;
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     x86_core_machine_observation observation;
@@ -58,21 +58,21 @@ lib_i32 main(lib_i32 argc, char **argv)
             argv[1], argv[2], vm_no_media_fixture, LIB_NULL,
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
-    if (session == LIB_NULL || !test_nxvm_session_active(session) ||
-        test_nxvm_session_observe(session).core == LIB_NULL) goto fail;
-    if (!test_nxvm_session_reset(session)) goto fail;
+    if (session == LIB_NULL || !nxvm_machine_test_runtime_support_session_active(session) ||
+        nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL) goto fail;
+    if (!nxvm_machine_test_runtime_support_session_reset(session)) goto fail;
     for (instruction = 0u; instruction < VM_NO_MEDIA_PROBE_INSTRUCTION_BUDGET;
          ++instruction) {
-        if (x86_core_machine_capture_observation(test_nxvm_session_observe(session).core,
+        if (x86_core_machine_capture_observation(nxvm_machine_test_runtime_support_session_observe(session).core,
                 &observation) != LIB_STATUS_OK ||
-            x86_core_machine_memory_read(test_nxvm_session_observe(session).core,
+            x86_core_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core,
                 observation.cpu.cs_base + observation.cpu.eip, opcode,
                 sizeof(opcode)) != LIB_STATUS_OK) {
             goto fail;
         }
         if (opcode[0] == 0xcdu && opcode[1] == 0x10u) {
             ++int10_count;
-            if (x86_core_machine_debug_read_register(test_nxvm_session_observe(session).core,
+            if (x86_core_machine_debug_read_register(nxvm_machine_test_runtime_support_session_observe(session).core,
                     X86_CORE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK) {
                 goto fail;
             }
@@ -80,15 +80,15 @@ lib_i32 main(lib_i32 argc, char **argv)
         }
         if (opcode[0] == 0xcdu && opcode[1] == 0xf2u) ++f2_count;
         if (opcode[0] == 0xb4u && opcode[1] == 0x11u) key_wait_seen = 1;
-        if (x86_core_machine_run(test_nxvm_session_observe(session).core, budget, &result) !=
+        if (x86_core_machine_run(nxvm_machine_test_runtime_support_session_observe(session).core, budget, &result) !=
             LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) {
             goto fail;
         }
         if (key_wait_seen) break;
     }
-    if (x86_core_machine_memory_read(test_nxvm_session_observe(session).core, 0x0450u, &cursor,
+    if (x86_core_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x0450u, &cursor,
             sizeof(cursor)) != LIB_STATUS_OK ||
-        nxvm_board_capture_display_snapshot(test_nxvm_session_observe(session).board, &snapshot) !=
+        nxvm_board_capture_display_snapshot(nxvm_machine_test_runtime_support_session_observe(session).board, &snapshot) !=
             LIB_STATUS_OK || cursor != 0x0600u || !snapshot.cursor_visible ||
         snapshot.cursor_x != 0u || snapshot.cursor_y != 6u ||
         int10_count == 0u || f2_count != 0u ||

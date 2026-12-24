@@ -16,19 +16,19 @@
 #define VM_HDC_HDD_BOOT_INSTRUCTION_BUDGET 6000000u
 #define VM_HDC_HDD_BOOT_QUANTUM 128u
 
-static lib_u32 vm_hdc_hdd_boot_partition_lba(const nxvm_machine *session)
+static lib_u32 vm_hdc_hdd_boot_partition_lba(const nxvm_machine_runtime_instance *session)
 {
     lib_u8 entry[4];
     nxvm_board_media_result result;
 
-    if (session == LIB_NULL || test_nxvm_session_read_disk(session, VM_HDC_HDD_PARTITION_TABLE_OFFSET +
+    if (session == LIB_NULL || nxvm_machine_test_runtime_support_session_read_disk(session, VM_HDC_HDD_PARTITION_TABLE_OFFSET +
         VM_HDC_HDD_PARTITION_LBA_OFFSET, entry, sizeof(entry), &result) !=
         LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK) return 0u;
     return (lib_u32)entry[0u] | ((lib_u32)entry[1u] << 8u) |
         ((lib_u32)entry[2u] << 16u) | ((lib_u32)entry[3u] << 24u);
 }
 
-static lib_i32 vm_hdc_hdd_boot_matches_partition_vbr(const nxvm_machine *session)
+static lib_i32 vm_hdc_hdd_boot_matches_partition_vbr(const nxvm_machine_runtime_instance *session)
 {
     lib_u8 boot_sector[VM_HDC_HDD_BOOT_BYTES];
     lib_u32 partition_lba;
@@ -36,15 +36,15 @@ static lib_i32 vm_hdc_hdd_boot_matches_partition_vbr(const nxvm_machine *session
     nxvm_board_media_result result;
     lib_size index;
 
-    if (session == LIB_NULL || test_nxvm_session_observe(session).core == LIB_NULL ||
-        x86_core_machine_debug_read_memory(test_nxvm_session_observe(session).core,
+    if (session == LIB_NULL || nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL ||
+        x86_core_machine_debug_read_memory(nxvm_machine_test_runtime_support_session_observe(session).core,
             VM_HDC_HDD_BOOT_ADDRESS, boot_sector, sizeof(boot_sector)) !=
             LIB_STATUS_OK) {
         return 0;
     }
     partition_lba = vm_hdc_hdd_boot_partition_lba(session);
     if (partition_lba == 0u) return 0;
-    if (test_nxvm_session_read_disk(session,
+    if (nxvm_machine_test_runtime_support_session_read_disk(session,
         (lib_size)partition_lba * VM_HDC_HDD_BOOT_BYTES, image, sizeof(image),
         &result) != LIB_STATUS_OK || result != NXVM_BOARD_MEDIA_RESULT_OK) return 0;
     /* The VBR is already executing when this boundary is observed. Its BPB
@@ -63,7 +63,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     const x86_core_machine_run_budget budget = {
         VM_HDC_HDD_BOOT_QUANTUM, 0u
     };
-    nxvm_machine *session = LIB_NULL;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_diagnostic diagnostic;
     lib_status run_status;
@@ -73,16 +73,16 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (argc != 3 || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
-    if (!test_nxvm_session_disk_info(session).present) goto fail;
+    if (!nxvm_machine_test_runtime_support_session_disk_info(session).present) goto fail;
     /* The canonical product INI intentionally supplies its normal floppy.
      * This probe's distinct subject is HDD firmware handoff, so remove that
      * declared removable medium through the production owner and reset before
      * executing.  It is not a second profile or boot-order configuration. */
     emulator_machine_driver driver;
-    if (nxvm_machine_describe_emulator_driver(session, &driver) != LIB_STATUS_OK ||
+    if (nxvm_machine_runtime_describe_emulator_driver(session, &driver) != LIB_STATUS_OK ||
         !driver.set_removable_media(driver.context, LIB_NULL, LIB_STORAGE_MEDIUM_OVERLAY) ||
-        !test_nxvm_session_reset(session)) goto fail;
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+        !nxvm_machine_test_runtime_support_session_reset(session)) goto fail;
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     while (executed < VM_HDC_HDD_BOOT_INSTRUCTION_BUDGET) {
         run_status = x86_core_machine_run(view.core, budget, &result);
         if (run_status != LIB_STATUS_OK ||
@@ -105,7 +105,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (test_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
+            if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) goto fail;
         }
         executed += result.executed;
@@ -123,7 +123,7 @@ lib_i32 main(lib_i32 argc, char **argv)
 
         (void)x86_core_machine_debug_read_memory(view.core,
             VM_HDC_HDD_BOOT_ADDRESS, bytes, sizeof(bytes));
-        (void)test_nxvm_session_read_disk(session, (lib_size)vm_hdc_hdd_boot_partition_lba(session) *
+        (void)nxvm_machine_test_runtime_support_session_read_disk(session, (lib_size)vm_hdc_hdd_boot_partition_lba(session) *
             VM_HDC_HDD_BOOT_BYTES, image_bytes, sizeof(image_bytes), &image_result);
         fprintf(stderr,
             "NXVM:HDC:SYSTEM-NO-HANDOFF count=%u command=%02X memory=%02X%02X%02X%02X expected=%02X%02X%02X%02X\n",

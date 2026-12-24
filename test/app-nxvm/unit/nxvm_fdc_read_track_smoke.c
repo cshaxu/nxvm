@@ -63,11 +63,11 @@ lib_i32 main(void)
     static const lib_u8 read_track[] = {
         0x42u, 0x00u, 0x00u, 0x00u, 0x01u, 0x02u, 0x12u, 0x1bu, 0xffu
     };
-    const nxvm_machine_config config = {
+    const nxvm_machine_runtime_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_8086,
         .fpu_profile = X86_FPU_PROFILE_NONE
     };
-    nxvm_machine *session = LIB_NULL;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
     x86_core_machine *machine;
     lib_u32 value;
     lib_u8 expected[512u * 18u] = {0};
@@ -82,20 +82,20 @@ lib_i32 main(void)
     stage = '1';
     vm_fdc_read_track_boot_loop();
     {
-        nxvm_machine_config fixture_config = config;
+        nxvm_machine_runtime_config fixture_config = config;
         if (vm_test_default_pc_at_session_create(&fixture_config, &session) != LIB_STATUS_OK ||
-            session == LIB_NULL || test_nxvm_session_observe(session).core == LIB_NULL) goto done;
-        if (test_nxvm_session_replace_floppy(session, vm_fdc_read_track_image,
+            session == LIB_NULL || nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL) goto done;
+        if (nxvm_machine_test_runtime_support_session_replace_floppy(session, vm_fdc_read_track_image,
                 sizeof(vm_fdc_read_track_image)) != 0) goto done;
     }
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     machine = view.core;
     stage = '3';
     /* 1.44MB: 500 kbps. */
     if (x86_core_machine_bus_write(machine, 0x03f7u, 0x00u) != LIB_STATUS_OK) goto done;
     for (index = 0u; index < sizeof(expected); ++index) {
         expected[index] = (lib_u8)((index * 17u) ^ (index >> 4u));
-        if (test_nxvm_session_write_floppy(session,
+        if (nxvm_machine_test_runtime_support_session_write_floppy(session,
                 index, &expected[index], 1u) != NXVM_BOARD_MEDIA_RESULT_OK) {
             goto done;
         }
@@ -171,7 +171,7 @@ lib_i32 main(void)
     stage = '8';
     failed = 0;
 done:
-    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     if (failed) {
         fprintf(stderr,
             "FDC read-track failed at %c, data=%02x/%02x result=%02x %02x %02x %02x %02x %02x %02x\n",

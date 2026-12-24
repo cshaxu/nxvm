@@ -19,20 +19,20 @@
 #define VM_WINDOWS31_SETUP_FAULT_OBSERVATION_MILLISECONDS 60000u
 #define VM_WINDOWS31_SETUP_POST_COPY_TIMEOUT_MILLISECONDS 720000u
 
-static lib_i32 vm_windows31_setup_submit_input(nxvm_machine *session,
+static lib_i32 vm_windows31_setup_submit_input(nxvm_machine_runtime_instance *session,
     lib_u16 scan_code, lib_u16 virtual_key, lib_i32 pressed)
 {
-    nxvm_test_guest_input_event event = { 0 };
+    nxvm_machine_test_runtime_support_guest_input_event event = { 0 };
 
     if (session == LIB_NULL) return 0;
-    event.kind = NXVM_TEST_GUEST_INPUT_KEY;
+    event.kind = NXVM_MACHINE_TEST_RUNTIME_SUPPORT_GUEST_INPUT_KEY;
     event.data.key.scan_code = scan_code;
     event.data.key.virtual_key = virtual_key;
     event.data.key.pressed = pressed != 0;
-    return vm_test_submit_host_input(session, &event) == LIB_STATUS_OK;
+    return nxvm_machine_test_runtime_support_submit_host_input(session, &event) == LIB_STATUS_OK;
 }
 
-static lib_i32 vm_windows31_setup_has_text(const nxvm_machine *session, const char *text)
+static lib_i32 vm_windows31_setup_has_text(const nxvm_machine_runtime_instance *session, const char *text)
 {
     nxvm_test_guest_display_frame frame;
     lib_size cell;
@@ -40,7 +40,7 @@ static lib_i32 vm_windows31_setup_has_text(const nxvm_machine *session, const ch
     lib_size length = lib_text_length(text);
 
     if (session == LIB_NULL || text == LIB_NULL || length == 0u ||
-        test_nxvm_machine_capture_presentation(session, &frame) != LIB_STATUS_OK) return 0;
+        nxvm_machine_test_runtime_support_machine_capture_presentation(session, &frame) != LIB_STATUS_OK) return 0;
     for (cell = 0u; cell + length <= VM_WINDOWS31_SETUP_TEXT_CELLS; ++cell) {
         for (character = 0u; character < length; ++character) {
             if (frame.characters[cell + character] != (lib_u8)text[character]) break;
@@ -50,12 +50,12 @@ static lib_i32 vm_windows31_setup_has_text(const nxvm_machine *session, const ch
     return 0;
 }
 
-static lib_i32 vm_windows31_setup_has_prompt(const nxvm_machine *session)
+static lib_i32 vm_windows31_setup_has_prompt(const nxvm_machine_runtime_instance *session)
 {
     nxvm_test_guest_display_frame frame;
     lib_size cell;
 
-    if (session == LIB_NULL || test_nxvm_machine_capture_presentation(session,
+    if (session == LIB_NULL || nxvm_machine_test_runtime_support_machine_capture_presentation(session,
             &frame) != LIB_STATUS_OK) return 0;
     for (cell = 0u; cell + 1u < VM_WINDOWS31_SETUP_TEXT_CELLS; ++cell) {
         if (frame.characters[cell] == 'C' && frame.characters[cell + 1u] == '>') {
@@ -70,7 +70,7 @@ static lib_i32 vm_windows31_setup_has_prompt(const nxvm_machine *session)
     return 0;
 }
 
-static lib_i32 vm_windows31_setup_wait_for(const nxvm_machine *session, const char *text,
+static lib_i32 vm_windows31_setup_wait_for(const nxvm_machine_runtime_instance *session, const char *text,
     DWORD timeout)
 {
     DWORD elapsed;
@@ -78,7 +78,7 @@ static lib_i32 vm_windows31_setup_wait_for(const nxvm_machine *session, const ch
     for (elapsed = 0u; elapsed < timeout; elapsed += 10u) {
         if ((text == LIB_NULL && vm_windows31_setup_has_prompt(session)) ||
             (text != LIB_NULL && vm_windows31_setup_has_text(session, text))) return 1;
-        if (elapsed >= 500u && !test_nxvm_session_running(session)) {
+        if (elapsed >= 500u && !nxvm_machine_test_runtime_support_session_running(session)) {
             return 0;
         }
         Sleep(10u);
@@ -86,14 +86,14 @@ static lib_i32 vm_windows31_setup_wait_for(const nxvm_machine *session, const ch
     return 0;
 }
 
-static lib_i32 vm_windows31_setup_submit_return(nxvm_machine *session)
+static lib_i32 vm_windows31_setup_submit_return(nxvm_machine_runtime_instance *session)
 {
     if (!vm_windows31_setup_submit_input(session, 0x1cu, VK_RETURN, 1)) return 0;
     Sleep(25u);
     return vm_windows31_setup_submit_input(session, 0x1cu, VK_RETURN, 0);
 }
 
-static lib_i32 vm_windows31_setup_type_setup(nxvm_machine *session)
+static lib_i32 vm_windows31_setup_type_setup(nxvm_machine_runtime_instance *session)
 {
     static const lib_u8 scan_codes[] = {
         0x2bu, 0x12u, 0x11u, 0x17u, 0x31u, 0x04u, 0x02u, 0x2bu, 0x1fu,
@@ -119,7 +119,7 @@ static lib_i32 vm_windows31_setup_type_setup(nxvm_machine *session)
     return 1;
 }
 
-static lib_i32 vm_windows31_setup_type_windows(nxvm_machine *session)
+static lib_i32 vm_windows31_setup_type_windows(nxvm_machine_runtime_instance *session)
 {
     static const lib_u8 scan_codes[] = {
         0x11u, 0x17u, 0x31u, 0x20u, 0x18u, 0x11u, 0x1fu, 0x1cu
@@ -143,13 +143,13 @@ static lib_i32 vm_windows31_setup_type_windows(nxvm_machine *session)
     return 1;
 }
 
-static void vm_windows31_setup_print_frame(const nxvm_machine *session)
+static void vm_windows31_setup_print_frame(const nxvm_machine_runtime_instance *session)
 {
     nxvm_test_guest_display_frame frame;
     lib_size row;
     lib_size column;
 
-    if (session == LIB_NULL || test_nxvm_machine_capture_presentation(session,
+    if (session == LIB_NULL || nxvm_machine_test_runtime_support_machine_capture_presentation(session,
             &frame) != LIB_STATUS_OK) return;
     for (row = 0u; row < 25u; ++row) {
         for (column = 0u; column < 80u; ++column) {
@@ -163,18 +163,18 @@ static void vm_windows31_setup_print_frame(const nxvm_machine *session)
 
 static void vm_windows31_setup_report_fault(nxvm_product_test_setup_ini_session *ini_session, const char *stage)
 {
-    nxvm_machine *session = ini_session->session;
+    nxvm_machine_runtime_instance *session = ini_session->session;
     x86_core_cpu_diagnostic diagnostic = {0};
     x86_core_cpu_debug_cpu_snapshot cpu;
     lib_size index;
     lib_bool was_running;
 
     if (session == LIB_NULL) return;
-    was_running = test_nxvm_session_running(session);
+    was_running = nxvm_machine_test_runtime_support_session_running(session);
     if (emulator_machine_state_get(ini_session->emulator_machine) == EMULATOR_MACHINE_RUNNING &&
         nxvm_product_test_setup_ini_session_pause(ini_session, 5000u) != LIB_STATUS_OK) return;
     if (emulator_machine_shutdown(ini_session->emulator_machine) != LIB_STATUS_OK) return;
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     (void)x86_core_machine_get_cpu_diagnostic(view.core, &diagnostic);
     printf("NXVM:WINDOWS31:SETUP:CHECKPOINT stage=%s running=%d "
         "ata_commands=%u last_command=%02X\n", stage,
@@ -223,7 +223,7 @@ static void vm_windows31_setup_report_fault(nxvm_product_test_setup_ini_session 
 lib_i32 main(lib_i32 argc, char **argv)
 {
     nxvm_product_test_setup_ini_session ini_session = {0};
-    nxvm_machine *session = LIB_NULL;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
     const char *stage = "create";
     lib_i32 observed_setup_inf = 0;
     lib_i32 passed = 0;
@@ -240,7 +240,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     for (elapsed = 0u; elapsed < VM_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS; elapsed += 10u) {
         date_prompt = vm_windows31_setup_has_text(session, "Enter new date");
         if (date_prompt || vm_windows31_setup_has_prompt(session)) break;
-        if (elapsed >= 500u && !test_nxvm_session_running(session)) {
+        if (elapsed >= 500u && !nxvm_machine_test_runtime_support_session_running(session)) {
             goto fail;
         }
         Sleep(10u);
@@ -262,7 +262,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         VM_WINDOWS31_SETUP_SETUP_TIMEOUT_MILLISECONDS);
     if (observed_setup_inf) {
         Sleep(VM_WINDOWS31_SETUP_FAULT_OBSERVATION_MILLISECONDS);
-        if (!test_nxvm_session_running(session)) {
+        if (!nxvm_machine_test_runtime_support_session_running(session)) {
             vm_windows31_setup_report_fault(&ini_session, "setup-inf-fault");
             goto done;
         }
@@ -283,7 +283,7 @@ lib_i32 main(lib_i32 argc, char **argv)
                         for (elapsed = 0u;
                                 elapsed < VM_WINDOWS31_SETUP_POST_COPY_TIMEOUT_MILLISECONDS;
                                 elapsed += 100u) {
-                            if (!test_nxvm_session_running(session)) break;
+                            if (!nxvm_machine_test_runtime_support_session_running(session)) break;
                             Sleep(100u);
                         }
                     }
@@ -302,7 +302,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
 
 done:
-    if (session != LIB_NULL) test_nxvm_session_stop(session);
+    if (session != LIB_NULL) nxvm_machine_test_runtime_support_session_stop(session);
     nxvm_product_test_setup_ini_session_close(&ini_session);
     return passed ? 0 : 1;
 

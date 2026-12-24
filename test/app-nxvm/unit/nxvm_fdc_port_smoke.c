@@ -39,7 +39,7 @@ static lib_bool fdc_read_result(nxvm_board_state *board, x86_core_machine *machi
 
 lib_i32 main(void)
 {
-    nxvm_machine *session = LIB_NULL;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
     x86_core_machine *machine;
     lib_u32 value;
     lib_u8 result[7];
@@ -61,9 +61,9 @@ lib_i32 main(void)
     const char *protected_path = "fdc-write-protect.img";
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || !test_nxvm_session_active(session) ||
-        test_nxvm_session_observe(session).core == LIB_NULL) goto done;
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+        session == LIB_NULL || !nxvm_machine_test_runtime_support_session_active(session) ||
+        nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL) goto done;
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     machine = view.core;
     /* The HLT-only fixture firmware does not perform BIOS PIC initialization. */
     if (x86_core_machine_bus_write(machine, 0x0020u, 0x11u) != LIB_STATUS_OK ||
@@ -82,7 +82,7 @@ lib_i32 main(void)
         !fdc_read_result(view.board, machine, result, sizeof(result)) ||
         (result[0] & TEST_FDC_ST0_ABNORMAL) == 0u) goto done;
 
-    test_nxvm_session_create_floppy(session);
+    nxvm_machine_test_runtime_support_session_create_floppy(session);
     stage = 3u;
     test_board_fdc_refresh(view.board);
     if (x86_core_machine_bus_read(machine, 0x03f7u, &value) != LIB_STATUS_OK ||
@@ -122,14 +122,14 @@ lib_i32 main(void)
         goto done;
     }
     writer = LIB_NULL;
-    if (test_nxvm_session_insert_floppy(session, protected_path,
+    if (nxvm_machine_test_runtime_support_session_insert_floppy(session, protected_path,
             LIB_STORAGE_MEDIUM_READONLY)) goto done;
     if (!fdc_command(view.board, machine, write_sector, sizeof(write_sector)) ||
         x86_core_machine_bus_write(machine, 0x03f5u, 0x5au) != LIB_STATUS_OK ||
         !fdc_read_result(view.board, machine, result, sizeof(result)) ||
         (result[1] & 0x02u) == 0u) goto done;
-    if (test_nxvm_session_eject_floppy(session) ||
-        test_nxvm_session_insert_floppy(session, protected_path,
+    if (nxvm_machine_test_runtime_support_session_eject_floppy(session) ||
+        nxvm_machine_test_runtime_support_session_insert_floppy(session, protected_path,
             LIB_STORAGE_MEDIUM_OVERLAY)) goto done;
 
     /* Reserved rate is rejected; restore this medium's 500-kbps rate. */
@@ -153,7 +153,7 @@ lib_i32 main(void)
     failed = 0;
 done:
     if (writer != LIB_NULL) (void)lib_storage_file_writer_close(&writer);
-    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     (void)remove(protected_path);
     if (failed) {
         lib_c_printf("FDC-PORT:FAIL:%u\n", stage);

@@ -6,38 +6,38 @@
 #include "nxvm-hardware/board-base/pc_at_rom_interface.h"
 #include "nxvm-machine/runtime/machine_interface.h"
 
-static inline void vm_test_ibm_5170_assets(nxvm_machine_assets *assets,
+static inline void vm_test_ibm_5170_assets(nxvm_machine_runtime_assets *assets,
     lib_u8 even[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES],
     lib_u8 odd[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES])
 {
     lib_memory_set(even, 0xff, NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES);
     lib_memory_set(odd, 0xff, NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES);
     even[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES - 8u] = 0xf4u;
-    *assets = (nxvm_machine_assets) { .bios = {
+    *assets = (nxvm_machine_runtime_assets) { .bios = {
         { even, NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES },
         { odd, NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES }
     } };
 }
 
-static inline lib_status vm_test_create_5170_from_assets(const nxvm_machine_config *config,
-    const nxvm_machine_assets *assets, nxvm_machine **out_session)
+static inline lib_status vm_test_create_5170_from_assets(const nxvm_machine_runtime_config *config,
+    const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_instance **out_session)
 {
-    nxvm_machine_construction construction;
+    nxvm_machine_runtime_construction construction;
     lib_status status;
 
     *out_session = LIB_NULL;
     status = vm_profile_machine_plan_create_5170(config, assets, &construction);
     if (status != LIB_STATUS_OK) return status;
-    return nxvm_machine_create(config, &construction, out_session);
+    return nxvm_machine_runtime_create(config, &construction, out_session);
 }
 
 static inline lib_status vm_test_ibm_5170_session_create(
-    const nxvm_machine_config *requested, nxvm_machine **out_session)
+    const nxvm_machine_runtime_config *requested, nxvm_machine_runtime_instance **out_session)
 {
     lib_u8 even[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
     lib_u8 odd[NXVM_BOARD_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
-    nxvm_machine_assets assets;
-    nxvm_machine_config config = *requested;
+    nxvm_machine_runtime_assets assets;
+    nxvm_machine_runtime_config config = *requested;
 
     config.bios_count = 2u;
     vm_test_ibm_5170_assets(&assets, even, odd);

@@ -13,8 +13,8 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
 {
     const nxvm_board_pc_at_descriptor *model_339 =
         vm_profile_ibm_5170_model_339_descriptor_get();
-    const nxvm_machine_config config = {0};
-    nxvm_machine *session = LIB_NULL;
+    const nxvm_machine_runtime_config config = {0};
+    nxvm_machine_runtime_instance *session = LIB_NULL;
     x86_core_machine_time_observation time_observation;
     test_board_plan_observation plan;
     test_board_composition_observation board;
@@ -23,12 +23,12 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
     if (model_339 == LIB_NULL ||
         vm_test_ibm_5170_session_create(&config, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) {
-        nxvm_machine_destroy(session);
+        nxvm_machine_runtime_destroy(session);
         return 1;
     }
 
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
-    plan = test_nxvm_session_capture_plan(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
+    plan = nxvm_machine_test_runtime_support_session_capture_plan(session);
     board = test_board_capture_composition(view.board);
     failed = model_339->clock_plan.dma.numerator != 1u ||
         model_339->clock_plan.dma.denominator != 2u ||
@@ -134,7 +134,7 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
         time_observation.pacing_ticks_per_second != 8000000u ||
         time_observation.physical_time_available ||
         time_observation.physical_ticks_per_second != 0u;
-    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
 

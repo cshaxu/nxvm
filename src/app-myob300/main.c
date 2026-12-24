@@ -9,7 +9,7 @@
 #define MYOB300_SYSTEM_CARD_PATH "../../../nxvm-assets/media-nxvm/ob300/system10-aba-common.bin"
 #define MYOB300_CMOS_FILE "myob300.cmos"
 
-static lib_status myob300_product_load_cmos(nxvm_machine_construction *out)
+static lib_status myob300_product_load_cmos(nxvm_machine_runtime_construction *out)
 {
     lib_u8 path[EMULATOR_MACHINE_PATH_CAPACITY];
     lib_storage_file_writer *file = LIB_NULL;
@@ -40,15 +40,15 @@ static lib_status myob300_product_load_cmos(nxvm_machine_construction *out)
     return status;
 }
 
-static lib_status myob300_product_save_cmos(void *context, nxvm_machine *machine)
+static lib_status myob300_product_save_cmos(void *context, nxvm_machine_runtime_instance *machine)
 {
-    lib_u8 image[NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES];
+    lib_u8 image[NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES];
     lib_u8 path[EMULATOR_MACHINE_PATH_CAPACITY];
-    lib_status status = nxvm_machine_capture_cmos(machine, image, sizeof(image));
+    lib_status status = nxvm_machine_runtime_capture_cmos(machine, image, sizeof(image));
 
     (void)context;
     if (status == LIB_STATUS_OK)
-        status = nxvm_machine_capture_rtc(machine, image, NXVM_MACHINE_RTC_SEED_BYTES);
+        status = nxvm_machine_runtime_capture_rtc(machine, image, NXVM_MACHINE_RUNTIME_RTC_SEED_BYTES);
     if (status == LIB_STATUS_OK)
         status = nxvm_product_composition_ini_executable_path(MYOB300_CMOS_FILE, path, sizeof(path));
     if (status == LIB_STATUS_OK)
@@ -58,8 +58,8 @@ static lib_status myob300_product_save_cmos(void *context, nxvm_machine *machine
     return status;
 }
 
-static lib_status myob300_product_prepare(const nxvm_machine_config *config,
-    const nxvm_machine_assets *assets, nxvm_machine_construction *out)
+static lib_status myob300_product_prepare(const nxvm_machine_runtime_config *config,
+    const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_construction *out)
 {
     lib_u8 path[EMULATOR_MACHINE_PATH_CAPACITY];
     lib_status status;
@@ -86,7 +86,7 @@ static lib_status myob300_product_prepare(const nxvm_machine_config *config,
             "MyOB300 System Card does not match the supported System 1.0 ABA image.\n");
     }
     out->profile.release(out->profile.context);
-    *out = (nxvm_machine_construction){0};
+    *out = (nxvm_machine_runtime_construction){0};
     return status;
 }
 
@@ -112,8 +112,8 @@ int main(void)
         .execution = &nxvm_product_composition_execution_request,
         .cpu = X86_CORE_CPU_PROFILE_AM386SXLV,
         .fpu = X86_FPU_PROFILE_NONE,
-        .initial_speed = NXVM_MACHINE_SPEED_TURBO,
-        .floppy_format = NXVM_MACHINE_FLOPPY_FORMAT_1440K,
+        .initial_speed = NXVM_MACHINE_RUNTIME_SPEED_TURBO,
+        .floppy_format = NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1440K,
         .prepare = myob300_product_prepare,
         .save_configuration = myob300_product_save_cmos,
         .configure_extensions = myob300_product_configure_extensions

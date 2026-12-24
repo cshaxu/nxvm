@@ -13,7 +13,7 @@
 static lib_i32 pcat_topology_registry_matches_profile(
     const nxvm_board_pc_at_descriptor *profile)
 {
-    nxvm_machine *session = LIB_NULL;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
     const nxvm_board_at_route *pit_route;
     const nxvm_board_at_route *keyboard_route;
     const nxvm_board_at_route *aux_route;
@@ -24,11 +24,11 @@ static lib_i32 pcat_topology_registry_matches_profile(
     lib_i32 failed = 0;
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || test_nxvm_session_observe(session).core == LIB_NULL) {
-        nxvm_machine_destroy(session);
+        session == LIB_NULL || nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL) {
+        nxvm_machine_runtime_destroy(session);
         return 1;
     }
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     board = test_board_capture_composition(view.board);
     for (index = 0u; index < profile->port_leaf_count; ++index) {
         const nxvm_board_at_port_leaf *leaf =
@@ -74,7 +74,7 @@ static lib_i32 pcat_topology_registry_matches_profile(
         test_nxvm_port_accepts_write(view.core, 0x03d7u) ||
         test_nxvm_port_accepts_read(view.core, 0x03f3u) ||
         test_nxvm_port_accepts_write(view.core, 0x03f3u);
-    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
 

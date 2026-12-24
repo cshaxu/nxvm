@@ -262,7 +262,7 @@ static lib_i32 vm_mouse_dos_has_prompt(const x86_video_snapshot *snapshot)
     return 0;
 }
 
-static lib_i32 vm_mouse_dos_run_until(nxvm_machine *session, lib_u32 limit,
+static lib_i32 vm_mouse_dos_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
     lib_u8 wanted)
 {
     x86_core_machine_run_budget budget = { 128u, 0u };
@@ -270,7 +270,7 @@ static lib_i32 vm_mouse_dos_run_until(nxvm_machine *session, lib_u32 limit,
     x86_video_snapshot snapshot;
     lib_u32 executed = 0u;
 
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     while (executed < limit) {
         lib_status capture_status;
 
@@ -281,7 +281,7 @@ static lib_i32 vm_mouse_dos_run_until(nxvm_machine *session, lib_u32 limit,
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (test_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
+            if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) return 0;
         }
         if (capture_status == LIB_STATUS_OK && (wanted == 0u ? vm_mouse_dos_has_prompt(&snapshot) :
@@ -292,7 +292,7 @@ static lib_i32 vm_mouse_dos_run_until(nxvm_machine *session, lib_u32 limit,
     return 0;
 }
 
-static lib_i32 vm_mouse_dos_run_until_packet(nxvm_machine *session,
+static lib_i32 vm_mouse_dos_run_until_packet(nxvm_machine_runtime_instance *session,
     lib_u32 buffer_address, const lib_u8 expected[17])
 {
     x86_core_machine_run_budget budget = { 1u, 0u };
@@ -301,7 +301,7 @@ static lib_i32 vm_mouse_dos_run_until_packet(nxvm_machine *session,
     lib_u32 executed;
 
     if (session == LIB_NULL || expected == LIB_NULL) return 0;
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     for (executed = 0u; executed < VM_MOUSE_DOS_RUN_BUDGET; ++executed) {
         if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
             result.reason == X86_CORE_MACHINE_STOP_FAULT ||
@@ -310,7 +310,7 @@ static lib_i32 vm_mouse_dos_run_until_packet(nxvm_machine *session,
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (test_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
+            if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) return 0;
         }
         if (lib_memory_compare(actual, expected, sizeof(actual)) == 0) return 1;
@@ -323,7 +323,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     static const lib_u8 command[] = { 0x3au, 0x44u, 0x3cu, 0x1bu, 0x24u,
         0x1eu, 0x25u, 0x16u, 0x5au };
     nxvm_product_test_setup_ini_session ini_session;
-    nxvm_machine *session;
+    nxvm_machine_runtime_instance *session;
     x86_core_machine_observation observation;
     x86_video_snapshot snapshot;
     static const lib_u8 expected[] = {
@@ -347,22 +347,22 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (!vm_mouse_dos_run_until(session, VM_MOUSE_DOS_BOOT_BUDGET, 0u)) goto done;
     stage = 4;
     for (index = 0u; index < sizeof(command); ++index) {
-        if (test_nxvm_session_receive_key(session,
+        if (nxvm_machine_test_runtime_support_session_receive_key(session,
                 command[index]) != LIB_STATUS_OK) goto done;
     }
     if (!vm_mouse_dos_run_until(session, VM_MOUSE_DOS_RUN_BUDGET, 'S')) goto done;
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     if (x86_core_machine_capture_observation(view.core, &observation) !=
         LIB_STATUS_OK) goto done;
     bytes_address = ((lib_u32)observation.cpu.cs << 4) + bytes_offset;
     stage = 5;
     {
-        nxvm_test_guest_input_event event = {0};
-        event.kind = NXVM_TEST_GUEST_INPUT_RELATIVE_MOUSE;
+        nxvm_machine_test_runtime_support_guest_input_event event = {0};
+        event.kind = NXVM_MACHINE_TEST_RUNTIME_SUPPORT_GUEST_INPUT_RELATIVE_MOUSE;
         event.data.relative_mouse.delta_x = 5;
         event.data.relative_mouse.delta_y = 3;
         event.data.relative_mouse.buttons = 0x01u;
-        if (vm_test_submit_host_input(session, &event) !=
+        if (nxvm_machine_test_runtime_support_submit_host_input(session, &event) !=
             LIB_STATUS_OK) goto done;
     }
     if (!vm_mouse_dos_run_until_packet(session, bytes_address, expected) ||

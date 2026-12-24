@@ -30,7 +30,7 @@ endforeach()
 
 foreach(forbidden IN ITEMS "core_machine_memory_" "vm_profile_default_firmware"
     "time(" "localtime(" "GetTickCount" "QueryPerformanceCounter"
-    "core_machine_pic_set_irq" "t_hdd" "pImgBase" "flagDiskExist"
+    "core_machine_pic_set_irq" "t_hdd" "nxvm_machine_media_hdd" "pImgBase" "flagDiskExist"
     "flagReadOnly" "vm_machine_hdd_")
     string(FIND "${hdc_source}" "${forbidden}" position)
     if(NOT position EQUAL -1)

@@ -40,18 +40,18 @@ static lib_status vm_profile_xt_5160_268_firmware_reset(void *opaque,
     return LIB_STATUS_OK;
 }
 
-lib_status my5160_firmware_prepare(const nxvm_machine_assets *assets,
-    lib_size bios_count, nxvm_machine_construction *candidate)
+lib_status my5160_firmware_prepare(const nxvm_machine_runtime_assets *assets,
+    lib_size bios_count, nxvm_machine_runtime_construction *candidate)
 {
     static const x86_core_machine_firmware_provider provider = {
         vm_profile_xt_5160_268_firmware_configure,
         vm_profile_xt_5160_268_firmware_reset,
         LIB_NULL
     };
-    const nxvm_machine_asset_bytes system = assets->bios[0];
-    const nxvm_machine_asset_bytes xebec = bios_count == 2u ?
-        assets->bios[1] : (nxvm_machine_asset_bytes){0};
-    const nxvm_machine_asset_bytes video = assets->video;
+    const nxvm_machine_runtime_asset_bytes system = assets->bios[0];
+    const nxvm_machine_runtime_asset_bytes xebec = bios_count == 2u ?
+        assets->bios[1] : (nxvm_machine_runtime_asset_bytes){0};
+    const nxvm_machine_runtime_asset_bytes video = assets->video;
 
     if (system.data == LIB_NULL || system.bytes != VM_PROFILE_XT_5160_268_SYSTEM_ROM_BYTES ||
         (xebec.data == LIB_NULL ? xebec.bytes != 0u :
@@ -75,6 +75,6 @@ lib_status my5160_firmware_prepare(const nxvm_machine_assets *assets,
     rom->video_byte_count = video.bytes;
     candidate->firmware_provider = &provider;
     candidate->firmware_context = rom;
-    candidate->profile = (nxvm_machine_profile_binding){.context = rom, .release = lib_release};
+    candidate->profile = (nxvm_machine_runtime_profile_binding){.context = rom, .release = lib_release};
     return LIB_STATUS_OK;
 }

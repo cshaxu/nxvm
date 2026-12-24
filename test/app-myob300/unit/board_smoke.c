@@ -746,19 +746,19 @@ static void test_machine(const lib_u8 *card)
     const char *path = "myob300-machine-smoke-card.bin";
     const char *disk_path = "myob300-machine-smoke-disk.img";
     const lib_u8 sector[512] = {0x5au, 0xa5u};
-    const nxvm_machine_config config = {
+    const nxvm_machine_runtime_config config = {
         .fixed_disk_image = {disk_path},
         .fixed_disk_mode = {LIB_STORAGE_MEDIUM_READONLY}
     };
     const x86_debug_request request = {
         .operation = X86_DEBUG_READ_LINEAR, .address = 0xe0000u, .bytes = 2u
     };
-    nxvm_machine_construction construction;
-    nxvm_machine *machine = LIB_NULL;
-    nxvm_machine_reset_vector reset;
+    nxvm_machine_runtime_construction construction;
+    nxvm_machine_runtime_instance *machine = LIB_NULL;
+    nxvm_machine_runtime_reset_vector reset;
     emulator_machine_driver driver;
     x86_debug_response response;
-    lib_u8 cmos[NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES];
+    lib_u8 cmos[NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES];
     lib_c_file *file = lib_c_fopen(path, "wb");
 
     lib_test_assert(file != LIB_NULL);
@@ -777,10 +777,10 @@ static void test_machine(const lib_u8 *card)
     lib_test_assert(file != LIB_NULL);
     lib_test_assert(lib_c_fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
     lib_test_assert(lib_c_fclose(file) == 0);
-    lib_test_assert(nxvm_machine_create(&config, &construction, &machine) == LIB_STATUS_OK);
-    lib_test_assert(nxvm_machine_get_reset_vector(machine, &reset) == LIB_STATUS_OK &&
+    lib_test_assert(nxvm_machine_runtime_create(&config, &construction, &machine) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_machine_runtime_get_reset_vector(machine, &reset) == LIB_STATUS_OK &&
         reset.cs == 0xf000u && reset.ip == 0xfff0u);
-    lib_test_assert(nxvm_machine_describe_emulator_driver(machine, &driver) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_machine_runtime_describe_emulator_driver(machine, &driver) == LIB_STATUS_OK);
     lib_test_assert(driver.reset(driver.context));
     driver.deliver_input(driver.context, &(kvm_types_input_event){.type = KVM_TYPES_EVENT_MOUSE,
         .data.mouse = {.delta_x = -4, .delta_y = -2, .relative = LIB_TRUE}});
@@ -843,10 +843,10 @@ static void test_machine(const lib_u8 *card)
         .port = 0x70u, .address = 0xf8u, .bytes = 1u});
     (void)machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
         .port = 0x71u, .address = 0x5cu, .bytes = 1u});
-    lib_test_assert(nxvm_machine_capture_cmos(machine, cmos, sizeof(cmos)) == LIB_STATUS_OK &&
+    lib_test_assert(nxvm_machine_runtime_capture_cmos(machine, cmos, sizeof(cmos)) == LIB_STATUS_OK &&
         cmos[0x78u] == 0x5cu && cmos[0x38u] == 0u);
     test_machine_display(&driver);
-    nxvm_machine_destroy(machine);
+    nxvm_machine_runtime_destroy(machine);
     lib_test_assert(lib_c_remove(disk_path) == 0);
 }
 

@@ -11,7 +11,7 @@
 static mypc110_firmware *firmware;
 static lib_bool resume_boot;
 
-static nxvm_machine_profile_binding profile;
+static nxvm_machine_runtime_profile_binding profile;
 static lib_u32 releases;
 
 static void release_profile(void *context)
@@ -21,8 +21,8 @@ static void release_profile(void *context)
     profile.release(context);
 }
 
-static lib_status prepare(const nxvm_machine_config *config,
-    const nxvm_machine_assets *assets, nxvm_machine_construction *out)
+static lib_status prepare(const nxvm_machine_runtime_config *config,
+    const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_construction *out)
 {
     lib_status status = mypc110_machine_construction_create(config, assets, out);
     if (status != LIB_STATUS_OK) return status;

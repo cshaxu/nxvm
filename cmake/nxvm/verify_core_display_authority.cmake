@@ -102,7 +102,7 @@ foreach(forbidden IN ITEMS "core_machine_profile_binding_configure_"
     endforeach()
 endforeach()
 
-string(FIND "${lifecycle_source}" "nxvm_machine_bind_display(machine)" position)
+string(FIND "${lifecycle_source}" "nxvm_machine_runtime_bind_display(machine)" position)
 if(NOT position EQUAL -1)
     message(FATAL_ERROR "display provider is bound after core configuration")
 endif()

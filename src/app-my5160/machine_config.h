@@ -20,7 +20,7 @@ typedef struct vm_profile_xt_5160_268_plan_snapshot {
 lib_status vm_profile_xt_5160_268_plan_create(
     vm_profile_xt_5160_268_plan_snapshot *out_profile,
     lib_bool xebec_rom_present);
-lib_status my5160_firmware_prepare(const nxvm_machine_assets *assets,
-    lib_size bios_count, nxvm_machine_construction *candidate);
+lib_status my5160_firmware_prepare(const nxvm_machine_runtime_assets *assets,
+    lib_size bios_count, nxvm_machine_runtime_construction *candidate);
 
 #endif

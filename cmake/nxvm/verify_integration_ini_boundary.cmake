@@ -16,10 +16,10 @@ foreach(source IN LISTS integration_sources)
             "integration must use the INI-declared VM media overlay, not copied media: ${source}")
     endif()
     # The session owner lives outside the App integration trees.
-    if(text MATCHES "nxvm_machine_create[ \t\r\n]*\\(")
+    if(text MATCHES "nxvm_machine_runtime_create[ \t\r\n]*\\(")
         message(FATAL_ERROR "integration must open only through the INI session owner: ${source}")
     endif()
-    if(text MATCHES "nxvm_machine_config[ \t\r\n]")
+    if(text MATCHES "nxvm_machine_runtime_config[ \t\r\n]")
         message(FATAL_ERROR "integration must not construct a session config: ${source}")
     endif()
     if(source MATCHES "\\.c$" AND NOT text MATCHES
@@ -29,7 +29,7 @@ foreach(source IN LISTS integration_sources)
 endforeach()
 file(READ "${PROJECT_SOURCE_DIR}/test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c" probe)
 if(NOT probe MATCHES "test_console_open\\(&child, argv\\[1\\], argv\\[2\\]\\)" OR
-   probe MATCHES "nxvm_(board|machine)_create[ \t\r\n]*\\(|nxvm_product_test_setup_ini_session_")
+   probe MATCHES "nxvm_(board|machine_runtime)_create[ \t\r\n]*\\(|nxvm_product_test_setup_ini_session_")
     message(FATAL_ERROR "Deployed probe must launch the real product beside its INI.")
 endif()
 file(GLOB_RECURSE unit_sources

@@ -32,31 +32,31 @@ static lib_i32 vm_machine_media_create_floppy(const char *path)
 
 lib_i32 main(void)
 {
-    nxvm_machine_config config = {
+    nxvm_machine_runtime_config config = {
         .create_fdd = 1,
         .create_hdd_cylinders = 1u
     };
-    nxvm_machine *session = LIB_NULL;
-    nxvm_machine_information information;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
+    nxvm_machine_runtime_information information;
     static const char floppy_path[] = "machine-media-lifecycle.img";
     lib_i32 failed = 0;
 
     if (vm_machine_media_create_floppy(floppy_path) != 0) return 1;
     if (vm_test_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || vm_test_emulator_machine_bind(session, &vm_test_publisher) != LIB_STATUS_OK) {
-        vm_test_emulator_machine_unbind(session, &vm_test_publisher);
-        nxvm_machine_destroy(session);
+        session == LIB_NULL || nxvm_machine_test_runtime_support_emulator_machine_bind(session, &nxvm_machine_test_runtime_support_publisher) != LIB_STATUS_OK) {
+        nxvm_machine_test_runtime_support_emulator_machine_unbind(session, &nxvm_machine_test_runtime_support_publisher);
+        nxvm_machine_runtime_destroy(session);
         (void)lib_c_remove(floppy_path);
         return 1;
     }
     /* App owns the selected default factory/media combination, not generic
      * generation or running-admission rules now proven in test/nxvm-hardware. */
-    failed |= nxvm_machine_insert_fdd(session, floppy_path) != 0 ||
-        nxvm_machine_get_information(session, &information) != LIB_STATUS_OK ||
+    failed |= nxvm_machine_runtime_insert_fdd(session, floppy_path) != 0 ||
+        nxvm_machine_runtime_get_information(session, &information) != LIB_STATUS_OK ||
         !information.floppy_media_inserted || information.floppy_image_bytes != 1440u * 1024u ||
         !information.fixed_disk_present;
-    vm_test_emulator_machine_unbind(session, &vm_test_publisher);
-    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    nxvm_machine_test_runtime_support_emulator_machine_unbind(session, &nxvm_machine_test_runtime_support_publisher);
+    failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     (void)lib_c_remove(floppy_path);
     if (failed) return 1;
     lib_c_printf("MEDIA-LIFECYCLE:OK\n");

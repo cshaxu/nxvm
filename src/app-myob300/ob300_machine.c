@@ -49,14 +49,14 @@ static void myob300_machine_release(void *owner)
     lib_release(setup);
 }
 
-lib_status myob300_machine_prepare(const nxvm_machine_config *config,
-    const char *system_card_path, nxvm_machine_construction *out)
+lib_status myob300_machine_prepare(const nxvm_machine_runtime_config *config,
+    const char *system_card_path, nxvm_machine_runtime_construction *out)
 {
-    const nxvm_machine_assets assets = {0};
-    nxvm_machine_construction candidate;
+    const nxvm_machine_runtime_assets assets = {0};
+    nxvm_machine_runtime_construction candidate;
     myob300_board_setup *setup;
     lib_storage_medium *card = LIB_NULL;
-    lib_status status = nxvm_machine_construction_begin(config, &assets, out);
+    lib_status status = nxvm_machine_runtime_construction_begin(config, &assets, out);
 
     if (status != LIB_STATUS_OK) return status;
     if (system_card_path == LIB_NULL || system_card_path[0] == '\0' ||
@@ -81,7 +81,7 @@ lib_status myob300_machine_prepare(const nxvm_machine_config *config,
         lib_status close_status = lib_storage_medium_destroy(&card);
         if (status == LIB_STATUS_OK) status = close_status;
     }
-    candidate = (nxvm_machine_construction){
+    candidate = (nxvm_machine_runtime_construction){
         .core_config = myob300_board_configuration,
         .topology = myob300_board_topology,
         .fixed_disk_slot_count = 1u,
@@ -97,5 +97,5 @@ lib_status myob300_machine_prepare(const nxvm_machine_config *config,
             .release = myob300_machine_release
         }
     };
-    return nxvm_machine_construction_finish(&candidate, config, &assets, status, out);
+    return nxvm_machine_runtime_construction_finish(&candidate, config, &assets, status, out);
 }

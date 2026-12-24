@@ -15,7 +15,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     nxvm_product_test_setup_ini_session ini_session;
     x86_core_machine_run_result result;
     x86_core_cpu_state cpu_state = {0};
-    nxvm_machine *session = LIB_NULL;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_u16 int13[2] = {0};
     lib_u32 int13_linear = 0u;
     lib_u32 instruction;
@@ -33,7 +33,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (argc != 3 || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     for (instruction = 0u; instruction < VM_WINDOWS31_INT13_TRACE_BUDGET; ++instruction) {
         lib_i32 returning = 0;
 
@@ -73,7 +73,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (test_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
+            if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) break;
         }
         if (active && returning) {

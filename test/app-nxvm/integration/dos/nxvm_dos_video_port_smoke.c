@@ -29,7 +29,7 @@ static lib_i32 vm_dos_video_has_prompt(const x86_video_snapshot *snapshot)
 lib_i32 main(lib_i32 argc, char **argv)
 {
     nxvm_product_test_setup_ini_session ini_session;
-    nxvm_machine *session;
+    nxvm_machine_runtime_instance *session;
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result = {0};
     x86_core_machine_observation observation;
@@ -46,9 +46,9 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (argc != 3 || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
-    if (!test_nxvm_session_active(session)) goto fail;
-    (void)test_nxvm_session_reset(session);
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    if (!nxvm_machine_test_runtime_support_session_active(session)) goto fail;
+    (void)nxvm_machine_test_runtime_support_session_reset(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     for (instruction = 0u; instruction < VM_DOS_VIDEO_PROBE_INSTRUCTION_BUDGET;
          ++instruction) {
         if (x86_core_machine_capture_observation(view.core, &observation) !=
@@ -78,7 +78,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (test_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
+            if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) {
                 failed = 1;
                 break;

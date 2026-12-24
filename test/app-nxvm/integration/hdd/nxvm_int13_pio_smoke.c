@@ -49,7 +49,7 @@ static lib_bool transfer_completed(nxvm_product_test_setup_ini_session *session)
 {
     nxvm_test_guest_display_frame frame;
     for (lib_u32 elapsed = 0u; elapsed < 10000u; elapsed += 10u) {
-        if (test_nxvm_machine_capture_presentation(session->session, &frame) == LIB_STATUS_OK &&
+        if (nxvm_machine_test_runtime_support_machine_capture_presentation(session->session, &frame) == LIB_STATUS_OK &&
             frame.kind == NXVM_TEST_GUEST_DISPLAY_KIND_TEXT &&
             frame.characters[0] == 'A' && frame.characters[1] == 'T' &&
             frame.characters[2] == 'A') {

@@ -146,19 +146,19 @@ static lib_i32 vm_fdc242_has_prompt(const x86_video_snapshot *snapshot)
     return 0;
 }
 
-static lib_i32 vm_fdc242_run_until(nxvm_machine *session, lib_u32 limit,
+static lib_i32 vm_fdc242_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
     lib_u32 quantum, lib_i32 require_marker)
 {
     x86_core_machine_run_budget budget = {quantum, 0u}; x86_core_machine_run_result result;
     x86_video_snapshot snapshot; lib_u32 used = 0u;
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     while (used < limit) {
             lib_bool advanced = LIB_FALSE;
 
         if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
             result.reason == X86_CORE_MACHINE_STOP_FAULT) return 0;
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
-            (test_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
+            (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
             !advanced)) return 0;
         used += budget.instructions;
         /* Both the prompt and the test program's marker persist.  Sampling
@@ -191,7 +191,7 @@ static lib_i32 vm_fdc242_run_case(nxvm_product_test_setup_ini_session *ini_sessi
     lib_u32 quantum, vm_fdc242_result *out_result)
 {
     static const lib_u8 command[] = {0x2bu,0x23u,0x21u,0x1eu,0x25u,0x1eu,0x5au};
-    nxvm_machine *session = LIB_NULL;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_u16 program_cs = 0u;
     lib_size index;
     lib_i32 ok = 0;
@@ -199,9 +199,9 @@ static lib_i32 vm_fdc242_run_case(nxvm_product_test_setup_ini_session *ini_sessi
     if (ini_session == LIB_NULL || out_result == LIB_NULL || quantum == 0u ||
         nxvm_product_test_setup_ini_session_restart(ini_session) != LIB_STATUS_OK) goto done;
     session = ini_session->session;
-    test_nxvm_session_start_executor(session);
+    nxvm_machine_test_runtime_support_session_start_executor(session);
     if (!vm_fdc242_run_until(session, VM_FDC242_BOOT_BUDGET, quantum, 0u)) goto done;
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     for (index = 0u; index < sizeof(command); ++index) if (nxvm_board_keyboard_receive_native_byte(
         view.board, command[index]) != LIB_STATUS_OK) goto done;
     if (!vm_fdc242_run_until(session, VM_FDC242_RUN_BUDGET, quantum, 1) ||
@@ -218,14 +218,14 @@ done:
     if (!ok && session != LIB_NULL) {
         x86_core_machine_observation observation;
         lib_u8 disk_status = 0u;
-        if (x86_core_machine_capture_observation(test_nxvm_session_observe(session).core, &observation) ==
-                LIB_STATUS_OK && x86_core_machine_memory_read(test_nxvm_session_observe(session).core,
+        if (x86_core_machine_capture_observation(nxvm_machine_test_runtime_support_session_observe(session).core, &observation) ==
+                LIB_STATUS_OK && x86_core_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core,
                 0x441u, &disk_status, sizeof(disk_status)) == LIB_STATUS_OK) {
             fprintf(stderr, "FDC guest stopped at %04x:%08x BIOS status=%02x\n",
                 observation.cpu.cs, observation.cpu.eip, disk_status);
         }
     }
-    if (session != LIB_NULL) test_nxvm_session_end_executor(session);
+    if (session != LIB_NULL) nxvm_machine_test_runtime_support_session_end_executor(session);
     return ok;
 }
 

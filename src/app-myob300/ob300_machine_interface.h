@@ -5,7 +5,7 @@
 
 /* Product checks image identity after this size-checked load. The
  * construction owns the loaded bytes until Machine releases the profile. */
-lib_status myob300_machine_prepare(const nxvm_machine_config *config,
-    const char *system_card_path, nxvm_machine_construction *out);
+lib_status myob300_machine_prepare(const nxvm_machine_runtime_config *config,
+    const char *system_card_path, nxvm_machine_runtime_construction *out);
 
 #endif

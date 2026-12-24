@@ -22,7 +22,7 @@ if(scheduler_source MATCHES "board->fdc|core_machine_fdc_")
 endif()
 
 foreach(forbidden IN ITEMS "pImgBase" "pCurrByte" "transCount"
-    "core_machine_memory_" "core_machine_pic_set_irq" "t_fdd"
+    "core_machine_memory_" "core_machine_pic_set_irq" "t_fdd" "nxvm_machine_media_fdd"
     "connect.fdd" "vm_machine_fdd_")
     string(FIND "${fdc_source}" "${forbidden}" position)
     if(NOT position EQUAL -1)

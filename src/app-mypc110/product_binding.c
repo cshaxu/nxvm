@@ -9,25 +9,25 @@
 #error "MyPC110 build must select one fixed machine key."
 #endif
 
-static lib_status mypc110_prepare(const nxvm_machine_config *config,
-    const nxvm_machine_assets *assets, nxvm_machine_construction *out)
+static lib_status mypc110_prepare(const nxvm_machine_runtime_config *config,
+    const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_construction *out)
 {
     lib_u8 path[1024];
-    lib_u8 image[NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES];
-    nxvm_machine_assets selected;
+    lib_u8 image[NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES];
+    nxvm_machine_runtime_assets selected;
     lib_bool present = LIB_FALSE;
     lib_status status;
 
     if (config == LIB_NULL || assets == LIB_NULL || out == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    *out = (nxvm_machine_construction){0};
+    *out = (nxvm_machine_runtime_construction){0};
     status = nxvm_product_composition_ini_executable_path(mypc110_cmos_name,
         path, sizeof(path));
     if (status == LIB_STATUS_OK)
         status = mypc110_cmos_load((const char *)path, image, &present);
     if (status != LIB_STATUS_OK) return status;
     selected = *assets;
-    if (present) selected.cmos_seed = (nxvm_machine_asset_bytes){image, sizeof(image)};
+    if (present) selected.cmos_seed = (nxvm_machine_runtime_asset_bytes){image, sizeof(image)};
     status = mypc110_machine_construction_create(config, &selected, out);
     if (status == LIB_STATUS_OK && present && image[0x0du] == 0x80u) {
         lib_memory_copy(out->rtc_seed, image, sizeof(out->rtc_seed));
@@ -68,7 +68,7 @@ static lib_status mypc110_product_configure_extensions(void *context,
     return LIB_STATUS_OK;
 }
 
-static lib_status mypc110_save_configuration(void *context, nxvm_machine *machine)
+static lib_status mypc110_save_configuration(void *context, nxvm_machine_runtime_instance *machine)
 {
     mypc110_product_context *product = context;
     lib_u8 path[1024];
@@ -92,8 +92,8 @@ const nxvm_product_composition_machine_binding vm_app_machine = {
     /* The selected PC110 firmware performs long, intentional port-61 delay
      * loops during POST.  Reuse the existing non-pacing runner policy rather
      * than special-casing BIOS code; the user may still select standard. */
-    .initial_speed = NXVM_MACHINE_SPEED_TURBO,
-    .floppy_format = NXVM_MACHINE_FLOPPY_FORMAT_1440K,
+    .initial_speed = NXVM_MACHINE_RUNTIME_SPEED_TURBO,
+    .floppy_format = NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1440K,
     .bios_count = 1u,
     .firmware = &vm_app_firmware,
     .prepare = mypc110_prepare,

@@ -10,20 +10,20 @@
 
 lib_i32 main(void)
 {
-    nxvm_machine *session = LIB_NULL;
-    nxvm_test_guest_input_event event = { 0 };
+    nxvm_machine_runtime_instance *session = LIB_NULL;
+    nxvm_machine_test_runtime_support_guest_input_event event = { 0 };
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK) goto fail;
-    event.kind = NXVM_TEST_GUEST_INPUT_KEY;
+    event.kind = NXVM_MACHINE_TEST_RUNTIME_SUPPORT_GUEST_INPUT_KEY;
     event.data.key.scan_code = VM_HOST_CANCELLATION_F9_SCAN_CODE;
     event.data.key.virtual_key = VM_HOST_CANCELLATION_F9_VIRTUAL_KEY;
     event.data.key.pressed = LIB_TRUE;
-    if (vm_test_submit_host_input(session, &event) != LIB_STATUS_OK) goto fail;
-    if (nxvm_machine_destroy(session) != LIB_STATUS_OK) return 1;
+    if (nxvm_machine_test_runtime_support_submit_host_input(session, &event) != LIB_STATUS_OK) goto fail;
+    if (nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK) return 1;
     printf("HOST-CANCELLATION:OK\n");
     return 0;
 
 fail:
-    nxvm_machine_destroy(session);
+    nxvm_machine_runtime_destroy(session);
     return 1;
 }

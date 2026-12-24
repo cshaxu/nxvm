@@ -8,7 +8,7 @@
 extern const char mypc110_cmos_name[];
 
 lib_status mypc110_cmos_load(const char *path, lib_u8 *image, lib_bool *present);
-lib_status mypc110_cmos_save(const char *path, nxvm_machine *machine);
+lib_status mypc110_cmos_save(const char *path, nxvm_machine_runtime_instance *machine);
 lib_status mypc110_cmos_save_image(const char *path, const lib_u8 *image);
 
 #endif

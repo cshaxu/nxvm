@@ -5,9 +5,9 @@
 #include "nxvm-machine/runtime/machine_interface.h"
 
 static inline lib_status vm_test_machine_create_from_assets(
-    const nxvm_machine_config *config, const nxvm_machine_assets *assets, nxvm_machine **out_machine)
+    const nxvm_machine_runtime_config *config, const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_instance **out_machine)
 {
-    nxvm_machine_construction construction;
+    nxvm_machine_runtime_construction construction;
     lib_status status;
 
     if (out_machine == LIB_NULL)
@@ -15,7 +15,7 @@ static inline lib_status vm_test_machine_create_from_assets(
     *out_machine = LIB_NULL;
     status = vm_profile_machine_plan_create_default(config, assets, &construction);
     if (status != LIB_STATUS_OK) return status;
-    return nxvm_machine_create(config, &construction, out_machine);
+    return nxvm_machine_runtime_create(config, &construction, out_machine);
 }
 
 #endif

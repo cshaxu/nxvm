@@ -17,7 +17,7 @@ static lib_i32 configure(nxvm_board_config *out_configuration)
 
 lib_i32 main(void)
 {
-    if (test_nxvm_dma_deadline_assert("ibm-5170-model-339", configure)) return 1;
+    if (nxvm_machine_test_runtime_support_dma_deadline_assert("ibm-5170-model-339", configure)) return 1;
     lib_c_printf("IBM-5170-DMA-DEADLINE:OK\n");
     return 0;
 }

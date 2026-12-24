@@ -155,7 +155,7 @@ endforeach()
 if(EXISTS "${PROJECT_SOURCE_DIR}/src/app-nxvm/config.c" OR
         EXISTS "${PROJECT_SOURCE_DIR}/src/app-nxvm/profiles/machine_factory.c" OR
         EXISTS "${PROJECT_SOURCE_DIR}/src/app-nxvm/profiles/machine_factory_interface.h" OR
-        factory_text MATCHES "nxvm_machine_create|vm_machine_runtime_config|vm_app_read_(information|speed)")
+        factory_text MATCHES "nxvm_machine_runtime_create|vm_machine_runtime_config|vm_app_read_(information|speed)")
     message(FATAL_ERROR "App retains shared factory/Product adaptation")
 endif()
 

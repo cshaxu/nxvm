@@ -46,8 +46,8 @@ static lib_bool sessions_are_isolated(x86_core_machine *first, x86_core_machine 
 
 lib_i32 main(void)
 {
-    nxvm_machine *first = LIB_NULL;
-    nxvm_machine *second = LIB_NULL;
+    nxvm_machine_runtime_instance *first = LIB_NULL;
+    nxvm_machine_runtime_instance *second = LIB_NULL;
     lib_i32 failed = 0;
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &first) != LIB_STATUS_OK ||
@@ -56,15 +56,15 @@ lib_i32 main(void)
         second == LIB_NULL) failed = 1;
 
     if (!failed) {
-        const test_nxvm_session_view first_view = test_nxvm_session_observe(first);
-        const test_nxvm_session_view second_view = test_nxvm_session_observe(second);
-        failed = !test_nxvm_session_distinct_dma(first, second);
+        const nxvm_machine_test_runtime_support_session_view first_view = nxvm_machine_test_runtime_support_session_observe(first);
+        const nxvm_machine_test_runtime_support_session_view second_view = nxvm_machine_test_runtime_support_session_observe(second);
+        failed = !nxvm_machine_test_runtime_support_session_distinct_dma(first, second);
         failed = failed || !sessions_are_isolated(
             first_view.core, second_view.core, first_view.board, second_view.board);
     }
 
-    failed |= nxvm_machine_destroy(second) != LIB_STATUS_OK;
-    nxvm_machine_destroy(first);
+    failed |= nxvm_machine_runtime_destroy(second) != LIB_STATUS_OK;
+    nxvm_machine_runtime_destroy(first);
 
     if (failed) return 1;
     lib_c_printf("TWO-SESSION-ISOLATION:OK\n");

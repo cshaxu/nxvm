@@ -29,7 +29,7 @@ static const lib_u8 vm_cga_graphics_program[] = {
 
 lib_i32 main(void)
 {
-    const nxvm_machine_config config = {
+    const nxvm_machine_runtime_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_8086,
         .fpu_profile = X86_FPU_PROFILE_NONE,
         .bios_count = 1u
@@ -45,9 +45,9 @@ lib_i32 main(void)
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     x86_video_snapshot snapshot;
-    nxvm_machine *session = LIB_NULL;
-    nxvm_machine_construction construction;
-    nxvm_machine_assets assets;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
+    nxvm_machine_runtime_construction construction;
+    nxvm_machine_runtime_assets assets;
     lib_u8 rom[NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES];
     lib_u32 instruction;
     lib_i32 passed = 0;
@@ -58,10 +58,10 @@ lib_i32 main(void)
     construction.topology.display.cga_memory = &x86_video_cga_aperture;
     construction.topology.display.ega_present = LIB_FALSE;
     construction.topology.display.vertical_irq = 0u;
-    if (nxvm_machine_create(&config, &construction, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || x86_core_machine_apply_entry_plan(test_nxvm_session_observe(session).core,
+    if (nxvm_machine_runtime_create(&config, &construction, &session) != LIB_STATUS_OK ||
+        session == LIB_NULL || x86_core_machine_apply_entry_plan(nxvm_machine_test_runtime_support_session_observe(session).core,
             &plan) != LIB_STATUS_OK) goto done;
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     for (instruction = 0u; instruction < VM_CGA_GRAPHICS_BOOT_BUDGET;
          ++instruction) {
         if (x86_core_machine_run(view.core, budget, &result) !=
@@ -84,7 +84,7 @@ lib_i32 main(void)
     }
 
 done:
-    passed = nxvm_machine_destroy(session) == LIB_STATUS_OK && passed;
+    passed = nxvm_machine_runtime_destroy(session) == LIB_STATUS_OK && passed;
     if (!passed) return 1;
     printf("CGA:SYSTEM:OK\n");
     return 0;

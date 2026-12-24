@@ -35,9 +35,9 @@ static lib_i32 vm_hdc_complete_command(nxvm_board_state *board)
     return 1;
 }
 
-static lib_i32 vm_hdc_program_chs(nxvm_machine *session)
+static lib_i32 vm_hdc_program_chs(nxvm_machine_runtime_instance *session)
 {
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     return vm_hdc_write(view.core, HDC_SECTOR_COUNT_PORT, 1u) &&
         vm_hdc_write(view.core, HDC_SECTOR_NUMBER_PORT, 1u) &&
         vm_hdc_write(view.core, HDC_CYLINDER_LOW_PORT, 0u) &&
@@ -45,10 +45,10 @@ static lib_i32 vm_hdc_program_chs(nxvm_machine *session)
         vm_hdc_write(view.core, HDC_DRIVE_HEAD_PORT, 0u);
 }
 
-static lib_i32 vm_hdc_program_lba(nxvm_machine *session, lib_u32 lba,
+static lib_i32 vm_hdc_program_lba(nxvm_machine_runtime_instance *session, lib_u32 lba,
     lib_u8 sector_count)
 {
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     return vm_hdc_write(view.core, HDC_SECTOR_COUNT_PORT,
             sector_count) &&
         vm_hdc_write(view.core, HDC_SECTOR_NUMBER_PORT,
@@ -111,12 +111,12 @@ static lib_i32 vm_hdc_profile_contract_is_valid(void)
         hdc->bus.task_file.lba28_supported;
 }
 
-static lib_i32 vm_hdc_progress_probe(nxvm_machine *session)
+static lib_i32 vm_hdc_progress_probe(nxvm_machine_runtime_instance *session)
 {
     lib_u32 value;
     lib_u16 word;
 
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     if (!vm_hdc_program_lba(session, 0u, 2u) ||
         !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0x20u) ||
         test_board_hdc_observe(view.board).phase != X86_HDC_PHASE_PENDING_COMMAND ||
@@ -151,9 +151,9 @@ static lib_i32 vm_hdc_progress_probe(nxvm_machine *session)
 
 lib_i32 main(void)
 {
-    nxvm_machine_config config = {0};
-    nxvm_machine *session = LIB_NULL;
-    nxvm_machine *no_media = LIB_NULL;
+    nxvm_machine_runtime_config config = {0};
+    nxvm_machine_runtime_instance *session = LIB_NULL;
+    nxvm_machine_runtime_instance *no_media = LIB_NULL;
     nxvm_board_media_info media_info = {0};
     nxvm_board_media_result media_result = {0};
     lib_u32 value;
@@ -164,11 +164,11 @@ lib_i32 main(void)
     config.create_hdd_cylinders = 2u;
     if (!vm_hdc_profile_contract_is_valid() ||
         vm_test_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || test_nxvm_session_observe(session).core == LIB_NULL) goto fail;
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
-    invalid_lba = (lib_u32)test_nxvm_session_disk_info(session).geometry.cylinders * test_nxvm_session_disk_info(session).geometry.heads *
-        test_nxvm_session_disk_info(session).geometry.sectors_per_track;
-    if (test_nxvm_session_query_disk(session,
+        session == LIB_NULL || nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL) goto fail;
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
+    invalid_lba = (lib_u32)nxvm_machine_test_runtime_support_session_disk_info(session).geometry.cylinders * nxvm_machine_test_runtime_support_session_disk_info(session).geometry.heads *
+        nxvm_machine_test_runtime_support_session_disk_info(session).geometry.sectors_per_track;
+    if (nxvm_machine_test_runtime_support_session_query_disk(session,
             &media_info, &media_result) != LIB_STATUS_OK ||
         media_result != NXVM_BOARD_MEDIA_RESULT_OK || !media_info.present ||
         media_info.geometry.cylinders != 2u ||
@@ -270,20 +270,20 @@ lib_i32 main(void)
         failed = 1;
     }
     if (!failed && !vm_hdc_progress_probe(session)) failed = 1;
-    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     session = LIB_NULL;
 
     if (failed || vm_test_default_pc_at_session_create(LIB_NULL, &no_media) != LIB_STATUS_OK ||
         no_media == LIB_NULL || !vm_hdc_program_chs(no_media) ||
-        !vm_hdc_write(test_nxvm_session_observe(no_media).core, HDC_STATUS_COMMAND_PORT, 0x20u) ||
-        !vm_hdc_complete_command(test_nxvm_session_observe(no_media).board) ||
-        !vm_hdc_read(test_nxvm_session_observe(no_media).core, HDC_STATUS_COMMAND_PORT, &value) ||
+        !vm_hdc_write(nxvm_machine_test_runtime_support_session_observe(no_media).core, HDC_STATUS_COMMAND_PORT, 0x20u) ||
+        !vm_hdc_complete_command(nxvm_machine_test_runtime_support_session_observe(no_media).board) ||
+        !vm_hdc_read(nxvm_machine_test_runtime_support_session_observe(no_media).core, HDC_STATUS_COMMAND_PORT, &value) ||
         value != (X86_HDC_STATUS_DRDY | X86_HDC_STATUS_ERR) ||
-        !vm_hdc_read(test_nxvm_session_observe(no_media).core, HDC_ERROR_PORT, &value) ||
+        !vm_hdc_read(nxvm_machine_test_runtime_support_session_observe(no_media).core, HDC_ERROR_PORT, &value) ||
         value != X86_HDC_ERROR_ABORT) {
         failed = 1;
     }
-    failed |= nxvm_machine_destroy(no_media) != LIB_STATUS_OK;
+    failed |= nxvm_machine_runtime_destroy(no_media) != LIB_STATUS_OK;
     if (failed) return 1;
     printf("ATA-NIEN:VM-PORT:OK\n");
     printf("ATA-PIO-PROGRESS:PORT:OK lba=%04X irq=14\n",
@@ -291,7 +291,7 @@ lib_i32 main(void)
     return 0;
 
 fail:
-    nxvm_machine_destroy(session);
-    nxvm_machine_destroy(no_media);
+    nxvm_machine_runtime_destroy(session);
+    nxvm_machine_runtime_destroy(no_media);
     return 1;
 }

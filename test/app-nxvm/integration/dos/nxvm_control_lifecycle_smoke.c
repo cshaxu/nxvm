@@ -10,9 +10,9 @@
 
 static lib_bool wait_for_prompt(nxvm_product_test_setup_ini_session *session, lib_bool echo)
 {
-    nxvm_test_dos_text frame;
+    nxvm_machine_test_runtime_support_dos_text frame;
     for (lib_u32 elapsed = 0u; elapsed < 10000u; elapsed += 10u) {
-        if (test_nxvm_machine_capture_dos_text(session->session, &frame) == LIB_STATUS_OK) {
+        if (nxvm_machine_test_runtime_support_machine_capture_dos_text(session->session, &frame) == LIB_STATUS_OK) {
             for (lib_size index = 0u; index + 4u < 80u * 25u; ++index) {
                 if (frame.characters[index] == 'A' && frame.characters[index + 1u] == ':' &&
                     frame.characters[index + 2u] == '\\' && frame.characters[index + 3u] == '>' &&
@@ -45,8 +45,8 @@ static lib_bool verify_execution(nxvm_product_test_setup_ini_session *session)
         .fpu = X86_FPU_PROFILE_NONE, .service_rate = 8000000u,
         .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE
     };
-    nxvm_machine_information info;
-    if (nxvm_machine_get_information(session->session, &info) != LIB_STATUS_OK ||
+    nxvm_machine_runtime_information info;
+    if (nxvm_machine_runtime_get_information(session->session, &info) != LIB_STATUS_OK ||
         info.cpu_profile != service.cpu || info.configured_fpu != service.fpu ||
         info.host_service != (vm_app_machine.execution->service_rate != 0u) ||
         !rejects(&session->request, info.host_service ? LIB_NULL : &service))
@@ -60,7 +60,7 @@ static lib_bool verify_execution(nxvm_product_test_setup_ini_session *session)
         lib_size bytes = 1u;
         emulator_machine_driver driver;
 
-        if (nxvm_machine_describe_emulator_driver(session->session, &driver) != LIB_STATUS_OK ||
+        if (nxvm_machine_runtime_describe_emulator_driver(session->session, &driver) != LIB_STATUS_OK ||
             driver.execute_debug(driver.context, &trace, sizeof(trace),
                 &response, sizeof(response), &bytes) != LIB_STATUS_UNSUPPORTED || bytes != 0u)
             return LIB_FALSE;
@@ -103,7 +103,7 @@ int main(lib_i32 argc, char **argv)
     }
     {
         nxvm_test_guest_display_frame frame;
-        lib_status s = test_nxvm_machine_capture_presentation(ini_session.session, &frame);
+        lib_status s = nxvm_machine_test_runtime_support_machine_capture_presentation(ini_session.session, &frame);
         if (s == LIB_STATUS_OK && frame.kind == NXVM_TEST_GUEST_DISPLAY_KIND_TEXT &&
             frame.columns == 1u && frame.rows == 1u && frame.text_cell_height == 1u) {
             nxvm_product_test_setup_ini_session_close(&ini_session);

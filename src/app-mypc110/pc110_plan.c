@@ -87,7 +87,7 @@ static lib_status mypc110_machine_before_reset(void *opaque, nxvm_board_state *b
 }
 
 lib_status mypc110_machine_attach_product(void *context,
-    nxvm_machine_construction *construction)
+    nxvm_machine_runtime_construction *construction)
 {
     mypc110_machine_plan *plan;
     lib_status status;
@@ -452,18 +452,18 @@ static lib_bool mypc110_machine_handle_input(void *opaque, const kvm_types_input
     return LIB_TRUE;
 }
 
-lib_status mypc110_machine_construction_create(const nxvm_machine_config *config,
-    const nxvm_machine_assets *assets,
-    nxvm_machine_construction *out_construction)
+lib_status mypc110_machine_construction_create(const nxvm_machine_runtime_config *config,
+    const nxvm_machine_runtime_assets *assets,
+    nxvm_machine_runtime_construction *out_construction)
 {
     mypc110_machine_plan *plan;
-    nxvm_machine_construction candidate = {0};
-    nxvm_machine_profile_binding profile;
-    nxvm_machine_assets generic_assets;
+    nxvm_machine_runtime_construction candidate = {0};
+    nxvm_machine_runtime_profile_binding profile;
+    nxvm_machine_runtime_assets generic_assets;
     lib_status status;
 
     if (out_construction == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_construction = (nxvm_machine_construction){0};
+    *out_construction = (nxvm_machine_runtime_construction){0};
     if (config == LIB_NULL || assets == LIB_NULL || assets->bios[0u].data == LIB_NULL ||
         assets->bios[0u].bytes != MYPC110_FIRMWARE_BYTES ||
         assets->font.data == LIB_NULL || assets->font.bytes != MYPC110_FONT_ROM_BYTES ||
@@ -480,7 +480,7 @@ lib_status mypc110_machine_construction_create(const nxvm_machine_config *config
     lib_atomic_i32_initialize(&plan->audio.interrupt_failure, LIB_STATUS_OK);
     plan->pen_x = 128;
     plan->pen_y = 64;
-    profile = (nxvm_machine_profile_binding) {
+    profile = (nxvm_machine_runtime_profile_binding) {
         .context = plan, .configure = mypc110_machine_configure,
         .after_firmware = mypc110_machine_after_firmware,
         .before_reset = mypc110_machine_before_reset,
@@ -501,7 +501,7 @@ lib_status mypc110_machine_construction_create(const nxvm_machine_config *config
         status = x86_ct_vga_create(X86_CT_VGA_65535, &plan->display_controller);
     if (status == LIB_STATUS_OK) status = x86_rb5c396_create(&plan->pcic_controller);
     if (status == LIB_STATUS_OK) status = mypc110_uart_create(&plan->uart);
-    candidate = (nxvm_machine_construction) {
+    candidate = (nxvm_machine_runtime_construction) {
         .core_config = mypc110_machine_configuration,
         .topology = mypc110_machine_topology,
         .floppy_kind = NXVM_BOARD_FLOPPY_35_1440K,
@@ -527,7 +527,7 @@ lib_status mypc110_machine_construction_create(const nxvm_machine_config *config
     /* PC110's font slot is its 1 MiB Kanji ROM, not the optional generic
      * 8 KiB text generator.  The App-local font owner already consumed it. */
     generic_assets = *assets;
-    generic_assets.font = (nxvm_machine_asset_bytes) {LIB_NULL, 0u};
-    return nxvm_machine_construction_finish(&candidate, config, &generic_assets,
+    generic_assets.font = (nxvm_machine_runtime_asset_bytes) {LIB_NULL, 0u};
+    return nxvm_machine_runtime_construction_finish(&candidate, config, &generic_assets,
         status, out_construction);
 }

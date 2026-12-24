@@ -7,14 +7,14 @@
 lib_i32 main(lib_i32 argc, char **argv)
 {
     nxvm_product_test_setup_ini_session ini_session;
-    nxvm_machine_reset_vector vector;
-    nxvm_machine *session;
+    nxvm_machine_runtime_reset_vector vector;
+    nxvm_machine_runtime_instance *session;
 
     if (argc != 3 || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
     if (
-        nxvm_machine_get_reset_vector(session, &vector) != LIB_STATUS_OK ||
+        nxvm_machine_runtime_get_reset_vector(session, &vector) != LIB_STATUS_OK ||
         vector.cs != 0xf000u || vector.ip != 0xfff0u) {
         nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;

@@ -159,7 +159,7 @@ static lib_i32 vm_ega_dos_has_prompt(const x86_video_snapshot *snapshot)
     return 0;
 }
 
-static lib_i32 vm_ega_dos_run_until(nxvm_machine *session, lib_u32 limit,
+static lib_i32 vm_ega_dos_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
     lib_i32 want_graphics)
 {
     x86_core_machine_run_budget budget = { 128u, 0u };
@@ -167,7 +167,7 @@ static lib_i32 vm_ega_dos_run_until(nxvm_machine *session, lib_u32 limit,
     x86_video_snapshot snapshot;
     lib_u32 executed = 0u;
 
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     while (executed < limit) {
         lib_status capture_status;
 
@@ -179,7 +179,7 @@ static lib_i32 vm_ega_dos_run_until(nxvm_machine *session, lib_u32 limit,
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (test_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
+            if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) return 0;
         }
         if (capture_status == LIB_STATUS_OK && !want_graphics &&
@@ -205,7 +205,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         0x26u, 0x3eu, 0x5au };
 #endif
     nxvm_product_test_setup_ini_session ini_session;
-    nxvm_machine *session;
+    nxvm_machine_runtime_instance *session;
     lib_size index;
     lib_i32 passed = 0;
 
@@ -216,7 +216,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     session = ini_session.session;
     if (!vm_ega_dos_run_until(session, VM_EGA_DOS_BOOT_BUDGET, 0)) goto done;
     for (index = 0u; index < sizeof(command); ++index) {
-        if (test_nxvm_session_receive_key(session,
+        if (nxvm_machine_test_runtime_support_session_receive_key(session,
                 command[index]) != LIB_STATUS_OK) goto done;
     }
     passed = vm_ega_dos_run_until(session, VM_EGA_DOS_RUN_BUDGET, 1);

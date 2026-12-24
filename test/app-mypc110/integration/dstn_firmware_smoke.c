@@ -79,7 +79,7 @@ done:
 
 int main(void)
 {
-    const nxvm_machine_assets *dstn = &vm_app_firmware;
+    const nxvm_machine_runtime_assets *dstn = &vm_app_firmware;
     if (dstn->bios[0].data == LIB_NULL ||
         dstn->bios[0].bytes != MYPC110_FIRMWARE_BYTES ||
         dstn->font.data == LIB_NULL ||

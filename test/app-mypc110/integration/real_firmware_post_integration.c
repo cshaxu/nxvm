@@ -174,12 +174,12 @@ static void mypc110_post_diagnostic_print_ports(mypc110_post_diagnostic_trace *t
     lib_c_fflush(lib_c_stdout);
 }
 
-static lib_status mypc110_post_diagnostic_write_frame(nxvm_machine *machine,
+static lib_status mypc110_post_diagnostic_write_frame(nxvm_machine_runtime_instance *machine,
     const emulator_machine_driver *driver, const char *path)
 {
     kvm_types_window_frame_storage frame = {0};
     lib_bool produced = LIB_FALSE;
-    lib_status status = test_nxvm_session_copy_current(machine, driver,
+    lib_status status = nxvm_machine_test_runtime_support_session_copy_current(machine, driver,
         &frame, &produced);
     lib_c_printf("PC110:SETUP:frame status=%d produced=%u graphics=%u\n",
         status, produced, frame.frame.graphics != LIB_NULL);
@@ -554,7 +554,7 @@ static void mypc110_post_diagnostic_observe_boot(void *context,
 
 /* Exercise the initialized firmware's APM entry through guest INT 15h. The
  * temporary program and results live only in this disposable machine. */
-static lib_status mypc110_post_check_apm(nxvm_machine *machine)
+static lib_status mypc110_post_check_apm(nxvm_machine_runtime_instance *machine)
 {
     static const lib_u8 program[] = {
         0xb8u, 0x00u, 0x53u, 0x31u, 0xdbu, 0xcdu, 0x15u,
@@ -566,7 +566,7 @@ static lib_status mypc110_post_check_apm(nxvm_machine *machine)
         0x9cu, 0x8fu, 0x06u, 0x0cu, 0x21u, 0xa3u, 0x0eu, 0x21u,
         0x89u, 0x1eu, 0x10u, 0x21u, 0x89u, 0x0eu, 0x12u, 0x21u,
         0x89u, 0x16u, 0x14u, 0x21u, 0xebu, 0xfeu};
-    x86_core_machine *core = test_nxvm_session_observe(machine).core;
+    x86_core_machine *core = nxvm_machine_test_runtime_support_session_observe(machine).core;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
     const x86_core_cpu_debug_register_patch entry = {
@@ -599,7 +599,7 @@ static lib_status mypc110_post_check_apm(nxvm_machine *machine)
         executed += result.executed;
         if (status != LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_PAUSED) break;
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
-            status = test_nxvm_session_advance_wait(machine, &result, &advanced);
+            status = nxvm_machine_test_runtime_support_session_advance_wait(machine, &result, &advanced);
             if (status != LIB_STATUS_OK || !advanced) break;
         } else if (result.reason != X86_CORE_MACHINE_STOP_BUDGET) break;
     }
@@ -679,7 +679,7 @@ int main(int argc, char **argv)
          lib_text_compare(argv[1], "--ata-slave-boot") == 0);
     const lib_bool ata_checkpoint = ata_slave_checkpoint || setup_master_checkpoint || (argc == 3 &&
         lib_text_compare(argv[1], "--ata-boot") == 0);
-    const nxvm_machine_config config = {
+    const nxvm_machine_runtime_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80486SX,
         .fpu_profile = X86_FPU_PROFILE_NONE,
         .bios_count = 1u,
@@ -691,11 +691,11 @@ int main(int argc, char **argv)
         setup_checkpoint ? argv[2] : LIB_NULL;
     const char *setup_frame_path = setup_media_checkpoint ? argv[4] :
         setup_checkpoint && argc >= 4 ? argv[3] : LIB_NULL;
-    nxvm_machine_construction construction = {0};
-    nxvm_machine_assets selected_firmware = vm_app_firmware;
-    lib_u8 restored_cmos[NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES];
-    nxvm_machine *machine = LIB_NULL;
-    test_nxvm_session_view view = {0};
+    nxvm_machine_runtime_construction construction = {0};
+    nxvm_machine_runtime_assets selected_firmware = vm_app_firmware;
+    lib_u8 restored_cmos[NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES];
+    nxvm_machine_runtime_instance *machine = LIB_NULL;
+    nxvm_machine_test_runtime_support_session_view view = {0};
     x86_core_machine_run_result result = {0};
     x86_core_machine_observation observation = {0};
     x86_core_machine_observation reset_observation = {0};
@@ -798,7 +798,7 @@ int main(int argc, char **argv)
         status = mypc110_cmos_load(argv[2], restored_cmos, &present);
         if (status == LIB_STATUS_OK && !present) status = LIB_STATUS_INVALID_STATE;
         if (status == LIB_STATUS_OK) {
-            selected_firmware.cmos_seed = (nxvm_machine_asset_bytes){
+            selected_firmware.cmos_seed = (nxvm_machine_runtime_asset_bytes){
                 restored_cmos, sizeof(restored_cmos)};
             post_reset_trace.cmos_restore_check = LIB_TRUE;
             post_reset_trace.cmos_expected_checksum = (lib_u16)(
@@ -892,8 +892,8 @@ int main(int argc, char **argv)
         power_firmware->bios[0x33ffbu] = selected_firmware.bios[0u].data[0x33ffbu];
     }
     if (status == LIB_STATUS_OK)
-        status = nxvm_machine_create(&config, &construction, &machine);
-    if (status == LIB_STATUS_OK) view = test_nxvm_session_observe(machine);
+        status = nxvm_machine_runtime_create(&config, &construction, &machine);
+    if (status == LIB_STATUS_OK) view = nxvm_machine_test_runtime_support_session_observe(machine);
     if (status == LIB_STATUS_OK && cmos_origin_checkpoint)
         status = x86_core_machine_set_retirement_observation_provider(
             view.core,
@@ -901,7 +901,7 @@ int main(int argc, char **argv)
                 .callback = mypc110_post_diagnostic_observe_cmos,
                 .context = &post_reset_trace});
     if (status == LIB_STATUS_OK && power_checkpoint)
-        status = nxvm_machine_describe_emulator_driver(machine, &power_driver);
+        status = nxvm_machine_runtime_describe_emulator_driver(machine, &power_driver);
     if (status == LIB_STATUS_OK && cold_boot_checkpoint)
         status = x86_core_machine_debug_set_watchpoint(view.core,
             X86_CORE_CPU_DEBUG_WATCH_EXECUTE, 0xf52bdu);
@@ -926,7 +926,7 @@ int main(int argc, char **argv)
             0x000f6060u);
     }
     if (status == LIB_STATUS_OK) {
-        test_nxvm_session_start_executor(machine);
+        nxvm_machine_test_runtime_support_session_start_executor(machine);
     }
     if (boot_checkpoint && !setup_checkpoint && status == LIB_STATUS_OK)
         mypc110_post_diagnostic_boot_progress(view.core, executed);
@@ -1494,7 +1494,7 @@ int main(int argc, char **argv)
             /* A POST error's CLI/HLT is terminal for this diagnostic. */
             if (status != LIB_STATUS_OK ||
                 (cpu.eflags & X86_CORE_CPU_DEBUG_EFLAGS_IF) == 0u) break;
-            status = test_nxvm_session_advance_wait(machine, &result, &advanced);
+            status = nxvm_machine_test_runtime_support_session_advance_wait(machine, &result, &advanced);
             if (status != LIB_STATUS_OK || !advanced) break;
         } else if (result.reason != X86_CORE_MACHINE_STOP_BUDGET) {
             break;
@@ -1516,7 +1516,7 @@ int main(int argc, char **argv)
             cpu->gdtr.base + 0x48u, &before_pop_ds_descriptor,
             sizeof(before_pop_ds_descriptor));
     }
-    if (machine != LIB_NULL) test_nxvm_session_end_executor(machine);
+    if (machine != LIB_NULL) nxvm_machine_test_runtime_support_session_end_executor(machine);
     if (machine != LIB_NULL)
         (void)x86_core_machine_capture_observation(view.core, &observation);
     if (boot_checkpoint && machine != LIB_NULL) {
@@ -1785,7 +1785,7 @@ int main(int argc, char **argv)
         }
         kvm_types_window_frame_storage frame = {0};
         lib_bool produced = LIB_FALSE;
-        lib_status frame_status = test_nxvm_session_copy_current(machine, &power_driver,
+        lib_status frame_status = nxvm_machine_test_runtime_support_session_copy_current(machine, &power_driver,
             &frame, &produced);
         const kvm_types_text_frame *text = frame.frame.text;
         lib_c_printf("PC110:SETUP:postreset-text status=%d produced=%u columns=%u rows=%u\n",
@@ -1816,7 +1816,7 @@ int main(int argc, char **argv)
         status = mypc110_cmos_save(argv[4], machine);
         lib_c_printf("PC110:SETUP:cmos-save=%d\n", status);
     }
-    if (nxvm_machine_destroy(machine) != LIB_STATUS_OK) return 1;
+    if (nxvm_machine_runtime_destroy(machine) != LIB_STATUS_OK) return 1;
     if (cold_boot_checkpoint)
         return status == LIB_STATUS_OK && boot_handoff ? 0 : 1;
     if (cmos_origin_checkpoint)

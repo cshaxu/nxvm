@@ -37,7 +37,7 @@ endforeach()
 foreach(required
     "x86_debug_submit_line"
     "x86_debug_open"
-    "nxvm_machine_debug_execute")
+    "nxvm_machine_runtime_debug_execute")
     string(FIND "${composition_source}\n${product_source}\n${debug_source}" "${required}" debug_position)
     if(debug_position EQUAL -1)
         message(FATAL_ERROR "Console debugger callback lost required behavior: ${required}")

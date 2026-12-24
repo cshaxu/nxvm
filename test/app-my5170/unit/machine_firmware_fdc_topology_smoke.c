@@ -10,11 +10,11 @@
 
 lib_i32 main(void)
 {
-    const nxvm_machine_config config = {0};
+    const nxvm_machine_runtime_config config = {0};
     const nxvm_board_pc_at_descriptor *profile =
         vm_profile_ibm_5170_model_339_descriptor_get();
     const nxvm_board_at_route *route;
-    nxvm_machine *session = LIB_NULL;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_i32 failed = 1;
     if (profile == LIB_NULL ||
         profile->firmware_slot !=
@@ -23,7 +23,7 @@ lib_i32 main(void)
         vm_test_ibm_5170_session_create(&config, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) goto done;
 
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     route = nxvm_board_at_route_find(profile->routes, profile->route_count,
         NXVM_BOARD_AT_ROUTE_FDC_IRQ6_DMA2);
     if (route == LIB_NULL || route->irq != 6u ||
@@ -36,7 +36,7 @@ lib_i32 main(void)
     failed = composition.fdc.irq != route->irq ||
         composition.fdc.dma_channel != route->dma_channel;
 done:
-    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     if (failed) return 1;
     lib_c_printf("MODEL339-FIRMWARE-FDC-TOPOLOGY:OK\n");
     return 0;

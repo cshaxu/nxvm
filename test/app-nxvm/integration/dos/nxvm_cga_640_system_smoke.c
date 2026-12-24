@@ -47,7 +47,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     const x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     x86_video_snapshot snapshot;
-    nxvm_machine *session;
+    nxvm_machine_runtime_instance *session;
     lib_u8 mode = 0u;
     lib_u32 instruction;
     lib_i32 saw_cga = 0;
@@ -57,7 +57,7 @@ lib_i32 main(lib_i32 argc, char **argv)
             argv[1], argv[2], vm_cga254_boot_fixture, LIB_NULL,
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     for (instruction = 0u; instruction < VM_CGA254_BOOT_BUDGET; ++instruction) {
         lib_status capture_status;
 
@@ -68,7 +68,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (test_nxvm_session_advance_wait(session, &result, &advanced) !=
+            if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) !=
                     LIB_STATUS_OK || !advanced) goto done;
         }
         if (capture_status != LIB_STATUS_OK) continue;

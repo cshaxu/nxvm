@@ -18,25 +18,25 @@
 #define DOS_PROMPT_TIMEOUT_MILLISECONDS 20000u
 #define MEM_FAULT_TIMEOUT_MILLISECONDS 2000u
 
-static lib_i32 vm_dos_mem_fault_submit_key(nxvm_machine *session,
+static lib_i32 vm_dos_mem_fault_submit_key(nxvm_machine_runtime_instance *session,
     lib_u16 scan_code, lib_u16 virtual_key)
 {
-    nxvm_test_guest_input_event event = { 0 };
+    nxvm_machine_test_runtime_support_guest_input_event event = { 0 };
 
     if (session == LIB_NULL) return 0;
-    event.kind = NXVM_TEST_GUEST_INPUT_KEY;
+    event.kind = NXVM_MACHINE_TEST_RUNTIME_SUPPORT_GUEST_INPUT_KEY;
     event.data.key.scan_code = scan_code;
     event.data.key.virtual_key = virtual_key;
     event.data.key.pressed = LIB_TRUE;
-    return vm_test_submit_host_input(session, &event) == LIB_STATUS_OK;
+    return nxvm_machine_test_runtime_support_submit_host_input(session, &event) == LIB_STATUS_OK;
 }
 
-static lib_i32 vm_dos_mem_fault_has_prompt(const nxvm_machine *session)
+static lib_i32 vm_dos_mem_fault_has_prompt(const nxvm_machine_runtime_instance *session)
 {
-    nxvm_test_dos_text frame;
+    nxvm_machine_test_runtime_support_dos_text frame;
     lib_size cell;
 
-    if (test_nxvm_machine_capture_dos_text(session, &frame) != LIB_STATUS_OK) return 0;
+    if (nxvm_machine_test_runtime_support_machine_capture_dos_text(session, &frame) != LIB_STATUS_OK) return 0;
     for (cell = 0u; cell + 3u < TEXT_VIDEO_CELLS; ++cell) {
         if (isalpha(frame.characters[cell]) &&
             frame.characters[cell + 1u] == ':' &&
@@ -65,7 +65,7 @@ static void vm_dos_mem_fault_print(const x86_core_cpu_diagnostic *diagnostic)
 lib_i32 main(lib_i32 argc, char **argv)
 {
     nxvm_product_test_setup_ini_session ini_session;
-    nxvm_machine *session = LIB_NULL;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
     DWORD elapsed;
     DWORD result;
     const lib_u8 scan_codes[] = { 0x32u, 0x12u, 0x32u, 0x1cu };
@@ -94,11 +94,11 @@ lib_i32 main(lib_i32 argc, char **argv)
                 virtual_keys[index])) goto fail;
     }
     Sleep(MEM_FAULT_TIMEOUT_MILLISECONDS);
-    result = test_nxvm_session_running(session) ? WAIT_TIMEOUT :
+    result = nxvm_machine_test_runtime_support_session_running(session) ? WAIT_TIMEOUT :
         WAIT_OBJECT_0;
     stage = "FNINIT fault classification";
     if (result == WAIT_OBJECT_0) {
-        if (x86_core_machine_get_cpu_diagnostic(test_nxvm_session_observe(session).core, &diagnostic) !=
+        if (x86_core_machine_get_cpu_diagnostic(nxvm_machine_test_runtime_support_session_observe(session).core, &diagnostic) !=
             LIB_STATUS_OK) goto fail;
         if (diagnostic.first_fault.valid) {
             vm_dos_mem_fault_print(&diagnostic);
@@ -112,19 +112,19 @@ lib_i32 main(lib_i32 argc, char **argv)
     } else {
         printf("NXVM:DOS-MEM-NEXT:RUNNING\n");
     }
-    test_nxvm_session_stop(session);
+    nxvm_machine_test_runtime_support_session_stop(session);
     nxvm_product_test_setup_ini_session_close(&ini_session);
     printf("NXVM:DOS-MEM-FNINIT-PASSED:OK\n");
     return 0;
 
 fail:
     fprintf(stderr, "NXVM:DOS-MEM:FAIL stage=%s\n", stage);
-    if (session != LIB_NULL && !test_nxvm_session_running(session) &&
-        x86_core_machine_get_cpu_diagnostic(test_nxvm_session_observe(session).core, &diagnostic) ==
+    if (session != LIB_NULL && !nxvm_machine_test_runtime_support_session_running(session) &&
+        x86_core_machine_get_cpu_diagnostic(nxvm_machine_test_runtime_support_session_observe(session).core, &diagnostic) ==
             LIB_STATUS_OK && diagnostic.first_fault.valid) {
         vm_dos_mem_fault_print(&diagnostic);
     }
-    if (session != LIB_NULL) test_nxvm_session_stop(session);
+    if (session != LIB_NULL) nxvm_machine_test_runtime_support_session_stop(session);
     nxvm_product_test_setup_ini_session_close(&ini_session);
     return 1;
 }

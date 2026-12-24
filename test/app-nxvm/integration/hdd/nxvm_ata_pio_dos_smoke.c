@@ -288,7 +288,7 @@ static lib_i32 vm_ata253_has_prompt(const x86_video_snapshot *snapshot)
     return 0;
 }
 
-static lib_i32 vm_ata253_run_until(nxvm_machine *session, lib_u32 limit,
+static lib_i32 vm_ata253_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
     lib_u8 marker)
 {
     const x86_core_machine_run_budget budget = { 128u, 0u };
@@ -296,7 +296,7 @@ static lib_i32 vm_ata253_run_until(nxvm_machine *session, lib_u32 limit,
     x86_video_snapshot snapshot;
     lib_u32 executed = 0u;
 
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     while (executed < limit) {
         lib_status capture_status;
 
@@ -307,7 +307,7 @@ static lib_i32 vm_ata253_run_until(nxvm_machine *session, lib_u32 limit,
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (test_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
+            if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) return 0;
         }
         if (capture_status == LIB_STATUS_OK && (marker != 0u ? snapshot.kind == X86_VIDEO_KIND_TEXT &&
@@ -323,7 +323,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     static const lib_u8 command[] = { 0x1cu, 0x2cu, 0x1cu, 0x1eu, 0x2eu,
         0x26u, 0x5au };
     nxvm_product_test_setup_ini_session ini_session;
-    nxvm_machine *session = LIB_NULL;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_size index;
     lib_i32 passed = 0;
 
@@ -335,7 +335,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (session == LIB_NULL ||
         !vm_ata253_run_until(session, VM_ATA253_BOOT_BUDGET, 0u)) goto done;
     for (index = 0u; index < sizeof(command); ++index) {
-        if (test_nxvm_session_receive_key(session,
+        if (nxvm_machine_test_runtime_support_session_receive_key(session,
                 command[index]) != LIB_STATUS_OK) goto done;
     }
     passed = vm_ata253_run_until(session, VM_ATA253_RUN_BUDGET, 'O');

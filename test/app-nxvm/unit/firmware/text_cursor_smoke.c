@@ -44,9 +44,9 @@ static lib_bool default_firmware_text_bda(x86_core_machine *core)
         bda[0] == 24u && bda[1] == 16u && bda[2] == 0u;
 }
 
-static lib_bool default_firmware_initializes_text_cursor(nxvm_machine *machine)
+static lib_bool default_firmware_initializes_text_cursor(nxvm_machine_runtime_instance *machine)
 {
-    const test_nxvm_session_view machine_view = test_nxvm_session_observe(machine);
+    const nxvm_machine_test_runtime_support_session_view machine_view = nxvm_machine_test_runtime_support_session_observe(machine);
     for (lib_u32 instruction = 0u; instruction < 100000u; ++instruction) {
         x86_core_machine_run_result run = {0};
         x86_video_snapshot snapshot;
@@ -102,7 +102,7 @@ static lib_bool default_firmware_raster_runs(x86_core_machine *core, lib_u8 mode
     return active && retrace && outside_retrace;
 }
 
-static lib_bool default_firmware_initializes_video_modes(nxvm_machine *machine)
+static lib_bool default_firmware_initializes_video_modes(nxvm_machine_runtime_instance *machine)
 {
     static const struct {
         lib_u8 mode;
@@ -129,7 +129,7 @@ static lib_bool default_firmware_initializes_video_modes(nxvm_machine *machine)
             [X86_CORE_CPU_DEBUG_EBX] = 0x1357u, [X86_CORE_CPU_DEBUG_ECX] = 0x2468u,
             [X86_CORE_CPU_DEBUG_EDX] = 0x369cu}
     };
-    const test_nxvm_session_view machine_view = test_nxvm_session_observe(machine);
+    const nxvm_machine_test_runtime_support_session_view machine_view = nxvm_machine_test_runtime_support_session_observe(machine);
     x86_core_machine *core = machine_view.core;
 
     for (lib_size index = 0u; index < sizeof(modes) / sizeof(modes[0]); ++index) {
@@ -220,16 +220,16 @@ static lib_bool default_firmware_initializes_video_modes(nxvm_machine *machine)
 
 lib_i32 main(void)
 {
-    nxvm_machine_config config = {.bios_count = 1u};
-    nxvm_machine *machine = LIB_NULL;
+    nxvm_machine_runtime_config config = {.bios_count = 1u};
+    nxvm_machine_runtime_instance *machine = LIB_NULL;
     lib_bool passed;
 
     if (vm_test_machine_create_from_assets(&config, &vm_app_firmware, &machine) != LIB_STATUS_OK ||
         machine == LIB_NULL) {
-        nxvm_machine_destroy(machine);
+        nxvm_machine_runtime_destroy(machine);
         return 1;
     }
     passed = default_firmware_initializes_text_cursor(machine) &&
         default_firmware_initializes_video_modes(machine);
-    return nxvm_machine_destroy(machine) != LIB_STATUS_OK || !passed;
+    return nxvm_machine_runtime_destroy(machine) != LIB_STATUS_OK || !passed;
 }

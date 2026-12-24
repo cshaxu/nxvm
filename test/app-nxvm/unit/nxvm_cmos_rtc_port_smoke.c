@@ -38,15 +38,15 @@ static void initialize_pic(x86_core_machine *core)
 
 static lib_i32 default_at_cmos_seed_is_loaded(void)
 {
-    lib_u8 seed[NXVM_MACHINE_CMOS_SEED_BYTES] = {0};
-    nxvm_machine_config config = {0};
-    nxvm_machine_assets assets;
-    nxvm_machine *session = LIB_NULL;
+    lib_u8 seed[NXVM_MACHINE_RUNTIME_CMOS_SEED_BYTES] = {0};
+    nxvm_machine_runtime_config config = {0};
+    nxvm_machine_runtime_assets assets;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_u16 checksum = 0u;
     lib_size index;
     lib_i32 failed = 0;
 
-    for (index = 0x0eu; index < NXVM_MACHINE_CMOS_SEED_BYTES; ++index) {
+    for (index = 0x0eu; index < NXVM_MACHINE_RUNTIME_CMOS_SEED_BYTES; ++index) {
         seed[index] = (lib_u8)(0xa5u ^ index);
     }
     /* A session seed owns the whole board-NVRAM image, not just vendor bytes.
@@ -59,32 +59,32 @@ static lib_i32 default_at_cmos_seed_is_loaded(void)
     vm_test_default_pc_at_assets(&assets,
         (lib_u8[NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES]) {0});
     /* The helper's ROM array must outlive composition only; session copies it. */
-    assets.cmos_seed = (nxvm_machine_asset_bytes) { seed, sizeof(seed) };
+    assets.cmos_seed = (nxvm_machine_runtime_asset_bytes) { seed, sizeof(seed) };
     config.bios_count = 1u;
     failed |= vm_test_machine_create_from_assets(&config, &assets, &session) != LIB_STATUS_OK ||
         session == LIB_NULL;
     if (!failed) {
-        x86_core_machine *core = test_nxvm_session_observe(session).core;
+        x86_core_machine *core = nxvm_machine_test_runtime_support_session_observe(session).core;
 
-        for (index = 0x0eu; index < NXVM_MACHINE_CMOS_SEED_BYTES; ++index) {
+        for (index = 0x0eu; index < NXVM_MACHINE_RUNTIME_CMOS_SEED_BYTES; ++index) {
             failed |= cmos_read(core, (lib_u8)index) != seed[index];
         }
     }
-    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
 
 lib_i32 main(void)
 {
-    nxvm_machine *session = LIB_NULL;
+    nxvm_machine_runtime_instance *session = LIB_NULL;
     x86_core_machine *core;
     lib_i32 failed = 0;
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) return 1;
-    const test_nxvm_session_view view = test_nxvm_session_observe(session);
+    const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     core = view.core;
-    if (!test_nxvm_session_active(session)) failed = 1;
+    if (!nxvm_machine_test_runtime_support_session_active(session)) failed = 1;
     initialize_pic(core);
 
     if (cmos_read(core, X86_RTC_REG_D) != X86_RTC_REG_D_VRT) failed |= 0x0001;
@@ -149,7 +149,7 @@ lib_i32 main(void)
     if (failed) {
         test_board_cmos_report_failure(view.board, failed);
     }
-    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     if (failed) return 1;
     puts("CMOS-RTC-PORT:OK");
     return 0;
