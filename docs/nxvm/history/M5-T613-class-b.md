@@ -333,3 +333,44 @@ consumer updates followed by verified owner releases.
    helper. Require full path on Adapter. Updated five manifests.
 
 S8 Small complete. S9 covers boards and firmware.
+
+## S9 Board and firmware audit
+
+Started at 54551447e2. Four Windows Small rounds, each reviewed by
+owner and pushed with verified release candidates and remote checks.
+
+1. No guest loop or timing change intended. Compared generated VBE ROM
+   bytes by SHA-256 before and after. Both profiles are 8192 bytes with
+   zero byte sum modulo 256. RunOS digest
+   461e322856fdda9fe1bb4583bb25fcc6d8d5fb9138abfb4cc4ad2021d5e2d43d,
+   both fixture widths c2c2f897613c4928c695656da72e0a1d0a9dd650335e33300eb534ad802a770d.
+2. Board-only branch estimate unchanged at 2260 for 441 production
+   functions in 68 files, peak 39 in deadline observation. Retain clock
+   and device arbitration order. Before the topology merge, 223 test
+   files went from 1424 functions to 1423 and 14715 points to 14714,
+   peak 244 in a scenario driver. No test assertions removed.
+3. Separate base, AT, XT and firmware owners. Keep opaque core declarations
+   and external substitutes by file. The generator emits the VBE owner name.
+4. One AUX read implementation serves two targets. Further review found
+   nine topology entries outside board support. Merged their two used
+   probes into board support and removed two uncalled helpers. Two fewer
+   files, one fewer object target and 31 net lines removed in that round.
+5. Matched private I/O APIC tags, embedded parity access, timing defines,
+   included drivers and board client calls. Kept the 8088 override and
+   original 8086 defaults. Updated CMake positive and negative patterns.
+6. VBE boot, both timing runner builds, AT keyboard fixture and both
+   topology tests passed. Failures 979b5fde and 90a4c7cf exposed tag and
+   parity mismatches. 4951eb37, b7600491 and 02e126f8 exposed timing
+   and included test clients. Fixed the port rejection name collision
+   found in the focused board build. Integration deferred to S18.
+7. Small receipts and times excluding subsequent Git operations
+   - P1–P6 run-50c2ce8e-81df-4cc3-b471-6017ae2d36e7 107.083 s
+   - P7–P15 run-ddc7507e-ff63-4f2a-b69e-2b8c35449887 189.595 s
+   - P16–P23 run-589246d5-97a9-416a-a893-05ec135d54cc 148.466 s
+   - P24–P29 run-6a349f60-aca8-48c8-89bc-42b7377c7e49 97.652 s
+8. Enforced board and VBE paths, checked the static assertion false
+   positive and subsequent unowned declaration. Exact repeated macro
+   bindings remain file-local. Only chips remain in the Hardware
+   inventories (1780 source and 343 test). Frozen upstream pairs unchanged.
+
+S9 Small complete. S10 covers chips and dependent declarations.
