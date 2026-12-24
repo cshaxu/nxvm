@@ -134,11 +134,11 @@ Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T
 
 ## M2 implementation
 
-[T32](../history/M2-T32-svga.md) active after T31.
+[T32](../history/M2-T32-svga.md) closed after T31.
 The ordered [M2 roadmap](../design/ROADMAP.md#m2--vista-and-windows-7)
-continues with Vista installation after this prerequisite.
+continues with Vista installation.
 
-[Shared SVGA device and VBE BIOS](../proposals/m2-shared-svga.md) — move the reusable adapter and option ROM to x86-nxvm, prove standalone use and preserve RunOS and historical guests. See the [S sequence](../proposals/m2-shared-svga.md#candidate-s-sequence).
+[SVGA delivery](../history/M2-T32-svga.md) and [proposal](../history/M2-T32-svga-proposal.md).
 
 ## Later work
 

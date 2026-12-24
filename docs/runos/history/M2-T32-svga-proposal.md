@@ -1,6 +1,6 @@
 # Shared SVGA device and VBE BIOS
 
-M2 T32 after [T31 optical](m2-optical.md), before Vista Setup.
+M2 T32 after [T31 optical](../proposals/m2-optical.md), before Vista Setup.
 [Queue](../states/QUEUE.md#m2-implementation) owns order. Reconcile the T31 exit tree against the audited 5c94fbb593
 baseline before implementation. Target Windows x64 WHP with 32-bit x86
 guests. Retain the shared host ABI matrix and PAE coverage.

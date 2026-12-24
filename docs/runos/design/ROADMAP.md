@@ -102,7 +102,7 @@ Plan separate T deliveries in dependency order, allocating IDs at admission.
 
 T31 brings host CD/DVD discovery, media changes and optical boot forward from M4.
 
-1. [Shared SVGA device and VBE BIOS](../proposals/m2-shared-svga.md) after T31. Prove independent x86-nxvm device and firmware targets and preserve M1 guests before Vista Setup.
+1. [Shared SVGA device and VBE BIOS](../history/M2-T32-svga.md) closed as T32 after T31. Preserve independent x86-nxvm device and firmware targets and preserve M1 guests before Vista Setup.
 2. Vista SP2 installation, inbox first desktop, boot and recovery.
 3. Windows 7 SP1 installation, inbox first desktop, boot and recovery.
 4. NT6 WDDM display driver and display lifecycle on both guests. Verify mode changes, DWM transitions, fallback and reset. Preserve the [offline Setup gates](../etc/display-firmware.md#vista-and-windows-7).

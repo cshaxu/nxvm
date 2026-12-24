@@ -73,3 +73,7 @@ documentation scope does not change or requalify the T5 executable.
 [M1 T29 milestone acceptance](M1-T29-acceptance.md) closes M1.
 
 [M2 T30 window close](M2-T30-close.md) and [proposal](M2-T30-close-proposal.md).
+
+[M2 T31 optical](M2-T31-optical.md).
+
+[M2 T32 SVGA](M2-T32-svga.md) and [proposal](M2-T32-svga-proposal.md).
