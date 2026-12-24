@@ -303,11 +303,21 @@ static lib_bool x86_core_whp_operand_op(WHV_REGISTER_VALUE *v, const x86_core_ba
     const lib_bool exchange_add = d->extended && (op & 0xfeu) == 0xc0u;
     const lib_u8 width = (d->extended && !exchange_add) || (op & 1u) ? d->wide : 1u;
     const x86_core_base_cpu_decode_ea ea = d->operand.ea;
-    lib_u32 offset = x86_core_base_cpu_decode_offset(ea, x86_core_whp_component(v, ea.base), x86_core_whp_component(v, ea.index),
-        x86_core_whp_literal(code + d->displacement_at, ea.displacement), d->address);
-    /* These instructions share register and ordinary RAM sources. A
-     * speculative memory read must not acknowledge a device. */
-    if (!d->extended && (op == 0x8eu || op == 0x8cu)) {
+    lib_u32 offset = 0u;
+    if (memory)
+        offset = x86_core_base_cpu_decode_offset(ea, x86_core_whp_component(v, ea.base), x86_core_whp_component(v, ea.index),
+            x86_core_whp_literal(code + d->displacement_at, ea.displacement), d->address);
+    if (!d->extended && (op & 0xfcu) == 0x88u) {
+        const lib_bool load = (op & 2u) != 0u;
+        if (!memory) {
+            x86_core_whp_scalar_write(v, load ? field : rm, width, x86_core_whp_read_reg(v, load ? rm : field, width));
+            return LIB_TRUE;
+        }
+        out->write = !load;
+        out->reg = field;
+        if (!load) out->value = x86_core_whp_read_reg(v, field, width);
+        out->bytes = width;
+    } else if (!d->extended && (op == 0x8eu || op == 0x8cu)) {
         /* Conventional real data segments only. SS also inhibits IRQs. */
         if ((field != 0u && field != 3u) || (v[X86_CORE_WHP_CR0].Reg32 & 1u)) return LIB_FALSE;
         const lib_u8 index = field ? X86_CORE_WHP_DS : X86_CORE_WHP_ES;
@@ -333,8 +343,7 @@ static lib_bool x86_core_whp_operand_op(WHV_REGISTER_VALUE *v, const x86_core_ba
     } else if (!d->extended && op == 0xffu && field == 4u) {
         out->action = X86_CORE_WHP_OPERAND_BRANCH;
         out->bytes = width;
-    }
-    if (memory && d->extended && op == 0xafu) {
+    } else if (memory && d->extended && op == 0xafu) {
         out->action = X86_CORE_WHP_OPERAND_IMUL;
         out->bytes = width;
         out->reg = field;
@@ -403,10 +412,6 @@ static lib_bool x86_core_whp_operand_op(WHV_REGISTER_VALUE *v, const x86_core_ba
     } else if ((op & 0xfeu) == 0xc6u && field == 0u) {
         out->value = imm;
         out->write = LIB_TRUE;
-    } else if ((op & 0xfcu) == 0x88u) {
-        out->write = !(op & 2u);
-        out->reg = field;
-        if (out->write) out->value = x86_core_whp_read_reg(v, field, width);
     } else return !memory && x86_core_whp_reg_op(v, op, field, rm, width, imm);
     out->bytes = width;
     if (memory) return x86_core_whp_linear(v, d->segment, ea.base == 4u || ea.base == 5u,
@@ -414,7 +419,6 @@ static lib_bool x86_core_whp_operand_op(WHV_REGISTER_VALUE *v, const x86_core_ba
     if (out->action != X86_CORE_WHP_OPERAND_MOV)
         out->value = x86_core_whp_scalar_modify(v, out, x86_core_whp_read_reg(v, rm, width));
     if (out->write) x86_core_whp_scalar_write(v, rm, width, out->value);
-    else if (out->action == X86_CORE_WHP_OPERAND_MOV) x86_core_whp_scalar_write(v, field, width, x86_core_whp_read_reg(v, rm, width));
     *out = (x86_core_whp_operand){0};
     return LIB_TRUE;
 }
@@ -615,7 +619,7 @@ lib_bool x86_core_whp_scalar_step(x86_core_whp_store *s, const lib_u8 *code,
     }
     if (d->repeat && (d->extended || !((op >= 0x6cu && op <= 0x6fu) ||
             (op >= 0xa4u && op <= 0xafu && (op & 0xfeu) != 0xa8u)))) return LIB_FALSE;
-    const lib_u32 imm = x86_core_whp_literal(code + d->immediate_at, d->immediate);
+    const lib_u32 imm = d->immediate ? x86_core_whp_literal(code + d->immediate_at, d->immediate) : 0u;
     v[X86_CORE_WHP_IP].Reg32 += d->length;
     if (d->has_modrm) return x86_core_whp_operand_op(v, d, code, imm, out);
     if (d->extended && (op & 0xf0u) != 0x80u) return x86_core_whp_extended_reg(v, d, imm);
