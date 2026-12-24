@@ -8,7 +8,7 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-static lib_i32 nxvm_test_xt_ppi_keyboard_path(void)
+static lib_i32 nxvm_hardware_test_board_base_xt_ppi_keyboard_path(void)
 {
     const nxvm_hardware_board_base_config configuration = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -103,8 +103,8 @@ static lib_i32 nxvm_test_xt_ppi_keyboard_path(void)
     failed |= !failed && nxvm_hardware_board_xt_ppi_keyboard_receive_device_byte(
         board->xt_ppi_keyboard, 0x1eu) !=
         LIB_STATUS_OK;
-    failed |= !failed && test_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_TRUE);
-    failed |= !failed && test_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_TRUE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_TRUE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_TRUE);
     failed |= !failed && x86_core_machine_bus_read(machine, 0x0060u, &value) !=
         LIB_STATUS_OK;
     failed |= !failed && value != 0x1eu;
@@ -116,21 +116,21 @@ static lib_i32 nxvm_test_xt_ppi_keyboard_path(void)
     /* An input PB latch cannot acknowledge the external shift register. */
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0063u, 0x9bu) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0061u, 0xc0u) != LIB_STATUS_OK;
-    failed |= !failed && test_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_TRUE);
-    failed |= !failed && test_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_TRUE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_TRUE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_TRUE);
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0063u, 0x99u) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0061u, 0x40u) != LIB_STATUS_OK;
     failed |= !failed && (x86_core_machine_bus_read(machine, 0x0060u, &value) != LIB_STATUS_OK || value != 0x1eu);
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0061u, 0xc0u) !=
         LIB_STATUS_OK;
-    failed |= !failed && test_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE);
-    failed |= !failed && test_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_FALSE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_FALSE);
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0061u, 0x40u) !=
         LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_board_xt_ppi_keyboard_receive_device_byte(
         board->xt_ppi_keyboard, 0x9eu) !=
         LIB_STATUS_OK;
-    failed |= !failed && test_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_TRUE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_TRUE);
     failed |= !failed && x86_core_machine_bus_read(machine, 0x0060u, &value) !=
         LIB_STATUS_OK;
     failed |= !failed && value != 0x9eu;
@@ -140,7 +140,7 @@ static lib_i32 nxvm_test_xt_ppi_keyboard_path(void)
     return failed;
 }
 
-static lib_i32 nxvm_test_xt_ppi_does_not_change_at_8042(void)
+static lib_i32 nxvm_hardware_test_board_base_xt_ppi_does_not_change_at_8042(void)
 {
     const nxvm_hardware_board_base_config configuration = {
         .memory_bytes = (2u * 1024u * 1024u)
@@ -164,7 +164,7 @@ static lib_i32 nxvm_test_xt_ppi_does_not_change_at_8042(void)
     return failed;
 }
 
-static lib_i32 nxvm_test_xt_ppi_parity_nmi_path(void)
+static lib_i32 nxvm_hardware_test_board_base_xt_ppi_parity_nmi_path(void)
 {
     const nxvm_hardware_board_base_config configuration = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -189,15 +189,15 @@ static lib_i32 nxvm_test_xt_ppi_parity_nmi_path(void)
         LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_board_base_set_xt_ppi_fault_input(board,
         NXVM_HARDWARE_BOARD_XT_PPI_FAULT_RAM_PARITY, LIB_TRUE) != LIB_STATUS_OK;
-    failed |= !failed && test_nxvm_machine_fixture_nmi_prepare(machine);
+    failed |= !failed && nxvm_hardware_test_board_base_machine_fixture_nmi_prepare(machine);
     failed |= !failed && x86_core_machine_bus_read(machine, 0x0062u, &value) !=
         LIB_STATUS_OK;
     failed |= !failed && value != 0x80u;
-    failed |= !failed && test_nxvm_machine_fixture_nmi_execute(machine, LIB_FALSE);
+    failed |= !failed && nxvm_hardware_test_board_base_machine_fixture_nmi_execute(machine, LIB_FALSE);
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0061u, 0x20u) !=
         LIB_STATUS_OK;
-    failed |= !failed && test_xt_ppi_expect_nmi(board->xt_ppi_keyboard, LIB_TRUE);
-    failed |= !failed && test_nxvm_machine_fixture_nmi_execute(machine, LIB_TRUE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_nmi(board->xt_ppi_keyboard, LIB_TRUE);
+    failed |= !failed && nxvm_hardware_test_board_base_machine_fixture_nmi_execute(machine, LIB_TRUE);
     failed |= !failed && x86_core_machine_reset(machine) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0063u, 0x99u) !=
         LIB_STATUS_OK;
@@ -206,15 +206,15 @@ static lib_i32 nxvm_test_xt_ppi_parity_nmi_path(void)
     failed |= !failed && x86_core_machine_set_nmi_mask(machine, LIB_TRUE) != LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_board_base_set_xt_ppi_fault_input(board,
         NXVM_HARDWARE_BOARD_XT_PPI_FAULT_IO_CHECK, LIB_TRUE) != LIB_STATUS_OK;
-    failed |= !failed && test_nxvm_machine_fixture_nmi_prepare(machine);
+    failed |= !failed && nxvm_hardware_test_board_base_machine_fixture_nmi_prepare(machine);
     failed |= !failed && x86_core_machine_bus_read(machine, 0x0062u, &value) !=
         LIB_STATUS_OK;
     failed |= !failed && value != 0x40u;
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0061u, 0x10u) !=
         LIB_STATUS_OK;
-    failed |= !failed && test_nxvm_machine_fixture_nmi_execute(machine, LIB_FALSE);
+    failed |= !failed && nxvm_hardware_test_board_base_machine_fixture_nmi_execute(machine, LIB_FALSE);
     failed |= !failed && x86_core_machine_set_nmi_mask(machine, LIB_FALSE) != LIB_STATUS_OK;
-    failed |= !failed && test_nxvm_machine_fixture_nmi_execute(machine, LIB_TRUE);
+    failed |= !failed && nxvm_hardware_test_board_base_machine_fixture_nmi_execute(machine, LIB_TRUE);
     failed |= !failed && x86_core_machine_reset(machine) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0063u, 0x99u) !=
         LIB_STATUS_OK;
@@ -227,7 +227,7 @@ static lib_i32 nxvm_test_xt_ppi_parity_nmi_path(void)
 
 /* Exact BAT/repeat/serial boundaries drive the real keyboard input. The
  * separate deadline case below verifies Machine-to-Board clock delivery. */
-static lib_i32 nxvm_test_xt_keyboard_reset_bat_path(void)
+static lib_i32 nxvm_hardware_test_board_base_xt_keyboard_reset_bat_path(void)
 {
     const nxvm_hardware_board_base_config configuration = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -256,7 +256,7 @@ static lib_i32 nxvm_test_xt_keyboard_reset_bat_path(void)
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0061u, 0x40u) !=
         LIB_STATUS_OK;
     if (!failed) x86_xt_keyboard_advance(board->xt_keyboard, 300300u);
-    failed |= !failed && test_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE);
     failed |= !failed && x86_core_machine_reset(machine) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_bus_write(machine, 0x0063u, 0x99u) !=
         LIB_STATUS_OK;
@@ -267,14 +267,14 @@ static lib_i32 nxvm_test_xt_keyboard_reset_bat_path(void)
         &time_observation) != LIB_STATUS_OK;
     failed |= !failed && !time_observation.next_deadline_valid;
     if (!failed) x86_xt_keyboard_advance(board->xt_keyboard, 300000u);
-    failed |= !failed && test_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE);
     failed |= !failed && x86_core_machine_capture_time_observation(machine,
         &time_observation) != LIB_STATUS_OK;
     failed |= !failed && (!time_observation.next_deadline_valid ||
         time_observation.next_deadline_tick != time_observation.elapsed_ticks + 60u);
     if (!failed) x86_xt_keyboard_advance(board->xt_keyboard, 300u);
-    failed |= !failed && test_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_TRUE);
-    failed |= !failed && test_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_TRUE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_TRUE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_TRUE);
     failed |= !failed && x86_core_machine_bus_read(machine, 0x0060u, &value) !=
         LIB_STATUS_OK;
     failed |= !failed && value != 0xaau;
@@ -307,7 +307,7 @@ static lib_i32 nxvm_test_xt_keyboard_reset_bat_path(void)
     return failed;
 }
 
-static lib_i32 nxvm_test_xt_keyboard_repeat_path(void)
+static lib_i32 nxvm_hardware_test_board_base_xt_keyboard_repeat_path(void)
 {
     const nxvm_hardware_board_base_config configuration = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -329,7 +329,7 @@ static lib_i32 nxvm_test_xt_keyboard_repeat_path(void)
     failed |= !failed && x86_core_machine_bus_write(machine, 0x61u, 0x40u) != LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_board_base_keyboard_receive_native_byte(board, 0x1eu) != LIB_STATUS_OK;
     if (!failed) x86_xt_keyboard_advance(board->xt_keyboard, 260u);
-    failed |= !failed && test_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_TRUE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_TRUE);
     failed |= !failed && (x86_core_machine_bus_read(machine, 0x60u, &value) != LIB_STATUS_OK || value != 0x1eu);
     failed |= !failed && x86_core_machine_bus_write(machine, 0x61u, 0xc0u) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_bus_write(machine, 0x61u, 0x40u) != LIB_STATUS_OK;
@@ -338,15 +338,15 @@ static lib_i32 nxvm_test_xt_keyboard_repeat_path(void)
     failed |= !failed && (!observation.next_deadline_valid ||
         observation.next_deadline_tick != observation.elapsed_ticks + 499740u);
     if (!failed) x86_xt_keyboard_advance(board->xt_keyboard, 499739u);
-    failed |= !failed && test_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE);
-    failed |= !failed && test_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_FALSE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_FALSE);
     if (!failed) x86_xt_keyboard_advance(board->xt_keyboard, 1u);
-    failed |= !failed && test_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE);
     failed |= !failed && x86_core_machine_capture_time_observation(machine, &observation) != LIB_STATUS_OK;
     failed |= !failed && (!observation.next_deadline_valid ||
         observation.next_deadline_tick != observation.elapsed_ticks + 60u);
     if (!failed) x86_xt_keyboard_advance(board->xt_keyboard, 260u);
-    failed |= !failed && test_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_TRUE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_TRUE);
     failed |= !failed && (x86_core_machine_bus_read(machine, 0x60u, &value) != LIB_STATUS_OK || value != 0x1eu);
     failed |= !failed && x86_core_machine_bus_write(machine, 0x61u, 0xc0u) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_bus_write(machine, 0x61u, 0x40u) != LIB_STATUS_OK;
@@ -356,13 +356,13 @@ static lib_i32 nxvm_test_xt_keyboard_repeat_path(void)
     failed |= !failed && x86_core_machine_bus_write(machine, 0x61u, 0xc0u) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_bus_write(machine, 0x61u, 0x40u) != LIB_STATUS_OK;
     if (!failed) x86_xt_keyboard_advance(board->xt_keyboard, 100000u);
-    failed |= !failed && test_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE);
-    failed |= !failed && test_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_FALSE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE);
+    failed |= !failed && nxvm_hardware_test_board_xt_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_FALSE);
     x86_core_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 nxvm_test_xt_keyboard_refused_completion(lib_bool bat,
+static lib_i32 nxvm_hardware_test_board_base_xt_keyboard_refused_completion(lib_bool bat,
     lib_bool reset_pending, lib_bool mode_release)
 {
     const nxvm_hardware_board_base_config configuration = {
@@ -432,28 +432,28 @@ static lib_i32 nxvm_test_xt_keyboard_refused_completion(lib_bool bat,
     return failed;
 }
 
-typedef struct xt_teardown_observation {
+typedef struct nxvm_hardware_test_board_base_xt_teardown_observation {
     lib_bool pit_stopped;
     lib_bool speaker_after_pit;
     lib_u32 speaker_calls;
-} xt_teardown_observation;
+} nxvm_hardware_test_board_base_xt_teardown_observation;
 
-static void xt_teardown_pit_output(void *owner, lib_u8 asserted)
+static void nxvm_hardware_test_board_base_xt_teardown_pit_output(void *owner, lib_u8 asserted)
 {
-    xt_teardown_observation *observation = owner;
+    nxvm_hardware_test_board_base_xt_teardown_observation *observation = owner;
     if (!asserted) observation->pit_stopped = LIB_TRUE;
 }
 
-static void xt_teardown_speaker(void *owner, lib_u8 gate, lib_u8 data)
+static void nxvm_hardware_test_board_base_xt_teardown_speaker(void *owner, lib_u8 gate, lib_u8 data)
 {
-    xt_teardown_observation *observation = owner;
+    nxvm_hardware_test_board_base_xt_teardown_observation *observation = owner;
     (void)gate;
     (void)data;
     ++observation->speaker_calls;
     if (observation->pit_stopped) observation->speaker_after_pit = LIB_TRUE;
 }
 
-static lib_i32 nxvm_test_xt_teardown_order(void)
+static lib_i32 nxvm_hardware_test_board_base_xt_teardown_order(void)
 {
     const nxvm_hardware_board_base_config configuration = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -463,7 +463,7 @@ static lib_i32 nxvm_test_xt_teardown_order(void)
     };
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
-    xt_teardown_observation observation = {0};
+    nxvm_hardware_test_board_base_xt_teardown_observation observation = {0};
     lib_u32 before;
     lib_i32 failed = nxvm_hardware_board_base_create(&configuration, &machine, &board) != LIB_STATUS_OK;
 
@@ -473,9 +473,9 @@ static lib_i32 nxvm_test_xt_teardown_order(void)
     failed |= x86_pit_write_register(board->shared_pit, 2u, 2u) != LIB_STATUS_OK;
     failed |= x86_pit_write_register(board->shared_pit, 2u, 0u) != LIB_STATUS_OK;
     failed |= !x86_pit_get_output(board->shared_pit, 2u);
-    x86_pit_set_output(board->shared_pit, 2u, xt_teardown_pit_output, &observation);
+    x86_pit_set_output(board->shared_pit, 2u, nxvm_hardware_test_board_base_xt_teardown_pit_output, &observation);
     nxvm_hardware_board_xt_ppi_keyboard_bind_speaker(board->xt_ppi_keyboard,
-        xt_teardown_speaker, &observation);
+        nxvm_hardware_test_board_base_xt_teardown_speaker, &observation);
     before = observation.speaker_calls;
     x86_core_machine_destroy(machine);
     failed |= observation.speaker_calls != before + 1u ||
@@ -483,7 +483,7 @@ static lib_i32 nxvm_test_xt_teardown_order(void)
     return failed;
 }
 
-static lib_i32 nxvm_test_xt_keyboard_deadline_path(void)
+static lib_i32 nxvm_hardware_test_board_base_xt_keyboard_deadline_path(void)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -510,13 +510,13 @@ static lib_i32 nxvm_test_xt_keyboard_deadline_path(void)
         failed = x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
             !time.next_deadline_valid || time.next_deadline_tick <= time.elapsed_ticks ||
             time.next_deadline_tick > 260u ||
-            test_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE) ||
+            nxvm_hardware_test_board_xt_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_FALSE) ||
             x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
             !advanced || x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK;
     }
     if (!failed) failed = time.elapsed_ticks != 260u ||
-        test_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_TRUE) ||
-        test_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_TRUE) ||
+        nxvm_hardware_test_board_xt_xt_ppi_expect_byte_ready(board->xt_ppi_keyboard, LIB_TRUE) ||
+        nxvm_hardware_test_board_xt_xt_ppi_expect_irq1(board->xt_ppi_keyboard, LIB_TRUE) ||
         x86_core_machine_bus_read(machine, 0x60u, &value) != LIB_STATUS_OK || value != 0x1eu;
     x86_core_machine_destroy(machine);
     return failed;
@@ -524,18 +524,18 @@ static lib_i32 nxvm_test_xt_keyboard_deadline_path(void)
 
 int main(void)
 {
-    if (nxvm_test_xt_teardown_order() || nxvm_test_xt_ppi_keyboard_path() ||
-        nxvm_test_xt_ppi_does_not_change_at_8042() ||
-        nxvm_test_xt_ppi_parity_nmi_path() ||
-        nxvm_test_xt_keyboard_deadline_path() ||
-        nxvm_test_xt_keyboard_reset_bat_path() ||
-        nxvm_test_xt_keyboard_repeat_path() ||
-        nxvm_test_xt_keyboard_refused_completion(LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
-        nxvm_test_xt_keyboard_refused_completion(LIB_TRUE, LIB_FALSE, LIB_FALSE) ||
-        nxvm_test_xt_keyboard_refused_completion(LIB_FALSE, LIB_TRUE, LIB_FALSE) ||
-        nxvm_test_xt_keyboard_refused_completion(LIB_TRUE, LIB_TRUE, LIB_FALSE) ||
-        nxvm_test_xt_keyboard_refused_completion(LIB_FALSE, LIB_FALSE, LIB_TRUE) ||
-        nxvm_test_xt_keyboard_refused_completion(LIB_TRUE, LIB_FALSE, LIB_TRUE)) return 1;
+    if (nxvm_hardware_test_board_base_xt_teardown_order() || nxvm_hardware_test_board_base_xt_ppi_keyboard_path() ||
+        nxvm_hardware_test_board_base_xt_ppi_does_not_change_at_8042() ||
+        nxvm_hardware_test_board_base_xt_ppi_parity_nmi_path() ||
+        nxvm_hardware_test_board_base_xt_keyboard_deadline_path() ||
+        nxvm_hardware_test_board_base_xt_keyboard_reset_bat_path() ||
+        nxvm_hardware_test_board_base_xt_keyboard_repeat_path() ||
+        nxvm_hardware_test_board_base_xt_keyboard_refused_completion(LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
+        nxvm_hardware_test_board_base_xt_keyboard_refused_completion(LIB_TRUE, LIB_FALSE, LIB_FALSE) ||
+        nxvm_hardware_test_board_base_xt_keyboard_refused_completion(LIB_FALSE, LIB_TRUE, LIB_FALSE) ||
+        nxvm_hardware_test_board_base_xt_keyboard_refused_completion(LIB_TRUE, LIB_TRUE, LIB_FALSE) ||
+        nxvm_hardware_test_board_base_xt_keyboard_refused_completion(LIB_FALSE, LIB_FALSE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_xt_keyboard_refused_completion(LIB_TRUE, LIB_FALSE, LIB_TRUE)) return 1;
     lib_c_printf("XT-PPI-KEYBOARD:OK\n");
     lib_c_printf("XT-IRQ1-RESET:OK\n");
     lib_c_printf("NO-8042-ALIAS:OK\n");

@@ -1,10 +1,10 @@
 #include "lib/types/test_interface.h"
-#ifndef TEST_NXVM_MACHINE_BUS_FIXTURE_H
-#define TEST_NXVM_MACHINE_BUS_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_BUS_FIXTURE_INTERFACE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_BUS_FIXTURE_INTERFACE_H
 #include "x86-core-base/machine/port_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 
-static inline lib_status test_nxvm_machine_fixture_probe_read(void *owner,
+static inline lib_status nxvm_hardware_test_board_base_composition_machine_fixture_probe_read(void *owner,
     lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
     (void)owner;
@@ -14,7 +14,7 @@ static inline lib_status test_nxvm_machine_fixture_probe_read(void *owner,
     return LIB_STATUS_UNSUPPORTED;
 }
 
-static inline lib_status test_nxvm_machine_fixture_probe_write(void *owner,
+static inline lib_status nxvm_hardware_test_board_base_composition_machine_fixture_probe_write(void *owner,
     lib_u16 port, lib_u8 access_bytes, lib_u32 value)
 {
     (void)access_bytes;
@@ -26,14 +26,14 @@ static inline lib_status test_nxvm_machine_fixture_probe_write(void *owner,
 
 /* Construction-only conflict probe, not an I/O operation or private lookup.
  * An unused endpoint is revoked before its local token leaves scope. */
-static inline lib_i32 test_nxvm_machine_fixture_expect_port(x86_core_machine *machine,
+static inline lib_i32 nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(x86_core_machine *machine,
     lib_u16 port, lib_bool write, lib_bool present)
 {
     lib_u8 owner = 0u;
     const x86_core_machine_port_route probe = {
         .address = port,
-        .read = write ? LIB_NULL : test_nxvm_machine_fixture_probe_read,
-        .write = write ? test_nxvm_machine_fixture_probe_write : LIB_NULL,
+        .read = write ? LIB_NULL : nxvm_hardware_test_board_base_composition_machine_fixture_probe_read,
+        .write = write ? nxvm_hardware_test_board_base_composition_machine_fixture_probe_write : LIB_NULL,
         .owner = &owner
     };
 
@@ -45,7 +45,7 @@ static inline lib_i32 test_nxvm_machine_fixture_expect_port(x86_core_machine *ma
     return failed;
 }
 
-static inline lib_u32 test_nxvm_machine_fixture_read_bus(
+static inline lib_u32 nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(
     x86_core_machine *machine, lib_u16 address)
 {
     lib_u32 value = 0u;
@@ -55,13 +55,13 @@ static inline lib_u32 test_nxvm_machine_fixture_read_bus(
     return value;
 }
 
-static inline lib_u8 test_nxvm_machine_fixture_read_port(
+static inline lib_u8 nxvm_hardware_test_board_base_composition_machine_fixture_read_port(
     x86_core_machine *machine, lib_u16 address)
 {
-    return (lib_u8)test_nxvm_machine_fixture_read_bus(machine, address);
+    return (lib_u8)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(machine, address);
 }
 
-static inline void test_nxvm_machine_fixture_write_port(
+static inline void nxvm_hardware_test_board_base_composition_machine_fixture_write_port(
     x86_core_machine *machine, lib_u16 address, lib_u32 value)
 {
     if (x86_core_machine_bus_write(machine, address, value) != LIB_STATUS_OK)

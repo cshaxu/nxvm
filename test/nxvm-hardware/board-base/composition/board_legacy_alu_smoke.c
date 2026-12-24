@@ -1,13 +1,13 @@
 #include "lib/types/file_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
-static lib_u16 legacy_alu_real_flags_known_mask(
+static lib_u16 nxvm_hardware_test_board_base_composition_legacy_alu_real_flags_known_mask(
     x86_core_cpu_profile profile)
 {
     return profile < X86_CORE_CPU_PROFILE_80286 ? 0x0fd5u : 0x7fd5u;
 }
 
-static lib_i32 legacy_alu_divide_error_delivery(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_legacy_alu_divide_error_delivery(void)
 {
     static const x86_core_cpu_profile profiles[] = {
         X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186
@@ -30,7 +30,7 @@ static lib_i32 legacy_alu_divide_error_delivery(void)
         x86_core_cpu_diagnostic diagnostic = {0};
         x86_core_machine_run_result result = {0};
         lib_u16 frame[3] = {0};
-        lib_u16 known = legacy_alu_real_flags_known_mask(profiles[index]);
+        lib_u16 known = nxvm_hardware_test_board_base_composition_legacy_alu_real_flags_known_mask(profiles[index]);
         lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) !=
                 LIB_STATUS_OK ||
             x86_core_machine_freeze_execution_providers(machine) !=
@@ -100,7 +100,7 @@ static lib_i32 legacy_alu_divide_error_delivery(void)
 
 int main(void)
 {
-    if (!legacy_alu_divide_error_delivery()) return 1;
+    if (!nxvm_hardware_test_board_base_composition_legacy_alu_divide_error_delivery()) return 1;
     lib_c_printf("LEGACY-ALU-DIVIDE-BOARD:OK\n");
     return 0;
 }

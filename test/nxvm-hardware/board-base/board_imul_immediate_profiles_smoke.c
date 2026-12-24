@@ -8,7 +8,7 @@
 #include "nxvm-hardware/board-base/pic_bus_interface.h"
 #include "support/instruction_fixture.h"
 
-static void imul_seed_patch(x86_core_cpu_debug_register_patch *patch)
+static void nxvm_hardware_test_board_base_imul_seed_patch(x86_core_cpu_debug_register_patch *patch)
 {
     patch->mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX) |
         X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ECX) |
@@ -31,7 +31,7 @@ static void imul_seed_patch(x86_core_cpu_debug_register_patch *patch)
         X86_CORE_CPU_DEBUG_EFLAGS_IF | X86_CORE_CPU_DEBUG_EFLAGS_DF | X86_CORE_CPU_DEBUG_EFLAGS_CF;
 }
 
-static lib_i32 imul_nonparticipants_same(
+static lib_i32 nxvm_hardware_test_board_base_imul_nonparticipants_same(
     const x86_core_cpu_debug_cpu_snapshot *before,
     const x86_core_cpu_debug_cpu_snapshot *after)
 {
@@ -41,7 +41,7 @@ static lib_i32 imul_nonparticipants_same(
         before->edi == after->edi;
 }
 
-static lib_i32 imul_protected_source_limits(void)
+static lib_i32 nxvm_hardware_test_board_base_imul_protected_source_limits(void)
 {
     static const lib_u8 ds_code[] = {
         0x69u, 0x06u, 0x10u, 0u, 0xfeu, 0xffu
@@ -50,32 +50,32 @@ static lib_i32 imul_protected_source_limits(void)
     x86_core_machine_run_result result = {0};
     x86_core_cpu_debug_cpu_snapshot before = {0}, after = {0};
     x86_core_cpu_debug_register_patch patch = {0};
-    lib_i32 failed = !test_cpu_board_limit_prepare(&machine, ds_code,
+    lib_i32 failed = !nxvm_hardware_test_board_base_cpu_board_limit_prepare(&machine, ds_code,
         sizeof(ds_code), LIB_TRUE, LIB_TRUE);
 
     if (!failed) {
-        imul_seed_patch(&patch);
+        nxvm_hardware_test_board_base_imul_seed_patch(&patch);
         failed = x86_core_machine_debug_patch_registers(machine, &patch) !=
                 LIB_STATUS_OK ||
             x86_core_machine_debug_capture_cpu_snapshot(machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &before) !=
                 LIB_STATUS_OK ||
-            !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(machine,
+            !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(machine,
                 (x86_core_machine_run_budget){1u, 0u}, &result), &result) ||
             x86_core_machine_debug_capture_cpu_snapshot(machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &after) !=
                 LIB_STATUS_OK ||
             after.eip != 0u ||
             after.eax != before.eax ||
-            !imul_nonparticipants_same(&before, &after) ||
+            !nxvm_hardware_test_board_base_imul_nonparticipants_same(&before, &after) ||
             after.eflags != before.eflags ||
-            !test_board_instruction_segments_same(&before, &after);
+            !nxvm_hardware_test_board_base_support_instruction_segments_same(&before, &after);
     }
     x86_core_machine_destroy(machine);
     return !failed;
 }
 
-static lib_i32 imul_irq_no_shadow(void)
+static lib_i32 nxvm_hardware_test_board_base_imul_irq_no_shadow(void)
 {
     static const lib_u8 register_code[] = {
         0x69u, 0xc1u, 0xfeu, 0xffu, 0x90u
@@ -109,7 +109,7 @@ static lib_i32 imul_irq_no_shadow(void)
             x86_core_machine_reset(machine) != LIB_STATUS_OK;
 
         if (!failed) {
-            imul_seed_patch(&patch);
+            nxvm_hardware_test_board_base_imul_seed_patch(&patch);
             patch.mask |= X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
                 X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
                 X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
@@ -134,8 +134,8 @@ static lib_i32 imul_irq_no_shadow(void)
                     &source, sizeof(source)) != LIB_STATUS_OK;
         }
         if (!failed) {
-            test_pic_program_vector(board->shared_pic_master, 0x20u);
-            test_pic_bind_source(&source_irq,
+            nxvm_hardware_test_board_base_pic_program_vector(board->shared_pic_master, 0x20u);
+            nxvm_hardware_test_board_base_pic_bind_source(&source_irq,
                 board->shared_pic_master, board->shared_pic_slave, 0u);
             nxvm_hardware_board_base_pic_irq_source_assert(source_irq);
             failed = x86_core_machine_run(machine,
@@ -154,7 +154,7 @@ static lib_i32 imul_irq_no_shadow(void)
                 after.ecx != before.ecx || after.edx != before.edx ||
                 after.ebx != before.ebx || after.ebp != before.ebp ||
                 after.esi != before.esi || after.edi != before.edi ||
-                !test_board_instruction_segments_same(&before, &after) ||
+                !nxvm_hardware_test_board_base_support_instruction_segments_same(&before, &after) ||
                 frame_ip != instruction_bytes ||
                 (frame_flags & ~(X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_OF |
                     X86_CORE_CPU_DEBUG_EFLAGS_SF | X86_CORE_CPU_DEBUG_EFLAGS_ZF | X86_CORE_CPU_DEBUG_EFLAGS_AF |
@@ -164,8 +164,8 @@ static lib_i32 imul_irq_no_shadow(void)
                     X86_CORE_CPU_DEBUG_EFLAGS_PF | 0xfffc802au)) | 0x02u) ||
                 (((frame_flags) & (X86_CORE_CPU_DEBUG_EFLAGS_CF)) != 0u) ||
                 (((frame_flags) & (X86_CORE_CPU_DEBUG_EFLAGS_OF)) != 0u) ||
-                !(((test_pic_read(board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) ||
-                (((test_pic_read(board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u);
+                !(((nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u) ||
+                (((nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u))) != 0u);
             nxvm_hardware_board_base_pic_irq_source_deassert(source_irq);
         }
         x86_core_machine_destroy(machine);
@@ -176,11 +176,11 @@ static lib_i32 imul_irq_no_shadow(void)
 
 lib_i32 main(void)
 {
-    if (!imul_protected_source_limits()) {
+    if (!nxvm_hardware_test_board_base_imul_protected_source_limits()) {
         lib_c_fprintf(lib_c_stderr, "IMUL protected source limit failed\n");
         return 1;
     }
-    if (!imul_irq_no_shadow()) {
+    if (!nxvm_hardware_test_board_base_imul_irq_no_shadow()) {
         lib_c_fprintf(lib_c_stderr, "IMUL IRQ/no-shadow failed\n");
         return 1;
     }

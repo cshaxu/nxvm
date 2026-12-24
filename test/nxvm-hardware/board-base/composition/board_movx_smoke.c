@@ -4,26 +4,26 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "../board_board_fixture_interface.h"
 
-#define MOVX_SOURCE_MEMORY 0x5000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_MOVX_SOURCE_MEMORY 0x5000u
 
-typedef struct movx_provider {
+typedef struct nxvm_hardware_test_board_base_composition_movx_provider {
     lib_u32 reads;
     lib_u8 value[2];
     lib_status read_status;
-} movx_provider;
+} nxvm_hardware_test_board_base_composition_movx_provider;
 
-typedef struct movx_machine {
+typedef struct nxvm_hardware_test_board_base_composition_movx_machine {
     x86_core_machine *machine;
-} movx_machine;
+} nxvm_hardware_test_board_base_composition_movx_machine;
 
-static lib_status movx_read(void *owner, lib_u32 physical,
+static lib_status nxvm_hardware_test_board_base_composition_movx_read(void *owner, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
-    movx_provider *provider = (movx_provider *)owner;
+    nxvm_hardware_test_board_base_composition_movx_provider *provider = (nxvm_hardware_test_board_base_composition_movx_provider *)owner;
 
     /* The no-handler fixture rejects the IVT read, not private CPU state. */
     if (physical == 0x18u) return LIB_STATUS_IO_ERROR;
-    if (provider == LIB_NULL || physical != MOVX_SOURCE_MEMORY ||
+    if (provider == LIB_NULL || physical != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_MOVX_SOURCE_MEMORY ||
         (bytes != 1u && bytes != 2u)) return LIB_STATUS_INVALID_ARGUMENT;
     if (!observe_only) ++provider->reads;
     if (provider->read_status != LIB_STATUS_OK) return provider->read_status;
@@ -31,7 +31,7 @@ static lib_status movx_read(void *owner, lib_u32 physical,
     return LIB_STATUS_OK;
 }
 
-static lib_status movx_write(void *owner, lib_u32 physical,
+static lib_status nxvm_hardware_test_board_base_composition_movx_write(void *owner, lib_u32 physical,
     lib_uptr source, lib_uptr bytes)
 {
     (void)owner;
@@ -41,21 +41,21 @@ static lib_status movx_write(void *owner, lib_u32 physical,
     return LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status movx_query(void *owner, lib_u32 physical,
+static lib_status nxvm_hardware_test_board_base_composition_movx_query(void *owner, lib_u32 physical,
     lib_uptr bytes, x86_core_machine_memory_access access)
 {
     (void)owner;
     if (physical >= 0x18u && physical < 0x1cu &&
         bytes <= 0x1cu - physical && access == X86_CORE_MACHINE_MEMORY_ACCESS_READ)
         return LIB_STATUS_OK;
-    return physical == MOVX_SOURCE_MEMORY && (bytes == 1u || bytes == 2u) &&
+    return physical == NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_MOVX_SOURCE_MEMORY && (bytes == 1u || bytes == 2u) &&
         (access == X86_CORE_MACHINE_MEMORY_ACCESS_READ ||
          access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) ? LIB_STATUS_OK :
         LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_i32 movx_prepare(x86_core_cpu_profile profile,
-    movx_provider *provider, movx_machine *state)
+static lib_i32 nxvm_hardware_test_board_base_composition_movx_prepare(x86_core_cpu_profile profile,
+    nxvm_hardware_test_board_base_composition_movx_provider *provider, nxvm_hardware_test_board_base_composition_movx_machine *state)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -63,10 +63,10 @@ static lib_i32 movx_prepare(x86_core_cpu_profile profile,
         .fpu_profile = X86_FPU_PROFILE_NONE
     };
     const x86_core_machine_memory_device_route routes[] = {
-        {.physical_start = MOVX_SOURCE_MEMORY, .bytes = 2u,
-            .callbacks = {movx_read, movx_write, movx_query}, .failure = LIB_NULL},
+        {.physical_start = NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_MOVX_SOURCE_MEMORY, .bytes = 2u,
+            .callbacks = {nxvm_hardware_test_board_base_composition_movx_read, nxvm_hardware_test_board_base_composition_movx_write, nxvm_hardware_test_board_base_composition_movx_query}, .failure = LIB_NULL},
         {.physical_start = 0x18u, .bytes = 4u,
-            .callbacks = {movx_read, movx_write, movx_query}, .failure = LIB_NULL}
+            .callbacks = {nxvm_hardware_test_board_base_composition_movx_read, nxvm_hardware_test_board_base_composition_movx_write, nxvm_hardware_test_board_base_composition_movx_query}, .failure = LIB_NULL}
     };
 
     const x86_core_cpu_debug_register_patch entry = {
@@ -93,7 +93,7 @@ static lib_i32 movx_prepare(x86_core_cpu_profile profile,
     return 1;
 }
 
-static lib_i32 movx_run(movx_machine *state, const lib_u8 *code,
+static lib_i32 nxvm_hardware_test_board_base_composition_movx_run(nxvm_hardware_test_board_base_composition_movx_machine *state, const lib_u8 *code,
     lib_size code_size, x86_core_cpu_debug_cpu_snapshot *out_cpu,
     x86_core_cpu_diagnostic *out_diagnostic)
 {
@@ -115,7 +115,7 @@ static lib_i32 movx_run(movx_machine *state, const lib_u8 *code,
         X86_CORE_CPU_SNAPSHOT_CURRENT, out_cpu) == LIB_STATUS_OK;
 }
 
-static lib_i32 movx_prepare_protected_limit(movx_machine *state)
+static lib_i32 nxvm_hardware_test_board_base_composition_movx_prepare_protected_limit(nxvm_hardware_test_board_base_composition_movx_machine *state)
 {
     static const lib_u8 gdt_pointer[] = {0x1fu,0,0,0x03u,0,0};
     static const lib_u8 gdt[] = {
@@ -134,7 +134,7 @@ static lib_i32 movx_prepare_protected_limit(movx_machine *state)
     const x86_core_machine_run_budget budget = {10u, 0u};
     x86_core_machine_run_result result;
 
-    return movx_prepare(X86_CORE_CPU_PROFILE_80386, LIB_NULL, state) &&
+    return nxvm_hardware_test_board_base_composition_movx_prepare(X86_CORE_CPU_PROFILE_80386, LIB_NULL, state) &&
         x86_core_machine_memory_write(state->machine, 0x0100u, gdt_pointer,
             sizeof(gdt_pointer)) == LIB_STATUS_OK &&
         x86_core_machine_memory_write(state->machine, 0x0300u, gdt, sizeof(gdt)) ==
@@ -144,7 +144,7 @@ static lib_i32 movx_prepare_protected_limit(movx_machine *state)
         result.reason == X86_CORE_MACHINE_STOP_BUDGET && result.executed == 10u;
 }
 
-static lib_i32 movx_test_read_boundaries(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_movx_test_read_boundaries(void)
 {
     static const lib_u8 code[] = {0x0fu,0xb6u,0x0eu,0x00u,0x50u};
     const lib_u32 flags = 0x41u; /* CF | ZF */
@@ -170,11 +170,11 @@ static lib_i32 movx_test_read_boundaries(void)
             for (opcode = 0xb6u; opcode <= 0xbfu; ++opcode) {
                 if (opcode == 0xb8u || opcode == 0xb9u || opcode == 0xbau ||
                     opcode == 0xbbu || opcode == 0xbcu || opcode == 0xbdu) continue;
-                movx_provider provider = {0u, {0x80u,0x01u}, LIB_STATUS_OK};
-                movx_machine state;
+                nxvm_hardware_test_board_base_composition_movx_provider provider = {0u, {0x80u,0x01u}, LIB_STATUS_OK};
+                nxvm_hardware_test_board_base_composition_movx_machine state;
                 x86_core_cpu_debug_cpu_snapshot after;
                 x86_core_cpu_diagnostic diagnostic;
-                lib_i32 failed = !movx_prepare(profiles[profile_index], &provider,
+                lib_i32 failed = !nxvm_hardware_test_board_base_composition_movx_prepare(profiles[profile_index], &provider,
                     &state);
                 lib_u8 form_code[sizeof(code)];
 
@@ -183,7 +183,7 @@ static lib_i32 movx_test_read_boundaries(void)
                 if (!failed) {
                     failed |= x86_core_machine_debug_patch_registers(state.machine,
                         &registers) != LIB_STATUS_OK ||
-                        !movx_run(&state, form_code, sizeof(form_code),
+                        !nxvm_hardware_test_board_base_composition_movx_run(&state, form_code, sizeof(form_code),
                         &after, &diagnostic) || !diagnostic.first_fault.valid ||
                         !(((diagnostic.first_fault.exception_mask) & (VCPUINS_EXCEPT_CE)) != 0u) ||
                         provider.reads != 0u ||
@@ -199,17 +199,17 @@ static lib_i32 movx_test_read_boundaries(void)
     {
         static const lib_u8 limit_code[] = {0x0fu,0xbfu,0x0eu,0x10u,0x00u};
         const x86_core_machine_run_budget budget = {1u, 0u};
-        movx_machine state;
+        nxvm_hardware_test_board_base_composition_movx_machine state;
         x86_core_cpu_debug_cpu_snapshot after;
         x86_core_machine_run_result result;
-        lib_i32 failed = !movx_prepare_protected_limit(&state);
+        lib_i32 failed = !nxvm_hardware_test_board_base_composition_movx_prepare_protected_limit(&state);
 
         if (!failed) {
             failed |= x86_core_machine_debug_patch_registers(state.machine,
                 &registers) != LIB_STATUS_OK ||
                 x86_core_machine_memory_write(state.machine, 0x2000u,
                     limit_code, sizeof(limit_code)) != LIB_STATUS_OK ||
-                !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(state.machine,
+                !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(state.machine,
                     budget, &result), &result) ||
                 x86_core_machine_debug_capture_cpu_snapshot(state.machine,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
@@ -224,7 +224,7 @@ static lib_i32 movx_test_read_boundaries(void)
 
 lib_i32 main(void)
 {
-    if (!movx_test_read_boundaries()) return 1;
+    if (!nxvm_hardware_test_board_base_composition_movx_test_read_boundaries()) return 1;
     lib_c_printf("MOVX:OK\n");
     lib_c_printf("MOVX-PROFILES:OK\n");
     return 0;

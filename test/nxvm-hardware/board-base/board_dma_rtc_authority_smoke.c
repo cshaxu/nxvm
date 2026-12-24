@@ -5,26 +5,26 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "board_board_fixture_interface.h"
 
-static void nxvm_test_profile_reset(void *context,
+static void nxvm_hardware_test_board_base_profile_reset(void *context,
     nxvm_hardware_board_base_reset_phase phase)
 {
     (void)context;
     (void)phase;
 }
 
-static void nxvm_test_profile_no_action(void *context)
+static void nxvm_hardware_test_board_base_profile_no_action(void *context)
 {
     (void)context;
 }
 
-static lib_bool nxvm_test_profile_no_refresh(void *context, lib_u8 *address)
+static lib_bool nxvm_hardware_test_board_base_profile_no_refresh(void *context, lib_u8 *address)
 {
     (void)context;
     (void)address;
     return LIB_FALSE;
 }
 
-static lib_i32 drive_refresh_edge(nxvm_hardware_board_base_state *board)
+static lib_i32 nxvm_hardware_test_board_base_drive_refresh_edge(nxvm_hardware_board_base_state *board)
 {
     lib_i32 failed;
     x86_pit_set_gate(board->shared_pit, 1u, LIB_TRUE);
@@ -35,7 +35,7 @@ static lib_i32 drive_refresh_edge(nxvm_hardware_board_base_state *board)
     return failed;
 }
 
-static lib_i32 nxvm_test_refresh_profile_handoff(void)
+static lib_i32 nxvm_hardware_test_board_base_refresh_profile_handoff(void)
 {
     const nxvm_hardware_board_at_planar_parity_config parity = {
         .port = 0x0061u,
@@ -53,10 +53,10 @@ static lib_i32 nxvm_test_refresh_profile_handoff(void)
     x86_core_machine_attachment_deadline_observation deadline = {0};
     lib_i32 owner = 0;
     nxvm_hardware_board_base_profile_binding binding = {
-        .context = &owner, .reset = nxvm_test_profile_reset,
-        .refresh_nmi = nxvm_test_profile_no_action,
-        .refresh_request = nxvm_test_profile_no_refresh,
-        .refresh_complete = nxvm_test_profile_no_action
+        .context = &owner, .reset = nxvm_hardware_test_board_base_profile_reset,
+        .refresh_nmi = nxvm_hardware_test_board_base_profile_no_action,
+        .refresh_request = nxvm_hardware_test_board_base_profile_no_refresh,
+        .refresh_complete = nxvm_hardware_test_board_base_profile_no_action
     };
     lib_i32 failed = 0;
 
@@ -66,11 +66,11 @@ static lib_i32 nxvm_test_refresh_profile_handoff(void)
         failed = 1;
         goto done;
     }
-    failed = drive_refresh_edge(board);
+    failed = nxvm_hardware_test_board_base_drive_refresh_edge(board);
     failed = failed || !board->refresh_hold_pending ||
         nxvm_hardware_board_base_bind_profile(board, &binding) != LIB_STATUS_INVALID_ARGUMENT ||
         !board->refresh_hold_pending;
-    binding.finalize = nxvm_test_profile_no_action;
+    binding.finalize = nxvm_hardware_test_board_base_profile_no_action;
     failed = failed || nxvm_hardware_board_base_bind_profile(board, &binding) != LIB_STATUS_OK ||
         board->refresh_hold_pending;
     nxvm_hardware_board_base_deadline_observe(board, 0u, &deadline);
@@ -84,33 +84,33 @@ done:
     return failed;
 }
 
-static void nxvm_test_dma_rtc_initialize_pic(x86_core_machine *machine)
+static void nxvm_hardware_test_board_base_dma_rtc_initialize_pic(x86_core_machine *machine)
 {
-    test_pic_port_write(machine, 0x0020u, 0x11u);
-    test_pic_port_write(machine, 0x0021u, 0x08u);
-    test_pic_port_write(machine, 0x0021u, 0x04u);
-    test_pic_port_write(machine, 0x0021u, 0x01u);
-    test_pic_port_write(machine, 0x00a0u, 0x11u);
-    test_pic_port_write(machine, 0x00a1u, 0x70u);
-    test_pic_port_write(machine, 0x00a1u, 0x02u);
-    test_pic_port_write(machine, 0x00a1u, 0x01u);
+    nxvm_hardware_test_board_base_pic_port_write(machine, 0x0020u, 0x11u);
+    nxvm_hardware_test_board_base_pic_port_write(machine, 0x0021u, 0x08u);
+    nxvm_hardware_test_board_base_pic_port_write(machine, 0x0021u, 0x04u);
+    nxvm_hardware_test_board_base_pic_port_write(machine, 0x0021u, 0x01u);
+    nxvm_hardware_test_board_base_pic_port_write(machine, 0x00a0u, 0x11u);
+    nxvm_hardware_test_board_base_pic_port_write(machine, 0x00a1u, 0x70u);
+    nxvm_hardware_test_board_base_pic_port_write(machine, 0x00a1u, 0x02u);
+    nxvm_hardware_test_board_base_pic_port_write(machine, 0x00a1u, 0x01u);
 }
 
-static void nxvm_test_dma_rtc_cmos_write(x86_core_machine *machine,
+static void nxvm_hardware_test_board_base_dma_rtc_cmos_write(x86_core_machine *machine,
     lib_u8 index, lib_u8 value)
 {
-    test_pic_port_write(machine, 0x0070u, index);
-    test_pic_port_write(machine, 0x0071u, value);
+    nxvm_hardware_test_board_base_pic_port_write(machine, 0x0070u, index);
+    nxvm_hardware_test_board_base_pic_port_write(machine, 0x0071u, value);
 }
 
-static lib_u8 nxvm_test_dma_rtc_cmos_read(x86_core_machine *machine,
+static lib_u8 nxvm_hardware_test_board_base_dma_rtc_cmos_read(x86_core_machine *machine,
     lib_u8 index)
 {
-    test_pic_port_write(machine, 0x0070u, index);
-    return (lib_u8)test_pic_port_read(machine, 0x0071u);
+    nxvm_hardware_test_board_base_pic_port_write(machine, 0x0070u, index);
+    return (lib_u8)nxvm_hardware_test_board_base_pic_port_read(machine, 0x0071u);
 }
 
-static lib_i32 test_disconnected_refresh(void)
+static lib_i32 nxvm_hardware_test_board_base_disconnected_refresh(void)
 {
     const nxvm_hardware_board_at_planar_parity_config port_b = {.port = 0x61u};
     const nxvm_hardware_board_base_dma_wiring wiring = {
@@ -126,8 +126,8 @@ static lib_i32 test_disconnected_refresh(void)
     lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_configure_planar_parity(board, &port_b) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_configure_dma(board, &wiring, &request) != LIB_STATUS_OK ||
-        drive_refresh_edge(board) || board->refresh_hold_pending ||
-        test_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
+        nxvm_hardware_test_board_base_drive_refresh_edge(board) || board->refresh_hold_pending ||
+        nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
             0x000ffff0u, 16u) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
 
@@ -152,7 +152,7 @@ static lib_i32 test_disconnected_refresh(void)
     return failed;
 }
 
-static lib_i32 nxvm_test_at_refresh_leaves_dma0_available(void)
+static lib_i32 nxvm_hardware_test_board_base_at_refresh_leaves_dma0_available(void)
 {
     const nxvm_hardware_board_at_planar_parity_config port_b = {
         .port = 0x0061u,
@@ -188,7 +188,7 @@ static lib_i32 nxvm_test_at_refresh_leaves_dma0_available(void)
         nxvm_hardware_board_base_configure_dma(board, &wiring, &fdc_request) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_dma_bind_channel(board->shared_dma, 0u, &provider,
             &spare_request, &spare_request) != LIB_STATUS_OK ||
-        (stage = 2, test_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
+        (stage = 2, nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
             0x000ffff0u, 16u)) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
@@ -261,7 +261,7 @@ static lib_i32 nxvm_test_at_refresh_leaves_dma0_available(void)
     return failed;
 }
 
-static lib_i32 nxvm_test_dma_refresh_follows_pit_channel_1(void)
+static lib_i32 nxvm_hardware_test_board_base_dma_refresh_follows_pit_channel_1(void)
 {
     const lib_u8 program[] = {0xdbu, 0xe3u, 0xdbu, 0xe3u,
         0xdbu, 0xe3u, 0xdbu, 0xe3u};
@@ -282,7 +282,7 @@ static lib_i32 nxvm_test_dma_refresh_follows_pit_channel_1(void)
 
     failed |= nxvm_hardware_board_base_create(&configuration, &machine, &board) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_configure_dma(board, &wiring, &fdc_request) != LIB_STATUS_OK ||
-        test_nxvm_machine_fixture_register_reset_mapping(machine, 0x00fffff0u,
+        nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine, 0x00fffff0u,
             0x000ffff0u, 16u) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
@@ -295,16 +295,16 @@ static lib_i32 nxvm_test_dma_refresh_follows_pit_channel_1(void)
         x86_core_machine_run(machine, (x86_core_machine_run_budget){2u, 0u}, &result) !=
             LIB_STATUS_OK || result.executed != 2u || result.ticks != 2u ||
         x86_pit_get_output(board->shared_pit, 1u) ||
-        (test_pic_port_read(machine, 8u) & 0x10u) == 0u ||
+        (nxvm_hardware_test_board_base_pic_port_read(machine, 8u) & 0x10u) == 0u ||
         x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u}, &result) !=
             LIB_STATUS_OK || result.executed != 1u || result.ticks != 1u ||
         !x86_pit_get_output(board->shared_pit, 1u) ||
-        (test_pic_port_read(machine, 8u) & 0x10u) != 0u;
+        (nxvm_hardware_test_board_base_pic_port_read(machine, 8u) & 0x10u) != 0u;
     x86_core_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 nxvm_test_dma_wiring_matches_constructed_controllers(void)
+static lib_i32 nxvm_hardware_test_board_base_dma_wiring_matches_constructed_controllers(void)
 {
     lib_i32 failed = 0;
     for (lib_u8 count = 1u; count <= 2u; ++count) {
@@ -334,7 +334,7 @@ static lib_i32 nxvm_test_dma_wiring_matches_constructed_controllers(void)
     return failed;
 }
 
-static lib_i32 nxvm_test_rtc_clock_deadline_route(lib_u32 source_rate,
+static lib_i32 nxvm_hardware_test_board_base_rtc_clock_deadline_route(lib_u32 source_rate,
     lib_bool probe_before_deadline)
 {
     const nxvm_hardware_board_base_config configuration = {
@@ -361,13 +361,13 @@ static lib_i32 nxvm_test_rtc_clock_deadline_route(lib_u32 source_rate,
     failed |= !failed && x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_reset(machine) != LIB_STATUS_OK;
     if (failed) goto done;
-    nxvm_test_dma_rtc_initialize_pic(machine);
-    nxvm_test_dma_rtc_cmos_write(machine, X86_RTC_REG_A, 0x20u);
-    nxvm_test_dma_rtc_cmos_write(machine, X86_RTC_SECOND_ALARM, 1u);
-    nxvm_test_dma_rtc_cmos_write(machine, X86_RTC_MINUTE_ALARM, 0xc0u);
-    nxvm_test_dma_rtc_cmos_write(machine, X86_RTC_HOUR_ALARM, 0xc0u);
-    nxvm_test_dma_rtc_cmos_write(machine, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT, 0x5au);
-    nxvm_test_dma_rtc_cmos_write(machine, X86_RTC_REG_B,
+    nxvm_hardware_test_board_base_dma_rtc_initialize_pic(machine);
+    nxvm_hardware_test_board_base_dma_rtc_cmos_write(machine, X86_RTC_REG_A, 0x20u);
+    nxvm_hardware_test_board_base_dma_rtc_cmos_write(machine, X86_RTC_SECOND_ALARM, 1u);
+    nxvm_hardware_test_board_base_dma_rtc_cmos_write(machine, X86_RTC_MINUTE_ALARM, 0xc0u);
+    nxvm_hardware_test_board_base_dma_rtc_cmos_write(machine, X86_RTC_HOUR_ALARM, 0xc0u);
+    nxvm_hardware_test_board_base_dma_rtc_cmos_write(machine, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT, 0x5au);
+    nxvm_hardware_test_board_base_dma_rtc_cmos_write(machine, X86_RTC_REG_B,
         X86_RTC_REG_B_24H | X86_RTC_REG_B_AIE);
     failed |= x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK;
     failed |= !time.next_deadline_valid || time.next_deadline_tick != source_rate;
@@ -375,7 +375,7 @@ static lib_i32 nxvm_test_rtc_clock_deadline_route(lib_u32 source_rate,
         /* The Board owns clock conversion and the pre-expiry edge. The
          * companion pass leaves all advancement to the public scheduler. */
         nxvm_hardware_board_base_after_internal_advance(board, source_rate - 1u, source_rate - 1u);
-        failed |= nxvm_test_dma_rtc_cmos_read(machine, X86_RTC_SECOND) != 0u ||
+        failed |= nxvm_hardware_test_board_base_dma_rtc_cmos_read(machine, X86_RTC_SECOND) != 0u ||
             nxvm_hardware_board_base_pic_irq_source_is_asserted(board->rtc_irq_source);
         failed |= x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK;
         failed |= !time.next_deadline_valid || time.next_deadline_tick != time.elapsed_ticks + 1u;
@@ -384,10 +384,10 @@ static lib_i32 nxvm_test_rtc_clock_deadline_route(lib_u32 source_rate,
         !advanced || x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
         time.elapsed_ticks != (probe_before_deadline ? 1u : source_rate);
     nxvm_hardware_board_base_pic_refresh(board->shared_pic_master, board->shared_pic_slave);
-    failed |= nxvm_test_dma_rtc_cmos_read(machine, X86_RTC_SECOND) != 1u ||
+    failed |= nxvm_hardware_test_board_base_dma_rtc_cmos_read(machine, X86_RTC_SECOND) != 1u ||
         !nxvm_hardware_board_base_pic_irq_source_is_asserted(board->rtc_irq_source) ||
         nxvm_hardware_board_base_pic_get_interrupt(board->shared_pic_master, board->shared_pic_slave) != 0x70u;
-    failed |= nxvm_test_dma_rtc_cmos_read(machine, X86_RTC_REG_C) !=
+    failed |= nxvm_hardware_test_board_base_dma_rtc_cmos_read(machine, X86_RTC_REG_C) !=
         (X86_RTC_REG_C_AF | X86_RTC_REG_C_UF | X86_RTC_REG_C_IRQF) ||
         nxvm_hardware_board_base_pic_irq_source_is_asserted(board->rtc_irq_source);
     failed |= x86_core_machine_bus_write(machine, 0xa0u, 0x20u) != LIB_STATUS_OK;
@@ -395,12 +395,12 @@ static lib_i32 nxvm_test_rtc_clock_deadline_route(lib_u32 source_rate,
     nxvm_hardware_board_base_pic_refresh(board->shared_pic_master, board->shared_pic_slave);
     failed |= nxvm_hardware_board_base_pic_scan_interrupt(board->shared_pic_master, board->shared_pic_slave);
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
-    failed |= nxvm_test_dma_rtc_cmos_read(machine, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT) != 0x5au ||
-        nxvm_test_dma_rtc_cmos_read(machine, X86_RTC_SECOND) != 1u ||
-        nxvm_test_dma_rtc_cmos_read(machine, X86_RTC_REG_C) != 0u;
-    nxvm_test_dma_rtc_initialize_pic(machine);
-    nxvm_test_dma_rtc_cmos_write(machine, X86_RTC_REG_A, 0x26u);
-    nxvm_test_dma_rtc_cmos_write(machine, X86_RTC_REG_B,
+    failed |= nxvm_hardware_test_board_base_dma_rtc_cmos_read(machine, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT) != 0x5au ||
+        nxvm_hardware_test_board_base_dma_rtc_cmos_read(machine, X86_RTC_SECOND) != 1u ||
+        nxvm_hardware_test_board_base_dma_rtc_cmos_read(machine, X86_RTC_REG_C) != 0u;
+    nxvm_hardware_test_board_base_dma_rtc_initialize_pic(machine);
+    nxvm_hardware_test_board_base_dma_rtc_cmos_write(machine, X86_RTC_REG_A, 0x26u);
+    nxvm_hardware_test_board_base_dma_rtc_cmos_write(machine, X86_RTC_REG_B,
         X86_RTC_REG_B_24H | X86_RTC_REG_B_PIE);
     failed |= x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK;
     {
@@ -419,7 +419,7 @@ static lib_i32 nxvm_test_rtc_clock_deadline_route(lib_u32 source_rate,
         nxvm_hardware_board_base_pic_refresh(board->shared_pic_master, board->shared_pic_slave);
         failed |= !nxvm_hardware_board_base_pic_irq_source_is_asserted(board->rtc_irq_source) ||
             nxvm_hardware_board_base_pic_get_interrupt(board->shared_pic_master, board->shared_pic_slave) != 0x70u;
-        failed |= nxvm_test_dma_rtc_cmos_read(machine, X86_RTC_REG_C) !=
+        failed |= nxvm_hardware_test_board_base_dma_rtc_cmos_read(machine, X86_RTC_REG_C) !=
             (X86_RTC_REG_C_PF | X86_RTC_REG_C_IRQF) ||
             nxvm_hardware_board_base_pic_irq_source_is_asserted(board->rtc_irq_source);
     }
@@ -453,14 +453,14 @@ int main(void)
     lib_i32 failed = 0;
     lib_i32 stage = 1;
 
-    failed |= nxvm_test_at_refresh_leaves_dma0_available();
-    failed |= nxvm_test_refresh_profile_handoff();
-    failed |= test_disconnected_refresh();
-    failed |= nxvm_test_dma_refresh_follows_pit_channel_1();
-    failed |= nxvm_test_dma_wiring_matches_constructed_controllers();
+    failed |= nxvm_hardware_test_board_base_at_refresh_leaves_dma0_available();
+    failed |= nxvm_hardware_test_board_base_refresh_profile_handoff();
+    failed |= nxvm_hardware_test_board_base_disconnected_refresh();
+    failed |= nxvm_hardware_test_board_base_dma_refresh_follows_pit_channel_1();
+    failed |= nxvm_hardware_test_board_base_dma_wiring_matches_constructed_controllers();
     for (lib_size index = 0u; index < sizeof(rtc_source_rates) / sizeof(rtc_source_rates[0]); ++index) {
-        failed |= nxvm_test_rtc_clock_deadline_route(rtc_source_rates[index], LIB_FALSE);
-        failed |= nxvm_test_rtc_clock_deadline_route(rtc_source_rates[index], LIB_TRUE);
+        failed |= nxvm_hardware_test_board_base_rtc_clock_deadline_route(rtc_source_rates[index], LIB_FALSE);
+        failed |= nxvm_hardware_test_board_base_rtc_clock_deadline_route(rtc_source_rates[index], LIB_TRUE);
     }
     failed |= nxvm_hardware_board_base_configure_dma(LIB_NULL, &dma_wiring, &fdc_request) !=
         LIB_STATUS_INVALID_STATE ||
@@ -494,7 +494,7 @@ int main(void)
         fdc_request.core_token == 0u || fdc_request.channel != 2u ||
         nxvm_hardware_board_base_configure_dma(board, &dma_wiring, &fdc_request) !=
             LIB_STATUS_INVALID_STATE ||
-        test_nxvm_machine_fixture_register_reset_mapping(machine, 0x00fffff0u,
+        nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine, 0x00fffff0u,
             0x000ffff0u, 16u) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
@@ -507,20 +507,20 @@ int main(void)
         board->refresh_dma_request.core_token == 0u ||
         board->refresh_dma_request.channel != 0u ||
         nxvm_hardware_board_base_dma_has_pending_request(board->shared_dma) ||
-        nxvm_test_dma_rtc_cmos_read(machine, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT) !=
+        nxvm_hardware_test_board_base_dma_rtc_cmos_read(machine, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT) !=
             0x5au) {
         failed = 1;
         goto done;
     }
 
     stage = 2;
-    test_pic_port_write(machine, 0x0070u, 0x80u);
+    nxvm_hardware_test_board_base_pic_port_write(machine, 0x0070u, 0x80u);
     if (x86_core_machine_get_nmi_mask(machine, &nmi_masked) != LIB_STATUS_OK ||
         !nmi_masked) {
         failed = 1;
         goto done;
     }
-    test_pic_port_write(machine, 0x0070u, 0u);
+    nxvm_hardware_test_board_base_pic_port_write(machine, 0x0070u, 0u);
     if (x86_core_machine_get_nmi_mask(machine, &nmi_masked) != LIB_STATUS_OK ||
         nmi_masked) {
         failed = 1;
@@ -528,8 +528,8 @@ int main(void)
     }
 
     stage = 3;
-    nxvm_test_dma_rtc_initialize_pic(machine);
-    nxvm_test_dma_rtc_cmos_write(machine, X86_RTC_REG_B,
+    nxvm_hardware_test_board_base_dma_rtc_initialize_pic(machine);
+    nxvm_hardware_test_board_base_dma_rtc_cmos_write(machine, X86_RTC_REG_B,
         X86_RTC_REG_B_24H | X86_RTC_REG_B_UIE);
     if (x86_core_machine_memory_write(machine, 0x00fffff0u, program, sizeof(program)) !=
             LIB_STATUS_OK || x86_core_machine_run(machine, budget, &result) !=
@@ -537,7 +537,7 @@ int main(void)
         result.executed != 2u) {
         failed = 1;
         stage = 3;
-    } else if (nxvm_test_dma_rtc_cmos_read(machine,
+    } else if (nxvm_hardware_test_board_base_dma_rtc_cmos_read(machine,
             X86_RTC_SECOND) != 0x05u) {
         failed = 1;
         stage = 4;
@@ -548,8 +548,8 @@ int main(void)
         failed = 1;
         stage = 5;
     } else if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        nxvm_test_dma_rtc_cmos_read(machine, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT) !=
-        0x5au || nxvm_test_dma_rtc_cmos_read(machine,
+        nxvm_hardware_test_board_base_dma_rtc_cmos_read(machine, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT) !=
+        0x5au || nxvm_hardware_test_board_base_dma_rtc_cmos_read(machine,
             X86_RTC_SECOND) != 0x05u) {
         failed = 1;
         stage = 6;
@@ -562,7 +562,7 @@ done:
             board->rtc_cmos_config.irq,
             nxvm_hardware_board_base_pic_irq_source_is_asserted(board->rtc_irq_source),
             interrupt_pending, interrupt_vector,
-            test_pic_read(board->shared_pic_master, 0x0au), test_pic_read(board->shared_pic_slave, 0x0au));
+            nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au), nxvm_hardware_test_board_base_pic_read(board->shared_pic_slave, 0x0au));
     }
     x86_core_machine_destroy(machine);
     if (failed) lib_c_printf("DMA-RTC-AUTHORITY:FAIL:%d\n", stage);

@@ -1,7 +1,7 @@
 #include "lib/types/file_interface.h"
 #include "cpu_board_limit_fixture.h"
 #include "x86-core-base/machine/debug_interface.h"
-static lib_i32 bit_test_access_failure(void)
+static lib_i32 nxvm_hardware_test_board_base_bit_test_access_failure(void)
 {
     static const lib_u8 read_code[] = {0x0fu, 0xa3u, 0x0eu, 0x10u, 0u};
     static const lib_u8 write_code[] = {0x0fu, 0xabu, 0x0eu, 0x10u, 0u};
@@ -14,7 +14,7 @@ static lib_i32 bit_test_access_failure(void)
         x86_core_cpu_debug_cpu_snapshot after = {0};
         x86_core_cpu_debug_register_patch patch = {0};
         lib_u16 before = 2u, observed = 0u;
-        lib_i32 failed = !test_cpu_board_limit_prepare(&machine,
+        lib_i32 failed = !nxvm_hardware_test_board_base_cpu_board_limit_prepare(&machine,
             pass ? write_code : read_code, sizeof(read_code),
             pass == 0u, pass == 0u);
 
@@ -27,7 +27,7 @@ static lib_i32 bit_test_access_failure(void)
                     LIB_STATUS_OK ||
                 x86_core_machine_memory_write(machine, 0x3010u, &before,
                     sizeof(before)) != LIB_STATUS_OK ||
-                !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(machine,
+                !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(machine,
                     (x86_core_machine_run_budget){1u, 0u}, &result), &result) ||
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
@@ -43,7 +43,7 @@ static lib_i32 bit_test_access_failure(void)
 
 lib_i32 main(void)
 {
-    if (!bit_test_access_failure()) return 1;
+    if (!nxvm_hardware_test_board_base_bit_test_access_failure()) return 1;
     lib_c_printf("BIT:OK\n");
     lib_c_printf("BIT-TEST-PROFILES:OK\n");
     return 0;

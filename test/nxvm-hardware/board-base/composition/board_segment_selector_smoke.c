@@ -4,17 +4,17 @@
 
 #include "../board_board_fixture_interface.h"
 
-#define SEG_GDT_POINTER 0x0100u
-#define SEG_GDT_ADDRESS 0x0300u
-#define SEG_CODE_ADDRESS 0x2000u
-#define SEG_DATA_ADDRESS 0x3000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_GDT_POINTER 0x0100u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_GDT_ADDRESS 0x0300u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_CODE_ADDRESS 0x2000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_DATA_ADDRESS 0x3000u
 
-typedef struct segment_machine {
+typedef struct nxvm_hardware_test_board_base_composition_segment_machine {
     x86_core_machine *machine;
-} segment_machine;
+} nxvm_hardware_test_board_base_composition_segment_machine;
 
 
-static lib_i32 segment_prepare(segment_machine *state,
+static lib_i32 nxvm_hardware_test_board_base_composition_segment_prepare(nxvm_hardware_test_board_base_composition_segment_machine *state,
     x86_core_cpu_profile profile)
 {
     const nxvm_hardware_board_base_config config = {
@@ -43,7 +43,7 @@ static lib_i32 segment_prepare(segment_machine *state,
     return 1;
 }
 
-static lib_i32 segment_write(segment_machine *state, lib_u32 address,
+static lib_i32 nxvm_hardware_test_board_base_composition_segment_write(nxvm_hardware_test_board_base_composition_segment_machine *state, lib_u32 address,
     const void *bytes, lib_size byte_count)
 {
     return state != LIB_NULL && state->machine != LIB_NULL &&
@@ -52,14 +52,14 @@ static lib_i32 segment_write(segment_machine *state, lib_u32 address,
 }
 
 
-static lib_i32 segment_capture(segment_machine *state,
+static lib_i32 nxvm_hardware_test_board_base_composition_segment_capture(nxvm_hardware_test_board_base_composition_segment_machine *state,
     x86_core_cpu_debug_cpu_snapshot *snapshot)
 {
     return x86_core_machine_debug_capture_cpu_snapshot(state->machine,
         X86_CORE_CPU_SNAPSHOT_CURRENT, snapshot) == LIB_STATUS_OK;
 }
 
-static lib_i32 segment_patch(segment_machine *state,
+static lib_i32 nxvm_hardware_test_board_base_composition_segment_patch(nxvm_hardware_test_board_base_composition_segment_machine *state,
     x86_core_cpu_debug_register register_id, lib_u32 value)
 {
     x86_core_cpu_debug_register_patch patch = {0};
@@ -68,7 +68,7 @@ static lib_i32 segment_patch(segment_machine *state,
     return x86_core_machine_debug_patch_registers(state->machine, &patch) == LIB_STATUS_OK;
 }
 
-static lib_i32 segment_run_exception(segment_machine *state, const lib_u8 *code,
+static lib_i32 nxvm_hardware_test_board_base_composition_segment_run_exception(nxvm_hardware_test_board_base_composition_segment_machine *state, const lib_u8 *code,
     lib_size code_size, lib_u32 address,
     x86_core_cpu_debug_cpu_snapshot *out_cpu)
 {
@@ -76,16 +76,16 @@ static lib_i32 segment_run_exception(segment_machine *state, const lib_u8 *code,
     x86_core_machine_run_result result;
 
     if (state == LIB_NULL || state->machine == LIB_NULL || code == LIB_NULL ||
-        out_cpu == LIB_NULL || !segment_write(state, address, code, code_size))
+        out_cpu == LIB_NULL || !nxvm_hardware_test_board_base_composition_segment_write(state, address, code, code_size))
         return 0;
-    if (!segment_patch(state, X86_CORE_CPU_DEBUG_EIP,
-            address == 0u ? 0u : address - SEG_CODE_ADDRESS)) return 0;
-    if (!test_nxvm_machine_fixture_shutdown_wait(
+    if (!nxvm_hardware_test_board_base_composition_segment_patch(state, X86_CORE_CPU_DEBUG_EIP,
+            address == 0u ? 0u : address - NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_CODE_ADDRESS)) return 0;
+    if (!nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(
             x86_core_machine_run(state->machine, budget, &result), &result)) return 0;
-    return segment_capture(state, out_cpu);
+    return nxvm_hardware_test_board_base_composition_segment_capture(state, out_cpu);
 }
 
-static lib_i32 segment_boot_protected(segment_machine *state)
+static lib_i32 nxvm_hardware_test_board_base_composition_segment_boot_protected(nxvm_hardware_test_board_base_composition_segment_machine *state)
 {
     static const lib_u8 gdt_pointer[] = {
         0x37u, 0x00u, 0x00u, 0x03u, 0x00u, 0x00u
@@ -109,10 +109,10 @@ static lib_i32 segment_boot_protected(segment_machine *state)
     x86_core_machine_run_result result = {0};
     lib_status run_status;
 
-    if (!segment_write(state, SEG_GDT_POINTER, gdt_pointer,
+    if (!nxvm_hardware_test_board_base_composition_segment_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_GDT_POINTER, gdt_pointer,
             sizeof(gdt_pointer)) ||
-        !segment_write(state, SEG_GDT_ADDRESS, gdt, sizeof(gdt)) ||
-        !segment_write(state, 0u, real_code, sizeof(real_code))) {
+        !nxvm_hardware_test_board_base_composition_segment_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_GDT_ADDRESS, gdt, sizeof(gdt)) ||
+        !nxvm_hardware_test_board_base_composition_segment_write(state, 0u, real_code, sizeof(real_code))) {
         lib_c_fprintf(lib_c_stderr,
             "M5::SEGMENT-SELECTOR bootstrap-install-failed\n");
         return 0;
@@ -128,7 +128,7 @@ static lib_i32 segment_boot_protected(segment_machine *state)
     return 1;
 }
 
-static lib_i32 segment_boot_protected_286(segment_machine *state)
+static lib_i32 nxvm_hardware_test_board_base_composition_segment_boot_protected_286(nxvm_hardware_test_board_base_composition_segment_machine *state)
 {
     static const lib_u8 gdt_pointer[] = {
         0x37u, 0x00u, 0x00u, 0x03u, 0x00u, 0x00u
@@ -166,18 +166,18 @@ static lib_i32 segment_boot_protected_286(segment_machine *state)
     idt[13u * 8u + 2u] = 0x08u;
     idt[13u * 8u + 5u] = 0x86u;
 
-    if (!segment_write(state, SEG_GDT_POINTER, gdt_pointer,
-            sizeof(gdt_pointer)) || !segment_write(state, SEG_GDT_ADDRESS, gdt,
-            sizeof(gdt)) || !segment_write(state, 0x0110u, idt_pointer,
-            sizeof(idt_pointer)) || !segment_write(state, 0x0400u, idt,
-            sizeof(idt)) || !segment_write(state, 0u, real_code,
-            sizeof(real_code)) || !segment_write(state, SEG_CODE_ADDRESS + 0x100u,
+    if (!nxvm_hardware_test_board_base_composition_segment_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_GDT_POINTER, gdt_pointer,
+            sizeof(gdt_pointer)) || !nxvm_hardware_test_board_base_composition_segment_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_GDT_ADDRESS, gdt,
+            sizeof(gdt)) || !nxvm_hardware_test_board_base_composition_segment_write(state, 0x0110u, idt_pointer,
+            sizeof(idt_pointer)) || !nxvm_hardware_test_board_base_composition_segment_write(state, 0x0400u, idt,
+            sizeof(idt)) || !nxvm_hardware_test_board_base_composition_segment_write(state, 0u, real_code,
+            sizeof(real_code)) || !nxvm_hardware_test_board_base_composition_segment_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_CODE_ADDRESS + 0x100u,
             &(const lib_u8){0xf4u}, 1u)) return 0;
     return x86_core_machine_run(state->machine, budget, &result) == LIB_STATUS_OK &&
         result.reason == X86_CORE_MACHINE_STOP_BUDGET && result.executed == 10u;
 }
 
-static const x86_core_cpu_debug_segment_snapshot *segment_sreg(const x86_core_cpu_debug_cpu_snapshot *cpu, lib_u8 target)
+static const x86_core_cpu_debug_segment_snapshot *nxvm_hardware_test_board_base_composition_segment_sreg(const x86_core_cpu_debug_cpu_snapshot *cpu, lib_u8 target)
 {
     if (cpu == LIB_NULL) return LIB_NULL;
     switch (target) {
@@ -190,7 +190,7 @@ static const x86_core_cpu_debug_segment_snapshot *segment_sreg(const x86_core_cp
     }
 }
 
-static lib_i32 segment_test_80286_protected_cache_rejections(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_segment_test_80286_protected_cache_rejections(void)
 {
     static const lib_u8 nonpresent_ds[] = {
         0xb8u,0x18u,0x00u,0x8eu,0xd8u
@@ -217,23 +217,23 @@ static lib_i32 segment_test_80286_protected_cache_rejections(void)
     lib_u8 form;
 
     for (form = 0u; form != sizeof(codes) / sizeof(codes[0]); ++form) {
-        segment_machine state;
+        nxvm_hardware_test_board_base_composition_segment_machine state;
         x86_core_machine_run_result result = {0};
         x86_core_cpu_diagnostic diagnostic;
         x86_core_cpu_debug_cpu_snapshot before = {0};
         x86_core_cpu_debug_cpu_snapshot after = {0};
-        lib_i32 failed = !segment_prepare(&state, X86_CORE_CPU_PROFILE_80286) ||
-            !segment_boot_protected_286(&state);
+        lib_i32 failed = !nxvm_hardware_test_board_base_composition_segment_prepare(&state, X86_CORE_CPU_PROFILE_80286) ||
+            !nxvm_hardware_test_board_base_composition_segment_boot_protected_286(&state);
 
         if (!failed) {
-            failed |= !segment_capture(&state, &before) ||
-                !segment_write(&state, SEG_CODE_ADDRESS, codes[form], sizes[form]) ||
-                !segment_patch(&state, X86_CORE_CPU_DEBUG_EIP, 0u) ||
+            failed |= !nxvm_hardware_test_board_base_composition_segment_capture(&state, &before) ||
+                !nxvm_hardware_test_board_base_composition_segment_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_CODE_ADDRESS, codes[form], sizes[form]) ||
+                !nxvm_hardware_test_board_base_composition_segment_patch(&state, X86_CORE_CPU_DEBUG_EIP, 0u) ||
                 x86_core_machine_run(state.machine,
                 (x86_core_machine_run_budget){ form == 2u ? 16u : 2u, 0u },
                 &result) != LIB_STATUS_OK ||
                 x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
-                LIB_STATUS_OK || !segment_capture(&state, &after);
+                LIB_STATUS_OK || !nxvm_hardware_test_board_base_composition_segment_capture(&state, &after);
             if (!failed && form == 2u) {
                 failed |= result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
                     diagnostic.first_fault.valid || after.ds.selector != 0u ||
@@ -264,16 +264,16 @@ static lib_i32 segment_test_80286_protected_cache_rejections(void)
     return 0;
 }
 
-typedef struct segment_lxs_form {
+typedef struct nxvm_hardware_test_board_base_composition_segment_lxs_form {
     lib_u8 first;
     lib_u8 second;
     lib_u8 bytes;
     lib_u8 target;
-} segment_lxs_form;
+} nxvm_hardware_test_board_base_composition_segment_lxs_form;
 
-static lib_i32 segment_test_lxs_fault_atomicity(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_segment_test_lxs_fault_atomicity(void)
 {
-    static const segment_lxs_form forms[] = {
+    static const nxvm_hardware_test_board_base_composition_segment_lxs_form forms[] = {
         { 0xc4u,0u,1u,0u }, { 0xc5u,0u,1u,1u },
         { 0x0fu,0xb2u,2u,2u }, { 0x0fu,0xb4u,2u,3u },
         { 0x0fu,0xb5u,2u,4u }
@@ -285,12 +285,12 @@ static lib_i32 segment_test_lxs_fault_atomicity(void)
     for (index = 0u; index < sizeof(forms) / sizeof(forms[0]); ++index) {
         lib_u8 code[8u] = {0};
         lib_u8 code_size = 0u;
-        segment_machine state;
+        nxvm_hardware_test_board_base_composition_segment_machine state;
         x86_core_cpu_debug_cpu_snapshot before = {0};
         x86_core_cpu_debug_cpu_snapshot after = {0};
 
-        if (!segment_prepare(&state, X86_CORE_CPU_PROFILE_80386) ||
-            !segment_boot_protected(&state)) {
+        if (!nxvm_hardware_test_board_base_composition_segment_prepare(&state, X86_CORE_CPU_PROFILE_80386) ||
+            !nxvm_hardware_test_board_base_composition_segment_boot_protected(&state)) {
             x86_core_machine_destroy(state.machine);
             return 1;
         }
@@ -301,10 +301,10 @@ static lib_i32 segment_test_lxs_fault_atomicity(void)
         code[code_size++] = 0x04u;
         code[code_size++] = 0x00u;
         code[code_size++] = 0x00u;
-        failed |= !segment_capture(&state, &before) ||
-            !segment_write(&state, SEG_DATA_ADDRESS + 0x0400u, pointer,
-                sizeof(pointer)) || !segment_run_exception(&state, code,
-                code_size, SEG_CODE_ADDRESS, &after) ||
+        failed |= !nxvm_hardware_test_board_base_composition_segment_capture(&state, &before) ||
+            !nxvm_hardware_test_board_base_composition_segment_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_DATA_ADDRESS + 0x0400u, pointer,
+                sizeof(pointer)) || !nxvm_hardware_test_board_base_composition_segment_run_exception(&state, code,
+                code_size, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_CODE_ADDRESS, &after) ||
             before.eax != after.eax ||
             before.esp != after.esp ||
             before.eflags != after.eflags ||
@@ -324,21 +324,21 @@ static lib_i32 segment_test_lxs_fault_atomicity(void)
     return failed;
 }
 
-typedef struct segment_sreg_failure {
+typedef struct nxvm_hardware_test_board_base_composition_segment_sreg_failure {
     lib_u8 target;
     lib_u8 mov_modrm;
     lib_u16 selector;
     lib_u32 access_address;
     lib_u8 access_value;
-} segment_sreg_failure;
+} nxvm_hardware_test_board_base_composition_segment_sreg_failure;
 
-static lib_i32 segment_test_protected_sreg_failures(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_segment_test_protected_sreg_failures(void)
 {
-    static const segment_sreg_failure failures[] = {
-        { 1u,0xd8u,0x0018u,SEG_GDT_ADDRESS + 29u,0x12u },
-        { 2u,0xd0u,0x0018u,SEG_GDT_ADDRESS + 29u,0x12u },
-        { 3u,0xe0u,0x0020u,SEG_GDT_ADDRESS + 37u,0x98u },
-        { 4u,0xe8u,0x0013u,SEG_GDT_ADDRESS + 21u,0x93u }
+    static const nxvm_hardware_test_board_base_composition_segment_sreg_failure failures[] = {
+        { 1u,0xd8u,0x0018u,NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_GDT_ADDRESS + 29u,0x12u },
+        { 2u,0xd0u,0x0018u,NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_GDT_ADDRESS + 29u,0x12u },
+        { 3u,0xe0u,0x0020u,NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_GDT_ADDRESS + 37u,0x98u },
+        { 4u,0xe8u,0x0013u,NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_GDT_ADDRESS + 21u,0x93u }
     };
     static const lib_u8 pop_fs[] = { 0x66u,0x0fu,0xa1u };
     static const lib_u8 pop_ss[] = { 0x66u,0x17u };
@@ -347,7 +347,7 @@ static lib_i32 segment_test_protected_sreg_failures(void)
 
     for (index = 0u; index < sizeof(failures) / sizeof(failures[0]); ++index) {
         lib_u8 code[] = { 0xb8u,0,0,0,0,0x8eu,failures[index].mov_modrm };
-        segment_machine state;
+        nxvm_hardware_test_board_base_composition_segment_machine state;
         x86_core_cpu_debug_cpu_snapshot before = {0};
         x86_core_cpu_debug_cpu_snapshot after = {0};
         const x86_core_cpu_debug_segment_snapshot *before_sreg;
@@ -356,16 +356,16 @@ static lib_i32 segment_test_protected_sreg_failures(void)
 
         code[1u] = (lib_u8)failures[index].selector;
         code[2u] = (lib_u8)(failures[index].selector >> 8u);
-        if (!segment_prepare(&state, X86_CORE_CPU_PROFILE_80386) ||
-            !segment_boot_protected(&state)) {
+        if (!nxvm_hardware_test_board_base_composition_segment_prepare(&state, X86_CORE_CPU_PROFILE_80386) ||
+            !nxvm_hardware_test_board_base_composition_segment_boot_protected(&state)) {
             x86_core_machine_destroy(state.machine);
             return 1;
         }
-        case_failed = !segment_capture(&state, &before) ||
-            !segment_run_exception(&state, code, sizeof(code),
-            SEG_CODE_ADDRESS, &after);
-        before_sreg = segment_sreg(&before, failures[index].target);
-        after_sreg = segment_sreg(&after, failures[index].target);
+        case_failed = !nxvm_hardware_test_board_base_composition_segment_capture(&state, &before) ||
+            !nxvm_hardware_test_board_base_composition_segment_run_exception(&state, code, sizeof(code),
+            NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_CODE_ADDRESS, &after);
+        before_sreg = nxvm_hardware_test_board_base_composition_segment_sreg(&before, failures[index].target);
+        after_sreg = nxvm_hardware_test_board_base_composition_segment_sreg(&after, failures[index].target);
         case_failed = case_failed || before_sreg == LIB_NULL || after_sreg == LIB_NULL ||
             lib_memory_compare(before_sreg, after_sreg, sizeof(*before_sreg)) != 0 ||
             before.esp != after.esp ||
@@ -381,26 +381,26 @@ static lib_i32 segment_test_protected_sreg_failures(void)
         const lib_u8 *code = index == 0u ? pop_fs : pop_ss;
         lib_size code_size = index == 0u ? sizeof(pop_fs) : sizeof(pop_ss);
         lib_u8 target = index == 0u ? 3u : 2u;
-        segment_machine state;
+        nxvm_hardware_test_board_base_composition_segment_machine state;
         x86_core_cpu_debug_cpu_snapshot before = {0};
         x86_core_cpu_debug_cpu_snapshot after = {0};
         const x86_core_cpu_debug_segment_snapshot *before_sreg;
         const x86_core_cpu_debug_segment_snapshot *after_sreg;
         lib_i32 case_failed;
 
-        if (!segment_prepare(&state, X86_CORE_CPU_PROFILE_80386) ||
-            !segment_boot_protected(&state) ||
-            !segment_patch(&state, X86_CORE_CPU_DEBUG_ESP, 0x8000u)) {
+        if (!nxvm_hardware_test_board_base_composition_segment_prepare(&state, X86_CORE_CPU_PROFILE_80386) ||
+            !nxvm_hardware_test_board_base_composition_segment_boot_protected(&state) ||
+            !nxvm_hardware_test_board_base_composition_segment_patch(&state, X86_CORE_CPU_DEBUG_ESP, 0x8000u)) {
             x86_core_machine_destroy(state.machine);
             return 1;
         }
-        case_failed = !segment_capture(&state, &before) ||
-            !segment_write(&state, SEG_DATA_ADDRESS + 0x8000u,
+        case_failed = !nxvm_hardware_test_board_base_composition_segment_capture(&state, &before) ||
+            !nxvm_hardware_test_board_base_composition_segment_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_DATA_ADDRESS + 0x8000u,
                 selector_nonpresent, sizeof(selector_nonpresent)) ||
-            !segment_run_exception(&state, code, code_size, SEG_CODE_ADDRESS,
+            !nxvm_hardware_test_board_base_composition_segment_run_exception(&state, code, code_size, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_CODE_ADDRESS,
                 &after);
-        before_sreg = segment_sreg(&before, target);
-        after_sreg = segment_sreg(&after, target);
+        before_sreg = nxvm_hardware_test_board_base_composition_segment_sreg(&before, target);
+        after_sreg = nxvm_hardware_test_board_base_composition_segment_sreg(&after, target);
         case_failed = case_failed || before_sreg == LIB_NULL || after_sreg == LIB_NULL ||
             lib_memory_compare(before_sreg, after_sreg, sizeof(*before_sreg)) != 0 ||
             before.esp != after.esp ||
@@ -415,27 +415,27 @@ static lib_i32 segment_test_protected_sreg_failures(void)
     return 0;
 }
 
-static lib_i32 segment_test_pop_fault_atomicity(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_segment_test_pop_fault_atomicity(void)
 {
     static const lib_u8 pop_fs[] = { 0x66u,0x0fu,0xa1u };
     static const lib_u8 selector[] = { 0x18u,0x00u,0,0 };
     const x86_core_machine_run_budget budget = { 8u, 0u };
     x86_core_machine_run_result result = {0};
-    segment_machine state;
+    nxvm_hardware_test_board_base_composition_segment_machine state;
     x86_core_cpu_debug_cpu_snapshot before = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
-    lib_i32 failed = !segment_prepare(&state, X86_CORE_CPU_PROFILE_80386);
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_segment_prepare(&state, X86_CORE_CPU_PROFILE_80386);
 
-    if (!failed) failed |= !segment_boot_protected(&state);
+    if (!failed) failed |= !nxvm_hardware_test_board_base_composition_segment_boot_protected(&state);
     if (!failed) {
-        failed |= !segment_patch(&state, X86_CORE_CPU_DEBUG_ESP, 0x8000u) ||
-            !segment_capture(&state, &before) ||
-            !segment_write(&state, SEG_DATA_ADDRESS + 0x8000u, selector,
-            sizeof(selector)) || !segment_write(&state, SEG_CODE_ADDRESS, pop_fs,
-            sizeof(pop_fs)) || !segment_patch(&state, X86_CORE_CPU_DEBUG_EIP, 0u) ||
-            !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(state.machine,
+        failed |= !nxvm_hardware_test_board_base_composition_segment_patch(&state, X86_CORE_CPU_DEBUG_ESP, 0x8000u) ||
+            !nxvm_hardware_test_board_base_composition_segment_capture(&state, &before) ||
+            !nxvm_hardware_test_board_base_composition_segment_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_DATA_ADDRESS + 0x8000u, selector,
+            sizeof(selector)) || !nxvm_hardware_test_board_base_composition_segment_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SEG_CODE_ADDRESS, pop_fs,
+            sizeof(pop_fs)) || !nxvm_hardware_test_board_base_composition_segment_patch(&state, X86_CORE_CPU_DEBUG_EIP, 0u) ||
+            !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(state.machine,
                 budget, &result), &result) ||
-            !segment_capture(&state, &after) || after.esp != before.esp ||
+            !nxvm_hardware_test_board_base_composition_segment_capture(&state, &after) || after.esp != before.esp ||
             lib_memory_compare(&after.fs, &before.fs, sizeof(after.fs)) != 0;
     }
     x86_core_machine_destroy(state.machine);
@@ -444,10 +444,10 @@ static lib_i32 segment_test_pop_fault_atomicity(void)
 
 lib_i32 main(void)
 {
-    lib_i32 rejected_286 = segment_test_80286_protected_cache_rejections();
-    lib_i32 lxs_faults = segment_test_lxs_fault_atomicity();
-    lib_i32 sreg_faults = segment_test_protected_sreg_failures();
-    lib_i32 pop_fault = segment_test_pop_fault_atomicity();
+    lib_i32 rejected_286 = nxvm_hardware_test_board_base_composition_segment_test_80286_protected_cache_rejections();
+    lib_i32 lxs_faults = nxvm_hardware_test_board_base_composition_segment_test_lxs_fault_atomicity();
+    lib_i32 sreg_faults = nxvm_hardware_test_board_base_composition_segment_test_protected_sreg_failures();
+    lib_i32 pop_fault = nxvm_hardware_test_board_base_composition_segment_test_pop_fault_atomicity();
 
     if (rejected_286 || lxs_faults || sreg_faults || pop_fault) {
         lib_c_fprintf(lib_c_stderr, "SEGMENT-SELECTOR-BOARD:FAIL 286=%d lxs=%d sreg=%d pop=%d\n",

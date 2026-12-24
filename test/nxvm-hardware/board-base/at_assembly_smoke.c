@@ -4,11 +4,11 @@
 #include "nxvm-hardware/board-base/at_assembly_interface.h"
 #include "nxvm-hardware/board-base/pc_at_profile_interface.h"
 
-static lib_bool reject_descriptor;
-static lib_i32 descriptor_validate(const nxvm_hardware_board_base_pc_at_descriptor *descriptor)
-{ return descriptor != LIB_NULL && !reject_descriptor; }
+static lib_bool nxvm_hardware_test_board_base_reject_descriptor;
+static lib_i32 nxvm_hardware_test_board_base_descriptor_validate(const nxvm_hardware_board_base_pc_at_descriptor *descriptor)
+{ return descriptor != LIB_NULL && !nxvm_hardware_test_board_base_reject_descriptor; }
 
-static void descriptor_contracts(void)
+static void nxvm_hardware_test_board_base_descriptor_contracts(void)
 {
     nxvm_hardware_board_at_port_leaf leaves[NXVM_HARDWARE_BOARD_AT_PORT_LEAF_COUNT];
     nxvm_hardware_board_at_route routes[4];
@@ -21,7 +21,7 @@ static void descriptor_contracts(void)
         .default_memory_bytes = 2u * 1024u * 1024u, .fdc_bounce_segment = 0x600u,
         .kbc_aux_absent = LIB_TRUE, .port_leaves = leaves, .port_leaf_count = NXVM_HARDWARE_BOARD_AT_PORT_LEAF_COUNT,
         .routes = routes, .route_count = 4u, .firmware_services = services,
-        .firmware_service_count = 1u, .validate = descriptor_validate
+        .firmware_service_count = 1u, .validate = nxvm_hardware_test_board_base_descriptor_validate
     };
     const struct { x86_core_cpu_profile cpu; x86_fpu_profile fpu; } requests[] = {
         {X86_CORE_CPU_PROFILE_DEFAULT, X86_FPU_PROFILE_NONE},
@@ -53,11 +53,11 @@ static void descriptor_contracts(void)
     lib_test_assert(!nxvm_hardware_board_base_pc_at_cpu_contract_select(&descriptor,
         X86_CORE_CPU_PROFILE_80386, (x86_fpu_profile)99u, &contract));
     lib_test_assert(lib_memory_compare(&contract, &before, sizeof(before)) == 0);
-    reject_descriptor = LIB_TRUE;
+    nxvm_hardware_test_board_base_reject_descriptor = LIB_TRUE;
     lib_test_assert(!nxvm_hardware_board_base_pc_at_cpu_contract_select(&descriptor,
         X86_CORE_CPU_PROFILE_DEFAULT, X86_FPU_PROFILE_NONE, &contract));
     lib_test_assert(lib_memory_compare(&contract, &before, sizeof(before)) == 0);
-    reject_descriptor = LIB_FALSE;
+    nxvm_hardware_test_board_base_reject_descriptor = LIB_FALSE;
     nxvm_hardware_board_base_pc_at_plan_snapshot snapshot = {0};
     lib_test_assert(nxvm_hardware_board_base_pc_at_values_create(&descriptor,
         X86_CORE_CPU_PROFILE_DEFAULT, X86_FPU_PROFILE_NONE, &snapshot.values) == LIB_STATUS_OK);
@@ -73,7 +73,7 @@ static void descriptor_contracts(void)
         snapshot.descriptor.cmos.floppy_type == 4u);
 }
 
-static void topology_values(void)
+static void nxvm_hardware_test_board_base_topology_values(void)
 {
     for (lib_u32 ega = 0u; ega < 2u; ++ega) {
         nxvm_hardware_board_base_plan_topology topology = {0};
@@ -105,7 +105,7 @@ static void topology_values(void)
     }
 }
 
-static void endpoints(void)
+static void nxvm_hardware_test_board_base_endpoints(void)
 {
     nxvm_hardware_board_at_port_leaf leaves[NXVM_HARDWARE_BOARD_AT_PORT_LEAF_COUNT];
     nxvm_hardware_board_at_route routes[4u];
@@ -134,7 +134,7 @@ static void endpoints(void)
     lib_test_assert(lib_memory_compare(&before, &fdc, sizeof(before)) == 0);
 }
 
-static void missing_endpoints(void)
+static void nxvm_hardware_test_board_base_missing_endpoints(void)
 {
     const nxvm_hardware_board_at_device_role required[] = { NXVM_HARDWARE_BOARD_AT_DEVICE_CMOS, NXVM_HARDWARE_BOARD_AT_DEVICE_VADP,
         NXVM_HARDWARE_BOARD_AT_DEVICE_VADP_ATTRIBUTE, NXVM_HARDWARE_BOARD_AT_DEVICE_VADP_SEQUENCER, NXVM_HARDWARE_BOARD_AT_DEVICE_VADP_GRAPHICS };
@@ -157,9 +157,9 @@ static void missing_endpoints(void)
 
 lib_i32 main(void)
 {
-    topology_values();
-    endpoints();
-    missing_endpoints();
-    descriptor_contracts();
+    nxvm_hardware_test_board_base_topology_values();
+    nxvm_hardware_test_board_base_endpoints();
+    nxvm_hardware_test_board_base_missing_endpoints();
+    nxvm_hardware_test_board_base_descriptor_contracts();
     return 0;
 }

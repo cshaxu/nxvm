@@ -7,12 +7,12 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "nxvm-hardware/board-base/media_interface.h"
 
-typedef struct nxvm_test_fdc_topology_media {
+typedef struct nxvm_hardware_test_board_base_fdc_topology_media {
     lib_u8 byte;
     lib_u32 read_count;
-} nxvm_test_fdc_topology_media;
+} nxvm_hardware_test_board_base_fdc_topology_media;
 
-static nxvm_hardware_board_base_media_result nxvm_test_fdc_topology_query(void *context,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_fdc_topology_query(void *context,
     nxvm_hardware_board_base_media_info *out_info)
 {
     if (context == LIB_NULL || out_info == LIB_NULL) {
@@ -30,10 +30,10 @@ static nxvm_hardware_board_base_media_result nxvm_test_fdc_topology_query(void *
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_hardware_board_base_media_result nxvm_test_fdc_topology_read(void *context,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_fdc_topology_read(void *context,
     lib_u64 offset, void *buffer, lib_u32 byte_count)
 {
-    nxvm_test_fdc_topology_media *media = context;
+    nxvm_hardware_test_board_base_fdc_topology_media *media = context;
 
     if (media == LIB_NULL || buffer == LIB_NULL || offset >= 512u || byte_count != 1u) {
         return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
@@ -43,48 +43,48 @@ static nxvm_hardware_board_base_media_result nxvm_test_fdc_topology_read(void *c
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static const nxvm_hardware_board_base_media_provider nxvm_test_fdc_topology_provider = {
-    .query = nxvm_test_fdc_topology_query,
-    .read_bytes = nxvm_test_fdc_topology_read,
+static const nxvm_hardware_board_base_media_provider nxvm_hardware_test_board_base_fdc_topology_provider = {
+    .query = nxvm_hardware_test_board_base_fdc_topology_query,
+    .read_bytes = nxvm_hardware_test_board_base_fdc_topology_read,
 };
 
-static void nxvm_test_fdc_topology_command(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
+static void nxvm_hardware_test_board_base_fdc_topology_command(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
     const lib_u8 *bytes, lib_size count)
 {
     lib_size index;
 
     for (index = 0u; index < count; ++index) {
-        test_fdc_port_write(port, 0x03f5u, bytes[index]);
+        nxvm_hardware_test_board_base_fdc_port_write(port, 0x03f5u, bytes[index]);
     }
-    test_fdc_advance(fdc);
-    lib_test_assert(test_fdc_finish_command_wait(fdc));
+    nxvm_hardware_test_board_base_fdc_advance(fdc);
+    lib_test_assert(nxvm_hardware_test_board_base_fdc_finish_command_wait(fdc));
 }
 
-static lib_i32 nxvm_test_fdc_topology_result(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
+static lib_i32 nxvm_hardware_test_board_base_fdc_topology_result(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
     lib_u8 *result, lib_size count)
 {
     lib_size index;
 
-    test_fdc_advance(fdc);
+    nxvm_hardware_test_board_base_fdc_advance(fdc);
     for (index = 0u; index < count; ++index) {
-        result[index] = (lib_u8)test_fdc_port_read(port, 0x03f5u);
+        result[index] = (lib_u8)nxvm_hardware_test_board_base_fdc_port_read(port, 0x03f5u);
     }
-    return (test_fdc_port_read(port, 0x03f4u) & (TEST_FDC_MSR_CB | TEST_FDC_MSR_DIO)) == 0u;
+    return (nxvm_hardware_test_board_base_fdc_port_read(port, 0x03f4u) & (NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_CB | NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_DIO)) == 0u;
 }
 
-static lib_i32 nxvm_test_fdc_topology_read_sector(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
+static lib_i32 nxvm_hardware_test_board_base_fdc_topology_read_sector(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
     lib_u8 unit, lib_u8 expected, lib_u8 *result)
 {
     const lib_u8 command[] = {0x66u, unit, 0u, 0u, 1u, 2u, 1u, 0x1bu, 0xffu};
     lib_u32 index;
 
-    nxvm_test_fdc_topology_command(fdc, port, command, sizeof(command));
-    if (test_fdc_port_read(port, 0x03f5u) != expected) return 0;
+    nxvm_hardware_test_board_base_fdc_topology_command(fdc, port, command, sizeof(command));
+    if (nxvm_hardware_test_board_base_fdc_port_read(port, 0x03f5u) != expected) return 0;
     for (index = 1u; index < 512u; ++index) {
-        if (!test_fdc_advance_ticks(fdc, 256u)) return 0;
-        (void)test_fdc_port_read(port, 0x03f5u);
+        if (!nxvm_hardware_test_board_base_fdc_advance_ticks(fdc, 256u)) return 0;
+        (void)nxvm_hardware_test_board_base_fdc_port_read(port, 0x03f5u);
     }
-    return nxvm_test_fdc_topology_result(fdc, port, result, 7u) &&
+    return nxvm_hardware_test_board_base_fdc_topology_result(fdc, port, result, 7u) &&
         result[0] == unit && result[1] == 0u;
 }
 
@@ -114,8 +114,8 @@ int main(void)
     const nxvm_hardware_board_base_dma_wiring dma_wiring = { .fdc_channel = 2u,
         .controller_count = NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
         .cascade_channel = NXVM_HARDWARE_BOARD_BASE_DMA_CASCADE_CHANNEL };
-    nxvm_test_fdc_topology_media drive0 = {.byte = 0xa1u};
-    nxvm_test_fdc_topology_media drive1 = {.byte = 0xb2u};
+    nxvm_hardware_test_board_base_fdc_topology_media drive0 = {.byte = 0xa1u};
+    nxvm_hardware_test_board_base_fdc_topology_media drive1 = {.byte = 0xb2u};
     nxvm_hardware_board_base_media_registry *media = LIB_NULL;
     nxvm_hardware_board_base_dma_request_binding dma_request = {0};
     nxvm_hardware_board_base_fdc_topology topology = {0};
@@ -135,12 +135,12 @@ int main(void)
         port = machine;
         if (fdc == LIB_NULL || port == LIB_NULL ||
             nxvm_hardware_board_base_media_registry_bind(media, 11u, &drive0,
-                &nxvm_test_fdc_topology_provider) != LIB_STATUS_OK ||
+                &nxvm_hardware_test_board_base_fdc_topology_provider) != LIB_STATUS_OK ||
             nxvm_hardware_board_base_media_registry_bind(media, 12u, &drive1,
-                &nxvm_test_fdc_topology_provider) != LIB_STATUS_OK ||
+                &nxvm_hardware_test_board_base_fdc_topology_provider) != LIB_STATUS_OK ||
             nxvm_hardware_board_base_media_registry_freeze(media) != LIB_STATUS_OK ||
             nxvm_hardware_board_base_media_registry_bind(media, 13u, &drive0,
-                &nxvm_test_fdc_topology_provider) != LIB_STATUS_INVALID_STATE ||
+                &nxvm_hardware_test_board_base_fdc_topology_provider) != LIB_STATUS_INVALID_STATE ||
             nxvm_hardware_board_base_configure_dma(board, &dma_wiring, &dma_request) !=
                 LIB_STATUS_OK) {
             failed |= 0x02;
@@ -155,90 +155,90 @@ int main(void)
                 failed |= 0x04;
             } else {
                 failed |= fdc->data.ccr != NXVM_HARDWARE_BOARD_BASE_VFDC_CCR_RATE_250;
-                failed |= test_fdc_port_read(port, fdc_config.dor_port) != 0u;
-                test_fdc_port_write(port, 0x03f2u, 0x1cu);
-                failed |= test_fdc_port_read(port, fdc_config.dor_port) != 0x1cu;
-                failed |= test_fdc_port_read(port, fdc_config.dor_port) != 0x1cu;
+                failed |= nxvm_hardware_test_board_base_fdc_port_read(port, fdc_config.dor_port) != 0u;
+                nxvm_hardware_test_board_base_fdc_port_write(port, 0x03f2u, 0x1cu);
+                failed |= nxvm_hardware_test_board_base_fdc_port_read(port, fdc_config.dor_port) != 0x1cu;
+                failed |= nxvm_hardware_test_board_base_fdc_port_read(port, fdc_config.dor_port) != 0x1cu;
                 failed |= nxvm_hardware_board_base_pic_irq_source_is_asserted(fdc->connect.irq_source) ? 0x08 : 0;
-                failed |= !test_fdc_advance_due(fdc) ? 0x08 : 0;
+                failed |= !nxvm_hardware_test_board_base_fdc_advance_due(fdc) ? 0x08 : 0;
                 failed |= !nxvm_hardware_board_base_pic_irq_source_is_asserted(fdc->connect.irq_source) ? 0x08 : 0;
                 for (reset_drive = 0u; reset_drive < NXVM_HARDWARE_BOARD_BASE_FDC_DRIVE_COUNT;
                     ++reset_drive) {
-                    nxvm_test_fdc_topology_command(fdc, port,
+                    nxvm_hardware_test_board_base_fdc_topology_command(fdc, port,
                         (const lib_u8[]){0x08u}, 1u);
-                    failed |= (!nxvm_test_fdc_topology_result(fdc, port, result, 2u) ||
-                        result[0] != (TEST_FDC_ST0_READY_CHANGE | reset_drive) ||
+                    failed |= (!nxvm_hardware_test_board_base_fdc_topology_result(fdc, port, result, 2u) ||
+                        result[0] != (NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_READY_CHANGE | reset_drive) ||
                         result[1] != 0u || nxvm_hardware_board_base_pic_irq_source_is_asserted(fdc->connect.irq_source)) ? 0x08 : 0;
                 }
-                test_fdc_port_write(port, 0x03f2u, 0x1cu);
-                nxvm_test_fdc_topology_command(fdc, port,
+                nxvm_hardware_test_board_base_fdc_port_write(port, 0x03f2u, 0x1cu);
+                nxvm_hardware_test_board_base_fdc_topology_command(fdc, port,
                     (const lib_u8[]){0x08u}, 1u);
-                failed |= (!nxvm_test_fdc_topology_result(fdc, port, result, 1u) ||
+                failed |= (!nxvm_hardware_test_board_base_fdc_topology_result(fdc, port, result, 1u) ||
                     result[0] != 0x80u ||
                     nxvm_hardware_board_base_pic_irq_source_is_asserted(fdc->connect.irq_source)) ? 0x08 : 0;
-                nxvm_test_fdc_topology_command(fdc, port, specify_non_dma,
+                nxvm_hardware_test_board_base_fdc_topology_command(fdc, port, specify_non_dma,
                     sizeof(specify_non_dma));
-                nxvm_test_fdc_topology_command(fdc, port, sense_drive,
+                nxvm_hardware_test_board_base_fdc_topology_command(fdc, port, sense_drive,
                     sizeof(sense_drive));
-                failed |= (!nxvm_test_fdc_topology_result(fdc, port, result, 1u) ||
+                failed |= (!nxvm_hardware_test_board_base_fdc_topology_result(fdc, port, result, 1u) ||
                     result[0] != 0x38u ||
-                    !nxvm_test_fdc_topology_read_sector(fdc, port, 0u, 0xa1u, result) ||
+                    !nxvm_hardware_test_board_base_fdc_topology_read_sector(fdc, port, 0u, 0xa1u, result) ||
                     drive0.read_count != 512u || drive1.read_count != 0u) ? 0x10 : 0;
 
-                test_fdc_port_write(port, 0x03f2u, 0x2du);
-                failed |= test_fdc_port_read(port, fdc_config.dor_port) != 0x2du;
+                nxvm_hardware_test_board_base_fdc_port_write(port, 0x03f2u, 0x2du);
+                failed |= nxvm_hardware_test_board_base_fdc_port_read(port, fdc_config.dor_port) != 0x2du;
                 sense_drive[1] = 1u;
-                nxvm_test_fdc_topology_command(fdc, port, sense_drive,
+                nxvm_hardware_test_board_base_fdc_topology_command(fdc, port, sense_drive,
                     sizeof(sense_drive));
-                failed |= (!nxvm_test_fdc_topology_result(fdc, port, result, 1u) ||
+                failed |= (!nxvm_hardware_test_board_base_fdc_topology_result(fdc, port, result, 1u) ||
                     result[0] != 0x39u ||
-                    !nxvm_test_fdc_topology_read_sector(fdc, port, 1u, 0xb2u, result) ||
+                    !nxvm_hardware_test_board_base_fdc_topology_read_sector(fdc, port, 1u, 0xb2u, result) ||
                     drive0.read_count != 512u || drive1.read_count != 512u) ? 0x20 : 0;
 
-                nxvm_test_fdc_topology_command(fdc, port,
+                nxvm_hardware_test_board_base_fdc_topology_command(fdc, port,
                     (const lib_u8[]){0xe6u, 0u, 0u, 0u, 1u, 2u, 1u, 0x1bu, 0xffu}, 9u);
-                failed |= (!nxvm_test_fdc_topology_result(fdc, port, result, 7u) ||
-                    result[0] != TEST_FDC_ST0_ABNORMAL || result[1] != 0x04u ||
+                failed |= (!nxvm_hardware_test_board_base_fdc_topology_result(fdc, port, result, 7u) ||
+                    result[0] != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_ABNORMAL || result[1] != 0x04u ||
                     drive0.read_count != 512u || drive1.read_count != 512u) ? 0x40 : 0;
 
-                test_fdc_port_write(port, 0x03f2u, 0x4eu);
+                nxvm_hardware_test_board_base_fdc_port_write(port, 0x03f2u, 0x4eu);
                 sense_drive[1] = 2u;
-                nxvm_test_fdc_topology_command(fdc, port, sense_drive,
+                nxvm_hardware_test_board_base_fdc_topology_command(fdc, port, sense_drive,
                     sizeof(sense_drive));
-                failed |= (!nxvm_test_fdc_topology_result(fdc, port, result, 1u) ||
+                failed |= (!nxvm_hardware_test_board_base_fdc_topology_result(fdc, port, result, 1u) ||
                     result[0] != 0x22u) ? 0x80 : 0;
-                nxvm_test_fdc_topology_command(fdc, port,
+                nxvm_hardware_test_board_base_fdc_topology_command(fdc, port,
                     (const lib_u8[]){0x07u, 2u}, 2u);
                 for (lib_u8 step = 0u; step < 77u &&
-                        (test_fdc_port_read(port, 0x03f4u) & 0x04u) != 0u; ++step)
-                    failed |= !test_fdc_advance_due(fdc) ? 0x100 : 0;
-                nxvm_test_fdc_topology_command(fdc, port,
+                        (nxvm_hardware_test_board_base_fdc_port_read(port, 0x03f4u) & 0x04u) != 0u; ++step)
+                    failed |= !nxvm_hardware_test_board_base_fdc_advance_due(fdc) ? 0x100 : 0;
+                nxvm_hardware_test_board_base_fdc_topology_command(fdc, port,
                     (const lib_u8[]){0x08u}, 1u);
-                failed |= (!nxvm_test_fdc_topology_result(fdc, port, result, 2u) ||
-                    result[0] != (TEST_FDC_ST0_ABNORMAL |
-                        TEST_FDC_ST0_SEEK_END | TEST_FDC_ST0_EQUIPMENT_CHECK | 2u) ||
+                failed |= (!nxvm_hardware_test_board_base_fdc_topology_result(fdc, port, result, 2u) ||
+                    result[0] != (NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_ABNORMAL |
+                        NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_SEEK_END | NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_EQUIPMENT_CHECK | 2u) ||
                     result[1] != 0u) ? 0x100 : 0;
-                nxvm_test_fdc_topology_command(fdc, port,
+                nxvm_hardware_test_board_base_fdc_topology_command(fdc, port,
                     (const lib_u8[]){0x0fu, 2u, 1u}, 3u);
-                failed |= !test_fdc_advance_due(fdc) ? 0x200 : 0;
-                nxvm_test_fdc_topology_command(fdc, port,
+                failed |= !nxvm_hardware_test_board_base_fdc_advance_due(fdc) ? 0x200 : 0;
+                nxvm_hardware_test_board_base_fdc_topology_command(fdc, port,
                     (const lib_u8[]){0x08u}, 1u);
-                failed |= (!nxvm_test_fdc_topology_result(fdc, port, result, 2u) ||
-                    result[0] != (TEST_FDC_ST0_SEEK_END | 2u) ||
+                failed |= (!nxvm_hardware_test_board_base_fdc_topology_result(fdc, port, result, 2u) ||
+                    result[0] != (NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_SEEK_END | 2u) ||
                     result[1] != 1u) ? 0x200 : 0;
-                nxvm_test_fdc_topology_command(fdc, port, read_absent, sizeof(read_absent));
-                failed |= (!nxvm_test_fdc_topology_result(fdc, port, result, 7u) ||
+                nxvm_hardware_test_board_base_fdc_topology_command(fdc, port, read_absent, sizeof(read_absent));
+                failed |= (!nxvm_hardware_test_board_base_fdc_topology_result(fdc, port, result, 7u) ||
                     result[0] != 0x42u || result[1] != 0x04u ||
                     drive0.read_count != 512u || drive1.read_count != 512u) ? 0x400 : 0;
                 nxvm_hardware_board_base_fdc_reset(fdc);
-                failed |= test_fdc_port_read(port, fdc_config.dor_port) != 0u;
-                test_fdc_port_write(port, fdc_config.dor_port, 0x1cu);
-                nxvm_test_fdc_topology_command(fdc, port,
+                failed |= nxvm_hardware_test_board_base_fdc_port_read(port, fdc_config.dor_port) != 0u;
+                nxvm_hardware_test_board_base_fdc_port_write(port, fdc_config.dor_port, 0x1cu);
+                nxvm_hardware_test_board_base_fdc_topology_command(fdc, port,
                     (const lib_u8[]){0x12u, 0x80u}, 2u);
-                failed |= (test_fdc_port_read(port, fdc_config.status_port) & 0xd0u) != 0x80u;
-                nxvm_test_fdc_topology_command(fdc, port,
+                failed |= (nxvm_hardware_test_board_base_fdc_port_read(port, fdc_config.status_port) & 0xd0u) != 0x80u;
+                nxvm_hardware_test_board_base_fdc_topology_command(fdc, port,
                     (const lib_u8[]){0x94u}, 1u);
-                failed |= !nxvm_test_fdc_topology_result(fdc, port, result, 1u) ||
+                failed |= !nxvm_hardware_test_board_base_fdc_topology_result(fdc, port, result, 1u) ||
                     result[0] != 0x10u;
             }
         }

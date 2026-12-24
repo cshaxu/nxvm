@@ -8,7 +8,7 @@
 #include "nxvm-hardware/board-base/pic_bus_interface.h"
 #include "support/instruction_fixture.h"
 
-static lib_i32 pusha_popa_read_image(test_board_instruction *state, lib_u32 address,
+static lib_i32 nxvm_hardware_test_board_base_pusha_popa_read_image(nxvm_hardware_test_board_base_support_instruction *state, lib_u32 address,
     lib_u8 width, lib_u32 *value)
 {
     *value = 0u;
@@ -16,7 +16,7 @@ static lib_i32 pusha_popa_read_image(test_board_instruction *state, lib_u32 addr
         address, (void *)lib_pointer_to_uptr(&(*value)), width) == LIB_STATUS_OK;
 }
 
-static lib_i32 pusha_popa_expect_push_image(test_board_instruction *state,
+static lib_i32 nxvm_hardware_test_board_base_pusha_popa_expect_push_image(nxvm_hardware_test_board_base_support_instruction *state,
     const x86_core_cpu_debug_cpu_snapshot *before, lib_u32 stack, lib_u8 width)
 {
     const lib_u32 expected[] = {
@@ -30,35 +30,35 @@ static lib_i32 pusha_popa_expect_push_image(test_board_instruction *state,
     {
         lib_u32 image;
 
-        if (!pusha_popa_read_image(state, stack + slot * width, width, &image) ||
+        if (!nxvm_hardware_test_board_base_pusha_popa_read_image(state, stack + slot * width, width, &image) ||
             image != (width == 2u ? (expected[slot] & 0xffffu) : expected[slot]))
             return 0;
     }
     return 1;
 }
 
-static lib_i32 pusha_popa_test_protected_pusha_limit(void)
+static lib_i32 nxvm_hardware_test_board_base_pusha_popa_test_protected_pusha_limit(void)
 {
     static const lib_u8 code[] = {0x60u};
-    test_board_instruction state;
+    nxvm_hardware_test_board_base_support_instruction state;
     x86_core_cpu_debug_cpu_snapshot before;
     x86_core_cpu_debug_cpu_snapshot after;
     x86_core_machine_run_result result;
     lib_u16 expected[] = {0xa001u, 0xa002u, 0xa003u, 0xa004u, 0xa005u};
     lib_u8 slot;
-    lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
+    lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
 
     if (!failed)
-        failed |= !test_board_instruction_boot_protected(&state, 0u, 0x18u, LIB_TRUE);
+        failed |= !nxvm_hardware_test_board_base_support_instruction_boot_protected(&state, 0u, 0x18u, LIB_TRUE);
     if (!failed)
     {
-        failed |= test_board_instruction_seed(&state, 0x12340022u, 0xa1a23344u) != LIB_STATUS_OK;
+        failed |= nxvm_hardware_test_board_base_support_instruction_seed(&state, 0x12340022u, 0xa1a23344u) != LIB_STATUS_OK;
         failed |= x86_core_machine_memory_write(state.machine, 0x4018u, expected,
             sizeof(expected)) != LIB_STATUS_OK || x86_core_machine_memory_write(
             state.machine, 0x2000u, code, sizeof(code)) != LIB_STATUS_OK;
         failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
-        failed |= !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(
+        failed |= !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(
             state.machine, (x86_core_machine_run_budget){1u, 0u}, &result), &result);
         failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK;
@@ -68,12 +68,12 @@ static lib_i32 pusha_popa_test_protected_pusha_limit(void)
             after.ebx != before.ebx || after.ebp != before.ebp ||
             after.esi != before.esi || after.edi != before.edi ||
             after.eflags != before.eflags || after.esp != before.esp ||
-            !test_board_instruction_segments_same(&before, &after);
+            !nxvm_hardware_test_board_base_support_instruction_segments_same(&before, &after);
         for (slot = 0u; !failed && slot != sizeof(expected) / sizeof(expected[0]); ++slot)
         {
             lib_u32 value;
 
-            failed |= !pusha_popa_read_image(&state, 0x4018u + slot * 2u, 2u,
+            failed |= !nxvm_hardware_test_board_base_pusha_popa_read_image(&state, 0x4018u + slot * 2u, 2u,
                 &value) || value != expected[slot];
         }
     }
@@ -81,29 +81,29 @@ static lib_i32 pusha_popa_test_protected_pusha_limit(void)
     return !failed;
 }
 
-static lib_i32 pusha_popa_test_protected_popa_limit(void)
+static lib_i32 nxvm_hardware_test_board_base_pusha_popa_test_protected_popa_limit(void)
 {
     static const lib_u8 code[] = {0x61u};
     static const lib_u16 image[] = {0x1111u, 0x2222u, 0x3333u, 0x4444u,
         0x5555u, 0x6666u, 0x7777u, 0x8888u};
-    test_board_instruction state;
+    nxvm_hardware_test_board_base_support_instruction state;
     x86_core_cpu_debug_cpu_snapshot before;
     x86_core_cpu_debug_cpu_snapshot after;
     x86_core_machine_run_result result;
     lib_u8 slot;
-    lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
+    lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
 
     if (!failed)
-        failed |= !test_board_instruction_boot_protected(&state, 0u, 0x1fu, LIB_FALSE);
+        failed |= !nxvm_hardware_test_board_base_support_instruction_boot_protected(&state, 0u, 0x1fu, LIB_FALSE);
     if (!failed)
     {
-        failed |= test_board_instruction_seed(&state, 0x12340018u, 0xa1a23344u) != LIB_STATUS_OK;
+        failed |= nxvm_hardware_test_board_base_support_instruction_seed(&state, 0x12340018u, 0xa1a23344u) != LIB_STATUS_OK;
         failed |= x86_core_machine_memory_write(state.machine, 0x4018u, image,
             sizeof(image)) != LIB_STATUS_OK || x86_core_machine_memory_write(
             state.machine, 0x2000u, code, sizeof(code)) != LIB_STATUS_OK;
         failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
-        failed |= !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(
+        failed |= !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(
             state.machine, (x86_core_machine_run_budget){1u, 0u}, &result), &result);
         failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK;
@@ -113,13 +113,13 @@ static lib_i32 pusha_popa_test_protected_popa_limit(void)
             after.ebx != before.ebx || after.esp != before.esp ||
             after.ebp != before.ebp || after.esi != before.esi ||
             after.edi != before.edi ||
-            after.eflags != before.eflags || !test_board_instruction_segments_same(
+            after.eflags != before.eflags || !nxvm_hardware_test_board_base_support_instruction_segments_same(
             &before, &after);
         for (slot = 0u; !failed && slot != sizeof(image) / sizeof(image[0]); ++slot)
         {
             lib_u32 value;
 
-            failed |= !pusha_popa_read_image(&state, 0x4018u + slot * 2u, 2u,
+            failed |= !nxvm_hardware_test_board_base_pusha_popa_read_image(&state, 0x4018u + slot * 2u, 2u,
                 &value) || value != image[slot];
         }
     }
@@ -127,7 +127,7 @@ static lib_i32 pusha_popa_test_protected_popa_limit(void)
     return !failed;
 }
 
-static lib_i32 pusha_popa_test_irq_no_shadow(void)
+static lib_i32 nxvm_hardware_test_board_base_pusha_popa_test_irq_no_shadow(void)
 {
     static const lib_u8 codes[][2] = {{0x60u, 0x90u}, {0x61u, 0x90u}};
     static const lib_u8 halt = 0xf4u;
@@ -135,7 +135,7 @@ static lib_i32 pusha_popa_test_irq_no_shadow(void)
 
     for (form = 0u; form != 2u; ++form)
     {
-        test_board_instruction state;
+        nxvm_hardware_test_board_base_support_instruction state;
         nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot before;
@@ -145,12 +145,12 @@ static lib_i32 pusha_popa_test_irq_no_shadow(void)
         lib_u16 frame_ip = 0u;
         lib_u16 image[] = {0x1111u, 0x2222u, 0x3333u, 0x4444u,
             0x5555u, 0x6666u, 0x7777u, 0x8888u};
-        lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
+        lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
             &state);
 
         if (!failed)
         {
-            failed |= test_board_instruction_seed(&state, 0x12348000u, 0xa1a23344u) != LIB_STATUS_OK;
+            failed |= nxvm_hardware_test_board_base_support_instruction_seed(&state, 0x12348000u, 0xa1a23344u) != LIB_STATUS_OK;
             if (form != 0u)
                 failed |= x86_core_machine_memory_write(state.machine, 0x8000u, image,
                     sizeof(image)) != LIB_STATUS_OK;
@@ -164,8 +164,8 @@ static lib_i32 pusha_popa_test_irq_no_shadow(void)
         if (!failed)
         {
             lib_memory_set(&source, 0, sizeof(source));
-            test_pic_program_vector(state.board->shared_pic_master, 0x20u);
-            test_pic_bind_source(&source,
+            nxvm_hardware_test_board_base_pic_program_vector(state.board->shared_pic_master, 0x20u);
+            nxvm_hardware_test_board_base_pic_bind_source(&source,
                 state.board->shared_pic_master, state.board->shared_pic_slave,
                 0u);
             nxvm_hardware_board_base_pic_irq_source_assert(source);
@@ -181,11 +181,11 @@ static lib_i32 pusha_popa_test_irq_no_shadow(void)
                 failed |= x86_core_machine_memory_inspect(state.machine,
                 after.ss.base + (lib_u16)after.esp,
                 (void *)lib_pointer_to_uptr(&(frame_ip)), sizeof(frame_ip)) != LIB_STATUS_OK ||
-                after.eip != 0x101u || frame_ip != 1u || !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) ||
-                (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u);
+                after.eip != 0x101u || frame_ip != 1u || !(((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u) ||
+                (((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0au)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u))) != 0u);
             if (!failed && form == 0u)
             {
-                failed |= after.esp != 0x12347feau || !pusha_popa_expect_push_image(
+                failed |= after.esp != 0x12347feau || !nxvm_hardware_test_board_base_pusha_popa_expect_push_image(
                     &state, &before, 0x7ff0u, 2u);
             }
             else if (!failed)
@@ -206,17 +206,17 @@ static lib_i32 pusha_popa_test_irq_no_shadow(void)
 
 lib_i32 main(void)
 {
-    if (!pusha_popa_test_protected_pusha_limit())
+    if (!nxvm_hardware_test_board_base_pusha_popa_test_protected_pusha_limit())
     {
         lib_c_printf("PUSHA-POPA stage=protected-pusha\n");
         return 1;
     }
-    if (!pusha_popa_test_protected_popa_limit())
+    if (!nxvm_hardware_test_board_base_pusha_popa_test_protected_popa_limit())
     {
         lib_c_printf("PUSHA-POPA stage=protected-popa\n");
         return 1;
     }
-    if (!pusha_popa_test_irq_no_shadow())
+    if (!nxvm_hardware_test_board_base_pusha_popa_test_irq_no_shadow())
     {
         lib_c_printf("PUSHA-POPA stage=irq\n");
         return 1;

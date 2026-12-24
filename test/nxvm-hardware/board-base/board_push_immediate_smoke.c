@@ -8,7 +8,7 @@
 #include "nxvm-hardware/board-base/pic_bus_interface.h"
 #include "support/instruction_fixture.h"
 
-static lib_i32 push_immediate_test_protected(void)
+static lib_i32 nxvm_hardware_test_board_base_push_immediate_test_protected(void)
 {
     static const lib_u8 codes[][6] = {{0x68u,0x34u,0x12u},
         {0x66u,0x6au,0x80u}};
@@ -17,29 +17,29 @@ static lib_i32 push_immediate_test_protected(void)
 
     for (form = 0u; form != 2u; ++form)
     {
-        test_board_instruction state;
+        nxvm_hardware_test_board_base_support_instruction state;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot before;
         x86_core_cpu_debug_cpu_snapshot after;
         lib_u32 sentinel = 0xdeadbeefu;
         lib_u32 observed = 0u;
-        lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
+        lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
             &state);
 
         if (!failed)
-            failed |= !test_board_instruction_boot_protected(&state, 0u, 0xffffu, LIB_TRUE);
+            failed |= !nxvm_hardware_test_board_base_support_instruction_boot_protected(&state, 0u, 0xffffu, LIB_TRUE);
         if (!failed)
         {
             lib_u32 stack = form == 0u ? 0xbffeu : 0xbffcu;
             lib_u8 width = form == 0u ? 2u : 4u;
 
-            failed |= test_board_instruction_seed(&state, 0x12348000u, 0xa1a23344u) != LIB_STATUS_OK;
+            failed |= nxvm_hardware_test_board_base_support_instruction_seed(&state, 0x12348000u, 0xa1a23344u) != LIB_STATUS_OK;
             failed |= x86_core_machine_memory_write(state.machine, stack, &sentinel,
                 width) != LIB_STATUS_OK || x86_core_machine_memory_write(
                 state.machine, 0x2000u, codes[form], bytes[form]) != LIB_STATUS_OK;
             failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
-            failed |= !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(
+            failed |= !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(
                 state.machine, (x86_core_machine_run_budget){1u,0u}, &result),
                 &result);
             failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
@@ -50,7 +50,7 @@ static lib_i32 push_immediate_test_protected(void)
                 after.ebx != before.ebx || after.esp != before.esp ||
                 after.ebp != before.ebp || after.esi != before.esi ||
                 after.edi != before.edi || after.eflags !=
-            before.eflags || !test_board_instruction_segments_same(&before, &after) ||
+            before.eflags || !nxvm_hardware_test_board_base_support_instruction_segments_same(&before, &after) ||
             x86_core_machine_memory_inspect(state.machine,
             stack, (void *)lib_pointer_to_uptr(&(observed)), width) != LIB_STATUS_OK ||
             observed != (width == 2u ? (sentinel & 0xffffu) : sentinel);
@@ -62,7 +62,7 @@ static lib_i32 push_immediate_test_protected(void)
     return 1;
 }
 
-static lib_i32 push_immediate_test_irq(void)
+static lib_i32 nxvm_hardware_test_board_base_push_immediate_test_irq(void)
 {
     static const lib_u8 codes[][5] = {{0x68u,0x34u,0x12u,0x90u},
         {0x6au,0x80u,0x90u}};
@@ -72,7 +72,7 @@ static lib_i32 push_immediate_test_irq(void)
 
     for (form = 0u; form != 2u; ++form)
     {
-        test_board_instruction state;
+        nxvm_hardware_test_board_base_support_instruction state;
         nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot after;
@@ -80,12 +80,12 @@ static lib_i32 push_immediate_test_irq(void)
         lib_u16 segment = 0u;
         lib_u16 frame_ip = 0u;
         lib_u16 value = 0u;
-        lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
+        lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
             &state);
 
         if (!failed)
         {
-            failed |= test_board_instruction_seed(&state, 0x12348000u, 0xa1a23344u) != LIB_STATUS_OK;
+            failed |= nxvm_hardware_test_board_base_support_instruction_seed(&state, 0x12348000u, 0xa1a23344u) != LIB_STATUS_OK;
             failed |= x86_core_machine_memory_write(state.machine, 0u, codes[form],
                 length[form] + 1u) != LIB_STATUS_OK || x86_core_machine_memory_write(
                 state.machine, 0x80u, &offset, 2u) != LIB_STATUS_OK ||
@@ -96,8 +96,8 @@ static lib_i32 push_immediate_test_irq(void)
         if (!failed)
         {
             lib_memory_set(&source, 0, sizeof(source));
-            test_pic_program_vector(state.board->shared_pic_master, 0x20u);
-            test_pic_bind_source(&source, state.board->shared_pic_master,
+            nxvm_hardware_test_board_base_pic_program_vector(state.board->shared_pic_master, 0x20u);
+            nxvm_hardware_test_board_base_pic_bind_source(&source, state.board->shared_pic_master,
                 state.board->shared_pic_slave, 0u);
             nxvm_hardware_board_base_pic_irq_source_assert(source);
             failed |= x86_core_machine_run(state.machine,
@@ -111,7 +111,7 @@ static lib_i32 push_immediate_test_irq(void)
                 after.ss.base + (lib_u16)after.esp,
                 (void *)lib_pointer_to_uptr(&(frame_ip)), 2u) != LIB_STATUS_OK ||
                 after.eip != 0x101u || frame_ip != length[form] ||
-                !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) || (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u) || after.esp != 0x12347ff8u ||
+                !(((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u) || (((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0au)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u))) != 0u) || after.esp != 0x12347ff8u ||
                 x86_core_machine_memory_inspect(state.machine,
                 0x7ffeu, (void *)lib_pointer_to_uptr(&(value)), 2u) != LIB_STATUS_OK ||
                 value != (form == 0u ? 0x1234u : 0xff80u);
@@ -125,12 +125,12 @@ static lib_i32 push_immediate_test_irq(void)
 
 lib_i32 main(void)
 {
-    if (!push_immediate_test_protected())
+    if (!nxvm_hardware_test_board_base_push_immediate_test_protected())
     {
         lib_c_printf("PUSH-IMMEDIATE stage=protected\n");
         return 1;
     }
-    if (!push_immediate_test_irq())
+    if (!nxvm_hardware_test_board_base_push_immediate_test_irq())
     {
         lib_c_printf("PUSH-IMMEDIATE stage=irq\n");
         return 1;

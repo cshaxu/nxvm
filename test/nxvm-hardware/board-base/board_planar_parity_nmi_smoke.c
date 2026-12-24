@@ -6,7 +6,7 @@
 
 #include "composition/planar_parity_fixture.h"
 
-static lib_i32 planar_parity_shared_memory(void)
+static lib_i32 nxvm_hardware_test_board_base_planar_parity_shared_memory(void)
 {
     nxvm_hardware_board_base_config config = {0};
     nxvm_hardware_board_at_planar_parity_config parity = {
@@ -25,7 +25,7 @@ static lib_i32 planar_parity_shared_memory(void)
     else if (nxvm_hardware_board_base_configure_planar_parity(board, &parity) != LIB_STATUS_OK) failed = 2;
     else if (x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK) failed = 3;
     else if (x86_core_machine_reset(machine) != LIB_STATUS_OK) failed = 4;
-    if (!failed) failed |= test_planar_parity_memory_fault(machine, board);
+    if (!failed) failed |= nxvm_hardware_test_board_base_composition_planar_parity_memory_fault(machine, board);
     if (!failed) failed |= nxvm_hardware_board_base_get_planar_parity_observation(board,
         &observation) != LIB_STATUS_OK || !observation.latched ||
         !observation.nmi_signaled;
@@ -33,7 +33,7 @@ static lib_i32 planar_parity_shared_memory(void)
     return failed;
 }
 
-static lib_status planar_conflict_read(void *owner, lib_u16 port, lib_u64 tick,
+static lib_status nxvm_hardware_test_board_base_planar_conflict_read(void *owner, lib_u16 port, lib_u64 tick,
     lib_u32 *value)
 {
     (void)tick;
@@ -43,7 +43,7 @@ static lib_status planar_conflict_read(void *owner, lib_u16 port, lib_u64 tick,
     return LIB_STATUS_OK;
 }
 
-static lib_i32 planar_parity_publication_rollback(void)
+static lib_i32 nxvm_hardware_test_board_base_planar_parity_publication_rollback(void)
 {
     const nxvm_hardware_board_base_config config = {.memory_bytes = 512u * 1024u};
     const nxvm_hardware_board_at_planar_parity_config parity = {
@@ -53,7 +53,7 @@ static lib_i32 planar_parity_publication_rollback(void)
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     const x86_core_machine_port_route conflict = {
-        .address = NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B, .read = planar_conflict_read,
+        .address = NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B, .read = nxvm_hardware_test_board_base_planar_conflict_read,
         .owner = &machine
     };
     lib_i32 failed = 1;
@@ -62,11 +62,11 @@ static lib_i32 planar_parity_publication_rollback(void)
     if (x86_core_machine_install_port_routes(machine, &conflict, 1u) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_configure_planar_parity(board, &parity) !=
             LIB_STATUS_INVALID_ARGUMENT ||
-        test_planar_parity_memory_binding(machine, LIB_NULL) ||
+        nxvm_hardware_test_board_base_composition_planar_parity_memory_binding(machine, LIB_NULL) ||
         board->planar_parity != LIB_NULL ||
         x86_core_machine_remove_port_routes(machine, &machine) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_configure_planar_parity(board, &parity) != LIB_STATUS_OK ||
-        test_planar_parity_memory_binding(machine, board->planar_parity) ||
+        nxvm_hardware_test_board_base_composition_planar_parity_memory_binding(machine, board->planar_parity) ||
         board->planar_parity == LIB_NULL) goto done;
     failed = 0;
 done:
@@ -133,8 +133,8 @@ lib_i32 main(void)
             LIB_STATUS_OK || !observation.enabled || observation.latched;
     x86_core_machine_destroy(machine);
     if (failed) return 1;
-    failed |= planar_parity_shared_memory() || test_planar_parity_unbound_reconfigure() ||
-        planar_parity_publication_rollback();
+    failed |= nxvm_hardware_test_board_base_planar_parity_shared_memory() || nxvm_hardware_test_board_base_composition_planar_parity_unbound_reconfigure() ||
+        nxvm_hardware_test_board_base_planar_parity_publication_rollback();
     if (failed) return 1;
     lib_c_printf("PLANAR-MEMORY-PARITY:OK\n");
     return 0;

@@ -5,9 +5,9 @@
 #include "cpu_board_fault_fixture.h"
 #include "cpu_board_de_fixture.h"
 
-static lib_i32 inc_dec_first_group_protected_faults(void)
+static lib_i32 nxvm_hardware_test_board_base_inc_dec_first_group_protected_faults(void)
 {
-    static const test_cpu_board_fault_case cases[] = {
+    static const nxvm_hardware_test_board_base_cpu_board_fault_case cases[] = {
         {{0xffu,0x06u,0x10u,0u},4u,LIB_TRUE, LIB_TRUE, 0x7fffu,0u,0u,
             X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_ZF},
         {{0xffu,0x06u,0x10u,0u},4u,LIB_FALSE,LIB_FALSE,0x7fffu,0u,0u,
@@ -35,11 +35,11 @@ static lib_i32 inc_dec_first_group_protected_faults(void)
             5u,0xaabbccddu,X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_OF}
     };
 
-    return test_cpu_board_faults(cases,
+    return nxvm_hardware_test_board_base_cpu_board_faults(cases,
         sizeof(cases) / sizeof(cases[0]));
 }
 
-static lib_i32 inc_dec_first_group_divide_delivery(void)
+static lib_i32 nxvm_hardware_test_board_base_inc_dec_first_group_divide_delivery(void)
 {
     static const lib_u8 code[][3] = {
         {0xf6u,0xf1u}, {0xf6u,0xf9u}, {0xf7u,0xf1u}, {0xf7u,0xf9u},
@@ -55,7 +55,7 @@ static lib_i32 inc_dec_first_group_divide_delivery(void)
         const lib_u32 eax = fault_case ? (signed_divide ?
             (bytes == 1u ? 0xff80u : (bytes == 2u ?
             0x00008000u : 0x80000000u)) : 0u) : 5u;
-        const test_cpu_board_de_case entry = {
+        const nxvm_hardware_test_board_base_cpu_board_de_case entry = {
             .code = {code[form][0], code[form][1], code[form][2]},
             .bytes = form < 4u ? 2u : 3u,
             .eax = fault_case && !signed_divide && bytes == 1u ?
@@ -66,7 +66,7 @@ static lib_i32 inc_dec_first_group_divide_delivery(void)
             .ecx = fault_case ? (signed_divide ? mask : 1u) : 0u,
             .flags = X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_OF
         };
-        if (!test_cpu_board_de_delivery(&entry)) {
+        if (!nxvm_hardware_test_board_base_cpu_board_de_delivery(&entry)) {
             lib_c_fprintf(lib_c_stderr, "INC/DEC divide delivery case %u/%u failed\n",
                 (unsigned)fault_case, (unsigned)form);
             return 0;
@@ -77,8 +77,8 @@ static lib_i32 inc_dec_first_group_divide_delivery(void)
 
 int main(void)
 {
-    if (!inc_dec_first_group_protected_faults() ||
-        !inc_dec_first_group_divide_delivery()) {
+    if (!nxvm_hardware_test_board_base_inc_dec_first_group_protected_faults() ||
+        !nxvm_hardware_test_board_base_inc_dec_first_group_divide_delivery()) {
         lib_c_fprintf(lib_c_stderr, "%s", "BOARD-INC-DEC-GROUP:FAIL\n");
         return 1;
     }

@@ -6,15 +6,15 @@
 #include "nxvm-hardware/chips/rtc146818/rtc146818_interface.h"
 #include "board_board_fixture_interface.h"
 
-typedef struct rtc_cmos_fixture {
+typedef struct nxvm_hardware_test_board_base_rtc_cmos_fixture {
     x86_core_machine *machine;
     nxvm_hardware_board_base_pic_bus *master;
     nxvm_hardware_board_base_pic_bus *slave;
     x86_rtc *rtc;
     nxvm_hardware_board_base_pic_irq_source *irq_source;
-} rtc_cmos_fixture;
+} nxvm_hardware_test_board_base_rtc_cmos_fixture;
 
-static lib_status rtc_cmos_initialize_pic(x86_core_machine *port)
+static lib_status nxvm_hardware_test_board_base_rtc_cmos_initialize_pic(x86_core_machine *port)
 {
     const struct { lib_u16 port; lib_u8 value; } program[] = {
         {0x0020u, 0x11u}, {0x0021u, 0x08u}, {0x0021u, 0x04u}, {0x0021u, 0x01u},
@@ -28,21 +28,21 @@ static lib_status rtc_cmos_initialize_pic(x86_core_machine *port)
     return LIB_STATUS_OK;
 }
 
-static void rtc_cmos_output(void *context, lib_bool asserted)
+static void nxvm_hardware_test_board_base_rtc_cmos_output(void *context, lib_bool asserted)
 {
     nxvm_hardware_board_base_pic_irq_source *source = context;
     if (asserted) nxvm_hardware_board_base_pic_irq_source_assert(source);
     else nxvm_hardware_board_base_pic_irq_source_deassert(source);
 }
 
-static void rtc_cmos_finalize(rtc_cmos_fixture *fixture)
+static void nxvm_hardware_test_board_base_rtc_cmos_finalize(nxvm_hardware_test_board_base_rtc_cmos_fixture *fixture)
 {
     x86_rtc_destroy(fixture->rtc);
     nxvm_hardware_board_base_pic_finalize(fixture->master, fixture->slave);
     x86_core_machine_destroy(fixture->machine);
 }
 
-static lib_status rtc_cmos_initialize(rtc_cmos_fixture *fixture)
+static lib_status nxvm_hardware_test_board_base_rtc_cmos_initialize(nxvm_hardware_test_board_base_rtc_cmos_fixture *fixture)
 {
     const x86_core_machine_executor_config executor_config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
@@ -60,25 +60,25 @@ static lib_status rtc_cmos_initialize(rtc_cmos_fixture *fixture)
         status = x86_core_machine_freeze_execution_providers(fixture->machine);
     if (status == LIB_STATUS_OK) status = x86_core_machine_reset(fixture->machine);
     if (status == LIB_STATUS_OK)
-        status = rtc_cmos_initialize_pic(fixture->machine);
+        status = nxvm_hardware_test_board_base_rtc_cmos_initialize_pic(fixture->machine);
     if (status == LIB_STATUS_OK) {
         status = nxvm_hardware_board_base_pic_irq_source_bind(&fixture->irq_source,
             fixture->master, fixture->slave, 8u);
     }
     if (status == LIB_STATUS_OK)
-        status = x86_rtc_create(&config, rtc_cmos_output,
+        status = x86_rtc_create(&config, nxvm_hardware_test_board_base_rtc_cmos_output,
             fixture->irq_source, &fixture->rtc);
-    if (status != LIB_STATUS_OK) rtc_cmos_finalize(fixture);
+    if (status != LIB_STATUS_OK) nxvm_hardware_test_board_base_rtc_cmos_finalize(fixture);
     return status;
 }
 
-static lib_i32 rtc_cmos_test_events_and_irq8(void)
+static lib_i32 nxvm_hardware_test_board_base_rtc_cmos_test_events_and_irq8(void)
 {
-    rtc_cmos_fixture fixture;
+    nxvm_hardware_test_board_base_rtc_cmos_fixture fixture;
     lib_u8 flags;
     lib_i32 failed = 0;
 
-    if (rtc_cmos_initialize(&fixture) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_board_base_rtc_cmos_initialize(&fixture) != LIB_STATUS_OK) return 1;
     x86_rtc_write_register(fixture.rtc, X86_RTC_SECOND_ALARM, 0xc0u);
     x86_rtc_write_register(fixture.rtc, X86_RTC_MINUTE_ALARM, 0xc0u);
     x86_rtc_write_register(fixture.rtc, X86_RTC_HOUR_ALARM, 0xc0u);
@@ -119,11 +119,11 @@ static lib_i32 rtc_cmos_test_events_and_irq8(void)
     x86_rtc_destroy(fixture.rtc);
     fixture.rtc = LIB_NULL;
     failed |= nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq_source);
-    rtc_cmos_finalize(&fixture);
+    nxvm_hardware_test_board_base_rtc_cmos_finalize(&fixture);
     return failed;
 }
 
-static lib_i32 rtc_cmos_test_cmos_adapter(lib_bool extended)
+static lib_i32 nxvm_hardware_test_board_base_rtc_cmos_test_cmos_adapter(lib_bool extended)
 {
     nxvm_hardware_board_base_config config = { 0 };
     nxvm_hardware_board_base_rtc_cmos_config rtc_config = { 0 };
@@ -172,7 +172,7 @@ static lib_i32 rtc_cmos_test_cmos_adapter(lib_bool extended)
     }
     if (failed ||
         nxvm_hardware_board_base_configure_rtc_cmos(board, &rtc_config) != LIB_STATUS_OK ||
-        test_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
+        nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
             0x000ffff0u, 16u) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
@@ -246,9 +246,9 @@ lib_i32 main(void)
 {
     lib_i32 failed = 0;
 
-    failed |= rtc_cmos_test_events_and_irq8();
-    failed |= rtc_cmos_test_cmos_adapter(LIB_FALSE);
-    failed |= rtc_cmos_test_cmos_adapter(LIB_TRUE);
+    failed |= nxvm_hardware_test_board_base_rtc_cmos_test_events_and_irq8();
+    failed |= nxvm_hardware_test_board_base_rtc_cmos_test_cmos_adapter(LIB_FALSE);
+    failed |= nxvm_hardware_test_board_base_rtc_cmos_test_cmos_adapter(LIB_TRUE);
     if (failed != 0) return 1;
     lib_c_printf("RTC-CMOS:OK\n");
     return 0;

@@ -3,7 +3,7 @@
 
 #include "nxvm-hardware/board-base/media_interface.h"
 
-typedef struct nxvm_test_media_fixture {
+typedef struct nxvm_hardware_test_board_base_media_fixture {
     lib_u8 bytes[2048];
     nxvm_hardware_board_base_media_address_mark marks[4];
     lib_u64 generation;
@@ -15,12 +15,12 @@ typedef struct nxvm_test_media_fixture {
     lib_u32 reads;
     lib_u32 writes;
     lib_u32 fail_query_after;
-} nxvm_test_media_fixture;
+} nxvm_hardware_test_board_base_media_fixture;
 
-static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_query(void *context,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_media_fixture_query(void *context,
     nxvm_hardware_board_base_media_info *out_info)
 {
-    nxvm_test_media_fixture *fixture = (nxvm_test_media_fixture *)context;
+    nxvm_hardware_test_board_base_media_fixture *fixture = (nxvm_hardware_test_board_base_media_fixture *)context;
 
     if (fixture == LIB_NULL || out_info == LIB_NULL) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
     if (fixture->fail_query_after != 0u && --fixture->fail_query_after == 0u)
@@ -43,10 +43,10 @@ static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_query(void 
     return fixture->present ? NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK : NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
 }
 
-static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_read(void *context,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_media_fixture_read(void *context,
     lib_u64 offset, void *buffer, lib_u32 byte_count)
 {
-    nxvm_test_media_fixture *fixture = (nxvm_test_media_fixture *)context;
+    nxvm_hardware_test_board_base_media_fixture *fixture = (nxvm_hardware_test_board_base_media_fixture *)context;
 
     if (fixture == LIB_NULL || !fixture->present) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     ++fixture->reads;
@@ -60,10 +60,10 @@ static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_read(void *
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_write(void *context,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_media_fixture_write(void *context,
     lib_u64 offset, const void *buffer, lib_u32 byte_count)
 {
-    nxvm_test_media_fixture *fixture = (nxvm_test_media_fixture *)context;
+    nxvm_hardware_test_board_base_media_fixture *fixture = (nxvm_hardware_test_board_base_media_fixture *)context;
 
     if (fixture == LIB_NULL || !fixture->present) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     if (fixture->read_only) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_READ_ONLY;
@@ -74,10 +74,10 @@ static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_write(void 
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_format(void *context,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_media_fixture_format(void *context,
     lib_u64 logical_sector, lib_u32 sector_count, lib_u8 fill)
 {
-    nxvm_test_media_fixture *fixture = (nxvm_test_media_fixture *)context;
+    nxvm_hardware_test_board_base_media_fixture *fixture = (nxvm_hardware_test_board_base_media_fixture *)context;
     lib_u64 offset = logical_sector * 4u;
     lib_u32 bytes = sector_count * 4u;
 
@@ -90,20 +90,20 @@ static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_format(void
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_flush(void *context)
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_media_fixture_flush(void *context)
 {
-    nxvm_test_media_fixture *fixture = (nxvm_test_media_fixture *)context;
+    nxvm_hardware_test_board_base_media_fixture *fixture = (nxvm_hardware_test_board_base_media_fixture *)context;
 
     if (fixture == LIB_NULL || !fixture->present) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     ++fixture->flush_count;
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_get_address_mark(
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_media_fixture_get_address_mark(
     void *context, lib_u64 logical_sector,
     nxvm_hardware_board_base_media_address_mark *out_mark)
 {
-    nxvm_test_media_fixture *fixture = (nxvm_test_media_fixture *)context;
+    nxvm_hardware_test_board_base_media_fixture *fixture = (nxvm_hardware_test_board_base_media_fixture *)context;
 
     if (fixture == LIB_NULL || !fixture->present) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     if (out_mark == LIB_NULL || logical_sector >= 4u)
@@ -112,11 +112,11 @@ static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_get_address
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_set_address_mark(
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_media_fixture_set_address_mark(
     void *context, lib_u64 logical_sector,
     nxvm_hardware_board_base_media_address_mark mark)
 {
-    nxvm_test_media_fixture *fixture = (nxvm_test_media_fixture *)context;
+    nxvm_hardware_test_board_base_media_fixture *fixture = (nxvm_hardware_test_board_base_media_fixture *)context;
 
     if (fixture == LIB_NULL || !fixture->present) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     if (fixture->read_only) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_READ_ONLY;
@@ -128,11 +128,11 @@ static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_set_address
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_get_invalid_address_mark(
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_media_fixture_get_invalid_address_mark(
     void *context, lib_u64 logical_sector,
     nxvm_hardware_board_base_media_address_mark *out_mark)
 {
-    nxvm_hardware_board_base_media_result result = nxvm_test_media_fixture_get_address_mark(
+    nxvm_hardware_board_base_media_result result = nxvm_hardware_test_board_base_media_fixture_get_address_mark(
         context, logical_sector, out_mark);
 
     if (result == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) {
@@ -141,14 +141,14 @@ static nxvm_hardware_board_base_media_result nxvm_test_media_fixture_get_invalid
     return result;
 }
 
-static lib_i32 nxvm_test_media_record_fallback(void)
+static lib_i32 nxvm_hardware_test_board_base_media_record_fallback(void)
 {
     static const nxvm_hardware_board_base_media_provider provider = {
-        .query = nxvm_test_media_fixture_query,
-        .read_bytes = nxvm_test_media_fixture_read,
-        .write_bytes = nxvm_test_media_fixture_write,
+        .query = nxvm_hardware_test_board_base_media_fixture_query,
+        .read_bytes = nxvm_hardware_test_board_base_media_fixture_read,
+        .write_bytes = nxvm_hardware_test_board_base_media_fixture_write,
     };
-    nxvm_test_media_fixture fixture = {.present = LIB_TRUE, .bytes_per_sector = 512u};
+    nxvm_hardware_test_board_base_media_fixture fixture = {.present = LIB_TRUE, .bytes_per_sector = 512u};
     nxvm_hardware_board_base_media_registry *registry = LIB_NULL;
     nxvm_hardware_board_base_media_record record = {.data = {0xabu}, .ecc = {1u, 2u, 3u, 4u},
         .ecc_present = LIB_TRUE};
@@ -204,8 +204,8 @@ static lib_i32 nxvm_test_media_record_fallback(void)
     return failed;
 }
 
-static lib_bool nxvm_test_media_marks(const nxvm_hardware_board_base_media_registry *registry,
-    nxvm_test_media_fixture *first)
+static lib_bool nxvm_hardware_test_board_base_media_marks(const nxvm_hardware_board_base_media_registry *registry,
+    nxvm_hardware_test_board_base_media_fixture *first)
 {
     nxvm_hardware_board_base_media_address_mark mark = NXVM_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DATA;
     nxvm_hardware_board_base_media_result result = NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
@@ -239,35 +239,35 @@ static lib_bool nxvm_test_media_marks(const nxvm_hardware_board_base_media_regis
 lib_i32 main(void)
 {
     static const nxvm_hardware_board_base_media_provider provider = {
-        .query = nxvm_test_media_fixture_query,
-        .read_bytes = nxvm_test_media_fixture_read,
-        .write_bytes = nxvm_test_media_fixture_write,
-        .format_sectors = nxvm_test_media_fixture_format,
-        .flush = nxvm_test_media_fixture_flush,
-        .get_address_mark = nxvm_test_media_fixture_get_address_mark,
-        .set_address_mark = nxvm_test_media_fixture_set_address_mark,
+        .query = nxvm_hardware_test_board_base_media_fixture_query,
+        .read_bytes = nxvm_hardware_test_board_base_media_fixture_read,
+        .write_bytes = nxvm_hardware_test_board_base_media_fixture_write,
+        .format_sectors = nxvm_hardware_test_board_base_media_fixture_format,
+        .flush = nxvm_hardware_test_board_base_media_fixture_flush,
+        .get_address_mark = nxvm_hardware_test_board_base_media_fixture_get_address_mark,
+        .set_address_mark = nxvm_hardware_test_board_base_media_fixture_set_address_mark,
     };
     static const nxvm_hardware_board_base_media_provider unsupported_provider = {
-        .query = nxvm_test_media_fixture_query,
-        .read_bytes = nxvm_test_media_fixture_read,
-        .write_bytes = nxvm_test_media_fixture_write,
-        .format_sectors = nxvm_test_media_fixture_format,
-        .flush = nxvm_test_media_fixture_flush,
+        .query = nxvm_hardware_test_board_base_media_fixture_query,
+        .read_bytes = nxvm_hardware_test_board_base_media_fixture_read,
+        .write_bytes = nxvm_hardware_test_board_base_media_fixture_write,
+        .format_sectors = nxvm_hardware_test_board_base_media_fixture_format,
+        .flush = nxvm_hardware_test_board_base_media_fixture_flush,
     };
     static const nxvm_hardware_board_base_media_provider invalid_provider = {
-        .query = nxvm_test_media_fixture_query,
-        .read_bytes = nxvm_test_media_fixture_read,
-        .write_bytes = nxvm_test_media_fixture_write,
-        .format_sectors = nxvm_test_media_fixture_format,
-        .flush = nxvm_test_media_fixture_flush,
-        .get_address_mark = nxvm_test_media_fixture_get_invalid_address_mark,
-        .set_address_mark = nxvm_test_media_fixture_set_address_mark,
+        .query = nxvm_hardware_test_board_base_media_fixture_query,
+        .read_bytes = nxvm_hardware_test_board_base_media_fixture_read,
+        .write_bytes = nxvm_hardware_test_board_base_media_fixture_write,
+        .format_sectors = nxvm_hardware_test_board_base_media_fixture_format,
+        .flush = nxvm_hardware_test_board_base_media_fixture_flush,
+        .get_address_mark = nxvm_hardware_test_board_base_media_fixture_get_invalid_address_mark,
+        .set_address_mark = nxvm_hardware_test_board_base_media_fixture_set_address_mark,
     };
     nxvm_hardware_board_base_media_registry *registry = LIB_NULL;
-    nxvm_test_media_fixture first = {.generation = 7u, .present = LIB_TRUE};
-    nxvm_test_media_fixture second = {.generation = 3u};
-    nxvm_test_media_fixture unsupported = {.generation = 4u, .present = LIB_TRUE};
-    nxvm_test_media_fixture invalid = {.generation = 5u, .present = LIB_TRUE};
+    nxvm_hardware_test_board_base_media_fixture first = {.generation = 7u, .present = LIB_TRUE};
+    nxvm_hardware_test_board_base_media_fixture second = {.generation = 3u};
+    nxvm_hardware_test_board_base_media_fixture unsupported = {.generation = 4u, .present = LIB_TRUE};
+    nxvm_hardware_test_board_base_media_fixture invalid = {.generation = 5u, .present = LIB_TRUE};
     nxvm_hardware_board_base_media_info info;
     nxvm_hardware_board_base_media_result result = NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
     lib_u8 bytes[4] = {1u, 2u, 3u, 4u};
@@ -304,7 +304,7 @@ lib_i32 main(void)
             &record, &result) != LIB_STATUS_OK ||
         result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE || first.bytes[0] != 0u))
         failed = 1;
-    if (!failed && !nxvm_test_media_marks(registry, &first)) failed = 1;
+    if (!failed && !nxvm_hardware_test_board_base_media_marks(registry, &first)) failed = 1;
     if (!failed && (nxvm_hardware_board_base_media_write_sectors(registry, 1u, 1u, 1u,
             bytes, &result) != LIB_STATUS_OK || result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
         nxvm_hardware_board_base_media_read_bytes(registry, 1u, 4u, readback, sizeof(readback),
@@ -332,7 +332,7 @@ lib_i32 main(void)
             sizeof(readback), &result) != LIB_STATUS_OK ||
         result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT)) failed = 1;
     nxvm_hardware_board_base_media_registry_destroy(registry);
-    failed |= nxvm_test_media_record_fallback();
+    failed |= nxvm_hardware_test_board_base_media_record_fallback();
     if (failed) return 1;
     lib_c_printf("MEDIA-PROVIDER:OK\n");
     lib_c_printf("MEDIA-ADDRESS-MARK:OK\n");

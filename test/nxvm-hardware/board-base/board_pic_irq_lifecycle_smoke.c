@@ -5,7 +5,7 @@
 #include "nxvm-hardware/board-base/pic_bus_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 
-static lib_bool initialize_pic(x86_core_machine *port, lib_u8 icw1)
+static lib_bool nxvm_hardware_test_board_base_initialize_pic(x86_core_machine *port, lib_u8 icw1)
 {
     return x86_core_machine_bus_write(port, 0x0020u, icw1) == LIB_STATUS_OK &&
         x86_core_machine_bus_write(port, 0x0021u, 0x08u) == LIB_STATUS_OK &&
@@ -38,7 +38,7 @@ lib_i32 main(void)
         x86_core_machine_reset(machine) != LIB_STATUS_OK;
     if (failed) goto cleanup;
     nxvm_hardware_board_base_pic_reset(master, slave);
-    failed = !initialize_pic(port, 0x11u) ||
+    failed = !nxvm_hardware_test_board_base_initialize_pic(port, 0x11u) ||
         nxvm_hardware_board_base_pic_irq_source_bind(&irq1, master, slave, 1u) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_pic_irq_source_bind(&irq6, master, slave, 6u) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_pic_irq_source_bind(&irq14, master, slave, 14u) != LIB_STATUS_OK;
@@ -55,8 +55,8 @@ lib_i32 main(void)
         nxvm_hardware_board_base_pic_irq_source_assert(source);
         failed |= nxvm_hardware_board_base_pic_get_interrupt(master, slave) != vector;
         nxvm_hardware_board_base_pic_irq_source_assert(peers[index]);
-        if (index != 0u) test_pic_port_write(port, 0x00a0u, 0x20u);
-        test_pic_port_write(port, 0x0020u, 0x20u);
+        if (index != 0u) nxvm_hardware_test_board_base_pic_port_write(port, 0x00a0u, 0x20u);
+        nxvm_hardware_test_board_base_pic_port_write(port, 0x0020u, 0x20u);
         failed |= nxvm_hardware_board_base_pic_scan_interrupt(master, slave);
         nxvm_hardware_board_base_pic_irq_source_deassert(source);
         nxvm_hardware_board_base_pic_irq_source_assert(source);
@@ -66,11 +66,11 @@ lib_i32 main(void)
         nxvm_hardware_board_base_pic_irq_source_assert(source);
         failed |= nxvm_hardware_board_base_pic_get_interrupt(master, slave) != vector;
         nxvm_hardware_board_base_pic_irq_source_deassert(source);
-        if (index != 0u) test_pic_port_write(port, 0x00a0u, 0x20u);
-        test_pic_port_write(port, 0x0020u, 0x20u);
+        if (index != 0u) nxvm_hardware_test_board_base_pic_port_write(port, 0x00a0u, 0x20u);
+        nxvm_hardware_test_board_base_pic_port_write(port, 0x0020u, 0x20u);
         failed |= nxvm_hardware_board_base_pic_scan_interrupt(master, slave);
         nxvm_hardware_board_base_pic_reset(master, slave);
-        failed |= !initialize_pic(port, 0x11u);
+        failed |= !nxvm_hardware_test_board_base_initialize_pic(port, 0x11u);
     }
     if (failed) goto cleanup;
 
@@ -82,7 +82,7 @@ lib_i32 main(void)
             nxvm_hardware_board_base_pic_irq_source_assert(source);
             nxvm_hardware_board_base_pic_irq_source_assert(peers[index]);
             nxvm_hardware_board_base_pic_reset(master, slave);
-            failed |= !initialize_pic(port, level ? 0x19u : 0x11u);
+            failed |= !nxvm_hardware_test_board_base_initialize_pic(port, level ? 0x19u : 0x11u);
             failed |= !nxvm_hardware_board_base_pic_irq_source_is_asserted(source) ||
                 !nxvm_hardware_board_base_pic_irq_source_is_asserted(peers[index]);
             failed |= nxvm_hardware_board_base_pic_scan_interrupt(master, slave) != level;
@@ -93,20 +93,20 @@ lib_i32 main(void)
             nxvm_hardware_board_base_pic_irq_source_assert(source);
             failed |= nxvm_hardware_board_base_pic_get_interrupt(master, slave) != vector;
             nxvm_hardware_board_base_pic_irq_source_deassert(source);
-            if (index != 0u) test_pic_port_write(port, 0x00a0u, 0x20u);
-            test_pic_port_write(port, 0x0020u, 0x20u);
+            if (index != 0u) nxvm_hardware_test_board_base_pic_port_write(port, 0x00a0u, 0x20u);
+            nxvm_hardware_test_board_base_pic_port_write(port, 0x0020u, 0x20u);
             failed |= nxvm_hardware_board_base_pic_scan_interrupt(master, slave);
         }
     }
     nxvm_hardware_board_base_pic_reset(master, slave);
-    failed |= !initialize_pic(port, 0x11u);
+    failed |= !nxvm_hardware_test_board_base_initialize_pic(port, 0x11u);
     if (failed) goto cleanup;
 
     nxvm_hardware_board_base_pic_irq_source_assert(irq6);
     failed |= !nxvm_hardware_board_base_pic_scan_interrupt(master, slave);
     failed |= nxvm_hardware_board_base_pic_get_interrupt(master, slave) != 0x0eu;
     nxvm_hardware_board_base_pic_irq_source_deassert(irq6);
-    failed |= (test_pic_read(master, 0x0bu) & VPIC_ISR_IRQ(6u)) == 0u;
+    failed |= (nxvm_hardware_test_board_base_pic_read(master, 0x0bu) & NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(6u)) == 0u;
     failed |= x86_core_machine_bus_write(port, 0x0020u, 0x20u) != LIB_STATUS_OK;
 
     nxvm_hardware_board_base_pic_irq_source_assert(irq6);
@@ -118,7 +118,7 @@ lib_i32 main(void)
     nxvm_hardware_board_base_pic_irq_source_deassert(irq6);
     failed |= x86_core_machine_bus_write(port, 0x0020u, 0x20u) != LIB_STATUS_OK;
 
-    failed |= x86_core_machine_bus_write(port, 0x0021u, VPIC_OCW1_IMR(6u)) != LIB_STATUS_OK;
+    failed |= x86_core_machine_bus_write(port, 0x0021u, NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_OCW1_IMR(6u)) != LIB_STATUS_OK;
     nxvm_hardware_board_base_pic_irq_source_assert(irq6);
     failed |= nxvm_hardware_board_base_pic_scan_interrupt(master, slave);
     failed |= x86_core_machine_bus_write(port, 0x0021u, 0u) != LIB_STATUS_OK;
@@ -130,13 +130,13 @@ lib_i32 main(void)
     nxvm_hardware_board_base_pic_refresh(master, slave);
     failed |= nxvm_hardware_board_base_pic_get_interrupt(master, slave) != 0x76u;
     nxvm_hardware_board_base_pic_irq_source_deassert(irq14);
-    failed |= (test_pic_read(master, 0x0bu) & VPIC_ISR_IRQ(2u)) == 0u ||
-        (test_pic_read(slave, 0x0bu) & VPIC_ISR_IRQ(6u)) == 0u;
+    failed |= (nxvm_hardware_test_board_base_pic_read(master, 0x0bu) & NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(2u)) == 0u ||
+        (nxvm_hardware_test_board_base_pic_read(slave, 0x0bu) & NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(6u)) == 0u;
     failed |= x86_core_machine_bus_write(port, 0x00a0u, 0x20u) != LIB_STATUS_OK;
     failed |= x86_core_machine_bus_write(port, 0x0020u, 0x20u) != LIB_STATUS_OK;
 
     nxvm_hardware_board_base_pic_reset(master, slave);
-    failed |= !initialize_pic(port, 0x19u) ||
+    failed |= !nxvm_hardware_test_board_base_initialize_pic(port, 0x19u) ||
         nxvm_hardware_board_base_pic_irq_source_bind(&irq1, master, slave, 1u) != LIB_STATUS_OK;
     if (failed) goto cleanup;
     nxvm_hardware_board_base_pic_irq_source_assert(irq1);
@@ -149,14 +149,14 @@ lib_i32 main(void)
     failed |= nxvm_hardware_board_base_pic_scan_interrupt(master, slave);
 
     nxvm_hardware_board_base_pic_reset(master, slave);
-    failed |= !initialize_pic(port, 0x19u) ||
+    failed |= !nxvm_hardware_test_board_base_initialize_pic(port, 0x19u) ||
         nxvm_hardware_board_base_pic_irq_source_bind(&irq14, master, slave, 14u) != LIB_STATUS_OK;
     if (failed) goto cleanup;
     nxvm_hardware_board_base_pic_irq_source_assert(irq14);
     nxvm_hardware_board_base_pic_refresh(master, slave);
     failed |= nxvm_hardware_board_base_pic_get_interrupt(master, slave) != 0x76u;
-    failed |= (test_pic_read(master, 0x0bu) & VPIC_ISR_IRQ(2u)) == 0u ||
-        (test_pic_read(slave, 0x0bu) & VPIC_ISR_IRQ(6u)) == 0u;
+    failed |= (nxvm_hardware_test_board_base_pic_read(master, 0x0bu) & NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(2u)) == 0u ||
+        (nxvm_hardware_test_board_base_pic_read(slave, 0x0bu) & NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(6u)) == 0u;
     failed |= x86_core_machine_bus_write(port, 0x00a0u, 0x20u) != LIB_STATUS_OK;
     failed |= x86_core_machine_bus_write(port, 0x0020u, 0x20u) != LIB_STATUS_OK;
     nxvm_hardware_board_base_pic_refresh(master, slave);

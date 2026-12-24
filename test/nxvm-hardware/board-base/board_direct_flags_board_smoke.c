@@ -4,7 +4,7 @@
 #include "cpu_board_irq_fixture.h"
 #include "cpu_board_flags_protected_fixture.h"
 
-static lib_u32 direct_flags_expected(lib_u8 opcode, lib_u32 flags)
+static lib_u32 nxvm_hardware_test_board_base_direct_flags_expected(lib_u8 opcode, lib_u32 flags)
 {
     switch (opcode) {
     case 0xf5u: return flags ^ X86_CORE_CPU_DEBUG_EFLAGS_CF;
@@ -16,7 +16,7 @@ static lib_u32 direct_flags_expected(lib_u8 opcode, lib_u32 flags)
     }
 }
 
-static lib_i32 direct_flags_gprs_same(
+static lib_i32 nxvm_hardware_test_board_base_direct_flags_gprs_same(
     const x86_core_cpu_debug_cpu_snapshot *before,
     const x86_core_cpu_debug_cpu_snapshot *after, lib_bool irq)
 {
@@ -27,7 +27,7 @@ static lib_i32 direct_flags_gprs_same(
         after->edi == before->edi;
 }
 
-static lib_i32 direct_flags_test_protected(void)
+static lib_i32 nxvm_hardware_test_board_base_direct_flags_test_protected(void)
 {
     static const lib_u8 opcodes[] = {0xf5u,0xf8u,0xf9u,0xfcu,0xfdu};
     const lib_u32 flags = X86_CORE_CPU_DEBUG_EFLAGS_IF | X86_CORE_CPU_DEBUG_EFLAGS_CF |
@@ -36,14 +36,14 @@ static lib_i32 direct_flags_test_protected(void)
         0x00003000u;
 
     for (lib_size opcode = 0u; opcode < sizeof(opcodes); ++opcode) {
-        test_cpu_board_flags_protected_result result = {0};
+        nxvm_hardware_test_board_base_cpu_board_flags_protected_result result = {0};
 
-        if (!test_cpu_board_flags_protected_run(&opcodes[opcode], 1u,
+        if (!nxvm_hardware_test_board_base_cpu_board_flags_protected_run(&opcodes[opcode], 1u,
             0xaabbccddU, flags, &result) ||
             result.diagnostic.first_fault.valid ||
             result.after.eip != 1u ||
-            !direct_flags_gprs_same(&result.before, &result.after, LIB_FALSE) ||
-            result.after.eflags != direct_flags_expected(opcodes[opcode],
+            !nxvm_hardware_test_board_base_direct_flags_gprs_same(&result.before, &result.after, LIB_FALSE) ||
+            result.after.eflags != nxvm_hardware_test_board_base_direct_flags_expected(opcodes[opcode],
                 result.before.eflags) ||
             lib_memory_compare(&result.before.cs, &result.after.cs,
                 sizeof(result.before.cs)) != 0 ||
@@ -57,7 +57,7 @@ static lib_i32 direct_flags_test_protected(void)
     return 1;
 }
 
-static lib_i32 direct_flags_test_irq(void)
+static lib_i32 nxvm_hardware_test_board_base_direct_flags_test_irq(void)
 {
     static const lib_u8 opcodes[] = {0xf5u,0xf8u,0xf9u,0xfcu,0xfdu};
     const lib_u32 flags = X86_CORE_CPU_DEBUG_EFLAGS_IF | X86_CORE_CPU_DEBUG_EFLAGS_CF |
@@ -65,26 +65,26 @@ static lib_i32 direct_flags_test_irq(void)
         X86_CORE_CPU_DEBUG_EFLAGS_ZF | X86_CORE_CPU_DEBUG_EFLAGS_SF | X86_CORE_CPU_DEBUG_EFLAGS_OF;
 
     for (lib_size opcode = 0u; opcode < sizeof(opcodes); ++opcode) {
-        const test_cpu_board_irq_case entry = {
+        const nxvm_hardware_test_board_base_cpu_board_irq_case entry = {
             .code = {opcodes[opcode],0x90u},
             .eax = 0xaabbccddU, .flags = flags, .budget = 2u
         };
-        test_cpu_board_irq_result result = {0};
+        nxvm_hardware_test_board_base_cpu_board_irq_result result = {0};
 
-        if (!test_cpu_board_irq_run(&entry, &result) ||
+        if (!nxvm_hardware_test_board_base_cpu_board_irq_run(&entry, &result) ||
             result.after.eip != 0x101u || result.frame_ip != 1u ||
-            !direct_flags_gprs_same(&result.before, &result.after, LIB_TRUE) ||
-            result.after.eflags != (direct_flags_expected(opcodes[opcode],
+            !nxvm_hardware_test_board_base_direct_flags_gprs_same(&result.before, &result.after, LIB_TRUE) ||
+            result.after.eflags != (nxvm_hardware_test_board_base_direct_flags_expected(opcodes[opcode],
                 result.before.eflags) & ~X86_CORE_CPU_DEBUG_EFLAGS_IF) ||
-            !(result.isr & VPIC_ISR_IRQ(0u)) ||
-            (result.irr & VPIC_IRR_IRQ(0u)) != 0u) return 0;
+            !(result.isr & NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u)) ||
+            (result.irr & NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u)) != 0u) return 0;
     }
     return 1;
 }
 
 int main(void)
 {
-    if (!direct_flags_test_protected() || !direct_flags_test_irq()) {
+    if (!nxvm_hardware_test_board_base_direct_flags_test_protected() || !nxvm_hardware_test_board_base_direct_flags_test_irq()) {
         lib_c_fprintf(lib_c_stderr, "%s", "BOARD-DIRECT-FLAGS:FAIL\n");
         return 1;
     }

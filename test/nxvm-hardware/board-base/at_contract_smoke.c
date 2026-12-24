@@ -2,7 +2,7 @@
 #include "lib/types/test_interface.h"
 #include "nxvm-hardware/board-base/at_contract_interface.h"
 
-static void effective_values(void)
+static void nxvm_hardware_test_board_base_effective_values(void)
 {
     const lib_u32 all = (1u << (NXVM_HARDWARE_BOARD_AT_DEVICE_BOARD + 1u)) - 1u;
     const lib_u32 video_planes = (1u << NXVM_HARDWARE_BOARD_AT_DEVICE_VADP_ATTRIBUTE) |
@@ -50,7 +50,7 @@ static void effective_values(void)
     }
 }
 
-static void invalid_inputs(void)
+static void nxvm_hardware_test_board_base_invalid_inputs(void)
 {
     const nxvm_hardware_board_base_contract_core_input core = {.id = 1u, .configuration = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80386, .memory_bytes = 1024u * 1024u}};
@@ -93,7 +93,7 @@ static void invalid_inputs(void)
 
 lib_i32 main(void)
 {
-    effective_values();
-    invalid_inputs();
+    nxvm_hardware_test_board_base_effective_values();
+    nxvm_hardware_test_board_base_invalid_inputs();
     return 0;
 }

@@ -8,7 +8,7 @@
 #include "nxvm-hardware/board-base/pic_bus_interface.h"
 #include "support/instruction_fixture.h"
 
-static lib_i32 legacy_sreg_stack_boot_protected(test_board_instruction *state)
+static lib_i32 nxvm_hardware_test_board_base_legacy_sreg_stack_boot_protected(nxvm_hardware_test_board_base_support_instruction *state)
 {
     static const lib_u8 pointer[] = {0x37u,0u,0u,0x03u,0u,0u};
     static const lib_u8 gdt[] = {0,0,0,0,0,0,0,0,
@@ -29,7 +29,7 @@ static lib_i32 legacy_sreg_stack_boot_protected(test_board_instruction *state)
         result.reason == X86_CORE_MACHINE_STOP_BUDGET && result.executed == 10u;
 }
 
-static lib_i32 legacy_sreg_stack_limit(test_board_instruction *state,
+static lib_i32 nxvm_hardware_test_board_base_legacy_sreg_stack_limit(nxvm_hardware_test_board_base_support_instruction *state,
     lib_u16 limit, lib_bool expdown)
 {
     const lib_u8 encoded_limit[] = {(lib_u8)limit, (lib_u8)(limit >> 8)};
@@ -44,7 +44,7 @@ static lib_i32 legacy_sreg_stack_limit(test_board_instruction *state,
         x86_core_machine_debug_patch_registers(state->machine, &segment) == LIB_STATUS_OK;
 }
 
-static lib_i32 legacy_sreg_stack_gprs_same_except_esp(const x86_core_cpu_debug_cpu_snapshot *before,
+static lib_i32 nxvm_hardware_test_board_base_legacy_sreg_stack_gprs_same_except_esp(const x86_core_cpu_debug_cpu_snapshot *before,
     const x86_core_cpu_debug_cpu_snapshot *after)
 {
     return before->eax == after->eax &&
@@ -56,7 +56,7 @@ static lib_i32 legacy_sreg_stack_gprs_same_except_esp(const x86_core_cpu_debug_c
         before->edi == after->edi;
 }
 
-static const x86_core_cpu_debug_segment_snapshot *legacy_sreg_stack_target(const x86_core_cpu_debug_cpu_snapshot *cpu,
+static const x86_core_cpu_debug_segment_snapshot *nxvm_hardware_test_board_base_legacy_sreg_stack_target(const x86_core_cpu_debug_cpu_snapshot *cpu,
     lib_u8 target)
 {
     if (target == 0u)
@@ -66,7 +66,7 @@ static const x86_core_cpu_debug_segment_snapshot *legacy_sreg_stack_target(const
     return &cpu->ds;
 }
 
-static lib_i32 legacy_sreg_stack_non_target_sregs_same(const x86_core_cpu_debug_cpu_snapshot *before,
+static lib_i32 nxvm_hardware_test_board_base_legacy_sreg_stack_non_target_sregs_same(const x86_core_cpu_debug_cpu_snapshot *before,
     const x86_core_cpu_debug_cpu_snapshot *after, lib_u8 target)
 {
     return (target == 0u || lib_memory_compare(&before->es, &after->es,
@@ -83,7 +83,7 @@ static lib_i32 legacy_sreg_stack_non_target_sregs_same(const x86_core_cpu_debug_
         sizeof(before->gs)) == 0;
 }
 
-static lib_i32 legacy_sreg_stack_real_cache(const x86_core_cpu_debug_segment_snapshot *sreg, lib_u16 selector)
+static lib_i32 nxvm_hardware_test_board_base_legacy_sreg_stack_real_cache(const x86_core_cpu_debug_segment_snapshot *sreg, lib_u16 selector)
 {
     return sreg->selector == selector &&
         sreg->base == (lib_u32)selector << 4u && sreg->limit == 0xffffu &&
@@ -91,45 +91,45 @@ static lib_i32 legacy_sreg_stack_real_cache(const x86_core_cpu_debug_segment_sna
         !sreg->big && !sreg->expdown;
 }
 
-static lib_i32 legacy_sreg_stack_test_protected_ss_null(void)
+static lib_i32 nxvm_hardware_test_board_base_legacy_sreg_stack_test_protected_ss_null(void)
 {
-    test_board_instruction state; x86_core_machine_run_result result;
+    nxvm_hardware_test_board_base_support_instruction state; x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic; x86_core_cpu_debug_cpu_snapshot before,after;
-    lib_u16 selector=0u; lib_i32 failed=!test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,&state);
-    if(!failed) failed|=!legacy_sreg_stack_boot_protected(&state);
+    lib_u16 selector=0u; lib_i32 failed=!nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386,&state);
+    if(!failed) failed|=!nxvm_hardware_test_board_base_legacy_sreg_stack_boot_protected(&state);
     if(!failed) {
         failed|=x86_core_machine_memory_write(state.machine,0xc000u,&selector,2u)!=LIB_STATUS_OK ||
             x86_core_machine_memory_write(state.machine,0x2000u,(lib_u8[]){0x17u},1u)!=LIB_STATUS_OK ||
             x86_core_machine_debug_capture_cpu_snapshot(state.machine, X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
-            !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(state.machine,
+            !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(state.machine,
                 (x86_core_machine_run_budget){1u,0u},&result), &result) ||
             x86_core_machine_debug_capture_cpu_snapshot(state.machine, X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
             x86_core_machine_get_cpu_diagnostic(state.machine,&diagnostic)!=LIB_STATUS_OK ||
             diagnostic.first_fault.valid || !diagnostic.last_delivered_exception.valid ||
             !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_SHUTDOWN)) != 0u) || after.eip!=0u ||
             after.esp!=before.esp || after.eflags!=before.eflags ||
-            !legacy_sreg_stack_gprs_same_except_esp(&before, &after) ||
-            !test_board_instruction_segments_same(&before, &after);
+            !nxvm_hardware_test_board_base_legacy_sreg_stack_gprs_same_except_esp(&before, &after) ||
+            !nxvm_hardware_test_board_base_support_instruction_segments_same(&before, &after);
     }
     x86_core_machine_destroy(state.machine); return !failed;
 }
 
-static lib_i32 legacy_sreg_stack_test_protected_rejects(void)
+static lib_i32 nxvm_hardware_test_board_base_legacy_sreg_stack_test_protected_rejects(void)
 {
     static const lib_u8 opcodes[] = {0x07u,0x17u,0x1fu};
     static const lib_u16 selectors[] = {0x28u,0x23u,0x30u};
     lib_u8 target,kind;
     for(target=0u;target!=3u;++target) for(kind=0u;kind!=3u;++kind) {
-        test_board_instruction state; x86_core_machine_run_result result;
+        nxvm_hardware_test_board_base_support_instruction state; x86_core_machine_run_result result;
         x86_core_cpu_diagnostic diagnostic; x86_core_cpu_debug_cpu_snapshot before,after;
         lib_u16 selector=selectors[kind], observed=0u;
-        lib_i32 failed=!test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,&state);
-        if(!failed) failed|=!legacy_sreg_stack_boot_protected(&state);
+        lib_i32 failed=!nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386,&state);
+        if(!failed) failed|=!nxvm_hardware_test_board_base_legacy_sreg_stack_boot_protected(&state);
         if(!failed) {
             failed|=x86_core_machine_memory_write(state.machine,0xc000u,&selector,2u)!=LIB_STATUS_OK ||
                 x86_core_machine_memory_write(state.machine,0x2000u,&opcodes[target],1u)!=LIB_STATUS_OK ||
                 x86_core_machine_debug_capture_cpu_snapshot(state.machine, X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
-                !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(state.machine,
+                !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(state.machine,
                     (x86_core_machine_run_budget){1u,0u},&result), &result) ||
                 x86_core_machine_debug_capture_cpu_snapshot(state.machine, X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
                 x86_core_machine_get_cpu_diagnostic(state.machine,&diagnostic)!=LIB_STATUS_OK ||
@@ -138,30 +138,30 @@ static lib_i32 legacy_sreg_stack_test_protected_rejects(void)
                 after.esp!=before.esp || after.eax!=before.eax || after.ecx!=before.ecx ||
                 after.edx!=before.edx || after.ebx!=before.ebx || after.ebp!=before.ebp ||
                 after.esi!=before.esi || after.edi!=before.edi || after.eflags!=before.eflags ||
-                !test_board_instruction_segments_same(&before, &after) ||
+                !nxvm_hardware_test_board_base_support_instruction_segments_same(&before, &after) ||
                 x86_core_machine_memory_inspect(state.machine,0xc000u,(void *)lib_pointer_to_uptr(&(observed)),2u)!=LIB_STATUS_OK || observed!=selector;
         }
         x86_core_machine_destroy(state.machine);if(failed)return 0;
     }return 1;
 }
 
-static lib_i32 legacy_sreg_stack_test_protected_stack_limits(void)
+static lib_i32 nxvm_hardware_test_board_base_legacy_sreg_stack_test_protected_stack_limits(void)
 {
     static const lib_u8 opcodes[] = {0x06u,0x07u};
     lib_u8 form;
     for(form=0u;form!=2u;++form) {
-        test_board_instruction state; x86_core_machine_run_result result;
+        nxvm_hardware_test_board_base_support_instruction state; x86_core_machine_run_result result;
         x86_core_cpu_diagnostic diagnostic; x86_core_cpu_debug_cpu_snapshot before,after;
         lib_u16 image=0xbe5au; lib_u32 candidate=form==0u?0xbffeu:0xc000u;
-        lib_i32 failed=!test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,&state);
-        if(!failed) failed|=!legacy_sreg_stack_boot_protected(&state);
+        lib_i32 failed=!nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386,&state);
+        if(!failed) failed|=!nxvm_hardware_test_board_base_legacy_sreg_stack_boot_protected(&state);
         if(!failed) {
-            failed |= !legacy_sreg_stack_limit(&state,
+            failed |= !nxvm_hardware_test_board_base_legacy_sreg_stack_limit(&state,
                 form == 0u ? 0xffffu : 0x7fffu, form == 0u) ||
                 x86_core_machine_memory_write(state.machine,candidate,&image,2u)!=LIB_STATUS_OK ||
                 x86_core_machine_memory_write(state.machine,0x2000u,&opcodes[form],1u)!=LIB_STATUS_OK ||
                 x86_core_machine_debug_capture_cpu_snapshot(state.machine, X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
-                !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(state.machine,
+                !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(state.machine,
                     (x86_core_machine_run_budget){1u,0u},&result), &result) ||
                 x86_core_machine_debug_capture_cpu_snapshot(state.machine, X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
                 x86_core_machine_get_cpu_diagnostic(state.machine,&diagnostic)!=LIB_STATUS_OK ||
@@ -169,8 +169,8 @@ static lib_i32 legacy_sreg_stack_test_protected_stack_limits(void)
                 !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_SHUTDOWN)) != 0u) ||
                 after.eip!=0u || after.esp!=before.esp ||
                 after.eflags!=before.eflags || lib_memory_compare(&before.es,&after.es,sizeof(before.es))!=0 ||
-                !legacy_sreg_stack_gprs_same_except_esp(&before, &after) ||
-                !test_board_instruction_segments_same(&before, &after) ||
+                !nxvm_hardware_test_board_base_legacy_sreg_stack_gprs_same_except_esp(&before, &after) ||
+                !nxvm_hardware_test_board_base_support_instruction_segments_same(&before, &after) ||
                 x86_core_machine_memory_inspect(state.machine,candidate,(void *)lib_pointer_to_uptr(&(image)),2u)!=LIB_STATUS_OK || image!=0xbe5au;
         }
         x86_core_machine_destroy(state.machine);if(failed)return 0;
@@ -178,16 +178,16 @@ static lib_i32 legacy_sreg_stack_test_protected_stack_limits(void)
     return 1;
 }
 
-static lib_i32 legacy_sreg_stack_test_irq(void)
+static lib_i32 nxvm_hardware_test_board_base_legacy_sreg_stack_test_irq(void)
 {
     static const lib_u8 codes[][3]={{0x17u,0x90u},{0x07u,0x90u},{0x1fu,0x90u},{0x06u,0x90u}};
     static const lib_u8 frame[] = {2u,1u,1u,1u}; static const lib_u8 halt=0xf4u;
     lib_u8 form;
     for(form=0u;form!=4u;++form) {
-        test_board_instruction state; nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
+        nxvm_hardware_test_board_base_support_instruction state; nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result; x86_core_cpu_debug_cpu_snapshot before,after;
         lib_u16 off=0x100u,seg=0u,ip=0u,sel=0u,image=0u;
-        lib_i32 failed=!test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,&state);
+        lib_i32 failed=!nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386,&state);
         if(!failed) {
             const x86_core_cpu_debug_register_patch registers = {
                 .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP) |
@@ -207,25 +207,25 @@ static lib_i32 legacy_sreg_stack_test_irq(void)
             failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine, X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
         }
         if(!failed) {
-            test_pic_program_vector(state.board->shared_pic_master, 0x20u);
-            test_pic_bind_source(&source,state.board->shared_pic_master,state.board->shared_pic_slave,0u);
+            nxvm_hardware_test_board_base_pic_program_vector(state.board->shared_pic_master, 0x20u);
+            nxvm_hardware_test_board_base_pic_bind_source(&source,state.board->shared_pic_master,state.board->shared_pic_slave,0u);
             nxvm_hardware_board_base_pic_irq_source_assert(source);
             failed|=x86_core_machine_run(state.machine,(x86_core_machine_run_budget){3u,0u},&result)!=LIB_STATUS_OK ||
                 result.reason!=X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
                 x86_core_machine_debug_capture_cpu_snapshot(state.machine, X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
                 x86_core_machine_memory_read(state.machine,after.ss.base+(lib_u16)after.esp,(void *)lib_pointer_to_uptr(&(ip)),2u)!=LIB_STATUS_OK ||
-                after.eip!=0x101u || ip!=frame[form] || !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) ||
-                (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u) ||
-                !legacy_sreg_stack_gprs_same_except_esp(&before, &after) ||
+                after.eip!=0x101u || ip!=frame[form] || !(((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u) ||
+                (((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0au)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u))) != 0u) ||
+                !nxvm_hardware_test_board_base_legacy_sreg_stack_gprs_same_except_esp(&before, &after) ||
                 (form==3u && (after.esp!=0x7ff8u ||
-                !test_board_instruction_segments_same(&before, &after) ||
+                !nxvm_hardware_test_board_base_support_instruction_segments_same(&before, &after) ||
                 x86_core_machine_memory_read(state.machine,
                 0x7ffeu,(void *)lib_pointer_to_uptr(&(image)),2u)!=LIB_STATUS_OK ||
                 image!=before.es.selector)) ||
                 (form!=3u && (after.esp!=0x7ffcu ||
-                !legacy_sreg_stack_non_target_sregs_same(&before,&after,
+                !nxvm_hardware_test_board_base_legacy_sreg_stack_non_target_sregs_same(&before,&after,
                 form==0u?1u:form==1u?0u:2u) ||
-                !legacy_sreg_stack_real_cache(legacy_sreg_stack_target(&after,
+                !nxvm_hardware_test_board_base_legacy_sreg_stack_real_cache(nxvm_hardware_test_board_base_legacy_sreg_stack_target(&after,
                 form==0u?1u:form==1u?0u:2u), 0u)));
             nxvm_hardware_board_base_pic_irq_source_deassert(source);
         }
@@ -235,16 +235,16 @@ static lib_i32 legacy_sreg_stack_test_irq(void)
 
 lib_i32 main(void)
 {
-    if (!legacy_sreg_stack_test_protected_ss_null()) {
+    if (!nxvm_hardware_test_board_base_legacy_sreg_stack_test_protected_ss_null()) {
         lib_c_printf("LEGACY-SREG-STACK-BOARD stage=ss-null\n"); return 1;
     }
-    if (!legacy_sreg_stack_test_protected_rejects()) {
+    if (!nxvm_hardware_test_board_base_legacy_sreg_stack_test_protected_rejects()) {
         lib_c_printf("LEGACY-SREG-STACK-BOARD stage=rejects\n"); return 1;
     }
-    if (!legacy_sreg_stack_test_protected_stack_limits()) {
+    if (!nxvm_hardware_test_board_base_legacy_sreg_stack_test_protected_stack_limits()) {
         lib_c_printf("LEGACY-SREG-STACK-BOARD stage=stack-limits\n"); return 1;
     }
-    if (!legacy_sreg_stack_test_irq()) {
+    if (!nxvm_hardware_test_board_base_legacy_sreg_stack_test_irq()) {
         lib_c_printf("LEGACY-SREG-STACK-BOARD stage=irq\n"); return 1;
     }
     lib_c_printf("LEGACY-SREG-STACK-BOARD:OK\n");

@@ -2,9 +2,9 @@
 #include "lib/types/file_interface.h"
 #include "../board_board_fixture_interface.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
-typedef struct fs_gs_machine { x86_core_machine *machine; } fs_gs_machine;
+typedef struct nxvm_hardware_test_board_base_composition_fs_gs_machine { x86_core_machine *machine; } nxvm_hardware_test_board_base_composition_fs_gs_machine;
 
-static lib_i32 fs_gs_prepare(x86_core_cpu_profile profile, fs_gs_machine *state)
+static lib_i32 nxvm_hardware_test_board_base_composition_fs_gs_prepare(x86_core_cpu_profile profile, nxvm_hardware_test_board_base_composition_fs_gs_machine *state)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -24,7 +24,7 @@ static lib_i32 fs_gs_prepare(x86_core_cpu_profile profile, fs_gs_machine *state)
         x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
 }
 
-static lib_i32 fs_gs_prepare_protected(fs_gs_machine *state)
+static lib_i32 nxvm_hardware_test_board_base_composition_fs_gs_prepare_protected(nxvm_hardware_test_board_base_composition_fs_gs_machine *state)
 {
     static const lib_u8 pointer[] = { 0x1fu,0,0,0x03u,0,0 };
     static const lib_u8 gdt[] = {
@@ -37,7 +37,7 @@ static lib_i32 fs_gs_prepare_protected(fs_gs_machine *state)
         0xd0u,0xbcu,0x00u,0x80u,0xeau,0x00u,0x00u,0x08u,0x00u
     };
     x86_core_machine_run_result result;
-    lib_i32 ready = fs_gs_prepare(X86_CORE_CPU_PROFILE_80386, state) &&
+    lib_i32 ready = nxvm_hardware_test_board_base_composition_fs_gs_prepare(X86_CORE_CPU_PROFILE_80386, state) &&
         x86_core_machine_memory_write(state->machine, 0x0100u, pointer, sizeof(pointer)) == LIB_STATUS_OK &&
         x86_core_machine_memory_write(state->machine, 0x0300u, gdt, sizeof(gdt)) == LIB_STATUS_OK &&
         x86_core_machine_memory_write(state->machine, 0u, bootstrap, sizeof(bootstrap)) == LIB_STATUS_OK &&
@@ -64,22 +64,22 @@ static lib_i32 fs_gs_prepare_protected(fs_gs_machine *state)
         x86_core_machine_debug_patch_registers(state->machine, &registers) == LIB_STATUS_OK;
 }
 
-static lib_i32 fs_gs_test_pop_stack_fault(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_fs_gs_test_pop_stack_fault(void)
 {
     static const lib_u8 opcodes[] = { 0xa1u, 0xa9u };
     lib_u8 opcode;
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
-        fs_gs_machine state;
+        nxvm_hardware_test_board_base_composition_fs_gs_machine state;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot before;
         x86_core_cpu_debug_cpu_snapshot after;
-        lib_i32 failed = !fs_gs_prepare_protected(&state);
+        lib_i32 failed = !nxvm_hardware_test_board_base_composition_fs_gs_prepare_protected(&state);
         if (!failed) {
             failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
                 x86_core_machine_memory_write(state.machine, 0x2000u,
                     (lib_u8[]){0x0fu,opcodes[opcode]}, 2u) != LIB_STATUS_OK ||
-                !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(
+                !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(
                     state.machine, (x86_core_machine_run_budget){1u,0u}, &result),
                     &result) ||
                 x86_core_machine_debug_capture_cpu_snapshot(state.machine,
@@ -97,7 +97,7 @@ static lib_i32 fs_gs_test_pop_stack_fault(void)
 
 lib_i32 main(void)
 {
-    if (!fs_gs_test_pop_stack_fault()) return 1;
+    if (!nxvm_hardware_test_board_base_composition_fs_gs_test_pop_stack_fault()) return 1;
     lib_c_printf("FS-GS-BOARD-FAULT:OK\n");
     return 0;
 }

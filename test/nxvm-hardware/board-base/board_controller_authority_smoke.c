@@ -6,7 +6,7 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "nxvm-hardware/board-base/media_interface.h"
 
-static lib_i32 verify_partial_board_cleanup(void)
+static lib_i32 nxvm_hardware_test_board_base_verify_partial_board_cleanup(void)
 {
     const x86_core_machine_executor_config executor = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -26,31 +26,31 @@ static lib_i32 verify_partial_board_cleanup(void)
         LIB_STATUS_INVALID_ARGUMENT || board != LIB_NULL;
 }
 
-static void nxvm_test_controller_fdc_command(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
+static void nxvm_hardware_test_board_base_controller_fdc_command(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
     const lib_u8 *bytes, lib_size count)
 {
     lib_size index;
 
     for (index = 0u; index < count; ++index) {
-        test_fdc_port_write(port, 0x03f5u, bytes[index]);
+        nxvm_hardware_test_board_base_fdc_port_write(port, 0x03f5u, bytes[index]);
     }
-    test_fdc_advance(fdc);
+    nxvm_hardware_test_board_base_fdc_advance(fdc);
 }
 
-static lib_i32 nxvm_test_controller_fdc_result(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
+static lib_i32 nxvm_hardware_test_board_base_controller_fdc_result(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
     lib_u8 *result, lib_size count)
 {
     lib_size index;
 
-    test_fdc_advance(fdc);
+    nxvm_hardware_test_board_base_fdc_advance(fdc);
     for (index = 0u; index < count; ++index) {
-        result[index] = (lib_u8)test_fdc_port_read(port, 0x03f5u);
+        result[index] = (lib_u8)nxvm_hardware_test_board_base_fdc_port_read(port, 0x03f5u);
     }
-    return (test_fdc_port_read(port, 0x03f4u) &
-        (TEST_FDC_MSR_CB | TEST_FDC_MSR_DIO)) == 0u;
+    return (nxvm_hardware_test_board_base_fdc_port_read(port, 0x03f4u) &
+        (NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_CB | NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_DIO)) == 0u;
 }
 
-static lib_i32 nxvm_test_controller_hdc_program_chs(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_controller_hdc_program_chs(x86_core_machine *machine,
     const nxvm_hardware_board_base_hdc_config *config)
 {
     return x86_core_machine_bus_write(machine, config->bus.task_file.sector_count_port, 1u) ==
@@ -134,7 +134,7 @@ lib_i32 main(void)
     lib_status dma_status = LIB_STATUS_OK;
     lib_status fdc_status = LIB_STATUS_OK;
     lib_status hdc_status = LIB_STATUS_OK;
-    lib_i32 failed = verify_partial_board_cleanup();
+    lib_i32 failed = nxvm_hardware_test_board_base_verify_partial_board_cleanup();
 
     if (nxvm_hardware_board_base_media_registry_create(&media) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK) failed |= 0x01;
@@ -167,27 +167,27 @@ lib_i32 main(void)
                     dma_request.core_token ||
                 board->fdc->connect.dma_request_owner != board ||
                 board->fdc->connect.machine != machine ||
-                !test_pic_source_route(board->shared_pic_master, board->shared_pic_slave,
+                !nxvm_hardware_test_board_base_pic_source_route(board->shared_pic_master, board->shared_pic_slave,
                     board->fdc->connect.irq_source, fdc_config.irq) ||
-                !test_pic_source_route(board->shared_pic_master, board->shared_pic_slave,
+                !nxvm_hardware_test_board_base_pic_source_route(board->shared_pic_master, board->shared_pic_slave,
                     board->hdc->connect.irq_source, hdc_config.irq) ||
                 board->hdc->connect.media_id != hdc_topology.media_id;
 
-            test_fdc_port_write(port, fdc_config.dor_port, 0x1cu);
-            nxvm_test_controller_fdc_command(board->fdc, port, specify_non_dma,
+            nxvm_hardware_test_board_base_fdc_port_write(port, fdc_config.dor_port, 0x1cu);
+            nxvm_hardware_test_board_base_controller_fdc_command(board->fdc, port, specify_non_dma,
                 sizeof(specify_non_dma));
-            nxvm_test_controller_fdc_command(board->fdc, port, read_absent,
+            nxvm_hardware_test_board_base_controller_fdc_command(board->fdc, port, read_absent,
                 sizeof(read_absent));
-            failed |= !nxvm_test_controller_fdc_result(board->fdc, port, result,
+            failed |= !nxvm_hardware_test_board_base_controller_fdc_result(board->fdc, port, result,
                 sizeof(result)) || result[0] != 0x48u || result[1] != 0u;
 
-            nxvm_test_controller_fdc_command(board->fdc, port, write_absent,
+            nxvm_hardware_test_board_base_controller_fdc_command(board->fdc, port, write_absent,
                 sizeof(write_absent));
-            test_fdc_port_write(port, fdc_config.data_port, 0x5au);
-            failed |= !nxvm_test_controller_fdc_result(board->fdc, port, result,
+            nxvm_hardware_test_board_base_fdc_port_write(port, fdc_config.data_port, 0x5au);
+            failed |= !nxvm_hardware_test_board_base_controller_fdc_result(board->fdc, port, result,
                 sizeof(result)) || result[0] != 0x48u || result[1] != 0u;
 
-            if (!nxvm_test_controller_hdc_program_chs(machine, &hdc_config) ||
+            if (!nxvm_hardware_test_board_base_controller_hdc_program_chs(machine, &hdc_config) ||
                 x86_core_machine_bus_write(machine, hdc_config.bus.task_file.status_command_port,
                     0x20u) != LIB_STATUS_OK ||
                 x86_core_machine_bus_read(machine, hdc_config.bus.task_file.status_command_port,
@@ -195,7 +195,7 @@ lib_i32 main(void)
                 status != X86_HDC_STATUS_BSY) {
                 failed |= 0x08;
             } else {
-                hdc_service(board->hdc);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 if (x86_core_machine_bus_read(machine, hdc_config.bus.task_file.status_command_port,
                         &status) != LIB_STATUS_OK ||
                 x86_core_machine_bus_read(machine, hdc_config.bus.task_file.error_features_port,
@@ -206,8 +206,8 @@ lib_i32 main(void)
                 }
             }
             if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-                test_fdc_port_read(port, fdc_config.status_port) != TEST_FDC_MSR_RQM ||
-                hdc_observe(board->hdc).status != (X86_HDC_STATUS_DRDY |
+                nxvm_hardware_test_board_base_fdc_port_read(port, fdc_config.status_port) != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_RQM ||
+                nxvm_hardware_test_board_base_hdc_observe(board->hdc).status != (X86_HDC_STATUS_DRDY |
                     X86_HDC_STATUS_DSC)) {
                 failed |= 0x10;
             }

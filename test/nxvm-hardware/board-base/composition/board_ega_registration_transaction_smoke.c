@@ -4,7 +4,7 @@
 #include "../video_registration_fixture.h"
 #include "bus_fixture_interface.h"
 
-static lib_status sentinel_read(void *owner, lib_u16 address, lib_u64 tick,
+static lib_status nxvm_hardware_test_board_base_composition_sentinel_read(void *owner, lib_u16 address, lib_u64 tick,
     lib_u32 *out_value)
 {
     (void)owner;
@@ -14,7 +14,7 @@ static lib_status sentinel_read(void *owner, lib_u16 address, lib_u64 tick,
     return LIB_STATUS_OK;
 }
 
-static lib_status sentinel_memory_read(void *owner, lib_u32 physical,
+static lib_status nxvm_hardware_test_board_base_composition_sentinel_memory_read(void *owner, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
     (void)owner;
@@ -24,7 +24,7 @@ static lib_status sentinel_memory_read(void *owner, lib_u32 physical,
     return LIB_STATUS_OK;
 }
 
-static lib_status sentinel_memory_query(void *owner, lib_u32 physical,
+static lib_status nxvm_hardware_test_board_base_composition_sentinel_memory_query(void *owner, lib_u32 physical,
     lib_uptr bytes, x86_core_machine_memory_access access)
 {
     (void)owner;
@@ -33,7 +33,7 @@ static lib_status sentinel_memory_query(void *owner, lib_u32 physical,
         LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status sentinel_memory_write(void *owner, lib_u32 physical,
+static lib_status nxvm_hardware_test_board_base_composition_sentinel_memory_write(void *owner, lib_u32 physical,
     lib_uptr source, lib_uptr bytes)
 {
     (void)owner;
@@ -43,37 +43,37 @@ static lib_status sentinel_memory_write(void *owner, lib_u32 physical,
     return LIB_STATUS_UNSUPPORTED;
 }
 
-static void sentinel_observer(void *owner, lib_u32 physical, lib_uptr bytes)
+static void nxvm_hardware_test_board_base_composition_sentinel_observer(void *owner, lib_u32 physical, lib_uptr bytes)
 {
     (void)physical;
     (void)bytes;
     ++*(lib_u32 *)owner;
 }
 
-static const x86_core_machine_memory_watch all_writes = {
-    0u, LIB_UINT32_MAX, sentinel_observer};
+static const x86_core_machine_memory_watch nxvm_hardware_test_board_base_composition_all_writes = {
+    0u, LIB_UINT32_MAX, nxvm_hardware_test_board_base_composition_sentinel_observer};
 
-static lib_i32 create_machine(x86_core_machine **out_machine, lib_u32 *writes)
+static lib_i32 nxvm_hardware_test_board_base_composition_create_machine(x86_core_machine **out_machine, lib_u32 *writes)
 {
     const x86_core_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
         .cpu_profile = X86_CORE_CPU_PROFILE_8086
     };
     const x86_core_machine_port_route port = {
-        .address = 0x80u, .read = sentinel_read, .owner = writes
+        .address = 0x80u, .read = nxvm_hardware_test_board_base_composition_sentinel_read, .owner = writes
     };
     const x86_core_machine_memory_device_route memory = {
-        0x1000u, 1u, {sentinel_memory_read, sentinel_memory_write, sentinel_memory_query},
+        0x1000u, 1u, {nxvm_hardware_test_board_base_composition_sentinel_memory_read, nxvm_hardware_test_board_base_composition_sentinel_memory_write, nxvm_hardware_test_board_base_composition_sentinel_memory_query},
         X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL
     };
 
     return x86_core_machine_neutral_create(&config, out_machine) != LIB_STATUS_OK ||
         x86_core_machine_install_port_routes(*out_machine, &port, 1u) != LIB_STATUS_OK ||
         x86_core_machine_install_memory_device_routes(*out_machine, &memory, 1u,
-            &all_writes, LIB_NULL, writes) != LIB_STATUS_OK;
+            &nxvm_hardware_test_board_base_composition_all_writes, LIB_NULL, writes) != LIB_STATUS_OK;
 }
 
-static lib_i32 expect_routes(x86_core_machine *machine, lib_bool cga,
+static lib_i32 nxvm_hardware_test_board_base_composition_expect_routes(x86_core_machine *machine, lib_bool cga,
     lib_bool configured, lib_u32 variant)
 {
     const struct {lib_u16 address; lib_bool write; lib_bool present;} routes[] = {
@@ -85,12 +85,12 @@ static lib_i32 expect_routes(x86_core_machine *machine, lib_bool cga,
     lib_i32 failed = 0;
 
     for (lib_size index = 0u; index < sizeof(routes) / sizeof(routes[0]); ++index)
-        failed |= test_nxvm_machine_fixture_expect_port(machine, routes[index].address,
+        failed |= nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, routes[index].address,
             routes[index].write, routes[index].present);
     return failed;
 }
 
-static lib_i32 retained_sentinel(x86_core_machine *machine, lib_u32 *writes)
+static lib_i32 nxvm_hardware_test_board_base_composition_retained_sentinel(x86_core_machine *machine, lib_u32 *writes)
 {
     lib_u32 port = 0u;
     lib_u8 memory = 0u;
@@ -109,7 +109,7 @@ static lib_i32 retained_sentinel(x86_core_machine *machine, lib_u32 *writes)
     return failed;
 }
 
-lib_i32 test_video_registration_routes(nxvm_hardware_board_base_vadp *adapter)
+lib_i32 nxvm_hardware_test_board_base_video_registration_routes(nxvm_hardware_board_base_vadp *adapter)
 {
     const nxvm_hardware_board_base_display_config config = {
         .text_timing = {3u, 2u, 1u},
@@ -122,16 +122,16 @@ lib_i32 test_video_registration_routes(nxvm_hardware_board_base_vadp *adapter)
     static const lib_size port_counts[] = {15u, 29u};
     x86_core_machine *machine = LIB_NULL;
     lib_u32 writes = 0u;
-    lib_i32 failed = create_machine(&machine, &writes);
+    lib_i32 failed = nxvm_hardware_test_board_base_composition_create_machine(&machine, &writes);
 
     if (!failed) {
-        failed |= test_video_registration_initial_failure(adapter, machine) ||
-            expect_routes(machine, LIB_FALSE, LIB_FALSE, 0u);
-        failed |= test_video_registration_initialize(adapter, machine, LIB_STATUS_OK) ||
-            expect_routes(machine, LIB_TRUE, LIB_FALSE, 0u);
-        test_video_registration_finalize(adapter);
-        failed |= expect_routes(machine, LIB_FALSE, LIB_FALSE, 0u) ||
-            retained_sentinel(machine, &writes);
+        failed |= nxvm_hardware_test_board_base_video_registration_initial_failure(adapter, machine) ||
+            nxvm_hardware_test_board_base_composition_expect_routes(machine, LIB_FALSE, LIB_FALSE, 0u);
+        failed |= nxvm_hardware_test_board_base_video_registration_initialize(adapter, machine, LIB_STATUS_OK) ||
+            nxvm_hardware_test_board_base_composition_expect_routes(machine, LIB_TRUE, LIB_FALSE, 0u);
+        nxvm_hardware_test_board_base_video_registration_finalize(adapter);
+        failed |= nxvm_hardware_test_board_base_composition_expect_routes(machine, LIB_FALSE, LIB_FALSE, 0u) ||
+            nxvm_hardware_test_board_base_composition_retained_sentinel(machine, &writes);
     }
     if (failed) lib_c_printf("Video initial registration failed.\n");
     x86_core_machine_destroy(machine);
@@ -144,21 +144,21 @@ lib_i32 test_video_registration_routes(nxvm_hardware_board_base_vadp *adapter)
             lib_i32 case_failed = 0;
             machine = LIB_NULL;
             writes = 0u;
-            if (create_machine(&machine, &writes)) {
+            if (nxvm_hardware_test_board_base_composition_create_machine(&machine, &writes)) {
                 x86_core_machine_destroy(machine);
                 return 1;
             }
-            case_failed |= test_video_registration_initialize(adapter, machine, LIB_STATUS_OK);
-            case_failed |= test_video_registration_dependency_failure(adapter, &selected,
+            case_failed |= nxvm_hardware_test_board_base_video_registration_initialize(adapter, machine, LIB_STATUS_OK);
+            case_failed |= nxvm_hardware_test_board_base_video_registration_dependency_failure(adapter, &selected,
                 dependency == 0u, port_counts[variant]) ||
-                !test_video_registration_unconfigured(adapter) ||
-                expect_routes(machine, LIB_TRUE, LIB_FALSE, variant);
+                !nxvm_hardware_test_board_base_video_registration_unconfigured(adapter) ||
+                nxvm_hardware_test_board_base_composition_expect_routes(machine, LIB_TRUE, LIB_FALSE, variant);
             case_failed |= nxvm_hardware_board_base_vadp_configure(adapter, &selected) != LIB_STATUS_OK ||
-                test_video_registration_unconfigured(adapter) ||
-                expect_routes(machine, LIB_TRUE, LIB_TRUE, variant);
-            test_video_registration_finalize(adapter);
-            case_failed |= expect_routes(machine, LIB_FALSE, LIB_FALSE, variant) ||
-                retained_sentinel(machine, &writes);
+                nxvm_hardware_test_board_base_video_registration_unconfigured(adapter) ||
+                nxvm_hardware_test_board_base_composition_expect_routes(machine, LIB_TRUE, LIB_TRUE, variant);
+            nxvm_hardware_test_board_base_video_registration_finalize(adapter);
+            case_failed |= nxvm_hardware_test_board_base_composition_expect_routes(machine, LIB_FALSE, LIB_FALSE, variant) ||
+                nxvm_hardware_test_board_base_composition_retained_sentinel(machine, &writes);
             if (case_failed) lib_c_printf("Video variant %u dependency %u failed.\n",
                 variant, dependency);
             failed |= case_failed;
@@ -172,26 +172,26 @@ lib_i32 test_video_registration_routes(nxvm_hardware_board_base_vadp *adapter)
         nxvm_hardware_board_base_display_config selected = config;
         lib_u8 collision_owner = 0u;
         const x86_core_machine_port_route collision = {
-            .address = 0x3bau, .read = sentinel_read, .owner = &collision_owner
+            .address = 0x3bau, .read = nxvm_hardware_test_board_base_composition_sentinel_read, .owner = &collision_owner
         };
 
         machine = LIB_NULL;
         writes = 0u;
-        if (create_machine(&machine, &writes)) {
+        if (nxvm_hardware_test_board_base_composition_create_machine(&machine, &writes)) {
             x86_core_machine_destroy(machine);
             return 1;
         }
-        failed |= test_video_registration_initialize(adapter, machine, LIB_STATUS_OK) ||
+        failed |= nxvm_hardware_test_board_base_video_registration_initialize(adapter, machine, LIB_STATUS_OK) ||
             x86_core_machine_install_port_routes(machine, &collision, 1u) != LIB_STATUS_OK;
-        failed |= test_video_registration_configure_rollback(adapter, &selected,
-            LIB_STATUS_INVALID_STATE) || !test_video_registration_unconfigured(adapter) ||
-            expect_routes(machine, LIB_TRUE, LIB_FALSE, 0u);
+        failed |= nxvm_hardware_test_board_base_video_registration_configure_rollback(adapter, &selected,
+            LIB_STATUS_INVALID_STATE) || !nxvm_hardware_test_board_base_video_registration_unconfigured(adapter) ||
+            nxvm_hardware_test_board_base_composition_expect_routes(machine, LIB_TRUE, LIB_FALSE, 0u);
         failed |= x86_core_machine_remove_port_routes(machine, &collision_owner) != LIB_STATUS_OK ||
             nxvm_hardware_board_base_vadp_configure(adapter, &selected) != LIB_STATUS_OK ||
-            expect_routes(machine, LIB_TRUE, LIB_TRUE, 0u);
-        test_video_registration_finalize(adapter);
-        failed |= expect_routes(machine, LIB_FALSE, LIB_FALSE, 0u) ||
-            retained_sentinel(machine, &writes);
+            nxvm_hardware_test_board_base_composition_expect_routes(machine, LIB_TRUE, LIB_TRUE, 0u);
+        nxvm_hardware_test_board_base_video_registration_finalize(adapter);
+        failed |= nxvm_hardware_test_board_base_composition_expect_routes(machine, LIB_FALSE, LIB_FALSE, 0u) ||
+            nxvm_hardware_test_board_base_composition_retained_sentinel(machine, &writes);
         x86_core_machine_destroy(machine);
     }
 

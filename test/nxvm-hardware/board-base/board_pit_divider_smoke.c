@@ -4,25 +4,25 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "nxvm-hardware/board-base/machine_board_state.h"
 
-typedef struct pit_divider_probe {
+typedef struct nxvm_hardware_test_board_base_pit_divider_probe {
     lib_u32 low_transitions;
     lib_u32 high_transitions;
-} pit_divider_probe;
+} nxvm_hardware_test_board_base_pit_divider_probe;
 
-static void pit_divider_output(void *opaque, lib_u8 asserted)
+static void nxvm_hardware_test_board_base_pit_divider_output(void *opaque, lib_u8 asserted)
 {
-    pit_divider_probe *probe = (pit_divider_probe *)opaque;
+    nxvm_hardware_test_board_base_pit_divider_probe *probe = (nxvm_hardware_test_board_base_pit_divider_probe *)opaque;
 
     if (probe == LIB_NULL) return;
     if (asserted) ++probe->high_transitions;
     else ++probe->low_transitions;
 }
 
-static void program_pit_divider(x86_core_machine *machine,
+static void nxvm_hardware_test_board_base_program_pit_divider(x86_core_machine *machine,
     nxvm_hardware_board_base_state *board, lib_u8 control, lib_u16 divisor,
-    pit_divider_probe *probe)
+    nxvm_hardware_test_board_base_pit_divider_probe *probe)
 {
-    x86_pit_set_output(board->shared_pit, 0u, pit_divider_output, probe);
+    x86_pit_set_output(board->shared_pit, 0u, nxvm_hardware_test_board_base_pit_divider_output, probe);
     if (x86_core_machine_bus_write(machine, 0x43u, control) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(machine, 0x40u, divisor & 0xffu) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(machine, 0x40u, divisor >> 8u) != LIB_STATUS_OK)
@@ -39,7 +39,7 @@ lib_i32 main(void)
     x86_core_machine_run_result result;
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
-    pit_divider_probe probe = { 0u, 0u };
+    nxvm_hardware_test_board_base_pit_divider_probe probe = { 0u, 0u };
     lib_i32 failed = 0;
 
     config.ticks_per_instruction = 1u;
@@ -54,7 +54,7 @@ lib_i32 main(void)
         failed |= x86_core_machine_freeze_execution_providers(machine) !=
             LIB_STATUS_OK;
         failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
-        program_pit_divider(machine, board, 0x34u, 2u, &probe);
+        nxvm_hardware_test_board_base_program_pit_divider(machine, board, 0x34u, 2u, &probe);
         failed |= x86_core_machine_memory_write(machine, 0x00fffff0u, program,
             sizeof(program)) != LIB_STATUS_OK;
         failed |= x86_core_machine_run(machine, four_instruction_budget, &result) !=
@@ -70,7 +70,7 @@ lib_i32 main(void)
         failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
         probe.low_transitions = 0u;
         probe.high_transitions = 0u;
-        program_pit_divider(machine, board, 0x30u, 1u, &probe);
+        nxvm_hardware_test_board_base_program_pit_divider(machine, board, 0x30u, 1u, &probe);
         failed |= x86_core_machine_memory_write(machine, 0x00fffff0u, program,
             sizeof(program)) != LIB_STATUS_OK;
         failed |= x86_core_machine_run(machine, two_instruction_budget, &result) !=
@@ -84,7 +84,7 @@ lib_i32 main(void)
         failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
         probe.low_transitions = 0u;
         probe.high_transitions = 0u;
-        program_pit_divider(machine, board, 0x34u, 2u, &probe);
+        nxvm_hardware_test_board_base_program_pit_divider(machine, board, 0x34u, 2u, &probe);
         failed |= x86_core_machine_memory_write(machine, 0x00fffff0u, program,
             sizeof(program)) != LIB_STATUS_OK;
         failed |= x86_core_machine_run(machine, four_instruction_budget, &result) !=

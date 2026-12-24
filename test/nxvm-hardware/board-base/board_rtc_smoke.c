@@ -5,7 +5,7 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "nxvm-hardware/chips/rtc146818/rtc146818_interface.h"
 
-static lib_bool initialize_pic(x86_core_machine *port)
+static lib_bool nxvm_hardware_test_board_base_initialize_pic(x86_core_machine *port)
 {
     return x86_core_machine_bus_write(port, 0x0020u, 0x11u) == LIB_STATUS_OK &&
         x86_core_machine_bus_write(port, 0x0021u, 0x08u) == LIB_STATUS_OK &&
@@ -17,7 +17,7 @@ static lib_bool initialize_pic(x86_core_machine *port)
         x86_core_machine_bus_write(port, 0x00a1u, 0x01u) == LIB_STATUS_OK;
 }
 
-static void rtc_output(void *context, lib_bool asserted)
+static void nxvm_hardware_test_board_base_rtc_output(void *context, lib_bool asserted)
 {
     nxvm_hardware_board_base_pic_irq_source *source = context;
     if (asserted) nxvm_hardware_board_base_pic_irq_source_assert(source);
@@ -50,10 +50,10 @@ lib_i32 main(void)
         x86_core_machine_destroy(machine);
         return 1;
     }
-    if (!initialize_pic(port) ||
+    if (!nxvm_hardware_test_board_base_initialize_pic(port) ||
         nxvm_hardware_board_base_pic_irq_source_bind(&irq_source, master, slave, 8u) !=
             LIB_STATUS_OK ||
-        x86_rtc_create(&config, rtc_output, irq_source, &rtc) != LIB_STATUS_OK) {
+        x86_rtc_create(&config, nxvm_hardware_test_board_base_rtc_output, irq_source, &rtc) != LIB_STATUS_OK) {
         nxvm_hardware_board_base_pic_finalize(master, slave);
         x86_core_machine_destroy(machine);
         return 1;

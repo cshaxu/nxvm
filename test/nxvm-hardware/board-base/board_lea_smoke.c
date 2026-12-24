@@ -6,7 +6,7 @@
 #include "nxvm-hardware/board-base/pic_bus_interface.h"
 #include "board_board_fixture_interface.h"
 
-static lib_i32 lea_test_irq_no_shadow(void)
+static lib_i32 nxvm_hardware_test_board_base_lea_test_irq_no_shadow(void)
 {
     static const lib_u8 code[] = { 0x8du, 0x40u, 0x10u, 0x90u };
     static const lib_u8 hlt = 0xf4u;
@@ -59,8 +59,8 @@ static lib_i32 lea_test_irq_no_shadow(void)
     }
     if (!failed) {
         lib_memory_set(&source, 0, sizeof(source));
-        test_pic_program_vector(board->shared_pic_master, 0x20u);
-        test_pic_bind_source(&source,
+        nxvm_hardware_test_board_base_pic_program_vector(board->shared_pic_master, 0x20u);
+        nxvm_hardware_test_board_base_pic_bind_source(&source,
             board->shared_pic_master, board->shared_pic_slave,
             0u);
         nxvm_hardware_board_base_pic_irq_source_assert(source);
@@ -73,8 +73,8 @@ static lib_i32 lea_test_irq_no_shadow(void)
         if (!failed) failed |= x86_core_machine_memory_read(machine,
                 after.ss.base + (lib_u16)after.esp,
                 &frame_ip, sizeof(frame_ip)) != LIB_STATUS_OK ||
-            after.eip != 0x0101u || !(((test_pic_read(board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) ||
-            (((test_pic_read(board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u) || frame_ip != 3u;
+            after.eip != 0x0101u || !(((nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u) ||
+            (((nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u))) != 0u) || frame_ip != 3u;
     }
     x86_core_machine_destroy(machine);
     return !failed;
@@ -82,7 +82,7 @@ static lib_i32 lea_test_irq_no_shadow(void)
 
 lib_i32 main(void)
 {
-    if (!lea_test_irq_no_shadow()) return 1;
+    if (!nxvm_hardware_test_board_base_lea_test_irq_no_shadow()) return 1;
     lib_c_printf("LEA:OK\n");
     lib_c_printf("LEA-PROFILES:OK\n");
     return 0;

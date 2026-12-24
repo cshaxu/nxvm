@@ -3,9 +3,9 @@
 #include "cpu_board_fault_fixture.h"
 #include "cpu_board_de_fixture.h"
 
-static lib_i32 inc_dec_final_group_protected_faults(void)
+static lib_i32 nxvm_hardware_test_board_base_inc_dec_final_group_protected_faults(void)
 {
-    static const test_cpu_board_fault_case cases[] = {
+    static const nxvm_hardware_test_board_base_cpu_board_fault_case cases[] = {
         {{0x09u,0x16u,0x10u,0u},4u,LIB_FALSE,LIB_TRUE,0x8000u,
             0u,1u,X86_CORE_CPU_DEBUG_EFLAGS_AF | X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_OF},
         {{0x09u,0x16u,0x10u,0u},4u,LIB_FALSE,LIB_FALSE,0x8000u,
@@ -28,27 +28,27 @@ static lib_i32 inc_dec_final_group_protected_faults(void)
             0u,1u,X86_CORE_CPU_DEBUG_EFLAGS_CF}
     };
 
-    return test_cpu_board_faults(cases,
+    return nxvm_hardware_test_board_base_cpu_board_faults(cases,
         sizeof(cases) / sizeof(cases[0]));
 }
 
-static lib_i32 inc_dec_final_group_aam_zero(void)
+static lib_i32 nxvm_hardware_test_board_base_inc_dec_final_group_aam_zero(void)
 {
-    const test_cpu_board_de_case entry = {
+    const nxvm_hardware_test_board_base_cpu_board_de_case entry = {
         .code = {0xd4u,0u}, .bytes = 2u, .eax = 0x1122332fu,
         .flags = X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_OF
     };
-    return test_cpu_board_de_delivery(&entry);
+    return nxvm_hardware_test_board_base_cpu_board_de_delivery(&entry);
 }
 
-static lib_i32 inc_dec_final_group_xlat_fault(void)
+static lib_i32 nxvm_hardware_test_board_base_inc_dec_final_group_xlat_fault(void)
 {
     static const lib_u8 code[] = {0xd7u};
     x86_core_machine *machine = LIB_NULL;
     x86_core_cpu_debug_register_patch patch = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
     x86_core_machine_run_result result = {0};
-    lib_i32 failed = !test_cpu_board_limit_prepare(&machine, code,
+    lib_i32 failed = !nxvm_hardware_test_board_base_cpu_board_limit_prepare(&machine, code,
         sizeof(code), LIB_FALSE, LIB_TRUE);
 
     if (!failed) {
@@ -60,7 +60,7 @@ static lib_i32 inc_dec_final_group_xlat_fault(void)
         patch.values[X86_CORE_CPU_DEBUG_EFLAGS] = X86_CORE_CPU_DEBUG_EFLAGS_CF;
         failed = x86_core_machine_debug_patch_registers(machine, &patch) !=
                 LIB_STATUS_OK ||
-            !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(machine,
+            !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(machine,
                 (x86_core_machine_run_budget){1u,0u}, &result), &result) ||
             x86_core_machine_debug_capture_cpu_snapshot(machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
@@ -73,9 +73,9 @@ static lib_i32 inc_dec_final_group_xlat_fault(void)
 
 int main(void)
 {
-    if (!inc_dec_final_group_protected_faults() ||
-        !inc_dec_final_group_aam_zero() ||
-        !inc_dec_final_group_xlat_fault()) {
+    if (!nxvm_hardware_test_board_base_inc_dec_final_group_protected_faults() ||
+        !nxvm_hardware_test_board_base_inc_dec_final_group_aam_zero() ||
+        !nxvm_hardware_test_board_base_inc_dec_final_group_xlat_fault()) {
         lib_c_fprintf(lib_c_stderr, "%s", "BOARD-LOGICAL-DECIMAL-XLAT:FAIL\n");
         return 1;
     }

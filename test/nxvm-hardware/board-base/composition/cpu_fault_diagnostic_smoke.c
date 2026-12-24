@@ -4,7 +4,7 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 
-static lib_bool diagnostic_run_case(lib_bool shutdown)
+static lib_bool nxvm_hardware_test_board_base_composition_diagnostic_run_case(lib_bool shutdown)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (16u * 1024u * 1024u)
@@ -85,7 +85,7 @@ fail:
 
 lib_i32 main(void)
 {
-    if (!diagnostic_run_case(LIB_FALSE) || !diagnostic_run_case(LIB_TRUE)) return 1;
+    if (!nxvm_hardware_test_board_base_composition_diagnostic_run_case(LIB_FALSE) || !nxvm_hardware_test_board_base_composition_diagnostic_run_case(LIB_TRUE)) return 1;
     lib_c_printf("CPU-FAULT-DIAGNOSTIC:OK\n");
     return 0;
 }

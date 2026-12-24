@@ -8,7 +8,7 @@
 #include "nxvm-hardware/board-base/pic_bus_interface.h"
 #include "support/instruction_fixture.h"
 
-static lib_i32 les_lds_seed(test_board_instruction *state)
+static lib_i32 nxvm_hardware_test_board_base_les_lds_seed(nxvm_hardware_test_board_base_support_instruction *state)
 {
     return x86_core_machine_debug_patch_registers(state->machine,
                 &(x86_core_cpu_debug_register_patch){
@@ -33,7 +33,7 @@ static lib_i32 les_lds_seed(test_board_instruction *state)
                 }) == LIB_STATUS_OK;
 }
 
-static lib_i32 les_lds_gprs_same_except_eax(const x86_core_cpu_debug_cpu_snapshot *before,
+static lib_i32 nxvm_hardware_test_board_base_les_lds_gprs_same_except_eax(const x86_core_cpu_debug_cpu_snapshot *before,
     const x86_core_cpu_debug_cpu_snapshot *after)
 {
     return after->ecx == before->ecx &&
@@ -45,7 +45,7 @@ static lib_i32 les_lds_gprs_same_except_eax(const x86_core_cpu_debug_cpu_snapsho
         after->edi == before->edi;
 }
 
-static lib_i32 les_lds_irq_gprs_same_except_eax(const x86_core_cpu_debug_cpu_snapshot *before,
+static lib_i32 nxvm_hardware_test_board_base_les_lds_irq_gprs_same_except_eax(const x86_core_cpu_debug_cpu_snapshot *before,
     const x86_core_cpu_debug_cpu_snapshot *after)
 {
     return after->ecx == before->ecx &&
@@ -56,14 +56,14 @@ static lib_i32 les_lds_irq_gprs_same_except_eax(const x86_core_cpu_debug_cpu_sna
         after->edi == before->edi;
 }
 
-static lib_i32 les_lds_read(test_board_instruction *state, lib_u32 physical,
+static lib_i32 nxvm_hardware_test_board_base_les_lds_read(nxvm_hardware_test_board_base_support_instruction *state, lib_u32 physical,
     void *data, lib_u8 bytes)
 {
     return x86_core_machine_memory_inspect(state->machine,
         physical, (void *)data, bytes) == LIB_STATUS_OK;
 }
 
-static lib_i32 les_lds_boot_protected(test_board_instruction *state)
+static lib_i32 nxvm_hardware_test_board_base_les_lds_boot_protected(nxvm_hardware_test_board_base_support_instruction *state)
 {
     static const lib_u8 pointer[] = {0x3fu,0u,0u,0x03u,0u,0u};
     static const lib_u8 gdt[] = {
@@ -86,9 +86,9 @@ static lib_i32 les_lds_boot_protected(test_board_instruction *state)
         LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_BUDGET && result.executed == 11u;
 }
 
-static lib_i32 les_lds_protected_case(lib_u8 opcode, lib_u16 selector)
+static lib_i32 nxvm_hardware_test_board_base_les_lds_protected_case(lib_u8 opcode, lib_u16 selector)
 {
-    test_board_instruction state;
+    nxvm_hardware_test_board_base_support_instruction state;
     x86_core_cpu_debug_cpu_snapshot before;
     x86_core_cpu_debug_cpu_snapshot after;
     x86_core_machine_run_result result;
@@ -96,7 +96,7 @@ static lib_i32 les_lds_protected_case(lib_u8 opcode, lib_u16 selector)
     lib_u8 source[4] = {0x44u,0x33u,0,0};
     lib_u8 observed[4] = {0};
     lib_u8 program[4] = {opcode,0x06u,0x10u,0u};
-    lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
+    lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
         &state);
 
     pointer[2] = (lib_u8)selector;
@@ -104,10 +104,10 @@ static lib_i32 les_lds_protected_case(lib_u8 opcode, lib_u16 selector)
     source[2] = pointer[2];
     source[3] = pointer[3];
     if (!failed)
-        failed |= !les_lds_boot_protected(&state);
+        failed |= !nxvm_hardware_test_board_base_les_lds_boot_protected(&state);
     if (!failed) {
 
-        failed |= !les_lds_seed(&state);
+        failed |= !nxvm_hardware_test_board_base_les_lds_seed(&state);
         failed |= x86_core_machine_debug_patch_registers(state.machine,
                 &(x86_core_cpu_debug_register_patch){
                     .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES),
@@ -119,16 +119,16 @@ static lib_i32 les_lds_protected_case(lib_u8 opcode, lib_u16 selector)
 
         failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
-        failed |= !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(
+        failed |= !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(
             state.machine, (x86_core_machine_run_budget){1u,0u}, &result), &result);
         failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK;
-        failed |= !les_lds_read(&state, 0x3010u, observed,
+        failed |= !nxvm_hardware_test_board_base_les_lds_read(&state, 0x3010u, observed,
             sizeof(observed)) || lib_memory_compare(source, observed,
             sizeof(source)) != 0;
         if (!failed) failed |= after.eip != before.eip ||
             after.eax != before.eax ||
-            !les_lds_gprs_same_except_eax(&before, &after) ||
+            !nxvm_hardware_test_board_base_les_lds_gprs_same_except_eax(&before, &after) ||
             after.eflags != before.eflags ||
             lib_memory_compare(opcode == 0xc4u ? &before.es : &before.ds,
             opcode == 0xc4u ? &after.es : &after.ds,
@@ -143,38 +143,38 @@ static lib_i32 les_lds_protected_case(lib_u8 opcode, lib_u16 selector)
     return !failed;
 }
 
-static lib_i32 les_lds_test_protected(void)
+static lib_i32 nxvm_hardware_test_board_base_les_lds_test_protected(void)
 {
     static const lib_u8 opcodes[] = {0xc4u,0xc5u};
     lib_u8 opcode;
 
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
-        if (!les_lds_protected_case(opcodes[opcode], 0x20u) ||
-            !les_lds_protected_case(opcodes[opcode], 0x28u) ||
-            !les_lds_protected_case(opcodes[opcode], 0x33u))
+        if (!nxvm_hardware_test_board_base_les_lds_protected_case(opcodes[opcode], 0x20u) ||
+            !nxvm_hardware_test_board_base_les_lds_protected_case(opcodes[opcode], 0x28u) ||
+            !nxvm_hardware_test_board_base_les_lds_protected_case(opcodes[opcode], 0x33u))
             return 0;
     }
     return 1;
 }
 
-static lib_i32 les_lds_test_limit(void)
+static lib_i32 nxvm_hardware_test_board_base_les_lds_test_limit(void)
 {
     static const lib_u8 opcodes[] = {0xc4u,0xc5u};
     lib_u8 opcode;
 
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
-        test_board_instruction state;
+        nxvm_hardware_test_board_base_support_instruction state;
         x86_core_cpu_debug_cpu_snapshot before;
         x86_core_cpu_debug_cpu_snapshot after;
         x86_core_machine_run_result result;
         lib_u8 code[] = {opcodes[opcode],0x06u,0x10u,0u};
-        lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
+        lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
             &state);
 
         if (!failed)
-            failed |= !les_lds_boot_protected(&state);
+            failed |= !nxvm_hardware_test_board_base_les_lds_boot_protected(&state);
         if (!failed) {
-            failed |= !les_lds_seed(&state);
+            failed |= !nxvm_hardware_test_board_base_les_lds_seed(&state);
             const lib_u8 limit[] = {0x11u,0u};
             failed |= x86_core_machine_memory_write(state.machine, 0x310u,
                 limit, sizeof(limit)) != LIB_STATUS_OK;
@@ -188,14 +188,14 @@ static lib_i32 les_lds_test_limit(void)
 
             failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
-            failed |= !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(
+            failed |= !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(
                 state.machine, (x86_core_machine_run_budget){1u,0u}, &result),
                 &result);
             failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK;
             if (!failed) failed |= after.eip != before.eip ||
                 after.eax != before.eax ||
-                !les_lds_gprs_same_except_eax(&before, &after) ||
+                !nxvm_hardware_test_board_base_les_lds_gprs_same_except_eax(&before, &after) ||
                 after.eflags != before.eflags ||
                 lib_memory_compare(opcodes[opcode] == 0xc4u ? &before.es :
                 &before.ds, opcodes[opcode] == 0xc4u ? &after.es :
@@ -208,7 +208,7 @@ static lib_i32 les_lds_test_limit(void)
     return 1;
 }
 
-static lib_i32 les_lds_test_irq(void)
+static lib_i32 nxvm_hardware_test_board_base_les_lds_test_irq(void)
 {
     static const lib_u8 opcodes[] = {0xc4u,0xc5u};
     static const lib_u8 pointer[] = {0x44u,0x33u,0,0};
@@ -216,7 +216,7 @@ static lib_i32 les_lds_test_irq(void)
     lib_u8 opcode;
 
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
-        test_board_instruction state;
+        nxvm_hardware_test_board_base_support_instruction state;
         nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot before;
@@ -225,7 +225,7 @@ static lib_i32 les_lds_test_irq(void)
         lib_u16 segment = 0u;
         lib_u16 frame_ip = 0u;
         lib_u8 code[] = {opcodes[opcode],0x06u,0,0x10u,0x90u};
-        lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
+        lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
             &state);
 
         if (!failed) {
@@ -239,7 +239,7 @@ static lib_i32 les_lds_test_irq(void)
                 sizeof(hlt)) != LIB_STATUS_OK;
         }
         if (!failed) {
-            failed |= !les_lds_seed(&state);
+            failed |= !nxvm_hardware_test_board_base_les_lds_seed(&state);
             failed |= x86_core_machine_debug_patch_registers(state.machine,
                 &(x86_core_cpu_debug_register_patch){
                     .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS),
@@ -248,8 +248,8 @@ static lib_i32 les_lds_test_irq(void)
             failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
             lib_memory_set(&irq, 0, sizeof(irq));
-            test_pic_program_vector(state.board->shared_pic_master, 0x20u);
-            test_pic_bind_source(&irq, state.board->shared_pic_master,
+            nxvm_hardware_test_board_base_pic_program_vector(state.board->shared_pic_master, 0x20u);
+            nxvm_hardware_test_board_base_pic_bind_source(&irq, state.board->shared_pic_master,
                 state.board->shared_pic_slave, 0u);
             nxvm_hardware_board_base_pic_irq_source_assert(irq);
             failed |= x86_core_machine_run(state.machine,
@@ -263,9 +263,9 @@ static lib_i32 les_lds_test_irq(void)
                 (void *)lib_pointer_to_uptr(&(frame_ip)), sizeof(frame_ip)) != LIB_STATUS_OK ||
                 after.eip != 0x101u || frame_ip != 4u ||
                 after.eax != 0xaabb3344u ||
-                !les_lds_irq_gprs_same_except_eax(&before, &after) ||
-                after.eflags != 0u || !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) ||
-                (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u);
+                !nxvm_hardware_test_board_base_les_lds_irq_gprs_same_except_eax(&before, &after) ||
+                after.eflags != 0u || !(((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u) ||
+                (((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0au)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u))) != 0u);
         }
         x86_core_machine_destroy(state.machine);
         if (failed)
@@ -276,13 +276,13 @@ static lib_i32 les_lds_test_irq(void)
 
 lib_i32 main(void)
 {
-    if (!les_lds_test_protected()) {
+    if (!nxvm_hardware_test_board_base_les_lds_test_protected()) {
         lib_c_printf("%s\n", "LES-LDS-PROFILE stage=protected"); return 1;
     }
-    if (!les_lds_test_limit()) {
+    if (!nxvm_hardware_test_board_base_les_lds_test_limit()) {
         lib_c_printf("%s\n", "LES-LDS-PROFILE stage=limit"); return 1;
     }
-    if (!les_lds_test_irq()) {
+    if (!nxvm_hardware_test_board_base_les_lds_test_irq()) {
         lib_c_printf("%s\n", "LES-LDS-PROFILE stage=irq"); return 1;
     }
     lib_c_printf("LES_LDS_BOARD-BOARD:OK\n");

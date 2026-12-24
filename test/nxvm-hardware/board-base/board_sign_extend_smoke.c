@@ -5,7 +5,7 @@
 #include "board_board_fixture_interface.h"
 #include "nxvm-hardware/board-base/pic_bus_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
-static lib_i32 sign_extend_test_irq(void)
+static lib_i32 nxvm_hardware_test_board_base_sign_extend_test_irq(void)
 {
     static const lib_u8 opcodes[] = {0x98u, 0x99u};
     static const lib_u8 hlt = 0xf4u;
@@ -66,8 +66,8 @@ static lib_i32 sign_extend_test_irq(void)
                     sizeof(hlt)) != LIB_STATUS_OK;
         }
         if (!failed) {
-            test_pic_program_vector(board->shared_pic_master, 0x20u);
-            test_pic_bind_source(&source,
+            nxvm_hardware_test_board_base_pic_program_vector(board->shared_pic_master, 0x20u);
+            nxvm_hardware_test_board_base_pic_bind_source(&source,
                 board->shared_pic_master, board->shared_pic_slave, 0u);
             nxvm_hardware_board_base_pic_irq_source_assert(source);
             failed |= x86_core_machine_run(machine,
@@ -83,7 +83,7 @@ static lib_i32 sign_extend_test_irq(void)
                     0xaabbff80u : 0xaabb8000u) ||
                 after.edx != (opcodes[opcode] == 0x99u ?
                     0x5566ffffu : 0x55660000u) ||
-                !(((test_pic_read(board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u);
+                !(((nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u);
             nxvm_hardware_board_base_pic_irq_source_deassert(source);
         }
         x86_core_machine_destroy(machine);
@@ -94,7 +94,7 @@ static lib_i32 sign_extend_test_irq(void)
 
 lib_i32 main(void)
 {
-    if (!sign_extend_test_irq()) return 1;
+    if (!nxvm_hardware_test_board_base_sign_extend_test_irq()) return 1;
     lib_c_printf("SIGN-EXTEND:OK\n");
     lib_c_printf("SIGN-EXTEND-PROFILES:OK\n");
     return 0;

@@ -1,19 +1,19 @@
-#ifndef TEST_NXVM_COMPOSITION_FIXTURE_H
-#define TEST_NXVM_COMPOSITION_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_COMPOSITION_FIXTURE_INTERFACE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_COMPOSITION_FIXTURE_INTERFACE_H
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/firmware_interface.h"
 
 /* Public opaque registration lifetime for CPU/PIC wiring assays. */
-x86_core_machine *test_nxvm_port_owner_create(void);
-void test_nxvm_port_owner_destroy(x86_core_machine *machine);
+x86_core_machine *nxvm_hardware_test_board_base_composition_port_owner_create(void);
+void nxvm_hardware_test_board_base_composition_port_owner_destroy(x86_core_machine *machine);
 
 /* Operational stopped-bus probes: reads consume data and writes submit zero.
  * Callers must reset before relying on the devices' initial state again. */
-lib_bool test_nxvm_port_accepts_read(x86_core_machine *machine, lib_u16 port);
-lib_bool test_nxvm_port_accepts_write(x86_core_machine *machine, lib_u16 port);
-void test_nxvm_write_port_after_run(x86_core_machine *machine, lib_u16 port, lib_u32 value);
-lib_bool test_nxvm_a20_is_enabled(const x86_core_machine *machine);
-lib_u64 test_nxvm_elapsed_ticks(const x86_core_machine *machine);
-lib_bool test_nxvm_cpu_is_halted(const x86_core_machine *machine);
-lib_u32 test_nxvm_read_port_after_run(x86_core_machine *machine, lib_u16 port);
+lib_bool nxvm_hardware_test_board_base_composition_port_accepts_read(x86_core_machine *machine, lib_u16 port);
+lib_bool nxvm_hardware_test_board_base_composition_port_accepts_write(x86_core_machine *machine, lib_u16 port);
+void nxvm_hardware_test_board_base_composition_write_port_after_run(x86_core_machine *machine, lib_u16 port, lib_u32 value);
+lib_bool nxvm_hardware_test_board_base_composition_a20_is_enabled(const x86_core_machine *machine);
+lib_u64 nxvm_hardware_test_board_base_composition_elapsed_ticks(const x86_core_machine *machine);
+lib_bool nxvm_hardware_test_board_base_composition_cpu_is_halted(const x86_core_machine *machine);
+lib_u32 nxvm_hardware_test_board_base_composition_read_port_after_run(x86_core_machine *machine, lib_u16 port);
 #endif

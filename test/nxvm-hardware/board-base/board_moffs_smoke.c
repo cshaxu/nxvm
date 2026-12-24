@@ -7,7 +7,7 @@
 #include "nxvm-hardware/board-base/pic_bus_interface.h"
 #include "support/instruction_fixture.h"
 
-static lib_status moffs_set_registers(test_board_instruction *state)
+static lib_status nxvm_hardware_test_board_base_moffs_set_registers(nxvm_hardware_test_board_base_support_instruction *state)
 {
     const x86_core_cpu_debug_register_patch registers = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX) |
@@ -34,7 +34,7 @@ static lib_status moffs_set_registers(test_board_instruction *state)
     return x86_core_machine_debug_patch_registers(state->machine, &registers);
 }
 
-static lib_i32 moffs_test_protected_read_limit(void)
+static lib_i32 nxvm_hardware_test_board_base_moffs_test_protected_read_limit(void)
 {
     static const lib_u8 gdt_pointer[] = { 0x1fu, 0, 0, 0x03u, 0, 0 };
     static const lib_u8 gdt[] = {
@@ -58,12 +58,12 @@ static lib_i32 moffs_test_protected_read_limit(void)
 
     for (form = 0u; form != sizeof(codes) / sizeof(codes[0]); ++form)
     {
-        test_board_instruction state;
+        nxvm_hardware_test_board_base_support_instruction state;
         x86_core_cpu_debug_cpu_snapshot before;
         x86_core_cpu_debug_cpu_snapshot after;
         x86_core_machine_run_result result;
         lib_u32 image = 0x11223344u;
-        lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
+        lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
 
         if (!failed)
         {
@@ -76,12 +76,12 @@ static lib_i32 moffs_test_protected_read_limit(void)
         }
         if (!failed)
         {
-            failed |= moffs_set_registers(&state) != LIB_STATUS_OK;
+            failed |= nxvm_hardware_test_board_base_moffs_set_registers(&state) != LIB_STATUS_OK;
             failed |= x86_core_machine_memory_write(state.machine, 0x3010u, &image, sizeof(image)) != LIB_STATUS_OK ||
                 x86_core_machine_memory_write(state.machine, 0x2000u, codes[form], bytes[form]) != LIB_STATUS_OK;
             failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
-            failed |= !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(
+            failed |= !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(
                 state.machine, (x86_core_machine_run_budget){ 1u, 0u }, &result),
                 &result);
             failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
@@ -106,7 +106,7 @@ static lib_i32 moffs_test_protected_read_limit(void)
     return 1;
 }
 
-static lib_i32 moffs_test_irq_no_shadow(void)
+static lib_i32 nxvm_hardware_test_board_base_moffs_test_irq_no_shadow(void)
 {
     static const lib_u8 codes[][4] = {
         { 0xa0u, 0x00u, 0x10u, 0x90u },
@@ -117,7 +117,7 @@ static lib_i32 moffs_test_irq_no_shadow(void)
 
     for (form = 0u; form != sizeof(codes) / sizeof(codes[0]); ++form)
     {
-        test_board_instruction state;
+        nxvm_hardware_test_board_base_support_instruction state;
         nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot after;
@@ -125,7 +125,7 @@ static lib_i32 moffs_test_irq_no_shadow(void)
         lib_u16 vector_segment = 0u;
         lib_u16 frame_ip = 0u;
         lib_u8 image = form == 0u ? 0x5au : 0u;
-        lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
+        lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
 
         if (!failed)
         {
@@ -137,7 +137,7 @@ static lib_i32 moffs_test_irq_no_shadow(void)
         }
         if (!failed)
         {
-            failed |= moffs_set_registers(&state) != LIB_STATUS_OK;
+            failed |= nxvm_hardware_test_board_base_moffs_set_registers(&state) != LIB_STATUS_OK;
             {
                 const x86_core_cpu_debug_register_patch flags = {
                     .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS),
@@ -146,8 +146,8 @@ static lib_i32 moffs_test_irq_no_shadow(void)
                 failed |= x86_core_machine_debug_patch_registers(state.machine, &flags) != LIB_STATUS_OK;
             }
             lib_memory_set(&source, 0, sizeof(source));
-            test_pic_program_vector(state.board->shared_pic_master, 0x20u);
-            test_pic_bind_source(&source,
+            nxvm_hardware_test_board_base_pic_program_vector(state.board->shared_pic_master, 0x20u);
+            nxvm_hardware_test_board_base_pic_bind_source(&source,
                 state.board->shared_pic_master, state.board->shared_pic_slave,
                 0u);
             nxvm_hardware_board_base_pic_irq_source_assert(source);
@@ -159,7 +159,7 @@ static lib_i32 moffs_test_irq_no_shadow(void)
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK;
             if (!failed) failed |= x86_core_machine_memory_inspect(state.machine, after.ss.base + (lib_u16)after.esp, &frame_ip, sizeof(frame_ip)) !=
                     LIB_STATUS_OK || after.eip != 0x0101u || frame_ip != 3u ||
-                !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) || (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u) ||
+                !(((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u) || (((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0au)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u))) != 0u) ||
                 (form == 0u && after.eax != 0xaabb335au) ||
                 (form == 1u && (x86_core_machine_memory_inspect(state.machine, 0x1000u, &image, sizeof(image)) != LIB_STATUS_OK ||
                     image != 0x44u));
@@ -176,8 +176,8 @@ static lib_i32 moffs_test_irq_no_shadow(void)
 
 lib_i32 main(void)
 {
-    if (!moffs_test_protected_read_limit() ||
-        !moffs_test_irq_no_shadow()) return 1;
+    if (!nxvm_hardware_test_board_base_moffs_test_protected_read_limit() ||
+        !nxvm_hardware_test_board_base_moffs_test_irq_no_shadow()) return 1;
     lib_c_printf("MOFFS:OK\n");
     lib_c_printf("MOFFS-MOV-PROFILES:OK\n");
     return 0;

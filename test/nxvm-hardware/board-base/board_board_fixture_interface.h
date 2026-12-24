@@ -1,5 +1,5 @@
-#ifndef TEST_NXVM_MACHINE_BOARD_FIXTURE_H
-#define TEST_NXVM_MACHINE_BOARD_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_BOARD_BOARD_FIXTURE_INTERFACE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_BOARD_BOARD_FIXTURE_INTERFACE_H
 
 #include "lib/types/scalar_interface.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
@@ -8,7 +8,7 @@
 
 /* PC qualification supplies a complete RAM-backed reset-fetch window. Keep
  * this Board setup independent of the shared package's unit fixtures. */
-static inline lib_status test_nxvm_machine_fixture_register_reset_mapping(
+static inline lib_status nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(
     x86_core_machine *machine, lib_u32 linear, lib_u32 physical, lib_size bytes)
 {
     x86_core_cpu_profile profile;
@@ -28,7 +28,7 @@ static inline lib_status test_nxvm_machine_fixture_register_reset_mapping(
     return x86_core_machine_install_memory_aliases(machine, aliases, count, LIB_FALSE);
 }
 
-static inline lib_i32 test_nxvm_machine_fixture_nmi_prepare(x86_core_machine *machine)
+static inline lib_i32 nxvm_hardware_test_board_base_machine_fixture_nmi_prepare(x86_core_machine *machine)
 {
     const lib_u8 program[] = {0x90u, 0x90u, 0xf4u};
     const lib_u8 handler = 0xf4u;
@@ -47,7 +47,7 @@ static inline lib_i32 test_nxvm_machine_fixture_nmi_prepare(x86_core_machine *ma
         x86_core_machine_memory_write(machine, 0x200u, &handler, sizeof(handler)) != LIB_STATUS_OK;
 }
 
-static inline lib_i32 test_nxvm_machine_fixture_nmi_execute(x86_core_machine *machine, lib_bool delivered)
+static inline lib_i32 nxvm_hardware_test_board_base_machine_fixture_nmi_execute(x86_core_machine *machine, lib_bool delivered)
 {
     x86_core_machine_run_result result;
     x86_core_cpu_state state;
@@ -64,7 +64,7 @@ static inline lib_i32 test_nxvm_machine_fixture_nmi_execute(x86_core_machine *ma
 
 /* Public Core/Board operations shared by repository-only test receivers. */
 /* This is the lifecycle tail after owner-local construction/setup. */
-static inline lib_i32 test_nxvm_machine_fixture_bind_freeze_reset(
+static inline lib_i32 nxvm_hardware_test_board_base_machine_fixture_bind_freeze_reset(
     x86_core_machine *machine, const x86_core_machine_execution_provider *provider,
     void *provider_owner)
 {
@@ -77,7 +77,7 @@ static inline lib_i32 test_nxvm_machine_fixture_bind_freeze_reset(
 /* A deliberately receiverless protected exception is architectural CPU
  * shutdown, not a host/provider failure.  Core exposes that state as a
  * waiting boundary so board receivers retain control of reset/NMI policy. */
-static inline lib_i32 test_nxvm_machine_fixture_shutdown_wait(
+static inline lib_i32 nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(
     lib_status status, const x86_core_machine_run_result *result)
 {
     return status == LIB_STATUS_OK && result != LIB_NULL &&
@@ -90,7 +90,7 @@ static inline lib_i32 test_nxvm_machine_fixture_shutdown_wait(
  * not add cleanup or validation policy.  Owner smokes retain all device and
  * instruction-specific setup before or after this fixed sequence.
  */
-static inline lib_i32 test_nxvm_machine_fixture_create_bind_freeze_reset(
+static inline lib_i32 nxvm_hardware_test_board_base_machine_fixture_create_bind_freeze_reset(
     const nxvm_hardware_board_base_config *config,
     const x86_core_machine_execution_provider *provider, void *provider_owner,
     x86_core_machine **out_machine,
@@ -98,11 +98,11 @@ static inline lib_i32 test_nxvm_machine_fixture_create_bind_freeze_reset(
 {
     if (nxvm_hardware_board_base_create(config, out_machine, out_board) != LIB_STATUS_OK) return 0;
     x86_core_machine *machine = *out_machine;
-    return test_nxvm_machine_fixture_bind_freeze_reset(machine, provider, provider_owner);
+    return nxvm_hardware_test_board_base_machine_fixture_bind_freeze_reset(machine, provider, provider_owner);
 }
 
 
-static inline lib_status test_nxvm_machine_fixture_register_memory_device_provider(
+static inline lib_status nxvm_hardware_test_board_base_machine_fixture_register_memory_device_provider(
     x86_core_machine *machine, lib_u32 physical, lib_size bytes,
     x86_core_machine_memory_device_read read,
     x86_core_machine_memory_device_write write,

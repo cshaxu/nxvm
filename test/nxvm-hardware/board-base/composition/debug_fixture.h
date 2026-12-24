@@ -1,11 +1,11 @@
-#ifndef TEST_NXVM_BOARD_BASE_COMPOSITION_DEBUG_FIXTURE_H
-#define TEST_NXVM_BOARD_BASE_COMPOSITION_DEBUG_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DEBUG_FIXTURE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DEBUG_FIXTURE_H
 
 #include "lib/types/test_interface.h"
 #include "lib/types/scalar_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-static inline x86_core_cpu_debug_cpu_snapshot test_board_capture_cpu(
+static inline x86_core_cpu_debug_cpu_snapshot nxvm_hardware_test_board_base_composition_capture_cpu(
     const x86_core_machine *machine)
 {
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
@@ -14,7 +14,7 @@ static inline x86_core_cpu_debug_cpu_snapshot test_board_capture_cpu(
     return snapshot;
 }
 
-static inline lib_u32 test_nxvm_machine_fixture_read_register(
+static inline lib_u32 nxvm_hardware_test_board_base_composition_machine_fixture_read_register(
     const x86_core_machine *machine, x86_core_cpu_debug_register register_id)
 {
     lib_u32 value;
@@ -23,7 +23,7 @@ static inline lib_u32 test_nxvm_machine_fixture_read_register(
     return value;
 }
 
-static inline void test_nxvm_machine_fixture_write_register(
+static inline void nxvm_hardware_test_board_base_composition_machine_fixture_write_register(
     x86_core_machine *machine, x86_core_cpu_debug_register register_id, lib_u32 value)
 {
     if (x86_core_machine_debug_write_register(machine, register_id, value) != LIB_STATUS_OK)
@@ -31,17 +31,17 @@ static inline void test_nxvm_machine_fixture_write_register(
 }
 
 /* Historical word seeds change the low half, not the whole 32-bit register. */
-static inline void test_nxvm_machine_fixture_write_word(
+static inline void nxvm_hardware_test_board_base_composition_machine_fixture_write_word(
     x86_core_machine *machine, x86_core_cpu_debug_register register_id, lib_u16 value)
 {
-    const lib_u32 previous = test_nxvm_machine_fixture_read_register(machine, register_id);
-    test_nxvm_machine_fixture_write_register(machine, register_id,
+    const lib_u32 previous = nxvm_hardware_test_board_base_composition_machine_fixture_read_register(machine, register_id);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_register(machine, register_id,
         (previous & 0xffff0000u) | value);
 }
 
 /* Preserve the production delivery/handler rounds for corpus tests whose
  * assertions observe the executed exception handler. */
-static inline lib_status test_nxvm_machine_fixture_run_after_delivery(
+static inline lib_status nxvm_hardware_test_board_base_composition_machine_fixture_run_after_delivery(
     x86_core_machine *machine, x86_core_machine_run_budget budget,
     x86_core_machine_run_result *out_result)
 {

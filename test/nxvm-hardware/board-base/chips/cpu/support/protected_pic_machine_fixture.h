@@ -1,5 +1,5 @@
-#ifndef TEST_PROTECTED_PIC_MACHINE_FIXTURE_H
-#define TEST_PROTECTED_PIC_MACHINE_FIXTURE_H
+#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_PROTECTED_PIC_MACHINE_FIXTURE_H
+#define NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_PROTECTED_PIC_MACHINE_FIXTURE_H
 
 #include "lib/types/memory_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
@@ -7,18 +7,18 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "../../../pic_fixture.h"
 
-#define CPU_PROTECTED_CODE_BASE 0x2000u
-#define CPU_PROTECTED_DATA_BASE 0x3000u
-#define CPU_PROTECTED_STACK_BASE 0x4000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_CPU_PROTECTED_CODE_BASE 0x2000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_CPU_PROTECTED_DATA_BASE 0x3000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_CPU_PROTECTED_STACK_BASE 0x4000u
 
-typedef struct protected_pic_board_fixture {
+typedef struct nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_fixture {
     x86_core_machine *machine;
     nxvm_hardware_board_base_state *board;
-} protected_pic_board_fixture;
+} nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_fixture;
 
 /* Guest instructions establish hidden CPU state; one Machine owns both
  * execution and the board's PIC ports. No private CPU layout is borrowed. */
-static inline lib_bool protected_pic_board_prepare(protected_pic_board_fixture *board,
+static inline lib_bool nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_prepare(nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_fixture *board,
     lib_bool data_layout)
 {
     static const lib_u8 reset_jump[] = {0xeau,0,0,0,0};
@@ -66,7 +66,7 @@ static inline lib_bool protected_pic_board_prepare(protected_pic_board_fixture *
             sizeof(gdt)) != LIB_STATUS_OK ||
         x86_core_machine_memory_write(board->machine, 0x700u, gate,
             sizeof(gate)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(board->machine, CPU_PROTECTED_CODE_BASE + 0x100u,
+        x86_core_machine_memory_write(board->machine, NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_CPU_PROTECTED_CODE_BASE + 0x100u,
             &handler, sizeof(handler)) != LIB_STATUS_OK ||
         x86_core_machine_memory_write(board->machine, 0u, bootstrap,
             sizeof(bootstrap)) != LIB_STATUS_OK ||
@@ -75,21 +75,21 @@ static inline lib_bool protected_pic_board_prepare(protected_pic_board_fixture *
         result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
         x86_core_machine_debug_capture_cpu_snapshot(board->machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
-        snapshot.cs.selector != 8u || snapshot.cs.base != CPU_PROTECTED_CODE_BASE ||
-        snapshot.ss.base != (data_layout ? CPU_PROTECTED_STACK_BASE : CPU_PROTECTED_DATA_BASE) ||
+        snapshot.cs.selector != 8u || snapshot.cs.base != NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_CPU_PROTECTED_CODE_BASE ||
+        snapshot.ss.base != (data_layout ? NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_CPU_PROTECTED_STACK_BASE : NXVM_HARDWARE_TEST_BOARD_BASE_CHIPS_CPU_SUPPORT_CPU_PROTECTED_DATA_BASE) ||
         snapshot.esp != 0x8000u || snapshot.eip != 0u ||
         x86_core_machine_debug_write_register(board->machine,
             X86_CORE_CPU_DEBUG_EFLAGS, 0x202u) != LIB_STATUS_OK) return LIB_FALSE;
-    test_pic_program_vector(board->board->shared_pic_master, 0x20u);
+    nxvm_hardware_test_board_base_pic_program_vector(board->board->shared_pic_master, 0x20u);
     return LIB_TRUE;
 }
 
-static inline void protected_pic_board_finalize(protected_pic_board_fixture *board)
+static inline void nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_finalize(nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_fixture *board)
 {
     x86_core_machine_destroy(board->machine);
 }
 
-static inline lib_bool protected_pic_board_raise(protected_pic_board_fixture *board)
+static inline lib_bool nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_raise(nxvm_hardware_test_board_base_chips_cpu_support_protected_pic_board_fixture *board)
 {
     nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
 

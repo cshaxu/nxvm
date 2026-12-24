@@ -5,14 +5,14 @@
 #include "nxvm-hardware/board-base/vadp.h"
 #include "nxvm-hardware/board-base/machine_board_state.h"
 
-static lib_bool display_write_crtc(x86_core_machine *machine, lib_u8 index, lib_u8 value)
+static lib_bool nxvm_hardware_test_board_base_display_write_crtc(x86_core_machine *machine, lib_u8 index, lib_u8 value)
 {
     return x86_core_machine_bus_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_CRTC_INDEX, index) ==
         LIB_STATUS_OK && x86_core_machine_bus_write(machine,
             NXVM_HARDWARE_BOARD_BASE_VADP_PORT_CRTC_DATA, value) == LIB_STATUS_OK;
 }
 
-static lib_bool display_cga_clock_routing(void)
+static lib_bool nxvm_hardware_test_board_base_display_cga_clock_routing(void)
 {
     const nxvm_hardware_board_base_config machine_config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -46,7 +46,7 @@ static lib_bool display_cga_clock_routing(void)
 
         stage = 2u;
         for (lib_size index = 0u; index < sizeof(registers) / sizeof(registers[0]); ++index)
-            if (!display_write_crtc(machine, registers[index][0], registers[index][1]))
+            if (!nxvm_hardware_test_board_base_display_write_crtc(machine, registers[index][0], registers[index][1]))
                 goto done;
         if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
             x86_core_machine_bus_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_MODE,
@@ -78,7 +78,7 @@ done:
     return !failed;
 }
 
-static lib_bool display_blink_without_irq(nxvm_hardware_board_base_display_config config)
+static lib_bool nxvm_hardware_test_board_base_display_blink_without_irq(nxvm_hardware_board_base_display_config config)
 {
     const nxvm_hardware_board_base_config machine_config = {
         .memory_bytes = (16u * 1024u * 1024u),
@@ -117,7 +117,7 @@ static lib_bool display_blink_without_irq(nxvm_hardware_board_base_display_confi
         x86_core_machine_bus_write(machine, 0x3c2u, 3u) == LIB_STATUS_OK;
     stage = 1u;
     for (lib_size index = 0u; index < sizeof(registers) / sizeof(registers[0]); ++index)
-        valid &= display_write_crtc(machine, registers[index][0], registers[index][1]);
+        valid &= nxvm_hardware_test_board_base_display_write_crtc(machine, registers[index][0], registers[index][1]);
     valid &= x86_core_machine_memory_write(machine, 0xa0820u, &(lib_u8){0x80u}, 1u) ==
             LIB_STATUS_OK &&
         x86_core_machine_bus_write(machine, 0x3c4u, 2u) == LIB_STATUS_OK &&
@@ -131,14 +131,14 @@ static lib_bool display_blink_without_irq(nxvm_hardware_board_base_display_confi
     {
         lib_u8 byte = 0u;
 
-        valid &= display_write_crtc(machine, 0x17u, 0xf3u) &&
+        valid &= nxvm_hardware_test_board_base_display_write_crtc(machine, 0x17u, 0xf3u) &&
             nxvm_hardware_board_base_capture_display_snapshot(board, snapshot) == LIB_STATUS_OK &&
             snapshot->kind == X86_VIDEO_KIND_TEXT_PIXELS && snapshot->pixels[0] == 0u &&
             x86_core_machine_memory_write(machine, 0xa0100u, &(lib_u8){0x5au}, 1u) == LIB_STATUS_OK &&
             x86_core_machine_bus_write(machine, 0x3ceu, 4u) == LIB_STATUS_OK &&
             x86_core_machine_bus_write(machine, 0x3cfu, 1u) == LIB_STATUS_OK &&
             x86_core_machine_memory_read(machine, 0xa0100u, &byte, 1u) == LIB_STATUS_OK &&
-            byte == 0x5au && display_write_crtc(machine, 0x17u, 0xe3u) &&
+            byte == 0x5au && nxvm_hardware_test_board_base_display_write_crtc(machine, 0x17u, 0xe3u) &&
             nxvm_hardware_board_base_capture_display_snapshot(board, snapshot) == LIB_STATUS_OK &&
             snapshot->pixels[0] == 2u;
         if (!valid) goto done;
@@ -182,7 +182,7 @@ int main(void)
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_u8 pixel = 0x5au;
-    lib_i32 failed = !display_cga_clock_routing();
+    lib_i32 failed = !nxvm_hardware_test_board_base_display_cga_clock_routing();
 
     machine_config.memory_bytes = (16u * 1024u * 1024u);
     machine_config.clock_plan.vadp = (x86_core_machine_clock_ratio){1u, 2u, 0u};
@@ -246,10 +246,10 @@ int main(void)
 
         failed |= x86_core_machine_bus_write(machine,
             NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_MISCELLANEOUS_OUTPUT, 1u) != LIB_STATUS_OK;
-        failed |= !display_write_crtc(machine, 0u, 6u) ||
-            !display_write_crtc(machine, 1u, 3u) || !display_write_crtc(machine, 6u, 8u) ||
-            !display_write_crtc(machine, 7u, 0u) || !display_write_crtc(machine, 0x12u, 3u) ||
-            !display_write_crtc(machine, 0x15u, 5u) || !display_write_crtc(machine, 0x11u, 0x19u);
+        failed |= !nxvm_hardware_test_board_base_display_write_crtc(machine, 0u, 6u) ||
+            !nxvm_hardware_test_board_base_display_write_crtc(machine, 1u, 3u) || !nxvm_hardware_test_board_base_display_write_crtc(machine, 6u, 8u) ||
+            !nxvm_hardware_test_board_base_display_write_crtc(machine, 7u, 0u) || !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x12u, 3u) ||
+            !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x15u, 5u) || !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x11u, 0x19u);
         failed |= x86_video_ticks_until_event(board->shared_vadp->chip, &due) != LIB_STATUS_OK ||
             due != 32u || board->shared_vadp->irq_source == LIB_NULL;
         board->timing_declarations_copied = LIB_TRUE;
@@ -267,9 +267,9 @@ int main(void)
         nxvm_hardware_board_base_pic_irq_source_deassert(board->shared_vadp->irq_source);
         nxvm_hardware_board_base_vadp_advance(board->shared_vadp, 0u);
         failed |= !nxvm_hardware_board_base_pic_irq_source_is_asserted(board->shared_vadp->irq_source);
-        failed |= !display_write_crtc(machine, 0x11u, 9u) ||
+        failed |= !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x11u, 9u) ||
             nxvm_hardware_board_base_pic_irq_source_is_asserted(board->shared_vadp->irq_source);
-        failed |= !display_write_crtc(machine, 0x11u, 0x19u);
+        failed |= !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x11u, 0x19u);
         nxvm_hardware_board_base_after_internal_advance(board, 160u, 0u);
         failed |= !nxvm_hardware_board_base_pic_irq_source_is_asserted(board->shared_vadp->irq_source);
         for (lib_u8 divided = 0u; divided < 2u; ++divided) {
@@ -284,9 +284,9 @@ int main(void)
                 x86_core_machine_bus_write(machine, 0x3c5u, divided ? 8u : 0u) != LIB_STATUS_OK ||
                 x86_core_machine_bus_write(machine, 0x3c4u, 0u) != LIB_STATUS_OK ||
                 x86_core_machine_bus_write(machine, 0x3c5u, 3u) != LIB_STATUS_OK ||
-                !display_write_crtc(machine, 0u, 6u) || !display_write_crtc(machine, 6u, 8u) ||
-                !display_write_crtc(machine, 7u, 0u) || !display_write_crtc(machine, 0x15u, 5u) ||
-                !display_write_crtc(machine, 0x11u, 0x19u);
+                !nxvm_hardware_test_board_base_display_write_crtc(machine, 0u, 6u) || !nxvm_hardware_test_board_base_display_write_crtc(machine, 6u, 8u) ||
+                !nxvm_hardware_test_board_base_display_write_crtc(machine, 7u, 0u) || !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x15u, 5u) ||
+                !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x11u, 0x19u);
             board->timing_declarations_copied = LIB_TRUE;
             nxvm_hardware_board_base_deadline_observe(board, 0u, &deadline);
             failed |= deadline.source_ticks != source_due || deadline.immediate_due;
@@ -299,11 +299,11 @@ int main(void)
             nxvm_hardware_board_base_pic_irq_source_is_asserted(board->shared_vadp->irq_source);
         failed |= x86_core_machine_bus_write(machine,
             NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_MISCELLANEOUS_OUTPUT, 1u) != LIB_STATUS_OK;
-        failed |= !display_write_crtc(machine, 0u, 6u) ||
-            !display_write_crtc(machine, 6u, 8u) || !display_write_crtc(machine, 7u, 0u) ||
-            !display_write_crtc(machine, 0x15u, 5u) ||
-            !display_write_crtc(machine, 0x17u, 0xe7u) ||
-            !display_write_crtc(machine, 0x11u, 0x19u);
+        failed |= !nxvm_hardware_test_board_base_display_write_crtc(machine, 0u, 6u) ||
+            !nxvm_hardware_test_board_base_display_write_crtc(machine, 6u, 8u) || !nxvm_hardware_test_board_base_display_write_crtc(machine, 7u, 0u) ||
+            !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x15u, 5u) ||
+            !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x17u, 0xe7u) ||
+            !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x11u, 0x19u);
         board->timing_declarations_copied = LIB_TRUE;
         nxvm_hardware_board_base_deadline_observe(board, 0u, &deadline);
         failed |= deadline.source_ticks != 144u || deadline.immediate_due;
@@ -315,14 +315,14 @@ int main(void)
         /* Teardown with an asserted borrowed lease must finish before PIC dies. */
         failed |= x86_core_machine_bus_write(machine,
             NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_MISCELLANEOUS_OUTPUT, 1u) != LIB_STATUS_OK;
-        failed |= !display_write_crtc(machine, 0u, 6u) ||
-            !display_write_crtc(machine, 6u, 8u) || !display_write_crtc(machine, 0x15u, 5u) ||
-            !display_write_crtc(machine, 0x11u, 0x19u);
+        failed |= !nxvm_hardware_test_board_base_display_write_crtc(machine, 0u, 6u) ||
+            !nxvm_hardware_test_board_base_display_write_crtc(machine, 6u, 8u) || !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x15u, 5u) ||
+            !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x11u, 0x19u);
         nxvm_hardware_board_base_after_internal_advance(board, 64u, 0u);
         failed |= !nxvm_hardware_board_base_pic_irq_source_is_asserted(board->shared_vadp->irq_source);
     }
     x86_core_machine_destroy(machine);
-    failed |= !display_blink_without_irq(display_config);
+    failed |= !nxvm_hardware_test_board_base_display_blink_without_irq(display_config);
     if (!failed) {
         lib_c_printf("DISPLAY-AUTHORITY:OK\n");
         lib_c_printf("BOARD-DISPLAY-HANDLE:OK\n");

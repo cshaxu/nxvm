@@ -2,7 +2,7 @@
 #include "lib/types/scalar_interface.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 
-static lib_i32 verify_machine_profiles(x86_core_cpu_profile cpu_profile,
+static lib_i32 nxvm_hardware_test_board_base_composition_verify_machine_profiles(x86_core_cpu_profile cpu_profile,
     x86_fpu_profile fpu_profile)
 {
     nxvm_hardware_board_base_config config = {
@@ -32,15 +32,15 @@ lib_i32 main(void)
     x86_fpu_profile fpu_profile;
     lib_i32 failed = 0;
 
-    failed |= verify_machine_profiles(X86_CORE_CPU_PROFILE_8086,
+    failed |= nxvm_hardware_test_board_base_composition_verify_machine_profiles(X86_CORE_CPU_PROFILE_8086,
         X86_FPU_PROFILE_NONE);
-    failed |= verify_machine_profiles(X86_CORE_CPU_PROFILE_8088,
+    failed |= nxvm_hardware_test_board_base_composition_verify_machine_profiles(X86_CORE_CPU_PROFILE_8088,
         X86_FPU_PROFILE_NONE);
-    failed |= verify_machine_profiles(X86_CORE_CPU_PROFILE_80186,
+    failed |= nxvm_hardware_test_board_base_composition_verify_machine_profiles(X86_CORE_CPU_PROFILE_80186,
         X86_FPU_PROFILE_8087);
-    failed |= verify_machine_profiles(X86_CORE_CPU_PROFILE_80286,
+    failed |= nxvm_hardware_test_board_base_composition_verify_machine_profiles(X86_CORE_CPU_PROFILE_80286,
         X86_FPU_PROFILE_80287);
-    failed |= verify_machine_profiles(X86_CORE_CPU_PROFILE_80386,
+    failed |= nxvm_hardware_test_board_base_composition_verify_machine_profiles(X86_CORE_CPU_PROFILE_80386,
         X86_FPU_PROFILE_80387);
     failed |= nxvm_hardware_board_base_create(&default_config, &machine, LIB_NULL) != LIB_STATUS_OK;
     failed |= x86_core_machine_get_cpu_profile(machine, &cpu_profile) != LIB_STATUS_OK ||

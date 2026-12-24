@@ -11,9 +11,9 @@ lib_i32 main(void)
     lib_u8 pixel = 0xa0u;
     lib_u32 status;
     lib_i32 failed = 0;
-    machine = test_video_create(&vadp);
-    test_video_port_write(machine, 0x03d8u, 0x1au);
-    test_video_port_write(machine, 0x03d9u, 0x0cu);
+    machine = nxvm_hardware_test_board_base_video_create(&vadp);
+    nxvm_hardware_test_board_base_video_port_write(machine, 0x03d8u, 0x1au);
+    nxvm_hardware_test_board_base_video_port_write(machine, 0x03d9u, 0x0cu);
     failed |= x86_core_machine_memory_write(machine,
         NXVM_HARDWARE_BOARD_BASE_VADP_VIDEO_BASE, &pixel,
         sizeof(pixel)) != LIB_STATUS_OK;
@@ -29,10 +29,10 @@ lib_i32 main(void)
         snapshot.pixels[2] != 1u || snapshot.pixels[3] != 0u ||
         snapshot.pixels[640u] != 0u || snapshot.pixels[641u] != 1u ||
         snapshot.palette_rgb[0] != 0u || snapshot.palette_rgb[1] != 0xff5555u;
-    status = test_video_port_read(machine, 0x03dau);
-    failed |= test_video_port_read(machine, 0x03dau) != status;
-    test_video_port_write(machine, 0x03d8u, 0x12u);
-    test_video_port_write(machine, 0x03d8u, 0x05u);
+    status = nxvm_hardware_test_board_base_video_port_read(machine, 0x03dau);
+    failed |= nxvm_hardware_test_board_base_video_port_read(machine, 0x03dau) != status;
+    nxvm_hardware_test_board_base_video_port_write(machine, 0x03d8u, 0x12u);
+    nxvm_hardware_test_board_base_video_port_write(machine, 0x03d8u, 0x05u);
     failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
         snapshot.kind != X86_VIDEO_KIND_TEXT;
     nxvm_hardware_board_base_vadp_finalize(&vadp);

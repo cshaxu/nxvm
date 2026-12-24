@@ -1,7 +1,7 @@
 #include "lib/types/file_interface.h"
 #include "cpu_board_limit_fixture.h"
 #include "x86-core-base/machine/debug_interface.h"
-static lib_i32 shift_test_access_failure(void)
+static lib_i32 nxvm_hardware_test_board_base_shift_test_access_failure(void)
 {
     static const lib_u8 shld[] = {0x0fu, 0xa4u, 0x0eu, 0x10u, 0u, 1u};
     static const lib_u8 shrd[] = {0x0fu, 0xacu, 0x0eu, 0x10u, 0u, 1u};
@@ -14,7 +14,7 @@ static lib_i32 shift_test_access_failure(void)
         x86_core_cpu_debug_cpu_snapshot after = {0};
         x86_core_cpu_debug_register_patch patch = {0};
         lib_u16 before = 0x8123u, observed = 0u;
-        lib_i32 failed = !test_cpu_board_limit_prepare(&machine,
+        lib_i32 failed = !nxvm_hardware_test_board_base_cpu_board_limit_prepare(&machine,
             pass ? shrd : shld, sizeof(shld), pass == 0u, pass == 0u);
 
         if (!failed) {
@@ -35,7 +35,7 @@ static lib_i32 shift_test_access_failure(void)
                 &observed, sizeof(observed));
             failed |= patch_status != LIB_STATUS_OK ||
                 write_status != LIB_STATUS_OK ||
-                !test_nxvm_machine_fixture_shutdown_wait(run_status, &result) ||
+                !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(run_status, &result) ||
                 snapshot_status != LIB_STATUS_OK ||
                 read_status != LIB_STATUS_OK || observed != before ||
                 after.eflags != flags || after.eip != 0u;
@@ -54,7 +54,7 @@ static lib_i32 shift_test_access_failure(void)
 
 lib_i32 main(void)
 {
-    if (!shift_test_access_failure()) return 1;
+    if (!nxvm_hardware_test_board_base_shift_test_access_failure()) return 1;
     lib_c_printf("DOUBLE-SHIFT:OK\n");
     lib_c_printf("DOUBLE-SHIFT-PROFILES:OK\n");
     return 0;

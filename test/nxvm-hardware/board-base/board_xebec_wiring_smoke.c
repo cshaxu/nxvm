@@ -8,7 +8,7 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "nxvm-hardware/board-base/media_interface.h"
 
-typedef struct xebec_media {
+typedef struct nxvm_hardware_test_board_base_xebec_media {
     lib_u8 bytes[NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_SECTORS_PER_TRACK *
         NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_BYTES_PER_SECTOR];
     lib_u32 reads;
@@ -16,9 +16,9 @@ typedef struct xebec_media {
     lib_bool ecc_present[NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_SECTORS_PER_TRACK];
     lib_bool bad_track;
     nxvm_hardware_board_base_media_track formatted;
-} xebec_media;
+} nxvm_hardware_test_board_base_xebec_media;
 
-static nxvm_hardware_board_base_media_result xebec_media_query(void *opaque,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_xebec_media_query(void *opaque,
     nxvm_hardware_board_base_media_info *out_info)
 {
     (void)opaque;
@@ -37,10 +37,10 @@ static nxvm_hardware_board_base_media_result xebec_media_query(void *opaque,
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_hardware_board_base_media_result xebec_media_read(void *opaque,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_xebec_media_read(void *opaque,
     lib_u64 offset, void *buffer, lib_u32 count)
 {
-    xebec_media *media = opaque;
+    nxvm_hardware_test_board_base_xebec_media *media = opaque;
 
     if (media == LIB_NULL || buffer == LIB_NULL || offset >
         sizeof(media->bytes) - NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_BYTES_PER_SECTOR ||
@@ -50,10 +50,10 @@ static nxvm_hardware_board_base_media_result xebec_media_read(void *opaque,
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_hardware_board_base_media_result xebec_media_write(void *opaque,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_xebec_media_write(void *opaque,
     lib_u64 offset, const void *buffer, lib_u32 count)
 {
-    xebec_media *media = opaque;
+    nxvm_hardware_test_board_base_xebec_media *media = opaque;
 
     if (media == LIB_NULL || buffer == LIB_NULL || offset >
         sizeof(media->bytes) - NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_BYTES_PER_SECTOR ||
@@ -63,26 +63,26 @@ static nxvm_hardware_board_base_media_result xebec_media_write(void *opaque,
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_hardware_board_base_media_result xebec_media_read_record(void *opaque,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_xebec_media_read_record(void *opaque,
     lib_u64 sector, nxvm_hardware_board_base_media_record *out_record)
 {
-    xebec_media *media = opaque;
+    nxvm_hardware_test_board_base_xebec_media *media = opaque;
     if (sector >= NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_SECTORS_PER_TRACK)
         return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
     if (media->bad_track) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_BAD_TRACK;
     out_record->ecc_present = media->ecc_present[sector];
     lib_memory_copy(out_record->ecc, media->ecc[sector], sizeof(out_record->ecc));
-    return xebec_media_read(opaque, sector * 512u, out_record->data, 512u);
+    return nxvm_hardware_test_board_base_xebec_media_read(opaque, sector * 512u, out_record->data, 512u);
 }
 
-static nxvm_hardware_board_base_media_result xebec_media_write_record(void *opaque,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_xebec_media_write_record(void *opaque,
     lib_u64 sector, const nxvm_hardware_board_base_media_record *record)
 {
-    xebec_media *media = opaque;
+    nxvm_hardware_test_board_base_xebec_media *media = opaque;
     nxvm_hardware_board_base_media_result result;
     if (sector >= NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_SECTORS_PER_TRACK)
         return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
-    result = xebec_media_write(opaque, sector * 512u, record->data, 512u);
+    result = nxvm_hardware_test_board_base_xebec_media_write(opaque, sector * 512u, record->data, 512u);
     if (result == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) {
         lib_memory_copy(media->ecc[sector], record->ecc, sizeof(record->ecc));
         media->ecc_present[sector] = record->ecc_present;
@@ -90,10 +90,10 @@ static nxvm_hardware_board_base_media_result xebec_media_write_record(void *opaq
     return result;
 }
 
-static nxvm_hardware_board_base_media_result xebec_media_format_track(void *opaque,
+static nxvm_hardware_board_base_media_result nxvm_hardware_test_board_base_xebec_media_format_track(void *opaque,
     const nxvm_hardware_board_base_media_track *track)
 {
-    xebec_media *media = opaque;
+    nxvm_hardware_test_board_base_xebec_media *media = opaque;
     if (track->first_sector != 0u ||
         track->sector_count != NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_SECTORS_PER_TRACK)
         return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
@@ -104,16 +104,16 @@ static nxvm_hardware_board_base_media_result xebec_media_format_track(void *opaq
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static const nxvm_hardware_board_base_media_provider xebec_media_provider = {
-    .query = xebec_media_query,
-    .read_bytes = xebec_media_read,
-    .write_bytes = xebec_media_write,
-    .read_record = xebec_media_read_record,
-    .write_record = xebec_media_write_record,
-    .format_track = xebec_media_format_track,
+static const nxvm_hardware_board_base_media_provider nxvm_hardware_test_board_base_xebec_media_provider = {
+    .query = nxvm_hardware_test_board_base_xebec_media_query,
+    .read_bytes = nxvm_hardware_test_board_base_xebec_media_read,
+    .write_bytes = nxvm_hardware_test_board_base_xebec_media_write,
+    .read_record = nxvm_hardware_test_board_base_xebec_media_read_record,
+    .write_record = nxvm_hardware_test_board_base_xebec_media_write_record,
+    .format_track = nxvm_hardware_test_board_base_xebec_media_format_track,
 };
 
-static lib_bool xebec_routes_match(x86_core_machine *machine)
+static lib_bool nxvm_hardware_test_board_base_xebec_routes_match(x86_core_machine *machine)
 {
     const struct {
         lib_u16 port;
@@ -146,17 +146,17 @@ static lib_bool xebec_routes_match(x86_core_machine *machine)
     return LIB_TRUE;
 }
 
-static void xebec_configure_dma3(x86_core_machine *port, lib_u16 address,
+static void nxvm_hardware_test_board_base_xebec_configure_dma3(x86_core_machine *port, lib_u16 address,
     lib_u16 count, lib_u8 mode)
 {
-    test_hdc_port_write(port, 0x000cu, 0u);
-    test_hdc_port_write(port, 0x0006u, address & 0xffu);
-    test_hdc_port_write(port, 0x0006u, address >> 8u);
-    test_hdc_port_write(port, 0x0007u, count & 0xffu);
-    test_hdc_port_write(port, 0x0007u, count >> 8u);
-    test_hdc_port_write(port, 0x0082u, 0u);
-    test_hdc_port_write(port, 0x000bu, mode);
-    test_hdc_port_write(port, 0x000au, 0x03u);
+    nxvm_hardware_test_board_base_hdc_port_write(port, 0x000cu, 0u);
+    nxvm_hardware_test_board_base_hdc_port_write(port, 0x0006u, address & 0xffu);
+    nxvm_hardware_test_board_base_hdc_port_write(port, 0x0006u, address >> 8u);
+    nxvm_hardware_test_board_base_hdc_port_write(port, 0x0007u, count & 0xffu);
+    nxvm_hardware_test_board_base_hdc_port_write(port, 0x0007u, count >> 8u);
+    nxvm_hardware_test_board_base_hdc_port_write(port, 0x0082u, 0u);
+    nxvm_hardware_test_board_base_hdc_port_write(port, 0x000bu, mode);
+    nxvm_hardware_test_board_base_hdc_port_write(port, 0x000au, 0x03u);
 }
 
 lib_i32 main(void)
@@ -198,7 +198,7 @@ lib_i32 main(void)
         }
     };
     nxvm_hardware_board_base_media_registry *registry = LIB_NULL;
-    xebec_media media = {0};
+    nxvm_hardware_test_board_base_xebec_media media = {0};
     nxvm_hardware_board_base_dma_request_binding fdc_binding = {0};
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
@@ -224,20 +224,20 @@ lib_i32 main(void)
         for (index = 0u; index < sizeof(media.bytes); ++index)
             media.bytes[index] = (lib_u8)(index < 512u ? index : 0xa5u);
         if (nxvm_hardware_board_base_media_registry_bind(registry, 1u, &media,
-                &xebec_media_provider) != LIB_STATUS_OK ||
+                &nxvm_hardware_test_board_base_xebec_media_provider) != LIB_STATUS_OK ||
             nxvm_hardware_board_base_media_registry_freeze(registry) != LIB_STATUS_OK) failed |= 0x02;
         if (failed) goto cleanup;
         topology.media_registry = registry;
         if (nxvm_hardware_board_base_configure_dma(board, &dma, &fdc_binding) != LIB_STATUS_OK ||
             nxvm_hardware_board_base_configure_hdc(board, &topology) != LIB_STATUS_OK) {
             failed |= 0x04;
-        } else if (!xebec_routes_match(machine) ||
+        } else if (!nxvm_hardware_test_board_base_xebec_routes_match(machine) ||
             x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
             x86_core_machine_reset(machine) != LIB_STATUS_OK) {
             failed |= 0x08;
         } else if (
             board->hdc->connect.config.protocol != NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_XEBEC_XT ||
-            !test_pic_source_route(board->shared_pic_master, board->shared_pic_slave,
+            !nxvm_hardware_test_board_base_pic_source_route(board->shared_pic_master, board->shared_pic_slave,
                 board->hdc->connect.irq_source, 5u)) {
             failed |= 0x10;
         } else if (
@@ -245,57 +245,57 @@ lib_i32 main(void)
             board->hdc_dma_request.channel != 3u) {
             failed |= 0x20;
         } else {
-            test_hdc_port_write(machine, 0x0320u, dcb[0]);
-            if (hdc_observe(board->hdc).xebec_dcb_count != 0u) failed |= 0x40;
+            nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, dcb[0]);
+            if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_dcb_count != 0u) failed |= 0x40;
             if (failed) goto cleanup;
-            test_hdc_port_write(machine, 0x0322u, 0u);
+            nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
             for (index = 0u; index < sizeof(dcb); ++index)
-                test_hdc_port_write(machine, 0x0320u, dcb[index]);
-            if (hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_PENDING_COMMAND ||
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, dcb[index]);
+            if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_PENDING_COMMAND ||
                 nxvm_hardware_board_base_hdc_next_due_tick(board->hdc, &due_tick) != LIB_STATUS_OK ||
-                due_tick != hdc_observe(board->hdc).elapsed_ticks + 250u ||
+                due_tick != nxvm_hardware_test_board_base_hdc_observe(board->hdc).elapsed_ticks + 250u ||
                 nxvm_hardware_board_base_hdc_irq_pending(board->hdc)) failed |= 0x80;
             if (failed) goto cleanup;
-            hdc_service(board->hdc);
+            nxvm_hardware_test_board_base_hdc_service(board->hdc);
             for (index = 0u; index < sizeof(response); ++index) {
-                if (test_hdc_port_read(machine, 0x0320u) != response[index]) {
+                if (nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != response[index]) {
                     failed |= 0x80;
                     break;
                 }
             }
             if (!failed) {
                 dma_provider = nxvm_hardware_board_base_xebec.dma;
-                xebec_configure_dma3(machine, 0x2200u, 1023u, 0x87u);
-                test_hdc_port_write(machine, 0x0323u, 0x03u);
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_xebec_configure_dma3(machine, 0x2200u, 1023u, 0x87u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0323u, 0x03u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(read_dcb); ++index)
-                    test_hdc_port_write(machine, 0x0320u, read_dcb[index]);
-                hdc_service(board->hdc);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, read_dcb[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 if (dma_provider == LIB_NULL || dma_provider->read_device == LIB_NULL ||
-                    hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_DMA_READ ||
-                    (test_hdc_port_read(machine, 8u) & 0x80u) == 0u)
+                    nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_DMA_READ ||
+                    (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) == 0u)
                     failed |= 0x100;
                 if (failed) goto cleanup;
-                test_dma_transfers(board->shared_dma,
+                nxvm_hardware_test_board_base_dma_transfers(board->shared_dma,
                     machine, machine, sizeof(dma_bytes), 1u);
                 if (!failed && (x86_core_machine_memory_read(machine,
                     0x2200u, dma_bytes, sizeof(dma_bytes)) !=
                     LIB_STATUS_OK || dma_bytes[0] != 0u || dma_bytes[511] != 0xffu ||
                     dma_bytes[512] != 0xa5u || dma_bytes[1023] != 0xa5u))
                     failed |= 0x200;
-                if (!failed && (hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_RESPONSE ||
-                    (test_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
-                    test_hdc_port_read(machine, 0x0320u) != 0u)) failed |= 0x400;
+                if (!failed && (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_RESPONSE ||
+                    (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
+                    nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 0u)) failed |= 0x400;
             }
             if (!failed) {
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(read_dcb); ++index)
-                    test_hdc_port_write(machine, 0x0320u, read_dcb[index]);
-                hdc_service(board->hdc);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, read_dcb[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 dma_provider->terminal_count(board->hdc, &(nxvm_hardware_board_base_latch){0});
-                if (hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_RESPONSE ||
-                    (test_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
-                    test_hdc_port_read(machine, 0x0320u) != 0x02u) failed |= 0x800;
+                if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_RESPONSE ||
+                    (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
+                    nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 0x02u) failed |= 0x800;
             }
             if (!failed) {
                 dma_provider = nxvm_hardware_board_base_xebec.dma;
@@ -305,97 +305,97 @@ lib_i32 main(void)
                         0x2400u, dma_bytes,
                         sizeof(dma_bytes)) != LIB_STATUS_OK) failed |= 0x1000;
                 if (failed) goto cleanup;
-                xebec_configure_dma3(machine, 0x2400u, 511u, 0x8bu);
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_xebec_configure_dma3(machine, 0x2400u, 511u, 0x8bu);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(write_dcb); ++index)
-                    test_hdc_port_write(machine, 0x0320u, write_dcb[index]);
-                hdc_service(board->hdc);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, write_dcb[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 if (dma_provider == LIB_NULL || dma_provider->write_device == LIB_NULL ||
-                    hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_DMA_WRITE ||
-                    (test_hdc_port_read(machine, 8u) & 0x80u) == 0u)
+                    nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_DMA_WRITE ||
+                    (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) == 0u)
                     failed |= 0x2000;
                 if (failed) goto cleanup;
-                test_dma_transfers(board->shared_dma,
+                nxvm_hardware_test_board_base_dma_transfers(board->shared_dma,
                     machine, machine, sizeof(dma_bytes), 1u);
-                if (!failed && (hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_RESPONSE ||
-                    test_hdc_port_read(machine, 0x0320u) != 0u ||
-                    (test_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
+                if (!failed && (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_RESPONSE ||
+                    nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 0u ||
+                    (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
                     media.bytes[0] != 0xffu || media.bytes[511] != 0u)) failed |= 0x4000;
             }
             if (!failed) {
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(sense_dcb); ++index)
-                    test_hdc_port_write(machine, 0x0320u, sense_dcb[index]);
-                hdc_service(board->hdc);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, sense_dcb[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 for (index = 0u; index < sizeof(sense); ++index) {
-                    if (test_hdc_port_read(machine, 0x0320u) != sense[index]) {
+                    if (nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != sense[index]) {
                         failed |= 0x8000;
                         break;
                     }
                 }
             }
             if (!failed) {
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(invalid_dcb); ++index)
-                    test_hdc_port_write(machine, 0x0320u, invalid_dcb[index]);
-                hdc_service(board->hdc);
-                if (test_hdc_port_read(machine, 0x0320u) != 0x02u)
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, invalid_dcb[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
+                if (nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 0x02u)
                     failed |= 0x10000;
             }
             if (!failed) {
-                test_hdc_port_write(machine, 0x0323u, 0x02u);
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0323u, 0x02u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(dcb); ++index)
-                    test_hdc_port_write(machine, 0x0320u, dcb[index]);
-                hdc_service(board->hdc);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, dcb[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 if (!nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
-                    test_hdc_port_read(machine, 0x0320u) != response[0] ||
+                    nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != response[0] ||
                     nxvm_hardware_board_base_hdc_irq_pending(board->hdc)) failed |= 0x20000;
             }
             if (!failed) {
-                test_hdc_port_write(machine, 0x0323u, 0u);
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0323u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(read_dcb); ++index)
-                    test_hdc_port_write(machine, 0x0320u, read_dcb[index]);
-                hdc_service(board->hdc);
-                if (hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_DMA_READ ||
-                    (test_hdc_port_read(machine, 8u) & 0x80u) != 0u) {
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, read_dcb[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
+                if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_DMA_READ ||
+                    (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u) {
                     failed |= 0x20000;
                 }
                 if (failed) goto cleanup;
-                test_hdc_port_write(machine, 0x0323u, 0x01u);
-                if ((test_hdc_port_read(machine, 8u) & 0x80u) == 0u) {
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0323u, 0x01u);
+                if ((nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) == 0u) {
                     failed |= 0x20000;
                 }
                 if (failed) goto cleanup;
                 dma_provider->terminal_count(board->hdc, &(nxvm_hardware_board_base_latch){0});
-                (void)test_hdc_port_read(machine, 0x0320u);
+                (void)nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u);
             }
             if (!failed) {
-                test_hdc_port_write(machine, 0x0323u, 0x5au);
-                if (hdc_observe(board->hdc).xebec_mask != 0x5au) failed |= 0x20000;
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0323u, 0x5au);
+                if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_mask != 0x5au) failed |= 0x20000;
             }
             if (!failed) {
                 lib_u8 buffer_dcb[] = {0x0fu, 0u, 255u, 255u, 0u, 255u};
-                test_hdc_port_write(machine, 0x0323u, 0x02u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0323u, 0x02u);
                 for (lib_u32 pass = 0u; pass < 2u; ++pass) {
                     buffer_dcb[0] = pass == 0u ? 0x0fu : 0x0eu;
-                    test_hdc_port_write(machine, 0x0322u, 0u);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                     for (index = 0u; index < sizeof(buffer_dcb); ++index)
-                        test_hdc_port_write(machine, 0x0320u, buffer_dcb[index]);
-                    hdc_service(board->hdc);
-                    if ((test_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
+                        nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, buffer_dcb[index]);
+                    nxvm_hardware_test_board_base_hdc_service(board->hdc);
+                    if ((nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
                         nxvm_hardware_board_base_hdc_irq_pending(board->hdc)) failed |= 0x200000;
                     for (index = 0u; index < 512u; ++index) {
                         if (pass == 0u)
-                            test_hdc_port_write(machine, 0x0320u, (lib_u8)(index ^ 0x5au));
-                        else if (test_hdc_port_read(machine, 0x0320u) !=
+                            nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, (lib_u8)(index ^ 0x5au));
+                        else if (nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) !=
                             (lib_u8)(index ^ 0x5au)) failed |= 0x200000;
                     }
                     if (!nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
-                        test_hdc_port_read(machine, 0x0320u) != 0u ||
+                        nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 0u ||
                         nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
-                        (test_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
+                        (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
                         media.bytes[0] != 0xffu || media.bytes[511] != 0u)
                         failed |= 0x200000;
                 }
@@ -405,23 +405,23 @@ lib_i32 main(void)
                 const lib_u32 reads = media.reads;
                 const lib_u8 controller_dcb[] = {controller_diagnostics[diagnostic],
                     0u, 255u, 255u, 255u, 255u};
-                test_hdc_port_write(machine, 0x0323u, 1u);
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0323u, 1u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(controller_dcb); ++index)
-                    test_hdc_port_write(machine, 0x0320u, controller_dcb[index]);
-                hdc_service(board->hdc);
-                test_hdc_port_write(machine, 0x0323u, 1u);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, controller_dcb[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0323u, 1u);
                 if (nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
                     nxvm_hardware_board_base_pic_irq_source_is_asserted(board->hdc->connect.irq_source) ||
                     media.reads != reads) failed |= 0x800000;
-                test_hdc_port_write(machine, 0x0323u, 3u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0323u, 3u);
                 if (!nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
                     !nxvm_hardware_board_base_pic_irq_source_is_asserted(board->hdc->connect.irq_source) ||
                     media.reads != reads) failed |= 0x800000;
                 if (media.reads != reads ||
                     !nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
-                    (test_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
-                    test_hdc_port_read(machine, 0x0320u) != 0u ||
+                    (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
+                    nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 0u ||
                     nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
                     media.bytes[0] != 0xffu || media.bytes[511] != 0u)
                     failed |= 0x800000;
@@ -431,50 +431,50 @@ lib_i32 main(void)
                 const lib_u8 diagnostic_dcb[] = {0xe3u, 0x1fu, 63u, 255u, 0u, 255u};
                 const lib_u8 diagnostic_sense[] = {0xa1u, 1u, 0u, 0u, 0u};
                 const lib_u8 request_sense[] = {3u, 0u, 0u, 0u, 0u, 0u};
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(diagnostic_dcb); ++index)
-                    test_hdc_port_write(machine, 0x0320u, diagnostic_dcb[index]);
-                hdc_service(board->hdc);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, diagnostic_dcb[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 /* This range-injecting provider has only track zero's data. */
                 if (media.reads != reads + 1u ||
                     !nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
-                    (test_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
-                    test_hdc_port_read(machine, 0x0320u) != 2u ||
+                    (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
+                    nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 2u ||
                     nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
                     media.bytes[0] != 0xffu || media.bytes[511] != 0u)
                     failed |= 0x400000;
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(request_sense); ++index)
-                    test_hdc_port_write(machine, 0x0320u, request_sense[index]);
-                hdc_service(board->hdc);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, request_sense[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 for (index = 0u; index < sizeof(diagnostic_sense); ++index)
-                    if (test_hdc_port_read(machine, 0x0320u) != diagnostic_sense[index])
+                    if (nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != diagnostic_sense[index])
                         failed |= 0x400000;
             }
             if (!failed) {
                 const lib_u8 parameters[] = {0u, 1u, 1u, 0u, 128u, 0u, 64u, 11u};
                 const lib_u8 diagnostic[] = {0xe3u, 0u, 0u, 0u, 0u, 0u};
                 const lib_u32 reads = media.reads;
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(initialize_dcb); ++index)
-                    test_hdc_port_write(machine, 0x0320u, initialize_dcb[index]);
-                if (hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_INITIALIZE) failed |= 0x40000;
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, initialize_dcb[index]);
+                if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_INITIALIZE) failed |= 0x40000;
                 if (failed) goto cleanup;
                 for (index = 0u; index < sizeof(parameters); ++index)
-                    test_hdc_port_write(machine, 0x0320u, parameters[index]);
-                hdc_service(board->hdc);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, parameters[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 if (!nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
-                    test_hdc_port_read(machine, 0x0320u) != 0u ||
+                    nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 0u ||
                     nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
-                    (test_hdc_port_read(machine, 8u) & 0x80u) != 0u || media.reads != reads)
+                    (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u || media.reads != reads)
                     failed |= 0x80000;
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(diagnostic); ++index)
-                    test_hdc_port_write(machine, 0x0320u, diagnostic[index]);
-                hdc_service(board->hdc);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, diagnostic[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 if (media.reads != reads + 1u ||
                     !nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
-                    test_hdc_port_read(machine, 0x0320u) != 0u ||
+                    nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 0u ||
                     nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
                     media.bytes[0] != 0xffu || media.bytes[511] != 0u)
                     failed |= 0x80000;
@@ -482,17 +482,17 @@ lib_i32 main(void)
             if (!failed) {
                 const lib_u8 diagnostic[] = {0xe3u, 0u, 0u, 0u, 0u, 0u};
                 const lib_u32 reads = media.reads;
-                test_hdc_port_write(machine, 0x0321u, 0u);
-                if (hdc_observe(board->hdc).xebec_dcb_count != 0u ||
-                    hdc_observe(board->hdc).xebec_mask != 0u ||
-                    hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_IDLE) failed |= 0x100000;
-                test_hdc_port_write(machine, 0x0323u, 2u);
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0321u, 0u);
+                if (nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_dcb_count != 0u ||
+                    nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_mask != 0u ||
+                    nxvm_hardware_test_board_base_hdc_observe(board->hdc).xebec_phase != X86_XEBEC_PHASE_IDLE) failed |= 0x100000;
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0323u, 2u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(diagnostic); ++index)
-                    test_hdc_port_write(machine, 0x0320u, diagnostic[index]);
-                hdc_service(board->hdc);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, diagnostic[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 if (media.reads != reads + 1u ||
-                    test_hdc_port_read(machine, 0x0320u) != 2u)
+                    nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 2u)
                     failed |= 0x100000;
             }
             if (!failed) {
@@ -502,31 +502,31 @@ lib_i32 main(void)
                 const lib_u8 expected[] = {0x99u, 0u, 0u, 0u, 0u};
                 const lib_u32 reads = media.reads;
 
-                test_hdc_port_write(machine, 0x0323u, 3u);
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0323u, 3u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(bad_track); ++index)
-                    test_hdc_port_write(machine, 0x0320u, bad_track[index]);
-                hdc_service(board->hdc);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, bad_track[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 if (!media.bad_track || media.formatted.ids[3] != 1u ||
                     !nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
-                    test_hdc_port_read(machine, 0x0320u) != 0u) failed |= 0x1000000;
-                test_hdc_port_write(machine, 0x0321u, 0u);
-                test_hdc_port_write(machine, 0x0323u, 3u);
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                    nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 0u) failed |= 0x1000000;
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0321u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0323u, 3u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(read); ++index)
-                    test_hdc_port_write(machine, 0x0320u, read[index]);
-                hdc_service(board->hdc);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, read[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 if (!nxvm_hardware_board_base_hdc_irq_pending(board->hdc) ||
                     !nxvm_hardware_board_base_pic_irq_source_is_asserted(board->hdc->connect.irq_source) ||
-                    (test_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
-                    test_hdc_port_read(machine, 0x0320u) != 2u || media.reads != reads)
+                    (nxvm_hardware_test_board_base_hdc_port_read(machine, 8u) & 0x80u) != 0u ||
+                    nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != 2u || media.reads != reads)
                     failed |= 0x1000000;
-                test_hdc_port_write(machine, 0x0322u, 0u);
+                nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0322u, 0u);
                 for (index = 0u; index < sizeof(request); ++index)
-                    test_hdc_port_write(machine, 0x0320u, request[index]);
-                hdc_service(board->hdc);
+                    nxvm_hardware_test_board_base_hdc_port_write(machine, 0x0320u, request[index]);
+                nxvm_hardware_test_board_base_hdc_service(board->hdc);
                 for (index = 0u; index < sizeof(expected); ++index)
-                    if (test_hdc_port_read(machine, 0x0320u) != expected[index])
+                    if (nxvm_hardware_test_board_base_hdc_port_read(machine, 0x0320u) != expected[index])
                         failed |= 0x1000000;
             }
         }

@@ -4,7 +4,7 @@
 #include "cpu_board_limit_fixture.h"
 #include "support/instruction_fixture.h"
 
-static lib_i32 pushf_board_gprs_same(
+static lib_i32 nxvm_hardware_test_board_base_pushf_board_gprs_same(
     const x86_core_cpu_debug_cpu_snapshot *before,
     const x86_core_cpu_debug_cpu_snapshot *after)
 {
@@ -14,25 +14,25 @@ static lib_i32 pushf_board_gprs_same(
         before->edi == after->edi;
 }
 
-static lib_i32 pushf_board_irq(void)
+static lib_i32 nxvm_hardware_test_board_base_pushf_board_irq(void)
 {
     for (lib_u8 form = 0u; form != 2u; ++form) {
         const lib_u16 image = X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_IF;
-        const test_cpu_board_irq_case entry = {
+        const nxvm_hardware_test_board_base_cpu_board_irq_case entry = {
             .code = {form == 0u ? 0x9cu : 0x9du, 0x90u},
             .flags = X86_CORE_CPU_DEBUG_EFLAGS_IF | 0x02u,
             .stack_image = image,
             .write_stack_image = form != 0u,
             .budget = 3u
         };
-        test_cpu_board_irq_result result;
+        nxvm_hardware_test_board_base_cpu_board_irq_result result;
 
-        if (!test_cpu_board_irq_run(&entry, &result) ||
+        if (!nxvm_hardware_test_board_base_cpu_board_irq_run(&entry, &result) ||
             result.after.eip != 0x101u || result.frame_ip != 1u ||
-            (result.isr & VPIC_ISR_IRQ(0u)) == 0u ||
-            (result.irr & VPIC_IRR_IRQ(0u)) != 0u ||
-            !pushf_board_gprs_same(&result.before, &result.after) ||
-            !test_board_instruction_segments_same(&result.before, &result.after))
+            (result.isr & NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u)) == 0u ||
+            (result.irr & NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u)) != 0u ||
+            !nxvm_hardware_test_board_base_pushf_board_gprs_same(&result.before, &result.after) ||
+            !nxvm_hardware_test_board_base_support_instruction_segments_same(&result.before, &result.after))
             return 0;
         if (form == 0u) {
             if (result.after.esp != 0x7ff8u ||
@@ -46,7 +46,7 @@ static lib_i32 pushf_board_irq(void)
     return 1;
 }
 
-static lib_i32 pushf_board_stack_limit_fault(void)
+static lib_i32 nxvm_hardware_test_board_base_pushf_board_stack_limit_fault(void)
 {
     /* Reload a real guest SS descriptor whose 0x7fff limit excludes ESP. */
     static const lib_u8 code[] = {
@@ -62,7 +62,7 @@ static lib_i32 pushf_board_stack_limit_fault(void)
     };
     x86_core_machine_run_result result = {0};
     lib_status fault_status = LIB_STATUS_OK;
-    lib_i32 failed = !test_cpu_board_limit_prepare(&machine, code,
+    lib_i32 failed = !nxvm_hardware_test_board_base_cpu_board_limit_prepare(&machine, code,
         sizeof(code), LIB_TRUE, LIB_FALSE);
 
     if (!failed) {
@@ -85,7 +85,7 @@ static lib_i32 pushf_board_stack_limit_fault(void)
         if (!failed) fault_status = x86_core_machine_run(machine,
             (x86_core_machine_run_budget){1u,0u}, &result);
         if (!failed) {
-            failed = !test_nxvm_machine_fixture_shutdown_wait(fault_status,
+            failed = !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(fault_status,
                     &result) ||
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &after) !=
@@ -100,7 +100,7 @@ static lib_i32 pushf_board_stack_limit_fault(void)
 
 int main(void)
 {
-    if (!pushf_board_irq() || !pushf_board_stack_limit_fault()) {
+    if (!nxvm_hardware_test_board_base_pushf_board_irq() || !nxvm_hardware_test_board_base_pushf_board_stack_limit_fault()) {
         lib_c_fprintf(lib_c_stderr, "%s", "PUSHF-POPF-BOARD:FAIL\n");
         return 1;
     }

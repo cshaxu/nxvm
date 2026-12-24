@@ -1,22 +1,22 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "nxvm-hardware/board-base/dma_bus_interface.h"
 
-static lib_bool reject_routes;
+static lib_bool nxvm_hardware_test_board_base_composition_reject_routes;
 
-static lib_status dma_route_install(x86_core_machine *machine,
+static lib_status nxvm_hardware_test_board_base_composition_dma_route_install(x86_core_machine *machine,
     const x86_core_machine_port_route *routes, lib_size count)
 {
-    return reject_routes ? LIB_STATUS_NO_MEMORY :
+    return nxvm_hardware_test_board_base_composition_reject_routes ? LIB_STATUS_NO_MEMORY :
         x86_core_machine_install_port_routes(machine, routes, count);
 }
 
 /* Same-owner failure at the declared Machine boundary. Machine's own tests
  * retain per-allocation rollback and sticky single-entry failure assertions. */
-#define x86_core_machine_install_port_routes dma_route_install
+#define x86_core_machine_install_port_routes nxvm_hardware_test_board_base_composition_dma_route_install
 #include "nxvm-hardware/board-base/dma_bus.c"
 #undef x86_core_machine_install_port_routes
 
-static lib_status conflicting_write(void *owner, lib_u16 port,
+static lib_status nxvm_hardware_test_board_base_composition_conflicting_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
     (void)access_bytes;
@@ -34,7 +34,7 @@ lib_i32 main(void)
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_8086
     };
-    const x86_core_machine_port_provider provider = {LIB_NULL, conflicting_write};
+    const x86_core_machine_port_provider provider = {LIB_NULL, nxvm_hardware_test_board_base_composition_conflicting_write};
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_dma_bus *bus = LIB_NULL;
     lib_u8 marker = 0u;
@@ -57,10 +57,10 @@ lib_i32 main(void)
     machine = LIB_NULL;
 
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) return 1;
-    reject_routes = LIB_TRUE;
+    nxvm_hardware_test_board_base_composition_reject_routes = LIB_TRUE;
     failed |= nxvm_hardware_board_base_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_NO_MEMORY;
     failed |= bus != LIB_NULL;
-    reject_routes = LIB_FALSE;
+    nxvm_hardware_test_board_base_composition_reject_routes = LIB_FALSE;
     failed |= nxvm_hardware_board_base_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_OK;
     failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||

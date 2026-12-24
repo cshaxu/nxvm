@@ -3,16 +3,16 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-#define LEGACY_LOCK_IOPL 0x3000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_LOCK_IOPL 0x3000u
 
-typedef struct legacy_lock_machine {
+typedef struct nxvm_hardware_test_board_base_composition_legacy_lock_machine {
     x86_core_machine *machine;
     lib_u32 writes;
     lib_u16 last_port;
     lib_u32 last_value;
-} legacy_lock_machine;
+} nxvm_hardware_test_board_base_composition_legacy_lock_machine;
 
-static lib_status legacy_lock_port_read(void *owner,
+static lib_status nxvm_hardware_test_board_base_composition_legacy_lock_port_read(void *owner,
     lib_u16 port, lib_u64 tick,
     lib_u32 *value)
 {
@@ -24,10 +24,10 @@ static lib_status legacy_lock_port_read(void *owner,
     return LIB_STATUS_OK;
 }
 
-static lib_status legacy_lock_port_write(void *owner,
+static lib_status nxvm_hardware_test_board_base_composition_legacy_lock_port_write(void *owner,
     lib_u16 port, lib_u8 access_bytes, lib_u32 value)
 {
-    legacy_lock_machine *state = (legacy_lock_machine *)owner;
+    nxvm_hardware_test_board_base_composition_legacy_lock_machine *state = (nxvm_hardware_test_board_base_composition_legacy_lock_machine *)owner;
 
     (void)access_bytes;
     if (state == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -37,12 +37,12 @@ static lib_status legacy_lock_port_write(void *owner,
     return LIB_STATUS_OK;
 }
 
-static const x86_core_machine_port_provider legacy_lock_port_provider = {
-    legacy_lock_port_read, legacy_lock_port_write
+static const x86_core_machine_port_provider nxvm_hardware_test_board_base_composition_legacy_lock_port_provider = {
+    nxvm_hardware_test_board_base_composition_legacy_lock_port_read, nxvm_hardware_test_board_base_composition_legacy_lock_port_write
 };
 
-static lib_i32 legacy_lock_prepare(x86_core_cpu_profile profile,
-    legacy_lock_machine *state)
+static lib_i32 nxvm_hardware_test_board_base_composition_legacy_lock_prepare(x86_core_cpu_profile profile,
+    nxvm_hardware_test_board_base_composition_legacy_lock_machine *state)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -59,13 +59,13 @@ static lib_i32 legacy_lock_prepare(x86_core_cpu_profile profile,
     lib_memory_set(state, 0, sizeof(*state));
     return nxvm_hardware_board_base_create(&config, &state->machine, LIB_NULL) == LIB_STATUS_OK &&
         x86_core_machine_install_port_provider(state->machine, 0x005au, 0x005au,
-            &legacy_lock_port_provider, state) == LIB_STATUS_OK &&
+            &nxvm_hardware_test_board_base_composition_legacy_lock_port_provider, state) == LIB_STATUS_OK &&
         x86_core_machine_freeze_execution_providers(state->machine) == LIB_STATUS_OK &&
         x86_core_machine_reset(state->machine) == LIB_STATUS_OK &&
         x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
 }
 
-static lib_i32 legacy_lock_test_port_output(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_legacy_lock_test_port_output(void)
 {
     static const x86_core_cpu_profile profiles[] = {
         X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
@@ -75,7 +75,7 @@ static lib_i32 legacy_lock_test_port_output(void)
 
     for (lib_size profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]);
         ++profile) {
-        legacy_lock_machine state = {0};
+        nxvm_hardware_test_board_base_composition_legacy_lock_machine state = {0};
         x86_core_cpu_diagnostic diagnostic = {0};
         x86_core_machine_run_result result = {0};
         x86_core_cpu_debug_cpu_snapshot before = {0};
@@ -84,7 +84,7 @@ static lib_i32 legacy_lock_test_port_output(void)
             .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX),
             .values = { [X86_CORE_CPU_DEBUG_EAX] = 0xaabbcc44u }
         };
-        lib_i32 failed = !legacy_lock_prepare(profiles[profile], &state);
+        lib_i32 failed = !nxvm_hardware_test_board_base_composition_legacy_lock_prepare(profiles[profile], &state);
 
         if (!failed)
             failed = x86_core_machine_debug_patch_registers(state.machine, &eax) !=
@@ -120,8 +120,8 @@ static lib_i32 legacy_lock_test_port_output(void)
     return 1;
 }
 
-static lib_i32 legacy_lock_prepare_80286_protected(
-    legacy_lock_machine *state, lib_u8 cpl, lib_u32 eflags)
+static lib_i32 nxvm_hardware_test_board_base_composition_legacy_lock_prepare_80286_protected(
+    nxvm_hardware_test_board_base_composition_legacy_lock_machine *state, lib_u8 cpl, lib_u32 eflags)
 {
     static const lib_u8 bootstrap[] = {
         0x0fu,0x01u,0x16u,0x00u,0x05u,
@@ -141,7 +141,7 @@ static lib_i32 legacy_lock_prepare_80286_protected(
     x86_core_machine_run_result result = {0};
     x86_core_cpu_debug_register_patch entry = {0};
 
-    if (!legacy_lock_prepare(X86_CORE_CPU_PROFILE_80286, state))
+    if (!nxvm_hardware_test_board_base_composition_legacy_lock_prepare(X86_CORE_CPU_PROFILE_80286, state))
         return 0;
     gdt[13u] = cpl ? 0xfau : 0x9au;
     gdt[21u] = cpl ? 0xf2u : 0x92u;
@@ -183,21 +183,21 @@ static lib_i32 legacy_lock_prepare_80286_protected(
         LIB_STATUS_OK;
 }
 
-static lib_i32 legacy_lock_test_80286_iopl(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_legacy_lock_test_80286_iopl(void)
 {
     static const lib_u8 code[] = {0xf0u, 0x98u};
 
     for (lib_u8 form = 0u; form != 3u; ++form) {
-        legacy_lock_machine state = {0};
+        nxvm_hardware_test_board_base_composition_legacy_lock_machine state = {0};
         x86_core_cpu_diagnostic diagnostic = {0};
         x86_core_machine_run_result result = {0};
         x86_core_cpu_debug_cpu_snapshot after = {0};
         lib_u16 frame[4] = {0u};
         const lib_u8 cpl = form == 0u ? 0u : 3u;
         const lib_u32 flags = form == 0u ? 0u :
-            (form == 1u ? LEGACY_LOCK_IOPL : 0u) |
+            (form == 1u ? NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_LOCK_IOPL : 0u) |
             X86_CORE_CPU_DEBUG_EFLAGS_CF;
-        lib_i32 failed = !legacy_lock_prepare_80286_protected(&state,
+        lib_i32 failed = !nxvm_hardware_test_board_base_composition_legacy_lock_prepare_80286_protected(&state,
             cpl, flags);
 
         if (!failed)
@@ -234,8 +234,8 @@ static lib_i32 legacy_lock_test_80286_iopl(void)
 
 int main(void)
 {
-    if (!legacy_lock_test_port_output() ||
-        !legacy_lock_test_80286_iopl()) {
+    if (!nxvm_hardware_test_board_base_composition_legacy_lock_test_port_output() ||
+        !nxvm_hardware_test_board_base_composition_legacy_lock_test_80286_iopl()) {
         lib_c_fprintf(lib_c_stderr, "%s", "BOARD-LEGACY-LOCK:FAIL\n");
         return 1;
     }

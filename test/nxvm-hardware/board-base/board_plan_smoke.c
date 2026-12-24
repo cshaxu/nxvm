@@ -4,7 +4,7 @@
 #include "nxvm-hardware/board-base/machine_board_state.h"
 #include "composition/plan_core_fixture.h"
 
-static const nxvm_hardware_board_base_timing_seam plan_expected_seams[
+static const nxvm_hardware_board_base_timing_seam nxvm_hardware_test_board_base_plan_expected_seams[
     NXVM_HARDWARE_BOARD_BASE_TIMING_CAPABILITY_COUNT] = {
     NXVM_HARDWARE_BOARD_BASE_TIMING_SEAM_CPU_PROGRAM,
     NXVM_HARDWARE_BOARD_BASE_TIMING_SEAM_CPU_PROGRAM,
@@ -38,7 +38,7 @@ static const nxvm_hardware_board_base_timing_seam plan_expected_seams[
     NXVM_HARDWARE_BOARD_BASE_TIMING_SEAM_OBSERVATION
 };
 
-static lib_i32 plan_capability_is_non_guest_time(
+static lib_i32 nxvm_hardware_test_board_base_plan_capability_is_non_guest_time(
     nxvm_hardware_board_base_timing_capability capability)
 {
     return capability == NXVM_HARDWARE_BOARD_BASE_TIMING_CAPABILITY_DISPLAY_PRESENT ||
@@ -51,7 +51,7 @@ static lib_i32 plan_capability_is_non_guest_time(
         capability == NXVM_HARDWARE_BOARD_BASE_TIMING_CAPABILITY_PRODUCT_DEBUG;
 }
 
-static lib_i32 plan_handle_publication(void)
+static lib_i32 nxvm_hardware_test_board_base_plan_handle_publication(void)
 {
     const nxvm_hardware_board_base_config configuration = {
         .memory_bytes = (2u * 1024u * 1024u)
@@ -89,11 +89,11 @@ static lib_i32 plan_handle_publication(void)
         LIB_STATUS_INVALID_ARGUMENT || machine != LIB_NULL || board != LIB_NULL;
     nxvm_hardware_board_base_plan_destroy(plan);
 
-    failed |= test_plan_board_device_failures(&configuration);
+    failed |= nxvm_hardware_test_board_base_composition_plan_board_device_failures(&configuration);
     return failed;
 }
 
-static lib_i32 plan_default_and_copy(void)
+static lib_i32 nxvm_hardware_test_board_base_plan_default_and_copy(void)
 {
     nxvm_hardware_board_base_config configuration = { .memory_bytes =
         (2u * 1024u * 1024u) };
@@ -111,12 +111,12 @@ static lib_i32 plan_default_and_copy(void)
     for (index = 0u; index < NXVM_HARDWARE_BOARD_BASE_TIMING_CAPABILITY_COUNT; ++index) {
         const nxvm_hardware_board_base_timing_declaration *candidate = &plan->declarations[index];
         const nxvm_hardware_board_base_timing_disposition expected =
-            plan_capability_is_non_guest_time((nxvm_hardware_board_base_timing_capability)index) ?
+            nxvm_hardware_test_board_base_plan_capability_is_non_guest_time((nxvm_hardware_board_base_timing_capability)index) ?
             NXVM_HARDWARE_BOARD_BASE_TIMING_DISPOSITION_NON_GUEST_TIME :
             NXVM_HARDWARE_BOARD_BASE_TIMING_DISPOSITION_L2_FALLBACK;
 
         failed |= candidate->capability != (nxvm_hardware_board_base_timing_capability)index ||
-            candidate->seam != plan_expected_seams[index] ||
+            candidate->seam != nxvm_hardware_test_board_base_plan_expected_seams[index] ||
             candidate->disposition != expected;
     }
     temporary = plan->declarations[NXVM_HARDWARE_BOARD_BASE_TIMING_CAPABILITY_CPU_EXEC];
@@ -139,7 +139,7 @@ static lib_i32 plan_default_and_copy(void)
     return failed;
 }
 
-static lib_i32 plan_rejects_incomplete_or_unavailable(void)
+static lib_i32 nxvm_hardware_test_board_base_plan_rejects_incomplete_or_unavailable(void)
 {
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
     x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
@@ -182,7 +182,7 @@ static lib_i32 plan_rejects_incomplete_or_unavailable(void)
         failed |= nxvm_hardware_board_base_plan_create(LIB_NULL, &plan) != LIB_STATUS_OK;
         machine = (x86_core_machine *)(lib_uptr)1u;
         plan->declarations[index].disposition =
-            plan_capability_is_non_guest_time(capability) ?
+            nxvm_hardware_test_board_base_plan_capability_is_non_guest_time(capability) ?
             NXVM_HARDWARE_BOARD_BASE_TIMING_DISPOSITION_L2_FALLBACK :
             NXVM_HARDWARE_BOARD_BASE_TIMING_DISPOSITION_L3_REQUIRED;
         failed |= nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) !=
@@ -192,7 +192,7 @@ static lib_i32 plan_rejects_incomplete_or_unavailable(void)
     return failed;
 }
 
-static lib_i32 plan_rejects_topology_before_publication(void)
+static lib_i32 nxvm_hardware_test_board_base_plan_rejects_topology_before_publication(void)
 {
     nxvm_hardware_board_base_config configuration = { .memory_bytes =
         (2u * 1024u * 1024u) };
@@ -215,7 +215,7 @@ static lib_i32 plan_rejects_topology_before_publication(void)
     return failed;
 }
 
-static lib_i32 plan_rejects_invalid_transaction_contract_before_publication(void)
+static lib_i32 nxvm_hardware_test_board_base_plan_rejects_invalid_transaction_contract_before_publication(void)
 {
     nxvm_hardware_board_base_config configuration = { .memory_bytes =
         (2u * 1024u * 1024u) };
@@ -233,7 +233,7 @@ static lib_i32 plan_rejects_invalid_transaction_contract_before_publication(void
     return failed;
 }
 
-static lib_i32 plan_controller_timing_rules_are_copied_and_validated(void)
+static lib_i32 nxvm_hardware_test_board_base_plan_controller_timing_rules_are_copied_and_validated(void)
 {
     nxvm_hardware_board_base_config configuration = { .memory_bytes =
         (2u * 1024u * 1024u) };
@@ -273,7 +273,7 @@ static lib_i32 plan_controller_timing_rules_are_copied_and_validated(void)
     return failed;
 }
 
-static lib_i32 plan_rejects_invalid_controller_timing_rules(void)
+static lib_i32 nxvm_hardware_test_board_base_plan_rejects_invalid_controller_timing_rules(void)
 {
     nxvm_hardware_board_base_config configuration = { .memory_bytes =
         (2u * 1024u * 1024u) };
@@ -317,7 +317,7 @@ static lib_i32 plan_rejects_invalid_controller_timing_rules(void)
     return failed;
 }
 
-static lib_i32 plan_selects_single_controller_xt_board(void)
+static lib_i32 nxvm_hardware_test_board_base_plan_selects_single_controller_xt_board(void)
 {
     nxvm_hardware_board_base_config configuration = {
         .memory_bytes = 256u * 1024u,
@@ -340,19 +340,19 @@ static lib_i32 plan_selects_single_controller_xt_board(void)
         LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) !=
         LIB_STATUS_OK;
-    failed |= !failed && test_plan_core_xt_routes(machine, LIB_FALSE);
+    failed |= !failed && nxvm_hardware_test_board_base_composition_plan_core_xt_routes(machine, LIB_FALSE);
     failed |= !failed && nxvm_hardware_board_base_get_fdc_dma_request_binding(board,
         &(nxvm_hardware_board_base_dma_request_binding) {0}) != LIB_STATUS_INVALID_STATE;
     failed |= !failed && x86_core_machine_freeze_execution_providers(machine) !=
         LIB_STATUS_OK;
     failed |= !failed && x86_core_machine_reset(machine) != LIB_STATUS_OK;
-    failed |= !failed && test_plan_core_xt_routes(machine, LIB_TRUE);
+    failed |= !failed && nxvm_hardware_test_board_base_composition_plan_core_xt_routes(machine, LIB_TRUE);
     x86_core_machine_destroy(machine);
     nxvm_hardware_board_base_plan_destroy(plan);
     return failed;
 }
 
-static lib_i32 plan_l2_pit_deadline_remains_schedulable(void)
+static lib_i32 nxvm_hardware_test_board_base_plan_l2_pit_deadline_remains_schedulable(void)
 {
     nxvm_hardware_board_base_config configuration = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -365,13 +365,13 @@ static lib_i32 plan_l2_pit_deadline_remains_schedulable(void)
 
     failed |= nxvm_hardware_board_base_plan_create(&configuration, &plan) != LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) != LIB_STATUS_OK;
-    failed |= !failed && test_plan_core_pit_deadline(machine, board);
+    failed |= !failed && nxvm_hardware_test_board_base_composition_plan_core_pit_deadline(machine, board);
     x86_core_machine_destroy(machine);
     nxvm_hardware_board_base_plan_destroy(plan);
     return failed;
 }
 
-static lib_i32 plan_source_dma_deadline_is_schedulable(void)
+static lib_i32 nxvm_hardware_test_board_base_plan_source_dma_deadline_is_schedulable(void)
 {
     static const nxvm_hardware_board_base_dma_channel_provider provider = {0};
     const nxvm_hardware_board_base_controller_timing_rules rules = {
@@ -397,7 +397,7 @@ static lib_i32 plan_source_dma_deadline_is_schedulable(void)
     failed |= !failed && nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) != LIB_STATUS_OK;
     failed |= !failed && nxvm_hardware_board_base_dma_bind_channel(board->shared_dma, 2u, &provider,
         LIB_NULL, &binding) != LIB_STATUS_OK;
-    failed |= !failed && test_plan_core_dma_deadline(machine,
+    failed |= !failed && nxvm_hardware_test_board_base_composition_plan_core_dma_deadline(machine,
         board->shared_dma, &binding);
     x86_core_machine_destroy(machine);
     nxvm_hardware_board_base_plan_destroy(plan);
@@ -406,15 +406,15 @@ static lib_i32 plan_source_dma_deadline_is_schedulable(void)
 
 lib_i32 main(void)
 {
-    if (plan_handle_publication() || plan_default_and_copy() ||
-        plan_rejects_incomplete_or_unavailable() ||
-        plan_rejects_topology_before_publication() ||
-        plan_rejects_invalid_transaction_contract_before_publication() ||
-        plan_controller_timing_rules_are_copied_and_validated() ||
-        plan_rejects_invalid_controller_timing_rules() ||
-        plan_selects_single_controller_xt_board() ||
-        plan_l2_pit_deadline_remains_schedulable() ||
-        plan_source_dma_deadline_is_schedulable()) {
+    if (nxvm_hardware_test_board_base_plan_handle_publication() || nxvm_hardware_test_board_base_plan_default_and_copy() ||
+        nxvm_hardware_test_board_base_plan_rejects_incomplete_or_unavailable() ||
+        nxvm_hardware_test_board_base_plan_rejects_topology_before_publication() ||
+        nxvm_hardware_test_board_base_plan_rejects_invalid_transaction_contract_before_publication() ||
+        nxvm_hardware_test_board_base_plan_controller_timing_rules_are_copied_and_validated() ||
+        nxvm_hardware_test_board_base_plan_rejects_invalid_controller_timing_rules() ||
+        nxvm_hardware_test_board_base_plan_selects_single_controller_xt_board() ||
+        nxvm_hardware_test_board_base_plan_l2_pit_deadline_remains_schedulable() ||
+        nxvm_hardware_test_board_base_plan_source_dma_deadline_is_schedulable()) {
         return 1;
     }
     lib_c_printf("%s\n", "PLAN-DECLARATIONS:OK");

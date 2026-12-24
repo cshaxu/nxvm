@@ -3,7 +3,7 @@
 #include "lib/types/test_interface.h"
 
 /* The complete board links without any App, firmware or media inputs. */
-static lib_i32 check_board(nxvm_hardware_board_base_keyboard_topology keyboard,
+static lib_i32 nxvm_hardware_test_board_base_check_board(nxvm_hardware_board_base_keyboard_topology keyboard,
     x86_pit_personality pit)
 {
     const nxvm_hardware_board_base_config config = {
@@ -47,8 +47,8 @@ done:
 
 lib_i32 main(void)
 {
-    return check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042, X86_PIT_PERSONALITY_8254) |
-        check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042, X86_PIT_PERSONALITY_8253) |
-        check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI, X86_PIT_PERSONALITY_8254) |
-        check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI, X86_PIT_PERSONALITY_8253);
+    return nxvm_hardware_test_board_base_check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042, X86_PIT_PERSONALITY_8254) |
+        nxvm_hardware_test_board_base_check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042, X86_PIT_PERSONALITY_8253) |
+        nxvm_hardware_test_board_base_check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI, X86_PIT_PERSONALITY_8254) |
+        nxvm_hardware_test_board_base_check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI, X86_PIT_PERSONALITY_8253);
 }

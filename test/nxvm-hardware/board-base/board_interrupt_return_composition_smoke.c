@@ -12,7 +12,7 @@
 #include "machine_cli_sti_interrupt_smoke.c"
 #undef main
 
-static void interrupt_return_composition_seed(cli_sti_machine *state,
+static void nxvm_hardware_test_board_base_interrupt_return_composition_seed(nxvm_hardware_test_board_base_cli_sti_machine *state,
     lib_u32 flags)
 {
     const x86_core_cpu_debug_register_patch patch = {
@@ -41,7 +41,7 @@ static void interrupt_return_composition_seed(cli_sti_machine *state,
         lib_test_assert(LIB_FALSE);
 }
 
-static lib_i32 interrupt_return_composition_real_irq_after_iret(void)
+static lib_i32 nxvm_hardware_test_board_base_interrupt_return_composition_real_irq_after_iret(void)
 {
     const lib_u16 int_offset = 0x0100u;
     const lib_u16 irq_offset = 0x0120u;
@@ -50,14 +50,14 @@ static lib_i32 interrupt_return_composition_real_irq_after_iret(void)
     static const lib_u8 program[] = { 0xcdu, 0x31u, 0x90u };
     static const lib_u8 iret[] = { 0xcfu };
     static const lib_u8 hlt[] = { 0xf4u };
-    cli_sti_machine state;
+    nxvm_hardware_test_board_base_cli_sti_machine state;
     nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic;
     x86_core_cpu_debug_cpu_snapshot after;
     lib_u16 frame[3u] = { 0u, 0u, 0u };
-    lib_i32 failed = !cli_sti_prepare(X86_CORE_CPU_PROFILE_80386, &state, LIB_FALSE) ||
-        !cli_sti_real_entry(state.machine, 0u);
+    lib_i32 failed = !nxvm_hardware_test_board_base_cli_sti_prepare(X86_CORE_CPU_PROFILE_80386, &state, LIB_FALSE) ||
+        !nxvm_hardware_test_board_base_cli_sti_real_entry(state.machine, 0u);
 
     lib_memory_set(&irq, 0, sizeof(irq));
     if (!failed) {
@@ -77,9 +77,9 @@ static lib_i32 interrupt_return_composition_real_irq_after_iret(void)
                 sizeof(hlt)) != LIB_STATUS_OK;
     }
     if (!failed) {
-        interrupt_return_composition_seed(&state, flags);
-        test_pic_program_vector(state.board->shared_pic_master, 0x20u);
-        test_pic_bind_source(&irq, state.board->shared_pic_master,
+        nxvm_hardware_test_board_base_interrupt_return_composition_seed(&state, flags);
+        nxvm_hardware_test_board_base_pic_program_vector(state.board->shared_pic_master, 0x20u);
+        nxvm_hardware_test_board_base_pic_bind_source(&irq, state.board->shared_pic_master,
             state.board->shared_pic_slave, 0u);
         nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed |= x86_core_machine_run(state.machine,
@@ -87,13 +87,13 @@ static lib_i32 interrupt_return_composition_real_irq_after_iret(void)
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK;
         nxvm_hardware_board_base_pic_irq_source_deassert(irq);
-        after = test_board_capture_cpu(state.machine);
+        after = nxvm_hardware_test_board_base_composition_capture_cpu(state.machine);
         if (!failed) failed |= result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
             diagnostic.first_fault.valid || after.eip != irq_offset + 1u ||
             after.esp != 0x00007ffau ||
             (((after.eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u) ||
             (((after.eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_TF)) != 0u) ||
-            !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) || (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u) ||
+            !(((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u) || (((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0au)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u))) != 0u) ||
             x86_core_machine_memory_read(state.machine,
                 after.ss.base + (lib_u16)after.esp,
                 (void *)frame, sizeof(frame)) != LIB_STATUS_OK ||
@@ -106,7 +106,7 @@ static lib_i32 interrupt_return_composition_real_irq_after_iret(void)
 
 lib_i32 main(void)
 {
-    if (!interrupt_return_composition_real_irq_after_iret()) return 1;
+    if (!nxvm_hardware_test_board_base_interrupt_return_composition_real_irq_after_iret()) return 1;
     lib_c_printf("INTERRUPT-RETURN-COMPOSITION:OK\n");
     return 0;
 }

@@ -8,24 +8,24 @@
 #include "nxvm-hardware/board-base/pic_bus_interface.h"
 #include "support/instruction_fixture.h"
 
-static lib_i32 gpr_push_pop_protected_fault(const lib_u8 *code, lib_u8 bytes,
+static lib_i32 nxvm_hardware_test_board_base_gpr_push_pop_protected_fault(const lib_u8 *code, lib_u8 bytes,
     lib_u8 limit_segment, lib_u32 limit, lib_i32 expdown)
 {
-    test_board_instruction state;
+    nxvm_hardware_test_board_base_support_instruction state;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot before;
     x86_core_cpu_debug_cpu_snapshot after;
     lib_status fault_status;
     lib_u32 sentinel = 0xdeadbeefu;
     lib_u32 observed = 0u;
-    lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
+    lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
         &state);
 
     if (!failed)
-        failed |= !test_board_instruction_boot_protected(&state, limit_segment, (lib_u16)limit, expdown);
+        failed |= !nxvm_hardware_test_board_base_support_instruction_boot_protected(&state, limit_segment, (lib_u16)limit, expdown);
     if (!failed)
     {
-        failed |= test_board_instruction_seed(&state, 0x12348000u, 0xa1a23344u) != LIB_STATUS_OK;
+        failed |= nxvm_hardware_test_board_base_support_instruction_seed(&state, 0x12348000u, 0xa1a23344u) != LIB_STATUS_OK;
         failed |= x86_core_machine_memory_write(state.machine, 0x3010u, &sentinel,
             sizeof(sentinel)) != LIB_STATUS_OK || x86_core_machine_memory_write(
             state.machine, 0x4010u, &sentinel, sizeof(sentinel)) != LIB_STATUS_OK ||
@@ -36,7 +36,7 @@ static lib_i32 gpr_push_pop_protected_fault(const lib_u8 *code, lib_u8 bytes,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
         fault_status = x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){1u, 0u}, &result);
-        failed |= !test_nxvm_machine_fixture_shutdown_wait(fault_status, &result);
+        failed |= !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(fault_status, &result);
         failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK;
         if (!failed)
@@ -45,7 +45,7 @@ static lib_i32 gpr_push_pop_protected_fault(const lib_u8 *code, lib_u8 bytes,
             after.ebx != before.ebx || after.esp != before.esp ||
             after.ebp != before.ebp || after.esi != before.esi ||
             after.edi != before.edi || after.eflags !=
-            before.eflags || !test_board_instruction_segments_same(&before, &after) ||
+            before.eflags || !nxvm_hardware_test_board_base_support_instruction_segments_same(&before, &after) ||
             x86_core_machine_memory_inspect(state.machine, 0x3010u, (void *)lib_pointer_to_uptr(&(observed)),
             sizeof(observed)) != LIB_STATUS_OK || observed != sentinel ||
             x86_core_machine_memory_inspect(state.machine,
@@ -59,32 +59,32 @@ static lib_i32 gpr_push_pop_protected_fault(const lib_u8 *code, lib_u8 bytes,
     return !failed;
 }
 
-static lib_i32 gpr_push_pop_test_protected_faults(void)
+static lib_i32 nxvm_hardware_test_board_base_gpr_push_pop_test_protected_faults(void)
 {
     static const lib_u8 push[] = {0x50u};
     static const lib_u8 pop[] = {0x59u};
     static const lib_u8 push_source[] = {0xffu, 0x36u, 0x10u, 0x00u};
     static const lib_u8 pop_dest[] = {0x8fu, 0x06u, 0x10u, 0x00u};
 
-    if (!gpr_push_pop_protected_fault(push, sizeof(push), 0u, 0xffffu,
+    if (!nxvm_hardware_test_board_base_gpr_push_pop_protected_fault(push, sizeof(push), 0u, 0xffffu,
         LIB_TRUE))
     {
         lib_c_printf("protected push\n");
         return 0;
     }
-    if (!gpr_push_pop_protected_fault(pop, sizeof(pop), 0u, 0x7fffu,
+    if (!nxvm_hardware_test_board_base_gpr_push_pop_protected_fault(pop, sizeof(pop), 0u, 0x7fffu,
         LIB_FALSE))
     {
         lib_c_printf("protected pop\n");
         return 0;
     }
-    if (!gpr_push_pop_protected_fault(push_source, sizeof(push_source), 1u,
+    if (!nxvm_hardware_test_board_base_gpr_push_pop_protected_fault(push_source, sizeof(push_source), 1u,
         0x0fu, LIB_FALSE))
     {
         lib_c_printf("protected push-source\n");
         return 0;
     }
-    if (!gpr_push_pop_protected_fault(pop_dest, sizeof(pop_dest), 1u, 0x0fu,
+    if (!nxvm_hardware_test_board_base_gpr_push_pop_protected_fault(pop_dest, sizeof(pop_dest), 1u, 0x0fu,
         LIB_FALSE))
     {
         lib_c_printf("protected pop-dest\n");
@@ -93,7 +93,7 @@ static lib_i32 gpr_push_pop_test_protected_faults(void)
     return 1;
 }
 
-static lib_i32 gpr_push_pop_test_irq_no_shadow(void)
+static lib_i32 nxvm_hardware_test_board_base_gpr_push_pop_test_irq_no_shadow(void)
 {
     static const lib_u8 push_reg[] = {0x50u, 0x90u};
     static const lib_u8 pop_reg[] = {0x59u, 0x90u};
@@ -106,7 +106,7 @@ static lib_i32 gpr_push_pop_test_irq_no_shadow(void)
 
     for (form = 0u; form != sizeof(codes) / sizeof(codes[0]); ++form)
     {
-        test_board_instruction state;
+        nxvm_hardware_test_board_base_support_instruction state;
         nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot before;
@@ -117,12 +117,12 @@ static lib_i32 gpr_push_pop_test_irq_no_shadow(void)
         lib_u16 image = 0xfaceu;
         lib_u16 source_word = 0x7788u;
         lib_u16 observed = 0u;
-        lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
+        lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
             &state);
 
         if (!failed)
         {
-            failed |= test_board_instruction_seed(&state, 0x12348000u, form == 2u ? 0xa1a27788u : 0xa1a23344u) != LIB_STATUS_OK;
+            failed |= nxvm_hardware_test_board_base_support_instruction_seed(&state, 0x12348000u, form == 2u ? 0xa1a27788u : 0xa1a23344u) != LIB_STATUS_OK;
             if (form == 1u || form == 3u)
                 failed |= x86_core_machine_memory_write(state.machine, 0x8000u,
                     &image, sizeof(image)) != LIB_STATUS_OK;
@@ -139,8 +139,8 @@ static lib_i32 gpr_push_pop_test_irq_no_shadow(void)
         if (!failed)
         {
             lib_memory_set(&source, 0, sizeof(source));
-            test_pic_program_vector(state.board->shared_pic_master, 0x20u);
-            test_pic_bind_source(&source,
+            nxvm_hardware_test_board_base_pic_program_vector(state.board->shared_pic_master, 0x20u);
+            nxvm_hardware_test_board_base_pic_bind_source(&source,
                 state.board->shared_pic_master, state.board->shared_pic_slave,
                 0u);
             nxvm_hardware_board_base_pic_irq_source_assert(source);
@@ -157,7 +157,7 @@ static lib_i32 gpr_push_pop_test_irq_no_shadow(void)
                 after.ss.base + (lib_u16)after.esp,
                 (void *)lib_pointer_to_uptr(&(frame_ip)), sizeof(frame_ip)) != LIB_STATUS_OK ||
                 after.eip != 0x101u || frame_ip != lengths[form] ||
-                !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) || (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u) ||
+                !(((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u) || (((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0au)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u))) != 0u) ||
                 after.eflags != (before.eflags & ~0x200u);
             if (!failed && (form == 0u || form == 2u))
             {
@@ -189,12 +189,12 @@ static lib_i32 gpr_push_pop_test_irq_no_shadow(void)
 
 lib_i32 main(void)
 {
-    if (!gpr_push_pop_test_protected_faults())
+    if (!nxvm_hardware_test_board_base_gpr_push_pop_test_protected_faults())
     {
         lib_c_printf("GPR-PUSH-POP stage=protected\n");
         return 1;
     }
-    if (!gpr_push_pop_test_irq_no_shadow())
+    if (!nxvm_hardware_test_board_base_gpr_push_pop_test_irq_no_shadow())
     {
         lib_c_printf("GPR-PUSH-POP stage=irq\n");
         return 1;

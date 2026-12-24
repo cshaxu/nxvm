@@ -1,7 +1,7 @@
 #include "lib/types/file_interface.h"
 #include "cpu_board_limit_fixture.h"
 #include "x86-core-base/machine/debug_interface.h"
-static lib_i32 rotate_access_failure(lib_bool shift)
+static lib_i32 nxvm_hardware_test_board_base_rotate_access_failure(lib_bool shift)
 {
     const lib_u32 flags = shift ?
         X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_OF | X86_CORE_CPU_DEBUG_EFLAGS_AF :
@@ -21,7 +21,7 @@ static lib_i32 rotate_access_failure(lib_bool shift)
         x86_core_cpu_debug_cpu_snapshot after = {0};
         x86_core_cpu_debug_register_patch patch = {0};
         lib_u16 before = 0x8123u, observed = 0u;
-        lib_i32 failed = !test_cpu_board_limit_prepare(&machine, code,
+        lib_i32 failed = !nxvm_hardware_test_board_base_cpu_board_limit_prepare(&machine, code,
             sizeof(code), pass == 0u, pass == 0u);
 
         if (!failed) {
@@ -32,7 +32,7 @@ static lib_i32 rotate_access_failure(lib_bool shift)
                     LIB_STATUS_OK ||
                 x86_core_machine_memory_write(machine, 0x3010u, &before,
                     sizeof(before)) != LIB_STATUS_OK ||
-                !test_nxvm_machine_fixture_shutdown_wait(x86_core_machine_run(machine,
+                !nxvm_hardware_test_board_base_machine_fixture_shutdown_wait(x86_core_machine_run(machine,
                     (x86_core_machine_run_budget){1u, 0u}, &result), &result) ||
                 x86_core_machine_debug_capture_cpu_snapshot(machine,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &after) !=
@@ -49,8 +49,8 @@ static lib_i32 rotate_access_failure(lib_bool shift)
 
 lib_i32 main(void)
 {
-    if (!rotate_access_failure(LIB_FALSE) ||
-        !rotate_access_failure(LIB_TRUE)) return 1;
+    if (!nxvm_hardware_test_board_base_rotate_access_failure(LIB_FALSE) ||
+        !nxvm_hardware_test_board_base_rotate_access_failure(LIB_TRUE)) return 1;
     lib_c_printf("ROTATE-BOARD:OK\n");
     lib_c_printf("SHIFT-BOARD:OK\n");
     return 0;

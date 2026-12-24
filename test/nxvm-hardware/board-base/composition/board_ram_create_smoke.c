@@ -4,7 +4,7 @@
 #include "lib/types/scalar_interface.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 
-static lib_i32 ram_create_success(lib_size memory_bytes)
+static lib_i32 nxvm_hardware_test_board_base_composition_ram_create_success(lib_size memory_bytes)
 {
     nxvm_hardware_board_base_config config = { .memory_bytes = memory_bytes };
     x86_core_machine *machine = LIB_NULL;
@@ -25,20 +25,20 @@ static lib_i32 ram_create_success(lib_size memory_bytes)
     return failed;
 }
 
-static lib_i32 ram_create_failure(lib_size memory_bytes)
+static lib_i32 nxvm_hardware_test_board_base_composition_ram_create_failure(lib_size memory_bytes)
 {
     nxvm_hardware_board_base_config config = { .memory_bytes = memory_bytes };
     lib_size attempts = 0u;
     x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
     nxvm_hardware_board_base_state *board = (nxvm_hardware_board_base_state *)(lib_uptr)1u;
-    lib_status status = test_board_constructor_failure(
+    lib_status status = nxvm_hardware_test_board_base_constructor_failure(
         &config, &machine, &board, &attempts);
 
     return status != LIB_STATUS_NO_MEMORY || machine != LIB_NULL || board != LIB_NULL ||
         attempts != 1u;
 }
 
-static lib_i32 configuration_board_publication(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_configuration_board_publication(void)
 {
     const nxvm_hardware_board_base_config configurations[] = {
         {0},
@@ -54,7 +54,7 @@ static lib_i32 configuration_board_publication(void)
         x86_core_machine *machine = LIB_NULL;
         nxvm_hardware_board_base_state *board = LIB_NULL;
         x86_core_machine_attachment expected;
-        lib_status status = test_board_binding_create(&configurations[i], &machine, &expected);
+        lib_status status = nxvm_hardware_test_board_base_binding_create(&configurations[i], &machine, &expected);
         if (status == LIB_STATUS_OK) board = expected.context;
 
         failed |= status != LIB_STATUS_OK || machine == LIB_NULL || board == LIB_NULL;
@@ -66,7 +66,7 @@ static lib_i32 configuration_board_publication(void)
     return failed;
 }
 
-static lib_i32 ram_create_preflight(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_ram_create_preflight(void)
 {
     nxvm_hardware_board_base_config config = {0};
     x86_core_machine_clock_ratio *ratios[] = {
@@ -82,7 +82,7 @@ static lib_i32 ram_create_preflight(void)
         x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
         nxvm_hardware_board_base_state *board = (nxvm_hardware_board_base_state *)(lib_uptr)1u;
         ratios[i]->numerator = 1u;
-        failed |= test_board_constructor_failure(&config,
+        failed |= nxvm_hardware_test_board_base_constructor_failure(&config,
             &machine, &board, &attempts) != LIB_STATUS_INVALID_ARGUMENT;
         failed |= machine != LIB_NULL || board != LIB_NULL || attempts != 0u;
         if (machine != LIB_NULL && machine != (x86_core_machine *)(lib_uptr)1u)
@@ -107,12 +107,12 @@ lib_i32 main(void)
 {
     lib_i32 failed = 0;
 
-    failed |= ram_create_success(0u);
-    failed |= ram_create_success((2u * 1024u * 1024u));
-    failed |= ram_create_failure(0u);
-    failed |= ram_create_failure((2u * 1024u * 1024u));
-    failed |= ram_create_preflight();
-    failed |= configuration_board_publication();
+    failed |= nxvm_hardware_test_board_base_composition_ram_create_success(0u);
+    failed |= nxvm_hardware_test_board_base_composition_ram_create_success((2u * 1024u * 1024u));
+    failed |= nxvm_hardware_test_board_base_composition_ram_create_failure(0u);
+    failed |= nxvm_hardware_test_board_base_composition_ram_create_failure((2u * 1024u * 1024u));
+    failed |= nxvm_hardware_test_board_base_composition_ram_create_preflight();
+    failed |= nxvm_hardware_test_board_base_composition_configuration_board_publication();
     if (failed) return 1;
     lib_c_printf("%s\n", "RAM-CREATE:OK");
     lib_c_printf("%s\n", "CONFIG-BOARD-PUBLICATION:OK");

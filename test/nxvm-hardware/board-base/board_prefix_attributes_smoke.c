@@ -6,7 +6,7 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "support/instruction_fixture.h"
 
-static lib_i32 prefix_attributes_test_irq_no_shadow(void)
+static lib_i32 nxvm_hardware_test_board_base_prefix_attributes_test_irq_no_shadow(void)
 {
     static const lib_u8 code[] = {
         0x3eu, 0x8au, 0x06u, 0x00u, 0x10u, 0x90u
@@ -20,7 +20,7 @@ static lib_i32 prefix_attributes_test_irq_no_shadow(void)
             [X86_CORE_CPU_DEBUG_EFLAGS] = 0x202u
         }
     };
-    test_board_instruction state;
+    nxvm_hardware_test_board_base_support_instruction state;
     nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot after = {0};
@@ -28,7 +28,7 @@ static lib_i32 prefix_attributes_test_irq_no_shadow(void)
     lib_u16 vector_segment = 0u;
     lib_u16 frame_ip = 0u;
     lib_u8 image = 0x6du;
-    lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
+    lib_i32 failed = !nxvm_hardware_test_board_base_support_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
 
     if (!failed) {
         failed |= x86_core_machine_memory_write(state.machine, 0x1000u, &image,
@@ -46,8 +46,8 @@ static lib_i32 prefix_attributes_test_irq_no_shadow(void)
     }
     if (!failed) {
         lib_memory_set(&source, 0, sizeof(source));
-        test_pic_program_vector(state.board->shared_pic_master, 0x20u);
-        test_pic_bind_source(&source,
+        nxvm_hardware_test_board_base_pic_program_vector(state.board->shared_pic_master, 0x20u);
+        nxvm_hardware_test_board_base_pic_bind_source(&source,
             state.board->shared_pic_master,
             state.board->shared_pic_slave, 0u);
         nxvm_hardware_board_base_pic_irq_source_assert(source);
@@ -61,8 +61,8 @@ static lib_i32 prefix_attributes_test_irq_no_shadow(void)
                 sizeof(frame_ip)) != LIB_STATUS_OK ||
             after.eip != 0x0101u || frame_ip != 5u ||
             (after.eax & 0xffu) != image ||
-            !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) ||
-            (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u);
+            !(((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u) ||
+            (((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0au)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u))) != 0u);
         nxvm_hardware_board_base_pic_irq_source_deassert(source);
     }
     x86_core_machine_destroy(state.machine);
@@ -71,7 +71,7 @@ static lib_i32 prefix_attributes_test_irq_no_shadow(void)
 
 lib_i32 main(void)
 {
-    if (!prefix_attributes_test_irq_no_shadow()) {
+    if (!nxvm_hardware_test_board_base_prefix_attributes_test_irq_no_shadow()) {
         lib_c_fprintf(lib_c_stderr, "prefix IRQ failed\n");
         return 1;
     }

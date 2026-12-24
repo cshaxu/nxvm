@@ -8,7 +8,7 @@
 
 #undef main
 
-static lib_i32 cli_sti_gprs_preserved(const x86_core_cpu_debug_cpu_snapshot *before,
+static lib_i32 nxvm_hardware_test_board_base_cli_sti_gprs_preserved(const x86_core_cpu_debug_cpu_snapshot *before,
     const x86_core_cpu_debug_cpu_snapshot *after)
 {
     return before->eax == after->eax &&
@@ -21,7 +21,7 @@ static lib_i32 cli_sti_gprs_preserved(const x86_core_cpu_debug_cpu_snapshot *bef
         before->edi == after->edi;
 }
 
-static lib_i32 cli_sti_test_80286_defaults(void)
+static lib_i32 nxvm_hardware_test_board_base_cli_sti_test_80286_defaults(void)
 {
     static const lib_u8 opcodes[] = { 0xfau, 0xfbu };
     const lib_u32 preserved = X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_PF |
@@ -32,24 +32,24 @@ static lib_i32 cli_sti_test_80286_defaults(void)
     for (opcode_index = 0u;
         opcode_index != sizeof(opcodes) / sizeof(opcodes[0]);
         ++opcode_index) {
-        cli_sti_machine state;
+        nxvm_hardware_test_board_base_cli_sti_machine state;
         x86_core_cpu_debug_cpu_snapshot before = {0};
         x86_core_cpu_debug_cpu_snapshot after = {0};
         lib_u32 expected;
-        lib_i32 failed = !cli_sti_prepare(X86_CORE_CPU_PROFILE_80286, &state, LIB_FALSE);
+        lib_i32 failed = !nxvm_hardware_test_board_base_cli_sti_prepare(X86_CORE_CPU_PROFILE_80286, &state, LIB_FALSE);
 
         if (!failed) {
-            test_nxvm_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS, preserved |
+            nxvm_hardware_test_board_base_composition_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS, preserved |
                 (opcodes[opcode_index] == 0xfau ? X86_CORE_CPU_DEBUG_EFLAGS_IF : 0u));
-            before = test_board_capture_cpu(state.machine);
+            before = nxvm_hardware_test_board_base_composition_capture_cpu(state.machine);
             expected = (before.eflags & ~X86_CORE_CPU_DEBUG_EFLAGS_IF) |
                 (opcodes[opcode_index] == 0xfbu ? X86_CORE_CPU_DEBUG_EFLAGS_IF : 0u);
-            failed = !cli_sti_run(&state, &opcodes[opcode_index], 1u, 1u,
+            failed = !nxvm_hardware_test_board_base_cli_sti_run(&state, &opcodes[opcode_index], 1u, 1u,
                 &after);
             failed |= after.eip != 1u;
             failed |= after.eflags != expected;
-            failed |= !cli_sti_gprs_preserved(&before, &after);
-            failed |= !test_board_instruction_segments_same(&before, &after);
+            failed |= !nxvm_hardware_test_board_base_cli_sti_gprs_preserved(&before, &after);
+            failed |= !nxvm_hardware_test_board_base_support_instruction_segments_same(&before, &after);
         }
         x86_core_machine_destroy(state.machine);
         if (failed)
@@ -58,7 +58,7 @@ static lib_i32 cli_sti_test_80286_defaults(void)
     return 1;
 }
 
-static lib_i32 cli_sti_test_80286_irq_contracts(void)
+static lib_i32 nxvm_hardware_test_board_base_cli_sti_test_80286_irq_contracts(void)
 {
     static const lib_u8 cli_nop[] = { 0xfau, 0x90u };
     static const lib_u8 sti_nop[] = { 0xfbu, 0x90u };
@@ -66,48 +66,48 @@ static lib_i32 cli_sti_test_80286_irq_contracts(void)
     const lib_u32 vector = 0x20u;
     const lib_u16 offset = 0x0100u;
     const lib_u16 segment = 0u;
-    cli_sti_machine state;
+    nxvm_hardware_test_board_base_cli_sti_machine state;
     nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot before = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
     lib_u16 frame_ip = 0u;
-    lib_i32 failed = !cli_sti_prepare(X86_CORE_CPU_PROFILE_80286, &state, LIB_FALSE);
+    lib_i32 failed = !nxvm_hardware_test_board_base_cli_sti_prepare(X86_CORE_CPU_PROFILE_80286, &state, LIB_FALSE);
 
     if (!failed) {
-        failed = !cli_sti_real_entry(state.machine, 0u);
+        failed = !nxvm_hardware_test_board_base_cli_sti_real_entry(state.machine, 0u);
         failed |= x86_core_machine_memory_write(state.machine, 0u, cli_nop,
             sizeof(cli_nop)) != LIB_STATUS_OK;
     }
     if (!failed) {
-        test_nxvm_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
-            test_board_capture_cpu(state.machine).eflags | (X86_CORE_CPU_DEBUG_EFLAGS_IF));
-        before = test_board_capture_cpu(state.machine);
+        nxvm_hardware_test_board_base_composition_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
+            nxvm_hardware_test_board_base_composition_capture_cpu(state.machine).eflags | (X86_CORE_CPU_DEBUG_EFLAGS_IF));
+        before = nxvm_hardware_test_board_base_composition_capture_cpu(state.machine);
         lib_memory_set(&source, 0, sizeof(source));
-        test_pic_bind_source(&source,
+        nxvm_hardware_test_board_base_pic_bind_source(&source,
             state.board->shared_pic_master,
             state.board->shared_pic_slave, 0u);
         nxvm_hardware_board_base_pic_irq_source_assert(source);
         failed = x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK;
         failed |= result.reason != X86_CORE_MACHINE_STOP_BUDGET;
-        after = test_board_capture_cpu(state.machine);
+        after = nxvm_hardware_test_board_base_composition_capture_cpu(state.machine);
         failed |= after.eip != 2u;
         failed |= after.eflags !=
             (before.eflags & ~X86_CORE_CPU_DEBUG_EFLAGS_IF);
-        failed |= !cli_sti_gprs_preserved(&before, &after);
-        failed |= !test_board_instruction_segments_same(&before, &after);
-        failed |= !(((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u);
-        failed |= (((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u);
+        failed |= !nxvm_hardware_test_board_base_cli_sti_gprs_preserved(&before, &after);
+        failed |= !nxvm_hardware_test_board_base_support_instruction_segments_same(&before, &after);
+        failed |= !(((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0au)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u))) != 0u);
+        failed |= (((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u);
         nxvm_hardware_board_base_pic_irq_source_deassert(source);
     }
     x86_core_machine_destroy(state.machine);
     if (failed)
         return 0;
 
-    failed = !cli_sti_prepare(X86_CORE_CPU_PROFILE_80286, &state, LIB_FALSE);
+    failed = !nxvm_hardware_test_board_base_cli_sti_prepare(X86_CORE_CPU_PROFILE_80286, &state, LIB_FALSE);
     if (!failed) {
-        failed = !cli_sti_real_entry(state.machine, 0u);
+        failed = !nxvm_hardware_test_board_base_cli_sti_real_entry(state.machine, 0u);
         failed |= x86_core_machine_memory_write(state.machine, vector * 4u,
             &offset, sizeof(offset)) != LIB_STATUS_OK;
         failed |= x86_core_machine_memory_write(state.machine, vector * 4u + 2u,
@@ -118,12 +118,12 @@ static lib_i32 cli_sti_test_80286_irq_contracts(void)
             sizeof(sti_nop)) != LIB_STATUS_OK;
     }
     if (!failed) {
-        test_nxvm_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
-            test_board_capture_cpu(state.machine).eflags & (~X86_CORE_CPU_DEBUG_EFLAGS_IF));
-        before = test_board_capture_cpu(state.machine);
+        nxvm_hardware_test_board_base_composition_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
+            nxvm_hardware_test_board_base_composition_capture_cpu(state.machine).eflags & (~X86_CORE_CPU_DEBUG_EFLAGS_IF));
+        before = nxvm_hardware_test_board_base_composition_capture_cpu(state.machine);
         lib_memory_set(&source, 0, sizeof(source));
-        test_pic_program_vector(state.board->shared_pic_master, (lib_u8)vector);
-        test_pic_bind_source(&source,
+        nxvm_hardware_test_board_base_pic_program_vector(state.board->shared_pic_master, (lib_u8)vector);
+        nxvm_hardware_test_board_base_pic_bind_source(&source,
             state.board->shared_pic_master,
             state.board->shared_pic_slave, 0u);
         nxvm_hardware_board_base_pic_irq_source_assert(source);
@@ -131,7 +131,7 @@ static lib_i32 cli_sti_test_80286_irq_contracts(void)
             (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK;
         nxvm_hardware_board_base_pic_irq_source_deassert(source);
         failed |= result.reason != X86_CORE_MACHINE_STOP_BUDGET;
-        after = test_board_capture_cpu(state.machine);
+        after = nxvm_hardware_test_board_base_composition_capture_cpu(state.machine);
         failed |= after.eip != offset;
         failed |= (((after.eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u);
         failed |= after.eax != before.eax;
@@ -143,9 +143,9 @@ static lib_i32 cli_sti_test_80286_irq_contracts(void)
         failed |= after.edi != before.edi;
         failed |= after.esp != ((before.esp & 0xffff0000u) |
             (lib_u16)(before.esp - 6u));
-        failed |= !test_board_instruction_segments_same(&before, &after);
-        failed |= !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u);
-        failed |= (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u);
+        failed |= !nxvm_hardware_test_board_base_support_instruction_segments_same(&before, &after);
+        failed |= !(((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0bu)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_ISR_IRQ(0u))) != 0u);
+        failed |= (((nxvm_hardware_test_board_base_pic_read(state.board->shared_pic_master, 0x0au)) & (NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u))) != 0u);
         failed |= x86_core_machine_memory_read(state.machine,
             after.ss.base + (lib_u16)after.esp,
             (void *)&frame_ip, sizeof(frame_ip)) != LIB_STATUS_OK;
@@ -155,7 +155,7 @@ static lib_i32 cli_sti_test_80286_irq_contracts(void)
     return !failed;
 }
 
-static lib_i32 cli_sti_test_prefixes(void)
+static lib_i32 nxvm_hardware_test_board_base_cli_sti_test_prefixes(void)
 {
     static const lib_u8 prefixes[][2] = {
         { 0x66u, 0u },
@@ -178,7 +178,7 @@ static lib_i32 cli_sti_test_prefixes(void)
             lib_u8 opcode;
 
             for (opcode = 0xfau; opcode <= 0xfbu; ++opcode) {
-                cli_sti_machine state;
+                nxvm_hardware_test_board_base_cli_sti_machine state;
                 x86_core_cpu_diagnostic diagnostic;
                 x86_core_machine_run_result result;
                 lib_status status;
@@ -186,7 +186,7 @@ static lib_i32 cli_sti_test_prefixes(void)
                 x86_core_cpu_debug_cpu_snapshot after = {0};
                 lib_u8 code[] = { prefixes[prefix][0], opcode, 0u };
                 lib_u8 bytes = prefix == 2u ? 3u : 2u;
-                lib_i32 failed = !cli_sti_prepare(legacy[profile], &state, LIB_TRUE);
+                lib_i32 failed = !nxvm_hardware_test_board_base_cli_sti_prepare(legacy[profile], &state, LIB_TRUE);
 
                 if (prefix == 2u) {
                     code[1] = prefixes[prefix][1];
@@ -194,13 +194,13 @@ static lib_i32 cli_sti_test_prefixes(void)
                 }
                 if (!failed) {
                     /* REAL_UD_TERMINAL_IVT_REJECT: installed before freeze. */
-                    before = test_board_capture_cpu(state.machine);
+                    before = nxvm_hardware_test_board_base_composition_capture_cpu(state.machine);
                     failed |= x86_core_machine_memory_write(state.machine, 0u, code,
                         bytes) != LIB_STATUS_OK;
                     status = x86_core_machine_run(state.machine,
                         (x86_core_machine_run_budget){ 1u, 0u }, &result);
                     failed |= status != LIB_STATUS_INTERNAL_ERROR;
-                    after = test_board_capture_cpu(state.machine);
+                    after = nxvm_hardware_test_board_base_composition_capture_cpu(state.machine);
                     failed |= x86_core_machine_get_cpu_diagnostic(state.machine,
                         &diagnostic) != LIB_STATUS_OK;
                     failed |= !diagnostic.first_fault.valid;
@@ -217,7 +217,7 @@ static lib_i32 cli_sti_test_prefixes(void)
     return 1;
 }
 
-static lib_i32 cli_sti_test_386_prefix_and_lock(void)
+static lib_i32 nxvm_hardware_test_board_base_cli_sti_test_386_prefix_and_lock(void)
 {
     static const lib_u8 prefixes[][2] = {
         { 0x66u, 0u },
@@ -231,31 +231,31 @@ static lib_i32 cli_sti_test_386_prefix_and_lock(void)
         lib_u8 opcode;
 
         for (opcode = 0xfau; opcode <= 0xfbu; ++opcode) {
-            cli_sti_machine state;
+            nxvm_hardware_test_board_base_cli_sti_machine state;
             x86_core_cpu_diagnostic diagnostic;
             x86_core_cpu_debug_cpu_snapshot before = {0};
             x86_core_cpu_debug_cpu_snapshot after = {0};
             lib_u8 code[] = { prefixes[attribute][0], opcode, 0u };
             lib_u8 bytes = attribute == 2u ? 3u : 2u;
             lib_u32 expected_flags;
-            lib_i32 failed = !cli_sti_prepare(X86_CORE_CPU_PROFILE_80386, &state, LIB_FALSE);
+            lib_i32 failed = !nxvm_hardware_test_board_base_cli_sti_prepare(X86_CORE_CPU_PROFILE_80386, &state, LIB_FALSE);
 
             if (attribute == 2u) {
                 code[1] = prefixes[attribute][1];
                 code[2] = opcode;
             }
             if (!failed) {
-                test_nxvm_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF |
+                nxvm_hardware_test_board_base_composition_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF |
                     X86_CORE_CPU_DEBUG_EFLAGS_DF | X86_CORE_CPU_DEBUG_EFLAGS_OF |
                     (opcode == 0xfau ? X86_CORE_CPU_DEBUG_EFLAGS_IF : 0u));
-                before = test_board_capture_cpu(state.machine);
+                before = nxvm_hardware_test_board_base_composition_capture_cpu(state.machine);
                 expected_flags = (before.eflags & ~X86_CORE_CPU_DEBUG_EFLAGS_IF) |
                     (opcode == 0xfbu ? X86_CORE_CPU_DEBUG_EFLAGS_IF : 0u);
-                failed = !cli_sti_run(&state, code, bytes, 1u, &after);
+                failed = !nxvm_hardware_test_board_base_cli_sti_run(&state, code, bytes, 1u, &after);
                 failed |= after.eip != bytes;
                 failed |= after.eflags != expected_flags;
-                failed |= !cli_sti_gprs_preserved(&before, &after);
-                failed |= !test_board_instruction_segments_same(&before, &after);
+                failed |= !nxvm_hardware_test_board_base_cli_sti_gprs_preserved(&before, &after);
+                failed |= !nxvm_hardware_test_board_base_support_instruction_segments_same(&before, &after);
                 failed |= x86_core_machine_get_cpu_diagnostic(state.machine,
                     &diagnostic) != LIB_STATUS_OK;
                 failed |= diagnostic.first_fault.valid;
@@ -269,7 +269,7 @@ static lib_i32 cli_sti_test_386_prefix_and_lock(void)
         lib_u8 opcode;
 
         for (opcode = 0xfau; opcode <= 0xfbu; ++opcode) {
-            cli_sti_machine state;
+            nxvm_hardware_test_board_base_cli_sti_machine state;
             x86_core_cpu_diagnostic diagnostic;
             x86_core_machine_run_result result;
             lib_status status;
@@ -278,7 +278,7 @@ static lib_i32 cli_sti_test_386_prefix_and_lock(void)
             lib_u8 code[] = { 0xf0u, opcode, 0u, 0u };
             lib_u8 bytes = attribute == 0u ? 2u :
                 attribute == 3u ? 4u : 3u;
-            lib_i32 failed = !cli_sti_prepare(X86_CORE_CPU_PROFILE_80386, &state, LIB_TRUE);
+            lib_i32 failed = !nxvm_hardware_test_board_base_cli_sti_prepare(X86_CORE_CPU_PROFILE_80386, &state, LIB_TRUE);
 
             if (attribute != 0u) {
                 code[1] = prefixes[attribute - 1u][0];
@@ -290,13 +290,13 @@ static lib_i32 cli_sti_test_386_prefix_and_lock(void)
             }
             if (!failed) {
                 /* REAL_UD_TERMINAL_IVT_REJECT: installed before freeze. */
-                before = test_board_capture_cpu(state.machine);
+                before = nxvm_hardware_test_board_base_composition_capture_cpu(state.machine);
                 failed |= x86_core_machine_memory_write(state.machine, 0u, code,
                     bytes) != LIB_STATUS_OK;
                 status = x86_core_machine_run(state.machine,
                     (x86_core_machine_run_budget){ 1u, 0u }, &result);
                 failed |= status != LIB_STATUS_INTERNAL_ERROR;
-                after = test_board_capture_cpu(state.machine);
+                after = nxvm_hardware_test_board_base_composition_capture_cpu(state.machine);
                 failed |= x86_core_machine_get_cpu_diagnostic(state.machine,
                     &diagnostic) != LIB_STATUS_OK;
                 failed |= !diagnostic.first_fault.valid;
@@ -315,13 +315,13 @@ lib_i32 main(void)
 {
     if (cli_sti_main() != 0)
         return 1;
-    if (!cli_sti_test_80286_defaults())
+    if (!nxvm_hardware_test_board_base_cli_sti_test_80286_defaults())
         return 1;
-    if (!cli_sti_test_80286_irq_contracts())
+    if (!nxvm_hardware_test_board_base_cli_sti_test_80286_irq_contracts())
         return 1;
-    if (!cli_sti_test_prefixes())
+    if (!nxvm_hardware_test_board_base_cli_sti_test_prefixes())
         return 1;
-    if (!cli_sti_test_386_prefix_and_lock())
+    if (!nxvm_hardware_test_board_base_cli_sti_test_386_prefix_and_lock())
         return 1;
     lib_c_printf("CLI-STI:OK\n");
     lib_c_printf("CLI-STI-PROFILES:OK\n");

@@ -5,21 +5,21 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "../board_board_fixture_interface.h"
 
-#define TEST_GDT_ADDRESS 0x0300u
-#define TEST_GDT_POINTER_ADDRESS 0x0100u
-#define TEST_IDT_ADDRESS 0x0400u
-#define TEST_IDT_POINTER_ADDRESS 0x0110u
-#define TEST_CODE_ADDRESS 0x2000u
-#define TEST_DATA_ADDRESS 0x3000u
-#define TEST_CODE_SELECTOR 0x0008u
-#define TEST_DATA_SELECTOR 0x0010u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_ADDRESS 0x0300u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_POINTER_ADDRESS 0x0100u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_ADDRESS 0x0400u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_POINTER_ADDRESS 0x0110u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_ADDRESS 0x2000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DATA_ADDRESS 0x3000u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_SELECTOR 0x0008u
+#define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DATA_SELECTOR 0x0010u
 
-typedef struct protected_mode_machine {
+typedef struct nxvm_hardware_test_board_base_composition_protected_mode_machine {
     x86_core_machine *machine;
     lib_status reset_status;
-} protected_mode_machine;
+} nxvm_hardware_test_board_base_composition_protected_mode_machine;
 
-static lib_status protected_mode_set_entry(x86_core_machine *machine)
+static lib_status nxvm_hardware_test_board_base_composition_protected_mode_set_entry(x86_core_machine *machine)
 {
     const x86_core_cpu_debug_register_patch entry = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
@@ -31,7 +31,7 @@ static lib_status protected_mode_set_entry(x86_core_machine *machine)
     return x86_core_machine_debug_patch_registers(machine, &entry);
 }
 
-static lib_i32 protected_mode_prepare(protected_mode_machine *state,
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_prepare(nxvm_hardware_test_board_base_composition_protected_mode_machine *state,
     x86_core_cpu_profile profile)
 {
     const nxvm_hardware_board_base_config config = {
@@ -43,9 +43,9 @@ static lib_i32 protected_mode_prepare(protected_mode_machine *state,
     if (state == LIB_NULL) return 0;
     lib_memory_set(state, 0, sizeof(*state));
     if (nxvm_hardware_board_base_create(&config, &state->machine, LIB_NULL) != LIB_STATUS_OK) return 0;
-    if (!test_nxvm_machine_fixture_bind_freeze_reset(state->machine,
+    if (!nxvm_hardware_test_board_base_machine_fixture_bind_freeze_reset(state->machine,
             LIB_NULL, LIB_NULL) ||
-        (state->reset_status = protected_mode_set_entry(state->machine)) != LIB_STATUS_OK) {
+        (state->reset_status = nxvm_hardware_test_board_base_composition_protected_mode_set_entry(state->machine)) != LIB_STATUS_OK) {
         x86_core_machine_destroy(state->machine);
         state->machine = LIB_NULL;
         return 0;
@@ -53,7 +53,7 @@ static lib_i32 protected_mode_prepare(protected_mode_machine *state,
     return 1;
 }
 
-static lib_i32 protected_mode_install_gdt(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_install_gdt(x86_core_machine *machine,
     lib_u8 code_access, lib_u8 data_access)
 {
     static const lib_u8 gdt_pointer[] = {
@@ -67,13 +67,13 @@ static lib_i32 protected_mode_install_gdt(x86_core_machine *machine,
 
     if (code_access != 0u) gdt[13u] = code_access;
     if (data_access != 0u) gdt[21u] = data_access;
-    return x86_core_machine_memory_write(machine, TEST_GDT_POINTER_ADDRESS,
+    return x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_POINTER_ADDRESS,
         gdt_pointer, sizeof(gdt_pointer)) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(machine, TEST_GDT_ADDRESS, gdt,
+        x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_ADDRESS, gdt,
             sizeof(gdt)) == LIB_STATUS_OK;
 }
 
-static lib_i32 protected_mode_install_tss_gdt(x86_core_machine *machine)
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_install_tss_gdt(x86_core_machine *machine)
 {
     static const lib_u8 gdt_pointer[] = {
         0x1fu, 0x00u, 0x00u, 0x03u, 0x00u, 0x00u
@@ -85,13 +85,13 @@ static lib_i32 protected_mode_install_tss_gdt(x86_core_machine *machine)
         0x00u, 0x00u, 0x00u, 0x35u, 0x00u, 0x81u, 0x00u, 0x00u
     };
 
-    return x86_core_machine_memory_write(machine, TEST_GDT_POINTER_ADDRESS,
+    return x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_POINTER_ADDRESS,
         gdt_pointer, sizeof(gdt_pointer)) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(machine, TEST_GDT_ADDRESS, gdt,
+        x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_ADDRESS, gdt,
             sizeof(gdt)) == LIB_STATUS_OK;
 }
 
-static lib_i32 protected_mode_install_idt(x86_core_machine *machine)
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_install_idt(x86_core_machine *machine)
 {
     static const lib_u8 idt_pointer[] = {
         0x67u, 0x00u, 0x00u, 0x04u, 0x00u, 0x00u
@@ -107,13 +107,13 @@ static lib_i32 protected_mode_install_idt(x86_core_machine *machine)
     idt[96u] = 0x20u;
     idt[98u] = 0x08u;
     idt[101u] = 0x86u;
-    return x86_core_machine_memory_write(machine, TEST_IDT_POINTER_ADDRESS,
+    return x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_POINTER_ADDRESS,
         idt_pointer, sizeof(idt_pointer)) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(machine, TEST_IDT_ADDRESS, idt,
+        x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_ADDRESS, idt,
             sizeof(idt)) == LIB_STATUS_OK;
 }
 
-static lib_i32 protected_mode_run(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_run(x86_core_machine *machine,
     const lib_u8 *real_code, lib_size real_code_size,
     const lib_u8 *protected_code, lib_size protected_code_size,
     lib_u8 code_access, lib_u8 data_access,
@@ -143,11 +143,11 @@ static lib_i32 protected_mode_run(x86_core_machine *machine,
                 0u) != LIB_STATUS_OK) return 0;
     }
 
-    if (!protected_mode_install_gdt(machine,
+    if (!nxvm_hardware_test_board_base_composition_protected_mode_install_gdt(machine,
             code_access, data_access) ||
         x86_core_machine_memory_write(machine, 0u, real_code, real_code_size) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, TEST_CODE_ADDRESS, protected_code,
+        x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_ADDRESS, protected_code,
             protected_code_size) != LIB_STATUS_OK) return 0;
     if (expect_fault) {
         const lib_u8 handler_descriptor[] = {0xffu,0xffu,0u,0u,0u,0x9au,0u,0u};
@@ -157,19 +157,19 @@ static lib_i32 protected_mode_run(x86_core_machine *machine,
         const lib_u8 gate[] = {0u,7u,0x18u,0u,0u,0x86u,0u,0u};
         const lib_u16 real_ud[] = {0x0700u,0u};
 
-        if (x86_core_machine_memory_write(machine, TEST_GDT_POINTER_ADDRESS,
+        if (x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_POINTER_ADDRESS,
                 &gdt_limit, sizeof(gdt_limit)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, TEST_GDT_ADDRESS + 0x18u,
+            x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_GDT_ADDRESS + 0x18u,
                 handler_descriptor, sizeof(handler_descriptor)) != LIB_STATUS_OK ||
             x86_core_machine_memory_write(machine, 0x0700u, &handler,
                 sizeof(handler)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, TEST_IDT_ADDRESS + 6u * 4u,
+            x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_ADDRESS + 6u * 4u,
                 real_ud, sizeof(real_ud)) != LIB_STATUS_OK) return 0;
         for (lib_size index = 0u; index < sizeof(vectors); ++index)
-            if (x86_core_machine_memory_write(machine, TEST_IDT_ADDRESS + vectors[index] * 8u,
+            if (x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_IDT_ADDRESS + vectors[index] * 8u,
                     gate, sizeof(gate)) != LIB_STATUS_OK) return 0;
     }
-    if (test_nxvm_machine_fixture_run_after_delivery(machine, budget, out_result) !=
+    if (nxvm_hardware_test_board_base_composition_machine_fixture_run_after_delivery(machine, budget, out_result) !=
             LIB_STATUS_OK ||
         out_result->reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
         x86_core_machine_get_cpu_diagnostic(machine, out_diagnostic) !=
@@ -177,7 +177,7 @@ static lib_i32 protected_mode_run(x86_core_machine *machine,
     return 1;
 }
 
-static lib_i32 protected_mode_test_positive(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_positive(void)
 {
     static const lib_u8 real_code[] = {
         0x0fu, 0x01u, 0x16u, 0x00u, 0x01u,
@@ -200,32 +200,32 @@ static lib_i32 protected_mode_test_positive(void)
         0xb8u, 0xefu, 0xbeu,
         0xcbu
     };
-    protected_mode_machine state;
+    nxvm_hardware_test_board_base_composition_protected_mode_machine state;
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic = {0};
     x86_core_cpu_state cpu = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
     lib_u16 first = 0u;
     lib_u16 second = 0u;
-    lib_i32 failed = !protected_mode_prepare(&state,
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
         X86_CORE_CPU_PROFILE_80286);
 
     if (!failed) {
-        lib_i32 ran = protected_mode_run(state.machine, real_code, sizeof(real_code),
+        lib_i32 ran = nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
             protected_code, sizeof(protected_code), 0u, 0u, 0, &result,
             &diagnostic);
         lib_i32 got_cpu = 0;
 
         failed |= !ran || diagnostic.first_fault.valid ||
-            x86_core_machine_memory_read(state.machine, TEST_DATA_ADDRESS,
+            x86_core_machine_memory_read(state.machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DATA_ADDRESS,
                 &first, sizeof(first)) != LIB_STATUS_OK || first != 0x1234u ||
-            x86_core_machine_memory_read(state.machine, TEST_DATA_ADDRESS + 2u,
+            x86_core_machine_memory_read(state.machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DATA_ADDRESS + 2u,
                 &second, sizeof(second)) != LIB_STATUS_OK || second != 0x5678u ||
             !(got_cpu = x86_core_machine_get_cpu_state(state.machine, &cpu) == LIB_STATUS_OK) ||
             x86_core_machine_debug_capture_cpu_snapshot(state.machine,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
-            cpu.cs != TEST_CODE_SELECTOR ||
-            cpu.cs_base != TEST_CODE_ADDRESS;
+            cpu.cs != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_SELECTOR ||
+            cpu.cs_base != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_ADDRESS;
         if (failed) {
             lib_c_fprintf(lib_c_stderr,
                 "positive ran=%d fault=%u/%08x at=%04x:%08x eax=%08x first=%04x second=%04x ds=%04x/%08x ss=%04x/%08x cpu=%d %04x/%08x\n",
@@ -242,7 +242,7 @@ static lib_i32 protected_mode_test_positive(void)
     return failed;
 }
 
-static lib_i32 protected_mode_test_invalid_selector(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_invalid_selector(void)
 {
     static const lib_u8 real_code[] = {
         0x0fu, 0x01u, 0x16u, 0x00u, 0x01u,
@@ -251,15 +251,15 @@ static lib_i32 protected_mode_test_invalid_selector(void)
         0xeau, 0x00u, 0x00u, 0x28u, 0x00u
     };
     static const lib_u8 protected_code[] = { 0x90u };
-    protected_mode_machine state;
+    nxvm_hardware_test_board_base_composition_protected_mode_machine state;
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic;
     x86_core_cpu_debug_cpu_snapshot after = {0};
-    lib_i32 failed = !protected_mode_prepare(&state,
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
         X86_CORE_CPU_PROFILE_80286);
 
     if (!failed) {
-        failed |= !protected_mode_run(state.machine, real_code, sizeof(real_code),
+        failed |= !nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
             protected_code, sizeof(protected_code), 0u, 0u, 1, &result,
             &diagnostic) || diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid ||
@@ -275,7 +275,7 @@ static lib_i32 protected_mode_test_invalid_selector(void)
     return failed;
 }
 
-static lib_i32 protected_mode_test_nonpresent_code(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_nonpresent_code(void)
 {
     static const lib_u8 real_code[] = {
         0x0fu, 0x01u, 0x16u, 0x00u, 0x01u,
@@ -284,26 +284,26 @@ static lib_i32 protected_mode_test_nonpresent_code(void)
         0xeau, 0x00u, 0x00u, 0x08u, 0x00u
     };
     static const lib_u8 protected_code[] = { 0x90u };
-    protected_mode_machine state;
+    nxvm_hardware_test_board_base_composition_protected_mode_machine state;
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic;
-    lib_i32 failed = !protected_mode_prepare(&state,
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
         X86_CORE_CPU_PROFILE_80286);
 
     if (!failed) {
-        failed |= !protected_mode_run(state.machine, real_code, sizeof(real_code),
+        failed |= !nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
             protected_code, sizeof(protected_code), 0x1au, 0u, 1, &result,
             &diagnostic) || diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid ||
             diagnostic.last_delivered_exception.exception_mask !=
                 VCPUINS_EXCEPT_NP || diagnostic.last_delivered_exception.exception_code !=
-                TEST_CODE_SELECTOR;
+                NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_SELECTOR;
     }
     x86_core_machine_destroy(state.machine);
     return failed;
 }
 
-static lib_i32 protected_mode_test_nonpresent_stack(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_nonpresent_stack(void)
 {
     static const lib_u8 real_code[] = {
         0x0fu, 0x01u, 0x16u, 0x00u, 0x01u,
@@ -313,26 +313,26 @@ static lib_i32 protected_mode_test_nonpresent_stack(void)
         0x8eu, 0xd0u
     };
     static const lib_u8 protected_code[] = { 0x90u };
-    protected_mode_machine state;
+    nxvm_hardware_test_board_base_composition_protected_mode_machine state;
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic;
-    lib_i32 failed = !protected_mode_prepare(&state,
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
         X86_CORE_CPU_PROFILE_80286);
 
     if (!failed) {
-        failed |= !protected_mode_run(state.machine, real_code, sizeof(real_code),
+        failed |= !nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
             protected_code, sizeof(protected_code), 0u, 0x12u, 1, &result,
             &diagnostic) || diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid ||
             diagnostic.last_delivered_exception.exception_mask !=
                 VCPUINS_EXCEPT_SS || diagnostic.last_delivered_exception.exception_code !=
-                TEST_DATA_SELECTOR;
+                NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DATA_SELECTOR;
     }
     x86_core_machine_destroy(state.machine);
     return failed;
 }
 
-static lib_i32 protected_mode_test_80286_stack_fault_delivery(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_80286_stack_fault_delivery(void)
 {
     static const lib_u8 real_code[] = {
         0x0fu, 0x01u, 0x16u, 0x00u, 0x01u,
@@ -345,18 +345,18 @@ static lib_i32 protected_mode_test_80286_stack_fault_delivery(void)
     static const lib_u8 protected_code[33] = {
         [32] = 0xf4u
     };
-    protected_mode_machine state;
+    nxvm_hardware_test_board_base_composition_protected_mode_machine state;
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic;
     x86_core_cpu_state cpu;
     x86_core_cpu_debug_cpu_snapshot after = {0};
     lib_u16 frame[4] = {0u, 0u, 0u, 0u};
-    lib_i32 failed = !protected_mode_prepare(&state,
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
         X86_CORE_CPU_PROFILE_80286);
 
     if (!failed) {
-        failed |= !protected_mode_install_idt(state.machine) ||
-            !protected_mode_run(state.machine, real_code, sizeof(real_code),
+        failed |= !nxvm_hardware_test_board_base_composition_protected_mode_install_idt(state.machine) ||
+            !nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
             protected_code, sizeof(protected_code), 0u, 0x12u, 0, &result,
             &diagnostic) || x86_core_machine_get_cpu_state(state.machine, &cpu) != LIB_STATUS_OK ||
             x86_core_machine_debug_capture_cpu_snapshot(state.machine,
@@ -367,15 +367,15 @@ static lib_i32 protected_mode_test_80286_stack_fault_delivery(void)
             !diagnostic.last_delivered_exception.valid ||
             !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_SS)) != 0u) ||
             diagnostic.last_delivered_exception.point.eip != 0x0013u ||
-            cpu.cs != TEST_CODE_SELECTOR || cpu.eip != 0x00000021u ||
-            frame[0] != TEST_DATA_SELECTOR || frame[1] != 0x0013u ||
+            cpu.cs != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_SELECTOR || cpu.eip != 0x00000021u ||
+            frame[0] != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_DATA_SELECTOR || frame[1] != 0x0013u ||
             frame[2] != 0x0000u || frame[3] != 0x0002u;
     }
     x86_core_machine_destroy(state.machine);
     return failed;
 }
 
-static lib_i32 protected_mode_test_80286_task_fault_delivery(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_80286_task_fault_delivery(void)
 {
     static const lib_u8 real_code[] = {
         0x0fu, 0x01u, 0x16u, 0x00u, 0x01u,
@@ -390,25 +390,25 @@ static lib_i32 protected_mode_test_80286_task_fault_delivery(void)
         0xcfu,
         [48] = 0xf4u
     };
-    protected_mode_machine state;
+    nxvm_hardware_test_board_base_composition_protected_mode_machine state;
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic;
     x86_core_cpu_state cpu;
     x86_core_cpu_debug_cpu_snapshot after = {0};
     lib_u16 frame[4] = {0u, 0u, 0u, 0u};
-    lib_i32 failed = !protected_mode_prepare(&state,
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
         X86_CORE_CPU_PROFILE_80286);
 
     if (!failed) {
-        failed |= !protected_mode_install_idt(state.machine) ||
-            !protected_mode_install_tss_gdt(state.machine) ||
+        failed |= !nxvm_hardware_test_board_base_composition_protected_mode_install_idt(state.machine) ||
+            !nxvm_hardware_test_board_base_composition_protected_mode_install_tss_gdt(state.machine) ||
             x86_core_machine_memory_write(state.machine, 0u, real_code,
             sizeof(real_code)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(state.machine, TEST_CODE_ADDRESS,
+            x86_core_machine_memory_write(state.machine, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_ADDRESS,
                 protected_code, sizeof(protected_code)) != LIB_STATUS_OK ||
             x86_core_machine_debug_write_register(state.machine,
             X86_CORE_CPU_DEBUG_EFLAGS, 0x0002u | X86_CORE_CPU_DEBUG_EFLAGS_NT) !=
-                LIB_STATUS_OK || test_nxvm_machine_fixture_run_after_delivery(state.machine,
+                LIB_STATUS_OK || nxvm_hardware_test_board_base_composition_machine_fixture_run_after_delivery(state.machine,
             (x86_core_machine_run_budget){64u, 0u},
             &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
@@ -422,16 +422,16 @@ static lib_i32 protected_mode_test_80286_task_fault_delivery(void)
             !diagnostic.last_delivered_exception.valid ||
             !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_TS)) != 0u) ||
             diagnostic.last_delivered_exception.point.eip != 0x0006u ||
-            cpu.cs != TEST_CODE_SELECTOR || cpu.eip != 0x00000031u ||
+            cpu.cs != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_SELECTOR || cpu.eip != 0x00000031u ||
             frame[0] != 0x0000u || frame[1] != 0x0006u ||
-            frame[2] != TEST_CODE_SELECTOR ||
+            frame[2] != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CODE_SELECTOR ||
             frame[3] != (0x0002u | X86_CORE_CPU_DEBUG_EFLAGS_NT);
     }
     x86_core_machine_destroy(state.machine);
     return failed;
 }
 
-static lib_i32 protected_mode_test_protected_lidt_admitted(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_protected_lidt_admitted(void)
 {
     static const lib_u8 real_code[] = {
         0x0fu, 0x01u, 0x16u, 0x00u, 0x01u,
@@ -445,14 +445,14 @@ static lib_i32 protected_mode_test_protected_lidt_admitted(void)
         0x0fu, 0x01u, 0x1eu, 0x10u, 0x01u,
         0xf4u
     };
-    protected_mode_machine state;
+    nxvm_hardware_test_board_base_composition_protected_mode_machine state;
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic;
-    lib_i32 failed = !protected_mode_prepare(&state,
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
         X86_CORE_CPU_PROFILE_80286);
 
     if (!failed) {
-        failed |= !protected_mode_run(state.machine, real_code, sizeof(real_code),
+        failed |= !nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
             protected_code, sizeof(protected_code), 0u, 0u, 0, &result,
             &diagnostic) || diagnostic.first_fault.valid;
     }
@@ -460,7 +460,7 @@ static lib_i32 protected_mode_test_protected_lidt_admitted(void)
     return failed;
 }
 
-static lib_i32 protected_mode_test_configured_idt_interrupts(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_configured_idt_interrupts(void)
 {
     static const lib_u8 real_code[] = {
         0x0fu, 0x01u, 0x16u, 0x00u, 0x01u,
@@ -477,15 +477,15 @@ static lib_i32 protected_mode_test_configured_idt_interrupts(void)
         0x90u, 0x90u, 0x90u, 0x90u, 0x90u, 0x90u, 0x90u, 0x90u,
         0xf4u
     };
-    protected_mode_machine state;
+    nxvm_hardware_test_board_base_composition_protected_mode_machine state;
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic;
-    lib_i32 failed = !protected_mode_prepare(&state,
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
         X86_CORE_CPU_PROFILE_80286);
 
     if (!failed) {
-        failed |= !protected_mode_install_idt(state.machine) ||
-            !protected_mode_run(state.machine, real_code, sizeof(real_code),
+        failed |= !nxvm_hardware_test_board_base_composition_protected_mode_install_idt(state.machine) ||
+            !nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
             protected_code, sizeof(protected_code), 0u, 0u, 0, &result,
             &diagnostic) || diagnostic.first_fault.valid;
     }
@@ -493,18 +493,18 @@ static lib_i32 protected_mode_test_configured_idt_interrupts(void)
     return failed;
 }
 
-static lib_i32 protected_mode_test_80286_rejects_386(void)
+static lib_i32 nxvm_hardware_test_board_base_composition_protected_mode_test_80286_rejects_386(void)
 {
     static const lib_u8 real_code[] = { 0x0fu, 0x20u, 0xc0u };
     static const lib_u8 protected_code[] = { 0x90u };
-    protected_mode_machine state;
+    nxvm_hardware_test_board_base_composition_protected_mode_machine state;
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic;
-    lib_i32 failed = !protected_mode_prepare(&state,
+    lib_i32 failed = !nxvm_hardware_test_board_base_composition_protected_mode_prepare(&state,
         X86_CORE_CPU_PROFILE_80286);
 
     if (!failed) {
-        failed |= !protected_mode_run(state.machine, real_code, sizeof(real_code),
+        failed |= !nxvm_hardware_test_board_base_composition_protected_mode_run(state.machine, real_code, sizeof(real_code),
             protected_code, sizeof(protected_code), 0u, 0u, 1, &result,
             &diagnostic) || diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid ||
@@ -526,15 +526,15 @@ lib_i32 main(void)
     lib_i32 configured_idt;
     lib_i32 rejects_386;
 
-    positive = protected_mode_test_positive();
-    invalid_selector = protected_mode_test_invalid_selector();
-    nonpresent_code = protected_mode_test_nonpresent_code();
-    nonpresent_stack = protected_mode_test_nonpresent_stack();
-    stack_fault_delivery = protected_mode_test_80286_stack_fault_delivery();
-    task_fault_delivery = protected_mode_test_80286_task_fault_delivery();
-    protected_lidt = protected_mode_test_protected_lidt_admitted();
-    configured_idt = protected_mode_test_configured_idt_interrupts();
-    rejects_386 = protected_mode_test_80286_rejects_386();
+    positive = nxvm_hardware_test_board_base_composition_protected_mode_test_positive();
+    invalid_selector = nxvm_hardware_test_board_base_composition_protected_mode_test_invalid_selector();
+    nonpresent_code = nxvm_hardware_test_board_base_composition_protected_mode_test_nonpresent_code();
+    nonpresent_stack = nxvm_hardware_test_board_base_composition_protected_mode_test_nonpresent_stack();
+    stack_fault_delivery = nxvm_hardware_test_board_base_composition_protected_mode_test_80286_stack_fault_delivery();
+    task_fault_delivery = nxvm_hardware_test_board_base_composition_protected_mode_test_80286_task_fault_delivery();
+    protected_lidt = nxvm_hardware_test_board_base_composition_protected_mode_test_protected_lidt_admitted();
+    configured_idt = nxvm_hardware_test_board_base_composition_protected_mode_test_configured_idt_interrupts();
+    rejects_386 = nxvm_hardware_test_board_base_composition_protected_mode_test_80286_rejects_386();
     if (positive || invalid_selector || nonpresent_code || nonpresent_stack ||
         stack_fault_delivery || task_fault_delivery ||
         protected_lidt || configured_idt || rejects_386) {
