@@ -87,6 +87,28 @@ static void check_unmapped(x86_core_machine *core, lib_u32 address)
     lib_test_assert(status != LIB_STATUS_OK || byte != 0x63u);
 }
 
+static void check_queue_ram(runos_pci_bus *bus, runos_pci_function *other)
+{
+    const x86_core_machine_memory_access read = X86_CORE_MACHINE_MEMORY_ACCESS_READ;
+    const x86_core_machine_memory_access write = X86_CORE_MACHINE_MEMORY_ACCESS_WRITE;
+    runos_pci_function usb = {.command = 4};
+    bus->slots[5] = &usb;
+    lib_u32 value = 0x12345678u;
+    lib_test_assert(runos_pci_transfer(bus, other, 0xe8370, &value, 4, read) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(runos_pci_transfer(bus, &usb, 0xe8370, &value, 4, write) == LIB_STATUS_OK);
+    value = 0;
+    lib_test_assert(runos_pci_transfer(bus, &usb, 0xe8370, &value, 4, read) == LIB_STATUS_OK);
+    lib_test_assert(value == 0x12345678u);
+    lib_test_assert(runos_pci_transfer(bus, &usb, 0xefffe, &value, 4, write) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(runos_pci_transfer(bus, &usb, 0xdfffe, &value, 4, read) == LIB_STATUS_UNSUPPORTED);
+    bus->slots[5] = LIB_NULL;
+    runos_pci_function mpt = {.identity = 0x00301000u, .command = 4};
+    bus->slots[6] = &mpt;
+    lib_test_assert(runos_pci_transfer(bus, &mpt, 0xe85bc, &value, 4, write) == LIB_STATUS_OK);
+    lib_test_assert(runos_pci_transfer(bus, &mpt, 0xf0000, &value, 4, read) == LIB_STATUS_UNSUPPORTED);
+    bus->slots[6] = LIB_NULL;
+}
+
 static void check_prd(runos_pci_bus *bus, runos_pci_function *device)
 {
     const x86_core_machine_memory_access read = X86_CORE_MACHINE_MEMORY_ACCESS_READ;
@@ -238,6 +260,7 @@ void runos_check_bar(x86_core_machine *core)
     lib_test_assert(x86_nxvm_board_pic_irq_source_is_asserted(irq));
     lib_test_assert(port->ports.write(port->owner, 12, 4, 0) == LIB_STATUS_OK);
     lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(irq));
+    check_queue_ram(&bus, &device);
     check_prd(&bus, &device);
     check_transfer(&bus, &device, master, slave);
     lib_test_assert(runos_pci_reset(&bus) == LIB_STATUS_OK);

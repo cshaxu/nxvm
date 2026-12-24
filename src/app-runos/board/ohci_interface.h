@@ -8,9 +8,9 @@ typedef struct runos_ohci {
     x86_ohci *chip;
     runos_optical drives[X86_USB_PORTS];
     lib_u64 scan;
-    const runos_optical *fixed[9];
+    runos_optical *fixed[2 + X86_SCSI_TARGETS];
     lib_size fixed_count;
-    lib_u32 letters, reserved;
+    lib_u32 letters;
 } runos_ohci;
 
 lib_status runos_ohci_install(runos_pci_bus *bus, runos_ohci *hc);

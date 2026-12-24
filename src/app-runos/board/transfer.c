@@ -1,16 +1,17 @@
 #include "pci_interface.h"
 #include "resources_interface.h"
 
-/* RunOS has two identity RAM extents. Exclude the whole VGA/shadow/ROM
- * hole even if an inactive device would let CPU accesses reach RAM.
- * A masked CPU view cannot prove an identity DMA transaction. */
+/* SeaBIOS allocates OHCI queues and MPT replies in writable E-segment shadow
+ * RAM. Restrict this extra extent to the corresponding endpoints. */
 static lib_status authorize(const runos_pci_bus *bus, const runos_pci_function *device,
     lib_u32 address, lib_size bytes, x86_core_machine_memory_access access)
 {
     if (!(device->command & 4u)) return LIB_STATUS_INVALID_STATE;
     if (address >= RUNOS_MEMORY_BYTES || bytes > RUNOS_MEMORY_BYTES - address)
         return LIB_STATUS_UNSUPPORTED;
-    if (address < 0x100000u && address + bytes > 0xa0000u)
+    if (address < 0x100000u && address + bytes > 0xa0000u &&
+        !((device == bus->slots[5] || (device == bus->slots[6] && device->identity == 0x00301000u)) &&
+            address >= RUNOS_BIOS_BASE && address + bytes <= 0xf0000u))
         return LIB_STATUS_UNSUPPORTED;
 
     lib_u32 mask;

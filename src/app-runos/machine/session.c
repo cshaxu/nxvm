@@ -191,7 +191,7 @@ static lib_status interact(emulator_machine *host, runos_engine *engine)
 
 lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     lib_bool has_disk, runos_atapi *cd, runos_scsi *scsi,
-    lib_bool kit, runos_power *power, runos_presenter present)
+    lib_bool kit, runos_power *power, const runos_boot_order *order, runos_presenter present)
 {
     /* The one process-owned engine must outlive even a failed join. */
     static runos_engine engine;
@@ -216,8 +216,6 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
             for (lib_size i = 0; i < scsi->units; ++i)
                 usb.fixed[usb.fixed_count++] = &scsi->drives[i];
         }
-        for (lib_size i = 0; i < usb.fixed_count; ++i)
-            usb.reserved |= 1u << (usb.fixed[i]->letter - 'A');
     }
     lib_atomic_i32_initialize(&engine.stop, 0);
     lib_status status = runos_pc_install_reset_control(*core);
@@ -229,7 +227,11 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
         status = runos_ohci_install(&engine.pci, engine.usb);
     if (status == LIB_STATUS_OK)
         status = runos_pci_install(*core, &engine.pci);
-    if (status == LIB_STATUS_OK) status = runos_firmware_install(*core, !present, power != LIB_NULL, kit);
+    const runos_boot_targets targets = {
+        *order, cd ? cd->units : 0, scsi ? scsi->units : 0, engine.usb != LIB_NULL, has_disk
+    };
+    if (status == LIB_STATUS_OK)
+        status = runos_firmware_install(*core, !present, power != LIB_NULL, kit, &targets);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);
     if (status == LIB_STATUS_OK) status = runos_wake_create(&engine);
     if (status != LIB_STATUS_OK) {
@@ -267,6 +269,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
             *core = LIB_NULL;
             return joined;
         }
+        if (engine.failure[0]) lib_c_fprintf(lib_c_stderr, "RunOS: %s\n", engine.failure);
         kvm_publisher_dispose(&publisher);
     }
     base_sync_event_destroy(engine.transition);

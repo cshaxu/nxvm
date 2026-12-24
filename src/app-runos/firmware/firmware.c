@@ -1,6 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "firmware_interface.h"
 #include "fwcfg_interface.h"
+#include "x86-nxvm/chips/optical/optical_interface.h"
 #include "../board/resources_interface.h"
 #include "lib/types/file_interface.h"
 #include "lib/types/win32/process_interface.h"
@@ -25,10 +26,10 @@ static void flush_trace(void)
     trace_used = 0;
 }
 static const lib_u8 bios_hash[] = {
-    0x4e, 0xe6, 0x5f, 0x3d, 0x02, 0xc5, 0xe3, 0x7c,
-    0x3c, 0x35, 0x86, 0x18, 0x33, 0x4d, 0xe6, 0x5c,
-    0x5b, 0x16, 0x1f, 0xac, 0x65, 0x04, 0xaa, 0xac,
-    0xd3, 0x96, 0x75, 0xeb, 0x4e, 0xcb, 0x80, 0xca
+    0xfc, 0x6d, 0x2e, 0xa8, 0x88, 0x86, 0x2e, 0x6b,
+    0x26, 0xd5, 0x3f, 0xb8, 0x77, 0xab, 0x71, 0x23,
+    0x24, 0x72, 0x6e, 0xb8, 0xf4, 0x4e, 0xb6, 0xba,
+    0xf0, 0x76, 0xc6, 0x4a, 0x31, 0xf1, 0xc3, 0xfb
 };
 static const lib_u8 vga_hash[] = {
     0x81, 0x2a, 0x1b, 0xa3, 0xb1, 0xf5, 0x86, 0x70,
@@ -76,7 +77,10 @@ static lib_status reset(void *context, x86_core_machine_firmware_context *firmwa
 {
     flush_trace();
     runos_fwcfg_reset();
-    return x86_core_machine_firmware_memory_write(firmware, RUNOS_BIOS_BASE, context, sizeof(bios));
+    /* The full SeaBIOS image executes 32-bit POST code in the low
+     * shadow before relocating and loading the VGA option ROM. */
+    return x86_core_machine_firmware_memory_write(firmware,
+        0x100000u - RUNOS_BIOS_BYTES, context, sizeof(bios));
 }
 
 static lib_status debug_read(void *context, lib_u16 port, lib_u64 tick, lib_u32 *out)
@@ -99,7 +103,36 @@ static lib_status debug_write(void *context, lib_u16 port, lib_u8 width, lib_u32
     return LIB_STATUS_OK;
 }
 
-lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bool acpi, lib_bool kit)
+/* Paths describe stable controller positions. SeaBIOS matches the live
+ * devices at each POST, including USB insertions since the last reset.
+ * No non-optical USB or floppy media are currently attached. */
+static lib_status install_boot_order(const runos_boot_targets *targets)
+{
+    static char paths[48 * (3 + X86_SCSI_TARGETS + X86_USB_PORTS)];
+    lib_size used = 0;
+    for (unsigned i = 0; i < RUNOS_BOOT_CLASSES; ++i) {
+        const runos_boot_class kind = targets->order.sequence[i];
+        if (kind == RUNOS_BOOT_HDD && targets->disk)
+            used += lib_c_snprintf(paths + used, sizeof(paths) - used,
+                "/pci@i0cf8/ide@1/drive@0/disk@0\n");
+        if (kind != RUNOS_BOOT_CDROM) continue;
+        for (unsigned n = 0; n < targets->atapi; ++n)
+            used += lib_c_snprintf(paths + used, sizeof(paths) - used,
+                "/pci@i0cf8/ide@1/drive@1/disk@%x\n", n);
+        for (unsigned n = 0; n < targets->scsi; ++n)
+            used += lib_c_snprintf(paths + used, sizeof(paths) - used,
+                "/pci@i0cf8/scsi@6/channel@0/disk@%x,0\n", n);
+        if (targets->ohci)
+            for (unsigned n = 1; n <= X86_USB_PORTS; ++n)
+                used += lib_c_snprintf(paths + used, sizeof(paths) - used,
+                    "/pci@i0cf8/usb@5/storage@%x/channel@0/disk@0,0\n", n);
+    }
+    return used ? runos_fwcfg_add_file("bootorder", (const lib_u8 *)paths, (lib_u32)used)
+                : LIB_STATUS_OK;
+}
+
+lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bool acpi, lib_bool kit,
+    const runos_boot_targets *targets)
 {
     if (!load(L"bios.bin", bios, sizeof(bios), bios_hash) ||
         !load(L"vgabios-isavga.bin", vga, sizeof(vga), vga_hash)) {
@@ -120,6 +153,7 @@ lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bo
     if (status == LIB_STATUS_OK)
         status = runos_fwcfg_add_file("genroms/vbe.rom", x86_vbe_rom, sizeof(x86_vbe_rom));
     if (status == LIB_STATUS_OK && acpi) status = runos_acpi_install(kit);
+    if (status == LIB_STATUS_OK && targets) status = install_boot_order(targets);
     if (status == LIB_STATUS_OK) status = runos_fwcfg_install(core);
     return status;
 }

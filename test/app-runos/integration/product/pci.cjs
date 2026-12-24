@@ -36,7 +36,7 @@ async function verify() {
     for (let i = 0; i < 256; ++i) pattern.writeUInt16LE(256 - i, i * 2)
     assert.notDeepEqual(original.subarray(512, 1024), pattern)
     for (const mode of ['overlay', 'direct']) {
-        fs.writeFileSync(ini, '[media]\nfixed_disk0=' + disk + '\nfixed_disk0_mode=' + mode + '\n')
+        fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=' + disk + '\nfixed_disk0_mode=' + mode + '\n')
         await exercise(target, scenario)
         const cold = fs.readFileSync(disk)
         if (mode === 'overlay') {

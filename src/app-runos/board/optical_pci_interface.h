@@ -11,12 +11,15 @@ typedef struct runos_optical_pci {
 
 typedef struct runos_scsi {
     runos_optical_pci endpoint;
+    lib_bool lsi;
+    x86_mpt *mpt;
     x86_scsi *chip;
     runos_optical drives[X86_SCSI_TARGETS];
     lib_size units;
 } runos_scsi;
 
 x86_optical_bus runos_optical_bus_bind(runos_optical_pci *endpoint, runos_pci_bus *bus);
+void runos_scsi_reset(runos_scsi *s);
 lib_status runos_scsi_install(runos_scsi *s, runos_pci_bus *bus);
 
 #endif

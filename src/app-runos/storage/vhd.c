@@ -54,20 +54,13 @@ static lib_status inspect_disk(runos_vhd *disk)
     return status;
 }
 
-lib_status runos_vhd_probe(const char *path, lib_u32 *sectors, lib_bool *signed_sector)
+lib_status runos_vhd_probe(const char *path, lib_u32 *sectors)
 {
     runos_vhd disk = {0};
     lib_status status = lib_storage_medium_open(path, LIB_STORAGE_MEDIUM_READONLY, &disk.medium);
     if (status != LIB_STATUS_OK) return status;
     status = inspect_disk(&disk);
-    lib_u8 signature[2];
-    if (status == LIB_STATUS_OK)
-        status = lib_storage_medium_read_at(disk.medium, RUNOS_VHD_SECTOR_BYTES - 2u,
-            sizeof(signature), signature);
-    if (status == LIB_STATUS_OK) {
-        *sectors = disk.sectors;
-        *signed_sector = signature[0] == 0x55 && signature[1] == 0xaa;
-    }
+    if (status == LIB_STATUS_OK) *sectors = disk.sectors;
     const lib_status closed = runos_vhd_close(&disk);
     return status == LIB_STATUS_OK ? closed : status;
 }

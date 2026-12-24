@@ -16,14 +16,16 @@ void runos_ohci_close(runos_ohci *hc)
         runos_optical_close(&hc->drives[i]);
 }
 
-static lib_bool bound(const runos_ohci *hc, lib_u32 number, lib_u32 letters)
+/* Preserve a controller slot across host letter changes. The device
+ * number, not its current volume or letter, names an attached drive. */
+static lib_bool retain(runos_optical *drive, runos_optical *found, lib_size count)
 {
-    for (lib_size i = 0; i < hc->fixed_count; ++i)
-        if (hc->fixed[i]->number == number && (letters & (1u << (hc->fixed[i]->letter - 'A'))))
-            return LIB_TRUE;
-    for (unsigned i = 0; i < X86_USB_PORTS; ++i) {
-        const runos_optical *drive = &hc->drives[i];
-        if (drive->letter && drive->number == number) return LIB_TRUE;
+    for (lib_size i = 0; i < count; ++i) {
+        if (!found[i].letter || found[i].number != drive->number || found[i].bus != drive->bus) continue;
+        drive->letter = found[i].letter;
+        runos_optical_close(&found[i]);
+        found[i].letter = 0;
+        return LIB_TRUE;
     }
     return LIB_FALSE;
 }
@@ -31,31 +33,34 @@ static lib_bool bound(const runos_ohci *hc, lib_u32 number, lib_u32 letters)
 static void scan(runos_ohci *hc)
 {
     const lib_u32 present = runos_optical_letters();
-    lib_u32 letters = present & ~hc->reserved;
-    lib_u32 added = letters & ~hc->letters;
-    hc->letters &= letters;
+    if (present == hc->letters) return;
+    hc->letters = present;
+    runos_optical found[26];
+    lib_size count = runos_optical_discover(found, 26, LIB_FALSE);
+    for (lib_size i = 0; i < hc->fixed_count; ++i) {
+        runos_optical *drive = hc->fixed[i];
+        if (retain(drive, found, count)) continue;
+        runos_optical_close(drive);
+        drive->letter = 0;
+    }
     for (unsigned i = 0; i < X86_USB_PORTS; ++i) {
         runos_optical *drive = &hc->drives[i];
-        if (!drive->letter || (letters & (1u << (drive->letter - 'A')))) continue;
+        if (!drive->letter || retain(drive, found, count)) continue;
         x86_ohci_connect(hc->chip, i, LIB_NULL);
         runos_optical_close(drive);
         drive->letter = 0;
     }
-    for (char letter = 'A'; added; ++letter, added >>= 1) {
-        if (!(added & 1u)) continue;
-        unsigned i = 0;
-        while (i < X86_USB_PORTS && hc->drives[i].letter) ++i;
-        if (i == X86_USB_PORTS) break;
-        runos_optical drive;
-        if (!runos_optical_probe(&drive, letter)) continue;
-        if (bound(hc, drive.number, present)) {
-            runos_optical_close(&drive);
+    unsigned port = 0;
+    for (lib_size i = 0; i < count; ++i) {
+        if (!found[i].letter) continue;
+        while (port < X86_USB_PORTS && hc->drives[port].letter) ++port;
+        if (port == X86_USB_PORTS) {
+            runos_optical_close(&found[i]);
             continue;
         }
-        hc->drives[i] = drive;
-        hc->letters |= 1u << (letter - 'A');
-        x86_optical source = runos_optical_source(&hc->drives[i]);
-        x86_ohci_connect(hc->chip, i, &source);
+        hc->drives[port] = found[i];
+        x86_optical source = runos_optical_source(&hc->drives[port]);
+        x86_ohci_connect(hc->chip, port, &source);
     }
 }
 
@@ -106,6 +111,7 @@ lib_status runos_ohci_install(runos_pci_bus *bus, runos_ohci *hc)
     };
     hc->chip = x86_ohci_create(runos_optical_bus_bind(&hc->endpoint, bus), 0x00065255u);
     if (!hc->chip) return LIB_STATUS_NO_MEMORY;
+    scan(hc);
     bus->slots[5] = &hc->endpoint.pci;
     const x86_core_machine_memory_device_route route = {
         .physical_start = RUNOS_PCI_FIRST, .bytes = 4096,

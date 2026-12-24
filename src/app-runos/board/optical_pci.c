@@ -1,5 +1,7 @@
 #include "optical_pci_interface.h"
 #include "power_interface.h"
+#include "resources_interface.h"
+#include "lib/types/memory_interface.h"
 #include "x86-core-base/machine/yield_interface.h"
 
 static void level(void *context, lib_bool asserted)
@@ -30,11 +32,81 @@ x86_optical_bus runos_optical_bus_bind(runos_optical_pci *endpoint, runos_pci_bu
     return (x86_optical_bus){level, dma, yield, endpoint};
 }
 
+void runos_scsi_reset(runos_scsi *s)
+{
+    if (s->lsi) x86_mpt_reset(s->mpt);
+    else x86_scsi_reset(s->chip);
+}
+
+static lib_status in32(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
+{
+    (void)tick;
+    *value = x86_mpt_read(owner, port & 255u);
+    return LIB_STATUS_OK;
+}
+
+static lib_status out32(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+{
+    if (bytes == 4) x86_mpt_write(owner, port & 255u, value);
+    return LIB_STATUS_OK;
+}
+
+static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
+    x86_core_machine_memory_access access)
+{
+    (void)owner;
+    (void)access;
+    return bytes == 4 && !(address & 3u) ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
+}
+
+static lib_status read32(void *owner, lib_u32 address, lib_uptr dest, lib_uptr bytes, lib_bool observe)
+{
+    (void)bytes;
+    if (observe) return LIB_STATUS_UNSUPPORTED;
+    lib_u32 value = x86_mpt_read(owner, address & 0xfffu);
+    lib_memory_copy(lib_uptr_to_pointer(dest), &value, 4);
+    return LIB_STATUS_OK;
+}
+
+static lib_status write32(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
+{
+    (void)bytes;
+    lib_u32 value;
+    lib_memory_copy(&value, lib_uptr_to_pointer(source), 4);
+    x86_mpt_write(owner, address & 0xfffu, value);
+    return LIB_STATUS_OK;
+}
+
+static lib_status install_mpt(runos_scsi *s, runos_pci_bus *bus, const x86_optical *drives)
+{
+    s->mpt = x86_mpt_create(runos_optical_bus_bind(&s->endpoint, bus), drives, s->units);
+    if (!s->mpt) return LIB_STATUS_NO_MEMORY;
+    s->endpoint.pci = (runos_pci_function){
+        .identity = 0x00301000u, .class_revision = 0x01000001u,
+        .interrupt = bus->power->scsi_irq, .wired_irq = RUNOS_SCSI_IRQ,
+        .master_capable = LIB_TRUE, .bars = {
+            {.bytes = 256, .io = LIB_TRUE, .owner = s->mpt, .ports = {.read = in32, .write = out32}},
+            {.bytes = 65536, .owner = s->mpt}
+        }
+    };
+    bus->slots[6] = &s->endpoint.pci;
+    const x86_core_machine_memory_device_route route = {
+        .physical_start = RUNOS_PCI_FIRST, .bytes = 65536,
+        .callbacks = {read32, write32, query},
+        .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY
+    };
+    lib_status status = x86_core_machine_install_memory_device_routes(bus->core,
+        &route, 1, LIB_NULL, LIB_NULL, s->mpt);
+    if (status != LIB_STATUS_OK) return status;
+    return x86_core_machine_set_memory_device_range(bus->core, s->mpt, 0, 0);
+}
+
 lib_status runos_scsi_install(runos_scsi *s, runos_pci_bus *bus)
 {
     x86_optical drives[X86_SCSI_TARGETS];
     for (lib_size i = 0; i < s->units; ++i)
         drives[i] = runos_optical_source(&s->drives[i]);
+    if (s->lsi) return install_mpt(s, bus, drives);
     runos_pci_function *pci = &s->endpoint.pci;
     *pci = (runos_pci_function){
         .identity = 0x20201022u, .class_revision = 0x01000010u,

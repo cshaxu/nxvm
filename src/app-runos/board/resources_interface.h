@@ -11,8 +11,9 @@
 #define RUNOS_PCI_FIRST 0x80000000u
 #define RUNOS_PCI_LAST 0xfebfffffu
 #define RUNOS_BIOS_BASE 0xe0000u
-#define RUNOS_BIOS_BYTES 0x20000u
-#define RUNOS_RESET_ALIAS 0xfffe0000u
+#define RUNOS_BIOS_SHADOW 0x20000u
+#define RUNOS_BIOS_BYTES 0x40000u
+#define RUNOS_RESET_ALIAS 0xfffc0000u
 
 /* Inclusive reservations, not guest-visible device registrations. */
 typedef struct runos_range {
@@ -24,7 +25,7 @@ static const runos_range runos_memory_map[] = {
     {0u, 0x9ffffu},                              /* conventional */
     {0xa0000u, 0xbffffu},                       /* VGA */
     {0xc0000u, 0xdffffu},                       /* option ROM shadow */
-    {RUNOS_BIOS_BASE, RUNOS_BIOS_BASE + RUNOS_BIOS_BYTES - 1u},
+    {RUNOS_BIOS_BASE, RUNOS_BIOS_BASE + RUNOS_BIOS_SHADOW - 1u},
     {0x100000u, RUNOS_MEMORY_BYTES - 1u},
     {RUNOS_PCI_FIRST, RUNOS_PCI_LAST},          /* PCI memory up to IOAPIC */
     {0xfec00000u, 0xfec00fffu},                 /* IOAPIC */

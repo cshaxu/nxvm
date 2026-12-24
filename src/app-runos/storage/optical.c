@@ -32,7 +32,11 @@ static HANDLE open_drive(char letter, lib_u32 *id)
 static void runos_optical_refresh(runos_optical *drive)
 {
     if (!drive->letter) return;
-    if (!drive->handle) drive->handle = open_drive(drive->letter, &drive->number);
+    if (!drive->handle) {
+        lib_u32 number;
+        drive->handle = open_drive(drive->letter, &number);
+        if (drive->handle && number != drive->number) runos_optical_close(drive);
+    }
     if (!drive->handle) return;
     GET_LENGTH_INFORMATION size;
     DWORD bytes, change = 0;

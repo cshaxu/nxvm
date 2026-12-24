@@ -19,12 +19,31 @@ static char *trim(char *text)
     return text;
 }
 
-static const char *disk_value(char *document, lib_storage_medium_mode *mode, lib_bool *acpi,
-    lib_bool *initial_full_screen)
+static lib_bool boot_order(char *value, runos_boot_order *order)
+{
+    static const char *const names[] = {"usb", "cdrom", "fdd", "hdd"};
+    unsigned seen = 0;
+    for (unsigned i = 0; i < RUNOS_BOOT_CLASSES; ++i) {
+        char *comma = lib_text_find_character(value, ',');
+        if ((comma != LIB_NULL) != (i + 1 < RUNOS_BOOT_CLASSES)) return LIB_FALSE;
+        if (comma) *comma = '\0';
+        const char *token = trim(value);
+        unsigned j = 0;
+        while (j < RUNOS_BOOT_CLASSES && lib_text_compare(token, names[j])) ++j;
+        if (j == RUNOS_BOOT_CLASSES || (seen & (1u << j))) return LIB_FALSE;
+        seen |= 1u << j;
+        order->sequence[i] = (runos_boot_class)j;
+        if (comma) value = comma + 1;
+    }
+    return LIB_TRUE;
+}
+
+static const char *disk_value(char *document, runos_config *config)
 {
     if (lib_text_compare_n(document, "\xef\xbb\xbf", 3u) == 0) document += 3;
     enum { MEDIA = 1, MACHINE = 2, DISPLAY = 4 };
     lib_u32 section = 0, seen = 0;
+    char *sequence = LIB_NULL, *bus = LIB_NULL;
     const char *power = LIB_NULL, *full = LIB_NULL;
     const char *disk = LIB_NULL, *access = LIB_NULL;
     for (char *row = lib_text_token(document, "\r\n"); row; row = lib_text_token(LIB_NULL, "\r\n")) {
@@ -43,19 +62,26 @@ static const char *disk_value(char *document, lib_storage_medium_mode *mode, lib
         if (!equal) return LIB_NULL;
         *equal = '\0';
         const char *key = trim(line);
-        const char *value = trim(equal + 1);
+        char *value = trim(equal + 1);
         if (section == MACHINE && !power && !lib_text_compare(key, "acpi")) power = value;
+        else if (section == MACHINE && !sequence && !lib_text_compare(key, "boot_sequence")) sequence = value;
+        else if (section == MACHINE && !bus && !lib_text_compare(key, "scsi_controller")) bus = value;
         else if (section == DISPLAY && !full && !lib_text_compare(key, "initial_full_screen")) full = value;
         else if (section != MEDIA) return LIB_NULL;
         else if (!disk && !lib_text_compare(key, "fixed_disk0")) disk = value;
         else if (!access && !lib_text_compare(key, "fixed_disk0_mode")) access = value;
         else return LIB_NULL;
     }
-    if (power && !lib_text_compare(power, "off")) *acpi = LIB_FALSE;
+    if (sequence && !boot_order(sequence, &config->order)) return LIB_NULL;
+    if (!bus) return LIB_NULL;
+    if (!lib_text_compare(bus, "lsi")) config->controller = RUNOS_SCSI_LSI;
+    else if (!lib_text_compare(bus, "pcscsi")) config->controller = RUNOS_SCSI_PCSCSI;
+    else return LIB_NULL;
+    if (power && !lib_text_compare(power, "off")) config->acpi = LIB_FALSE;
     else if (power && lib_text_compare(power, "on")) return LIB_NULL;
-    if (full && !lib_text_compare(full, "1")) *initial_full_screen = LIB_TRUE;
+    if (full && !lib_text_compare(full, "1")) config->initial_full_screen = LIB_TRUE;
     else if (full && lib_text_compare(full, "0")) return LIB_NULL;
-    if (access && !lib_text_compare(access, "overlay")) *mode = LIB_STORAGE_MEDIUM_OVERLAY;
+    if (access && !lib_text_compare(access, "overlay")) config->mode = LIB_STORAGE_MEDIUM_OVERLAY;
     else if (access && lib_text_compare(access, "direct")) return LIB_NULL;
     return disk;
 }
@@ -117,17 +143,17 @@ lib_status runos_config_kit(lib_u8 **out)
     return status;
 }
 
-lib_status runos_config_disk(char *path, lib_size capacity, lib_storage_medium_mode *mode, lib_bool *acpi,
-    lib_bool *initial_full_screen)
+lib_status runos_config_disk(char *path, lib_size capacity, runos_config *config)
 {
     lib_win32_wchar name[32768], *leaf;
     lib_status status = adjacent(name, L"runos.ini", &leaf);
     if (status != LIB_STATUS_OK) return status;
 
     /* Storage collapses missing files and I/O failure. Only a missing INI is optional. */
-    *acpi = LIB_TRUE;
-    *initial_full_screen = LIB_FALSE;
-    *mode = LIB_STORAGE_MEDIUM_DIRECT;
+    *config = (runos_config){
+        .order = {{RUNOS_BOOT_USB, RUNOS_BOOT_CDROM, RUNOS_BOOT_FDD, RUNOS_BOOT_HDD}},
+        .acpi = LIB_TRUE, .mode = LIB_STORAGE_MEDIUM_DIRECT
+    };
     path[0] = '\0';
     lib_win32_handle file = lib_win32_create_file_w(name, LIB_WIN32_GENERIC_READ, LIB_WIN32_FILE_SHARE_READ,
         LIB_NULL, LIB_WIN32_OPEN_EXISTING, LIB_WIN32_FILE_ATTRIBUTE_NORMAL, LIB_NULL);
@@ -142,7 +168,7 @@ lib_status runos_config_disk(char *path, lib_size capacity, lib_storage_medium_m
     if (lib_memory_find(document, 0, size) || !base_text_utf8_valid_bytes(document, size))
         return LIB_STATUS_INVALID_ARGUMENT;
     document[size] = '\0';
-    const char *disk = disk_value(document, mode, acpi, initial_full_screen);
+    const char *disk = disk_value(document, config);
     if (!disk) return LIB_STATUS_INVALID_ARGUMENT;
     if (!*disk) return LIB_STATUS_OK;
     *leaf = L'\0';

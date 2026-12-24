@@ -23,15 +23,23 @@ async function exercise() {
     fs.copyFileSync(source, exe)
     for (const file of ['bios.bin', 'vgabios-isavga.bin'])
         fs.copyFileSync(path.join(path.dirname(source), file), path.join(dir, file))
-    fs.writeFileSync(ini, '[media]\nfixed_disk0=\nfixed_disk0=duplicate\n')
+    fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=\nfixed_disk0=duplicate\n')
     reject(/runos.ini/)
-    fs.writeFileSync(ini, '[media]\nfixed_disk0=\n[display]\ninitial_full_screen=2\n')
+    fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=\n[display]\ninitial_full_screen=2\n')
     reject(/runos.ini/)
-    fs.writeFileSync(ini, '\ufeff[media]\r\nfixed_disk0 = ' + path.relative(dir, disk) + '\r\n')
+    fs.writeFileSync(ini, '\ufeff[machine]\nscsi_controller=pcscsi\n[media]\r\nfixed_disk0 = ' + path.relative(dir, disk) + '\r\n')
     const legacyIni = fs.readFileSync(ini)
     fs.appendFileSync(ini, 'fixed_disk0_mode=overaly\n')
     reject(/runos.ini/)
-    fs.writeFileSync(ini, legacyIni)
+    for (const value of ['usb,cdrom,usb,hdd', 'cdrom,hdd', 'usb,cdrom,fdd,hd']) {
+        fs.writeFileSync(ini, '[media]\nfixed_disk0=\n[machine]\nscsi_controller=lsi\nboot_sequence=' + value + '\n')
+        reject(/runos.ini/)
+    }
+    for (const value of ['', 'scsi_controller=unknown', 'scsi_controller=lsi\nscsi_controller=pcscsi']) {
+        fs.writeFileSync(ini, '[media]\nfixed_disk0=\n[machine]\n' + value + '\n')
+        reject(/runos.ini/)
+    }
+    fs.writeFileSync(ini, legacyIni.toString().replace('[machine]', '[machine]\nboot_sequence=hdd, fdd, cdrom, usb'))
     const end = footer(payload.length)
     for (const change of [
         f => f[64] ^= 1,
@@ -65,7 +73,7 @@ async function powerCycle(probe, expected) {
     const bytes = 2 * 16 * 63 * 512
     const image = Buffer.concat([assemble(probe), Buffer.alloc(bytes - 512), footer(bytes)])
     fs.writeFileSync(disk, image)
-    fs.writeFileSync(ini, '[media]\nfixed_disk0=' + disk + '\nfixed_disk0_mode=overlay\n')
+    fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=' + disk + '\nfixed_disk0_mode=overlay\n')
     const vm = spawn(exe, [], { windowsHide: true, timeout: 20000 })
     const closed = once(vm, 'close')
     vm.stderr.pipe(process.stderr)
@@ -103,7 +111,8 @@ async function launch(sectors, checkpoints, interleave = false) {
                 released = true
                 vm.stdin.write('a\n')
             }
-            if (line.startsWith('ATA ')) observed.push(line.slice(4))
+            // SeaBIOS reports ATA controller inventory before entering the MBR.
+            if (line.startsWith('ATA ') && !line.startsWith('ATA controller ')) observed.push(line.slice(4))
             if (checkpoints.length && line === 'Running') {
                 reject(/valid fixed VHD/)
             }

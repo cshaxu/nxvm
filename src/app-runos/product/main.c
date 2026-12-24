@@ -96,8 +96,10 @@ static lib_status disk_failure(const char *path, lib_status status)
     return status;
 }
 
-static lib_status start(const char *path, lib_storage_medium_mode mode, runos_presenter present, lib_bool acpi)
+static lib_status start(const char *path, const runos_config *config, runos_presenter present)
 {
+    const lib_bool acpi = config->acpi;
+    const lib_storage_medium_mode mode = config->mode;
     /* Keep all borrowed state alive through process exit on a failed join. */
     static runos_vhd disk;
     static runos_ports ports;
@@ -106,9 +108,8 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, runos_pr
     x86_nxvm_board_media_registry *media = LIB_NULL;
     lib_u8 *kit = LIB_NULL;
     lib_status status;
-    lib_bool signed_sector = LIB_FALSE;
     if (*path) {
-        status = runos_vhd_probe(path, &disk.sectors, &signed_sector);
+        status = runos_vhd_probe(path, &disk.sectors);
         if (status != LIB_STATUS_OK) return disk_failure(path, status);
         status = runos_config_kit(&kit);
         if (status != LIB_STATUS_OK) return status;
@@ -129,17 +130,21 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, runos_pr
     };
     static runos_atapi optical;
     static runos_scsi scsi;
+    scsi.lsi = config->controller == RUNOS_SCSI_LSI;
     runos_optical devices[2 + X86_SCSI_TARGETS];
-    /* Stock firmware probes IDE, not PCscsi. Keep boot media on IDE
-     * for DVD-only launch and unsigned installation targets. */
-    const lib_bool native = acpi && signed_sector;
-    lib_size count = runos_optical_discover(devices, 2 + X86_SCSI_TARGETS, native);
+    lib_size count = runos_optical_discover(devices, 2 + X86_SCSI_TARGETS, acpi);
     for (lib_size i = 0; i < count; ++i) {
         runos_optical item = devices[i];
-        if (native && item.bus == RUNOS_OPTICAL_SCSI && scsi.units < X86_SCSI_TARGETS)
+        if (acpi && item.bus == RUNOS_OPTICAL_SCSI && scsi.units < X86_SCSI_TARGETS)
             scsi.drives[scsi.units++] = item;
         else if (optical.units < 2) optical.drives[optical.units++] = item;
         else runos_optical_close(&item);
+    }
+    if (scsi.units && !config->controller) {
+        lib_c_fprintf(lib_c_stderr, "runos: specify [machine] scsi_controller=pcscsi or lsi in runos.ini\n");
+        for (lib_size i = 0; i < optical.units; ++i) runos_optical_close(&optical.drives[i]);
+        for (lib_size i = 0; i < scsi.units; ++i) runos_optical_close(&scsi.drives[i]);
+        return LIB_STATUS_INVALID_ARGUMENT;
     }
     status = runos_pc_create(&machine, &board, media, planned, &local, power,
         optical.units ? &optical.irq : LIB_NULL);
@@ -158,13 +163,14 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, runos_pr
                     disk.sectors);
             status = runos_session(&machine, board, media != LIB_NULL,
                 optical.units ? &optical : LIB_NULL, scsi.units ? &scsi : LIB_NULL,
-                kit != LIB_NULL, power, present);
+                kit != LIB_NULL, power, &config->order, present);
         }
         if (!machine) return status;
         const lib_status cleanup = runos_finish_machine(&machine);
         if (machine) return cleanup;
         if (cleanup != LIB_STATUS_OK) status = cleanup;
     }
+    x86_mpt_destroy(scsi.mpt);
     x86_scsi_destroy(scsi.chip);
     x86_atapi_destroy(optical.chip);
     for (lib_size i = 0; i < optical.units; ++i) runos_optical_close(&optical.drives[i]);
@@ -185,14 +191,13 @@ static lib_i32 launch(lib_bool native)
         return 2;
     }
     char path[4096];
-    lib_storage_medium_mode mode;
-    lib_bool acpi, initial_full_screen;
-    lib_status status = runos_config_disk(path, sizeof(path), &mode, &acpi, &initial_full_screen);
+    runos_config config;
+    lib_status status = runos_config_disk(path, sizeof(path), &config);
     if (status != LIB_STATUS_OK)
         lib_c_fprintf(lib_c_stderr, "runos: invalid or unreadable runos.ini\n");
     else {
-        runos_presenter present = initial_full_screen ? fullscreen : interactive;
-        status = start(path, mode, native ? present : LIB_NULL, acpi);
+        runos_presenter present = config.initial_full_screen ? fullscreen : interactive;
+        status = start(path, &config, native ? present : LIB_NULL);
     }
     if (status == LIB_STATUS_OK) return 0;
     lib_c_fprintf(lib_c_stderr, "runos: machine failed (%d)\n", (lib_i32)status);

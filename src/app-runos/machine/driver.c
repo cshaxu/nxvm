@@ -98,7 +98,7 @@ static lib_bool reset(void *context)
     kvm_window_frame_release(&engine->previous);
     engine->clock = (runos_heartbeat){0};
     runos_display_reset(&engine->display);
-    if (engine->scsi) x86_scsi_reset(engine->scsi->chip);
+    if (engine->scsi) runos_scsi_reset(engine->scsi);
     if (engine->usb) runos_ohci_reset(engine->usb);
     runos_ide_reset(&engine->ide);
     lib_status status = runos_pci_reset(&engine->pci);
@@ -208,7 +208,7 @@ static lib_bool run(void *context)
         if (status == LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_REQUESTED) {
             lib_atomic_i32_store_explicit(&engine->button, BUTTON_OFF, LIB_MEMORY_ORDER_RELEASE);
             runos_display_reset(&engine->display);
-            if (engine->scsi) x86_scsi_reset(engine->scsi->chip);
+            if (engine->scsi) runos_scsi_reset(engine->scsi);
             if (engine->usb) runos_ohci_reset(engine->usb);
             runos_ide_reset(&engine->ide);
             const lib_status pci = runos_pci_reset(&engine->pci);
@@ -241,7 +241,9 @@ static lib_bool run(void *context)
     const lib_status settled = runos_settle(engine);
     if (settled != LIB_STATUS_OK) return failed(engine, "settle", settled, LIB_NULL);
     if (runos_ide_service(&engine->ide, engine->board)) engine->halted = LIB_FALSE;
-    if (engine->scsi && x86_scsi_service(engine->scsi->chip)) engine->halted = LIB_FALSE;
+    runos_scsi *scsi = engine->scsi;
+    if (scsi && (scsi->lsi ? x86_mpt_service(scsi->mpt) : x86_scsi_service(scsi->chip)))
+        engine->halted = LIB_FALSE;
     if (engine->usb && runos_ohci_service(engine->usb, engine->clock.target_ticks))
         engine->halted = LIB_FALSE;
     engine->callback(engine->callback_context);
