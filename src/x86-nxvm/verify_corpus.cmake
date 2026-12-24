@@ -20,7 +20,7 @@ set(edges_machine x86-nxvm/machine-media x86-nxvm/machine-conversion lib/types l
     x86-core-base/machine x86-debug/product x86-nxvm/board-base x86-nxvm/chips/video)
 set(edges_product emulator/product lib/types lib/base lib/storage
     x86-ibmpc/product x86-nxvm/machine)
-foreach(chip IN ITEMS vl82c420 pit825x rtc146818 pic8259 dma8237 fdc8272 hdc video svga ct-vga
+foreach(chip IN ITEMS vl82c420 pit825x rtc146818 pic8259 dma8237 fdc8272 hdc video optical svga ct-vga
         rb5c396 uart16550 ps2mouse keyboard ppi8255 xtkeyboard kbc8042)
     list(APPEND components "chips/${chip}")
     set(edges_chips/${chip} lib/types)

@@ -45,6 +45,7 @@ x86_nxvm_vbe(x86-nxvm-vbe-fixture "${CMAKE_CURRENT_SOURCE_DIR}/firmware/vbe/fixt
 nxvm_suite(vbe LINK x86-nxvm-chip-svga x86-core-machine CASES firmware/vbe/boot)
 target_sources(x86-nxvm-suite-vbe PRIVATE $<TARGET_OBJECTS:x86-nxvm-vbe-fixture>)
 
+nxvm_suite(optical LINK x86-nxvm-chip-optical CASES chips/optical/transport)
 nxvm_suite(svga LINK x86-nxvm-chip-svga CASES chips/svga/registers)
 
 nxvm_suite(video LINK x86-nxvm-cga x86-nxvm-chip-video CASES
