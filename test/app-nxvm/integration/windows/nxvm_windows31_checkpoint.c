@@ -31,7 +31,7 @@ static lib_i32 vm_windows31_checkpoint_submit_input(nxvm_machine_runtime_instanc
 
 static lib_i32 vm_windows31_checkpoint_has_text(const nxvm_machine_runtime_instance *session, const char *text)
 {
-    nxvm_test_guest_display_frame frame;
+    nxvm_hardware_test_adapter_guest_display_frame frame;
     lib_size cell;
     lib_size character;
     lib_size length = lib_text_length(text);
@@ -85,7 +85,7 @@ static void vm_windows31_checkpoint_submit_colon(const nxvm_machine_runtime_inst
 
 static void vm_windows31_checkpoint_report(const nxvm_machine_runtime_instance *session, const char *stage)
 {
-    nxvm_test_guest_display_frame frame;
+    nxvm_hardware_test_adapter_guest_display_frame frame;
     x86_core_cpu_diagnostic diagnostic = {0};
     lib_size row;
     lib_size column;
@@ -125,7 +125,7 @@ static void vm_windows31_checkpoint_report(const nxvm_machine_runtime_instance *
 
 static void vm_windows31_checkpoint_report_frame(const nxvm_machine_runtime_instance *session)
 {
-    nxvm_test_guest_display_frame frame;
+    nxvm_hardware_test_adapter_guest_display_frame frame;
     lib_size row;
     lib_size column;
 

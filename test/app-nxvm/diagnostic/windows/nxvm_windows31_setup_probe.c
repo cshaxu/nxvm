@@ -34,7 +34,7 @@ static lib_i32 vm_windows31_setup_submit_input(nxvm_machine_runtime_instance *se
 
 static lib_i32 vm_windows31_setup_has_text(const nxvm_machine_runtime_instance *session, const char *text)
 {
-    nxvm_test_guest_display_frame frame;
+    nxvm_hardware_test_adapter_guest_display_frame frame;
     lib_size cell;
     lib_size character;
     lib_size length = lib_text_length(text);
@@ -52,7 +52,7 @@ static lib_i32 vm_windows31_setup_has_text(const nxvm_machine_runtime_instance *
 
 static lib_i32 vm_windows31_setup_has_prompt(const nxvm_machine_runtime_instance *session)
 {
-    nxvm_test_guest_display_frame frame;
+    nxvm_hardware_test_adapter_guest_display_frame frame;
     lib_size cell;
 
     if (session == LIB_NULL || nxvm_machine_test_runtime_support_machine_capture_presentation(session,
@@ -145,7 +145,7 @@ static lib_i32 vm_windows31_setup_type_windows(nxvm_machine_runtime_instance *se
 
 static void vm_windows31_setup_print_frame(const nxvm_machine_runtime_instance *session)
 {
-    nxvm_test_guest_display_frame frame;
+    nxvm_hardware_test_adapter_guest_display_frame frame;
     lib_size row;
     lib_size column;
 

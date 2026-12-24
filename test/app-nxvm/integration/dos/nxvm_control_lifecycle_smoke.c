@@ -102,9 +102,9 @@ int main(lib_i32 argc, char **argv)
         return 1;
     }
     {
-        nxvm_test_guest_display_frame frame;
+        nxvm_hardware_test_adapter_guest_display_frame frame;
         lib_status s = nxvm_machine_test_runtime_support_machine_capture_presentation(ini_session.session, &frame);
-        if (s == LIB_STATUS_OK && frame.kind == NXVM_TEST_GUEST_DISPLAY_KIND_TEXT &&
+        if (s == LIB_STATUS_OK && frame.kind == NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_KIND_TEXT &&
             frame.columns == 1u && frame.rows == 1u && frame.text_cell_height == 1u) {
             nxvm_product_test_setup_ini_session_close(&ini_session);
             return 1;

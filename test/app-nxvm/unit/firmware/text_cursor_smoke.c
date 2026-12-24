@@ -20,7 +20,7 @@ static lib_bool default_firmware_text_geometry(const x86_video_snapshot *snapsho
         snapshot->rows == 25u && snapshot->text_cell_height == 16u &&
         snapshot->text_glyph_height == 16u && snapshot->cursor_top == 14u &&
         snapshot->cursor_bottom == 15u && snapshot->text_glyphs_present &&
-        nxvm_adapter_frame_from_display(snapshot, 1u, frame) == LIB_STATUS_OK &&
+        nxvm_hardware_adapter_frame_from_display(snapshot, 1u, frame) == LIB_STATUS_OK &&
         !frame->frame.graphics && frame->data.text->font_height == 16u &&
         frame->data.text->text_columns * 8u == 640u &&
         frame->data.text->text_rows * frame->data.text->font_height == 400u;
