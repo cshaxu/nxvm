@@ -100,7 +100,7 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Numeric continuation after S3 P8 980f942fd0. S4 active, S5–S18 ordered below. |
+| Identifier Mode | Numeric continuation after S3 P8 980f942fd0. S4 delivered. S5 active, S6–S18 ordered in the proposal. |
 | Admission And Approval | Owner approved the series with Windows Small per round and unrestricted Large at S18. Carry S1–S3 Large forward. |
 | Objective | Enforce local owner names and test symmetry, remove proven duplication and review the eight gates per surface. |
 | Non-goals | No changes to the five upstream source/test pairs, Linux builds, guest installation or interference with RunOS. |
@@ -116,6 +116,8 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 | Exit Criteria | Each round reviewed and pushed. Close series only after unrestricted Windows coverage and clean remote reconciliation. |
 | Original Owner Request | 准入 T613 S4–S18，冻结公共十目录，每轮小五件套，最终大五件套，不影响 RunOS，不构建 Linux。 |
 | Similar-Issue Sweep | All six local packages and eight Apps, private declarations, test doubles, helpers, generated targets, selectors and slot reuse. |
+
+[S4 Small](../history/M5-T613-class-b.md#s4-local-declaration-ownership) passed through P6. S5 begins with CTest slot isolation and target ownership.
 
 ### M5 T613 S3 SoftPC ten-tree refresh
 

@@ -136,3 +136,25 @@ header policy, boundary probes and all ten shared tree hashes.
 
 No Linux artifacts, guest installation, integration suite or deployment.
 Large acceptance remains pending coordination with RunOS.
+
+## S4 local declaration ownership
+
+P1 cb1b2cc44b and Shared P2 be4d50ec81. Windows Small run-4c2f633c-0e27-4027-b9eb-6f1838b6c859
+passed 1453 obligations in 108.601 seconds including build 23.667 and tests
+73.358. Published and verified 18 Windows receivers through P6 098d1b17ca.
+The CMD caller included literal outer quotes in P3–P6 subjects. Keep the
+published history and remove redundant argument quoting on future calls.
+
+1. No guest path changed. The verifier shares the include scan and file reads.
+2. No C decisions changed. Lexical declaration parsing handles nested scopes
+   separately from policy checks and is not compiler expansion evidence.
+3. Repository tests own the checker and local pending inventory.
+4. No production delta. Use a digest per nonempty root rather than copying
+   15191 lexical records. These include declarations awaiting ABI review.
+5. No product edges. All ten source/test directories unchanged from 980f942fd0.
+6. Exact file and kind negatives, private helpers, main, macro, type, tag,
+   enumerator and object probes passed. Checked linker wrap names in Ninja.
+7. One Small run. Corrected PowerShell quoting on the documentation command.
+   Four documentation checks and remote verification passed.
+8. Preserve 50 entry/link bindings. Full subpath alignment follows by owner.
+   Large pending S18. No Linux build or RunOS task change.
