@@ -179,3 +179,29 @@ The existing automation gate owns the target check. The existing coverage
 fixture exercises the lease boundary without duplicating test execution.
 No guest performance claim. Remaining S5 work includes historical smoke
 targets, selector consumers and helper names. No unrestricted acceptance.
+
+### S5 package routes and S4 recheck
+
+P7 aa5f136a01 and P8 29f79b07f7. C callback typedef probes found a
+return-type misclassification in S4. Corrected pointer precedence, added
+an exact callback probe and recalculated affected keys. The pending count
+fell by one because one callback already met its prefix. Binding list
+unchanged. Macro-generated symbols still need actual compilation.
+
+Migrated Hardware, Machine and Soft CPU driver targets and consumers.
+Removed legacy suite naming. Retained separate observable and ordinary
+diagnostic profiles after run-d320a919-bdb4-4acf-9e96-1969705f6133
+caught a name collision. Run-7563a1ba-ee4f-4242-8979-9e6f69d292c1
+caught the WHP auxiliary registration gap. Verify component executables
+against the declared auxiliary list as well as primary targets. The
+registration gate passed 319 routes and direct compilation retained all
+393 rows. Compared Small selections by graph, translated ID and class.
+All 1453 unique entries correspond in both directions. No test was removed.
+Small run-6ae488a2-e2f6-49ce-a5a3-f7627fe018ef passed in 99.682 seconds.
+P9–P12 published all 18 receivers through 5ace3236b4, remote verified.
+
+No guest implementation or C control flow changed. The suite now derives
+its dispatch entries from paths, without a second legacy case branch.
+No new dependency or test invocation. Retain separate WHP and observable
+contracts. S5 remains open for application names, helpers and verification.
+Recheck the VBE helper with its RunOS consumer before cutover.
