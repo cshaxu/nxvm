@@ -28,7 +28,7 @@ typedef struct runos_pci_function {
     lib_u8 line;
     lib_u8 wired_irq;
     lib_bool master_capable;
-    nxvm_board_pic_irq_source *interrupt;
+    nxvm_hardware_board_base_pic_irq_source *interrupt;
     runos_pci_bar bars[6];
 } runos_pci_function;
 

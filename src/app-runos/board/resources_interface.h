@@ -33,13 +33,13 @@ static const runos_range runos_memory_map[] = {
     {RUNOS_RESET_ALIAS, 0xffffffffu}
 };
 
-#define RUNOS_AT_DEVICES ((1u << NXVM_BOARD_AT_DEVICE_PIC) | \
-                          (1u << NXVM_BOARD_AT_DEVICE_PIT) | \
-                          (1u << NXVM_BOARD_AT_DEVICE_DMA) | \
-                          (1u << NXVM_BOARD_AT_DEVICE_CMOS) | \
-                          (1u << NXVM_BOARD_AT_DEVICE_KBC) | \
-                          (1u << NXVM_BOARD_AT_DEVICE_MEMORY_CONTROL) | \
-                          (1u << NXVM_BOARD_AT_DEVICE_BOARD))
+#define RUNOS_AT_DEVICES ((1u << NXVM_HARDWARE_BOARD_AT_DEVICE_PIC) | \
+                          (1u << NXVM_HARDWARE_BOARD_AT_DEVICE_PIT) | \
+                          (1u << NXVM_HARDWARE_BOARD_AT_DEVICE_DMA) | \
+                          (1u << NXVM_HARDWARE_BOARD_AT_DEVICE_CMOS) | \
+                          (1u << NXVM_HARDWARE_BOARD_AT_DEVICE_KBC) | \
+                          (1u << NXVM_HARDWARE_BOARD_AT_DEVICE_MEMORY_CONTROL) | \
+                          (1u << NXVM_HARDWARE_BOARD_AT_DEVICE_BOARD))
 
 #define RUNOS_COM1 0x3f8u
 #define RUNOS_COM1_IRQ 4u

@@ -23,8 +23,8 @@ static void check_ports(void)
 {
     static lib_u8 occupied[65536];
     lib_u32 roles = 0u;
-    for (lib_size i = 0; i < NXVM_BOARD_AT_PORT_LEAF_COUNT; ++i) {
-        const nxvm_board_at_port_leaf leaf = nxvm_board_at_port_leaves[i];
+    for (lib_size i = 0; i < NXVM_HARDWARE_BOARD_AT_PORT_LEAF_COUNT; ++i) {
+        const nxvm_hardware_board_at_port_leaf leaf = nxvm_hardware_board_at_port_leaves[i];
         const lib_u32 bit = 1u << leaf.device;
         if (!(RUNOS_AT_DEVICES & bit)) continue;
         lib_test_assert(!occupied[leaf.port]);
@@ -32,8 +32,8 @@ static void check_ports(void)
         roles |= bit;
     }
     lib_test_assert(roles == RUNOS_AT_DEVICES);
-    lib_test_assert(!(roles & ((1u << NXVM_BOARD_AT_DEVICE_FDC) |
-        (1u << NXVM_BOARD_AT_DEVICE_HDC))));
+    lib_test_assert(!(roles & ((1u << NXVM_HARDWARE_BOARD_AT_DEVICE_FDC) |
+        (1u << NXVM_HARDWARE_BOARD_AT_DEVICE_HDC))));
     lib_test_assert(!occupied[0x3f2] && !occupied[0x1f0] && !occupied[0x80]);
     lib_test_assert(occupied[0x92] && occupied[0x61] && occupied[0x64]);
     for (lib_size i = 0; i < COUNT(runos_reserved_ports); ++i) {
@@ -52,11 +52,11 @@ static void check_routes(void)
     lib_u32 used = (1u << RUNOS_PIC_CASCADE) | (1u << RUNOS_ATA_IRQ);
     const lib_u8 expected[] = {0u, 1u, 12u, 8u};
     for (lib_size i = 0; i < COUNT(expected); ++i) {
-        const nxvm_board_at_route *route = nxvm_board_at_route_find(
-            nxvm_board_at_routes_with_aux, COUNT(nxvm_board_at_routes_with_aux),
-            (nxvm_board_at_route_source)i);
+        const nxvm_hardware_board_at_route *route = nxvm_hardware_board_at_route_find(
+            nxvm_hardware_board_at_routes_with_aux, COUNT(nxvm_hardware_board_at_routes_with_aux),
+            (nxvm_hardware_board_at_route_source)i);
         lib_test_assert(route && route->irq == expected[i]);
-        lib_test_assert(route->dma_channel == NXVM_BOARD_AT_NO_DMA_CHANNEL);
+        lib_test_assert(route->dma_channel == NXVM_HARDWARE_BOARD_AT_NO_DMA_CHANNEL);
         lib_test_assert(!(used & (1u << route->irq)));
         used |= 1u << route->irq;
     }

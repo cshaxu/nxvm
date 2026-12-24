@@ -11,7 +11,7 @@
 static void decode_changed(void *owner, lib_bool enabled)
 {
     runos_display *display = owner;
-    if (display->chip.bank) nxvm_board_set_vga_window(display->board,
+    if (display->chip.bank) nxvm_hardware_board_base_set_vga_window(display->board,
         enabled ? x86_svga_window(&display->chip) : LIB_NULL);
 }
 
@@ -29,7 +29,7 @@ static lib_status extended_write(void *owner, lib_u16 port, lib_u8 bytes, lib_u3
     lib_u32 bank = display->chip.bank;
     x86_svga_extended_write(&display->chip, port, bytes, value);
     if (display->chip.bank != bank && display->pci.bars[0].enabled)
-        nxvm_board_set_vga_window(display->board, x86_svga_window(&display->chip));
+        nxvm_hardware_board_base_set_vga_window(display->board, x86_svga_window(&display->chip));
     return LIB_STATUS_OK;
 }
 
@@ -72,7 +72,7 @@ static lib_status pixels_write(void *owner, lib_u32 address, lib_uptr source, li
 void runos_display_viewport(runos_display *display, lib_u32 size)
 {
     display->viewport = size;
-    if (display->armed) nxvm_board_pic_irq_source_assert(display->pci.interrupt);
+    if (display->armed) nxvm_hardware_board_base_pic_irq_source_assert(display->pci.interrupt);
 }
 
 static lib_status port_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
@@ -81,7 +81,7 @@ static lib_status port_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *va
     const runos_display *display = owner;
     if ((port & 12u) == 12u) {
         lib_u32 hint = display->viewport ? display->viewport : display->workspace;
-        if (nxvm_board_pic_irq_source_is_asserted(display->pci.interrupt)) hint |= 0x40000000u;
+        if (nxvm_hardware_board_base_pic_irq_source_is_asserted(display->pci.interrupt)) hint |= 0x40000000u;
         *value = hint >> (8u * (port & 3u));
     } else *value = x86_svga_read(&display->chip, port);
     return LIB_STATUS_OK;
@@ -94,12 +94,12 @@ static lib_status port_write(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 va
     if ((port & 12u) == 12u) {
         if ((port & 3u) || bytes != 4u) return LIB_STATUS_OK;
         if (value <= 1u) display->armed = value != 0u;
-        if (value == 1u) nxvm_board_pic_irq_source_assert(display->pci.interrupt);
-        else nxvm_board_pic_irq_source_deassert(display->pci.interrupt);
+        if (value == 1u) nxvm_hardware_board_base_pic_irq_source_assert(display->pci.interrupt);
+        else nxvm_hardware_board_base_pic_irq_source_deassert(display->pci.interrupt);
     } else {
         lib_u32 bank = display->chip.bank;
         x86_svga_write(&display->chip, port, bytes, value);
-        if (bank && !display->chip.bank) nxvm_board_set_vga_window(display->board, LIB_NULL);
+        if (bank && !display->chip.bank) nxvm_hardware_board_base_set_vga_window(display->board, LIB_NULL);
     }
     return LIB_STATUS_OK;
 }
@@ -108,7 +108,7 @@ lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,
     runos_display *display, lib_u32 *pixels)
 {
     display->chip.pixels = pixels;
-    nxvm_board_pic_irq_source *irq = bus->power ? bus->power->display_irq : LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq = bus->power ? bus->power->display_irq : LIB_NULL;
     display->pci = (runos_pci_function){
         .interrupt = irq,
         .wired_irq = irq ? RUNOS_DISPLAY_IRQ : 0,
@@ -141,7 +141,7 @@ lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,
 void runos_display_reset(runos_display *display)
 {
     display->armed = LIB_FALSE;
-    nxvm_board_pic_irq_source_deassert(display->pci.interrupt);
+    nxvm_hardware_board_base_pic_irq_source_deassert(display->pci.interrupt);
     decode_changed(display, LIB_FALSE);
     x86_svga_reset(&display->chip);
 }

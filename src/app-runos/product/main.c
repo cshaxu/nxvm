@@ -89,7 +89,7 @@ static lib_status start(const char *path, const runos_config *config, runos_pres
     static runos_ports ports;
     static runos_power fixed = {.ports = &ports};
     runos_power *power = acpi ? &fixed : LIB_NULL;
-    nxvm_board_media_registry *media = LIB_NULL;
+    nxvm_hardware_board_base_media_registry *media = LIB_NULL;
     lib_u8 *kit = LIB_NULL;
     lib_status status;
     if (*path) {
@@ -104,7 +104,7 @@ static lib_status start(const char *path, const runos_config *config, runos_pres
         }
     }
     x86_core_machine *machine;
-    nxvm_board_state *board;
+    nxvm_hardware_board_base_state *board;
     const lib_u32 planned = disk.sectors;
     SYSTEMTIME now;
     GetLocalTime(&now);
@@ -159,7 +159,7 @@ static lib_status start(const char *path, const runos_config *config, runos_pres
     x86_atapi_destroy(optical.chip);
     for (lib_size i = 0; i < optical.units; ++i) runos_optical_close(&optical.drives[i]);
     for (lib_size i = 0; i < scsi.units; ++i) runos_optical_close(&scsi.drives[i]);
-    if (media) nxvm_board_media_registry_destroy(media);
+    if (media) nxvm_hardware_board_base_media_registry_destroy(media);
     lib_release(kit);
     if (disk.medium) {
         const lib_status closed = runos_vhd_close(&disk);

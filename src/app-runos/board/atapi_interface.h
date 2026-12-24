@@ -7,7 +7,7 @@
 typedef struct runos_atapi {
     runos_optical drives[2];
     lib_size units;
-    nxvm_board_pic_irq_source *irq;
+    nxvm_hardware_board_base_pic_irq_source *irq;
     x86_atapi *chip;
 } runos_atapi;
 

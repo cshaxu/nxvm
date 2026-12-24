@@ -37,7 +37,7 @@ static lib_bool indexed_current(runos_engine *engine, lib_bool window)
 {
     x86_video_snapshot_observation observation;
     return engine->indexed_window == window &&
-        nxvm_board_observe_display_snapshot(engine->board, LIB_TRUE,
+        nxvm_hardware_board_base_observe_display_snapshot(engine->board, LIB_TRUE,
             engine->indexed_generation, &observation) == LIB_STATUS_OK &&
         !observation.capture_required;
 }
@@ -45,7 +45,7 @@ static lib_bool indexed_current(runos_engine *engine, lib_bool window)
 static void remember_indexed(runos_engine *engine, lib_bool view)
 {
     x86_video_snapshot_observation observation;
-    if (nxvm_board_observe_display_snapshot(engine->board, LIB_FALSE, 0u,
+    if (nxvm_hardware_board_base_observe_display_snapshot(engine->board, LIB_FALSE, 0u,
             &observation) != LIB_STATUS_OK || !observation.generation_reliable) return;
     engine->indexed_frame = LIB_TRUE;
     engine->indexed_generation = observation.generation;
@@ -76,7 +76,7 @@ lib_status runos_capture(void *context, kvm_types_window_frame_storage *window,
         engine->clock.vga_retry = 0;
         engine->indexed_frame = LIB_FALSE;
         if (raster.palette) {
-            const lib_status copy = nxvm_board_copy_vga_palette(engine->board,
+            const lib_status copy = nxvm_hardware_board_base_copy_vga_palette(engine->board,
                 engine->display.palette);
             if (copy != LIB_STATUS_OK) return frame_error(engine, "palette", copy);
         }
@@ -93,7 +93,7 @@ lib_status runos_capture(void *context, kvm_types_window_frame_storage *window,
     const lib_bool refresh = engine->indexed_frame;
     if (refresh && indexed_current(engine, view)) return LIB_STATUS_OK;
     engine->indexed_frame = LIB_FALSE;
-    lib_status status = nxvm_board_capture_display_snapshot(engine->board, &snapshot);
+    lib_status status = nxvm_hardware_board_base_capture_display_snapshot(engine->board, &snapshot);
     if (runos_vga_transition(&engine->clock, status)) return LIB_STATUS_OK;
     if (status != LIB_STATUS_OK) return frame_error(engine, "VGA snapshot", status);
     const lib_bool pixels = engine->host && snapshot.kind == X86_VIDEO_KIND_TEXT &&

@@ -25,9 +25,9 @@ static lib_u64 next_toggle(lib_u64 now)
 static void update_line(runos_power *power)
 {
     if (power->status & power->enabled)
-        nxvm_board_pic_irq_source_assert(power->sci);
+        nxvm_hardware_board_base_pic_irq_source_assert(power->sci);
     else
-        nxvm_board_pic_irq_source_deassert(power->sci);
+        nxvm_hardware_board_base_pic_irq_source_deassert(power->sci);
 }
 
 lib_bool runos_power_button_enabled(const runos_power *power)
@@ -112,10 +112,10 @@ static lib_status write_port(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 va
     return LIB_STATUS_OK;
 }
 
-static void reset(void *owner, nxvm_board_reset_phase phase)
+static void reset(void *owner, nxvm_hardware_board_base_reset_phase phase)
 {
     runos_power *power = owner;
-    if (phase != NXVM_BOARD_RESET_BEFORE_DEVICES) return;
+    if (phase != NXVM_HARDWARE_BOARD_BASE_RESET_BEFORE_DEVICES) return;
     if (power->ports) runos_ports_reset(power->ports);
     power->status = power->enabled = 0u;
     power->control = 1u;
@@ -127,7 +127,7 @@ static void reset(void *owner, nxvm_board_reset_phase phase)
 static void finalize(void *owner)
 {
     runos_power *power = owner;
-    nxvm_board_pic_irq_source_deassert(power->sci);
+    nxvm_hardware_board_base_pic_irq_source_deassert(power->sci);
     if (power->ports) runos_ports_destroy(power->ports, power->core);
     x86_core_machine_remove_port_routes(power->core, power);
 }
@@ -147,47 +147,47 @@ static void unused_line(void *owner)
 
 static void clear_irq(void *context)
 {
-    nxvm_board_pic_irq_source_deassert(context);
+    nxvm_hardware_board_base_pic_irq_source_deassert(context);
 }
 
-static void reset_irq(void *context, nxvm_board_reset_phase phase)
+static void reset_irq(void *context, nxvm_hardware_board_base_reset_phase phase)
 {
-    if (phase == NXVM_BOARD_RESET_BEFORE_DEVICES) clear_irq(context);
+    if (phase == NXVM_HARDWARE_BOARD_BASE_RESET_BEFORE_DEVICES) clear_irq(context);
 }
 
-lib_status runos_profile_bind(const nxvm_board_profile_services *services,
-    void *context, nxvm_board_profile_binding *binding)
+lib_status runos_profile_bind(const nxvm_hardware_board_base_profile_services *services,
+    void *context, nxvm_hardware_board_base_profile_binding *binding)
 {
     runos_profile_inputs *inputs = context;
     if (inputs->optical) {
-        lib_status status = nxvm_board_pic_irq_source_bind(inputs->optical,
+        lib_status status = nxvm_hardware_board_base_pic_irq_source_bind(inputs->optical,
             services->pic_master, services->pic_slave, 15u);
         if (status != LIB_STATUS_OK) return status;
     }
     if (inputs->power) return runos_power_bind(services, inputs->power, binding);
-    *binding = (nxvm_board_profile_binding){
+    *binding = (nxvm_hardware_board_base_profile_binding){
         .context = *inputs->optical, .reset = reset_irq, .finalize = clear_irq,
         .refresh_nmi = unused_line, .refresh_request = no_refresh, .refresh_complete = unused_line
     };
     return LIB_STATUS_OK;
 }
 
-lib_status runos_power_bind(const nxvm_board_profile_services *services,
-    void *context, nxvm_board_profile_binding *binding)
+lib_status runos_power_bind(const nxvm_hardware_board_base_profile_services *services,
+    void *context, nxvm_hardware_board_base_profile_binding *binding)
 {
     static const x86_core_machine_port_provider ports = {read_port, write_port};
     runos_power *power = context;
     power->core = services->core;
-    lib_status status = nxvm_board_pic_irq_source_bind(&power->sci,
+    lib_status status = nxvm_hardware_board_base_pic_irq_source_bind(&power->sci,
         services->pic_master, services->pic_slave, RUNOS_SCI_IRQ);
     if (status != LIB_STATUS_OK) return status;
-    status = nxvm_board_pic_irq_source_bind(&power->display_irq,
+    status = nxvm_hardware_board_base_pic_irq_source_bind(&power->display_irq,
         services->pic_master, services->pic_slave, RUNOS_DISPLAY_IRQ);
     if (status != LIB_STATUS_OK) return status;
-    status = nxvm_board_pic_irq_source_bind(&power->usb_irq,
+    status = nxvm_hardware_board_base_pic_irq_source_bind(&power->usb_irq,
         services->pic_master, services->pic_slave, RUNOS_USB_IRQ);
     if (status != LIB_STATUS_OK) return status;
-    status = nxvm_board_pic_irq_source_bind(&power->scsi_irq,
+    status = nxvm_hardware_board_base_pic_irq_source_bind(&power->scsi_irq,
         services->pic_master, services->pic_slave, RUNOS_SCSI_IRQ);
     if (status != LIB_STATUS_OK) return status;
     status = x86_core_machine_install_port_provider(power->core,
@@ -200,7 +200,7 @@ lib_status runos_power_bind(const nxvm_board_profile_services *services,
             return status;
         }
     }
-    *binding = (nxvm_board_profile_binding){
+    *binding = (nxvm_hardware_board_base_profile_binding){
         .context = power, .reset = reset, .finalize = finalize,
         .refresh_nmi = unused_line, .refresh_request = no_refresh,
         .refresh_complete = unused_line, .advance = advance, .next_deadline = deadline

@@ -189,7 +189,7 @@ static lib_status interact(emulator_machine *host, runos_engine *engine)
     }
 }
 
-lib_status runos_session(x86_core_machine **core, nxvm_board_state *board,
+lib_status runos_session(x86_core_machine **core, nxvm_hardware_board_base_state *board,
     lib_bool has_disk, runos_atapi *cd, runos_scsi *scsi,
     lib_bool kit, runos_power *power, const runos_boot_order *order, runos_presenter present)
 {

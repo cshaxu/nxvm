@@ -9,7 +9,7 @@
 typedef struct runos_display {
     runos_pci_function pci;
     x86_svga chip;
-    struct nxvm_board_state *board;
+    struct nxvm_hardware_board_base_state *board;
     lib_u32 workspace, viewport;
     lib_bool armed;
     lib_u32 palette[256];

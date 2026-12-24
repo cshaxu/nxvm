@@ -5,9 +5,9 @@ static void update_irq(runos_ports *ports)
 {
     ports->active = x86_uart16550_next_event(ports->uart, &ports->remaining);
     if (x86_uart16550_out2(ports->uart) && x86_uart16550_irq(ports->uart))
-        nxvm_board_pic_irq_source_assert(ports->irq);
+        nxvm_hardware_board_base_pic_irq_source_assert(ports->irq);
     else
-        nxvm_board_pic_irq_source_deassert(ports->irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(ports->irq);
 }
 
 void runos_ports_advance(runos_ports *ports, lib_u64 ticks)
@@ -58,14 +58,14 @@ static lib_status write_port(void *owner, lib_u16 port, lib_u8 width, lib_u32 va
 void runos_ports_destroy(runos_ports *ports, x86_core_machine *core)
 {
     x86_core_machine_remove_port_routes(core, ports);
-    nxvm_board_pic_irq_source_deassert(ports->irq);
+    nxvm_hardware_board_base_pic_irq_source_deassert(ports->irq);
     x86_uart16550_destroy(ports->uart);
 }
 
-lib_status runos_ports_bind(runos_ports *ports, const nxvm_board_profile_services *services)
+lib_status runos_ports_bind(runos_ports *ports, const nxvm_hardware_board_base_profile_services *services)
 {
     static const x86_core_machine_port_provider provider = {read_port, write_port};
-    lib_status status = nxvm_board_pic_irq_source_bind(&ports->irq,
+    lib_status status = nxvm_hardware_board_base_pic_irq_source_bind(&ports->irq,
         services->pic_master, services->pic_slave, RUNOS_COM1_IRQ);
     if (status != LIB_STATUS_OK) return status;
     status = x86_uart16550_create(RUNOS_TICKS_PER_SECOND, 1843200u, &ports->uart);

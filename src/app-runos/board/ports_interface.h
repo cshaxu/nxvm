@@ -8,14 +8,14 @@
  * the clock and reset. No host device is opened. */
 typedef struct runos_ports {
     x86_uart16550 *uart;
-    nxvm_board_pic_irq_source *irq;
+    nxvm_hardware_board_base_pic_irq_source *irq;
     lib_u64 remaining;
     lib_bool active;
     lib_u8 data;
     lib_u8 control;
 } runos_ports;
 
-lib_status runos_ports_bind(runos_ports *ports, const nxvm_board_profile_services *services);
+lib_status runos_ports_bind(runos_ports *ports, const nxvm_hardware_board_base_profile_services *services);
 void runos_ports_reset(runos_ports *ports);
 void runos_ports_advance(runos_ports *ports, lib_u64 ticks);
 void runos_ports_destroy(runos_ports *ports, x86_core_machine *core);

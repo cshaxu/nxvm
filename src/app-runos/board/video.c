@@ -2,15 +2,15 @@
 
 /* The single VGA aperture owns both A000 font uploads and B800 text.
  * Reset requests map 3 with planes 0 and 1 enabled for text. */
-const nxvm_board_display_config runos_video = {
+const nxvm_hardware_board_base_display_config runos_video = {
     /* Approximate mode 3 retrace with the adapter's three frame phases. */
     .text_timing = {720u * 400u, 900u * 447u - 720u * 400u, 900u * 2u},
     .ega_present = LIB_TRUE,
     .ega_personality = X86_VIDEO_EGA_PERSONALITY_GENERIC,
     .vga_present = LIB_TRUE,
     .ega_sequencer = {
-        .aperture_base = NXVM_BOARD_VADP_EGA_APERTURE_BASE,
-        .aperture_bytes = NXVM_BOARD_VADP_EGA_APERTURE_BYTES,
+        .aperture_base = NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE,
+        .aperture_bytes = NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BYTES,
         .reset = 0x03u,
         .map_mask = 0x03u,
         .memory_mode = 0x02u,

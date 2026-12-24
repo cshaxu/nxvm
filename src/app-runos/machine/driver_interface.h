@@ -37,7 +37,7 @@ typedef struct runos_heartbeat {
 typedef struct runos_engine {
     x86_core_machine *core;
     emulator_machine *host;
-    struct nxvm_board_state *board;
+    struct nxvm_hardware_board_base_state *board;
     struct runos_power *power;
     lib_win32_handle wake;
     lib_win32_handle timer;

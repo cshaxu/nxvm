@@ -151,20 +151,20 @@ static void check_prd(runos_pci_bus *bus, runos_pci_function *device)
 }
 
 static void check_transfer(runos_pci_bus *bus, runos_pci_function *device,
-    nxvm_board_pic_bus *master, nxvm_board_pic_bus *slave)
+    nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave)
 {
     const x86_core_machine_memory_access write = X86_CORE_MACHINE_MEMORY_ACCESS_WRITE;
     const x86_core_machine_memory_access read = X86_CORE_MACHINE_MEMORY_ACCESS_READ;
     lib_u32 source = 0x11223344u, copy = 0u;
-    lib_test_assert(!nxvm_board_pic_scan_interrupt(master, slave));
+    lib_test_assert(!nxvm_hardware_board_base_pic_scan_interrupt(master, slave));
     lib_test_assert(runos_pci_transfer(bus, device, 0x1ffffeu, &source, 4u, write) == LIB_STATUS_OK);
     lib_test_assert(runos_pci_transfer(bus, device, 0x1ffffeu, &copy, 4u, read) == LIB_STATUS_OK);
     lib_test_assert(copy == source);
-    nxvm_board_pic_irq_source_assert(device->interrupt);
-    lib_test_assert(nxvm_board_pic_get_interrupt(master, slave) == 0x73u);
-    lib_test_assert(nxvm_board_pic_irq_source_is_asserted(device->interrupt));
-    nxvm_board_pic_irq_source_deassert(device->interrupt);
-    lib_test_assert(!nxvm_board_pic_irq_source_is_asserted(device->interrupt));
+    nxvm_hardware_board_base_pic_irq_source_assert(device->interrupt);
+    lib_test_assert(nxvm_hardware_board_base_pic_get_interrupt(master, slave) == 0x73u);
+    lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(device->interrupt));
+    nxvm_hardware_board_base_pic_irq_source_deassert(device->interrupt);
+    lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(device->interrupt));
 
     /* The tail of each crossing must fail before the first write. */
     const lib_u32 blocked[] = {0x9fffeu, 0xff000u, RUNOS_MEMORY_BYTES - 2u,
@@ -183,7 +183,7 @@ static void check_transfer(runos_pci_bus *bus, runos_pci_function *device,
     lib_test_assert(x86_core_machine_bus_write(bus->core, 0xcfcu, 3u) == LIB_STATUS_OK);
     lib_test_assert(runos_pci_transfer(bus, device, 0x1000u, &copy, 4u, read)
         == LIB_STATUS_INVALID_STATE);
-    nxvm_board_pic_irq_source_assert(device->interrupt);
+    nxvm_hardware_board_base_pic_irq_source_assert(device->interrupt);
 }
 
 void runos_check_bar(x86_core_machine *core)
@@ -206,14 +206,14 @@ void runos_check_bar(x86_core_machine *core)
     lib_test_assert(x86_core_machine_install_memory_device_routes(core, &memory, 1u,
         LIB_NULL, LIB_NULL, &latch) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_set_memory_device_range(core, &latch, 0, 0) == LIB_STATUS_OK);
-    nxvm_board_pic_bus *master, *slave;
-    lib_test_assert(nxvm_board_pic_initialize(&master, &slave, core,
-        NXVM_BOARD_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
-    lib_test_assert(nxvm_board_pic_irq_source_bind(&device.interrupt, master, slave,
+    nxvm_hardware_board_base_pic_bus *master, *slave;
+    lib_test_assert(nxvm_hardware_board_base_pic_initialize(&master, &slave, core,
+        NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_hardware_board_base_pic_irq_source_bind(&device.interrupt, master, slave,
         device.wired_irq) == LIB_STATUS_OK);
     static _Alignas(4096) lib_u32 pixels[X86_SVGA_BYTES / sizeof(lib_u32)];
     runos_power profile = {0};
-    lib_test_assert(nxvm_board_pic_irq_source_bind(&profile.display_irq,
+    lib_test_assert(nxvm_hardware_board_base_pic_irq_source_bind(&profile.display_irq,
         master, slave, RUNOS_DISPLAY_IRQ) == LIB_STATUS_OK);
     bus.power = &profile;
     runos_display display = {0};
@@ -244,29 +244,29 @@ void runos_check_bar(x86_core_machine *core)
     lib_test_assert(revoked == 2u * X86_SVGA_BYTES);
 #endif
     runos_pci_bar *port = &display.pci.bars[1];
-    nxvm_board_pic_irq_source *irq = display.pci.interrupt;
+    nxvm_hardware_board_base_pic_irq_source *irq = display.pci.interrupt;
     lib_test_assert(irq && display.pci.line == RUNOS_DISPLAY_IRQ);
     lib_u32 value;
     runos_display_viewport(&display, 0x82890500u);
-    lib_test_assert(!nxvm_board_pic_irq_source_is_asserted(irq));
+    lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     lib_test_assert(port->ports.write(port->owner, 12, 4, 1) == LIB_STATUS_OK);
-    lib_test_assert(nxvm_board_pic_irq_source_is_asserted(irq));
+    lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     runos_display_viewport(&display, 0x826703e4u);
     lib_test_assert(port->ports.read(port->owner, 12, 0, &value) == LIB_STATUS_OK);
     lib_test_assert(value == 0xc26703e4u);
     lib_test_assert(port->ports.write(port->owner, 12, 4, 2) == LIB_STATUS_OK);
-    lib_test_assert(!nxvm_board_pic_irq_source_is_asserted(irq));
+    lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     runos_display_viewport(&display, 0u);
-    lib_test_assert(nxvm_board_pic_irq_source_is_asserted(irq));
+    lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     lib_test_assert(port->ports.write(port->owner, 12, 4, 0) == LIB_STATUS_OK);
-    lib_test_assert(!nxvm_board_pic_irq_source_is_asserted(irq));
+    lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     check_queue_ram(&bus, &device);
     check_prd(&bus, &device);
     check_transfer(&bus, &device, master, slave);
     lib_test_assert(runos_pci_reset(&bus) == LIB_STATUS_OK);
-    lib_test_assert(!nxvm_board_pic_irq_source_is_asserted(device.interrupt));
+    lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(device.interrupt));
     lib_test_assert(!runos_display_active(&display));
-    nxvm_board_pic_finalize(master, slave);
+    nxvm_hardware_board_base_pic_finalize(master, slave);
     check_unmapped(core, 0xe1000000u);
     lib_test_assert(!device.command && !device.bars[1].enabled);
 }
