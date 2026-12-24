@@ -71,7 +71,7 @@ if(TARGET runos)
     endfunction()
     runos_integration(service integration/machine/busy.c integration/machine/wake.c)
     set(display_objects $<TARGET_OBJECTS:runos-display-objects>)
-    runos_integration(control $<TARGET_OBJECTS:runos-control-objects> $<TARGET_OBJECTS:runos-power-objects>
+    runos_integration(control storage/optical.c $<TARGET_OBJECTS:runos-control-objects> $<TARGET_OBJECTS:runos-power-objects>
         $<TARGET_OBJECTS:runos-scanout-objects> $<TARGET_OBJECTS:runos-bus-objects> ${display_objects})
     target_link_libraries(runos-control-check PRIVATE x86-nxvm-chip-optical x86-nxvm-chip-svga x86-nxvm-chip-uart16550 x86-nxvm-ata-dma emulator-machine kvm-base x86-nxvm-board-base)
     target_link_libraries(runos-service-check PRIVATE x86-nxvm-chip-svga x86-nxvm-board-base x86-nxvm-chip-uart16550)

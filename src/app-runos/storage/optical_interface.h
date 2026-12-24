@@ -20,6 +20,10 @@ typedef struct runos_optical {
     lib_u32 sectors;
     lib_u32 generation;
     char letter;
+    lib_bool counted;
+    lib_u32 next;
+    lib_u32 end;
+    lib_u8 *window;
 } runos_optical;
 
 lib_u32 runos_optical_letters(void);

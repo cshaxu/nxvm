@@ -1,10 +1,21 @@
 #include "optical_interface.h"
 #include "lib/types/win32/file_interface.h"
+#include "lib/types/memory_interface.h"
 #include <winioctl.h>
+
+#define WINDOW_SECTORS 256u
+
+static void discard_window(runos_optical *drive)
+{
+    lib_release(drive->window);
+    drive->window = LIB_NULL;
+    drive->next = drive->end = 0;
+}
 
 void runos_optical_close(runos_optical *drive)
 {
     if (drive->handle) CloseHandle(drive->handle);
+    discard_window(drive);
     drive->handle = LIB_NULL;
     drive->sectors = 0;
 }
@@ -40,9 +51,17 @@ static void runos_optical_refresh(runos_optical *drive)
     if (!drive->handle) return;
     GET_LENGTH_INFORMATION size;
     DWORD bytes, change = 0;
-    if (!DeviceIoControl(drive->handle, IOCTL_STORAGE_CHECK_VERIFY2, LIB_NULL, 0,
-            &change, sizeof(change), &bytes, LIB_NULL) ||
-        !DeviceIoControl(drive->handle, IOCTL_DISK_GET_LENGTH_INFO, LIB_NULL, 0,
+    /* CHECK_VERIFY2 can succeed with no count on a mounted DVD. */
+    if (!DeviceIoControl(drive->handle, IOCTL_STORAGE_CHECK_VERIFY, LIB_NULL, 0,
+            &change, sizeof(change), &bytes, LIB_NULL)) {
+        runos_optical_close(drive);
+        return;
+    }
+    const lib_bool counted = bytes == sizeof(change);
+    if (drive->sectors && counted && drive->counted && change == drive->generation) return;
+    discard_window(drive);
+    drive->counted = counted;
+    if (!DeviceIoControl(drive->handle, IOCTL_DISK_GET_LENGTH_INFO, LIB_NULL, 0,
             &size, sizeof(size), &bytes, LIB_NULL) ||
         size.Length.QuadPart <= 0 || size.Length.QuadPart / X86_CD_SECTOR > LIB_UINT32_MAX) {
         runos_optical_close(drive);
@@ -117,14 +136,41 @@ lib_size runos_optical_discover(runos_optical *drives, lib_size capacity, lib_bo
     return count;
 }
 
-static lib_bool read_blocks(void *context, lib_u32 lba, lib_u32 count, lib_u8 *bytes)
+static lib_bool read_device(runos_optical *drive, lib_u32 lba, lib_u32 count, lib_u8 *bytes)
 {
-    runos_optical *drive = context;
     LARGE_INTEGER offset;
     offset.QuadPart = (LONGLONG)lba * X86_CD_SECTOR;
     DWORD actual, length = count * X86_CD_SECTOR;
     return SetFilePointerEx(drive->handle, offset, LIB_NULL, FILE_BEGIN) &&
         ReadFile(drive->handle, bytes, length, &actual, LIB_NULL) && actual == length;
+}
+
+/* Only the next contiguous request may consume verified data. Random
+ * reads go straight to the device. A failed lookahead never changes
+ * the outcome of a shorter, valid transfer. */
+static lib_bool read_blocks(void *context, lib_u32 lba, lib_u32 count, lib_u8 *bytes)
+{
+    runos_optical *drive = context;
+    if (!drive->counted) return read_device(drive, lba, count, bytes);
+
+    const lib_bool sequential = drive->next && lba == drive->next;
+    drive->next = lba + count;
+    if (sequential && drive->next <= drive->end) {
+        lib_memory_copy(bytes, drive->window + (WINDOW_SECTORS - (drive->end - lba)) * X86_CD_SECTOR,
+            count * X86_CD_SECTOR);
+        return LIB_TRUE;
+    }
+
+    drive->end = 0;
+    if (sequential && count < WINDOW_SECTORS && drive->sectors - lba >= WINDOW_SECTORS) {
+        if (!drive->window) drive->window = lib_allocate(WINDOW_SECTORS * X86_CD_SECTOR);
+        if (drive->window && read_device(drive, lba, WINDOW_SECTORS, drive->window)) {
+            drive->end = lba + WINDOW_SECTORS;
+            lib_memory_copy(bytes, drive->window, count * X86_CD_SECTOR);
+            return LIB_TRUE;
+        }
+    }
+    return read_device(drive, lba, count, bytes);
 }
 
 static lib_u32 probe(void *context, lib_bool *changed)

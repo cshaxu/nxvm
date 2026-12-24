@@ -362,8 +362,11 @@ static void exercise(lib_bool halt, lib_bool audit)
     runos_wake_destroy(&engine);
 }
 
+void check_optical_window(void);
+
 int main(int argc, char **argv)
 {
+    check_optical_window();
     const lib_bool audit = argc == 2 && lib_text_compare(argv[1], "--qualify") == 0;
     lib_test_assert(argc == 1 || audit);
     if (audit) lib_c_printf("halt,hz,span_qpc,cpu_100ns,reset_qpc,pause_qpc,resume_qpc,stop_qpc,elapsed_ns,lag_ns\n");
