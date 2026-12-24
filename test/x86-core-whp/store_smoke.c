@@ -258,12 +258,17 @@ static void x86_core_whp_test_immediate_ports(x86_core_base_machine_memory_map *
     event.IoPortAccess.PortNumber = 0xa1u;
     event.IoPortAccess.InstructionBytes[1] = 0xa1u;
     x86_core_whp_store_observe(&store, &event);
-    lib_test_assert(store.site == site && store.remaining && !store.delay[site]);
+    lib_test_assert(store.site != site && store.remaining && !store.delay[store.site]);
     /* Both WP states can retain independent proofs for this page. */
     x86_core_whp_test_registers[X86_CORE_WHP_CR0].Reg32 ^= 0x10000u;
     lib_test_assert(!x86_core_whp_test_next(&store, map) && x86_core_whp_test_fetches == proven + 2u);
     x86_core_whp_test_registers[X86_CORE_WHP_CR0].Reg32 ^= 0x10000u;
     event.IoPortAccess.PortNumber = event.IoPortAccess.InstructionBytes[1] = 0x21u;
+    /* The first port retains its own bounded delay across the collision. */
+    for (lib_u32 i = 0; i < 127u; ++i) {
+        x86_core_whp_store_observe(&store, &event);
+        lib_test_assert(store.site == site && !store.remaining);
+    }
     x86_core_whp_store_observe(&store, &event);
     lib_test_assert(store.remaining && !x86_core_whp_test_next(&store, map) && x86_core_whp_test_fetches == proven + 2u);
     x86_core_whp_test_completions = 0u;
@@ -1145,6 +1150,7 @@ static void x86_core_whp_test_port_budget(x86_core_base_machine_memory_map *map,
     x86_core_whp_test_completions = 0u;
     x86_core_whp_store_observe(&s, &event);
     lib_test_assert(!x86_core_whp_test_next(&s, map) && !x86_core_whp_test_transfers && x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg32 == 0x201u);
+    if (!real) lib_test_assert(s.steps == limit && s.walks == 1u);
     ram[0x200u + limit] = 0xecu;
     s = (x86_core_whp_store){.bus = &bus};
     x86_core_whp_store_observe(&s, &event);

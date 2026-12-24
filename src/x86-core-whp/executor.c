@@ -286,6 +286,7 @@ lib_status x86_core_base_executor_reset(x86_core_base_executor *executor)
     executor->debug_event = LIB_FALSE;
     lib_memory_set(executor->store.proofs, 0, sizeof(executor->store.proofs));
     lib_memory_set(executor->store.origin, 0, sizeof(executor->store.origin));
+    lib_memory_set(executor->store.recent, 0, sizeof(executor->store.recent));
     executor->store.defer_probe = 0u;
     executor->store.defer_port = 0u;
     lib_memory_set(executor->store.delay, 0, sizeof(executor->store.delay));

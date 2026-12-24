@@ -51,8 +51,8 @@ typedef struct x86_core_whp_store {
     x86_core_whp_proof_pair proofs[64];
     lib_u32 remaining;
     /* Lossy site hints select probes only. Never reuse bytes or mappings. */
-    lib_u8 defer_probe, defer_port, delay[64], tail_delay[64];
-    x86_core_whp_origin origin[64];
+    lib_u8 defer_probe, defer_port, delay[128], recent[64], tail_delay[64];
+    x86_core_whp_origin origin[128];
     lib_u32 tail_ip[64], tail_accumulator[64];
     lib_u8 site;
     lib_bool scalar_port, partial, real_dx;
@@ -74,7 +74,7 @@ typedef struct x86_core_whp_store {
      * pages. Keep proofs bounded and never evict across staged writes. */
     x86_core_whp_translation code_pages[8], pages[16];
     lib_u8 used, code_count;
-    lib_u32 steps;
+    lib_u32 steps, walks;
     lib_uptr writable_page;
     const lib_u8 *first_code;
     WHV_REGISTER_VALUE registers[20];

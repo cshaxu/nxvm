@@ -124,10 +124,18 @@ static lib_bool x86_core_whp_reuse_legacy(x86_core_whp_store *s, const WHV_REGIS
 }
 
 /* WHP decides permissions and addresses. Never set A/D bits speculatively. */
+static lib_bool x86_core_whp_translate(x86_core_whp_store *s, WHV_PARTITION_HANDLE partition, lib_u32 address,
+    WHV_TRANSLATE_GVA_FLAGS access, WHV_GUEST_PHYSICAL_ADDRESS *physical)
+{
+    WHV_TRANSLATE_GVA_RESULT result;
+    ++s->walks;
+    return SUCCEEDED(WHvTranslateGva(partition, 0u, address, access, &result, physical)) &&
+        result.ResultCode == WHvTranslateGvaResultSuccess;
+}
+
 static lib_bool x86_core_whp_prove(x86_core_whp_store *store, x86_core_whp_translation *page, WHV_PARTITION_HANDLE partition,
     x86_core_base_machine_memory_map *map, const WHV_REGISTER_VALUE *root, lib_u32 address, WHV_TRANSLATE_GVA_FLAGS access)
 {
-    WHV_TRANSLATE_GVA_RESULT result;
     WHV_GUEST_PHYSICAL_ADDRESS physical;
     lib_u32 offset = X86_CORE_WHP_PAGE_MASK;
     const lib_u32 base = root[X86_CORE_WHP_CR3].Reg32;
@@ -150,11 +158,9 @@ static lib_bool x86_core_whp_prove(x86_core_whp_store *store, x86_core_whp_trans
     const WHV_TRANSLATE_GVA_FLAGS both = WHvTranslateGvaFlagValidateRead | WHvTranslateGvaFlagValidateWrite;
     if (access != WHvTranslateGvaFlagValidateExecute && (page->table_value & X86_CORE_WHP_PAGE_DIRTY) &&
         (page->directory_value & page->table_value & 2u) &&
-        SUCCEEDED(WHvTranslateGva(partition, 0u, address, both, &result, &physical)) &&
-        result.ResultCode == WHvTranslateGvaResultSuccess) {
+        x86_core_whp_translate(store, partition, address, both, &physical)) {
         page->access = both;
-    } else if (FAILED(WHvTranslateGva(partition, 0u, address, access, &result, &physical)) ||
-        result.ResultCode != WHvTranslateGvaResultSuccess) return LIB_FALSE;
+    } else if (!x86_core_whp_translate(store, partition, address, access, &physical)) return LIB_FALSE;
     if (physical != x86_core_base_cpu_address_physical((lib_u32)page->table_value, address, offset))
         return LIB_FALSE;
     if (replacement) {
@@ -213,6 +219,26 @@ static lib_u8 *x86_core_whp_probe_delay(x86_core_whp_store *s)
     return s->scalar_port || s->real_dx ? &s->delay[s->site] : &s->defer_port;
 }
 
+/* Interleaved polling loops can hash to the same set. Keep both
+ * histories, replacing only the less recently used one on a miss. */
+static lib_u8 x86_core_whp_select_origin(x86_core_whp_store *s, lib_u16 port)
+{
+    const lib_u32 ip = s->instruction;
+    const lib_u32 set = (ip ^ (ip >> 7u) ^ port) & 63u;
+    lib_u8 site = (lib_u8)(2u * set + s->recent[set]);
+    const x86_core_whp_origin *first = &s->origin[site];
+    if (first->ip == ip && first->port == port) return site;
+
+    site ^= 1u;
+    s->recent[set] ^= 1u;
+    x86_core_whp_origin *other = &s->origin[site];
+    if (other->ip != ip || other->port != port) {
+        s->delay[site] = 0u;
+        *other = (x86_core_whp_origin){.ip = ip, .port = port};
+    }
+    return site;
+}
+
 void x86_core_whp_store_observe(x86_core_whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
 {
     const WHV_VP_EXIT_CONTEXT *vp = &event->VpContext;
@@ -248,17 +274,8 @@ void x86_core_whp_store_observe(x86_core_whp_store *store, const WHV_RUN_VP_EXIT
             if (vp->ExecutionState.EferLma) return;
             store->scalar_port = LIB_TRUE;
         }
-        if (store->scalar_port || store->real_dx) {
-            store->site = (lib_u8)((store->instruction ^ (store->instruction >> 7u) ^
-                io->PortNumber) & 63u);
-            /* Only the same instruction and actual DX/immediate port
-             * can reuse a probe delay or a short-pair prediction. */
-            x86_core_whp_origin *origin = &store->origin[store->site];
-            if (origin->ip != store->instruction || origin->port != io->PortNumber) {
-                store->delay[store->site] = 0u;
-                *origin = (x86_core_whp_origin){.ip = store->instruction, .port = io->PortNumber};
-            }
-        }
+        if (store->scalar_port || store->real_dx)
+            store->site = x86_core_whp_select_origin(store, io->PortNumber);
         store->destination = io->PortNumber;
     } else {
         const WHV_MEMORY_ACCESS_CONTEXT *memory = &event->MemoryAccess;
@@ -1193,7 +1210,9 @@ static lib_status x86_core_whp_scalar_transfer(x86_core_whp_store *s, WHV_PARTIT
     /* Give the firmware DX path room to reach REP INSW. Keep the
      * ordinary MMIO bound and the journal size independent of this limit. */
     const lib_u8 limit = s->real ? (s->real_dx ? 64u : 48u) : (s->scalar_port ? 144u : 96u);
-    for (lib_u8 i = 0u; i < limit; ++i) {
+    lib_u8 attempts = 0u;
+    while (attempts < limit) {
+        ++attempts;
         x86_core_whp_operand op = {0};
         if (!x86_core_whp_decode_next(s, partition, map, &op, updates, count)) break;
         if (!op.bytes) continue;
@@ -1216,7 +1235,7 @@ static lib_status x86_core_whp_scalar_transfer(x86_core_whp_store *s, WHV_PARTIT
         } else {
             if (s->real && s->port && !s->after_ins && !s->real_dx) break;
             const lib_bool push = op.action == X86_CORE_WHP_OPERAND_PUSH || op.action == X86_CORE_WHP_OPERAND_CALL;
-            if (op.action == X86_CORE_WHP_OPERAND_LOCK_OR && i) break;
+            if (op.action == X86_CORE_WHP_OPERAND_LOCK_OR && attempts > 1u) break;
             enum x86_core_whp_operand_route route = x86_core_whp_route_memory(s, partition, map, &op, updates, &count, mixed);
             /* PUSH r/m reads the source before decrementing ESP. Both
              * addresses must be plain RAM before the stack can change. */
@@ -1248,11 +1267,12 @@ static lib_status x86_core_whp_scalar_transfer(x86_core_whp_store *s, WHV_PARTIT
         for (lib_u8 j = locked && updates[0].value == after ? 1u : 0u; j < count; ++j)
             if (updates[j].bytes == 4u) lib_memory_copy(updates[j].data, &updates[j].value, 4u);
             else lib_memory_copy(updates[j].data, &updates[j].value, updates[j].bytes);
-        if (s->scalar_port) s->steps += i + 1u;
-        if (s->scalar_port && s->partial && op.action == X86_CORE_WHP_OPERAND_IMMEDIATE_PORT && !count && i < 4u)
+        if (s->scalar_port) s->steps += attempts;
+        if (s->scalar_port && s->partial && op.action == X86_CORE_WHP_OPERAND_IMMEDIATE_PORT && !count && attempts <= 4u)
             *x86_core_whp_probe_delay(s) = X86_CORE_WHP_PAIR_HINT;
         return x86_core_whp_commit_operand(s, partition, devices, owner, &op, destination, completed);
     }
+    if (s->scalar_port) s->steps += attempts;
     return LIB_STATUS_OK;
 }
 
@@ -1275,7 +1295,7 @@ static void x86_core_whp_price_grant(x86_core_whp_store *s, lib_u32 done)
 {
     if (!(s->registers[X86_CORE_WHP_CR4].Reg32 & 0x20u) || *x86_core_whp_probe_delay(s) == X86_CORE_WHP_PAIR_HINT) return;
     x86_core_whp_origin *origin = &s->origin[s->site];
-    const lib_u32 cost = 1u + s->used + s->code_count + s->steps / 64u;
+    const lib_u32 cost = s->walks + s->steps / 64u;
     if (cost <= 2u * done) {
         origin->penalty = 0u;
         return;
@@ -1290,6 +1310,7 @@ lib_status x86_core_whp_store_next(x86_core_whp_store *store, WHV_PARTITION_HAND
 {
     const lib_u32 available = store->remaining;
     store->remaining = 0u;
+    if (available == X86_CORE_WHP_STORE_LIMIT) store->walks = 0u;
     if (available == X86_CORE_WHP_STORE_LIMIT && store->scalar_port && store->partial && *x86_core_whp_probe_delay(store) == X86_CORE_WHP_PAIR_HINT) {
         x86_core_whp_operand op = {0};
         if (!x86_core_whp_short_operand(store, partition, map, &op)) {
@@ -1311,13 +1332,13 @@ lib_status x86_core_whp_store_next(x86_core_whp_store *store, WHV_PARTITION_HAND
         x86_core_whp_price_grant(store, X86_CORE_WHP_STORE_LIMIT - available);
         return LIB_STATUS_OK;
     }
-    const lib_u32 pages = store->code_count + store->used;
+    const lib_u32 walks = store->walks;
     lib_status status = store->kind == X86_CORE_WHP_STORE_SCALAR ?
         x86_core_whp_scalar_transfer(store, partition, map, devices, owner, completed) :
         x86_core_whp_store_transfer(store, map, devices, owner, completed);
-    /* An eight-page PAE tail already costs several native round trips.
+    /* An eight-walk PAE tail already costs several native round trips.
      * Keep shorter walks eligible and relearn after the bounded cooldown. */
-    if (price && *completed && store->code_count + store->used >= pages + 8u) {
+    if (price && *completed && store->walks >= walks + 8u) {
         origin->costly_ip = cursor;
         origin->costly_remaining = (lib_u16)available;
         origin->cooldown = 31u;
