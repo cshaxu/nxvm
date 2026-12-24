@@ -17,21 +17,6 @@ const struct runos_product_identity runos_identity = {
     .build_timestamp = __DATE__ " " __TIME__
 };
 
-static emulator_session_machine_state runos_map_state(void *context,
-    emulator_machine_state state)
-{
-    static const emulator_session_machine_state states[] = {
-        [EMULATOR_MACHINE_STOPPED] = EMULATOR_SESSION_MACHINE_STOPPED,
-        [EMULATOR_MACHINE_STARTING] = EMULATOR_SESSION_MACHINE_INIT,
-        [EMULATOR_MACHINE_RUNNING] = EMULATOR_SESSION_MACHINE_RUNNING,
-        [EMULATOR_MACHINE_PAUSED] = EMULATOR_SESSION_MACHINE_PAUSED,
-        [EMULATOR_MACHINE_ERROR] = EMULATOR_SESSION_MACHINE_ERROR,
-        [EMULATOR_MACHINE_RESET_COMPLETED] = EMULATOR_SESSION_MACHINE_RESET_COMPLETED
-    };
-    (void)context;
-    return states[state];
-}
-
 static lib_status bind_host(void *context, emulator_machine *host)
 {
     runos_engine *engine = context;
@@ -67,8 +52,7 @@ static lib_status interactive(runos_engine *engine, emulator_machine_driver driv
     const emulator_product_definition product = {
         .build_timestamp = runos_identity.build_timestamp,
         .banner = runos_identity.banner,
-        .machine = {.machine = engine, .driver = driver, .bind = bind_host, .destroy = release_host,
-            .map_state = runos_map_state},
+        .machine = {.machine = engine, .driver = driver, .bind = bind_host, .destroy = release_host},
         .context = engine,
         .configure = runos_configure
     };

@@ -1,3 +1,4 @@
+#include "lib/storage/mode_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "config.h"
@@ -46,6 +47,7 @@ static const char *disk_value(char *document, runos_config *config)
     char *sequence = LIB_NULL, *bus = LIB_NULL;
     const char *power = LIB_NULL, *full = LIB_NULL;
     const char *disk = LIB_NULL, *access = LIB_NULL;
+    /* Only whole-line comments are legal. Disk names may contain # and ;. */
     for (char *row = lib_text_token(document, "\r\n"); row; row = lib_text_token(LIB_NULL, "\r\n")) {
         char *line = trim(row);
         if (!*line || *line == ';' || *line == '#') continue;
@@ -81,8 +83,8 @@ static const char *disk_value(char *document, runos_config *config)
     else if (power && lib_text_compare(power, "on")) return LIB_NULL;
     if (full && !lib_text_compare(full, "1")) config->initial_full_screen = LIB_TRUE;
     else if (full && lib_text_compare(full, "0")) return LIB_NULL;
-    if (access && !lib_text_compare(access, "overlay")) config->mode = LIB_STORAGE_MEDIUM_OVERLAY;
-    else if (access && lib_text_compare(access, "direct")) return LIB_NULL;
+    if (access && (!lib_storage_mode_parse(access, LIB_FALSE, &config->mode) ||
+        config->mode == LIB_STORAGE_MEDIUM_READONLY)) return LIB_NULL;
     return disk;
 }
 

@@ -10,7 +10,7 @@ const source = path.resolve(process.argv[2])
 const dir = require('../../../../tools/shared/workspace.js').fixture('lease')
 const exe = path.join(dir, 'runos.exe')
 const ini = path.join(dir, 'runos.ini')
-const disk = fixture('test disk.vhd')
+const disk = fixture('test disk#1;2.vhd')
 const payload = Buffer.alloc(100800 * 512)
 const options = { windowsHide: true, timeout: 10000 }
 function reject(pattern) {
@@ -29,6 +29,9 @@ async function exercise() {
     reject(/runos.ini/)
     fs.writeFileSync(ini, '\ufeff[machine]\nscsi_controller=pcscsi\n[media]\r\nfixed_disk0 = ' + path.relative(dir, disk) + '\r\n')
     const legacyIni = fs.readFileSync(ini)
+    fs.appendFileSync(ini, 'fixed_disk0_mode=readonly\n')
+    reject(/runos.ini/)
+    fs.writeFileSync(ini, legacyIni)
     fs.appendFileSync(ini, 'fixed_disk0_mode=overaly\n')
     reject(/runos.ini/)
     for (const value of ['usb,cdrom,usb,hdd', 'cdrom,hdd', 'usb,cdrom,fdd,hd']) {
