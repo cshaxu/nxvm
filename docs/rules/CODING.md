@@ -74,6 +74,31 @@ inapplicable check with the actual change surface. Missing applicable
 evidence or an unresolved violation blocks acceptance. Recheck the
 affected paths after corrections. Milestone qualification remains required.
 
+## Local owner names
+
+For local CPU and NXVM packages and Apps, start file-scope names with
+the full package directory converted to underscores. Follow with the
+subcomponent path and role. Place test immediately after the package
+for test declarations. Include private helpers, types, tags and data.
+Use uppercase for macros and enumerators. Keep main. Record required
+entry points, external contracts and test substitutes by exact file,
+kind and spelling. Do not rename a binding independently of its provider.
+
+Mirror production owners in unit paths without an extra unit directory.
+Keep App scenarios under their App integration root. Use the full directory
+name for a root target, then hyphenated subpaths. Use package-test-path
+for smoke targets and package.path for package CTest names, retaining
+relative slashes and underscores in the latter. Prefix App test targets
+with app-name-test-. Preserve selector coverage when migrating App IDs.
+
+The repository header gate checks local declaration prefixes in the same
+pass. The pending counts and digests in test/tools/ownership.json record
+unresolved file, kind and name multisets per source or test root. Reduce
+them only with reviewed migrations. Remove empty entries. Never refresh
+them to accept new violations. Review deeper paths and macro expansion
+with the owner, compiler and configured graph. Upstream pairs retain
+their own gates. Apply the local rules in the T613 migration order.
+
 ## Component header contracts
 
 Use `_interface.h` for every project header consumed across owners, in

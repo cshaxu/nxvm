@@ -1,0 +1,164 @@
+{
+  "bindings": [
+    "test/app-mynes/diagnostic/performance_process.c function wmain",
+    "test/app-myob300/integration/desktop_native.c function wmain",
+    "test/app-mypc110/integration/product_composition_smoke.c function __real_lib_audio_pcm_stream_create",
+    "test/app-mypc110/integration/product_composition_smoke.c function __real_lib_audio_pcm_stream_enqueue",
+    "test/app-mypc110/integration/product_composition_smoke.c function __wrap_lib_audio_pcm_stream_create",
+    "test/app-mypc110/integration/product_composition_smoke.c function __wrap_lib_audio_pcm_stream_enqueue",
+    "test/app-myraidenii/unit/core/release_smoke.c function __real_x86_core_machine_destroy",
+    "test/app-myraidenii/unit/core/release_smoke.c function __real_x86_core_machine_reset",
+    "test/app-myraidenii/unit/core/release_smoke.c function __wrap_x86_core_machine_destroy",
+    "test/app-myraidenii/unit/core/release_smoke.c function __wrap_x86_core_machine_reset",
+    "test/app-nxvm/diagnostic/linear/hardware.c function __real_WHvMapGpaRange",
+    "test/app-nxvm/diagnostic/linear/hardware.c function __real_WHvRunVirtualProcessor",
+    "test/app-nxvm/diagnostic/linear/hardware.c function __wrap_WHvMapGpaRange",
+    "test/app-nxvm/diagnostic/linear/hardware.c function __wrap_WHvRunVirtualProcessor",
+    "test/app-nxvm/diagnostic/product/private_desktop.c function wmain",
+    "test/app-runos/integration/machine/bar.c function __real_WHvRunVirtualProcessor",
+    "test/app-runos/integration/machine/bar.c function __real_WHvUnmapGpaRange",
+    "test/app-runos/integration/machine/bar.c function __wrap_WHvRunVirtualProcessor",
+    "test/app-runos/integration/machine/bar.c function __wrap_WHvUnmapGpaRange",
+    "test/app-runos/integration/machine/cleanup.c function __real_WHvCreateVirtualProcessor",
+    "test/app-runos/integration/machine/cleanup.c function __real_WHvDeletePartition",
+    "test/app-runos/integration/machine/cleanup.c function __wrap_WHvCreateVirtualProcessor",
+    "test/app-runos/integration/machine/cleanup.c function __wrap_WHvDeletePartition",
+    "test/app-runos/integration/product/native.c function wmain",
+    "test/app-runos/integration/storage/mount.c function wmain",
+    "test/app-runos/storage/vhd.c function __real_fclose",
+    "test/app-runos/storage/vhd.c function __real_fflush",
+    "test/app-runos/storage/vhd.c function __real_fwrite",
+    "test/app-runos/storage/vhd.c function __wrap_fclose",
+    "test/app-runos/storage/vhd.c function __wrap_fflush",
+    "test/app-runos/storage/vhd.c function __wrap_fwrite",
+    "test/x86-core-whp/integration/cleanup_smoke.c function __real_x86_core_executor_capture_state",
+    "test/x86-core-whp/integration/cleanup_smoke.c function __real_x86_core_executor_create",
+    "test/x86-core-whp/integration/cleanup_smoke.c function __real_x86_core_executor_destroy",
+    "test/x86-core-whp/integration/cleanup_smoke.c function __wrap_x86_core_executor_capture_state",
+    "test/x86-core-whp/integration/cleanup_smoke.c function __wrap_x86_core_executor_create",
+    "test/x86-core-whp/integration/cleanup_smoke.c function __wrap_x86_core_executor_destroy",
+    "test/x86-core-whp/integration/deadline_smoke.c function __real_WHvDeleteVirtualProcessor",
+    "test/x86-core-whp/integration/deadline_smoke.c function __real_WHvRunVirtualProcessor",
+    "test/x86-core-whp/integration/deadline_smoke.c function __wrap_WHvCancelRunVirtualProcessor",
+    "test/x86-core-whp/integration/deadline_smoke.c function __wrap_WHvDeleteVirtualProcessor",
+    "test/x86-core-whp/integration/deadline_smoke.c function __wrap_WHvRunVirtualProcessor",
+    "test/x86-core-whp/integration/mapping_smoke.c function __real_WHvMapGpaRange",
+    "test/x86-core-whp/integration/mapping_smoke.c function __real_WHvUnmapGpaRange",
+    "test/x86-core-whp/integration/mapping_smoke.c function __wrap_WHvMapGpaRange",
+    "test/x86-core-whp/integration/mapping_smoke.c function __wrap_WHvUnmapGpaRange",
+    "test/x86-core-whp/integration/poll_smoke.c function __wrap_whp_run_scheduled",
+    "test/x86-core-whp/store_smoke.c function __wrap_WHvGetVirtualProcessorRegisters",
+    "test/x86-core-whp/store_smoke.c function __wrap_WHvSetVirtualProcessorRegisters",
+    "test/x86-core-whp/store_smoke.c function __wrap_WHvTranslateGva"
+  ],
+  "pending": {
+    "src/app-my5160": [
+      29,
+      "d418f143705bb191e10ac5ebb0532498be7c76e96f2242a87e2f3f368ecdc1ef"
+    ],
+    "src/app-my5170": [
+      20,
+      "1f8a9197f3a9bc752ade5e0f5bb4015b27dbf932223fc2068d28496c833892bd"
+    ],
+    "src/app-mynes": [
+      547,
+      "312e4ff988116b0a8d0e0c88ea4dfd49495b1ab6391b0983f6e6b8d2e915a403"
+    ],
+    "src/app-myob300": [
+      227,
+      "bb1ebbce8e1d0a45ff98866687c818904997807ae03e4db629dedb89d1c1a38e"
+    ],
+    "src/app-mypc110": [
+      355,
+      "0ed7b7278ea2321bd2a3ce67f2ea432948e8a3b0c7242147e6daf2232fe10ff2"
+    ],
+    "src/app-myraidenii": [
+      629,
+      "0b84ea45005550e991f9c0a4c1d4389d3144f5a7aef62e0b96a749b8ded819af"
+    ],
+    "src/app-nxvm": [
+      36,
+      "2e33f950c2f09e9c40b79c5426f59473f906018839880883f36e9481f84028cf"
+    ],
+    "src/app-runos": [
+      595,
+      "c6a949c96d292c9b7d4a1f342b3b389bd3aa520fdc6da2e0d727d752d3856ecb"
+    ],
+    "src/nxvm-hardware": [
+      2871,
+      "2f91b03ad8f6eea2c1b2c56377ade4c27bf0df7d53834d1509f749b224f1a1a8"
+    ],
+    "src/nxvm-machine": [
+      10,
+      "83ac31255aa49a102dd2846644db47cb45593d8829243bdad3b40b896d65934f"
+    ],
+    "src/x86-core-base": [
+      650,
+      "c509ad898bfe7ebb4898dec530e98a9691a516a8557e00bc6b69dd8ebb7004ec"
+    ],
+    "src/x86-core-soft": [
+      1475,
+      "0e7c15163614a76290cf402c0fb5104da7bb49c8867880e622c11a362773597c"
+    ],
+    "src/x86-core-whp": [
+      272,
+      "8065dfe5d2592303ba80617d1a85baae98e457f215a09c0e7ad58197a452bf7f"
+    ],
+    "test/app-my5160": [
+      8,
+      "31753d5f374e8a571940b57079d40ca943d7f5855f573665ac9a362d50d75650"
+    ],
+    "test/app-my5170": [
+      16,
+      "0c1d34ab3bc940705b913f4b8d116e84ef82e4558657d840ddc4909a9a0cd47e"
+    ],
+    "test/app-mynes": [
+      283,
+      "350c9c74440f277abe1c09fc58779721bf27d0def0943e796be2158da0beaff4"
+    ],
+    "test/app-myob300": [
+      45,
+      "d7f66002c389d0cb6fc571daa4a063e1211888b5b365460f24f2d6a8d9ca7070"
+    ],
+    "test/app-mypc110": [
+      110,
+      "570ed0ff67f08c3685388e1e5bc642f32fb0d2f5526073c03f85a8f4228bcdbd"
+    ],
+    "test/app-myraidenii": [
+      283,
+      "fbc027b8e5c2846c0f8c2eb96bda020d9c0df83932ea6a9fbf65988771924df2"
+    ],
+    "test/app-nxvm": [
+      339,
+      "dcdfcff06dfbcc0f8ca8d611d8e4068b417fcab4d101171c036d4d2211f420df"
+    ],
+    "test/app-runos": [
+      157,
+      "8a9a568acfb1a50994ea478ed2e32568b298f8d0267b7a04e8898ef2baf521fa"
+    ],
+    "test/nxvm-hardware": [
+      2417,
+      "69500c6905a7f71a2e4e661d5a7354222d9280df6a94adeb952f3ff7b9119c51"
+    ],
+    "test/nxvm-machine": [
+      263,
+      "713c3663bb1940d2063c7d87c6cb769075347fe363fcea3d13bbbf23b9ff1f3a"
+    ],
+    "test/nxvm-product": [
+      113,
+      "d26b60636d73f272421987053356bcf52bc133612dee09762de42d7e8065882d"
+    ],
+    "test/x86-core-base": [
+      68,
+      "376e1e9a53b1152b534293467b1c54b379d1cc3188f440812350f2130074a03b"
+    ],
+    "test/x86-core-soft": [
+      3142,
+      "19db764130480ce8d3d3188d44c80de454562453a88610697e5f66fab0733451"
+    ],
+    "test/x86-core-whp": [
+      231,
+      "524ab7cb8804920dd2e9a4d452da88cc13d9c4819956f7e87c97f956bc979c10"
+    ]
+  }
+}

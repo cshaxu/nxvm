@@ -1,0 +1,107 @@
+// Scan file scope in the existing repository pass. C preprocessing and
+// link checks remain responsible for generated declarations and exact ABI.
+'use strict';
+
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+
+function declarations(source, emit) {
+    const text = source.replace(/\\\r?\n/g, ' ')
+        .replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ')
+        .replace(/^\s*#\s*(\w+)(.*)$/gm, (_, directive, rest) => {
+            if (directive === 'define') emit('macro', rest.trim().split(/\W/)[0]);
+            return '';
+        }).replace(/__attribute__\s*\(\((?:[^()]|\([^()]*\))*\)\)/g, ' ');
+    let depth = 0, head = '', enumeration = false, item = '';
+    for (const token of text.split(/([{};])/)) {
+        if (token === '{') {
+            if (depth++ > 0) continue;
+            const tag = head.match(/\b(struct|union|enum)\s*(\w+)?\s*$/);
+            if (tag) {
+                if (tag[2]) emit('tag', tag[2]);
+                enumeration = tag[1] === 'enum';
+            } else if (!head.includes('=')) {
+                declaration(head, emit);
+                head = '';
+            }
+        } else if (token === '}') {
+            if (--depth === 0 && enumeration) {
+                for (const match of item.matchAll(/(?:^|,)\s*([A-Za-z_]\w*)/g)) emit('enum', match[1]);
+                item = '';
+                enumeration = false;
+            }
+        } else if (depth) {
+            if (enumeration) item += token;
+        } else if (token === ';') {
+            declaration(head, emit);
+            head = '';
+        } else head += token;
+    }
+}
+
+function declaration(head, emit) {
+    const left = head.split('=')[0].trim();
+    const type = /\btypedef\b/.test(left);
+    const pointer = left.match(/\(\s*\*\s*(\w+)\s*\)/);
+    const fn = left.match(/^([\w\s*]+?\s|\w[\w\s]*\*)\s*(\w+)\s*\(/);
+    const name = fn?.[2] || pointer?.[1] || left.match(/[\s*](\w+)\s*(?:\[[^\]]*\]\s*)*$/)?.[1];
+    if (name && !/^(struct|enum|union)\s+\w+$/.test(left))
+        emit(type ? 'type' : fn ? 'function' : 'object', name);
+}
+
+function violations(file, source, bindings) {
+    const [root, owner] = file.split('/');
+    const prefix = owner.replaceAll('-', '_') + (root === 'test' ? '_test_' : '_');
+    const rows = [];
+    declarations(source, (kind, name) => {
+        if (kind === 'function' && name === 'main') return;
+        const key = [file, kind, name].join(' ');
+        if (bindings.delete(key)) return;
+        const expected = ['macro', 'enum'].includes(kind) ? prefix.toUpperCase() : prefix;
+        if (!name.startsWith(expected)) rows.push(key);
+    });
+    return rows;
+}
+
+function fingerprint(rows) {
+    return createHash('sha256').update(rows.sort().join('\n')).digest('hex');
+}
+
+function audit() {
+    const baseline = require('./ownership.json');
+    const bindings = new Set(baseline.bindings);
+    const debt = new Map();
+    return {
+        check(file, source) {
+            const [root, owner] = file.split('/');
+            if (!/^(src|test)\/(?:app-|nxvm-|x86-core-)[^/]+\/.*\.[ch]$/.test(file)) return;
+            const key = root + '/' + owner;
+            if (!debt.has(key)) debt.set(key, []);
+            debt.get(key).push(...violations(file, source, bindings));
+        },
+        finish() {
+            assert.equal(bindings.size, 0, 'Unused binding: ' + [...bindings].join(', '));
+            const actual = {};
+            for (const [key, rows] of [...debt].sort()) {
+                if (rows.length) actual[key] = [rows.length, fingerprint(rows)];
+            }
+            for (const [key, rows] of debt) {
+                if (actual[key]?.[1] !== baseline.pending[key]?.[1])
+                    console.error(key, 'review ownership changes', rows.slice(0, 5));
+            }
+            assert.deepEqual(actual, baseline.pending, 'Unreviewed local declarations');
+        }
+    };
+}
+
+const probe = 'test/app-demo/demo.c';
+const sample = 'static int old(void) { int local = 1; return local; }';
+assert.deepEqual(violations(probe, sample, new Set()), [probe + ' function old']);
+assert.deepEqual(violations(probe, sample.replace('old', 'app_demo_test_check'), new Set()), []);
+assert.deepEqual(violations(probe, sample, new Set([probe + ' function old'])), []);
+assert.equal(violations(probe, sample, new Set([probe + ' object old'])).length, 1);
+assert.equal(violations(probe, sample, new Set(['src/app-demo/demo.c function old'])).length, 1);
+assert.equal(violations(probe, '#define BAD 1\ntypedef enum bad { FIRST, NEXT } old_t;\nextern int x;', new Set()).length, 6);
+assert.equal(violations(probe, 'int app_demo_bad(void);', new Set()).length, 1);
+assert.equal(violations(probe, '/* int bad(void); */ int main(void) {}', new Set()).length, 0);
+module.exports = { audit, violations, fingerprint };

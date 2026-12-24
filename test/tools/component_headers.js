@@ -133,6 +133,7 @@ function check(files, file, source) {
     }
 }
 
+const ownership = require('./ownership.js').audit();
 const files = new Set(execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
     { encoding: 'utf8', maxBuffer: 16000000 }).split('\0').filter(file => /\.(c|h|c\.in)$/.test(file) && fs.existsSync(file)));
 assert(files.has('src/x86-core-base/machine/runtime_interface.h'));
@@ -143,13 +144,16 @@ for (const file of files) {
         continue;
     }
     try {
-        check(files, file, fs.readFileSync(file, 'utf8'));
+        const source = fs.readFileSync(file, 'utf8');
+        ownership.check(file, source);
+        check(files, file, source);
     } catch (error) {
         console.error(file, error.message);
         process.exitCode = 1;
     }
 }
 
+ownership.finish();
 assert.throws(() => verify('src/nxvm-machine/runtime/fake.c',
     'src/x86-core-base/machine/runtime_interface.h'), /outside backend/);
 assert.throws(() => verify('src/x86-core-soft/machine/machine.h',
