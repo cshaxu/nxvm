@@ -106,9 +106,9 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 | Non-goals | No class A edits, CPU changes, hardware split, sibling writes, RunOS changes or Linux products. |
 | Reference Baseline | origin/master 8842d231f3, SoftPC 2aba1cd4. |
 | Candidate Proposal | [Class B](../proposals/m5-class-b.md) and [record](../history/M5-T613-class-b.md). |
-| Files And ABI Surface | Shared x86-debug, ibmpc-product, app-utils src/test, pins and required x86-nxvm consumers. In-process C interfaces only. |
+| Files And ABI Surface | Shared owns B src/test, x86-nxvm adapters and selection. NXVM owns five PC link inputs and pins. MyNES and MyRaidenII own their INI consumers and fixtures. In-process C interfaces only. |
 | Applicable Rules | [Guide](../README.md), execution, architecture, coding, documentation and UI. Keep private headers private, manifests exact, targets optional and A unchanged. |
-| Verification | Windows component positives and negatives, consumer builds and tests, documentation, diff and remote tree checks. Large acceptance under active RunOS boundary before final integration. |
+| Verification | Windows x86 and x64 component positives and negatives, five PC, MyNES and MyRaidenII consumer builds and units, documentation, diff and remote tree checks. Large acceptance under active RunOS boundary before final integration. |
 | Expected Markers | No duplicate parser or linear algorithms. Exact fault prefix, section errors and drive A help. No frozen A drift. |
 | Asset Needs | Existing tracked configuration and isolated Windows outputs. No new media. |
 | Reporting Requirements | Record changed contracts, test results, omissions, drift from upstream and branch HEAD. |
