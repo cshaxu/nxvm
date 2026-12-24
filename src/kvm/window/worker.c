@@ -15,8 +15,8 @@ static lib_bool kvm_window_deliver_normalized(void *opaque,
     if (context->mode.frozen != LIB_FALSE &&
         (event->type == KVM_EVENT_KEY ||
          event->type == KVM_EVENT_MOUSE)) return LIB_TRUE;
-    return context->component->base.input_sink(
-        context->component->base.input_context, event);
+    return context->component->base.delivery.input_sink(
+        context->component->base.delivery.input_context, event);
 }
 
 lib_bool kvm_window_emit_normalized(void *opaque, const kvm_input_event *event)
@@ -27,8 +27,9 @@ lib_bool kvm_window_emit_normalized(void *opaque, const kvm_input_event *event)
         kvm_window_deliver_normalized, context, context->mode.frozen == LIB_FALSE);
 }
 
-base_keyboard_result kvm_window_key(kvm_window_state *state, const base_keyboard_record *record)
+base_keyboard_result kvm_window_key(void *opaque, const base_keyboard_record *record)
 {
+    kvm_window_state *state = opaque;
     return kvm_keyboard_submit_record(&state->keyboard_normalizer,
         record, kvm_window_emit_normalized, state);
 }
@@ -42,28 +43,22 @@ void kvm_window_initialize(kvm_window_state *state, kvm_window *component)
 
 static lib_bool kvm_window_start_cursor(kvm_window_state *state)
 {
-    return state->mode.frozen || kvm_window_platform_timer(state, KVM_WINDOW_CURSOR_BLINK_INTERVAL_MS);
+    return state->mode.frozen || lib_window_timer(state->window, KVM_WINDOW_CURSOR_BLINK_INTERVAL_MS);
 }
 
-lib_status kvm_window_worker_prepare(kvm_window_state *state)
+lib_status kvm_window_worker_prepare(void *opaque, lib_bool *out_activate)
 {
-    if (!kvm_window_platform_title(state, state->component->initial_title) ||
+    kvm_window_state *state = opaque;
+    *out_activate = !state->mode.frozen;
+    if (!lib_window_title(state->window, state->component->initial_title) ||
         !kvm_window_start_cursor(state)) return LIB_STATUS_IO_ERROR;
     return kvm_component_mailboxes_select_notify(&state->component->base.mailboxes,
-        kvm_window_platform_notify, state);
-}
-
-lib_status kvm_window_worker_finish(kvm_window_state *state)
-{
-    kvm_window_drop_capture(state);
-    lib_status cleanup = kvm_window_platform_destroy(state);
-    kvm_component_retire(&state->component->base, cleanup);
-    return cleanup;
+        lib_window_notify, state->window);
 }
 
 static void kvm_window_capture(kvm_window_state *state)
 {
-    lib_status status = kvm_window_platform_capture(state);
+    lib_status status = lib_window_capture(state->window);
     /* The desktop may decline focus or capture. */
     if (status != LIB_STATUS_OK && status != LIB_STATUS_INVALID_STATE)
         kvm_component_fail(&state->component->base, status);
@@ -97,7 +92,7 @@ void kvm_window_report_viewport(kvm_window_state *context)
     kvm_window *window = context->component;
     kvm_window_viewport current;
     if (context->mode.frozen || kvm_window_constrains_sizing(context) ||
-        !kvm_window_platform_viewport(context, &current)) return;
+        !lib_window_viewport(context->window, &current.width, &current.height, &current.dpi)) return;
     kvm_window_viewport *last = &window->viewport;
     /* Only this thread writes the snapshot. The reader clears pending. */
     if (last->width == current.width && last->height == current.height && last->dpi == current.dpi) return;
@@ -120,17 +115,17 @@ static lib_bool kvm_window_set_frozen_state(kvm_window_state *context, lib_bool 
         kvm_window_drop_capture(context);
         if (!kvm_window_reset_input(context)) return LIB_FALSE;
     } else {
-        if (!kvm_window_platform_focus(context)) return LIB_FALSE;
+        if (!lib_window_focus(context->window)) return LIB_FALSE;
         kvm_window_reset_blink(context);
     }
     context->mode.frozen = frozen;
     if (frozen) kvm_window_withdraw_viewport(context->component);
     else kvm_window_report_viewport(context);
-    if (!kvm_window_platform_timer(context, frozen ? 0u : KVM_WINDOW_CURSOR_BLINK_INTERVAL_MS)) {
+    if (!lib_window_timer(context->window, frozen ? 0u : KVM_WINDOW_CURSOR_BLINK_INTERVAL_MS)) {
         kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
         return LIB_FALSE;
     }
-    return kvm_window_platform_damage(context, LIB_NULL);
+    return lib_window_damage(context->window, LIB_NULL);
 }
 
 static lib_status kvm_window_set_fullscreen_state(kvm_window_state *state, lib_bool fullscreen)
@@ -139,7 +134,7 @@ static lib_status kvm_window_set_fullscreen_state(kvm_window_state *state, lib_b
     /* Native placement sends synchronous size messages. Both transitions
      * need adaptive layout until the windowed placement has settled. */
     state->mode.fullscreen = LIB_TRUE;
-    if (!kvm_window_platform_set_fullscreen(state, fullscreen)) {
+    if (!lib_window_set_fullscreen(state->window, fullscreen)) {
         state->mode.fullscreen = !fullscreen;
         return LIB_STATUS_IO_ERROR;
     }
@@ -159,7 +154,7 @@ lib_bool kvm_window_consume_mailboxes(kvm_window_state *context)
         const kvm_window_mode before = context->mode;
         switch (control.kind) {
         case KVM_WINDOW_CONTROL_SET_TITLE:
-            if (!kvm_window_platform_title(context, (char *)control.payload))
+            if (!lib_window_title(context->window, (char *)control.payload))
                 status = LIB_STATUS_IO_ERROR;
             break;
         case KVM_WINDOW_CONTROL_SET_FROZEN:
@@ -240,23 +235,30 @@ static void kvm_window_reset_mouse(kvm_window_state *context)
     if (kvm_window_running(context)) kvm_window_emit_mouse(context, 0, 0, 0, 0, LIB_FALSE);
 }
 
+static void kvm_window_release_capture(kvm_window_state *state)
+{
+    if (lib_window_release(state->window) != LIB_STATUS_OK)
+        kvm_component_fail(&state->component->base, LIB_STATUS_IO_ERROR);
+}
+
 void kvm_window_drop_capture(kvm_window_state *state)
 {
     kvm_window_reset_mouse(state);
-    kvm_window_platform_release(state);
+    kvm_window_release_capture(state);
 }
 
 void kvm_window_lose_focus(kvm_window_state *state)
 {
     kvm_window_reset_mouse(state);
     if (!kvm_window_keep_capture_on_unfocus(state->component, state->mode))
-        kvm_window_platform_release(state);
+        kvm_window_release_capture(state);
     (void)kvm_window_reset_input(state);
 }
 
-void kvm_window_button(kvm_window_state *context, lib_bool captured,
+void kvm_window_button(void *opaque, lib_bool captured,
     lib_u32 button, lib_bool pressed, lib_bool double_click)
 {
+    kvm_window_state *context = opaque;
     if (!kvm_window_accepts_content(context)) return;
     /* The first click captures the host mouse. Only release a guest-visible press. */
     if (!captured) {
@@ -270,8 +272,9 @@ void kvm_window_button(kvm_window_state *context, lib_bool captured,
     kvm_window_emit_mouse(context, 0, 0, 0, 0, double_click);
 }
 
-void kvm_window_wheel(kvm_window_state *state, lib_bool captured, lib_i32 x, lib_i32 y)
+void kvm_window_wheel(void *opaque, lib_bool captured, lib_i32 x, lib_i32 y)
 {
+    kvm_window_state *state = opaque;
     if (!captured || !kvm_window_accepts_content(state)) return;
     kvm_window_flush_mouse(state);
     kvm_window_emit_mouse(state, 0, 0, x, y, LIB_FALSE);
@@ -289,7 +292,7 @@ lib_bool kvm_window_cursor_visible(const kvm_window_state *context)
 void kvm_window_reset_blink(kvm_window_state *state)
 {
     state->cursor_blink_visible = LIB_TRUE;
-    state->cursor_blink_due = kvm_window_platform_ticks() + KVM_WINDOW_CURSOR_BLINK_INTERVAL_MS;
+    state->cursor_blink_due = lib_window_ticks() + KVM_WINDOW_CURSOR_BLINK_INTERVAL_MS;
 }
 
 lib_bool kvm_window_tick_cursor(kvm_window_state *context, lib_u32 now)
@@ -313,7 +316,7 @@ lib_bool kvm_window_tick_cursor(kvm_window_state *context, lib_u32 now)
 
 void kvm_window_consume_frame(kvm_window_state *context)
 {
-    kvm_window_rect old_cursor = {0}, new_cursor = {0};
+    lib_window_rect old_cursor = {0}, new_cursor = {0};
     const kvm_cursor_mode old_mode = context->frame == LIB_NULL || context->frame->graphics ?
         KVM_CURSOR_DISABLED : context->frame->text->cursor_mode;
     lib_bool old_visible = kvm_window_cursor_visible(context) &&
@@ -344,8 +347,8 @@ void kvm_window_consume_frame(kvm_window_state *context)
          previous->text->font_height != incoming->text->font_height ||
          lib_memory_compare(previous->text->cursor, incoming->text->cursor,
              sizeof(previous->text->cursor)) != 0))) {
-        if (old_visible && !kvm_window_platform_damage(context, &old_cursor)) goto failed;
-        if (new_visible && !kvm_window_platform_damage(context, &new_cursor)) goto failed;
+        if (old_visible && !lib_window_damage(context->window, &old_cursor)) goto failed;
+        if (new_visible && !lib_window_damage(context->window, &new_cursor)) goto failed;
     }
     kvm_component_mailboxes_finish_frame(&context->component->base.mailboxes, LIB_TRUE);
     return;

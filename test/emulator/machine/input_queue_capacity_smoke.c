@@ -10,7 +10,7 @@ int main(void)
     emulator_machine_input_queue_admit(input, LIB_TRUE);
     key.type = KVM_EVENT_KEY;
     for (i = 0; i < 255u; ++i) {
-        key.source_identity = i;
+        key.origin = (kvm_input_origin){ i + 1u, KVM_INPUT_WINDOW };
         lib_test_assert(emulator_machine_input_queue_push(input, &key) == LIB_STATUS_OK);
     }
     lib_test_assert(emulator_machine_input_queue_push(input, &key) == LIB_STATUS_LIMIT_EXCEEDED);
@@ -18,12 +18,13 @@ int main(void)
     lib_test_assert(emulator_machine_input_queue_push(input, &key) == LIB_STATUS_INVALID_STATE);
     for (i = 0; i < 255u; ++i) {
         lib_test_assert(emulator_machine_input_queue_pop(input, &copied));
-        lib_test_assert(copied.source_identity == i);
+        lib_test_assert(copied.origin.identity == i + 1u && copied.origin.source == KVM_INPUT_WINDOW);
     }
     lib_test_assert(!emulator_machine_input_queue_pending(input));
     emulator_machine_input_queue_admit(input, LIB_TRUE);
     lib_test_assert(emulator_machine_input_queue_push(input, &key) == LIB_STATUS_OK);
     emulator_machine_input_queue_clear(input);
+    lib_test_assert(emulator_machine_input_queue_push(input, &key) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(!emulator_machine_input_queue_pop(input, &copied));
     emulator_machine_input_queue_dispose(input);
 

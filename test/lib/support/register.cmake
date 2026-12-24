@@ -1,5 +1,6 @@
+set(lib_test_desktop ${WIN32})
 include_guard(GLOBAL)
-include("${CMAKE_CURRENT_LIST_DIR}/../../../src/lib/verify_diagnostic.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../../src/lib/verify_system_links.cmake")
 
 function(shared_test_assertions target)
     if(MSVC)
@@ -9,10 +10,31 @@ function(shared_test_assertions target)
     endif()
 endfunction()
 
+include("${CMAKE_CURRENT_LIST_DIR}/../window/support.cmake")
+
+function(lib_test_sources target)
+    foreach(file IN LISTS ARGN)
+        target_sources(${target} PRIVATE "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../${file}")
+    endforeach()
+endfunction()
+
+function(lib_test_guard target)
+    if(WIN32)
+        lib_test_sources(${target} types/win32/guard.c)
+    else()
+        lib_test_sources(${target} types/linux/guard.c)
+    endif()
+endfunction()
+
+function(lib_test_file_probe target)
+    lib_test_sources(${target} storage/win32/file_probe.c)
+endfunction()
+
 # The display probe embeds Broker internals. Only its driver uses the object.
 function(lib_test_broker_display)
     add_library(lib-test-broker-display OBJECT
-        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../console-broker/win32/display.c")
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../console-broker/display.c"
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../console/win32/display.c")
     shared_test_assertions(lib-test-broker-display)
     target_link_libraries(lib-test-broker-display PRIVATE console-broker)
 endfunction()
@@ -77,8 +99,9 @@ function(shared_verify_test_registration corpus)
         if(COMMAND ${corpus}_check_unit_links)
             cmake_language(CALL ${corpus}_check_unit_links "${target}")
         endif()
-        foreach(property IN ITEMS LINK_LIBRARIES INTERFACE_LINK_LIBRARIES)
+        foreach(property IN ITEMS LINK_LIBRARIES INTERFACE_LINK_LIBRARIES LINK_OPTIONS INTERFACE_LINK_OPTIONS)
             get_property(links TARGET "${target}" PROPERTY "${property}")
+            reject_native_links("${target}" "${links}")
             shared_check_test_links("${corpus}" "${links}")
         endforeach()
     endforeach()

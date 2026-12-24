@@ -26,9 +26,7 @@ lib_status emulator_machine_input_queue_push(emulator_machine_input_queue *queue
 lib_bool emulator_machine_input_queue_pop(emulator_machine_input_queue *queue,
     kvm_input_event *event);
 lib_bool emulator_machine_input_queue_pending(emulator_machine_input_queue *queue);
-/* A new cold VM run has no guest-input history.  This atomically discards
-   records accepted for an earlier run; it does not affect the host monitor
-   or its independent control queue. */
+/* Close admission and discard the previous run in one critical section. */
 void emulator_machine_input_queue_clear(emulator_machine_input_queue *queue);
 
 #endif

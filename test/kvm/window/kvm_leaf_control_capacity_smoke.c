@@ -57,19 +57,21 @@ int main(void)
     /* Each leaf embeds a complete copied-frame mailbox; keep these out of the
        small default Windows test-thread stack. */
     static kvm_window window;
-    kvm_component_options options = { 0 };
+    kvm_component_options options = {0};
+    kvm_component_delivery callbacks = { 0 };
     leaf_probe window_probe = { 0 };
     lib_u32 index;
 
-    options.input_sink = leaf_input;
-    options.failure_sink = leaf_failure;
+    callbacks.input_sink = leaf_input;
+    callbacks.failure_sink = leaf_failure;
     check_capture_transitions();
     lib_test_assert(kvm_window_set_title(LIB_NULL, "title") == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_window_set_frozen(LIB_NULL, LIB_TRUE) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_window_set_fullscreen(LIB_NULL, LIB_TRUE) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_window_release_mouse(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    options.failure_context = &window_probe;
-    lib_test_assert(kvm_component_initialize(&window.base, &options, leaf_stop, leaf_dispose) == LIB_STATUS_OK);
+    callbacks.failure_context = &window_probe;
+    lib_test_assert(kvm_component_initialize(&window.base, &options, &callbacks,
+        KVM_INPUT_WINDOW, leaf_stop, leaf_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     {
@@ -93,7 +95,7 @@ int main(void)
         kvm_window_options invalid_options={0};
         invalid_options.component=options;
         kvm_window *invalid_window=&window;
-        lib_test_assert(kvm_window_create(&invalid_options, "\xc0\xaf", LIB_FALSE,
+        lib_test_assert(kvm_window_create(&invalid_options, &callbacks, "\xc0\xaf", LIB_FALSE,
             &invalid_window)==LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(invalid_window==LIB_NULL && window_probe.failures==0u);
     }

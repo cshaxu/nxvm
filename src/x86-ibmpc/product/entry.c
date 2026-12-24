@@ -18,6 +18,21 @@ typedef struct x86_ibmpc_product_run_context {
     char graphics_status[EMULATOR_SESSION_TEXT_CAPACITY];
 } x86_ibmpc_product_run_context;
 
+static emulator_session_machine_state x86_ibmpc_product_map_state(void *context,
+    emulator_machine_state state)
+{
+    static const emulator_session_machine_state states[] = {
+        [EMULATOR_MACHINE_STOPPED] = EMULATOR_SESSION_MACHINE_STOPPED,
+        [EMULATOR_MACHINE_STARTING] = EMULATOR_SESSION_MACHINE_INIT,
+        [EMULATOR_MACHINE_RUNNING] = EMULATOR_SESSION_MACHINE_RUNNING,
+        [EMULATOR_MACHINE_PAUSED] = EMULATOR_SESSION_MACHINE_PAUSED,
+        [EMULATOR_MACHINE_ERROR] = EMULATOR_SESSION_MACHINE_ERROR,
+        [EMULATOR_MACHINE_RESET_COMPLETED] = EMULATOR_SESSION_MACHINE_RESET_COMPLETED
+    };
+    (void)context;
+    return states[state];
+}
+
 static lib_status x86_ibmpc_product_configure(void *opaque,
     emulator_machine *machine, emulator_session_options *out_options)
 {
@@ -60,10 +75,12 @@ lib_i32 x86_ibmpc_product_run(const x86_ibmpc_product_definition *definition)
         definition->banner == LIB_NULL) return 1;
     context.definition = definition;
     context.machine = definition->machine;
+    context.machine.map_state = x86_ibmpc_product_map_state;
+    context.machine.state_context = LIB_NULL;
     result = emulator_product_run(&(emulator_product_definition){
         .banner = definition->banner,
         .build_timestamp = definition->build_timestamp,
-        .machine = definition->machine,
+        .machine = context.machine,
         .context = &context,
         .configure = x86_ibmpc_product_configure});
     x86_ibmpc_product_command_dispose(&context.command);

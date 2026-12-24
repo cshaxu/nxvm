@@ -1,6 +1,6 @@
 #include "lib/types/test_interface.h"
 #include "kvm/console/console_interface.h"
-#include "../../lib/console-broker/win32/display_interface.h"
+#include "../../lib/console-broker/display_interface.h"
 
 static lib_bool restore_input(void *context, const kvm_input_event *event)
 {
@@ -23,13 +23,14 @@ int main(void)
     kvm_console *console;
     kvm_frame_exchange *frames;
     lib_u32 records = 0;
-    kvm_console_options options = {
+    kvm_console_options options = {0};
+    kvm_component_delivery callbacks = {
         .input_sink = restore_input, .input_context = &records, .failure_sink = restore_failure
     };
     test_display_setup();
     lib_test_assert(lib_console_create(&cooked) == LIB_STATUS_OK);
     console_broker *broker = test_display_monitor(cooked);
-    lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_create(&options, &callbacks, &console) == LIB_STATUS_OK);
     lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_text_frame),
         kvm_console_frame_retire, &frames) == LIB_STATUS_OK);
     kvm_text_frame *frame = kvm_frame_exchange_writer(frames);
@@ -43,17 +44,17 @@ int main(void)
     }
     lib_test_assert(kvm_console_frame_commit(frames) == LIB_STATUS_OK);
     lib_console *raw=kvm_console_get_console(console);
-    lib_test_assert(console_broker_replace(broker,cooked,raw,CONSOLE_BROKER_RAW_EVENTS)==LIB_STATUS_OK);
+    lib_test_assert(console_broker_replace(broker,cooked,raw,LIB_CONSOLE_RAW_EVENTS)==LIB_STATUS_OK);
     test_display_key(broker, 0x20);
     test_display_key(broker, 0x3000);
     lib_test_assert(records == 2);
     lib_test_assert(kvm_console_publish_frame(console,frames)==LIB_STATUS_OK);
     for (lib_u32 round=0;round<3u;++round) {
         test_display_frame(broker);
-        lib_test_assert(console_broker_replace(broker,raw,cooked,CONSOLE_BROKER_COOKED_LINES)==LIB_STATUS_OK);
+        lib_test_assert(console_broker_replace(broker,raw,cooked,LIB_CONSOLE_COOKED_LINES)==LIB_STATUS_OK);
         test_display_restored();
         if (round!=2u)
-            lib_test_assert(console_broker_replace(broker,cooked,raw,CONSOLE_BROKER_RAW_EVENTS)==LIB_STATUS_OK);
+            lib_test_assert(console_broker_replace(broker,cooked,raw,LIB_CONSOLE_RAW_EVENTS)==LIB_STATUS_OK);
         /* No producer commit or notification after the first publication. */
     }
     lib_test_assert(console_broker_destroy(broker)==LIB_STATUS_OK);

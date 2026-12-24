@@ -67,7 +67,7 @@ kvm_control_result kvm_component_mailboxes_take_control(kvm_component_mailboxes 
 /* Only a non-NULL result supplies previous (if requested) and requires
  * exactly one finish, even if the mailbox closes during presentation. */
 const void *kvm_component_mailboxes_take_frame(kvm_component_mailboxes *mailboxes,
-    const void **previous);
+    const void **out_previous);
 void kvm_component_mailboxes_redraw_frame(kvm_component_mailboxes *mailboxes);
 void kvm_component_mailboxes_finish_frame(kvm_component_mailboxes *mailboxes,
     lib_bool success);

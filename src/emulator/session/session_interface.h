@@ -60,6 +60,7 @@ typedef struct emulator_session_command_result {
     const char *detail;
     char prompt[EMULATOR_SESSION_PROMPT_CAPACITY];
     emulator_session_request request;
+    /* Every result producer may end the loop before output or dispatch. */
     lib_bool exit_requested;
     /* Level-triggered readiness, not proof that a reader was requested.
      * Supply prompt whenever true; session admits it only without a pending
@@ -68,7 +69,7 @@ typedef struct emulator_session_command_result {
 } emulator_session_command_result;
 
 typedef struct emulator_session_command_provider {
-    void *context;
+    /* All four monitor callbacks are required at creation. */
     void (*open)(void *context, emulator_session_command_result *out_result);
     void (*reject_line)(void *context, emulator_session_command_result *out_result);
     void (*submit_line)(void *context, emulator_session_machine_state state,
@@ -76,8 +77,7 @@ typedef struct emulator_session_command_provider {
     void (*note_runtime)(void *context, emulator_session_machine_state prior,
         emulator_session_machine_state completed,
         emulator_session_command_result *out_result);
-    /* Product-owned hotkeys may request a neutral lifecycle action, release
-     * Window capture, or inject product input through their own adapter. */
+    /* Required when either leaf registers hotkeys beyond KVM's own controls. */
     lib_bool (*handle_hotkey)(void *context, emulator_session_machine_state state,
         const lib_u8 *identifier, emulator_session_command_result *out_result);
     /* Optional. Called synchronously on the Session thread for settled sizes.
@@ -85,12 +85,15 @@ typedef struct emulator_session_command_provider {
     void (*note_viewport)(void *context, const kvm_window_viewport *viewport);
     /* Optional. Called on the Session thread while running with no request in flight.
      * Return NONE to keep the window live, PAUSE to hide it on pause.
+     * With a handler, closing outside Running or during a pending request
+     * suppresses the Window without calling the handler or sending a request.
      * Without a handler, close has no effect on Session. */
     emulator_session_request (*handle_window_close)(void *context);
+    void *context;
 } emulator_session_command_provider;
 
 typedef struct emulator_presentation_options {
-    /* Product supplies leaf hotkeys. Presentation binds both sinks and contexts. */
+    /* Product supplies leaf hotkeys. Presentation binds one delivery contract. */
     kvm_session_options kvm;
     const char *running_window_title;
     const char *paused_window_title;

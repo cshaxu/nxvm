@@ -60,7 +60,6 @@ typedef void (*emulator_machine_frame_sink)(void *context,
     lib_u32 frame_sequence, lib_bool graphics, lib_u32 run_generation);
 
 typedef struct emulator_machine_driver {
-    void *context;
     lib_bool (*reset)(void *context);
     lib_bool (*run)(void *context);
     void (*request_stop)(void *context);
@@ -84,8 +83,8 @@ typedef struct emulator_machine_driver {
     kvm_frame_fill copy_frame;
     lib_bool (*set_removable_media)(void *context, const char *path,
         lib_storage_medium_mode mode);
-    /* Emulator invokes only these state-specific driver hooks on its existing
-     * executor. The driver owns safe-boundary detection and image semantics. */
+    /* Register both read hooks or neither. Write is independently optional.
+     * The driver owns safe-boundary detection and image semantics on the executor. */
     lib_status (*begin_state_read)(void *context,
         const emulator_machine_state_writer *writer);
     lib_bool (*take_state_read_result)(void *context,
@@ -99,6 +98,7 @@ typedef struct emulator_machine_driver {
     /* Optional product-owned observation after a complete frame has been
      * published. It must not call machine lifecycle APIs. */
     void (*frame_published)(void *context, const kvm_window_frame *frame);
+    void *context;
 } emulator_machine_driver;
 
 lib_status emulator_machine_create(const emulator_machine_driver *driver,
@@ -115,6 +115,7 @@ lib_bool emulator_machine_reset(emulator_machine *machine);
 lib_bool emulator_machine_set_removable_media(emulator_machine *machine,
     const char *path, lib_storage_medium_mode mode);
 /* Synchronous state I/O uses the same sole control caller as other requests.
+ * Missing capabilities return UNSUPPORTED without borrowing a stream or waking the executor.
  * Writer/reader descriptors are copied; their contexts remain caller-owned
  * and valid through completion. On failure, retain contexts until successful
  * shutdown unless completion is independently established: a failed native

@@ -37,7 +37,6 @@ typedef lib_bool (*x86_ibmpc_product_hotkey_submit)(void *context,
     const char *identifier, emulator_session_command_result *out);
 
 typedef struct x86_ibmpc_product_command_extensions {
-    void *context;
     x86_ibmpc_product_command_extension_submit submit;
     x86_ibmpc_product_command_snapshot_submit submit_snapshot;
     /* Command rows only: Product supplies the title, canonical rows, blank
@@ -47,6 +46,7 @@ typedef struct x86_ibmpc_product_command_extensions {
     const x86_ibmpc_product_hotkey *hotkeys;
     lib_size hotkey_count;
     x86_ibmpc_product_hotkey_submit submit_hotkey;
+    void *context;
 } x86_ibmpc_product_command_extensions;
 
 /* Product CLI state and callbacks; composition installs these directly. */

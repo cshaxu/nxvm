@@ -30,7 +30,7 @@ void kvm_frame_exchange_publish(kvm_frame_exchange *exchange);
  * pointer remains pinned until replacement or detach. Invalidation suppresses
  * it as a previous input even if its presentation completes after invalidation.
  * No host drawing/output may hold the exchange lock. */
-const void *kvm_frame_exchange_take(kvm_frame_exchange *exchange, const void **previous);
+const void *kvm_frame_exchange_take(kvm_frame_exchange *exchange, const void **out_previous);
 void kvm_frame_exchange_finish(kvm_frame_exchange *exchange, lib_bool success);
 /* Requeue latest, coalescing requests for the same publication.
  * Safe during output; a repeated request coalesces in the existing pending

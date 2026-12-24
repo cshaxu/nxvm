@@ -38,10 +38,10 @@ int main(void)
     lib_test_assert(!emulator_machine_input_queue_pending(&queue));
     emulator_machine_input_queue_admit(&queue, LIB_TRUE);
     for (i = 0; i < 600u; ++i) {
-        input.source_identity = i;
+        input.origin = (kvm_input_origin){ i + 1u, KVM_INPUT_WINDOW };
         lib_test_assert(emulator_machine_input_queue_push(&queue, &input) == LIB_STATUS_OK);
         lib_test_assert(emulator_machine_input_queue_pop(&queue, &output));
-        lib_test_assert(output.source_identity == i);
+        lib_test_assert(output.origin.identity == i + 1u && output.origin.source == KVM_INPUT_WINDOW);
     }
     emulator_machine_input_queue_dispose(&queue);
     lib_test_assert(queue.lock == LIB_NULL);

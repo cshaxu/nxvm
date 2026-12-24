@@ -53,22 +53,33 @@ endif()
 library_root(base)
 target_link_libraries(base PUBLIC types)
 
-add_library(console STATIC console/console.c)
+add_library(window STATIC)
+library_root(window)
+target_link_libraries(window PUBLIC types base)
+if(WIN32)
+    target_sources(window PRIVATE window/win32/component.c window/win32/geometry.c
+        window/win32/input.c window/win32/mouse.c window/win32/presentation.c)
+    target_link_libraries(window PRIVATE user32 gdi32)
+else()
+    target_sources(window PRIVATE window/linux/component.c)
+endif()
+
+add_library(console STATIC console/console.c console/input.c)
 library_root(console)
 target_link_libraries(console PUBLIC types base)
 
-add_library(console-broker STATIC console-broker/console.c console-broker/input.c)
+add_library(console-broker STATIC console-broker/console.c)
 if(WIN32)
-    target_sources(console-broker PRIVATE console-broker/win32/console.c
-        console-broker/win32/reader.c console-broker/win32/output.c)
+    target_sources(console PRIVATE console/win32/console.c
+        console/win32/reader.c console/win32/output.c)
 else()
-    target_sources(console-broker PRIVATE console-broker/linux/console.c)
+    target_sources(console PRIVATE console/linux/console.c)
 endif()
 library_root(console-broker)
 target_link_libraries(console-broker PUBLIC types base console)
 
 if(WIN32)
-    target_link_libraries(console-broker PRIVATE user32)
+    target_link_libraries(console PRIVATE user32)
 else()
     find_package(Threads REQUIRED)
     target_link_libraries(base PRIVATE Threads::Threads)
@@ -101,7 +112,7 @@ endif()
 # peer root remains independently compilable and names its exact dependencies.
 add_library(lib-neutral-corpus INTERFACE)
 target_link_libraries(lib-neutral-corpus INTERFACE
-    types base console console-broker storage audio-pcm audio-midi)
+    types base window console console-broker storage audio-pcm audio-midi)
 
 add_custom_target(lib-verify-manifest
     COMMAND "${CMAKE_COMMAND}" -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_LIST_DIR}

@@ -4,7 +4,7 @@ This package selects C11 without extensions in standalone and embedded builds.
 GNU/Clang builds enable -Wall -Wextra -Wpedantic -Werror in this package only.
 
 Copy `src/lib`, `src/kvm`, `src/emulator`, `test/lib` and `test/emulator` together.
-The suite uses only the registration and verification scripts under
+The suite uses registration and verification scripts under
 `test/lib/support` from the Lib test package. Each layer selects its own tests.
 
 Unit directories mirror machine, control, session and product. Each unit tests its
@@ -25,11 +25,11 @@ value copy and run identity; session FIFO/wake, derived presentation/state matri
 and retirement, source-local physical-key identity, machine input FIFO,
 machine/executor/debug byte-transport lease contracts with a fake driver,
 and independent source manifest/DAG negative probes. Emulator sync
-tests use Base; the existing native-thread machine fake is Windows-only and
-does not imply Linux execution coverage. Production Emulator stays platform-free.
+tests use Base. The fake driver checks executor identity with C11 thread-local
+storage. Windows runs provide no Linux execution evidence.
 
 `product/machine_fixture.h` and `product/machine_fixture.c` own that neutral fake driver and its
-native-thread test resources. Emulator tests inject a token protocol; other
+Base synchronization resources. Emulator tests inject a token protocol; other
 test packages own their own minimal drivers. No architecture
 commands or registers belong to this fixture. The scripted `machine_wait` test
 separately covers failure interleavings without scheduling or desktop input.

@@ -14,12 +14,11 @@ typedef struct emulator_product_machine {
     emulator_machine_driver driver;
     lib_status (*bind)(void *machine, emulator_machine *emulator);
     lib_status (*destroy)(void *machine);
-    /* A product may translate a completed machine fact only at this one
-     * composition boundary. It receives no Session/UI pointer and cannot
-     * dispatch lifecycle work. LIB_NULL uses the direct neutral mapping. */
-    void *state_context;
+    /* Required for initial STOPPED and subsequent completions. The product
+     * maps facts without dispatching lifecycle work. Context may be null. */
     emulator_session_machine_state (*map_state)(void *context,
         emulator_machine_state state);
+    void *state_context;
 } emulator_product_machine;
 
 #endif

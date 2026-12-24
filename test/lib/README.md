@@ -43,7 +43,7 @@ for an unsupported backend, or making both platforms' source bodies identical.
 | Console broker | Binding and failed create | Both console probes exercise native boundary contracts. Windows owns screen/input/reader behavior; Linux proves acquisition/output/activation rejection and cancellation output. |
 
 Unit directories follow src/lib ownership: types, base, console,
-console-broker, storage and audio/{pcm,midi}. Tests use only their owner and its inward production dependencies;
+console-broker, window, storage and audio/{pcm,midi}. Tests use only their owner and its inward production dependencies;
 assertions about independent inner contracts stay with the inner owner.
 Using several components does not turn a unit into an integration test.
 

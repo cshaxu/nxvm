@@ -110,12 +110,12 @@ void kvm_component_mailboxes_redraw_frame(kvm_component_mailboxes *mailboxes)
 }
 
 const void *kvm_component_mailboxes_take_frame(kvm_component_mailboxes *mailboxes,
-    const void **previous)
+    const void **out_previous)
 {
     const void *frame;
     base_sync_mutex_lock(mailboxes->frame_lock);
     frame = mailboxes->frames == LIB_NULL ? LIB_NULL :
-        kvm_frame_exchange_take(mailboxes->frames, previous);
+        kvm_frame_exchange_take(mailboxes->frames, out_previous);
     base_sync_mutex_unlock(mailboxes->frame_lock);
     return frame;
 }

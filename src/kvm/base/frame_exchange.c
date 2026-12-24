@@ -155,16 +155,16 @@ void kvm_frame_exchange_publish_pair(kvm_frame_exchange *primary, const void *vi
     base_sync_mutex_unlock(primary->lock);
 }
 
-const void *kvm_frame_exchange_take(kvm_frame_exchange *exchange, const void **previous)
+const void *kvm_frame_exchange_take(kvm_frame_exchange *exchange, const void **out_previous)
 {
     const void *frame = LIB_NULL;
-    if (previous != LIB_NULL) *previous = LIB_NULL;
+    if (out_previous != LIB_NULL) *out_previous = LIB_NULL;
     base_sync_mutex_lock(exchange->lock);
     if (!exchange->processing.data && exchange->pending) {
         frame = exchange->pending;
         exchange->processing = (frame_pin){ frame, LIB_FALSE };
         exchange->pending = LIB_NULL;
-        if (previous && !exchange->displayed.stale) *previous = exchange->displayed.data;
+        if (out_previous && !exchange->displayed.stale) *out_previous = exchange->displayed.data;
     }
     base_sync_mutex_unlock(exchange->lock);
     return frame;

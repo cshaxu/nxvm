@@ -14,6 +14,7 @@ typedef struct kvm_publisher {
     lib_bool fixed_console_status;
     base_sync_mutex *frame_lock;
     lib_u32 published_frame_sequence;
+    lib_u32 published_console_sequence;
     lib_u32 published_frame_run_generation;
     enum { KVM_PUBLICATION_NONE, KVM_PUBLICATION_TEXT, KVM_PUBLICATION_GRAPHICS } published_frame_kind;
 } kvm_publisher;
@@ -29,6 +30,8 @@ kvm_frame_output kvm_publisher_output(kvm_publisher *publisher);
  * The callback performs no UI I/O. */
 void kvm_publisher_set_console_status_source(kvm_publisher *publisher,
     lib_status (*produce)(void *context, kvm_text_frame *frame), void *context, lib_bool fixed);
+/* Latest Console content, unchanged across repeated fixed status frames. */
+lib_u32 kvm_publisher_console_sequence(kvm_publisher *publisher);
 /* Every generation, including zero, requires a matching live publication.
  * Missing or stale metadata leaves both outputs unchanged. */
 lib_bool kvm_publisher_read_presentation(kvm_publisher *publisher,

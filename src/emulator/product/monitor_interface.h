@@ -57,12 +57,12 @@ typedef lib_bool (*emulator_product_monitor_extension_submit)(void *context,
     emulator_session_command_result *out_result);
 
 typedef struct emulator_product_monitor_provider {
-    void *context;
     emulator_product_help_map extension_commands;
     emulator_product_help_map hotkeys;
     emulator_product_monitor_lifecycle_preflight lifecycle_preflight;
     emulator_product_monitor_fixed_submit submit_fixed;
     emulator_product_monitor_extension_submit submit_extension;
+    void *context;
 } emulator_product_monitor_provider;
 
 /* Monitor uses space/Tab separators and whole double-quoted tokens, preserving

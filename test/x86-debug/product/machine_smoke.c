@@ -1,53 +1,54 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
-#include "lib/types/os_scalar_interface.h"
-#include "lib/types/os_sync_interface.h"
 #include "lib/types/file_interface.h"
-#include "lib/types/os_file_interface.h"
+#include "lib/types/atomic_interface.h"
+#include "lib/base/sync_interface.h"
+#include "../../lib/storage/file_probe_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "x86-debug/product/debug_interface.h"
 
 /* Only the driver behavior needed by Debug's paused-lease integration.
  * Emulator owns the sole executor; this fixture creates no thread or runner. */
 typedef struct machine_fake {
-    lib_win32_handle stopped, wake, running, reset_completed;
+    base_sync_event *stopped, *wake, *running, *reset_completed;
     emulator_machine_executor_callback callback;
     void *callback_context;
     emulator_machine_debug_execute debug;
     void *debug_context;
-    lib_win32_dword executor_thread;
-    lib_win32_long debug_calls;
+    lib_atomic_i32 debug_calls;
 } machine_fake;
+
+static _Thread_local machine_fake *executor_fixture;
 
 static lib_bool fixture_reset(void *opaque)
 {
     machine_fake *fake = opaque;
-    lib_win32_reset_event(fake->stopped);
-    lib_win32_reset_event(fake->wake);
+    base_sync_event_reset(fake->stopped);
+    base_sync_event_reset(fake->wake);
     return LIB_TRUE;
 }
 
 static lib_bool fixture_run(void *opaque)
 {
     machine_fake *fake = opaque;
-    lib_win32_handle events[] = { fake->stopped, fake->wake };
-    fake->executor_thread = lib_win32_get_current_thread_id();
+    base_sync_event *events[] = { fake->stopped, fake->wake };
+    executor_fixture = fake;
     if (fake->callback != LIB_NULL) fake->callback(fake->callback_context);
     for (;;) {
-        lib_win32_dword result = lib_win32_wait_for_multiple_objects(2u, events,
-            LIB_WIN32_FALSE, 5000u);
-        if (result == LIB_WIN32_WAIT_OBJECT_0) return LIB_TRUE;
-        if (result != LIB_WIN32_WAIT_OBJECT_0 + 1u) return LIB_FALSE;
-        lib_win32_reset_event(fake->wake);
+        lib_u32 index;
+        if (base_sync_wait_any(events, 2u, LIB_NULL, 5000u, &index) != BASE_SYNC_WAIT_SIGNALED)
+            return LIB_FALSE;
+        if (index == 0u) return LIB_TRUE;
+        base_sync_event_reset(fake->wake);
         if (fake->callback != LIB_NULL) fake->callback(fake->callback_context);
     }
 }
 
 static void fixture_stop(void *opaque)
-{ lib_win32_set_event(((machine_fake *)opaque)->stopped); }
+{ base_sync_event_signal(((machine_fake *)opaque)->stopped); }
 static void fixture_wake(void *opaque)
-{ lib_win32_set_event(((machine_fake *)opaque)->wake); }
+{ base_sync_event_signal(((machine_fake *)opaque)->wake); }
 static void fixture_heartbeat(void *opaque, lib_bool enabled)
 { (void)opaque; (void)enabled; }
 static void fixture_callback(void *opaque,
@@ -70,12 +71,12 @@ static lib_status fixture_frame(void *opaque, kvm_window_frame_storage *frame,
 static void invalidate(void *context) { (void)context; }
 
 static lib_status capture(void *context, lib_u32 generation, kvm_frame_fill fill,
-    void *source, const kvm_window_frame **published)
+    void *source, const kvm_window_frame **out_published)
 {
     (void)context;
     (void)generation;
     lib_bool produced;
-    *published = LIB_NULL;
+    *out_published = LIB_NULL;
     return fill(source, LIB_NULL, &produced);
 }
 
@@ -83,8 +84,8 @@ static lib_status fixture_debug(void *opaque, const void *request, lib_size size
     void *response, lib_size capacity, lib_size *response_size)
 {
     machine_fake *fake = opaque;
-    lib_test_assert(lib_win32_get_current_thread_id() == fake->executor_thread);
-    lib_win32_interlocked_increment(&fake->debug_calls);
+    lib_test_assert(executor_fixture == fake);
+    lib_atomic_i32_fetch_add_explicit(&fake->debug_calls, 1, LIB_MEMORY_ORDER_SEQ_CST);
     return fake->debug(fake->debug_context, request, size, response, capacity,
         response_size);
 }
@@ -93,18 +94,18 @@ static void machine_fake_note_state(void *opaque, emulator_machine_state state,
 {
     machine_fake *fake = opaque;
     (void)generation;
-    if (state == EMULATOR_MACHINE_RUNNING) lib_win32_set_event(fake->running);
+    if (state == EMULATOR_MACHINE_RUNNING) base_sync_event_signal(fake->running);
     if (state == EMULATOR_MACHINE_RESET_COMPLETED)
-        lib_win32_set_event(fake->reset_completed);
+        base_sync_event_signal(fake->reset_completed);
 }
 static void machine_fake_initialize(machine_fake *fake,
     emulator_machine_driver *driver)
 {
-    fake->stopped = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
-    fake->wake = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
-    fake->running = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
-    fake->reset_completed = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
-    lib_test_assert(fake->stopped && fake->wake && fake->running && fake->reset_completed);
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->stopped) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->wake) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->running) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->reset_completed) == LIB_STATUS_OK);
+    lib_atomic_i32_initialize(&fake->debug_calls, 0);
     *driver = (emulator_machine_driver) { .context = fake, .reset = fixture_reset,
         .run = fixture_run, .request_stop = fixture_stop,
         .request_wake = fixture_wake, .set_heartbeat = fixture_heartbeat,
@@ -113,10 +114,10 @@ static void machine_fake_initialize(machine_fake *fake,
 }
 static void machine_fake_dispose(machine_fake *fake)
 {
-    lib_win32_close_handle(fake->reset_completed);
-    lib_win32_close_handle(fake->running);
-    lib_win32_close_handle(fake->wake);
-    lib_win32_close_handle(fake->stopped);
+    base_sync_event_destroy(fake->reset_completed);
+    base_sync_event_destroy(fake->running);
+    base_sync_event_destroy(fake->wake);
+    base_sync_event_destroy(fake->stopped);
 }
 
 typedef struct debug_fake {
@@ -309,13 +310,13 @@ static void original_cli(x86_debug *debug, debug_fake *fake)
     fake->registers[X86_DEBUG_ECX] = 3u;
     lib_memory_copy(fake->memory + 0x500u, "ABC", 3u);
     transcript(debug, "w 0:500", "Writing 00000003 bytes\n", "-");
-    lib_c_file *file = lib_win32_wfopen(L"debug space-\u6d4b-\U0001f3b5.bin", L"rb");
+    lib_c_file *file = lib_test_open_binary("debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin");
     lib_u8 bytes[3];
     lib_test_assert(file != LIB_NULL && lib_c_fread(bytes, 1u, 3u, file) == 3u);
     lib_test_assert(lib_memory_compare(bytes, "ABC", 3u) == 0 && lib_c_fclose(file) == 0);
     transcript(debug, "l 0:510", "", "-");
     lib_test_assert(lib_memory_compare(fake->memory + 0x510u, "ABC", 3u) == 0);
-    lib_test_assert(lib_win32_wremove(L"debug space-\u6d4b-\U0001f3b5.bin") == 0);
+    lib_test_assert(lib_test_remove_file("debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin"));
     lib_memory_set(fake->registers, 0, sizeof(fake->registers));
     lib_memory_set(fake->memory, 0, sizeof(fake->memory));
     /* All original low-word assignments must retain their 32-bit aliases. */
@@ -430,29 +431,29 @@ int main(void)
     machine_fake_initialize(&fake, &driver);
     fake.debug = fake_execute_debug;
     fake.debug_context = &protocol;
-    lib_test_assert(emulator_machine_create(&driver, (kvm_frame_output){ LIB_NULL, capture, invalidate },
+    lib_test_assert(emulator_machine_create(&driver, (kvm_frame_output){ .capture = capture, .invalidate = invalidate },
         &machine) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, machine_fake_note_state, &fake);
     lib_test_assert(x86_debug_create(&debug) == LIB_STATUS_OK);
     lib_test_assert(x86_debug_open(debug, machine) == LIB_STATUS_OK);
-    lib_test_assert(fake.debug_calls == 0);
+    lib_test_assert(lib_atomic_i32_load_explicit(&fake.debug_calls, LIB_MEMORY_ORDER_SEQ_CST) == 0);
     lib_test_assert(x86_debug_submit_line(debug, "?", &debug_command_result) == LIB_STATUS_OK);
-    lib_test_assert(debug_command_result.keep_active && fake.debug_calls == 0);
+    lib_test_assert(debug_command_result.keep_active && lib_atomic_i32_load_explicit(&fake.debug_calls, LIB_MEMORY_ORDER_SEQ_CST) == 0);
     lib_test_assert(x86_debug_submit_line(debug, "h 1 2", &debug_command_result) == LIB_STATUS_OK);
-    lib_test_assert(lib_text_find_substring(debug_command_result.text, "0003") != LIB_NULL && fake.debug_calls == 0);
+    lib_test_assert(lib_text_find_substring(debug_command_result.text, "0003") != LIB_NULL && lib_atomic_i32_load_explicit(&fake.debug_calls, LIB_MEMORY_ORDER_SEQ_CST) == 0);
     lib_test_assert(x86_debug_submit_line(debug, "r", &debug_command_result) == LIB_STATUS_OK);
-    lib_test_assert(lib_text_find_substring(debug_command_result.text, "must be paused") != LIB_NULL && fake.debug_calls == 0);
+    lib_test_assert(lib_text_find_substring(debug_command_result.text, "must be paused") != LIB_NULL && lib_atomic_i32_load_explicit(&fake.debug_calls, LIB_MEMORY_ORDER_SEQ_CST) == 0);
     lib_test_assert(emulator_machine_start(machine));
-    lib_test_assert(lib_win32_wait_for_single_object(fake.running, 5000u) == LIB_WIN32_WAIT_OBJECT_0);
+    lib_test_assert(base_sync_event_wait(fake.running, 5000u) == BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(x86_debug_submit_line(debug, "d", &debug_command_result) == LIB_STATUS_OK);
     lib_test_assert(lib_text_find_substring(debug_command_result.text, "must be paused") != LIB_NULL);
     lib_test_assert(x86_debug_submit_line(debug, "q", &debug_command_result) == LIB_STATUS_OK);
     lib_test_assert(!debug_command_result.keep_active);
     lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_RUNNING);
     lib_test_assert(x86_debug_open(debug, machine) == LIB_STATUS_OK);
-    lib_test_assert(fake.debug_calls == 0);
+    lib_test_assert(lib_atomic_i32_load_explicit(&fake.debug_calls, LIB_MEMORY_ORDER_SEQ_CST) == 0);
     lib_test_assert(emulator_machine_reset(machine));
-    lib_test_assert(lib_win32_wait_for_single_object(fake.reset_completed, 5000u) == LIB_WIN32_WAIT_OBJECT_0);
+    lib_test_assert(base_sync_event_wait(fake.reset_completed, 5000u) == BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
     lib_test_assert(execute_x86(machine, &lease,
@@ -460,9 +461,9 @@ int main(void)
             .operation = X86_DEBUG_READ_REGISTER,
             .address = 0x1234u }, &debug_result) == LIB_STATUS_OK);
     lib_test_assert(debug_result.value == 0x1234u &&
-        lib_win32_interlocked_compare_exchange(&fake.debug_calls, 0, 0) == 1);
+        lib_atomic_i32_load_explicit(&fake.debug_calls, LIB_MEMORY_ORDER_SEQ_CST) == 1);
     lib_test_assert(x86_debug_open(debug, machine) == LIB_STATUS_OK);
-    lib_test_assert(fake.debug_calls == 1);
+    lib_test_assert(lib_atomic_i32_load_explicit(&fake.debug_calls, LIB_MEMORY_ORDER_SEQ_CST) == 1);
     lib_test_assert(x86_debug_submit_line(debug, "?", &debug_command_result) ==
         LIB_STATUS_OK);
     lib_test_assert(lib_text_find_substring(debug_command_result.text, "assemble") != LIB_NULL);

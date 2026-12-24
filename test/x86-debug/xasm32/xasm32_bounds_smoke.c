@@ -1,11 +1,8 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
-#if defined(__linux__)
-#define _DEFAULT_SOURCE
-#endif
 #include "x86-debug/xasm32/xasm32_interface.h"
-#include "lib/types/os_memory_interface.h"
+#include "../../lib/types/guard_interface.h"
 
 static void check_decode(lib_u8 *code, lib_bool flag32, lib_bool valid)
 {
@@ -42,24 +39,7 @@ int main(void)
 {
     /* The first illegal instruction byte is an inaccessible page, not padding. */
     lib_size page_bytes;
-    lib_u8 *pages;
-#ifdef _WIN32
-    lib_win32_system_info info;
-    lib_win32_dword old_protect;
-    lib_win32_get_system_info(&info);
-    page_bytes = info.dwPageSize;
-    pages = lib_win32_virtual_alloc(LIB_NULL, page_bytes * 2u, LIB_WIN32_MEM_RESERVE | LIB_WIN32_MEM_COMMIT, LIB_WIN32_PAGE_READWRITE);
-    lib_test_assert(pages != LIB_NULL);
-    lib_test_assert(lib_win32_virtual_protect(pages + page_bytes, page_bytes, LIB_WIN32_PAGE_NOACCESS, &old_protect));
-#else
-    long page_size = lib_linux_sysconf(LIB_LINUX_SC_PAGESIZE);
-    lib_test_assert(page_size > 0);
-    page_bytes = (lib_size)page_size;
-    pages = lib_linux_mmap(LIB_NULL, page_bytes * 2u, LIB_LINUX_PROT_READ | LIB_LINUX_PROT_WRITE,
-        LIB_LINUX_MAP_PRIVATE | LIB_LINUX_MAP_ANONYMOUS, -1, 0);
-    lib_test_assert(pages != LIB_LINUX_MAP_FAILED);
-    lib_test_assert(lib_linux_mprotect(pages + page_bytes, page_bytes, LIB_LINUX_PROT_NONE) == 0);
-#endif
+    lib_u8 *pages = lib_test_guard_create(&page_bytes);
     lib_u8 *code = pages + page_bytes - 15u;
     static const lib_u8 prefixes[] = {
         0xf0, 0xf2, 0xf3, 0x2e, 0x36, 0x3e, 0x26, 0x64, 0x65, 0x66, 0x67
@@ -100,10 +80,6 @@ int main(void)
             else scan_map(code, mode, start + 1u);
         }
     }
-#ifdef _WIN32
-    lib_test_assert(lib_win32_virtual_free(pages, 0, LIB_WIN32_MEM_RELEASE));
-#else
-    lib_test_assert(lib_linux_munmap(pages, page_bytes * 2u) == 0);
-#endif
+    lib_test_guard_destroy(pages, page_bytes);
     return 0;
 }

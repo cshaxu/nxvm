@@ -95,6 +95,8 @@ static void text_format(void)
 {
     static const emulator_product_help_row extensions[] = {
         {"disk attach <file>", "attach a test disk"},
+        {"12345678901234", "inline"}, {"123456789012345", "wrapped"},
+        {"key only", LIB_NULL}, {"empty", ""},
         {"floppy insert <mode> <image>", "insert a test disk"}};
     static const emulator_product_help_row hotkeys[] = {
         {"Ctrl+Alt+P", "pause or resume"}};
@@ -113,6 +115,9 @@ static void text_format(void)
     lib_test_assert(lib_text_find_substring(text, "  start          cold-reset") != LIB_NULL);
     lib_test_assert(lib_text_find_substring(text, "  save <file>") != LIB_NULL);
     lib_test_assert(lib_text_find_substring(text, "  disk attach <file>") != LIB_NULL);
+    lib_test_assert(lib_text_find_substring(text,
+        "  12345678901234 inline\r\n  123456789012345\r\n                 wrapped\r\n"
+        "  key only\r\n  empty\r\n") != LIB_NULL);
     lib_test_assert(lib_text_find_substring(text,
                                             "  floppy insert <mode> <image>\r\n                 insert a test disk\r\n") != LIB_NULL);
     lib_test_assert(lib_text_find_substring(text, "While the machine is running:") != LIB_NULL);
@@ -235,7 +240,14 @@ static void provider_contract(void)
     lib_size index;
     char invalid_line[64];
 
+    result.exit_requested = LIB_TRUE;
     emulator_product_monitor_provider_open((void *)&provider, &result);
+    lib_test_assert(!result.exit_requested && result.arm_prompt);
+    result.exit_requested = LIB_TRUE;
+    result.detail = "previous";
+    emulator_product_monitor_provider_submit_line((void *)&provider,
+        EMULATOR_SESSION_MACHINE_STOPPED, "help", &result);
+    lib_test_assert(!result.exit_requested && !result.detail);
     lib_test_assert(lib_text_find_substring(result.text, "media attach") != LIB_NULL &&
                     result.arm_prompt && lib_text_compare(result.prompt, EMULATOR_SESSION_MONITOR_PROMPT) == 0);
     for (index = 0u; index < sizeof(provider_commands) /
@@ -349,10 +361,32 @@ static void fixed_argument_contract(void)
     }
 }
 
+static lib_status reject_start(void *context, emulator_product_monitor_command command,
+    emulator_session_command_result *result)
+{
+    lib_test_assert(command == EMULATOR_PRODUCT_MONITOR_COMMAND_START);
+    if (context != LIB_NULL) {
+        lib_memory_copy(result->text, "Not ready.\r\n", sizeof("Not ready.\r\n"));
+        result->arm_prompt = LIB_TRUE;
+    }
+    return LIB_STATUS_INVALID_STATE;
+}
+
 static void lifecycle_contract(void)
 {
-    const emulator_product_monitor_provider provider = {0};
+    emulator_product_monitor_provider provider = { .lifecycle_preflight = reject_start };
     emulator_session_command_result result;
+
+    lib_test_assert(emulator_product_monitor_request_lifecycle(&provider,
+        EMULATOR_PRODUCT_MONITOR_COMMAND_START, EMULATOR_SESSION_MACHINE_STOPPED, &result));
+    lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_NONE &&
+        lib_text_compare(result.text, "Feature not implemented.\r\n") == 0);
+    provider.context = &provider;
+    emulator_product_monitor_provider_submit_line(&provider,
+        EMULATOR_SESSION_MACHINE_STOPPED, "start", &result);
+    lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_NONE &&
+        lib_text_compare(result.text, "Not ready.\r\n") == 0 &&
+        lib_text_compare(result.prompt, EMULATOR_SESSION_MONITOR_PROMPT) == 0);
 
     emulator_product_monitor_provider_submit_line((void *)&provider,
         EMULATOR_SESSION_MACHINE_RUNNING, "start", &result);

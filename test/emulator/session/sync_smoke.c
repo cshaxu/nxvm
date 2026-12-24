@@ -1,5 +1,5 @@
 #include "lib/types/test_interface.h"
-#include "emulator/session/control.h"
+#include "emulator/session/event_queue.h"
 #include "lib/base/sync_interface.h"
 
 typedef struct probe {

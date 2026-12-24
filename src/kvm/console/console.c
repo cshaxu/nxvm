@@ -13,7 +13,8 @@ static void kvm_console_component_dispose(kvm_component *base)
 static lib_status kvm_console_component_stop(kvm_component *base)
 { return kvm_console_worker_join((kvm_console *)base); }
 
-lib_status kvm_console_create(const kvm_console_options *options, kvm_console **out_console)
+lib_status kvm_console_create(const kvm_console_options *options,
+    const kvm_component_delivery *delivery, kvm_console **out_console)
 {
     kvm_console *console;
     lib_status status;
@@ -21,11 +22,11 @@ lib_status kvm_console_create(const kvm_console_options *options, kvm_console **
     if (out_console == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_console = LIB_NULL;
     if (options == LIB_NULL ||
-        options->input_sink == LIB_NULL || options->failure_sink == LIB_NULL)
+        !delivery || !delivery->input_sink || !delivery->failure_sink)
         return LIB_STATUS_INVALID_ARGUMENT;
     console = lib_allocate_zero(1u, sizeof(*console));
     if (console == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    status = kvm_component_initialize(&console->base, options,
+    status = kvm_component_initialize(&console->base, options, delivery, KVM_INPUT_CONSOLE,
         kvm_console_component_stop, kvm_console_component_dispose);
     if (status == LIB_STATUS_OK)
         status = kvm_component_mailboxes_select_notify(&console->base.mailboxes,

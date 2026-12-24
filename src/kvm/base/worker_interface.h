@@ -12,12 +12,9 @@ typedef void (*kvm_component_dispose_fn)(kvm_component *component);
 
 struct kvm_component {
     kvm_component_mailboxes mailboxes;
-    kvm_input_sink input_sink;
-    void *input_context;
-    kvm_component_failure_sink failure_sink;
-    void *failure_context;
+    kvm_component_delivery delivery;
     kvm_hotkey_matcher hotkey_matcher;
-    lib_u64 source_identity;
+    kvm_input_origin origin;
     lib_atomic_i32 stopping;
     lib_atomic_i32 failure;
     kvm_component_join_fn join_worker;
@@ -27,8 +24,8 @@ struct kvm_component {
 /* Internal construction only. Each leaf validates both required sinks before
  * allocating its component and supplies its own join and dispose functions. */
 lib_status kvm_component_initialize(kvm_component *component,
-    const kvm_component_options *options, kvm_component_join_fn join_worker,
-    kvm_component_dispose_fn dispose);
+    const kvm_component_options *options, const kvm_component_delivery *delivery,
+    kvm_input_source source, kvm_component_join_fn join_worker, kvm_component_dispose_fn dispose);
 /* Notify the borrowed exchange after the producer's typed commit.
  * Closure or terminal fault rejects later publications with INVALID_STATE. */
 lib_status kvm_component_publish_frame(kvm_component *component,

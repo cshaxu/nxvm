@@ -1,6 +1,6 @@
 #include "../fixtures/blocking_gate_interface.h"
 
-static lib_win32_handle entered, release_gate;
+static base_sync_event *entered, *release_gate, *written, *detached;
 #define base_sync_mutex_lock tracked_enter
 #define base_sync_mutex_create tracked_create
 #define base_sync_mutex_destroy tracked_destroy
@@ -20,8 +20,8 @@ static lib_status output(void *opaque,
 {
     lib_test_assert(source == object && generation == 1u);
     (void)opaque; (void)text; (void)count;
-    lib_win32_set_event(entered);
-    lib_test_assert(lib_win32_wait_for_single_object(release_gate, 5000) == LIB_WIN32_WAIT_OBJECT_0);
+    base_sync_event_signal(entered);
+    lib_test_assert(base_sync_event_wait(release_gate, 5000) == BASE_SYNC_WAIT_SIGNALED);
     return LIB_STATUS_OK;
 }
 static void input(void *opaque, const lib_console_event *event)
@@ -47,8 +47,9 @@ static lib_status replacement_frame(void *opaque,
     (void)value;
     return replacement_text(opaque, source, generation, LIB_NULL, 0);
 }
-static lib_win32_dword LIB_WIN32_WINAPI writer(void *unused)
+static void writer(void *unused, const base_sync_task *task)
 {
+    (void)task;
     (void)unused;
     if (mode == 0 || mode == 3) lib_test_assert(lib_console_write_text(object, "x", 1) == LIB_STATUS_OK);
     else if (mode == 1 || mode == 4) lib_test_assert(lib_console_write_text_frame(object, &frame) == LIB_STATUS_OK);
@@ -57,12 +58,12 @@ static lib_win32_dword LIB_WIN32_WINAPI writer(void *unused)
         event.kind = LIB_CONSOLE_EVENT_RAW_KEY; event.binding_generation = 1;
         lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_OK);
     }
-    return 0;
+    base_sync_event_signal(written);
 }
-static lib_win32_dword LIB_WIN32_WINAPI detach(void *unused)
+static void detach(void *unused, const base_sync_task *task)
 {
+    (void)task;
     (void)unused;
-    lib_win32_interlocked_exchange(&contender, (lib_win32_long)lib_win32_get_current_thread_id());
     if (mode < 2) lib_console_set_output_binding(object, LIB_NULL);
     else if (mode > 2) {
         const lib_console_output_binding binding = {
@@ -71,7 +72,7 @@ static lib_win32_dword LIB_WIN32_WINAPI detach(void *unused)
         lib_console_set_output_binding(object, &binding);
     }
     else lib_console_set_event_sink(object, LIB_NULL, LIB_NULL);
-    return 0;
+    base_sync_event_signal(detached);
 }
 int main(void)
 {
@@ -85,18 +86,19 @@ int main(void)
     }
     fail_mutex = 0;
     for (mode = 0; mode != 5; ++mode) {
-        lib_win32_handle a, b;
+        base_sync_task *a, *b;
         const lib_console_output_binding binding = { output, frame_output, LIB_NULL, 1u };
         lib_test_assert(lib_console_create(&object) == LIB_STATUS_OK);
         lib_console_set_generation(object, 1);
         lib_console_set_output_binding(object, &binding);
         lib_console_set_event_sink(object, input, LIB_NULL);
-        entered = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
-        release_gate = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
-        blocked = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
-        lib_test_assert(entered && release_gate && blocked);
-        a = lib_win32_create_thread(LIB_NULL, 0, writer, LIB_NULL, 0, LIB_NULL);
-        lib_test_assert(a && lib_win32_wait_for_single_object(entered, 5000) == LIB_WIN32_WAIT_OBJECT_0);
+        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &entered) == LIB_STATUS_OK);
+        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &release_gate) == LIB_STATUS_OK);
+        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &blocked) == LIB_STATUS_OK);
+        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &written) == LIB_STATUS_OK);
+        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &detached) == LIB_STATUS_OK);
+        lib_test_assert(base_sync_task_create(writer, LIB_NULL, &a) == LIB_STATUS_OK);
+        lib_test_assert(a && base_sync_event_wait(entered, 5000) == BASE_SYNC_WAIT_SIGNALED);
         /* Rebinding admits a new generation without waiting for an
            in-flight callback. Detach must still wait for that callback. */
         if (mode == 2) {
@@ -104,12 +106,12 @@ int main(void)
             lib_console_set_generation(object, 2u);
         }
         expected_gate = mode == 2 ? object->event_gate : object->output_lock;
-        b = lib_win32_create_thread(LIB_NULL, 0, detach, LIB_NULL, 0, LIB_NULL);
-        lib_test_assert(b && lib_win32_wait_for_single_object(blocked, 5000) == LIB_WIN32_WAIT_OBJECT_0);
-        lib_test_assert(lib_win32_wait_for_single_object(b, 0) == LIB_WIN32_WAIT_TIMEOUT);
-        lib_win32_set_event(release_gate);
-        lib_test_assert(lib_win32_wait_for_single_object(a, 5000) == LIB_WIN32_WAIT_OBJECT_0);
-        lib_test_assert(lib_win32_wait_for_single_object(b, 5000) == LIB_WIN32_WAIT_OBJECT_0);
+        lib_test_assert(base_sync_task_create(detach, LIB_NULL, &b) == LIB_STATUS_OK);
+        lib_test_assert(b && base_sync_event_wait(blocked, 5000) == BASE_SYNC_WAIT_SIGNALED);
+        lib_test_assert(base_sync_event_wait(detached, 0) == BASE_SYNC_WAIT_TIMED_OUT);
+        base_sync_event_signal(release_gate);
+        lib_test_assert(base_sync_event_wait(written, 5000) == BASE_SYNC_WAIT_SIGNALED);
+        lib_test_assert(base_sync_event_wait(detached, 5000) == BASE_SYNC_WAIT_SIGNALED);
         if (mode < 2) {
             lib_test_assert(lib_console_write_text(object, "x", 1u) == LIB_STATUS_INVALID_STATE);
             lib_test_assert(lib_console_write_text_frame(object, &frame) == LIB_STATUS_INVALID_STATE);
@@ -123,16 +125,17 @@ int main(void)
             lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_OK);
             event.binding_generation = 2u;
             lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_INVALID_STATE);
-            lib_win32_reset_event(entered);
+            base_sync_event_reset(entered);
             lib_console_set_event_sink(object, input, LIB_NULL);
             lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_OK);
-            lib_test_assert(lib_win32_wait_for_single_object(entered, 0) == LIB_WIN32_WAIT_OBJECT_0);
+            lib_test_assert(base_sync_event_wait(entered, 0) == BASE_SYNC_WAIT_SIGNALED);
         }
-        lib_win32_interlocked_exchange(&contender, 0);
-        lib_console_release(object);
+            lib_console_release(object);
         lib_test_assert(live_mutexes == 0);
-        lib_win32_close_handle(a); lib_win32_close_handle(b);
-        lib_win32_close_handle(entered); lib_win32_close_handle(release_gate); lib_win32_close_handle(blocked);
+        lib_test_assert(base_sync_task_destroy(a) == LIB_STATUS_OK);
+        lib_test_assert(base_sync_task_destroy(b) == LIB_STATUS_OK);
+        base_sync_event_destroy(written); base_sync_event_destroy(detached);
+        base_sync_event_destroy(entered); base_sync_event_destroy(release_gate); base_sync_event_destroy(blocked);
     }
     return 0;
 }

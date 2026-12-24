@@ -10,27 +10,8 @@
 
 typedef struct emulator_presentation emulator_presentation;
 
-typedef struct emulator_presentation_plan {
-    lib_bool window_enabled;
-    lib_bool vm_console_enabled;
-    lib_bool monitor_console_enabled;
-} emulator_presentation_plan;
-
 /* Only the serialized Session consumer controls this frontend. */
 kvm_session *emulator_presentation_kvm(const emulator_presentation *ui);
-emulator_presentation_plan emulator_session_derive_presentation(
-    kvm_session_selection selection, lib_bool console_control,
-    emulator_session_machine_state state, lib_bool frame_available, lib_bool graphics);
-
-typedef enum emulator_presentation_action {
-    EMULATOR_PRESENTATION_ACTION_NONE,
-    EMULATOR_PRESENTATION_ACTION_CREATE_WINDOW,
-    EMULATOR_PRESENTATION_ACTION_CREATE_VM_CONSOLE,
-    EMULATOR_PRESENTATION_ACTION_BIND_VM_CONSOLE,
-    EMULATOR_PRESENTATION_ACTION_BIND_MONITOR,
-    EMULATOR_PRESENTATION_ACTION_DESTROY_VM_CONSOLE,
-    EMULATOR_PRESENTATION_ACTION_DESTROY_WINDOW
-} emulator_presentation_action;
 
 typedef enum emulator_presentation_component {
     EMULATOR_PRESENTATION_COMPONENT_WINDOW,
@@ -50,7 +31,6 @@ typedef struct emulator_presentation_event {
     emulator_presentation_event_kind kind;
     lib_u32 run_generation;
     lib_bool monitor_line_rejected;
-    lib_bool from_console;
     union {
         kvm_input_event kvm;
         lib_console_line line;
@@ -68,7 +48,7 @@ lib_status emulator_presentation_create(const emulator_presentation_options *opt
  * callbacks, including when independent resource cleanup reports an error. */
 lib_status emulator_presentation_destroy(emulator_presentation *ui);
 void emulator_presentation_set_run_generation(emulator_presentation *ui, lib_u32 run_generation);
-lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulator_presentation_action action,
+lib_status emulator_presentation_apply_action(emulator_presentation *ui, kvm_surface_action action,
     emulator_session_machine_state state);
 lib_status emulator_presentation_set_state(emulator_presentation *ui, emulator_session_machine_state state);
 /* Pure producer callback: reads immutable UI options, fills an executor-owned
@@ -78,8 +58,7 @@ lib_status emulator_presentation_produce_console_status(void *context, kvm_text_
 lib_bool emulator_presentation_observe(emulator_presentation *ui, lib_u32 run_generation,
     lib_u32 *out_sequence, lib_bool *out_graphics);
 lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bool graphics, lib_u32 sequence,
-    lib_bool window_actual, lib_bool vm_console_current,
-    lib_bool console_status_surface);
+    lib_bool window_actual, lib_bool vm_console_current);
 lib_status emulator_presentation_write_monitor(emulator_presentation *ui, const char *text);
 lib_status emulator_presentation_request_monitor_line(emulator_presentation *ui);
 lib_status emulator_presentation_cancel_monitor_line(emulator_presentation *ui, lib_bool *out_completed);

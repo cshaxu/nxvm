@@ -7,13 +7,9 @@
 #include "lib/console-broker/console_interface.h"
 #include "emulator/control/control_interface.h"
 
-typedef struct emulator_presentation_input_context {
-    emulator_presentation *ui;
-    lib_bool vm_console;
-} emulator_presentation_input_context;
-
 struct emulator_presentation {
     emulator_control control;
+    console_broker *broker;
     kvm_session *kvm;
     emulator_presentation_event_sink event_sink;
     void *event_context;
@@ -22,9 +18,7 @@ struct emulator_presentation {
     const char *graphics_console_status_text;
     kvm_publisher *publisher;
     lib_atomic_u32 run_generation;
-    enum { CONSOLE_EMPTY, CONSOLE_STATUS, CONSOLE_GUEST } console_surface;
-    emulator_presentation_input_context window_input;
-    emulator_presentation_input_context console_input;
+    lib_bool console_text_active;
 };
 
 static lib_bool emulator_presentation_emit(emulator_presentation *ui, const emulator_presentation_event *event)
@@ -47,11 +41,8 @@ static void emulator_presentation_delivery_failed(void *opaque, lib_u64 source_i
 
 static lib_bool emulator_presentation_input(void *opaque, const kvm_input_event *input)
 {
-    emulator_presentation_input_context *context = (emulator_presentation_input_context *)opaque;
-    emulator_presentation *ui = context->ui;
+    emulator_presentation *ui = opaque;
     emulator_presentation_event event = { 0 };
-    if (input == LIB_NULL) return LIB_FALSE;
-    event.from_console = context->vm_console;
     event.kind = EMULATOR_PRESENTATION_EVENT_KVM_INPUT;
     event.run_generation = lib_atomic_u32_load_explicit(
         &ui->run_generation, LIB_MEMORY_ORDER_SEQ_CST);
@@ -63,7 +54,6 @@ static void emulator_presentation_monitor_receive(void *opaque, const lib_consol
 {
     emulator_presentation *ui = (emulator_presentation *)opaque;
     emulator_presentation_event event = { 0 };
-    if (source == LIB_NULL) return;
     if (source->kind == LIB_CONSOLE_EVENT_IO_FAILURE) {
         event.kind = EMULATOR_PRESENTATION_EVENT_CONSOLE_FAILED;
         (void)emulator_presentation_emit(ui, &event);
@@ -82,8 +72,6 @@ static lib_status emulator_presentation_emit_component(emulator_presentation *ui
 {
     emulator_presentation_event event = { 0 };
     event.kind = EMULATOR_PRESENTATION_EVENT_COMPONENT_COMPLETED;
-    event.run_generation = lib_atomic_u32_load_explicit(
-        &ui->run_generation, LIB_MEMORY_ORDER_SEQ_CST);
     event.value.component.component = component;
     event.value.component.exists = exists;
     return emulator_presentation_emit(ui, &event) ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
@@ -93,8 +81,6 @@ static lib_status emulator_presentation_emit_broker(emulator_presentation *ui, l
 {
     emulator_presentation_event event = { 0 };
     event.kind = EMULATOR_PRESENTATION_EVENT_BROKER_COMPLETED;
-    event.run_generation = lib_atomic_u32_load_explicit(
-        &ui->run_generation, LIB_MEMORY_ORDER_SEQ_CST);
     event.value.broker_vm_console_current = vm_current;
     return emulator_presentation_emit(ui, &event) ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
@@ -103,15 +89,6 @@ static const char *emulator_presentation_title(const emulator_presentation *ui, 
 {
     return state == EMULATOR_SESSION_MACHINE_PAUSED ? ui->paused_window_title :
         ui->running_window_title;
-}
-
-static void emulator_presentation_bind_input(emulator_presentation_input_context *input,
-    kvm_component_options *options)
-{
-    options->input_sink = emulator_presentation_input;
-    options->input_context = input;
-    options->failure_sink = emulator_presentation_delivery_failed;
-    options->failure_context = input->ui;
 }
 
 kvm_session *emulator_presentation_kvm(const emulator_presentation *ui)
@@ -132,9 +109,6 @@ lib_status emulator_presentation_create(const emulator_presentation_options *opt
     ui = lib_allocate_zero(1u, sizeof(*ui));
     if (ui == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     lib_atomic_u32_initialize(&ui->run_generation, 0u);
-    ui->window_input.ui = ui;
-    ui->console_input.ui = ui;
-    ui->console_input.vm_console = LIB_TRUE;
     ui->event_context = event_context;
     ui->event_sink = event_sink;
     ui->running_window_title = options->running_window_title;
@@ -142,18 +116,20 @@ lib_status emulator_presentation_create(const emulator_presentation_options *opt
     ui->graphics_console_status_text = options->graphics_console_status_text;
     ui->publisher = options->publisher;
     kvm_session_options settings = options->kvm;
-    emulator_presentation_bind_input(&ui->window_input, &settings.window.component);
-    emulator_presentation_bind_input(&ui->console_input, &settings.console);
+    settings.delivery = (kvm_component_delivery) {
+        .input_sink = emulator_presentation_input, .input_context = ui,
+        .failure_sink = emulator_presentation_delivery_failed, .failure_context = ui
+    };
     status = kvm_session_create(&settings, &ui->kvm);
     if (status == LIB_STATUS_OK) {
         kvm_session_bind_publisher(ui->kvm, options->publisher);
         status = emulator_control_initialize(&ui->control, emulator_presentation_monitor_receive, ui);
     }
     if (status == LIB_STATUS_OK)
-        status = console_broker_create(ui->control.monitor, CONSOLE_BROKER_COOKED_LINES,
-            &ui->control.broker);
+        status = console_broker_create(emulator_control_console(&ui->control), LIB_CONSOLE_COOKED_LINES,
+            &ui->broker);
     if (status != LIB_STATUS_OK) {
-        if (ui->control.monitor) emulator_control_dispose(&ui->control);
+        if (emulator_control_console(&ui->control)) emulator_control_dispose(&ui->control);
         kvm_session_destroy(ui->kvm);
         lib_release(ui);
         return status;
@@ -168,7 +144,7 @@ lib_status emulator_presentation_destroy(emulator_presentation *ui)
 {
     if (ui == LIB_NULL) return LIB_STATUS_OK;
     kvm_publisher_set_console_status_source(ui->publisher, LIB_NULL, LIB_NULL, LIB_FALSE);
-    lib_status status = console_broker_destroy(ui->control.broker);
+    lib_status status = console_broker_destroy(ui->broker);
     lib_status cleanup = kvm_session_destroy(ui->kvm);
     emulator_control_dispose(&ui->control);
     lib_release(ui);
@@ -181,41 +157,42 @@ void emulator_presentation_set_run_generation(emulator_presentation *ui, lib_u32
         run_generation, LIB_MEMORY_ORDER_SEQ_CST);
 }
 
-lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulator_presentation_action action,
+lib_status emulator_presentation_apply_action(emulator_presentation *ui, kvm_surface_action action,
     emulator_session_machine_state state)
 {
     lib_status status;
     emulator_presentation_component component;
     if (ui == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     switch (action) {
-    case EMULATOR_PRESENTATION_ACTION_NONE: return LIB_STATUS_OK;
-    case EMULATOR_PRESENTATION_ACTION_CREATE_WINDOW:
+    case KVM_SURFACE_NONE: return LIB_STATUS_OK;
+    case KVM_SURFACE_CREATE_WINDOW:
         status = kvm_session_create_window(ui->kvm, emulator_presentation_title(ui, state),
             state != EMULATOR_SESSION_MACHINE_RUNNING);
         component = EMULATOR_PRESENTATION_COMPONENT_WINDOW;
         break;
-    case EMULATOR_PRESENTATION_ACTION_CREATE_VM_CONSOLE:
+    case KVM_SURFACE_CREATE_CONSOLE:
         status = kvm_session_create_console(ui->kvm);
         component = EMULATOR_PRESENTATION_COMPONENT_VM_CONSOLE;
         break;
-    case EMULATOR_PRESENTATION_ACTION_BIND_VM_CONSOLE:
-    case EMULATOR_PRESENTATION_ACTION_BIND_MONITOR: {
-        lib_bool raw = action == EMULATOR_PRESENTATION_ACTION_BIND_VM_CONSOLE;
+    case KVM_SURFACE_ATTACH_CONSOLE:
+    case KVM_SURFACE_DETACH_CONSOLE: {
+        lib_bool raw = action == KVM_SURFACE_ATTACH_CONSOLE;
         lib_console *vm = kvm_session_console(ui->kvm);
+        lib_console *monitor = emulator_control_console(&ui->control);
         if (!vm) return LIB_STATUS_INVALID_STATE;
-        status = console_broker_replace(ui->control.broker,
-            raw ? ui->control.monitor : vm, raw ? vm : ui->control.monitor,
-            raw ? CONSOLE_BROKER_RAW_EVENTS : CONSOLE_BROKER_COOKED_LINES);
+        status = console_broker_replace(ui->broker,
+            raw ? monitor : vm, raw ? vm : monitor,
+            raw ? LIB_CONSOLE_RAW_EVENTS : LIB_CONSOLE_COOKED_LINES);
         if (status != LIB_STATUS_OK) return status;
-        if (!raw && state != EMULATOR_SESSION_MACHINE_RUNNING) console_broker_request_focus();
+        if (!raw && state != EMULATOR_SESSION_MACHINE_RUNNING) lib_console_request_focus();
         return emulator_presentation_emit_broker(ui, raw);
     }
-    case EMULATOR_PRESENTATION_ACTION_DESTROY_VM_CONSOLE:
+    case KVM_SURFACE_DESTROY_CONSOLE:
         status = kvm_session_destroy_console(ui->kvm);
-        ui->console_surface = CONSOLE_EMPTY;
+        ui->console_text_active = LIB_FALSE;
         component = EMULATOR_PRESENTATION_COMPONENT_VM_CONSOLE;
         break;
-    case EMULATOR_PRESENTATION_ACTION_DESTROY_WINDOW:
+    case KVM_SURFACE_DESTROY_WINDOW:
         status = kvm_session_destroy_window(ui->kvm);
         component = EMULATOR_PRESENTATION_COMPONENT_WINDOW;
         break;
@@ -223,7 +200,7 @@ lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulato
     }
     if (status != LIB_STATUS_OK) return status;
     return emulator_presentation_emit_component(ui, component,
-        action == EMULATOR_PRESENTATION_ACTION_CREATE_WINDOW || action == EMULATOR_PRESENTATION_ACTION_CREATE_VM_CONSOLE);
+        action == KVM_SURFACE_CREATE_WINDOW || action == KVM_SURFACE_CREATE_CONSOLE);
 }
 
 lib_status emulator_presentation_set_state(emulator_presentation *ui, emulator_session_machine_state state)
@@ -272,22 +249,17 @@ lib_bool emulator_presentation_observe(emulator_presentation *ui, lib_u32 run_ge
 }
 
 lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bool graphics, lib_u32 sequence,
-    lib_bool window_actual, lib_bool vm_console_current,
-    lib_bool console_status_surface)
+    lib_bool window_actual, lib_bool vm_console_current)
 {
-    lib_status status;
-    lib_bool show_status;
-    if (ui == LIB_NULL || ui->publisher == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (graphics && vm_console_current && !console_status_surface) return LIB_STATUS_UNSUPPORTED;
-    show_status = graphics && console_status_surface;
-    status = kvm_session_publish_frame(ui->kvm, sequence, window_actual,
-        vm_console_current && !(show_status && ui->console_surface == CONSOLE_STATUS));
+    if (ui == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    lib_status status = kvm_session_publish_frame(ui->kvm, (kvm_frame_publication) {
+        .sequence = sequence, .graphics = graphics, .console_current = vm_console_current
+    });
     if (status == LIB_STATUS_OK && vm_console_current) {
-        if (!show_status && !window_actual && ui->console_surface != CONSOLE_GUEST)
-            console_broker_request_focus();
-        /* A retiring Window still owns focus until its completion arrives. */
-        ui->console_surface = show_status ? CONSOLE_STATUS :
-            (window_actual ? CONSOLE_EMPTY : CONSOLE_GUEST);
+        /* A retiring Window owns focus until its completion arrives. */
+        lib_bool text = !graphics && !window_actual;
+        if (text && !ui->console_text_active) lib_console_request_focus();
+        ui->console_text_active = text;
     }
     return status;
 }
@@ -301,11 +273,11 @@ lib_status emulator_presentation_write_monitor(emulator_presentation *ui, const 
 lib_status emulator_presentation_request_monitor_line(emulator_presentation *ui)
 {
     return ui == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT :
-        emulator_control_request_line(&ui->control);
+        emulator_control_request_line(&ui->control, ui->broker);
 }
 
 lib_status emulator_presentation_cancel_monitor_line(emulator_presentation *ui, lib_bool *out_completed)
 {
     return ui == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT :
-        emulator_control_cancel_line(&ui->control, out_completed);
+        emulator_control_cancel_line(&ui->control, ui->broker, out_completed);
 }

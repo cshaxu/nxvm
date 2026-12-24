@@ -11,6 +11,14 @@
  * native handle, process ownership, reader, or presentation policy. Console
  * Broker alone binds a logical object to native Console I/O. */
 
+typedef enum lib_console_mode {
+    LIB_CONSOLE_RAW_EVENTS,
+    LIB_CONSOLE_COOKED_LINES
+} lib_console_mode;
+
+/* Best effort on the active host desktop. Binding an input reader never requests focus. */
+void lib_console_request_focus(void);
+
 typedef struct lib_console lib_console;
 
 #define LIB_CONSOLE_LINE_CAPACITY 1024u

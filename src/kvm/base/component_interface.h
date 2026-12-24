@@ -16,11 +16,14 @@ typedef void (*kvm_component_failure_sink)(void *context,
 /* Identical creation contract for every KVM leaf. Leaf-specific capability is
  * deliberately absent here: Window title/mouse and Console logical-handle
  * access remain explicit leaf APIs. */
-typedef struct kvm_component_options {
+typedef struct kvm_component_delivery {
     kvm_input_sink input_sink;
     void *input_context;
     kvm_component_failure_sink failure_sink;
     void *failure_context;
+} kvm_component_delivery;
+
+typedef struct kvm_component_options {
     kvm_hotkey_registry hotkeys;
 } kvm_component_options;
 

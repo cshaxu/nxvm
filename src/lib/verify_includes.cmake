@@ -43,13 +43,17 @@ function(shared_includes file output)
             shared_reject("Platform implementation is component-local: ${file} -> ${owner}")
         endif()
     endforeach()
+    if(normalized MATCHES "/console/+backend_interface[.]h" AND
+       NOT file MATCHES "^(src|test)/lib/(console|console-broker)/")
+        shared_reject("Unauthorized Console backend consumer: ${file}")
+    endif()
     if(normalized MATCHES "/console/+binding_interface[.]h" AND
        NOT file MATCHES "^(src|test)/lib/(console|console-broker)/.+[.]c$" AND
        (NOT DEFINED shared_binding_test OR NOT file MATCHES "${shared_binding_test}"))
         shared_reject("Unauthorized Console binding consumer: ${file}")
     endif()
     if(normalized MATCHES "input_adapter_interface[.]h" AND
-       NOT file MATCHES "^src/lib/base/input[.]h$" AND
+       NOT file MATCHES "^src/lib/(base/input|window/window_interface)[.]h$" AND
        (NOT DEFINED shared_adapter OR NOT file MATCHES "${shared_adapter}") AND
        NOT file MATCHES "^test/lib/base/keyboard_character_interface[.]h$")
         shared_reject("Unauthorized Base input adapter consumer: ${file}")

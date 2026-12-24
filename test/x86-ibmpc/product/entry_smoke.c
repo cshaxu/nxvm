@@ -58,6 +58,30 @@ lib_bool emulator_session_run(emulator_session *session)
     return LIB_TRUE;
 }
 
+static emulator_session_machine_state app_mapping(void *context, emulator_machine_state state)
+{
+    (void)context;
+    (void)state;
+    return EMULATOR_SESSION_MACHINE_ERROR;
+}
+
+static lib_bool pc_mapping(const emulator_product_machine *machine)
+{
+    static const emulator_session_machine_state expected[] = {
+        [EMULATOR_MACHINE_STOPPED] = EMULATOR_SESSION_MACHINE_STOPPED,
+        [EMULATOR_MACHINE_STARTING] = EMULATOR_SESSION_MACHINE_INIT,
+        [EMULATOR_MACHINE_RUNNING] = EMULATOR_SESSION_MACHINE_RUNNING,
+        [EMULATOR_MACHINE_PAUSED] = EMULATOR_SESSION_MACHINE_PAUSED,
+        [EMULATOR_MACHINE_ERROR] = EMULATOR_SESSION_MACHINE_ERROR,
+        [EMULATOR_MACHINE_RESET_COMPLETED] = EMULATOR_SESSION_MACHINE_RESET_COMPLETED
+    };
+    if (!machine->map_state || machine->state_context) return LIB_FALSE;
+    for (lib_size i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i)
+        if (machine->map_state(machine->state_context, (emulator_machine_state)i) != expected[i])
+            return LIB_FALSE;
+    return LIB_TRUE;
+}
+
 lib_i32 emulator_product_run(const emulator_product_definition *definition)
 {
     struct fixture_product product = {0};
@@ -66,6 +90,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
 
     if (definition == LIB_NULL || definition->configure == LIB_NULL) return 1;
     if (lib_text_compare(definition->build_timestamp, "fixture") != 0) return 1;
+    if (!pc_mapping(&definition->machine)) return 1;
     received_banner = definition->banner;
     ++created;
     if (failure == 1u) {
@@ -97,7 +122,7 @@ lib_i32 main(void)
         .banner = "PC",
         .build_timestamp = "fixture",
         .machine = {.machine = &fixture, .bind = fixture_bind,
-            .destroy = fixture_destroy},
+            .destroy = fixture_destroy, .map_state = app_mapping, .state_context = &fixture},
         .ui = {.console_control = LIB_TRUE, .kvm = {
             .window = {.keep_mouse_capture_on_unfocus = LIB_TRUE,
                 .content_policy = KVM_WINDOW_CONTENT_ADAPTIVE},

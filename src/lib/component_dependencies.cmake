@@ -1,9 +1,10 @@
 include("${CMAKE_CURRENT_LIST_DIR}/verify_diagnostic.cmake")
 
 # One exact direct-edge map for source includes and build linkage.
-set(library_components types base console console-broker storage audio-pcm audio-midi)
+set(library_components types base window console console-broker storage audio-pcm audio-midi)
 set(library_dependencies_types "")
 set(library_dependencies_base types)
+set(library_dependencies_window types base)
 set(library_dependencies_console types base)
 set(library_dependencies_console-broker types base console)
 set(library_dependencies_storage types base)

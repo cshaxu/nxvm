@@ -145,19 +145,16 @@ static void kvm_console_consume_frame(kvm_console *console, lib_status *latest)
     if (!retained) kvm_component_fail(&console->base, *latest);
 }
 
-void kvm_console_run(kvm_console *console)
+static void kvm_console_run(void *context, const base_sync_task *task)
 {
+    kvm_console *console = context;
     lib_status latest = LIB_STATUS_OK;
-    base_sync_event *events[] = { console->base.mailboxes.wake, console->stop };
     while (lib_atomic_i32_load_explicit(&console->base.stopping,
         LIB_MEMORY_ORDER_ACQUIRE) == 0) {
         kvm_component_control control;
-        lib_u32 event_index;
-        base_sync_wait_result wake;
-
-        wake = base_sync_wait_any(events, 2u, LIB_NULL, LIB_UINT32_MAX,
-            &event_index);
-        if (wake != BASE_SYNC_WAIT_SIGNALED) {
+        base_sync_wait_result wake = base_sync_wait_any(&console->base.mailboxes.wake,
+            1u, task, LIB_UINT32_MAX, LIB_NULL);
+        if (wake != BASE_SYNC_WAIT_SIGNALED && wake != BASE_SYNC_WAIT_CANCELLED) {
             kvm_component_fail(&console->base, LIB_STATUS_IO_ERROR);
             break;
         }
@@ -182,15 +179,12 @@ done:
 
 lib_status kvm_console_worker_start(kvm_console *console)
 {
-    lib_status status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &console->stop);
-    if (status != LIB_STATUS_OK) return LIB_STATUS_NO_MEMORY;
+    lib_status status;
     /* Install before launch so even immediate worker failure detaches last. */
     lib_console_set_event_sink(console->logical_console, kvm_console_receive_event, console);
-    status = kvm_console_platform_start(console);
-    if (status != LIB_STATUS_OK) {
+    status = base_sync_task_create(kvm_console_run, console, &console->worker);
+    if (status != LIB_STATUS_OK)
         lib_console_set_event_sink(console->logical_console, LIB_NULL, LIB_NULL);
-        base_sync_event_destroy(console->stop);
-    }
     return status;
 }
 
@@ -198,10 +192,9 @@ lib_status kvm_console_worker_join(kvm_console *console)
 {
     /* Destruction closes admission. A separate terminal wake covers failed notification.
      * If the wake fails only an already finished worker may be reclaimed. */
-    lib_status status = base_sync_event_signal(console->stop);
-    lib_status joined = kvm_console_platform_join(console, status == LIB_STATUS_OK);
+    lib_status status = base_sync_task_request_cancel(console->worker);
+    lib_status joined = base_sync_task_reap(console->worker, status == LIB_STATUS_OK);
     if (joined == LIB_STATUS_INTERNAL_ERROR)
         lib_process_exit_immediate(LIB_STATUS_INTERNAL_ERROR);
-    base_sync_event_destroy(console->stop);
     return status == LIB_STATUS_OK ? joined : status;
 }

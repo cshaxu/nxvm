@@ -106,15 +106,16 @@ lib_status base_sync_platform_task_create(base_sync_task_entry entry,
     return LIB_STATUS_OK;
 }
 
-lib_status base_sync_platform_task_join(base_sync_task *task)
+lib_status base_sync_platform_task_join(base_sync_task *task, lib_bool wait)
 {
     struct base_sync_win32_task *state = (struct base_sync_win32_task *)task;
-    return lib_win32_wait_for_single_object(state->thread, LIB_WIN32_INFINITE) ==
+    return lib_win32_wait_for_single_object(state->thread, wait ? LIB_WIN32_INFINITE : 0u) ==
         LIB_WIN32_WAIT_OBJECT_0 ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
-void base_sync_platform_task_destroy(base_sync_task *task)
+lib_status base_sync_platform_task_destroy(base_sync_task *task)
 {
     struct base_sync_win32_task *state = (struct base_sync_win32_task *)task;
-    (void)lib_win32_close_handle(state->thread);
+    lib_bool closed = lib_win32_close_handle(state->thread);
     lib_release(state);
+    return closed ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }

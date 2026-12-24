@@ -34,27 +34,33 @@ shared_register_test(kvm base/hotkey_policy kvm-base)
 shared_register_test(kvm base/input_delivery kvm-base)
 shared_register_test(kvm window/geometry kvm-window)
 shared_register_test(kvm session/session kvm-session)
-shared_register_test(kvm console/linux/component kvm-console)
-shared_register_test(kvm window/linux/component kvm-window)
+shared_register_test(kvm console/worker_unavailable kvm-console)
+shared_register_test(kvm window/component kvm-window)
+target_sources(kvm-test-window-component PRIVATE "${KVM_ROOT}/window/events.c" "${KVM_ROOT}/window/window.c")
+lib_test_window(kvm-test-window-component unavailable)
 
-if(WIN32)
+if(lib_test_desktop)
     shared_register_test(kvm base/kvm_frame_lock kvm-base)
-    shared_register_test(kvm window/win32/modifier_state types user32)
     shared_register_test(kvm window/kvm_leaf_control_capacity kvm-window)
-    shared_register_test(kvm console/win32/kvm_console_retirement_barrier kvm-console)
+    shared_register_test(kvm console/kvm_console_retirement_barrier kvm-console)
     shared_register_test(kvm base/kvm_keyboard_lifetime kvm-base)
-    shared_register_test(kvm console/win32/console_keyboard_lifetime kvm-console)
-    shared_register_test(kvm console/win32/kvm_shutdown_failure kvm-console FAULT_COUNT 4)
-    shared_register_test(kvm window/win32/kvm_window_capture_contract kvm-window FAULT_COUNT 4)
+    shared_register_test(kvm console/console_keyboard_lifetime kvm-console)
+    shared_register_test(kvm console/kvm_shutdown_failure kvm-console FAULT_COUNT 4)
+    shared_register_test(kvm window/kvm_window_capture_contract kvm-window FAULT_COUNT 4)
     foreach(probe IN ITEMS window/kvm_frame_damage_mouse integration/kvm_window_retirement
-            integration/kvm_window_modal window/win32/kvm_input_admission
-            window/win32/window_keyboard_lifetime)
+            integration/kvm_window_modal window/kvm_input_admission
+            window/window_keyboard_lifetime)
         shared_register_test(kvm ${probe} kvm-window)
     endforeach()
+    lib_test_window(kvm-test-window-kvm_window_capture_contract capture)
+    lib_test_window(kvm-test-window-kvm_input_admission keyboard)
+    lib_test_window(kvm-test-window-window_keyboard_lifetime keyboard)
+    lib_test_window(kvm-test-integration-kvm_window_retirement retirement)
+    lib_test_window(kvm-test-integration-kvm_window_modal desktop)
     lib_test_broker_display()
     shared_register_test(kvm integration/console_broker_display
         lib-test-broker-display console-broker kvm-console)
-    target_sources(kvm-test-integration-kvm_window_retirement PRIVATE window/win32/retirement.c)
+    target_sources(kvm-test-integration-kvm_window_retirement PRIVATE window/retirement.c)
     # Real native windows/consoles can affect the user's desktop even when hidden.
     set_property(TEST kvm.integration/kvm_window_modal kvm.integration/kvm_window_retirement
         kvm.integration/console_broker_display APPEND PROPERTY LABELS desktop)
@@ -64,7 +70,7 @@ if(WIN32)
         kvm.integration/console_broker_display PROPERTY RESOURCE_LOCK native_desktop)
 endif()
 
-if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_GENERATOR STREQUAL "Ninja")
+if(lib_test_desktop AND CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_GENERATOR STREQUAL "Ninja")
     add_test(NAME kvm.integration/kvm_frontend COMMAND "${CMAKE_COMMAND}"
         "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
         "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"

@@ -61,8 +61,8 @@ An arrow means the component on the right may use the generic contract of the
 component on the left:
 
 ```text
-types -> base + console + console-broker + storage + audio/pcm + audio/midi
-base -> console + console-broker + storage + audio/pcm
+types -> base + window + console + console-broker + storage + audio/pcm + audio/midi
+base -> window + console + console-broker + storage + audio/pcm
 console -> console-broker
 ```
 
@@ -77,9 +77,11 @@ native binding above Console. No service depends on a presentation frontend.
   selection; platform declaration groups live in `types/win32` and
   `types/linux`. The compiler-only atomic adaptation remains common.
 - `base` owns generic sync/time, input decoding and UTF-8 scalar validation and depends only on Types. Console reuses its blocking mutex.
-- `console` provides the logical Console object. It is a neutral synchronous
+- `console` provides the logical Console object and a separate native backend for Broker. The logical object is a neutral synchronous
   endpoint: it has no native handle, platform input mode, Window, raw Console,
   monitor, or product-lifecycle meaning.
+- `window` supplies native message dispatch, geometry, pointer capture and
+  pixel surfaces. The caller controls sizing, presentation and input policy.
 - `console-broker` exposes an opaque `console_broker` that binds one caller-owned
   logical Console to native I/O. A caller supplies its
   expected Current Console on every replacement or cooked-line request; the broker
@@ -140,7 +142,7 @@ synchronously reenter binding replacement or destruction on the same owner.
 
 Win32 cooked input emits only complete bounded lines. Overflow drains through
 LF, emits one REJECTED_LINE, and never submits a truncated tail. Binding either
-reader leaves focus alone. Only console_broker_request_focus requests it. The reader's
+reader leaves focus alone. Only lib_console_request_focus requests it. The reader's
 confirmed retirement, not focus, establishes the input handoff.
 
 Cooked-line cancellation uses the same retirement/join as replacement, without
@@ -150,8 +152,8 @@ after join. Callbacks may not synchronously cancel their own reader. Cancellatio
 does not print or rearm; the caller owns those decisions. Linux Console remains
 unsupported through the same API, as for its existing activation contract.
 
-Win32 broker keeps stream output in the original screen buffer and frame output
-in one lazily allocated alternate buffer, both owned by the same broker.
+The Win32 Console backend keeps stream output in the original screen buffer and frame output
+in one lazily allocated alternate buffer, both owned by that backend.
 Selection and display-metadata restoration are inside the existing output
 transaction, before the next reader starts. Same-mode replacement does not
 switch screens. Raw frame output preserves the native window extent rather

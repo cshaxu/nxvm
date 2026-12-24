@@ -7,6 +7,8 @@
 
 static lib_u32 allocations, releases, joins, allocation_attempts, fail_allocation;
 static lib_i32 fail_create, fail_signal, fail_reset, fail_thread, fail_join;
+static lib_win32_handle fail_close;
+static lib_win32_dword join_timeout;
 static lib_iptr observed_identity;
 static lib_win32_handle LIB_WIN32_WINAPI create_event(lib_win32_lpsecurity_attributes attributes, lib_win32_bool manual,
     lib_win32_bool initial, lib_win32_lpcstr name)
@@ -23,7 +25,15 @@ static void *allocate(lib_size count, lib_size size)
 static void release(void *memory)
 { if (memory) ++releases; lib_release(memory); }
 static lib_win32_dword LIB_WIN32_WINAPI join_wait(lib_win32_handle handle, lib_win32_dword timeout)
-{ ++joins; return fail_join ? LIB_WIN32_WAIT_FAILED : lib_win32_wait_for_single_object(handle, timeout); }
+{
+    ++joins;
+    join_timeout = timeout;
+    return fail_join ? LIB_WIN32_WAIT_FAILED : lib_win32_wait_for_single_object(handle, timeout);
+}
+static lib_win32_bool LIB_WIN32_WINAPI close_handle(lib_win32_handle handle)
+{ return lib_win32_close_handle(handle) && handle != fail_close; }
+#undef lib_win32_close_handle
+#define lib_win32_close_handle close_handle
 static lib_win32_handle LIB_WIN32_WINAPI create_thread(lib_win32_lpsecurity_attributes a, lib_win32_size_t size,
     lib_win32_thread_start_routine entry, lib_win32_lpvoid context, lib_win32_dword flags, lib_win32_lpdword id)
 { return fail_thread ? LIB_NULL : lib_win32_create_thread(a, size, entry, context, flags, id); }
@@ -135,6 +145,26 @@ int main(void)
         lib_test_assert(base_sync_task_destroy(task) == LIB_STATUS_OK);
         lib_test_assert(allocations == releases && joins == 4);
     }
+    /* Cancellation failure permits only a nonblocking exit check. Once
+     * joined, even a reported close failure consumes the owned task. */
+    lib_test_assert(base_sync_task_create(task_entry, &completed, &task) == LIB_STATUS_OK);
+    fail_signal = 1;
+    lib_test_assert(base_sync_task_request_cancel(task) == LIB_STATUS_IO_ERROR);
+    fail_signal = 0;
+    lib_test_assert(base_sync_task_reap(task, LIB_FALSE) == LIB_STATUS_INTERNAL_ERROR);
+    lib_test_assert(join_timeout == 0u && releases + 2u == allocations);
+    lib_test_assert(base_sync_task_request_cancel(task) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_task_join(task) == LIB_STATUS_OK && join_timeout == LIB_WIN32_INFINITE);
+    fail_close = ((struct base_sync_win32_task *)task)->thread;
+    lib_test_assert(base_sync_task_reap(task, LIB_FALSE) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(join_timeout == 0u && allocations == releases);
+    /* Destroy callers retain the task on every failure. A consumed
+     * task must never be offered for retry after a close error. */
+    lib_test_assert(base_sync_task_create(task_entry, &completed, &task) == LIB_STATUS_OK);
+    fail_close = ((struct base_sync_win32_task *)task)->thread;
+    lib_test_assert(base_sync_task_destroy(task) == LIB_STATUS_OK);
+    lib_test_assert(join_timeout == LIB_WIN32_INFINITE && allocations == releases);
+    fail_close = LIB_NULL;
     event = (void *)1;
     fail_create = 1;
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &event) ==

@@ -22,7 +22,8 @@ project in test/kvm.
   native broker before destroying the raw Console.
 
 The direct dependency map is in component_dependencies.cmake. Both leaves
-share KVM Base and Types. They never call each other. Only leaf implementations
+share KVM Base and Types. Lib Window and Lib Console provide the native operations.
+KVM owns frame selection, scaling, capture decisions and event handling. They never call each other. Only leaf implementations
 use Base worker, mailbox and input support contracts. Generic keyboard and
 mouse values belong to Lib Types. Native keyboard decoding belongs to Lib Base.
 
@@ -88,16 +89,19 @@ Broker replacement holds its transaction lock through old output-sink cleanup;
 the backend output lock is released first so in-flight writes can complete.
 
 Each component receives a process-wide monotonic, never-reused
-`source_identity`. Every `kvm_input_event` carries this identity, which remains
+`origin.identity`. Every `kvm_input_event` carries the leaf kind in `origin.source`
+and this identity through a shared delivery contract. The identity remains
 unambiguous when component storage is reused. `KVM_EVENT_SOURCE_RETIRED`
 ends the source lifetime and lets the application clear its pressed keys.
+Products injecting keys directly use zero origin (synthetic, identity zero).
+Frame publication takes a kvm_frame_publication value. Pass the actual frame
+kind and raw Console grant. A displayed Window can also show text.
 
 Default mailbox waits reuse a Base auto-reset
 Event per mailbox; no separate KVM condition implementation remains.
 
-The public component contracts are cross-platform. This corpus currently has
-supported Win32 leaves; Linux KVM leaves are intentional
-`LIB_STATUS_UNSUPPORTED` placeholders, not claimed presenter implementations.
+The public component contracts are cross-platform. Lib supplies the native
+operations. Windows is supported. Linux presentation remains deferred.
 
 Unrecoverable input delivery rejection closes the source immediately; the
 detecting thread reports the first failure once independently of wake success;
@@ -128,7 +132,7 @@ surface across cursor changes when all immutable image inputs match.
 ### Windows native input integration
 
 Window capture reserves the process-wide raw mouse registration before focus
-or clipping changes. KVM serializes registration query/update across its Windows;
+or clipping changes. Lib Window serializes registration query/update across its Windows;
 release removes only its own binding, after native capture/clipping cleanup.
 The lock is never held across focus/capture calls that can dispatch messages.
 Third-party code using Raw Input directly must not concurrently replace/remove

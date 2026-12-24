@@ -27,21 +27,10 @@ add_library(kvm-base STATIC ${KVM_BASE_SOURCES})
 target_link_libraries(kvm-base PUBLIC types base kvm-types)
 
 add_library(kvm-window STATIC window/window.c window/geometry.c window/render.c window/motion.c
-    window/worker.c window/layout.c window/presentation.c)
-if(WIN32)
-    target_link_libraries(kvm-window PRIVATE user32 gdi32)
-    set(kvm_platform win32)
-    target_sources(kvm-window PRIVATE
-        window/win32/geometry.c window/win32/input.c
-        window/win32/mouse.c window/win32/presentation.c window/win32/component.c)
-else()
-    set(kvm_platform linux)
-    target_sources(kvm-window PRIVATE window/linux/component.c)
-endif()
-target_link_libraries(kvm-window PUBLIC types base kvm-base)
+    window/worker.c window/layout.c window/presentation.c window/events.c)
+target_link_libraries(kvm-window PUBLIC types base window kvm-base)
 
 add_library(kvm-console STATIC console/console.c console/worker.c)
-target_sources(kvm-console PRIVATE console/${kvm_platform}/component.c)
 target_link_libraries(kvm-console PUBLIC types base console kvm-base)
 
 add_subdirectory(session)

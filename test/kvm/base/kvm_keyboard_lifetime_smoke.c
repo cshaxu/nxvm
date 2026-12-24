@@ -21,7 +21,7 @@ static lib_bool capture_event(void *opaque, const kvm_input_event *event)
     if (++c->attempts == c->reject_at) return LIB_FALSE;
     lib_test_assert(c->count < 256);
     c->events[c->count] = *event;
-    c->events[c->count++].source_identity = 0;
+    c->events[c->count++].origin.identity = 0;
     return LIB_TRUE;
 }
 static lib_bool submit(kvm_hotkey_matcher *m, capture *c, lib_key key, lib_u32 scan,

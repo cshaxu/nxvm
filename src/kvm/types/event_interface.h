@@ -20,11 +20,23 @@ typedef enum kvm_event_type {
      * this source. */
     KVM_EVENT_INPUT_RESET,
     /* A raw component is permanently retiring. This is its final asynchronous
-     * lifetime fact; the application clears pressed state by source_identity. */
+     * lifetime fact; the application clears pressed state by origin.identity. */
     KVM_EVENT_SOURCE_RETIRED,
     KVM_EVENT_ACK,
     KVM_EVENT_WINDOW_VIEWPORT_CHANGED
 } kvm_event_type;
+
+typedef enum kvm_input_source {
+    KVM_INPUT_SYNTHETIC = 0,
+    KVM_INPUT_CONSOLE,
+    KVM_INPUT_WINDOW
+} kvm_input_source;
+
+/* Zero denotes product input. A leaf identity is monotonic and nonzero. */
+typedef struct kvm_input_origin {
+    lib_u64 identity;
+    kvm_input_source source;
+} kvm_input_origin;
 
 typedef enum kvm_session_selection {
     KVM_SESSION_CONSOLE,
@@ -47,8 +59,7 @@ typedef struct kvm_window_viewport {
 #define KVM_HOTKEY_IDENTIFIER_CAPACITY 64u
 
 typedef struct kvm_input_event {
-    /* A monotonic identity survives retirement and storage reuse. */
-    lib_u64 source_identity;
+    kvm_input_origin origin;
     kvm_event_type type;
     union {
         struct {

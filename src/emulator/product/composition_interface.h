@@ -17,8 +17,8 @@ typedef struct emulator_product_definition {
     const char *banner;
     const char *build_timestamp;
     emulator_product_machine machine;
-    void *context;
     emulator_product_configure configure;
+    void *context;
 } emulator_product_definition;
 
 lib_i32 emulator_product_run(const emulator_product_definition *definition);

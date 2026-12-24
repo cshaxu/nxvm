@@ -75,7 +75,15 @@ lib_bool base_sync_task_cancelled(const base_sync_task *task)
 
 lib_status base_sync_task_join(base_sync_task *task)
 {
-    return task == LIB_NULL ? LIB_STATUS_OK : base_sync_platform_task_join(task);
+    return task == LIB_NULL ? LIB_STATUS_OK : base_sync_platform_task_join(task, LIB_TRUE);
+}
+
+lib_status base_sync_task_reap(base_sync_task *task, lib_bool wait)
+{
+    if (base_sync_platform_task_join(task, wait) != LIB_STATUS_OK)
+        return LIB_STATUS_INTERNAL_ERROR;
+    base_sync_event_destroy(task->cancellation);
+    return base_sync_platform_task_destroy(task);
 }
 
 lib_status base_sync_task_destroy(base_sync_task *task)
@@ -84,9 +92,6 @@ lib_status base_sync_task_destroy(base_sync_task *task)
     if (task == LIB_NULL) return LIB_STATUS_OK;
     status = base_sync_event_signal(task->cancellation);
     if (status != LIB_STATUS_OK) return status;
-    status = base_sync_platform_task_join(task);
-    if (status != LIB_STATUS_OK) return status;
-    base_sync_event_destroy(task->cancellation);
-    base_sync_platform_task_destroy(task);
-    return LIB_STATUS_OK;
+    status = base_sync_task_reap(task, LIB_TRUE);
+    return status == LIB_STATUS_INTERNAL_ERROR ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }

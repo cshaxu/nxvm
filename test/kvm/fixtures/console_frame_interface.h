@@ -1,5 +1,5 @@
-#ifndef LIB_TEST_CONSOLE_FRAME_H
-#define LIB_TEST_CONSOLE_FRAME_H
+#ifndef KVM_TEST_CONSOLE_FRAME_H
+#define KVM_TEST_CONSOLE_FRAME_H
 
 #include "lib/types/memory_interface.h"
 #include "kvm/console/console_interface.h"

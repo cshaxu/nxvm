@@ -55,11 +55,19 @@ lib_status base_sync_task_create(base_sync_task_entry entry, void *context,
     base_sync_task **out_task);
 lib_status base_sync_task_request_cancel(base_sync_task *task);
 lib_bool base_sync_task_cancelled(const base_sync_task *task);
-/* The owner serializes join/destroy; neither may run on this task itself.
- * Join waits indefinitely, returning IO_ERROR if native exit cannot be proven.
- * Destroy cancels and joins; failure retains the task and all caller-owned
- * context must remain alive. Success consumes it. NULL is a successful no-op. */
+/* The owner serializes join, destroy and reap outside the task itself.
+ * Join waits for exit and retains ownership. Destroy cancels and joins.
+ * Failure retains the task and requires its context to stay alive. Once
+ * joined, destroy consumes the task and reports OK even if handle cleanup
+ * fails. Use reap below for explicit thread-handle diagnostics.
+ * Both join and destroy accept NULL as a successful no-op. */
 lib_status base_sync_task_join(base_sync_task *task);
 lib_status base_sync_task_destroy(base_sync_task *task);
+
+/* Reap a non-NULL task after a separate cancellation attempt. Without wait,
+ * reclaim only a confirmed exit. A provider without a nonblocking join
+ * requires a prior successful join. INTERNAL_ERROR retains ownership.
+ * OK and IO_ERROR (thread handle close failed) both consume the task. */
+lib_status base_sync_task_reap(base_sync_task *task, lib_bool wait);
 
 #endif

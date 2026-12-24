@@ -31,7 +31,8 @@ static lib_bool chord(const char *identifier, const expected_key *keys, lib_size
         event_count != count) return LIB_FALSE;
     for (lib_size i = 0; i < count; ++i) {
         const kvm_input_event *event = &events[i];
-        if (event->type != KVM_EVENT_KEY || event->data.key.key != keys[i].key ||
+        if (event->origin.source != KVM_INPUT_SYNTHETIC || event->origin.identity ||
+            event->type != KVM_EVENT_KEY || event->data.key.key != keys[i].key ||
             event->data.key.scan_code != keys[i].scan || event->data.key.flags != keys[i].flags ||
             event->data.key.pressed != keys[i].pressed) return LIB_FALSE;
     }

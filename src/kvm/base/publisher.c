@@ -25,11 +25,12 @@ static void invalidate(void *context)
     base_sync_mutex_lock(publisher->frame_lock);
     kvm_frame_exchange_invalidate(publisher->frames);
     publisher->published_frame_kind = KVM_PUBLICATION_NONE;
+    publisher->published_console_sequence = 0u;
     base_sync_mutex_unlock(publisher->frame_lock);
 }
 
 static lib_status capture(void *context, lib_u32 generation, kvm_frame_fill fill,
-    void *source, const kvm_window_frame **published)
+    void *source, const kvm_window_frame **out_published)
 {
     kvm_publisher *publisher = context;
     kvm_window_frame_storage *storage;
@@ -37,7 +38,7 @@ static lib_status capture(void *context, lib_u32 generation, kvm_frame_fill fill
     const kvm_text_frame *view;
     lib_status status;
     lib_bool produced = LIB_FALSE;
-    *published = LIB_NULL;
+    *out_published = LIB_NULL;
     storage = kvm_frame_exchange_writer(publisher->frames);
     frame = &storage->frame;
     status = fill(source, storage, &produced);
@@ -57,19 +58,20 @@ static lib_status capture(void *context, lib_u32 generation, kvm_frame_fill fill
     base_sync_mutex_lock(publisher->frame_lock);
     frame->sequence = publisher->published_frame_sequence + 1u;
     if (frame->sequence == 0u) frame->sequence = 1u;
-    kvm_frame_exchange_publish_pair(publisher->frames, view,
-        view != LIB_NULL || !publisher->console_status_source);
+    lib_bool update = view != LIB_NULL || !publisher->console_status_source;
+    kvm_frame_exchange_publish_pair(publisher->frames, view, update);
     publisher->published_frame_sequence = frame->sequence;
+    if (update) publisher->published_console_sequence = view ? frame->sequence : 0u;
     publisher->published_frame_run_generation = generation;
     publisher->published_frame_kind = frame->graphics ? KVM_PUBLICATION_GRAPHICS : KVM_PUBLICATION_TEXT;
     base_sync_mutex_unlock(publisher->frame_lock);
-    *published = frame;
+    *out_published = frame;
     return LIB_STATUS_OK;
 }
 
 kvm_frame_output kvm_publisher_output(kvm_publisher *publisher)
 {
-    return (kvm_frame_output){ publisher, capture, invalidate };
+    return (kvm_frame_output){ .capture = capture, .invalidate = invalidate, .context = publisher };
 }
 
 typedef struct kvm_publisher_frame_copy {
@@ -103,6 +105,14 @@ void kvm_publisher_set_console_status_source(kvm_publisher *publisher,
     publisher->console_status_source = produce;
     publisher->console_status_context = context;
     publisher->fixed_console_status = fixed;
+}
+
+lib_u32 kvm_publisher_console_sequence(kvm_publisher *publisher)
+{
+    base_sync_mutex_lock(publisher->frame_lock);
+    lib_u32 sequence = publisher->published_console_sequence;
+    base_sync_mutex_unlock(publisher->frame_lock);
+    return sequence;
 }
 
 lib_bool kvm_publisher_read_presentation(kvm_publisher *publisher,

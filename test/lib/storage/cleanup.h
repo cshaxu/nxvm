@@ -7,24 +7,15 @@
  * observes it.  Tests call this only after their machine/runtime has been
  * destroyed: a persistent file handle still fails after the bounded wait. */
 
-#ifdef _WIN32
-#include "lib/types/os_scalar_interface.h"
-#include "lib/types/os_sync_interface.h"
-#include "lib/types/os_window_interface.h"
+#include "lib/base/sync_interface.h"
+
 static lib_i32 shared_test_remove_file(const char *path)
 {
-    lib_win32_dword deadline = lib_win32_get_tick_count() + 1000u;
-    do {
+    for (lib_u32 attempt = 0u; attempt < 100u; ++attempt) {
         if (lib_c_remove(path) == 0) return 1;
-        lib_win32_sleep(10u);
-    } while ((lib_win32_long)(lib_win32_get_tick_count() - deadline) < 0);
+        base_sync_sleep_milliseconds(10u);
+    }
     return 0;
 }
-#else
-static lib_i32 shared_test_remove_file(const char *path)
-{
-    return lib_c_remove(path) == 0;
-}
-#endif
 
 #endif

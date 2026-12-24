@@ -1,4 +1,9 @@
+#include "lib/types/memory_interface.h"
+static lib_bool fail_frame_allocation;
+#define lib_allocate_zero(count, bytes) \
+    (fail_frame_allocation ? LIB_NULL : lib_allocate_zero(count, bytes))
 #include "../fixtures/window_frame_interface.h"
+#undef lib_allocate_zero
 static kvm_frame_exchange *frames;
 #include "lib/types/test_interface.h"
 #include "kvm/window/window.h"
@@ -17,13 +22,18 @@ static void damage(void)
 {
     const kvm_window_frame *old;
     lib_u32 surface[16] = {0};
-    kvm_window_rect changed;
+    lib_window_rect changed;
     lib_bool valid = LIB_FALSE;
     lib_test_assert(kvm_component_mailboxes_create(&window.base.mailboxes) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes, LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 4u, 4u, 4u) == LIB_STATUS_OK);
     frame.data.graphics->width = frame.data.graphics->stride = 4u;
     frame.data.graphics->height = 4u;
+    fail_frame_allocation = LIB_TRUE;
+    lib_test_assert(test_window_frame(&window, frames, &frame.frame) == LIB_STATUS_NO_MEMORY);
+    fail_frame_allocation = LIB_FALSE;
+    lib_test_assert(kvm_frame_exchange_take(frames, LIB_NULL) == LIB_NULL);
+    lib_test_assert(base_sync_event_wait(window.base.mailboxes.wake, 0u) == BASE_SYNC_WAIT_TIMED_OUT);
     lib_test_assert(test_window_frame(&window, frames, &frame.frame) == LIB_STATUS_OK);
     received = kvm_component_mailboxes_take_frame(&window.base.mailboxes, LIB_NULL);
     lib_test_assert(received != LIB_NULL);
@@ -96,7 +106,7 @@ static void rgb_coverage(void)
 {
     lib_u32 surface[2048];
     lib_bool valid = LIB_FALSE;
-    kvm_window_rect changed;
+    lib_window_rect changed;
     kvm_window_frame_release(&frame);
     lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 64u, 32u, 65u) == LIB_STATUS_OK);
     frame.data.graphics->width = 64u; frame.data.graphics->height = 32u; frame.data.graphics->stride = 65u;
@@ -139,7 +149,7 @@ static void sparse_damage(void)
 {
     lib_u32 pixels[14] = {0};
     lib_bool valid = LIB_FALSE;
-    kvm_window_rect changed;
+    lib_window_rect changed;
     lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 7u, 2u, 8u) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_render_frame(&frame.frame, pixels, 7, 2, &valid, &changed, LIB_NULL));
     for (lib_u32 x = 0u; x < 7u; ++x) {
@@ -179,7 +189,7 @@ static void rendering(void)
     static kvm_window_frame_storage text;
     lib_u32 pixels[8 * 16];
     lib_bool valid = LIB_FALSE;
-    kvm_window_rect changed;
+    lib_window_rect changed;
     lib_test_assert(kvm_window_frame_prepare_text(&text, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK);
     kvm_text_frame *base = text.data.text;
     base->text_columns = base->text_rows = 1u;
@@ -258,7 +268,7 @@ static void text_coverage(void)
     };
     const lib_u32 sentinel = 0xdeadbeefu;
     lib_bool valid = LIB_FALSE;
-    kvm_window_rect changed;
+    lib_window_rect changed;
     kvm_window_frame_release(&frame);
     for (lib_size grid = 0; grid < sizeof(grids)/sizeof(grids[0]); ++grid) {
         lib_test_assert(kvm_window_frame_prepare_text(&frame, grids[grid].columns, grids[grid].rows,
@@ -343,7 +353,7 @@ static void text_coverage(void)
     frame.data.text->cursor_row = 49;
     frame.data.text->cursor[0] = (kvm_text_cursor_span){ 6, 2u };
     {
-        kvm_window_rect display = {0, 0, 640, 400}, cursor;
+        lib_window_rect display = {0, 0, 640, 400}, cursor;
         lib_test_assert(kvm_window_cursor_rect(&frame.frame, &display, &cursor));
         lib_test_assert(cursor.left == 632 && cursor.top == 398 && cursor.bottom == 400);
     }

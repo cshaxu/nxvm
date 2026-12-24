@@ -179,7 +179,7 @@ int main(void)
     lib_test_assert(kvm_hotkey_matcher_submit(&matcher, &event, kvm_capture_event,
         &capture, LIB_TRUE));
     lib_test_assert(capture.count == 3u && matcher.held_count == 0u);
-    /* Both physical Ctrl keys use LIB_WIN32_KEY_CONTROL, but a matched chord must
+    /* Both physical Ctrl keys share a logical key, but a matched chord must
        suppress both breaks rather than leaking the second to the guest. */
     capture.count = 0u;
     kvm_hotkey_matcher_discard(&matcher);

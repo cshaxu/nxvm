@@ -3,9 +3,7 @@
 #include "lib/types/file_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/storage/medium_interface.h"
-#ifdef _WIN32
-#include "lib/types/os_file_interface.h"
-#endif
+#include "file_probe_interface.h"
 
 int main(void)
 {
@@ -37,14 +35,7 @@ int main(void)
         lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
     }
     /* Native-name oracle: a symmetric mis-encoding in read/write cannot pass. */
-#ifdef _WIN32
-    lib_c_file *native = lib_win32_wfopen(L"storage-\u6d4b-\U0001f3b5.bin", L"rb");
-    lib_test_assert(native != LIB_NULL);
-    lib_test_assert(lib_c_fclose(native) == 0);
-    lib_test_assert(lib_win32_wremove(L"storage-\u6d4b-\U0001f3b5.bin") == 0);
-#else
-    lib_test_assert(lib_c_remove(path) == 0);
-#endif
+    lib_test_check_utf8_file(path);
     /* Decoder enumeration belongs to Base; these exercise each Storage entry. */
     static const char *invalid[] = { "\x80", "\xc2" };
     for (lib_size i = 0u; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {

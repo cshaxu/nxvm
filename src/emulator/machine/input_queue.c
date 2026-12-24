@@ -65,6 +65,7 @@ lib_bool emulator_machine_input_queue_pending(emulator_machine_input_queue *queu
 void emulator_machine_input_queue_clear(emulator_machine_input_queue *queue)
 {
     base_sync_mutex_lock(queue->lock);
+    queue->accepting = LIB_FALSE;
     queue->head = 0u;
     queue->tail = 0u;
     base_sync_mutex_unlock(queue->lock);

@@ -1,5 +1,5 @@
 #include "lib/types/test_interface.h"
-#include "emulator/session/presentation_interface.h"
+#include "emulator/session/presentation_state.h"
 
 int main(void)
 {
@@ -25,11 +25,15 @@ int main(void)
         { KVM_SESSION_CONSOLE, 0, EMULATOR_SESSION_MACHINE_ERROR, 1, 1, 0, 0, 1 }
     };
     for (lib_size i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
-        emulator_presentation_plan plan = emulator_session_derive_presentation(
-            cases[i].display, cases[i].control, cases[i].state, cases[i].frame, cases[i].graphics);
+        emulator_session_state state;
+        emulator_session_state_initialize(&state, &cases[i].display, cases[i].control);
+        state.runtime_actual = cases[i].state;
+        state.frame_actual = cases[i].frame;
+        state.graphics_actual = cases[i].graphics;
+        kvm_session_route plan = emulator_session_state_desired(&state);
         lib_test_assert(plan.window_enabled == cases[i].window);
-        lib_test_assert(plan.vm_console_enabled == cases[i].vm_console);
-        lib_test_assert(plan.monitor_console_enabled == cases[i].monitor);
+        lib_test_assert((plan.console != KVM_CONSOLE_UNUSED) == cases[i].vm_console);
+        lib_test_assert((plan.console == KVM_CONSOLE_UNUSED) == cases[i].monitor);
     }
     return 0;
 }

@@ -6,8 +6,8 @@ static lib_i32 kvm_window_scale_extent(lib_i32 extent, lib_u32 numerator, lib_u3
     return (lib_i32)(((lib_u64)extent * numerator + denominator - 1u) / denominator);
 }
 
-void kvm_window_map_dirty_rect(const kvm_window_rect *source, const kvm_window_rect *display,
-    lib_u32 source_width, lib_u32 source_height, kvm_window_rect *target)
+void kvm_window_map_dirty_rect(const lib_window_rect *source, const lib_window_rect *display,
+    lib_u32 source_width, lib_u32 source_height, lib_window_rect *target)
 {
     lib_i32 width;
     lib_i32 height;
@@ -25,8 +25,8 @@ void kvm_window_map_dirty_rect(const kvm_window_rect *source, const kvm_window_r
     if (target->bottom <= target->top) target->bottom = target->top + 1;
 }
 
-lib_bool kvm_window_fit_outer_rect(const kvm_window_rect *work_area, lib_i32 desired_width,
-    lib_i32 desired_height, kvm_window_rect *fitted)
+lib_bool kvm_window_fit_outer_rect(const lib_window_rect *work_area, lib_i32 desired_width,
+    lib_i32 desired_height, lib_window_rect *fitted)
 {
     lib_i32 available_width;
     lib_i32 available_height;
@@ -44,7 +44,7 @@ lib_bool kvm_window_fit_outer_rect(const kvm_window_rect *work_area, lib_i32 des
     return LIB_TRUE;
 }
 
-lib_bool kvm_window_fit_client_size(const kvm_window_rect *work_area, lib_i32 decoration_width,
+lib_bool kvm_window_fit_client_size(const lib_window_rect *work_area, lib_i32 decoration_width,
     lib_i32 decoration_height, lib_i32 desired_width, lib_i32 desired_height,
     lib_i32 *fitted_width, lib_i32 *fitted_height)
 {
@@ -84,8 +84,8 @@ lib_bool kvm_window_fit_aspect_size(lib_i32 available_width, lib_i32 available_h
     return LIB_TRUE;
 }
 
-lib_u32 kvm_window_cursor_rects(const kvm_window_frame *frame, const kvm_window_rect *display,
-    kvm_window_rect cursors[2])
+lib_u32 kvm_window_cursor_rects(const kvm_window_frame *frame, const lib_window_rect *display,
+    lib_window_rect cursors[2])
 {
     lib_i32 width, height, cell_top, cell_bottom;
     lib_u32 font_height, count, written = 0u;
@@ -100,7 +100,7 @@ lib_u32 kvm_window_cursor_rects(const kvm_window_frame *frame, const kvm_window_
     cell_top = (lib_i32)((lib_i64)frame->text->cursor_row*height/frame->text->text_rows);
     cell_bottom = (lib_i32)(((lib_i64)frame->text->cursor_row+1)*height/frame->text->text_rows);
     for (lib_u32 i = 0u; i < count; ++i) {
-        kvm_window_rect *cursor = &cursors[written];
+        lib_window_rect *cursor = &cursors[written];
         lib_u32 top = spans[i].start, bottom = top + spans[i].height;
         cursor->left = display->left+(lib_i32)((lib_i64)frame->text->cursor_column*width/frame->text->text_columns);
         cursor->right = display->left+(lib_i32)(((lib_i64)frame->text->cursor_column+1)*width/frame->text->text_columns);
@@ -116,10 +116,10 @@ lib_u32 kvm_window_cursor_rects(const kvm_window_frame *frame, const kvm_window_
     return written;
 }
 
-lib_bool kvm_window_cursor_rect(const kvm_window_frame *frame, const kvm_window_rect *display,
-    kvm_window_rect *cursor)
+lib_bool kvm_window_cursor_rect(const kvm_window_frame *frame, const lib_window_rect *display,
+    lib_window_rect *cursor)
 {
-    kvm_window_rect spans[2];
+    lib_window_rect spans[2];
     lib_u32 count = kvm_window_cursor_rects(frame, display, spans);
     if (!count) return LIB_FALSE;
     *cursor = spans[0];
@@ -127,7 +127,7 @@ lib_bool kvm_window_cursor_rect(const kvm_window_frame *frame, const kvm_window_
     return LIB_TRUE;
 }
 
-void kvm_window_constrain_sizing(kvm_window_rect *outer, kvm_window_edge edge,
+void kvm_window_constrain_sizing(lib_window_rect *outer, lib_window_edge edge,
     lib_i32 frame_width, lib_i32 frame_height, lib_u32 source_width, lib_u32 source_height)
 {
     lib_i32 client_width, client_height, target_width, target_height;
@@ -139,8 +139,8 @@ void kvm_window_constrain_sizing(kvm_window_rect *outer, kvm_window_edge edge,
     client_height = target_height - frame_height;
     if (client_width <= 0 || client_height <= 0) return;
     /* Corners follow the larger scale. A single edge fixes its own axis. */
-    lib_bool use_width = edge == KVM_WINDOW_EDGE_LEFT || edge == KVM_WINDOW_EDGE_RIGHT ||
-        (edge != KVM_WINDOW_EDGE_TOP && edge != KVM_WINDOW_EDGE_BOTTOM &&
+    lib_bool use_width = edge == LIB_WINDOW_EDGE_LEFT || edge == LIB_WINDOW_EDGE_RIGHT ||
+        (edge != LIB_WINDOW_EDGE_TOP && edge != LIB_WINDOW_EDGE_BOTTOM &&
          (lib_u64)client_width * source_height >= (lib_u64)client_height * source_width);
     if (use_width) {
         client_height = kvm_window_scale_extent(client_width, source_height, source_width);
@@ -149,11 +149,11 @@ void kvm_window_constrain_sizing(kvm_window_rect *outer, kvm_window_edge edge,
     }
     target_width = client_width + frame_width;
     target_height = client_height + frame_height;
-    if (edge == KVM_WINDOW_EDGE_LEFT || edge == KVM_WINDOW_EDGE_TOPLEFT || edge == KVM_WINDOW_EDGE_BOTTOMLEFT)
+    if (edge == LIB_WINDOW_EDGE_LEFT || edge == LIB_WINDOW_EDGE_TOPLEFT || edge == LIB_WINDOW_EDGE_BOTTOMLEFT)
         outer->left = outer->right - target_width;
     else
         outer->right = outer->left + target_width;
-    if (edge == KVM_WINDOW_EDGE_TOP || edge == KVM_WINDOW_EDGE_TOPLEFT || edge == KVM_WINDOW_EDGE_TOPRIGHT)
+    if (edge == LIB_WINDOW_EDGE_TOP || edge == LIB_WINDOW_EDGE_TOPLEFT || edge == LIB_WINDOW_EDGE_TOPRIGHT)
         outer->top = outer->bottom - target_height;
     else
         outer->bottom = outer->top + target_height;

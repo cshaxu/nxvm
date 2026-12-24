@@ -1,5 +1,4 @@
 #include "emulator/control/control_interface.h"
-#include "lib/types/text_interface.h"
 
 lib_status emulator_control_initialize(emulator_control *control, lib_console_event_sink sink,
     void *context)
@@ -17,15 +16,30 @@ void emulator_control_dispose(emulator_control *control)
 
 lib_status emulator_control_write(emulator_control *control, const char *text)
 {
-    return lib_console_write_text(control->monitor, text, lib_text_length(text));
+    char chunk[1024];
+    lib_size used = 0u;
+    char previous = '\0';
+    for (; *text; previous = *text++) {
+        /* Keep a complete UTF-8 scalar or one expanded CRLF in the same write. */
+        if (used + 4u > sizeof(chunk) && ((lib_u8)*text & 0xc0u) != 0x80u) {
+            lib_status status = lib_console_write_text(control->monitor, chunk, used);
+            if (status != LIB_STATUS_OK) return status;
+            used = 0u;
+        }
+        if (used == sizeof(chunk)) return LIB_STATUS_INVALID_ARGUMENT;
+        if (*text == '\n' && previous != '\r') chunk[used++] = '\r';
+        chunk[used++] = *text;
+    }
+    return used ? lib_console_write_text(control->monitor, chunk, used) : LIB_STATUS_OK;
 }
 
-lib_status emulator_control_request_line(emulator_control *control)
+lib_status emulator_control_request_line(emulator_control *control, console_broker *broker)
 {
-    return console_broker_request_cooked_line(control->broker, control->monitor);
+    return console_broker_request_cooked_line(broker, control->monitor);
 }
 
-lib_status emulator_control_cancel_line(emulator_control *control, lib_bool *out_completed)
+lib_status emulator_control_cancel_line(emulator_control *control, console_broker *broker,
+    lib_bool *out_completed)
 {
-    return console_broker_cancel_cooked_line(control->broker, control->monitor, out_completed);
+    return console_broker_cancel_cooked_line(broker, control->monitor, out_completed);
 }

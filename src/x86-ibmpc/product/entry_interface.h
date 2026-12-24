@@ -24,6 +24,7 @@ typedef struct x86_ibmpc_product_definition {
     const char *name;
     const char *banner;
     const char *build_timestamp;
+    /* PC Product supplies map_state and state_context on its own copy. */
     emulator_product_machine machine;
     x86_ibmpc_product_ui_options ui;
     x86_ibmpc_product_extensions_configure configure_extensions;
