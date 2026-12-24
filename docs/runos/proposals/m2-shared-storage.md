@@ -1,7 +1,6 @@
 # M2 shared optical devices and storage controllers
 
-First candidate after [T32](../history/M2-T32-svga.md). Allocate the
-number at admission. Preserve [T31 behavior](../history/M2-T31-optical.md)
+T33 admitted after [T32](../history/M2-T32-svga.md). Preserve [T31 behavior](../history/M2-T31-optical.md)
 while making the guest hardware independently usable from x86-nxvm.
 Leave boot priority, firmware support and VHD-independent selection to
 [optical boot and handoff](m2-optical-boot.md).
@@ -59,3 +58,17 @@ available T31 evidence. Record build and test cost and code size changes.
 Block on lost functionality, remaining duplicate models, ownership
 leaks or unexplained regressions. Hand off the verified controller and
 target inventory to the next task.
+
+## Convergence ledger
+
+Freeze at S1. Track evidence and disposition in T33 history.
+
+| Row | T31 source | Destination | Proof |
+| --- | --- | --- | --- |
+| M | mmc and storage/optical | shared optical target and borrowed provider | sectors, sense, generation, lock, empty and read errors |
+| A | atapi and ide | packet channel and App bus master | signatures, PIO, DMA, IRQ15, reset |
+| S | scsi and transfer | PCscsi and board PCI services | FIFO, selection, bounded DMA, reset, two DVDs |
+| U | ohci and usb_disc | OHCI and bulk-only transport | attach, detach, reset, completion, reinsert |
+| H | main and session | host storage and topology | identity, handles, scan schedule, failure cleanup |
+| G | released guests | Windows release | both NT5 guests, Vista IDE boot, timings and limits |
+| B | build and checks | opt-in library | standalone, both ABIs, historical isolation and frozen trees |

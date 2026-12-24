@@ -140,10 +140,13 @@ continues with shared storage controllers, optical boot and Vista installation.
 
 [SVGA delivery](../history/M2-T32-svga.md) and [proposal](../history/M2-T32-svga-proposal.md).
 
+## M2 active task
+
+T33 [Shared optical devices and storage controllers](../proposals/m2-shared-storage.md) after T32. Move reusable guest hardware into x86-nxvm and retain host discovery and mapping in RunOS.
+
 ## M2 waiting tasks
 
-1. [Shared optical devices and storage controllers](../proposals/m2-shared-storage.md) after T32. Move reusable guest hardware into x86-nxvm and retain host discovery and mapping in RunOS.
-2. [Transparent optical boot and handoff](../proposals/m2-optical-boot.md) after shared storage. Implement `boot_sequence` and preserve ATAPI, AMD PCscsi and OHCI device identity from POST through native driver takeover, independent of VHD state. Follow the remaining roadmap in order.
+1. [Transparent optical boot and handoff](../proposals/m2-optical-boot.md) after shared storage. Implement `boot_sequence` and preserve ATAPI, AMD PCscsi and OHCI device identity from POST through native driver takeover, independent of VHD state. Follow the remaining roadmap in order.
 
 ## Later work
 
