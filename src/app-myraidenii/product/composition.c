@@ -85,6 +85,21 @@ static void myraidenii_product_note_runtime(void *opaque,
     }
 }
 
+static emulator_session_machine_state myraidenii_product_map_state(void *context,
+    emulator_machine_state state)
+{
+    static const emulator_session_machine_state states[] = {
+        [EMULATOR_MACHINE_STOPPED] = EMULATOR_SESSION_MACHINE_STOPPED,
+        [EMULATOR_MACHINE_STARTING] = EMULATOR_SESSION_MACHINE_INIT,
+        [EMULATOR_MACHINE_RUNNING] = EMULATOR_SESSION_MACHINE_RUNNING,
+        [EMULATOR_MACHINE_PAUSED] = EMULATOR_SESSION_MACHINE_PAUSED,
+        [EMULATOR_MACHINE_ERROR] = EMULATOR_SESSION_MACHINE_ERROR,
+        [EMULATOR_MACHINE_RESET_COMPLETED] = EMULATOR_SESSION_MACHINE_RESET_COMPLETED
+    };
+    (void)context;
+    return states[state];
+}
+
 static lib_status myraidenii_product_destroy_machine(void *opaque)
 {
     myraidenii_product_composition *composition = opaque;
@@ -228,7 +243,8 @@ lib_i32 myraidenii_product_run(const myraidenii_product_config *config, const ch
                 .machine = composition,
                 .driver = composition->driver,
                 .bind = myraidenii_product_bind_machine,
-                .destroy = myraidenii_product_destroy_machine},
+                .destroy = myraidenii_product_destroy_machine,
+                .map_state = myraidenii_product_map_state},
             .context = composition,
             .configure = myraidenii_product_configure});
     } else lib_c_fprintf(lib_c_stderr,
