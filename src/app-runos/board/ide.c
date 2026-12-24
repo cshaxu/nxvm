@@ -78,8 +78,8 @@ static lib_status floating_bus(void *owner, lib_u16 port, lib_u64 tick, lib_u32 
 
 static void packet_irq(void *context, lib_bool asserted)
 {
-    if (asserted) x86_nxvm_board_pic_irq_source_assert(context);
-    else x86_nxvm_board_pic_irq_source_deassert(context);
+    if (asserted) nxvm_board_pic_irq_source_assert(context);
+    else nxvm_board_pic_irq_source_deassert(context);
 }
 
 lib_status runos_ide_attach(x86_core_machine *core, runos_pci_bus *bus, runos_ide *ide)
@@ -145,7 +145,7 @@ static lib_status transfer(void *context, lib_bool to_memory, lib_u8 *data, lib_
     return status;
 }
 
-lib_bool runos_ide_service(runos_ide *ide, x86_nxvm_board_state *board)
+lib_bool runos_ide_service(runos_ide *ide, nxvm_board_state *board)
 {
     lib_u8 *data;
     const lib_u32 length = (ide->secondary.status & IDE_ACTIVE)
@@ -171,7 +171,7 @@ lib_bool runos_ide_service(runos_ide *ide, x86_nxvm_board_state *board)
     }
     ide->write_phase = RUNOS_WRITE_IDLE;
     lib_bool serviced = LIB_FALSE;
-    const lib_status status = x86_nxvm_board_service_ata_dma(board, staging,
+    const lib_status status = nxvm_board_service_ata_dma(board, staging,
         sizeof(staging), transfer, ide, &serviced);
     ide->cancel = LIB_FALSE;
     if (!serviced) return LIB_FALSE;

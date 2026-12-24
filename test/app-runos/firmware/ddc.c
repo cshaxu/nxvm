@@ -1,4 +1,4 @@
-#include "x86-nxvm/firmware/vbe/vbe_interface.h"
+#include "nxvm-hardware/firmware/vbe/vbe_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"

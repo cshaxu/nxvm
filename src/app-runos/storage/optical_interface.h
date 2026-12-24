@@ -3,7 +3,7 @@
 
 #include "lib/types/scalar_interface.h"
 
-#include "x86-nxvm/chips/optical/optical_interface.h"
+#include "nxvm-hardware/chips/optical/optical_interface.h"
 
 typedef enum runos_optical_bus {
     RUNOS_OPTICAL_OTHER,

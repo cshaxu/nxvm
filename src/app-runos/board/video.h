@@ -1,9 +1,9 @@
 #ifndef RUNOS_BOARD_VIDEO_H
 #define RUNOS_BOARD_VIDEO_H
 
-#include "x86-nxvm/board-base/vadp_interface.h"
+#include "nxvm-hardware/board-base/vadp_interface.h"
 
 #define RUNOS_VIDEO_DOT_HZ 28322000u
-extern const x86_nxvm_board_display_config runos_video;
+extern const nxvm_board_display_config runos_video;
 
 #endif

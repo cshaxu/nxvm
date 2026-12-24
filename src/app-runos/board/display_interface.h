@@ -4,12 +4,12 @@
 #include "pci_interface.h"
 #include "lib/types/atomic_interface.h"
 
-#include "x86-nxvm/chips/svga/svga_interface.h"
+#include "nxvm-hardware/chips/svga/svga_interface.h"
 
 typedef struct runos_display {
     runos_pci_function pci;
     x86_svga chip;
-    struct x86_nxvm_board_state *board;
+    struct nxvm_board_state *board;
     lib_u32 workspace, viewport;
     lib_bool armed;
     lib_u32 palette[256];

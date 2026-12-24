@@ -2,8 +2,8 @@
 #include "driver_interface.h"
 #include "../firmware/firmware_interface.h"
 #include "lib/types/file_interface.h"
-#include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-nxvm/machine/frame_interface.h"
+#include "nxvm-hardware/board-base/machine_board_interface.h"
+#include "nxvm-hardware/adapter/frame_interface.h"
 
 /* SeaVGABIOS mode 3 drives nine dots per cell, including the line graphics
  * extension. Publish the actual 720x400 indexed raster through normal VGA
@@ -37,7 +37,7 @@ static lib_bool indexed_current(runos_engine *engine, lib_bool window)
 {
     x86_video_snapshot_observation observation;
     return engine->indexed_window == window &&
-        x86_nxvm_board_observe_display_snapshot(engine->board, LIB_TRUE,
+        nxvm_board_observe_display_snapshot(engine->board, LIB_TRUE,
             engine->indexed_generation, &observation) == LIB_STATUS_OK &&
         !observation.capture_required;
 }
@@ -45,7 +45,7 @@ static lib_bool indexed_current(runos_engine *engine, lib_bool window)
 static void remember_indexed(runos_engine *engine, lib_bool view)
 {
     x86_video_snapshot_observation observation;
-    if (x86_nxvm_board_observe_display_snapshot(engine->board, LIB_FALSE, 0u,
+    if (nxvm_board_observe_display_snapshot(engine->board, LIB_FALSE, 0u,
             &observation) != LIB_STATUS_OK || !observation.generation_reliable) return;
     engine->indexed_frame = LIB_TRUE;
     engine->indexed_generation = observation.generation;
@@ -76,7 +76,7 @@ lib_status runos_capture(void *context, kvm_types_window_frame_storage *window,
         engine->clock.vga_retry = 0;
         engine->indexed_frame = LIB_FALSE;
         if (raster.palette) {
-            const lib_status copy = x86_nxvm_board_copy_vga_palette(engine->board,
+            const lib_status copy = nxvm_board_copy_vga_palette(engine->board,
                 engine->display.palette);
             if (copy != LIB_STATUS_OK) return frame_error(engine, "palette", copy);
         }
@@ -93,7 +93,7 @@ lib_status runos_capture(void *context, kvm_types_window_frame_storage *window,
     const lib_bool refresh = engine->indexed_frame;
     if (refresh && indexed_current(engine, view)) return LIB_STATUS_OK;
     engine->indexed_frame = LIB_FALSE;
-    lib_status status = x86_nxvm_board_capture_display_snapshot(engine->board, &snapshot);
+    lib_status status = nxvm_board_capture_display_snapshot(engine->board, &snapshot);
     if (runos_vga_transition(&engine->clock, status)) return LIB_STATUS_OK;
     if (status != LIB_STATUS_OK) return frame_error(engine, "VGA snapshot", status);
     const lib_bool pixels = engine->host && snapshot.kind == X86_VIDEO_KIND_TEXT &&
@@ -102,7 +102,7 @@ lib_status runos_capture(void *context, kvm_types_window_frame_storage *window,
         return LIB_STATUS_OK;
     if (!engine->host && snapshot.kind != X86_VIDEO_KIND_TEXT) return LIB_STATUS_OK;
     if (pixels) mode3_pixels(&snapshot);
-    status = x86_nxvm_machine_frame_from_display(&snapshot, 0u, window);
+    status = nxvm_adapter_frame_from_display(&snapshot, 0u, window);
     if (status == LIB_STATUS_OK) {
         if (engine->host && (snapshot.kind == X86_VIDEO_KIND_VGA_PLANAR16 ||
                 snapshot.kind == X86_VIDEO_KIND_VGA_320X200X256))

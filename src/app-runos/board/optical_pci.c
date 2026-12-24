@@ -7,8 +7,8 @@
 static void level(void *context, lib_bool asserted)
 {
     runos_optical_pci *endpoint = context;
-    if (asserted) x86_nxvm_board_pic_irq_source_assert(endpoint->pci.interrupt);
-    else x86_nxvm_board_pic_irq_source_deassert(endpoint->pci.interrupt);
+    if (asserted) nxvm_board_pic_irq_source_assert(endpoint->pci.interrupt);
+    else nxvm_board_pic_irq_source_deassert(endpoint->pci.interrupt);
 }
 
 static lib_bool dma(void *context, lib_u32 address, void *data, lib_size bytes,

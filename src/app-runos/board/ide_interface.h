@@ -2,7 +2,7 @@
 #define RUNOS_BOARD_IDE_H
 
 #include "atapi_interface.h"
-#include "x86-nxvm/board-base/machine_board_interface.h"
+#include "nxvm-hardware/board-base/machine_board_interface.h"
 
 typedef struct runos_ide_channel {
     lib_u32 table;
@@ -21,6 +21,6 @@ typedef struct runos_ide {
 
 lib_status runos_ide_attach(x86_core_machine *core, runos_pci_bus *bus, runos_ide *ide);
 void runos_ide_reset(runos_ide *ide);
-lib_bool runos_ide_service(runos_ide *ide, x86_nxvm_board_state *board);
+lib_bool runos_ide_service(runos_ide *ide, nxvm_board_state *board);
 
 #endif

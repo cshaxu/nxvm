@@ -21,7 +21,7 @@ lib_status runos_pci_reset(runos_pci_bus *bus)
         /* Fixed primary compatibility channel, Interrupt Line is metadata. */
         device->command = index == 1u ? 1u : 0u;
         device->line = device->wired_irq;
-        if (device->interrupt) x86_nxvm_board_pic_irq_source_deassert(device->interrupt);
+        if (device->interrupt) nxvm_board_pic_irq_source_deassert(device->interrupt);
     }
     return LIB_STATUS_OK;
 }

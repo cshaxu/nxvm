@@ -1,10 +1,10 @@
 if(REPOSITORY_BUILD_WHP)
     # The product, backend link check and fixtures consume the same objects.
     function(runos_objects group)
-        set(target runos-${group}-objects)
+        set(target app-runos-${group}-objects)
         add_library(${target} OBJECT ${ARGN})
         target_link_libraries(${target} PRIVATE x86-core-base emulator-product
-            ibmpc-product-hotkey x86-nxvm-board-base x86-nxvm-machine-conversion)
+            ibmpc-product-hotkey nxvm-hardware-board-base nxvm-hardware-adapter)
         if(MSVC)
             target_compile_options(${target} PRIVATE /W4 /WX)
         else()
@@ -21,21 +21,21 @@ if(REPOSITORY_BUILD_WHP)
     runos_objects(display board/display.c)
     runos_objects(control board/ide.c board/optical_pci.c board/ohci.c storage/optical.c machine/driver.c machine/heartbeat.c)
     runos_objects(memory board/pc.c board/ata.c board/video.c)
-    set(runos_all_objects $<TARGET_OBJECTS:runos-product-objects>
-        $<TARGET_OBJECTS:runos-vhd-objects>
-        $<TARGET_OBJECTS:runos-scanout-objects>
-        $<TARGET_OBJECTS:runos-probe-objects>
-        $<TARGET_OBJECTS:runos-power-objects>
-        $<TARGET_OBJECTS:runos-bus-objects>
-        $<TARGET_OBJECTS:runos-display-objects>
-        $<TARGET_OBJECTS:runos-control-objects>
-        $<TARGET_OBJECTS:runos-memory-objects>)
+    set(runos_all_objects $<TARGET_OBJECTS:app-runos-product-objects>
+        $<TARGET_OBJECTS:app-runos-vhd-objects>
+        $<TARGET_OBJECTS:app-runos-scanout-objects>
+        $<TARGET_OBJECTS:app-runos-probe-objects>
+        $<TARGET_OBJECTS:app-runos-power-objects>
+        $<TARGET_OBJECTS:app-runos-bus-objects>
+        $<TARGET_OBJECTS:app-runos-display-objects>
+        $<TARGET_OBJECTS:app-runos-control-objects>
+        $<TARGET_OBJECTS:app-runos-memory-objects>)
     set(runos_all_objects "${runos_all_objects}" PARENT_SCOPE)
-    x86_nxvm_vbe(runos-vbe "${CMAKE_CURRENT_SOURCE_DIR}/firmware/display.inc")
-    add_library(runos-firmware OBJECT firmware/firmware.c firmware/fwcfg.c firmware/acpi.c)
-    target_include_directories(runos-firmware PRIVATE firmware)
-    target_link_libraries(runos-firmware PRIVATE x86-core-base)
-    target_compile_options(runos-firmware PRIVATE "$<TARGET_PROPERTY:runos-product-objects,COMPILE_OPTIONS>")
+    nxvm_vbe(app-runos-vbe "${CMAKE_CURRENT_SOURCE_DIR}/firmware/display.inc")
+    add_library(app-runos-firmware OBJECT firmware/firmware.c firmware/fwcfg.c firmware/acpi.c)
+    target_include_directories(app-runos-firmware PRIVATE firmware)
+    target_link_libraries(app-runos-firmware PRIVATE x86-core-base)
+    target_compile_options(app-runos-firmware PRIVATE "$<TARGET_PROPERTY:app-runos-product-objects,COMPILE_OPTIONS>")
     # Firmware provisioning owns the verified pair in assets. Every build
     # tree stages it next to the executable without retaining a second graph.
     set(roms)
@@ -47,9 +47,10 @@ if(REPOSITORY_BUILD_WHP)
             DEPENDS "${input}" VERBATIM)
         list(APPEND roms "${output}")
     endforeach()
-    add_custom_target(runos-roms DEPENDS ${roms})
-    add_executable(runos ${runos_all_objects} $<TARGET_OBJECTS:runos-firmware> $<TARGET_OBJECTS:runos-vbe>)
-    add_dependencies(runos runos-roms)
-    x86_core_select_machine(runos x86-core-whp)
-    target_link_libraries(runos PRIVATE x86-nxvm-chip-optical x86-nxvm-chip-svga x86-nxvm-ata-dma x86-nxvm-chip-uart16550 storage bcrypt x86-core-machine-api emulator-product ibmpc-product-hotkey x86-nxvm-board-base x86-nxvm-machine-conversion)
+    add_custom_target(app-runos-roms DEPENDS ${roms})
+    add_executable(app-runos ${runos_all_objects} $<TARGET_OBJECTS:app-runos-firmware> $<TARGET_OBJECTS:app-runos-vbe>)
+    set_target_properties(app-runos PROPERTIES OUTPUT_NAME runos)
+    add_dependencies(app-runos app-runos-roms)
+    x86_core_select_machine(app-runos x86-core-whp)
+    target_link_libraries(app-runos PRIVATE nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 storage bcrypt x86-core-machine-api emulator-product ibmpc-product-hotkey nxvm-hardware-board-base nxvm-hardware-adapter)
 endif()
