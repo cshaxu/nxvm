@@ -14,8 +14,10 @@ lib_bool app_config_load_text(char *text, app_startup_config *out_config)
         .console_control = LIB_TRUE};
 
     if (!text || !out_config) return LIB_FALSE;
-    while (app_utils_ini_next(&text, &key, &value)) {
-        if (!value) continue;
+    app_utils_ini_kind kind;
+    while ((kind = app_utils_ini_next(&text, &key, &value)) != APP_UTILS_INI_END) {
+        if (kind == APP_UTILS_INI_SECTION) continue;
+        if (kind != APP_UTILS_INI_PAIR) return LIB_FALSE;
         if (!lib_text_compare(key, "rom")) {
             lib_size length = lib_text_length(value);
             if (!length || length >= sizeof(candidate.rom_path)) return LIB_FALSE;

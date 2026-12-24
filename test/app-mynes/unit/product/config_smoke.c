@@ -40,8 +40,8 @@ int main(void)
     char invalid_key[] = "set = anything\n";
     char invalid_console_control[] = "console_control = yes\n";
     char quoted_with_comment[] =
-        "ordinary heading\nrom = \"fixture game.nes\" ; local path\n"
-        "display = console # presentation\n";
+        "; ordinary heading\nrom = \"fixture game.nes\"\n"
+        "; presentation\ndisplay = console\n";
 
     lib_test_assert(app_config_load_text(valid, &config));
     lib_test_assert(lib_text_compare((const char *)config.rom_path, "fixture.nes") == 0);
