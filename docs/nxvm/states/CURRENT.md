@@ -100,7 +100,7 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Numeric continuation after S3 P8 980f942fd0. S4–S9 delivered. S10 active, S11–S18 ordered in the proposal. |
+| Identifier Mode | Numeric continuation after S3 P8 980f942fd0. S4–S10 delivered. S11 active, S12–S18 ordered in the proposal. |
 | Admission And Approval | Owner approved the series with Windows Small per round and unrestricted Large at S18. Carry S1–S3 Large forward. |
 | Objective | Enforce local owner names and test symmetry, remove proven duplication and review the eight gates per surface. |
 | Non-goals | No changes to the five upstream source/test pairs, Linux builds, guest installation or interference with RunOS. |
@@ -117,7 +117,7 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 | Original Owner Request | 准入 T613 S4–S18，冻结公共十目录，每轮小五件套，最终大五件套，不影响 RunOS，不构建 Linux。 |
 | Similar-Issue Sweep | All six local packages and eight Apps, private declarations, test doubles, helpers, generated targets, selectors and slot reuse. |
 
-[S4 Small](../history/M5-T613-class-b.md#s4-local-declaration-ownership) passed through P6. [S5 audit](../history/M5-T613-class-b.md#s5-app-targets-and-final-audit) closed at P23. [S6 Product](../history/M5-T613-class-b.md#s6-product-audit) passed Small. [S7 Machine](../history/M5-T613-class-b.md#s7-machine-audit) passed Small. [S8 Adapter](../history/M5-T613-class-b.md#s8-adapter-audit) passed Small. [S9 boards](../history/M5-T613-class-b.md#s9-board-and-firmware-audit) passed Small. S10 covers chips and dependent declarations.
+[S4 Small](../history/M5-T613-class-b.md#s4-local-declaration-ownership) passed through P6. [S5 audit](../history/M5-T613-class-b.md#s5-app-targets-and-final-audit) closed at P23. [S6 Product](../history/M5-T613-class-b.md#s6-product-audit) passed Small. [S7 Machine](../history/M5-T613-class-b.md#s7-machine-audit) passed Small. [S8 Adapter](../history/M5-T613-class-b.md#s8-adapter-audit) passed Small. [S9 boards](../history/M5-T613-class-b.md#s9-board-and-firmware-audit) passed Small. [S10 chips](../history/M5-T613-class-b.md#s10-chip-audit) passed Small. S11 covers CPU Base and its consumers.
 
 ### M5 T613 S3 SoftPC ten-tree refresh
 

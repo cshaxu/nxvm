@@ -374,3 +374,35 @@ owner and pushed with verified release candidates and remote checks.
    inventories (1780 source and 343 test). Frozen upstream pairs unchanged.
 
 S9 Small complete. S10 covers chips and dependent declarations.
+
+## S10 Chip audit
+
+From 5663632efb. P1–P8 through 4987990083, then P9 4e7db986f9 and
+qualified owner releases with remote checks.
+
+1. Text color selection uses only the low nibble for both RGBI and EGA.
+   Compute 16 entries and repeat to fill 256. Keep explicit blanking.
+   Compute cursor skew once per capture. No measured frame rate claim.
+2. Branch estimate stable at 4497 for 60 production files. Functions
+   691 to 692. Text snapshot fell from 65 to 60. Peak now 62 in Xebec
+   command dispatch. Test total 4580 to 4582, 327 functions, peak 280
+   in a scenario driver. No assertions removed.
+3. All 18 chip owners qualified. Retain distinct optical protocols,
+   video modes and device-selective builds. No board dependencies added.
+4. Removed repeated enhanced mode decision and redundant cursor bound
+   since skew is nonnegative and promoted sum fits int. Production grew
+   by eight lines with a separate palette helper. Tests grew by four.
+5. Updated board, App, firmware layout reader, CMake gates and injected
+   controller bindings. Rechecked S9 VBE image hashes. No frozen change.
+6. Fixed embedded ECC reference, PIC parameter and FDC and HDC fixture
+   field collisions found by targeted builds. 41/41 x64 chip tests
+   passed twice including palette repetitions. Integration remains S18.
+7. Small run-288a477b-9c8a-4665-9f07-a14997c1e929 passed in 260.832 s.
+   cb7f5415 passed in 140.816 s. After breaking out text palette,
+   run-9e11caf8-e54a-4461-abc0-f3eea6eec9dd passed in 130.062 s,
+   build 27.117 and tests 91.996.
+8. Removed remaining 1780 production and 343 test inventory rows.
+   Verified exact allocator substitutions and all local D paths.
+   No residual Hardware, Machine or Product ownership entries.
+
+S10 Small complete. S11 covers CPU Base and its consumers.
