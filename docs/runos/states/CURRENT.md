@@ -101,7 +101,30 @@ verification required. Closed by this documentation change only.
 M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. [T31 host optical](../history/M2-T31-optical.md) closed after 5e99b81ac6. [T32 SVGA](../history/M2-T32-svga.md) closed after [S6](../history/M2-T32-svga.md#s6-acceptance-and-eight-area-review) at technical baseline 0d39a3833f.
 [T33 shared optical controllers](../history/M2-T33-storage.md) closed after 9aec230184.
 
-[T34 optical boot](../history/M2-T34-boot.md) closed after d5da57c696. No active T.
+[T34 optical boot](../history/M2-T34-boot.md) closed after d5da57c696.
+
+## Active packet
+
+### M2 T35 S2 Media and read efficiency
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S1. |
+| Admission And Approval | Owner ordered optical throughput before Vista installation. Joint delivery after implementation. |
+| Objective | Verify media generation, reuse capacity and batch sequential reads. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](../proposals/m2-optical-throughput.md). |
+| Files And ABI Surface | RunOS Storage, Board and tests, shared x86-nxvm optical transports and tests only as needed. No frozen changes. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Host device timing, real NT5 and NT6 media, one Windows Large by impact with only RunOS integrations. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | Verify bounded storage, counted media, fallback reads and disposal. |
+| Original Owner Request | Optimize only Windows optical device access. |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
 
 ## Earlier deliveries
 

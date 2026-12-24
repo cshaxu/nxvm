@@ -105,12 +105,13 @@ T31 brings host CD/DVD discovery, media changes and optical boot forward from M4
 1. [Shared SVGA device and VBE BIOS](../history/M2-T32-svga.md) closed as T32 after T31. Preserve independent x86-nxvm device and firmware targets and preserve M1 guests before Vista Setup.
 2. [T33 shared optical devices and storage controllers](../history/M2-T33-storage.md) in x86-nxvm with host mapping in RunOS.
 3. [T34 optical boot and handoff](../history/M2-T34-boot.md) across ATAPI, PCscsi, LSI MPT and USB OHCI.
-4. Vista SP2 installation, inbox first desktop, boot and recovery.
-5. Windows 7 SP1 installation, inbox first desktop, boot and recovery.
-6. NT6 WDDM display driver and display lifecycle on both guests. Verify mode changes, DWM transitions, fallback and reset. Preserve the [offline Setup gates](../etc/display-firmware.md#vista-and-windows-7).
-7. **Dedicated 3D and host GPU virtualization T.** Define a versioned guest command and resource contract, validated host submission, synchronization, readback, isolation, device loss and a portable host backend. Verify actual accelerated rendering on different host GPUs, report CPU and GPU time, frame tails and input latency. Reject software fallback as acceleration evidence.
-8. Aero Glass and performance qualification. Require Windows 7 Glass on a capable edition with real DWM composition, correct effects and sustained responsive rendering. Predeclare workloads and thresholds before admission. Check Vista independently and record driver and reset behavior.
-9. NT6 combined acceptance and M1 regression.
+4. [Host optical throughput](../proposals/m2-optical-throughput.md) on the Windows optical device path.
+5. Vista SP2 installation, inbox first desktop, boot and recovery.
+6. Windows 7 SP1 installation, inbox first desktop, boot and recovery.
+7. NT6 WDDM display driver and display lifecycle on both guests. Verify mode changes, DWM transitions, fallback and reset. Preserve the [offline Setup gates](../etc/display-firmware.md#vista-and-windows-7).
+8. **Dedicated 3D and host GPU virtualization T.** Define a versioned guest command and resource contract, validated host submission, synchronization, readback, isolation, device loss and a portable host backend. Verify actual accelerated rendering on different host GPUs, report CPU and GPU time, frame tails and input latency. Reject software fallback as acceleration evidence.
+9. Aero Glass and performance qualification. Require Windows 7 Glass on a capable edition with real DWM composition, correct effects and sustained responsive rendering. Predeclare workloads and thresholds before admission. Check Vista independently and record driver and reset behavior.
+10. NT6 combined acceptance and M1 regression.
 
 Verify Vista and Windows 7 separately. Recheck firmware, ACPI, interrupt
 delivery, storage, graphics, input and power transitions under each guest.
