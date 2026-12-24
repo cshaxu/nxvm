@@ -16,12 +16,12 @@ lib_i32 main(void)
 {
     x86_core_machine *machine;
     nxvm_hardware_board_base_vadp vadp;
-    x86_video_snapshot snapshot;
-    x86_video_snapshot_observation observation;
+    nxvm_hardware_chips_video_snapshot snapshot;
+    nxvm_hardware_chips_video_snapshot_observation observation;
     lib_u64 generation;
     lib_i32 failed = 0;
     const nxvm_hardware_board_base_display_config config = {
-        .text_timing = {48u, 8u, 8u}, .cga_memory = &x86_video_cga_aperture
+        .text_timing = {48u, 8u, 8u}, .cga_memory = &nxvm_hardware_chips_video_cga_aperture
     };
     machine = nxvm_hardware_test_board_base_video_create(&vadp);
     failed |= nxvm_hardware_board_base_vadp_configure(&vadp, &config) != LIB_STATUS_OK;
@@ -58,7 +58,7 @@ lib_i32 main(void)
     failed |= !nxvm_hardware_test_board_base_cga_graphics_write_byte(machine, 0x2000u, 0xe4u);
     lib_memory_set(&snapshot, 0, sizeof(snapshot));
     failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK;
-    failed |= snapshot.kind != X86_VIDEO_KIND_CGA_320X200X4 ||
+    failed |= snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_320X200X4 ||
         snapshot.pixel_width != 320u || snapshot.pixel_height != 200u;
     failed |= snapshot.pixels[0] != 0u || snapshot.pixels[1] != 1u ||
         snapshot.pixels[2] != 2u || snapshot.pixels[3] != 3u;
@@ -68,12 +68,12 @@ lib_i32 main(void)
         snapshot.palette_rgb[1] != 0x00aa00u ||
         snapshot.palette_rgb[2] != 0xaa0000u ||
         snapshot.palette_rgb[3] != 0xaa5500u || !snapshot.buffer_changed;
-    x86_video_observe_snapshot(vadp.chip, LIB_FALSE, 0u, &observation);
+    nxvm_hardware_chips_video_observe_snapshot(vadp.chip, LIB_FALSE, 0u, &observation);
     generation = observation.generation;
-    x86_video_observe_snapshot(vadp.chip, LIB_TRUE, generation, &observation);
+    nxvm_hardware_chips_video_observe_snapshot(vadp.chip, LIB_TRUE, generation, &observation);
     failed |= !observation.generation_reliable || observation.capture_required;
     failed |= !nxvm_hardware_test_board_base_cga_graphics_write_byte(machine, 0u, 0xe4u);
-    x86_video_observe_snapshot(vadp.chip, LIB_TRUE, generation, &observation);
+    nxvm_hardware_chips_video_observe_snapshot(vadp.chip, LIB_TRUE, generation, &observation);
     failed |= !observation.generation_reliable || !observation.capture_required ||
         observation.generation == generation;
 
@@ -119,7 +119,7 @@ lib_i32 main(void)
     }
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03d8u, 0x1au);
     failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
-        snapshot.kind != X86_VIDEO_KIND_CGA_640X200X2 ||
+        snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_640X200X2 ||
         snapshot.palette_rgb[0] != 0x000000u ||
         snapshot.palette_rgb[1] != 0x000000u;
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03d9u, 0x1fu);
@@ -128,11 +128,11 @@ lib_i32 main(void)
         snapshot.palette_rgb[1] != 0xffffffu || !snapshot.buffer_changed;
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03dcu, 0u);
     failed |= (nxvm_hardware_test_board_base_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_STATUS) & 0x02u) == 0u;
-    x86_video_reset(vadp.chip);
+    nxvm_hardware_chips_video_reset(vadp.chip);
     failed |= (nxvm_hardware_test_board_base_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_STATUS) & 0x02u) != 0u;
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03d8u, 0x0du);
     failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK;
-    failed |= snapshot.kind != X86_VIDEO_KIND_TEXT;
+    failed |= snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT;
     {
         for (lib_u8 index = 0u; index < 4u; ++index) {
             nxvm_hardware_test_board_base_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_CRTC_INDEX,
@@ -157,9 +157,9 @@ lib_i32 main(void)
         failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
             snapshot.cursor_visible || !snapshot.cursor_changed;
     }
-    x86_video_observe_snapshot(vadp.chip, LIB_FALSE, 0u, &observation);
+    nxvm_hardware_chips_video_observe_snapshot(vadp.chip, LIB_FALSE, 0u, &observation);
     generation = observation.generation;
-    x86_video_observe_snapshot(vadp.chip, LIB_TRUE, generation, &observation);
+    nxvm_hardware_chips_video_observe_snapshot(vadp.chip, LIB_TRUE, generation, &observation);
     failed |= !observation.generation_reliable || observation.capture_required;
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03d8u, 0x05u);
     failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
@@ -168,7 +168,7 @@ lib_i32 main(void)
     {
         lib_u8 attribute = 0u;
 
-        x86_video_reset(vadp.chip);
+        nxvm_hardware_chips_video_reset(vadp.chip);
         nxvm_hardware_test_board_base_video_port_write(machine, 0x03d8u, 0x2du);
         nxvm_hardware_test_board_base_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_CRTC_INDEX, 0x0au);
         nxvm_hardware_test_board_base_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_CRTC_DATA, 0x26u);

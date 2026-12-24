@@ -5,7 +5,7 @@
 
 struct nxvm_hardware_board_at_parity {
     x86_core_machine *core;
-    x86_pit *pit;
+    nxvm_hardware_chips_pit825x_device *pit;
     nxvm_hardware_board_at_planar_parity_config config;
     nxvm_hardware_board_at_speaker_lines speaker;
     void *speaker_context;
@@ -48,8 +48,8 @@ static lib_status nxvm_hardware_board_at_parity_port_read(void *context, lib_u16
         NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE) {
         if (((tick / parity->config.refresh_status_toggle_ticks) & 1u) != 0u)
             timer |= 0x10u;
-    } else if (x86_pit_get_output(parity->pit, 1u)) timer |= 0x10u;
-    if (x86_pit_get_output(parity->pit, 2u)) timer |= 0x20u;
+    } else if (nxvm_hardware_chips_pit825x_get_output(parity->pit, 1u)) timer |= 0x10u;
+    if (nxvm_hardware_chips_pit825x_get_output(parity->pit, 2u)) timer |= 0x20u;
     *out_value = (parity->port_b & 0x0fu) | timer | (parity->latched ? 0x80u : 0u);
     return LIB_STATUS_OK;
 }
@@ -88,7 +88,7 @@ void nxvm_hardware_board_at_parity_destroy(nxvm_hardware_board_at_parity *parity
     lib_release(parity);
 }
 
-lib_status nxvm_hardware_board_at_parity_create(x86_core_machine *machine, x86_pit *pit,
+lib_status nxvm_hardware_board_at_parity_create(x86_core_machine *machine, nxvm_hardware_chips_pit825x_device *pit,
     const nxvm_hardware_board_at_planar_parity_config *config,
     nxvm_hardware_board_at_speaker_lines speaker, void *speaker_context,
     nxvm_hardware_board_at_parity **out_parity)

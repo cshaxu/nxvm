@@ -28,67 +28,67 @@ void nxvm_hardware_board_at_kbc_destroy(nxvm_hardware_board_at_kbc *controller)
 
 lib_u8 nxvm_hardware_board_at_kbc_get_native_scan_set(const nxvm_hardware_board_at_kbc *controller)
 {
-    return x86_keyboard_get_signals(controller == LIB_NULL ? LIB_NULL :
+    return nxvm_hardware_chips_keyboard_get_signals(controller == LIB_NULL ? LIB_NULL :
         controller->connect.keyboard).scan_set;
 }
 
-static x86_keyboard_signals nxvm_hardware_board_at_kbc_keyboard_inputs(void *context)
+static nxvm_hardware_chips_keyboard_signals nxvm_hardware_board_at_kbc_keyboard_inputs(void *context)
 {
     nxvm_hardware_board_at_kbc *attachment = context;
-    return x86_keyboard_get_signals(attachment->connect.keyboard);
+    return nxvm_hardware_chips_keyboard_get_signals(attachment->connect.keyboard);
 }
 
 static lib_bool nxvm_hardware_board_at_kbc_keyboard_start(void *context)
 {
     nxvm_hardware_board_at_kbc *attachment = context;
-    return x86_keyboard_start(attachment->connect.keyboard);
+    return nxvm_hardware_chips_keyboard_start(attachment->connect.keyboard);
 }
 
 static lib_bool nxvm_hardware_board_at_kbc_keyboard_take_bat(void *context)
 {
     nxvm_hardware_board_at_kbc *attachment = context;
-    return x86_keyboard_take_bat(attachment->connect.keyboard);
+    return nxvm_hardware_chips_keyboard_take_bat(attachment->connect.keyboard);
 }
 
 static void nxvm_hardware_board_at_kbc_keyboard_clear_bat(void *context)
 {
     nxvm_hardware_board_at_kbc *attachment = context;
-    x86_keyboard_clear_bat(attachment->connect.keyboard);
+    nxvm_hardware_chips_keyboard_clear_bat(attachment->connect.keyboard);
 }
 
 static void nxvm_hardware_board_at_kbc_keyboard_cancel_parameter(void *context)
 {
     nxvm_hardware_board_at_kbc *attachment = context;
-    x86_keyboard_cancel_parameter(attachment->connect.keyboard);
+    nxvm_hardware_chips_keyboard_cancel_parameter(attachment->connect.keyboard);
 }
 
 static void nxvm_hardware_board_at_kbc_keyboard_reply(void *context, const lib_u8 *bytes, lib_u8 count)
 {
     nxvm_hardware_board_at_kbc *attachment = context;
-    x86_kbc8042_receive_reply(attachment->chip, X86_KBC8042_OUTPUT_KEYBOARD, bytes, count);
+    nxvm_hardware_chips_kbc8042_receive_reply(attachment->chip, NXVM_HARDWARE_CHIPS_KBC8042_OUTPUT_KEYBOARD, bytes, count);
 }
 
 static void nxvm_hardware_board_at_kbc_keyboard_stream_reset(void *context)
 {
     nxvm_hardware_board_at_kbc *attachment = context;
-    x86_kbc8042_reset_keyboard_stream(attachment->chip);
+    nxvm_hardware_chips_kbc8042_reset_keyboard_stream(attachment->chip);
 }
 
 static void nxvm_hardware_board_at_kbc_keyboard_write(void *context, lib_u8 byte)
 {
     nxvm_hardware_board_at_kbc *attachment = context;
-    const x86_keyboard_link link = {
+    const nxvm_hardware_chips_keyboard_link link = {
         nxvm_hardware_board_at_kbc_keyboard_reply, nxvm_hardware_board_at_kbc_keyboard_stream_reset, attachment
     };
-    x86_keyboard_write(attachment->connect.keyboard, byte, &link);
+    nxvm_hardware_chips_keyboard_write(attachment->connect.keyboard, byte, &link);
 }
 
 static void nxvm_hardware_board_at_kbc_aux_write(void *context, lib_u8 byte)
 {
     nxvm_hardware_board_at_kbc *attachment = context;
-    x86_ps2_mouse_reply reply;
-    if (x86_ps2_mouse_write(attachment->connect.aux_device, byte, &reply) == LIB_STATUS_OK) {
-        x86_kbc8042_receive_reply(attachment->chip, X86_KBC8042_OUTPUT_AUX,
+    nxvm_hardware_chips_ps2mouse_reply reply;
+    if (nxvm_hardware_chips_ps2mouse_write(attachment->connect.aux_device, byte, &reply) == LIB_STATUS_OK) {
+        nxvm_hardware_chips_kbc8042_receive_reply(attachment->chip, NXVM_HARDWARE_CHIPS_KBC8042_OUTPUT_AUX,
             reply.bytes, reply.count);
     }
 }
@@ -96,14 +96,14 @@ static void nxvm_hardware_board_at_kbc_aux_write(void *context, lib_u8 byte)
 static void nxvm_hardware_board_at_kbc_keyboard_accepted(void *context, lib_u8 byte)
 {
     nxvm_hardware_board_at_kbc *attachment = context;
-    x86_keyboard_note_output(attachment->connect.keyboard, byte);
+    nxvm_hardware_chips_keyboard_note_output(attachment->connect.keyboard, byte);
 }
 
 static lib_status nxvm_hardware_board_at_kbc_keyboard_admit(void *context, const lib_u8 *bytes,
     lib_size count, lib_u8 *output, lib_size capacity, lib_size *output_count)
 {
     nxvm_hardware_board_at_kbc *attachment = context;
-    return x86_keyboard_admit(attachment->connect.keyboard, bytes, count,
+    return nxvm_hardware_chips_keyboard_admit(attachment->connect.keyboard, bytes, count,
         output, capacity, output_count);
 }
 
@@ -112,7 +112,7 @@ static lib_bool nxvm_hardware_board_at_kbc_keyboard_advance(void *context, lib_u
     void *emit_context)
 {
     nxvm_hardware_board_at_kbc *attachment = context;
-    return x86_keyboard_advance(attachment->connect.keyboard, ticks, emit, emit_context);
+    return nxvm_hardware_chips_keyboard_advance(attachment->connect.keyboard, ticks, emit, emit_context);
 }
 
 static void nxvm_hardware_board_at_kbc_irq(void *context, lib_bool auxiliary, lib_bool asserted)
@@ -139,13 +139,13 @@ static void nxvm_hardware_board_at_kbc_output_port(void *context, lib_u8 value)
     if ((value & 0x01u) == 0u) nxvm_hardware_board_at_kbc_reset_pulse(context);
 }
 
-static x86_kbc8042_command_extension_result nxvm_hardware_board_at_kbc_dispatch_command_extension(void *context,
+static nxvm_hardware_chips_kbc8042_command_extension_result nxvm_hardware_board_at_kbc_dispatch_command_extension(void *context,
     lib_u8 command, lib_u8 input_port, lib_u8 command_byte, lib_u8 *out_data)
 {
     nxvm_hardware_board_at_kbc *attachment = context;
 
     if (attachment == LIB_NULL || attachment->connect.command_extension == LIB_NULL)
-        return X86_KBC8042_COMMAND_EXTENSION_UNHANDLED;
+        return NXVM_HARDWARE_CHIPS_KBC8042_COMMAND_EXTENSION_UNHANDLED;
     return attachment->connect.command_extension(
         attachment->connect.command_extension_context, command, input_port,
         command_byte, out_data);
@@ -159,8 +159,8 @@ static lib_status nxvm_hardware_board_at_kbc_port_read(void *owner, lib_u16 addr
     lib_u8 value;
 
     if (attachment == LIB_NULL || out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    value = address == 0x60u ? x86_kbc8042_read_data(attachment->chip) :
-        x86_kbc8042_read_status(attachment->chip);
+    value = address == 0x60u ? nxvm_hardware_chips_kbc8042_read_data(attachment->chip) :
+        nxvm_hardware_chips_kbc8042_read_status(attachment->chip);
     *out_value = (*out_value & ~0xffu) | value;
     return LIB_STATUS_OK;
 }
@@ -172,8 +172,8 @@ static lib_status nxvm_hardware_board_at_kbc_port_write(void *owner, lib_u16 add
 
     (void)access_bytes;
     if (attachment == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (address == 0x60u) x86_kbc8042_write_data(attachment->chip, (lib_u8)value);
-    else x86_kbc8042_write_command(attachment->chip, (lib_u8)value);
+    if (address == 0x60u) nxvm_hardware_chips_kbc8042_write_data(attachment->chip, (lib_u8)value);
+    else nxvm_hardware_chips_kbc8042_write_command(attachment->chip, (lib_u8)value);
     return LIB_STATUS_OK;
 }
 
@@ -181,7 +181,7 @@ lib_status nxvm_hardware_board_at_kbc_initialize(nxvm_hardware_board_at_kbc *att
 {
     x86_core_machine_port_route routes[2];
     lib_status status;
-    const x86_kbc8042_link link = {
+    const nxvm_hardware_chips_kbc8042_link link = {
         .keyboard_inputs = nxvm_hardware_board_at_kbc_keyboard_inputs,
         .keyboard_start = nxvm_hardware_board_at_kbc_keyboard_start,
         .keyboard_take_bat = nxvm_hardware_board_at_kbc_keyboard_take_bat,
@@ -200,9 +200,9 @@ lib_status nxvm_hardware_board_at_kbc_initialize(nxvm_hardware_board_at_kbc *att
 
     if (attachment == LIB_NULL || machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_set(attachment, 0u, sizeof(*attachment));
-    status = x86_keyboard_create(&attachment->connect.keyboard);
-    if (status == LIB_STATUS_OK) status = x86_ps2_mouse_create(&attachment->connect.aux_device);
-    if (status == LIB_STATUS_OK) status = x86_kbc8042_create(&link, &attachment->chip);
+    status = nxvm_hardware_chips_keyboard_create(&attachment->connect.keyboard);
+    if (status == LIB_STATUS_OK) status = nxvm_hardware_chips_ps2mouse_create(&attachment->connect.aux_device);
+    if (status == LIB_STATUS_OK) status = nxvm_hardware_chips_kbc8042_create(&link, &attachment->chip);
     if (status != LIB_STATUS_OK) {
         nxvm_hardware_board_at_kbc_finalize(attachment);
         return status;
@@ -241,118 +241,118 @@ void nxvm_hardware_board_at_kbc_bind_core_services(nxvm_hardware_board_at_kbc *a
     attachment->connect.a20_context = a20_context;
     attachment->connect.request_reset = request_reset;
     attachment->connect.reset_context = reset_context;
-    x86_kbc8042_set_aux_present(attachment->chip, aux_present);
+    nxvm_hardware_chips_kbc8042_set_aux_present(attachment->chip, aux_present);
 }
 
 void nxvm_hardware_board_at_kbc_reset(nxvm_hardware_board_at_kbc *attachment)
 {
     if (attachment == LIB_NULL) return;
-    x86_keyboard_reset(attachment->connect.keyboard);
-    x86_ps2_mouse_reset(attachment->connect.aux_device);
-    x86_kbc8042_reset(attachment->chip);
+    nxvm_hardware_chips_keyboard_reset(attachment->connect.keyboard);
+    nxvm_hardware_chips_ps2mouse_reset(attachment->connect.aux_device);
+    nxvm_hardware_chips_kbc8042_reset(attachment->chip);
 }
 
 void nxvm_hardware_board_at_kbc_finalize(nxvm_hardware_board_at_kbc *attachment)
 {
     if (attachment == LIB_NULL) return;
-    x86_kbc8042_destroy(attachment->chip);
+    nxvm_hardware_chips_kbc8042_destroy(attachment->chip);
     attachment->chip = LIB_NULL;
-    x86_keyboard_destroy(attachment->connect.keyboard);
+    nxvm_hardware_chips_keyboard_destroy(attachment->connect.keyboard);
     attachment->connect.keyboard = LIB_NULL;
-    x86_ps2_mouse_destroy(attachment->connect.aux_device);
+    nxvm_hardware_chips_ps2mouse_destroy(attachment->connect.aux_device);
     attachment->connect.aux_device = LIB_NULL;
 }
 
 void nxvm_hardware_board_at_kbc_set_input_port(nxvm_hardware_board_at_kbc *attachment, lib_u8 value)
 {
-    if (attachment != LIB_NULL) x86_kbc8042_set_input_port(attachment->chip, value);
+    if (attachment != LIB_NULL) nxvm_hardware_chips_kbc8042_set_input_port(attachment->chip, value);
 }
 
 void nxvm_hardware_board_at_kbc_set_reset_output_port(nxvm_hardware_board_at_kbc *attachment, lib_u8 value)
 {
-    if (attachment != LIB_NULL) x86_kbc8042_set_reset_output_port(attachment->chip, value);
+    if (attachment != LIB_NULL) nxvm_hardware_chips_kbc8042_set_reset_output_port(attachment->chip, value);
 }
 
 void nxvm_hardware_board_at_kbc_set_reset_system_flag(nxvm_hardware_board_at_kbc *attachment,
     lib_bool enabled)
 {
-    if (attachment != LIB_NULL) x86_kbc8042_set_reset_system_flag(
+    if (attachment != LIB_NULL) nxvm_hardware_chips_kbc8042_set_reset_system_flag(
         attachment->chip, enabled);
 }
 
 void nxvm_hardware_board_at_kbc_set_output_read_retention(nxvm_hardware_board_at_kbc *attachment, lib_bool enabled)
 {
     if (attachment != LIB_NULL)
-        x86_kbc8042_set_output_read_retention(attachment->chip, enabled);
+        nxvm_hardware_chips_kbc8042_set_output_read_retention(attachment->chip, enabled);
 }
 
 void nxvm_hardware_board_at_kbc_set_reset_command_byte(nxvm_hardware_board_at_kbc *attachment, lib_u8 value)
 {
-    if (attachment != LIB_NULL) x86_kbc8042_set_reset_command_byte(
+    if (attachment != LIB_NULL) nxvm_hardware_chips_kbc8042_set_reset_command_byte(
         attachment->chip, value);
 }
 
 void nxvm_hardware_board_at_kbc_advance(nxvm_hardware_board_at_kbc *attachment, lib_u64 ticks)
 {
-    if (attachment != LIB_NULL) x86_kbc8042_advance(attachment->chip, ticks);
+    if (attachment != LIB_NULL) nxvm_hardware_chips_kbc8042_advance(attachment->chip, ticks);
 }
 
 lib_status nxvm_hardware_board_at_kbc_ticks_until_event(const nxvm_hardware_board_at_kbc *attachment, lib_u64 *ticks)
 {
     if (attachment == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return x86_kbc8042_ticks_until_event(attachment->chip, ticks);
+    return nxvm_hardware_chips_kbc8042_ticks_until_event(attachment->chip, ticks);
 }
 
 void nxvm_hardware_board_at_kbc_set_typematic_timing(nxvm_hardware_board_at_kbc *attachment, lib_u32 initial, lib_u32 repeat)
 {
     if (attachment != LIB_NULL) {
-        x86_keyboard_set_typematic_timing(attachment->connect.keyboard, initial, repeat);
+        nxvm_hardware_chips_keyboard_set_typematic_timing(attachment->connect.keyboard, initial, repeat);
     }
 }
 
 void nxvm_hardware_board_at_kbc_set_command_response_timing(nxvm_hardware_board_at_kbc *attachment, lib_u32 ticks)
 {
-    if (attachment != LIB_NULL) x86_kbc8042_set_command_response_timing(attachment->chip, ticks);
+    if (attachment != LIB_NULL) nxvm_hardware_chips_kbc8042_set_command_response_timing(attachment->chip, ticks);
 }
 
 void nxvm_hardware_board_at_kbc_set_command_response_status_polls(nxvm_hardware_board_at_kbc *attachment, lib_u8 polls)
 {
-    if (attachment != LIB_NULL) x86_kbc8042_set_command_response_status_polls(attachment->chip, polls);
+    if (attachment != LIB_NULL) nxvm_hardware_chips_kbc8042_set_command_response_status_polls(attachment->chip, polls);
 }
 
 void nxvm_hardware_board_at_kbc_set_serial_delivery_timing(nxvm_hardware_board_at_kbc *attachment, lib_u32 ticks)
 {
-    if (attachment != LIB_NULL) x86_kbc8042_set_serial_delivery_timing(attachment->chip, ticks);
+    if (attachment != LIB_NULL) nxvm_hardware_chips_kbc8042_set_serial_delivery_timing(attachment->chip, ticks);
 }
 
 void nxvm_hardware_board_at_kbc_set_output_pulse_timing(nxvm_hardware_board_at_kbc *attachment, lib_u32 ticks)
 {
-    if (attachment != LIB_NULL) x86_kbc8042_set_output_pulse_timing(attachment->chip, ticks);
+    if (attachment != LIB_NULL) nxvm_hardware_chips_kbc8042_set_output_pulse_timing(attachment->chip, ticks);
 }
 
 lib_status nxvm_hardware_board_at_kbc_submit_native_byte(nxvm_hardware_board_at_kbc *attachment, lib_u8 byte)
 {
     if (attachment == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return x86_kbc8042_receive_keyboard_byte(attachment->chip, byte);
+    return nxvm_hardware_chips_kbc8042_receive_keyboard_byte(attachment->chip, byte);
 }
 
 lib_status nxvm_hardware_board_at_kbc_submit_native_bytes(nxvm_hardware_board_at_kbc *attachment, const lib_u8 *bytes, lib_size count)
 {
     if (attachment == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return x86_kbc8042_receive_keyboard_bytes(attachment->chip, bytes, count);
+    return nxvm_hardware_chips_kbc8042_receive_keyboard_bytes(attachment->chip, bytes, count);
 }
 
 static lib_status nxvm_hardware_board_at_kbc_aux_packet(void *context, const lib_u8 packet[3])
 {
     nxvm_hardware_board_at_kbc *attachment = context;
-    return x86_kbc8042_receive_aux_packet(attachment->chip, packet);
+    return nxvm_hardware_chips_kbc8042_receive_aux_packet(attachment->chip, packet);
 }
 
 lib_status nxvm_hardware_board_at_kbc_submit_aux_report(nxvm_hardware_board_at_kbc *attachment,
     lib_i16 delta_x, lib_i16 delta_y, lib_u8 buttons)
 {
     if (attachment == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (!x86_kbc8042_aux_enabled(attachment->chip)) return LIB_STATUS_INVALID_STATE;
-    return x86_ps2_mouse_report(attachment->connect.aux_device,
+    if (!nxvm_hardware_chips_kbc8042_aux_enabled(attachment->chip)) return LIB_STATUS_INVALID_STATE;
+    return nxvm_hardware_chips_ps2mouse_report(attachment->connect.aux_device,
         delta_x, delta_y, buttons, nxvm_hardware_board_at_kbc_aux_packet, attachment);
 }

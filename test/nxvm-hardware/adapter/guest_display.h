@@ -3,7 +3,7 @@
 #include "lib/types/scalar_interface.h"
 #include "nxvm-hardware/chips/video/video_values_interface.h"
 
-#define NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_MAX_CELLS (X86_VIDEO_MAX_COLUMNS * X86_VIDEO_MAX_ROWS)
+#define NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_MAX_CELLS (NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS * NXVM_HARDWARE_CHIPS_VIDEO_MAX_ROWS)
 
 typedef enum nxvm_hardware_test_adapter_guest_display_kind {
     NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_KIND_TEXT,
@@ -26,11 +26,11 @@ typedef struct nxvm_hardware_test_adapter_guest_display_frame {
     lib_i32 buffer_changed;
     lib_i32 cursor_changed;
     lib_u8 text_glyphs_present;
-    lib_u8 text_glyphs[X86_VIDEO_TEXT_GLYPH_BYTES];
+    lib_u8 text_glyphs[NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_BYTES];
     lib_u16 pixel_width;
     lib_u16 pixel_height;
-    lib_u8 pixels[X86_VIDEO_PIXEL_CAPACITY];
-    lib_u32 palette_rgb[X86_VIDEO_PALETTE_ENTRIES];
+    lib_u8 pixels[NXVM_HARDWARE_CHIPS_VIDEO_PIXEL_CAPACITY];
+    lib_u32 palette_rgb[NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES];
     lib_u64 generation;
 } nxvm_hardware_test_adapter_guest_display_frame;
 

@@ -20,11 +20,11 @@ static lib_i32 nxvm_hardware_test_board_base_ega_controller_read(x86_core_machin
 
 lib_i32 main(void)
 {
-    const x86_video_ega_sequencer_config sequencer = {
+    const nxvm_hardware_chips_video_ega_sequencer_config sequencer = {
         NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BYTES,
         0x03u, 0x00u, 0x0fu, 0x02u, LIB_FALSE
     };
-    const x86_video_ega_controller_config controllers = {
+    const nxvm_hardware_chips_video_ega_controller_config controllers = {
         { 0xf0u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0xf5u, 0x00u, 0xffu },
         { 0xffu, 0x01u, 0x02u, 0x03u, 0x04u, 0x05u, 0x06u, 0x07u,
             0x08u, 0x09u, 0x0au, 0x0bu, 0x0cu, 0x0du, 0x0eu, 0x0fu,
@@ -33,7 +33,7 @@ lib_i32 main(void)
     x86_core_machine *machine;
     nxvm_hardware_board_base_vadp vadp;
     lib_u8 value = 0u;
-    x86_video_bus_observation bus;
+    nxvm_hardware_chips_video_bus_observation bus;
     nxvm_hardware_board_base_display_config config = {
         .text_timing = {48u, 8u, 8u}, .ega_present = LIB_TRUE
     };
@@ -63,22 +63,22 @@ lib_i32 main(void)
 
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03ceu, 6u);
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03cfu, 0x00u);
-    failed |= !x86_video_ega_aperture_contains(vadp.chip, 0x000a0000u,
-        0x00020000u) || x86_video_ega_aperture_contains(vadp.chip,
+    failed |= !nxvm_hardware_chips_video_ega_aperture_contains(vadp.chip, 0x000a0000u,
+        0x00020000u) || nxvm_hardware_chips_video_ega_aperture_contains(vadp.chip,
         0x000c0000u, 1u);
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03cfu, 0x05u);
-    failed |= !x86_video_ega_aperture_contains(vadp.chip, 0x000a0000u,
-        0x00010000u) || x86_video_ega_aperture_contains(vadp.chip,
+    failed |= !nxvm_hardware_chips_video_ega_aperture_contains(vadp.chip, 0x000a0000u,
+        0x00010000u) || nxvm_hardware_chips_video_ega_aperture_contains(vadp.chip,
         0x000b0000u, 1u);
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03cfu, 0x09u);
-    failed |= !x86_video_ega_aperture_contains(vadp.chip, 0x000b0000u,
-        0x00008000u) || x86_video_ega_aperture_contains(vadp.chip,
+    failed |= !nxvm_hardware_chips_video_ega_aperture_contains(vadp.chip, 0x000b0000u,
+        0x00008000u) || nxvm_hardware_chips_video_ega_aperture_contains(vadp.chip,
         0x000a0000u, 1u);
     failed |= !nxvm_hardware_test_board_base_ega_controller_write(machine, 0x000b0000u, 0x5au);
     failed |= !nxvm_hardware_test_board_base_ega_controller_write(machine, 0x000a0000u, 0xa5u);
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03cfu, 0x0du);
-    failed |= !x86_video_ega_aperture_contains(vadp.chip, 0x000b8000u,
-        0x00008000u) || x86_video_ega_aperture_contains(vadp.chip,
+    failed |= !nxvm_hardware_chips_video_ega_aperture_contains(vadp.chip, 0x000b8000u,
+        0x00008000u) || nxvm_hardware_chips_video_ega_aperture_contains(vadp.chip,
         0x000b0000u, 1u);
 
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03c0u, 0x31u);
@@ -120,7 +120,7 @@ lib_i32 main(void)
     failed |= !nxvm_hardware_test_board_base_ega_controller_read(machine, 0x000b8000u, &value) ||
         value != 0xa6u;
 
-    x86_video_reset(vadp.chip);
+    nxvm_hardware_chips_video_reset(vadp.chip);
     failed |= !nxvm_hardware_test_board_base_video_port_read_is_unsupported(machine, 0x03c4u) ||
         !nxvm_hardware_test_board_base_video_port_read_is_unsupported(machine, 0x03c5u);
     failed |= !nxvm_hardware_test_board_base_video_port_read_is_unsupported(machine, 0x03ceu) ||

@@ -9,7 +9,7 @@
 /* Board endpoint, not chip state. Multiple source leases resolve to one input.
  * Pair links belong to this board adapter and never enter the shared chip. */
 struct nxvm_hardware_board_base_pic_bus {
-    x86_pic *device;
+    nxvm_hardware_chips_pic8259_device *device;
     struct nxvm_hardware_board_base_io_apic *io;
     struct nxvm_hardware_board_base_pic_bus *master;
     struct nxvm_hardware_board_base_pic_bus *slave;

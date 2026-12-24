@@ -2,24 +2,24 @@
 #include "lib/types/memory_interface.h"
 
 /* Fusion-MPT SPI, single bus. MPI frames and SGEs are little endian. */
-enum { DOORBELL = 1, REPLY = 8, DEPTH = 128, FRAME_WORDS = 128 };
-typedef union frame {
-    lib_u32 word[FRAME_WORDS];
-    lib_u8 byte[FRAME_WORDS * 4];
-} frame;
+enum { NXVM_HARDWARE_CHIPS_OPTICAL_DOORBELL = 1, NXVM_HARDWARE_CHIPS_OPTICAL_REPLY = 8, NXVM_HARDWARE_CHIPS_OPTICAL_DEPTH = 128, NXVM_HARDWARE_CHIPS_OPTICAL_FRAME_WORDS = 128 };
+typedef union nxvm_hardware_chips_optical_mpt_frame {
+    lib_u32 word[NXVM_HARDWARE_CHIPS_OPTICAL_FRAME_WORDS];
+    lib_u8 byte[NXVM_HARDWARE_CHIPS_OPTICAL_FRAME_WORDS * 4];
+} nxvm_hardware_chips_optical_mpt_frame;
 
-typedef struct fifo {
-    lib_u32 data[DEPTH];
+typedef struct nxvm_hardware_chips_optical_fifo {
+    lib_u32 data[NXVM_HARDWARE_CHIPS_OPTICAL_DEPTH];
     unsigned first, count;
-} fifo;
+} nxvm_hardware_chips_optical_fifo;
 
-struct x86_mpt {
-    x86_optical_bus bus;
-    x86_optical drive[X86_SCSI_TARGETS];
-    x86_disc disc[X86_SCSI_TARGETS];
-    x86_mmc command;
-    fifo available, ready, pending;
-    frame request, response;
+struct nxvm_hardware_chips_optical_mpt {
+    nxvm_hardware_chips_optical_bus bus;
+    nxvm_hardware_chips_optical_device drive[NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS];
+    nxvm_hardware_chips_optical_disc disc[NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS];
+    nxvm_hardware_chips_optical_mmc command;
+    nxvm_hardware_chips_optical_fifo available, ready, pending;
+    nxvm_hardware_chips_optical_mpt_frame request, response;
     lib_u32 state, mask, status;
     lib_bool end;
     unsigned expected, received, half, remaining, reply_bytes;
@@ -27,12 +27,12 @@ struct x86_mpt {
     lib_u32 ioc[4], port[4], devices[16][4];
 };
 
-static void interrupt(x86_mpt *m)
+static void nxvm_hardware_chips_optical_interrupt(nxvm_hardware_chips_optical_mpt *m)
 {
     m->bus.irq(m->bus.context, (m->status & ~m->mask) != 0);
 }
 
-void x86_mpt_reset(x86_mpt *m)
+void nxvm_hardware_chips_optical_mpt_reset(nxvm_hardware_chips_optical_mpt *m)
 {
     lib_memory_set(m->devices, 0, sizeof(m->devices));
     lib_memory_set(m->port, 0, sizeof(m->port));
@@ -41,66 +41,66 @@ void x86_mpt_reset(x86_mpt *m)
     m->port[1] = 0x00800007;
     m->reply_bytes = 0;
     m->state = 0x10000000;
-    m->mask = DOORBELL | REPLY;
+    m->mask = NXVM_HARDWARE_CHIPS_OPTICAL_DOORBELL | NXVM_HARDWARE_CHIPS_OPTICAL_REPLY;
     m->status = m->who = 0;
     m->end = LIB_FALSE;
     m->expected = m->remaining = 0;
-    m->pending = m->available = m->ready = (fifo){0};
+    m->pending = m->available = m->ready = (nxvm_hardware_chips_optical_fifo){0};
     lib_memory_set(m->disc, 0, sizeof(m->disc));
-    interrupt(m);
+    nxvm_hardware_chips_optical_interrupt(m);
 }
 
-x86_mpt *x86_mpt_create(x86_optical_bus bus, const x86_optical *drives, lib_size count)
+nxvm_hardware_chips_optical_mpt *nxvm_hardware_chips_optical_mpt_create(nxvm_hardware_chips_optical_bus bus, const nxvm_hardware_chips_optical_device *drives, lib_size count)
 {
-    if (count > X86_SCSI_TARGETS) return LIB_NULL;
-    x86_mpt *m = lib_allocate_zero(1, sizeof(*m));
+    if (count > NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS) return LIB_NULL;
+    nxvm_hardware_chips_optical_mpt *m = lib_allocate_zero(1, sizeof(*m));
     if (!m) return LIB_NULL;
     m->bus = bus;
     lib_memory_copy(m->drive, drives, count * sizeof(*drives));
-    x86_mpt_reset(m);
+    nxvm_hardware_chips_optical_mpt_reset(m);
     return m;
 }
 
-void x86_mpt_destroy(x86_mpt *m)
+void nxvm_hardware_chips_optical_mpt_destroy(nxvm_hardware_chips_optical_mpt *m)
 {
     lib_release(m);
 }
 
-static lib_u32 take(fifo *q)
+static lib_u32 nxvm_hardware_chips_optical_take(nxvm_hardware_chips_optical_fifo *q)
 {
     lib_u32 value = q->data[q->first];
-    q->first = (q->first + 1) % DEPTH;
+    q->first = (q->first + 1) % NXVM_HARDWARE_CHIPS_OPTICAL_DEPTH;
     --q->count;
     return value;
 }
 
-static void post(x86_mpt *m, fifo *q, lib_u32 value)
+static void nxvm_hardware_chips_optical_post(nxvm_hardware_chips_optical_mpt *m, nxvm_hardware_chips_optical_fifo *q, lib_u32 value)
 {
-    if (q->count == DEPTH) {
+    if (q->count == NXVM_HARDWARE_CHIPS_OPTICAL_DEPTH) {
         m->state = 0x40008100;
         return;
     }
-    q->data[(q->first + q->count++) % DEPTH] = value;
+    q->data[(q->first + q->count++) % NXVM_HARDWARE_CHIPS_OPTICAL_DEPTH] = value;
 }
 
-static lib_bool transfer(x86_mpt *m, lib_u32 address, void *data, lib_u32 bytes, lib_bool write)
+static lib_bool nxvm_hardware_chips_optical_transfer(nxvm_hardware_chips_optical_mpt *m, lib_u32 address, void *data, lib_u32 bytes, lib_bool write)
 {
     return m->bus.dma(m->bus.context, address, data, bytes, write);
 }
 
 /* Fit an unaligned 128 KiB transfer even with 64-bit SGEs. No chain
  * capability is advertised. Reject DMA above the board address width. */
-static lib_bool scatter(x86_mpt *m, const frame *q, lib_u32 bytes)
+static lib_bool nxvm_hardware_chips_optical_scatter(nxvm_hardware_chips_optical_mpt *m, const nxvm_hardware_chips_optical_mpt_frame *q, lib_u32 bytes)
 {
     lib_u32 done = 0;
-    for (unsigned i = 12; i + 1 < FRAME_WORDS && done < bytes; ) {
+    for (unsigned i = 12; i + 1 < NXVM_HARDWARE_CHIPS_OPTICAL_FRAME_WORDS && done < bytes; ) {
         lib_u32 flags = q->word[i++];
         lib_u32 length = flags & 0xffffffu;
         lib_u32 address = q->word[i++];
         if ((flags & 0x34000000u) != 0x10000000u) return LIB_FALSE;
-        if ((flags & 0x02000000u) && (i == FRAME_WORDS || q->word[i++])) return LIB_FALSE;
+        if ((flags & 0x02000000u) && (i == NXVM_HARDWARE_CHIPS_OPTICAL_FRAME_WORDS || q->word[i++])) return LIB_FALSE;
         if (length > bytes - done) length = bytes - done;
-        if (length && !transfer(m, address, m->command.data + done, length, LIB_TRUE))
+        if (length && !nxvm_hardware_chips_optical_transfer(m, address, m->command.data + done, length, LIB_TRUE))
             return LIB_FALSE;
         done += length;
         if (flags & 0x81000000u) break;
@@ -108,24 +108,24 @@ static lib_bool scatter(x86_mpt *m, const frame *q, lib_u32 bytes)
     return done == bytes;
 }
 
-static void scsi(x86_mpt *m, const frame *q, frame *r)
+static void nxvm_hardware_chips_optical_mpt_scsi(nxvm_hardware_chips_optical_mpt *m, const nxvm_hardware_chips_optical_mpt_frame *q, nxvm_hardware_chips_optical_mpt_frame *r)
 {
     unsigned id = q->byte[0];
     r->byte[2] = 9;
     r->word[1] = q->word[1];
-    if (q->byte[1] || id >= X86_SCSI_TARGETS || !m->drive[id].probe ||
+    if (q->byte[1] || id >= NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS || !m->drive[id].probe ||
         q->word[3] || q->word[4]) {
         r->word[3] = 0x00430800; /* device absent, no status */
         return;
     }
-    x86_mmc *cd = &m->command;
+    nxvm_hardware_chips_optical_mmc *cd = &m->command;
     lib_memory_copy(cd->cdb, q->byte + 24, sizeof(cd->cdb));
-    if (!x86_mmc_execute(cd, &m->disc[id], &m->drive[id])) {
+    if (!nxvm_hardware_chips_optical_mmc_execute(cd, &m->disc[id], &m->drive[id])) {
         lib_u8 sense[18] = {0x70, 0, m->disc[id].key, 0, 0, 0, 0, 10};
         sense[12] = m->disc[id].asc;
         lib_u32 n = q->byte[5] < 18 ? q->byte[5] : 18;
         r->word[3] = 2;
-        if (n && transfer(m, q->word[11], sense, n, LIB_TRUE)) {
+        if (n && nxvm_hardware_chips_optical_transfer(m, q->word[11], sense, n, LIB_TRUE)) {
             r->byte[13] = 1;
             r->word[6] = n;
             m->disc[id].key = m->disc[id].asc = 0;
@@ -137,24 +137,24 @@ static void scsi(x86_mpt *m, const frame *q, frame *r)
         bytes = cd->length;
         r->word[3] = 0x00450000; /* underrun */
     }
-    if (!scatter(m, q, bytes)) r->word[3] = 0x00460000;
+    if (!nxvm_hardware_chips_optical_scatter(m, q, bytes)) r->word[3] = 0x00460000;
     else r->word[5] = bytes;
 }
 
-static void facts(const x86_mpt *m, frame *r)
+static void nxvm_hardware_chips_optical_facts(const nxvm_hardware_chips_optical_mpt *m, nxvm_hardware_chips_optical_mpt_frame *r)
 {
     r->word[0] = 0x03100102;
     r->word[1] = 0x0d00;
     r->byte[21] = m->who;
     r->byte[22] = 8;
-    r->word[6] = (FRAME_WORDS << 16) | DEPTH;
+    r->word[6] = (NXVM_HARDWARE_CHIPS_OPTICAL_FRAME_WORDS << 16) | NXVM_HARDWARE_CHIPS_OPTICAL_DEPTH;
     r->word[7] = 0x01200000;
     r->word[9] = 0x10020;
     r->word[11] = 0x01080000u | m->reply_bytes;
     r->word[14] = 0x01030000;
 }
 
-static void configuration(x86_mpt *m, const frame *q, frame *r)
+static void nxvm_hardware_chips_optical_configuration(nxvm_hardware_chips_optical_mpt *m, const nxvm_hardware_chips_optical_mpt_frame *q, nxvm_hardware_chips_optical_mpt_frame *r)
 {
     lib_u32 data[19] = {0};
     lib_u32 *page = data;
@@ -207,25 +207,25 @@ static void configuration(x86_mpt *m, const frame *q, frame *r)
         r->word[3] = 0x00210000;
         return;
     }
-    if ((q->word[7] & 0xffffffu) < count * 4 || !transfer(m, q->word[8], page, count * 4, !writing))
+    if ((q->word[7] & 0xffffffu) < count * 4 || !nxvm_hardware_chips_optical_transfer(m, q->word[8], page, count * 4, !writing))
         r->word[3] = 0x00230000;
 }
 
-static void dispatch(x86_mpt *m, const frame *q, frame *r)
+static void nxvm_hardware_chips_optical_dispatch(nxvm_hardware_chips_optical_mpt *m, const nxvm_hardware_chips_optical_mpt_frame *q, nxvm_hardware_chips_optical_mpt_frame *r)
 {
-    *r = (frame){0};
+    *r = (nxvm_hardware_chips_optical_mpt_frame){0};
     r->word[0] = (q->word[0] & 0xff00ffffu) | (5u << 16);
     r->word[2] = q->word[2];
     switch (q->byte[3]) {
-    case 0: scsi(m, q, r); break;
+    case 0: nxvm_hardware_chips_optical_mpt_scsi(m, q, r); break;
     case 2: /* IOC Init */
         m->who = q->byte[0] & 7u;
         m->reply_bytes = q->word[3] & 0xffffu;
         m->state = 0x20000000;
         r->word[1] = q->word[1];
         break;
-    case 3: facts(m, r); break;
-    case 4: configuration(m, q, r); break;
+    case 3: nxvm_hardware_chips_optical_facts(m, r); break;
+    case 4: nxvm_hardware_chips_optical_configuration(m, q, r); break;
     case 5: /* SPI port facts */
         r->byte[2] = 10;
         r->word[1] = q->word[1];
@@ -244,54 +244,54 @@ static void dispatch(x86_mpt *m, const frame *q, frame *r)
     }
 }
 
-static void enqueue(x86_mpt *m, lib_u32 address)
+static void nxvm_hardware_chips_optical_enqueue(nxvm_hardware_chips_optical_mpt *m, lib_u32 address)
 {
-    frame q, r;
-    if (!transfer(m, address & ~3u, &q, sizeof(q), LIB_FALSE)) {
+    nxvm_hardware_chips_optical_mpt_frame q, r;
+    if (!nxvm_hardware_chips_optical_transfer(m, address & ~3u, &q, sizeof(q), LIB_FALSE)) {
         m->state = 0x40008112;
         return;
     }
-    dispatch(m, &q, &r);
+    nxvm_hardware_chips_optical_dispatch(m, &q, &r);
     lib_u32 reply = q.word[2];
     if (q.byte[3] || r.word[3]) {
         if (!m->available.count) {
             m->state = 0x40008108;
             return;
         }
-        lib_u32 slot = take(&m->available);
+        lib_u32 slot = nxvm_hardware_chips_optical_take(&m->available);
         lib_u32 bytes = r.byte[2] * 4u;
         if (bytes > m->reply_bytes) bytes = m->reply_bytes;
-        if (bytes && !transfer(m, slot, &r, bytes, LIB_TRUE)) {
+        if (bytes && !nxvm_hardware_chips_optical_transfer(m, slot, &r, bytes, LIB_TRUE)) {
             m->state = 0x40008113;
             return;
         }
         reply = 0x80000000u | (slot >> 1);
     }
-    post(m, &m->ready, reply);
-    m->status |= REPLY;
+    nxvm_hardware_chips_optical_post(m, &m->ready, reply);
+    m->status |= NXVM_HARDWARE_CHIPS_OPTICAL_REPLY;
 }
 
-static void doorbell(x86_mpt *m, lib_u32 value)
+static void nxvm_hardware_chips_optical_doorbell(nxvm_hardware_chips_optical_mpt *m, lib_u32 value)
 {
     if (m->expected) {
         m->request.word[m->received++] = value;
         if (m->received < m->expected) return;
         m->expected = 0;
-        dispatch(m, &m->request, &m->response);
+        nxvm_hardware_chips_optical_dispatch(m, &m->request, &m->response);
         m->half = 0;
         m->remaining = 2u * m->response.byte[2];
     } else if ((value >> 24) == 0x40) {
-        x86_mpt_reset(m);
+        nxvm_hardware_chips_optical_mpt_reset(m);
     } else if ((value >> 24) == 0x42) {
-        m->request = (frame){0};
+        m->request = (nxvm_hardware_chips_optical_mpt_frame){0};
         m->received = 0;
         m->expected = (value >> 16) & 255u;
-        if (m->expected > FRAME_WORDS) m->expected = 0;
+        if (m->expected > NXVM_HARDWARE_CHIPS_OPTICAL_FRAME_WORDS) m->expected = 0;
     }
-    m->status |= DOORBELL;
+    m->status |= NXVM_HARDWARE_CHIPS_OPTICAL_DOORBELL;
 }
 
-lib_u32 x86_mpt_read(x86_mpt *m, lib_u32 offset)
+lib_u32 nxvm_hardware_chips_optical_mpt_read(nxvm_hardware_chips_optical_mpt *m, lib_u32 offset)
 {
     switch (offset) {
     case 0: {
@@ -307,38 +307,38 @@ lib_u32 x86_mpt_read(x86_mpt *m, lib_u32 offset)
     case 0x30: return m->status;
     case 0x34: return m->mask;
     case 0x44:
-        if (m->ready.count) return take(&m->ready);
-        m->status &= ~(lib_u32)REPLY;
-        interrupt(m);
+        if (m->ready.count) return nxvm_hardware_chips_optical_take(&m->ready);
+        m->status &= ~(lib_u32)NXVM_HARDWARE_CHIPS_OPTICAL_REPLY;
+        nxvm_hardware_chips_optical_interrupt(m);
         return LIB_UINT32_MAX;
     default: return 0;
     }
 }
 
-void x86_mpt_write(x86_mpt *m, lib_u32 offset, lib_u32 value)
+void nxvm_hardware_chips_optical_mpt_write(nxvm_hardware_chips_optical_mpt *m, lib_u32 offset, lib_u32 value)
 {
     switch (offset) {
-    case 0: doorbell(m, value); break;
-    case 8: if (value & 4u) x86_mpt_reset(m); break;
+    case 0: nxvm_hardware_chips_optical_doorbell(m, value); break;
+    case 8: if (value & 4u) nxvm_hardware_chips_optical_mpt_reset(m); break;
     case 0x30:
         if (m->end) m->end = LIB_FALSE;
-        else if (!m->remaining) m->status &= ~(lib_u32)DOORBELL;
+        else if (!m->remaining) m->status &= ~(lib_u32)NXVM_HARDWARE_CHIPS_OPTICAL_DOORBELL;
         break;
     case 0x34: m->mask = value; break;
     case 0x40:
-        post(m, &m->pending, value);
+        nxvm_hardware_chips_optical_post(m, &m->pending, value);
         m->bus.yield(m->bus.context);
         break;
-    case 0x44: post(m, &m->available, value); break;
+    case 0x44: nxvm_hardware_chips_optical_post(m, &m->available, value); break;
     default: return;
     }
-    interrupt(m);
+    nxvm_hardware_chips_optical_interrupt(m);
 }
 
-lib_bool x86_mpt_service(x86_mpt *m)
+lib_bool nxvm_hardware_chips_optical_mpt_service(nxvm_hardware_chips_optical_mpt *m)
 {
     if (!m->pending.count) return LIB_FALSE;
-    enqueue(m, take(&m->pending));
-    interrupt(m);
+    nxvm_hardware_chips_optical_enqueue(m, nxvm_hardware_chips_optical_take(&m->pending));
+    nxvm_hardware_chips_optical_interrupt(m);
     return LIB_TRUE;
 }

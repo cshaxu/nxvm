@@ -34,7 +34,7 @@ typedef struct nxvm_hardware_board_base_fdc_config {
     /* Some integrated controllers expose the board-owned DOR latch on reads.
      * False retains the legacy write-only endpoint. */
     lib_bool dor_readable;
-    x86_fdc_model model;
+    nxvm_hardware_chips_fdc8272_model model;
 } nxvm_hardware_board_base_fdc_config;
 
 /* Flat-media recording is a drive/board contract, not an 8272A identity rule.

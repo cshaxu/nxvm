@@ -17,15 +17,15 @@ static void *nxvm_hardware_test_board_base_dma_test_allocate_zero(lib_size count
 
 /* Same-owner signal assay. Restore external DREQ levels and preserve the
  * original status-read side effect of consuming terminal-count bits. */
-static lib_u8 nxvm_hardware_test_board_base_dma_blocked_inputs(x86_dma *dma)
+static lib_u8 nxvm_hardware_test_board_base_dma_blocked_inputs(nxvm_hardware_chips_dma8237_device *dma)
 {
     lib_u8 status = 0u;
-    x86_dma_read_register(dma, 8u, &status);
+    nxvm_hardware_chips_dma8237_read_register(dma, 8u, &status);
     for (lib_u8 channel = 0u; channel < 4u; ++channel)
-        x86_dma_set_request(dma, channel, LIB_TRUE);
-    lib_u8 blocked = (lib_u8)(~x86_dma_get_signals(dma).requests & 15u);
+        nxvm_hardware_chips_dma8237_set_request(dma, channel, LIB_TRUE);
+    lib_u8 blocked = (lib_u8)(~nxvm_hardware_chips_dma8237_get_signals(dma).requests & 15u);
     for (lib_u8 channel = 0u; channel < 4u; ++channel)
-        x86_dma_set_request(dma, channel, (status & (0x10u << channel)) != 0u);
+        nxvm_hardware_chips_dma8237_set_request(dma, channel, (status & (0x10u << channel)) != 0u);
     return blocked;
 }
 
@@ -444,11 +444,11 @@ lib_i32 main(void)
     nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     nxvm_hardware_test_board_base_dma_advance_phases(bus, machine, 1u);
     nxvm_hardware_test_board_base_dma_advance_phases(bus, machine, 3u);
-    if (fixture.next != 0u || x86_dma_get_signals(bus->primary.device).active_channel != 2u) {
+    if (fixture.next != 0u || nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).active_channel != 2u) {
         failed = 1;
     }
     nxvm_hardware_test_board_base_dma_advance_phases(bus, machine, 1u);
-    if (fixture.next != 1u || x86_dma_get_signals(bus->primary.device).active_channel != 4u) {
+    if (fixture.next != 1u || nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).active_channel != 4u) {
         failed = 1;
     }
     /* Verify is a real peripheral service cycle, but never touches RAM. */
@@ -477,11 +477,11 @@ lib_i32 main(void)
     nxvm_hardware_test_board_base_dma_port_write(machine, 0x00d4u, 0u);
     nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     nxvm_hardware_test_board_base_dma_advance_phases(bus, machine, 3u);
-    if (fixture.next != 0u || x86_dma_get_signals(bus->primary.device).active_channel != 2u) {
+    if (fixture.next != 0u || nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).active_channel != 2u) {
         failed = 1;
     }
     nxvm_hardware_test_board_base_dma_advance_phases(bus, machine, 1u);
-    if (fixture.next != 1u || x86_dma_get_signals(bus->primary.device).active_channel != 4u) {
+    if (fixture.next != 1u || nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).active_channel != 4u) {
         failed = 1;
     }
     nxvm_hardware_board_base_dma_reset(bus);
@@ -649,7 +649,7 @@ lib_i32 main(void)
             bytes, sizeof(bytes)) != LIB_STATUS_OK ||
         bytes[0] != 0x55u || bytes[1] != 0x66u ||
         (dma_status & (1u << 1u)) == 0u ||
-        x86_dma_get_signals(bus->primary.device).requests != 0u || x86_dma_get_signals(bus->primary.device).active_channel != 4u) {
+        nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).requests != 0u || nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).active_channel != 4u) {
         failed = 1;
     }
 
@@ -718,7 +718,7 @@ lib_i32 main(void)
 
     /* Exercise the same control register family through both sparse maps. */
     for (channel = 0u; channel < 2u; ++channel) {
-        x86_dma *chip = channel ? bus->secondary.device : bus->primary.device;
+        nxvm_hardware_chips_dma8237_device *chip = channel ? bus->secondary.device : bus->primary.device;
         lib_u16 base = channel ? 0xc0u : 0u;
         lib_u16 stride = channel ? 2u : 1u;
         nxvm_hardware_board_base_dma_reset(bus);
@@ -727,15 +727,15 @@ lib_i32 main(void)
         nxvm_hardware_test_board_base_dma_port_write(machine, (lib_u16)(base + stride * 9u), 6u);
         nxvm_hardware_test_board_base_dma_port_write(machine, (lib_u16)(base + stride * 10u), 6u);
         nxvm_hardware_test_board_base_dma_port_write(machine, (lib_u16)(base + stride * 15u), 5u);
-        if (x86_dma_get_signals(chip).requests != 4u) failed = 1;
+        if (nxvm_hardware_chips_dma8237_get_signals(chip).requests != 4u) failed = 1;
         nxvm_hardware_test_board_base_dma_port_write(machine, (lib_u16)(base + stride * 9u), 2u);
         if (nxvm_hardware_test_board_base_dma_blocked_inputs(chip) != 5u) failed = 1;
         nxvm_hardware_test_board_base_dma_port_write(machine, (lib_u16)(base + stride * 14u), 0u);
         if (nxvm_hardware_test_board_base_dma_blocked_inputs(chip) != 0u) failed = 1;
         nxvm_hardware_test_board_base_dma_port_write(machine, (lib_u16)(base + stride * 13u), 0u);
         if (nxvm_hardware_test_board_base_dma_blocked_inputs(chip) != 15u ||
-            x86_dma_get_signals(chip).requests != 0u ||
-            !x86_dma_get_signals(chip).enabled) failed = 1;
+            nxvm_hardware_chips_dma8237_get_signals(chip).requests != 0u ||
+            !nxvm_hardware_chips_dma8237_get_signals(chip).enabled) failed = 1;
     }
 
     /* Channels 5--7 retain the real word address layout and their sparse
@@ -855,7 +855,7 @@ lib_i32 main(void)
     if (x86_core_machine_memory_read(machine, 0x1800u,
             bytes, sizeof(bytes)) != LIB_STATUS_OK ||
         bytes[0] != 0x61u || bytes[1] != 0x62u ||
-        fixture.terminal_count != 1u || x86_dma_get_signals(bus->primary.device).requests != 0u ||
+        fixture.terminal_count != 1u || nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).requests != 0u ||
         (nxvm_hardware_test_board_base_dma_blocked_inputs(bus->primary.device) & (1u << 2u)) == 0u) {
         failed = 1;
     }
@@ -875,7 +875,7 @@ lib_i32 main(void)
     }
 
     nxvm_hardware_test_board_base_dma_port_write(machine, 0x000bu, 0x86u);
-    if ((x86_dma_get_signals(bus->primary.device).requests & 4u) == 0u) failed = 1;
+    if ((nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).requests & 4u) == 0u) failed = 1;
 
     /* A programmed cascade slot delegates priority only: it must not invent
      * a transfer, terminal count, mask update or device completion. */
@@ -891,7 +891,7 @@ lib_i32 main(void)
     if (fixture.next != 0u || fixture.terminal_count != 0u ||
         (dma_status & (1u << 2u)) != 0u ||
         (nxvm_hardware_test_board_base_dma_blocked_inputs(bus->primary.device) & (1u << 2u)) != 0u ||
-        x86_dma_get_signals(bus->primary.device).active_channel != 4u) {
+        nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).active_channel != 4u) {
         failed = 1;
     }
 
@@ -1163,7 +1163,7 @@ lib_i32 main(void)
     if (fixture.next != 0u || fixture.terminal_count != 0u ||
         nxvm_hardware_test_board_base_dma_register_word(machine, LIB_FALSE, 2u * 2u) != 0u || nxvm_hardware_test_board_base_dma_register_word(machine, LIB_FALSE, 2u * 2u + 1u) != 0u ||
         !(dma_status & (0x10u << 2u)) ||
-        x86_dma_get_signals(bus->primary.device).active_channel != 4u ||
+        nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).active_channel != 4u ||
         (nxvm_hardware_test_board_base_dma_blocked_inputs(bus->primary.device) & (1u << 2u)) != 0u) {
         failed = 1;
     }
@@ -1180,7 +1180,7 @@ lib_i32 main(void)
     if (failure_fixture.writes != 0u || nxvm_hardware_test_board_base_dma_register_word(machine, LIB_FALSE, 0u * 2u) != 0u ||
         nxvm_hardware_test_board_base_dma_register_word(machine, LIB_FALSE, 0u * 2u + 1u) != 0u ||
         !(dma_status & (0x10u << 0u)) ||
-        x86_dma_get_signals(bus->primary.device).active_channel != 4u ||
+        nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).active_channel != 4u ||
         (nxvm_hardware_test_board_base_dma_blocked_inputs(bus->primary.device) & (1u << 0u)) != 0u) {
         failed = 1;
     }
@@ -1267,7 +1267,7 @@ lib_i32 main(void)
     nxvm_hardware_test_board_base_dma_port_write(machine, 0x0009u, 0x04u);
     nxvm_hardware_test_board_base_dma_advance_phases(bus, machine, 5u);
     if (nxvm_hardware_test_board_base_dma_register_word(machine, LIB_FALSE, 0u * 2u) != 0u || nxvm_hardware_test_board_base_dma_register_word(machine, LIB_FALSE, 1u * 2u) != 0x0400u ||
-        nxvm_hardware_test_board_base_dma_register_word(machine, LIB_FALSE, 1u * 2u + 1u) != 0u || !(x86_dma_get_signals(bus->primary.device).requests & (1u << 0u)) || x86_dma_get_signals(bus->primary.device).active_channel != 4u ||
+        nxvm_hardware_test_board_base_dma_register_word(machine, LIB_FALSE, 1u * 2u + 1u) != 0u || !(nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).requests & (1u << 0u)) || nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).active_channel != 4u ||
         nxvm_hardware_test_board_base_dma_port_read(machine, 0x0du) != 0u) {
         failed = 1;
     }
@@ -1282,7 +1282,7 @@ lib_i32 main(void)
     nxvm_hardware_test_board_base_dma_port_write(machine, 0x0009u, 0x04u);
     nxvm_hardware_test_board_base_dma_advance_phases(bus, machine, 9u);
     if (nxvm_hardware_test_board_base_dma_register_word(machine, LIB_FALSE, 0u * 2u) != 0x0410u || nxvm_hardware_test_board_base_dma_register_word(machine, LIB_FALSE, 1u * 2u) != 0u ||
-        nxvm_hardware_test_board_base_dma_register_word(machine, LIB_FALSE, 1u * 2u + 1u) != 0u || !(x86_dma_get_signals(bus->primary.device).requests & (1u << 0u)) || x86_dma_get_signals(bus->primary.device).active_channel != 4u ||
+        nxvm_hardware_test_board_base_dma_register_word(machine, LIB_FALSE, 1u * 2u + 1u) != 0u || !(nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).requests & (1u << 0u)) || nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).active_channel != 4u ||
         nxvm_hardware_test_board_base_dma_port_read(machine, 0x0du) != 0u) {
         failed = 1;
     }
@@ -1295,8 +1295,8 @@ lib_i32 main(void)
     dma_status = (lib_u8)nxvm_hardware_test_board_base_dma_port_read(machine, 8u);
     if (bus->primary.connect.read_provider[2] != nxvm_hardware_test_board_base_dma_fixture_read ||
         bus->primary.connect.device_owner[2] != &fixture ||
-        dma_status != 0u || x86_dma_get_signals(bus->primary.device).requests != 0u ||
-        x86_dma_get_signals(bus->primary.device).active_channel != 4u ||
+        dma_status != 0u || nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).requests != 0u ||
+        nxvm_hardware_chips_dma8237_get_signals(bus->primary.device).active_channel != 4u ||
         nxvm_hardware_test_board_base_dma_port_read(machine, 0x0du) != 0u ||
         nxvm_hardware_test_board_base_dma_blocked_inputs(bus->primary.device) != 0x0fu) {
         failed = 1;

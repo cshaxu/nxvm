@@ -89,9 +89,9 @@ typedef struct nxvm_hardware_board_base_pc_at_descriptor {
     lib_u8 kbc_input_port_configured;
     lib_u8 kbc_input_port;
     lib_u32 rtc_ticks_per_second;
-    x86_video_text_timing cga_text_timing;
-    x86_video_ega_sequencer_config ega_sequencer;
-    x86_video_ega_controller_config ega_controllers;
+    nxvm_hardware_chips_video_text_timing cga_text_timing;
+    nxvm_hardware_chips_video_ega_sequencer_config ega_sequencer;
+    nxvm_hardware_chips_video_ega_controller_config ega_controllers;
     lib_size default_memory_bytes;
     lib_u8 unpopulated_extended_memory;
     /* 8237A boundary-transfer workspace, expressed as a real-mode segment. */
@@ -105,7 +105,7 @@ typedef struct nxvm_hardware_board_base_pc_at_descriptor {
     nxvm_hardware_board_at_planar_parity_refresh_status_source refresh_status_source;
     lib_u32 refresh_status_toggle_ticks;
     lib_u8 ega_present;
-    const x86_video_cga_memory *cga_memory;
+    const nxvm_hardware_chips_video_cga_memory *cga_memory;
     lib_u8 monochrome_aperture_absent;
     nxvm_hardware_board_base_pc_at_firmware_slot firmware_slot;
     lib_u8 diskette_drive_a_field_upgrade;

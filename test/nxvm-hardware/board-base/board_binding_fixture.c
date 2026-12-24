@@ -69,7 +69,7 @@ static lib_status nxvm_hardware_test_board_base_board_test_pic(nxvm_hardware_boa
 }
 
 static lib_status nxvm_hardware_test_board_base_board_test_pit(x86_core_machine *machine,
-    x86_pit *pit, lib_u16 base)
+    nxvm_hardware_chips_pit825x_device *pit, lib_u16 base)
 {
     if ((nxvm_hardware_test_board_base_rejected_device == 3u && base == 0x40u) ||
         (nxvm_hardware_test_board_base_rejected_device == 7u && base != 0x40u)) {

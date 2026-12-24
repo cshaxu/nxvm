@@ -1,9 +1,9 @@
-#ifndef X86_HDC_H
-#define X86_HDC_H
+#ifndef NXVM_HARDWARE_CHIPS_HDC_HDC_H
+#define NXVM_HARDWARE_CHIPS_HDC_HDC_H
 #include "nxvm-hardware/chips/hdc/hdc_interface.h"
 
 
-typedef struct x86_xebec_data {
+typedef struct nxvm_hardware_chips_hdc_xebec_data {
     lib_u8 dcb[6];
     lib_u8 dcb_count;
     lib_u8 initialize[8];
@@ -19,10 +19,10 @@ typedef struct x86_xebec_data {
     lib_u8 mask_pattern;
     lib_u16 byte_index;
     lib_u8 sectors_remaining;
-    x86_xebec_phase phase;
-} x86_xebec_data;
+    nxvm_hardware_chips_hdc_xebec_phase phase;
+} nxvm_hardware_chips_hdc_xebec_data;
 
-typedef struct x86_hdc_data {
+typedef struct nxvm_hardware_chips_hdc_data {
     lib_u8 multiword_dma;
     lib_u8 features;
     lib_u8 error;
@@ -54,50 +54,50 @@ typedef struct x86_hdc_data {
     lib_u32 command_count;
     lib_u64 elapsed_ticks;
     lib_u64 next_service_tick;
-    x86_hdc_phase phase;
+    nxvm_hardware_chips_hdc_phase phase;
     lib_u16 data_index;
-    x86_hdc_record record;
-} x86_hdc_data;
+    nxvm_hardware_chips_hdc_record record;
+} nxvm_hardware_chips_hdc_data;
 
-struct x86_hdc {
-    x86_hdc_data data;
-    x86_xebec_data xebec;
-    x86_hdc_config config;
-    x86_hdc_connection connect;
+struct nxvm_hardware_chips_hdc_device {
+    nxvm_hardware_chips_hdc_data data;
+    nxvm_hardware_chips_hdc_xebec_data xebec;
+    nxvm_hardware_chips_hdc_config config;
+    nxvm_hardware_chips_hdc_connection connect;
 };
-#define X86_HDC_COMMAND_READ_DMA 0xc8u
-#define X86_HDC_COMMAND_FORMAT_TRACK 0x50u
-#define X86_HDC_COMMAND_EXECUTE_DIAGNOSTICS 0x90u
-#define X86_HDC_COMMAND_RECALIBRATE_MASK 0xf0u
-#define X86_HDC_COMMAND_RECALIBRATE_VALUE 0x10u
-#define X86_XEBEC_MASK_IRQ_ENABLE 0x02u
-#define X86_HDC_ECC_CORRECTED 0x04u
-#define X86_HDC_ECC_UNCORRECTABLE 0x40u
+#define NXVM_HARDWARE_CHIPS_HDC_COMMAND_READ_DMA 0xc8u
+#define NXVM_HARDWARE_CHIPS_HDC_COMMAND_FORMAT_TRACK 0x50u
+#define NXVM_HARDWARE_CHIPS_HDC_COMMAND_EXECUTE_DIAGNOSTICS 0x90u
+#define NXVM_HARDWARE_CHIPS_HDC_COMMAND_RECALIBRATE_MASK 0xf0u
+#define NXVM_HARDWARE_CHIPS_HDC_COMMAND_RECALIBRATE_VALUE 0x10u
+#define NXVM_HARDWARE_CHIPS_HDC_XEBEC_MASK_IRQ_ENABLE 0x02u
+#define NXVM_HARDWARE_CHIPS_HDC_ECC_CORRECTED 0x04u
+#define NXVM_HARDWARE_CHIPS_HDC_ECC_UNCORRECTABLE 0x40u
 
-struct x86_hdc_extension {
-    x86_hdc_protocol protocol;
-    void (*command)(x86_hdc *, lib_u8);
-    void (*reset)(x86_hdc *);
-    void (*service)(x86_hdc *);
-    lib_status (*read)(x86_hdc *, x86_hdc_register, lib_u32 *);
-    lib_status (*write)(x86_hdc *, x86_hdc_register, lib_u32);
+struct nxvm_hardware_chips_hdc_extension {
+    nxvm_hardware_chips_hdc_protocol protocol;
+    void (*command)(nxvm_hardware_chips_hdc_device *, lib_u8);
+    void (*reset)(nxvm_hardware_chips_hdc_device *);
+    void (*service)(nxvm_hardware_chips_hdc_device *);
+    lib_status (*read)(nxvm_hardware_chips_hdc_device *, nxvm_hardware_chips_hdc_register, lib_u32 *);
+    lib_status (*write)(nxvm_hardware_chips_hdc_device *, nxvm_hardware_chips_hdc_register, lib_u32);
 };
 
-lib_u32 x86_hdc_ecc_polynomial(const x86_hdc *hdc);
-void x86_hdc_ecc_encode(x86_hdc_record *record, lib_u32 polynomial);
-lib_bool x86_hdc_ecc_check(x86_hdc_record *record, lib_u32 polynomial,
+lib_u32 nxvm_hardware_chips_hdc_ecc_polynomial(const nxvm_hardware_chips_hdc_device *hdc);
+void nxvm_hardware_chips_hdc_ecc_encode(nxvm_hardware_chips_hdc_record *record, lib_u32 polynomial);
+lib_bool nxvm_hardware_chips_hdc_ecc_check(nxvm_hardware_chips_hdc_record *record, lib_u32 polynomial,
     lib_u8 limit, lib_u8 *out_burst);
-void x86_hdc_clear_irq(x86_hdc *hdc);
-void x86_hdc_raise_irq(x86_hdc *hdc);
-void x86_hdc_sync_irq(x86_hdc *hdc);
-lib_u16 x86_hdc_transfer_size(const x86_hdc *hdc);
-void x86_hdc_schedule_service(x86_hdc *hdc,
+void nxvm_hardware_chips_hdc_clear_irq(nxvm_hardware_chips_hdc_device *hdc);
+void nxvm_hardware_chips_hdc_raise_irq(nxvm_hardware_chips_hdc_device *hdc);
+void nxvm_hardware_chips_hdc_sync_irq(nxvm_hardware_chips_hdc_device *hdc);
+lib_u16 nxvm_hardware_chips_hdc_transfer_size(const nxvm_hardware_chips_hdc_device *hdc);
+void nxvm_hardware_chips_hdc_schedule_service(nxvm_hardware_chips_hdc_device *hdc,
     lib_u32 service_ticks);
-void x86_hdc_begin_format(x86_hdc *hdc);
-void x86_hdc_complete(x86_hdc *hdc, lib_bool interrupt);
-void x86_hdc_fail(x86_hdc *hdc, lib_u8 error);
-lib_i32 x86_hdc_load_sector(x86_hdc *hdc);
-lib_i32 x86_hdc_store_sector(x86_hdc *hdc);
-lib_i32 x86_hdc_advance_sector(x86_hdc *hdc);
-void x86_hdc_complete_data_sector(x86_hdc *hdc);
+void nxvm_hardware_chips_hdc_begin_format(nxvm_hardware_chips_hdc_device *hdc);
+void nxvm_hardware_chips_hdc_complete(nxvm_hardware_chips_hdc_device *hdc, lib_bool interrupt);
+void nxvm_hardware_chips_hdc_fail(nxvm_hardware_chips_hdc_device *hdc, lib_u8 error);
+lib_i32 nxvm_hardware_chips_hdc_load_sector(nxvm_hardware_chips_hdc_device *hdc);
+lib_i32 nxvm_hardware_chips_hdc_store_sector(nxvm_hardware_chips_hdc_device *hdc);
+lib_i32 nxvm_hardware_chips_hdc_advance_sector(nxvm_hardware_chips_hdc_device *hdc);
+void nxvm_hardware_chips_hdc_complete_data_sector(nxvm_hardware_chips_hdc_device *hdc);
 #endif

@@ -91,7 +91,7 @@ typedef struct nxvm_hardware_board_base_hdc_service_config {
 } nxvm_hardware_board_base_hdc_service_config;
 
 typedef struct nxvm_hardware_board_base_hdc_model {
-    const struct x86_hdc_extension *extension;
+    const struct nxvm_hardware_chips_hdc_extension *extension;
     const struct nxvm_hardware_board_base_dma_channel_provider *dma;
 } nxvm_hardware_board_base_hdc_model;
 extern const nxvm_hardware_board_base_hdc_model nxvm_hardware_board_base_xebec;

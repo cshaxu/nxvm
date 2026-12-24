@@ -15,21 +15,21 @@ static lib_bool nxvm_hardware_board_base_display_accessible(const nxvm_hardware_
  * A0000 until the next change or reset. NULL restores legacy decode. */
 void nxvm_hardware_board_base_set_vga_window(nxvm_hardware_board_base_state *board, lib_u8 *window)
 {
-    x86_video_set_window(board->shared_vadp->chip, window);
+    nxvm_hardware_chips_video_set_window(board->shared_vadp->chip, window);
 }
 
 lib_status nxvm_hardware_board_base_copy_vga_palette(const nxvm_hardware_board_base_state *board,
-    lib_u32 rgb[X86_VIDEO_PALETTE_ENTRIES])
+    lib_u32 rgb[NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES])
 {
     if (!board || !rgb) return LIB_STATUS_INVALID_ARGUMENT;
     if (!nxvm_hardware_board_base_display_accessible(board)) return LIB_STATUS_INVALID_STATE;
     if (!board->shared_vadp || !board->shared_vadp->vga_present) return LIB_STATUS_UNSUPPORTED;
-    x86_video_copy_dac(board->shared_vadp->chip, rgb);
+    nxvm_hardware_chips_video_copy_dac(board->shared_vadp->chip, rgb);
     return LIB_STATUS_OK;
 }
 
 lib_status nxvm_hardware_board_base_capture_display_snapshot(const nxvm_hardware_board_base_state *board,
-    x86_video_snapshot *out_snapshot)
+    nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
     nxvm_hardware_board_base_state *mutable_board = (nxvm_hardware_board_base_state *)board;
 
@@ -46,7 +46,7 @@ lib_status nxvm_hardware_board_base_capture_display_snapshot(const nxvm_hardware
 lib_status nxvm_hardware_board_base_observe_display_snapshot(const nxvm_hardware_board_base_state *board,
     lib_u8 acknowledged_generation_valid,
     lib_u64 acknowledged_generation,
-    x86_video_snapshot_observation *out_observation)
+    nxvm_hardware_chips_video_snapshot_observation *out_observation)
 {
 
     if (board == LIB_NULL || out_observation == LIB_NULL) {

@@ -9,8 +9,8 @@
 /* Pure copied-snapshot conversion; the adapter supplies its presentation
  * sequence. Failure preserves the destination. No capture or guest mutation. */
 lib_status nxvm_hardware_adapter_frame_from_display(
-    const x86_video_snapshot *source, lib_u64 sequence,
+    const nxvm_hardware_chips_video_snapshot *source, lib_u64 sequence,
     kvm_types_window_frame_storage *destination);
 
-lib_status nxvm_hardware_adapter_frame_validate_source(const x86_video_snapshot *source);
+lib_status nxvm_hardware_adapter_frame_validate_source(const nxvm_hardware_chips_video_snapshot *source);
 #endif

@@ -22,7 +22,7 @@ static void nxvm_hardware_test_board_base_program_pit_divider(x86_core_machine *
     nxvm_hardware_board_base_state *board, lib_u8 control, lib_u16 divisor,
     nxvm_hardware_test_board_base_pit_divider_probe *probe)
 {
-    x86_pit_set_output(board->shared_pit, 0u, nxvm_hardware_test_board_base_pit_divider_output, probe);
+    nxvm_hardware_chips_pit825x_set_output(board->shared_pit, 0u, nxvm_hardware_test_board_base_pit_divider_output, probe);
     if (x86_core_machine_bus_write(machine, 0x43u, control) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(machine, 0x40u, divisor & 0xffu) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(machine, 0x40u, divisor >> 8u) != LIB_STATUS_OK)

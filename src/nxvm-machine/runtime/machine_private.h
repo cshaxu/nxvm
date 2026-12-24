@@ -34,13 +34,13 @@ struct nxvm_machine_runtime_instance {
     nxvm_hardware_board_base_display_provider_slot *display_provider;
     emulator_machine_executor_callback executor_callback;
     void *executor_callback_context;
-    x86_video_snapshot latest_snapshot;
+    nxvm_hardware_chips_video_snapshot latest_snapshot;
     lib_bool display_frame_pending;
     lib_u64 display_generation;
     lib_u64 display_snapshot_generation;
     lib_bool display_snapshot_generation_valid;
     lib_u64 last_display_publish_milliseconds;
-    x86_video_kind display_kind;
+    nxvm_hardware_chips_video_kind display_kind;
     nxvm_machine_runtime_fault_outcome fault_outcome;
     /* The bounded runner owns this single fact for the existing Common
      * boolean driver result.  It distinguishes an abnormal executor unwind

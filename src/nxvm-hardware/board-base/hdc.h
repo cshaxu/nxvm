@@ -24,7 +24,7 @@ typedef struct nxvm_hardware_board_base_hdc_connection {
 
 
 struct nxvm_hardware_board_base_hdc {
-    x86_hdc *chip;
+    nxvm_hardware_chips_hdc_device *chip;
     nxvm_hardware_board_base_hdc_connection connect;
 };
 

@@ -20,10 +20,10 @@ static lib_status nxvm_machine_runtime_prepare_text_glyphs(nxvm_machine_runtime_
     if (source.data == LIB_NULL || source.bytes != NXVM_MACHINE_RUNTIME_TEXT_CHARACTER_GENERATOR_BYTES) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    for (character = 0u; character < X86_VIDEO_TEXT_GLYPH_COUNT; ++character) {
-        lib_memory_copy(&candidate->text_glyphs.bytes[character * X86_VIDEO_TEXT_GLYPH_DEFAULT_ROWS],
+    for (character = 0u; character < NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_COUNT; ++character) {
+        lib_memory_copy(&candidate->text_glyphs.bytes[character * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_DEFAULT_ROWS],
             &source.data[character * 8u], 8u);
-        lib_memory_copy(&candidate->text_glyphs.bytes[character * X86_VIDEO_TEXT_GLYPH_DEFAULT_ROWS + 8u],
+        lib_memory_copy(&candidate->text_glyphs.bytes[character * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_DEFAULT_ROWS + 8u],
             &source.data[NXVM_MACHINE_RUNTIME_TEXT_GLYPH_ROW_PLANE_BYTES + character * 8u], 8u);
     }
     candidate->text_glyphs.present = LIB_TRUE;

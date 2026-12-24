@@ -1,7 +1,7 @@
 /* Copyright 2012-2014 Neko. */
 
-#ifndef X86_PIT_H
-#define X86_PIT_H
+#ifndef NXVM_HARDWARE_CHIPS_PIT825X_PIT_H
+#define NXVM_HARDWARE_CHIPS_PIT825X_PIT_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -11,10 +11,10 @@ extern "C" {
 #include "nxvm-hardware/chips/pit825x/pit825x_interface.h"
 
 typedef enum {
-    VPIT_STATUS_RW_READY,
-    VPIT_STATUS_RW_LSB,
-    VPIT_STATUS_RW_MSB
-} t_pit_data_status_rw;
+    NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_READY,
+    NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_LSB,
+    NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_MSB
+} nxvm_hardware_chips_pit825x_data_status_rw;
 
 typedef struct {
     /* control words[0-2] for counter 0-2, and cw[3] is read-back command */
@@ -38,21 +38,21 @@ typedef struct {
     lib_u32 remaining[3]; /* effective running count */
     lib_u32 phase[3]; /* remaining high/low phase for mode 3 */
 
-    t_pit_data_status_rw flagRead[3];  /* flag of low byte read */
-    t_pit_data_status_rw flagWrite[3]; /* flag of low byte write */
-} t_pit_data;
+    nxvm_hardware_chips_pit825x_data_status_rw flagRead[3];  /* flag of low byte read */
+    nxvm_hardware_chips_pit825x_data_status_rw flagWrite[3]; /* flag of low byte write */
+} nxvm_hardware_chips_pit825x_data;
 
 typedef struct {
     lib_bool flagGate[3];  /* current GATE input level */
-    x86_pit_output_provider output[3];
+    nxvm_hardware_chips_pit825x_output_provider output[3];
     void *output_owner[3];
-} t_pit_connect;
+} nxvm_hardware_chips_pit825x_connect;
 
-struct x86_pit {
-    x86_pit_personality personality;
+struct nxvm_hardware_chips_pit825x_device {
+    nxvm_hardware_chips_pit825x_personality personality;
     lib_u32 output_deadline; /* positive countdown, zero idle, UINT32_MAX unknown */
-    t_pit_data data;
-    t_pit_connect connect;
+    nxvm_hardware_chips_pit825x_data data;
+    nxvm_hardware_chips_pit825x_connect connect;
     lib_u64 *deadline_marker;
 };
 
@@ -64,29 +64,29 @@ struct x86_pit {
  */
 
 /* control word bits */
-#define VPIT_CW_BCD 0x01 /* bcd(1) or binary(0) counter */
-#define VPIT_CW_M   0x0e /* counter mode bits */
-#define VPIT_CW_RW  0x30 /* read/write/latch format bits */
-#define VPIT_CW_SC  0xc0 /* counter select bits or read-back command */
-#define VPIT_GetCW_SC(cw)  (((cw) & VPIT_CW_SC) >> 6)
-#define VPIT_GetCW_RW(cw)  (((cw) & VPIT_CW_RW) >> 4)
-#define VPIT_GetCW_M(cw)   (((cw) & VPIT_CW_M)  >> 1)
+#define NXVM_HARDWARE_CHIPS_PIT825X_CW_BCD 0x01 /* bcd(1) or binary(0) counter */
+#define NXVM_HARDWARE_CHIPS_PIT825X_CW_M   0x0e /* counter mode bits */
+#define NXVM_HARDWARE_CHIPS_PIT825X_CW_RW  0x30 /* read/write/latch format bits */
+#define NXVM_HARDWARE_CHIPS_PIT825X_CW_SC  0xc0 /* counter select bits or read-back command */
+#define NXVM_HARDWARE_CHIPS_PIT825X_GET_CW_SC(cw)  (((cw) & NXVM_HARDWARE_CHIPS_PIT825X_CW_SC) >> 6)
+#define NXVM_HARDWARE_CHIPS_PIT825X_GET_CW_RW(cw)  (((cw) & NXVM_HARDWARE_CHIPS_PIT825X_CW_RW) >> 4)
+#define NXVM_HARDWARE_CHIPS_PIT825X_GET_CW_M(cw)   (((cw) & NXVM_HARDWARE_CHIPS_PIT825X_CW_M)  >> 1)
 
 /* latch command bits */
-#define VPIT_LC_SC 0xc0 /* counter select bits */
+#define NXVM_HARDWARE_CHIPS_PIT825X_LC_SC 0xc0 /* counter select bits */
 
 /* read-back bits */
-#define VPIT_RB_CNT(id) (1 << ((id) + 1))
-#define VPIT_RB_CNTS    0x0e /* select counters indivisually */
-#define VPIT_RB_STATUS  0x10 /* latch status of selected counters*/
-#define VPIT_RB_COUNT   0x20 /* latch count of selected counters */
+#define NXVM_HARDWARE_CHIPS_PIT825X_RB_CNT(id) (1 << ((id) + 1))
+#define NXVM_HARDWARE_CHIPS_PIT825X_RB_CNTS    0x0e /* select counters indivisually */
+#define NXVM_HARDWARE_CHIPS_PIT825X_RB_STATUS  0x10 /* latch status of selected counters*/
+#define NXVM_HARDWARE_CHIPS_PIT825X_RB_COUNT   0x20 /* latch count of selected counters */
 
 /* status byte bits */
-#define VPIT_SB_BCD 0x01 /* bcd(1) or binary(0) counter */
-#define VPIT_SB_M   0x0e /* counter mode bits */
-#define VPIT_SB_RW  0x30 /* read/write/latch format bits */
-#define VPIT_SB_NC  0x40 /* null count (1) or count available (0) */
-#define VPIT_SB_OUT 0x80 /* state of out pin high(1) or low(0) */
+#define NXVM_HARDWARE_CHIPS_PIT825X_SB_BCD 0x01 /* bcd(1) or binary(0) counter */
+#define NXVM_HARDWARE_CHIPS_PIT825X_SB_M   0x0e /* counter mode bits */
+#define NXVM_HARDWARE_CHIPS_PIT825X_SB_RW  0x30 /* read/write/latch format bits */
+#define NXVM_HARDWARE_CHIPS_PIT825X_SB_NC  0x40 /* null count (1) or count available (0) */
+#define NXVM_HARDWARE_CHIPS_PIT825X_SB_OUT 0x80 /* state of out pin high(1) or low(0) */
 
 #ifdef __cplusplus
 }/*_EOCD_*/

@@ -14,8 +14,8 @@ extern "C" {
 #include "x86-core-base/machine/port_interface.h"
 
 typedef struct nxvm_hardware_board_at_kbc_connect {
-    x86_ps2_mouse *aux_device;
-    x86_keyboard *keyboard;
+    nxvm_hardware_chips_ps2mouse_device *aux_device;
+    nxvm_hardware_chips_keyboard_device *keyboard;
     nxvm_hardware_board_at_kbc_irq_line irq;
     void *irq_context;
     void (*set_a20)(void *context, lib_bool enabled);
@@ -27,7 +27,7 @@ typedef struct nxvm_hardware_board_at_kbc_connect {
 } nxvm_hardware_board_at_kbc_connect;
 
 struct nxvm_hardware_board_at_kbc {
-    x86_kbc8042 *chip;
+    nxvm_hardware_chips_kbc8042_device *chip;
     nxvm_hardware_board_at_kbc_connect connect;
 };
 

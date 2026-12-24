@@ -53,7 +53,7 @@ static lib_i32 nxvm_hardware_test_board_at_check_parity(lib_bool memory_present,
     };
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_at_parity *parity = LIB_NULL;
-    x86_pit *pit = LIB_NULL;
+    nxvm_hardware_chips_pit825x_device *pit = LIB_NULL;
     nxvm_hardware_board_at_planar_parity_observation observation;
     lib_u8 speaker = 0xffu;
     lib_u32 value = 0u;
@@ -67,7 +67,7 @@ static lib_i32 nxvm_hardware_test_board_at_check_parity(lib_bool memory_present,
     nxvm_hardware_test_board_at_registered_owner = LIB_NULL;
 
     if (x86_core_machine_neutral_create(&executor, &machine) != LIB_STATUS_OK ||
-        x86_pit_create(X86_PIT_PERSONALITY_8254, &pit) != LIB_STATUS_OK ||
+        nxvm_hardware_chips_pit825x_create(NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254, &pit) != LIB_STATUS_OK ||
         x86_core_machine_install_port_routes(machine, &conflict, 1u) != LIB_STATUS_OK ||
         nxvm_hardware_board_at_parity_create(machine, pit, &config, nxvm_hardware_test_board_at_speaker_lines, &speaker,
             &parity) != LIB_STATUS_INVALID_ARGUMENT || parity != LIB_NULL ||
@@ -105,7 +105,7 @@ static lib_i32 nxvm_hardware_test_board_at_check_parity(lib_bool memory_present,
 done:
     nxvm_hardware_board_at_parity_destroy(parity);
     x86_core_machine_destroy(machine);
-    x86_pit_destroy(pit);
+    nxvm_hardware_chips_pit825x_destroy(pit);
     return failed;
 }
 
@@ -123,12 +123,12 @@ static lib_i32 nxvm_hardware_test_board_at_check_port_read_tick(void)
         0x100000040ull};
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_at_parity *parity = LIB_NULL;
-    x86_pit *pit = LIB_NULL;
+    nxvm_hardware_chips_pit825x_device *pit = LIB_NULL;
     lib_u64 elapsed = 0u;
     lib_i32 failed = 1;
 
     if (x86_core_machine_neutral_create(&executor, &machine) != LIB_STATUS_OK ||
-        x86_pit_create(X86_PIT_PERSONALITY_8254, &pit) != LIB_STATUS_OK ||
+        nxvm_hardware_chips_pit825x_create(NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254, &pit) != LIB_STATUS_OK ||
         nxvm_hardware_board_at_parity_create(machine, pit, &config, LIB_NULL, LIB_NULL,
             &parity) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
@@ -146,7 +146,7 @@ static lib_i32 nxvm_hardware_test_board_at_check_port_read_tick(void)
 done:
     nxvm_hardware_board_at_parity_destroy(parity);
     x86_core_machine_destroy(machine);
-    x86_pit_destroy(pit);
+    nxvm_hardware_chips_pit825x_destroy(pit);
     return failed;
 }
 

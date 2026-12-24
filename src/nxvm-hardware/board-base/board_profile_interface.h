@@ -58,8 +58,8 @@ typedef struct nxvm_hardware_board_base_profile_binding {
  * before the common board destroys these devices. */
 typedef struct nxvm_hardware_board_base_profile_services {
     x86_core_machine *core;
-    x86_pit *pit;
-    x86_pit *auxiliary_pit;
+    nxvm_hardware_chips_pit825x_device *pit;
+    nxvm_hardware_chips_pit825x_device *auxiliary_pit;
     void (*speaker)(void *context, lib_u8 lines);
     void *speaker_context;
     /* Borrowed PIC endpoints; IRQ sources remain owned by the board. */

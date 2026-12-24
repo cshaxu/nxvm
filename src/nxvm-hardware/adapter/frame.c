@@ -2,32 +2,32 @@
 
 #include "nxvm-hardware/adapter/frame_interface.h"
 
-_Static_assert(X86_VIDEO_TEXT_GLYPH_COUNT == KVM_TYPES_WINDOW_FONT_GLYPHS &&
-    X86_VIDEO_TEXT_GLYPH_ROWS == KVM_TYPES_WINDOW_FONT_HEIGHT,
+_Static_assert(NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_COUNT == KVM_TYPES_WINDOW_FONT_GLYPHS &&
+    NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS == KVM_TYPES_WINDOW_FONT_HEIGHT,
     "Core copied glyph slots must match Window glyph slots");
 
-lib_status nxvm_hardware_adapter_frame_validate_source(const x86_video_snapshot *source)
+lib_status nxvm_hardware_adapter_frame_validate_source(const nxvm_hardware_chips_video_snapshot *source)
 {
     switch (source->kind) {
-    case X86_VIDEO_KIND_TEXT:
+    case NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT:
         if (source->text_foreground_mask != 0u && source->text_foreground_mask != 7u &&
             source->text_foreground_mask != 15u)
             return LIB_STATUS_INVALID_ARGUMENT;
         if (source->columns == 0u || source->rows == 0u)
             return LIB_STATUS_INVALID_ARGUMENT;
-        if (source->columns > X86_VIDEO_MAX_COLUMNS || source->rows > X86_VIDEO_MAX_ROWS ||
+        if (source->columns > NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS || source->rows > NXVM_HARDWARE_CHIPS_VIDEO_MAX_ROWS ||
             source->text_cell_height == 0u || source->text_cell_height > 32u ||
             source->text_glyph_height > KVM_TYPES_WINDOW_FONT_HEIGHT)
             return LIB_STATUS_UNSUPPORTED;
         return LIB_STATUS_OK;
-    case X86_VIDEO_KIND_CGA_320X200X4:
-    case X86_VIDEO_KIND_CGA_640X200X2:
-    case X86_VIDEO_KIND_EGA_320X200X16:
-    case X86_VIDEO_KIND_EGA_640X200X16:
-    case X86_VIDEO_KIND_EGA_640X350X16:
-    case X86_VIDEO_KIND_VGA_320X200X256:
-    case X86_VIDEO_KIND_TEXT_PIXELS:
-    case X86_VIDEO_KIND_VGA_PLANAR16:
+    case NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_320X200X4:
+    case NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_640X200X2:
+    case NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16:
+    case NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_640X200X16:
+    case NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_640X350X16:
+    case NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_320X200X256:
+    case NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS:
+    case NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_PLANAR16:
         if (source->pixel_width == 0u || source->pixel_height == 0u)
             return LIB_STATUS_INVALID_ARGUMENT;
         if ((lib_size)source->pixel_width * source->pixel_height > sizeof(source->pixels))
@@ -39,7 +39,7 @@ lib_status nxvm_hardware_adapter_frame_validate_source(const x86_video_snapshot 
 }
 
 lib_status nxvm_hardware_adapter_frame_from_display(
-    const x86_video_snapshot *source, lib_u64 sequence,
+    const nxvm_hardware_chips_video_snapshot *source, lib_u64 sequence,
     kvm_types_window_frame_storage *destination)
 {
     static const lib_u16 cp437_controls[33u] = {
@@ -77,7 +77,7 @@ lib_status nxvm_hardware_adapter_frame_from_display(
         return LIB_STATUS_INVALID_ARGUMENT;
     status = nxvm_hardware_adapter_frame_validate_source(source);
     if (status != LIB_STATUS_OK) return status;
-    if (source->kind != X86_VIDEO_KIND_TEXT) {
+    if (source->kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) {
         kvm_types_window_graphics_frame *image;
         status = kvm_base_window_frame_prepare_graphics(destination, source->pixel_width,
             source->pixel_height, source->pixel_width);
@@ -89,7 +89,7 @@ lib_status nxvm_hardware_adapter_frame_from_display(
         return LIB_STATUS_OK;
     }
     status = kvm_base_window_frame_prepare_text(destination, source->columns, source->rows,
-        X86_VIDEO_MAX_COLUMNS, LIB_TRUE);
+        NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
     destination->frame.sequence = (lib_u32)sequence;
     kvm_types_text_frame *text = destination->data.text;
@@ -120,7 +120,7 @@ lib_status nxvm_hardware_adapter_frame_from_display(
     const lib_u32 mask = source->text_foreground_mask ? source->text_foreground_mask : 15u;
     for (lib_u32 row = 0u; row < source->rows; ++row) {
         for (lib_u32 column = 0u; column < source->columns; ++column) {
-            cell = row * X86_VIDEO_MAX_COLUMNS + column;
+            cell = row * NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS + column;
             const lib_u8 attribute = source->attributes[cell];
             const lib_u32 bank = source->text_font_selection && (attribute & 8u) ?
                 KVM_TYPES_WINDOW_FONT_GLYPHS : 0u;

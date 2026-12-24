@@ -1,29 +1,29 @@
 #include "lib/types/memory_interface.h"
 #include "nxvm-hardware/chips/uart16550/uart16550_interface.h"
 
-#define UART_FIFO_BYTES 16u
-struct x86_uart16550 {
+#define NXVM_HARDWARE_CHIPS_UART16550_UART_FIFO_BYTES 16u
+struct nxvm_hardware_chips_uart16550_device {
     lib_u32 ticks_per_second;
     lib_u32 input_clock_hz;
     lib_u16 divisor;
     lib_u8 ier, lcr, mcr, scr, fcr, lsr_error, msr_delta, modem;
-    lib_u8 rx[UART_FIFO_BYTES], tx[UART_FIFO_BYTES];
+    lib_u8 rx[NXVM_HARDWARE_CHIPS_UART16550_UART_FIFO_BYTES], tx[NXVM_HARDWARE_CHIPS_UART16550_UART_FIFO_BYTES];
     lib_u8 rx_head, rx_count, tx_head, tx_count, transmitting;
     lib_bool shift_busy, thre_pending, receive_timeout;
     lib_u64 tx_ticks, rx_ticks;
 };
 
-static lib_u8 uart_capacity(const x86_uart16550 *uart)
-{ return (uart->fcr & 1u) != 0u ? UART_FIFO_BYTES : 1u; }
+static lib_u8 nxvm_hardware_chips_uart16550_uart_capacity(const nxvm_hardware_chips_uart16550_device *uart)
+{ return (uart->fcr & 1u) != 0u ? NXVM_HARDWARE_CHIPS_UART16550_UART_FIFO_BYTES : 1u; }
 
-static lib_u8 uart_trigger(const x86_uart16550 *uart)
+static lib_u8 nxvm_hardware_chips_uart16550_uart_trigger(const nxvm_hardware_chips_uart16550_device *uart)
 {
     static const lib_u8 triggers[] = {1u, 4u, 8u, 14u};
     return (uart->fcr & 1u) != 0u ? triggers[(uart->fcr >> 6u) & 3u] : 1u;
 }
 
 /* The board supplies its oscillator; character timing uses rounded guest ticks. */
-static lib_u64 uart_character_ticks(const x86_uart16550 *uart)
+static lib_u64 nxvm_hardware_chips_uart16550_uart_character_ticks(const nxvm_hardware_chips_uart16550_device *uart)
 {
     const lib_u64 divisor = uart->divisor != 0u ? uart->divisor : 1u;
     const lib_u64 data_bits = 5u + (uart->lcr & 3u);
@@ -36,49 +36,49 @@ static lib_u64 uart_character_ticks(const x86_uart16550 *uart)
     return ticks != 0u ? ticks : 1u;
 }
 
-static void uart_restart_receive_timeout(x86_uart16550 *uart)
+static void nxvm_hardware_chips_uart16550_uart_restart_receive_timeout(nxvm_hardware_chips_uart16550_device *uart)
 {
     uart->receive_timeout = LIB_FALSE;
     uart->rx_ticks = uart->rx_count != 0u && (uart->fcr & 1u) != 0u ?
-        4u * uart_character_ticks(uart) : 0u;
+        4u * nxvm_hardware_chips_uart16550_uart_character_ticks(uart) : 0u;
 }
 
-static void uart_receive(x86_uart16550 *uart, lib_u8 value)
+static void nxvm_hardware_chips_uart16550_uart_receive(nxvm_hardware_chips_uart16550_device *uart, lib_u8 value)
 {
-    if (uart->rx_count == uart_capacity(uart)) {
+    if (uart->rx_count == nxvm_hardware_chips_uart16550_uart_capacity(uart)) {
         uart->lsr_error |= 2u;
         return;
     }
-    uart->rx[(uart->rx_head + uart->rx_count) % UART_FIFO_BYTES] = value;
+    uart->rx[(uart->rx_head + uart->rx_count) % NXVM_HARDWARE_CHIPS_UART16550_UART_FIFO_BYTES] = value;
     ++uart->rx_count;
-    uart_restart_receive_timeout(uart);
+    nxvm_hardware_chips_uart16550_uart_restart_receive_timeout(uart);
 }
 
-static void uart_start_transmit(x86_uart16550 *uart)
+static void nxvm_hardware_chips_uart16550_uart_start_transmit(nxvm_hardware_chips_uart16550_device *uart)
 {
     if (uart->shift_busy || uart->tx_count == 0u) return;
     uart->transmitting = uart->tx[uart->tx_head];
-    uart->tx_head = (lib_u8)((uart->tx_head + 1u) % UART_FIFO_BYTES);
+    uart->tx_head = (lib_u8)((uart->tx_head + 1u) % NXVM_HARDWARE_CHIPS_UART16550_UART_FIFO_BYTES);
     --uart->tx_count;
     uart->shift_busy = LIB_TRUE;
-    uart->tx_ticks = uart_character_ticks(uart);
+    uart->tx_ticks = nxvm_hardware_chips_uart16550_uart_character_ticks(uart);
     if (uart->tx_count == 0u) uart->thre_pending = LIB_TRUE;
 }
 
-static lib_u8 uart_interrupt(const x86_uart16550 *uart)
+static lib_u8 nxvm_hardware_chips_uart16550_uart_interrupt(const nxvm_hardware_chips_uart16550_device *uart)
 {
     if ((uart->ier & 4u) != 0u && uart->lsr_error != 0u) return 6u;
-    if ((uart->ier & 1u) != 0u && uart->rx_count >= uart_trigger(uart)) return 4u;
+    if ((uart->ier & 1u) != 0u && uart->rx_count >= nxvm_hardware_chips_uart16550_uart_trigger(uart)) return 4u;
     if ((uart->ier & 1u) != 0u && uart->receive_timeout) return 12u;
     if ((uart->ier & 2u) != 0u && uart->thre_pending) return 2u;
     if ((uart->ier & 8u) != 0u && uart->msr_delta != 0u) return 0u;
     return 1u;
 }
 
-lib_status x86_uart16550_create(lib_u32 ticks_per_second, lib_u32 input_clock_hz,
-    x86_uart16550 **out_uart)
+lib_status nxvm_hardware_chips_uart16550_create(lib_u32 ticks_per_second, lib_u32 input_clock_hz,
+    nxvm_hardware_chips_uart16550_device **out_uart)
 {
-    x86_uart16550 *uart;
+    nxvm_hardware_chips_uart16550_device *uart;
     if (out_uart == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_uart = LIB_NULL;
     if (ticks_per_second == 0u || input_clock_hz == 0u) return LIB_STATUS_INVALID_ARGUMENT;
@@ -86,26 +86,26 @@ lib_status x86_uart16550_create(lib_u32 ticks_per_second, lib_u32 input_clock_hz
     if (uart == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     uart->ticks_per_second = ticks_per_second;
     uart->input_clock_hz = input_clock_hz;
-    x86_uart16550_reset(uart);
+    nxvm_hardware_chips_uart16550_reset(uart);
     *out_uart = uart;
     return LIB_STATUS_OK;
 }
 
-void x86_uart16550_destroy(x86_uart16550 *uart) { lib_release(uart); }
+void nxvm_hardware_chips_uart16550_destroy(nxvm_hardware_chips_uart16550_device *uart) { lib_release(uart); }
 
-void x86_uart16550_reset(x86_uart16550 *uart)
+void nxvm_hardware_chips_uart16550_reset(nxvm_hardware_chips_uart16550_device *uart)
 {
     lib_u32 ticks_per_second, input_clock_hz;
     if (uart == LIB_NULL) return;
     ticks_per_second = uart->ticks_per_second;
     input_clock_hz = uart->input_clock_hz;
-    *uart = (x86_uart16550){0};
+    *uart = (nxvm_hardware_chips_uart16550_device){0};
     uart->ticks_per_second = ticks_per_second;
     uart->input_clock_hz = input_clock_hz;
     uart->thre_pending = LIB_TRUE;
 }
 
-lib_u8 x86_uart16550_read(x86_uart16550 *uart, lib_u8 offset)
+lib_u8 nxvm_hardware_chips_uart16550_read(nxvm_hardware_chips_uart16550_device *uart, lib_u8 offset)
 {
     lib_u8 result;
     if (uart == LIB_NULL || offset > 7u) return 0xffu;
@@ -115,13 +115,13 @@ lib_u8 x86_uart16550_read(x86_uart16550 *uart, lib_u8 offset)
     case 0u:
         if (uart->rx_count == 0u) return 0u;
         result = uart->rx[uart->rx_head];
-        uart->rx_head = (lib_u8)((uart->rx_head + 1u) % UART_FIFO_BYTES);
+        uart->rx_head = (lib_u8)((uart->rx_head + 1u) % NXVM_HARDWARE_CHIPS_UART16550_UART_FIFO_BYTES);
         --uart->rx_count;
-        uart_restart_receive_timeout(uart);
+        nxvm_hardware_chips_uart16550_uart_restart_receive_timeout(uart);
         return result;
     case 1u: return uart->ier;
     case 2u:
-        result = uart_interrupt(uart);
+        result = nxvm_hardware_chips_uart16550_uart_interrupt(uart);
         if (result == 2u) uart->thre_pending = LIB_FALSE;
         return (lib_u8)(result | ((uart->fcr & 1u) != 0u ? 0xc0u : 0u));
     case 3u: return uart->lcr;
@@ -140,7 +140,7 @@ lib_u8 x86_uart16550_read(x86_uart16550 *uart, lib_u8 offset)
     }
 }
 
-void x86_uart16550_write(x86_uart16550 *uart, lib_u8 offset, lib_u8 value)
+void nxvm_hardware_chips_uart16550_write(nxvm_hardware_chips_uart16550_device *uart, lib_u8 offset, lib_u8 value)
 {
     if (uart == LIB_NULL || offset > 7u) return;
     if ((uart->lcr & 0x80u) != 0u && offset < 2u) {
@@ -150,11 +150,11 @@ void x86_uart16550_write(x86_uart16550 *uart, lib_u8 offset, lib_u8 value)
     }
     switch (offset) {
     case 0u:
-        if (uart->tx_count < uart_capacity(uart)) {
-            uart->tx[(uart->tx_head + uart->tx_count) % UART_FIFO_BYTES] = value;
+        if (uart->tx_count < nxvm_hardware_chips_uart16550_uart_capacity(uart)) {
+            uart->tx[(uart->tx_head + uart->tx_count) % NXVM_HARDWARE_CHIPS_UART16550_UART_FIFO_BYTES] = value;
             ++uart->tx_count;
             uart->thre_pending = LIB_FALSE;
-            uart_start_transmit(uart);
+            nxvm_hardware_chips_uart16550_uart_start_transmit(uart);
         }
         break;
     case 1u:
@@ -165,7 +165,7 @@ void x86_uart16550_write(x86_uart16550 *uart, lib_u8 offset, lib_u8 value)
     case 2u:
         if (((uart->fcr ^ value) & 1u) != 0u || (value & 2u) != 0u) {
             uart->rx_head = uart->rx_count = 0u;
-            uart_restart_receive_timeout(uart);
+            nxvm_hardware_chips_uart16550_uart_restart_receive_timeout(uart);
         }
         if (((uart->fcr ^ value) & 1u) != 0u || (value & 4u) != 0u) {
             uart->tx_head = uart->tx_count = 0u;
@@ -191,7 +191,7 @@ void x86_uart16550_write(x86_uart16550 *uart, lib_u8 offset, lib_u8 value)
     }
 }
 
-void x86_uart16550_advance(x86_uart16550 *uart, lib_u64 ticks)
+void nxvm_hardware_chips_uart16550_advance(nxvm_hardware_chips_uart16550_device *uart, lib_u64 ticks)
 {
     if (uart == LIB_NULL) return;
     while (ticks != 0u) {
@@ -207,14 +207,14 @@ void x86_uart16550_advance(x86_uart16550 *uart, lib_u64 ticks)
             uart->tx_ticks -= step;
             if (uart->tx_ticks == 0u) {
                 uart->shift_busy = LIB_FALSE;
-                if ((uart->mcr & 0x10u) != 0u) uart_receive(uart, uart->transmitting);
-                uart_start_transmit(uart);
+                if ((uart->mcr & 0x10u) != 0u) nxvm_hardware_chips_uart16550_uart_receive(uart, uart->transmitting);
+                nxvm_hardware_chips_uart16550_uart_start_transmit(uart);
             }
         }
     }
 }
 
-lib_bool x86_uart16550_next_event(const x86_uart16550 *uart, lib_u64 *out_ticks)
+lib_bool nxvm_hardware_chips_uart16550_next_event(const nxvm_hardware_chips_uart16550_device *uart, lib_u64 *out_ticks)
 {
     lib_u64 ticks;
     if (uart == LIB_NULL || out_ticks == LIB_NULL ||
@@ -225,8 +225,8 @@ lib_bool x86_uart16550_next_event(const x86_uart16550 *uart, lib_u64 *out_ticks)
     return LIB_TRUE;
 }
 
-lib_bool x86_uart16550_irq(const x86_uart16550 *uart)
-{ return uart != LIB_NULL && uart_interrupt(uart) != 1u; }
+lib_bool nxvm_hardware_chips_uart16550_irq(const nxvm_hardware_chips_uart16550_device *uart)
+{ return uart != LIB_NULL && nxvm_hardware_chips_uart16550_uart_interrupt(uart) != 1u; }
 
-lib_bool x86_uart16550_out2(const x86_uart16550 *uart)
+lib_bool nxvm_hardware_chips_uart16550_out2(const nxvm_hardware_chips_uart16550_device *uart)
 { return uart != LIB_NULL && (uart->mcr & 8u) != 0u; }

@@ -44,7 +44,7 @@ void nxvm_hardware_board_base_display_provider_slot_destroy(
 
 lib_status nxvm_hardware_board_base_display_capture_snapshot_from(
     const nxvm_hardware_board_base_display_provider_slot *slot,
-    x86_video_snapshot *out_snapshot)
+    nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
     if (slot == LIB_NULL || out_snapshot == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (slot->snapshot_provider == LIB_NULL) return LIB_STATUS_INVALID_STATE;

@@ -17,12 +17,12 @@ static lib_status nxvm_hardware_board_base_xt_keyboard_deliver(void *owner, lib_
 static void nxvm_hardware_board_base_xt_keyboard_lines(void *owner,
     lib_u8 clock_held, lib_u8 clear_asserted)
 {
-    x86_xt_keyboard_set_lines(owner, clock_held, clear_asserted);
+    nxvm_hardware_chips_xtkeyboard_set_lines(owner, clock_held, clear_asserted);
 }
 
 static void nxvm_hardware_board_base_xt_keyboard_released(void *owner)
 {
-    x86_xt_keyboard_receiver_ready(owner);
+    nxvm_hardware_chips_xtkeyboard_receiver_ready(owner);
 }
 
 static lib_u8 nxvm_hardware_board_base_xt_ppi_request_nmi(void *owner)
@@ -42,7 +42,7 @@ static void nxvm_hardware_board_base_xt_ppi_update_speaker(void *owner,
 static lib_bool nxvm_hardware_board_base_xt_ppi_timer_output(void *owner)
 {
     const nxvm_hardware_board_base_state *board = owner;
-    return x86_pit_get_output(board->shared_pit, 2u);
+    return nxvm_hardware_chips_pit825x_get_output(board->shared_pit, 2u);
 }
 
 lib_status nxvm_hardware_board_base_set_xt_ppi_fault_input(nxvm_hardware_board_base_state *board,
@@ -68,7 +68,7 @@ static lib_status nxvm_hardware_board_base_xt_create(nxvm_hardware_board_base_st
         config->keyboard_settings, board->core, &board->xt_ppi_keyboard);
     if (status != LIB_STATUS_OK) return status;
     const lib_u64 rate = config->time_axis.ticks_per_second;
-    const x86_xt_keyboard_timing timing = {
+    const nxvm_hardware_chips_xtkeyboard_timing timing = {
         nxvm_hardware_board_base_xt_keyboard_duration(rate, 12500u),
         nxvm_hardware_board_base_xt_keyboard_duration(rate, 300000u),
         nxvm_hardware_board_base_xt_keyboard_duration(rate, 60u),
@@ -77,7 +77,7 @@ static lib_status nxvm_hardware_board_base_xt_create(nxvm_hardware_board_base_st
         nxvm_hardware_board_base_xt_keyboard_duration(rate, 500000u),
         nxvm_hardware_board_base_xt_keyboard_duration(rate, 100000u)
     };
-    return x86_xt_keyboard_create(&timing,
+    return nxvm_hardware_chips_xtkeyboard_create(&timing,
         nxvm_hardware_board_base_xt_keyboard_deliver, board->xt_ppi_keyboard,
         &board->xt_keyboard);
 }
@@ -86,7 +86,7 @@ static lib_status nxvm_hardware_board_base_xt_wire(nxvm_hardware_board_base_stat
     const nxvm_hardware_board_base_config *config)
 {
     const nxvm_hardware_board_xt_ppi_keyboard_config *settings = config->keyboard_settings;
-    x86_pit_set_output(board->shared_pit, 2u, nxvm_hardware_board_base_speaker_timer_output, board);
+    nxvm_hardware_chips_pit825x_set_output(board->shared_pit, 2u, nxvm_hardware_board_base_speaker_timer_output, board);
     nxvm_hardware_board_base_speaker_set_gate(board, 0u);
     lib_status status = nxvm_hardware_board_base_pic_irq_source_bind(&board->keyboard_irq1_source,
         board->shared_pic_master, board->shared_pic_slave, settings->irq);
@@ -108,17 +108,17 @@ static lib_status nxvm_hardware_board_base_xt_wire(nxvm_hardware_board_base_stat
 static void nxvm_hardware_board_base_xt_reset(nxvm_hardware_board_base_state *board)
 {
     nxvm_hardware_board_xt_ppi_keyboard_reset(board->xt_ppi_keyboard);
-    x86_xt_keyboard_reset(board->xt_keyboard);
+    nxvm_hardware_chips_xtkeyboard_reset(board->xt_keyboard);
 }
 
 static void nxvm_hardware_board_base_xt_destroy(nxvm_hardware_board_base_state *board)
 {
-    x86_xt_keyboard_destroy(board->xt_keyboard);
+    nxvm_hardware_chips_xtkeyboard_destroy(board->xt_keyboard);
     nxvm_hardware_board_xt_ppi_keyboard_destroy(board->xt_ppi_keyboard);
 }
 
 const nxvm_hardware_board_base_keyboard_binding nxvm_hardware_board_base_xt_binding = {
     nxvm_hardware_board_base_xt_valid, nxvm_hardware_board_base_xt_create, nxvm_hardware_board_base_xt_wire, nxvm_hardware_board_base_xt_reset, nxvm_hardware_board_base_xt_destroy,
-    x86_xt_keyboard_receive_native_bytes, x86_xt_keyboard_advance,
-    x86_xt_keyboard_ticks_until_event, nxvm_hardware_board_xt_ppi_keyboard_refresh_nmi
+    nxvm_hardware_chips_xtkeyboard_receive_native_bytes, nxvm_hardware_chips_xtkeyboard_advance,
+    nxvm_hardware_chips_xtkeyboard_ticks_until_event, nxvm_hardware_board_xt_ppi_keyboard_refresh_nmi
 };

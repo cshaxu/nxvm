@@ -2,33 +2,33 @@
 #include "lib/types/memory_interface.h"
 #include "nxvm-hardware/chips/xtkeyboard/xtkeyboard_interface.h"
 
-#define X86_XT_KEYBOARD_FIFO_CAPACITY 16u
+#define NXVM_HARDWARE_CHIPS_XTKEYBOARD_FIFO_CAPACITY 16u
 
-struct x86_xt_keyboard {
-    x86_xt_keyboard_timing timing;
-    x86_xt_keyboard_receive receive;
+struct nxvm_hardware_chips_xtkeyboard_device {
+    nxvm_hardware_chips_xtkeyboard_timing timing;
+    nxvm_hardware_chips_xtkeyboard_receive receive;
     void *context;
     lib_u64 serial_remaining_ticks;
     lib_u64 bat_remaining_ticks;
     lib_u64 clock_low_ticks;
     lib_u64 repeat_remaining_ticks;
-    lib_u8 fifo[X86_XT_KEYBOARD_FIFO_CAPACITY];
+    lib_u8 fifo[NXVM_HARDWARE_CHIPS_XTKEYBOARD_FIFO_CAPACITY];
     lib_u8 fifo_head, fifo_count, serial_byte, serial_bits_remaining;
     lib_bool clock_held, clear_asserted, serial_active, serial_response;
     lib_bool bat_active, bat_result_pending;
     lib_u8 repeat_byte;
 };
 
-static lib_bool x86_xt_keyboard_repeat_enabled(const x86_xt_keyboard *keyboard)
+static lib_bool nxvm_hardware_chips_xtkeyboard_repeat_enabled(const nxvm_hardware_chips_xtkeyboard_device *keyboard)
 {
     return keyboard->repeat_byte != 0u && keyboard->timing.repeat_delay_ticks != 0u &&
         !keyboard->clock_held && !keyboard->clear_asserted &&
         !keyboard->bat_active && !keyboard->bat_result_pending &&
-        keyboard->fifo_count < X86_XT_KEYBOARD_FIFO_CAPACITY &&
+        keyboard->fifo_count < NXVM_HARDWARE_CHIPS_XTKEYBOARD_FIFO_CAPACITY &&
         !(keyboard->serial_active && keyboard->serial_bits_remaining == 0u);
 }
 
-static void x86_xt_keyboard_finish_serial(x86_xt_keyboard *keyboard)
+static void nxvm_hardware_chips_xtkeyboard_finish_serial(nxvm_hardware_chips_xtkeyboard_device *keyboard)
 {
     if (keyboard == LIB_NULL || !keyboard->serial_active) return;
     keyboard->serial_remaining_ticks = 0u;
@@ -36,7 +36,7 @@ static void x86_xt_keyboard_finish_serial(x86_xt_keyboard *keyboard)
             keyboard->serial_byte) != LIB_STATUS_OK) return;
     if (!keyboard->serial_response) {
         keyboard->fifo_head = (lib_u8)((keyboard->fifo_head + 1u) %
-            X86_XT_KEYBOARD_FIFO_CAPACITY);
+            NXVM_HARDWARE_CHIPS_XTKEYBOARD_FIFO_CAPACITY);
         --keyboard->fifo_count;
     }
     keyboard->serial_active = LIB_FALSE;
@@ -44,14 +44,14 @@ static void x86_xt_keyboard_finish_serial(x86_xt_keyboard *keyboard)
     keyboard->serial_remaining_ticks = 0u;
 }
 
-static void x86_xt_keyboard_start_serial(x86_xt_keyboard *keyboard)
+static void nxvm_hardware_chips_xtkeyboard_start_serial(nxvm_hardware_chips_xtkeyboard_device *keyboard)
 {
     if (keyboard == LIB_NULL || keyboard->bat_active || keyboard->clock_held ||
         keyboard->clear_asserted || keyboard->timing.first_edge_ticks == 0u) return;
     if (keyboard->serial_active) {
         /* A completed frame waits for receiver release, not more bit clocks. */
         if (keyboard->serial_bits_remaining == 0u) {
-            x86_xt_keyboard_finish_serial(keyboard);
+            nxvm_hardware_chips_xtkeyboard_finish_serial(keyboard);
         }
         return;
     }
@@ -64,10 +64,10 @@ static void x86_xt_keyboard_start_serial(x86_xt_keyboard *keyboard)
     keyboard->serial_active = LIB_TRUE;
 }
 
-lib_status x86_xt_keyboard_create(const x86_xt_keyboard_timing *timing,
-    x86_xt_keyboard_receive receive, void *context, x86_xt_keyboard **out_keyboard)
+lib_status nxvm_hardware_chips_xtkeyboard_create(const nxvm_hardware_chips_xtkeyboard_timing *timing,
+    nxvm_hardware_chips_xtkeyboard_receive receive, void *context, nxvm_hardware_chips_xtkeyboard_device **out_keyboard)
 {
-    x86_xt_keyboard *keyboard;
+    nxvm_hardware_chips_xtkeyboard_device *keyboard;
     lib_bool disabled;
 
     if (out_keyboard == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -86,12 +86,12 @@ lib_status x86_xt_keyboard_create(const x86_xt_keyboard_timing *timing,
     keyboard->timing = *timing;
     keyboard->receive = receive;
     keyboard->context = context;
-    x86_xt_keyboard_reset(keyboard);
+    nxvm_hardware_chips_xtkeyboard_reset(keyboard);
     *out_keyboard = keyboard;
     return LIB_STATUS_OK;
 }
 
-void x86_xt_keyboard_reset(x86_xt_keyboard *keyboard)
+void nxvm_hardware_chips_xtkeyboard_reset(nxvm_hardware_chips_xtkeyboard_device *keyboard)
 {
     if (keyboard == LIB_NULL) return;
     keyboard->serial_remaining_ticks = 0u;
@@ -111,19 +111,19 @@ void x86_xt_keyboard_reset(x86_xt_keyboard *keyboard)
     keyboard->bat_result_pending = LIB_FALSE;
 }
 
-void x86_xt_keyboard_destroy(x86_xt_keyboard *keyboard)
+void nxvm_hardware_chips_xtkeyboard_destroy(nxvm_hardware_chips_xtkeyboard_device *keyboard)
 {
     lib_release(keyboard);
 }
 
-void x86_xt_keyboard_set_lines(x86_xt_keyboard *keyboard,
+void nxvm_hardware_chips_xtkeyboard_set_lines(nxvm_hardware_chips_xtkeyboard_device *keyboard,
     lib_bool clock_held, lib_bool clear_asserted)
 {
     if (keyboard == LIB_NULL) return;
     if (keyboard->clock_held && !clock_held) {
         if (keyboard->timing.reset_ticks != 0u &&
             keyboard->clock_low_ticks >= keyboard->timing.reset_ticks) {
-            x86_xt_keyboard_reset(keyboard);
+            nxvm_hardware_chips_xtkeyboard_reset(keyboard);
             keyboard->bat_active = LIB_TRUE;
             keyboard->bat_remaining_ticks = keyboard->timing.bat_ticks;
         }
@@ -131,15 +131,15 @@ void x86_xt_keyboard_set_lines(x86_xt_keyboard *keyboard,
     }
     keyboard->clock_held = clock_held;
     keyboard->clear_asserted = clear_asserted;
-    if (!clock_held && !clear_asserted) x86_xt_keyboard_start_serial(keyboard);
+    if (!clock_held && !clear_asserted) nxvm_hardware_chips_xtkeyboard_start_serial(keyboard);
 }
 
-void x86_xt_keyboard_receiver_ready(x86_xt_keyboard *keyboard)
+void nxvm_hardware_chips_xtkeyboard_receiver_ready(nxvm_hardware_chips_xtkeyboard_device *keyboard)
 {
-    x86_xt_keyboard_start_serial(keyboard);
+    nxvm_hardware_chips_xtkeyboard_start_serial(keyboard);
 }
 
-lib_status x86_xt_keyboard_receive_native_bytes(x86_xt_keyboard *keyboard,
+lib_status nxvm_hardware_chips_xtkeyboard_receive_native_bytes(nxvm_hardware_chips_xtkeyboard_device *keyboard,
     const lib_u8 *bytes, lib_size count)
 {
     lib_size index;
@@ -150,21 +150,21 @@ lib_status x86_xt_keyboard_receive_native_bytes(x86_xt_keyboard *keyboard,
     }
     /* The selected 83-key model retains last-slot FF on overflow. The source
      * proves sixteen-code capacity, not this exact overflow-slot policy. */
-    if (count > X86_XT_KEYBOARD_FIFO_CAPACITY - keyboard->fifo_count) {
+    if (count > NXVM_HARDWARE_CHIPS_XTKEYBOARD_FIFO_CAPACITY - keyboard->fifo_count) {
         tail = (lib_u8)((keyboard->fifo_head + keyboard->fifo_count - 1u) %
-            X86_XT_KEYBOARD_FIFO_CAPACITY);
-        if (keyboard->fifo_count < X86_XT_KEYBOARD_FIFO_CAPACITY) {
+            NXVM_HARDWARE_CHIPS_XTKEYBOARD_FIFO_CAPACITY);
+        if (keyboard->fifo_count < NXVM_HARDWARE_CHIPS_XTKEYBOARD_FIFO_CAPACITY) {
             tail = (lib_u8)((keyboard->fifo_head + keyboard->fifo_count) %
-                X86_XT_KEYBOARD_FIFO_CAPACITY);
+                NXVM_HARDWARE_CHIPS_XTKEYBOARD_FIFO_CAPACITY);
             ++keyboard->fifo_count;
         }
         keyboard->fifo[tail] = 0xffu;
-        x86_xt_keyboard_start_serial(keyboard);
+        nxvm_hardware_chips_xtkeyboard_start_serial(keyboard);
         return LIB_STATUS_OK;
     }
     for (index = 0u; index < count; ++index) {
         lib_u8 tail = (lib_u8)((keyboard->fifo_head +
-            keyboard->fifo_count) % X86_XT_KEYBOARD_FIFO_CAPACITY);
+            keyboard->fifo_count) % NXVM_HARDWARE_CHIPS_XTKEYBOARD_FIFO_CAPACITY);
         keyboard->fifo[tail] = bytes[index];
         ++keyboard->fifo_count;
     }
@@ -179,11 +179,11 @@ lib_status x86_xt_keyboard_receive_native_bytes(x86_xt_keyboard *keyboard,
             keyboard->repeat_remaining_ticks = 0u;
         }
     }
-    x86_xt_keyboard_start_serial(keyboard);
+    nxvm_hardware_chips_xtkeyboard_start_serial(keyboard);
     return LIB_STATUS_OK;
 }
 
-void x86_xt_keyboard_advance(x86_xt_keyboard *keyboard,
+void nxvm_hardware_chips_xtkeyboard_advance(nxvm_hardware_chips_xtkeyboard_device *keyboard,
     lib_u64 ticks)
 {
     if (keyboard == LIB_NULL || ticks == 0u) return;
@@ -206,9 +206,9 @@ void x86_xt_keyboard_advance(x86_xt_keyboard *keyboard,
             keyboard->bat_remaining_ticks = 0u;
             keyboard->bat_result_pending = LIB_TRUE;
         }
-        if (keyboard->bat_result_pending) x86_xt_keyboard_start_serial(keyboard);
+        if (keyboard->bat_result_pending) nxvm_hardware_chips_xtkeyboard_start_serial(keyboard);
         if (keyboard->serial_active && keyboard->serial_bits_remaining == 0u) return;
-        repeating = x86_xt_keyboard_repeat_enabled(keyboard);
+        repeating = nxvm_hardware_chips_xtkeyboard_repeat_enabled(keyboard);
         if (!keyboard->serial_active && !repeating) return;
         step = ticks;
         if (keyboard->serial_active && step > keyboard->serial_remaining_ticks) {
@@ -223,14 +223,14 @@ void x86_xt_keyboard_advance(x86_xt_keyboard *keyboard,
             keyboard->serial_remaining_ticks -= step;
             if (keyboard->serial_remaining_ticks == 0u) {
                 if (--keyboard->serial_bits_remaining == 0u) {
-                    x86_xt_keyboard_finish_serial(keyboard);
+                    nxvm_hardware_chips_xtkeyboard_finish_serial(keyboard);
                 } else keyboard->serial_remaining_ticks = keyboard->timing.clock_ticks;
             }
         }
         if (repeating && keyboard->repeat_remaining_ticks == 0u) {
-            if (x86_xt_keyboard_repeat_enabled(keyboard)) {
+            if (nxvm_hardware_chips_xtkeyboard_repeat_enabled(keyboard)) {
                 /* Capacity was checked above; this uses the ordinary FIFO. */
-                (void)x86_xt_keyboard_receive_native_bytes(keyboard,
+                (void)nxvm_hardware_chips_xtkeyboard_receive_native_bytes(keyboard,
                     &keyboard->repeat_byte, 1u);
             }
             keyboard->repeat_remaining_ticks = keyboard->timing.repeat_period_ticks;
@@ -238,7 +238,7 @@ void x86_xt_keyboard_advance(x86_xt_keyboard *keyboard,
     }
 }
 
-lib_status x86_xt_keyboard_ticks_until_event(const x86_xt_keyboard *keyboard,
+lib_status nxvm_hardware_chips_xtkeyboard_ticks_until_event(const nxvm_hardware_chips_xtkeyboard_device *keyboard,
     lib_u64 *out_ticks)
 {
     if (keyboard == LIB_NULL || out_ticks == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -246,10 +246,10 @@ lib_status x86_xt_keyboard_ticks_until_event(const x86_xt_keyboard *keyboard,
     else if (keyboard->serial_active && !keyboard->clock_held && !keyboard->clear_asserted) {
         *out_ticks = keyboard->serial_remaining_ticks;
     }
-    else if (x86_xt_keyboard_repeat_enabled(keyboard)) {
+    else if (nxvm_hardware_chips_xtkeyboard_repeat_enabled(keyboard)) {
         *out_ticks = keyboard->repeat_remaining_ticks;
     } else return LIB_STATUS_UNSUPPORTED;
-    if (x86_xt_keyboard_repeat_enabled(keyboard) &&
+    if (nxvm_hardware_chips_xtkeyboard_repeat_enabled(keyboard) &&
         keyboard->repeat_remaining_ticks < *out_ticks) {
         *out_ticks = keyboard->repeat_remaining_ticks;
     }

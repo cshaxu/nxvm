@@ -9,7 +9,7 @@
 typedef struct nxvm_hardware_board_at_kbc nxvm_hardware_board_at_kbc;
 typedef void (*nxvm_hardware_board_at_kbc_irq_line)(void *context,
     lib_bool auxiliary, lib_bool asserted);
-typedef x86_kbc8042_command_extension_result (*nxvm_hardware_board_at_kbc_command_extension)(
+typedef nxvm_hardware_chips_kbc8042_command_extension_result (*nxvm_hardware_board_at_kbc_command_extension)(
     void *context, lib_u8 command, lib_u8 input_port, lib_u8 command_byte,
     lib_u8 *out_data);
 

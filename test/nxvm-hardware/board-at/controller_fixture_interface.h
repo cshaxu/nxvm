@@ -10,7 +10,7 @@ lib_bool nxvm_hardware_test_board_at_kbc_construction_rollback(void);
 lib_bool nxvm_hardware_test_board_at_kbc_has_repeat(const nxvm_hardware_board_at_kbc *kbc);
 lib_bool nxvm_hardware_test_board_at_kbc_cadence_is(nxvm_hardware_board_at_kbc *kbc, lib_u64 initial, lib_u64 interval);
 lib_bool nxvm_hardware_test_board_at_kbc_repeat_byte(nxvm_hardware_board_at_kbc *kbc, lib_u8 *byte);
-x86_keyboard_signals nxvm_hardware_test_board_at_kbc_signals(const nxvm_hardware_board_at_kbc *kbc);
+nxvm_hardware_chips_keyboard_signals nxvm_hardware_test_board_at_kbc_signals(const nxvm_hardware_board_at_kbc *kbc);
 void nxvm_hardware_test_board_at_kbc_without_aux(nxvm_hardware_board_at_kbc *kbc);
 void nxvm_hardware_test_board_at_kbc_set_test_inputs(nxvm_hardware_board_at_kbc *kbc, lib_u8 inputs);
 #endif

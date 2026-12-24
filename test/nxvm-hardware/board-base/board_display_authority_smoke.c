@@ -19,7 +19,7 @@ static lib_bool nxvm_hardware_test_board_base_display_cga_clock_routing(void)
         .clock_plan = {.vadp = {315u, 1408u, 0u}}
     };
     const nxvm_hardware_board_base_display_config display_config = {
-        .text_timing = {48u, 8u, 8u}, .cga_memory = &x86_video_cga_aperture,
+        .text_timing = {48u, 8u, 8u}, .cga_memory = &nxvm_hardware_chips_video_cga_aperture,
         .ports = {.crtc_first = NXVM_HARDWARE_BOARD_BASE_VADP_PORT_CRTC_INDEX,
             .crtc_last = NXVM_HARDWARE_BOARD_BASE_VADP_PORT_STATUS}
     };
@@ -91,9 +91,9 @@ static lib_bool nxvm_hardware_test_board_base_display_blink_without_irq(nxvm_har
     };
     x86_core_machine *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
-    x86_video_snapshot *snapshot = lib_allocate_zero(1u, sizeof(*snapshot));
+    nxvm_hardware_chips_video_snapshot *snapshot = lib_allocate_zero(1u, sizeof(*snapshot));
     x86_core_machine_attachment_deadline_observation deadline = {0};
-    x86_video_bus_observation observation = {0};
+    nxvm_hardware_chips_video_bus_observation observation = {0};
     lib_u64 device_due = 0u;
     lib_u64 source_due = 0u;
     lib_u8 stage = 0u;
@@ -102,7 +102,7 @@ static lib_bool nxvm_hardware_test_board_base_display_blink_without_irq(nxvm_har
     config.vertical_irq = 0u;
     config.ega_sequencer.memory_mode = 7u;
     config.ega_sequencer.map_mask = 4u;
-    config.ega_controllers = (x86_video_ega_controller_config){
+    config.ega_controllers = (nxvm_hardware_chips_video_ega_controller_config){
         .graphics = {[6] = 4u, [8] = 0xffu},
         .attribute = {[1] = 1u, [16] = 14u, [18] = 15u}
     };
@@ -126,14 +126,14 @@ static lib_bool nxvm_hardware_test_board_base_display_blink_without_irq(nxvm_har
         x86_core_machine_bus_write(machine, 0x3c5u, 2u) == LIB_STATUS_OK &&
         x86_core_machine_memory_write(machine, 0xa0000u, &(lib_u8){0x92u}, 1u) == LIB_STATUS_OK &&
         nxvm_hardware_board_base_capture_display_snapshot(board, snapshot) == LIB_STATUS_OK &&
-        snapshot->kind == X86_VIDEO_KIND_TEXT_PIXELS && snapshot->pixels[0] == 2u;
+        snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS && snapshot->pixels[0] == 2u;
     if (!valid) goto done;
     {
         lib_u8 byte = 0u;
 
         valid &= nxvm_hardware_test_board_base_display_write_crtc(machine, 0x17u, 0xf3u) &&
             nxvm_hardware_board_base_capture_display_snapshot(board, snapshot) == LIB_STATUS_OK &&
-            snapshot->kind == X86_VIDEO_KIND_TEXT_PIXELS && snapshot->pixels[0] == 0u &&
+            snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS && snapshot->pixels[0] == 0u &&
             x86_core_machine_memory_write(machine, 0xa0100u, &(lib_u8){0x5au}, 1u) == LIB_STATUS_OK &&
             x86_core_machine_bus_write(machine, 0x3ceu, 4u) == LIB_STATUS_OK &&
             x86_core_machine_bus_write(machine, 0x3cfu, 1u) == LIB_STATUS_OK &&
@@ -144,7 +144,7 @@ static lib_bool nxvm_hardware_test_board_base_display_blink_without_irq(nxvm_har
         if (!valid) goto done;
     }
     stage = 2u;
-    valid &= x86_video_ticks_until_event(board->shared_vadp->chip, &device_due) == LIB_STATUS_OK &&
+    valid &= nxvm_hardware_chips_video_ticks_until_event(board->shared_vadp->chip, &device_due) == LIB_STATUS_OK &&
         x86_core_machine_clock_domain_source_ticks_until(&board->vadp_clock,
             device_due, &source_due) == LIB_STATUS_OK && source_due > 0u && source_due <= 2048u;
     board->timing_declarations_copied = LIB_TRUE;
@@ -163,7 +163,7 @@ static lib_bool nxvm_hardware_test_board_base_display_blink_without_irq(nxvm_har
     nxvm_hardware_board_base_after_internal_advance(board, 1u, 0u);
     valid &= nxvm_hardware_board_base_capture_display_snapshot(board, snapshot) == LIB_STATUS_OK &&
         snapshot->buffer_changed && snapshot->pixels[0] == 1u &&
-        x86_video_observe_bus(board->shared_vadp->chip, &observation) == LIB_STATUS_OK &&
+        nxvm_hardware_chips_video_observe_bus(board->shared_vadp->chip, &observation) == LIB_STATUS_OK &&
         !observation.vertical_interrupt;
 done:
     if (!valid) lib_c_fprintf(lib_c_stderr,
@@ -240,7 +240,7 @@ int main(void)
     }
     if (!failed) {
         x86_core_machine_attachment_deadline_observation deadline;
-        x86_pic_register_state pic;
+        nxvm_hardware_chips_pic8259_register_state pic;
         lib_u64 due = 0u;
         lib_u32 status = 0u;
 
@@ -250,7 +250,7 @@ int main(void)
             !nxvm_hardware_test_board_base_display_write_crtc(machine, 1u, 3u) || !nxvm_hardware_test_board_base_display_write_crtc(machine, 6u, 8u) ||
             !nxvm_hardware_test_board_base_display_write_crtc(machine, 7u, 0u) || !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x12u, 3u) ||
             !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x15u, 5u) || !nxvm_hardware_test_board_base_display_write_crtc(machine, 0x11u, 0x19u);
-        failed |= x86_video_ticks_until_event(board->shared_vadp->chip, &due) != LIB_STATUS_OK ||
+        failed |= nxvm_hardware_chips_video_ticks_until_event(board->shared_vadp->chip, &due) != LIB_STATUS_OK ||
             due != 32u || board->shared_vadp->irq_source == LIB_NULL;
         board->timing_declarations_copied = LIB_TRUE;
         nxvm_hardware_board_base_deadline_observe(board, 0u, &deadline);

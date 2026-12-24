@@ -99,7 +99,7 @@ typedef struct nxvm_hardware_board_base_config {
     x86_core_machine_transaction_contract transaction_contract;
     nxvm_hardware_board_base_clock_plan clock_plan;
     /* Frozen shared system-PIT chip selection; zero preserves 8254 users. */
-    x86_pit_personality shared_pit_personality;
+    nxvm_hardware_chips_pit825x_personality shared_pit_personality;
     nxvm_hardware_board_base_pic_topology pic_topology;
     /* Product profiles select one or two controllers explicitly.  Zero is
      * retained only for direct Core fixture compatibility and resolves to two. */
@@ -340,13 +340,13 @@ void nxvm_hardware_board_base_set_vga_window(nxvm_hardware_board_base_state *boa
 
 /* Paused or stopped. Extended indexed scanout shares the physical VGA DAC. */
 lib_status nxvm_hardware_board_base_copy_vga_palette(const nxvm_hardware_board_base_state *board,
-    lib_u32 rgb[X86_VIDEO_PALETTE_ENTRIES]);
+    lib_u32 rgb[NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES]);
 lib_status nxvm_hardware_board_base_capture_display_snapshot(const nxvm_hardware_board_base_state *board,
-    x86_video_snapshot *out_snapshot);
+    nxvm_hardware_chips_video_snapshot *out_snapshot);
 lib_status nxvm_hardware_board_base_observe_display_snapshot(const nxvm_hardware_board_base_state *board,
     lib_u8 acknowledged_generation_valid,
     lib_u64 acknowledged_generation,
-    x86_video_snapshot_observation *out_observation);
+    nxvm_hardware_chips_video_snapshot_observation *out_observation);
 
 lib_status nxvm_hardware_board_base_configure_display(nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_display_config *config);

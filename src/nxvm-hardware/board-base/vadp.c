@@ -13,10 +13,10 @@ static void nxvm_hardware_board_base_video_drive_interrupt(nxvm_hardware_board_b
 
 static void nxvm_hardware_board_base_video_refresh_interrupt(nxvm_hardware_board_base_vadp *adapter)
 {
-    x86_video_bus_observation observation;
+    nxvm_hardware_chips_video_bus_observation observation;
 
     if (adapter == LIB_NULL || !adapter->configured ||
-        x86_video_observe_bus(adapter->chip, &observation) != LIB_STATUS_OK) return;
+        nxvm_hardware_chips_video_observe_bus(adapter->chip, &observation) != LIB_STATUS_OK) return;
     nxvm_hardware_board_base_video_drive_interrupt(adapter, observation.vertical_interrupt);
 }
 
@@ -47,7 +47,7 @@ void nxvm_hardware_board_base_vadp_destroy(nxvm_hardware_board_base_vadp *adapte
 void nxvm_hardware_board_base_vadp_reset(nxvm_hardware_board_base_vadp *adapter)
 {
     if (adapter != LIB_NULL) {
-        x86_video_reset(adapter->chip);
+        nxvm_hardware_chips_video_reset(adapter->chip);
         nxvm_hardware_board_base_video_refresh_interrupt(adapter);
     }
 }
@@ -55,15 +55,15 @@ void nxvm_hardware_board_base_vadp_reset(nxvm_hardware_board_base_vadp *adapter)
 void nxvm_hardware_board_base_vadp_advance(nxvm_hardware_board_base_vadp *adapter, lib_u64 ticks)
 {
     if (adapter == LIB_NULL || adapter->chip == LIB_NULL) return;
-    const lib_bool asserted = x86_video_advance(adapter->chip, ticks);
+    const lib_bool asserted = nxvm_hardware_chips_video_advance(adapter->chip, ticks);
     if (adapter->configured) nxvm_hardware_board_base_video_drive_interrupt(adapter, asserted);
 }
 
 void nxvm_hardware_board_base_vadp_observe_snapshot(const nxvm_hardware_board_base_vadp *adapter,
     lib_u8 acknowledged_generation_valid, lib_u64 acknowledged_generation,
-    x86_video_snapshot_observation *out_observation)
+    nxvm_hardware_chips_video_snapshot_observation *out_observation)
 {
-    x86_video_observe_snapshot(adapter == LIB_NULL ? LIB_NULL : adapter->chip,
+    nxvm_hardware_chips_video_observe_snapshot(adapter == LIB_NULL ? LIB_NULL : adapter->chip,
         acknowledged_generation_valid, acknowledged_generation, out_observation);
 }
 
@@ -121,34 +121,34 @@ static const nxvm_hardware_board_base_video_port_route nxvm_hardware_board_base_
     { NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_DATA, LIB_TRUE },
 };
 
-static x86_video_register nxvm_hardware_board_base_video_register(lib_u16 address)
+static nxvm_hardware_chips_video_register nxvm_hardware_board_base_video_register(lib_u16 address)
 {
     switch (address) {
-    case 0x03b4u: return X86_VIDEO_REGISTER_MONO_CRTC_INDEX;
-    case 0x03b5u: return X86_VIDEO_REGISTER_MONO_CRTC_DATA;
-    case 0x03bau: return X86_VIDEO_REGISTER_MONO_STATUS;
-    case 0x03bbu: return X86_VIDEO_REGISTER_MONO_LIGHTPEN_RESET;
-    case 0x03bcu: return X86_VIDEO_REGISTER_MONO_LIGHTPEN_SET;
-    case 0x03c0u: return X86_VIDEO_REGISTER_ATTRIBUTE;
-    case 0x03c1u: return X86_VIDEO_REGISTER_ATTRIBUTE_DATA;
-    case 0x03c2u: return X86_VIDEO_REGISTER_EXTERNAL_CONTROL;
-    case 0x03c4u: return X86_VIDEO_REGISTER_SEQUENCER_INDEX;
-    case 0x03c5u: return X86_VIDEO_REGISTER_SEQUENCER_DATA;
-    case 0x03c6u: return X86_VIDEO_REGISTER_AUXILIARY_CONTROL;
-    case 0x03c7u: return X86_VIDEO_REGISTER_DAC_READ_INDEX;
-    case 0x03c8u: return X86_VIDEO_REGISTER_DAC_WRITE_INDEX;
-    case 0x03c9u: return X86_VIDEO_REGISTER_DAC_DATA;
-    case 0x03ccu: return X86_VIDEO_REGISTER_VGA_MISC_READ;
-    case 0x03ceu: return X86_VIDEO_REGISTER_GRAPHICS_INDEX;
-    case 0x03cfu: return X86_VIDEO_REGISTER_GRAPHICS_DATA;
-    case 0x03d4u: return X86_VIDEO_REGISTER_COLOR_CRTC_INDEX;
-    case 0x03d5u: return X86_VIDEO_REGISTER_COLOR_CRTC_DATA;
-    case 0x03d8u: return X86_VIDEO_REGISTER_MODE;
-    case 0x03d9u: return X86_VIDEO_REGISTER_COLOR;
-    case 0x03dau: return X86_VIDEO_REGISTER_COLOR_STATUS;
-    case 0x03dbu: return X86_VIDEO_REGISTER_COLOR_LIGHTPEN_RESET;
-    case 0x03dcu: return X86_VIDEO_REGISTER_COLOR_LIGHTPEN_SET;
-    default: return (x86_video_register)-1;
+    case 0x03b4u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX;
+    case 0x03b5u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_DATA;
+    case 0x03bau: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_STATUS;
+    case 0x03bbu: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_LIGHTPEN_RESET;
+    case 0x03bcu: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_LIGHTPEN_SET;
+    case 0x03c0u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE;
+    case 0x03c1u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE_DATA;
+    case 0x03c2u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL;
+    case 0x03c4u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX;
+    case 0x03c5u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA;
+    case 0x03c6u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_AUXILIARY_CONTROL;
+    case 0x03c7u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_READ_INDEX;
+    case 0x03c8u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_WRITE_INDEX;
+    case 0x03c9u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA;
+    case 0x03ccu: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_VGA_MISC_READ;
+    case 0x03ceu: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX;
+    case 0x03cfu: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA;
+    case 0x03d4u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_INDEX;
+    case 0x03d5u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_DATA;
+    case 0x03d8u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MODE;
+    case 0x03d9u: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR;
+    case 0x03dau: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS;
+    case 0x03dbu: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_LIGHTPEN_RESET;
+    case 0x03dcu: return NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_LIGHTPEN_SET;
+    default: return (nxvm_hardware_chips_video_register)-1;
     }
 }
 
@@ -158,7 +158,7 @@ static lib_status nxvm_hardware_board_base_video_read(void *context, lib_u16 add
     (void)tick;
     nxvm_hardware_board_base_vadp *adapter = context;
     lib_u8 value = (lib_u8)*out_value;
-    lib_status status = x86_video_register_read(adapter->chip,
+    lib_status status = nxvm_hardware_chips_video_register_read(adapter->chip,
         nxvm_hardware_board_base_video_register(address), &value);
 
     if (status == LIB_STATUS_OK) *out_value = (*out_value & ~0xffu) | value;
@@ -169,7 +169,7 @@ static lib_status nxvm_hardware_board_base_video_write(void *context, lib_u16 ad
     lib_u8 access_bytes, lib_u32 value)
 {
     nxvm_hardware_board_base_vadp *adapter = context;
-    lib_status status = x86_video_register_write(adapter->chip,
+    lib_status status = nxvm_hardware_chips_video_register_write(adapter->chip,
         nxvm_hardware_board_base_video_register(address), (lib_u8)value);
 
     /* VGA BIOS OUTW selects an indexed register and supplies its data.
@@ -179,7 +179,7 @@ static lib_status nxvm_hardware_board_base_video_write(void *context, lib_u16 ad
          address == NXVM_HARDWARE_BOARD_BASE_VADP_PORT_MONO_CRTC_INDEX ||
          address == NXVM_HARDWARE_BOARD_BASE_VADP_PORT_SEQUENCER_INDEX ||
          address == NXVM_HARDWARE_BOARD_BASE_VADP_PORT_GRAPHICS_INDEX))
-        status = x86_video_register_write(adapter->chip,
+        status = nxvm_hardware_chips_video_register_write(adapter->chip,
             nxvm_hardware_board_base_video_register(address + 1u), (lib_u8)(value >> 8u));
     if (status == LIB_STATUS_OK) nxvm_hardware_board_base_video_refresh_interrupt(adapter);
     return status;
@@ -201,15 +201,15 @@ static lib_size nxvm_hardware_board_base_append_ports(x86_core_machine_port_rout
 static lib_status nxvm_hardware_board_base_cga_read(void *context, lib_u32 address,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
-    return (observe_only ? x86_video_memory_inspect : x86_video_memory_read)(
-        context, X86_VIDEO_MEMORY_CGA, address,
+    return (observe_only ? nxvm_hardware_chips_video_memory_inspect : nxvm_hardware_chips_video_memory_read)(
+        context, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_CGA, address,
         (lib_u8 *)destination, bytes);
 }
 
 static lib_status nxvm_hardware_board_base_cga_write(void *context, lib_u32 address,
     lib_uptr source, lib_uptr bytes)
 {
-    return x86_video_memory_write(context, X86_VIDEO_MEMORY_CGA, address,
+    return nxvm_hardware_chips_video_memory_write(context, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_CGA, address,
         (const lib_u8 *)source, bytes);
 }
 
@@ -218,22 +218,22 @@ static lib_status nxvm_hardware_board_base_cga_query(void *context, lib_u32 addr
 {
     if (access != X86_CORE_MACHINE_MEMORY_ACCESS_READ &&
         access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) return LIB_STATUS_UNSUPPORTED;
-    return x86_video_memory_query(context, X86_VIDEO_MEMORY_CGA, address,
+    return nxvm_hardware_chips_video_memory_query(context, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_CGA, address,
         bytes, access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE);
 }
 
 static lib_status nxvm_hardware_board_base_planar_read(void *context, lib_u32 address,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
-    return (observe_only ? x86_video_memory_inspect : x86_video_memory_read)(
-        context, X86_VIDEO_MEMORY_PLANAR, address,
+    return (observe_only ? nxvm_hardware_chips_video_memory_inspect : nxvm_hardware_chips_video_memory_read)(
+        context, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR, address,
         (lib_u8 *)destination, bytes);
 }
 
 static lib_status nxvm_hardware_board_base_planar_write(void *context, lib_u32 address,
     lib_uptr source, lib_uptr bytes)
 {
-    return x86_video_memory_write(context, X86_VIDEO_MEMORY_PLANAR, address,
+    return nxvm_hardware_chips_video_memory_write(context, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR, address,
         (const lib_u8 *)source, bytes);
 }
 
@@ -242,13 +242,13 @@ static lib_status nxvm_hardware_board_base_planar_query(void *context, lib_u32 a
 {
     if (access != X86_CORE_MACHINE_MEMORY_ACCESS_READ &&
         access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) return LIB_STATUS_UNSUPPORTED;
-    return x86_video_memory_query(context, X86_VIDEO_MEMORY_PLANAR, address,
+    return nxvm_hardware_chips_video_memory_query(context, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR, address,
         bytes, access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE);
 }
 
 static void nxvm_hardware_board_base_notify_write(void *context, lib_u32 address, lib_uptr bytes)
 {
-    x86_video_notify_memory_write(context, address, bytes);
+    nxvm_hardware_chips_video_notify_memory_write(context, address, bytes);
 }
 
 lib_status nxvm_hardware_board_base_vadp_initialize(nxvm_hardware_board_base_vadp *adapter, x86_core_machine *machine)
@@ -258,7 +258,7 @@ lib_status nxvm_hardware_board_base_vadp_initialize(nxvm_hardware_board_base_vad
 
     if (adapter == LIB_NULL || machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_set(adapter, 0u, sizeof(*adapter));
-    status = x86_video_create(&adapter->chip);
+    status = nxvm_hardware_chips_video_create(&adapter->chip);
     if (status != LIB_STATUS_OK) return status;
     adapter->machine = machine;
     (void)nxvm_hardware_board_base_append_ports(routes, 0u, nxvm_hardware_board_base_cga_ports,
@@ -266,7 +266,7 @@ lib_status nxvm_hardware_board_base_vadp_initialize(nxvm_hardware_board_base_vad
     status = x86_core_machine_install_port_routes(machine, routes,
         sizeof(routes) / sizeof(routes[0]));
     if (status != LIB_STATUS_OK) {
-        x86_video_destroy(adapter->chip);
+        nxvm_hardware_chips_video_destroy(adapter->chip);
         adapter->chip = LIB_NULL;
         adapter->machine = LIB_NULL;
     }
@@ -301,7 +301,7 @@ lib_bool nxvm_hardware_board_base_vadp_config_is_valid(const nxvm_hardware_board
 lib_status nxvm_hardware_board_base_vadp_configure(nxvm_hardware_board_base_vadp *adapter,
     const nxvm_hardware_board_base_display_config *config)
 {
-    x86_video *candidate = LIB_NULL;
+    nxvm_hardware_chips_video_device *candidate = LIB_NULL;
     x86_core_machine_memory_device_route memory_routes[2];
     lib_size memory_route_count = 0u;
     x86_core_machine_port_route routes[
@@ -315,26 +315,26 @@ lib_status nxvm_hardware_board_base_vadp_configure(nxvm_hardware_board_base_vadp
         config == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (adapter->configured) return LIB_STATUS_INVALID_STATE;
     if (config->vga_present && (!config->ega_present ||
-        config->ega_personality != X86_VIDEO_EGA_PERSONALITY_GENERIC))
+        config->ega_personality != NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC))
         return LIB_STATUS_INVALID_ARGUMENT;
     if (config->vertical_irq >= 16u || config->vertical_irq == 2u ||
         (config->vertical_irq != 0u && !config->ega_present)) return LIB_STATUS_INVALID_ARGUMENT;
-    status = x86_video_create(&candidate);
+    status = nxvm_hardware_chips_video_create(&candidate);
     if (status != LIB_STATUS_OK) return status;
-    status = x86_video_configure_text_timing(candidate, &config->text_timing);
+    status = nxvm_hardware_chips_video_configure_text_timing(candidate, &config->text_timing);
     if (status == LIB_STATUS_OK)
-        status = x86_video_configure_text_glyphs(candidate, &config->text_glyphs);
+        status = nxvm_hardware_chips_video_configure_text_glyphs(candidate, &config->text_glyphs);
     if (status == LIB_STATUS_OK && config->cga_memory)
-        status = x86_video_configure_cga_memory(candidate, config->cga_memory);
+        status = nxvm_hardware_chips_video_configure_cga_memory(candidate, config->cga_memory);
     if (status == LIB_STATUS_OK && config->ega_present) {
-        status = x86_video_configure_ega_sequencer(candidate, &config->ega_sequencer);
+        status = nxvm_hardware_chips_video_configure_ega_sequencer(candidate, &config->ega_sequencer);
         if (status == LIB_STATUS_OK)
-            status = x86_video_configure_ega_controllers(candidate, &config->ega_controllers);
+            status = nxvm_hardware_chips_video_configure_ega_controllers(candidate, &config->ega_controllers);
         if (status == LIB_STATUS_OK)
-            status = x86_video_configure_ega_personality(candidate, config->ega_personality);
+            status = nxvm_hardware_chips_video_configure_ega_personality(candidate, config->ega_personality);
     }
     if (status == LIB_STATUS_OK && config->vga_present)
-        status = x86_video_configure_vga(candidate);
+        status = nxvm_hardware_chips_video_configure_vga(candidate);
     /* Prepare the complete chip before publishing either memory or ports. */
     if (status == LIB_STATUS_OK && config->cga_memory)
         memory_routes[memory_route_count++] = (x86_core_machine_memory_device_route) {
@@ -373,10 +373,10 @@ lib_status nxvm_hardware_board_base_vadp_configure(nxvm_hardware_board_base_vadp
         status = x86_core_machine_install_port_routes(adapter->machine, routes, route_count);
     if (status != LIB_STATUS_OK) {
         (void)x86_core_machine_remove_memory_device_routes(adapter->machine, candidate);
-        x86_video_destroy(candidate);
+        nxvm_hardware_chips_video_destroy(candidate);
         return status;
     }
-    x86_video_destroy(adapter->chip);
+    nxvm_hardware_chips_video_destroy(adapter->chip);
     adapter->chip = candidate;
     adapter->vga_present = config->vga_present;
     adapter->configured = LIB_TRUE;
@@ -391,7 +391,7 @@ void nxvm_hardware_board_base_vadp_finalize(nxvm_hardware_board_base_vadp *adapt
         (void)x86_core_machine_remove_port_routes(adapter->machine, adapter);
     if (adapter->configured)
         (void)x86_core_machine_remove_memory_device_routes(adapter->machine, adapter->chip);
-    x86_video_destroy(adapter->chip);
+    nxvm_hardware_chips_video_destroy(adapter->chip);
     lib_memory_set(adapter, 0u, sizeof(*adapter));
 }
 
@@ -402,19 +402,19 @@ static lib_status nxvm_hardware_board_base_read_backing(void *context, lib_u32 a
 }
 
 lib_status nxvm_hardware_board_base_vadp_observe_bus(const nxvm_hardware_board_base_vadp *adapter,
-    x86_video_bus_observation *out_observation)
+    nxvm_hardware_chips_video_bus_observation *out_observation)
 {
     return adapter == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT :
-        x86_video_observe_bus(adapter->chip, out_observation);
+        nxvm_hardware_chips_video_observe_bus(adapter->chip, out_observation);
 }
 
 lib_status nxvm_hardware_board_base_vadp_capture_snapshot(nxvm_hardware_board_base_vadp *adapter,
-    x86_video_snapshot *out_snapshot)
+    nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
-    const x86_video_memory_reader reader = { nxvm_hardware_board_base_read_backing,
+    const nxvm_hardware_chips_video_memory_reader reader = { nxvm_hardware_board_base_read_backing,
         adapter == LIB_NULL ? LIB_NULL : adapter->machine };
 
     if (adapter == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return x86_video_capture_snapshot_from(adapter->chip,
+    return nxvm_hardware_chips_video_capture_snapshot_from(adapter->chip,
         adapter->machine == LIB_NULL ? LIB_NULL : &reader, out_snapshot);
 }

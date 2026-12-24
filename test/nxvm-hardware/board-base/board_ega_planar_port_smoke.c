@@ -48,11 +48,11 @@ static void nxvm_hardware_test_board_base_ega_planar_select_mode_d(x86_core_mach
 
 lib_i32 main(void)
 {
-    const x86_video_ega_sequencer_config sequencer = {
+    const nxvm_hardware_chips_video_ega_sequencer_config sequencer = {
         NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BYTES,
         0x03u, 0x00u, 0x0fu, 0x06u, LIB_TRUE
     };
-    const x86_video_ega_controller_config controllers = {
+    const nxvm_hardware_chips_video_ega_controller_config controllers = {
         { 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x05u, 0x00u, 0xffu },
         { 0x00u, 0x01u, 0x02u, 0x03u, 0x04u, 0x05u, 0x06u, 0x07u,
             0x08u, 0x09u, 0x0au, 0x0bu, 0x0cu, 0x0du, 0x0eu, 0x0fu,
@@ -63,13 +63,13 @@ lib_i32 main(void)
     lib_u8 value = 0u;
     lib_u8 status_first = 0u;
     lib_u8 status_second = 0u;
-    x86_video_snapshot snapshot;
-    x86_video_kind copied_kind;
+    nxvm_hardware_chips_video_snapshot snapshot;
+    nxvm_hardware_chips_video_kind copied_kind;
     lib_u8 copied_pixel_zero;
     lib_u8 copied_pixel_two;
     lib_u32 copied_palette_fifteen;
     x86_core_machine_memory_route route;
-    x86_video_bus_observation bus;
+    nxvm_hardware_chips_video_bus_observation bus;
     lib_i32 failed = 0;
     nxvm_hardware_board_base_display_config config = {
         .text_timing = {48u, 8u, 8u}, .ega_present = LIB_TRUE
@@ -134,15 +134,15 @@ lib_i32 main(void)
     failed |= !nxvm_hardware_test_board_base_ega_planar_write(machine,
         NXVM_HARDWARE_BOARD_BASE_VADP_TEXT_BASE + 3921u, value);
     failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
-        snapshot.kind != X86_VIDEO_KIND_TEXT || snapshot.characters[0] != 'T' ||
+        snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT || snapshot.characters[0] != 'T' ||
         snapshot.columns != 40u || snapshot.rows != 50u ||
-        snapshot.characters[49u * X86_VIDEO_MAX_COLUMNS] != 'Z' ||
-        snapshot.attributes[49u * X86_VIDEO_MAX_COLUMNS] != 0x2eu ||
+        snapshot.characters[49u * NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS] != 'Z' ||
+        snapshot.attributes[49u * NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS] != 0x2eu ||
         !snapshot.cursor_visible || snapshot.cursor_x != 2u || snapshot.cursor_y != 49u;
     (void)nxvm_hardware_test_board_base_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_STATUS);
     nxvm_hardware_test_board_base_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_ATTRIBUTE, 0x00u);
     failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
-        snapshot.kind != X86_VIDEO_KIND_TEXT || snapshot.characters[0] != 0x20u ||
+        snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT || snapshot.characters[0] != 0x20u ||
         snapshot.attributes[0] != 0u;
     (void)nxvm_hardware_test_board_base_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_STATUS);
     nxvm_hardware_test_board_base_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_ATTRIBUTE, 0x20u);
@@ -157,10 +157,10 @@ lib_i32 main(void)
     status_second = nxvm_hardware_test_board_base_video_port_read(machine, 0x03dau);
     failed |= (status_first & 0x30u) != 0u || (status_second & 0x30u) != 0u;
 
-    failed |= !x86_video_ega_aperture_contains(vadp.chip, 0x000a0000u,
+    failed |= !nxvm_hardware_chips_video_ega_aperture_contains(vadp.chip, 0x000a0000u,
         0x00010000u);
-    failed |= x86_video_ega_aperture_contains(vadp.chip, 0x000b0000u, 1u);
-    failed |= x86_video_ega_aperture_contains(vadp.chip, 0x000a0000u,
+    failed |= nxvm_hardware_chips_video_ega_aperture_contains(vadp.chip, 0x000b0000u, 1u);
+    failed |= nxvm_hardware_chips_video_ega_aperture_contains(vadp.chip, 0x000a0000u,
         0x00010001u);
 
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03c4u, 2u);
@@ -182,7 +182,7 @@ lib_i32 main(void)
         value != 0xa5u;
     lib_memory_set(&snapshot, 0, sizeof(snapshot));
     failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
-        snapshot.kind != X86_VIDEO_KIND_EGA_320X200X16 ||
+        snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ||
         snapshot.pixel_width != 320u || snapshot.pixel_height != 200u ||
         snapshot.pixels[0] != 15u || snapshot.pixels[1] != 0u ||
         snapshot.pixels[2] != 15u || snapshot.palette_rgb[15] != 0xaaaaffu;
@@ -248,7 +248,7 @@ lib_i32 main(void)
         X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
         route != X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM ||
         nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
-        snapshot.kind != X86_VIDEO_KIND_EGA_320X200X16 ||
+        snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ||
         snapshot.pixels[0] != 0u;
     nxvm_hardware_test_board_base_ega_graphics_write(machine, 5u, 0u);
 
@@ -262,7 +262,7 @@ lib_i32 main(void)
         X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
         route != X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM ||
         nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
-        snapshot.kind != X86_VIDEO_KIND_EGA_320X200X16 ||
+        snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ||
         snapshot.pixels[0] != 0u;
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03c5u, 0x01u);
     failed |= !nxvm_hardware_test_board_base_video_port_read_is_unsupported(machine, 0x03c5u) ||
@@ -273,7 +273,7 @@ lib_i32 main(void)
         X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
         route != X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM ||
         nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
-        snapshot.kind != X86_VIDEO_KIND_EGA_320X200X16 ||
+        snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ||
         snapshot.pixels[0] != 0u;
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03c5u, 0x03u);
     failed |= !nxvm_hardware_test_board_base_video_port_read_is_unsupported(machine, 0x03c5u) ||
@@ -309,13 +309,13 @@ lib_i32 main(void)
 
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03ceu, 6u);
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03cfu, 0x09u);
-    failed |= !x86_video_ega_aperture_contains(vadp.chip, 0x000b0000u,
+    failed |= !nxvm_hardware_chips_video_ega_aperture_contains(vadp.chip, 0x000b0000u,
         0x00008000u);
     failed |= !nxvm_hardware_test_board_base_ega_planar_read(machine, 0x000a0000u, &value) ||
         value != 0u;
 
     /* Reset clears the transient planar store; a guest mode write re-arms it. */
-    x86_video_reset(vadp.chip);
+    nxvm_hardware_chips_video_reset(vadp.chip);
     nxvm_hardware_test_board_base_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_MISCELLANEOUS_OUTPUT, 3u);
     nxvm_hardware_test_board_base_ega_planar_select_mode_d(machine);
     nxvm_hardware_test_board_base_video_port_write(machine, 0x03ceu, 6u);
@@ -324,15 +324,15 @@ lib_i32 main(void)
     status_second = nxvm_hardware_test_board_base_video_port_read(machine, 0x03dau);
     failed |= (status_first & 0x30u) != 0u || (status_second & 0x30u) != 0u;
 
-    failed |= !x86_video_ega_aperture_contains(vadp.chip, 0x000a0000u,
+    failed |= !nxvm_hardware_chips_video_ega_aperture_contains(vadp.chip, 0x000a0000u,
         0x00010000u);
     failed |= !nxvm_hardware_test_board_base_ega_planar_read(machine, 0x000a0000u, &value) ||
         value != 0u;
     lib_memory_set(&snapshot, 0, sizeof(snapshot));
     failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
-        snapshot.kind != X86_VIDEO_KIND_EGA_320X200X16 ||
+        snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ||
         snapshot.pixels[0] != 0u || !snapshot.buffer_changed;
-    failed |= copied_kind != X86_VIDEO_KIND_EGA_320X200X16 ||
+    failed |= copied_kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ||
         copied_pixel_zero != 15u || copied_pixel_two != 15u ||
         copied_palette_fifteen != 0xaaaaffu;
 

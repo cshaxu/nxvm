@@ -13,7 +13,7 @@ struct nxvm_hardware_board_xt_ppi_keyboard {
     nxvm_hardware_board_xt_ppi_keyboard_config config;
     nxvm_hardware_board_xt_ppi_irq_line irq;
     void *irq_owner;
-    x86_ppi8255 *ppi;
+    nxvm_hardware_chips_ppi8255_device *ppi;
     lib_u8 current_byte;
     lib_bool byte_ready;
     lib_bool irq1_asserted;

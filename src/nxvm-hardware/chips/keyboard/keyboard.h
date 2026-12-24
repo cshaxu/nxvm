@@ -1,20 +1,20 @@
 /* Copyright 2012-2026 Neko. */
-#ifndef X86_KEYBOARD_H
-#define X86_KEYBOARD_H
+#ifndef NXVM_HARDWARE_CHIPS_KEYBOARD_KEYBOARD_H
+#define NXVM_HARDWARE_CHIPS_KEYBOARD_KEYBOARD_H
 #include "nxvm-hardware/chips/keyboard/keyboard_interface.h"
 
-typedef enum keyboard_parameter {
-    KEYBOARD_PARAMETER_NONE,
-    KEYBOARD_PARAMETER_LEDS,
-    KEYBOARD_PARAMETER_TYPEMATIC,
-    KEYBOARD_PARAMETER_SCAN_SET,
-    KEYBOARD_PARAMETER_KEY_TYPEMATIC,
-    KEYBOARD_PARAMETER_KEY_MAKE_BREAK,
-    KEYBOARD_PARAMETER_KEY_MAKE
-} keyboard_parameter;
+typedef enum nxvm_hardware_chips_keyboard_parameter {
+    NXVM_HARDWARE_CHIPS_KEYBOARD_PARAMETER_NONE,
+    NXVM_HARDWARE_CHIPS_KEYBOARD_PARAMETER_LEDS,
+    NXVM_HARDWARE_CHIPS_KEYBOARD_PARAMETER_TYPEMATIC,
+    NXVM_HARDWARE_CHIPS_KEYBOARD_PARAMETER_SCAN_SET,
+    NXVM_HARDWARE_CHIPS_KEYBOARD_PARAMETER_KEY_TYPEMATIC,
+    NXVM_HARDWARE_CHIPS_KEYBOARD_PARAMETER_KEY_MAKE_BREAK,
+    NXVM_HARDWARE_CHIPS_KEYBOARD_PARAMETER_KEY_MAKE
+} nxvm_hardware_chips_keyboard_parameter;
 
-struct x86_keyboard {
-    keyboard_parameter pending;
+struct nxvm_hardware_chips_keyboard_device {
+    nxvm_hardware_chips_keyboard_parameter pending;
     lib_u8 scan_set;
     lib_u8 leds;
     lib_u8 typematic;

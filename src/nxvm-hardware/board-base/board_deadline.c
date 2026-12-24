@@ -29,7 +29,7 @@ static lib_bool nxvm_hardware_board_base_consider_absolute(lib_u64 now, lib_u64 
     return nxvm_hardware_board_base_consider_relative(due_tick - now, io_source_ticks);
 }
 
-static void nxvm_hardware_board_base_consider_pit(x86_pit *pit, lib_bool poll_refresh,
+static void nxvm_hardware_board_base_consider_pit(nxvm_hardware_chips_pit825x_device *pit, lib_bool poll_refresh,
     const x86_core_machine_clock_domain *clock, lib_u64 now,
     lib_bool coherent, lib_u64 *projection, lib_u64 *io_source_ticks)
 {
@@ -39,8 +39,8 @@ static void nxvm_hardware_board_base_consider_pit(x86_pit *pit, lib_bool poll_re
     }
     lib_u64 device_ticks, source_ticks;
     const lib_status next = poll_refresh ?
-        x86_pit_ticks_until_wake(pit, 1u, &device_ticks) :
-        x86_pit_ticks_until_next_output(pit, &device_ticks);
+        nxvm_hardware_chips_pit825x_ticks_until_wake(pit, 1u, &device_ticks) :
+        nxvm_hardware_chips_pit825x_ticks_until_next_output(pit, &device_ticks);
     if (next != LIB_STATUS_OK ||
         x86_core_machine_clock_domain_source_ticks_until(clock, device_ticks,
             &source_ticks) != LIB_STATUS_OK) return;
@@ -70,7 +70,7 @@ void nxvm_hardware_board_base_deadline_observe(void *owner, lib_u64 now,
 
     if (board->timing_declarations_copied) {
         if (board->shared_vadp != LIB_NULL &&
-            x86_video_ticks_until_event(board->shared_vadp->chip, &device_ticks) ==
+            nxvm_hardware_chips_video_ticks_until_event(board->shared_vadp->chip, &device_ticks) ==
                 LIB_STATUS_OK && nxvm_hardware_board_base_consider_clock(&board->vadp_clock,
                     device_ticks, &out_observation->source_ticks))
             out_observation->immediate_due = LIB_TRUE;
@@ -87,7 +87,7 @@ void nxvm_hardware_board_base_deadline_observe(void *owner, lib_u64 now,
                 coherent, &board->pit_projected_due[1], &out_observation->source_ticks);
 
         if (board->rtc_cmos_configured &&
-            x86_rtc_ticks_until_irq(board->shared_rtc, &device_ticks) ==
+            nxvm_hardware_chips_rtc146818_ticks_until_irq(board->shared_rtc, &device_ticks) ==
                 LIB_STATUS_OK && nxvm_hardware_board_base_consider_clock(&board->rtc_clock,
                     device_ticks, &out_observation->source_ticks))
             out_observation->immediate_due = LIB_TRUE;

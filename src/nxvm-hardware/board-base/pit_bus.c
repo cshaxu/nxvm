@@ -7,7 +7,7 @@ static lib_status nxvm_hardware_board_base_pit_read_counter(void *owner, lib_u8 
     lib_status status;
     if (owner == LIB_NULL || out_value == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    status = x86_pit_read_counter(owner, counter, &value);
+    status = nxvm_hardware_chips_pit825x_read_counter(owner, counter, &value);
     if (status == LIB_STATUS_OK) *out_value = value;
     return status;
 }
@@ -38,7 +38,7 @@ static lib_status nxvm_hardware_board_base_pit_write_0(void *owner, lib_u16 addr
 {
     (void)access_bytes;
     (void)address;
-    return x86_pit_write_register(owner, 0u, (lib_u8)value);
+    return nxvm_hardware_chips_pit825x_write_register(owner, 0u, (lib_u8)value);
 }
 
 static lib_status nxvm_hardware_board_base_pit_write_1(void *owner, lib_u16 address,
@@ -46,7 +46,7 @@ static lib_status nxvm_hardware_board_base_pit_write_1(void *owner, lib_u16 addr
 {
     (void)access_bytes;
     (void)address;
-    return x86_pit_write_register(owner, 1u, (lib_u8)value);
+    return nxvm_hardware_chips_pit825x_write_register(owner, 1u, (lib_u8)value);
 }
 
 static lib_status nxvm_hardware_board_base_pit_write_2(void *owner, lib_u16 address,
@@ -54,7 +54,7 @@ static lib_status nxvm_hardware_board_base_pit_write_2(void *owner, lib_u16 addr
 {
     (void)access_bytes;
     (void)address;
-    return x86_pit_write_register(owner, 2u, (lib_u8)value);
+    return nxvm_hardware_chips_pit825x_write_register(owner, 2u, (lib_u8)value);
 }
 
 static lib_status nxvm_hardware_board_base_pit_write_3(void *owner, lib_u16 address,
@@ -62,11 +62,11 @@ static lib_status nxvm_hardware_board_base_pit_write_3(void *owner, lib_u16 addr
 {
     (void)access_bytes;
     (void)address;
-    return x86_pit_write_register(owner, 3u, (lib_u8)value);
+    return nxvm_hardware_chips_pit825x_write_register(owner, 3u, (lib_u8)value);
 }
 
 lib_status nxvm_hardware_board_base_pit_install_ports(x86_core_machine *machine,
-    x86_pit *device, lib_u16 base_port)
+    nxvm_hardware_chips_pit825x_device *device, lib_u16 base_port)
 {
     const x86_core_machine_port_read_provider readers[4] = {
         nxvm_hardware_board_base_pit_read_0, nxvm_hardware_board_base_pit_read_1, nxvm_hardware_board_base_pit_read_2, LIB_NULL

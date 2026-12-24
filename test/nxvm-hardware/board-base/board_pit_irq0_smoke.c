@@ -9,7 +9,7 @@
 typedef struct nxvm_hardware_test_board_base_pit_irq0_fixture {
     nxvm_hardware_board_base_pic_bus *master;
     nxvm_hardware_board_base_pic_bus *slave;
-    x86_pit *pit;
+    nxvm_hardware_chips_pit825x_device *pit;
     x86_core_machine *machine;
     nxvm_hardware_board_base_pic_irq_source *irq0;
 } nxvm_hardware_test_board_base_pit_irq0_fixture;
@@ -38,7 +38,7 @@ static lib_status nxvm_hardware_test_board_base_pit_irq0_initialize(nxvm_hardwar
     status = nxvm_hardware_board_base_pic_irq_source_bind(&fixture->irq0, fixture->master,
         fixture->slave, 0u);
     if (status != LIB_STATUS_OK) goto failed;
-    status = x86_pit_create(X86_PIT_PERSONALITY_8254, &fixture->pit);
+    status = nxvm_hardware_chips_pit825x_create(NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254, &fixture->pit);
     if (status == LIB_STATUS_OK) {
         status = nxvm_hardware_board_base_pit_install_ports(fixture->machine,
             fixture->pit, 0x0040u);
@@ -48,8 +48,8 @@ static lib_status nxvm_hardware_test_board_base_pit_irq0_initialize(nxvm_hardwar
     if (status != LIB_STATUS_OK) goto failed;
     status = x86_core_machine_reset(fixture->machine);
     if (status != LIB_STATUS_OK) goto failed;
-    x86_pit_reset(fixture->pit);
-    x86_pit_set_output(fixture->pit, 0u,
+    nxvm_hardware_chips_pit825x_reset(fixture->pit);
+    nxvm_hardware_chips_pit825x_set_output(fixture->pit, 0u,
         nxvm_hardware_board_base_pic_timer_output, fixture->irq0);
     return LIB_STATUS_OK;
 failed:
@@ -59,7 +59,7 @@ failed:
 
 static void nxvm_hardware_test_board_base_pit_irq0_finalize(nxvm_hardware_test_board_base_pit_irq0_fixture *fixture)
 {
-    x86_pit_destroy(fixture->pit);
+    nxvm_hardware_chips_pit825x_destroy(fixture->pit);
     nxvm_hardware_board_base_pic_finalize(fixture->master, fixture->slave);
     x86_core_machine_destroy(fixture->machine);
 }
@@ -83,25 +83,25 @@ static lib_i32 nxvm_hardware_test_board_base_pit_irq0_test_mode2_edge(void)
     if (nxvm_hardware_test_board_base_pit_irq0_initialize(&fixture) != LIB_STATUS_OK) return 1;
     nxvm_hardware_test_board_base_pit_irq0_program(fixture.machine, 0x34u, 3u);
     failed |= !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) ||
-        !x86_pit_get_output(fixture.pit, 0u) ||
+        !nxvm_hardware_chips_pit825x_get_output(fixture.pit, 0u) ||
         nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x08u;
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0020u, 0x20u);
-    x86_pit_advance(fixture.pit, 3u);
-    failed |= x86_pit_get_output(fixture.pit, 0u) ||
+    nxvm_hardware_chips_pit825x_advance(fixture.pit, 3u);
+    failed |= nxvm_hardware_chips_pit825x_get_output(fixture.pit, 0u) ||
         nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) || nxvm_hardware_board_base_pic_scan_interrupt(fixture.master,
             fixture.slave);
-    x86_pit_advance(fixture.pit, 1u);
-    failed |= !x86_pit_get_output(fixture.pit, 0u) ||
+    nxvm_hardware_chips_pit825x_advance(fixture.pit, 1u);
+    failed |= !nxvm_hardware_chips_pit825x_get_output(fixture.pit, 0u) ||
         !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) || (fixture.master->levels & (1u << 0u)) == 0u ||
         nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x08u;
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0020u, 0x20u);
     failed |= nxvm_hardware_test_board_base_pic_read(fixture.master, 0x0bu) != 0u ||
         nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
-    x86_pit_advance(fixture.pit, 2u);
-    failed |= x86_pit_get_output(fixture.pit, 0u) || nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) ||
+    nxvm_hardware_chips_pit825x_advance(fixture.pit, 2u);
+    failed |= nxvm_hardware_chips_pit825x_get_output(fixture.pit, 0u) || nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) ||
         (fixture.master->levels & (1u << 0u)) != 0u;
-    x86_pit_set_gate(fixture.pit, 0u, LIB_FALSE);
-    failed |= !x86_pit_get_output(fixture.pit, 0u) ||
+    nxvm_hardware_chips_pit825x_set_gate(fixture.pit, 0u, LIB_FALSE);
+    failed |= !nxvm_hardware_chips_pit825x_get_output(fixture.pit, 0u) ||
         !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) ||
         nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x08u;
     nxvm_hardware_test_board_base_pit_irq0_finalize(&fixture);
@@ -122,17 +122,17 @@ static lib_i32 nxvm_hardware_test_board_base_pit_irq0_test_counter_forms(void)
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0041u, 0x12u);
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0043u, 0xe4u);
     failed |= nxvm_hardware_test_board_base_pic_port_read(fixture.machine, 0x0041u) != 0x70u;
-    x86_pit_advance(fixture.pit, 1u);
+    nxvm_hardware_chips_pit825x_advance(fixture.pit, 1u);
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0043u, 0xe4u);
     failed |= nxvm_hardware_test_board_base_pic_port_read(fixture.machine, 0x0041u) != 0x30u;
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0043u, 0x00d6u);
     failed |= nxvm_hardware_test_board_base_pic_port_read(fixture.machine, 0x0041u) != 0x34u ||
         nxvm_hardware_test_board_base_pic_port_read(fixture.machine, 0x0041u) != 0x12u;
     nxvm_hardware_test_board_base_pit_irq0_program(fixture.machine, 0x75u, 0x0003u);
-    x86_pit_advance(fixture.pit, 3u);
-    failed |= x86_pit_get_output(fixture.pit, 1u);
-    x86_pit_advance(fixture.pit, 1u);
-    failed |= !x86_pit_get_output(fixture.pit, 1u) ||
+    nxvm_hardware_chips_pit825x_advance(fixture.pit, 3u);
+    failed |= nxvm_hardware_chips_pit825x_get_output(fixture.pit, 1u);
+    nxvm_hardware_chips_pit825x_advance(fixture.pit, 1u);
+    failed |= !nxvm_hardware_chips_pit825x_get_output(fixture.pit, 1u) ||
         nxvm_hardware_test_board_base_pic_port_read(fixture.machine, 0x0041u) != 0x03u;
     failed |= nxvm_hardware_test_board_base_pic_port_read(fixture.machine, 0x0041u) != 0x00u;
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0043u, 0x00e4u);
@@ -149,19 +149,19 @@ static lib_i32 nxvm_hardware_test_board_base_pit_irq0_test_gate_and_reset(void)
 
     if (nxvm_hardware_test_board_base_pit_irq0_initialize(&fixture) != LIB_STATUS_OK) return 1;
     nxvm_hardware_test_board_base_pit_irq0_program(fixture.machine, 0x32u, 3u);
-    x86_pit_set_gate(fixture.pit, 0u, LIB_FALSE);
-    x86_pit_advance(fixture.pit, 4u);
-    failed |= !x86_pit_get_output(fixture.pit, 0u) ||
+    nxvm_hardware_chips_pit825x_set_gate(fixture.pit, 0u, LIB_FALSE);
+    nxvm_hardware_chips_pit825x_advance(fixture.pit, 4u);
+    failed |= !nxvm_hardware_chips_pit825x_get_output(fixture.pit, 0u) ||
         !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) ||
         nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x08u;
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0020u, 0x20u);
-    x86_pit_set_gate(fixture.pit, 0u, LIB_TRUE);
-    x86_pit_advance(fixture.pit, 4u);
-    failed |= !x86_pit_get_output(fixture.pit, 0u) || !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0);
+    nxvm_hardware_chips_pit825x_set_gate(fixture.pit, 0u, LIB_TRUE);
+    nxvm_hardware_chips_pit825x_advance(fixture.pit, 4u);
+    failed |= !nxvm_hardware_chips_pit825x_get_output(fixture.pit, 0u) || !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0);
     nxvm_hardware_board_base_pic_reset(fixture.master, fixture.slave);
-    x86_pit_reset(fixture.pit);
+    nxvm_hardware_chips_pit825x_reset(fixture.pit);
     failed |= nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) || (fixture.master->levels & (1u << 0u)) != 0u ||
-        x86_pit_get_output(fixture.pit, 0u);
+        nxvm_hardware_chips_pit825x_get_output(fixture.pit, 0u);
     nxvm_hardware_test_board_base_pit_irq0_finalize(&fixture);
     return failed;
 }

@@ -139,8 +139,8 @@ lib_i32 nxvm_hardware_board_base_config_is_valid(
     return nxvm_hardware_board_base_clock_plan_is_valid(&config->clock_plan) &&
         (config->a20_wrap_policy == NXVM_HARDWARE_BOARD_BASE_A20_WRAP_GLOBAL_MASK ||
          config->a20_wrap_policy == NXVM_HARDWARE_BOARD_BASE_A20_WRAP_FIRST_TO_SECOND_MIB) &&
-        (config->shared_pit_personality == X86_PIT_PERSONALITY_8254 ||
-            config->shared_pit_personality == X86_PIT_PERSONALITY_8253) &&
+        (config->shared_pit_personality == NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254 ||
+            config->shared_pit_personality == NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8253) &&
         (config->auxiliary_pit_present == LIB_FALSE ||
          config->auxiliary_pit_present == LIB_TRUE) &&
         (config->pic_topology == NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED ||
@@ -302,13 +302,13 @@ static lib_status nxvm_hardware_board_base_connect_controllers(nxvm_hardware_boa
     status = nxvm_hardware_board_base_pic_irq_source_bind(&board->shared_pit_irq0_source,
         board->shared_pic_master, board->shared_pic_slave, 0u);
     if (status == LIB_STATUS_OK)
-        status = x86_pit_create(config->shared_pit_personality, &board->shared_pit);
+        status = nxvm_hardware_chips_pit825x_create(config->shared_pit_personality, &board->shared_pit);
     if (status == LIB_STATUS_OK) {
         status = nxvm_hardware_board_base_pit_install_ports(machine,
             board->shared_pit, 0x0040u);
     }
     if (status == LIB_STATUS_OK && config->auxiliary_pit_present) {
-        status = x86_pit_create(X86_PIT_PERSONALITY_8254,
+        status = nxvm_hardware_chips_pit825x_create(NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254,
             &board->auxiliary_pit);
         if (status == LIB_STATUS_OK) {
             status = nxvm_hardware_board_base_pit_install_ports(machine,
@@ -316,11 +316,11 @@ static lib_status nxvm_hardware_board_base_connect_controllers(nxvm_hardware_boa
         }
     }
     if (status != LIB_STATUS_OK) return status;
-    x86_pit_bind_deadline_marker(board->shared_pit,
+    nxvm_hardware_chips_pit825x_bind_deadline_marker(board->shared_pit,
         &board->pit_projected_due[0]);
-    x86_pit_bind_deadline_marker(board->auxiliary_pit,
+    nxvm_hardware_chips_pit825x_bind_deadline_marker(board->auxiliary_pit,
         &board->pit_projected_due[1]);
-    x86_pit_set_output(board->shared_pit, 0,
+    nxvm_hardware_chips_pit825x_set_output(board->shared_pit, 0,
         nxvm_hardware_board_base_pic_timer_output, board->shared_pit_irq0_source);
     return LIB_STATUS_OK;
 }
@@ -443,7 +443,7 @@ lib_status nxvm_hardware_board_base_attach_machine(x86_core_machine *machine,
     if (status == LIB_STATUS_OK) status = nxvm_hardware_board_base_connect_controllers(board, config);
     if (status == LIB_STATUS_OK) status = nxvm_hardware_board_base_wire_keyboard(board, config);
     if (status != LIB_STATUS_OK) goto fail;
-    x86_pit_set_output(board->shared_pit, 1, LIB_NULL, LIB_NULL);
+    nxvm_hardware_chips_pit825x_set_output(board->shared_pit, 1, LIB_NULL, LIB_NULL);
     *out_board = board;
     return LIB_STATUS_OK;
 
@@ -654,12 +654,12 @@ static lib_bool nxvm_hardware_board_base_rtc_cmos_config_is_valid(
     for (index = 0u; index < config->default_count; ++index) {
         lib_u8 register_index = config->defaults[index].index;
 
-        if (register_index >= (config->extended_registers ? X86_RTC_REGISTER_COUNT :
-                X86_RTC_DEFAULT_REGISTER_COUNT) ||
-            register_index == X86_RTC_REG_A ||
-            register_index == X86_RTC_REG_B ||
-            register_index == X86_RTC_REG_C ||
-            register_index == X86_RTC_REG_D) {
+        if (register_index >= (config->extended_registers ? NXVM_HARDWARE_CHIPS_RTC146818_REGISTER_COUNT :
+                NXVM_HARDWARE_CHIPS_RTC146818_DEFAULT_REGISTER_COUNT) ||
+            register_index == NXVM_HARDWARE_CHIPS_RTC146818_REG_A ||
+            register_index == NXVM_HARDWARE_CHIPS_RTC146818_REG_B ||
+            register_index == NXVM_HARDWARE_CHIPS_RTC146818_REG_C ||
+            register_index == NXVM_HARDWARE_CHIPS_RTC146818_REG_D) {
             return LIB_FALSE;
         }
     }
@@ -687,7 +687,7 @@ static lib_status nxvm_hardware_board_base_rtc_cmos_port_read(void *owner,
     }
     const lib_u8 *override = nxvm_hardware_board_base_rtc_cmos_override(board);
     *out_value = override != LIB_NULL ? *override :
-        x86_rtc_read_register(board->shared_rtc, board->rtc_selected_register);
+        nxvm_hardware_chips_rtc146818_read_register(board->shared_rtc, board->rtc_selected_register);
     return LIB_STATUS_OK;
 }
 
@@ -709,7 +709,7 @@ static lib_status nxvm_hardware_board_base_rtc_cmos_port_write(void *owner,
     if (port == board->rtc_cmos_config.data_port) {
         lib_u8 *override = nxvm_hardware_board_base_rtc_cmos_override(board);
         if (override != LIB_NULL) *override = (lib_u8)value;
-        else x86_rtc_write_register(board->shared_rtc,
+        else nxvm_hardware_chips_rtc146818_write_register(board->shared_rtc,
             board->rtc_selected_register, (lib_u8)value);
         return LIB_STATUS_OK;
     }
@@ -725,9 +725,9 @@ static void nxvm_hardware_board_base_refresh_pit_output(void *owner,
 static void nxvm_hardware_board_base_pc_at_refresh_timer_program(nxvm_hardware_board_base_state *board)
 {
     if (board == LIB_NULL) return;
-    (void)x86_pit_write_register(board->shared_pit, 3u, 0x74u);
-    (void)x86_pit_write_register(board->shared_pit, 1u, 18u);
-    (void)x86_pit_write_register(board->shared_pit, 1u, 0u);
+    (void)nxvm_hardware_chips_pit825x_write_register(board->shared_pit, 3u, 0x74u);
+    (void)nxvm_hardware_chips_pit825x_write_register(board->shared_pit, 1u, 18u);
+    (void)nxvm_hardware_chips_pit825x_write_register(board->shared_pit, 1u, 0u);
 }
 
 static lib_u8 nxvm_hardware_board_base_speaker_source_value(
@@ -743,7 +743,7 @@ static void nxvm_hardware_board_base_speaker_refresh(nxvm_hardware_board_base_st
     if (board == LIB_NULL) return;
     value = nxvm_hardware_board_base_speaker_source_value(board);
     board->speaker_output = (value & 0x02u) != 0u &&
-        x86_pit_get_output(board->shared_pit, 2u);
+        nxvm_hardware_chips_pit825x_get_output(board->shared_pit, 2u);
 }
 
 void nxvm_hardware_board_base_speaker_timer_output(void *owner,
@@ -760,7 +760,7 @@ void nxvm_hardware_board_base_speaker_set_gate(nxvm_hardware_board_base_state *b
 {
     if (board == LIB_NULL) return;
     board->speaker_lines = value & 0x03u;
-    x86_pit_set_gate(board->shared_pit, 2u,
+    nxvm_hardware_chips_pit825x_set_gate(board->shared_pit, 2u,
         (value & 0x01u) != 0u ? LIB_TRUE : LIB_FALSE);
     nxvm_hardware_board_base_speaker_refresh(board);
 }
@@ -794,7 +794,7 @@ lib_status nxvm_hardware_board_base_construct_profile(nxvm_hardware_board_base_s
         if (binding.finalize != LIB_NULL) binding.finalize(binding.context);
         return status;
     }
-    x86_pit_set_output(board->shared_pit, 2u,
+    nxvm_hardware_chips_pit825x_set_output(board->shared_pit, 2u,
         nxvm_hardware_board_base_speaker_timer_output, board);
     binding.reset(binding.context, NXVM_HARDWARE_BOARD_BASE_RESET_AFTER_PIT);
     return LIB_STATUS_OK;
@@ -825,7 +825,7 @@ void nxvm_hardware_board_base_reset_devices(void *owner)
     nxvm_hardware_board_base_dma_reset(board->shared_dma);
     board->refresh_hold_pending = LIB_FALSE;
     board->refresh_row = 0u;
-    if (board->rtc_cmos_configured) x86_rtc_reset(board->shared_rtc);
+    if (board->rtc_cmos_configured) nxvm_hardware_chips_rtc146818_reset(board->shared_rtc);
     nxvm_hardware_board_at_parity_reset(board->planar_parity);
     board->speaker_output = LIB_FALSE;
     board->speaker_lines = 0u;
@@ -836,9 +836,9 @@ void nxvm_hardware_board_base_reset_devices(void *owner)
     nxvm_hardware_board_base_hdc_reset(board->hdc);
     nxvm_hardware_board_base_pic_reset(board->shared_pic_master,
         board->shared_pic_slave);
-    x86_pit_reset(board->shared_pit);
+    nxvm_hardware_chips_pit825x_reset(board->shared_pit);
     if (board->auxiliary_pit != LIB_NULL) {
-        x86_pit_reset(board->auxiliary_pit);
+        nxvm_hardware_chips_pit825x_reset(board->auxiliary_pit);
     }
     nxvm_hardware_board_base_after_pit_reset(board);
     if (board->profile_binding.reset != LIB_NULL)
@@ -860,12 +860,12 @@ void nxvm_hardware_board_base_finalize_devices(void *owner)
     } else if (nxvm_hardware_board_base_keyboard_is_8042(board->keyboard_topology)) {
         nxvm_hardware_board_at_kbc_destroy(board->shared_kbc);
     }
-    x86_pit_destroy(board->shared_pit);
-    x86_pit_destroy(board->auxiliary_pit);
+    nxvm_hardware_chips_pit825x_destroy(board->shared_pit);
+    nxvm_hardware_chips_pit825x_destroy(board->auxiliary_pit);
     nxvm_hardware_board_base_hdc_destroy(board->hdc);
     nxvm_hardware_board_base_fdc_destroy(board->fdc);
     nxvm_hardware_board_base_dma_finalize(board->shared_dma);
-    x86_rtc_destroy(board->shared_rtc);
+    nxvm_hardware_chips_rtc146818_destroy(board->shared_rtc);
     nxvm_hardware_board_base_vadp_destroy(board->shared_vadp);
     nxvm_hardware_board_base_pic_finalize(board->shared_pic_master,
         board->shared_pic_slave);
@@ -882,7 +882,7 @@ void nxvm_hardware_board_base_after_pit_reset(nxvm_hardware_board_base_state *bo
 {
     if (board == LIB_NULL) return;
     if (board->dma_configured && nxvm_hardware_board_base_refresh_connected(board, &board->dma_wiring)) {
-        x86_pit_set_output(board->shared_pit, 1u,
+        nxvm_hardware_chips_pit825x_set_output(board->shared_pit, 1u,
             nxvm_hardware_board_base_refresh_pit_output, board);
     }
     if (board->planar_parity != LIB_NULL) {
@@ -1018,7 +1018,7 @@ lib_status nxvm_hardware_board_base_configure_dma(nxvm_hardware_board_base_state
                 &nxvm_hardware_board_base_dma_refresh_provider, board, &board->refresh_dma_request);
             if (status != LIB_STATUS_OK) return status;
         }
-        x86_pit_set_output(board->shared_pit, 1u,
+        nxvm_hardware_chips_pit825x_set_output(board->shared_pit, 1u,
             nxvm_hardware_board_base_refresh_pit_output, board);
     }
     board->dma_wiring = *wiring;
@@ -1048,7 +1048,7 @@ static void nxvm_hardware_board_base_rtc_irq_output(void *context, lib_bool asse
 lib_status nxvm_hardware_board_base_configure_rtc_cmos(nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_rtc_cmos_config *config)
 {
-    x86_rtc_config rtc_config;
+    nxvm_hardware_chips_rtc146818_config rtc_config;
     x86_core_machine_port_route routes[2];
     lib_status status;
     lib_size index;
@@ -1067,7 +1067,7 @@ lib_status nxvm_hardware_board_base_configure_rtc_cmos(nxvm_hardware_board_base_
     status = nxvm_hardware_board_base_pic_irq_source_bind(&board->rtc_irq_source,
         board->shared_pic_master, board->shared_pic_slave, config->irq);
     if (status != LIB_STATUS_OK) return status;
-    status = x86_rtc_create(&rtc_config, nxvm_hardware_board_base_rtc_irq_output,
+    status = nxvm_hardware_chips_rtc146818_create(&rtc_config, nxvm_hardware_board_base_rtc_irq_output,
         board->rtc_irq_source, &board->shared_rtc);
     if (status != LIB_STATUS_OK) return status;
     routes[0] = (x86_core_machine_port_route) {
@@ -1081,13 +1081,13 @@ lib_status nxvm_hardware_board_base_configure_rtc_cmos(nxvm_hardware_board_base_
     };
     status = x86_core_machine_install_port_routes(board->core, routes, 2u);
     if (status != LIB_STATUS_OK) {
-        x86_rtc_destroy(board->shared_rtc);
+        nxvm_hardware_chips_rtc146818_destroy(board->shared_rtc);
         board->shared_rtc = LIB_NULL;
         return status;
     }
     for (index = 0u; index < config->default_count; ++index) {
-        if (config->defaults[index].index <= X86_RTC_REG_D) continue;
-        x86_rtc_write_register(board->shared_rtc,
+        if (config->defaults[index].index <= NXVM_HARDWARE_CHIPS_RTC146818_REG_D) continue;
+        nxvm_hardware_chips_rtc146818_write_register(board->shared_rtc,
             config->defaults[index].index, config->defaults[index].value);
     }
     if (config->derive_configuration_checksum) {
@@ -1098,11 +1098,11 @@ lib_status nxvm_hardware_board_base_configure_rtc_cmos(nxvm_hardware_board_base_
          * checksum here after every configured byte has its sole owner value. */
         for (index = 0x10u; index < 0x2eu; ++index) {
             checksum = (lib_u16)(checksum +
-                x86_rtc_read_register(board->shared_rtc, (lib_u8)index));
+                nxvm_hardware_chips_rtc146818_read_register(board->shared_rtc, (lib_u8)index));
         }
-        x86_rtc_write_register(board->shared_rtc, 0x2eu,
+        nxvm_hardware_chips_rtc146818_write_register(board->shared_rtc, 0x2eu,
             ((lib_u8)(checksum >> 8u)));
-        x86_rtc_write_register(board->shared_rtc, 0x2fu,
+        nxvm_hardware_chips_rtc146818_write_register(board->shared_rtc, 0x2fu,
             ((lib_u8)(checksum)));
     }
     board->rtc_cmos_config = *config;
@@ -1118,8 +1118,8 @@ static lib_status nxvm_hardware_board_base_validate_cmos_access(const nxvm_hardw
     if (board == LIB_NULL || bytes == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (!board->rtc_cmos_configured || board->shared_rtc == LIB_NULL)
         return LIB_STATUS_INVALID_STATE;
-    count = (board->rtc_cmos_config.extended_registers ? X86_RTC_REGISTER_COUNT :
-        X86_RTC_DEFAULT_REGISTER_COUNT) - (X86_RTC_REG_D + 1u);
+    count = (board->rtc_cmos_config.extended_registers ? NXVM_HARDWARE_CHIPS_RTC146818_REGISTER_COUNT :
+        NXVM_HARDWARE_CHIPS_RTC146818_DEFAULT_REGISTER_COUNT) - (NXVM_HARDWARE_CHIPS_RTC146818_REG_D + 1u);
     return byte_count == count ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
 }
 
@@ -1130,8 +1130,8 @@ lib_status nxvm_hardware_board_base_capture_cmos(nxvm_hardware_board_base_state 
 
     if (status != LIB_STATUS_OK) return status;
     for (lib_size index = 0u; index < byte_count; ++index)
-        bytes[index] = x86_rtc_read_register(board->shared_rtc,
-            (lib_u8)(X86_RTC_REG_D + 1u + index));
+        bytes[index] = nxvm_hardware_chips_rtc146818_read_register(board->shared_rtc,
+            (lib_u8)(NXVM_HARDWARE_CHIPS_RTC146818_REG_D + 1u + index));
     return LIB_STATUS_OK;
 }
 
@@ -1142,36 +1142,36 @@ lib_status nxvm_hardware_board_base_restore_cmos(nxvm_hardware_board_base_state 
 
     if (status != LIB_STATUS_OK) return status;
     for (lib_size index = 0u; index < byte_count; ++index)
-        x86_rtc_write_register(board->shared_rtc,
-            (lib_u8)(X86_RTC_REG_D + 1u + index), bytes[index]);
+        nxvm_hardware_chips_rtc146818_write_register(board->shared_rtc,
+            (lib_u8)(NXVM_HARDWARE_CHIPS_RTC146818_REG_D + 1u + index), bytes[index]);
     return LIB_STATUS_OK;
 }
 
 lib_status nxvm_hardware_board_base_capture_rtc(nxvm_hardware_board_base_state *board,
     lib_u8 *bytes, lib_size byte_count)
 {
-    if (board == LIB_NULL || bytes == LIB_NULL || byte_count != X86_RTC_REG_D + 1u)
+    if (board == LIB_NULL || bytes == LIB_NULL || byte_count != NXVM_HARDWARE_CHIPS_RTC146818_REG_D + 1u)
         return LIB_STATUS_INVALID_ARGUMENT;
     if (!board->rtc_cmos_configured || board->shared_rtc == LIB_NULL)
         return LIB_STATUS_INVALID_STATE;
-    for (lib_size index = 0u; index <= X86_RTC_REG_B; ++index)
-        bytes[index] = x86_rtc_read_register(board->shared_rtc, (lib_u8)index);
-    bytes[X86_RTC_REG_C] = 0u;
-    bytes[X86_RTC_REG_D] = x86_rtc_read_register(board->shared_rtc, X86_RTC_REG_D);
+    for (lib_size index = 0u; index <= NXVM_HARDWARE_CHIPS_RTC146818_REG_B; ++index)
+        bytes[index] = nxvm_hardware_chips_rtc146818_read_register(board->shared_rtc, (lib_u8)index);
+    bytes[NXVM_HARDWARE_CHIPS_RTC146818_REG_C] = 0u;
+    bytes[NXVM_HARDWARE_CHIPS_RTC146818_REG_D] = nxvm_hardware_chips_rtc146818_read_register(board->shared_rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_D);
     return LIB_STATUS_OK;
 }
 
 lib_status nxvm_hardware_board_base_restore_rtc(nxvm_hardware_board_base_state *board,
     const lib_u8 *bytes, lib_size byte_count)
 {
-    if (board == LIB_NULL || bytes == LIB_NULL || byte_count != X86_RTC_REG_D + 1u)
+    if (board == LIB_NULL || bytes == LIB_NULL || byte_count != NXVM_HARDWARE_CHIPS_RTC146818_REG_D + 1u)
         return LIB_STATUS_INVALID_ARGUMENT;
     if (!board->rtc_cmos_configured || board->shared_rtc == LIB_NULL)
         return LIB_STATUS_INVALID_STATE;
     /* Set the guest's encoding before writing the encoded calendar. */
-    x86_rtc_write_register(board->shared_rtc, X86_RTC_REG_B, bytes[X86_RTC_REG_B]);
-    for (lib_size index = 0u; index <= X86_RTC_REG_A; ++index)
-        x86_rtc_write_register(board->shared_rtc, (lib_u8)index, bytes[index]);
+    nxvm_hardware_chips_rtc146818_write_register(board->shared_rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B, bytes[NXVM_HARDWARE_CHIPS_RTC146818_REG_B]);
+    for (lib_size index = 0u; index <= NXVM_HARDWARE_CHIPS_RTC146818_REG_A; ++index)
+        nxvm_hardware_chips_rtc146818_write_register(board->shared_rtc, (lib_u8)index, bytes[index]);
     return LIB_STATUS_OK;
 }
 
@@ -1185,7 +1185,7 @@ lib_status nxvm_hardware_board_base_configure_planar_parity(nxvm_hardware_board_
     status = nxvm_hardware_board_at_parity_create(board->core, board->shared_pit, config,
         nxvm_hardware_board_base_at_speaker_output, board, &board->planar_parity);
     if (status != LIB_STATUS_OK) return status;
-    x86_pit_set_output(board->shared_pit, 2u,
+    nxvm_hardware_chips_pit825x_set_output(board->shared_pit, 2u,
         nxvm_hardware_board_base_speaker_timer_output, board);
     nxvm_hardware_board_base_pc_at_refresh_timer_program(board);
     nxvm_hardware_board_base_speaker_set_gate(board, board->speaker_lines);
@@ -1292,7 +1292,7 @@ lib_status nxvm_hardware_board_base_get_speaker_observation(const nxvm_hardware_
         board->profile_binding.context != LIB_NULL || board->planar_parity != LIB_NULL;
     out_observation->timer_gate = (value & 0x01u) != 0u;
     out_observation->data_enabled = (value & 0x02u) != 0u;
-    out_observation->timer_output = x86_pit_get_output(
+    out_observation->timer_output = nxvm_hardware_chips_pit825x_get_output(
         board->shared_pit, 2u);
     out_observation->output = board->speaker_output;
     return LIB_STATUS_OK;

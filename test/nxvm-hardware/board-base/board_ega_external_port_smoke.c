@@ -20,11 +20,11 @@ static lib_u8 nxvm_hardware_test_board_base_ega_read_crtc(x86_core_machine *mach
 
 lib_i32 main(void)
 {
-    const x86_video_ega_sequencer_config sequencer = {
+    const nxvm_hardware_chips_video_ega_sequencer_config sequencer = {
         NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BYTES,
         0x03u, 0x00u, 0x0fu, 0x02u, LIB_TRUE
     };
-    const x86_video_ega_controller_config controllers = {
+    const nxvm_hardware_chips_video_ega_controller_config controllers = {
         { 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x05u, 0x00u, 0xffu },
         { 0x00u, 0x01u, 0x02u, 0x03u, 0x04u, 0x05u, 0x06u, 0x07u,
             0x08u, 0x09u, 0x0au, 0x0bu, 0x0cu, 0x0du, 0x0eu, 0x0fu,
@@ -32,8 +32,8 @@ lib_i32 main(void)
     };
     x86_core_machine *machine;
     nxvm_hardware_board_base_vadp vadp;
-    x86_video_snapshot snapshot;
-    x86_video_snapshot_observation observation;
+    nxvm_hardware_chips_video_snapshot snapshot;
+    nxvm_hardware_chips_video_snapshot_observation observation;
     const lib_u8 chain4_bytes[] = { 0x10u, 0x11u, 0x12u, 0x13u };
     lib_u64 vga_generation;
     lib_i32 failed = 0;
@@ -45,7 +45,7 @@ lib_i32 main(void)
     config.ega_sequencer = sequencer;
     config.ega_controllers = controllers;
     failed |= nxvm_hardware_board_base_vadp_configure(&vadp, &config) != LIB_STATUS_OK;
-    x86_video_reset(vadp.chip);
+    nxvm_hardware_chips_video_reset(vadp.chip);
     failed |= !nxvm_hardware_test_board_base_video_port_is_owned(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_INPUT_STATUS_0, LIB_FALSE) ||
         !nxvm_hardware_test_board_base_video_port_is_owned(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_MASK, LIB_FALSE) ||
         !nxvm_hardware_test_board_base_video_port_is_owned(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_DATA, LIB_TRUE) ||
@@ -111,22 +111,22 @@ lib_i32 main(void)
         sizeof(chain4_bytes)) != LIB_STATUS_OK;
     lib_memory_set(&snapshot, 0, sizeof(snapshot));
     failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
-        snapshot.kind != X86_VIDEO_KIND_VGA_320X200X256 ||
+        snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_320X200X256 ||
         snapshot.pixel_width != 320u || snapshot.pixel_height != 200u ||
         snapshot.pixels[0] != 0x10u || snapshot.pixels[1] != 0x11u ||
         snapshot.pixels[2] != 0x12u || snapshot.pixels[3] != 0x13u;
-    x86_video_observe_snapshot(vadp.chip, LIB_FALSE, 0u, &observation);
+    nxvm_hardware_chips_video_observe_snapshot(vadp.chip, LIB_FALSE, 0u, &observation);
     vga_generation = observation.generation;
-    x86_video_observe_snapshot(vadp.chip, LIB_TRUE, vga_generation, &observation);
+    nxvm_hardware_chips_video_observe_snapshot(vadp.chip, LIB_TRUE, vga_generation, &observation);
     failed |= !observation.generation_reliable || observation.capture_required;
     nxvm_hardware_test_board_base_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_DATA, 0x1fu);
-    x86_video_observe_snapshot(vadp.chip, LIB_TRUE, vga_generation, &observation);
+    nxvm_hardware_chips_video_observe_snapshot(vadp.chip, LIB_TRUE, vga_generation, &observation);
     failed |= !observation.generation_reliable || !observation.capture_required ||
         observation.generation == vga_generation;
 
     nxvm_hardware_test_board_base_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_ATTRIBUTE, 0x00u);
     (void)nxvm_hardware_test_board_base_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_STATUS);
-    x86_video_reset(vadp.chip);
+    nxvm_hardware_chips_video_reset(vadp.chip);
     failed |= nxvm_hardware_test_board_base_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_MASK) != 0xffu ||
         nxvm_hardware_test_board_base_ega_read_crtc(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_MONO_CRTC_INDEX, 0x0eu) !=
         0u;

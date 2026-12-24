@@ -1,26 +1,26 @@
 /* Copyright 2012-2026 Neko. */
-#ifndef X86_DMA8237_DMA_H
-#define X86_DMA8237_DMA_H
+#ifndef NXVM_HARDWARE_CHIPS_DMA8237_DMA_H
+#define NXVM_HARDWARE_CHIPS_DMA8237_DMA_H
 #include "nxvm-hardware/chips/dma8237/dma8237_interface.h"
 
-#define VDMA_CHANNEL_COUNT 4
-#define DMA_BIT_IS_SET(state, flag) (!!((state) & (flag)))
-#define DMA_BIT_SET(destination, source) ((destination) |= (source))
-#define DMA_BIT_CLEAR(destination, source) ((destination) &= ~(source))
-#define DMA_BIT_MAKE(destination, source, enabled) \
-    ((enabled) ? DMA_BIT_SET((destination), (source)) : \
-        DMA_BIT_CLEAR((destination), (source)))
-#define DMA_MASK_U8(value) ((lib_u8)(value))
-#define DMA_MASK_U16(value) ((lib_u16)(value))
+#define NXVM_HARDWARE_CHIPS_DMA8237_CHANNEL_COUNT 4
+#define NXVM_HARDWARE_CHIPS_DMA8237_BIT_IS_SET(state, flag) (!!((state) & (flag)))
+#define NXVM_HARDWARE_CHIPS_DMA8237_BIT_SET(destination, source) ((destination) |= (source))
+#define NXVM_HARDWARE_CHIPS_DMA8237_BIT_CLEAR(destination, source) ((destination) &= ~(source))
+#define NXVM_HARDWARE_CHIPS_DMA8237_BIT_MAKE(destination, source, enabled) \
+    ((enabled) ? NXVM_HARDWARE_CHIPS_DMA8237_BIT_SET((destination), (source)) : \
+        NXVM_HARDWARE_CHIPS_DMA8237_BIT_CLEAR((destination), (source)))
+#define NXVM_HARDWARE_CHIPS_DMA8237_MASK_U8(value) ((lib_u8)(value))
+#define NXVM_HARDWARE_CHIPS_DMA8237_MASK_U16(value) ((lib_u16)(value))
 
     typedef struct
     {
 
-        lib_u16 baseAddr[VDMA_CHANNEL_COUNT];  /* base address */
-        lib_u16 baseCount[VDMA_CHANNEL_COUNT]; /* base word count */
-        lib_u16 currAddr[VDMA_CHANNEL_COUNT];  /* current address */
-        lib_u16 currCount[VDMA_CHANNEL_COUNT]; /* current word count */
-        lib_u8 mode[VDMA_CHANNEL_COUNT];       /* mode register */
+        lib_u16 baseAddr[NXVM_HARDWARE_CHIPS_DMA8237_CHANNEL_COUNT];  /* base address */
+        lib_u16 baseCount[NXVM_HARDWARE_CHIPS_DMA8237_CHANNEL_COUNT]; /* base word count */
+        lib_u16 currAddr[NXVM_HARDWARE_CHIPS_DMA8237_CHANNEL_COUNT];  /* current address */
+        lib_u16 currCount[NXVM_HARDWARE_CHIPS_DMA8237_CHANNEL_COUNT]; /* current word count */
+        lib_u8 mode[NXVM_HARDWARE_CHIPS_DMA8237_CHANNEL_COUNT];       /* mode register */
 
         lib_u8 command; /* command register */
         lib_u8 status;  /* status register */
@@ -39,11 +39,11 @@
 
         /* id of request in service in D5-D4, flag of in service in D0 */
         lib_u8 isr;
-    } x86_dma_data;
+    } nxvm_hardware_chips_dma8237_data;
 
 
-struct x86_dma {
-    x86_dma_data data;
+struct nxvm_hardware_chips_dma8237_device {
+    nxvm_hardware_chips_dma8237_data data;
 };
 
 /*
@@ -59,91 +59,91 @@ struct x86_dma {
  */
 
 /* command register bits */
-#define VDMA_COMMAND_M2M 0x01    /* memory to memory */
-#define VDMA_COMMAND_C0AD 0x02   /* channel 0 address hold */
-#define VDMA_COMMAND_CTRL 0x04   /* controller disable(1) or enable(0) */
-#define VDMA_COMMAND_TM 0x08     /* compressed(1) or normal(0) timing */
-#define VDMA_COMMAND_R 0x10      /* rotating(1) or fixed(0) priority */
-#define VDMA_COMMAND_WS 0x20     /* extended(1) or late(0) write selection */
-#define VDMA_COMMAND_DREQSA 0x40 /* dreq sense active low(1) or high(0) */
-#define VDMA_COMMAND_DACKSA 0x80 /* dack sense active high(1) or low(0) */
+#define NXVM_HARDWARE_CHIPS_DMA8237_COMMAND_M2M 0x01    /* memory to memory */
+#define NXVM_HARDWARE_CHIPS_DMA8237_COMMAND_C0AD 0x02   /* channel 0 address hold */
+#define NXVM_HARDWARE_CHIPS_DMA8237_COMMAND_CTRL 0x04   /* controller disable(1) or enable(0) */
+#define NXVM_HARDWARE_CHIPS_DMA8237_COMMAND_TM 0x08     /* compressed(1) or normal(0) timing */
+#define NXVM_HARDWARE_CHIPS_DMA8237_COMMAND_R 0x10      /* rotating(1) or fixed(0) priority */
+#define NXVM_HARDWARE_CHIPS_DMA8237_COMMAND_WS 0x20     /* extended(1) or late(0) write selection */
+#define NXVM_HARDWARE_CHIPS_DMA8237_COMMAND_DREQSA 0x40 /* dreq sense active low(1) or high(0) */
+#define NXVM_HARDWARE_CHIPS_DMA8237_COMMAND_DACKSA 0x80 /* dack sense active high(1) or low(0) */
 
 /* mode register bits */
-#define VDMA_MODE_CS 0x03   /* channel select */
-#define VDMA_MODE_TT 0x0c   /* transfer type */
-#define VDMA_MODE_AI 0x10   /* anto-initialization */
-#define VDMA_MODE_AIDS 0x20 /* address decrement(1) or increment(0) select */
-#define VDMA_MODE_M 0xc0    /* mode select */
+#define NXVM_HARDWARE_CHIPS_DMA8237_MODE_CS 0x03   /* channel select */
+#define NXVM_HARDWARE_CHIPS_DMA8237_MODE_TT 0x0c   /* transfer type */
+#define NXVM_HARDWARE_CHIPS_DMA8237_MODE_AI 0x10   /* anto-initialization */
+#define NXVM_HARDWARE_CHIPS_DMA8237_MODE_AIDS 0x20 /* address decrement(1) or increment(0) select */
+#define NXVM_HARDWARE_CHIPS_DMA8237_MODE_M 0xc0    /* mode select */
 
 /* request register bits */
-#define VDMA_REQUEST_DRQ(id) (1 << (id))
+#define NXVM_HARDWARE_CHIPS_DMA8237_REQUEST_DRQ(id) (1 << (id))
 
 /* mask register bits */
-#define VDMA_MASK_VALID 0x0f
-#define VDMA_MASK_DRQ(id) (1 << (id))
+#define NXVM_HARDWARE_CHIPS_DMA8237_MASK_VALID 0x0f
+#define NXVM_HARDWARE_CHIPS_DMA8237_MASK_DRQ(id) (1 << (id))
 
 /* request single command bits */
-#define VDMA_REQSC_CS 0x03 /* channel select */
-#define VDMA_REQSC_SR 0x04 /* set(1) or reset(0) request bit */
-#define VDMA_REQSC_VALID 0x07
+#define NXVM_HARDWARE_CHIPS_DMA8237_REQSC_CS 0x03 /* channel select */
+#define NXVM_HARDWARE_CHIPS_DMA8237_REQSC_SR 0x04 /* set(1) or reset(0) request bit */
+#define NXVM_HARDWARE_CHIPS_DMA8237_REQSC_VALID 0x07
 
 /* mask single command bits */
-#define VDMA_MASKSC_CS 0x03 /* channel select */
-#define VDMA_MASKSC_SM 0x04 /* set(1) or clear(0) mask bit */
+#define NXVM_HARDWARE_CHIPS_DMA8237_MASKSC_CS 0x03 /* channel select */
+#define NXVM_HARDWARE_CHIPS_DMA8237_MASKSC_SM 0x04 /* set(1) or clear(0) mask bit */
 
 /* mask all command bits  */
-#define VDMA_MASKAC_VALID 0x0f
+#define NXVM_HARDWARE_CHIPS_DMA8237_MASKAC_VALID 0x0f
 
 /* status register bits */
-#define VDMA_STATUS_TC(id) (1 << (id))
-#define VDMA_STATUS_DRQ(id) (1 << ((id) + 4))
-#define VDMA_STATUS_TCS 0x0f
-#define VDMA_STATUS_DRQS 0xf0
+#define NXVM_HARDWARE_CHIPS_DMA8237_STATUS_TC(id) (1 << (id))
+#define NXVM_HARDWARE_CHIPS_DMA8237_STATUS_DRQ(id) (1 << ((id) + 4))
+#define NXVM_HARDWARE_CHIPS_DMA8237_STATUS_TCS 0x0f
+#define NXVM_HARDWARE_CHIPS_DMA8237_STATUS_DRQS 0xf0
 
 /* in service register bits */
-#define VDMA_ISR_IS 0x01  /* has request in service */
-#define VDMA_ISR_ISR 0x30 /* id of request (channel) in service */
+#define NXVM_HARDWARE_CHIPS_DMA8237_ISR_IS 0x01  /* has request in service */
+#define NXVM_HARDWARE_CHIPS_DMA8237_ISR_ISR 0x30 /* id of request (channel) in service */
 
 /* select mode register channel */
-#define VDMA_GetMODE_CS(cmode) ((cmode) & VDMA_MODE_CS)
+#define NXVM_HARDWARE_CHIPS_DMA8237_GET_MODE_CS(cmode) ((cmode) & NXVM_HARDWARE_CHIPS_DMA8237_MODE_CS)
 /* verify(0) or write(1) or read(2) or illegal(3) */
-#define VDMA_GetMODE_TT(cmode) (((cmode) & VDMA_MODE_TT) >> 2)
+#define NXVM_HARDWARE_CHIPS_DMA8237_GET_MODE_TT(cmode) (((cmode) & NXVM_HARDWARE_CHIPS_DMA8237_MODE_TT) >> 2)
 /* demand(0) or single(1) or block(2) or cascade(3) mode select */
-#define VDMA_GetMODE_M(cmode) (((cmode) & VDMA_MODE_M) >> 6)
+#define NXVM_HARDWARE_CHIPS_DMA8237_GET_MODE_M(cmode) (((cmode) & NXVM_HARDWARE_CHIPS_DMA8237_MODE_M) >> 6)
 
 /* tells if drq id is in request register */
-#define VDMA_GetREQUEST_DRQ(creq, id) (DMA_BIT_IS_SET((creq), VDMA_REQUEST_DRQ(id)))
+#define NXVM_HARDWARE_CHIPS_DMA8237_GET_REQUEST_DRQ(creq, id) (NXVM_HARDWARE_CHIPS_DMA8237_BIT_IS_SET((creq), NXVM_HARDWARE_CHIPS_DMA8237_REQUEST_DRQ(id)))
 
 /* select request register channel */
-#define VDMA_GetREQSC_CS(creqsc) ((creqsc) & VDMA_REQSC_CS)
+#define NXVM_HARDWARE_CHIPS_DMA8237_GET_REQSC_CS(creqsc) ((creqsc) & NXVM_HARDWARE_CHIPS_DMA8237_REQSC_CS)
 
 /* select mask register channel */
-#define VDMA_GetMASKSC_CS(cmasksc) ((cmasksc) & VDMA_MASKSC_CS)
+#define NXVM_HARDWARE_CHIPS_DMA8237_GET_MASKSC_CS(cmasksc) ((cmasksc) & NXVM_HARDWARE_CHIPS_DMA8237_MASKSC_CS)
 
 /* get terminal counter */
-#define VDMA_GetSTATUS_TC(cstatus, id) (DMA_BIT_IS_SET((cstatus), VDMA_STATUS_TC(id)))
+#define NXVM_HARDWARE_CHIPS_DMA8237_GET_STATUS_TC(cstatus, id) (NXVM_HARDWARE_CHIPS_DMA8237_BIT_IS_SET((cstatus), NXVM_HARDWARE_CHIPS_DMA8237_STATUS_TC(id)))
 /* get drq in status register */
-#define VDMA_GetSTATUS_DRQ(cstatus, id) (DMA_BIT_IS_SET((cstatus), VDMA_STATUS_DRQ(id)))
+#define NXVM_HARDWARE_CHIPS_DMA8237_GET_STATUS_DRQ(cstatus, id) (NXVM_HARDWARE_CHIPS_DMA8237_BIT_IS_SET((cstatus), NXVM_HARDWARE_CHIPS_DMA8237_STATUS_DRQ(id)))
 /* get all drqs in status register */
-#define VDMA_GetSTATUS_DRQS(cstatus) (((cstatus) & VDMA_STATUS_DRQS) >> 4)
+#define NXVM_HARDWARE_CHIPS_DMA8237_GET_STATUS_DRQS(cstatus) (((cstatus) & NXVM_HARDWARE_CHIPS_DMA8237_STATUS_DRQS) >> 4)
 
 /* project defined vdma in-service-register bits */
-#define VDMA_GetISR_ISR(cisr) (((cisr) & VDMA_ISR_ISR) >> 4)
-#define VDMA_SetISR(cisr, id) ((cisr) = (VDMA_ISR_IS | ((id) << 4)))
+#define NXVM_HARDWARE_CHIPS_DMA8237_GET_ISR_ISR(cisr) (((cisr) & NXVM_HARDWARE_CHIPS_DMA8237_ISR_ISR) >> 4)
+#define NXVM_HARDWARE_CHIPS_DMA8237_SET_ISR(cisr, id) ((cisr) = (NXVM_HARDWARE_CHIPS_DMA8237_ISR_IS | ((id) << 4)))
 
-#define VDMA_PHASE_IDLE 0u
-#define VDMA_PHASE_S1 1u
-#define VDMA_PHASE_S2 2u
-#define VDMA_PHASE_S3 3u
-#define VDMA_PHASE_S4 4u
-#define VDMA_PHASE_S11 5u
-#define VDMA_PHASE_S12 6u
-#define VDMA_PHASE_S13 7u
-#define VDMA_PHASE_S14 8u
-#define VDMA_PHASE_S21 9u
-#define VDMA_PHASE_S22 10u
-#define VDMA_PHASE_S23 11u
-#define VDMA_PHASE_S24 12u
+#define NXVM_HARDWARE_CHIPS_DMA8237_PHASE_IDLE 0u
+#define NXVM_HARDWARE_CHIPS_DMA8237_PHASE_S1 1u
+#define NXVM_HARDWARE_CHIPS_DMA8237_PHASE_S2 2u
+#define NXVM_HARDWARE_CHIPS_DMA8237_PHASE_S3 3u
+#define NXVM_HARDWARE_CHIPS_DMA8237_PHASE_S4 4u
+#define NXVM_HARDWARE_CHIPS_DMA8237_PHASE_S11 5u
+#define NXVM_HARDWARE_CHIPS_DMA8237_PHASE_S12 6u
+#define NXVM_HARDWARE_CHIPS_DMA8237_PHASE_S13 7u
+#define NXVM_HARDWARE_CHIPS_DMA8237_PHASE_S14 8u
+#define NXVM_HARDWARE_CHIPS_DMA8237_PHASE_S21 9u
+#define NXVM_HARDWARE_CHIPS_DMA8237_PHASE_S22 10u
+#define NXVM_HARDWARE_CHIPS_DMA8237_PHASE_S23 11u
+#define NXVM_HARDWARE_CHIPS_DMA8237_PHASE_S24 12u
 
 
 #endif

@@ -2,49 +2,49 @@
 #include "lib/types/memory_interface.h"
 #include "nxvm-hardware/chips/ps2mouse/ps2mouse_interface.h"
 
-typedef enum mouse_parameter {
-    MOUSE_PARAMETER_NONE,
-    MOUSE_PARAMETER_SAMPLE_RATE,
-    MOUSE_PARAMETER_RESOLUTION
-} mouse_parameter;
+typedef enum nxvm_hardware_chips_ps2mouse_mouse_parameter {
+    NXVM_HARDWARE_CHIPS_PS2MOUSE_MOUSE_PARAMETER_NONE,
+    NXVM_HARDWARE_CHIPS_PS2MOUSE_MOUSE_PARAMETER_SAMPLE_RATE,
+    NXVM_HARDWARE_CHIPS_PS2MOUSE_MOUSE_PARAMETER_RESOLUTION
+} nxvm_hardware_chips_ps2mouse_mouse_parameter;
 
-struct x86_ps2_mouse {
-    mouse_parameter pending_parameter;
+struct nxvm_hardware_chips_ps2mouse_device {
+    nxvm_hardware_chips_ps2mouse_mouse_parameter pending_parameter;
     lib_bool reporting_enabled;
     lib_u8 buttons;
     lib_u8 resolution;
     lib_u8 sample_rate;
 };
 
-lib_status x86_ps2_mouse_create(x86_ps2_mouse **out_mouse)
+lib_status nxvm_hardware_chips_ps2mouse_create(nxvm_hardware_chips_ps2mouse_device **out_mouse)
 {
-    x86_ps2_mouse *mouse;
+    nxvm_hardware_chips_ps2mouse_device *mouse;
 
     if (out_mouse == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_mouse = LIB_NULL;
     mouse = lib_allocate_zero(1u, sizeof(*mouse));
     if (mouse == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    x86_ps2_mouse_reset(mouse);
+    nxvm_hardware_chips_ps2mouse_reset(mouse);
     *out_mouse = mouse;
     return LIB_STATUS_OK;
 }
 
-void x86_ps2_mouse_destroy(x86_ps2_mouse *mouse)
+void nxvm_hardware_chips_ps2mouse_destroy(nxvm_hardware_chips_ps2mouse_device *mouse)
 {
     lib_release(mouse);
 }
 
-void x86_ps2_mouse_reset(x86_ps2_mouse *mouse)
+void nxvm_hardware_chips_ps2mouse_reset(nxvm_hardware_chips_ps2mouse_device *mouse)
 {
     if (mouse == LIB_NULL) return;
     mouse->reporting_enabled = LIB_FALSE;
     mouse->buttons = 0u;
     mouse->resolution = 2u;
     mouse->sample_rate = 100u;
-    mouse->pending_parameter = MOUSE_PARAMETER_NONE;
+    mouse->pending_parameter = NXVM_HARDWARE_CHIPS_PS2MOUSE_MOUSE_PARAMETER_NONE;
 }
 
-static lib_bool mouse_is_sample_rate(lib_u8 value)
+static lib_bool nxvm_hardware_chips_ps2mouse_mouse_is_sample_rate(lib_u8 value)
 {
     switch (value) {
     case 10u: case 20u: case 40u: case 60u: case 80u: case 100u: case 200u:
@@ -54,34 +54,34 @@ static lib_bool mouse_is_sample_rate(lib_u8 value)
     }
 }
 
-lib_status x86_ps2_mouse_write(x86_ps2_mouse *mouse, lib_u8 value,
-    x86_ps2_mouse_reply *out_reply)
+lib_status nxvm_hardware_chips_ps2mouse_write(nxvm_hardware_chips_ps2mouse_device *mouse, lib_u8 value,
+    nxvm_hardware_chips_ps2mouse_reply *out_reply)
 {
     if (mouse == LIB_NULL || out_reply == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    *out_reply = (x86_ps2_mouse_reply){ { 0xfau }, 1u };
-    if (mouse->pending_parameter == MOUSE_PARAMETER_SAMPLE_RATE) {
-        mouse->pending_parameter = MOUSE_PARAMETER_NONE;
-        if (mouse_is_sample_rate(value)) mouse->sample_rate = value;
+    *out_reply = (nxvm_hardware_chips_ps2mouse_reply){ { 0xfau }, 1u };
+    if (mouse->pending_parameter == NXVM_HARDWARE_CHIPS_PS2MOUSE_MOUSE_PARAMETER_SAMPLE_RATE) {
+        mouse->pending_parameter = NXVM_HARDWARE_CHIPS_PS2MOUSE_MOUSE_PARAMETER_NONE;
+        if (nxvm_hardware_chips_ps2mouse_mouse_is_sample_rate(value)) mouse->sample_rate = value;
         else out_reply->bytes[0] = 0xfeu;
         return LIB_STATUS_OK;
     }
-    if (mouse->pending_parameter == MOUSE_PARAMETER_RESOLUTION) {
-        mouse->pending_parameter = MOUSE_PARAMETER_NONE;
+    if (mouse->pending_parameter == NXVM_HARDWARE_CHIPS_PS2MOUSE_MOUSE_PARAMETER_RESOLUTION) {
+        mouse->pending_parameter = NXVM_HARDWARE_CHIPS_PS2MOUSE_MOUSE_PARAMETER_NONE;
         if (value <= 3u) mouse->resolution = value;
         else out_reply->bytes[0] = 0xfeu;
         return LIB_STATUS_OK;
     }
     switch (value) {
     case 0xffu:
-        x86_ps2_mouse_reset(mouse);
+        nxvm_hardware_chips_ps2mouse_reset(mouse);
         out_reply->bytes[1] = 0xaau;
         out_reply->bytes[2] = 0x00u;
         out_reply->count = 3u;
         break;
     case 0xf6u:
-        x86_ps2_mouse_reset(mouse);
+        nxvm_hardware_chips_ps2mouse_reset(mouse);
         break;
     case 0xf5u:
         mouse->reporting_enabled = LIB_FALSE;
@@ -94,10 +94,10 @@ lib_status x86_ps2_mouse_write(x86_ps2_mouse *mouse, lib_u8 value,
         out_reply->count = 2u;
         break;
     case 0xf3u:
-        mouse->pending_parameter = MOUSE_PARAMETER_SAMPLE_RATE;
+        mouse->pending_parameter = NXVM_HARDWARE_CHIPS_PS2MOUSE_MOUSE_PARAMETER_SAMPLE_RATE;
         break;
     case 0xe8u:
-        mouse->pending_parameter = MOUSE_PARAMETER_RESOLUTION;
+        mouse->pending_parameter = NXVM_HARDWARE_CHIPS_PS2MOUSE_MOUSE_PARAMETER_RESOLUTION;
         break;
     case 0xe6u:
         /* The current movement model already uses 1:1 scaling. */
@@ -116,7 +116,7 @@ lib_status x86_ps2_mouse_write(x86_ps2_mouse *mouse, lib_u8 value,
     return LIB_STATUS_OK;
 }
 
-static void mouse_encode_delta(lib_i16 delta, lib_u8 sign_bit,
+static void nxvm_hardware_chips_ps2mouse_mouse_encode_delta(lib_i16 delta, lib_u8 sign_bit,
     lib_u8 overflow_bit, lib_u8 *packet_first, lib_u8 *packet_data)
 {
     if (delta > 255) {
@@ -131,9 +131,9 @@ static void mouse_encode_delta(lib_i16 delta, lib_u8 sign_bit,
     }
 }
 
-lib_status x86_ps2_mouse_report(x86_ps2_mouse *mouse,
+lib_status nxvm_hardware_chips_ps2mouse_report(nxvm_hardware_chips_ps2mouse_device *mouse,
     lib_i16 delta_x, lib_i16 delta_y, lib_u8 buttons,
-    x86_ps2_mouse_receive receive, void *context)
+    nxvm_hardware_chips_ps2mouse_receive receive, void *context)
 {
     lib_u8 packet[3];
     lib_status status;
@@ -147,8 +147,8 @@ lib_status x86_ps2_mouse_report(x86_ps2_mouse *mouse,
         return LIB_STATUS_OK;
     }
     packet[0] = (lib_u8)(0x08u | buttons);
-    mouse_encode_delta(delta_x, 0x10u, 0x40u, &packet[0], &packet[1]);
-    mouse_encode_delta(delta_y, 0x20u, 0x80u, &packet[0], &packet[2]);
+    nxvm_hardware_chips_ps2mouse_mouse_encode_delta(delta_x, 0x10u, 0x40u, &packet[0], &packet[1]);
+    nxvm_hardware_chips_ps2mouse_mouse_encode_delta(delta_y, 0x20u, 0x80u, &packet[0], &packet[2]);
     status = receive(context, packet);
     if (status == LIB_STATUS_OK) mouse->buttons = buttons;
     return status;

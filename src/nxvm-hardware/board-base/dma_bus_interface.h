@@ -50,6 +50,6 @@ void nxvm_hardware_board_base_dma_request_terminate(nxvm_hardware_board_base_dma
     const nxvm_hardware_board_base_dma_request_binding *binding);
 /* Copied live signals; controller 0/1 selects primary/secondary. An absent
  * controller reports disabled/no requests/no active grant (channel 4). */
-x86_dma_signals nxvm_hardware_board_base_dma_get_signals(const nxvm_hardware_board_base_dma_bus *bus,
+nxvm_hardware_chips_dma8237_signals nxvm_hardware_board_base_dma_get_signals(const nxvm_hardware_board_base_dma_bus *bus,
     lib_u8 controller);
 #endif

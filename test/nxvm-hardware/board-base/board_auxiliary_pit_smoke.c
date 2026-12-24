@@ -119,8 +119,8 @@ lib_i32 main(void)
         failed |= nxvm_hardware_test_board_base_pit_port_read(machine, 0x0048u) != 0u ||
             nxvm_hardware_test_board_base_pit_port_read(machine, 0x0048u) != 0u;
         /* Mode 1 loads CE only on the clock following a GATE trigger. */
-        x86_pit_set_gate(board->auxiliary_pit, 0u, LIB_FALSE);
-        x86_pit_set_gate(board->auxiliary_pit, 0u, LIB_TRUE);
+        nxvm_hardware_chips_pit825x_set_gate(board->auxiliary_pit, 0u, LIB_FALSE);
+        nxvm_hardware_chips_pit825x_set_gate(board->auxiliary_pit, 0u, LIB_TRUE);
         nxvm_hardware_board_base_before_internal_advance(board, 4u, 12u);
         nxvm_hardware_test_board_base_pit_port_write(machine, 0x004bu, 0x00u);
         failed |= nxvm_hardware_test_board_base_pit_port_read(machine, 0x0048u) != 0x22u ||
@@ -131,10 +131,10 @@ lib_i32 main(void)
         /* Reset cancels both programmed output transitions. */
         {
             lib_u64 deadline;
-            failed |= x86_pit_get_output(board->shared_pit, 0u) ||
-                x86_pit_get_output(board->auxiliary_pit, 0u) ||
-                x86_pit_ticks_until_output(board->shared_pit, 0u, &deadline) != LIB_STATUS_INVALID_STATE ||
-                x86_pit_ticks_until_output(board->auxiliary_pit, 0u, &deadline) != LIB_STATUS_INVALID_STATE;
+            failed |= nxvm_hardware_chips_pit825x_get_output(board->shared_pit, 0u) ||
+                nxvm_hardware_chips_pit825x_get_output(board->auxiliary_pit, 0u) ||
+                nxvm_hardware_chips_pit825x_ticks_until_output(board->shared_pit, 0u, &deadline) != LIB_STATUS_INVALID_STATE ||
+                nxvm_hardware_chips_pit825x_ticks_until_output(board->auxiliary_pit, 0u, &deadline) != LIB_STATUS_INVALID_STATE;
         }
     }
     x86_core_machine_destroy(machine);

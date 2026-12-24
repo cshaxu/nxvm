@@ -12,16 +12,16 @@ lib_status nxvm_hardware_board_base_io_apic_install(nxvm_hardware_board_base_pic
 void nxvm_hardware_board_base_pic_refresh(nxvm_hardware_board_base_pic_bus *master,
     nxvm_hardware_board_base_pic_bus *slave)
 {
-    x86_pic_request request;
+    nxvm_hardware_chips_pic8259_request request;
     lib_u8 address;
     lib_u8 cascade = 0u;
     if (master == LIB_NULL || slave == LIB_NULL) return;
-    x86_pic_set_inputs(slave->device, slave->levels, 0u, 0u);
-    if (x86_pic_cascade_address(slave->device, &address) &&
-        x86_pic_select(slave->device, &request) == LIB_STATUS_OK) {
+    nxvm_hardware_chips_pic8259_set_inputs(slave->device, slave->levels, 0u, 0u);
+    if (nxvm_hardware_chips_pic8259_cascade_address(slave->device, &address) &&
+        nxvm_hardware_chips_pic8259_select(slave->device, &request) == LIB_STATUS_OK) {
         cascade = (lib_u8)(1u << address);
     }
-    x86_pic_set_inputs(master->device, master->levels, 0u, cascade);
+    nxvm_hardware_chips_pic8259_set_inputs(master->device, master->levels, 0u, cascade);
     slave->refresh_due = LIB_FALSE;
 }
 
@@ -37,7 +37,7 @@ lib_status nxvm_hardware_board_base_pic_read_register(nxvm_hardware_board_base_p
 {
     if (bus == LIB_NULL || out_value == LIB_NULL || selector > 1u)
         return LIB_STATUS_INVALID_ARGUMENT;
-    x86_pic_read_register(bus->device, selector, out_value);
+    nxvm_hardware_chips_pic8259_read_register(bus->device, selector, out_value);
     if (bus == bus->slave) nxvm_hardware_board_base_pic_refresh(bus->master, bus->slave);
     else if (selector == 0u)
         bus->slave->refresh_due = LIB_TRUE; /* A master poll can consume cascade. */
@@ -48,16 +48,16 @@ lib_status nxvm_hardware_board_base_pic_write_register(nxvm_hardware_board_base_
     lib_u8 selector, lib_u8 value)
 {
     if (bus == LIB_NULL || selector > 1u) return LIB_STATUS_INVALID_ARGUMENT;
-    x86_pic_write_register(bus->device, selector, value);
+    nxvm_hardware_chips_pic8259_write_register(bus->device, selector, value);
     nxvm_hardware_board_base_pic_refresh(bus->master, bus->slave);
     return LIB_STATUS_OK;
 }
 
 lib_status nxvm_hardware_board_base_pic_capture_registers(const nxvm_hardware_board_base_pic_bus *bus,
-    x86_pic_register_state *out_state)
+    nxvm_hardware_chips_pic8259_register_state *out_state)
 {
     if (bus == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return x86_pic_capture_registers(bus->device, out_state);
+    return nxvm_hardware_chips_pic8259_capture_registers(bus->device, out_state);
 }
 
 static lib_status nxvm_hardware_board_base_pic_bus_read(void *owner, lib_u16 port_id, lib_u64 tick,
@@ -105,8 +105,8 @@ lib_status nxvm_hardware_board_base_pic_initialize(nxvm_hardware_board_base_pic_
     slave = master + 1;
     master->master = slave->master = master;
     master->slave = slave->slave = slave;
-    status = x86_pic_create(LIB_TRUE, &master->device);
-    if (status == LIB_STATUS_OK) status = x86_pic_create(LIB_FALSE, &slave->device);
+    status = nxvm_hardware_chips_pic8259_create(LIB_TRUE, &master->device);
+    if (status == LIB_STATUS_OK) status = nxvm_hardware_chips_pic8259_create(LIB_FALSE, &slave->device);
     if (status != LIB_STATUS_OK) {
         nxvm_hardware_board_base_pic_finalize(master, slave);
         return status;
@@ -132,8 +132,8 @@ void nxvm_hardware_board_base_pic_reset(nxvm_hardware_board_base_pic_bus *master
 {
     if (master == LIB_NULL || slave == LIB_NULL) return;
     if (master->io) nxvm_hardware_board_base_io_apic_reset(master->io);
-    x86_pic_reset(master->device);
-    x86_pic_reset(slave->device);
+    nxvm_hardware_chips_pic8259_reset(master->device);
+    nxvm_hardware_chips_pic8259_reset(slave->device);
     nxvm_hardware_board_base_pic_refresh(master, slave);
 }
 
@@ -146,11 +146,11 @@ void nxvm_hardware_board_base_pic_finalize(nxvm_hardware_board_base_pic_bus *mas
             lib_release(source);
         }
         lib_release(master->io);
-        x86_pic_destroy(master->device);
+        nxvm_hardware_chips_pic8259_destroy(master->device);
         master->device = LIB_NULL;
     }
     if (slave != LIB_NULL) {
-        x86_pic_destroy(slave->device);
+        nxvm_hardware_chips_pic8259_destroy(slave->device);
         slave->device = LIB_NULL;
     }
     lib_release(master);
@@ -160,16 +160,16 @@ void nxvm_hardware_board_base_pic_set_irq_timing(nxvm_hardware_board_base_pic_bu
     nxvm_hardware_board_base_pic_bus *slave, const nxvm_hardware_board_base_pic_irq_timing *timing)
 {
     if (master == LIB_NULL || slave == LIB_NULL || timing == LIB_NULL) return;
-    x86_pic_set_irq_timing(master->device, timing->unmask_delivery_ticks);
-    x86_pic_set_irq_timing(slave->device, timing->unmask_delivery_ticks + 8u);
+    nxvm_hardware_chips_pic8259_set_irq_timing(master->device, timing->unmask_delivery_ticks);
+    nxvm_hardware_chips_pic8259_set_irq_timing(slave->device, timing->unmask_delivery_ticks + 8u);
 }
 
 void nxvm_hardware_board_base_pic_advance(nxvm_hardware_board_base_pic_bus *master,
     nxvm_hardware_board_base_pic_bus *slave, lib_u64 elapsed_ticks)
 {
     if (master == LIB_NULL || slave == LIB_NULL) return;
-    x86_pic_advance(master->device, elapsed_ticks);
-    if (x86_pic_advance(slave->device, elapsed_ticks))
+    nxvm_hardware_chips_pic8259_advance(master->device, elapsed_ticks);
+    if (nxvm_hardware_chips_pic8259_advance(slave->device, elapsed_ticks))
         slave->refresh_due = LIB_TRUE;
 }
 
@@ -183,8 +183,8 @@ lib_status nxvm_hardware_board_base_pic_ticks_until_event(const nxvm_hardware_bo
     if (master == LIB_NULL || slave == LIB_NULL || out_ticks == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    first_status = x86_pic_ticks_until_event(master->device, &first);
-    second_status = x86_pic_ticks_until_event(slave->device, &second);
+    first_status = nxvm_hardware_chips_pic8259_ticks_until_event(master->device, &first);
+    second_status = nxvm_hardware_chips_pic8259_ticks_until_event(slave->device, &second);
     if (first_status != LIB_STATUS_OK && second_status != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_STATE;
     }
@@ -238,7 +238,7 @@ void nxvm_hardware_board_base_pic_irq_source_assert(nxvm_hardware_board_base_pic
     else if (bus->additional_sources[line] < 254u) ++bus->additional_sources[line];
     if (edge && source->master->io)
         nxvm_hardware_board_base_io_apic_line(source->master->io, source->irq, LIB_TRUE);
-    x86_pic_set_inputs(bus->device, bus->levels, edge, 0u);
+    nxvm_hardware_chips_pic8259_set_inputs(bus->device, bus->levels, edge, 0u);
     nxvm_hardware_board_base_pic_refresh(source->master, source->slave);
 }
 
@@ -268,33 +268,33 @@ void nxvm_hardware_board_base_pic_timer_output(void *owner, lib_u8 asserted)
 lib_u8 nxvm_hardware_board_base_pic_scan_interrupt(nxvm_hardware_board_base_pic_bus *master,
     nxvm_hardware_board_base_pic_bus *slave)
 {
-    x86_pic_request request;
+    nxvm_hardware_chips_pic8259_request request;
     if (master == LIB_NULL || slave == LIB_NULL) return LIB_FALSE;
     if (master->io && nxvm_hardware_board_base_io_apic_isolated(master->io)) return LIB_FALSE;
-    if (x86_pic_select(master->device, &request) != LIB_STATUS_OK) return LIB_FALSE;
+    if (nxvm_hardware_chips_pic8259_select(master->device, &request) != LIB_STATUS_OK) return LIB_FALSE;
     return !request.cascade ||
-        x86_pic_select(slave->device, &request) == LIB_STATUS_OK;
+        nxvm_hardware_chips_pic8259_select(slave->device, &request) == LIB_STATUS_OK;
 }
 
 lib_u8 nxvm_hardware_board_base_pic_peek_interrupt(nxvm_hardware_board_base_pic_bus *master,
     nxvm_hardware_board_base_pic_bus *slave)
 {
-    x86_pic_request request;
+    nxvm_hardware_chips_pic8259_request request;
     if (master == LIB_NULL || slave == LIB_NULL ||
-        x86_pic_select(master->device, &request) != LIB_STATUS_OK) return 0u;
+        nxvm_hardware_chips_pic8259_select(master->device, &request) != LIB_STATUS_OK) return 0u;
     if (request.cascade &&
-        x86_pic_select(slave->device, &request) != LIB_STATUS_OK) return 0u;
+        nxvm_hardware_chips_pic8259_select(slave->device, &request) != LIB_STATUS_OK) return 0u;
     return request.vector;
 }
 
 lib_u8 nxvm_hardware_board_base_pic_get_interrupt(nxvm_hardware_board_base_pic_bus *master,
     nxvm_hardware_board_base_pic_bus *slave)
 {
-    x86_pic_request request;
+    nxvm_hardware_chips_pic8259_request request;
     if (master == LIB_NULL || slave == LIB_NULL) return 0u;
-    request = x86_pic_acknowledge(master->device);
+    request = nxvm_hardware_chips_pic8259_acknowledge(master->device);
     if (request.cascade) {
-        request = x86_pic_acknowledge(slave->device);
+        request = nxvm_hardware_chips_pic8259_acknowledge(slave->device);
         nxvm_hardware_board_base_pic_refresh(master, slave);
     }
     return request.vector;

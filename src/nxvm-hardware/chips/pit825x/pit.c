@@ -5,28 +5,28 @@
 #include "nxvm-hardware/chips/pit825x/pit.h"
 
 /* A programmed binary count spans at most 65536 input ticks. */
-#define X86_PIT_DEADLINE_UNKNOWN LIB_UINT32_MAX
+#define NXVM_HARDWARE_CHIPS_PIT825X_DEADLINE_UNKNOWN LIB_UINT32_MAX
 
-void x86_pit_bind_deadline_marker(x86_pit *pit, lib_u64 *marker)
+void nxvm_hardware_chips_pit825x_bind_deadline_marker(nxvm_hardware_chips_pit825x_device *pit, lib_u64 *marker)
 {
     if (pit != LIB_NULL) pit->deadline_marker = marker;
 }
 
-static void x86_pit_invalidate_deadline(x86_pit *pit)
+static void nxvm_hardware_chips_pit825x_invalidate_deadline(nxvm_hardware_chips_pit825x_device *pit)
 {
-    pit->output_deadline = X86_PIT_DEADLINE_UNKNOWN;
+    pit->output_deadline = NXVM_HARDWARE_CHIPS_PIT825X_DEADLINE_UNKNOWN;
     if (pit->deadline_marker != LIB_NULL)
         *pit->deadline_marker = 0u;
 }
 
-static lib_u8 x86_pit_mode(const x86_pit *pit,
+static lib_u8 nxvm_hardware_chips_pit825x_mode(const nxvm_hardware_chips_pit825x_device *pit,
     lib_u8 id)
 {
-    lib_u8 mode = VPIT_GetCW_M(pit->data.cw[id]);
+    lib_u8 mode = NXVM_HARDWARE_CHIPS_PIT825X_GET_CW_M(pit->data.cw[id]);
     return mode == 6u ? 2u : mode == 7u ? 3u : mode;
 }
 
-static lib_u32 x86_pit_bcd_decode(lib_u16 value)
+static lib_u32 nxvm_hardware_chips_pit825x_bcd_decode(lib_u16 value)
 {
     return (lib_u32)(value & 0x000fu) +
         (lib_u32)((value >> 4) & 0x000fu) * 10u +
@@ -34,7 +34,7 @@ static lib_u32 x86_pit_bcd_decode(lib_u16 value)
         (lib_u32)((value >> 12) & 0x000fu) * 1000u;
 }
 
-static lib_u16 x86_pit_bcd_encode(lib_u32 value)
+static lib_u16 nxvm_hardware_chips_pit825x_bcd_encode(lib_u32 value)
 {
     lib_u16 result = 0u;
     result |= (lib_u16)(value % 10u);
@@ -47,35 +47,35 @@ static lib_u16 x86_pit_bcd_encode(lib_u32 value)
     return result;
 }
 
-static lib_u32 x86_pit_decode_reload(const x86_pit *pit,
+static lib_u32 nxvm_hardware_chips_pit825x_decode_reload(const nxvm_hardware_chips_pit825x_device *pit,
     lib_u8 id)
 {
-    if ((pit->data.cw[id] & VPIT_CW_BCD) != 0u) {
-        lib_u32 result = x86_pit_bcd_decode(pit->data.init[id]);
+    if ((pit->data.cw[id] & NXVM_HARDWARE_CHIPS_PIT825X_CW_BCD) != 0u) {
+        lib_u32 result = nxvm_hardware_chips_pit825x_bcd_decode(pit->data.init[id]);
         return result == 0u ? 10000u : result;
     }
     return pit->data.init[id] == 0u ? 65536u : pit->data.init[id];
 }
 
-static lib_u16 x86_pit_encode_count(const x86_pit *pit,
+static lib_u16 nxvm_hardware_chips_pit825x_encode_count(const nxvm_hardware_chips_pit825x_device *pit,
     lib_u8 id, lib_u32 count)
 {
-    if ((pit->data.cw[id] & VPIT_CW_BCD) != 0u) {
-        return count == 10000u ? 0u : x86_pit_bcd_encode(count);
+    if ((pit->data.cw[id] & NXVM_HARDWARE_CHIPS_PIT825X_CW_BCD) != 0u) {
+        return count == 10000u ? 0u : nxvm_hardware_chips_pit825x_bcd_encode(count);
     }
     return count == 65536u ? 0u : (lib_u16)count;
 }
 
-static void x86_pit_decrement_count(x86_pit *pit, lib_u8 id)
+static void nxvm_hardware_chips_pit825x_decrement_count(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id)
 {
     if (pit->data.remaining[id] == 0u) {
         pit->data.remaining[id] =
-            (pit->data.cw[id] & VPIT_CW_BCD) != 0u ? 10000u : 65536u;
+            (pit->data.cw[id] & NXVM_HARDWARE_CHIPS_PIT825X_CW_BCD) != 0u ? 10000u : 65536u;
     }
     --pit->data.remaining[id];
 }
 
-static void x86_pit_set_output_level(x86_pit *pit,
+static void nxvm_hardware_chips_pit825x_set_output_level(nxvm_hardware_chips_pit825x_device *pit,
     lib_u8 id, lib_bool asserted)
 {
     if (pit->data.flagOutput[id] == asserted) return;
@@ -83,41 +83,41 @@ static void x86_pit_set_output_level(x86_pit *pit,
     if (pit->connect.output[id] == LIB_NULL) return;
     /* A reentrant observation must see the current counters, and its
      * intermediate result must not survive the rest of this advance. */
-    pit->output_deadline = X86_PIT_DEADLINE_UNKNOWN;
+    pit->output_deadline = NXVM_HARDWARE_CHIPS_PIT825X_DEADLINE_UNKNOWN;
     pit->connect.output[id](pit->connect.output_owner[id], asserted);
     /* An observer in the output callback may have cached partial state. */
-    x86_pit_invalidate_deadline(pit);
+    nxvm_hardware_chips_pit825x_invalidate_deadline(pit);
 }
 
-static lib_u32 x86_pit_mode3_high_length(const x86_pit *pit,
+static lib_u32 nxvm_hardware_chips_pit825x_mode3_high_length(const nxvm_hardware_chips_pit825x_device *pit,
     lib_u8 id)
 {
     return (pit->data.reload[id] + 1u) / 2u;
 }
 
-static lib_u32 x86_pit_mode3_low_length(const x86_pit *pit,
+static lib_u32 nxvm_hardware_chips_pit825x_mode3_low_length(const nxvm_hardware_chips_pit825x_device *pit,
     lib_u8 id)
 {
     return pit->data.reload[id] / 2u;
 }
 
-static lib_u32 x86_pit_mode3_count(const x86_pit *pit,
+static lib_u32 nxvm_hardware_chips_pit825x_mode3_count(const nxvm_hardware_chips_pit825x_device *pit,
     lib_u8 id)
 {
     return pit->data.reload[id] -
-        (pit->personality == X86_PIT_PERSONALITY_8254 ?
+        (pit->personality == NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254 ?
             (pit->data.reload[id] & 1u) : 0u);
 }
 
-static void x86_pit_load(x86_pit *pit, lib_u8 id)
+static void nxvm_hardware_chips_pit825x_load(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id)
 {
-    lib_u8 mode = x86_pit_mode(pit, id);
+    lib_u8 mode = nxvm_hardware_chips_pit825x_mode(pit, id);
 
-    pit->data.reload[id] = x86_pit_decode_reload(pit, id);
+    pit->data.reload[id] = nxvm_hardware_chips_pit825x_decode_reload(pit, id);
     pit->data.remaining[id] = mode == 3u ?
-        x86_pit_mode3_count(pit, id) : pit->data.reload[id];
+        nxvm_hardware_chips_pit825x_mode3_count(pit, id) : pit->data.reload[id];
     pit->data.phase[id] = mode == 3u ?
-        x86_pit_mode3_high_length(pit, id) : 0u;
+        nxvm_hardware_chips_pit825x_mode3_high_length(pit, id) : 0u;
     pit->data.flagReady[id] = LIB_TRUE;
     pit->data.flagLoadPending[id] = LIB_FALSE;
     pit->data.flagRestart[id] = LIB_FALSE;
@@ -126,40 +126,40 @@ static void x86_pit_load(x86_pit *pit, lib_u8 id)
 
 }
 
-static t_pit_data_status_rw x86_pit_read_start(const x86_pit *pit,
+static nxvm_hardware_chips_pit825x_data_status_rw nxvm_hardware_chips_pit825x_read_start(const nxvm_hardware_chips_pit825x_device *pit,
     lib_u8 id)
 {
-    return VPIT_GetCW_RW(pit->data.cw[id]) == 0x02 ?
-        VPIT_STATUS_RW_MSB : VPIT_STATUS_RW_LSB;
+    return NXVM_HARDWARE_CHIPS_PIT825X_GET_CW_RW(pit->data.cw[id]) == 0x02 ?
+        NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_MSB : NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_LSB;
 }
 
-static lib_u8 x86_pit_capture_status(const x86_pit *pit,
+static lib_u8 nxvm_hardware_chips_pit825x_capture_status(const nxvm_hardware_chips_pit825x_device *pit,
     lib_u8 id)
 {
     lib_u8 status = pit->data.cw[id] &
-        (VPIT_SB_BCD | VPIT_SB_M | VPIT_SB_RW);
+        (NXVM_HARDWARE_CHIPS_PIT825X_SB_BCD | NXVM_HARDWARE_CHIPS_PIT825X_SB_M | NXVM_HARDWARE_CHIPS_PIT825X_SB_RW);
 
-    if (pit->data.flagOutput[id]) status |= VPIT_SB_OUT;
-    if (!pit->data.flagReady[id]) status |= VPIT_SB_NC;
+    if (pit->data.flagOutput[id]) status |= NXVM_HARDWARE_CHIPS_PIT825X_SB_OUT;
+    if (!pit->data.flagReady[id]) status |= NXVM_HARDWARE_CHIPS_PIT825X_SB_NC;
     return status;
 }
 
-static void x86_pit_latch_count(x86_pit *pit, lib_u8 id)
+static void nxvm_hardware_chips_pit825x_latch_count(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id)
 {
     if (pit->data.flagLatch[id]) return;
-    pit->data.latch[id] = x86_pit_encode_count(pit, id, pit->data.remaining[id]);
+    pit->data.latch[id] = nxvm_hardware_chips_pit825x_encode_count(pit, id, pit->data.remaining[id]);
     pit->data.flagLatch[id] = LIB_TRUE;
-    pit->data.flagRead[id] = x86_pit_read_start(pit, id);
+    pit->data.flagRead[id] = nxvm_hardware_chips_pit825x_read_start(pit, id);
 }
 
-static void x86_pit_latch_status(x86_pit *pit, lib_u8 id)
+static void nxvm_hardware_chips_pit825x_latch_status(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id)
 {
     if (pit->data.flagStatusLatch[id]) return;
-    pit->data.status_latch[id] = x86_pit_capture_status(pit, id);
+    pit->data.status_latch[id] = nxvm_hardware_chips_pit825x_capture_status(pit, id);
     pit->data.flagStatusLatch[id] = LIB_TRUE;
 }
 
-lib_status x86_pit_read_counter(x86_pit *pit, lib_u8 id,
+lib_status nxvm_hardware_chips_pit825x_read_counter(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id,
     lib_u8 *inout_value)
 {
     lib_u16 value;
@@ -173,27 +173,27 @@ lib_status x86_pit_read_counter(x86_pit *pit, lib_u8 id,
     if (pit->data.flagLatch[id]) {
         value = pit->data.latch[id];
     } else {
-        value = x86_pit_encode_count(pit, id, pit->data.remaining[id]);
+        value = nxvm_hardware_chips_pit825x_encode_count(pit, id, pit->data.remaining[id]);
     }
-    switch (VPIT_GetCW_RW(pit->data.cw[id])) {
+    switch (NXVM_HARDWARE_CHIPS_PIT825X_GET_CW_RW(pit->data.cw[id])) {
     case 0x01:
         *inout_value = (lib_u8)(value);
-        pit->data.flagRead[id] = VPIT_STATUS_RW_READY;
+        pit->data.flagRead[id] = NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_READY;
         pit->data.flagLatch[id] = LIB_FALSE;
         break;
     case 0x02:
         *inout_value = (lib_u8)(value >> 8);
-        pit->data.flagRead[id] = VPIT_STATUS_RW_READY;
+        pit->data.flagRead[id] = NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_READY;
         pit->data.flagLatch[id] = LIB_FALSE;
         break;
     case 0x03:
-        if (pit->data.flagRead[id] == VPIT_STATUS_RW_MSB) {
+        if (pit->data.flagRead[id] == NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_MSB) {
             *inout_value = (lib_u8)(value >> 8);
-            pit->data.flagRead[id] = VPIT_STATUS_RW_READY;
+            pit->data.flagRead[id] = NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_READY;
             pit->data.flagLatch[id] = LIB_FALSE;
         } else {
             *inout_value = (lib_u8)(value);
-            pit->data.flagRead[id] = VPIT_STATUS_RW_MSB;
+            pit->data.flagRead[id] = NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_MSB;
         }
         break;
     default:
@@ -203,12 +203,12 @@ lib_status x86_pit_read_counter(x86_pit *pit, lib_u8 id,
     return LIB_STATUS_OK;
 }
 
-static void x86_pit_write_counter(x86_pit *pit, lib_u8 id,
+static void nxvm_hardware_chips_pit825x_write_counter(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id,
     lib_u8 value)
 {
     lib_bool complete = LIB_FALSE;
-    x86_pit_invalidate_deadline(pit);
-    switch (VPIT_GetCW_RW(pit->data.cw[id])) {
+    nxvm_hardware_chips_pit825x_invalidate_deadline(pit);
+    switch (NXVM_HARDWARE_CHIPS_PIT825X_GET_CW_RW(pit->data.cw[id])) {
     case 0x01:
         pit->data.init[id] = (lib_u16)value;
         complete = LIB_TRUE;
@@ -218,18 +218,18 @@ static void x86_pit_write_counter(x86_pit *pit, lib_u8 id,
         complete = LIB_TRUE;
         break;
     case 0x03:
-        if (pit->data.flagWrite[id] == VPIT_STATUS_RW_MSB) {
+        if (pit->data.flagWrite[id] == NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_MSB) {
             pit->data.init[id] = (lib_u16)(value << 8) |
                 (lib_u8)(pit->data.init[id]);
             complete = LIB_TRUE;
         } else {
             pit->data.init[id] = (lib_u16)value;
-            pit->data.flagWrite[id] = VPIT_STATUS_RW_MSB;
-            if (x86_pit_mode(pit, id) == 0u) {
+            pit->data.flagWrite[id] = NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_MSB;
+            if (nxvm_hardware_chips_pit825x_mode(pit, id) == 0u) {
                 pit->data.flagReady[id] = LIB_FALSE;
                 pit->data.flagActive[id] = LIB_FALSE;
                 pit->data.flagPulseLow[id] = LIB_FALSE;
-                x86_pit_set_output_level(pit, id, LIB_FALSE);
+                nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_FALSE);
             }
         }
         break;
@@ -237,165 +237,165 @@ static void x86_pit_write_counter(x86_pit *pit, lib_u8 id,
         return;
     }
     if (complete) {
-        pit->data.flagWrite[id] = VPIT_STATUS_RW_READY;
+        pit->data.flagWrite[id] = NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_READY;
         pit->data.flagReady[id] = LIB_FALSE;
         pit->data.flagLoadPending[id] = LIB_TRUE;
         /* 8254 mode 0 holds OUT high after terminal count only until a new
          * count is written.  The new count restarts the mode with OUT low;
          * this applies equally to an LSB-only count and to the completed
          * second byte of an LSB/MSB count. */
-        if (x86_pit_mode(pit, id) == 0u) {
+        if (nxvm_hardware_chips_pit825x_mode(pit, id) == 0u) {
             pit->data.flagActive[id] = LIB_FALSE;
             pit->data.flagPulseLow[id] = LIB_FALSE;
-            x86_pit_set_output_level(pit, id, LIB_FALSE);
+            nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_FALSE);
         }
     }
 }
 
-static void x86_pit_commit_pending(x86_pit *pit, lib_u8 id)
+static void nxvm_hardware_chips_pit825x_commit_pending(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id)
 {
-    x86_pit_load(pit, id);
+    nxvm_hardware_chips_pit825x_load(pit, id);
 }
 
-static void x86_pit_tick_mode0(x86_pit *pit, lib_u8 id)
+static void nxvm_hardware_chips_pit825x_tick_mode0(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id)
 {
     if (pit->data.flagLoadPending[id]) {
-        x86_pit_commit_pending(pit, id);
+        nxvm_hardware_chips_pit825x_commit_pending(pit, id);
         return;
     }
     if (!pit->data.flagActive[id] || !pit->connect.flagGate[id]) return;
     if (--pit->data.remaining[id] == 0u) {
         pit->data.flagActive[id] = LIB_FALSE;
-        x86_pit_set_output_level(pit, id, LIB_TRUE);
+        nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_TRUE);
     }
 }
 
-static void x86_pit_tick_mode1(x86_pit *pit, lib_u8 id)
+static void nxvm_hardware_chips_pit825x_tick_mode1(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id)
 {
     if (pit->data.flagTrigger[id]) {
         pit->data.flagTrigger[id] = LIB_FALSE;
-        if (pit->data.flagLoadPending[id]) x86_pit_commit_pending(pit, id);
+        if (pit->data.flagLoadPending[id]) nxvm_hardware_chips_pit825x_commit_pending(pit, id);
         else pit->data.remaining[id] = pit->data.reload[id];
         pit->data.flagPulseLow[id] = LIB_FALSE;
         pit->data.flagActive[id] = LIB_TRUE;
-        x86_pit_set_output_level(pit, id, LIB_FALSE);
+        nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_FALSE);
         return;
     }
     if (!pit->data.flagActive[id]) return;
     if (--pit->data.remaining[id] == 0u) {
         pit->data.flagActive[id] = LIB_FALSE;
-        x86_pit_set_output_level(pit, id, LIB_TRUE);
+        nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_TRUE);
     }
 }
 
-static void x86_pit_tick_mode2(x86_pit *pit, lib_u8 id)
+static void nxvm_hardware_chips_pit825x_tick_mode2(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id)
 {
-    lib_u32 terminal = pit->personality == X86_PIT_PERSONALITY_8253 ? 0u : 1u;
+    lib_u32 terminal = pit->personality == NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8253 ? 0u : 1u;
     if (pit->data.flagRestart[id]) {
-        x86_pit_commit_pending(pit, id);
+        nxvm_hardware_chips_pit825x_commit_pending(pit, id);
         return;
     }
     if (pit->data.flagLoadPending[id] && !pit->data.flagActive[id]) {
-        x86_pit_commit_pending(pit, id);
+        nxvm_hardware_chips_pit825x_commit_pending(pit, id);
         return;
     }
     if (!pit->data.flagActive[id] || !pit->connect.flagGate[id]) return;
     if (pit->data.flagPulseLow[id]) {
         pit->data.flagPulseLow[id] = LIB_FALSE;
-        if (pit->data.flagLoadPending[id]) x86_pit_commit_pending(pit, id);
+        if (pit->data.flagLoadPending[id]) nxvm_hardware_chips_pit825x_commit_pending(pit, id);
         else pit->data.remaining[id] = pit->data.reload[id];
         if (terminal == 0u) --pit->data.remaining[id];
-        x86_pit_set_output_level(pit, id, LIB_TRUE);
+        nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_TRUE);
     } else if (pit->data.remaining[id] <= terminal + 1u) {
         pit->data.remaining[id] = terminal;
         pit->data.flagPulseLow[id] = LIB_TRUE;
-        x86_pit_set_output_level(pit, id, LIB_FALSE);
+        nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_FALSE);
     } else {
         --pit->data.remaining[id];
     }
 }
 
-static void x86_pit_mode3_decrement(x86_pit *pit, lib_u8 id, lib_u32 ticks)
+static void nxvm_hardware_chips_pit825x_mode3_decrement(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id, lib_u32 ticks)
 {
     lib_u32 decrement = ticks * 2u;
-    if (pit->personality == X86_PIT_PERSONALITY_8253 &&
+    if (pit->personality == NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8253 &&
         (pit->data.reload[id] & 1u) != 0u &&
         pit->data.phase[id] == (pit->data.flagOutput[id] ?
-            x86_pit_mode3_high_length(pit, id) : x86_pit_mode3_low_length(pit, id)))
+            nxvm_hardware_chips_pit825x_mode3_high_length(pit, id) : nxvm_hardware_chips_pit825x_mode3_low_length(pit, id)))
         decrement = pit->data.flagOutput[id] ? decrement - 1u : decrement + 1u;
     pit->data.remaining[id] = pit->data.remaining[id] > decrement ?
         pit->data.remaining[id] - decrement : 0u;
 }
 
-static void x86_pit_tick_mode3(x86_pit *pit, lib_u8 id)
+static void nxvm_hardware_chips_pit825x_tick_mode3(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id)
 {
     lib_bool was_output;
     if (pit->data.flagRestart[id]) {
-        x86_pit_commit_pending(pit, id);
+        nxvm_hardware_chips_pit825x_commit_pending(pit, id);
         return;
     }
     if (pit->data.flagLoadPending[id] && !pit->data.flagActive[id]) {
-        x86_pit_commit_pending(pit, id);
+        nxvm_hardware_chips_pit825x_commit_pending(pit, id);
         return;
     }
     if (!pit->data.flagActive[id] || !pit->connect.flagGate[id]) return;
-    x86_pit_mode3_decrement(pit, id, 1u);
+    nxvm_hardware_chips_pit825x_mode3_decrement(pit, id, 1u);
     if (--pit->data.phase[id] == 0u) {
         was_output = pit->data.flagOutput[id];
-        if (pit->data.flagLoadPending[id]) x86_pit_commit_pending(pit, id);
-        pit->data.remaining[id] = x86_pit_mode3_count(pit, id);
+        if (pit->data.flagLoadPending[id]) nxvm_hardware_chips_pit825x_commit_pending(pit, id);
+        pit->data.remaining[id] = nxvm_hardware_chips_pit825x_mode3_count(pit, id);
         if (was_output) {
-            pit->data.phase[id] = x86_pit_mode3_low_length(pit, id);
+            pit->data.phase[id] = nxvm_hardware_chips_pit825x_mode3_low_length(pit, id);
             if (pit->data.phase[id] == 0u) {
-                pit->data.phase[id] = x86_pit_mode3_high_length(pit, id);
+                pit->data.phase[id] = nxvm_hardware_chips_pit825x_mode3_high_length(pit, id);
             } else {
-                x86_pit_set_output_level(pit, id, LIB_FALSE);
+                nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_FALSE);
             }
         } else {
-            pit->data.phase[id] = x86_pit_mode3_high_length(pit, id);
-            x86_pit_set_output_level(pit, id, LIB_TRUE);
+            pit->data.phase[id] = nxvm_hardware_chips_pit825x_mode3_high_length(pit, id);
+            nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_TRUE);
         }
     }
 }
 
-static void x86_pit_tick_mode4_or_5(x86_pit *pit,
+static void nxvm_hardware_chips_pit825x_tick_mode4_or_5(nxvm_hardware_chips_pit825x_device *pit,
     lib_u8 id)
 {
-    if (x86_pit_mode(pit, id) == 4u && pit->data.flagLoadPending[id]) {
-        x86_pit_set_output_level(pit, id, LIB_TRUE);
-        x86_pit_commit_pending(pit, id);
+    if (nxvm_hardware_chips_pit825x_mode(pit, id) == 4u && pit->data.flagLoadPending[id]) {
+        nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_TRUE);
+        nxvm_hardware_chips_pit825x_commit_pending(pit, id);
         return;
     }
-    if (x86_pit_mode(pit, id) == 5u && pit->data.flagTrigger[id]) {
+    if (nxvm_hardware_chips_pit825x_mode(pit, id) == 5u && pit->data.flagTrigger[id]) {
         pit->data.flagTrigger[id] = LIB_FALSE;
-        if (pit->data.flagLoadPending[id]) x86_pit_commit_pending(pit, id);
+        if (pit->data.flagLoadPending[id]) nxvm_hardware_chips_pit825x_commit_pending(pit, id);
         else {
             pit->data.remaining[id] = pit->data.reload[id];
             pit->data.flagPulseLow[id] = LIB_FALSE;
         }
         pit->data.flagActive[id] = LIB_TRUE;
-        x86_pit_set_output_level(pit, id, LIB_TRUE);
+        nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_TRUE);
         return;
     }
     if (!pit->data.flagActive[id]) return;
-    if (x86_pit_mode(pit, id) == 4u && !pit->connect.flagGate[id] &&
+    if (nxvm_hardware_chips_pit825x_mode(pit, id) == 4u && !pit->connect.flagGate[id] &&
         !pit->data.flagPulseLow[id]) {
         return;
     }
     if (pit->data.flagPulseLow[id]) {
-        if (pit->connect.flagGate[id] || x86_pit_mode(pit, id) == 5u) {
-            x86_pit_decrement_count(pit, id);
+        if (pit->connect.flagGate[id] || nxvm_hardware_chips_pit825x_mode(pit, id) == 5u) {
+            nxvm_hardware_chips_pit825x_decrement_count(pit, id);
         }
         pit->data.flagPulseLow[id] = LIB_FALSE;
         pit->data.flagActive[id] = LIB_FALSE;
-        x86_pit_set_output_level(pit, id, LIB_TRUE);
+        nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_TRUE);
     } else if (--pit->data.remaining[id] == 0u) {
         pit->data.flagPulseLow[id] = LIB_TRUE;
-        x86_pit_set_output_level(pit, id, LIB_FALSE);
+        nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_FALSE);
     }
 }
 
-static lib_bool x86_pit_free_counting(const x86_pit *pit, lib_u8 id, lib_u8 mode)
+static lib_bool nxvm_hardware_chips_pit825x_free_counting(const nxvm_hardware_chips_pit825x_device *pit, lib_u8 id, lib_u8 mode)
 {
     if (pit->data.flagActive[id] || pit->data.reload[id] == 0u) return LIB_FALSE;
     if (mode == 1u || mode == 5u) return !pit->data.flagTrigger[id];
@@ -403,7 +403,7 @@ static lib_bool x86_pit_free_counting(const x86_pit *pit, lib_u8 id, lib_u8 mode
         pit->connect.flagGate[id];
 }
 
-static lib_bool x86_pit_clocked(const x86_pit *pit, lib_u8 id)
+static lib_bool nxvm_hardware_chips_pit825x_clocked(const nxvm_hardware_chips_pit825x_device *pit, lib_u8 id)
 {
     /* A trigger requires a loaded or pending count. Reset alone makes
      * status ready, but leaves the effective reload at zero. */
@@ -411,50 +411,50 @@ static lib_bool x86_pit_clocked(const x86_pit *pit, lib_u8 id)
         (pit->data.flagReady[id] && pit->data.reload[id] != 0u);
 }
 
-static void x86_pit_tick(x86_pit *pit, lib_u8 id)
+static void nxvm_hardware_chips_pit825x_tick(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id)
 {
-    if (!x86_pit_clocked(pit, id)) return;
-    const lib_u8 mode = x86_pit_mode(pit, id);
+    if (!nxvm_hardware_chips_pit825x_clocked(pit, id)) return;
+    const lib_u8 mode = nxvm_hardware_chips_pit825x_mode(pit, id);
 
     /* Terminal count ends the OUT sequence, not the loaded counter. */
-    if (x86_pit_free_counting(pit, id, mode)) {
-        x86_pit_decrement_count(pit, id);
+    if (nxvm_hardware_chips_pit825x_free_counting(pit, id, mode)) {
+        nxvm_hardware_chips_pit825x_decrement_count(pit, id);
         return;
     }
     switch (mode) {
-    case 0u: x86_pit_tick_mode0(pit, id); break;
-    case 1u: x86_pit_tick_mode1(pit, id); break;
-    case 2u: x86_pit_tick_mode2(pit, id); break;
-    case 3u: x86_pit_tick_mode3(pit, id); break;
+    case 0u: nxvm_hardware_chips_pit825x_tick_mode0(pit, id); break;
+    case 1u: nxvm_hardware_chips_pit825x_tick_mode1(pit, id); break;
+    case 2u: nxvm_hardware_chips_pit825x_tick_mode2(pit, id); break;
+    case 3u: nxvm_hardware_chips_pit825x_tick_mode3(pit, id); break;
     case 4u:
-    case 5u: x86_pit_tick_mode4_or_5(pit, id); break;
+    case 5u: nxvm_hardware_chips_pit825x_tick_mode4_or_5(pit, id); break;
     default: break;
     }
 }
 
-static void x86_pit_write_control(x86_pit *pit, lib_u8 value)
+static void nxvm_hardware_chips_pit825x_write_control(nxvm_hardware_chips_pit825x_device *pit, lib_u8 value)
 {
-    lib_u8 id = VPIT_GetCW_SC(value);
+    lib_u8 id = NXVM_HARDWARE_CHIPS_PIT825X_GET_CW_SC(value);
     lib_u8 selected;
     if (id == 3u) {
-        if (pit->personality != X86_PIT_PERSONALITY_8254) return;
+        if (pit->personality != NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254) return;
         for (selected = 0u; selected < 3u; ++selected) {
-            if ((value & VPIT_RB_CNT(selected)) == 0u) continue;
-            if ((value & VPIT_RB_COUNT) == 0u) {
-                x86_pit_latch_count(pit, selected);
+            if ((value & NXVM_HARDWARE_CHIPS_PIT825X_RB_CNT(selected)) == 0u) continue;
+            if ((value & NXVM_HARDWARE_CHIPS_PIT825X_RB_COUNT) == 0u) {
+                nxvm_hardware_chips_pit825x_latch_count(pit, selected);
             }
-            if ((value & VPIT_RB_STATUS) == 0u) {
-                x86_pit_latch_status(pit, selected);
+            if ((value & NXVM_HARDWARE_CHIPS_PIT825X_RB_STATUS) == 0u) {
+                nxvm_hardware_chips_pit825x_latch_status(pit, selected);
             }
         }
         return;
     }
-    if (VPIT_GetCW_RW(value) == 0u) {
-        x86_pit_latch_count(pit, id);
+    if (NXVM_HARDWARE_CHIPS_PIT825X_GET_CW_RW(value) == 0u) {
+        nxvm_hardware_chips_pit825x_latch_count(pit, id);
         return;
     }
     /* Count latches and read-back leave the waveform and its deadline intact. */
-    x86_pit_invalidate_deadline(pit);
+    nxvm_hardware_chips_pit825x_invalidate_deadline(pit);
     pit->data.flagLatch[id] = LIB_FALSE;
     pit->data.flagStatusLatch[id] = LIB_FALSE;
     pit->data.cw[id] = value;
@@ -467,23 +467,23 @@ static void x86_pit_write_control(x86_pit *pit, lib_u8 value)
     pit->data.remaining[id] = 0u;
     pit->data.reload[id] = 0u;
     pit->data.phase[id] = 0u;
-    pit->data.flagRead[id] = VPIT_GetCW_RW(value) == 2u ?
-        VPIT_STATUS_RW_MSB : VPIT_STATUS_RW_LSB;
+    pit->data.flagRead[id] = NXVM_HARDWARE_CHIPS_PIT825X_GET_CW_RW(value) == 2u ?
+        NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_MSB : NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_LSB;
     pit->data.flagWrite[id] = pit->data.flagRead[id];
-    x86_pit_set_output_level(pit, id,
-        x86_pit_mode(pit, id) != 0u);
+    nxvm_hardware_chips_pit825x_set_output_level(pit, id,
+        nxvm_hardware_chips_pit825x_mode(pit, id) != 0u);
 }
 
-void x86_pit_set_output(x86_pit *pit, lib_u8 id,
-    x86_pit_output_provider provider, void *owner)
+void nxvm_hardware_chips_pit825x_set_output(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id,
+    nxvm_hardware_chips_pit825x_output_provider provider, void *owner)
 {
     if (pit == LIB_NULL || id >= 3u) return;
-    x86_pit_invalidate_deadline(pit);
+    nxvm_hardware_chips_pit825x_invalidate_deadline(pit);
     pit->connect.output[id] = provider;
     pit->connect.output_owner[id] = owner;
 }
 
-void x86_pit_set_gate(x86_pit *pit, lib_u8 id,
+void nxvm_hardware_chips_pit825x_set_gate(nxvm_hardware_chips_pit825x_device *pit, lib_u8 id,
     lib_bool asserted)
 {
     lib_bool was_asserted;
@@ -491,17 +491,17 @@ void x86_pit_set_gate(x86_pit *pit, lib_u8 id,
     if (pit == LIB_NULL || id >= 3u) return;
     was_asserted = pit->connect.flagGate[id];
     if (was_asserted == asserted) return;
-    x86_pit_invalidate_deadline(pit);
+    nxvm_hardware_chips_pit825x_invalidate_deadline(pit);
     pit->connect.flagGate[id] = asserted;
-    mode = x86_pit_mode(pit, id);
+    mode = nxvm_hardware_chips_pit825x_mode(pit, id);
     if (!asserted) {
         if (mode == 2u || mode == 3u) {
             pit->data.flagPulseLow[id] = LIB_FALSE;
-            x86_pit_set_output_level(pit, id, LIB_TRUE);
+            nxvm_hardware_chips_pit825x_set_output_level(pit, id, LIB_TRUE);
         }
         return;
     }
-    if (!x86_pit_clocked(pit, id)) return;
+    if (!nxvm_hardware_chips_pit825x_clocked(pit, id)) return;
     if (mode == 1u || mode == 5u) {
         pit->data.flagTrigger[id] = LIB_TRUE;
     } else if (mode == 2u || mode == 3u) {
@@ -509,12 +509,12 @@ void x86_pit_set_gate(x86_pit *pit, lib_u8 id,
     }
 }
 
-lib_bool x86_pit_get_output(const x86_pit *pit, lib_u8 id)
+lib_bool nxvm_hardware_chips_pit825x_get_output(const nxvm_hardware_chips_pit825x_device *pit, lib_u8 id)
 {
     return pit != LIB_NULL && id < 3u ? pit->data.flagOutput[id] : LIB_FALSE;
 }
 
-lib_status x86_pit_ticks_until_output(const x86_pit *pit,
+lib_status nxvm_hardware_chips_pit825x_ticks_until_output(const nxvm_hardware_chips_pit825x_device *pit,
     lib_u8 id, lib_u64 *out_ticks)
 {
     lib_u8 mode;
@@ -522,7 +522,7 @@ lib_status x86_pit_ticks_until_output(const x86_pit *pit,
     if (pit == LIB_NULL || out_ticks == LIB_NULL || id >= 3u) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    mode = x86_pit_mode(pit, id);
+    mode = nxvm_hardware_chips_pit825x_mode(pit, id);
     if (pit->data.flagRestart[id] || pit->data.flagTrigger[id] ||
         (pit->data.flagLoadPending[id] &&
             (mode == 0u || mode == 4u ||
@@ -543,7 +543,7 @@ lib_status x86_pit_ticks_until_output(const x86_pit *pit,
     case 2u:
         *out_ticks = pit->data.flagPulseLow[id] ||
             pit->data.remaining[id] <= 1u ? 1u : pit->data.remaining[id] -
-                (pit->personality == X86_PIT_PERSONALITY_8253 ? 0u : 1u);
+                (pit->personality == NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8253 ? 0u : 1u);
         break;
     case 3u:
         *out_ticks = pit->data.phase[id];
@@ -558,55 +558,55 @@ lib_status x86_pit_ticks_until_output(const x86_pit *pit,
     return *out_ticks == 0u ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK;
 }
 
-static lib_u32 nearest_output(const x86_pit *pit, lib_u8 skip)
+static lib_u32 nxvm_hardware_chips_pit825x_nearest_output(const nxvm_hardware_chips_pit825x_device *pit, lib_u8 skip)
 {
     lib_u32 nearest = 0u;
     for (lib_u8 id = 0u; id < 3u && nearest != 1u; ++id) {
         lib_u64 ticks;
-        if (id != skip && x86_pit_ticks_until_output(pit, id, &ticks) == LIB_STATUS_OK &&
+        if (id != skip && nxvm_hardware_chips_pit825x_ticks_until_output(pit, id, &ticks) == LIB_STATUS_OK &&
             (nearest == 0u || ticks < nearest)) nearest = (lib_u32)ticks;
     }
     return nearest;
 }
 
-lib_status x86_pit_ticks_until_wake(const x86_pit *pit, lib_u8 polled_counter,
+lib_status nxvm_hardware_chips_pit825x_ticks_until_wake(const nxvm_hardware_chips_pit825x_device *pit, lib_u8 polled_counter,
     lib_u64 *out_cycles)
 {
     if (pit == LIB_NULL || polled_counter >= 3u || out_cycles == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    const lib_u32 ticks = nearest_output(pit,
+    const lib_u32 ticks = nxvm_hardware_chips_pit825x_nearest_output(pit,
         pit->connect.output[polled_counter] == LIB_NULL ? polled_counter : 3u);
     if (!ticks) return LIB_STATUS_INVALID_STATE;
     *out_cycles = ticks;
     return LIB_STATUS_OK;
 }
 
-lib_status x86_pit_ticks_until_next_output(x86_pit *pit, lib_u64 *out_ticks)
+lib_status nxvm_hardware_chips_pit825x_ticks_until_next_output(nxvm_hardware_chips_pit825x_device *pit, lib_u64 *out_ticks)
 {
     if (pit == LIB_NULL || out_ticks == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (pit->output_deadline == X86_PIT_DEADLINE_UNKNOWN) {
-        pit->output_deadline = nearest_output(pit, 3u);
+    if (pit->output_deadline == NXVM_HARDWARE_CHIPS_PIT825X_DEADLINE_UNKNOWN) {
+        pit->output_deadline = nxvm_hardware_chips_pit825x_nearest_output(pit, 3u);
     }
     if (pit->output_deadline == 0u) return LIB_STATUS_INVALID_STATE;
     *out_ticks = pit->output_deadline;
     return LIB_STATUS_OK;
 }
 
-lib_status x86_pit_write_register(x86_pit *pit, lib_u8 selector, lib_u8 value)
+lib_status nxvm_hardware_chips_pit825x_write_register(nxvm_hardware_chips_pit825x_device *pit, lib_u8 selector, lib_u8 value)
 {
     if (pit == LIB_NULL || selector >= 4u) return LIB_STATUS_INVALID_ARGUMENT;
-    if (selector == 3u) x86_pit_write_control(pit, value);
-    else x86_pit_write_counter(pit, selector, value);
+    if (selector == 3u) nxvm_hardware_chips_pit825x_write_control(pit, value);
+    else nxvm_hardware_chips_pit825x_write_counter(pit, selector, value);
     return LIB_STATUS_OK;
 }
 
-lib_status x86_pit_create(x86_pit_personality personality, x86_pit **out_pit)
+lib_status nxvm_hardware_chips_pit825x_create(nxvm_hardware_chips_pit825x_personality personality, nxvm_hardware_chips_pit825x_device **out_pit)
 {
-    x86_pit *pit;
+    nxvm_hardware_chips_pit825x_device *pit;
     if (out_pit == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_pit = LIB_NULL;
-    if (personality != X86_PIT_PERSONALITY_8254 &&
-        personality != X86_PIT_PERSONALITY_8253) return LIB_STATUS_INVALID_ARGUMENT;
+    if (personality != NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254 &&
+        personality != NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8253) return LIB_STATUS_INVALID_ARGUMENT;
     pit = lib_allocate_zero(1u, sizeof(*pit));
     if (pit == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     pit->personality = personality;
@@ -614,11 +614,11 @@ lib_status x86_pit_create(x86_pit_personality personality, x86_pit **out_pit)
     return LIB_STATUS_OK;
 }
 
-void x86_pit_reset(x86_pit *pit)
+void nxvm_hardware_chips_pit825x_reset(nxvm_hardware_chips_pit825x_device *pit)
 {
     lib_uptr id;
     if (pit == LIB_NULL) return;
-    x86_pit_invalidate_deadline(pit);
+    nxvm_hardware_chips_pit825x_invalidate_deadline(pit);
     /*
      * The PIT owns the output level but not its consumer.  Drop every live
      * output before clearing the local latch so a bound PIC source also
@@ -626,38 +626,38 @@ void x86_pit_reset(x86_pit *pit)
      */
     for (id = 0u; id < 3u; ++id) {
         if (pit->data.flagOutput[id] && pit->connect.output[id] != LIB_NULL) {
-            pit->output_deadline = X86_PIT_DEADLINE_UNKNOWN;
+            pit->output_deadline = NXVM_HARDWARE_CHIPS_PIT825X_DEADLINE_UNKNOWN;
             pit->connect.output[id](pit->connect.output_owner[id], LIB_FALSE);
         }
     }
-    x86_pit_invalidate_deadline(pit);
+    nxvm_hardware_chips_pit825x_invalidate_deadline(pit);
     pit->output_deadline = 0u;
     lib_memory_set((void *)&pit->data, 0u, sizeof(pit->data));
     for (id = 0u; id < 3u; ++id) {
         pit->data.flagReady[id] = LIB_TRUE;
-        pit->data.flagRead[id] = VPIT_STATUS_RW_READY;
-        pit->data.flagWrite[id] = VPIT_STATUS_RW_READY;
+        pit->data.flagRead[id] = NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_READY;
+        pit->data.flagWrite[id] = NXVM_HARDWARE_CHIPS_PIT825X_STATUS_RW_READY;
         pit->connect.flagGate[id] = LIB_TRUE;
     }
 }
 
-static void x86_pit_advance_one(x86_pit *pit)
+static void nxvm_hardware_chips_pit825x_advance_one(nxvm_hardware_chips_pit825x_device *pit)
 {
-    for (lib_u8 id = 0u; id < 3u; ++id) x86_pit_tick(pit, id);
+    for (lib_u8 id = 0u; id < 3u; ++id) nxvm_hardware_chips_pit825x_tick(pit, id);
 }
 
 /* Between events no callback can observe an intermediate count. Keep
  * the event tick in advance_one so callback order remains chronological. */
-static lib_u64 x86_pit_advance_quiet(x86_pit *pit, lib_u64 limit)
+static lib_u64 nxvm_hardware_chips_pit825x_advance_quiet(nxvm_hardware_chips_pit825x_device *pit, lib_u64 limit)
 {
     enum { IDLE, COUNT_DOWN, SQUARE_WAVE, FREE_COUNT } motion[3] = { IDLE };
     for (lib_u8 id = 0u; id < 3u; ++id) {
-        if (!x86_pit_clocked(pit, id)) continue;
-        const lib_u8 mode = x86_pit_mode(pit, id);
+        if (!nxvm_hardware_chips_pit825x_clocked(pit, id)) continue;
+        const lib_u8 mode = nxvm_hardware_chips_pit825x_mode(pit, id);
         lib_u64 distance;
-        if (x86_pit_free_counting(pit, id, mode)) {
+        if (nxvm_hardware_chips_pit825x_free_counting(pit, id, mode)) {
             motion[id] = FREE_COUNT;
-        } else if (x86_pit_ticks_until_output(pit, id, &distance) == LIB_STATUS_OK) {
+        } else if (nxvm_hardware_chips_pit825x_ticks_until_output(pit, id, &distance) == LIB_STATUS_OK) {
             if (distance <= limit) limit = distance - 1u;
             if (limit == 0u) return 0u;
             motion[id] = mode == 3u ? SQUARE_WAVE : COUNT_DOWN;
@@ -671,12 +671,12 @@ static lib_u64 x86_pit_advance_quiet(x86_pit *pit, lib_u64 limit)
     for (lib_u8 id = 0u; id < 3u; ++id) {
         if (motion[id] == IDLE) continue;
         if (motion[id] == FREE_COUNT && limit > pit->data.remaining[id]) {
-            const lib_u32 period = (pit->data.cw[id] & VPIT_CW_BCD) != 0u ?
+            const lib_u32 period = (pit->data.cw[id] & NXVM_HARDWARE_CHIPS_PIT825X_CW_BCD) != 0u ?
                 10000u : 65536u;
             const lib_u64 past_zero = limit - pit->data.remaining[id] - 1u;
             pit->data.remaining[id] = period - 1u - (lib_u32)(past_zero % period);
         } else if (motion[id] == SQUARE_WAVE) {
-            x86_pit_mode3_decrement(pit, id, (lib_u32)limit);
+            nxvm_hardware_chips_pit825x_mode3_decrement(pit, id, (lib_u32)limit);
             pit->data.phase[id] -= (lib_u32)limit;
         } else {
             pit->data.remaining[id] -= (lib_u32)limit;
@@ -685,27 +685,27 @@ static lib_u64 x86_pit_advance_quiet(x86_pit *pit, lib_u64 limit)
     return limit;
 }
 
-void x86_pit_advance(x86_pit *pit, lib_u64 elapsed_ticks)
+void nxvm_hardware_chips_pit825x_advance(nxvm_hardware_chips_pit825x_device *pit, lib_u64 elapsed_ticks)
 {
     if (pit == LIB_NULL || elapsed_ticks == 0u) return;
     if (pit->output_deadline != 0u &&
-        pit->output_deadline != X86_PIT_DEADLINE_UNKNOWN) {
+        pit->output_deadline != NXVM_HARDWARE_CHIPS_PIT825X_DEADLINE_UNKNOWN) {
         /* A quiet interval advances all outstanding countdowns equally. */
         pit->output_deadline = elapsed_ticks < pit->output_deadline ?
-            pit->output_deadline - (lib_u32)elapsed_ticks : X86_PIT_DEADLINE_UNKNOWN;
+            pit->output_deadline - (lib_u32)elapsed_ticks : NXVM_HARDWARE_CHIPS_PIT825X_DEADLINE_UNKNOWN;
     }
     while (elapsed_ticks != 0u) {
         if (elapsed_ticks > 3u) {
-            const lib_u64 quiet = x86_pit_advance_quiet(pit, elapsed_ticks);
+            const lib_u64 quiet = nxvm_hardware_chips_pit825x_advance_quiet(pit, elapsed_ticks);
             elapsed_ticks -= quiet;
             if (elapsed_ticks == 0u) break;
         }
-        x86_pit_advance_one(pit);
+        nxvm_hardware_chips_pit825x_advance_one(pit);
         --elapsed_ticks;
     }
 }
 
-void x86_pit_destroy(x86_pit *pit)
+void nxvm_hardware_chips_pit825x_destroy(nxvm_hardware_chips_pit825x_device *pit)
 {
     lib_uptr id;
     if (pit == LIB_NULL) return;

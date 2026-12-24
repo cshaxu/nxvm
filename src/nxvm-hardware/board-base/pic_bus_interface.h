@@ -57,7 +57,7 @@ lib_u8 nxvm_hardware_board_base_pic_get_interrupt(nxvm_hardware_board_base_pic_b
 lib_status nxvm_hardware_board_base_pic_read_register(nxvm_hardware_board_base_pic_bus *bus,
     lib_u8 selector, lib_u8 *out_value);
 lib_status nxvm_hardware_board_base_pic_capture_registers(const nxvm_hardware_board_base_pic_bus *bus,
-    x86_pic_register_state *out_state);
+    nxvm_hardware_chips_pic8259_register_state *out_state);
 lib_status nxvm_hardware_board_base_pic_write_register(nxvm_hardware_board_base_pic_bus *bus,
     lib_u8 selector, lib_u8 value);
 

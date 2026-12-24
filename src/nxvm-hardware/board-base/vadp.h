@@ -45,7 +45,7 @@ typedef struct x86_core_machine x86_core_machine;
 typedef struct nxvm_hardware_board_base_display_config nxvm_hardware_board_base_display_config;
 
 struct nxvm_hardware_board_base_vadp {
-    x86_video *chip;
+    nxvm_hardware_chips_video_device *chip;
     x86_core_machine *machine;
     lib_bool configured;
     lib_bool vga_present;

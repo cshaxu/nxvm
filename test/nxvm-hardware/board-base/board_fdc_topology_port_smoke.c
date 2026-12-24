@@ -104,7 +104,7 @@ int main(void)
         .direction_port = 0x03f7u, .control_port = 0x03f7u,
         .irq = 6u, .dma_channel = 2u, .ready_mask = 0x0fu,
         .dor_readable = LIB_TRUE,
-        .model = X86_FDC_MODEL_SMC_FDC37C665IR,
+        .model = NXVM_HARDWARE_CHIPS_FDC8272_MODEL_SMC_FDC37C665IR,
         .clock_ticks_per_second = 8000000u
     };
     const nxvm_hardware_board_base_fdc_drive_bindings drives = {
@@ -244,8 +244,8 @@ int main(void)
         }
     }
     if (fdc != LIB_NULL) {
-        x86_fdc_observation observation;
-        if (x86_fdc_capture(fdc->chip, &observation) == LIB_STATUS_OK)
+        nxvm_hardware_chips_fdc8272_observation observation;
+        if (nxvm_hardware_chips_fdc8272_capture(fdc->chip, &observation) == LIB_STATUS_OK)
             diagnostic_phase = observation.phase;
     }
     x86_core_machine_destroy(machine);

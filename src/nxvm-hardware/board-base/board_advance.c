@@ -71,8 +71,8 @@ void nxvm_hardware_board_base_before_internal_advance(void *owner,
     auxiliary_ticks = board->auxiliary_pit != LIB_NULL ?
         x86_core_machine_clock_domain_advance(&board->auxiliary_pit_clock,
             source_ticks) : 0u;
-    if (primary_ticks != 0u) x86_pit_advance(board->shared_pit, primary_ticks);
-    if (auxiliary_ticks != 0u) x86_pit_advance(board->auxiliary_pit, auxiliary_ticks);
+    if (primary_ticks != 0u) nxvm_hardware_chips_pit825x_advance(board->shared_pit, primary_ticks);
+    if (auxiliary_ticks != 0u) nxvm_hardware_chips_pit825x_advance(board->auxiliary_pit, auxiliary_ticks);
     board->pit_advanced_through_tick = due_tick;
     if (primary_ticks != 0u) {
         x86_core_machine_trace_record(board->core, NXVM_HARDWARE_BOARD_BASE_TRACE_PIT_ADVANCE,
@@ -130,7 +130,7 @@ void nxvm_hardware_board_base_after_internal_advance(void *owner,
     if (board == LIB_NULL || source_ticks == 0u) return;
     rtc_ticks = x86_core_machine_clock_domain_advance(&board->rtc_clock, source_ticks);
     if (board->rtc_cmos_configured && rtc_ticks != 0u) {
-        x86_rtc_advance(board->shared_rtc, rtc_ticks);
+        nxvm_hardware_chips_rtc146818_advance(board->shared_rtc, rtc_ticks);
     }
     x86_core_machine_trace_record(board->core, NXVM_HARDWARE_BOARD_BASE_TRACE_RTC_ADVANCE,
         0u, (lib_u32)rtc_ticks, 0u);

@@ -79,7 +79,7 @@ typedef struct nxvm_machine_runtime_construction {
     /* Optional RTC register image; distinct from configuration-only CMOS. */
     lib_u8 rtc_seed[NXVM_MACHINE_RUNTIME_RTC_SEED_BYTES];
     lib_bool rtc_seed_present;
-    x86_video_text_glyph_config text_glyphs;
+    nxvm_hardware_chips_video_text_glyph_config text_glyphs;
     /* A non-VADP board supplies its one display snapshot source here.  The
      * Machine binds and freezes it in the existing board display slot. */
     nxvm_hardware_board_base_display_snapshot_provider display_snapshot_provider;

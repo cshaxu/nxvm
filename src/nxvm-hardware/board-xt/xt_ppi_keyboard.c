@@ -37,11 +37,11 @@ void nxvm_hardware_board_xt_ppi_keyboard_destroy(nxvm_hardware_board_xt_ppi_keyb
 #define NXVM_HARDWARE_BOARD_XT_PPI_PORT_C_TIMER_OUTPUT 0x20u
 #define NXVM_HARDWARE_BOARD_XT_PPI_PORT_C_RAM_PARITY 0x80u
 
-static x86_ppi8255_pins nxvm_hardware_board_xt_ppi_port_b(
+static nxvm_hardware_chips_ppi8255_pins nxvm_hardware_board_xt_ppi_port_b(
     const nxvm_hardware_board_xt_ppi_keyboard *keyboard)
 {
-    x86_ppi8255_pins pins = {0u, 0u};
-    if (keyboard != LIB_NULL) x86_ppi8255_output(keyboard->ppi, 1u, &pins);
+    nxvm_hardware_chips_ppi8255_pins pins = {0u, 0u};
+    if (keyboard != LIB_NULL) nxvm_hardware_chips_ppi8255_output(keyboard->ppi, 1u, &pins);
     return pins;
 }
 
@@ -62,7 +62,7 @@ static lib_u8 nxvm_hardware_board_xt_ppi_keyboard_port_c_input(
 static lib_bool nxvm_hardware_board_xt_ppi_keyboard_nmi_pending(
     const nxvm_hardware_board_xt_ppi_keyboard *keyboard)
 {
-    x86_ppi8255_pins pins = nxvm_hardware_board_xt_ppi_port_b(keyboard);
+    nxvm_hardware_chips_ppi8255_pins pins = nxvm_hardware_board_xt_ppi_port_b(keyboard);
     if (pins.output_mask != 0xffu) return LIB_FALSE;
     return (keyboard->io_check_asserted &&
         (pins.latch & NXVM_HARDWARE_BOARD_XT_PPI_PORT_B_DISABLE_IO_CHECK) == 0u) ||
@@ -84,7 +84,7 @@ void nxvm_hardware_board_xt_ppi_keyboard_refresh_nmi(nxvm_hardware_board_xt_ppi_
 static lib_bool nxvm_hardware_board_xt_ppi_keyboard_delivery_enabled(
     const nxvm_hardware_board_xt_ppi_keyboard *keyboard)
 {
-    x86_ppi8255_pins pins = nxvm_hardware_board_xt_ppi_port_b(keyboard);
+    nxvm_hardware_chips_ppi8255_pins pins = nxvm_hardware_board_xt_ppi_port_b(keyboard);
     return pins.output_mask == 0xffu &&
         (pins.latch & (NXVM_HARDWARE_BOARD_XT_PPI_PORT_B_CLOCK_NOT_HELD |
         NXVM_HARDWARE_BOARD_XT_PPI_PORT_B_CLEAR_KEYBOARD)) ==
@@ -94,7 +94,7 @@ static lib_bool nxvm_hardware_board_xt_ppi_keyboard_delivery_enabled(
 static void nxvm_hardware_board_xt_ppi_keyboard_publish_speaker(
     nxvm_hardware_board_xt_ppi_keyboard *keyboard)
 {
-    x86_ppi8255_pins pins;
+    nxvm_hardware_chips_ppi8255_pins pins;
     if (keyboard == LIB_NULL || keyboard->speaker_update == LIB_NULL) return;
     pins = nxvm_hardware_board_xt_ppi_port_b(keyboard);
     pins.latch &= pins.output_mask;
@@ -112,7 +112,7 @@ static void nxvm_hardware_board_xt_ppi_keyboard_deassert_irq(
 
 static void nxvm_hardware_board_xt_ppi_keyboard_publish_lines(nxvm_hardware_board_xt_ppi_keyboard *keyboard)
 {
-    x86_ppi8255_pins pins;
+    nxvm_hardware_chips_ppi8255_pins pins;
     if (keyboard->line_observer == LIB_NULL) return;
     pins = nxvm_hardware_board_xt_ppi_port_b(keyboard);
     pins.latch &= pins.output_mask;
@@ -147,7 +147,7 @@ static lib_status nxvm_hardware_board_xt_ppi_keyboard_read(void *owner,
     }
     if (port == keyboard->config.port_a) input = keyboard->byte_ready ? keyboard->current_byte : 0u;
     else if (port == keyboard->config.port_c) input = nxvm_hardware_board_xt_ppi_keyboard_port_c_input(keyboard);
-    status = x86_ppi8255_read(keyboard->ppi, (lib_u8)(port - keyboard->config.port_a), input, &value);
+    status = nxvm_hardware_chips_ppi8255_read(keyboard->ppi, (lib_u8)(port - keyboard->config.port_a), input, &value);
     if (status == LIB_STATUS_OK) *out_value = value;
     return status;
 }
@@ -162,10 +162,10 @@ static lib_status nxvm_hardware_board_xt_ppi_keyboard_write(void *owner,
     (void)access_bytes;
     if (keyboard == LIB_NULL || port < keyboard->config.port_a ||
         port > keyboard->config.control_port) return LIB_STATUS_INVALID_ARGUMENT;
-    status = x86_ppi8255_write(keyboard->ppi, (lib_u8)(port - keyboard->config.port_a), byte);
+    status = nxvm_hardware_chips_ppi8255_write(keyboard->ppi, (lib_u8)(port - keyboard->config.port_a), byte);
     if (status != LIB_STATUS_OK) return status;
     if (port == keyboard->config.port_b || port == keyboard->config.control_port) {
-        x86_ppi8255_pins pins = nxvm_hardware_board_xt_ppi_port_b(keyboard);
+        nxvm_hardware_chips_ppi8255_pins pins = nxvm_hardware_board_xt_ppi_port_b(keyboard);
         nxvm_hardware_board_xt_ppi_keyboard_publish_speaker(keyboard);
         if (port == keyboard->config.port_b &&
             (pins.latch & pins.output_mask & NXVM_HARDWARE_BOARD_XT_PPI_PORT_B_CLEAR_KEYBOARD) != 0u) {
@@ -198,7 +198,7 @@ lib_status nxvm_hardware_board_xt_ppi_keyboard_initialize(
         !nxvm_hardware_board_xt_ppi_keyboard_config_is_valid(config)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    status = x86_ppi8255_create(&keyboard->ppi);
+    status = nxvm_hardware_chips_ppi8255_create(&keyboard->ppi);
     if (status != LIB_STATUS_OK) return status;
     for (index = 0u; index < 4u; ++index) {
         routes[index] = (x86_core_machine_port_route) {
@@ -208,7 +208,7 @@ lib_status nxvm_hardware_board_xt_ppi_keyboard_initialize(
     }
     status = x86_core_machine_install_port_routes(machine, routes, 4u);
     if (status != LIB_STATUS_OK) {
-        x86_ppi8255_destroy(keyboard->ppi);
+        nxvm_hardware_chips_ppi8255_destroy(keyboard->ppi);
         keyboard->ppi = LIB_NULL;
         return status;
     }
@@ -267,7 +267,7 @@ void nxvm_hardware_board_xt_ppi_keyboard_reset(nxvm_hardware_board_xt_ppi_keyboa
 {
     if (keyboard == LIB_NULL) return;
     nxvm_hardware_board_xt_ppi_keyboard_deassert_irq(keyboard);
-    x86_ppi8255_reset(keyboard->ppi);
+    nxvm_hardware_chips_ppi8255_reset(keyboard->ppi);
     keyboard->current_byte = 0u;
     keyboard->byte_ready = LIB_FALSE;
     keyboard->io_check_asserted = LIB_FALSE;
@@ -283,7 +283,7 @@ void nxvm_hardware_board_xt_ppi_keyboard_finalize(nxvm_hardware_board_xt_ppi_key
     keyboard->line_observer = LIB_NULL;
     keyboard->line_observer_owner = LIB_NULL;
     nxvm_hardware_board_xt_ppi_keyboard_reset(keyboard);
-    x86_ppi8255_destroy(keyboard->ppi);
+    nxvm_hardware_chips_ppi8255_destroy(keyboard->ppi);
     keyboard->ppi = LIB_NULL;
     keyboard->nmi_request = LIB_NULL;
     keyboard->nmi_owner = LIB_NULL;

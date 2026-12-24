@@ -4,7 +4,7 @@
 #include "nxvm-hardware/chips/video/video_values_interface.h"
 
 typedef lib_status (*nxvm_hardware_board_base_display_snapshot_provider)(void *context,
-    x86_video_snapshot *out_snapshot);
+    nxvm_hardware_chips_video_snapshot *out_snapshot);
 
 typedef struct nxvm_hardware_board_base_display_provider_slot nxvm_hardware_board_base_display_provider_slot;
 
@@ -19,6 +19,6 @@ void nxvm_hardware_board_base_display_provider_slot_destroy(
     nxvm_hardware_board_base_display_provider_slot *slot);
 lib_status nxvm_hardware_board_base_display_capture_snapshot_from(
     const nxvm_hardware_board_base_display_provider_slot *slot,
-    x86_video_snapshot *out_snapshot);
+    nxvm_hardware_chips_video_snapshot *out_snapshot);
 
 #endif

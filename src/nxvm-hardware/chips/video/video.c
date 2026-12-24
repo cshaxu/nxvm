@@ -1,79 +1,79 @@
 /* Copyright 2012-2026 Neko. */
 #include "lib/types/memory_interface.h"
 #include "nxvm-hardware/chips/video/video.h"
-#define X86_VIDEO_STATUS_DISPLAY_ENABLE 0x01u
-#define X86_VIDEO_STATUS_LIGHTPEN_TRIGGER 0x02u
-#define X86_VIDEO_STATUS_LIGHTPEN_SWITCH_OPEN 0x04u
-#define X86_VIDEO_STATUS_VERTICAL_RETRACE 0x08u
-#define X86_VIDEO_DEFAULT_ACTIVE_DISPLAY_TICKS 48u
-#define X86_VIDEO_DEFAULT_HORIZONTAL_BLANK_TICKS 8u
-#define X86_VIDEO_DEFAULT_VERTICAL_RETRACE_TICKS 8u
-#define X86_VIDEO_EGA_REFERENCE_DOTS 8u
-#define X86_VIDEO_VGA_PLANAR_HEIGHT 480u
-#define X86_VIDEO_EGA_BLANK_PIXEL 16u
-#define X86_VIDEO_CRTC_HORIZONTAL_TOTAL 0x00u
-#define X86_VIDEO_CRTC_HORIZONTAL_DISPLAYED 0x01u
-#define X86_VIDEO_CRTC_HORIZONTAL_SYNC_POSITION 0x02u
-#define X86_VIDEO_CRTC_SYNC_WIDTH 0x03u
-#define X86_VIDEO_CRTC_VERTICAL_TOTAL 0x04u
-#define X86_VIDEO_EGA_CRTC_VERTICAL_TOTAL 0x06u
-#define X86_VIDEO_EGA_CRTC_START_HORIZONTAL_BLANK 0x02u
-#define X86_VIDEO_EGA_CRTC_END_HORIZONTAL_BLANK 0x03u
-#define X86_VIDEO_CRTC_VERTICAL_TOTAL_ADJUST 0x05u
-#define X86_VIDEO_CRTC_VERTICAL_DISPLAYED 0x06u
-#define X86_VIDEO_CRTC_OVERFLOW 0x07u
-#define X86_VIDEO_CRTC_VERTICAL_SYNC_POSITION 0x07u
-#define X86_VIDEO_CRT_INTERLACE_SKEW 0x08u
-#define X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS 0x09u
-#define X86_VIDEO_CRTC_CURSOR_TOP 0x0au
-#define X86_VIDEO_CRTC_CURSOR_BOTTOM 0x0bu
-#define X86_VIDEO_CRTC_START_HIGH 0x0cu
-#define X86_VIDEO_CRTC_START_LOW 0x0du
-#define X86_VIDEO_CRTC_CURSOR_HIGH 0x0eu
-#define X86_VIDEO_CRTC_CURSOR_LOW 0x0fu
-#define X86_VIDEO_CRTC_OFFSET 0x13u
-#define X86_VIDEO_CRTC_VERTICAL_DISPLAY_END 0x12u
-#define X86_VIDEO_CRTC_VERTICAL_RETRACE_END 0x11u
-#define X86_VIDEO_CRTC_VERTICAL_RETRACE_START 0x10u
-#define X86_VIDEO_CRTC_UNDERLINE_LOCATION 0x14u
-#define X86_VIDEO_CRTC_START_VERTICAL_BLANK 0x15u
-#define X86_VIDEO_CRTC_END_VERTICAL_BLANK 0x16u
-#define X86_VIDEO_CRTC_MODE_CONTROL 0x17u
-#define X86_VIDEO_CRTC_LINE_COMPARE 0x18u
-#define X86_VIDEO_MODE_GRAPHICS 0x02u
-#define X86_VIDEO_MODE_80_COLUMN 0x01u
-#define X86_VIDEO_MODE_VIDEO_ENABLE 0x08u
-#define X86_VIDEO_MODE_HIGH_RES 0x10u
-#define X86_VIDEO_MODE_BLINK 0x20u
-#define X86_VIDEO_COLOR_PALETTE_SELECT 0x20u
-#define X86_VIDEO_GRAPHICS_BYTES_PER_ROW 80u
-#define X86_VIDEO_GRAPHICS_ODD_ROW_OFFSET 0x2000u
+#define NXVM_HARDWARE_CHIPS_VIDEO_STATUS_DISPLAY_ENABLE 0x01u
+#define NXVM_HARDWARE_CHIPS_VIDEO_STATUS_LIGHTPEN_TRIGGER 0x02u
+#define NXVM_HARDWARE_CHIPS_VIDEO_STATUS_LIGHTPEN_SWITCH_OPEN 0x04u
+#define NXVM_HARDWARE_CHIPS_VIDEO_STATUS_VERTICAL_RETRACE 0x08u
+#define NXVM_HARDWARE_CHIPS_VIDEO_DEFAULT_ACTIVE_DISPLAY_TICKS 48u
+#define NXVM_HARDWARE_CHIPS_VIDEO_DEFAULT_HORIZONTAL_BLANK_TICKS 8u
+#define NXVM_HARDWARE_CHIPS_VIDEO_DEFAULT_VERTICAL_RETRACE_TICKS 8u
+#define NXVM_HARDWARE_CHIPS_VIDEO_EGA_REFERENCE_DOTS 8u
+#define NXVM_HARDWARE_CHIPS_VIDEO_VGA_PLANAR_HEIGHT 480u
+#define NXVM_HARDWARE_CHIPS_VIDEO_EGA_BLANK_PIXEL 16u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_TOTAL 0x00u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_DISPLAYED 0x01u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_SYNC_POSITION 0x02u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_SYNC_WIDTH 0x03u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_TOTAL 0x04u
+#define NXVM_HARDWARE_CHIPS_VIDEO_EGA_CRTC_VERTICAL_TOTAL 0x06u
+#define NXVM_HARDWARE_CHIPS_VIDEO_EGA_CRTC_START_HORIZONTAL_BLANK 0x02u
+#define NXVM_HARDWARE_CHIPS_VIDEO_EGA_CRTC_END_HORIZONTAL_BLANK 0x03u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_TOTAL_ADJUST 0x05u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_DISPLAYED 0x06u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OVERFLOW 0x07u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_SYNC_POSITION 0x07u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRT_INTERLACE_SKEW 0x08u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS 0x09u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_TOP 0x0au
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_BOTTOM 0x0bu
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_START_HIGH 0x0cu
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_START_LOW 0x0du
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_HIGH 0x0eu
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_LOW 0x0fu
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OFFSET 0x13u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_DISPLAY_END 0x12u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_RETRACE_END 0x11u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_RETRACE_START 0x10u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_UNDERLINE_LOCATION 0x14u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_START_VERTICAL_BLANK 0x15u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_END_VERTICAL_BLANK 0x16u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MODE_CONTROL 0x17u
+#define NXVM_HARDWARE_CHIPS_VIDEO_CRTC_LINE_COMPARE 0x18u
+#define NXVM_HARDWARE_CHIPS_VIDEO_MODE_GRAPHICS 0x02u
+#define NXVM_HARDWARE_CHIPS_VIDEO_MODE_80_COLUMN 0x01u
+#define NXVM_HARDWARE_CHIPS_VIDEO_MODE_VIDEO_ENABLE 0x08u
+#define NXVM_HARDWARE_CHIPS_VIDEO_MODE_HIGH_RES 0x10u
+#define NXVM_HARDWARE_CHIPS_VIDEO_MODE_BLINK 0x20u
+#define NXVM_HARDWARE_CHIPS_VIDEO_COLOR_PALETTE_SELECT 0x20u
+#define NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_BYTES_PER_ROW 80u
+#define NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_ODD_ROW_OFFSET 0x2000u
 
-_Static_assert(X86_VIDEO_CRTC_CURSOR_TOP <
-        X86_VIDEO_CRTC_REGISTER_COUNT &&
-    X86_VIDEO_CRTC_CURSOR_BOTTOM <
-        X86_VIDEO_CRTC_REGISTER_COUNT &&
-    X86_VIDEO_CRTC_START_HIGH + 1u <
-        X86_VIDEO_CRTC_REGISTER_COUNT &&
-    X86_VIDEO_CRTC_CURSOR_HIGH + 1u <
-        X86_VIDEO_CRTC_REGISTER_COUNT &&
-    X86_VIDEO_CRTC_OFFSET < X86_VIDEO_CRTC_REGISTER_COUNT,
+_Static_assert(NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_TOP <
+        NXVM_HARDWARE_CHIPS_VIDEO_CRTC_REGISTER_COUNT &&
+    NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_BOTTOM <
+        NXVM_HARDWARE_CHIPS_VIDEO_CRTC_REGISTER_COUNT &&
+    NXVM_HARDWARE_CHIPS_VIDEO_CRTC_START_HIGH + 1u <
+        NXVM_HARDWARE_CHIPS_VIDEO_CRTC_REGISTER_COUNT &&
+    NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_HIGH + 1u <
+        NXVM_HARDWARE_CHIPS_VIDEO_CRTC_REGISTER_COUNT &&
+    NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OFFSET < NXVM_HARDWARE_CHIPS_VIDEO_CRTC_REGISTER_COUNT,
     "CRTC constant indices must fit the VADP CRTC register bank");
 
-static lib_i32 x86_video_ega_display_kind(const x86_video *adapter,
-    x86_video_kind *out_kind);
-static lib_u32 x86_video_ega_display_address(const x86_video *adapter,
+static lib_i32 nxvm_hardware_chips_video_ega_display_kind(const nxvm_hardware_chips_video_device *adapter,
+    nxvm_hardware_chips_video_kind *out_kind);
+static lib_u32 nxvm_hardware_chips_video_ega_display_address(const nxvm_hardware_chips_video_device *adapter,
     lib_u16 address, lib_u8 row_scan);
-static lib_u16 x86_video_ega_vertical_displayed(const x86_video *adapter);
-static lib_u16 x86_video_ega_scanout_address(const x86_video *adapter,
+static lib_u16 nxvm_hardware_chips_video_ega_vertical_displayed(const nxvm_hardware_chips_video_device *adapter);
+static lib_u16 nxvm_hardware_chips_video_ega_scanout_address(const nxvm_hardware_chips_video_device *adapter,
     lib_u32 column, lib_u16 y, lib_u8 *out_row_scan);
-static lib_bool x86_video_ega_blank_at(const x86_video *adapter, lib_u32 x, lib_u32 y);
-static lib_bool x86_video_ega_cursor_bounds(const x86_video *adapter, lib_u8 height,
+static lib_bool nxvm_hardware_chips_video_ega_blank_at(const nxvm_hardware_chips_video_device *adapter, lib_u32 x, lib_u32 y);
+static lib_bool nxvm_hardware_chips_video_ega_cursor_bounds(const nxvm_hardware_chips_video_device *adapter, lib_u8 height,
     lib_u8 *top, lib_u8 *bottom);
-static lib_status x86_video_capture_text_pixels(x86_video *adapter,
-    x86_video_snapshot *snapshot);
+static lib_status nxvm_hardware_chips_video_capture_text_pixels(nxvm_hardware_chips_video_device *adapter,
+    nxvm_hardware_chips_video_snapshot *snapshot);
 
-lib_bool x86_video_memory_range_contains(lib_u32 base, lib_u32 capacity,
+lib_bool nxvm_hardware_chips_video_memory_range_contains(lib_u32 base, lib_u32 capacity,
     lib_u32 physical, lib_size bytes)
 {
     lib_u32 offset;
@@ -83,21 +83,21 @@ lib_bool x86_video_memory_range_contains(lib_u32 base, lib_u32 capacity,
     return offset <= capacity && bytes <= capacity - offset;
 }
 
-static lib_i32 x86_video_is_graphics_mode(const x86_video *adapter)
+static lib_i32 nxvm_hardware_chips_video_is_graphics_mode(const nxvm_hardware_chips_video_device *adapter)
 {
     return adapter != LIB_NULL &&
-        (adapter->data.mode_control & (X86_VIDEO_MODE_GRAPHICS |
-            X86_VIDEO_MODE_HIGH_RES)) == X86_VIDEO_MODE_GRAPHICS;
+        (adapter->data.mode_control & (NXVM_HARDWARE_CHIPS_VIDEO_MODE_GRAPHICS |
+            NXVM_HARDWARE_CHIPS_VIDEO_MODE_HIGH_RES)) == NXVM_HARDWARE_CHIPS_VIDEO_MODE_GRAPHICS;
 }
 
-static lib_i32 x86_video_is_high_res_graphics_mode(const x86_video *adapter)
+static lib_i32 nxvm_hardware_chips_video_is_high_res_graphics_mode(const nxvm_hardware_chips_video_device *adapter)
 {
     return adapter != LIB_NULL && (adapter->data.mode_control &
-        (X86_VIDEO_MODE_GRAPHICS | X86_VIDEO_MODE_HIGH_RES)) ==
-        (X86_VIDEO_MODE_GRAPHICS | X86_VIDEO_MODE_HIGH_RES);
+        (NXVM_HARDWARE_CHIPS_VIDEO_MODE_GRAPHICS | NXVM_HARDWARE_CHIPS_VIDEO_MODE_HIGH_RES)) ==
+        (NXVM_HARDWARE_CHIPS_VIDEO_MODE_GRAPHICS | NXVM_HARDWARE_CHIPS_VIDEO_MODE_HIGH_RES);
 }
 
-static lib_u32 x86_video_rgbi_color(lib_u8 index)
+static lib_u32 nxvm_hardware_chips_video_rgbi_color(lib_u8 index)
 {
     static const lib_u32 colors[16] = {
         0x000000u, 0x0000aau, 0x00aa00u, 0x00aaaau,
@@ -112,7 +112,7 @@ static lib_u32 x86_video_rgbi_color(lib_u8 index)
 /* EGA's six digital palette bits are r g b R G B,
  * from bit 5 through bit 0. Snapshot RGB expands each primary/secondary
  * pair to the project 0x00..0xff capture range; it is not a monitor model. */
-static lib_u32 x86_video_ega_digital_color(lib_u8 value)
+static lib_u32 nxvm_hardware_chips_video_ega_digital_color(lib_u8 value)
 {
     lib_u8 red = (lib_u8)(((value >> 2u) & 1u) * 2u +
         ((value >> 5u) & 1u));
@@ -126,17 +126,17 @@ static lib_u32 x86_video_ega_digital_color(lib_u8 value)
         (lib_u32)blue * 0x55u;
 }
 
-static lib_u32 x86_video_ega_palette_color(const x86_video *adapter,
+static lib_u32 nxvm_hardware_chips_video_ega_palette_color(const nxvm_hardware_chips_video_device *adapter,
     lib_u8 value)
 {
     return adapter != LIB_NULL && adapter->data.vga_configured ?
-        x86_video_rgbi_color(value & 0x0fu) : x86_video_ega_digital_color(value & 0x3fu);
+        nxvm_hardware_chips_video_rgbi_color(value & 0x0fu) : nxvm_hardware_chips_video_ega_digital_color(value & 0x3fu);
 }
 
-static lib_i32 x86_video_ega_output_active(const x86_video *adapter);
-static lib_u8 x86_video_ega_diagnostic(const x86_video *adapter);
+static lib_i32 nxvm_hardware_chips_video_ega_output_active(const nxvm_hardware_chips_video_device *adapter);
+static lib_u8 nxvm_hardware_chips_video_ega_diagnostic(const nxvm_hardware_chips_video_device *adapter);
 
-static void x86_video_graphics_palette(const x86_video *adapter,
+static void nxvm_hardware_chips_video_graphics_palette(const nxvm_hardware_chips_video_device *adapter,
     lib_u32 palette[4])
 {
     lib_i32 alternate;
@@ -144,19 +144,19 @@ static void x86_video_graphics_palette(const x86_video *adapter,
 
     if (adapter == LIB_NULL || palette == LIB_NULL) return;
     alternate = (adapter->data.color_select &
-        X86_VIDEO_COLOR_PALETTE_SELECT) != 0u;
+        NXVM_HARDWARE_CHIPS_VIDEO_COLOR_PALETTE_SELECT) != 0u;
     intensified = (adapter->data.color_select & 0x10u) != 0u;
-    palette[0] = x86_video_rgbi_color(adapter->data.color_select);
-    palette[1] = x86_video_rgbi_color((alternate ? 3u : 2u) |
+    palette[0] = nxvm_hardware_chips_video_rgbi_color(adapter->data.color_select);
+    palette[1] = nxvm_hardware_chips_video_rgbi_color((alternate ? 3u : 2u) |
         (intensified ? 8u : 0u));
-    palette[2] = x86_video_rgbi_color((alternate ? 5u : 4u) |
+    palette[2] = nxvm_hardware_chips_video_rgbi_color((alternate ? 5u : 4u) |
         (intensified ? 8u : 0u));
-    palette[3] = x86_video_rgbi_color((alternate ? 7u : 6u) |
+    palette[3] = nxvm_hardware_chips_video_rgbi_color((alternate ? 7u : 6u) |
         (intensified ? 8u : 0u));
     if ((adapter->data.ega_controller_configured &&
-        !x86_video_ega_output_active(adapter)) ||
+        !nxvm_hardware_chips_video_ega_output_active(adapter)) ||
         (!adapter->data.ega_controller_configured &&
-        (adapter->data.mode_control & X86_VIDEO_MODE_VIDEO_ENABLE) == 0u)) {
+        (adapter->data.mode_control & NXVM_HARDWARE_CHIPS_VIDEO_MODE_VIDEO_ENABLE) == 0u)) {
         palette[0] = 0u;
         palette[1] = 0u;
         palette[2] = 0u;
@@ -164,26 +164,26 @@ static void x86_video_graphics_palette(const x86_video *adapter,
     }
 }
 
-static void x86_video_high_res_palette(const x86_video *adapter,
-    lib_u32 palette[X86_VIDEO_PALETTE_ENTRIES])
+static void nxvm_hardware_chips_video_high_res_palette(const nxvm_hardware_chips_video_device *adapter,
+    lib_u32 palette[NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES])
 {
     if (adapter == LIB_NULL || palette == LIB_NULL) return;
     palette[0] = 0u;
-    palette[1] = (adapter->data.mode_control & X86_VIDEO_MODE_VIDEO_ENABLE) != 0u ?
-        x86_video_rgbi_color(adapter->data.color_select & 0x0fu) : 0u;
+    palette[1] = (adapter->data.mode_control & NXVM_HARDWARE_CHIPS_VIDEO_MODE_VIDEO_ENABLE) != 0u ?
+        nxvm_hardware_chips_video_rgbi_color(adapter->data.color_select & 0x0fu) : 0u;
 }
 
-static lib_bool x86_video_active_ega_aperture(const x86_video *adapter,
+static lib_bool nxvm_hardware_chips_video_active_ega_aperture(const nxvm_hardware_chips_video_device *adapter,
     lib_u32 *out_base, lib_u32 *out_bytes);
 
-static lib_i32 x86_video_ega_output_active(const x86_video *adapter)
+static lib_i32 nxvm_hardware_chips_video_ega_output_active(const nxvm_hardware_chips_video_device *adapter)
 {
     return adapter != LIB_NULL && adapter->data.ega_planar_enabled &&
         adapter->data.ega_planar_vram != LIB_NULL &&
         adapter->data.ega_sequencer_configured &&
         (adapter->data.sequencer[0] & 0x03u) == 0x03u &&
         adapter->data.ega_controller_configured &&
-        (adapter->data.crtc[X86_VIDEO_CRTC_MODE_CONTROL] & 0x10u) == 0u &&
+        (adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MODE_CONTROL] & 0x10u) == 0u &&
         (adapter->data.graphics[5] & 0x04u) == 0u &&
         adapter->data.attribute_display_enabled;
 }
@@ -193,7 +193,7 @@ static lib_i32 x86_video_ega_output_active(const x86_video *adapter)
  * output is disabled.  Letting that access fall through to ordinary RAM
  * creates a second owner for video state and corrupts board aliases which
  * legitimately reuse the conventional video-hole backing. */
-static lib_i32 x86_video_ega_aperture_mapped(const x86_video *adapter)
+static lib_i32 nxvm_hardware_chips_video_ega_aperture_mapped(const nxvm_hardware_chips_video_device *adapter)
 {
     return adapter != LIB_NULL && adapter->data.ega_planar_enabled &&
         adapter->data.ega_planar_vram != LIB_NULL && adapter->data.ega_sequencer_configured &&
@@ -201,60 +201,60 @@ static lib_i32 x86_video_ega_aperture_mapped(const x86_video *adapter)
         adapter->data.ega_controller_configured;
 }
 
-static lib_bool x86_video_ega_cpu_memory_disabled(const x86_video *adapter)
+static lib_bool nxvm_hardware_chips_video_ega_cpu_memory_disabled(const nxvm_hardware_chips_video_device *adapter)
 {
     return adapter->data.ega_controller_configured && !adapter->data.vga_configured &&
         (adapter->data.ega_miscellaneous_output & 0x02u) == 0u;
 }
 
-static lib_i32 x86_video_ega_cpu_aperture_active(const x86_video *adapter)
+static lib_i32 nxvm_hardware_chips_video_ega_cpu_aperture_active(const nxvm_hardware_chips_video_device *adapter)
 {
-    return x86_video_ega_aperture_mapped(adapter) &&
+    return nxvm_hardware_chips_video_ega_aperture_mapped(adapter) &&
         (adapter->data.graphics[5] & 0x04u) == 0u &&
-        !x86_video_ega_cpu_memory_disabled(adapter);
+        !nxvm_hardware_chips_video_ega_cpu_memory_disabled(adapter);
 }
 
-static lib_i32 x86_video_ega_planar_active(const x86_video *adapter)
+static lib_i32 nxvm_hardware_chips_video_ega_planar_active(const nxvm_hardware_chips_video_device *adapter)
 {
-    return x86_video_ega_output_active(adapter) &&
+    return nxvm_hardware_chips_video_ega_output_active(adapter) &&
         (adapter->data.graphics[6] & 0x01u) != 0u;
 }
 
-static lib_bool x86_video_ega_text_storage_owned(const x86_video *adapter)
+static lib_bool nxvm_hardware_chips_video_ega_text_storage_owned(const nxvm_hardware_chips_video_device *adapter)
 {
     return adapter->data.ega_controller_configured && !adapter->data.vga_configured &&
         adapter->data.ega_planar_enabled && adapter->data.ega_planar_vram != LIB_NULL &&
-        (adapter->data.graphics[6] & 1u) == 0u && !x86_video_is_graphics_mode(adapter);
+        (adapter->data.graphics[6] & 1u) == 0u && !nxvm_hardware_chips_video_is_graphics_mode(adapter);
 }
 
-static lib_i32 x86_video_vga_chain4_active(const x86_video *adapter)
+static lib_i32 nxvm_hardware_chips_video_vga_chain4_active(const nxvm_hardware_chips_video_device *adapter)
 {
-    return x86_video_ega_cpu_aperture_active(adapter) &&
+    return nxvm_hardware_chips_video_ega_cpu_aperture_active(adapter) &&
         adapter->data.vga_configured && (adapter->data.sequencer[4] & 0x08u) != 0u;
 }
 
-static lib_i32 x86_video_vga_mode13_active(const x86_video *adapter)
+static lib_i32 nxvm_hardware_chips_video_vga_mode13_active(const nxvm_hardware_chips_video_device *adapter)
 {
-    return x86_video_vga_chain4_active(adapter) &&
+    return nxvm_hardware_chips_video_vga_chain4_active(adapter) &&
         (adapter->data.graphics[5] & 0x40u) != 0u;
 }
 
-static lib_i32 x86_video_ega_planar_display_active(const x86_video *adapter)
+static lib_i32 nxvm_hardware_chips_video_ega_planar_display_active(const nxvm_hardware_chips_video_device *adapter)
 {
-    x86_video_kind kind;
+    nxvm_hardware_chips_video_kind kind;
 
-    return x86_video_ega_planar_active(adapter) &&
-        x86_video_ega_display_kind(adapter, &kind);
+    return nxvm_hardware_chips_video_ega_planar_active(adapter) &&
+        nxvm_hardware_chips_video_ega_display_kind(adapter, &kind);
 }
 
-static lib_u8 x86_video_rotate_right(lib_u8 value, lib_u8 count)
+static lib_u8 nxvm_hardware_chips_video_rotate_right(lib_u8 value, lib_u8 count)
 {
     count &= 7u;
     return count == 0u ? value : (lib_u8)((value >> count) |
         (value << (8u - count)));
 }
 
-static lib_u8 x86_video_logical_operation(lib_u8 operation,
+static lib_u8 nxvm_hardware_chips_video_logical_operation(lib_u8 operation,
     lib_u8 source, lib_u8 latch)
 {
     switch (operation & 0x03u) {
@@ -265,14 +265,14 @@ static lib_u8 x86_video_logical_operation(lib_u8 operation,
     }
 }
 
-static lib_u8 x86_video_ega_color_compare(
-    const x86_video *adapter, const lib_u8 *latches)
+static lib_u8 nxvm_hardware_chips_video_ega_color_compare(
+    const nxvm_hardware_chips_video_device *adapter, const lib_u8 *latches)
 {
     lib_u8 value = 0xffu;
     lib_u8 plane;
 
     if (adapter == LIB_NULL) return 0u;
-    for (plane = 0u; plane < X86_VIDEO_EGA_PLANES; ++plane) {
+    for (plane = 0u; plane < NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANES; ++plane) {
         /* VGA selects participating planes. Preserve the legacy EGA
          * ignore mask used by the existing boards. */
         const lib_bool selected = (adapter->data.graphics[7] & (1u << plane)) != 0u;
@@ -283,7 +283,7 @@ static lib_u8 x86_video_ega_color_compare(
     return value;
 }
 
-static lib_u8 x86_video_ega_write_source(const x86_video *adapter,
+static lib_u8 nxvm_hardware_chips_video_ega_write_source(const nxvm_hardware_chips_video_device *adapter,
     lib_u8 mode, lib_u8 input, lib_u8 plane)
 {
     if (mode == 2u) return (input & (1u << plane)) != 0u ? 0xffu : 0u;
@@ -292,14 +292,14 @@ static lib_u8 x86_video_ega_write_source(const x86_video *adapter,
         input;
 }
 
-static lib_u32 x86_video_ega_planar_offset(const x86_video *adapter,
+static lib_u32 nxvm_hardware_chips_video_ega_planar_offset(const nxvm_hardware_chips_video_device *adapter,
     lib_u32 physical)
 {
     lib_u32 aperture_base;
     lib_u32 aperture_bytes;
     lib_u32 offset;
 
-    if (!x86_video_active_ega_aperture(adapter, &aperture_base,
+    if (!nxvm_hardware_chips_video_active_ega_aperture(adapter, &aperture_base,
         &aperture_bytes)) return 0u;
     offset = physical - aperture_base;
     if (aperture_bytes == 0x00020000u) offset &= 0x0000ffffu;
@@ -316,325 +316,325 @@ static lib_u32 x86_video_ega_planar_offset(const x86_video *adapter,
     return offset;
 }
 
-static lib_i32 x86_video_ega_cpu_aperture_contains(const x86_video *adapter,
+static lib_i32 nxvm_hardware_chips_video_ega_cpu_aperture_contains(const nxvm_hardware_chips_video_device *adapter,
     lib_u32 physical, lib_size bytes)
 {
-    return x86_video_ega_cpu_aperture_active(adapter) &&
-        x86_video_ega_aperture_contains(adapter, physical, bytes);
+    return nxvm_hardware_chips_video_ega_cpu_aperture_active(adapter) &&
+        nxvm_hardware_chips_video_ega_aperture_contains(adapter, physical, bytes);
 }
 
-static lib_status x86_video_ega_planar_read(x86_video *adapter,
+static lib_status nxvm_hardware_chips_video_ega_planar_read(nxvm_hardware_chips_video_device *adapter,
     lib_u32 physical, lib_u8 *destination,
     lib_size bytes, lib_bool observe_only)
 {
     lib_size index;
 
     if (adapter == LIB_NULL || destination == LIB_NULL ||
-        !x86_video_ega_aperture_mapped(adapter)) {
+        !nxvm_hardware_chips_video_ega_aperture_mapped(adapter)) {
         return LIB_STATUS_UNSUPPORTED;
     }
-    if (!x86_video_ega_cpu_aperture_contains(adapter, physical, bytes)) {
+    if (!nxvm_hardware_chips_video_ega_cpu_aperture_contains(adapter, physical, bytes)) {
         return LIB_STATUS_UNSUPPORTED;
     }
-    const lib_bool chained = x86_video_vga_chain4_active(adapter);
+    const lib_bool chained = nxvm_hardware_chips_video_vga_chain4_active(adapter);
     for (index = 0u; index < bytes; ++index) {
         lib_u32 address = physical + (lib_u32)index;
-        lib_u32 offset = x86_video_ega_planar_offset(adapter, address) >> (chained ? 2u : 0u);
+        lib_u32 offset = nxvm_hardware_chips_video_ega_planar_offset(adapter, address) >> (chained ? 2u : 0u);
         lib_u8 plane;
-        lib_u8 latches[X86_VIDEO_EGA_PLANES];
+        lib_u8 latches[NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANES];
 
-        for (plane = 0u; plane < X86_VIDEO_EGA_PLANES; ++plane) {
+        for (plane = 0u; plane < NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANES; ++plane) {
             latches[plane] = adapter->data.ega_planar_vram
-                [(lib_size)plane * X86_VIDEO_EGA_PLANE_BYTES + offset];
+                [(lib_size)plane * NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES + offset];
         }
         if (!observe_only)
             lib_memory_copy(adapter->data.ega_latches, latches, sizeof(latches));
         if ((adapter->data.graphics[5] & 0x08u) != 0u) {
-            destination[index] = x86_video_ega_color_compare(adapter, latches);
+            destination[index] = nxvm_hardware_chips_video_ega_color_compare(adapter, latches);
         } else {
             lib_u8 map = adapter->data.graphics[4];
 
             if (chained) map = (lib_u8)(address & 3u);
-            else if (!adapter->data.vga_configured && map < X86_VIDEO_EGA_PLANES &&
+            else if (!adapter->data.vga_configured && map < NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANES &&
                 (adapter->data.graphics[5] & 0x10u) != 0u)
                 map = (lib_u8)((map & 2u) | (address & 1u));
 
-            destination[index] = map < X86_VIDEO_EGA_PLANES ?
+            destination[index] = map < NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANES ?
                 latches[map] : 0u;
         }
     }
     return LIB_STATUS_OK;
 }
 
-static lib_status x86_video_ega_planar_write(x86_video *adapter,
+static lib_status nxvm_hardware_chips_video_ega_planar_write(nxvm_hardware_chips_video_device *adapter,
     lib_u32 physical, const lib_u8 *source,
     lib_size bytes)
 {
     lib_size index;
 
     if (adapter == LIB_NULL || source == LIB_NULL ||
-        !x86_video_ega_aperture_mapped(adapter)) {
+        !nxvm_hardware_chips_video_ega_aperture_mapped(adapter)) {
         return LIB_STATUS_UNSUPPORTED;
     }
-    if (!x86_video_ega_cpu_aperture_contains(adapter, physical, bytes)) {
+    if (!nxvm_hardware_chips_video_ega_cpu_aperture_contains(adapter, physical, bytes)) {
         return LIB_STATUS_UNSUPPORTED;
     }
     const lib_u8 mode = adapter->data.graphics[5] & 3u;
     if (!adapter->data.vga_configured && mode == 3u) {
         return LIB_STATUS_UNSUPPORTED;
     }
-    const lib_bool chained = x86_video_vga_chain4_active(adapter);
+    const lib_bool chained = nxvm_hardware_chips_video_vga_chain4_active(adapter);
     for (index = 0u; index < bytes; ++index) {
         lib_u32 address = physical + (lib_u32)index;
-        lib_u32 offset = x86_video_ega_planar_offset(adapter, address) >> (chained ? 2u : 0u);
+        lib_u32 offset = nxvm_hardware_chips_video_ega_planar_offset(adapter, address) >> (chained ? 2u : 0u);
         lib_u8 write_mask = adapter->data.sequencer[2];
         lib_u8 bit_mask = adapter->data.graphics[8];
         lib_u8 plane;
 
         /* VGA mode 3 uses the rotated host byte as a stencil for Set/Reset. */
         const lib_u8 input = mode == 0u || mode == 3u ?
-            x86_video_rotate_right(source[index], adapter->data.graphics[3]) : source[index];
+            nxvm_hardware_chips_video_rotate_right(source[index], adapter->data.graphics[3]) : source[index];
         if (mode == 3u) bit_mask &= input;
 
         if (chained) write_mask &= (lib_u8)(1u << (address & 3u));
         else if (!adapter->data.vga_configured && (adapter->data.sequencer[4] & 4u) == 0u)
             write_mask &= (address & 1u) != 0u ? 0x0au : 0x05u;
-        for (plane = 0u; plane < X86_VIDEO_EGA_PLANES; ++plane) {
+        for (plane = 0u; plane < NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANES; ++plane) {
             if (!(write_mask & (1u << plane))) continue;
             lib_u8 *target = adapter->data.ega_planar_vram +
-                (lib_size)plane * X86_VIDEO_EGA_PLANE_BYTES + offset;
+                (lib_size)plane * NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES + offset;
             const lib_u8 latch = adapter->data.ega_latches[plane];
             if (mode == 1u) {
                 *target = latch;
                 continue;
             }
-            const lib_u8 value = x86_video_ega_write_source(adapter, mode, input, plane);
-            const lib_u8 merged = x86_video_logical_operation(
+            const lib_u8 value = nxvm_hardware_chips_video_ega_write_source(adapter, mode, input, plane);
+            const lib_u8 merged = nxvm_hardware_chips_video_logical_operation(
                 adapter->data.graphics[3] >> 3, value, latch);
             *target = (lib_u8)((merged & bit_mask) | (latch & (lib_u8)~bit_mask));
         }
     }
-    x86_video_mark_dirty(adapter);
+    nxvm_hardware_chips_video_mark_dirty(adapter);
     return LIB_STATUS_OK;
 }
 
-static lib_status x86_video_ega_planar_query(x86_video *adapter,
+static lib_status nxvm_hardware_chips_video_ega_planar_query(nxvm_hardware_chips_video_device *adapter,
     lib_u32 physical, lib_size bytes,
     lib_bool write)
 {
     if (adapter == LIB_NULL ||
         (write != LIB_FALSE && write != LIB_TRUE) ||
-        !x86_video_ega_cpu_aperture_contains(adapter, physical, bytes)) {
+        !nxvm_hardware_chips_video_ega_cpu_aperture_contains(adapter, physical, bytes)) {
         return LIB_STATUS_UNSUPPORTED;
     }
     return LIB_STATUS_OK;
 }
 
-static lib_i32 x86_video_cga_logical_raster_active(const x86_video *adapter)
+static lib_i32 nxvm_hardware_chips_video_cga_logical_raster_active(const nxvm_hardware_chips_video_device *adapter)
 {
     return adapter != LIB_NULL && !adapter->data.ega_controller_configured &&
-        adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_DISPLAYED] != 0u &&
-        adapter->data.crtc[X86_VIDEO_CRTC_VERTICAL_DISPLAYED] != 0u;
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_DISPLAYED] != 0u &&
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_DISPLAYED] != 0u;
 }
 
-static lib_u32 x86_video_cga_scanlines_per_row(const x86_video *adapter)
+static lib_u32 nxvm_hardware_chips_video_cga_scanlines_per_row(const nxvm_hardware_chips_video_device *adapter)
 {
     return (lib_u32)adapter->data.crtc[
-        X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u;
+        NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u;
 }
 
-static lib_u32 x86_video_cga_clocks_per_character(const x86_video *adapter)
+static lib_u32 nxvm_hardware_chips_video_cga_clocks_per_character(const nxvm_hardware_chips_video_device *adapter)
 {
-    return (adapter->data.mode_control & X86_VIDEO_MODE_80_COLUMN) != 0u ? 1u : 2u;
+    return (adapter->data.mode_control & NXVM_HARDWARE_CHIPS_VIDEO_MODE_80_COLUMN) != 0u ? 1u : 2u;
 }
 
-static lib_u32 x86_video_cga_logical_raster_period(const x86_video *adapter)
+static lib_u32 nxvm_hardware_chips_video_cga_logical_raster_period(const nxvm_hardware_chips_video_device *adapter)
 {
     lib_u32 rows = (lib_u32)adapter->data.crtc[
-        X86_VIDEO_CRTC_VERTICAL_TOTAL] + 1u;
-    lib_u32 scanlines = rows * x86_video_cga_scanlines_per_row(adapter) +
-        adapter->data.crtc[X86_VIDEO_CRTC_VERTICAL_TOTAL_ADJUST];
+        NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_TOTAL] + 1u;
+    lib_u32 scanlines = rows * nxvm_hardware_chips_video_cga_scanlines_per_row(adapter) +
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_TOTAL_ADJUST];
 
     return scanlines * ((lib_u32)adapter->data.crtc[
-        X86_VIDEO_CRTC_HORIZONTAL_TOTAL] + 1u) * x86_video_cga_clocks_per_character(adapter);
+        NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_TOTAL] + 1u) * nxvm_hardware_chips_video_cga_clocks_per_character(adapter);
 }
 
-static lib_u16 x86_video_text_columns(const x86_video *adapter)
+static lib_u16 nxvm_hardware_chips_video_text_columns(const nxvm_hardware_chips_video_device *adapter)
 {
     lib_u16 columns;
 
-    if (x86_video_ega_text_storage_owned(adapter))
-        return (lib_u16)adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_DISPLAYED] + 1u;
-    if (!x86_video_cga_logical_raster_active(adapter)) return adapter->data.columns;
-    columns = adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_DISPLAYED];
-    return columns > X86_VIDEO_MAX_COLUMNS ? X86_VIDEO_MAX_COLUMNS :
+    if (nxvm_hardware_chips_video_ega_text_storage_owned(adapter))
+        return (lib_u16)adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_DISPLAYED] + 1u;
+    if (!nxvm_hardware_chips_video_cga_logical_raster_active(adapter)) return adapter->data.columns;
+    columns = adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_DISPLAYED];
+    return columns > NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS ? NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS :
         columns;
 }
 
-static lib_u16 x86_video_text_rows(const x86_video *adapter)
+static lib_u16 nxvm_hardware_chips_video_text_rows(const nxvm_hardware_chips_video_device *adapter)
 {
     lib_u16 rows;
 
-    if (x86_video_ega_text_storage_owned(adapter))
-        return (lib_u16)(x86_video_ega_vertical_displayed(adapter) /
-            ((lib_u16)adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u));
-    if (!x86_video_cga_logical_raster_active(adapter)) return adapter->data.rows;
-    rows = adapter->data.crtc[X86_VIDEO_CRTC_VERTICAL_DISPLAYED];
-    return rows > X86_VIDEO_CGA_TEXT_MAX_ROWS ? X86_VIDEO_CGA_TEXT_MAX_ROWS : rows;
+    if (nxvm_hardware_chips_video_ega_text_storage_owned(adapter))
+        return (lib_u16)(nxvm_hardware_chips_video_ega_vertical_displayed(adapter) /
+            ((lib_u16)adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u));
+    if (!nxvm_hardware_chips_video_cga_logical_raster_active(adapter)) return adapter->data.rows;
+    rows = adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_DISPLAYED];
+    return rows > NXVM_HARDWARE_CHIPS_VIDEO_CGA_TEXT_MAX_ROWS ? NXVM_HARDWARE_CHIPS_VIDEO_CGA_TEXT_MAX_ROWS : rows;
 }
 
-static lib_i32 x86_video_supported_crtc_index(const x86_video *adapter,
+static lib_i32 nxvm_hardware_chips_video_supported_crtc_index(const nxvm_hardware_chips_video_device *adapter,
     lib_u8 index)
 {
-    if (adapter == LIB_NULL || index >= X86_VIDEO_CRTC_REGISTER_COUNT) return LIB_FALSE;
+    if (adapter == LIB_NULL || index >= NXVM_HARDWARE_CHIPS_VIDEO_CRTC_REGISTER_COUNT) return LIB_FALSE;
     if (!adapter->data.ega_controller_configured) return index <= 0x11u;
-    return index <= X86_VIDEO_CRTC_EGA_LAST;
+    return index <= NXVM_HARDWARE_CHIPS_VIDEO_CRTC_EGA_LAST;
 }
 
-static lib_i32 x86_video_crtc_index_readable(const x86_video *adapter,
+static lib_i32 nxvm_hardware_chips_video_crtc_index_readable(const nxvm_hardware_chips_video_device *adapter,
     lib_u8 index)
 {
-    if (!x86_video_supported_crtc_index(adapter, index)) return LIB_FALSE;
+    if (!nxvm_hardware_chips_video_supported_crtc_index(adapter, index)) return LIB_FALSE;
     if (!adapter->data.ega_controller_configured) {
-        return index >= X86_VIDEO_CRTC_CURSOR_HIGH;
+        return index >= NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_HIGH;
     }
-    return index >= X86_VIDEO_CRTC_START_HIGH &&
-        index <= X86_VIDEO_CRTC_CURSOR_LOW;
+    return index >= NXVM_HARDWARE_CHIPS_VIDEO_CRTC_START_HIGH &&
+        index <= NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_LOW;
 }
 
-static lib_i32 x86_video_crtc_index_writable(const x86_video *adapter,
+static lib_i32 nxvm_hardware_chips_video_crtc_index_writable(const nxvm_hardware_chips_video_device *adapter,
     lib_u8 index)
 {
-    if (!x86_video_supported_crtc_index(adapter, index)) return LIB_FALSE;
+    if (!nxvm_hardware_chips_video_supported_crtc_index(adapter, index)) return LIB_FALSE;
     return adapter->data.ega_controller_configured ||
-        index <= X86_VIDEO_CRTC_CURSOR_LOW;
+        index <= NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_LOW;
 }
 
-static lib_u8 x86_video_crtc_mask(const x86_video *adapter,
+static lib_u8 nxvm_hardware_chips_video_crtc_mask(const nxvm_hardware_chips_video_device *adapter,
     lib_u8 index)
 {
     if (adapter != LIB_NULL && adapter->data.ega_controller_configured) {
         switch (index) {
         case 0x03u: return 0x7fu;
         case 0x07u: return 0x3fu;
-        case X86_VIDEO_CRTC_CURSOR_TOP:
+        case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_TOP:
             return adapter->data.vga_configured ? 0x3fu : 0x1fu;
-        case X86_VIDEO_CRT_INTERLACE_SKEW:
-        case X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS:
-        case X86_VIDEO_CRTC_UNDERLINE_LOCATION:
-        case X86_VIDEO_CRTC_END_VERTICAL_BLANK:
+        case NXVM_HARDWARE_CHIPS_VIDEO_CRT_INTERLACE_SKEW:
+        case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS:
+        case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_UNDERLINE_LOCATION:
+        case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_END_VERTICAL_BLANK:
             return 0x1fu;
-        case X86_VIDEO_CRTC_CURSOR_BOTTOM: return 0x7fu;
-        case X86_VIDEO_CRTC_VERTICAL_RETRACE_END: return 0x3fu;
+        case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_BOTTOM: return 0x7fu;
+        case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_RETRACE_END: return 0x3fu;
         default: return 0xffu;
         }
     }
     switch (index) {
-    case X86_VIDEO_CRTC_VERTICAL_TOTAL:
-    case X86_VIDEO_CRTC_VERTICAL_DISPLAYED:
-    case X86_VIDEO_CRTC_VERTICAL_SYNC_POSITION:
+    case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_TOTAL:
+    case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_DISPLAYED:
+    case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_SYNC_POSITION:
         return 0x7fu;
-    case X86_VIDEO_CRTC_VERTICAL_TOTAL_ADJUST:
-    case X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS:
+    case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_TOTAL_ADJUST:
+    case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS:
         return 0x1fu;
-    case X86_VIDEO_CRTC_CURSOR_TOP:
+    case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_TOP:
         return 0x7fu;
-    case X86_VIDEO_CRTC_CURSOR_BOTTOM:
+    case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_BOTTOM:
         return 0x1fu;
-    case X86_VIDEO_CRTC_START_HIGH:
-    case X86_VIDEO_CRTC_CURSOR_HIGH:
+    case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_START_HIGH:
+    case NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_HIGH:
         return 0x3fu;
     default:
         return 0xffu;
     }
 }
 
-static lib_u16 x86_video_crtc_word(const x86_video *adapter,
+static lib_u16 nxvm_hardware_chips_video_crtc_word(const nxvm_hardware_chips_video_device *adapter,
     lib_u8 high_index)
 {
     lib_u8 low_index = (lib_u8)(high_index + 1u);
 
-    if (adapter == LIB_NULL || !x86_video_supported_crtc_index(adapter,
-            high_index) || !x86_video_supported_crtc_index(adapter, low_index)) {
+    if (adapter == LIB_NULL || !nxvm_hardware_chips_video_supported_crtc_index(adapter,
+            high_index) || !nxvm_hardware_chips_video_supported_crtc_index(adapter, low_index)) {
         return 0u;
     }
     return (lib_u16)(((lib_u16)adapter->data.crtc[high_index] << 8) |
         adapter->data.crtc[low_index]);
 }
 
-static lib_u16 x86_video_ega_vertical_displayed(
-    const x86_video *adapter)
+static lib_u16 nxvm_hardware_chips_video_ega_vertical_displayed(
+    const nxvm_hardware_chips_video_device *adapter)
 {
     return adapter == LIB_NULL ? 0u : (lib_u16)(
-        adapter->data.crtc[X86_VIDEO_CRTC_VERTICAL_DISPLAY_END] +
-        ((adapter->data.crtc[X86_VIDEO_CRTC_OVERFLOW] & 0x02u) << 7u) + 1u);
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_DISPLAY_END] +
+        ((adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OVERFLOW] & 0x02u) << 7u) + 1u);
 }
 
-static lib_u32 x86_video_ega_horizontal_scale(const x86_video *adapter)
+static lib_u32 nxvm_hardware_chips_video_ega_horizontal_scale(const nxvm_hardware_chips_video_device *adapter)
 {
     return (adapter->data.sequencer[1] & 8u) != 0u ? 2u : 1u;
 }
 
-static lib_u32 x86_video_ega_character_dots(const x86_video *adapter)
+static lib_u32 nxvm_hardware_chips_video_ega_character_dots(const nxvm_hardware_chips_video_device *adapter)
 {
     return ((adapter->data.sequencer[1] & 1u) != 0u ? 8u : 9u) *
-        x86_video_ega_horizontal_scale(adapter);
+        nxvm_hardware_chips_video_ega_horizontal_scale(adapter);
 }
 
-static lib_u32 x86_video_ega_display_skew_pixels(const x86_video *adapter)
+static lib_u32 nxvm_hardware_chips_video_ega_display_skew_pixels(const nxvm_hardware_chips_video_device *adapter)
 {
-    return ((adapter->data.crtc[X86_VIDEO_EGA_CRTC_END_HORIZONTAL_BLANK] >> 5u) & 3u) *
+    return ((adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_EGA_CRTC_END_HORIZONTAL_BLANK] >> 5u) & 3u) *
         ((adapter->data.sequencer[1] & 1u) != 0u ? 8u : 9u);
 }
 
-static lib_u32 x86_video_ega_vertical_scale(const x86_video *adapter)
+static lib_u32 nxvm_hardware_chips_video_ega_vertical_scale(const nxvm_hardware_chips_video_device *adapter)
 {
-    return (adapter->data.crtc[X86_VIDEO_CRTC_MODE_CONTROL] & 4u) != 0u ? 2u : 1u;
+    return (adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MODE_CONTROL] & 4u) != 0u ? 2u : 1u;
 }
 
-static lib_u8 x86_video_ega_underline_scan(const x86_video *adapter)
+static lib_u8 nxvm_hardware_chips_video_ega_underline_scan(const nxvm_hardware_chips_video_device *adapter)
 {
-    return adapter->data.crtc[X86_VIDEO_CRTC_UNDERLINE_LOCATION] + 1u;
+    return adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_UNDERLINE_LOCATION] + 1u;
 }
 
-static lib_bool x86_video_ega_text_requires_pixels(const x86_video *adapter)
+static lib_bool nxvm_hardware_chips_video_ega_text_requires_pixels(const nxvm_hardware_chips_video_device *adapter)
 {
-    const lib_u32 height = adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u;
-    const lib_u32 displayed = x86_video_ega_vertical_displayed(adapter);
-    const lib_u32 compare = adapter->data.crtc[X86_VIDEO_CRTC_LINE_COMPARE] |
-        ((lib_u32)(adapter->data.crtc[X86_VIDEO_CRTC_OVERFLOW] & 0x10u) << 4u);
+    const lib_u32 height = adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u;
+    const lib_u32 displayed = nxvm_hardware_chips_video_ega_vertical_displayed(adapter);
+    const lib_u32 compare = adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_LINE_COMPARE] |
+        ((lib_u32)(adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OVERFLOW] & 0x10u) << 4u);
 
     /* A normal 8- or 9-dot text grid remains a text frame: the Console owns
      * that logical representation.  Escalate only when a programmed feature
      * changes the grid into a raster the Console cannot represent. */
     if (adapter->data.attribute[19] != 0u ||
-        adapter->data.crtc[X86_VIDEO_CRT_INTERLACE_SKEW] != 0u ||
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRT_INTERLACE_SKEW] != 0u ||
         displayed % height != 0u || compare < displayed - 1u ||
-        x86_video_ega_vertical_scale(adapter) != 1u ||
-        (height > 1u && (adapter->data.crtc[X86_VIDEO_CRTC_MODE_CONTROL] & 3u) != 3u) ||
-        (adapter->data.crtc[X86_VIDEO_CRTC_MODE_CONTROL] & 8u) != 0u ||
-        adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_DISPLAYED] >= X86_VIDEO_MAX_COLUMNS ||
-        displayed / height > X86_VIDEO_MAX_ROWS) return LIB_TRUE;
+        nxvm_hardware_chips_video_ega_vertical_scale(adapter) != 1u ||
+        (height > 1u && (adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MODE_CONTROL] & 3u) != 3u) ||
+        (adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MODE_CONTROL] & 8u) != 0u ||
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_DISPLAYED] >= NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS ||
+        displayed / height > NXVM_HARDWARE_CHIPS_VIDEO_MAX_ROWS) return LIB_TRUE;
     for (lib_u32 column = 0u;
-            column <= adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_DISPLAYED]; ++column)
-        if (x86_video_ega_blank_at(adapter, x86_video_ega_display_skew_pixels(adapter) + column *
+            column <= adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_DISPLAYED]; ++column)
+        if (nxvm_hardware_chips_video_ega_blank_at(adapter, nxvm_hardware_chips_video_ega_display_skew_pixels(adapter) + column *
                 ((adapter->data.sequencer[1] & 1u) != 0u ? 8u : 9u), 0u)) return LIB_TRUE;
     for (lib_u32 y = 0u; y < displayed; ++y)
-        if (x86_video_ega_blank_at(adapter, x86_video_ega_display_skew_pixels(adapter), y))
+        if (nxvm_hardware_chips_video_ega_blank_at(adapter, nxvm_hardware_chips_video_ega_display_skew_pixels(adapter), y))
             return LIB_TRUE;
     if ((adapter->data.attribute[16] & 8u) != 0u ||
-        x86_video_ega_underline_scan(adapter) < height) {
+        nxvm_hardware_chips_video_ega_underline_scan(adapter) < height) {
         /* Inspect actual cells at capture, not on every deadline query. */
         for (lib_u16 y = 0u; y < displayed; y += (lib_u16)height) {
             for (lib_u32 column = 0u;
-                    column <= adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_DISPLAYED]; ++column) {
+                    column <= adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_DISPLAYED]; ++column) {
                 lib_u8 row_scan;
-                const lib_u16 address = x86_video_ega_scanout_address(adapter, column, y, &row_scan);
-                const lib_u32 offset = x86_video_ega_display_address(adapter, address, row_scan);
-                const lib_u8 attribute = adapter->data.ega_planar_vram[X86_VIDEO_EGA_PLANE_BYTES + offset];
+                const lib_u16 address = nxvm_hardware_chips_video_ega_scanout_address(adapter, column, y, &row_scan);
+                const lib_u32 offset = nxvm_hardware_chips_video_ega_display_address(adapter, address, row_scan);
+                const lib_u8 attribute = adapter->data.ega_planar_vram[NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES + offset];
 
                 if (((adapter->data.attribute[16] & 8u) != 0u && (attribute & 0x80u) != 0u) ||
-                    (x86_video_ega_underline_scan(adapter) < height && (attribute & 0x77u) == 1u))
+                    (nxvm_hardware_chips_video_ega_underline_scan(adapter) < height && (attribute & 0x77u) == 1u))
                     return LIB_TRUE;
             }
         }
@@ -642,48 +642,48 @@ static lib_bool x86_video_ega_text_requires_pixels(const x86_video *adapter)
     return LIB_FALSE;
 }
 
-static lib_i32 x86_video_ega_display_kind(const x86_video *adapter,
-    x86_video_kind *out_kind)
+static lib_i32 nxvm_hardware_chips_video_ega_display_kind(const nxvm_hardware_chips_video_device *adapter,
+    nxvm_hardware_chips_video_kind *out_kind)
 {
     lib_u16 horizontal;
     lib_u16 vertical;
 
     if (adapter == LIB_NULL || out_kind == LIB_NULL) return LIB_FALSE;
     horizontal = (lib_u16)adapter->data.crtc[
-        X86_VIDEO_CRTC_HORIZONTAL_DISPLAYED] + 1u;
-    vertical = (lib_u16)(x86_video_ega_vertical_displayed(adapter) *
-        x86_video_ega_vertical_scale(adapter));
+        NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_DISPLAYED] + 1u;
+    vertical = (lib_u16)(nxvm_hardware_chips_video_ega_vertical_displayed(adapter) *
+        nxvm_hardware_chips_video_ega_vertical_scale(adapter));
     if (horizontal == 40u && vertical == 200u) {
-        *out_kind = X86_VIDEO_KIND_EGA_320X200X16;
+        *out_kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16;
         return LIB_TRUE;
     }
     if (horizontal == 80u && vertical == 200u) {
-        *out_kind = X86_VIDEO_KIND_EGA_640X200X16;
+        *out_kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_640X200X16;
         return LIB_TRUE;
     }
     if (adapter->data.vga_configured && horizontal == 80u &&
-        vertical == X86_VIDEO_VGA_PLANAR_HEIGHT) {
-        *out_kind = X86_VIDEO_KIND_VGA_PLANAR16;
+        vertical == NXVM_HARDWARE_CHIPS_VIDEO_VGA_PLANAR_HEIGHT) {
+        *out_kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_PLANAR16;
         return LIB_TRUE;
     }
     if (horizontal == 80u && vertical == 350u) {
-        *out_kind = X86_VIDEO_KIND_EGA_640X350X16;
+        *out_kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_640X350X16;
         return LIB_TRUE;
     }
     return LIB_FALSE;
 }
 
-void x86_video_mark_dirty(x86_video *adapter)
+void nxvm_hardware_chips_video_mark_dirty(nxvm_hardware_chips_video_device *adapter)
 {
     if (adapter != LIB_NULL) ++adapter->data.dirty_generation;
 }
 
-static lib_i32 x86_video_sequencer_index_supported(lib_u8 index)
+static lib_i32 nxvm_hardware_chips_video_sequencer_index_supported(lib_u8 index)
 {
     return index == 0u || index == 1u || index == 2u || index == 3u || index == 4u;
 }
 
-static lib_u8 x86_video_sequencer_mask(const x86_video *adapter, lib_u8 index)
+static lib_u8 nxvm_hardware_chips_video_sequencer_mask(const nxvm_hardware_chips_video_device *adapter, lib_u8 index)
 {
     switch (index) {
     case 0u: return 0x03u;
@@ -695,26 +695,26 @@ static lib_u8 x86_video_sequencer_mask(const x86_video *adapter, lib_u8 index)
     }
 }
 
-static lib_i32 x86_video_graphics_index_supported(lib_u8 index)
+static lib_i32 nxvm_hardware_chips_video_graphics_index_supported(lib_u8 index)
 {
-    return index < X86_VIDEO_GRAPHICS_REGISTER_COUNT;
+    return index < NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_REGISTER_COUNT;
 }
 
-static lib_u8 x86_video_graphics_mask(lib_u8 index)
+static lib_u8 nxvm_hardware_chips_video_graphics_mask(lib_u8 index)
 {
-    static const lib_u8 masks[X86_VIDEO_GRAPHICS_REGISTER_COUNT] = {
+    static const lib_u8 masks[NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_REGISTER_COUNT] = {
         0x0fu, 0x0fu, 0x0fu, 0x1fu, 0x07u, 0x7fu, 0x0fu, 0x0fu, 0xffu
     };
 
-    return x86_video_graphics_index_supported(index) ? masks[index] : 0u;
+    return nxvm_hardware_chips_video_graphics_index_supported(index) ? masks[index] : 0u;
 }
 
-static lib_i32 x86_video_attribute_index_supported(lib_u8 index)
+static lib_i32 nxvm_hardware_chips_video_attribute_index_supported(lib_u8 index)
 {
     return index < 20u;
 }
 
-static lib_u8 x86_video_attribute_mask(lib_u8 index)
+static lib_u8 nxvm_hardware_chips_video_attribute_mask(lib_u8 index)
 {
     if (index < 16u) return 0x3fu;
     switch (index) {
@@ -727,7 +727,7 @@ static lib_u8 x86_video_attribute_mask(lib_u8 index)
     }
 }
 
-static lib_bool x86_video_active_ega_aperture(const x86_video *adapter,
+static lib_bool nxvm_hardware_chips_video_active_ega_aperture(const nxvm_hardware_chips_video_device *adapter,
     lib_u32 *out_base, lib_u32 *out_bytes)
 {
     lib_u8 map_select;
@@ -760,21 +760,21 @@ static lib_bool x86_video_active_ega_aperture(const x86_video *adapter,
     return LIB_TRUE;
 }
 
-static void x86_video_reset_sequencer(x86_video *adapter)
+static void nxvm_hardware_chips_video_reset_sequencer(nxvm_hardware_chips_video_device *adapter)
 {
     if (adapter == LIB_NULL || !adapter->data.ega_sequencer_configured) return;
     adapter->data.sequencer_index = 0u;
     adapter->data.sequencer[0] = adapter->data.ega_sequencer.reset &
-        x86_video_sequencer_mask(adapter, 0u);
+        nxvm_hardware_chips_video_sequencer_mask(adapter, 0u);
     adapter->data.sequencer[1] = adapter->data.ega_sequencer.clocking_mode &
-        x86_video_sequencer_mask(adapter, 1u);
+        nxvm_hardware_chips_video_sequencer_mask(adapter, 1u);
     adapter->data.sequencer[2] = adapter->data.ega_sequencer.map_mask &
-        x86_video_sequencer_mask(adapter, 2u);
+        nxvm_hardware_chips_video_sequencer_mask(adapter, 2u);
     adapter->data.sequencer[4] = adapter->data.ega_sequencer.memory_mode &
-        x86_video_sequencer_mask(adapter, 4u);
+        nxvm_hardware_chips_video_sequencer_mask(adapter, 4u);
 }
 
-static void x86_video_reset_ega_controllers(x86_video *adapter)
+static void nxvm_hardware_chips_video_reset_ega_controllers(nxvm_hardware_chips_video_device *adapter)
 {
     if (adapter == LIB_NULL || !adapter->data.ega_controller_configured) return;
     adapter->data.graphics_index = 0u;
@@ -787,21 +787,21 @@ static void x86_video_reset_ega_controllers(x86_video *adapter)
     adapter->data.attribute_display_enabled = LIB_TRUE;
 }
 
-static void x86_video_normalize_ega_controllers(
-    x86_video_ega_controller_config *config)
+static void nxvm_hardware_chips_video_normalize_ega_controllers(
+    nxvm_hardware_chips_video_ega_controller_config *config)
 {
     lib_u8 index;
 
     if (config == LIB_NULL) return;
-    for (index = 0u; index < X86_VIDEO_GRAPHICS_REGISTER_COUNT; ++index) {
-        config->graphics[index] &= x86_video_graphics_mask(index);
+    for (index = 0u; index < NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_REGISTER_COUNT; ++index) {
+        config->graphics[index] &= nxvm_hardware_chips_video_graphics_mask(index);
     }
-    for (index = 0u; index < X86_VIDEO_ATTRIBUTE_REGISTER_COUNT; ++index) {
-        config->attribute[index] &= x86_video_attribute_mask(index);
+    for (index = 0u; index < NXVM_HARDWARE_CHIPS_VIDEO_ATTRIBUTE_REGISTER_COUNT; ++index) {
+        config->attribute[index] &= nxvm_hardware_chips_video_attribute_mask(index);
     }
 }
 
-static void x86_video_ega_write_observer(x86_video *adapter,
+static void nxvm_hardware_chips_video_ega_write_observer(nxvm_hardware_chips_video_device *adapter,
     lib_u32 physical, lib_size bytes)
 {
     lib_u64 write_end;
@@ -812,32 +812,32 @@ static void x86_video_ega_write_observer(x86_video *adapter,
      * to the planar provider when present; requiring that provider here made
      * the non-planar path silently miss real writes. */
     if (adapter == LIB_NULL || !adapter->data.ega_sequencer_configured ||
-        bytes == 0u || !x86_video_ega_aperture_contains(adapter,
+        bytes == 0u || !nxvm_hardware_chips_video_ega_aperture_contains(adapter,
             physical, bytes)) return;
     write_end = (lib_u64)physical + bytes;
     {
         lib_u32 aperture_base;
         lib_u32 aperture_bytes;
 
-        if (!x86_video_active_ega_aperture(adapter, &aperture_base,
+        if (!nxvm_hardware_chips_video_active_ega_aperture(adapter, &aperture_base,
             &aperture_bytes)) return;
         aperture_end = (lib_u64)aperture_base + aperture_bytes;
         if ((lib_u64)physical < aperture_end &&
             (lib_u64)aperture_base < write_end) {
-            x86_video_mark_dirty(adapter);
+            nxvm_hardware_chips_video_mark_dirty(adapter);
         }
     }
 }
 
-static lib_u32 x86_video_raster_period(
-    const x86_video_text_timing *timing)
+static lib_u32 nxvm_hardware_chips_video_raster_period(
+    const nxvm_hardware_chips_video_text_timing *timing)
 {
     return timing->active_display_ticks + timing->horizontal_blank_ticks +
         timing->vertical_retrace_ticks;
 }
 
-static lib_i32 x86_video_valid_text_timing(
-    const x86_video_text_timing *timing)
+static lib_i32 nxvm_hardware_chips_video_valid_text_timing(
+    const nxvm_hardware_chips_video_text_timing *timing)
 {
     lib_u64 period;
 
@@ -850,7 +850,7 @@ static lib_i32 x86_video_valid_text_timing(
     return period <= LIB_UINT32_MAX;
 }
 
-static void x86_video_update_ega_geometry(x86_video *adapter)
+static void nxvm_hardware_chips_video_update_ega_geometry(nxvm_hardware_chips_video_device *adapter)
 {
     lib_u32 horizontal;
     lib_u32 vertical;
@@ -860,23 +860,23 @@ static void x86_video_update_ega_geometry(x86_video *adapter)
     adapter->data.ega_field_dots = 0u;
     if (!adapter->data.ega_controller_configured || adapter->data.vga_configured ||
         adapter->data.sequencer[0] != 3u ||
-        adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_TOTAL] == 0u ||
-        adapter->data.crtc[X86_VIDEO_EGA_CRTC_VERTICAL_TOTAL] == 0u)
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_TOTAL] == 0u ||
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_EGA_CRTC_VERTICAL_TOTAL] == 0u)
         return;
-    horizontal = ((lib_u32)adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_TOTAL] + 2u) *
-        x86_video_ega_character_dots(adapter);
+    horizontal = ((lib_u32)adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_TOTAL] + 2u) *
+        nxvm_hardware_chips_video_ega_character_dots(adapter);
     /* EGA horizontal n-2 is sourced; vertical terminal count +2 is L2. */
-    vertical = ((lib_u32)adapter->data.crtc[X86_VIDEO_EGA_CRTC_VERTICAL_TOTAL] |
-        ((lib_u32)(adapter->data.crtc[X86_VIDEO_CRTC_OVERFLOW] & 1u) << 8u)) + 2u;
-    blank = (lib_u32)adapter->data.crtc[X86_VIDEO_CRTC_START_VERTICAL_BLANK] |
-        ((lib_u32)(adapter->data.crtc[X86_VIDEO_CRTC_OVERFLOW] & 8u) << 5u);
+    vertical = ((lib_u32)adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_EGA_CRTC_VERTICAL_TOTAL] |
+        ((lib_u32)(adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OVERFLOW] & 1u) << 8u)) + 2u;
+    blank = (lib_u32)adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_START_VERTICAL_BLANK] |
+        ((lib_u32)(adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OVERFLOW] & 8u) << 5u);
     if (blank >= vertical) return;
     adapter->data.ega_line_dots = horizontal;
-    adapter->data.ega_field_dots = horizontal * vertical * x86_video_ega_vertical_scale(adapter);
-    adapter->data.ega_blank_start = horizontal * blank * x86_video_ega_vertical_scale(adapter);
+    adapter->data.ega_field_dots = horizontal * vertical * nxvm_hardware_chips_video_ega_vertical_scale(adapter);
+    adapter->data.ega_blank_start = horizontal * blank * nxvm_hardware_chips_video_ega_vertical_scale(adapter);
 }
 
-static lib_u32 x86_video_ega_phase(const x86_video *video, lib_u32 period)
+static lib_u32 nxvm_hardware_chips_video_ega_phase(const nxvm_hardware_chips_video_device *video, lib_u32 period)
 {
     const lib_u64 phase = video->data.raster_phase;
 
@@ -884,32 +884,32 @@ static lib_u32 x86_video_ega_phase(const x86_video *video, lib_u32 period)
 }
 
 /* At most 257 * 18 * 513 * 2 dots per field and 16 fields per blink. */
-static lib_u32 x86_video_ega_irq_dots(const x86_video *video,
+static lib_u32 nxvm_hardware_chips_video_ega_irq_dots(const nxvm_hardware_chips_video_device *video,
     lib_u32 period, lib_u32 blank, lib_u32 phase)
 {
-    if ((video->data.crtc[X86_VIDEO_CRTC_VERTICAL_RETRACE_END] & 0x30u) != 0x10u ||
+    if ((video->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_RETRACE_END] & 0x30u) != 0x10u ||
         video->data.vertical_interrupt_pending) return 0u;
     return blank > phase ? blank - phase : period - phase + blank;
 }
 
-static lib_u8 x86_video_ega_text_phase_mask(const x86_video *video)
+static lib_u8 nxvm_hardware_chips_video_ega_text_phase_mask(const nxvm_hardware_chips_video_device *video)
 {
     lib_u8 top;
     lib_u8 bottom;
     lib_u8 mask = 0u;
 
-    if (!video->data.captured || x86_video_is_graphics_mode(video) ||
-        (video->data.captured_kind != X86_VIDEO_KIND_TEXT &&
-            video->data.captured_kind != X86_VIDEO_KIND_TEXT_PIXELS)) return 0u;
-    if (x86_video_ega_cursor_bounds(video,
-            video->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u, &top, &bottom))
+    if (!video->data.captured || nxvm_hardware_chips_video_is_graphics_mode(video) ||
+        (video->data.captured_kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
+            video->data.captured_kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS)) return 0u;
+    if (nxvm_hardware_chips_video_ega_cursor_bounds(video,
+            video->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u, &top, &bottom))
         mask = 16u;
-    if (video->data.captured_kind == X86_VIDEO_KIND_TEXT_PIXELS &&
+    if (video->data.captured_kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS &&
         (video->data.attribute[16] & 8u) != 0u) mask |= 16u;
     return mask;
 }
 
-lib_status x86_video_ticks_until_event(const x86_video *video, lib_u64 *out_ticks)
+lib_status nxvm_hardware_chips_video_ticks_until_event(const nxvm_hardware_chips_video_device *video, lib_u64 *out_ticks)
 {
     lib_u32 dots;
     lib_u8 mask;
@@ -918,9 +918,9 @@ lib_status x86_video_ticks_until_event(const x86_video *video, lib_u64 *out_tick
     const lib_u32 period = video->data.ega_field_dots;
     if (period == 0u)
         return LIB_STATUS_UNSUPPORTED;
-    const lib_u32 phase = x86_video_ega_phase(video, period);
-    dots = x86_video_ega_irq_dots(video, period, video->data.ega_blank_start, phase);
-    mask = x86_video_ega_text_phase_mask(video);
+    const lib_u32 phase = nxvm_hardware_chips_video_ega_phase(video, period);
+    dots = nxvm_hardware_chips_video_ega_irq_dots(video, period, video->data.ega_blank_start, phase);
+    mask = nxvm_hardware_chips_video_ega_text_phase_mask(video);
     if (mask != 0u) {
         const lib_u8 half_cycle = (mask & 8u) != 0u ? 8u : 16u;
         const lib_u32 blink = (half_cycle -
@@ -930,11 +930,11 @@ lib_status x86_video_ticks_until_event(const x86_video *video, lib_u64 *out_tick
     }
     if (dots == 0u) return LIB_STATUS_UNSUPPORTED;
     *out_ticks = (dots +
-        X86_VIDEO_EGA_REFERENCE_DOTS - 1u) / X86_VIDEO_EGA_REFERENCE_DOTS;
+        NXVM_HARDWARE_CHIPS_VIDEO_EGA_REFERENCE_DOTS - 1u) / NXVM_HARDWARE_CHIPS_VIDEO_EGA_REFERENCE_DOTS;
     return LIB_STATUS_OK;
 }
 
-static lib_bool x86_video_blank_interval_contains(lib_u32 position, lib_u32 total,
+static lib_bool nxvm_hardware_chips_video_blank_interval_contains(lib_u32 position, lib_u32 total,
     lib_u32 start, lib_u8 end)
 {
     lib_u32 terminal = (start & ~31u) | (end & 31u);
@@ -946,24 +946,24 @@ static lib_bool x86_video_blank_interval_contains(lib_u32 position, lib_u32 tota
     return position >= start || position < (end & 31u);
 }
 
-static lib_bool x86_video_ega_blank_at(const x86_video *adapter, lib_u32 x, lib_u32 y)
+static lib_bool nxvm_hardware_chips_video_ega_blank_at(const nxvm_hardware_chips_video_device *adapter, lib_u32 x, lib_u32 y)
 {
     const lib_u32 horizontal = adapter->data.ega_line_dots;
     const lib_u32 period = adapter->data.ega_field_dots;
     const lib_u32 blank = adapter->data.ega_blank_start;
-    const lib_u32 scale = x86_video_ega_vertical_scale(adapter);
+    const lib_u32 scale = nxvm_hardware_chips_video_ega_vertical_scale(adapter);
 
     if (period == 0u)
         return LIB_FALSE;
-    return x86_video_blank_interval_contains(y / scale, period / horizontal / scale,
-            blank / horizontal / scale, adapter->data.crtc[X86_VIDEO_CRTC_END_VERTICAL_BLANK]) ||
-        x86_video_blank_interval_contains(x / ((adapter->data.sequencer[1] & 1u) != 0u ? 8u : 9u),
-            horizontal / x86_video_ega_character_dots(adapter),
-            adapter->data.crtc[X86_VIDEO_EGA_CRTC_START_HORIZONTAL_BLANK],
-            adapter->data.crtc[X86_VIDEO_EGA_CRTC_END_HORIZONTAL_BLANK]);
+    return nxvm_hardware_chips_video_blank_interval_contains(y / scale, period / horizontal / scale,
+            blank / horizontal / scale, adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_END_VERTICAL_BLANK]) ||
+        nxvm_hardware_chips_video_blank_interval_contains(x / ((adapter->data.sequencer[1] & 1u) != 0u ? 8u : 9u),
+            horizontal / nxvm_hardware_chips_video_ega_character_dots(adapter),
+            adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_EGA_CRTC_START_HORIZONTAL_BLANK],
+            adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_EGA_CRTC_END_HORIZONTAL_BLANK]);
 }
 
-static lib_u8 x86_video_status(const x86_video *adapter)
+static lib_u8 nxvm_hardware_chips_video_status(const nxvm_hardware_chips_video_device *adapter)
 {
     lib_u32 vertical_end;
     lib_u32 display_end;
@@ -975,78 +975,78 @@ static lib_u8 x86_video_status(const x86_video *adapter)
 
         if (period != 0u) {
             const lib_u32 horizontal = adapter->data.ega_line_dots;
-            const lib_u32 phase = x86_video_ega_phase(adapter, period);
-            const lib_u32 display_start = x86_video_ega_display_skew_pixels(adapter) *
-                x86_video_ega_horizontal_scale(adapter);
-            const lib_u32 scanline = phase / horizontal / x86_video_ega_vertical_scale(adapter);
-            const lib_u32 sync = (lib_u32)adapter->data.crtc[X86_VIDEO_CRTC_VERTICAL_RETRACE_START] |
-                ((lib_u32)(adapter->data.crtc[X86_VIDEO_CRTC_OVERFLOW] & 4u) << 6u);
-            lib_u32 width = (adapter->data.crtc[X86_VIDEO_CRTC_VERTICAL_RETRACE_END] - sync) & 0x0fu;
+            const lib_u32 phase = nxvm_hardware_chips_video_ega_phase(adapter, period);
+            const lib_u32 display_start = nxvm_hardware_chips_video_ega_display_skew_pixels(adapter) *
+                nxvm_hardware_chips_video_ega_horizontal_scale(adapter);
+            const lib_u32 scanline = phase / horizontal / nxvm_hardware_chips_video_ega_vertical_scale(adapter);
+            const lib_u32 sync = (lib_u32)adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_RETRACE_START] |
+                ((lib_u32)(adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OVERFLOW] & 4u) << 6u);
+            lib_u32 width = (adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_RETRACE_END] - sync) & 0x0fu;
 
             if (width == 0u) width = 16u;
             if (scanline >= sync && scanline - sync < width)
-                status |= X86_VIDEO_STATUS_VERTICAL_RETRACE;
-            if (scanline < x86_video_ega_vertical_displayed(adapter) &&
-                !x86_video_ega_blank_at(adapter,
-                    phase % horizontal / x86_video_ega_horizontal_scale(adapter), phase / horizontal) &&
+                status |= NXVM_HARDWARE_CHIPS_VIDEO_STATUS_VERTICAL_RETRACE;
+            if (scanline < nxvm_hardware_chips_video_ega_vertical_displayed(adapter) &&
+                !nxvm_hardware_chips_video_ega_blank_at(adapter,
+                    phase % horizontal / nxvm_hardware_chips_video_ega_horizontal_scale(adapter), phase / horizontal) &&
                 phase % horizontal >= display_start && phase % horizontal - display_start <
-                ((lib_u32)adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_DISPLAYED] + 1u) *
-                    x86_video_ega_character_dots(adapter))
-                status |= X86_VIDEO_STATUS_DISPLAY_ENABLE;
+                ((lib_u32)adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_DISPLAYED] + 1u) *
+                    nxvm_hardware_chips_video_ega_character_dots(adapter))
+                status |= NXVM_HARDWARE_CHIPS_VIDEO_STATUS_DISPLAY_ENABLE;
             return status;
         }
         if (adapter->data.ega_controller_configured && !adapter->data.vga_configured)
             return status;
     }
-    if (x86_video_cga_logical_raster_active(adapter)) {
+    if (nxvm_hardware_chips_video_cga_logical_raster_active(adapter)) {
         lib_u32 horizontal_total = (lib_u32)adapter->data.crtc[
-            X86_VIDEO_CRTC_HORIZONTAL_TOTAL] + 1u;
-        lib_u32 period = x86_video_cga_logical_raster_period(adapter);
+            NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_TOTAL] + 1u;
+        lib_u32 period = nxvm_hardware_chips_video_cga_logical_raster_period(adapter);
         lib_u32 scanline;
         lib_u32 character;
         lib_u32 phase;
         lib_u32 display_scanlines = (lib_u32)adapter->data.crtc[
-            X86_VIDEO_CRTC_VERTICAL_DISPLAYED] *
-            x86_video_cga_scanlines_per_row(adapter);
+            NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_DISPLAYED] *
+            nxvm_hardware_chips_video_cga_scanlines_per_row(adapter);
         lib_u32 vertical_sync_start = (lib_u32)adapter->data.crtc[
-            X86_VIDEO_CRTC_VERTICAL_SYNC_POSITION] *
-            x86_video_cga_scanlines_per_row(adapter);
+            NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_SYNC_POSITION] *
+            nxvm_hardware_chips_video_cga_scanlines_per_row(adapter);
 
         if (!adapter->data.cga_logical_raster_started || period == 0u) {
-            return X86_VIDEO_STATUS_DISPLAY_ENABLE;
+            return NXVM_HARDWARE_CHIPS_VIDEO_STATUS_DISPLAY_ENABLE;
         }
-        phase = (adapter->data.raster_phase % period) / x86_video_cga_clocks_per_character(adapter);
+        phase = (adapter->data.raster_phase % period) / nxvm_hardware_chips_video_cga_clocks_per_character(adapter);
         scanline = phase / horizontal_total;
         character = phase % horizontal_total;
         if (scanline >= vertical_sync_start && scanline - vertical_sync_start < 16u) {
-            status |= X86_VIDEO_STATUS_VERTICAL_RETRACE;
+            status |= NXVM_HARDWARE_CHIPS_VIDEO_STATUS_VERTICAL_RETRACE;
         }
         if (scanline >= display_scanlines || character >= adapter->data.crtc[
-                X86_VIDEO_CRTC_HORIZONTAL_DISPLAYED]) {
-            status |= X86_VIDEO_STATUS_DISPLAY_ENABLE;
+                NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_DISPLAYED]) {
+            status |= NXVM_HARDWARE_CHIPS_VIDEO_STATUS_DISPLAY_ENABLE;
         }
         return status;
     }
     vertical_end = adapter->data.text_timing.vertical_retrace_ticks;
     display_end = vertical_end + adapter->data.text_timing.active_display_ticks;
     if (adapter->data.raster_phase < vertical_end) {
-        status |= X86_VIDEO_STATUS_VERTICAL_RETRACE;
+        status |= NXVM_HARDWARE_CHIPS_VIDEO_STATUS_VERTICAL_RETRACE;
     }
     /* CGA status bit 0 reports that buffer access can proceed without
      * display interference. EGA retains its existing display-enable view. */
     if (adapter->data.ega_controller_configured) {
         if (adapter->data.raster_phase >= vertical_end &&
             adapter->data.raster_phase < display_end) {
-            status |= X86_VIDEO_STATUS_DISPLAY_ENABLE;
+            status |= NXVM_HARDWARE_CHIPS_VIDEO_STATUS_DISPLAY_ENABLE;
         }
     } else if (adapter->data.raster_phase < vertical_end ||
         adapter->data.raster_phase >= display_end) {
-        status |= X86_VIDEO_STATUS_DISPLAY_ENABLE;
+        status |= NXVM_HARDWARE_CHIPS_VIDEO_STATUS_DISPLAY_ENABLE;
     }
     return status;
 }
 
-static lib_i32 x86_video_io_route_active(const x86_video *adapter,
+static lib_i32 nxvm_hardware_chips_video_io_route_active(const nxvm_hardware_chips_video_device *adapter,
     lib_u16 port_id, lib_u16 monochrome_port,
     lib_u16 color_port)
 {
@@ -1059,73 +1059,73 @@ static lib_i32 x86_video_io_route_active(const x86_video *adapter,
         monochrome_port);
 }
 
-static void x86_video_write_crtc_index(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_crtc_index(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
 
     if (io_byte != LIB_NULL && adapter != LIB_NULL &&
-        x86_video_io_route_active(adapter, port_id,
-        X86_VIDEO_REGISTER_MONO_CRTC_INDEX,
-        X86_VIDEO_REGISTER_COLOR_CRTC_INDEX)) {
+        nxvm_hardware_chips_video_io_route_active(adapter, port_id,
+        NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX,
+        NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_INDEX)) {
         adapter->data.crtc_index = *io_byte & 0x1fu;
     }
 }
 
-static void x86_video_read_crtc_data(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_read_crtc_data(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
 
     if (io_byte == LIB_NULL || adapter == LIB_NULL) return;
-    if (!x86_video_io_route_active(adapter, port_id,
-        X86_VIDEO_REGISTER_MONO_CRTC_DATA,
-        X86_VIDEO_REGISTER_COLOR_CRTC_DATA) ||
-        !x86_video_crtc_index_readable(adapter, adapter->data.crtc_index)) {
+    if (!nxvm_hardware_chips_video_io_route_active(adapter, port_id,
+        NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_DATA,
+        NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_DATA) ||
+        !nxvm_hardware_chips_video_crtc_index_readable(adapter, adapter->data.crtc_index)) {
         return;
     }
     *io_byte = adapter->data.crtc[adapter->data.crtc_index];
 }
 
-static void x86_video_write_crtc_data(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_crtc_data(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
 
     if (io_byte == LIB_NULL || adapter == LIB_NULL ||
-        !x86_video_io_route_active(adapter, port_id,
-        X86_VIDEO_REGISTER_MONO_CRTC_DATA,
-        X86_VIDEO_REGISTER_COLOR_CRTC_DATA) ||
-        !x86_video_crtc_index_writable(adapter, adapter->data.crtc_index)) {
+        !nxvm_hardware_chips_video_io_route_active(adapter, port_id,
+        NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_DATA,
+        NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_DATA) ||
+        !nxvm_hardware_chips_video_crtc_index_writable(adapter, adapter->data.crtc_index)) {
         return;
     }
     {
         lib_u8 value = *io_byte &
-            x86_video_crtc_mask(adapter, adapter->data.crtc_index);
+            nxvm_hardware_chips_video_crtc_mask(adapter, adapter->data.crtc_index);
 
         if (adapter->data.ega_controller_configured &&
-            adapter->data.crtc_index == X86_VIDEO_CRTC_VERTICAL_RETRACE_END &&
+            adapter->data.crtc_index == NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_RETRACE_END &&
             (value & 0x10u) == 0u) adapter->data.vertical_interrupt_pending = LIB_FALSE;
         if (adapter->data.crtc[adapter->data.crtc_index] == value) return;
         adapter->data.crtc[adapter->data.crtc_index] = value;
-        x86_video_update_ega_geometry(adapter);
-        x86_video_mark_dirty(adapter);
+        nxvm_hardware_chips_video_update_ega_geometry(adapter);
+        nxvm_hardware_chips_video_mark_dirty(adapter);
     }
 }
 
-static void x86_video_read_mode(lib_u8 *io_byte, lib_u16 port_id,
+static void nxvm_hardware_chips_video_read_mode(lib_u8 *io_byte, lib_u16 port_id,
     void *owner)
 {
     (void)port_id;
     if (io_byte != LIB_NULL && owner != LIB_NULL) {
-        *io_byte = ((x86_video *)owner)->data.mode_control;
+        *io_byte = ((nxvm_hardware_chips_video_device *)owner)->data.mode_control;
     }
 }
 
-static void x86_video_write_mode(lib_u8 *io_byte, lib_u16 port_id,
+static void nxvm_hardware_chips_video_write_mode(lib_u8 *io_byte, lib_u16 port_id,
     void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
     lib_u8 value;
 
     (void)port_id;
@@ -1135,23 +1135,23 @@ static void x86_video_write_mode(lib_u8 *io_byte, lib_u16 port_id,
         adapter->data.mode_control = value;
         adapter->data.columns = (value & 0x01u) != 0u ? 80u : 40u;
         adapter->data.color_enabled = (value & 0x04u) != 0u;
-        x86_video_mark_dirty(adapter);
+        nxvm_hardware_chips_video_mark_dirty(adapter);
     }
 }
 
-static void x86_video_read_color(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_read_color(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
     (void)port_id;
     if (io_byte != LIB_NULL && owner != LIB_NULL) {
-        *io_byte = ((x86_video *)owner)->data.color_select;
+        *io_byte = ((nxvm_hardware_chips_video_device *)owner)->data.color_select;
     }
 }
 
-static void x86_video_write_color(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_color(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
     lib_u8 value;
 
     (void)port_id;
@@ -1160,83 +1160,83 @@ static void x86_video_write_color(lib_u8 *io_byte,
 
     if (adapter->data.color_select != value) {
         adapter->data.color_select = value;
-        x86_video_mark_dirty(adapter);
+        nxvm_hardware_chips_video_mark_dirty(adapter);
     }
 }
 
-static void x86_video_write_cga_lightpen(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_cga_lightpen(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
 
     (void)io_byte;
     if (adapter == LIB_NULL) return;
     if (!adapter->data.ega_controller_configured) {
         adapter->data.cga_lightpen_latched =
-            port_id == X86_VIDEO_REGISTER_COLOR_LIGHTPEN_SET;
+            port_id == NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_LIGHTPEN_SET;
     }
 }
 
-static void x86_video_read_status(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_read_status(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
 
     if (io_byte == LIB_NULL || adapter == LIB_NULL) return;
-    if (!x86_video_io_route_active(adapter, port_id,
-        X86_VIDEO_REGISTER_MONO_STATUS, X86_VIDEO_REGISTER_COLOR_STATUS)) {
+    if (!nxvm_hardware_chips_video_io_route_active(adapter, port_id,
+        NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_STATUS, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS)) {
         return;
     }
-    *io_byte = x86_video_status(adapter);
-    if (adapter->data.ega_controller_configured && !x86_video_ega_output_active(adapter))
-        *io_byte &= (lib_u8)~X86_VIDEO_STATUS_DISPLAY_ENABLE;
+    *io_byte = nxvm_hardware_chips_video_status(adapter);
+    if (adapter->data.ega_controller_configured && !nxvm_hardware_chips_video_ega_output_active(adapter))
+        *io_byte &= (lib_u8)~NXVM_HARDWARE_CHIPS_VIDEO_STATUS_DISPLAY_ENABLE;
     if (!adapter->data.ega_controller_configured &&
         adapter->data.cga_lightpen_latched) {
-        *io_byte |= X86_VIDEO_STATUS_LIGHTPEN_TRIGGER;
+        *io_byte |= NXVM_HARDWARE_CHIPS_VIDEO_STATUS_LIGHTPEN_TRIGGER;
     }
     if (!adapter->data.vga_configured && adapter->data.ega_controller_configured) {
-        *io_byte |= x86_video_ega_diagnostic(adapter);
+        *io_byte |= nxvm_hardware_chips_video_ega_diagnostic(adapter);
     }
     if (adapter->data.ega_controller_configured) {
         adapter->data.attribute_data_phase = LIB_FALSE;
     }
 }
 
-static void x86_video_read_ega_input_status_0(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_read_ega_input_status_0(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    const x86_video *adapter = (const x86_video *)owner;
+    const nxvm_hardware_chips_video_device *adapter = (const nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte == LIB_NULL || adapter == LIB_NULL) return;
     if (adapter->data.vga_configured) {
-        *io_byte = (x86_video_status(adapter) & X86_VIDEO_STATUS_DISPLAY_ENABLE) != 0u ?
+        *io_byte = (nxvm_hardware_chips_video_status(adapter) & NXVM_HARDWARE_CHIPS_VIDEO_STATUS_DISPLAY_ENABLE) != 0u ?
             0x80u : 0u;
         return;
     }
     /* IBM EGA Input Status 0 bit 7 is the live CRT display/retrace state,
      * not the separately latched vertical-interrupt request. */
-    *io_byte = (x86_video_status(adapter) & X86_VIDEO_STATUS_VERTICAL_RETRACE) == 0u ?
+    *io_byte = (nxvm_hardware_chips_video_status(adapter) & NXVM_HARDWARE_CHIPS_VIDEO_STATUS_VERTICAL_RETRACE) == 0u ?
         0x80u : 0u;
 }
 
-static void x86_video_write_ega_miscellaneous_output(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_ega_miscellaneous_output(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte == LIB_NULL || adapter == LIB_NULL) return;
     if (adapter->data.ega_miscellaneous_output != *io_byte) {
         adapter->data.ega_miscellaneous_output = *io_byte;
-        x86_video_mark_dirty(adapter);
+        nxvm_hardware_chips_video_mark_dirty(adapter);
     }
 }
 
-static void x86_video_write_ega_feature_control(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_ega_feature_control(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte != LIB_NULL && adapter != LIB_NULL) {
@@ -1244,10 +1244,10 @@ static void x86_video_write_ega_feature_control(lib_u8 *io_byte,
     }
 }
 
-static void x86_video_read_graphics_index(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_read_graphics_index(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    const x86_video *adapter = (const x86_video *)owner;
+    const nxvm_hardware_chips_video_device *adapter = (const nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte != LIB_NULL && adapter != LIB_NULL) {
@@ -1256,10 +1256,10 @@ static void x86_video_read_graphics_index(lib_u8 *io_byte,
     }
 }
 
-static void x86_video_write_graphics_index(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_graphics_index(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte != LIB_NULL && adapter != LIB_NULL &&
@@ -1268,23 +1268,23 @@ static void x86_video_write_graphics_index(lib_u8 *io_byte,
     }
 }
 
-static void x86_video_read_graphics_data(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_read_graphics_data(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    const x86_video *adapter = (const x86_video *)owner;
+    const nxvm_hardware_chips_video_device *adapter = (const nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte != LIB_NULL) {
         *io_byte = adapter != LIB_NULL && adapter->data.ega_controller_configured &&
-            x86_video_graphics_index_supported(adapter->data.graphics_index) ?
+            nxvm_hardware_chips_video_graphics_index_supported(adapter->data.graphics_index) ?
             adapter->data.graphics[adapter->data.graphics_index] : 0u;
     }
 }
 
-static void x86_video_write_graphics_data(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_graphics_data(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
     lib_u8 index;
     lib_u8 value;
 
@@ -1292,31 +1292,31 @@ static void x86_video_write_graphics_data(lib_u8 *io_byte,
     if (io_byte == LIB_NULL || adapter == LIB_NULL ||
         !adapter->data.ega_controller_configured) return;
     index = adapter->data.graphics_index;
-    if (!x86_video_graphics_index_supported(index)) return;
-    value = *io_byte & x86_video_graphics_mask(index);
+    if (!nxvm_hardware_chips_video_graphics_index_supported(index)) return;
+    value = *io_byte & nxvm_hardware_chips_video_graphics_mask(index);
     if (adapter->data.graphics[index] != value) {
         adapter->data.graphics[index] = value;
-        x86_video_mark_dirty(adapter);
+        nxvm_hardware_chips_video_mark_dirty(adapter);
     }
 }
 
-static void x86_video_read_attribute_data(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_read_attribute_data(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    const x86_video *adapter = (const x86_video *)owner;
+    const nxvm_hardware_chips_video_device *adapter = (const nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte != LIB_NULL) {
         *io_byte = adapter != LIB_NULL && adapter->data.ega_controller_configured &&
-            x86_video_attribute_index_supported(adapter->data.attribute_index) ?
+            nxvm_hardware_chips_video_attribute_index_supported(adapter->data.attribute_index) ?
             adapter->data.attribute[adapter->data.attribute_index] : 0u;
     }
 }
 
-static void x86_video_write_attribute(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_attribute(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
     lib_u8 value;
 
     (void)port_id;
@@ -1327,27 +1327,27 @@ static void x86_video_write_attribute(lib_u8 *io_byte,
         adapter->data.attribute_index = value & 0x1fu;
         if (adapter->data.attribute_display_enabled != ((value & 0x20u) != 0u)) {
             adapter->data.attribute_display_enabled = (value & 0x20u) != 0u;
-            x86_video_mark_dirty(adapter);
+            nxvm_hardware_chips_video_mark_dirty(adapter);
         }
         adapter->data.attribute_data_phase = LIB_TRUE;
         return;
     }
-    if (x86_video_attribute_index_supported(adapter->data.attribute_index)) {
+    if (nxvm_hardware_chips_video_attribute_index_supported(adapter->data.attribute_index)) {
         lib_u8 index = adapter->data.attribute_index;
-        lib_u8 masked = value & x86_video_attribute_mask(index);
+        lib_u8 masked = value & nxvm_hardware_chips_video_attribute_mask(index);
 
         if (adapter->data.attribute[index] != masked) {
             adapter->data.attribute[index] = masked;
-            x86_video_mark_dirty(adapter);
+            nxvm_hardware_chips_video_mark_dirty(adapter);
         }
     }
     adapter->data.attribute_data_phase = LIB_FALSE;
 }
 
-static void x86_video_read_sequencer_index(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_read_sequencer_index(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    const x86_video *adapter = (const x86_video *)owner;
+    const nxvm_hardware_chips_video_device *adapter = (const nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte != LIB_NULL && adapter != LIB_NULL) {
@@ -1356,10 +1356,10 @@ static void x86_video_read_sequencer_index(lib_u8 *io_byte,
     }
 }
 
-static void x86_video_write_sequencer_index(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_sequencer_index(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte != LIB_NULL && adapter != LIB_NULL &&
@@ -1368,22 +1368,22 @@ static void x86_video_write_sequencer_index(lib_u8 *io_byte,
     }
 }
 
-static void x86_video_read_sequencer_data(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_read_sequencer_data(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    const x86_video *adapter = (const x86_video *)owner;
+    const nxvm_hardware_chips_video_device *adapter = (const nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte == LIB_NULL || adapter == LIB_NULL) return;
     *io_byte = adapter->data.ega_sequencer_configured &&
-        x86_video_sequencer_index_supported(adapter->data.sequencer_index) ?
+        nxvm_hardware_chips_video_sequencer_index_supported(adapter->data.sequencer_index) ?
         adapter->data.sequencer[adapter->data.sequencer_index] : 0xffu;
 }
 
-static void x86_video_write_sequencer_data(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_sequencer_data(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
     lib_u8 index;
     lib_u8 value;
     lib_bool clear_character_map;
@@ -1392,23 +1392,23 @@ static void x86_video_write_sequencer_data(lib_u8 *io_byte,
     if (io_byte == LIB_NULL || adapter == LIB_NULL ||
         !adapter->data.ega_sequencer_configured) return;
     index = adapter->data.sequencer_index;
-    if (!x86_video_sequencer_index_supported(index)) return;
-    value = *io_byte & x86_video_sequencer_mask(adapter, index);
+    if (!nxvm_hardware_chips_video_sequencer_index_supported(index)) return;
+    value = *io_byte & nxvm_hardware_chips_video_sequencer_mask(adapter, index);
     clear_character_map = !adapter->data.vga_configured &&
-        adapter->data.ega_personality == X86_VIDEO_EGA_PERSONALITY_GENERIC && index == 0u &&
+        adapter->data.ega_personality == NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC && index == 0u &&
         (value & 0x01u) == 0u && adapter->data.sequencer[3] != 0u;
     if (adapter->data.sequencer[index] != value || clear_character_map) {
         adapter->data.sequencer[index] = value;
-        x86_video_update_ega_geometry(adapter);
+        nxvm_hardware_chips_video_update_ega_geometry(adapter);
         if (clear_character_map) adapter->data.sequencer[3] = 0u;
-        x86_video_mark_dirty(adapter);
+        nxvm_hardware_chips_video_mark_dirty(adapter);
     }
 }
 
-static void x86_video_read_vga_dac_mask(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_read_vga_dac_mask(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    const x86_video *adapter = (const x86_video *)owner;
+    const nxvm_hardware_chips_video_device *adapter = (const nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte != LIB_NULL) {
@@ -1417,23 +1417,23 @@ static void x86_video_read_vga_dac_mask(lib_u8 *io_byte,
     }
 }
 
-static void x86_video_write_vga_dac_mask(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_vga_dac_mask(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte == LIB_NULL || adapter == LIB_NULL || !adapter->data.vga_configured) return;
     if (adapter->data.vga_dac_mask != *io_byte) {
         adapter->data.vga_dac_mask = *io_byte;
-        x86_video_mark_dirty(adapter);
+        nxvm_hardware_chips_video_mark_dirty(adapter);
     }
 }
 
-static void x86_video_read_vga_dac_read_index(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_read_vga_dac_read_index(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    const x86_video *adapter = (const x86_video *)owner;
+    const nxvm_hardware_chips_video_device *adapter = (const nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte != LIB_NULL) {
@@ -1442,10 +1442,10 @@ static void x86_video_read_vga_dac_read_index(lib_u8 *io_byte,
     }
 }
 
-static void x86_video_write_vga_dac_read_index(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_vga_dac_read_index(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte == LIB_NULL || adapter == LIB_NULL || !adapter->data.vga_configured) return;
@@ -1453,10 +1453,10 @@ static void x86_video_write_vga_dac_read_index(lib_u8 *io_byte,
     adapter->data.vga_dac_read_component = 0u;
 }
 
-static void x86_video_write_vga_dac_write_index(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_vga_dac_write_index(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte == LIB_NULL || adapter == LIB_NULL || !adapter->data.vga_configured) return;
@@ -1464,10 +1464,10 @@ static void x86_video_write_vga_dac_write_index(lib_u8 *io_byte,
     adapter->data.vga_dac_write_component = 0u;
 }
 
-static void x86_video_read_vga_dac_data(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_read_vga_dac_data(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
 
     (void)port_id;
     if (io_byte == LIB_NULL || adapter == LIB_NULL || !adapter->data.vga_configured) return;
@@ -1479,10 +1479,10 @@ static void x86_video_read_vga_dac_data(lib_u8 *io_byte,
     }
 }
 
-static void x86_video_write_vga_dac_data(lib_u8 *io_byte,
+static void nxvm_hardware_chips_video_write_vga_dac_data(lib_u8 *io_byte,
     lib_u16 port_id, void *owner)
 {
-    x86_video *adapter = (x86_video *)owner;
+    nxvm_hardware_chips_video_device *adapter = (nxvm_hardware_chips_video_device *)owner;
     lib_u8 value;
 
     (void)port_id;
@@ -1492,7 +1492,7 @@ static void x86_video_write_vga_dac_data(lib_u8 *io_byte,
         [adapter->data.vga_dac_write_component] != value) {
         adapter->data.vga_dac[adapter->data.vga_dac_write_index]
             [adapter->data.vga_dac_write_component] = value;
-        x86_video_mark_dirty(adapter);
+        nxvm_hardware_chips_video_mark_dirty(adapter);
     }
     if (++adapter->data.vga_dac_write_component == 3u) {
         adapter->data.vga_dac_write_component = 0u;
@@ -1500,8 +1500,8 @@ static void x86_video_write_vga_dac_data(lib_u8 *io_byte,
     }
 }
 
-lib_status x86_video_register_read(x86_video *adapter,
-    x86_video_register port_id, lib_u8 *out_value)
+lib_status nxvm_hardware_chips_video_register_read(nxvm_hardware_chips_video_device *adapter,
+    nxvm_hardware_chips_video_register port_id, lib_u8 *out_value)
 {
     lib_u8 value;
 
@@ -1510,74 +1510,74 @@ lib_status x86_video_register_read(x86_video *adapter,
         /* EGA indexed controls are write-only; the board leaves those
          * read directions unregistered instead of driving an idle byte. */
         switch (port_id) {
-        case X86_VIDEO_REGISTER_ATTRIBUTE:
-        case X86_VIDEO_REGISTER_ATTRIBUTE_DATA:
-        case X86_VIDEO_REGISTER_SEQUENCER_INDEX:
-        case X86_VIDEO_REGISTER_SEQUENCER_DATA:
-        case X86_VIDEO_REGISTER_GRAPHICS_INDEX:
-        case X86_VIDEO_REGISTER_GRAPHICS_DATA:
+        case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE:
+        case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE_DATA:
+        case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX:
+        case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA:
+        case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX:
+        case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA:
             return LIB_STATUS_UNSUPPORTED;
         default: break;
         }
     }
     value = *out_value;
     switch (port_id) {
-    case X86_VIDEO_REGISTER_MONO_CRTC_DATA:
-        x86_video_read_crtc_data(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_DATA:
+        nxvm_hardware_chips_video_read_crtc_data(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_MONO_STATUS:
-        x86_video_read_status(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_STATUS:
+        nxvm_hardware_chips_video_read_status(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_VGA_MISC_READ:
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_VGA_MISC_READ:
         if (!adapter->data.vga_configured) return LIB_STATUS_INVALID_ARGUMENT;
         value = adapter->data.ega_miscellaneous_output;
         break;
-    case X86_VIDEO_REGISTER_ATTRIBUTE:
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE:
         /* VGA address readback preserves the index/data flip-flop. */
         if (!adapter->data.vga_configured) return LIB_STATUS_INVALID_ARGUMENT;
         value = adapter->data.attribute_index |
             (adapter->data.attribute_display_enabled ? 0x20u : 0u);
         break;
-    case X86_VIDEO_REGISTER_ATTRIBUTE_DATA:
-        x86_video_read_attribute_data(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE_DATA:
+        nxvm_hardware_chips_video_read_attribute_data(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_EXTERNAL_CONTROL:
-        x86_video_read_ega_input_status_0(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL:
+        nxvm_hardware_chips_video_read_ega_input_status_0(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_SEQUENCER_INDEX:
-        x86_video_read_sequencer_index(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX:
+        nxvm_hardware_chips_video_read_sequencer_index(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_SEQUENCER_DATA:
-        x86_video_read_sequencer_data(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA:
+        nxvm_hardware_chips_video_read_sequencer_data(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_AUXILIARY_CONTROL:
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_AUXILIARY_CONTROL:
         if (adapter->data.vga_configured) {
-            x86_video_read_vga_dac_mask(&value, port_id, adapter);
+            nxvm_hardware_chips_video_read_vga_dac_mask(&value, port_id, adapter);
         }
         break;
-    case X86_VIDEO_REGISTER_DAC_READ_INDEX:
-        x86_video_read_vga_dac_read_index(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_READ_INDEX:
+        nxvm_hardware_chips_video_read_vga_dac_read_index(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_DAC_DATA:
-        x86_video_read_vga_dac_data(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA:
+        nxvm_hardware_chips_video_read_vga_dac_data(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_GRAPHICS_INDEX:
-        x86_video_read_graphics_index(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX:
+        nxvm_hardware_chips_video_read_graphics_index(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_GRAPHICS_DATA:
-        x86_video_read_graphics_data(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA:
+        nxvm_hardware_chips_video_read_graphics_data(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_COLOR_CRTC_DATA:
-        x86_video_read_crtc_data(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_DATA:
+        nxvm_hardware_chips_video_read_crtc_data(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_MODE:
-        x86_video_read_mode(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MODE:
+        nxvm_hardware_chips_video_read_mode(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_COLOR:
-        x86_video_read_color(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR:
+        nxvm_hardware_chips_video_read_color(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_COLOR_STATUS:
-        x86_video_read_status(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS:
+        nxvm_hardware_chips_video_read_status(&value, port_id, adapter);
         break;
     default: return LIB_STATUS_INVALID_ARGUMENT;
     }
@@ -1585,78 +1585,78 @@ lib_status x86_video_register_read(x86_video *adapter,
     return LIB_STATUS_OK;
 }
 
-lib_status x86_video_register_write(x86_video *adapter,
-    x86_video_register port_id, lib_u8 value)
+lib_status nxvm_hardware_chips_video_register_write(nxvm_hardware_chips_video_device *adapter,
+    nxvm_hardware_chips_video_register port_id, lib_u8 value)
 {
     if (adapter == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     switch (port_id) {
-    case X86_VIDEO_REGISTER_MONO_CRTC_INDEX:
-        x86_video_write_crtc_index(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX:
+        nxvm_hardware_chips_video_write_crtc_index(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_MONO_CRTC_DATA:
-        x86_video_write_crtc_data(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_DATA:
+        nxvm_hardware_chips_video_write_crtc_data(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_MONO_STATUS:
-        x86_video_write_ega_feature_control(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_STATUS:
+        nxvm_hardware_chips_video_write_ega_feature_control(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_MONO_LIGHTPEN_RESET:
-        x86_video_write_cga_lightpen(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_LIGHTPEN_RESET:
+        nxvm_hardware_chips_video_write_cga_lightpen(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_MONO_LIGHTPEN_SET:
-        x86_video_write_cga_lightpen(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_LIGHTPEN_SET:
+        nxvm_hardware_chips_video_write_cga_lightpen(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_ATTRIBUTE:
-        x86_video_write_attribute(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE:
+        nxvm_hardware_chips_video_write_attribute(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_EXTERNAL_CONTROL:
-        x86_video_write_ega_miscellaneous_output(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL:
+        nxvm_hardware_chips_video_write_ega_miscellaneous_output(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_SEQUENCER_INDEX:
-        x86_video_write_sequencer_index(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX:
+        nxvm_hardware_chips_video_write_sequencer_index(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_SEQUENCER_DATA:
-        x86_video_write_sequencer_data(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA:
+        nxvm_hardware_chips_video_write_sequencer_data(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_AUXILIARY_CONTROL:
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_AUXILIARY_CONTROL:
         if (adapter->data.vga_configured) {
-            x86_video_write_vga_dac_mask(&value, port_id, adapter);
+            nxvm_hardware_chips_video_write_vga_dac_mask(&value, port_id, adapter);
         }
         break;
-    case X86_VIDEO_REGISTER_DAC_READ_INDEX:
-        x86_video_write_vga_dac_read_index(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_READ_INDEX:
+        nxvm_hardware_chips_video_write_vga_dac_read_index(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_DAC_WRITE_INDEX:
-        x86_video_write_vga_dac_write_index(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_WRITE_INDEX:
+        nxvm_hardware_chips_video_write_vga_dac_write_index(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_DAC_DATA:
-        x86_video_write_vga_dac_data(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA:
+        nxvm_hardware_chips_video_write_vga_dac_data(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_GRAPHICS_INDEX:
-        x86_video_write_graphics_index(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX:
+        nxvm_hardware_chips_video_write_graphics_index(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_GRAPHICS_DATA:
-        x86_video_write_graphics_data(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA:
+        nxvm_hardware_chips_video_write_graphics_data(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_COLOR_CRTC_INDEX:
-        x86_video_write_crtc_index(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_INDEX:
+        nxvm_hardware_chips_video_write_crtc_index(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_COLOR_CRTC_DATA:
-        x86_video_write_crtc_data(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_DATA:
+        nxvm_hardware_chips_video_write_crtc_data(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_MODE:
-        x86_video_write_mode(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MODE:
+        nxvm_hardware_chips_video_write_mode(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_COLOR:
-        x86_video_write_color(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR:
+        nxvm_hardware_chips_video_write_color(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_COLOR_STATUS:
-        x86_video_write_ega_feature_control(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS:
+        nxvm_hardware_chips_video_write_ega_feature_control(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_COLOR_LIGHTPEN_RESET:
-        x86_video_write_cga_lightpen(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_LIGHTPEN_RESET:
+        nxvm_hardware_chips_video_write_cga_lightpen(&value, port_id, adapter);
         break;
-    case X86_VIDEO_REGISTER_COLOR_LIGHTPEN_SET:
-        x86_video_write_cga_lightpen(&value, port_id, adapter);
+    case NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_LIGHTPEN_SET:
+        nxvm_hardware_chips_video_write_cga_lightpen(&value, port_id, adapter);
         break;
     default: return LIB_STATUS_INVALID_ARGUMENT;
     }
@@ -1667,8 +1667,8 @@ lib_status x86_video_register_write(x86_video *adapter,
 
 
 
-void x86_video_set_allocate_zero(x86_video *adapter,
-    x86_video_allocate_zero callback, void *context)
+void nxvm_hardware_chips_video_set_allocate_zero(nxvm_hardware_chips_video_device *adapter,
+    nxvm_hardware_chips_video_allocate_zero callback, void *context)
 {
     if (adapter == LIB_NULL) return;
     adapter->data.allocate_zero = callback;
@@ -1677,12 +1677,12 @@ void x86_video_set_allocate_zero(x86_video *adapter,
 
 
 
-lib_status x86_video_configure_ega_personality(x86_video *adapter,
-    x86_video_ega_personality personality)
+lib_status nxvm_hardware_chips_video_configure_ega_personality(nxvm_hardware_chips_video_device *adapter,
+    nxvm_hardware_chips_video_ega_personality personality)
 {
     if (adapter == LIB_NULL ||
-        adapter->data.ega_personality != X86_VIDEO_EGA_PERSONALITY_GENERIC ||
-        personality != X86_VIDEO_EGA_PERSONALITY_GENERIC) {
+        adapter->data.ega_personality != NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC ||
+        personality != NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     adapter->data.ega_external_configured = LIB_TRUE;
@@ -1690,31 +1690,31 @@ lib_status x86_video_configure_ega_personality(x86_video *adapter,
     return LIB_STATUS_OK;
 }
 
-lib_status x86_video_configure_vga(x86_video *adapter)
+lib_status nxvm_hardware_chips_video_configure_vga(nxvm_hardware_chips_video_device *adapter)
 {
     if (adapter == LIB_NULL || adapter->data.vga_configured ||
-        adapter->data.ega_personality != X86_VIDEO_EGA_PERSONALITY_GENERIC ||
+        adapter->data.ega_personality != NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC ||
         !adapter->data.ega_sequencer_configured ||
         !adapter->data.ega_controller_configured) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     adapter->data.vga_configured = LIB_TRUE;
-    adapter->data.raster_phase /= X86_VIDEO_EGA_REFERENCE_DOTS;
+    adapter->data.raster_phase /= NXVM_HARDWARE_CHIPS_VIDEO_EGA_REFERENCE_DOTS;
     adapter->data.vga_dac_mask = 0xffu;
     /* Capability selection precedes runtime; replay the retained construction
      * values with VGA masks rather than retaining EGA-filtered defaults. */
-    x86_video_reset_sequencer(adapter);
-    x86_video_update_ega_geometry(adapter);
+    nxvm_hardware_chips_video_reset_sequencer(adapter);
+    nxvm_hardware_chips_video_update_ega_geometry(adapter);
     return LIB_STATUS_OK;
 }
 
-void x86_video_reset(x86_video *adapter)
+void nxvm_hardware_chips_video_reset(nxvm_hardware_chips_video_device *adapter)
 {
-    x86_video_text_timing timing;
-    x86_video_ega_personality ega_personality;
-    x86_video_ega_sequencer_config ega_sequencer;
-    x86_video_ega_controller_config ega_controller;
-    lib_u8 crtc[X86_VIDEO_CRTC_REGISTER_COUNT];
+    nxvm_hardware_chips_video_text_timing timing;
+    nxvm_hardware_chips_video_ega_personality ega_personality;
+    nxvm_hardware_chips_video_ega_sequencer_config ega_sequencer;
+    nxvm_hardware_chips_video_ega_controller_config ega_controller;
+    lib_u8 crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_REGISTER_COUNT];
     lib_u8 crtc_initialized;
     lib_u8 ega_sequencer_configured;
     lib_u8 ega_controller_configured;
@@ -1723,15 +1723,15 @@ void x86_video_reset(x86_video *adapter)
     lib_u8 vga_configured;
     lib_u8 cga_memory_configured;
     lib_u8 *ega_planar_vram;
-    x86_video_text_glyph_config text_glyphs;
+    nxvm_hardware_chips_video_text_glyph_config text_glyphs;
 
     if (adapter == LIB_NULL) return;
     adapter->window = LIB_NULL;
     timing = adapter->data.text_timing;
-    if (!x86_video_valid_text_timing(&timing)) {
-        timing.active_display_ticks = X86_VIDEO_DEFAULT_ACTIVE_DISPLAY_TICKS;
-        timing.horizontal_blank_ticks = X86_VIDEO_DEFAULT_HORIZONTAL_BLANK_TICKS;
-        timing.vertical_retrace_ticks = X86_VIDEO_DEFAULT_VERTICAL_RETRACE_TICKS;
+    if (!nxvm_hardware_chips_video_valid_text_timing(&timing)) {
+        timing.active_display_ticks = NXVM_HARDWARE_CHIPS_VIDEO_DEFAULT_ACTIVE_DISPLAY_TICKS;
+        timing.horizontal_blank_ticks = NXVM_HARDWARE_CHIPS_VIDEO_DEFAULT_HORIZONTAL_BLANK_TICKS;
+        timing.vertical_retrace_ticks = NXVM_HARDWARE_CHIPS_VIDEO_DEFAULT_VERTICAL_RETRACE_TICKS;
     }
     ega_personality = adapter->data.ega_personality;
     ega_sequencer = adapter->data.ega_sequencer;
@@ -1748,14 +1748,14 @@ void x86_video_reset(x86_video *adapter)
     lib_memory_copy(crtc, adapter->data.crtc, sizeof(crtc));
     if (ega_planar_vram != LIB_NULL) {
         lib_memory_set(ega_planar_vram, 0,
-            X86_VIDEO_EGA_PLANES * X86_VIDEO_EGA_PLANE_BYTES);
+            NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANES * NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES);
     }
     lib_memory_set(&adapter->data, 0u, sizeof(adapter->data));
     adapter->data.mode_control = 0x05u;
     adapter->data.text_timing = timing;
     adapter->data.text_glyphs = text_glyphs;
     adapter->data.raster_phase = (lib_u64)timing.vertical_retrace_ticks *
-        (ega_controller_configured && !vga_configured ? X86_VIDEO_EGA_REFERENCE_DOTS : 1u);
+        (ega_controller_configured && !vga_configured ? NXVM_HARDWARE_CHIPS_VIDEO_EGA_REFERENCE_DOTS : 1u);
     adapter->data.columns = 80u;
     adapter->data.rows = 25u;
     adapter->data.color_enabled = LIB_TRUE;
@@ -1763,41 +1763,41 @@ void x86_video_reset(x86_video *adapter)
     if (!ega_controller_configured && crtc_initialized) {
         lib_memory_copy(adapter->data.crtc, crtc, sizeof(adapter->data.crtc));
     } else {
-        adapter->data.crtc[X86_VIDEO_CRTC_CURSOR_TOP] = 6u;
-        adapter->data.crtc[X86_VIDEO_CRTC_CURSOR_BOTTOM] = 7u;
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_TOP] = 6u;
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_BOTTOM] = 7u;
     }
     adapter->data.ega_personality = ega_personality;
     adapter->data.ega_sequencer = ega_sequencer;
     adapter->data.ega_sequencer_configured = ega_sequencer_configured;
     adapter->data.ega_external_configured = ega_external_configured;
     adapter->data.vga_configured = vga_configured;
-    x86_video_reset_sequencer(adapter);
+    nxvm_hardware_chips_video_reset_sequencer(adapter);
     adapter->data.ega_controller = ega_controller;
     adapter->data.ega_controller_configured = ega_controller_configured;
     if (ega_controller_configured)
-        adapter->data.crtc[X86_VIDEO_CRTC_VERTICAL_RETRACE_END] = 0x20u;
-    x86_video_reset_ega_controllers(adapter);
-    x86_video_update_ega_geometry(adapter);
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_RETRACE_END] = 0x20u;
+    nxvm_hardware_chips_video_reset_ega_controllers(adapter);
+    nxvm_hardware_chips_video_update_ega_geometry(adapter);
     adapter->data.ega_planar_enabled = ega_planar_enabled;
     adapter->data.cga_memory_configured = cga_memory_configured;
     if (vga_configured) adapter->data.vga_dac_mask = 0xffu;
     adapter->data.ega_planar_vram = ega_planar_vram;
-    if (x86_video_cga_logical_raster_active(adapter)) {
+    if (nxvm_hardware_chips_video_cga_logical_raster_active(adapter)) {
         adapter->data.raster_phase = 0u;
         adapter->data.cga_logical_raster_started = LIB_FALSE;
     }
     adapter->data.dirty_generation = 1u;
 }
 
-lib_status x86_video_configure_text_glyphs(x86_video *adapter,
-    const x86_video_text_glyph_config *config)
+lib_status nxvm_hardware_chips_video_configure_text_glyphs(nxvm_hardware_chips_video_device *adapter,
+    const nxvm_hardware_chips_video_text_glyph_config *config)
 {
     if (adapter == LIB_NULL || config == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     adapter->data.text_glyphs = *config;
     return LIB_STATUS_OK;
 }
 
-static void x86_video_advance_raster(x86_video *adapter,
+static void nxvm_hardware_chips_video_advance_raster(nxvm_hardware_chips_video_device *adapter,
     lib_u64 elapsed_ticks, lib_u32 period)
 {
     const lib_u32 phase = adapter->data.raster_phase % period;
@@ -1810,38 +1810,38 @@ static void x86_video_advance_raster(x86_video *adapter,
             (remainder >= period - phase ? 1u : 0u));
         const lib_u8 previous = adapter->data.field_phase;
         const lib_u8 mode = (lib_u8)((adapter->data.crtc[
-            X86_VIDEO_CRTC_CURSOR_TOP] >> 5u) & 3u);
+            NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_TOP] >> 5u) & 3u);
 
         adapter->data.field_phase = (lib_u8)(
             (adapter->data.field_phase + fields) & 31u);
-        if (!x86_video_is_graphics_mode(adapter) &&
-            (adapter->data.mode_control & X86_VIDEO_MODE_VIDEO_ENABLE) != 0u &&
+        if (!nxvm_hardware_chips_video_is_graphics_mode(adapter) &&
+            (adapter->data.mode_control & NXVM_HARDWARE_CHIPS_VIDEO_MODE_VIDEO_ENABLE) != 0u &&
             ((mode >= 2u && ((previous ^ adapter->data.field_phase) &
                 (mode == 2u ? 8u : 16u)) != 0u) ||
-            ((adapter->data.mode_control & X86_VIDEO_MODE_BLINK) != 0u &&
+            ((adapter->data.mode_control & NXVM_HARDWARE_CHIPS_VIDEO_MODE_BLINK) != 0u &&
                 ((previous ^ adapter->data.field_phase) & 8u) != 0u)))
-            x86_video_mark_dirty(adapter);
+            nxvm_hardware_chips_video_mark_dirty(adapter);
     }
     adapter->data.raster_phase = remainder >= period - phase ?
         remainder - (period - phase) : phase + remainder;
 }
 
-static void x86_video_advance_timing(x86_video *adapter, lib_u64 elapsed_ticks)
+static void nxvm_hardware_chips_video_advance_timing(nxvm_hardware_chips_video_device *adapter, lib_u64 elapsed_ticks)
 {
     lib_u32 period = adapter->data.ega_field_dots;
 
     if (period != 0u) {
         const lib_u32 blank = adapter->data.ega_blank_start;
-        const lib_u32 phase = x86_video_ega_phase(adapter, period);
-        const lib_u32 irq_dots = x86_video_ega_irq_dots(adapter, period, blank, phase);
+        const lib_u32 phase = nxvm_hardware_chips_video_ega_phase(adapter, period);
+        const lib_u32 irq_dots = nxvm_hardware_chips_video_ega_irq_dots(adapter, period, blank, phase);
         const lib_u8 previous = adapter->data.field_phase;
         lib_u64 fields;
 
         if (irq_dots != 0u && elapsed_ticks >=
-                (irq_dots + X86_VIDEO_EGA_REFERENCE_DOTS - 1u) / X86_VIDEO_EGA_REFERENCE_DOTS)
+                (irq_dots + NXVM_HARDWARE_CHIPS_VIDEO_EGA_REFERENCE_DOTS - 1u) / NXVM_HARDWARE_CHIPS_VIDEO_EGA_REFERENCE_DOTS)
             adapter->data.vertical_interrupt_pending = LIB_TRUE;
-        if (elapsed_ticks <= (LIB_UINT32_MAX - phase) / X86_VIDEO_EGA_REFERENCE_DOTS) {
-            const lib_u32 dots = phase + (lib_u32)elapsed_ticks * X86_VIDEO_EGA_REFERENCE_DOTS;
+        if (elapsed_ticks <= (LIB_UINT32_MAX - phase) / NXVM_HARDWARE_CHIPS_VIDEO_EGA_REFERENCE_DOTS) {
+            const lib_u32 dots = phase + (lib_u32)elapsed_ticks * NXVM_HARDWARE_CHIPS_VIDEO_EGA_REFERENCE_DOTS;
             if (dots < period) {
                 adapter->data.raster_phase = dots;
                 return;
@@ -1851,23 +1851,23 @@ static void x86_video_advance_timing(x86_video *adapter, lib_u64 elapsed_ticks)
         } else {
             /* Reduce first when the advance cannot use a narrow dividend. */
             const lib_u64 dots = phase + (elapsed_ticks % period) *
-                X86_VIDEO_EGA_REFERENCE_DOTS;
+                NXVM_HARDWARE_CHIPS_VIDEO_EGA_REFERENCE_DOTS;
             fields = (elapsed_ticks / period) % 32u *
-                X86_VIDEO_EGA_REFERENCE_DOTS + dots / period;
+                NXVM_HARDWARE_CHIPS_VIDEO_EGA_REFERENCE_DOTS + dots / period;
             adapter->data.raster_phase = dots % period;
         }
         adapter->data.field_phase = (lib_u8)((previous + fields) & 31u);
         if (((previous ^ adapter->data.field_phase) &
-                x86_video_ega_text_phase_mask(adapter)) != 0u)
-            x86_video_mark_dirty(adapter);
+                nxvm_hardware_chips_video_ega_text_phase_mask(adapter)) != 0u)
+            nxvm_hardware_chips_video_mark_dirty(adapter);
         return;
     }
     if (adapter->data.ega_controller_configured && !adapter->data.vga_configured)
         return;
-    if (x86_video_cga_logical_raster_active(adapter)) {
+    if (nxvm_hardware_chips_video_cga_logical_raster_active(adapter)) {
         lib_u32 phase;
 
-        period = x86_video_cga_logical_raster_period(adapter);
+        period = nxvm_hardware_chips_video_cga_logical_raster_period(adapter);
         if (period == 0u) return;
         phase = adapter->data.raster_phase;
         if (phase >= period) phase %= period;
@@ -1875,49 +1875,49 @@ static void x86_video_advance_timing(x86_video *adapter, lib_u64 elapsed_ticks)
             period - phase) {
             adapter->data.cga_logical_raster_started = LIB_TRUE;
         }
-        x86_video_advance_raster(adapter, elapsed_ticks, period);
+        nxvm_hardware_chips_video_advance_raster(adapter, elapsed_ticks, period);
         return;
     }
-    period = x86_video_raster_period(&adapter->data.text_timing);
+    period = nxvm_hardware_chips_video_raster_period(&adapter->data.text_timing);
     if (period == 0u) return;
-    x86_video_advance_raster(adapter, elapsed_ticks, period);
+    nxvm_hardware_chips_video_advance_raster(adapter, elapsed_ticks, period);
 }
 
-static lib_bool x86_video_vertical_interrupt(const x86_video *video)
+static lib_bool nxvm_hardware_chips_video_vertical_interrupt(const nxvm_hardware_chips_video_device *video)
 {
     return video->data.vertical_interrupt_pending &&
-        (video->data.crtc[X86_VIDEO_CRTC_VERTICAL_RETRACE_END] & 0x20u) == 0u;
+        (video->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_RETRACE_END] & 0x20u) == 0u;
 }
 
-lib_bool x86_video_advance(x86_video *adapter, lib_u64 elapsed_ticks)
+lib_bool nxvm_hardware_chips_video_advance(nxvm_hardware_chips_video_device *adapter, lib_u64 elapsed_ticks)
 {
     if (adapter == LIB_NULL) return LIB_FALSE;
-    x86_video_advance_timing(adapter, elapsed_ticks);
-    return x86_video_vertical_interrupt(adapter);
+    nxvm_hardware_chips_video_advance_timing(adapter, elapsed_ticks);
+    return nxvm_hardware_chips_video_vertical_interrupt(adapter);
 }
 
-void x86_video_finalize(x86_video *adapter)
+void nxvm_hardware_chips_video_finalize(nxvm_hardware_chips_video_device *adapter)
 {
     if (adapter == LIB_NULL) return;
     lib_release(adapter->data.ega_planar_vram);
     adapter->data.ega_planar_vram = LIB_NULL;
 }
 
-lib_status x86_video_configure_text_timing(x86_video *adapter,
-    const x86_video_text_timing *timing)
+lib_status nxvm_hardware_chips_video_configure_text_timing(nxvm_hardware_chips_video_device *adapter,
+    const nxvm_hardware_chips_video_text_timing *timing)
 {
-    if (adapter == LIB_NULL || !x86_video_valid_text_timing(timing)) {
+    if (adapter == LIB_NULL || !nxvm_hardware_chips_video_valid_text_timing(timing)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     adapter->data.text_timing = *timing;
     adapter->data.raster_phase = (lib_u64)timing->vertical_retrace_ticks *
         (adapter->data.ega_controller_configured && !adapter->data.vga_configured ?
-            X86_VIDEO_EGA_REFERENCE_DOTS : 1u);
+            NXVM_HARDWARE_CHIPS_VIDEO_EGA_REFERENCE_DOTS : 1u);
     return LIB_STATUS_OK;
 }
 
-lib_status x86_video_configure_cga_memory(x86_video *adapter,
-    const x86_video_cga_memory *memory)
+lib_status nxvm_hardware_chips_video_configure_cga_memory(nxvm_hardware_chips_video_device *adapter,
+    const nxvm_hardware_chips_video_cga_memory *memory)
 {
     if (adapter == LIB_NULL || adapter->data.cga_memory_configured)
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -1926,34 +1926,34 @@ lib_status x86_video_configure_cga_memory(x86_video *adapter,
     return LIB_STATUS_OK;
 }
 
-lib_status x86_video_configure_ega_sequencer(x86_video *adapter,
-    const x86_video_ega_sequencer_config *config)
+lib_status nxvm_hardware_chips_video_configure_ega_sequencer(nxvm_hardware_chips_video_device *adapter,
+    const nxvm_hardware_chips_video_ega_sequencer_config *config)
 {
     lib_u8 *planar_vram = LIB_NULL;
 
     if (adapter == LIB_NULL || config == LIB_NULL ||
-        config->aperture_base != X86_VIDEO_EGA_APERTURE_BASE ||
-        config->aperture_bytes != X86_VIDEO_EGA_APERTURE_BYTES)
+        config->aperture_base != NXVM_HARDWARE_CHIPS_VIDEO_EGA_APERTURE_BASE ||
+        config->aperture_bytes != NXVM_HARDWARE_CHIPS_VIDEO_EGA_APERTURE_BYTES)
         return LIB_STATUS_INVALID_ARGUMENT;
     if (adapter->data.ega_sequencer_configured) return LIB_STATUS_INVALID_STATE;
     if (config->planar_ega) {
         planar_vram = (lib_u8 *)(adapter->data.allocate_zero == LIB_NULL ?
-            lib_allocate_zero(1u, X86_VIDEO_EGA_PLANES * X86_VIDEO_EGA_PLANE_BYTES) :
+            lib_allocate_zero(1u, NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANES * NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES) :
             adapter->data.allocate_zero(adapter->data.allocate_context, 1u,
-                X86_VIDEO_EGA_PLANES * X86_VIDEO_EGA_PLANE_BYTES));
+                NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANES * NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES));
         if (planar_vram == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     }
     adapter->data.ega_planar_vram = planar_vram;
     adapter->data.ega_sequencer = *config;
     adapter->data.ega_sequencer_configured = LIB_TRUE;
     adapter->data.ega_planar_enabled = config->planar_ega;
-    x86_video_reset_sequencer(adapter);
-    x86_video_update_ega_geometry(adapter);
+    nxvm_hardware_chips_video_reset_sequencer(adapter);
+    nxvm_hardware_chips_video_update_ega_geometry(adapter);
     return LIB_STATUS_OK;
 }
 
-lib_status x86_video_configure_ega_controllers(x86_video *adapter,
-    const x86_video_ega_controller_config *config)
+lib_status nxvm_hardware_chips_video_configure_ega_controllers(nxvm_hardware_chips_video_device *adapter,
+    const nxvm_hardware_chips_video_ega_controller_config *config)
 {
     if (adapter == LIB_NULL || config == LIB_NULL ||
         !adapter->data.ega_sequencer_configured) {
@@ -1961,15 +1961,15 @@ lib_status x86_video_configure_ega_controllers(x86_video *adapter,
     }
     if (adapter->data.ega_controller_configured) return LIB_STATUS_INVALID_STATE;
     adapter->data.ega_controller = *config;
-    x86_video_normalize_ega_controllers(&adapter->data.ega_controller);
+    nxvm_hardware_chips_video_normalize_ega_controllers(&adapter->data.ega_controller);
     adapter->data.ega_controller_configured = LIB_TRUE;
-    adapter->data.raster_phase *= X86_VIDEO_EGA_REFERENCE_DOTS;
-    x86_video_reset_ega_controllers(adapter);
-    x86_video_update_ega_geometry(adapter);
+    adapter->data.raster_phase *= NXVM_HARDWARE_CHIPS_VIDEO_EGA_REFERENCE_DOTS;
+    nxvm_hardware_chips_video_reset_ega_controllers(adapter);
+    nxvm_hardware_chips_video_update_ega_geometry(adapter);
     return LIB_STATUS_OK;
 }
 
-lib_i32 x86_video_ega_aperture_contains(const x86_video *adapter,
+lib_i32 nxvm_hardware_chips_video_ega_aperture_contains(const nxvm_hardware_chips_video_device *adapter,
     lib_u32 physical, lib_size bytes)
 {
     if (adapter == LIB_NULL || !adapter->data.ega_sequencer_configured ||
@@ -1978,42 +1978,42 @@ lib_i32 x86_video_ega_aperture_contains(const x86_video *adapter,
         lib_u32 aperture_base;
         lib_u32 aperture_bytes;
 
-        if (!x86_video_active_ega_aperture(adapter, &aperture_base,
+        if (!nxvm_hardware_chips_video_active_ega_aperture(adapter, &aperture_base,
             &aperture_bytes)) return LIB_FALSE;
-        return x86_video_memory_range_contains(aperture_base, aperture_bytes,
+        return nxvm_hardware_chips_video_memory_range_contains(aperture_base, aperture_bytes,
             physical, bytes);
     }
 }
 
-static lib_u8 x86_video_ega_font_map(const x86_video *adapter, lib_bool secondary)
+static lib_u8 nxvm_hardware_chips_video_ega_font_map(const nxvm_hardware_chips_video_device *adapter, lib_bool secondary)
 {
     return (adapter->data.sequencer[4] & 3u) == 3u ?
         (adapter->data.sequencer[3] >> (secondary ? 2u : 0u)) & 3u : 0u;
 }
 
-static lib_u8 x86_video_ega_text_color_mask(const x86_video *adapter)
+static lib_u8 nxvm_hardware_chips_video_ega_text_color_mask(const nxvm_hardware_chips_video_device *adapter)
 {
-    return adapter->data.ega_personality == X86_VIDEO_EGA_PERSONALITY_GENERIC &&
-        x86_video_ega_font_map(adapter, LIB_FALSE) != x86_video_ega_font_map(adapter, LIB_TRUE) ?
+    return adapter->data.ega_personality == NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC &&
+        nxvm_hardware_chips_video_ega_font_map(adapter, LIB_FALSE) != nxvm_hardware_chips_video_ega_font_map(adapter, LIB_TRUE) ?
         7u : 15u;
 }
 
-static lib_bool x86_video_ega_cursor_bounds(const x86_video *adapter, lib_u8 height,
+static lib_bool nxvm_hardware_chips_video_ega_cursor_bounds(const nxvm_hardware_chips_video_device *adapter, lib_u8 height,
     lib_u8 *top, lib_u8 *bottom)
 {
-    *top = adapter->data.crtc[X86_VIDEO_CRTC_CURSOR_TOP] & 31u;
-    *bottom = adapter->data.crtc[X86_VIDEO_CRTC_CURSOR_BOTTOM] & 31u;
+    *top = adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_TOP] & 31u;
+    *bottom = adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_BOTTOM] & 31u;
     ++*top;
     return *top < height && *top <= *bottom;
 }
 
-static void x86_video_capture_planar_text_glyphs(const x86_video *adapter,
-    x86_video_snapshot *snapshot)
+static void nxvm_hardware_chips_video_capture_planar_text_glyphs(const nxvm_hardware_chips_video_device *adapter,
+    nxvm_hardware_chips_video_snapshot *snapshot)
 {
     const lib_u32 bank_bytes = 0x2000u;
-    const lib_u8 primary = x86_video_ega_font_map(adapter, LIB_FALSE);
-    const lib_u8 secondary = x86_video_ega_font_map(adapter, LIB_TRUE);
-    const lib_u8 *plane = adapter->data.ega_planar_vram + 2u * X86_VIDEO_EGA_PLANE_BYTES;
+    const lib_u8 primary = nxvm_hardware_chips_video_ega_font_map(adapter, LIB_FALSE);
+    const lib_u8 secondary = nxvm_hardware_chips_video_ega_font_map(adapter, LIB_TRUE);
+    const lib_u8 *plane = adapter->data.ega_planar_vram + 2u * NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES;
 
     snapshot->text_glyphs_present = LIB_TRUE;
     snapshot->text_glyph_height = snapshot->text_cell_height;
@@ -2024,8 +2024,8 @@ static void x86_video_capture_planar_text_glyphs(const x86_video *adapter,
         sizeof(snapshot->secondary_text_glyphs));
 }
 
-static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const x86_video_memory_reader *memory,
-    x86_video_snapshot *out_snapshot)
+static lib_status nxvm_hardware_chips_video_capture_text_snapshot_from(nxvm_hardware_chips_video_device *adapter, const nxvm_hardware_chips_video_memory_reader *memory,
+    nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
     lib_u16 row;
     lib_u16 column;
@@ -2035,8 +2035,8 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
     lib_u16 columns;
     lib_u16 rows;
     lib_size visible_bytes;
-    lib_u8 cells[X86_VIDEO_MAX_COLUMNS *
-        X86_VIDEO_MAX_ROWS * 2u];
+    lib_u8 cells[NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS *
+        NXVM_HARDWARE_CHIPS_VIDEO_MAX_ROWS * 2u];
     lib_i32 buffer_changed = LIB_FALSE;
     lib_i32 cursor_changed;
     lib_bool cursor_visible;
@@ -2045,46 +2045,46 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
     lib_bool output_active;
 
     enhanced_text = adapter->data.ega_controller_configured && !adapter->data.vga_configured;
-    planar_text = x86_video_ega_text_storage_owned(adapter);
+    planar_text = nxvm_hardware_chips_video_ega_text_storage_owned(adapter);
     if (!planar_text && (memory == LIB_NULL || memory->read == LIB_NULL))
         return LIB_STATUS_INVALID_ARGUMENT;
     output_active = adapter->data.ega_controller_configured ?
-        x86_video_ega_output_active(adapter) :
-        (adapter->data.mode_control & X86_VIDEO_MODE_VIDEO_ENABLE) != 0u;
-    columns = x86_video_text_columns(adapter);
-    rows = x86_video_text_rows(adapter);
-    if (columns == 0u || rows == 0u || columns > X86_VIDEO_MAX_COLUMNS ||
-        rows > X86_VIDEO_MAX_ROWS) return LIB_STATUS_UNSUPPORTED;
+        nxvm_hardware_chips_video_ega_output_active(adapter) :
+        (adapter->data.mode_control & NXVM_HARDWARE_CHIPS_VIDEO_MODE_VIDEO_ENABLE) != 0u;
+    columns = nxvm_hardware_chips_video_text_columns(adapter);
+    rows = nxvm_hardware_chips_video_text_rows(adapter);
+    if (columns == 0u || rows == 0u || columns > NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS ||
+        rows > NXVM_HARDWARE_CHIPS_VIDEO_MAX_ROWS) return LIB_STATUS_UNSUPPORTED;
     /* Whole-cell snapshots cannot silently round away a partial last row. */
-    if (planar_text && x86_video_ega_vertical_displayed(adapter) %
-        ((lib_u16)adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u) != 0u)
+    if (planar_text && nxvm_hardware_chips_video_ega_vertical_displayed(adapter) %
+        ((lib_u16)adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u) != 0u)
         return LIB_STATUS_UNSUPPORTED;
-    start = x86_video_crtc_word(adapter, X86_VIDEO_CRTC_START_HIGH);
-    cursor = x86_video_crtc_word(adapter, X86_VIDEO_CRTC_CURSOR_HIGH);
+    start = nxvm_hardware_chips_video_crtc_word(adapter, NXVM_HARDWARE_CHIPS_VIDEO_CRTC_START_HIGH);
+    cursor = nxvm_hardware_chips_video_crtc_word(adapter, NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_HIGH);
     visible_bytes = (lib_size)columns * rows * 2u;
     if (planar_text && output_active) {
         for (row = 0u; row < rows; ++row) {
             for (column = 0u; column < columns; ++column) {
                 const lib_u16 address = (lib_u16)(start +
-                    row * adapter->data.crtc[X86_VIDEO_CRTC_OFFSET] * 2u + column);
-                const lib_u32 offset = x86_video_ega_display_address(adapter, address, 0u);
+                    row * adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OFFSET] * 2u + column);
+                const lib_u32 offset = nxvm_hardware_chips_video_ega_display_address(adapter, address, 0u);
                 const lib_size cell = ((lib_size)row * columns + column) * 2u;
 
                 cells[cell] = adapter->data.ega_planar_vram[offset];
-                cells[cell + 1u] = adapter->data.ega_planar_vram[X86_VIDEO_EGA_PLANE_BYTES + offset];
+                cells[cell + 1u] = adapter->data.ega_planar_vram[NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES + offset];
             }
         }
     } else if (!planar_text) {
-        const lib_u16 start_byte = (lib_u16)((start % (X86_VIDEO_TEXT_BYTES / 2u)) * 2u);
-        lib_size first_bytes = X86_VIDEO_TEXT_BYTES - start_byte;
+        const lib_u16 start_byte = (lib_u16)((start % (NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BYTES / 2u)) * 2u);
+        lib_size first_bytes = NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BYTES - start_byte;
         lib_status status;
 
         if (first_bytes > visible_bytes) first_bytes = visible_bytes;
-        status = memory->read(memory->context, X86_VIDEO_TEXT_BASE + start_byte,
+        status = memory->read(memory->context, NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BASE + start_byte,
             cells, first_bytes);
         if (status != LIB_STATUS_OK) return status;
         if (first_bytes < visible_bytes) {
-            status = memory->read(memory->context, X86_VIDEO_TEXT_BASE,
+            status = memory->read(memory->context, NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BASE,
                 cells + first_bytes, visible_bytes - first_bytes);
             if (status != LIB_STATUS_OK) return status;
         }
@@ -2095,33 +2095,33 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
             cells[row + 1u] = 0u;
         }
     }
-    lib_memory_set(out_snapshot, 0, lib_offsetof(x86_video_snapshot, pixels));
-    out_snapshot->kind = X86_VIDEO_KIND_TEXT;
+    lib_memory_set(out_snapshot, 0, lib_offsetof(nxvm_hardware_chips_video_snapshot, pixels));
+    out_snapshot->kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT;
     out_snapshot->columns = columns;
     out_snapshot->rows = rows;
-    out_snapshot->text_foreground_mask = planar_text ? x86_video_ega_text_color_mask(adapter) : 15u;
+    out_snapshot->text_foreground_mask = planar_text ? nxvm_hardware_chips_video_ega_text_color_mask(adapter) : 15u;
     out_snapshot->text_cell_height = (lib_u8)(adapter->data.crtc[
-        X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u);
-    for (column = 0u; column < X86_VIDEO_PALETTE_ENTRIES;
+        NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u);
+    for (column = 0u; column < NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES;
         ++column) {
         if (enhanced_text) {
             out_snapshot->palette_rgb[column] = output_active ?
-                x86_video_ega_palette_color(adapter,
+                nxvm_hardware_chips_video_ega_palette_color(adapter,
                     adapter->data.attribute[column & adapter->data.attribute[18] & 15u]) : 0u;
         } else {
-            out_snapshot->palette_rgb[column] = x86_video_rgbi_color((lib_u8)column);
+            out_snapshot->palette_rgb[column] = nxvm_hardware_chips_video_rgbi_color((lib_u8)column);
         }
     }
     out_snapshot->cursor_top = adapter->data.crtc[
-        X86_VIDEO_CRTC_CURSOR_TOP] & 0x1fu;
+        NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_TOP] & 0x1fu;
     out_snapshot->cursor_bottom = adapter->data.crtc[
-        X86_VIDEO_CRTC_CURSOR_BOTTOM] & 0x1fu;
+        NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_BOTTOM] & 0x1fu;
     if (planar_text) {
         relative_cursor = (lib_u16)(columns * rows);
         for (row = 0u; row < rows; ++row) {
             const lib_u16 delta = (lib_u16)(cursor - start -
-                row * adapter->data.crtc[X86_VIDEO_CRTC_OFFSET] * 2u);
-            const lib_u8 skew = (adapter->data.crtc[X86_VIDEO_CRTC_CURSOR_BOTTOM] >> 5u) & 3u;
+                row * adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OFFSET] * 2u);
+            const lib_u8 skew = (adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_BOTTOM] >> 5u) & 3u;
 
             if (delta < columns && delta + skew < columns) {
                 relative_cursor = (lib_u16)(row * columns + delta + skew);
@@ -2130,24 +2130,24 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
         }
     } else {
         relative_cursor = (lib_u16)((cursor - start) %
-            (X86_VIDEO_TEXT_BYTES / 2u));
+            (NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BYTES / 2u));
     }
     out_snapshot->cursor_enabled = output_active && relative_cursor < columns * rows;
     cursor_visible = LIB_TRUE;
         if (adapter->data.ega_controller_configured && !adapter->data.vga_configured) {
-        out_snapshot->cursor_enabled &= x86_video_ega_cursor_bounds(adapter, out_snapshot->text_cell_height,
+        out_snapshot->cursor_enabled &= nxvm_hardware_chips_video_ega_cursor_bounds(adapter, out_snapshot->text_cell_height,
             &out_snapshot->cursor_top, &out_snapshot->cursor_bottom);
         cursor_visible = (adapter->data.field_phase & 16u) == 0u;
     } else if (!adapter->data.ega_controller_configured) {
         const lib_u8 mode = (lib_u8)((adapter->data.crtc[
-            X86_VIDEO_CRTC_CURSOR_TOP] >> 5u) & 3u);
+            NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_TOP] >> 5u) & 3u);
 
         out_snapshot->cursor_enabled &= out_snapshot->cursor_top <= out_snapshot->cursor_bottom &&
             mode != 1u;
         cursor_visible = mode < 2u || (adapter->data.field_phase &
             (mode == 2u ? 8u : 16u)) == 0u;
     } else {
-        out_snapshot->cursor_enabled &= (adapter->data.crtc[X86_VIDEO_CRTC_CURSOR_TOP] &
+        out_snapshot->cursor_enabled &= (adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_TOP] &
             0x20u) == 0u && out_snapshot->cursor_top <= out_snapshot->cursor_bottom;
     }
     out_snapshot->cursor_visible = out_snapshot->cursor_enabled && cursor_visible;
@@ -2160,7 +2160,7 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
      * overlapping cell bytes would otherwise retain a stale short frame in
      * every presentation consumer. */
     buffer_changed = !adapter->data.captured || adapter->data.captured_kind !=
-        X86_VIDEO_KIND_TEXT ||
+        NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT ||
         adapter->data.captured_generation != adapter->data.dirty_generation ||
         adapter->data.captured_columns != columns ||
         adapter->data.captured_rows != rows ||
@@ -2170,12 +2170,12 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
         lib_memory_copy(adapter->data.text_cells, cells, visible_bytes);
         for (row = 0u; row < rows; ++row) {
             for (column = 0u; column < columns; ++column) {
-                lib_u16 index = (lib_u16)(row * X86_VIDEO_MAX_COLUMNS + column);
+                lib_u16 index = (lib_u16)(row * NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS + column);
                 lib_u16 cell = (lib_u16)(row * columns + column);
                 adapter->data.characters[index] = cells[(lib_size)cell * 2u];
                 adapter->data.attributes[index] = cells[(lib_size)cell * 2u + 1u];
                 if (!adapter->data.ega_controller_configured &&
-                    (adapter->data.mode_control & X86_VIDEO_MODE_BLINK) != 0u) {
+                    (adapter->data.mode_control & NXVM_HARDWARE_CHIPS_VIDEO_MODE_BLINK) != 0u) {
                     const lib_u8 attribute = adapter->data.attributes[index];
 
                     adapter->data.attributes[index] &= 0x7fu;
@@ -2192,14 +2192,14 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
     lib_memory_copy(out_snapshot->attributes, adapter->data.attributes,
         sizeof(out_snapshot->attributes));
     if (planar_text) {
-        x86_video_capture_planar_text_glyphs(adapter, out_snapshot);
+        nxvm_hardware_chips_video_capture_planar_text_glyphs(adapter, out_snapshot);
     } else {
         out_snapshot->text_glyphs_present = adapter->data.text_glyphs.present;
-        out_snapshot->text_glyph_height = X86_VIDEO_TEXT_GLYPH_DEFAULT_ROWS;
-        for (lib_size glyph = 0u; glyph < X86_VIDEO_TEXT_GLYPH_COUNT; ++glyph)
-            lib_memory_copy(out_snapshot->text_glyphs + glyph * X86_VIDEO_TEXT_GLYPH_ROWS,
-                adapter->data.text_glyphs.bytes + glyph * X86_VIDEO_TEXT_GLYPH_DEFAULT_ROWS,
-                X86_VIDEO_TEXT_GLYPH_DEFAULT_ROWS);
+        out_snapshot->text_glyph_height = NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_DEFAULT_ROWS;
+        for (lib_size glyph = 0u; glyph < NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_COUNT; ++glyph)
+            lib_memory_copy(out_snapshot->text_glyphs + glyph * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS,
+                adapter->data.text_glyphs.bytes + glyph * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_DEFAULT_ROWS,
+                NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_DEFAULT_ROWS);
     }
     cursor_changed = !adapter->data.captured ||
         adapter->data.captured_cursor_top != out_snapshot->cursor_top ||
@@ -2209,7 +2209,7 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
         adapter->data.captured_cursor_y != out_snapshot->cursor_y ||
         adapter->data.captured_cursor_visible != out_snapshot->cursor_visible ||
         adapter->data.captured_cursor_enabled != out_snapshot->cursor_enabled;
-    if (buffer_changed || cursor_changed) x86_video_mark_dirty(adapter);
+    if (buffer_changed || cursor_changed) nxvm_hardware_chips_video_mark_dirty(adapter);
     adapter->data.captured_generation = adapter->data.dirty_generation;
     adapter->data.captured_cursor_top = out_snapshot->cursor_top;
     adapter->data.captured_cursor_bottom = out_snapshot->cursor_bottom;
@@ -2222,16 +2222,16 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
     adapter->data.captured_cursor_visible = out_snapshot->cursor_visible;
     adapter->data.captured_cursor_enabled = out_snapshot->cursor_enabled;
     adapter->data.captured = LIB_TRUE;
-    adapter->data.captured_kind = X86_VIDEO_KIND_TEXT;
+    adapter->data.captured_kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT;
     out_snapshot->buffer_changed = buffer_changed;
     out_snapshot->cursor_changed = cursor_changed;
     return LIB_STATUS_OK;
 }
 
-void x86_video_observe_snapshot(const x86_video *adapter,
+void nxvm_hardware_chips_video_observe_snapshot(const nxvm_hardware_chips_video_device *adapter,
     lib_u8 acknowledged_generation_valid,
     lib_u64 acknowledged_generation,
-    x86_video_snapshot_observation *out_observation)
+    nxvm_hardware_chips_video_snapshot_observation *out_observation)
 {
     lib_i32 reliable;
 
@@ -2243,14 +2243,14 @@ void x86_video_observe_snapshot(const x86_video *adapter,
     }
     reliable = adapter->data.cga_memory_configured ||
         (adapter->data.ega_planar_enabled &&
-        !x86_video_ega_output_active(adapter)) ||
-        x86_video_vga_mode13_active(adapter) ||
-        x86_video_ega_planar_display_active(adapter);
+        !nxvm_hardware_chips_video_ega_output_active(adapter)) ||
+        nxvm_hardware_chips_video_vga_mode13_active(adapter) ||
+        nxvm_hardware_chips_video_ega_planar_display_active(adapter);
     /* Live planar text owns every captured byte; the logical CGA compatibility
      * view still borrows backing. CPU RAM gating does not change scanout ownership. */
     if (adapter->data.ega_controller_configured && !adapter->data.vga_configured &&
         (adapter->data.graphics[6] & 1u) == 0u && !adapter->data.cga_memory_configured)
-        reliable = x86_video_ega_text_storage_owned(adapter);
+        reliable = nxvm_hardware_chips_video_ega_text_storage_owned(adapter);
     if (!reliable) {
         out_observation->capture_required = LIB_TRUE;
         return;
@@ -2261,22 +2261,22 @@ void x86_video_observe_snapshot(const x86_video *adapter,
         acknowledged_generation != out_observation->generation;
 }
 
-static lib_status x86_video_capture_graphics_snapshot(x86_video *adapter,
-    const x86_video_memory_reader *memory, x86_video_snapshot *out_snapshot)
+static lib_status nxvm_hardware_chips_video_capture_graphics_snapshot(nxvm_hardware_chips_video_device *adapter,
+    const nxvm_hardware_chips_video_memory_reader *memory, nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
-    lib_u8 bytes[X86_VIDEO_VIDEO_BYTES];
-    const lib_u32 start_byte = ((lib_u32)x86_video_crtc_word(adapter,
-        X86_VIDEO_CRTC_START_HIGH) * 2u) & (X86_VIDEO_GRAPHICS_ODD_ROW_OFFSET - 1u);
+    lib_u8 bytes[NXVM_HARDWARE_CHIPS_VIDEO_VIDEO_BYTES];
+    const lib_u32 start_byte = ((lib_u32)nxvm_hardware_chips_video_crtc_word(adapter,
+        NXVM_HARDWARE_CHIPS_VIDEO_CRTC_START_HIGH) * 2u) & (NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_ODD_ROW_OFFSET - 1u);
     lib_u16 y;
     lib_u16 x;
     lib_i32 buffer_changed;
     lib_status status;
 
     if (memory == LIB_NULL || memory->read == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = memory->read(memory->context, X86_VIDEO_VIDEO_BASE, bytes, sizeof(bytes));
+    status = memory->read(memory->context, NXVM_HARDWARE_CHIPS_VIDEO_VIDEO_BASE, bytes, sizeof(bytes));
     if (status != LIB_STATUS_OK) return status;
     buffer_changed = !adapter->data.captured || adapter->data.captured_kind !=
-        X86_VIDEO_KIND_CGA_320X200X4 ||
+        NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_320X200X4 ||
         adapter->data.captured_generation != adapter->data.dirty_generation ||
         adapter->data.captured_mode_control != adapter->data.mode_control ||
         adapter->data.captured_color_select != adapter->data.color_select || lib_memory_compare(
@@ -2285,23 +2285,23 @@ static lib_status x86_video_capture_graphics_snapshot(x86_video *adapter,
         lib_memory_copy(adapter->data.graphics_bytes, bytes, sizeof(bytes));
     }
     lib_memory_set(out_snapshot, 0, sizeof(*out_snapshot));
-    out_snapshot->kind = X86_VIDEO_KIND_CGA_320X200X4;
-    out_snapshot->pixel_width = X86_VIDEO_GRAPHICS_WIDTH;
-    out_snapshot->pixel_height = X86_VIDEO_GRAPHICS_HEIGHT;
-    x86_video_graphics_palette(adapter, out_snapshot->palette_rgb);
-    for (y = 0u; y < X86_VIDEO_GRAPHICS_HEIGHT; ++y) {
-        const lib_u32 bank = (lib_u32)(y & 1u) * X86_VIDEO_GRAPHICS_ODD_ROW_OFFSET;
+    out_snapshot->kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_320X200X4;
+    out_snapshot->pixel_width = NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_WIDTH;
+    out_snapshot->pixel_height = NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_HEIGHT;
+    nxvm_hardware_chips_video_graphics_palette(adapter, out_snapshot->palette_rgb);
+    for (y = 0u; y < NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_HEIGHT; ++y) {
+        const lib_u32 bank = (lib_u32)(y & 1u) * NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_ODD_ROW_OFFSET;
         const lib_u32 row_offset = start_byte + (lib_u32)(y >> 1) *
-            X86_VIDEO_GRAPHICS_BYTES_PER_ROW;
-        for (x = 0u; x < X86_VIDEO_GRAPHICS_WIDTH; ++x) {
+            NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_BYTES_PER_ROW;
+        for (x = 0u; x < NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_WIDTH; ++x) {
             lib_u8 byte = bytes[bank + ((row_offset + (x >> 2)) &
-                (X86_VIDEO_GRAPHICS_ODD_ROW_OFFSET - 1u))];
-            out_snapshot->pixels[(lib_u32)y * X86_VIDEO_GRAPHICS_WIDTH + x] =
+                (NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_ODD_ROW_OFFSET - 1u))];
+            out_snapshot->pixels[(lib_u32)y * NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_WIDTH + x] =
                 (lib_u8)((byte >> (6u - 2u * (x & 3u))) & 0x03u);
         }
     }
     adapter->data.captured = LIB_TRUE;
-    adapter->data.captured_kind = X86_VIDEO_KIND_CGA_320X200X4;
+    adapter->data.captured_kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_320X200X4;
     adapter->data.captured_generation = adapter->data.dirty_generation;
     adapter->data.captured_mode_control = adapter->data.mode_control;
     adapter->data.captured_color_select = adapter->data.color_select;
@@ -2310,47 +2310,47 @@ static lib_status x86_video_capture_graphics_snapshot(x86_video *adapter,
     return LIB_STATUS_OK;
 }
 
-static lib_status x86_video_capture_high_res_graphics_snapshot(x86_video *adapter,
-    const x86_video_memory_reader *memory, x86_video_snapshot *out_snapshot)
+static lib_status nxvm_hardware_chips_video_capture_high_res_graphics_snapshot(nxvm_hardware_chips_video_device *adapter,
+    const nxvm_hardware_chips_video_memory_reader *memory, nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
-    lib_u8 bytes[X86_VIDEO_VIDEO_BYTES];
-    const lib_u32 start_byte = ((lib_u32)x86_video_crtc_word(adapter,
-        X86_VIDEO_CRTC_START_HIGH) * 2u) & (X86_VIDEO_GRAPHICS_ODD_ROW_OFFSET - 1u);
+    lib_u8 bytes[NXVM_HARDWARE_CHIPS_VIDEO_VIDEO_BYTES];
+    const lib_u32 start_byte = ((lib_u32)nxvm_hardware_chips_video_crtc_word(adapter,
+        NXVM_HARDWARE_CHIPS_VIDEO_CRTC_START_HIGH) * 2u) & (NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_ODD_ROW_OFFSET - 1u);
     lib_u16 y;
     lib_u16 x;
     lib_i32 buffer_changed;
     lib_status status;
 
     if (memory == LIB_NULL || memory->read == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = memory->read(memory->context, X86_VIDEO_VIDEO_BASE, bytes, sizeof(bytes));
+    status = memory->read(memory->context, NXVM_HARDWARE_CHIPS_VIDEO_VIDEO_BASE, bytes, sizeof(bytes));
     if (status != LIB_STATUS_OK) return status;
     buffer_changed = !adapter->data.captured || adapter->data.captured_kind !=
-        X86_VIDEO_KIND_CGA_640X200X2 ||
+        NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_640X200X2 ||
         adapter->data.captured_generation != adapter->data.dirty_generation ||
         adapter->data.captured_mode_control != adapter->data.mode_control ||
         adapter->data.captured_color_select != adapter->data.color_select ||
         lib_memory_compare(adapter->data.graphics_bytes, bytes, sizeof(bytes)) != 0;
     if (buffer_changed) lib_memory_copy(adapter->data.graphics_bytes, bytes, sizeof(bytes));
     lib_memory_set(out_snapshot, 0, sizeof(*out_snapshot));
-    out_snapshot->kind = X86_VIDEO_KIND_CGA_640X200X2;
-    out_snapshot->pixel_width = X86_VIDEO_CGA_HIGH_RES_WIDTH;
-    out_snapshot->pixel_height = X86_VIDEO_GRAPHICS_HEIGHT;
-    x86_video_high_res_palette(adapter, out_snapshot->palette_rgb);
-    for (y = 0u; y < X86_VIDEO_GRAPHICS_HEIGHT; ++y) {
-        const lib_u32 bank = (lib_u32)(y & 1u) * X86_VIDEO_GRAPHICS_ODD_ROW_OFFSET;
+    out_snapshot->kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_640X200X2;
+    out_snapshot->pixel_width = NXVM_HARDWARE_CHIPS_VIDEO_CGA_HIGH_RES_WIDTH;
+    out_snapshot->pixel_height = NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_HEIGHT;
+    nxvm_hardware_chips_video_high_res_palette(adapter, out_snapshot->palette_rgb);
+    for (y = 0u; y < NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_HEIGHT; ++y) {
+        const lib_u32 bank = (lib_u32)(y & 1u) * NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_ODD_ROW_OFFSET;
         const lib_u32 row_offset = start_byte + (lib_u32)(y >> 1) *
-            X86_VIDEO_GRAPHICS_BYTES_PER_ROW;
+            NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_BYTES_PER_ROW;
 
-        for (x = 0u; x < X86_VIDEO_CGA_HIGH_RES_WIDTH; ++x) {
+        for (x = 0u; x < NXVM_HARDWARE_CHIPS_VIDEO_CGA_HIGH_RES_WIDTH; ++x) {
             lib_u8 byte = bytes[bank + ((row_offset + (x >> 3u)) &
-                (X86_VIDEO_GRAPHICS_ODD_ROW_OFFSET - 1u))];
+                (NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_ODD_ROW_OFFSET - 1u))];
 
-            out_snapshot->pixels[(lib_u32)y * X86_VIDEO_CGA_HIGH_RES_WIDTH + x] =
+            out_snapshot->pixels[(lib_u32)y * NXVM_HARDWARE_CHIPS_VIDEO_CGA_HIGH_RES_WIDTH + x] =
                 (lib_u8)((byte >> (7u - (x & 7u))) & 0x01u);
         }
     }
     adapter->data.captured = LIB_TRUE;
-    adapter->data.captured_kind = X86_VIDEO_KIND_CGA_640X200X2;
+    adapter->data.captured_kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_640X200X2;
     adapter->data.captured_generation = adapter->data.dirty_generation;
     adapter->data.captured_mode_control = adapter->data.mode_control;
     adapter->data.captured_color_select = adapter->data.color_select;
@@ -2359,10 +2359,10 @@ static lib_status x86_video_capture_high_res_graphics_snapshot(x86_video *adapte
     return LIB_STATUS_OK;
 }
 
-static lib_u32 x86_video_ega_display_address(const x86_video *adapter,
+static lib_u32 nxvm_hardware_chips_video_ega_display_address(const nxvm_hardware_chips_video_device *adapter,
     lib_u16 address, lib_u8 row_scan)
 {
-    const lib_u8 mode = adapter->data.crtc[X86_VIDEO_CRTC_MODE_CONTROL];
+    const lib_u8 mode = adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MODE_CONTROL];
     lib_u32 offset = address;
 
     if ((mode & 0x40u) == 0u) offset = ((offset << 1u) & 0xffffu) |
@@ -2372,36 +2372,36 @@ static lib_u32 x86_video_ega_display_address(const x86_video *adapter,
     return offset;
 }
 
-static lib_u16 x86_video_ega_scanout_address(const x86_video *adapter,
+static lib_u16 nxvm_hardware_chips_video_ega_scanout_address(const nxvm_hardware_chips_video_device *adapter,
     lib_u32 column, lib_u16 y, lib_u8 *out_row_scan)
 {
-    const lib_u32 scanline = y / x86_video_ega_vertical_scale(adapter);
-    const lib_u32 compare = adapter->data.crtc[X86_VIDEO_CRTC_LINE_COMPARE] |
-        ((lib_u32)(adapter->data.crtc[X86_VIDEO_CRTC_OVERFLOW] & 0x10u) << 4u);
-    const lib_u32 height = adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u;
+    const lib_u32 scanline = y / nxvm_hardware_chips_video_ega_vertical_scale(adapter);
+    const lib_u32 compare = adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_LINE_COMPARE] |
+        ((lib_u32)(adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OVERFLOW] & 0x10u) << 4u);
+    const lib_u32 height = adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u;
     const lib_u32 raster = scanline > compare ? scanline - compare - 1u :
-        scanline + adapter->data.crtc[X86_VIDEO_CRT_INTERLACE_SKEW];
+        scanline + adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRT_INTERLACE_SKEW];
     const lib_u32 start = scanline > compare ? 0u :
-        x86_video_crtc_word(adapter, X86_VIDEO_CRTC_START_HIGH);
+        nxvm_hardware_chips_video_crtc_word(adapter, NXVM_HARDWARE_CHIPS_VIDEO_CRTC_START_HIGH);
     const lib_u32 address = start + (raster / height) *
-        adapter->data.crtc[X86_VIDEO_CRTC_OFFSET] * 2u +
-        (column >> ((adapter->data.crtc[X86_VIDEO_CRTC_MODE_CONTROL] & 8u) != 0u ? 1u : 0u));
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OFFSET] * 2u +
+        (column >> ((adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MODE_CONTROL] & 8u) != 0u ? 1u : 0u));
 
     *out_row_scan = (lib_u8)(raster % height);
     return (lib_u16)address;
 }
 
-static lib_u32 x86_video_ega_graphics_offset(const x86_video *adapter,
+static lib_u32 nxvm_hardware_chips_video_ega_graphics_offset(const nxvm_hardware_chips_video_device *adapter,
     lib_u32 position, lib_u16 y)
 {
     lib_u8 row_scan;
-    const lib_u16 address = x86_video_ega_scanout_address(adapter,
+    const lib_u16 address = nxvm_hardware_chips_video_ega_scanout_address(adapter,
         position >> 3u, y, &row_scan);
 
-    return x86_video_ega_display_address(adapter, address, row_scan);
+    return nxvm_hardware_chips_video_ega_display_address(adapter, address, row_scan);
 }
 
-static lib_u8 x86_video_ega_text_pixel(const x86_video *adapter, lib_u16 x, lib_u16 y)
+static lib_u8 nxvm_hardware_chips_video_ega_text_pixel(const nxvm_hardware_chips_video_device *adapter, lib_u16 x, lib_u16 y)
 {
     const lib_u8 width = (adapter->data.sequencer[1] & 1u) != 0u ? 8u : 9u;
     const lib_u8 pan = width == 9u ?
@@ -2409,75 +2409,75 @@ static lib_u8 x86_video_ega_text_pixel(const x86_video *adapter, lib_u16 x, lib_
         adapter->data.attribute[19];
     const lib_u32 position = (lib_u32)x + pan;
     lib_u8 row_scan;
-    const lib_u16 address = x86_video_ega_scanout_address(adapter,
+    const lib_u16 address = nxvm_hardware_chips_video_ega_scanout_address(adapter,
         position / width, y, &row_scan);
-    const lib_u32 offset = x86_video_ega_display_address(adapter, address, row_scan);
+    const lib_u32 offset = nxvm_hardware_chips_video_ega_display_address(adapter, address, row_scan);
     const lib_u8 character = adapter->data.ega_planar_vram[offset];
-    const lib_u8 attribute = adapter->data.ega_planar_vram[X86_VIDEO_EGA_PLANE_BYTES + offset];
-    const lib_u8 bank = x86_video_ega_font_map(adapter, (attribute & 8u) != 0u);
+    const lib_u8 attribute = adapter->data.ega_planar_vram[NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES + offset];
+    const lib_u8 bank = nxvm_hardware_chips_video_ega_font_map(adapter, (attribute & 8u) != 0u);
     const lib_u32 bank_bytes = 0x2000u;
-    const lib_u8 bits = adapter->data.ega_planar_vram[2u * X86_VIDEO_EGA_PLANE_BYTES +
-        bank * bank_bytes + (lib_u32)character * X86_VIDEO_TEXT_GLYPH_ROWS + row_scan];
+    const lib_u8 bits = adapter->data.ega_planar_vram[2u * NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES +
+        bank * bank_bytes + (lib_u32)character * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS + row_scan];
     const lib_u8 dot = (lib_u8)(position % width);
     lib_bool foreground = dot < 8u ? (bits & (0x80u >> dot)) != 0u :
         (adapter->data.attribute[16] & 4u) != 0u && character >= 0xc0u &&
         character <= 0xdfu && (bits & 1u) != 0u;
     lib_u8 cursor_top;
     lib_u8 cursor_end;
-    const lib_u8 skew = (adapter->data.crtc[X86_VIDEO_CRTC_CURSOR_BOTTOM] >> 5u) & 3u;
+    const lib_u8 skew = (adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_BOTTOM] >> 5u) & 3u;
     lib_u8 cursor_scan;
 
-    if (!x86_video_ega_output_active(adapter)) return 0u;
-    if (x86_video_ega_blank_at(adapter, x + x86_video_ega_display_skew_pixels(adapter), y))
-        return X86_VIDEO_EGA_BLANK_PIXEL;
-    if ((attribute & 0x77u) == 1u && row_scan == x86_video_ega_underline_scan(adapter))
+    if (!nxvm_hardware_chips_video_ega_output_active(adapter)) return 0u;
+    if (nxvm_hardware_chips_video_ega_blank_at(adapter, x + nxvm_hardware_chips_video_ega_display_skew_pixels(adapter), y))
+        return NXVM_HARDWARE_CHIPS_VIDEO_EGA_BLANK_PIXEL;
+    if ((attribute & 0x77u) == 1u && row_scan == nxvm_hardware_chips_video_ega_underline_scan(adapter))
         foreground = LIB_TRUE;
     if ((adapter->data.attribute[16] & 8u) != 0u && (attribute & 0x80u) != 0u &&
         (adapter->data.field_phase & 16u) != 0u) foreground = LIB_FALSE;
-    if (x86_video_ega_cursor_bounds(adapter,
-            adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u,
+    if (nxvm_hardware_chips_video_ega_cursor_bounds(adapter,
+            adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u,
             &cursor_top, &cursor_end) &&
         (adapter->data.field_phase & 16u) == 0u &&
         position / width >= skew &&
-        x86_video_ega_scanout_address(adapter, position / width - skew, y, &cursor_scan) ==
-            x86_video_crtc_word(adapter, X86_VIDEO_CRTC_CURSOR_HIGH) &&
+        nxvm_hardware_chips_video_ega_scanout_address(adapter, position / width - skew, y, &cursor_scan) ==
+            nxvm_hardware_chips_video_crtc_word(adapter, NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_HIGH) &&
         row_scan >= cursor_top && row_scan <= cursor_end) foreground = LIB_TRUE;
-    return foreground ? attribute & x86_video_ega_text_color_mask(adapter) :
+    return foreground ? attribute & nxvm_hardware_chips_video_ega_text_color_mask(adapter) :
         (attribute >> 4u) & ((adapter->data.attribute[16] & 8u) != 0u ? 7u : 15u);
 }
 
-static lib_status x86_video_capture_text_pixels(x86_video *adapter,
-    x86_video_snapshot *snapshot)
+static lib_status nxvm_hardware_chips_video_capture_text_pixels(nxvm_hardware_chips_video_device *adapter,
+    nxvm_hardware_chips_video_snapshot *snapshot)
 {
-    const lib_u32 width = (adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_DISPLAYED] + 1u) *
+    const lib_u32 width = (adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_DISPLAYED] + 1u) *
         ((adapter->data.sequencer[1] & 1u) != 0u ? 8u : 9u);
-    const lib_u32 height = x86_video_ega_vertical_displayed(adapter) *
-        x86_video_ega_vertical_scale(adapter);
+    const lib_u32 height = nxvm_hardware_chips_video_ega_vertical_displayed(adapter) *
+        nxvm_hardware_chips_video_ega_vertical_scale(adapter);
     const lib_bool changed = !adapter->data.captured ||
-        adapter->data.captured_kind != X86_VIDEO_KIND_TEXT_PIXELS ||
+        adapter->data.captured_kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS ||
         adapter->data.captured_generation != adapter->data.dirty_generation;
 
-    if (width > X86_VIDEO_PIXEL_WIDTH || height > X86_VIDEO_PIXEL_HEIGHT ||
-        adapter->data.crtc[X86_VIDEO_CRT_INTERLACE_SKEW] >
-            adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] ||
+    if (width > NXVM_HARDWARE_CHIPS_VIDEO_PIXEL_WIDTH || height > NXVM_HARDWARE_CHIPS_VIDEO_PIXEL_HEIGHT ||
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRT_INTERLACE_SKEW] >
+            adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] ||
         adapter->data.attribute[19] > ((adapter->data.sequencer[1] & 1u) != 0u ? 7u : 8u))
         return LIB_STATUS_UNSUPPORTED;
-    lib_memory_set(snapshot, 0, lib_offsetof(x86_video_snapshot, pixels));
-    snapshot->kind = X86_VIDEO_KIND_TEXT_PIXELS;
+    lib_memory_set(snapshot, 0, lib_offsetof(nxvm_hardware_chips_video_snapshot, pixels));
+    snapshot->kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS;
     snapshot->pixel_width = (lib_u16)width;
     snapshot->pixel_height = (lib_u16)height;
-    for (lib_u32 index = 0u; index < X86_VIDEO_PALETTE_ENTRIES; ++index)
-        snapshot->palette_rgb[index] = x86_video_ega_output_active(adapter) ?
-            x86_video_ega_palette_color(adapter, adapter->data.attribute[index &
+    for (lib_u32 index = 0u; index < NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES; ++index)
+        snapshot->palette_rgb[index] = nxvm_hardware_chips_video_ega_output_active(adapter) ?
+            nxvm_hardware_chips_video_ega_palette_color(adapter, adapter->data.attribute[index &
                 adapter->data.attribute[18] & 15u]) : 0u;
-    snapshot->palette_rgb[X86_VIDEO_EGA_BLANK_PIXEL] = 0u;
+    snapshot->palette_rgb[NXVM_HARDWARE_CHIPS_VIDEO_EGA_BLANK_PIXEL] = 0u;
     for (lib_u16 y = 0u; y < height; ++y)
         for (lib_u16 x = 0u; x < width; ++x)
-            snapshot->pixels[(lib_u32)y * width + x] = x86_video_ega_text_pixel(adapter, x, y);
+            snapshot->pixels[(lib_u32)y * width + x] = nxvm_hardware_chips_video_ega_text_pixel(adapter, x, y);
     snapshot->buffer_changed = changed;
     snapshot->cursor_changed = LIB_FALSE;
     adapter->data.captured = LIB_TRUE;
-    adapter->data.captured_kind = X86_VIDEO_KIND_TEXT_PIXELS;
+    adapter->data.captured_kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS;
     adapter->data.captured_generation = adapter->data.dirty_generation;
     return LIB_STATUS_OK;
 }
@@ -2485,20 +2485,20 @@ static lib_status x86_video_capture_text_pixels(x86_video *adapter,
 /* Eight palette indices in scan order, low byte first. Multiplication
  * repeats the input every nine bits, placing bit 7 at position 7,
  * bit 6 at 15, ... and bit 0 at 63. Extract one bit per byte. */
-static lib_u64 x86_video_ega_plane_pixels(const x86_video *adapter, lib_u32 offset)
+static lib_u64 nxvm_hardware_chips_video_ega_plane_pixels(const nxvm_hardware_chips_video_device *adapter, lib_u32 offset)
 {
     lib_u64 indices = 0u;
 
-    for (lib_u8 plane = 0u; plane < X86_VIDEO_EGA_PLANES; ++plane) {
+    for (lib_u8 plane = 0u; plane < NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANES; ++plane) {
         const lib_u8 sample = adapter->data.ega_planar_vram[
-            (lib_size)plane * X86_VIDEO_EGA_PLANE_BYTES + offset];
+            (lib_size)plane * NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES + offset];
         const lib_u64 spread = (sample * 0x8040201008040201ull) >> 7u;
         indices |= (spread & 0x0101010101010101ull) << plane;
     }
     return indices;
 }
 
-static lib_u8 x86_video_ega_diagnostic(const x86_video *adapter)
+static lib_u8 nxvm_hardware_chips_video_ega_diagnostic(const nxvm_hardware_chips_video_device *adapter)
 {
     static const lib_u8 mux_bits[4][2] = {
         {0u, 2u}, {1u, 3u}, {4u, 5u}, {0u, 0u}
@@ -2508,40 +2508,40 @@ static lib_u8 x86_video_ega_diagnostic(const x86_video *adapter)
     const lib_u32 period = adapter->data.ega_field_dots;
     lib_u32 phase, x, y, offset;
     lib_u8 color;
-    x86_video_kind kind;
+    nxvm_hardware_chips_video_kind kind;
 
     const lib_bool graphics = (adapter->data.graphics[6] & 1u) != 0u;
 
-    if (!x86_video_ega_output_active(adapter) ||
+    if (!nxvm_hardware_chips_video_ega_output_active(adapter) ||
         period == 0u ||
-        (x86_video_status(adapter) & X86_VIDEO_STATUS_DISPLAY_ENABLE) == 0u ||
-        adapter->data.crtc[X86_VIDEO_CRT_INTERLACE_SKEW] >
-            adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] ||
+        (nxvm_hardware_chips_video_status(adapter) & NXVM_HARDWARE_CHIPS_VIDEO_STATUS_DISPLAY_ENABLE) == 0u ||
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRT_INTERLACE_SKEW] >
+            adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] ||
         adapter->data.attribute[19] > ((adapter->data.sequencer[1] & 1u) != 0u ? 7u : 8u) ||
         select == 3u) return 0u;
     if (graphics && ((adapter->data.sequencer[1] & 1u) == 0u ||
-        !x86_video_ega_display_kind(adapter, &kind))) return 0u;
-    if (!graphics && !x86_video_ega_text_storage_owned(adapter)) return 0u;
-    phase = x86_video_ega_phase(adapter, period);
-    x = (phase % horizontal) / x86_video_ega_horizontal_scale(adapter);
-    if (x < x86_video_ega_display_skew_pixels(adapter)) return 0u;
-    x -= x86_video_ega_display_skew_pixels(adapter);
+        !nxvm_hardware_chips_video_ega_display_kind(adapter, &kind))) return 0u;
+    if (!graphics && !nxvm_hardware_chips_video_ega_text_storage_owned(adapter)) return 0u;
+    phase = nxvm_hardware_chips_video_ega_phase(adapter, period);
+    x = (phase % horizontal) / nxvm_hardware_chips_video_ega_horizontal_scale(adapter);
+    if (x < nxvm_hardware_chips_video_ega_display_skew_pixels(adapter)) return 0u;
+    x -= nxvm_hardware_chips_video_ega_display_skew_pixels(adapter);
     y = phase / horizontal;
     if (graphics) {
         x += adapter->data.attribute[19];
-        offset = x86_video_ega_graphics_offset(adapter, x, (lib_u16)y);
+        offset = nxvm_hardware_chips_video_ega_graphics_offset(adapter, x, (lib_u16)y);
         const lib_u32 dot = x & 7u;
-        color = (lib_u8)(x86_video_ega_plane_pixels(adapter, offset) >> (8u * dot));
+        color = (lib_u8)(nxvm_hardware_chips_video_ega_plane_pixels(adapter, offset) >> (8u * dot));
     } else {
-        color = x86_video_ega_text_pixel(adapter, (lib_u16)x, (lib_u16)y);
+        color = nxvm_hardware_chips_video_ega_text_pixel(adapter, (lib_u16)x, (lib_u16)y);
     }
-    if (color == X86_VIDEO_EGA_BLANK_PIXEL) return 0u;
+    if (color == NXVM_HARDWARE_CHIPS_VIDEO_EGA_BLANK_PIXEL) return 0u;
     color = adapter->data.attribute[color & adapter->data.attribute[18] & 15u];
     return (lib_u8)(((color >> mux_bits[select][0]) & 1u) << 4u) |
         (lib_u8)(((color >> mux_bits[select][1]) & 1u) << 5u);
 }
 
-static lib_u32 x86_video_dac_color(const x86_video *adapter, lib_u32 index)
+static lib_u32 nxvm_hardware_chips_video_dac_color(const nxvm_hardware_chips_video_device *adapter, lib_u32 index)
 {
     const lib_u8 *entry = adapter->data.vga_dac[index &
         adapter->data.vga_dac_mask];
@@ -2551,23 +2551,23 @@ static lib_u32 x86_video_dac_color(const x86_video *adapter, lib_u32 index)
         (lib_u32)((entry[2] << 2u) | (entry[2] >> 4u));
 }
 
-void x86_video_copy_dac(const x86_video *adapter, lib_u32 rgb[X86_VIDEO_PALETTE_ENTRIES])
+void nxvm_hardware_chips_video_copy_dac(const nxvm_hardware_chips_video_device *adapter, lib_u32 rgb[NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES])
 {
-    for (lib_u16 index = 0u; index < X86_VIDEO_PALETTE_ENTRIES; ++index)
-        rgb[index] = x86_video_dac_color(adapter, index);
+    for (lib_u16 index = 0u; index < NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES; ++index)
+        rgb[index] = nxvm_hardware_chips_video_dac_color(adapter, index);
 }
 
-static lib_u16 x86_video_planar_height(x86_video_kind kind)
+static lib_u16 nxvm_hardware_chips_video_planar_height(nxvm_hardware_chips_video_kind kind)
 {
-    if (kind == X86_VIDEO_KIND_VGA_PLANAR16) return X86_VIDEO_VGA_PLANAR_HEIGHT;
-    return kind == X86_VIDEO_KIND_EGA_640X350X16 ?
-        X86_VIDEO_EGA_HIGH_RES_HEIGHT : X86_VIDEO_GRAPHICS_HEIGHT;
+    if (kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_PLANAR16) return NXVM_HARDWARE_CHIPS_VIDEO_VGA_PLANAR_HEIGHT;
+    return kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_640X350X16 ?
+        NXVM_HARDWARE_CHIPS_VIDEO_EGA_HIGH_RES_HEIGHT : NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_HEIGHT;
 }
 
-static lib_status x86_video_capture_ega_planar_snapshot(x86_video *adapter,
-    x86_video_snapshot *out_snapshot)
+static lib_status nxvm_hardware_chips_video_capture_ega_planar_snapshot(nxvm_hardware_chips_video_device *adapter,
+    nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
-    x86_video_kind kind;
+    nxvm_hardware_chips_video_kind kind;
     lib_u16 width;
     lib_u16 height;
     lib_u16 y;
@@ -2575,38 +2575,38 @@ static lib_status x86_video_capture_ega_planar_snapshot(x86_video *adapter,
     lib_i32 buffer_changed;
 
     if (adapter == LIB_NULL || out_snapshot == LIB_NULL ||
-        !x86_video_ega_planar_active(adapter)) {
+        !nxvm_hardware_chips_video_ega_planar_active(adapter)) {
         return LIB_STATUS_UNSUPPORTED;
     }
-    if (!x86_video_ega_display_kind(adapter, &kind) ||
-        adapter->data.crtc[X86_VIDEO_CRT_INTERLACE_SKEW] >
-            adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS]) return LIB_STATUS_UNSUPPORTED;
+    if (!nxvm_hardware_chips_video_ega_display_kind(adapter, &kind) ||
+        adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRT_INTERLACE_SKEW] >
+            adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS]) return LIB_STATUS_UNSUPPORTED;
     /* VGA can select the nine-dot clock before leaving planar scanout.
      * AC13h = 8 then means no pan, not one extra byte of video data. */
     lib_u8 pan = adapter->data.attribute[19];
     if (adapter->data.vga_configured && !(adapter->data.sequencer[1] & 1u) && pan == 8u)
         pan = 0u;
     if (pan > 7u) return LIB_STATUS_UNSUPPORTED;
-    width = kind == X86_VIDEO_KIND_EGA_320X200X16 ?
-        X86_VIDEO_GRAPHICS_WIDTH : X86_VIDEO_CGA_HIGH_RES_WIDTH;
-    height = x86_video_planar_height(kind);
+    width = kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ?
+        NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_WIDTH : NXVM_HARDWARE_CHIPS_VIDEO_CGA_HIGH_RES_WIDTH;
+    height = nxvm_hardware_chips_video_planar_height(kind);
     buffer_changed = !adapter->data.captured || adapter->data.captured_kind != kind ||
         adapter->data.captured_generation != adapter->data.dirty_generation;
     lib_memory_set(out_snapshot, 0, sizeof(*out_snapshot));
     out_snapshot->kind = kind;
     out_snapshot->pixel_width = width;
     out_snapshot->pixel_height = height;
-    for (x = 0u; x < X86_VIDEO_PALETTE_ENTRIES; ++x) {
+    for (x = 0u; x < NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES; ++x) {
         const lib_u8 index = adapter->data.attribute[x & adapter->data.attribute[18] & 15u];
-        out_snapshot->palette_rgb[x] = kind == X86_VIDEO_KIND_VGA_PLANAR16 ?
-            x86_video_dac_color(adapter, index) : x86_video_ega_palette_color(adapter, index);
+        out_snapshot->palette_rgb[x] = kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_PLANAR16 ?
+            nxvm_hardware_chips_video_dac_color(adapter, index) : nxvm_hardware_chips_video_ega_palette_color(adapter, index);
     }
-    out_snapshot->palette_rgb[X86_VIDEO_EGA_BLANK_PIXEL] = 0u;
+    out_snapshot->palette_rgb[NXVM_HARDWARE_CHIPS_VIDEO_EGA_BLANK_PIXEL] = 0u;
     for (y = 0u; y < height; ++y) {
         for (x = 0u; x < width;) {
-            const lib_u32 offset = x86_video_ega_graphics_offset(adapter, x + pan, y);
+            const lib_u32 offset = nxvm_hardware_chips_video_ega_graphics_offset(adapter, x + pan, y);
             const lib_u32 dot = (x + pan) & 7u;
-            const lib_u64 indices = x86_video_ega_plane_pixels(adapter, offset);
+            const lib_u64 indices = nxvm_hardware_chips_video_ega_plane_pixels(adapter, offset);
             lib_u8 *pixels = out_snapshot->pixels + (lib_u32)y * width + x;
 
             if (!adapter->data.ega_field_dots && !dot && width - x >= 8) {
@@ -2616,9 +2616,9 @@ static lib_status x86_video_capture_ega_planar_snapshot(x86_video *adapter,
                 continue;
             }
             for (lib_u32 i = dot; i < 8u && x < width; ++i, ++x)
-                *pixels++ = x86_video_ega_blank_at(adapter,
-                    x + x86_video_ega_display_skew_pixels(adapter), y) ?
-                    X86_VIDEO_EGA_BLANK_PIXEL : (lib_u8)(indices >> (8u * i));
+                *pixels++ = nxvm_hardware_chips_video_ega_blank_at(adapter,
+                    x + nxvm_hardware_chips_video_ega_display_skew_pixels(adapter), y) ?
+                    NXVM_HARDWARE_CHIPS_VIDEO_EGA_BLANK_PIXEL : (lib_u8)(indices >> (8u * i));
         }
     }
     adapter->data.captured = LIB_TRUE;
@@ -2629,46 +2629,46 @@ static lib_status x86_video_capture_ega_planar_snapshot(x86_video *adapter,
     return LIB_STATUS_OK;
 }
 
-static lib_status x86_video_capture_vga_mode13_snapshot(x86_video *adapter,
-    x86_video_snapshot *out_snapshot)
+static lib_status nxvm_hardware_chips_video_capture_vga_mode13_snapshot(nxvm_hardware_chips_video_device *adapter,
+    nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
     lib_u32 pixel;
 
     if (adapter == LIB_NULL || out_snapshot == LIB_NULL ||
-        !x86_video_vga_mode13_active(adapter)) return LIB_STATUS_UNSUPPORTED;
+        !nxvm_hardware_chips_video_vga_mode13_active(adapter)) return LIB_STATUS_UNSUPPORTED;
     lib_memory_set(out_snapshot, 0, sizeof(*out_snapshot));
-    out_snapshot->kind = X86_VIDEO_KIND_VGA_320X200X256;
-    out_snapshot->pixel_width = X86_VIDEO_GRAPHICS_WIDTH;
-    out_snapshot->pixel_height = X86_VIDEO_GRAPHICS_HEIGHT;
-    x86_video_copy_dac(adapter, out_snapshot->palette_rgb);
-    for (pixel = 0u; pixel < X86_VIDEO_GRAPHICS_WIDTH *
-        X86_VIDEO_GRAPHICS_HEIGHT; ++pixel) {
+    out_snapshot->kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_320X200X256;
+    out_snapshot->pixel_width = NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_WIDTH;
+    out_snapshot->pixel_height = NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_HEIGHT;
+    nxvm_hardware_chips_video_copy_dac(adapter, out_snapshot->palette_rgb);
+    for (pixel = 0u; pixel < NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_WIDTH *
+        NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_HEIGHT; ++pixel) {
         const lib_u8 *plane = adapter->data.ega_planar_vram +
-            (lib_size)(pixel & 3u) * X86_VIDEO_EGA_PLANE_BYTES;
+            (lib_size)(pixel & 3u) * NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES;
         out_snapshot->pixels[pixel] = plane[pixel >> 2u];
     }
     out_snapshot->buffer_changed = !adapter->data.captured ||
-        adapter->data.captured_kind != X86_VIDEO_KIND_VGA_320X200X256 ||
+        adapter->data.captured_kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_320X200X256 ||
         adapter->data.captured_generation != adapter->data.dirty_generation;
     out_snapshot->cursor_changed = LIB_FALSE;
     adapter->data.captured = LIB_TRUE;
-    adapter->data.captured_kind = X86_VIDEO_KIND_VGA_320X200X256;
+    adapter->data.captured_kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_320X200X256;
     adapter->data.captured_generation = adapter->data.dirty_generation;
     return LIB_STATUS_OK;
 }
 
-static lib_status x86_video_capture_blank_ega_snapshot(x86_video *adapter,
-    x86_video_snapshot *out_snapshot)
+static lib_status nxvm_hardware_chips_video_capture_blank_ega_snapshot(nxvm_hardware_chips_video_device *adapter,
+    nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
-    x86_video_kind kind;
+    nxvm_hardware_chips_video_kind kind;
 
     if (adapter == LIB_NULL || out_snapshot == LIB_NULL ||
-        !x86_video_ega_display_kind(adapter, &kind)) return LIB_STATUS_UNSUPPORTED;
+        !nxvm_hardware_chips_video_ega_display_kind(adapter, &kind)) return LIB_STATUS_UNSUPPORTED;
     lib_memory_set(out_snapshot, 0, sizeof(*out_snapshot));
     out_snapshot->kind = kind;
-    out_snapshot->pixel_width = kind == X86_VIDEO_KIND_EGA_320X200X16 ?
-        X86_VIDEO_GRAPHICS_WIDTH : X86_VIDEO_CGA_HIGH_RES_WIDTH;
-    out_snapshot->pixel_height = x86_video_planar_height(kind);
+    out_snapshot->pixel_width = kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ?
+        NXVM_HARDWARE_CHIPS_VIDEO_GRAPHICS_WIDTH : NXVM_HARDWARE_CHIPS_VIDEO_CGA_HIGH_RES_WIDTH;
+    out_snapshot->pixel_height = nxvm_hardware_chips_video_planar_height(kind);
     out_snapshot->buffer_changed = !adapter->data.captured ||
         adapter->data.captured_kind != kind ||
         adapter->data.captured_generation != adapter->data.dirty_generation;
@@ -2679,50 +2679,50 @@ static lib_status x86_video_capture_blank_ega_snapshot(x86_video *adapter,
     return LIB_STATUS_OK;
 }
 
-lib_status x86_video_capture_snapshot_from(x86_video *adapter, const x86_video_memory_reader *memory,
-    x86_video_snapshot *out_snapshot)
+lib_status nxvm_hardware_chips_video_capture_snapshot_from(nxvm_hardware_chips_video_device *adapter, const nxvm_hardware_chips_video_memory_reader *memory,
+    nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
     if (adapter == LIB_NULL || out_snapshot == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (adapter->data.ega_controller_configured && !adapter->data.vga_configured) {
         /* Reset leaves the EGA scan totals unprogrammed. Until firmware has
          * established a raster there is no display frame to publish. */
         if ((adapter->data.graphics[6] & 1u) == 0u &&
-            adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_TOTAL] == 0u &&
-            adapter->data.crtc[X86_VIDEO_EGA_CRTC_VERTICAL_TOTAL] == 0u &&
-            adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_DISPLAYED] == 0u &&
-            adapter->data.crtc[X86_VIDEO_CRTC_VERTICAL_DISPLAY_END] == 0u &&
-            adapter->data.crtc[X86_VIDEO_CRTC_OVERFLOW] == 0u &&
-            adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] == 0u)
+            adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_TOTAL] == 0u &&
+            adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_EGA_CRTC_VERTICAL_TOTAL] == 0u &&
+            adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_HORIZONTAL_DISPLAYED] == 0u &&
+            adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_VERTICAL_DISPLAY_END] == 0u &&
+            adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OVERFLOW] == 0u &&
+            adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] == 0u)
             return LIB_STATUS_UNSUPPORTED;
         /* Graphics Miscellaneous selects text/graphics scanout.
          * Attribute Mode controls interpretation of the serialized output. */
         if ((adapter->data.graphics[6] & 1u) != 0u)
-            return x86_video_ega_output_active(adapter) ?
-                x86_video_capture_ega_planar_snapshot(adapter, out_snapshot) :
-                x86_video_capture_blank_ega_snapshot(adapter, out_snapshot);
+            return nxvm_hardware_chips_video_ega_output_active(adapter) ?
+                nxvm_hardware_chips_video_capture_ega_planar_snapshot(adapter, out_snapshot) :
+                nxvm_hardware_chips_video_capture_blank_ega_snapshot(adapter, out_snapshot);
         /* Retain the existing logical CGA compatibility view. This borrowed-
          * memory model is not physical EGA shift-register qualification. */
-        if (x86_video_is_high_res_graphics_mode(adapter))
-            return x86_video_capture_high_res_graphics_snapshot(adapter, memory, out_snapshot);
-        if (x86_video_is_graphics_mode(adapter))
-            return x86_video_capture_graphics_snapshot(adapter, memory, out_snapshot);
-        if (x86_video_ega_text_storage_owned(adapter) && x86_video_ega_text_requires_pixels(adapter))
-            return x86_video_capture_text_pixels(adapter, out_snapshot);
-        return x86_video_capture_text_snapshot_from(adapter, memory, out_snapshot);
+        if (nxvm_hardware_chips_video_is_high_res_graphics_mode(adapter))
+            return nxvm_hardware_chips_video_capture_high_res_graphics_snapshot(adapter, memory, out_snapshot);
+        if (nxvm_hardware_chips_video_is_graphics_mode(adapter))
+            return nxvm_hardware_chips_video_capture_graphics_snapshot(adapter, memory, out_snapshot);
+        if (nxvm_hardware_chips_video_ega_text_storage_owned(adapter) && nxvm_hardware_chips_video_ega_text_requires_pixels(adapter))
+            return nxvm_hardware_chips_video_capture_text_pixels(adapter, out_snapshot);
+        return nxvm_hardware_chips_video_capture_text_snapshot_from(adapter, memory, out_snapshot);
     }
-    if (x86_video_vga_mode13_active(adapter)) {
-        return x86_video_capture_vga_mode13_snapshot(adapter, out_snapshot);
+    if (nxvm_hardware_chips_video_vga_mode13_active(adapter)) {
+        return nxvm_hardware_chips_video_capture_vga_mode13_snapshot(adapter, out_snapshot);
     }
-    if (x86_video_ega_planar_display_active(adapter)) {
-        return x86_video_capture_ega_planar_snapshot(adapter, out_snapshot);
+    if (nxvm_hardware_chips_video_ega_planar_display_active(adapter)) {
+        return nxvm_hardware_chips_video_capture_ega_planar_snapshot(adapter, out_snapshot);
     }
-    if (x86_video_is_high_res_graphics_mode(adapter)) {
-        return x86_video_capture_high_res_graphics_snapshot(adapter, memory,
+    if (nxvm_hardware_chips_video_is_high_res_graphics_mode(adapter)) {
+        return nxvm_hardware_chips_video_capture_high_res_graphics_snapshot(adapter, memory,
             out_snapshot);
     }
-    return x86_video_is_graphics_mode(adapter) ?
-        x86_video_capture_graphics_snapshot(adapter, memory, out_snapshot) :
-        x86_video_capture_text_snapshot_from(adapter, memory, out_snapshot);
+    return nxvm_hardware_chips_video_is_graphics_mode(adapter) ?
+        nxvm_hardware_chips_video_capture_graphics_snapshot(adapter, memory, out_snapshot) :
+        nxvm_hardware_chips_video_capture_text_snapshot_from(adapter, memory, out_snapshot);
 }
 
 
@@ -2730,112 +2730,112 @@ lib_status x86_video_capture_snapshot_from(x86_video *adapter, const x86_video_m
 
 
 
-lib_status x86_video_create(x86_video **out_video)
+lib_status nxvm_hardware_chips_video_create(nxvm_hardware_chips_video_device **out_video)
 {
-    x86_video *video;
+    nxvm_hardware_chips_video_device *video;
 
     if (out_video == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_video = LIB_NULL;
     video = lib_allocate_zero(1u, sizeof(*video));
     if (video == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    x86_video_reset(video);
+    nxvm_hardware_chips_video_reset(video);
     *out_video = video;
     return LIB_STATUS_OK;
 }
 
-lib_status x86_video_observe_bus(const x86_video *video,
-    x86_video_bus_observation *out_observation)
+lib_status nxvm_hardware_chips_video_observe_bus(const nxvm_hardware_chips_video_device *video,
+    nxvm_hardware_chips_video_bus_observation *out_observation)
 {
     if (video == LIB_NULL || out_observation == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    *out_observation = (x86_video_bus_observation) {
-        .cpu_memory_disabled = x86_video_ega_cpu_memory_disabled(video),
+    *out_observation = (nxvm_hardware_chips_video_bus_observation) {
+        .cpu_memory_disabled = nxvm_hardware_chips_video_ega_cpu_memory_disabled(video),
         .graphics_miscellaneous = video->data.graphics[6u],
         .sequencer_reset = video->data.sequencer[0u],
-        .vertical_interrupt = x86_video_vertical_interrupt(video)
+        .vertical_interrupt = nxvm_hardware_chips_video_vertical_interrupt(video)
     };
     return LIB_STATUS_OK;
 }
 
-void x86_video_destroy(x86_video *video)
+void nxvm_hardware_chips_video_destroy(nxvm_hardware_chips_video_device *video)
 {
     if (video == LIB_NULL) return;
-    x86_video_finalize(video);
+    nxvm_hardware_chips_video_finalize(video);
     lib_release(video);
 }
 
 /* Execution owner lends a 64 KiB A0000 window until reset or replacement.
  * NULL resumes the original planar decode without touching its latches. */
-void x86_video_set_window(x86_video *video, lib_u8 *window)
+void nxvm_hardware_chips_video_set_window(nxvm_hardware_chips_video_device *video, lib_u8 *window)
 {
     video->window = window;
 }
 
-static lib_bool in_window(lib_u32 address, lib_size bytes)
+static lib_bool nxvm_hardware_chips_video_in_window(lib_u32 address, lib_size bytes)
 {
     return address >= 0xa0000u && address < 0xb0000u && bytes <= 0xb0000u - address;
 }
 
-static lib_status x86_video_memory_read_selected(x86_video *video,
-    x86_video_memory_region region, lib_u32 address, lib_u8 *destination,
+static lib_status nxvm_hardware_chips_video_memory_read_selected(nxvm_hardware_chips_video_device *video,
+    nxvm_hardware_chips_video_memory_region region, lib_u32 address, lib_u8 *destination,
     lib_size bytes, lib_bool observe_only)
 {
-    if (region == X86_VIDEO_MEMORY_CGA && video && video->cga)
+    if (region == NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_CGA && video && video->cga)
         return video->cga->read(video, address, destination, bytes);
-    if (region == X86_VIDEO_MEMORY_PLANAR && video && video->window) {
-        if (!destination || !in_window(address, bytes)) return LIB_STATUS_UNSUPPORTED;
+    if (region == NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR && video && video->window) {
+        if (!destination || !nxvm_hardware_chips_video_in_window(address, bytes)) return LIB_STATUS_UNSUPPORTED;
         lib_memory_copy(destination, video->window + (address - 0xa0000u), bytes);
         return LIB_STATUS_OK;
     }
-    if (region == X86_VIDEO_MEMORY_PLANAR)
-        return x86_video_ega_planar_read(video, address, destination, bytes,
+    if (region == NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR)
+        return nxvm_hardware_chips_video_ega_planar_read(video, address, destination, bytes,
             observe_only);
     return LIB_STATUS_INVALID_ARGUMENT;
 }
 
-lib_status x86_video_memory_read(x86_video *video, x86_video_memory_region region,
+lib_status nxvm_hardware_chips_video_memory_read(nxvm_hardware_chips_video_device *video, nxvm_hardware_chips_video_memory_region region,
     lib_u32 address, lib_u8 *destination, lib_size bytes)
 {
-    return x86_video_memory_read_selected(video, region, address, destination,
+    return nxvm_hardware_chips_video_memory_read_selected(video, region, address, destination,
         bytes, LIB_FALSE);
 }
 
-lib_status x86_video_memory_inspect(x86_video *video, x86_video_memory_region region,
+lib_status nxvm_hardware_chips_video_memory_inspect(nxvm_hardware_chips_video_device *video, nxvm_hardware_chips_video_memory_region region,
     lib_u32 address, lib_u8 *destination, lib_size bytes)
 {
-    return x86_video_memory_read_selected(video, region, address, destination,
+    return nxvm_hardware_chips_video_memory_read_selected(video, region, address, destination,
         bytes, LIB_TRUE);
 }
 
-lib_status x86_video_memory_write(x86_video *video, x86_video_memory_region region,
+lib_status nxvm_hardware_chips_video_memory_write(nxvm_hardware_chips_video_device *video, nxvm_hardware_chips_video_memory_region region,
     lib_u32 address, const lib_u8 *source, lib_size bytes)
 {
-    if (region == X86_VIDEO_MEMORY_CGA && video && video->cga)
+    if (region == NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_CGA && video && video->cga)
         return video->cga->write(video, address, source, bytes);
-    if (region == X86_VIDEO_MEMORY_PLANAR && video && video->window) {
-        if (!source || !in_window(address, bytes)) return LIB_STATUS_UNSUPPORTED;
+    if (region == NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR && video && video->window) {
+        if (!source || !nxvm_hardware_chips_video_in_window(address, bytes)) return LIB_STATUS_UNSUPPORTED;
         lib_memory_copy(video->window + (address - 0xa0000u), source, bytes);
         return LIB_STATUS_OK;
     }
-    if (region == X86_VIDEO_MEMORY_PLANAR)
-        return x86_video_ega_planar_write(video, address, source, bytes);
+    if (region == NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR)
+        return nxvm_hardware_chips_video_ega_planar_write(video, address, source, bytes);
     return LIB_STATUS_INVALID_ARGUMENT;
 }
 
-lib_status x86_video_memory_query(x86_video *video, x86_video_memory_region region,
+lib_status nxvm_hardware_chips_video_memory_query(nxvm_hardware_chips_video_device *video, nxvm_hardware_chips_video_memory_region region,
     lib_u32 address, lib_size bytes, lib_bool write)
 {
     if (video == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (region == X86_VIDEO_MEMORY_CGA && video && video->cga)
+    if (region == NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_CGA && video && video->cga)
         return video->cga->query(video, address, bytes, write);
-    if (region == X86_VIDEO_MEMORY_PLANAR && video->window)
-        return in_window(address, bytes) ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
-    if (region == X86_VIDEO_MEMORY_PLANAR)
-        return x86_video_ega_planar_query(video, address, bytes, write);
+    if (region == NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR && video->window)
+        return nxvm_hardware_chips_video_in_window(address, bytes) ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
+    if (region == NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR)
+        return nxvm_hardware_chips_video_ega_planar_query(video, address, bytes, write);
     return LIB_STATUS_INVALID_ARGUMENT;
 }
 
-void x86_video_notify_memory_write(x86_video *video, lib_u32 address, lib_size bytes)
+void nxvm_hardware_chips_video_notify_memory_write(nxvm_hardware_chips_video_device *video, lib_u32 address, lib_size bytes)
 {
-    x86_video_ega_write_observer(video, address, bytes);
+    nxvm_hardware_chips_video_ega_write_observer(video, address, bytes);
 }

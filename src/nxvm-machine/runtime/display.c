@@ -13,7 +13,7 @@
 #define NXVM_MACHINE_RUNTIME_DISPLAY_CADENCE_MILLISECONDS 16u
 
 static lib_status nxvm_machine_runtime_capture_display_snapshot(void *context,
-    x86_video_snapshot *out_snapshot)
+    nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
     nxvm_machine_runtime_instance *session = (nxvm_machine_runtime_instance *)context;
 
@@ -25,8 +25,8 @@ static lib_status nxvm_machine_runtime_capture_display_snapshot(void *context,
 static lib_status nxvm_machine_runtime_publish_snapshot(nxvm_machine_runtime_instance *machine,
     lib_bool force)
 {
-    x86_video_snapshot_observation observation = {0};
-    x86_video_snapshot snapshot;
+    nxvm_hardware_chips_video_snapshot_observation observation = {0};
+    nxvm_hardware_chips_video_snapshot snapshot;
     lib_status status;
 
     status = nxvm_hardware_board_base_display_capture_snapshot_from(machine->display_provider, &snapshot);
@@ -54,7 +54,7 @@ static lib_status nxvm_machine_runtime_publish_snapshot(nxvm_machine_runtime_ins
 lib_status nxvm_machine_runtime_publish_display(nxvm_machine_runtime_instance *machine,
     lib_bool force)
 {
-    x86_video_snapshot_observation observation;
+    nxvm_hardware_chips_video_snapshot_observation observation;
     lib_u64 now;
 
     if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;

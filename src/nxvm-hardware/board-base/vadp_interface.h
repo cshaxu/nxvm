@@ -19,13 +19,13 @@ typedef struct nxvm_hardware_board_base_display_port_topology {
 } nxvm_hardware_board_base_display_port_topology;
 
 typedef struct nxvm_hardware_board_base_display_config {
-    x86_video_text_timing text_timing;
-    x86_video_text_glyph_config text_glyphs;
-    const x86_video_cga_memory *cga_memory;
+    nxvm_hardware_chips_video_text_timing text_timing;
+    nxvm_hardware_chips_video_text_glyph_config text_glyphs;
+    const nxvm_hardware_chips_video_cga_memory *cga_memory;
     lib_u8 ega_present;
-    x86_video_ega_personality ega_personality;
-    x86_video_ega_sequencer_config ega_sequencer;
-    x86_video_ega_controller_config ega_controllers;
+    nxvm_hardware_chips_video_ega_personality ega_personality;
+    nxvm_hardware_chips_video_ega_sequencer_config ega_sequencer;
+    nxvm_hardware_chips_video_ega_controller_config ega_controllers;
     nxvm_hardware_board_base_display_port_topology ports;
     lib_bool vga_present;
     lib_u8 vertical_irq; /* Zero is unconnected; board selects the PIC route. */
@@ -44,10 +44,10 @@ lib_status nxvm_hardware_board_base_vadp_configure(nxvm_hardware_board_base_vadp
 void nxvm_hardware_board_base_vadp_reset(nxvm_hardware_board_base_vadp *adapter);
 void nxvm_hardware_board_base_vadp_advance(nxvm_hardware_board_base_vadp *adapter, lib_u64 ticks);
 lib_status nxvm_hardware_board_base_vadp_observe_bus(const nxvm_hardware_board_base_vadp *adapter,
-    x86_video_bus_observation *out_observation);
+    nxvm_hardware_chips_video_bus_observation *out_observation);
 lib_status nxvm_hardware_board_base_vadp_capture_snapshot(nxvm_hardware_board_base_vadp *adapter,
-    x86_video_snapshot *out_snapshot);
+    nxvm_hardware_chips_video_snapshot *out_snapshot);
 void nxvm_hardware_board_base_vadp_observe_snapshot(const nxvm_hardware_board_base_vadp *adapter,
     lib_u8 acknowledged_generation_valid, lib_u64 acknowledged_generation,
-    x86_video_snapshot_observation *out_observation);
+    nxvm_hardware_chips_video_snapshot_observation *out_observation);
 #endif

@@ -27,7 +27,7 @@ typedef struct nxvm_hardware_test_board_base_pic_lifecycle_fixture {
 } nxvm_hardware_test_board_base_pic_lifecycle_fixture;
 
 static void nxvm_hardware_test_board_base_pic_lifecycle_initialize(nxvm_hardware_test_board_base_pic_lifecycle_fixture *fixture,
-    lib_u8 icw1, x86_pit *pit)
+    lib_u8 icw1, nxvm_hardware_chips_pit825x_device *pit)
 {
     const x86_core_machine_executor_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
@@ -143,31 +143,31 @@ static lib_i32 nxvm_hardware_test_board_base_pic_lifecycle_test_slave_level(void
 static lib_i32 nxvm_hardware_test_board_base_pic_lifecycle_test_pit_reset(void)
 {
     nxvm_hardware_test_board_base_pic_lifecycle_fixture fixture;
-    x86_pit *pit = LIB_NULL;
+    nxvm_hardware_chips_pit825x_device *pit = LIB_NULL;
     nxvm_hardware_board_base_pic_irq_source *irq0 = LIB_NULL;
     lib_i32 failed = 0;
 
-    if (x86_pit_create(X86_PIT_PERSONALITY_8254, &pit) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_chips_pit825x_create(NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254, &pit) != LIB_STATUS_OK) return 1;
     nxvm_hardware_test_board_base_pic_lifecycle_initialize(&fixture, 0x11u, pit);
     nxvm_hardware_test_board_base_pic_lifecycle_bind(&fixture, &irq0, 0u);
-    x86_pit_reset(pit);
-    x86_pit_set_output(pit, 0u, nxvm_hardware_board_base_pic_timer_output, irq0);
+    nxvm_hardware_chips_pit825x_reset(pit);
+    nxvm_hardware_chips_pit825x_set_output(pit, 0u, nxvm_hardware_board_base_pic_timer_output, irq0);
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0043u, 0x34u);
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0040u, 3u);
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0040u, 0u);
     /* The first clock transfers CR to CE; the IRQ0 edge is the fifth clock. */
-    x86_pit_advance(pit, 5u);
+    nxvm_hardware_chips_pit825x_advance(pit, 5u);
     failed |= !irq0->asserted || (fixture.master->levels & (1u << 0u)) == 0u;
     nxvm_hardware_board_base_pic_reset(fixture.master, fixture.slave);
-    x86_pit_reset(pit);
+    nxvm_hardware_chips_pit825x_reset(pit);
     failed |= irq0->asserted || (fixture.master->levels & (1u << 0u)) != 0u;
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0043u, 0x34u);
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0040u, 3u);
     nxvm_hardware_test_board_base_pic_port_write(fixture.machine, 0x0040u, 0u);
-    x86_pit_advance(pit, 5u);
+    nxvm_hardware_chips_pit825x_advance(pit, 5u);
     failed |= !irq0->asserted || (fixture.master->levels & (1u << 0u)) == 0u ||
         (nxvm_hardware_test_board_base_pic_read(fixture.master, 0x0au) & NXVM_HARDWARE_TEST_BOARD_BASE_VPIC_IRR_IRQ(0u)) == 0u;
-    x86_pit_destroy(pit);
+    nxvm_hardware_chips_pit825x_destroy(pit);
     failed |= irq0->asserted || (fixture.master->levels & (1u << 0u)) != 0u;
     nxvm_hardware_test_board_base_pic_lifecycle_finalize(&fixture);
     return failed;

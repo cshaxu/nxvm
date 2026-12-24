@@ -9,5 +9,5 @@
  * Serialized Core attachment finalization may destroy the chip immediately
  * before Core discards its routes; no dispatch runs during that teardown. */
 lib_status nxvm_hardware_board_base_pit_install_ports(x86_core_machine *machine,
-    x86_pit *device, lib_u16 base_port);
+    nxvm_hardware_chips_pit825x_device *device, lib_u16 base_port);
 #endif

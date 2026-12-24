@@ -1,9 +1,9 @@
 # Assemble a single PCI-independent ISA option ROM for SeaBIOS genroms.
 # The guest entry point checks for the actual PCI endpoint before hooking.
 cmake_minimum_required(VERSION 3.23)
-file(STRINGS "${LAYOUT}" limits REGEX "^#define X86_SVGA_(WIDTH|HEIGHT|BYTES) [0-9]+u$")
+file(STRINGS "${LAYOUT}" limits REGEX "^#define NXVM_HARDWARE_CHIPS_SVGA_(WIDTH|HEIGHT|BYTES) [0-9]+u$")
 foreach(limit IN LISTS limits)
-    if(limit MATCHES "X86_SVGA_([A-Z]+) ([0-9]+)u")
+    if(limit MATCHES "NXVM_HARDWARE_CHIPS_SVGA_([A-Z]+) ([0-9]+)u")
         set(${CMAKE_MATCH_1} "${CMAKE_MATCH_2}")
     endif()
 endforeach()

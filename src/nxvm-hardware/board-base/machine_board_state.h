@@ -50,7 +50,7 @@ typedef struct nxvm_hardware_board_base_absent_memory {
 
 /* One board-owned lifetime. Fields move here by their actual owner; Core
  * retains only the opaque attachment pointer and bounded callbacks. */
-struct x86_xt_keyboard;
+struct nxvm_hardware_chips_xtkeyboard_device;
 struct nxvm_hardware_board_xt_ppi_keyboard;
 
 struct nxvm_hardware_board_base_keyboard_binding {
@@ -59,9 +59,9 @@ struct nxvm_hardware_board_base_keyboard_binding {
     lib_status (*wire)(nxvm_hardware_board_base_state *, const nxvm_hardware_board_base_config *);
     void (*reset)(nxvm_hardware_board_base_state *);
     void (*destroy)(nxvm_hardware_board_base_state *);
-    lib_status (*receive)(struct x86_xt_keyboard *, const lib_u8 *, lib_size);
-    void (*advance)(struct x86_xt_keyboard *, lib_u64);
-    lib_status (*deadline)(const struct x86_xt_keyboard *, lib_u64 *);
+    lib_status (*receive)(struct nxvm_hardware_chips_xtkeyboard_device *, const lib_u8 *, lib_size);
+    void (*advance)(struct nxvm_hardware_chips_xtkeyboard_device *, lib_u64);
+    lib_status (*deadline)(const struct nxvm_hardware_chips_xtkeyboard_device *, lib_u64 *);
     void (*refresh_nmi)(struct nxvm_hardware_board_xt_ppi_keyboard *);
 };
 
@@ -75,10 +75,10 @@ struct nxvm_hardware_board_base_state {
     nxvm_hardware_board_base_pic_bus *shared_pic_slave;
     nxvm_hardware_board_base_pic_irq_source *shared_pit_irq0_source;
     nxvm_hardware_board_base_pic_irq_source *rtc_irq_source;
-    x86_pit *shared_pit;
-    x86_pit *auxiliary_pit;
+    nxvm_hardware_chips_pit825x_device *shared_pit;
+    nxvm_hardware_chips_pit825x_device *auxiliary_pit;
     nxvm_hardware_board_base_dma_bus *shared_dma;
-    x86_rtc *shared_rtc;
+    nxvm_hardware_chips_rtc146818_device *shared_rtc;
     lib_u8 rtc_selected_register;
     nxvm_hardware_board_base_fdc *fdc;
     nxvm_hardware_board_base_hdc *hdc;
@@ -88,7 +88,7 @@ struct nxvm_hardware_board_base_state {
     nxvm_hardware_board_base_pic_irq_source *keyboard_irq12_source;
     const nxvm_hardware_board_base_keyboard_binding *keyboard_binding;
     struct nxvm_hardware_board_xt_ppi_keyboard *xt_ppi_keyboard;
-    struct x86_xt_keyboard *xt_keyboard;
+    struct nxvm_hardware_chips_xtkeyboard_device *xt_keyboard;
     nxvm_hardware_board_at_parity *planar_parity;
     lib_bool requires_smm_window;
     nxvm_hardware_board_base_profile_binding profile_binding;

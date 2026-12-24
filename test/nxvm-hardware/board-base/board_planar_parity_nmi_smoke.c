@@ -108,7 +108,7 @@ lib_i32 main(void)
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_bus_read(machine, 0x0061u, &value) != LIB_STATUS_OK ||
         (value & 0x94u) != 0x14u ||
-        (x86_pit_advance(board->shared_pit, 18u),
+        (nxvm_hardware_chips_pit825x_advance(board->shared_pit, 18u),
          x86_core_machine_bus_read(machine, 0x0061u, &value) != LIB_STATUS_OK) ||
         (value & 0x10u) != 0u ||
 

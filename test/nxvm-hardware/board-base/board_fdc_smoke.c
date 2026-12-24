@@ -155,12 +155,12 @@ static void nxvm_hardware_test_board_base_fdc_wait_payload(nxvm_hardware_board_b
 {
     /* Direct payload consumers must wait for RQM, just as the guest does.
      * A byte gate can precede at most four unrelated head-unload deadlines. */
-    for (lib_u8 event = 0u; event < X86_FDC_DRIVE_COUNT + 1u; ++event) {
-        if ((x86_fdc_read_status(fdc->chip) & (NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_NDM | NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_RQM)) !=
+    for (lib_u8 event = 0u; event < NXVM_HARDWARE_CHIPS_FDC8272_DRIVE_COUNT + 1u; ++event) {
+        if ((nxvm_hardware_chips_fdc8272_read_status(fdc->chip) & (NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_NDM | NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_RQM)) !=
             NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_NDM) return;
         lib_test_assert(nxvm_hardware_test_board_base_fdc_advance_due(fdc));
     }
-    lib_test_assert((x86_fdc_read_status(fdc->chip) & NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_RQM) != 0u);
+    lib_test_assert((nxvm_hardware_chips_fdc8272_read_status(fdc->chip) & NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_RQM) != 0u);
 }
 
 static void nxvm_hardware_test_board_base_fdc_submit(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
@@ -183,10 +183,10 @@ static lib_bool nxvm_hardware_test_board_base_fdc_command(nxvm_hardware_board_ba
 }
 
 /* A failed observation is a fixture failure, never an all-zero success. */
-static x86_fdc_observation nxvm_hardware_test_board_base_observe(nxvm_hardware_board_base_fdc *fdc)
+static nxvm_hardware_chips_fdc8272_observation nxvm_hardware_test_board_base_observe(nxvm_hardware_board_base_fdc *fdc)
 {
-    x86_fdc_observation value;
-    if (x86_fdc_capture(fdc->chip, &value) != LIB_STATUS_OK) {
+    nxvm_hardware_chips_fdc8272_observation value;
+    if (nxvm_hardware_chips_fdc8272_capture(fdc->chip, &value) != LIB_STATUS_OK) {
         lib_c_fprintf(lib_c_stderr, "%s", "FDC observation failed\n");
         lib_test_assert(LIB_FALSE);
     }

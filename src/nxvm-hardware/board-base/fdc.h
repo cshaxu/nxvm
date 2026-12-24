@@ -32,7 +32,7 @@ typedef struct {
 } nxvm_hardware_board_base_fdc_board_data;
 
 struct nxvm_hardware_board_base_fdc {
-    x86_fdc *chip;
+    nxvm_hardware_chips_fdc8272_device *chip;
     nxvm_hardware_board_base_fdc_board_data data;
     nxvm_hardware_board_base_fdc_connection connect;
     lib_u16 drive_cylinder[NXVM_HARDWARE_BOARD_BASE_FDC_DRIVE_COUNT];

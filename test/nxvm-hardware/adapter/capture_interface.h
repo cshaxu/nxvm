@@ -6,7 +6,7 @@
 
 /* The published view has RGB pixels. An unbound snapshot retains its original indices. */
 static inline lib_status nxvm_hardware_test_adapter_capture_graphics(
-    const kvm_types_window_graphics_frame *image, const x86_video_snapshot *snapshot,
+    const kvm_types_window_graphics_frame *image, const nxvm_hardware_chips_video_snapshot *snapshot,
     nxvm_hardware_test_adapter_guest_display_frame *out_frame)
 {
     const lib_u64 count = (lib_u64)image->width * image->height;
@@ -27,7 +27,7 @@ static inline lib_status nxvm_hardware_test_adapter_capture_graphics(
         lib_size index;
         for (index = 0u; index < colours && out_frame->palette_rgb[index] != rgb; ++index) {}
         if (index == colours) {
-            if (colours == X86_VIDEO_PALETTE_ENTRIES) return LIB_STATUS_UNSUPPORTED;
+            if (colours == NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES) return LIB_STATUS_UNSUPPORTED;
             out_frame->palette_rgb[colours++] = rgb;
         }
         out_frame->pixels[cell] = (lib_u8)index;

@@ -192,7 +192,7 @@ lib_i32 main(void)
                     0x20u) != LIB_STATUS_OK ||
                 x86_core_machine_bus_read(machine, hdc_config.bus.task_file.status_command_port,
                     &status) != LIB_STATUS_OK ||
-                status != X86_HDC_STATUS_BSY) {
+                status != NXVM_HARDWARE_CHIPS_HDC_STATUS_BSY) {
                 failed |= 0x08;
             } else {
                 nxvm_hardware_test_board_base_hdc_service(board->hdc);
@@ -200,15 +200,15 @@ lib_i32 main(void)
                         &status) != LIB_STATUS_OK ||
                 x86_core_machine_bus_read(machine, hdc_config.bus.task_file.error_features_port,
                     &error) != LIB_STATUS_OK ||
-                status != (X86_HDC_STATUS_DRDY | X86_HDC_STATUS_ERR) ||
-                error != X86_HDC_ERROR_ABORT) {
+                status != (NXVM_HARDWARE_CHIPS_HDC_STATUS_DRDY | NXVM_HARDWARE_CHIPS_HDC_STATUS_ERR) ||
+                error != NXVM_HARDWARE_CHIPS_HDC_ERROR_ABORT) {
                     failed |= 0x08;
                 }
             }
             if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
                 nxvm_hardware_test_board_base_fdc_port_read(port, fdc_config.status_port) != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_RQM ||
-                nxvm_hardware_test_board_base_hdc_observe(board->hdc).status != (X86_HDC_STATUS_DRDY |
-                    X86_HDC_STATUS_DSC)) {
+                nxvm_hardware_test_board_base_hdc_observe(board->hdc).status != (NXVM_HARDWARE_CHIPS_HDC_STATUS_DRDY |
+                    NXVM_HARDWARE_CHIPS_HDC_STATUS_DSC)) {
                 failed |= 0x10;
             }
         }

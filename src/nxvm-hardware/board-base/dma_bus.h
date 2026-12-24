@@ -4,7 +4,7 @@
 #include "nxvm-hardware/board-base/dma_bus_interface.h"
 #define NXVM_HARDWARE_BOARD_BASE_VDMA_CHANNEL_COUNT 4u
 typedef struct nxvm_hardware_board_base_dma {
-    x86_dma *device;
+    nxvm_hardware_chips_dma8237_device *device;
     struct {
         lib_bool cascade_idle;
         lib_u8 page[NXVM_HARDWARE_BOARD_BASE_VDMA_CHANNEL_COUNT];

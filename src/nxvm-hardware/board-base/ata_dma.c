@@ -7,7 +7,7 @@ lib_status nxvm_hardware_board_base_hdc_service_ata_dma(nxvm_hardware_board_base
 {
     if (!hdc || hdc->connect.config.protocol != NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_ATA_PIO ||
         !hdc->connect.config.bus.task_file.ata_dma) return LIB_STATUS_INVALID_STATE;
-    return x86_hdc_service_ata_dma(hdc->chip, staging, capacity, transfer, context, serviced);
+    return nxvm_hardware_chips_hdc_service_ata_dma(hdc->chip, staging, capacity, transfer, context, serviced);
 }
 
 lib_status nxvm_hardware_board_base_service_ata_dma(nxvm_hardware_board_base_state *board, lib_u8 *staging, lib_size capacity,

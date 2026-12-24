@@ -3,78 +3,78 @@
 
 /* OHCI operational register indices, in dwords. */
 enum {
-    REVISION, CONTROL, COMMAND, STATUS, ENABLE, DISABLE, HCCA, PERIOD_CURRENT,
-    CONTROL_HEAD, CONTROL_CURRENT, BULK_HEAD, BULK_CURRENT, DONE_HEAD,
-    INTERVAL, REMAINING, FRAME, PERIOD_START, LS_THRESHOLD, HUB_A, HUB_B,
-    HUB_STATUS, PORT
+    NXVM_HARDWARE_CHIPS_OPTICAL_REVISION, NXVM_HARDWARE_CHIPS_OPTICAL_CONTROL, NXVM_HARDWARE_CHIPS_OPTICAL_COMMAND, NXVM_HARDWARE_CHIPS_OPTICAL_STATUS, NXVM_HARDWARE_CHIPS_OPTICAL_ENABLE, NXVM_HARDWARE_CHIPS_OPTICAL_DISABLE, NXVM_HARDWARE_CHIPS_OPTICAL_HCCA, NXVM_HARDWARE_CHIPS_OPTICAL_PERIOD_CURRENT,
+    NXVM_HARDWARE_CHIPS_OPTICAL_CONTROL_HEAD, NXVM_HARDWARE_CHIPS_OPTICAL_CONTROL_CURRENT, NXVM_HARDWARE_CHIPS_OPTICAL_BULK_HEAD, NXVM_HARDWARE_CHIPS_OPTICAL_BULK_CURRENT, NXVM_HARDWARE_CHIPS_OPTICAL_DONE_HEAD,
+    NXVM_HARDWARE_CHIPS_OPTICAL_INTERVAL, NXVM_HARDWARE_CHIPS_OPTICAL_REMAINING, NXVM_HARDWARE_CHIPS_OPTICAL_FRAME, NXVM_HARDWARE_CHIPS_OPTICAL_PERIOD_START, NXVM_HARDWARE_CHIPS_OPTICAL_LS_THRESHOLD, NXVM_HARDWARE_CHIPS_OPTICAL_HUB_A, NXVM_HARDWARE_CHIPS_OPTICAL_HUB_B,
+    NXVM_HARDWARE_CHIPS_OPTICAL_HUB_STATUS, NXVM_HARDWARE_CHIPS_OPTICAL_PORT
 };
 
-enum { WRITEBACK = 2, SOF = 4, FATAL = 16, HUB_CHANGE = 64 };
-#define MASTER 0x80000000u
-#define POINTER 0xfffffff0u
+enum { NXVM_HARDWARE_CHIPS_OPTICAL_WRITEBACK = 2, NXVM_HARDWARE_CHIPS_OPTICAL_SOF = 4, NXVM_HARDWARE_CHIPS_OPTICAL_FATAL = 16, NXVM_HARDWARE_CHIPS_OPTICAL_HUB_CHANGE = 64 };
+#define NXVM_HARDWARE_CHIPS_OPTICAL_MASTER 0x80000000u
+#define NXVM_HARDWARE_CHIPS_OPTICAL_POINTER 0xfffffff0u
 
-struct x86_ohci {
-    x86_optical_bus bus;
-    lib_u32 reg[PORT + X86_USB_PORTS];
-    x86_usb_disc ports[X86_USB_PORTS];
+struct nxvm_hardware_chips_optical_ohci {
+    nxvm_hardware_chips_optical_bus bus;
+    lib_u32 reg[NXVM_HARDWARE_CHIPS_OPTICAL_PORT + NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS];
+    nxvm_hardware_chips_optical_usb_disc ports[NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS];
     lib_u64 frame;
     lib_u8 buffer[8192];
 };
 
-static lib_bool interrupt(x86_ohci *hc)
+static lib_bool nxvm_hardware_chips_optical_interrupt(nxvm_hardware_chips_optical_ohci *hc)
 {
-    lib_u32 mask = hc->reg[ENABLE];
-    lib_bool asserted = (mask & MASTER) && (mask & hc->reg[STATUS]);
+    lib_u32 mask = hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_ENABLE];
+    lib_bool asserted = (mask & NXVM_HARDWARE_CHIPS_OPTICAL_MASTER) && (mask & hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_STATUS]);
     hc->bus.irq(hc->bus.context, asserted);
     return asserted;
 }
 
-static void reset_controller(x86_ohci *hc)
+static void nxvm_hardware_chips_optical_reset_controller(nxvm_hardware_chips_optical_ohci *hc)
 {
     lib_memory_set(hc->reg, 0, sizeof(hc->reg));
-    hc->reg[REVISION] = 0x10;
-    hc->reg[INTERVAL] = 0x2edf;
-    hc->reg[LS_THRESHOLD] = 0x628;
-    hc->reg[HUB_A] = 0x02000200u | X86_USB_PORTS;
-    for (unsigned i = 0; i < X86_USB_PORTS; ++i) {
-        hc->reg[PORT + i] = hc->ports[i].drive.probe ? 0x101 : 0x100;
-        x86_usb_disc_reset(&hc->ports[i]);
+    hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_REVISION] = 0x10;
+    hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_INTERVAL] = 0x2edf;
+    hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_LS_THRESHOLD] = 0x628;
+    hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_HUB_A] = 0x02000200u | NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS;
+    for (unsigned i = 0; i < NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS; ++i) {
+        hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_PORT + i] = hc->ports[i].drive.probe ? 0x101 : 0x100;
+        nxvm_hardware_chips_optical_usb_disc_reset(&hc->ports[i]);
     }
-    interrupt(hc);
+    nxvm_hardware_chips_optical_interrupt(hc);
 }
 
-x86_ohci *x86_ohci_create(x86_optical_bus bus, lib_u32 identity)
+nxvm_hardware_chips_optical_ohci *nxvm_hardware_chips_optical_ohci_create(nxvm_hardware_chips_optical_bus bus, lib_u32 identity)
 {
-    x86_ohci *hc = lib_allocate_zero(1, sizeof(*hc));
+    nxvm_hardware_chips_optical_ohci *hc = lib_allocate_zero(1, sizeof(*hc));
     if (!hc) return LIB_NULL;
     hc->bus = bus;
-    for (unsigned i = 0; i < X86_USB_PORTS; ++i)
+    for (unsigned i = 0; i < NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS; ++i)
         hc->ports[i].identity = identity;
-    reset_controller(hc);
+    nxvm_hardware_chips_optical_reset_controller(hc);
     return hc;
 }
 
-void x86_ohci_destroy(x86_ohci *hc)
+void nxvm_hardware_chips_optical_ohci_destroy(nxvm_hardware_chips_optical_ohci *hc)
 {
     lib_release(hc);
 }
 
-void x86_ohci_reset(x86_ohci *hc)
+void nxvm_hardware_chips_optical_ohci_reset(nxvm_hardware_chips_optical_ohci *hc)
 {
-    reset_controller(hc);
+    nxvm_hardware_chips_optical_reset_controller(hc);
     hc->frame = 0;
 }
 
-void x86_ohci_connect(x86_ohci *hc, unsigned port, const x86_optical *source)
+void nxvm_hardware_chips_optical_ohci_connect(nxvm_hardware_chips_optical_ohci *hc, unsigned port, const nxvm_hardware_chips_optical_device *source)
 {
-    x86_usb_disc *device = &hc->ports[port];
-    x86_usb_disc_reset(device);
-    device->drive = source ? *source : (x86_optical){0};
-    hc->reg[PORT + port] = source ? 0x10101 : 0x10100;
-    hc->reg[STATUS] |= HUB_CHANGE;
+    nxvm_hardware_chips_optical_usb_disc *device = &hc->ports[port];
+    nxvm_hardware_chips_optical_usb_disc_reset(device);
+    device->drive = source ? *source : (nxvm_hardware_chips_optical_device){0};
+    hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_PORT + port] = source ? 0x10101 : 0x10100;
+    hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_STATUS] |= NXVM_HARDWARE_CHIPS_OPTICAL_HUB_CHANGE;
 }
 
-static void port_write(x86_ohci *hc, unsigned index, lib_u32 value)
+static void nxvm_hardware_chips_optical_port_write(nxvm_hardware_chips_optical_ohci *hc, unsigned index, lib_u32 value)
 {
     lib_u32 *port = &hc->reg[index];
     *port &= ~(value & 0x1f0000u);
@@ -84,72 +84,72 @@ static void port_write(x86_ohci *hc, unsigned index, lib_u32 value)
     if (value & 4u) *port |= 4u;
     if (value & 8u) *port = (*port & ~4u) | 0x40000u;
     if (value & 16u) {
-        x86_usb_disc_reset(&hc->ports[index - PORT]);
+        nxvm_hardware_chips_optical_usb_disc_reset(&hc->ports[index - NXVM_HARDWARE_CHIPS_OPTICAL_PORT]);
         *port = (*port & ~4u) | 0x100002u;
     }
-    if (*port & 0x1f0000u) hc->reg[STATUS] |= HUB_CHANGE;
+    if (*port & 0x1f0000u) hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_STATUS] |= NXVM_HARDWARE_CHIPS_OPTICAL_HUB_CHANGE;
 }
 
-lib_u32 x86_ohci_read(const x86_ohci *hc, unsigned index)
+lib_u32 nxvm_hardware_chips_optical_ohci_read(const nxvm_hardware_chips_optical_ohci *hc, unsigned index)
 {
-    if (index == DISABLE) return hc->reg[ENABLE];
-    return index < PORT + X86_USB_PORTS ? hc->reg[index] : 0;
+    if (index == NXVM_HARDWARE_CHIPS_OPTICAL_DISABLE) return hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_ENABLE];
+    return index < NXVM_HARDWARE_CHIPS_OPTICAL_PORT + NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS ? hc->reg[index] : 0;
 }
 
-void x86_ohci_write(x86_ohci *hc, unsigned index, lib_u32 value)
+void nxvm_hardware_chips_optical_ohci_write(nxvm_hardware_chips_optical_ohci *hc, unsigned index, lib_u32 value)
 {
     lib_u32 *reg = hc->reg;
     switch (index) {
-    case COMMAND:
-        if (value & 1u) reset_controller(hc);
-        else reg[COMMAND] |= value & 6u;
+    case NXVM_HARDWARE_CHIPS_OPTICAL_COMMAND:
+        if (value & 1u) nxvm_hardware_chips_optical_reset_controller(hc);
+        else reg[NXVM_HARDWARE_CHIPS_OPTICAL_COMMAND] |= value & 6u;
         break;
-    case STATUS: reg[STATUS] &= ~value; break;
-    case ENABLE: reg[ENABLE] |= value; break;
-    case DISABLE: reg[ENABLE] &= ~value; break;
-    case CONTROL:
-    case CONTROL_HEAD:
-    case CONTROL_CURRENT:
-    case BULK_HEAD:
-    case BULK_CURRENT:
-    case INTERVAL:
-    case PERIOD_START:
-    case LS_THRESHOLD: reg[index] = value; break;
-    case HCCA: reg[HCCA] = value & ~255u; break;
+    case NXVM_HARDWARE_CHIPS_OPTICAL_STATUS: reg[NXVM_HARDWARE_CHIPS_OPTICAL_STATUS] &= ~value; break;
+    case NXVM_HARDWARE_CHIPS_OPTICAL_ENABLE: reg[NXVM_HARDWARE_CHIPS_OPTICAL_ENABLE] |= value; break;
+    case NXVM_HARDWARE_CHIPS_OPTICAL_DISABLE: reg[NXVM_HARDWARE_CHIPS_OPTICAL_ENABLE] &= ~value; break;
+    case NXVM_HARDWARE_CHIPS_OPTICAL_CONTROL:
+    case NXVM_HARDWARE_CHIPS_OPTICAL_CONTROL_HEAD:
+    case NXVM_HARDWARE_CHIPS_OPTICAL_CONTROL_CURRENT:
+    case NXVM_HARDWARE_CHIPS_OPTICAL_BULK_HEAD:
+    case NXVM_HARDWARE_CHIPS_OPTICAL_BULK_CURRENT:
+    case NXVM_HARDWARE_CHIPS_OPTICAL_INTERVAL:
+    case NXVM_HARDWARE_CHIPS_OPTICAL_PERIOD_START:
+    case NXVM_HARDWARE_CHIPS_OPTICAL_LS_THRESHOLD: reg[index] = value; break;
+    case NXVM_HARDWARE_CHIPS_OPTICAL_HCCA: reg[NXVM_HARDWARE_CHIPS_OPTICAL_HCCA] = value & ~255u; break;
     default:
-        if (index >= PORT && index < PORT + X86_USB_PORTS) port_write(hc, index, value);
+        if (index >= NXVM_HARDWARE_CHIPS_OPTICAL_PORT && index < NXVM_HARDWARE_CHIPS_OPTICAL_PORT + NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS) nxvm_hardware_chips_optical_port_write(hc, index, value);
         break;
     }
-    interrupt(hc);
+    nxvm_hardware_chips_optical_interrupt(hc);
 }
 
-static lib_bool dma(x86_ohci *hc, lib_u32 address, void *data, lib_size size, lib_bool write)
+static lib_bool nxvm_hardware_chips_optical_dma(nxvm_hardware_chips_optical_ohci *hc, lib_u32 address, void *data, lib_size size, lib_bool write)
 {
     return hc->bus.dma(hc->bus.context, address, data, size, write);
 }
 
 /* General TDs can span two non-contiguous pages. */
-static lib_bool payload(x86_ohci *hc, lib_u32 start, lib_u32 end, lib_u32 size, lib_bool write)
+static lib_bool nxvm_hardware_chips_optical_payload(nxvm_hardware_chips_optical_ohci *hc, lib_u32 start, lib_u32 end, lib_u32 size, lib_bool write)
 {
     if (!size) return LIB_TRUE;
     lib_u32 first = 4096u - (start & 4095u);
-    if (size <= first) return dma(hc, start, hc->buffer, size, write);
-    return dma(hc, start, hc->buffer, first, write) &&
-        dma(hc, end & ~4095u, hc->buffer + first, size - first, write);
+    if (size <= first) return nxvm_hardware_chips_optical_dma(hc, start, hc->buffer, size, write);
+    return nxvm_hardware_chips_optical_dma(hc, start, hc->buffer, first, write) &&
+        nxvm_hardware_chips_optical_dma(hc, end & ~4095u, hc->buffer + first, size - first, write);
 }
 
-static x86_usb_disc *find_device(x86_ohci *hc, unsigned address)
+static nxvm_hardware_chips_optical_usb_disc *nxvm_hardware_chips_optical_find_device(nxvm_hardware_chips_optical_ohci *hc, unsigned address)
 {
-    for (unsigned i = 0; i < X86_USB_PORTS; ++i)
-        if ((hc->reg[PORT + i] & 7u) == 3u && hc->ports[i].address == address)
+    for (unsigned i = 0; i < NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS; ++i)
+        if ((hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_PORT + i] & 7u) == 3u && hc->ports[i].address == address)
             return &hc->ports[i];
     return LIB_NULL;
 }
 
-static lib_bool transfer(x86_ohci *hc, lib_u32 *ed)
+static lib_bool nxvm_hardware_chips_optical_transfer(nxvm_hardware_chips_optical_ohci *hc, lib_u32 *ed)
 {
-    lib_u32 td[4], address = ed[2] & POINTER;
-    if (!dma(hc, address, td, sizeof(td), LIB_FALSE)) return LIB_FALSE;
+    lib_u32 td[4], address = ed[2] & NXVM_HARDWARE_CHIPS_OPTICAL_POINTER;
+    if (!nxvm_hardware_chips_optical_dma(hc, address, td, sizeof(td), LIB_FALSE)) return LIB_FALSE;
     unsigned direction = (ed[0] >> 11) & 3u;
     if (!direction) direction = (td[0] >> 19) & 3u;
     lib_u32 size = 0;
@@ -159,83 +159,83 @@ static lib_bool transfer(x86_ohci *hc, lib_u32 *ed)
         if (size < (td[1] & 4095u)) return LIB_FALSE;
         size -= td[1] & 4095u;
     }
-    if (direction != 2 && !payload(hc, td[1], td[3], size, LIB_FALSE)) return LIB_FALSE;
-    x86_usb_disc *device = find_device(hc, ed[0] & 127u);
-    int result = device ? x86_usb_packet(device, (ed[0] >> 7) & 15u,
+    if (direction != 2 && !nxvm_hardware_chips_optical_payload(hc, td[1], td[3], size, LIB_FALSE)) return LIB_FALSE;
+    nxvm_hardware_chips_optical_usb_disc *device = nxvm_hardware_chips_optical_find_device(hc, ed[0] & 127u);
+    int result = device ? nxvm_hardware_chips_optical_usb_packet(device, (ed[0] >> 7) & 15u,
         direction, hc->buffer, size) : -1;
     unsigned cc = device ? 4 : 5;
     if (result >= 0) {
         lib_u32 actual = (lib_u32)result;
-        if (direction == 2 && !payload(hc, td[1], td[3], actual, LIB_TRUE)) return LIB_FALSE;
+        if (direction == 2 && !nxvm_hardware_chips_optical_payload(hc, td[1], td[3], actual, LIB_TRUE)) return LIB_FALSE;
         cc = actual < size && !(td[0] & (1u << 18)) ? 9 : 0;
         if (actual == size) td[1] = 0;
         else if ((td[1] & 4095u) + actual >= 4096u)
             td[1] = (td[3] & ~4095u) | ((td[1] + actual) & 4095u);
         else td[1] += actual;
     }
-    ed[2] = (td[2] & POINTER) | (cc ? 1u : 2u);
+    ed[2] = (td[2] & NXVM_HARDWARE_CHIPS_OPTICAL_POINTER) | (cc ? 1u : 2u);
     td[0] = (td[0] & 0x03ffffffu) | (cc << 28);
-    td[2] = hc->reg[DONE_HEAD];
-    hc->reg[DONE_HEAD] = address;
-    return dma(hc, address, td, sizeof(td), LIB_TRUE);
+    td[2] = hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_DONE_HEAD];
+    hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_DONE_HEAD] = address;
+    return nxvm_hardware_chips_optical_dma(hc, address, td, sizeof(td), LIB_TRUE);
 }
 
-static lib_bool service_list(x86_ohci *hc, unsigned head, unsigned flag)
+static lib_bool nxvm_hardware_chips_optical_service_list(nxvm_hardware_chips_optical_ohci *hc, unsigned head, unsigned flag)
 {
-    lib_u32 at = hc->reg[head] & POINTER;
+    lib_u32 at = hc->reg[head] & NXVM_HARDWARE_CHIPS_OPTICAL_POINTER;
     unsigned budget = 256;
     while (at) {
         lib_u32 ed[4];
-        if (!budget-- || !dma(hc, at, ed, sizeof(ed), LIB_FALSE)) return LIB_FALSE;
+        if (!budget-- || !nxvm_hardware_chips_optical_dma(hc, at, ed, sizeof(ed), LIB_FALSE)) return LIB_FALSE;
         if (!(ed[0] & 0xc000u)) {
             lib_u32 old = ed[2];
-            while (!(ed[2] & 1u) && (ed[2] & POINTER) != (ed[1] & POINTER)) {
-                if (!budget-- || !transfer(hc, ed)) return LIB_FALSE;
+            while (!(ed[2] & 1u) && (ed[2] & NXVM_HARDWARE_CHIPS_OPTICAL_POINTER) != (ed[1] & NXVM_HARDWARE_CHIPS_OPTICAL_POINTER)) {
+                if (!budget-- || !nxvm_hardware_chips_optical_transfer(hc, ed)) return LIB_FALSE;
             }
-            if (old != ed[2] && !dma(hc, at + 8, ed + 2, 4, LIB_TRUE)) return LIB_FALSE;
+            if (old != ed[2] && !nxvm_hardware_chips_optical_dma(hc, at + 8, ed + 2, 4, LIB_TRUE)) return LIB_FALSE;
         }
-        at = ed[3] & POINTER;
+        at = ed[3] & NXVM_HARDWARE_CHIPS_OPTICAL_POINTER;
     }
-    hc->reg[COMMAND] &= ~flag;
+    hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_COMMAND] &= ~flag;
     return LIB_TRUE;
 }
 
-static lib_bool frame(x86_ohci *hc, lib_u32 elapsed, lib_bool master)
+static lib_bool nxvm_hardware_chips_optical_frame(nxvm_hardware_chips_optical_ohci *hc, lib_u32 elapsed, lib_bool master)
 {
     lib_u32 *r = hc->reg;
-    r[FRAME] = (r[FRAME] + elapsed) & 0xffffu;
-    r[REMAINING] = r[INTERVAL] & 0x80003fffu;
-    r[STATUS] |= SOF;
-    if (!r[HCCA] || !master) return LIB_TRUE;
-    if (!dma(hc, r[HCCA] + 128, r + FRAME, 4, LIB_TRUE)) return LIB_FALSE;
-    if ((r[CONTROL] & 16u) && (r[COMMAND] & 2u) &&
-        !service_list(hc, CONTROL_HEAD, 2)) return LIB_FALSE;
-    if ((r[CONTROL] & 32u) && (r[COMMAND] & 4u) &&
-        !service_list(hc, BULK_HEAD, 4)) return LIB_FALSE;
-    if (r[DONE_HEAD] && !(r[STATUS] & WRITEBACK)) {
-        lib_u32 done = r[DONE_HEAD] | ((r[STATUS] & r[ENABLE]) ? 1u : 0u);
-        if (!dma(hc, r[HCCA] + 132, &done, 4, LIB_TRUE)) return LIB_FALSE;
-        r[DONE_HEAD] = 0;
-        r[STATUS] |= WRITEBACK;
+    r[NXVM_HARDWARE_CHIPS_OPTICAL_FRAME] = (r[NXVM_HARDWARE_CHIPS_OPTICAL_FRAME] + elapsed) & 0xffffu;
+    r[NXVM_HARDWARE_CHIPS_OPTICAL_REMAINING] = r[NXVM_HARDWARE_CHIPS_OPTICAL_INTERVAL] & 0x80003fffu;
+    r[NXVM_HARDWARE_CHIPS_OPTICAL_STATUS] |= NXVM_HARDWARE_CHIPS_OPTICAL_SOF;
+    if (!r[NXVM_HARDWARE_CHIPS_OPTICAL_HCCA] || !master) return LIB_TRUE;
+    if (!nxvm_hardware_chips_optical_dma(hc, r[NXVM_HARDWARE_CHIPS_OPTICAL_HCCA] + 128, r + NXVM_HARDWARE_CHIPS_OPTICAL_FRAME, 4, LIB_TRUE)) return LIB_FALSE;
+    if ((r[NXVM_HARDWARE_CHIPS_OPTICAL_CONTROL] & 16u) && (r[NXVM_HARDWARE_CHIPS_OPTICAL_COMMAND] & 2u) &&
+        !nxvm_hardware_chips_optical_service_list(hc, NXVM_HARDWARE_CHIPS_OPTICAL_CONTROL_HEAD, 2)) return LIB_FALSE;
+    if ((r[NXVM_HARDWARE_CHIPS_OPTICAL_CONTROL] & 32u) && (r[NXVM_HARDWARE_CHIPS_OPTICAL_COMMAND] & 4u) &&
+        !nxvm_hardware_chips_optical_service_list(hc, NXVM_HARDWARE_CHIPS_OPTICAL_BULK_HEAD, 4)) return LIB_FALSE;
+    if (r[NXVM_HARDWARE_CHIPS_OPTICAL_DONE_HEAD] && !(r[NXVM_HARDWARE_CHIPS_OPTICAL_STATUS] & NXVM_HARDWARE_CHIPS_OPTICAL_WRITEBACK)) {
+        lib_u32 done = r[NXVM_HARDWARE_CHIPS_OPTICAL_DONE_HEAD] | ((r[NXVM_HARDWARE_CHIPS_OPTICAL_STATUS] & r[NXVM_HARDWARE_CHIPS_OPTICAL_ENABLE]) ? 1u : 0u);
+        if (!nxvm_hardware_chips_optical_dma(hc, r[NXVM_HARDWARE_CHIPS_OPTICAL_HCCA] + 132, &done, 4, LIB_TRUE)) return LIB_FALSE;
+        r[NXVM_HARDWARE_CHIPS_OPTICAL_DONE_HEAD] = 0;
+        r[NXVM_HARDWARE_CHIPS_OPTICAL_STATUS] |= NXVM_HARDWARE_CHIPS_OPTICAL_WRITEBACK;
     }
     return LIB_TRUE;
 }
 
-lib_bool x86_ohci_service(x86_ohci *hc, lib_u64 ticks, lib_bool master)
+lib_bool nxvm_hardware_chips_optical_ohci_service(nxvm_hardware_chips_optical_ohci *hc, lib_u64 ticks, lib_bool master)
 {
     lib_u64 now = ticks / 1000000u;
     if (now == hc->frame) return LIB_FALSE;
     lib_u32 elapsed = (lib_u32)(now - hc->frame);
     hc->frame = now;
     /* A connected port wakes an idle, remote-wake enabled root hub. */
-    if ((hc->reg[CONTROL] & 0x4c0u) == 0x4c0u && (hc->reg[STATUS] & HUB_CHANGE)) {
-        hc->reg[CONTROL] &= ~0x80u;
-        hc->reg[STATUS] |= 8u;
+    if ((hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_CONTROL] & 0x4c0u) == 0x4c0u && (hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_STATUS] & NXVM_HARDWARE_CHIPS_OPTICAL_HUB_CHANGE)) {
+        hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_CONTROL] &= ~0x80u;
+        hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_STATUS] |= 8u;
     }
-    if ((hc->reg[CONTROL] & 0xc0u) != 0x80u) return interrupt(hc);
-    if (!frame(hc, elapsed, master)) {
-        hc->reg[STATUS] |= FATAL;
-        hc->reg[CONTROL] &= ~0xc0u;
+    if ((hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_CONTROL] & 0xc0u) != 0x80u) return nxvm_hardware_chips_optical_interrupt(hc);
+    if (!nxvm_hardware_chips_optical_frame(hc, elapsed, master)) {
+        hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_STATUS] |= NXVM_HARDWARE_CHIPS_OPTICAL_FATAL;
+        hc->reg[NXVM_HARDWARE_CHIPS_OPTICAL_CONTROL] &= ~0xc0u;
     }
-    return interrupt(hc);
+    return nxvm_hardware_chips_optical_interrupt(hc);
 }

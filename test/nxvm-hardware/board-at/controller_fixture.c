@@ -14,16 +14,16 @@ static lib_status nxvm_hardware_test_board_at_kbc_route_install(x86_core_machine
 #include "nxvm-hardware/board-at/kbc.c"
 #undef x86_core_machine_install_port_routes
 
-static lib_status nxvm_hardware_test_board_at_admit_byte(x86_keyboard *keyboard, lib_u8 byte)
+static lib_status nxvm_hardware_test_board_at_admit_byte(nxvm_hardware_chips_keyboard_device *keyboard, lib_u8 byte)
 {
     lib_u8 output;
     lib_size count;
-    return x86_keyboard_admit(keyboard, &byte, 1u, &output, 1u, &count);
+    return nxvm_hardware_chips_keyboard_admit(keyboard, &byte, 1u, &output, 1u, &count);
 }
 
 lib_bool nxvm_hardware_test_board_at_kbc_has_repeat(const nxvm_hardware_board_at_kbc *kbc)
 {
-    return x86_keyboard_get_signals(kbc->connect.keyboard).repeat_bytes != 0u;
+    return nxvm_hardware_chips_keyboard_get_signals(kbc->connect.keyboard).repeat_bytes != 0u;
 }
 
 static lib_status nxvm_hardware_test_board_at_keyboard_repeat_byte(void *context, const lib_u8 *bytes, lib_size count)
@@ -35,14 +35,14 @@ static lib_status nxvm_hardware_test_board_at_keyboard_repeat_byte(void *context
 
 lib_bool nxvm_hardware_test_board_at_kbc_cadence_is(nxvm_hardware_board_at_kbc *kbc, lib_u64 initial, lib_u64 interval)
 {
-    x86_keyboard *keyboard = kbc->connect.keyboard;
-    x86_keyboard_signals signals;
+    nxvm_hardware_chips_keyboard_device *keyboard = kbc->connect.keyboard;
+    nxvm_hardware_chips_keyboard_signals signals;
     lib_u8 byte = 0u;
     lib_bool failed = nxvm_hardware_test_board_at_admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
-    signals = x86_keyboard_get_signals(keyboard);
+    signals = nxvm_hardware_chips_keyboard_get_signals(keyboard);
     failed |= signals.repeat_bytes == 0u || signals.repeat_ticks != initial;
-    failed |= !x86_keyboard_advance(keyboard, initial, nxvm_hardware_test_board_at_keyboard_repeat_byte, &byte) || byte != 0x1cu;
-    signals = x86_keyboard_get_signals(keyboard);
+    failed |= !nxvm_hardware_chips_keyboard_advance(keyboard, initial, nxvm_hardware_test_board_at_keyboard_repeat_byte, &byte) || byte != 0x1cu;
+    signals = nxvm_hardware_chips_keyboard_get_signals(keyboard);
     failed |= signals.repeat_bytes == 0u || signals.repeat_ticks != interval;
     failed |= nxvm_hardware_test_board_at_admit_byte(keyboard, 0xf0u) != LIB_STATUS_OK;
     failed |= nxvm_hardware_test_board_at_admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
@@ -51,22 +51,22 @@ lib_bool nxvm_hardware_test_board_at_kbc_cadence_is(nxvm_hardware_board_at_kbc *
 
 lib_bool nxvm_hardware_test_board_at_kbc_repeat_byte(nxvm_hardware_board_at_kbc *kbc, lib_u8 *byte)
 {
-    return x86_keyboard_advance(kbc->connect.keyboard, 1u, nxvm_hardware_test_board_at_keyboard_repeat_byte, byte);
+    return nxvm_hardware_chips_keyboard_advance(kbc->connect.keyboard, 1u, nxvm_hardware_test_board_at_keyboard_repeat_byte, byte);
 }
 
-x86_keyboard_signals nxvm_hardware_test_board_at_kbc_signals(const nxvm_hardware_board_at_kbc *kbc)
+nxvm_hardware_chips_keyboard_signals nxvm_hardware_test_board_at_kbc_signals(const nxvm_hardware_board_at_kbc *kbc)
 {
-    return x86_keyboard_get_signals(kbc->connect.keyboard);
+    return nxvm_hardware_chips_keyboard_get_signals(kbc->connect.keyboard);
 }
 
 void nxvm_hardware_test_board_at_kbc_without_aux(nxvm_hardware_board_at_kbc *kbc)
 {
-    x86_kbc8042_set_aux_present(kbc->chip, LIB_FALSE);
+    nxvm_hardware_chips_kbc8042_set_aux_present(kbc->chip, LIB_FALSE);
 }
 
 void nxvm_hardware_test_board_at_kbc_set_test_inputs(nxvm_hardware_board_at_kbc *kbc, lib_u8 inputs)
 {
-    x86_kbc8042_set_test_inputs(kbc->chip, inputs);
+    nxvm_hardware_chips_kbc8042_set_test_inputs(kbc->chip, inputs);
 }
 
 static lib_bool nxvm_hardware_test_board_at_kbc_unpublished(const nxvm_hardware_board_at_kbc *kbc)
@@ -77,7 +77,7 @@ static lib_bool nxvm_hardware_test_board_at_kbc_unpublished(const nxvm_hardware_
 
 lib_bool nxvm_hardware_test_board_at_kbc_bat_ready(const nxvm_hardware_board_at_kbc *kbc)
 {
-    return x86_keyboard_get_signals(kbc->connect.keyboard).bat_ready;
+    return nxvm_hardware_chips_keyboard_get_signals(kbc->connect.keyboard).bat_ready;
 }
 
 static lib_status nxvm_hardware_test_board_at_kbc_existing_write(void *owner, lib_u16 address,

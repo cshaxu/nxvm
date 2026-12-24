@@ -33,7 +33,7 @@ typedef void (*nxvm_hardware_board_at_speaker_lines)(void *context, lib_u8 value
  * sink are borrowed for this lifetime. Creation atomically admits the port
  * and parity producer; failure revokes this candidate's routes. Destroy
  * after dispatch stops, before destroying the borrowed Core/PIT. */
-lib_status nxvm_hardware_board_at_parity_create(x86_core_machine *machine, x86_pit *pit,
+lib_status nxvm_hardware_board_at_parity_create(x86_core_machine *machine, nxvm_hardware_chips_pit825x_device *pit,
     const nxvm_hardware_board_at_planar_parity_config *config,
     nxvm_hardware_board_at_speaker_lines speaker, void *speaker_context,
     nxvm_hardware_board_at_parity **out_parity);

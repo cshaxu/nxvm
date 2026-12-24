@@ -1,14 +1,14 @@
 /* Copyright 2012-2026 Neko. */
-#ifndef X86_CT_VGA_H
-#define X86_CT_VGA_H
+#ifndef NXVM_HARDWARE_CHIPS_CT_VGA_CT_VGA_H
+#define NXVM_HARDWARE_CHIPS_CT_VGA_CT_VGA_H
 
 #include "nxvm-hardware/chips/ct-vga/ct_vga_interface.h"
 
-struct x86_ct_vga {
-    x86_ct_vga_variant variant;
+struct nxvm_hardware_chips_ct_vga_device {
+    nxvm_hardware_chips_ct_vga_variant variant;
     lib_u8 extension_index;
-    lib_u8 extensions[X86_CT_VGA_EXTENSION_REGISTER_COUNT];
-    lib_u8 vram[X86_CT_VGA_VRAM_BYTES];
+    lib_u8 extensions[NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_REGISTER_COUNT];
+    lib_u8 vram[NXVM_HARDWARE_CHIPS_CT_VGA_VRAM_BYTES];
     lib_u8 sequencer_index;
     lib_u8 graphics_index;
     lib_u8 crtc_index;

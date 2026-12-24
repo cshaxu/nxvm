@@ -4,13 +4,13 @@
 
 lib_i32 main(void)
 {
-    x86_video_snapshot source = {0};
+    nxvm_hardware_chips_video_snapshot source = {0};
     static kvm_types_window_frame_storage destination;
     static nxvm_hardware_test_adapter_guest_display_frame captured;
     static lib_u8 before[sizeof(kvm_types_window_frame_storage)];
-    const lib_size normalized_last = 255u * X86_VIDEO_TEXT_GLYPH_ROWS + 15u;
+    const lib_size normalized_last = 255u * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS + 15u;
 
-    source.kind = X86_VIDEO_KIND_TEXT;
+    source.kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT;
     source.cursor_enabled = LIB_TRUE;
     source.columns = 80u;
     source.rows = 25u;
@@ -65,7 +65,7 @@ lib_i32 main(void)
 
     {
         static const lib_u8 heights[] = {8u, 14u, 16u, 24u, 32u};
-        const lib_size last = X86_VIDEO_TEXT_GLYPH_BYTES - 1u;
+        const lib_size last = NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_BYTES - 1u;
         source.text_cell_height = 32u;
         source.cursor_top = 30u;
         source.cursor_bottom = 31u;
@@ -94,13 +94,13 @@ lib_i32 main(void)
     source.rows = 2u;
     source.characters[40u] = 'X';
     source.attributes[40u] = 0xffu;
-    source.characters[X86_VIDEO_MAX_COLUMNS] = 'B';
-    source.attributes[X86_VIDEO_MAX_COLUMNS] = 0x1eu;
+    source.characters[NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS] = 'B';
+    source.attributes[NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS] = 0x1eu;
     if (nxvm_hardware_adapter_frame_from_display(&source, 8u, &destination) != LIB_STATUS_OK ||
         destination.data.text->cells[40u] != 0u ||
-        destination.data.text->cells[X86_VIDEO_MAX_COLUMNS] != kvm_base_text_glyph('B', 0x1eu)) return 1;
+        destination.data.text->cells[NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS] != kvm_base_text_glyph('B', 0x1eu)) return 1;
 
-    source.kind = X86_VIDEO_KIND_CGA_320X200X4;
+    source.kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_320X200X4;
     source.pixel_width = 320u;
     source.pixel_height = 200u;
     source.pixels[63999u] = 3u;
@@ -117,7 +117,7 @@ lib_i32 main(void)
     if (nxvm_hardware_adapter_frame_from_display(&source, 9u, &destination) != LIB_STATUS_INVALID_ARGUMENT ||
         lib_memory_compare(before, &destination, sizeof(destination)) != 0) return 1;
 
-    source.kind = X86_VIDEO_KIND_VGA_PLANAR16;
+    source.kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_PLANAR16;
     source.pixel_width = 640u;
     source.pixel_height = 480u;
     source.pixels[0] = 15u;
@@ -132,7 +132,7 @@ lib_i32 main(void)
             LIB_STATUS_OK ||
         captured.palette_rgb[captured.pixels[640u * 480u - 1u]] != 0x00ff0000u) return 1;
 
-    source.kind = X86_VIDEO_KIND_TEXT_PIXELS;
+    source.kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS;
     source.columns = 0u;
     source.rows = 0u;
     source.text_cell_height = 0u;
@@ -151,33 +151,33 @@ lib_i32 main(void)
         destination.data.graphics->pixels[720u * 512u - 1u] != 0x00ff0000u) return 1;
     if (nxvm_hardware_test_adapter_capture_graphics(destination.data.graphics, LIB_NULL, &captured) !=
             LIB_STATUS_OK ||
-        captured.palette_rgb[captured.pixels[X86_VIDEO_PIXEL_CAPACITY - 1u]] != 0x00ff0000u ||
+        captured.palette_rgb[captured.pixels[NXVM_HARDWARE_CHIPS_VIDEO_PIXEL_CAPACITY - 1u]] != 0x00ff0000u ||
         captured.pixel_height != 512u) return 1;
-    captured.pixels[X86_VIDEO_PIXEL_CAPACITY - 1u] = 0u;
+    captured.pixels[NXVM_HARDWARE_CHIPS_VIDEO_PIXEL_CAPACITY - 1u] = 0u;
     if (nxvm_hardware_test_adapter_capture_graphics(destination.data.graphics, &source, &captured) !=
             LIB_STATUS_OK ||
-        captured.pixels[X86_VIDEO_PIXEL_CAPACITY - 1u] != 3u) return 1;
+        captured.pixels[NXVM_HARDWARE_CHIPS_VIDEO_PIXEL_CAPACITY - 1u] != 3u) return 1;
     lib_memory_copy(before, &destination, sizeof(destination));
     source.pixel_height = 513u;
     if (nxvm_hardware_adapter_frame_from_display(&source, 10u, &destination) != LIB_STATUS_UNSUPPORTED ||
         lib_memory_compare(before, &destination, sizeof(destination)) != 0) return 1;
 
-    source = (x86_video_snapshot){0};
-    source.kind = X86_VIDEO_KIND_TEXT;
+    source = (nxvm_hardware_chips_video_snapshot){0};
+    source.kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT;
     source.rows = 25u;
     source.text_cell_height = 8u;
     if (nxvm_hardware_adapter_frame_from_display(&source, 9u, &destination) != LIB_STATUS_INVALID_ARGUMENT ||
         lib_memory_compare(before, &destination, sizeof(destination)) != 0) return 1;
     source.columns = 80u;
-    source.rows = (lib_u16)(X86_VIDEO_MAX_ROWS + 1u);
+    source.rows = (lib_u16)(NXVM_HARDWARE_CHIPS_VIDEO_MAX_ROWS + 1u);
     if (nxvm_hardware_adapter_frame_from_display(&source, 9u, &destination) != LIB_STATUS_UNSUPPORTED ||
         lib_memory_compare(before, &destination, sizeof(destination)) != 0) return 1;
     source.rows = 25u;
-    source.kind = (x86_video_kind)99;
+    source.kind = (nxvm_hardware_chips_video_kind)99;
     if (nxvm_hardware_adapter_frame_from_display(&source, 9u, &destination) != LIB_STATUS_UNSUPPORTED ||
         lib_memory_compare(before, &destination, sizeof(destination)) != 0) return 1;
 
-    source.kind = X86_VIDEO_KIND_TEXT;
+    source.kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT;
     source.cursor_visible = LIB_TRUE;
     source.cursor_enabled = LIB_TRUE;
     source.cursor_top = 8u;
