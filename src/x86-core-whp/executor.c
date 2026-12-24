@@ -775,6 +775,10 @@ void whp_wake_active(x86_core_executor *executor)
 
 lib_status whp_partition_time(x86_core_executor *executor, lib_bool running)
 {
+    /* Native VP entry resumes partition time. Software continuations and
+     * halted service can consume a budget without entering the VP. */
+    if (running && executor->readiness == WHP_READY && !executor->store.remaining)
+        return LIB_STATUS_OK;
     const HRESULT result = running ? WHvResumePartitionTime(executor->partition) :
         WHvSuspendPartitionTime(executor->partition);
     return FAILED(result) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
