@@ -96,6 +96,27 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 
 ## Active packet
 
+### M5 T613 S4–S18 ownership and symmetry
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Numeric continuation after S3 P8 980f942fd0. S4 active, S5–S18 ordered below. |
+| Admission And Approval | Owner approved the series with Windows Small per round and unrestricted Large at S18. Carry S1–S3 Large forward. |
+| Objective | Enforce local owner names and test symmetry, remove proven duplication and review the eight gates per surface. |
+| Non-goals | No changes to the five upstream source/test pairs, Linux builds, guest installation or interference with RunOS. |
+| Reference Baseline | NXVM 980f942fd0 and read-only SoftPC 6bfbb8dd App review. |
+| Candidate Proposal | [T613 extension](../proposals/m5-class-b.md#local-ownership). |
+| Files And ABI Surface | S4 rules and repository checks. Later local C/D, App, CMake, fixtures, manifest and verifier changes by owner. Preserve external bindings and product behavior. |
+| Applicable Rules | Product guides, architecture, coding, execution, documentation and source policies. Review each owner before changes. |
+| Verification | Windows delivery.cmd small each round, frozen tree comparison, focused positive and negative probes, documentation, diff and actual remote. S18 delivery.cmd full after RunOS coordination. |
+| Expected Markers | No unclassified owner drift, no lost selectors or variants, all selected receipts and hashes verified. |
+| Asset Needs | Local approved Windows fixtures and release destinations. Full requires available hardware, desktop and media. |
+| Reporting Requirements | Record eight findings, changes, exceptions, elapsed time, coverage, failures, pending checks and remote. |
+| Stop Conditions | Conflicting writers, frozen drift, unverified bindings, failed qualification or unavailable full window block affected delivery. |
+| Exit Criteria | Each round reviewed and pushed. Close series only after unrestricted Windows coverage and clean remote reconciliation. |
+| Original Owner Request | 准入 T613 S4–S18，冻结公共十目录，每轮小五件套，最终大五件套，不影响 RunOS，不构建 Linux。 |
+| Similar-Issue Sweep | All six local packages and eight Apps, private declarations, test doubles, helpers, generated targets, selectors and slot reuse. |
+
 ### M5 T613 S3 SoftPC ten-tree refresh
 
 | Field | Required record |
