@@ -248,3 +248,65 @@ and separate device initialization from guest work before more tuning.
    O free 276.59 GiB. Persistent build caches retained.
 8. Keep ordinary VBE fallback. NT5 driver deployment and equivalence
    after external legacy VGA register changes have not been tested.
+
+### S3 P4 Vista RTM attribution, S4 timing input
+
+The owner authorized in-guest diagnostics. All changes were confined to
+one-session overlays on the installed Vista disk. No permanent service,
+network, driver, timeout or shutdown policy change. Visible desktop,
+diagnostic executables, no historical build rerun. These observations do
+not replace the release gate or establish XP parity.
+
+Vista Diagnostics-Performance event 200, milliseconds. Normal guest
+restart requests reproduce the stall without host window close. The
+pre-shutdown and ordinary service columns are **inside** the system span.
+
+| Sample | Total | User | System | Pre-shutdown | Services | Kernel |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First early | 21065 | 1396 | 18348 | 16761 | 1561 | 1320 |
+| Second early | 15822 | 1288 | 13039 | 11450 | 1566 | 1494 |
+| Early with observer | 30296 | 1291 | 27742 | 26156 | 1560 | 1261 |
+| Later restart | 3326 | 1332 | 1212 | 109 | 1068 | 780 |
+
+The third trace starts at 03:30:51.868 UTC. ShutdownCKCL puts Explorer
+exit at 50241 ms and DWM exit at 50851 ms in the guest trace. A new
+service host starts at 73977 ms. The demand observer configured for
+automatic startup is only created at 74160 ms. Its first usable sample
+already shows gpsvc stopping. That service stops 2875 ms later. Another
+service host and SearchIndexer start during shutdown. A 21 s host window
+inside the gap consumed 609 ms of process CPU, 16 KiB read, 244 KiB
+written and about 1 ms of IDE service. VP intervals ending halted account
+for 19755 ms. This is an exit-state classification, not an idle timer.
+
+The observer ran as LocalService, accepted ordinary shutdown only and
+did not see the start of the stall. Returned it to demand start.
+BootCKCL on a boot allowed to finish showed PolicyAgent, WerSvc and
+SearchIndexer processes at 72022, 72198 and 72267 ms, identified by
+process ID and service listing. A logon CMD sampled active services
+16 times with four-second waits. LanmanWorkstation was the only visible
+start-pending service through samples 1 to 9, checkpoint 1 initially,
+wait hint 90000 ms. Sample 10 showed running and the newly active
+PolicyAgent, W32Time and WSearch. No network adapter reported by getmac.
+The wait hint is not the measured delay. Start backlog overlapping early
+shutdown is the leading explanation. Neither a specific blocking call
+inside Workstation nor causation by missing network hardware is proven.
+Do not attribute the entire gap to gpsvc, DNS, updates or host power
+delivery. Input retries during desktop interaction were not latency tests.
+
+Final late WM_CLOSE button and acknowledgement at host tick 49655109,
+power off 49659343, 4234 ms to S5, exit zero. Different endpoint and
+dwell from X to process exit. No early shutdown improvement claimed.
+
+S4 diagnostic first 24813 ms from host launch, 23562 ms process CPU,
+380201 KiB reads. IDE service 761 ms includes 489 ms disk read.
+Continuation probe and whp_store_next intervals 4468 ms with 660004
+completions. 345274 native PM port exits with 2071 ms to VP re-entry,
+including 70 ms register writes. High port exits 38972 with 3553 ms to
+re-entry. Continuations and device time overlap these intervals. VP
+time includes real guest execution. No additive savings estimate.
+Separate useful continued transfers from decode, translation and misses
+before changing execution policy.
+
+No production or test code delta. Retained previous qualification.
+Observer and captures discarded after normal exit. Final scratch cleanup
+7634761 bytes, slot verified empty, O free 286.70 GiB. S3 to S5 open.
