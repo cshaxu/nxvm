@@ -111,6 +111,29 @@ WinPE command 0.703 s on release. T35 closed at S22 after acd0fd32aa. Vista load
 T35 reopened at S23. Delivered after 49edbd5cbf and paused for NXVM handoff.
 No active S. See T35 for remaining attribution limits and throughput gap.
 
+## Active packet
+
+### M2 T36 S3 Vista shutdown
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation from T36 S2 287082a755. |
+| Admission And Approval | Owner approves S3 through S5 together before one RunOS qualification. No control group. |
+| Objective | S3 trace X to power and exit. S4 trace startup. S5 trace desktop, input, idle and resize. Remove proven host overhead. |
+| Non-goals | No guest service changes, forced power cuts, hidden animation, clock tricks, HAL changes or SP2 credit. |
+| Reference Baseline | Same preview S2. Vista bar 19.367 s, X 17.987 s. XP 7.127 s and 3.966 s. |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | RunOS Machine, Board, display and matching tests as indicated. No ABI change planned. P1 admit, correction by owner, joint evidence. |
+| Applicable Rules | Guide reading set, execution, documentation, architecture, coding, source policy and display firmware gates. |
+| Verification | One published Windows RunOS gate after code completion. Serial visible Vista Overlay. Keep failed trials. |
+| Expected Markers | Taskbar then real Start, close through S5 and exit zero. Resize and input reach the desktop. |
+| Asset Needs | Existing Vista disk only, 275 GiB O floor. |
+| Reporting Requirements | Attribute spans, compare with XP, record workload, release hash, scope and eight checks. |
+| Stop Conditions | Unknown writes, low space, scope conflict, unverified correctness or regression. |
+| Exit Criteria | XP parity for startup and close separately. Seek 80 ms resize, 30 ms menu and 2% idle. Report misses explicitly. |
+| Original Owner Request | 开关机性能不低于 XP，先整体完成再联合验收，不跑对照组。 |
+| Similar-Issue Sweep | Check reset, partial I/O, halt, IRQ, time, guest waits and NT5 compatibility. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
