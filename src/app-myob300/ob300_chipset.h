@@ -2,7 +2,7 @@
 #define MYOB300_CHIPSET_H
 
 #include "app-myob300/ob300_card.h"
-#include "x86-nxvm/board-base/board_profile_interface.h"
+#include "nxvm-hardware/board-base/board_profile_interface.h"
 
 #define MYOB300_CHIPSET_REGISTER_SPAN 0x49u
 #define MYOB300_KEYBOARD_ROWS 8u
@@ -14,8 +14,8 @@
 typedef struct myob300_chipset {
     lib_u8 ab_shadow[MYOB300_CHIPSET_AB_SHADOW_BYTES];
     x86_core_machine *core;
-    x86_nxvm_board_pic_bus *pic_master;
-    x86_nxvm_board_pic_bus *pic_slave;
+    nxvm_board_pic_bus *pic_master;
+    nxvm_board_pic_bus *pic_slave;
     lib_status (*set_fast_a20)(void *context, lib_bool enabled);
     void *fast_a20_context;
     myob300_card card;
@@ -35,7 +35,7 @@ typedef struct myob300_chipset {
 
 /* The board retains chip storage until Core releases its routes. */
 lib_status myob300_chipset_install(myob300_chipset *chipset,
-    const x86_nxvm_board_profile_services *services);
+    const nxvm_board_profile_services *services);
 void myob300_chipset_reset(myob300_chipset *chipset);
 
 #endif

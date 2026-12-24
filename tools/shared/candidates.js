@@ -13,7 +13,7 @@ function identity(app) {
     if (app === 'runos')
         return { banner, revision: read('src/app-runos/product/main.c').match(/\.banner = "RunOS ([\d.]+)/)[1] };
     const header = ['mynes', 'myraidenii'].includes(app) ?
-        'src/app-' + app + '/product/version_interface.h' : 'src/x86-nxvm/product/version.h';
+        'src/app-' + app + '/product/version_interface.h' : 'src/nxvm-product/composition/version.h';
     return { banner, revision: read(header).match(/_PRODUCT_VERSION "([\d.]+)"/)[1] };
 }
 

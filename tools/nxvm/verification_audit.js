@@ -9,7 +9,7 @@ const sha = data => createHash('sha256').update(data).digest('hex');
 const units = ['x64-unit', 'x86-unit'];
 const full = ['x64-build', 'x86-build', ...units, 'x64-integration'];
 const standalone = ['x64', 'x86'].flatMap(width =>
-    ['x86-core-base', 'x86-core-soft', 'x86-core-whp', 'x86-nxvm']
+    ['x86-core-base', 'x86-core-soft', 'x86-core-whp', 'nxvm-hardware', 'nxvm-machine', 'nxvm-product']
         .filter(pkg => width === 'x64' || pkg !== 'x86-core-whp')
         .map(pkg => width + '-' + pkg));
 

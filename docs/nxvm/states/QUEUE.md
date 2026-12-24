@@ -122,6 +122,8 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
+Owner selected [class B](../proposals/m5-class-b.md) as [T613](../history/M5-T613-class-b.md) ahead of queued work.
+
 Completed [memory routing](../history/M5-T597-memory-routing.md).
 
 Completed [WHP I/O](../history/M5-T598-whp-io.md).

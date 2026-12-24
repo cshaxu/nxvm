@@ -96,7 +96,28 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 
 ## Active packet
 
-None.
+### M5 T613 S2 Class D split
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Numeric T613 S2 after S1 branch work through P7. |
+| Admission And Approval | Owner directs S2 in the existing branch at 28cb82cafb. Suspend S1 pending integrated acceptance. |
+| Objective | Split x86-nxvm into nxvm-hardware, nxvm-machine and nxvm-product. |
+| Non-goals | No A/B/C changes, master edits, sibling writes, live guest trials or Linux builds. |
+| Reference Baseline | nxvm-b-components at 28cb82cafb. |
+| Candidate Proposal | [T613](../proposals/m5-class-b.md) extended by the owner to four classes. |
+| Files And ABI Surface | Shared packages and gates, NXVM five Apps, cmake and docs, runos mechanical includes and links in this branch only. Include MyNES and MyRaidenII build references. Match every top-level target to its directory. Preserve product behavior. |
+| Applicable Rules | [Guide](../README.md), execution, coding, architecture, UI, documentation and RunOS guide. Pin all eighteen frozen trees. |
+| Verification | Windows dual width component tests and affected units, standalone graphs, header, negative and documentation gates. Large delivery requires coordinated integration. |
+| Expected Markers | Three manifests per side, no legacy package, no reverse edges, RunOS hardware only. |
+| Asset Needs | Local firmware and private unit fixture only. |
+| Reporting Requirements | Record ownership, failures, receipts, exclusions and verified branch head. |
+| Stop Conditions | Freeze drift, conflicting writers, unsafe media or failed checks block integration. |
+| Exit Criteria | Verified split, independent gates and coordinated Large acceptance. |
+| Original Owner Request | Implement the four-class twelve-component plan on this branch without interfering with RunOS. |
+| Similar-Issue Sweep | Source, tests, fixtures, configuration, tools, target naming, impact selection, pins and documentation. |
+
+[S2 branch verification](../history/M5-T613-class-b.md#s2-branch-verification) passed through P6 9147a55683. Await coordinated Large acceptance.
 
 ## Status
 
@@ -127,6 +148,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
+| T613 S1 | [Branch verified, Large suspended](../history/M5-T613-class-b.md#s1-branch-verification). |
 | T612 | [S1 frames and exit](../history/M5-T612-frames.md#s1-verification-and-closure), [S2 ten-tree import](../history/M5-T612-frames.md#s2-verification-and-closure) and [S3 twelve-tree import](../history/M5-T612-frames.md#s3-verification-and-closure) closed. |
 | T611 | [Hardware isolation closed](../history/M5-T611-hardware.md#s1-verification-and-closure). |
 | T610 | [Session synchronization closed](../history/M5-T610-session.md#s1-verification-and-closure). |

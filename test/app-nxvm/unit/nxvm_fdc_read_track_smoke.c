@@ -1,7 +1,7 @@
-#include "../../x86-nxvm/machine/support/session_checks_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "../../nxvm-machine/runtime/support/session_checks_interface.h"
+#include "nxvm-machine/runtime/machine_interface.h"
 #include "lib/types/memory_interface.h"
-#include "../../x86-nxvm/board-base/support/controller_fixture_interface.h"
+#include "../../nxvm-hardware/board-base/support/controller_fixture_interface.h"
 #include <stdio.h>
 
 #include "x86-core-base/machine/machine_interface.h"
@@ -34,7 +34,7 @@ static lib_bool vm_fdc_read_track_write_dma2(x86_core_machine *machine)
         x86_core_machine_bus_write(machine, 0x00d4u, 0x00u) == LIB_STATUS_OK;
 }
 
-static lib_bool vm_fdc_read_track_command(x86_nxvm_board_state *board, x86_core_machine *machine,
+static lib_bool vm_fdc_read_track_command(nxvm_board_state *board, x86_core_machine *machine,
     const lib_u8 *bytes, lib_size count)
 {
     lib_size index;
@@ -63,11 +63,11 @@ lib_i32 main(void)
     static const lib_u8 read_track[] = {
         0x42u, 0x00u, 0x00u, 0x00u, 0x01u, 0x02u, 0x12u, 0x1bu, 0xffu
     };
-    const x86_nxvm_machine_config config = {
+    const nxvm_machine_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_8086,
         .fpu_profile = X86_FPU_PROFILE_NONE
     };
-    x86_nxvm_machine *session = LIB_NULL;
+    nxvm_machine *session = LIB_NULL;
     x86_core_machine *machine;
     lib_u32 value;
     lib_u8 expected[512u * 18u] = {0};
@@ -82,21 +82,21 @@ lib_i32 main(void)
     stage = '1';
     vm_fdc_read_track_boot_loop();
     {
-        x86_nxvm_machine_config fixture_config = config;
+        nxvm_machine_config fixture_config = config;
         if (vm_test_default_pc_at_session_create(&fixture_config, &session) != LIB_STATUS_OK ||
-            session == LIB_NULL || test_x86_nxvm_session_observe(session).core == LIB_NULL) goto done;
-        if (test_x86_nxvm_session_replace_floppy(session, vm_fdc_read_track_image,
+            session == LIB_NULL || test_nxvm_session_observe(session).core == LIB_NULL) goto done;
+        if (test_nxvm_session_replace_floppy(session, vm_fdc_read_track_image,
                 sizeof(vm_fdc_read_track_image)) != 0) goto done;
     }
-    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    const test_nxvm_session_view view = test_nxvm_session_observe(session);
     machine = view.core;
     stage = '3';
     /* 1.44MB: 500 kbps. */
     if (x86_core_machine_bus_write(machine, 0x03f7u, 0x00u) != LIB_STATUS_OK) goto done;
     for (index = 0u; index < sizeof(expected); ++index) {
         expected[index] = (lib_u8)((index * 17u) ^ (index >> 4u));
-        if (test_x86_nxvm_session_write_floppy(session,
-                index, &expected[index], 1u) != X86_NXVM_BOARD_MEDIA_RESULT_OK) {
+        if (test_nxvm_session_write_floppy(session,
+                index, &expected[index], 1u) != NXVM_BOARD_MEDIA_RESULT_OK) {
             goto done;
         }
     }
@@ -171,7 +171,7 @@ lib_i32 main(void)
     stage = '8';
     failed = 0;
 done:
-    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
     if (failed) {
         fprintf(stderr,
             "FDC read-track failed at %c, data=%02x/%02x result=%02x %02x %02x %02x %02x %02x %02x\n",

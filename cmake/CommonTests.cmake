@@ -10,24 +10,25 @@ set(PROJECT_SHARED_CORPUS_TEST_TARGETS
     shared-x86-debug-tests
     shared-ibmpc-product-tests
     shared-app-utils-tests
-    shared-x86-nxvm-tests
-    x86-nxvm-product-tests
-    x86-nxvm-timing-tests
+    shared-nxvm-hardware-tests
+    shared-nxvm-machine-tests
+    shared-nxvm-product-tests
+    nxvm-hardware-timing-tests
     x86-core-soft-tests
-    x86-nxvm-board-tests)
+    nxvm-hardware-board-tests)
 
 add_executable(core-machine-cpu-fault-diagnostic-smoke
-    test/x86-nxvm/board-base/composition/cpu_fault_diagnostic_smoke.c
+    test/nxvm-hardware/board-base/composition/cpu_fault_diagnostic_smoke.c
 )
 target_link_libraries(core-machine-cpu-fault-diagnostic-smoke PRIVATE
-    x86-nxvm-board-base-observable
+    nxvm-hardware-board-base-observable
 )
 
 add_custom_target(build-common-units DEPENDS ${PROJECT_SHARED_CORPUS_TEST_TARGETS}
     core-machine-cpu-fault-diagnostic-smoke)
 add_custom_target(build-common-integrations DEPENDS shared-lib-tests shared-kvm-tests)
 get_property(base_tests DIRECTORY test/x86-core-base PROPERTY BUILDSYSTEM_TARGETS)
-add_dependencies(build-common-units ${base_tests} ${X86_NXVM_X86_TEST_TARGETS})
+add_dependencies(build-common-units ${base_tests} ${NXVM_X86_TEST_TARGETS})
 if(REPOSITORY_BUILD_WHP)
     add_dependencies(build-common-units x86-core-whp-machine-contract)
     get_directory_property(whp_smoke_targets DIRECTORY test/x86-core-whp
@@ -39,22 +40,22 @@ if(REPOSITORY_BUILD_WHP)
             add_dependencies(build-common-units ${whp_test})
         endif()
     endforeach()
-    add_executable(x86-nxvm-board-contract-whp $<TARGET_OBJECTS:x86-nxvm-board-contract-object>)
-    x86_core_select_machine(x86-nxvm-board-contract-whp x86-core-whp)
-    target_link_libraries(x86-nxvm-board-contract-whp PRIVATE x86-nxvm-machine)
-    owner_test(x86-nxvm integration.x86-nxvm-board-contract-whp x86-nxvm-board-contract-whp)
-    owner_properties(integration.x86-nxvm-board-contract-whp PROPERTIES
-        LABELS "integration;x86-nxvm" TIMEOUT 30)
-    add_dependencies(build-common-integrations x86-nxvm-board-contract-whp)
-    add_dependencies(build-common-units x86-nxvm-board-contract x86-nxvm-board-contract-whp)
-    shared_register_machine_link_check(x86-core-soft x86-nxvm-board-contract)
-    shared_register_machine_link_check(x86-core-whp x86-nxvm-board-contract-whp)
+    add_executable(nxvm-machine-board-contract-whp $<TARGET_OBJECTS:nxvm-machine-board-contract-object>)
+    x86_core_select_machine(nxvm-machine-board-contract-whp x86-core-whp)
+    target_link_libraries(nxvm-machine-board-contract-whp PRIVATE nxvm-machine)
+    owner_test(nxvm-machine integration.nxvm-machine-board-contract-whp nxvm-machine-board-contract-whp)
+    owner_properties(integration.nxvm-machine-board-contract-whp PROPERTIES
+        LABELS "integration;nxvm-machine" TIMEOUT 30)
+    add_dependencies(build-common-integrations nxvm-machine-board-contract-whp)
+    add_dependencies(build-common-units nxvm-machine-board-contract nxvm-machine-board-contract-whp)
+    shared_register_machine_link_check(x86-core-soft nxvm-machine-board-contract)
+    shared_register_machine_link_check(x86-core-whp nxvm-machine-board-contract-whp)
 endif()
 
 if(REPOSITORY_COMMON_ONLY)
-    owner_test(x86-nxvm unit.core-machine-cpu-fault-diagnostic-smoke core-machine-cpu-fault-diagnostic-smoke)
+    owner_test(nxvm-hardware unit.core-machine-cpu-fault-diagnostic-smoke core-machine-cpu-fault-diagnostic-smoke)
     owner_properties(unit.core-machine-cpu-fault-diagnostic-smoke PROPERTIES
-        LABELS "unit;x86-nxvm" TIMEOUT 30)
+        LABELS "unit;nxvm-hardware" TIMEOUT 30)
 endif()
 
 # Component diagnostics use the same targets and flags as the aggregate.
@@ -63,11 +64,13 @@ foreach(owner IN ITEMS lib kvm emulator x86-debug ibmpc-product app-utils)
 endforeach()
 add_custom_target(check-package-x86-core-base DEPENDS ${base_tests})
 add_custom_target(check-package-x86-core-soft DEPENDS x86-core-soft-tests)
-add_custom_target(check-package-x86-nxvm DEPENDS shared-x86-nxvm-tests
-    x86-nxvm-timing-tests core-machine-cpu-fault-diagnostic-smoke)
+add_custom_target(check-package-nxvm-machine DEPENDS shared-nxvm-machine-tests)
+add_custom_target(check-package-nxvm-product DEPENDS shared-nxvm-product-tests)
+add_custom_target(check-package-nxvm-hardware DEPENDS shared-nxvm-hardware-tests
+    nxvm-hardware-timing-tests core-machine-cpu-fault-diagnostic-smoke)
 if(REPOSITORY_BUILD_WHP)
-    add_dependencies(check-package-x86-nxvm x86-nxvm-board-contract-whp)
-    add_dependencies(check-package-x86-core-soft x86-nxvm-board-contract)
+    add_dependencies(check-package-nxvm-machine nxvm-machine-board-contract-whp)
+    add_dependencies(check-package-x86-core-soft nxvm-machine-board-contract)
     add_custom_target(check-package-x86-core-whp DEPENDS x86-core-whp-machine-contract
-        ${whp_smoke_targets} x86-nxvm-board-contract-whp)
+        ${whp_smoke_targets} nxvm-machine-board-contract-whp)
 endif()

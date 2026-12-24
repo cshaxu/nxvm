@@ -1,24 +1,24 @@
-#include "../../../x86-nxvm/machine/support/session_checks_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "../../../nxvm-machine/runtime/support/session_checks_interface.h"
+#include "nxvm-machine/runtime/machine_interface.h"
 #include <windows.h>
-#include "x86-nxvm/board-base/machine_board_interface.h"
+#include "nxvm-hardware/board-base/machine_board_interface.h"
 #include <stdio.h>
 #include "lib/types/text_interface.h"
 
-#include "test/x86-nxvm/machine/support/nxvm_presentation_capture_interface.h"
-#include "test/x86-nxvm/setup/session_ini_interface.h"
+#include "test/nxvm-machine/runtime/support/nxvm_presentation_capture_interface.h"
+#include "test/nxvm-product/setup/session_ini_interface.h"
 
 #define VM_DOS_FDISK_FDISK_CELLS (80u * 25u)
 
 static DWORD WINAPI vm_dos_fdisk_fdisk_run(void *opaque)
 {
-    test_x86_nxvm_session_start(opaque);
+    test_nxvm_session_start(opaque);
     return 0u;
 }
 
-static lib_i32 vm_dos_fdisk_fdisk_has_text(const x86_nxvm_machine *session, const char *text)
+static lib_i32 vm_dos_fdisk_fdisk_has_text(const nxvm_machine *session, const char *text)
 {
-    x86_nxvm_test_guest_display_frame frame;
+    nxvm_test_guest_display_frame frame;
     lib_size cell;
     lib_size character;
     lib_size length = lib_text_length(text);
@@ -34,14 +34,14 @@ static lib_i32 vm_dos_fdisk_fdisk_has_text(const x86_nxvm_machine *session, cons
     return 0;
 }
 
-static lib_i32 vm_dos_fdisk_fdisk_wait(const x86_nxvm_machine *session, const char *text,
+static lib_i32 vm_dos_fdisk_fdisk_wait(const nxvm_machine *session, const char *text,
     DWORD timeout)
 {
     DWORD elapsed;
 
     for (elapsed = 0u; elapsed < timeout; elapsed += 10u) {
         if (vm_dos_fdisk_fdisk_has_text(session, text)) return 1;
-        if (elapsed >= 500u && !test_x86_nxvm_session_running(session)) {
+        if (elapsed >= 500u && !test_nxvm_session_running(session)) {
             return 0;
         }
         Sleep(10u);
@@ -49,14 +49,14 @@ static lib_i32 vm_dos_fdisk_fdisk_wait(const x86_nxvm_machine *session, const ch
     return 0;
 }
 
-static lib_i32 vm_dos_fdisk_fdisk_submit(const x86_nxvm_machine *session, const lib_u8 *codes,
+static lib_i32 vm_dos_fdisk_fdisk_submit(const nxvm_machine *session, const lib_u8 *codes,
     lib_size count)
 {
     lib_size index;
 
     if (session == LIB_NULL || codes == LIB_NULL) return 0;
     for (index = 0u; index < count; ++index) {
-        if (test_x86_nxvm_session_receive_key(session,
+        if (test_nxvm_session_receive_key(session,
                 codes[index]) != LIB_STATUS_OK) return 0;
     }
     return 1;
@@ -71,7 +71,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     const lib_u8 fdisk[] = {0x2bu, 0xf0u, 0x2bu, 0x23u, 0xf0u, 0x23u,
         0x43u, 0xf0u, 0x43u, 0x1bu, 0xf0u, 0x1bu, 0x42u, 0xf0u, 0x42u, 0x5au};
     HANDLE thread = LIB_NULL;
-    x86_nxvm_machine *session = LIB_NULL;
+    nxvm_machine *session = LIB_NULL;
     lib_i32 passed = 0;
 
     if (argc != 3 || integration_ini_session_open(argv[1], argv[2],
@@ -99,7 +99,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     passed = 1;
 
 done:
-    if (session != LIB_NULL) test_x86_nxvm_session_stop(session);
+    if (session != LIB_NULL) test_nxvm_session_stop(session);
     if (thread != LIB_NULL) {
         WaitForSingleObject(thread, 2000u);
         CloseHandle(thread);

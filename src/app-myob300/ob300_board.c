@@ -44,7 +44,7 @@ struct myob300_board {
     lib_u8 parallel_data;
 };
 
-const x86_nxvm_board_config myob300_board_configuration = {
+const nxvm_board_config myob300_board_configuration = {
     .memory_bytes = MYOB300_RAM_BYTES,
     .cpu_profile = X86_CORE_CPU_PROFILE_AM386SXLV,
     .fpu_profile = X86_FPU_PROFILE_NONE,
@@ -55,9 +55,9 @@ const x86_nxvm_board_config myob300_board_configuration = {
         .rtc = {MYOB300_RTC_INPUT_HZ, MYOB300_CPU_CLOCK_HZ, 0u}
     },
     .shared_pit_personality = X86_PIT_PERSONALITY_8254,
-    .pic_topology = X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED,
-    .dma_controller_count = X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,
-    .keyboard_topology = X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_8042,
+    .pic_topology = NXVM_BOARD_PIC_TOPOLOGY_CASCADED,
+    .dma_controller_count = NXVM_BOARD_DMA_CONTROLLER_COUNT,
+    .keyboard_topology = NXVM_BOARD_KEYBOARD_TOPOLOGY_8042,
     /* The internal keyboard fuse sense is high on input-port bit 2. */
     .kbc_input_port_configured = LIB_TRUE,
     .kbc_input_port = 0x84u,
@@ -66,16 +66,16 @@ const x86_nxvm_board_config myob300_board_configuration = {
     .kbc_command_response_ticks = MYOB300_KBC_COMMAND_RESPONSE_TICKS,
     /* L2: model 11 serial bits per keyboard byte at a nominal 12.5 kHz. */
     .kbc_serial_delivery_ticks = MYOB300_CPU_CLOCK_HZ / 12500u * 11u,
-    .display_topology = X86_NXVM_BOARD_DISPLAY_TOPOLOGY_NONE,
-    .system_facade = X86_NXVM_BOARD_SYSTEM_FACADE_NONE,
+    .display_topology = NXVM_BOARD_DISPLAY_TOPOLOGY_NONE,
+    .system_facade = NXVM_BOARD_SYSTEM_FACADE_NONE,
     .system_control_port_present = LIB_TRUE
 };
 
-static void myob300_board_reset(void *owner, x86_nxvm_board_reset_phase phase)
+static void myob300_board_reset(void *owner, nxvm_board_reset_phase phase)
 {
     myob300_board *board = owner;
 
-    if (phase == X86_NXVM_BOARD_RESET_BEFORE_DEVICES) {
+    if (phase == NXVM_BOARD_RESET_BEFORE_DEVICES) {
         myob300_chipset_reset(&board->chipset);
         board->power_binding = MYOB300_POWER_BINDING_UP;
         myob300_mouse_reset(&board->mouse);
@@ -364,8 +364,8 @@ static void myob300_board_finalize(void *owner)
 }
 
 static lib_status myob300_board_bind(
-    const x86_nxvm_board_profile_services *services, void *owner,
-    x86_nxvm_board_profile_binding *out_binding)
+    const nxvm_board_profile_services *services, void *owner,
+    nxvm_board_profile_binding *out_binding)
 {
     myob300_board_setup *setup = owner;
     /* The two leading banks must remain page aligned for live views. */
@@ -404,7 +404,7 @@ static lib_status myob300_board_bind(
     if (status != LIB_STATUS_OK) goto remove_parallel;
     status = myob300_display_install(services->core, board->display);
     if (status != LIB_STATUS_OK) goto remove_card;
-    *out_binding = (x86_nxvm_board_profile_binding){
+    *out_binding = (nxvm_board_profile_binding){
         .context = board,
         .reset = myob300_board_reset,
         .advance = myob300_board_advance,
@@ -436,10 +436,10 @@ release:
     return status;
 }
 
-const x86_nxvm_board_plan_topology myob300_board_topology = {
+const nxvm_board_plan_topology myob300_board_topology = {
     .dma_present = LIB_TRUE,
-    .dma = {X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND,
-        X86_NXVM_BOARD_DMA_CONTROLLER_COUNT, X86_NXVM_BOARD_DMA_CASCADE_CHANNEL},
+    .dma = {NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND,
+        NXVM_BOARD_DMA_CONTROLLER_COUNT, NXVM_BOARD_DMA_CASCADE_CHANNEL},
     .absent_memory_count = 1u,
     .absent_memory = {
         {MYOB300_RAM_BYTES, MYOB300_RAM_PROBE_LIMIT - MYOB300_RAM_BYTES, 0xffu}
@@ -449,7 +449,7 @@ const x86_nxvm_board_plan_topology myob300_board_topology = {
     .planar_parity = {
         .port = 0x61u,
         .refresh_status_source =
-            X86_NXVM_BOARD_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE,
+            NXVM_BOARD_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE,
         .refresh_status_toggle_ticks = MYOB300_REFRESH_TICKS
     },
     .rtc_cmos_present = LIB_TRUE,
@@ -463,7 +463,7 @@ const x86_nxvm_board_plan_topology myob300_board_topology = {
     }
 };
 
-lib_status myob300_board_configure(void *owner, x86_nxvm_board_plan *plan)
+lib_status myob300_board_configure(void *owner, nxvm_board_plan *plan)
 {
     myob300_board_setup *setup = owner;
 
@@ -473,5 +473,5 @@ lib_status myob300_board_configure(void *owner, x86_nxvm_board_plan *plan)
         ((setup->attribute.data == LIB_NULL) != (setup->attribute.bytes == 0u)))
         return LIB_STATUS_INVALID_ARGUMENT;
     setup->profile = LIB_NULL;
-    return x86_nxvm_board_plan_bind_profile_factory(plan, myob300_board_bind, setup);
+    return nxvm_board_plan_bind_profile_factory(plan, myob300_board_bind, setup);
 }

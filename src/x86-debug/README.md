@@ -13,7 +13,7 @@ The DOS DEBUG-style grammar and injected CPU protocol retain their behavior.
 string parser. Quoted names preserve case, UTF-8 and spaces for `L` and `W`;
 invalid names leave the previously selected filename unchanged.
 
-The Machine adapter must handle X86_DEBUG_SEARCH_LINEAR for XS. Each
+Link x86-debug-linear and call x86_debug_linear_execute from the Machine adapter for SEARCH, DUMP, MOVE, COMPARE and FILL. Supply ordered guest access and a cleared response. XS uses X86_DEBUG_SEARCH_LINEAR. Each
 request carries one pattern and up to 32 consecutive starting positions.
 Read each window independently in order, including overlaps. Stop on
 first error. Return one match bit per position in the response value.

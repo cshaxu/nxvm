@@ -225,8 +225,8 @@ static void check_optical(runos_engine *engine)
     lib_u8 pio[36];
     for (lib_u32 i = 0; i < sizeof(pio); i += 2) {
         if (!(i % 16)) {
-            lib_test_assert(read_cd(cd, 0x376) == 0x48 && x86_nxvm_board_pic_irq_source_is_asserted(cd->irq));
-            lib_test_assert(read_cd(cd, 0x177) == 0x48 && !x86_nxvm_board_pic_irq_source_is_asserted(cd->irq));
+            lib_test_assert(read_cd(cd, 0x376) == 0x48 && nxvm_board_pic_irq_source_is_asserted(cd->irq));
+            lib_test_assert(read_cd(cd, 0x177) == 0x48 && !nxvm_board_pic_irq_source_is_asserted(cd->irq));
             lib_test_assert(read_cd(cd, 0x174) == (i == 32 ? 4 : 16));
         }
         lib_u32 word;
@@ -300,18 +300,18 @@ static void exercise(lib_bool halt, lib_bool audit)
     };
     lib_test_assert(x86_core_machine_bind_attachment(engine.core, &attachment) == LIB_STATUS_OK);
     if (halt && !audit) check_write_turn(&engine);
-    x86_nxvm_board_profile_services services = {.core = engine.core};
+    nxvm_board_profile_services services = {.core = engine.core};
     runos_power power = {.decode = LIB_TRUE};
-    x86_nxvm_board_profile_binding device = {0};
+    nxvm_board_profile_binding device = {0};
     if (!halt && !audit) {
-        lib_test_assert(x86_nxvm_board_pic_initialize(&services.pic_master,
-            &services.pic_slave, engine.core, X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
+        lib_test_assert(nxvm_board_pic_initialize(&services.pic_master,
+            &services.pic_slave, engine.core, NXVM_BOARD_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
         lib_test_assert(runos_power_bind(&services, &power, &device) == LIB_STATUS_OK);
         engine.power = &power;
         static runos_atapi cd = {.units = 1};
         engine.ide.cd = &cd;
         engine.pci.core = engine.core;
-        lib_test_assert(x86_nxvm_board_pic_irq_source_bind(&cd.irq, services.pic_master,
+        lib_test_assert(nxvm_board_pic_irq_source_bind(&cd.irq, services.pic_master,
             services.pic_slave, 15u) == LIB_STATUS_OK);
         lib_test_assert(runos_ide_attach(engine.core, &engine.pci, &engine.ide) == LIB_STATUS_OK);
     }
@@ -349,7 +349,7 @@ static void exercise(lib_bool halt, lib_bool audit)
         x86_atapi_destroy(engine.ide.cd->chip);
         engine.ide.cd = LIB_NULL;
         device.finalize(&power);
-        x86_nxvm_board_pic_finalize(services.pic_master, services.pic_slave);
+        nxvm_board_pic_finalize(services.pic_master, services.pic_slave);
     }
     emulator_machine *host;
     kvm_base_publisher publisher;

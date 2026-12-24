@@ -5,12 +5,12 @@ if(NOT DEFINED PROJECT_SOURCE_DIR OR
 endif()
 
 file(REMOVE_RECURSE "${WORK}")
-file(MAKE_DIRECTORY "${WORK}/src/x86-nxvm/chips/probe"
+file(MAKE_DIRECTORY "${WORK}/src/nxvm-hardware/chips/probe"
     "${WORK}/src/app-probe/product")
-file(WRITE "${WORK}/src/x86-nxvm/chips/probe/outer.c"
+file(WRITE "${WORK}/src/nxvm-hardware/chips/probe/outer.c"
     "#include \"app-probe/product/binding_interface.h\"\n")
-file(WRITE "${WORK}/src/x86-nxvm/chips/probe/reverse.c"
-    "#include \"x86-nxvm/machine/machine_interface.h\"\n")
+file(WRITE "${WORK}/src/nxvm-hardware/chips/probe/reverse.c"
+    "#include \"nxvm-machine/runtime/machine_interface.h\"\n")
 file(WRITE "${WORK}/src/app-probe/product/binding_interface.h" "\n")
 
 set(cpu_probes app-probe/product x86-core-soft/fpu x86-core-base/machine
@@ -30,8 +30,8 @@ execute_process(
     ERROR_VARIABLE error)
 file(REMOVE_RECURSE "${WORK}")
 if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "Forbidden source" OR
-        NOT "${output}${error}" MATCHES "src/x86-nxvm/chips/probe/outer.c" OR
-        NOT "${output}${error}" MATCHES "src/x86-nxvm/chips/probe/reverse.c" OR
+        NOT "${output}${error}" MATCHES "src/nxvm-hardware/chips/probe/outer.c" OR
+        NOT "${output}${error}" MATCHES "src/nxvm-hardware/chips/probe/reverse.c" OR
         NOT "${output}${error}" MATCHES "src/x86-core-whp/store[.]h")
     message(FATAL_ERROR
         "Dependency DAG probe did not reject outer and reverse edges: ${result}: ${output}${error}")

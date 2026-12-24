@@ -3,7 +3,7 @@
 
 #include "power_interface.h"
 
-#include "x86-nxvm/board-base/machine_board_interface.h"
+#include "nxvm-hardware/board-base/machine_board_interface.h"
 
 /* Local civil time at power-on. Sunday is 1. */
 typedef struct runos_calendar {
@@ -12,9 +12,9 @@ typedef struct runos_calendar {
 } runos_calendar;
 
 /* Returns an unfrozen Machine which owns its Board and all AT devices. */
-lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
-    x86_nxvm_board_media_registry *media, lib_u32 sectors, const runos_calendar *local,
-    runos_power *power, x86_nxvm_board_pic_irq_source **optical_irq);
+lib_status runos_pc_create(x86_core_machine **out, nxvm_board_state **board,
+    nxvm_board_media_registry *media, lib_u32 sectors, const runos_calendar *local,
+    runos_power *power, nxvm_board_pic_irq_source **optical_irq);
 
 lib_status runos_pc_install_reset_control(x86_core_machine *core);
 

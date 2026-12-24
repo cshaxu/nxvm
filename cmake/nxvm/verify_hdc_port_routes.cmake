@@ -2,27 +2,27 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" board_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board.c" board_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/port_interface.c" port_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.h" machine_header)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board_state.h" board_header)
+file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board_state.h" board_header)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" scheduler_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_scheduler)
 string(APPEND scheduler_source "\n${shared_scheduler}")
-if(machine_header MATCHES "x86_nxvm_board_hdc[ \t]+\\*?[ \t]*hdc;" OR
-    NOT board_header MATCHES "x86_nxvm_board_hdc[ \t]+\\*hdc;" OR
+if(machine_header MATCHES "nxvm_board_hdc[ \t]+\\*?[ \t]*hdc;" OR
+    NOT board_header MATCHES "nxvm_board_hdc[ \t]+\\*hdc;" OR
     scheduler_source MATCHES "board->hdc|core_machine_hdc_")
     message(FATAL_ERROR "HDC controller must have one board owner")
 endif()
-string(FIND "${board_source}" "lib_status x86_nxvm_board_configure_hdc(" first)
+string(FIND "${board_source}" "lib_status nxvm_board_configure_hdc(" first)
 if(first LESS 0)
     message(FATAL_ERROR "HDC construction is missing")
 endif()
 string(SUBSTRING "${board_source}" ${first} -1 construction)
-foreach(required "x86_nxvm_board_hdc_port_addresses(" "x86_core_machine_install_port_routes("
-    "provider->write, board->hdc, LIB_FALSE, 0u" "x86_nxvm_board_dma_bind_channel("
+foreach(required "nxvm_board_hdc_port_addresses(" "x86_core_machine_install_port_routes("
+    "provider->write, board->hdc, LIB_FALSE, 0u" "nxvm_board_dma_bind_channel("
     "x86_core_machine_remove_port_routes(board->core, board->hdc)"
-    "x86_nxvm_board_hdc_clear_configuration(board->hdc)")
+    "nxvm_board_hdc_clear_configuration(board->hdc)")
     string(FIND "${construction}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "HDC atomic route boundary is missing ${required}")

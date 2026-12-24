@@ -45,8 +45,11 @@ static const emulator_product_help_row ibmpc_product_floppy_help[] = {
     {"floppy eject", "eject drive A media while stopped/paused"}
 };
 
+_Static_assert(sizeof(ibmpc_product_floppy_help) / sizeof(ibmpc_product_floppy_help[0]) ==
+    IBMPC_PRODUCT_FLOPPY_HELP_COUNT, "drive A help count");
+
 const ibmpc_product_command_extensions ibmpc_product_floppy = {
     .submit = ibmpc_product_floppy_submit,
     .help = {ibmpc_product_floppy_help,
-        sizeof(ibmpc_product_floppy_help) / sizeof(ibmpc_product_floppy_help[0])}
+        IBMPC_PRODUCT_FLOPPY_HELP_COUNT}
 };

@@ -5,15 +5,15 @@ static int check_inking(lib_u8 irq, lib_u16 base)
     const x86_core_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_80486SX};
     x86_core_machine *machine = LIB_NULL;
-    x86_nxvm_board_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
+    nxvm_board_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
     mypc110_inking inking = {0};
     lib_u32 value = 0u;
     lib_bool failed = LIB_FALSE;
 
     failed |= x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
-    if (!failed) failed |= x86_nxvm_board_pic_initialize(&master, &slave, machine,
-        X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK;
-    if (!failed) failed |= x86_nxvm_board_pic_irq_source_bind(&inking.irq,
+    if (!failed) failed |= nxvm_board_pic_initialize(&master, &slave, machine,
+        NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK;
+    if (!failed) failed |= nxvm_board_pic_irq_source_bind(&inking.irq,
         master, slave, irq) != LIB_STATUS_OK ||
         mypc110_inking_install_routes(machine, &inking, base) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
@@ -35,19 +35,19 @@ static int check_inking(lib_u8 irq, lib_u16 base)
             mypc110_inking_sample(&inking, 0xabu, 0xcdu, LIB_TRUE) != LIB_STATUS_OK;
         const lib_u8 expected[] = {0x99u, 0x2bu, 0x4du};
         for (lib_size i = 0u; i < sizeof(expected); ++i) {
-            failed |= !x86_nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
-                x86_nxvm_board_pic_get_interrupt(master, slave) !=
+            failed |= !nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
+                nxvm_board_pic_get_interrupt(master, slave) !=
                     (irq == 5u ? 0x0du : 0x72u) ||
                 x86_core_machine_bus_read(machine, base, &value) != LIB_STATUS_OK ||
                 value != expected[i] ||
                 x86_core_machine_bus_write(machine, (lib_u16)(base + 2u), 0x39u) != LIB_STATUS_OK ||
-                x86_nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
+                nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
                 x86_core_machine_bus_write(machine, (lib_u16)(base + 2u), 0x38u) != LIB_STATUS_OK;
             if (irq >= 8u)
                 failed |= x86_core_machine_bus_write(machine, 0xa0u, 0x20u) != LIB_STATUS_OK;
             failed |= x86_core_machine_bus_write(machine, 0x20u, 0x20u) != LIB_STATUS_OK;
         }
-        failed |= inking.pending || x86_nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
+        failed |= inking.pending || nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
             x86_core_machine_bus_read(machine, (lib_u16)(base + 1u), &value) != LIB_STATUS_OK || value != 0x7fu;
         failed |= mypc110_inking_sample(&inking, 0u, 0u, LIB_TRUE) != LIB_STATUS_OK;
         for (lib_u8 i = 0u; i < 8u; ++i)
@@ -61,7 +61,7 @@ static int check_inking(lib_u8 irq, lib_u16 base)
             mypc110_inking_sample(&inking, 4u, 5u, LIB_TRUE) != LIB_STATUS_OK;
         const lib_u8 queued[] = {0x81u, 1u, 2u, 0x80u, 3u, 4u, 0x81u, 4u, 5u};
         for (lib_size i = 0u; i < sizeof(queued); ++i) {
-            failed |= x86_nxvm_board_pic_get_interrupt(master, slave) !=
+            failed |= nxvm_board_pic_get_interrupt(master, slave) !=
                     (irq == 5u ? 0x0du : 0x72u) ||
                 x86_core_machine_bus_read(machine, base, &value) != LIB_STATUS_OK ||
                 value != queued[i] ||
@@ -75,12 +75,12 @@ static int check_inking(lib_u8 irq, lib_u16 base)
         failed |= inking.pending || inking.waiting_count != 0u ||
             x86_core_machine_bus_write(machine, (lib_u16)(base + 2u), 0x38u) != LIB_STATUS_OK;
         failed |= mypc110_inking_sample(&inking, 0u, 0u, LIB_FALSE) != LIB_STATUS_OK ||
-            !x86_nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
+            !nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
             x86_core_machine_bus_write(machine, (lib_u16)(base + 2u), 0xc0u) != LIB_STATUS_OK ||
-            inking.pending || x86_nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
+            inking.pending || nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
             x86_core_machine_bus_read(machine, (lib_u16)(base + 1u), &value) != LIB_STATUS_OK || value != 0xffu;
     }
-    x86_nxvm_board_pic_finalize(master, slave);
+    nxvm_board_pic_finalize(master, slave);
     x86_core_machine_destroy(machine);
     return failed ? 1 : 0;
 }
@@ -90,14 +90,14 @@ static int check_selected_wiring(void)
     const x86_core_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_80486SX};
     x86_core_machine *machine = LIB_NULL;
-    x86_nxvm_board_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
+    nxvm_board_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
     x86_vl82c420 *chip = LIB_NULL;
     mypc110_inking inking = {0};
     lib_u32 value = 0u;
     lib_bool failed = LIB_FALSE;
     failed |= x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
-    if (!failed) failed |= x86_nxvm_board_pic_initialize(&master, &slave, machine,
-        X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
+    if (!failed) failed |= nxvm_board_pic_initialize(&master, &slave, machine,
+        NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
         x86_vl82c420_create(&chip) != LIB_STATUS_OK;
     if (!failed) {
         inking.configuration = chip;
@@ -122,7 +122,7 @@ static int check_selected_wiring(void)
             x86_core_machine_bus_write(machine, 0x15e2u, 0x100u) != LIB_STATUS_INVALID_ARGUMENT ||
             x86_core_machine_bus_write(machine, 0x15e2u, 0x38u) != LIB_STATUS_OK ||
             mypc110_inking_sample(&inking, 1u, 2u, LIB_TRUE) != LIB_STATUS_OK ||
-            x86_nxvm_board_pic_get_interrupt(master, slave) != 0x72u;
+            nxvm_board_pic_get_interrupt(master, slave) != 0x72u;
         mypc110_inking_reset(&inking);
         failed |= x86_core_machine_bus_write(machine, 0xa0u, 0x20u) != LIB_STATUS_OK ||
             x86_core_machine_bus_write(machine, 0x20u, 0x20u) != LIB_STATUS_OK ||
@@ -131,8 +131,8 @@ static int check_selected_wiring(void)
             x86_core_machine_bus_read(machine, 0x25e2u, &value) != LIB_STATUS_OK || value != 0xc0u ||
             x86_core_machine_bus_write(machine, 0x25e2u, 0x38u) != LIB_STATUS_OK ||
             mypc110_inking_sample(&inking, 1u, 2u, LIB_TRUE) != LIB_STATUS_OK ||
-            !x86_nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
-            x86_nxvm_board_pic_get_interrupt(master, slave) != 0x0du;
+            !nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
+            nxvm_board_pic_get_interrupt(master, slave) != 0x0du;
         mypc110_inking_reset(&inking);
         failed |= x86_core_machine_bus_write(machine, 0x25e2u, 0x38u) != LIB_STATUS_OK ||
             x86_vl82c420_write_selected(chip, X86_VL82C420_BANK_SCAMP, 0x22u) != LIB_STATUS_OK ||
@@ -140,7 +140,7 @@ static int check_selected_wiring(void)
             mypc110_inking_sample(&inking, 1u, 2u, LIB_TRUE) != LIB_STATUS_INVALID_STATE;
     }
     x86_vl82c420_destroy(chip);
-    x86_nxvm_board_pic_finalize(master, slave);
+    nxvm_board_pic_finalize(master, slave);
     x86_core_machine_destroy(machine);
     return failed ? 1 : 0;
 }

@@ -38,7 +38,7 @@ function verify(names, read) {
 function run(args, report) {
     if (args.length && (args.length !== 1 || args[0] !== '--manifests'))
         throw new Error('usage: node tools/nxvm/verification_preflight.js [--manifests]');
-    for (const pkg of ['x86-core-base', 'x86-core-soft', 'x86-nxvm']) {
+    for (const pkg of ['x86-core-base', 'x86-core-soft', 'nxvm-hardware', 'nxvm-machine', 'nxvm-product']) {
         for (const side of ['src', 'test']) {
             const directory = side + '/' + pkg;
             const start = performance.now();
@@ -62,7 +62,7 @@ function run(args, report) {
     report.batch = { command, ms: Math.round(performance.now() - start), status: child.status,
         signal: child.signal, passed, stdoutSha256: digest(output) };
     if (child.stderr) process.stderr.write(child.stderr);
-    if (child.error || child.status !== 0 || passed.length !== 13 || new Set(passed).size !== 13 ||
+    if (child.error || child.status !== 0 || passed.length !== 19 || new Set(passed).size !== 19 ||
         started.length !== passed.length || started.some((name, i) => name !== passed[i])) {
         process.stderr.write(output);
         throw child.error || new Error('failed or incomplete boundary batch');

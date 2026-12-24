@@ -1,5 +1,5 @@
-#include "../../x86-nxvm/machine/support/session_checks_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "../../nxvm-machine/runtime/support/session_checks_interface.h"
+#include "nxvm-machine/runtime/machine_interface.h"
 #include "lib/types/scalar_interface.h"
 #include <stdio.h>
 
@@ -42,18 +42,18 @@ static lib_bool fdc_result_is_local(x86_core_machine *machine, x86_core_machine 
 
 lib_i32 main(void)
 {
-    x86_nxvm_machine *session = LIB_NULL;
-    x86_nxvm_machine *other = LIB_NULL;
+    nxvm_machine *session = LIB_NULL;
+    nxvm_machine *other = LIB_NULL;
     lib_i32 masked = LIB_FALSE;
     lib_i32 failed = 1;
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || !test_x86_nxvm_session_active(session) || test_x86_nxvm_session_observe(session).core == LIB_NULL ||
+        session == LIB_NULL || !test_nxvm_session_active(session) || test_nxvm_session_observe(session).core == LIB_NULL ||
         vm_test_default_pc_at_session_create(LIB_NULL, &other) != LIB_STATUS_OK ||
-        other == LIB_NULL || !test_x86_nxvm_session_active(other) || test_x86_nxvm_session_observe(other).core == LIB_NULL)
+        other == LIB_NULL || !test_nxvm_session_active(other) || test_nxvm_session_observe(other).core == LIB_NULL)
         goto done;
-    const test_x86_nxvm_session_view other_view = test_x86_nxvm_session_observe(other);
-    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    const test_nxvm_session_view other_view = test_nxvm_session_observe(other);
+    const test_nxvm_session_view view = test_nxvm_session_observe(session);
     failed = x86_core_machine_bus_write(view.core, 0x03f2u, 0x0cu) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(other_view.core, 0x03f2u, 0x0cu) != LIB_STATUS_OK ||
         !fdc_result_is_local(view.core, other_view.core);
@@ -61,13 +61,13 @@ lib_i32 main(void)
         x86_core_machine_get_nmi_mask(view.core, &masked) != LIB_STATUS_OK || !masked;
     failed = failed || x86_core_machine_bus_write(view.core, 0x0070u, 0u) != LIB_STATUS_OK ||
         x86_core_machine_get_nmi_mask(view.core, &masked) != LIB_STATUS_OK || masked;
-    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
     session = LIB_NULL;
     /* Destroying one composition must not revoke the other Core's routes. */
-    failed = failed || !fdc_result_is_local(test_x86_nxvm_session_observe(other).core, LIB_NULL);
+    failed = failed || !fdc_result_is_local(test_nxvm_session_observe(other).core, LIB_NULL);
 done:
-    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
-    x86_nxvm_machine_destroy(other);
+    failed |= nxvm_machine_destroy(session) != LIB_STATUS_OK;
+    nxvm_machine_destroy(other);
     if (failed) return 1;
     puts("PCAT-OWNERSHIP:OK");
     return 0;

@@ -58,9 +58,10 @@ lib_bool myraidenii_product_config_load_text(char *text,
         .console_control = LIB_TRUE};
 
     if (text == LIB_NULL || out_config == LIB_NULL) return LIB_FALSE;
-    while (app_utils_ini_next(&text, &key, &value)) {
+    app_utils_ini_kind kind;
+    while ((kind = app_utils_ini_next(&text, &key, &value)) != APP_UTILS_INI_END) {
         myraidenii_machine_image image;
-        if (!value) return LIB_FALSE;
+        if (kind != APP_UTILS_INI_PAIR) return LIB_FALSE;
         if (myraidenii_product_config_image(key, &image)) {
             lib_size length = lib_text_length(value);
             if (candidate.image_paths[image][0] || !length ||

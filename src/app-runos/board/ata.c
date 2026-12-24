@@ -1,16 +1,16 @@
 #include "lib/types/memory_interface.h"
 #include "ata.h"
-#include "x86-nxvm/board-base/plan_topology_interface.h"
+#include "nxvm-hardware/board-base/plan_topology_interface.h"
 #include "resources_interface.h"
 
-x86_nxvm_board_media_geometry runos_ata_geometry(lib_u32 sectors)
+nxvm_board_media_geometry runos_ata_geometry(lib_u32 sectors)
 {
     /* CHS describes whole cylinders only. LBA retains the full extent. */
     const lib_u32 spt = sectors < 63u ? sectors : 63u;
     const lib_u32 tracks = sectors / spt;
     const lib_u32 heads = tracks < 16u ? tracks : 16u;
     const lib_u32 cylinders = tracks / heads;
-    return (x86_nxvm_board_media_geometry) {
+    return (nxvm_board_media_geometry) {
         .logical_sector_count = sectors,
         .bytes_per_sector = 512u,
         .cylinders = cylinders > LIB_UINT16_MAX ? LIB_UINT16_MAX : cylinders,
@@ -19,16 +19,16 @@ x86_nxvm_board_media_geometry runos_ata_geometry(lib_u32 sectors)
     };
 }
 
-void runos_ata_configure(x86_nxvm_board_plan_topology *topology, lib_u32 sectors)
+void runos_ata_configure(nxvm_board_plan_topology *topology, lib_u32 sectors)
 {
-    x86_nxvm_board_rtc_cmos_config *rtc = &topology->rtc_cmos;
-    const x86_nxvm_board_media_geometry geometry = runos_ata_geometry(sectors);
+    nxvm_board_rtc_cmos_config *rtc = &topology->rtc_cmos;
+    const nxvm_board_media_geometry geometry = runos_ata_geometry(sectors);
     const lib_u8 low = (lib_u8)geometry.cylinders;
     const lib_u8 high = (lib_u8)(geometry.cylinders >> 8);
     /* AT type 47, no write precompensation, landing zone after last cylinder. */
-    const x86_nxvm_board_rtc_default_byte defaults[] = {
-        {X86_NXVM_BOARD_RTC_TYPE_DISK_FIXED, 0xf0u},
-        {X86_NXVM_BOARD_RTC_TYPE_DISK_FIXED_EXTENDED_0, 47u},
+    const nxvm_board_rtc_default_byte defaults[] = {
+        {NXVM_BOARD_RTC_TYPE_DISK_FIXED, 0xf0u},
+        {NXVM_BOARD_RTC_TYPE_DISK_FIXED_EXTENDED_0, 47u},
         {0x1bu, low}, {0x1cu, high}, {0x1du, (lib_u8)geometry.heads},
         {0x1eu, 0xffu}, {0x1fu, 0xffu},
         {0x20u, geometry.heads > 8u ? 0xc8u : 0xc0u},
@@ -40,20 +40,20 @@ void runos_ata_configure(x86_nxvm_board_plan_topology *topology, lib_u32 sectors
     rtc->default_count += sizeof(defaults) / sizeof(defaults[0]);
 }
 
-lib_status runos_ata_attach(x86_nxvm_board_plan *plan, x86_nxvm_board_media_registry *registry)
+lib_status runos_ata_attach(nxvm_board_plan *plan, nxvm_board_media_registry *registry)
 {
-    static const x86_nxvm_board_hdc_config hdc = {
-        .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO,
+    static const nxvm_board_hdc_config hdc = {
+        .protocol = NXVM_BOARD_HDC_PROTOCOL_ATA_PIO,
         .irq = RUNOS_ATA_IRQ,
         /* Allow 100 us between PIO sectors. Immediate completion caused
          * SP2 Setup to exhaust the system volume with empty logs. */
         .service.next_sector_ticks = RUNOS_TICKS_PER_SECOND / 10000u,
         .service.immediate_polled_read = LIB_TRUE,
-        .bus.task_file = {X86_NXVM_BOARD_HDC_PRIMARY_PORTS, .lba28_supported = LIB_TRUE, .ata_dma = LIB_TRUE,
+        .bus.task_file = {NXVM_BOARD_HDC_PRIMARY_PORTS, .lba28_supported = LIB_TRUE, .ata_dma = LIB_TRUE,
             .lba48_supported = LIB_TRUE}
     };
-    lib_status status = x86_nxvm_board_plan_bind_media_registry(plan, registry);
+    lib_status status = nxvm_board_plan_bind_media_registry(plan, registry);
     if (status != LIB_STATUS_OK) return status;
-    return x86_nxvm_board_plan_configure_hdc(plan, RUNOS_ATA_MEDIA_ID,
-        X86_NXVM_BOARD_MEDIA_ID_INVALID, &hdc);
+    return nxvm_board_plan_configure_hdc(plan, RUNOS_ATA_MEDIA_ID,
+        NXVM_BOARD_MEDIA_ID_INVALID, &hdc);
 }

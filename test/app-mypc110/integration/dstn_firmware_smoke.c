@@ -1,4 +1,4 @@
-#include "x86-nxvm/machine/input_interface.h"
+#include "nxvm-machine/runtime/input_interface.h"
 #include "app-mypc110/pc110_firmware_interface.h"
 #include "app-mypc110/product_binding_interface.h"
 #include "app-mypc110/pc110_font_interface.h"
@@ -79,7 +79,7 @@ done:
 
 int main(void)
 {
-    const x86_nxvm_machine_assets *dstn = &vm_app_firmware;
+    const nxvm_machine_assets *dstn = &vm_app_firmware;
     if (dstn->bios[0].data == LIB_NULL ||
         dstn->bios[0].bytes != MYPC110_FIRMWARE_BYTES ||
         dstn->font.data == LIB_NULL ||

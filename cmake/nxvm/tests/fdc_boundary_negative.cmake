@@ -7,21 +7,21 @@ endif()
 # boundaries through an owned build-tree fixture, not source-tree edits.
 file(REMOVE_RECURSE "${WORK}")
 set(paths
-    src/x86-nxvm/board-base/fdc.c
-    src/x86-nxvm/board-base/fdc.h
+    src/nxvm-hardware/board-base/fdc.c
+    src/nxvm-hardware/board-base/fdc.h
     src/x86-core-soft/machine/machine_scheduler.c
     src/x86-core-base/machine/scheduler.c
-    src/x86-nxvm/board-base/board_deadline.c
-    src/x86-nxvm/board-base/machine_board.c
-    src/x86-nxvm/board-base/dma_bus.c
+    src/nxvm-hardware/board-base/board_deadline.c
+    src/nxvm-hardware/board-base/machine_board.c
+    src/nxvm-hardware/board-base/dma_bus.c
     src/x86-core-base/machine/machine_routes.c
-    src/x86-nxvm/machine/machine_devices.c
-    src/x86-nxvm/machine/media/fdd.c
-    src/x86-nxvm/machine/media/fdd_interface.h
-    src/x86-nxvm/chips/fdc8272/fdc.c
-    src/x86-nxvm/chips/fdc8272/fdc.h
-    src/x86-nxvm/chips/fdc8272/fdc8272_interface.h
-    test/x86-nxvm/board-base/board_fdc_smoke.c)
+    src/nxvm-machine/runtime/machine_devices.c
+    src/nxvm-machine/media/fdd.c
+    src/nxvm-machine/media/fdd_interface.h
+    src/nxvm-hardware/chips/fdc8272/fdc.c
+    src/nxvm-hardware/chips/fdc8272/fdc.h
+    src/nxvm-hardware/chips/fdc8272/fdc8272_interface.h
+    test/nxvm-hardware/board-base/board_fdc_smoke.c)
 foreach(path IN LISTS paths)
     get_filename_component(directory "${WORK}/${path}" DIRECTORY)
     file(MAKE_DIRECTORY "${directory}")
@@ -40,28 +40,28 @@ endforeach()
 foreach(case RANGE 0 6)
     set(gate "${fdc_gate}")
     if(case EQUAL 0)
-        set(path src/x86-nxvm/chips/fdc8272/fdc.c)
+        set(path src/nxvm-hardware/chips/fdc8272/fdc.c)
         set(injection "#include \"x86-core-base/machine/port_map.h\"")
         set(expected "Shared FDC retains board ownership")
     elseif(case EQUAL 1)
-        set(path src/x86-nxvm/chips/fdc8272/fdc8272_interface.h)
+        set(path src/nxvm-hardware/chips/fdc8272/fdc8272_interface.h)
         set(injection "struct x86_fdc { lib_u8 phase; };")
         set(expected "Shared FDC public layout is not opaque")
     elseif(case EQUAL 2)
-        set(path src/x86-nxvm/board-base/fdc.c)
+        set(path src/nxvm-hardware/board-base/fdc.c)
         set(injection "void obsolete(void) { core_machine_fdc_PHASE_COMMAND; }")
         set(expected "NXVM crosses the opaque FDC boundary")
     elseif(case EQUAL 3)
         set(path src/x86-core-soft/machine/machine_scheduler.c)
-        set(injection "#include \"x86-nxvm/chips/fdc8272/fdc.h\"")
+        set(injection "#include \"nxvm-hardware/chips/fdc8272/fdc.h\"")
         set(expected "NXVM crosses the opaque FDC boundary")
     elseif(case EQUAL 4)
-        set(path src/x86-nxvm/board-base/fdc.c)
-        set(injection "void bypass(void) { x86_nxvm_board_dma_set_drq(); }")
+        set(path src/nxvm-hardware/board-base/fdc.c)
+        set(injection "void bypass(void) { nxvm_board_dma_set_drq(); }")
         set(gate "${dma_gate}")
         set(expected "FDC retains forbidden raw DMA or RAM access")
     elseif(case EQUAL 5)
-        set(path src/x86-nxvm/machine/media/fdd_interface.h)
+        set(path src/nxvm-machine/media/fdd_interface.h)
         set(injection "lib_u32 transCount;")
         set(expected "FDD retains a controller-owned transfer cursor")
     else()

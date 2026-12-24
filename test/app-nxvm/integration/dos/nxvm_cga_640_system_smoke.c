@@ -1,11 +1,11 @@
-#include "x86-nxvm/machine/media/media_interface.h"
-#include "../../../x86-nxvm/machine/support/session_checks_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "nxvm-machine/media/media_interface.h"
+#include "../../../nxvm-machine/runtime/support/session_checks_interface.h"
+#include "nxvm-machine/runtime/machine_interface.h"
 #include "lib/types/memory_interface.h"
 #include <stdio.h>
 
-#include "x86-nxvm/board-base/machine_board_interface.h"
-#include "test/x86-nxvm/setup/session_ini_interface.h"
+#include "nxvm-hardware/board-base/machine_board_interface.h"
+#include "test/nxvm-product/setup/session_ini_interface.h"
 
 #define VM_CGA254_BOOT_BUDGET 500000u
 
@@ -25,7 +25,7 @@ static lib_status vm_cga254_boot_fixture(integration_ini_session *session,
     lib_status status;
 
     (void)opaque;
-    status = integration_ini_session_overlay_read(session, X86_NXVM_MACHINE_MEDIA_FDD_ID,
+    status = integration_ini_session_overlay_read(session, NXVM_MACHINE_MEDIA_FDD_ID,
         (void **)&image, &image_size);
     if (status == LIB_STATUS_OK && image_size >= 512u) {
         lib_memory_set(image, 0, 512u);
@@ -33,7 +33,7 @@ static lib_status vm_cga254_boot_fixture(integration_ini_session *session,
         image[510u] = 0x55u;
         image[511u] = 0xaau;
         status = integration_ini_session_overlay_write(session,
-            X86_NXVM_MACHINE_MEDIA_FDD_ID, image, image_size);
+            NXVM_MACHINE_MEDIA_FDD_ID, image, image_size);
     } else if (status == LIB_STATUS_OK) {
         status = LIB_STATUS_INVALID_ARGUMENT;
     }
@@ -47,7 +47,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     const x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     x86_video_snapshot snapshot;
-    x86_nxvm_machine *session;
+    nxvm_machine *session;
     lib_u8 mode = 0u;
     lib_u32 instruction;
     lib_i32 saw_cga = 0;
@@ -57,18 +57,18 @@ lib_i32 main(lib_i32 argc, char **argv)
             argv[1], argv[2], vm_cga254_boot_fixture, LIB_NULL,
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
-    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    const test_nxvm_session_view view = test_nxvm_session_observe(session);
     for (instruction = 0u; instruction < VM_CGA254_BOOT_BUDGET; ++instruction) {
         lib_status capture_status;
 
         if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
             result.reason == X86_CORE_MACHINE_STOP_FAULT) goto done;
-        capture_status = x86_nxvm_board_capture_display_snapshot(view.board, &snapshot);
+        capture_status = nxvm_board_capture_display_snapshot(view.board, &snapshot);
         if (capture_status != LIB_STATUS_OK && capture_status != LIB_STATUS_UNSUPPORTED) goto done;
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (test_x86_nxvm_session_advance_wait(session, &result, &advanced) !=
+            if (test_nxvm_session_advance_wait(session, &result, &advanced) !=
                     LIB_STATUS_OK || !advanced) goto done;
         }
         if (capture_status != LIB_STATUS_OK) continue;

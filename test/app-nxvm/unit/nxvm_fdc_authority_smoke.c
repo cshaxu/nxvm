@@ -1,28 +1,28 @@
-#include "x86-nxvm/machine/media/media_interface.h"
-#include "../../x86-nxvm/machine/support/session_checks_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "nxvm-machine/media/media_interface.h"
+#include "../../nxvm-machine/runtime/support/session_checks_interface.h"
+#include "nxvm-machine/runtime/machine_interface.h"
 #include "lib/types/scalar_interface.h"
-#include "../../x86-nxvm/board-base/support/controller_fixture_interface.h"
+#include "../../nxvm-hardware/board-base/support/controller_fixture_interface.h"
 #include <stdio.h>
 
 #include "../support/rom/session_assets_interface.h"
 
 lib_i32 main(void)
 {
-    x86_nxvm_machine *session;
-    const x86_nxvm_machine *machine;
+    nxvm_machine *session;
+    const nxvm_machine *machine;
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) return 1;
     machine = session;
     if (machine == LIB_NULL ||
-        !test_x86_nxvm_session_has_registry(machine) ||
-        !test_board_fdc_binding_matches(test_x86_nxvm_session_observe(machine).board, test_x86_nxvm_session_observe(machine).core,
-            X86_NXVM_MACHINE_MEDIA_FDD_ID, 2u)) {
-        x86_nxvm_machine_destroy(session);
+        !test_nxvm_session_has_registry(machine) ||
+        !test_board_fdc_binding_matches(test_nxvm_session_observe(machine).board, test_nxvm_session_observe(machine).core,
+            NXVM_MACHINE_MEDIA_FDD_ID, 2u)) {
+        nxvm_machine_destroy(session);
         return 1;
     }
-    if (x86_nxvm_machine_destroy(session) != LIB_STATUS_OK) return 1;
+    if (nxvm_machine_destroy(session) != LIB_STATUS_OK) return 1;
     puts("FDC-DMA-BINDING:OK");
     puts("FDC-TOPOLOGY:VM:OK");
     return 0;

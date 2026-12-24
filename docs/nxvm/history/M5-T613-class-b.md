@@ -1,0 +1,110 @@
+# M5 T613 Public class B
+
+## S1 admission
+
+Owner selected the [proposal](../proposals/m5-class-b.md) at 8842d231f3. See the [packet](../states/CURRENT.md#active-packet). P1 admission, P2 specifies receiving targets for the owner-approved INI and App changes. Shared implementation and tests precede separate NXVM, MyNES and MyRaidenII deliveries. Keep RunOS outside this isolated development branch.
+
+## S1 branch verification
+
+P3 1c7de28d6f owns the B trees and x86-nxvm adapters. P4 e35051919b
+pins them, P5 9cbbbcf773 and P6 65d899c622 adapt NES and Raiden.
+The local B pairs differ from SoftPC 2aba1cd4. Class A stays identical.
+SoftPC adoption needs the three B pairs, a matching INI consumer review
+and a guest access callback in place of its private search and transfer loops.
+No edits to SoftPC, CPU packages, RunOS, tracked firmware or releases.
+
+Windows CMake 4.4.1, tools/test.cmd component NAME unit, both widths.
+Plans count shared obligations. XML counts executions, not additional coverage.
+
+| Component | Plan | XML | Receipt |
+| --- | ---: | ---: | --- |
+| app-utils | 12 | 10 | run-4109a29c-dde9-4e2e-a0cc-14cd58e0a086 |
+| x86-debug | 26 | 21 | run-df255fb4-dac2-43a7-b8f9-ef72e651bfdf |
+| ibmpc-product | 22 | 17 | run-f41c0bb8-009e-40c7-8005-da820d5c5b26 |
+| x86-nxvm | 456 | 445 | run-e1e5d49a-b117-4e5c-b1e3-de31bea77236 |
+
+All passed. Checked ordered windows, overlap and partial bus failure,
+invalid spans, drive A help and messages, malformed sections, literal
+hash and semicolon and paired quotes. All seven tracked INIs already
+fit the new syntax. MyNES inline comment fixture migrated.
+
+tools/test.cmd --from app-utils unit selected all eight Apps. Initial
+run-6dff3724-9562-4df1-b6fb-fc51722ead04 lacked ignored firmware.
+Verified two local firmware copies by SHA-256. In
+run-fd3a3c6b-6c48-49db-adc6-1c3e0f61417d runos.vhd lacked the media
+junction and three x86 batches remained outstanding. Restored the
+prescribed local junction. tools/test.cmd app runos unit passed in
+run-4d8720ca-21fc-432a-ba97-d43ef469caf7. No temporary VHD remained.
+Repeated the affected matrix to prove the incomplete plan.
+Run-ad24948e-2db9-4b3d-b564-85dbc3fff2f1 passed 34 batches, 705
+obligations, 688 XML cases in 50.411 s cached. Do not add these
+counts to the component runs. Header checks and documentation passed.
+No Linux build, publishing, integrations or master update. S1 remains
+open for coordinated Large acceptance and delivery. T613 remains open.
+
+## S1 suspended at owner-directed S2 admission
+
+Branch proof at 28cb82cafb stands. No Large receipt or release claimed.
+
+### M5 T613 S1 Public class B
+
+P3 through P6 passed [branch verification](../history/M5-T613-class-b.md#s1-branch-verification). Large delivery remains open.
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Numeric M5 T613 S1 following closed T612 S3. |
+| Admission And Approval | Owner request at 8842d231f3 approves isolated NXVM class B changes and INI migration without legacy dialects. Scope exception to SoftPC freeze for B only. |
+| Objective | Share linear debug operations, INI grammar and drive A help and messages. |
+| Non-goals | No class A edits, CPU changes, hardware split, sibling writes, RunOS changes or Linux products. |
+| Reference Baseline | origin/master 8842d231f3, SoftPC 2aba1cd4. |
+| Candidate Proposal | [Class B](../proposals/m5-class-b.md) and [record](../history/M5-T613-class-b.md). |
+| Files And ABI Surface | Shared owns B src/test, x86-nxvm adapters and selection. NXVM owns five PC link inputs and pins. MyNES and MyRaidenII own their INI consumers and fixtures. In-process C interfaces only. |
+| Applicable Rules | [Guide](../README.md), execution, architecture, coding, documentation and UI. Keep private headers private, manifests exact, targets optional and A unchanged. |
+| Verification | Windows x86 and x64 component positives and negatives, five PC, MyNES and MyRaidenII consumer builds and units, documentation, diff and remote tree checks. Large acceptance under active RunOS boundary before final integration. |
+| Expected Markers | No duplicate parser or linear algorithms. Exact fault prefix, section errors and drive A help. No frozen A drift. |
+| Asset Needs | Existing tracked configuration and isolated Windows outputs. No new media. |
+| Reporting Requirements | Record changed contracts, test results, omissions, drift from upstream and branch HEAD. |
+| Stop Conditions | Conflicting ownership, unsafe deployment or failed gate blocks integration. |
+| Exit Criteria | Reviewed implementation, required Windows receipts and clean verified delivery. Keep open pending acceptance. |
+| Original Owner Request | Implement public B first from latest commit in a new NXVM S worktree. Unify debugger and permit INI updates. |
+| Similar-Issue Sweep | Inspect five PC apps, NES, Raiden, RunOS and SoftPC consumers, fixtures, link isolation and error paths. |
+
+## S2 branch verification
+
+P1 8cef79fbf7 admitted the branch. Shared P2 4fab01701d split Hardware,
+Machine and Product. NXVM P3 6a644c2d60 binds five Apps and checks their
+selected compositions. RunOS P4 7cc01264d6 uses Hardware directly. MyNES
+P5 9f988d8dd4 and MyRaidenII P6 9147a55683 use directory build names.
+Compared all 18 A/B/C trees with 28cb82cafb. No drift.
+
+All 20 top-level src names resolve as native Ninja targets on Windows x64.
+nxvm-machine belongs to the shared runtime. app-nxvm-machine is the
+default App composition. The eight App entry targets retain published
+filenames. Hardware owns the optional input and display adapter. Removed
+the test-only default Set 2 wrapper and redundant frame declaration header.
+Runtime and media point inward. Product retains composition and the INI
+schema. Only Board and chip implementations drive the hardware core.
+The package verifier rejects foreign build targets and reverse links.
+
+Windows CMake 4.4.1. All three source and test packages configured
+independently. Hardware also built with NXVM_HARDWARE_ADAPTER disabled
+without KVM. Header, DAG, negative probes, ten preflight manifests,
+19 boundary checks and all four documentation gates passed. Both
+widths passed the strict direct compilation matrix with no deferrals.
+
+Initial configuration exposed duplicate media test registration and
+obsolete App target references. The preflight count and boundary probes
+still assumed one package. Corrected the fixtures and verified rejections.
+run-ac3eed49-7f45-4c9f-9b9e-ea40a81a759d failed the direct compile gate.
+Use the public header to expose the IBM PC interface target and preserve
+the sole entry compilation owner. run-20fee810-c648-4fb7-8fa5-8dcf18515483
+failed registration-formats. Added both new CTest fixture directories.
+tools/test.cmd unit passed in run-c26bab59-717c-4c37-824d-e7ba01678da0.
+After final naming and package documentation review the same command
+passed in run-742168e8-da64-48da-a285-5b8f44625e0b in 118.643 seconds.
+The x86 and x64 plan contained 1423 unit and 38 check obligations,
+1370 XML executions after reuse. Hardware, Machine and Product accounted
+for 215, 14 and 9 obligations per width. Both RunOS link probes selected.
+
+No Linux build, guest trials, integration runs, deployment or master
+changes. The branch remains open pending coordinated Large acceptance.

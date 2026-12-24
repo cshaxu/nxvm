@@ -16,29 +16,29 @@ foreach(source IN LISTS integration_sources)
             "integration must use the INI-declared VM media overlay, not copied media: ${source}")
     endif()
     # The session owner lives outside the App integration trees.
-    if(text MATCHES "x86_nxvm_machine_create[ \t\r\n]*\\(")
+    if(text MATCHES "nxvm_machine_create[ \t\r\n]*\\(")
         message(FATAL_ERROR "integration must open only through the INI session owner: ${source}")
     endif()
-    if(text MATCHES "x86_nxvm_machine_config[ \t\r\n]")
+    if(text MATCHES "nxvm_machine_config[ \t\r\n]")
         message(FATAL_ERROR "integration must not construct a session config: ${source}")
     endif()
     if(source MATCHES "\\.c$" AND NOT text MATCHES
-        "integration_ini_session_|x86_nxvm_product_ini_load|test_console_process_run")
+        "integration_ini_session_|nxvm_product_ini_load|test_console_process_run")
         message(FATAL_ERROR "integration lacks an INI session consumer: ${source}")
     endif()
 endforeach()
 file(READ "${PROJECT_SOURCE_DIR}/test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c" probe)
 if(NOT probe MATCHES "test_console_open\\(&child, argv\\[1\\], argv\\[2\\]\\)" OR
-   probe MATCHES "x86_nxvm_(board|machine)_create[ \t\r\n]*\\(|integration_ini_session_")
+   probe MATCHES "nxvm_(board|machine)_create[ \t\r\n]*\\(|integration_ini_session_")
     message(FATAL_ERROR "Deployed probe must launch the real product beside its INI.")
 endif()
 file(GLOB_RECURSE unit_sources
     "${PROJECT_SOURCE_DIR}/test/app-nxvm/unit/*.c"
     "${PROJECT_SOURCE_DIR}/test/app-nxvm/unit/*.h"
-    "${PROJECT_SOURCE_DIR}/test/x86-nxvm/machine/*.c"
-    "${PROJECT_SOURCE_DIR}/test/x86-nxvm/machine/*.h"
-    "${PROJECT_SOURCE_DIR}/test/x86-nxvm/board-base/*.c"
-    "${PROJECT_SOURCE_DIR}/test/x86-nxvm/board-base/*.h"
+    "${PROJECT_SOURCE_DIR}/test/nxvm-machine/runtime/*.c"
+    "${PROJECT_SOURCE_DIR}/test/nxvm-machine/runtime/*.h"
+    "${PROJECT_SOURCE_DIR}/test/nxvm-hardware/board-base/*.c"
+    "${PROJECT_SOURCE_DIR}/test/nxvm-hardware/board-base/*.h"
     "${PROJECT_SOURCE_DIR}/test/app-my5160/unit/*.c"
     "${PROJECT_SOURCE_DIR}/test/app-my5160/unit/*.h"
     "${PROJECT_SOURCE_DIR}/test/app-my5170/unit/*.c"
@@ -69,7 +69,7 @@ foreach(app IN ITEMS my5160 my5170 nxvm)
     file(READ "${PROJECT_SOURCE_DIR}/src/app-${app}/main.c" app_entry)
     if(NOT app_build MATCHES "set\\(NXVM_PRODUCT_ARTIFACT_NAME ${app}\\)" OR
        NOT app_build MATCHES "set\\(NXVM_PRODUCT_INI_NAME ${app}\\.ini\\)" OR
-       NOT app_entry MATCHES "x86_nxvm_product_run\\(APP_PRODUCT_NAME, APP_PRODUCT_INI_NAME,")
+       NOT app_entry MATCHES "nxvm_product_run\\(APP_PRODUCT_NAME, APP_PRODUCT_INI_NAME,")
         message(FATAL_ERROR "App must explicitly provide its publication/INI identity: ${app}")
     endif()
     file(GLOB app_ini_names RELATIVE "${PROJECT_SOURCE_DIR}/assets/${app}"

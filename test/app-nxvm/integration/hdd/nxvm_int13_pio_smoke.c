@@ -1,7 +1,7 @@
 #include "lib/types/scalar_interface.h"
 #include "lib/base/sync_interface.h"
-#include "test/x86-nxvm/setup/session_ini_interface.h"
-#include "test/x86-nxvm/machine/support/nxvm_presentation_capture_interface.h"
+#include "test/nxvm-product/setup/session_ini_interface.h"
+#include "test/nxvm-machine/runtime/support/nxvm_presentation_capture_interface.h"
 
 #include <stdio.h>
 
@@ -39,18 +39,18 @@ static lib_status prepare_transfer(integration_ini_session *session, void *opaqu
         disk[513u + i] = 0x5au;
     }
     lib_status status = integration_ini_session_overlay_write(session,
-        X86_NXVM_MACHINE_MEDIA_HDD_ID, disk, sizeof(disk));
+        NXVM_MACHINE_MEDIA_HDD_ID, disk, sizeof(disk));
     if (status != LIB_STATUS_OK) return status;
-    return integration_ini_session_overlay_write(session, X86_NXVM_MACHINE_MEDIA_FDD_ID,
+    return integration_ini_session_overlay_write(session, NXVM_MACHINE_MEDIA_FDD_ID,
         boot, sizeof(boot));
 }
 
 static lib_bool transfer_completed(integration_ini_session *session)
 {
-    x86_nxvm_test_guest_display_frame frame;
+    nxvm_test_guest_display_frame frame;
     for (lib_u32 elapsed = 0u; elapsed < 10000u; elapsed += 10u) {
         if (test_nxvm_machine_capture_presentation(session->session, &frame) == LIB_STATUS_OK &&
-            frame.kind == X86_NXVM_TEST_GUEST_DISPLAY_KIND_TEXT &&
+            frame.kind == NXVM_TEST_GUEST_DISPLAY_KIND_TEXT &&
             frame.characters[0] == 'A' && frame.characters[1] == 'T' &&
             frame.characters[2] == 'A') {
             if (frame.characters[3] == 'P') return LIB_TRUE;

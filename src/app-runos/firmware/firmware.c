@@ -1,13 +1,13 @@
 #include "lib/types/memory_interface.h"
 #include "firmware_interface.h"
 #include "fwcfg_interface.h"
-#include "x86-nxvm/chips/optical/optical_interface.h"
+#include "nxvm-hardware/chips/optical/optical_interface.h"
 #include "../board/resources_interface.h"
 #include "lib/types/file_interface.h"
 #include "lib/types/win32/process_interface.h"
 #include "x86-core-base/machine/firmware_interface.h"
 #include <bcrypt.h>
-#include "x86-nxvm/firmware/vbe/vbe_interface.h"
+#include "nxvm-hardware/firmware/vbe/vbe_interface.h"
 
 /* One immutable pair per process, retained across every cold reset. */
 static lib_u8 bios[RUNOS_BIOS_BYTES];

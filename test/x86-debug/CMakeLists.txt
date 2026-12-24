@@ -36,6 +36,7 @@ function(x86_debug_fixture target register)
     set(fixture_${target} "${fixtures}" PARENT_SCOPE)
 endfunction()
 
+shared_register_test(x86-debug product/access x86-debug-linear)
 shared_register_test(x86-debug product/output x86-debug-product)
 shared_register_test(x86-debug product/linear x86-debug-product)
 if(lib_test_desktop)

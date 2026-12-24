@@ -5,12 +5,12 @@
 
 #include "lib/base/sync_interface.h"
 #include "app-nxvm/product_binding_interface.h"
-#include "test/x86-nxvm/setup/session_ini_interface.h"
-#include "test/x86-nxvm/machine/support/nxvm_presentation_capture_interface.h"
+#include "test/nxvm-product/setup/session_ini_interface.h"
+#include "test/nxvm-machine/runtime/support/nxvm_presentation_capture_interface.h"
 
 static lib_bool wait_for_prompt(integration_ini_session *session, lib_bool echo)
 {
-    x86_nxvm_test_dos_text frame;
+    nxvm_test_dos_text frame;
     for (lib_u32 elapsed = 0u; elapsed < 10000u; elapsed += 10u) {
         if (test_nxvm_machine_capture_dos_text(session->session, &frame) == LIB_STATUS_OK) {
             for (lib_size index = 0u; index + 4u < 80u * 25u; ++index) {
@@ -26,13 +26,13 @@ static lib_bool wait_for_prompt(integration_ini_session *session, lib_bool echo)
     return LIB_FALSE;
 }
 
-static lib_bool rejects(const x86_nxvm_product_request *request,
-    const x86_nxvm_product_execution *execution)
+static lib_bool rejects(const nxvm_product_request *request,
+    const nxvm_product_execution *execution)
 {
-    x86_nxvm_product_machine_binding binding = vm_app_machine;
-    x86_nxvm_product_machine candidate;
+    nxvm_product_machine_binding binding = vm_app_machine;
+    nxvm_product_machine candidate;
     binding.execution = execution;
-    lib_status status = x86_nxvm_product_compose_machine(&binding, request, &candidate);
+    lib_status status = nxvm_product_compose_machine(&binding, request, &candidate);
     if (status == LIB_STATUS_OK)
         candidate.composition.destroy(candidate.composition.machine);
     return status == LIB_STATUS_UNSUPPORTED && candidate.composition.machine == LIB_NULL;
@@ -40,13 +40,13 @@ static lib_bool rejects(const x86_nxvm_product_request *request,
 
 static lib_bool verify_execution(integration_ini_session *session)
 {
-    const x86_nxvm_product_execution service = {
+    const nxvm_product_execution service = {
         .machine_name = "default-pc-at", .cpu = X86_CORE_CPU_PROFILE_80386,
         .fpu = X86_FPU_PROFILE_NONE, .service_rate = 8000000u,
         .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE
     };
-    x86_nxvm_machine_information info;
-    if (x86_nxvm_machine_get_information(session->session, &info) != LIB_STATUS_OK ||
+    nxvm_machine_information info;
+    if (nxvm_machine_get_information(session->session, &info) != LIB_STATUS_OK ||
         info.cpu_profile != service.cpu || info.configured_fpu != service.fpu ||
         info.host_service != (vm_app_machine.execution->service_rate != 0u) ||
         !rejects(&session->request, info.host_service ? LIB_NULL : &service))
@@ -60,7 +60,7 @@ static lib_bool verify_execution(integration_ini_session *session)
         lib_size bytes = 1u;
         emulator_machine_driver driver;
 
-        if (x86_nxvm_machine_describe_emulator_driver(session->session, &driver) != LIB_STATUS_OK ||
+        if (nxvm_machine_describe_emulator_driver(session->session, &driver) != LIB_STATUS_OK ||
             driver.execute_debug(driver.context, &trace, sizeof(trace),
                 &response, sizeof(response), &bytes) != LIB_STATUS_UNSUPPORTED || bytes != 0u)
             return LIB_FALSE;
@@ -102,9 +102,9 @@ int main(lib_i32 argc, char **argv)
         return 1;
     }
     {
-        x86_nxvm_test_guest_display_frame frame;
+        nxvm_test_guest_display_frame frame;
         lib_status s = test_nxvm_machine_capture_presentation(ini_session.session, &frame);
-        if (s == LIB_STATUS_OK && frame.kind == X86_NXVM_TEST_GUEST_DISPLAY_KIND_TEXT &&
+        if (s == LIB_STATUS_OK && frame.kind == NXVM_TEST_GUEST_DISPLAY_KIND_TEXT &&
             frame.columns == 1u && frame.rows == 1u && frame.text_cell_height == 1u) {
             integration_ini_session_close(&ini_session);
             return 1;

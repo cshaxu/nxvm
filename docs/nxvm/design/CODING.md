@@ -23,7 +23,9 @@ src/
                         portable assembler/disassembler and Debug CLI
   ibmpc-product/        shared PC interaction and process entry
   app-utils/            optional INI records and Machine snapshot files
-  x86-nxvm/{chips,board-base,board-xt,board-at,machine,product}/
+  nxvm-hardware/{chips,board-base,board-xt,board-at,firmware,adapter}/
+  nxvm-machine/{runtime,media}/
+  nxvm-product/composition/
                         NXVM peripherals, PC boards, adapter and family product
   x86-core-soft/{cpu,fpu,machine}/
                         software CPU/FPU and current Machine implementation
@@ -45,25 +47,25 @@ src/
 
 Keep machine-specific declarations beside the fixed App's construction source.
 Common floppy geometry/channel, Option ROM validation and profile-contract
-validation live in flat `x86-nxvm/board-base`, with their independent tests under
-`test/x86-nxvm`.
-The shared execution/debug adapter lives in `x86-nxvm/machine`; App profiles
+validation live in flat `nxvm-hardware/board-base`, with their independent tests under
+`test/nxvm-hardware`.
+The shared execution/debug adapter lives in `nxvm-machine/runtime`; App profiles
 prepare copied construction values and transfer their real context lifetime.
 Shared owns candidate publication and rollback, never an App layout or model ID.
 Common PC/AT descriptor/materialization and immutable ROM mapping live in
-x86-nxvm/board-base/pc_at_profile and pc_at_rom. Machine's pc_at_preparation owns the
+nxvm-hardware/board-base/pc_at_profile and pc_at_rom. Machine's pc_at_preparation owns the
 one allocated AT candidate and ROM preparation; each App supplies its fixed
 choices and validator. No mixed default/5170 compile guards remain.
 Shared PC Debug routing and hotkeys live in `src/ibmpc-product`; reusable
-Debug CLI and assembly tools live in `src/x86-debug`. Neutral Machine/Session/UI composition, fixed monitor
+Debug CLI, linear memory operations and assembly tools live in `src/x86-debug`. Neutral Machine/Session/UI composition, fixed monitor
 command grammar and help/startup framing live in `src/emulator/product` and
-`test/emulator/product`. `x86-nxvm/product`
-contains the NXVM-family INI, Machine adapter and extensions used by the six
+`test/emulator/product`. `nxvm-product/composition`
+contains the PC field schema, Machine adapter and extensions used by the five
 NXVM Apps; it is not an IBM PC Product dependency. Shared process entry consumes
-App-provided identity/banner and already composed machine/UI values; X86 NXVM Product owns
-the INI loader and factory. The
+App-provided identity/banner and already composed machine/UI values; NXVM Product owns
+the INI loader and factory. App Utils owns INI syntax. The
 former `app-nxvm/devices` implementation is removed. Shared board mechanisms
-live in the flat `x86-nxvm/board-*` receivers. Current records delivery
+live in the flat `nxvm-hardware/board-*` receivers. Current records delivery
 acceptance, not this layout.
 The
 former singular `core/profile` root is retired; do not restore a compatibility
@@ -73,9 +75,9 @@ Do not add a framework or empty future directories. CPU-family implementations
 and selection tables stay in `x86-core-soft/cpu`, not copied into board directories.
 
 PC-wide timing declarations and device trace identities are public Board-Base
-contracts in `x86-nxvm/board-base/{timing,trace}_interface.h`, not neutral execution
+contracts in `nxvm-hardware/board-base/{timing,trace}_interface.h`, not neutral execution
 types. Their implementation remains with the cohesive plan/deadline owners.
-Matching qualification/trace tests live under `test/x86-nxvm/board-base`.
+Matching qualification/trace tests live under `test/nxvm-hardware/board-base`.
 Neutral executor fixtures supply explicit CPU and
 RAM inputs; ordinary test allocation sizes do not import PC resize policy.
 The software executor and its matching fixtures/tests live in
@@ -135,26 +137,26 @@ preparation; it has no second runtime-media projection or factory body.
 
 ## Source Organization
 
-Repository-only shared tests follow `test/{lib,kvm,emulator,x86-debug,ibmpc-product,app-utils,x86-nxvm,x86-core-base,x86-core-soft,x86-core-whp}`. The
-five-App NXVM-family Product component owns `test/x86-nxvm/product`; individual
+Repository-only shared tests follow `test/{lib,kvm,emulator,x86-debug,ibmpc-product,app-utils,nxvm-hardware,x86-core-base,x86-core-soft,x86-core-whp}`. The
+five-App NXVM-family Product component owns `test/nxvm-product/composition`; individual
 App-only tests live below their matching `test/app-*/` root.
-Shared board and family tests live in `test/x86-nxvm/board-base`,
-`test/x86-nxvm/board-at` and `test/x86-nxvm/board-xt`, with their actual source owners.
+Shared board and family tests live in `test/nxvm-hardware/board-base`,
+`test/nxvm-hardware/board-at` and `test/nxvm-hardware/board-xt`, with their actual source owners.
 Profile tests follow their real source owner. The independent
 My5160 and My5170 test roots preserve their original assertions;
 default remains in `test/app-nxvm`. PC-family composition tests and their
-single mixed-family fixture live in `test/x86-nxvm/machine/composition` and
-`test/x86-nxvm/machine/support`; board-wiring tests live in
-`test/x86-nxvm/board-base/composition`.
+single mixed-family fixture live in `test/nxvm-machine/runtime/composition` and
+`test/nxvm-machine/runtime/support`; board-wiring tests live in
+`test/nxvm-hardware/board-base/composition`.
 The former helper-only `device` and `byob` roots are retired. Do not create
 empty future-profile directories. Retained
 NXVM composition/configuration tests live directly in `test/app-nxvm/unit/`;
 firmware tests remain in `test/app-nxvm/unit/firmware/`. All other NXVM unit tests are direct children of `test/app-nxvm/unit/`. CPU, chip, execution-Core and board-timing tests
-live under their owners: peripheral chip tests in `test/x86-nxvm/chips`, CPU/FPU
+live under their owners: peripheral chip tests in `test/nxvm-hardware/chips`, CPU/FPU
 and neutral execution tests in `test/x86-core-soft`, and remaining board tests in
-`test/x86-nxvm`, preserving all CPU models. `test/x86-debug` covers
+`test/nxvm-hardware`, preserving all CPU models. `test/x86-debug` covers
 portable Debug/Xasm32; `test/ibmpc-product` owns PC interaction tests and
-`test/x86-nxvm` owns peripheral, board, Machine adapter and family Product
+`test/nxvm-hardware` owns peripheral, board, Machine adapter and family Product
 contracts, including information/speed. Neutral X86 Core tests build independently of
 NXVM board composition.
 `test/app-nxvm/integration/` stays separate;
@@ -169,7 +171,7 @@ fixtures or removing duplicate machinery must not reduce behavior coverage.
 
 The four fixed Apps consume the sole X86 NXVM Machine/Product implementation;
 they do not supply libraries to one another. Portable Debug/Xasm32 tooling
-remains in x86-debug; NXVM PC mechanisms live in x86-nxvm, and immutable model choices
+remains in x86-debug; NXVM PC mechanisms live in nxvm-hardware, and immutable model choices
 and D4 remain in each App.
 `app-mypc110` owns fixed 486SX construction, the derived DSTN firmware
 binding, Product entry and PC110 decode choices. Soft and host service
@@ -179,7 +181,7 @@ Current records guest, display and release qualification.
 Each App has its own source, profile assertions, integration registration and
 flat artifact root. PC-family docs/nxvm, tools/nxvm, version and MTSP stay
 unified. The external integration suite retains one family observer and INI
-fixture under test/x86-nxvm/setup. Compile the common INI fixture once per ABI and
+fixture under test/nxvm-hardware/setup. Compile the common INI fixture once per ABI and
 resolve the selected App binding at link time. Both harnesses stay outside
 production dependencies and repository-only unit inputs. Concrete XT/AT cases are registered in
 their own test/app-*/integration trees; default scenarios stay in NXVM's.

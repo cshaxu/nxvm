@@ -4,7 +4,7 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
-#include "x86-nxvm/board-base/pic_bus_interface.h"
+#include "nxvm-hardware/board-base/pic_bus_interface.h"
 
 /* Type 0, 32-bit BARs. Each populated BAR has a power-of-two extent.
  * Memory owners install one disabled movable Core route before execution. */
@@ -28,7 +28,7 @@ typedef struct runos_pci_function {
     lib_u8 line;
     lib_u8 wired_irq;
     lib_bool master_capable;
-    x86_nxvm_board_pic_irq_source *interrupt;
+    nxvm_board_pic_irq_source *interrupt;
     runos_pci_bar bars[6];
 } runos_pci_function;
 

@@ -1,7 +1,7 @@
 #include "serial.h"
 #include "board/profile_interface.h"
 #include "lib/types/file_interface.h"
-#include "x86-nxvm/chips/uart16550/uart16550_interface.h"
+#include "nxvm-hardware/chips/uart16550/uart16550_interface.h"
 
 #define COM1 0x3f8u
 

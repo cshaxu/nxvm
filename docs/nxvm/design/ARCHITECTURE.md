@@ -1,5 +1,7 @@
 # System Architecture
 
+Each top-level component has a repository build target identical to its directory name. App targets use the full app-* directory name. Version and architecture belong to publication filenames. App production subtargets use the App prefix. RunOS uses Hardware directly. Only the five traditional PC Apps consume Machine and Product.
+
 This is the concrete architecture authority; apply the
 [Architecture Rules](../../rules/ARCHITECTURE.md). The
 [current baseline](../states/CURRENT.md) distinguishes implemented behavior
@@ -52,23 +54,23 @@ verification and acceptance; the task history retains the cutover sequence.
   `Machine error.`. Apps may reject an otherwise valid lifecycle request for a
   real prerequisite, but do not reinterpret lifecycle states or wording. It
   owns completed-state translation and receives a constructed driver with
-  bounded bind and destroy callbacks. Apps own INI grammar,
+  bounded bind and destroy callbacks. App Utils owns INI syntax. Apps own field meanings,
   path construction, identity, board, CPU, firmware or App extension.
 - `ibmpc-product` owns the shared x86/IBM-PC Console, Debug, hotkey and optional floppy
   implementation that supplies Emulator Product capabilities.  It is a SoftPC
-  and NXVM shared component, not a `x86-nxvm/product` member and not a dependency
-  of MyNES.  The shared PC Machine adapter lives in `x86-nxvm/machine`.
-- `x86-nxvm/product` owns the five NXVM Apps' common INI grammar, path construction,
-  fixed-factory adaptation, `INFO`/`SPEED` extensions, floppy presentation and NXVM
+  and NXVM shared component, not a `nxvm-product/composition` member and not a dependency
+  of MyNES.  The optional `nxvm-hardware/adapter` translates keyboard, mouse and display data for RunOS and the five PC Apps. Board and chips remain independent of KVM.
+- `nxvm-product/composition` owns the five NXVM Apps' common INI schema, path construction,
+  fixed-factory adaptation, `INFO`/`SPEED` extensions, drive A extension registration and NXVM
   identity. It is a private NXVM-family component, not an IBM PC or SoftPC
   dependency.
 - Each flat PC App consumes the shared PC identity/version and supplies its
   fixed binding to the sole `ibmpc-product`
   process entry, banner and cleanup body. Its fixed composition binding selects
   one Profile's frozen values/assets and preparation for Product's shared factory.
-  X86 NXVM Product consumes Machine's public creation/INFO/speed API; Machine has no
+  NXVM Product consumes Machine's public creation/INFO/speed API; Machine has no
   Product dependency or duplicate runtime input type.
-- `x86-nxvm/machine` is that driver: asset/media lifetime, bounded execution,
+- `nxvm-machine/runtime` is that driver: asset/media lifetime, bounded execution,
   pacing and copied input/output/debug adaptation. It has no machine-name
   switch, independent lifecycle queue or guest-device state.
   App prepares copied construction values and transfers its genuine Profile
@@ -118,13 +120,13 @@ verification and acceptance; the task history retains the cutover sequence.
   Only explicit host service requests admit native execution. Reject
   unsupported model, timing and observation requirements before execution.
   Link each consumer to exactly one runtime. Every PC retains its Soft build. Only the [selected products](#pc-product-composition) add a separate WHP link.
-- `x86-nxvm/chips` owns the extracted PIC, PIT, DMA, RTC, KBC, PPI,
+- `nxvm-hardware/chips` owns the extracted PIC, PIT, DMA, RTC, KBC, PPI,
   keyboard, mouse, FDC, HDC and video chip mechanisms. T539 closed their
   independent-chip source ownership. The VL82C420 chipset also lives here.
   It remains independent of the chosen executor.
   Its production target depends only on Types and X86 Core CPU/FPU; NXVM links that
   sole implementation. Accepted S89 puts the complete media registry
-  and display-provider slot in `x86-nxvm/board-base`, consumed through public
+  and display-provider slot in `nxvm-hardware/board-base`, consumed through public
   contracts. The common PIT adapter installs four copied routes against a
   board-owned opaque chip; composition alone selects the Core implementation.
   The common PIC aggregation owns opaque controller endpoints and IRQ source
@@ -132,11 +134,11 @@ verification and acceptance; the task history retains the cutover sequence.
   producers borrow sources for that aggregation's lifetime; copied register
   diagnostics do not expose a chip or mutable layout. Current records its
   verification and acceptance status.
-  `x86-nxvm/board-base` also owns the complete board construction, reset,
+  `nxvm-hardware/board-base` also owns the complete board construction, reset,
   clock/deadline reduction and teardown, plus opaque FDC/HDC/video adapters.
   Board API pointers use forward declarations. Concrete configuration
   belongs to the FDC and HDC headers, with by-value assembly in
-  plan_topology_interface.h. Support-only tests link x86-nxvm-board-support
+  plan_topology_interface.h. Support-only tests link nxvm-hardware-board-support
   without constructing a full Board. Machine lifecycle paths retain the
   real controllers.
   Its timing contract owns the complete 30-item PC qualification table,
@@ -162,11 +164,11 @@ verification and acceptance; the task history retains the cutover sequence.
   arbitration. PIT tick pairs and named device progression slots do not cross
   the execution boundary. CPU samples neutral interrupt pending/acknowledgement
   signals; PIC state and cascade behavior remain Board-owned.
-  `x86-nxvm/board-at` owns KBC and planar parity; `x86-nxvm/board-xt` owns PPI keyboard
+  `nxvm-hardware/board-at` owns KBC and planar parity; `nxvm-hardware/board-xt` owns PPI keyboard
   wiring. Emulator Product composition integrates their public contracts; neither
   family reads the common board layout.
   The former `app-nxvm/devices` implementation is removed. PC chip state stays
-  in `x86-nxvm/chips`, CPU/FPU state and guest time in X86 Core, and profile/firmware/media choices in
+  in `nxvm-hardware/chips`, CPU/FPU state and guest time in X86 Core, and profile/firmware/media choices in
   App composition. Current records T540 acceptance and the next App cutover.
 - `emulator/machine` owns the shared execution/control protocol and paused-debug
   lease; `emulator/session` is the sole product-control reducer;
@@ -176,10 +178,10 @@ verification and acceptance; the task history retains the cutover sequence.
 - `x86-debug/product` owns Debug CLI continuations; `x86-debug/xasm32` owns assembly and
   disassembly. Paused Debug operations go through Emulator Machine and the NXVM
   driver to Core, not a second machine path.
-- `x86-nxvm/product` adapts NXVM-specific information/speed commands to the
-  single public contract owned by `x86-nxvm/machine`; the PC shell accepts only
+- `nxvm-product/composition` adapts NXVM-specific information/speed commands to the
+  single public contract owned by `nxvm-machine/runtime`; the PC shell accepts only
   an already composed machine lifetime and never requires those extension
-  capabilities. X86 NXVM Product startup keeps
+  capabilities. NXVM Product startup keeps
   the descriptor alive throughout the synchronous shared process body.
 - `lib` owns platform/C-runtime services. Lib, Emulator and the split x86 tools retain their existing
   neutral boundaries. X86 NXVM contains NXVM-family PC integration, never App-private
@@ -220,8 +222,8 @@ build-selected profile + compiled immutable firmware + App INI options
            one Core + Board instance -> Machine adapter -> Emulator Machine
 ```
 
-Profile owns hardware constraints and firmware asset resolution; X86 NXVM Product
-owns the one INI grammar and INI-directory-relative runtime-media path
+Profile owns hardware constraints and firmware asset resolution; NXVM Product
+owns the PC field schema and INI-directory-relative runtime-media path
 resolution before it supplies one copied request to shared Product; Core owns
 generic structural/state invariants. These are distinct checks, not copies of
 one board rule in all three layers. Share constants or construction helpers
@@ -333,9 +335,11 @@ from an unimplemented hook. Never maintain a shadow interpreter.
 ### Execution policy and growth boundaries
 
 Use the [four-component review](../etc/evidence/t595-s6.md) for the
-current implementation. Preserve the [pinned SoftPC baseline](../../../tools/nxvm/shared_baseline.json) for both
+current implementation. Preserve the [pinned shared baseline](../../../tools/nxvm/shared_baseline.json) for both
 src and test under lib, kvm, emulator, x86-debug, ibmpc-product and app-utils, including
-build inputs and manifests. Neither copying these mechanisms nor
+build inputs and manifests. T613 keeps the upstream Lib, KVM and Emulator
+trees unchanged and pins the three class B pairs to the reviewed NXVM revision
+until SoftPC adopts the same changes. Neither copying these mechanisms nor
 redirecting generated code is an extension point. If a public seam
 cannot carry a demonstrated workload, record the failing operation,
 affected owners, measured impact and alternatives for separate review.
@@ -634,7 +638,7 @@ maps this design to observed code and bounded migration evidence.
 
 ## Shared-Hardware And App Ownership
 
-The dependency direction is App composition -> X86 NXVM Product/Machine/boards
+The dependency direction is App composition -> NXVM Product/Machine/boards
 -> X86 NXVM peripheral chips and X86 Core neutral Machine/CPU/FPU, with inward
 Lib/Emulator capabilities. Product and the Machine adapter remain separate
 owners; the neutral execution package has no NXVM board or App dependency.

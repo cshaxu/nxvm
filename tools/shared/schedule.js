@@ -98,7 +98,7 @@ function priority(row) {
     if (row.owner === 'repository' && row.group === 'unit') return 5;
     if (row.group === 'checks') return 4;
     if (row.group === 'unit' && ['mypc110', 'myob300'].includes(row.owner)) return 5;
-    if (row.group === 'unit') return row.owner === 'x86-core-soft' || row.owner === 'x86-nxvm' ? 2 : 1;
+    if (row.group === 'unit') return row.owner === 'x86-core-soft' || row.owner === 'nxvm-hardware' ? 2 : 1;
     const name = row.expected[0];
     if (name.endsWith('/desktop') || row.locks.includes('pc110-firmware')) return 7;
     if (/\/setup|boot-matrix|guest-sp2|mynes\.integration\//.test(name)) return 6;

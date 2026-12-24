@@ -1,29 +1,29 @@
 add_compile_options(${MYNES_TEST_ASSERTIONS})
 
 add_executable(mynes-lifecycle-smoke lifecycle_smoke.c)
-target_link_libraries(mynes-lifecycle-smoke PRIVATE mynes-machine-driver emulator-machine kvm-base storage base)
+target_link_libraries(mynes-lifecycle-smoke PRIVATE app-mynes-machine-driver emulator-machine kvm-base storage base)
 
 add_test(NAME mynes.integration.lifecycle-smoke COMMAND mynes-lifecycle-smoke)
 
 add_executable(mynes-snapshot-transaction-smoke snapshot_transaction_smoke.c)
-target_link_libraries(mynes-snapshot-transaction-smoke PRIVATE mynes-machine-driver emulator-machine kvm-base storage base)
+target_link_libraries(mynes-snapshot-transaction-smoke PRIVATE app-mynes-machine-driver emulator-machine kvm-base storage base)
 
 add_test(NAME mynes.integration.snapshot-transaction-smoke COMMAND mynes-snapshot-transaction-smoke)
 
 add_executable(mynes-app-snapshot-commands-smoke app_snapshot_commands_smoke.c)
-target_link_libraries(mynes-app-snapshot-commands-smoke PRIVATE mynes-app mynes-machine-driver emulator-machine kvm-base storage base)
+target_link_libraries(mynes-app-snapshot-commands-smoke PRIVATE app-mynes-product app-mynes-machine-driver emulator-machine kvm-base storage base)
 add_test(NAME mynes.integration.app-snapshot-commands-smoke COMMAND mynes-app-snapshot-commands-smoke)
 
 add_executable(mynes-debug-workflow-smoke debug_workflow_smoke.c)
-target_link_libraries(mynes-debug-workflow-smoke PRIVATE mynes-machine-driver emulator-machine kvm-base storage base)
+target_link_libraries(mynes-debug-workflow-smoke PRIVATE app-mynes-machine-driver emulator-machine kvm-base storage base)
 add_test(NAME mynes.integration.debug-workflow-smoke COMMAND mynes-debug-workflow-smoke)
 
 add_executable(mynes-app-debug-commands-smoke app_debug_commands_smoke.c)
-target_link_libraries(mynes-app-debug-commands-smoke PRIVATE mynes-app mynes-machine-driver kvm-base storage base)
+target_link_libraries(mynes-app-debug-commands-smoke PRIVATE app-mynes-product app-mynes-machine-driver kvm-base storage base)
 add_test(NAME mynes.integration.app-debug-commands-smoke COMMAND mynes-app-debug-commands-smoke)
 
 add_executable(mynes-app-media-commands-smoke app_media_commands_smoke.c)
-target_link_libraries(mynes-app-media-commands-smoke PRIVATE mynes-app mynes-machine-driver kvm-base storage base)
+target_link_libraries(mynes-app-media-commands-smoke PRIVATE app-mynes-product app-mynes-machine-driver kvm-base storage base)
 add_test(NAME mynes.integration.app-media-commands-smoke COMMAND mynes-app-media-commands-smoke)
 
 add_executable(mynes-controller-rom-smoke controller_rom_smoke.c)
@@ -44,14 +44,14 @@ add_test(NAME mynes.integration.ppu-timing-rom-smoke COMMAND mynes-ppu-timing-ro
 
 if(WIN32)
     add_executable(mynes-native-window-smoke native_window_smoke.c)
-    target_link_libraries(mynes-native-window-smoke PRIVATE mynes-app mynes-machine-driver
+    target_link_libraries(mynes-native-window-smoke PRIVATE app-mynes-product app-mynes-machine-driver
         emulator-machine emulator-session storage base)
     add_test(NAME mynes.integration.native-window-smoke COMMAND mynes-native-window-smoke)
     # This test creates a native Window and samples its composed client pixels.
     # It is a desktop integration check, not a headless automatic unit gate.
 
     add_executable(mynes-native-console-smoke native_console_smoke.c)
-    target_link_libraries(mynes-native-console-smoke PRIVATE mynes-app mynes-machine-driver
+    target_link_libraries(mynes-native-console-smoke PRIVATE app-mynes-product app-mynes-machine-driver
         emulator-machine emulator-session storage base)
     add_test(NAME mynes.integration.native-console-smoke COMMAND mynes-native-console-smoke)
     # It drives and samples a native Console; keep it with the other

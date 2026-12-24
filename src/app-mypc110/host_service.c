@@ -1,8 +1,8 @@
 #include "app-mypc110/pc110_cmos_interface.h"
 #include "app-mypc110/pc110_clock_interface.h"
-#include "x86-nxvm/product/factory_interface.h"
+#include "nxvm-product/composition/factory_interface.h"
 
-const x86_nxvm_product_execution x86_nxvm_product_execution_request = {
+const nxvm_product_execution nxvm_product_execution_request = {
     .machine_name = "ibm-pc110",
     .cpu = X86_CORE_CPU_PROFILE_80486SX,
     .fpu = X86_FPU_PROFILE_NONE,

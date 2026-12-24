@@ -1,10 +1,10 @@
-#include "../../x86-nxvm/machine/support/session_checks_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "../../nxvm-machine/runtime/support/session_checks_interface.h"
+#include "nxvm-machine/runtime/machine_interface.h"
 #include "lib/types/scalar_interface.h"
 #include <stdio.h>
 
 #include "x86-core-base/machine/entry_plan_interface.h"
-#include "x86-nxvm/board-base/machine_board_interface.h"
+#include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "../support/rom/session_assets_interface.h"
 
 #define VM_CGA_GRAPHICS_BOOT_BUDGET 500000u
@@ -29,7 +29,7 @@ static const lib_u8 vm_cga_graphics_program[] = {
 
 lib_i32 main(void)
 {
-    const x86_nxvm_machine_config config = {
+    const nxvm_machine_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_8086,
         .fpu_profile = X86_FPU_PROFILE_NONE,
         .bios_count = 1u
@@ -45,10 +45,10 @@ lib_i32 main(void)
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     x86_video_snapshot snapshot;
-    x86_nxvm_machine *session = LIB_NULL;
-    x86_nxvm_machine_construction construction;
-    x86_nxvm_machine_assets assets;
-    lib_u8 rom[X86_NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES];
+    nxvm_machine *session = LIB_NULL;
+    nxvm_machine_construction construction;
+    nxvm_machine_assets assets;
+    lib_u8 rom[NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES];
     lib_u32 instruction;
     lib_i32 passed = 0;
 
@@ -58,17 +58,17 @@ lib_i32 main(void)
     construction.topology.display.cga_memory = &x86_video_cga_aperture;
     construction.topology.display.ega_present = LIB_FALSE;
     construction.topology.display.vertical_irq = 0u;
-    if (x86_nxvm_machine_create(&config, &construction, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || x86_core_machine_apply_entry_plan(test_x86_nxvm_session_observe(session).core,
+    if (nxvm_machine_create(&config, &construction, &session) != LIB_STATUS_OK ||
+        session == LIB_NULL || x86_core_machine_apply_entry_plan(test_nxvm_session_observe(session).core,
             &plan) != LIB_STATUS_OK) goto done;
-    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    const test_nxvm_session_view view = test_nxvm_session_observe(session);
     for (instruction = 0u; instruction < VM_CGA_GRAPHICS_BOOT_BUDGET;
          ++instruction) {
         if (x86_core_machine_run(view.core, budget, &result) !=
                 LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) {
             goto done;
         }
-        if (x86_nxvm_board_capture_display_snapshot(view.board,
+        if (nxvm_board_capture_display_snapshot(view.board,
                 &snapshot) != LIB_STATUS_OK) goto done;
         if (snapshot.kind != X86_VIDEO_KIND_CGA_320X200X4) {
             continue;
@@ -84,7 +84,7 @@ lib_i32 main(void)
     }
 
 done:
-    passed = x86_nxvm_machine_destroy(session) == LIB_STATUS_OK && passed;
+    passed = nxvm_machine_destroy(session) == LIB_STATUS_OK && passed;
     if (!passed) return 1;
     printf("CGA:SYSTEM:OK\n");
     return 0;

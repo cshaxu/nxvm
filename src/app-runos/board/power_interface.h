@@ -21,10 +21,10 @@ typedef enum runos_shutdown {
 typedef struct runos_power {
     x86_core_machine *core;
     runos_ports *ports;
-    x86_nxvm_board_pic_irq_source *sci;
-    x86_nxvm_board_pic_irq_source *display_irq;
-    x86_nxvm_board_pic_irq_source *usb_irq;
-    x86_nxvm_board_pic_irq_source *scsi_irq;
+    nxvm_board_pic_irq_source *sci;
+    nxvm_board_pic_irq_source *display_irq;
+    nxvm_board_pic_irq_source *usb_irq;
+    nxvm_board_pic_irq_source *scsi_irq;
     lib_u64 rollover;
     lib_u16 status;
     lib_u16 enabled;
@@ -40,13 +40,13 @@ static inline const char *runos_power_reason(const runos_power *power)
 
 typedef struct runos_profile_inputs {
     runos_power *power;
-    x86_nxvm_board_pic_irq_source **optical;
+    nxvm_board_pic_irq_source **optical;
 } runos_profile_inputs;
 
-lib_status runos_profile_bind(const x86_nxvm_board_profile_services *services,
-    void *context, x86_nxvm_board_profile_binding *binding);
-lib_status runos_power_bind(const x86_nxvm_board_profile_services *services,
-    void *context, x86_nxvm_board_profile_binding *binding);
+lib_status runos_profile_bind(const nxvm_board_profile_services *services,
+    void *context, nxvm_board_profile_binding *binding);
+lib_status runos_power_bind(const nxvm_board_profile_services *services,
+    void *context, nxvm_board_profile_binding *binding);
 lib_bool runos_power_button_enabled(const runos_power *power);
 lib_bool runos_power_button_pending(const runos_power *power);
 void runos_power_button(runos_power *power);

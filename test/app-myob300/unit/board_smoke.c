@@ -9,7 +9,7 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
 #include "x86-debug/product/protocol_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "nxvm-machine/runtime/machine_interface.h"
 
 static void write_port(x86_core_machine *core, lib_u16 port, lib_u8 value)
 {
@@ -158,7 +158,7 @@ static void configure_pic(x86_core_machine *core)
         write_port(core, pic_initialization[index].port, pic_initialization[index].value);
 }
 
-static void test_support_devices(x86_core_machine *core, x86_nxvm_board_state *board)
+static void test_support_devices(x86_core_machine *core, nxvm_board_state *board)
 {
     lib_bool enabled = LIB_FALSE;
     lib_u32 value;
@@ -193,28 +193,28 @@ static void test_support_devices(x86_core_machine *core, x86_nxvm_board_state *b
     write_port(core, 0x70u, 0x78u);
     expect_port(core, 0x71u, 0x5cu);
 
-    lib_test_assert(x86_nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
+    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
     write_port(core, 0x92u, 2u);
-    lib_test_assert(x86_nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
+    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
     write_port(core, 0x92u, 0u);
-    lib_test_assert(x86_nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
+    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
 
     expect_port(core, 0xeeu, 0xffu);
     expect_port(core, 0x92u, 2u);
-    lib_test_assert(x86_nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
+    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
     write_port(core, 0xeeu, 0xffu);
     expect_port(core, 0x92u, 0u);
-    lib_test_assert(x86_nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
+    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
 
     write_port(core, 0x64u, 0xd1u);
     write_port(core, 0x60u, 3u);
     expect_port(core, 0xeeu, 0xffu);
     write_port(core, 0xeeu, 0u);
     expect_port(core, 0x92u, 0u);
-    lib_test_assert(x86_nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
+    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
     write_port(core, 0x64u, 0xd1u);
     write_port(core, 0x60u, 1u);
-    lib_test_assert(x86_nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
+    lib_test_assert(nxvm_board_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
 
     write_indexed(core, 0xecu, 0xedu, 0x14u, 0x80u);
     lib_test_assert(x86_core_machine_bus_read(core, 0xeeu, &value) == LIB_STATUS_UNSUPPORTED);
@@ -313,7 +313,7 @@ static void expect_input(x86_core_machine *core, lib_u32 address, lib_u8 expecte
     lib_test_assert(actual == expected);
 }
 
-static void test_input(x86_core_machine *core, x86_nxvm_board_state *board,
+static void test_input(x86_core_machine *core, nxvm_board_state *board,
     myob300_board *profile)
 {
     const lib_u8 keyboard_vector[] = {0x00u, 0x03u, 0u, 0u};
@@ -361,7 +361,7 @@ static void test_input(x86_core_machine *core, x86_nxvm_board_state *board,
     write_port(core, 0xfbu, 0u);
     write_indexed(core, 0xecu, 0xedu, 0x13u, 0x81u);
     expect_port(core, 0xedu, 0x85u);
-    lib_test_assert(x86_nxvm_board_keyboard_receive_native_byte(board, 0x1cu) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_board_keyboard_receive_native_byte(board, 0x1cu) == LIB_STATUS_OK);
     expect_input(core, 0x500u, 0x1cu);
     expect_port(core, 0xedu, 0x05u);
 
@@ -370,7 +370,7 @@ static void test_input(x86_core_machine *core, x86_nxvm_board_state *board,
     lib_u64 alt_make_ticks, alt_break_ticks;
     write_port(core, 0x64u, 0x60u);
     write_port(core, 0x60u, 0x43u);
-    lib_test_assert(x86_nxvm_board_keyboard_receive_native_bytes(board, alt_tap,
+    lib_test_assert(nxvm_board_keyboard_receive_native_bytes(board, alt_tap,
         sizeof(alt_tap)) == LIB_STATUS_OK);
     expect_input(core, 0x500u, 0x38u);
     lib_test_assert(x86_core_machine_get_elapsed_ticks(core, &alt_make_ticks) == LIB_STATUS_OK);
@@ -381,7 +381,7 @@ static void test_input(x86_core_machine *core, x86_nxvm_board_state *board,
     write_port(core, 0x64u, 0xd4u);
     write_port(core, 0x60u, 0xf4u);
     expect_input(core, 0x501u, 0xfau);
-    lib_test_assert(x86_nxvm_board_mouse_receive_relative(board, 5, 3, 1u) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_board_mouse_receive_relative(board, 5, 3, 1u) == LIB_STATUS_OK);
     expect_input(core, 0x501u, 0x09u);
     expect_input(core, 0x501u, 0x05u);
     expect_input(core, 0x501u, 0x03u);
@@ -746,19 +746,19 @@ static void test_machine(const lib_u8 *card)
     const char *path = "myob300-machine-smoke-card.bin";
     const char *disk_path = "myob300-machine-smoke-disk.img";
     const lib_u8 sector[512] = {0x5au, 0xa5u};
-    const x86_nxvm_machine_config config = {
+    const nxvm_machine_config config = {
         .fixed_disk_image = {disk_path},
         .fixed_disk_mode = {LIB_STORAGE_MEDIUM_READONLY}
     };
     const x86_debug_request request = {
         .operation = X86_DEBUG_READ_LINEAR, .address = 0xe0000u, .bytes = 2u
     };
-    x86_nxvm_machine_construction construction;
-    x86_nxvm_machine *machine = LIB_NULL;
-    x86_nxvm_machine_reset_vector reset;
+    nxvm_machine_construction construction;
+    nxvm_machine *machine = LIB_NULL;
+    nxvm_machine_reset_vector reset;
     emulator_machine_driver driver;
     x86_debug_response response;
-    lib_u8 cmos[X86_NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES];
+    lib_u8 cmos[NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES];
     lib_c_file *file = lib_c_fopen(path, "wb");
 
     lib_test_assert(file != LIB_NULL);
@@ -777,10 +777,10 @@ static void test_machine(const lib_u8 *card)
     lib_test_assert(file != LIB_NULL);
     lib_test_assert(lib_c_fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
     lib_test_assert(lib_c_fclose(file) == 0);
-    lib_test_assert(x86_nxvm_machine_create(&config, &construction, &machine) == LIB_STATUS_OK);
-    lib_test_assert(x86_nxvm_machine_get_reset_vector(machine, &reset) == LIB_STATUS_OK &&
+    lib_test_assert(nxvm_machine_create(&config, &construction, &machine) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_machine_get_reset_vector(machine, &reset) == LIB_STATUS_OK &&
         reset.cs == 0xf000u && reset.ip == 0xfff0u);
-    lib_test_assert(x86_nxvm_machine_describe_emulator_driver(machine, &driver) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_machine_describe_emulator_driver(machine, &driver) == LIB_STATUS_OK);
     lib_test_assert(driver.reset(driver.context));
     driver.deliver_input(driver.context, &(kvm_types_input_event){.type = KVM_TYPES_EVENT_MOUSE,
         .data.mouse = {.delta_x = -4, .delta_y = -2, .relative = LIB_TRUE}});
@@ -843,10 +843,10 @@ static void test_machine(const lib_u8 *card)
         .port = 0x70u, .address = 0xf8u, .bytes = 1u});
     (void)machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
         .port = 0x71u, .address = 0x5cu, .bytes = 1u});
-    lib_test_assert(x86_nxvm_machine_capture_cmos(machine, cmos, sizeof(cmos)) == LIB_STATUS_OK &&
+    lib_test_assert(nxvm_machine_capture_cmos(machine, cmos, sizeof(cmos)) == LIB_STATUS_OK &&
         cmos[0x78u] == 0x5cu && cmos[0x38u] == 0u);
     test_machine_display(&driver);
-    x86_nxvm_machine_destroy(machine);
+    nxvm_machine_destroy(machine);
     lib_test_assert(lib_c_remove(disk_path) == 0);
 }
 
@@ -865,8 +865,8 @@ int main(void)
         0x3cu, 0x5au, 0x75u, 0x0cu, 0xb8u, 0x00u, 0x90u, 0x8eu, 0xd8u,
         0xc6u, 0x06u, 0x45u, 0x23u, 0x7eu, 0x0fu, 0x07u, 0xf4u
     };
-    x86_nxvm_board_plan *plan = LIB_NULL;
-    x86_nxvm_board_state *board = LIB_NULL;
+    nxvm_board_plan *plan = LIB_NULL;
+    nxvm_board_state *board = LIB_NULL;
     x86_core_machine *core = LIB_NULL;
     x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_DEFAULT;
     myob300_board_setup setup = {
@@ -899,11 +899,11 @@ int main(void)
     image[0x800100u] = 0xb8u;
     image[0x800101u] = 0x34u;
     image[0x800102u] = 0x12u;
-    lib_test_assert(x86_nxvm_board_plan_create(&myob300_board_configuration, &plan) == LIB_STATUS_OK);
-    lib_test_assert(x86_nxvm_board_plan_set_topology(plan, &myob300_board_topology) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_board_plan_create(&myob300_board_configuration, &plan) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_board_plan_set_topology(plan, &myob300_board_topology) == LIB_STATUS_OK);
     lib_test_assert(myob300_board_configure(&setup, plan) == LIB_STATUS_OK);
-    lib_test_assert(x86_nxvm_board_create_from_plan(plan, &core, &board) == LIB_STATUS_OK);
-    x86_nxvm_board_plan_destroy(plan);
+    lib_test_assert(nxvm_board_create_from_plan(plan, &core, &board) == LIB_STATUS_OK);
+    nxvm_board_plan_destroy(plan);
     lib_test_assert(x86_core_machine_get_cpu_profile(core, &profile) == LIB_STATUS_OK &&
         profile == X86_CORE_CPU_PROFILE_AM386SXLV);
     lib_test_assert(x86_core_machine_get_memory_bytes(core, &memory) == LIB_STATUS_OK &&

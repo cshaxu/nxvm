@@ -49,7 +49,7 @@ int main(void)
     };
     x86_core_machine *machine = LIB_NULL;
     x86_vl82c420 *chip = LIB_NULL;
-    x86_nxvm_board_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
+    nxvm_board_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
     mypc110_firmware firmware = {0};
     mypc110_inking inking = {0};
     lib_u32 value = 0u;
@@ -70,9 +70,9 @@ int main(void)
     bios[48u * 1024u] = 0x33u;
     bios[2u * MYPC110_FIRMWARE_BANK_BYTES] = 0xf4u;
     failed |= x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
-        x86_nxvm_board_pic_initialize(&master, &slave, machine,
-            X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
-        x86_nxvm_board_pic_irq_source_bind(&inking.irq, master, slave, 10u) != LIB_STATUS_OK ||
+        nxvm_board_pic_initialize(&master, &slave, machine,
+            NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
+        nxvm_board_pic_irq_source_bind(&inking.irq, master, slave, 10u) != LIB_STATUS_OK ||
         mypc110_firmware_create(bios, sizeof(bios), &firmware) != LIB_STATUS_OK ||
         x86_vl82c420_create(&chip) != LIB_STATUS_OK ||
         mypc110_config_initialize_cold_image(chip) != LIB_STATUS_OK ||
@@ -93,16 +93,16 @@ int main(void)
         firmware.inking = &inking;
         inking.control = 0x38u;
         inking.pending = LIB_TRUE;
-        x86_nxvm_board_pic_irq_source_assert(inking.irq);
+        nxvm_board_pic_irq_source_assert(inking.irq);
         failed |= x86_core_machine_bus_write(machine, 0x74u, 0x17u) != LIB_STATUS_OK ||
             x86_core_machine_bus_write(machine, 0x76u, 0xe2u) != LIB_STATUS_OK ||
-            !inking.pending || !x86_nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
+            !inking.pending || !nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
             x86_core_machine_bus_write(machine, 0x74u, 0x96u) != LIB_STATUS_OK ||
             x86_core_machine_bus_write(machine, 0x76u, 0xa1u) != LIB_STATUS_OK ||
-            !inking.pending || !x86_nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
+            !inking.pending || !nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
             x86_core_machine_bus_write(machine, 0x76u, 0xe2u) != LIB_STATUS_OK ||
             inking.pending || inking.control != 0xc0u ||
-            x86_nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
+            nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
             x86_core_machine_bus_write(machine, 0x76u, 0xa1u) != LIB_STATUS_OK;
     }
     if (!failed) {
@@ -364,7 +364,7 @@ int main(void)
         failed |= x86_core_machine_remove_port_routes(machine, &firmware) != LIB_STATUS_OK ||
             x86_core_machine_bus_read(machine, 0x0076u, &value) != LIB_STATUS_UNSUPPORTED;
     }
-    x86_nxvm_board_pic_finalize(master, slave);
+    nxvm_board_pic_finalize(master, slave);
     x86_core_machine_destroy(machine);
     mypc110_firmware_destroy(&firmware);
     x86_vl82c420_destroy(chip);

@@ -4,7 +4,7 @@ endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/cmake/nxvm/NxvmProduct.cmake" project_cmake)
 file(READ "${PROJECT_SOURCE_DIR}/src/lib/CMakeLists.txt" library_cmake)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/product/build.cmake" product_build)
+file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-product/composition/build.cmake" product_build)
 
 foreach(forbidden "VM_RUNTIME_SOURCES")
     string(FIND "${project_cmake}" "${forbidden}" position)
@@ -34,9 +34,9 @@ endif()
 
 # Both links must consume one object built only from the selected App entry.
 foreach(required IN ITEMS
-        [=[add_library(${pc_prefix}vm-product-entry OBJECT EXCLUDE_FROM_ALL "${NXVM_PRODUCT_ENTRY}")]=]
-        [=[ibmpc_add_product(${target} "$<TARGET_OBJECTS:${pc_prefix}vm-product-entry>"]=]
-        [=[ibmpc_add_product(${target}-whp "$<TARGET_OBJECTS:${pc_prefix}vm-product-entry>"]=])
+        [=[add_library(app-${NXVM_PRODUCT_ARTIFACT_NAME}-entry OBJECT EXCLUDE_FROM_ALL "${NXVM_PRODUCT_ENTRY}")]=]
+        [=[ibmpc_add_product(${target} "$<TARGET_OBJECTS:app-${NXVM_PRODUCT_ARTIFACT_NAME}-entry>"]=]
+        [=[ibmpc_add_product(${target}-whp "$<TARGET_OBJECTS:app-${NXVM_PRODUCT_ARTIFACT_NAME}-entry>"]=])
     string(FIND "${project_cmake}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "Product entry ownership is missing: ${required}")

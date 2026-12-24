@@ -3,9 +3,18 @@
 
 #include "lib/types/scalar_interface.h"
 
-/* Advance a mutable NUL-terminated document. The returned fields borrow it.
- * A line without '=' has a null value, leaving section syntax to the caller.
- * Empty values point to an empty string. Only paired outer quotes are removed. */
-lib_bool app_utils_ini_next(char **cursor, const char **out_key, const char **out_value);
+typedef enum app_utils_ini_kind {
+    APP_UTILS_INI_END,
+    APP_UTILS_INI_SECTION,
+    APP_UTILS_INI_PAIR,
+    APP_UTILS_INI_INVALID
+} app_utils_ini_kind;
+
+/* Fields borrow the mutable document. SECTION returns the name without
+ * brackets. Only PAIR has a value, possibly empty. INVALID consumes one
+ * malformed line. END clears both outputs. */
+app_utils_ini_kind app_utils_ini_next(char **cursor, const char **out_key,
+    const char **out_value);
+char *app_utils_ini_trim(char *field);
 
 #endif

@@ -2,7 +2,7 @@
 #define MYPC110_CONFIG_INTERFACE_H
 
 #include "lib/types/scalar_interface.h"
-#include "x86-nxvm/chips/vl82c420/vl82c420_interface.h"
+#include "nxvm-hardware/chips/vl82c420/vl82c420_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 
 typedef struct mypc110_firmware mypc110_firmware;

@@ -127,17 +127,17 @@ int main(int argc, char **argv)
     runos_power power = {0};
     const lib_bool acpi = argc == 2;
     x86_core_machine *core;
-    x86_nxvm_board_state *board;
+    nxvm_board_state *board;
     const runos_calendar leap_day = {2024u, 2u, 29u, 5u, 17u, 36u, 48u};
-    x86_nxvm_board_pic_irq_source *optical_irq = LIB_NULL;
+    nxvm_board_pic_irq_source *optical_irq = LIB_NULL;
     lib_test_assert(runos_pc_create(&core, &board, LIB_NULL, 0u, &leap_day,
         acpi ? &power : LIB_NULL, &optical_irq) == LIB_STATUS_OK);
-    lib_test_assert(optical_irq && !x86_nxvm_board_pic_irq_source_is_asserted(optical_irq));
+    lib_test_assert(optical_irq && !nxvm_board_pic_irq_source_is_asserted(optical_irq));
     lib_u8 rtc[14], cmos[114];
-    lib_test_assert(x86_nxvm_board_capture_rtc(board, rtc, sizeof(rtc)) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_board_capture_rtc(board, rtc, sizeof(rtc)) == LIB_STATUS_OK);
     lib_test_assert(rtc[0] == 0x48u && rtc[2] == 0x36u && rtc[4] == 0x17u);
     lib_test_assert(rtc[6] == 5u && rtc[7] == 0x29u && rtc[8] == 2u && rtc[9] == 0x24u);
-    lib_test_assert(x86_nxvm_board_capture_cmos(board, cmos, sizeof(cmos)) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_board_capture_cmos(board, cmos, sizeof(cmos)) == LIB_STATUS_OK);
     lib_test_assert(cmos[0x32u - 0x0eu] == 0x20u);
     lib_test_assert(runos_serial_install(core) == LIB_STATUS_OK);
     lib_test_assert(runos_firmware_install(core, LIB_TRUE, acpi, LIB_FALSE, LIB_NULL) == LIB_STATUS_OK);
