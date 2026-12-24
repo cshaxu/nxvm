@@ -142,7 +142,7 @@ static void vm_windows31_checkpoint_report_frame(const nxvm_machine *session)
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session = {0};
+    nxvm_product_test_setup_ini_session ini_session = {0};
     nxvm_machine *session = LIB_NULL;
     lib_u8 hdd_count = 0u;
     lib_u8 hdd_bda[4] = {0};
@@ -151,11 +151,11 @@ lib_i32 main(lib_i32 argc, char **argv)
     const char *boot_text;
     const char *stage = "create";
 
-    if (argc != 3 || integration_ini_session_open(argv[1], argv[2],
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
     if (session == LIB_NULL) goto fail;
-    if (integration_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
+    if (nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
     stage = "date";
     boot_text = vm_windows31_checkpoint_wait_for_text(session, "Enter new date", "A:\\>",
         VM_WINDOWS31_CHECKPOINT_BOOT_TIMEOUT_MILLISECONDS);
@@ -193,7 +193,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     vm_windows31_checkpoint_submit_key(session, 0x1cu, VK_RETURN);
     if (vm_windows31_checkpoint_wait_for_text(session, "file(s)", "File(s)",
             VM_WINDOWS31_CHECKPOINT_DIRECTORY_TIMEOUT_MILLISECONDS) == LIB_NULL) goto fail;
-    if (integration_ini_session_pause(&ini_session, VM_WINDOWS31_CHECKPOINT_COMMAND_TIMEOUT_MILLISECONDS) != LIB_STATUS_OK)
+    if (nxvm_product_test_setup_ini_session_pause(&ini_session, VM_WINDOWS31_CHECKPOINT_COMMAND_TIMEOUT_MILLISECONDS) != LIB_STATUS_OK)
         goto fail;
     stage = "bda-hdd-count";
     if (x86_core_machine_debug_read_memory(test_nxvm_session_observe(session).core, 0x0474u, hdd_bda,
@@ -206,15 +206,15 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (c_present && hdd_count != 0u) {
         printf("NXVM:WINDOWS31:CHECKPOINT:OK result=c-drive-present "
             "observed_bda_hdd_count=%u\n", hdd_count);
-        integration_ini_session_close(&ini_session);
+        nxvm_product_test_setup_ini_session_close(&ini_session);
         return 0;
     }
 
 fail:
     if (emulator_machine_state_get(ini_session.emulator_machine) == EMULATOR_MACHINE_RUNNING)
-        (void)integration_ini_session_pause(&ini_session, VM_WINDOWS31_CHECKPOINT_COMMAND_TIMEOUT_MILLISECONDS);
+        (void)nxvm_product_test_setup_ini_session_pause(&ini_session, VM_WINDOWS31_CHECKPOINT_COMMAND_TIMEOUT_MILLISECONDS);
     vm_windows31_checkpoint_report(session, stage);
     if (session != LIB_NULL) test_nxvm_session_stop(session);
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return 1;
 }

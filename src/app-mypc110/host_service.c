@@ -2,7 +2,7 @@
 #include "app-mypc110/pc110_clock_interface.h"
 #include "nxvm-product/composition/factory_interface.h"
 
-const nxvm_product_execution nxvm_product_execution_request = {
+const nxvm_product_composition_execution nxvm_product_composition_execution_request = {
     .machine_name = "ibm-pc110",
     .cpu = X86_CORE_CPU_PROFILE_80486SX,
     .fpu = X86_FPU_PROFILE_NONE,

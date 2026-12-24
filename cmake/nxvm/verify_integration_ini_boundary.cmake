@@ -23,13 +23,13 @@ foreach(source IN LISTS integration_sources)
         message(FATAL_ERROR "integration must not construct a session config: ${source}")
     endif()
     if(source MATCHES "\\.c$" AND NOT text MATCHES
-        "integration_ini_session_|nxvm_product_ini_load|test_console_process_run")
+        "nxvm_product_test_setup_ini_session_|nxvm_product_composition_ini_load|test_console_process_run")
         message(FATAL_ERROR "integration lacks an INI session consumer: ${source}")
     endif()
 endforeach()
 file(READ "${PROJECT_SOURCE_DIR}/test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c" probe)
 if(NOT probe MATCHES "test_console_open\\(&child, argv\\[1\\], argv\\[2\\]\\)" OR
-   probe MATCHES "nxvm_(board|machine)_create[ \t\r\n]*\\(|integration_ini_session_")
+   probe MATCHES "nxvm_(board|machine)_create[ \t\r\n]*\\(|nxvm_product_test_setup_ini_session_")
     message(FATAL_ERROR "Deployed probe must launch the real product beside its INI.")
 endif()
 file(GLOB_RECURSE unit_sources
@@ -69,7 +69,7 @@ foreach(app IN ITEMS my5160 my5170 nxvm)
     file(READ "${PROJECT_SOURCE_DIR}/src/app-${app}/main.c" app_entry)
     if(NOT app_build MATCHES "set\\(NXVM_PRODUCT_ARTIFACT_NAME ${app}\\)" OR
        NOT app_build MATCHES "set\\(NXVM_PRODUCT_INI_NAME ${app}\\.ini\\)" OR
-       NOT app_entry MATCHES "nxvm_product_run\\(APP_PRODUCT_NAME, APP_PRODUCT_INI_NAME,")
+       NOT app_entry MATCHES "nxvm_product_composition_run\\(APP_PRODUCT_NAME, APP_PRODUCT_INI_NAME,")
         message(FATAL_ERROR "App must explicitly provide its publication/INI identity: ${app}")
     endif()
     file(GLOB app_ini_names RELATIVE "${PROJECT_SOURCE_DIR}/assets/${app}"

@@ -117,7 +117,7 @@ static lib_i32 vm_fdc242_install(lib_u8 *image, DWORD size)
 }
 
 static lib_status vm_fdc242_install_on_overlay(
-    integration_ini_session *ini_session, void *opaque)
+    nxvm_product_test_setup_ini_session *ini_session, void *opaque)
 {
     lib_u8 *image = LIB_NULL;
     lib_u8 *expected = (lib_u8 *)opaque;
@@ -125,10 +125,10 @@ static lib_status vm_fdc242_install_on_overlay(
     lib_i32 installed;
 
     if (ini_session == LIB_NULL || expected == LIB_NULL ||
-        integration_ini_session_overlay_read(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
+        nxvm_product_test_setup_ini_session_overlay_read(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
             (void **)&image, &size) != LIB_STATUS_OK || size > MAXDWORD) return LIB_STATUS_INTERNAL_ERROR;
     installed = vm_fdc242_install(image, (DWORD)size) &&
-        integration_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
+        nxvm_product_test_setup_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
             image, size) == LIB_STATUS_OK;
     if (installed) lib_memory_copy(expected, image, VM_FDC242_TRACK_BYTES);
     lib_release(image);
@@ -187,7 +187,7 @@ typedef struct vm_fdc242_result {
     lib_u8 off_result[8];
 } vm_fdc242_result;
 
-static lib_i32 vm_fdc242_run_case(integration_ini_session *ini_session,
+static lib_i32 vm_fdc242_run_case(nxvm_product_test_setup_ini_session *ini_session,
     lib_u32 quantum, vm_fdc242_result *out_result)
 {
     static const lib_u8 command[] = {0x2bu,0x23u,0x21u,0x1eu,0x25u,0x1eu,0x5au};
@@ -197,7 +197,7 @@ static lib_i32 vm_fdc242_run_case(integration_ini_session *ini_session,
     lib_i32 ok = 0;
 
     if (ini_session == LIB_NULL || out_result == LIB_NULL || quantum == 0u ||
-        integration_ini_session_restart(ini_session) != LIB_STATUS_OK) goto done;
+        nxvm_product_test_setup_ini_session_restart(ini_session) != LIB_STATUS_OK) goto done;
     session = ini_session->session;
     test_nxvm_session_start_executor(session);
     if (!vm_fdc242_run_until(session, VM_FDC242_BOOT_BUDGET, quantum, 0u)) goto done;
@@ -231,14 +231,14 @@ done:
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     lib_u8 expected[VM_FDC242_TRACK_BYTES];
     vm_fdc242_result one_instruction = {0};
     vm_fdc242_result short_quantum = {0};
     lib_i32 passed = 0;
     lib_size first_mismatch = sizeof(expected);
 
-    if (argc != 3 || integration_ini_session_open_with_overlay_transform(argv[1], argv[2],
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(argv[1], argv[2],
             vm_fdc242_install_on_overlay, expected, &ini_session) != LIB_STATUS_OK) {
         return 77;
     }
@@ -282,9 +282,9 @@ lib_i32 main(lib_i32 argc, char **argv)
             one_instruction.off_result[2], one_instruction.off_result[3],
             one_instruction.off_result[4], one_instruction.off_result[5],
             one_instruction.off_result[6], one_instruction.off_result[7]);
-        integration_ini_session_close(&ini_session); return 1;
+        nxvm_product_test_setup_ini_session_close(&ini_session); return 1;
     }
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     printf("NXVM:FDC-MOTOR:DOS:OK\n");
     printf("NXVM:DMA-GRANT:DOS:OK\n");
     printf("NXVM:FDC:DOS:OK\n");

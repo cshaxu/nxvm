@@ -70,14 +70,14 @@ static lib_i32 vm_windows31_hdd_admission_probe_build_fdd(lib_u8 **out_bytes, li
 }
 
 static lib_status vm_windows31_hdd_admission_probe_install_boot_overlay(
-    integration_ini_session *ini_session, void *opaque)
+    nxvm_product_test_setup_ini_session *ini_session, void *opaque)
 {
     lib_u8 *bytes;
     lib_size count;
 
     (void)opaque;
     return ini_session != LIB_NULL && vm_windows31_hdd_admission_probe_build_fdd(&bytes, &count) &&
-        integration_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
+        nxvm_product_test_setup_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
             bytes, count) == LIB_STATUS_OK ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
@@ -90,7 +90,7 @@ static lib_u32 vm_windows31_hdd_admission_probe_lba(const lib_u8 *entry)
 lib_i32 main(lib_i32 argc, char **argv)
 {
     const x86_core_machine_run_budget budget = {1u, 0u};
-    integration_ini_session ini_session = {0};
+    nxvm_product_test_setup_ini_session ini_session = {0};
     x86_core_machine_run_result result = {0};
     x86_core_cpu_state cpu = {0};
     nxvm_machine *session = LIB_NULL;
@@ -119,12 +119,12 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_size mbr_mismatch = sizeof(guest_mbr);
     lib_size vbr_mismatch = sizeof(guest_vbr);
 
-    if (argc != 3 || integration_ini_session_open_with_overlay_transform(argv[1], argv[2],
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(argv[1], argv[2],
             vm_windows31_hdd_admission_probe_install_boot_overlay, LIB_NULL, &ini_session) != LIB_STATUS_OK) {
         return 77;
     }
     session = ini_session.session;
-    if (session == LIB_NULL || integration_ini_session_overlay_read(&ini_session,
+    if (session == LIB_NULL || nxvm_product_test_setup_ini_session_overlay_read(&ini_session,
             NXVM_MACHINE_MEDIA_HDD_ID, (void **)&hdd_overlay, &hdd_overlay_count) !=
             LIB_STATUS_OK || hdd_overlay_count < 1024u * 1024u) goto done;
     lib_memory_copy(host_mbr, hdd_overlay, sizeof(host_mbr));
@@ -206,6 +206,6 @@ done:
             session == LIB_NULL ? 0u : test_board_hdc_observe(test_nxvm_session_observe(session).board).command_count);
     }
     lib_release(hdd_overlay);
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return passed ? 0 : 1;
 }

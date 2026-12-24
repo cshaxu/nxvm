@@ -2,8 +2,8 @@ include("${CMAKE_SOURCE_DIR}/src/nxvm-product/composition/build.cmake")
 set(pc_product_version_header "${CMAKE_SOURCE_DIR}/src/nxvm-product/composition/version.h")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${pc_product_version_header}")
 file(STRINGS "${pc_product_version_header}" pc_product_version_declaration
-    REGEX "^#define NXVM_PRODUCT_VERSION ")
-string(REGEX REPLACE "^#define NXVM_PRODUCT_VERSION \"([^\"]+)\"$" "\\1"
+    REGEX "^#define NXVM_PRODUCT_COMPOSITION_VERSION ")
+string(REGEX REPLACE "^#define NXVM_PRODUCT_COMPOSITION_VERSION \"([^\"]+)\"$" "\\1"
     NXVM_PC_PRODUCT_VERSION "${pc_product_version_declaration}")
 
 function(nxvm_product_request target)

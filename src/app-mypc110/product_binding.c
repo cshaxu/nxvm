@@ -21,7 +21,7 @@ static lib_status mypc110_prepare(const nxvm_machine_config *config,
     if (config == LIB_NULL || assets == LIB_NULL || out == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     *out = (nxvm_machine_construction){0};
-    status = nxvm_product_ini_executable_path(mypc110_cmos_name,
+    status = nxvm_product_composition_ini_executable_path(mypc110_cmos_name,
         path, sizeof(path));
     if (status == LIB_STATUS_OK)
         status = mypc110_cmos_load((const char *)path, image, &present);
@@ -47,12 +47,12 @@ static lib_bool mypc110_product_submit(void *context, emulator_machine *machine,
 }
 
 static lib_status mypc110_product_configure_extensions(void *context,
-    nxvm_product_machine *machine, ibmpc_product_extensions *out)
+    nxvm_product_composition_machine *machine, ibmpc_product_extensions *out)
 {
     mypc110_product_context *product = context;
     lib_status status;
     if (product == LIB_NULL || out == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = nxvm_product_configure_standard_extensions(machine, &product->standard);
+    status = nxvm_product_composition_configure_standard_extensions(machine, &product->standard);
     if (status != LIB_STATUS_OK) return status;
     if (product->standard.command.help.count + 2u > sizeof(product->help) / sizeof(product->help[0]))
         return LIB_STATUS_LIMIT_EXCEEDED;
@@ -74,7 +74,7 @@ static lib_status mypc110_save_configuration(void *context, nxvm_machine *machin
     lib_u8 path[1024];
     lib_status status;
     if (product == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = nxvm_product_ini_executable_path(mypc110_cmos_name, path, sizeof(path));
+    status = nxvm_product_composition_ini_executable_path(mypc110_cmos_name, path, sizeof(path));
     if (status == LIB_STATUS_OK) status = mypc110_cmos_save((const char *)path, machine);
     if (status != LIB_STATUS_OK) return status;
     status = mypc110_machine_close_audio(product);
@@ -83,9 +83,9 @@ static lib_status mypc110_save_configuration(void *context, nxvm_machine *machin
     return status;
 }
 
-const nxvm_product_machine_binding vm_app_machine = {
+const nxvm_product_composition_machine_binding vm_app_machine = {
     .name = MYPC110_MACHINE_KEY,
-    .execution = &nxvm_product_execution_request,
+    .execution = &nxvm_product_composition_execution_request,
     .allow_strict_data_reload = LIB_TRUE,
     .cpu = X86_CORE_CPU_PROFILE_80486SX,
     .fpu = X86_FPU_PROFILE_NONE,

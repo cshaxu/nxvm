@@ -40,11 +40,11 @@ lib_i32 main(lib_i32 argc, char **argv)
 {
     DWORD elapsed;
     lib_i32 prompt_seen = 0;
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine *session;
     lib_i32 turbo = 0;
 
-    if ((argc != 3 && argc != 4) || integration_ini_session_open(argv[1], argv[2],
+    if ((argc != 3 && argc != 4) || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
     turbo = argc == 4;
@@ -52,7 +52,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         (turbo && nxvm_machine_set_speed(session, NXVM_MACHINE_SPEED_TURBO) != LIB_STATUS_OK)) {
         goto fail;
     }
-    if (integration_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
+    if (nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
 
     for (elapsed = 0u; elapsed < DOS_PROMPT_TIMEOUT_MILLISECONDS; elapsed += 10u) {
         if (has_dos_prompt(session)) {
@@ -61,7 +61,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         }
         Sleep(10u);
     }
-    if (integration_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK)
+    if (nxvm_product_test_setup_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK)
         goto fail;
     if (!prompt_seen) prompt_seen = has_dos_prompt(session);
     if (!prompt_seen) {
@@ -69,13 +69,13 @@ lib_i32 main(lib_i32 argc, char **argv)
         fprintf(stderr, "%s", "NXVM:DOS-PROMPT:TIMEOUT\n");
         goto fail;
     }
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     puts(turbo ? "NXVM:DOS-PROMPT-TURBO:OK" : "NXVM:DOS-PROMPT:OK");
     return 0;
 
 fail:
     if (session != LIB_NULL) dump_first_fault(test_nxvm_session_observe(session).core);
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return 1;
 }
 static lib_i32 has_dos_prompt(const nxvm_machine *session)

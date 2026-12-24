@@ -64,7 +64,7 @@ static lib_i32 vm_dos_fdisk_fdisk_submit(const nxvm_machine *session, const lib_
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     const lib_u8 enter[] = {0x5au};
     const lib_u8 four_make[] = {0x25u};
     const lib_u8 four_break[] = {0xf0u, 0x25u};
@@ -74,7 +74,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     nxvm_machine *session = LIB_NULL;
     lib_i32 passed = 0;
 
-    if (argc != 3 || integration_ini_session_open(argv[1], argv[2],
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
     if ((thread = CreateThread(LIB_NULL, 0u,
@@ -104,7 +104,7 @@ done:
         WaitForSingleObject(thread, 2000u);
         CloseHandle(thread);
     }
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     if (!passed) return 1;
     printf("NXVM:FDISK:OPTION4:EXTERNAL:OK\n");
     return 0;

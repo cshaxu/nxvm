@@ -161,7 +161,7 @@ static void vm_windows31_setup_print_frame(const nxvm_machine *session)
     }
 }
 
-static void vm_windows31_setup_report_fault(integration_ini_session *ini_session, const char *stage)
+static void vm_windows31_setup_report_fault(nxvm_product_test_setup_ini_session *ini_session, const char *stage)
 {
     nxvm_machine *session = ini_session->session;
     x86_core_cpu_diagnostic diagnostic = {0};
@@ -172,7 +172,7 @@ static void vm_windows31_setup_report_fault(integration_ini_session *ini_session
     if (session == LIB_NULL) return;
     was_running = test_nxvm_session_running(session);
     if (emulator_machine_state_get(ini_session->emulator_machine) == EMULATOR_MACHINE_RUNNING &&
-        integration_ini_session_pause(ini_session, 5000u) != LIB_STATUS_OK) return;
+        nxvm_product_test_setup_ini_session_pause(ini_session, 5000u) != LIB_STATUS_OK) return;
     if (emulator_machine_shutdown(ini_session->emulator_machine) != LIB_STATUS_OK) return;
     const test_nxvm_session_view view = test_nxvm_session_observe(session);
     (void)x86_core_machine_get_cpu_diagnostic(view.core, &diagnostic);
@@ -222,7 +222,7 @@ static void vm_windows31_setup_report_fault(integration_ini_session *ini_session
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session = {0};
+    nxvm_product_test_setup_ini_session ini_session = {0};
     nxvm_machine *session = LIB_NULL;
     const char *stage = "create";
     lib_i32 observed_setup_inf = 0;
@@ -231,11 +231,11 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_i32 date_prompt = 0;
     DWORD elapsed;
 
-    if ((argc != 3 && argc != 4) || integration_ini_session_open(argv[1], argv[2],
+    if ((argc != 3 && argc != 4) || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
     if (session == LIB_NULL) goto fail;
-    if (integration_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
+    if (nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
     stage = "boot";
     for (elapsed = 0u; elapsed < VM_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS; elapsed += 10u) {
         date_prompt = vm_windows31_setup_has_text(session, "Enter new date");
@@ -303,7 +303,7 @@ lib_i32 main(lib_i32 argc, char **argv)
 
 done:
     if (session != LIB_NULL) test_nxvm_session_stop(session);
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return passed ? 0 : 1;
 
 fail:

@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-static lib_i32 debug_trace_one(integration_ini_session *session)
+static lib_i32 debug_trace_one(nxvm_product_test_setup_ini_session *session)
 {
     emulator_machine_debug_lease lease;
     x86_debug_request request = {
@@ -20,7 +20,7 @@ static lib_i32 debug_trace_one(integration_ini_session *session)
         emulator_machine_debug_execute_with_lease(session->emulator_machine, &lease,
             &request, sizeof(request), &response, sizeof(response),
             &response_size) != LIB_STATUS_OK || response_size != sizeof(response) ||
-        integration_ini_session_resume_until_paused(session, 2000u) != LIB_STATUS_OK ||
+        nxvm_product_test_setup_ini_session_resume_until_paused(session, 2000u) != LIB_STATUS_OK ||
         emulator_machine_debug_acquire(session->emulator_machine, &lease) != LIB_STATUS_OK) {
         return 0;
     }
@@ -36,23 +36,23 @@ static lib_i32 debug_trace_one(integration_ini_session *session)
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
 
-    if (argc != 3 || integration_ini_session_open(argv[1], argv[2],
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
-    if (integration_ini_session_start(&ini_session) != LIB_STATUS_OK ||
-        integration_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK ||
-        integration_ini_session_reset(&ini_session, 2000u) != LIB_STATUS_OK ||
+    if (nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK ||
+        nxvm_product_test_setup_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK ||
+        nxvm_product_test_setup_ini_session_reset(&ini_session, 2000u) != LIB_STATUS_OK ||
         !debug_trace_one(&ini_session) ||
-        integration_ini_session_resume(&ini_session, 2000u) != LIB_STATUS_OK ||
-        integration_ini_session_wait_for_state(&ini_session,
+        nxvm_product_test_setup_ini_session_resume(&ini_session, 2000u) != LIB_STATUS_OK ||
+        nxvm_product_test_setup_ini_session_wait_for_state(&ini_session,
             EMULATOR_MACHINE_RUNNING, 2000u) == 0 ||
-        integration_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK) goto fail;
-    integration_ini_session_close(&ini_session);
+        nxvm_product_test_setup_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK) goto fail;
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     puts("NXVM:UNIFIED-DEBUG-BACKEND:OK");
     return 0;
 
 fail:
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return 1;
 }

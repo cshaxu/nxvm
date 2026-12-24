@@ -11,9 +11,9 @@
 lib_i32 main(void)
 {
     mypc110_product_context context = {0};
-    nxvm_product_machine_binding binding = vm_app_machine;
+    nxvm_product_composition_machine_binding binding = vm_app_machine;
     mypc110_product_cards_initialize(&context.cards);
     binding.context = &context;
-    return nxvm_product_run(MYPC110_PRODUCT_NAME, APP_PRODUCT_INI_NAME,
+    return nxvm_product_composition_run(MYPC110_PRODUCT_NAME, APP_PRODUCT_INI_NAME,
         __DATE__ " " __TIME__, &binding);
 }

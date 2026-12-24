@@ -177,7 +177,7 @@ static lib_i32 vm_ata253_zero_image(lib_u8 *image, DWORD image_size);
 static lib_i32 vm_ata253_install(lib_u8 *image, DWORD image_size);
 
 static lib_status vm_ata253_install_on_overlay(
-    integration_ini_session *ini_session, void *opaque)
+    nxvm_product_test_setup_ini_session *ini_session, void *opaque)
 {
     lib_u8 *fdd_image = LIB_NULL;
     lib_u8 *hdd_image = LIB_NULL;
@@ -186,19 +186,19 @@ static lib_status vm_ata253_install_on_overlay(
     lib_i32 ok;
 
     (void)opaque;
-    if (ini_session == LIB_NULL || integration_ini_session_overlay_read(ini_session,
+    if (ini_session == LIB_NULL || nxvm_product_test_setup_ini_session_overlay_read(ini_session,
             NXVM_MACHINE_MEDIA_FDD_ID, (void **)&fdd_image, &fdd_size) != LIB_STATUS_OK ||
-        integration_ini_session_overlay_read(ini_session, NXVM_MACHINE_MEDIA_HDD_ID,
+        nxvm_product_test_setup_ini_session_overlay_read(ini_session, NXVM_MACHINE_MEDIA_HDD_ID,
             (void **)&hdd_image, &hdd_size) != LIB_STATUS_OK || fdd_size > MAXDWORD ||
         hdd_size > MAXDWORD || !vm_ata253_install(fdd_image, (DWORD)fdd_size) ||
-        integration_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
+        nxvm_product_test_setup_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
             fdd_image, fdd_size) != LIB_STATUS_OK) {
         lib_release(fdd_image);
         lib_release(hdd_image);
         return LIB_STATUS_INTERNAL_ERROR;
     }
     ok = vm_ata253_zero_image(hdd_image, (DWORD)hdd_size) &&
-        integration_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_HDD_ID,
+        nxvm_product_test_setup_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_HDD_ID,
             hdd_image, hdd_size) == LIB_STATUS_OK;
     lib_release(fdd_image);
     lib_release(hdd_image);
@@ -322,12 +322,12 @@ lib_i32 main(lib_i32 argc, char **argv)
 {
     static const lib_u8 command[] = { 0x1cu, 0x2cu, 0x1cu, 0x1eu, 0x2eu,
         0x26u, 0x5au };
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine *session = LIB_NULL;
     lib_size index;
     lib_i32 passed = 0;
 
-    if (argc != 3 || integration_ini_session_open_with_overlay_transform(argv[1], argv[2],
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(argv[1], argv[2],
             vm_ata253_install_on_overlay, LIB_NULL, &ini_session) != LIB_STATUS_OK) {
         return 77;
     }
@@ -341,7 +341,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     passed = vm_ata253_run_until(session, VM_ATA253_RUN_BUDGET, 'O');
 
 done:
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     if (!passed) return 1;
     printf("NXVM:ATA-NIEN:DOS:OK\n");
     printf("NXVM:ATA-PIO:DOS:OK\n");

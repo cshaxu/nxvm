@@ -29,7 +29,7 @@ static lib_i32 vm_no_media_snapshot_has_text(
     return 0;
 }
 
-static lib_status vm_no_media_fixture(integration_ini_session *ini_session,
+static lib_status vm_no_media_fixture(nxvm_product_test_setup_ini_session *ini_session,
     void *opaque)
 {
     (void)opaque;
@@ -38,7 +38,7 @@ static lib_status vm_no_media_fixture(integration_ini_session *ini_session,
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine *session;
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
@@ -54,7 +54,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_i32 failed = 1;
     lib_u32 eax;
 
-    if (argc != 3 || integration_ini_session_open_with_overlay_transform(
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(
             argv[1], argv[2], vm_no_media_fixture, LIB_NULL,
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
@@ -105,6 +105,6 @@ lib_i32 main(lib_i32 argc, char **argv)
     printf("\n");
 
 fail:
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return failed;
 }

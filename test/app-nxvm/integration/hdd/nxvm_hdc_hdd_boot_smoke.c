@@ -59,7 +59,7 @@ static lib_i32 vm_hdc_hdd_boot_matches_partition_vbr(const nxvm_machine *session
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     const x86_core_machine_run_budget budget = {
         VM_HDC_HDD_BOOT_QUANTUM, 0u
     };
@@ -70,7 +70,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_u32 executed = 0u;
     lib_i32 loaded = 0;
 
-    if (argc != 3 || integration_ini_session_open(argv[1], argv[2],
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
     if (!test_nxvm_session_disk_info(session).present) goto fail;
@@ -135,10 +135,10 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
     printf("NXVM:HDD-ONLY-BOOT:OK command=20 reads=%u instructions=%u\n",
         test_board_hdc_observe(view.board).command_count, executed);
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return 0;
 
 fail:
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return 1;
 }

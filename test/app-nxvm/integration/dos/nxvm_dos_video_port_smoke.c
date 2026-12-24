@@ -28,7 +28,7 @@ static lib_i32 vm_dos_video_has_prompt(const x86_video_snapshot *snapshot)
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine *session;
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result = {0};
@@ -43,7 +43,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_i32 prompt_seen = 0;
     lib_i32 failed = 0;
 
-    if (argc != 3 || integration_ini_session_open(argv[1], argv[2],
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
     if (!test_nxvm_session_active(session)) goto fail;
@@ -100,13 +100,13 @@ lib_i32 main(lib_i32 argc, char **argv)
         if (functions[instruction]) printf("%02X", (lib_u32)instruction);
     }
     printf("\n");
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return 0;
 
 fail:
     fprintf(stderr,
         "NXVM:VIDEO:DOS:FAIL INT10=%u F2=%u PROMPT=%d STOP=%d\n",
         int10_count, f2_count, prompt_seen, (lib_i32)result.reason);
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return 1;
 }

@@ -229,7 +229,7 @@ static lib_i32 vm_mouse_dos_install_program(lib_u8 *image, DWORD image_size,
 }
 
 static lib_status vm_mouse_dos_install_on_overlay(
-    integration_ini_session *ini_session, void *opaque)
+    nxvm_product_test_setup_ini_session *ini_session, void *opaque)
 {
     lib_u8 *image = LIB_NULL;
     lib_size image_size = 0u;
@@ -237,12 +237,12 @@ static lib_status vm_mouse_dos_install_on_overlay(
     lib_i32 installed;
 
     if (ini_session == LIB_NULL || bytes_offset == LIB_NULL ||
-        integration_ini_session_overlay_read(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
+        nxvm_product_test_setup_ini_session_overlay_read(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
             (void **)&image, &image_size) != LIB_STATUS_OK || image_size > MAXDWORD) {
         return LIB_STATUS_INTERNAL_ERROR;
     }
     installed = vm_mouse_dos_install_program(image, (DWORD)image_size, bytes_offset) &&
-        integration_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
+        nxvm_product_test_setup_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
             image, image_size) == LIB_STATUS_OK;
     lib_release(image);
     return installed ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
@@ -322,7 +322,7 @@ lib_i32 main(lib_i32 argc, char **argv)
 {
     static const lib_u8 command[] = { 0x3au, 0x44u, 0x3cu, 0x1bu, 0x24u,
         0x1eu, 0x25u, 0x16u, 0x5au };
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine *session;
     x86_core_machine_observation observation;
     x86_video_snapshot snapshot;
@@ -338,7 +338,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_i32 stage = 0;
 
     stage = 1;
-    if (argc != 3 || integration_ini_session_open_with_overlay_transform(argv[1], argv[2],
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(argv[1], argv[2],
             vm_mouse_dos_install_on_overlay, &bytes_offset, &ini_session) !=
         LIB_STATUS_OK) return 77;
     stage = 2;
@@ -383,7 +383,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
 
 done:
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     if (!passed) {
         fprintf(stderr, "NXVM:MOUSE-DRIVER:DOS:FAIL:STAGE=%d\n", stage);
         return 1;

@@ -9,7 +9,7 @@
 
 #define VM_CGA254_BOOT_BUDGET 500000u
 
-static lib_status vm_cga254_boot_fixture(integration_ini_session *session,
+static lib_status vm_cga254_boot_fixture(nxvm_product_test_setup_ini_session *session,
     void *opaque)
 {
     static const lib_u8 boot_code[] = {
@@ -25,14 +25,14 @@ static lib_status vm_cga254_boot_fixture(integration_ini_session *session,
     lib_status status;
 
     (void)opaque;
-    status = integration_ini_session_overlay_read(session, NXVM_MACHINE_MEDIA_FDD_ID,
+    status = nxvm_product_test_setup_ini_session_overlay_read(session, NXVM_MACHINE_MEDIA_FDD_ID,
         (void **)&image, &image_size);
     if (status == LIB_STATUS_OK && image_size >= 512u) {
         lib_memory_set(image, 0, 512u);
         lib_memory_copy(image, boot_code, sizeof(boot_code));
         image[510u] = 0x55u;
         image[511u] = 0xaau;
-        status = integration_ini_session_overlay_write(session,
+        status = nxvm_product_test_setup_ini_session_overlay_write(session,
             NXVM_MACHINE_MEDIA_FDD_ID, image, image_size);
     } else if (status == LIB_STATUS_OK) {
         status = LIB_STATUS_INVALID_ARGUMENT;
@@ -43,7 +43,7 @@ static lib_status vm_cga254_boot_fixture(integration_ini_session *session,
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     const x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
     x86_video_snapshot snapshot;
@@ -53,7 +53,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_i32 saw_cga = 0;
     lib_i32 saw_text = 0;
 
-    if (argc != 3 || integration_ini_session_open_with_overlay_transform(
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(
             argv[1], argv[2], vm_cga254_boot_fixture, LIB_NULL,
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
@@ -90,7 +90,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
 
 done:
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     if (!saw_cga || !saw_text) return 1;
     printf("NXVM:CGA-640:SYSTEM:OK\n");
     return 0;

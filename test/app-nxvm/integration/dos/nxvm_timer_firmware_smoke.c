@@ -10,7 +10,7 @@
 #define VM_TIMER_BDA_ROLLOVER 0x0470u
 #define VM_TIMER_DAILY_LIMIT 0x001800b0u
 
-static lib_i32 vm_timer_debug_execute(integration_ini_session *session,
+static lib_i32 vm_timer_debug_execute(nxvm_product_test_setup_ini_session *session,
     const x86_debug_request *request, x86_debug_response *out_response)
 {
     emulator_machine_debug_lease lease;
@@ -25,7 +25,7 @@ static lib_i32 vm_timer_debug_execute(integration_ini_session *session,
     return 1;
 }
 
-static lib_i32 vm_timer_debug_break_real(integration_ini_session *session,
+static lib_i32 vm_timer_debug_break_real(nxvm_product_test_setup_ini_session *session,
     lib_u32 linear)
 {
     x86_debug_request request = {
@@ -36,13 +36,13 @@ static lib_i32 vm_timer_debug_break_real(integration_ini_session *session,
     x86_debug_response response;
 
     if (!vm_timer_debug_execute(session, &request, &response) ||
-        integration_ini_session_resume_until_paused(session, 2000u) != LIB_STATUS_OK)
+        nxvm_product_test_setup_ini_session_resume_until_paused(session, 2000u) != LIB_STATUS_OK)
         return 0;
     request = (x86_debug_request) { .operation = X86_DEBUG_GET_EXECUTION_RESULT };
     return vm_timer_debug_execute(session, &request, &response) && response.enabled;
 }
 
-static lib_i32 vm_timer_debug_write_real(integration_ini_session *session,
+static lib_i32 vm_timer_debug_write_real(nxvm_product_test_setup_ini_session *session,
     lib_u16 segment, lib_u16 offset, const lib_u8 *data,
     lib_u8 bytes)
 {
@@ -57,7 +57,7 @@ static lib_i32 vm_timer_debug_write_real(integration_ini_session *session,
     return vm_timer_debug_execute(session, &request, &response);
 }
 
-static lib_i32 vm_timer_debug_write_register(integration_ini_session *session,
+static lib_i32 vm_timer_debug_write_register(nxvm_product_test_setup_ini_session *session,
     x86_debug_register register_id, lib_u32 value)
 {
     x86_debug_request request = {
@@ -69,7 +69,7 @@ static lib_i32 vm_timer_debug_write_register(integration_ini_session *session,
     return vm_timer_debug_execute(session, &request, &response);
 }
 
-static lib_i32 vm_timer_debug_read_register(integration_ini_session *session,
+static lib_i32 vm_timer_debug_read_register(nxvm_product_test_setup_ini_session *session,
     x86_debug_register register_id, lib_u32 *out_value)
 {
     x86_debug_request request = {
@@ -85,7 +85,7 @@ static lib_i32 vm_timer_debug_read_register(integration_ini_session *session,
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     DWORD elapsed;
     lib_u32 bda_ticks = 0u;
     lib_u32 int1a_ticks;
@@ -102,16 +102,16 @@ lib_i32 main(lib_i32 argc, char **argv)
 
     stage = 1;
     if (argc != 3) goto fail;
-    if (integration_ini_session_open(argv[1], argv[2], &ini_session) != LIB_STATUS_OK) {
+    if (nxvm_product_test_setup_ini_session_open(argv[1], argv[2], &ini_session) != LIB_STATUS_OK) {
         return 77;
     }
     stage = 2;
-    if (integration_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
+    if (nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
     stage = 3;
     /* Host time is only a bounded startup watchdog; guest time remains core-owned. */
     for (elapsed = 0u; elapsed < 1000u; elapsed += 10u) Sleep(10u);
     stage = 4;
-    if (integration_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK) goto fail;
+    if (nxvm_product_test_setup_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK) goto fail;
     {
         x86_debug_request request = {
             .operation = X86_DEBUG_READ_REAL, .offset = VM_TIMER_BDA_TICKS,
@@ -161,12 +161,12 @@ lib_i32 main(lib_i32 argc, char **argv)
     int1a_ticks = (int1a_ticks << 16) | (register_value & 0xffffu);
     if (!vm_timer_debug_read_register(&ini_session, X86_DEBUG_EAX, &register_value) ||
         int1a_ticks != 0u || (register_value & 0xffu) != 1u) goto fail;
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     printf("NXVM:IRQ0-BDA-INT1A-ROLLOVER:DOS:OK\n");
     return 0;
 
 fail:
     fprintf(stderr, "NXVM:TIMER:FAIL:%d:%u\n", stage, bda_ticks);
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return 1;
 }

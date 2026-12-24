@@ -64,7 +64,7 @@ static void vm_dos_mem_fault_print(const x86_core_cpu_diagnostic *diagnostic)
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine *session = LIB_NULL;
     DWORD elapsed;
     DWORD result;
@@ -76,12 +76,12 @@ lib_i32 main(lib_i32 argc, char **argv)
 
     if (argc != 3) goto fail;
     stage = "session creation";
-    if (integration_ini_session_open(argv[1], argv[2], &ini_session) != LIB_STATUS_OK) {
+    if (nxvm_product_test_setup_ini_session_open(argv[1], argv[2], &ini_session) != LIB_STATUS_OK) {
         return 77;
     }
     session = ini_session.session;
     stage = "machine start";
-    if (integration_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
+    if (nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
     stage = "DOS prompt";
     for (elapsed = 0u; elapsed < DOS_PROMPT_TIMEOUT_MILLISECONDS; elapsed += 10u) {
         if (vm_dos_mem_fault_has_prompt(session)) break;
@@ -113,7 +113,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         printf("NXVM:DOS-MEM-NEXT:RUNNING\n");
     }
     test_nxvm_session_stop(session);
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     printf("NXVM:DOS-MEM-FNINIT-PASSED:OK\n");
     return 0;
 
@@ -125,6 +125,6 @@ fail:
         vm_dos_mem_fault_print(&diagnostic);
     }
     if (session != LIB_NULL) test_nxvm_session_stop(session);
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return 1;
 }

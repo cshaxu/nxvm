@@ -7,17 +7,17 @@
 
 static lib_i32 verify(const char *directory, const char *file_name)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine_reset_vector vector;
     nxvm_machine *session;
 
-    if (integration_ini_session_open(directory, file_name, &ini_session) != LIB_STATUS_OK) {
+    if (nxvm_product_test_setup_ini_session_open(directory, file_name, &ini_session) != LIB_STATUS_OK) {
         return -1;
     }
     session = ini_session.session;
     if (
         test_nxvm_session_running(session)) {
-        integration_ini_session_close(&ini_session);
+        nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;
     }
     (void)test_nxvm_session_reset(session);
@@ -25,10 +25,10 @@ static lib_i32 verify(const char *directory, const char *file_name)
         test_nxvm_session_eject_disk(session) ||
         nxvm_machine_get_reset_vector(session, &vector) != LIB_STATUS_OK ||
         vector.cs != 0xf000u || vector.ip != 0xfff0u) {
-        integration_ini_session_close(&ini_session);
+        nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;
     }
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return 0;
 }
 

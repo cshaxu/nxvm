@@ -8,7 +8,7 @@
 #include "test/nxvm-product/setup/session_ini_interface.h"
 #include "test/nxvm-machine/runtime/support/nxvm_presentation_capture_interface.h"
 
-static lib_bool wait_for_prompt(integration_ini_session *session, lib_bool echo)
+static lib_bool wait_for_prompt(nxvm_product_test_setup_ini_session *session, lib_bool echo)
 {
     nxvm_test_dos_text frame;
     for (lib_u32 elapsed = 0u; elapsed < 10000u; elapsed += 10u) {
@@ -26,21 +26,21 @@ static lib_bool wait_for_prompt(integration_ini_session *session, lib_bool echo)
     return LIB_FALSE;
 }
 
-static lib_bool rejects(const nxvm_product_request *request,
-    const nxvm_product_execution *execution)
+static lib_bool rejects(const nxvm_product_composition_request *request,
+    const nxvm_product_composition_execution *execution)
 {
-    nxvm_product_machine_binding binding = vm_app_machine;
-    nxvm_product_machine candidate;
+    nxvm_product_composition_machine_binding binding = vm_app_machine;
+    nxvm_product_composition_machine candidate;
     binding.execution = execution;
-    lib_status status = nxvm_product_compose_machine(&binding, request, &candidate);
+    lib_status status = nxvm_product_composition_compose_machine(&binding, request, &candidate);
     if (status == LIB_STATUS_OK)
         candidate.composition.destroy(candidate.composition.machine);
     return status == LIB_STATUS_UNSUPPORTED && candidate.composition.machine == LIB_NULL;
 }
 
-static lib_bool verify_execution(integration_ini_session *session)
+static lib_bool verify_execution(nxvm_product_test_setup_ini_session *session)
 {
-    const nxvm_product_execution service = {
+    const nxvm_product_composition_execution service = {
         .machine_name = "default-pc-at", .cpu = X86_CORE_CPU_PROFILE_80386,
         .fpu = X86_FPU_PROFILE_NONE, .service_rate = 8000000u,
         .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE
@@ -70,15 +70,15 @@ static lib_bool verify_execution(integration_ini_session *session)
 
 int main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
 
-    if (argc != 3 || integration_ini_session_open(argv[1], argv[2],
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
     if (!verify_execution(&ini_session) ||
-        integration_ini_session_start(&ini_session) != LIB_STATUS_OK ||
-        integration_ini_session_wait_for_state(&ini_session,
+        nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK ||
+        nxvm_product_test_setup_ini_session_wait_for_state(&ini_session,
             EMULATOR_MACHINE_RUNNING, 2000u) == 0 || !wait_for_prompt(&ini_session, LIB_FALSE)) {
-        integration_ini_session_close(&ini_session);
+        nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;
     }
     kvm_types_input_event key = {.type = KVM_TYPES_EVENT_KEY};
@@ -87,18 +87,18 @@ int main(lib_i32 argc, char **argv)
     key.data.key.pressed = LIB_TRUE;
     if (emulator_machine_enqueue_input(ini_session.emulator_machine, &key) != LIB_STATUS_OK ||
         !wait_for_prompt(&ini_session, LIB_TRUE)) {
-        integration_ini_session_close(&ini_session);
+        nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;
     }
     key.data.key.pressed = LIB_FALSE;
     if (emulator_machine_enqueue_input(ini_session.emulator_machine, &key) != LIB_STATUS_OK) {
-        integration_ini_session_close(&ini_session);
+        nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;
     }
     puts("NXVM:DOS:A-PROMPT:ECHO:OK");
-    if (integration_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK ||
-        integration_ini_session_reset(&ini_session, 2000u) != LIB_STATUS_OK) {
-        integration_ini_session_close(&ini_session);
+    if (nxvm_product_test_setup_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK ||
+        nxvm_product_test_setup_ini_session_reset(&ini_session, 2000u) != LIB_STATUS_OK) {
+        nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;
     }
     {
@@ -106,25 +106,25 @@ int main(lib_i32 argc, char **argv)
         lib_status s = test_nxvm_machine_capture_presentation(ini_session.session, &frame);
         if (s == LIB_STATUS_OK && frame.kind == NXVM_TEST_GUEST_DISPLAY_KIND_TEXT &&
             frame.columns == 1u && frame.rows == 1u && frame.text_cell_height == 1u) {
-            integration_ini_session_close(&ini_session);
+            nxvm_product_test_setup_ini_session_close(&ini_session);
             return 1;
         }
     }
-    if (integration_ini_session_resume(&ini_session, 2000u) != LIB_STATUS_OK ||
-        integration_ini_session_wait_for_state(&ini_session,
+    if (nxvm_product_test_setup_ini_session_resume(&ini_session, 2000u) != LIB_STATUS_OK ||
+        nxvm_product_test_setup_ini_session_wait_for_state(&ini_session,
             EMULATOR_MACHINE_RUNNING, 2000u) == 0 || !wait_for_prompt(&ini_session, LIB_FALSE)) {
-        integration_ini_session_close(&ini_session);
+        nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;
     }
     if (!emulator_machine_stop(ini_session.emulator_machine) ||
-        integration_ini_session_wait_for_state(&ini_session,
+        nxvm_product_test_setup_ini_session_wait_for_state(&ini_session,
             EMULATOR_MACHINE_STOPPED, 2000u) == 0 ||
-        integration_ini_session_start(&ini_session) != LIB_STATUS_OK ||
+        nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK ||
         !wait_for_prompt(&ini_session, LIB_FALSE)) {
-        integration_ini_session_close(&ini_session);
+        nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;
     }
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     puts("NXVM:CONTEXT-LIFECYCLE:OK");
     return 0;
 }

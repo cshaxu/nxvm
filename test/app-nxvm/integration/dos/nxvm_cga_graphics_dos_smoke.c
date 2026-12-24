@@ -99,7 +99,7 @@ static lib_i32 vm_cga_dos_install_program(lib_u8 *image, DWORD image_size)
     return 1;
 }
 
-static lib_status vm_cga_dos_install_on_overlay(integration_ini_session *session,
+static lib_status vm_cga_dos_install_on_overlay(nxvm_product_test_setup_ini_session *session,
     void *opaque)
 {
     lib_u8 *image = LIB_NULL;
@@ -107,12 +107,12 @@ static lib_status vm_cga_dos_install_on_overlay(integration_ini_session *session
     lib_i32 installed;
 
     (void)opaque;
-    if (integration_ini_session_overlay_read(session, NXVM_MACHINE_MEDIA_FDD_ID,
+    if (nxvm_product_test_setup_ini_session_overlay_read(session, NXVM_MACHINE_MEDIA_FDD_ID,
             (void **)&image, &image_size) != LIB_STATUS_OK || image_size > MAXDWORD) {
         return LIB_STATUS_INTERNAL_ERROR;
     }
     installed = vm_cga_dos_install_program(image, (DWORD)image_size) &&
-        integration_ini_session_overlay_write(session, NXVM_MACHINE_MEDIA_FDD_ID,
+        nxvm_product_test_setup_ini_session_overlay_write(session, NXVM_MACHINE_MEDIA_FDD_ID,
             image, image_size) == LIB_STATUS_OK;
     lib_release(image);
     return installed ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
@@ -183,12 +183,12 @@ lib_i32 main(lib_i32 argc, char **argv)
 {
     static const lib_u8 command[] = { 0x21u, 0x34u, 0x1cu, 0x2cu, 0x1eu,
         0x1eu, 0x3eu, 0x5au };
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine *session;
     lib_size index;
     lib_i32 passed = 0;
 
-    if (argc != 3 || integration_ini_session_open_with_overlay_transform(argv[1], argv[2],
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(argv[1], argv[2],
             vm_cga_dos_install_on_overlay, LIB_NULL, &ini_session) != LIB_STATUS_OK) {
         return 77;
     }
@@ -202,7 +202,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     passed = vm_cga_dos_run_until(session, VM_CGA_DOS_RUN_BUDGET, 1);
 
 done:
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     if (!passed) return 1;
     printf("NXVM:CGA:DOS:OK\n");
     return 0;

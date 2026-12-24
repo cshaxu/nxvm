@@ -331,10 +331,10 @@ int main(void)
         "[presentation]\n"
         "console_control=0\n"
         "[media]\nfixed_disk0=pc110-dstn-direct.img|direct\n";
-    nxvm_product_request request = {0};
-    nxvm_product_machine machine = {0};
-    nxvm_product_information information = {0};
-    nxvm_product_machine_binding binding = vm_app_machine;
+    nxvm_product_composition_request request = {0};
+    nxvm_product_composition_machine machine = {0};
+    nxvm_product_composition_information information = {0};
+    nxvm_product_composition_machine_binding binding = vm_app_machine;
     mypc110_product_context *product = test_product_initialize();
     static const lib_u8 zeroes[4096u];
     lib_storage_file_writer *writer = LIB_NULL;
@@ -354,10 +354,10 @@ int main(void)
      * Product integration tests exercise the actual file-backed binding. */
     binding.prepare = mypc110_machine_construction_create;
     binding.save_configuration = LIB_NULL;
-    if (nxvm_product_ini_parse((const lib_u8 *)".",
+    if (nxvm_product_composition_ini_parse((const lib_u8 *)".",
             (const lib_u8 *)"mypc110.ini", document, &request) != LIB_STATUS_OK ||
         request.memory_bytes != 20u * 1024u * 1024u ||
-        nxvm_product_compose_machine(&binding, &request, &machine) !=
+        nxvm_product_composition_compose_machine(&binding, &request, &machine) !=
             LIB_STATUS_OK) {
         return 1;
     }

@@ -5,7 +5,7 @@
 
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-static lib_i32 debug_trace_one(integration_ini_session *session)
+static lib_i32 debug_trace_one(nxvm_product_test_setup_ini_session *session)
 {
     emulator_machine_debug_lease lease;
     x86_debug_request request = {
@@ -22,7 +22,7 @@ static lib_i32 debug_trace_one(integration_ini_session *session)
         emulator_machine_debug_execute_with_lease(session->emulator_machine, &lease,
             &request, sizeof(request), &response, sizeof(response),
             &response_size) != LIB_STATUS_OK || response_size != sizeof(response) ||
-        integration_ini_session_resume_until_paused(session, 2000u) != LIB_STATUS_OK ||
+        nxvm_product_test_setup_ini_session_resume_until_paused(session, 2000u) != LIB_STATUS_OK ||
         emulator_machine_debug_acquire(session->emulator_machine, &lease) != LIB_STATUS_OK) {
         printf("trace-one setup failed: response-size=%u state=%u\n",
             (unsigned)response_size, session == LIB_NULL ||
@@ -48,31 +48,31 @@ static lib_i32 debug_trace_one(integration_ini_session *session)
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     const char *stage = "start";
     lib_status status;
-    if (argc != 3 || integration_ini_session_open(argv[1], argv[2],
+    if (argc != 3 || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
-    status = integration_ini_session_start(&ini_session);
+    status = nxvm_product_test_setup_ini_session_start(&ini_session);
     if (status != LIB_STATUS_OK) goto fail;
     stage = "pause";
-    status = integration_ini_session_pause(&ini_session, 2000u);
+    status = nxvm_product_test_setup_ini_session_pause(&ini_session, 2000u);
     if (status != LIB_STATUS_OK) goto fail;
     stage = "reset";
-    status = integration_ini_session_reset(&ini_session, 2000u);
+    status = nxvm_product_test_setup_ini_session_reset(&ini_session, 2000u);
     if (status != LIB_STATUS_OK) goto fail;
     stage = "trace-one";
     if (!debug_trace_one(&ini_session)) goto fail;
     stage = "resume";
-    status = integration_ini_session_resume(&ini_session, 2000u);
+    status = nxvm_product_test_setup_ini_session_resume(&ini_session, 2000u);
     if (status != LIB_STATUS_OK) goto fail;
     stage = "wait-running";
-    if (!integration_ini_session_wait_for_state(&ini_session,
+    if (!nxvm_product_test_setup_ini_session_wait_for_state(&ini_session,
             EMULATOR_MACHINE_RUNNING, 2000u)) goto fail;
     stage = "pause-after-resume";
-    status = integration_ini_session_pause(&ini_session, 2000u);
+    status = nxvm_product_test_setup_ini_session_pause(&ini_session, 2000u);
     if (status != LIB_STATUS_OK) goto fail;
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     puts("NXVM:PAUSE-BOUNDARY:OK");
     return 0;
 
@@ -80,6 +80,6 @@ fail:
     printf("pause-boundary failed: stage=%s status=%u state=%u\n", stage,
         (unsigned)status, ini_session.emulator_machine == LIB_NULL ? 0u :
         (unsigned)emulator_machine_state_get(ini_session.emulator_machine));
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return 1;
 }

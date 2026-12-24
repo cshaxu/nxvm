@@ -185,7 +185,7 @@ static void vm_dos_keyboard_report_failure(const nxvm_machine *session,
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine *session = LIB_NULL;
     DWORD elapsed;
     const lib_u8 scan_codes[] = { 0x12u, 0x20u, 0x17u, 0x14u, 0x1cu };
@@ -196,10 +196,10 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_i32 display_ok = 0;
     const char *stage = "start";
 
-    if ((argc != 3 && argc != 4) || integration_ini_session_open(argv[1], argv[2],
+    if ((argc != 3 && argc != 4) || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
-    if (integration_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
+    if (nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
     stage = "prompt";
     for (elapsed = 0u; elapsed < prompt_timeout; elapsed += 10u) {
         if (vm_dos_keyboard_has_prompt(session) ||
@@ -209,7 +209,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (elapsed == prompt_timeout) {
         x86_core_cpu_state state;
 
-        if (integration_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK &&
+        if (nxvm_product_test_setup_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK &&
             x86_core_machine_debug_read_cpu(test_nxvm_session_observe(session).core, &state) ==
                 LIB_STATUS_OK) {
             printf("prompt pause: %04x:%08x flags=%08x\n", state.cs,
@@ -234,7 +234,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         if (elapsed == prompt_timeout) {
             x86_core_cpu_state state;
 
-            if (integration_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK &&
+            if (nxvm_product_test_setup_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK &&
                 x86_core_machine_debug_read_cpu(test_nxvm_session_observe(session).core, &state) ==
                     LIB_STATUS_OK) {
                 printf("date input pause: %04x:%08x flags=%08x\n", state.cs,
@@ -261,7 +261,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         nxvm_machine_information outcome;
         x86_core_cpu_state state;
 
-        if (integration_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK &&
+        if (nxvm_product_test_setup_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK &&
             x86_core_machine_debug_read_cpu(test_nxvm_session_observe(session).core, &state) ==
                 LIB_STATUS_OK) {
             printf("edit pause: %04x:%08x flags=%08x\n", state.cs,
@@ -282,14 +282,14 @@ lib_i32 main(lib_i32 argc, char **argv)
         }
     }
     if (elapsed != edit_timeout) {
-        if (integration_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK) {
+        if (nxvm_product_test_setup_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK) {
             display_ok = vm_dos_keyboard_verify_text_frame(session);
         } else {
             printf("edit display: pause unavailable\n");
         }
     }
     test_nxvm_session_stop(session);
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     if (elapsed == edit_timeout || !display_ok) return 1;
     printf("NXVM:EDIT:DOS:OK\n");
     return 0;
@@ -300,6 +300,6 @@ fail:
         ini_session.emulator_machine == LIB_NULL ? 0u :
         (unsigned)emulator_machine_state_get(ini_session.emulator_machine));
     if (session != LIB_NULL) test_nxvm_session_stop(session);
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return 1;
 }

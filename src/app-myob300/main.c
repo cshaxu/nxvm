@@ -15,7 +15,7 @@ static lib_status myob300_product_load_cmos(nxvm_machine_construction *out)
     lib_storage_file_writer *file = LIB_NULL;
     void *image = LIB_NULL;
     lib_size bytes = 0u;
-    lib_status status = nxvm_product_ini_executable_path(MYOB300_CMOS_FILE,
+    lib_status status = nxvm_product_composition_ini_executable_path(MYOB300_CMOS_FILE,
         path, sizeof(path));
 
     /* An empty file represents a machine with no previous configuration. */
@@ -50,7 +50,7 @@ static lib_status myob300_product_save_cmos(void *context, nxvm_machine *machine
     if (status == LIB_STATUS_OK)
         status = nxvm_machine_capture_rtc(machine, image, NXVM_MACHINE_RTC_SEED_BYTES);
     if (status == LIB_STATUS_OK)
-        status = nxvm_product_ini_executable_path(MYOB300_CMOS_FILE, path, sizeof(path));
+        status = nxvm_product_composition_ini_executable_path(MYOB300_CMOS_FILE, path, sizeof(path));
     if (status == LIB_STATUS_OK)
         status = lib_storage_file_write_all((const char *)path, image, sizeof(image));
     if (status != LIB_STATUS_OK)
@@ -65,7 +65,7 @@ static lib_status myob300_product_prepare(const nxvm_machine_config *config,
     lib_status status;
 
     (void)assets;
-    status = nxvm_product_ini_executable_path(MYOB300_SYSTEM_CARD_PATH,
+    status = nxvm_product_composition_ini_executable_path(MYOB300_SYSTEM_CARD_PATH,
         path, sizeof(path));
     if (status != LIB_STATUS_OK) return status;
     status = myob300_machine_prepare(config, (const char *)path, out);
@@ -91,12 +91,12 @@ static lib_status myob300_product_prepare(const nxvm_machine_config *config,
 }
 
 static lib_status myob300_product_configure_extensions(void *context,
-    nxvm_product_machine *machine, ibmpc_product_extensions *out_extensions)
+    nxvm_product_composition_machine *machine, ibmpc_product_extensions *out_extensions)
 {
     static const ibmpc_product_hotkey power = {
         .help = {"Ctrl+Alt+O", "operate the OmniBook power switch"}
     };
-    lib_status status = nxvm_product_configure_standard_extensions(machine, out_extensions);
+    lib_status status = nxvm_product_composition_configure_standard_extensions(machine, out_extensions);
 
     (void)context;
     if (status != LIB_STATUS_OK) return status;
@@ -107,9 +107,9 @@ static lib_status myob300_product_configure_extensions(void *context,
 
 int main(void)
 {
-    const nxvm_product_machine_binding binding = {
+    const nxvm_product_composition_machine_binding binding = {
         .name = "hp-omnibook-300",
-        .execution = &nxvm_product_execution_request,
+        .execution = &nxvm_product_composition_execution_request,
         .cpu = X86_CORE_CPU_PROFILE_AM386SXLV,
         .fpu = X86_FPU_PROFILE_NONE,
         .initial_speed = NXVM_MACHINE_SPEED_TURBO,
@@ -119,6 +119,6 @@ int main(void)
         .configure_extensions = myob300_product_configure_extensions
     };
 
-    return nxvm_product_run("MyOB300", "myob300.ini",
+    return nxvm_product_composition_run("MyOB300", "myob300.ini",
         __DATE__ " " __TIME__, &binding);
 }
