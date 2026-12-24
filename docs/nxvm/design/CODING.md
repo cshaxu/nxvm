@@ -21,7 +21,8 @@ src/
                         ISA-neutral execution, control, UI and composition
   x86-debug/{xasm32,product}/
                         portable assembler/disassembler and Debug CLI
-  ibmpc-product/       shared PC interaction and process entry
+  ibmpc-product/        shared PC interaction and process entry
+  app-utils/            optional INI records and Machine snapshot files
   x86-nxvm/{chips,board-base,board-xt,board-at,machine,product}/
                         NXVM peripherals, PC boards, adapter and family product
   x86-core-soft/{cpu,fpu,machine}/
@@ -134,7 +135,7 @@ preparation; it has no second runtime-media projection or factory body.
 
 ## Source Organization
 
-Repository-only shared tests follow `test/{lib,kvm,emulator,x86-debug,ibmpc-product,x86-nxvm,x86-core-base,x86-core-soft,x86-core-whp}`. The
+Repository-only shared tests follow `test/{lib,kvm,emulator,x86-debug,ibmpc-product,app-utils,x86-nxvm,x86-core-base,x86-core-soft,x86-core-whp}`. The
 five-App NXVM-family Product component owns `test/x86-nxvm/product`; individual
 App-only tests live below their matching `test/app-*/` root.
 Shared board and family tests live in `test/x86-nxvm/board-base`,

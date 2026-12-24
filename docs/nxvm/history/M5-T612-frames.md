@@ -226,3 +226,116 @@ Selection SHA-256 2346e9676abf7ca823c3d58305b1a6565ec14586a591a8c774e2f57ed90e6b
 | assets/nxvm/nxvm_0_5_0600_x64.exe | 42c09d6ea5d92a644ee6c05d09757d0a6d7931a36945f860fbf2a2e8f99c361a |
 | assets/nxvm/nxvm_0_5_0600_x86.exe | 7c9ad58a638c00980ea5a4a9d2d5e731aa8767c38611da29be7a734ae782f165 |
 | assets/runos/runos.exe | 897de433053f4d65f65f6cc2e5ac93a7266a964076cacabab66bd34648de4283 |
+
+## S3 twelve-tree import and consolidation
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M5 T612 S3 after [S2](../history/M5-T612-frames.md). Latest numeric task closed, no active NXVM packet. |
+| Admission And Approval | Owner approved exact twelve-tree import and deduplication after RunOS T35 S23 closure. Handoff clean, remote verified. |
+| Objective | Adopt T107 shared facilities, retire duplicate receiver logic, retain stricter gates and product semantics. |
+| Non-goals | No CPU implementation changes, architecture split, guest behavior changes, Linux builds or RunOS task resumption. |
+| Reference Baseline | NXVM b2f34bbf7f and pin d96806f9. SoftPC T107 closure 2aba1cd4cf815701db61c9da64a62774350c25e5. |
+| Candidate Proposal | [S2 scope](../history/M5-T612-frames.md) and [name alignment only](../proposals/m5-public-component-boundaries.md). |
+| Files And ABI Surface | P1 admission, Shared P2 exact import, NXVM P3 pin, Shared and NXVM build and receiver updates, MyNES, MyRaidenII and runos receiver and Windows asset commits by owner. NXVM evidence last. |
+| Applicable Rules | All product guides, Current, source policies, architecture, coding, UI, contributing, NXVM queue and roadmap, shared [execution](../../rules/EXECUTION.md), architecture, coding and documentation rules. |
+| Verification | Ten Git trees, manifest coverage, unchanged CPU implementations, scoped diff, canonical Windows Large build, test, delivery and actual remote. Use current committed RunOS S23 P3. |
+| Expected Markers | 428 entries, 416 manifest hashes, standalone and global gates, seven products with 17 variants plus RunOS preview. |
+| Asset Needs | Existing authorized Windows inputs and stable caches only. Use canonical run directories, no guest disk edits or extra captures. |
+| Reporting Requirements | Record change review, failures, skipped items, hashes, cleanup and remote proof. |
+| Stop Conditions | Dirty import trees, unrelated edits, gate regression, missing required inputs or changes beyond approved consumer adaptation. |
+| Exit Criteria | Exact shared identity, affected matrix and documentation verified, delivery reconciled, owner review. |
+| Original Owner Request | Import twelve trees unchanged, clean up all consolidated duplicates, retain product behavior, complete Windows Large and push. |
+| Similar-Issue Sweep | Inspect all App and fixture consumers, target declarations, package ownership, manifests, includes and name gates. |
+
+### S3 verification and closure
+
+RunOS closed T35 S23 and paused at b2f34bbf7f. Clean master matched
+the remote before P1 b7f2964b6e. P2 c41b317f72 imported all twelve trees
+from SoftPC T107 main 2aba1cd4cf815701db61c9da64a62774350c25e5.
+P3 70664f4043 pinned 428 entries and 416 verified hashes. No CPU
+source or test changes. No peer checkout required after import.
+
+### S3 eight gate review
+
+1. Performance. The two game loaders parse owned text in place. PC INI
+   removes a second allocation and copy. Whole image writes use one
+   Storage call. No guest speed claim or matched runtime benchmark.
+2. Complexity. For changed C/H files against b2f34bbf7f, lexical count
+   before preprocessing, one per function plus if, loop, case, ternary
+   and short-circuit decisions. Receiver production 143 functions / 1002
+   to 121 / 860, peak disk_value 46 to 45. Package production 31 / 134
+   to 48 / 228. Receiver tests 22 / 150 to 22 / 157, package tests
+   73 / 448 to 78 / 480. Added decisions cover shared capabilities,
+   configuration limits, path and prompt regression checks.
+3. Components. Emulator Product maps states once. MyNES explicitly
+   requests initial input reset and handles paused, stopped and error
+   notifications at Session completion. Direct Session test sinks still
+   supply their own observations. Product owns prompts and pending
+   snapshot completion. Shared Snapshot truncates on first nonempty write.
+4. Simplicity. Git C/H deltas for receivers are -380 production and +8
+   tests. Imported packages add 286 production and 171 test lines.
+   Consolidated ASCII equality, file operations, INI, mode, Floppy,
+   state and snapshot adapters. Preserve prefix parsing, CMOS append
+   probes, battery clean-on-success, media formats and hardware controls.
+   PC retains its prompt wording over Floppy responses. Recheck that
+   translation when upstream wording changes.
+5. Direction. Verified DAG, package and header gates. RunOS links Hotkey
+   and WHP without Debugger, Floppy, Snapshot or software CPU. MyNES
+   links both utility leaves, MyRaidenII only INI. PC links Floppy.
+   app-utils has an explicit owner before generic App classification.
+6. Correspondence. Receiver regressions cover literal # and semicolon
+   in PC and RunOS disk names, RunOS rejection of readonly, mixed-case
+   floppy usage and running rejection. Existing snapshot, CMOS, battery,
+   native window, PCMCIA and guest cases remain. The two games adopt
+   shared quote-aware records while retaining their own field and
+   duplicate policies. PC and RunOS accept whole-line comments only.
+   Directory-based and Windows wide path contracts differ from the
+   filename-anchor helper. Missing RunOS INI remains optional.
+7. Efficiency. Run 02f18254 caught missing RunOS test link dependencies
+   and dba74b13 caught the stripped utility owner. Candidate a2be146c
+   passed in 251.642 s. Review found inline comments could truncate a
+   disk name. Removed both affected INI edges and repeated Large.
+8. Consistency. Six exact package pairs, matching manifests, no local
+   forks. Extended boundary checks retain the local CPU and Board
+   policies. Opposite App and utility edges covered by negative probes.
+   Removed 29 independent probe files (26,506 bytes). Retain receipts
+   and stable build caches. No Linux build or external CI.
+
+Windows tools/delivery.cmd full at 70664f4043, explicit base b2f34bbf7f.
+CMake/CTest 4.4.1, Node 24.24.0, headless-run 2.0.0, eight slots.
+run-04414d10-e760-49f5-8e56-052616738ea4 exited 0 after 245.260 s.
+Build 38.139 s, discovery 1.399 s, publication 0.335 s, tests 195.819 s.
+Publication run-e60f4860-0b63-4a84-a2f4-13a3c10af3ae. Both width checks, four
+WHP link checks and all 182 batches passed. 1,332 unit, 166 integration
+(including 21 RunOS) and 24 check executions plus 69 equivalent unit
+and 14 equivalent check obligations cover all 1,605 registrations.
+P4 f38222280c, P5 d1c73dfae7, P6 fc3eb41db6, P7 2434e0e81a and
+P8 8fa1052ed6 passed review, commit-push and remote readback. P8
+accepted full baseline. P9 documents shared ownership. P10 closes S3
+and T612 following four product checks, RunOS governance and LF checks.
+
+Input SHA-256 5bbcae632dd86729aa239c04581ec28e345720d9285d5af218e55d9b541cf215
+
+Selection SHA-256 5be8bbd1db0df6d8c37484404cb916526bca75d885af25d51f55393dc7ad1ff0
+
+| Candidate and published receiver | SHA-256 |
+| --- | --- |
+| assets/my5160/my5160_0_5_0600_x64.exe | c4aaf22e2aa9dd8ec8549484e9fb49368513b4199cd1f700ebd8d648bc073cb8 |
+| assets/my5160/my5160_0_5_0600_x86.exe | e3f1153065766fb35078c51843f945bc2f47fc9d41fc98a689270d99183f0b79 |
+| assets/my5170/my5170_0_5_0600_x64.exe | 9970f269f1fcd59f017d1425956cd7ca23c5b3d4a2fb6528c5b6a71f117e3ea9 |
+| assets/my5170/my5170_0_5_0600_x86.exe | 9621061b8aecd47ec26a7fe310df3ad36a93d29190bcc70146f240fbee8e1b34 |
+| assets/mynes/mynes_0_0_0044_x64.exe | 0abe85b28598c86999c0061bfa77c297c55c3db3321661881fd521fba6374de0 |
+| assets/mynes/mynes_0_0_0044_x86.exe | e50b423731125ce1de05167d5ed24bfbcb407c0b7268a21800b04d39df6377a3 |
+| assets/myob300/myob300_0_5_0600_whp.exe | 0fee02f9ba17252f0ce9e72725479f0bb522d3777de2dc6e18796cbc12596208 |
+| assets/myob300/myob300_0_5_0600_x64.exe | 47c0a2bcb46e61719219607710ec118bb6e7f49309962baababd70b31286f4d3 |
+| assets/myob300/myob300_0_5_0600_x86.exe | 03beb5d111a3f1d6452ae1e5f88fcfd794e2a8a16cefbd631e824eca7f525b42 |
+| assets/mypc110/mypc110_whp.exe | fbafde80c288eed8eb497f6e2c67c99063251937b09da2767c10def23a86e98c |
+| assets/mypc110/mypc110_x64.exe | d961bf84fcd976461d6256f9bea187fdaf74ce21c405407738268d647cc8e581 |
+| assets/mypc110/mypc110_x86.exe | b775b8bddb6da07d4cf157107fa179337ccef0255f4b7e0ce6d70a025c8650d0 |
+| assets/myraidenii/myraidenii_0_0_0007_x64.exe | 96c7f7cf3ee53c499ab435af6acf264393d3df236872dc0c01076f3e03ce6dc8 |
+| assets/myraidenii/myraidenii_0_0_0007_x86.exe | 59c4d7ce31a71de81d71ef025954505448681a747d9ab9eb208dcbe4d3c8f903 |
+| assets/nxvm/nxvm_0_5_0600_whp.exe | b561d0178a7c32f3146e38e931505343fec1b9e1ea61c8c3db59a52119dae475 |
+| assets/nxvm/nxvm_0_5_0600_x64.exe | c777be415d2a999dca1e51c304942b1ded682ceb97972bd17611ae7046d53946 |
+| assets/nxvm/nxvm_0_5_0600_x86.exe | e3337bc54885ddd85877346b54a602598c49f1877e1c5dfc7a070c7a3323f45b |
+| assets/runos/runos.exe | 2dbe0302f31d76d001a251174ebd9c38288380051f1a83a592167cb98dec5106 |
