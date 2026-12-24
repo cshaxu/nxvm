@@ -373,3 +373,84 @@ combined VP and post intervals. These intervals include guest execution.
 8. Legacy reuse, PAE permissions, real-mode budgets, Machine arbitration
    and fallback remain with their original owners. The two-way policy
    affects speculation only. Main retains the joint release gate.
+
+## S7 through S11 joint local qualification
+
+S7 d57794a712 admission and ed9236fd83 scalar routing. S8
+3e9601131f fetch locality. S9 1d22689a45 transaction locality.
+S10 84b0a3af48 cost decisions. S11 validates these together on
+runos/t36-s6-whp. No merge, push or publication. Main retains S3
+through S5 and final qualification.
+
+S7 avoids effective-address work on register forms and routes MOV
+before unrelated ModR/M families. S8 checks a short page tail before
+asking WHP to prove the following page. Secondary fetch reuse ends at
+the next transaction. Ordinary WHP register reads here cannot establish
+the hidden PAE PDPTEs across VP execution. The nested VM state in the
+SDK does not supply this guarantee. Keep cross-entry PAE proofs fresh.
+S9 scopes the last operand page to the same speculative segment and
+forwards an exact newest store. Partial overlaps keep ordered forwarding.
+Keep the committed register snapshot for rollback. S10 charges one
+unit per walk and per 64 steps against three units per two saved exits.
+Expensive cold PAE misses retry after 127 through 4095 entries. The
+decision uses observed work, not a per-step host clock or guest identity.
+
+### S11 measurements
+
+One visible Vista Ultimate Overlay boot reached the RunVBE desktop,
+WM_CLOSE and exit 0. Same instrumented window from process creation,
+24.813 s, as S6. No control, warmup or extra boot.
+
+| Counter | S6 | S11 |
+| --- | ---: | ---: |
+| Continuations including empty gate, ms | 2732.238 | 1951.863 |
+| Completed transfers | 615116 | 606952 |
+| Attempted scalar steps | 11879592 | 11661322 |
+| Residual ns per attempted step | 96.75 | 78.16 |
+| Aggregate us per completion | 4.442 | 3.216 |
+| WHP translations | 179374 | 116690 |
+| Translation ms | 1431.084 | 898.342 |
+| Registers / devices / empty gate, ms | 35.631 / 94.091 / 22.089 | 30.844 / 88.932 / 22.277 |
+| Failed probes / overlapping ms | 10551 / 394.183 | 6837 / 45.931 |
+| Native exits | 501402 | 506750 |
+| VP / post-exit ms | 17631.561 / 5832.620 | 16276.358 / 6260.393 |
+
+### S11 eight local findings
+
+1. The failed-work challenge of 100 ms passed. Residual cost (subtract
+   translation, register, device and empty intervals) includes observer
+   and transaction work. The 50 ns, 60000 translations and 1000 ms
+   challenges remain open. Syntax hits fell from 98.18% to 97.11%.
+   PM 608h at 81bb41c0 fell from 2690 failures to 89 and 270.433 to
+   9.306 ms failed time. PCI CF8 at 81bb4230 grew from 10229 to 17297
+   exits but VP plus post fell from 572.620 to 252.444 ms.
+   IDE C124 at 81bb4230 kept 77201 versus 77412 continued transfers.
+   Its software time fell from 955.097 to 918.486 ms but post excluding
+   continuation rose from 1251.456 to 2588.891 ms. This interval includes
+   Machine yield, board IDE DMA service and host scheduling. No subdivision
+   or causal attribution is available. Other build activity was observed
+   after the cutoff. No end-to-end gain claimed. Follow up at set_command
+   and runos_ide_service before signing off whole-machine performance.
+2. Coding-rule branch counts versus S6. operand_op 81 to 85 (peak,
+   direct MOV, operand selection), layout 11 to 10, whp_scalar_decode
+   new 2, whp_scalar_step 26 to 27, resolve 12 to 13, staged_value 8 to
+   11, covers new 3, operand_page 7 to 5, route_memory 19 to 22,
+   decode_next 7 to 9, scalar_transfer 66 unchanged, price_grant 5
+   to 12 (miss class and saturation), whp_store_next 49 to 48,
+   probe_delay 4 and whp_store_observe 40 unchanged. Production decisions 322 to 342.
+   Additional tests
+   cover reaches and rollback. calculations 4 unchanged, overlap 7
+   to 9, port_budget 32 to 46.
+3. Scalar owns decoding and operands. Store owns page cursors, proof
+   lifetime, commit and cost. No extra module or thread.
+4. Production C and headers +88/-45, test +46/-1. Only exact writes
+   bypass merging. Existing decoded forms and Base arithmetic remain.
+5. Private WHP only. No new dependency, public ABI or App changes.
+6. Windows x64 Release WHP 11/11 once, 2.59 s. New cases cover MOV
+   widths, page tail, split rollback, capped retries and recovery.
+7. Incremental Ninja log ends at 8.716 s. Manifest checks 11 + 10.
+   Fixed a temporary timer name collision before starting the guest.
+   Removed 3172706 diagnostic bytes and local firmware inputs. Empty
+   lease slot verified. O free 282.80 GiB. Preserve Ninja cache.
+8. Soft and WHP consumers unchanged. No PAE proof across VP re-entry,
+   no suppressed device read, timer modification or relaxed guest test.

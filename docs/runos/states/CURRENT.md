@@ -184,6 +184,11 @@ records the tested candidate. Integration and release remain with the main workt
 | Original Owner Request | Optimize the execution engine first, then make dynamic cost decisions. One combined verification. |
 | Similar-Issue Sweep | Check collisions, reset, productive prefixes, tail failures and retry. |
 
+[S7 through S11 local qualification](../history/M2-T36-vista.md#s7-through-s11-joint-local-qualification)
+is complete on the isolated branch. Main integration is pending.
+The IDE post-exit interval and three missed challenges remain
+explicit in the report. S3 through S5 stay open.
+
 ## Earlier deliveries
 
 | Task | Disposition |
