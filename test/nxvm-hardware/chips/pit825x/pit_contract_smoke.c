@@ -7,11 +7,11 @@ typedef struct {
     nxvm_hardware_chips_pit825x_device *timer;
     lib_u64 callback_deadline;
     lib_u64 projected_deadline;
-} output_probe;
+} nxvm_hardware_test_chips_pit825x_output_probe;
 
-static void output(void *context, lib_bool level)
+static void nxvm_hardware_test_chips_pit825x_output(void *context, lib_bool level)
 {
-    output_probe *probe = context;
+    nxvm_hardware_test_chips_pit825x_output_probe *probe = context;
     ++probe->edges;
     probe->level = level;
     /* A consumer may observe a deadline while handling an output edge. */
@@ -25,7 +25,7 @@ lib_i32 main(void)
 {
     nxvm_hardware_chips_pit825x_device *first = LIB_NULL;
     nxvm_hardware_chips_pit825x_device *second = LIB_NULL;
-    output_probe probe = {0};
+    nxvm_hardware_test_chips_pit825x_output_probe probe = {0};
     lib_u64 deadline = 0u;
     lib_u8 value = 0xa5u;
 
@@ -45,7 +45,7 @@ lib_i32 main(void)
     lib_test_assert(nxvm_hardware_chips_pit825x_ticks_until_next_output(first, &deadline) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(nxvm_hardware_chips_pit825x_ticks_until_next_output(LIB_NULL, &deadline) == LIB_STATUS_INVALID_ARGUMENT);
     nxvm_hardware_chips_pit825x_bind_deadline_marker(first, &probe.projected_deadline);
-    nxvm_hardware_chips_pit825x_set_output(first, 0u, output, &probe);
+    nxvm_hardware_chips_pit825x_set_output(first, 0u, nxvm_hardware_test_chips_pit825x_output, &probe);
     lib_test_assert(probe.edges == 0u);
     lib_test_assert(nxvm_hardware_chips_pit825x_write_register(first, 3u, 0x10u) == LIB_STATUS_OK);
     lib_test_assert(nxvm_hardware_chips_pit825x_write_register(first, 0u, 2u) == LIB_STATUS_OK);
@@ -65,7 +65,7 @@ lib_i32 main(void)
     lib_test_assert(nxvm_hardware_chips_pit825x_ticks_until_next_output(first, &deadline) == LIB_STATUS_OK && deadline == 8u);
     lib_test_assert(nxvm_hardware_chips_pit825x_ticks_until_wake(first, 1u, &deadline) == LIB_STATUS_INVALID_STATE);
     probe.projected_deadline = 765u;
-    nxvm_hardware_chips_pit825x_set_output(first, 1u, output, &probe);
+    nxvm_hardware_chips_pit825x_set_output(first, 1u, nxvm_hardware_test_chips_pit825x_output, &probe);
     lib_test_assert(probe.projected_deadline == 0u);
     lib_test_assert(nxvm_hardware_chips_pit825x_ticks_until_wake(first, 1u, &deadline) == LIB_STATUS_OK && deadline == 8u);
     nxvm_hardware_chips_pit825x_set_output(first, 1u, LIB_NULL, LIB_NULL);
@@ -93,7 +93,7 @@ lib_i32 main(void)
     nxvm_hardware_chips_pit825x_destroy(first);
     lib_test_assert(probe.level == LIB_FALSE && probe.edges == 4u);
     nxvm_hardware_chips_pit825x_bind_deadline_marker(second, &probe.projected_deadline);
-    nxvm_hardware_chips_pit825x_set_output(second, 0u, output, &probe);
+    nxvm_hardware_chips_pit825x_set_output(second, 0u, nxvm_hardware_test_chips_pit825x_output, &probe);
     lib_test_assert(nxvm_hardware_chips_pit825x_write_register(second, 3u, 0x36u) == LIB_STATUS_OK);
     lib_test_assert(probe.level == LIB_TRUE && probe.edges == 5u);
     lib_test_assert(probe.projected_deadline == 0u);

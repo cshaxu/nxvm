@@ -3,19 +3,19 @@
 #include "lib/types/file_interface.h"
 
 
-static void ega_write_crtc(nxvm_hardware_chips_video_device *video, nxvm_hardware_chips_video_register index_register,
+static void nxvm_hardware_test_chips_video_ega_write_crtc(nxvm_hardware_chips_video_device *video, nxvm_hardware_chips_video_register index_register,
     lib_u8 index, lib_u8 value)
 {
-    video_test_write(video, index_register, index);
-    video_test_write(video, index_register == NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX ?
+    nxvm_hardware_test_chips_video_test_write(video, index_register, index);
+    nxvm_hardware_test_chips_video_test_write(video, index_register == NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX ?
         NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_DATA : NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_DATA, value);
 }
 
-static lib_u8 ega_read_crtc(nxvm_hardware_chips_video_device *video, nxvm_hardware_chips_video_register index_register,
+static lib_u8 nxvm_hardware_test_chips_video_ega_read_crtc(nxvm_hardware_chips_video_device *video, nxvm_hardware_chips_video_register index_register,
     lib_u8 index)
 {
-    video_test_write(video, index_register, index);
-    return video_test_read(video, index_register == NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX ?
+    nxvm_hardware_test_chips_video_test_write(video, index_register, index);
+    return nxvm_hardware_test_chips_video_test_read(video, index_register == NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX ?
         NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_DATA : NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_DATA);
 }
 
@@ -46,52 +46,52 @@ lib_i32 main(void)
         nxvm_hardware_chips_video_configure_ega_personality(vadp, NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC) != LIB_STATUS_OK ||
         nxvm_hardware_chips_video_configure_vga(vadp) != LIB_STATUS_OK;
     nxvm_hardware_chips_video_reset(vadp);
-    failed |= (video_test_read(vadp,
+    failed |= (nxvm_hardware_test_chips_video_test_read(vadp,
         NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL) & 0x7fu) != 0u;
-    first_status = video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
-    second_status = video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+    first_status = nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+    second_status = nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
     /* The retained VGA status implementation has no complete Attribute-output
      * raster producer.  It must not fabricate diagnostic bits from read count. */
     failed |= (first_status & 0x30u) != (second_status & 0x30u);
 
-    ega_write_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX, 0x0eu, 0x12u);
-    failed |= ega_read_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX, 0x0eu) !=
-        0x12u || ega_read_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_INDEX, 0x0eu) !=
+    nxvm_hardware_test_chips_video_ega_write_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX, 0x0eu, 0x12u);
+    failed |= nxvm_hardware_test_chips_video_ega_read_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX, 0x0eu) !=
+        0x12u || nxvm_hardware_test_chips_video_ega_read_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_INDEX, 0x0eu) !=
         0u;
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL,
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL,
         0x01u);
-    ega_write_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_INDEX, 0x0eu, 0x34u);
-    failed |= ega_read_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_INDEX, 0x0eu) !=
-        0x34u || ega_read_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX,
+    nxvm_hardware_test_chips_video_ega_write_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_INDEX, 0x0eu, 0x34u);
+    failed |= nxvm_hardware_test_chips_video_ega_read_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_INDEX, 0x0eu) !=
+        0x34u || nxvm_hardware_test_chips_video_ega_read_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX,
         0x0eu) != 0u;
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_STATUS,
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_STATUS,
         0x03u);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS,
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS,
         0x02u);
     failed |= vadp->data.ega_feature_control != 0x02u;
 
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_WRITE_INDEX, 2u);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA, 0x7fu);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA, 0x15u);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA, 0x2au);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_READ_INDEX, 2u);
-    failed |= video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA) !=
-        0x3fu || video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA) !=
-        0x15u || video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA) !=
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_WRITE_INDEX, 2u);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA, 0x7fu);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA, 0x15u);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA, 0x2au);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_READ_INDEX, 2u);
+    failed |= nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA) !=
+        0x3fu || nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA) !=
+        0x15u || nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA) !=
         0x2au;
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_AUXILIARY_CONTROL, 0xa5u);
-    failed |= video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_AUXILIARY_CONTROL) !=
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_AUXILIARY_CONTROL, 0xa5u);
+    failed |= nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_AUXILIARY_CONTROL) !=
         0xa5u;
 
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 0x0eu);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 0x40u);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 0x05u);
-    (void)video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x30u);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x01u);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 0x0eu);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 0x40u);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 0x05u);
+    (void)nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x30u);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x01u);
     failed |= nxvm_hardware_chips_video_memory_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
         NXVM_HARDWARE_CHIPS_VIDEO_EGA_APERTURE_BASE, chain4_bytes,
         sizeof(chain4_bytes)) != LIB_STATUS_OK;
@@ -105,20 +105,20 @@ lib_i32 main(void)
     vga_generation = observation.generation;
     nxvm_hardware_chips_video_observe_snapshot(vadp, LIB_TRUE, vga_generation, &observation);
     failed |= !observation.generation_reliable || observation.capture_required;
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA, 0x1fu);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_DAC_DATA, 0x1fu);
     nxvm_hardware_chips_video_observe_snapshot(vadp, LIB_TRUE, vga_generation, &observation);
     failed |= !observation.generation_reliable || !observation.capture_required ||
         observation.generation == vga_generation;
 
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x00u);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x00u);
     failed |= !vadp->data.attribute_data_phase;
-    (void)video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+    (void)nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
     failed |= vadp->data.attribute_data_phase;
     nxvm_hardware_chips_video_reset(vadp);
     failed |= vadp->data.ega_miscellaneous_output != 0u ||
         vadp->data.ega_feature_control != 0u ||
-        video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_AUXILIARY_CONTROL) != 0xffu ||
-        ega_read_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX, 0x0eu) !=
+        nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_AUXILIARY_CONTROL) != 0xffu ||
+        nxvm_hardware_test_chips_video_ega_read_crtc(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MONO_CRTC_INDEX, 0x0eu) !=
         0u;
 
     nxvm_hardware_chips_video_destroy(vadp);

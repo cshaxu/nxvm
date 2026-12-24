@@ -1,19 +1,19 @@
 #include "lib/types/test_interface.h"
 #include "nxvm-hardware/chips/rtc146818/rtc146818_interface.h"
 
-typedef struct output_probe {
+typedef struct nxvm_hardware_test_chips_rtc146818_output_probe {
     lib_bool level;
     lib_u32 edges;
-} output_probe;
+} nxvm_hardware_test_chips_rtc146818_output_probe;
 
-static void output(void *context, lib_bool asserted)
+static void nxvm_hardware_test_chips_rtc146818_output(void *context, lib_bool asserted)
 {
-    output_probe *probe = context;
+    nxvm_hardware_test_chips_rtc146818_output_probe *probe = context;
     probe->level = asserted;
     ++probe->edges;
 }
 
-static void check_month_inputs(void)
+static void nxvm_hardware_test_chips_rtc146818_check_month_inputs(void)
 {
     const nxvm_hardware_chips_rtc146818_config config = {1u, 0u, 0u, LIB_FALSE};
     lib_u32 binary, month;
@@ -44,7 +44,7 @@ static void check_month_inputs(void)
     }
 }
 
-static void check_divider_rates(void)
+static void nxvm_hardware_test_chips_rtc146818_check_divider_rates(void)
 {
     static const lib_u32 rates[2][16] = {
         {0u, 32768u, 16384u, 8192u, 4096u, 2048u, 1024u, 512u,
@@ -56,9 +56,9 @@ static void check_divider_rates(void)
     for (lib_u8 divider = 0u; divider < 8u; ++divider) {
         for (lib_u8 rate = 0u; rate < 16u; ++rate) {
             nxvm_hardware_chips_rtc146818_device *rtc = LIB_NULL;
-            output_probe probe = {LIB_FALSE, 0u};
+            nxvm_hardware_test_chips_rtc146818_output_probe probe = {LIB_FALSE, 0u};
             lib_u64 ticks = 0u;
-            lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, output, &probe, &rtc) == LIB_STATUS_OK);
+            lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, nxvm_hardware_test_chips_rtc146818_output, &probe, &rtc) == LIB_STATUS_OK);
             nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_A, 0x60u);
             nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_A, (lib_u8)(divider * 16u + rate));
             nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B,
@@ -94,7 +94,7 @@ static void check_divider_rates(void)
     }
 }
 
-static void check_update_bases(void)
+static void nxvm_hardware_test_chips_rtc146818_check_update_bases(void)
 {
     for (lib_u8 divider = 0u; divider < 3u; ++divider) {
         const nxvm_hardware_chips_rtc146818_config config = {1000000u, 0u, 0u, LIB_FALSE};
@@ -121,7 +121,7 @@ static void check_update_bases(void)
     }
 }
 
-static void check_set_phase(void)
+static void nxvm_hardware_test_chips_rtc146818_check_set_phase(void)
 {
     const nxvm_hardware_chips_rtc146818_config config = {7u, 1u, 1u, LIB_FALSE};
     nxvm_hardware_chips_rtc146818_device *rtc = LIB_NULL;
@@ -145,7 +145,7 @@ static void check_set_phase(void)
     nxvm_hardware_chips_rtc146818_destroy(rtc);
 }
 
-static void check_phase_continuity(void)
+static void nxvm_hardware_test_chips_rtc146818_check_phase_continuity(void)
 {
     const nxvm_hardware_chips_rtc146818_config config = {65536u, 8u, 65u, LIB_FALSE};
     for (lib_u8 divider = 0u; divider < 3u; ++divider) {
@@ -193,7 +193,7 @@ static void check_phase_continuity(void)
     }
 }
 
-static void check_flags_and_enables(void)
+static void nxvm_hardware_test_chips_rtc146818_check_flags_and_enables(void)
 {
     static const lib_u8 flags[] = {0u, NXVM_HARDWARE_CHIPS_RTC146818_REG_C_PF, NXVM_HARDWARE_CHIPS_RTC146818_REG_C_UF,
         NXVM_HARDWARE_CHIPS_RTC146818_REG_C_UF | NXVM_HARDWARE_CHIPS_RTC146818_REG_C_PF,
@@ -206,8 +206,8 @@ static void check_flags_and_enables(void)
         lib_u8 enable = (lib_u8)((scenario % 8u) << 4u);
         lib_bool asserted = (expected & enable) != 0u;
         nxvm_hardware_chips_rtc146818_device *rtc = LIB_NULL;
-        output_probe probe = {LIB_FALSE, 0u};
-        lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, output, &probe, &rtc) == LIB_STATUS_OK);
+        nxvm_hardware_test_chips_rtc146818_output_probe probe = {LIB_FALSE, 0u};
+        lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, nxvm_hardware_test_chips_rtc146818_output, &probe, &rtc) == LIB_STATUS_OK);
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_A,
             (expected & NXVM_HARDWARE_CHIPS_RTC146818_REG_C_PF) != 0u ? 0x2fu : 0x20u);
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_HOUR_ALARM,
@@ -235,7 +235,7 @@ static void check_flags_and_enables(void)
     }
 }
 
-static void check_ram_reset(void)
+static void nxvm_hardware_test_chips_rtc146818_check_ram_reset(void)
 {
     for (lib_u8 extended = LIB_FALSE; extended <= LIB_TRUE; ++extended) {
         const nxvm_hardware_chips_rtc146818_config config = {32768u, 8u, 65u, extended};
@@ -255,14 +255,14 @@ static void check_ram_reset(void)
     }
 }
 
-static void check_zero_elapsed(void)
+static void nxvm_hardware_test_chips_rtc146818_check_zero_elapsed(void)
 {
     const nxvm_hardware_chips_rtc146818_config config = {32768u, 8u, 65u, LIB_FALSE};
     for (lib_u8 scenario = 0u; scenario < 4u; ++scenario) {
         nxvm_hardware_chips_rtc146818_device *rtc = LIB_NULL;
-        output_probe probe = {LIB_FALSE, 0u};
+        nxvm_hardware_test_chips_rtc146818_output_probe probe = {LIB_FALSE, 0u};
         lib_u64 before, after;
-        lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, output, &probe, &rtc) == LIB_STATUS_OK);
+        lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, nxvm_hardware_test_chips_rtc146818_output, &probe, &rtc) == LIB_STATUS_OK);
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B, NXVM_HARDWARE_CHIPS_RTC146818_REG_B_24H |
             NXVM_HARDWARE_CHIPS_RTC146818_REG_B_PIE | NXVM_HARDWARE_CHIPS_RTC146818_REG_B_SQWE |
             (scenario >= 2u ? NXVM_HARDWARE_CHIPS_RTC146818_REG_B_SET : 0u));
@@ -281,7 +281,7 @@ static void check_zero_elapsed(void)
     }
 }
 
-static void check_wide_periodic_deadlines(void)
+static void nxvm_hardware_test_chips_rtc146818_check_wide_periodic_deadlines(void)
 {
     const lib_u32 divisors[] = {101u, 32768u, 65521u, 65536u, 0x80000007u, LIB_UINT32_MAX};
     for (lib_size i = 0u; i < sizeof(divisors) / sizeof(divisors[0]); ++i) {
@@ -320,13 +320,13 @@ lib_i32 main(void)
     const nxvm_hardware_chips_rtc146818_config invalid = {0u, 0u, 0u, LIB_FALSE};
     const nxvm_hardware_chips_rtc146818_config invalid_extended = {32768u, 8u, 65u, 2u};
     nxvm_hardware_chips_rtc146818_device *rtc = LIB_NULL;
-    output_probe probe = {LIB_FALSE, 0u};
+    nxvm_hardware_test_chips_rtc146818_output_probe probe = {LIB_FALSE, 0u};
     lib_u64 ticks = 123u;
     lib_test_assert(nxvm_hardware_chips_rtc146818_create(&invalid, LIB_NULL, LIB_NULL, &rtc) ==
         LIB_STATUS_INVALID_ARGUMENT && rtc == LIB_NULL);
     lib_test_assert(nxvm_hardware_chips_rtc146818_create(&invalid_extended, LIB_NULL, LIB_NULL, &rtc) ==
         LIB_STATUS_INVALID_ARGUMENT && rtc == LIB_NULL);
-    lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, output, &probe, &rtc) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, nxvm_hardware_test_chips_rtc146818_output, &probe, &rtc) == LIB_STATUS_OK);
     lib_test_assert(nxvm_hardware_chips_rtc146818_ticks_until_irq(rtc, &ticks) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(ticks == 123u);
     nxvm_hardware_chips_rtc146818_write_register(rtc, 64u, 255u);
@@ -345,14 +345,14 @@ lib_i32 main(void)
     nxvm_hardware_chips_rtc146818_destroy(rtc);
     lib_test_assert(!probe.level && probe.edges == 4u);
     nxvm_hardware_chips_rtc146818_destroy(LIB_NULL);
-    check_month_inputs();
-    check_divider_rates();
-    check_wide_periodic_deadlines();
-    check_update_bases();
-    check_set_phase();
-    check_phase_continuity();
-    check_flags_and_enables();
-    check_ram_reset();
-    check_zero_elapsed();
+    nxvm_hardware_test_chips_rtc146818_check_month_inputs();
+    nxvm_hardware_test_chips_rtc146818_check_divider_rates();
+    nxvm_hardware_test_chips_rtc146818_check_wide_periodic_deadlines();
+    nxvm_hardware_test_chips_rtc146818_check_update_bases();
+    nxvm_hardware_test_chips_rtc146818_check_set_phase();
+    nxvm_hardware_test_chips_rtc146818_check_phase_continuity();
+    nxvm_hardware_test_chips_rtc146818_check_flags_and_enables();
+    nxvm_hardware_test_chips_rtc146818_check_ram_reset();
+    nxvm_hardware_test_chips_rtc146818_check_zero_elapsed();
     return 0;
 }

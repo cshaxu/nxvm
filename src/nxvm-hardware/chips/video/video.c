@@ -2024,6 +2024,22 @@ static void nxvm_hardware_chips_video_capture_planar_text_glyphs(const nxvm_hard
         sizeof(snapshot->secondary_text_glyphs));
 }
 
+static void nxvm_hardware_chips_video_text_palette(const nxvm_hardware_chips_video_device *adapter,
+    lib_bool enhanced_text, lib_bool output_active, lib_u32 *palette)
+{
+    /* Text indexes repeat every 16 colors. Retain the complete palette. */
+    for (lib_u16 column = 0u; column < 16u; ++column) {
+        if (!enhanced_text)
+            palette[column] = nxvm_hardware_chips_video_rgbi_color((lib_u8)column);
+        else if (output_active)
+            palette[column] = nxvm_hardware_chips_video_ega_palette_color(adapter,
+                adapter->data.attribute[column & adapter->data.attribute[18]]);
+        else palette[column] = 0u;
+    }
+    for (lib_u16 column = 16u; column < NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES; ++column)
+        palette[column] = palette[column & 15u];
+}
+
 static lib_status nxvm_hardware_chips_video_capture_text_snapshot_from(nxvm_hardware_chips_video_device *adapter, const nxvm_hardware_chips_video_memory_reader *memory,
     nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
@@ -2102,28 +2118,20 @@ static lib_status nxvm_hardware_chips_video_capture_text_snapshot_from(nxvm_hard
     out_snapshot->text_foreground_mask = planar_text ? nxvm_hardware_chips_video_ega_text_color_mask(adapter) : 15u;
     out_snapshot->text_cell_height = (lib_u8)(adapter->data.crtc[
         NXVM_HARDWARE_CHIPS_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] + 1u);
-    for (column = 0u; column < NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES;
-        ++column) {
-        if (enhanced_text) {
-            out_snapshot->palette_rgb[column] = output_active ?
-                nxvm_hardware_chips_video_ega_palette_color(adapter,
-                    adapter->data.attribute[column & adapter->data.attribute[18] & 15u]) : 0u;
-        } else {
-            out_snapshot->palette_rgb[column] = nxvm_hardware_chips_video_rgbi_color((lib_u8)column);
-        }
-    }
+    nxvm_hardware_chips_video_text_palette(adapter, enhanced_text, output_active,
+        out_snapshot->palette_rgb);
     out_snapshot->cursor_top = adapter->data.crtc[
         NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_TOP] & 0x1fu;
     out_snapshot->cursor_bottom = adapter->data.crtc[
         NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_BOTTOM] & 0x1fu;
     if (planar_text) {
+        const lib_u8 skew = (adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_BOTTOM] >> 5u) & 3u;
         relative_cursor = (lib_u16)(columns * rows);
         for (row = 0u; row < rows; ++row) {
             const lib_u16 delta = (lib_u16)(cursor - start -
                 row * adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_OFFSET] * 2u);
-            const lib_u8 skew = (adapter->data.crtc[NXVM_HARDWARE_CHIPS_VIDEO_CRTC_CURSOR_BOTTOM] >> 5u) & 3u;
 
-            if (delta < columns && delta + skew < columns) {
+            if (delta + skew < columns) {
                 relative_cursor = (lib_u16)(row * columns + delta + skew);
                 break;
             }
@@ -2134,7 +2142,7 @@ static lib_status nxvm_hardware_chips_video_capture_text_snapshot_from(nxvm_hard
     }
     out_snapshot->cursor_enabled = output_active && relative_cursor < columns * rows;
     cursor_visible = LIB_TRUE;
-        if (adapter->data.ega_controller_configured && !adapter->data.vga_configured) {
+    if (enhanced_text) {
         out_snapshot->cursor_enabled &= nxvm_hardware_chips_video_ega_cursor_bounds(adapter, out_snapshot->text_cell_height,
             &out_snapshot->cursor_top, &out_snapshot->cursor_bottom);
         cursor_visible = (adapter->data.field_phase & 16u) == 0u;

@@ -1,6 +1,6 @@
 #include "video_test.h"
 
-static lib_bool sequencer_masks_match(nxvm_hardware_chips_video_ega_personality personality,
+static lib_bool nxvm_hardware_test_chips_video_sequencer_masks_match(nxvm_hardware_chips_video_ega_personality personality,
     lib_bool vga)
 {
     static const lib_u8 ega_masks[] = { 0x03u, 0x0fu, 0x0fu, 0x0fu, 0x07u };
@@ -26,17 +26,17 @@ static lib_bool sequencer_masks_match(nxvm_hardware_chips_video_ega_personality 
                 video->data.sequencer[2] == masks[2] &&
                 video->data.sequencer[4] == masks[4];
             for (lib_u8 index = 0u; index < 5u; ++index) {
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, index);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, index);
                 for (lib_u16 value = 0u; value < 256u; ++value) {
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, (lib_u8)value);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, (lib_u8)value);
                     valid &= video->data.sequencer[index] == (value & masks[index]);
                 }
             }
             if (personality == NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC) {
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
                 valid &= video->data.sequencer[3] == masks[3];
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
                 valid &= video->data.sequencer[3] == (vga ? masks[3] : 0u);
             }
             nxvm_hardware_chips_video_reset(video);
@@ -56,30 +56,30 @@ lib_i32 main(void)
     };
     nxvm_hardware_chips_video_device *video = LIB_NULL;
     lib_u64 dirty_generation;
-    lib_i32 failed = !sequencer_masks_match(NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC, LIB_FALSE) |
-        !sequencer_masks_match(NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC, LIB_TRUE);
+    lib_i32 failed = !nxvm_hardware_test_chips_video_sequencer_masks_match(NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC, LIB_FALSE) |
+        !nxvm_hardware_test_chips_video_sequencer_masks_match(NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC, LIB_TRUE);
 
     if (nxvm_hardware_chips_video_create(&video) != LIB_STATUS_OK) return 1;
     failed |= nxvm_hardware_chips_video_configure_ega_sequencer(video, &config) != LIB_STATUS_OK;
-    failed |= !video_test_write_only(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX) ||
+    failed |= !nxvm_hardware_test_chips_video_test_write_only(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX) ||
         video->data.sequencer_index != 0u;
-    failed |= !video_test_write_only(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA) ||
+    failed |= !nxvm_hardware_test_chips_video_test_write_only(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA) ||
         video->data.sequencer[0] != 0x03u;
 
-    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
-    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 0xffu);
-    failed |= !video_test_write_only(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA) ||
+    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
+    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 0xffu);
+    failed |= !nxvm_hardware_test_chips_video_test_write_only(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA) ||
         video->data.sequencer[1] != 0x0fu;
-    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 0xa5u);
-    failed |= !video_test_write_only(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA) ||
+    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 0xa5u);
+    failed |= !nxvm_hardware_test_chips_video_test_write_only(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA) ||
         video->data.sequencer[2] != 0x05u;
-    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 3u);
-    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 0xffu);
-    failed |= !video_test_write_only(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA) ||
+    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 3u);
+    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 0xffu);
+    failed |= !nxvm_hardware_test_chips_video_test_write_only(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA) ||
         video->data.sequencer[3] != 0x0fu;
-    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-    failed |= !video_test_write_only(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA) ||
+    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+    failed |= !nxvm_hardware_test_chips_video_test_write_only(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA) ||
         video->data.sequencer[2] != 0x05u;
 
 

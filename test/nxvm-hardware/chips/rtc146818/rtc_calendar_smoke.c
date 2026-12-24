@@ -1,31 +1,31 @@
 #include "lib/types/test_interface.h"
 #include "nxvm-hardware/chips/rtc146818/rtc146818_interface.h"
 
-typedef struct rtc_fixture {
+typedef struct nxvm_hardware_test_chips_rtc146818_fixture {
     nxvm_hardware_chips_rtc146818_device *rtc;
     lib_bool irq;
-} rtc_fixture;
+} nxvm_hardware_test_chips_rtc146818_fixture;
 
-static void rtc_output(void *context, lib_bool asserted)
+static void nxvm_hardware_test_chips_rtc146818_output(void *context, lib_bool asserted)
 {
-    rtc_fixture *fixture = context;
+    nxvm_hardware_test_chips_rtc146818_fixture *fixture = context;
     fixture->irq = asserted;
 }
 
-static void rtc_initialize(rtc_fixture *fixture)
+static void nxvm_hardware_test_chips_rtc146818_initialize(nxvm_hardware_test_chips_rtc146818_fixture *fixture)
 {
     const nxvm_hardware_chips_rtc146818_config config = {4u, 0u, 0u, LIB_FALSE};
     fixture->irq = LIB_FALSE;
-    lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, rtc_output, fixture,
+    lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, nxvm_hardware_test_chips_rtc146818_output, fixture,
         &fixture->rtc) == LIB_STATUS_OK);
 }
 
-static lib_i32 rtc_cmos_test_calendar_and_reset(void)
+static lib_i32 nxvm_hardware_test_chips_rtc146818_cmos_test_calendar_and_reset(void)
 {
-    rtc_fixture fixture;
+    nxvm_hardware_test_chips_rtc146818_fixture fixture;
     lib_i32 failed = 0;
 
-    rtc_initialize(&fixture);
+    nxvm_hardware_test_chips_rtc146818_initialize(&fixture);
     nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B,
         NXVM_HARDWARE_CHIPS_RTC146818_REG_B_SET);
     nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_HOUR, 0x92u);
@@ -53,14 +53,14 @@ static lib_i32 rtc_cmos_test_calendar_and_reset(void)
 }
 
 
-static lib_i32 rtc_cmos_test_phase_and_divider(void)
+static lib_i32 nxvm_hardware_test_chips_rtc146818_cmos_test_phase_and_divider(void)
 {
-    rtc_fixture fixture;
+    nxvm_hardware_test_chips_rtc146818_fixture fixture;
     nxvm_hardware_chips_rtc146818_config config = {32768u, 8u, 65u, LIB_FALSE};
     lib_i32 failed = 0;
 
     fixture.irq = LIB_FALSE;
-    lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, rtc_output, &fixture,
+    lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, nxvm_hardware_test_chips_rtc146818_output, &fixture,
         &fixture.rtc) == LIB_STATUS_OK);
     nxvm_hardware_chips_rtc146818_advance(fixture.rtc, 32768u - 73u);
     failed |= (nxvm_hardware_chips_rtc146818_read_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_A) &
@@ -96,13 +96,13 @@ static lib_i32 rtc_cmos_test_phase_and_divider(void)
 }
 
 
-static lib_i32 rtc_cmos_test_alarm_deadline(void)
+static lib_i32 nxvm_hardware_test_chips_rtc146818_cmos_test_alarm_deadline(void)
 {
-    rtc_fixture fixture;
+    nxvm_hardware_test_chips_rtc146818_fixture fixture;
     lib_u64 ticks = 0u;
     lib_i32 failed = 0;
 
-    rtc_initialize(&fixture);
+    nxvm_hardware_test_chips_rtc146818_initialize(&fixture);
     nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B,
         NXVM_HARDWARE_CHIPS_RTC146818_REG_B_24H | NXVM_HARDWARE_CHIPS_RTC146818_REG_B_AIE);
     nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_SECOND_ALARM, 0x02u);
@@ -127,7 +127,7 @@ static lib_i32 rtc_cmos_test_alarm_deadline(void)
     return failed;
 }
 
-static void rtc_cmos_test_daylight(void)
+static void nxvm_hardware_test_chips_rtc146818_cmos_test_daylight(void)
 {
     const nxvm_hardware_chips_rtc146818_config config = {32768u, 8u, 65u, LIB_FALSE};
     /* Five independent binary axes, without nested execution loops. */
@@ -171,12 +171,12 @@ static void rtc_cmos_test_daylight(void)
 }
 
 
-static lib_u8 calendar_value(lib_u8 value, lib_bool binary)
+static lib_u8 nxvm_hardware_test_chips_rtc146818_calendar_value(lib_u8 value, lib_bool binary)
 {
     return binary ? value : (lib_u8)(((value / 10u) << 4u) | (value % 10u));
 }
 
-static void rtc_cmos_test_alarm_wildcards(void)
+static void nxvm_hardware_test_chips_rtc146818_cmos_test_alarm_wildcards(void)
 {
     const nxvm_hardware_chips_rtc146818_config config = {4u, 1u, 1u, LIB_FALSE};
     static const lib_u8 alarm_registers[] = {
@@ -191,19 +191,19 @@ static void rtc_cmos_test_alarm_wildcards(void)
             (binary ? NXVM_HARDWARE_CHIPS_RTC146818_REG_B_DM : 0u) |
             (clock24 ? NXVM_HARDWARE_CHIPS_RTC146818_REG_B_24H : 0u);
         lib_u8 alarm[3] = {
-            calendar_value(13u, binary), calendar_value(34u, binary),
-            clock24 ? calendar_value(23u, binary) :
-                (lib_u8)(calendar_value(11u, binary) | 0x80u)
+            nxvm_hardware_test_chips_rtc146818_calendar_value(13u, binary), nxvm_hardware_test_chips_rtc146818_calendar_value(34u, binary),
+            clock24 ? nxvm_hardware_test_chips_rtc146818_calendar_value(23u, binary) :
+                (lib_u8)(nxvm_hardware_test_chips_rtc146818_calendar_value(11u, binary) | 0x80u)
         };
-        rtc_fixture fixture = {0};
+        nxvm_hardware_test_chips_rtc146818_fixture fixture = {0};
         lib_u64 ticks = 0u;
 
-        lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, rtc_output, &fixture,
+        lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, nxvm_hardware_test_chips_rtc146818_output, &fixture,
             &fixture.rtc) == LIB_STATUS_OK);
         nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_A, 0x20u);
         nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B, mode | NXVM_HARDWARE_CHIPS_RTC146818_REG_B_SET);
-        nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_SECOND, calendar_value(12u, binary));
-        nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_MINUTE, calendar_value(34u, binary));
+        nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_SECOND, nxvm_hardware_test_chips_rtc146818_calendar_value(12u, binary));
+        nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_MINUTE, nxvm_hardware_test_chips_rtc146818_calendar_value(34u, binary));
         nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_HOUR, alarm[2]);
         for (lib_u8 field = 0u; field < 3u; ++field) {
             if ((mask & (1u << field)) != 0u) alarm[field] = (lib_u8)(0xc0u | low);
@@ -221,7 +221,7 @@ static void rtc_cmos_test_alarm_wildcards(void)
         /* Every non-wildcard field must participate in the comparison. */
         for (lib_u8 field = 0u; field < 3u; ++field) {
             if ((mask & (1u << field)) != 0u) continue;
-            nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_SECOND, calendar_value(12u, binary));
+            nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, NXVM_HARDWARE_CHIPS_RTC146818_SECOND, nxvm_hardware_test_chips_rtc146818_calendar_value(12u, binary));
             nxvm_hardware_chips_rtc146818_write_register(fixture.rtc, alarm_registers[field], 0u);
             nxvm_hardware_chips_rtc146818_advance(fixture.rtc, 4u);
             lib_test_assert(!fixture.irq);
@@ -232,7 +232,7 @@ static void rtc_cmos_test_alarm_wildcards(void)
     }
 }
 
-static void rtc_cmos_test_month_rollover(void)
+static void nxvm_hardware_test_chips_rtc146818_cmos_test_month_rollover(void)
 {
     static const lib_u8 days[] = {31u, 28u, 31u, 30u, 31u, 30u,
         31u, 31u, 30u, 31u, 30u, 31u};
@@ -250,31 +250,31 @@ static void rtc_cmos_test_month_rollover(void)
         lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, LIB_NULL, LIB_NULL, &rtc) == LIB_STATUS_OK);
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_A, 0x20u);
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B, mode | NXVM_HARDWARE_CHIPS_RTC146818_REG_B_SET);
-        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_YEAR, calendar_value(year, binary));
-        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_MONTH, calendar_value(month, binary));
-        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_DAY_MONTH, calendar_value(day, binary));
+        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_YEAR, nxvm_hardware_test_chips_rtc146818_calendar_value(year, binary));
+        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_MONTH, nxvm_hardware_test_chips_rtc146818_calendar_value(month, binary));
+        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_DAY_MONTH, nxvm_hardware_test_chips_rtc146818_calendar_value(day, binary));
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_DAY_WEEK, 7u);
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_HOUR,
-            clock24 ? calendar_value(23u, binary) : calendar_value(11u, binary) | 0x80u);
-        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_MINUTE, calendar_value(59u, binary));
-        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_SECOND, calendar_value(58u, binary));
+            clock24 ? nxvm_hardware_test_chips_rtc146818_calendar_value(23u, binary) : nxvm_hardware_test_chips_rtc146818_calendar_value(11u, binary) | 0x80u);
+        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_MINUTE, nxvm_hardware_test_chips_rtc146818_calendar_value(59u, binary));
+        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_SECOND, nxvm_hardware_test_chips_rtc146818_calendar_value(58u, binary));
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B, mode);
         nxvm_hardware_chips_rtc146818_advance(rtc, 8u);
         lib_test_assert(nxvm_hardware_chips_rtc146818_read_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_SECOND) == 0u);
         lib_test_assert(nxvm_hardware_chips_rtc146818_read_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_MINUTE) == 0u);
         lib_test_assert(nxvm_hardware_chips_rtc146818_read_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_HOUR) ==
-            (clock24 ? 0u : calendar_value(12u, binary)));
+            (clock24 ? 0u : nxvm_hardware_test_chips_rtc146818_calendar_value(12u, binary)));
         lib_test_assert(nxvm_hardware_chips_rtc146818_read_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_DAY_WEEK) == 1u);
         lib_test_assert(nxvm_hardware_chips_rtc146818_read_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_DAY_MONTH) == 1u);
         lib_test_assert(nxvm_hardware_chips_rtc146818_read_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_MONTH) ==
-            calendar_value(month == 12u ? 1u : (lib_u8)(month + 1u), binary));
+            nxvm_hardware_test_chips_rtc146818_calendar_value(month == 12u ? 1u : (lib_u8)(month + 1u), binary));
         lib_test_assert(nxvm_hardware_chips_rtc146818_read_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_YEAR) ==
-            calendar_value(month == 12u ? (lib_u8)((year + 1u) % 100u) : year, binary));
+            nxvm_hardware_test_chips_rtc146818_calendar_value(month == 12u ? (lib_u8)((year + 1u) % 100u) : year, binary));
         nxvm_hardware_chips_rtc146818_destroy(rtc);
     }
 }
 
-static void rtc_cmos_test_hour_rollover(void)
+static void nxvm_hardware_test_chips_rtc146818_cmos_test_hour_rollover(void)
 {
     const nxvm_hardware_chips_rtc146818_config config = {4u, 1u, 1u, LIB_FALSE};
     for (lib_u8 scenario = 0u; scenario < 96u; ++scenario) {
@@ -284,19 +284,19 @@ static void rtc_cmos_test_hour_rollover(void)
         lib_bool clock24 = scenario / 48u != 0u;
         lib_u8 mode = (binary ? NXVM_HARDWARE_CHIPS_RTC146818_REG_B_DM : 0u) |
             (clock24 ? NXVM_HARDWARE_CHIPS_RTC146818_REG_B_24H : 0u);
-        lib_u8 encoded = clock24 ? calendar_value(hour, binary) :
-            calendar_value(hour % 12u == 0u ? 12u : hour % 12u, binary) |
+        lib_u8 encoded = clock24 ? nxvm_hardware_test_chips_rtc146818_calendar_value(hour, binary) :
+            nxvm_hardware_test_chips_rtc146818_calendar_value(hour % 12u == 0u ? 12u : hour % 12u, binary) |
             (hour >= 12u ? 0x80u : 0u);
-        lib_u8 expected = clock24 ? calendar_value(next, binary) :
-            calendar_value(next % 12u == 0u ? 12u : next % 12u, binary) |
+        lib_u8 expected = clock24 ? nxvm_hardware_test_chips_rtc146818_calendar_value(next, binary) :
+            nxvm_hardware_test_chips_rtc146818_calendar_value(next % 12u == 0u ? 12u : next % 12u, binary) |
             (next >= 12u ? 0x80u : 0u);
         nxvm_hardware_chips_rtc146818_device *rtc = LIB_NULL;
         lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, LIB_NULL, LIB_NULL, &rtc) == LIB_STATUS_OK);
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_A, 0x20u);
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B, mode | NXVM_HARDWARE_CHIPS_RTC146818_REG_B_SET);
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_HOUR, encoded);
-        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_MINUTE, calendar_value(59u, binary));
-        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_SECOND, calendar_value(59u, binary));
+        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_MINUTE, nxvm_hardware_test_chips_rtc146818_calendar_value(59u, binary));
+        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_SECOND, nxvm_hardware_test_chips_rtc146818_calendar_value(59u, binary));
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B, mode);
         nxvm_hardware_chips_rtc146818_advance(rtc, 4u);
         lib_test_assert(nxvm_hardware_chips_rtc146818_read_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_HOUR) == expected);
@@ -307,13 +307,13 @@ static void rtc_cmos_test_hour_rollover(void)
     }
 }
 
-static void rtc_cmos_test_daylight_alarm_horizon(void)
+static void nxvm_hardware_test_chips_rtc146818_cmos_test_daylight_alarm_horizon(void)
 {
     const nxvm_hardware_chips_rtc146818_config config = {4u, 1u, 1u, LIB_FALSE};
     for (lib_u8 scenario = 0u; scenario < 4u; ++scenario) {
         lib_bool binary = (scenario & 1u) != 0u;
         lib_bool clock24 = (scenario & 2u) != 0u;
-        lib_u8 midnight = clock24 ? 0u : calendar_value(12u, binary);
+        lib_u8 midnight = clock24 ? 0u : nxvm_hardware_test_chips_rtc146818_calendar_value(12u, binary);
         lib_u8 mode = 1u | NXVM_HARDWARE_CHIPS_RTC146818_REG_B_AIE |
             (binary ? NXVM_HARDWARE_CHIPS_RTC146818_REG_B_DM : 0u) | (clock24 ? NXVM_HARDWARE_CHIPS_RTC146818_REG_B_24H : 0u);
         nxvm_hardware_chips_rtc146818_device *rtc = LIB_NULL;
@@ -321,8 +321,8 @@ static void rtc_cmos_test_daylight_alarm_horizon(void)
         lib_test_assert(nxvm_hardware_chips_rtc146818_create(&config, LIB_NULL, LIB_NULL, &rtc) == LIB_STATUS_OK);
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_A, 0x20u);
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_B, mode | NXVM_HARDWARE_CHIPS_RTC146818_REG_B_SET);
-        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_MONTH, calendar_value(10u, binary));
-        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_DAY_MONTH, calendar_value(25u, binary));
+        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_MONTH, nxvm_hardware_test_chips_rtc146818_calendar_value(10u, binary));
+        nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_DAY_MONTH, nxvm_hardware_test_chips_rtc146818_calendar_value(25u, binary));
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_DAY_WEEK, 1u);
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_HOUR, midnight);
         nxvm_hardware_chips_rtc146818_write_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_SECOND, 1u);
@@ -335,13 +335,13 @@ static void rtc_cmos_test_daylight_alarm_horizon(void)
         lib_test_assert((nxvm_hardware_chips_rtc146818_read_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_C) & NXVM_HARDWARE_CHIPS_RTC146818_REG_C_AF) == 0u);
         nxvm_hardware_chips_rtc146818_advance(rtc, 1u);
         lib_test_assert((nxvm_hardware_chips_rtc146818_read_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_REG_C) & NXVM_HARDWARE_CHIPS_RTC146818_REG_C_AF) != 0u);
-        lib_test_assert(nxvm_hardware_chips_rtc146818_read_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_DAY_MONTH) == calendar_value(26u, binary));
+        lib_test_assert(nxvm_hardware_chips_rtc146818_read_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_DAY_MONTH) == nxvm_hardware_test_chips_rtc146818_calendar_value(26u, binary));
         lib_test_assert(nxvm_hardware_chips_rtc146818_read_register(rtc, NXVM_HARDWARE_CHIPS_RTC146818_HOUR) == midnight);
         nxvm_hardware_chips_rtc146818_destroy(rtc);
     }
 }
 
-static void rtc_cmos_test_alarm_encodings(void)
+static void nxvm_hardware_test_chips_rtc146818_cmos_test_alarm_encodings(void)
 {
     static const lib_u8 fields[] = {NXVM_HARDWARE_CHIPS_RTC146818_SECOND, NXVM_HARDWARE_CHIPS_RTC146818_MINUTE, NXVM_HARDWARE_CHIPS_RTC146818_HOUR};
     static const lib_u8 limits[] = {60u, 60u, 24u};
@@ -379,7 +379,7 @@ static void rtc_cmos_test_alarm_encodings(void)
     }
 }
 
-static void rtc_cmos_test_irq_deadline_reduction(void)
+static void nxvm_hardware_test_chips_rtc146818_cmos_test_irq_deadline_reduction(void)
 {
     const nxvm_hardware_chips_rtc146818_config config = {32768u, 0u, 0u, LIB_FALSE};
     nxvm_hardware_chips_rtc146818_device *rtc = LIB_NULL;
@@ -404,15 +404,15 @@ static void rtc_cmos_test_irq_deadline_reduction(void)
 
 lib_i32 main(void)
 {
-    lib_test_assert(rtc_cmos_test_calendar_and_reset() == 0);
-    lib_test_assert(rtc_cmos_test_phase_and_divider() == 0);
-    lib_test_assert(rtc_cmos_test_alarm_deadline() == 0);
-    rtc_cmos_test_daylight();
-    rtc_cmos_test_alarm_wildcards();
-    rtc_cmos_test_month_rollover();
-    rtc_cmos_test_hour_rollover();
-    rtc_cmos_test_daylight_alarm_horizon();
-    rtc_cmos_test_alarm_encodings();
-    rtc_cmos_test_irq_deadline_reduction();
+    lib_test_assert(nxvm_hardware_test_chips_rtc146818_cmos_test_calendar_and_reset() == 0);
+    lib_test_assert(nxvm_hardware_test_chips_rtc146818_cmos_test_phase_and_divider() == 0);
+    lib_test_assert(nxvm_hardware_test_chips_rtc146818_cmos_test_alarm_deadline() == 0);
+    nxvm_hardware_test_chips_rtc146818_cmos_test_daylight();
+    nxvm_hardware_test_chips_rtc146818_cmos_test_alarm_wildcards();
+    nxvm_hardware_test_chips_rtc146818_cmos_test_month_rollover();
+    nxvm_hardware_test_chips_rtc146818_cmos_test_hour_rollover();
+    nxvm_hardware_test_chips_rtc146818_cmos_test_daylight_alarm_horizon();
+    nxvm_hardware_test_chips_rtc146818_cmos_test_alarm_encodings();
+    nxvm_hardware_test_chips_rtc146818_cmos_test_irq_deadline_reduction();
     return 0;
 }

@@ -91,12 +91,12 @@ lib_bool nxvm_hardware_test_board_base_support_boot_refresh_request(nxvm_hardwar
 lib_u32 nxvm_hardware_test_board_base_support_boot_raster_phase(const nxvm_hardware_board_base_state *board)
 {
     return board != LIB_NULL && board->shared_vadp != LIB_NULL ?
-        test_video_raster_phase(board->shared_vadp->chip) : 0u;
+        nxvm_hardware_test_chips_video_support_raster_phase(board->shared_vadp->chip) : 0u;
 }
 
 lib_bool nxvm_hardware_test_board_base_support_boot_capture_registers(const nxvm_hardware_board_base_state *board,
-    test_video_registers *registers)
+    nxvm_hardware_test_chips_video_support_registers *registers)
 {
     return board != LIB_NULL && board->shared_vadp != LIB_NULL &&
-        test_video_capture_registers(board->shared_vadp->chip, registers);
+        nxvm_hardware_test_chips_video_support_capture_registers(board->shared_vadp->chip, registers);
 }

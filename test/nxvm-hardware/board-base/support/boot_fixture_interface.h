@@ -34,6 +34,6 @@ nxvm_hardware_board_base_controller_timing_rule nxvm_hardware_test_board_base_su
 
 lib_u32 nxvm_hardware_test_board_base_support_boot_raster_phase(const nxvm_hardware_board_base_state *board);
 lib_bool nxvm_hardware_test_board_base_support_boot_capture_registers(const nxvm_hardware_board_base_state *board,
-    test_video_registers *registers);
+    nxvm_hardware_test_chips_video_support_registers *registers);
 
 #endif

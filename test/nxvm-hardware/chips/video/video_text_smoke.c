@@ -3,7 +3,7 @@
 
 #include "video_test.h"
 
-static void write_crtc(nxvm_hardware_chips_video_device *video, lib_u8 index,
+static void nxvm_hardware_test_chips_video_write_crtc(nxvm_hardware_chips_video_device *video, lib_u8 index,
     lib_u8 value)
 {
     (void)nxvm_hardware_chips_video_register_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_INDEX, index);
@@ -12,9 +12,9 @@ static void write_crtc(nxvm_hardware_chips_video_device *video, lib_u8 index,
 
 lib_i32 main(void)
 {
-    video_test_backing memory = {0};
+    nxvm_hardware_test_chips_video_test_backing memory = {0};
     nxvm_hardware_chips_video_device *vadp = LIB_NULL;
-    const nxvm_hardware_chips_video_memory_reader memory_reader = { video_test_backing_read, &memory };
+    const nxvm_hardware_chips_video_memory_reader memory_reader = { nxvm_hardware_test_chips_video_test_backing_read, &memory };
     nxvm_hardware_chips_video_snapshot snapshot;
     lib_u8 value;
     lib_i32 saw_vertical_retrace = LIB_FALSE;
@@ -36,13 +36,13 @@ lib_i32 main(void)
         LIB_STATUS_OK;
     nxvm_hardware_chips_video_reset(vadp);
     (void)nxvm_hardware_chips_video_register_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MODE, 0x0du);
-    failed |= video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) != 0x00u;
+    failed |= nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) != 0x00u;
     value = 'A';
-    failed |= video_test_backing_write(&memory,
+    failed |= nxvm_hardware_test_chips_video_test_backing_write(&memory,
         NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BASE, &value,
         sizeof(value)) != LIB_STATUS_OK;
     value = 0x1fu;
-    failed |= video_test_backing_write(&memory,
+    failed |= nxvm_hardware_test_chips_video_test_backing_write(&memory,
         NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BASE + 1u, &value,
         sizeof(value)) != LIB_STATUS_OK;
     lib_memory_set(&snapshot, 0, sizeof(snapshot));
@@ -55,31 +55,33 @@ lib_i32 main(void)
         snapshot.palette_rgb[0u] != 0x000000u ||
         snapshot.palette_rgb[1u] != 0x0000aau ||
         snapshot.palette_rgb[15u] != 0xffffffu;
+    for (lib_size color = 16; color < NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES; ++color)
+        failed |= snapshot.palette_rgb[color] != snapshot.palette_rgb[color & 15u];
 
     /* A CRTC geometry transition must publish even when newly visible cells
      * are unchanged.  Otherwise a presenter can retain the preceding short
      * text frame indefinitely. */
-    write_crtc(vadp, 0x01u, 80u);
-    write_crtc(vadp, 0x06u, 13u);
+    nxvm_hardware_test_chips_video_write_crtc(vadp, 0x01u, 80u);
+    nxvm_hardware_test_chips_video_write_crtc(vadp, 0x06u, 13u);
     failed |= nxvm_hardware_chips_video_capture_snapshot_from(vadp, &memory_reader, &snapshot) != LIB_STATUS_OK ||
         snapshot.columns != 80u || snapshot.rows != 13u || !snapshot.buffer_changed;
-    write_crtc(vadp, 0x06u, 25u);
+    nxvm_hardware_test_chips_video_write_crtc(vadp, 0x06u, 25u);
     failed |= nxvm_hardware_chips_video_capture_snapshot_from(vadp, &memory_reader, &snapshot) != LIB_STATUS_OK ||
         snapshot.columns != 80u || snapshot.rows != 25u || !snapshot.buffer_changed;
-    write_crtc(vadp, 0x01u, 0u);
-    write_crtc(vadp, 0x06u, 0u);
+    nxvm_hardware_test_chips_video_write_crtc(vadp, 0x01u, 0u);
+    nxvm_hardware_test_chips_video_write_crtc(vadp, 0x06u, 0u);
 
-    write_crtc(vadp, 0x0eu, 0u);
-    write_crtc(vadp, 0x0fu, 1u);
-    write_crtc(vadp, 0x0au, 2u);
-    write_crtc(vadp, 0x0bu, 6u);
-    write_crtc(vadp, 0x09u, 7u);
+    nxvm_hardware_test_chips_video_write_crtc(vadp, 0x0eu, 0u);
+    nxvm_hardware_test_chips_video_write_crtc(vadp, 0x0fu, 1u);
+    nxvm_hardware_test_chips_video_write_crtc(vadp, 0x0au, 2u);
+    nxvm_hardware_test_chips_video_write_crtc(vadp, 0x0bu, 6u);
+    nxvm_hardware_test_chips_video_write_crtc(vadp, 0x09u, 7u);
     (void)nxvm_hardware_chips_video_register_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR, 0x1eu);
-    status = video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
-    failed |= status != 0x00u || video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) != status;
+    status = nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+    failed |= status != 0x00u || nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) != status;
     for (refresh = 0u; refresh < 2u * 6u; ++refresh) {
         nxvm_hardware_chips_video_advance(vadp, 1u);
-        status = video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+        status = nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
         if ((status & 0x08u) != 0u) {
             saw_vertical_retrace = LIB_TRUE;
         } else if ((status & 0x01u) != 0u) {
@@ -96,7 +98,7 @@ lib_i32 main(void)
         snapshot.cursor_bottom != 6u || snapshot.text_cell_height != 8u;
 
     value = 'B';
-    failed |= video_test_backing_write(&memory,
+    failed |= nxvm_hardware_test_chips_video_test_backing_write(&memory,
         NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BASE + 2u, &value,
         sizeof(value)) != LIB_STATUS_OK;
     failed |= nxvm_hardware_chips_video_capture_snapshot_from(vadp, &memory_reader, &snapshot) != LIB_STATUS_OK;
@@ -108,16 +110,16 @@ lib_i32 main(void)
         snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_CGA_640X200X2;
 
     {
-        video_test_backing fixture = {0};
-        const nxvm_hardware_chips_video_memory_reader reader = { video_test_backing_read, &fixture };
+        nxvm_hardware_test_chips_video_test_backing fixture = {0};
+        const nxvm_hardware_chips_video_memory_reader reader = { nxvm_hardware_test_chips_video_test_backing_read, &fixture };
         const nxvm_hardware_chips_video_memory_reader missing = { LIB_NULL, LIB_NULL };
 
         fixture.bytes[NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BYTES - 2u] = 'Z';
         fixture.bytes[NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BYTES - 1u] = 0x1fu;
         fixture.bytes[0] = 'Y';
         (void)nxvm_hardware_chips_video_register_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MODE, 0x0du);
-        write_crtc(vadp, 0x0cu, 0x1fu);
-        write_crtc(vadp, 0x0du, 0xffu);
+        nxvm_hardware_test_chips_video_write_crtc(vadp, 0x0cu, 0x1fu);
+        nxvm_hardware_test_chips_video_write_crtc(vadp, 0x0du, 0xffu);
         failed |= nxvm_hardware_chips_video_capture_snapshot_from(vadp, LIB_NULL, &snapshot) != LIB_STATUS_INVALID_ARGUMENT;
         failed |= nxvm_hardware_chips_video_capture_snapshot_from(vadp, &missing, &snapshot) != LIB_STATUS_INVALID_ARGUMENT;
         for (fixture.fail_on = 1u; fixture.fail_on <= 2u; ++fixture.fail_on) {

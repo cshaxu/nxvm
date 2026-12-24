@@ -3,7 +3,7 @@
 #include "video_test.h"
 #include "lib/types/file_interface.h"
 
-static lib_bool write_crtc(nxvm_hardware_chips_video_device *video, lib_u8 index, lib_u8 value)
+static lib_bool nxvm_hardware_test_chips_video_write_crtc(nxvm_hardware_chips_video_device *video, lib_u8 index, lib_u8 value)
 {
     return nxvm_hardware_chips_video_register_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_INDEX,
         index) == LIB_STATUS_OK &&
@@ -11,17 +11,17 @@ static lib_bool write_crtc(nxvm_hardware_chips_video_device *video, lib_u8 index
             value) == LIB_STATUS_OK;
 }
 
-static void write_attribute(nxvm_hardware_chips_video_device *video, lib_u8 index, lib_u8 value)
+static void nxvm_hardware_test_chips_video_write_attribute(nxvm_hardware_chips_video_device *video, lib_u8 index, lib_u8 value)
 {
-    (void)video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
-    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, index);
-    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, value);
-    (void)video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
-    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x20u);
-    (void)video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+    (void)nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, index);
+    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, value);
+    (void)nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x20u);
+    (void)nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
 }
 
-static lib_bool sequencer_character_clock_deadline_matches(void)
+static lib_bool nxvm_hardware_test_chips_video_sequencer_character_clock_deadline_matches(void)
 {
     static const struct { lib_u8 clocking; lib_u8 dot_clocks; } cases[] = {
         {1u, 8u}, {0u, 9u}, {9u, 16u}, {8u, 18u}
@@ -42,19 +42,19 @@ static lib_bool sequencer_character_clock_deadline_matches(void)
             nxvm_hardware_chips_video_configure_ega_personality(video, NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC) == LIB_STATUS_OK &&
             nxvm_hardware_chips_video_register_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL,
                 3u) == LIB_STATUS_OK &&
-            write_crtc(video, 0u, 6u) && write_crtc(video, 1u, 1u) &&
-            write_crtc(video, 6u, 7u) && write_crtc(video, 7u, 0u) &&
-            write_crtc(video, 0x15u, 3u) && write_crtc(video, 0x17u, 0xe3u);
+            nxvm_hardware_test_chips_video_write_crtc(video, 0u, 6u) && nxvm_hardware_test_chips_video_write_crtc(video, 1u, 1u) &&
+            nxvm_hardware_test_chips_video_write_crtc(video, 6u, 7u) && nxvm_hardware_test_chips_video_write_crtc(video, 7u, 0u) &&
+            nxvm_hardware_test_chips_video_write_crtc(video, 0x15u, 3u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x17u, 0xe3u);
         for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
             lib_u64 due = 0u;
 
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, cases[index].clocking);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 3u);
-            valid &= write_crtc(video, 0x11u, 0u) && write_crtc(video, 0x11u, 0x10u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, cases[index].clocking);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 3u);
+            valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0x10u);
             /* Same-owner phase setup. Compare sourced character-clock ratios,
              * without assigning a physical frequency to the reference tick. */
             video->data.raster_phase = 0u;
@@ -80,14 +80,14 @@ static lib_bool sequencer_character_clock_deadline_matches(void)
             lib_u64 due = 0u;
             lib_u64 phase;
 
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 0u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 3u);
-            valid &= write_crtc(video, 0u, 7u) &&
-                write_crtc(video, 0x11u, 0u) && write_crtc(video, 0x11u, 0x10u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 0u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 3u);
+            valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0u, 7u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0x10u);
             /* Nine characters per line: blank at 243 dots, field at 729.
              * The reference model advances eight dots per delivered tick. */
             video->data.raster_phase = 0u;
@@ -103,13 +103,13 @@ static lib_bool sequencer_character_clock_deadline_matches(void)
             valid &= video->data.raster_phase == 7u;
             phase = video->data.raster_phase;
             for (lib_u8 reads = 0u; reads < 10u; ++reads)
-                (void)video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+                (void)nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
             valid &= video->data.raster_phase == phase;
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
             nxvm_hardware_chips_video_advance(video, LIB_UINT64_MAX);
             valid &= video->data.raster_phase == phase;
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 3u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 3u);
             nxvm_hardware_chips_video_advance(video, 17u);
             phase = video->data.raster_phase;
             valid &= phase == 143u;
@@ -126,7 +126,7 @@ static lib_bool sequencer_character_clock_deadline_matches(void)
     return valid;
 }
 
-static lib_bool programmed_blank_endpoints_match(nxvm_hardware_chips_video_snapshot *snapshot)
+static lib_bool nxvm_hardware_test_chips_video_programmed_blank_endpoints_match(nxvm_hardware_chips_video_snapshot *snapshot)
 {
     static const struct {
         lib_u8 total;
@@ -167,34 +167,34 @@ static lib_bool programmed_blank_endpoints_match(nxvm_hardware_chips_video_snaps
             nxvm_hardware_chips_video_configure_ega_controllers(video, &controllers) == LIB_STATUS_OK &&
             nxvm_hardware_chips_video_configure_ega_personality(video, NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC) ==
                 LIB_STATUS_OK;
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
         for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
             lib_u64 generation;
             lib_u64 phase;
             lib_u8 first;
 
-            valid &= write_crtc(video, 0u, cases[index].total - 2u) &&
-                write_crtc(video, 1u, cases[index].total - 3u) &&
-                write_crtc(video, 2u, cases[index].horizontal_start) &&
-                write_crtc(video, 3u, cases[index].horizontal_end) &&
-                write_crtc(video, 6u, 6u) && write_crtc(video, 7u, 0x10u) &&
-                write_crtc(video, 9u, 0u) && write_crtc(video, 0x12u, 3u) &&
-                write_crtc(video, 0x15u, cases[index].vertical_start) &&
-                write_crtc(video, 0x16u, cases[index].vertical_end) &&
-                write_crtc(video, 0x17u, 0xe3u) && write_crtc(video, 0x18u, 0xffu);
+            valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0u, cases[index].total - 2u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 1u, cases[index].total - 3u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 2u, cases[index].horizontal_start) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 3u, cases[index].horizontal_end) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 6u, 6u) && nxvm_hardware_test_chips_video_write_crtc(video, 7u, 0x10u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 9u, 0u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x12u, 3u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x15u, cases[index].vertical_start) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x16u, cases[index].vertical_end) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x17u, 0xe3u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x18u, 0xffu);
             /* Prepare a chip-local counter, then advance only through its clock. */
             video->data.raster_phase = 0u;
             nxvm_hardware_chips_video_advance(video, (lib_u64)cases[index].scanline * cases[index].total +
                 cases[index].column);
             phase = video->data.raster_phase;
             generation = video->data.dirty_generation;
-            first = video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+            first = nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
             if (((first & 1u) != 0u) != cases[index].active) {
                 lib_c_fprintf(lib_c_stderr, "VIDEO:BLANK-ENDPOINT case=%u status=%u\n",
                     (lib_u32)index, first);
                 valid = LIB_FALSE;
             }
-            valid &= video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) == first &&
+            valid &= nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) == first &&
                 video->data.raster_phase == phase && video->data.dirty_generation == generation;
             valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK;
             if (snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS) {
@@ -208,15 +208,17 @@ static lib_bool programmed_blank_endpoints_match(nxvm_hardware_chips_video_snaps
             } else {
                 valid &= cases[index].active && snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
                     snapshot->palette_rgb[0] == 0xffffffu;
+                for (lib_size color = 16; color < NXVM_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES; ++color)
+                    valid &= snapshot->palette_rgb[color] == snapshot->palette_rgb[color & 15u];
             }
         }
         {
-            valid &= write_crtc(video, 0u, 6u) && write_crtc(video, 1u, 3u) &&
-                write_crtc(video, 2u, 7u) && write_crtc(video, 6u, 6u) &&
-                write_crtc(video, 0x15u, 6u) && write_crtc(video, 0x16u, 7u);
+            valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0u, 6u) && nxvm_hardware_test_chips_video_write_crtc(video, 1u, 3u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 2u, 7u) && nxvm_hardware_test_chips_video_write_crtc(video, 6u, 6u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x15u, 6u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x16u, 7u);
             for (lib_u8 skew = 0u; skew < 4u; ++skew) {
-                write_attribute(video, 19u, 0u);
-                valid &= write_crtc(video, 2u, 7u) && write_crtc(video, 3u, skew << 5u);
+                nxvm_hardware_test_chips_video_write_attribute(video, 19u, 0u);
+                valid &= nxvm_hardware_test_chips_video_write_crtc(video, 2u, 7u) && nxvm_hardware_test_chips_video_write_crtc(video, 3u, skew << 5u);
                 for (lib_u8 column = 0u; column < 8u; ++column) {
                     const lib_bool active = column >= skew && column < skew + 4u;
                     lib_u8 status;
@@ -225,22 +227,22 @@ static lib_bool programmed_blank_endpoints_match(nxvm_hardware_chips_video_snaps
                     video->data.raster_phase = 0u;
                     nxvm_hardware_chips_video_advance(video, column);
                     generation = video->data.dirty_generation;
-                    status = video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+                    status = nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
                     valid &= ((status & 1u) != 0u) == active &&
                         (status & 0x30u) == (active ? 0x30u : 0u) &&
-                        video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) == status &&
+                        nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) == status &&
                         video->data.dirty_generation == generation;
                 }
                 valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                     snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT && snapshot->columns == 4u;
-                write_attribute(video, 19u, 1u);
+                nxvm_hardware_test_chips_video_write_attribute(video, 19u, 1u);
                 valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                     snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS && snapshot->pixel_width == 32u;
                 for (lib_u16 x = 0u; x < 32u; ++x)
                     valid &= snapshot->palette_rgb[snapshot->pixels[x]] == 0xffffffu;
-                write_attribute(video, 19u, 0u);
-                valid &= write_crtc(video, 2u, skew + 1u) &&
-                    write_crtc(video, 3u, (lib_u8)((skew << 5u) | (skew + 2u))) &&
+                nxvm_hardware_test_chips_video_write_attribute(video, 19u, 0u);
+                valid &= nxvm_hardware_test_chips_video_write_crtc(video, 2u, skew + 1u) &&
+                    nxvm_hardware_test_chips_video_write_crtc(video, 3u, (lib_u8)((skew << 5u) | (skew + 2u))) &&
                     nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                     snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS &&
                     snapshot->palette_rgb[snapshot->pixels[0]] == 0xffffffu &&
@@ -249,12 +251,12 @@ static lib_bool programmed_blank_endpoints_match(nxvm_hardware_chips_video_snaps
             }
         }
         {
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 5u);
-            valid &= write_crtc(video, 0u, 40u) && write_crtc(video, 1u, 39u) &&
-                write_crtc(video, 2u, 10u) && write_crtc(video, 3u, 11u) &&
-                write_crtc(video, 6u, 200u) && write_crtc(video, 0x12u, 199u) &&
-                write_crtc(video, 0x15u, 1u) && write_crtc(video, 0x16u, 2u) &&
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 5u);
+            valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0u, 40u) && nxvm_hardware_test_chips_video_write_crtc(video, 1u, 39u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 2u, 10u) && nxvm_hardware_test_chips_video_write_crtc(video, 3u, 11u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 6u, 200u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x12u, 199u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x15u, 1u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x16u, 2u) &&
                 nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                 snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 &&
                 snapshot->palette_rgb[0] == 0xffffffu &&
@@ -269,7 +271,7 @@ static lib_bool programmed_blank_endpoints_match(nxvm_hardware_chips_video_snaps
     return valid;
 }
 
-static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *snapshot)
+static lib_bool nxvm_hardware_test_chips_video_planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *snapshot)
 {
     const nxvm_hardware_chips_video_ega_sequencer_config sequencer = {
         0xa0000u, 0x10000u, 3u, 0u, 15u, 7u, LIB_TRUE };
@@ -293,9 +295,9 @@ static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *sna
             nxvm_hardware_chips_video_register_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL,
                 3u) == LIB_STATUS_OK;
         for (lib_size index = 0u; index < sizeof(registers) / sizeof(registers[0]); ++index)
-            valid &= write_crtc(video, registers[index][0], registers[index][1]);
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 4u);
+            valid &= nxvm_hardware_test_chips_video_write_crtc(video, registers[index][0], registers[index][1]);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 4u);
         valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
             0xa1800u, &(lib_u8){1u}, 1u) == LIB_STATUS_OK &&
             nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
@@ -304,14 +306,14 @@ static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *sna
                 0xa0820u, &(lib_u8){0x80u}, 1u) == LIB_STATUS_OK &&
             nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 0xa0840u, &(lib_u8){0x80u}, 1u) == LIB_STATUS_OK;
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
         valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
             0xa0000u, &(lib_u8){0xc0u}, 1u) == LIB_STATUS_OK &&
             nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 0xa0001u, &(lib_u8){'A'}, 1u) == LIB_STATUS_OK &&
             nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 0xa0002u, &(lib_u8){'B'}, 1u) == LIB_STATUS_OK;
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
         for (lib_u32 address = 0xa0000u; address <= 0xa0002u; ++address)
             valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 address, &(lib_u8){1u}, 1u) == LIB_STATUS_OK;
@@ -324,60 +326,60 @@ static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *sna
         {
             static const lib_u8 mux[4] = {0x10u, 0u, 0x20u, 0u};
 
-            write_attribute(video, 1u, 0x21u);
+            nxvm_hardware_test_chips_video_write_attribute(video, 1u, 0x21u);
             for (lib_u8 select = 0u; select < 4u; ++select) {
                 lib_u64 generation;
 
-                write_attribute(video, 18u, (lib_u8)(15u | (select << 4u)));
+                nxvm_hardware_test_chips_video_write_attribute(video, 18u, (lib_u8)(15u | (select << 4u)));
                 video->data.raster_phase = 7u;
                 generation = video->data.dirty_generation;
-                valid &= (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) ==
+                valid &= (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) ==
                         mux[select] &&
-                    (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) ==
+                    (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) ==
                         mux[select] && video->data.raster_phase == 7u &&
                     video->data.dirty_generation == generation;
             }
-            write_attribute(video, 18u, 15u);
-            write_attribute(video, 1u, 1u);
+            nxvm_hardware_test_chips_video_write_attribute(video, 18u, 15u);
+            nxvm_hardware_test_chips_video_write_attribute(video, 1u, 1u);
         }
-        valid &= write_crtc(video, 0x12u, 2u) &&
+        valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0x12u, 2u) &&
             nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
             snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS && snapshot->pixel_height == 3u &&
             snapshot->pixels[36] == 1u;
-        write_attribute(video, 19u, 0u);
+        nxvm_hardware_test_chips_video_write_attribute(video, 19u, 0u);
         valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
             snapshot->pixels[6] == 1u && snapshot->pixels[7] == 1u && snapshot->pixels[8] == 1u;
-        write_attribute(video, 19u, 8u);
-        valid &= write_crtc(video, 8u, 1u) &&
+        nxvm_hardware_test_chips_video_write_attribute(video, 19u, 8u);
+        valid &= nxvm_hardware_test_chips_video_write_crtc(video, 8u, 1u) &&
             nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
             snapshot->pixels[0] == 1u && snapshot->pixels[7] == 0u;
-        valid &= write_crtc(video, 8u, 0u) && write_crtc(video, 7u, 0u) &&
-            write_crtc(video, 0x18u, 0u) &&
+        valid &= nxvm_hardware_test_chips_video_write_crtc(video, 8u, 0u) && nxvm_hardware_test_chips_video_write_crtc(video, 7u, 0u) &&
+            nxvm_hardware_test_chips_video_write_crtc(video, 0x18u, 0u) &&
             nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
             snapshot->pixels[18u + 7u] == 1u;
         {
             const lib_u32 bank = 0x2000u;
 
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 4u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 4u);
             valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 0xa0000u + bank + 0x1800u, &(lib_u8){0x80u}, 1u) == LIB_STATUS_OK;
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
             valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 0xa0000u, &(lib_u8){9u}, 1u) == LIB_STATUS_OK;
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 3u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 4u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 3u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 4u);
             valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                 snapshot->pixels[0] == (1u);
         }
-        valid &= write_crtc(video, 7u, 0x10u) && write_crtc(video, 0x18u, 0xffu) &&
-            write_crtc(video, 0x12u, 0u) &&
+        valid &= nxvm_hardware_test_chips_video_write_crtc(video, 7u, 0x10u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x18u, 0xffu) &&
+            nxvm_hardware_test_chips_video_write_crtc(video, 0x12u, 0u) &&
             nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
             snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS && snapshot->pixel_height == 1u;
-        valid &= write_crtc(video, 0x12u, 1u);
-        write_attribute(video, 19u, 0u);
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+        valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0x12u, 1u);
+        nxvm_hardware_test_chips_video_write_attribute(video, 19u, 0u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
         snapshot->pixels[NXVM_HARDWARE_CHIPS_VIDEO_PIXEL_CAPACITY - 1u] = 0xa5u;
         valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
             snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT && snapshot->characters[0] == 0xc0u &&
@@ -389,11 +391,11 @@ static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *sna
             lib_u64 generation;
             const lib_u8 foreground = 1u;
 
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
             valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 0xa0000u, &(lib_u8){0x99u}, 1u) == LIB_STATUS_OK;
-            write_attribute(video, 16u, 14u);
+            nxvm_hardware_test_chips_video_write_attribute(video, 16u, 14u);
             video->data.raster_phase = 0u;
             video->data.field_phase = 0u;
             valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
@@ -422,7 +424,7 @@ static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *sna
                 nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                 snapshot->buffer_changed && snapshot->pixels[0] == foreground;
             /* Without Blink, attribute bit 7 is background intensity. */
-            write_attribute(video, 16u, 6u);
+            nxvm_hardware_test_chips_video_write_attribute(video, 16u, 6u);
             valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                 snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT && snapshot->attributes[0] == 0x99u;
             due = 0x1234u;
@@ -431,28 +433,28 @@ static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *sna
             /* Blink enabled without a blinking cell remains Console-capable. */
             valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 0xa0000u, &(lib_u8){9u}, 1u) == LIB_STATUS_OK;
-            write_attribute(video, 16u, 14u);
+            nxvm_hardware_test_chips_video_write_attribute(video, 16u, 14u);
             valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                 snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT;
         }
-        write_attribute(video, 16u, 6u);
-        valid &= write_crtc(video, 1u, 3u) && write_crtc(video, 0x13u, 2u) &&
-            write_crtc(video, 0x0au, 0u) && write_crtc(video, 0x0eu, 0u);
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+        nxvm_hardware_test_chips_video_write_attribute(video, 16u, 6u);
+        valid &= nxvm_hardware_test_chips_video_write_crtc(video, 1u, 3u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x13u, 2u) &&
+            nxvm_hardware_test_chips_video_write_crtc(video, 0x0au, 0u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x0eu, 0u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
         for (lib_u32 address = 0xa0000u; address <= 0xa0003u; ++address)
             valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 address, &(lib_u8){0u}, 1u) == LIB_STATUS_OK;
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
         for (lib_u32 address = 0xa0000u; address <= 0xa0003u; ++address)
             valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 address, &(lib_u8){1u}, 1u) == LIB_STATUS_OK;
         for (lib_u8 dots = 8u; dots <= 9u; ++dots) {
-            write_attribute(video, 19u, dots == 8u ? 0u : 8u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, dots == 8u ? 1u : 0u);
+            nxvm_hardware_test_chips_video_write_attribute(video, 19u, dots == 8u ? 0u : 8u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, dots == 8u ? 1u : 0u);
             for (lib_u8 skew = 0u; skew < 4u; ++skew) {
-                valid &= write_crtc(video, 0x0fu, 0u) && write_crtc(video, 0x0bu,
+                valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0x0fu, 0u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x0bu,
                     (lib_u8)((skew << 5u) | (1u))) &&
                     nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK;
                 if (dots == 8u) {
@@ -465,7 +467,7 @@ static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *sna
                         valid &= snapshot->pixels[36u + x] == (x / 9u == skew ? 1u : 0u);
                 }
             }
-            valid &= write_crtc(video, 0x0fu, 3u) && write_crtc(video, 0x0bu,
+            valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0x0fu, 3u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x0bu,
                 (lib_u8)(0x20u | (1u))) &&
                 nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK;
             if (dots == 8u) valid &= !snapshot->cursor_visible;
@@ -474,12 +476,12 @@ static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *sna
         {
             static const lib_u8 attributes[] = {1u, 9u, 0x81u, 0x89u, 7u, 0x11u};
 
-            valid &= write_crtc(video, 0x0au, 31u);
-            write_attribute(video, 19u, 0u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
+            valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0x0au, 31u);
+            nxvm_hardware_test_chips_video_write_attribute(video, 19u, 0u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
             for (lib_u32 address = 0xa0000u; address <= 0xa0003u; ++address)
                 valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                     address, &(lib_u8){0u}, 1u) == LIB_STATUS_OK;
@@ -492,7 +494,7 @@ static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *sna
                     const lib_u8 line = scan + (1u);
                     const lib_bool underline = (attribute & 0x77u) == 1u && line < 2u;
 
-                    valid &= write_crtc(video, 0x14u, scan) &&
+                    valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0x14u, scan) &&
                         nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK;
                     if (!underline) {
                         valid &= snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
@@ -506,31 +508,31 @@ static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *sna
                     }
                 }
             }
-            valid &= write_crtc(video, 0x14u, 0u) &&
+            valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0x14u, 0u) &&
                 nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                     0xa0000u, &(lib_u8){0x81u}, 1u) == LIB_STATUS_OK;
-            write_attribute(video, 16u, 14u);
+            nxvm_hardware_test_chips_video_write_attribute(video, 16u, 14u);
             video->data.field_phase = 16u;
             valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                 snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS;
             for (lib_u16 x = 0u; x < 64u; ++x) valid &= snapshot->pixels[x] == 0u;
         }
-        write_attribute(video, 16u, 6u);
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
+        nxvm_hardware_test_chips_video_write_attribute(video, 16u, 6u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
         for (lib_u32 address = 0xa0000u; address <= 0xa0003u; ++address)
             valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 address, &(lib_u8){2u}, 1u) == LIB_STATUS_OK;
-        valid &= write_crtc(video, 0x0au, 0u) && write_crtc(video, 0x0bu, 1u) &&
-            write_crtc(video, 0x0fu, 0u);
+        valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0x0au, 0u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x0bu, 1u) &&
+            nxvm_hardware_test_chips_video_write_crtc(video, 0x0fu, 0u);
         for (lib_u8 dots = 8u; dots <= 9u; ++dots) {
             const lib_u64 half_cycle = 1024u;
             lib_u64 due = 0u;
             lib_u64 generation;
 
-            write_attribute(video, 19u, dots == 8u ? 0u : 8u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, dots == 8u ? 1u : 0u);
+            nxvm_hardware_test_chips_video_write_attribute(video, 19u, dots == 8u ? 0u : 8u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, dots == 8u ? 1u : 0u);
             video->data.raster_phase = 0u;
             video->data.field_phase = 0u;
             valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
@@ -557,7 +559,7 @@ static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *sna
             valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                 (dots == 8u ? snapshot->cursor_visible : snapshot->pixels[36u] == 2u);
         }
-        valid &= write_crtc(video, 0x0au, 31u);
+        valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0x0au, 31u);
         {
             lib_u64 due = 0x1234u;
 
@@ -570,31 +572,31 @@ static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *sna
             nxvm_hardware_chips_video_bus_observation bus;
             lib_u8 byte = 0u;
 
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
             valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 0xa0000u, &(lib_u8){'A'}, 1u) == LIB_STATUS_OK &&
                 nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                 snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS && snapshot->pixels[0] == 2u &&
-                write_crtc(video, 0x17u, 0xf3u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x17u, 0xf3u) &&
                 nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                 snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS && snapshot->buffer_changed &&
                 snapshot->pixels[0] == 0u && snapshot->palette_rgb[1] == 0u &&
-                (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 1u) == 0u &&
+                (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 1u) == 0u &&
                 nxvm_hardware_chips_video_observe_bus(video, &bus) == LIB_STATUS_OK && !bus.cpu_memory_disabled &&
                 nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                     0xa0100u, &(lib_u8){0x5au}, 1u) == LIB_STATUS_OK &&
                 nxvm_hardware_chips_video_memory_read(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                     0xa0100u, &byte, 1u) == LIB_STATUS_OK && byte == 0x5au &&
-                write_crtc(video, 0x17u, 0xe3u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x17u, 0xe3u) &&
                 nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                 snapshot->buffer_changed && snapshot->pixels[0] == 2u;
 
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
             nxvm_hardware_chips_video_advance(video, LIB_UINT64_MAX);
             valid &= video->data.raster_phase == phase && video->data.field_phase == fields;
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 3u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 3u);
             nxvm_hardware_chips_video_reset(video);
             valid &= video->data.field_phase == 0u && video->data.raster_phase ==
                 (lib_u64)video->data.text_timing.vertical_retrace_ticks * 8u;
@@ -605,7 +607,7 @@ static lib_bool planar_text_pixels_match(nxvm_hardware_chips_video_snapshot *sna
     return valid;
 }
 
-static lib_bool planar_text_geometry_matches(nxvm_hardware_chips_video_snapshot *snapshot)
+static lib_bool nxvm_hardware_test_chips_video_planar_text_geometry_matches(nxvm_hardware_chips_video_snapshot *snapshot)
 {
     static const struct {
         lib_u16 columns;
@@ -633,7 +635,7 @@ static lib_bool planar_text_geometry_matches(nxvm_hardware_chips_video_snapshot 
         valid &= nxvm_hardware_chips_video_configure_ega_sequencer(video, &sequencer) == LIB_STATUS_OK &&
             nxvm_hardware_chips_video_configure_ega_controllers(video, &controllers) == LIB_STATUS_OK &&
             nxvm_hardware_chips_video_configure_ega_personality(video, NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC) == LIB_STATUS_OK;
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
         for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
             const lib_u16 end = cases[index].rows * cases[index].height - 1u;
             const lib_u16 last = (lib_u16)(cases[index].start +
@@ -641,25 +643,25 @@ static lib_bool planar_text_geometry_matches(nxvm_hardware_chips_video_snapshot 
             const lib_u16 cursor = (lib_u16)(last + 2u);
             const lib_size cell = (cases[index].rows - 1u) * NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS;
 
-            valid &= write_crtc(video, 1u, (lib_u8)(cases[index].columns - 1u)) &&
-                write_crtc(video, 7u, (lib_u8)(0x10u | ((end >> 7u) & 2u))) &&
-                write_crtc(video, 9u, (lib_u8)(cases[index].height - 1u)) &&
-                write_crtc(video, 0x12u, (lib_u8)end) &&
-                write_crtc(video, 0x13u, cases[index].stride / 2u) &&
-                write_crtc(video, 0x17u, 0xe3u) &&
-                write_crtc(video, 0x18u, 0xffu) &&
-                write_crtc(video, 0x0cu, (lib_u8)(cases[index].start >> 8u)) &&
-                write_crtc(video, 0x0du, (lib_u8)cases[index].start) &&
-                write_crtc(video, 0x0eu, (lib_u8)(cursor >> 8u)) &&
-                write_crtc(video, 0x0fu, (lib_u8)cursor) &&
-                write_crtc(video, 0x0au, 0u) && write_crtc(video, 0x0bu, 2u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+            valid &= nxvm_hardware_test_chips_video_write_crtc(video, 1u, (lib_u8)(cases[index].columns - 1u)) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 7u, (lib_u8)(0x10u | ((end >> 7u) & 2u))) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 9u, (lib_u8)(cases[index].height - 1u)) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x12u, (lib_u8)end) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x13u, cases[index].stride / 2u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x17u, 0xe3u) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x18u, 0xffu) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x0cu, (lib_u8)(cases[index].start >> 8u)) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x0du, (lib_u8)cases[index].start) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x0eu, (lib_u8)(cursor >> 8u)) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x0fu, (lib_u8)cursor) &&
+                nxvm_hardware_test_chips_video_write_crtc(video, 0x0au, 0u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x0bu, 2u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
             valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 0xa0000u + cases[index].start, &(lib_u8){'A'}, 1u) == LIB_STATUS_OK &&
                 nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 0xa0000u + last, &(lib_u8){'Z'}, 1u) == LIB_STATUS_OK;
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
             valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                 0xa0000u + cases[index].start, &(lib_u8){0x1fu}, 1u) == LIB_STATUS_OK &&
                 nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
@@ -688,12 +690,12 @@ static lib_bool planar_text_geometry_matches(nxvm_hardware_chips_video_snapshot 
             }
             lib_memory_copy(previous, snapshot, sizeof(*previous));
             for (lib_size index = 0u; index < sizeof(invalid) / sizeof(invalid[0]); ++index) {
-                valid &= write_crtc(video, 1u, invalid[index][0]) &&
-                    write_crtc(video, 7u, invalid[index][1]) &&
-                    write_crtc(video, 0x12u, invalid[index][2]) &&
-                    write_crtc(video, 9u, invalid[index][3]) &&
-                    write_crtc(video, 0x17u, invalid[index][4]) &&
-                    write_crtc(video, 8u, invalid[index][5]);
+                valid &= nxvm_hardware_test_chips_video_write_crtc(video, 1u, invalid[index][0]) &&
+                    nxvm_hardware_test_chips_video_write_crtc(video, 7u, invalid[index][1]) &&
+                    nxvm_hardware_test_chips_video_write_crtc(video, 0x12u, invalid[index][2]) &&
+                    nxvm_hardware_test_chips_video_write_crtc(video, 9u, invalid[index][3]) &&
+                    nxvm_hardware_test_chips_video_write_crtc(video, 0x17u, invalid[index][4]) &&
+                    nxvm_hardware_test_chips_video_write_crtc(video, 8u, invalid[index][5]);
                 lib_memory_copy(before, &video->data, sizeof(*before));
                 valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) ==
                         LIB_STATUS_UNSUPPORTED &&
@@ -709,7 +711,7 @@ static lib_bool planar_text_geometry_matches(nxvm_hardware_chips_video_snapshot 
     return valid;
 }
 
-static lib_bool live_font_snapshot_matches(nxvm_hardware_chips_video_snapshot *snapshot)
+static lib_bool nxvm_hardware_test_chips_video_live_font_snapshot_matches(nxvm_hardware_chips_video_snapshot *snapshot)
 {
     const nxvm_hardware_chips_video_ega_sequencer_config sequencer = {
         0xa0000u, 0x10000u, 3u, 1u, 4u, 7u, LIB_TRUE };
@@ -731,7 +733,7 @@ static lib_bool live_font_snapshot_matches(nxvm_hardware_chips_video_snapshot *s
         valid &= nxvm_hardware_chips_video_configure_ega_sequencer(video, &sequencer) == LIB_STATUS_OK &&
             nxvm_hardware_chips_video_configure_ega_controllers(video, &controllers) == LIB_STATUS_OK &&
             nxvm_hardware_chips_video_configure_ega_personality(video, NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC) == LIB_STATUS_OK;
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
         for (lib_u8 bank = 0u; bank < 4u; ++bank) {
             for (lib_size row = 0u; row < sizeof(rows); ++row)
                 rows[row] = (lib_u8)((bank + 1u) * 32u + row);
@@ -739,31 +741,31 @@ static lib_bool live_font_snapshot_matches(nxvm_hardware_chips_video_snapshot *s
                 0xa0000u + bank * bank_bytes + 255u * 32u,
                 rows, sizeof(rows)) == LIB_STATUS_OK;
         }
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
         valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
             0xa0000u, &(lib_u8){255u}, 1u) == LIB_STATUS_OK;
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
         valid &= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
             0xa0000u, &(lib_u8){8u}, 1u) == LIB_STATUS_OK;
         /* Processor read-map/compare settings do not choose display planes. */
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 4u);
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 3u);
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
-        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 8u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 4u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 3u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
+        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 8u);
         lib_memory_copy(latches, video->data.ega_latches, sizeof(latches));
         for (lib_size mode = 0u; mode < sizeof(memory_modes); ++mode) {
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, memory_modes[mode]);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, memory_modes[mode]);
             for (lib_u8 maps = 0u; maps < 16u; ++maps) {
                 const lib_bool selected = memory_modes[mode] == 7u;
                 const lib_u8 primary = selected ? maps & 3u : 0u;
                 const lib_u8 secondary = selected ? maps >> 2u : 0u;
 
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 3u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, maps);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 3u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, maps);
                 for (lib_size height = 0u; height < sizeof(heights); ++height) {
-                    video_test_text_geometry(video, 80u, 1u, heights[height]);
+                    nxvm_hardware_test_chips_video_test_text_geometry(video, 80u, 1u, heights[height]);
                     valid &= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) == LIB_STATUS_OK &&
                         snapshot->kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
                         snapshot->characters[0] == 255u && snapshot->attributes[0] == 8u &&
@@ -789,7 +791,7 @@ static lib_bool live_font_snapshot_matches(nxvm_hardware_chips_video_snapshot *s
     return valid;
 }
 
-static lib_bool generic_input_status_0_matches_live_retrace(void)
+static lib_bool nxvm_hardware_test_chips_video_generic_input_status_0_matches_live_retrace(void)
 {
     const nxvm_hardware_chips_video_ega_sequencer_config sequencer = {
         NXVM_HARDWARE_CHIPS_VIDEO_EGA_APERTURE_BASE, NXVM_HARDWARE_CHIPS_VIDEO_EGA_APERTURE_BYTES,
@@ -803,17 +805,17 @@ static lib_bool generic_input_status_0_matches_live_retrace(void)
         nxvm_hardware_chips_video_configure_ega_controllers(video, &controllers) == LIB_STATUS_OK &&
         nxvm_hardware_chips_video_configure_ega_personality(video,
             NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC) == LIB_STATUS_OK;
-    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
-    valid &= write_crtc(video, 0u, 3u) && write_crtc(video, 1u, 1u) &&
-        write_crtc(video, 6u, 5u) && write_crtc(video, 7u, 0u) &&
-        write_crtc(video, 0x10u, 2u) && write_crtc(video, 0x11u, 0u) &&
-        write_crtc(video, 0x15u, 5u) && write_crtc(video, 0x17u, 0xe3u);
+    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
+    valid &= nxvm_hardware_test_chips_video_write_crtc(video, 0u, 3u) && nxvm_hardware_test_chips_video_write_crtc(video, 1u, 1u) &&
+        nxvm_hardware_test_chips_video_write_crtc(video, 6u, 5u) && nxvm_hardware_test_chips_video_write_crtc(video, 7u, 0u) &&
+        nxvm_hardware_test_chips_video_write_crtc(video, 0x10u, 2u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0u) &&
+        nxvm_hardware_test_chips_video_write_crtc(video, 0x15u, 5u) && nxvm_hardware_test_chips_video_write_crtc(video, 0x17u, 0xe3u);
     video->data.raster_phase = 0u;
     video->data.vertical_interrupt_pending = LIB_TRUE;
-    valid &= (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL) & 0x80u) != 0u;
+    valid &= (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL) & 0x80u) != 0u;
     video->data.raster_phase = 80u;
     video->data.vertical_interrupt_pending = LIB_FALSE;
-    valid &= (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL) & 0x80u) == 0u;
+    valid &= (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL) & 0x80u) == 0u;
     nxvm_hardware_chips_video_destroy(video);
     if (!valid) lib_c_fprintf(lib_c_stderr, "EGA:INPUT-STATUS-0:FAIL\n");
     return valid;
@@ -822,8 +824,8 @@ static lib_bool generic_input_status_0_matches_live_retrace(void)
 lib_i32 main(void)
 {
     nxvm_hardware_chips_video_device *video = LIB_NULL;
-    video_test_backing fixture = {0};
-    const nxvm_hardware_chips_video_memory_reader reader = { video_test_backing_read, &fixture };
+    nxvm_hardware_test_chips_video_test_backing fixture = {0};
+    const nxvm_hardware_chips_video_memory_reader reader = { nxvm_hardware_test_chips_video_test_backing_read, &fixture };
     const nxvm_hardware_chips_video_memory_reader missing = { LIB_NULL, LIB_NULL };
     nxvm_hardware_chips_video_text_glyph_config glyphs = {0};
     nxvm_hardware_chips_video_snapshot *snapshot;
@@ -836,12 +838,12 @@ lib_i32 main(void)
         nxvm_hardware_chips_video_destroy(video);
         return 1;
     }
-    failed |= !live_font_snapshot_matches(snapshot);
-    failed |= !planar_text_geometry_matches(snapshot);
-    failed |= !sequencer_character_clock_deadline_matches();
-    failed |= !generic_input_status_0_matches_live_retrace();
-    failed |= !programmed_blank_endpoints_match(snapshot);
-    failed |= !planar_text_pixels_match(snapshot);
+    failed |= !nxvm_hardware_test_chips_video_live_font_snapshot_matches(snapshot);
+    failed |= !nxvm_hardware_test_chips_video_planar_text_geometry_matches(snapshot);
+    failed |= !nxvm_hardware_test_chips_video_sequencer_character_clock_deadline_matches();
+    failed |= !nxvm_hardware_test_chips_video_generic_input_status_0_matches_live_retrace();
+    failed |= !nxvm_hardware_test_chips_video_programmed_blank_endpoints_match(snapshot);
+    failed |= !nxvm_hardware_test_chips_video_planar_text_pixels_match(snapshot);
     glyphs.present = LIB_TRUE;
     glyphs.bytes['A' * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_DEFAULT_ROWS] = 0x81u;
     glyphs.bytes[NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_DEFAULT_BYTES - 1u] = 0xa6u;
@@ -873,24 +875,24 @@ lib_i32 main(void)
         /* MC6845 R10 has seven bits, including both cursor mode bits;
          * R11 is only the five-bit final scanline. */
         for (value = 0u; value < 256u; ++value) {
-            failed |= !write_crtc(video, 10u, (lib_u8)value) ||
+            failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 10u, (lib_u8)value) ||
                 video->data.crtc[10] != (value & 0x7fu);
-            failed |= !write_crtc(video, 11u, (lib_u8)value) ||
+            failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 11u, (lib_u8)value) ||
                 video->data.crtc[11] != (value & 0x1fu);
         }
-        failed |= !write_crtc(video, 10u, 6u) || !write_crtc(video, 11u, 7u);
+        failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 10u, 6u) || !nxvm_hardware_test_chips_video_write_crtc(video, 11u, 7u);
     }
-    failed |= !write_crtc(video, 1u, 80u) || !write_crtc(video, 6u, 13u);
+    failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 1u, 80u) || !nxvm_hardware_test_chips_video_write_crtc(video, 6u, 13u);
     failed |= nxvm_hardware_chips_video_capture_snapshot_from(video, &reader, snapshot) != LIB_STATUS_OK ||
         snapshot->rows != 13u || !snapshot->buffer_changed;
-    failed |= !write_crtc(video, 6u, 25u);
+    failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 6u, 25u);
     failed |= nxvm_hardware_chips_video_capture_snapshot_from(video, &reader, snapshot) != LIB_STATUS_OK ||
         snapshot->rows != 25u || !snapshot->buffer_changed;
 
     fixture.bytes[0x3ffeu] = 'Z';
     fixture.bytes[0x3fffu] = 0x1fu;
     fixture.bytes[0] = 'Y';
-    failed |= !write_crtc(video, 0x0cu, 0x1fu) || !write_crtc(video, 0x0du, 0xffu);
+    failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 0x0cu, 0x1fu) || !nxvm_hardware_test_chips_video_write_crtc(video, 0x0du, 0xffu);
     failed |= nxvm_hardware_chips_video_capture_snapshot_from(video, LIB_NULL, snapshot) != LIB_STATUS_INVALID_ARGUMENT;
     failed |= nxvm_hardware_chips_video_capture_snapshot_from(video, &missing, snapshot) != LIB_STATUS_INVALID_ARGUMENT;
     {
@@ -955,9 +957,9 @@ lib_i32 main(void)
             LIB_STATUS_INVALID_ARGUMENT;
         failed |= nxvm_hardware_chips_video_configure_text_timing(video, &exact_limit) != LIB_STATUS_OK;
         failed |= nxvm_hardware_chips_video_configure_text_timing(video, &valid) != LIB_STATUS_OK;
-        failed |= video_test_backing_read(&fixture, NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BASE + 1u,
+        failed |= nxvm_hardware_test_chips_video_test_backing_read(&fixture, NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BASE + 1u,
             &sentinel, LIB_SIZE_MAX) != LIB_STATUS_INVALID_ARGUMENT;
-        failed |= video_test_backing_write(&fixture, NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BASE + 1u,
+        failed |= nxvm_hardware_test_chips_video_test_backing_write(&fixture, NXVM_HARDWARE_CHIPS_VIDEO_TEXT_BASE + 1u,
             &sentinel, LIB_SIZE_MAX) != LIB_STATUS_INVALID_ARGUMENT;
         failed |= nxvm_hardware_chips_video_configure_cga_memory(video, &nxvm_hardware_chips_video_cga_aperture) != LIB_STATUS_OK;
         failed |= nxvm_hardware_chips_video_memory_query(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_CGA,
@@ -1027,13 +1029,13 @@ lib_i32 main(void)
                 nxvm_hardware_chips_video_configure_ega_controllers(video, &controllers) != LIB_STATUS_OK ||
                 nxvm_hardware_chips_video_configure_ega_personality(video, NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC) != LIB_STATUS_OK ||
                 (kind == 1u && nxvm_hardware_chips_video_configure_vga(video) != LIB_STATUS_OK);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 5u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 5u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x31u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x2du);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x31u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 5u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 5u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x31u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x2du);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x31u);
             for (lib_u8 pass = 0u; pass < 2u; ++pass) {
                 lib_memory_copy(&before, &video->data, sizeof(before));
                 for (lib_size index = 0u; index < sizeof(registers) / sizeof(registers[0]); ++index) {
@@ -1066,11 +1068,11 @@ lib_i32 main(void)
             nxvm_hardware_chips_video_reset(video);
             failed |= nxvm_hardware_chips_video_ticks_until_event(video, &due) != LIB_STATUS_UNSUPPORTED ||
                 due != 0xa5u;
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 1u);
-            failed |= !write_crtc(video, 0u, 6u) || !write_crtc(video, 1u, 3u) ||
-                !write_crtc(video, 6u, 8u) || !write_crtc(video, 7u, 0u) ||
-                !write_crtc(video, 0x12u, 3u) || !write_crtc(video, 0x15u, 5u) ||
-                !write_crtc(video, 0x10u, 7u) || !write_crtc(video, 0x11u, 0x19u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 1u);
+            failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 0u, 6u) || !nxvm_hardware_test_chips_video_write_crtc(video, 1u, 3u) ||
+                !nxvm_hardware_test_chips_video_write_crtc(video, 6u, 8u) || !nxvm_hardware_test_chips_video_write_crtc(video, 7u, 0u) ||
+                !nxvm_hardware_test_chips_video_write_crtc(video, 0x12u, 3u) || !nxvm_hardware_test_chips_video_write_crtc(video, 0x15u, 5u) ||
+                !nxvm_hardware_test_chips_video_write_crtc(video, 0x10u, 7u) || !nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0x19u);
             failed |= nxvm_hardware_chips_video_ticks_until_event(video, &due) != LIB_STATUS_OK || due != 32u;
             nxvm_hardware_chips_video_advance(video, 31u);
             failed |= nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
@@ -1078,21 +1080,21 @@ lib_i32 main(void)
             nxvm_hardware_chips_video_advance(video, 1u);
             failed |= nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
                 !observation.vertical_interrupt ||
-                (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL) & 0x80u) == 0u ||
-                (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 8u) != 0u;
+                (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL) & 0x80u) == 0u ||
+                (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 8u) != 0u;
             due = 0xa5u;
             failed |= nxvm_hardware_chips_video_ticks_until_event(video, &due) != LIB_STATUS_UNSUPPORTED ||
                 due != 0xa5u;
-            failed |= !write_crtc(video, 0x11u, 0x39u) ||
+            failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0x39u) ||
                 nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
                 observation.vertical_interrupt;
-            failed |= !write_crtc(video, 0x11u, 0x19u) ||
+            failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0x19u) ||
                 nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
                 !observation.vertical_interrupt;
-            failed |= !write_crtc(video, 0x11u, 9u) ||
+            failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 9u) ||
                 nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
                 observation.vertical_interrupt;
-            failed |= !write_crtc(video, 0x11u, 0x19u) ||
+            failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0x19u) ||
                 nxvm_hardware_chips_video_ticks_until_event(video, &due) != LIB_STATUS_OK || due != 80u;
             nxvm_hardware_chips_video_advance(video, 79u);
             failed |= nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
@@ -1100,26 +1102,26 @@ lib_i32 main(void)
             nxvm_hardware_chips_video_advance(video, 1u);
             failed |= nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
                 !observation.vertical_interrupt;
-            failed |= !write_crtc(video, 0x11u, 9u) || !write_crtc(video, 0x11u, 0x19u);
+            failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 9u) || !nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0x19u);
             nxvm_hardware_chips_video_advance(video, LIB_UINT64_MAX);
             failed |= nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
                 !observation.vertical_interrupt;
             nxvm_hardware_chips_video_advance(video, 1u);
-            failed |= (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 8u) == 0u;
-            failed |= !write_crtc(video, 0x11u, 9u);
+            failed |= (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 8u) == 0u;
+            failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 9u);
             nxvm_hardware_chips_video_advance(video, 80u);
             failed |= nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
                 observation.vertical_interrupt;
             due = 0xa5u;
             failed |= nxvm_hardware_chips_video_ticks_until_event(video, &due) != LIB_STATUS_UNSUPPORTED ||
-                due != 0xa5u || !write_crtc(video, 0x11u, 0x39u);
+                due != 0xa5u || !nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0x39u);
             nxvm_hardware_chips_video_advance(video, 80u);
             failed |= nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
                 observation.vertical_interrupt ||
-                (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL) & 0x80u) != 0u;
-            failed |= !write_crtc(video, 0x11u, 0x19u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+                (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL) & 0x80u) != 0u;
+            failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0x19u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
             nxvm_hardware_chips_video_advance(video, 80u);
             failed |= nxvm_hardware_chips_video_ticks_until_event(video, &due) != LIB_STATUS_UNSUPPORTED ||
                 nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
@@ -1127,10 +1129,10 @@ lib_i32 main(void)
             nxvm_hardware_chips_video_reset(video);
             failed |= nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
                 observation.vertical_interrupt;
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 1u);
-            failed |= !write_crtc(video, 0u, 6u) || !write_crtc(video, 6u, 8u) ||
-                !write_crtc(video, 7u, 9u) || !write_crtc(video, 0x15u, 5u) ||
-                !write_crtc(video, 0x11u, 0x19u) ||
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 1u);
+            failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 0u, 6u) || !nxvm_hardware_test_chips_video_write_crtc(video, 6u, 8u) ||
+                !nxvm_hardware_test_chips_video_write_crtc(video, 7u, 9u) || !nxvm_hardware_test_chips_video_write_crtc(video, 0x15u, 5u) ||
+                !nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0x19u) ||
                 nxvm_hardware_chips_video_ticks_until_event(video, &due) != LIB_STATUS_OK || due != 2080u;
             nxvm_hardware_chips_video_advance(video, 2079u);
             failed |= nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
@@ -1139,10 +1141,10 @@ lib_i32 main(void)
             failed |= nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
                 !observation.vertical_interrupt;
             nxvm_hardware_chips_video_reset(video);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 1u);
-            failed |= !write_crtc(video, 0u, 6u) || !write_crtc(video, 6u, 8u) ||
-                !write_crtc(video, 7u, 0u) || !write_crtc(video, 0x15u, 5u) ||
-                !write_crtc(video, 0x17u, 0xe7u) || !write_crtc(video, 0x11u, 0x19u) ||
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 1u);
+            failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 0u, 6u) || !nxvm_hardware_test_chips_video_write_crtc(video, 6u, 8u) ||
+                !nxvm_hardware_test_chips_video_write_crtc(video, 7u, 0u) || !nxvm_hardware_test_chips_video_write_crtc(video, 0x15u, 5u) ||
+                !nxvm_hardware_test_chips_video_write_crtc(video, 0x17u, 0xe7u) || !nxvm_hardware_test_chips_video_write_crtc(video, 0x11u, 0x19u) ||
                 nxvm_hardware_chips_video_ticks_until_event(video, &due) != LIB_STATUS_OK || due != 72u;
             nxvm_hardware_chips_video_advance(video, 71u);
             failed |= nxvm_hardware_chips_video_observe_bus(video, &observation) != LIB_STATUS_OK ||
@@ -1171,8 +1173,8 @@ lib_i32 main(void)
             failed |= nxvm_hardware_chips_video_configure_ega_sequencer(video, &sequencer) != LIB_STATUS_OK ||
                 nxvm_hardware_chips_video_configure_ega_controllers(video, &controllers) != LIB_STATUS_OK;
             if (kind != 0u) failed |= nxvm_hardware_chips_video_configure_vga(video) != LIB_STATUS_OK;
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 1u);
-            video_test_text_geometry(video, 80u, 25u, 14u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 1u);
+            nxvm_hardware_test_chips_video_test_text_geometry(video, 80u, 25u, 14u);
             for (lib_u8 start = 0u; start < 32u; ++start) {
                 for (lib_u8 end = 0u; end < 32u; ++end) {
                     const lib_u8 first = (lib_u8)(start + (kind == 0u ? 1u : 0u));
@@ -1181,7 +1183,7 @@ lib_i32 main(void)
                     for (lib_u8 disabled = 0u; disabled < 2u; ++disabled) {
                         const lib_u8 value = (lib_u8)(start | (disabled << 5u));
 
-                        failed |= !write_crtc(video, 0x0au, value) || !write_crtc(video, 0x0bu, end) ||
+                        failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 0x0au, value) || !nxvm_hardware_test_chips_video_write_crtc(video, 0x0bu, end) ||
                             video->data.crtc[0x0au] != (kind == 0u ? start : value) ||
                             nxvm_hardware_chips_video_capture_snapshot_from(video, &reader, cursor_snapshot) != LIB_STATUS_OK ||
                             cursor_snapshot->cursor_top != first || cursor_snapshot->cursor_bottom != end ||
@@ -1215,28 +1217,28 @@ lib_i32 main(void)
             failed |= nxvm_hardware_chips_video_configure_ega_sequencer(video, &sequencer) != LIB_STATUS_OK ||
                 nxvm_hardware_chips_video_configure_ega_controllers(video, &controllers) != LIB_STATUS_OK ||
                 nxvm_hardware_chips_video_configure_ega_personality(video, NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC) != LIB_STATUS_OK;
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 1u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 1u);
             /* Attribute interpretation cannot override GC text scanout. */
-            video_test_text_geometry(video, 80u, 25u, 8u);
-            write_attribute(video, 16u, 1u);
+            nxvm_hardware_test_chips_video_test_text_geometry(video, 80u, 25u, 8u);
+            nxvm_hardware_test_chips_video_write_attribute(video, 16u, 1u);
             failed |= nxvm_hardware_chips_video_capture_snapshot_from(video, &reader, snapshot) != LIB_STATUS_OK ||
                 snapshot->kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT ||
                 snapshot->columns != 80u || snapshot->rows != 25u;
-            write_attribute(video, 18u, 0x3fu);
+            nxvm_hardware_test_chips_video_write_attribute(video, 18u, 0x3fu);
             failed |= video->data.attribute[18] != 0x3fu;
             for (lib_size color = 0u; color < sizeof(colors); ++color) {
-                write_attribute(video, 1u, colors[color]);
+                nxvm_hardware_test_chips_video_write_attribute(video, 1u, colors[color]);
                 failed |= nxvm_hardware_chips_video_capture_snapshot_from(video, &reader, snapshot) != LIB_STATUS_OK ||
                     snapshot->palette_rgb[1] != rgb[color] || !snapshot->buffer_changed;
                 failed |= nxvm_hardware_chips_video_capture_snapshot_from(video, &reader, snapshot) != LIB_STATUS_OK ||
                     snapshot->buffer_changed;
             }
-            write_attribute(video, 18u, 0x05u);
+            nxvm_hardware_test_chips_video_write_attribute(video, 18u, 0x05u);
             failed |= nxvm_hardware_chips_video_capture_snapshot_from(video, &reader, snapshot) != LIB_STATUS_OK ||
                 snapshot->palette_rgb[3] != 0xffffffu || !snapshot->buffer_changed;
             failed |= nxvm_hardware_chips_video_capture_snapshot_from(video, &reader, snapshot) != LIB_STATUS_OK ||
                 snapshot->buffer_changed;
-            write_attribute(video, 0u, 0x3fu);
+            nxvm_hardware_test_chips_video_write_attribute(video, 0u, 0x3fu);
             failed |= nxvm_hardware_chips_video_capture_snapshot_from(video, &reader, snapshot) != LIB_STATUS_OK ||
                 snapshot->palette_rgb[0] != 0xffffffu || !snapshot->buffer_changed;
             {
@@ -1248,12 +1250,12 @@ lib_i32 main(void)
                 };
                 lib_u8 byte;
 
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 6u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 6u);
                 for (lib_u8 plane = 0u; plane < 4u; ++plane) {
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, (lib_u8)(1u << plane));
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, (lib_u8)(1u << plane));
                     for (lib_u8 address = 0u; address < 2u; ++address)
                         failed |= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                             0xa0000u + address, &markers[plane], 1u) != LIB_STATUS_OK;
@@ -1267,12 +1269,12 @@ lib_i32 main(void)
                     const lib_u8 address = test_case & 1u;
                     const lib_u8 plane = read_planes[read_odd_even][map][address];
 
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, write_odd_even ? 2u : 6u);
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, read_odd_even ? 0x10u : 0u);
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 4u);
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, map);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, write_odd_even ? 2u : 6u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, read_odd_even ? 0x10u : 0u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 4u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, map);
                     failed |= nxvm_hardware_chips_video_memory_read(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                         0xa0000u + address, &byte, 1u) != LIB_STATUS_OK ||
                         byte != (plane < 4u ? markers[plane] : 0u) ||
@@ -1284,39 +1286,39 @@ lib_i32 main(void)
                         byte != (plane < 4u ? markers[plane] : 0u) ||
                         lib_memory_compare(video->data.ega_latches, held_latches, sizeof(held_latches)) != 0;
                 }
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 0u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 0u);
                 for (lib_u8 address = 0u; address < 2u; ++address) {
                     byte = 0xa5u;
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 0x0fu);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 0x0fu);
                     failed |= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                         0xa0000u + address, &byte, 1u) != LIB_STATUS_OK;
                     for (lib_u8 plane = 0u; plane < 4u; ++plane) {
-                        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 4u);
-                        video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, plane);
+                        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 4u);
+                        nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, plane);
                         failed |= nxvm_hardware_chips_video_memory_read(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                             0xa0000u + address, &byte, 1u) != LIB_STATUS_OK ||
                             byte != ((plane & 1u) == address ? 0xa5u : markers[plane]);
                     }
                 }
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
                 byte = 0x5au;
                 failed |= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                     0xa0000u, &byte, 1u) != LIB_STATUS_OK ||
                     nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                     0xa0001u, &byte, 1u) != LIB_STATUS_OK;
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 4u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 0u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 4u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 0u);
                 failed |= nxvm_hardware_chips_video_memory_read(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                     0xa0000u, &byte, 1u) != LIB_STATUS_OK || byte != 0xa5u;
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 1u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 1u);
                 failed |= nxvm_hardware_chips_video_memory_read(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                     0xa0000u, &byte, 1u) != LIB_STATUS_OK || byte != 0x22u ||
                     nxvm_hardware_chips_video_memory_read(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                     0xa0001u, &byte, 1u) != LIB_STATUS_OK || byte != 0x5au;
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 3u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 3u);
                 failed |= nxvm_hardware_chips_video_memory_read(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                     0xa0001u, &byte, 1u) != LIB_STATUS_OK || byte != 0xa5u;
             }
@@ -1346,12 +1348,12 @@ lib_i32 main(void)
                 }
                 for (lib_u32 index = 0u; index < NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES; ++index)
                     seed[index] = (lib_u8)(index ^ (index >> 8u));
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 5u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 6u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 15u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 5u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 6u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 15u);
                 failed |= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                     0xa0000u, seed, NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANE_BYTES) != LIB_STATUS_OK;
                 for (lib_u8 test_case = 0u; test_case < 64u; ++test_case) {
@@ -1361,13 +1363,13 @@ lib_i32 main(void)
                     const lib_bool high = (test_case & 16u) != 0u;
                     const lib_bool sequential = (test_case & 32u) != 0u;
 
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL,
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL,
                         (lib_u8)((3u) | (high ? 0x20u : 0u)));
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA,
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA,
                         (lib_u8)((map << 2u) | (chain ? 2u : 0u)));
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA,
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA,
                         (lib_u8)((extended ? 2u : 0u) | (sequential ? 4u : 0u)));
                     for (lib_size address = 0u; address < sizeof(offsets) / sizeof(offsets[0]); ++address) {
                         lib_u32 expected = offsets[address][!extended ? 1u : map >= 2u ? 2u : 3u];
@@ -1391,12 +1393,12 @@ lib_i32 main(void)
                 for (lib_u8 map = 0u; map < 4u; ++map) {
                     const lib_u8 pair[] = {0xa5u, 0x5au};
 
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, (lib_u8)((map << 2u) | 2u));
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 0x10u);
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
-                    video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, (lib_u8)((map << 2u) | 2u));
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 0x10u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 4u);
+                    nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 2u);
                     failed |= nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                         bases[map] + 2u, pair, sizeof(pair)) != LIB_STATUS_OK;
                     for (lib_u8 address = 0u; address < 2u; ++address)
@@ -1406,17 +1408,17 @@ lib_i32 main(void)
                         failed |= video->data.ega_latches[plane] != pair[plane & 1u];
                 }
                 lib_release(seed);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 4u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 0u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 4u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_GRAPHICS_DATA, 0u);
             }
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0u);
             failed |= nxvm_hardware_chips_video_capture_snapshot_from(video, &reader, snapshot) != LIB_STATUS_OK ||
                 snapshot->palette_rgb[0] != 0u || snapshot->palette_rgb[1] != 0u ||
                 snapshot->cursor_visible || !snapshot->buffer_changed;
-            (void)video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x20u);
+            (void)nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x20u);
             failed |= nxvm_hardware_chips_video_capture_snapshot_from(video, &reader, snapshot) != LIB_STATUS_OK ||
                 snapshot->palette_rgb[0] != 0xffffffu || !snapshot->buffer_changed;
             nxvm_hardware_chips_video_destroy(video);
@@ -1436,12 +1438,12 @@ lib_i32 main(void)
             failed |= nxvm_hardware_chips_video_configure_ega_sequencer(video, &sequencer) != LIB_STATUS_OK ||
                 nxvm_hardware_chips_video_configure_ega_controllers(video, &controllers) != LIB_STATUS_OK ||
                 nxvm_hardware_chips_video_configure_ega_personality(video, NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC) != LIB_STATUS_OK;
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
-            failed |= !write_crtc(video, 0u, 40u) || !write_crtc(video, 1u, 39u) ||
-                !write_crtc(video, 6u, 208u) || !write_crtc(video, 7u, 0x10u) ||
-                !write_crtc(video, 0x12u, 199u) || !write_crtc(video, 0x13u, 20u) ||
-                !write_crtc(video, 0x15u, 200u) || !write_crtc(video, 0x17u, 0xe3u) ||
-                !write_crtc(video, 0x18u, 0xffu) ||
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
+            failed |= !nxvm_hardware_test_chips_video_write_crtc(video, 0u, 40u) || !nxvm_hardware_test_chips_video_write_crtc(video, 1u, 39u) ||
+                !nxvm_hardware_test_chips_video_write_crtc(video, 6u, 208u) || !nxvm_hardware_test_chips_video_write_crtc(video, 7u, 0x10u) ||
+                !nxvm_hardware_test_chips_video_write_crtc(video, 0x12u, 199u) || !nxvm_hardware_test_chips_video_write_crtc(video, 0x13u, 20u) ||
+                !nxvm_hardware_test_chips_video_write_crtc(video, 0x15u, 200u) || !nxvm_hardware_test_chips_video_write_crtc(video, 0x17u, 0xe3u) ||
+                !nxvm_hardware_test_chips_video_write_crtc(video, 0x18u, 0xffu) ||
                 nxvm_hardware_chips_video_memory_write(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR,
                     0xa0008u, &(lib_u8){0x80u}, 1u) != LIB_STATUS_OK ||
                 nxvm_hardware_chips_video_memory_read(video, NXVM_HARDWARE_CHIPS_VIDEO_MEMORY_PLANAR, 0xa0008u,
@@ -1458,28 +1460,28 @@ lib_i32 main(void)
                     case 2u: expected = (lib_u8)((color & 16u) | (color & 32u)); break;
                     default: break;
                     }
-                    write_attribute(video, 15u, color);
-                    write_attribute(video, 18u, (lib_u8)((select << 4u) | 15u));
+                    nxvm_hardware_test_chips_video_write_attribute(video, 15u, color);
+                    nxvm_hardware_test_chips_video_write_attribute(video, 18u, (lib_u8)((select << 4u) | 15u));
                     generation = video->data.dirty_generation;
-                    failed |= (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) != expected ||
-                        (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) != expected ||
+                    failed |= (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) != expected ||
+                        (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) != expected ||
                         video->data.dirty_generation != generation;
                 }
             }
-            write_attribute(video, 18u, 15u);
-            failed |= (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) != 0x30u;
+            nxvm_hardware_test_chips_video_write_attribute(video, 18u, 15u);
+            failed |= (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) != 0x30u;
             nxvm_hardware_chips_video_advance(video, 1u);
-            failed |= (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) != 0u;
+            failed |= (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 0x30u) != 0u;
             for (lib_u8 plane = 0u; plane < NXVM_HARDWARE_CHIPS_VIDEO_EGA_PLANES; ++plane)
                 failed |= video->data.ega_latches[plane] != 0x80u;
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
-            video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 9u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
+            nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_SEQUENCER_DATA, 9u);
             nxvm_hardware_chips_video_advance(video, 70u);
-            failed |= (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 1u) == 0u;
+            failed |= (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 1u) == 0u;
             nxvm_hardware_chips_video_advance(video, 1u);
-            failed |= (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 1u) != 0u;
+            failed |= (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 1u) != 0u;
             nxvm_hardware_chips_video_advance(video, 4u);
-            failed |= (video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 1u) == 0u;
+            failed |= (nxvm_hardware_test_chips_video_test_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) & 1u) == 0u;
             nxvm_hardware_chips_video_destroy(video);
         }
     }
@@ -1504,11 +1506,11 @@ lib_i32 main(void)
                 nxvm_hardware_chips_video_data before;
                 lib_u8 value = 0xa5u;
 
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL,
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL,
                     (lib_u8)(color | 2u));
-                video_test_write(video, indices[color], 0x0eu);
-                video_test_write(video, data[color], 0x12u);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x20u);
+                nxvm_hardware_test_chips_video_test_write(video, indices[color], 0x0eu);
+                nxvm_hardware_test_chips_video_test_write(video, data[color], 0x12u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_ATTRIBUTE, 0x20u);
                 lib_memory_copy(&before, &video->data, sizeof(before));
                 failed |= !before.attribute_data_phase ||
                     nxvm_hardware_chips_video_register_read(video, data[color ^ 1u], &value) != LIB_STATUS_OK ||
@@ -1535,7 +1537,7 @@ lib_i32 main(void)
                 failed |= nxvm_hardware_chips_video_configure_ega_sequencer(video, &sequencer) != LIB_STATUS_OK ||
                     nxvm_hardware_chips_video_configure_ega_controllers(video, &controllers) != LIB_STATUS_OK ||
                     nxvm_hardware_chips_video_configure_ega_personality(video, NXVM_HARDWARE_CHIPS_VIDEO_EGA_PERSONALITY_GENERIC) != LIB_STATUS_OK;
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
             }
             for (lib_u8 index = 0u; index < 32u; ++index) {
                 const lib_bool readable = kind == 0u ? index >= 14u && index <= 17u :
@@ -1543,8 +1545,8 @@ lib_i32 main(void)
                 nxvm_hardware_chips_video_data before;
                 lib_u8 value = 0xa5u;
 
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_INDEX, index);
-                video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_DATA, 0x5au);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_INDEX, index);
+                nxvm_hardware_test_chips_video_test_write(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_DATA, 0x5au);
                 lib_memory_copy(&before, &video->data, sizeof(before));
                 failed |= nxvm_hardware_chips_video_register_read(video, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_CRTC_DATA, &value) !=
                         LIB_STATUS_OK ||

@@ -1,6 +1,6 @@
 #include "nxvm-hardware/chips/dma8237/dma8237_interface.h"
 
-typedef struct transfer_probe {
+typedef struct nxvm_hardware_test_chips_dma8237_transfer_probe {
     lib_u32 cycles;
     lib_u32 terminals;
     lib_u8 channel;
@@ -8,12 +8,12 @@ typedef struct transfer_probe {
     nxvm_hardware_chips_dma8237_cycle kind;
     lib_status result;
     lib_u8 byte;
-} transfer_probe;
+} nxvm_hardware_test_chips_dma8237_transfer_probe;
 
-static lib_status cycle(void *context, nxvm_hardware_chips_dma8237_cycle kind, lib_u8 channel,
+static lib_status nxvm_hardware_test_chips_dma8237_cycle(void *context, nxvm_hardware_chips_dma8237_cycle kind, lib_u8 channel,
     lib_u16 address, lib_u8 *byte)
 {
-    transfer_probe *probe = context;
+    nxvm_hardware_test_chips_dma8237_transfer_probe *probe = context;
     ++probe->cycles;
     probe->channel = channel;
     probe->address = address;
@@ -23,14 +23,14 @@ static lib_status cycle(void *context, nxvm_hardware_chips_dma8237_cycle kind, l
     return probe->result;
 }
 
-static void terminal(void *context, lib_u8 channel)
+static void nxvm_hardware_test_chips_dma8237_terminal(void *context, lib_u8 channel)
 {
-    transfer_probe *probe = context;
+    nxvm_hardware_test_chips_dma8237_transfer_probe *probe = context;
     ++probe->terminals;
     probe->channel = channel;
 }
 
-static lib_u16 read_word(nxvm_hardware_chips_dma8237_device *dma, lib_u8 selector)
+static lib_u16 nxvm_hardware_test_chips_dma8237_read_word(nxvm_hardware_chips_dma8237_device *dma, lib_u8 selector)
 {
     lib_u8 low = 0u;
     lib_u8 high = 0u;
@@ -40,26 +40,26 @@ static lib_u16 read_word(nxvm_hardware_chips_dma8237_device *dma, lib_u8 selecto
     return (lib_u16)(low | (lib_u16)high << 8);
 }
 
-static void write_word(nxvm_hardware_chips_dma8237_device *dma, lib_u8 selector, lib_u16 value)
+static void nxvm_hardware_test_chips_dma8237_write_word(nxvm_hardware_chips_dma8237_device *dma, lib_u8 selector, lib_u16 value)
 {
     nxvm_hardware_chips_dma8237_write_register(dma, 12u, 0u);
     nxvm_hardware_chips_dma8237_write_register(dma, selector, (lib_u8)value);
     nxvm_hardware_chips_dma8237_write_register(dma, selector, (lib_u8)(value >> 8));
 }
 
-static lib_bool first_transfer(nxvm_hardware_chips_dma8237_device *dma, lib_u8 channel, lib_u8 mode,
+static lib_bool nxvm_hardware_test_chips_dma8237_first_transfer(nxvm_hardware_chips_dma8237_device *dma, lib_u8 channel, lib_u8 mode,
     lib_u8 kind, lib_bool compressed, lib_bool fail)
 {
-    transfer_probe probe = { 0u };
-    nxvm_hardware_chips_dma8237_bus bus = { cycle, terminal, &probe };
+    nxvm_hardware_test_chips_dma8237_transfer_probe probe = { 0u };
+    nxvm_hardware_chips_dma8237_bus bus = { nxvm_hardware_test_chips_dma8237_cycle, nxvm_hardware_test_chips_dma8237_terminal, &probe };
     lib_u8 clocks = compressed ? 3u : 4u;
     lib_u8 index;
     lib_u8 status = 0u;
     lib_bool failed = LIB_FALSE;
     nxvm_hardware_chips_dma8237_reset(dma);
     probe.result = fail ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
-    write_word(dma, channel * 2u, 0x1234u);
-    write_word(dma, channel * 2u + 1u, 0u);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, channel * 2u, 0x1234u);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, channel * 2u + 1u, 0u);
     nxvm_hardware_chips_dma8237_write_register(dma, 8u, compressed ? 8u : 0u);
     nxvm_hardware_chips_dma8237_write_register(dma, 11u, (lib_u8)(mode << 6 | kind << 2 | channel));
     nxvm_hardware_chips_dma8237_write_register(dma, 10u, channel);
@@ -69,13 +69,13 @@ static lib_bool first_transfer(nxvm_hardware_chips_dma8237_device *dma, lib_u8 c
     for (index = 0u; index < clocks - 1u; ++index) {
         nxvm_hardware_chips_dma8237_advance(dma, &bus);
         failed |= probe.cycles != 0u || probe.terminals != 0u;
-        failed |= read_word(dma, channel * 2u) != 0x1234u;
+        failed |= nxvm_hardware_test_chips_dma8237_read_word(dma, channel * 2u) != 0x1234u;
     }
     nxvm_hardware_chips_dma8237_advance(dma, &bus);
     failed |= probe.cycles != 1u || probe.channel != channel;
     failed |= probe.address != 0x1234u || probe.kind != (nxvm_hardware_chips_dma8237_cycle)kind;
-    failed |= read_word(dma, channel * 2u) != (fail ? 0x1234u : 0x1235u);
-    failed |= read_word(dma, channel * 2u + 1u) != (fail ? 0u : 0xffffu);
+    failed |= nxvm_hardware_test_chips_dma8237_read_word(dma, channel * 2u) != (fail ? 0x1234u : 0x1235u);
+    failed |= nxvm_hardware_test_chips_dma8237_read_word(dma, channel * 2u + 1u) != (fail ? 0u : 0xffffu);
     failed |= probe.terminals != (fail ? 0u : 1u);
     failed |= nxvm_hardware_chips_dma8237_get_signals(dma).active_channel != 4u;
     nxvm_hardware_chips_dma8237_read_register(dma, 8u, &status);
@@ -87,17 +87,17 @@ static lib_bool first_transfer(nxvm_hardware_chips_dma8237_device *dma, lib_u8 c
     return failed;
 }
 
-static lib_bool memory_to_memory(nxvm_hardware_chips_dma8237_device *dma)
+static lib_bool nxvm_hardware_test_chips_dma8237_memory_to_memory(nxvm_hardware_chips_dma8237_device *dma)
 {
-    transfer_probe probe = { 0u };
-    nxvm_hardware_chips_dma8237_bus bus = { cycle, terminal, &probe };
+    nxvm_hardware_test_chips_dma8237_transfer_probe probe = { 0u };
+    nxvm_hardware_chips_dma8237_bus bus = { nxvm_hardware_test_chips_dma8237_cycle, nxvm_hardware_test_chips_dma8237_terminal, &probe };
     lib_u8 clock;
     lib_u8 value = 0u;
     lib_bool failed = LIB_FALSE;
     nxvm_hardware_chips_dma8237_reset(dma);
-    write_word(dma, 0u, 0x2345u);
-    write_word(dma, 2u, 0x6789u);
-    write_word(dma, 3u, 0u);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, 0u, 0x2345u);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, 2u, 0x6789u);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, 3u, 0u);
     nxvm_hardware_chips_dma8237_write_register(dma, 8u, 1u);
     nxvm_hardware_chips_dma8237_write_register(dma, 9u, 4u);
     failed |= nxvm_hardware_chips_dma8237_get_signals(dma).requests != 1u;
@@ -111,7 +111,7 @@ static lib_bool memory_to_memory(nxvm_hardware_chips_dma8237_device *dma)
     failed |= probe.channel != 0u || probe.address != 0x2345u;
     nxvm_hardware_chips_dma8237_read_register(dma, 13u, &value);
     failed |= value != 0xa5u;
-    failed |= read_word(dma, 0u) != 0x2345u || read_word(dma, 2u) != 0x6789u;
+    failed |= nxvm_hardware_test_chips_dma8237_read_word(dma, 0u) != 0x2345u || nxvm_hardware_test_chips_dma8237_read_word(dma, 2u) != 0x6789u;
     for (clock = 0u; clock < 3u; ++clock) {
         nxvm_hardware_chips_dma8237_advance(dma, &bus);
         failed |= probe.cycles != 1u;
@@ -119,18 +119,18 @@ static lib_bool memory_to_memory(nxvm_hardware_chips_dma8237_device *dma)
     nxvm_hardware_chips_dma8237_advance(dma, &bus);
     failed |= probe.cycles != 2u || probe.kind != NXVM_HARDWARE_CHIPS_DMA8237_MEMORY_WRITE;
     failed |= probe.channel != 1u || probe.address != 0x6789u || probe.byte != 0xa5u;
-    failed |= read_word(dma, 0u) != 0x2346u || read_word(dma, 2u) != 0x678au;
-    failed |= read_word(dma, 3u) != 0xffffu || probe.terminals != 2u;
+    failed |= nxvm_hardware_test_chips_dma8237_read_word(dma, 0u) != 0x2346u || nxvm_hardware_test_chips_dma8237_read_word(dma, 2u) != 0x678au;
+    failed |= nxvm_hardware_test_chips_dma8237_read_word(dma, 3u) != 0xffffu || probe.terminals != 2u;
     failed |= nxvm_hardware_chips_dma8237_get_signals(dma).active_channel != 4u;
     nxvm_hardware_chips_dma8237_read_register(dma, 8u, &value);
     failed |= (value & 15u) != 2u;
     return failed;
 }
 
-static lib_bool reset_and_cascade(nxvm_hardware_chips_dma8237_device *dma)
+static lib_bool nxvm_hardware_test_chips_dma8237_reset_and_cascade(nxvm_hardware_chips_dma8237_device *dma)
 {
-    transfer_probe probe = { 0u };
-    nxvm_hardware_chips_dma8237_bus bus = { cycle, terminal, &probe };
+    nxvm_hardware_test_chips_dma8237_transfer_probe probe = { 0u };
+    nxvm_hardware_chips_dma8237_bus bus = { nxvm_hardware_test_chips_dma8237_cycle, nxvm_hardware_test_chips_dma8237_terminal, &probe };
     lib_u8 channel;
     lib_u8 clock;
     lib_bool failed = LIB_FALSE;
@@ -143,8 +143,8 @@ static lib_bool reset_and_cascade(nxvm_hardware_chips_dma8237_device *dma)
     failed |= nxvm_hardware_chips_dma8237_get_signals(dma).active_channel != 4u;
     /* Master clear resets control, requests and grants, not programmed
      * addresses/counts/modes. Software block requests remain non-maskable. */
-    write_word(dma, 4u, 0x1234u);
-    write_word(dma, 5u, 0x5678u);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, 4u, 0x1234u);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, 5u, 0x5678u);
     nxvm_hardware_chips_dma8237_write_register(dma, 11u, 0x82u);
     nxvm_hardware_chips_dma8237_write_register(dma, 9u, 6u);
     nxvm_hardware_chips_dma8237_grant(dma, 2u, LIB_FALSE);
@@ -152,7 +152,7 @@ static lib_bool reset_and_cascade(nxvm_hardware_chips_dma8237_device *dma)
     nxvm_hardware_chips_dma8237_write_register(dma, 13u, 0u);
     failed |= nxvm_hardware_chips_dma8237_get_signals(dma).requests != 0u;
     failed |= nxvm_hardware_chips_dma8237_get_signals(dma).active_channel != 4u;
-    failed |= read_word(dma, 4u) != 0x1234u || read_word(dma, 5u) != 0x5678u;
+    failed |= nxvm_hardware_test_chips_dma8237_read_word(dma, 4u) != 0x1234u || nxvm_hardware_test_chips_dma8237_read_word(dma, 5u) != 0x5678u;
     nxvm_hardware_chips_dma8237_write_register(dma, 9u, 6u);
     failed |= nxvm_hardware_chips_dma8237_get_signals(dma).requests != 4u;
     nxvm_hardware_chips_dma8237_write_register(dma, 9u, 2u);
@@ -163,16 +163,16 @@ static lib_bool reset_and_cascade(nxvm_hardware_chips_dma8237_device *dma)
     return failed;
 }
 
-static lib_bool maximum_count(nxvm_hardware_chips_dma8237_device *dma, lib_u8 mode)
+static lib_bool nxvm_hardware_test_chips_dma8237_maximum_count(nxvm_hardware_chips_dma8237_device *dma, lib_u8 mode)
 {
-    transfer_probe probe = {0};
-    const nxvm_hardware_chips_dma8237_bus bus = {cycle, terminal, &probe};
+    nxvm_hardware_test_chips_dma8237_transfer_probe probe = {0};
+    const nxvm_hardware_chips_dma8237_bus bus = {nxvm_hardware_test_chips_dma8237_cycle, nxvm_hardware_test_chips_dma8237_terminal, &probe};
     lib_u32 transfer;
     lib_u8 status = 0u;
 
     nxvm_hardware_chips_dma8237_reset(dma);
-    write_word(dma, 4u, 0x1234u);
-    write_word(dma, 5u, 0xffffu);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, 4u, 0x1234u);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, 5u, 0xffffu);
     nxvm_hardware_chips_dma8237_write_register(dma, 11u, (lib_u8)(mode << 6u | 6u));
     nxvm_hardware_chips_dma8237_write_register(dma, 10u, 2u);
     nxvm_hardware_chips_dma8237_set_request(dma, 2u, LIB_TRUE);
@@ -182,42 +182,42 @@ static lib_bool maximum_count(nxvm_hardware_chips_dma8237_device *dma, lib_u8 mo
         for (lib_u8 clock = 0u; clock < 4u && probe.cycles == transfer; ++clock)
             nxvm_hardware_chips_dma8237_advance(dma, &bus);
         if (probe.cycles != transfer + 1u ||
-            read_word(dma, 5u) != (lib_u16)(0xfffeu - transfer) ||
+            nxvm_hardware_test_chips_dma8237_read_word(dma, 5u) != (lib_u16)(0xfffeu - transfer) ||
             probe.terminals != (transfer == 65535u ? 1u : 0u)) return LIB_TRUE;
     }
     nxvm_hardware_chips_dma8237_read_register(dma, 8u, &status);
-    return read_word(dma, 4u) != 0x1234u || (status & 15u) != 4u ||
+    return nxvm_hardware_test_chips_dma8237_read_word(dma, 4u) != 0x1234u || (status & 15u) != 4u ||
         nxvm_hardware_chips_dma8237_get_signals(dma).active_channel != 4u;
 }
 
-static lib_bool maximum_memory_to_memory(nxvm_hardware_chips_dma8237_device *dma)
+static lib_bool nxvm_hardware_test_chips_dma8237_maximum_memory_to_memory(nxvm_hardware_chips_dma8237_device *dma)
 {
-    transfer_probe probe = {0};
-    const nxvm_hardware_chips_dma8237_bus bus = {cycle, terminal, &probe};
+    nxvm_hardware_test_chips_dma8237_transfer_probe probe = {0};
+    const nxvm_hardware_chips_dma8237_bus bus = {nxvm_hardware_test_chips_dma8237_cycle, nxvm_hardware_test_chips_dma8237_terminal, &probe};
 
     nxvm_hardware_chips_dma8237_reset(dma);
-    write_word(dma, 0u, 0x2345u);
-    write_word(dma, 2u, 0x6789u);
-    write_word(dma, 3u, 0xffffu);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, 0u, 0x2345u);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, 2u, 0x6789u);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, 3u, 0xffffu);
     nxvm_hardware_chips_dma8237_write_register(dma, 8u, 1u);
     nxvm_hardware_chips_dma8237_write_register(dma, 9u, 4u);
     nxvm_hardware_chips_dma8237_grant(dma, 0u, LIB_FALSE);
     for (lib_u8 clock = 0u; clock < 8u; ++clock) nxvm_hardware_chips_dma8237_advance(dma, &bus);
     return probe.cycles != 2u || probe.terminals != 0u ||
-        read_word(dma, 0u) != 0x2346u || read_word(dma, 2u) != 0x678au ||
-        read_word(dma, 3u) != 0xfffeu;
+        nxvm_hardware_test_chips_dma8237_read_word(dma, 0u) != 0x2346u || nxvm_hardware_test_chips_dma8237_read_word(dma, 2u) != 0x678au ||
+        nxvm_hardware_test_chips_dma8237_read_word(dma, 3u) != 0xfffeu;
 }
 
-static lib_bool completion(nxvm_hardware_chips_dma8237_device *dma, lib_u8 mode,
+static lib_bool nxvm_hardware_test_chips_dma8237_completion(nxvm_hardware_chips_dma8237_device *dma, lib_u8 mode,
     lib_bool autoinitialize, lib_bool masked, lib_bool external_eop)
 {
-    transfer_probe probe = {0};
-    const nxvm_hardware_chips_dma8237_bus bus = {cycle, terminal, &probe};
+    nxvm_hardware_test_chips_dma8237_transfer_probe probe = {0};
+    const nxvm_hardware_chips_dma8237_bus bus = {nxvm_hardware_test_chips_dma8237_cycle, nxvm_hardware_test_chips_dma8237_terminal, &probe};
     lib_u8 status = 0u;
 
     nxvm_hardware_chips_dma8237_reset(dma);
-    write_word(dma, 4u, 0x1234u);
-    write_word(dma, 5u, external_eop ? 5u : 0u);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, 4u, 0x1234u);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, 5u, external_eop ? 5u : 0u);
     nxvm_hardware_chips_dma8237_write_register(dma, 11u,
         (lib_u8)(mode << 6u | (autoinitialize ? 0x10u : 0u) | 6u));
     nxvm_hardware_chips_dma8237_write_register(dma, 10u, 2u);
@@ -228,9 +228,9 @@ static lib_bool completion(nxvm_hardware_chips_dma8237_device *dma, lib_u8 mode,
     for (lib_u8 clock = 0u; clock < 4u; ++clock) nxvm_hardware_chips_dma8237_advance(dma, &bus);
     nxvm_hardware_chips_dma8237_read_register(dma, 8u, &status);
     if (probe.cycles != (external_eop ? 0u : 1u) || probe.terminals != 1u ||
-        read_word(dma, 4u) !=
+        nxvm_hardware_test_chips_dma8237_read_word(dma, 4u) !=
             (autoinitialize || external_eop ? 0x1234u : 0x1235u) ||
-        read_word(dma, 5u) !=
+        nxvm_hardware_test_chips_dma8237_read_word(dma, 5u) !=
             (external_eop ? 5u : (autoinitialize ? 0u : 0xffffu)) ||
         (status & 15u) != 4u ||
         nxvm_hardware_chips_dma8237_get_signals(dma).active_channel != 4u ||
@@ -240,10 +240,10 @@ static lib_bool completion(nxvm_hardware_chips_dma8237_device *dma, lib_u8 mode,
     return nxvm_hardware_chips_dma8237_get_signals(dma).requests != 4u;
 }
 
-static lib_bool software_request_status(nxvm_hardware_chips_dma8237_device *dma)
+static lib_bool nxvm_hardware_test_chips_dma8237_software_request_status(nxvm_hardware_chips_dma8237_device *dma)
 {
-    transfer_probe probe = {0};
-    const nxvm_hardware_chips_dma8237_bus bus = {cycle, terminal, &probe};
+    nxvm_hardware_test_chips_dma8237_transfer_probe probe = {0};
+    const nxvm_hardware_chips_dma8237_bus bus = {nxvm_hardware_test_chips_dma8237_cycle, nxvm_hardware_test_chips_dma8237_terminal, &probe};
     lib_u8 status = 0u;
     nxvm_hardware_chips_dma8237_reset(dma);
     nxvm_hardware_chips_dma8237_write_register(dma, 11u, 0x82u);
@@ -257,7 +257,7 @@ static lib_bool software_request_status(nxvm_hardware_chips_dma8237_device *dma)
     nxvm_hardware_chips_dma8237_read_register(dma, 8u, &status);
     if (status != 0u || nxvm_hardware_chips_dma8237_get_signals(dma).requests != 0u)
         return LIB_TRUE;
-    write_word(dma, 5u, 0u);
+    nxvm_hardware_test_chips_dma8237_write_word(dma, 5u, 0u);
     nxvm_hardware_chips_dma8237_write_register(dma, 9u, 6u);
     nxvm_hardware_chips_dma8237_grant(dma, 2u, LIB_FALSE);
     for (lib_u8 clock = 0u; clock < 4u; ++clock) nxvm_hardware_chips_dma8237_advance(dma, &bus);
@@ -281,26 +281,26 @@ int main(void)
         for (mode = 0u; mode < 3u; ++mode) {
             for (kind = 0u; kind < 3u; ++kind) {
                 for (compressed = 0u; compressed < 2u; ++compressed) {
-                    failed |= first_transfer(dma, channel, mode, kind,
+                    failed |= nxvm_hardware_test_chips_dma8237_first_transfer(dma, channel, mode, kind,
                         compressed != 0u, LIB_FALSE);
-                    failed |= first_transfer(dma, channel, mode, kind,
+                    failed |= nxvm_hardware_test_chips_dma8237_first_transfer(dma, channel, mode, kind,
                         compressed != 0u, LIB_TRUE);
                 }
             }
         }
     }
-    failed |= memory_to_memory(dma);
-    failed |= reset_and_cascade(dma);
-    failed |= software_request_status(dma);
+    failed |= nxvm_hardware_test_chips_dma8237_memory_to_memory(dma);
+    failed |= nxvm_hardware_test_chips_dma8237_reset_and_cascade(dma);
+    failed |= nxvm_hardware_test_chips_dma8237_software_request_status(dma);
     for (mode = 0u; mode < 3u; ++mode) {
-        failed |= maximum_count(dma, mode);
+        failed |= nxvm_hardware_test_chips_dma8237_maximum_count(dma, mode);
         for (lib_u8 flags = 0u; flags < 8u; ++flags) {
-            failed |= completion(dma, mode,
+            failed |= nxvm_hardware_test_chips_dma8237_completion(dma, mode,
                 (flags & 1u) != 0u, (flags & 2u) != 0u,
                 (flags & 4u) != 0u);
         }
     }
-    failed |= maximum_memory_to_memory(dma);
+    failed |= nxvm_hardware_test_chips_dma8237_maximum_memory_to_memory(dma);
     nxvm_hardware_chips_dma8237_destroy(dma);
     return failed ? 1 : 0;
 }

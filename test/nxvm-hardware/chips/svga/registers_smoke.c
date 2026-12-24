@@ -1,18 +1,18 @@
 #include "lib/types/test_interface.h"
 #include "nxvm-hardware/chips/svga/svga_interface.h"
 
-static lib_u32 pixels[NXVM_HARDWARE_CHIPS_SVGA_BYTES / 4];
-static const lib_u32 colors[256];
+static lib_u32 nxvm_hardware_test_chips_svga_pixels[NXVM_HARDWARE_CHIPS_SVGA_BYTES / 4];
+static const lib_u32 nxvm_hardware_test_chips_svga_colors[256];
 
-static void check_mode(nxvm_hardware_chips_svga_device *chip, lib_u32 depth)
+static void nxvm_hardware_test_chips_svga_check_mode(nxvm_hardware_chips_svga_device *chip, lib_u32 depth)
 {
     const lib_u32 mode = (depth << 24) | (480u << 12) | 640u;
     nxvm_hardware_chips_svga_raster view;
-    pixels[0] = 1;
+    nxvm_hardware_test_chips_svga_pixels[0] = 1;
     nxvm_hardware_chips_svga_write(chip, 0, 4, mode);
-    lib_test_assert(pixels[0] == 1 && nxvm_hardware_chips_svga_read(chip, 0) == mode);
+    lib_test_assert(nxvm_hardware_test_chips_svga_pixels[0] == 1 && nxvm_hardware_chips_svga_read(chip, 0) == mode);
     nxvm_hardware_chips_svga_write(chip, 0, 4, mode | 0x80000000u);
-    lib_test_assert(!pixels[0]);
+    lib_test_assert(!nxvm_hardware_test_chips_svga_pixels[0]);
     nxvm_hardware_chips_svga_write(chip, 0, 4, 1);
     nxvm_hardware_chips_svga_write(chip, 4, 4, 639);
     lib_test_assert(nxvm_hardware_chips_svga_read(chip, 4) == 640);
@@ -20,10 +20,10 @@ static void check_mode(nxvm_hardware_chips_svga_device *chip, lib_u32 depth)
     nxvm_hardware_chips_svga_write(chip, 8, 4, 161);
     lib_test_assert(!nxvm_hardware_chips_svga_read(chip, 8));
     nxvm_hardware_chips_svga_write(chip, 8, 4, 804);
-    lib_test_assert(nxvm_hardware_chips_svga_view(chip, colors, &view));
+    lib_test_assert(nxvm_hardware_chips_svga_view(chip, nxvm_hardware_test_chips_svga_colors, &view));
     lib_test_assert(view.width == 640 && view.height == 480 && view.format == depth);
-    lib_test_assert(view.stride == 800 && view.palette == (depth == 8 ? colors : LIB_NULL));
-    lib_test_assert(view.pixels == pixels + 804 * depth / 32);
+    lib_test_assert(view.stride == 800 && view.palette == (depth == 8 ? nxvm_hardware_test_chips_svga_colors : LIB_NULL));
+    lib_test_assert(view.pixels == nxvm_hardware_test_chips_svga_pixels + 804 * depth / 32);
     for (unsigned i = 0; i < 4; ++i) {
         nxvm_hardware_chips_svga_write(chip, i, i ? 4 : 2, 0);
         lib_test_assert(nxvm_hardware_chips_svga_read(chip, i) == mode >> (8 * i));
@@ -34,12 +34,12 @@ static void check_mode(nxvm_hardware_chips_svga_device *chip, lib_u32 depth)
 
 lib_i32 main(void)
 {
-    nxvm_hardware_chips_svga_device chip = {.pixels = pixels};
+    nxvm_hardware_chips_svga_device chip = {.pixels = nxvm_hardware_test_chips_svga_pixels};
     nxvm_hardware_chips_svga_reset(&chip);
-    for (unsigned depth = 8; depth <= 32; depth *= 2) check_mode(&chip, depth);
+    for (unsigned depth = 8; depth <= 32; depth *= 2) nxvm_hardware_test_chips_svga_check_mode(&chip, depth);
     nxvm_hardware_chips_svga_extended_write(&chip, 0, 4, 256);
     nxvm_hardware_chips_svga_extended_write(&chip, 0, 4, 257);
-    lib_test_assert(nxvm_hardware_chips_svga_window(&chip) == (lib_u8 *)pixels + 255 * 65536);
+    lib_test_assert(nxvm_hardware_chips_svga_window(&chip) == (lib_u8 *)nxvm_hardware_test_chips_svga_pixels + 255 * 65536);
     nxvm_hardware_chips_svga_extended_write(&chip, 4, 4, 10000000);
     nxvm_hardware_chips_svga_extended_write(&chip, 4, 4, 40000001);
     lib_test_assert(nxvm_hardware_chips_svga_extended_read(&chip, 4) == 10000000);

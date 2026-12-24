@@ -6,22 +6,22 @@
 lib_i32 main(void)
 {
     nxvm_hardware_chips_video_device *vadp = LIB_NULL;
-    video_test_backing backing = {0};
-    const nxvm_hardware_chips_video_memory_reader reader = {video_test_backing_read, &backing};
+    nxvm_hardware_test_chips_video_test_backing backing = {0};
+    const nxvm_hardware_chips_video_memory_reader reader = {nxvm_hardware_test_chips_video_test_backing_read, &backing};
     nxvm_hardware_chips_video_snapshot snapshot;
     lib_u8 pixel = 0xa0u;
     lib_u32 status;
     lib_i32 failed = 0;
 
     if (nxvm_hardware_chips_video_create(&vadp) != LIB_STATUS_OK) return 1;
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MODE, 0x1au);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR, 0x0cu);
-    failed |= video_test_backing_write(&backing,
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MODE, 0x1au);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR, 0x0cu);
+    failed |= nxvm_hardware_test_chips_video_test_backing_write(&backing,
         NXVM_HARDWARE_CHIPS_VIDEO_VIDEO_BASE, &pixel,
         sizeof(pixel)) != LIB_STATUS_OK;
     lib_memory_set(&snapshot, 0, sizeof(snapshot));
     pixel = 0x40u;
-    failed |= video_test_backing_write(&backing,
+    failed |= nxvm_hardware_test_chips_video_test_backing_write(&backing,
         NXVM_HARDWARE_CHIPS_VIDEO_VIDEO_BASE + 0x2000u, &pixel,
         sizeof(pixel)) != LIB_STATUS_OK;
     failed |= nxvm_hardware_chips_video_capture_snapshot_from(vadp, &reader, &snapshot) != LIB_STATUS_OK ||
@@ -31,10 +31,10 @@ lib_i32 main(void)
         snapshot.pixels[2] != 1u || snapshot.pixels[3] != 0u ||
         snapshot.pixels[640u] != 0u || snapshot.pixels[641u] != 1u ||
         snapshot.palette_rgb[0] != 0u || snapshot.palette_rgb[1] != 0xff5555u;
-    status = video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
-    failed |= video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) != status;
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MODE, 0x12u);
-    video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MODE, 0x05u);
+    status = nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS);
+    failed |= nxvm_hardware_test_chips_video_test_read(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_COLOR_STATUS) != status;
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MODE, 0x12u);
+    nxvm_hardware_test_chips_video_test_write(vadp, NXVM_HARDWARE_CHIPS_VIDEO_REGISTER_MODE, 0x05u);
     failed |= nxvm_hardware_chips_video_capture_snapshot_from(vadp, &reader, &snapshot) != LIB_STATUS_OK ||
         snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT;
     nxvm_hardware_chips_video_destroy(vadp);

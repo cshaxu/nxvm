@@ -1,6 +1,6 @@
 #include "nxvm-hardware/chips/pic8259/pic8259_interface.h"
 
-static void program(nxvm_hardware_chips_pic8259_device *pic, lib_u8 vector, lib_u8 cascade, lib_u8 mode)
+static void nxvm_hardware_test_chips_pic8259_program(nxvm_hardware_chips_pic8259_device *pic, lib_u8 vector, lib_u8 cascade, lib_u8 mode)
 {
     nxvm_hardware_chips_pic8259_write_register(pic, 0u, 0x11u);
     nxvm_hardware_chips_pic8259_write_register(pic, 1u, vector);
@@ -8,7 +8,7 @@ static void program(nxvm_hardware_chips_pic8259_device *pic, lib_u8 vector, lib_
     nxvm_hardware_chips_pic8259_write_register(pic, 1u, mode);
 }
 
-static lib_u8 read(nxvm_hardware_chips_pic8259_device *pic, lib_u8 command)
+static lib_u8 nxvm_hardware_test_chips_pic8259_read(nxvm_hardware_chips_pic8259_device *pic, lib_u8 command)
 {
     lib_u8 value = 0xffu;
     nxvm_hardware_chips_pic8259_write_register(pic, 0u, command);
@@ -16,7 +16,7 @@ static lib_u8 read(nxvm_hardware_chips_pic8259_device *pic, lib_u8 command)
     return value;
 }
 
-static lib_bool single_chip(void)
+static lib_bool nxvm_hardware_test_chips_pic8259_single_chip(void)
 {
     nxvm_hardware_chips_pic8259_device *pic = LIB_NULL;
     nxvm_hardware_chips_pic8259_request request;
@@ -24,7 +24,7 @@ static lib_bool single_chip(void)
     lib_u64 ticks = 99u;
     lib_bool failed = LIB_FALSE;
     if (nxvm_hardware_chips_pic8259_create(LIB_TRUE, &pic) != LIB_STATUS_OK) return LIB_TRUE;
-    program(pic, 0x20u, 0u, 1u);
+    nxvm_hardware_test_chips_pic8259_program(pic, 0x20u, 0u, 1u);
     nxvm_hardware_chips_pic8259_set_inputs(pic, 0u, 0x22u, 0u);
     nxvm_hardware_chips_pic8259_register_state registers = {0u, 0xa5u, 0u};
     failed |= nxvm_hardware_chips_pic8259_capture_registers(LIB_NULL, &registers) != LIB_STATUS_INVALID_ARGUMENT || registers.imr != 0xa5u;
@@ -35,11 +35,11 @@ static lib_bool single_chip(void)
     failed |= nxvm_hardware_chips_pic8259_select(pic, &request) != LIB_STATUS_OK;
     failed |= request.vector != 0x21u || request.cascade;
     request = nxvm_hardware_chips_pic8259_acknowledge(pic);
-    failed |= request.vector != 0x21u || read(pic, 0x0bu) != 2u;
+    failed |= request.vector != 0x21u || nxvm_hardware_test_chips_pic8259_read(pic, 0x0bu) != 2u;
     failed |= nxvm_hardware_chips_pic8259_select(pic, &request) != LIB_STATUS_INVALID_STATE;
     nxvm_hardware_chips_pic8259_write_register(pic, 0u, 0x20u);
-    failed |= read(pic, 0x0cu) != 0x85u;
-    failed |= read(pic, 0x0bu) != 0x20u;
+    failed |= nxvm_hardware_test_chips_pic8259_read(pic, 0x0cu) != 0x85u;
+    failed |= nxvm_hardware_test_chips_pic8259_read(pic, 0x0bu) != 0x20u;
     nxvm_hardware_chips_pic8259_write_register(pic, 0u, 0x20u);
     failed |= nxvm_hardware_chips_pic8259_acknowledge(pic).vector != 0x27u;
 
@@ -71,7 +71,7 @@ static lib_bool single_chip(void)
     return failed;
 }
 
-static lib_bool cascade(void)
+static lib_bool nxvm_hardware_test_chips_pic8259_cascade(void)
 {
     nxvm_hardware_chips_pic8259_device *master = LIB_NULL;
     nxvm_hardware_chips_pic8259_device *slave = LIB_NULL;
@@ -83,8 +83,8 @@ static lib_bool cascade(void)
         nxvm_hardware_chips_pic8259_destroy(master);
         return LIB_TRUE;
     }
-    program(master, 8u, 4u, 0x11u);
-    program(slave, 0x70u, 2u, 1u);
+    nxvm_hardware_test_chips_pic8259_program(master, 8u, 4u, 0x11u);
+    nxvm_hardware_test_chips_pic8259_program(slave, 0x70u, 2u, 1u);
     failed |= !nxvm_hardware_chips_pic8259_cascade_address(slave, &address) || address != 2u;
     /* Slave ICW3 is an identity, not the master's bitmask of attached chips. */
     nxvm_hardware_chips_pic8259_set_inputs(slave, 0u, 2u, 0u);
@@ -99,8 +99,8 @@ static lib_bool cascade(void)
     /* SFNM permits a higher-priority slave request through its in-service line. */
     failed |= nxvm_hardware_chips_pic8259_select(master, &request) != LIB_STATUS_OK || !request.cascade;
     /* Poll acknowledges the same eligible SFNM line as the INT path. */
-    failed |= read(master, 0x0cu) != 0x82u;
-    failed |= read(slave, 0x0cu) != 0x80u;
+    failed |= nxvm_hardware_test_chips_pic8259_read(master, 0x0cu) != 0x82u;
+    failed |= nxvm_hardware_test_chips_pic8259_read(slave, 0x0cu) != 0x80u;
     nxvm_hardware_chips_pic8259_set_inputs(master, 0u, 0u, 0u);
     failed |= nxvm_hardware_chips_pic8259_select(master, &request) != LIB_STATUS_INVALID_STATE;
     nxvm_hardware_chips_pic8259_destroy(slave);
@@ -108,7 +108,7 @@ static lib_bool cascade(void)
     return failed;
 }
 
-static lib_bool initialization_and_level(void)
+static lib_bool nxvm_hardware_test_chips_pic8259_initialization_and_level(void)
 {
     nxvm_hardware_chips_pic8259_device *pic = LIB_NULL;
     nxvm_hardware_chips_pic8259_request request = {0u, 0xa5u, LIB_FALSE};
@@ -116,7 +116,7 @@ static lib_bool initialization_and_level(void)
     lib_u64 ticks = 0u;
     lib_bool failed = LIB_FALSE;
     if (nxvm_hardware_chips_pic8259_create(LIB_FALSE, &pic) != LIB_STATUS_OK) return LIB_TRUE;
-    program(pic, 0x20u, 0u, 1u);
+    nxvm_hardware_test_chips_pic8259_program(pic, 0x20u, 0u, 1u);
     nxvm_hardware_chips_pic8259_set_irq_timing(pic, timing);
     nxvm_hardware_chips_pic8259_write_register(pic, 1u, 2u);
     nxvm_hardware_chips_pic8259_set_inputs(pic, 0u, 2u, 0u);
@@ -161,14 +161,14 @@ static lib_bool initialization_and_level(void)
     return failed;
 }
 
-static lib_bool edge_input_lifetime(void)
+static lib_bool nxvm_hardware_test_chips_pic8259_edge_input_lifetime(void)
 {
     nxvm_hardware_chips_pic8259_device *pic = LIB_NULL;
     nxvm_hardware_chips_pic8259_request request = {0};
     nxvm_hardware_chips_pic8259_register_state registers = {0};
     lib_bool failed = LIB_FALSE;
     if (nxvm_hardware_chips_pic8259_create(LIB_TRUE, &pic) != LIB_STATUS_OK) return LIB_TRUE;
-    program(pic, 0x20u, 0u, 1u);
+    nxvm_hardware_test_chips_pic8259_program(pic, 0x20u, 0u, 1u);
 
     /* A masked request is observable while the line is high, but a falling
      * line before acknowledgement cannot become a later IRQ0. */
@@ -205,7 +205,7 @@ static lib_bool edge_input_lifetime(void)
 }
 
 /* Every IRQ can start a delay after an idle advance. */
-static lib_bool idle_then_delayed_unmask(void)
+static lib_bool nxvm_hardware_test_chips_pic8259_idle_then_delayed_unmask(void)
 {
     lib_bool failed = LIB_FALSE;
 
@@ -216,7 +216,7 @@ static lib_bool idle_then_delayed_unmask(void)
         const lib_u8 bit = (lib_u8)(1u << id);
 
         if (nxvm_hardware_chips_pic8259_create(LIB_TRUE, &pic) != LIB_STATUS_OK) return LIB_TRUE;
-        program(pic, 0x20u, 0u, 1u);
+        nxvm_hardware_test_chips_pic8259_program(pic, 0x20u, 0u, 1u);
         nxvm_hardware_chips_pic8259_advance(pic, 100u);
         timing[id] = 3u;
         nxvm_hardware_chips_pic8259_set_irq_timing(pic, timing);
@@ -236,6 +236,6 @@ static lib_bool idle_then_delayed_unmask(void)
 
 int main(void)
 {
-    return single_chip() | cascade() | initialization_and_level() |
-        edge_input_lifetime() | idle_then_delayed_unmask();
+    return nxvm_hardware_test_chips_pic8259_single_chip() | nxvm_hardware_test_chips_pic8259_cascade() | nxvm_hardware_test_chips_pic8259_initialization_and_level() |
+        nxvm_hardware_test_chips_pic8259_edge_input_lifetime() | nxvm_hardware_test_chips_pic8259_idle_then_delayed_unmask();
 }

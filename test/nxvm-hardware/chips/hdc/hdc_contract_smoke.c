@@ -2,7 +2,7 @@
 #include "lib/types/file_interface.h"
 #include "nxvm-hardware/chips/hdc/hdc.h"
 
-typedef struct fixture {
+typedef struct nxvm_hardware_test_chips_hdc_fixture {
     lib_bool irq, drq;
     lib_u32 reads, writes;
     lib_u32 queries;
@@ -20,28 +20,28 @@ typedef struct fixture {
     lib_bool read_only;
     lib_bool stored_records;
     nxvm_hardware_chips_hdc_record saved[2];
-} fixture;
+} nxvm_hardware_test_chips_hdc_fixture;
 
-static const nxvm_hardware_chips_hdc_geometry geometry = {
+static const nxvm_hardware_chips_hdc_geometry nxvm_hardware_test_chips_hdc_geometry = {
     .logical_sector_count = 2u, .bytes_per_sector = 512u,
     .cylinders = 1u, .heads = 1u, .sectors_per_track = 2u
 };
 
-static nxvm_hardware_chips_hdc_record_result query(void *context, lib_u8 unit, nxvm_hardware_chips_hdc_medium *out)
+static nxvm_hardware_chips_hdc_record_result nxvm_hardware_test_chips_hdc_query(void *context, lib_u8 unit, nxvm_hardware_chips_hdc_medium *out)
 {
-    fixture *f = context;
+    nxvm_hardware_test_chips_hdc_fixture *f = context;
     ++f->queries;
-    *out = (nxvm_hardware_chips_hdc_medium){.geometry = f->geometry != LIB_NULL ? *f->geometry : geometry,
+    *out = (nxvm_hardware_chips_hdc_medium){.geometry = f->geometry != LIB_NULL ? *f->geometry : nxvm_hardware_test_chips_hdc_geometry,
         .present = unit < 2u &&
             ((f->unit_mask != 0u ? f->unit_mask : 1u) & (1u << unit)) != 0u,
         .geometry_known = LIB_TRUE, .read_only = f->read_only};
     return out->present ? NXVM_HARDWARE_CHIPS_HDC_RECORD_OK : NXVM_HARDWARE_CHIPS_HDC_RECORD_ABSENT;
 }
 
-static nxvm_hardware_chips_hdc_record_result read_sector(void *context, lib_u8 unit,
+static nxvm_hardware_chips_hdc_record_result nxvm_hardware_test_chips_hdc_read_sector(void *context, lib_u8 unit,
     lib_u64 sector, nxvm_hardware_chips_hdc_record *record)
 {
-    fixture *f = context;
+    nxvm_hardware_test_chips_hdc_fixture *f = context;
     if (f->forced_read != NXVM_HARDWARE_CHIPS_HDC_RECORD_OK) {
         record->data[0] = 0xedu;
         record->ecc_present = LIB_TRUE;
@@ -65,10 +65,10 @@ static nxvm_hardware_chips_hdc_record_result read_sector(void *context, lib_u8 u
     return NXVM_HARDWARE_CHIPS_HDC_RECORD_OK;
 }
 
-static nxvm_hardware_chips_hdc_record_result write_sector(void *context, lib_u8 unit,
+static nxvm_hardware_chips_hdc_record_result nxvm_hardware_test_chips_hdc_write_sector(void *context, lib_u8 unit,
     lib_u64 sector, const nxvm_hardware_chips_hdc_record *record)
 {
-    fixture *f = context;
+    nxvm_hardware_test_chips_hdc_fixture *f = context;
     if (f->forced_write != NXVM_HARDWARE_CHIPS_HDC_RECORD_OK) return f->forced_write;
     if (unit != 0u || sector < f->first_sector || sector - f->first_sector >= 2u)
         return NXVM_HARDWARE_CHIPS_HDC_RECORD_RANGE;
@@ -84,10 +84,10 @@ static nxvm_hardware_chips_hdc_record_result write_sector(void *context, lib_u8 
     return NXVM_HARDWARE_CHIPS_HDC_RECORD_OK;
 }
 
-static nxvm_hardware_chips_hdc_record_result format_track(void *context, lib_u8 unit,
+static nxvm_hardware_chips_hdc_record_result nxvm_hardware_test_chips_hdc_format_track(void *context, lib_u8 unit,
     const nxvm_hardware_chips_hdc_track *track)
 {
-    fixture *f = context;
+    nxvm_hardware_test_chips_hdc_fixture *f = context;
     ++f->formats;
     if (f->forced_format != NXVM_HARDWARE_CHIPS_HDC_RECORD_OK &&
         (f->fail_format_call == 0u || f->formats == f->fail_format_call))
@@ -99,22 +99,22 @@ static nxvm_hardware_chips_hdc_record_result format_track(void *context, lib_u8 
     return NXVM_HARDWARE_CHIPS_HDC_RECORD_OK;
 }
 
-static void irq(void *context, lib_bool asserted) { ((fixture *)context)->irq = asserted; }
-static void drq(void *context, lib_bool asserted) { ((fixture *)context)->drq = asserted; }
+static void nxvm_hardware_test_chips_hdc_irq(void *context, lib_bool asserted) { ((nxvm_hardware_test_chips_hdc_fixture *)context)->irq = asserted; }
+static void nxvm_hardware_test_chips_hdc_drq(void *context, lib_bool asserted) { ((nxvm_hardware_test_chips_hdc_fixture *)context)->drq = asserted; }
 
-static lib_status create(nxvm_hardware_chips_hdc_protocol protocol, fixture *f, nxvm_hardware_chips_hdc_device **out)
+static lib_status nxvm_hardware_test_chips_hdc_create(nxvm_hardware_chips_hdc_protocol protocol, nxvm_hardware_test_chips_hdc_fixture *f, nxvm_hardware_chips_hdc_device **out)
 {
     const nxvm_hardware_chips_hdc_config config = {.protocol = protocol,
         .extension = protocol == NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT ? &nxvm_hardware_chips_hdc_xebec :
             protocol == NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506 ? &nxvm_hardware_chips_hdc_wd1003 : LIB_NULL, .lba28_supported = LIB_TRUE,
-        .xebec_geometry = f->geometry != LIB_NULL ? *f->geometry : geometry};
-    const nxvm_hardware_chips_hdc_connection connection = {.query = query, .read = read_sector,
-        .write = write_sector, .irq = irq, .drq = drq, .context = f,
-        .format_track = format_track};
+        .xebec_geometry = f->geometry != LIB_NULL ? *f->geometry : nxvm_hardware_test_chips_hdc_geometry};
+    const nxvm_hardware_chips_hdc_connection connection = {.query = nxvm_hardware_test_chips_hdc_query, .read = nxvm_hardware_test_chips_hdc_read_sector,
+        .write = nxvm_hardware_test_chips_hdc_write_sector, .irq = nxvm_hardware_test_chips_hdc_irq, .drq = nxvm_hardware_test_chips_hdc_drq, .context = f,
+        .format_track = nxvm_hardware_test_chips_hdc_format_track};
     return nxvm_hardware_chips_hdc_create(&config, &connection, out);
 }
 
-static lib_bool send_dcb(nxvm_hardware_chips_hdc_device *hdc, lib_bool write)
+static lib_bool nxvm_hardware_test_chips_hdc_send_dcb(nxvm_hardware_chips_hdc_device *hdc, lib_bool write)
 {
     const lib_u8 dcb[] = {write ? 0x0au : 0x08u, 0u, 0u, 0u, 1u, 0u};
     if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_SELECT, 0u) != LIB_STATUS_OK)
@@ -125,15 +125,15 @@ static lib_bool send_dcb(nxvm_hardware_chips_hdc_device *hdc, lib_bool write)
     return LIB_TRUE;
 }
 
-static lib_i32 run_taskfile(nxvm_hardware_chips_hdc_protocol protocol, lib_bool write)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_taskfile(nxvm_hardware_chips_hdc_protocol protocol, lib_bool write)
 {
-    fixture f = {0};
+    nxvm_hardware_test_chips_hdc_fixture f = {0};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     nxvm_hardware_chips_hdc_observation observation;
     lib_u64 due = 99u;
     lib_u32 value = 0u;
     lib_i32 failed = 0;
-    if (create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
     if (nxvm_hardware_chips_hdc_next_due_tick(hdc, &due) == LIB_STATUS_OK ||
         nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_SECTOR_COUNT, 2u) != LIB_STATUS_OK ||
         nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, write ? 0x30u : 0x20u) !=
@@ -181,15 +181,15 @@ static lib_i32 run_taskfile(nxvm_hardware_chips_hdc_protocol protocol, lib_bool 
     return failed;
 }
 
-static lib_i32 run_xebec(lib_bool write, lib_bool destroy)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_xebec(lib_bool write, lib_bool destroy)
 {
-    fixture f = {0};
+    nxvm_hardware_test_chips_hdc_fixture f = {0};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_u64 due = 99u;
     lib_i32 failed = 0;
-    if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
     if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_MASK, 3u) != LIB_STATUS_OK ||
-        !send_dcb(hdc, write) || nxvm_hardware_chips_hdc_next_due_tick(hdc, &due) != LIB_STATUS_OK || due != 0u)
+        !nxvm_hardware_test_chips_hdc_send_dcb(hdc, write) || nxvm_hardware_chips_hdc_next_due_tick(hdc, &due) != LIB_STATUS_OK || due != 0u)
         failed = 1;
     nxvm_hardware_chips_hdc_advance_at(hdc, 0u);
     if (!f.drq || nxvm_hardware_chips_hdc_next_due_tick(hdc, &due) == LIB_STATUS_OK) failed = 1;
@@ -205,19 +205,19 @@ static lib_i32 run_xebec(lib_bool write, lib_bool destroy)
     return failed;
 }
 
-static lib_i32 run_xebec_dma(lib_bool write, lib_bool abort)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_xebec_dma(lib_bool write, lib_bool abort)
 {
-    fixture f = {0};
+    nxvm_hardware_test_chips_hdc_fixture f = {0};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_u8 byte = 0xa5u;
     lib_u32 response = 99u;
     lib_i32 failed = 0;
-    if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
     nxvm_hardware_chips_hdc_dma_read(hdc, &byte);
     nxvm_hardware_chips_hdc_terminal_count(hdc);
     if (byte != 0xa5u || f.drq || f.irq ||
         nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_MASK, 3u) != LIB_STATUS_OK ||
-        !send_dcb(hdc, write)) failed = 1;
+        !nxvm_hardware_test_chips_hdc_send_dcb(hdc, write)) failed = 1;
     nxvm_hardware_chips_hdc_advance_at(hdc, 0u);
     if (!f.drq || f.irq) failed = 1;
     if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_MASK, 1u) != LIB_STATUS_OK ||
@@ -247,13 +247,13 @@ static lib_i32 run_xebec_dma(lib_bool write, lib_bool abort)
     return failed || f.drq || f.irq;
 }
 
-static lib_i32 run_xebec_record_bounds(lib_bool write, lib_u32 bytes, lib_u64 sectors,
+static lib_i32 nxvm_hardware_test_chips_hdc_run_xebec_record_bounds(lib_bool write, lib_u32 bytes, lib_u64 sectors,
     lib_u32 cylinders, lib_u32 heads, lib_u32 tracks)
 {
     /* The provider accepts sector zero even for an incompatible description;
      * record-size and capacity admission belong to HDC. */
-    nxvm_hardware_chips_hdc_geometry empty = geometry;
-    fixture f = {.geometry = &empty};
+    nxvm_hardware_chips_hdc_geometry empty = nxvm_hardware_test_chips_hdc_geometry;
+    nxvm_hardware_test_chips_hdc_fixture f = {.geometry = &empty};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_u32 response = 0u;
     lib_i32 failed = 0;
@@ -262,9 +262,9 @@ static lib_i32 run_xebec_record_bounds(lib_bool write, lib_u32 bytes, lib_u64 se
     empty.cylinders = cylinders;
     empty.heads = heads;
     empty.sectors_per_track = tracks;
-    if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
     if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_MASK, 3u) != LIB_STATUS_OK ||
-        !send_dcb(hdc, write)) failed = 1;
+        !nxvm_hardware_test_chips_hdc_send_dcb(hdc, write)) failed = 1;
     nxvm_hardware_chips_hdc_advance_at(hdc, 0u);
     /* Incompatible records are rejected before accepting a DMA payload. */
     if (f.drq || !f.irq || f.reads != 0u || f.writes != 0u ||
@@ -276,7 +276,7 @@ static lib_i32 run_xebec_record_bounds(lib_bool write, lib_u32 bytes, lib_u64 se
     return failed;
 }
 
-static lib_i32 run_xebec_commands(void)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_xebec_commands(void)
 {
     static const struct {
         lib_u8 command, drive_head, sector, cylinder, count, unit_mask;
@@ -308,7 +308,7 @@ static lib_i32 run_xebec_commands(void)
     lib_i32 failed = 0;
 
     for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i) {
-        fixture f = {.geometry = &media, .records = 8u,
+        nxvm_hardware_test_chips_hdc_fixture f = {.geometry = &media, .records = 8u,
             .unit_mask = cases[i].unit_mask};
         nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
         lib_u32 value = 0u;
@@ -316,7 +316,7 @@ static lib_i32 run_xebec_commands(void)
         lib_u8 dcb[6] = {cases[i].command, cases[i].drive_head,
             cases[i].sector, cases[i].cylinder, cases[i].count, 0u};
 
-        if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
+        if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
         if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_MASK, 3u) != LIB_STATUS_OK ||
             nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_SELECT, 0u) != LIB_STATUS_OK)
             failed = 1;
@@ -376,19 +376,19 @@ static lib_i32 run_xebec_commands(void)
     return failed;
 }
 
-static lib_i32 run_xebec_initialize(void)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_xebec_initialize(void)
 {
     const nxvm_hardware_chips_hdc_geometry media = {.logical_sector_count = 1200u,
         .bytes_per_sector = 512u, .cylinders = 300u, .heads = 2u,
         .sectors_per_track = 2u};
     const lib_u8 parameters[] = {1u, 1u, 1u, 0u, 128u, 0u, 64u, 11u};
     const lib_u8 initialize[] = {0x0cu, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu};
-    fixture f = {.geometry = &media, .records = 1200u, .unit_mask = 3u};
+    nxvm_hardware_test_chips_hdc_fixture f = {.geometry = &media, .records = 1200u, .unit_mask = 3u};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_u32 value;
     lib_u64 due;
     lib_i32 failed = 0;
-    if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_MASK, 3u);
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_SELECT, 0u);
     for (lib_size i = 0u; i < sizeof(initialize); ++i)
@@ -470,13 +470,13 @@ static lib_i32 run_xebec_initialize(void)
     return failed;
 }
 
-static lib_i32 run_xebec_failure(lib_u8 command, nxvm_hardware_chips_hdc_record_result error,
+static lib_i32 nxvm_hardware_test_chips_hdc_run_xebec_failure(lib_u8 command, nxvm_hardware_chips_hdc_record_result error,
     lib_u8 sense, lib_bool prefix)
 {
     const nxvm_hardware_chips_hdc_geometry diagnostic = {.logical_sector_count = 8u,
         .bytes_per_sector = 512u, .cylinders = 2u, .heads = 2u,
         .sectors_per_track = 2u};
-    fixture f = {0};
+    nxvm_hardware_test_chips_hdc_fixture f = {0};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_u32 value;
     lib_i32 failed = 0;
@@ -486,7 +486,7 @@ static lib_i32 run_xebec_failure(lib_u8 command, nxvm_hardware_chips_hdc_record_
     if ((command == 0x05u || command == 0xe3u) && prefix) f.records = 1u;
     else if (!prefix && command != 0x0au) f.forced_read = error;
     if (command == 0xe3u && prefix) f.geometry = &diagnostic;
-    if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
     if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_MASK, 3u) != LIB_STATUS_OK ||
         nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_SELECT, 0u) != LIB_STATUS_OK)
         failed = 1;
@@ -533,16 +533,16 @@ static lib_i32 run_xebec_failure(lib_u8 command, nxvm_hardware_chips_hdc_record_
     return failed;
 }
 
-static lib_i32 run_xebec_buffer(lib_bool dma)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_xebec_buffer(lib_bool dma)
 {
-    fixture f = {.unit_mask = 2u}; /* Buffer commands need no attached drive. */
+    nxvm_hardware_test_chips_hdc_fixture f = {.unit_mask = 2u}; /* Buffer commands need no attached drive. */
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_i32 failed = 0;
     lib_u32 value = 99u;
     lib_u8 byte;
     lib_u8 dcb[6] = {0x0fu, 0u, 255u, 255u, 0u, 255u};
 
-    if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
     if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_MASK, dma ? 3u : 2u) !=
         LIB_STATUS_OK) failed = 1;
     for (lib_u32 pass = 0u; pass < 2u; ++pass) {
@@ -582,16 +582,16 @@ static lib_i32 run_xebec_buffer(lib_bool dma)
     return failed;
 }
 
-static lib_i32 run_xebec_track_format(void)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_xebec_track_format(void)
 {
     const nxvm_hardware_chips_hdc_geometry track_geometry = {.logical_sector_count = 7u,
         .bytes_per_sector = 512u, .cylinders = 1u, .heads = 1u, .sectors_per_track = 7u};
-    fixture f = {.geometry = &track_geometry};
+    nxvm_hardware_test_chips_hdc_fixture f = {.geometry = &track_geometry};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_u32 value = 0u;
     lib_i32 failed = 0;
 
-    if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
     for (lib_u8 command = 0x06u; command <= 0x07u; ++command) {
         for (lib_u8 interleave = 1u; interleave <= 16u; ++interleave) {
             const lib_u8 dcb[] = {command, 0u, 0u, 0u, interleave, 0u};
@@ -659,7 +659,7 @@ static lib_i32 run_xebec_track_format(void)
     return failed;
 }
 
-static lib_i32 run_xebec_drive_format(void)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_xebec_drive_format(void)
 {
     const nxvm_hardware_chips_hdc_geometry drive = {.logical_sector_count = 28u, .bytes_per_sector = 512u,
         .cylinders = 2u, .heads = 2u, .sectors_per_track = 7u};
@@ -675,13 +675,13 @@ static lib_i32 run_xebec_drive_format(void)
     lib_i32 failed = 0;
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-        fixture f = {.geometry = &drive, .fail_format_call = cases[index].fail_call,
+        nxvm_hardware_test_chips_hdc_fixture f = {.geometry = &drive, .fail_format_call = cases[index].fail_call,
             .forced_format = cases[index].fail_call ? NXVM_HARDWARE_CHIPS_HDC_RECORD_FAILURE : NXVM_HARDWARE_CHIPS_HDC_RECORD_OK};
         nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
         lib_u32 value = 0u;
         const lib_u8 dcb[] = {0x04u, cases[index].head, 0u, 0u, 3u, 0u};
 
-        if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
+        if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
         nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_MASK, 3u);
         nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_SELECT, 0u);
         for (lib_size byte = 0u; byte < sizeof(dcb); ++byte)
@@ -698,18 +698,18 @@ static lib_i32 run_xebec_drive_format(void)
     return failed;
 }
 
-static lib_i32 run_mfm_track_format(nxvm_hardware_chips_hdc_protocol protocol)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_mfm_track_format(nxvm_hardware_chips_hdc_protocol protocol)
 {
     const nxvm_hardware_chips_hdc_geometry track_geometry = {.logical_sector_count = 7u,
         .bytes_per_sector = 512u, .cylinders = 1u, .heads = 1u, .sectors_per_track = 7u};
-    fixture f = {.geometry = &track_geometry};
+    nxvm_hardware_test_chips_hdc_fixture f = {.geometry = &track_geometry};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_u8 table[512] = {0};
     const lib_u8 ids[] = {3u, 1u, 2u, 4u, 5u, 6u, 7u};
     lib_u32 value = 0u;
     lib_i32 failed = 0;
 
-    if (create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_SECTOR_COUNT, 7u);
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_DRIVE_HEAD, 0u);
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, 0x91u);
@@ -762,14 +762,14 @@ static lib_i32 run_mfm_track_format(nxvm_hardware_chips_hdc_protocol protocol)
     return failed;
 }
 
-static lib_i32 run_mfm_long(nxvm_hardware_chips_hdc_protocol protocol)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_mfm_long(nxvm_hardware_chips_hdc_protocol protocol)
 {
-    fixture f = {.stored_records = LIB_TRUE};
+    nxvm_hardware_test_chips_hdc_fixture f = {.stored_records = LIB_TRUE};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_u32 value = 0u;
     lib_i32 failed = 0;
 
-    if (create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_DRIVE_HEAD, 0u);
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_SECTOR_COUNT, 2u);
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, 0x91u);
@@ -868,9 +868,9 @@ static lib_i32 run_mfm_long(nxvm_hardware_chips_hdc_protocol protocol)
     return failed;
 }
 
-static lib_i32 run_xebec_long(lib_bool dma)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_xebec_long(lib_bool dma)
 {
-    fixture f = {.stored_records = LIB_TRUE};
+    nxvm_hardware_test_chips_hdc_fixture f = {.stored_records = LIB_TRUE};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     const lib_u8 write[] = {0xe6u, 0u, 0u, 0u, 2u, 0u};
     const lib_u8 read[] = {0xe5u, 0u, 0u, 0u, 2u, 0u};
@@ -879,7 +879,7 @@ static lib_i32 run_xebec_long(lib_bool dma)
     lib_u8 byte = 0u;
     lib_i32 failed = 0;
 
-    if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_MASK, dma ? 3u : 2u);
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_SELECT, 0u);
     for (lib_size index = 0u; index < sizeof(write); ++index)
@@ -950,14 +950,14 @@ static lib_i32 run_xebec_long(lib_bool dma)
     return failed;
 }
 
-static lib_i32 run_xebec_controller_diagnostic(lib_u8 command)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_xebec_controller_diagnostic(lib_u8 command)
 {
-    fixture f = {.unit_mask = 2u};
+    nxvm_hardware_test_chips_hdc_fixture f = {.unit_mask = 2u};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_u32 value = 99u;
     lib_i32 failed = 0;
     const lib_u8 dcb[] = {command, 0u, 255u, 255u, 255u, 255u};
-    if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
     for (lib_u8 mask = 0u; mask < 4u; ++mask) {
         if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_MASK, mask) != LIB_STATUS_OK ||
             nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_SELECT, 0u) != LIB_STATUS_OK)
@@ -1016,19 +1016,19 @@ static lib_i32 run_xebec_controller_diagnostic(lib_u8 command)
     return failed;
 }
 
-static lib_i32 run_deadline_boundary(nxvm_hardware_chips_hdc_protocol protocol, lib_bool transfer,
+static lib_i32 nxvm_hardware_test_chips_hdc_run_deadline_boundary(nxvm_hardware_chips_hdc_protocol protocol, lib_bool transfer,
     lib_bool write)
 {
-    fixture f = {0};
+    nxvm_hardware_test_chips_hdc_fixture f = {0};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     nxvm_hardware_chips_hdc_observation observation;
     const nxvm_hardware_chips_hdc_config config = {.protocol = protocol,
         .extension = protocol == NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT ? &nxvm_hardware_chips_hdc_xebec :
             protocol == NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506 ? &nxvm_hardware_chips_hdc_wd1003 : LIB_NULL,
         .command_ticks = transfer ? 0u : 5u, .next_sector_ticks = 5u,
-        .xebec_geometry = geometry};
-    const nxvm_hardware_chips_hdc_connection connection = {.query = query, .read = read_sector,
-        .write = write_sector, .irq = irq, .drq = drq, .context = &f};
+        .xebec_geometry = nxvm_hardware_test_chips_hdc_geometry};
+    const nxvm_hardware_chips_hdc_connection connection = {.query = nxvm_hardware_test_chips_hdc_query, .read = nxvm_hardware_test_chips_hdc_read_sector,
+        .write = nxvm_hardware_test_chips_hdc_write_sector, .irq = nxvm_hardware_test_chips_hdc_irq, .drq = nxvm_hardware_test_chips_hdc_drq, .context = &f};
     lib_u64 due = 0u;
     lib_i32 failed = 0;
     if (nxvm_hardware_chips_hdc_create(&config, &connection, &hdc) != LIB_STATUS_OK) return 1;
@@ -1072,7 +1072,7 @@ static lib_i32 run_deadline_boundary(nxvm_hardware_chips_hdc_protocol protocol, 
     return failed;
 }
 
-static lib_i32 run_wd_commands(nxvm_hardware_chips_hdc_protocol protocol)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_wd_commands(nxvm_hardware_chips_hdc_protocol protocol)
 {
     const struct {
         lib_u8 command, status, error;
@@ -1082,12 +1082,12 @@ static lib_i32 run_wd_commands(nxvm_hardware_chips_hdc_protocol protocol)
         {0x90u, NXVM_HARDWARE_CHIPS_HDC_STATUS_DRDY | NXVM_HARDWARE_CHIPS_HDC_STATUS_DSC, NXVM_HARDWARE_CHIPS_HDC_ERROR_DIAGNOSTIC_OK},
         {0xecu, NXVM_HARDWARE_CHIPS_HDC_STATUS_DRDY | NXVM_HARDWARE_CHIPS_HDC_STATUS_ERR, NXVM_HARDWARE_CHIPS_HDC_ERROR_ABORT}
     };
-    fixture f = {0};
+    nxvm_hardware_test_chips_hdc_fixture f = {0};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     nxvm_hardware_chips_hdc_observation observation;
     lib_u32 value = 0u;
     lib_i32 failed = 0;
-    if (create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
     for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i) {
         nxvm_hardware_chips_hdc_reset(hdc);
         if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_CYLINDER_LOW, 0x7fu) != LIB_STATUS_OK ||
@@ -1119,7 +1119,7 @@ static lib_i32 run_wd_commands(nxvm_hardware_chips_hdc_protocol protocol)
     return failed;
 }
 
-static lib_i32 run_wd_head_gate(nxvm_hardware_chips_hdc_protocol protocol)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_wd_head_gate(nxvm_hardware_chips_hdc_protocol protocol)
 {
     const nxvm_hardware_chips_hdc_geometry heads = {
         .logical_sector_count = 32u, .bytes_per_sector = 512u,
@@ -1136,11 +1136,11 @@ static lib_i32 run_wd_head_gate(nxvm_hardware_chips_hdc_protocol protocol)
     };
     lib_i32 failed = 0;
     for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i) {
-        fixture f = {.geometry = &heads, .first_sector = cases[i].first_sector};
+        nxvm_hardware_test_chips_hdc_fixture f = {.geometry = &heads, .first_sector = cases[i].first_sector};
         nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
         nxvm_hardware_chips_hdc_observation observation;
         lib_u32 value = 0u;
-        if (create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
+        if (nxvm_hardware_test_chips_hdc_create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
         if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_SECTOR_COUNT, 2u) != LIB_STATUS_OK ||
             nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_DRIVE_HEAD, 0x2fu) != LIB_STATUS_OK ||
             nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, 0x91u) != LIB_STATUS_OK)
@@ -1176,7 +1176,7 @@ static lib_i32 run_wd_head_gate(nxvm_hardware_chips_hdc_protocol protocol)
     return failed;
 }
 
-static lib_i32 run_verify(nxvm_hardware_chips_hdc_protocol protocol, lib_u8 command)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_verify(nxvm_hardware_chips_hdc_protocol protocol, lib_u8 command)
 {
     const struct {
         lib_u8 count;
@@ -1196,12 +1196,12 @@ static lib_i32 run_verify(nxvm_hardware_chips_hdc_protocol protocol, lib_u8 comm
     };
     lib_i32 failed = 0;
     for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i) {
-        fixture f = {.geometry = &medium, .records = cases[i].records};
+        nxvm_hardware_test_chips_hdc_fixture f = {.geometry = &medium, .records = cases[i].records};
         nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
         nxvm_hardware_chips_hdc_observation observation;
         lib_u32 status = 0u;
         lib_u64 due = 0u;
-        if (create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
+        if (nxvm_hardware_test_chips_hdc_create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
         if (protocol != NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO) {
             if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_SECTOR_COUNT, 2u) != LIB_STATUS_OK ||
                 nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_DRIVE_HEAD, 0x20u) != LIB_STATUS_OK ||
@@ -1231,7 +1231,7 @@ static lib_i32 run_verify(nxvm_hardware_chips_hdc_protocol protocol, lib_u8 comm
     return failed;
 }
 
-static lib_i32 run_wd_parameters(nxvm_hardware_chips_hdc_protocol protocol)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_wd_parameters(nxvm_hardware_chips_hdc_protocol protocol)
 {
     const nxvm_hardware_chips_hdc_geometry medium = {
         .logical_sector_count = 128u, .bytes_per_sector = 512u,
@@ -1246,11 +1246,11 @@ static lib_i32 run_wd_parameters(nxvm_hardware_chips_hdc_protocol protocol)
         {0x32u, 3u, 20u, 1u, 3u},
         {0x21u, 2u, 7u, 2u, 0u}
     };
-    fixture f = {.geometry = &medium, .unit_mask = 3u};
+    nxvm_hardware_test_chips_hdc_fixture f = {.geometry = &medium, .unit_mask = 3u};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_i32 failed = 0;
     lib_u32 status = 0u;
-    if (create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
     for (lib_u32 unit = 0u; unit < 2u; ++unit) {
         if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_SECTOR_COUNT, unit == 0u ? 2u : 3u) !=
                 LIB_STATUS_OK ||
@@ -1306,15 +1306,15 @@ static lib_i32 run_wd_parameters(nxvm_hardware_chips_hdc_protocol protocol)
     return failed;
 }
 
-static lib_i32 run_ata_recalibrate(void)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_ata_recalibrate(void)
 {
-    fixture f = {.unit_mask = 3u};
+    nxvm_hardware_test_chips_hdc_fixture f = {.unit_mask = 3u};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     nxvm_hardware_chips_hdc_observation observation;
     lib_u32 value = 0u;
     lib_i32 failed = 0;
 
-    if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO, &f, &hdc) != LIB_STATUS_OK) return 1;
     for (lib_u32 unit = 0u; unit < 2u; ++unit) {
         for (lib_u32 lba = 0u; lba < 2u; ++lba) {
             const lib_u8 drive = (lib_u8)(0xa5u | (unit << 4u) | (lba << 6u));
@@ -1344,18 +1344,18 @@ static lib_i32 run_ata_recalibrate(void)
     return failed;
 }
 
-static lib_i32 run_ata_parameters(void)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_ata_parameters(void)
 {
     const nxvm_hardware_chips_hdc_geometry medium = {
         .logical_sector_count = 128u, .bytes_per_sector = 512u,
         .cylinders = 4u, .heads = 8u, .sectors_per_track = 4u
     };
-    fixture f = {.geometry = &medium, .first_sector = 127u};
+    nxvm_hardware_test_chips_hdc_fixture f = {.geometry = &medium, .first_sector = 127u};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_u16 identify[256] = {0};
     lib_u32 value = 0u;
     lib_i32 failed = 0;
-    if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO, &f, &hdc) != LIB_STATUS_OK) return 1;
     if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_DRIVE_HEAD, 0x21u) != LIB_STATUS_OK ||
         nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_SECTOR_COUNT, 2u) != LIB_STATUS_OK ||
         nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, 0x91u) != LIB_STATUS_OK)
@@ -1416,15 +1416,15 @@ static lib_i32 run_ata_parameters(void)
     return failed;
 }
 
-static lib_i32 run_large_lba(lib_u32 sector, lib_bool write)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_large_lba(lib_u32 sector, lib_bool write)
 {
-    nxvm_hardware_chips_hdc_geometry large = geometry;
-    fixture f = {.geometry = &large, .first_sector = sector};
+    nxvm_hardware_chips_hdc_geometry large = nxvm_hardware_test_chips_hdc_geometry;
+    nxvm_hardware_test_chips_hdc_fixture f = {.geometry = &large, .first_sector = sector};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_u32 value = 0u;
     lib_i32 failed = 0;
     large.logical_sector_count = 0x10000000u;
-    if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO, &f, &hdc) != LIB_STATUS_OK) return 1;
     if (nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_SECTOR_NUMBER, sector & 0xffu) != LIB_STATUS_OK ||
         nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_CYLINDER_LOW, (sector >> 8u) & 0xffu) != LIB_STATUS_OK ||
         nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_CYLINDER_HIGH, (sector >> 16u) & 0xffu) != LIB_STATUS_OK ||
@@ -1449,9 +1449,9 @@ static lib_i32 run_large_lba(lib_u32 sector, lib_bool write)
     return failed;
 }
 
-static lib_i32 run_mfm_ecc(nxvm_hardware_chips_hdc_protocol protocol)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_mfm_ecc(nxvm_hardware_chips_hdc_protocol protocol)
 {
-    fixture f = {.stored_records = LIB_TRUE};
+    nxvm_hardware_test_chips_hdc_fixture f = {.stored_records = LIB_TRUE};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     lib_u32 value;
     lib_i32 failed = 0;
@@ -1465,7 +1465,7 @@ static lib_i32 run_mfm_ecc(nxvm_hardware_chips_hdc_protocol protocol)
     }
     f.saved[0].data[0] ^= 1u;
     f.saved[1].data[0] ^= 0x3fu;
-    if (create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(protocol, &f, &hdc) != LIB_STATUS_OK) return 1;
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_DRIVE_HEAD, 0x80u);
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_SECTOR_COUNT, 2u);
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, 0x20u);
@@ -1493,9 +1493,9 @@ static lib_i32 run_mfm_ecc(nxvm_hardware_chips_hdc_protocol protocol)
     return failed;
 }
 
-static lib_i32 run_xebec_ecc(lib_bool dma)
+static lib_i32 nxvm_hardware_test_chips_hdc_run_xebec_ecc(lib_bool dma)
 {
-    fixture f = {.stored_records = LIB_TRUE};
+    nxvm_hardware_test_chips_hdc_fixture f = {.stored_records = LIB_TRUE};
     nxvm_hardware_chips_hdc_device *hdc = LIB_NULL;
     const lib_u8 read[] = {0x08u, 0u, 0u, 0u, 2u, 0u};
     const lib_u8 query_length[] = {0x0du, 0u, 0u, 0u, 0u, 0u};
@@ -1506,7 +1506,7 @@ static lib_i32 run_xebec_ecc(lib_bool dma)
     lib_memory_copy(f.saved[0].ecc, (const lib_u8[4]){0x64u, 0xffu, 0xf4u, 0xd8u}, 4u);
     f.saved[0].ecc_present = LIB_TRUE;
     f.saved[0].data[10] ^= 1u;
-    if (create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_test_chips_hdc_create(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT, &f, &hdc) != LIB_STATUS_OK) return 1;
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_MASK, dma ? 3u : 2u);
     nxvm_hardware_chips_hdc_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_XEBEC_SELECT, 0u);
     for (lib_size index = 0u; index < sizeof(read); ++index)
@@ -1541,7 +1541,7 @@ static lib_i32 run_xebec_ecc(lib_bool dma)
         nxvm_hardware_chips_hdc_advance_at(hdc, 0u);
         nxvm_hardware_chips_hdc_read(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_DATA, &value);
         failed |= value != 0u || hdc->xebec.ecc_limit != 0u;
-        failed |= !send_dcb(hdc, LIB_FALSE);
+        failed |= !nxvm_hardware_test_chips_hdc_send_dcb(hdc, LIB_FALSE);
         nxvm_hardware_chips_hdc_advance_at(hdc, 0u);
         failed |= f.drq || !f.irq || hdc->xebec.last_sense[0] != 0x91u;
         nxvm_hardware_chips_hdc_read(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_DATA, &value);
@@ -1559,71 +1559,71 @@ lib_i32 main(void)
     lib_i32 failed = 0;
     for (lib_u32 protocol = NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO;
         protocol <= NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT; ++protocol)
-        failed |= run_deadline_boundary((nxvm_hardware_chips_hdc_protocol)protocol, LIB_FALSE, LIB_FALSE);
+        failed |= nxvm_hardware_test_chips_hdc_run_deadline_boundary((nxvm_hardware_chips_hdc_protocol)protocol, LIB_FALSE, LIB_FALSE);
     for (lib_u32 protocol = NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO;
         protocol <= NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506; ++protocol) {
-        failed |= run_deadline_boundary((nxvm_hardware_chips_hdc_protocol)protocol, LIB_TRUE, LIB_FALSE);
-        failed |= run_deadline_boundary((nxvm_hardware_chips_hdc_protocol)protocol, LIB_TRUE, LIB_TRUE);
+        failed |= nxvm_hardware_test_chips_hdc_run_deadline_boundary((nxvm_hardware_chips_hdc_protocol)protocol, LIB_TRUE, LIB_FALSE);
+        failed |= nxvm_hardware_test_chips_hdc_run_deadline_boundary((nxvm_hardware_chips_hdc_protocol)protocol, LIB_TRUE, LIB_TRUE);
     }
     for (lib_u32 protocol = NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO;
         protocol <= NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506; ++protocol) {
-        failed |= run_taskfile((nxvm_hardware_chips_hdc_protocol)protocol, LIB_FALSE);
-        failed |= run_taskfile((nxvm_hardware_chips_hdc_protocol)protocol, LIB_TRUE);
+        failed |= nxvm_hardware_test_chips_hdc_run_taskfile((nxvm_hardware_chips_hdc_protocol)protocol, LIB_FALSE);
+        failed |= nxvm_hardware_test_chips_hdc_run_taskfile((nxvm_hardware_chips_hdc_protocol)protocol, LIB_TRUE);
     }
     for (lib_u32 write = 0u; write < 2u; ++write)
         for (lib_u32 destroy = 0u; destroy < 2u; ++destroy)
-            failed |= run_xebec((lib_bool)write, (lib_bool)destroy);
+            failed |= nxvm_hardware_test_chips_hdc_run_xebec((lib_bool)write, (lib_bool)destroy);
     for (lib_u32 write = 0u; write < 2u; ++write) {
         for (lib_u32 abort = 0u; abort < 2u; ++abort)
-            failed |= run_xebec_dma((lib_bool)write, (lib_bool)abort);
-        failed |= run_xebec_record_bounds((lib_bool)write, 512u, 0u, 1u, 1u, 2u);
-        failed |= run_xebec_record_bounds((lib_bool)write, 256u, 2u, 1u, 1u, 2u);
-        failed |= run_xebec_record_bounds((lib_bool)write, 1024u, 2u, 1u, 1u, 2u);
-        failed |= run_xebec_record_bounds((lib_bool)write, 512u, 2u, 1025u, 1u, 2u);
-        failed |= run_xebec_record_bounds((lib_bool)write, 512u, 2u, 1u, 33u, 2u);
-        failed |= run_xebec_record_bounds((lib_bool)write, 512u, 2u, 1u, 1u, 65u);
+            failed |= nxvm_hardware_test_chips_hdc_run_xebec_dma((lib_bool)write, (lib_bool)abort);
+        failed |= nxvm_hardware_test_chips_hdc_run_xebec_record_bounds((lib_bool)write, 512u, 0u, 1u, 1u, 2u);
+        failed |= nxvm_hardware_test_chips_hdc_run_xebec_record_bounds((lib_bool)write, 256u, 2u, 1u, 1u, 2u);
+        failed |= nxvm_hardware_test_chips_hdc_run_xebec_record_bounds((lib_bool)write, 1024u, 2u, 1u, 1u, 2u);
+        failed |= nxvm_hardware_test_chips_hdc_run_xebec_record_bounds((lib_bool)write, 512u, 2u, 1025u, 1u, 2u);
+        failed |= nxvm_hardware_test_chips_hdc_run_xebec_record_bounds((lib_bool)write, 512u, 2u, 1u, 33u, 2u);
+        failed |= nxvm_hardware_test_chips_hdc_run_xebec_record_bounds((lib_bool)write, 512u, 2u, 1u, 1u, 65u);
     }
-    failed |= run_xebec_commands();
-    failed |= run_xebec_initialize();
-    failed |= run_xebec_buffer(LIB_FALSE);
-    failed |= run_xebec_buffer(LIB_TRUE);
-    failed |= run_xebec_controller_diagnostic(0xe0u);
-    failed |= run_xebec_controller_diagnostic(0xe4u);
-    failed |= run_xebec_track_format();
-    failed |= run_xebec_drive_format();
-    failed |= run_mfm_track_format(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506);
-    failed |= run_mfm_long(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506);
-    failed |= run_xebec_long(LIB_FALSE);
-    failed |= run_xebec_long(LIB_TRUE);
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_commands();
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_initialize();
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_buffer(LIB_FALSE);
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_buffer(LIB_TRUE);
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_controller_diagnostic(0xe0u);
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_controller_diagnostic(0xe4u);
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_track_format();
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_drive_format();
+    failed |= nxvm_hardware_test_chips_hdc_run_mfm_track_format(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506);
+    failed |= nxvm_hardware_test_chips_hdc_run_mfm_long(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506);
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_long(LIB_FALSE);
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_long(LIB_TRUE);
     for (lib_u32 i = NXVM_HARDWARE_CHIPS_HDC_RECORD_ABSENT; i <= NXVM_HARDWARE_CHIPS_HDC_RECORD_FAILURE; ++i) {
         lib_u8 read_sense = i == NXVM_HARDWARE_CHIPS_HDC_RECORD_ABSENT ? 0x04u :
             (i == NXVM_HARDWARE_CHIPS_HDC_RECORD_RANGE ? 0x21u : 0x11u);
         lib_u8 write_sense = i == NXVM_HARDWARE_CHIPS_HDC_RECORD_ABSENT ? 0x04u :
             (i == NXVM_HARDWARE_CHIPS_HDC_RECORD_RANGE ? 0x21u : 0x03u);
-        failed |= run_xebec_failure(0x08u, (nxvm_hardware_chips_hdc_record_result)i, read_sense, LIB_FALSE);
-        failed |= run_xebec_failure(0x05u, (nxvm_hardware_chips_hdc_record_result)i, read_sense, LIB_FALSE);
-        failed |= run_xebec_failure(0xe3u, (nxvm_hardware_chips_hdc_record_result)i, read_sense, LIB_FALSE);
-        failed |= run_xebec_failure(0x0au, (nxvm_hardware_chips_hdc_record_result)i, write_sense, LIB_FALSE);
+        failed |= nxvm_hardware_test_chips_hdc_run_xebec_failure(0x08u, (nxvm_hardware_chips_hdc_record_result)i, read_sense, LIB_FALSE);
+        failed |= nxvm_hardware_test_chips_hdc_run_xebec_failure(0x05u, (nxvm_hardware_chips_hdc_record_result)i, read_sense, LIB_FALSE);
+        failed |= nxvm_hardware_test_chips_hdc_run_xebec_failure(0xe3u, (nxvm_hardware_chips_hdc_record_result)i, read_sense, LIB_FALSE);
+        failed |= nxvm_hardware_test_chips_hdc_run_xebec_failure(0x0au, (nxvm_hardware_chips_hdc_record_result)i, write_sense, LIB_FALSE);
     }
-    failed |= run_xebec_failure(0x08u, NXVM_HARDWARE_CHIPS_HDC_RECORD_RANGE, 0x21u, LIB_TRUE);
-    failed |= run_xebec_failure(0x05u, NXVM_HARDWARE_CHIPS_HDC_RECORD_RANGE, 0x21u, LIB_TRUE);
-    failed |= run_xebec_failure(0xe3u, NXVM_HARDWARE_CHIPS_HDC_RECORD_RANGE, 0x21u, LIB_TRUE);
-    failed |= run_xebec_failure(0x0au, NXVM_HARDWARE_CHIPS_HDC_RECORD_RANGE, 0x21u, LIB_TRUE);
-    failed |= run_wd_commands(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506);
-    failed |= run_wd_head_gate(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506);
-    failed |= run_verify(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO, 0x40u);
-    failed |= run_verify(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO, 0x41u);
-    failed |= run_verify(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506, 0x40u);
-    failed |= run_verify(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506, 0x41u);
-    failed |= run_mfm_ecc(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506);
-    failed |= run_xebec_ecc(LIB_FALSE);
-    failed |= run_xebec_ecc(LIB_TRUE);
-    failed |= run_wd_parameters(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506);
-    failed |= run_ata_recalibrate();
-    failed |= run_ata_parameters();
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_failure(0x08u, NXVM_HARDWARE_CHIPS_HDC_RECORD_RANGE, 0x21u, LIB_TRUE);
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_failure(0x05u, NXVM_HARDWARE_CHIPS_HDC_RECORD_RANGE, 0x21u, LIB_TRUE);
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_failure(0xe3u, NXVM_HARDWARE_CHIPS_HDC_RECORD_RANGE, 0x21u, LIB_TRUE);
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_failure(0x0au, NXVM_HARDWARE_CHIPS_HDC_RECORD_RANGE, 0x21u, LIB_TRUE);
+    failed |= nxvm_hardware_test_chips_hdc_run_wd_commands(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506);
+    failed |= nxvm_hardware_test_chips_hdc_run_wd_head_gate(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506);
+    failed |= nxvm_hardware_test_chips_hdc_run_verify(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO, 0x40u);
+    failed |= nxvm_hardware_test_chips_hdc_run_verify(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO, 0x41u);
+    failed |= nxvm_hardware_test_chips_hdc_run_verify(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506, 0x40u);
+    failed |= nxvm_hardware_test_chips_hdc_run_verify(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506, 0x41u);
+    failed |= nxvm_hardware_test_chips_hdc_run_mfm_ecc(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506);
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_ecc(LIB_FALSE);
+    failed |= nxvm_hardware_test_chips_hdc_run_xebec_ecc(LIB_TRUE);
+    failed |= nxvm_hardware_test_chips_hdc_run_wd_parameters(NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506);
+    failed |= nxvm_hardware_test_chips_hdc_run_ata_recalibrate();
+    failed |= nxvm_hardware_test_chips_hdc_run_ata_parameters();
     for (lib_u32 write = 0u; write < 2u; ++write) {
-        failed |= run_large_lba(0x00800000u, (lib_bool)write);
-        failed |= run_large_lba(0x0fffffffu, (lib_bool)write);
+        failed |= nxvm_hardware_test_chips_hdc_run_large_lba(0x00800000u, (lib_bool)write);
+        failed |= nxvm_hardware_test_chips_hdc_run_large_lba(0x0fffffffu, (lib_bool)write);
     }
     return failed;
 }

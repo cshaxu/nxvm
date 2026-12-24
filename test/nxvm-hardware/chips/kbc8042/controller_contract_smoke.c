@@ -3,7 +3,7 @@
 #include "../support/keyboard_interface.h"
 #include "nxvm-hardware/chips/ps2mouse/ps2mouse_interface.h"
 
-typedef struct controller_fixture {
+typedef struct nxvm_hardware_test_chips_kbc8042_controller_fixture {
     nxvm_hardware_chips_kbc8042_device *controller;
     nxvm_hardware_chips_keyboard_device *keyboard;
     nxvm_hardware_chips_ps2mouse_device *mouse;
@@ -15,12 +15,12 @@ typedef struct controller_fixture {
     lib_u32 observations;
     lib_u32 bat_takes;
     lib_u8 output;
-} controller_fixture;
+} nxvm_hardware_test_chips_kbc8042_controller_fixture;
 
-static nxvm_hardware_chips_kbc8042_command_extension_result command_extension(void *context,
+static nxvm_hardware_chips_kbc8042_command_extension_result nxvm_hardware_test_chips_kbc8042_command_extension(void *context,
     lib_u8 command, lib_u8 input_port, lib_u8 command_byte, lib_u8 *out_data)
 {
-    controller_fixture *f = context;
+    nxvm_hardware_test_chips_kbc8042_controller_fixture *f = context;
 
     (void)input_port;
     (void)command_byte;
@@ -34,56 +34,56 @@ static nxvm_hardware_chips_kbc8042_command_extension_result command_extension(vo
     return NXVM_HARDWARE_CHIPS_KBC8042_COMMAND_EXTENSION_SPECIAL_READ;
 }
 
-static nxvm_hardware_chips_keyboard_signals keyboard_inputs(void *context)
+static nxvm_hardware_chips_keyboard_signals nxvm_hardware_test_chips_kbc8042_keyboard_inputs(void *context)
 {
-    controller_fixture *f = context;
+    nxvm_hardware_test_chips_kbc8042_controller_fixture *f = context;
     ++f->observations;
     return nxvm_hardware_chips_keyboard_get_signals(f->keyboard);
 }
 
-static lib_bool keyboard_start(void *context)
+static lib_bool nxvm_hardware_test_chips_kbc8042_keyboard_start(void *context)
 {
-    return nxvm_hardware_chips_keyboard_start(((controller_fixture *)context)->keyboard);
+    return nxvm_hardware_chips_keyboard_start(((nxvm_hardware_test_chips_kbc8042_controller_fixture *)context)->keyboard);
 }
 
-static lib_bool keyboard_take_bat(void *context)
+static lib_bool nxvm_hardware_test_chips_kbc8042_keyboard_take_bat(void *context)
 {
-    controller_fixture *f = context;
+    nxvm_hardware_test_chips_kbc8042_controller_fixture *f = context;
     ++f->bat_takes;
     return nxvm_hardware_chips_keyboard_take_bat(f->keyboard);
 }
 
-static void keyboard_clear_bat(void *context)
+static void nxvm_hardware_test_chips_kbc8042_keyboard_clear_bat(void *context)
 {
-    nxvm_hardware_chips_keyboard_clear_bat(((controller_fixture *)context)->keyboard);
+    nxvm_hardware_chips_keyboard_clear_bat(((nxvm_hardware_test_chips_kbc8042_controller_fixture *)context)->keyboard);
 }
 
-static void keyboard_cancel(void *context)
+static void nxvm_hardware_test_chips_kbc8042_keyboard_cancel(void *context)
 {
-    nxvm_hardware_chips_keyboard_cancel_parameter(((controller_fixture *)context)->keyboard);
+    nxvm_hardware_chips_keyboard_cancel_parameter(((nxvm_hardware_test_chips_kbc8042_controller_fixture *)context)->keyboard);
 }
 
-static void keyboard_reply(void *context, const lib_u8 *bytes, lib_u8 count)
+static void nxvm_hardware_test_chips_kbc8042_keyboard_reply(void *context, const lib_u8 *bytes, lib_u8 count)
 {
-    controller_fixture *f = context;
+    nxvm_hardware_test_chips_kbc8042_controller_fixture *f = context;
     nxvm_hardware_chips_kbc8042_receive_reply(f->controller, NXVM_HARDWARE_CHIPS_KBC8042_OUTPUT_KEYBOARD, bytes, count);
 }
 
-static void keyboard_stream_reset(void *context)
+static void nxvm_hardware_test_chips_kbc8042_keyboard_stream_reset(void *context)
 {
-    nxvm_hardware_chips_kbc8042_reset_keyboard_stream(((controller_fixture *)context)->controller);
+    nxvm_hardware_chips_kbc8042_reset_keyboard_stream(((nxvm_hardware_test_chips_kbc8042_controller_fixture *)context)->controller);
 }
 
-static void keyboard_write(void *context, lib_u8 byte)
+static void nxvm_hardware_test_chips_kbc8042_keyboard_write(void *context, lib_u8 byte)
 {
-    controller_fixture *f = context;
-    const nxvm_hardware_chips_keyboard_link link = { keyboard_reply, keyboard_stream_reset, f };
+    nxvm_hardware_test_chips_kbc8042_controller_fixture *f = context;
+    const nxvm_hardware_chips_keyboard_link link = { nxvm_hardware_test_chips_kbc8042_keyboard_reply, nxvm_hardware_test_chips_kbc8042_keyboard_stream_reset, f };
     nxvm_hardware_chips_keyboard_write(f->keyboard, byte, &link);
 }
 
-static void aux_write(void *context, lib_u8 byte)
+static void nxvm_hardware_test_chips_kbc8042_aux_write(void *context, lib_u8 byte)
 {
-    controller_fixture *f = context;
+    nxvm_hardware_test_chips_kbc8042_controller_fixture *f = context;
     nxvm_hardware_chips_ps2mouse_reply reply;
     if (nxvm_hardware_chips_ps2mouse_write(f->mouse, byte, &reply) == LIB_STATUS_OK) {
         nxvm_hardware_chips_kbc8042_receive_reply(f->controller, NXVM_HARDWARE_CHIPS_KBC8042_OUTPUT_AUX,
@@ -91,54 +91,54 @@ static void aux_write(void *context, lib_u8 byte)
     }
 }
 
-static void keyboard_accepted(void *context, lib_u8 byte)
+static void nxvm_hardware_test_chips_kbc8042_keyboard_accepted(void *context, lib_u8 byte)
 {
-    nxvm_hardware_chips_keyboard_note_output(((controller_fixture *)context)->keyboard, byte);
+    nxvm_hardware_chips_keyboard_note_output(((nxvm_hardware_test_chips_kbc8042_controller_fixture *)context)->keyboard, byte);
 }
 
-static lib_status keyboard_admit(void *context, const lib_u8 *bytes,
+static lib_status nxvm_hardware_test_chips_kbc8042_keyboard_admit(void *context, const lib_u8 *bytes,
     lib_size count, lib_u8 *output, lib_size capacity, lib_size *output_count)
 {
-    return nxvm_hardware_chips_keyboard_admit(((controller_fixture *)context)->keyboard,
+    return nxvm_hardware_chips_keyboard_admit(((nxvm_hardware_test_chips_kbc8042_controller_fixture *)context)->keyboard,
         bytes, count, output, capacity, output_count);
 }
 
-static lib_bool keyboard_advance(void *context, lib_u64 ticks,
+static lib_bool nxvm_hardware_test_chips_kbc8042_keyboard_advance(void *context, lib_u64 ticks,
     lib_status (*emit)(void *context, const lib_u8 *bytes, lib_size count),
     void *emit_context)
 {
-    return nxvm_hardware_chips_keyboard_advance(((controller_fixture *)context)->keyboard,
+    return nxvm_hardware_chips_keyboard_advance(((nxvm_hardware_test_chips_kbc8042_controller_fixture *)context)->keyboard,
         ticks, emit, emit_context);
 }
 
-static void irq(void *context, lib_bool auxiliary, lib_bool asserted)
+static void nxvm_hardware_test_chips_kbc8042_irq(void *context, lib_bool auxiliary, lib_bool asserted)
 {
-    controller_fixture *f = context;
+    nxvm_hardware_test_chips_kbc8042_controller_fixture *f = context;
     const lib_u8 index = auxiliary ? 1u : 0u;
     f->irq[index] = asserted;
     if (asserted) ++f->assertions[index];
     else ++f->releases[index];
 }
 
-static void output_port(void *context, lib_u8 byte)
+static void nxvm_hardware_test_chips_kbc8042_output_port(void *context, lib_u8 byte)
 {
-    controller_fixture *f = context;
+    nxvm_hardware_test_chips_kbc8042_controller_fixture *f = context;
     f->output = byte;
     if ((byte & 1u) == 0u) ++f->reset_pulses;
 }
 
-static lib_status create_with_extension(controller_fixture *f,
+static lib_status nxvm_hardware_test_chips_kbc8042_create_with_extension(nxvm_hardware_test_chips_kbc8042_controller_fixture *f,
     nxvm_hardware_chips_kbc8042_command_extension_result (*extension)(void *context,
         lib_u8 command, lib_u8 input_port, lib_u8 command_byte,
         lib_u8 *out_data))
 {
     const nxvm_hardware_chips_kbc8042_link link = {
-        .keyboard_inputs = keyboard_inputs, .keyboard_start = keyboard_start,
-        .keyboard_take_bat = keyboard_take_bat, .keyboard_clear_bat = keyboard_clear_bat,
-        .keyboard_cancel_parameter = keyboard_cancel, .keyboard_write = keyboard_write,
-        .aux_write = aux_write, .keyboard_accepted = keyboard_accepted,
-        .keyboard_admit = keyboard_admit, .keyboard_advance = keyboard_advance,
-        .irq = irq, .output_port = output_port,
+        .keyboard_inputs = nxvm_hardware_test_chips_kbc8042_keyboard_inputs, .keyboard_start = nxvm_hardware_test_chips_kbc8042_keyboard_start,
+        .keyboard_take_bat = nxvm_hardware_test_chips_kbc8042_keyboard_take_bat, .keyboard_clear_bat = nxvm_hardware_test_chips_kbc8042_keyboard_clear_bat,
+        .keyboard_cancel_parameter = nxvm_hardware_test_chips_kbc8042_keyboard_cancel, .keyboard_write = nxvm_hardware_test_chips_kbc8042_keyboard_write,
+        .aux_write = nxvm_hardware_test_chips_kbc8042_aux_write, .keyboard_accepted = nxvm_hardware_test_chips_kbc8042_keyboard_accepted,
+        .keyboard_admit = nxvm_hardware_test_chips_kbc8042_keyboard_admit, .keyboard_advance = nxvm_hardware_test_chips_kbc8042_keyboard_advance,
+        .irq = nxvm_hardware_test_chips_kbc8042_irq, .output_port = nxvm_hardware_test_chips_kbc8042_output_port,
         .command_extension = extension, .context = f
     };
     lib_status status = nxvm_hardware_chips_keyboard_create(&f->keyboard);
@@ -147,12 +147,12 @@ static lib_status create_with_extension(controller_fixture *f,
     return status;
 }
 
-static lib_status create(controller_fixture *f)
+static lib_status nxvm_hardware_test_chips_kbc8042_create(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
-    return create_with_extension(f, command_extension);
+    return nxvm_hardware_test_chips_kbc8042_create_with_extension(f, nxvm_hardware_test_chips_kbc8042_command_extension);
 }
 
-static void destroy(controller_fixture *f)
+static void nxvm_hardware_test_chips_kbc8042_destroy(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     nxvm_hardware_chips_kbc8042_destroy(f->controller);
     f->controller = LIB_NULL;
@@ -162,7 +162,7 @@ static void destroy(controller_fixture *f)
     f->mouse = LIB_NULL;
 }
 
-static lib_bool transport(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_transport(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     nxvm_hardware_chips_kbc8042_device *c = f->controller;
     lib_bool failed = LIB_FALSE;
@@ -236,10 +236,10 @@ static lib_bool transport(controller_fixture *f)
     return failed;
 }
 
-static lib_bool reset_command_byte(void)
+static lib_bool nxvm_hardware_test_chips_kbc8042_reset_command_byte(void)
 {
-    controller_fixture fixture = {0};
-    lib_bool failed = create(&fixture) != LIB_STATUS_OK;
+    nxvm_hardware_test_chips_kbc8042_controller_fixture fixture = {0};
+    lib_bool failed = nxvm_hardware_test_chips_kbc8042_create(&fixture) != LIB_STATUS_OK;
     if (!failed) {
         nxvm_hardware_chips_kbc8042_set_reset_command_byte(fixture.controller, 0x65u);
         nxvm_hardware_chips_kbc8042_reset(fixture.controller);
@@ -249,11 +249,11 @@ static lib_bool reset_command_byte(void)
         nxvm_hardware_chips_kbc8042_write_command(fixture.controller, 0xa8u);
         failed |= !nxvm_hardware_chips_kbc8042_aux_enabled(fixture.controller);
     }
-    destroy(&fixture);
+    nxvm_hardware_test_chips_kbc8042_destroy(&fixture);
     return failed;
 }
 
-static lib_bool selected_command_extension(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_selected_command_extension(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     nxvm_hardware_chips_kbc8042_device *c = f->controller;
     lib_u32 calls;
@@ -288,13 +288,13 @@ static lib_bool selected_command_extension(controller_fixture *f)
         (nxvm_hardware_chips_kbc8042_read_status(c) & 0x01u) == 0u;
 }
 
-static lib_bool generic_commands_remain_unhandled(void)
+static lib_bool nxvm_hardware_test_chips_kbc8042_generic_commands_remain_unhandled(void)
 {
-    controller_fixture fixture = {0};
+    nxvm_hardware_test_chips_kbc8042_controller_fixture fixture = {0};
     lib_bool result;
 
-    if (create_with_extension(&fixture, LIB_NULL) != LIB_STATUS_OK) {
-        destroy(&fixture);
+    if (nxvm_hardware_test_chips_kbc8042_create_with_extension(&fixture, LIB_NULL) != LIB_STATUS_OK) {
+        nxvm_hardware_test_chips_kbc8042_destroy(&fixture);
         return LIB_FALSE;
     }
     nxvm_hardware_chips_kbc8042_write_command(fixture.controller, 0xa3u);
@@ -302,11 +302,11 @@ static lib_bool generic_commands_remain_unhandled(void)
     nxvm_hardware_chips_kbc8042_write_command(fixture.controller, 0xa5u);
     result = (nxvm_hardware_chips_kbc8042_read_status(fixture.controller) & 0x01u) == 0u &&
         !fixture.irq[0] && !fixture.irq[1];
-    destroy(&fixture);
+    nxvm_hardware_test_chips_kbc8042_destroy(&fixture);
     return result;
 }
 
-static lib_bool parameter_interleaving(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_parameter_interleaving(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     static const lib_u8 commands[] = { 0xedu, 0xf0u, 0xf3u };
     static const struct {
@@ -356,7 +356,7 @@ static lib_bool parameter_interleaving(controller_fixture *f)
     return failed;
 }
 
-static lib_bool packet_saturation(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_packet_saturation(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     const lib_u8 packet[3] = { 8u, 2u, 3u };
     lib_bool failed = LIB_FALSE;
@@ -376,7 +376,7 @@ static lib_bool packet_saturation(controller_fixture *f)
     return failed;
 }
 
-static lib_bool configuration_and_serial(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_configuration_and_serial(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     static const lib_u8 pin_values[] = {0u, 3u, 0xa5u, 0xffu};
     const lib_u8 keys[] = {0x1cu, 0x32u};
@@ -425,7 +425,7 @@ static lib_bool configuration_and_serial(controller_fixture *f)
     return failed;
 }
 
-static lib_bool response_delay_then_status_poll(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_response_delay_then_status_poll(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     nxvm_hardware_chips_kbc8042_device *c = f->controller;
     lib_bool failed = LIB_FALSE;
@@ -469,7 +469,7 @@ static lib_bool response_delay_then_status_poll(controller_fixture *f)
     return failed;
 }
 
-static lib_bool response_deadline_matches_publishability(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_response_deadline_matches_publishability(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     const lib_u8 keys[] = { 0x1cu, 0x32u };
     const lib_u8 packet[3] = { 8u, 2u, 3u };
@@ -537,7 +537,7 @@ static lib_bool response_deadline_matches_publishability(controller_fixture *f)
     return failed;
 }
 
-static lib_bool status_latches(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_status_latches(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     nxvm_hardware_chips_kbc8042_device *c = f->controller;
     lib_bool failed = LIB_FALSE;
@@ -573,7 +573,7 @@ static lib_bool status_latches(controller_fixture *f)
     return failed;
 }
 
-static lib_bool command_personalities(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_command_personalities(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     nxvm_hardware_chips_kbc8042_device *c = f->controller;
     lib_bool failed = LIB_FALSE;
@@ -607,7 +607,7 @@ static lib_bool command_personalities(controller_fixture *f)
     return failed;
 }
 
-static lib_bool native_repeat_transport(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_native_repeat_transport(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     const lib_u8 make[] = { 0xe0u, 0x75u };
     const lib_u8 released[] = { 0xe0u, 0xf0u, 0x75u };
@@ -631,7 +631,7 @@ static lib_bool native_repeat_transport(controller_fixture *f)
     nxvm_hardware_chips_kbc8042_set_input_port(c, 0u);
     nxvm_hardware_chips_kbc8042_advance(c, 10000u);
     failed |= nxvm_hardware_chips_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_INVALID_STATE;
-    failed |= !repeat_due_in(f->keyboard, 75u);
+    failed |= !nxvm_hardware_test_chips_support_repeat_due_in(f->keyboard, 75u);
     nxvm_hardware_chips_kbc8042_set_input_port(c, 0x80u);
     failed |= nxvm_hardware_chips_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_OK || ticks != 75u;
     nxvm_hardware_chips_kbc8042_advance(c, 75u);
@@ -639,7 +639,7 @@ static lib_bool native_repeat_transport(controller_fixture *f)
     failed |= !f->irq[0] || nxvm_hardware_chips_kbc8042_read_data(c) != 0x75u || f->irq[0];
     failed |= nxvm_hardware_chips_kbc8042_receive_keyboard_bytes(c, malformed, sizeof(malformed)) !=
         LIB_STATUS_INVALID_ARGUMENT || f->irq[0];
-    failed |= !repeat_due_in(f->keyboard, 24u);
+    failed |= !nxvm_hardware_test_chips_support_repeat_due_in(f->keyboard, 24u);
 
     /* One OBF byte plus the entire serial backlog: rejection cannot cancel
      * the repeat or accept the break prefix. Freeing room accepts it once. */
@@ -650,7 +650,7 @@ static lib_bool native_repeat_transport(controller_fixture *f)
     failed |= nxvm_hardware_chips_keyboard_get_signals(f->keyboard).repeat_bytes != 2u;
     nxvm_hardware_chips_kbc8042_advance(c, 10000u);
     failed |= nxvm_hardware_chips_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_INVALID_STATE;
-    failed |= !repeat_due_in(f->keyboard, 24u);
+    failed |= !nxvm_hardware_test_chips_support_repeat_due_in(f->keyboard, 24u);
     for (lib_size index = 0u; index < sizeof(released); ++index) {
         failed |= nxvm_hardware_chips_kbc8042_read_data(c) != 0x14u;
     }
@@ -673,7 +673,7 @@ static lib_bool native_repeat_transport(controller_fixture *f)
     return failed;
 }
 
-static lib_bool keyboard_output_clear(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_keyboard_output_clear(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     static const lib_u8 commands[] = { 0xf0u, 0xf4u, 0xf5u, 0xf6u };
     static const lib_u8 buffered[] = { 0x14u, 0x14u };
@@ -717,7 +717,7 @@ static lib_bool keyboard_output_clear(controller_fixture *f)
     return failed;
 }
 
-static lib_bool initialization_clears_controller_stream(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_initialization_clears_controller_stream(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     static const lib_u8 pending_commands[] = {0x60u, 0xd1u, 0xd4u};
     static const lib_u8 prefixes[] = {0xf0u, 0xe1u};
@@ -765,7 +765,7 @@ static lib_bool initialization_clears_controller_stream(controller_fixture *f)
     return failed;
 }
 
-static lib_bool set3_suppression_and_capacity(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_set3_suppression_and_capacity(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     static const lib_u8 a_break[] = { 0xf0u, 0x1cu };
     static const lib_u8 control_break[] = { 0xf0u, 0x14u };
@@ -808,7 +808,7 @@ static lib_bool set3_suppression_and_capacity(controller_fixture *f)
     return failed;
 }
 
-static lib_bool output_pulses(controller_fixture *f)
+static lib_bool nxvm_hardware_test_chips_kbc8042_output_pulses(nxvm_hardware_test_chips_kbc8042_controller_fixture *f)
 {
     static const lib_u8 latches[] = {0x03u, 0x05u, 0x09u, 0x0fu};
     nxvm_hardware_chips_kbc8042_device *c = f->controller;
@@ -866,7 +866,7 @@ static lib_bool output_pulses(controller_fixture *f)
     return failed;
 }
 
-static lib_bool output_read_retention(controller_fixture *fixture)
+static lib_bool nxvm_hardware_test_chips_kbc8042_output_read_retention(nxvm_hardware_test_chips_kbc8042_controller_fixture *fixture)
 {
     nxvm_hardware_chips_kbc8042_device *controller = fixture->controller;
     lib_bool failed = LIB_FALSE;
@@ -888,10 +888,10 @@ static lib_bool output_read_retention(controller_fixture *fixture)
 
 int main(void)
 {
-    controller_fixture fixture = { 0 };
+    nxvm_hardware_test_chips_kbc8042_controller_fixture fixture = { 0 };
     lib_bool failed;
-    if (create(&fixture) != LIB_STATUS_OK) {
-        destroy(&fixture);
+    if (nxvm_hardware_test_chips_kbc8042_create(&fixture) != LIB_STATUS_OK) {
+        nxvm_hardware_test_chips_kbc8042_destroy(&fixture);
         return 1;
     }
     fixture.observations = 0u;
@@ -907,24 +907,24 @@ int main(void)
         nxvm_hardware_chips_kbc8042_read_data(fixture.controller) != 0xaau;
     nxvm_hardware_chips_keyboard_reset(fixture.keyboard);
     nxvm_hardware_chips_kbc8042_reset(fixture.controller);
-    failed |= transport(&fixture);
-    failed |= reset_command_byte();
-    failed |= !selected_command_extension(&fixture);
-    failed |= !generic_commands_remain_unhandled();
-    failed |= parameter_interleaving(&fixture);
-    failed |= packet_saturation(&fixture);
-    failed |= configuration_and_serial(&fixture);
-    failed |= response_delay_then_status_poll(&fixture);
-    failed |= response_deadline_matches_publishability(&fixture);
-    failed |= status_latches(&fixture);
-    failed |= command_personalities(&fixture);
-    failed |= native_repeat_transport(&fixture);
-    failed |= keyboard_output_clear(&fixture);
-    failed |= initialization_clears_controller_stream(&fixture);
-    failed |= set3_suppression_and_capacity(&fixture);
-    failed |= output_pulses(&fixture);
-    failed |= output_read_retention(&fixture);
-    destroy(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_transport(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_reset_command_byte();
+    failed |= !nxvm_hardware_test_chips_kbc8042_selected_command_extension(&fixture);
+    failed |= !nxvm_hardware_test_chips_kbc8042_generic_commands_remain_unhandled();
+    failed |= nxvm_hardware_test_chips_kbc8042_parameter_interleaving(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_packet_saturation(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_configuration_and_serial(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_response_delay_then_status_poll(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_response_deadline_matches_publishability(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_status_latches(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_command_personalities(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_native_repeat_transport(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_keyboard_output_clear(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_initialization_clears_controller_stream(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_set3_suppression_and_capacity(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_output_pulses(&fixture);
+    failed |= nxvm_hardware_test_chips_kbc8042_output_read_retention(&fixture);
+    nxvm_hardware_test_chips_kbc8042_destroy(&fixture);
     failed |= fixture.irq[0] || fixture.irq[1];
     return failed ? 1 : 0;
 }
