@@ -105,7 +105,7 @@ T31 brings host CD/DVD discovery, media changes and optical boot forward from M4
 1. [Shared SVGA device and VBE BIOS](../history/M2-T32-svga.md) closed as T32 after T31. Preserve independent x86-nxvm device and firmware targets and preserve M1 guests before Vista Setup.
 2. [T33 shared optical devices and storage controllers](../history/M2-T33-storage.md) in x86-nxvm with host mapping in RunOS.
 3. [T34 optical boot and handoff](../history/M2-T34-boot.md) across ATAPI, PCscsi, LSI MPT and USB OHCI.
-4. [Host optical throughput](../proposals/m2-optical-throughput.md) on the Windows optical device path.
+4. [T35 host optical throughput](../history/M2-T35-throughput.md) on the Windows optical device path.
 5. Vista SP2 installation, inbox first desktop, boot and recovery.
 6. Windows 7 SP1 installation, inbox first desktop, boot and recovery.
 7. NT6 WDDM display driver and display lifecycle on both guests. Verify mode changes, DWM transitions, fallback and reset. Preserve the [offline Setup gates](../etc/display-firmware.md#vista-and-windows-7).

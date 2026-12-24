@@ -14,4 +14,4 @@
 
 [Shared optical devices and storage controllers](../history/M2-T33-storage.md) closed as T33.
 [Transparent optical boot and handoff](../history/M2-T34-boot.md) closed as T34.
-Next is [host optical throughput](m2-optical-throughput.md) before Vista installation.
+[Host optical throughput](../history/M2-T35-throughput.md) closed. Next is Vista installation.
