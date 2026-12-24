@@ -129,10 +129,10 @@ add_subdirectory(test/x86-core-soft)
 
 # The native capture fixture needs its existing larger stack.
 if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    target_link_options(kvm-test-window-win32-kvm_window_capture_contract PRIVATE
+    target_link_options(kvm-test-window-kvm_window_capture_contract PRIVATE
         -Wl,--stack,8388608)
 elseif(MSVC)
-    target_link_options(kvm-test-window-win32-kvm_window_capture_contract PRIVATE /STACK:8388608)
+    target_link_options(kvm-test-window-kvm_window_capture_contract PRIVATE /STACK:8388608)
 endif()
 
 if(NOT REPOSITORY_PRODUCTS_ONLY OR REPOSITORY_BUILD_NXVM)
