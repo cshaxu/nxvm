@@ -47,16 +47,26 @@ static lib_u64 x86_core_whp_entry64(const lib_u8 *entry)
 
 /* Snapshot all levels used by 32-bit PAE. Never truncate a physical
  * address into Machine RAM. WHP authorizes each access, including NX. */
-static lib_bool x86_core_whp_snapshot_pae(x86_core_whp_translation *p, x86_core_base_machine_memory_map *map,
+static lib_bool x86_core_whp_snapshot_pae(const x86_core_whp_store *s, x86_core_whp_translation *p, x86_core_base_machine_memory_map *map,
     lib_u32 base, lib_u32 linear, lib_u32 *offset)
 {
     const lib_u64 high = 0x000fffff00000000ull;
-    p->pointer = x86_core_whp_plain(map, (base & ~31u) + (linear >> 30u) * 8u);
+    /* The initial code proof starts each grant. Reuse only its physical
+     * page backing, never permissions or the values read from it. */
+    const x86_core_whp_translation *code = &s->code;
+    const lib_u32 delta = linear ^ s->instruction;
+    const lib_bool shared_root = p != code && !(delta >> 30u);
+    p->pointer = shared_root ? code->pointer :
+        x86_core_whp_plain(map, (base & ~31u) + (linear >> 30u) * 8u);
     if (!p->pointer) return LIB_FALSE;
     p->pointer_value = x86_core_whp_entry64(p->pointer);
     if ((p->pointer_value & (high | 1u)) != 1u) return LIB_FALSE;
     const lib_u32 directory = (lib_u32)p->pointer_value & ~4095u;
-    p->directory = x86_core_whp_plain(map, directory + ((linear >> 21u) & 511u) * 8u);
+    const lib_u32 index = ((linear >> 21u) & 511u) * 8u;
+    const lib_bool shared_directory = shared_root && p->pointer_value == code->pointer_value;
+    p->directory = shared_directory ?
+        code->directory - ((s->instruction >> 21u) & 511u) * 8u + index :
+        x86_core_whp_plain(map, directory + index);
     if (!p->directory) return LIB_FALSE;
     p->directory_value = x86_core_whp_entry64(p->directory);
     if ((p->directory_value & (high | X86_CORE_WHP_PAGE_ACCESSED_PRESENT)) != X86_CORE_WHP_PAGE_ACCESSED_PRESENT)
@@ -66,7 +76,10 @@ static lib_bool x86_core_whp_snapshot_pae(x86_core_whp_translation *p, x86_core_
         *offset = 0x1fffffu;
     } else {
         const lib_u32 table = (lib_u32)p->directory_value & ~4095u;
-        p->table = x86_core_whp_plain(map, table + ((linear >> 12u) & 511u) * 8u);
+        const lib_u32 slot = ((linear >> 12u) & 511u) * 8u;
+        p->table = shared_directory && !(delta >> 21u) && p->directory_value == code->directory_value ?
+            code->table - ((s->instruction >> 12u) & 511u) * 8u + slot :
+            x86_core_whp_plain(map, table + slot);
         if (!p->table) return LIB_FALSE;
     }
     p->table_value = x86_core_whp_entry64(p->table);
@@ -140,7 +153,7 @@ static lib_bool x86_core_whp_prove(x86_core_whp_store *store, x86_core_whp_trans
     lib_u32 offset = X86_CORE_WHP_PAGE_MASK;
     const lib_u32 base = root[X86_CORE_WHP_CR3].Reg32;
     if (root[X86_CORE_WHP_CR4].Reg32 & 0x20u) {
-        if (!x86_core_whp_snapshot_pae(page, map, base, address, &offset)) return LIB_FALSE;
+        if (!x86_core_whp_snapshot_pae(store, page, map, base, address, &offset)) return LIB_FALSE;
     } else if (!x86_core_whp_snapshot_legacy(page, map, base, address, &offset)) return LIB_FALSE;
     if ((page->table_value & X86_CORE_WHP_PAGE_ACCESSED_PRESENT) != X86_CORE_WHP_PAGE_ACCESSED_PRESENT)
         return LIB_FALSE;

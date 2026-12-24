@@ -1247,6 +1247,28 @@ static void x86_core_whp_test_port_budget(x86_core_base_machine_memory_map *map,
     lib_test_assert(x86_core_whp_test_transfers == 26u && x86_core_whp_test_completions == 26u);
     lib_memory_set(ram + 0x7040u, 0, 64u);
 
+    /* Reuse the directory backing only inside a grant. Switching the
+     * PDPT with the same instruction address must re-read its leaf. */
+    ram[0x201u] = 0xa1u;
+    const lib_u32 source = 0x4000u;
+    lib_memory_copy(ram + 0x202u, &source, sizeof(source));
+    ram[0x206u] = 0xecu;
+    s = (x86_core_whp_store){.bus = &bus};
+    x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 = 0x201u;
+    x86_core_whp_store_observe(&s, &event);
+    lib_test_assert(x86_core_whp_test_next(&s, map) && s.walks == 2u && x86_core_whp_test_transfers == 27u);
+    const lib_u32 directory = 0x9001u;
+    const lib_u32 table = 0xa023u;
+    const lib_u32 code_entry = 0x23u;
+    lib_memory_copy(ram + 0x5040u, &directory, 4u);
+    lib_memory_copy(ram + 0x9000u, &table, 4u);
+    lib_memory_copy(ram + 0xa000u, &code_entry, 4u);
+    x86_core_whp_test_registers[X86_CORE_WHP_CR3].Reg32 = 0x5040u;
+    x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 = 0x201u;
+    x86_core_whp_store_observe(&s, &event);
+    lib_test_assert(!x86_core_whp_test_next(&s, map) && s.walks == 1u && x86_core_whp_test_transfers == 27u);
+    x86_core_whp_test_registers[X86_CORE_WHP_CR3].Reg32 = 0x5020u;
+
     /* The final byte is a complete IN. The next PAE page is absent. */
     s = (x86_core_whp_store){.bus = &bus};
     event.VpContext.Rip = 0xffeu;
@@ -1254,8 +1276,8 @@ static void x86_core_whp_test_port_budget(x86_core_base_machine_memory_map *map,
     x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 = 0xfffu;
     x86_core_whp_store_observe(&s, &event);
     lib_test_assert(x86_core_whp_test_next(&s, map) && x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg32 == 0x1000u);
-    lib_test_assert(s.walks == 1u && !s.code_count && x86_core_whp_test_transfers == 27u);
-    lib_test_assert(!x86_core_whp_test_next(&s, map) && x86_core_whp_test_transfers == 27u && x86_core_whp_test_completions == 27u);
+    lib_test_assert(s.walks == 1u && !s.code_count && x86_core_whp_test_transfers == 28u);
+    lib_test_assert(!x86_core_whp_test_next(&s, map) && x86_core_whp_test_transfers == 28u && x86_core_whp_test_completions == 28u);
     ram[0xffeu] = ram[0xfffu] = 0u;
 }
 
