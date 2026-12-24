@@ -174,15 +174,16 @@ void probe_window(linear_surface *surface)
     s.ack = CreateEventW(LIB_NULL, FALSE, FALSE, LIB_NULL);
     lib_test_assert(s.wake && s.published && s.ack);
     static const char title[] = "NXVM linear display qualification";
-    const kvm_window_options options = {
-        .component = {.input_context = &s, .input_sink = sink, .failure_sink = failure}
+    const kvm_window_options options = {0};
+    const kvm_component_delivery delivery = {
+        .input_context = &s, .input_sink = sink, .failure_sink = failure
     };
     const emulator_machine_driver driver = {
         .context = &s, .reset = reset, .run = run, .request_stop = notify,
         .request_wake = notify, .set_heartbeat = heartbeat, .set_executor_callback = install,
         .deliver_input = deliver, .copy_frame = copy
     };
-    lib_test_assert(kvm_window_create(&options, title, LIB_TRUE, &s.window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&options, &delivery, title, LIB_TRUE, &s.window) == LIB_STATUS_OK);
     kvm_publisher publisher;
     lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
     s.frames = publisher.frames;

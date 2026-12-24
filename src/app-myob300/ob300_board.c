@@ -299,9 +299,9 @@ lib_bool myob300_board_handle_power_input(myob300_board *board, const kvm_input_
         board->power_binding =
             event->data.key.modifiers == (LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT)
                 ? MYOB300_POWER_BINDING_SWITCH : MYOB300_POWER_BINDING_ORDINARY;
-        board->power_binding_source = event->source_identity;
+        board->power_binding_source = event->origin.identity;
     }
-    if (board->power_binding_source != event->source_identity) return LIB_FALSE;
+    if (board->power_binding_source != event->origin.identity) return LIB_FALSE;
 
     power = board->power_binding == MYOB300_POWER_BINDING_SWITCH;
     if (!event->data.key.pressed) board->power_binding = MYOB300_POWER_BINDING_UP;

@@ -809,7 +809,7 @@ static void test_machine(const lib_u8 *card)
         .port = 0xecu, .address = 0x02u, .bytes = 1u});
     const x86_debug_request power_sense = {.operation = X86_DEBUG_READ_PORT,
         .port = 0xedu, .bytes = 1u};
-    kvm_input_event power = {.type = KVM_EVENT_KEY, .source_identity = 1u,
+    kvm_input_event power = {.type = KVM_EVENT_KEY, .origin.identity = 1u,
         .data.key = {.key = 'O', .scan_code = 0x18u, .pressed = LIB_TRUE}};
     const lib_u8 chord = LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT;
 

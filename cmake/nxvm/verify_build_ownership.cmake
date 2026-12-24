@@ -3,7 +3,7 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
 endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/cmake/nxvm/NxvmProduct.cmake" project_cmake)
-file(READ "${PROJECT_SOURCE_DIR}/src/kvm/CMakeLists.txt" library_cmake)
+file(READ "${PROJECT_SOURCE_DIR}/src/lib/CMakeLists.txt" library_cmake)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/product/build.cmake" product_build)
 
 foreach(forbidden "VM_RUNTIME_SOURCES")
@@ -20,10 +20,10 @@ if(composition_native)
     message(FATAL_ERROR "vm-machine must not propagate a host-native dependency")
 endif()
 
-string(FIND "${library_cmake}" "target_link_libraries(kvm-window PRIVATE user32 gdi32)"
+string(FIND "${library_cmake}" "target_link_libraries(window PRIVATE user32 gdi32)"
     native_owner)
 if(native_owner EQUAL -1)
-    message(FATAL_ERROR "requires KVM to own Win32 GUI libraries")
+    message(FATAL_ERROR "requires Lib Window to own Win32 GUI libraries")
 endif()
 string(FIND "${project_cmake}"
     "target_link_libraries(vm-platform PUBLIC ux-win32-native)"
