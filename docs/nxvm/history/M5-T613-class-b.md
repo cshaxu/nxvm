@@ -235,3 +235,37 @@ receivers, clean master and matching remote. Upstream pairs unchanged.
    of the target. Profile-bound PC registrations keep their receiver IDs.
 
 S5 Small complete. Integration behavior remains an S18 obligation.
+
+## S6 Product audit
+
+From 369e3af944. P1 Shared 5218dcfdcb, P2 NXVM 69dfb2c4d5,
+then reviewed Windows candidates by owner. Checked the remote at each push.
+
+1. Copy directory and leaf once. Count a separator only when required.
+   No throughput claim. Kept the literal fixture join distinct from media
+   path policy for drive and rooted names.
+2. Static branch estimate over 11 production C/H files went from 192
+   to 191 across 27 functions, peak 22 in INI parsing. Ten test files
+   went from 520 to 523 across 61 functions, peak 73 in a test driver.
+3. Composition owns joining and the request limit. Kept the factory
+   release and startup save and retry contracts with their failure tests.
+4. Removed the second join implementation, absolute wrapper, duplicate
+   include and redundant empty-slot test. Sequential slot count and a
+   zeroed request exclude a second write. Production grew by six lines
+   including the contract, tests by seven with the new cases.
+5. Matched five PC consumers, computed version readers and three App
+   execution providers. Accounted for 113 Product test declarations,
+   including 15 exact external bindings. No new package dependency.
+6. Exact fit failed before repair. Exact fit and one-byte overflow now
+   pass with invalid output cleared. Kept all four composition drivers,
+   setup and product scenarios. Integration execution remains for S18.
+7. Initial Small ea9593ad passed in 126.467 s. Deep naming exposed a
+   candidate reader failure in dfe77194 and a separate App version
+   mismatch in the targeted CMake probe. Repaired both. Artifact roots
+   passed. Final Small run-8b9f5897-abe4-4e15-93ed-0fb3dc3e1d1a passed in
+   116.561 s including build 19.002 and tests 83.815.
+8. Require subdirectory names including setup and integration paths.
+   Wrong-path and matching-path probes passed. Preserved App-owned
+   guards and verified both manifests and the frozen upstream pairs.
+
+S6 Small complete. S7 covers Machine runtime, media and test consumers.
