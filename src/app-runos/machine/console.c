@@ -62,7 +62,7 @@ static lib_status frame_error(runos_engine *engine, const char *stage, lib_statu
 }
 
 /* The executor owns the snapshot. Native presentation includes cursor changes. */
-lib_status runos_capture(void *context, kvm_window_frame_storage *window,
+lib_status runos_capture(void *context, kvm_types_window_frame_storage *window,
     lib_bool *produced)
 {
     static x86_video_snapshot snapshot;
@@ -108,7 +108,7 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
                 snapshot.kind == X86_VIDEO_KIND_VGA_320X200X256))
             remember_indexed(engine, view);
         engine->window_presented = pixels;
-        if (engine->linear_presented) kvm_window_frame_release(&engine->previous);
+        if (engine->linear_presented) kvm_base_window_frame_release(&engine->previous);
         engine->linear_presented = LIB_FALSE;
     }
     else return frame_error(engine, "VGA frame", status);
@@ -116,16 +116,16 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     return LIB_STATUS_OK;
 }
 
-void runos_print_frame(void *context, const kvm_window_frame *frame)
+void runos_print_frame(void *context, const kvm_types_window_frame *frame)
 {
     (void)context;
     if (!frame->text) return; /* The pipe reports text, never graphics. */
-    const kvm_text_frame *text = frame->text;
+    const kvm_types_text_frame *text = frame->text;
     for (lib_u32 i = 0; i < text->text_rows; ++i) {
         char line[X86_VIDEO_MAX_COLUMNS + 1u];
         lib_u32 count = 0;
         for (lib_u32 j = 0; j < text->text_columns; ++j) {
-            const lib_u8 value = (lib_u8)kvm_text_symbol(text->cells[i * text->stride + j]);
+            const lib_u8 value = (lib_u8)kvm_base_text_symbol(text->cells[i * text->stride + j]);
             line[j] = value >= 32 && value < 127 ? (char)value : ' ';
             if (line[j] != ' ') count = j + 1u;
         }

@@ -42,7 +42,7 @@ typedef struct runos_engine {
     lib_win32_handle wake;
     lib_win32_handle timer;
     PTP_WAIT listener;
-    base_sync_event *transition;
+    lib_base_sync_event *transition;
     lib_atomic_i32 stop;
     lib_atomic_i32 started;
     emulator_machine_executor_callback callback;
@@ -58,7 +58,7 @@ typedef struct runos_engine {
     runos_display display;
     lib_bool linear_presented;
     lib_bool indexed_frame;
-    kvm_window_frame_storage previous;
+    kvm_types_window_frame_storage previous;
     lib_u64 indexed_generation;
     lib_bool indexed_window;
     lib_bool halted;
@@ -83,10 +83,10 @@ void runos_key_activity(runos_heartbeat *clock);
 lib_bool runos_frame_due(runos_heartbeat *clock, lib_u32 period);
 lib_u32 runos_frame_wait_us(const runos_heartbeat *clock);
 lib_bool runos_vga_transition(runos_heartbeat *clock, lib_status capture);
-lib_status runos_scanout(kvm_window_frame_storage *previous, kvm_window_frame_storage *writer,
+lib_status runos_scanout(kvm_types_window_frame_storage *previous, kvm_types_window_frame_storage *writer,
     const x86_svga_raster *view, lib_bool *produced);
-lib_status runos_capture(void *context, kvm_window_frame_storage *window,
+lib_status runos_capture(void *context, kvm_types_window_frame_storage *window,
     lib_bool *produced);
-void runos_print_frame(void *context, const kvm_window_frame *frame);
+void runos_print_frame(void *context, const kvm_types_window_frame *frame);
 
 #endif

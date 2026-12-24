@@ -9,9 +9,9 @@ static lib_i16 motion(lib_i32 delta)
     return (lib_i16)delta;
 }
 
-lib_status runos_input(x86_nxvm_board_state *board, const kvm_input_event *event)
+lib_status runos_input(x86_nxvm_board_state *board, const kvm_types_input_event *event)
 {
-    if (event->type == KVM_EVENT_KEY) {
+    if (event->type == KVM_TYPES_EVENT_KEY) {
         lib_u8 scan_set;
         lib_status status = x86_nxvm_board_keyboard_get_native_scan_set(board, &scan_set);
         if (status != LIB_STATUS_OK) return status;
@@ -22,7 +22,7 @@ lib_status runos_input(x86_nxvm_board_state *board, const kvm_input_event *event
         if (status != LIB_STATUS_OK || sequence.count == 0u) return status;
         return x86_nxvm_board_keyboard_receive_native_bytes(board, sequence.bytes, sequence.count);
     }
-    if (event->type == KVM_EVENT_MOUSE && event->data.mouse.relative) {
+    if (event->type == KVM_TYPES_EVENT_MOUSE && event->data.mouse.relative) {
         x86_nxvm_machine_mouse_report report;
         lib_status status = x86_nxvm_machine_mouse_map_host_relative(
             motion(event->data.mouse.delta_x), motion(event->data.mouse.delta_y),

@@ -19,7 +19,7 @@ static void CALLBACK on_deadline(PTP_CALLBACK_INSTANCE instance, void *context,
 
 void runos_wake_destroy(runos_engine *engine)
 {
-    kvm_window_frame_release(&engine->previous);
+    kvm_base_window_frame_release(&engine->previous);
     if (engine->listener) CloseThreadpoolWait(engine->listener);
     if (engine->timer) lib_win32_close_handle(engine->timer);
     if (engine->wake) lib_win32_close_handle(engine->wake);
@@ -95,7 +95,7 @@ static lib_bool reset(void *context)
     engine->failure[0] = 0;
     lib_atomic_i32_store_explicit(&engine->started, 0, LIB_MEMORY_ORDER_RELEASE);
     engine->indexed_frame = LIB_FALSE;
-    kvm_window_frame_release(&engine->previous);
+    kvm_base_window_frame_release(&engine->previous);
     engine->clock = (runos_heartbeat){0};
     runos_display_reset(&engine->display);
     if (engine->scsi) runos_scsi_reset(engine->scsi);
@@ -214,7 +214,7 @@ static lib_bool run(void *context)
             const lib_status pci = runos_pci_reset(&engine->pci);
             if (pci != LIB_STATUS_OK) return failed(engine, "CF9 PCI", pci, &result);
             engine->indexed_frame = LIB_FALSE;
-            kvm_window_frame_release(&engine->previous);
+            kvm_base_window_frame_release(&engine->previous);
             engine->clock = (runos_heartbeat){0};
             runos_heartbeat_set(&engine->clock, LIB_TRUE);
             if (engine->clock.status != LIB_STATUS_OK)
@@ -251,13 +251,13 @@ static lib_bool run(void *context)
 }
 
 /* Emulator requires both hooks even before the board exposes input or video. */
-static void deliver_input(void *context, const kvm_input_event *event)
+static void deliver_input(void *context, const kvm_types_input_event *event)
 {
     (void)context;
     (void)event;
 }
 
-static lib_status copy_frame(void *context, kvm_window_frame_storage *frame,
+static lib_status copy_frame(void *context, kvm_types_window_frame_storage *frame,
     lib_bool *produced)
 {
     (void)context;

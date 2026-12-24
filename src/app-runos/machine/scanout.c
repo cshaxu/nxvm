@@ -130,20 +130,20 @@ static lib_bool same_row(const x86_svga_raster *view, lib_size y, const lib_u32 
     return !(difference & 0xffffffu);
 }
 
-lib_status runos_scanout(kvm_window_frame_storage *previous, kvm_window_frame_storage *writer,
+lib_status runos_scanout(kvm_types_window_frame_storage *previous, kvm_types_window_frame_storage *writer,
     const x86_svga_raster *view, lib_bool *produced)
 {
     *produced = LIB_FALSE;
-    const kvm_window_graphics_frame *image = previous->frame.graphics;
+    const kvm_types_window_graphics_frame *image = previous->frame.graphics;
     const lib_bool resize = !image || image->width != view->width || image->height != view->height;
     for (lib_size y = 0; y < view->height; ++y) {
         if (!resize && same_row(view, y, image->pixels + y * image->stride)) continue;
         if (!*produced) {
-            lib_status status = kvm_window_frame_prepare_graphics(writer,
+            lib_status status = kvm_base_window_frame_prepare_graphics(writer,
                 view->width, view->height, view->width);
             if (status != LIB_STATUS_OK) return status;
             if (resize) {
-                status = kvm_window_frame_prepare_graphics(previous,
+                status = kvm_base_window_frame_prepare_graphics(previous,
                     view->width, view->height, view->width);
                 if (status != LIB_STATUS_OK) return status;
             }

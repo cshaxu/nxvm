@@ -5,7 +5,7 @@
 #include "../machine/driver_interface.h"
 #include "emulator/product/monitor_interface.h"
 #include "lib/types/file_interface.h"
-#include "x86-ibmpc/product/keyboard_interface.h"
+#include "ibmpc-product/hotkey_interface.h"
 
 static const emulator_product_help_row hotkeys[] = {
     {"Ctrl+Alt+P", "pause or resume"},
@@ -43,7 +43,7 @@ static emulator_session_request handle_window_close(void *context)
         : EMULATOR_SESSION_REQUEST_PAUSE;
 }
 
-static void note_viewport(void *context, const kvm_window_viewport *viewport)
+static void note_viewport(void *context, const kvm_types_window_viewport *viewport)
 {
     const emulator_product_monitor_provider *monitor = context;
     runos_engine *engine = monitor->context;
@@ -65,7 +65,7 @@ static lib_bool handle_hotkey(void *context, emulator_session_machine_state stat
         return LIB_TRUE;
     }
     if (lib_text_compare((const char *)identifier, "pause-toggle") != 0)
-        return x86_ibmpc_product_keyboard_handle_hotkey(engine->host, state, identifier, out);
+        return ibmpc_product_hotkey_handle(engine->host, state, identifier, out);
 
     emulator_session_request request;
     if (!emulator_session_request_pause_toggle(state, &request)) return LIB_TRUE;
@@ -118,10 +118,10 @@ lib_status runos_configure(void *context, emulator_machine *machine,
         }
     };
 
-    emulator_presentation_options *out = &session->presentation;
+    emulator_session_presentation_options *out = &session->presentation;
     const runos_engine *engine = context;
     out->kvm.full_screen = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE);
-    out->kvm.window.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
+    out->kvm.window.content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE;
     out->kvm.window.keep_mouse_capture_on_unfocus = LIB_TRUE;
     out->running_window_title = "RunOS";
     out->paused_window_title = "RunOS (paused)";
@@ -138,16 +138,16 @@ lib_status runos_configure(void *context, emulator_machine *machine,
         used += (lib_size)n;
     }
     out->graphics_console_status_text = window_help;
-    static const kvm_hotkey_registration bindings[] = {
+    static const kvm_base_hotkey_registration bindings[] = {
         {'P', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE},
         {'I', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "switch-display", LIB_TRUE},
-        {'F', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, KVM_TOGGLE_FULLSCREEN, LIB_TRUE},
+        {'F', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, KVM_TYPES_TOGGLE_FULLSCREEN, LIB_TRUE},
         {'D', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "send-ctrl-alt-del", LIB_FALSE},
         {'M', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "release-window-mouse", LIB_FALSE}
     };
-    kvm_hotkey_registry *registry = &out->kvm.window.component.hotkeys;
+    kvm_base_hotkey_registry *registry = &out->kvm.window.component.hotkeys;
     for (lib_size i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-        lib_status status = kvm_hotkey_registry_register(registry, &bindings[i]);
+        lib_status status = kvm_base_hotkey_registry_register(registry, &bindings[i]);
         if (status != LIB_STATUS_OK) return status;
     }
     out->kvm.console.hotkeys = *registry;

@@ -45,7 +45,7 @@ static void wait_for(emulator_machine *host, emulator_machine_state state)
     for (lib_u32 n = 0; n < 2000; ++n) {
         if (emulator_machine_state_get(host) == state) return;
         lib_test_assert(emulator_machine_state_get(host) != EMULATOR_MACHINE_ERROR);
-        base_sync_sleep_milliseconds(1u);
+        lib_base_sync_sleep_milliseconds(1u);
     }
     lib_test_assert(0 && "Emulator transition timeout");
 }
@@ -87,19 +87,19 @@ static void controls(emulator_machine *host, runos_engine *engine, lib_bool halt
 {
     lib_test_assert(emulator_machine_start(host));
     wait_for(host, EMULATOR_MACHINE_RUNNING);
-    base_sync_sleep_milliseconds(80u);
+    lib_base_sync_sleep_milliseconds(80u);
     const lib_u32 generation = emulator_machine_run_generation(host);
     const lib_u64 reset = transition(host, emulator_machine_reset, EMULATOR_MACHINE_PAUSED);
     lib_test_assert(emulator_machine_run_generation(host) == generation + 1u);
     const lib_u64 initial = check_time(engine);
-    base_sync_sleep_milliseconds(20u);
+    lib_base_sync_sleep_milliseconds(20u);
     lib_test_assert(guest_ticks(engine) == initial);
     transition(host, emulator_machine_resume, EMULATOR_MACHINE_RUNNING);
 
     const lib_u64 start = counter();
     const lib_u64 cpu_start = runos_process_time_100ns();
     lib_test_assert(cpu_start != LIB_UINT64_MAX);
-    base_sync_sleep_milliseconds(audit ? 300u : 30u);
+    lib_base_sync_sleep_milliseconds(audit ? 300u : 30u);
     const lib_u64 cpu_end = runos_process_time_100ns();
     lib_test_assert(cpu_end != LIB_UINT64_MAX);
     const lib_u64 cpu = cpu_end - cpu_start;
@@ -107,10 +107,10 @@ static void controls(emulator_machine *host, runos_engine *engine, lib_bool halt
     const lib_u64 pause = transition(host, emulator_machine_pause, EMULATOR_MACHINE_PAUSED);
     const lib_u64 frozen = check_time(engine);
     lib_test_assert(frozen > initial);
-    base_sync_sleep_milliseconds(30u);
+    lib_base_sync_sleep_milliseconds(30u);
     lib_test_assert(guest_ticks(engine) == frozen);
     const lib_u64 resume = transition(host, emulator_machine_resume, EMULATOR_MACHINE_RUNNING);
-    base_sync_sleep_milliseconds(40u);
+    lib_base_sync_sleep_milliseconds(40u);
     const lib_u64 stop = transition(host, emulator_machine_stop, EMULATOR_MACHINE_STOPPED);
     const lib_u64 elapsed = check_time(engine);
     lib_test_assert(elapsed > frozen);
@@ -352,12 +352,12 @@ static void exercise(lib_bool halt, lib_bool audit)
         x86_nxvm_board_pic_finalize(services.pic_master, services.pic_slave);
     }
     emulator_machine *host;
-    kvm_publisher publisher;
-    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &host) == LIB_STATUS_OK);
+    kvm_base_publisher publisher;
+    lib_test_assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, kvm_base_publisher_output(&publisher), &host) == LIB_STATUS_OK);
     controls(host, &engine, halt, audit);
     lib_test_assert(emulator_machine_destroy(host) == LIB_STATUS_OK);
-    kvm_publisher_dispose(&publisher);
+    kvm_base_publisher_dispose(&publisher);
     lib_test_assert(x86_core_machine_destroy(engine.core) == LIB_STATUS_OK);
     runos_wake_destroy(&engine);
 }

@@ -16,7 +16,7 @@ static void notify_transition(void *context, emulator_machine_state state, lib_u
     }
     (void)generation;
     /* State is authoritative. A lost notification costs one timed wait. */
-    (void)base_sync_event_signal(engine->transition);
+    (void)lib_base_sync_event_signal(engine->transition);
 }
 
 static lib_status wait_for(emulator_machine *host, runos_engine *engine, emulator_machine_state wanted)
@@ -29,7 +29,7 @@ static lib_status wait_for(emulator_machine *host, runos_engine *engine, emulato
             return LIB_STATUS_OK;
         if (state == EMULATOR_MACHINE_ERROR) return LIB_STATUS_IO_ERROR;
         /* RUNNING can precede the first service. Recheck even without a new edge. */
-        if (base_sync_event_wait(engine->transition, 1u) == BASE_SYNC_WAIT_FAULT)
+        if (lib_base_sync_event_wait(engine->transition, 1u) == LIB_BASE_SYNC_WAIT_FAULT)
             return LIB_STATUS_IO_ERROR;
     }
     return LIB_STATUS_LIMIT_EXCEEDED;
@@ -91,22 +91,22 @@ static lib_i32 read_command(char line[LINE_LIMIT + 1u])
     return command;
 }
 
-static void deliver(void *context, const kvm_input_event *event)
+static void deliver(void *context, const kvm_types_input_event *event)
 {
     runos_engine *engine = context;
     if (engine->clock.status == LIB_STATUS_OK)
         engine->clock.status = runos_input(engine->board, event);
-    if (event->type == KVM_EVENT_KEY && runos_display_active(&engine->display))
+    if (event->type == KVM_TYPES_EVENT_KEY && runos_display_active(&engine->display))
         runos_key_activity(&engine->clock);
     /* The first capture may precede the guest processing IRQ12. */
-    if (event->type == KVM_EVENT_MOUSE && event->data.mouse.relative)
+    if (event->type == KVM_TYPES_EVENT_MOUSE && event->data.mouse.relative)
         engine->clock.motion_frames = 2u;
 }
 
 static lib_status key_event(emulator_machine *host, lib_key key, lib_bool down)
 {
-    const kvm_input_event event = {
-        .type = KVM_EVENT_KEY, .data.key = {.key = key, .pressed = down}
+    const kvm_types_input_event event = {
+        .type = KVM_TYPES_EVENT_KEY, .data.key = {.key = key, .pressed = down}
     };
     return emulator_machine_enqueue_input(host, &event);
 }
@@ -129,7 +129,7 @@ static lib_status send_line(emulator_machine *host, const char *text)
         } else status = tap(host, (lib_key)*text);
         if (status != LIB_STATUS_OK) return status;
         /* Space synthetic keystrokes for the finite keyboard serial FIFO. */
-        base_sync_sleep_milliseconds(25u);
+        lib_base_sync_sleep_milliseconds(25u);
     }
     return tap(host, LIB_KEY_ENTER);
 }
@@ -137,8 +137,8 @@ static lib_status send_line(emulator_machine *host, const char *text)
 static lib_status send_input(emulator_machine *host, lib_i32 command, const char *line)
 {
     if (command == 'm') {
-        const kvm_input_event motion = {
-            .type = KVM_EVENT_MOUSE, .data.mouse = {.relative = LIB_TRUE, .delta_x = 5}
+        const kvm_types_input_event motion = {
+            .type = KVM_TYPES_EVENT_MOUSE, .data.mouse = {.relative = LIB_TRUE, .delta_x = 5}
         };
         return emulator_machine_enqueue_input(host, &motion);
     }
@@ -252,12 +252,12 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     }
     driver.frame_published = runos_print_frame;
     emulator_machine *host;
-    status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine.transition);
-    kvm_publisher publisher;
-    if (status == LIB_STATUS_OK) status = kvm_publisher_initialize(&publisher);
+    status = lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &engine.transition);
+    kvm_base_publisher publisher;
+    if (status == LIB_STATUS_OK) status = kvm_base_publisher_initialize(&publisher);
     if (status == LIB_STATUS_OK) {
-        status = emulator_machine_create(&driver, kvm_publisher_output(&publisher), &host);
-        if (status != LIB_STATUS_OK) kvm_publisher_dispose(&publisher);
+        status = emulator_machine_create(&driver, kvm_base_publisher_output(&publisher), &host);
+        if (status != LIB_STATUS_OK) kvm_base_publisher_dispose(&publisher);
     }
     if (status == LIB_STATUS_OK) {
         emulator_machine_set_state_sink(host, notify_transition, &engine);
@@ -270,9 +270,9 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
             return joined;
         }
         if (engine.failure[0]) lib_c_fprintf(lib_c_stderr, "RunOS: %s\n", engine.failure);
-        kvm_publisher_dispose(&publisher);
+        kvm_base_publisher_dispose(&publisher);
     }
-    base_sync_event_destroy(engine.transition);
+    lib_base_sync_event_destroy(engine.transition);
     runos_ohci_close(&usb);
     runos_wake_destroy(&engine);
     return status;

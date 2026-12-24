@@ -1,7 +1,7 @@
 #include "machine/driver_interface.h"
 #include "lib/types/test_interface.h"
 
-static kvm_window_frame_storage previous;
+static kvm_types_window_frame_storage previous;
 
 static void match_indexed(void *context, const void *latest)
 {
@@ -9,27 +9,27 @@ static void match_indexed(void *context, const void *latest)
     if (*candidate != latest) *candidate = LIB_NULL;
 }
 
-static lib_bool runos_frame_current(kvm_frame_exchange *frames, const kvm_window_frame_storage *writer)
+static lib_bool runos_frame_current(kvm_base_frame_exchange *frames, const kvm_types_window_frame_storage *writer)
 {
     const void *candidate = writer;
-    return kvm_frame_exchange_observe_latest(frames, match_indexed, &candidate) && candidate;
+    return kvm_base_frame_exchange_observe_latest(frames, match_indexed, &candidate) && candidate;
 }
 
 static lib_u32 pixels[X86_SVGA_WIDTH * X86_SVGA_HEIGHT];
 
-static void capture(kvm_frame_exchange *frames, lib_bool expected)
+static void capture(kvm_base_frame_exchange *frames, lib_bool expected)
 {
     lib_bool produced;
-    kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
+    kvm_types_window_frame_storage *writer = kvm_base_frame_exchange_writer(frames);
     const x86_svga_raster raster = {pixels, LIB_NULL, X86_SVGA_WIDTH, X86_SVGA_HEIGHT, X86_SVGA_WIDTH, 32u};
     lib_test_assert(runos_scanout(&previous, writer, &raster, &produced) == LIB_STATUS_OK);
     lib_test_assert(produced == expected);
     if (!produced) return;
-    lib_test_assert(kvm_window_frame_validate(&writer->frame) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_window_frame_validate(&writer->frame) == LIB_STATUS_OK);
     for (lib_size i = 0; i < X86_SVGA_WIDTH * X86_SVGA_HEIGHT; ++i)
         lib_test_assert(writer->frame.graphics->pixels[i] == (pixels[i] & 0xffffffu));
     lib_test_assert(!runos_frame_current(frames, writer));
-    kvm_frame_exchange_publish(frames);
+    kvm_base_frame_exchange_publish(frames);
     lib_test_assert(runos_frame_current(frames, writer));
 }
 
@@ -110,14 +110,14 @@ int main(void)
     viewport();
     pacing();
     keyboard_pacing();
-    kvm_frame_exchange *frames;
-    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
-        kvm_window_frame_retire, &frames) == LIB_STATUS_OK);
+    kvm_base_frame_exchange *frames;
+    lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_types_window_frame_storage),
+        kvm_base_window_frame_retire, &frames) == LIB_STATUS_OK);
     capture(frames, LIB_TRUE);
     capture(frames, LIB_FALSE);
     pixels[0] = 0xff000000u;
     capture(frames, LIB_FALSE);
-    const kvm_window_frame_storage *held = kvm_frame_exchange_take(frames, LIB_NULL);
+    const kvm_types_window_frame_storage *held = kvm_base_frame_exchange_take(frames, LIB_NULL);
     lib_test_assert(held);
     pixels[0] = 0xff123456u;
     capture(frames, LIB_TRUE);
@@ -126,19 +126,19 @@ int main(void)
     pixels[X86_SVGA_WIDTH] = 0x80ff00u;
     capture(frames, LIB_TRUE);
     lib_test_assert(held->frame.graphics->pixels[0] == 0u);
-    kvm_frame_exchange_finish(frames, LIB_TRUE);
+    kvm_base_frame_exchange_finish(frames, LIB_TRUE);
     capture(frames, LIB_FALSE);
-    const kvm_window_frame_storage *latest = kvm_frame_exchange_take(frames, LIB_NULL);
+    const kvm_types_window_frame_storage *latest = kvm_base_frame_exchange_take(frames, LIB_NULL);
     lib_test_assert(latest && runos_frame_current(frames, latest));
-    kvm_frame_exchange_finish(frames, LIB_TRUE);
-    kvm_frame_exchange_invalidate(frames);
-    kvm_window_frame_release(&previous);
+    kvm_base_frame_exchange_finish(frames, LIB_TRUE);
+    kvm_base_frame_exchange_invalidate(frames);
+    kvm_base_window_frame_release(&previous);
     lib_test_assert(!runos_frame_current(frames, latest));
     capture(frames, LIB_TRUE);
     for (lib_size i = 0; i < X86_SVGA_WIDTH * X86_SVGA_HEIGHT; ++i)
         pixels[i] = 0xffffffu;
     capture(frames, LIB_TRUE);
-    kvm_window_frame_release(&previous);
-    kvm_frame_exchange_destroy(frames);
+    kvm_base_window_frame_release(&previous);
+    kvm_base_frame_exchange_destroy(frames);
     return 0;
 }

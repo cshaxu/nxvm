@@ -165,7 +165,7 @@ lib_status runos_config_disk(char *path, lib_size capacity, runos_config *config
     const lib_win32_bool read_ok = ReadFile(file, document, sizeof(document), &size, LIB_NULL);
     if (!CloseHandle(file) || !read_ok) return LIB_STATUS_IO_ERROR;
     if (size > CONFIG_LIMIT) return LIB_STATUS_LIMIT_EXCEEDED;
-    if (lib_memory_find(document, 0, size) || !base_text_utf8_valid_bytes(document, size))
+    if (lib_memory_find(document, 0, size) || !lib_base_text_utf8_valid_bytes(document, size))
         return LIB_STATUS_INVALID_ARGUMENT;
     document[size] = '\0';
     const char *disk = disk_value(document, config);
