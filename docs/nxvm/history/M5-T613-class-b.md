@@ -68,3 +68,43 @@ P3 through P6 passed [branch verification](../history/M5-T613-class-b.md#s1-bran
 | Exit Criteria | Reviewed implementation, required Windows receipts and clean verified delivery. Keep open pending acceptance. |
 | Original Owner Request | Implement public B first from latest commit in a new NXVM S worktree. Unify debugger and permit INI updates. |
 | Similar-Issue Sweep | Inspect five PC apps, NES, Raiden, RunOS and SoftPC consumers, fixtures, link isolation and error paths. |
+
+## S2 branch verification
+
+P1 8cef79fbf7 admitted the branch. Shared P2 4fab01701d split Hardware,
+Machine and Product. NXVM P3 6a644c2d60 binds five Apps and checks their
+selected compositions. RunOS P4 7cc01264d6 uses Hardware directly. MyNES
+P5 9f988d8dd4 and MyRaidenII P6 9147a55683 use directory build names.
+Compared all 18 A/B/C trees with 28cb82cafb. No drift.
+
+All 20 top-level src names resolve as native Ninja targets on Windows x64.
+nxvm-machine belongs to the shared runtime. app-nxvm-machine is the
+default App composition. The eight App entry targets retain published
+filenames. Hardware owns the optional input and display adapter. Removed
+the test-only default Set 2 wrapper and redundant frame declaration header.
+Runtime and media point inward. Product retains composition and the INI
+schema. Only Board and chip implementations drive the hardware core.
+The package verifier rejects foreign build targets and reverse links.
+
+Windows CMake 4.4.1. All three source and test packages configured
+independently. Hardware also built with NXVM_HARDWARE_ADAPTER disabled
+without KVM. Header, DAG, negative probes, ten preflight manifests,
+19 boundary checks and all four documentation gates passed. Both
+widths passed the strict direct compilation matrix with no deferrals.
+
+Initial configuration exposed duplicate media test registration and
+obsolete App target references. The preflight count and boundary probes
+still assumed one package. Corrected the fixtures and verified rejections.
+run-ac3eed49-7f45-4c9f-9b9e-ea40a81a759d failed the direct compile gate.
+Use the public header to expose the IBM PC interface target and preserve
+the sole entry compilation owner. run-20fee810-c648-4fb7-8fa5-8dcf18515483
+failed registration-formats. Added both new CTest fixture directories.
+tools/test.cmd unit passed in run-c26bab59-717c-4c37-824d-e7ba01678da0.
+After final naming and package documentation review the same command
+passed in run-742168e8-da64-48da-a285-5b8f44625e0b in 118.643 seconds.
+The x86 and x64 plan contained 1423 unit and 38 check obligations,
+1370 XML executions after reuse. Hardware, Machine and Product accounted
+for 215, 14 and 9 obligations per width. Both RunOS link probes selected.
+
+No Linux build, guest trials, integration runs, deployment or master
+changes. The branch remains open pending coordinated Large acceptance.

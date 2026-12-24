@@ -117,6 +117,8 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 | Original Owner Request | Implement the four-class twelve-component plan on this branch without interfering with RunOS. |
 | Similar-Issue Sweep | Source, tests, fixtures, configuration, tools, target naming, impact selection, pins and documentation. |
 
+[S2 branch verification](../history/M5-T613-class-b.md#s2-branch-verification) passed through P6 9147a55683. Await coordinated Large acceptance.
+
 ## Status
 
 T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-producer-repair). [T605 closure](../history/M5-T605-app-workloads.md#owner-closure) accepted by owner after S8. The owner subsequently restored the [performance candidate](../proposals/m5-guest-execution-and-isolated-app-budgets.md) ahead of x87.
