@@ -76,14 +76,23 @@ static DWORD follow(HKEY key, HANDLE slot, HANDLE stop)
     HANDLE events[] = {stop, changed, input.hEvent};
     DWORD size, queued, bytes, rc = bootstrap(key, changed, &size);
     if (rc) return rc;
+    BOOL login = size != 0;
     for (;;) {
-        while (ReadFile(slot, &queued, sizeof(queued), &bytes, &input))
+        while (ReadFile(slot, &queued, sizeof(queued), &bytes, &input)) {
+            login = FALSE;
             size = queued;
+        }
         rc = GetLastError();
         if (rc != ERROR_IO_PENDING) return rc;
         for (;;) {
-            if (size && resize(size)) OutputDebugStringW(L"RunGuest: mode change failed\n");
-            DWORD event = WaitForMultipleObjects(3, events, FALSE, INFINITE);
+            /* Vista can reject the initial mode while the desktop starts.
+             * Give that hint one retry. Stop and newer sizes preempt it. */
+            LONG result = size ? resize(size) : DISP_CHANGE_SUCCESSFUL;
+            BOOL retry = login && result == DISP_CHANGE_FAILED;
+            login = FALSE;
+            if (result && !retry) OutputDebugStringW(L"RunGuest: mode change failed\n");
+            DWORD event = WaitForMultipleObjects(3, events, FALSE, retry ? 2000 : INFINITE);
+            if (event == WAIT_TIMEOUT) continue;
             if (event == WAIT_OBJECT_0 + 2) break;
             if (event == WAIT_OBJECT_0 + 1) {
                 rc = bootstrap(key, changed, &size);
