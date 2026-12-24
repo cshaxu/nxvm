@@ -6,7 +6,7 @@ _Static_assert(X86_VIDEO_TEXT_GLYPH_COUNT == KVM_TYPES_WINDOW_FONT_GLYPHS &&
     X86_VIDEO_TEXT_GLYPH_ROWS == KVM_TYPES_WINDOW_FONT_HEIGHT,
     "Core copied glyph slots must match Window glyph slots");
 
-lib_status nxvm_adapter_frame_validate_source(const x86_video_snapshot *source)
+lib_status nxvm_hardware_adapter_frame_validate_source(const x86_video_snapshot *source)
 {
     switch (source->kind) {
     case X86_VIDEO_KIND_TEXT:
@@ -38,7 +38,7 @@ lib_status nxvm_adapter_frame_validate_source(const x86_video_snapshot *source)
     }
 }
 
-lib_status nxvm_adapter_frame_from_display(
+lib_status nxvm_hardware_adapter_frame_from_display(
     const x86_video_snapshot *source, lib_u64 sequence,
     kvm_types_window_frame_storage *destination)
 {
@@ -75,7 +75,7 @@ lib_status nxvm_adapter_frame_from_display(
 
     if (source == LIB_NULL || destination == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    status = nxvm_adapter_frame_validate_source(source);
+    status = nxvm_hardware_adapter_frame_validate_source(source);
     if (status != LIB_STATUS_OK) return status;
     if (source->kind != X86_VIDEO_KIND_TEXT) {
         kvm_types_window_graphics_frame *image;

@@ -34,7 +34,7 @@ static lib_status nxvm_machine_runtime_publish_snapshot(nxvm_machine_runtime_ins
     if (status != LIB_STATUS_OK) return status;
     if (!force && !snapshot.buffer_changed && !snapshot.cursor_changed)
         return LIB_STATUS_OK;
-    status = nxvm_adapter_frame_validate_source(&snapshot);
+    status = nxvm_hardware_adapter_frame_validate_source(&snapshot);
     if (status != LIB_STATUS_OK) return status;
     machine->latest_snapshot = snapshot;
     machine->display_frame_pending = LIB_TRUE;

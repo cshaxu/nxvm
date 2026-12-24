@@ -1,19 +1,19 @@
-#ifndef NXVM_ADAPTER_CAPTURE_INTERFACE_H
-#define NXVM_ADAPTER_CAPTURE_INTERFACE_H
+#ifndef NXVM_HARDWARE_TEST_ADAPTER_CAPTURE_INTERFACE_H
+#define NXVM_HARDWARE_TEST_ADAPTER_CAPTURE_INTERFACE_H
 #include "lib/types/memory_interface.h"
 #include "guest_display.h"
 #include "nxvm-hardware/adapter/frame_interface.h"
 
 /* The published view has RGB pixels. An unbound snapshot retains its original indices. */
-static inline lib_status test_nxvm_machine_capture_graphics(
+static inline lib_status nxvm_hardware_test_adapter_capture_graphics(
     const kvm_types_window_graphics_frame *image, const x86_video_snapshot *snapshot,
-    nxvm_test_guest_display_frame *out_frame)
+    nxvm_hardware_test_adapter_guest_display_frame *out_frame)
 {
     const lib_u64 count = (lib_u64)image->width * image->height;
     lib_size colours = 0u;
 
     if (count > sizeof(out_frame->pixels)) return LIB_STATUS_UNSUPPORTED;
-    out_frame->kind = NXVM_TEST_GUEST_DISPLAY_KIND_INDEXED_PIXELS;
+    out_frame->kind = NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_KIND_INDEXED_PIXELS;
     out_frame->pixel_width = (lib_u16)image->width;
     out_frame->pixel_height = (lib_u16)image->height;
     if (snapshot != LIB_NULL) {

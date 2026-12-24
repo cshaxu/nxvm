@@ -197,7 +197,7 @@ static lib_i32 nxvm_product_test_integration_dos_boot_post_reports_keyboard_fail
 static void nxvm_product_test_integration_dos_boot_timeout_report(const nxvm_machine_runtime_instance *session, const char *name,
     const nxvm_product_test_integration_dos_boot_trace_probe *trace_probe)
 {
-    nxvm_test_guest_display_frame frame;
+    nxvm_hardware_test_adapter_guest_display_frame frame;
     x86_core_cpu_state cpu;
     x86_core_cpu_diagnostic diagnostic;
     x86_core_machine_observation observation;
@@ -418,7 +418,7 @@ static void nxvm_product_test_integration_dos_boot_timeout_report(const nxvm_mac
                     (lib_u32)video_bda[3] | ((lib_u32)video_bda[4] << 8u));
             }
         }
-        if (status != LIB_STATUS_OK || frame.kind != NXVM_TEST_GUEST_DISPLAY_KIND_TEXT)
+        if (status != LIB_STATUS_OK || frame.kind != NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_KIND_TEXT)
             return;
     }
     for (row = 0u; row < 25u; ++row) {

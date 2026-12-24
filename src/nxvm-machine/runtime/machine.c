@@ -22,12 +22,12 @@ static lib_status nxvm_machine_runtime_remove_fdd_direct(nxvm_machine_runtime_in
 static lib_status nxvm_machine_runtime_deliver_key(nxvm_machine_runtime_instance *session,
     const kvm_types_input_event *event)
 {
-    nxvm_adapter_keyboard_sequence sequence;
+    nxvm_hardware_adapter_keyboard_sequence sequence;
     lib_u8 native_scan_set;
 
     if (nxvm_board_keyboard_get_native_scan_set(session->board, &native_scan_set) !=
             LIB_STATUS_OK ||
-        nxvm_adapter_keyboard_map_kvm_event_for_scan_set(event, native_scan_set,
+        nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(event, native_scan_set,
             &sequence) != LIB_STATUS_OK)
         return LIB_STATUS_OK;
     return nxvm_board_keyboard_receive_native_bytes(session->board,
@@ -35,11 +35,11 @@ static lib_status nxvm_machine_runtime_deliver_key(nxvm_machine_runtime_instance
 }
 
 static lib_status nxvm_machine_runtime_deliver_mouse(nxvm_machine_runtime_instance *session,
-    lib_i16 delta_x, lib_i16 delta_y, lib_u8 buttons)
+    lib_i32 delta_x, lib_i32 delta_y, lib_u8 buttons)
 {
-    nxvm_adapter_mouse_report report;
+    nxvm_hardware_adapter_mouse_report report;
 
-    if (nxvm_adapter_mouse_map_host_relative(delta_x, delta_y, buttons, &report) !=
+    if (nxvm_hardware_adapter_mouse_map_host_relative(delta_x, delta_y, buttons, &report) !=
             LIB_STATUS_OK)
         return LIB_STATUS_OK;
     return nxvm_board_mouse_receive_relative(session->board,
@@ -75,7 +75,7 @@ lib_status nxvm_machine_runtime_copy_emulator_frame(nxvm_machine_runtime_instanc
     if (!machine->display_frame_pending) {
         return LIB_STATUS_OK;
     }
-    status = nxvm_adapter_frame_from_display(&machine->latest_snapshot,
+    status = nxvm_hardware_adapter_frame_from_display(&machine->latest_snapshot,
         machine->display_generation, frame);
     if (status != LIB_STATUS_OK) return status;
     machine->display_frame_pending = LIB_FALSE;

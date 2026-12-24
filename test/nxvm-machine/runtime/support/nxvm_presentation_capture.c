@@ -17,7 +17,7 @@ static lib_status nxvm_machine_test_runtime_support_capture(const nxvm_machine_r
             return LIB_STATUS_INVALID_STATE;
     } else if (nxvm_machine_runtime_publish_display((nxvm_machine_runtime_instance *)machine, LIB_FALSE) !=
             LIB_STATUS_OK ||
-        nxvm_adapter_frame_from_display(&machine->latest_snapshot,
+        nxvm_hardware_adapter_frame_from_display(&machine->latest_snapshot,
             machine->display_generation, &nxvm_machine_test_runtime_support_frame) != LIB_STATUS_OK)
         return LIB_STATUS_INVALID_STATE;
     return LIB_STATUS_OK;
@@ -39,7 +39,7 @@ lib_status nxvm_machine_test_runtime_support_machine_capture_dos_text(const nxvm
 }
 
 lib_status nxvm_machine_test_runtime_support_machine_capture_presentation(const nxvm_machine_runtime_instance *machine,
-    nxvm_test_guest_display_frame *out_frame)
+    nxvm_hardware_test_adapter_guest_display_frame *out_frame)
 {
     lib_size cell;
     if (out_frame == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -48,9 +48,9 @@ lib_status nxvm_machine_test_runtime_support_machine_capture_presentation(const 
     lib_memory_set(out_frame, 0, sizeof(*out_frame));
     out_frame->generation = nxvm_machine_test_runtime_support_frame.frame.sequence;
     if (nxvm_machine_test_runtime_support_frame.frame.graphics)
-        return test_nxvm_machine_capture_graphics(nxvm_machine_test_runtime_support_frame.data.graphics,
+        return nxvm_hardware_test_adapter_capture_graphics(nxvm_machine_test_runtime_support_frame.data.graphics,
             machine->executor == LIB_NULL ? &machine->latest_snapshot : LIB_NULL, out_frame);
-    out_frame->kind = NXVM_TEST_GUEST_DISPLAY_KIND_TEXT;
+    out_frame->kind = NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_KIND_TEXT;
     out_frame->columns = (lib_u16)nxvm_machine_test_runtime_support_frame.data.text->text_columns;
     out_frame->rows = (lib_u16)nxvm_machine_test_runtime_support_frame.data.text->text_rows;
     out_frame->text_cell_height = (lib_u8)nxvm_machine_test_runtime_support_frame.data.text->font_height;
@@ -63,7 +63,7 @@ lib_status nxvm_machine_test_runtime_support_machine_capture_presentation(const 
         nxvm_machine_test_runtime_support_frame.data.text->cursor_phase;
     out_frame->text_glyphs_present = LIB_TRUE;
     for (cell = 0u; cell < nxvm_machine_test_runtime_support_frame.data.text->capacity &&
-            cell < NXVM_TEST_GUEST_DISPLAY_MAX_CELLS; ++cell) {
+            cell < NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_MAX_CELLS; ++cell) {
         out_frame->characters[cell] = (lib_u8)kvm_base_text_symbol(nxvm_machine_test_runtime_support_frame.data.text->cells[cell]);
         out_frame->attributes[cell] = (lib_u8)kvm_base_text_attribute(nxvm_machine_test_runtime_support_frame.data.text->cells[cell]);
     }

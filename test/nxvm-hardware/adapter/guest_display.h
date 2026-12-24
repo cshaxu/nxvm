@@ -1,19 +1,19 @@
-#ifndef NXVM_TEST_GUEST_DISPLAY_FRAME_H
-#define NXVM_TEST_GUEST_DISPLAY_FRAME_H
+#ifndef NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_FRAME_H
+#define NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_FRAME_H
 #include "lib/types/scalar_interface.h"
 #include "nxvm-hardware/chips/video/video_values_interface.h"
 
-#define NXVM_TEST_GUEST_DISPLAY_MAX_CELLS (X86_VIDEO_MAX_COLUMNS * X86_VIDEO_MAX_ROWS)
+#define NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_MAX_CELLS (X86_VIDEO_MAX_COLUMNS * X86_VIDEO_MAX_ROWS)
 
-typedef enum nxvm_test_guest_display_kind {
-    NXVM_TEST_GUEST_DISPLAY_KIND_TEXT,
-    NXVM_TEST_GUEST_DISPLAY_KIND_INDEXED_PIXELS
-} nxvm_test_guest_display_kind;
+typedef enum nxvm_hardware_test_adapter_guest_display_kind {
+    NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_KIND_TEXT,
+    NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_KIND_INDEXED_PIXELS
+} nxvm_hardware_test_adapter_guest_display_kind;
 
-typedef struct nxvm_test_guest_display_frame {
-    nxvm_test_guest_display_kind kind;
-    lib_u8 characters[NXVM_TEST_GUEST_DISPLAY_MAX_CELLS];
-    lib_u8 attributes[NXVM_TEST_GUEST_DISPLAY_MAX_CELLS];
+typedef struct nxvm_hardware_test_adapter_guest_display_frame {
+    nxvm_hardware_test_adapter_guest_display_kind kind;
+    lib_u8 characters[NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_MAX_CELLS];
+    lib_u8 attributes[NXVM_HARDWARE_TEST_ADAPTER_GUEST_DISPLAY_MAX_CELLS];
     lib_u16 columns;
     lib_u16 rows;
     lib_u8 text_cell_height;
@@ -32,6 +32,6 @@ typedef struct nxvm_test_guest_display_frame {
     lib_u8 pixels[X86_VIDEO_PIXEL_CAPACITY];
     lib_u32 palette_rgb[X86_VIDEO_PALETTE_ENTRIES];
     lib_u64 generation;
-} nxvm_test_guest_display_frame;
+} nxvm_hardware_test_adapter_guest_display_frame;
 
 #endif

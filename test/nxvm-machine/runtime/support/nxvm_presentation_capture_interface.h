@@ -15,6 +15,6 @@ lib_status nxvm_machine_test_runtime_support_machine_capture_dos_text(const nxvm
 /* Unbound owner tests refresh/inspect the guest snapshot without consuming driver
  * delivery. Bound observers read only the executor's published frame. */
 lib_status nxvm_machine_test_runtime_support_machine_capture_presentation(const nxvm_machine_runtime_instance *machine,
-    nxvm_test_guest_display_frame *out_frame);
+    nxvm_hardware_test_adapter_guest_display_frame *out_frame);
 
 #endif

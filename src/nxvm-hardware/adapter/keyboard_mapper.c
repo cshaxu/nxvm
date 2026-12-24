@@ -3,7 +3,7 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "nxvm-hardware/adapter/keyboard_mapper_interface.h"
 
-static lib_u8 nxvm_adapter_keyboard_map_ascii(lib_u16 value)
+static lib_u8 nxvm_hardware_adapter_keyboard_map_ascii(lib_u16 value)
 {
     static const lib_u8 scan_codes[128] = {
         [0x08] = 0x0eu, [0x09] = 0x0fu, [0x0d] = 0x1cu,
@@ -28,7 +28,7 @@ static lib_u8 nxvm_adapter_keyboard_map_ascii(lib_u16 value)
     return scan_codes[value];
 }
 
-static lib_u8 nxvm_adapter_keyboard_map_kvm_key(lib_key key)
+static lib_u8 nxvm_hardware_adapter_keyboard_map_kvm_key(lib_key key)
 {
     switch (key) {
     case LIB_KEY_F1: return 0x3bu;
@@ -64,11 +64,11 @@ static lib_u8 nxvm_adapter_keyboard_map_kvm_key(lib_key key)
     case LIB_KEY_NUM_LOCK: return 0x45u;
     case LIB_KEY_SCROLL_LOCK: return 0x46u;
     case LIB_KEY_PRINT_SCREEN: return 0x37u;
-    default: return key <= 0x7fu ? nxvm_adapter_keyboard_map_ascii((lib_u16)key) : 0u;
+    default: return key <= 0x7fu ? nxvm_hardware_adapter_keyboard_map_ascii((lib_u16)key) : 0u;
     }
 }
 
-static lib_u8 nxvm_adapter_keyboard_set1_to_set2(
+static lib_u8 nxvm_hardware_adapter_keyboard_set1_to_set2(
     lib_u8 set1, lib_bool *out_known)
 {
     static const lib_u8 map[0x59] = {
@@ -101,7 +101,7 @@ static lib_u8 nxvm_adapter_keyboard_set1_to_set2(
     return *out_known ? map[set1] : 0u;
 }
 
-static lib_u8 nxvm_adapter_keyboard_set1_to_set3(
+static lib_u8 nxvm_hardware_adapter_keyboard_set1_to_set3(
     lib_u8 set1, lib_bool extended)
 {
     /* IBM March 1986, 101-key layout: set-1 key numbers 4-50--53
@@ -142,9 +142,9 @@ static lib_u8 nxvm_adapter_keyboard_set1_to_set3(
     return set1 < sizeof(map) ? map[set1] : 0u;
 }
 
-lib_status nxvm_adapter_keyboard_map_kvm_event_for_scan_set(
+lib_status nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(
     const kvm_types_input_event *event, lib_u8 native_scan_set,
-    nxvm_adapter_keyboard_sequence *out_sequence)
+    nxvm_hardware_adapter_keyboard_sequence *out_sequence)
 {
     lib_bool known;
     lib_u8 scan_code;
@@ -189,7 +189,7 @@ lib_status nxvm_adapter_keyboard_map_kvm_event_for_scan_set(
     if (event->data.key.scan_code > 0u && event->data.key.scan_code <= 0x58u) {
         scan_code = (lib_u8)event->data.key.scan_code;
     } else {
-        scan_code = nxvm_adapter_keyboard_map_kvm_key(event->data.key.key);
+        scan_code = nxvm_hardware_adapter_keyboard_map_kvm_key(event->data.key.key);
         if (scan_code == 0u) return LIB_STATUS_UNSUPPORTED;
     }
     if (native_scan_set == NXVM_BOARD_KEYBOARD_SCAN_SET_1) {
@@ -201,14 +201,14 @@ lib_status nxvm_adapter_keyboard_map_kvm_event_for_scan_set(
         return LIB_STATUS_OK;
     }
     if (native_scan_set == NXVM_BOARD_KEYBOARD_SCAN_SET_3) {
-        scan_code = nxvm_adapter_keyboard_set1_to_set3(scan_code,
+        scan_code = nxvm_hardware_adapter_keyboard_set1_to_set3(scan_code,
             (event->data.key.flags & LIB_KEY_FLAG_EXTENDED) != 0u);
         if (scan_code == 0u) return LIB_STATUS_UNSUPPORTED;
         if (!event->data.key.pressed) out_sequence->bytes[out_sequence->count++] = 0xf0u;
         out_sequence->bytes[out_sequence->count++] = scan_code;
         return LIB_STATUS_OK;
     }
-    scan_code = nxvm_adapter_keyboard_set1_to_set2(scan_code, &known);
+    scan_code = nxvm_hardware_adapter_keyboard_set1_to_set2(scan_code, &known);
     if (!known) return LIB_STATUS_UNSUPPORTED;
     if ((event->data.key.flags & LIB_KEY_FLAG_EXTENDED) != 0u) {
         out_sequence->bytes[out_sequence->count++] = 0xe0u;

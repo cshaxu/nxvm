@@ -5,11 +5,11 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "nxvm-hardware/board-at/kbc_interface.h"
 
-static lib_i32 vm_keyboard_native_set2_expect(lib_key key, lib_u16 scan,
+static lib_i32 nxvm_hardware_test_adapter_keyboard_native_set2_expect(lib_key key, lib_u16 scan,
     lib_u32 flags, lib_bool pressed, const lib_u8 *expected, lib_u8 count)
 {
     kvm_types_input_event event = {0};
-    nxvm_adapter_keyboard_sequence sequence;
+    nxvm_hardware_adapter_keyboard_sequence sequence;
     lib_u8 index;
 
     event.type = KVM_TYPES_EVENT_KEY;
@@ -17,7 +17,7 @@ static lib_i32 vm_keyboard_native_set2_expect(lib_key key, lib_u16 scan,
     event.data.key.scan_code = scan;
     event.data.key.flags = flags;
     event.data.key.pressed = pressed;
-    if (nxvm_adapter_keyboard_map_kvm_event_for_scan_set(&event, NXVM_BOARD_KEYBOARD_SCAN_SET_2, &sequence) !=
+    if (nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(&event, NXVM_BOARD_KEYBOARD_SCAN_SET_2, &sequence) !=
             LIB_STATUS_OK || sequence.count != count) {
         return 0;
     }
@@ -27,7 +27,7 @@ static lib_i32 vm_keyboard_native_set2_expect(lib_key key, lib_u16 scan,
     return 1;
 }
 
-static lib_bool vm_keyboard_native_set3_matrix(void)
+static lib_bool nxvm_hardware_test_adapter_keyboard_native_set3_matrix(void)
 {
     /* Physical key numbers join IBM set-1 (4-50--53) and set-3
      * (4-58--60) tables. 100h records E0 in this test table only;
@@ -64,7 +64,7 @@ static lib_bool vm_keyboard_native_set3_matrix(void)
         {122,0x57,0x56}, {123,0x58,0x5e}, {124,0x137,0x57}, {125,0x46,0x5f},
         {126,0,0x62}
     };
-    nxvm_adapter_keyboard_sequence sequence;
+    nxvm_hardware_adapter_keyboard_sequence sequence;
     kvm_types_input_event event = {.type = KVM_TYPES_EVENT_KEY};
     lib_bool failed = LIB_FALSE;
 
@@ -76,7 +76,7 @@ static lib_bool vm_keyboard_native_set3_matrix(void)
         event.data.key.flags = keys[index].set1 & 0x100u ? LIB_KEY_FLAG_EXTENDED : 0u;
         for (lib_u8 pressed = 0u; pressed <= 1u; ++pressed) {
             event.data.key.pressed = pressed != 0u;
-            failed |= nxvm_adapter_keyboard_map_kvm_event_for_scan_set(&event,
+            failed |= nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(&event,
                 NXVM_BOARD_KEYBOARD_SCAN_SET_3, &sequence) != LIB_STATUS_OK;
             failed |= sequence.count != (pressed ? 1u : 2u);
             failed |= sequence.bytes[pressed ? 0u : 1u] != keys[index].set3;
@@ -88,27 +88,27 @@ static lib_bool vm_keyboard_native_set3_matrix(void)
     for (lib_u16 set = 0u; set < 256u; ++set) {
         if (set >= 1u && set <= 3u) continue;
         sequence.count = 8u;
-        failed |= nxvm_adapter_keyboard_map_kvm_event_for_scan_set(&event,
+        failed |= nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(&event,
             (lib_u8)set, &sequence) != LIB_STATUS_UNSUPPORTED || sequence.count != 0u;
     }
     event.data.key.key = LIB_KEY_PRINT_SCREEN;
-    failed |= nxvm_adapter_keyboard_map_kvm_event_for_scan_set(&event,
+    failed |= nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(&event,
         NXVM_BOARD_KEYBOARD_SCAN_SET_3, &sequence) != LIB_STATUS_OK ||
         sequence.count != 1u || sequence.bytes[0] != 0x57u;
     event.data.key.key = 0u;
     event.data.key.scan_code = 0x56u; /* 102-key-only position, not this layout. */
-    failed |= nxvm_adapter_keyboard_map_kvm_event_for_scan_set(&event,
+    failed |= nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(&event,
         NXVM_BOARD_KEYBOARD_SCAN_SET_3, &sequence) != LIB_STATUS_UNSUPPORTED ||
         sequence.count != 0u;
     event.data.key.scan_code = 0x1eu;
     event.data.key.flags = LIB_KEY_FLAG_EXTENDED; /* No E0 A key. */
-    failed |= nxvm_adapter_keyboard_map_kvm_event_for_scan_set(&event,
+    failed |= nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(&event,
         NXVM_BOARD_KEYBOARD_SCAN_SET_3, &sequence) != LIB_STATUS_UNSUPPORTED ||
         sequence.count != 0u;
     return failed;
 }
 
-static void mapped_keyboard_irq(void *context, lib_bool auxiliary, lib_bool asserted)
+static void nxvm_hardware_test_adapter_mapped_keyboard_irq(void *context, lib_bool auxiliary, lib_bool asserted)
 {
     nxvm_board_pic_irq_source *source = context;
     lib_test_assert(!auxiliary);
@@ -116,7 +116,7 @@ static void mapped_keyboard_irq(void *context, lib_bool auxiliary, lib_bool asse
     else nxvm_board_pic_irq_source_deassert(source);
 }
 
-static lib_bool mapped_keyboard_take(x86_core_machine *machine,
+static lib_bool nxvm_hardware_test_adapter_mapped_keyboard_take(x86_core_machine *machine,
     nxvm_board_pic_bus *master, nxvm_board_pic_bus *slave,
     nxvm_board_pic_irq_source *source, lib_u8 expected)
 {
@@ -128,7 +128,7 @@ static lib_bool mapped_keyboard_take(x86_core_machine *machine,
     return LIB_FALSE;
 }
 
-static lib_bool vm_keyboard_set3_receiving_route(void)
+static lib_bool nxvm_hardware_test_adapter_keyboard_set3_receiving_route(void)
 {
     static const struct {
         lib_key key;
@@ -167,7 +167,7 @@ static lib_bool vm_keyboard_set3_receiving_route(void)
         failed = LIB_TRUE;
         goto done;
     }
-    nxvm_board_kbc_bind_core_services(keyboard, mapped_keyboard_irq, source,
+    nxvm_board_kbc_bind_core_services(keyboard, nxvm_hardware_test_adapter_mapped_keyboard_irq, source,
         LIB_NULL, LIB_NULL, LIB_NULL, LIB_NULL, LIB_FALSE);
     if (x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK) {
@@ -181,30 +181,30 @@ static lib_bool vm_keyboard_set3_receiving_route(void)
     failed |= nxvm_board_pic_write_register(master, 1u, 8u) != LIB_STATUS_OK;
     failed |= nxvm_board_pic_write_register(master, 1u, 1u) != LIB_STATUS_OK;
     failed |= x86_core_machine_bus_write(machine, 0x60u, 0xf0u) != LIB_STATUS_OK;
-    failed |= mapped_keyboard_take(machine, master, slave, source, 0xfau);
+    failed |= nxvm_hardware_test_adapter_mapped_keyboard_take(machine, master, slave, source, 0xfau);
     failed |= x86_core_machine_bus_write(machine, 0x60u, 3u) != LIB_STATUS_OK;
-    failed |= mapped_keyboard_take(machine, master, slave, source, 0xfau);
+    failed |= nxvm_hardware_test_adapter_mapped_keyboard_take(machine, master, slave, source, 0xfau);
     failed |= nxvm_board_kbc_get_native_scan_set(keyboard) != 3u;
     for (lib_u8 all_breaks = 0u; all_breaks < 2u; ++all_breaks) {
         if (all_breaks != 0u) {
             failed |= x86_core_machine_bus_write(machine, 0x60u, 0xfau) != LIB_STATUS_OK;
-            failed |= mapped_keyboard_take(machine, master, slave, source, 0xfau);
+            failed |= nxvm_hardware_test_adapter_mapped_keyboard_take(machine, master, slave, source, 0xfau);
         }
         for (lib_size index = 0u; index < sizeof(keys) / sizeof(keys[0]); ++index) {
             kvm_types_input_event event = {.type = KVM_TYPES_EVENT_KEY,
                 .data.key = {.key = keys[index].key, .scan_code = keys[index].scan,
                     .flags = keys[index].flags}};
             for (lib_u8 pressed = 1u; pressed < 3u; ++pressed) {
-                nxvm_adapter_keyboard_sequence sequence;
+                nxvm_hardware_adapter_keyboard_sequence sequence;
                 event.data.key.pressed = pressed == 1u;
-                failed |= nxvm_adapter_keyboard_map_kvm_event_for_scan_set(&event,
+                failed |= nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(&event,
                     nxvm_board_kbc_get_native_scan_set(keyboard), &sequence) != LIB_STATUS_OK;
                 failed |= nxvm_board_kbc_submit_native_bytes(keyboard, sequence.bytes,
                     sequence.count) != LIB_STATUS_OK;
                 if (pressed == 1u || all_breaks != 0u || keys[index].has_break) {
                     if (pressed != 1u)
-                        failed |= mapped_keyboard_take(machine, master, slave, source, 0xf0u);
-                    failed |= mapped_keyboard_take(machine, master, slave, source, keys[index].code);
+                        failed |= nxvm_hardware_test_adapter_mapped_keyboard_take(machine, master, slave, source, 0xf0u);
+                    failed |= nxvm_hardware_test_adapter_mapped_keyboard_take(machine, master, slave, source, keys[index].code);
                 }
                 failed |= nxvm_board_pic_irq_source_is_asserted(source);
                 failed |= x86_core_machine_bus_read(machine, 0x64u, &value) != LIB_STATUS_OK ||
@@ -238,7 +238,7 @@ lib_i32 main(void)
         0xe1u, 0x14u, 0x77u, 0xe1u, 0xf0u, 0x14u, 0xf0u, 0x77u
     };
     lib_u8 index;
-    nxvm_adapter_keyboard_sequence set1;
+    nxvm_hardware_adapter_keyboard_sequence set1;
 
     {
         kvm_types_input_event event = { .type = KVM_TYPES_EVENT_KEY };
@@ -246,12 +246,12 @@ lib_i32 main(void)
         event.data.key.scan_code = 0x48u;
         event.data.key.flags = LIB_KEY_FLAG_EXTENDED;
         event.data.key.pressed = LIB_TRUE;
-        if (nxvm_adapter_keyboard_map_kvm_event_for_scan_set(&event,
+        if (nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(&event,
                 NXVM_BOARD_KEYBOARD_SCAN_SET_1, &set1) != LIB_STATUS_OK ||
             set1.count != 2u || set1.bytes[0u] != 0xe0u || set1.bytes[1u] != 0x48u)
             return 1;
         event.data.key.pressed = LIB_FALSE;
-        if (nxvm_adapter_keyboard_map_kvm_event_for_scan_set(&event,
+        if (nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(&event,
                 NXVM_BOARD_KEYBOARD_SCAN_SET_1, &set1) != LIB_STATUS_OK ||
             set1.count != 2u || set1.bytes[1u] != 0xc8u) return 1;
     }
@@ -263,47 +263,47 @@ lib_i32 main(void)
         kvm_types_input_event event = {.type = KVM_TYPES_EVENT_KEY,
             .data.key = {.key = LIB_KEY_BREAK, .scan_code = 0x46u,
                 .flags = LIB_KEY_FLAG_EXTENDED, .pressed = LIB_TRUE}};
-        if (!vm_keyboard_native_set2_expect(LIB_KEY_BREAK, 0x46u,
+        if (!nxvm_hardware_test_adapter_keyboard_native_set2_expect(LIB_KEY_BREAK, 0x46u,
                 LIB_KEY_FLAG_EXTENDED, LIB_TRUE, make, sizeof(make)) ||
-            !vm_keyboard_native_set2_expect(LIB_KEY_BREAK, 0x46u,
+            !nxvm_hardware_test_adapter_keyboard_native_set2_expect(LIB_KEY_BREAK, 0x46u,
                 LIB_KEY_FLAG_EXTENDED, LIB_FALSE, release, sizeof(release))) return 1;
-        if (nxvm_adapter_keyboard_map_kvm_event_for_scan_set(&event,
+        if (nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(&event,
                 NXVM_BOARD_KEYBOARD_SCAN_SET_1, &set1) != LIB_STATUS_OK ||
             set1.count != 2u || set1.bytes[0] != 0xe0u || set1.bytes[1] != 0x46u) return 1;
         event.data.key.pressed = LIB_FALSE;
-        if (nxvm_adapter_keyboard_map_kvm_event_for_scan_set(&event,
+        if (nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set(&event,
                 NXVM_BOARD_KEYBOARD_SCAN_SET_1, &set1) != LIB_STATUS_OK ||
             set1.count != 2u || set1.bytes[0] != 0xe0u || set1.bytes[1] != 0xc6u) return 1;
     }
 
-    if (!vm_keyboard_native_set2_expect('A', 0x1eu, 0u, LIB_TRUE, a_make, sizeof(a_make)) ||
-        !vm_keyboard_native_set2_expect('A', 0x1eu, 0u, LIB_FALSE, a_break, sizeof(a_break)) ||
-        !vm_keyboard_native_set2_expect(LIB_KEY_UP, 0x48u, LIB_KEY_FLAG_EXTENDED, LIB_TRUE, up_make,
+    if (!nxvm_hardware_test_adapter_keyboard_native_set2_expect('A', 0x1eu, 0u, LIB_TRUE, a_make, sizeof(a_make)) ||
+        !nxvm_hardware_test_adapter_keyboard_native_set2_expect('A', 0x1eu, 0u, LIB_FALSE, a_break, sizeof(a_break)) ||
+        !nxvm_hardware_test_adapter_keyboard_native_set2_expect(LIB_KEY_UP, 0x48u, LIB_KEY_FLAG_EXTENDED, LIB_TRUE, up_make,
             sizeof(up_make)) ||
-        !vm_keyboard_native_set2_expect(LIB_KEY_UP, 0x48u, LIB_KEY_FLAG_EXTENDED, LIB_FALSE, up_break,
+        !nxvm_hardware_test_adapter_keyboard_native_set2_expect(LIB_KEY_UP, 0x48u, LIB_KEY_FLAG_EXTENDED, LIB_FALSE, up_break,
             sizeof(up_break)) ||
-        !vm_keyboard_native_set2_expect(LIB_KEY_RIGHT, 0u, LIB_KEY_FLAG_EXTENDED, LIB_TRUE, right_make,
+        !nxvm_hardware_test_adapter_keyboard_native_set2_expect(LIB_KEY_RIGHT, 0u, LIB_KEY_FLAG_EXTENDED, LIB_TRUE, right_make,
             sizeof(right_make)) ||
-        !vm_keyboard_native_set2_expect(LIB_KEY_CONTROL, 0x1du, 0u, LIB_TRUE,
+        !nxvm_hardware_test_adapter_keyboard_native_set2_expect(LIB_KEY_CONTROL, 0x1du, 0u, LIB_TRUE,
             left_control_make, sizeof(left_control_make)) ||
-        !vm_keyboard_native_set2_expect(LIB_KEY_CONTROL, 0x1du, LIB_KEY_FLAG_EXTENDED, LIB_TRUE,
+        !nxvm_hardware_test_adapter_keyboard_native_set2_expect(LIB_KEY_CONTROL, 0x1du, LIB_KEY_FLAG_EXTENDED, LIB_TRUE,
             right_control_make, sizeof(right_control_make)) ||
-        !vm_keyboard_native_set2_expect(LIB_KEY_ALT, 0x38u, 0u, LIB_FALSE,
+        !nxvm_hardware_test_adapter_keyboard_native_set2_expect(LIB_KEY_ALT, 0x38u, 0u, LIB_FALSE,
             left_alt_break, sizeof(left_alt_break)) ||
-        !vm_keyboard_native_set2_expect(LIB_KEY_ALT, 0x38u, LIB_KEY_FLAG_EXTENDED, LIB_FALSE,
+        !nxvm_hardware_test_adapter_keyboard_native_set2_expect(LIB_KEY_ALT, 0x38u, LIB_KEY_FLAG_EXTENDED, LIB_FALSE,
             right_alt_break, sizeof(right_alt_break)) ||
-        !vm_keyboard_native_set2_expect(LIB_KEY_PAUSE, 0u, 0u, LIB_TRUE, pause_make,
+        !nxvm_hardware_test_adapter_keyboard_native_set2_expect(LIB_KEY_PAUSE, 0u, 0u, LIB_TRUE, pause_make,
             sizeof(pause_make)) ||
-        !vm_keyboard_native_set2_expect(LIB_KEY_PAUSE, 0u, 0u, LIB_FALSE, LIB_NULL, 0u)) {
+        !nxvm_hardware_test_adapter_keyboard_native_set2_expect(LIB_KEY_PAUSE, 0u, 0u, LIB_FALSE, LIB_NULL, 0u)) {
         return 1;
     }
     for (index = 0u; index < sizeof(function_set1); ++index) {
-        if (!vm_keyboard_native_set2_expect(LIB_KEY_F1 + index,
+        if (!nxvm_hardware_test_adapter_keyboard_native_set2_expect(LIB_KEY_F1 + index,
                 function_set1[index], 0u, LIB_TRUE,
                 &function_set2[index], 1u)) return 1;
     }
-    if (vm_keyboard_native_set3_matrix()) return 1;
-    if (vm_keyboard_set3_receiving_route()) return 1;
+    if (nxvm_hardware_test_adapter_keyboard_native_set3_matrix()) return 1;
+    if (nxvm_hardware_test_adapter_keyboard_set3_receiving_route()) return 1;
     lib_c_printf("HOST-KEY-TO-NATIVE-SCAN-SETS:OK\n");
     return 0;
 }
